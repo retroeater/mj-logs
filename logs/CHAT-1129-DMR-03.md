@@ -59,15 +59,40 @@ ryoei.net・selflessness.net の DMARC を、2026-11-29 に `p=quarantine` か�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミットなし（`DMR` はこのセッションの識別子で、重複確認は最初の指示 DMR-01 で済み）。0章ゲートは実装を含まないため対象外。#650 は open。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 0: このログの「指示」欄の末尾が指示文の最後の行と一致することを確かめた
+- ブランチ: `work/1129-dmr` はローカル・リモートとも無く、origin/cloudflare（11554cda8）から作った
+- 手順1: #650 は open、やること1・2はチェック済み、3・4は未チェック。別セッションの着手中コメントなし
+- 手順2: #650 にコメント（issuecomment-7253927458）。quarantine の期間のレポート・変更・やること4を申告値として書き、selflessness.jp は扱わないこと（平野さんの決定）とクローズする旨を書いた
+- 手順3: #650 の本文のやること3・4を `[x]` にし、completed でクローズした。本文のほかの箇所は変えていない
+  - ラベル: 指示文は「ラベルは変えない」だが、CLAUDE.md「issueの着手ルール」の「issueをクローズするときは『状況:』ラベルを外す」（#112）を優先し、クローズと同時に「状況: 対応中」を外した（「分野: セキュリティ」は残した）。CLAUDE.md「Chat-Ref」の「個別の指定より前提・ルールの側を優先し、その旨を報告する」による
+- docs/decisions/cloudflare.md に決定を足した
+- マージ: origin/cloudflare の取り込みで docs/decisions/cloudflare.md の末尾の追記どうし（CHAT-1129-ETG-01 の節）が衝突した。docs/notes/branch-operations.md のとおり両方を残し、先に入った ETG-01 の節の後ろに DMR-03 の節を置いて解いた。cloudflare へ 651e437eb で入れた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1129-dmr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1129-DMR-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-dmr
+- 確認用URL: なし
+- マージ: 済（651e437eb）
+- issue: #650（コメント追加、やること3・4にチェック、クローズ〈completed〉、「状況: 対応中」を外した）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 11554cda）: https://github.com/retroeater/mj-logs/tree/main/guide/11554cda
+ガイド文書（この版を写した時点の最新、mj 05fa2841）: https://github.com/retroeater/mj-logs/tree/main/guide/05fa2841
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/11554cda.md
