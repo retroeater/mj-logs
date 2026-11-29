@@ -520,7 +520,7 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 | Workers for Platforms | 対象外 | 他人がデプロイするコードを動かす基盤。自分のコードしか動かさない |
 | Calls | 対象外 | リアルタイムの音声・映像を使わない |
 | Images & Stream | 却下 | 上の表の「Image Transformations / Cloudflare Images」と同じ理由 |
-| Zero Trust Free | 有効（ryoei.net のため。ryoei.pro には使わない） | 平野さんが ryoei.net のために有効にした（2026-11-28 の決定）。Billing → Subscriptions に「Teams Free Base」（Renews on Dec 9, 2026）が載り、Available の一覧から消えた（2026-11-28 の画面。申告値。2026-11-02 の画面には無く、2026-11-19 は Available にあった。有効にした日は分からない）。契約はアカウント単位だが、ryoei.pro と mj のプレビュー（`*.workers.dev`）には Access のアプリケーションを掛けない: 掛けるとクラウドセッションの curl とチャット側の WebFetch がプレビューを開けなくなり、今の確認の手順（`docs/notes/chat-side-operations.md`「確認用 URL」・`docs/notes/cloud-sessions.md`）が止まる（プレビューを Access で守らない 2026-09-29 の決定、#363 とも同じ）。ryoei.pro に掛けるかは SDP の管理画面や非公開のページを作るときに改めて決める（上の表の「JWTのHttpOnly Cookie」の行と同じ考え）。掛かっていないかは #304 の (9) で見る（Cloudflare ダッシュボードの Zero Trust > Access controls > Applications。公式の文書、2026-11-28 に Code が読んだ）。ryoei.net での使い方・設定はこのリポジトリに書かず、claude.ai のプロジェクト「セルフレスネス合同会社の経営」の文書「ドメイン・Cloudflare設定台帳」が正（上の「アカウント・連絡先」） |
+| Zero Trust Free | 有効（ryoei.net のため。ryoei.pro には使わない） | 平野さんが ryoei.net のために有効にした（2026-11-28 の決定）。Billing → Subscriptions に「Teams Free Base」（Renews on Dec 9, 2026）が載り、Available の一覧から消えた（2026-11-28 の画面。申告値。2026-11-02 の画面には無く、2026-11-19 は Available にあった）。2026-11-27 に有効にした（平野さんの申告）。契約はアカウント単位だが、ryoei.pro と mj のプレビュー（`*.workers.dev`）には Access のアプリケーションを掛けない: 掛けるとクラウドセッションの curl とチャット側の WebFetch がプレビューを開けなくなり、今の確認の手順（`docs/notes/chat-side-operations.md`「確認用 URL」・`docs/notes/cloud-sessions.md`）が止まる（プレビューを Access で守らない 2026-09-29 の決定、#363 とも同じ）。ryoei.pro に掛けるかは SDP の管理画面や非公開のページを作るときに改めて決める（上の表の「JWTのHttpOnly Cookie」の行と同じ考え）。2026-11-29 の画面（Zero Trust > Access controls > Applications。申告値）は一覧の無い最初の状態（「Secure your applications」の説明・「Add an application」のボタン・Recommendations の案内）で、Access のアプリケーションは0件（ryoei.pro・`*.workers.dev` を対象にしたものも無い）。以後、掛かっていないかは #304 の (9) で見る（画面の場所は公式の文書、2026-11-28 に Code が読んだ）。ryoei.net での使い方・設定はこのリポジトリに書かず、claude.ai のプロジェクト「セルフレスネス合同会社の経営」の文書「ドメイン・Cloudflare設定台帳」が正（上の「アカウント・連絡先」） |
 | Tunnels for Platforms | 対象外 | つなぐオリジンが無い |
 | Zaraz | 却下 | 上の表の「Zaraz」（第三者のスクリプトが無い） |
 | Log Explorer | 却下 | HTTP のリクエストのログを SQL で調べられるが、取り込み量で課金され、攻撃のトラフィックも数える。上限なく課金されるより止まる方を取った Observability の決定（2026-11-02、下の「ビルド時間の見積もり」）と同じ考えで、今の Analytics の GraphQL で足りている。料金の出典は食い違い、どれが今の正かは未確認: 公式の料金のページ https://developers.cloudflare.com/log-explorer/pricing/ は「有料の追加機能。無料版・試用は無い」（Last updated Oct 15, 2026）、Billing の Available の画面は「Free then $1/GB」（2026-11-19、平野さんの申告値）、紹介ページ https://www.cloudflare.com/ja-jp/lp/pg-log-explorer/ は「1GB あたり 1 ドル、最初の 10GB は無料」（2026-11-19〜20 にチャット側が読んだ） |
@@ -579,6 +579,11 @@ iframe は `frame-src https://www.youtube-nocookie.com` だけを許す（r/ の
 | `/favicon.ico` `/apple-touch-icon.png` | 1日（#174でimmutableから緩和） |
 | `/assets/vendor/*` | 30日 |
 | HTML・ルート直下の `.css` / `.js` | 既定のまま（毎回再検証）。200 の応答も `public, max-age=0, must-revalidate`（2026-09-28 実測、#258） |
+| `.json`（`houou/search.json`・`pro/plans.json` など、生成で同じ URL のまま変わる） | 規則なし・既定のまま。200 の応答は `public, max-age=0, must-revalidate`（2026-11-29 実測、CHAT-1129-ETG-01） |
+
+**json の扱い**（#156、2026-11-29 に閉じた）: 旧 `houou_leagues_data.json`・`ouka_leagues_data.json` の1日（`max-age=86400`、#154）の規則は、ファイルと一緒に b545ff9b（#582、2026-10-19）で消えた。
+2026-11-29 の実測（11件、再生成のデプロイの約14時間後）では、本文はすべて最後に変えたコミットの版で、`cf-cache-status` は HIT（初回の一部は MISS）、`age`・`last-modified` は返らず、毎回別の値の `?v=` でも初めから HIT だった（クエリでエッジを避けた比べはできない）。
+**デプロイの直後にエッジのエントリが置き換わるかは測っていない**（平野さんの判断で測らずに閉じた。古い版が残るとしても約14時間より短い）。
 
 ファイル名にハッシュを持たないため、HTMLとルート直下の
 スクリプトには意図的にTTLを付けていない。

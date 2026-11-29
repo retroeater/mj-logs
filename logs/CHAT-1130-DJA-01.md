@@ -73,28 +73,63 @@ Chat-Ref: CHAT-1130-DJA-01
 - 0. 指示欄の末尾は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
 
+- 着手中のコメント: #390 https://github.com/retroeater/mj/issues/390#issuecomment-7257923447 。#390 に他セッションの着手中は無かった（最後は CHAT-1110-MDL-02 の完了）。#390・#426 とも open
+- 前提の確認（a27ab37）: 照合は `_sync_image()` の147〜148行目 `roster = _fetch_roster()` / `e.name not in roster`。`name_book.load(warn)` と `NameBook.resolve(written)` → `Resolved(current, written, renamed, is_pro)` は前提どおり。「プロ」「連盟プロ以外」「別名」は同じスプレッドシート（`live.PLAYERS_SPREADSHEET_ID = pro_sheet.SPREADSHEET_ID`）で、`sync-dojo-calendar.yml` の「同期」の手順は `SHEETS_READER_SA_KEY` を渡している（yml は変えていない）
+- 未マージの work/ ブランチ: `git branch -r --no-merged origin/cloudflare` の各ブランチで `git diff --stat origin/cloudflare...<b> --` 対象ファイル（sync_dojo_calendar.py・test_dojo_guest.py・dojo-guest-calendar.md・test_hidden_pros.py・name_book.py・names.py）の変更は0件
+- 修正前のコードでの検査（テストを先に書いて回した）: AliasTest 4本中3本 FAIL。21件のテストは `AssertionError: Lists differ: ['樫野凪'] != []`。新規ゲストのテストは修正前でも通る（修正前は entry が「樫野凪」のままのため）。修正後に `_current_name` を恒等にすると落ちることを確かめた（過去の名前の正規化の検査として働く）
+- 直したこと（e6c7a3892・9913aa1bf）:
+  - `_fetch_roster()` を `_fetch_book()`（`name_book.load()`、在籍者の人数の検査は同じ。警告は stderr、summary.md に混ぜない）に置き換え、roster は `book.pros` から作る（X の ID が空なら None、前と同じ）
+  - `resolve_entries()`: `resolve()` が `is_pro` の今の登録名を返す名前だけ照合済みとし、ほかは読み取った名前のまま「照合できない名前」にする。以後は今の登録名で扱う
+  - `_current_name()`: 過去の予定の名前（新規ゲスト）・まだ書いていない月の既存の予定・書き込み済みの月の手で入れた予定を今の名前に直して比べる。同期が作った予定が改名前の名前なら今の名前に書き換える（タイトルは今の登録名、の決定に沿う。文書に書いた）
+  - `_title_name()` は変えていない（generate_pro_pages.py に影響なし）。未定の語・保留・保存した読み取り結果の扱いは変えていない
+  - `scripts/check_unused_names.py` の `NAME_RESOLVERS` に2関数を足した（`test_name_resolvers` が名前を解決する関数と表を比べて落ちたため。どちらも「外す:」）
+  - `scripts/tests/test_hidden_pros.py` の `_fetch_roster` の検査を `_fetch_book` に合わせた
+  - docs/notes/dojo-guest-calendar.md の「突き合わせと書き込み」「(d)」の手順3「分かっていること・注意」を、別名で直してから照合する形に置き換えた
+- テスト: `python3 -m unittest discover -s scripts/tests` → `Ran 2366 tests` `OK`。workers は変えていない
+
+| 足したテスト（`scripts/tests/test_dojo_guest.py` の `AliasTest`） | 結果 |
+|---|---|
+| test_12月分は樫野凪をかしのなぎに直して21件を足す | 照合できない名前 0件・追加 21件、12/18 のタイトル「かしのなぎ（道場部）」（`extendedProperties` の name も かしのなぎ） |
+| test_過去の予定の改名前の名前は今の名前とみなし新規にしない | 新規ゲストは水都まりんのみ（NEW 表示 / 過去の予定になし） |
+| test_まだ書いていない月に改名前の名前の予定があれば足さない | 12/18 に手で「樫野凪（道場部）」があれば追加 20件 |
+| test_書き込み済みの月で改名前の名前の予定は手で入れたものは食い違いにせず同期のものは書き換える | 手入力: 食い違い 0・変更 0。同期の予定: 樫野凪 → かしのなぎ に書き換え |
+| test_訂正の別名に登録済みの読み違いは登録名に寄る | 福島祐一 → 福島佑一 で照合済み |
+| test_プロの登録名にならない名前は照合できない名前として止まる | 別名の先が「連盟プロ以外」・「連盟プロ以外」そのもの・未登録の3件が照合できない名前、`--apply` は止まり書き込み0件 |
+
+- 自己レビュー（docs/notes/self-review.md、2回）:
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目: 書き込み済みの月の `plan_changes` で、手で入れた改名前の名前の予定が食い違いになる | 直した（9913aa1bf） |
+| 1回目: カレンダーに予定がある場合の名寄せの検査が無い | 直した（9913aa1bf、2本足した） |
+| 1回目: `NAME_RESOLVERS` の注記に、道場部の読み違いのためだけの「別名」（訂正）は使われていない登録に出てよいと書く | 直した（9913aa1bf、文書にも） |
+| 1回目: `_fetch_book()` が画像の枚数分シートを読む（「別名」の警告も画像ごと） | 見送り（前の `_fetch_roster` と同じ回数。画像は多くて2枚で実害は小さい） |
+| 2回目: 食い違いの通知の「カレンダー」の名前が、実際のタイトルでなく今の名前に直した後の名前になる | 見送り（日付は出るので実害は小さい。2回目の後に直すとマージできないため、#390 にコメントで移した） |
+
+- マージ条件: ① テスト OK ② 21件のテストで照合できない名前 0件・追加 21件・12/18 がかしのなぎ ③ 「連盟プロ以外」の人・どこにも無い名前は止まる。すべて満たす
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1130-dja
-- ログ: https://github.com/retroeater/mj/blob/work/1130-dja/docs/logs/CHAT-1130-DJA-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1130-DJA-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-dja
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（ページ・生成物は変えていない。同期のスクリプトのみ）
+- マージ: 済（cloudflare へ fast-forward。先頭は push 後に経過へ追記）
 - issue: #390, #426
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: 12月分の本番の反映（平野さんが `sync-dojo-calendar.yml` を「カレンダーに書き込む」付きで手動実行する。照合できない名前 0件・追加 21件・12/18 かしのなぎ になるかはその実行で確かめる）。本番の「別名」シートに 樫野凪 → かしのなぎ の行があることはこのセッションから確かめていない（シートは読んでいない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 358efe77）: https://github.com/retroeater/mj-logs/tree/main/guide/358efe77
+ガイド文書（この版を写した時点の最新、mj 693ab02f）: https://github.com/retroeater/mj-logs/tree/main/guide/693ab02f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a27ab371.md
