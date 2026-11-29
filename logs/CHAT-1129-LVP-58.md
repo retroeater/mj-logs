@@ -54,19 +54,159 @@ CHAT-1129-LVP-57 の「判断が必要なこと」への平野さんの答えを
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1129-lvp はリモートに無く、origin/cloudflare から作った。#362 に他セッションの着手中なし（最後は LVP-57 の完了）。着手中コメントを書いた。未マージの work/ で docs/decisions/live.md を変えるブランチなし。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 手順1: 決定を docs/decisions/live.md の LVP-57 の節の後に足した（200% のはみ出しを直さないことを含む）
+
+### 手順2: 1本の動画が複数の卓のページに載る仕組み
+
+- 【3】の1行の「まとめ単位」に複数の値（例「ベスト16A卓、ベスト16B卓」）があると、`build_pages()`（scripts/generate_live_pages.py）がその行の動画を値ごとのページに入れる。対局者はその行の「対局者」（8人）をどのページも共有する
+- 同じ動画IDの別の行（LV-30）でも同じ動画が複数のページに載る。`load_videos()` が同じ動画IDの行のまとめ単位をすべて集めて `shared_units` にし、カードの「ベスト16A卓・B卓を続けて配信」に使う
+- 対局者の表示は `Page.people("players")`。この卓だけの動画（`shared_units` が1つ）の対局者が4人以上いれば続けて配信した動画を数えない（#682 まとめ D）。卓だけの動画が無いページは、続けて配信した動画の8人がそのまま出る
+- 【3】の8人の並びは、概要欄の候補（【2】、`extract_players_and_staff()` は卓ラベルの行を1つだけ選ぶので4人）ではなく、【3】に手で入った値（LVP-57 で見た若獅子戦などの8人）
+- 数え方: 生成物（cloudflare の 4d7832846 の data/live_pages.json と live/ の個別ページ）と層1（data/live_channel_raw.jsonl、2026-11-28 更新）
+  - 2つ以上の個別ページに載る動画: 103本。うち同じ段階の別の卓のページに載る動画: **88本**（300本以下なので表まで進めた）。残り15本は別の段階（予選と決勝など、LV-30）
+  - 88本のうち、どのページかに8人が出ている（卓だけの動画が無い）: **42本・82ページ**（jwrc 13本・jwrc-r 9本・ranwa 3本・wakajishi 17本）。残り46本は卓だけの動画があり、すでにその卓の4人が出ている（ourai 19本など）
+  - 6人以上のページは全部で211。うち卓に分かれるページは上の82。残り129は卓に分かれない段階のページ（日本シリーズの節・プレーオフ・予選、王位戦・マスターズの準決勝、WRC の b8・b16 のように段階で1ページ）で、今回の対象外
+  - 概要欄の卓ラベル: 88本のうち86本が卓ごとの行を持つ（84本は2行、2本は4行）。書き方の型は1つだけ（行頭の「Ａ卓：」〈全角の卓記号と全角コロン〉に「ｖｓ」区切りの4人、176行）。ラベルの無い2本はマスターズ 32・33期（【選手】の16人の一覧だけ）
+  - `extract_players_and_staff(概要欄, 卓)` で卓ごとに4人の別々の組が取れる: 88本中84本。8人が出ている42本はすべて取れる。取れない4本はマスターズ 32〜34期（ラベル無し、または C・D 卓を A・B と書いた行）と鸞和戦4期 b16-c・d（概要欄が A・B と書いている）で、どれも卓だけの動画があり今は4人が出ている
+  - 抜いた4人が【3】の名前と食い違う11本: 別名の表記（概要欄「樫野凪」→【3】「かしのなぎ」、「野沢友太郎」→「野沢友太朗」）と、【3】での訂正（若獅子戦7期 A卓の概要欄「平松路」→【3】「三井亮」、WRC-R 4期 D卓の「仲田浩二」→「ポロリ」）
+  - 【3】の8人を前から4人ずつ卓の記号の順に割ったとき、概要欄の卓の4人と合う（3人以上重なる）: 42本中41本。合わないのは WRC 14期 b16-a・b（`qJTO3ZI_LO8`、【3】が B 卓の4人から先）
+- 【3】を読むほかの所:
+  - title/ は決勝の段階の行だけを読む。今回の8人の動画（ベスト16・8）には関わらない
+  - 放送対局カレンダー（`live_calendar.build_desired()`）は同じ動画IDの行の対局者・実況・解説を重複なくまとめる。件名（`match_title()`）は最初の行の「卓」を使うので、【3】で行を分けると件名が「A卓」だけになる
+- 【3】の扱い（docs/notes/live-channel-write.md）: 「【3】の扱い」節は同じ動画IDの行を増やしてよい（まとめ単位は行ごとに違う値）と書く。一方、「新しい候補に掲載（Y/N）を付ける手順」の3.は「新しい行を足さない（同じ動画IDの行が2つになると生成が止まる）」と書く。止まるのはまとめ単位が重なるときだけなので、3.の書き方が足りない（「判断が必要なこと」に挙げる）
+- シートは読んでいない（生成物と層1で足りた。【3】の8人の値は生成物の個別ページの「対局者:」の文から取った）
+
+該当の88本（ページ名の記号は個別ページのファイル名、人数は今の本番の個別ページの対局者の数）:
+
+| タイトル戦 | 期 | ページ（段階・卓） | 各ページの対局者の人数 | 概要欄の卓ラベルの行 | 概要欄で卓ごとの4人に分けられるか | 動画ID |
+|---|---|---|---|---|---|---|
+| gpmax | 14 | 9d-q-a・9d-q-b | 4・4 | 2行（X卓:） | 分けられる | `lD8pD-tcqWw` |
+| jwrc | 11 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `FE05Kq4Cz8U` |
+| jwrc | 11 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `2RNxpjCOrYs` |
+| jwrc | 14 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `qJTO3ZI_LO8` |
+| jwrc | 14 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `LDUepnnCzkk` |
+| jwrc | 16 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `w5FT7pE5Z9o` |
+| jwrc | 16 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `AIlyj3RFy-M` |
+| jwrc | 16 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `c3L-Z_o72R4` |
+| jwrc | 17 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `I_9VNLjXhUk` |
+| jwrc | 17 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `HA2CDcKF98c` |
+| jwrc | 17 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `K3ck9mid-ss` |
+| jwrc | 18 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `95-5rYJypvs` |
+| jwrc | 18 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `SkdI-1x6PH0` |
+| jwrc | 18 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `mL6qmlxEqQI` |
+| jwrc-r | 1 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `omNLjYMBSOw` |
+| jwrc-r | 1 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `4nN4PBV4kck` |
+| jwrc-r | 1 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `yxyHY1AcZCw` |
+| jwrc-r | 2 | b16-a・b16-c | 4・4 | 4行（X卓:） | 分けられる | `QIs6eyrBpzw` |
+| jwrc-r | 2 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `f5k715voT7w` |
+| jwrc-r | 3 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `s5C_-FfrC6Q` |
+| jwrc-r | 3 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `LRc94krfC08` |
+| jwrc-r | 4 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `LSpcw2EUn0g` |
+| jwrc-r | 4 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `mjDsm1iYWjc` |
+| jwrc-r | 4 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `Jt1MEYZT-j4` |
+| jwrc-r | 5 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `o72_osBcPVo` |
+| jwrc-r | 5 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `9ZgJxtwT2rE` |
+| jwrc-r | 5 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `iSNB4dU5NFw` |
+| jwrc-r | 6 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `6Sem9jKnkVU` |
+| jwrc-r | 6 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `MnAKyCJeppM` |
+| jwrc-r | 6 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `pv0SMMAB8mo` |
+| jwrc-r | 7 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `bu8OXzD7XS0` |
+| jwrc-r | 7 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `Ft-JSDvlXVY` |
+| jwrc-r | 7 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `DGxrspk1WXo` |
+| kouryu | 1 | q-a・q-b | 4・4 | 2行（X卓:） | 分けられる | `9bg6b7PImBc` |
+| kouryu | 1 | q-c・q-d | 4・4 | 2行（X卓:） | 分けられる | `EgfVDNLQLCU` |
+| masters | 32 | b16・b8-a・b8-b | 4・4・4 | 0行（-） | ラベル無し（【選手】の一覧だけ） | `MhoNB43CJLs` |
+| masters | 33 | b16-a・b8-a・b8-b | 4・4・4 | 0行（-） | ラベル無し（【選手】の一覧だけ） | `D_-b_LMAPcA` |
+| masters | 34 | b16・b8-a・b8-b | 4・4・4 | 4行（X卓:） | ラベルの卓とページの卓が違う | `iml4k2OESf8` |
+| ourai | 5 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `0rXc-Kfv5rg` |
+| ourai | 5 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `Z-My8GVvzw0` |
+| ourai | 6 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `i5eeOuEdNQ4` |
+| ourai | 6 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `bmxamfs8bBk` |
+| ourai | 7 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `KmfX7hL8Igg` |
+| ourai | 7 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `3BOjuVnH-E0` |
+| ourai | 8 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `wG2c6Ksc9zY` |
+| ourai | 8 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `n7kbMTA_8ik` |
+| ourai | 8 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `Kg3C3qYnArk` |
+| ourai | 9 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `I79eHfZ06Ms` |
+| ourai | 9 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `9mLtQ9B66Jw` |
+| ourai | 9 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `95THsQDjk2s` |
+| ourai | 10 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `MR5aR6Lh5os` |
+| ourai | 10 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `I7qfqZYh7Z8` |
+| ourai | 10 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `fzQ0GcC7egc` |
+| ourai | 11 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `acThxcEOpgw` |
+| ourai | 11 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `BpUXlMawSDg` |
+| ourai | 11 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `6hxsjEy8CjQ` |
+| ourai | 12 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `yjX-3duubqU` |
+| pro-queen | 22 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `vT-pC2aomng` |
+| ranwa | 3 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `Q9Jrbj0nyPQ` |
+| ranwa | 3 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `uXaSVEEUBwk` |
+| ranwa | 3 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `-Z4maD1dya8` |
+| ranwa | 4 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `on5948Q1vGs` |
+| ranwa | 4 | b16-c・b16-d | 4・4 | 2行（X卓:） | ラベルの卓とページの卓が違う | `2QANkm9dc1c` |
+| ranwa | 4 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `T66KDc1z6Hs` |
+| ranwa | 5 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `eVt11s-sbh4` |
+| ranwa | 5 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `5gNDXfJwjwU` |
+| ranwa | 5 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `yGd4AerBSRI` |
+| ranwa | 6 | b16-a・b16-b | 4・4 | 2行（X卓:） | 分けられる | `uTNNs_jtkWA` |
+| ranwa | 6 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `R3IZ244ANxQ` |
+| ranwa | 6 | b8-a・b8-b | 4・4 | 2行（X卓:） | 分けられる | `yyBFiF-eh9Y` |
+| wakajishi | 5 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `kxIYybse0Js` |
+| wakajishi | 5 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `7Q42x-El0Q8` |
+| wakajishi | 6 | b16-a・b16-b | 8・4 | 2行（X卓:） | 分けられる | `v8I76nBJHyc` |
+| wakajishi | 6 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `cUc-VW1SXpw` |
+| wakajishi | 7 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `HSk1y69J_xo` |
+| wakajishi | 7 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `17c-0DepW6w` |
+| wakajishi | 8 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `JMF9FCoD0xg` |
+| wakajishi | 8 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `tQ1KJhHyTEA` |
+| wakajishi | 9 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `B3s4W5XwqMk` |
+| wakajishi | 9 | b16-c・b16-d | 8・4 | 2行（X卓:） | 分けられる | `uao-fLCQJJQ` |
+| wakajishi | 9 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `PET6W0xaIiM` |
+| wakajishi | 10 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `FytWG-CdVjI` |
+| wakajishi | 10 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `KpkYWj5BkJg` |
+| wakajishi | 10 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `wu07SHpSFeU` |
+| wakajishi | 11 | b16-a・b16-b | 8・8 | 2行（X卓:） | 分けられる | `ccmV5YBQpAE` |
+| wakajishi | 11 | b16-c・b16-d | 8・8 | 2行（X卓:） | 分けられる | `77rcg9ngRVo` |
+| wakajishi | 11 | b8-a・b8-b | 8・8 | 2行（X卓:） | 分けられる | `i0efA03RJw4` |
+| wakajishi | 12 | b16-c・b16-d | 4・4 | 2行（X卓:） | 分けられる | `MDx0S4_qRfM` |
+
+### 手順3: 卓ごとの対局者を出す案（チャット側の案。平野さんの決定ではない）
+
+| 案 | 中身 | 手間 | 平野さんの入力 | 新しい動画への効き方 | H（他の対局の件数）・`data-players` | 検索（`?q=`） | 既存の規則との食い違い |
+|---|---|---|---|---|---|---|---|
+| (a) 概要欄で自動に分ける（生成のとき） | まとめ単位が同じ段階の複数の卓の動画は、層1の概要欄の「Ａ卓：」の行の名前（別名を解決）と【3】の対局者を突き合わせ、そのページの卓の行にいる人だけを出す。行に無い【3】の名前（代走などの訂正）は、4人に満たない卓へ入れる。ラベルが無い・卓が合わないときは今のまま | 中（`Page.people()` と読み込みに20〜40行、テスト） | 0行 | 自動（概要欄の型が今の1つのままなら効く） | その卓の4人だけ。42本の8人に、ほかの卓のページを数えなくなる（今の82ページで、選手とページの組が328減る） | 検索の語は `own_table=False` で動画の全員を入れている。卓ごとにするかは別に決める（変えなければ、B 卓のページも A 卓の名前で当たる） | 【3】が正という扱いは保てる（名前は【3】のまま。分け方だけ概要欄）。新しい依存なし（層1はリポジトリにある） |
+| (b) 【3】で行を分ける | 同じ動画IDの行を卓ごとに分け、まとめ単位・卓・対局者（4人）を行ごとに書く（LV-30 の形。コードは要らない） | 小（コード0。カレンダーの件名を「A、B卓」にそろえるなら数行） | 42本で、今の行の直し42行＋足す行42行（42本はどれも2卓） | 新しい動画のたびに手で分ける | (a) と同じ | 行の4人だけになる（B 卓のページは A 卓の名前で当たらない） | なし（LV-30）。カレンダーの件名が最初の行の卓だけになる |
+| (c) 並びで4人ずつに割る | 【3】の対局者を前から4人ずつ、ページの卓の記号の順に割る | 小（`Page.people()` に10行ほど、テスト） | WRC 14期 b16 の1行の並べ替え | 【3】の並びが卓の順なら効く | (a) と同じ | (a) と同じ（変えなければ全員） | 決定（2026-11-29）の「先頭の4人は必須でない」と違い、並びが卓の順であることが必須になる |
+
+- おすすめ（チャット側の案として Code が挙げる）: **(a)**。決定の「概要欄に基づいて」に合い、入力が要らず、新しい動画にも効く。今の8人の42本はすべて正しく分けられる。分けられない動画（ラベル無しなど）は今の表示のまま残り、そのときだけ (b) の行の分け方で上書きできる（(b) はコード無しで今も使える）
+- (a) を作るときに決めること: 検索の語（`search_text()` の `own_table=False`）も卓ごとにするか。概要欄が卓を取り違えている動画（鸞和戦4期 C・D 卓）の扱い（今は卓だけの動画で足りているので、(a) では「4人の組がページの卓に合わなければ今のまま」にする）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
+- ブランチ: work/1129-lvp
+- ログ: https://github.com/retroeater/mj/blob/work/1129-lvp/docs/logs/CHAT-1129-LVP-58.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-lvp
+- 確認用URL: なし（調査と決定の記録だけ）
+- マージ: ドキュメントのみ（docs/decisions/live.md とログ）を cloudflare へ入れる（結果は最終報告の SHA）
+- issue: #362（着手中・終わりのコメント）
+- 判断が必要なこと:
+  - 卓ごとの対局者の出し方を (a)〜(c) から選ぶ（`## 経過`「手順3」の表。チャット側の案として Code は (a) 概要欄で自動に分ける、をすすめる。平野さんの決定ではない）。直す対象は今の8人の42本・82ページ
+  - (a)・(c) を選ぶとき、トップの検索の語も卓ごとにするか（今は動画の全員で当たる。B 卓のページが A 卓の名前でも出る）
+  - (b) を選ぶとき、放送対局カレンダーの件名が最初の行の卓（「A卓」）だけになるのをそろえるか
+  - docs/notes/live-channel-write.md「新しい候補に掲載（Y/N）を付ける手順」3.の「新しい行を足さない（同じ動画IDの行が2つになると生成が止まる）」が、同じ節の「【3】の扱い」（同じ動画IDの行を増やしてよい。止まるのはまとめ単位が重なるとき）と食い違って読める。直すか（この指示ではガイド文を変えていない）
+- 未確認の項目: 【3】のシートそのもの（8人の値は生成物から読んだ。シートは読んでいない）。概要欄は層1の 2026-11-28 の版
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4a7da177）: https://github.com/retroeater/mj-logs/tree/main/guide/4a7da177
+ガイド文書（この版を写した時点の最新、mj 11554cda）: https://github.com/retroeater/mj-logs/tree/main/guide/11554cda
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6591c16c.md
