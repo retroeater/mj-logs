@@ -107,6 +107,8 @@ Chat-Ref: CHAT-1130-DJA-01
 | 2回目: 食い違いの通知の「カレンダー」の名前が、実際のタイトルでなく今の名前に直した後の名前になる | 見送り（日付は出るので実害は小さい。2回目の後に直すとマージできないため、#390 にコメントで移した） |
 
 - マージ条件: ① テスト OK ② 21件のテストで照合できない名前 0件・追加 21件・12/18 がかしのなぎ ③ 「連盟プロ以外」の人・どこにも無い名前は止まる。すべて満たす
+- マージ: `git push origin work/1130-dja:cloudflare` → `a27ab3715..693ab02fd`（直前に再 fetch して `merge-base --is-ancestor origin/cloudflare HEAD` が真）
+- issue のコメント: #426 https://github.com/retroeater/mj/issues/426#issuecomment-7258036111 （マージ済み・12月分は平野さんの手動実行）、#390 https://github.com/retroeater/mj/issues/390#issuecomment-7258037132 （完了・見送った提案）
 
 ## 報告
 
@@ -115,7 +117,7 @@ Chat-Ref: CHAT-1130-DJA-01
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1130-DJA-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-dja
 - 確認用URL: なし（ページ・生成物は変えていない。同期のスクリプトのみ）
-- マージ: 済（cloudflare へ fast-forward。先頭は push 後に経過へ追記）
+- マージ: 済（693ab02fd、fast-forward）
 - issue: #390, #426
 - 判断が必要なこと: なし
 - 未確認の項目: 12月分の本番の反映（平野さんが `sync-dojo-calendar.yml` を「カレンダーに書き込む」付きで手動実行する。照合できない名前 0件・追加 21件・12/18 かしのなぎ になるかはその実行で確かめる）。本番の「別名」シートに 樫野凪 → かしのなぎ の行があることはこのセッションから確かめていない（シートは読んでいない）

@@ -53,19 +53,73 @@
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1129-lvp-promo は未マージで、origin/cloudflare を取り込んだ（取り込みの差分は生成物と docs で、scripts/promo_video/live/ には触れない）。#362 に他セッションの着手中なし（最後は LVP-63 の判断待ち）。着手中コメントを書いた。冒頭の雛形の行の欠けなし
+- 本番の版: トップの説明文「放送対局動画3684本（965対局）」、live/oui/51/f.html は 200 で「第51期王位戦 決勝」（本番の HTML、UA に mj-internal、2回）。a27ab3715 は作業ブランチに入っている
+
+### 手順1: 場面3で結果が先に絞られて見えた原因
+
+- 初版のコマ（capture-live/frames の 0082〜0087）: 入力の前（0082・0083）はトップの段のままで、1字目「清」を入れたコマ（0084）で、もう「第1期鳳匠戦 決勝」から始まる行に絞られていた。2字目以降は同じ行のまま。そのため、名前を入れ終わる前から結果が出ているように見えた
+- 原因: 撮る側（capture.mjs の `typeText`）が1字ごとにページの時計を 150ms 進めていた。assets/live.js の検索は、入力のたびに 120ms 待ってから絞る（`scheduleRender`、待ちを毎回やり直す作り）。150ms は待ちを超えるので、1字ごとに検索が走り、「清」の1字で清水香織の行が上に並んだ。`?q=` で開いている・前の場面の状態が残っている、ではなかった
+- 直し方（撮る側だけ。live/ の生成・assets/live.js・style.css は変えない）: 1字ごとに進めるページの時計を 80ms（待ちの 120ms より短い）にし、動画の1字の長さは 0.15秒のまま。最後の1字の前に、トップの段が隠れていない（まだ絞られていない）ことを確かめ、隠れていれば止める。打ち終えた後に 200ms 進めて絞る
+
+### 手順2: 第2版
+
+- 直し（b5366bb16、文言の直し 1コミット）: 上の入力の見せ方、場面6の字幕「タイトル戦を選んで期ごとに」、場面7の字幕「期・ステージごとに整理」（数を外した。本数・タイトル戦の数は投稿文で伝える）。README の撮り方・止まる条件を直した。capture.mjs の本数・タイトル戦の数の確かめは、投稿文の数の確かめとして残した
+- 変えた文言・数が映る場面を撮る前に探した: 字幕の数（21・3600・960）は字幕からだけ外した。画面（live/ のページ）の文は変えていないので、映る場面は変わらない
+- 撮影: 操作デモ 26.5秒。撮ったときの本番: 説明文 3684本（965対局）、段の見出しはライブ・動画・決勝（王位戦の決勝が「ライブ」の先頭に入った）、タイトル戦21、「清水香織」の行36（先頭は第1期鳳匠戦 決勝）、対局者4人、清水香織の他の対局（32件）。代替画像は最大1（写真の無い藤本哲也の人型）
+- 第2版: `live-promo-b.mp4`、32.5秒・1080×1920・30fps・H.264（High・yuv420p）・AAC 48kHz 2ch、15.0MB。曲調 b
+
+| 字幕（動画の秒） | 名指すもの | 字幕の間に映るか |
+|---|---|---|
+| 最新のライブ・動画・決勝（2.5〜6.0） | 段の見出し「ライブ」「動画」「決勝」 | 映る（3つとも） |
+| 選手・実況・解説の名前で検索（6.0〜11.0） | 検索欄の「清水香織」と絞られた行 | 映る |
+| 対局ごとに動画をまとめて（11.0〜17.0） | 対局者4人・実況・解説・動画のカード（決勝） | 映る |
+| その選手の他の対局へ（17.0〜21.0） | 「清水香織の他の対局（32件）」（枠） | 映る |
+| タイトル戦を選んで期ごとに（21.0〜26.0） | シートのタイトル戦の並びと十段戦の枠、十段戦のページの期の並び | 映る |
+| 期・ステージごとに整理（26.0〜29.0） | 第43期十段戦の期のページ（初段戦Select・二段戦Select・ベスト16 などのステージの見出しと行） | 映る |
+
+| 確かめ | 結果 |
+|---|---|
+| 場面3の入力の前後（動画の 6.2〜8.3秒を 0.3秒おき） | 「清水」「清水香」のコマはトップの段（ライブ）のまま。「清水香織」を入れ終わった後のコマから行が絞られる（先頭は第1期鳳匠戦 決勝）。capture.mjs の確かめ `beforeTyped` も真 |
+| 白いコマ（2.8〜29秒の0.1秒ごと、スマホの枠の中がほぼ白） | 0 |
+| 画面の下の端から10%（1728〜1920px）の文字（0.1秒ごと、全325コマ） | 0 |
+| 最初のコマ | 白地に「放送対局」「連盟チャンネルの対局動画を検索」がはっきり出る |
+| 締め | 白地に ryoei.pro が1秒で現れ、そのまま |
+| 長さ | 32.5秒（40秒以下） |
+
+### 差分のレビュー（新しい文脈のサブエージェント、1回）
+
+- 必ず直す指摘: なし。assets/live.js の検索は待ちを毎回やり直す作りで、80ms ずつなら最後の字の前に絞られないこと、修正前の 150ms なら新しい確かめで止まることを、レビューが確かめた
+- 任意の指摘で直したもの: エラー文「字幕の数」を「投稿文の数」に、時計のコメントに「動画の秒とは揃えない」を足した（動作は変わらない）
+- 直さなかったもの: `facts.beforeTyped` の名前（意味はコメントにある）
+
+### 手順3
+
+- mp4 を SendUserFile で送った。動画はリポジトリに入れていない
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち（第2版の mp4 を送った）
+- ブランチ: work/1129-lvp-promo
+- ログ: https://github.com/retroeater/mj/blob/work/1129-lvp-promo/docs/logs/CHAT-1130-LVP-64.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-lvp-promo
+- 確認用URL: なし（動画は SendUserFile で送った `live-promo-b.mp4` の第2版。本番から撮った）
+- マージ: 未（判断待ちで止まる。制作のスクリプトと README は作業ブランチにある）
+- issue: #362（着手中・第2版を送ったコメント）
+- 判断が必要なこと:
+  - 第2版を見て、直すか確定か
+- 未確認の項目: 平野さんの端末での見え方・音量
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 358efe77）: https://github.com/retroeater/mj-logs/tree/main/guide/358efe77
+ガイド文書（この版を写した時点の最新、mj 693ab02f）: https://github.com/retroeater/mj-logs/tree/main/guide/693ab02f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/693ab02f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a27ab371.md
