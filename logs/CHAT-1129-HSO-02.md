@@ -75,6 +75,38 @@
 - 変更前のコード（origin/cloudflare の scripts/）に新しいテストファイルを当てると4件が落ちる（直した2件・足した2件）
 - `python3 -m unittest discover -s scripts/tests`: 2,360件 OK
 
+### 生成の比べ（regenerate-page.yml、run 46275920228、73253e9ba、dry_run・compare_ref: origin/cloudflare〈264754dc4〉、target saikyo_pages）
+- 起動前に実行中・待ちのワークフローが無いことを確かめた（regenerate-page の dry_run はシートを読むだけ）
+- 中身の違うファイル5件（増える・減るファイル 0）。どれも6行（3か所の旧3行と新3行）:
+  - saikyo/2026/20261213.html（対局、全卓が対局前）
+  - saikyo/2026/20261213-s1-a.html・-s1-b.html・-s1-c.html・-s1-d.html（卓、対局前）
+- 全卓済みの対局・卓のページ、一部済みの対局（今は無い）、年度ページ・ほかのファイル（検索のデータなど）に違いは無い → 止まる条件に当たらない。見込みの5ページと一致
+- 変わる説明文の前後（「前」はリポジトリの今の生成物〈cloudflare と同じ〉の `.mj-lead`。3か所とも同じ文。「後」は新しいコードの規則〈未対局 → 「卓組み」〉を当てた文。run は差の行数だけを出し文面は出さないため、行数〈1ページ6行 = 3か所だけ〉と規則で突き合わせた）:
+  - saikyo/2026/20261213.html（https://ryoei.pro/saikyo/2026/20261213.html）
+    - 前: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）の全卓の結果です。出場は16名。
+    - 後: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）の卓組みです。出場は16名。
+  - saikyo/2026/20261213-s1-a.html（https://ryoei.pro/saikyo/2026/20261213-s1-a.html）
+    - 前: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）ベスト16 A卓の結果です。出場は近藤千雄、醍醐大、清水香織、下石戟。
+    - 後: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）ベスト16 A卓の卓組みです。出場は近藤千雄、醍醐大、清水香織、下石戟。
+  - saikyo/2026/20261213-s1-b.html（https://ryoei.pro/saikyo/2026/20261213-s1-b.html）
+    - 前: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）ベスト16 B卓の結果です。出場は猿川真寿、菅原拓也、ハナムラ、日向藍子。
+    - 後: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）ベスト16 B卓の卓組みです。出場は猿川真寿、菅原拓也、ハナムラ、日向藍子。
+  - saikyo/2026/20261213-s1-c.html（https://ryoei.pro/saikyo/2026/20261213-s1-c.html）
+    - 前: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）ベスト16 C卓の結果です。出場は朝倉康心、岡崎涼太、小川光、古橋崇志。
+    - 後: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）ベスト16 C卓の卓組みです。出場は朝倉康心、岡崎涼太、小川光、古橋崇志。
+  - saikyo/2026/20261213-s1-d.html（https://ryoei.pro/saikyo/2026/20261213-s1-d.html）
+    - 前: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）ベスト16 D卓の結果です。出場は多井隆晴、桑田憲汰、松田彩花、宮内こずえ。
+    - 後: 麻雀最強戦2026「ファイナルトーナメント 1st Stage」（2026年12月13日）ベスト16 D卓の卓組みです。出場は多井隆晴、桑田憲汰、松田彩花、宮内こずえ。
+
+### 差分の自己レビュー（新しい文脈のサブエージェント、1回）
+| 指摘 | 扱い |
+|---|---|
+| 直す指摘なし（目的・`Table.is_unplayed` の利用・呼び出し元〈書き出し 1044・1053行、`description_summary` の表示〉・3か所が同じ文・テスト 2,360件 OK を確かめた） | — |
+| 境界: 卓が0の対局は「卓組み」になるが、`build_matches` は卓の無い対局を作らず、変更前から `winners()` が例外になる入力 | 意図どおり（起こらない入力） |
+| 境界: 結果（G 列）が空で順位だけ入った卓は「卓組み」になる。ページ本体の順位・ピルの判定と同じ。今のデータでは該当なし（dry_run の差は5件だけ） | 意図どおり |
+| 条件式を2段つないだ1行が少し読みにくい | 意図どおり（短く正しい。直さない） |
+| ログの「後」の文面は規則から導いたもの。実際の生成物で一度見るとよい | マージ後の自動の再生成の生成物で文面を確かめる（下の「手順3」） |
+
 ## 報告
 
 - 状態:
@@ -91,12 +123,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 264754dc）: https://github.com/retroeater/mj-logs/tree/main/guide/264754dc
+ガイド文書（この版を写した時点の最新、mj 358efe77）: https://github.com/retroeater/mj-logs/tree/main/guide/358efe77
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/358efe77/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/264754dc.md

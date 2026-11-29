@@ -211,7 +211,7 @@
 ## 2026-11-19（CHAT-1119-CFX-01）
 
 - User API Token `mj-builds-read`（権限 Account.Workers Builds Configuration）は削除しない。`check-build-failure.yml` の Secret `CF_BUILDS_TOKEN` の元のトークンとみられ、消すと本番かプレビューかを確かめられず、プレビューの失敗でも通知が来る（#634 の前の誤報に戻る）
-- Billing → Subscriptions → Available の7製品（Workers for Platforms・Calls・Images & Stream・Zero Trust Free・Tunnels for Platforms・Zaraz・Log Explorer）は、今はどれも有効にしない（理由は docs/notes/cloudflare.md「Billing の Available の製品（2026-11-19）」）
+- Billing → Subscriptions → Available の7製品（Workers for Platforms・Calls・Images & Stream・Zero Trust Free・Tunnels for Platforms・Zaraz・Log Explorer）は、今はどれも有効にしない（理由は docs/notes/cloudflare.md「Billing の Available の製品（2026-11-19）」）（→ 置き換え: 2026-11-28（CHAT-1128-CFX-05）。Zero Trust Free の分）
 - Workers の Spend limits（Billing → Spend limits、Beta）で Block usage を有効にし、上限は $20 にする。Alert thresholds は足さない（通知は既存の Budget alert〈$5〉に任せる）。Durable Objects の行は触らない（使っていない）。平野さんが 2026-11-19 に保存済み（申告値）
 - 作業中の回答: なし
 
@@ -233,4 +233,29 @@
 
 - 「書籍」のリニューアルは新しい issue（#692）を起票して扱う（#97 は再オープンしない）。メニューの変更はその issue の最初の作業とする
 - docs/notes/static-generation.md（「navbar.js と検索欄」の navbar.js の href の本数の記述）を、マージしてよい差分の範囲に加える。止まる条件を満たせばプレビューの確認なしでマージしてよい
+- 作業中の回答: なし
+
+## 2026-11-28（CHAT-1128-CFX-05）
+
+- Zero Trust（Billing → Subscriptions の「Teams Free Base」）は、平野さんが意図して有効にした。使うのは ryoei.net だけ（2026-11-19 の CHAT-1119-CFX-01 の「Available の7製品は、今はどれも有効にしない」のうち Zero Trust Free の分を置き換える。ほかの6製品はそのまま）
+- 月次チェック（#304）に、Access のアプリケーションが ryoei.pro・`*.workers.dev` を対象にしていないかを見る行を足す
+- 作業中の回答: なし
+
+## 2026-11-29（CHAT-1129-ETG-01）
+
+- #156 は担当の系列が無いので、新しいチャット（ETG）で扱い、カレンダーの予定（11/30）から前倒しして進める
+- 作業中の回答: なし
+
+## 2026-11-29（CHAT-1129-DMR-03）
+
+- #650 のやること3を前倒しで 2026-11-29 に行う。両ドメイン（ryoei.net・selflessness.net）の `_dmarc` を `p=reject` にした（rua は残す）。平野さんが Cloudflare で変更した
+- #650 をクローズする
+- GWS の一覧で selflessness.jp（#650 の対象外）が「対応が必要」と出ている件は、今は扱わない（issue も起こさない）
+- 作業中の回答: なし
+
+## 2026-11-29（CHAT-1129-ETG-02）
+
+- #156 は CHAT-1129-ETG-01 の結果で閉じる。デプロイの直後の計測（03:50 JST ごろに測る案・再生成を手動で実行して測る案）は行わない
+- 閉じるときも、「デプロイの直後は測っていない」ことは事実として記録に残す
+- この指示（文書だけの変更）は、完了報告のうえ cloudflare へマージしてよい
 - 作業中の回答: なし
