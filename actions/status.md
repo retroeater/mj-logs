@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-11-29 10:44 JST
+- 書き出した時刻: 2026-11-29 11:22 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 11:22 | push | work/1128-lvp-fix | in_progress | #1470（46215458664） |  |
 | 2026-11-29 10:39 | push | work/1128-lvp-fix | success | #1469（46212201863） | 0分46秒 |
 | 2026-11-29 10:27 | push | work/1128-lvp-fix | success | #1468（46211237180） | 0分53秒 |
 | 2026-11-29 10:23 | push | work/1128-lvp-fix | success | #1467（46210978998） | 0分47秒 |
 | 2026-11-28 16:49 | push | work/1128-lvp-rev | success | #1466（46122976581） | 0分49秒 |
-| 2026-11-28 12:03 | push | work/1128-lvp-close | success | #1465（46100971103） | 0分55秒 |
 
 ## check-build-failure.yml
 
@@ -218,11 +218,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 11:22 | workflow_dispatch | work/1128-lvp-fix | in_progress | #948（46215473575） |  |
 | 2026-11-29 10:32 | workflow_dispatch | work/1128-lvp-fix | success | #947（46211670014） | 1分20秒 |
 | 2026-11-29 10:27 | workflow_dispatch | work/1128-lvp-fix | success | #946（46211237165） | 5分14秒 |
 | 2026-11-28 12:01 | workflow_dispatch | work/1128-lvp-close | success | #945（46100883367） | 0分53秒 |
 | 2026-11-28 00:00 | workflow_dispatch | work/1127-lvp-ret | success | #944（46021020416） | 0分54秒 |
-| 2026-11-27 23:47 | push | cloudflare | success | #943（46019010938） | 0分37秒 |
 
 ## regenerate-saikyo.yml
 
