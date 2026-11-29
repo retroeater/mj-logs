@@ -51,6 +51,54 @@
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`OIR` の重複（全ブランチのコミット・`docs/logs/`）: なし
+- 0. 指示欄の末尾は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 指示文の issue: 着手・コメント・クローズの対象の issue なし（0章ゲートは実装を含まないため対象外）
+- 作業ブランチ: `work/1130-oir` はローカル・リモートとも無かったので `git checkout -b work/1130-oir origin/cloudflare`（3f9d4b73a）
+
+### 手順1: 対象のページ
+
+`git grep`（「タイトル」タブの定数 `TAB_TITLES`・`TITLES_SHEET`、`generate_title_pages` の import、その生成物 `title/search.json` を読むもの）で調べた。
+
+| ページ | 読む根拠 | 対象 |
+|---|---|---|
+| title_pages | `scripts/generate_title_pages.py` の `TAB_TITLES = "タイトル"` | 対象 |
+| jpml_pros | `scripts/generate_jpml_pros.py` の `title_final_counts()` が `import generate_title_pages as title_pages` して `final_counts()`（「決勝進出」） | 対象 |
+| pro_pages | `scripts/generate_pro_pages.py` の `TITLE_SEARCH = REPO_ROOT / "title" / "search.json"`（獲得タイトル。title_pages の生成物を読む。`regenerate.py` の `RUN_LAST` で最後に作る） | 対象 |
+| jwrc_pages・wrcr_pages | `scripts/generate_houou_pages.py` の `TITLES_SHEET = "タイトル"`。ただし `final_titles` の WRC リーグ・WRC-R リーグの行だけを読む（`load_finals`） | 対象外（王位戦の行を読まない） |
+| ask_data | `title/search.json` の鳳凰戦だけ（`FINAL_TITLE = "鳳凰戦"`） | 対象外 |
+| ask_data_schedule | `title/search.json` を大会の一覧として読み、予定はカレンダーから。毎朝の取り込みで作り直す | 対象外 |
+| wayhome_episodes | `scripts/lib/wayhome.py` の `load_period_paths()`（search.json の期の題 → 期ページ）。帰り道に第51期王位戦の回は無い（`wayhome/` に「第51期王位戦」なし） | 対象外 |
+
+前例: 「タイトル」シートの更新で `a81042592 chore: regenerate title/ jpml_pros.html`（2026-11-24）。
+
+### 手順1: check（作業ブランチ）
+
+起動前に Actions の実行中・待ちの実行が無いことを確かめた（直近は 15:50Z の sync-dojo-calendar で完了）。regenerate-page.yml の生成スクリプトはシートを読むだけ（鍵は `SHEETS_READER_SA_KEY`）。
+
+- run 46285581734（`work/1130-oir`・`check: true`・`target_page: title_pages jpml_pros pro_pages`）: 注釈「check: 止まるページなし」
+  - title_pages: 通る / jpml_pros: 通る（警告 3件）/ pro_pages: 通る
+  - 警告（3件、すべて jpml_pros の「別名」）:
+    - 「別名」の行を使いません(変換後が「プロ」にも「連盟プロ以外」にもありません): 安斎広昭 → 安斉広昭
+    - 同: 古後雅敏 → こごまさとし
+    - 同: 斎藤等 → 斉藤等
+  - 3件とも第51期王位戦の4名（下の表）に当たらない
+- 第51期王位戦の行を読むため、`run_check()` に「タイトル」タブの王位戦 第51期の行を出す一時の出力を足して（77b7b1545）、run 46285663641（`target_page: title_pages`・`check: true`）で読み、次のコミットで戻した。結果は「check: 止まるページなし」「ページ 388」、「タイトル」3131行
+
+生成と同じ経路（`fetch_tab()`、大会名の読み替えの後）で読んだ第51期王位戦の行（全件、4行）:
+
+| 行 | 大会名 | 期 | 期の表記 | タイトル | 順位 | 名前 | 日付 | 表示 | 備考 |
+|---|---|---|---|---|---|---|---|---|---|
+| 96 | 王位戦 | 51 | 期 | 第51期王位戦 | 1 | 石川正明 | 2026-11-29 | Y | |
+| 97 | 王位戦 | 51 | 期 | 第51期王位戦 | 2 | 石森隆雄 | 2026-11-29 | Y | |
+| 98 | 王位戦 | 51 | 期 | 第51期王位戦 | 3 | 伊藤康介 | 2026-11-29 | Y | |
+| 99 | 王位戦 | 51 | 期 | 第51期王位戦 | 4 | 杉浦勘介 | 2026-11-29 | Y | |
+
+決勝の年は 2026。
+
 ## 報告
 
 - 状態:
