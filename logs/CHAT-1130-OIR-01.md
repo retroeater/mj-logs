@@ -99,18 +99,74 @@
 
 決勝の年は 2026。
 
+### 手順1: 前回の生成との警告の比べ
+
+比べた相手は、cloudflare での直前の再生成 = 2026-11-29 15:01Z の update-live-channel の手動実行（run 46276059684、ジョブ `regenerate / regenerate`、コミット a27ab3715 = 00:08 JST の取り込み）。jpml_pros はこの実行の対象外。
+
+| | 前回（a27ab3715） | 今回の check |
+|---|---|---|
+| title_pages の「タイトル」の行数 | 3127行 | 3131行（+4 = 第51期王位戦の4行） |
+| title_pages のページ | 入口1 / 大会21 / 期365（合計387） | 388 |
+| title_pages の警告 | 0件 | 0件 |
+| pro_pages の警告 | なし | なし |
+| 「別名」の3件（安斎広昭・古後雅敏・斎藤等） | live_pages の警告に同じ3件 | jpml_pros の警告に3件 |
+
+増えた警告: なし（「別名」の3件は前回 live_pages でも出ている同じ行で、第51期王位戦の行に当たらない）。cloudflare の前回の `check` の実行は直近の手動実行の一覧（run 955〜972）に無かった。
+
+### 手順2: 再生成（cloudflare）
+
+起動前に実行中・待ちの実行が0件であることを確かめた。run 46286093967（`cloudflare`・`target_page: title_pages jpml_pros pro_pages`、dry_run・check なし）: success、飛ばしたページなし（「飛ばしたページを報告」は skipped）。
+
+コミット: c6abf3960 `chore: regenerate title/ jpml_pros.html pro/ via GitHub Actions`（親 3f9d4b73a、33ファイル）
+
+| 種類 | ファイル | 中身 |
+|---|---|---|
+| 王位戦の大会ページ | `title/oui/index.html` | 「第1期〜第51期」、先頭に「第51期 石川正明」 |
+| 期ページ | `title/oui/51.html`（新規） | 「第51期王位戦 決勝結果」2026年11月29日、石川正明 優勝・石森隆雄 2位・伊藤康介 3位・杉浦勘介 4位、決勝ライブ1本 |
+| 入口 | `title/index.html`・`title/years.json` | 現タイトルホルダーの先頭に「王位戦 石川正明」。years.json の 2026 の先頭に第51期王位戦 |
+| search.json | `title/search.json` | `["第51期王位戦","/title/oui/51.html","2026",2]` と4名の決勝 |
+| サイトマップ | `sitemap-title.xml`（`/title/oui/51.html` を追加、lastmod 2件を 2026-11-30）・`sitemap-pages.xml`（lastmod 1件） | |
+| jpml_pros | `jpml_pros.html` | 「決勝進出」: 石川正明 3回→4回、石森隆雄 空→1回、伊藤康介 空→1回、杉浦勘介 5回→6回 |
+| 〃（第51期王位戦で説明できない） | `jpml_pros.html` | 最強戦の出場回数が9名で+1（岡崎涼太・勝又健志・黒沢咲・桑田憲汰・猿川真寿・清水香織・古橋崇志・松田彩花・宮内こずえ）。前回の jpml_pros（6591c16c1、11-28 19:11Z）の後に saikyo/ が3回再生成されている（7e2e63661・851f0d4cc・499e20c98、11-29） |
+| pro/（第51期王位戦） | `pro/masaaki.ishikawa.17/`（獲得タイトルに「第51期王位戦」）・`pro/takao.ishimori.32/`・`pro/kosuke.ito.41/`（「獲得タイトル」節と「すべての決勝進出」のリンクが新しく出る） | 杉浦勘介のページは変化なし（以前から決勝進出がある） |
+| pro/（第51期王位戦で説明できない） | `pro/plans.json` と21名のページ | 道場部ゲストの予定が21件増えた（12-01〜12-29、光岡舞織・山脇千文美・白銀紗希・水都まりん・渡邉浩史郎・川原舞子・阿久津翔太・瀬戸麻衣・魚谷侑未・優月みか・滝沢和典・朝比奈ゆり・桑田憲汰・かしのなぎ・木下遥・ともたけ雅晴・内村翠・紺野真太郎・藤原隆弘・白鳥翔・高宮まり）。消えた予定は0件。優月みか・阿久津翔太は件数の上限で放送1件が「ほか1件」にまとまった。前回の pro/ の生成（a27ab3715、15:08Z）の後の 15:50Z に sync-dojo-calendar（CHAT-1130-DJA-02）が「mj_道場部ゲスト」カレンダーへ書いている |
+
+止まる条件「差分に、第51期王位戦の追加と、その間のシートの変化（ほかの期の行）で説明できない変化が出た」に当たる（最強戦の出場回数・道場部ゲストの予定）。どちらも「タイトル」シート以外（最強戦のシート・道場部ゲストのカレンダー）の、前回の生成の後の変化で、生成の誤りではないと見ているが、条件どおりここで止まり、本番の確かめまで行った。
+
+### 手順3: 本番
+
+UA に `mj-internal` を含め、`?v=oir01a`・`?v=oir01b` を付けて取得（2026-11-29 16:5x Z）。
+
+| URL | HTTP | 確かめたこと |
+|---|---|---|
+| `/title/oui/` | 200 | 「第51期 石川正明 第50期 石川正明」 |
+| `/title/oui/51.html` | 200 | 2026年11月29日、石川正明 優勝・石森隆雄 2位・伊藤康介 3位・杉浦勘介 4位 |
+| `/title/?year=2026` | 200 | HTML は入口と同じ（年の切り替えは `assets/title.js` が `years.json` から描く）。HTML の現タイトルホルダーに「王位戦 石川正明」。`/title/years.json` の 2026 に `["王位戦","/title/oui/51.html","第51期王位戦 石川正明",…]` |
+| `/title/search.json`・`/sitemap-title.xml` | 200 | 第51期王位戦・`oui/51` を含む |
+| `/jpml_pros.html` | 200 | 決勝進出: 石川正明 4回・石森隆雄 1回・伊藤康介 1回・杉浦勘介 6回 |
+| `/pro/masaaki.ishikawa.17/`・`/pro/takao.ishimori.32/` | 200 | 石川正明の獲得タイトルに第51期王位戦、石森隆雄に「獲得タイトル」節 |
+
+pro/ の個別ページには決勝の回数の表示が無い（獲得タイトル〈優勝〉の一覧と `/title/?q=` へのリンクだけ）。決勝の回数の増加は jpml_pros の「決勝進出」で確かめた。ブラウザでの見え方（`?year=2026` の年の表示）は確かめていない。
+
+### 指示文の前提との食い違い（参考）
+
+- 前提「pro/ の個別ページ…は `generate_title_pages.final_counts()` を使う」: pro/ は `final_counts()` でなく `title/search.json` を読む（`scripts/generate_pro_pages.py` の `TITLE_SEARCH`）。`final_counts()` を使うのは jpml_pros だけ。対象のページは変わらない
+- 前提「pro/ … で決勝の回数が増えた」: pro/ に回数の表示は無い（上）
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
+- 状態: 判断待ち
+- ブランチ: work/1130-oir
+- ログ: https://github.com/retroeater/mj/blob/work/1130-oir/docs/logs/CHAT-1130-OIR-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-oir
+- 確認用URL: なし（再生成は cloudflare への直接のコミット c6abf3960 で、本番で確かめた）
+- マージ: 未（止まる条件に当たったため。ログ・決定の記録だけの変更で、作業ブランチの一時の出力は戻してある）
+- issue: なし
 - 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+  - 再生成の差分（c6abf3960）に、第51期王位戦の追加のほかの変化が2種類あった（止まる条件）: jpml_pros の最強戦の出場回数9名の+1（11-29 の saikyo/ の再生成3回の後の値）と、pro/ の道場部ゲストの予定21件の追加（15:50Z の sync-dojo-calendar の後の値）。どちらも本番に出ている。このままでよいか（よければログを cloudflare へ入れる）
+  - 指示文の前提の食い違い2点（pro/ は `final_counts()` でなく search.json を読む、pro/ に決勝の回数の表示は無い）。対象のページ・結果は変わらない
+- 未確認の項目: ブラウザでの `/title/?year=2026` の年の表示（HTML と years.json だけ確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
