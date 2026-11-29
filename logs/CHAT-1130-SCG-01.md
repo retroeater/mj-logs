@@ -187,17 +187,30 @@ Anthropic の記事「The enterprise guide to securing coding agents」（https:
 - 条件5: 直していない指摘なし（上の表）
 - 作業ブランチの `check-assets.yml`: f567cf2c7・51a9a4787・74aeb81e5・4dbfb9ca2 の実行が success
 
+### マージと写しの確かめ
+
+- `git fetch origin cloudflare` のうえ `git merge-base --is-ancestor origin/cloudflare HEAD` が真で、`git push origin work/1130-scg:cloudflare`（a141aefa0..8b00a2e8e）
+- mj-logs: 2026-11-29 17:21:55 UTC のコミット「sync: mj 8b00a2e8」（新しい走査のコードで動いた最初の同期）で `logs/CHAT-1130-SCG-01.md` が写った（mj の 8b00a2e8e の版とリンクの前まで一致）。`actions/morning.md` に8節「mj-logs へ写さなかったファイル」が「なし」で出た。`actions/secret-scan.tsv` は無い（当たり0件）。同じコミットでガイド文書の新しいフォルダも写った
+- マージ前の cloudflare への push の後の check-run（Workers Builds など）は、docs と `scripts/`・`.claude/` だけの変更で配信物は変わらないため見ていない
+
+### まとめ（数と名前）
+
+- 足したテスト 8 件: A の3件（`test_git_guard.HookFailure` の `test_broken_input_is_denied`・`test_exception_in_judgement_is_denied`・`test_settings_block_on_failure`）、B の5件（`test_sync_all_logs.SecretScanTest` の `test_log_and_guide_with_key_are_not_copied`・`test_previous_copy_is_kept_and_record_cleared_when_fixed`、`test_morning_report.SecretHitsTest` の `test_section_8`・`test_read_record`、`test_scan_secret_history.KindsInTest.test_種類だけを返す`）。全体は 2366 件 → 2374 件
+- 走査の当たり: 同期の対象 298 件で 0 件（一覧なし）
+- D の経路: 3つ（`convert-x-posts.yml`・`research-candidates.yml`・`sync-dojo-calendar.yml`）
+- 決定の記録: docs/decisions/security.md の 2026-11-30（CHAT-1130-SCG-01）。作業中の平野さんの回答: なし
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1130-scg
-- ログ: https://github.com/retroeater/mj/blob/work/1130-scg/docs/logs/CHAT-1130-SCG-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1130-SCG-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-scg
-- 確認用URL: なし
-- マージ: 未
-- issue: #601
+- 確認用URL: なし（ページ・配信設定を変えていない）
+- マージ: 済（8b00a2e8e）
+- issue: #601（E のコメント）。参照: #430（E と同じ論点の open issue。コメントで参照しただけ）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: 鍵の形が実際に当たったときの本番の同期の動き（`::error::` の行・`actions/secret-scan.tsv`・朝の報告の8節）はテストでだけ確かめた。hook の `onFailure: "block"` はこのセッション（Claude Code 2.1.332）で例外とタイムアウトを実測したが、ほかの実行環境では未確認
 - エラー: なし
 
 <!-- guide-links -->
