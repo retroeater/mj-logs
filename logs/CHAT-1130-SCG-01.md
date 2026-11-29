@@ -97,6 +97,66 @@ Anthropic の記事「The enterprise guide to securing coding agents」（https:
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- Chat-Ref の重複・`SCG` の重複: 全ブランチのコミット・`docs/logs/` の履歴に無し。`work/1130-scg` はローカル・リモートとも無く、`origin/cloudflare`（c6abf3960）から作った
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 起動時の CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
+- issue の検索（`search/issues`、open・closed とも）:
+  - `mj-git-guard`・`hook`: #643（open。`-o <値>` の付いた push の判定の漏れ）・#176・#492・#493（open。分類器の拒否）・#556・#293（closed）。hook が落ちたときの挙動を扱う issue は無い
+  - `sync_all_logs`: 0件。`mj-logs`: #512（未マージのログの残り）など。写す前の秘密の走査を扱う issue は無い
+  - `秘密`: #601（open）・#430（open。GitHub Actions の鍵を Workload Identity Federation に置き換えるか検討する）・#300・#598（closed）など
+  - `GitHub App`: App の対象リポジトリを扱う issue は無い。`プロンプトインジェクション`: 0件
+  - #430 は E と同じ論点の open issue。E はこの指示では実施せず #601 の棚卸しへ回すだけなので止めず、#601 のコメントで #430 を参照した（下の E）
+- #601: open（着手中のコメントは無し。最後のコメントは 2026-11-19・11-20 の台帳の追記）
+- 0章ゲート: CLAUDE.md 23,298 B・handover.md 23,826 B（今回は触らない）。未マージの work/ で触るファイルと重なるのは `docs/notes/github-actions.md`（work/1101-prp-pub の `check-image-links.yml` の行、work/1103-ryo5 の `fetch-x-posts.yml` の行。今回は `scripts/sync_all_logs.py` の項で別の行）と `scripts/tests/` の別のファイル（work/1101-prp-pub・1103-ryo5・1115-rsc-autowrite）。同じ行・関数・節は無い
+
+### A: hook が落ちたとき
+
+- 実物: `.claude/settings.json` の `hooks.PreToolUse`（matcher `Bash`）が `python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/mj-git-guard.py` を呼ぶ。`main()` は `json.load(sys.stdin)` の後 `data.get("tool_input", {}).get("command", "")` で、例外の受けは無い
+- 直す前の実測（Claude Code 2.1.332）:
+  - スクリプト単体: 壊れた JSON・`[]`・`{"tool_input": null}`・`command` が数値のとき、いずれも出力なし・終了コード 1（traceback だけ）
+  - このセッションの hook として: `main()` の先頭に例外を入れると `echo` がそのまま実行された（通過）。同じ場所で deny を出すと `echo` が止まった（hook が効いていることの確かめ）。よって、今は hook が落ちると黙って通る
+- 公式の文書（code.claude.com/docs/en/hooks。新しい文脈のサブエージェントに読ませた）: command hook の `onFailure`（`"continue"`・`"block"`、v2.1.295 以降）。失敗は「起動できない・終了コード 0／2 以外・タイムアウト・出力が不正」。既定のタイムアウトは 600 秒で、既定では通過
+- `onFailure: "block"` を `.claude/settings.json` に足した後の実測（同じセッションで設定が読み直された）:
+  - `main()` の例外 → 「failed; blocking because onFailure is "block"」で止まった
+  - `timeout` を 2 秒にし hook を 8 秒眠らせる → 「timed out; blocking because onFailure is "block"」で止まった（1回目の 6 秒の試しは通った。設定の読み直しが間に合わなかったとみられ、確かめていない）
+  - 試しの変更（例外・sleep・`timeout: 2`）はすべて戻した
+- 採った形: A の案の両方。`onFailure: "block"`（入口で受けられないタイムアウト・起動の失敗を止める）と、`main()` の入口で例外・壊れた入力を受けて理由文に「hook の不具合」を含む deny を返す形（理由が分かる・`onFailure` の無い版でも効く・unittest で確かめられる）
+- 挙動の変化: `tool_input.command` が無い入力は、前は空文字として通していたが、今は deny（Bash の PreToolUse では常にある）
+- 足したテスト（`scripts/tests/test_git_guard.py` の `HookFailure`、3件）: `test_broken_input_is_denied`（5つの入力）・`test_exception_in_judgement_is_denied`・`test_settings_block_on_failure`。直す前の hook と settings.json（HEAD の版を scratchpad に写して実行）では3件とも落ちた（failures=6・errors=1）
+- docs/notes/skills.md「git の hook（mj-git-guard）」に、落ちたときの挙動・`onFailure`・直し方を足し、「限界」に `onFailure` の効かない場合を足した（同じ趣旨の既存の記述は無かった）
+- 条件3: 直した hook のもとで、このセッションの `git status`・`git commit`・`git push origin work/1130-scg` が通った（f567cf2c7 以降のコミット・push）
+
+### B: mj-logs へ写す前の走査
+
+- 読んだもの: `scripts/sync_all_logs.py`・`sync_guides.py`・`sync_logs.py`・`chat_ids.py`・`actions_status.py`・`morning_report.py`・`scan_secret_history.py`、mj-logs の `.github/workflows/sync-from-mj.yml`（raw で取得）。前提のとおり、step「写す・書き出す・push」は `set -euo pipefail` で `sync_all_logs.py` → `actions_status.py` → commit・push。スクリプトは mj の cloudflare のクローンの `scripts/` を使う（マージした後に効く）
+- 写す対象の一覧:
+  - `sync_all_logs.py` が写すもの: (1) ガイド文書（`sync_guides.py copy`。cloudflare の `ALLOWED_PATTERNS` に当たるファイル、今 86 件）を `guide/<SHA>/` へ、(2) 使用済みの識別子の一覧（`chat_ids.py`。識別子と日付だけを組み立てて書く）を `chat-ids/` へ、(3) 作業ログ（`sync_logs.py` の計画。cloudflare と未マージの `work/**` の `docs/logs/CHAT-*.md`）を `logs/` へ、(4) ログの末尾のリンク（`sync_guides.py link`。固定の文とフォルダ名）
+  - 別の手順（`actions_status.py`）が書くもの: `actions/status.md`・`morning.md`・`index.html`・`usage.json`（Actions の API の結果）。指示の範囲（`sync_all_logs.py` が写す元のファイル）の外なので走査の対象にしていない
+- 入れた形（B の案のとおり）:
+  - `scan_secret_history.py` に `kinds_in(text)`（当たった種類だけを返す。正規表現は `PATTERNS` を共有）
+  - `sync_guides.py` に `secret_kinds(dest, path, data)`: 当たれば `::error::鍵の形（<種類>）を含むため mj-logs へ写さない: <パス>` を出し、mj-logs の `actions/secret-scan.tsv`（種類<TAB>パス）に足す。`publishable_guides()` で当たったガイド文書を除いてから `guides_differ()`・`copy_guides()` に渡す
+  - `sync_all_logs.py` の `copy_logs()` が書く前に同じ関数を当て、当たったログは写さない（mj-logs の前の版は残る。内容が違うままなので次の実行でもまた当たり、報告に残り続ける）。`sync_all()` の初めに `actions/secret-scan.tsv` を消す（直したら報告から消える）。終了コードは変えない
+  - `morning_report.py` に8節「mj-logs へ写さなかったファイル」（`actions/secret-scan.tsv` を読む。無ければ「なし」）。chat_ids・link は組み立てた文だけなので当てていない
+- 足したテスト（5件）: `test_sync_all_logs.SecretScanTest` の `test_log_and_guide_with_key_are_not_copied`（cloudflare のログ・ガイド文書・work のログ。写した数・記録・`::error::`・値が出力にも mj-logs にも無いこと）と `test_previous_copy_is_kept_and_record_cleared_when_fixed`、`test_morning_report.SecretHitsTest` の `test_section_8`・`test_read_record`、`test_scan_secret_history.KindsInTest.test_種類だけを返す`。鍵の形は連結で組み立てた。直す前の4つのスクリプト（HEAD の版を scratchpad に写した）では5件とも落ちた（failures=3・errors=2）
+- 今の同期の対象への走査（条件4）: scratchpad の使い捨てのスクリプトで、`origin/cloudflare` のガイド文書 86 件・`origin/cloudflare` の `docs/logs/CHAT-*.md` の全部（`sync_logs.py` の計画より広い）・未マージの `origin/work/**` 9本で変わったログを合わせた 298 件に `kinds_in()` を当てた。**当たり 0 件**（一覧は無し）。写す件数は減らない
+- 自分のコミットを含む全履歴の `scan_secret_history.py`: 当たり 4 件（既知 4・新規 0）
+- docs/notes/github-actions.md の `scripts/sync_all_logs.py` の項と docs/notes/security.md の (f) の行に、この走査のことを書いた
+
+### C・D・E
+
+- C: docs/notes/security.md「ダッシュボード側の確認」に 13 行目「Claude の GitHub App: 対象のリポジトリが使う分だけか（All repositories になっていないか）」を足した。初回の確かめはこの指示では行わない
+- D: `git grep -l -E 'api\.anthropic\.com|ANTHROPIC_API_KEY|anthropic\b|claude-(opus|sonnet|haiku|fable)' -- .github/workflows scripts workers`（テストを除く）の当たりから、外部の文章を Claude API に渡す経路は3つ（(a) の `mj-ask` を除く）:
+  1. `convert-x-posts.yml`（`run-daily.yml` から）→ `scripts/convert_x_posts.py`: X の投稿の本文（変換）と1枚目の写真（Haiku の判定）。出力は【2】自動変換後のシート → `log/` の HTML
+  2. `research-candidates.yml` → `scripts/research_candidates.py`: Web 検索・Web 取得の結果。出力は R_候補 の「候補」タブ
+  3. `sync-dojo-calendar.yml`（`run-daily.yml` から）→ `scripts/sync_dojo_calendar.py`・`scripts/lib/dojo_guest.py`: 連盟サイトの告知画像。出力は「mj_道場部ゲスト」カレンダー
+  - 前提の候補（`convert-x-posts.yml`・`research-candidates.yml`・`sync-dojo-calendar` の系統）と一致。`workers/ask` は (a)
+  - docs/notes/security.md「点検の観点」に (i) を足し、「8つ」→「9つ」、「次回の手順」の「(a)〜(h)」→「(a)〜(i)」。ほかに数を書いた箇所は無い（`git grep`）。点検はしていない
+- E: #601 は open。コメントを足した（https://github.com/retroeater/mj/issues/601#issuecomment-7259497927 ）。指定の文に加え、同じ案の open issue #430 があることと「判断はこの棚卸しで行い、結果を #430 に移す」を書いた
+- docs/decisions/security.md に 2026-11-30 の節を足した
+
 ## 報告
 
 - 状態: 対応中
@@ -113,12 +173,12 @@ Anthropic の記事「The enterprise guide to securing coding agents」（https:
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3f9d4b73）: https://github.com/retroeater/mj-logs/tree/main/guide/3f9d4b73
+ガイド文書（この版を写した時点の最新、mj a141aefa）: https://github.com/retroeater/mj-logs/tree/main/guide/a141aefa
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f9d4b73/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f9d4b73/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f9d4b73/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f9d4b73/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f9d4b73/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f9d4b73/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6abf396.md
