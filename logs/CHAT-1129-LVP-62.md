@@ -51,6 +51,34 @@ LVP-61 は、【3】の行3755（若獅子戦12期 ベスト16CD卓４回戦、`
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1129-lvp-tbl は未マージで、cloudflare からの後れ0。#362 に他セッションの着手中なし（最後は LVP-61 の判断待ち）。着手中コメントを書いた。進行中の実行なし。未マージの work/ で live の生成を変えるのは work/1101-prp-pub だけ（前提のとおり）。冒頭の雛形の行の欠けなし
+- 桜蕾戦12期の行4197（`yjX-3duubqU`）: LVP-61 の経過のとおり、b16-c は C 卓の4人、b16-d は D 卓の4人に分かれていた（回戦でない動画で、4人の決まりに当たらない）。P 列は LVP-60 の表のとおり
+- 行3755 の P 列: LVP-61 の生成の警告で8名。今回の生成で、b16-c・b16-d に LVP-60 の表の C 卓・D 卓の4人がそのまま出たので、表のとおり
+
+### 手順1: 案C を入れた（feat コミット）
+
+- 場所: `build_video()` の回戦の人数の判定（LVP-48 の `GAME_PLAYERS`）。まとめ単位が同じステージの複数の卓なら「4人×卓の数」を通す（判定を `same_stage_tables()` に切り出し、`split_videos_by_table()` と共用）
+- `load_videos()` で、卓ごとに分ける処理を本数の数え（`shared_units`）より前に移した。そのうえで `unsplit_multi_table_game()` が、4人でない回戦の行のうち卓ごとの4人に分かれなかったものを、警告「回戦の動画の対局者がN名（卓ごとの4人に分かれない）」で公開しない。卓が1つの回戦の動画は今までどおり4人だけ
+- 規模: generate_live_pages.py +27 −5 行。テスト（MultiTableGamePlayersTest、4本）: 8人が2卓に分かれる、ラベルが無く分かれない（公開しない）、4卓の16人、卓が1つの8人（公開しない）。2356件 OK
+- docs: live-page-design.md（回戦の動画の対局者の節）、live-channel-write.md（「【3】の扱い」に、同じステージの複数の卓の動画は1行のまま全部の卓の人を入れることと、回戦の4人×卓の数を足した）、decisions/live.md（LVP-62 の決定）
+
+### 手順2: dry run・生成・プレビュー
+
+- dry run（run 46248568413、compare_ref は LVP-61 の版 ffb4b6703）: 差分31件。個別26ページは、戻る wakajishi/12/b16-c・b16-d と、8人のだれかが対局者に出るページ（「他の対局」の件数）で、ほかに無い。ほかは live/index.html・live/wakajishi/12.html・live/wakajishi/index.html（本数）・data/live_pages.json・sitemap-live.xml（2ページが戻る）。行3755 の警告は消え、残る警告は行4436（第15期プロクイーン決定戦１回戦の5名、LVP-60 から出ている既存のもの）だけ
+- 生成（run 46248698373、6aa187777）。Workers Builds 成功
+- プレビュー（headless Chrome、375px・1280px、UA に mj-internal）:
+
+| 確かめたこと | 375px | 1280px |
+|---|---|---|
+| 若獅子戦12期 b16-c | 200。対局者 早川健太・福良翔・安東郁敬・チャップマン、実況 内村翠・解説 渡辺史哉 | 同じ |
+| 若獅子戦12期 b16-d | 200。対局者 伊藤佑樹・高橋大輔・鳴海拓斗・松岡優太、実況・解説は b16-c と同じ1組 | 同じ |
+| 桜蕾戦12期 b16-c・d | c: 黒崎れむ・夏目一花・廣岡璃奈・倉田梨央 / d: 夏川夏未・長谷川夏音・李佳・山内梨乃香。実況 大和・解説 白銀紗希は両方に同じ | 同じ |
+| 若獅子戦12期の期のページの行 | C 卓・D 卓がそれぞれの4人 | 同じ |
+| 検索「第12期若獅子戦 鳴海拓斗」・「… 早川健太」 | 鳴海拓斗: b8-a・b16-d・b16 / 早川健太: b8-a・b16-c・b16（別の卓のページは出ない） | 同じ |
+| 横のはみ出し | なし | なし |
+
+  スクショ（scratchpad の pw62/）: wakajishi-12-b16-c-375.png など4ページ×2幅
+
 ## 報告
 
 - 状態: 作業中
@@ -58,12 +86,12 @@ LVP-61 は、【3】の行3755（若獅子戦12期 ベスト16CD卓４回戦、`
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 11554cda）: https://github.com/retroeater/mj-logs/tree/main/guide/11554cda
+ガイド文書（この版を写した時点の最新、mj 05fa2841）: https://github.com/retroeater/mj-logs/tree/main/guide/05fa2841
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/11554cda.md
