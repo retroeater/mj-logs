@@ -51,15 +51,52 @@ CHAT-1129-ETG-01（判断待ち）への回答。#156「次回データ更新後
 
 ## 経過
 
+### 着手前の確認（2026-11-29）
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は4行ともある
+- `CHAT-1129-ETG-02` のコミットは全リモートブランチに無い。0章ゲートは実装を含まない指示（docs のみ）なので対象外
+- #156 は Open。コメントはこのセッションの ETG-01 の着手中・判断待ちだけで、他セッションの着手中は無い
+- 作業ブランチ: ローカルの `work/1129-etg` は `origin/cloudflare` の祖先（`origin/work/1129-etg` もマージ済み）なので、`git checkout` 済みのまま `git merge --ff-only origin/cloudflare` で f21dfc083 へ進めた
+- 未マージの work/ ブランチのうち `docs/notes/cloudflare.md` を変えているのは `origin/work/1101-prp-pub` だけ。変えている所は canonical の節（「付けないページ」「付けているページ」）と Workers Builds の節（`mj-pros-redirect` の行）で、キャッシュの表とその前後は変えていない（止まる条件に当たらない）
+
+### 手順1: docs
+
+- `docs/notes/cloudflare.md` のキャッシュの表に `.json` の行を足し、表の直後に「json の扱い」の段落（旧 `*_leagues_data.json` の規則が b545ff9b〈#582〉で消えたこと・2026-11-29 の実測・デプロイの直後は測っていないこと）を足した。同じ趣旨の既存の記述は無かった（置き換えは無し）。表の後ろの「ファイル名にハッシュを持たないため…」以下の段落はそのまま
+- `docs/decisions/cloudflare.md` に「決定」の3行を足した
+- 検索（`#156`・`#154`・`leagues_data`、CLAUDE.md・docs/handover.md・docs/。docs/logs・docs/decisions・handover-archive を除く）: CLAUDE.md・docs/handover.md には当たりなし。当たったのは次の4か所で、どれも変えていない
+  - `docs/notes/static-generation.md` 231行目付近（`houou_leagues_data.json` / `ouka_leagues_data.json` を fetch する旧 `leagues.js` の説明）: 「静的生成（#7）の実装記録」の「#7（型Aの静的化）で用意した共通部品」節の中の、当時の実装の記録なので
+  - `docs/lighthouse-baseline.md` 363行目（「折れ線データ(`houou_leagues_data.json`、gzip後36KB程度)は…」）: 2026-09-11 の計測の記録（「houou_leagues.html / ouka_leagues.html の移行結果（2026-09-11）」節）なので
+  - `docs/notes/houou-top.md` 40行目・226行目: 関数名 `leagues_data()` に当たっただけで、旧ファイルの話ではないので
+- 「#156 を待つ」「次回の更新後に確かめる」の趣旨の記述は見つからなかった
+
+### 手順2: issue
+
+- #156 に結果のコメントを書いた: https://github.com/retroeater/mj/issues/156#issuecomment-7255123533 （11件の名前・計測の時刻・本文が最後に変えた版と一致・`cache-control`・`age`/`last-modified` が返らないこと・`?v=` でも HIT・#154 の判定基準のどちらとも決められないこと・デプロイの直後は測っていないこと・決定の2行・b545ff9b で前提が変わったこと・ETG-01 のログへのリンク）
+- #156 を閉じた（completed）。ラベル「状況: 待ち」を外した（残りは「分野: パフォーマンス」「対象: 全ページ」）
+- #154（Closed）に結果のコメントへのリンクを1行で足した: https://github.com/retroeater/mj/issues/154#issuecomment-7255125728
+
+### 手順3: ETG-01 のログ
+
+- `docs/logs/CHAT-1129-ETG-01.md` の `## 報告` の状態を「判断待ち / 続き: CHAT-1129-ETG-02」にした。ほかの行は変えていない
+
+### コミット
+
+- 5fab39d3d: docs/notes/cloudflare.md（成果物）
+- ログ・決定は別のコミット
+
+### マージ
+
+- `git push origin work/1129-etg:cloudflare` の範囲: `f21dfc083..13302e7d8`（push 直前に再 fetch し、`origin/cloudflare` が HEAD の祖先であることを確かめた）。docs のみなので Workers Builds は走らない見込み
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1129-etg
-- ログ: https://github.com/retroeater/mj/blob/work/1129-etg/docs/logs/CHAT-1129-ETG-02.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1129-ETG-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-etg
 - 確認用URL: なし
-- マージ: 未
-- issue: #156
+- マージ: 済（13302e7d8）
+- issue: #156（結果のコメントを書いて閉じた。「状況: 待ち」を外した）、#154（リンクのコメントを1行）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -67,12 +104,12 @@ CHAT-1129-ETG-01（判断待ち）への回答。#156「次回データ更新後
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 55c47878）: https://github.com/retroeater/mj-logs/tree/main/guide/55c47878
+ガイド文書（この版を写した時点の最新、mj 2c1fb493）: https://github.com/retroeater/mj-logs/tree/main/guide/2c1fb493
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/11554cda.md
