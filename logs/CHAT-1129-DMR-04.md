@@ -85,6 +85,7 @@ DMR 系列（CHAT-1115-DMR-01・02、CHAT-1129-DMR-03。#650 の DMARC を none 
 - 確認: `python3 -m unittest discover -s scripts/tests`（2358件 OK）、`python3 scripts/check_asset_limits.py`（すべて OK）、`node --test`（41 pass・0 fail）。作業ブランチ 227410069 の check-runs で check-assets.yml（ジョブ `check`）が success
 - check-runs の待ちのループを書き損じて（python の引用符）10分空回りさせ、止めて書き直した（結果に影響なし）
 - docs のみの変更のため、サブエージェントのレビューは対象外（CLAUDE.md「判断・作業の原則」はコード・生成物・ワークフロー・配信設定の変更が対象）
+- マージ: 取り込んだ origin/cloudflare の変更は saikyo/ の再生成（7e2e63661）だけで衝突なし。再 fetch と `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、cloudflare へ 6e71ec6ea で入れた
 
 ## 報告
 
@@ -93,7 +94,7 @@ DMR 系列（CHAT-1115-DMR-01・02、CHAT-1129-DMR-03。#650 の DMARC を none 
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1129-DMR-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-dmr
 - 確認用URL: なし
-- マージ: 済（下の追いの push で SHA を書く）
+- マージ: 済（6e71ec6ea）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし
