@@ -75,7 +75,7 @@ Chat-Ref: CHAT-1128-LVP-55
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1128-LVP-56
 - ブランチ: work/1128-lvp-fix
 - ログ: https://github.com/retroeater/mj/blob/work/1128-lvp-fix/docs/logs/CHAT-1128-LVP-55.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1128-lvp-fix
@@ -102,4 +102,4 @@ Chat-Ref: CHAT-1128-LVP-55
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f18a318e.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6591c16c.md
