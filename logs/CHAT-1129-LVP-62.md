@@ -79,19 +79,59 @@ LVP-61 は、【3】の行3755（若獅子戦12期 ベスト16CD卓４回戦、`
 
   スクショ（scratchpad の pw62/）: wakajishi-12-b16-c-375.png など4ページ×2幅
 
+### 差分のレビュー（新しい文脈のサブエージェント、1回）と直し
+
+- 必ず直す指摘: なし
+- 任意の指摘で直したもの:
+  - 複数の卓の回戦の行で対局者が4人のもの（今までは公開していた）が、「4人×卓の数」の判定で公開されなくなる変化。今のデータに該当は無いが、意図にない変化なので4人の行も今までどおり通すようにした（fix コミット）
+  - テストを2本足した: 2卓で4人の行は公開する、卓ごとに3人と5人になる行は公開しない。2358件 OK
+  - live-page-design.md の公開の条件の行に残っていた「回戦の行の対局者が4名か5名」（#401 の前の記述）を直した（docs だけの別コミット）
+- 直さなかったもの: 早く返す分岐の書き方（軽微）、`load_videos()` の中の順と `records[v.row_no - 2]` の対応のテスト（レビューで対応が正しいことを確かめた）
+- 直した後の dry run（run 46249159684）: 変わるファイルなし。警告は行4436 の既存の1件だけ
+
+### 手順3: マージと作り直し・本番
+
+- 確かめ用の生成物 6aa187777・513f4f947・1615fc9c3・096cb4d6c を1つのコミットで戻した。origin/cloudflare を取り込んだ（取り込んだのは docs だけ）。生成物は cloudflare と同じ。テスト 2358件 OK。check-assets.yml（公開対象の検査）成功
+- マージ: 直前に再 fetch して `merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin HEAD:cloudflare` → `05fa28410..511fa6aab  HEAD -> cloudflare`
+- cloudflare での作り直し: マージの push で動いた実行が live/ と pro/ を作り直した（55c478787: live/ 818・pro/ 283・sitemap-live.xml）。続けて手で動かした live_pages（run 46249393431）・pro_pages（run 46249583324）は変更なし。Workers Builds（55c478787）成功
+- 差分の範囲: live/ の819ファイルは、LVP-59・60・62 の dry run と LVP-61 の生成で変わったファイルの和の中にすべて入る（範囲の外 0件）。和の中で変わらなかったのは live/wakajishi/index.html だけ（LVP-61 で減った本数が LVP-62 で戻り、差し引き0）。pro/ の283件は、LVP-60 で見込んだ276件と、【3】の2行の選手7人（チャップマン・安東郁敬・福良翔・黒崎れむ・山内梨乃香・伊藤佑樹・松岡優太）のページ
+- 本番（HTML、UA に mj-internal、8ページ）:
+
+| ページ | 対局者 | 実況・解説 |
+|---|---|---|
+| live/wakajishi/11/b16-b.html | 吉澤彰真・高畑敬太・大原伴哉・梅本翔 | 実況 太田寛子・解説 渡辺史哉 |
+| live/jwrc/11/b16-a.html | 渡辺英梧・小高佑貴・森田未来・二階堂瑠美 | 実況 優月みか・解説 藤島健二郎（1組だけ。b16-b と同じ） |
+| live/jwrc/11/b16-b.html | 佐々木寿人・太田優介・岡崎涼太・客野直 | 同上 |
+| live/wakajishi/12/b16-c.html | 早川健太・福良翔・安東郁敬・チャップマン | 実況 内村翠・解説 渡辺史哉（b16-d と同じ） |
+| live/wakajishi/12/b16-d.html | 伊藤佑樹・高橋大輔・鳴海拓斗・松岡優太 | 同上 |
+| live/ourai/12/b16-c.html | 黒崎れむ・夏目一花・廣岡璃奈・倉田梨央 | 実況 大和・解説 白銀紗希（b16-d と同じ） |
+| live/ourai/12/b16-d.html | 夏川夏未・長谷川夏音・李佳・山内梨乃香 | 同上 |
+| live/ のトップの行（若獅子戦11期 b16-b） | `data-players` は B 卓の4人。`data-info` に A 卓の対局者・実況・解説（高橋尚也・鳴海拓斗・伊藤康介・山田祐輝・内村翠・早川健太）は無い（b16-a の行にはある） | — |
+
+  ブラウザでの見え方は作業ブランチのプレビューで確かめた分（LVP-59・60・62 の表）だけ
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
+- ブランチ: work/1129-lvp-tbl
+- ログ: https://github.com/retroeater/mj/blob/work/1129-lvp-tbl/docs/logs/CHAT-1129-LVP-62.md
+- 比較URL: https://github.com/retroeater/mj/compare/05fa28410...511fa6aab
+- 確認用URL: 本番 https://ryoei.pro/live/wakajishi/12/b16-d.html （この版の印: 対局者が伊藤佑樹・高橋大輔・鳴海拓斗・松岡優太の4人）、https://ryoei.pro/live/wakajishi/11/b16-b.html
+- マージ: 済み（511fa6aab を cloudflare へ。cloudflare で live/・pro/ を作り直した 55c478787、Workers Builds 成功）
+- issue: #362（着手中・マージと確かめのコメント）
+- 判断が必要なこと: なし
+- 未確認の項目: 本番のブラウザでの見え方（本番は HTML だけ確かめた。見え方はプレビューで確かめた分）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 05fa2841）: https://github.com/retroeater/mj-logs/tree/main/guide/05fa2841
+ガイド文書（この版を写した時点の最新、mj 55c47878）: https://github.com/retroeater/mj-logs/tree/main/guide/55c47878
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/05fa2841/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/11554cda.md
