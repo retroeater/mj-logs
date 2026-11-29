@@ -55,6 +55,26 @@
 
 ## 経過
 
+### 着手前の確認
+- 同じ Chat-Ref のコミット: 無し。`HSO` の重複: CHAT-1124-HSO-01 だけで、同じセッション（この Claude Code のセッション）の前の指示なので重複に当たらない
+- 0章: 指示欄の末尾が指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠け無し
+- 起動時に読み込んだ CLAUDE.md と origin/cloudflare の差: テストの実行の1行だけ（標準ライブラリと requests・CI の参照）。この指示に影響なし
+- work/1129-hso はローカル・リモートとも無く、origin/cloudflare（264754dc4）から作った
+- 0章ゲート: 未マージの work/ で `scripts/generate_saikyo_pages.py` を変えるのは work/1101-prp-pub（11行、`description` を含む行の変更は無い = 説明文の関数と別の箇所）。テストは同ブランチが test_saikyo_menu.py を変えている（test_descriptions.py は無し）。docs/notes/saikyo-page-design.md・docs/decisions/saikyo.md を変えるブランチは無い
+- 対象 issue: 指示文に無し
+
+### 手順1: 関数と「終わった卓」の判定
+- `scripts/generate_saikyo_pages.py`（origin/cloudflare 264754dc4）: `year_description()` 1102行、`match_description()` 1114行、`table_description()` 1123行。勝ち上がりの句は `advance_text()` 1093行（通過者が無ければ空 = 「データの無い句を省く」）
+- 「終わった卓」の判定: 既にある `Table.is_unplayed`（278行、卓の全員の「結果」〈「最強戦」シートの G 列、`Player.result`〉が空なら未対局）を使う。対局のページ・卓のページの順位・ピルを出さない判定（808行・965行）、注目の対戦カード（1258行）と同じもの。前提（結果の有無に合わせる）と一致
+- 一部済みの対局の勝ち上がりの句: `winners()` は最後のステージの通過者だけを並べ、通過者が無ければ句を省く（`advance_text()`）。今のまま
+
+### 手順2: 実装（73253e9ba）
+- `match_description()`: 全卓が `is_unplayed` なら「の卓組みです。」、一部だけなら「の結果です。」、全卓済みなら今のまま「の全卓の結果です。」
+- `table_description()`: `is_unplayed` なら「の卓組みです。」、それ以外は今のまま「の結果です。」
+- テスト（scripts/tests/test_descriptions.py）: 対局の全卓未対局（既存の「未来」の期待を直した）・一部済み（新規）・全卓済み（既存）、卓の未対局・済み（新規。済みは結果が1人でも入っている卓）、既存の test_table_with_missing_players（結果が全員空の卓）の期待を「卓組み」に直した
+- 変更前のコード（origin/cloudflare の scripts/）に新しいテストファイルを当てると4件が落ちる（直した2件・足した2件）
+- `python3 -m unittest discover -s scripts/tests`: 2,360件 OK
+
 ## 報告
 
 - 状態:
