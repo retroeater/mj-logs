@@ -133,7 +133,7 @@ yjX-3duubqU	黒崎れむ、夏目一花、廣岡璃奈、倉田梨央、夏川�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1129-LVP-61
 - ブランチ: work/1129-lvp-tbl
 - ログ: https://github.com/retroeater/mj/blob/work/1129-lvp-tbl/docs/logs/CHAT-1129-LVP-60.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-lvp-tbl

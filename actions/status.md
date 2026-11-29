@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-11-29 13:27 JST
+- 書き出した時刻: 2026-11-29 18:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -218,11 +218,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 18:15 | workflow_dispatch | work/1129-lvp-tbl | in_progress | #962（46246521003） |  |
 | 2026-11-29 13:24 | workflow_dispatch | work/1129-lvp-tbl | success | #961（46224679583） | 1分03秒 |
 | 2026-11-29 13:22 | workflow_dispatch | work/1129-lvp-tbl | success | #960（46224526212） | 1分28秒 |
 | 2026-11-29 13:14 | workflow_dispatch | work/1129-lvp-tbl | success | #959（46223892687） | 2分24秒 |
 | 2026-11-29 13:12 | workflow_dispatch | work/1129-lvp-tbl | success | #958（46223766722） | 1分32秒 |
-| 2026-11-29 13:11 | workflow_dispatch | work/1129-lvp-tbl | success | #957（46223665284） | 0分59秒 |
 
 ## regenerate-saikyo.yml
 
