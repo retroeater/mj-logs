@@ -156,6 +156,36 @@ Anthropic の記事「The enterprise guide to securing coding agents」（https:
   - docs/notes/security.md「点検の観点」に (i) を足し、「8つ」→「9つ」、「次回の手順」の「(a)〜(h)」→「(a)〜(i)」。ほかに数を書いた箇所は無い（`git grep`）。点検はしていない
 - E: #601 は open。コメントを足した（https://github.com/retroeater/mj/issues/601#issuecomment-7259497927 ）。指定の文に加え、同じ案の open issue #430 があることと「判断はこの棚卸しで行い、結果を #430 に移す」を書いた
 - docs/decisions/security.md に 2026-11-30 の節を足した
+- 日付: コンテナの時計は UTC 2026-11-29 だが JST では 2026-11-30。docs の日付は決定の 2026-11-30 にそろえた（ヘッダの着手日時は UTC の日付のまま）
+
+### 差分のレビュー（docs/notes/self-review.md。新しい文脈の general-purpose を2回）
+
+1回目（`git diff origin/cloudflare...HEAD -- . ':!docs/logs'`、14ファイル。レビュー側でもテスト 2374 件 OK）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: github-actions.md の「当たったログ・ガイド文書は写さない（mj-logs の前の版は残る）」はガイド文書について誤り。新しい `guide/<SHA>/` から欠け、古いフォルダにだけ残る。`LINKED_DOCS` ならログ末尾のリンクが切れる | 直した（74aeb81e5。github-actions.md・security.md (f)・`sync_all_logs.py` の docstring）。動作は安全側なので変えない |
+| 提案: security.md (i) の表の中の grep が `\|` のため、生の md から写すと0件 | 直した（74aeb81e5。表の下へ移した。モデル名の形を足して `research_candidates.py` も拾い、テストを除く形にした） |
+| 提案: test_sync_all_logs.py のクラス間の空行が3行・1行 | 直した（74aeb81e5） |
+| 提案: 決定の 2026-11-30 と docs の 2026-11-29 がずれる | 直した（74aeb81e5。2026-11-30 にそろえた） |
+
+2回目（`git diff 4af718fe2..74aeb81e5` だけ）: 1回目の4件の直しは正しいとの結果。新しい指摘は1件で要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: (i) の「`run-daily.yml` は 1つ目と 3つ目を呼ぶ側」は誤り。3つとも呼び、`ANTHROPIC_API_KEY` を渡すのが 1つ目と 3つ目 | 直した（4dbfb9ca2。docs のみ。コード・生成物は2回目の後に変えていない） |
+
+- 2回目のレビューの中で、サブエージェントが誤って `git checkout 74aeb81e5`（同じコミット）を実行し、すぐ `work/1130-scg` に戻したとの申告。HEAD と `origin/work/1130-scg` が一致することを確かめた
+
+### マージの条件
+
+- 取り込み: `origin/cloudflare`（a141aefa0。CHAT-1130-OIR-01・02 のログ3ファイルだけ）を `git merge` で取り込んだ（1c9a39ae9、衝突なし）
+- 条件1: 取り込み前 2374 件 OK、取り込み後 `python3 -m unittest discover -s scripts/tests` 2374 件 OK
+- 条件2: A の3件・B の5件とも、直す前のコードで落ちた（上の A・B）
+- 条件3: 直した hook のもとで `git status`・commit・`git push origin work/1130-scg` が通った（6回の push）
+- 条件4: 取り込み後に同じ 298 件へもう一度当てて当たり 0 件
+- 条件5: 直していない指摘なし（上の表）
+- 作業ブランチの `check-assets.yml`: f567cf2c7・51a9a4787・74aeb81e5・4dbfb9ca2 の実行が success
 
 ## 報告
 
@@ -173,12 +203,12 @@ Anthropic の記事「The enterprise guide to securing coding agents」（https:
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a141aefa）: https://github.com/retroeater/mj-logs/tree/main/guide/a141aefa
+ガイド文書（この版を写した時点の最新、mj 8b00a2e8）: https://github.com/retroeater/mj-logs/tree/main/guide/8b00a2e8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a141aefa/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b00a2e8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b00a2e8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b00a2e8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b00a2e8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b00a2e8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b00a2e8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6abf396.md

@@ -237,3 +237,14 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - #662 を閉じる
 - batchGet・Sheets API の上限の引き上げ申請・共通の concurrency group は今は行わない。キャッシュの後も 429 でページを飛ばすことが起きたら、新しい issue で扱う（チャット側の提案を平野さんが選んだ。ACF-42 の時点ではチャット側が選択肢の説明に足した方針だったが、2026-11-05 に単独の問いで平野さんの決定と確認した、CHAT-1105-ACF-43）
 - 作業中の回答: なし
+
+## 2026-11-30（CHAT-1130-SCG-01）
+
+- Anthropic の記事「The enterprise guide to securing coding agents」を今の運用と照らし、次の A〜D を進める
+  - A: hook（mj-git-guard）が落ちたときに「通す」にならないようにする
+  - B: mj-logs へ写す前に、秘密の値の走査を入れる
+  - C: Claude の GitHub App の対象リポジトリが必要な分だけかを、ダッシュボード側の確認に足す
+  - D: 外部の文章を Claude API に渡すワークフローを、点検の観点に足す
+- E（GitHub Actions から Google への認証を、JSON の鍵から Workload Identity Federation に替える）は今は行わず、#601 の棚卸しへ回す
+- マージは条件（取り込み後のテスト・足したテストが直す前に落ちる・hook が効いた状態で git 操作が通る・同期の対象の走査の当たりが0件か既知・レビューの指摘が残っていない）をすべて満たせば行ってよい
+- 作業中の回答: なし

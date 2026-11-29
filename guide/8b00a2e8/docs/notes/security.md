@@ -5,7 +5,7 @@ CSP は #9 で本番の `Content-Security-Policy` を入れて閉じた（2026-1
 
 ## 点検の観点
 
-ryoei.pro 固有の攻撃面を8つに分けて見る。
+ryoei.pro 固有の攻撃面を9つに分けて見る。
 
 | | 対象 | 見ること |
 |---|---|---|
@@ -14,9 +14,12 @@ ryoei.pro 固有の攻撃面を8つに分けて見る。
 | (c) | フロントの JS（`assets/*.js`・ルート直下の `*.js`。`assets/vendor/` を除く） | `innerHTML`・`insertAdjacentHTML`・`document.write`・`eval`・`new Function` と、そこに入る値の出所（生成 JSON・localStorage・URL のクエリ）。データ由来の URL は `https?:` か同じ origin（`new URL(u, location.origin).origin`）を確かめてから `href` に入れ、`decodeURIComponent` は try で囲む（#598 低-7）。`assets/vendor/` は名前と版を一覧にして既知の脆弱性を照合 |
 | (d) | GitHub Actions（`.github/workflows/`・`.github/actions/`） | zizmor の結果（2026-10-19 の再点検で 58 件〈2026-10-18 に直した後と同数〉。残りは self-repository 45・push する job の artipacked 8・`sync-logs.yml` の 5）。今の形から外れていないか: 第三者 action が SHA で固定され `dependabot.yml` の対象か、トップレベルが `permissions: {}` で job ごとに最小か、`secrets: inherit` が無く Secret を明示して渡しているか、`run:` に `${{ }}` を直接書いていないか、push しない checkout が `persist-credentials: false` か（形は `docs/notes/github-actions.md`「権限と Secret の渡し方」）。ほかに `pull_request_target`・`workflow_run`、Secret がログに出る経路、Settings の Workflow permissions の既定が読み取りだけか |
 | (e) | 公開されるファイル | `.assetsignore` と `wrangler.jsonc`（`assets.directory: "./"`）から配信対象を一覧にし、`docs/`・`scripts/`・`workers/`・テスト・鍵・`.env`・ログが無いか。本番で代表の URL が 404 か |
-| (f) | 秘密の混入 | 作業ツリー（detect-secrets）と全履歴（`git log -p --all` の正規表現）。見つけたら値は書かず SHA とファイル名だけ |
+| (f) | 秘密の混入 | 作業ツリー（detect-secrets）と全履歴（`git log -p --all` の正規表現）。見つけたら値は書かず SHA とファイル名だけ。public の mj-logs へ写すログ・ガイド文書には、写す直前に同じ正規表現を当て、当たったファイルは写さない（`scripts/sync_guides.py` の `secret_kinds()`。パスと種類が同期の実行ログの `::error::` と mj-logs の `actions/morning.md` の8節に出る、2026-11-30。ガイド文書は新しい版のフォルダから欠ける。`docs/notes/github-actions.md` の `scripts/sync_all_logs.py` の項）。`actions/` の書き出し（Actions の API の結果）は対象外 |
 | (g) | 配信のヘッダ | `_headers` の内容と、本番の `/`・`/houou/`・`/api/ask/status` の応答ヘッダ |
 | (h) | 依存 | CI の Python の依存（pip-audit）。Worker に npm の依存が無いこと |
+| (i) | 外部の文章を Claude API に渡す経路（(a) の `mj-ask` を除く。2026-11-30 の洗い出し: `convert-x-posts.yml`〈`scripts/convert_x_posts.py`。X の投稿の本文と1枚目の写真〉・`research-candidates.yml`〈`scripts/research_candidates.py`。Web 検索・Web 取得の結果〉・`sync-dojo-calendar.yml`〈`scripts/lib/dojo_guest.py`。連盟サイトの告知画像〉。`run-daily.yml` は3つとも呼ぶが、`ANTHROPIC_API_KEY` を渡すのは 1つ目と 3つ目だけ（2つ目は Claude API を使わない種別 D）。洗い直しのコマンドは表の下） | system と外部の文章の分け方（指示を外部の文章の側に置かない）、出力の型の固定（JSON スキーマ・クライアント側のツール）とコードでの検証、出力がシート・HTML・issue・カレンダーに入る前の逃がし方（(b) と同じ形か）、Web 検索などのツールに許す範囲（`allowed_domains`・`max_uses`・使える Secret） |
+
+(i) の経路の洗い直し: `git grep -l -E 'api\.anthropic\.com|ANTHROPIC_API_KEY|anthropic\b|claude-(opus|sonnet|haiku|fable)' -- .github/workflows scripts workers ':!scripts/tests' ':(exclude,glob)workers/*/test/**'`。
 
 重大度は 高（外から到達でき、費用・改ざん・情報漏えいにつながる）／中（前提が重なれば到達する、または防御の層が1つしか無い）／低（衛生・推奨設定）の3段。
 ダッシュボード側（GitHub・Cloudflare・Google・Anthropic の設定）はセッションから見えないので、点検せず親 issue の「平野さんの確認」に並べる。
@@ -39,6 +42,7 @@ ryoei.pro 固有の攻撃面を8つに分けて見る。
 | 10 | Google のサービスアカウント | 鍵の数（使っていない鍵が無いか） |
 | 11 | Google のブックの共有 | サービスアカウントの権限が使う分だけか（読むだけなら閲覧者） |
 | 12 | Anthropic | 組織とワークスペースの使用額の上限、キーの期限、使っていないキーが無いか |
+| 13 | Claude の GitHub App | 対象のリポジトリが使う分だけか（All repositories になっていないか） |
 
 ## 道具と入れ方（クラウドセッション、2026-10-17 に実測）
 
@@ -100,7 +104,7 @@ claude.ai のプラグイン一覧で有効にすると、クラウドセッシ�
 ## 次回の手順
 
 1. `git fetch --unshallow origin` のうえ、上の道具を scratchpad に入れる
-2. (a)〜(h) を順に見る（(b)・(c) は量が多いので、読むだけのサブエージェントに分け、主な指摘は該当行を自分で開いて確かめる）
+2. (a)〜(i) を順に見る（(b)・(c) は量が多いので、読むだけのサブエージェントに分け、主な指摘は該当行を自分で開いて確かめる）
 3. 前回の親 issue の表と比べ、直ったもの・新しいものを分けて、新しい親 issue（または前回の issue へのコメント）にする
 4. (d)・(f)・(h) は `security-check.yml` の実行結果（Job summary とジョブのログ）を起点にし、前回の件数と比べる
 5. 「ダッシュボード側の確認」の 3 で、Secret scanning／Push protection が個人の private リポジトリで使えるようになっていないかを確かめる（使えるなら有効にし、`security-check.yml` の履歴の走査との分担を決める。#300 はクローズ済み）
