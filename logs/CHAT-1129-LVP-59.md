@@ -56,6 +56,47 @@ CHAT-1129-LVP-58 の調査（docs/logs/CHAT-1129-LVP-58.md、cloudflare にマ�
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1129-lvp-tbl はリモートに無く、origin/cloudflare から作った。#362 に他セッションの着手中なし（最後は LVP-58 の完了）。着手中コメントを書いた。未マージの work/ で live の生成・テスト・docs を変えるのは work/1101-prp-pub だけで、変えている所（写真カード・build_individual の近く・page_outputs の一部）は今回の `Page.people()`・`load_videos()`・`search_text()`・`build_video_card()` と重ならない。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- ガイド文の変更（live-channel-write.md の手順3.）は規則を足すのではなく、同じ文書の「【3】の扱い」との食い違いを直すもの。決定に書かれているので、「知見 → 選んだ層 → 理由」の表が無くても止まらずに進めた
+
+### 手順1: 案(a) を作った（96e33e460、docs は 07257d022）
+
+- 分け方: `split_videos_by_table()` は `load_videos()` の最後で動く。対象は、1行のまとめ単位が2つ以上で、どれも卓があり、ステージが1つの動画。層1は `live_candidate.load_latest_videos()`（後の行が正）で、対象の動画が初めて出たときに1度だけ読む。`split_table_players()` が概要欄の卓の行（`live_extract.TABLE_LABEL_RE`、NFKC で「Ａ卓：」が「A卓:」になる）から卓ごとの名前を取り、`NameBook.resolve` で現在名にして【3】の対局者と突き合わせる。結果は `Video.table_players`（まとめ単位の値 → 対局者）に入る
+- 名前の食い違い: どの行にも無い【3】の名前（代走・表記の違い・未登録の別名）は、1卓の人数（4）に満たない卓へ前から入れる
+- 分けないとき: ページの卓の行が概要欄に無い、空の卓が出る、名前が余る。この3つのどれかなら全員のまま（マスターズ 32・33期、鸞和戦4期 C・D など）
+- 使う所: `Video.players_on(まとめ単位)` と `video_people()` を通す。`Page.people()`（見出しの写真カード・行と段のカード・`data-players`・H の `pages_by_player`）、`search_text()`（`own_table=False` の分と放送時点の名前の分の両方）、`build_video_card()` の名前
+- 卓だけの動画が4人以上いるページの扱い（#682 まとめ D）はそのまま（並びも変わらない）
+- `scripts/check_unused_names.py` の NAME_RESOLVERS に `generate_live_pages.split_table_players` を足した。名前を解決する関数は表に載せる決まり（test_name_resolvers が落ちた）。理由は「外す: 卓の割り当てだけでページに出さない。概要欄の名前は layer_names が読む」
+- テスト（SplitTablePlayersTest、8本）: 2卓、【3】が B 卓から先、4卓、別名と代走、ラベル無し、ラベルの卓が違う、1卓分の名前だけ、ページ・検索・動画カードが卓の4人だけになること。テスト 2338件 OK
+- 規模: generate_live_pages.py +60 −4 行（見込みの「中」の内）
+- docs: live-page-design.md（「1本が複数の卓に出る場合」と検索の `data-info`）、live-channel-write.md の手順3.、decisions/live.md（LVP-59 の決定）
+- 生成の前に、リポジトリのデータ（cloudflare の個別ページの8人と層1）で試した。8人の42本はすべて卓ごとの4人に分かれた（別名の解決なしでも分かれる）
+
+### 手順2: dry run と生成
+
+- dry run（run 46219802924、compare_ref=origin/cloudflare。同じデータを旧コードでも作って比べる）: 差分 770件
+  - 個別ページ 753件。内訳は分けた82ページと、名前が減る159人のどれかが対局者に出ている個別ページ（その人の「〇〇の他の対局（N件）」が減る）。82ページと159人から作った集合と、dry run の一覧は過不足なく一致した（足りない・余るページ 0件）
+  - ほかは live/index.html（行の `data-info`・`data-players`）と、42本の期のページ16件（jwrc-r 4〜6、jwrc 11・14・16〜18、ranwa 5、wakajishi 5〜11）。_redirects・sitemap・data は変わらない
+- 生成（run 46219942354、096cb4d6c）: 770ファイル、+5,921 −17,017 行。live/ の大きさは 26,108,043 → 25,006,910 バイト（−4.2%）
+- 確かめ（生成物）: 82ページはすべて4人。LVP-58 の88本のページのうち、もとから5人以下だった97ページ（卓だけの動画があるものなど）の対局者は、並びも含めて変わらない。WRC 17期 b16-b は別名を解決して【3】の「かしのなぎ」が【3】の並びのまま入った
+- プレビュー（Workers Builds 成功）で headless Chrome（375px・1280px、UA に mj-internal）:
+
+| 確かめたこと | 375px | 1280px |
+|---|---|---|
+| 若獅子戦11期 b16-a の対局者 | 高橋尚也・鳴海拓斗・伊藤康介・山田祐輝 | 同じ |
+| 若獅子戦11期 b16-b の対局者 | 吉澤彰真・高畑敬太・大原伴哉・梅本翔 | 同じ |
+| WRC 14期 b16-a（【3】は B 卓が先） | 塚田悠介・田村良介・中村毅・石立岳大 | 同じ |
+| WRC 14期 b16-b | HIRO柴田・太田優介・藤本哲也・大枝史 | 同じ |
+| WRC-R 4期 b16-c・d（【3】で D 卓を「ポロリ」に直した動画） | c: 三浦智博・小田尚生・小車祥・西村諒太 / d: 田村良介・HIRO柴田・藤島健二郎・ポロリ | 同じ |
+| 期のページの行（若獅子戦11期・WRC 14期のベスト16 A・B 卓） | 卓ごとの4人（「ほか」なし） | 同じ |
+| トップの検索「第11期若獅子戦 高橋尚也」 | b16-a だけ（b16-b は出ない） | 同じ |
+| トップの検索「第11期若獅子戦 吉澤彰真」 | b8-a・b16-b（b16-a は出ない） | 同じ |
+| トップの検索「第14期WRCリーグ HIRO柴田」・「… 塚田悠介」 | HIRO柴田: f・b8-b・b16-b / 塚田悠介: b8-b・b16-a | 同じ |
+| H: 6ページの対局者24人の「他の対局（N件）」と「すべて見る」の行の数 | 24人とも一致（例 HIRO柴田 76/76、三浦智博 64/64） | 同じ |
+| 横のはみ出し | なし | なし |
+
+  スクショ（scratchpad の pw59/）: wakajishi-11-b16-a-375.png など個別6ページ×2幅、period-wakajishi-11-*.png・period-jwrc-14-*.png、search-375.png・search-1280.png
+
 ## 報告
 
 - 状態: 作業中
