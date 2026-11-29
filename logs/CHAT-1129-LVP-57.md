@@ -71,20 +71,48 @@ Chat-Ref: CHAT-1129-LVP-57
 
   スクショ（scratchpad の pw57/）: card-judan43-375.png・card-judan43-1280.png・row-judan43-375.png・row-judan43-1280.png・period-wakajishi11-375.png・period-wakajishi11-1280.png。カードは4人のとき2行、5人で3行になり、段の中でカードの高さがそろわないが、上端はそろっていて崩れ・はみ出しではないと判断した
 - 気づいたこと: A 卓と B 卓のページが同じ8人の動画だけを持つとき、B 卓の行にも A 卓の4人が出る（若獅子戦11期 b16-b など）。LVP-56 から同じ（「判断が必要なこと」に挙げる）
+- 差分のレビュー（新しい文脈のサブエージェント、1回）: 必ず直す指摘1件（live-page-design.md の括弧書きに古い規則「2026-11-28 からは4人まで」を残していた。追記型にしない規則に反する）を直した（913ba633f）。任意の指摘3件: 決定の文言を「先頭の4人」にした。0人・1人のテストと「8人の動画1本のページで A 卓の4人が出る」テストは足さなかった（0人・1人は今の実装で正しく返ることをレビューが確かめた。8人の並びはシートの入力順で、テストでは押さえられない）。修正前のコードでは新しいテストのうち3本が落ちることをレビューが確かめた
+- 確かめ用の生成物 ed83d20d7 と 254b393f5 を戻した（4a7da1771。作業ブランチと origin/cloudflare の差分は、生成物を含まない13ファイル）。テスト 2330件 OK
+- マージ: 直前に再 fetch して `merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin HEAD:cloudflare` → `6591c16c1..4a7da1771  HEAD -> cloudflare`
+- cloudflare で live_pages を生成（run 46215903497、成功、4d7832846: live/ と sitemap-live.xml の 1023 ファイル。件名に pro/ とあるが、pro/ の変更はなし）。Workers Builds（4d7832846）は成功
+- 本番（HTML、UA に mj-internal、3ページ）: /live/ の検索欄の文言「タイトル戦・選手・実況・解説等で検索」（J）、第43期十段戦 十段位決定戦のカードと行に5人、若獅子戦第11期ベスト16 の行が「高橋尚也、鳴海拓斗、伊藤康介、山田祐輝ほか」（/live/ と /live/wakajishi/11.html）。/assets/live.js に LVP-56 の直し（replaceState・0件の文）が入っている。ブラウザでの見え方は作業ブランチのプレビューで確かめた分だけ
+- #362 にマージのコメントを書いた
+- 番組の入口の絞り込みのバー（手順3）: 作業ブランチの生成物をローカル（python の http.server）で配信し、headless Chrome で確かめた。「文字 200%」は `html{font-size:200%}` を足した形（rem・em が倍になる。入力欄は 16px 固定なので変わらない）、「ズーム 200%」は CSS の幅を半分にした形（375px → 188px、1280px → 640px）。下へ 3000px スクロールしてバーが navbar の下に貼りついた状態と、0件（「zzzzzz」で絞った）の状態を見た
+
+| ページ | 幅 | 崩れ | スクショ（scratchpad の pw57/） |
+|---|---|---|---|
+| wayhome/・mtsuku/・study/・exam/ | 375px・文字 200% | なし（バーは navbar の直下に貼りつき、高さ 61px。入力欄 293px。0件の文で2段になり高さ 109px、はみ出しなし） | bar-<ページ>-375-text.png・bar0-<ページ>-375-text.png |
+| 同上 | 375px・ズーム 200%（188px） | バーはなし（高さ 61px、入力欄 111px、0件で 90px、はみ出しなし）。バーの外で、動画のカードが右へ約 100px はみ出し横スクロールが出る（`.mj-video-card`、right 292px） | bar-<ページ>-375-zoom.png・bar0-<ページ>-188-zoom.png |
+| 同上 | 1280px・文字 200% | なし（高さ 61px、入力欄 1139px） | bar-<ページ>-1280-text.png・bar0-<ページ>-1280-text.png |
+| 同上 | 1280px・ズーム 200%（640px） | なし（高さ 61px、入力欄 531px） | bar-<ページ>-1280-zoom.png・bar0-<ページ>-640-zoom.png |
+
+  4ページとも同じ結果。#589 で言っていたバーの崩れ（はみ出す・重なる・隠れる）は、どの組み合わせでも出なかった。188px（375px の端末で 200% にズーム）でのカードのはみ出しはバーとは別で、WCAG のリフローの基準（320px）より狭い幅の話
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
+- ブランチ: work/1128-lvp-fix
+- ログ: https://github.com/retroeater/mj/blob/work/1128-lvp-fix/docs/logs/CHAT-1129-LVP-57.md
+- 比較URL: https://github.com/retroeater/mj/compare/6591c16c1...4a7da1771
+- 確認用URL: 本番 https://ryoei.pro/live/ （この版の印: 検索欄の文言が「タイトル戦・選手・実況・解説等で検索」、「第43期十段戦 十段位決定戦」のカードに5人の名前）
+- マージ: 済み（4a7da1771 を cloudflare へ。cloudflare で live/ を作り直した 4d7832846、Workers Builds 成功）
+- issue: #362（着手中・マージ・終わりのコメント）
+- 判断が必要なこと:
+  - 6人以上の行の「先頭の4人」は、シートの「対局者」の並び（概要欄の順）のまま。4人ずつ卓に分かれていることは勝ち上がりで確かめたが、前の4人が A 卓であることはリポジトリのデータでは確かめられなかった。シートの入力が A 卓から先かを平野さんに確かめたい
+  - A 卓と B 卓のページが同じ8人の動画だけを持つとき（若獅子戦第11期 ベスト16 B卓など）、B 卓の行・カードにも A 卓の4人＋「ほか」が出る（LVP-56 から同じ）。卓の記号で4人を選ぶ形（B 卓なら5〜8人目）にするか
+  - 番組の入口の絞り込みのバーは崩れなし（直すものなし）。バーとは別に、375px の端末で 200% にズームした幅（188px）で動画のカードが横にはみ出す。WCAG の基準（320px）より狭いので、直すかは任意
+- 未確認の項目: 実機（iPhone の Safari など）での文字の拡大（OS の文字サイズの設定）での見え方。本番のブラウザでの見え方（本番は HTML だけ確かめ、見え方は作業ブランチのプレビューで確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4f43e7bd）: https://github.com/retroeater/mj-logs/tree/main/guide/4f43e7bd
+ガイド文書（この版を写した時点の最新、mj 4a7da177）: https://github.com/retroeater/mj-logs/tree/main/guide/4a7da177
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f43e7bd/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4a7da177/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6591c16c.md
