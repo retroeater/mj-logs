@@ -90,7 +90,7 @@ Chat-Ref: CHAT-1129-LVP-57
 
 ## 報告
 
-- 状態: 完了
+- 状態: 完了 / 続き: CHAT-1129-LVP-58
 - ブランチ: work/1128-lvp-fix
 - ログ: https://github.com/retroeater/mj/blob/work/1128-lvp-fix/docs/logs/CHAT-1129-LVP-57.md
 - 比較URL: https://github.com/retroeater/mj/compare/6591c16c1...4a7da1771
