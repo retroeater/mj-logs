@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-11-29 13:17 JST
+- 書き出した時刻: 2026-11-29 13:23 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 13:22 | push | work/1129-lvp-tbl | queued | #1478（46224526249） |  |
 | 2026-11-29 13:10 | push | work/1129-lvp-tbl | success | #1477（46223654896） | 0分56秒 |
 | 2026-11-29 13:09 | push | work/1129-lvp-tbl | success | #1476（46223542067） | 1分04秒 |
 | 2026-11-29 13:09 | push | work/1129-lvp-tbl | success | #1475（46223524345） | 0分54秒 |
 | 2026-11-29 12:29 | push | work/1129-lvp-tbl | success | #1474（46220580804） | 0分59秒 |
-| 2026-11-29 12:18 | push | work/1129-lvp-tbl | success | #1473（46219795517） | 0分48秒 |
 
 ## check-build-failure.yml
 
@@ -218,11 +218,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 13:22 | workflow_dispatch | work/1129-lvp-tbl | in_progress | #960（46224526212） |  |
 | 2026-11-29 13:14 | workflow_dispatch | work/1129-lvp-tbl | success | #959（46223892687） | 2分24秒 |
 | 2026-11-29 13:12 | workflow_dispatch | work/1129-lvp-tbl | success | #958（46223766722） | 1分32秒 |
 | 2026-11-29 13:11 | workflow_dispatch | work/1129-lvp-tbl | success | #957（46223665284） | 0分59秒 |
 | 2026-11-29 13:09 | workflow_dispatch | work/1129-lvp-tbl | success | #956（46223542180） | 0分54秒 |
-| 2026-11-29 12:32 | workflow_dispatch | work/1129-lvp-tbl | success | #955（46220824728） | 0分58秒 |
 
 ## regenerate-saikyo.yml
 
