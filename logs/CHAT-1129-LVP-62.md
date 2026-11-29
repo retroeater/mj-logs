@@ -112,7 +112,7 @@ LVP-61 は、【3】の行3755（若獅子戦12期 ベスト16CD卓４回戦、`
 
 ## 報告
 
-- 状態: 完了
+- 状態: 完了 / 続き: CHAT-1129-LVP-63
 - ブランチ: work/1129-lvp-tbl
 - ログ: https://github.com/retroeater/mj/blob/work/1129-lvp-tbl/docs/logs/CHAT-1129-LVP-62.md
 - 比較URL: https://github.com/retroeater/mj/compare/05fa28410...511fa6aab
@@ -126,12 +126,12 @@ LVP-61 は、【3】の行3755（若獅子戦12期 ベスト16CD卓４回戦、`
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 55c47878）: https://github.com/retroeater/mj-logs/tree/main/guide/55c47878
+ガイド文書（この版を写した時点の最新、mj 2c1fb493）: https://github.com/retroeater/mj-logs/tree/main/guide/2c1fb493
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/55c47878/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/11554cda.md
