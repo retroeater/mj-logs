@@ -62,7 +62,7 @@
 
 ## 報告
 
-- 状態: 判断待ち（マージの前に止まった）
+- 状態: 判断待ち（マージの前に止まった） / 続き: CHAT-1129-LVP-62
 - ブランチ: work/1129-lvp-tbl
 - ログ: https://github.com/retroeater/mj/blob/work/1129-lvp-tbl/docs/logs/CHAT-1129-LVP-61.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-lvp-tbl
@@ -89,4 +89,4 @@
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11554cda/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6591c16c.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/11554cda.md
