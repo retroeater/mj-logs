@@ -183,7 +183,7 @@ CHAT-1129-LVP-57 の「判断が必要なこと」への平野さんの答えを
 
 ## 報告
 
-- 状態: 完了
+- 状態: 完了 / 続き: CHAT-1129-LVP-59
 - ブランチ: work/1129-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1129-lvp/docs/logs/CHAT-1129-LVP-58.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-lvp
