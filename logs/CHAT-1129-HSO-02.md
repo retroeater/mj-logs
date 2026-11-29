@@ -1,0 +1,82 @@
+# CHAT-1129-HSO-02
+
+- 着手日時: 2026-11-29
+- 対象issue: なし
+- ブランチ: work/1129-hso
+- 着手時HEAD: 264754dc4
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：最強戦の対局・卓ページの説明文を、対局の状況（対局前・一部済み・全卓済み）に合わせて変える Chat-Ref: CHAT-1129-HSO-02 マージ: 承認済み（チャットで） 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。work/1129-hso を使う。リモートに無ければ origin/cloudflare から作る。リモートにあってマージ済み（`git merge-base --is-ancestor origin/work/1129-hso origin/cloudflare` が真）なら origin/cloudflare から作る（`checkout -B` は使わない。ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。マージ済みでなければ止まる 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+最強戦の対局ページ・卓ページの説明文（meta description・og:description・ページ末尾の説明の3か所）は、対局前でも「…の全卓の結果です。」「…の結果です。」になっている（例: https://ryoei.pro/saikyo/2026/20261213.html 、ファイナルトーナメント 1st Stage、2026-12-13 対局）。対局の状況に合った文にする。
+決定（2026-11-29、平野さん）
+
+* チャット側が出した A案を採る: 説明文を対局の状況で変える
+   * 対局ページ: 全卓が対局前なら「…「<対局名>」（<対局日>）の卓組みです。出場は<…>。」、一部の卓だけ終わっていれば「…の結果です。」（「全卓の」を外す）、全卓が終わっていれば今のまま
+   * 卓ページ: 対局前なら「…<ステージ> <卓>卓の卓組みです。出場は<4名>。」、終わっていれば今のまま
+* マージは次の条件をすべて満たせば承認済み（1つでも外れたら止まる。#372 の形）: 変わるのは saikyo/ の説明文の3か所だけ／変わるページは対局前か一部済みの対局と、その対局前の卓のページだけ／全卓が終わった対局・卓のページは1文字も変わらない／テストがすべて通る
+
+前提（チャット側。平野さんの決定ではない）
+
+* 今の型は docs/notes/saikyo-page-design.md の「ページの説明文」の項（`year_description()`・`match_description()`・`table_description()`、「データの無い句〈未対局の勝ち上がりなど〉は省く」）と、docs/decisions/seo-bing.md の 2026-10-30（CHAT-1030-SEO-12「卓は『の結果です』」）。今回の決定はこの卓の文と対局の文を、対局前・一部済みについて置き換える（コードの行番号は（要確認））
+* 「終わった卓」の判定は、今の「データの無い句を省く」で使っている結果の有無（「最強戦」シートの順位・通過の列など）に合わせる案（要確認）。判定に使った列を報告に書く
+* 「一部の卓だけ終わっている」対局の対局ページの勝ち上がりの句は、今の「データの無い句は省く」のまま（要確認）
+* 2026-11-29 時点でチャット側が本番で見たもの: 12/13 の 1st Stage は対局前で4卓（ベスト16 A〜D、16名）。11/29 のザ・リベンジ～文豪合戦は全卓済み。2nd Stage は「最強戦」シートの「表示」が N でページが無い（平野さんの申告）。年度ページの説明文は今回変えない
+* 見込み: 変わるのは saikyo/2026/20261213.html と 20261213-s1-a〜d.html の5ページの説明文だけ（要確認。ほかに対局前の行がシートにあれば増える）
+
+手順
+
+1. 説明文を作る関数（`match_description()`・`table_description()`、ファイルと行番号）と「終わった卓」の判定に使えるデータを確かめ、上の前提と食い違えば止まる
+2. 決定のとおり文を変え、テストを足す（対局前・一部済み・全卓済みの3通り、卓の対局前・済みの2通り）。saikyo_pages を生成し、origin/cloudflare の生成物と比べて、変わるファイルの一覧（全件）と、変わる説明文の前後の全文（ページごと）をログに書く
+3. 止まる条件に当たらなければ、CLAUDE.md「ブランチ運用」のとおり cloudflare へマージし、Workers Builds の check-run の結果を確かめる。docs/notes/saikyo-page-design.md の「ページの説明文」の項を新しい型に直し、docs/decisions/saikyo.md に「決定」を足す（seo-bing.md の 2026-10-30 の卓の文を、対局前について置き換える旨を書く。追記先の今の内容を読み、同じ趣旨の記述があれば置き換え・拡張してよい）
+
+スプレッドシートを読み書きする実行（ほかのセッションの分を含む）が無いことを見てから起動する。読み書きするかどうかは Code がワークフローとスクリプトで確かめる。
+止まる条件
+
+* 「終わった卓」を判定できるデータが無い・判定の仕方が上の前提と違う（案を書いて止まる）
+* saikyo/ の説明文の3か所のほかに変わる箇所がある（全件を書いて、マージせずに止まる）
+* 全卓が終わった対局・卓のページが1つでも変わる（全件を書いて、マージせずに止まる）
+* 変わるページが、対局前か一部済みの対局と、その対局前の卓のページのほかにある（全件を書いて、マージせずに止まる。見込みの5ページと違っても、この条件の範囲なら止まらず、一覧を報告に書く）
+* テストが落ちる（今回の変更で落ちると分かっているテストは直してよい。無関係な失敗は原因をログに書いて進めてよい）
+* 未マージの work/ ブランチが説明文を作る関数の同じ行を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり（止まる条件に当たったらマージしない）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1129-HSO-02.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態:
+- ブランチ:
+- ログ:
+- 比較URL:
+- 確認用URL:
+- マージ:
+- issue:
+- 判断が必要なこと:
+- 未確認の項目:
+- エラー:
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 264754dc）: https://github.com/retroeater/mj-logs/tree/main/guide/264754dc
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/264754dc.md
