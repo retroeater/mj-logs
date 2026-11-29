@@ -108,7 +108,7 @@ CHAT-1128-LVP-55 は、未マージの work/1101-prp-pub（pro/ の公開、CHAT
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1129-LVP-57
 - ブランチ: work/1128-lvp-fix
 - ログ: https://github.com/retroeater/mj/blob/work/1128-lvp-fix/docs/logs/CHAT-1128-LVP-56.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1128-lvp-fix
