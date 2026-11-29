@@ -107,18 +107,27 @@
 | 条件式を2段つないだ1行が少し読みにくい | 意図どおり（短く正しい。直さない） |
 | ログの「後」の文面は規則から導いたもの。実際の生成物で一度見るとよい | マージ後の自動の再生成の生成物で文面を確かめる（下の「手順3」） |
 
+### 手順3: マージと本番
+- push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1129-hso:cloudflare`（264754dc4..76f9d265d、fast-forward）
+- check-run「Workers Builds: mj」（76f9d265d、external_id 1c14b6ad…）: completed / success（2026-11-29T15:04:48Z）
+- push を受けた自動の再生成 499e20c98（chore: regenerate workers/ask/data-saikyo.json saikyo/）の saikyo/ の差は、上の5ページの3か所（`.mj-lead` の新しい文は「生成の比べ」の「後」と全件一致）と、そのページの sitemap-saikyo.xml の lastmod（2026-11-29 → 2026-11-30、生成が JST の日付で付ける）だけ
+- 同じコミットの workers/ask/data-saikyo.json の差は、「最強戦」シートに入った 11/29（ザ・リベンジ～文豪合戦）の結果と 12/13 の対局の追加（成績・順位表・`asof` の「2026年11月29日の対局まで」）。説明文の関数はこのファイルを作らない（`match_description`・`table_description` の呼び出しは書き出しと標準出力の要約だけ）ので今回の変更によるものではない。`node --test 'workers/ask/test/*.test.mjs'`: 226件 pass
+- 499e20c98 の check-run「Workers Builds: mj」（external_id 8f06bc1c…）: success（15:06:11Z）、「Workers Builds: mj-ask」: success
+- 本番の HTML（15:07 UTC ごろ取得）の `.mj-lead`: 20261213.html と -s1-a〜d.html は「卓組みです」の新しい文、全卓済みの 20261129.html は「…の全卓の結果です。出場は8名。優勝は多井隆晴。」のまま。ブラウザでの見え方は確かめていない
+- docs/notes/saikyo-page-design.md「ページの説明文」の項を新しい型に直し、docs/decisions/saikyo.md に「2026-11-29（CHAT-1129-HSO-02）」を足した（seo-bing.md の 2026-10-30 の卓の文を対局前について置き換える旨を含む）
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 状態: 完了
+- ブランチ: work/1129-hso
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1129-HSO-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-hso
+- 確認用URL: プレビューは使っていない（生成の比べは run 46275920228、本番の HTML で文面を確かめた）
+- マージ: 済（76f9d265d、fast-forward）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
