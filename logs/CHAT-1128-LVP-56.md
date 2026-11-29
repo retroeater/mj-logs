@@ -46,6 +46,57 @@ CHAT-1128-LVP-55 は、未マージの work/1101-prp-pub（pro/ の公開、CHAT
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット無し・0章（指示欄の末尾が指示文の最後の行と一致）。雛形の行の欠け無し。work/1128-lvp-fix はマージ済みでない（偽）。origin/cloudflare を取り込んだ（b9efa7ac6）。LVP-55 の状態の末尾に「 / 続き: CHAT-1128-LVP-56」を足した
+- #362 の最後のコメントはこのセッションの LVP-54（判断待ち）、#589 にコメントは無かった。どちらにも着手中コメントを書いた
+- 未マージの work/ ブランチで対象のファイルを変えるのは work/1101-prp-pub だけ（llms.txt のサイトマップの行と build_individual の近くは、この指示の前提で止まる理由にしない。ほかの箇所は LVP-55 の経過のとおり別の箇所）
+
+### LVP-54 の表の証跡と今の実物
+- 4-1（llms.txt:57「2,989本」）・4-2（サイトマップの行に sitemap-live.xml が無い）・1-1／2-5（live.js に replaceState が無い）・1-9／2-2（「/」のガード無し）・2-1（bindSheet に Tab・inert 無し、saikyo.js の bindYearSheet・title.js の setSheet も同じ）・2-3（`.mj-live-n .mj-log-card` に :focus-visible 無し）・1-11（行の対局者は全員）・2-11（`.mj-members` の margin-left:4px）・1-4（「すべて見る」は `?q=<名前>`）・1-2／1-3／2-12（「N件中 M件を表示」「該当する対局がありません」）・1-10（検索欄「大会・選手・実況・解説等で検索」）・2-19（#589）は、どれも表のとおりで、直し方は変わらない
+- 生成物の今の数は「3682本（964対局）」（表の 3,680本から毎日増える）
+
+### 直したこと（コード 692cac4bb、llms.txt・docs は別のコミット）
+- A: llms.txt の放送対局の行を「約3,700本（約960対局）」（毎日変わるので丸めた）にし、タイトル戦・期・対局のページの URL の形と `?q=` で開けることを書いた。サイトマップの行の末尾（「を束ねている」の前）に「、放送対局のトップ・タイトル戦・期・対局のページ（sitemap-live.xml）」を足した
+- B: live.js が検索語を `history.replaceState` で `?q=` に書く（検索していないときは ? を消す）
+- C: 題名のシート（#liveSheet）を開いている間は「/」で検索欄へ移らない（title.js と同じ早期 return）
+- D: assets/nav.js の setBackInert と Tab の回し方を `trapSheet(sheet, scrim)` として live.js・saikyo.js・title.js に入れ、各シートの setSheet で背面の inert を切り替える（ほかの挙動は変えていない）
+- E: `.mj-live-n .mj-log-card:focus-visible` を紺 2px・offset 2px（log/ と同じ値、`--mj-n-navy`）
+- F: `players_text()`（4人まで＋「ほか」）を、段のカード（page_tile）と行（build_page_row）で共有した
+- G: `.mj-live-n .mj-log-card-sub:has(.mj-members)` を flex・折り返し・column-gap 4px にし、その中の札の margin-left を 0 にした
+- H: 作り方は「別の引数」にした（`?player=<名前>&from=<そのページ>`）。トップの行に対局者の名前（`data-players`、区切り「、」。`page.people("players")` の今の名前で、見出しの件数を数える `pages_by_player` と同じ）を持たせ、live.js が `?player=` のときはその人が対局者に入る行だけを、`from` のページを除いて出す。理由: `?q=` の全文検索のままでは実況・解説の行も当たり、見出しの件数（対局者として出る他のページ）と合わない。`?q=` と別の引数なので B と食い違わず、検索欄を書き換えると全文検索に戻る。live.js の絞り込みの作りは変えていない（1つの分岐を足しただけ）
+- I: 件数の文は0件のときだけ「該当する対局はありません」（title/・saikyo/ の「該当する選手はいません」の形）
+- J: 検索欄を「タイトル戦・選手・実況・解説等で検索」にした（シートの見出し「タイトル戦を選ぶ」・説明文の「タイトル戦・選手…」とそろう）
+- テスト: `test_row_players_and_data`（行の4人＋「ほか」と data-players）・`test_more_link_filters_players`（「すべて見る」の URL）を足した。2,329件 OK、`node --check` OK
+- docs: docs/notes/live-page-design.md（2-6 の「すべて見る」、2-8 の検索欄・件数・URL のパラメータ、検索欄の文言）、docs/decisions/live.md（LVP-55・56 の決定。LV-28 の件数を置き換えた）
+
+### 生成物の差分
+- 全ページの dry run（target all、run 46211237165、compare_ref origin/cloudflare）: 差分あり1,037件、すべて live/ の中（個別ページの「すべて見る」の行き先、期のページの行の対局者、トップ）。live/ のほかのファイルは変わらない
+- 作業ブランチの生成（run 46211670014、254b393f5）: live/ 全体 25,855,062 → 26,107,728 バイト（+0.98%）。live/index.html 1,003,266 → 1,075,057 バイト（+7.2%。data-players の分）。どちらも +10% の内
+
+### プレビューでの確かめ（headless Chromium、375×812 と 1280×900、UA に mj-internal。両方の幅で同じ結果）
+| 直し | 確かめたこと | 結果 |
+|---|---|---|
+| J | トップの検索欄の placeholder | 「タイトル戦・選手・実況・解説等で検索」 |
+| B・I | 「佐々木寿人」で検索 | URL が `?q=佐々木寿人`、174行、件数の文は空、段は隠れる |
+| I | 「zzzzqqq」で検索 | 「該当する対局はありません」 |
+| B | 検索 → 結果の行で個別ページへ → 戻る | URL `?q=佐々木寿人`・検索欄に「佐々木寿人」・174行が残る |
+| C | 題名のシートを開いて「/」 | フォーカスはシート（liveSheet）のまま、シートは開いたまま |
+| D | シートを開いて Tab を40回（live/ のトップ・期のページ、saikyo/2025/、title/） | 4ページともシートの外へ0回。開いている間は背面の要素が inert（10・12・25・9個）、Esc で閉じるとフォーカスは題名のボタンに戻り inert は0 |
+| E | 段のカードにキーボードでフォーカス | `solid 2px rgb(20, 69, 155)` |
+| G | 段のカードのメンバー限定の札 | 日付の行は flex、札の margin-left 0、札の左端はカードの左端と同じ（ずれ 0px） |
+| F | live/nihon-series/2024.html の行の対局者 | 「白鳥翔、鈴木優、三浦智博、HIRO柴田ほか」など4人＋「ほか」 |
+| H | live/judan/43/f.html の最初の「〇〇の他の対局」→「すべて見る」 | 見出し「浜野太陽の他の対局（36件）」→ トップで36行（`?player=浜野太陽&from=judan/43/f.html`、検索欄に「浜野太陽」） |
+| ― | ページの横のはみ出し（トップ・期・個別） | 無し |
+- A（llms.txt）は配信の差分で確かめた（上の「直したこと」）
+
+### work/1101-prp-pub と衝突しうる行（pro/ の公開の指示の材料）
+- 試しのマージ（`git merge-tree`、ファイルは変えていない）で、この作業ブランチと work/1101-prp-pub を合わせると、**この指示で新しく増える衝突は llms.txt のサイトマップの行の1か所**（両方が同じ位置に追記している。「両方の追記を残す」形で解ける。work/1101-prp-pub の追記は「、放送対局のトップ・大会・期・対局のページ（sitemap-live.xml）、連盟プロのトップ・個別ページ（sitemap-pro.xml）」で、sitemap-live.xml が重なるので、解くときは sitemap-pro.xml の分だけを足す）
+- scripts/generate_live_pages.py の build_individual の衝突（対局者の節の `sections` と `staff_cards(..., slugs)`）は、cloudflare と work/1101-prp-pub のあいだに元からあるもの（#682 の対局者の無いページの直し）で、この指示では増えていない。この指示は build_individual を変えていない（「すべて見る」は player_search_href を直しただけで、呼び出しの行は同じ）
+- assets/saikyo.js（2か所）・scripts/tests/test_live_pages.py（1か所）の衝突も、cloudflare とのあいだに元からある。saikyo.js の bindYearSheet に足した2行（setBackInert）と trapSheet は、work/1101-prp-pub が変えた選手の一覧の配列（:655-665・:884-）とは別の箇所
+
+### issue
+- #589: 閉じる理由（前提のバーが 2026-11-04 に無くなった、LVP-54 の 2-19）を書いて閉じた。同じ形のバーが動画の一覧（wayhome/・mtsuku/・study/・exam/ の入口）に今も残ることも書いた（崩れが出るかは起票の時点と同じく確かめていない）
+- #693 を起票した（「AI コンシェルジュで放送対局（live/）の全タイトルに答えられるようにするか検討する（告知の後）」、本文に LVP-54 の 5-4・5-9 の要点と 2026-11-28 の決定、関連 #362・#654）
+
 ## 報告
 
 - 状態: 作業中
