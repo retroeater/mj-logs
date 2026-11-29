@@ -96,6 +96,36 @@ https://ryoei.pro/live/
 
 - 場面6のタイトル戦: 鳳匠戦は第1期しか無く、タイトル戦のページに期が1つしか並ばないため「期ごとに」が見せられない。**十段戦**に替え、タイトル戦のページ（期が並ぶ）から第43期を押して期のページ（初段戦Select・二段戦Select・ベスト16・ベスト8・十段位決定戦）へ進む。シートの行き先はタイトル戦のページで、期のページへはもう1回押す
 
+### 手順2: 制作のスクリプトと初版
+
+- `scripts/promo_video/live/` を作った（5958a362d。setup.sh・build.sh・compose.py・composition/index.html・capture.mjs・README.md）。log/ を写して、撮る場面を live/ の操作に替えた（log/ は変えていない）。動画・連番・素材はコミットしていない（scratchpad の作業フォルダ）
+- 撮り方の決め直し（撮りながら分かったこと）:
+  - 対局のページ（housho/1/f.html）には「タイトル戦を選ぶ」のボタンが無い。場面6は、上へ戻してパンくずの「鳳匠戦」でタイトル戦のページへ移り、そこからシートを開いた。シートの「十段戦」に枠 → 押す → 十段戦のページで第43期を押す → 期のページ
+  - 検索の場面が 0.6秒はみ出したので、止めと送りを少し短くした
+- 撮影: 293コマ、操作デモ 26.5秒。場面の始まり（デモの中の秒）は top 0・search 3.5・page 8.5・other 14.5・title 18.5・range 23.5・end 26.5（動画では +2.5秒）。撮ったときの本番の値は手順1の表と同じ（説明文 3682本〈964対局〉、タイトル戦21、検索の行36・6タイトル戦、対局者4人、清水香織の他の対局32件）
+- 初版: `live-promo-b.mp4`、32.5秒・1080×1920・30fps・H.264（High・yuv420p）・AAC 48kHz 2ch、14.8MB。曲調 b（入力 -15.4 LUFS を loudnorm）。40秒を超えない
+- 撮った後の確かめ（字幕が名指すものは capture.mjs の `facts.seen` と、描画した動画のコマで見た）:
+
+| 字幕（動画の秒） | 名指すもの | 字幕の間に映るか |
+|---|---|---|
+| 最新のライブ・動画・決勝（2.5〜6.0） | 段の見出し「ライブ」「動画」「決勝」 | 映る（3つとも） |
+| 選手・実況・解説の名前で検索（6.0〜11.0） | 検索欄の「清水香織」と絞られた行（鳳匠戦・プロクイーン・麻雀グランプリMAX など） | 映る |
+| 対局ごとに動画をまとめて（11.0〜17.0） | 対局者4人・実況・解説・動画のカード | 映る |
+| その選手の他の対局へ（17.0〜21.0） | 「清水香織の他の対局（32件）」（枠） | 映る |
+| 21のタイトル戦を期ごとに（21.0〜26.0） | シートのタイトル戦の並び、十段戦のページの期の並び | 映る（ただし「21」の数そのものは画面に無い。シートは一度に11ほどしか入らない） |
+| 動画3600本以上・960対局以上（26.0〜29.0） | 説明文の「3682本（964対局）」 | **映らない**（期のページで止めるため。説明文はトップの下にあり、場面2の終わり〈約5〜6秒〉に映る） |
+
+| 確かめ | 結果 |
+|---|---|
+| 白いコマ（2.8〜29秒の0.1秒ごと、スマホの枠の中がほぼ白） | 0 |
+| 画面の下の端から10%（1728〜1920px）の文字（0.1秒ごと、全325コマ） | 0 |
+| 最初のコマ | 白地に「放送対局」「連盟チャンネルの対局動画を検索」がはっきり出る |
+| 締め | 白地に ryoei.pro が1秒で現れ、そのまま |
+
+### 手順3
+
+- mp4 を SendUserFile で送った（平野さんの端末で見る）。動画はリポジトリに入れていない
+
 ## 報告
 
 - 状態: 作業中
@@ -103,12 +133,12 @@ https://ryoei.pro/live/
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2c1fb493）: https://github.com/retroeater/mj-logs/tree/main/guide/2c1fb493
+ガイド文書（この版を写した時点の最新、mj 264754dc）: https://github.com/retroeater/mj-logs/tree/main/guide/264754dc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c1fb493/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/11554cda.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/28d9d4c5.md

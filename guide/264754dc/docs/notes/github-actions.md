@@ -111,6 +111,7 @@ GitHub Actions (`.github/workflows/regenerate-page.yml`) が、`scripts/generate
 今は `check-saikyo-unregistered.yml`・`sync-birthday-calendar.yml`・`check-meibo.yml`・`check-image-links.yml`・`cleanup-logs.yml` が使う（残りの本への展開は #564）。
 
 - `setup-python`: `.github/.python-version`（リポジトリ直下に置くと Workers Builds が毎回 Python を入れるため、#298。`scripts/tests/test_root_runtime_files.py`）の版で `actions/setup-python` を呼ぶ。入力 `packages`（pip で入れるもの）・`test`（`'true'` で `scripts/tests` の unittest）、出力 `python-version`。Python の版を上げるときは `.python-version` の1行を変える（#539）
+- `scripts/tests` の全件（`python3 -m unittest discover -s scripts/tests`）を回すのは、check-assets.yml・update-live-channel.yml・fetch-gsc.yml・sync-dojo-calendar.yml（`pip install` の後に直接）と、`setup-python` に `test: 'true'` を渡す check-meibo.yml・fetch-redirect-counts.yml・sync-birthday-calendar.yml。regenerate-page.yml は `test_title_redirects.py` だけ。テストが要る依存は requests だけ（無いと `test_net_retry` の4件が落ちる。CI は google-auth も入れる）
 - `resolve-mode`: 予約の起動（`schedule` か入力 `scheduled` が真）は書く、手動実行は入力 `manual-apply` に従う（`apply` はそのまま、`dry_run` は `!inputs.dry_run` を渡す）。出力 `scheduled`・`apply`・`dry-run`。ログと実行サマリに「event / scheduled / apply」の1行を出す。
   予約の起動の有効・無効は Worker の起動の表の `enabled` に任せ、`SCHEDULE_ENABLED` は使わない（部品に移した本から外す）。本ごとの判定（曜日・予約の起動で外す入力）は出力 `scheduled` を使って各本に残す
 - `upsert-issue`（中身は `upsert.js`）: 常設 issue を題（PR を除く・全ページ）か番号で探して書く。

@@ -71,14 +71,18 @@ docs/notes/cloudflare.md「Billing の Available の製品（2026-11-19）」の
 | Zero Trust Free | 有効（ryoei.net のため。ryoei.pro には使わない） | 平野さんが ryoei.net のために有効にした（2026-11-28 の決定）。Billing → Subscriptions に「Teams Free Base」（Renews on Dec 9, 2026）が載り、Available の一覧から消えた（2026-11-28 の画面。申告値。2026-11-02 の画面には無く、2026-11-19 は Available にあった）。2026-11-27 に有効にした（平野さんの申告）。契約はアカウント単位だが、ryoei.pro と mj のプレビュー（`*.workers.dev`）には Access のアプリケーションを掛けない: 掛けるとクラウドセッションの curl とチャット側の WebFetch がプレビューを開けなくなり、今の確認の手順（`docs/notes/chat-side-operations.md`「確認用 URL」・`docs/notes/cloud-sessions.md`）が止まる（プレビューを Access で守らない 2026-09-29 の決定、#363 とも同じ）。ryoei.pro に掛けるかは SDP の管理画面や非公開のページを作るときに改めて決める（上の表の「JWTのHttpOnly Cookie」の行と同じ考え）。2026-11-29 の画面（Zero Trust > Access controls > Applications。申告値）は一覧の無い最初の状態（「Secure your applications」の説明・「Add an application」のボタン・Recommendations の案内）で、Access のアプリケーションは0件（ryoei.pro・`*.workers.dev` を対象にしたものも無い）。以後、掛かっていないかは #304 の (9) で見る（画面の場所は公式の文書、2026-11-28 に Code が読んだ）。ryoei.net での使い方・設定はこのリポジトリに書かず、claude.ai のプロジェクト「セルフレスネス合同会社の経営」の文書「ドメイン・Cloudflare設定台帳」が正（上の「アカウント・連絡先」） |
 ```
 
+### マージ
+
+- push 直前の再 fetch で cloudflare が進んでいた（851f0d4cc の `chore: regenerate saikyo/ …`。触るファイルは重ならない）。`git merge origin/cloudflare` で衝突なく取り込み（0d944b1f4）、`merge-base --is-ancestor` を確かめて `git push origin work/1129-cfx:cloudflare`（851f0d4cc..0d944b1f4）
+
 ## 報告
 
 - 状態: 完了
 - ブランチ: work/1129-cfx
-- ログ: https://github.com/retroeater/mj/blob/work/1129-cfx/docs/logs/CHAT-1129-CFX-06.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1129-CFX-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1129-cfx
 - 確認用URL: なし
-- マージ: 未（このあと行う）
+- マージ: 済（0d944b1f4。docs のみ）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -87,12 +91,12 @@ docs/notes/cloudflare.md「Billing の Available の製品（2026-11-19）」の
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6e71ec6e）: https://github.com/retroeater/mj-logs/tree/main/guide/6e71ec6e
+ガイド文書（この版を写した時点の最新、mj 264754dc）: https://github.com/retroeater/mj-logs/tree/main/guide/264754dc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e71ec6e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e71ec6e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e71ec6e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e71ec6e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e71ec6e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e71ec6e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/264754dc/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/28d9d4c5.md
