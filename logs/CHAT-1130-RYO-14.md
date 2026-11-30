@@ -94,6 +94,25 @@ r/ は連盟プロと重なる内容（成績・入賞・リーグの履歴な�
   - `r/index.html`: 成績の節の `<ul>` の1行に `<li><a href="/pro/ryoei.hirano.30/">連盟プロの個人ページ</a></li>` が増えただけ
   - `r/world-data.json`: `results` に `{"title":"連盟プロの個人ページ","href":"/pro/ryoei.hirano.30/"}` が増えただけ（ほかのキーは同じ）
 
+### レビュー（サブエージェント、1回。対象は 10d1cd5c2）
+
+- 確かめたこと（レビューの側）: テスト全件 OK、`node --check` OK。直す前のコードに新しいテストを当てると5件が落ちる（FAIL 2・ERROR 3）。北の壁の貼り紙は壁の内側の面〈-3.9〉より 0.02 手前で埋まらず、ほかの物・卓の歩ける範囲と重ならない。触れる距離の内
+- 指摘と扱い:
+
+| 指摘 | 扱い |
+|---|---|
+| 生成スクリプトの docstring が「ほかのページの生成物は読まない」のまま（要修正） | 直した（df175a908。pro/search.json だけを読む旨と `pro_page()` を書いた） |
+| `簡略化:` が実際の振る舞いの一部だけ（改名の日は0件で止まるか古い slug、退会は止まり続ける） | 直した（振る舞いと、追いつかせるなら RUN_LAST の pro_pages の後へ、を書いた。順序は変えない。指示文の前提が1日の遅れを受け入れているため） |
+| slug を最後の列（-1）で取ると、列が足されたとき別の値を黙って使う。generate_top_page.py の `pro_slugs()` は 8 | 直した（8 にそろえた） |
+| pro/search.json を読むのが generate_top_page.py と2か所 | `簡略化:` で「3か所目で lib へまとめる」を残した（`pro_slugs()` は名前の dict で2件以上を見分けられないので使えない） |
+| 読めない（無い・壊れている・players が無い）ときは生の例外 | 直した（「pro/search.json を読めません」の ContentError に包む。テスト） |
+| world.js で `data.results` が2件だと `pro.href` で止まる | 見送り（生成側が3件を保証し、world.js と world-data.json は同じデプロイで入る。変更行を増やさない） |
+| テストが実物の pro/search.json に依存 | 見送り（ほかのテストも `_headers`・world.js の実物を読む方針。実物の照合は `test_slug_of_the_repo_search_json` で分かる） |
+| `buildRoom()` の上のコメントと `results_html()` の docstring が古い | 直した |
+
+- 直した後: テスト OK、`node --check` OK、`check_asset_limits.py` OK。生成物は変わらない見込み（slug の列は同じ値）なので、r/ をもう一度作り直して確かめる
+- 直した後の r/ の作り直し（run 975、df175a908）: success。生成物の差が無くコミットなし（r/ は eeafb7347 のまま）
+
 <!-- guide-links -->
 ---
 
