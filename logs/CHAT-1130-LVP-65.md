@@ -86,7 +86,7 @@ https://ryoei.pro/live/
 
 ## 報告
 
-- 状態: 完了
+- 状態: 完了 / 続き: CHAT-1130-LVP-67
 - ブランチ: work/1129-lvp-promo
 - ログ: https://github.com/retroeater/mj/blob/work/1129-lvp-promo/docs/logs/CHAT-1130-LVP-65.md
 - 比較URL: https://github.com/retroeater/mj/compare/db1e9ab1e...9ae58c214
@@ -102,12 +102,12 @@ https://ryoei.pro/live/
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b51cdae4）: https://github.com/retroeater/mj-logs/tree/main/guide/b51cdae4
+ガイド文書（この版を写した時点の最新、mj 765db968）: https://github.com/retroeater/mj-logs/tree/main/guide/765db968
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b7cae1a6.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d5676a12.md
