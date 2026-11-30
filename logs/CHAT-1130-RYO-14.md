@@ -1,0 +1,82 @@
+# CHAT-1130-RYO-14
+
+- 着手日時: 2026-11-30
+- 対象issue: #657（コメント）・#656（コメント）
+- ブランチ: work/1130-ryo
+- 着手時HEAD: 5e26f9349
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：r/ から平野さんの pro/ の個人ページへのリンクを足し、cloudflare へマージする（r/・pro/ とも未公開のまま）
+Chat-Ref: CHAT-1130-RYO-14
+マージ: 承認済み（チャットで。2026-11-30 に平野さんが、変わる範囲〈r/ だけ。一覧の「成績」の節にリンクが1つ、空間の対局室に入口が1つ増える。行き先は /pro/ryoei.hirano.30/ で、slug は生成のたびに pro/search.json から名前で引く。r/ も pro/ も未公開のまま〉を示した問いに単独で「マージしてよい」と回答。下の止まる条件で機械的に確かめる）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1130-ryo を使う。リモートに無ければ origin/cloudflare から作る。リモートにあってマージ済み（`git merge-base --is-ancestor origin/work/1130-ryo origin/cloudflare` が真）なら origin/cloudflare から作る（`checkout -B` は使わない。ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。マージ済みでなければ止まる
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+r/ は連盟プロと重なる内容（成績・入賞・リーグの履歴など）を消し、「pro/ の個人ページで参照できるものはそちらに任せる」と決めている（docs/decisions/ryoei.md の CHAT-1103-RYO-02）。ところが r/ から平野さんの pro/ の個人ページへのリンクが無い（PRP 系列のレビュー〈CHAT-1130-PRP-21〉の表の T19 で見つかり、PRP のチャットから伝言を受けた）。r/ の側でこのリンクを足す。
+
+### 決定（2026-11-30、平野さん）
+- r/ の側で、平野さんの pro/ の個人ページへのリンクを足す（PRP は r/ を変えない）
+- Q1: 置き場所は、一覧の「成績」の節（今は「成績」「成績詳細」の2つ）と、空間の対局室（今はこの2つの入口がある）の両方。どちらにも1つずつ足す
+- Q2: 公開は pro/ を先にする。リンクは今足す（どちらも未公開なので害はない）。r/ の公開（#656）は pro/ の公開の後にする
+- Q3: 確かめがすべて通れば、判断待ちにせずそのまま cloudflare へマージしてよい
+
+### 前提（チャット側。平野さんの決定ではない）
+- チャット側が 2026-11-30 に REST で cloudflare を読んだ: `pro/ryoei.hirano.30/` のディレクトリがあり、`pro/search.json`（キー `players`）がある。`r/index.html` の「成績」の節（`id="ryoei_results"`）には `/rh_results.html`・`/rh_results_detail.html` の2つのリンクがある。`r/world-data.json` の `results` にも同じ2件がある。空間の対局室の入口はこの `results` から作っているとみている（要確認）
+- 行き先の形は `/pro/<slug>/`。slug は固定で書かず、生成のたびに `pro/search.json` から平野さんの名前（R_良栄「基本」の「名前」）で引く（改名・退会で変わりうるため）。引き方は search.json の今の形に合わせる。PRP の公開のブランチ（work/1101-prp-pub）の `scripts/lib/pro_search.py`（`load_slugs()`・`page_path()`）は cloudflare に無いので、使わない・写さない（重なる関数を作らないよう、`scripts/lib/` に search.json を読む既存の関数があればそれを使う）
+- 名前が search.json に無い・2件以上あるときは、r/ の生成を止める（RYO-08 の検査に当たったときと同じ扱い。r/ だけが飛ばされ、通知が出る）。これを検査に1本足し、直す前のコードでは検査が落ちることを先に確かめる（CLAUDE.md「判断・作業の原則」）
+- 文言の案: 一覧のリンクは「連盟プロの個人ページ」、空間の入口の見た目は既存の2つにそろえる（新しい素材・外部の依存は足さない）。文言・見た目は既存の形に合わせて変えてよい（ログに書く）
+- 毎朝の再生成で r/ と pro/ のどちらが先に作られるかによって、その日の slug が前の日の search.json から引かれることがある（docs/decisions/ryoei.md の CHAT-1105-MFQ-02 の確かめ）。改名・退会の日だけ1日遅れる点は `簡略化:` のコメントで1行残す（もっと良い順の仕組みは作らない）
+- #656 に「r/ の公開は pro/ の公開の後にする（2026-11-30、平野さん）。r/ から pro/ の個人ページへのリンクは CHAT-1130-RYO-14 で足した」とコメントする。RYO-06 で #656 に書いた「pro/ の公開の後に足す」のコメントがあれば、この指示で足したことを同じコメントで書く（古いコメントは消さない）。#657 にはマージした旨をコメントする（閉じない）
+- 本番の確かめ（UA に `mj-internal`、`?v=<未使用の値>` 付き）: `https://ryoei.pro/r/` が 200 で noindex を含み、「成績」の節に `/pro/ryoei.hirano.30/` へのリンクがあること。`/r/world-data.json` にも同じ行き先があること。`/pro/ryoei.hirano.30/` が 200 であること。headless Chrome で `/r/` を開いて対局室に入口が出て、コンソールに CSP の違反・エラーが出ないこと。15分で本番が古いままなら判断待ちにせず「未確認の項目」に回して完了にする
+
+## 手順
+1. #656・#657 の状態と、他セッションの着手中コメントが無いことを確かめ、#657 に着手中コメントを書く。上の「前提」の実物（search.json の形・`results` と空間の入口の関係）を確かめ、食い違えば止まる
+2. 検査を足して直す前に落ちることを確かめてから直し、`r/` を作り直す。`python3 -m unittest discover -s scripts/tests`・`scripts/check_asset_limits.py` を流し、CLAUDE.md「ブランチ運用」のとおり cloudflare へマージする
+3. check-run と本番（上の「本番の確かめ」）を確かめ、#656・#657 にコメントする
+
+スプレッドシートを読み書きする実行（ほかのセッションの分を含む）が無いことを見てから起動する。読み書きするかどうかは Code がワークフローとスクリプトで確かめる
+
+## 止まる条件
+- #656 か #657 が閉じている、または他セッションの着手中コメントがある
+- `pro/search.json` に平野さんの名前が無い・2件以上ある、または slug が `ryoei.hirano.30` と違う（違う値と理由を書いて止まる）
+- テスト・`check_asset_limits.py`・手動実行が通らない、R_良栄 の検査に当たる行がある
+- `r/index.html`・`r/world-data.json` の差分が、リンク1つと入口1つの追加（と、それに伴う行）以外に出る（シートの変更で説明できるものは除き、ログに書く）
+- 新しい依存・外部の素材・CSP の新しい許可が要る（足さずに止まる）
+- 未マージの work/ ブランチが `scripts/generate_ryoei_pages.py`・`assets/ryoei/` の同じ行・同じ関数を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く）
+- マージ後の check-run の失敗が今回の変更によるもの、または本番の `/r/` で CSP の違反が出る（無関係な失敗は原因を報告に書いたうえで残りの手順を進めてよい）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1130-RYO-14.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミットなし。`RYO` は既存の識別子。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。「マージ: 承認済み（チャットで）」がある
+- 0: 「指示」欄の末尾はこの指示文の最後の行と一致
+- `work/1130-ryo` はローカル・リモートとも無かったので `git checkout -b work/1130-ryo origin/cloudflare`（5e26f9349）
+- 最初のログのコミット（d59f1d872）は、`## 経過` の行を引用符なしのヒアドキュメントで書いたため、バッククォートの部分が消えていた（中のコマンドが実行され、`git checkout -b` は「既にある」で何も変えずに終わった）。Edit で書き直した。`## 指示` 欄は指示文と一致することを確かめた
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 0084b298）: https://github.com/retroeater/mj-logs/tree/main/guide/0084b298
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0084b298.md
