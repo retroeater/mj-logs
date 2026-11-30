@@ -105,17 +105,26 @@ CHAT-1130-PRP-27 で、最強戦の再生成に続けて pro/ も作り直すよ
 - テスト: `python3 -m unittest discover -s scripts/tests` 全件 OK・`node --test 'workers/ask/test/*.test.mjs'` 226件 OK（取り込みの後）
 - 止まる条件の確かめ（マージの前）: 手動実行は2回とも成功し、3つとも作り直された／差分は0件（範囲の外に出ていない）／noindex の欠け0／所要の延び +3秒・−1秒（60秒以内）／変わったファイルは `regenerate-saikyo.yml`・`regenerate.py` のコメント・docs・テスト・docs/logs・docs/decisions だけ／テスト全件 OK／取り込みの衝突なし・同じ行を変える未マージのブランチなし。どれにも当たらない
 
+### 5. マージと確かめ
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1130-prp-wf:cloudflare`（c48669882..765db9682）
+- cloudflare の push で動いた実行: Workers Builds: mj success（765db9682）・「本番ビルド失敗の検知」skipped（失敗が無いため）。`regenerate-page.yml` は push の paths（`scripts/generate_*.py` など）に当たらないので動いていない。`workers/ask/` は変わっていないので mj-ask のビルドは動いていない
+- #641（issuecomment-7274761100）・#298（issuecomment-7274761413）にコメント。#298 には、前と後の所要時間・30日の見積もり（53分 → 61分、+8分は PRP-27 の分で、PRP-30 では増えない）・Sheets API の回数・mj-ask のビルドが増える条件を書いた
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了（マージ済み）
 - ブランチ: work/1130-prp-wf
 - ログ: https://github.com/retroeater/mj/blob/work/1130-prp-wf/docs/logs/CHAT-1130-PRP-30.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-prp-wf
-- 確認用URL: なし
-- マージ: 未
-- issue: #641・#298
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 比較URL: https://github.com/retroeater/mj/compare/c48669882...765db9682
+- 確認用URL: なし（ワークフローの変更で、ページの見た目は変わらない）
+- マージ: 済（765db9682。止まる条件に1つも当たらなかった）
+- issue: #641・#298（どちらにもコメント。閉じない）
+- 判断が必要なこと:
+  - `regenerate-page.yml` の冒頭のコメントの workflow_call の呼び出し元に、最強戦の再生成が書かれていない（PRP-27 の前から。この指示で変えてよいファイルの外なので触っていない。直すなら別の指示で）
+- 未確認の項目:
+  - 毎朝の run-daily の中での所要時間（手動実行の3回で見積もった。明日の朝の `saikyo / regenerate / regenerate` で確かめられる）
+  - 予定のデータに差分が出た日の mj-ask のビルド（今日は新しい卓が無く差分0件で、ビルドは動いていない）
 - エラー: なし
 
 <!-- guide-links -->
