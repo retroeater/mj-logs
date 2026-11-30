@@ -105,18 +105,25 @@ Chat-Ref: CHAT-1130-TOP-24
 - 起動前に、実行中・待機中のワークフローが0件であることを見た。`regenerate-page.yml` はシートを読む鍵（`SHEETS_READER_SA_KEY`）だけを使い、dry_run ではコミット・帰り道の知らせをしない
 - push 直前の再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` が真
 
+### マージと本番の確かめ
+
+- `git push origin work/1130-top:cloudflare`: d5676a12c..9fdbc2b64
+- 本番 `https://ryoei.pro/assets/top.js?v=<未使用の値>`（UA に mj-internal）: 06:24:24 UTC に `function shownStatus` と直した文（142行 `(first === last ? String(first) : first + '〜' + last) + '件目を表示しました'`）が入った
+- #101 にマージと確かめのコメントを書き、着手中を解除した https://github.com/retroeater/mj/issues/101#issuecomment-7270617773
+- 確かめたのは本番の JS の中身まで。ブラウザで「もっと見る」を押した読み上げは見ていない（ここから検証できない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1130-top
-- ログ: https://github.com/retroeater/mj/blob/work/1130-top/docs/logs/CHAT-1130-TOP-24.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1130-TOP-24.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-top
-- 確認用URL:
-- マージ: 未
+- 確認用URL: なし（読み上げの文だけで見た目は変わらない。本番の assets/top.js で直した文を確かめた）
+- マージ: 済（9fdbc2b64）
 - issue: #101
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 判断が必要なこと: なし
+- 未確認の項目: pro/ の「今後の予定」の文が同じ形になるのは CHAT-1130-PRP-26 のマージ後（今の work/1130-prp-pre の moreStatus() は「6〜6件目」の形）
+- エラー: なし
 
 <!-- guide-links -->
 ---
