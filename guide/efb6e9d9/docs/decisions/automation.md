@@ -1066,3 +1066,11 @@ CHAT-1123-RSC-35 の判断待ちへの回答（Claude API のキーの分け方�
 ## 2026-11-30（CHAT-1130-PRP-24）
 
 - S8（最強戦の予定が pro/ に遅れて出る件）は、実行の記録の事実と所要時間を見てから決める（CHAT-1130-PRP-22 の「毎朝の順番を変える」を置き換えた）。詳細は docs/decisions/pros.md の同じ見出し（#641）
+
+## 2026-11-30（CHAT-1130-PRP-27）
+
+- 最強戦の再生成（`regenerate-saikyo.yml`）の対象に `pro_pages` を足し、同じジョブの中で saikyo/ の後に pro/ を作り直す（S8 の案 B。案 A・C は採らない）。詳細は docs/decisions/pros.md の同じ見出し（#641）
+
+## 2026-11-30（CHAT-1130-PRP-30）
+
+- 最強戦の再生成（`regenerate-saikyo.yml`）の対象に `ask_data_schedule` を足し、pro/ の後に AI 検索の予定のデータも作り直す。PRP-27 とこの変更の使用量の実測は #298 にコメントで残す。詳細は docs/decisions/pros.md の同じ見出し（#641・#298）
