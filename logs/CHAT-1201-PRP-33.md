@@ -62,6 +62,62 @@ CHAT-1201-PRP-32 は、公開の前の変更をマージした後、本番の AI
 
 ## 経過
 
+### 0. 着手前の確認（2026-12-01 02:30 JST）
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・片付け）はそろっている。同じ Chat-Ref のコミットは無い。#641・#644 は open
+- PRP-32 のログ（最新は origin/work/1130-prp-pre）の状態は「中断（マージの後の確かめで外れ、戻した）」で、マージ 47f7c6f56..57db2bb21 と戻し 0fface350..b5f7d6572 が書かれている
+- 作業ブランチ: work/1201-prp-pg はリモート・ローカルとも無かったので `git checkout -b work/1201-prp-pg origin/cloudflare`（a414e7191）
+- PRP-32 のログ: cloudflare にあるのはマージの時点の版（状態「作業中」）だったので、work/1130-prp-pre の最新の版を写したうえで状態に「 / 続き: CHAT-1201-PRP-33」を足し、このログと同じコミット（2370ae7ef）で push（work/1130-prp-pre は変えていない）
+- 着手中のコメント: #641（issuecomment-7286467650）・#644（issuecomment-7286468109）
+
+### 1. PRP-29 の変更と分け方
+
+47f7c6f56..57db2bb21 の中の PRP-29 のコミット（トレーラ `Chat-Ref: CHAT-1130-PRP-29`）とデータの作り直し（15ccd2d14）が変えたファイル:
+
+| コミット | ファイル |
+|---|---|
+| 9439a125d feat | `assets/nav.js`・`assets/top_ask.js`・`scripts/generate_ask_data.py`・`scripts/generate_ask_data_saikyo.py`・`scripts/tests/test_top_page.py`・`workers/ask/src/ask.mjs`・`query.mjs`・`workers/ask/test/page.test.mjs` |
+| 15ccd2d14 chore（データ） | `workers/ask/data.json`・`data-ouka.json`・`data-jwrc.json`・`data-wrcr.json`・`data-saikyo.json` |
+| d8aa908ee・c4a2685f0 | `docs/notes/ask-worker.md`、c4a2685f0 は ask.mjs・query.mjs・page.test.mjs・`generate_ask_data_saikyo.py`・`test_ask_data.py` |
+| 4831e07df | `scripts/tests/test_ask_data.py` |
+| 3584a45ad | `docs/decisions/houou.md`・`pros.md` |
+| fa5bfbc95・b99a7412d・2810eeaf8 | `docs/logs/`（PRP-29・PRP-26） |
+
+- これらのファイルを、範囲の中でほかの指示（PRP-23・25・26・31）のコミットは変えていない（`test_top_page.py` には取り込みのマージ 3d80a1bd9 があるが、取り込んだ側は 47f7c6f56 にある）。pro/ の生成・`assets/pro.js` に PRP-29 の変更は無い（`#pro_name` を読むのは nav.js の側）。入り組んだ箇所は無く、ファイル単位で分けられた
+- 作り方: docs/notes/branch-operations.md「マージを戻すとき」の逆向きで、`git diff --binary 47f7c6f56 57db2bb21` から、PRP-29 のファイル・`workers/`・`docs/notes/ask-worker.md`・`docs/logs/`・`docs/decisions/`・`sitemap*.xml`・生成物（pro/・houou/・ouka/・jwrc/・wrcr/）を除いて `git apply --index`（当たった。15ファイル、コミット bb2ffb981）。今の cloudflare と 57db2bb21 の差分ではなくマージの差分を当てたので、PRP-32 の後に cloudflare へ入った作業（1cebdc296・0b9b786fa・a414e7191）は保たれる
+- 生成物は `regenerate-page.yml`（`pro_pages houou_pages ouka_pages jwrc_pages wrcr_pages`）で作り直した。起動の前に動いている実行は無く、生成はスプレッドシートを読むだけ。`check: true`（run 46474471883）success・「止まるページなし」（警告は前からの「別名」の行: houou 6・ouka/jwrc/wrcr 各3）→ 本生成（run 46474790372）success、コミット 026390e2e
+
+### 2. マージの前の確かめ
+
+57db2bb21 と作業ブランチ（026390e2e）の差分（29ファイル）:
+
+| 種類 | 件数 | 理由 |
+|---|---|---|
+| pro/・houou/・ouka/・jwrc/・wrcr/ の生成物 | 0 | 作り直した生成物は 57db2bb21 と同じ |
+| PRP-29 の分 | 10＋データ5 | `assets/nav.js`・`assets/top_ask.js`・`docs/notes/ask-worker.md`・`generate_ask_data.py`・`generate_ask_data_saikyo.py`・`test_ask_data.py`・`test_top_page.py`・`workers/ask/src/` 2・`workers/ask/test/` 1（47f7c6f56 と同じ中身）、`workers/ask/data*.json` 5（PRP-29 の前の形。1cebdc296 の作り直しの版） |
+| `workers/ask/data-schedule.json` | 1 | PRP-32 の後の作り直し（0fface350・1cebdc296、日付） |
+| `top/index.html` | 1 | 同じ（0fface350、誕生日の日付） |
+| `sitemap-pages.xml` | 1 | 4大会の個人成績の一覧の lastmod が 11-30 → 12-01（戻しの後の同期 1cebdc296。cloudflare と同じ） |
+| `docs/gsc/` 8・`docs/redirect-counts/2026-11.csv` 1 | 9 | PRP-32 の後に cloudflare へ入った（0b9b786fa・a414e7191） |
+| `docs/logs/` | 2 | PRP-32・PRP-33 のログ |
+| `docs/decisions/` | 0 | 戻しで外したので cloudflare と同じ |
+| 説明のつかない差 | 0 | |
+
+| 止まる条件（マージの前） | 結果 |
+|---|---|
+| 57db2bb21 との説明のつかない差 | 無い（上） |
+| origin/cloudflare と作業ブランチの AI 検索のファイルの差 | 無い（`assets/nav.js`・`assets/top_ask.js`・`workers/`・`generate_ask_data*.py`・その検査・`docs/notes/ask-worker.md`） |
+| 機械的に分けられない入り組み | 無い |
+| pro/ の noindex | 1,099ページすべてにある（欠け0） |
+| `navbar.js`・`index.html`・`llms.txt`・`_redirects`・`wrangler.jsonc`・`.github/workflows/`・`sitemap*.xml` | cloudflare と同じ |
+| テスト | `python3 -m unittest discover -s scripts/tests` 全件 OK・`node --test 'workers/ask/test/*.test.mjs'` 226件 OK |
+| `check` | 止まる理由なし |
+| 個別ページの AI 検索の欄 | プレビュー（026390e2e の Workers Builds: mj success）と本番の `/pro/sho.shiratori.23/` で、欄を開いて「テスト」を送り、`/api/ask` への POST を途中で止めて比べた（Playwright、UA に mj-internal。POST は本番の Worker に届けていない。欄を開いたときの `/api/ask/status` の GET は両方で送られた）。どちらも例文「例：現鳳凰位は？」、欄の属性は `askUrl`・`contest` だけ、本文 `{"question":"テスト","contest":"all","context":null}`（player なし）で同じ。プレビューの `/pro/` は同じ本文、`/houou/players/` は「例：23期生の鳳凰位は？」と `context:"houou"` |
+
+### 3. 差分レビュー（新しい文脈のサブエージェント、1回）
+
+- must-fix・should-fix・nit なし。確かめられたこと: 当て直した15ファイルの範囲の中の履歴は PRP-23・25・26・31 と取り込みのマージだけ／`askPlayer`・`romaji_of`・`PRO_PLAYER_*`・`dataset.player`・2引数の `askPlaceholder` は差分に無い／57db2bb21 との差 29ファイルはすべて説明がつく／生成物は 57db2bb21 と同じ／テスト全件 OK／触ってはいけないファイルの差 0・noindex の欠け0
+
 ## 報告
 
 - 状態: 作業中
@@ -78,12 +134,12 @@ CHAT-1201-PRP-32 は、公開の前の変更をマージした後、本番の AI
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b5f7d657）: https://github.com/retroeater/mj-logs/tree/main/guide/b5f7d657
+ガイド文書（この版を写した時点の最新、mj a0406bad）: https://github.com/retroeater/mj-logs/tree/main/guide/a0406bad
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0406bad/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0406bad/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0406bad/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0406bad/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0406bad/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0406bad/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/47f7c6f5.md
