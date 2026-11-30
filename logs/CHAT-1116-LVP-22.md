@@ -127,15 +127,14 @@ CHAT-1116-LVP-20 で止まった /live の掲載の自動を、平野さんの�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1105-lvp-auto
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1116-LVP-22.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1105-lvp-auto
 - 確認用URL: なし（本番の帝王戦のページは 2026-11-17 04:00 JST の取り込みの後に出る見込み。マージの時点では 404）
 - マージ: 済（8b20a20fd）
 - issue: #362・#590
-- 判断が必要なこと:
-  - 2026-11-17 04:00 JST の毎朝の取り込み（apply あり）の後に、本番の帝王戦の11ページ（`live/teiou/2.html`・`2/b16-a〜d.html`・`2/b16.html`・`2/f.html`・`3/b16.html`・`5.html`・`5/b16.html`・`5/f.html`）と `3/f.html` の `ydBC-iDWLeM` を確かめる指示を出すか（このセッションでは待てない）
+- 判断が必要なこと: なし（2026-11-30、CHAT-1130-LVP-67 で確かめた。帝王戦の11ページは cloudflare の生成物〈data/live_pages.json〉にある。`ydBC-iDWLeM` は CHAT-1120-LVP-31・32 の決まりでメンバー限定版を N にし、公開版 `bVeavoP15PU` が `3/b16.html`・`3/f.html` に載っている）
 - 未確認の項目:
   - 本番の帝王戦の11ページの HTML（マージの時点では【2】に自動の値がまだ無く、ページは作られていない。初回は 2026-11-17 04:00 JST の取り込みの後の再生成）
   - 保留が実際に出たときの常設 issue「/live の掲載の保留」の作成・コメント・閉じる動き（今は保留0件で、dry-run の「閉じるものが無い」だけを確かめた）
@@ -145,12 +144,12 @@ CHAT-1116-LVP-20 で止まった /live の掲載の自動を、平野さんの�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8b20a20f）: https://github.com/retroeater/mj-logs/tree/main/guide/8b20a20f
+ガイド文書（この版を写した時点の最新、mj 765db968）: https://github.com/retroeater/mj-logs/tree/main/guide/765db968
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b20a20f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b20a20f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b20a20f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b20a20f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b20a20f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b20a20f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2cedda30.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d5676a12.md
