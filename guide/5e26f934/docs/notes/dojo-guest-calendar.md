@@ -173,8 +173,9 @@ python3 scripts/sync_dojo_calendar.py --entries-file x.json  # 読み取り結�
 
 1. 翌月分の画像が連盟サイトに載ると、毎日 04:00 JST（Worker からの run-daily）の実行がそれを読み、#426 にコメントする（追加する予定・新規ゲスト・その月に誕生日のゲスト）
 2. 平野さんが内容を確かめる
-3. 良ければ [ワークフロー](https://github.com/retroeater/mj/actions/workflows/sync-dojo-calendar.yml)を
-   「カレンダーに書き込む」にチェックを入れて手動実行する（入力は空でよい）。通知で確かめた読み取り結果がそのまま書き込まれる（Claude API は呼ばない）
+3. 良ければ、平野さんがチャットに反映を頼む。チャット側が #426 の最新の通知で「照合できない名前」が0件で「見出しが見つかりません」が出ていないことを確かめ、
+   [ワークフロー](https://github.com/retroeater/mj/actions/workflows/sync-dojo-calendar.yml)を cloudflare で入力は空・「カレンダーに書き込む」付きで手動実行し、実行の URL と Summary の件数をチャットで報告する
+   （docs/notes/chat-routines.md「ワークフローを直接動かすとき」）。通知で確かめた読み取り結果がそのまま書き込まれる（Claude API は呼ばない）
 4. 「照合できない名前」が出ているときは書き込まれない。名前を Claude Code に伝える
 
 #426 に「見出しが見つかりません」の通知が出たときは、通知にある画像が道場部ゲストの表かを確かめ、
