@@ -96,6 +96,12 @@ CHAT-1130-PRP-24 の調べで、最強戦の予定が pro/ に遅れて出るの
 - nit: `pro-pages.md` の「両方で保つ」→「3つで保つ」に直した。失敗したときの見え方 → `github-actions.md` に書いた。`scripts/regenerate.py` 115行の `簡略化:` のコメント（ほかのワークフローの呼び出しでは pro/ は作り直さない）に regenerate-saikyo が例外になったことを添えるとよい → `scripts/` はこの指示で変えてよいファイルの外なので変えていない（判断が必要なことに書いた）
 - 直しは docs だけなので、2回目のレビューはしていない
 
+### 5. マージと、その後の確かめ
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真（cloudflare は e723bd7d4 のまま）、テスト全件 OK を確かめて `git push origin work/1130-prp-wf:cloudflare`（e723bd7d4..eab4a32d8）
+- cloudflare の push で動いたもの: Workers Builds の本番のビルド（production、Build ID a66c9775）success。Actions は「本番ビルド失敗の検知」（skipped）だけ（生成スクリプトの変更が無いので `regenerate-page.yml` は動かない）
+- #641 にコメント（マージと残る論点）
+
 ## 報告
 
 - 状態: 判断待ち
@@ -108,7 +114,7 @@ CHAT-1130-PRP-24 の調べで、最強戦の予定が pro/ に遅れて出るの
 - 判断が必要なこと:
   - 質問欄の予定のデータ（`ask_data_schedule`）を、最強戦の再生成の対象にも足すか（今は `update-live-channel.yml` だけが作り直すので、昼・夜に最強戦を作り直したときは pro/ に出た卓が質問欄には次の live/ の作り直しまで出ない。足すと `workers/ask/data-schedule.json` も変わり、`mj-ask` のビルドが増える。この指示では変えるファイルの範囲の外なので足していない）
   - `scripts/regenerate.py` 115行の `簡略化:` のコメント（ほかのワークフローの呼び出しでは pro/ は作り直さない）に、regenerate-saikyo が例外になったことを添えるか（コードのコメントなのでこの指示では変えていない）
-- 未確認の項目: 経過の末尾（マージの後の cloudflare の実行）。最強戦のシートに新しい卓が入った日の実際の作り直し（今日の手動実行は差分なし）
+- 未確認の項目: 最強戦のシートに新しい卓が入った日の実際の作り直し（今日の手動実行は差分なし。次の毎朝の run-daily か手動の「最強戦の再生成」で、saikyo/ と pro/plans.json が同じコミットで変わるかを見る）
 - エラー: なし
 
 <!-- guide-links -->
