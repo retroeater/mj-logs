@@ -74,15 +74,38 @@ MIN 系列のチャット（CHAT-1105-MIN-01・CHAT-1130-MIN-02 と、11/9・11/
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0. 「指示」欄の末尾が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致することを確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 着手前の確認: `git log --all --grep "CHAT-1130-MIN-03"` は0件。MIN はこのセッションの続きの指示で、識別子の重複の確認は対象外
+- 作業ブランチ: ローカル・リモートの `work/1130-min` はどちらも `origin/cloudflare` の祖先（MIN-02 でマージ済み）。docs/notes/cloud-sessions.md「作業ブランチの用意」の「ローカルにあり origin/cloudflare の祖先」に当たるので、`git merge --ff-only origin/cloudflare` で 1d8d12d7b へ進めた（`checkout -B` は使っていない）
+- operations.md: 同じ Chat-Ref の節は無い。使われている2文字の記号は (aa)〜(ap) で、(aq)・(ar)・(as) は空いていた（振り直しなし）。(x) は 2433行に既にある（「ある層から行を外す・足す直しの指示で…」）ので、「(x) を広げる」はそのまま書いた。直近の振り返りの節「2026-11-29（CHAT-1129-DMR-04）」の形（決定の行・作業中の回答 → 系列の振り返りの見出しの行 → 字下げの箇条）にそろえた
+- 事実の確かめ: #298 は open（REST）。#298 と #352 に 2026-11-10 の CHAT-1110-ACF-44 のコメントがあり、毎日へ戻した理由（週次だと更新の前の値を検知して #352 を誤って開き直した）が書かれている。docs/decisions/automation.md に「2026-11-30（CHAT-1130-MIN-02）」の節がある。食い違いなし
+- 未マージの work/ ブランチで operations.md を変えているものは無い
+- 末尾に「## 2026-11-30（CHAT-1130-MIN-03）」を足した。ガイド文・ワークフロー・コードは変えていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1130-min
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1130-MIN-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-min
+- 確認用URL: なし
+- マージ: 済（このログのコミットを fast-forward で cloudflare へ入れた）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1d8d12d7）: https://github.com/retroeater/mj-logs/tree/main/guide/1d8d12d7
+ガイド文書（この版を写した時点の最新、mj db1e9ab1）: https://github.com/retroeater/mj-logs/tree/main/guide/db1e9ab1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b7cae1a6.md
