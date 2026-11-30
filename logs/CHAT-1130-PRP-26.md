@@ -117,7 +117,7 @@ CHAT-1130-PRP-23 の判断待ちへの回答1件と、CHAT-1130-PRP-21 のレビ
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1130-PRP-29
 - ブランチ: work/1130-prp-pre
 - ログ: https://github.com/retroeater/mj/blob/work/1130-prp-pre/docs/logs/CHAT-1130-PRP-26.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-prp-pre
@@ -133,12 +133,12 @@ CHAT-1130-PRP-23 の判断待ちへの回答1件と、CHAT-1130-PRP-21 のレビ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9fdbc2b6）: https://github.com/retroeater/mj-logs/tree/main/guide/9fdbc2b6
+ガイド文書（この版を写した時点の最新、mj eab4a32d）: https://github.com/retroeater/mj-logs/tree/main/guide/eab4a32d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d5676a12.md
