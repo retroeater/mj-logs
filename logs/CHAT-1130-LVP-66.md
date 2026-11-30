@@ -92,19 +92,49 @@ live/ の行・カードのサムネイルは、読めないとき `data-fallbac
 
   スクショ（scratchpad の pw66b/）: <配色>-<幅>-<箇所>.png（20枚）、並べたもの compare-375.png
 
+### 差分のレビュー（新しい文脈のサブエージェント、1回）と直し
+
+- 必ず直す指摘1件: `.mj-live .mj-video-card-img` が最強戦の卓のページ（main に `.mj-live` が付く、約700ページ）にも効いていた。live/ の個別ページだけに付く `.mj-live-detail` で絞った（86e7161be）。プレビューで live/housho/1/f.html の動画のカードの地が #48484a、saikyo/2019/20190223-s1-a.html は地なし（今までどおり）であることを確かめた
+- 任意の指摘で直したもの: テストの余分な `sys.path.insert` を外した
+- 直さなかったもの: テストで TopRowsTest の補助関数を借りている形（データを作るだけ）、ヒーローと選手の写真の代わりのテスト（今回の差分の外）
+
+### 手順3: マージと本番
+
+- 確かめ用の生成物 130f2121e を戻した。生成物は cloudflare と同じ。テスト 2384件 OK。check-assets.yml（公開対象の検査）成功
+- マージ: 直前に再 fetch して `merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin HEAD:cloudflare` → `49f1685db..ce3241638  HEAD -> cloudflare`
+- cloudflare で live_pages を作り直した（run 46391833002、bc034c052: 1164ファイル、+24,535 −24,535。live/ は作業ブランチで確かめた 130f2121e と同じ中身）。Workers Builds（bc034c052）成功
+- 本番（HTML、UA に mj-internal、3ページと style.css）: /live/ は `125_arr_hoso` 0件・透明の代わり 1001件、/live/judan/43.html は 0件・9件、/live/housho/1/f.html は 0件・17件。style.css に `.mj-live-detail .mj-video-card-img` がある
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
+- ブランチ: work/1130-lvp-thumb
+- ログ: https://github.com/retroeater/mj/blob/work/1130-lvp-thumb/docs/logs/CHAT-1130-LVP-66.md
+- 比較URL: https://github.com/retroeater/mj/compare/49f1685db...ce3241638
+- 確認用URL: 本番 https://ryoei.pro/live/ （この版の印: HTML の行・カードの `data-fallback` が `data:image/gif;base64,R0lGODlh…` の透明の画像で、`125_arr_hoso.png` が無い。見た目はサムネイルが読めないときだけ変わる）
+- マージ: 済み（ce3241638 を cloudflare へ。cloudflare で live/ を作り直した bc034c052、Workers Builds 成功）
+- issue: #641（結果のコメント）
+
+### pro/ に写すときの形（PRP 側へ）
+
+- 代わりの画像: `data-fallback` に log/ と同じ透明の GIF の data URI（`data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==`）を書く。live/ では `scripts/generate_live_pages.py` の定数 `THUMB_FALLBACK`（log/ の `scripts/generate_log_pages.py` の `BLANK_IMAGE` と同じ値。テスト ThumbFallbackTest が同じ値であることを確かめる）。CSP（`_headers` の `img-src`）は `data:` を許しているので変更は要らない
+- 差し替える JS: live/ は assets/live.js の `error` を捕まえる処理（DOMContentLoaded の後の、捕捉段階の `error` で `data-fallback` があれば src を替えて属性を消す。log/ は assets/log.js の `guard`）。今の cloudflare の pro/ の個別ページ（例 pro/ai.fujita.37/index.html）には `data-fallback` も差し替える処理も無い（assets/pro.js に fallback の語が無い）。pro/ に入れるときは、live.js と同じ役の処理を pro.js に置くか、PRP の作業ブランチの今の形に合わせる（このセッションでは PRP の作業ブランチを見ていない）
+- 枠の灰色の地（CSS）: 透明の画像の下に、枠の地の色が見える。live/ では、白地の段のカード `.mj-log-card-photo` は `--mj-n-groove`（log/ と共有）、白地の行 `.mj-live-n-thumb` は `--mj-n-avatar`（面の上にあるので、暗い配色で groove だと面と同じ色になる）、濃色の個別ページの動画のカード `.mj-live-detail .mj-video-card-img` は `--mj-n-avatar`（#48484a）。pro/ の個別ページの放送対局のカードは、その枠に地の色（ページが白地なら `--mj-n-avatar` か `--mj-n-groove`、下の面と色がぶつからない方）を付ける
+- 地の色を付けないと、透明の画像の下の面の色がそのまま見えて、枠が見えなくなる（live/ の個別ページで、地の無い `.mj-video-card-img` がそうだった）
+
+- 判断が必要なこと: なし
+- 未確認の項目: 本番でサムネイルが実際に読めなかったときのブラウザでの見え方（本番では読めないものが無い。プレビューで要求を 404 にして確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eab4a32d）: https://github.com/retroeater/mj-logs/tree/main/guide/eab4a32d
+ガイド文書（この版を写した時点の最新、mj bc034c05）: https://github.com/retroeater/mj-logs/tree/main/guide/bc034c05
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc034c05/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc034c05/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc034c05/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc034c05/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc034c05/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc034c05/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d5676a12.md
