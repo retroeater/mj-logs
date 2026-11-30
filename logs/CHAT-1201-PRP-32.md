@@ -63,6 +63,30 @@ pro/ の公開（#641）の前に入れる変更を、pro/ を未公開（noinde
 
 ## 経過
 
+### 0. 着手前の確認（2026-12-01 00:26 JST、毎朝の作り直しの時間の外）
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・片付け）はそろっている。同じ Chat-Ref のコミットは無い。#641・#644・#654 は open
+- 5つのログの状態はどれも判断待ち（PRP-23・25・26・29 は「続き」付き、PRP-31 は判断待ちだけ）。変更は origin/work/1130-prp-pre にある（cloudflare に無い各 Chat-Ref のコミット: PRP-23 8件〈docs 以外3件〉・25 6件〈2件〉・26 8件〈4件〉・29 8件〈3件〉・31 5件〈1件〉）。ローカルの work/1130-prp-pre はリモートと同じ（095c7f824）
+- 5つのログの状態に「 / 続き: CHAT-1201-PRP-32」を足し、このログと同じコミット（f4c2a5d2a）で push
+
+### 1. 取り込みとマージの前の確かめ
+
+- `git merge origin/cloudflare`（f7c300a87）: 衝突なし（cloudflare 側の変更は docs の8ファイル）
+- 取り込んだ後に `regenerate-page.yml` で作り直した（対象 `pro_pages houou_pages ouka_pages jwrc_pages wrcr_pages ask_data ask_data_ouka ask_data_jwrc ask_data_wrcr ask_data_saikyo`）。起動の前に動いている実行は無かった。生成はスプレッドシートを読むだけ
+  - `check: true`（run 46450734600）success、「止まるページなし」。警告は「別名」の行を使わない（変換後が名簿に無い）の前からのもの（houou 6・ouka/jwrc/wrcr 各3・ask_data 各5・ask_data_saikyo 3）
+  - 本生成（run 46451033075）success、コミット d831ac9be。差分は pro/ の14ファイルだけ（日付が 12-01 に変わり、11-30 の予定の行が落ちた分。4大会・AI 検索のデータは0）
+
+| 止まる条件（マージの前） | 結果 |
+|---|---|
+| 5つの指示の変更が作業ブランチにある | ある（上） |
+| pro/ の noindex | 1,099ページすべてにある（欠け0） |
+| `navbar.js`・`index.html`・`llms.txt`・`_redirects`・`wrangler.jsonc`・`.github/workflows/` の変更 | 無い |
+| `sitemap*.xml` の変更 | `sitemap-pages.xml` だけ。4大会の個人成績の一覧（houou/players/・ouka/players/・jwrc/players/・wrcr/players/）の lastmod が 2026-11-30 になった4行で、PRP-25 の生成（06e90857c）で `update_sitemap_lastmod.py --from-git` が git から導いた値。PRP-25 の報告の表に書いた差分。どのサイトマップにも pro/ の URL は無い（0件）。pro/ を外に見せる変更ではないので、止まる条件の趣旨（括弧の中）に当たらないと判断した |
+| 取り込みの衝突 | 無い |
+| テスト | `python3 -m unittest discover -s scripts/tests` 全件 OK・`node --test 'workers/ask/test/*.test.mjs'` 239件 OK |
+| `check` | 止まる理由なし |
+| 報告の範囲の外のファイル | 無い。cloudflare との差分（docs を除く）: pro/ 1,100・houou/ 716・jwrc/ 325・wrcr/ 192・ouka/ 179、`assets/` の pro.js・league.js・nav.js・top_ask.js、`style.css`、`scripts/` の generate_pro_pages.py・generate_houou_pages.py・lib/results.py（PRP-25）・generate_ask_data.py・generate_ask_data_saikyo.py、テスト7ファイル、`workers/ask/` の data*.json 5つ・src 2つ・test 1つ、`sitemap-pages.xml`（上） |
+
 ## 報告
 
 - 状態: 作業中
@@ -79,12 +103,12 @@ pro/ の公開（#641）の前に入れる変更を、pro/ を未公開（noinde
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 47f7c6f5）: https://github.com/retroeater/mj-logs/tree/main/guide/47f7c6f5
+ガイド文書（この版を写した時点の最新、mj 57db2bb2）: https://github.com/retroeater/mj-logs/tree/main/guide/57db2bb2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/47f7c6f5.md
