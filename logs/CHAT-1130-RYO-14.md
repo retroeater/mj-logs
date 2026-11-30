@@ -67,6 +67,32 @@ r/ は連盟プロと重なる内容（成績・入賞・リーグの履歴な�
 - 0: 「指示」欄の末尾はこの指示文の最後の行と一致
 - `work/1130-ryo` はローカル・リモートとも無かったので `git checkout -b work/1130-ryo origin/cloudflare`（5e26f9349）
 - 最初のログのコミット（d59f1d872）は、`## 経過` の行を引用符なしのヒアドキュメントで書いたため、バッククォートの部分が消えていた（中のコマンドが実行され、`git checkout -b` は「既にある」で何も変えずに終わった）。Edit で書き直した。`## 指示` 欄は指示文と一致することを確かめた
+- #656・#657 とも open。#657 に他セッションの着手中コメントは無い。#656 には CHAT-1105-MFQ-02 の着手中コメント（2026-11-05）があるが、同じ日に結果の報告（同じ issue のコメント）まで済んでいて、続いている作業ではない
+- 未マージの work/ ブランチで `scripts/generate_ryoei_pages.py`・`assets/ryoei/`・`scripts/tests/test_ryoei_pages.py` を変えているものは無い
+
+### 前提の実物（手順1）
+
+- `pro/search.json`: `{"players": [...]}`、1098行。行は `[名前, かな, ローマ字, "", 段位, 所属, 入会期, 画像, slug]`（`generate_pro_pages.py` の `search_index()`）。平野良栄は1件で slug は `ryoei.hirano.30`。`pro/ryoei.hirano.30/` はある
+- `r/index.html` の成績の節（`id="ryoei_results"`）: `/rh_results.html`・`/rh_results_detail.html` の2つ。`r/world-data.json` の `results` も同じ2件
+- 空間の対局室の入口: `assets/ryoei/world.js` の `buildRoom()` が `const [results, detail] = data.results` で、卓の上の点数表（1件目）と東の壁の貼り紙（2件目）を作る。前提（`results` から作っている）どおり
+- `scripts/lib/` に `pro/search.json` を読む関数は無い（`search.json` を読むのは `lib/wayhome.py` の `title/search.json` だけ）。そこで読む関数は `scripts/lib/` に足さず、r/ の生成スクリプトの中に置いた（`scripts/lib` は変えないので、全ページの再生成の比べは要らない）
+
+### 直す前の確かめと直し（手順2）
+
+- テストを先に足し、直す前のコードで落ちることを確かめた: 成績の節と `results` に `/pro/ryoei.hirano.30/` がある・world.js が `results` の3つ目を使う・`pro_page()` がリポジトリの search.json で `/pro/ryoei.hirano.30/` を返す・名前が0件／2件で止まる・search.json に無ければ build が止まる → 直す前のコードで5件（FAIL 2・ERROR 3）
+- 直し（10d1cd5c2）:
+  - `scripts/generate_ryoei_pages.py`: `pro_page(name)`（`pro/search.json` の `players` から名前〈1列目〉がちょうど1件の行の slug〈最後の列〉を引き、`/pro/<slug>/` を返す。1件でなければ `ContentError` で止める）。
+    中身（`content()`）の `results` を `RESULTS`（成績・成績詳細）＋「連盟プロの個人ページ」にし、一覧の成績の節と `r/world-data.json` の `results` の両方がそれを使う。改名・退会の日に1日遅れる点は `簡略化:` で残した
+  - `assets/ryoei/world.js`: `const [results, detail, pro] = data.results` とし、北の壁の内側（`z1 + 0.12`、部屋の中央 `cx`、高さ 1.7m）に、東の壁の貼り紙と同じ `label()`（1.2×0.8m、「連盟プロ」「個人ページ」）を置いた。触れると `/pro/<slug>/` へふつうに移る。新しい素材・外部の依存は無い
+  - 文言: 一覧のリンクは「連盟プロの個人ページ」（前提の案のまま）。空間の貼り紙は既存の「成績詳細／期ごとの成績」の形にそろえて「連盟プロ／個人ページ」、触れる案内は「連盟プロの個人ページを開く」
+  - docs/notes/ryoei-world.md の「一覧」「触れる」を直した
+- `python3 -m unittest discover -s scripts/tests` OK、`node --check assets/ryoei/world.js` OK、`python3 scripts/check_asset_limits.py` OK
+- 空間の確かめ（このブランチを手元で配信し、Playwright・360px・SwiftShader。シートは読めないので、`world-data.json` の `results` に3つ目を足して返した）: 対局室で北を向くと、北の壁に「連盟プロ／個人ページ」の貼り紙が見え、案内に「連盟プロの個人ページを開く」が出た。コンソールのエラーなし（`docs/logs/CHAT-1130-RYO-14/room-north-poster.png`）
+- 起動の前に、ほかのワークフローの実行（スプレッドシートを読み書きするものを含む）が動いていないことを確かめた（in_progress・queued とも0件、04:55 UTC）。r/ の作り直しは「R_良栄」を読むだけで、シートに書かない
+- #657 の着手中コメントを、コードを変える前に書き忘れていた。10d1cd5c2 の push の後に書いた（05:0x UTC）。この間に #657 へ他セッションの着手中コメントは無かった
+- r/ の作り直し（run 974、10d1cd5c2、`target_page: ryoei_pages`）: success、ワークフローが eeafb7347 をコミット。着手時（5e26f9349）との差:
+  - `r/index.html`: 成績の節の `<ul>` の1行に `<li><a href="/pro/ryoei.hirano.30/">連盟プロの個人ページ</a></li>` が増えただけ
+  - `r/world-data.json`: `results` に `{"title":"連盟プロの個人ページ","href":"/pro/ryoei.hirano.30/"}` が増えただけ（ほかのキーは同じ）
 
 <!-- guide-links -->
 ---

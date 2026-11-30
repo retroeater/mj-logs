@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-11-30 13:56 JST
+- 書き出した時刻: 2026-11-30 13:58 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 13:55 | push | work/1130-ryo | in_progress | #1514（46356233962） |  |
+| 2026-11-30 13:55 | push | work/1130-ryo | success | #1514（46356233962） | 0分59秒 |
 | 2026-11-30 11:39 | push | work/1129-lvp-promo | success | #1513（46342256895） | 0分56秒 |
 | 2026-11-30 11:34 | push | work/1129-lvp-promo | success | #1512（46341700622） | 0分53秒 |
 | 2026-11-30 11:16 | push | work/1130-min | success | #1511（46339821161） | 0分46秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-11-30 13:55 | check_run | cloudflare | skipped | #2028（46356311678） | 0分01秒 |
 | 2026-11-30 11:42 | check_run | cloudflare | skipped | #2027（46342486761） | 0分01秒 |
 | 2026-11-30 11:41 | check_run | cloudflare | skipped | #2026（46342484413） | 0分00秒 |
 | 2026-11-30 11:35 | check_run | cloudflare | skipped | #2025（46341778942） | 0分01秒 |
 | 2026-11-30 11:16 | check_run | cloudflare | skipped | #2024（46339891223） | 0分01秒 |
-| 2026-11-30 09:43 | check_run | cloudflare | skipped | #2023（46330608132） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -218,7 +218,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 13:55 | workflow_dispatch | work/1130-ryo | in_progress | #974（46356246215） |  |
+| 2026-11-30 13:55 | workflow_dispatch | work/1130-ryo | success | #974（46356246215） | 1分12秒 |
 | 2026-11-30 01:48 | workflow_dispatch | cloudflare | success | #973（46286093967） | 1分31秒 |
 | 2026-11-30 01:44 | workflow_dispatch | work/1130-oir | success | #972（46285663641） | 1分01秒 |
 | 2026-11-30 01:43 | workflow_dispatch | work/1130-oir | success | #971（46285581734） | 1分10秒 |
