@@ -316,3 +316,7 @@ PRO-11 の「判断が必要なこと」への回答（平野さん）:
 
 - 辞書ページ（resource_dictionary.html）のデザインを直近の新しい形のページ（log/ など）に合わせる。共通ナビも白地の新しいナビにする（#672）
 - 辞書ページの URL は `/resource_dictionary.html` のまま変えない（`/dictionary/` などへ移さない。転送・サイトマップ・`llms.txt` は変えない）
+
+## 2026-11-30（CHAT-1130-PRP-22）
+
+- 新サイトの色の定義を1か所にまとめる（pro/ の公開の前、T13）。詳細は docs/decisions/pros.md の同じ見出し（#641）
