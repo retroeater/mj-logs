@@ -114,16 +114,14 @@ CHAT-1114-NWS-06（判断待ち）の「判断が必要なこと」への回答�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1115-nws-close
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1115-NWS-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1115-nws-close
 - 確認用URL: なし（docs だけ）
 - マージ: 済（最後の push で入れる）
 - issue: #685（コメントして閉じた）、#408（コメント。閉じていない）
-- 判断が必要なこと:
-  - 平野さんの手作業: 「タイトル」のタブのあるブック（正本）から live-channel-writer の編集者の共有を外したかの報告（既存の読み方では確かめられない）
-  - 手作業の確かめの手段: 「別名」の行・候補タブの状態・正本のブックの編集の権限は、既存のワークフローでは読めなかった（`## 経過`「2. 手作業の確かめ」）。平野さんの申告値で進め、#685 を閉じた。確かめが要るなら、平野さんの目視か、読むだけの手段を足す指示が要る
+- 判断が必要なこと: なし（回答: 2026-11-30 平野さん。1 は 2026-11-15 に共有を外したと申告済み。2 は確かめを足さず申告値のままでよい。記録は CHAT-1130-NWS-08）
 - 未確認の項目:
   - 「別名」に8件（森脇幸生・山田ヒロ・ジャガー真鍋・古後雅敏・安斎広昭・明石光平・沢誠・斎藤等）と朝武雅晴が入っているか（申告値では入っている）
   - 候補タブの種別 F の4行の状態が「却下」か（申告値では「却下」）
@@ -133,12 +131,12 @@ CHAT-1114-NWS-06（判断待ち）の「判断が必要なこと」への回答�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8fcdb053）: https://github.com/retroeater/mj-logs/tree/main/guide/8fcdb053
+ガイド文書（この版を写した時点の最新、mj 1d8d12d7）: https://github.com/retroeater/mj-logs/tree/main/guide/1d8d12d7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8fcdb053/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8fcdb053/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8fcdb053/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8fcdb053/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8fcdb053/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8fcdb053/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d911246f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b7cae1a6.md

@@ -50,15 +50,44 @@ CHAT-1115-NWS-07（判断待ち）の「判断が必要なこと」2つに答え
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0.: 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: 0件。ブランチ: リモートにもローカルにも無いので `origin/cloudflare`（b7cae1a）から作った
+- 前提の確かめ:
+  - NWS-07 の `## 報告` は「状態: 判断待ち」で「続き:」は無かった（止まる条件に当たらない）
+  - 決定の記録: docs/decisions/automation.md の「2026-11-13（CHAT-1113-NWS-04）」の 2026-11-15 の追記は、CHAT-1115-WBK-01 で「今の状態: 外した（2026-11-15 12:24 JST。…チャット側が確認）」に直されていた（前提の見込みのとおり）。同じファイルの後ろの節にも「外した」の記述がある。今回の決定と矛盾する記述は無い
+  - docs/notes/branch-operations.md「作業ログの寿命」: 完了のログの「未確認の項目」は中身を見ない（前提のとおり）。「判断が必要なこと」は先頭が「なし」で子の行が無ければよい（`scripts/cleanup_logs.py` も `startswith("なし")` と子の行の有無で判定）
+  - docs/instruction-template.md の「続きの指示」の項: 「状態を『完了』に・『判断が必要なこと』を『なし（回答: …）』に直す」。指示文の形と食い違いは無い
+- 直したもの（0fb357786。差分は docs/logs と docs/decisions だけ）:
+  - docs/logs/CHAT-1115-NWS-07.md の `## 報告`: 状態を「完了」に、「判断が必要なこと」の2行の子の項目を「なし（回答: 2026-11-30 平野さん。1 は 2026-11-15 に共有を外したと申告済み。2 は確かめを足さず申告値のままでよい。記録は CHAT-1130-NWS-08）」の1行に。「未確認の項目」はそのまま。ほかの節は変えていない
+  - docs/decisions/automation.md の「2026-11-15（CHAT-1115-NWS-07）」の末尾に 2026-11-30 の追記を1行足した（同じ趣旨の記述は無かったので新しく足した）
+- 未マージの work/ ブランチ: docs/decisions/automation.md を変えるのは `work/1115-rsc-autowrite` だけで、別の節（「2026-11-15（CHAT-1115-RSC-31）」を足す）。同じ行・節ではない
+- 試験: `python3 -m unittest discover -s scripts/tests` → OK。自己レビュー: docs だけの差分なので受けていない（docs/notes/self-review.md はコード・生成物・ワークフロー・配信設定を変えた指示に求める）
+- issue: コメントしていない（指示のとおり）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1130-nws
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1130-NWS-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-nws
+- 確認用URL: なし（docs だけ）
+- マージ: 済（最後の push で入れる）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b7cae1a6）: https://github.com/retroeater/mj-logs/tree/main/guide/b7cae1a6
+ガイド文書（この版を写した時点の最新、mj 1d8d12d7）: https://github.com/retroeater/mj-logs/tree/main/guide/1d8d12d7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d8d12d7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b7cae1a6.md
