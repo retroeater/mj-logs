@@ -87,28 +87,77 @@ pro/ の公開（#641）の前に入れる変更を、pro/ を未公開（noinde
 | `check` | 止まる理由なし |
 | 報告の範囲の外のファイル | 無い。cloudflare との差分（docs を除く）: pro/ 1,100・houou/ 716・jwrc/ 325・wrcr/ 192・ouka/ 179、`assets/` の pro.js・league.js・nav.js・top_ask.js、`style.css`、`scripts/` の generate_pro_pages.py・generate_houou_pages.py・lib/results.py（PRP-25）・generate_ask_data.py・generate_ask_data_saikyo.py、テスト7ファイル、`workers/ask/` の data*.json 5つ・src 2つ・test 1つ、`sitemap-pages.xml`（上） |
 
+### 2. マージ（00:34 JST）
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1130-prp-pre:cloudflare`。push の出力の範囲: **47f7c6f56..57db2bb21**
+- 57db2bb21 のチェック: Workers Builds: mj・mj-ask・mj-scheduler すべて success、`regenerate-page.yml`（run 46451496538）・サイトマップの lastmod の同期（run 46451496547）success。再生成のコミット 0fface350（top/index.html と `workers/ask/data-schedule.json` の日付の分）も mj・mj-ask success
+- 本番のページ（UA に mj-internal、4件）: どれも 200 で、cloudflare の最新の版と同じ中身
+
+| ページ | 結果 |
+|---|---|
+| `/pro/` | 200・noindex あり |
+| `/pro/sho.shiratori.23/` | 200・noindex あり・`data-fallback` 6件（PRP-31） |
+| `/pro/ai.momose.41/`（節の無い選手） | 200・noindex あり |
+| `/houou/players/`（4大会の個人成績） | 200・`houou_sns` の JSON あり（PRP-25） |
+
+- cloudflare の pro/ の全ページ（1,099）に noindex がある（欠け0）
+
+### 3. 本番の AI 検索の9問（00:38 JST、ビルドの後）
+
+送り方: `POST https://ryoei.pro/api/ask`、本文は PRP-29 の画面と同じ `{"question", "contest": "all", "context", "player"}`（個別ページは `player` に名前の見出しの名前、houou/ は `context: "houou"`、top/ は `context: null`）。`Origin: https://ryoei.pro`・UA に mj-internal。8秒おき。答えは全文を載せる（lead は読み方の文、players は選手のカードの名前と大会）。
+
+| # | ページ・送った値 | 質問 | 答え（lead / answer の全文） | カード | 判定 |
+|---|---|---|---|---|---|
+| 1 | `/pro/sho.shiratori.23/`・player 白鳥翔 | 決勝に出たのは何回？ | lead なし。【鳳凰戦】白鳥翔さんは鳳凰戦に23期出場しています。直近の第41期はA1リーグで1位、結果は決定戦です。第41期・第42期の鳳凰位です。【WRCリーグ】白鳥翔さんはWRCリーグに2期出場しています。直近の第6期は予選で22位、結果は通過です。【WRC-Rリーグ】白鳥翔さんのWRC-Rリーグの予選の成績の記録はありませんが、WRC-Rリーグ決勝の第7期に2位の記録があります。【麻雀最強戦】白鳥翔さんは麻雀最強戦に12回出場しています。直近の2026年度はザ・リベンジ～文豪合戦のベスト8 A卓で4位、結果は敗退です。決勝の卓に出たのは7回で、2019年度から2024年度の大会にあります。 | 白鳥翔（鳳凰戦・WRC・WRC-R・最強戦） | 通る（ページの選手で答えた） |
+| 2 | `/pro/shin.kobari.28/`・player こばりしん | 決勝に出たのは何回？ | lead なし。【鳳凰戦】こばりしんさんは鳳凰戦に27期出場しています。直近の第43期前期はE2リーグで23位、結果は残留です。この検索結果には決勝への進出回数は含まれておらず、各期のリーグ・順位・得点と残留・昇級・降級の結果のみです。 | こばりしん（鳳凰戦） | 通る（外れの条件には当たらない。「この検索結果には」は内部の言葉に近い言い回し） |
+| 3 | `/pro/sho.shiratori.23/`・player 白鳥翔 | 佐々木寿人の成績は？ | lead なし。【鳳凰戦】佐々木寿人さんは鳳凰戦に25期出場しています。直近の第42期はA1リーグで3位、結果は決定戦です。第37期から第42期まで、A1リーグで決定戦に進んでいます。第36期にはA2から昇級しています。第37期・第38期・第40期の鳳凰位です。【WRCリーグ】佐々木寿人さんのWRCリーグの予選の成績の記録はありませんが、WRCリーグ決勝の第10期に4位の記録があります。【麻雀最強戦】佐々木寿人さんは麻雀最強戦に16回出場しています。直近の2026年度は麻雀一揆のベスト8 A卓で3位、結果は敗退です。 | 佐々木寿人（鳳凰戦・WRC・最強戦） | 通る（白鳥翔は出ない） |
+| 4 | `/pro/hisato.sasaki.22/`・player 佐々木寿人 | 現鳳凰位は？ | lead なし。【鳳凰戦】現鳳凰位は白鳥翔さんです。鳳凰位になった鳳凰戦は第42期でした。 | 白鳥翔（鳳凰戦） | 通る |
+| 5 | `/houou/`・context houou | 23期生の鳳凰位は？ | lead なし。吉田直さんと白鳥翔さんです。吉田直さんは第35期、白鳥翔さんは第41期と第42期に鳳凰位になっています。（注: 入会期が分かるのは在籍中の選手だけです） | 吉田直・白鳥翔（鳳凰戦） | 通る（データの people で2人とも 23期。前の本番には送っていない） |
+| 6 | `/houou/`・context houou | 現鳳凰位は？ | lead なし。現鳳凰位は白鳥翔さんです。鳳凰戦の第42期で鳳凰位となりました。 | 白鳥翔（鳳凰戦） | 通る |
+| 7 | `/top/`・context null | Sho Shiratoriの成績は？ | lead: 【鳳凰戦】【WRCリーグ】【麻雀最強戦】「Sho Shiratori」を白鳥翔として答えます。answer は1番と同じ4大会の成績（最強戦の最後の文は「麻雀最強戦では直近の2026年度に敗退しています。」） | 白鳥翔（4大会） | 通る |
+| 8 | `/top/`・context null | Shiratori Shoの成績は？ | lead: 【鳳凰戦】【WRCリーグ】【麻雀最強戦】「Shiratori Sho」を白鳥翔として答えます。answer は7番と同じ形（最強戦は2文） | 白鳥翔（4大会） | 通る |
+| 9 | `/top/`・context null | Tetsuya Fujimotoの成績は？ | lead: 【麻雀最強戦】「Tetsuya Fujimoto」を藤本哲也として答えます。answer: 【鳳凰戦】「Tetsuya Fujimoto」に当たる選手は2人います: 藤本哲也、藤本鉄也。名前を足して、もう一度聞いてください。【WRCリーグ】（同じ）【WRC-Rリーグ】（同じ）【麻雀最強戦】藤本哲也さんは麻雀最強戦に2回出場しています。直近の2025年度は全日本プロ選手権のベスト8 B卓で4位、結果は敗退です。 | 藤本哲也・藤本鉄也（鳳凰戦・WRC・WRC-R）、藤本哲也（最強戦） | **外れ**: 最強戦の欄が「1人に決めて答える」に当たる |
+
+- 9番の原因（コードを読んだ見立て）: ローマ字の名前は大会ごとのデータの `people` で引く（`matchNames()` の完全一致）。最強戦のデータの `people` には藤本哲也しかおらず（藤本鉄也は最強戦に出ていない）、その大会の中では1人に決まる。PRP-29 では鳳凰戦のデータだけで候補になることを確かめ、大会ごとに分かれることを見落とした
+- 9問のうち8問は期待どおり、1問（9番）が外れ
+
+### 4. 戻し（00:41 JST）
+
+- docs/notes/branch-operations.md「マージを戻すとき」のとおり、`origin/cloudflare` から作業ブランチ work/1201-prp を作り、`git diff --binary 57db2bb21 47f7c6f56 -- . ':(exclude)docs/logs/' | git apply --index`（当たった）
+- 手順から外した点（判断）: `docs/decisions/`（決定の記録。戻すと決定が消える）と `sitemap-pages.xml`（lastmod を手で書き換えない決まり。push の後の同期が git から導く）は戻さなかった。docs/notes は戻した（今のコードの記述のため）
+- テスト: 全件 OK・`node --test` 226件 OK（戻した版）
+- コミット b5f7d6572 を `git push origin work/1201-prp:cloudflare`（push の直前に cloudflare が祖先であることを確かめた）。範囲 **0fface350..b5f7d6572**
+- 戻した後: Workers Builds: mj・mj-ask success、`regenerate-page.yml`（run 46453087935）・サイトマップの同期（run 46453087581）success。再生成のコミット 1cebdc296 は pro/ の14ファイル（日付の分）と sitemap-pages.xml だけで、4大会・AI 検索のデータは戻した版のスクリプトの出力と一致（差分なし）。1cebdc296 の mj も success
+- 47f7c6f56 と今の cloudflare の `workers/`・`assets/`・`scripts/`・`style.css`・4大会の差分は `workers/ask/data-schedule.json` の日付の1行だけ
+- 戻した後の houou/ の1問（10問目）: 「現鳳凰位は？」（context houou）→「現鳳凰位は白鳥翔さんです。鳳凰位になったのは第42期の鳳凰戦です。」今までどおり答えた
+- 本番への要求: ページ4件・AI 検索10問（上限30件の内、1分に10件以下）
+
 ## 報告
 
-- 状態: 作業中
-- ブランチ: work/1130-prp-pre
+- 状態: 中断（マージの後の確かめで外れ、戻した）
+- ブランチ: work/1130-prp-pre（マージした版）・work/1201-prp（戻し）
 - ログ: https://github.com/retroeater/mj/blob/work/1130-prp-pre/docs/logs/CHAT-1201-PRP-32.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-prp-pre
+- 比較URL: https://github.com/retroeater/mj/compare/47f7c6f56...57db2bb21（マージ）・https://github.com/retroeater/mj/compare/0fface350...b5f7d6572（戻し）
 - 確認用URL: なし
-- マージ: 未
-- issue: #641・#644・#654
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: した（47f7c6f56..57db2bb21）→ 戻した（b5f7d6572、範囲 0fface350..b5f7d6572）。本番は PRP-23・25・26・29・31 の前の形
+- issue: #641・#654（戻したことをコメント）。#644 には書いていない（全部通ったときのコメントのため）
+- 判断が必要なこと:
+  - 本番の AI 検索の9問: **8問が通り、1問が外れ**。外れた問い: 9番 `/top/` 「Tetsuya Fujimotoの成績は？」。答え: 鳳凰戦・WRC・WRC-R の欄は「当たる選手は2人います: 藤本哲也、藤本鉄也。名前を足して、もう一度聞いてください。」だが、麻雀最強戦の欄だけ lead「「Tetsuya Fujimoto」を藤本哲也として答えます」と「藤本哲也さんは麻雀最強戦に2回出場しています。…」（外れの条件「1人に決めて答える」）。原因はローマ字を大会ごとの名簿で引くこと（最強戦の名簿には藤本哲也だけ）。直し方の案: ローマ字は5大会の名簿を合わせて引き、どこかで2人以上に当たれば全部の大会で候補にする（PRP-29 の続きの指示で。直した後にもう一度マージして9問）
+  - 戻しで、手順（docs/logs だけを外す）から `docs/decisions/` と `sitemap-pages.xml` も外した（理由は経過の4）。docs/notes の手順に足すかは別の指示で
+  - 9問の残りの8問のうち2番の答えに「この検索結果には決勝への進出回数は含まれておらず」という内部の言葉に近い言い回しがある（外れの条件ではない）
+- 未確認の項目:
+  - 次に直してマージするまで、作業ブランチ work/1130-prp-pre は cloudflare の祖先ではない（戻しが cloudflare にある）。次の指示で取り込むと戻しが入るので、戻しを戻すコミットが要る（docs/notes/branch-operations.md に手順は無い）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 57db2bb2）: https://github.com/retroeater/mj-logs/tree/main/guide/57db2bb2
+ガイド文書（この版を写した時点の最新、mj b5f7d657）: https://github.com/retroeater/mj-logs/tree/main/guide/b5f7d657
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57db2bb2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b5f7d657/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/47f7c6f5.md
