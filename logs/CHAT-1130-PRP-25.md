@@ -56,17 +56,105 @@ Chat-Ref: CHAT-1130-PRP-25
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無い。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。#641・#644 は open
+- CHAT-1130-PRP-23 のログの `## 報告` の状態は「判断待ち」。PRP-23 の変更（fbf408295・94757aadf・13bb6dd02・c7c0e8e4d）は origin/work/1130-prp-pre にある。PRP-23 のログの状態に「 / 続き: CHAT-1130-PRP-25」を足して push（15e1014f1）
+- 作業ブランチ: ローカルの work/1130-prp-pre は origin/work/1130-prp-pre と同じ（8ef3ae52c）。`git checkout work/1130-prp-pre` → `git merge --ff-only origin/work/1130-prp-pre`（変化なし）。ログを先に push（985756588）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので `git merge origin/cloudflare` で取り込んだ（a93ca397c）。衝突は `docs/decisions/pros.md` の末尾の追記どうし1か所だけで、両方を残して解いた。解いた後の該当箇所:
+
+```
+## 2026-11-30（CHAT-1130-PRP-23）
+（PRP-23 の決定の8行）
+
+## 2026-11-30（CHAT-1130-PRP-24）
+
+- S8 は、まず Code に実行の記録で事実を確かめさせ、…（PRP-24 の1行）
+```
+
+- 0章ゲート: 触るファイル（`assets/league.js`・`scripts/generate_houou_pages.py`・`scripts/lib/results.py`・テスト・`docs/notes/houou-top.md`）を変えている未マージの work/（work/1101-prp-pub・work/1130-prp-pre を除く）は無い（`style.css` の末尾の log/ の節を変える work/1028-lgn・work/1104-lgn-policy の2本は、この指示では `style.css` を変えないので重ならない）。#644 に着手中のコメント（issuecomment-7270155659）
+
+### 1. 最強戦の今の形と、4大会の今の形（origin/cloudflare、取り込み後の a93ca397c）
+
+| 項目 | 最強戦の個人成績 | 4大会の個人成績（直す前） |
+|---|---|---|
+| 写真 | リンクなし（`assets/saikyo.js` の `renderPlayer()` 977行目、`photo()` を置くだけ） | X の ID があれば `https://x.com/` へのリンク（`.mj-houou-player-link`、`assets/league.js` の `renderPlayer()` 644〜658行目） |
+| SNS のアイコン | 名前の面の右の行の下に `<p class="mj-pro-icons">` と `<a class="mj-pro-sns">`（`snsIcons()` 957〜974行目）。並びは X・note・YouTube、ID のあるものだけ、1つも無ければ出さない。`target="_blank"`・`rel="noopener"`・`aria-label="X（新しいタブで開く）"`。中は 22px の svg | なし |
+| アイコンの形 | ページの JSON の `data.s`（`players_data()` が `lib/sns_icons.py` の `SNS_ICONS` を入れる） | — |
+| ID | `p[8]` = [X, note, YouTube]。X は卓の出場者の X ID、note・YouTube は `load_sns_ids()`（`sns.fetch_pros((NAME, NOTE_ID, YOUTUBE_ID), hidden=True)` の「表示」Y の人、ほかは `sns.lookup()`） | 成績 JSON（`houou/results/<名前>.json` など）の `x`（`load_profiles()` の `race_page.profiles_for()`） |
+| CSS | `.mj-pro-icons`・`.mj-pro-sns`（`style.css` 5427〜5440行、全体に効く。最強戦だけ `body.mj-saikyo-n-page` の紺の字の上書き〈7013行〉） | — |
+
+### 2. 実装（6682b1048）
+
+- `scripts/lib/results.py`: `Profile` に `note`・`youtube`（末尾、既定 ""）。`player_data()` の `x` を `sns`（[X, note, YouTube]）に替えた
+- `scripts/generate_houou_pages.py`（4大会共通）: `load_profiles()` で、最強戦の `load_sns_ids()` と同じ呼び出し（`sns.fetch_pros((pro_sheet.NAME, pro_sheet.NOTE_ID, pro_sheet.YOUTUBE_ID), hidden=True)`、無ければ `sns.lookup()`）で note・YouTube を今の名前（`book.resolve(name).current`）で引く。X は今までどおり。個人成績のページに `houou_sns`（`lib/sns_icons.py` の形）の JSON を焼く。**最強戦の `load_sns_ids()` と同じ処理を4大会の側に書いた（約10行）**: `generate_saikyo_pages.py` を変えない指示のため、共通の部品に出していない（判断が必要なことに書いた）
+- `assets/league.js`（共有の部品）: 名前の面の写真は `playerPhoto()`（リンクなし、eager。写真の行き先はここ1か所で決める）、アイコンは `snsIcons()`（最強戦の `snsIcons()` と同じ形・並び・読み上げ。形はページの `houou_sns`）。node の検査用に `playerPhoto`・`snsIcons` を `module.exports` に足した。ほかの面（順位変動・ランキング・リーグ推移）の写真とリンクは変えていない
+- `docs/notes/houou-top.md`: 名前の面の説明（写真はリンクにしない・アイコン）
+- 使われなくなった `.mj-houou-player-link`（`style.css`）は残した（公開のブランチ work/1101-prp-pub の「slug があれば /pro/」が使う）
+
+### 3. 検査
+
+- `test_houou_pages.py`: `PlayerSnsTest`（`player_data()` の `sns` が3つ・一部・無しの形で、`x` が無いこと／個人成績のページに `houou_sns`）・`NameFaceJsTest`（node: 写真がリンクでない〈画像あり・無し〉・eager／アイコンが3つ・note だけ・無し・`sns` の無い古い JSON で出ない、行き先・読み上げ・新しいタブ）。既存の `player_data()` の形の検査を `sns` に直した
+- `test_hidden_pros.py`: `SnsIdsTest`（「表示」Y の人は SNS ブックの note・YouTube、N の人は空、「プロ」にいない人は SNS ブック／レビューの後に足した: 成績の名前が旧名〈「別名」の登録名変更〉でも今の名前の値を引く）
+- 修正前のコード（a93ca397c を `git archive`）に新しい検査を入れると FAIL 2・ERROR 4（旧名の検査は足す前の確かめ）
+- 全体: `python3 -m unittest discover -s scripts/tests` 2,397件 OK
+
+### 4. 生成（`regenerate-page.yml`、`target_page: houou_pages ouka_pages jwrc_pages wrcr_pages`）
+
+- 起動の前に、動いている実行は私の push の「公開対象の検査」（スプレッドシートを使わない）だけだった。4大会の生成はスプレッドシートを読むだけで書かない
+- `check: true`（run 46363347163）success → 本生成（run 46363466044）success、コミット 06e90857c
+
+| 種類 | 件数 |
+|---|---|
+| houou/results/*.json | 715 |
+| jwrc/results/*.json | 324 |
+| wrcr/results/*.json | 191 |
+| ouka/results/*.json | 178 |
+| houou・ouka・jwrc・wrcr の players/index.html | 4（`houou_sns` の JSON が1行増えただけ） |
+| sitemap-pages.xml | 1（上の4ページの lastmod が 2026-11-30 に。`update_sitemap_lastmod.py --from-git` が git から導いた値） |
+| saikyo/・pro/・live/・title/ ほか | 0 |
+
+- 成績 JSON 1,408件は、どれも `x` が `sns` に替わっただけ（ほかの値は同じ、`sns[0]` は前の `x` と同じ）。note あり 383・YouTube あり 176・3つとも 80・どれも無し 152
+- 最強戦の側のファイル（`assets/saikyo.js`・`scripts/generate_saikyo_pages.py`・saikyo/ の生成物・`style.css`）は変わっていない
+
+### 5. 見た目（プレビュー、06e90857c のビルド success）
+
+- 鳳凰戦 HIRO柴田（3つ）・くさのいおり（無し）、女流桜花 伊達朱里紗（3つ）、WRC リーグ ケネス徳田（無し）、WRC-R 別府要（3つ）、最強戦 白鳥翔（X・YouTube）を、360px・1280px × ライト・ダークで見た（Playwright、UA に mj-internal。本番へのリクエストは0件）
+- どのページも写真はリンクでない。アイコンは ID のあるものだけ、44px、色はライト rgb(29,29,31)・ダーク rgb(245,245,247) で最強戦と同じ。横スクロールなし。名前の面を並べた画像で、4大会と最強戦の形が同じことを目で確かめた
+
+### 6. 差分レビュー（新しい文脈のサブエージェント、1回）
+
+- 対象: 6682b1048 と生成物 06e90857c。観点: 現在名で引いているか・「表示」N と連盟外の扱い・古い JSON・`x` を消した影響・CSS・テスト・docs・最小の変更
+- must-fix なし。should-fix 3件 → 直した（7fbe50fb5）: `houou-top.md` の成績 JSON の形が `x` のまま／`houou-top.md` の読み方の説明が実装と違う（N の人は空）／旧名で渡したときの検査が無い
+- nit: `.mj-houou-player-link` が使われなくなった → 公開のブランチが使うので残した。検査の何もしない置き換え → 消した。「プロ」シートを2回読む → シートのキャッシュに当たるのでそのまま
+- 直しはテストと docs だけなので、2回目のレビューはしていない
+- レビューが確かめたこと: `x` を読むほかの所は無い（質問欄のデータは `rows` だけ、順位変動の `p.x` は別の JSON）。キャッシュの古い league.js と新しい JSON でも壊れない（写真がリンクなしで出るだけ）
+- docs/decisions/houou.md に決定、docs/decisions/pros.md に参照（cb82e7344）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1130-prp-pre
 - ログ: https://github.com/retroeater/mj/blob/work/1130-prp-pre/docs/logs/CHAT-1130-PRP-25.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-prp-pre
-- 確認用URL: 作業中
-- マージ: 未（判断待ち）
+- 確認用URL: プレビューあり（URL は最終報告）。この版の印: 鳳凰戦の個人成績で HIRO柴田 の名前の面に X・note・YouTube のアイコンが並び、写真を押しても X へ行かない
+- マージ: 未（判断待ち。平野さんがプレビューを見てから別の指示で。PRP-23 と同じブランチ）
 - issue: #641・#644
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - プレビューで見てほしいページと見どころ（下の表）
+  - note・YouTube の ID を引く処理（約10行）を、最強戦の `load_sns_ids()` と同じ形で4大会の `load_profiles()` に書いた（最強戦の側のファイルを変えない指示のため、共通の部品〈例 `lib/sns.py`〉には出していない）。まとめるかは後の判断
+  - マージの時機（公開の前に入れる変更を同じブランチに重ねてからまとめて確認、という進め方のとおり）
+
+| 見るページ | 見どころ |
+|---|---|
+| 鳳凰戦の個人成績 `houou/players/?name=HIRO柴田` | 名前の面の下に X・note・YouTube のアイコン（押すと新しいタブ）。写真を押しても X へ行かない |
+| 鳳凰戦の個人成績 `houou/players/?name=くさのいおり` | SNS の ID が無い人はアイコンが出ない |
+| 女流桜花 `ouka/players/?name=伊達朱里紗`・WRC-R `wrcr/players/?name=別府要` | 同じ形（3つ） |
+| WRC リーグ `jwrc/players/?name=ケネス徳田` | アイコンなし・写真はリンクなし |
+| 最強戦 `saikyo/players/?name=白鳥翔` と並べて | 4大会と同じ形（最強戦は変わっていない） |
+| 上を 360px と広い幅、ライトとダーク | アイコンの色（ライトは黒、ダークは白）・並び・崩れ |
+
+- 未確認の項目: 本番での見え方（マージしていない）。実機での見え方
 - エラー: なし
 
 <!-- guide-links -->
