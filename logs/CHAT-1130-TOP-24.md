@@ -59,6 +59,43 @@ Chat-Ref: CHAT-1130-TOP-24
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: `git log --all --grep="CHAT-1130-TOP-24"` 0件。TOP は最初の指示ではないので XXX の重複確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #101: open。着手中のまま残る他セッションのコメントは無い（最後は TOP-23 のマージ・解除）。着手中コメント https://github.com/retroeater/mj/issues/101#issuecomment-7270382835
+- 0章ゲート: 未マージの work/ ブランチで `assets/top.js` を変えているものは無い（`git branch -r --no-merged origin/cloudflare` の各ブランチで `git diff --name-only origin/cloudflare...<b> -- assets/top.js` が空）。CLAUDE.md 23,298B・handover.md 23,826B（触らない）
+- 作業ブランチ: work/1130-top はローカル・リモートとも無かったので `git checkout -b work/1130-top origin/cloudflare`
+
+### 前提の確かめ（cloudflare d5676a12c）
+
+- `assets/top.js` 209行: `announce((first + 1) + '〜' + Math.min(count, shownRows.length) + '件目を表示しました')`。前提どおり
+- `setupList()` を呼ぶのは `setupFavorites()`（409行）と `[data-top-list]`（418行）の2つ。前提どおり
+- `setupBirthdays()` は 254行 `'明日から' + days + '日分の' + laterCount + '名を表示しました'` の別の文。対象外
+- `docs/notes/top-page.md` 78行は「開いた件数を `#top_status`（`aria-live`）で読み上げる」だけで文の形を書いていないので変えない
+
+### pro/ の文との見比べ
+
+- `git branch -r --no-merged origin/cloudflare` で `assets/pro.js` を変えているのは work/1101-prp-pub（「件目」の文なし）と work/1130-prp-pre（CHAT-1130-PRP-25）
+- work/1130-prp-pre の `assets/pro.js` 204〜207行の `moreStatus(max, total)` は `(max + 1) + '〜' + total + '件目を表示しました'`（1件でも「6〜6件目」）
+- CHAT-1130-PRP-26 のコミット・ブランチはまだ無い（`git log --all --grep=CHAT-1130-PRP-26` 0件）。PRP-26 が予定どおり直せば、top/ と pro/ は「1件なら N件目、2件以上なら N〜M件目」で同じ形になる。今の時点で比べられる pro/ の文（PRP-25）は直す前の形なので、文を並べて「判断が必要なこと」には挙げず、ここに書く（top/ 直した後「6件目を表示しました」／pro/ PRP-25「6〜6件目を表示しました」、PRP-26 で直る予定）
+
+### 実装と検証
+
+- `assets/top.js` に `shownStatus(from, to, total)` を足し（開く前の件数・開いた後の件数・全体の件数。1件なら「N件目」）、`module.exports` に加え、`setupList()` の click から呼ぶ（e9ea6549d）
+- 検査 `TopJsTest.test_shown_status`（`scripts/tests/test_top_page.py`、node で動かす既存の形。node が無ければ既存のクラスごと飛ぶ）: 1件・全体で切れて1件・2件以上・全体で切れて2件以上の4つ
+- 修正前でも通らないか: 関数の本体を修正前の式（`first + '〜' + last + '件目を表示しました'`）にして走らせると `AssertionError: '6〜6件目を表示しました' != '6件目を表示しました'`・FAILED (failures=1)。直した後は OK
+- `python3 -m unittest discover -s scripts/tests`: Ran 2381 tests・OK
+
+### 自己レビュー（1回目、general-purpose のサブエージェント）
+
+| 指摘 | 扱い |
+|---|---|
+| 目的・既存の形・setupList() の2か所（お気に入り: max 5・step 残り全部、新着: max 3・step 12。0件開くことは無い）・分岐の検査・根本 | 問題なし |
+| 提案: コメントの「pro/ の『今後の予定』と同じ形」は、pro.js がまだ「6〜6件目」なので今の時点では事実でない（top.js 138行・検査 295行） | 直した（dd39e895b。「pro/ の『今後の予定』も PRP 系列がこの形にそろえる」に） |
+
+要修正なし。2回目は不要と判断（直したのはコメント2行だけ）
+
 ## 報告
 
 - 状態: 対応中
