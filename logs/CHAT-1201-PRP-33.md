@@ -118,16 +118,35 @@ CHAT-1201-PRP-32 は、公開の前の変更をマージした後、本番の AI
 
 - must-fix・should-fix・nit なし。確かめられたこと: 当て直した15ファイルの範囲の中の履歴は PRP-23・25・26・31 と取り込みのマージだけ／`askPlayer`・`romaji_of`・`PRO_PLAYER_*`・`dataset.player`・2引数の `askPlaceholder` は差分に無い／57db2bb21 との差 29ファイルはすべて説明がつく／生成物は 57db2bb21 と同じ／テスト全件 OK／触ってはいけないファイルの差 0・noindex の欠け0
 
+### 4. マージ（02:40 JST）
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1201-prp-pg:cloudflare`。push の出力の範囲: **a414e7191..a0406bad4**
+- a0406bad4: Workers Builds: mj success。**mj-ask のビルドは動いていない**（`workers/` の変更が無い）。`regenerate-page.yml`（run 46475834209）・サイトマップの同期（run 46475834202）success
+- push で動いた再生成は `scripts/lib/results.py`（PRP-25）の変更で全ページが対象になり、コミット 224509131 は `log/index.html`・`log/search.json`・`sitemap-pages.xml` の3ファイル（224509131 の mj も success）。log/ の店の数が 1,734店（2,475件）→ 1,591店（2,293件）に減った。log/ の生成（`generate_log_pages.py`・`lib/check.py`・`assets/log.js`）はこのマージで変わっていないので、前回の log/ の作り直し（cfbbe8da1、11/30 04:02 JST）の後の元のデータ（3層のブック）の変化と見る。ほかのページは変わっていない
+- 本番のページ（UA に mj-internal、4件）: どれも 200 で、cloudflare の最新の版と同じ中身
+
+| ページ | 結果 |
+|---|---|
+| `/pro/` | 200・noindex あり |
+| `/pro/sho.shiratori.23/` | 200・noindex あり・`data-fallback` 6件（PRP-31） |
+| `/pro/ai.momose.41/`（節の無い選手） | 200・noindex あり |
+| `/houou/players/`（4大会の個人成績） | 200・`houou_sns` の JSON あり（PRP-25） |
+
+- cloudflare の pro/ の全ページ（1,099）に noindex がある（欠け0）
+- 本番への要求: ページ4件（マージの後）と、マージの前の欄の確かめの `/pro/sho.shiratori.23/` 1件（読み込みに伴う assets と `/api/ask/status` の GET を含む）。`/api/ask` への POST（質問）は0件
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了（マージ済み）
 - ブランチ: work/1201-prp-pg
 - ログ: https://github.com/retroeater/mj/blob/work/1201-prp-pg/docs/logs/CHAT-1201-PRP-33.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-prp-pg
-- 確認用URL: なし
-- マージ: 未
-- issue: #641・#644
-- 判断が必要なこと: なし
+- 比較URL: https://github.com/retroeater/mj/compare/a414e7191...a0406bad4
+- 確認用URL: なし（マージ済み。本番で確かめた）
+- マージ: 済（a414e7191..a0406bad4。画面の変更〈PRP-23・25・26・31〉だけ。AI 検索〈PRP-29〉は入れていない。pro/ は noindex のまま）
+- issue: #641・#644（結果をコメント）
+- 判断が必要なこと:
+  - log/ の店の数が、マージの後の再生成で 1,734店（2,475件）→ 1,591店（2,293件）に減った。log/ の生成はこのマージで変わっておらず、11/30 04:02 JST の作り直しの後の元のデータの変化と見る（今朝の毎朝の作り直しでも同じ数になるはず）。減り方が大きいので、元のブックの変化が意図どおりか確かめるとよい（この指示の範囲の外）
+  - PRP-29（AI 検索）は work/1130-prp-pre にある。cloudflare には PRP-32 の戻しと今回の当て直しが入ったので、work/1130-prp-pre に cloudflare を取り込むと PRP-29 のファイルが戻しの側（PRP-29 の前）になる。PRP-29 を直す指示では、cloudflare から作ったブランチに PRP-29 の差分を当て直す形が分かりやすい
 - 未確認の項目: なし
 - エラー: なし
 
