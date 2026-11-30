@@ -134,7 +134,7 @@ pro/ の公開（#641）の前に入れる変更を、pro/ を未公開（noinde
 
 ## 報告
 
-- 状態: 中断（マージの後の確かめで外れ、戻した）
+- 状態: 中断（マージの後の確かめで外れ、戻した） / 続き: CHAT-1201-PRP-33
 - ブランチ: work/1130-prp-pre（マージした版）・work/1201-prp（戻し）
 - ログ: https://github.com/retroeater/mj/blob/work/1130-prp-pre/docs/logs/CHAT-1201-PRP-32.md
 - 比較URL: https://github.com/retroeater/mj/compare/47f7c6f56...57db2bb21（マージ）・https://github.com/retroeater/mj/compare/0fface350...b5f7d6572（戻し）
