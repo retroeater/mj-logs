@@ -53,28 +53,73 @@ CHAT-1130-PRP-24 の調べで、最強戦の予定が pro/ に遅れて出るの
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致（貼られた指示文は冒頭の雛形の行の改行が詰まって1段落になっていたので、そのまま写した。雛形の行〈Chat-Ref・マージ・貼る時機・共通手順〉はそろっている）。同じ Chat-Ref のコミットは無い。#641 は open
+- 作業ブランチ: work/1130-prp-wf はローカルにもリモートにも無かったので `git checkout -b work/1130-prp-wf origin/cloudflare`（e723bd7d4）。ログを先に push（2c79f8c0b）。CHAT-1130-PRP-24 のログの状態に「 / 続き: CHAT-1130-PRP-27」（6f44fb18e）
+- `docs/notes/github-actions.md`「ワークフローを変更したとき」を読んだ（作業ブランチで手動実行して確かめる・表の行を直す）。`regenerate-saikyo.yml` を変えている未マージの work/ は無い
+
+### 1. 前提の確かめ
+
+- `.github/workflows/regenerate-saikyo.yml` のジョブ `regenerate`（139〜151行）は `regenerate-page.yml` を `target_page: saikyo_pages` で呼ぶ。手動実行（`workflow_dispatch`）も `run-daily.yml` のジョブ `saikyo` の `workflow_call` も、同じジョブを通る
+- `scripts/regenerate.py` の `RUN_LAST = ("pro_pages", "ask_data_schedule", "top_page")`（118行）で、`saikyo_pages pro_pages` を渡すと pro_pages が後になる（`run_order()`）
+- 複数のページの渡し方はスペース区切り（`update-live-channel.yml` の `target_page: live_pages title_pages pro_pages …` と同じ形）
+
+### 2. 変更（e92348db8・099c14f5e）
+
+- `.github/workflows/regenerate-saikyo.yml`: `target_page: saikyo_pages pro_pages`、冒頭のコメント
+- `scripts/tests/test_regenerate.py`: ワークフローの `target_page:` が1行だけで `saikyo_pages pro_pages` であることと、`run_order()` で saikyo_pages → pro_pages の順になることを確かめる検査（修正前のコード e723bd7d4 では FAIL）
+- docs: `docs/notes/github-actions.md`「ワークフローの一覧」の `regenerate-saikyo.yml` の行（pro_pages を作り直す・pro_pages が失敗したときの見え方）、`docs/notes/pro-pages.md`（今後の予定の鮮度・`pro/plans.json` の更新の時機と、質問欄の予定のデータはこの作り直しでは作り直されないこと）、`docs/notes/saikyo-page-design.md`（「saikyo_pages だけ」を直した）
+- テスト: `python3 -m unittest discover -s scripts/tests` 全件 OK
+
+### 3. 手動実行（作業ブランチ、run 46375893412、入力 abema=dry_run・regenerate=true）
+
+- 起動の前に、動いている・待っている実行が無いことを確かめた。ABEMA ブックへの書き込みを避けるため `abema` は `dry_run`（読むだけ）。再生成はスプレッドシートを読むだけ
+- 結果: success（ジョブ `abema` 32秒・`regenerate / regenerate` 86秒）
+- ジョブ `regenerate` の所要: **86秒**（07:43:50〜07:45:16）。変える前の直近30日の中央値 69.5秒より **+16.5秒**（上限の +60秒の内）、最大 108秒より短い
+- 作り直されたページ: ログの「対象: saikyo_pages, pro_pages」の順。`saikyo_pages` は Sheets API 27回・キャッシュ 0回、`pro_pages` は 11.1秒・15回・キャッシュ 19回（同じ実行の中で saikyo_pages が読んだ結果に当たった）。429 の待ちは0回
+- 生成物の差分: **0件**（ログの「変更なし」。最強戦のシートと pro/ の元が前の生成から変わっていないため。コミットは無い）
+
+| 種類 | 件数 |
+|---|---|
+| saikyo/ | 0 |
+| pro/ | 0 |
+| ほか | 0 |
+
+- pro/ の noindex: 1,099ページすべてにある（欠け0件）
+- 止まる条件の確かめ: 手動実行は成功し、2つのページとも作り直された／差分は saikyo/ と pro/ の外に出ていない（0件）／noindex の欠け0／所要の延び +16.5秒（60秒以内）／変わったファイルは `regenerate-saikyo.yml`・docs・テスト・docs/logs・docs/decisions だけ／テスト全件 OK／取り込みの衝突なし。どれにも当たらない
+
+### 4. 差分レビュー（新しい文脈のサブエージェント、1回、e92348db8）
+
+- must-fix なし。確かめた点: 複数ページの渡し方（env `TARGET` と `set -f` の単語分割）、`SHEETS_READER_SA_KEY` が run-daily → regenerate-saikyo → regenerate-page と渡ること（道場部ゲストのカレンダーも同じ鍵）、concurrency（組 `regenerate-page-<ref>` に `queue: max`。取り消しは起きない）、pro_pages が失敗しても saikyo/ のコミットは残ること
+- should-fix 2件: (1) 質問欄の予定のデータ（`ask_data_schedule`。生成のときに `pro/plans.json` を読む）は `update-live-channel.yml` でしか作り直されないので、最強戦の卓が pro/ に出ても質問欄は次の live/ の作り直しまで遅れる → `ask_data_schedule` を足すと `workers/ask/` の生成物が変わり、この指示の「変わるファイルの範囲」の止まる条件に当たるので、**足さずに `docs/notes/pro-pages.md` に書き、判断が必要なことに挙げた** (2) `docs/notes/saikyo-page-design.md` の「saikyo_pages だけ」が古い → 直した
+- nit: `pro-pages.md` の「両方で保つ」→「3つで保つ」に直した。失敗したときの見え方 → `github-actions.md` に書いた。`scripts/regenerate.py` 115行の `簡略化:` のコメント（ほかのワークフローの呼び出しでは pro/ は作り直さない）に regenerate-saikyo が例外になったことを添えるとよい → `scripts/` はこの指示で変えてよいファイルの外なので変えていない（判断が必要なことに書いた）
+- 直しは docs だけなので、2回目のレビューはしていない
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1130-prp-wf
-- ログ: https://github.com/retroeater/mj/blob/work/1130-prp-wf/docs/logs/CHAT-1130-PRP-27.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1130-PRP-27.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-prp-wf
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（ワークフローと docs。生成物は変わっていない）
+- マージ: 済（SHA は経過の末尾。止まる条件に1つも当たらなかった）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - 質問欄の予定のデータ（`ask_data_schedule`）を、最強戦の再生成の対象にも足すか（今は `update-live-channel.yml` だけが作り直すので、昼・夜に最強戦を作り直したときは pro/ に出た卓が質問欄には次の live/ の作り直しまで出ない。足すと `workers/ask/data-schedule.json` も変わり、`mj-ask` のビルドが増える。この指示では変えるファイルの範囲の外なので足していない）
+  - `scripts/regenerate.py` 115行の `簡略化:` のコメント（ほかのワークフローの呼び出しでは pro/ は作り直さない）に、regenerate-saikyo が例外になったことを添えるか（コードのコメントなのでこの指示では変えていない）
+- 未確認の項目: 経過の末尾（マージの後の cloudflare の実行）。最強戦のシートに新しい卓が入った日の実際の作り直し（今日の手動実行は差分なし）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9fdbc2b6）: https://github.com/retroeater/mj-logs/tree/main/guide/9fdbc2b6
+ガイド文書（この版を写した時点の最新、mj eab4a32d）: https://github.com/retroeater/mj-logs/tree/main/guide/eab4a32d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fdbc2b6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d5676a12.md

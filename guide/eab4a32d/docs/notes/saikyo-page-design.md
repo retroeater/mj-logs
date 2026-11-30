@@ -16,7 +16,7 @@
 スプレッドシート「最強戦」シート（`SPREADSHEET_ID` / `SHEET_NAME` は
 `generate_saikyo_pages.py` が持つ。旧ページを畳んだ #350 第2段で移した）。
 
-シートの更新（週1、月〜火が多い）は、毎朝 `regenerate-saikyo.yml` が saikyo_pages だけを再生成して出す（#537）。
+シートの更新（週1、月〜火が多い）は、毎朝 `regenerate-saikyo.yml` が saikyo_pages を再生成して出す（#537）。同じジョブの中で続けて pro_pages も作り直す（pro/ の今後の予定が saikyo/players/ の最強戦の卓を読むため。2026-11-30 の決定 S8、CHAT-1130-PRP-27）。
 毎朝 04:00 JST に Worker が起動する `run-daily.yml` が、SNS ブックの更新（`update-sns-book.yml`）の後に、写真のリンク切れ検知と並行に `workflow_call` で呼ぶ（2026-10-16 から。2026-11-05 までは写真のリンク切れ検知〈`check-image-links.yml`〉の後、それより前は検知の完了の `workflow_run`）。
 差分が無ければコミットしない。ほかに週次の `all` と手動実行（`regenerate-page.yml`）でも再生成される。
 手動で反映するときの差分の見込みには、その対局の年度・対局・卓のページ、個人成績・ランキング・対戦成績・新トップのデータ、sitemap、質問欄のデータに加えて、その対局の出場者が出た過去の卓のページ（下の「〈選手〉の他の対局」のカード。出場者の数だけ過去のページが変わる）を含める（2026-10-28）。
