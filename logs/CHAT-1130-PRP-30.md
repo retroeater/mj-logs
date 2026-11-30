@@ -56,6 +56,55 @@ CHAT-1130-PRP-27 で、最強戦の再生成に続けて pro/ も作り直すよ
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致（貼られた指示文は冒頭の雛形の行の改行が詰まって1段落になっていたので、そのまま写した。雛形の行〈Chat-Ref・マージ・貼る時機・共通手順〉はそろっている）。同じ Chat-Ref のコミットは無い。#641・#298 は open で、ほかのセッションの着手中のコメントは無い
+- 作業ブランチ: origin/work/1130-prp-wf は origin/cloudflare の祖先（マージ済み）。ローカルの work/1130-prp-wf も祖先だったので、`git checkout work/1130-prp-wf` のうえ `git merge --ff-only origin/cloudflare`（cloudflare と同じ 49f1685db だった）
+- PRP-27 のログの状態に「 / 続き: CHAT-1130-PRP-30」を足し、このログと同じコミット（2c03b5dbf）で push
+- 重なり: 未マージの work/ のうち `scripts/regenerate.py` を変えるもの（1028-lgn・1101-prp-pub・1104-lgn-policy）は `SHARED_GENERATORS`・`OUTPUT_OVERRIDES` の行で、`RUN_LAST` のコメントとは別の行。`regenerate-saikyo.yml` を変えるものは無い。`docs/notes/ask-worker.md` を変える 1130-prp-pre（PRP-29）は別の節
+- 着手中のコメント: #641（issuecomment-7274400351）・#298（issuecomment-7274400669）
+
+### 1. 前提の確かめと変更
+
+- 前提のとおり: `regenerate-saikyo.yml` のジョブ `regenerate` の `target_page: saikyo_pages pro_pages`（PRP-27 の行）。`update-live-channel.yml` は `live_pages title_pages pro_pages ryoei_pages top_page ask_data_schedule`。`regenerate.py` の `RUN_LAST = ("pro_pages", "ask_data_schedule", "top_page")` が並びを決めるので、`saikyo_pages pro_pages ask_data_schedule` と書けば saikyo/ → pro/ → 予定のデータの順（pro/plans.json を読む順）になる
+- `generate_ask_data_schedule.py` が読むのは pro/plans.json・title/search.json と `sync_live_calendar.load_desired()`（予定表の【2】【3】・層2・【4】・層1。pro_pages が同じ実行で読む物）。書くのは `workers/ask/data-schedule.json` だけ。スプレッドシートへの書き込みは無い
+- 変えたもの（8b000c8d3）: `regenerate-saikyo.yml` の `target_page` と冒頭のコメント、`regenerate.py` の `簡略化:` のコメント（ワークフローの呼び出しでは pro/ を作り直さないが、regenerate-saikyo は並べて続けて作り直す、と直した）、`test_regenerate.py`（ワークフローの `target_page` が3つで、`run_order` がその順になる）。`test_workflows_table.py` は表の名前だけを見るので変えていない
+- docs（fd4ba423a・eeecf9cca・最後の直し）: `github-actions.md`「ワークフローの一覧」の `regenerate-saikyo.yml` の行、`ask-worker.md` の生成スクリプトの表と「作り直しの時機」、`pro-pages.md` の plans.json の行（「作り直すのは update-live-channel.yml だけ」が古くなった）
+- 修正前のワークフロー（origin/cloudflare の版）では新しい検査が落ちる（FAILED failures=1）ことを確かめた
+
+### 2. 手動実行（作業ブランチ、入力 abema=dry_run・regenerate=true）
+
+起動の前に、動いている・待っている実行が無いことを確かめた（1回目の前は cloudflare の「ページの再生成」が動いていたので終わるのを待った）。ABEMA ブックへの書き込みを避けるため `abema` は `dry_run`（読むだけ）。再生成はスプレッドシートを読むだけ。
+
+| 実行 | コミット | 結果 | ジョブ `regenerate` の所要 | PRP-27 の後の実測 86秒との差 |
+|---|---|---|---|---|
+| 1回目 run 46392302323 | fd4ba423a | success（`abema` 29秒） | 89秒（09:38:10〜09:39:39） | +3秒 |
+| 2回目 run 46393624326（cloudflare の取り込みの後） | 0e06fbcdc | success（`abema` 41秒） | 85秒（09:46:42〜09:48:07） | −1秒 |
+
+- 作り直されたページ（両方とも）: ログの「対象: saikyo_pages, pro_pages, ask_data_schedule」の順。`saikyo_pages` は Sheets API 27回・キャッシュ 0回、`pro_pages` は 15回・キャッシュ 19回、`ask_data_schedule` は **0回・キャッシュ 29回**（同じ実行の pro_pages が読んだ結果に当たった。経過 1.5秒）。429 の待ちは0回。予定のデータは「大会の予定 74件、選手の予定 195件」、51,170バイト
+- 生成物の差分: **0件**（ログの「変更なし」。最強戦のシート・予定の元が前の生成から変わっていない。コミットは無く、`mj-ask` のビルドも動いていない）
+
+| 種類 | 件数 |
+|---|---|
+| saikyo/ | 0 |
+| pro/ | 0 |
+| workers/ask/data-schedule.json | 0 |
+| ほか | 0 |
+
+- pro/ の noindex: 1,099ページすべてにある（欠け0件。差分が0件なので、生成物はリポジトリの pro/ と同じ）
+
+### 3. 差分レビュー（新しい文脈のサブエージェント、2回）
+
+- 1回目（2c03b5dbf..fd4ba423a）: must-fix なし。should-fix 1件: `docs/notes/pro-pages.md` の plans.json の行が「予定のデータを作り直すのは update-live-channel.yml だけ」のまま → 直した。nit: (1) `asof` は日本時間の今日なので、日付が変わった後の最初の作り直しで差分が出る (2) 予定表が朝の sync-yotei で変わった日は、最強戦の回でも `mj-ask` がビルドされる（pro/ と一致させる意図どおり）(3) `regenerate-page.yml` の冒頭のコメントの呼び出し元に最強戦の再生成が無い（この変更の前から。変えてよいファイルの外なので触らない）(4) 検査の `run_order` の入力が既に正しい順 → 逆順の入力の1行を足した（181010a62）
+- 2回目（fd4ba423a..eeecf9cca）: must-fix なし。should-fix 1件: 1回目の nit (1) を ask-worker.md に「コミットとビルドが1回増える」と書いたのは不正確（手動の作り直しが日付の変わった後の最初の作り直しになるだけで、後に来る朝の取り込みは差分を出さないので、回数は増えず前倒しになる）→ その括弧書きを消した。nit: 逆順の行は修正前でも通る（RUN_LAST の並びの回帰の防止）
+- 確かめられたこと（レビュー）: 出力のパスは `OUTPUT_OVERRIDES` から `git add` に入る。secrets・permissions は update-live-channel の呼び出しと同じ形。`workers/` は `.assetsignore` で公開の外。本番の `mj` の Build watch paths は `workers/**` を除外（申告値）なので、予定のデータだけの変更では mj はビルドされない
+
+### 4. 取り込み
+
+- レビューの後、cloudflare が CHAT-1130-LVP-66 のマージで進んでいたので `git merge origin/cloudflare`（0e06fbcdc）。衝突なし。取り込んだ変更に `generate_live_pages.py`・`regenerate.py`（別の行）があったので、取り込みの後に2回目の手動実行を行った
+- テスト: `python3 -m unittest discover -s scripts/tests` 全件 OK・`node --test 'workers/ask/test/*.test.mjs'` 226件 OK（取り込みの後）
+- 止まる条件の確かめ（マージの前）: 手動実行は2回とも成功し、3つとも作り直された／差分は0件（範囲の外に出ていない）／noindex の欠け0／所要の延び +3秒・−1秒（60秒以内）／変わったファイルは `regenerate-saikyo.yml`・`regenerate.py` のコメント・docs・テスト・docs/logs・docs/decisions だけ／テスト全件 OK／取り込みの衝突なし・同じ行を変える未マージのブランチなし。どれにも当たらない
+
 ## 報告
 
 - 状態: 作業中
@@ -72,12 +121,12 @@ CHAT-1130-PRP-27 で、最強戦の再生成に続けて pro/ も作り直すよ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eab4a32d）: https://github.com/retroeater/mj-logs/tree/main/guide/eab4a32d
+ガイド文書（この版を写した時点の最新、mj 765db968）: https://github.com/retroeater/mj-logs/tree/main/guide/765db968
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eab4a32d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d5676a12.md
