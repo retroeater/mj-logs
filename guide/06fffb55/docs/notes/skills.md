@@ -90,7 +90,15 @@ Bash のコマンド文字列を `&&`・`||`・`;`・`|`・改行で区切り、
 それ以外（cloudflare への通常の push、`claude/*`・`work/*` への push〈force を含む〉、`branch -d`、`checkout -b` など）は出力なしで通す。
 メッセージでは `(#556)`・`refs #556`・`issue #556`・`for #556`・`fix:` の接頭辞（後に `#番号` が無いもの）・`fixture #5`・`prefix #5`・Chat-Ref のトレーラを通す。
 
-判定の試験は `scripts/tests/test_git_guard.py`（unittest。2026-09-30 の手の試験の39件を写し、削除の push と、閉じるキーワードの止める形・通す形〈#298・#538・#666 を閉じた実際の文を含む〉を足した）。
+hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「The enterprise guide to securing coding agents」の推奨）。Claude Code は既定では、終了コード 0・2 以外・タイムアウト・起動できない・出力が不正のとき
+コマンドを通す（code.claude.com/docs/en/hooks。2.1.332 のこのセッションで、hook の中の例外でコマンドが通ることを実測した）。
+
+- 入口（`main()`）で例外・壊れた入力（JSON でない、`tool_input.command` が文字列でない）を受け、理由文に「hook の不具合」を含む deny を返す
+- `.claude/settings.json` の `"onFailure": "block"`（v2.1.295 以降）で、hook の中で受けられない失敗（タイムアウト〈既定 600 秒〉・`python3` が起動しない・ファイルが無い）も止める。
+  このセッションで、例外とタイムアウト（`timeout` を 2 秒にして試した）の両方が「blocking because onFailure is "block"」で止まることを実測した
+- hook が壊れると Bash がすべて止まる。直すときは Edit で `.claude/hooks/mj-git-guard.py` を書き換える（作業ツリーのファイルを毎回読むので、直せばすぐ通る）
+
+判定の試験は `scripts/tests/test_git_guard.py`（unittest。2026-09-30 の手の試験の39件を写し、削除の push と、閉じるキーワードの止める形・通す形〈#298・#538・#666 を閉じた実際の文を含む〉、落ちたときの deny と `onFailure` を足した）。
 
 - **hook・`.claude/` の settings の変更は、ほかのコードと同じ運用**（作業ブランチで書き換え、テストで確かめ、指示文の「マージ:」の行に従ってマージする。2026-11-01）。
   2026-09-30 時点では分類器が書き換えを拒否し、平野さんの手作業と PR でマージしていたが、2026-11-01 にセッションから書き換え・push できたため改めた。
@@ -107,6 +115,8 @@ Bash のコマンド文字列を `&&`・`||`・`;`・`|`・改行で区切り、
   `-F <ファイル>` は hook の作業ディレクトリから読めるときだけ見る（同じコマンドで `cd` した先の相対パス・まだ無いファイルは通す。同じコマンドのヒアドキュメントの本文は見る）。
   パイプ・`<<<` で渡す `-F -`、`$'...'` の引用、ヒアドキュメントでない `<<`（`python3 -c "print(1<<x)"` 等）の次の行、エディタで書くメッセージ、`--amend --no-edit`・`cherry-pick`・`rebase`・`-c`／`-C`／`-t` で引き継ぐメッセージ、`git merge` の既定のメッセージ、`-m "$(cat ファイル)"` のファイルの中身、`tag -m` は見ない
 - 判定の試験は `{"tool_input":{"command":"..."}}` を標準入力に渡して出力の `permissionDecision` を見る（出力が無ければ通過）
+- 落ちたときに止める仕組みの限界: `onFailure` は v2.1.295 より前の Claude Code・hook を読まない実行環境では効かない（そのときも入口の例外の受けは効くが、タイムアウトと起動の失敗は通る）。
+  `.claude/settings.json` 自体が壊れる・`disableAllHooks` のときは hook が動かない。判定の誤り（落ちずに通す）は止められない
 
 同梱の git-guardrails-claude-code（mattpocock/skills の `skills/misc/`）は `git push` をすべて止め、ログ先行 push もできなくなるため使わない。
 

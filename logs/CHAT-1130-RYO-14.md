@@ -113,15 +113,44 @@ r/ は連盟プロと重なる内容（成績・入賞・リーグの履歴な�
 - 直した後: テスト OK、`node --check` OK、`check_asset_limits.py` OK。生成物は変わらない見込み（slug の列は同じ値）なので、r/ をもう一度作り直して確かめる
 - 直した後の r/ の作り直し（run 975、df175a908）: success。生成物の差が無くコミットなし（r/ は eeafb7347 のまま）
 
+### マージと本番の確かめ（手順2・3）
+
+- 最新の `origin/cloudflare` を取り込んだ（a1e0db48e、衝突なし）。テスト・`check_asset_limits.py` OK
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1130-ryo:cloudflare`: `0084b2989..a1e0db48e  work/1130-ryo -> cloudflare`
+- a1e0db48e の check-run: Workers Builds（mj）success、regenerate success、sync success。その後の自動の再生成で r/ は変わっていない
+- 本番（UA に mj-internal、`?v=` 付き）:
+  - `https://ryoei.pro/r/`: 200、noindex あり。成績の節に `<li><a href="/pro/ryoei.hirano.30/">連盟プロの個人ページ</a>`
+  - `/r/world-data.json`: `results` の3つ目が `{"title":"連盟プロの個人ページ","href":"/pro/ryoei.hirano.30/"}`
+  - `/pro/ryoei.hirano.30/`: 200
+  - headless Chrome（Playwright、360px、SwiftShader）: 「入る」→ メニューから対局室 → 北を向くと、北の壁に「連盟プロ／個人ページ」の貼り紙と「連盟プロの個人ページを開く」の案内（`docs/logs/CHAT-1130-RYO-14/prod-room-north-poster.png`）。
+    CSP の違反（securitypolicyviolation・Refused to）は0件。コンソールのエラーは、このセッションのプロキシが外部へ出られないことによる読み込みの失敗（`i.ytimg.com`・`www.icualumni.com`・`static.cloudflareinsights.com`）だけ
+- #656 に「r/ の公開は pro/ の公開の後にする」と、RYO-06 のコメントの「pro/ の公開の後に足す」つなぎをこの指示で足した旨をコメントした（古いコメントは消していない）。#657 にマージした旨をコメントした（閉じない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1130-ryo（削除しない。マージ済みなので cleanup-branches.yml が消す）
+- ログ: https://github.com/retroeater/mj/blob/work/1130-ryo/docs/logs/CHAT-1130-RYO-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/0084b2989...a1e0db48e
+- 確認用URL: https://ryoei.pro/r/（noindex・メニュー未掲載）
+- マージ: 済み（`0084b2989..a1e0db48e`）
+- issue: #657（着手中・マージのコメント。閉じない）・#656（公開の順とリンクを足した旨のコメント）
+- 判断が必要なこと:
+  - 毎朝の再生成の順: r/ は pro/ より先に作るので、改名・退会の日は前の日の `pro/search.json` で引く（改名の日に「基本」の名前も直すと0件で r/ が飛ばされ、直さなければ古い slug。退会では止まり続ける）。指示文の前提どおり `簡略化:` で残し、順は変えていない。追いつかせるなら `scripts/regenerate.py` の `RUN_LAST` で `ryoei_pages` を `pro_pages` の後に置く（レビューの指摘）
+- 未確認の項目: なし
+- エラー: なし（作業中の誤り: 最初のログのコミットを引用符なしのヒアドキュメントで書き、`## 経過` のバッククォートの部分が消えた〈Edit で直した〉。#657 の着手中コメントをコードを変えた後に書いた。どちらも `## 経過` に書いた）
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0084b298）: https://github.com/retroeater/mj-logs/tree/main/guide/0084b298
+ガイド文書（この版を写した時点の最新、mj 06fffb55）: https://github.com/retroeater/mj-logs/tree/main/guide/06fffb55
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0084b298/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/06fffb55/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/06fffb55/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/06fffb55/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/06fffb55/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/06fffb55/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/06fffb55/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0084b298.md

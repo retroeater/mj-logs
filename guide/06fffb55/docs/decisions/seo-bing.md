@@ -300,3 +300,7 @@
 - docs/notes/github-actions.md の fetch-gsc の項（「予約の起動・`workflow_call` は常に export」）は、このマージと一緒に直す
 - run-monthly.yml への組み込みは、12/1 の run-monthly の初回の成功の後に WFL 系列へ伝言で頼む（SEO-24 の報告の要点 (1)〜(5) のとおり）。この指示では run-monthly.yml を変えない
 - work/1113-seo24 を cloudflare へマージしてよい（指示の条件で）
+
+## 2026-11-30（CHAT-1130-PRP-22）
+
+- pro/ のトップの title だけ「連盟プロ一覧 | 日本プロ麻雀連盟 | ryoei.pro」にする。h1 と og:title は「連盟プロ」のまま（E1）。転送を入れた数週間後に旧 `jpml_pros.html` を1件だけ URL 検査して 2026-11-12 の記録と比べる（E8）。月次の URL 検査の枠の配分は公開後の最初の月次の前に内訳を見て決める（L17・E7）。詳細は docs/decisions/pros.md の同じ見出し（#641）
