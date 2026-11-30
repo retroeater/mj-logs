@@ -56,28 +56,102 @@ live/ で、YouTube のサムネイルが読めないときの代わりの画像
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。同じ Chat-Ref のコミットは無い。#641 は open
+- PRP-29 のログの状態は「判断待ち」で、PRP-29 の変更（最後は 2810eeaf8）は origin/work/1130-prp-pre にある。ローカルの work/1130-prp-pre はリモートと同じ。PRP-29 のログの状態に「 / 続き: CHAT-1130-PRP-31」を足し、このログと同じコミット（ec2e9cba5）で push
+- `git merge origin/cloudflare`（db92c4756）: 衝突は `docs/decisions/pros.md` の末尾の追記どうし（こちらの PRP-29、cloudflare の PRP-30）だけ。両方を残した。解いた後:
+
+```
+## 2026-11-30（CHAT-1130-PRP-29）
+
+- T3・K4・K5・K8（AI 検索にページの選手名を渡す・個別ページの例文・ローマ字の名前）の決定は docs/decisions/houou.md の同じ見出し（#654・#641）
+
+## 2026-11-30（CHAT-1130-PRP-30）
+
+- 最強戦の再生成（`regenerate-saikyo.yml`）の対象に、AI 検索の予定のデータ（`ask_data_schedule`）も足す（pro/ と AI 検索が同時に新しくなる）（#641）
+（以下 PRP-30 の2行）
+```
+
+- 重なり: 未マージの work/（1101-prp-pub を除く）のうち、変えるファイル（`assets/pro.js`・`scripts/generate_pro_pages.py`・`style.css`・pro/ のテスト）に触れるのは 1028-lgn と 1104-lgn-policy の `style.css` だけ。どちらも log/・policy/ の規則で、`.mj-pro` の節とは別の箇所
+- #641 に着手中のコメント（issuecomment-7275316563。コードを触った後に出したので順が逆になった）
+
+### 1. live/ の今の形（cloudflare、LVP-66 の節と実物）と pro/ に入れた形
+
+| 項目 | live/（写す元） | pro/ に入れた形 |
+|---|---|---|
+| 代わりの画像 | `generate_live_pages.py` の `THUMB_FALLBACK`（透明の GIF の data URI。log/ の `BLANK_IMAGE` と同じ値、ThumbFallbackTest） | `live_row()` が `live_pages.THUMB_FALLBACK` をそのまま使う（`generate_pro_pages.py` は前から `generate_live_pages` を読んでいる。定数は写していない） |
+| 差し替える JS | `assets/live.js` の DOMContentLoaded の後の、捕捉段階の `error` で `data-fallback` があれば src を替えて属性を消す | `assets/pro.js` の個別ページの処理に同じ役の処理。pro.js は `defer` なので、読み込みの前に失敗していた画像（`complete` かつ `naturalWidth` 0）も替える（log.js と同じ考え方） |
+| 枠の地 | 白地の行 `.mj-live-n-thumb` は `--mj-n-avatar`（面の上なので。暗い配色では groove が面と同じ色） | `.mj-pro-live .mj-pro-thumb` に `--mj-n-avatar`（カードは面〈ライト #fff・ダーク #1c1c1e〉の上。新しい色は作っていない）。`.mj-pro-live` に絞ったので top/ の `mj-pro-thumb` には効かない |
+| CSP | `img-src` が `data:` を許す | 変えていない |
+
+- 対象: 「放送対局」と「放送対局（実況・解説）」の面はどちらも `live_row()` を通る。「今後の予定」の行（`plan_row()`）には画像が無い。選手の写真は変えていない。top/ のサムネイル（`generate_top_page.py`）は対象外で変えていない
+- 検査: `test_pro_pages.py` の `test_thumb_falls_back_like_live`（サムネイルのある行だけに live/ と同じ値の `data-fallback`・値が log/ と同じ・CSS の地）。修正前のコード（生成と CSS を戻す）では FAILED（failures=1）
+- コミット 723d16bc8
+
+### 2. 生成（Actions、作業ブランチ）
+
+- 起動の前に、動いている・待っている実行が無いことを確かめた。`regenerate-page.yml` の `pro_pages` はスプレッドシートを読むだけ
+- `check: true`（run 46398096442）success、「pro_pages: 通る(--check)」「止まるページなし」→ 本生成（run 46398305660）success、コミット b69a1c0a0
+
+| 種類 | 件数 |
+|---|---|
+| pro/<slug>/index.html（放送対局のカードのある人） | 473（473人全員。カードのある個別ページは 473） |
+| pro/index.html（トップ）・pro/ のほかのファイル | 0 |
+| pro/ の外 | 0 |
+
+- 変わった行は 1,393行で、足した行から ` data-fallback="…"` を除くと消えた行とすべて一致（ほかの違いは無い）。`mj-pro-thumb` の 1,393枚すべてに付いた
+- pro/ の noindex: 1,099ページすべてにある（欠け0件）
+- live/・log/ のファイルの差分（origin/cloudflare との比べ）は0。作業ブランチの pro/ の外の差分は前からの PRP-25 の4大会の分で、この指示のコミットには無い
+
+### 3. 画面の確かめ（プレビュー、Workers Builds: mj success）
+
+- `/pro/sho.shiratori.23/`（放送対局のカード6枚）で、サムネイル（img.youtube.com）の要求を 404 にした場合とふだんを、360px・1024px、ライト・ダークで見た（Playwright、UA に mj-internal）
+
+| 配色 | 幅 | 404 のとき | ふだん |
+|---|---|---|---|
+| ライト | 360・1024 | 6枚とも透明の画像（`data-fallback` は外れた）、地は rgb(209,209,214) の枠が見える | 6枚ともサムネイル（320px の画像） |
+| ダーク | 360・1024 | 同じ、地は rgb(72,72,74) | 同じ |
+
+- ふだんの見た目: 足した地の色を外した描画と画素で比べ、ライト・ダークとも同じ（画像が枠を覆うので地は見えない）
+- 画面外の lazy の画像（読み込みの前）は差し替わらない（360×640 で開いた直後、下の6枚とも元の src のまま・`data-fallback` が残る。Chromium）
+
+### 4. 差分レビュー（新しい文脈のサブエージェント、1回）
+
+- must-fix・should-fix なし。勧め: 起動時の走査（`complete && naturalWidth === 0`）が古い WebKit・Chromium の lazy の実装で画面外の画像を替えないかを実機で見る → Chromium は上のとおり確かめた。Safari はこの環境に無く未確認
+- nit: コメントの形（pro.js の関数の説明はほかも `/* */` なので残した）／検査の中の import（残した）／地の色は読み込み中にも見える（live/ の行と同じ）／top/ のサムネイルに差し替えが無い（指示の対象外）／img.youtube.com は消えた動画に 404 で灰色の JPEG を返すことがあり、その場合は差し替わらない（live/ も同じ）
+- 確かめられたこと（レビュー）: 生成物の行はすべて属性を足しただけ／処理は node のテストの経路に入らない／無限ループは無い／img 以外の error は除く
+
+### 5. 決定
+
+- docs/decisions/pros.md に L22・質問52・進め方（54f8f828c）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1130-prp-pre
 - ログ: https://github.com/retroeater/mj/blob/work/1130-prp-pre/docs/logs/CHAT-1130-PRP-31.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-prp-pre
-- 確認用URL: なし
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: プレビューあり（URL は最終報告）。この版の印: pro/ の個別ページの放送対局のサムネイルの `<img>` に `data-fallback` がある
+- マージ: 未（判断待ち。PRP-23・25・26・29・31 が同じブランチにある）
+- issue: #641（コメント）
+- 判断が必要なこと:
+  - マージの時機（同じブランチの PRP-23・25・26・29・31 をまとめて）
+  - top/ のサムネイル（`mj-pro-thumb`、`generate_top_page.py` の `thumb_html`）には差し替えが無い（この指示の対象外。入れるなら別の指示で）
+- 未確認の項目:
+  - Safari での見え方（この環境に WebKit が無い。画面外の行が替わらないことは Chromium で確かめた）
+  - 本番での見え方（マージしていない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e8709d3c）: https://github.com/retroeater/mj-logs/tree/main/guide/e8709d3c
+ガイド文書（この版を写した時点の最新、mj 47f7c6f5）: https://github.com/retroeater/mj-logs/tree/main/guide/47f7c6f5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8709d3c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8709d3c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8709d3c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8709d3c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8709d3c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8709d3c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/47f7c6f5/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d5676a12.md
