@@ -1,13 +1,13 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-01 02:47 JST（見た範囲: 2026-11-30 00:47 JST から）
+- 書き出した時刻: 2026-12-01 04:02 JST（見た範囲: 2026-11-30 02:02 JST から）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む）
 
-- 2026-11-30 01:44 check-assets.yml failure（push・work/1130-oir）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/46285657771
 - 2026-11-30 16:22 check-assets.yml failure（push・work/1130-prp-pre）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/46373286032
+- 2026-12-01 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare）ジョブ「live / update」 https://github.com/retroeater/mj/actions/runs/46490460542
 
 ## 2. 予約実行の未実行（予定から3時間以内は「遅れの可能性」。3時間を超えて始まった実行は「遅れて実行」）
 
@@ -33,7 +33,12 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-なし
+- 2026-11-30 11:40 JST https://x.com/cyber_forecast/status/2127231258623389812
+  > 【更新情報】
+  > 米国時間2026年11月27日、GoogleからChromeOSのセキュリティアップデート情報が公開されました（バージョン名:150.0.7871.290）。
+  > 更新が配信されましたら忘れずにアップデートしてください。
+  > https://t.co/eykypm7xUC
+  - リンク: https://chromereleases.googleblog.com/2026/11/long-term-support-channel-update-for_01009121915.html
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
