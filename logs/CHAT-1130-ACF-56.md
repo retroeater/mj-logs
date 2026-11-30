@@ -65,28 +65,109 @@
 - 手順0: 指示欄の末尾は指示文の最後の行と一致
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
 
+### 手順1
+
+- 同じ論点の issue の検索（`gh api search/issues`「作業ログ 通知 自動削除」、状態を問わない）: #357・#631 のほかは #304（月次の手作業）・#390（道場部ゲスト）・#585（closed、フォルダの削除）・#513（closed）・#440（closed）で、同じ論点の open の issue は無い
+- #631 に他セッションの着手中コメントは無い（最後は 11/23 の CHAT-1123-ACF-55 の着手中と結果）。着手中のコメントを書いた（https://github.com/retroeater/mj/issues/631#issuecomment-7265412550 ）
+- 未マージの work/ ブランチで scripts/cleanup_logs.py・scripts/tests/test_cleanup_logs.py・docs/notes/branch-operations.md を変えているものは無い
+- 前提の確かめ: `main()` は `committed > threshold` のログを `kept` にし、`judge_all()` は候補の中だけで `gone` を作る（前提のとおり）。`regenerate-page.yml` の push の paths は `scripts/generate_*.py`・`scripts/lib/**`・`*.js` で、`scripts/cleanup_logs.py` は当たらない（マージで再生成は起きない）
+
+### 手順2: cleanup_logs.py（8586302c6・53085bae4）
+
+- 種類 `KIND_WAITING = "waiting"` を足した
+- `mark_waiting(notify, all_texts, read_log, was_deleted)`: 日数を見ずに、コミット済みの全ログで `judge_all()` を回し、そこで消えると出る通知の項目の種類を waiting にする。書き換えるのは notify の `kind` だけで、`deleted`（削除の対象）には触れない
+- `main()`: 1つ目の走査で、コミット済みのログの本文を集める（未コミットのログは今までどおり入れない）。削除の判定の後に `mark_waiting()` を呼ぶ。実行サマリの「通知対象」の行に「うち待っているだけ N件。#357 の表には出さない」を添え、`[waiting]` の内訳も出す。`--json` の notify には `kind: waiting` で残る
+- `issue_comment()`: waiting を表から外し、見出しの件数も waiting を除いた数にする。表の後に「続きの列の末端が完了で、列のログが7日たつのを待っているだけのログ: N件（来週以降に自動で消える見込み。一覧は出さない）」の1行。待っているだけのログしか無い週はコメントしない
+- docstring に waiting の説明を足した
+- テスト: 列の末端が完了で7日たっていない列の古いログは waiting、末端が判断待ちの列は pending のまま（`mark_waiting`）／issue_comment の表に出ず件数の行に数えられ、waiting しか無い週はコメントしない／violation のログは waiting にならない。直す前のコードで、足した2本が ERROR で落ちることを確かめてから直した（3本目はレビューの指摘で足した、今の動きを固定する検査）
+- テスト一式 OK（2377件）
+
+### 手順3: dry-run の比べ
+
+直す前（cfbbe8da1 の cleanup_logs.py）と後（53085bae4）、今日（11/30 の週次の後）:
+
+- (a) 削除の対象: 前後とも0件で同じ（週次がすでに消した後のため）。全ログ（`--days 0`）でも前後とも77件で、一覧が同じ
+- (b) 通知の表から外れたログ（waiting）10件: CHAT-1115-WBK-01・CHAT-1115-WBK-02・CHAT-1116-WBK-04・CHAT-1116-WBK-05・CHAT-1116-WBK-06・CHAT-1116-WBK-07・CHAT-1120-WBK-08・CHAT-1120-WBK-09・CHAT-1120-LVP-30・CHAT-1120-LVP-31。見込みの11件との差は CHAT-1115-WBK-03 で、WBK-03 は最後のコミットが 2026-11-23T06:55:47Z（CHAT-1123-ACF-55 の後に WBK の系列が続きを足した）のため、今日の時点では7日たっておらず通知にも入っていない。±3件以内
+- (c) 通知に残るログ 10件: CHAT-1113-NWS-01〜05・CHAT-1114-NWS-06・CHAT-1115-NWS-07・CHAT-1116-LVP-22・CHAT-1116-LVP-27（判断待ち）、CHAT-1116-LVP-21（完了なのに「判断が必要なこと」が「なし」でない）
+- waiting の10件は、全ログ（`--days 0`）での削除の対象にすべて入っている（レビューで確かめた）
+- 直した後に #357 に書かれるコメントの文面（`--issue-dir` の comment.md）:
+
+> 7日以上たったが、自動削除の条件を満たさない作業ログが **10件** ある（削除していない）。削除したのは 0件。
+>
+> **① 判断待ち・中断（続きなし）: 9件**
+>
+> | ファイル | 最終コミット | 状態 | 「なし」でない項目 |
+> | --- | --- | --- | --- |
+> | CHAT-1113-NWS-01.md | 2026-11-13 | 判断待ち / 続き: CHAT-1113-NWS-02 | 判断が必要なこと、未確認の項目 |
+> | CHAT-1113-NWS-02.md | 2026-11-13 | 判断待ち / 続き: CHAT-1113-NWS-03 | 判断が必要なこと、未確認の項目 |
+> | CHAT-1113-NWS-03.md | 2026-11-13 | 判断待ち / 続き: CHAT-1113-NWS-04 | 判断が必要なこと |
+> | CHAT-1113-NWS-04.md | 2026-11-13 | 判断待ち / 続き: CHAT-1113-NWS-05 | 判断が必要なこと |
+> | CHAT-1113-NWS-05.md | 2026-11-13 | 判断待ち / 続き: CHAT-1114-NWS-06 | 判断が必要なこと、未確認の項目 |
+> | CHAT-1114-NWS-06.md | 2026-11-15 | 判断待ち / 続き: CHAT-1115-NWS-07 | 判断が必要なこと |
+> | CHAT-1115-NWS-07.md | 2026-11-15 | 判断待ち | 判断が必要なこと、未確認の項目 |
+> | CHAT-1116-LVP-22.md | 2026-11-16 | 判断待ち | 判断が必要なこと、未確認の項目 |
+> | CHAT-1116-LVP-27.md | 2026-11-16 | 判断待ち | 判断が必要なこと、未確認の項目 |
+>
+> **② 完了なのに「判断が必要なこと」か「エラー」が「なし」でない（書き方の違反。削除しない）: 1件**（規則の文書が入った日（2026-10-08）より前のログ 0件は一覧にしない）
+>
+> | ファイル | 最終コミット | 状態 | 「なし」でない項目 |
+> | --- | --- | --- | --- |
+> | CHAT-1116-LVP-21.md | 2026-11-16 | 完了 | 判断が必要なこと、未確認の項目 |
+>
+> 続きの列の末端が完了で、列のログが7日たつのを待っているだけのログ: 10件（来週以降に自動で消える見込み。一覧は出さない）
+>
+> _判断待ち・中断は、論点を issue か docs/notes/ へ移してログの状態を直す（完了、または平野さんが決めた「取り下げ」）。続きの指示を受けたときは前のログの状態の末尾に「 / 続き: CHAT-…」を書く。手順は CLAUDE.md「作業ログ」節「ログの寿命」。_
+
+### 手順4: 文書（d10f02849・53085bae4）
+
+- docs/notes/branch-operations.md「#357 の通知（削除しないもの）」: 3種類の後に、待っているだけのログは表に出さず件数の1行だけ書くこと（続き先が7日たっていない論点の無い旧形式のログも入る）と、待っているだけのログしか無い週はコメントしないことを書いた
+- `scripts/cleanup_logs.py` の docstring に waiting を足した
+- docs/decisions/operations.md に決定を足した
+- #357 の本文は、マージの後に「このissueにコメントするもの」の3種類の後へ同じ1文を足す（下の「マージ」）
+
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（3fadba95f..d10f02849）: 直さないとマージできない指摘なし。削除の対象が変わる道筋が無いこと、未コミットのログが全ログの判定に入らないこと、性能（`--dry-run` 全体で約1.2秒）を確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 待っているだけの行の「7日たつのを待っている」の主語が取りにくい（低） | 直した（53085bae4。「列のログが7日たつのを待っているだけ」） |
+| 実行サマリの「通知対象」の件数が #357 の見出しと合わない（低） | 直した（53085bae4。「うち待っているだけ N件」を添えた） |
+| waiting は「全ログで判定すれば消える」で決めるので、続き先が7日たっていない論点の無い旧形式のログも入る（情報） | 意図どおり（いずれ消えるので表に出さない。docs に書いた） |
+| 未コミットの続き先は今も読まれる（情報） | 意図どおり（変更前から同じ。クラウドの checkout では起きない） |
+| violation・unreadable が waiting にならないテストが無い（低） | 直した（53085bae4。violation の1本） |
+
+2回目（d10f02849..53085bae4）: 指摘なし（docs の言い回しの軽い注意は、直さなくてよいとあったので直していない）
+
+### マージと issue
+
+- push 直前の fetch で origin/cloudflare が進んでいた（CHAT-1130-MIN-02 の docs）ので `git merge origin/cloudflare` で取り込んだ（衝突なし）。取り込んだ後もテスト一式 OK、dry-run は削除0件・通知20件（うち待っているだけ10件）で変わらない。cloudflare との差分はこの指示の5ファイルだけ
+- `git push origin work/1130-acf:cloudflare` → `cd199da3e..d24354d2b`
+- #357 の本文: 「このissueにコメントするもの」の3種類の後に、待っているだけのログは件数の1行だけ書く文を足し、末尾に Chat-Ref を足した（書いた後に取り直し、作った版と一致）
+- #362: 2026-11-29 以降のコメントに同じ趣旨のものは無かった（LVP の系列の着手中・結果だけ）。LVP-21・22・27 をコメントで渡した（https://github.com/retroeater/mj/issues/362#issuecomment-7265518675 ）
+- #631: 結果をコメントして閉じた（https://github.com/retroeater/mj/issues/631#issuecomment-7265520198 。「状況:」のラベルは付いていなかった）
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1130-acf
-- ログ: https://github.com/retroeater/mj/blob/work/1130-acf/docs/logs/CHAT-1130-ACF-56.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1130-ACF-56.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-acf
 - 確認用URL: なし
-- マージ: 未
-- issue: #631
+- マージ: 済（cd199da3e..d24354d2b）
+- issue: #631（閉じた）・#357（本文の通知の説明を直した）・#362（LVP の3件を渡すコメント）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: 次の週次（2026-12-07）の #357 の通知で、待っているだけのログが件数の行になり表に出ないこと
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cd199da3）: https://github.com/retroeater/mj-logs/tree/main/guide/cd199da3
+ガイド文書（この版を写した時点の最新、mj b7cae1a6）: https://github.com/retroeater/mj-logs/tree/main/guide/b7cae1a6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd199da3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd199da3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd199da3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd199da3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd199da3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd199da3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b7cae1a6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cfbbe8da.md
