@@ -248,3 +248,8 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - E（GitHub Actions から Google への認証を、JSON の鍵から Workload Identity Federation に替える）は今は行わず、#601 の棚卸しへ回す
 - マージは条件（取り込み後のテスト・足したテストが直す前に落ちる・hook が効いた状態で git 操作が通る・同期の対象の走査の当たりが0件か既知・レビューの指摘が残っていない）をすべて満たせば行ってよい
 - 作業中の回答: なし
+
+## 2026-11-30（CHAT-1130-SCG-02）
+
+- 確認の結果（決定ではない。平野さんの画面での確認、2026-11-30）: Claude の GitHub App（GitHub の Settings → Applications）の Repository access は「Only select repositories」（「All repositories」ではない）。選ばれているのは3つで、mj・mj-logs と、ryoei.pro 以外の用途の private リポジトリ1つ（平野さんが Claude の別のプロジェクトで今も使っている。名前は書かない）。3つとも使用中で、対象は使う分だけ。変えない
+- 作業中の回答: なし
