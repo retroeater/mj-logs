@@ -61,19 +61,53 @@ https://ryoei.pro/live/
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1129-lvp-promo は未マージで、origin/cloudflare を取り込んだ。冒頭の雛形の行の欠けなし（貼る時機は「予約投稿が出たのを確かめてから」）
+- 投稿の URL を平野さんに尋ねた。回答は「（未記入）で進める」
+- #362: 他セッションの着手中なし。2026-11-30 00:43 に ACF の系列（CHAT-1130-ACF-56）から「#357 の通知に LVP の系列のログ3件〈LVP-21・22・27〉が残っている。論点が済んでいれば状態を直すと週次で消える」というコメントがあった（着手中のコメントではない）。3件の報告を読んだ。帝王戦・紅龍戦・WRC 第3・4回のページは本番に出ているが、細目（LVP-22 の `ydBC-iDWLeM` が live/teiou/3/f.html に無い、LVP-27 の未登録の名前21名・`F4P_rk_yy2I`）までは確かめていない。この指示の範囲（告知の後片付け）を超えるので、ログは直さず「判断が必要なこと」に挙げた
+- 未マージの work/ で page-announcement.md・docs/decisions/live.md・live-page-design.md を変えるブランチなし
+
+### 手順1: 記録
+
+- docs/notes/page-announcement.md:
+  - 「投稿文の型」に実例を足した（入力したとおりの文、日時 2026-11-30 18:00、URL（未記入）、チャット側の案からの直し）
+  - 「## 実例」の表に放送対局の行を足した（32.5秒・流れ・2版で確定・予約投稿・制作のスクリプトの場所）
+- docs/notes/live-page-design.md: 「告知動画」の節が無かったので「5. 告知動画」を足した。中身は log-page.md の節に倣い、制作のスクリプトの場所と、撮り直すときの注意（検索の待ちと撮る側の時計、パンくずからシートを開く、十段戦にした理由）
+- docs/decisions/live.md: LVP-65 の節（第2版で確定・予約投稿・#362 を閉じる・URL の回答）
+
+### 手順2: マージ
+
+- テスト 2358件 OK。check-assets.yml（公開対象の検査）成功
+- マージ: 直前に再 fetch して `merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin HEAD:cloudflare` → `db1e9ab1e..9ae58c214  HEAD -> cloudflare`
+- 入ったもの: `scripts/promo_video/live/`（6ファイル）、page-announcement.md、live-page-design.md、docs/decisions/live.md、LVP-62〜65 のログ。動画はリポジトリに入れていない。live/ の生成物は変わらない
+
+### 手順3: #362
+
+- 経過の要点と、告知の後に回した #690・#354・#693（3つとも open）を書いて閉じた（completed）。「状況: 待ち」のラベルを外した。LVP-21・22・27 のログの件は閉じるコメントにも書いた
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
+- ブランチ: work/1129-lvp-promo
+- ログ: https://github.com/retroeater/mj/blob/work/1129-lvp-promo/docs/logs/CHAT-1130-LVP-65.md
+- 比較URL: https://github.com/retroeater/mj/compare/db1e9ab1e...9ae58c214
+- 確認用URL: なし（文書と制作のスクリプトだけ）
+- マージ: 済み（cloudflare `db1e9ab1e..9ae58c214`）
+- issue: #362（閉じた。告知の後の作業は #690・#354・#693）
+- 判断が必要なこと:
+  - 投稿の URL が「（未記入）」のまま（page-announcement.md の投稿文の実例と実例の表、live-page-design.md「5. 告知動画」、#362 の閉じるコメント）。分かれば書き足す
+  - #362 の ACF-56 のコメントにある作業ログ3件（CHAT-1116-LVP-21・22・27）の状態を直すか。論点が済んだかの確かめ（LVP-22 の `ydBC-iDWLeM`、LVP-27 の未登録の名前21名・`F4P_rk_yy2I` など）が要るので、この指示では直していない
+- 未確認の項目: X の投稿そのもの（ここからは見られない。平野さんが確かめた後に貼る指示だった）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj db1e9ab1）: https://github.com/retroeater/mj-logs/tree/main/guide/db1e9ab1
+ガイド文書（この版を写した時点の最新、mj b51cdae4）: https://github.com/retroeater/mj-logs/tree/main/guide/b51cdae4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db1e9ab1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b51cdae4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b7cae1a6.md
