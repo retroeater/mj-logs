@@ -55,16 +55,26 @@ Chat-Ref: CHAT-1201-MKW-01
 - 識別子 MKW の重複なし（全ブランチのコミット・docs/logs の履歴）。同じ Chat-Ref のコミットなし。work/1201-mkw はリモートに無く、origin/cloudflare から作成
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
 - 0. 指示欄の末尾は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
+- 前提の確かめ（実物と一致）:
+  - run 46490460542 は run-daily.yml #65、workflow_dispatch・cloudflare、2026-11-30T19:00:25Z（= 12/1 04:00 JST）、failure。attempt 1 のまま（再実行なし）。#64・#63 は success
+  - 失敗したジョブは「live / update」（job 142101402979）のみ、失敗したステップは「層1 新着と配信予定・配信中の取り直し」
+  - ジョブのログ: `fetch_live_channel_raw.py` の main → run_new → walk_all_playlists → walk_playlist → call で `RuntimeError: YouTube Data APIの呼び出しに失敗しました(HTTP 500)`、`"reason": "backendError"`・`"Internal error encountered."`
+  - origin/cloudflare の `scripts/lib/net_retry.py`: `is_transient` は `urllib.error.HTTPError` を偽とする（モジュールの説明にも「HTTP の応答(4xx・5xx)はここでは再試行しない」）。`fetch_live_channel_raw.call` は HTTPError を RuntimeError に包んで投げる。前提どおり
+  - 同じジョブのログに `##[error]鍵の形（AKIA）を含むため mj-logs へ写さない` が出るが、単体テストの出力（ステップは成功）で今回の失敗とは無関係
+- 重複の検索（search/issues、open・closed）: fetch_live_channel_raw・YouTube Data API・HTTP 500・backendError・層1・is_transient・5xx 再試行・live / update・playlistItems・Internal error。同じ趣旨の issue は無し。直近7日に更新された #298・#564・#656・#657 のコメントにも該当の語なし。#506 は自動の記録のみ（着手中コメントなし）
+- #330 の本文: `fetch_youtube_channels.py`（channels.list）の取得失敗時の流れの検証で、別のスクリプト・別の論点。この件を含まないため新規起票にした
+- #699 を起票（ラベルなし）: 「run-daily の live / update が YouTube Data API の HTTP 500 で落ちる（fetch_live_channel_raw.py は 5xx を再試行しない）」
+- 決定節は「なし」、作業中の平野さんの回答もなしのため docs/decisions には足していない
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1201-mkw
-- ログ: https://github.com/retroeater/mj/blob/work/1201-mkw/docs/logs/CHAT-1201-MKW-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-MKW-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-mkw
 - 確認用URL: なし
-- マージ: 未
-- issue: なし
+- マージ: 済
+- issue: #699 を起票（run-daily の live / update が YouTube Data API の HTTP 500 で落ちる（fetch_live_channel_raw.py は 5xx を再試行しない））
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
