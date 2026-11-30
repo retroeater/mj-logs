@@ -52,17 +52,82 @@ CHAT-1130-PRP-23 の判断待ちへの回答1件と、CHAT-1130-PRP-21 のレビ
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致（貼られた指示文は冒頭の雛形の行の改行が詰まって1段落になっていたので、そのまま写した。雛形の行〈Chat-Ref・マージ・貼る時機・共通手順〉はそろっている）。同じ Chat-Ref のコミットは無い。#641 は open
+- CHAT-1130-PRP-25 のログの状態は「判断待ち」で、PRP-25 の変更（6682b1048・06e90857c・7fbe50fb5 ほか）は origin/work/1130-prp-pre にある。作業ブランチはローカルとリモートが同じ（632f56f87）。ログを先に push（315678acb）、PRP-25 のログの状態に「 / 続き: CHAT-1130-PRP-26」（348a452d6）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので `git merge origin/cloudflare`（3d80a1bd9）。衝突なし。入ったのは TOP-24（`assets/top.js` に `shownStatus()`〈1件なら「N件目」〉・`docs/decisions/top.md`・テスト・ログ）
+- 0章ゲート: `style.css` を変えている未マージの work/（work/1101-prp-pub・work/1130-prp-pre を除く）は work/1028-lgn・work/1104-lgn-policy の2本で、どちらも末尾の log/ の節（色の変数の規則とは別の箇所）。止まる条件には当たらない
+
+### 1. 読み上げの文（4b31ae050）
+
+- `assets/pro.js` の `moreStatus(max, total)`: 1件だけ開いたとき（`max + 1 === total`）は「N件目を表示しました」、2件以上は今の「N〜M件目を表示しました」。top/ の `shownStatus()`（TOP-24 で同じ形に直っていた）と同じ形。`assets/top.js` は変えていない
+- 検査: `test_pro_js.py` の `test_more_status` に「6〜7件目」（2件）・「6件目を表示しました」（1件）を足した。修正前のコード（3d80a1bd9）では FAIL 1
+- 前提の確かめ: 前提の「top/ は変えない（TOP へは伝言）」について、top/ は取り込んだ TOP-24 で既に同じ形になっていた
+
+### 2. 色の変数（2b70447b3・d6b0d5c75）
+
+まとめる前（3d80a1bd9）の定義:
+
+| 変数 | 明るい配色 | 暗い配色 | 定義の場所（前） | 読むセレクタ（例） |
+|---|---|---|---|---|
+| --mj-n-page | #f2f2f7 | #000000 | 両方 | 地（body の background、houou/ の地） |
+| --mj-n-surface | #ffffff | #1c1c1e | 両方 | 面・カード（34か所） |
+| --mj-n-text | #1d1d1f | #f5f5f7 | 両方 | 字（55か所） |
+| --mj-n-muted | #555555 | #aeaeb2 | 両方 | 灰色の字（style.css 64・top.css 3） |
+| --mj-n-line | #e5e5e5 | #38383a | 両方 | 行の区切り（28・top.css 2） |
+| --mj-n-groove | #e9e9ee | #1c1c1e | 両方 | 検索欄・選ぶ部品の溝（11） |
+| --mj-n-pressed | #ececf0 | #2c2c2e | 両方 | 押したときの地（17） |
+| --mj-n-accent | #14459b | #8ab4f8 | 両方（body 側は `var(--mj-n-navy)`、暗い配色は navy の値で同じ） | 紺（50・top.css 2） |
+| --mj-n-on-accent | #ffffff | #0b1f44 | 両方 | 紺の上の字（9） |
+| --mj-n-avatar | #d1d1d6 | #48484a | 両方 | 写真の無い丸（8） |
+| --mj-n-scrim | rgba(0,0,0,.32) | rgba(0,0,0,.6) | 両方 | シートの背景（1） |
+| --mj-n-navy | #14459b | #8ab4f8 | body 側だけ | 最強戦・title/・live/ の部品だけ（14。`.mj-saikyo-n-*`・`.mj-title-result-period`・`.mj-live-n .mj-log-card`） |
+| --mj-n-seg-on・chip・up・down・best・worst | （houou/ の値） | （同） | houou/ 側だけ | houou/ 系の選ぶ部品・ピル・グラフ |
+
+- 両方にある11の変数は、明暗とも値が同じ（食い違いは0件）。止まる条件には当たらない
+- まとめ方: 両方にある変数と `--mj-n-navy` を、1つの規則 `:is(:root:has(.mj-houou, .mj-houou-race, .mj-404), body:is(.mj-saikyo-n-page, .mj-live-n-page, .mj-title-n-page))`（明るい配色と、`@media (prefers-color-scheme: dark)` の中の同じセレクタ）に置いた。houou/ 系だけの変数・`color-scheme`・Bootstrap のリンク色は `:root:has(.mj-houou, .mj-houou-race, .mj-404)` に、最強戦・live/・title/ の body の `color-scheme`・`background`・`color` は `body:is(…)` に残した。変数の名前と値は変えていない（参照の書き換えは0件）。`--mj-n-accent` は値の直書き（前の body 側の `var(--mj-n-navy)` と同じ値）
+- 最初は `:root:has(.mj-houou, …, .mj-saikyo-n-page, .mj-live-n-page, .mj-title-n-page)`（2b70447b3）にしたが、差分レビューの指摘（下の5.）で `:has()` の無いブラウザでは最強戦・live/・title/ の色が効かなくなるので、`:is()` の形（d6b0d5c75）にした。`:is()` は読めないセレクタだけを捨てるので、`:has()` の無いブラウザでも最強戦・live/・title/ は今までどおり body の規則で効く。最強戦・live/・title/ の側の詳細度は 0,1,1 → 0,2,0 になったが、同じ変数を body に置くほかの規則は濃色のページの `body:not(.mj-saikyo-n-page, .mj-live-n-page):has(.mj-video-page)`（0,2,1）だけで、勝ち負けは変わらない
+- `--mj-n-navy` は houou/ 系のページでも定義されるようになったが、読む14か所はどれも最強戦・title/・live/ の部品のクラスで、houou/ 系・pro/・top/・log/・404 の HTML には無い
+- 検査: `test_new_site_column.py` の「最強戦・live/・title/ の溝の色が定義されている」を、1か所の定義のセレクタを見る形にした（`--mj-n-groove` を body の規則で探していたため、まとめた直後に落ちた。コミット 2b70447b3 の時点では落ちたまま push していたので、0818f0bff で直した）
+- `docs/notes/design.md`: 「新サイトの色（明るい・暗い配色）」の行に定義の場所が1か所になったことと範囲、最強戦・title/ の行の「変数を body に置く」を直した
+
+### 3. 画素の比べ（まとめる前 3d80a1bd9 の版を `git archive` して配信／まとめた後の作業ツリーを配信、どちらもローカル）
+
+- ページ（23）: houou/ のトップ・個人成績（白鳥翔）・順位変動、ouka/・jwrc/・wrcr/ の個人成績、saikyo/ のトップ・個人成績・年度・卓、live/ のトップ・検索（`?q=`）・大会・個別、title/ のトップ・大会、pro/ のトップ・絞り込みのシートを開いた状態・個別、top/、帯の AI 検索を開いた状態（houou/）、帯のメニューを開いた状態（saikyo/）、404。それぞれ 360px・1280px × ライト・ダーク = 92枚
+- 撮り方: 時計を固定、外部の画像は同じ 1×1 の PNG を返す、カーソルの点滅・動きを止め、写真をすべて読み終えてから撮る（最初は外部の画像を止めて撮ったが、代わりの丸への差し替えのタイミングで、まとめる前どうしでも差が出たので撮り方を直した）
+- 結果: **92枚すべてで、まとめた後の画像が、まとめる前の画像のどれかと画素が一致（差 0）**。`:is()` の形（d6b0d5c75）で2回ずつ撮って確かめた。撮るたびに揺れるページは3つ（wrcr/ の個人成績の 360px・live/ の大会の 360px のライト・ダーク。まとめる前どうしでも5回中1〜2回は違う。差はサムネイルの縁の1段の色・2×40px）で、まとめる前を5回撮った中に、まとめた後と一致するものがある
+- 生成物は変わらない: `git status` は `style.css`・`docs/notes/design.md`・テストだけ（生成のし直しはしていない）
+
+### 4. テスト
+
+- `python3 -m unittest discover -s scripts/tests` 2,398件 OK（d6b0d5c75）
+
+### 5. 差分レビュー（新しい文脈のサブエージェント、1回）
+
+- 対象 `git diff 3d80a1bd9 0818f0bff`（docs/logs を除く）。must-fix なし
+- should-fix 1件: 最強戦・live/・title/ の色が `:has()` に対応したブラウザでしか効かなくなる（Firefox 78〜120・Safari 14〜15.3・Chrome 88〜104 で地が白・字が継承の色になる）→ `:is()` の形に直した（d6b0d5c75）
+- nit: `--mj-n-navy` の場所のコメント・節の見出しのコメント（「ほかのページには効かない」）が古い → 直した。新しいコメントの列挙に log/ が無い → 足した。design.md の「新サイトの昇級・降級」の範囲の書き方 → 値は変わらないのでそのまま
+- レビューが確かめたこと: 値は明暗とも一致、html では変数を読まない、`--mj-n-navy` の参照は houou/ 系のページに当たらない、houou/ 系だけの変数は漏れていない、`moreStatus()` は呼ばれるとき必ず `total >= max+1`
+- 直しは CSS のセレクタとコメントで、画素の比べ（上の 3.）とテストでやり直して確かめたので、2回目のレビューはしていない
+
+### 6. 決定
+
+- docs/decisions/pros.md に PRP-23 の3点への回答と参照、docs/decisions/design-renewal.md に T13（ffe05b41e）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1130-prp-pre
 - ログ: https://github.com/retroeater/mj/blob/work/1130-prp-pre/docs/logs/CHAT-1130-PRP-26.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-prp-pre
-- 確認用URL: 作業中
-- マージ: 未（判断待ち）
+- 確認用URL: プレビューあり（URL は最終報告）。見た目の変化は無い（色の定義をまとめただけで、92枚の画素の比べで差 0）。この版の印: pro/ の個別ページで「もっと見る」が1件だけ開くとき（優月みか）の読み上げが「6件目を表示しました」
+- マージ: 未（判断待ち。平野さんがプレビューを見てから別の指示で。PRP-23・PRP-25 と同じブランチ）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - マージの時機（公開の前に入れる変更を同じブランチに重ねてからまとめて確認、という進め方のとおり。このブランチには PRP-23・25・26 が入っている）
+  - 色の変数の1か所の規則は `:is(…)` の形にしたので、最強戦・live/・title/ の側の詳細度が 0,1,1 から 0,2,0 に上がった（今の規則の勝ち負けは変わらないことを確かめた。これから body に `--mj-n-*` を置く規則を足すときは、0,2,0 より強いセレクタにする必要がある）
+- 未確認の項目: 本番での見え方（マージしていない）。`:has()` の無いブラウザでの見え方（実機・古いブラウザは持っていないので、`:is()` の仕様〈読めない引数だけを捨てる〉に頼った）
 - エラー: なし
 
 <!-- guide-links -->
