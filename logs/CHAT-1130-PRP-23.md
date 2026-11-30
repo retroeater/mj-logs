@@ -61,6 +61,68 @@ CHAT-1130-PRP-21 のレビュー（そのログの `## 経過`「5. レビュー
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無い（`git log --all --grep` は0件。最初に1行出たのは同じコマンドで出した origin/cloudflare の先頭 a1e0db48e の表示）。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。#641 は open
+- 作業ブランチ: work/1130-prp-pre はローカルにもリモートにも無かったので `git checkout -b work/1130-prp-pre origin/cloudflare`（a1e0db48e）。ログを先に push（991869158）。この指示では `origin/cloudflare` の取り込みはしていない（作ったときの cloudflare のまま）
+- 0章ゲート: #641 の本文（PRP-22 で書き直した「公開の前に入れる」）と指示の範囲は合っている。CLAUDE.md 23,298 バイト・handover.md 23,826 バイト（警告域の 26KB より下）。触るファイル（`generate_pro_pages.py`・`assets/pro.js`・`assets/league.js`・`style.css`・テスト・`docs/notes/pro-pages.md`・`docs/new-page-checklist.md`）を変えている未マージの work/（work/1101-prp-pub を除く）は2本: work/1028-lgn（`new-page-checklist.md` の URL パラメータの一覧に log/ の1行〈cloudflare にはもう入っている〉・`style.css` の末尾に log/ の節）と work/1104-lgn-policy（`style.css` の末尾。/policy/ は作らない決定で cloudflare へ入らない）。どちらも別の行・節なので進めた
+- #641 に着手中のコメント（issuecomment-7269308469）
+
+### 1. 実装（fbf408295・13bb6dd02）
+
+- `scripts/generate_pro_pages.py`
+  - L1: `live_cards()` が対局者として出た対局の数も返す（live/ の `data-players` と同じ `page.people("players")` の現在名）。「放送対局」の面の下に「すべて（N件）」（`/live/?player=<名前>`）。今の `?q=` のリンクは残し、最後の面の下に1つ。**語を「すべて（N件）」から「名前で検索（N件）」に変えた**（同じ面に「すべて」が2つ並ぶため。判断が必要なことに書いた）
+  - L1 の前提の確かめ: `assets/live.js` の `?player=` は対局者だけ（`entry.players.includes(...)`、data-players は対局者の名前）。実況・解説だけで絞る指定は無いので、実況・解説の面の下は今の `?q=` のまま
+  - T6: 予定は全部の行を焼き、「ほかN件」をやめて「もっと見る」のボタン（top/ と同じ `mj-houou-card mj-houou-ask-more` と下向きの山形）と読み上げの `#pro_plans_status` を置く。`data-plans="5"`
+  - L3: `Card` に `members`（`page.all_members`）を足し、日付の後ろに `members.badge_html()`
+  - S12: `photo_html(..., lazy=True)` の引数を足し、名前の面だけ `lazy=False`（top/ の呼び出しは既定のまま）
+  - S15: `description_of()` はページにある節（成績・獲得タイトル・放送対局）の名前だけを並べ、どれも無ければ「…へのリンクをまとめています。」を出さない
+  - E1: `TOP_LIST_TITLE`「連盟プロ一覧 | 日本プロ麻雀連盟 | ryoei.pro」を <title> に、og:title は `TOP_TITLE`（今の値）を `og_title` で渡す
+  - T7: `FAV_EMPTY` を「お気に入りの選手はまだいません。選手のページの ☆ で追加できます」に
+  - L4: `#pro_none`「該当する選手はいません」（hidden）
+  - K11: 説明文を `<div class="mj-lead">` で自前に出し、文末に `<details class="mj-log-terms">`「お気に入りの保存」（log/ と同じクラス。(i) のアイコンなし）
+  - L6: `old_names(book)`（「別名」シートの区分「登録名変更」の 変換前 → 変換後。訂正は入れない）を `Site.olds` に持ち、`search.json` の10列目（旧名のある人だけ）
+- `assets/pro.js`: `setupPlans()`（過ぎた行を隠す → 残りの最初の5件 → 「もっと見る」で全部、`N+1〜M件目を表示しました` を読み上げ、開いた最初の行へフォーカス。今日・明日の語と `.is-today`。`planDayWord()`）、`#pro_none` の出し分け、検索欄の語を `?q=` に（`topQuery()`。絞り込みのクエリの後ろ。開いたときに `?q=` を検索欄へ入れる）。top/ の `assets/top.js` は変えていない（同じ語・同じクラスの考え方を pro.js に書いた。共通の部品は作っていない）
+- `assets/league.js`（共有の部品）: 索引の10列目（旧名の配列）があれば引く語に足す1行。houou/ などの索引は9列以下なので動きは変わらない
+- `style.css`: 今日の行の日付を紺の太字・「メンバー限定」の札の白地の色（暗い配色は濃色の地の値）・札のある日付の行だけ折り返す規則。**どれも `.mj-pro[data-pro="player"]` に限った**（top/ の外枠も `mj-pro` を持つため）。使われなくなった `.mj-pro-plan-more` を消した
+- T15 の確かめ（変えていないもの）: pro/ のトップに「/」キーで検索欄へ移る近道は無い（`assets/league.js`・`assets/pro.js` に `/` のキーの処理が無い。live/ にはある）。件数の文は読み上げ用の見えない「N名」（`#pro_count`、`role="status"`）だけで、見える件数の文は無い。どちらも変えていない（L4 の0人の文だけ足した）
+- docs: `docs/notes/pro-pages.md`（トップの `?q=`・旧名・0人の文・title・注記、個別ページの予定・放送対局のリンク・札・写真・説明文、★ の案内の語、「SKN との重なり」の節〈S5〉）・`docs/new-page-checklist.md`（`q` の行を live/ のトップ・pro/ のトップに直し、`player`・`from` の行を足した〈L21〉）
+
+### 2. 検査
+
+- `scripts/tests/test_pro_pages.py`: 既存の4件を新しい形に直した（`live_cards()` の4つ目の値・`?q=` のリンクの数え方・説明文の `<div>`・予定の全部の行と「もっと見る」）。足した: `test_all_played_link_in_player_panel`（L1）・`test_members_badge_only_when_all_members`（L3）・`AlignTest` の5件（S12・S15・E1・T7/L4/K11・L6）
+- `scripts/tests/test_pro_js.py`: `AlignJsTest`（`planDayWord()` の今日・明日・月をまたぐ・ほか、`topQuery()`）
+- 修正前のコード（a1e0db48e を `git archive`）に新しいテストを入れると FAIL 7・ERROR 5（足した検査と直した検査はすべて落ちる。`test_more_link_under_last_panel` だけは `?q=` の行き先が同じなので修正前でも通る）
+- 全体: `python3 -m unittest discover -s scripts/tests` 2,389件 OK（CSS の直しの後も OK）
+
+### 3. 生成（`regenerate-page.yml`、`target_page: pro_pages`）
+
+- 起動の前に、動いている・待っている実行が無いことを確かめた（`actions/runs?status=in_progress|queued` が0件）。`pro_pages` の生成はスプレッドシートとカレンダーを読むだけで書かない（`generate_pro_pages.py` に書き込みの呼び出しが無い。カレンダーは `calendar.readonly`）
+- `check: true`（run 46357706650）success → 本生成（run 46357849019）success、コミット 94757aadf
+- 差分（fbf408295..94757aadf）: 1,100 ファイル、すべて pro/ の中
+
+| 種類 | 件数 |
+|---|---|
+| pro/index.html（トップ） | 1 |
+| pro/<slug>/index.html（個別ページ） | 1,098（全員。説明文・予定のボタン・放送対局のリンクが変わるため） |
+| pro/search.json | 1 |
+| pro/plans.json | 0（中身が同じ） |
+| pro/ の外の生成物 | 0 |
+
+- 止まる条件の確かめ: pro/ の 1,099 ページすべてに `<meta name="robots" content="noindex">` がある（欠け0件）。`navbar.js`・`llms.txt`・`sitemap*.xml`・`_redirects`・`wrangler.jsonc`・`workers/`・`.github/workflows/` は origin/cloudflare から変わっていない（`git diff --stat` が空）
+- 生成物の中身: 旧名のある人 21名（例 石渡正志 ← 石渡正譲）。説明文の一文が無い人 353名（PRP-21 の S15 の数と同じ）。「すべて（N件）」（`?player=`）のある人 462名。札のある人 287名。予定が6件ある人 2名（優月みか・阿久津翔太）
+- 「すべて（N件）」の N を live/index.html の `data-players`（965行）で数え直した数と、41名（無作為 40名と白鳥翔）で突き合わせて全員一致
+
+### 4. 見た目の確かめ
+
+- プレビュー（Workers Builds、94757aadf のビルド success）で、pro/ のトップ・予定が5件より多い選手（優月みか）・何も節の無い選手（山中翼）・白鳥翔・旧名での検索を、360px と 1280px × ライトとダークで見た（Playwright、UA に mj-internal。本番へのリクエストは0件）
+  - トップ: title「連盟プロ一覧 | …」、横スクロールなし。「お気に入りの保存」を押すと注記が開く。`?joined=30&league=A1` で「該当する選手はいません」が見え、読み上げは「0名」。「石渡正譲」で候補に「石渡正志（東京・7期）」が出て、アドレス欄が `/pro/?q=石渡正譲` になる
+  - 優月みか: 見える予定は5件（1件目「今日 16:00」が紺の太字）と「もっと見る」。押すと6件、読み上げ「6〜6件目を表示しました」、フォーカスは6件目の行
+  - 山中翼: description は「日本プロ麻雀連盟の山中翼（関西・25期）。」だけ
+  - 白鳥翔: 「すべて（106件）」→ `/live/?player=白鳥翔`、「名前で検索（162件）」→ `/live/?q=白鳥翔`。札4つ。名前の面の写真に `loading` なし
+- 見つけて直したこと: 360px で、放送対局の行の日付の後ろの札が「…」で切れて見えなかった（行は題と日付を1行に収める規則）。札のある日付の行だけ折り返す規則を足した（13bb6dd02。live/ の段のカードの日付の行と同じ形）。ローカルで、札が行の中に収まること（360px・1280px、ライト・ダーク）と色（ライト #1a5d2b / #e3f1e6、ダーク #8fd19e / #1d3524）を確かめた。この直しはプレビューのビルドの後なので、プレビューでは次のビルドで見える
+- top/・帯の質問欄（top/ でナビの AI 検索を開いた状態）・saikyo/players（`?name=白鳥翔`）を、origin/cloudflare と今のブランチをそれぞれローカルで配信して、360px・1280px × ライト・ダークの12通りで画素を比べ、すべて差なし（CSS の直しの前と後の2回。時計は固定、外部の画像は止めた）
+
 ## 報告
 
 - 状態: 作業中
