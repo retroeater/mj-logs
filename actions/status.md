@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-11-30 14:10 JST
+- 書き出した時刻: 2026-11-30 14:12 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 14:09 | push | work/1130-prp-pre | in_progress | #1516（46357685047） |  |
+| 2026-11-30 14:09 | push | work/1130-prp-pre | success | #1516（46357685047） | 0分56秒 |
 | 2026-11-30 13:59 | push | work/1130-ryo | success | #1515（46356667947） | 0分55秒 |
 | 2026-11-30 13:55 | push | work/1130-ryo | success | #1514（46356233962） | 0分59秒 |
 | 2026-11-30 11:39 | push | work/1129-lvp-promo | success | #1513（46342256895） | 0分56秒 |
@@ -218,11 +218,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-11-30 14:09 | workflow_dispatch | work/1130-prp-pre | in_progress | #977（46357706650） |  |
+| 2026-11-30 14:10 | workflow_dispatch | work/1130-prp-pre | in_progress | #978（46357849019） |  |
+| 2026-11-30 14:09 | workflow_dispatch | work/1130-prp-pre | success | #977（46357706650） | 0分55秒 |
 | 2026-11-30 14:01 | push | cloudflare | success | #976（46356905171） | 1分13秒 |
 | 2026-11-30 13:59 | workflow_dispatch | work/1130-ryo | success | #975（46356673865） | 1分16秒 |
 | 2026-11-30 13:55 | workflow_dispatch | work/1130-ryo | success | #974（46356246215） | 1分12秒 |
-| 2026-11-30 01:48 | workflow_dispatch | cloudflare | success | #973（46286093967） | 1分31秒 |
 
 ## regenerate-saikyo.yml
 
