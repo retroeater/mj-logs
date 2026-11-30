@@ -124,6 +124,10 @@ SNS ブックの更新で `pages_changed` が真（job `sns / regenerate / regen
 
 - docs/decisions/pros.md に「2026-11-30（CHAT-1130-PRP-24）」を足し、CHAT-1130-PRP-22 の S8 の行に「→ 置き換え」を付けた。docs/decisions/automation.md の PRP-22 の参照の行にも同じ印を付け、参照の見出しを足した
 
+### 5. マージ
+
+- cloudflare（06fffb55b）が作業ブランチの祖先であることと、変えたのが docs/logs・docs/decisions だけであることを確かめ、`git push origin work/1130-prp-s8:cloudflare` で入れた（06fffb55b..d51c75f4a）
+
 ## 報告
 
 - 状態: 判断待ち
