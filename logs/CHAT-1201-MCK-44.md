@@ -90,15 +90,41 @@ CHAT-1201-MCK-43 の判断待ちに答え、2026-12 の回を #304 に記録す�
 - MCK-43 のログの状態を「判断待ち / 続き: CHAT-1201-MCK-44」に直した（`## 報告` の行だけ）
 - #304 の着手中のコメント: https://github.com/retroeater/mj/issues/304#issuecomment-7297434495
 
+### 2. 「2026-12 実施」のコメント
+
+- https://github.com/retroeater/mj/issues/304#issuecomment-7297455540
+- (1)〜(14) を項目ごとに、MCK-43 の Code の値（`## 経過`「1. 項目」の表と (5)・(6)・(9)・(13) の結果）と、指示文の表（チャット側が画面で読んだ値。コメントに「チャット側が平野さんの Chrome で読んだ値」と明記）を並べ、11月の値を添えた。決定の4つ・気づいたこと（Billing email、デバイス比率のボット、Observability の枠の表記、毎朝の運行の `live / update` の失敗）・ログの permalink（MCK-43 は 7927a5ae2、MCK-44 は 2bcfc2f6e）・Chat-Ref の行を書いた
+- (9) Search for Agents のきっかけは「どちらにも当たらない」と書いた（(a) は画面の 2xx の区分に Agent が無いこと、(b) は MCK-43 で Code が公式2ページを語で探した結果）
+
+### 3. #159・#653 と決定の記録
+
+- #159: ラベル「状況: 保留」を外し「状況: 待ち」を付けた（今のラベル: 状況: 待ち・分野: SEO/AIO・対象: 全ページ）。コメント https://github.com/retroeater/mj/issues/159#issuecomment-7297456458
+- #653: コメント https://github.com/retroeater/mj/issues/653#issuecomment-7297456721 （本文・状態は変えていない）
+- docs/decisions/operations.md に「2026-12-01（CHAT-1201-MCK-44）」を足した（指示文の「決定」節の4つ）
+- SEO 系列への伝言（短い description）と OBS 系列への伝言（Observability の枠の表記）、Billing email の問いはチャット側が行う（この指示では何もしていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1201-mck-rec
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-MCK-44.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-mck-rec
+- 確認用URL: なし
+- マージ: 済（57f218140。cloudflare へ fast-forward）
+- issue: #304（着手中と「2026-12 実施」のコメント。本文・状態・ラベルは変えていない）・#159（ラベルを「状況: 待ち」に、コメント）・#653（コメント）
+- 判断が必要なこと: なし
+- 未確認の項目: #357 の判断待ち3件（CHAT-1116-LVP-27・CHAT-1117-AIC-53・CHAT-1123-AIC-54）が 12/7 の週次の後に残っているか
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fb1b4602）: https://github.com/retroeater/mj-logs/tree/main/guide/fb1b4602
+ガイド文書（この版を写した時点の最新、mj 2902387f）: https://github.com/retroeater/mj-logs/tree/main/guide/2902387f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8ee10b05.md
