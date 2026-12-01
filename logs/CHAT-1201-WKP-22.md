@@ -66,15 +66,44 @@ Chat-Ref: CHAT-1201-WKP-22
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット 0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。ガイド文に規則を足す指示で、「知見 → 選んだ層 → 理由」の表がある（CLAUDE.md「Chat-Ref」）
+- 作業ブランチ: ローカル・リモートとも origin/cloudflare に入っている → `git merge --ff-only origin/cloudflare`（Already up to date、21e9d872a）
+- 同じ論点の issue の検索（「洗い出し 範囲」「振り返り WKP」「指示文 範囲 ずれ」）: 該当なし（#528・#565・#601・#298・#176・#419 は別の論点）
+- 未マージの work/ ブランチで、docs/instruction-template.md・docs/notes/chat-routines.md・CLAUDE.md・docs/decisions/operations.md を変えているものは無い
+
+### 手順1（追記先と残り容量）
+
+- docs/instruction-template.md 18行（範囲を書く行）: 「変更は docs のみ」…「古い記述をリポジトリ全体で洗い出させる指示では、CLAUDE.md・docs/handover.md も範囲に含める（見つかっても直せず往復が増える）」。容量は 11,719 bytes（警告域 12,288・上限 14,336、check-assets.yml の「ガイド文書のサイズを確認」）
+- CLAUDE.md「Chat-Ref」の着手前の確認（91行）: 4点（同じ Chat-Ref・XXX の重複・0章ゲート・issue の state）。容量は 23,298 bytes（警告域 25,600・上限 27,648）
+- docs/notes/chat-routines.md 80行（「どの種類の指示でも、前提にデータ・コード・過去の指示の経緯を書くとき」）。容量の上限は無い
+- 同じ趣旨の記述: docs/notes/chat-side-operations.md「書く前に実物で確かめる」（81〜82行）にも「目的」「前提」の事実に（要確認）を付ける決まりがあり、対象が「目的」「前提」だけで同じ漏れがある。差分の範囲（止まる条件）に chat-side-operations.md が無いので触っていない（chat-routines.md の行を広げたので、チャット側の定型作業の側では足りる。chat-side-operations.md の対象も広げるかは次の WKP の振り返りか別の指示で）
+
+### 手順2
+
+- docs/instruction-template.md: 18行の末尾に「洗い出し（grep）の対象にした場所は、差分の範囲（止まる条件）にも全部入れる。仕組みを外す指示は、範囲をファイル名で並べず『外す仕組みを参照する箇所すべて（ワークフロー・部品・スクリプト・文書）』と書く（範囲の外で見つかった箇所が残り、続きの指示が増える）」を足した。11,719 → 12,105 bytes（警告域の内）
+- CLAUDE.md: 着手前の確認を「4点」から「5点」にし、「洗い出させる対象と差分の範囲（止まる条件）の食い違い」を足した（当たれば着手せず報告して止まる、の既存の扱いに乗る）。23,298 → 23,378 bytes（警告域の内）。容量に余裕があったので、雛形の行だけにせず両方に足した
+- docs/notes/chat-routines.md 80行: 対象を「データ・コード・過去の指示の経緯を、前提・手順・issue に書かせるコメントの文面など指示文のどこに書くときも」に広げ、「動きを変える指示で『いつから・どう見えるか』を書くときは断定せず、Code に判定のコードを読ませて書かせる」を足した。新しい行は足していない（既存の行の置き換え）
+- docs/decisions/operations.md: 今日の節（CHAT-1201-WKP-22）に、足したもの・前回の約束の結果・ほかの点・約束を書いた。事例（WKP-17〜21 の経緯）は規則の行に書かず、この節に書いた。docs/notes/handover-archive-2026.md は使っていない（operations.md の節で足りる）
+
+### 手順3
+
+- `python3 -m unittest discover -s scripts/tests` → OK
+- 作業ブランチの push（dfb40a641）で check-assets.yml の run 46653024163 が success（ジョブ check の全ステップ success。「ガイド文書のサイズを確認」を含む）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 21e9d872）: https://github.com/retroeater/mj-logs/tree/main/guide/21e9d872
+ガイド文書（この版を写した時点の最新、mj 76726321）: https://github.com/retroeater/mj-logs/tree/main/guide/76726321
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
