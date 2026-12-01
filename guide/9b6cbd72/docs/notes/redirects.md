@@ -120,7 +120,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 
 ## 流入の測り方
 
-**`fetch-redirect-counts.yml`**（毎月1日 02:00 JST に `run-monthly.yml` から、`fetch-gsc.yml` の後。保険として GitHub の schedule〈cron〉でも 06:30 JST に動く。02:00 の成功に関係なく動く）が、`scripts/fetch_redirect_counts.py` で「棚卸しの対象」の表の転送元（表から読む。手で二重に持たない）について前月分（JST）の件数を取り、
+**`fetch-redirect-counts.yml`**（毎月1日 02:00 JST に `run-monthly.yml` から、`fetch-gsc.yml` の後）が、`scripts/fetch_redirect_counts.py` で「棚卸しの対象」の表の転送元（表から読む。手で二重に持たない）について前月分（JST）の件数を取り、
 `docs/redirect-counts/<YYYY-MM>.csv`（列 `path`・`status`・`count`・`count_non_bot`。公開しない、`.assetsignore` の `docs`）にコミットし、#568 に前月分と直近3か月の合計の表をコメントする。
 ファイル冒頭の `ENABLED` が `'true'` でないあいだは予約実行も dry-run。手動実行は入力 `dry_run`（既定は真）と `month`（YYYY-MM、空なら前月）。
 
@@ -130,7 +130,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 - **旧 URL への 429 は調べない:** 2026-10 分で `houou_leagues`・`houou_results`・`ouka_leagues`・`ouka_results` に 429 が出ており、どれも「ボット以外」に残るが、出どころは調べない（削除の基準と #568 の表は 301 だけを数え、429 は Rate limiting が止めているため。2026-11-01 の決定）
 - **件数は推定値:** `count` は抜き取り（adaptive sampling）から推した全体の推定値で、抜き取った行の数ではない（公式「Sampling」「Confidence intervals」の例で `count` と `confidence` の `estimate` が等しく、`sampleSize` が別に返る）。数十件以下は誤差が大きい。#568 のコメントには、`avg { sampleInterval }` から求めた月の抜き取りの間隔の平均を出す
 - **トークン:** 読み取りだけ（Analytics Read、ゾーン ryoei.pro だけ）。Secret 名は `CF_ANALYTICS_TOKEN`（CLAUDE.md「禁止事項」の `CLOUDFLARE_API_TOKEN` とは別の名前・別の権限。2026-10-14 の決定）。ゾーンの ID はリポジトリの変数 `CF_ZONE_ID`（秘密ではない）、無ければスクリプトが名前から引く
-- **#564 との関係:** 毎朝の運行（`daily.yml`）には入れない。#564 の段④で `fetch-gsc.yml` と一緒に Worker `mj-scheduler` の起動の表へ移す
+- **#564 との関係:** 毎朝の運行（`run-daily.yml`）には入れない。#564 の段④で `fetch-gsc.yml` と一緒に Worker `mj-scheduler` の起動の表の `run-monthly.yml` へ移した（GitHub の `schedule` は 2026-12-01 に外した）
 
 ### 実測（cloudflare での手動実行、2026-10-15 JST）
 

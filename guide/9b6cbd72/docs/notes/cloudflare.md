@@ -212,7 +212,7 @@ Redirect Rules は Workers より前に評価されるため、
 
 #### アカウント・連絡先（2026-11-02、#648）
 
-**値は平野さんのスクリーンショットによる申告値（2026-11-02）。セッションからは検証できない。**
+**値は平野さんのスクリーンショットによる申告値（2026-11-02・2026-12-01）。セッションからは検証できない。**
 
 | 項目 | 状態 |
 |---|---|
@@ -220,6 +220,7 @@ Redirect Rules は Workers より前に評価されるため、
 | 2 段階認証 | 認証アプリ（TOTP）＋バックアップコード＋セキュリティキー（2026-11-02〜。下の「SSL/TLS・2段階認証の設定」） |
 | ryoei.pro の Contact（Registrant・Administrator・Technical・Billing） | ログインメールと同じアドレス |
 | Registrations の Default contact | 同上 |
+| Billing の Billing email（Billing → Subscriptions） | ログインメールと同じアドレス（2026-12-01 に ryoei.net のアドレスから変更。申告値） |
 
 - 理由: ryoei.net のメールが止まると Cloudflare に入れなくなる循環を切るため（#648）
 - 連絡先を変えるときは、承認画面の「Do not apply 60 day transfer lock」を選ぶ（選ばないと 60 日間ほかのレジストラへ移管できない）
@@ -891,7 +892,7 @@ Worker はこの3つだけ（`workers/` は ask・scheduler）。Worker を足�
   run-daily が呼ぶ13本（update-live-channel〈/live の取り込み〉・regenerate-page・regenerate-saikyo・fetch-x-posts・convert-x-posts・sync-dojo-calendar・sync-birthday-calendar・check-meibo・cleanup-branches など）、
   run-weekly の2本（cleanup-logs・fetch-youtube）、run-monthly の3本（fetch-gsc・fetch-redirect-counts・convert-x-posts）が動かない
 - 埋め合わせ（予定から 5〜40 分後の確かめ）・朝の確かめ（#506 への通知）・mj-logs の同期の起動（`dispatchSync()`）も止まる。#506 には何も書かれない
-- GitHub 側に保険の `schedule` が残るのは、月次の fetch-gsc・fetch-redirect-counts（2026-12-01 の run-monthly の成功まで残す、`docs/notes/scheduler-worker.md`「保険の予約実行のゲート」）と、mj-logs の `sync-from-mj.yml`（1日1回 18:41 UTC。GitHub の予約実行なので遅れる）。毎日・週次の本は保険が無い
+- GitHub 側の `schedule` は mj-logs の `sync-from-mj.yml`（1日1回 18:41 UTC。GitHub の予約実行なので遅れる）だけ。mj のワークフローには保険が無い（月次の fetch-gsc・fetch-redirect-counts の `schedule` も 2026-12-01 に外した、#564）
 - `cloudflare` への push での再生成（`regenerate-page.yml` の push の契機）と Workers Builds はこの Worker を通らない
 - Worker の外から気づく所: mj-logs の `actions/morning.md` の2節「予約実行の未実行」（`scripts/morning_report.py` が `schedule.json` の行と実行の一覧を突き合わせる。書き直すのは mj-logs の `sync-from-mj.yml` で、Worker が止まると上の1日1回の予約実行だけになり、気づくのが翌日になることがある）
 
