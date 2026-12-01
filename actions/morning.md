@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-01 22:15 JST（見た範囲: 2026-11-30 20:15 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-02 04:03 JST（見た範囲: 2026-12-01 02:03 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -13,6 +13,7 @@
 - 2026-12-01 10:18 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/46552247457
 - 2026-12-01 10:19 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/46552414768
 - 2026-12-01 10:40 run-weekly.yml failure（workflow_dispatch・work/1201-mck-wa）ジョブ「probe」 https://github.com/retroeater/mj/actions/runs/46555249149
+- 2026-12-02 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/46721320372
 
 ## 2. 予約実行の未実行（予定から3時間以内は「遅れの可能性」。3時間を超えて始まった実行は「遅れて実行」）
 
@@ -32,17 +33,12 @@
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-- 前日（11/30）: 162分
-- 11月の累計（11/1〜11/30）: 5,901分（含まれる 3,000分の 196%。75% を超えた）
+- 前日（12/1）: 455分（240分以上）
+- 12月の累計（12/1〜12/1）: 455分（含まれる 3,000分の 15%）
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-11-30 11:40 JST https://x.com/cyber_forecast/status/2127231258623389812
-  > 【更新情報】
-  > 米国時間2026年11月27日、GoogleからChromeOSのセキュリティアップデート情報が公開されました（バージョン名:150.0.7871.290）。
-  > 更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/eykypm7xUC
-  - リンク: https://chromereleases.googleblog.com/2026/11/long-term-support-channel-update-for_01009121915.html
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
