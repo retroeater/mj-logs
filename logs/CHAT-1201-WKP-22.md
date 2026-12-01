@@ -95,6 +95,25 @@ Chat-Ref: CHAT-1201-WKP-22
 - `python3 -m unittest discover -s scripts/tests` → OK
 - 作業ブランチの push（dfb40a641）で check-assets.yml の run 46653024163 が success（ジョブ check の全ステップ success。「ガイド文書のサイズを確認」を含む）
 
+### マージ
+
+- push 直前に再 fetch（cloudflare に新しいコミット無し、取り込みは不要）、テスト `OK`、`git merge-base --is-ancestor origin/cloudflare HEAD` 真
+- `git push origin work/1201-wkp:cloudflare` → `21e9d872a..76726321b`
+- docs だけの変更なので、サブエージェントの差分レビューは行っていない（docs/notes/self-review.md「対象」）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1201-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-WKP-22.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-wkp
+- 確認用URL: なし
+- マージ: 済（76726321b）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
