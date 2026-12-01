@@ -57,6 +57,37 @@ URL 検査の月次の取得の1回目を、12/1 の月次の運行（Search Con
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは全ブランチに無し。`SEO` は最初の指示ではないため識別子の重複確認は対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠け無し
 - 作業ブランチ: `work/1201-seo` はローカル・リモートとも無く、`git checkout -b work/1201-seo origin/cloudflare` で作成
 - 0. 「指示」欄の末尾は指示文の最後の行と一致
+- 0. (1) 確認時刻 2026-12-01 11:10 JST（10:00 以降）。(2) run-monthly #11（ID 46468363464、2026-11-30T17:00:26Z 起動、workflow_dispatch）は completed / success。(3) fetch-gsc の run は走っていない（直近は #25 schedule 2026-11-30T02:17Z の success。in_progress・queued の fetch-gsc は無し）
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で `scripts/inspect_gsc_urls.py`・`.github/workflows/fetch-gsc.yml` を変えているものは無し
+- `--plan` は `scripts/inspect_gsc_urls.py` で認証（`_authorized_session()`）より前に return することをコードで確認してから (a) を起動
+- (a) fetch-gsc #26（ID 46559191561、2026-12-01T02:11:39Z、ref cloudflare・`task=inspect-monthly`・`inspect_plan=true`・`commit=false`）: success。「--plan のためAPIは呼ばない」の行あり。内訳:
+  - サイトマップの URL 2639件 / 対象 2639件 / 今回 1900件（上限 1900）。出力先 docs/gsc/inspect/2026-12-01.csv
+  - 順位1 新しい URL（前回の結果が無い）: 候補 239 / 今回 239
+  - 順位2 前回が登録済みでない: 候補 1510 / 今回 1361
+  - 順位3 登録済みで lastmod が前回の検査より後: 候補 574 / 今回 0
+  - 順位4 登録済み（検査の古い順）: 候補 316 / 今回 300（枠 最低 300）
+  - サイトマップ別: live 989, saikyo 498, title 337, wayhome 45, pages 24, mtsuku 7（exam は 0）
+  - SEO-25 の見込み（未登録 約1,516・更新 約84・見直し 300）との差: 新しい URL 239件が順位1に入った分、順位2 が 149件あふれ、順位3（更新）は候補 574件に対し 0件。順位2 の候補 1510 は見込みに近い。順位3 の候補 574 は見込みの約84 より大きい（11/12 以降の再生成で lastmod が進んだページが多いと見られる。未確認）
+- (b) fetch-gsc #27（ID 46559361625、2026-12-01T02:12:59Z、ref cloudflare・`task=inspect-monthly`・`commit=true`）を起動
+- #680 の材料（(b) を待たずに取れるため、待つ間に集計。手順2のまとめの md には入れていない）。出典: `docs/gsc/2026-11-01/20261002-20261029/` と `docs/gsc/2026-12-01/20261101-20261128/` の page.csv・query-page.csv
+  - ページ別（クリック / 表示回数 / 平均掲載順位）
+
+    | ページ | 11/1 export（10/2〜10/29） | 12/1 export（11/1〜11/28） |
+    |---|---|---|
+    | `/title/nihon-series/` | 行なし | 3 / 79 / 8.48 |
+    | `/title/joryu-nihon-series/` | 6 / 227 / 7.37 | 15 / 248 / 6.62 |
+
+  - 「日本シリーズ」を含むクエリの入口2ページへの着地（表示回数。クリックは注記）
+
+    | クエリ | 11/1: nihon-series | 11/1: joryu | 12/1: nihon-series | 12/1: joryu |
+    |---|---|---|---|---|
+    | 麻雀日本シリーズ | 0 | 48 | 28 | 12 |
+    | 麻雀 日本シリーズ | 0 | 13 | 9 | 4 |
+    | 麻雀日本シリーズ 歴代 | 0 | 17 | 3（クリック1） | 3 |
+    | 日本シリーズ 麻雀 | 0 | 0 | 1 | 2 |
+    | 女流…日本シリーズ（4語形の計） | 0 | 7 | 0 | 24（クリック4） |
+
+  - 読み: 性別を含まない「麻雀日本シリーズ」系の表示は、11/1 の export では全部が女流の入口だったが、12/1 では男子の入口が多数になった（28:12、9:4）。女流の語を含むクエリは女流の入口に残る。クエリ別の行は Search Console の匿名化で欠けるため、件数は下限
 
 ## 報告
 
@@ -74,12 +105,12 @@ URL 検査の月次の取得の1回目を、12/1 の月次の運行（Search Con
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fdcd5822）: https://github.com/retroeater/mj-logs/tree/main/guide/fdcd5822
+ガイド文書（この版を写した時点の最新、mj 267606c8）: https://github.com/retroeater/mj-logs/tree/main/guide/267606c8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/77c0504c.md

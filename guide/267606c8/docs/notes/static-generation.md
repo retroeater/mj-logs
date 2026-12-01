@@ -475,7 +475,7 @@ Google の API（`lib/sheets.py`・`lib/gcal.py`・`lib/sheets_write.py`・`sync
 
 - `build_station_list.py` — 「ログ」の駅の一覧 `data/stations_n02.json` を国土数値情報（鉄道 N02・行政区域 N03）から作る（手動、年1〜数回。#367・#639、docs/notes/log-stations.md）
 - `build_wayhome_ogp.py` — 「帰り道」一覧ページのOGP画像`img/ogp/wayhome/index-<最新話の公開日 YYYYMMDD>.jpg`（1200×630、JPEG品質88）を書き出す（#339。週次の再生成〈`regenerate-page.yml`〉が作り直す、#340）。必要なのはPillowだけ（文字を描かないためフォントは要らない）。最新4本のサムネイルを2×2に並べ、切り抜かずに収める（全体が16:9なので高さが先に埋まり、左右の余りは`--mj-v-bg`=#121212のまま。サムネイル同士の区切りは8px）。実行のたびに作り直すが、最新4本が同じなら同じ名前・同じJPEGになり差分は出ない。ほかの`index*.jpg`は削除する。最新話と同じ公開日の回が2本以上なら名前に連番を付け（`index-<日付>-N.jpg`）、同じ名前で中身が変わる場合は上書きせず今のファイルを残す。生成したJPEGもコミットする。個別ページの og:image はYouTubeのサムネイルのまま。**ページ別のOGP画像は `img/ogp/<区分>/` 以下に置く。共通の `img/ogp.png` は動かさない。** 新しい回を足したときの手順は`docs/notes/video-wayhome.md`「新しい回を追加する手順」
-- `check_wayhome.py` — 「帰り道」の取り込みの知らせ（新しい回・YouTube の情報が無い回・見られなくなった回・決勝動画IDが空の回）を組み立てる（#194、週次の再生成が呼び、常設 issue「帰り道の新しい回」にコメントする）。判定は `lib/wayhome_intake.py`。手順は`docs/notes/video-wayhome.md`「新しい回を追加する手順」
+- `check_wayhome.py` — 「帰り道」の取り込みの知らせ（新しい回・YouTube の情報が無い回・見られなくなった回）を組み立てる（#194、毎朝の運行〈`--scope daily`、新しい回〉と週次の再生成〈`--scope weekly`、残りの2種類〉が呼び、常設 issue「帰り道の新しい回」にコメントする。前回の状態の注記は両方で共有）。判定は `lib/wayhome_intake.py`。手順は`docs/notes/video-wayhome.md`「新しい回を追加する手順」
 
 ### #7 の期待値
 
