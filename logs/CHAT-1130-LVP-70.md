@@ -120,7 +120,7 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1201-LVP-72
 - ブランチ: work/1130-lvp-690
 - ログ: https://github.com/retroeater/mj/blob/work/1130-lvp-690/docs/logs/CHAT-1130-LVP-70.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-lvp-690
@@ -136,12 +136,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1cbdce8c）: https://github.com/retroeater/mj-logs/tree/main/guide/1cbdce8c
+ガイド文書（この版を写した時点の最新、mj 040ca336）: https://github.com/retroeater/mj-logs/tree/main/guide/040ca336
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3f9ebd3e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
