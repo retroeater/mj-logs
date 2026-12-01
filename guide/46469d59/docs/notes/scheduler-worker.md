@@ -47,15 +47,15 @@ Worker は「`event` が `workflow_dispatch` で、`display_title` が `[schedul
 run-name: ${{ inputs.scheduled && '[scheduled] <ワークフローの name>' || '' }}
 ```
 
-- `scheduled` が偽・`schedule` の契機では空になり、GitHub の既定の題になる（公式の文書: run-name が空なら契機ごとの既定の題）
+- `scheduled` が偽なら空になり、GitHub の既定の題になる（公式の文書: run-name が空なら契機ごとの既定の題）
 - `inputs.scheduled` は真偽のまま、`github.event.inputs.scheduled` は文字列になる（公式の文書の `inputs` コンテキストの注記）。シェルでは `env` に `${{ inputs.scheduled }}` を渡し `"true"` と比べる
 - `display_title` は mj-logs の `actions/status.md` には書かれない（`scripts/actions_status.py` は題を書かない）
-- Worker から起動するワークフローを足すときは、入力 `scheduled`・`run-name`・「`schedule` か `scheduled` が真」の判定の3つを足す。`workflow_dispatch` の入力の上限は 25 個（公式の文書）
+- Worker から起動するワークフローを足すときは、入力 `scheduled`・`run-name`・「`scheduled` が真」の判定の3つを足す。`workflow_dispatch` の入力の上限は 25 個（公式の文書）
 
 ## 保険の予約実行のゲート（update-live-channel）
 
 **2026-11-01 に外した（#564 の段④、CHAT-1101-WKP-05）。** update-live-channel の保険の予約実行（`schedule`、06:43 JST）と一緒に、当日の予約の起動が成功済みなら保険の実行を止めるゲート（ジョブ `update` のステップ「実行するかどうかを決める」の API の照会と、そのための `actions: read`）を消した。
-毎日・週次の本の保険の `schedule` も同時に外したので、Worker からの起動が抜けた日は、埋め合わせ（上の「動き」の 1.「起動」）と朝の確かめ（同じく 3.）の #506 の通知で気づいて手で動かす。月次の2本（fetch-gsc・fetch-redirect-counts）の `schedule` は 2026-12-01 の run-monthly の成功まで残す。
+毎日・週次の本の保険の `schedule` も同時に外したので、Worker からの起動が抜けた日は、埋め合わせ（上の「動き」の 1.「起動」）と朝の確かめ（同じく 3.）の #506 の通知で気づいて手で動かす。月次の2本（fetch-gsc・fetch-redirect-counts）の `schedule` と、JST で1日の回だけ動かすゲートも 2026-12-01 に外した（#564）。
 
 Worker ごと止まったとき（Workers の Spend limits の上限に達したときなど）は、起動・埋め合わせ・朝の確かめのどれも動かず #506 にも書かれない。止まる範囲と再開の手順は `docs/notes/cloudflare.md`「Workers の Spend limits」。
 
