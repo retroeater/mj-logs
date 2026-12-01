@@ -56,28 +56,72 @@ CHAT-1201-PRP-35 は、AI 検索の変更（PRP-29 の当て直し・ローマ�
 
 ## 経過
 
+### 0. 着手前の確認（2026-12-01 09:43 JST）
+
+- 「指示」欄の末尾は指示文の最後の行と一致（貼られた指示文は冒頭の雛形の行の改行が詰まって1段落になっていたので、そのまま写した。雛形の行〈Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・片付け〉はそろっている）。同じ Chat-Ref のコミットは無い。#641・#654 は open
+- PRP-35 のログの状態は「判断待ち（本番の AI 検索の残りの枠が8問で10問に足りず、マージの前で止まった）」で、変更は origin/work/1201-prp-ask（e65c3365d）にある。ローカルの作業ブランチも同じ。PRP-35 のログの状態に「 / 続き: CHAT-1201-PRP-36」を足し、このログと同じコミット（26d81c20b）で push
+
+### 1. 取り込みとマージの前の確かめ
+
+- `git merge origin/cloudflare`（55723e960）: 衝突なし（cloudflare 側は CHAT-1201-WHD-01 の帰り道の検知の変更）
+- 取り込んだ後の版で PRP-35 のマージの前の条件を確かめ直した
+
+| 条件 | 結果 |
+|---|---|
+| 変わるファイル（cloudflare との差分） | `assets/nav.js`・`assets/top_ask.js`・`scripts/generate_ask_data.py`・`generate_ask_data_saikyo.py`・`scripts/tests/test_ask_data.py`・`test_top_page.py`・`workers/ask/src/ask.mjs`・`query.mjs`・`workers/ask/test/page.test.mjs`・`workers/ask/data*.json` 5（`people` のローマ字だけ、ほかの値は cloudflare と同じ）・`docs/notes/ask-worker.md`・`docs/decisions/houou.md`・`pros.md`・`docs/logs/` 4。範囲の外は無い |
+| ページの生成物 | 差分0。pro/ の noindex の欠け 0（1,099ページ） |
+| テスト | `python3 -m unittest discover -s scripts/tests` 全件 OK・`node --test 'workers/ask/test/*.test.mjs'` 241件 OK |
+| ほかの未マージのブランチとの重なり | 1104-lgn-policy の `scripts/tests/test_top_page.py`（別の行。PRP-35 と同じ） |
+| 本番の残りの枠（`GET /api/ask/status`、09:44 JST） | `{"status":"open","remaining":8,"max":200}` → **優先の8問**（1・2・3・4・5・7・9・10番）で確かめる |
+
+### 2. マージ（09:44 JST）
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1201-prp-ask:cloudflare`。push の出力の範囲: **74107e1a2..55723e960**
+- 55723e960: Workers Builds: mj success・**mj-ask success**（09:46 JST までに）。`regenerate-page.yml`（run 46547715561）success・差分なし（コミットなし）。公開対象の検査 success
+
+### 3. 本番の AI 検索の8問（09:46〜09:48 JST、ビルドの後）
+
+送り方: `POST https://ryoei.pro/api/ask`、本文は PRP-29 の画面と同じ `{"question", "contest": "all", "context", "player"}`（個別ページは `player` に名前の見出しの名前、houou/ は `context: "houou"`、top/ は `context: null`）。`Origin: https://ryoei.pro`・UA に mj-internal。8秒おき。429 は無かった。番号は PRP-35 の表の番号（6番・8番は決定のとおり外した）。
+
+| # | ページ・送った値 | 質問 | 答え（全文） | カード | 判定 |
+|---|---|---|---|---|---|
+| 1 | `/pro/sho.shiratori.23/`・player 白鳥翔 | これまでの成績は？ | 【鳳凰戦】白鳥翔さんは鳳凰戦に23期出場しています。直近の第41期はA1リーグで1位、結果は決定戦です。第41期・第42期の鳳凰位です。 【WRCリーグ】白鳥翔さんはWRCリーグに2期出場しています。直近の第6期は予選で22位、結果は通過です。 【WRC-Rリーグ】白鳥翔さんのWRC-Rリーグの予選の成績の記録はありませんが、WRC-Rリーグ決勝の第7期に2位の記録があります。 【麻雀最強戦】白鳥翔さんは麻雀最強戦に12回出場しています。直近の2026年度はザ・リベンジ～文豪合戦のベスト8 A卓で4位、結果は敗退です。最強位は0回、ファイナルは1回です。直近は2026年度の団体対抗スペシャル合戦でベスト8 A卓の3位で敗退しています。（注: 【鳳凰戦】成績の「鳳凰位」の期は、鳳凰位として迎えた期で、リーグ戦には出ていません） | 白鳥翔（鳳凰戦）・白鳥翔（WRC）・白鳥翔（WRC-R）・白鳥翔（最強戦） | 通る（白鳥翔について4大会。最初の文はプログラム） |
+| 2 | `/pro/shin.kobari.28/`・player こばりしん | これまでの成績は？ | 【鳳凰戦】こばりしんさんは鳳凰戦に27期出場しています。直近の第43期前期はE2リーグで23位、結果は残留です。第34期後期、第37期後期、第42期後期には昇級しています。一方で、第31期前期、第33期後期、第35期前期などでは降級を経験しています。 | こばりしん（鳳凰戦） | 通る（こばりしんについて答えた。昇級・降級の期はデータと同じ） |
+| 3 | `/pro/sho.shiratori.23/`・player 白鳥翔 | 佐々木寿人の成績は？ | 【鳳凰戦】佐々木寿人さんは鳳凰戦に25期出場しています。直近の第42期はA1リーグで3位、結果は決定戦です。第37期・第38期・第40期の鳳凰位です。 【WRCリーグ】佐々木寿人さんのWRCリーグの予選の成績の記録はありませんが、WRCリーグ決勝の第10期に4位の記録があります。 【麻雀最強戦】佐々木寿人さんは麻雀最強戦に16回出場しています。直近の2026年度は麻雀一揆のベスト8 A卓で3位、結果は敗退です。麻雀最強戦には16年度出場で、対局数は38回、ファイナルトーナメントに5回進んでいます。最強位の経験はありません。（注: 【鳳凰戦】成績の「鳳凰位」の期は、鳳凰位として迎えた期で、リーグ戦には出ていません） | 佐々木寿人（鳳凰戦）・佐々木寿人（WRC）・佐々木寿人（最強戦） | 通る（白鳥翔は出ない） |
+| 4 | `/pro/hisato.sasaki.22/`・player 佐々木寿人 | 現鳳凰位は？ | 【鳳凰戦】現鳳凰位は白鳥翔さんです。鳳凰戦の第42期で鳳凰位になっています。 | 白鳥翔（鳳凰戦） | 通る（データの最新の決勝 第42期の1位は白鳥翔） |
+| 5 | `/houou/`・context houou | 23期生の鳳凰位は？ | 23期生で鳳凰位になったのは、吉田直さん（第35期）と白鳥翔さん（第41期・第42期）の2人です。（注: 入会期が分かるのは在籍中の選手だけです） | 吉田直（鳳凰戦）・白鳥翔（鳳凰戦） | 通る（データ: 23期の優勝者は 第35期 吉田直・第41期と第42期 白鳥翔） |
+| 7 | `/top/`・context null | Sho Shiratoriの成績は？ | lead: 【鳳凰戦】「Sho Shiratori」を白鳥翔として答えます 【WRCリーグ】「Sho Shiratori」を白鳥翔として答えます 【麻雀最強戦】「Sho Shiratori」を白鳥翔として答えます / 【鳳凰戦】白鳥翔さんは鳳凰戦に23期出場しています。直近の第41期はA1リーグで1位、結果は決定戦です。第41期・第42期の鳳凰位です。 【WRCリーグ】白鳥翔さんはWRCリーグに2期出場しています。直近の第6期は予選で22位、結果は通過です。 【WRC-Rリーグ】白鳥翔さんのWRC-Rリーグの予選の成績の記録はありませんが、WRC-Rリーグ決勝の第7期に2位の記録があります。 【麻雀最強戦】白鳥翔さんは麻雀最強戦に12回出場しています。直近の2026年度はザ・リベンジ～文豪合戦のベスト8 A卓で4位、結果は敗退です。（注: 【鳳凰戦】成績の「鳳凰位」の期は、鳳凰位として迎えた期で、リーグ戦には出ていません） | 白鳥翔（鳳凰戦）・白鳥翔（WRC）・白鳥翔（WRC-R）・白鳥翔（最強戦） | 通る（冒頭に読み方の文、白鳥翔） |
+| 9 | `/top/`・context null | Tetsuya Fujimotoの成績は？ | 【鳳凰戦】「Tetsuya Fujimoto」に当たる選手は2人います: 藤本哲也、藤本鉄也。名前を足して、もう一度聞いてください。 【WRCリーグ】「Tetsuya Fujimoto」に当たる選手は2人います: 藤本哲也、藤本鉄也。名前を足して、もう一度聞いてください。 【WRC-Rリーグ】「Tetsuya Fujimoto」に当たる選手は2人います: 藤本哲也、藤本鉄也。名前を足して、もう一度聞いてください。 【麻雀最強戦】「Tetsuya Fujimoto」に当たる選手は2人います: 藤本哲也、藤本鉄也。名前を足して、もう一度聞いてください。 | 藤本哲也（鳳凰戦）・藤本鉄也（鳳凰戦）・藤本哲也（WRC）・藤本鉄也（WRC）・藤本哲也（WRC-R）・藤本鉄也（WRC-R）・藤本哲也（最強戦） | 通る（4欄とも2人の候補。どの欄も1人に決めていない。最強戦のカードは記録のある藤本哲也だけ） |
+| 10 | `/top/`・context null | Shin Kobariの成績は？ | lead: 【鳳凰戦】「Shin Kobari」をこばりしんとして答えます / 【鳳凰戦】こばりしんさんは鳳凰戦に27期出場しています。直近の第43期前期はE2リーグで23位、結果は残留です。昇級は第34期後期、第37期後期、第42期後期でした。降級は第31期前期、第33期後期、第35期前期、第36期後期、第38期後期、第41期前期の期にあります。 | こばりしん（鳳凰戦） | 通る（鳳凰戦だけ、冒頭に読み方の文。ほかの大会の欄・関係の無い候補なし） |
+
+- 8問すべて通った。外れなし
+- 気づいたこと（外れの条件ではない）: 1番の最強戦の欄に「直近」の文が2つある（2026年度に2つの対局〈ザ・リベンジ～文豪合戦・団体対抗スペシャル合戦〉があり、どちらもデータのとおり）。2番・10番は聞いていない降級の期まで並べた
+- 本番への要求: `GET /api/ask/status` 1件・質問8件（上限20件の内、1分に10件以下）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了（マージ済み）
 - ブランチ: work/1201-prp-ask
 - ログ: https://github.com/retroeater/mj/blob/work/1201-prp-ask/docs/logs/CHAT-1201-PRP-36.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-prp-ask
-- 確認用URL: なし
-- マージ: 未
-- issue: #641・#654
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 比較URL: https://github.com/retroeater/mj/compare/74107e1a2...55723e960
+- 確認用URL: なし（本番で確かめた）
+- マージ: 済（74107e1a2..55723e960。AI 検索の変更〈PRP-29 の当て直し・ローマ字の同名の直し・例文「例：これまでの成績は？」〉。pro/ は noindex のまま）
+- issue: #641・#654（結果をコメント）
+- 判断が必要なこと: なし（本番の AI 検索は、残りの枠が8問だったので優先の8問を聞き、**8問すべて通った・外れなし**。聞かなかった6番・8番は決定のとおり）
+- 未確認の項目:
+  - 6番（`/houou/` の「現鳳凰位は？」）・8番（「Shiratori Shoの成績は？」）は決定のとおり聞いていない（8番の順は検査、6番の事実は4番で確かめた）
+  - pro/ の個別ページの画面からの要求（例文と player）は、本番の pro/ が未公開のため、画面では確かめていない（PRP-29 のプレビューで確かめた形と同じ本文を送った）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 74107e1a）: https://github.com/retroeater/mj-logs/tree/main/guide/74107e1a
+ガイド文書（この版を写した時点の最新、mj 1cbdce8c）: https://github.com/retroeater/mj-logs/tree/main/guide/1cbdce8c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3f9ebd3e.md
