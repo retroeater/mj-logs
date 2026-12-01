@@ -82,15 +82,46 @@ RSC 系列のこのチャット（2026-11-13〜12-01。CHAT-1115-RSC-30〜CHAT-1
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミットは無い（全ブランチの `git log --grep`）。RSC は続きの系列で重複ではない。ドキュメントのみで 0章ゲートの対象外。指示が state を前提にする issue（#676 open・#686 closed・#630 open・#628 open）は REST で前提のとおり。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない。0 の「指示」欄の末尾は指示文の最後の行と一致。ガイド文に規則を足す指示ではない（表もある）
+- 作業ブランチ: `work/1201-rsc-retro` はローカル・リモートとも無く、origin/cloudflare（1cbdce8c8）から作った
+- 未マージの work/ ブランチ 13本のうち、docs/decisions/operations.md を変えるもの、件名に候補・採否・morning を含むものは無かった
+- 手順1（issue）: REST の検索（`is:issue` で「候補タブ」「採否」「R_候補」「状態 候補」「morning 候補」「朝の報告 候補」、クローズ済みを含む）で同じ論点の issue は無かった。#676 のコメントにも採否待ちを知らせる案は無い。案のとおり #700「候補タブ（R_候補）の採否待ちの行を朝の報告に出す」を起票した。ラベルは #666 にそろえて「対象: saikyo」と、知らせる仕組みなので「分野: 自動化」
+- 手順2（operations.md）:
+  - 直近の RSC の振り返りは「2026-11-13（CHAT-1113-RSC-29）」。それより新しい RSC の振り返りの節は無い。末尾の節は「2026-12-01（CHAT-1201-MCK-43）」
+  - 使われている約束の記号（`  - (x)` の形で始まる行から集めた）: (a)・(a-6)・(a-7)・(aa)〜(as)・(b)・(b-3)〜(b-5)・(c)・(d)・(f)・(g)・(h)・(i)・(j)・(k)・(n)〜(z)。次の (at)・(au)・(av) を振った
+  - 実物での確かめ:
+    - 対局日（C）の Opus の実行: research-candidates.yml の 2026-11-12〜14 の実行 51件のジョブのログを読んだ。kind C・claude-opus-5-5・dry-run でない実行は 19件（43338663748〜43344151292、11-13 00:38〜01:20 UTC）で、19件すべて failure、すべて「止めた: 費用の上限…に届く見込み」で止まっていた（最後の1件は上限 $4.0795 の指定）。ほかに dry-run の2件（success）。run 43338663748 は5期分の結果の行（第36・34・32・31・30期鳳凰戦）を出し、実額 $4.1397 で止まった。前提のとおり
+    - 11/13（UTC）の $120.78 と内訳（research-candidates $65.3851・oneoff-news-read $47.2512・oneoff-text-audit $8.1300）は CHAT-1123-RSC-35 のログの表のとおり。上限 約 $75 は docs/decisions/automation.md の CHAT-1113-RSC-14 の節のとおり
+    - RSC-36 の試しの $0.0148 は CHAT-1123-RSC-36 のログのとおり
+    - 2026-10-10 の決定は docs/notes/live-channel-write.md の 8行目にある
+  - 指示との違い: CHAT-1123-RSC-35 のログはまだあるが、続き先が完了で 12-14 ごろの週次の片付けで消える見込み（CHAT-1201-RSC-37 のログ）。docs がログを名指しするときは SHA を固定した permalink にする規則（docs/notes/branch-operations.md「作業ログの寿命」）に合わせて permalink で書き、あわせて内訳の3つも1行で書いた
+  - チャット側の操作（カレンダー・問いの出し方・つないだことの伝え方など）は Code から確かめられないので、前提のまま書いた
+- 手順3: 決定（平野さんが記録を決めた2行）と、チャット側の案（振り返りの中身・層・約束。「平野さんが個別に承認したものではない」と明記）が分かれていることを差分で確かめた。差分は docs/decisions/operations.md とこのログだけ
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1201-rsc-retro
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-RSC-38.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-rsc-retro
+- 確認用URL: なし
+- マージ: 済（6ac59f0e6。ドキュメントのみ。fast-forward）
+- issue: #700（起票）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1cbdce8c）: https://github.com/retroeater/mj-logs/tree/main/guide/1cbdce8c
+ガイド文書（この版を写した時点の最新、mj 8ee10b05）: https://github.com/retroeater/mj-logs/tree/main/guide/8ee10b05
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3f9ebd3e.md
