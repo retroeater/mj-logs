@@ -56,28 +56,72 @@ pro/ の個別ページの例文「これまでの成績は？」で、最強戦
 - 0章: `GET https://ryoei.pro/api/ask/status`（UA `mj-internal aic-56-check`、2026-12-01 23:34 UTC = 12-02 08:34 JST）→ `{"status":"open","remaining":10,"max":200}`。残り10問で5問以上
 - 同じ Chat-Ref のコミット0件。origin/work/1201-aic・ローカルとも無し → `git checkout -b work/1201-aic origin/cloudflare`（c1295eb3c）
 
+- #654: open（`gh api repos/retroeater/mj/issues/654`）。未マージの work/ ブランチで `workers/ask/` を変えているものは無い（`git diff --name-only origin/cloudflare...<branch>`、work/1101-prp-pub を含む）
+- 要求の形: `assets/top_ask.js` の `ask()`（199〜207行）は本文 `{question, contest, context, player}` を送り、`player` は個別ページのときだけ（`root.dataset.player`）。CHAT-1201-PRP-36 のログの送り方（`{"question","contest":"all","context","player"}`、個別ページは `player` に名前、top/ は `context: null`）と同じ。Worker は `pagePlayer()`（ask.mjs 992行）で名簿に当て、`crossAsk()`（1178行）が問いに名前が無いときだけ使う
+
+### 手順1: 再現（本番、`Origin: https://ryoei.pro`、UA `mj-internal aic-56-check`、2問）
+
+| 時刻（UTC） | 要求の本文 | HTTP |
+|---|---|---|
+| 2026-12-01 23:36:27 | `{"question":"これまでの成績は？","contest":"all","context":null,"player":"白鳥翔"}`（pro/ の個別ページと同じ形） | 200 |
+| 2026-12-01 23:36:41 | `{"question":"白鳥翔の成績は？","contest":"all","context":null}`（名前を問いに書く横断） | 200 |
+
+1問目の答え（全文）:
+
+```
+【鳳凰戦】白鳥翔さんは鳳凰戦に23期出場しています。直近の第41期はA1リーグで1位、結果は決定戦です。第41期・第42期の鳳凰位です。
+【WRCリーグ】白鳥翔さんはWRCリーグに2期出場しています。直近の第6期は予選で22位、結果は通過です。
+【WRC-Rリーグ】白鳥翔さんのWRC-Rリーグの予選の成績の記録はありませんが、WRC-Rリーグ決勝の第7期に2位の記録があります。
+【麻雀最強戦】白鳥翔さんは麻雀最強戦に12回出場しています。直近の2026年度はザ・リベンジ～文豪合戦のベスト8 A卓で4位、結果は敗退です。
+```
+
+2問目の答え（全文）:
+
+```
+【鳳凰戦】白鳥翔さんは鳳凰戦に23期出場しています。直近の第41期はA1リーグで1位、結果は決定戦です。第41期・第42期の鳳凰位です。
+【WRCリーグ】白鳥翔さんはWRCリーグに2期出場しています。直近の第6期は予選で22位、結果は通過です。
+【WRC-Rリーグ】白鳥翔さんのWRC-Rリーグの予選の成績の記録はありませんが、WRC-Rリーグ決勝の第7期に2位の記録があります。
+【麻雀最強戦】白鳥翔さんは麻雀最強戦に12回出場しています。直近の2026年度はザ・リベンジ～文豪合戦のベスト8 A卓で4位、結果は敗退です。
+```
+
+**再現しなかった。** どちらの形でも最強戦の欄はプログラムの最初の文（`playerLead()`、ask.mjs 541行）だけで、同じ中身は2回出ていない。Claude の続ける文が空だったか、`playerAnswer()`（590行）で落ちたかは、Workers Logs の `playerTextDropped` で分かるが、セッションからは見られない。止まる条件「手順1で再現しない」に当たったので、直し・マージ・本番の確かめ（3問）は行っていない。本番の要求はこの指示で2問使った（残りは 10 − 2 = 8 問の見込み）。
+
+### 原因の見立て（コードから。本番では確かめられていない）
+
+最強戦の player の答えは `playerAnswer()` が「プログラムの最初の文＋Claude の続ける文」をつなぐ。続ける文は `playerTextProblems()`（566行）で確かめ、合わなければ落とす。手元で、白鳥翔の最強戦の結果（`runQuery(data-saikyo.json, player 白鳥翔)`）に対して、平野さんが見た文と、CHAT-1201-PRP-36 のログの1番の答えの続ける文を確かめると、**どちらも問題なし（`[]`）で落ちない**:
+
+| 続ける文 | `playerTextProblems()` | 最初の文と重なる中身 | 落ちない理由 |
+|---|---|---|---|
+| 麻雀最強戦には12年度・24対局に出場し、直近の2026年度はザ・リベンジ～文豪合戦でベスト8 A卓の4位で敗退しました。（2026-12-01、平野さん） | `[]` | 出場の数（12年度＝出場数 12回）、直近の年度の卓と結果 | 出場の数は `SAIKYO_TIMES`（`/[0-9]+回出場|出場数/`）だけを見ていて「12年度」「24対局に出場」に当たらない。年度は `YEAR_IN_TEXT`（4桁）で「2026年度」がデータにあるので通る。「直近」の繰り返しは見ていない |
+| 最強位は0回、ファイナルは1回です。直近は2026年度の団体対抗スペシャル合戦でベスト8 A卓の3位で敗退しています。（CHAT-1201-PRP-36 の1番） | `[]` | 「直近」の年度の結果（最初の文の直近〈ザ・リベンジ～文豪合戦 4位〉と別の 2026年度の卓を「直近」と書き、食い違う） | 同上（「直近」を見ていない。2026年度の卓が2つある） |
+
+つまり、Claude が `PLAYER_FOLLOW_LINE`（516行。「出場の数・直近の期の結果は書かない」）に従わずに言い直したとき、後処理に止める形が無い。出るかどうかは Claude の出力しだいで、今日の2問では出なかった。直すなら、`playerTextProblems()` に「直近」と、最強戦の1〜3桁の「N年度」（出場の年度の数）を足して落とす形（指示の言葉を足すより、プログラムで確かめる形。docs/notes/ask-worker.md「運用の学び」2026-11-09 の1項目め）が候補。
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
+- 状態: 判断待ち
+- ブランチ: work/1201-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-AIC-56.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-aic
+- 確認用URL: なし（src を変えていない）
+- マージ: 成果物（src・テスト）は未（止まる条件「手順1で再現しない」に当たった）。ログと docs/decisions/operations.md だけを docs のみとして cloudflare へ入れた（続きの指示が作業ブランチを origin/cloudflare から作れるように）
+- issue: #654（open。止まったことをコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7329582447 ）
 - 判断が必要なこと:
+  - 本番の2問（pro/ の形の「これまでの成績は？」＋player 白鳥翔、横断の「白鳥翔の成績は？」）で再現しなかった（答えの全文は `## 経過`）。ただし、平野さんが見た続ける文と CHAT-1201-PRP-36 の1番の続ける文は、どちらも今の `playerTextProblems()` を通り落ちないことを手元で確かめた（`## 経過`「原因の見立て」）。再現を待たずに、後処理で「直近」と最強戦の「N年度」（出場の年度の数）を見て落とす直しを入れるか、Workers Logs で出方を見てから決めるか
+  - 手順3（CHAT-1123-AIC-54 のログを完了に直す、持ち越しの一覧を正としてこのログに移す、#654 への結果、ask-worker.md・decisions への記録）は、止まったので行っていない。持ち越しの3行は「未確認の項目」に写した（CHAT-1123-AIC-54 のログはまだ判断待ちで、どちらを正とするかは続きの指示で決める）
 - 未確認の項目:
-- エラー:
+  - 持ち越しの一覧（週次の書き出しで実際に聞かれたら直す候補。2週続けて聞かれなければ一覧から外し、#654 にコメントで残す）: (a) context の大会と違う大会の期を聞かれたとき（例: WRC-R の context で「40期後期のリーグ」、2026-11-16。11/23〜29 は聞かれていない） (b) 名字だけの問いで、大会ごとに別の人の答えや候補が1つの答えに混ざる（例「清水」「太田」、2026-11-29） (c) 答えに内部の言葉「一覧」が出る（例「森下」の「得点269.7は一覧の中で最も高い値」、2026-11-23）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 76726321）: https://github.com/retroeater/mj-logs/tree/main/guide/76726321
+ガイド文書（この版を写した時点の最新、mj 88d1509b）: https://github.com/retroeater/mj-logs/tree/main/guide/88d1509b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/76726321/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c1295eb3.md
