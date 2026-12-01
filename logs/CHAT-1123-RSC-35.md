@@ -267,14 +267,14 @@ Chat-Ref: CHAT-1123-RSC-35
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1123-RSC-36
+- 状態: 完了 / 続き: CHAT-1123-RSC-36
 - ブランチ: work/1123-rsc（cloudflare にマージ済み。ドキュメントのみ）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1123-RSC-35.md
 - 比較URL: なし（マージ済み）
 - 確認用URL: なし
 - マージ: 済み（ドキュメントのみ。範囲は「マージ」の行）
 - issue: #676（決定と5卓の照合の結果をコメント。Open のまま）
-- 判断が必要なこと（決めない。案だけ）:
+- 判断が必要なこと: なし（回答: CHAT-1123-RSC-36・CHAT-1201-RSC-37）
   1. キーを用途ごとに分けるか。今は1本のキー（`mj-dojo-guest`、Default のワークスペース）を、道場部ゲスト・X 投稿の変換・候補の調べもの・一度きりの作業（連盟ニュース・文字の点検）で共有している。名前が用途と合わず、Console で用途を見分けられない
      - 案A（推奨）: 一度きり・調べもの用のキーを分ける
        - 新しいワークスペース（例 `ryoei-pro-research`）に月の上限を付け、キー（例 `mj-research`）を作る
@@ -293,12 +293,12 @@ Chat-Ref: CHAT-1123-RSC-35
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 820ada9d）: https://github.com/retroeater/mj-logs/tree/main/guide/820ada9d
+ガイド文書（この版を写した時点の最新、mj 0eb4b216）: https://github.com/retroeater/mj-logs/tree/main/guide/0eb4b216
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/820ada9d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/820ada9d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/820ada9d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/820ada9d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/820ada9d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/820ada9d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a3916043.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3f9ebd3e.md
