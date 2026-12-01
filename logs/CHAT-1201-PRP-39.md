@@ -77,28 +77,96 @@ pro/ の公開と同時に、連盟プロの段位・性別を個別ページで
 
 ## 経過
 
+### 0. 着手前の確認（2026-12-01 11:48 JST）
+
+- 「指示」欄の末尾は指示文の最後の行と一致（貼られた指示文は冒頭の雛形の行の改行が詰まって1段落になっていたので、そのまま写した。雛形の行〈Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ〉はそろっている。「作業ブランチの片付け」の行は無い〈止まらずに書く〉）。同じ Chat-Ref のコミットは無い。PRP-38 の状態は判断待ち
+- コンテナが作り直されていて、ローカルに work/1101-prp-pub が無く、claude/vibrant-keller-2vjw4t にいた。リモートの work/1101-prp-pub（04d3c1a58）は cloudflare に未マージなので `git checkout -b work/1101-prp-pub origin/work/1101-prp-pub`
+- ログを先に push（db30c0cca）。#405 に他セッションの着手中のコメントは無く、着手中のコメントを書いた（issuecomment-7299032616）
+
+### 1. データ（段位・性別）
+
+- 出どころ: 連盟員名簿のスプレッドシート（`lib/meibo.py` の `SPREADSHEET_ID`）の「公開」シート、C 列が性別・E 列が段位（`SELECT A,B,C,D,E,F`、`fetch_members()` の `Member.gender`・`Member.rank`）。pro/ の生成は前から同じ関数で名簿を読んでいる（所属・入会期・誕生日）
+- この環境には Sheets の鍵が無いので、`generate_pro_pages.py` に値ごとの人数（名前は出さない）を出す `report_attributes()` を足し（2fbbeff94）、`regenerate-page.yml` の `pro_pages`・`check: true`（run 46564042998、書かない）で数えた
+
+| 項目 | 値ごとの人数（在籍者 1,098名） | 空欄 |
+|---|---|---|
+| 段位 | 初段 357・二段 222・三段 165・四段 160・五段 88・七段 39・六段 38・八段 17・九段 12 | 0 |
+| 性別 | 男 873・女 225 | 0 |
+
+- 段位の表記は漢数字の「〜段」で1種類ずつ（同じ意味の別の表記は無い）、性別は2種類。空欄は0%。止まる条件に当たらない
+- 個別ページを持つ人数 1,098（pro/ のディレクトリ 1,098・`pro/search.json` 1,098）と、名簿で引けた在籍者 1,098名が合う（生成は名簿・英字名で引けた人だけを個別ページにする）
+
+### 2. チップ（5bc436abe）
+
+- 0章ゲート: 未マージの work/ のうち `scripts/generate_pro_pages.py`・`assets/pro.js`・`style.css`・pro/ の検査を変えるものは無い（浅いクローンを取り直して確かめた）。cloudflare は46コミット先に進んでいたので取り込んだ（3dd5ef31f、衝突なし）
+- `generate_pro_pages.py`: `face_chips()` が誕生日の後に段位（「八段」→ `?rank=八段`）・性別（「男性」→ `?gender=男`）を足す。値が空なら出さない。トップの行 `top_row()` に `data-rank`・`data-gender`（表の列は足さない）
+- `assets/pro.js`: 切り口に `rank`・`gender`（`FILTER_FACETS`・1行の表示の名前「段位」「性別」）。シートのタブに無い切り口を `OUTSIDE_SHEET`（誕生日・段位・性別）にまとめ、1行の「解除」はこの3つを外す。値の確かめ `known()` は誕生日と同じく表の行の data で見る。性別の表示は「男性」「女性」
+- `style.css`: 3列の格子のまま（コメントだけ）。段位・性別は2段目に同じ幅で並ぶ
+- 構造化データ・description・`pro/search.json`・`workers/ask/` には足していない
+- 誕生日と同じ仕組みで出せたので、シートや表の作りは変えていない（行の data を2つ足しただけで、誕生日の `data-birthday` と同じ形）
+- 検査: `test_pro_pages.py` の `test_face_chips_rank_and_gender`（並び・空なら出さない・href）と `test_top_row` の data、`test_pro_filter.py` の `test_rank_and_gender_from_chips`（URL から読む・クエリの並び・行の絞り込み・1行の表示）。変更前のコードでは3件落ちる（FAILED failures=3）
+- 作り直し: `regenerate-page.yml` の `pro_pages`（check run 46564439376・本生成 run 46564557308、success）、コミット 53cec67f8。変わったのは pro/ の中だけ（個別ページ 1,098・トップ・`pro/plans.json`）。個別ページはチップの行に2つ足しただけ（3→5 が 1,071件、誕生日の無い 27件は 2→4）、トップは行の data だけ。ほかは道場部ゲストの予定の1行の移動（`plans.json` と2ページ。予定の元データの更新による）。pro/ の外の差分は無い
+
+### 3. プレビュー（Workers Builds: mj success、UA に mj-internal）
+
+| 確かめたこと | 結果 |
+|---|---|
+| `/pro/sho.shiratori.23/`・`/pro/yuumi.uotani.25/` のチップ（360px ライト・ダーク、400px、1024px ダーク） | 1段目「東京・N期・N/N生」、2段目「八段・男性」「八段・女性」。幅は 360px で 95px、400px 以上で 108px でどれも同じ。文字のはみ出し・横のはみ出しなし（最初の1枚だけ古い版が返ったので取り直した） |
+| 段位のチップを押した先 | `/pro/?rank=八段`、1行「段位: 八段」と「解除」、17人（データの八段 17名と同じ） |
+| 性別のチップを押した先 | `/pro/?gender=男`、873人（データと同じ） |
+| 「解除」 | クエリが消え、1,098人に戻る |
+
+### 4. 差分レビュー（新しい文脈のサブエージェント、1回）
+
+- must-fix なし。should-fix: 誕生日だけを書いていた文書（`docs/notes/pro-pages.md` のクエリの列挙と「解除」の文、`docs/new-page-checklist.md`「URL パラメータの規約」）と `generate_pro_pages.py` の切り口のコメント → 段位・性別を足した（26c704200）
+- nit（直していない）: 「解除」の DOM の動きの検査は無い（部品の検査だけ）／空白だけのセルは空白のチップになる（実データ0件）／性別が男・女以外になると「〜性」の表示になる（実データは2種類）
+- 確かめられたこと: 新しい値は属性・href で `esc`・`name_query` を通る／`rank`・`gender` は JSON-LD・description・search.json に入らない／生成物はチップと行の data だけ（予定の移動を除く）／テスト全件 OK
+
+### 5. 記録
+
+- docs/decisions/pros.md: 2026-10-30 の「段位・性別は出さない」の行に「→ 置き換え: 2026-12-01（CHAT-1201-PRP-39）」、PRP-39 の節に決定5つ（#405・載せる場所・L16 の決め直し・issue 10件の扱い・質問の経過）（aa262bff3）
+- #405: 新サイト送りをやめた（コメント issuecomment-7299169070、#296 の sub-issue から外した、ラベル「状況: 保留」→「状況: 対応中」）。#296 の本文の子 issue の表にも #405 の行があったので、その行を外した（表と sub-issue を食い違わせないため）
+- #641 の本文: L16 を「404 のまま」で [x]、「閉じる issue」の行を、公開のマージの日に閉じる（#13・#24・#82・#405）・題を直して残す（#238・#139）に書き換え、P1 の後に閉じる（#159・#23・#245・#22・#416）を P1 の行の後に足した
+- `docs/notes/pro-pages.md`: 個別ページの名前の面の説明にチップ5つ、「公開の日の手順」の7（L16 は 404 のまま）と8（issue の扱いは #641 の本文を参照）
+- PRP-38 のログの状態に「 / 続き: CHAT-1201-PRP-39」
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1101-prp-pub
 - ログ: https://github.com/retroeater/mj/blob/work/1101-prp-pub/docs/logs/CHAT-1201-PRP-39.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1101-prp-pub
-- 確認用URL: なし
-- マージ: 未
-- issue: #405・#641
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: プレビューあり（URL は最終報告）。この版の印: 個別ページの名前の面のチップが2段（段位・性別が2段目）
+- マージ: 未（公開のマージは告知動画の後に、別の指示で）
+- issue: #405（新サイト送りをやめ、状況: 対応中。閉じるのは公開のマージの日）・#641（本文を更新）・#296（本文の子 issue の表から #405 を外した）
+- 判断が必要なこと:
+  - 段位・性別のチップの見え方（下の表のページで）。チップは3列の格子のままで、段位・性別は2段目に同じ幅で並ぶ（Code が決めた並び: 所属・入会期・誕生日・段位・性別）
+  - 性別の表示は「男性」「女性」にした（名簿の値は「男」「女」。押した先の1行も「性別: 男性」）
+
+平野さんがプレビューで見るページと見どころ:
+
+| ページ | 見どころ |
+|---|---|
+| `/pro/sho.shiratori.23/` | 2段目に「八段」「男性」。押すとトップで同じ値に絞る |
+| `/pro/yuumi.uotani.25/` | 2段目に「八段」「女性」 |
+| 誕生日の無い選手（27名。例: トップで誕生日の空いた人） | 1段目が所属・入会期の2つ、2段目に段位・性別（空欄の段位・性別は今いない） |
+| `/pro/?rank=八段` | 1行「段位: 八段」と「解除」、17人 |
+| `/pro/?gender=女` | 1行「性別: 女性」と「解除」、225人 |
+
+- 未確認の項目:
+  - Safari・実機での見え方（Chromium で確かめた）
+  - 段位・性別のどちらかが空の選手の見え方（今の名簿にいない。検査で出さないことを確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9b6cbd72）: https://github.com/retroeater/mj-logs/tree/main/guide/9b6cbd72
+ガイド文書（この版を写した時点の最新、mj 040ca336）: https://github.com/retroeater/mj-logs/tree/main/guide/040ca336
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b6cbd72/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b6cbd72/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b6cbd72/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b6cbd72/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b6cbd72/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b6cbd72/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
