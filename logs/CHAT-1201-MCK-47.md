@@ -51,15 +51,99 @@ CHAT-1201-MCK-45 は `CF_ANALYTICS_TOKEN` で Web Analytics（RUM）が読めず
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾が指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致することを確かめた
+- 同じ Chat-Ref のコミット: `git log --all --grep=CHAT-1201-MCK-47` は0件。`XXX` の重複は対象外。0章ゲート: 未マージの work/ ブランチ（work/1201-mck-wa を除く）で `run-weekly.yml`・新しいテストのファイルを変えているものは無い。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- #653・#304 は Open。同じ論点の他セッションの着手中は無い
+- 作業ブランチ: リモートの work/1201-mck-wa（ea80814da）とローカルが一致。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なので `git merge origin/cloudflare` で取り込んだ（0329fe880）。docs/decisions/operations.md の末尾の追記どうし（MCK-45 の節と MCK-46 の節）が衝突し、両方を残して解いた。解いた後の該当箇所:
+
+> ## 2026-12-01（CHAT-1201-MCK-45）
+>
+> - #653 は作る。閾値は「直近7日（1週間）の訪問が0件」
+> - 通知は #304 へのコメント
+> - マージは、指示の止まる条件の①〜④をすべて満たしたら Code が行ってよい（今回は `CF_ANALYTICS_TOKEN` で Web Analytics〈RUM〉を読めず、作る前に止まった）
+> - 作業中の回答: なし
+>
+> ## 2026-12-01（CHAT-1201-MCK-46）
+>
+> - 予約（send_later・スケジュール済みタスク）の起動時刻は、…（略さず残した。docs/notes/chat-routines.md「期日とカレンダー」の行を置き換えた）
+> - 作業中の回答: なし
+
+- MCK-45 のログの状態を「中断（…） / 続き: CHAT-1201-MCK-47」にした
+- #653 の着手中のコメント: https://github.com/retroeater/mj/issues/653#issuecomment-7298560965
+
+### 1. 権限を足した後の確かめ（一時の job）
+
+- MCK-45 と同じ一時の job `probe` とスクリプト（a30a42dec の版）を戻して作業ブランチで手動実行した（run 46560707628、success）。ID の値は出していない
+  - `GET /accounts`: 成功・1件
+  - `viewer.accounts(filter: {accountTag})` の `rumPageloadEventsAdaptiveGroups`（直近7日、requestHost ごと）: **成功**。ryoei.pro は count 6,699・visits 2,322。ほかに workers.dev のプレビューの host が4件（visits 1〜3）→ 本体では `requestHost: "ryoei.pro"` で絞る
+  - settings の問い合わせは調べのスクリプトの書き間違い（括弧の不足）で Syntax Error。本体では使わない（7日の区間が通ることは上と本体の実行で確かめた）
+  - ゾーンの下（`viewer.zones`）は今も `unknown field`（MCK-45 と同じ）
+- 確かめた後、一時の job とスクリプトを消した（コミット「chore: remove temporary Web Analytics probe」）
+
+### 2. 作ったもの
+
+- `scripts/check_web_analytics.py`（新規）: `GET /accounts`（1件でなければ失敗）でアカウントの ID を引き、`rumPageloadEventsAdaptiveGroups` の `sum.visits` を ryoei.pro・直近7日（UTC、秒の端数を落とす）で取る。予約の起動（`--scheduled`）で0件のときだけ `--comment-out` に #304 へのコメントの本文（指示文の文案）を書く。手動実行の0件は数を出すだけ。GraphQL のエラー・HTTP の失敗・アカウントが返らないときは例外で終わる（0件と混ぜない）。`fetch_redirect_counts` の `API_BASE`・`TOKEN_ENV`・`_open_json`・`iso`・`make_post` を使い、写さなかった
+- `scripts/tests/test_check_web_analytics.py`（新規、10件）: 0件×予約→コメントを書く／行が無い×予約→0件としてコメント／0件×手動→書かない／1件以上×予約・手動→書かない／問い合わせの host・期間・ID／GraphQL のエラー→例外・書かない／HTTP の失敗→例外／アカウントが0件・2件・success false→例外／GraphQL でアカウントが返らない→例外／トークンが空→終了コード1
+- `.github/workflows/run-weekly.yml`: job `webanalytics` を足した（`needs` なしで `logs`・`youtube` と独立。権限 contents: read・issues: write、Secret `CF_ANALYTICS_TOKEN`、checkout は `persist-credentials: false`。スクリプトの出力を実行サマリに出し、`upsert-issue` の mode comment で #304 に書く。本文はスクリプトが書いたときだけ、`dry-run` は `!inputs.scheduled` で二重に止める）。冒頭のコメントの並びに1行足した
+- docs/notes/github-actions.md: 一覧の `run-weekly.yml` の行、「run-weekly.yml・run-monthly.yml」に `webanalytics` の項、「権限と Secret の渡し方」の表に1行
+- #304 の本文 (2) の子に1行足した: 「計測の停止は週次で検知する（#653。週次の運行 run-weekly の job `webanalytics` が、直近7日の訪問が0件なら #304 にコメントする。2026-12-01、CHAT-1201-MCK-47）」（ほかの行は変えていない。末尾の改行だけ落ちた）
+
+### 3. 確かめ
+
+- ① `python3 -m unittest discover -s scripts/tests`: Ran 2420 tests, OK（最後のコミット ce78b6cbe の上で）
+- ② 作業ブランチの手動実行（`scheduled` なし）:
+  - run 46561045822（直す前の版）: webanalytics success・`ryoei.pro の直近7日（2026-11-24T02:26:24Z〜2026-12-01T02:26:24Z UTC）の訪問: 2530`・upsert は「[dry-run] #304 に足すコメントが無い」。logs / cleanup success、youtube skipped
+  - run 46561418545（最後の版 ce78b6cbe）: webanalytics success・訪問 2324・同じく「[dry-run] #304 に足すコメントが無い」。logs / cleanup success、youtube skipped
+  - #304 の 02:20 UTC 以降のコメントは0件（本番の issue に書いていない）
+  - 訪問数が数分で 2,530 と 2,324 に揺れたのは、Cloudflare の抜き取り（adaptive）による推定値のためとみる（未検証）。0件かどうかの判定には効かない
+- ③ 0件で #304 へコメントする道筋と API の失敗で job が失敗する道筋は、テストの模擬で確かめた（上の10件）。本番の issue には書いていない
+- ④ 作業ブランチの差分（`git diff --stat origin/cloudflare...HEAD`）: `.github/workflows/run-weekly.yml`・`scripts/check_web_analytics.py`・`scripts/tests/test_check_web_analytics.py`・`docs/notes/github-actions.md`・`docs/decisions/operations.md`・`docs/logs/CHAT-1201-MCK-45.md`・`docs/logs/CHAT-1201-MCK-47.md` だけ
+- 修正前のコードでも通らないか: 新しいファイルなので対象外（今までは検知が無い）
+
+### 4. サブエージェントのレビュー（docs/notes/self-review.md）
+
+1回目（差分 `git diff origin/cloudflare...HEAD -- scripts .github docs/notes`、目的・決定・コード規約を渡した）: 要修正なし、提案4件。2回目（直しの差分だけ）: 要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 作業ブランチの手動実行で host・`GET /accounts`・7日の区間を実測で確かめる（提案） | 意図どおり（上の②で確かめ済み。訪問 2,530・2,324、#304 へのコメント0件） |
+| docs/notes/redirects.md「トークン」・docs/notes/cloudflare.md の API トークンの表・`fetch_redirect_counts.py` の docstring・`fetch-redirect-counts.yml` のコメントが「ゾーン ryoei.pro だけ」のまま（提案） | 見送り（④の範囲の外。指示文の前提のとおりチャット側が別の指示で直す。下の「古くなった記述」） |
+| 実行サマリの step: スクリプトが print の前に落ちても tee が空のファイルを作り、「出力なし」が出ない（提案） | 直した（ce78b6cbe。`[ -s … ]` で分ける）。2回目のレビューで要修正なし、手動実行 46561418545 で success |
+| `ISSUE` の値が2か所・`make_get_accounts` のクロージャ・`_open_json` の import（提案、軽微） | 意図どおり（スクリプトの `ISSUE` は表示の文言だけ。`make_post` と同じ形でテストの差し替えに使う。`_open_json` は写さずに再利用するため） |
+
+### 古くなった記述（直していない。④の範囲の外）
+
+- docs/notes/redirects.md「トークン」の「Analytics Read、ゾーン ryoei.pro だけ」
+- docs/notes/cloudflare.md の API トークンの表の権限の欄「Analytics Read」
+- `scripts/fetch_redirect_counts.py` の docstring と `.github/workflows/fetch-redirect-counts.yml` のコメントの「ゾーン ryoei.pro だけ」
+- `vars.CF_ZONE_ID` は run-weekly の job で空（MCK-45 と同じ。fetch-redirect-counts の job で空かは見ていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1201-mck-wa
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-MCK-47.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-mck-wa
+- 確認用URL: なし（ワークフローとスクリプトだけで、ページの見た目は変えていない）
+- マージ: 済（f2424715c。cloudflare へ fast-forward。直前に origin/cloudflare〈CHAT-1201-SEO-26 のログ〉を取り込み、衝突なし）
+- issue: #653（着手中・結果のコメント。閉じない）・#304（本文 (2) に1行）
+- 判断が必要なこと: なし
+- 未確認の項目: 初回の予約の起動は 2026-12-07（月）03:00 JST の run-weekly（job `webanalytics` が success か、#304 にコメントしないか。見た後に #653 を閉じる）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 267606c8）: https://github.com/retroeater/mj-logs/tree/main/guide/267606c8
+ガイド文書（この版を写した時点の最新、mj 2872cc7d）: https://github.com/retroeater/mj-logs/tree/main/guide/2872cc7d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/77c0504c.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2872cc7d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2872cc7d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2872cc7d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2872cc7d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2872cc7d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2872cc7d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md

@@ -212,7 +212,7 @@ Redirect Rules は Workers より前に評価されるため、
 
 #### アカウント・連絡先（2026-11-02、#648）
 
-**値は平野さんのスクリーンショットによる申告値（2026-11-02）。セッションからは検証できない。**
+**値は平野さんのスクリーンショットによる申告値（2026-11-02・2026-12-01）。セッションからは検証できない。**
 
 | 項目 | 状態 |
 |---|---|
@@ -220,6 +220,7 @@ Redirect Rules は Workers より前に評価されるため、
 | 2 段階認証 | 認証アプリ（TOTP）＋バックアップコード＋セキュリティキー（2026-11-02〜。下の「SSL/TLS・2段階認証の設定」） |
 | ryoei.pro の Contact（Registrant・Administrator・Technical・Billing） | ログインメールと同じアドレス |
 | Registrations の Default contact | 同上 |
+| Billing の Billing email（Billing → Subscriptions） | ログインメールと同じアドレス（2026-12-01 に ryoei.net のアドレスから変更。申告値） |
 
 - 理由: ryoei.net のメールが止まると Cloudflare に入れなくなる循環を切るため（#648）
 - 連絡先を変えるときは、承認画面の「Do not apply 60 day transfer lock」を選ぶ（選ばないと 60 日間ほかのレジストラへ移管できない）
