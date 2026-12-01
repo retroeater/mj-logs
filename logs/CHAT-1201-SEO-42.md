@@ -55,29 +55,40 @@ CHAT-1201-SEO-26 で起動した月次の URL 検査（fetch-gsc #27）の結果
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは全ブランチに無し。`SEO` は最初の指示ではないため識別子の重複確認は対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠け無し
 - 作業ブランチ: `work/1201-seo-cmp` はローカル・リモートとも無く、`git checkout -b work/1201-seo-cmp origin/cloudflare` で作成
 - 0. 「指示」欄の末尾は指示文の最後の行と一致
+- 1. `docs/gsc/inspect/2026-12-01.csv` は origin/cloudflare にあり（b1334f2e0「chore: fetch Search Console URL inspection」）。1,900行（見出しを除く）・重複 URL 0。列は 11/12 の CSV と同じ15列（url … referringUrls・inspected_at）。`inspected_at` は 2026-12-01T02:13:39Z〜05:30:50Z。`verdict` PASS 678・NEUTRAL 1,222、エラーの行 0
+- fetch-gsc #27（46559361625）: completed / success。run_started_at 02:12:59Z・updated_at 05:31:17Z（run_duration 11,898秒 ≒ 198.3分）。ジョブのログ: 「検査: 1900件 / 11837秒(1件あたり 6.23秒)」「再試行: 0回 / 飛ばした URL: 0件」「残り: 739件」。ログ冒頭の「飛ばした(400 bad)」などはテストの段の出力
+- まとめ `docs/gsc/inspect/2026-12-01-summary.md` を置いた（集計は scratchpad の Python で、11/12 の CSV は URL ごとの最後の行を前回とした）。要点: 前回の行がある 1,661件で 未→登録済み 242件（title 102・saikyo 129・wayhome 10・pages 1・live 0）、登録済み→未 0件。title・saikyo の新しい登録はどちらも lastCrawlTime が 11/15〜16 に集中。live の旧 766件は lastCrawlTime が全件空。live の新しい URL 223件は 124件登録済み。`sitemap` 列に子サイトマップが出る件数は title 0→273・live 165→676
+- 順位2 であふれて取らなかった前回未登録: live 107・mtsuku 50（今のサイトマップに無い URL を含む数。差し引き 149 と一致はさせていない）
+- 2. seo-bing.md に「2026-12-01（CHAT-1201-SEO-42）」の節を足した。#458 にコメント（https://github.com/retroeater/mj/issues/458#issuecomment-7304448796 ）。#680 は 12/1 以降のコメントが無いことを確かめ（最後は 2026-11-13）、決定と着地の要点をコメント（https://github.com/retroeater/mj/issues/680#issuecomment-7304449125 ）して閉じた（completed）。「状況:」のラベルは元から無し
+- 3. CHAT-1201-SEO-26 のログの状態の末尾に「/ 続き: CHAT-1201-SEO-42」を足した
+- 状態を「判断待ち」とした: 手順3の材料を「判断が必要なこと」に書くため（_template.md の規則。SEO-26 と同じ扱い）
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1201-seo-cmp
-- ログ: https://github.com/retroeater/mj/blob/work/1201-seo-cmp/docs/logs/CHAT-1201-SEO-42.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-SEO-42.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-seo-cmp
 - 確認用URL: なし
-- マージ: 未
-- issue: #458, #680
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（work/1201-seo-cmp を fast-forward で cloudflare へ push。SHA はこのログを含むコミット）
+- issue: #458（コメント）, #680（コメントして閉じた）
+- 判断が必要なこと:
+  - (i) 案B のうち #690 で足りない部分（前後の期・決勝メンバーへのリンク）を進めるか。言えること: title の未登録は 274 → 172件に減ったが、送信を変えていない saikyo も同じ割合で減っており（37% と 42%）、案A の効き目とも、ページの中身・リンクの不足が原因かとも切り分けられない。title の期で未登録のまま 166件、どの大会にも残る（oui 26・shinjinou 22・judan 20 など）。言えないこと: 内部リンクの効き目（#690 は今回の取得の後のマージで、1/1 の取得が最初の比べ）。1/1 の結果を待ってから決める材料のほうが多い
+  - (ii) run-monthly.yml への月次の URL 検査の組み込み。#27 の実測: 1,900件で 198.3分（1件 6.23秒、再試行0）。リポジトリは private のため Actions の分数として月約200分（#298 の枠に足すと見込み。billing の実数は timing API で 0 と返り、未確認）。上限を 1,000件にすると約104分（1,000 × 6.23秒）。今回は 1,900件でも上限からあふれが 149件・残り 739件あり、1,000件にすると順位2 の未登録の全件を毎月は回せない
+- 未確認の項目:
+  - Actions の分数の実際の計上（`timing` の billable が 0 と返る。請求の画面は平野さん）
+  - mtsuku の未登録 50件（今回取っていない）の状態
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6e9df128）: https://github.com/retroeater/mj-logs/tree/main/guide/6e9df128
+ガイド文書（この版を写した時点の最新、mj 37b6a58e）: https://github.com/retroeater/mj-logs/tree/main/guide/37b6a58e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
