@@ -119,15 +119,34 @@ run-monthly.yml にジョブ `inspect` を足した（`needs: gsc`、`if: ${{ !c
 
 確かめ: 手順の時間切れでも `cancelled()` は偽でコミットの手順が動く、export は影響なし、手動の inspect は修正前より取れた行を残せる、文書の4点は実物と合う
 
+### マージ
+
+- `git merge --no-edit origin/cloudflare`（68a5f8ebf まで、衝突なし）の後にテスト `OK`。push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` 真
+- `git push origin work/1201-wkp:cloudflare` → `68a5f8ebf..41c4fa1e2`。差分は docs/ と .github/ と scripts/tests/ だけなので、cloudflare への push で起動する `on: push` のワークフロー（regenerate-page・regenerate-sitemap）の paths には当たらない
+- 結果のコメント: https://github.com/retroeater/mj/issues/458#issuecomment-7305106521 ・ https://github.com/retroeater/mj/issues/564#issuecomment-7305106789 （どちらも閉じていない。#564 には朝の報告の3節の基準の論点を残した）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1201-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-WKP-19.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-wkp
+- 確認用URL: なし（ワークフロー・テスト・docs の変更で、サイトのページは変えていない）
+- マージ: 済（41c4fa1e2）
+- issue: #458・#564（着手・結果のコメント。#564 に朝の報告の3節〈所要時間の異常〉の基準の論点を残した）
+- 判断が必要なこと: なし（#564 に移した）
+- 未確認の項目: 初回の予約実行は 2027-01-01 02:00 JST の run-monthly（ジョブ inspect が 1,900件をコミットし、05:30 JST ごろに終わること。06:00 JST の #506 に「実行中」が出ないこと。push が通ること）。手順の時間切れ（330分）でコミットの手順が動くことは起動して確かめていない（公式の動きとスクリプトの flush からの見込み）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 68a5f8eb）: https://github.com/retroeater/mj-logs/tree/main/guide/68a5f8eb
+ガイド文書（この版を写した時点の最新、mj 4ebe46c0）: https://github.com/retroeater/mj-logs/tree/main/guide/4ebe46c0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
