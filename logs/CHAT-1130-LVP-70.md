@@ -53,6 +53,61 @@
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1130-lvp-690 はリモートに無く、origin/cloudflare から作った。#690 に他セッションの着手中なし（コメントは 2026-11-28 の「告知の後に回す」だけ）。着手中コメントを書いた。冒頭の雛形の行の欠けなし
+- 未マージの work/:
+  - work/1101-prp-pub が generate_title_pages.py の期ページ（`period_body` の引数と決勝メンバーの行き先）と docs/notes/title-pages.md の期ページの行を変えている。今回の変更はそれらの行から離して足した（`period_body` は帰り道の行の次に1行。title-pages.md は別の行に1項目）。`git merge-tree` で、prp-pub との衝突は今回の変更の前後で同じ（generate_live_pages.py の2か所〈build_individual の近く〉と test_live_pages.py。もとからある）で、増えていない
+  - work/1130-lvp-27（LVP-69、判断待ち）が docs/decisions/live.md の末尾に節を足している。末尾の追記どうしで、取り込みでは両方を残す形で解ける
+- 着手の後に cloudflare が進んだ（ほかの作業のマージ）ので取り込んだ
+
+### 手順1: 期の対応と置き場所
+
+- 対応の規則: タイトル戦の記号（`live/<記号>/`・`title/<記号>/`）と期のファイル名（`43.html`・`2026.html`・`3.html` など）が両方で同じ。手で持つ対応表は要らない（止まる条件「1割を超える」に当たらない）
+
+| 項目 | 数 |
+|---|---|
+| タイトル戦（両方にある） | 21（片方だけのタイトル戦は無い） |
+| 両方にある期 | 174 |
+| live/ にしか無い期 | 2（麻雀日本シリーズ 2026・達人戦 第4期。どちらも進行中で、title/ の決勝結果がまだ無い） |
+| title/ にしか無い期 | 192（放送対局の動画の無い古い期など。鳳凰戦 38・王位戦 40・十段戦 30・新人王戦 30・麻雀マスターズ 23・女流桜花 11・プロクイーン 10・麻雀グランプリMAX 3・WRCリーグ 2・若獅子戦 2・麻雀日本シリーズ 2〈2020・2021〉・小島武夫杯帝王戦 1） |
+| 記号の違い | 0 |
+
+- 置き場所と文言（Code が選んだ）: 両方のページは白地の新しい形で、面の行の部品（`.mj-saikyo-n-row`、右に ›）がある。節を1つ足して、行を1つ置く
+  - title/ の期ページ: 帰り道の後に節「放送対局」（`h2#title_live`）、行は「第43期十段戦の放送対局」で live/ の期ページへ（title/ の既存のリンクと同じくルート相対 `/live/…`）
+  - live/ の期ページ: ステージの節の後に節「決勝結果」、行は「第43期十段戦の決勝結果」で title/ の期ページへ（live/ の既存のリンクと同じく相対 `../../title/…`）。「決勝結果」は、帰り道の各話から title/ の期ページへのボタンと同じ語
+  - 理由: パンくずとシートは同じセクションの中の移動に使っていて、別のセクションへの行き先を入れると役が混ざる。2026-11-04 に外した「決勝結果（タイトル戦）」と同じ向きのつなぎで、外したときの決定は「つなぎ方は公開の後の別の issue（＝#690）で扱う」なので食い違わない
+- 相手の期があるかは、相手の生成物がリポジトリにあるかで決める（`live_html()`・`title_period_section()`）。live/ と title/ は別々に作り直すので、新しい期は両方を作り直した後に出る
+- SEO の決定（docs/decisions/seo-bing.md・aio.md）に、title/ と live/ の間のリンクを妨げるものは無い
+
+### 手順2: 作った（feat コミット）
+
+- generate_title_pages.py: `live_period_path()`・`live_html()` と定数 `LIVE_SECTION_ID`・`LIVE_HEADING`、`period_body` に1行
+- generate_live_pages.py: `title_period_path()`・`title_period_section()` と定数 `TITLE_RESULT_HEADING`、`build_period` に1行
+- テスト scripts/tests/test_period_links.py（5本）: 相手の期があるときだけ節と行が出る（両方向）、無いときは出ない（両方向）、行き先の形。テスト OK
+- docs: live-page-design.md（「相互リンクは今は無い」の行を置き換えた）、title-pages.md（期ページの節「放送対局」の項目を足した）、decisions/live.md・title.md（LVP-70 の決定）
+
+### 手順3: dry run・生成・プレビュー
+
+- dry run（compare_ref=origin/cloudflare。同じデータを旧コードでも作って比べる）: live_pages（run 46548137449）174件、title_pages（run 46548326343）174件。どちらも両方にある期の期ページと過不足なく一致（live/ は各4行、title/ は各1行）。ほかに変わるファイルなし
+- 生成（run 46548501476・46548737891。d62ec4e12・d1f5492fa。確かめ用で、マージのときに戻す）: 400ファイル、+1,371 −460 行。期ページのほかに個別ページ・トップ・data・サイトマップも変わっているが、これは cloudflare の最後の作り直しの後のシートとサムネイルの記録の変化（作業ブランチの生成は最新のデータで作る）。コードの違いだけで変わるのは上の dry run の 174＋174
+- プレビュー（Workers Builds 成功）で headless Chrome（375px・1280px、UA に mj-internal）:
+
+| 確かめたこと | 375px | 1280px |
+|---|---|---|
+| 十段戦 第43期: title/ の「第43期十段戦の放送対局」→ live/ → 「第43期十段戦の決勝結果」→ title/ | /live/judan/43.html → /title/judan/43.html | 同じ |
+| 鳳匠戦 第1期 | /live/housho/1.html → /title/housho/1.html | 同じ |
+| WRC リーグ 第14期 | /live/jwrc/14.html → /title/jwrc/14.html | 同じ |
+| title/ にしか無い期（十段戦 第1期） | 節「放送対局」なし | 同じ |
+| live/ にしか無い期（達人戦 第4期） | 節「決勝結果」なし | 同じ |
+| 横のはみ出し | なし | なし |
+
+  スクショ（scratchpad の pw70/）: title-<記号>-<期>-<幅>.png・live-<記号>-<期>-<幅>.png、並べたもの pair.png
+
+### 12/1 の URL 検査への響き方（見立て）
+
+- 月次の URL 検査（#458）は、子サイトマップ（sitemap-title.xml・sitemap-live.xml など）を個別に送信した効き目を、URL ごとのインデックスの状態で比べる。リンクを足すと、title/ と live/ の期ページの間に内部リンクが 348本（174×2）増え、クロールで見つかりやすくなる
+- 12/1 の検査より前に入れると、インデックスの変化が「サイトマップの個別送信」と「内部リンクの追加」のどちらによるかを分けられなくなる。検査の後に入れれば、12/1 の結果は今の条件のまま比べられ、内部リンクの効き目は次の月（1/1）の検査で見ることになる
+- このためマージは 12/1 の検査の結果を取った後がよい（決定のとおり）。サイトマップの中身（URL の一覧）は変わらない（dry run で sitemap-*.xml の差分なし）。lastmod は、変わった期ページの分だけ作り直した日に進む
+
 ## 報告
 
 - 状態: 作業中
@@ -60,12 +115,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 74107e1a）: https://github.com/retroeater/mj-logs/tree/main/guide/74107e1a
+ガイド文書（この版を写した時点の最新、mj 1cbdce8c）: https://github.com/retroeater/mj-logs/tree/main/guide/1cbdce8c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/74107e1a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1cbdce8c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3f9ebd3e.md
