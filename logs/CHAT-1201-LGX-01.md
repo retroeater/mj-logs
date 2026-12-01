@@ -88,15 +88,27 @@
 |---|---|
 | `docs/notes/log-page.md`「載せない投稿・店」の「載せない投稿」の行に、今回の4件を足した経緯が無い（提案） | 意図どおり（文書は仕組みと理由の種類〈催事・期間限定の出店〉を書いており、個々の追加の経緯は docs/decisions とこのログに残る。変更行数を最小にする） |
 
+### マージと本番
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1201-lgx:cloudflare` → `8ee10b056..fb1b4602a`
+- fb1b4602a の check-runs: Workers Builds: mj success・regenerate success・notify skipped。Actions: ページの再生成（run 46551727745）success、`chore: regenerate` のコミットは乗らなかった（生成物の差分なし）
+- 本番（UA mj-internal）: `https://ryoei.pro/log/` は 200。`log/search.json` は cloudflare の `log/search.json` とバイト一致（`cmp`）。4件の投稿 ID は本番の `log/` と `log/search.json` に0件（ほかの投稿 ID は `search.json` に19桁で並ぶので、探し方は効いている）。HTML の取得で確かめたもので、ブラウザでの見え方は見ていない
+
+### issue
+
+- #698: 4件を足したこと（fb1b4602a）をコメントして閉じた。閉じた理由: `run-monthly.yml` の closed-issue は `upsert-issue` の mode state で、同じ題の issue を状態を問わず探し、常設のラベル（「種類: 常設」、#698 に付いている）を優先する。問題ありなら閉じた issue を開き直して本文を書き換え、問題なしなら閉じた issue には何もしない（`.github/actions/upsert-issue/action.yml` の冒頭の説明、`upsert.js` の `issueAction('closed', true)` → `reopen`）。今閉じても来月の書き直しは壊れない
+- #664: 上の「12/1 の初回の判定の結果」の引用と、平野さんが 143店を受け入れたこと（2026-12-01）をコメントし、ラベル「状況: 待ち」を外して閉じた。残る作業は無い（題・コメントの語の未決は 2026-11-04 に題から判定の語を外して済んでいる。以後の判定は毎月の run-monthly）
+- 決定は docs/decisions/operations.md の末尾に「2026-12-01（CHAT-1201-LGX-01）」の節を足した（LGV・LGN の節に同じ趣旨の記述は無かった。#664 の閉じ方・#698 の4件の個別の決定は初出）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1201-lgx
-- ログ: https://github.com/retroeater/mj/blob/work/1201-lgx/docs/logs/CHAT-1201-LGX-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-LGX-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-lgx
-- 確認用URL: なし
-- マージ: 未
-- issue: #698, #664
+- 確認用URL: プレビューなし（生成物は変わらないため、本番の log/ と log/search.json で確かめた）
+- マージ: 済（fb1b4602a）
+- issue: #698（閉じた）、#664（閉じた）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
