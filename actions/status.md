@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-01 11:22 JST
+- 書き出した時刻: 2026-12-01 11:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 11:23 | push | work/1201-mck-wa | in_progress | #1585（46560709615） |  |
+| 2026-12-01 11:23 | push | work/1201-mck-wa | in_progress | #1584（46560672634） |  |
 | 2026-12-01 11:20 | push | work/1101-prp-pub | success | #1583（46560275411） | 0分59秒 |
 | 2026-12-01 11:17 | push | work/1101-prp-pub | success | #1582（46559956920） | 0分43秒 |
 | 2026-12-01 11:15 | push | work/1101-prp-pub | success | #1581（46559668286） | 0分59秒 |
-| 2026-12-01 11:14 | push | work/1101-prp-pub | success | #1580（46559495346） | 0分47秒 |
-| 2026-12-01 11:12 | push | work/1201-mck-doc | success | #1579（46559335952） | 0分56秒 |
 
 ## check-build-failure.yml
 
@@ -305,11 +305,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 11:23 | workflow_dispatch | work/1201-mck-wa | success | #19（46560707628） | 0分45秒 |
 | 2026-12-01 10:43 | workflow_dispatch | work/1201-mck-wa | success | #18（46555544364） | 0分35秒 |
 | 2026-12-01 10:41 | workflow_dispatch | work/1201-mck-wa | success | #17（46555399607） | 0分38秒 |
 | 2026-12-01 10:40 | workflow_dispatch | work/1201-mck-wa | failure | #16（46555249149） | 0分40秒 |
 | 2026-11-30 03:00 | workflow_dispatch | cloudflare | success | #15（46292734790） | 4分09秒 |
-| 2026-11-23 03:00 | workflow_dispatch | cloudflare | success | #14（45052581520） | 4分36秒 |
 
 - #16 failure: ジョブ「probe」 ステップ「調べ」
 

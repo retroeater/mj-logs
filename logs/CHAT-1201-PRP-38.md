@@ -91,6 +91,13 @@
 
 本文・コメント・ラベル・#296 の子かどうかを読んだ（状態・題・ラベル・本文は変えていない）。手がかりは CHAT-1201-MCK-43 のログの「(5) の結果」の表と、#641 の本文の「閉じる issue」の行（11-02 ごろの見込み）。表は `## 報告`
 
+### 4. 差分レビュー（新しい文脈のサブエージェント、1回）と決定
+
+- must-fix なし。should-fix: (1) `pro-pages.md` の「次の指示で入れるもの」に L16・E8・E12・O11 が残っていた → 消した (2) Spend limits の記述が `cloudflare.md`「Workers の Spend limits」（Worker を足すと止まる側に入る、と既にある）と重なる → `pros-redirect-worker.md` の節は1行の参照に、`pro-pages.md` の手順の6は `cloudflare.md` を直接指す形に (3) L16 の応答の表がログに無い（レビューの時点）→ 経過の1に書いた (4) 恒久の手順書から作業ログ（PRP-37 の「4.」）を指していた → 比べ方を本文に1文で書いた（59e09cd49）
+- nit: L16 の参照を Chat-Ref から docs/decisions に替えた。手順の4・5の言い換えは参照付きなので残した
+- 確かめられたこと: `_redirects` の差し引きは0／`fetch-gsc.yml` は workflow_dispatch を持つ／参照先の節はすべてある／テスト全件 OK
+- docs/decisions/pros.md に PRP-38 の節（E12・E11・issue 10件の扱いの決め方）。O11・E8・L16 は 2026-11-30 の節に既にある
+
 ## 報告
 
 - 状態: 判断待ち
