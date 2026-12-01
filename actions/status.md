@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-01 10:40 JST
+- 書き出した時刻: 2026-12-01 10:43 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,13 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 10:40 | push | work/1130-lvp-27 | in_progress | #1573（46555162480） |  |
+| 2026-12-01 10:41 | push | work/1201-mck-wa | in_progress | #1575（46555401219） |  |
+| 2026-12-01 10:40 | push | work/1201-mck-wa | success | #1574（46555250999） | 1分03秒 |
+| 2026-12-01 10:40 | push | work/1130-lvp-27 | success | #1573（46555162480） | 0分51秒 |
 | 2026-12-01 10:35 | push | work/1130-lvp-27 | success | #1572（46554613021） | 0分45秒 |
 | 2026-12-01 10:35 | push | work/1130-lvp-27 | success | #1571（46554582004） | 0分57秒 |
-| 2026-12-01 10:28 | push | work/1201-nod | success | #1570（46553589579） | 0分59秒 |
-| 2026-12-01 10:19 | push | work/1101-prp-pub | failure | #1569（46552414768） | 0分50秒 |
-
-- #1569 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -50,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 10:42 | check_run | cloudflare | skipped | #2103（46555481926） | 0分01秒 |
+| 2026-12-01 10:41 | check_run | cloudflare | skipped | #2102（46555339506） | 0分01秒 |
+| 2026-12-01 10:40 | check_run | cloudflare | skipped | #2101（46555257887） | 0分02秒 |
 | 2026-12-01 10:37 | check_run | cloudflare | skipped | #2100（46554805188） | 0分01秒 |
 | 2026-12-01 10:36 | check_run | cloudflare | skipped | #2099（46554686359） | 0分01秒 |
-| 2026-12-01 10:19 | check_run | cloudflare | skipped | #2098（46552400046） | 0分01秒 |
-| 2026-12-01 10:18 | check_run | cloudflare | skipped | #2097（46552297576） | 0分01秒 |
-| 2026-12-01 10:15 | check_run | cloudflare | skipped | #2096（46551854581） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -227,11 +225,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 10:40 | workflow_dispatch | work/1130-lvp-27 | in_progress | #1014（46555161090） |  |
+| 2026-12-01 10:41 | workflow_dispatch | work/1130-lvp-27 | in_progress | #1015（46555394690） |  |
+| 2026-12-01 10:40 | workflow_dispatch | work/1130-lvp-27 | success | #1014（46555161090） | 1分30秒 |
 | 2026-12-01 10:37 | workflow_dispatch | work/1130-lvp-27 | success | #1013（46554799593） | 2分20秒 |
 | 2026-12-01 10:35 | workflow_dispatch | work/1130-lvp-27 | success | #1012（46554611475） | 1分07秒 |
 | 2026-12-01 10:27 | workflow_dispatch | work/1101-prp-pub | success | #1011（46553507855） | 4分55秒 |
-| 2026-12-01 10:23 | workflow_dispatch | work/1101-prp-pub | success | #1010（46552935266） | 3分27秒 |
 
 ## regenerate-saikyo.yml
 
@@ -307,11 +305,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 10:41 | workflow_dispatch | work/1201-mck-wa | success | #17（46555399607） | 0分38秒 |
+| 2026-12-01 10:40 | workflow_dispatch | work/1201-mck-wa | failure | #16（46555249149） | 0分40秒 |
 | 2026-11-30 03:00 | workflow_dispatch | cloudflare | success | #15（46292734790） | 4分09秒 |
 | 2026-11-23 03:00 | workflow_dispatch | cloudflare | success | #14（45052581520） | 4分36秒 |
 | 2026-11-16 03:00 | workflow_dispatch | cloudflare | success | #13（43744256415） | 4分40秒 |
-| 2026-11-10 09:55 | workflow_dispatch | work/1110-acf | success | #12（42731919732） | 0分40秒 |
-| 2026-11-09 03:00 | workflow_dispatch | cloudflare | success | #11（42507761449） | 12分38秒 |
+
+- #16 failure: ジョブ「probe」 ステップ「調べ」
 
 ## security-check.yml
 
