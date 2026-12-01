@@ -91,7 +91,7 @@
 
 ## 報告
 
-- 状態: 中断（止まる条件「トークンで RUM が読めない」に当たった）
+- 状態: 中断（止まる条件「トークンで RUM が読めない」に当たった） / 続き: CHAT-1201-MCK-47
 - ブランチ: work/1201-mck-wa
 - ログ: https://github.com/retroeater/mj/blob/work/1201-mck-wa/docs/logs/CHAT-1201-MCK-45.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-mck-wa
@@ -107,12 +107,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 77c0504c）: https://github.com/retroeater/mj-logs/tree/main/guide/77c0504c
+ガイド文書（この版を写した時点の最新、mj 267606c8）: https://github.com/retroeater/mj-logs/tree/main/guide/267606c8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77c0504c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77c0504c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77c0504c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77c0504c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77c0504c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77c0504c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/77c0504c.md
