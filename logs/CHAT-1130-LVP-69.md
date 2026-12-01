@@ -51,19 +51,49 @@ CHAT-1130-LVP-67 の「判断が必要なこと」に残った CHAT-1116-LVP-27 
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1130-lvp-27 はリモートに無く、origin/cloudflare から作った。並行の CHAT-1130-LVP-68 は着手の時点で cloudflare にマージ済み。ほかの読み書き・取り込み・再生成の実行なし（in_progress・queued とも0）。冒頭の雛形の行の欠けなし
+
+### 手順1: シートを読んだ
+
+- 読み方: `load_videos()` に【3】行3103 と「タイトル戦」シートの「自動掲載」が Y の大会を出す一時の行を入れたコミット（5df4d3c27）で、live_pages の dry run を1回（run 46542006282、compare_ref=origin/cloudflare）。一時のコミットは戻した（a4d73320c）。シートは書いていない
+- 「タイトル戦」シートの「自動掲載」が Y の大会（22）: JPMLリーグ・WRC-Rリーグ・WRCリーグ・プロクイーン・リーチ麻雀世界選手権・十段戦・女流プロ麻雀日本シリーズ・女流桜花・小島武夫杯帝王戦・新人王戦・昇龍戦・桜蕾戦・王位戦・**紅龍戦**・若獅子戦・達人戦・鳳凰戦・鳳匠戦・鸞和戦・麻雀グランプリMAX・麻雀マスターズ・麻雀日本シリーズ。**紅龍戦は Y**（LVP-27 の項目3は済んでいる）
+- 【3】行3103（`F4P_rk_yy2I`）: 掲載 **Y**（【3】に値がある。自動の値ではない）、タイトル戦 リーチ麻雀世界選手権、期 第3回、ステージ 予選、卓 空、動画の単位 **回戦**、回戦 1、まとめ単位 予選、**対局者「森山茂和」の1名**
+  - 概要欄には対局者が無い（【2】の候補は、ステージ・対局者が空で「確認 Y」〈ステージが語彙に無い・対局者が概要欄から抜けない〉）。上の値は【3】に手で入った値
+
+### 手順2: dry run（止まった）
+
+- 生成の警告: 「行3103 F4P_rk_yy2I 回戦の動画の対局者が1名」で、**公開されない**。回戦の動画は対局者が4名の行だけ公開する決まり（`lib/live.py` の `GAME_PLAYERS`、CHAT-1127-LVP-48。複数の卓は4名×卓の数、LVP-62）に当たる
+- dry run の差分: なし（行3103 がどのページにも載らないため）
+- 止まる条件「行3103 が載る先が、第3回世界リーチ麻雀選手権のどのページにも決まらない」に当たるので、取り込み（update-live-channel、apply=true）は起動していない。LVP-27 の作業ログも直していない
+- ほかに出ている警告（今回と関係なし）: 行4436 `YKDlcIxuspY`・行4437 `LGzpqW9745k`（第15期プロクイーン決定戦１回戦・２回戦）の「回戦の動画の対局者が5名」。4437 は LVP-62 の実行では出ていなかった（その後に【3】に足された行とみられる）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
+- ブランチ: work/1130-lvp-27
+- ログ: https://github.com/retroeater/mj/blob/work/1130-lvp-27/docs/logs/CHAT-1130-LVP-69.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-lvp-27
+- 確認用URL: なし
+- マージ: 未（止まった。作業ブランチにはこのログと、一時のコミットとその戻しだけ。ログは判断が出てから入れる）
+- issue: #400（LVP-27 の対象。コメントはしていない）
+- 判断が必要なこと:
+  - 【3】行3103（`F4P_rk_yy2I`、第3回世界リーチ麻雀選手権 初日 Hanchan1）は掲載 Y だが、動画の単位が「回戦」で対局者が「森山茂和」の1名なので、回戦は4名の決まりで公開されない。案:
+    - 案A（おすすめ）: 平野さんが動画を見て、【3】の P 列（対局者）に4名を入れる。入れれば live/wrc/3/q.html（予選）の回戦の動画として載る。決まりは変えない
+    - 案B: 【3】の動画の単位を「回戦」でなくする（例「日」）。4名の決まりに当たらず、対局者「森山茂和」1名のまま予選のページに載る。ただし対局者の欄が1名だけになる
+    - 案C: 対局者を `-`（空）にし、動画の単位も回戦でなくする。対局者の無い動画として載る（対局者の節は出ない）
+  - 紅龍戦の「自動掲載」は Y だった（LVP-27 の項目3は済んでいる）。行3103 が片付いた後に、LVP-27 の作業ログを完了に直す
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj efb6e9d9）: https://github.com/retroeater/mj-logs/tree/main/guide/efb6e9d9
+ガイド文書（この版を写した時点の最新、mj 436b4d0d）: https://github.com/retroeater/mj-logs/tree/main/guide/436b4d0d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/efb6e9d9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/efb6e9d9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/efb6e9d9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/efb6e9d9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/efb6e9d9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/efb6e9d9/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c9a0b786.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/436b4d0d.md
