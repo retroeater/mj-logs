@@ -81,28 +81,82 @@ AI 検索の変更（CHAT-1130-PRP-29: pro/ の個別ページから選手名を
 
 ## 経過
 
+### 0. 着手前の確認（2026-12-01 09:08 JST）
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・片付け）はそろっている。同じ Chat-Ref のコミットは無い。#641・#654 は open
+- PRP-33 のログ（cloudflare）の `## 報告`: 状態「完了（マージ済み）」、マージ a414e7191..a0406bad4（画面の変更 PRP-23・25・26・31）。画面の変更は cloudflare に入っている
+- 作業ブランチ: work/1201-prp-ask はリモート・ローカルとも無かったので `git checkout -b work/1201-prp-ask origin/cloudflare`
+- PRP-29 のログ: cloudflare にあるのは PRP-32 のマージの時点の版だったので、work/1130-prp-pre の最新の版を写してから状態に続きを足した（work/1130-prp-pre は変えていない）。PRP-34 のログにも続きを足し、このログと同じコミット（2abebfabb）で push
+- 未マージの work/ のうち、変えるファイルに触れるのは 1104-lgn-policy の `scripts/tests/test_top_page.py`（319行目の `NavTest` の別の検査。PRP-29 の追加は 373行目の後ろ）だけ
+- 着手中のコメント: #641（issuecomment-7296000964）・#654（issuecomment-7296001668）
+
+### 1. PRP-29 の当て直しと直し
+
+- PRP-29 の変更（PRP-33 のログの手順1の表のとおり。`assets/nav.js`・`assets/top_ask.js`・`scripts/generate_ask_data.py`・`generate_ask_data_saikyo.py`・`scripts/tests/test_ask_data.py`・`test_top_page.py`・`workers/ask/src/ask.mjs`・`query.mjs`・`workers/ask/test/page.test.mjs`・`docs/notes/ask-worker.md`。pro/ の生成と `assets/pro.js` は変えていない）を、`git diff --binary 47f7c6f56 57db2bb21 -- <その10ファイル>` で当てた（fc58f484b）。データは当てずに作り直した。当てた直後にテスト全件・node 239件 OK（PRP-29 のテストがそのまま通る）
+- 外れの直し（e1ea0166a・1ac4435d6 の前のコミット）:
+  - `query.mjs` に `linkRomaji(datas)`: 5大会の `people` のローマ字（両方の順）から「正規化したローマ字 → 名前」の索引を作り、各大会のデータに結ぶ（WeakMap）。`matchNames()` は名前・読みの完全一致を先に見て（レビューの nit で順を直した）、無ければ索引で2人以上に当たる語はその全員を候補にし、1人ならその大会の名簿のローマ字の一致を見る。漢字・読みの決め方（完全一致 → 別名 → 正規化して一致 → 部分一致、大会ごと）は変えていない
+  - `ask.mjs`: `ask()` の最初に `linkRomaji(contestList(deps))`。`namesIn()` は同じ語の同じ位置に当たる別の人（同じローマ字の2人）を両方拾う（どちらの記録の大会も選ぶ）
+  - 例文: `assets/nav.js` の `PRO_PLAYER_PLACEHOLDER` を「例：これまでの成績は？」に（`test_top_page.py` も）
+- 検査（`page.test.mjs` に2本）: 同じローマ字の2人が鳳凰戦の名簿に2人・最強戦の名簿に1人のとき、結ぶ前は最強戦で1人に決まり、結んだ後は両方の大会で候補になる／1人だけのローマ字は1人に決まる／漢字・読みは変わらない／`ask()` を通すと、鳳凰戦・最強戦の両方が選ばれ、どの欄も2人の候補で、読み方の文を出さない（英字は実在しない値）
+- 修正前のコードで失敗すること: PRP-29 の版（fc58f484b）では `linkRomaji` が無く読み込みで落ちる。`linkRomaji()` を何もしない形にすると新しい2本が落ちる（レビューでも、`peers` の分岐を外すと2本、`namesIn` の追加だけを外すと1本が落ちることを確かめた）
+- データ: `regenerate-page.yml` で `ask_data ask_data_ouka ask_data_jwrc ask_data_wrcr ask_data_saikyo` を `check: true`（run 46543679426）success・止まるページなし → 本生成（run 46543858387）success、コミット 96dd79c27。起動の前に動いている実行は無く（「連盟ch」の取り込みなどが終わるのを待った）、生成はスプレッドシートを読むだけ。差分は5ファイルの `people` の3つ目（ローマ字）だけで、読み・入会期・ほかの値は同じ。ローマ字の無い人は 1,545 のうち0。同じローマ字は藤本哲也・藤本鉄也の1組だけ
+- 手元での確かめ（実データと作り物の Claude。1回目は書かれたローマ字を `name` に入れる）:
+
+| 問い | 直した版 | PRP-29 の版（fc58f484b に同じデータ） |
+|---|---|---|
+| Tetsuya Fujimotoの成績は？ | 鳳凰戦・WRC・WRC-R・最強戦の4欄とも「当たる選手は2人います: 藤本哲也、藤本鉄也」、読み方の文なし | 最強戦の欄だけ「「Tetsuya Fujimoto」を藤本哲也として答えます」「藤本哲也さんは麻雀最強戦に2回出場…」（本番の PRP-32 の9番と同じ外れ） |
+| Shin Kobariの成績は？ | 鳳凰戦だけ。「「Shin Kobari」をこばりしんとして答えます」 | — |
+| Sho Shiratori・Shiratori Shoの成績は？ | 4大会、読み方の文が鳳凰戦・WRC・最強戦に | — |
+
+- `cloudflare` の取り込み（9d4dc78c1 のマージ。衝突なし）の後、cloudflare との差分は18ファイル（下）
+
+### 2. マージの前の確かめ
+
+| 止まる条件 | 結果 |
+|---|---|
+| 画面の変更が cloudflare にある | ある（0章） |
+| 変わるファイル | `assets/nav.js`・`assets/top_ask.js`・`scripts/generate_ask_data.py`・`generate_ask_data_saikyo.py`・`scripts/tests/test_ask_data.py`・`test_top_page.py`・`workers/ask/src/ask.mjs`・`query.mjs`・`workers/ask/test/page.test.mjs`・`workers/ask/data*.json` 5・`docs/notes/ask-worker.md`・`docs/logs/` 3。範囲の外は無い |
+| ページの生成物 | 変わらない（pro/・4大会などの差分 0）。pro/ の noindex の欠け 0 |
+| 漢字・読みの決め方・記録の形 | 変えていない |
+| テスト | `python3 -m unittest discover -s scripts/tests` 全件 OK・`node --test 'workers/ask/test/*.test.mjs'` 241件 OK |
+| 未マージのブランチとの重なり・取り込みの衝突 | 無い |
+| **本番の AI 検索の残りの枠** | **`GET /api/ask/status`（09:52 JST ごろ）が `{"status":"open","remaining":8,"max":200}`。10問に足りない** |
+
+- 残りが8なのは、PRP-34（08:33〜08:35 JST）の10問の一部がこの接続元で数えられたためと見る（PRP-34 の答えの `remaining` が 9・7・6・8 と揃わず、セッションの出口の IP が複数ある）。枠は日本時間の暦日ごとで、**2026-12-02 00:00 JST に戻る**（`nextReset()`）
+- 止まる条件に当たったので、**マージしていない**
+
+### 3. 差分レビュー（新しい文脈のサブエージェント、1回）
+
+- must-fix なし。should-fix 1件: `docs/notes/ask-worker.md` に5大会を合わせたローマ字の索引と `namesIn()` の変更が書かれていない → 直した（名前の行・例文の行）
+- nit: (1) 索引が名前・読みの正規化の一致より先に見られる（今のデータでは衝突0件）→ 名前・読みの一致を先に見る順に直した (2) WeakMap の索引はテストの間で共有のデータに残る（本番は deps が固定で問題なし。今のテストは末尾にあり影響なし）→ 残した (3) 候補の並びが大会で違う（実害なし）→ 残した
+- 確かめられたこと: `nameLead()` は候補のとき出ない／`recordNames()` は記録のある人だけに絞る／`pagePlayer()` は影響しない／実データで2人以上に当たる索引の語は藤本の2語だけ
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち（本番の AI 検索の残りの枠が8問で10問に足りず、マージの前で止まった）
 - ブランチ: work/1201-prp-ask
 - ログ: https://github.com/retroeater/mj/blob/work/1201-prp-ask/docs/logs/CHAT-1201-PRP-35.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-prp-ask
-- 確認用URL: なし
-- マージ: 未
-- issue: #641・#654
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: なし（Worker はプレビューを持たない）
+- マージ: 未（枠が戻るのは **2026-12-02 00:00 JST**。それより後に、同じ作業ブランチで「残りの枠を確かめ → cloudflare を取り込み → マージ → 10問」を行う指示が要る。ほかの止まる条件はすべて通っている）
+- issue: #641・#654（着手中のコメント。結果のコメントは、マージして10問が通ったときに書く）
+- 判断が必要なこと:
+  - マージと10問の確かめを、枠が戻った後（12-02 00:00 JST 以降。毎朝の作り直しの 6〜8時を避ける）に行う指示を出すこと。作業ブランチの中身（PRP-29 の当て直し・ローマ字の直し・例文・データ・docs）はそのまま使える
+  - 接続元（セッションの出口の IP）が複数あり、同じ日のうちに別の指示で AI 検索に質問すると、この指示の分の枠が減る（PRP-34 の10問のうち2問がこの接続元で数えられた）。10問の確かめの日は、ほかに AI 検索へ質問しない
+- 未確認の項目:
+  - 本番の AI 検索の10問（マージしていない）
+  - 本物の Claude が9番で、書かれたローマ字ではなく漢字の名前を `name` に入れたときの答え（そのときは漢字の名前で1人に決まる。PRP-32 の本番ではローマ字のまま入れていた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 436b4d0d）: https://github.com/retroeater/mj-logs/tree/main/guide/436b4d0d
+ガイド文書（この版を写した時点の最新、mj 0eb4b216）: https://github.com/retroeater/mj-logs/tree/main/guide/0eb4b216
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/436b4d0d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0eb4b216/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3f9ebd3e.md
