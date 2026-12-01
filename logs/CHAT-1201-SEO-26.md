@@ -89,17 +89,26 @@ URL 検査の月次の取得の1回目を、12/1 の月次の運行（Search Con
 
   - 読み: 性別を含まない「麻雀日本シリーズ」系の表示は、11/1 の export では全部が女流の入口だったが、12/1 では男子の入口が多数になった（28:12、9:4）。女流の語を含むクエリは女流の入口に残る。クエリ別の行は Search Console の匿名化で欠けるため、件数は下限
 
+- 待機の上限（15分）: (b) の「URL 検査」の段は 2026-12-01T02:13:32Z に始まり、02:28:03Z の時点で in_progress。上限に達したため、指示の前提のとおり手順2（比べのまとめ・#458/#680 へのコメント）を飛ばす。進みの件数は、ジョブのログが終わるまで API で読めず、CSV も最後のコミットで入るため不明
+- 手順2を飛ばしたので、作業ブランチの差分は docs/logs/ のみ（docs/gsc/inspect/2026-12-01-summary.md は置いていない）
+- 状態: 指示は上限到達時に「完了にしてよい」とするが、手順3で「判断が必要なこと」に材料を書くため、_template.md の規則（判断待ちが残るなら完了にしない）に従って「判断待ち」とした（記述同士の食い違いはルールの側を優先）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1201-seo
-- ログ: https://github.com/retroeater/mj/blob/work/1201-seo/docs/logs/CHAT-1201-SEO-26.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-SEO-26.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-seo
 - 確認用URL: なし
-- マージ: 未
-- issue: #458, #680
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（work/1201-seo を fast-forward で cloudflare へ push。SHA はこのログを含むコミット）
+- issue: #458, #680（コメントは手順2を飛ばしたため書いていない）
+- 判断が必要なこと:
+  - (i) 案B を進めるか: 今回は材料なし。(b)（fetch-gsc #27、ID 46559361625）が待機の上限までに終わらず、11/12〜13 との比べをしていない。比べは (b) の終了後、cloudflare に入る docs/gsc/inspect/2026-12-01.csv で次の指示が行う。内訳の上では今回の 1900件に live 989・title 337・saikyo 498・mtsuku 7・exam 0 が入る（exam は比べに使える 12/1 の行が無い見込み）
+  - (ii) #680 の男女の入口の相互リンクを足すか: 性別を含まない「麻雀日本シリーズ」の表示は、11/1 の export では全件が女流の入口（48）、12/1 の export では男子の入口 28・女流 12（「麻雀 日本シリーズ」は 9:4）。男子の入口はページ別で 3クリック / 79表示（前月は行なし）。着地は男子の入口へ移りつつあるが、女流の入口にも3割ほど残る。表は `## 経過`
+  - (iii) run-monthly.yml への月次の URL 検査の組み込み: 所要時間・Actions の分数の実測は (b) の終了待ち（run ID 46559361625。開始 2026-12-01T02:12:59Z、URL 検査の段の開始 02:13:32Z）。見込みは 1900件 × 約6.2秒 ≒ 3.3時間（約200分）。リポジトリは private のため、Actions の分数に計上される（#298）
+- 未確認の項目:
+  - (b)（ID 46559361625）の結果（成否・件数・所要時間・再試行・エラーの件数）と 11/12〜13 との比べ（次の指示）
+  - 順位3 の候補 574件が見込みの約84 より大きい理由（lastmod が進んだページの内訳）
 - エラー: なし
 
 <!-- guide-links -->
@@ -113,4 +122,4 @@ URL 検査の月次の取得の1回目を、12/1 の月次の運行（Search Con
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/267606c8/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/77c0504c.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
