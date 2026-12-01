@@ -9,7 +9,7 @@
 **シート（動画のタブをまとめたブック〈`lib/video_book.py` の `SPREADSHEET_ID`〉の「帰り道」タブ、#578）に1行貼るだけ。** あとは週次の再生成（run-weekly.yml の `fetch-youtube.yml` が `regenerate-page.yml` を呼ぶ、毎週月曜 03:00 JST）が行う（#194・#340、2026-10-11）。
 SNS ブックの更新・/live の取り込みから呼ばれた再生成では、帰り道の手順は動かない（`github.workflow_ref` が `regenerate-page.yml` のときだけ、2026-10-12。コードで確かめた。呼ばれた再生成の実行での確認は未、2026-10-13）。
 
-1. 新しい回が公開されると、週次の再生成が常設 issue「帰り道の新しい回」に知らせる（/live の層1 `data/live_channel_raw.jsonl` の題名に「帰り道」か「ついていって」があり、シートに無い動画。メンバー限定も）。
+1. 新しい回が公開されると、毎朝の運行（run-daily.yml のジョブ `wayhome`〈`check-wayhome.yml`〉、04:00 JST。層1を更新する `live` の後）が常設 issue「帰り道の新しい回」に知らせる（/live の層1 `data/live_channel_raw.jsonl` の題名に「帰り道」か「ついていって」があり、シートに無い動画。メンバー限定も。2026-12-01 までは週次の再生成が知らせていた）。
    知らせには、シートにそのまま貼れる1行（名前・タイトル・動画ID。ほかの列〈紹介文（補正用）など〉は空、タブ区切り。「表示」列は 2026-10-16 に廃止）が入る。ジョブは失敗にしない（issue へのコメントだけ、2026-10-12）
    - 1行の列は、知らせを作るときの帰り道タブの見出しの並びに合わせる（`check_wayhome.py` が見出しを読む。名前・タイトル・動画ID 以外の列は空にして並びを保つ）
    - タイトルは title/ の期の題（大会名の書き方の違いは `lib/wayhome_intake.py` の `TAIKAI_ALIASES` で直す。期は `title/search.json` の公開している期）。帰り道用に直して貼ってよい。
@@ -18,17 +18,21 @@ SNS ブックの更新・/live の取り込みから呼ばれた再生成では�
 3. 次の週次の `fetch-youtube.yml`（毎週月曜 03:00 JST の run-weekly から。急ぐときは `fetch-youtube.yml` を手動実行）が、YouTube の情報を取り直して `data/youtube_meta.json` をコミットし、
    続けて呼ぶ `regenerate-page.yml`（`all`）が一覧の OGP 画像を作り直し、一覧・各話を生成して同じコミットに入れる（データのコミットとページのコミットは2つに分かれる。2026-10-16 から、#564）
 
-週次の再生成が知らせること（前回の知らせと変わったときだけ。決定は `docs/decisions/wayhome.md`）:
+知らせること（前回の知らせと変わったときだけ。決定は `docs/decisions/wayhome.md`）:
 
-| 知らせ | ジョブ | すること |
-| --- | --- | --- |
-| 新しい回 | 成功 | 上の 2. |
-| シートにあって YouTube の情報が無い回 | 失敗 | その回は外して生成した。動画IDの誤り・非公開を確かめる |
-| YouTube で見られなくなった回 | 成功 | 前回の情報のままページを残す。消すならシートの行を消す |
+| 知らせ | 出す実行 | ジョブ | すること |
+| --- | --- | --- | --- |
+| 新しい回 | 毎朝（`check-wayhome.yml`） | 成功 | 上の 2. |
+| シートにあって YouTube の情報が無い回 | 週次の再生成 | 失敗 | その回は外して生成した。動画IDの誤り・非公開を確かめる |
+| YouTube で見られなくなった回 | 週次の再生成 | 成功 | 前回の情報のままページを残す。消すならシートの行を消す |
+
+後の2種類は YouTube の情報（`data/youtube_meta.json`、週次で取得）に依るので毎朝は見ない（毎朝見ると、シートに貼った後、次の週次まで毎朝失敗する）。
+前回の状態の注記は毎朝と週次で共有し、それぞれ自分の種類だけを比べ、ほかの種類は前回の値のまま注記に書き写す（`check_wayhome.py --scope daily|weekly`、`lib/wayhome_intake.py` の `merge_state`）。
 
 - 仕組み: `fetch-youtube.yml` の「帰り道のYouTube情報を取得」（`scripts/fetch_youtube_meta.py`。閲覧数・取得日時は保存せず、中身が変わったときだけ差分が出る。返らなかった回は前回の値を残す）→
   `regenerate-page.yml` の「帰り道の一覧のOGP画像を作る」（`scripts/build_wayhome_ogp.py`、Pillow）→ 再生成 → コミット（画像は一覧 `wayhome/index.html` を作り直せたときだけ入れる）→
-  「帰り道の取り込みを調べる」（`scripts/check_wayhome.py`）→ 常設 issue へのコメント（前回の状態はコメントの末尾の隠した注記 `<!-- wayhome-state: … -->`）
+  「帰り道の取り込みを調べる」（`scripts/check_wayhome.py --scope weekly`）→ 常設 issue へのコメント（前回の状態はコメントの末尾の隠した注記 `<!-- wayhome-state: … -->`）。
+  新しい回は毎朝の `check-wayhome.yml`（前回の知らせを読む → `check_wayhome.py --scope daily` → 変わったときだけコメント。どれも `.github/actions/upsert-issue`）
 - 一覧の OGP 画像 `img/ogp/wayhome/index-<最新話の公開日>.jpg`（最新4本のサムネイルを2×2に並べたもの、#339）。最新話と同じ公開日の回が N 本（N≥2）なら `index-<日付>-N.jpg`。
   古い `index*.jpg` は削除する（`/img/*` は immutable 配信のため同じURLで中身を変えない、`docs/notes/ogp.md`）。同じ名前で中身が違う（サムネイルの差し替えなど）ときは上書きせず今のファイルを残す。
   **作るのはこの1枚だけで、個別ページ用の画像は作らない**（個別の `og:image` はYouTubeのサムネイルをそのまま使う）

@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-01 09:26 JST
+- 書き出した時刻: 2026-12-01 09:29 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 09:25 | push | work/1201-whd | in_progress | #1561（46545102002） |  |
+| 2026-12-01 09:25 | push | work/1201-whd | success | #1561（46545102002） | 0分59秒 |
 | 2026-12-01 09:23 | push | work/1201-prp-ask | success | #1560（46544831057） | 0分56秒 |
 | 2026-12-01 09:23 | push | work/1201-whd | success | #1559（46544760838） | 0分40秒 |
 | 2026-12-01 09:20 | push | work/1201-prp-ask | success | #1558（46544328964） | 0分44秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 09:27 | check_run | cloudflare | skipped | #2088（46545330675） | 0分01秒 |
+| 2026-12-01 09:27 | check_run | cloudflare | skipped | #2087（46545293617） | 0分11秒 |
 | 2026-12-01 09:26 | check_run | cloudflare | skipped | #2086（46545203942） | 0分00秒 |
 | 2026-12-01 09:24 | check_run | cloudflare | skipped | #2085（46544939652） | 0分01秒 |
 | 2026-12-01 09:23 | check_run | cloudflare | skipped | #2084（46544843369） | 0分07秒 |
-| 2026-12-01 09:20 | check_run | cloudflare | skipped | #2083（46544448663） | 0分01秒 |
-| 2026-12-01 09:19 | check_run | cloudflare | skipped | #2082（46544285558） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -225,7 +225,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 09:25 | push | cloudflare | in_progress | #1001（46545135949） |  |
+| 2026-12-01 09:25 | push | cloudflare | success | #1001（46545135949） | 3分10秒 |
 | 2026-12-01 09:16 | workflow_dispatch | work/1201-prp-ask | success | #1000（46543858387） | 1分28秒 |
 | 2026-12-01 09:15 | workflow_dispatch | work/1201-prp-ask | success | #999（46543679426） | 1分01秒 |
 | 2026-12-01 09:03 | workflow_dispatch | work/1130-lvp-27 | success | #998（46542006282） | 0分49秒 |
