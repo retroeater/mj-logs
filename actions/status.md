@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-01 11:26 JST
+- 書き出した時刻: 2026-12-01 11:29 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 11:26 | push | work/1201-mck-wa | in_progress | #1586（46561047637） |  |
+| 2026-12-01 11:28 | push | work/1201-seo | in_progress | #1587（46561362758） |  |
+| 2026-12-01 11:26 | push | work/1201-mck-wa | success | #1586（46561047637） | 1分00秒 |
 | 2026-12-01 11:23 | push | work/1201-mck-wa | success | #1585（46560709615） | 0分59秒 |
 | 2026-12-01 11:23 | push | work/1201-mck-wa | success | #1584（46560672634） | 1分00秒 |
 | 2026-12-01 11:20 | push | work/1101-prp-pub | success | #1583（46560275411） | 0分59秒 |
-| 2026-12-01 11:17 | push | work/1101-prp-pub | success | #1582（46559956920） | 0分43秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 11:26 | check_run | cloudflare | skipped | #2114（46561137913） | 0分01秒 |
 | 2026-12-01 11:25 | check_run | cloudflare | skipped | #2113（46560892433） | 0分01秒 |
 | 2026-12-01 11:24 | check_run | cloudflare | skipped | #2112（46560809329） | 0分01秒 |
 | 2026-12-01 11:16 | check_run | cloudflare | skipped | #2111（46559751257） | 0分11秒 |
 | 2026-12-01 11:14 | check_run | cloudflare | skipped | #2110（46559580581） | 0分01秒 |
-| 2026-12-01 10:52 | check_run | cloudflare | skipped | #2109（46556808166） | 0分06秒 |
 
 ## check-image-links.yml
 
@@ -305,7 +305,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 11:26 | workflow_dispatch | work/1201-mck-wa | in_progress | #20（46561045822） |  |
+| 2026-12-01 11:26 | workflow_dispatch | work/1201-mck-wa | success | #20（46561045822） | 0分39秒 |
 | 2026-12-01 11:23 | workflow_dispatch | work/1201-mck-wa | success | #19（46560707628） | 0分45秒 |
 | 2026-12-01 10:43 | workflow_dispatch | work/1201-mck-wa | success | #18（46555544364） | 0分35秒 |
 | 2026-12-01 10:41 | workflow_dispatch | work/1201-mck-wa | success | #17（46555399607） | 0分38秒 |
