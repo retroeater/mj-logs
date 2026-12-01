@@ -91,15 +91,45 @@ NOD・UBU・PYV 系列のチャット（#308・#538・#539。CHAT-1102-NOD-01〜
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし
+- 着手前の確認: `git fetch --unshallow` のうえ `git log --all --grep 'CHAT-1201-NOD-04'` は0件。`XXX` の重複確認は最初の指示（NOD-01）が対象なので対象外。0章ゲートは実装を含まないので対象外。#308・#538・#539 は経緯の参照で、着手・コメント・クローズの対象ではない
+- 作業ブランチ: origin/work/1201-nod もローカルも無かったので `git checkout -b work/1201-nod origin/cloudflare`（2902387f3）
+- 手順1:
+  - issue の検索（REST の search/issues、`is:issue`、state 指定なし）: 「予約 読み直」「preferences 読み直し」「予約 届いたら」。当たったのは #565・#564・#390・#639・#426・#370・#367・#654・#304・#504 で、どれも同じ論点ではない
+  - 約束の記号: operations.md の最後の記号は (av)（CHAT-1201-RSC-38 の節）。(aw)・(ax)・(ay) は未使用なので振り直さない。operations.md に CHAT-1201-NOD-04 の節は無かった
+  - 事実の照合: #308 closed 2026-11-02T00:00:05Z・#538 closed 2026-11-09T02:13:47Z・#539 closed 2026-11-16T00:10:04Z（JST で 11/2・11/9・11/16）。docs/decisions/automation.md の「## 2026-11-02（CHAT-1102-NOD-03）」に Pages の警告は GitHub 側が直すのを待つ・自前のワークフローに切り替えない決定がある。どれも指示文と一致
+  - 未マージの `work/` ブランチで operations.md・chat-routines.md を変えているものは無い（`git diff --name-only origin/cloudflare...<ブランチ>`）
+- 手順2:
+  - chat-routines.md「期日とカレンダー」の予約の項目の文「届いたら mj-logs・REST などで状態を確かめてから、…」の「届いたら」の直後に、足す文を案のまま入れた（新しい項目にしない）。同じ趣旨の既存の記述は無かった（chat-side-operations.md「ガイドの版が前に読んだ版と違えば instruction-template.md を読み直す」は指示文を作る前の読み直しで、矛盾しない）
+  - operations.md の末尾に「## 2026-12-01（CHAT-1201-NOD-04）」を足した。形は「## 2026-11-30（CHAT-1130-MIN-03）」にそろえ（決定の行・作業中の回答・系列の行・入れ子の箇条書き）、決定の2行を節の頭に置いた。記録する内容は表記だけそろえた（「chat-side-operations.md」「chat-routines.md」に docs/notes/ を付けた、Pages の次の確かめに「カレンダーの予定。新しいチャットが受け持つ」を前提から足した）
+  - 成果物のコミット: 58a113772
+  - ドキュメントのみの変更なので、サブエージェントのレビューは対象外（CLAUDE.md「判断・作業の原則」はコード・生成物・ワークフロー・配信設定の変更が対象）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1201-nod
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-NOD-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-nod
+- 確認用URL: なし
+- マージ: 済（14954fc8e。fast-forward で cloudflare へ push）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2902387f）: https://github.com/retroeater/mj-logs/tree/main/guide/2902387f
+ガイド文書（この版を写した時点の最新、mj 109cb79b）: https://github.com/retroeater/mj-logs/tree/main/guide/109cb79b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2902387f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2902387f.md
