@@ -48,19 +48,54 @@ LVP-69 の「判断が必要なこと」で平野さんが案A を選んだ。�
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1130-lvp-27 は未マージ（`merge-base --is-ancestor` が偽）。origin/cloudflare を取り込んだ（衝突なし）。冒頭の雛形の行の欠けなし。シートの読み書き・取り込み・再生成の実行は動いていなかった（公開対象の検査・lastmod の同期だけ）
+- 未マージの work/ で CHAT-1116-LVP-27 の作業ログを変えるブランチなし
+
+### 手順1: シートを読んだ
+
+- LVP-69 と同じく、`load_videos()` に行3103 を出す一時の行を入れたコミットで dry run（live_pages run 46554611475・pro_pages run 46554799593）。一時のコミットは戻した（0cda210ea）。シートは書いていない
+- 【3】行3103（`F4P_rk_yy2I`）: 掲載 **Y**、動画の単位 回戦、まとめ単位 予選、対局者 **「Birgitt Rupp、Cy Lui、Nina Popławska、森山茂和」の4名**。生成の警告から行3103 が消えた（公開される）
+- ほかの警告（今回と関係なし）: 第15期プロクイーン決定戦の回戦の動画で対局者5名の行が3つ（行4436・4437・4439。4439 はこの日に増えた）
+
+### 手順2: 差分と取り込み
+
+- dry run の compare_ref は同じデータでの新旧のコードの差なので「差分なし」（コードは変えていない）。データの差は dry run のログに出ないので、作業ブランチで live_pages・pro_pages を生成して cloudflare の生成物と比べた（run 46555161090・46555394690、4b6f0a045・0e9267c18。確かめ用で、後で戻した）
+- 差分 54ファイル（+160 −119）。すべて行3103 で説明できる:
+  - live/wrc/3/q.html（行3103 の動画が載る）、live/wrc/3.html・live/wrc/index.html（本数 21→22、行のサムネイルが行3103 の動画に）、live/index.html（検索の行）
+  - 森山茂和が出る個別ページ（麻雀グランプリMAX・十段戦・達人戦・王位戦・WRC など）: 「森山茂和の他の対局」が 41件→42件
+  - live/judan/41/b16-c.html・42/b16-b.html: 「他の対局」の第3回の予選のカードのサムネイルが行3103 の動画に替わった
+  - pro/shigekazu.moriyama.1・pro/tatsuya.hiyoshi.18: 第3回の予選へのカード（サムネイル・件数）
+  - data/live_pages.json・data/live_thumbs.json（`F4P_rk_yy2I` の maxresdefault）・sitemap-live.xml
+- 取り込み: update-live-channel を cloudflare で起動（apply=true、ほかは既定。run 46555731682）。update・regenerate・yotei とも成功。再生成 4dac4eeff（54ファイル、作業ブランチで確かめた生成と同じ中身）。Workers Builds 成功
+- 本番（HTML、UA に mj-internal、2ページ）: live/wrc/3/q.html に `F4P_rk_yy2I` と4名が出る。live/wrc/3.html の説明文は「放送対局動画22本（5対局…）」
+
+### 手順3
+
+- CHAT-1116-LVP-27 の作業ログを完了に直した（状態を完了、「判断が必要なこと」を「なし（…）」の1行に。6項目がすべて済んだ根拠を書いた）
+- 確かめ用の生成物を戻した。#400 にコメントした
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
+- ブランチ: work/1130-lvp-27
+- ログ: https://github.com/retroeater/mj/blob/work/1130-lvp-27/docs/logs/CHAT-1201-LVP-71.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1130-lvp-27
+- 確認用URL: 本番 https://ryoei.pro/live/wrc/3/q.html （この版の印: 予選のページに「Birgitt Rupp・Cy Lui・Nina Popławska・森山茂和」の回戦の動画がある）
+- マージ: 済み（docs とログだけ。LVP-69 のログも一緒。結果は最終報告の SHA）。本番への反映は update-live-channel の再生成（4dac4eeff）
+- issue: #400（コメント）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 109cb79b）: https://github.com/retroeater/mj-logs/tree/main/guide/109cb79b
+ガイド文書（この版を写した時点の最新、mj fdcd5822）: https://github.com/retroeater/mj-logs/tree/main/guide/fdcd5822
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/109cb79b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2902387f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/77c0504c.md

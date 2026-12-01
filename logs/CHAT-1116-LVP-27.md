@@ -307,20 +307,14 @@ ppXo6o8uX1o	1
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1116-lvp-rule
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1116-LVP-27.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1116-lvp-rule
 - 確認用URL: なし（今の【2】【3】では生成物の変更なし）
 - マージ: 済（d40075485）
 - issue: #400・#490・#398・#399
-- 判断が必要なこと:
-  1. 【3】に入れる値（#398・#399・#400 第3回、75セル）: `## 経過`「#398・#399・#400 第3回で平野さんが【3】に入れる値」の表と、列ごとの TSV（掲載 56・ステージ 8・まとめ単位 7・ステージの並び 4）。`b3LYGlvy9hw` は行3227（予選D）の掲載 Y を行番号で入れる
-  2. 入れた後に増えるページ（試しで26）: 紅龍戦 18（`live/kouryu/1/q-a〜d.html`・`2/q-a-1.html`・`2/q-a-2.html`・`2/q-a-f.html`・`2/q-b〜d.html`・`3/q-a〜d.html`・`4/q-a〜d.html`）、第3回 6（`live/wrc/3.html`・`3/q.html`・`3/b32.html`・`3/b16.html`・`3/b8.html`・`3/f.html`）、第4回 2（`live/wrc/4/b32.html`・`4/b8.html`。こちらは値を入れなくても次の毎朝の取り込みの後に出る）
-  3. 紅龍戦の「自動掲載」を Y にする時機: 上の値を【3】に入れ、その次の再生成でページが出たのを確かめた後（先に Y にすると、第4期の4行〈掲載が空欄〉に自動の値が付き、まとめ単位「A〜D」〈ステージ空〉のまま載る）
-  4. 第3回の行3103 `F4P_rk_yy2I`: 概要欄に対局者が無く4人を読めない。N のままにするか、平野さんが4人を調べて Y にするか
-  5. 第4回の未登録の名前21名（海外の選手19名と伊藤正樹・保宏明）: 「連盟プロ以外」に英字の表記のまま足すか（足すと予選10本・ベスト16 2本と `live/wrc/4/q.html`・`b16.html` が出る）。伊藤正樹・保宏明は、連盟の別の表記の人か（「別名」）を確かめる
-  6. U4「プレイヤー解説」: 実装しなかった（止まる条件）。名前は今の規則ですでに解説に入っていて、169本中162本で対局者と重なる（すべて麻雀日本シリーズ、掲載 Y は0本）。A 今のまま／B「プレイヤー解説：」を解説から外す規則にする。#688 と合わせて決めるか
+- 判断が必要なこと: なし（2026-12-01、CHAT-1201-LVP-71 で片付けた。1・2 は26ページが生成物にあり、3 は紅龍戦の「自動掲載」が Y〈CHAT-1130-LVP-69 でシートを読んだ〉、4 は平野さんが【3】行3103 に4名を入れて live/wrc/3/q.html に載せた、5 は live/wrc/4/q.html・b16.html が出ている、6 は #688 の決定〈2026-11-23〉で済んだ）
 - 未確認の項目:
   - 2026-11-17 04:00 JST の毎朝の取り込みで、第4回の18行が【2】の候補になり【3】に追記され、#475 に未登録の名前21名が出ること、`live/wrc/4/b32.html`・`b8.html` が本番に出ること（このセッションからは待てない）
 - エラー: なし
@@ -328,12 +322,12 @@ ppXo6o8uX1o	1
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c77a96f2）: https://github.com/retroeater/mj-logs/tree/main/guide/c77a96f2
+ガイド文書（この版を写した時点の最新、mj fdcd5822）: https://github.com/retroeater/mj-logs/tree/main/guide/fdcd5822
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c77a96f2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c77a96f2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c77a96f2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c77a96f2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c77a96f2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c77a96f2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2cedda30.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/77c0504c.md
