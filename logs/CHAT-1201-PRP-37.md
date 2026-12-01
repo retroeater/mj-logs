@@ -64,6 +64,49 @@
 
 ## 経過
 
+### 0. 着手前の確認（2026-12-01 10:11 JST）
+
+- 「指示」欄の末尾は指示文の最後の行と一致（貼られた指示文は冒頭の雛形の行の改行が詰まって1段落になっていたので、そのまま写した。雛形の行〈Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ〉はそろっている。「作業ブランチの片付け」の行は無い〈止まらずに書く〉）。同じ Chat-Ref のコミットは無い。#641 は open
+- PRP-33（画面: PRP-23・25・26・31、a414e7191..a0406bad4）・PRP-36（AI 検索: PRP-29・35、74107e1a2..55723e960）のログの `## 報告` で、どちらも cloudflare にマージ済み
+- 作業ブランチ: work/1101-prp-pub はリモート・ローカルとも 8ad7c5dfa（同じ）。cloudflare から 2,174 コミット遅れ、cloudflare に無いコミット 116
+- PRP-20 のログの状態に「 / 続き: CHAT-1201-PRP-37」を足し、このログと同じコミット（331558a52）で push。#641 に着手中のコメント（issuecomment-7297229356）
+
+### 1. 取り込みと衝突の解き方（`git merge origin/cloudflare`、マージのコミット 8a033ba88）
+
+衝突: 生成物 2,727（pro/ 849・houou/ 776・jwrc/ 341・live/ 335〈modify/delete 3件〉・wrcr/ 198・ouka/ 190・title/ 34・wayhome/ 3・saikyo/ 1）、サイトマップ 2、生成物でないもの 11。
+
+| ファイル | 土台にした側 | 通した変更 | 解いた後の該当箇所 |
+|---|---|---|---|
+| 生成物（pro/・houou/・ouka/・jwrc/・wrcr/・live/・title/・wayhome/・saikyo/ の衝突したもの） | cloudflare | なし（後で Actions で作り直す） | — |
+| `live/champions-league/29/f.html`・`30/f.html`・`live/masters/27/sf.html`（cloudflare で削除、公開のブランチで変更） | cloudflare（消す） | なし | 削除 |
+| `sitemap-pages.xml` | cloudflare の lastmod | 公開のブランチの `jpml_pros.html` の項を外す（説明のコメントは自動で入った） | `<loc>https://ryoei.pro/</loc>` の lastmod は cloudflare の 2026-10-29。`jpml_pros.html` の `<url>` は無い。lastmod は手で書き換えていない（作り直しの後に同期が導く） |
+| `sitemap-wayhome.xml` | cloudflare の lastmod | なし | 2か所とも cloudflare の値（2026-11-10・2026-11-25） |
+| `scripts/generate_houou_pages.py` | cloudflare（`sns`） | `pro_search` の import | `from lib import ampai, check, houou_tab, live, meibo, pro_search, pro_sheet, ranking, results, sns  # noqa: E402`（`add_pro_slugs()`・`result_files(..., slugs)` は自動で入った） |
+| `assets/league.js` | cloudflare（写真はリンクなし、`playerPhoto()` の1か所で決める形） | 在籍者（成績 JSON の `slug`）の写真だけ `/pro/<slug>/` へ（S6）。X への写真のリンクは戻さない | `playerPhoto(data)`: `if (!data.slug) { return image }` → `a.className = 'mj-houou-player-link'`・`href = '/pro/' + encodeURIComponent(data.slug) + '/'`・`aria-label = data.name + 'の連盟プロのページ'` |
+| `style.css`（衝突なし。S11 で足した） | cloudflare | `.mj-houou-player-link:active > * { opacity: 0.7; }`（最強戦の `.mj-saikyo-n-avatar-link` と同じ形） | — |
+| `scripts/generate_saikyo_pages.py`（4か所） | cloudflare（`records`・`sns_ids`・`load_sns_ids()`・添字8の `[X, note, YouTube]`・添字11の対戦相手・`"s"`） | 引数 `slugs` と添字12の slug（CHAT-1104-SKN-02 の決定） | `def players_data(matches, years, cs, divisions, profiles, records, sns_ids, slugs=None)`、行の末尾 `divisions.get(name), vs, (slugs or {}).get(name, "")])`、`write_menu()` の呼び出しに `pro_search.load_slugs()` |
+| `assets/saikyo.js`（2か所） | cloudflare（`sns`・`vs`・`vsView()`・`snsIcons()`） | 分解に `slug`（添字12）、`renderPlayer()` の写真を在籍者だけ `/pro/<slug>/` へ | `const [name, …, last, sns, lines, divs, vs, slug] = p`、`if (p.slug) { a = el('a', 'mj-houou-player-link') … } else { head.append(image) }`。コメントの「写真〈リンクなし〉」を「在籍者は連盟プロの個別ページへ、ほかはリンクなし」に |
+| `scripts/tests/test_saikyo_menu.py`（衝突なし・落ちた） | 公開のブランチの `PlayerSlugTest` | 8引数で呼び、`[11]` を `[12]` に（SKN-02 の記録どおり） | `g.players_data(matches, years, cs, {}, {}, {}, {}, {"A": "a.a.30"})`・`rows["A"][12]` |
+| `scripts/tests/test_saikyo_vs.py`（衝突なし・落ちた） | cloudflare | 対戦相手を `p[-1]` でなく `p[11]` で読む（最後は slug になった） | 3か所 |
+| `scripts/generate_live_pages.py`（2か所） | cloudflare（`live_candidate`・`live_extract` の import、対局者の無いページで節を出さない `if cards:`〈#682 No.29〉） | `pro_search` の import と `staff_cards(..., slugs)` | `from lib import check, live, live_candidate, live_extract, live_layer3, members, name_book, pro_search, x_images`、`staff = staff_cards(page, photos, book, prefix, slugs)` |
+| `scripts/tests/test_live_pages.py`（末尾の追記どうし） | 両方 | cloudflare の続きの検査（同じクラスの続き）の後に、公開のブランチの `PlayerCardTest` を置いた。cloudflare の `EmptyPlayersTest` の `build_individual()` の呼び出しに `slugs` の `{}` を足した | — |
+| `scripts/generate_pro_pages.py`（4か所） | cloudflare（旧名 `olds`・`old_names()`〈L6〉、トップの title `TOP_LIST_TITLE`・`og_title`〈E1〉、★の注記〈K11〉、索引の旧名の列） | 公開の段の `aliases`（301 の表の旧名）・canonical・索引の NAME・SLUG のコメント | `Site` は `plans, olds, aliases` の順、`return Site(..., plans, old_names(book), aliases)`、トップの `PageMeta(..., og_title=TOP_TITLE, canonical=TOP_URL)` |
+| `llms.txt`（サイトマップの行） | cloudflare（「タイトル戦」の語） | 「、連盟プロのトップ・個別ページ（sitemap-pro.xml）」だけ | 「…放送対局のトップ・タイトル戦・期・対局のページ（sitemap-live.xml）、連盟プロのトップ・個別ページ（sitemap-pro.xml）」。連盟プロの行は公開のブランチの文のまま（質問欄の句なし、牌譜の行は無い） |
+| `docs/notes/github-actions.md`（`check-image-links.yml` の行） | cloudflare（run-weekly の経緯） | ジョブ `check` の対象を pro/ に | 「連盟プロのトップ `pro/index.html` の X の画像（ジョブ `check`。2026-11-01 の pro/ の公開の準備で `jpml_pros.html` から移した、#641）」 |
+| `docs/notes/pro-pages.md`（個別ページの title の行） | cloudflare（description の節の名前〈S15〉） | canonical の文 | 「canonical はトップ・個別ページとも自分自身（og:url と同じ値、K13・2026-11-01）」 |
+| `docs/decisions/pros.md`（末尾の追記どうし） | 両方 | 公開のブランチの PRP-19・20 の節の後に cloudflare の PRP-21 以降 | — |
+
+- 取り込みの後、AI 検索のファイル（`workers/ask/`・`assets/nav.js`・`assets/top_ask.js`・`scripts/generate_ask_data*.py`）は cloudflare と同じ（差分0）。cloudflare との差分（生成物・docs/logs・docs/decisions を除く）は公開のブランチの変更と同じ顔ぶれ（63ファイル）で、`assets/pro.js` はコメント1行、`style.css` は pro/ の見出しのコメントと S11 の規則だけ。未公開のまま入れたもの（PRP-23 の旧名・PRP-31 のサムネイル・PRP-26 の色の定義など）は cloudflare の形のまま
+- O8: `regenerate-sitemap.yml` の well-formed の一覧は、公開のブランチの9つ（mtsuku・exam・live・pro を含む）で入った
+- E19: `check_image_links.py` の対象は pro/index.html（公開のブランチのまま、自動で入った）
+
+### 2. S11・O13 と検査（c58c048f0）
+
+- S11: `style.css` の `.mj-houou-player-link:active > *`（上）
+- O13: `scripts/lib/pro_search.py` の冒頭に `簡略化:`（成績ページ・帰り道は push と週次だけで作り直すので、退会・改名で pro/ の個別ページが消えると写真のリンクが次の週次まで 404 になりうる。詰めるなら、pro/ を作り直した日に slug の変わった選手の載るページも作り直す）
+- `regenerate-page.yml` の冒頭のコメントに、最強戦の再生成からの workflow_call を書き足した（コメントだけ）
+- 検査: `test_houou_pages.py` の `NameFaceJsTest.test_member_photo_goes_to_pro_page`（`playerPhoto()` を node で動かし、slug のある人は `<a class="mj-houou-player-link" href="/pro/<slug>/" aria-label="<名前>の連盟プロのページ">`・新しいタブにしない、`style.css` の押したときの規則）。cloudflare の `league.js`・`style.css` に戻すと落ちる（errors=1）。slug の無い人がリンクにならない検査は cloudflare の `test_photo_is_not_a_link` がそのまま通る
+
 ## 報告
 
 - 状態: 作業中
@@ -80,12 +123,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8ee10b05）: https://github.com/retroeater/mj-logs/tree/main/guide/8ee10b05
+ガイド文書（この版を写した時点の最新、mj fb1b4602）: https://github.com/retroeater/mj-logs/tree/main/guide/fb1b4602
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8ee10b05.md
