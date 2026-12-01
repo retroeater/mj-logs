@@ -52,15 +52,81 @@ CHAT-1201-WKP-20 が #564 に残した穴を塞ぐ。朝の報告（scripts/morn
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾は指示文の最後の行と一致。指示文は「## 目的」などの見出しを含むが、`## 経過`・`## 報告` は含まないので、そのまま写した
+- 同じ Chat-Ref のコミット 0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: ローカル・リモートとも origin/cloudflare に入っている → `git merge --ff-only origin/cloudflare`（Already up to date、450712ad8）
+- #564: open。最後のコメントはこのセッションの WKP-20 の結果で、他セッションの着手中なし。着手中コメント https://github.com/retroeater/mj/issues/564#issuecomment-7308996654
+- issue の検索（「朝の報告 窓」「morning.md 26時間」）: 同じ論点の open issue は無し（#563 は closed の自動実行の検討）
+
+### 手順1
+
+- (a) `WINDOW`（26時間）を使う箇所: `render` の `since`（1・3・4節の `recent`〈開始が since 以降〉、2節の「遅れて実行」の `started(r) >= since`、冒頭の「見た範囲」）、`write` の `since`（1節に出る失敗の実行のジョブを引く `listed`）。7節は `CYBER_SHOW`（36時間）で別。実行中: 1節は結論が success・skipped 以外として実行中も載せる。3節は `seconds()` が None で出ない。4節は success だけ
+- 取得の範囲: `actions_status.py` が各ワークフローの直近100回（`RUNS_FETCHED`、作成の新しい順）を取る。終了だけが窓に入るのは数時間かかる実行（run-monthly・run-daily）で、その間に同じワークフローで100回を超えないので取れる。API の呼び方は変えない
+- (c) 未マージの work/ ブランチで scripts/morning_report.py・test_morning_report.py を変えているものは無い。docs/notes/github-actions.md は work/1101-prp-pub（26行）・work/1103-ryo5（36行）、docs/decisions/automation.md は work/1115-rsc-autowrite（908行の後）で、どれも別の箇所
+
+### 手順2
+
+- `ended(run)`（completed の `updated_at`、実行中は None）と `in_window(run, since)`（開始か終了が since 以降）を足し、1・3・4節の `recent` と `write` の `listed` を `in_window` にした
+- `monthly_running(file, run, now)`（run-monthly の予約の実行で、completed でなく、開始から 270分〈`FIXED_SLOW_SECONDS`〉未満）を足し、`recent` と `listed` から外した。270分以上の実行中は今までどおり1節に「in_progress」で載る
+- 節ごとの扱い: 1・3・4節は同じ `recent` で判定するので一緒に広げた（4節の初回成功も、日をまたいで終わった成功を拾うのが筋）。2節の「遅れて実行」は開始の遅れを知らせるもので、開始が26時間の内のものだけのまま（終了で窓に入れても遅れの情報は変わらず、同じ遅れを2日書くことになる）。7節は別の窓で対象外
+- 見出し: 冒頭の「見た範囲」に「1・3・4節は開始か終了がこの後の実行」、1節に「run-monthly.yml の予約の実行は開始から270分未満の実行中を除く」を足した
+- 2日続けて載るか: 1つの実行が窓に入る期間は「26時間＋所要」になる。1日 02:00 開始・05:30 終了の run-monthly は、2日 04:30 の書き出しに載り、3日 04:30 の書き出しには載らない（テスト）。1日の 05:30 より後に書き出した morning.md と、2日の朝（07:30 ごろまで）の書き出しには重ねて載る（26時間の窓はもともと2時間重なる作り。docs に書いた）
+
+テスト（`WindowTest`、8件）: 2日 04:30 の書き出しで1日 02:00 開始・06:40 終了（失敗）の run-monthly が1節・3節に載る／1日 04:30 の書き出しで実行中・開始から150分は載らない／開始から 280分（06:40）の実行中は載る／ちょうど 270分（06:30）で載り 06:29 で載らない／手動の run-monthly の実行中は載る／ほかのワークフローの実行中は載る／開始も終了も26時間より前は載らない／2日 04:30 に載り3日 04:30 に載らない。修正前のコードでは3件が落ちる（`ended_in_window_is_listed_next_morning`・`running_within_limit_not_listed`・`not_listed_two_days_in_a_row`。ほかは今までどおりの動きを押さえる回帰の見張り）
+
+修正前後の比べ（scratchpad の equiv2.py）: 開始が直近26時間の実行だけ（実行中・失敗・skipped・予約か手動か・ブランチをランダム、1〜25件）を run-daily.yml・sync-dojo-calendar.yml・run-monthly.yml（予約の実行中を除く）で 9,000 通り回し、1〜4節の行がすべて同じ（`same 9000`。見出しは意図して変えたので比べから外した）
+
+`python3 -m unittest discover -s scripts/tests` → OK
+
+文書: docs/notes/github-actions.md の「3. 所要時間の異常」の項（窓・例外・2節・重ねて載る場合）。docs/decisions/automation.md に今日の節
+
+### 自己レビュー（サブエージェント、2回）
+
+1回目（要修正なし）:
+
+| 指摘 | 扱い |
+|---|---|
+| 1つの実行が載る期間が「26時間＋所要」になり、2日続けて載る場合がある（提案） | docs に書いた（もともと2時間重なる作り） |
+| updated_at を終了とする前提（提案） | `簡略化:` のコメントを置いた（seconds() と同じ前提） |
+| write() の listed に例外が掛かっていない（提案） | 直した（`monthly_running` を render と write で使う） |
+| `recent` の条件が読みにくい（提案） | 直した（同上） |
+| 270分ちょうどと手動の run-monthly の実行中の検査が無い（提案） | テストを2本足した |
+| 見出しの「270分まで」は「未満」が正確（提案） | 直した |
+
+2回目（56b89914f の差分だけ）: 指摘なし（listed を workflows で回しても、`all_runs_by_id` のキーは workflows の id と一致するので漏れない。境界は 3節の `>=` とそろう）
+
+### マージ
+
+- push 直前に再 fetch（cloudflare に新しいコミット無し、取り込みは不要）、テスト `OK`、`git merge-base --is-ancestor origin/cloudflare HEAD` 真
+- `git push origin work/1201-wkp:cloudflare` → `450712ad8..c83af7d7d`
+- #564 に結果のコメント https://github.com/retroeater/mj/issues/564#issuecomment-7309147050 （閉じていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1201-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-WKP-21.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-wkp
+- 確認用URL: なし（scripts/ と docs の変更で、サイトのページは変えていない）
+- マージ: 済（c83af7d7d）
+- issue: #564（着手・結果のコメント）
+- 判断が必要なこと: なし
+- 未確認の項目: 2027-01-01 の run-monthly で、1日の朝（06:30 まで）の書き出しに run-monthly が載らず、2日の朝の書き出しに最終結果（失敗・270分以上なら3節）が載ること
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 450712ad）: https://github.com/retroeater/mj-logs/tree/main/guide/450712ad
+ガイド文書（この版を写した時点の最新、mj 21e9d872）: https://github.com/retroeater/mj-logs/tree/main/guide/21e9d872
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md

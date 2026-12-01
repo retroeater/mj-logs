@@ -48,28 +48,68 @@ PRP-42 で固定した pro/ のトップの表の見出しの下に区切りの�
 
 ## 経過
 
+### 0. 着手前の確認（2026-12-01）
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・取り込みの衝突）はそろっている。「作業ブランチの片付け」の行は無い（止まらずに書く）。同じ Chat-Ref のコミットは無い
+- PRP-42 のログの `## 報告` の状態は「判断待ち」。ローカルの work/1101-prp-pub はリモートと同じ（8cb53b1b9）。PRP-42 のログの状態に続きを足し、このログと同じコミット（6cbffafe6）で push
+
+### 1. 取り込みと前提
+
+- cloudflare は作業ブランチの祖先で、取り込みは要らなかった
+- 未マージの work/ で `style.css` の `.mj-pro-table` の規則を変えているものは無い
+- 前提のとおり: 行どうしの線は `style.css` の `.mj-pro-table :is(th, td)`（5645〜5652行）の `border-top: 1px solid var(--mj-n-line)`。見出しは `.mj-pro-table thead th`（5664〜5670行、`border-top: 0`）。この規則に1行足す
+
+### 2. 線（782d5127e）
+
+- 見出しのセルに `box-shadow: 0 1px 0 var(--mj-n-line)`（行の線と同じ色・1px）。見出しの内側に線を引くと、送っていないときに最初の行の上の線と並んで2px になるため、見出しのすぐ下の1px（最初の行の上の線と同じ画素の行）に置いた
+- プレビュー（Workers Builds: mj success、UA に mj-internal、等倍）で、見出しの下の境目の画素を数えた:
+
+| 幅・配色 | 送っていないとき（線の行） | 送ったとき（線の行） | 線の色 | 横のはみ出し |
+|---|---|---|---|---|
+| 360px ライト | 1行（1px） | 見出しのすぐ下に1行 | #e5e5e5（行の線と同じ） | なし |
+| 360px ダーク | 1行 | 同じ | #38383a（同じ） | なし |
+| 1280px ライト | 1行 | 同じ | #e5e5e5 | なし |
+| 1280px ダーク | 1行 | 同じ | #38383a | なし |
+
+- 作り直し: 要らない（CSS だけ）
+
+### 3. 差分レビュー（新しい文脈のサブエージェント、1回）
+
+- must-fix・should-fix なし。nit: 125%・150% などの拡大率では、影（1 CSS px）と枠の線（整数のデバイス px に丸める）で太さがわずかに違って見えることがある（2本にはならない）／送っている途中の一瞬、行の線が影のすぐ下に来て2px に見えるフレームがある（止まれば1本）
+- 確かめられたこと: 絞り込みで行を隠しても最初に見える行の線と重なって1本／0件のときは影が `overflow: clip` で切れる／隣のセルの間に隙間・重なりは無い／暗い配色も行の線と同じ変数
+- docs/decisions/pros.md に PRP-43 の節
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1101-prp-pub
 - ログ: https://github.com/retroeater/mj/blob/work/1101-prp-pub/docs/logs/CHAT-1201-PRP-43.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1101-prp-pub
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。この版の印: pro/ のトップの表を下へ送ると、固定した見出しのすぐ下に線がある
+- マージ: 未（公開のマージは別の指示で）
 - issue: #641
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと: なし（プレビューで見るのは下の表）
+
+平野さんがプレビューで見るページと見どころ:
+
+| ページ | 見どころ |
+|---|---|
+| `/pro/`（幅の狭い画面） | 送っていないとき、見出しと最初の行の間の線が1本。下へ送ると、見出しのすぐ下に線が残り、行の写真は線の下で切れる |
+| `/pro/`（PC の広い画面・暗い配色） | 同じ |
+
+- 未確認の項目:
+  - iPhone の Safari・拡大率が等倍でない画面での線の太さ（Chromium の等倍で確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 450712ad）: https://github.com/retroeater/mj-logs/tree/main/guide/450712ad
+ガイド文書（この版を写した時点の最新、mj 21e9d872）: https://github.com/retroeater/mj-logs/tree/main/guide/21e9d872
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/450712ad/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/21e9d872/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
