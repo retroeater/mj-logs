@@ -59,15 +59,75 @@ Search Console の月次の URL 検査（#458。fetch-gsc.yml の `task=inspect-
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット 0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: ローカルの work/1201-wkp は origin/cloudflare の祖先、`origin/work/1201-wkp` もマージ済み → `git merge --ff-only origin/cloudflare`（a96c35ea1。12/1 の手動の URL 検査の結果 docs/gsc/inspect/2026-12-01.csv を含む）
+- #458・#564: どちらも open。他セッションの着手中コメントなし（#458 の最後は 12/1 の SEO の系列の比べと決定、#564 の最後はこのセッションの WKP-18 の結果）。着手中コメント https://github.com/retroeater/mj/issues/564#issuecomment-7304947556 ・ https://github.com/retroeater/mj/issues/458#issuecomment-7304947838
+- issue の検索（「inspect-monthly」「URL 検査 run-monthly」「URL 検査 月次 自動」）: 同じ論点の issue は無し（#555 は #304 の月次チェック全体の自動化で、URL 検査は #458 を指す）
+
+### 手順1
+
+- (a) run-monthly.yml: jobs は gsc（`if: inputs.scheduled`、fetch-gsc を `commit: true`・`scheduled`）→ redirects（`needs: gsc`・`!cancelled()`）、並行に closed → closed-issue。concurrency は組 `run-monthly`（cancel-in-progress: false）。fetch-gsc.yml: `workflow_call` の入力は commit・scheduled・task（string、既定 export）で、task=inspect-monthly を受け付ける（「URL 検査」の case が inspect|inspect-monthly）。`inspect_*` の入力は workflow_call に無く、スクリプトの既定（`DEFAULT_LIMIT = 1900`）。concurrency は組 `fetch-gsc`（cancel-in-progress: false）。timeout-minutes の指定は無し（既定 360分）。COMMIT は `inputs.scheduled || inputs.commit`、コミットの手順は `!cancelled() && COMMIT && (success() || TASK != 'export')`（inspect は途中で止まっても取れた行をコミット）、push は3回の `pull --rebase`
+- (c) 未マージの work/ ブランチ: run-monthly.yml・fetch-gsc.yml・scripts/inspect_gsc_urls.py を変えているものは無い。docs/notes/github-actions.md は work/1101-prp-pub（26行）・work/1103-ryo5（36行）、docs/decisions/automation.md は work/1115-rsc-autowrite（908行の後）で、どれも別の箇所
+
+### 手順2（組み込み）
+
+run-monthly.yml にジョブ `inspect` を足した（`needs: gsc`、`if: ${{ !cancelled() && inputs.scheduled }}`、permissions contents: write・issues: write、`uses: ./.github/workflows/fetch-gsc.yml`、with task: inspect-monthly・commit: true・scheduled、Secret GSC_SERVICE_ACCOUNT_JSON）。gsc・redirects・closed・closed-issue は変えていない。fetch-gsc.yml は手順「URL 検査」に `timeout-minutes: 330` を足した（レビューの提案3）。
+
+見てほしい点の扱い:
+
+1. concurrency: fetch-gsc の組 `fetch-gsc` に export と URL 検査が同時に入らないよう、inspect を `needs: gsc` にした（gsc の終わった後に始まる）。待つのは最大1本なので取り消しは起きない。gsc は失敗・スキップでも `!cancelled()` で inspect は動く。同じ時刻に別の手動の fetch-gsc があれば inspect はその終わりを待つ（取り消しにはならない）
+2. timeout: 198分（12/1 の回）に対してジョブの既定 360分。ジョブの上限で取り消されるとコミットの手順（`!cancelled()`）が動かず取れた行を失うので、手順「URL 検査」を 330分で打ち切って失敗にし、取れた行をコミットするようにした。手順の時間切れは run の取り消しではないので `cancelled()` は偽のまま（レビューの確かめ。スクリプトは1行ごとに flush する）。呼ぶ側の job（`uses:`）には `timeout-minutes` を書けない。run-monthly の終わりは 02:00 開始で 05:25〜05:30 ごろの見込み
+3. 他のジョブへの影響: inspect を `needs` に持つジョブは無い（テストで確かめる）。inspect が失敗すると run-monthly 全体の結果は failure になるが、redirects・closed・closed-issue の成否は変わらない。429 で止まったときは取れた行をコミットして失敗で終わる。自動の取り直しは無い（ワークフローに再実行は無く、Worker の埋め合わせは `[scheduled]` の実行が「無い」ときだけ起動する。失敗した実行があれば起動しない）
+4. push: 書くのは `docs/gsc/inspect/<取得の開始日>.csv`（新しいファイル）だけ。checkout は 02:0x の SHA なので、05:2x の最初の push は run-daily（04:00）などの後で拒否されるが、3回の `pull --rebase` で衝突せずに通る見込み（パスが重ならない）。3回とも競り負けたときは失敗で終わり、その回の結果はコミットされない（今までの手動の回と同じ形。足すのは見送った）
+5. 1日の上限: 上限は直近24時間の幅で 2,000件（docs/gsc/README.md の実測）。月次の回は 1,900件なので、月末日の 02:00 JST ごろから2日の 06:00 JST ごろまでは手動で URL 検査を起動しない、と docs/gsc/README.md と docs/notes/github-actions.md に書いた。run-monthly の手動実行では inspect を飛ばす（`inputs.scheduled` が偽）
+6. 文書: docs/notes/github-actions.md の表の fetch-gsc・run-monthly の行、「run-weekly.yml・run-monthly.yml」の run-monthly の項、fetch-gsc の項。docs/gsc/README.md の月次の取得の行。docs/decisions/automation.md に今日の節
+
+### 朝の報告と Worker の朝の確かめへの出方（見込み。morning_report.py・Worker は変えていない）
+
+- mj-logs の actions/morning.md の3節（所要時間の異常）: run-monthly の予約の実行の所要は今まで約7分（11/30 17:00Z の回は 6分34秒）。判定は直近20回（`MEDIAN_RUNS`）の中央値で、ほかの回の中央値が 600秒未満なら 600秒以上で出る（`SLOW_SECONDS`）。月1回なので、2027-01 から当分のあいだ（長い回が20回中の過半になるまで、約1年）毎月の翌朝に「所要 3時間台」の行が出る見込み。読み方: URL 検査の組み込みによるもので異常ではない。基準を変えるかは #564 に書いた
+- Worker の朝の確かめ（06:00 JST、#506）: 当日の run-monthly の実行が success でなければ #506 にコメントする。終わりの見込みは 05:25〜05:30 で余裕は約35分。URL 検査の応答が遅い・起動が埋め合わせで遅れた日は「実行中」として知らせる。06:15・06:30 の回は 06:00 のコメントがあれば書き直さないので、その日の inspect の成否は実行の画面か mj-logs の morning.md で見る（github-actions.md に書いた）
+
+### テスト
+
+- 足した scripts/tests/test_run_monthly.py（3件。標準ライブラリと `actions_dashboard.parse_workflow`）: inspect が `needs: gsc`・fetch-gsc を呼ぶ・`!cancelled() && inputs.scheduled`・task inspect-monthly・commit true・contents/issues: write、ほかのジョブが inspect を待たない、fetch-gsc の workflow_call が task を受け付ける。修正前の run-monthly.yml では1本目が落ちる（`FAILED (errors=1)`）
+- `yaml.safe_load` で run-monthly.yml・fetch-gsc.yml を読めた。`python3 -m unittest discover -s scripts/tests` → OK
+- 作業ブランチで URL 検査・run-monthly は起動していない（決定のとおり）
+
+### 自己レビュー（サブエージェント、2回）
+
+1回目:
+
+| 指摘 | 扱い |
+|---|---|
+| 手動で起動しない期間「1日の前後24時間」が、終わり（05:30）基準の24時間と合わない（要修正、文書） | 直した（44136c944） |
+| Worker の朝の確かめ（#506）に「実行中」と出る見込みの記述が無い（提案） | 直した（github-actions.md とこのログ） |
+| ジョブの 360分で取り消されると取れた行を失う。手順に timeout-minutes を（提案） | 直した（fetch-gsc.yml の手順「URL 検査」に 330分） |
+| テストで permissions を確かめていない（提案） | 直した（assert 2行） |
+| run-monthly.yml のコメント「書かない道筋が無い」は workflow_call に限る（提案） | 直した |
+| 表の run-monthly の行の手動実行に inspect が無い（提案） | 直した |
+
+2回目（44136c944 の差分だけ）:
+
+| 指摘 | 扱い |
+|---|---|
+| 「05:30 の24時間後（2日 06:00 ごろ）」の計算が合わない（提案） | 直した（2994fb7d5。「24時間後〈2日 05:30 ごろ〉より余裕を見て2日 06:00 JST まで」。docs のみ） |
+
+確かめ: 手順の時間切れでも `cancelled()` は偽でコミットの手順が動く、export は影響なし、手動の inspect は修正前より取れた行を残せる、文書の4点は実物と合う
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 81f00ed5）: https://github.com/retroeater/mj-logs/tree/main/guide/81f00ed5
+ガイド文書（この版を写した時点の最新、mj 68a5f8eb）: https://github.com/retroeater/mj-logs/tree/main/guide/68a5f8eb
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/68a5f8eb/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
