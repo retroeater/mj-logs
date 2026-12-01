@@ -63,29 +63,42 @@ SEO 系列のチャット（2026-11-13〜12-01、CHAT-1113-SEO-28〜CHAT-1201-SE
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは全ブランチに無し。`SEO` は最初の指示ではないため識別子の重複確認は対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠け無し。ガイド文に規則を足す指示で「知見 → 選んだ層 → 理由」の表はある
 - 作業ブランチ: `work/1201-seo-hnd2` はローカル・リモートとも無く、`git checkout -b work/1201-seo-hnd2 origin/cloudflare` で作成
 - 0. 「指示」欄の末尾は指示文の最後の行と一致
+- 1. chat-routines.md「申送り」「期日とカレンダー」「指示の種類ごとの確かめ」を読んだ。3つの文案と同じ趣旨の記述は無し。近い既存の記述: 予約の項目の「届いたらほかの作業より先に…読み直し」（読む規則。#2 はその書き方を文面に移すもので食い違わない）、例の「12/1 10:00 以降に貼る CHAT-1201-SEO-26 を 11/14 に予約した」（予約の例で、指示文を前もって作れとは書いていない。#1 と食い違わない）、「待機の上限15分の例外」（45分まで延長。#3 は「収まらないものは分ける」として例外の項の直後に置いた）。docs/decisions/operations.md の CHAT-1201-LVP-74 の節（preferences を読む約束をプロジェクトの指示へ移した）は、chat-side-operations.md の冒頭の行を「同じ向きで矛盾しない」と残しており、予約の文面に preferences を含める #2 とも同じ向き
+- 未マージの work/ ブランチで docs/notes/chat-routines.md を変えているものは無し
+- 2. 足した場所: #1・#2 は「期日とカレンダー」の「時機を待つものは、すべて…予約（send_later）を入れる」の項の末尾（読み直しの文の直後に #2、続けて #1）に続けて書いた。#3 は「指示の種類ごとの確かめ」の「指示文の書き方のうち場面限定のもの」の「待機の上限15分の例外」の直後の子項目。事例は handover-archive-2026.md の CHAT-1116-ACF-49 の節の後ろに新しい節。operations.md の末尾に「2026-12-01（CHAT-1201-SEO-45）」の節
+- バイト数（前 → 後）: docs/notes/chat-routines.md 30,465 → 31,702（+1,237）、docs/notes/handover-archive-2026.md 133,254 → 135,079（+1,825）、docs/decisions/operations.md 376,605 → 378,434（+1,829）。chat-routines.md は check-assets.yml の上限の対象外（対象は CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md）
+- 差分の範囲: `git diff --stat origin/cloudflare` は docs/decisions/operations.md・docs/notes/chat-routines.md・docs/notes/handover-archive-2026.md・docs/logs/CHAT-1201-SEO-45.md の4件のみ
+- 指示文の決定（このチャットで終え、SEO 系列は新しいチャットで続ける）は operations.md の節に書いた
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1201-seo-hnd2
-- ログ: https://github.com/retroeater/mj/blob/work/1201-seo-hnd2/docs/logs/CHAT-1201-SEO-45.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1201-SEO-45.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-seo-hnd2
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（work/1201-seo-hnd2 を fast-forward で cloudflare へ push。SHA はこのログを含むコミット）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
+| # | 知見 | 足した場所／足さなかった理由 |
+|---|---|---|
+| 1 | 時機を待つ指示文を前もって作り「発行済み」と引き継いだ | docs/notes/chat-routines.md「期日とカレンダー」の予約の項目（#2 の直後） |
+| 2 | 予約が届いたとき、読み直しを飛ばして文面の手順から始めた | 同じ予約の項目の、読み直しの文の直後（文面の1行目に読み直しを書く） |
+| 3 | 3.3時間の run の指示にまとめまで入れた | docs/notes/chat-routines.md「指示の種類ごとの確かめ」の「待機の上限15分の例外」の直後の子項目 |
+| — | SEO-29 で「知見 → 選んだ層 → 理由」の表を入れ忘れた | 足していない。表が無いと Code が止まる仕組み（#492）が働いたため（operations.md・archive に記録） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4ebe46c0）: https://github.com/retroeater/mj-logs/tree/main/guide/4ebe46c0
+ガイド文書（この版を写した時点の最新、mj f1bc2892）: https://github.com/retroeater/mj-logs/tree/main/guide/f1bc2892
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4ebe46c0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f1bc2892/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f1bc2892/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f1bc2892/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f1bc2892/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f1bc2892/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f1bc2892/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
