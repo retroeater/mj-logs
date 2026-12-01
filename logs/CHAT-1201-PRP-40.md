@@ -63,14 +63,36 @@ PRP のチャット（pro/ の公開準備、#641）の振り返りで出た知�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・片付け）はそろっている。同じ Chat-Ref のコミットは無い
+- 作業ブランチ: origin/work/1201-prp（b5f7d6572、PRP-32 の戻し）は cloudflare にマージ済み、ローカルには無いので `git checkout -b work/1201-prp origin/cloudflare`
+- ガイド文に規則を足す指示で、「知見 → 選んだ層 → 理由」の表が指示文の前提にある（CLAUDE.md「Chat-Ref」の止まる条件に当たらない）
+
+### 1. 同じ論点の issue
+
+- `search/issues`（`repo:retroeater/mj is:issue`、クローズ済みを含む）で「手作業の残り」「返答の最後の一覧」「カレンダーの予定の件名」を検索。当たったのは #630・#176・#567・#538・#662・#492・#479 で、どれも別の論点（返答の最後の一覧の日付の行の書き方を扱うものは無い）
+
+### 2. chat-side-operations.md
+
+- 容量（作業ブランチの上、`check-assets.yml` の値）: 足す前 22,013 バイト（警告域 25,600 まで 3,587・上限 27,648 まで 5,635）→ 足した後 22,255 バイト（警告域まで 3,345）
+- 未マージの work/ で `docs/notes/chat-side-operations.md` を変えているものは無い
+- 51行目の「返答の最後に、「未完了の指示」…と、平野さんの手作業の残り・「後で伺う」と言った問いを一覧で出す」の項目に、同じ行の続きとして一句を足した（行は増やしていない。同じ趣旨の記述は無く、矛盾も無い）: 「日付つきの行は、カレンダーの予定の件名（【R#番号】…）のまま書く。その日が来たら、前後の月まで範囲を広げて予定を読んでから答える（予定は移されていることがある）」。事例は書いていない
+
+### 3. docs/decisions/operations.md
+
+- 「2026-12-01（CHAT-1201-PRP-40）」の節に、決定2つ・申送りの中身・約束4つを、直近の MCK-48 の振り返りの節の形（申送り → 約束の入れ子）で書いた
+- テスト（`python3 -m unittest discover -s scripts/tests`）全件 OK
+- コミット 8d4ba7012
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了（マージ済み）
 - ブランチ: work/1201-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1201-prp/docs/logs/CHAT-1201-PRP-40.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-prp
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（ドキュメントのみ）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -79,12 +101,12 @@ PRP のチャット（pro/ の公開準備、#641）の振り返りで出た知�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 37b6a58e）: https://github.com/retroeater/mj-logs/tree/main/guide/37b6a58e
+ガイド文書（この版を写した時点の最新、mj 964d708c）: https://github.com/retroeater/mj-logs/tree/main/guide/964d708c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/37b6a58e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/964d708c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/964d708c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/964d708c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/964d708c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/964d708c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/964d708c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
