@@ -107,28 +107,98 @@
 - `regenerate-page.yml` の冒頭のコメントに、最強戦の再生成からの workflow_call を書き足した（コメントだけ）
 - 検査: `test_houou_pages.py` の `NameFaceJsTest.test_member_photo_goes_to_pro_page`（`playerPhoto()` を node で動かし、slug のある人は `<a class="mj-houou-player-link" href="/pro/<slug>/" aria-label="<名前>の連盟プロのページ">`・新しいタブにしない、`style.css` の押したときの規則）。cloudflare の `league.js`・`style.css` に戻すと落ちる（errors=1）。slug の無い人がリンクにならない検査は cloudflare の `test_photo_is_not_a_link` がそのまま通る
 
+### 3. 生成と、変えたワークフローの手動実行（作業ブランチ）
+
+- 起動の前に動いている実行が無いことを確かめた。`regenerate-page.yml` の `all` はスプレッドシートを読むだけ
+- `regenerate-page.yml` `all`・`check: true`（run 46552406136）success・「止まるページなし」→ 本生成（run 46552935266）success、コミット 21b24c56d（10:23〜10:26 JST）
+- `regenerate-sitemap.yml`（run 46554557834）success: well-formed の一覧に `sitemap-pro.xml` を含めて読めた。lastmod の同期は「変更なし」
+- `check-image-links.yml`（run 46554719443、`dry_run: true`）success: ジョブ `check` は pro/index.html の画像 845件を確認・切れ0（E19）。書く手順は dry-run で、#352（closed、最終更新 11/15）は変わっていない。`saikyo`・`sns_book` も success
+- `regenerate-page.yml` の新旧の比べ（`dry_run`＋`compare_ref` に cloudflare の SHA、run 46553507855）は、作業ブランチの生成物をコミットした後なので「両方の生成で変わったファイル」しか出ず（48件、どれも行き先の差）、全体の比べにならなかった。代わりに下のとおりコミット済みの生成物を直接比べた
+
+### 4. 生成物の差分（cloudflare と作業ブランチ、最後の取り込みと作り直しの後）
+
+比べ方: cloudflare と作業ブランチの生成物を1ファイルずつ、見込みの変更（pro/ の noindex を外す・canonical・OGP の画像の場所、写真・カードのリンクの行き先〈`https://x.com/…`・新しいタブ・読み上げの文 ↔ `/pro/<slug>/`〉、リンクの無い行が `<div>` から `<a>` になる差、JSON の `slug`、最強戦の行の添字12）をならして、同じになるかを見た（スクリプトは scratchpad、結果はこの表）。
+
+| 種類 | 変わったファイル | 見込みどおり | 残った差とその理由 |
+|---|---|---|---|
+| pro/ | 1,099 | 1,099 | なし（noindex を外す・canonical・`img/ogp/pro/`） |
+| houou/・ouka/・jwrc/・wrcr/ の JSON（results・race） | 776・198・343・198 | すべて | なし（在籍者に `slug`） |
+| saikyo/players/index.html | 1 | 1 | なし（462人すべて13要素、slug あり158人） |
+| live/ | 965 | 965 | なし（選手・実況・解説のカードの行き先）。最初の比べでは 49ファイルに、cloudflare の 09:13 JST の作り直しの後に元のシートで足された動画1本（WRC 第3回 予選 1回戦 初日、森山茂和ほか）の差があったが、取り込み直しの後は消えた |
+| title/ | 329 | 229 | 100: 行の右端の `mj-saikyo-n-chev`（リンクの行は ›、リンクの無い行は幅だけの `mj-title-chev-space`）の差。リンクの有無に伴うもので見込みの内 |
+| wayhome/ | 46 | 0 | 46: 写真の読み上げの文「<名前>さんのX」→「<名前>さんの連盟プロのページ」。リンクの行き先に伴うもので見込みの内 |
+| 新しいファイル | 2 | — | `sitemap-pro.xml`（1,099件）・`workers/pros-redirect/data.json` |
+| ほか | `index.html`・`jpml_pros.html`（OGP の画像の場所）・`navbar.js`・`llms.txt`・`sitemap.xml`（`sitemap-pro.xml` を足す）・`sitemap-pages.xml`（`jpml_pros.html` を外す）・`sitemap-live/saikyo/title/wayhome.xml`（作り直したページの lastmod を同期が導いた値） | 公開の段 | — |
+
+- リンク先の slug: live/・title/・wayhome/・saikyo/・top の HTML の `/pro/<slug>/` 1,098種類と、JSON の slug 758種類のすべてに `pro/<slug>/index.html` がある（欠け0）
+- pro/ の noindex: 0件（公開の段で外した）
+
+### 5. プレビュー（Workers Builds: mj success、UA に mj-internal）
+
+360px（ライト・ダーク）と 1024px（ライト）で開き、要素の有無・リンク・はみ出しを機械で見て、画面写真を目で見た。
+
+| ページ | 結果 |
+|---|---|
+| `/pro/`・`/pro/sho.shiratori.23/` | noindex なし・canonical は自分自身・はみ出しなし |
+| `/houou/players/?name=白鳥翔`・`/ouka/players/?name=魚谷侑未`・`/jwrc/`・`/wrcr/`・`/saikyo/players/?name=白鳥翔` | 名前の面の写真が `/pro/<slug>/`（読み上げ「<名前>の連盟プロのページ」、新しいタブにしない）、SNS のアイコンはそのまま |
+| `/live/gpmax/11/b16-a.html` | 選手のカード6枚が `/pro/` へ |
+| `/title/houou/42.html` | 決勝メンバー4人が `/pro/` へ |
+| `/wayhome/8w7SW0XgX64.html` | 写真が `/pro/sho.shiratori.23/` へ |
+
+### 6. 差分レビュー（新しい文脈のサブエージェント、1回）
+
+- must-fix なし。should-fix 3件を直した: (1) マージの後に cloudflare が16コミット進み、`generate_log_pages.py` の `HIDDEN_POSTS` などが「消えた」ように見える → もう一度取り込んだ（f2adef227。衝突は生成物の `live/wrc/3/q.html` だけで、cloudflare 側を取り `live_pages pro_pages` を作り直した、run 46556616351・コミット 27bd53cb8） (2) `docs/notes/static-generation.md` の pro/ が「noindex・メニュー未掲載」のまま → 公開の形に、`sitemap-pages.xml` の件数を 53件に (3) O13 の `簡略化:` で saikyo/ を週次だけと書いていた → 毎朝作り直すが pro/ より先、と書き分けた（94e55cb35）
+- nit: `players_data()` の docstring の「最後から2番目」→「添字11」に直した。`jpml_pros.html` の 301 は Worker だけが担う（平野さんの作業 P1 の前にマージしても旧ページが出るだけで壊れない）→ 報告に書く
+- 確かめられたこと: AI 検索のファイル・`_redirects`・`_headers`・`wrangler.jsonc` は cloudflare と差0／cloudflare が足したもの（pro/ の旧名・title・★の注記、最強戦の SNS・対戦成績、live/ の `if cards:` など）はすべて残る／変えた関数の呼び出し元はすべて新しい引数／公開ページに `jpml_pros.html` への href は無い／テスト全件 OK
+
+### 7. 文書・issue
+
+- `docs/notes/pro-pages.md`「公開のマージ」を今の残りに直した（23669f6b2）。`docs/notes/static-generation.md`（94e55cb35）
+- #641 の本文: O7・L1・T6・T7・S6・K11・E1・L6・S8・S11・T3・K4・K5・K8・T13・T15・E19 に [x] を付け、入れた指示を書き添えた。「公開の後に回す」に PRP-25 の共通の部品の件を足した
+- docs/decisions/pros.md に PRP-37 の節（a5d53928b）。S6・S11・E19・O7・O13 は 2026-11-30 の節に既にある
+- 区分②の片付け: O3（Python 3.14 の上で全テスト OK）・O8（`sitemap-pro.xml` とほか3つ）・O20（生成物の比べを上の方法で）・O21（変えたワークフローを手動実行）・O22（static-generation.md）・O23（pro-pages.md）・O24（#641 の本文）・E11（Worker の Spend limits は文書のまま、触らず）・S17・S25・T16（取り込みと作り直しで済んだ）・O4・O5・O6（取り込みで済み、確かめた）。残した: K1〜K3・K10・E4・L16・E8・E12・O11（次の指示）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1101-prp-pub
 - ログ: https://github.com/retroeater/mj/blob/work/1101-prp-pub/docs/logs/CHAT-1201-PRP-37.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1101-prp-pub
-- 確認用URL: なし
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: なし
-- 未確認の項目: なし
-- エラー: なし
+- 確認用URL: プレビューあり（URL は最終報告）。この版の印: 成績ページの名前の面の写真を押すと pro/ の個別ページへ移り、pro/ に noindex が無い
+- マージ: 未（このブランチのマージが pro/ の公開になる。告知動画の後に、別の指示で）
+- issue: #641（本文を更新・コメント）
+- 判断が必要なこと:
+  - 公開のマージの時機（告知動画の後）。マージの指示では、その時点の cloudflare をもう一度取り込む（この報告の時点でも cloudflare は13コミット先に進んでいる。ほかのセッションの docs・生成物）
+  - `jpml_pros.html` の 301 は Worker `mj-pros-redirect` だけが担う。平野さんの作業 P1（Workers Builds のプロジェクトを作る）の前にマージすると、旧ページがそのまま出る（壊れはしない）
+  - 次の指示で入れるもの: K1・K2・K3（AI 検索の選手のカードの行き先と名簿の拡大）、K10・E4（`llms.txt` の連盟プロの行の AI 検索の句）、L16（末尾「/」の 301）、E8・E12・O11（公開の日の手順）
+
+平野さんがプレビューで見るページと見どころ:
+
+| ページ | 見どころ |
+|---|---|
+| `/pro/` | 表・絞り込み・★の注記・検索欄が今の本番の pro/ と同じ形（未公開の版で見ていた形） |
+| `/pro/sho.shiratori.23/` | 名前の面・今後の予定・放送対局（サムネイルの代わりの画像）・AI 検索の例文「例：これまでの成績は？」 |
+| `/houou/players/?name=白鳥翔`（ouka・jwrc・wrcr も同じ） | 名前の面の写真を押すと個別ページへ（押した瞬間に写真が少し薄くなる）。X・note・YouTube はアイコンから |
+| `/saikyo/players/?name=白鳥翔` | 同じ形。「対戦成績」のタブが今までどおり |
+| `/live/gpmax/11/b16-a.html` | 選手・実況・解説のカードから個別ページへ（同じタブ） |
+| `/title/houou/42.html` | 決勝メンバーの行から個別ページへ |
+| `/wayhome/8w7SW0XgX64.html` | 写真から個別ページへ |
+| 帯の「≡」・`index.html` のサイドメニュー | 「連盟プロ」が `/pro/` へ |
+
+- 未確認の項目:
+  - Safari・実機での見え方（Chromium で確かめた）
+  - 本番での見え方（マージしていない）
+- エラー: なし。作業ブランチの1回目の全ページの作り直しの確かめのコマンドが、確かめの式の書き方で終了コード1を返した（実行は2回とも success）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fb1b4602）: https://github.com/retroeater/mj-logs/tree/main/guide/fb1b4602
+ガイド文書（この版を写した時点の最新、mj fdcd5822）: https://github.com/retroeater/mj-logs/tree/main/guide/fdcd5822
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8ee10b05.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdcd5822/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/77c0504c.md
