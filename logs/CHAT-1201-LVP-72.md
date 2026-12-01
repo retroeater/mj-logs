@@ -53,19 +53,56 @@ Chat-Ref: CHAT-1201-LVP-72
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1130-lvp-690 は未マージ（`merge-base --is-ancestor` が偽）。#690 に他セッションの着手中なし（最後は LVP-70 の判断待ち）。着手中コメントを書いた。未マージの work/ で期ページの生成を変えるのは work/1101-prp-pub だけ（LVP-70 で、衝突が今回の変更で増えないことを確かめた）。冒頭の雛形の行の欠けなし
+- origin/cloudflare の取り込み: docs/decisions/live.md だけが衝突（末尾の追記どうし。LVP-70 の節と、cloudflare の LVP-69・LVP-71 の節）。両方を残して日付の順に並べた（LVP-69 → LVP-70 → LVP-71）。コードは衝突なし
+
+### 手順1: 生成物を戻してマージ
+
+- 確かめ用の生成物 d1f5492fa・d62ec4e12 を戻した。ところが d62ec4e12 の変化の一部（行3103 の取り込みで変わった live/ のページ）は、cloudflare にも LVP-71 の取り込み（4dac4eeff）で同じ変化が入っていて、戻すと cloudflare の生成物を戻してしまう形になった。生成物のパス（live・data・sitemap-live.xml・sitemap-title.xml・title）を cloudflare の今の形にそろえるコミットを足した。これで cloudflare との差は、コード（generate_live_pages.py・generate_title_pages.py・regenerate.py・テスト）と docs とログだけ
+- テスト OK。check-assets.yml（公開対象の検査）成功
+- マージ: 直前に再 fetch して `merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin HEAD:cloudflare` → `b1334f2e0..881207338  HEAD -> cloudflare`
+
+### 手順2: 作り直しと本番
+
+- cloudflare で live_pages（run 46588333714）と title_pages（run 46588771146）を作り直した。生成は1コミット（faf61158e、353ファイル、+1,216 −346。live_pages の実行が title/・pro/ も続けて作った。title_pages の実行は変更なし）
+- 差分の内訳: 期ページ 348（live/ 174・title/ 174。LVP-70 の dry run と同じ数）、pro/ の2人と pro/plans.json（道場部ゲストの 12/28 の予定が白鳥翔から桜川姫子に替わった、その日のデータの変化）、sitemap-live.xml・sitemap-title.xml（変わった期ページの lastmod が 2026-12-01 に進んだ）。説明できないものなし
+- Workers Builds（faf61158e）成功
+- 本番（HTML、UA に mj-internal、4ページ）:
+
+| ページ | 結果 |
+|---|---|
+| title/judan/43.html | 節「放送対局」の行「第43期十段戦の放送対局」→ `/live/judan/43.html` |
+| live/judan/43.html | 節「決勝結果」の行「第43期十段戦の決勝結果」→ `../../title/judan/43.html` |
+| title/judan/1.html（title/ にしか無い期） | 節「放送対局」なし |
+| live/tatsujin/4.html（live/ にしか無い期） | 節「決勝結果」なし |
+
+### 手順3
+
+- docs/decisions/live.md・title.md に、12/1 の URL 検査の後にマージしたことを足した
+- #690 に結果（本番の確かめ、内部リンクの効き目は 1/1 の検査で見る、案B の残りは SEO 系列が扱う）を書いて閉じた（completed）。「状況:」のラベルは付いていなかった
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
+- ブランチ: work/1130-lvp-690
+- ログ: https://github.com/retroeater/mj/blob/work/1130-lvp-690/docs/logs/CHAT-1201-LVP-72.md
+- 比較URL: https://github.com/retroeater/mj/compare/b1334f2e0...881207338
+- 確認用URL: 本番 https://ryoei.pro/title/judan/43.html （この版の印: 最後の節「放送対局」の行が live/judan/43.html へ行く）、https://ryoei.pro/live/judan/43.html （最後の節「決勝結果」）
+- マージ: 済み（881207338 を cloudflare へ。cloudflare で live/・title/ を作り直した faf61158e、Workers Builds 成功）
+- issue: #690（閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目: 内部リンクの効き目（次の月次の URL 検査 1/1 で SEO 系列が見る）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 040ca336）: https://github.com/retroeater/mj-logs/tree/main/guide/040ca336
+ガイド文書（この版を写した時点の最新、mj 6e9df128）: https://github.com/retroeater/mj-logs/tree/main/guide/6e9df128
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/040ca336/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e9df128/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md
