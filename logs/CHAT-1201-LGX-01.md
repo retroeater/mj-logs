@@ -53,6 +53,41 @@
 
 ## 経過
 
+### 着手前の確認
+
+- 0.: この `## 指示` 欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: すべてある
+- Chat-Ref の重複: `git log --all -E --grep 'CHAT-[0-9]{4}-LGX-'`・`docs/logs/CHAT-*-LGX-*.md` の追加の履歴とも0件（`git fetch --unshallow` の後）
+- 作業ブランチ: ローカル・リモートとも work/1201-lgx が無かったので `git checkout -b work/1201-lgx origin/cloudflare`（8ee10b0）
+- issue（REST、着手時）: #664 open（ラベル 状況: 待ち・分野: 自動化・対象: resource_logs、最新のコメントは 2026-11-04 の CHAT-1104-LGN-31「12-01 の結果を確かめてから閉じる」）、#698 open（ラベル 種類: 常設、コメント0件。本文の「本文の語で外した投稿（4件）」の表の4件・当たった語〈2126526781465530827 は 餃子フェス、ほかの3件は 大つけ麺博〉は指示文と一致）。前提と食い違いなし。両方に着手中のコメントを書いた
+- `HIDDEN_POSTS`（`scripts/generate_log_pages.py` 64行目）: `"投稿ID": "大つけ麺博2026 の出店"` の形の行が並ぶ。前提どおり
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` の13本）: `git diff --stat origin/cloudflare...<branch> -- scripts/generate_log_pages.py log/` はすべて空。重なりなし
+- 0章ゲート: CLAUDE.md・handover.md は触らない。origin/cloudflare の直近は RSC-38 のログで、log/ と重ならない
+
+### 12/1 の初回の判定の結果（指示文の「前提」の1つ目からの引用。チャット側が run 46468363464 の実行ログで確かめたもの）
+
+> Place Details を 1734回呼んだ（対象 1734店）。外す店 143店（前回 0店から 追加 143・戻す 0）、見つからない place_id 0件（外さない）
+
+> 本文の語（催事・再掲）で外した投稿（閉業の店を除く）: 4件
+
+### 実装と検証
+
+- `HIDDEN_POSTS` に4行を足した（コミット 5f4825b6f）。理由は 2126526781465530827 が「餃子フェスの出店」、ほかの3件が「大つけ麺博2026 の出店」（#698 の当たった語に合う。本文はシートを読めないので読んでいない）
+- テスト: `python3 -m unittest discover -s scripts/tests` → Ran 2410 tests, OK
+- 生成の前に、進行中・待ちの Actions の実行を確かめた（`actions/runs?status=in_progress`・`queued`）: 0件。`regenerate-page.yml` の dry_run はシートを読む鍵（SHEETS_READER_SA_KEY）だけで、書かない
+- 生成の比べ: `regenerate-page.yml` を ref work/1201-lgx・target_page log_pages・dry_run true・compare_ref 8ee10b05628b6acbe7efb58df36f4ce6c5c45443（足す前の origin/cloudflare）で手動実行（run 46551330810、success）
+  - 結果: `compare: 差分なし`（足す前のコードと足した後のコードで、log/ の生成物の違うファイル 0件）
+  - 足した後の生成のログ: 「3層から 2668件のうち 2293件・1591店（過去メシで外した 138件・載せない投稿（HIDDEN_POSTS）で外した 42件、店名が空で外した 0件、本文の語（催事・再掲）で外した 0件、「閉業」シートで外した 143店、載せない店（HIDDEN_SHOPS）で外した 4店…）」。cloudflare の `HIDDEN_POSTS` は 38件なので 38＋4＝42、本文の語は 4→0 で、4件が語から `HIDDEN_POSTS` へ移っただけ
+  - 429 は無し（Sheets API の上限の待ち 0 回）
+
+### 自己レビュー（サブエージェント、1回目）
+
+要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| `docs/notes/log-page.md`「載せない投稿・店」の「載せない投稿」の行に、今回の4件を足した経緯が無い（提案） | 意図どおり（文書は仕組みと理由の種類〈催事・期間限定の出店〉を書いており、個々の追加の経緯は docs/decisions とこのログに残る。変更行数を最小にする） |
+
 ## 報告
 
 - 状態: 作業中
@@ -69,12 +104,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8ee10b05）: https://github.com/retroeater/mj-logs/tree/main/guide/8ee10b05
+ガイド文書（この版を写した時点の最新、mj fb1b4602）: https://github.com/retroeater/mj-logs/tree/main/guide/fb1b4602
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ee10b05/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb1b4602/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8ee10b05.md
