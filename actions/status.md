@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-01 10:38 JST
+- 書き出した時刻: 2026-12-01 10:40 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,14 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 10:40 | push | work/1130-lvp-27 | in_progress | #1573（46555162480） |  |
 | 2026-12-01 10:35 | push | work/1130-lvp-27 | success | #1572（46554613021） | 0分45秒 |
 | 2026-12-01 10:35 | push | work/1130-lvp-27 | success | #1571（46554582004） | 0分57秒 |
 | 2026-12-01 10:28 | push | work/1201-nod | success | #1570（46553589579） | 0分59秒 |
 | 2026-12-01 10:19 | push | work/1101-prp-pub | failure | #1569（46552414768） | 0分50秒 |
-| 2026-12-01 10:18 | push | work/1101-prp-pub | failure | #1568（46552247457） | 0分59秒 |
 
 - #1569 failure: ジョブ「check」 ステップ「Python のテスト」
-- #1568 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -228,11 +227,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 10:37 | workflow_dispatch | work/1130-lvp-27 | in_progress | #1013（46554799593） |  |
+| 2026-12-01 10:40 | workflow_dispatch | work/1130-lvp-27 | in_progress | #1014（46555161090） |  |
+| 2026-12-01 10:37 | workflow_dispatch | work/1130-lvp-27 | success | #1013（46554799593） | 2分20秒 |
 | 2026-12-01 10:35 | workflow_dispatch | work/1130-lvp-27 | success | #1012（46554611475） | 1分07秒 |
 | 2026-12-01 10:27 | workflow_dispatch | work/1101-prp-pub | success | #1011（46553507855） | 4分55秒 |
 | 2026-12-01 10:23 | workflow_dispatch | work/1101-prp-pub | success | #1010（46552935266） | 3分27秒 |
-| 2026-12-01 10:19 | workflow_dispatch | work/1101-prp-pub | success | #1009（46552406136） | 3分46秒 |
 
 ## regenerate-saikyo.yml
 
