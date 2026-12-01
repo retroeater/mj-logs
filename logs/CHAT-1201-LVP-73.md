@@ -65,19 +65,54 @@ operations.md に記録すること（事実。規則ではない）:
 
 ## 経過
 
+- 着手前: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。work/1201-lvp はリモートに無く、origin/cloudflare から作った。冒頭の雛形の行の欠けなし。ガイド文に規則を足す指示で、「知見 → 選んだ層 → 理由」の表がある
+- 同じ論点の issue: REST の検索（未マージ ブランチ・告知動画・投稿 URL・回戦 4名・preferences、open とクローズ済み）で、同じ主題のものは無かった（#419・#512・#667・#475・#400 などは別の主題）
+- #693: 他セッションの着手中なし（コメントは 2026-11-30 の PRP-21 のものだけ）
+- 未マージの work/ で追記先4文書を変えるブランチなし
+- chat-side-operations.md の大きさ: 22,255 バイト（check-assets.yml の警告域 25,600・上限 27,648。純増の警告は 23,552 超で比較元より大きいとき）。①の書き直しの後も 22,255 バイト（純増 0）
+
+### 手順2: 入れたもの
+
+- ①（chat-side-operations.md の今ある行の書き直し。365 バイトのまま）、②（live-channel-write.md「【3】の扱い」に1行）、③④（page-announcement.md「進め方」の 3. と 6. の行に一句ずつ。番号はほかの指示から「進め方の 3.」「5.」と参照されるので、行を増やさずその段の行に足した）。直した行と足した行（diff）:
+
+```diff
+-  `git branch -r --no-merged origin/cloudflare` の一覧から確かめさせる（書いた後に増えたブランチを見落とさない）
++  変えるファイルの重なりを見る。指示文では名指しせず `git branch -r --no-merged origin/cloudflare` で確かめさせる（後で増えた分も拾う）
+-3. Claude Code が初版を作り、mp4 を `SendUserFile` で送る。制作のスクリプトは作業ブランチに置き、マージしない（状態は判断待ち）
++3. 撮る前に、その時点のデータでページを作り直す（/live なら取り込み。撮った後の作り直しは撮り直しになる）。Claude Code が初版を作り、mp4 を `SendUserFile` で送る。制作のスクリプトは作業ブランチに置き、マージしない（状態は判断待ち）
+-6. 平野さんが X に投稿する
++6. 平野さんが X に投稿する。後片付け（記録・issue を閉じる）の指示は、投稿の URL を平野さんから受け取ってから作り、指示の「決定」に書く（Code に尋ねさせると「未記入」のまま進む）
+```
+
+- docs/decisions/operations.md に節「2026-12-01（CHAT-1201-LVP-73）」を足した（直近の CHAT-1201-NOD-04 の節と同じ形: 決定の箇条 → 系列の振り返り〈うまくいかなかったこと・事実として残る点・前回の約束・足したもの・約束は足さない〉）
+- #693 に、2026-11-30 に AIC 系列へ渡したことをコメントした（本文・状態〈open〉・ラベル〈対象: live〉は変えていない）
+
+### 手順3: テスト・check-assets.yml・マージ
+
+- テスト OK。check-assets.yml（公開対象の検査）成功。ジョブのログ: 「docs/notes/chat-side-operations.md: 22255 bytes (警告域 25600 / 上限 27648)」「比較元 66034b63b の 22255 bytes → 22255 bytes(警告は 23552 bytes 超で純増のとき)」。警告・エラーなし
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
+- ブランチ: work/1201-lvp
+- ログ: https://github.com/retroeater/mj/blob/work/1201-lvp/docs/logs/CHAT-1201-LVP-73.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1201-lvp
+- 確認用URL: なし（文書と issue だけ）
+- マージ: 済み（check-assets.yml の成功の後。結果は最終報告の SHA）
+- issue: #693（AIC 系列へ渡したことのコメント）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a96c35ea）: https://github.com/retroeater/mj-logs/tree/main/guide/a96c35ea
+ガイド文書（この版を写した時点の最新、mj 81f00ed5）: https://github.com/retroeater/mj-logs/tree/main/guide/81f00ed5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a96c35ea/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a96c35ea/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a96c35ea/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a96c35ea/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a96c35ea/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a96c35ea/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/81f00ed5/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e7c6131e.md

@@ -17,6 +17,8 @@ private の `retroeater/mj` を直接読むときの補助の手順。**Chrome �
 - **タブのグループは、会話のターンをまたぐと無効になることがある。** URL を指定して開き直すほうが確実
 - **本番（ryoei.pro）のページを Chrome のタブから一括で取得しない**（`fetch` のループ・タブを次々に開くこと。確かめは数件まで）。#124 のレート制限（同じ IP から HTML を1分30回）に当たり、平野さんの回線にチャレンジ・429 が返るため
 - **拡張機能のネットワークの読み取りの状態コードは、ブラウザが止めた通信（CSP など）でも HTTP の応答のように見えることがある**（2026-11-01、CSP に止められたビーコンの送信が 503 と出た）。通信の失敗を報告する前に、同じタブの JavaScript で `securitypolicyviolation` を拾いながら同じ先へ送り直し、CSP の違反か実際の応答かを分ける
+- **Cloudflare のダッシュボードの画面が「Still loading…」のまま・404・「An updated version of this page is available」になったら、「読めない」と報告する前に、(1) 10〜20秒待って読み直す (2) サイドバーのリンクから開き直す (3) URL を開き直す、を1回ずつ試す**（2026-12-01 の月次チェックで、AI Crawl Control・Synthetic monitoring・Analytics・Observability の Usage がこれで読めた。URL を推測で組み立てず、サイドバーのリンクの href を読む）
+- **Bing Webmaster Tools は、Microsoft にサインイン済みでも Webmaster Tools の右上の「Sign in」からアカウントを選ぶまで開けない。** アカウントの候補が複数出たら選ばず、どれで入るかを平野さんに聞く（2026-12-01。ryoei.pro は ryoei.net の Microsoft アカウントで開けた）。Recommendations の URL は `/webmasters/seoreports`（`/webmasters/recommendations` は「No pages found」）
 
 ## GitHub のファイルを読むとき（確認済みの挙動）
 
