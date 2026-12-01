@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-01 10:43 JST
+- 書き出した時刻: 2026-12-01 10:45 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 10:41 | push | work/1201-mck-wa | in_progress | #1575（46555401219） |  |
+| 2026-12-01 10:44 | push | work/1201-mck-wa | in_progress | #1577（46555698387） |  |
+| 2026-12-01 10:43 | push | work/1201-mck-wa | success | #1576（46555546672） | 0分57秒 |
+| 2026-12-01 10:41 | push | work/1201-mck-wa | success | #1575（46555401219） | 0分58秒 |
 | 2026-12-01 10:40 | push | work/1201-mck-wa | success | #1574（46555250999） | 1分03秒 |
 | 2026-12-01 10:40 | push | work/1130-lvp-27 | success | #1573（46555162480） | 0分51秒 |
-| 2026-12-01 10:35 | push | work/1130-lvp-27 | success | #1572（46554613021） | 0分45秒 |
-| 2026-12-01 10:35 | push | work/1130-lvp-27 | success | #1571（46554582004） | 0分57秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 10:44 | check_run | cloudflare | skipped | #2104（46555672828） | 0分01秒 |
 | 2026-12-01 10:42 | check_run | cloudflare | skipped | #2103（46555481926） | 0分01秒 |
 | 2026-12-01 10:41 | check_run | cloudflare | skipped | #2102（46555339506） | 0分01秒 |
 | 2026-12-01 10:40 | check_run | cloudflare | skipped | #2101（46555257887） | 0分02秒 |
 | 2026-12-01 10:37 | check_run | cloudflare | skipped | #2100（46554805188） | 0分01秒 |
-| 2026-12-01 10:36 | check_run | cloudflare | skipped | #2099（46554686359） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -225,7 +225,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-01 10:41 | workflow_dispatch | work/1130-lvp-27 | in_progress | #1015（46555394690） |  |
+| 2026-12-01 10:41 | workflow_dispatch | work/1130-lvp-27 | success | #1015（46555394690） | 1分45秒 |
 | 2026-12-01 10:40 | workflow_dispatch | work/1130-lvp-27 | success | #1014（46555161090） | 1分30秒 |
 | 2026-12-01 10:37 | workflow_dispatch | work/1130-lvp-27 | success | #1013（46554799593） | 2分20秒 |
 | 2026-12-01 10:35 | workflow_dispatch | work/1130-lvp-27 | success | #1012（46554611475） | 1分07秒 |
@@ -305,11 +305,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 10:43 | workflow_dispatch | work/1201-mck-wa | success | #18（46555544364） | 0分35秒 |
 | 2026-12-01 10:41 | workflow_dispatch | work/1201-mck-wa | success | #17（46555399607） | 0分38秒 |
 | 2026-12-01 10:40 | workflow_dispatch | work/1201-mck-wa | failure | #16（46555249149） | 0分40秒 |
 | 2026-11-30 03:00 | workflow_dispatch | cloudflare | success | #15（46292734790） | 4分09秒 |
 | 2026-11-23 03:00 | workflow_dispatch | cloudflare | success | #14（45052581520） | 4分36秒 |
-| 2026-11-16 03:00 | workflow_dispatch | cloudflare | success | #13（43744256415） | 4分40秒 |
 
 - #16 failure: ジョブ「probe」 ステップ「調べ」
 
@@ -378,13 +378,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-01 10:44 | workflow_dispatch | cloudflare | in_progress | #129（46555731682） |  |
 | 2026-12-01 09:06 | workflow_dispatch | cloudflare | success | #128（46542468851） | 7分04秒 |
 | 2026-11-30 00:01 | workflow_dispatch | cloudflare | success | #127（46276059684） | 6分49秒 |
 | 2026-11-28 11:24 | workflow_dispatch | cloudflare | success | #126（46097887188） | 6分01秒 |
 | 2026-11-27 22:36 | workflow_dispatch | cloudflare | success | #125（46008629578） | 5分55秒 |
-| 2026-11-27 15:32 | workflow_dispatch | cloudflare | failure | #124（45952480725） | 0分42秒 |
-
-- #124 failure: ジョブ「update」 ステップ「テスト」
 
 ## update-sns-book.yml
 
