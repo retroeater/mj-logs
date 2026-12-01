@@ -56,6 +56,25 @@ Chat-Ref: CHAT-1201-WHN-04
 
 ## 経過
 
+### 着手前の確認
+
+- 手順0: 「指示」欄の末尾が指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし。`WHN` は CHAT-1116-WHN-01〜03 で使用済み（同じチャットセッションの続き番号で、最初の指示ではないため重複に当たらない）
+- 作業ブランチ: origin/work/1201-whn はリモートに無く、origin/cloudflare（efb6e9d）から作成
+- #545: Open。最新の知らせは 2026-11-29T18:04:30Z の github-actions のコメントで、新しい回 1件 `bD_I1lc9uZE`（小川尚哉・第7期WRC-Rリーグ、2026-11-22）。指示文と一致。他セッションの着手中コメントなし
+- 着手中のコメント: https://github.com/retroeater/mj/issues/545#issuecomment-7295752644
+
+### 手順1: check（regenerate-page.yml、run 46541225349、work/1201-whn、`target_page: video_wayhome wayhome_episodes`・`check: true`）
+
+success。止まるページなし（注釈「check: 止まるページなし」）。止まる理由: 0件。警告3件（全部）:
+
+- video_wayhome: youtube_meta.json に無い動画を外して生成します: bD_I1lc9uZE(第7期WRC-Rリーグ 小川尚哉) — 見込みどおり（帰り道タブにこの回の行が読めている）
+- wayhome_episodes: 同じ警告（bD_I1lc9uZE） — 見込みどおり
+- wayhome_episodes: jpml_prosに該当する選手がいないため、Xの写真を出しません: タマシュ・エルドス — この回と無関係の既存の回の警告。止まる理由ではない
+
+起動前に、実行中のワークフローが無いことを確かめた（`actions/runs` の status が completed 以外: 0件）。fetch-youtube.yml・fetch_youtube_meta.py が使う鍵は SHEETS_READER_SA_KEY（読むだけ）で、シートへ書く手順は無い。
+
 ## 報告
 
 <!-- guide-links -->
