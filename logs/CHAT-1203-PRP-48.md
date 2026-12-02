@@ -153,6 +153,16 @@ E. 前のログの直し: CHAT-1203-PRP-47 のログの `## 報告` の状態の
 | A5 | pro/ は `data/youtube_channels.json` を使うか | 使わない。読むのは `generate_jpml_pros.py`・`update_sns_book.py`・`fetch_rakuten_books.py`・`fetch_youtube_channels.py`・ワークフロー。pro/ は YouTube のチャンネル ID をリンク（`sns_links()`）にだけ使い、アイコンは共通の SVG → #330 のラベルは「対象: jpml_pros」のまま（退役 #645 で用が無くなる） |
 | A6 | 旧名から旧 slug を引けるか | slug は名簿の英字名・姓と入会期から作り（`make_slug()`）、旧 slug はどこにも残らない。ただし ★ の保存は `[{slug, name}]`（`assets/pro.js` の `FAV_KEY`）で、保存した時の名前を持つ。`pro/search.json` は添字9に旧名（「別名」の登録名変更、`old_names()`）を持つので、「保存した slug が今の索引に無い → 保存した名前を索引の今の名前と旧名で引く → 今の slug」で直せる（新しいデータは要らない） |
 
+### C. 実装（項目ごとのコミット）
+
+- C1（11番、note・YouTube の ID を引く処理の共通化）: **対象が既に無い**。PRP-25 で4大会の `load_profiles()` に足した `load_sns_ids()` と Profile の x/note/youtube は、PRP-41 の cf6f3f215（個人成績の名前の面から SNS のアイコンを外した）で消えている。今 note・YouTube の ID を読むのは `generate_pro_pages.py`（`sns.fetch_pros()`）・`generate_title_pages.py`（note だけ、TTL の系列）・`generate_jpml_pros.py`（退役予定）で、重なりは無い。変更なし（判断が必要なことに記載）
+- C2-1（3番、末尾「/」の 301）: 75b19ad43。生成が在籍者の slug ごとの静的な行を `_redirects` の `# pro: generated` 〜 `# pro: end` に書く（live の区画と同じ形。上限 2,000 行を超えれば止める）。今の pro/ のディレクトリ（1,098件）から区画を作ってコミットした（行数 165 → 1,265）。docs/notes/redirects.md・pro-pages.md を直した
+- C2-2（4番、説明文の獲得タイトル）: 1c67b77fc。新しい順に3件まで、多ければ「ほかN件」
+- C2-3・C2-4（10番 N期出場、A1 のリンク）: 成績の面の行に「N期出場」（ask-players.json の出場期数）・最強戦「N回出場」。今リーグに居ない鳳凰戦・女流桜花の経験者にも行を出す。「ランキング」の面（通算得点のランキング `?name=`）を足した
+- C2-5（サムネイルの灰色の縁）: 88a86ad22。地を替えた後（`src^="data:"`）だけに付ける（top/ の 2f076a435 と同じ形）
+- C2-6（22番、★ の古い slug）: f45361a5e。`repairSlugs()`（トップで `pro/search.json` の今の名前・旧名で引いて直す、個別ページで同じ名前の別 slug を直す）
+- テスト: `python3 -m unittest discover -s scripts/tests` 2,477件 OK（C2-1 の時点）。各項目で test_pro_*.py に検査を足した
+
 ## 報告
 
 - 状態: 作業中
