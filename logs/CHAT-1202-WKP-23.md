@@ -174,7 +174,7 @@ GitHub の予約実行（`schedule`）は 2026-12-01 にすべて外れ、予約
 | # | 項目 | 確かめた事実（出典） | 判定 |
 |---|---|---|---|
 | a | Cron Triggers 自体の遅れ | 30日の38件がすべて予定から 25〜27 秒で作られた（上の表の run の URL）。10-14〜11-01 も約1分以内（10-15 の5件が約1分）。この差は Cron Triggers の遅れ＋起動の API の往復を合わせたもの | 済（Cron Triggers の遅れ単体は分けられないが、合わせて 30 秒未満で、#504 の目的〈数時間の遅れを無くす〉は満たしている） |
-| b | 06:00 の朝の確かめが動いているか | 30日で予約の実行が失敗した朝は 11-01・12-01 の2回で、2回とも #506 に 06:00:25〜26 に書かれた（上の表の 11-01・12-01 のコメント）。10月の4回も 06:00〜06:01 に書かれた。すべて success の朝は書かない作りなので、書かれない朝は区別できないが、失敗の朝に書かれなかった例は無い | 済（失敗の朝の全回で動いた。すべて success の朝に動いたかは、ふだんは見分けられない作りのまま。必要なら平野さんの Observability〈mj-scheduler > Observability、`朝の確かめ:` の行、保存7日〉で見る） |
+| b | 06:00 の朝の確かめが動いているか | 11-01〜12-02 に予約の実行が失敗した朝は 11-01・12-01 の2回で、2回とも #506 に 06:00:25〜26 に書かれた（上の表の 11-01・12-01 のコメント）。10月の4回も 06:00〜06:01 に書かれた。すべて success の朝は書かない作りなので、書かれない朝は区別できないが、失敗の朝に書かれなかった例は無い | 済（失敗の朝の全回で動いた。すべて success の朝に動いたかは、ふだんは見分けられない作りのまま。必要なら平野さんの Observability〈mj-scheduler > Observability、`朝の確かめ:` の行、保存7日〉で見る） |
 | c | ふだんの朝が変わらない | 30日の38件が予定から1分以内（25〜27秒）。#506 は失敗の朝だけに書かれた（10-22 以降 3件） | 済 |
 | d | チェックポイントの REST の数・`埋め合わせ:` の行・06:15/06:30 の書き込み | `埋め合わせ:` の行は埋め合わせで起動したときだけ出る。埋め合わせで作られた実行は 10-14 以降一度も無い（上の補足）ので、行が出る場面も無かった。06:15・06:30 の回の #506 への書き込みは無い（全コメントが 06:00 台）。REST の数は Code から数えられない | REST の数は Code では確かめられない（平野さんの画面: Cloudflare ダッシュボード > Workers & Pages > mj-scheduler > Observability で、時刻どおりの回の `{"event":"catchup",…}` の行が無いことと、Metrics の Subrequests の1日の数。保存は7日）。そのほかは済 |
 | e | 回が抜けた朝に埋め合わせで起動して success | 10-14（埋め合わせを入れた日）以降、回が抜けた朝は無い（作られた時刻はすべて予定の約1分以内）。抜けが起きていないので、埋め合わせの本番での動きは一度も見ていない。テスト `workers/scheduler/test/catchup.test.mjs`（ACF-18 のコメント）はある | 残る（起きるのを待つしかない。閉じるなら #506 の本文の読み方か #564 に「埋め合わせが本番で初めて動いた朝に、#506 の表の起動の時刻と結論を確かめる」として移す案） |
@@ -196,15 +196,32 @@ GitHub の予約実行（`schedule`）は 2026-12-01 にすべて外れ、予約
 - 平野さんに聞けば済にできる項目: (f) 「連盟ch」のシートを 04:00〜04:10 ごろに編集することがあるか
 - 平野さんの画面が要る項目（見なくても閉じる妨げにはならない見込み）: (d) の REST の数（mj-scheduler の Observability・Metrics、保存7日）、(b) のすべて success の朝の確かめ（同じ Observability の `朝の確かめ:` の行）
 
+### 指示とルールの食い違い
+
+指示文の手順3は「#504 には着手中のコメントだけを書き」としているが、docs/logs/_template.md は「指示を終えるときは、着手中のコメントを書いた issue に、その状態のコメントを書く」（着手中が最後のコメントのまま残ると、次のセッションが他セッションの着手中と読む）。CLAUDE.md「Chat-Ref」の「指示文の記述同士が食い違ったときは、前提・ルールの側を優先」に従い、#504 に完了（着手の解除）のコメントだけを書いた。本文・状態・ラベルは変えていない。#506 には書いていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1202-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1202-WKP-23.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-wkp
+- 確認用URL: なし
+- マージ: 済（b5536ddaa）
+- issue: #504（着手中と完了〈着手の解除〉のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
+- 未確認の項目: (d) チェックポイントの回の REST の数と、(b) すべて success の朝の 06:00 の確かめは、Code から見えない（mj-scheduler の Observability・Metrics、保存7日。平野さんの画面）。(e) 埋め合わせの本番での動きは、回が抜けた朝が起きるまで確かめられない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 88d1509b）: https://github.com/retroeater/mj-logs/tree/main/guide/88d1509b
+ガイド文書（この版を写した時点の最新、mj 782b0966）: https://github.com/retroeater/mj-logs/tree/main/guide/782b0966
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/88d1509b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/782b0966.md

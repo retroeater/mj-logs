@@ -56,6 +56,44 @@ CHAT-1201-AIC-56 で、Claude がプログラムの最初の文（`playerLead()`
 
 - 0章: `GET https://ryoei.pro/api/ask/status`（UA `mj-internal aic-57-check`、2026-12-02 02:21 UTC）→ `{"status":"open","remaining":10,"max":200}`（3問以上）。CHAT-1201-AIC-56 のログは origin/cloudflare にある（`git cat-file -e`）。同じ Chat-Ref のコミット0件。work/1202-aic はローカル・リモートとも無し → `git checkout -b work/1202-aic origin/cloudflare`（88d1509b5）
 
+- 着手コメント: https://github.com/retroeater/mj/issues/654#issuecomment-7332762328
+
+### 手順1: 実物の確かめ
+
+- `workers/ask/src/ask.mjs` の行番号は AIC-56 のログと同じ: `PLAYER_FOLLOW_LINE` 516行、`playerLead()` 541行、`SAIKYO_TIMES` 563行（`/[0-9]+回出場|出場数/`）、`playerTextProblems()` 566行、`playerAnswer()` 590行。見立て（「直近」と1〜3桁の「N年度」を見ていない）と食い違いなし
+- #654: open（`gh api repos/retroeater/mj/issues/654`、2026-12-02）
+- 未マージの work/ ブランチで `workers/ask/` を変えているものは無い（work/1101-prp-pub を含む）
+- `playerAnswer()` は `playerTextProblems()` が1つでも問題を返すと `lead`（最初の文）だけを返す。落ちるのは続ける文だけで、最初の文は残る（前提の「要確認」は合っている）
+
+### 手順2: 直す（661c38c3d・9cb2baa0a）
+
+- `SAIKYO_TIMES` に `(?<![0-9])[0-9]{1,3}年度` を足した（最強戦の「12年度」のような出場の年度の数を「期の数」として落とす。4桁は年度そのものなので当てない）
+- 定数 `LATEST_WORD = '直近'` を足し、続ける文に含まれれば問題「直近」にする
+- **「直近」の範囲は5大会にした。** 理由: `playerLead()` は期で絞らない問いでどの大会でも「直近の…」を書き、`PLAYER_FOLLOW_LINE` も全大会に「直近の期の結果は書かない」としている。最強戦だけにすると、ほかの大会で同じ言い直しが出たときに通る
+- 上限は `簡略化:` のコメントに書いた（「直近」は語の有無だけで見る〈期で絞った問いの文も落とす〉、1〜3桁の「N年度」は「2025・26年度」のような略記も落とす）
+- テスト（`workers/ask/test/player.test.mjs`「最初の文の言い直し…(CHAT-1202-AIC-57)」）: 前提の2つの文が落ちる（1本目は「期の数」「直近」、2本目は「直近」）。重ならない文（「最強位は0回、ファイナルは1回です。」「2025年度は政権抗争勃発のベスト8 A卓で4位、結果は敗退です。」）は落ちない。鳳凰戦の「直近の第42期は…」も落ち、`ask()` を通した答えは最初の文（＋タイトルの文）だけになる
+
+検証:
+
+- 直す前の src（テストだけ足した状態）: `node --test workers/ask/test/player.test.mjs` → 新しいテストが fail（pass 7・fail 1）
+- 直した後: `node --test 'workers/ask/test/*.test.mjs'` → tests 242・pass 242・fail 0。`python3 -m unittest discover -s scripts/tests` → OK
+
+### 自己レビュー（docs/notes/self-review.md）
+
+新しい文脈のサブエージェント（general-purpose）に `git diff origin/cloudflare...HEAD -- workers`・背景と決定・CLAUDE.md「コード規約」を渡した。1回目: 要修正なし（直す前の src で新しいテストが fail することをレビュー側でも確かめた）。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: 期で絞った問い（`result.filtered`）では最初の文に「直近」が無いので、「直近」を見るのを `!result.filtered` に絞れる | 見送り（決定は「直近」を見て落とす形。上限として `簡略化:` のコメントに書いた。落としても最初の文は残る） |
+| 提案2: 「直近」の上限が `簡略化:` の台帳に無い | 直した（9cb2baa0a） |
+| 提案3: 1〜3桁の「N年度」は「2025・26年度」のような略記も落とす | 直した（同じ `簡略化:` の行に上限として書いた、9cb2baa0a） |
+
+2回目（`git diff 661c38c3d HEAD -- workers`）: 要修正・提案なし。2回目の後に直しは無い。
+
+### マージ前の取り込み
+
+再 fetch で origin/cloudflare が進んでいた（WKP-23 のログなど）。`git merge --no-edit origin/cloudflare` は衝突なし（8e2a483aa。`workers/ask/` の変更なし）。取り込み後もテスト 242 件通過、unittest OK。
+
 ## 報告
 
 - 状態:
@@ -72,12 +110,12 @@ CHAT-1201-AIC-56 で、Claude がプログラムの最初の文（`playerLead()`
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 88d1509b）: https://github.com/retroeater/mj-logs/tree/main/guide/88d1509b
+ガイド文書（この版を写した時点の最新、mj 782b0966）: https://github.com/retroeater/mj-logs/tree/main/guide/782b0966
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/88d1509b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/88d1509b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/782b0966.md

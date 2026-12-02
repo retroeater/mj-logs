@@ -112,8 +112,8 @@
 ### 指示文の書き方・渡し方
 
 - **語は docs/notes/glossary.md に従う**（新しく書く文から）
-- **作業ブランチ名は書く**（文面は `docs/instruction-template.md`「作業ブランチ」の行。既存ブランチを続けるときも）。未マージのブランチとの重なりは名指しせず、
-  `git branch -r --no-merged origin/cloudflare` の一覧から確かめさせる（書いた後に増えたブランチを見落とさない）
+- **作業ブランチ名は書く**（文面は `docs/instruction-template.md`「作業ブランチ」の行。既存も）。**書き始める前に** REST で未マージの work/ と
+  変えるファイルの重なりを見る。指示文では名指しせず `git branch -r --no-merged origin/cloudflare` で確かめさせる（後で増えた分も拾う）
 - **コミットSHAを固定して書かない。** 土台や比較対象は「その時点の`origin/cloudflare`」と書く。既存の特定コミットの参照は書いてよい
 - 未マージの試作ブランチを Code に消させない（Code はブランチを削除しない。docs/notes/branch-operations.md「ブランチを削除するとき」）
 - **貼った指示文が途中で切れて届くことがある。** 0章に途中切れの確認の一文を入れ、最後に確認文を置く（文面は `docs/instruction-template.md`）
