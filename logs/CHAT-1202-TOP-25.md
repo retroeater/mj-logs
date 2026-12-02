@@ -106,18 +106,43 @@ Chat-Ref: CHAT-1202-TOP-25
 
 要修正なし。2回目は不要と判断
 
+### マージの条件の確かめ（2026-12-02 15時台 UTC、日本時間では 12-03 に入った後）
+
+- origin/cloudflare（70d9d2136）の取り込み: 着手後に進んでいないので取り込み不要（`git merge origin/cloudflare` は Already up to date）
+- 起動前に、実行中・待機中のワークフローが0件であることを見た。`regenerate-page.yml` はシートを読む鍵（`SHEETS_READER_SA_KEY`）だけを使う
+- (1) `python3 -m unittest discover -s scripts/tests`: OK。`NewEpisodesTest.test_thumb_has_fallback`（`data-fallback` が付く）と `TopJsTest.test_use_fallback_only_once` がある
+- (3) 全ページの生成し直し（作業ブランチでの手動実行、dry_run なし・all、run 46911504252、成功）→ ae0d2477e。`git diff --name-only origin/cloudflare...HEAD` の生成物は `top/index.html` のほか `pro/` の13ページ・`pro/plans.json`・`workers/ask/data-schedule.json`
+  - 除いたファイル: `pro/` 配下の14ファイルと `workers/ask/data-schedule.json`。理由: 生成が日本時間の 12-03 に入ってから走り、12-02 の予定の行が過ぎて消えた（例 `pro/sho.shiratori.23/index.html` で `data-date="2026-12-02"` の行が2つ消えた）。コードの違いではないことを、dry_run・all・compare_ref=70d9d2136（run 46912340418、成功）で確かめた: 同じシートを作業ブランチのコードと cloudflare のコードで生成した比べで、中身の違うファイルは `top/index.html`（24行）の1件だけ（注釈「compare: 差分あり 1 件」）
+  - 指示の「取り込んだ直後〈生成し直す前〉の比べ」は、取り込みが不要だったため生成し直しの後に行った（比べるのはコードどうしなので、生成し直しのコミットの有無で結果は変わらない）
+  - `top/index.html` の差: サムネイル12個に `data-fallback`（12行の入れ替え）と、日付の切り替わりによる誕生日の面の行（見出しの今日の日付「12月3日（木）」など）
+- (2) `git diff --name-only origin/cloudflare...HEAD`: `assets/top.css`・`assets/top.js`・`scripts/generate_top_page.py`・`scripts/tests/test_top_page.py`・`top/index.html`・`docs/decisions/top.md`・`docs/notes/top-page.md`・ログ と、(3) で除いた日付の切り替わりの生成物（pro/ の14ファイル・`workers/ask/data-schedule.json`。毎日の再生成で同じ形に作り直されるもの）
+- (4) 上の「画面の確かめ」のとおり（読めないとき灰色の地、読めるとき cloudflare と画素で一致）
+- push 直前の再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+
+### マージの push の拒否
+
+- 条件 (1)〜(4) を満たし、push 直前の再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` が真（73ad9f4c3）を確かめた後、`git push origin work/1202-top:cloudflare` が Claude Code の権限判定（auto mode の分類器、理由「Destructive or Unwanted Actions」）で拒否された。指示の止まる条件のとおり、別の手段を試さずに止めた（cloudflare は 70d9d2136 のまま、マージしていない）
+- 作業ブランチ work/1202-top は push 済み。マージの準備（条件の確かめ）はここまでで済んでいる
+
+### プレビュー
+
+- ae0d2477e の check-run「Workers Builds: mj」は success。版ごとのプレビュー（URL は最終報告にだけ書く）の `/top/` で `mj-pro-thumb` に `data-fallback="data:...` が12個、`/assets/top.js` に `fallbackThumbs`、`/assets/top.css` に `src^="data:"` の規則がある（UA に mj-internal、curl）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 中断（エラー）
 - ブランチ: work/1202-top
 - ログ: https://github.com/retroeater/mj/blob/work/1202-top/docs/logs/CHAT-1202-TOP-25.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-top
-- 確認用URL:
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。確認したページは top/。この版で見える印: 新着の番組のサムネイルが読めないとき、壊れた画像の印でなく灰色の角丸の枠
+- マージ: 未（cloudflare への push が権限判定で拒否された）
 - issue: #101
 - 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+  - cloudflare へのマージの続け方。条件 (1)〜(4) は満たしている（`## 経過`「マージの条件の確かめ」）。平野さんが `git push origin work/1202-top:cloudflare` を許可する返答を貼れば、push 直前の再 fetch と祖先の確かめのうえで同じコマンドを1回だけ実行し、本番の top/ を確かめる
+  - 条件 (2) の差分に、(3) で除いた日付の切り替わりの生成物（pro/ の14ファイル・`workers/ask/data-schedule.json`）が入っている。生成し直しが日本時間の 12-03 に入ってから走ったため。コードの違いでないことは dry_run の比べで確かめた。このままマージしてよいか（続きの指示の時点で cloudflare が毎日の再生成で進んでいれば、取り込みで同じファイルが入れ替わる）
+  - top/ の枠の地は、読めるときの見た目を cloudflare と同じにするため、替えた後（`src` が `data:`）だけに付けた。pro/ の放送対局の行は常に付けている（読めたときの角丸の縁に灰色がわずかに透ける）。pro/ をそろえるかは PRP 系列の判断
+- 未確認の項目: 本番の `https://ryoei.pro/top/` の新着の番組の `<img>` に差し替え先が付いたこと（マージ後）
+- エラー: `git push origin work/1202-top:cloudflare` が Claude Code の権限判定（理由「Destructive or Unwanted Actions」）で拒否された
 
 <!-- guide-links -->
 ---
