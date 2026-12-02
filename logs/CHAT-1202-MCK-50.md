@@ -51,15 +51,63 @@ Chat-Ref: CHAT-1202-MCK-50
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾が指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致することを確かめた
+- 貼る時機: origin/cloudflare の CHAT-1202-MCK-49 のログの `## 報告` の状態は「完了」（満たす）
+- 同じ Chat-Ref のコミット: `git log --all --grep=CHAT-1202-MCK-50` は0件。`XXX` の重複は対象外。0章ゲートは実装を含まないため対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: work/1202-mck はリモート・ローカルとも origin/cloudflare の祖先（マージ済み）。ローカルの work/1202-mck のうえで `git merge --ff-only origin/cloudflare` で進めた（ce55e90cf）
+- 未マージの work/ ブランチで docs/decisions/operations.md を変えているものは無い
+- コードを変えない指示なので、サブエージェントのレビューは対象外
+
+### 1. #304 の本文の項目
+
+- #304 は Open。12-02 以降のコメントは MCK-49 の (13) の直し（03:27 UTC）だけで、ほかのセッションの着手中は無い
+- 本文「毎月の手作業」の項目の番号: (1)〜(14)（(14) Bing Webmaster Tools で終わる。止まる条件に当たらない）
+- GitHub Actions の使用量・請求・予算を見る記述は無い（本文を「GitHub Actions」「Actions の」「Billed」「budget」「予算」で探して0件）。矛盾は無い
+- GitHub の請求の API（`users/retroeater/settings/billing/usage`）はこのセッションからは「sessions are bound to their configured repositories」で拒まれた。API で Billed amount を読めるかは確かめられなかった（画面の項目のまま）
+
+### 2. 足した (15)
+
+PATCH の後に本文を読み直し、(15) が1か所にあることを確かめた。足した (15) の全文（(14) の後、「### 運用」の前）:
+
+> - [ ] (15) GitHub Actions の使用量を見る（画面。チャット側が平野さんの Chrome で読む）
+>   - 前月の Billed amount の合計（https://github.com/settings/billing/usage?query=product:actions 、Timeframe を Last month）と、Actions の予算（$30、https://github.com/settings/billing/budgets ）に対する割合を控える
+>   - 8割（$24）を超えたら #298 にコメントする。#298 が閉じていても閉じた #298 に書く（開け直すかはそのときのチャットで平野さんに聞く）
+>   - 予算は「Stop usage when budget limit is reached」がオンで、届くと月末まで mj の Actions が止まる。分数は毎朝の報告（mj-logs の actions/morning.md の6節）が見ているが、金額と予算の余裕はここで見る
+>   - 記録は (7) と同じく、その月の「YYYY-MM 実施」のコメントに書く
+>   - 2026-12-02 に月次の項目にした（初回は 2027-01 の回で、12月分の請求を見る）
+
+- #304 へのコメント: https://github.com/retroeater/mj/issues/304#issuecomment-7334107350
+
+### 3. 決定の記録
+
+- docs/decisions/operations.md に「2026-12-02（CHAT-1202-MCK-50）」を足した（#304 の月次の決定はこれまで operations.md に置いている）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1202-mck
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1202-MCK-50.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-mck
+- 確認用URL: なし
+- マージ: 済（a2772c2d4。cloudflare へ fast-forward）
+- issue: #304（本文に (15) を足し、コメント https://github.com/retroeater/mj/issues/304#issuecomment-7334107350 ）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ce55e90c）: https://github.com/retroeater/mj-logs/tree/main/guide/ce55e90c
+ガイド文書（この版を写した時点の最新、mj b6d3b653）: https://github.com/retroeater/mj-logs/tree/main/guide/b6d3b653
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce55e90c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce55e90c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce55e90c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce55e90c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce55e90c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce55e90c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e3b6fc60.md
