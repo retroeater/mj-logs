@@ -130,6 +130,28 @@ E. 前のログの直し: CHAT-1203-PRP-47 のログの `## 報告` の状態の
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてあり
 - 0. 指示欄の末尾は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
 - 作業ブランチ: ローカルに無く、リモートに未マージの `origin/work/1101-prp-pub` あり → `git checkout -b work/1101-prp-pub origin/work/1101-prp-pub`。`origin/cloudflare` は祖先でない（14件先行）→ ログの push の後に merge で取り込む
+- 取り込み（7876d210a）: 衝突は2件
+  - `docs/decisions/pros.md`: 両側が末尾に節を足しただけ → 両方を残し日付順（作業ブランチ側の 12-01〈PRP-37〜44〉・12-02〈PRP-45・46〉の後に cloudflare 側の 12-03〈PRP-47〉）。衝突の印は0（`git diff --check`・`<<<<<<<` の検索）。解いた後の境目:
+    ```
+    - AI 検索の選手のカードの丸を、頭文字から写真にする。…`pro/search.json` に居ない人は頭文字
+
+    ## 2026-12-03（CHAT-1203-PRP-47）
+    ```
+  - `workers/ask/data-schedule.json`（生成物、AIC の系列のファイル）: cloudflare 側を採った。コンテナはシートを読めない（`SHEETS_READER_SA_KEY` が無い、docs/notes/cloud-sessions.md）ので再生成は Actions の手動実行で行う。このファイルは pro/ の作業と関係しないので、作業ブランチでは再生成しない（cloudflare の毎日の再生成が上書きする）
+- 未マージの work/ ブランチ（9本）と、この指示で触るファイル（pro/・assets/pro.js・scripts/generate_pro_pages.py・scripts/lib/・_redirects・regenerate-page.yml・check_image_links.py・各大会の生成）の重なり: なし（`1115-rsc-autowrite` は research-candidates.yml・run-daily.yml・sheets_write.py など、`1103-ryo5` は fetch-x-posts.yml・docs/notes/github-actions.md で、どちらも対象外）
+- issue の state: 対象の29件はすべて open
+- 他セッションの着手中コメント: #236 の最後のコメントが「着手中」（CHAT-1012-HOU-30、2026-10-12）。その作業（houou/players/ の最近見た選手）は cloudflare に入っている（4a91e2bd5）ので古い着手中と判断して進めた（判断が必要なことに記載）。ほかは無し（#219 は完了、#139 は 9月のもので完了済みの内容）
+
+### A. 確かめ
+
+| # | 確かめたこと | 結果 |
+|---|---|---|
+| A1 | 個別ページから個人成績・ランキングへのリンク | 「成績」の面（`results_panel()`）: 鳳凰戦・女流桜花は**いまリーグに居るときだけ** `/<大会>/players/?name=`、WRC・WRC-R・最強戦は出場があれば同じ形。ランキングのページ（`houou/ranking/` など5大会）へのリンクは無い。鳳凰戦・女流桜花に出場歴があるが今は居ない人（退会でなくリーグを外れた人）は個人成績へのリンクが無い → C2-4 で直す |
+| A2 | タイトル戦の欄 | 「獲得タイトル」の面（`titles_panel()`）は優勝（順位1）の期だけを新しい順に出し、各行は title/ の期のページへ移れる。最後の行「すべての決勝進出」は `/title/?q=<名前>`。**決勝進出（優勝以外）は大会ごとに出ていない**（title/ の検索へ1行でまとめて送る）→ 直さず判断が必要なことへ |
+| A3 | N期出場に使える数え方 | 使える。各大会の `ask-players.json` の5つ目（添字4）が `divisions["seasons"]`（得点のある期の数）で、`scripts/generate_houou_pages.py` の `ask_roster()`（1147行）が書く。AI 検索（`workers/ask/src/ask.mjs` の `timesText()`、535行付近）も同じ `seasons`。pro/ は既に `load_roster_of()` でこの JSON を読んでいる。最強戦は4つ目の「6回出場（…）」の文字列（年度の出場数） |
+| A4 | pro/ の写真の読み込み失敗の差し替え（#411） | D の撮影と一緒に実測（下に追記） |
+| A5 | pro/ は `data/youtube_channels.json` を使うか | 使わない。読むのは `generate_jpml_pros.py`・`update_sns_book.py`・`fetch_rakuten_books.py`・`fetch_youtube_channels.py`・ワークフロー。pro/ は YouTube のチャンネル ID をリンク（`sns_links()`）にだけ使い、アイコンは共通の SVG → #330 のラベルは「対象: jpml_pros」のまま（退役 #645 で用が無くなる） |
+| A6 | 旧名から旧 slug を引けるか | slug は名簿の英字名・姓と入会期から作り（`make_slug()`）、旧 slug はどこにも残らない。ただし ★ の保存は `[{slug, name}]`（`assets/pro.js` の `FAV_KEY`）で、保存した時の名前を持つ。`pro/search.json` は添字9に旧名（「別名」の登録名変更、`old_names()`）を持つので、「保存した slug が今の索引に無い → 保存した名前を索引の今の名前と旧名で引く → 今の slug」で直せる（新しいデータは要らない） |
 
 ## 報告
 
