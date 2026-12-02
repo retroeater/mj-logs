@@ -119,6 +119,11 @@ CHAT-1201-AIC-56 で、Claude がプログラムの最初の文（`playerLead()`
 - docs/decisions/operations.md に「## 2026-12-02（CHAT-1202-AIC-57）」
 - #654 にコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7333131700
 
+### docs のマージの後（Workers Builds が再開した）
+
+- docs のマージ cae54ba94（`git push origin work/1202-aic:cloudflare`: e0be2eb87..cae54ba94、02:44 UTC）には check-run が付いた: `Workers Builds: mj` success（02:44:45 UTC）・`Workers Builds: mj-scheduler` success（02:45:04 UTC）・`check` success。**`Workers Builds: mj-ask` は付かない**（03:04 UTC まで見た）
+- 782b0966c には今も check-run が1つも無い。cae54ba94 の前のコミットからの差分には `workers/ask/` の変更が無いので、mj-ask のビルドが走らなかったと見られる（Builds の対象のパスで分けているなら。設定はセッションから見られない）。**782b0966c の mj-ask の変更は、本番に入っていない見込み**（ここからは検証できない）
+
 ## 報告
 
 - 状態: 判断待ち
@@ -129,7 +134,7 @@ CHAT-1201-AIC-56 で、Claude がプログラムの最初の文（`playerLead()`
 - マージ: 済（782b0966c。記録の docs・ログは追いの push）
 - issue: #654（open。着手 https://github.com/retroeater/mj/issues/654#issuecomment-7332762328 、結果 https://github.com/retroeater/mj/issues/654#issuecomment-7333131700 ）
 - 判断が必要なこと:
-  - マージ後 16 分たっても Workers Builds の check-run が付かず、本番に入ったか確かめられないので、本番の3問（条件の「本番の3問で答えがデータと一致する」）をまだ聞いていない。2026-12-01 23:37 UTC 以後、cloudflare のどの push にも Workers Builds の check-run が付いていない（`## 経過`）。Cloudflare の画面（Workers & Pages → mj-ask → Deployments / Builds）で、782b0966c かそれより後のコミットが本番に出ているかを平野さんに見てもらい、出ていれば本番の3問を続きの指示で確かめる（外れたら revert）
+  - mj-ask の直し（782b0966c）は本番に入っていない見込み。782b0966c の push には Workers Builds が1つも走らず（2026-12-01 23:37〜12-02 02:43 UTC の cloudflare の push すべてで同じ）、再開した後の cae54ba94 では mj・mj-scheduler だけがビルドされ、mj-ask はビルドされていない（`## 経過`）。Cloudflare の画面（Workers & Pages → mj-ask → Deployments / Builds）で今の本番の版を見て、古ければ最新のコミットでビルドをやり直してもらうか、mj-ask を動かす方法を続きの指示で決める。そのうえで本番の3問を確かめる（外れたら revert）
 - 未確認の項目:
   - mj-ask の本番に 782b0966c が入ったか、と本番の3問（白鳥翔・二階堂亜樹・瀬戸熊直樹、pro/ の個別ページと同じ形。データの最初の文は `## 経過`）
   - 持ち越しの一覧（週次の書き出しで実際に聞かれたら直す候補。2週続けて聞かれなければ一覧から外し、#654 にコメントで残す）: (a) context の大会と違う大会の期を聞かれたとき（例: WRC-R の context で「40期後期のリーグ」、2026-11-16。11/23〜29 は聞かれていない） (b) 名字だけの問いで、大会ごとに別の人の答えや候補が1つの答えに混ざる（例「清水」「太田」、2026-11-29） (c) 答えに内部の言葉「一覧」が出る（例「森下」の「得点269.7は一覧の中で最も高い値」、2026-11-23）
