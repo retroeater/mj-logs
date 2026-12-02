@@ -90,6 +90,37 @@ Chat-Ref: CHAT-1202-SHO-01
 
 - 取り込み: origin/cloudflare に fab7dfd71（docs のみ、CHAT-1202-AIC-58 のログと docs/decisions/operations.md）が進んでいたので `git merge origin/cloudflare`（衝突なし）。テスト再実行 OK
 - 未マージの work/ ブランチとの衝突: `git merge-tree` で HEAD と各ブランチを試すと7本（1009-swp-526・1011-swp-hnd・1011-swp-nav・1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1201-prp-pg）が衝突するが、origin/cloudflare と各ブランチでも同じファイルが衝突し、今回の変更で増える衝突のファイルは0件。work/1101-prp-pub とは衝突しない
+- マージ: push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1202-sho:cloudflare`（`fab7dfd71..cceca667c`、fast-forward）
+- マージ後: cceca667c の check-run は Workers Builds: mj・regenerate（ページの再生成 run 46848059481）・sync（サイトマップの lastmod の同期 run 46848059443）とも success、notify は skipped。再生成・同期による追いのコミットは0件（作業ブランチで再生成済みのため差分なし）
+- 本番（`curl -A 'mj-internal …' https://ryoei.pro/title/<slug>/?v=<未使用の値>`、マージの直後）: 6ページの `<title>`・meta description が下の表どおり。title/houou/ は「鳳凰戦 歴代鳳凰位・優勝者（第1期〜第42期）」「…現鳳凰位は白鳥翔。」のまま。ブラウザでの見え方は確かめていない
+- #671 にコメント（https://github.com/retroeater/mj/issues/671#issuecomment-7340467698 ）。#671 は閉じていない
+- 決定の記録: `docs/decisions/seo-bing.md` に今回の決定の節を足した（手順2のコミット）
+
+### 6大会の新しい title・説明文（本番の値）
+
+`<title>` の末尾の「 | 日本プロ麻雀連盟 | ryoei.pro」は略した。説明文は meta description・og:description・ページ末尾の説明文に同じ文。
+
+| ページ | `<title>` | 説明文 |
+| --- | --- | --- |
+| title/judan/ | 十段戦 歴代十段位・優勝者（第1期〜第43期） | 十段戦について、歴代十段位（歴代優勝者、第1期〜第43期）をまとめています。現十段位は岡本和也。 |
+| title/oui/ | 王位戦 歴代王位・優勝者（第1期〜第51期） | 王位戦について、歴代王位（歴代優勝者、第1期〜第51期）をまとめています。現王位は石川正明。 |
+| title/ranwa/ | 鸞和戦 歴代鸞和位・優勝者（第1期〜第6期） | 鸞和戦について、歴代鸞和位（歴代優勝者、第1期〜第6期）をまとめています。現鸞和位は白鳥翔。 |
+| title/tatsujin/ | 達人戦 歴代達人位・優勝者（第1期〜第3期） | 達人戦について、歴代達人位（歴代優勝者、第1期〜第3期）をまとめています。現達人位は森山茂和。 |
+| title/housho/ | 鳳匠戦 歴代鳳匠位・優勝者（第1期） | 鳳匠戦について、歴代鳳匠位（歴代優勝者、第1期）をまとめています。現鳳匠位は清水香織。 |
+| title/shouryu/ | 昇龍戦 歴代昇龍位・優勝者（第1期〜第2期） | 昇龍戦について、歴代昇龍位（歴代優勝者、第1期〜第2期）をまとめています。現昇龍位は山脇千文美。 |
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1202-sho
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1202-SHO-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-sho
+- 確認用URL: なし（本番の HTML で6ページと title/houou/ を確かめた。プレビューは使っていない）
+- マージ: 済（cceca667c。origin/cloudflare の取り込みのマージコミットを含む fast-forward）
+- issue: #671（着手中・結果のコメント。閉じていない）
+- 判断が必要なこと: なし
+- 未確認の項目: ブラウザでの見え方と Google の検索結果の表示。効果（「十段位 歴代」などの着地が大会ページに移るか）は 2027-01-01 の Search Console の月次の取得分（docs/gsc/2027-01-01/）以降で見る
+- エラー: なし
 
 <!-- guide-links -->
 ---
