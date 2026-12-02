@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-03 04:18 JST
+- 書き出した時刻: 2026-12-03 04:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 04:17 | push | work/1101-prp-pub | success | #1660（46950096411） | 1分10秒 |
 | 2026-12-03 04:13 | push | work/1101-prp-pub | success | #1659（46949113353） | 1分13秒 |
 | 2026-12-03 04:05 | push | work/1101-prp-pub | success | #1658（46947321776） | 0分45秒 |
 | 2026-12-03 03:37 | push | work/1101-prp-pub | success | #1657（46942410802） | 1分20秒 |
 | 2026-12-03 03:31 | push | work/1101-prp-pub | success | #1656（46941264177） | 0分52秒 |
-| 2026-12-03 03:25 | push | work/1101-prp-pub | success | #1655（46939969206） | 1分06秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 04:18 | check_run | cloudflare | success | #2177（46950172667） | 1分17秒 |
 | 2026-12-03 04:13 | check_run | cloudflare | success | #2176（46948893058） | 0分15秒 |
 | 2026-12-03 04:06 | check_run | cloudflare | success | #2175（46947441958） | 0分13秒 |
 | 2026-12-03 04:02 | check_run | cloudflare | success | #2174（46946553207） | 0分16秒 |
 | 2026-12-03 03:37 | check_run | cloudflare | success | #2173（46942296362） | 0分16秒 |
-| 2026-12-03 03:32 | check_run | cloudflare | success | #2172（46941477181） | 0分18秒 |
 
 ## check-image-links.yml
 
@@ -224,11 +224,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 04:20 | workflow_dispatch | work/1101-prp-pub | success | #1034（46950610720） | 3分10秒 |
 | 2026-12-03 04:15 | workflow_dispatch | work/1101-prp-pub | cancelled | #1033（46949618590） | 0分31秒 |
 | 2026-12-03 03:17 | workflow_dispatch | work/1101-prp-pub | success | #1032（46937949604） | 1分46秒 |
 | 2026-12-03 01:26 | push | cloudflare | success | #1031（46925578029） | 1分25秒 |
 | 2026-12-03 00:15 | workflow_dispatch | work/1202-top | success | #1030（46912340418） | 5分30秒 |
-| 2026-12-03 00:11 | workflow_dispatch | work/1202-top | success | #1029（46911504252） | 3分42秒 |
 
 - #1033 cancelled: ジョブ「regenerate」 ステップ「リポジトリをチェックアウト」
 
@@ -278,7 +278,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 04:00 | workflow_dispatch | cloudflare | in_progress | #69（46946213164） |  |
+| 2026-12-03 04:00 | workflow_dispatch | cloudflare | success | #69（46946213164） | 19分18秒 |
 | 2026-12-02 04:00 | workflow_dispatch | cloudflare | success | #68（46721320372） | 23分04秒 |
 | 2026-12-01 09:17 | workflow_dispatch | work/1201-whd | success | #67（46543987695） | 0分30秒 |
 | 2026-12-01 09:16 | workflow_dispatch | work/1201-whd | success | #66（46543871410） | 0分29秒 |
