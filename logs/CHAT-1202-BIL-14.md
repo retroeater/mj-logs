@@ -58,19 +58,41 @@ Chat-Ref: CHAT-1202-BIL-14
 
 ## 経過
 
+- 0. `## 指示` 欄の末尾が指示文の最後の行（「不明な点があれば…最後の行です。」）と一致することを確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けはなし
+- 着手前の確認: `CHAT-1202-BIL-14` のコミットは全ブランチに無し。BIL は既存の系列（BIL-01〜13）で、最初の指示ではないので `XXX` の重複は当たらない。docs のみの指示で 0章ゲートは対象外。#298 は open（ラベル「分野: 自動化」のみ）、最後の着手中コメント（2026-11-30 PRP-30）は同日に結果のコメントがあり済み
+- 未マージの work/ ブランチで docs/notes/github-actions.md を変えるのは `origin/work/1101-prp-pub`（23行目付近）と `origin/work/1103-ryo5`（33行目付近）。どちらもワークフローの一覧の表で、「Actions の使用量」の節ではない（止まらない）。`origin/work/1115-rsc-autowrite` が docs/decisions/automation.md を変えている（末尾の追記どうしで、マージ時に衝突するならそちらの取り込みで解く）
+- ブランチ: `git checkout -b work/1202-bil origin/cloudflare`（リモートに無し）。ログを先に push（992aa9bfd）
+- #298 に着手中のコメント: https://github.com/retroeater/mj/issues/298#issuecomment-7334171168
+- 読んだもの: github-actions.md「2026-11（11/1〜18、2026-11-19 に確認）」の節（合計 4,718分。前提と一致）、operations.md の CHAT-1119-BIL-11 の節、automation.md の BIL-12・13・MIN-02 の節。2026-11-19 より後に予算・#298 のクローズと食い違う決定は無し（operations.md の CHAT-1202-MCK-50 が #304 の項目を同じ内容で記録済み）
+- 前提の数字の確かめ: mj-logs の `actions/usage.json`（raw）を読み、11月の日ごとの分が前提の 30日分と一致、合計 5,901分・実行 3,142件、12/1 は 455分。11/1〜18 の和 4,718分、超過 2,901分 × $0.006 = $17.41、累計が 3,000分を超えるのは 11/7。請求 $17.38・予算の設定は申告値で検証できない。11/6〜28 のワークフロー別（前提で「要確認」）は確かめておらず、docs にも #298 にも書いていない
+- 決定の書き先: 指示文は operations.md（要確認）としたが、docs/decisions/README.md の分野の一覧で GitHub Actions は automation.md、BIL-12・13 と ACF-44 の予算の決定も automation.md なので automation.md に書いた
+- 成果物のコミット 0d7ef7dc4: github-actions.md の「2026-11」の節を 11月全体に書き直した（見出し、合計・日ごとを 11/1〜30 に、12/1、請求 $17.38・予算を申告値として追加。11/1 の訂正の経緯は残し、初めの集計の件数〈2,683件・3,071件・3,655分〉は訂正の行へ移した。ワークフロー別の上位に「11/1〜18」、run-daily の表は 11/19 までの集計と明記し、「まとめる案の見直しは確定値と並べて行う」を不採用の決定への参照に置き換えた。見込みの行に「2026-11-19 時点」）。decisions/automation.md に 2026-12-02（CHAT-1202-BIL-14）の節
+- `python3 -m unittest discover -s scripts/tests`: OK
+- #298 に確定値・決定・コミットのコメント: https://github.com/retroeater/mj/issues/298#issuecomment-7334192611 。「状況:」ラベルは無し。`gh issue close` は porcelain が使えない環境のため、REST（`PATCH issues/298 state=closed state_reason=completed`）で閉じた（closed を確かめた）
+- コードを変えていない（docs のみ）ので、サブエージェントのレビューは対象外
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1202-bil
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1202-BIL-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-bil
+- 確認用URL: なし
+- マージ: 済（cloudflare へ fast-forward。SHA はこのログを含むコミット）
+- issue: #298（クローズ）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b6d3b653）: https://github.com/retroeater/mj-logs/tree/main/guide/b6d3b653
+ガイド文書（この版を写した時点の最新、mj 14588035）: https://github.com/retroeater/mj-logs/tree/main/guide/14588035
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d3b653/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b6d3b653.md
