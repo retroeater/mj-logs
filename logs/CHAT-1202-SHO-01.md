@@ -76,16 +76,30 @@ Chat-Ref: CHAT-1202-SHO-01
   - テスト: 変更後に `test_descriptions.py` の2件が落ちた（王位戦〈slug oui〉を「称号の無い大会」の例にしていた）。今回の変更で落ちると分かっているものなので直した: `test_taikai_span_and_holder` の見込みを王位の形に、`test_holder_title_only_for_houou` を `test_holder_title_only_for_listed` に改め、王位戦を称号ありの例に、女流桜花（ouka）を称号なしの例に足した。全件 OK（2441件）
   - 文書: `docs/notes/title-pages.md` の31行を7大会に書き換え。`docs/decisions/seo-bing.md` は、docs/decisions/README.md の規則（前の決定を消さずに「→ 置き換え」を付ける）を指示文の「未実装の行を置き換え」より優先し、前の行の末尾に「→ 置き換え: 2026-12-02（CHAT-1202-SHO-01）」を付け、末尾に今回の決定の節を足した。ほかに `HOLDER_TITLES` に触れる文書は無い（`docs/notes/site-findings.md` の「鳳凰位 歴代」は過去の観測の記録なので変えない）
   - 比べ方: `regenerate-page.yml` を作業ブランチで手動実行（target_page `title_pages`・dry_run 真・compare_ref `origin/cloudflare`）。同じジョブの中で同じシートの読み取りから新旧のコードで生成し、中身の違うファイルの名前と行数を見る。続けて dry_run 偽で作業ブランチへ生成物をコミットさせ、6ページの行の中身を origin/cloudflare と比べる
+- 比べの結果1（同じシートの読み取りで新旧のコード）: regenerate-page.yml run 46846987618（work/1202-sho、title_pages・dry_run 真・compare_ref origin/cloudflare）、success。注釈「compare: 差分あり 6 件」で、title/housho・judan・oui・ranwa・shouryu・tatsujin の index.html（各8行）だけ。title/houou/・期ページ・入口・search.json・years.json は差分なし
+- 比べの結果2（中身）: 同じワークフローを dry_run 偽で実行（run 46847215060、success）し、作業ブランチへ 45a326123「chore: regenerate title/ via GitHub Actions」がコミットされた。`git diff -U0 origin/cloudflare...HEAD -- title/<slug>/index.html` の変わった行は6ページとも4行ずつ（`<title>`・meta description・og:description・ページ末尾の説明文 `p.mj-lead`）で、h1・og:title は変わっていない。twitter:description は無く、JSON-LD（パンくず）に description は無い。大会名・slug はシートの読み取り結果でも表のとおり
+  - ほかに sitemap-title.xml の6ページの lastmod が 2026-11-05〜11-30 → 2026-12-02 に変わった（ワークフローの `update_sitemap_lastmod.py --from-git` が6ページの変更から導く。生成物の比べ〈compare〉には出ないもので、マージ後の自動の再生成でも同じ行が変わる。6ページの変更に従う行なので止まる条件の「ほかのファイル」には当たらないと判断した）
+- テスト: `python3 -m unittest discover -s scripts/tests` 2441件 OK（変更前のコードでは、直したテストの王位戦の2つの見込みが通らない）
+- 自己レビュー（docs/notes/self-review.md、2回）:
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目: oui が称号ありになり、称号の無い大会で現タイトルホルダーが全員不明のときの分岐をテストが通らなくなった（test_descriptions.py `test_taikai_span_and_holder`、提案） | 直した（b27d69489、`test_holder_title_only_for_listed` のループに名前なしの確かめを足した） |
+| 2回目: 足した `endswith("をまとめています。")` は称号の有無どちらでも真で、称号なし側は前の行の assertEqual に頼っている（提案） | 意図どおり（同じ反復の前の行で称号なし側を完全一致で確かめている。2回目の後に直すとレビューを受けない変更になるため直さない） |
+| 2回目: houou・oui の反復の名前なしの確かめは既存のテストと重なる（提案、害なし） | 意図どおり（同上） |
+
+- 取り込み: origin/cloudflare に fab7dfd71（docs のみ、CHAT-1202-AIC-58 のログと docs/decisions/operations.md）が進んでいたので `git merge origin/cloudflare`（衝突なし）。テスト再実行 OK
+- 未マージの work/ ブランチとの衝突: `git merge-tree` で HEAD と各ブランチを試すと7本（1009-swp-526・1011-swp-hnd・1011-swp-nav・1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1201-prp-pg）が衝突するが、origin/cloudflare と各ブランチでも同じファイルが衝突し、今回の変更で増える衝突のファイルは0件。work/1101-prp-pub とは衝突しない
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fab7dfd7）: https://github.com/retroeater/mj-logs/tree/main/guide/fab7dfd7
+ガイド文書（この版を写した時点の最新、mj cceca667）: https://github.com/retroeater/mj-logs/tree/main/guide/cceca667
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/14588035.md

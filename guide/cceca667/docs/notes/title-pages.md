@@ -28,7 +28,7 @@
     写真は使わない（肖像権）。指定は `generate_title_pages.py` の `OG_IMAGE`。og:image:alt は「タイトル戦」
   - og:title: 入口「タイトル戦 | 日本プロ麻雀連盟 | ryoei.pro」、大会ページ「<大会名> | タイトル戦 | …」、期ページ「<期の名前> | タイトル戦 | …」（大会・期は houou/ など同じ名前のページと X のカードで見分けるため「タイトル戦」を入れる、`section_og_label()`、2026-10-17、#581。`Period.title`。「第41期鳳凰戦」「第3回リーチ麻雀世界選手権」「麻雀日本シリーズ2025」のように、期と大会名の間は空けず、数え方は実物のまま）。
     `<title>` は正式名のまま（「… 歴代優勝者（第1期〜第42期）」「… 決勝結果」）。分けるのは `page_meta()` の `og_label`（`PageMeta.og_title`）。
-    鳳凰戦の大会ページだけ、`<title>` と説明文に称号「鳳凰位」を入れる（「鳳凰戦 歴代鳳凰位・優勝者（…）」「…現鳳凰位は…」。`HOLDER_TITLES`、#671。og:title・h1 は変えない）
+    称号が大会名と別の語の大会（鳳凰戦・十段戦・王位戦・鸞和戦・達人戦・鳳匠戦・昇龍戦）の大会ページだけ、`<title>` と説明文に称号を入れる（「鳳凰戦 歴代鳳凰位・優勝者（…）」「…現鳳凰位は…」。`HOLDER_TITLES`、#671、2026-12-02 に鳳凰戦から広げた。og:title・h1 は変えない）
   - 画像は手で作ってコミットする（生成の Actions では作らない）: `python3 scripts/build_ogp_image.py --text タイトル戦 --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03 --out img/ogp/title/index-white.png`。
     フォントは Noto Sans JP Bold（`~/.local/share/fonts/NotoSansJP-Bold.otf`、クラウドのセッションでは `raw.githubusercontent.com/notofonts/noto-cjk` の `Sans/SubsetOTF/JP/NotoSansJP-Bold.otf` から取得できた）。中身を変えるときは名前を変える（`docs/notes/ogp.md`「中身を差し替える画像はファイル名を変える」）
   - 新しい大会を表示するとき・大会名を変えたときも、画像は作らない。`scripts/tests/test_title_ogp.py` が、画像が入口の1枚だけであることを確かめる
