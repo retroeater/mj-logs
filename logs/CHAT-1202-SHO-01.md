@@ -1,0 +1,74 @@
+# CHAT-1202-SHO-01
+
+- 着手日時: 2026-12-02
+- 対象issue: #671
+- ブランチ: work/1202-sho
+- 着手時HEAD: 14588035a
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：大会ページの title・説明文の称号（HOLDER_TITLES）を6大会へ広げる（#671）
+Chat-Ref: CHAT-1202-SHO-01
+マージ: 承認済み（チャットで）。ただし下の「止まる条件」の確かめが1つでも通らなければマージせずに止まる
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1202-sho を使う。リモートに無ければ origin/cloudflare から作る。リモートにあってマージ済み（`git merge-base --is-ancestor origin/work/1202-sho origin/cloudflare` が真）なら origin/cloudflare から作る（`checkout -B` は使わない。ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。マージ済みでなければ止まる
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+大会ページの `<title>` と説明文に称号を入れる形（`HOLDER_TITLES`、今は鳳凰戦だけ）を、称号が大会名と別の語になる6大会へ広げる。「十段位 歴代」などの検索を大会ページへ着地させるため（鳳凰戦では「鳳凰位 歴代」が title/houou/ に着地するようになった。#671 のコメント https://github.com/retroeater/mj/issues/671#issuecomment-7332848844 ）。
+決定（2026-12-02、平野さん）
+
+* 広げる範囲は「称号が大会名と別の語になる大会」だけ。称号が大会名と同じ大会・称号の無い大会には入れない（同じ語が2回出て、新しい検索語も増えないため）
+* 大会と称号（連盟の公式の表記として平野さんが示したもの）: 十段戦＝十段位、王位戦＝王位、鸞和戦＝鸞和位、達人戦＝達人位、鳳匠戦＝鳳匠位、昇龍戦＝昇龍位
+* 新しいページは作らない。h1・og:title は変えない（鳳凰戦と同じ）
+* マージは条件付きで承認（下の「止まる条件」を満たすときだけ）
+* #671 はこの指示では閉じない（閉じる時期は平野さんとチャットで決める）
+
+前提（チャット側。平野さんの決定ではない）
+
+* `scripts/generate_title_pages.py`（origin/cloudflare）の113行付近に `HOLDER_TITLES = {"houou": "鳳凰位"}`、その上に「簡略化: 鳳凰戦だけ(2026-11-05 の決定)…」のコメントがある。使うのは `taikai_page_title()`（899行付近）と `taikai_description()`（907行付近）。チャット側が 2026-12-02 に読んだ
+* 6大会の slug は #671 のコメントの表から: judan（十段戦）・oui（王位戦）・ranwa（鸞和戦）・tatsujin（達人戦）・housho（鳳匠戦）・shouryu（昇龍戦）。シート「大会」の slug・大会名と一致するかは（要確認）
+* 文書で `HOLDER_TITLES` に触れているのは `docs/notes/title-pages.md`（31行付近、「鳳凰戦の大会ページだけ…」）と `docs/decisions/seo-bing.md`（327行付近に「広げる大会と称号は次の指示で決める（未実装、#671）」）。ほかにもあれば同じく直す
+* チャット側が 2026-12-02 に REST で見た範囲では、未マージの work/ ブランチで `scripts/generate_title_pages.py`・`title/` を変えているものは無かった
+* 書く値の例（実物の大会名・期間・優勝者に従う）: title「十段戦 歴代十段位・優勝者（<期間>）」、説明文「十段戦について、歴代十段位（歴代優勝者、<期間>）をまとめています。現十段位は<優勝者>。」
+
+手順
+
+1. #671 が open であること、`HOLDER_TITLES` と2つの関数が前提のとおりであること、6つの slug がシート「大会」にあり大会名が上の表のとおりであることを確かめ、食い違えば止まる。`git branch -r --no-merged origin/cloudflare` で、`scripts/generate_title_pages.py` の `HOLDER_TITLES`・2つの関数か `title/` の6大会のページを変えている未マージのブランチが無いことを確かめる。#671 に着手中のコメントを書く（本文・状態・ラベルは変えない）
+2. `HOLDER_TITLES` に6大会を足し、コメントの「簡略化: 鳳凰戦だけ」を今回の決定（称号が大会名と別の語の大会だけ、2026-12-02、#671）に直す。`docs/notes/title-pages.md` と `docs/decisions/seo-bing.md` を、追記先の今の内容を読んでから直す（seo-bing.md は「未実装」の行を置き換え、上の「決定」を書く。同じ趣旨の記述は置き換え・拡張してよく、矛盾して判断が要るときだけ止まる）。title/ を再生成し、同じシートの読み取りで変更前（origin/cloudflare のコード）と変更後の生成物を比べる（比べ方は Code が選び、ログに書く）
+3. 止まる条件に当たらなければマージし、本番で6ページを確かめる（`?v=<未使用の値>` を付けて取り、`<title>` と `<meta name="description">` が見込みどおり。title/houou/ が変わっていないこと）。15分で本番が古いままなら判断待ちにせず「未確認の項目」に回して完了にする。#671 に、6大会の新しい title・説明文の表（全件）と、効果は翌月以降の Search Console の月次の取得分（docs/gsc/<YYYY-MM-01>/）で見ることをコメントする。#671 は閉じない
+
+スプレッドシートを読み書きする実行（ほかのセッションの分を含む）が無いことを見てから起動する。読み書きするかどうかは Code がワークフローとスクリプトで確かめる。
+止まる条件
+
+* 手順1の前提が食い違う。同じ論点の open issue（#671 のほか）や、ほかのセッションの着手中コメントがある
+* 変更前後の生成物の比べで、6大会の大会ページ（title/<slug>/index.html）の `<title>`・説明文（description と、それを写す og:description・twitter:description などの meta、JSON-LD の description があればそれも）のほかに差分がある。title/houou/・期ページ・入口・search.json など、ほかのファイルに1行でも差分がある、または6ページのうち1つでも変わっていない（search.json などが title・説明文を写していて差分が出たときは、その行を全部ログに書いて止まる）
+* 6ページの新しい `<title>`・説明文が、`taikai_page_title()`・`taikai_description()` の形（「<大会名> 歴代<称号>・優勝者（期間）」「<大会名>について、歴代<称号>（歴代優勝者、…）をまとめています。現<称号>は…。」）と上の称号の表どおりでない
+* テスト（既存の title/ のテスト）が通らない。今回の変更で落ちると分かっているテストは直してよい（直した内容をログに書く）
+* （未マージの work/ ブランチとの重なり）未マージの work/ ブランチが `scripts/generate_title_pages.py` の `HOLDER_TITLES`・`taikai_page_title()`・`taikai_description()`、または `docs/notes/title-pages.md`・`docs/decisions/seo-bing.md` の同じ節を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く）。`docs/decisions/*.md` の末尾の追記どうしの衝突は docs/notes/branch-operations.md のとおり解いてよい
+* マージ後の自動の再生成（regenerate-page.yml など）で変わる範囲は、今回の6ページの title・説明文と、無関係なページ・シート側の変更の反映だけを見込む。それ以外に今回の変更による差分が出たら報告する。マージ後の check-run の失敗は「今回の変更による失敗」と「無関係な失敗」を分け、無関係なら原因を報告に書いたうえで本番の確かめと #671 へのコメントを進めてよい
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する。6大会の新しい title・説明文は表で全件書く（略さない）
+* マージは冒頭の「マージ:」の行のとおり
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1202-SHO-01.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 14588035）: https://github.com/retroeater/mj-logs/tree/main/guide/14588035
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/14588035.md
