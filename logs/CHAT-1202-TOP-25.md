@@ -61,6 +61,51 @@ Chat-Ref: CHAT-1202-TOP-25
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: `git log --all --grep="CHAT-1202-TOP-25"` 0件。TOP は最初の指示ではないので XXX の重複確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #101: open。着手中のまま残る他セッションのコメントは無い（最後は TOP-24 のマージ・解除）。着手中コメント https://github.com/retroeater/mj/issues/101#issuecomment-7349622140
+- 作業ブランチ: work/1202-top はローカル・リモートとも無かったので `git checkout -b work/1202-top origin/cloudflare`（70d9d2136）
+- 0章ゲート: `git branch -r --no-merged origin/cloudflare` の各ブランチで `scripts/generate_top_page.py`・`assets/top.js`・`assets/top.css`・`style.css` の差分を見た。変えているのは work/1101-prp-pub の `style.css` だけ（この指示では style.css を変えない）。`thumb_html()`・差し替えの関数を変えているブランチは無い
+
+### 前提の確かめ（cloudflare 70d9d2136）
+
+- `scripts/generate_top_page.py` 207〜211行の `thumb_html()` は `<img class="mj-pro-thumb" ... loading="lazy">` で `data-fallback` なし。前提どおり。top/ でサムネイルの `<img>` を出すのはここだけ（お気に入りの予定の行は顔写真〈`data-initial`〉で、サムネイルは無い）
+- `assets/top.js` の差し替えは `fallbackPhoto()`（`img[data-initial]` を頭の1字の丸に）だけ。前提どおり
+- live/: `scripts/generate_live_pages.py` 81行 `THUMB_FALLBACK`（透明の gif の data URI）、`assets/live.js` 133〜138行で error を capture で受け `delete img.dataset.fallback` のうえ `img.src = fallback`。前提どおり
+- pro/ にはすでに同じ形がある: `generate_pro_pages.live_row()` が `mj-pro-thumb` に `data-fallback="{live_pages.THUMB_FALLBACK}"`、`assets/pro.js` 545〜562行の `useFallback()`（defer の前に失敗していた画像も替える）、`style.css` の `.mj-pro-live .mj-pro-thumb { background: var(--mj-n-avatar) }`
+- 地の色: `docs/notes/live-page-design.md` 398行「面の行が `--mj-n-avatar`（行は面の上にあり、暗い配色では groove が面と同じ色になるため）」
+- CSP: `_headers` の `img-src 'self' data: https:` で data: は許されている。CSP は変えない
+
+### 実装
+
+- `thumb_html()` に `data-fallback="{live_pages.THUMB_FALLBACK}"`（live/ の定数を参照）
+- `assets/top.js`: モジュールの上に `useFallback(img)`（pro.js と同じ文、検査のため export）、IIFE に `fallbackThumbs()`（document で error を capture、defer の前に失敗していた画像も替える）
+- `assets/top.css`: `.mj-top .mj-pro-thumb[src^="data:"] { background: var(--mj-n-avatar) }`。地は avatar（面の上の行なので live/ の面の行・pro/ の放送対局の行と同じ。明るい配色 rgb(209,209,214)、暗い配色 rgb(72,72,74)）
+  - 初めは pro/ と同じく常に地を付けたが、読めるときの画面を cloudflare と画素で比べると、各サムネイルの角丸の4隅に各9画素（3枚で108画素、色の差は最大 11/255）の差が出た（読めた画像の角の半透明の縁に灰色の地が透ける）。条件 (4)「読めるときの見た目は cloudflare と同じ」に合わせ、地を替えた後（`src` が `data:`）だけに付けた（2f076a435）。pro/ の常に付ける形とはここだけ違う
+- 検査: `NewEpisodesTest.test_thumb_has_fallback`（`thumb_html()` に `data-fallback` が付く）、`TopJsTest.test_use_fallback_only_once`（1回替えたら `data-fallback` が消え、2回目は替えない。`data-fallback` が無ければ何もしない）
+- 修正前でも通らないか: 検査を先に足して走らせると `FAIL: test_thumb_has_fallback`・`ERROR: test_use_fallback_only_once`（FAILED (failures=1, errors=1)）。直した後は OK
+- `python3 -m unittest discover -s scripts/tests`: OK
+- `docs/notes/top-page.md` の新着の番組の行の記述に代わりの表示を足し、`docs/decisions/top.md` に決定を足した
+
+### 画面の確かめ（条件 (4)、ローカル）
+
+- 方法: cloudflare（70d9d2136）を scratchpad の worktree で `python3 -m http.server`、作業ブランチを別のポートで配り、Playwright（Chromium）で `/top/` を開く。作業ブランチ側の `top/index.html` は、cloudflare の `top/index.html` の12個のサムネイルの `<img>` を作業ブランチの `thumb_html()` の出力に置き換えたもの（生成し直しはワークフローで行う）。読めない状態は `img.youtube.com` への要求を abort して作った。360px・1280px × 明暗の4画面、スクロール位置を固定して画面全体を撮った
+- 読めるとき: 4画面とも cloudflare と画素で一致（PIL の差の bbox が None）。サムネイルは YouTube から読めた（naturalWidth 320、src は https のまま）
+- 読めないとき: cloudflare は壊れた画像の印と白い枠。作業ブランチは4画面とも src が data: に替わり（naturalWidth 1）、地が明るい配色 rgb(209,209,214)・暗い配色 rgb(72,72,74) の灰色の角丸の枠。暗い配色でも面（黒に近い灰）と区別できることを画像で見た
+- 「もっと見る」で開いた行（12行すべて）も、読めないときは data: に替わり `data-fallback` が消えた。ページの JS エラーなし
+
+### 自己レビュー（1回目、general-purpose のサブエージェント）
+
+| 指摘 | 扱い |
+|---|---|
+| 目的・既存の形（THUMB_FALLBACK・useFallback・avatar）・pro/ と他ページを壊さない（`.mj-top` で絞る、top.css・top.js を読むのは top/ だけ）・検査・読み込みの時機（defer 前の失敗、lazy と「もっと見る」の後の失敗は capture の受け口）・`[src^="data:"]` | 問題なし |
+| 提案: 読み込み前の lazy 画像で `complete` が true を返すブラウザがあると、読める画像まで替わるおそれ | 意図どおり（pro.js・top.js の `fallbackPhoto` と同じ判定。Chromium の画面で読める画像は替わらなかった〈src https・naturalWidth 320〉） |
+| 提案: top.css のコメントの「2026-12-02 の決定」が色の話にかかって読める | 見送り（動作に影響なし。決定の範囲は docs/notes/top-page.md と decisions に書いてある） |
+
+要修正なし。2回目は不要と判断
+
 ## 報告
 
 - 状態: 対応中
