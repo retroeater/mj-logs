@@ -524,7 +524,7 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 | Zero Trust Free | 有効（ryoei.net のため。ryoei.pro には使わない） | 平野さんが ryoei.net のために有効にした（2026-11-28 の決定）。Billing → Subscriptions に「Teams Free Base」（Renews on Dec 9, 2026）が載り、Available の一覧から消えた（2026-11-28 の画面。申告値。2026-11-02 の画面には無く、2026-11-19 は Available にあった）。2026-11-27 に有効にした（平野さんの申告）。契約はアカウント単位だが、ryoei.pro と mj のプレビュー（`*.workers.dev`）には Access のアプリケーションを掛けない: 掛けるとクラウドセッションの curl とチャット側の WebFetch がプレビューを開けなくなり、今の確認の手順（`docs/notes/chat-side-operations.md`「確認用 URL」・`docs/notes/cloud-sessions.md`）が止まる（プレビューを Access で守らない 2026-09-29 の決定、#363 とも同じ）。ryoei.pro に掛けるかは SDP の管理画面や非公開のページを作るときに改めて決める（上の表の「JWTのHttpOnly Cookie」の行と同じ考え）。2026-11-29 の画面（Zero Trust > Access controls > Applications。申告値）は一覧の無い最初の状態（「Secure your applications」の説明・「Add an application」のボタン・Recommendations の案内）で、Access のアプリケーションは0件（ryoei.pro・`*.workers.dev` を対象にしたものも無い）。以後、掛かっていないかは #304 の (9) で見る（画面の場所は公式の文書、2026-11-28 に Code が読んだ）。ryoei.net での使い方・設定はこのリポジトリに書かず、claude.ai のプロジェクト「セルフレスネス合同会社の経営」の文書「ドメイン・Cloudflare設定台帳」が正（上の「アカウント・連絡先」） |
 | Tunnels for Platforms | 対象外 | つなぐオリジンが無い |
 | Zaraz | 却下 | 上の表の「Zaraz」（第三者のスクリプトが無い） |
-| Log Explorer | 却下 | HTTP のリクエストのログを SQL で調べられるが、取り込み量で課金され、攻撃のトラフィックも数える。上限なく課金されるより止まる方を取った Observability の決定（2026-11-02、下の「ビルド時間の見積もり」）と同じ考えで、今の Analytics の GraphQL で足りている。料金の出典は食い違い、どれが今の正かは未確認: 公式の料金のページ https://developers.cloudflare.com/log-explorer/pricing/ は「有料の追加機能。無料版・試用は無い」（Last updated Oct 15, 2026）、Billing の Available の画面は「Free then $1/GB」（2026-11-19、平野さんの申告値）、紹介ページ https://www.cloudflare.com/ja-jp/lp/pg-log-explorer/ は「1GB あたり 1 ドル、最初の 10GB は無料」（2026-11-19〜20 にチャット側が読んだ） |
+| Log Explorer | 却下 | HTTP のリクエストのログを SQL で調べられるが、取り込み量で課金され、攻撃のトラフィックも数える。上限なく課金されるより止まる方を取る考え（2026-11-19 の Workers の Spend limits と同じ。Observability は解約できずこの例外で、有料の枠のまま使う〈2026-12-02、下の「ビルド時間の見積もり」〉）で、今の Analytics の GraphQL で足りている。料金の出典は食い違い、どれが今の正かは未確認: 公式の料金のページ https://developers.cloudflare.com/log-explorer/pricing/ は「有料の追加機能。無料版・試用は無い」（Last updated Oct 15, 2026）、Billing の Available の画面は「Free then $1/GB」（2026-11-19、平野さんの申告値）、紹介ページ https://www.cloudflare.com/ja-jp/lp/pg-log-explorer/ は「1GB あたり 1 ドル、最初の 10GB は無料」（2026-11-19〜20 にチャット側が読んだ） |
 
 ---
 
@@ -837,7 +837,7 @@ Workers & Pages → `mj` → Settings → Builds:
 
   理由: 費用は年 $60。順番待ちは並行するセッションのたびに効き、困ったときに本番の反映を止めない方を取る。docs・検査（`check_asset_limits.py` の `MAX_FILES` など）は Paid に合わせてあり、戻すと直す指示が要る
 - **Cloudflare Observability（Workers Logs を含む）は 2026-12-01 から Workers のプランと別の契約になり、取り込み量（GB）と保存量（GB-月）で課金される**（2026-10-30 着の Cloudflare の通知。平野さんが渡した PDF をチャット側が読んだ内容）。
-  Workers Paid のアカウントには有料の Observability の契約が自動で付き、12/1 以降に取り込んだ分のうち無料枠を超えた分が課金される。契約を解約すると、Workers のプランは変えずに Free に移る
+  Workers Paid のアカウントには有料の Observability の契約が自動で付き、12/1 以降に取り込んだ分のうち無料枠を超えた分が課金される。10/30 の通知には「契約を解約すると Workers のプランは変えずに Free に移る」とあったが、12/1 の2通目の通知と公式の料金のページ（Last updated Nov 11, 2026）には解約・切り替えの記述が無い（チャット側が読んだ）
 
   | | Free | Paid |
   | --- | --- | --- |
@@ -846,10 +846,10 @@ Workers & Pages → `mj` → Settings → Builds:
 
   - 対象: Cloudflare Traces・Workers Logs・Workers Traces・Containers のログ・R2 Data Access Logs・AI Gateway のログ・Issues（無料枠はアカウントで共有）
   - 2026-10-21 の記録の「月 2,000 万件まで含む・超過は 100 万件ごとに $0.60」（同意せず「Review later」のまま、超過はサンプリング）は件数で数える前の案内の値で、この通知で置き換わった
-- **Observability の契約だけを解約して Free にする。Workers Paid は続ける**（2026-11-02 の平野さんの決定。`docs/decisions/cloudflare.md`）。
-  理由: ログは月 5 万件ほどで、1件 1KB と置いても月 50MB 程度（推定）。Free の1日 0.5GB に収まり、保存7日も今と同じ。有料のままだとボットやエラーのループでログが急に増えたとき止まらずに課金される（Budget Alert は通知だけで請求は止めない）。Free なら取り込みが止まるだけで Worker の動作は変わらない
-- **解約はまだ。** 2026-11-02 の Subscriptions の画面（Manage Account → Billing → Subscriptions。申告値で、ここからは検証できない）に Observability の行が無かった（Workers Paid・ryoei.net の Free Plan・ryoei.pro の Pro Plan の3行）。
-  2026-11-25 の予定（#298）で行があれば平野さんが解約する。無ければ 2026-12-02 の予定（#298）でもう一度見る
+- **Observability は有料（Paid）の枠のまま使う。Workers Paid は続ける**（2026-12-02 の平野さんの決定。2026-11-02 の「契約だけを解約して Free にする」を置き換えた。`docs/decisions/cloudflare.md`）。
+  画面から解約できなかった（2026-12-02 の平野さんのスクリーンショット。申告値で、ここからは検証できない）: Billing → Subscriptions は Workers Paid・Zero Trust の Teams Free Base・ryoei.net の Free Plan・ryoei.pro の Pro Plan の4行で Observability の行が無く、Observability → Usage にもプランの切り替え・解約のボタンが無い
+  - 同じ画面の使用量（11/9〜12/8 の期間の24日目）: Ingestion 0.00 GB・Storage 0.00 GB-month・Total $0.00（12/1 より前は課金しない）。データは Workers Logs だけで、取り込み 0.03 GB・保存 0.01 GB-month・3.8万件・1件平均 705 バイト。Billing → Billable usage（Dec 2026）は全項目 $0.00
+  - 理由: 取り込みは枠の 50 GB の約1,600分の1。超過が出るほど（1件 705 バイトで約 7,000 万件）ログが増えるころには、Workers の Spend limits（$20 で Block usage。追加のリクエスト $0.30/100万件で追加分が約 6,700 万件）にほぼ同時に当たり、Workers が止まってログも増えなくなる見込み（チャット側の概算）。**Spend limits が Observability の料金を含むかは未確認**（下の「Workers の Spend limits」の「仕組み」では、数えるのはリクエストと CPU 時間の料金だけで、含まない見込み）
 - Budget Alert（$5）を付けた（2026-10-21、平野さんの手作業。申告値）。請求を止める Spend limits は下の「Workers の Spend limits」
 - 2026-10-21 の実測（**申告値。平野さんのスクリーンショットで、セッションからは検証できない**）:
   - 切り替え前の Usage: Workers build minutes 2,312 / 3,000（10/9〜21）

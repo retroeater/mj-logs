@@ -148,8 +148,8 @@
 
 ## 2026-11-02（CHAT-1102-OBS-01）
 
-- Cloudflare Observability の契約だけを解約して Free プランにする。Workers Paid（月 $5）は続ける（2026-10-23 の CHAT-1023-BIL-10 は変えない）（2026-10-21 の CHAT-1021-WKP-03 の「新しい料金に同意せず Review later のままにする」を置き換える）
-- 理由: ログは月 5 万件・推定 月 50MB 程度で Free の1日 0.5GB に収まり、保存7日も今と同じ。有料のままだとログが急に増えたとき止まらずに課金される（Budget Alert は通知だけ）。Free は取り込みが止まるだけ。解約は Subscriptions に Observability の行が現れてから平野さんが手作業で行う（#298）
+- Cloudflare Observability の契約だけを解約して Free プランにする。Workers Paid（月 $5）は続ける（2026-10-23 の CHAT-1023-BIL-10 は変えない）（2026-10-21 の CHAT-1021-WKP-03 の「新しい料金に同意せず Review later のままにする」を置き換える） → 置き換え: 2026-12-02（CHAT-1102-OBS-02）
+- 理由: ログは月 5 万件・推定 月 50MB 程度で Free の1日 0.5GB に収まり、保存7日も今と同じ。有料のままだとログが急に増えたとき止まらずに課金される（Budget Alert は通知だけ）。Free は取り込みが止まるだけ。解約は Subscriptions に Observability の行が現れてから平野さんが手作業で行う（#298） → 置き換え: 2026-12-02（CHAT-1102-OBS-02）
 - 作業中の回答: なし
 
 ## 2026-11-02（CHAT-1102-DNR-01）
@@ -263,4 +263,11 @@
 ## 2026-12-01（CHAT-1201-MCK-46）
 
 - Cloudflare の請求先メール（Billing → Subscriptions の「Billing email」）も ryoei.net 以外にそろえる（2026-11-02 の「連絡用のアドレスは ryoei.net 以外にそろえる」の列挙に足す、#648）。平野さんが 2026-12-01 に変更した
+- 作業中の回答: なし
+
+## 2026-12-02（CHAT-1102-OBS-02）
+
+- Cloudflare Observability は画面から解約できないため、有料（Paid）の枠のまま使う。Workers Paid は続ける（2026-11-02 の CHAT-1102-OBS-01 の「Observability の契約だけを解約して Free プランにする」を置き換える）
+- 理由: 取り込みは 11/9〜12/2 の24日で 0.03 GB で、枠の 50 GB の約1,600分の1（申告値）。超過が出るほどログが増えるころには Workers の Spend limits（$20 で Block usage、2026-11-19）にほぼ同時に当たり、Workers が止まってログも増えなくなる見込み（チャット側の概算。Spend limits が Observability の料金を含むかは未確認。#298）
+- `workers/scheduler/wrangler.jsonc` の observability のコメント（「Workers Paid で月2,000万件・7日保存」）を今の料金に合わせて直す（設定の値は変えない）
 - 作業中の回答: なし
