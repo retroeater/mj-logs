@@ -60,15 +60,75 @@ CHAT-1102-OBS-01 の判断待ち（解約の結果を記録し、`workers/schedu
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0: ログの「指示」欄の末尾が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致することを確かめた。
+  docs/logs/CHAT-1102-OBS-01.md は origin/cloudflare に無かった（ログの寿命の仕組みで削除済みとみられる）ので、`/ 続き: CHAT-1102-OBS-02` は足していない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 着手前の確認: `CHAT-1102-OBS-02` のコミット・ログは全ブランチの履歴に無い。連番 02 なので識別子の重複確認は対象外。#298 は open
+- 作業ブランチ: ローカル・リモートとも `work/1102-obs` が無かった（前回のマージ後に cleanup-branches.yml が消したとみられる）ので `git checkout -b work/1102-obs origin/cloudflare`（782b0966c）
+- 手順1（issue の検索、open・closed）: `Observability`・`解約`・`Workers Logs` で検索。Observability の契約・料金・解約を主題にする issue は無かった（#304・#298・#504・#564 などに言及があるだけ）。止まる条件に当たらない
+- `workers/scheduler/wrangler.jsonc` の着手時の内容:
+
+  ```
+    // Workers Logs。ダッシュボードの Observability で起動と朝の確かめの記録を見る(Workers Paid で月2,000万件・7日保存。2026-10-21 までの Free は1日20万件・3日)
+    "observability": {
+      "enabled": true
+    },
+  ```
+
+  直した後はコメントだけが「(2026-12-01 から Cloudflare Observability の有料の枠: 期間あたり取り込み 50GB・保存 10GB-月、超過は課金。docs/notes/cloudflare.md)」に変わり、`"enabled": true` は変えていない（`head_sampling_rate` は元から無い）
+- 未マージの work/ ブランチ: 対象の4ファイルを変えているのは `origin/work/1101-prp-pub` の docs/notes/cloudflare.md だけで、canonical・Billing の Available・Worker の一覧の箇所。Log Explorer の行と「ビルド時間の見積もり」には触れていないので止めない
+- `git grep -n -E '解約|Observability|2,000 ?万件|Workers Logs'`（docs/decisions・docs/logs・handover-archive を除く。CLAUDE.md・docs/handover.md は当たり無し）の処理:
+
+  | 箇所 | 処理 | 理由 |
+  | --- | --- | --- |
+  | docs/notes/cloudflare.md「ビルド時間の見積もり」の「契約を解約すると、Workers のプランは変えずに Free に移る」 | 直した | 10/30 の通知の記述として残し、12/1 の通知・公式の料金のページには解約の記述が無いことを足した |
+  | 同節の「Observability の契約だけを解約して Free にする」・理由の行 | 置き換えた | 有料の枠のまま使う決定・解約できなかった画面（申告値）・使用量（申告値）・理由 |
+  | 同節の「解約はまだ」・11/25・12/2 の予定の行 | 消した | 12/2 に確かめ終え、上の行に結果を書いた |
+  | 同節の Free と Paid の表・対象のデータ・旧案内の値の行 | 直さない | 料金の事実で、決定と矛盾しない |
+  | 同節の比較の表の「Workers Logs」の行 | 直さない | 12/1 からは Workers のプランで決まらないことを書いてあり、正しい |
+  | docs/notes/cloudflare.md の Log Explorer の行（527 行） | 直した | 「止まる方を取った Observability の決定」を、Spend limits と同じ考えとし、Observability はその例外（有料の枠のまま）とした |
+  | docs/notes/scheduler-worker.md「ログ（Workers Logs）」の「契約を解約して Free…にする」 | 直した | 12/1 からは有料の枠で決まる、と参照 |
+  | docs/notes/scheduler-worker.md の 29・68・107・159・161・163 行 | 直さない | ログの見方・過去の観測で、料金・契約に触れていない |
+  | docs/notes/ask-worker.md の Workers Logs・Observability（87・89・217・280・447・458・508・509・523・549・574 行） | 直さない | ログに書く内容・見方で、料金・契約に触れていない |
+  | docs/notes/chrome-reading.md:20・docs/notes/security.md:12 | 直さない | 画面の読み方・点検の範囲で、料金と無関係 |
+  | workers/scheduler/wrangler.jsonc:10 のコメント | 直した | 決定の2項目め |
+  | workers/ask/wrangler.jsonc:19・workers/ask/src/ask.mjs:594・618・workers/scheduler/src/scheduler.mjs:37・workers/scheduler/test/scheduler.test.mjs:211 | 直さない | ログの用途のコメントで料金・上限に触れていない |
+  | .github/workflows/ask-weekly.yml:43・45 | 直さない | ログの見方で料金と無関係 |
+  | data/live_channel_raw.jsonl（14 行） | 直さない | 動画の概要欄の「解約」などの語で、無関係のデータ |
+  | .claude/skills/cloudflare/ 配下 | 直さない | 外から入れた skill の一般的な説明 |
+
+- 文書外: #304 の本文 (13) は指示どおり変えていない（MCK 系列の担当）
+- テスト: `node --test 'workers/scheduler/test/*.test.mjs'` 47 件 pass、`python3 -m unittest discover -s scripts/tests` 2441 件 OK
+- 成果物のコミット: 1f147a595（docs と wrangler.jsonc のコメント）、1f656f2ba（レビューの指摘の反映）
+- レビュー（新しい文脈のサブエージェント、1回）: 対象は 1f147a595。観点は wrangler.jsonc の差分がコメントだけか・JSONC が壊れていないか、決定との矛盾・古い記述の残り、decisions の注記の形、数値・日付。
+  結果は誤りなし、nit 4件。反映した: Log Explorer の行で Observability を例外と明記、6,700 万件は「追加分」と明記、Spend limits の「仕組み」（リクエストと CPU 時間の料金だけ）を参照。反映しなかった: 「約1,600分の1」（50÷0.03≒1,667）は指示文の理由の数字なのでそのまま。修正は docs の2行だけなので2回目のレビューは行っていない
+  （証跡: サブエージェントが wrangler.jsonc のコメントを除いて JSON として読み、`observability` が `{"enabled":true}` であることを確かめた）
+- #298 にコメントした: https://github.com/retroeater/mj/issues/298#issuecomment-7332893291
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1102-obs
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1102-OBS-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1102-obs
+- 確認用URL: なし
+- マージ: 済（MERGESHA）
+- issue: #298（コメント）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d39eacad）: https://github.com/retroeater/mj-logs/tree/main/guide/d39eacad
+ガイド文書（この版を写した時点の最新、mj e0be2eb8）: https://github.com/retroeater/mj-logs/tree/main/guide/e0be2eb8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d39eacad.md
