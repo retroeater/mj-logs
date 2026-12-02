@@ -106,6 +106,9 @@ CHAT-1102-OBS-01 の判断待ち（解約の結果を記録し、`workers/schedu
   結果は誤りなし、nit 4件。反映した: Log Explorer の行で Observability を例外と明記、6,700 万件は「追加分」と明記、Spend limits の「仕組み」（リクエストと CPU 時間の料金だけ）を参照。反映しなかった: 「約1,600分の1」（50÷0.03≒1,667）は指示文の理由の数字なのでそのまま。修正は docs の2行だけなので2回目のレビューは行っていない
   （証跡: サブエージェントが wrangler.jsonc のコメントを除いて JSON として読み、`observability` が `{"enabled":true}` であることを確かめた）
 - #298 にコメントした: https://github.com/retroeater/mj/issues/298#issuecomment-7332893291
+- 取り込み: push 直前の再 fetch で cloudflare が進んでいた（docs/decisions/seo-bing.md・CHAT-1202-MHT-01 のログ）ので `git merge origin/cloudflare`（衝突なし）
+- マージ: `git push origin work/1102-obs:cloudflare`（d39eacad1..e0be2eb87）。push 直前に `git merge-base --is-ancestor origin/cloudflare HEAD` が真、差分は docs/decisions/cloudflare.md・docs/logs/CHAT-1102-OBS-02.md・docs/notes/cloudflare.md・docs/notes/scheduler-worker.md・workers/scheduler/wrangler.jsonc（コメント1行）
+- マージ後の check-run: e0be2eb87 には Workers Builds の check-run が付かなかった（check-suite「Cloudflare Workers and Pages」が queued のまま、02:30〜02:45 UTC）。後続の push cae54ba94（e0be2eb87 を祖先に含む）で「Workers Builds: mj-scheduler」が completed / success（02:45:04 UTC）。docs/notes/cloudflare.md「check-run が queued のまま・見当たらない場合」の手順1により、今回の変更はこのビルドに含まれたと判断した
 
 ## 報告
 
@@ -114,7 +117,7 @@ CHAT-1102-OBS-01 の判断待ち（解約の結果を記録し、`workers/schedu
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1102-OBS-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1102-obs
 - 確認用URL: なし
-- マージ: 済（MERGESHA）
+- マージ: 済（e0be2eb87）
 - issue: #298（コメント）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -123,12 +126,12 @@ CHAT-1102-OBS-01 の判断待ち（解約の結果を記録し、`workers/schedu
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e0be2eb8）: https://github.com/retroeater/mj-logs/tree/main/guide/e0be2eb8
+ガイド文書（この版を写した時点の最新、mj cae54ba9）: https://github.com/retroeater/mj-logs/tree/main/guide/cae54ba9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0be2eb8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d39eacad.md
