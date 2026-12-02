@@ -123,15 +123,14 @@ AIC-53 で、2回目の指示の共通の一文（`answerSystem()` の tie の�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1123-aic
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1123-AIC-54.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1123-aic
 - 確認用URL: なし（Worker はプレビューを持たない。本番の4問は `## 経過` の表）
 - マージ: 済（27f238e3f。記録の docs・ログは追いの push）
 - issue: #654（open。着手 https://github.com/retroeater/mj/issues/654#issuecomment-7091635777 、結果 https://github.com/retroeater/mj/issues/654#issuecomment-7091732422 ）
-- 判断が必要なこと:
-  - CHAT-1109-AIC-44 のログの状態が「判断待ち」のまま（理由は持ち越しの一覧が残るため）。一覧はこの指示で閉じたので、状態を「完了」に直せば AIC-39〜44 の6件が自動で消える（#654 の CHAT-1123-ACF-55 の知らせ）。この指示に AIC-44 のログを直す手順は無いので、手を入れていない
+- 判断が必要なこと: なし（回答: CHAT-1123-AIC-55 で AIC-44 のログを完了にした）
 - 未確認の項目:
   - 新しい持ち越しの一覧（週次の書き出しで実際に聞かれたら直す候補。2週続けて聞かれなければ一覧から外し、#654 にコメントで残す）:
     - context の大会と違う大会の期を聞かれたとき（例: WRC-R の context で「40期後期のリーグ」。2026-11-16 に1回、WRC-R として答えた）
@@ -140,12 +139,12 @@ AIC-53 で、2回目の指示の共通の一文（`answerSystem()` の tie の�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ab69c2f7）: https://github.com/retroeater/mj-logs/tree/main/guide/ab69c2f7
+ガイド文書（この版を写した時点の最新、mj cae54ba9）: https://github.com/retroeater/mj-logs/tree/main/guide/cae54ba9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab69c2f7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab69c2f7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab69c2f7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab69c2f7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab69c2f7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab69c2f7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a3916043.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d39eacad.md

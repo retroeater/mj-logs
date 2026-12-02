@@ -94,28 +94,56 @@ CHAT-1201-AIC-56 で、Claude がプログラムの最初の文（`playerLead()`
 
 再 fetch で origin/cloudflare が進んでいた（WKP-23 のログなど）。`git merge --no-edit origin/cloudflare` は衝突なし（8e2a483aa。`workers/ask/` の変更なし）。取り込み後もテスト 242 件通過、unittest OK。
 
+
+### マージ
+
+- `git push origin work/1202-aic:cloudflare`: 07f2fb391..782b0966c（2026-12-02 02:26 UTC。直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真）
+
+### Workers Builds の check-run が付かない（本番の確かめを行っていない）
+
+- `gh api repos/retroeater/mj/commits/782b0966c/check-runs`: 02:26〜02:43 UTC（16 分。待機の上限 15 分を超えた）、`Workers Builds: mj-ask` も `Workers Builds: mj` も1つも付かない（check-runs は空）
+- cloudflare の直近の push を遡ると、Workers Builds の check-run が付いた最後は c1295eb3c（2026-12-01 19:14 UTC、`Workers Builds: mj`）と 5f1b728ab（19:10 UTC、`mj-ask`・`mj`）。**2026-12-01 23:37 UTC の 88d1509b5（CHAT-1201-AIC-56 の docs のマージ）以後、cloudflare の push には Workers Builds の check-run が1つも付いていない**（ほかのセッションの push を含む約20件。付いているのは Actions の `check` だけ）
+- ビルドが走っていないのか、check-run を書いていないだけなのかは、セッションからは分からない（Cloudflare の画面は見られない）。c1295eb3c の後、公開されるファイル（docs・workers・scripts・.github 以外）は変わっていないので、静的なページからも見分けられない。`/api/ask/status` の応答にも版を示すものは無い
+- 本番に入ったと確かめられないまま3問を聞くと、古い版の答えを確かめることになり意味がないので、**本番の3問は使っていない**（残りは 10 問のまま）。答えが外れた証拠は無いので revert もしていない
+- 予定していた3問（pro/ の個別ページと同じ形 `{"question":"これまでの成績は？","contest":"all","context":null,"player":<名前>}`）: 白鳥翔、二階堂亜樹（最強戦・鳳凰戦・女流桜花）、瀬戸熊直樹（最強戦・鳳凰戦・WRC リーグ）。データの最初の文（`playerLead()`、手元で出した）:
+  - 白鳥翔: 最強戦「白鳥翔さんは麻雀最強戦に12回出場しています。直近の2026年度はザ・リベンジ～文豪合戦のベスト8 A卓で4位、結果は敗退です。」
+  - 二階堂亜樹: 最強戦「二階堂亜樹さんは麻雀最強戦に16回出場しています。直近の2026年度は麻雀一揆のベスト8 B卓で4位、結果は敗退です。」、鳳凰戦「…37期出場…直近の第42期はA2リーグで8位、結果は残留です。」、女流桜花「…17期出場…直近の第20期はAリーグで8位、結果は残留です。」
+  - 瀬戸熊直樹: 最強戦「瀬戸熊直樹さんは麻雀最強戦に16回出場しています。直近の2026年度は団体分裂合戦の決勝で4位、結果は敗退です。」、鳳凰戦「…25期出場…直近の第43期前期はB1リーグで11位、結果は残留です。」、WRC リーグ「…1期出場…直近の第4期は予選で81位、結果は敗退です。」
+
+### 記録
+
+- CHAT-1123-AIC-54 のログ: 状態を「完了」、「判断が必要なこと」を「なし（回答: CHAT-1123-AIC-55 で AIC-44 のログを完了にした）」に直した（`## 報告` の2行だけ）
+- CHAT-1201-AIC-56 のログ: 状態の末尾に「 / 続き: CHAT-1202-AIC-57」
+- 持ち越しの一覧を、AIC-56 の「未確認の項目」から下の「未確認の項目」に全文で写した（こちらが正）
+- docs/notes/ask-worker.md: 「答えの事実を誰が書くか」の player の2行（「直近」と最強戦の1〜3桁の「N年度」を足した）、「運用の学び」に「### 2026-12-02（CHAT-1202-AIC-57）」
+- docs/decisions/operations.md に「## 2026-12-02（CHAT-1202-AIC-57）」
+- #654 にコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7333131700
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
+- 状態: 判断待ち
+- ブランチ: work/1202-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1202-AIC-57.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-aic
+- 確認用URL: なし（Worker はプレビューを持たない）
+- マージ: 済（782b0966c。記録の docs・ログは追いの push）
+- issue: #654（open。着手 https://github.com/retroeater/mj/issues/654#issuecomment-7332762328 、結果 https://github.com/retroeater/mj/issues/654#issuecomment-7333131700 ）
 - 判断が必要なこと:
+  - マージ後 16 分たっても Workers Builds の check-run が付かず、本番に入ったか確かめられないので、本番の3問（条件の「本番の3問で答えがデータと一致する」）をまだ聞いていない。2026-12-01 23:37 UTC 以後、cloudflare のどの push にも Workers Builds の check-run が付いていない（`## 経過`）。Cloudflare の画面（Workers & Pages → mj-ask → Deployments / Builds）で、782b0966c かそれより後のコミットが本番に出ているかを平野さんに見てもらい、出ていれば本番の3問を続きの指示で確かめる（外れたら revert）
 - 未確認の項目:
-- エラー:
+  - mj-ask の本番に 782b0966c が入ったか、と本番の3問（白鳥翔・二階堂亜樹・瀬戸熊直樹、pro/ の個別ページと同じ形。データの最初の文は `## 経過`）
+  - 持ち越しの一覧（週次の書き出しで実際に聞かれたら直す候補。2週続けて聞かれなければ一覧から外し、#654 にコメントで残す）: (a) context の大会と違う大会の期を聞かれたとき（例: WRC-R の context で「40期後期のリーグ」、2026-11-16。11/23〜29 は聞かれていない） (b) 名字だけの問いで、大会ごとに別の人の答えや候補が1つの答えに混ざる（例「清水」「太田」、2026-11-29） (c) 答えに内部の言葉「一覧」が出る（例「森下」の「得点269.7は一覧の中で最も高い値」、2026-11-23）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 782b0966）: https://github.com/retroeater/mj-logs/tree/main/guide/782b0966
+ガイド文書（この版を写した時点の最新、mj cae54ba9）: https://github.com/retroeater/mj-logs/tree/main/guide/cae54ba9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/782b0966.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d39eacad.md
