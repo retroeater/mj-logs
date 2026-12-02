@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-03 03:23 JST
+- 書き出した時刻: 2026-12-03 03:26 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 03:21 | push | work/1203-prp-yt | in_progress | #1652（46938988909） |  |
+| 2026-12-03 03:23 | push | work/1101-prp-pub | success | #1654（46939523359） | 1分10秒 |
+| 2026-12-03 03:23 | push | work/1101-prp-pub | success | #1653（46939450044） | 1分17秒 |
+| 2026-12-03 03:21 | push | work/1203-prp-yt | success | #1652（46938988909） | 1分10秒 |
 | 2026-12-03 03:20 | push | work/1101-prp-pub | success | #1651（46938828019） | 1分16秒 |
 | 2026-12-03 03:15 | push | work/1101-prp-pub | success | #1650（46937525635） | 1分07秒 |
-| 2026-12-03 03:07 | push | work/1101-prp-pub | success | #1649（46935699726） | 0分51秒 |
-| 2026-12-03 00:11 | push | work/1202-top | success | #1648（46911482156） | 0分59秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 03:25 | check_run | cloudflare | queued | #2169（46939914696） |  |
+| 2026-12-03 03:22 | check_run | cloudflare | success | #2168（46939221846） | 0分33秒 |
 | 2026-12-03 03:12 | check_run | cloudflare | skipped | #2167（46936799748） | 0分08秒 |
 | 2026-12-03 01:43 | check_run | cloudflare | skipped | #2166（46928108441） | 0分00秒 |
 | 2026-12-03 01:32 | check_run | cloudflare | skipped | #2165（46926390277） | 0分08秒 |
-| 2026-12-03 00:12 | check_run | cloudflare | skipped | #2164（46911819912） | 0分01秒 |
-| 2026-12-03 00:09 | check_run | cloudflare | skipped | #2163（46911141531） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -207,12 +207,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 03:20 | workflow_dispatch | work/1203-prp-yt | in_progress | #9（46938800379） |  |
+| 2026-12-03 03:20 | workflow_dispatch | work/1203-prp-yt | failure | #9（46938800379） | 2分34秒 |
 | 2026-12-01 08:59 | workflow_dispatch | cloudflare | success | #8（46541405752） | 3分48秒 |
 | 2026-11-16 10:42 | workflow_dispatch | cloudflare | failure | #7（43787848850） | 3分49秒 |
 | 2026-11-04 02:20 | workflow_dispatch | cloudflare | failure | #6（41683310617） | 23分52秒 |
 | 2026-10-27 20:49 | workflow_dispatch | cloudflare | success | #5（40499085851） | 9分40秒 |
 
+- #9 failure: ジョブ「report」 ステップ「取得の失敗を報告」
 - #7 failure: ジョブ「regenerate / regenerate」 ステップ「飛ばしたページを報告」
 - #6 failure: ジョブ「regenerate / regenerate」 ステップ「飛ばしたページを報告」
 
