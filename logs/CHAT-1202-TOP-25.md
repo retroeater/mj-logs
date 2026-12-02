@@ -128,6 +128,12 @@ Chat-Ref: CHAT-1202-TOP-25
 
 - ae0d2477e の check-run「Workers Builds: mj」は success。版ごとのプレビュー（URL は最終報告にだけ書く）の `/top/` で `mj-pro-thumb` に `data-fallback="data:...` が12個、`/assets/top.js` に `fallbackThumbs`、`/assets/top.css` に `src^="data:"` の規則がある（UA に mj-internal、curl）
 
+### 平野さんの判断（2026-12-03、TOP 系列のチャットで）と続き
+
+- 判断: (1) `git push origin work/1202-top:cloudflare` を許可する。push 直前に再 fetch して祖先を確かめ、1回だけ実行する。また拒否されたら止まる (2) 日付の切り替わりの生成物（pro/ の14ファイル・`workers/ask/data-schedule.json`）は入れたままマージしてよい (3) マージ後は本番の top/ を確かめ、#101 にコメントし、この判断を `docs/decisions/top.md` に足す
+- 再 fetch: origin/cloudflare は 70d9d2136 のまま（2026-12-02 09:10 UTC から進んでいない）。`git merge-base --is-ancestor origin/cloudflare HEAD` は真。取り込み直しは不要で、条件 (1)〜(4) の確かめは前のまま。増えた生成物は無い
+- `docs/decisions/top.md` に判断 (1)(2) を足した
+
 ## 報告
 
 - 状態: 中断（エラー）
@@ -147,12 +153,12 @@ Chat-Ref: CHAT-1202-TOP-25
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cceca667）: https://github.com/retroeater/mj-logs/tree/main/guide/cceca667
+ガイド文書（この版を写した時点の最新、mj 6a331465）: https://github.com/retroeater/mj-logs/tree/main/guide/6a331465
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cceca667/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/70d9d213.md
