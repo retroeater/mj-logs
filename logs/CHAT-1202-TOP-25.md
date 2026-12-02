@@ -134,21 +134,25 @@ Chat-Ref: CHAT-1202-TOP-25
 - 再 fetch: origin/cloudflare は 70d9d2136 のまま（2026-12-02 09:10 UTC から進んでいない）。`git merge-base --is-ancestor origin/cloudflare HEAD` は真。取り込み直しは不要で、条件 (1)〜(4) の確かめは前のまま。増えた生成物は無い
 - `docs/decisions/top.md` に判断 (1)(2) を足した
 
+### マージと本番の確かめ
+
+- `git push origin work/1202-top:cloudflare`（1回）: 70d9d2136..6a3314656。push 直前の再 fetch で origin/cloudflare は 70d9d2136、`git merge-base --is-ancestor origin/cloudflare HEAD` は真
+- 本番（UA に mj-internal、curl）: 16:27:27 UTC に `https://ryoei.pro/top/?v=<未使用の値>` の `mj-pro-thumb` 12個に `data-fallback="data:...`。`/assets/top.js` に `fallbackThumbs`、`/assets/top.css` に `src^="data:"` の規則
+- 確かめたのは本番の HTML・JS・CSS まで。ブラウザでの見え方は、マージ前のローカルの画面（`## 経過`「画面の確かめ」）だけで、本番のブラウザでは見ていない
+- #101 にマージと確かめのコメントを書き、着手中を解除した https://github.com/retroeater/mj/issues/101#issuecomment-7351978364 。pro/ の地のそろえ方（pro/ は常に地を付ける）は、このコメントで PRP 系列の判断として渡した
+
 ## 報告
 
-- 状態: 中断（エラー）
+- 状態: 完了
 - ブランチ: work/1202-top
-- ログ: https://github.com/retroeater/mj/blob/work/1202-top/docs/logs/CHAT-1202-TOP-25.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1202-TOP-25.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-top
 - 確認用URL: プレビューあり（URL は最終報告）。確認したページは top/。この版で見える印: 新着の番組のサムネイルが読めないとき、壊れた画像の印でなく灰色の角丸の枠
-- マージ: 未（cloudflare への push が権限判定で拒否された）
+- マージ: 済（6a3314656）
 - issue: #101
-- 判断が必要なこと:
-  - cloudflare へのマージの続け方。条件 (1)〜(4) は満たしている（`## 経過`「マージの条件の確かめ」）。平野さんが `git push origin work/1202-top:cloudflare` を許可する返答を貼れば、push 直前の再 fetch と祖先の確かめのうえで同じコマンドを1回だけ実行し、本番の top/ を確かめる
-  - 条件 (2) の差分に、(3) で除いた日付の切り替わりの生成物（pro/ の14ファイル・`workers/ask/data-schedule.json`）が入っている。生成し直しが日本時間の 12-03 に入ってから走ったため。コードの違いでないことは dry_run の比べで確かめた。このままマージしてよいか（続きの指示の時点で cloudflare が毎日の再生成で進んでいれば、取り込みで同じファイルが入れ替わる）
-  - top/ の枠の地は、読めるときの見た目を cloudflare と同じにするため、替えた後（`src` が `data:`）だけに付けた。pro/ の放送対局の行は常に付けている（読めたときの角丸の縁に灰色がわずかに透ける）。pro/ をそろえるかは PRP 系列の判断
-- 未確認の項目: 本番の `https://ryoei.pro/top/` の新着の番組の `<img>` に差し替え先が付いたこと（マージ後）
-- エラー: `git push origin work/1202-top:cloudflare` が Claude Code の権限判定（理由「Destructive or Unwanted Actions」）で拒否された
+- 判断が必要なこと: なし（pro/ の地のそろえ方は #101 のコメントで PRP 系列に渡した）
+- 未確認の項目: 本番のブラウザでの見え方（読めないときの灰色の枠）。マージ前のローカルの画面と本番の HTML・JS・CSS までは確かめた
+- エラー: なし
 
 <!-- guide-links -->
 ---
