@@ -60,15 +60,32 @@ Chat-Ref: CHAT-1202-SHO-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0: ログの「指示」欄の末尾が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致することを確かめた
+- 着手前の確認: `SHO` の重複なし（全ブランチのコミット・`docs/logs/` の履歴とも0件）。`work/1202-sho` はローカル・リモートとも無かったので `git checkout -b work/1202-sho origin/cloudflare`（14588035a）。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 手順1:
+  - #671 は open（ラベルなし）。ほかのセッションの着手中コメントなし（最後は CHAT-1202-MHT-01 の着手中と結果のコメントで、その作業は完了済み）
+  - `HOLDER_TITLES = {"houou": "鳳凰位"}` は113行、コメントは112行。`taikai_page_title()` 899行・`taikai_description()` 907行。前提のとおり
+  - シートを読む鍵（`SHEETS_READER_SA_KEY`）はコンテナに無い（docs/notes/cloud-sessions.md「鍵」）。slug・大会名は origin/cloudflare の生成済み `title/<slug>/index.html`（シートから生成）で確かめた: judan＝十段戦・oui＝王位戦・ranwa＝鸞和戦・tatsujin＝達人戦・housho＝鳳匠戦・shouryu＝昇龍戦。今回の再生成（シートの読み取り）の結果でも確かめる
+  - 同じ論点の open issue: 「称号」「HOLDER_TITLES」「十段位」で検索し、#671 のほかに無い
+  - 未マージの work/ ブランチ: `git diff --stat origin/cloudflare...<branch>` で `scripts/generate_title_pages.py`・`title/` の6大会・`docs/notes/title-pages.md`・`docs/decisions/seo-bing.md` を見た。当たるのは `origin/work/1101-prp-pub` だけで、`generate_title_pages.py` の `member_link()`・`member_holder()`・`period_body()`・`pages()`（期ページの決勝メンバーの行き先）と6大会の期ページ（`title/<slug>/<期>.html`）、`title-pages.md` の40行付近・109行付近。`HOLDER_TITLES`・2つの関数・大会ページ（index.html）・title-pages.md の31行は変えていない（同じファイルの別の箇所なので止まらない）
+  - #671 に着手中のコメント（https://github.com/retroeater/mj/issues/671#issuecomment-7340271432 ）。CLAUDE.md の順（コードを触る前）より後、コードの編集の後に書いた（順の取り違え）
+- 手順2:
+  - `HOLDER_TITLES` に6大会を足し、コメントを「簡略化: 称号が大会名と別の語の大会だけ(2026-12-02 の決定、#671)」に直した
+  - テスト: 変更後に `test_descriptions.py` の2件が落ちた（王位戦〈slug oui〉を「称号の無い大会」の例にしていた）。今回の変更で落ちると分かっているものなので直した: `test_taikai_span_and_holder` の見込みを王位の形に、`test_holder_title_only_for_houou` を `test_holder_title_only_for_listed` に改め、王位戦を称号ありの例に、女流桜花（ouka）を称号なしの例に足した。全件 OK（2441件）
+  - 文書: `docs/notes/title-pages.md` の31行を7大会に書き換え。`docs/decisions/seo-bing.md` は、docs/decisions/README.md の規則（前の決定を消さずに「→ 置き換え」を付ける）を指示文の「未実装の行を置き換え」より優先し、前の行の末尾に「→ 置き換え: 2026-12-02（CHAT-1202-SHO-01）」を付け、末尾に今回の決定の節を足した。ほかに `HOLDER_TITLES` に触れる文書は無い（`docs/notes/site-findings.md` の「鳳凰位 歴代」は過去の観測の記録なので変えない）
+  - 比べ方: `regenerate-page.yml` を作業ブランチで手動実行（target_page `title_pages`・dry_run 真・compare_ref `origin/cloudflare`）。同じジョブの中で同じシートの読み取りから新旧のコードで生成し、中身の違うファイルの名前と行数を見る。続けて dry_run 偽で作業ブランチへ生成物をコミットさせ、6ページの行の中身を origin/cloudflare と比べる
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 14588035）: https://github.com/retroeater/mj-logs/tree/main/guide/14588035
+ガイド文書（この版を写した時点の最新、mj fab7dfd7）: https://github.com/retroeater/mj-logs/tree/main/guide/fab7dfd7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/14588035/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fab7dfd7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/14588035.md
