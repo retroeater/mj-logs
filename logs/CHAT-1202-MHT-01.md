@@ -65,15 +65,23 @@ Chat-Ref: CHAT-1202-MHT-01
 - 識別子の確認: `CHAT-[0-9]{4}-MHT-` のコミット・ログはどちらも0件（重複なし）。work/1202-mht はローカル・リモートとも無く、origin/cloudflare（07f2fb391）から作った
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
 - 0. 指示欄の末尾は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
+- 手順1: #671 の題は指示文どおり、state は open。最後のコメントは 2026-11-06（CHAT-1106-MFQ-06 の結果）で、直近7日に同じ趣旨のコメント・他セッションの着手中コメントは無い
+- 前提: origin/cloudflare の `scripts/generate_title_pages.py` 113行が `HOLDER_TITLES = {"houou": "鳳凰位"}`、112行に「簡略化:」のコメント。一致
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で、`git diff origin/cloudflare...<branch> -- scripts/generate_title_pages.py` に `HOLDER_TITLES` を含むものは無い
+- 手順2: query-page.csv の10行は指示文の値とすべて一致（食い違いなし）。比べる値は title-effect.md (2) の 11-01 の行（「鳳凰位 歴代」→ houou/ranking/total/ 0・115・8.13、title/houou/ には着地なし）
+- 大会の一覧: 大会はシート「大会」から読むため、origin/cloudflare の生成済み `title/<slug>/index.html` の `<title>` から slug・大会名を取った（21件）。HOLDER_TITLES に入っているのは houou だけ
+- クエリの集計: 「歴代」と大会名・略称・称号らしい語を含むクエリを大会ごとに集めた（スクリプトは scratchpad、使い捨て）。称号（「◯◯位」）＋歴代は鳳凰位と十段位（「十段位 歴代」「麻雀 十段位 歴代」→ title/judan/ 0/11）だけ。大会名＋歴代は王位戦・女流桜花・プロクイーン・麻雀日本シリーズ・世界麻雀にあり、#671 の表の参考列に入れた。「理麗麻雀 歴代 優勝 者」は大会名でないため除いた
+- 手順3: #671 に着手中（https://github.com/retroeater/mj/issues/671#issuecomment-7332848547 ）と本文（https://github.com/retroeater/mj/issues/671#issuecomment-7332848844 ）をコメントした
+- 決定を docs/decisions/seo-bing.md に足した（#671 の決定がある分野）
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1202-mht
-- ログ: https://github.com/retroeater/mj/blob/work/1202-mht/docs/logs/CHAT-1202-MHT-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1202-MHT-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-mht
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（0547abf85、ドキュメントのみ）
 - issue: #671
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -82,12 +90,12 @@ Chat-Ref: CHAT-1202-MHT-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 782b0966）: https://github.com/retroeater/mj-logs/tree/main/guide/782b0966
+ガイド文書（この版を写した時点の最新、mj d39eacad）: https://github.com/retroeater/mj-logs/tree/main/guide/d39eacad
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/782b0966/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/782b0966.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d39eacad/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d39eacad.md
