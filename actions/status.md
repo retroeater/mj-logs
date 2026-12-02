@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-03 04:41 JST
+- 書き出した時刻: 2026-12-03 04:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 04:40 | push | work/1101-prp-pub | in_progress | #1664（46954531202） |  |
+| 2026-12-03 04:43 | push | work/1101-prp-pub | in_progress | #1665（46955271015） |  |
+| 2026-12-03 04:40 | push | work/1101-prp-pub | success | #1664（46954531202） | 1分10秒 |
 | 2026-12-03 04:30 | push | work/1101-prp-pub | success | #1663（46952604300） | 1分13秒 |
 | 2026-12-03 04:29 | push | work/1101-prp-pub | success | #1662（46952481275） | 1分12秒 |
 | 2026-12-03 04:25 | push | work/1101-prp-pub | success | #1661（46951769191） | 1分13秒 |
-| 2026-12-03 04:17 | push | work/1101-prp-pub | success | #1660（46950096411） | 1分10秒 |
 
 ## check-build-failure.yml
 
@@ -48,7 +48,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 04:40 | check_run | cloudflare | in_progress | #2181（46954707149） |  |
+| 2026-12-03 04:40 | check_run | cloudflare | success | #2181（46954707149） | 0分16秒 |
 | 2026-12-03 04:30 | check_run | cloudflare | success | #2180（46952672861） | 0分12秒 |
 | 2026-12-03 04:27 | check_run | cloudflare | success | #2179（46952075485） | 0分12秒 |
 | 2026-12-03 04:26 | check_run | cloudflare | success | #2178（46951913145） | 0分18秒 |
@@ -224,7 +224,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 04:40 | workflow_dispatch | work/1101-prp-pub | in_progress | #1036（46954563100） |  |
+| 2026-12-03 04:40 | workflow_dispatch | work/1101-prp-pub | success | #1036（46954563100） | 1分38秒 |
 | 2026-12-03 04:26 | workflow_dispatch | work/1101-prp-pub | success | #1035（46951899784） | 1分38秒 |
 | 2026-12-03 04:20 | workflow_dispatch | work/1101-prp-pub | success | #1034（46950610720） | 3分10秒 |
 | 2026-12-03 04:15 | workflow_dispatch | work/1101-prp-pub | cancelled | #1033（46949618590） | 0分31秒 |
