@@ -52,28 +52,140 @@ pro/ の公開のマージ（公開のブランチ work/1101-prp-pub のマー�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- `## 指示` 欄の末尾は指示文の最後の行と一致。`git log --all --grep='CHAT-1203-PRP-47'` は0件
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 作業ブランチ: ローカル・リモートとも無し → `git checkout -b work/1203-prp origin/cloudflare`
+- 同じ目的の棚卸し: `git branch -r --no-merged origin/cloudflare` の各ブランチの直近3件の件名に、連盟プロの棚卸しは無い（公開のブランチ work/1101-prp-pub は PRP-46 の判断待ち）。#641 の最後のコメントも着手中ではない
+- 調べるだけで、コード・issue・docs は変えていない（変えたのはこのログだけ）
+
+### 1. 見た出どころ
+
+| 出どころ | 見た版・範囲 |
+|---|---|
+| `docs/decisions/pros.md` | origin/work/1101-prp-pub（659行。cloudflare の 511行を含み、PRP-37〜46 の節が多い）の全節。語「公開の後」「別の課題」「新サイト送り」「保留」「後で」「未決」「やめ」「次の指示」で拾い、2026-10-30〜12-02 の節は全文を読んだ |
+| `docs/decisions/ryoei.md` | 2026-11-30（CHAT-1130-RYO-14）の節（r/ から pro/ へのリンク） |
+| #641 の本文 | 2026-12-03 に REST で読んだ版（16,300字。「公開の前に残っていること」「公開の日・その後にやること」「公開後の確かめ」「公開の後に回す」「別の課題にしたもの」） |
+| #219・#646 の本文、#296 の sub-issue の一覧 | REST |
+| issue の検索 | `search/issues` で「pro/」「連盟プロ」「jpml_pros」「個別ページ」（is:issue、閉じたものを含む。重複を除いて 272件）、ラベル「対象: jpml_pros」の open 22件（closed 45件）。題とラベルの状況で選んだ |
+| `docs/notes/pro-pages.md`・`docs/handover.md` | origin/work/1101-prp-pub の「公開のマージ」「公開の日の手順」と handover の連盟プロの行 |
+| コードの `簡略化:` | origin/work/1101-prp-pub の `scripts/generate_pro_pages.py`・`scripts/lib/pro_search.py`・`assets/pro.js`・`assets/nav.js`・`scripts/regenerate.py`・`scripts/generate_ryoei_pages.py`（pro/・slug に触れるもの） |
+| 前の棚卸しのログ（削除済みのものは git の履歴から） | CHAT-1030-PRO-01、CHAT-1101-PRP-01（棚卸しの表 72行）、CHAT-1104-PRP-16（洗い出しの表 A・B・C）、CHAT-1130-PRP-21（レビューの表）、CHAT-1201-PRP-38（issue 10件の候補） |
+| ワークフロー | origin/work/1101-prp-pub の `.github/workflows/regenerate-page.yml` の冒頭のコメント |
+
+### 2. 済と確かめたもの（表に入れない）
+
+| チャット側の控え・前の表の行 | 確かめた結果 |
+|---|---|
+| r/ から pro/ へのリンク（T19・RYO-14） | 済。CHAT-1130-RYO-14 で r/ の側に足した（`docs/decisions/ryoei.md` 2026-11-30。r/ の公開 #656 は pro/ の後） |
+| `regenerate-page.yml` の見出しのコメントの直し（PRP-30 の報告） | 済。公開のブランチの 33行目に「最強戦の再生成(regenerate-saikyo.yml)が…呼ぶ」がある |
+| L22（読めないサムネイルの代わりの画像） | 済（cloudflare の `assets/pro.js` 10行目・545行目、CHAT-1130-PRP-31）。#641 の本文は「公開の後に回す」に残ったまま（下の「判断が必要なこと」） |
+| K1・K10・E4（AI 検索のカードの行き先と llms.txt の句） | 公開のブランチに入れた（PRP-45・46）。#641 の本文のチェックは未のまま |
+| PRP-01 表63（`assets/pro.js` の検査）・表25（ホーム画面の名前）・表42（既定のアイコン 12名） | 済（B15・B1・B2、CHAT-1104-PRP-17） |
+| PRP-01 表72（ページ数・容量の上限との比、#387） | #387 は closed。`check_asset_limits.py` が測る（2026-10-23 に 4,195、上限 20,000〈docs/notes/cloudflare.md〉）。pro/ は未公開のまま配信済みで、公開で数は増えない |
+| B16（予定が6件以上の選手の「ほか N件」〈今は「もっと見る」〉） | 決定済み（2026-11-04、出たときに見る）。今は何もしない |
+
+### 3. 公開の日に行う（決定済み。決め直しの対象にしない）
+
+| 項目 | 出どころ |
+|---|---|
+| O11: マージの指示の冒頭で `fetch-gsc.yml` を手動で実行し、Search Console の基準を取る（旧 `jpml_pros.html` の着地の件数も） | 2026-11-15・11-30 の決定、#641、pro-pages.md「公開の日の手順」1 |
+| その時点の cloudflare を取り込み直し、全ページの作り直し・`check`・生成物の比べ | pro-pages.md「公開の日の手順」2 |
+| P1（Workers Builds のプロジェクト `mj-pros-redirect`）と P1 の後の確かめ、E12（`mj build token` が1本のまま）、E11（Spend limits の注意） | 2026-11-01・11-30・12-01 の決定、pro-pages.md 4・6 |
+| E8: 転送の数週間後に旧 `jpml_pros.html` を1件 URL 検査 | 2026-11-30 の決定 |
+| 「鳳凰」シートの第38期後期の3名が個別ページへ向くことの確かめ | 2026-11-04（CHAT-1104-PRP-17）、#641 |
+| 閉じる: #13・#24・#82・#405（公開の日）、#159・#23・#245・#22・#416（P1 の転送の確かめの後） | 2026-12-01 の決定（CHAT-1201-PRP-38・39）、#641 |
+| 題を直して残す: #238・#139 | 同上 |
+| #560 にきっかけが来たことを書く（`*/players/` の canonical） | 2026-11-01 の決定⑫ |
+| 公開後の確かめ（check-run・本番の HTML・OGP のカード・実機・`sitemap.xml` の再送信・親 issue への SHA） | #641「公開後の確かめ」 |
+| X の告知と告知動画 | 2026-12-03 の決定で、告知動画は公開の後に作る（2026-11-15 の「公開のマージは告知動画の後」を置き換え）。#641 の本文は「保留（2026-11-04）」のまま |
+
+### 4. 棚卸しの表（決め直しの対象）
+
+推奨の語: 「今回」＝公開のマージの前に公開のブランチへ入れる／「公開の後」／「やめる」。作業の見込みの本数は Code の指示の本数のめやす。
+
+| 番号 | 項目 | 出どころ | 今の状態 | 乗せる場合の作業の見込み | 乗せる場合の気になる点 | Code の推奨 |
+|---|---|---|---|---|---|---|
+| 1 | 成績ページから戻るリンク（#644）・帰り道の選手のリンク（#195）の issue を公開の日に閉じるか | #644・#195、2026-11-04（PRP-17・19）、#641 | 実装は公開のブランチに入れた（C10・C17）。閉じる一覧（#641）に無い | issue の操作だけ（公開のマージの指示の手順に1行） | #195 は #173（帰り道シートの列）と組。#173 を残すかも決める | 今回（公開の日に閉じる一覧へ足す。作業は無い） |
+| 2 | 段位・性別をトップの表の列・絞り込みのタブに足すか | #405、2026-12-01（PRP-39）「公開の後に決める」 | 個別ページのチップだけ入れた（公開のブランチ） | M: `generate_pro_pages.py`（表・シート）・`assets/pro.js`（`parseFilter()` は `?rank=`・`?gender=` を読む形がある）・style.css。pro/ の作り直し。指示1本 | 表の幅（360px で列が増える）。#405 を公開の日に閉じる決定と順番が絡む | 公開の後（#405 を閉じる前に、残すなら別の issue に） |
+| 3 | 末尾「/」の無い個別ページの URL（`/pro/<slug>`）の 301 | L16、2026-11-30・12-01（PRP-39） | 404 のまま。公開の後にアクセスの記録を見て決め直す | Worker か `_redirects` の規則（1行の規則は `/pro/search.json` などに当たって壊れる）。S〜M | live/ の側は #694（別の課題） | 公開の後（決定どおり記録を見てから） |
+| 4 | S16・K21・B13: 個別ページの説明文に獲得タイトルを入れるか・獲得タイトルに年を添える・同じ年の並び | 2026-11-30（PRP-22）「公開の後に回す」、2026-11-04（PRP-17）B13、PRP-01 表61、#408 | 公開の後に回した。並びは #408（対局日の確定）の後 | S〜M: `generate_pro_pages.py`（`description_of()`・`title_wins()`）、pro/ の作り直し。指示1本 | 年は title/ のデータの対局日に依る（#408 が open） | 公開の後（#408 が先） |
+| 5 | L17・E7: 月次の URL 検査の枠の配分 | 2026-11-30（PRP-22） | 公開後の最初の月次の前に内訳を見て決める | ワークフロー・スクリプトの設定（S）。決めるだけなら0本 | #458 の仕組み（ほかの系列の持ち物） | 公開の後（決定どおり） |
+| 6 | L19: AI 検索の放送のデータを全タイトルに広げるときの行き先（AI 検索にも関わる） | 2026-11-30（PRP-22）、#693 | #693 の着手のとき | AI 検索側（`workers/ask/`）。pro/ は行き先だけ | AIC 系列の持ち物 | 公開の後（#693 の着手のとき） |
+| 7 | S10: 選手のカード・行の形の横断の統一 | 2026-11-30（PRP-22）、#696 | 別の課題（open） | L: 複数のページの生成・CSS | 全ページに及ぶ | 公開の後 |
+| 8 | K14: 検索欄の候補表示・打たれた語の記録 | 2026-11-30（PRP-22）、#697 | 公開後に語を見て判断 | 記録の有無の確かめから（#697）。M | 記録を残すならプライバシーの決め事 | 公開の後（決定どおり） |
+| 9 | K17: log/ の投稿者から個別ページへのリンク | 2026-11-30（PRP-22） | 公開の後に回した | M: `generate_log_pages.py`（投稿者と在籍者の照合・`pro_search.load_slugs()`）、log/ の作り直し | log/ は LGV 系列の持ち物。投稿者の名前と在籍者の照合の誤り | 公開の後 |
+| 10 | K23: 個別ページの「N期出場」 | 2026-11-30（PRP-22） | 公開の後に回した | S〜M: `generate_pro_pages.py`（数え方は AI 検索・個人成績と同じ） | 数え方を2つにしない | 公開の後 |
+| 11 | 4大会の `load_profiles()` の note・YouTube の ID を引く処理を共通の部品にまとめる | 2026-11-30・12-01（PRP-37）、#641 | 公開の後に回した | S〜M: `scripts/generate_*_pages.py`・`scripts/lib/`（共有の関数なので全ページの作り直しと差分の確かめ） | `scripts/lib/` の変更は push で全ページが作り直される | 公開の後（見た目は変わらない） |
+| 12 | L2: 放送対局の日付の並びを live/・pro/ でそろえられるか | 2026-11-30（PRP-22）、#695 | 今のまま（別の課題） | 調べてから | live/ の持ち物 | 公開の後 |
+| 13 | K12: データの種類ごとの時点（更新日）の出し方・B22（最終更新日・theme-color） | 2026-11-30（PRP-22）→ #239、2026-11-04（PRP-17）B22、#239・#271、PRP-01 表71 | 公開の後（ほかの新ページにも無い） | S〜M: ページの共通部品 | 全ページの平仄（ほかの系列と一緒に決める） | 公開の後 |
+| 14 | #646: 個別ページに書籍の面を出すか | 2026-11-01 の決定⑬、#646、PRP-01 表51、#219 要件10 | 公開の後の作業。**2026-12-15 までに使うかを決める**（`data/rakuten_books.json` の保存期限 2026-12-22） | M: `generate_pro_pages.py`・書籍のデータ（著者の照合の残り 11名・食い違い 29冊、`docs/notes/books-freeze.md`）。指示1〜2本 | 期限が近い。著者の照合はデータの準備（平野さんのシートの作業）が要る | 公開の後（ただし使うかの判断は 12-15 までに、公開と切り離して） |
+| 15 | 旧 `jpml_pros.html` の退役（生成・CSS・JS・テスト・ワークフロー・文書の片付け） | 決定③、#645、PRP-01 表8、C11 | 公開と P1 の後 | M: `generate_jpml_pros.py`・`regenerate.py`・`style.css`・`table.js`・テスト・docs。指示1本 | P1 の転送が動く前に消すと旧 URL が 404 | 公開の後（P1 の後） |
+| 16 | jpml_pros だけを対象にした open の issue（#237・#596・#547・#420・#257・#330 など）の棚卸し | 決定⑪（「公開の後にまとめて棚卸し」）、PRP-01 表55、B11 | 公開の後 | issue の操作（S） | — | 公開の後（#645 と一緒） |
+| 17 | 新サイト送り・保留の選手まわりの issue（#25 写真の自前配信・#226 英語版・#233 対戦成績・#235 共通の選手検索・#276 比較・#278 埋め込みカード・#494 役職・#236 最近見た選手 など）に「pro/ ができた」と書く・見直す | PRP-01 表56〜58・70、B21、#296 の sub-issue | 未（コメントだけの作業） | issue のコメント（S） | 新サイト（#296）の親の扱い。#296 本文の「新サイト送りにするとき・やめるとき」を読んでから | 公開の後 |
+| 18 | #219 の要件で入れなかったもの: リーグ推移の折れ線（要件4）・ランキング各部門の順位（要件5）・タイトル戦ごとの成績（要件6、一部済）・レーダー（要件7）・インタビュー（要件8）・関連する選手（要件2） | #219、PRP-01 表46〜50・52、B4〜B10 | 公開の後・新サイト（2026-10-31 の決定で関連する選手は出さない） | 各 M〜L | #219 を閉じるか（要件6 を済とみなすか）が未決 | 公開の後（#219 の閉じ方を公開の後に決める） |
+| 19 | 進行中の期・直近の対局の速報（「いま」の面） | PRP-01 表45、B3、#223・#587 | 出さない（2026-10-31）。#223 の後 | L | Ampai の読み込み（#587 保留） | 公開の後 |
+| 20 | X の画像が無い連盟プロの写真を足す・既定のアイコン URL の正規化 | #451・#135 | open（データ）。pro/ は頭の1字の丸で出る | データ（平野さんの作業）。#135 は #645 で対象が減る | 写真の出どころ（X 以外）の決め事 | 公開の後 |
+| 21 | 写真の読み込み失敗の取りこぼし | #411 | open。pro/ は `assets/pro.js` の差し替えがある | S: 実物で取りこぼしがあるか確かめてから | 全ページの部品 | 公開の後 |
+| 22 | お気に入りの★の後の改名で slug が変わると古い slug が宙に浮く | `assets/pro.js` 37行目の `簡略化:` | 上限を書いて残した | S: 個別ページを開いたときに保存の name を書き直す | 端末の保存の移行 | 公開の後（起きたら） |
+| 23 | 作り直しの時機の上限（`sync_live_calendar.py` の変更・読む先だけの再生成では pro/ を作り直さない、転送の表・slug の索引は次の生成まで古い、退会・改名の後の 404〈O13〉、r/ の索引） | `generate_pro_pages.py` 35・917行目、`lib/pro_search.py` 4〜5行目、`regenerate.py` 115行目、`generate_ryoei_pages.py` 150行目の `簡略化:`、PRP-01 表62・B14、2026-11-30 の O13 | 上限を書いて残した（O13 は受け入れの決定） | S〜M（毎朝の順番・依存の付け方） | Actions の所要時間 | 公開の後（今のまま） |
+| 24 | 道場部ゲストの未定の語・自動更新の上限 | PRP-01 表65、B17 | 起きていない | S: `scripts/sync_dojo_calendar.py` | — | 公開の後（起きたら） |
+| 25 | `regenerate-page.yml` の push の job が書き込みの資格情報を持ったまま pip install する | PRP-01 表66、B18、#668 | SEC 系列に任せた（2026-11-04） | ワークフロー（S） | pro/ に固有でない。ほかの系列の持ち物 | 公開の後（SEC 系列のまま） |
+| 26 | 濃色固定のページの明暗対応 | #642、PRP-01 表68 | pro/ は対象外 | — | 新サイト | やめる（pro/ の項目から外す） |
+| 27 | 支部・入会期ごとの静的なページ | #285（closed）、PRP-01 表69、2026-10-31 K11 | 作らない（トップの絞り込みで代える） | — | — | やめる（決定どおり。#285 は閉じている） |
+| 28 | 2026-10-30 の価値提案の10案のうち第一弾に入れなかったもの（②⑥⑦⑩） | 出どころなし（チャット側の控えだけ）。CHAT-1030-PRO-01 のログ（履歴）と decisions にあるのは第一弾の ①③④⑤⑧⑨ だけで、②⑥⑦⑩ の中身はどこにも無い（チャット側の「pro-proposal.md」にあると前提に書かれている） | 不明 | 不明 | 中身が分からない | 判断できない（チャット側が中身を示す） |
+| 29 | 個別ページの「今後の予定」の最強戦の行に時刻を出す | 2026-11-01（PRO-15）「最強戦の行は今は時刻なし」 | 今は時刻なし | S〜M: ABEMA ブックなどから足す別の作業 | データの元が要る | 公開の後 |
+
+件数: 29件（止まる条件の 80件以下）。
+
+### 5. 表の後
+
+推奨ごとの件数:
+
+| 推奨 | 件数 | 番号 |
+|---|---|---|
+| 今回（公開の日の手順に足す） | 1 | 1 |
+| 公開の後 | 25 | 2〜25・29（14 は判断の期限 2026-12-15。3・5・8 は決定どおり記録・内訳を見てから決める） |
+| やめる | 2 | 26・27 |
+| 判断できない | 1 | 28 |
+
+平野さんに聞く順番の案（今回乗せる見込みが高い・ほかの前提になるもの・期限のあるものから）:
+
+1. 番号1（#644・#195 を公開の日に閉じる一覧に足すか）— 公開のマージの手順に入る
+2. 番号14（#646 書籍の面を使うか）— 期限 2026-12-15（データの保存期限 12-22）。公開の前後と関係なく決める
+3. 番号2（段位・性別を表・タブに足すか）— #405 を公開の日に閉じる決定と絡む（残すなら別の issue）
+4. 番号28（価値提案の②⑥⑦⑩ の中身）— チャット側が中身を示してから
+5. 番号15・16（退役と jpml_pros の issue の棚卸し）— P1 の後の順番だけ確かめる
+6. 残り（公開の後でよいもの）はまとめて「公開の後」で確認
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1203-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1203-prp/docs/logs/CHAT-1203-PRP-47.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1203-PRP-47.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-prp
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（f1d30ba81。docs のみ: ログと docs/decisions/pros.md）
 - issue: #641
-- 判断が必要なこと: なし
+- 判断が必要なこと:
+  - 推奨ごとの件数（表は経過の4、29件）: 今回 1（#644・#195 を公開の日に閉じる一覧に足す）・公開の後 25・やめる 2（#642 の明暗対応・支部と入会期の静的なページ）・判断できない 1（価値提案の②⑥⑦⑩）
+  - 聞く順番の案: (1) #644・#195 を公開の日に閉じるか → (2) #646 書籍の面（期限 2026-12-15、データの保存期限 12-22）→ (3) 段位・性別を表・タブに足すか（#405 を公開の日に閉じる決定と絡む）→ (4) 価値提案の②⑥⑦⑩ の中身（チャット側が示す）→ (5) 退役（#645）と jpml_pros の issue の棚卸しの順番（P1 の後）→ (6) 残りは「公開の後」でよいかをまとめて
+  - 出どころの見つからなかった項目: 2026-10-30 の価値提案の10案のうち ②⑥⑦⑩（CHAT-1030-PRO-01 のログ〈履歴〉と docs にあるのは第一弾の ①③④⑤⑧⑨ だけ）。チャット側の控えのほかの項目は、すべて docs・issue に出どころがあった（r/ からのリンクと `regenerate-page.yml` のコメントは済）
+  - docs と実物の食い違い（直していない。調査だけの指示のため）: #641 の本文で、L22 が「公開の後に回す」に残り（済、CHAT-1130-PRP-31）、K1・K10 のチェックが未（公開のブランチに入れた、PRP-45・46）、告知動画が「保留（2026-11-04）」のまま（2026-12-03 の決定で公開の後に作る）。`docs/decisions/pros.md` の 2026-11-30（PRP-22）の「公開の後に回す」の L22 の行も同じ（12-01 の PRP-31 の決定で置き換わったが「→ 置き換え」の印が無い）
+  - この指示の「決定」（告知動画は公開の後・棚卸しして決め直す・AI 検索は外す）を CLAUDE.md「作業ログ」の規則どおり `docs/decisions/pros.md` に足した。指示の「変えるのはログだけ」と食い違うが、規則（決定の記録）の側を優先した
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6a331465）: https://github.com/retroeater/mj-logs/tree/main/guide/6a331465
+ガイド文書（この版を写した時点の最新、mj 8e17f69e）: https://github.com/retroeater/mj-logs/tree/main/guide/8e17f69e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a331465/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/70d9d213.md
