@@ -50,15 +50,79 @@ Chat-Ref: CHAT-1202-MCK-49
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾が指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致することを確かめた
+- 同じ Chat-Ref のコミット: `git log --all --grep=CHAT-1202-MCK-49` は0件。`XXX` の重複は対象外。0章ゲートは実装を含まないため対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: work/1202-mck はローカル・リモートとも無く、`git checkout -b work/1202-mck origin/cloudflare` で作った
+- #304 は Open。12-01 02:00 UTC 以降のコメントは MCK-48 の追記（02:54 UTC）だけで、ほかのセッションの着手中は無い
+- 未マージの work/ ブランチで docs/decisions/ を変えているのは origin/work/1115-rsc-autowrite（docs/decisions/automation.md に 9行）だけ。この指示で追記するのは operations.md なので当たらない
+- コードを変えない指示なので、サブエージェントのレビューは対象外
+
+### 1. 直す前の (13) と前提の確かめ
+
+直す前の #304 の本文 (13) の全文:
+
+> - [ ] (13) Cloudflare の Billing で Workers Paid の使用量を見る: Workers Builds のビルド分（月 6,000 分）・Workers のリクエスト・D1（読み 月 250 億・書き 月 5,000 万）。枠の 8 割を超えた項目があれば #298 にコメントする
+>   - 直近のビルド1回の所要時間（Workers & Pages → mj → Deployments）を控え、前月より大きく伸びていれば #298 にコメントする
+>     - 使用量だけでは伸びに気づくのが遅れるため（2026-10 はビルドの回数がほぼ同じまま、1回が 33 秒〈09-29〉から 3〜4 分〈10-21〉に伸び、Free の枠〈月 3,000 分〉を使い切りかけた）
+>   - 超過は課金になる（Builds は1分 $0.005）。6,000 分に迫ったら、ビルドを減らす案（`mj-ask`・`mj-scheduler` のプレビューのビルドを止める、watch paths を直す）を検討する（2026-10-21 の決定、`docs/decisions/cloudflare.md`）
+>   - Observability（Workers Logs を含む）: 2026-12-01 から件数でなく取り込み量（GB）・保存量（GB-月）で数え、Workers Paid とは別の契約になる。Observability だけ Free にする（Workers Paid は続ける）
+>     - Billing → Subscriptions で、Observability が Free のままか（有料の契約が付いていたら #298 にコメントし、平野さんが解約する）
+>     - Observability の取り込み量（Free の枠は1日 0.5GB・保存7日。超えた日は取り込みが止まるだけで課金はない）。枠に迫る日があれば #298 にコメントする
+>     - 出典: docs/notes/cloudflare.md「ビルド時間の見積もり」・docs/decisions/cloudflare.md「2026-11-02（CHAT-1102-OBS-01）」
+>     - 2026-12 の回は切り替えの当日。解約の確認は 12/2 の【R#298】（OBS）が行うので、月次では Subscriptions の状態を読むだけにし、解約の確認・手続きはしない（この行は 2026-12 の回の後に消してよい）
+>   - Billing → Spend limits で、Workers の行が $20 の上限（Block usage）のままか。外れていたら平野さんが戻す。上限に達していたら docs/notes/cloudflare.md「Workers の Spend limits」の再開の手順（2026-11-19・20 の決定、docs/decisions/cloudflare.md）
+>   - 2026-10-21 に Workers Paid へ切り替えた（この issue のコメント CHAT-1021-WKP-01）
+
+- Observability の行・「2026-12 の回の後に消してよい」の行・ビルド1回の所要時間の行は、前提のとおりにあった
+- docs/decisions/cloudflare.md「2026-12-02（CHAT-1102-OBS-02）」: 「Cloudflare Observability は画面から解約できないため、有料（Paid）の枠のまま使う。Workers Paid は続ける（… CHAT-1102-OBS-01 の「… Free プランにする」を置き換える）」。決定と食い違いなし
+- 枠の値は docs/notes/cloudflare.md の Observability の表（Paid: 取り込み「課金の期間あたり 50GB。超過は $0.25/GB」、保存「10GB-月。超過は $0.10/GB-月」）から取った
+
+### 2. 直した後の (13)
+
+PATCH の後に本文を読み直し、送った本文と一致することを確かめた（末尾の空行の違いだけ）。直した後の (13) の全文:
+
+> - [ ] (13) Cloudflare の Billing で Workers Paid の使用量を見る: Workers Builds のビルド分（月 6,000 分）・Workers のリクエスト・D1（読み 月 250 億・書き 月 5,000 万）。枠の 8 割を超えた項目があれば #298 にコメントする
+>   - 直近のビルド1回の所要時間（Workers & Pages → mj → Deployments）を控え、当月の中央値が前月の中央値の3倍を超えるか、1回でも3分を超えたら #298 にコメントする（2026-12-01 の決定。基準: 11月 約30秒〈25〜38秒〉、12月 本番18回 最短23秒・中央値36秒・最長71秒）
+>     - 使用量だけでは伸びに気づくのが遅れるため（2026-10 はビルドの回数がほぼ同じまま、1回が 33 秒〈09-29〉から 3〜4 分〈10-21〉に伸び、Free の枠〈月 3,000 分〉を使い切りかけた）
+>   - 超過は課金になる（Builds は1分 $0.005）。6,000 分に迫ったら、ビルドを減らす案（`mj-ask`・`mj-scheduler` のプレビューのビルドを止める、watch paths を直す）を検討する（2026-10-21 の決定、`docs/decisions/cloudflare.md`）
+>   - Observability（Workers Logs を含む）: 2026-12-01 から件数でなく取り込み量（GB）・保存量（GB-月）で数え、Workers Paid とは別の契約になる。画面から解約できないため有料（Paid）の枠のまま使う（Workers Paid は続ける。2026-12-02 の決定）。Paid の枠は課金の期間あたり取り込み 50 GB・保存 10 GB-月で、超過は止まらずに課金される
+>     - Observability → Usage で、その請求期間の取り込み量（GB）と Included 50 GB に対する割合、Billable が 0 かを毎月記録する。Billable が 0 でなければ #298 にコメントする
+>     - 出典: docs/notes/cloudflare.md「ビルド時間の見積もり」・docs/decisions/cloudflare.md「2026-12-02（CHAT-1102-OBS-02）」
+>   - Billing → Spend limits で、Workers の行が $20 の上限（Block usage）のままか。外れていたら平野さんが戻す。上限に達していたら docs/notes/cloudflare.md「Workers の Spend limits」の再開の手順（2026-11-19・20 の決定、docs/decisions/cloudflare.md）
+>   - 2026-10-21 に Workers Paid へ切り替えた（この issue のコメント CHAT-1021-WKP-01）
+
+- #304 へのコメント: https://github.com/retroeater/mj/issues/304#issuecomment-7333904738
+
+### 3. 決定の記録
+
+- docs/decisions/operations.md に「2026-12-02（CHAT-1202-MCK-49）」を足した（#304 の月次の決定はこれまで operations.md に置いている。Observability を有料の枠のまま使う決定そのものは cloudflare.md の OBS-02 で、参照だけ書いた）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1202-mck
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1202-MCK-49.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1202-mck
+- 確認用URL: なし
+- マージ: 済（5b8d81c88。cloudflare へ fast-forward）
+- issue: #304（本文 (13) を直し、コメント https://github.com/retroeater/mj/issues/304#issuecomment-7333904738 ）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cae54ba9）: https://github.com/retroeater/mj-logs/tree/main/guide/cae54ba9
+ガイド文書（この版を写した時点の最新、mj f41d9a3d）: https://github.com/retroeater/mj-logs/tree/main/guide/f41d9a3d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cae54ba9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41d9a3d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41d9a3d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41d9a3d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41d9a3d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41d9a3d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41d9a3d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4bcd95a0.md
