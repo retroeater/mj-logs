@@ -96,6 +96,24 @@ PRP-48 の仮置きへの回答
   - 引っ越しの確かめ（Playwright、houou/players/ の今の生成物に生成で増える `#league_contest` の1行を足した写し）: 古いキーに2人を入れて開く → 新しいキーへ移り古いキーは null、欄に2人／もう一度開いても変わらない／古いキーと新しいキーの両方に値 → どちらも変わらず欄は新しいキーの分／`?name=` で開く → 新しいキーに記録、古いキーはそのまま／ouka/players/ を開いても古いキーは消えない。JS のエラー0件
   - 生成で変わる見込み: houou/ の league.js を読む13ページに `<script type="application/json" id="league_contest">{"recentKey":…,"recentFrom":…}</script>` の1行。ouka/・jwrc/・wrcr/・pro/ は変わらない
 
+### 全ページの作り直しとレビュー
+
+- dry_run `all`・compare_ref `origin/cloudflare`（run 47028857454）: 新旧のコードで中身の違うファイルは 1,117件。pro/ 1,099・houou/ 13（`#league_contest` の1行、見込みどおり）のほかは `title/pro-queen/15.html`（取り込みの衝突で cloudflare 側を採ったもの）と `workers/ask/data-schedule.json`（この指示の前から公開のブランチにある fe8bd647c〈PRP-45、AI 検索の名簿を pro/search.json から作る〉による差。この指示の変更の外）。見込みの外の差分は無いと判断した。同じ実行で楽天の取得が「書籍」シートの行数（110行）が books/ の範囲（150〜300）に合わず止まった → ca54d7fee（取得は ISBN の空・重複だけを見る）。ログで楽天の Secret 2つが伏せ字で渡っていることも確かめた（登録済み）
+- 1回目のレビュー（e26196318..a6c7eb32c、生成物とログを除く30ファイル）: 要修正2・提案4
+
+| 指摘 | 扱い |
+|---|---|
+| 取得の検査が books/ の `check_rows()` で、2列のレコードでは「発売日」で KeyError | 直した（ca54d7fee。上の dry_run で別の理由〈行数〉でも止まっていた） |
+| `update-sns-book.yml` の `all` でも取得の段が動き、楽天の Secret が無いので必ず失敗 | 直した（a2f61b6e9。帰り道の OGP 画像と同じく週次・直接の `all` だけ、check では動かさない） |
+| houou/ の生成物が作業ブランチに無く、league.js だけ先に出ると最近見た選手が消える | 直した（下の作り直しで houou/ をコミット） |
+| 未来の `fetched_on` を受け入れる | 直した（a2f61b6e9。取得の側は残さず、生成の側は期限を延ばさない） |
+| コメント（rakuten_books.json は取得日時を持たない）が古い | 直した（a2f61b6e9） |
+| `timeout-minutes: 20` に楽天の約4分が足される | 意図どおり（dry_run `all`＋新旧の比べで約5分、取得を含む dry_run `all` も20分に収まった） |
+
+- dry_run `all`（run 47029839509）: 楽天の API が「HTTP 400」（シートの ISBN13 にハイフンが入るようになっていた）→ 8a80df9ac（`isbn_digits()` で数字だけにして取得と pro/ の照合に使う）
+- dry_run `all`（run 47030463886）: success。楽天の取得「110件を照会」「書影あり 72冊 / 無し 38冊」、pro/ の「書籍の面のある在籍者: 34名・最大 14冊」。dry_run なので `data/rakuten_books.json` はコミットしていない（公開のマージの後の週次で取り直す）
+- 作り直し（run 47031111296、`houou_pages title_pages pro_pages`）: Actions が 896115d37 をコミット。差分は houou/ 13ページ（`#league_contest`）と取り込みで採った `houou/results/小笠原樹.json`、pro/ 1,101ファイル、`title/pro-queen/15.html`（取り込み分）、`sitemap-pages.xml`（lastmod）。テストは全件 OK（`test_og_image` の既知の1件も消えた）
+
 ## 報告
 
 - 状態: 作業中
