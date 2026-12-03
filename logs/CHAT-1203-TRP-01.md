@@ -59,6 +59,22 @@ title/ の入口の検索（`assets/title.js`、#364）は選手を探す部品�
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
 - 0. 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
 
+### 手順1の確かめ（着手時 00c214b7e）
+
+- #236: Open（ラベル「分野: UI/UX」）。コメントは3件: 2026-10-12 の着手中（HOU-30、houou/players/。済み）、2026-12-02 の pro/ の着手中と判断待ち（PRP-48、`work/1101-prp-pub`、pro/ の最近見た選手）。
+  pro/ の分は判断待ちで、触るページ（pro/）も title/ と別なので、他セッションの着手中には当たらないと判断した（同じ issue の別ページ）
+- `assets/title.js` の検索（`DOMContentLoaded` の2つ目の節）:
+  - 写真カードを開いて期の一覧を出すのは `buildPlayer()`（227行）のボタンの click。開くときに `closeOthers()`（211行）で他を閉じる
+  - `applyFilter()`（256行）が結果を作り直し、該当が1人なら `list.querySelector('.mj-title-result-toggle').click()` で開く（302行）
+  - 初期値は `filterInput.value = params.get('q') || params.get('name') || ''`（309行。`QUERY_PARAM` 87行・`LEGACY_QUERY_PARAM` 89行）。URL は書き換えない
+  - データは `title/search.json`（`build_search_data()`、約71KB・選手583名）を検索欄のフォーカス・入力のときに `load()`（144行）で読む
+  - title/ のページは `assets/title.js` だけを読み、`league.js` を読んでいない（`title/index.html`・各ページに `league.js` の読み込みなし）
+- `assets/saikyo.js` の「最近見た選手」は個人成績（`saikyo/players/`、末尾の節）にある。最強戦トップの検索（title.js が写した元）には無い。
+  `RECENT_MAX = 5`（683行）、`readRecent()` 741行・`writeRecent()` 749行・`currentName()` 760行（「別名」で現在名に）・`recent()` 764行（新しい順、データにいる選手だけ、無ければ最新の最強位の1件）・`showRecent()` 810行・`remove()` 845行・入れるのは `show()` 1038行（同じ選手は先頭へ）。
+  表示: 検索の候補と同じ枠（`role="listbox"`）の行に、左に時計の印・写真 32px（無ければ頭の1字の丸）・名前（連盟の在籍者は後ろに「（東京・30期）」）・右に最後の年度「2025年度」・「✕」（1件ずつ消す。「保存データを消す」は無い）。キーは `data-recent-key`（生成の `RECENT_KEY`）
+- 未マージの `work/` で、この指示で変えるファイルに触るもの: `origin/work/1101-prp-pub`・`origin/work/1203-prp-yt`（同じ差分）が `scripts/generate_title_pages.py`（`member_link()`・`member_holder()`・`period_body()`・`pages()`、期ページの行き先）と
+  `docs/notes/title-pages.md`（「期ページ」の項目と「データ源」の「連盟プロ以外」の項目）を変える。この指示が変える `build_search_data()`・`search_html()`・`prepare()`・「検索」の項目とは別の箇所なので止まらない。`assets/title.js`・`style.css` に触る未マージのブランチは無い
+
 ## 報告
 
 - 状態: 対応中
