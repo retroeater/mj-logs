@@ -85,18 +85,43 @@ Chat-Ref: CHAT-1203-LVP-75
   - 対象外: 段のカード（`page_tile`、`video.sort_date`）・ヒーロー（`page.date`）・検索に入れる日付（`search_text`）・タイトル戦の期の行・`date_range()` は変えていない
 - テスト: `DateSpanTest`（同じ日・同じ年・年をまたぐ・並び）と `RowDateTest.test_top_row_and_card_span` を足した。全体 2448 件 OK。
   修正前の `generate_live_pages.py`（origin/cloudflare）に差し替えると新しい5件が落ちることを確かめた
+- docs: `docs/notes/live-page-design.md` の 2-6（並び・ページの日付）・2-8（トップの行）・2-10（行の日付）の記述を案 D に置き換えた（古い「他の対局はページの日付の順」「トップの行は〜更新」を消した。矛盾で判断が要るものは無し）。`docs/decisions/live.md` に決定を足した
+- 生成（シートの鍵はこの環境に無いので `regenerate-page.yml` で実行。起動前に実行中のワークフローが無いことを確かめた。生成はシートを読むだけで書かない）
+  - 1回目の dry_run は `compare_ref=cloudflare` が無効な参照で失敗（`fatal: invalid reference: cloudflare`。checkout に `cloudflare` のローカルブランチが無いため）。`origin/cloudflare` で再実行して成功
+  - 新旧のコード（origin/cloudflare 00c214b7e と作業ブランチ）を同じデータで生成した比べ: 中身の違うファイル 936 件 = `live/index.html` と個別ページ 935。期・タイトル戦のページは 0 件
+  - 本実行（fa8dba1cf `chore: regenerate live/ …`）: 937 ファイル = 個別ページ 935・`live/index.html`・`sitemap-live.xml`（lastmod が 2026-12-03 に。生成が導出したもの）
+  - 個別ページの差分は「他の対局」のカード（`mj-video-card-*`・`<li>`・`<a>` の並び替えと日付）だけ。ヒーロー・対局者・実況解説・動画のカード・段は変わっていない（差分の行を種類ごとに数えて確かめた。見出し「〇〇の他の対局」の行は同じ内容が並びの都合で -/+ に出るだけ）
+  - `live/index.html` の差分は `data-info` の行（965）だけ。段は変わらず、「更新」は 0 件
+  - 変わった対局ページ: 935（公開 965 のうち。残りは他の対局が無い・並びと日付が同じページ）
+  - 最初と最後の日付が違う対局: 658 / 965。CHAT-1203-PRP-48 の比べの表（D-12 の「規模」: 公開の965対局のうち658（68%））と同じ数。うち年をまたぐもの 30
+  - 表示の例（トップの行）:
+    - 同じ日: `/live/oui/51/f.html` 「2026年11月29日」
+    - 同じ年: `/live/ourai/12/b8-a.html` 「2026年8月29日〜12月2日」
+    - 年をまたぐ: `/live/joryu-nihon-series/2024/f.html` 「2024年3月31日〜2026年4月4日」
+- レビュー（新しい文脈のサブエージェント、1回目）: 対象は scripts と設計メモ・決定の差分。観点は正しさ・対象外の箇所・テスト・文書と実装の食い違い
+  - 中: 新しいテストが部品だけで、つなぎ込み（`build_individual` の並び・`build_top` の `span=True`・期のページの行が「更新」のまま）を押さえていない（mutation 3件で全件が通った）→ `TopRowsTest.test_wiring_updated_order_and_span` を足した。同じ3件の mutation がどれも落ちることを確かめた
+  - 低2件（設計メモの「期の行」の語・参照先 2-8→2-6）→ 直した
+  - 情報: `updated_order` の「同じならキー」は時刻まで同じときだけ効く（`updated` は時刻付き）。差分の前からトップの並びが同じ性質で、退行ではないので変えていない。`generate_pro_pages.py` の docstring「live/ のトップの「更新」の順」は pro/ をそろえる指示で直す対象
+  - 2回目のレビューは行っていない（指摘は全て対応し、検証の証跡がそろったため）
+- テスト: `python3 -m unittest discover -s scripts/tests` 全体 OK（2449 件）
+- `work/1203-prp-yt`・`work/1101-prp-pub` とは: scripts は衝突なし。`live/` の生成物はこのブランチと向こうの両方が作り直しているので、後からマージする側は生成ページの衝突になる（branch-operations.md の「生成物を含む作業ブランチを取り込む」で再生成して解く型）
+- #695 にコメント（Chat-Ref・決定・live/ 側の直し・pro/ 側の残り。本文・状態・ラベルは変えていない）
+- 日付の幅の関数の置き場所: `scripts/generate_live_pages.py` の `date_span_label()`（`date_label()` の隣）。pro/ の生成は既に `generate_live_pages` を `live_pages` として読んでいるので `live_pages.date_span_label()`・`live_pages.updated_order()` で呼べる
+- 雛形の行の欠け: なし
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1203-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1203-lvp/docs/logs/CHAT-1203-LVP-75.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #695
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: プレビューあり（URL は最終報告）。確認したページ: live/ のトップ（検索したときの行）と個別ページの「他の対局」。この版で見える印: live/ のトップで「加護優愛」と検索すると、`ourai/12/b8-a.html` の行の日付が「2026年8月29日〜12月2日」で「更新」が付かない（版ごとのプレビューの HTML で確かめた。`/live/ourai/12/f.html` の「他の対局」のカードにも同じ日付）
+- マージ: 未（平野さんの判断待ち。プレビューで日付の見え方を見てから決める）
+- issue: #695（コメントのみ）
+- 判断が必要なこと:
+  - プレビューで日付の幅の書き方（同じ年は「〜」の後ろの年を省き月は残す・年をまたげば両方とも年から・同じ日は1つ）を見て、マージしてよいか
+  - 並びの同点: 「最後の動画の日付」は時刻まで比べる（今のトップと同じ）。日単位で同じならキー順にしたいかは未決（今のままにした）
+- 未確認の項目: 本番での見え方（マージ前のため）
 - エラー: なし
 
 <!-- guide-links -->
