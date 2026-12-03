@@ -114,17 +114,49 @@ PRP-48 の仮置きへの回答
 - dry_run `all`（run 47030463886）: success。楽天の取得「110件を照会」「書影あり 72冊 / 無し 38冊」、pro/ の「書籍の面のある在籍者: 34名・最大 14冊」。dry_run なので `data/rakuten_books.json` はコミットしていない（公開のマージの後の週次で取り直す）
 - 作り直し（run 47031111296、`houou_pages title_pages pro_pages`）: Actions が 896115d37 をコミット。差分は houou/ 13ページ（`#league_contest`）と取り込みで採った `houou/results/小笠原樹.json`、pro/ 1,101ファイル、`title/pro-queen/15.html`（取り込み分）、`sitemap-pages.xml`（lastmod）。テストは全件 OK（`test_og_image` の既知の1件も消えた）
 
+- 1回目の後の直し: a2f61b6e9・8a80df9ac（上の表）
+- 2回目のレビュー（a6c7eb32c..HEAD、生成物とログを除く6ファイル）: 要修正なし。提案1件（`isbn_digits()` の X と13桁の検査）は直していない（判断が必要なことに）。「楽天の書影を取得」の if の真偽を経路ごとに確かめた（週次・直接の all は真、update-sns-book の all・ほかの workflow_call・push は偽）。`data/rakuten_books.json` の鍵と books/ のファイル名はすべて13桁の数字。テスト 2,583件 OK、`node --test` 8件 OK
+- 見た目の確かめ（Playwright、ローカルの配信、外部の画像は手元の PNG）: 「きょう」（2026-12-08 に時計を合わせ、誕生日6名・放送1行）・絞り込みのシート（カテゴリの一覧・段位の値）・比較ページ（hisato.sasaki.22 と kazunori.takizawa.16）・個別ページの成績の行・.ics の入口を 390px・1280px × 明暗で24枚（`docs/logs/CHAT-1203-PRP-49/`）。`webcal://ryoei.pro/pro/hisato.sasaki.22/plans.ics` を押すと Chromium は webcal へのナビゲーションを要求して `net::ERR_ABORTED`、ページは残る。「URL をコピー」でクリップボードは `https://ryoei.pro/pro/hisato.sasaki.22/plans.ics`。JS のエラー0件、横のはみ出し無し
+- プレビュー（896115d37 のビルド success）で、上の URL の応答と、成績の行の「順位を見る」・webcal の入口・houou/players/ の新しいキーの設定を確かめた
+- docs/decisions/pros.md に 2026-12-03（CHAT-1203-PRP-49）の決定を足し、PRP-48 の「今回の公開に乗せる」の行に置き換えの印を付けた
+- issue #494・#276・#236 に判断待ちのコメント
+
 ## 報告
 
-- 状態: 作業中
-- ブランチ: work/1101-prp-pub
+- 状態: 判断待ち
+- ブランチ: work/1101-prp-pub（指示どおり。試しのブランチは作っていない）
 - ログ: https://github.com/retroeater/mj/blob/work/1101-prp-pub/docs/logs/CHAT-1203-PRP-49.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1101-prp-pub
-- 確認用URL: 未
-- マージ: 未
-- issue: 未
-- 判断が必要なこと: 未
-- 未確認の項目: 未
+- 確認用URL: プレビューあり（URL は最終報告）。896115d37 のビルドは success。確かめたページ: pro/・pro/hisato.sasaki.22/（「順位を見る」2行・`webcal://…/plans.ics`・「URL をコピー」）・pro/hisato.sasaki.22（末尾「/」なしは決定どおり 404）・pro/compare/・pro/hisato.sasaki.22/plans.ics（text/calendar）・houou/players/（`mj:recent-players:houou` の設定）。この版で見える印: 個別ページの成績の行の右に「順位を見る」があり、「ランキング」の面が無い
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
+- issue: #641・#646（コメント）・#219（コメント）・#494（コメント）・#276（コメント）・#236（コメント）・#257・#695・#696
+- 判断が必要なこと:
+  - **プレビューで見るところ**
+
+    | ページ | 見どころ |
+    |---|---|
+    | pro/<slug>/ | 成績の各行の右の「順位を見る」（最強戦は出場数のランキング）、「出演の予定をカレンダーで受け取る」（webcal）と「URL をコピー」（予定の無い選手にも出る） |
+    | pro/compare/?a=<slug>&b=<slug> | 「獲得タイトル」の行が無い |
+    | houou/players/ | 最近見た選手が今までどおり出る（前のキーの履歴は初めて開いたときに新しいキーへ移る） |
+    | pro/<slug>（末尾「/」なし） | 404（下の「止めた項目の案」） |
+
+  - **止めた項目の案: 末尾「/」の無い URL の 301 の Worker のルート**: 決定どおり `_redirects` の 1,098行は外し、転送の Worker `mj-pros-redirect` に `/pro/<slug>`（表の slug）と `/pro/compare` を「/」付きへ送る分岐を入れた（abb0b3882、検査あり）。ただし **ルート `ryoei.pro/pro/*` は足していない**。足すと pro/ のすべての要求（個別ページ・JSON・.ics）がこの Worker を通ってサイトへ渡され、Workers の要求の数が増え、Spend limits に達すると pro/ 全体が止まる（今は jpml_pros.html だけ）。案: (a) ルート `ryoei.pro/pro/*` を足す（上のリスクを受け入れる）、(b) 404 のまま（公開の後にアクセスの記録を見て決める）、(c) サイトの Worker `mj` に Worker のコードを足して `run_worker_first` で `/pro/*` の「/」なしだけを拾う（新しい Worker のコードになる。2026-11-01 の調べでは静的アセットに当たらない要求すべてで Worker が動く）。どれにするか
+  - **仮置きの一覧**
+    - 仮置き: 「順位を見る」は成績の行の右に縦の線で分けた小さな紺のリンク。最強戦は出場数の部門（`/saikyo/ranking/appearances/?name=`）。ランキングの表に居ない選手は押しても印の無い表が開く。ほかの案: 行の下の2段目・表に居る選手にだけ出す（pro/<slug>/ の成績の面）
+    - 仮置き: .ics の入口は、今後の予定の面があればその直後、無ければ「ほかの選手と比べる」と成績の間の独立の1行。写せたらボタンの字を2秒「コピーしました」。写せないときは選んだ入力欄。390px で文言が2行に折り返す（pro/<slug>/）
+    - 仮置き: 役職は値が4種類のどれかで終わるかで判定（「副支部長」「副本部長」は外す。「関西本部本部長」のように空白なしでも出る）
+    - 仮置き: 最近見た選手のキーが渡されないページでは欄そのものを出さない（今はすべての大会が渡しているので画面は変わらない）。pro/ のプレビューで溜まった `mj:recent-pros` は使わずに残る
+    - 仮置き: 楽天の取り直しは毎朝でなく週次の `all`（run-weekly → fetch-youtube → regenerate-page。保存の規定3か月に対して週1）。取得日 `fetched_on` は中身が同じなら30日ごとにだけ書き直し、pro/ はその89日後から使わない（週次が止まれば期限が来て表紙・楽天へのリンクが消える）
+  - **楽天の取り直しで分かったこと**: 新しいワークフロー・Secret は要らなかった（凍結で止めていた段を戻し、登録済みの Secret 2つを渡した。ログで伏せ字で渡っていることを確かめた）。シートの ISBN13 にハイフンが入るようになり、行数が110行（books/ の範囲 150〜300 の外）になっていたので、取得と pro/ の照合は数字だけの ISBN で行う。**books/ の HTML に焼き込んだ書影・リンクは 2026-09-22 の取得のまま**で、2026-12-22 を過ぎても残る（books/ は凍結中。作り直すか外すかは別に決める。#646 に書いた）。`scripts/sync_books_calendar.py` も今のシート（ハイフン・110行）では動かない（ワークフローからは呼ばれていない）
+  - **取り込みの衝突の解き方**: `sitemap-pages.xml`（cloudflare 側が `jpml_pros.html` の lastmod を更新、作業ブランチ側は項を外した）は、PRP-45 で平野さんが認めた解き方と同じ型として作業ブランチ側を採った。これでよいか
+  - **2回目のレビューの提案（直していない）**: `isbn_digits()` が X を残し、取得の前の検査が13桁かを見ていない。13桁でない値があると楽天の API が 400 を返して、その回の取得が途中で止まる（週次の失敗の通知で分かる）。直すなら `\d{13}` の検査を足す（直すとレビュー未済の変更になるので、この指示では入れていない）
+  - **#695 の pro/ 側と #696 の全面統一**: 指示どおりこの指示に入れていない（別の指示）
+  - **`workers/ask/data-schedule.json` の新旧の差**: 全ページの比べで出たが、この指示の前から公開のブランチにある fe8bd647c（PRP-45）によるもので、この指示の変更の外と判断した
+- 未確認の項目:
+  - iPhone・Android の実機で `webcal://` を押したときの動き（Chromium では webcal へのナビゲーションを要求してページは残る。「URL をコピー」はクリップボードに https の URL が入る）
+  - 週次の楽天の取り直しの本番での初回（公開のマージの後の最初の月曜 03:00 JST の run-weekly）で、`data/rakuten_books.json` に `fetched_on` が入りコミットされること
+  - 鳳凰戦の最近見た選手の引っ越しの本番での動き（公開のマージの後、houou/players/ を初めて開いたとき）
+  - 本番の .ics の Content-Type（プレビューは text/calendar）
 - エラー: なし
 
 <!-- guide-links -->
