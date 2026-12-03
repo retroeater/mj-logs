@@ -129,7 +129,7 @@ TRP-05 ではコードを変えていない。レビューは、TRP-04 の 0b63a
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1204-TRP-06
 - ブランチ: work/1203-trp
 - ログ: https://github.com/retroeater/mj/blob/work/1203-trp/docs/logs/CHAT-1203-TRP-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-trp
