@@ -123,7 +123,7 @@ PRP-48 の仮置きへの回答
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1203-PRP-50
 - ブランチ: work/1101-prp-pub（指示どおり。試しのブランチは作っていない）
 - ログ: https://github.com/retroeater/mj/blob/work/1101-prp-pub/docs/logs/CHAT-1203-PRP-49.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1101-prp-pub
