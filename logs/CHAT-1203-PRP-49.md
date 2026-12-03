@@ -92,6 +92,9 @@ PRP-48 の仮置きへの回答
 - 手順6: #646（著者の列は「著者等」のまま・books/ は再開のときに合わせる・取り直しを入れた）と #219（要件6は今のまま）にコメント
 - 手順1・2（サブエージェント）: cdd1f16db（「ランキング」の面をやめ、成績の各行の右に兄弟のリンク「順位を見る」。鳳凰戦・女流桜花・WRC・WRC-R は `/<大会>/ranking/total/?name=`、最強戦は `/saikyo/ranking/appearances/?name=`〈最強戦のランキングも league.js の `initRanking()` で `?name=` の行に印が付くことを確かめた〉）・89077cc45（全員に「出演の予定をカレンダーで受け取る」〈`webcal://ryoei.pro/pro/<slug>/plans.ics`〉と「URL をコピー」〈https の URL。写せないときは選んだ入力欄〉。予定の面の外に置き、過ぎた予定だけの面が隠れても残る）・1e03b4513（役職のシートを「登録名」「役職」の2列に。値が4種類のどれかで終わるかで判定）・03811bbe0（比較ページの「獲得タイトル」の行を削除）。Playwright（Chromium）で、リンクの href が `webcal://…`・押すと Chromium が webcal へのナビゲーションを要求してページは残る、「URL をコピー」でクリップボードが `https://ryoei.pro/pro/<slug>/plans.ics`、読み上げの文「カレンダーの URL をコピーしました」、JS なしではボタンが出ないことを確かめた
 - 10412f448: pro/ の楽天の保存期限を、JSON の取得日 `fetched_on` の89日後（3か月の最も短い長さ）から決める。取得日の無い前の JSON は 2026-12-22 のまま
+- 手順3（サブエージェント）: 30ef97e7e（`league.js` の既定のキーを無くし、キーが渡されないページでは記録も表示もしない。鳳凰戦は `recentKey: mj:recent-players:houou`・`recentFrom: mj:recent-players` を渡し、`moveRecent()` で新しいキーが無く古いキーに値があれば移して古いキーを消す。ouka・jwrc・wrcr は前から `mj:recent-players:<dir>`、saikyo は `mj:recent-players:saikyo` で変更なし。title/ は未実装。検査 `RecentKeyTest` 4件〈修正前の league.js では4件とも落ちる〉）・7a1b577a7（pro/ のキーを `mj:recent-players:pro` に。`docs/new-page-checklist.md` の localStorage の項目を規則 `mj:recent-players:<ページの slug>` に）
+  - 引っ越しの確かめ（Playwright、houou/players/ の今の生成物に生成で増える `#league_contest` の1行を足した写し）: 古いキーに2人を入れて開く → 新しいキーへ移り古いキーは null、欄に2人／もう一度開いても変わらない／古いキーと新しいキーの両方に値 → どちらも変わらず欄は新しいキーの分／`?name=` で開く → 新しいキーに記録、古いキーはそのまま／ouka/players/ を開いても古いキーは消えない。JS のエラー0件
+  - 生成で変わる見込み: houou/ の league.js を読む13ページに `<script type="application/json" id="league_contest">{"recentKey":…,"recentFrom":…}</script>` の1行。ouka/・jwrc/・wrcr/・pro/ は変わらない
 
 ## 報告
 
