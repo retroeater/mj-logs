@@ -55,6 +55,36 @@ CHAT-1203-AIC-60 の本番の3問で、白鳥翔の WRC リーグの欄に、最
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0章: 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。`GET https://ryoei.pro/api/ask/status`（UA `mj-internal aic-61-check`、2026-12-03 05:35 UTC）→ `{"status":"open","remaining":9,"max":200}`（3問以上）
+- 作業ブランチ: origin/work/1203-aic は origin/cloudflare の祖先（マージ済み）→ `git merge --ff-only origin/cloudflare`（6979de9cd）
+- 着手コメント: https://github.com/retroeater/mj/issues/654#issuecomment-7368909162
+- 未マージの work/ ブランチで `workers/ask/` を変えているのは origin/work/1101-prp-pub だけ（`ask.mjs`・`query.mjs`・`data-schedule.json`・`members.test.mjs`・`schedule.test.mjs`）。`ask.mjs` の変更は別の箇所（namesIn・pagePlayer・settle など）で、`playerTextProblems()`・`SAIKYO_TIMES`・`LATEST_WORD`・player.test.mjs には触れていない。`git merge-tree` で直した HEAD と PRP の取り込みを試すと、`ask.mjs` は自動で合わさる（衝突は生成物の `sitemap-live.xml` だけで、origin/cloudflare との間でも同じ。この指示の変更によるものではない）
+
+### 手順1: 実物の確かめ
+
+- AIC-60 のログの表と実物は合う。ただし表の「本番の続ける文（Claude）」の列のうち、「第41期・第42期の鳳凰位です。」（白鳥翔）・「第2期・第3期の女流桜花です。」（二階堂亜樹）・「第26期・第27期・第29期の鳳凰位です。」（瀬戸熊直樹）は `withTitle()` がプログラムで最後に付ける文（`result.titleSentence`。`playerAnswer()` の後に付くので `playerTextProblems()` は見ない）。前提の「要確認」のとおりで、表の事実（言い直しの有無・データとの一致）は変わらないので止めていない
+- 白鳥翔の WRC リーグの文が落ちないのは、`SAIKYO_TIMES` を最強戦（`c.yearly`）だけに掛けていたためと、「第6期は予選を通過しました」に「直近」の語が無いため
+
+### 手順1: 直し（def45b9bb・64031d4e4）
+
+前提の案を両方入れた:
+
+- (a) 出場の数: `SAIKYO_TIMES` を `PLAY_TIMES` に改め、5大会に掛ける。「N期出場」は既存の `BARE_TERMS`（「N期」）が5大会で拾っているので足していない
+- (b) 直近の期の結果: `playerLead()` の直近の行の選び方を `latestItem()` に切り出し、`playerTextProblems()` でも使う。「。」で区切った文の中に、直近の期・年度と結果の語（通過・敗退・残留・昇級・降級・決定戦・優勝・最強位・N位）が並べば `直近の期` として落とす。半期を書かない「第N期」は直近とみなし、半期を書いたものは直近のラベルと一致するときだけ当てる。期で絞った問い（`result.filtered`）では見ない
+- 理由: (a) だけでは「第6期は予選を通過しました」（数の無い言い直し）が残り、(b) だけでは「2回出場」が残るため
+- 落とさないもの: タイトルの期の文（`withTitle()` が後で付ける）、直近でない期の結果（「第32期にはA1リーグで1位」）、通算の値（「最強位は2回で…勝率は.556です。」）。テスト（player.test.mjs「最強戦以外でも、最初の文の言い直し…（CHAT-1203-AIC-61）」）で確かめる
+- 既存のテストの直し: AIC-57 のテストの3つの文は「直近の期」も返すようになった（期待値に足した）。week3.test.mjs のハングルの置き換えのテストは、続ける文が直近の期（第20期の7位）の言い直しで落ちるようになったので、直近でない第4期の文に入れ替えた（見ているハングルの置き換えは同じ）
+- #310: 足したテストは直す前の src（6979de9cd）で fail（`not ok 6`）、直した後は pass
+- テスト: `node --test 'workers/ask/test/*.test.mjs'` 243 pass・0 fail。`python3 -m unittest discover -s scripts/tests` OK
+
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+- 1回目（def45b9bb）: 必須1件。直近が「第N期後期」のとき、同じ期の「第N期前期」の結果の文まで落とす（鳳凰戦の RYUJI〈直近 第20期後期〉の「第20期前期はC3リーグで8位でした。」が `['直近の期']`。同じ形の選手は鳳凰戦に312人）。提案: 最強戦は同じ年度のほかの卓も落とすことを `簡略化:` に書く／似た番号・別の半期・期で絞った問いの検査を足す／外側の `term` の名前の重なり／「。」だけで区切る
+- 直し（64031d4e4）: `mentionsLatest()` で半期を見る。`簡略化:` に年度の単位で見ることを足し、検査（第16期・RYUJI の第20期前期と第20期・filtered）を足し、`latestLabel` に改名。「。」だけで区切るのはそのまま
+- 2回目（64031d4e4）: 必須なし。243 pass。RYUJI の検査は def45b9bb では通らないことを1回目に確かめ済み
+
 <!-- guide-links -->
 ---
 
