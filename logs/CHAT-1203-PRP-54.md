@@ -68,6 +68,48 @@ pro/ を未公開（noindex）のまま、公開のブランチの変更の大�
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref のコミット: なし。`PRP` は既存の識別子（最初の指示ではない）
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有る
+- #641: open。最後のコメントは同じセッションの PRP-53 の判断待ち（他セッションの着手中なし）。着手中のコメントを書いた
+- 作業ブランチ: リモートに無かったので origin/cloudflare（27f094895）から作った
+- 0章ゲート: CLAUDE.md・handover.md は変えない（handover.md は R-12 の1語だけ）。未マージの work/ との重なりは下の「未マージのブランチ」
+
+### 手順1: 組み立て
+
+- `git merge --no-ff origin/work/1101-prp-pub`（1d99c8686）→ マージコミット 55aa28780
+  - 衝突は生成物の `sitemap-live.xml` だけ（lastmod の日付だけ。公開のブランチ側は lastmod 以外を変えていない）。cloudflare 側を採った（`checkout --ours`。手順3の全ページの再生成で作り直す）。文書・コードの衝突は無し
+- 戻しのコミット 36fea8612（`revert: hold back the pro/ publish stage for the first release`。公開の日にこれを revert する）。PRP-53 の R-1〜R-12 をファイル・ハンク単位で cloudflare の形に戻した。R-13（OGP の画像の場所）・R-14（転送の Worker）は戻さない
+
+| # | 戻した中身 | 戻し方 |
+|---|---|---|
+| R-1 | `generate_pro_pages.py` の `head()` が全ページに `NOINDEX_TAG`（コメントも cloudflare の形）。`render_compare()` の `head("../../", NOINDEX_TAG)` の引数を外した（二重の noindex の漏れ） | ハンク |
+| R-2 | `render_player()`・`render_top()` の `canonical=` を外した | ハンク |
+| R-3 | `SITEMAP_PATH`・`build_sitemap()`・`main()` の書き出し・`run_check()` の「サイトマップ」と、使われなくなった `import xml.etree.ElementTree` を外した。`sitemap-pro.xml` を削除。`sitemap.xml` は cloudflare の形。`update_sitemap_lastmod.py`・`sitemap-lastmod.md`・`regenerate-sitemap.yml`・`regenerate-page.yml` の一覧とコメントから pro だけを外した（mtsuku・exam・live の句は残す）。**漏れ（PRP-53 の一覧に無かった）: `sitemap-pages.xml` から `jpml_pros.html` の項が外れていた（99d8df461 以降の生成）ので cloudflare の形に戻した** | ハンク・ファイル |
+| R-4 | `navbar.js`・`index.html` は cloudflare の形。`llms.txt` は連盟プロの行とサイトマップの行だけ戻し、3行目の「約1,100名」は残す | ファイル・ハンク |
+| R-5 | `assets/league_race.js` は cloudflare の形。`generate_houou_pages.py` の `add_pro_slugs()` を外す | ファイル・ハンク |
+| R-6・R-7 | `generate_houou_pages.py`・`assets/league.js`・`generate_saikyo_pages.py`・`assets/saikyo.js`・`lib/results.py` を cloudflare の形（SNS のアイコンあり・写真はリンクなし）に戻し、鳳凰戦の最近見た選手のキー（30ef97e7e: `HOUOU.script`・`RECENT_KEY`/`RECENT_FROM`・`moveRecent()`・`module.exports`）だけを足し直した。`module.exports` は `snsIcons` と `moveRecent` 等の両方。`style.css` の `.mj-houou-player-link:active`（F-15）を外し、最強戦の字の色の `:is(…, .mj-pro-sns)` を戻した | ファイル＋足し直し |
+| R-8 | `generate_title_pages.py` は cloudflare の形。`test_title_member_links.py` を削除、`test_title_years.py` は cloudflare の形 | ファイル |
+| R-9 | `generate_live_pages.py`・`test_live_pages.py` は cloudflare の形 | ファイル |
+| R-10 | `lib/wayhome.py`・`generate_video_wayhome.py`・`generate_wayhome_episodes.py`・`test_wayhome_links.py`・`test_wayhome_player_links.py` は cloudflare の形 | ファイル |
+| R-11 | `workers/ask/` の `src/ask.mjs`・`src/query.mjs`・`test/schedule.test.mjs` は cloudflare の形、`test/members.test.mjs` は削除。`generate_ask_data_schedule.py`・`test_ask_data_schedule.py` は cloudflare の形。`ask-worker.md` は cloudflare の形に写真と「ほか N件」の文だけを足した。`assets/top_ask.js`・`test_top_page.py`・`lib/pro_search.py` は残す | ファイル・ハンク |
+| R-12 | `check-assets.yml`・`navbar.js`・`regenerate.py` のコメント・`assets/pro.js:1`・`style.css` の pro/ の見出し・`generate_pro_pages.py` の docstring・`handover.md`・`static-generation.md`・`cloudflare.md`（pro/ の canonical の記述と件数）を「未公開」の形に戻した。`pro-pages.md` は手順2で書く | ハンク |
+| テスト | `test_pro_pages.py` の `PublishTest` を cloudflare の `MetaTest` の形（noindex がちょうど1つ・canonical なし）にし、`sitemap-pro.xml` の検査を外した。`test_pro_compare.py` は noindex がちょうど1つ・`build_sitemap` とトップの noindex なしの検査を外した。`test_houou_pages.py`・`test_saikyo_*`・`test_hidden_pros.py`・`test_canonical.py`・`test_navbar.py` は cloudflare の形（`test_houou_pages.py` に `RecentKeyTest` だけ足し直した） | ハンク・ファイル |
+
+- 戻した後の `workers/ask/` の差分（origin/cloudflare と）: **0**（`git diff --stat origin/cloudflare -- workers/ask` が空）
+- 別のコミット 018ac99a5: `_headers` に `/pro/:slug/plans.ics` の `X-Robots-Tag: noindex`（公開の日の revert で消えないよう戻しのコミットと分けた。`:slug` は1段の名前の置き換え）、`books-freeze.md` の2か所（「楽天の期限」の books/ の行を「HTML から外した」形に、「再開するときに戻す手順」の3を「`if: false` は外れて週次と手動の all で動いている」形に）
+- `docs/new-page-checklist.md`「localStorage の規約」のキーの一覧は merge の後の形で `title` を含む（TTL の伝言のとおり。書き直していない）
+- テスト（戻しの後）: Python 2,594件 OK。Node: ask 243/243・pros-redirect 8/8・scheduler 47/47
+  - 戻しの前に落ちた5件（`test_pro_pages` の公開の段の3件・`test_pro_compare` の2件）は自分の戻しで落ちると分かっているもので、上の「テスト」の行のとおり直した
+
+### 未マージのブランチ（戻しの対象のファイルとの重なり）
+
+- work/1203-trp（TRP-04、検索欄の自前の消すボタン）: `assets/saikyo.js`（対戦成績の選ぶ欄）・`generate_live_pages.py`（`build_search()`）・`generate_saikyo_pages.py`（`build_vs_card()`）・`generate_title_pages.py`（`search_html()`）・`lib/wayhome.py`（`build_filterbar_html()`）・`style.css`。戻した関数（写真・カードの行き先、SNS のアイコン）とは別の関数なので止まらない。戻しの後のこれらのファイルは cloudflare と同じなので、TRP のマージとは衝突しない。公開の日の revert で同じファイルに公開の段が戻るときに隣り合う行がありうる
+- work/1203-prp-yt: 公開のブランチの古い先端（e1ad665b2）＋ #330 の確かめのコミット 36f7ad4c7（`fetch-youtube.yml` だけ）。戻しの対象の差分は公開のブランチから来たもので、このブランチ自身の変更は戻しの対象に無い
+- work/1103-ryo5・work/1115-rsc-autowrite: `scripts/tests/` の別のファイルだけ（`test_survey_ryoei_photos.py`・`test_research_candidates.py`）
+
 ## 報告
 
 - 状態: 中断（作業中）
