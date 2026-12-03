@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-03 12:57 JST
+- 書き出した時刻: 2026-12-03 13:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,17 +35,15 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 13:26 | push | work/1203-lvp | in_progress | #1682（47035227079） |  |
+| 2026-12-03 13:25 | push | work/1203-lvp | success | #1681（47035169458） | 1分01秒 |
 | 2026-12-03 12:48 | push | work/1101-prp-pub | failure | #1680（47030465262） | 1分02秒 |
 | 2026-12-03 12:43 | push | work/1101-prp-pub | failure | #1679（47029823625） | 0分51秒 |
 | 2026-12-03 12:42 | push | work/1101-prp-pub | failure | #1678（47029665426） | 1分02秒 |
-| 2026-12-03 12:35 | push | work/1101-prp-pub | failure | #1677（47028844617） | 1分05秒 |
-| 2026-12-03 12:31 | push | work/1101-prp-pub | failure | #1676（47028312426） | 0分57秒 |
 
 - #1680 failure: ジョブ「check」 ステップ「Python のテスト」
 - #1679 failure: ジョブ「check」 ステップ「Python のテスト」
 - #1678 failure: ジョブ「check」 ステップ「Python のテスト」
-- #1677 failure: ジョブ「check」 ステップ「Python のテスト」
-- #1676 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -54,11 +52,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 13:26 | check_run | cloudflare | skipped | #2197（47035270328） | 0分01秒 |
 | 2026-12-03 12:49 | check_run | cloudflare | skipped | #2196（47030570827） | 0分08秒 |
 | 2026-12-03 12:44 | check_run | cloudflare | skipped | #2195（47029920683） | 0分01秒 |
 | 2026-12-03 12:42 | check_run | cloudflare | skipped | #2194（47029745171） | 0分02秒 |
 | 2026-12-03 12:36 | check_run | cloudflare | skipped | #2193（47028955283） | 0分09秒 |
-| 2026-12-03 12:32 | check_run | cloudflare | skipped | #2192（47028455640） | 0分06秒 |
 
 ## check-image-links.yml
 
@@ -230,14 +228,14 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 13:26 | workflow_dispatch | work/1203-lvp | in_progress | #1045（47035317654） |  |
+| 2026-12-03 13:25 | workflow_dispatch | work/1203-lvp | failure | #1044（47035180367） | 0分54秒 |
 | 2026-12-03 12:53 | workflow_dispatch | work/1101-prp-pub | success | #1043（47031111296） | 1分38秒 |
 | 2026-12-03 12:48 | workflow_dispatch | work/1101-prp-pub | success | #1042（47030463886） | 4分54秒 |
 | 2026-12-03 12:43 | workflow_dispatch | work/1101-prp-pub | failure | #1041（47029839509） | 3分15秒 |
-| 2026-12-03 12:35 | workflow_dispatch | work/1101-prp-pub | failure | #1040（47028857454） | 5分11秒 |
-| 2026-12-03 12:25 | workflow_dispatch | work/1203-trp | success | #1039（47027591451） | 1分19秒 |
 
+- #1044 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 - #1041 failure: ジョブ「regenerate」 ステップ「楽天の書影の取得失敗を報告」
-- #1040 failure: ジョブ「regenerate」 ステップ「楽天の書影の取得失敗を報告」
 
 ## regenerate-saikyo.yml
 
