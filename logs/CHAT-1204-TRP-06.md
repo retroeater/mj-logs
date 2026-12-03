@@ -55,6 +55,75 @@ CHAT-1203-TRP-05 のログ（`## 経過` のレビューの表）にある 0b63a
 - 作業ブランチ: ローカル・リモートとも `work/1203-trp` が 45fff36b6 で一致（未マージ）。origin/cloudflare は祖先でなく、1コミット進んでいる（取り込む）
 - 0. 「指示」欄の末尾は指示文の最後の行と一致
 - 手順1: TRP-05 のログの状態に ` / 続き: CHAT-1204-TRP-06` を足した（このログ先行の push に同梱）
+- #706 に着手中のコメント（ログ先行の push の直後。本文・状態・ラベルは変えていない）
+- 取り込み: `origin/cloudflare` を merge（b4fc99f6d、1コミット〈PRP-55 のログと docs/decisions/pros.md〉、衝突なし）
+
+### 提案1〜4の場所（直す前、45fff36b6 の `assets/saikyo.js`）
+
+| 提案 | 関数・行 |
+|---|---|
+| 1. iPhone で、`clearing` が残ったまま欄の外へ出た後に欄をタップすると、タップの途中で戻る | `endClearing()`（615〜621 行。pointerdown の capture で `clearing` を下ろし、すぐに `leaveIfOutside()`〈626〜635 行、setTimeout 0〉で見直す） |
+| 2. `choosing` を下ろす処理が無い | `let choosing`（606 行）と候補の pointerdown（608〜610 行）。下ろすのは無く、`leaveIfOutside()` の判定で `choosing` があると戻さない |
+| 3. `clearing` が左右を区別しない | `let clearing = false`（614 行）、消すボタンの pointerdown の `clearing = true`（663 行）。`leaveIfOutside()` は `activeSide` の側だけを見る（629〜633 行） |
+| 4. `簡略化:` のコメントの確かめ方 | 625 行 |
+
+### 未マージの work/ ブランチ
+
+`git branch -r --no-merged origin/cloudflare` の11本（`work/1203-trp` を除く）で、`git diff --name-only origin/cloudflare...<ブランチ>` に `assets/saikyo.js`・`scripts/tests/test_saikyo_vs.py`・`docs/notes/saikyo-page-design.md`・`docs/decisions/design-renewal.md` を含むものは0本。同じ行の重なりは無い。
+
+### 直し方（a23aba5bf・f598b08ee）
+
+- 戻すかの判定を、トップレベルの純粋関数 `vsLeavesField(side, at, activeSide, choosing, clearing)` に切り出した（`at` はフォーカスのある所: その側の欄か消すボタンなら `'left'`・`'right'`、候補なら `'suggest'`、ほかは `''`）。`leaveIfOutside()` は左右それぞれで判定し、`restoreCard()` を呼ぶ（開いていない側では何もしない）
+- 3: `clearing` を押している側（`'left'`・`'right'`・`''`）にした。もう片方の消すボタンを押したときも、元の側は戻す。`restoreCard()` は、今の側（`activeSide`）のときだけ候補を隠す（もう片方の欄へ移ったときに、その側の候補を消さないため）
+- 2: `choosing` も `clearing` と同じく、次の pointerdown・pointercancel・keydown で下ろして見直す（`endClearing()` を `endPress()` にした）
+- 1: `endPress()` は、pointerdown の先が今の側の欄・消すボタン・候補なら見直さず、続く focus・blur に任せる（判定は `vsLeavesField()` を使う）
+- 1回目のレビューの後: 欄に触れた指がスクロールに変わる場合は focus・blur が来ないので、pointercancel では印が無くても見直す（f598b08ee）
+- 4: `簡略化:` のコメントを、検査のある判定と検査の無いつなぎに分けて書き直し、壊れたときの確かめ方に「✕ の上で押し始めてずらして離す → 外を押す」と、2・3 の場面を足した
+- 検査: `scripts/tests/test_saikyo_vs.py` の `test_leaves_field_per_side`（node で `vsLeavesField()` を呼ぶ。10件の組み合わせ）。直す前のコード（45fff36b6 の saikyo.js）に向けると、この検査は落ちる（関数が無いため。#310）
+- `python3 -m unittest discover -s scripts/tests`: 2600件 OK（a23aba5bf の時点）、f598b08ee の後も OK
+- 生成物は変わらない（`saikyo/vs/index.html` の HTML は同じ。`assets/saikyo.js` は版の値なしで読み込む）。スプレッドシートを読む実行は起動していない
+
+### 場面の確かめ（左右の欄それぞれ）
+
+Playwright の Chromium、ローカル（`python3 -m http.server`）で `?name=佐々木寿人,猿川真寿`（F だけ `?name=佐々木寿人`）。直す前は、`assets/saikyo.js` を 45fff36b6 の版に差し替えて（`page.route`）同じ場面を回した。「マウス」は 1280×900、「タッチ」は `devices['iPhone 13']`（タッチ・UA は iPhone、エンジンは Chromium）。UA に `mj-internal` を含めた。ページのエラーはすべて0件。
+
+| 場面 | 左 直す前 | 左 直した後 | 右 直す前 | 右 直した後 |
+|---|---|---|---|---|
+| A「変更」→ 入力 → ✕: 空になり、欄にフォーカス、検索欄のまま、候補が出る（マウス） | OK | OK | OK | OK |
+| B「変更」→ 入力 → 外を押すと戻る（マウス） | OK | OK | OK | OK |
+| C「変更」→ 入力 → ✕ → 外を押すと戻る（マウス） | OK | OK | OK | OK |
+| D「変更」→ 入力 → ✕ の上で押し始めてずらして離す（入力は残る）→ 外を押すと戻る（マウス） | OK | OK | OK | OK |
+| D2 D のずらして離した後に欄を押すと、検索欄のまま（マウス） | OK | OK | OK | OK |
+| E「変更」→「zzzz」→「該当する選手はいません」を押す → 外を押すと戻る（提案2、マウス） | NG（戻らない） | OK | NG | OK |
+| Esc で戻り、「変更」にフォーカス（キーボード） | OK | OK | OK | OK |
+| G「変更」→ 候補の一覧の上からスクロール（pointercancel）→ 外をタップすると戻る（提案2、タッチ） | NG（戻らない） | OK | NG | OK |
+| H「変更」→ 入力 → ✕ の上で押し始めてずらして離す → 欄の blur → 欄をタップすると検索欄のまま（提案1、タッチ） | NG（タップの途中で戻る） | OK | NG | OK |
+| I「変更」→ 先頭の候補を押すと、その組のページへ（マウス・タッチ） | OK | OK | OK | OK |
+| K「変更」→ Tab で先頭の候補へ（検索欄のまま、キーボード） | OK | OK | OK | OK |
+| F ?name=A で右に入力 → 左の「変更」→ 右の ✕: 左は戻り、右は空で欄にフォーカス、候補が出る（提案3、マウス・タッチ） | NG（左が空の欄のまま） | OK | ―（注） | ― |
+
+- 注: 提案3 の場面は「右が選ばれておらず、右の欄に文字がある」ときだけ起きる。左は右より先に選ぶので（左が空のまま右だけ選ばれた状態は無い）、左右を入れ替えた場面は無い。?name=A,B で一方の「変更」の後にもう一方の「変更」を押すと、元の側は戻る（1回目のレビューで確かめた。直す前は空の欄のまま残っていた）
+- H の作り方: Chromium のタッチでは、✕ の上で指をずらすと必ず pointercancel になり、印が解ける（イベントの記録で確かめた）。このため「ずらしても pointercancel にならない」押し方は、タッチでは作れなかった。ずらすのはマウスで行い（印だけが残る）、欄からフォーカスを外し（`blur()`、キーボードの「完了」の代わり）、欄をタッチでタップした。Chromium のタッチのタップは pointerdown と mousedown・focus が別の処理になるので、直す前の「タップの途中で戻る」は再現した。iPhone の実機で「ずらしても pointercancel にならない」押し方が起きるかは未確認
+- プレビュー（746bb548a。`assets/saikyo.js`・`saikyo/vs/index.html`・`style.css` の配信の sha1 は HEAD と一致）でも同じ表の「直した後」を回し、20通りすべて OK。I・K も同じ
+- TRP-04・05 の検査（7ページの ✕ が入力で出る → 押すと空・検索前・欄にフォーカス、幅 360・1280 × 明るい・暗い配色）をプレビュー（746bb548a）で回し、28通りすべて OK、ページのエラー0件。books/ はブラウザの ✕ のまま（`::-webkit-search-cancel-button` の display が block）
+
+### 自己レビュー（docs/notes/self-review.md）
+
+1回目（a23aba5bf・746bb548a の差分を、新しい文脈のサブエージェントに渡した）: 要修正0件、提案3件。サブエージェントは直す前と後の saikyo.js を差し替えて Playwright で場面を回した（Safari・iPhone の動きはイベントの順を送った近似）。1〜3 の場面は直す前は壊れていて、直した後は通った。
+
+| 指摘 | 扱い |
+|---|---|
+| 1. 欄に触れた指がスクロールに変わると、pointerdown で印を下ろした後に focus・blur が来ない。続く pointercancel は印が無いので返り、カードが空の欄のまま残る（場面: 「該当する選手はいません」をタップ → キーボードの「完了」→ 欄に指を置いてスクロール → 外をタップ。近似の場面で再現） | 直した（f598b08ee。pointercancel は印が無くても見直す）。サブエージェントの近似の場面（`s1scroll`）で、直した後は戻ることを確かめた |
+| 2. 検査に、Safari の経路（`at=''`・`clearing='right'`）と activeSide が右の場合が無い | 直した（f598b08ee、2件足した） |
+| 3. `簡略化:` のコメントに 2・3 の場面の確かめ方が無い。関数の説明の行と境目が読みにくい | 直した（f598b08ee） |
+| 範囲外: 欄の入力の 120ms のタイマー（`applySuggest`）は blur しても止まらず、?name=A で左に入力して 120ms 以内に右の欄へ移ると候補が隠れることがある（推定、実測なし。今回の差分が原因ではない） | 直していない。範囲外（報告の「判断が必要なこと」） |
+
+2回目: （待ち）
+
+### docs（手順3）
+
+- docs/notes/saikyo-page-design.md「対戦成績」の「1段目 左右のカード」: 戻すかを左右ごとに決めること（`vsLeavesField()`）と、押し始めの印を解く時機を足した（746bb548a）。追記先の今の内容と矛盾は無い
+- docs/decisions/design-renewal.md に TRP-06 の決定を足した（TRP-04・05 と同じ分野）
 
 ## 報告
 
