@@ -75,6 +75,42 @@ title/ の入口の検索（`assets/title.js`、#364）は選手を探す部品�
 - 未マージの `work/` で、この指示で変えるファイルに触るもの: `origin/work/1101-prp-pub`・`origin/work/1203-prp-yt`（同じ差分）が `scripts/generate_title_pages.py`（`member_link()`・`member_holder()`・`period_body()`・`pages()`、期ページの行き先）と
   `docs/notes/title-pages.md`（「期ページ」の項目と「データ源」の「連盟プロ以外」の項目）を変える。この指示が変える `build_search_data()`・`search_html()`・`prepare()`・「検索」の項目とは別の箇所なので止まらない。`assets/title.js`・`style.css` に触る未マージのブランチは無い
 
+### 手順2: 作ったもの（33307e393・faa9174b6、生成物 728192721）
+
+- `assets/title.js`: 最強戦の個人成績の `readRecent()`・`writeRecent()`・`currentName()`・`recent()`・`showRecent()`・`remove()` を写した（共通化はしない）。
+  入れるのは写真カードのボタンを押して開いたとき（`buildPlayer()` の click）と、最近見た選手の名前を押したとき。該当1人の自動の展開は `.click()` をやめて `setOpen()` にし、履歴に入れない。
+  名前を押すと検索欄にその名前を入れて `applyFilter(名前)` → その選手のカードを開き、先頭へ移し、カードのボタンへフォーカス。
+  履歴があり検索欄が空なら、ページを開いたときに `search.json` を読む（履歴が無ければ今までどおり読まない）。読み込みの失敗は、検索していなければ出さない（入力したときに出す）
+- `style.css`: 行は最強戦の個人成績・houou/ の `.mj-houou-suggest-*`・`.mj-houou-recent-*` をそのまま使う。title/ は `.mj-race` の外なので、`.mj-title-recent` で灰色の字の変数（`--mj-race-muted`・`--mj-race-s`）を最強戦と同じ値で渡した。行の中の写真・名前・年を1つのボタン（`.mj-title-recent-pick`、押せる高さ 44px、行の高さは最強戦と同じ 44px）
+- `scripts/generate_title_pages.py`: `search.json` の選手の4つ目に「東京・30期」（`search_extras()`。最強戦の `load_profiles()` と同じく「プロ」〈表示=Y 以外も〉にいて名簿にいる選手だけ）、`a` に「別名」（`search_aliases()`）。
+  名簿は `lib/meibo.fetch_members()` で読む（`--check` は `check.guard`）。入口の検索欄の下に `<ul id="title_recent" data-recent-key="mj:recent-players:title" hidden>`（`RECENT_KEY`）
+- テスト: `scripts/tests/test_title_years.py` に `RecentPlayersDataTest`（5件。所属・期の付け方、別名の絞り方、`search.json` の形、入れ物の位置とキー）。変更前のコードでは関数が無く通らない。
+  `test_title_check.py` の `Site` の Mock に `extras`・`aliases` を足した（足した欄で落ちると分かっているテスト）。`python3 -m unittest discover -s scripts/tests`: 2448件 OK
+- 最強戦に合わせられなかった所（理由）:
+  - 履歴が無いときの代わりの1件（最強位）は出さない（決定）
+  - 最強戦は検索欄が候補の部品（`role="combobox"`・`listbox`）で、矢印キー・Enter で選び Delete で消す。title/ の検索欄は絞り込みの欄で候補の部品でないため、行の名前と ✕ をそれぞれボタンにした（Tab で移る。✕ の `tabIndex=-1` は付けない）
+  - 名前の後ろの年は最強戦の「2025年度」（最後に出た年度）に当たる「2026年」（出場した期の年の最大）。title/ に年度は無い
+  - 写真は `_400x400` だけ（最強戦は 1x の小さい画像がある選手に `srcset`）。title/ のデータに小さい画像の有無が無いため
+- 生成: `regenerate-page.yml`（title_pages）を作業ブランチで手動実行。起動の前に実行中・待ちの実行が無いことを見た（2回目の前は `work/1101-prp-pub` の「公開対象の検査」だけで、シートを読み書きしない）。
+  1回目の dry_run（run 47027175193）は compare_ref を素の `cloudflare` にして比べの段で失敗（`fatal: invalid reference: cloudflare`。docs/notes/github-actions.md のとおり `origin/cloudflare` が正しい。生成は成功）。
+  2回目の dry_run（run 47027407928、compare_ref `origin/cloudflare`）の注釈は「compare: 差分あり 2 件 / title/index.html (2 行) / title/search.json (2 行)」。
+  本実行（run 47027591451）のコミット 728192721 は `title/index.html`・`title/search.json`・`sitemap-title.xml`（入口の lastmod が 2026-12-03 に。入口が変わったため）の3ファイル。ほかのページ・シートの変化による差分は無かった。
+  生成の出力: 選手583名、うち「東京・30期」を持つ 298名、別名 28件（「別名」のうち今の名前が検索のデータにいるもの）、`search.json` 77,894バイト（前 71,119）、警告 0件
+- 名簿の読み込みが加わったため、名簿が読めない日は title/ の生成が止まる（最強戦・houou/・pro/ と同じ依存）
+
+### 確かめの欄（端のデータ、Playwright・幅 375/390px、生成後の title/ をローカルの http.server で）
+
+| 場合 | 見え方 |
+|---|---|
+| いちばん長い名前 | 字数では「Valentin Courtois」（17字、連盟の外で所属・期なし）は1行。所属・期を含めて長いのは「西嶋ゆかり（北関東・28期）」「かしのなぎ（東京・40期）」「末続ヒロトシ（東京・22期）」で、375px では所属・期が2行目に折り返す（行の高さ 48〜49px、横のはみ出し無し〈scrollWidth 375〉）。字の大きさ 200% でも名前・所属・期が折り返し、はみ出し無し |
+| 出場した期がいちばん多い選手 | 荒正義（33期）。最近見た選手の行は1行（「荒正義（東京・1期） 2026年」）。名前を押すと期の一覧 33件が開く |
+| 連盟の外の選手 | Valentin Courtois: 名前の後ろの表記なし、写真が無いので頭の1字「V」の丸、「2022年」。多井隆晴・前原雄大も名簿に当たらず表記なし（最強戦と同じ判定） |
+| 別名（改名） | 履歴に「樫野凪」を入れると「かしのなぎ（東京・40期）」で出る。旧名と今の名前が両方入っていても1行（重複を除く） |
+| 今の検索データに無い名前・壊れた値 | 「存在しない人」・数値 42・空文字は出さない。`{broken`（壊れた JSON）・`{"a":1}`（配列でない）は何も出さず、エラーも出ない。履歴があり `search.json` の取得が失敗したときは、検索欄の下に何も出さない（知らせも出さない） |
+| 履歴が5件を超えたとき | 上限は最強戦と同じ5件。6人目を開くと最も古い1件が落ちる（写真カードを6人分開いて5件を確認） |
+
+ほかの確かめ: 履歴が無いときは一覧を出さず `search.json` も読まない／該当1人の自動の展開と `?q=白鳥翔` では入らない／写真カードを押すと入る／Esc で検索欄を空にすると出る／名前を押すと検索欄にその名前・カードが開く・先頭へ移る／✕ で1件消え、フォーカスは次の ✕、最後の1件では検索欄へ／暗い配色で崩れない／ページのエラー 0件
+
 ## 報告
 
 - 状態: 対応中
