@@ -86,6 +86,10 @@ PRP-48 の仮置きへの回答
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてあり
 - 0. 指示欄の末尾は指示文の最後の行と一致
 - 作業ブランチ: ローカルの work/1101-prp-pub は origin と同じ 2a08c0b83。`origin/cloudflare` は祖先でない（3件先行）→ ログの push の後に merge で取り込む
+- 取り込み（e26196318）: 衝突は4件。生成物の `title/pro-queen/15.html`・`houou/results/小笠原樹.json`・`pro/index.html` は cloudflare 側を採った（後で作業ブランチで生成し直す）。`sitemap-pages.xml`（cloudflare 側が `jpml_pros.html` の項の lastmod を更新、作業ブランチ側は項を外した）は、PRP-45 で平野さんが認めた解き方（作業ブランチ側を採る）と同じ型として作業ブランチ側を採った。衝突の印は0。解いた後の該当箇所: `<loc>https://ryoei.pro/</loc>` の後に `<lastmod>2026-11-01</lastmod>` で、`jpml_pros.html` の項は無い
+- 手順4（301）: c3229e826 で `_redirects` の pro の区画（1,098行）と生成の処理・検査を外した（`_redirects` は cloudflare と同じ 165行に戻った）。abb0b3882 で転送の Worker `mj-pros-redirect` の `targetPath()` に `/pro/<slug>`（表の slug）と `/pro/compare` を「/」付きへ送る分岐を足した（クエリは残す。`/pro/search.json` など・知らない slug・「/」付きは素通し）。`node --test 'workers/pros-redirect/test/*.test.mjs'` 8件 OK。**ルート `ryoei.pro/pro/*` は足していない**（足すと pro/ の全要求が Worker を通り、Spend limits に達すると pro/ 全体が止まる。判断が必要なことに）
+- 手順5（楽天の取り直し）: 前のスクリプト `scripts/fetch_rakuten_books.py` と `regenerate-page.yml` の段「楽天の書影を取得」（凍結で `if: false`）、Secret の名前 `RAKUTEN_APPLICATION_ID`・`RAKUTEN_ACCESS_KEY`（ワークフローが宣言。登録はセッションの API〈actions/secrets〉が 403 で見られない）がある。規約の保存は「その他の情報」3か月（docs/notes/books-freeze.md）。毎朝でなく週次の `all`（run-weekly → fetch-youtube → regenerate-page）の段を戻す形で足せたので作った（981189a34）。新しいワークフロー・Secret は足していない。スクリプトは books/ の `BOOK_HEADERS`（「著者」を含む）で読むと今のシート（「著者等」）で止まるので、ISBN13・タイトルだけを読むようにした。取得日 `fetched_on` を JSON に持たせ、中身が同じなら30日ごとにだけ書き直す（毎週のコミット＝本番反映を起こさない）。検査 `test_fetch_rakuten_books.py` 6件
+- 手順6: #646（著者の列は「著者等」のまま・books/ は再開のときに合わせる・取り直しを入れた）と #219（要件6は今のまま）にコメント
 
 ## 報告
 
