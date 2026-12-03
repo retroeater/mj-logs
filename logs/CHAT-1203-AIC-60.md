@@ -82,7 +82,7 @@ CHAT-1203-AIC-59 は、チャット側が Cloudflare の版の ID（a3f6fbdf）�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1203-AIC-61
 - ブランチ: work/1203-aic
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1203-AIC-60.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-aic
@@ -99,12 +99,12 @@ CHAT-1203-AIC-59 は、チャット側が Cloudflare の版の ID（a3f6fbdf）�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c1c789a3）: https://github.com/retroeater/mj-logs/tree/main/guide/c1c789a3
+ガイド文書（この版を写した時点の最新、mj 27f09489）: https://github.com/retroeater/mj-logs/tree/main/guide/27f09489
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md

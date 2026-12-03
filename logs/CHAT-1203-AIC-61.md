@@ -85,15 +85,72 @@ CHAT-1203-AIC-60 の本番の3問で、白鳥翔の WRC リーグの欄に、最
 - 直し（64031d4e4）: `mentionsLatest()` で半期を見る。`簡略化:` に年度の単位で見ることを足し、検査（第16期・RYUJI の第20期前期と第20期・filtered）を足し、`latestLabel` に改名。「。」だけで区切るのはそのまま
 - 2回目（64031d4e4）: 必須なし。243 pass。RYUJI の検査は def45b9bb では通らないことを1回目に確かめ済み
 
+### 手順2: マージと本番
+
+- cloudflare へマージ: 2845761e5（push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真、05:43 UTC）
+- 2845761e5 の check-run（05:44:29 UTC 時点）:
+
+| 名前 | 状態 | 結果 | 時刻（UTC） |
+|---|---|---|---|
+| Workers Builds: mj-ask | completed | success | 2026-12-03T05:44:06Z |
+| notify | completed | skipped | 2026-12-03T05:44:09Z |
+
+- 選んだ2人（データの `workers/ask/data-ouka.json`・`data-jwrc.json` から）: 魚谷侑未（女流桜花 17行・WRC リーグ 2期。5大会すべてに記録があり、最強戦以外の欄が多い）、藤本哲也（WRC リーグ 19期。WRC リーグで出場の数の多い選手の1人で、言い直しの材料になる期が多い）
+- 本番の3問（UA `mj-internal aic-61-check`、05:44:46〜05:44:56 UTC。形は `{"question":"これまでの成績は？","contest":"all","context":null,"player":<名前>}`）。「データの答え」は、今の cloudflare の data で `playerLead()` と `titleSentence` から手元で作った文（スクリプトは scratchpad の lead61.mjs）。本番の各欄と一字一句比べた
+
+| 問い | 大会 | データの答え＝本番の答え（一致） | 続ける文（Claude） | 言い直し |
+|---|---|---|---|---|
+| 白鳥翔 | 鳳凰戦 | 23期出場。直近の第41期は A1 で1位、決定戦。第41期・第42期の鳳凰位です。（タイトルの文は `withTitle()`） | 無し | 無し |
+| 白鳥翔 | WRC リーグ | 2期出場。直近の第6期は予選で22位、通過 | 無し（AIC-60 で残った文は出ない） | 無し |
+| 白鳥翔 | WRC-R | （最初の文無し）「予選の成績の記録はありませんが、WRC-Rリーグ決勝の第7期に2位の記録があります。」 | ― | 対象外（finals の第7期 2位と合う） |
+| 白鳥翔 | 最強戦 | 12回出場。直近の2026年度はザ・リベンジ～文豪合戦のベスト8 A卓で4位、敗退 | 無し | 無し |
+| 魚谷侑未 | 鳳凰戦 | 31期出場。直近の第43期前期は C1 で17位、残留 | 無し | 無し |
+| 魚谷侑未 | 女流桜花 | 13期出場。直近の第20期は A で4位、残留。第6期・第7期・第16期・第18期の女流桜花です。 | 無し | 無し |
+| 魚谷侑未 | WRC リーグ | 2期出場。直近の第19期は予選で36位、敗退 | 無し | 無し |
+| 魚谷侑未 | WRC-R | 2期出場。直近の第7期は予選で35位、敗退 | 無し | 無し |
+| 魚谷侑未 | 最強戦 | 15回出場。直近の2026年度は超技巧合戦の決勝で3位、敗退 | 無し | 無し |
+| 藤本哲也 | 鳳凰戦 | 43期出場。直近の第43期前期は C1 で3位、昇級 | 無し | 無し |
+| 藤本哲也 | WRC リーグ | 19期出場。直近の第19期は予選で32位、敗退 | 無し | 無し |
+| 藤本哲也 | WRC-R | 6期出場。直近の第7期は予選で9位、通過 | 無し | 無し |
+| 藤本哲也 | 最強戦 | 2回出場。直近の2025年度は全日本プロ選手権のベスト8 B卓で4位、敗退 | 無し | 無し |
+
+- 答えはどの欄もデータと一致し、言い直しは無い。続ける文はどの欄にも無かった（Claude が書かなかったか、落としたか。落とした理由は Workers Logs の `playerTextDropped` で見られるが、セッションからは見ていない）
+- 答えの `remaining` は 8・9・9（`/api/ask/status` は着手時 9）
+
+### 手順3: 起票と記録
+
+- 同じ論点の issue の検索（`search/issues`、クローズ済みを含む。語: 候補 選手名・オートコンプリート・サジェスト・入力中・search.json・AI 検索 候補・選手名 検索）: 同じ論点は無し（#235 は除く。#705 は live/ の検索欄の人名の候補で別）
+- 起票: #707「ナビの AI 検索の欄で、入力中に選手名の候補を出す」（ラベル: 状況: 待ち・分野: UI/UX・対象: 全ページ。#235・#705 の分け方と、#641 待ちに合わせた）
+- ログの直し: CHAT-1202-AIC-57・58 を「完了」、「判断が必要なこと」を「なし（回答: CHAT-1203-AIC-60・61 で本番を確かめた）」に。CHAT-1203-AIC-60 の状態に `/ 続き: CHAT-1203-AIC-61`。あわせて、AIC-60 で止めて行っていなかった CHAT-1203-AIC-59 の状態の `/ 続き: CHAT-1203-AIC-60` を足した（AIC-60 の前提にあった手順。この指示の「止めた手順」に含めた）
+- 持ち越しの一覧: AIC-57 のログの「未確認の項目」から、このログの「未確認の項目」に全文で写した
+- docs/notes/ask-worker.md: 「答えの事実を誰が書くか」の player の2行に言い直しの形を足し、「運用の学び」に「2026-12-03（CHAT-1203-AIC-59〜61）」として、この直し・mj-ask のビルドの見方・版の ID の3行を足した（追記先に矛盾する記述は無し）
+- docs/decisions/operations.md に「2026-12-03（CHAT-1203-AIC-61）」を足した
+- #654 に結果をコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7369089621
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1203-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1203-AIC-61.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-aic
+- 確認用URL: なし
+- マージ: 済み（src: 2845761e5。`Workers Builds: mj-ask` success。本番の3問は一致）。記録は docs のみとして後から cloudflare へ入れた
+- issue: #707（起票）、#654（open。結果をコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7369089621 ）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 持ち越しの一覧（週次の書き出しで実際に聞かれたら直す候補。2週続けて聞かれなければ一覧から外し、#654 にコメントで残す）: (a) context の大会と違う大会の期を聞かれたとき（例: WRC-R の context で「40期後期のリーグ」、2026-11-16。11/23〜29 は聞かれていない） (b) 名字だけの問いで、大会ごとに別の人の答えや候補が1つの答えに混ざる（例「清水」「太田」、2026-11-29） (c) 答えに内部の言葉「一覧」が出る（例「森下」の「得点269.7は一覧の中で最も高い値」、2026-11-23）
+  - 本番の3問で続ける文がどの欄にも無かったのが、Claude が書かなかったためか、落としたためか（Workers Logs の `playerTextDropped`。落としすぎがあれば記録で見る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6979de9c）: https://github.com/retroeater/mj-logs/tree/main/guide/6979de9c
+ガイド文書（この版を写した時点の最新、mj 27f09489）: https://github.com/retroeater/mj-logs/tree/main/guide/27f09489
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6979de9c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6979de9c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6979de9c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6979de9c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6979de9c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6979de9c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md
