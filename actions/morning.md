@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-03 15:39 JST（見た範囲: 2026-12-02 13:39 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-04 00:16 JST（見た範囲: 2026-12-02 22:16 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -42,22 +42,12 @@
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-なし
+- 前日（12/3）: 244分（240分以上）
+- 12月の累計（12/1〜12/3）: 777分（含まれる 3,000分の 25%）
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-02 10:59 JST https://x.com/cyber_forecast/status/2127945692966707544
-  > 【更新情報】
-  > 米国時間2026年12月1日、デスクトップ向けChromeの更新情報が公開されました。
-  > 本件更新(Windows/Mac:158.0.8127.107/.108、Linux:158.0.8127.107)にはセキュリティ修正が含まれています。配信されましたら忘れずにアップデートしてください。
-  > https://t.co/TimdqBb7lQ
-  - リンク: https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop.html
-- 2026-12-02 10:59 JST https://x.com/cyber_forecast/status/2127945764970406108
-  > 【更新情報】
-  > 米国時間2026年12月1日、Android向けChromeの更新プログラムが公開されました。
-  > 本件更新(158.0.8127.107)には、セキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/8XGFRCheRt
-  - リンク: https://chromereleases.googleblog.com/2026/12/chrome-for-android-update.html
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
