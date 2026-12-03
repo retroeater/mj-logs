@@ -56,6 +56,16 @@ TRP-01・02 で作った title/ の入口の「最近見た選手」（#236、�
 - 作業ブランチ: ローカル・リモートとも `work/1203-trp` が fee3accc8 で一致。origin/cloudflare は 44コミット進んでいて祖先でない（取り込む）
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない（指示文は TRP-02 と同じく改行が詰まった形で貼られた。そのまま写した）
 - 0. 「指示」欄の末尾は指示文の最後の行と一致
+- 手順1: TRP-02 のログの状態に `/ 続き: CHAT-1203-TRP-03` を足した（ログ先行の push 6bb600096 に同梱）
+- 手順1: origin/cloudflare（44コミット先行）を merge で取り込んだ（e51c4b578）。衝突なし。テストは `python3 -m unittest discover -s scripts/tests` で 2473件 OK
+- 手順1: `git diff --stat origin/cloudflare...HEAD` は14ファイル。種類ごとに:
+  - 実装: `assets/title.js`、`style.css`（`.mj-title-recent` の7行）、`scripts/generate_title_pages.py`
+  - テスト: `scripts/tests/test_title_js.py`（新規）、`test_title_years.py`、`test_title_check.py`
+  - 文書: `docs/notes/title-pages.md`、`docs/decisions/title.md`、ログ3本（TRP-01・02・03）
+  - 生成物: `title/index.html`（入口の検索の行1行: 入力欄の combobox の属性と `#title_recent` のリスト）、`title/search.json`（選手の所属・期と別名を足した）、`sitemap-title.xml`（`/title/` の lastmod 1行）。title/ の JS・CSS の読み込みは `../assets/title.js`・`../style.css` で版の値を持たないので差分なし
+  - 範囲を超えるファイルは無い。取り込んだ cloudflare 側の44コミットは live/・books/・`generate_live_pages.py`・`sync_all_logs.py`・docs で、title/ の生成が読む `lib/`・`generate_saikyo_pages.py` は変わっていない（title/ の生成物を作り直す必要なし）
+- 止まる条件（未マージの work/）: title/ の関係のファイルを変える未マージのブランチは `work/1101-prp-pub`・`work/1203-prp-yt` の2本。`git merge-tree` で HEAD とも origin/cloudflare とも衝突するが、衝突するファイルはどちらでも同じ（1101-prp-pub: `sitemap-live.xml`、1203-prp-yt: `sitemap-live.xml`・`sitemap-pages.xml`・`pro/index.html`・`houou/results/` の1件・`title/pro-queen/15.html`）で、今回の変更による衝突は無い。両ブランチの `generate_title_pages.py` の変更（import・`period_body` の引数・`pages()`）は今回触った関数と別
+- 止まる条件（スプレッドシート）: cloudflare への push で動くのは `regenerate-sitemap.yml`（`**.html` の変更）と Workers Builds。`regenerate-sitemap.yml` は鍵（secrets）を渡さず `update_sitemap_lastmod.py --from-git` を回すだけでシートを読み書きしない。push の前に実行中・待ちの run が0件であることを確かめた
 
 ## 報告
 
@@ -73,12 +83,12 @@ TRP-01・02 で作った title/ の入口の「最近見た選手」（#236、�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c1c789a3）: https://github.com/retroeater/mj-logs/tree/main/guide/c1c789a3
+ガイド文書（この版を写した時点の最新、mj 1bba71c2）: https://github.com/retroeater/mj-logs/tree/main/guide/1bba71c2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bba71c2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bba71c2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bba71c2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bba71c2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bba71c2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bba71c2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md
