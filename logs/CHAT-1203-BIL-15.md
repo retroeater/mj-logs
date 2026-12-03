@@ -75,6 +75,23 @@
   - 2回目: 直した後は PRP-48 を写さない（「写した 3 件・消した 3 件」）。直す前は PRP-48 を2回写す（前提の実行ログと同じ動き、「写した 5 件・消した 3 件」）
   - 両方に共通の「3件」は CHAT-1010-SWP-12・1011-SWP-14・1011-SWP-18 で、cloudflare で消したログを、未マージの作業ブランチが毎回写し直す動き（直す前も同じ。mj-logs の中身は変わらないので push は起きない。#512 の範囲で、この指示では変えない）
 
+- 自己レビュー（docs/notes/self-review.md。新しい文脈の general-purpose のサブエージェントに、目的・決定・`git diff origin/cloudflare...work/1203-bil -- scripts docs/notes`・CLAUDE.md「コード規約」を渡した）
+
+  1回目（bcd815ab9 まで）: 要修正なし、提案4件。サブエージェントは直す前のコードで足したテストが3件落ちること、今の mj（未マージ 14本）で `choose_versions` が約1.0秒・複数の ref にあるログ 26件であることを確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| `select()` の extra が、mj-logs に無いログ（写し始め SYNC_START より前で未公開のもの）を新たに公開する道がある | 直した（434110e50。mj-logs に写しがあるときだけ足す。検査 `test_extra_does_not_publish_log_missing_from_mj_logs` は、ガードを外した版で落ちることを確かめた〈FAILED (failures=1)〉） |
+| committer の日時で比べる上限に `簡略化:` のコメントが無い | 直した（434110e50。rebase・cherry-pick で負ける、次の一手は片方の版が他方の履歴にあるかで決める） |
+| extra の内包表記に `git show` を直に書き、`copy_logs` と重複 | 直した（434110e50。`show()` に切り出した） |
+| 同じ日時・ガード・3つの ref のテストが無い | 同じ日時とガードは直した（434110e50）。3つの ref は見送り（2つの ref の組で選び方は同じ `max` で、増やしても分岐は増えない） |
+| （参考）cloudflare で消したログを作業ブランチが毎回写し直す既存の動き | 意図どおり（今回の変更の範囲外。#512） |
+
+  2回目（`git diff bcd815ab9 434110e50 -- scripts`）: 要修正なし。ガードで外れるのは SYNC_START より前の未公開のログだけで、狙いの「作業ブランチの古い版が既に写っている」場合は今までどおり置き換わることを確かめた
+- 直した後の手順3のやり直し（mj-logs の main c75d59e、2026-12-03T05:14:39Z）: 直す前「写した 8 件・消した 3 件」、直した後「写した 9 件・消した 3 件」、logs/ の差は上の表と同じ3件（PRP-48 は 1101-prp-pub の版）。直した後の2回目は SWP の3件だけを写し、PRP-48 は写さない
+- (A) 最終: `python3 -m unittest discover -s scripts/tests` Ran 2449 tests、OK
+- マージ前の確かめ: `git fetch origin` のうえ `git merge-base --is-ancestor origin/cloudflare HEAD` が真。同じファイルを変える未マージの work/ は自分の work/1203-bil だけ
+
 ## 報告
 
 - 状態: 対応中
@@ -82,12 +99,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 05331f7f）: https://github.com/retroeater/mj-logs/tree/main/guide/05331f7f
+ガイド文書（この版を写した時点の最新、mj 90b8ac0e）: https://github.com/retroeater/mj-logs/tree/main/guide/90b8ac0e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md

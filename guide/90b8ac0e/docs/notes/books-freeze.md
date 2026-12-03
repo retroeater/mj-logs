@@ -24,6 +24,9 @@
 
 - `books/index.html`・`books/<ISBN13>.html` 190枚は本番に残る。全ページ `<meta name="robots" content="noindex">`。
   `navbar.js`・`llms.txt`・`sitemap.xml` からは辿れない（`sitemap-books.xml` は作成済みだが参照されない）
+- **2026-12-03 に `books/` の HTML（191枚）から楽天のデータを外した**（2026-12-03 の決定、#692）。書影の `<img>`（644か所。書影の無い本と同じ書名の枠 `.mj-book-cover-blank` に置き換えた）・
+  楽天ブックスへのリンク（123本）・「Supported by Rakuten Developers」（191か所）。生成（`scripts/generate_books_pages.py`）は直さず、HTML を直接書き換えた。
+  `data/rakuten_books.json` は pro/ の書籍の面（#641 の公開のブランチ・#646）が使うので残す。books/ は `FROZEN_FROM_ALL` で `all` から外れており、名前を指定した再生成でだけ戻る
 - `/resource_books.html` は引き続き booklog（`https://booklog.jp/users/retroeater`）へ301（2026-11-27 にメニューから外し、docs/notes/redirects.md の「棚卸しの対象」へ移した。#692）
 - `data/rakuten_books.json`（書影・楽天ブックスのURL、ISBN13キー）はそのまま残す。**消さない**（選手個人ページでの流用に備える）
 - 生成・同期・取得のスクリプト（`scripts/generate_books_pages.py`・`scripts/sync_books_calendar.py`・
@@ -46,6 +49,7 @@
 **見出しの現状（2026-09-29）: 「著者」。** 2026-09-28 に、books_pages を名指しで再生成して見出し不一致で止まった件を
 「9/27 以降の変更」と誤って説明したのを受けて、見出しを「著者・監修」から「著者」に戻した（経緯は `https://github.com/retroeater/mj/blob/1c5d349bded69288f2fba904f39ea3d229fd4f76/docs/logs/CHAT-0929-AF-29.md`）。
 2026-09-29 に平野さんが「著者」のままとした。行数は95行のままで、`MIN_BOOKS`（150）は変えていない（名指しの再生成は行数で止まる）。
+**2026-12-03 時点の見出しは「著者等」**（平野さんの決定でこのままにし、books/ を再開のときに合わせる）。
 
 ### カレンダー（削除したもの）
 
@@ -101,12 +105,14 @@
 **楽天の規約は「その他の情報」（価格・在庫以外）を3か月まで保存できる。** `books/` に焼き込まれている
 書影URL・楽天ブックスへのリンクと、`data/rakuten_books.json` が対象。
 
+- **`books/` の HTML の分は 2026-12-03 に外した**（上の「本番・生成物」。期限の前に外す 2026-12-03 の決定）。`data/rakuten_books.json` は pro/ のために残す
+
 - 最後に楽天から取得した日: **2026-09-22**（JST）
   - 根拠: `data/rakuten_books.json` の最終コミット `87f060bd`（2026-09-22T01:47:04+09:00、
     `requested: 190 → found: 123` と中身が変わっており、実際に API から取り直した内容と確認）。
     直前の GitHub Actions 経由の取得（`regenerate-page.yml`、run 35618044147、2026-09-21T15:23:48Z 完了）より後
 - **期限: 2026-12-22**（3か月後）
-- 期限までに再取得しない場合、`books/` の書影・楽天ブックスへのリンクと `data/rakuten_books.json` は
+- 期限までに再取得しない場合、`data/rakuten_books.json` は
   この期限を過ぎて保存し続けることになる。凍結を続けるなら、期限前に削除するか、再取得（自動実行の再開）が要る
 - handover.md「5. 次にやること」の期限付きタスク表と #97 のコメントに同じ期限を書いた
 
@@ -114,7 +120,7 @@
 
 1. 「書籍」タブの現在の列名・行数に `scripts/generate_books_pages.py` の `BOOK_HEADERS`・
    `MIN_BOOKS`/`MAX_BOOKS`（現行150〜300。凍結時点で95行のため、絞り込み後の行数に合わせて見直しが要る）を合わせる。
-   列名は今「著者」で、再開時に「著者」「著者・監修」のどちらに合わせるかは決めていない（上の「見出しの現状」）
+   **列名はシートの「著者等」に合わせる**（2026-12-03 の決定。上の「見出しの現状」）
 2. `scripts/sync_books_calendar.py` も同じ列名を読むため、合わせて直す（`--delete-all` は凍結解除後は使わない想定。
    残すか消すかは再開時に判断）
 3. `.github/workflows/regenerate-page.yml`「楽天の書影を取得」ステップの `if: false` を、コメントに残した元の条件に戻す
