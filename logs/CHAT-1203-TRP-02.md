@@ -58,6 +58,46 @@ CHAT-1203-TRP-01（判断待ち）の「判断が必要なこと」への平野�
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない（指示文は改行が詰まった1段落で貼られた。そのまま写した）
 - 0. 「指示」欄の末尾は指示文の最後の行と一致
 
+### 手順1の確かめ
+
+- #236: Open。最後のコメントは TRP-01 の判断待ち（03:45）と PRP の判断待ち（03:59、`work/1101-prp-pub`、pro/）。他セッションの着手中は無い。TRP-01 のログの状態に「/ 続き: CHAT-1203-TRP-02」を足した（0f8ca0ab3）
+- 前提「チャット側がプレビューを見た」: チャット側の確かめなので、ここでは確かめられない（食い違う実物は無い）
+- 前提「最強戦のキー操作の作り」: `assets/saikyo.js` の個人成績の節。検索欄は候補の部品（`generate_houou_pages.py` の検索欄 427行: `role="combobox" aria-controls="houou_suggest" aria-autocomplete="list" aria-expanded="false"`）、一覧は `role="listbox"`。
+  `optionItem()` 791行（行が `role="option"`・`aria-selected`、mousedown で preventDefault して欄のフォーカスを保つ、行全体の click で選ぶ）、✕ は `tabIndex = -1`（828行）・mousedown の preventDefault・click で `remove()`。
+  `setActive()` 877行（`(i + 件数) % 件数`、`aria-activedescendant`）、欄の keydown 1063行（↓↑ で選ぶ・Esc は固定表示でなければ閉じる・Delete で選んだ履歴を消す・Enter は選んだ行か1件だけならそれ）、focus 1058行・blur 1086行（欄が空なら出し直す）
+- 前提「node の検査の置き場所」: JS の node の検査は `scripts/tests/test_pro_js.py`（`assets/pro.js` の末尾の `if (typeof module !== 'undefined') { module.exports = … }` を `node -e` で require）と、`test_houou_pages.py` の `run_league_js()`（league.js、仮の document）。最強戦（saikyo.js）の JS の検査は無い。`python3 -m unittest discover -s scripts/tests` で回る（CI と同じ）
+- 前提「769306f4d はレビューを受けていない」: そのとおり。今回の1回目のレビューに含めた（下）
+- 未マージの `work/`: `origin/work/1101-prp-pub`・`origin/work/1203-prp-yt` が `style.css`（pro/ の `.mj-pro-recent-link` などの新しい規則。`.mj-title-recent`・`.mj-houou-suggest-*` の既存の規則は変えていない）・`scripts/tests/test_title_years.py`（`period_body()`・`member_link()` の引数の行）・`scripts/generate_title_pages.py`・`docs/notes/title-pages.md`（TRP-01 で書いたとおり期ページの行き先）を変える。この指示が変える関数・節・規則とは別の箇所なので止まらない
+
+### 手順2: 作ったもの（3c81926a0・9244243f7、生成物 8f0620471）
+
+- `assets/title.js`: 履歴の扱いを DOM を使わない関数にして先頭に出した（`parseRecent()`・`recentNames()`・`addRecent()`・`removeRecent()`・`openTarget()`・`stepActive()`・`RECENT_MAX`）。`pro.js` と同じ形で、node のときだけ `module.exports`。
+  ページの中の `readRecent()`・`remember()`・`forget()`・`showRecent()`・`applyFilter()` はこれらを呼ぶ
+- キー操作を最強戦の個人成績にそろえた: 検索欄を `role="combobox"`（`aria-controls="title_recent"`・`aria-autocomplete="list"`・`aria-expanded`）、一覧を `role="listbox"`、行を `role="option"` にし、行全体を押せる（TRP-01 の行の中のボタン `.mj-title-recent-pick` はやめた）。
+  ↓↑ で選び（`aria-activedescendant`、式は最強戦の `setActive()` と同じ）、Enter で開く（選んでいなくて1件だけならその1件）、Delete で選んだ行を消す。✕ は `tabIndex=-1` と mousedown の preventDefault（TRP-01 の ✕ の後のフォーカスの移し〈769306f4d〉は無くなった。最強戦と同じ）。欄を出たら選択を戻す（blur）。
+  合わせ方を変えた所: Esc は最強戦では「固定表示でなければ一覧を閉じる」で、検索欄が空のときは何もしない。title/ は今までの Esc（欄を空にしてフォーカスを外す）のまま（検索欄が空のときは一覧はそのまま出ている）。
+  `aria-controls` は `title_results`（写真カードの結果）から `title_recent` に替えた（combobox が指すのは一覧のため）
+- `style.css`: `.mj-title-recent-pick` と行のカーソルの規則を消した（行は最強戦と同じ `.mj-houou-suggest-item` の指定のまま）
+- `scripts/generate_title_pages.py`: 検索欄と一覧の属性だけ（上）
+- テスト: `scripts/tests/test_title_js.py`（新規、13件。壊れた値・名前でない要素、別名で現在名に直して重複を除く、データにいない名前を落とす、上限5件、先頭に入れる・改名前の名前も消す、該当1人の自動の展開は開くが入れない・2人以上は開かない・最近見た選手からはその人を開いて入れる、↑↓ の位置）。
+  変更前の title.js（769306f4d）で回すと13件とも失敗する（`module.exports` が無い）。`test_title_years.py` に検索欄の combobox と一覧の listbox の確かめを足した。
+  `python3 -m unittest discover -s scripts/tests`: 2461件 OK（9244243f7 の後も OK）。
+  node で確かめていないこと: 写真カードを押したときに入れる1行（`buildPlayer()` の click）と、`openTarget()` の `remember` を見て入れる1行、キー操作の状態（下の Playwright で確かめた）
+- 生成: 起動の前に実行中・待ちの実行を見た（1回目の前は無し、2回目の前はこのブランチの「公開対象の検査」だけで、シートを読み書きしない）。
+  dry_run（run 47036112112、compare_ref `origin/cloudflare`）の注釈は「compare: 差分あり 1 件 / title/index.html (2 行)」。本実行（run 47036295006）のコミット 8f0620471 は `title/index.html` の1ファイル1行（検索欄の属性と一覧の `role="listbox"`）。ほかのページ・シートの変化による差分は無かった
+
+### 1回目のレビュー（769306f4d と 3c81926a0、新しい文脈のサブエージェント）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 入力から 120ms の間は一覧が残り、貼り付け・1字の直後の Enter で履歴の1件が開いて記録される（↓→Enter も） | 直した（9244243f7。入力を受けた時点で `showRecent()` を呼んで一覧を消す。最強戦は入力ですぐ描き直す）。「佐藤」を貼って直後に Enter で、欄は「佐藤」のまま・履歴は変わらないことを Playwright で確認 |
+| 欄を出ても ↓ の選択（`aria-selected`・`aria-activedescendant`）が残り、戻って Enter で古い選択が開く | 直した（9244243f7。blur で欄が空なら `showRecent()`。最強戦の blur と同じ）。↓↓ → Tab で選択が消え、戻って Enter で何も開かないことを確認 |
+| ✕ の後のフォーカスの移し（769306f4d）が無くなった。スクリーンリーダーで ✕ にフォーカスが付くと消した後に body に落ちる | 意図どおり（最強戦と同じ形にした。Tab では ✕ に止まらない） |
+| 検索欄が常に combobox で、写真カードの結果を出している間も「コンボボックス、折りたたみ」と読まれる。`aria-controls` が結果の領域を指さなくなった | 判断が必要なこと（最強戦は欄が本当に候補の部品。title/ だけの食い違い） |
+| `role="option"` の中に ✕ のボタンがある（axe の nested-interactive）。行の読み上げ名が長い | 意図どおり（最強戦と同じ形。記録だけ） |
+| `stepActive()` の `delta` をページで使っていない | 直した（9244243f7、`stepActive(i, count)`） |
+| node の検査が DOM 側の決まり（写真カードの click で入れる・`remember` を見る1行）とキー操作を見ていない | 上の「node で確かめていないこと」に書いた。Playwright で確かめた |
+
 ## 報告
 
 - 状態: 対応中
