@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-03 12:37 JST
+- 書き出した時刻: 2026-12-03 12:43 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 12:42 | push | work/1101-prp-pub | in_progress | #1678（47029665426） |  |
 | 2026-12-03 12:35 | push | work/1101-prp-pub | failure | #1677（47028844617） | 1分05秒 |
 | 2026-12-03 12:31 | push | work/1101-prp-pub | failure | #1676（47028312426） | 0分57秒 |
 | 2026-12-03 12:30 | push | work/1203-trp | success | #1675（47028168325） | 0分58秒 |
 | 2026-12-03 12:30 | push | work/1101-prp-pub | failure | #1674（47028129726） | 0分52秒 |
-| 2026-12-03 12:28 | push | work/1203-trp | success | #1673（47027959203） | 0分59秒 |
 
 - #1677 failure: ジョブ「check」 ステップ「Python のテスト」
 - #1676 failure: ジョブ「check」 ステップ「Python のテスト」
@@ -228,12 +228,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-03 12:35 | workflow_dispatch | work/1101-prp-pub | in_progress | #1040（47028857454） |  |
+| 2026-12-03 12:35 | workflow_dispatch | work/1101-prp-pub | failure | #1040（47028857454） | 5分11秒 |
 | 2026-12-03 12:25 | workflow_dispatch | work/1203-trp | success | #1039（47027591451） | 1分19秒 |
 | 2026-12-03 12:24 | workflow_dispatch | work/1203-trp | success | #1038（47027407928） | 1分06秒 |
 | 2026-12-03 12:22 | workflow_dispatch | work/1203-trp | failure | #1037（47027175193） | 0分54秒 |
 | 2026-12-03 04:40 | workflow_dispatch | work/1101-prp-pub | success | #1036（46954563100） | 1分38秒 |
 
+- #1040 failure: ジョブ「regenerate」 ステップ「楽天の書影の取得失敗を報告」
 - #1037 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
 ## regenerate-saikyo.yml
