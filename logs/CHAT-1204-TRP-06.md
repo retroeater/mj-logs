@@ -105,6 +105,7 @@ Playwright の Chromium、ローカル（`python3 -m http.server`）で `?name=�
 - 注: 提案3 の場面は「右が選ばれておらず、右の欄に文字がある」ときだけ起きる。左は右より先に選ぶので（左が空のまま右だけ選ばれた状態は無い）、左右を入れ替えた場面は無い。?name=A,B で一方の「変更」の後にもう一方の「変更」を押すと、元の側は戻る（1回目のレビューで確かめた。直す前は空の欄のまま残っていた）
 - H の作り方: Chromium のタッチでは、✕ の上で指をずらすと必ず pointercancel になり、印が解ける（イベントの記録で確かめた）。このため「ずらしても pointercancel にならない」押し方は、タッチでは作れなかった。ずらすのはマウスで行い（印だけが残る）、欄からフォーカスを外し（`blur()`、キーボードの「完了」の代わり）、欄をタッチでタップした。Chromium のタッチのタップは pointerdown と mousedown・focus が別の処理になるので、直す前の「タップの途中で戻る」は再現した。iPhone の実機で「ずらしても pointercancel にならない」押し方が起きるかは未確認
 - プレビュー（746bb548a。`assets/saikyo.js`・`saikyo/vs/index.html`・`style.css` の配信の sha1 は HEAD と一致）でも同じ表の「直した後」を回し、20通りすべて OK。I・K も同じ
+- レビューの後の直し（f598b08ee・6ebc284b5）の後も、ローカルとプレビュー（配信の `assets/saikyo.js` の sha1 が 6ebc284b5 と一致）で同じ表を回し、20通りすべて OK。I・K も同じ
 - TRP-04・05 の検査（7ページの ✕ が入力で出る → 押すと空・検索前・欄にフォーカス、幅 360・1280 × 明るい・暗い配色）をプレビュー（746bb548a）で回し、28通りすべて OK、ページのエラー0件。books/ はブラウザの ✕ のまま（`::-webkit-search-cancel-button` の display が block）
 
 ### 自己レビュー（docs/notes/self-review.md）
@@ -132,6 +133,10 @@ Playwright の Chromium、ローカル（`python3 -m http.server`）で `?name=�
 
 - docs/notes/saikyo-page-design.md「対戦成績」の「1段目 左右のカード」: 戻すかを左右ごとに決めること（`vsLeavesField()`）と、押し始めの印を解く時機を足した（746bb548a）。追記先の今の内容と矛盾は無い
 - docs/decisions/design-renewal.md に TRP-06 の決定を足した（TRP-04・05 と同じ分野）
+
+### issue
+
+- #706: 着手中のコメントと、判断待ちのコメントを書いた（本文・状態・ラベルは変えていない）
 
 ## 報告
 
