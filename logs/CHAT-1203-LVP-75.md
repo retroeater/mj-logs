@@ -66,6 +66,25 @@ Chat-Ref: CHAT-1203-LVP-75
 - 作業ブランチ: work/1203-lvp はローカル・リモートとも無し → `git checkout -b work/1203-lvp origin/cloudflare`
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
 - 0. 指示欄の末尾は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
+- #695: open。最後のコメントは CHAT-1203-PRP-48 の「判断待ち」（比べの表）。live/ の日付の並びについて他セッションの着手中コメントは無い
+- 0章ゲート（未マージの work/ ブランチ）: `assets/live.js`・`docs/notes/live-page-design.md`・`docs/decisions/live.md` を変えているブランチは無い。
+  `scripts/generate_live_pages.py` は `work/1101-prp-pub` と `work/1203-prp-yt` が同じ差分（選手のカードの行き先を pro/ に、`build_player_card`・`staff_cards`・`build_individual` の引数 `slugs`・`page_outputs`）を持つ。
+  今回変える関数（`build_page_card`・`build_page_row`・`page_date_order` の隣・`build_top`）とは別。`build_individual` は両方が触るが、向こうは引数と対局者・実況解説のカードの行、こちらは「他の対局」の並びの1行で別の箇所（コードのコミットを試しに作って `git merge-tree` で確かめ、両ブランチとも scripts は衝突なし）。
+  `work/1203-prp-yt` との衝突は `houou/results/小笠原樹.json` で、origin/cloudflare との間に元からある（今回の変更と無関係）
+- 手順1（今の作り、origin/cloudflare 00c214b7e の `scripts/generate_live_pages.py`）。前提の「今の形」と一致:
+  - トップの行: `build_top()`（1192 行付近）が `sorted(pages, key=(p.updated, p.key), reverse=True)` で並べ、`build_page_row()`（788 行）が `date_label(page.updated)` に「更新」。`Page.updated`（199 行）は動画の `sort_date` の最大
+  - 「他の対局」: `build_individual()` の `page_date_order()`（919 行。`(p.date, p.key)` の降順）で並べ、`build_page_card()`（738 行）が `date_label(page.date)`。`Page.date` は `dated_video`（`sort_date` の最小）の日付
+  - `sort_date` はライブが配信日、ほかは公開日（Video の定義）。`assets/live.js` は並べ替え・日付の表示をしない（絞り込みだけ）
+  - pro/ と共用: `generate_pro_pages.py` が `live_pages.page_date_order()`・`live_pages.date_label()`・`search_text()`・`load()` を使う。`build_page_card`・`build_page_row` は使わない
+  - `build_page_row()` は期のページの行（「更新」のまま残す側）でも使う。`page_date_order()` はタイトル戦のページの期の行（最新の対局の選び）でも使う
+- 手順2（実装）: `page_date_order()`・`date_label()` は pro/ とタイトル戦のページが使うので変えず、次を足した
+  - `date_span_label(first, last)`: 日付の幅の書き方。置き場所は `scripts/generate_live_pages.py` の `date_label()` の隣（pro/ の生成は既に `live_pages.date_label()` を呼んでいるので、同じく `live_pages.date_span_label()` で呼べる）
+  - `updated_order(pages)`: `(p.updated, p.key)` の降順。トップ（`build_top()` の並び）と「他の対局」で使う
+  - `build_page_row()` に `span`（既定は偽）を足し、トップだけ真にして「更新」の代わりに幅を出す。期のページの行は今のまま
+  - `build_page_card()`（「他の対局」だけが使う）の日付を幅に
+  - 対象外: 段のカード（`page_tile`、`video.sort_date`）・ヒーロー（`page.date`）・検索に入れる日付（`search_text`）・タイトル戦の期の行・`date_range()` は変えていない
+- テスト: `DateSpanTest`（同じ日・同じ年・年をまたぐ・並び）と `RowDateTest.test_top_row_and_card_span` を足した。全体 2448 件 OK。
+  修正前の `generate_live_pages.py`（origin/cloudflare）に差し替えると新しい5件が落ちることを確かめた
 
 ## 報告
 
