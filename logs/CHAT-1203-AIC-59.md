@@ -51,15 +51,60 @@ CHAT-1202-AIC-57 の直し（782b0966c）は、mj-ask の本番に入った見�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0章: 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。`GET https://ryoei.pro/api/ask/status`（UA `mj-internal aic-59-check`、2026-12-03 04:57 UTC）→ `{"status":"open","remaining":10,"max":200}`（3問以上）
+- 作業ブランチ: origin/work/1203-aic は無し → origin/cloudflare（00c214b7e）から作った
+
+### 手順1: a3f6fbdf で始まるコミットが無い（止まる条件）
+
+`git log --oneline origin/cloudflare --grep 'CHAT-1202-TOP-25'` の結果に a3f6fbdf で始まるものは無い。`git rev-parse --verify 'a3f6fbdf^{commit}'` も全ブランチで見つからない。前提の件名と同じコミットは別の SHA にある:
+
+| SHA | 時刻（UTC） | 件名 | 782b0966c を含むか | Workers Builds の check-run |
+|---|---|---|---|---|
+| 6a3314656 | 2026-12-02 16:26:12 | docs: record the 2026-12-03 decision for CHAT-1202-TOP-25 | 含む（`merge-base --is-ancestor` が真） | mj: success・mj-ask: success（どちらも 16:27:11） |
+
+a3f6fbdf は Cloudflare の画面のデプロイ（バージョン）の ID で、コミットの SHA ではない見込み（要確認。セッションからは画面を見られない）。前提のコミットが SHA で見つからないので、止まる条件のとおり手順2（本番の3問）以後は行っていない。本番の要求は使っていない（残り 10 問のまま）。
+
+参考（読み取りだけで見たこと。判断には使っていない）:
+
+| SHA | 時刻（UTC） | 件名（先頭） | `workers/ask/` を変えたか | Workers Builds の check-run |
+|---|---|---|---|---|
+| 782b0966c | 2026-12-02 02:26:16 | AIC-57 の src のマージ | 変えた | 付いていない |
+| ae0d2477e | 2026-12-02 15:14:48 | chore: regenerate workers/ask/data.json … | 変えた | mj: success（mj-ask は付いていない） |
+| 6a3314656 | 2026-12-02 16:26:12 | docs: record the 2026-12-03 decision for CHAT-1202-TOP-25 | 変えていない | mj: success・mj-ask: success |
+| d3424b3f3 | 2026-12-02 19:06:39 | chore: regenerate live/ _redirects …（6a3314656 の後で `workers/ask/` を変えた唯一のコミット。`workers/ask/data-schedule.json`） | 変えた | mj: failure（19:37:57）・mj-ask: success（2026-12-03 04:53:22） |
+| 00c214b7e | 2026-12-02 19:10:54 | chore: regenerate workers/ask/data.json … | 変えていない（件名に挙がるが差分なし） | mj: success |
+
+- 6a3314656 は docs だけのコミットだが mj-ask の check-run が付いている。push 単位で watch paths が見られている（同じ push に `workers/ask/` の変更が含まれた）見込み（要確認）
+- d3424b3f3 の mj-ask の success（04:53 UTC）は、平野さんが画面でやり直した分の見込み（この指示の範囲外）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1203-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1203-AIC-59.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-aic
+- 確認用URL: なし
+- マージ: このログと decisions だけを docs のみとして cloudflare へ入れた（成果物なし）
+- issue: #654（open。止まったことをコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7368240747 ）。新しい issue は起こしていない
+- 判断が必要なこと:
+  - 手順1の止まる条件（a3f6fbdf で始まるコミットが無い）で止まった。同じ件名のコミットは 6a3314656 で、782b0966c を含み、`Workers Builds: mj-ask` は success（`## 経過`）。a3f6fbdf は Cloudflare のデプロイの ID の見込み。6a3314656 を前提のコミットとして手順2（本番の3問）から続けてよいかを決める。続けるときは、手順3（起票・AIC-57/58 のログの直し・持ち越しの一覧の写し・ask-worker.md・decisions）もあわせて行う
+- 未確認の項目:
+  - mj-ask の本番の3問（CHAT-1202-AIC-57 のログの `## 経過` のとおり）
+  - 持ち越しの一覧の正は、まだ CHAT-1202-AIC-57 のログの「未確認の項目」（この指示では写していない）
+  - 6a3314656（docs だけのコミット）に mj-ask の check-run が付いた理由（push 単位で watch paths が見られている見込み）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8e17f69e）: https://github.com/retroeater/mj-logs/tree/main/guide/8e17f69e
+ガイド文書（この版を写した時点の最新、mj ec1f8c0a）: https://github.com/retroeater/mj-logs/tree/main/guide/ec1f8c0a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e17f69e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec1f8c0a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec1f8c0a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec1f8c0a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec1f8c0a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec1f8c0a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec1f8c0a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00c214b7.md
