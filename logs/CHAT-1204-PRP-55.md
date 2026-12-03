@@ -62,6 +62,13 @@ pro/ を未公開（noindex）のまま、第1弾を cloudflare に入れる。1
 
 ## 経過
 
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。origin/work/1203-prp-s1 は 62b1bcbfc で未マージ、origin/cloudflare は 27f094895 のまま（取り込むものなし）
+- 直し（309a219a7）: `generate_ask_data.py` の `finals_data` で `p` の行を3つの値で受けていたのを、`player[0]`（名前）・`player[2]`（期と順位）の添字で読む形に。4つ目は `generate_title_pages.py` の `build_search_data` が足した「東京・30期」の文字列。テスト `test_row_with_extra`（4つの値の行）を足し、修正前のコードでは `ValueError: too many values to unpack (expected 3)` で落ちることを確かめた。実データの `title/search.json`（行は4つの値）で `finals_data` が42期分を返すことも確かめた
+- ほかの読み手: `git grep '["p"]'` で洗った。title/search.json の `p` を読むのは `generate_pro_pages.py`（767・776・787行、添字で読む）と `assets/title.js`（194行、添字）で、4つの値でも落ちない。`generate_pro_pages.py` の 417・816行と `generate_saikyo_pages.py` は最強戦のデータで別物。top_ask.js・pro.js・workers/ は pro/search.json を読む
+- docs（da2b8e4fb）: `docs/notes/pro-pages.md` の test_pro_pages.py の説明を、戻した後の検査（noindex がちょうど1つ・canonical なし、`sitemap-pro.xml` の検査なし）に直した。`docs/logs/CHAT-1203-PRP-54.md` の状態に「 / 続き: CHAT-1204-PRP-55」を足した
+- テスト: Python 2,595 件 OK、Node は ask 243・pros-redirect 8・scheduler 47 がすべて pass
+- レビュー（新しい文脈のサブエージェント、差分 de6908d7d..da2b8e4fb）: 問題なし。直さなくてよい点として `generate_pro_pages.load_titles()` の docstring が `p` を3つの値で書いている（差分の外）
+
 ## 報告
 
 - 状態: 中断（作業中）
@@ -78,12 +85,12 @@ pro/ を未公開（noindex）のまま、第1弾を cloudflare に入れる。1
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 27f09489）: https://github.com/retroeater/mj-logs/tree/main/guide/27f09489
+ガイド文書（この版を写した時点の最新、mj a8f31210）: https://github.com/retroeater/mj-logs/tree/main/guide/a8f31210
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/27f09489/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/27f09489.md
