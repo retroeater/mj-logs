@@ -110,18 +110,73 @@ pro/ を未公開（noindex）のまま、公開のブランチの変更の大�
 - work/1203-prp-yt: 公開のブランチの古い先端（e1ad665b2）＋ #330 の確かめのコミット 36f7ad4c7（`fetch-youtube.yml` だけ）。戻しの対象の差分は公開のブランチから来たもので、このブランチ自身の変更は戻しの対象に無い
 - work/1103-ryo5・work/1115-rsc-autowrite: `scripts/tests/` の別のファイルだけ（`test_survey_ryoei_photos.py`・`test_research_candidates.py`）
 
+
+### 手順2: 記録
+
+- `docs/decisions/pros.md` に 2026-12-03（CHAT-1203-PRP-54）の節を足し、置き換えた前の決定に印を付けた（PRP-48 の比較ページの入口・「きょう」、PRP-49 の .ics の入口、PRP-50 の「別のブランチで」）（コミット 52cc4f79b）
+- `docs/notes/pro-pages.md`「公開のマージ（#641）」を、第1弾と「第1弾の後に残る『公開の段』」（戻しのコミット `36fea8612` と、公開の日にそれを revert すること）の形に書き直し、「公開の日の手順」の2を revert の形にした。サイトマップの行は「公開の日から」、.ics の noindex の行を足した
+- #641 の本文「公開の日・その後にやること」に「第1弾の戻しのコミット `36fea8612` を revert する」を足し、マージの指示の行を revert の形にした（06:31 に本文を更新）
+- 前のログ PRP-52・PRP-53 の `## 報告` の状態に ` / 続き: CHAT-1203-PRP-54` を足した
+
+### 手順3: 確かめ
+
+- 起動前に、動いている実行は「公開対象の検査」（シートを読み書きしない）だけだった。`regenerate-page.yml` の all はシートを読むだけ（鍵は sheets-reader）、楽天の取得は `data/rakuten_books.json` を書く
+- `regenerate-page.yml`（ref: work/1203-prp-s1、`target_page: all`）run 47050709571: 06:31〜06:38。結論は failure（「飛ばしたページを報告」の段。生成物は push された: fb717b80f）
+  - **飛ばしたページ: `ask_data`・`ask_data_jwrc`・`ask_data_ouka`・`ask_data_wrcr`**（`generate_ask_data.py:156` の `for name, _, entries in search["p"]` が `ValueError: too many values to unpack (expected 3, got 4)`）
+  - 原因は cloudflare にある: TRP-01 の 33307e393（2026-12-03 03:22、title/ の最近見た選手）で `title/search.json` の `p` の行が4つの値になった（origin/cloudflare の `title/search.json` は 583行すべて4つ）。`generate_ask_data.py`・`generate_title_pages.py` はどちらも origin/cloudflare と同じ。cloudflare ではその後 ask_data を作り直す実行が無いので、まだ表に出ていない。**次に cloudflare で all（週次の月曜、または `scripts/lib/` の変更の push。第1弾のマージも当たる）が回ると同じく飛ぶ**
+  - 飛ばした4つは出力を戻したので、`workers/ask/` の差分（origin/cloudflare と）は再生成の後も **0**
+- 公開中のページの生成物と origin/cloudflare（27f094895 以後の cloudflare の生成は 04:36 の title/ が最後）の比べ（fb717b80f）:
+
+| 種類 | ファイル | 差分 | 許す差分か |
+|---|---|---|---|
+| 鳳凰戦の最近見た選手のキー | houou/ の13ページ（トップ・leagues・players・race・ranking の9部門） | `<script type="application/json" id="league_contest">{"recentKey":"mj:recent-players:houou","recentFrom":"mj:recent-players"}</script>` の1行 | (b) |
+| OGP の画像の場所 | `jpml_pros.html` | og:image が `img/ogp/pros/` → `img/ogp/pro/` | (b) |
+| llms.txt | `llms.txt` | 3行目「1,100名超」→「約1,100名」（2026-11-04 の決定。PRP-53 で「戻さない」とした） | (b) に準じる（PRP-53 の R-4 の注記） |
+| **サイトマップの lastmod（日付だけ）** | `sitemap-title.xml` 328件・`sitemap-wayhome.xml` 46件・`sitemap-live.xml` 30件・`sitemap-pages.xml` 16件（`/`・houou/ の13・ouka/players/ ほか）・`sitemap-saikyo.xml` 1件 | lastmod が 2026-12-03 に。title/・live/・wayhome/ の HTML と `index.html` の中身は cloudflare と同じ（`git diff --quiet` が真）。公開のブランチの生成物のコミットがこれらを一度変え（/pro/ への行き先）、戻しの後の再生成で元に戻したため、`update_sitemap_lastmod.py --from-git` が見る最終コミット日が今日になった | **(a)(b) のどちらでもない → 止まる条件** |
+| houou/ の lastmod | `sitemap-pages.xml` の houou/ の13件 | 中身が (b) で変わったので今日 | (b) の結果 |
+| ほか | houou/ 以外の ouka/・jwrc/・wrcr/・saikyo/・title/・live/・wayhome/・`navbar.js`・`index.html`・top/・r/・log/ | 差分なし | — |
+
+- サイトマップの lastmod の違いは、マージで本番に出ると、中身の変わらない title/ など約420件の lastmod が今日になる（ページの見え方は変わらない）。案1 の merge で履歴に公開のブランチの生成物のコミットが入る限り避けられない（lastmod は手で書き換えない、#265）
+- pro/: `pro/**/index.html` 1,100枚（トップ・比較・個別 1,098）すべて noindex がちょうど1つ・canonical なし。`sitemap-pro.xml` は無い。`navbar.js`・`index.html`・`llms.txt`・サイトマップに `/pro/` への行き先は無い（`navbar.js:87` は今いる場所の判定で cloudflare と同じ）
+- プレビュー（`Workers Builds: mj` の check-run、fb717b80f、success。URL はターミナルの最終報告だけ）を headless Chrome（UA に mj-internal）で:
+  - `/jpml_pros.html` のナビの「連盟プロ」は `/jpml_pros.html`。houou/・title/ のナビは下から出るシートで、行き先は `navbar.js`（cloudflare と同じ）から作る。houou/・title/ のページに `/pro/` へのリンクは0件
+  - `/` のサイドメニューの「Database」は `jpml_pros.html`
+  - pro/ の個別ページ（1件）は 200、h1 あり、robots は noindex の1つ、canonical 0
+  - `/pro/<slug>/plans.ics` は 200・`content-type: text/calendar`・`x-robots-tag: noindex`。workers.dev は `_headers` の別の規則でも noindex が付くので、`.ics` の規則が効いたかはプレビューでは見分けられない（本番で確かめる）
+- 止まる条件に当たった後は、読むだけの確かめ（数・プレビュー）だけを行い、ファイルは変えていない
+
+### レビュー（新しい文脈のサブエージェント、1回目）
+
+- 対象: `git diff 55aa28780 36fea8612` と origin/cloudflare との差分（生成物を除く）。観点: 公開の段の残り・残すべきものの戻し過ぎ・壊れたコード（import・JS の構文・最強戦の添字）・`_headers` の書き方
+- 結果: 公開の段の戻しと残すものは問題なし。テスト Python 2,594件 OK・Node ask 243・pros-redirect 8・scheduler 47 すべて成功、`node --check` 7ファイル ok、未使用の import なし
+- 所見:
+  1. 再生成の前の生成物は公開の段のまま（pro/ に noindex なし等）→ 再生成 fb717b80f で解消（上の数）
+  2. `scripts/lib/pro_search.py` は今のコードから呼ばれない（公開の日の revert で使われる。残す）
+  3. `docs/notes/pro-pages.md` の検査の説明（test_pro_pages.py の「公開の段〈noindex なし・canonical・… `sitemap-pro.xml` の lastmod〉」）が戻した後の検査と食い違う（文書だけ。直していない）
+  4. `workers/pros-redirect/wrangler.jsonc` のルートは、Workers Builds のプロジェクト（P1）がまだ無ければ動かない。既にダッシュボードでつないでいないかは、ここからは確かめられない
+
+### コミット
+
+- 55aa28780 merge・36fea8612 戻し（公開の日に revert）・018ac99a5 `_headers` の .ics と books-freeze.md・7f21e468b ログ・52cc4f79b docs（decisions と pro-pages.md）・fb717b80f 再生成（GitHub Actions）
+- 楽天の取得の段は成功（`fetch_rakuten_books.py`: 書影あり 72冊・無し 38冊）。`data/rakuten_books.json` は cloudflare から 53行増・285行減（「書籍」シートの今の110冊で取り直した。第1弾の狙いの週次の取り直しの初回の形）
+
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1203-prp-s1
 - ログ: https://github.com/retroeater/mj/blob/work/1203-prp-s1/docs/logs/CHAT-1203-PRP-54.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-prp-s1
-- 確認用URL: なし
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
-- エラー: なし
+- 確認用URL: プレビューあり（URL は最終報告ではなく `Workers Builds: mj` の check-run〈fb717b80f〉）。確認したページ: `/jpml_pros.html`・`/`・`/houou/`・`/title/`・pro/ の個別ページ1件・`plans.ics`。この版の印: 鳳凰戦のページの `<script id="league_contest">` に `mj:recent-players:houou` がある
+- マージ: 未（指示どおり cloudflare へは入れない）
+- issue: #641（着手中・判断待ちのコメント、本文の「公開の日・その後にやること」に revert の行を足した）
+- 判断が必要なこと:
+  - **止まる条件に当たった**: 手順3の比べで、許す差分 (a)(b) のほかに、サイトマップの lastmod の日付だけの違いが出た（`sitemap-title.xml` 328件・`sitemap-wayhome.xml` 46件・`sitemap-live.xml` 30件・`sitemap-pages.xml` の `/` など・`sitemap-saikyo.xml` 1件。ページの中身は cloudflare と同じ）。案1 の merge で公開のブランチの生成物のコミットが履歴に入るためで、マージすれば本番でもこれらの lastmod が今日になる。受け入れるか（受け入れればマージの指示へ進める）
+  - **cloudflare 側の不具合（このブランチの変更ではない）**: TRP-01（33307e393）で `title/search.json` の行が4つになり、`generate_ask_data.py` の `finals_data()` が3つで受けて落ちる。ask_data・ask_data_jwrc・ask_data_ouka・ask_data_wrcr が生成できない（今回の all で飛んだ。workers/ask の差分は 0 のまま）。cloudflare でも次の all（第1弾のマージの push を含む）で同じく飛ぶ。直す系列（TRP か PRP か）と時機
+  - プレビューで見てほしいページ: pro/ のトップ・個別ページ（「きょう」・比較の入口・.ics の入口は次の指示で直す前の形）、houou/players/（最近見た選手が `mj:recent-players` から引っ越すか）、AI 検索のカード（写真と「ほか N件」）
+  - マージの指示で決めること: 上の2つ。`docs/notes/pro-pages.md` の検査の説明（test_pro_pages.py の「公開の段〈noindex なし…〉」）が戻した後の検査と食い違う（文書だけ、直していない）。`workers/pros-redirect` の Workers Builds のプロジェクト（P1）をまだ作っていないこと（作っていればマージで 301 が効く。ここからは確かめられない）
+- 未確認の項目:
+  - `/pro/:slug/plans.ics` の `X-Robots-Tag: noindex` が本番で付くか（workers.dev は別の規則でも付くので見分けられない）
+- エラー: 再生成の run 47050709571 が failure（ask_data 系4つを飛ばした。原因は上の cloudflare 側の不具合）
 
 <!-- guide-links -->
 ---
