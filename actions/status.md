@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-03 12:28 JST
+- 書き出した時刻: 2026-12-03 12:31 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,15 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 12:30 | push | work/1203-trp | in_progress | #1675（47028168325） |  |
+| 2026-12-03 12:30 | push | work/1101-prp-pub | in_progress | #1674（47028129726） |  |
+| 2026-12-03 12:28 | push | work/1203-trp | success | #1673（47027959203） | 0分59秒 |
 | 2026-12-03 12:23 | push | work/1101-prp-pub | failure | #1672（47027314932） | 1分30秒 |
 | 2026-12-03 12:23 | push | work/1203-trp | success | #1671（47027266902） | 1分00秒 |
-| 2026-12-03 12:22 | push | work/1101-prp-pub | failure | #1670（47027174373） | 0分54秒 |
-| 2026-12-03 12:22 | push | work/1203-trp | success | #1669（47027158216） | 0分59秒 |
-| 2026-12-03 12:20 | push | work/1101-prp-pub | failure | #1668（47026896398） | 0分48秒 |
 
 - #1672 failure: ジョブ「check」 ステップ「Python のテスト」
-- #1670 failure: ジョブ「check」 ステップ「Python のテスト」
-- #1668 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -52,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 12:29 | check_run | cloudflare | skipped | #2189（47028040991） | 0分01秒 |
 | 2026-12-03 12:24 | check_run | cloudflare | skipped | #2188（47027409496） | 0分01秒 |
 | 2026-12-03 12:23 | check_run | cloudflare | skipped | #2187（47027272639） | 0分00秒 |
 | 2026-12-03 12:23 | check_run | cloudflare | skipped | #2186（47027242213） | 0分01秒 |
 | 2026-12-03 12:21 | check_run | cloudflare | skipped | #2185（47027027247） | 0分01秒 |
-| 2026-12-03 12:19 | check_run | cloudflare | skipped | #2184（47026726056） | 0分00秒 |
 
 ## check-image-links.yml
 
