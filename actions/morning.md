@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 02:49 JST（見た範囲: 2026-12-03 00:49 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-04 04:02 JST（見た範囲: 2026-12-03 02:02 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -24,6 +24,7 @@
 - 2026-12-03 13:25 regenerate-page.yml failure（workflow_dispatch・work/1203-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47035180367
 - 2026-12-03 15:31 regenerate-page.yml failure（workflow_dispatch・work/1203-prp-s1）ジョブ「regenerate」：生成に失敗したページを飛ばしました: ask_data, ask_data_jwrc, ask_data_ouka, ask_data_wrcr（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/47050709571
 - 2026-12-04 02:24 check-assets.yml failure（push・work/1204-prp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47162016690
+- 2026-12-04 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/47180183380
 
 ## 2. 予約実行の未実行（予定から3時間以内は「遅れの可能性」。3時間を超えて始まった実行は「遅れて実行」）
 
@@ -48,7 +49,17 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-なし
+- 2026-12-03 11:12 JST https://x.com/cyber_forecast/status/2128311439337361879
+  > 【更新情報】
+  > 米国時間2026年12月2日、GoogleからChromeOS のセキュリティアップデート情報が公開されました（バージョン名:16868.37.0)。
+  > 更新が配信されましたら忘れずにアップデートしてください。
+  > https://t.co/8g3H43Eqem
+  - リンク: https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-chromeos.html
+- 2026-12-03 17:50 JST https://x.com/cyber_forecast/status/2128411621987111288
+  > 【注意喚起】
+  > 2026年12月3日、不正アプリのインストールへ誘導するフィッシングメールの報告を受けているとして、フィッシング対策協議会が注意喚起をしています。ご確認ください。
+  > https://t.co/QKEWK3drDC
+  - リンク: https://www.antiphishing.jp/
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
