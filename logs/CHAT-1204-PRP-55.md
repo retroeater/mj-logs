@@ -69,28 +69,48 @@ pro/ を未公開（noindex）のまま、第1弾を cloudflare に入れる。1
 - テスト: Python 2,595 件 OK、Node は ask 243・pros-redirect 8・scheduler 47 がすべて pass
 - レビュー（新しい文脈のサブエージェント、差分 de6908d7d..da2b8e4fb）: 問題なし。直さなくてよい点として `generate_pro_pages.load_titles()` の docstring が `p` を3つの値で書いている（差分の外）
 
+- マージ（2026-12-03 15:17 UTC）: push 直前に再 fetch し、origin/cloudflare（27f094895）が HEAD の祖先であることを確かめて `git push origin work/1203-prp-s1:cloudflare`。fast-forward で 27f094895..a8f31210d。マージのコミットは作らない形なので、「マージの SHA」は cloudflare の先頭 a8f31210d、範囲は 27f094895..a8f31210d とした（(a) で戻すなら `git revert -m 1` ではなく、この範囲の revert または 27f094895 の木に戻すコミットになる。今回は (a) が通ったので使っていない）
+- 作り直し: push で `regenerate-page.yml`（run 47136728519、push 検知）が動き success（15:20）。対象は変更判定で books_pages 以外の全ページ（ask_data・ask_data_jwrc・ask_data_ouka・ask_data_saikyo・ask_data_wrcr を含む）で、飛ばしたページなし。生成のコミット 9a6ee9ac6（29ファイル。pro/ の過ぎた予定が消えた分・top/・`workers/ask/data-schedule.json`。`_redirects` の先頭行はそのまま）。`サイトマップの lastmod の同期`（47136728655）も success
+- push 検知は `all` ではないため、指示の手順2のとおり cloudflare を ref に `target_page: all` で手動実行した（run 47137594278。起動前に in_progress・queued の実行が無いことを確かめた）。success、変更なし。「楽天の書影を取得」も success。books_pages は `FROZEN_FROM_ALL`（凍結）で all から外れる設計
+- 書籍の列名: 両方の実行で `警告: 「書籍」シートを読めません(書籍は出さない): ... 欠けている: ['著者等'] ... 実際: [..., '登録名', ...]` と「書籍の面のある在籍者: 0名」。警告だけで pro/ の生成は止まっていない（止まる条件に当たらない。直しは次の指示）
+- ビルド: a8f31210d で Workers Builds: mj・mj-ask・mj-scheduler が success。9a6ee9ac6 で mj・mj-ask が success（`workers/ask/**` の差は 27f094895..a8f31210d では無いが、mj-ask はどちらのコミットでも動いた）
+- 本番 (a): `/pro/`・`/pro/a-ji.skull-reaper.27/`・`/pro/compare/` が 200、`<meta name="robots" content="noindex">` がそれぞれ1つ・`rel="canonical"` が0。`/sitemap.xml` に `sitemap-pro` が0件、`/sitemap-pro.xml` は 404。`/`・`/llms.txt` に `/pro/` が0件。`/navbar.js` の `/pro/` 1件は `location.pathname.indexOf('/pro/')` の現在地の判定でリンクではなく、マージ前の cloudflare と同じ
+- 本番 (b): `curl -I /pro/a-ji.skull-reaper.27/plans.ics` が 200・`content-type: text/calendar`・`x-robots-tag: noindex`
+- 本番 (c): `/houou/players/` の HTML に `mj:recent-players:houou` と `mj:recent-players` がある。headless Chrome で `mj:recent-players` に `["白鳥翔"]` を入れて開くと、新しいキーが `["白鳥翔"]`・古いキーが null になった。JS のエラー 0
+- 本番 (d): トップ（`/`）は黒地のナビで AI 検索のアイコンが無いため、白地のナビの `/houou/` から開いた（1回目のスクリプトはアイコン待ちで止まり、質問は送っていない）。2回目で「白鳥翔の鳳凰戦の成績は？」を1問送った（`/api/ask` に POST 1回）が、結果を書き出す前にスクリプトが自分の誤り（`pro/search.json` を配列として読んだ）で落ち、答え・カード・status を記録できなかった。Worker に答えのキャッシュは無く、送り直すと2問目になるので送り直していない
+- (d) の代わりの確かめ: headless Chrome で `/api/ask` の POST をブラウザの中で差し替え（本番の Worker には送らない）、本番の `assets/top_ask.js`（リポジトリと同一）と `/pro/search.json` でカードを描かせた。5人の応答で、カード3枚＋「ほか 2件」のボタン、白鳥翔・佐々木寿人の丸は `pro/search.json` の7列目と同じ写真の URL、連盟プロでない多井隆晴は写真なし（頭文字）。JS のエラー 0。カードの描き方は確かめたが、実際の Worker の答え（status・本文・players）は未確認
+- 戻し: (a) は通過・(d) は壊れた印（JS のエラー・カードの崩れ）が無いので、戻していない
+- 伝言（TRP・AIC へ。チャット側から渡す）: `title/search.json` の `p` の行は TRP-01（33307e393）から4つの値（4つ目は「東京・30期」）になり、`scripts/generate_ask_data.py` の `finals_data` が3つで受けて落ちていた（ask_data・ask_data_jwrc・ask_data_ouka・ask_data_wrcr が生成されていなかった）。309a219a7 で添字で読む形に直し、cloudflare に入れた（12/3 の作り直しで4つとも生成済み）。`p` の行の形を変えるときは `generate_ask_data.py`・`generate_pro_pages.py`・`assets/title.js` の読み手も見てほしい。`generate_pro_pages.load_titles()` の docstring は3つの値のまま（差分の外で直していない）
+- docs/decisions/pros.md に「2026-12-03〜04（CHAT-1204-PRP-55）」の節を足した。#641 にマージと戻しのコミットの SHA をコメントした
+
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1203-prp-s1
-- ログ: https://github.com/retroeater/mj/blob/work/1203-prp-s1/docs/logs/CHAT-1204-PRP-55.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-PRP-55.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-prp-s1
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: 本番（https://ryoei.pro ）で確かめた。プレビューは使っていない
+- マージ: 済（fast-forward。cloudflare 27f094895..a8f31210d、マージのコミットなし。直後の生成 9a6ee9ac6。公開の日に revert する戻しは 36fea8612）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - (a) 確かめ済み: pro/ のトップ・個別1件・比較の3ページで noindex 1つ・canonical 0、sitemap.xml に sitemap-pro.xml なし（sitemap-pro.xml は 404）、`/`・llms.txt・ナビに /pro/ への行き先なし。通過
+  - (b) 確かめ済み: `/pro/a-ji.skull-reaper.27/plans.ics` に `x-robots-tag: noindex`。通過
+  - (c) 確かめ済み: houou/players/ に `mj:recent-players:houou` の印、headless Chrome で古いキーの値が新しいキーへ移り古いキーは消えた。通過
+  - (d) 一部未確認: 1問（白鳥翔の鳳凰戦の成績は？）は `/houou/` のナビから送ったが、こちらのスクリプトの誤りで答え・カード・status を記録できなかった（送り直しはしていない）。応答を差し替えた確かめでは、本番の JS と pro/search.json でカード3枚＋「ほか 2件」、写真は pro/search.json と一致、JS のエラー 0。実際の答えとカードは、平野さんがブラウザで1問見るか、次の指示で1問を許すまで未確認
+  - (e) 確かめ済み: push 検知の再生成と cloudflare での all の手動実行の両方で ask_data 系4つが生成され success、mj-ask のビルドも success。通過
+  - TRP・AIC への伝言（`## 経過` の「伝言」）をチャット側から渡す
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a8f31210）: https://github.com/retroeater/mj-logs/tree/main/guide/a8f31210
+ガイド文書（この版を写した時点の最新、mj fcf4bcb4）: https://github.com/retroeater/mj-logs/tree/main/guide/fcf4bcb4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8f31210/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/27f09489.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9a6ee9ac.md
