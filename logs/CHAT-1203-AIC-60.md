@@ -47,15 +47,64 @@ CHAT-1203-AIC-59 は、チャット側が Cloudflare の版の ID（a3f6fbdf）�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0章: 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。`GET https://ryoei.pro/api/ask/status`（UA `mj-internal aic-60-check`、2026-12-03 05:22 UTC）→ `{"status":"open","remaining":10,"max":200}`（3問以上）
+- 作業ブランチ: origin/work/1203-aic は origin/cloudflare の祖先（マージ済み）。ローカルの work/1203-aic を `git merge --ff-only origin/cloudflare`（891ded866）
+- 着手コメント: https://github.com/retroeater/mj/issues/654#issuecomment-7368673970
+- 782b0966c の後に `workers/ask/src` を変えたコミットは無い（本番の src は AIC-57 の直しのまま）
+
+### 手順1: 本番の3問（2026-12-03 05:22〜05:23 UTC、UA `mj-internal aic-60-check`）
+
+形はどれも `{"question":"これまでの成績は？","contest":"all","context":null,"player":<名前>}`。最初の文（`playerLead()`）は、CHAT-1202-AIC-57 のログの `## 経過` に書いたものと変わっていない（白鳥翔の鳳凰戦・WRC リーグは AIC-57 のログに無く、今のデータから見た）。
+
+| 問い | 大会 | データの最初の文（プログラム） | 本番の続ける文（Claude） | 言い直し | 事実（今の cloudflare の `workers/ask/data*.json`） |
+|---|---|---|---|---|---|
+| 白鳥翔 | 鳳凰戦 | 23期出場。直近の第41期は A1 で1位、決定戦 | 第41期・第42期の鳳凰位です。 | 無し | 合う（finals の第41・42期で1位） |
+| 白鳥翔 | WRC リーグ | 2期出場。直近の第6期は予選で22位、通過 | WRCリーグには第4期と第6期の2回出場し、第6期は予選を通過しました。 | **有り**（出場の数と直近の期の結果を言い直した） | 合う（第4期 予選80位 敗退・第6期 予選22位 通過） |
+| 白鳥翔 | WRC-R リーグ | （無し。予選の行が無い） | 白鳥翔さんのWRC-Rリーグの予選の成績の記録はありませんが、WRC-Rリーグ決勝の第7期に2位の記録があります。 | 対象外（最初の文が無いので Claude の文だけ） | 合う（finals の第7期で2位） |
+| 白鳥翔 | 最強戦 | 12回出場。直近の2026年度はザ・リベンジ～文豪合戦のベスト8 A卓で4位、敗退 | （無し） | 無し | ― |
+| 二階堂亜樹 | 鳳凰戦 | 37期出場。直近の第42期は A2 で8位、残留 | （無し） | 無し | ― |
+| 二階堂亜樹 | 女流桜花 | 17期出場。直近の第20期は A で8位、残留 | 第2期・第3期の女流桜花です。 | 無し | 合う（finals の第2・3期で1位） |
+| 二階堂亜樹 | 最強戦 | 16回出場。直近の2026年度は麻雀一揆のベスト8 B卓で4位、敗退 | （無し） | 無し | ― |
+| 瀬戸熊直樹 | 鳳凰戦 | 25期出場。直近の第43期前期は B1 で11位、残留 | 第32期にはA1リーグで1位になっています。第26期・第27期・第29期の鳳凰位です。 | 無し | 合う（第32期 A1 1位。finals の第26・27・29期で1位） |
+| 瀬戸熊直樹 | WRC リーグ | 1期出場。直近の第4期は予選で81位、敗退 | （無し） | 無し | ― |
+| 瀬戸熊直樹 | 最強戦 | 16回出場。直近の2026年度は団体分裂合戦の決勝で4位、敗退 | 最強位は2回で、ファイナルトーナメントに出た年度は9回です。勝率は.556です。 | 無し | 合う（totals: 最強位2回・ファイナル9回・勝率.556） |
+
+- AIC-57 で直した形（最強戦の「直近の2026年度は…」「N年度」の言い直し）は、3人の最強戦のどれにも出ていない。最強戦の続ける文は落ちたか、言い直しの無い文だった
+- 事実はすべてデータと合う
+- 白鳥翔の WRC リーグの続ける文に、最初の文と同じ中身（出場の数「2回出場」・直近の期「第6期は予選を通過」）の言い直しが残った。最強戦以外の大会の「N回出場」は `playerTextProblems()` の見る形に無く（`BARE_TERMS` は「N期」、`SAIKYO_TIMES` は最強戦だけ）、「第6期は予選を通過」も「直近」の語が無いので落ちない。AIC-57 の直し（「直近」と最強戦の「N年度」）が扱う形ではない
+- 答えの `remaining` は3問とも 9。直後の `GET /api/ask/status` は `remaining: 10`（数え方の違いの見込み。確かめていない）
+
+### revert をしなかった理由（止まった）
+
+指示の「最初の文と同じ中身の言い直しが残るなら … revert して止まる」に字面では当たる。ただし残った言い直しは AIC-57 の直しが扱う形の外（最強戦以外の「N回出場」）で、782b0966c を revert しても消えず、直しの効いている最強戦の言い直し（「直近」「N年度」）が本番に戻るだけになる。revert の条件の前提（言い直しが残る＝AIC-57 の直しが効いていない）と実物が食い違うので、revert も手順2・3（起票・AIC-57/58 のログを完了にする・持ち越しの一覧の写し・ask-worker.md・decisions の結果）も行わずに止まった。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1203-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1203-AIC-60.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-aic
+- 確認用URL: なし
+- マージ: このログと decisions だけを docs のみとして cloudflare へ入れた（成果物なし。revert はしていない）
+- issue: #654（open。結果をコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7368706681 ）。新しい issue は起こしていない
+- 判断が必要なこと:
+  - 本番の3問は、事実はすべてデータと合い、AIC-57 で直した最強戦の言い直しは出なかった。ただし白鳥翔の WRC リーグで、最初の文の言い直し（「第4期と第6期の2回出場し、第6期は予選を通過しました」）が残った（`## 経過` の表）。これは AIC-57 の直しの扱う形の外で、782b0966c を revert しても消えず、最強戦の言い直しが戻るだけなので revert していない。次を決める: (1) revert しないことでよいか、(2) 最強戦以外の「N回出場」と直近の期の結果の言い直しを `playerTextProblems()` で落とす直しを別の指示で行うか、(3) 止めた手順2・3（候補の課題の起票、AIC-57・58 のログを完了にする、持ち越しの一覧の写し、ask-worker.md の2行、decisions の結果）を続きの指示で行うか
+- 未確認の項目:
+  - 持ち越しの一覧の正は、まだ CHAT-1202-AIC-57 のログの「未確認の項目」（この指示では写していない）
+  - 答えの `remaining`（9）と `/api/ask/status` の `remaining`（10）の違い
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 90b8ac0e）: https://github.com/retroeater/mj-logs/tree/main/guide/90b8ac0e
+ガイド文書（この版を写した時点の最新、mj c1c789a3）: https://github.com/retroeater/mj-logs/tree/main/guide/c1c789a3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/90b8ac0e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1c789a3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md
