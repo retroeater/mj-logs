@@ -53,6 +53,28 @@
 
 ## 経過
 
+- 0. `## 指示` 欄の末尾が指示文の最後の行と一致することを確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けはなし
+- 着手前の確認: `CHAT-1203-BIL-15` のコミットは全ブランチに無し。BIL は既存の系列（最初の指示ではない）。未マージの work/ で `scripts/sync_all_logs.py`・`scripts/tests/test_sync_all_logs.py` を変えるブランチは無し（`git diff --name-only origin/cloudflare...<各ブランチ>`）
+- 0章ゲート（触るファイルの重なり）: 上と同じく、未マージのブランチで同じファイルを変えるものは無し。docs/notes/github-actions.md を変える未マージのブランチ（1101-prp-pub・1103-ryo5）はワークフローの一覧の表で、今回の箇所（51行目の `sync_all_logs.py` の項）とは別
+- 同じ主題の issue の検索（REST の search/issues、語: sync_all_logs・古い版・mj-logs 写る・複数のブランチ ログ・mj-logs 同期 ref）: 同じ主題は無し。近いのは #454（closed、実行の取り消し）・#512（open、マージされずに終わったブランチのログが残る。削除の話で別）
+- ブランチ: `git checkout -b work/1203-bil origin/cloudflare`（リモートに無し）。ログを先に push
+- 前提の事実: `origin/work/1101-prp-pub` の CHAT-1203-PRP-48.md の最後のコミット 2a08c0b83（2026-12-02T19:50:42Z）、`origin/work/1203-prp-yt` は 72cf26cdd（2026-12-02T18:15:05Z）、merge-base 2faf51c85、その後の prp-yt のコミットは 36f7ad4c7 の1件。mj-logs の raw の logs/CHAT-1203-PRP-48.md をガイドへのリンクを外して比べると prp-yt の版と一致・1101-prp-pub とは不一致。前提と一致
+- issue を起票: #704（同じ作業ログが複数のブランチにあると、mj-logs に古い版が写る）。着手中のコメント https://github.com/retroeater/mj/issues/704#issuecomment-7368465458
+- テスト（scripts/tests/test_sync_all_logs.py の `NewestVersionTest` 4本）: 名前が前の ref に新しい版／cloudflare が新しく work が古い／work の古い版が既に mj-logs にある状態で cloudflare が新しい／work が新しく cloudflare が古い。各テストは2回目の同期で何も写さず版が変わらないことも見る。直す前のコードでは前の3本が落ちた（`AssertionError: 'old\n' != 'new\n'` ×3、FAILED (failures=3)）。4本目は直す前も通る（退行の検査）
+- 直し（bcd815ab9）: `sync_all()` が最初にすべての ref の SHA を取り、`choose_versions()` で、複数の ref にあるログごとに、写す ref を決める（`git log -1 --format=%ct <ref> -- <path>` が最大、同じなら順の後）。比べる範囲は sync_logs.py と同じ（cloudflare はある全ログ、work は cloudflare に入っていないコミットで追加・更新されたログ）。`sync_ref()` は `select()` で、sync_logs.py の plan から別の ref を選んだログを外し、この ref を選んだのに plan に無く mj-logs と中身が違うログを足す（cloudflare の plan は、cloudflare の履歴に無い版〈作業ブランチの古い版〉が写っているログを上書きしないため、それだけでは置き換わらない）。実行ログにブランチ名は出さない（出すのは従来どおりパスと件数）。既存テストの `sync_ref` の差し替え2か所に `**kw` を足した。docs/notes/github-actions.md の `sync_all_logs.py` の項に1文足した（`git grep -n sync_all_logs` で洗い、scheduler-worker.md には説明が無かった。cloud-sessions.md の記述は概要で直す所なし）
+- (A) `python3 -m unittest discover -s scripts/tests`: Ran 2447 tests、OK
+- (B)(C) 手順3: `git fetch origin` のうえ、mj-logs の main（a911f82、2026-12-03T05:11:44Z）を浅いクローンで取り、2つの一時ディレクトリに複製。直す前（`git archive origin/cloudflare scripts`）と直した後の `scripts/` を `--mj /home/user/mj --dest <それぞれ>` で動かした（どちらも終了コード 0。mj-logs へは push していない）。1回目: 直す前「写した 8 件・消した 3 件」、直した後「写した 9 件・消した 3 件」。`diff -rq` の logs/ の差は次の3件だけ
+
+| ファイル | ref と最後のコミット | 直す前の結果 | 直した後の結果 |
+|---|---|---|---|
+| CHAT-1203-PRP-48.md | work/1101-prp-pub 2a08c0b83（12-02T19:50:42Z）・work/1203-prp-yt 72cf26cdd（12-02T18:15:05Z） | 1203-prp-yt の版 | 1101-prp-pub の版（B を満たす） |
+| CHAT-1201-PRP-32.md | cloudflare 2370ae7ef（11-30T17:31:17Z）・work/1130-prp-pre 5155e28c9（11-30T15:46:52Z、未マージのコミットで変更） | 1130-prp-pre の版 | cloudflare の版 |
+| CHAT-1201-PRP-33.md | cloudflare 29e4e03f0（11-30T23:29:34Z）・work/1201-prp-pg b21f56042（11-30T17:45:20Z、未マージのコミットで変更） | 1201-prp-pg の版 | cloudflare の版 |
+
+  - PRP-32・33 のほかの work/ ブランチは cloudflare と同じコミットの版を持つだけ（未マージの変更 0）。3件とも「同じログが複数の ref にある」で説明できる（C を満たす）
+  - 2回目: 直した後は PRP-48 を写さない（「写した 3 件・消した 3 件」）。直す前は PRP-48 を2回写す（前提の実行ログと同じ動き、「写した 5 件・消した 3 件」）
+  - 両方に共通の「3件」は CHAT-1010-SWP-12・1011-SWP-14・1011-SWP-18 で、cloudflare で消したログを、未マージの作業ブランチが毎回写し直す動き（直す前も同じ。mj-logs の中身は変わらないので push は起きない。#512 の範囲で、この指示では変えない）
+
 ## 報告
 
 - 状態: 対応中
@@ -60,12 +82,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ddadbcc6）: https://github.com/retroeater/mj-logs/tree/main/guide/ddadbcc6
+ガイド文書（この版を写した時点の最新、mj 05331f7f）: https://github.com/retroeater/mj-logs/tree/main/guide/05331f7f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md

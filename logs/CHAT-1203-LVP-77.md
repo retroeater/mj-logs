@@ -60,29 +60,38 @@ LVP-76 で止まった手順3（マージと本番での確かめ）を行う。
 - 未マージの work/ ブランチ: `scripts/generate_live_pages.py` の止まる条件の関数（`build_page_card`・`build_page_row`・`build_top`・`date_span_label`・`updated_order`・並び）を変えるものは無い
 - 実行中のワークフロー: `公開対象の検査`（work/1203-bks。シートを使わない）と `サイトマップの lastmod の同期`（cloudflare。シートを使わず cloudflare へ push する）。後者が終わるのを待ってからマージする
 - LVP-76 のログの状態に「/ 続き: CHAT-1203-LVP-77」を足した
+- 取り込みの2回目・3回目: 待つ間に別セッション（BKS）のマージで cloudflare が進んだ（books/ 191 ファイルと docs。live/・scripts とは重ならない）。`git merge origin/cloudflare` を2回、衝突なし。テスト全件 OK（2449 件）。3回目は docs/logs の2ファイルだけ
+- 手順2: push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1203-lvp:cloudflare` → `4d0307792..ddadbcc64`
+- 手順3:
+  - マージで本番に入ったファイル（4d0307792..ddadbcc64）: live/ の個別ページ 935・`live/index.html`・`sitemap-live.xml`（LVP-75 の生成物）・scripts 2（`generate_live_pages.py`・テスト）・docs 5
+  - `regenerate-page.yml`（run 47040627121、push 契機）: 成功。対象は live_pages と pro_pages（`generate_pro_pages.py` が `generate_live_pages` を読むため、変更ファイルから両方が選ばれた）。生成の結果は「変更なし」でコミットは無し（LVP-75 の生成からシートの変更が無く、pro/ は共用の関数を変えていないため変わらない）
+  - Workers Builds（ddadbcc64）: success
+  - 本番の HTML（`?v=` に未使用の値、UA に mj-internal）: トップの行 965 件、一覧に「更新」0 件。「加護優愛」の行 18 件のうち `ourai/12/b8-a.html` が「2026年8月29日〜12月2日」、`ourai/12/b16-a.html` が「2026年11月21日〜11月24日」、`ourai/12/b16.html` が「2026年8月20日」。`live/ourai/12/f.html` の「他の対局」（元氏なづは・李佳）のカードに「2026年8月29日〜12月2日」など、ページに「更新」0 件
+  - 確かめたのは本番の HTML まで。ブラウザでの見え方は見ていない（キャッシュの影響を含む）
+- `docs/decisions/live.md` に LVP-77 の節を足した
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1203-lvp
-- ログ: https://github.com/retroeater/mj/blob/work/1203-lvp/docs/logs/CHAT-1203-LVP-77.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1203-LVP-77.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #695
+- 確認用URL: なし（本番で確かめた。トップで「加護優愛」と検索すると `ourai/12/b8-a.html` の行が「2026年8月29日〜12月2日」）
+- マージ: 済（ddadbcc64。`4d0307792..ddadbcc64`）
+- issue: #695（pro/ 側が残るので open のまま。コメントは LVP-75 で済み）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: ブラウザでの本番の見え方（HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e5468d3b）: https://github.com/retroeater/mj-logs/tree/main/guide/e5468d3b
+ガイド文書（この版を写した時点の最新、mj 05331f7f）: https://github.com/retroeater/mj-logs/tree/main/guide/05331f7f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00c214b7.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/05331f7f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md
