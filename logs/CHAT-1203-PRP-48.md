@@ -179,12 +179,12 @@ E. 前のログの直し: CHAT-1203-PRP-47 のログの `## 報告` の状態の
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e5468d3b）: https://github.com/retroeater/mj-logs/tree/main/guide/e5468d3b
+ガイド文書（この版を写した時点の最新、mj ddadbcc6）: https://github.com/retroeater/mj-logs/tree/main/guide/ddadbcc6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00c214b7.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md

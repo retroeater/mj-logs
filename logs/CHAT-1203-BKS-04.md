@@ -46,14 +46,45 @@ CHAT-1203-BKS-03 の「判断が必要なこと」に答え、BKS-03 の変更�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 無し。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある（BKS-03 と同じく、冒頭から「取り込みの衝突」までが改行の無い1行で貼られていた）
+- 0. 指示欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: origin/work/1203-bks（588cb0b7f）を続けて使用。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽
+
+### 手順1
+
+- CHAT-1203-BKS-03 の状態を「判断待ち / 続き: CHAT-1203-BKS-04」にした
+- BKS-03 の後に cloudflare に入った変更で books/・sitemap-books.xml・regenerate.py・generate_books_pages.py・.github/workflows/ に触れるもの: 無し（`git diff --stat HEAD...origin/cloudflare -- <それら>` が空）
+- `git merge --no-edit origin/cloudflare`: 衝突なし（e5468d3b5）
+
+取り込み後の確かめ:
+
+| 確かめ | 結果 |
+|---|---|
+| books/・sitemap-books.xml の `rakuten`（`git grep -i -c rakuten -- books sitemap-books.xml`） | 0ファイル |
+| 楽天の部分と書影の要素を除いた本文の文字（BKS-03 と同じ比べ方、origin/cloudflare と比べる） | `compared=191 differ=0` |
+| origin/cloudflare との差分のファイル | books/ の HTML 191（ほかの books/ のファイル 0）・docs/decisions/cloudflare.md・docs/notes/books-covers.md・docs/notes/books-freeze.md・docs/logs/CHAT-1203-BKS-03.md・docs/logs/CHAT-1203-BKS-04.md。BKS-03 の範囲内 |
+| `python3 -m unittest discover -s scripts/tests` | `Ran 2443 tests … OK` |
+
+### 手順2
+
+- 再fetch後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1203-bks:cloudflare`（aedf34f92..e5468d3b5）
+- 本番: `curl -A "mj-internal check"` で `https://ryoei.pro/books/?v=bks04-<試行>-<乱数>` と `https://ryoei.pro/books/9784046056894.html?v=bks04-<試行>-<乱数>`（外す前に書影があった個別ページ）を30秒ごとに取得し、3回目で両方とも `rakuten` が0件。一覧の書名の枠 190、個別ページの書名の枠 2（本の書影と「他の書籍」1冊）、Amazon のリンク 1。個別ページは HTTP 200。ブラウザでの見え方は確かめていない
+
+### 手順3
+
+- #692・#429 にコメントした（外したもの・件数・マージの SHA・`data/rakuten_books.json` を pro/ の書籍の面のため残したこと・books-freeze.md の1行は pro/ の公開の側で直すこと）
+- 決定を docs/decisions/cloudflare.md に足した（この報告と同じコミット）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1203-bks
-- ログ: https://github.com/retroeater/mj/blob/work/1203-bks/docs/logs/CHAT-1203-BKS-04.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1203-BKS-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-bks
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューは使っていない（決定によりプレビューの確認なしでマージ）。本番の /books/ と /books/9784046056894.html を確認
+- マージ: 済（e5468d3b5）
 - issue: #692, #429
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -62,12 +93,12 @@ CHAT-1203-BKS-03 の「判断が必要なこと」に答え、BKS-03 の変更�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e5468d3b）: https://github.com/retroeater/mj-logs/tree/main/guide/e5468d3b
+ガイド文書（この版を写した時点の最新、mj ddadbcc6）: https://github.com/retroeater/mj-logs/tree/main/guide/ddadbcc6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e5468d3b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00c214b7.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ddadbcc6/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ddadbcc6.md
