@@ -82,18 +82,43 @@
   - 対戦成績: `?name=近藤千雄` で「変更」→ 入力 → ✕ で、欄のまま・空・フォーカスが欄（元の選手に戻らない）、その後に欄の外を押すと元の選手に戻り ✕ も隠れる。右の欄は ✕ の後に同卓者の候補8件が出直す。マウスと、iPhone 13 のエミュレーション（タップ）の両方で同じ
   - `?q=`・`?name=` で来たとき（title/・live/・mtsuku/）は最初から ✕ が出て、Esc で欄を空にすると隠れる。対戦成績の Esc も同じ
   - iPhone 13 のエミュレーションで title/ に入力 → ✕ をタップすると、最近見た選手と現タイトルホルダーの面が出て、フォーカスは欄
+- 手順3: docs を直した（cad88a738）。`docs/notes/design.md`「4. 部品」の表に「検索欄の消すボタン」の行を足した（同じ趣旨の記述は無かった。houou/ の自前の ✕ は `docs/notes/houou-top.md`「選手を探す部品」に1行あるだけで、矛盾しない）。`docs/notes/title-pages.md` の「最近見た選手」の Esc の文の後に、✕ で空にしたときも最近見た選手を出す1文を足した。決定は `docs/decisions/design-renewal.md`（新サイトの部品の分野）に足した
+- プレビュー: 作業ブランチの push ごとに Workers Builds「mj」が success。配信の sha1 が作業ブランチのファイルと一致することを、`assets/title.js`・`assets/live.js`・`assets/saikyo.js`・`video_wayhome.js`・`style.css`・`title/index.html`・`saikyo/vs/index.html`・`wayhome/index.html`・`books/index.html` で確かめた（最後は 0b63ac33c）。上のローカルの確かめと同じものをプレビューで回し、28通りすべて期待どおり・ページのエラー0件、books/ はブラウザの ✕ のまま（スクリーンショット）
+- セルフレビュー（docs/notes/self-review.md、新しい文脈のサブエージェント）:
+  - 1回目（差分全体 deaeee396・31192298d）: 要修正なし、提案3件
+
+| 指摘 | 扱い |
+|---|---|
+| saikyo/vs: ✕ の上で押し始めて click にならない（ずらして離す・スクロールに変わる）と `clearing` が立ったまま残り、欄の外へ出ても元の選手に戻らない | 直した（ef0f5ee81。次に押す・キーを押すときに下ろす）。直す前のプレビューで「変更」→ 入力 → ✕ の上で押してずらして離す → 外を押すと戻らない（`inputHidden: false`）、直した後は戻る（`inputHidden: true, picked: true`） |
+| DOM に結びつく分岐（`clearing`・`leaveIfOutside`・各ページの出す・隠す）に検査が無い | `簡略化:` の1行で上限と次の一手（Playwright で「変更」→ 入力 → ✕ → 外を押す）を残した（ef0f5ee81）。HTML・CSS の側は `test_search_clear.py` が見る |
+| saikyo/vs: ✕ の click で候補を2回描く | 直した（ef0f5ee81。欄にフォーカスが残っていたときだけ click の中で描く） |
+
+  - 2回目（ef0f5ee81 の差分だけ）: 3件とも直っている、新しく壊したものは無い。要修正なし、提案2件
+
+| 指摘 | 扱い |
+|---|---|
+| A: Mac の Safari・Firefox（クリックでボタンにフォーカスが移らない）では、✕ の上で押してずらして離した後、外を押して `clearing` を下ろしても blur が起きず元に戻らない | 直した（0b63ac33c。下ろしたときに `leaveIfOutside()` で見直す）。Chromium でフォーカスを body にして同じ場面を作り、直す前は戻らない、直した後は戻ることを確かめた。✕ を押し直す・欄を押す場面は直す前と同じ（欄のまま） |
+| B: iPhone で ✕ に触れた指がスクロールに変わる（pointercancel）と `clearing` が立ったまま残り、キーボードの「完了」で欄が blur しても戻らない | 直した（0b63ac33c。`pointercancel` でも下ろす）。イベントを送って同じ場面を作り、直す前は戻らない、直した後は戻ることを確かめた |
+
+  - 0b63ac33c は2回目のレビューの後の直しで、レビューを受けていない（`## 報告` の「判断が必要なこと」に書いた）
+- 未マージの work/ ブランチ（最後、0b63ac33c）: 未マージの12本それぞれで `git merge-tree` を HEAD と origin/cloudflare の両方で取り、HEAD とだけ衝突するファイルは0件。触るファイルが重なるのは `work/1101-prp-pub`・`work/1203-prp-yt`（上に書いた別の箇所）と `work/1203-prp-s1`（`style.css`・`wayhome/index.html`・`sitemap-wayhome.xml`、衝突なし）
+- マージのときの自動の再生成: `scripts/lib/wayhome.py` を変えたので、cloudflare へのマージで `regenerate-page.yml` が `scripts/lib/` の変更として全ページ（凍結のページを除く）を作り直す（`scripts/regenerate.py` の `SHARED`）。その時点までのシートの変更も全ページでまとめて本番に出る（docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」）
+- 確かめのスクリプト（Playwright。`check_clear.js`・`edge.js`・`stuck.js`・`stuck2.js`・`cancel.js`・`books_shot.js`）は scratchpad に置いた使い捨て（コミットしていない）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1203-trp
 - ログ: https://github.com/retroeater/mj/blob/work/1203-trp/docs/logs/CHAT-1203-TRP-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-trp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。対象ページ: /title/・/live/・/wayhome/・/mtsuku/・/study/・/exam/・/saikyo/vs/（変わらないことを見る: /books/）。この版の印: /saikyo/vs/ の左の欄に文字を入れると、欄の中の右端に灰色の「×」が出る（PC の Chrome でも1つだけ）
+- マージ: 未（平野さんの判断待ち）
 - issue: #706
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - マージの可否（プレビューを PC と iPhone で見てから、の決定どおり）
+  - 0b63ac33c（saikyo/vs の ✕ の押し始めの印を下ろしたときに外へ出たかを見直す・pointercancel でも下ろす）は2回目のレビューの後の直しで、レビューを受けていない
+  - マージすると、`scripts/lib/wayhome.py` を変えたため、自動の再生成が全ページ（凍結のページを除く）を作り直し、その時点までのシートの変更もまとめて本番に出る
+- 未確認の項目: iPhone の Safari の実機での見え方と動き（✕ が出る・押すと空になり欄に戻る・title/ で最近見た選手が出る、saikyo/vs の「変更」の後の ✕）。セッションが確かめたのは Chromium と iPhone 13 のエミュレーションまで
 - エラー: なし
 
 <!-- guide-links -->
