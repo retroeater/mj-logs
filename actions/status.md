@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-03 12:22 JST
+- 書き出した時刻: 2026-12-03 12:25 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,14 +35,14 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 12:23 | push | work/1101-prp-pub | in_progress | #1672（47027314932） |  |
+| 2026-12-03 12:23 | push | work/1203-trp | success | #1671（47027266902） | 1分00秒 |
+| 2026-12-03 12:22 | push | work/1101-prp-pub | failure | #1670（47027174373） | 0分54秒 |
+| 2026-12-03 12:22 | push | work/1203-trp | success | #1669（47027158216） | 0分59秒 |
 | 2026-12-03 12:20 | push | work/1101-prp-pub | failure | #1668（47026896398） | 0分48秒 |
-| 2026-12-03 12:18 | push | work/1101-prp-pub | failure | #1667（47026623561） | 0分52秒 |
-| 2026-12-03 04:48 | push | work/1101-prp-pub | success | #1666（46956170770） | 1分06秒 |
-| 2026-12-03 04:43 | push | work/1101-prp-pub | success | #1665（46955271015） | 1分06秒 |
-| 2026-12-03 04:40 | push | work/1101-prp-pub | success | #1664（46954531202） | 1分10秒 |
 
+- #1670 failure: ジョブ「check」 ステップ「Python のテスト」
 - #1668 failure: ジョブ「check」 ステップ「Python のテスト」
-- #1667 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -51,11 +51,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 12:24 | check_run | cloudflare | skipped | #2188（47027409496） | 0分01秒 |
+| 2026-12-03 12:23 | check_run | cloudflare | skipped | #2187（47027272639） | 0分00秒 |
+| 2026-12-03 12:23 | check_run | cloudflare | skipped | #2186（47027242213） | 0分01秒 |
 | 2026-12-03 12:21 | check_run | cloudflare | skipped | #2185（47027027247） | 0分01秒 |
 | 2026-12-03 12:19 | check_run | cloudflare | skipped | #2184（47026726056） | 0分00秒 |
-| 2026-12-03 04:49 | check_run | cloudflare | skipped | #2183（46956332391） | 0分00秒 |
-| 2026-12-03 04:45 | check_run | cloudflare | success | #2182（46955502545） | 0分14秒 |
-| 2026-12-03 04:40 | check_run | cloudflare | success | #2181（46954707149） | 0分16秒 |
 
 ## check-image-links.yml
 
@@ -227,13 +227,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-03 12:24 | workflow_dispatch | work/1203-trp | in_progress | #1038（47027407928） |  |
+| 2026-12-03 12:22 | workflow_dispatch | work/1203-trp | failure | #1037（47027175193） | 0分54秒 |
 | 2026-12-03 04:40 | workflow_dispatch | work/1101-prp-pub | success | #1036（46954563100） | 1分38秒 |
 | 2026-12-03 04:26 | workflow_dispatch | work/1101-prp-pub | success | #1035（46951899784） | 1分38秒 |
 | 2026-12-03 04:20 | workflow_dispatch | work/1101-prp-pub | success | #1034（46950610720） | 3分10秒 |
-| 2026-12-03 04:15 | workflow_dispatch | work/1101-prp-pub | cancelled | #1033（46949618590） | 0分31秒 |
-| 2026-12-03 03:17 | workflow_dispatch | work/1101-prp-pub | success | #1032（46937949604） | 1分46秒 |
 
-- #1033 cancelled: ジョブ「regenerate」 ステップ「リポジトリをチェックアウト」
+- #1037 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
 ## regenerate-saikyo.yml
 
