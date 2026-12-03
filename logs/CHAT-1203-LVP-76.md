@@ -62,18 +62,28 @@ LVP-75 で作った #695 の live/ 側の直し（トップの行・個別ペー
 - 作業ブランチ: work/1203-lvp はローカル・リモートとも 36ddc2861 で一致（未マージ）
 - 0. 指示欄の末尾は指示文の最後の行と一致。LVP-75 のログの `## 報告` の状態は「判断待ち」
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし（作業ブランチ・片付けの行もあり）
+- 手順1: `origin/cloudflare`（00c214b7e）は LVP-75 の着手時から動いておらず、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。取り込みは不要（衝突なし）。LVP-75 の生成物の差分（同じ基点で確かめた範囲）がそのまま当てはまる
+- 未マージの work/ ブランチ: `scripts/generate_live_pages.py` を変えるのは `work/1101-prp-pub`・`work/1203-prp-yt`（`person_label`・`hero_og_image`・`build_player_card`・`extra_head`・`build_individual` の引数と対局者・実況解説のカード・`page_outputs`）。止まる条件に挙がった関数・箇所（`build_page_card`・`build_page_row`・`build_top`・「他の対局」の並び・`date_span_label`・`updated_order`）は変えていない。`build_individual` は別の箇所
+- **テスト全件で1件失敗**: `AfterPublishTest.test_top_rows_in_shown_date_order`。生成済みの `live/index.html` を読み、行の「〜更新」の日付を拾って並びを確かめる検査で、LVP-75 で「更新」を外したため日付を1件も拾えず落ちた。
+  LVP-75 では生成をコミットする前に全件を回し、生成の後は `test_live_pages.py` だけを回していたため見落とした（LVP-75 の生成物を含むブランチの問題で、取り込みによるものではない）
+  - 直し（テストのみ、生成物・ページは変えない）: 行の日付を「最初〜最後」の形で読み、最後の日付（「〜」の後ろ、無ければその日付）の降順を確かめ、トップの行に「更新」が無いことも確かめる。直した後は全件 OK（2449 件）。直した検査は origin/cloudflare の `live/index.html`（「更新」の行 965 件）では落ちる。拾う行は 965 件（全行）
+  - 止まる条件「取り込んだ後にテストが落ちる」と CLAUDE.md「承認済みでも確認が1つでも通らない…ときはマージせずに報告する」により、**マージはしていない**
+- 手順2: `docs/decisions/live.md` に LVP-76 の節（決定2つと経緯）を LVP-75 の節の後に足した。#236 は open（「最近見た選手」を localStorage で表示する）。決定をコメントした（本文・状態・ラベルは変えていない）
+- 手順3: 行っていない（上のとおり）
+- LVP-75 のログの状態に「/ 続き: CHAT-1203-LVP-76」を足した
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1203-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1203-lvp/docs/logs/CHAT-1203-LVP-76.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #695・#236
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: なし（ページは LVP-75 のプレビューから変えていない。今回の変更はテストと docs だけ）
+- マージ: 未（テストが1件落ちたため止まった。直したテストを含めてマージしてよいかの判断待ち）
+- issue: #695（変更なし）・#236（決定をコメント）
+- 判断が必要なこと:
+  - 生成済みの live/ を読む検査 `test_top_rows_in_shown_date_order` が LVP-75 の表示の変更で落ちていたのを、テストだけ直した（ページ・生成スクリプトは変えていない）。このテストの直しを含めて work/1203-lvp を cloudflare にマージしてよいか。よければ続きの指示で手順3（マージと本番の確かめ）を行う
+- 未確認の項目: 本番での見え方（マージ前のため）
 - エラー: なし
 
 <!-- guide-links -->

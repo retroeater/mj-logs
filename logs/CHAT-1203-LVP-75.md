@@ -111,7 +111,7 @@ Chat-Ref: CHAT-1203-LVP-75
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1203-LVP-76
 - ブランチ: work/1203-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1203-lvp/docs/logs/CHAT-1203-LVP-75.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-lvp
