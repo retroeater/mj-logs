@@ -56,17 +56,108 @@ books/（2026-09-22 から開発凍結、noindex）の HTML に焼き込まれ�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 無し。識別子 BKS は CHAT-1127-BKS-01・02 からの続きの系列
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある。ただし貼られた指示文は冒頭の雛形の行から「取り込みの衝突」までが改行の無い1行にまとまっていた（中身は読める。指示欄にはそのまま写した）
+- 0. 指示欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: work/1203-bks はローカル・リモートとも無かったため `git checkout -b work/1203-bks origin/cloudflare`（00c214b7e）
+- issue: #692 open・#429 open（状況: 保留）。どちらにも他セッションの着手中コメントは無い。#692 に着手中コメントを書いた
+
+### 手順1: 外す前
+
+楽天の URL（`git grep -i -o 'https\?://[^" ]*rakuten'`、origin/cloudflare の books/）:
+
+| ホスト | 件数 | 中身 |
+|---|---|---|
+| `thumbnail.image.rakuten.co.jp` | 644 | 書影の `<img>`（一覧 123・個別ページの本の書影 123・「他の書籍」の格子 398） |
+| `books.rakuten.co.jp` | 123 | 個別ページの「Rakuten」のリンク |
+| `developers.rakuten.com` | 191 | 「Supported by Rakuten Developers」（一覧と個別ページすべて） |
+
+ファイル別（books/ の191ファイル、`git grep -c -i rakuten` の行数）: 4行 89ファイル・3行 34・2行 48・1行 20。全191ファイルに楽天が1件以上ある（`git grep -L` は0件）。行の位置は 37・38（一覧）、39（書影）、44（ストアのリンク）、47〜51（「他の書籍」とクレジット）。
+`<head>`（og:image・JSON-LD）には楽天は無い（og:image はサイト共通の画像、JSON-LD は書誌だけ）。books/ のために書き出したほかのファイル `sitemap-books.xml` にも無い。books/ の外で楽天を含むのは `.github/workflows/regenerate-page.yml` と `data/rakuten_books.json` だけ（変えない対象）。
+
+書影: 個別ページ190枚のうち、本の書影ありが123・なし（書名の枠）67。一覧は書影123・枠67。
+
+未マージの work/ ブランチ（books/・books-freeze.md・books-covers.md と、戻る経路として regenerate.py・generate_books_pages.py・regenerate-page.yml）:
+
+| ブランチ | 変更 |
+|---|---|
+| origin/work/1101-prp-pub | **docs/notes/books-freeze.md の「楽天の期限」節の末尾に2行**（data/rakuten_books.json を週次で取り直す・books/ の HTML は 2026-09-22 の取得のまま、作り直すか外すかは別に決める）。regenerate-page.yml で楽天の取得の `if: false` を外す、generate_books_pages.py に `isbn_digits()` を足す（books/ の生成では未使用）、regenerate.py は pro_pages の出力の行だけ。books/ の HTML・`FROZEN_FROM_ALL` は変えない |
+| origin/work/1203-prp-yt | regenerate-page.yml・regenerate.py（pro_pages の出力の行）。books は無関係 |
+| ほか（1009-swp-526・1011-swp-hnd・1011-swp-nav・1015-skd-notes・1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1130-prp-wf・1201-prp-pg・1203-lvp・1203-trp） | 該当なし |
+
+1101-prp-pub が books-freeze.md の同じ節（「楽天の期限」）を変えているので、止まる条件「未マージの work/ ブランチが … books-freeze.md・books-covers.md の同じ節を変えている」に当たる。期限（2026-12-22）が近いため、変更とレビューまで作業ブランチで済ませ、マージせずに止めた。
+
+### 手順2: 外す
+
+使い捨ての書き換え（コミットしない。scratchpad に置いた）:
+
+```python
+COVER = re.compile(r'<span class="mj-book-cover"><img class="mj-book-cover-image" src="https://thumbnail\.image\.rakuten\.co\.jp/[^"]*" alt="([^"]*)" loading="lazy"></span>')
+STORE = re.compile(r'<a class="mj-book-store" href="https://books\.rakuten\.co\.jp/[^"]*" target="_blank" rel="noopener">Rakuten<span class="visually-hidden">（新しいタブで開く）</span></a>')
+EMPTY_STORES = '<p class="mj-book-stores"></p>\n'
+CREDIT = '<p class="mj-book-credit"><a href="https://developers.rakuten.com/" target="_blank">Supported by Rakuten Developers</a><span class="visually-hidden">（新しいタブで開く）</span></p>\n'
+# 各 books/*.html で: COVER → '<span class="mj-book-cover mj-book-cover-blank"><span class="mj-book-cover-text">\1</span></span>'
+#（generate_books_pages.py の cover_html() の書影なしの形。alt は書名を esc したもの）、STORE → ''、EMPTY_STORES → ''、CREDIT → ''
+```
+
+出力: `{'cover': 644, 'store': 123, 'empty_stores': 0, 'credit': 191, 'files': 191}`（楽天だけのストア欄は元から無く、Amazon・Kindle は全ページ残った）
+
+外した後:
+
+| 確かめ | 結果 |
+|---|---|
+| books/・sitemap-books.xml の `rakuten`（大小を問わない） | 0件 |
+| `mj-book-cover-image` が残る個別ページ | 0（外す前 170 は「他の書籍」を含む） |
+| 本文の文字（`html.parser` で書影の要素〈class `mj-book-cover`〉・クレジット・href に rakuten を含むリンクを除いた文字を、origin/cloudflare の版と比べる） | `compared=191 differ=0` |
+| 比べ方が差を拾うか（同じ関数で著者の文字を変えた例が不一致、書影の要素だけを変えた例が一致） | `False True` |
+| 変わったファイル | books/ の HTML 191（`191 files changed, 383 insertions(+), 574 deletions(-)`） |
+
+戻る経路: `scripts/regenerate.py` の `FROZEN_FROM_ALL = {"books_pages"}` は `all` と `--changed`（`pages_for_changes`）の両方から外す。`.github/` に `books_pages` を名指しする行は無い。名指しの手動実行でだけ作り直され、今のシートでは見出しと行数で止まる。1101-prp-pub も `FROZEN_FROM_ALL` を変えない。戻る自動の経路は見つからなかった。
+
+文書: books-freeze.md「本番・生成物」「楽天の期限」「再開するときに戻す手順」の1、「見出しの現状」に 2026-12-03 時点の「著者等」を足した。books-covers.md の冒頭に外した旨。決定は docs/decisions/cloudflare.md（BKS-01・02 と同じ系列。書籍の分野のファイルは無く、新しく作ると README の表も変わり差分の範囲を超えるため）。
+
+テスト: `python3 -m unittest discover -s scripts/tests` → `Ran 2443 tests … OK`（文書の直しの前後とも。テストは books/ の HTML を読まない）
+
+取り込み: `git merge-tree --write-tree --name-only HEAD <branch>` で全未マージブランチと books/・docs/notes/books*・decisions/cloudflare.md の衝突は無し（1101-prp-pub とも衝突なし）
+
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（3コミット）:
+
+| 指摘 | 扱い |
+|---|---|
+| 楽天の残り0件・生成の書影なしと同じ形・本文の差0（レビュー側でも base に同じ置き換えを当てて `mismatch 0`）・JS/CSS への影響なし・戻る経路なし・テスト成功 | 問題なし |
+| 要修正: books-freeze.md の「見出しの現状（著者）」・再開手順1の「著者」と、新しい「著者等」が同じ文書で食い違う | 直した（b0391bb1a。再開手順1は置き換え、「見出しの現状」に 2026-12-03 時点の値を足した） |
+| 「data/rakuten_books.json は pro/ が使い続ける」は cloudflare の実物では pro/ が読んでいない（1101-prp-pub で読む） | 直した（b0391bb1a。「pro/ の書籍の面〈#641 の公開のブランチ・#646〉が使うので残す」） |
+| 「期限までに再取得しない場合、books/ の…」の行に books/ が残る | 直した（b0391bb1a） |
+| decisions は features.md などのほうが近いかも | 見送り（上の理由） |
+
+2回目（b0391bb1a だけ）:
+
+| 指摘 | 扱い |
+|---|---|
+| 1101-prp-pub とテキストの衝突なし。直した3点は解消 | 問題なし |
+| 取り込むと、1101-prp-pub が足す「books/ は 2026-09-22 の取得のまま、作り直すか外すかは別に決める」と、この変更の「books/ の分は外した」が同じ節に並ぶ。1101-prp-pub は `if: false` も外すので再開手順3も古くなる | 判断が必要なことへ |
+| 「見出しの現状（2026-09-29）: 『著者』」の見出しの行自体を 2026-12-03 の値に変えるほうがよい（軽微） | 見送り（2回目の後に直すと未レビューになるため。食い違い自体は解消済み） |
+
+#692 に判断待ちのコメントを書いた。#429 にはコメントしていない（マージ後に書く）。
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1203-bks
 - ログ: https://github.com/retroeater/mj/blob/work/1203-bks/docs/logs/CHAT-1203-BKS-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-bks
-- 確認用URL: なし
-- マージ: 未
-- issue: #692, #429
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: プレビューは使っていない。書影を外した後の見た目は、書影の無い本と同じ書名の枠（既存のスタイル）
+- マージ: 未（止まる条件に当たったため）
+- issue: #692（着手中・判断待ちのコメント）, #429（state の確認のみ）
+- 判断が必要なこと:
+  - 未マージの work/1101-prp-pub（PRP-49）が docs/notes/books-freeze.md の同じ節「楽天の期限」の末尾に2行足している（止まる条件）。テキストの衝突は無いが、両方が入ると「books/ は 2026-09-22 の取得のまま、作り直すか外すかは別に決める」と「books/ の分は 2026-12-03 に外した」が並ぶ。このままマージしてよいか（後から入る側でその1行を直す）。books/ の HTML の変更は期限 2026-12-22 までにマージが要る
+  - 1101-prp-pub は楽天の取得の `if: false` を外すので、入ると books-freeze.md「再開するときに戻す手順」の3が古くなる（1101-prp-pub 側の扱い）
+  - `data/rakuten_books.json` 自体も 2026-12-22 に3か月の期限が来る。1101-prp-pub の週次の取り直しが期限までに入らなければ、残すことは期限を過ぎて保存することになる
+- 未確認の項目: 本番の books/ に楽天の URL が無いこと（マージ後に確かめる）
 - エラー: なし
 
 <!-- guide-links -->
