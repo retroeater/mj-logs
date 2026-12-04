@@ -120,6 +120,12 @@ CHAT-1204-WKP-27 で作った見回り（#711）の、自己レビュー2回目�
 | ワークフロー（.github/）の変更が要らない | 満たす |
 | 取り込みで範囲の外の衝突が無い | 満たす（衝突なし） |
 
+### マージ
+
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git push origin work/1204-wkp:cloudflare` で 23d193641..2374ff733（fast-forward）
+- マージ後の check-run（2374ff733）: 「Workers Builds: mj」success（12:29:19Z）。check-build-failure の `patrol`・`notify` は check_run の起動で skipped（成功のビルドで、見回りは check_run では動かない形のとおり）。失敗なし
+- #711 に経過のコメント（issuecomment-7411496914。入れたもの・マージのコミット・最初の予約の起動）。閉じていない
+
 ### マージ後の最初の予約の起動
 
 - 2026-12-05 04:00 JST（2026-12-04 19:00 UTC）の run-daily（題 `[scheduled] 毎朝の運行`。mj-scheduler の起動の表による）
@@ -133,7 +139,7 @@ CHAT-1204-WKP-27 で作った見回り（#711）の、自己レビュー2回目�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-WKP-28.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-wkp
 - 確認用URL: なし（Actions のスクリプトとテストの変更で、ページは変えていない）
-- マージ: 済（マージの条件はすべて満たす。`## 経過` の「マージの条件」）
+- マージ: 済（2374ff733。マージの条件はすべて満たす。`## 経過` の「マージの条件」。マージ後の check-run に失敗なし）
 - issue: #711（着手中と経過のコメント。閉じていない。本文・ラベルは変えていない）
 - 判断が必要なこと: なし
 - 未確認の項目:
