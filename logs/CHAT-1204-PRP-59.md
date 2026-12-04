@@ -43,6 +43,11 @@ CHAT-1204-PRP-58 で仕上げた書籍の面の直し（「表示」N の行を�
 
 ## 経過
 
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。同じ Chat-Ref のコミットなし。origin/work/1204-prp は 6dd91f05f で未マージ。#641 は open
+- 取り込み: origin/cloudflare（70cb1e085）が2件進んでいた（TRP のログ・AI 検索のデータの作り直し）。merge で衝突なし（70cf86b70）。コードは変えていない
+- テスト（取り込み後）: Python 2,605 件 OK。Node は pros-redirect 8・scheduler 47 が pass、ask は 243 件中 1 件 fail。落ちたのは `workers/ask/test/week3.test.mjs:111`（「データに無い期: 5大会とも最新の期はデータから取り…」）だけで、決定のとおり置いたまま進めた
+- `docs/logs/CHAT-1204-PRP-58.md` の状態に「 / 続き: CHAT-1204-PRP-59」を足した
+
 ## 報告
 
 - 状態: 中断（作業中）
@@ -59,12 +64,12 @@ CHAT-1204-PRP-58 で仕上げた書籍の面の直し（「表示」N の行を�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 70cb1e08）: https://github.com/retroeater/mj-logs/tree/main/guide/70cb1e08
+ガイド文書（この版を写した時点の最新、mj fa2dd83e）: https://github.com/retroeater/mj-logs/tree/main/guide/fa2dd83e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f41230.md
