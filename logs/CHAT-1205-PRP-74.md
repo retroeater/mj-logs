@@ -113,18 +113,45 @@ Chat-Ref: CHAT-1205-PRP-74
 - 直しは記述とコメント・検査の強化だけのため、2往復目は行わなかった
 - 再実行: `python3 -m unittest discover -s scripts/tests` 2671 件 OK。31eec1a8b の `Workers Builds: mj`・check とも success
 
-## 報告
+### マージと本番の確かめ
 
-- 状態: 中断（作業中）
+- push の直前に HEAD = origin/work/1205-prp、`merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin HEAD:cloudflare`（396592043..295f0b6c5）。公開の SHA は 295f0b6c5
+- マージの後: 「ページの再生成」success（47363851072、42326b946。差分は top/index.html だけ）、「サイトマップの lastmod の同期」success（47363851053）。
+  本番の `Workers Builds: mj` は 295f0b6c5・42326b946 とも success
+- 本番（プレビューと同じ確かめ）: /pro/・個別ページ2件は noindex なし・canonical が自分自身。/pro/compare/ は noindex 1・canonical なし（#276）。
+  ナビの「連盟プロ」は /pro/。鳳凰位戦の成績 JSON に slug、title/ のリンクは /pro/。`/pro/<slug>`・`/pro/compare` は 301。`sitemap-pro.xml` 1,099件・`sitemap.xml` から参照。`llms.txt` は /pro/。
+  Playwright: 鳳凰位戦・最強戦の個人成績の写真から個別ページへ着地、x.com へのリンクなし。`/jpml_pros.html` は 200（P1 の前のため静的なページのまま）
+- 「鳳凰」シートの第38期後期の3名: 名前は記録に無いため、鳳凰位戦の個人成績の JSON の在籍者 715 名すべてに slug があることで確かめた
+
+### issue
+
+- 閉じた（公開の SHA を書いたコメント、「状況:」ラベルを外した）: #13・#24・#82・#405・#644・#195・#173・#219
+- 題を直した: #238（「ランキング・成績の表の行から連盟プロの個別ページへ行けるようにするか決める（#696）」）
+- #139: #641 本文の決定（2026-12-01）は「題を直す日に、pro/ の写真とほかのページの写真が同じ出どころかを確かめ、同じなら題を直さずに閉じる候補として報告する」。
+  pro/ の写真は SNS ブックの X の画像（`scripts/lib/sns.py`）で、title/・wayhome/・video_wayhome・books/ の生成も同じ `sns` を読む。指示文の「題を直す」より決定の条件を優先し、題は直さずコメントを残した
+- #641: 完了のコメント、本文「公開の日・その後にやること」の該当の行に「済み」
+- #159・#23・#245・#22・#416・#420・#596・#547・#237・#135 は触っていない
+
+## 報告
+- 状態: 完了
 - ブランチ: work/1205-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-74.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp
-- 確認用URL: なし
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
-- エラー: なし
+- 比較URL: https://github.com/retroeater/mj/compare/396592043...295f0b6c5
+- 確認用URL: なし（プレビューの URL はターミナルの報告だけ）
+- マージ: 済み（cloudflare 295f0b6c5 が公開の SHA。マージの後の作り直し 42326b946）
+- issue: #641（完了のコメント・本文に済み）。閉じた: #13・#24・#82・#405・#644・#195・#173・#219。題を直した: #238
+- 判断が必要なこと:
+  1. P1（平野さんの手作業、`docs/notes/pros-redirect-worker.md`「P1」）: Workers & Pages → Create application → Import a repository → retroeater/mj。
+     プロジェクト名 `mj-pros-redirect`、Build command 空、Deploy command `npx wrangler deploy`、Root directory `/workers/pros-redirect`、
+     API token は既存の `mj build token`（ryoei.pro の Zone の Workers Routes:Edit が要る）、Preview builds OFF → Save and Deploy →
+     Build watch paths を `workers/pros-redirect/**` だけに → ビルドのログにルート `ryoei.pro/jpml_pros.html*` が出るのを見る →
+     API Tokens の `mj build token` が1本のままか見る（E12）。`jpml_pros.html` は P1 の後まで消さない（#645）。
+     P1 の後に Code が確かめること: `/jpml_pros.html` が /pro/ へ 301、`?name=` が該当の /pro/<slug>/ へ、ほかのパスは 200、`/jpml_pros.htmlx` は 404、`docs/notes/redirects.md` の「入れた日」
+  2. #139: 写真が pro/ とほかのページで同じ出どころ（SNS ブック）だったため、決定の条件どおり題を直さずに閉じる候補として報告する（閉じるかは平野さん）
+  3. 指示文は比較ページも「noindex が無く canonical がある」としていたが、比較ページは #276 の決定で noindex のまま・canonical なしにした（前提・決定の側を優先）
+  4. 指示文の冒頭の雛形の行の欠けはなし
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML と Playwright の着地までは確かめた）。P1 の転送（P1 の前のため）
+- エラー: #641 の着手のコメントを、作業を始めた後に残した（コメント 7415462328）
 
 <!-- guide-links -->
 ---
