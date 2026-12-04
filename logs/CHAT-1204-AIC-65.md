@@ -48,6 +48,40 @@ CHAT-1204-AIC-64 の「判断が必要なこと」の2つ目。context.test・al
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット無し。0章の末尾の一致を確認。#654 は open、他セッションの着手中コメント無し。未マージの work/ ブランチで workers/ask/test を変えるものは無し。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている
+- 着手コメント: https://github.com/retroeater/mj/issues/654#issuecomment-7405396760
+
+### 1. 洗い出し
+
+確かめ方: 実データの写しで、記録の無い大会に行（と在籍）を1つ足して `node --test` を回した（scratchpad の addcontest.py・simcontest.sh）。
+佐々木寿人だけ（女流桜花・WRC-R に行）と、テストに名前の出る在籍者72人（それぞれの記録の無い大会に行）の2通り。あわせて `git grep`（`body.contests`・`crossContests(`・`guideAnswer(`・「記録があるのは」）で目で洗った。
+
+| ファイル:行（直す前） | 選手 | 確かめている中身 | 実データのままか |
+|---|---|---|---|
+| all.test.mjs:133〜149 | 佐々木寿人 | crossContests の大会の選び方（大会名・選手名・どちらも無い問い）。選手名の問いで context の大会を先にした並び `['saikyo','houou','jwrc']` | 実データ（落ちる） |
+| context.test.mjs:110〜112 | 佐々木寿人 | context が saikyo のときの横断の並び `['saikyo','houou','jwrc']`（前半の houou は AIC-63 で frozen 済み） | 実データ（落ちる） |
+| cross.test.mjs:160〜163 | 森山茂和 | 決勝だけの選手の答えの「ほかに記録があるのは麻雀最強戦」と出典の最後 | 実データ（落ちる） |
+| cross.test.mjs:266〜286 | 萩原聖人・覚野陽生 | 最強戦にだけ記録のある選手の案内の文・出典、最強戦の欄からの案内が自分の大会を含まない | 実データ（落ちる） |
+| cross.test.mjs:289 付近 | 萩原聖人 | 鳳凰戦の欄からの案内の出典が最強戦の個人成績だけ | 実データ（落ちる） |
+| all.test.mjs:77・85・205、values.test.mjs:50・87、cross.test.mjs:125・169・176・197、redo.test.mjs:70 | 佐々木寿人ほか | 記録のある大会の並び・案内 | AIC-63・64 で frozen／tiny 済み（足した写しでも通る） |
+| cross.test.mjs:198 | 和田健一 | どの大会にも記録の無い名前の案内 | 実データだが記録の無い名前（変わらない） |
+| page.test.mjs:182 | 白鳥翔 | ローマ字の名前で選ぶ大会 | 期待値をデータの withRecord で作る既存の形（足した写しでも通る）。今回は触らない |
+
+### 2. 置き換え（c038181f9）
+
+- all.test: `ids` を `frozen()` の写しで呼び、context の引数も写しの大会にした
+- context.test: 後半の saikyo からの問いも `frozen()` で
+- cross.test: 森山茂和は同じテストの `past`（frozen）で。萩原聖人のテストは onlySaikyo の洗い出し・答え・覚野陽生の案内を `frozen()` で。TAKUYA のテストの萩原聖人の案内も `frozen()` で
+- 検査の数（`assert.*` の数、直す前 → 後）: all.test 63 → 63、context.test 21 → 21、cross.test 75 → 75。差分の assert の行は10行で、どれも引数のデータを替えただけ（期待値は変えていない）
+- `node --test 'workers/ask/test/*.test.mjs'`: 243件すべて通過。`python3 -m unittest discover -s scripts/tests`: 2616件 OK
+- 足した写し:
+  - 佐々木寿人（WRC-R・女流桜花に行）: 直す前 240通過・3失敗 → 後 242通過・1失敗（count.test:69）
+  - 72人: 直す前 236通過・7失敗 → 後 241通過・2失敗（count.test:69、cross.test:86）
+  - count.test:69 は個人成績のページ（生成物）を作り直していない写しの作りもの（質問欄の期数とページの「出場 N期」の照合）。実際は再生成で両方が進む
+  - cross.test:86（女流桜花の「菅原」）は、写しが菅原直哉を女流桜花の在籍に足したことによる。女流桜花は女流の大会で、実際には起きないので直していない
+
 <!-- guide-links -->
 ---
 
