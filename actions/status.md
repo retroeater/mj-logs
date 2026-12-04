@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 13:32 JST
+- 書き出した時刻: 2026-12-04 13:34 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 13:33 | push | work/1204-pcr | success | #1751（47267379995） | 1分15秒 |
 | 2026-12-04 13:26 | push | work/1203-trp | success | #1750（47266631538） | 1分17秒 |
 | 2026-12-04 13:26 | push | work/1204-pcr | success | #1749（47266548759） | 2分49秒 |
 | 2026-12-04 13:25 | push | work/1204-pcr | success | #1748（47266458723） | 1分03秒 |
 | 2026-12-04 13:19 | push | work/1204-prp | success | #1747（47265664462） | 1分22秒 |
-| 2026-12-04 13:15 | push | work/1204-prp | success | #1746（47265235983） | 1分09秒 |
 
 ## check-build-failure.yml
 
@@ -315,11 +315,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 13:33 | workflow_dispatch | work/1204-pcr | success | #12（47267394067） | 1分19秒 |
 | 2026-12-04 13:26 | workflow_dispatch | cloudflare | success | #11（47266570860） | 1分26秒 |
 | 2026-12-04 13:26 | workflow_dispatch | work/1204-pcr | success | #10（47266568235） | 1分28秒 |
 | 2026-12-04 09:14 | workflow_dispatch | cloudflare | success | #9（47234551640） | 1分06秒 |
 | 2026-12-04 09:14 | workflow_dispatch | work/1204-pcr | success | #8（47234548389） | 1分23秒 |
-| 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #7（42553373629） | 1分01秒 |
 
 ## sync-birthday-calendar.yml
 
@@ -373,11 +373,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 13:33 | workflow_dispatch | work/1204-pcr | in_progress | #133（47267391094） |  |
 | 2026-12-04 13:26 | workflow_dispatch | work/1204-pcr | success | #132（47266565405） | 3分43秒 |
 | 2026-12-04 09:14 | workflow_dispatch | work/1204-pcr | success | #131（47234574293） | 4分50秒 |
 | 2026-12-04 09:11 | workflow_dispatch | work/1204-pcr | success | #130（47234151819） | 3分58秒 |
 | 2026-12-01 10:44 | workflow_dispatch | cloudflare | success | #129（46555731682） | 5分23秒 |
-| 2026-12-01 09:06 | workflow_dispatch | cloudflare | success | #128（46542468851） | 7分04秒 |
 
 ## update-sns-book.yml
 
