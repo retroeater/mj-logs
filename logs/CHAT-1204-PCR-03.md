@@ -86,7 +86,7 @@ CHAT-1204-PCR-02 の「判断が必要なこと」への平野さんの回答を
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1204-PCR-04
 - ブランチ: work/1204-pcr
 - ログ: https://github.com/retroeater/mj/blob/work/1204-pcr/docs/logs/CHAT-1204-PCR-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-pcr
