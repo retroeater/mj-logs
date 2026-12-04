@@ -50,15 +50,81 @@ CHAT-1204-AIC-62 で、特定の選手の答えの文（出場の数・直近の
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし。#654 は open
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`、work/1204-aic を除く9本）: `workers/ask/test/` を変えたものは無い
+
+### 手順1: 洗い出し
+
+方法: AIC-62 のログの「直していない」の表の行と、`workers/ask/test/` で実データの選手名と数を一緒に持つ所を `git grep` で洗い、さらにデータを1期（1年度）進めた写しで全テストを回して落ちる所を拾った。
+
+1期進めた写し（scratchpad の advance.py。コンテナとともに消える）: 5大会の data*.json の写しに対し、最新の期（年度）に出た選手に次の期の行を足す（鳳凰戦は第43期前期の選手に第43期後期、第42期通期〈A1・A2〉の選手に第43期通期）、決勝を1期足す（優勝は前の期の2位）、最強戦の totals の出場数・対局数・ファイナル・連続出場を1つ増やす。リポジトリの形の写し（data 以外はリンク）で `node --test` を回した。
+
+- 変更前のテストを写しで回した結果: 243件中 27件 fail（実データでは 243 pass）
+
+| ファイル:行（変更前） | 選手・対象 | 確かめている中身 | 進むと変わる値 | 置き換え |
+|---|---|---|---|---|
+| player.test.mjs:47・48・53〜56・58・67・68 | HIRO柴田・中田花奈（名字・略称の答え） | フルネームで始まる最初の文 | 出場の数・直近の期 | 期で絞った問い（hiro の第39期、中田の第40期）＋成績が今後増えない選手（原田正史）の期で絞らない流れを1本足した |
+| player.test.mjs:76 | 佐々木寿人 | 迎えた期（鳳凰位の行）を直近に挙げない | 出場の数・直近の期 | 作りのデータ（第42期で切った写し）。迎えた期が最後の行の選手は在籍者だけのため |
+| player.test.mjs:78〜81 | 内田みこ（女流桜花・WRC・最強戦）・かしのなぎ（WRC-R） | 前期・後期の無い大会・リーグ1つの大会・年度の大会の最初の文 | 出場の数・直近の期 | 成績が今後増えない選手（小島優・安村浩司・勝間和代）。WRC-R は作りのデータ（第7期で切った写し） |
+| player.test.mjs:66・67（AIC-48） | HIRO柴田 | 半期の無い期に「前期」と書いた文・データに無い期を落とす | 直近の期・出場の範囲 | 成績が今後増えない選手（原田正史。第25期は通期で、HIRO の第42期と同じ形） |
+| player.test.mjs:124・125（leak） | 中田花奈 | 内部の言葉は作り直し、残れば落とす | 出場の数・直近の期 | 期で絞った問い（第40期） |
+| player.test.mjs:142〜150（AIC-57） | 白鳥翔（最強戦）・HIRO柴田 | 「直近」・年度の出場の数の言い直しを落とす | 最強戦の totals・直近の年度、鳳凰戦の直近の期 | 最強戦は作りのデータ（2026年度で切り totals を固定、frozen）。鳳凰戦は原田正史 |
+| player.test.mjs:155〜176（AIC-61） | 白鳥翔（WRC）・瀬戸熊直樹（鳳凰戦・最強戦）・HIRO柴田 | 直近の期の結果・出場の数の言い直しを落とし、ほかは残す | 直近の期・totals | 作りのデータ（WRC 第19期・鳳凰戦 第43期前期・最強戦 2026年度で切った写し）。流れは原田正史 |
+| redo.test.mjs:58・72〜75 | 中田花奈・内田みこ（4大会） | 作り直しても残ったら落とし最初の文だけ／欄が空でも最初の文で答える | 出場の数・直近の期 | 作りのデータ（5大会を切った写し frozen を全体の data に） |
+| retry.test.mjs:78・84・102・108 | HIRO柴田（横断） | まとめ直し・落とした後の最初の文とタイトルの文 | 出場の数・直近の期・鳳凰位の期 | 作りのデータ（frozen を全体の data に） |
+| count.test.mjs:53〜60・79〜110・250〜290・350〜433 | 佐々木寿人・二階堂亜樹・中川基輝 | seasons・count・titleTerms・タイトルの文・内部の言葉の作り直し | 出場の数・直近の期・優勝の期 | 作りのデータ（frozen を全体の data に）。個人成績のページとの一致（:53 の一部・:66）は実データのまま（ページと同じ回に生成するため） |
+| all.test.mjs:73〜81 | 佐々木寿人（横断3大会） | 3大会の最初の文・WRC の決勝の記録・タイトルの文 | 出場の数・直近の期・最強戦の出場数 | 作りのデータ（frozen） |
+| context.test.mjs:105〜109 | 佐々木寿人 | context で鳳凰戦を先に並べた答えの文 | 出場の数・直近の期 | 作りのデータ（frozen） |
+| saikyo.test.mjs:176〜190 | 瀬戸熊直樹 | totals の出場数・対局数＝卓の行の数 | totals・行 | 作りのデータ（2026年度で切り totals を固定、frozen） |
+| saikyo.test.mjs:71 | （年度） | 対局はあって決勝がまだの年度は「決勝のデータがありません」 | 2026年度の決勝が入る | 作りのデータ（2026年度の決勝を除いた写し）。表の外で、写しで見つかった |
+| week3.test.mjs:157〜167 | 和久津晶（女流桜花）・HIRO柴田 | 混ざった言語の作り直しと最初の文 | 出場の数・直近の期 | 作りのデータ（frozen） |
+| wrcr.test.mjs:80 | 樫野凪 | 期の並び（第4〜7期） | 第8期の行 | 作りのデータ（第7期で切った写し） |
+| ask.test.mjs:322 | 白鳥翔 | 最新の鳳凰位が先頭 | 第43期の決定戦 | 作りのデータ（第43期前期で切った写し）。表の外で、写しで見つかった |
+| jwrc.test.mjs:101 | 紺野真太郎 | 現タイトルホルダーの一文と、最新の決勝の優勝者だけを渡す | 第20期の決勝 | 作りのデータ（第19期で切った写し）。表の外で、写しで見つかった |
+| values.test.mjs:46 | 佐々木寿人 | 横断の players・出典・時点 | （答えの文は照合しない） | 変えない。写しでも pass |
+
+データの進みでない理由で落ちるテスト: なし（変更前の実データで 243 pass）。
+
+「成績が今後増えない選手」の選び方: どの大会の名簿（data*.json の people）にもおらず、どの大会でも最新の期・年度に行が無い選手。原田正史（鳳凰戦 第25期まで、第14期の鳳凰位）・渡辺勇人（第38期前期まで）・小島優（女流桜花 第14期まで）・安村浩司（WRC 第7期まで）・勝間和代（最強戦 2014年度だけ）。期で絞らない問いが要り、合う選手がいない形（迎えた期が最後の行・横断の3大会・最強戦の totals）は作りのデータにした。
+
+### 手順2: 置き換え（2837fcf08）
+
+- 作りのデータは新しい `workers/ask/test/frozen.mjs` に置いた。`upTo(d, term, half)` は本物の行・決勝・対局中（live）を第N期（年度）で切る（前期で切るときはその期の後期・通期の行とその期の決勝も落とす）。`frozen()` は5大会を鳳凰戦 第43期前期・女流桜花 第20期・WRC 第19期・WRC-R 第7期・最強戦 2026年度で切り、最強戦の totals は年度で切れないので、使う選手（佐々木寿人・HIRO柴田・内田みこ・瀬戸熊直樹・白鳥翔）の値を2026年度の値で固定した
+- 検査の数（`assert.` の数・`test(` の数）:
+
+| ファイル | test 前→後 | assert 前→後 |
+|---|---|---|
+| all.test.mjs | 8→8 | 63→63 |
+| ask.test.mjs | 24→24 | 119→119 |
+| context.test.mjs | 5→5 | 21→21 |
+| count.test.mjs | 13→13 | 124→124 |
+| jwrc.test.mjs | 7→7 | 39→39 |
+| player.test.mjs | 9→9 | 57→58（原田正史の期で絞らない流れを1本足した） |
+| redo.test.mjs | 3→3 | 13→13 |
+| retry.test.mjs | 6→6 | 19→19 |
+| saikyo.test.mjs | 13→13 | 70→70 |
+| week3.test.mjs | 11→11 | 40→40 |
+| wrcr.test.mjs | 7→7 | 41→41 |
+
+- テスト: `node --test 'workers/ask/test/*.test.mjs'` 243 pass・0 fail。`python3 -m unittest discover -s scripts/tests` 2604件 OK
+- 1期進めた写し: 243件中 240 pass・3 fail。残る3件は写しの作りによるもの（count.test の個人成績のページとの一致2件〈写しではページを生成し直していない〉、saikyo.test:47 の決勝の URL〈足した決勝が前の年度の URL を写している〉）。本物の生成ではデータとページを同じ回に作る
+- `workers/ask/src/`・`workers/ask/data*.json` は変えていない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 42671ec3）: https://github.com/retroeater/mj-logs/tree/main/guide/42671ec3
+ガイド文書（この版を写した時点の最新、mj c1d708a6）: https://github.com/retroeater/mj-logs/tree/main/guide/c1d708a6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1d708a6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1d708a6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1d708a6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1d708a6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1d708a6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1d708a6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
