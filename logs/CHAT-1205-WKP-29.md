@@ -97,6 +97,9 @@ Chat-Ref: CHAT-1205-WKP-29
 ### issue（手順3）
 
 - #564 に残り (1)〜(3) を移すコメント: https://github.com/retroeater/mj/issues/564#issuecomment-7427295290（各項目の中身・出典・時機。(3) は run 47403704907 が予定の26秒後に始まった例を添えた）
+- マージ: 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git push origin work/1205-wkp:cloudflare` で 168fc7987..5a71b1e06（決定の節は 100c6d829）
+- #711 に最終コメント: https://github.com/retroeater/mj/issues/711#issuecomment-7427314918（入れたもの・本番の初回の結果と run の URL・失敗を見つけることの確かめ・#564 へ移したコメントの URL・この指示のコミット）
+- #711 を閉じた（state_reason: completed）。ラベルは「分野: 自動化」だけで「状況:」のラベルは無く、外すものは無かった。本文は変えていない
 
 ## 報告
 
@@ -105,7 +108,7 @@ Chat-Ref: CHAT-1205-WKP-29
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-WKP-29.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
 - 確認用URL: なし（docs のみの変更）
-- マージ: 済
+- マージ: 済（5a71b1e06）
 - issue: #711（着手中と最終のコメント、closed〈completed〉。本文・ラベルは変えていない）・#564（残り (1)〜(3) を移すコメント）
 - 判断が必要なこと: なし
 - 未確認の項目:
@@ -123,4 +126,4 @@ Chat-Ref: CHAT-1205-WKP-29
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/168fc798.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
