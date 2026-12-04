@@ -66,29 +66,36 @@ pro/ は 2026-12-05 に公開した（CHAT-1205-PRP-74）。「書籍」ペー�
   `git grep "/books/" -- pro/` は 0 件（楽天の URL の `books.rakuten.co.jp` を除いても 0）
 - df47b8a6e の `Workers Builds: mj` success。プレビューで books/ のページがある本を持つ選手の個別ページ（佐々木寿人、修正前は書名の行が `/books/<ISBN>.html`）の書籍の行が楽天へ、`/books/` への href は 0
 - #139 を理由を書いて閉じた（コメント 7427363326、「状況:」ラベルは元から無し）。`docs/decisions/pros.md` に 2026-12-05（CHAT-1205-PRP-75）の節
+- レビュー（新しい文脈のサブエージェント、1往復）: 直すべき1件（`generate_pro_pages.py` の楽天の期限のコメントが「行は books/ の個別ページへ」のまま）→ 直した。
+  軽微: `test_rows` で楽天のデータが無い本の書名に予告が付かないことを検査 → 足した（1ae5092bd）。正しさ・取り残し・無関係な差は問題なし
+- 1ae5092bd の `Workers Builds: mj`・check success。cloudflare が docs のみ進んでいた（6c393be02、CHAT-1205-WKP-29 のログ）ため取り込み（1f9aa7710、衝突なし）
+- マージ: push 直前に HEAD = origin/work/1205-prp と `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ `git push origin HEAD:cloudflare`（6c393be02..1f9aa7710）
+- マージの後: 「ページの再生成」success（差が無くコミットなし）、「サイトマップの lastmod の同期」success、本番の `Workers Builds: mj` success（1f9aa7710）
+- 本番: 佐々木寿人の個別ページの書籍 14 行のうち 9 行の書名が楽天の商品ページへ（新しいタブ）、5 行はリンクなし（楽天のデータの無い本）、`/books/` への href は 0。プレビューと同じ
+- #641: 完了のコメント（7427520561）、本文の #139 の行を「閉じた」に直した
+- 前の指示（PRP-74）の報告は状態を「完了」としたが、「判断が必要なこと」に P1 などを書いており、`_template.md` の規則では「判断待ち」が正しかった（このログで知らせる。PRP-74 のログは直していない）
 
 ## 報告
-
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-75.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp
-- 確認用URL: 作業中
-- マージ: 未
-- issue: #139・#641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-75.md
+- 比較URL: https://github.com/retroeater/mj/compare/6c393be02...1f9aa7710
+- 確認用URL: プレビューあり（URL は最終報告）。佐々木寿人の個別ページの書籍の行が楽天へ
+- マージ: 済（1f9aa7710）
+- issue: #139（閉じた）・#641（完了のコメント・本文の更新）
+- 判断が必要なこと: なし
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5a71b1e0）: https://github.com/retroeater/mj-logs/tree/main/guide/5a71b1e0
+ガイド文書（この版を写した時点の最新、mj 1f9aa771）: https://github.com/retroeater/mj-logs/tree/main/guide/1f9aa771
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
