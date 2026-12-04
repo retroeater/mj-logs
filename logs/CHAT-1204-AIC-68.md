@@ -1,0 +1,67 @@
+# CHAT-1204-AIC-68
+
+- 着手日時: 2026-12-04
+- 対象issue: #564
+- ブランチ: work/1204-aic
+- 着手時HEAD: 6772993d9
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：Worker のテストの CI を #564 にコメントし、bot のコミットのビルド失敗の通知を新しい issue に起こす（AIC-67 の判断待ちの回答）
+Chat-Ref: CHAT-1204-AIC-68
+マージ: ドキュメントのみ（ログ）なので完了報告のうえ cloudflare へ入れてよい（変わるのは docs/logs・docs/decisions だけ）
+貼る時機: いつでも（CHAT-1204-AIC-67 は判断待ちで終わっている）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1204-aic を使う。リモートに無ければ origin/cloudflare から作る。リモートにあってマージ済み（`git merge-base --is-ancestor origin/work/1204-aic origin/cloudflare` が真）なら origin/cloudflare から作る（`checkout -B` は使わない。ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。マージ済みでなければ止まる
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1204-AIC-67 の「判断が必要なこと」の2件に平野さんが答えた。その答えのとおり、#564 にコメントを足し、新しい issue を1つ起こし、AIC-67 のログの状態を直す。直すのはコードではなく issue とログだけ。
+
+### 決定（2026-12-04、平野さん）
+- Worker のテスト（`workers/*/test/`）を CI で回す課題は、#564（GitHub Actions の整理）の中で進める。新しい issue は起こさない
+- 作り直しのワークフローのコミット（github-actions[bot]、GITHUB_TOKEN の push）でビルドが失敗しても `check-build-failure.yml` が起動せず通知が出ない件は、新しい issue を起こし、Actions を受け持つ系列（#564 の系列）で扱う。#561（closed）は開け直さない
+
+### 前提（チャット側。平野さんの決定ではない）
+- #564 は open、#561 は closed、#654 は open（CHAT-1204-AIC-67 のログの記載。要確認）
+- #564 に足すコメントの中身の案: (1) 2026-12-03 の作り直し（e7410ae9d、bot のコミット）で `workers/ask/test/week3.test.mjs` が落ちたが CI で回っていないため翌日まで気づかなかった（CHAT-1204-PRP-58 で見つかり、CHAT-1204-AIC-62〜66 の5本で直した）、(2) 2026-10-15 のコメント（CHAT-1015-HOU-47 の「push で Worker の Node のテストを回す」）の続きとして、平野さんがこの課題を #564 で進めると決めた（2026-12-04）、(3) 決めることの候補: 作り直しのワークフローと `workers/` を変える push のどちらで回すか、落ちたときの知らせ方、使用量（#298）の見積もり。文面は実物（コメントとログ）に合わせて変えてよい
+- 新しい issue の中身の案: CHAT-1204-AIC-67 の `## 経過` の表の事実（d3424b3f3 の `Workers Builds: mj-ask`・`Workers Builds: mj` の failure で run が無い。ほかの bot のコミット 2087d55f7・e628fbaa5・fa882bacb・71ba0bec4・26f41230e でも run が無い。Claude の push 595116a67 の failure は run 47267587051 で通知された）、見立て（GITHUB_TOKEN の push から起きたイベントはワークフローを起動しない。原因は未確認）、対処の候補（別の起動の仕方・定期の見回り等。決めるのは担当の系列）、関係する issue（#561 closed・#564・#654）。担当は Actions の系列と書く。それまでの暫定の見張りとして、AIC のチャットが 12/07 の週次の確認で毎朝の再生成のコミットの check-run を見ることも書く
+- この新しい issue は仕組み（通知）の issue なので、直近3セッションのログでページ・内容の変更があったかの数を目的欄に書く（docs/notes/chat-routines.md「指示の種類ごとの確かめ」の起票の項目）
+
+## 手順
+1. #564・#561・#654 の状態と、#564 の 2026-10-15 のコメント（CHAT-1015-HOU-47）を読み、前提と食い違えば止まる。あわせて、bot のコミットのビルド失敗の通知を扱う open の issue を、クローズ済みも含めて検索する（検索語に `check-build-failure`・`GITHUB_TOKEN`・`bot`・`Workers Builds` を入れる）。同じ論点の open の issue があれば起こさずに止まる。クローズ済みの issue に同じ論点があれば、内容と閉じた理由を報告に書いたうえで進める
+2. #564 にコメントを足す（前提の案のとおり。決定の日付と平野さんの決定であることを書く）。新しい issue を起こす（前提の案のとおり）。ラベルは #564 と同じ系統のものがあれば付け、無ければ付けずに報告に書く（作るかは判断待ち）。新しい issue の番号を #564 と #654 にコメントで知らせる。どの issue も本文・状態は変えない
+3. CHAT-1204-AIC-67 のログの `## 報告` の状態を「完了」に、「判断が必要なこと」を「なし（回答: Worker のテストの CI は #564 で進める〈#564 にコメント〉。bot のコミットのビルド失敗の通知は新しい issue #<番号> で Actions の系列が扱う。2026-12-04、平野さん。CHAT-1204-AIC-68）」に直す（#631）。docs/decisions/operations.md の「2026-12-04（CHAT-1204-AIC-67）」の節の後に、この決定を追記する（追記先の今の内容を読み、同じ趣旨の記述があれば置き換え・拡張してよい。矛盾があれば止まる）
+
+## 止まる条件
+- 前提（issue の状態・#564 の 10-15 のコメント）が食い違う
+- bot のコミットのビルド失敗の通知を扱う open の issue が既にある
+- 他のセッションの着手中コメントが #564 にあり、同じ論点（Worker のテストの CI・ビルド失敗の通知）を進めている
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` で確かめる）が docs/decisions/operations.md の同じ節、または docs/logs/CHAT-1204-AIC-67.md を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（新しい issue の番号・題・付けたラベル、#564・#654 のコメントの URL を書く）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1204-AIC-68.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 6772993d）: https://github.com/retroeater/mj-logs/tree/main/guide/6772993d
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
