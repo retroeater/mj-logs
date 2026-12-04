@@ -137,16 +137,14 @@ issue の状態（REST、2026-12-04）:
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1204-aic
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-AIC-67.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-aic
 - 確認用URL: なし（ドキュメントのみ）
 - マージ: 済（ドキュメントのみ。この報告のコミット）
 - issue: #654（着手・結果をコメント）、#564（同じ論点のコメントがあるため起票せず）。新しく起こした issue はなし
-- 判断が必要なこと:
-  - Worker のテスト（`workers/*/test/`）を CI で回す課題を、#564 の中（2026-10-15 のコメント「push で Worker の Node のテストを回す」、CHAT-1015-HOU-47）で進めるか、別の issue に起こすか。止まる条件に当たったので起こしていない
-  - bot のコミット（GITHUB_TOKEN の push、作り直しのワークフロー）のビルドの失敗を知らせる手当てをするか。d3424b3f3 の2回の failure では `check-build-failure.yml` が起動せず、通知は出なかった（`## 経過` の表）。するならどの issue で扱うか（#561 は closed）
+- 判断が必要なこと: なし（回答: Worker のテストの CI は #564 で進める〈#564 にコメント〉。bot のコミットのビルド失敗の通知は新しい issue #711 で Actions の系列が扱う。2026-12-04、平野さん。CHAT-1204-AIC-68）
 - 未確認の項目:
   - 通知が起動しない原因（GITHUB_TOKEN の push から起きたイベントの扱いと見ているが、GitHub の文書では確かめていない）
 - エラー: なし
@@ -154,12 +152,12 @@ issue の状態（REST、2026-12-04）:
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6772993d）: https://github.com/retroeater/mj-logs/tree/main/guide/6772993d
+ガイド文書（この版を写した時点の最新、mj 112d213f）: https://github.com/retroeater/mj-logs/tree/main/guide/112d213f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
