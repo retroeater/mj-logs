@@ -64,19 +64,45 @@
   - docs/notes/pro-pages.md の該当の節を直した
 - テスト（2833f39d6）: Python 2,599 件 OK（`python3 -m unittest discover -s scripts/tests`）。Node は ask 243・pros-redirect 8・scheduler 47 がすべて pass（`workers/ask/test/week3.test.mjs:111` も、この時点の cloudflare では通るようになっていた）
 - ローカルの確かめ（テストの部品で個別ページを1枚作り、`python3 -m http.server` と Playwright で 390px・明るい・暗い配色）: アイコン3つが 44px で並び、5字の名前は2行に折り返して重ならない（名前の箱の右端 358px、アイコンの左端 238px、名前の1行目は浮かせた箱の左まで）。アイコンを押すとシートが開きフォーカスがシートへ、`aria-expanded` が true、Esc で閉じてフォーカスがアイコンへ戻る
-- 作り直し: 作業ブランチの ref で `regenerate-page.yml`（`target_page: pro_pages`）を起動（run 47265240934。起動前に実行中・待ちの run なし）
+- 作り直し: 作業ブランチの ref で `regenerate-page.yml`（`target_page: pro_pages`）を起動（run 47265240934。起動前に実行中・待ちの run なし）→ success。生成のコミット 986cc3016 は 1,099 ファイルで、すべて `pro/` の `index.html`（トップ1・個別ページ 1,098）。`git diff --name-only` で `pro/` の外のファイルは0（件名に `workers/pros-redirect/data.json` とあるが中身の差は無し）。`plans.ics`・`plans.json`・`search.json`・`compare.json` も変わらず
+- 自己レビュー（新しい文脈のサブエージェント、1回目は 42671ec31..2833f39d6、2回目は 986cc3016..71d4fb1fb）:
+
+  | 指摘 | 扱い |
+  |---|---|
+  | `docs/notes/static-generation.md` の「ページの一覧」の pro/ の行に「きょう」が残る | 直した（71d4fb1fb、docs のみのコミット） |
+  | 空の `pro_ics_status`（role="status"）を `display:none` にすると読み上げの木から外れ、案内が読まれない恐れ | 直した（275530042。空のときは margin 0） |
+  | 任意: `.mj-pro-ics-lead`・`.mj-pro-ics-status` に `.mj-pro` が付いていない | 直した（275530042） |
+  | 任意: 「Google カレンダーに追加」の題のまま中身は貼り方の案内で、押しても追加されない。`u/0` は複数アカウントでは最初のアカウントで開く | 意図どおり（題は決定の文言。指示の前提のとおり行を案内に替えた。判断が必要なことに書いた） |
+  | 任意: pro-pages.md の「サイト全体のトップ top/ で扱う」は決定に無いのでは | 意図どおり（指示文の決定に「サイト全体のトップ（top/）で扱う」とある） |
+  | 任意: ☆・カレンダーが出ないときも名前の右を 120px 空けたまま | 意図どおり（害なし） |
+  | 2回目: 要修正なし。任意: `.mj-pro-ics-url` に `.mj-pro` が無い・「URL をコピー」を続けて押すと同じ文で2回目が読まれないことがある・写せなかったときのフォーカスの移動が読み上げを遮ることがある | 見送り（形の不ぞろい・前からある動きで、今回の目的の外。必要なら次の指示で） |
+- プレビューの確かめ（Workers Builds: mj は 986cc3016・71d4fb1fb とも success。Playwright・UA に mj-internal。予定のある選手・無い選手を1人ずつ）:
+  - トップ: `#pro_today` と比較ページへの入口のリンクが無い（4通りとも）
+  - 個別ページ: 右上のアイコン3つはどれも 44×44。390px ではアイコンの箱が x=238〜370・y=92〜136、名前の1行目は x=116〜228/231 で、アイコンの左端より左に収まり、2行目（y=137〜）とふりがな（y=172〜）はアイコンの下。5字以上の名前は2行に折り返す。「ほかの選手と比べる」の文言の行は無い
+  - シート: アイコンを押すとシートが開きフォーカスがシートへ・`aria-expanded` が true。Tab・Shift+Tab でフォーカスがシートの外に出ない。幕を押すと閉じてフォーカスがアイコンへ戻る（4通りとも）。Esc で閉じるのはローカルで確かめた
+  - 「URL をコピー」（71d4fb1fb のプレビュー、クリップボードの許可を与えた Chromium）: `https://ryoei.pro/pro/<slug>/plans.ics` が写り、シートに「コピーしました。カレンダーのアプリの「URL で追加」「照会カレンダー」などに貼ってください」が出る
+  - スクリーンショット 18枚を `docs/logs/CHAT-1204-PRP-60/` に置いた（`top-`・`player-plans-`・`player-noplans-`・`sheet-` × `390`/`pc` × `light`/`dark` の16枚と、コピーの後の `sheet-copied-390-light`/`dark`。390px は deviceScaleFactor 2）
+- テスト（71d4fb1fb）: Python 2,599 件 OK、Node は ask 243・pros-redirect 8・scheduler 47 すべて pass
+- docs/decisions/pros.md に「2026-12-04（CHAT-1204-PRP-60）」の節を足した（決定は PRP-54 の節に記録済み、作業中の回答なし）
 
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1204-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-60.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告。pro/ のトップと個別ページ）
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - iPhone で見てほしい点: (1) 名前の面の右上のアイコンの並び（カレンダー・VS・☆。仮置き）と、5字以上の名前が2行に折り返すこと（390px で名前と重ならないよう、名前の1行目の右を 120px 空けたため。4字までは1行） (2) シートの文言と動き（開く・「閉じる」・幕を押す・下へのスクロール） (3) 「URL をコピー」の後の案内の文と、iPhone のカレンダーの「照会カレンダー」に貼れるか (4) 「カレンダーのアプリに追加」（webcal://）を押したときに iPhone のカレンダーの購読の画面が出るか
+  - 「Google カレンダーに追加」: 追加のリンクの形（`cid=` など）は公式の文書で確かめられなかったので、行は「PC：URL をコピーして「他のカレンダー」→「URL で追加」に貼る」の案内にし、押すと公式のヘルプが示す「URL で追加」の設定の画面（`calendar.google.com/calendar/u/0/r/settings/addbyurl`、新しいタブ）を開く形にした。題は決定の文言のままで、押しても追加はされない。題を「Google カレンダー（PC）」などに替えるか。複数の Google アカウントで入っている人は最初のアカウントで開く
+  - 仮置き: シートの見出し「<名前> の予定を受け取る」、説明の1行「放送対局・最強戦・道場の出演が、お使いのカレンダーに自動で入ります」、閉じるボタンの「閉じる」、アイコンの並び、VS・カレンダーのアイコンの絵（`scripts/lib/icons.py`）、行の補足の文（「iPhone・Mac」「ほかのアプリ」）
+  - 次の指示: 最強戦の「対戦成績」の VS（今は丸の中の文字の「VS」）を `scripts/lib/icons.py` の `line_icon("vs")` に替える
+  - 指示文の雛形の行の欠け: なし
+- 未確認の項目:
+  - iPhone・Android の実機での見え方と、webcal:// のリンク・コピーの動き（Chromium だけで確かめた）
+  - Google カレンダーの「URL で追加」に貼って購読できるか（Google のアカウントでの操作はしていない）
 - エラー: なし
 
 <!-- guide-links -->
