@@ -54,18 +54,50 @@ pro/ の比較ページの残りの直しと、pro/ で決めた見た目（VS �
 
 ## 経過
 
+- 識別子: 同じ Chat-Ref のコミット無し。0章: 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし。#641 は open（着手中コメント済み）
+- 0章ゲート: 触る予定のファイル（assets/pro.js・assets/nav.js・scripts/generate_saikyo_pages.py・scripts/generate_pro_pages.py・scripts/lib/icons.py・style.css・assets/saikyo.js）を、未マージの work/ ブランチは変更していない
+- 作業ブランチ: ローカルの work/1204-prp は origin/cloudflare の祖先（PRP-65 でマージ済み）なので、docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり `git merge --ff-only origin/cloudflare` で進めた
+- 実装:
+  - 比較ページ（c78459451）: 「WRCリーグ出場」「WRC-Rリーグ出場」。放送対局の値を `/live/?player=<名前>`（個別ページの「すべて（N件）」と同じ URL、名前の扱いは `nameQuery()`）へのリンクに。見た目は今のまま
+  - 最強戦の VS（d25ddb7e1）: `git grep` で洗うと、「対戦成績」の VS の表示は `scripts/generate_saikyo_pages.py` の `build_vs_body()`（saikyo/vs/ の左右のカードの間、`.mj-saikyo-n-vs-mark`）の1か所だけ（assets/saikyo.js・ほかの生成物に VS の文字は無い）。`line_icon("vs", 32)`（前の丸と同じ 32px）に替え、`aria-hidden="true"` の飾りのまま（前も読み上げ・長押しの説明は無かった）。色は字の色（`--mj-n-text`）
+  - 共通ナビの ✕（4d1fd8110）: `assets/nav.js` の `makeSheet()` の閉じるボタンを、`line_icon("close")` と同じ SVG（22px）・aria-label と title「閉じる」に。`.mj-nav-sheet .mj-nav-sheet-close` で pro/ の ✕ と同じ形（44×44、muted の色）。`makeSheet()` を使うのはメニューのシートだけ
+  - テスト: test_pro_compare（行の名前・放送対局のリンク）、test_saikyo_vs（VS が線のアイコンで aria-hidden）、test_top_page（nav.js の ✕ の SVG が line_icon("close") と同じ・aria-label・title）。修正前のコードに当てると、それぞれ failures=2・errors=1・failures=1（worktree で確認）
+- テスト: `python3 -m unittest discover -s scripts/tests` 2618 OK（AI 検索の player・redo などの失敗なし）。node --test: ask 243・pros-redirect 8・scheduler 47 すべて pass
+- 生成物の確かめ:
+  - regenerate-page.yml を `all`・dry_run・`compare_ref: origin/cloudflare` で実行（run 47309719767、success。最初に `compare_ref: cloudflare` で出した run は `fatal: invalid reference: cloudflare` で failure、その前の run は push 前のコミットで起動したため取り消した）。同じデータで新旧のコードの生成を比べた差は3件: `saikyo/vs/index.html`（2行、VS）・`pro/kenji.katsumata.17/index.html`（2行）・`data/rakuten_books.json`（16行）。後の2件は、楽天ブックスの API を2回の生成で別々に読んだ値の差と見ている（data/ は `.assetsignore` で配信外。pro/ は未公開。今回のコードは書籍に触れていない。中身の行は出力されないので値は確かめていない）。公開中のページでコードによる差は saikyo/vs/ だけ
+  - ナビの ✕ は `assets/nav.js`（実行時に `navbar.js` が読み込む JS）の変更なので、生成物の差は出ない（全ページの見え方は nav.js の配信で変わる）
+  - saikyo_pages を作業ブランチで作り直し（run 47310945313、success → 44c52eace）。差は saikyo/vs/index.html の1行だけ。サイトマップの差は出なかった
+  - pro/ は JS だけの変更なので作り直していない（生成物は変わらない。PRP-64 と同じ）
+- プレビュー（44c52eace の `Workers Builds: mj` success。URL はターミナルの報告にだけ書く。headless Chrome、390px と PC・明るい配色と暗い配色）:
+  - saikyo/vs/: VS は SVG の線のアイコン 32×32、色は明るい配色で #1d1d1f・暗い配色で #f5f5f7
+  - ナビのメニュー: ✕ は文字なし・aria-label と title「閉じる」・44×44・muted の色。✕ で閉じ、フォーカスは ≡ に戻る
+  - 比較ページ: 「WRCリーグ出場」の値は jwrc/players/ へ、放送対局の値は live/?player= へのリンク
+- スクリーンショット（`docs/logs/CHAT-1204-PRP-66/`、各 390-light・390-dark・pc-light・pc-dark の4枚）: saikyo-vs・nav-menu・compare（12枚）
+- レビュー（新しい文脈のサブエージェント、3つの feat と docs のコミット）:
+
+  | 回 | 対象 | 観点 | 結果 |
+  |---|---|---|---|
+  | 1 | c78459451・d25ddb7e1・4d1fd8110・docs | 決定との一致・ナビの ✕ の CSS（詳細度・暗い配色・番組の濃色のページ・44px）・最強戦の VS の CSS・innerHTML の安全性・テスト・docs・取りこぼし | 要修正なし。任意: saikyo/vs/ の生成物が旧形（作り直しで解消）・nav の検査が文字列の照合だけ（そのまま）・nav.js 冒頭のコメント（直した） |
+
+- 決定の記録: docs/decisions/pros.md（比較ページ）・saikyo.md（VS）・design-renewal.md（ナビの ✕）に 2026-12-04（CHAT-1204-PRP-66）の節。docs/notes/pro-pages.md・design.md・saikyo-page-design.md を直した。docs/logs/CHAT-1204-PRP-64.md の状態の末尾に ` / 続き: CHAT-1204-PRP-66` を足した
+
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1204-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-66.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（Workers Builds の別名 URL。ターミナルの最終報告に書いた）
+- マージ: 未（指示のとおり判断待ちで止まる）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
-- エラー: なし
+- 判断が必要なこと:
+  - iPhone で見てほしいページ: (1) 最強戦の対戦成績 saikyo/vs/ の左右のカードの間の VS のアイコン（32px、字の色）(2) どのページでもよいので右上の ≡ で開くメニューのシートの右上の ✕（公開中の全ページに出る）(3) pro/compare/ で2人を選んだ表の「WRCリーグ出場」「WRC-Rリーグ出場」の行と、放送対局の値を押すと live/ の出演の一覧が開くこと
+  - 最強戦の VS は前の丸と同じ 32px にした（pro/ のトップの VS は 22px）。大きさをそろえるか
+  - pro/compare/ の左右の名前の面の間の「VS」は文字のまま（この指示の範囲外）。同じアイコンにするか
+  - マージで全ページの作り直しが走り、その時点のシートの変更も本番に出る（いつものマージと同じ）
+  - 雛形の行の欠け: なし
+- 未確認の項目: iPhone の実機での見え方。dry_run の比べの pro/ の1人と data/rakuten_books.json の差の中身（楽天の API の値の差と見ているが、行の中身は出力されない）
+- エラー: なし（dry_run の最初の起動の失敗は compare_ref の書き方の誤りで、直して再実行した）
 
 <!-- guide-links -->
 ---
