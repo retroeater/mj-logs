@@ -115,6 +115,8 @@
 - 期限までに再取得しない場合、`data/rakuten_books.json` は
   この期限を過ぎて保存し続けることになる。凍結を続けるなら、期限前に削除するか、再取得（自動実行の再開）が要る
 - handover.md「5. 次にやること」の期限付きタスク表と #97 のコメントに同じ期限を書いた
+- **2026-12-03 から `data/rakuten_books.json` は週次の `all` で取り直す**（pro/ の書籍の面のため。2026-12-03 の決定、CHAT-1203-PRP-49）。JSON に取得日 `fetched_on` が入り、pro/ の生成はその日から3か月を期限にする。
+  `books/` の HTML からは楽天の書影・リンクを 2026-12-03 に外した（上の「本番・生成物」）。books/ の生成は凍結のままなので、取り直した値は books/ には入らない
 
 ## 再開するときに戻す手順
 
@@ -123,7 +125,7 @@
    **列名はシートの「著者等」に合わせる**（2026-12-03 の決定。上の「見出しの現状」）
 2. `scripts/sync_books_calendar.py` も同じ列名を読むため、合わせて直す（`--delete-all` は凍結解除後は使わない想定。
    残すか消すかは再開時に判断）
-3. `.github/workflows/regenerate-page.yml`「楽天の書影を取得」ステップの `if: false` を、コメントに残した元の条件に戻す
+3. `.github/workflows/regenerate-page.yml`「楽天の書影を取得」ステップは、2026-12-03 から `if: false` を外し、週次の `all`（`fetch-youtube.yml` から）と `regenerate-page.yml` を直接手動で実行した `all` で動いている（pro/ の書籍の面のため）。戻す作業は無い
 4. `scripts/regenerate.py` の `FROZEN_FROM_ALL` から `books_pages` を外す（または定数ごと削除する）
 5. `sync-books-calendar.yml` を git の履歴から戻して再開する（再開する場合のみ。削除したコミットは `git log --diff-filter=D --oneline -- .github/workflows/sync-books-calendar.yml`、戻すのは `git checkout <そのコミット>^ -- .github/workflows/sync-books-calendar.yml`。
    独立ページを作らない決定のため、カレンダー同期自体を続けるかは要判断）
