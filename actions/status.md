@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 09:13 JST
+- 書き出した時刻: 2026-12-04 09:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 09:14 | push | work/1204-pcr | success | #1727（47234527601） | 0分53秒 |
 | 2026-12-04 09:11 | push | work/1204-pcr | success | #1726（47234138929） | 1分09秒 |
 | 2026-12-04 02:46 | push | work/1203-trp | success | #1725（47166214251） | 1分09秒 |
 | 2026-12-04 02:42 | push | work/1203-trp | success | #1724（47165464113） | 0分55秒 |
 | 2026-12-04 02:35 | push | work/1203-trp | success | #1723（47164093143） | 1分16秒 |
-| 2026-12-04 02:29 | push | work/1204-prp | success | #1722（47162946497） | 1分21秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 09:15 | check_run | cloudflare | skipped | #2247（47234656991） | 0分01秒 |
 | 2026-12-04 09:12 | check_run | cloudflare | skipped | #2246（47234281574） | 0分01秒 |
 | 2026-12-04 02:47 | check_run | cloudflare | skipped | #2245（47166352439） | 0分01秒 |
 | 2026-12-04 02:43 | check_run | cloudflare | skipped | #2244（47165617348） | 0分01秒 |
 | 2026-12-04 02:36 | check_run | cloudflare | skipped | #2243（47164360961） | 0分02秒 |
-| 2026-12-04 02:30 | check_run | cloudflare | skipped | #2242（47163119038） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -317,11 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 09:14 | workflow_dispatch | cloudflare | success | #9（47234551640） | 1分06秒 |
+| 2026-12-04 09:14 | workflow_dispatch | work/1204-pcr | success | #8（47234548389） | 1分23秒 |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #7（42553373629） | 1分01秒 |
 | 2026-11-02 08:40 | workflow_dispatch | work/1102-nod | success | #6（41363270955） | 1分00秒 |
 | 2026-10-22 11:19 | workflow_dispatch | work/1021-bil | success | #5（39710770038） | 0分44秒 |
-| 2026-10-19 23:36 | workflow_dispatch | cloudflare | success | #4（39270491080） | 0分53秒 |
-| 2026-10-18 21:39 | workflow_dispatch | cloudflare | success | #3（39128211193） | 0分55秒 |
 
 ## sync-birthday-calendar.yml
 
@@ -375,11 +375,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 09:11 | workflow_dispatch | work/1204-pcr | in_progress | #130（47234151819） |  |
+| 2026-12-04 09:14 | workflow_dispatch | work/1204-pcr | in_progress | #131（47234574293） |  |
+| 2026-12-04 09:11 | workflow_dispatch | work/1204-pcr | success | #130（47234151819） | 3分58秒 |
 | 2026-12-01 10:44 | workflow_dispatch | cloudflare | success | #129（46555731682） | 5分23秒 |
 | 2026-12-01 09:06 | workflow_dispatch | cloudflare | success | #128（46542468851） | 7分04秒 |
 | 2026-11-30 00:01 | workflow_dispatch | cloudflare | success | #127（46276059684） | 6分49秒 |
-| 2026-11-28 11:24 | workflow_dispatch | cloudflare | success | #126（46097887188） | 6分01秒 |
 
 ## update-sns-book.yml
 
