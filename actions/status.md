@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 16:24 JST
+- 書き出した時刻: 2026-12-04 16:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 16:26 | push | work/1204-pcr | queued | #1762（47289243196） |  |
 | 2026-12-04 16:22 | push | work/1204-pcr | success | #1761（47288662877） | 1分05秒 |
 | 2026-12-04 16:21 | push | work/1204-pcr | success | #1760（47288498872） | 0分50秒 |
 | 2026-12-04 13:52 | push | work/1204-aic | success | #1759（47269710616） | 0分52秒 |
 | 2026-12-04 13:51 | push | work/1204-aic | success | #1758（47269609706） | 1分13秒 |
-| 2026-12-04 13:48 | push | work/1204-aic | success | #1757（47269218301） | 0分59秒 |
 
 ## check-build-failure.yml
 
@@ -373,7 +373,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 16:22 | workflow_dispatch | work/1204-pcr | in_progress | #134（47288669116） |  |
+| 2026-12-04 16:22 | workflow_dispatch | work/1204-pcr | success | #134（47288669116） | 3分39秒 |
 | 2026-12-04 13:33 | workflow_dispatch | work/1204-pcr | success | #133（47267391094） | 3分21秒 |
 | 2026-12-04 13:26 | workflow_dispatch | work/1204-pcr | success | #132（47266565405） | 3分43秒 |
 | 2026-12-04 09:14 | workflow_dispatch | work/1204-pcr | success | #131（47234574293） | 4分50秒 |
