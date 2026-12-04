@@ -103,6 +103,57 @@ TRP 系列（CHAT-1203-TRP-01〜CHAT-1204-TRP-09。title/ の「最近見た選�
 - books/ の検索欄: `books/index.html` の `<input type="search" id="books_filter" class="mj-filter-input" …>`。`.mj-houou-clear` は books/ に無い
 - 595116a67 の check-runs: `Workers Builds: mj` が completed failure（completed 2026-12-04T04:34:39Z、Build ID 459a2dc5-…）。同じコミットの `Workers Builds: mj-ask` は success
 
+### 手順2: 知見2（テストと self-review.md）
+
+- `scripts/tests/test_ask_data.py` の見本のテスト `test_row_with_extra` を `test_reads_title_generator_output` に置き換えた（037c23448、レビューの後 14443c422）。`test_title_years.py` の `make_taikai` で鳳凰戦の2期（42期: 白鳥翔1位・佐々木寿人4位、41期: 佐々木寿人1位）を作り、`generate_title_pages.build_search_data` の出力（「東京・30期」の4つ目の値を含む）を `json.loads` してそのまま `generate_ask_data.finals_data` に渡し、期・URL・順位を確かめる。生成のコード（`generate_title_pages.py`・`generate_ask_data.py`）は変えていない
+- 形を変えた写しで落ちることを確かめた（`git archive HEAD scripts` を scratchpad に展開し、写しのコードだけを書き換えてこのテストを実行。リポジトリは変えていない）:
+
+| 写し | 変えたところ | 結果 |
+|---|---|---|
+| base | なし | OK |
+| prefix | `finals_data` を PRP-55 の前の `for name, _, entries in search["p"]:`（3つの値で受ける）に戻す | FAILED (errors=1) |
+| p_shape | `build_search_data` の `p` の行を `[名前, 所属・期, 写真, [[期, 順位]]]` の並びにする | FAILED (errors=1) |
+| m_shape | `build_search_data` の `m` の行に5つ目の値（期）を足す | FAILED (errors=1) |
+
+- 置き換え前の見本のテストは生成を通らないため、p_shape・m_shape では落ちない（手で書いた行を渡すだけ）
+- `docs/notes/self-review.md`「渡すもの」の観点の「ほかのページ・ワークフローを壊さないか」の次の行に1行足した（32b53a964）
+
+### 手順3〜5
+
+- 手順3: `docs/notes/chat-routines.md`「指示の種類ごとの確かめ」に実機の項目が無かったため、見た目の確かめに近い「平野さんが見本…を見て決めた見た目」の項の次に1行足した（32b53a964）
+- 手順4: #692 は Open で、検索欄の ✕ に触れたコメントは無かった。#692 にコメントした（https://github.com/retroeater/mj/issues/692#issuecomment-7404861621 ）。本文・状態・ラベルは変えていない
+- 手順5: `docs/notes/cloudflare.md` の「ビルドが Cloning で失敗したとき（2026-10-13）」の後に「ビルドが Deploying でログ無しに失敗したとき（2026-12-04）」を足した（32b53a964。check-run で確かめた事実と、ダッシュボードの申告値を分けて書いた）。レビューの指摘で「マージのコミット」を「マージで入った先端のコミット」に直した（2a8d8458c。595116a67 は親が1つ）
+
+### 手順6: 記録
+
+- `docs/decisions/operations.md` の末尾に「2026-12-04（CHAT-1204-TRP-10）」を足した（このログと同じコミット）
+- `docs/notes/handover-archive-2026.md` の申送りの事例の並び（2026-12-03 の申送りの節の次）に「テスト・self-review.md・chat-routines.md の実機の確かめの事例（2026-12-04 の申送り、CHAT-1204-TRP-10）」を足した（32b53a964）
+
+### 自己レビュー（docs/notes/self-review.md）
+
+- 対象: `git diff 51ce0bad3..32b53a964 -- scripts/tests docs/notes`。新しい文脈のサブエージェント（general-purpose）に、指示の目的・CLAUDE.md「コード規約」・観点（目的・既存の形・ほかのテスト・docs の正確さ）を渡した
+- 1回目: must-fix なし、nit 3件。(1) `test_title_years.py` の `make_taikai` を使っていない (2) コメントの出典が `TRP-01` の短縮形 (3) cloudflare.md の「マージのコミット」は誤り（595116a67 は親が1つ）。3件とも直した（14443c422・2a8d8458c、operations.md の同じ語も直した）。レビュー側も写しで変異10通りを試し、`p`・`m`・`t` の形の変化と3つの値の受け取りで落ち、`p` の末尾に値を足す互換の変化では通ることを確かめていた
+- 2回目（32b53a964..2a8d8458c）: must-fix なし、nit 2件（`import generate_title_pages` の行の位置を動かした、`entries[1].rank = 4` が誰かを読むには並びを読む要がある）。動きに関わらないため直さずに収束とした（「収束」の規則どおり、往復2回）。変異5通りで目的どおり落ちること、`test_title_years` の import でテストが二重に集まらないこと（件数は前後で同じ）を確かめていた
+- テスト: `python3 -m unittest discover -s scripts/tests` → Ran 2616 tests, OK（2a8d8458c）
+
+### マージの前の確かめ
+
+- 差分の範囲（`git diff --name-only origin/cloudflare...HEAD`）: `docs/decisions/operations.md`・`docs/logs/CHAT-1204-TRP-10.md`・`docs/notes/chat-routines.md`・`docs/notes/cloudflare.md`・`docs/notes/handover-archive-2026.md`・`docs/notes/self-review.md`・`scripts/tests/test_ask_data.py`。指示の範囲に収まり、生成物は無い
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で、上のファイルを変えているのは work/1203-trp（このブランチ）だけ
+- cloudflare への push で起動するのは `regenerate-page.yml`（`regenerate.py --changed`）・`regenerate-sitemap.yml`（`**.html` のみ）・`check-assets.yml`。`python3 scripts/regenerate.py --changed <上のファイル>` は「再生成の対象はありませんでした。」で、シートは読まない
+- 再 fetch で origin/cloudflare が da73cb4ce（CHAT-1204-AIC-64）に進み、祖先でなくなったため `git merge origin/cloudflare` で取り込んだ（450e5c6ea）。衝突は `docs/decisions/operations.md` の末尾の追記どうし（cloudflare 側「2026-12-04（CHAT-1204-AIC-64）」、こちら「2026-12-04（CHAT-1204-TRP-10）」）だけで、docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」のとおり両方の節を中身を変えずに残した。並べた順は AIC-64 → TRP-10（同じ日付。cloudflare に先に入った節を前に置いた）。解いた後の該当箇所:
+
+```
+## 2026-12-04（CHAT-1204-AIC-63）
+…
+## 2026-12-04（CHAT-1204-AIC-64）
+…
+## 2026-12-04（CHAT-1204-TRP-10）
+…（ファイルの末尾）
+```
+
+- 衝突の印は0（`<<<<<<<` などの検索、`git diff --check` は出力なし）。origin/cloudflare との差で消えた行は0。取り込み後のテスト: Ran 2616 tests, OK
+
 ## 報告
 
 - 状態: 対応中
@@ -119,12 +170,12 @@ TRP 系列（CHAT-1203-TRP-01〜CHAT-1204-TRP-09。title/ の「最近見た選�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 51ce0bad）: https://github.com/retroeater/mj-logs/tree/main/guide/51ce0bad
+ガイド文書（この版を写した時点の最新、mj 09553913）: https://github.com/retroeater/mj-logs/tree/main/guide/09553913
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
