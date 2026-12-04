@@ -1,30 +1,17 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 13:56 JST（見た範囲: 2026-12-03 11:56 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-04 16:22 JST（見た範囲: 2026-12-03 14:22 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-03 12:18 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47026623561
-- 2026-12-03 12:20 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47026896398
-- 2026-12-03 12:22 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47027174373
-- 2026-12-03 12:22 regenerate-page.yml failure（workflow_dispatch・work/1203-trp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47027175193
-- 2026-12-03 12:23 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47027314932
-- 2026-12-03 12:30 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47028129726
-- 2026-12-03 12:31 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47028312426
-- 2026-12-03 12:35 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47028844617
-- 2026-12-03 12:35 regenerate-page.yml failure（workflow_dispatch・work/1101-prp-pub）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47028857454
-- 2026-12-03 12:42 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47029665426
-- 2026-12-03 12:43 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47029823625
-- 2026-12-03 12:43 regenerate-page.yml failure（workflow_dispatch・work/1101-prp-pub）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47029839509
-- 2026-12-03 12:48 check-assets.yml failure（push・work/1101-prp-pub）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47030465262
-- 2026-12-03 13:25 regenerate-page.yml failure（workflow_dispatch・work/1203-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47035180367
 - 2026-12-03 15:31 regenerate-page.yml failure（workflow_dispatch・work/1203-prp-s1）ジョブ「regenerate」：生成に失敗したページを飛ばしました: ask_data, ask_data_jwrc, ask_data_ouka, ask_data_wrcr（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/47050709571
 - 2026-12-04 02:24 check-assets.yml failure（push・work/1204-prp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47162016690
 - 2026-12-04 12:29 check-assets.yml failure（push・work/1204-pcr）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47259537285
 - 2026-12-04 12:35 check-assets.yml failure（push・work/1204-pcr）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47260364716
 - 2026-12-04 13:34 check-build-failure.yml failure（check_run・cloudflare）ジョブ「notify」 https://github.com/retroeater/mj/actions/runs/47267587051
+- 2026-12-04 16:22 update-live-channel.yml in_progress（workflow_dispatch・work/1204-pcr） https://github.com/retroeater/mj/actions/runs/47288669116
 
 ## 2. 予約実行の未実行（予定から3時間以内は「遅れの可能性」。3時間を超えて始まった実行は「遅れて実行」）
 
@@ -36,11 +23,12 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-04 13:14 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 83 件に success なし https://github.com/retroeater/mj/actions/runs/47265065924
+- 2026-12-04 13:14 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 82 件に success なし https://github.com/retroeater/mj/actions/runs/47265065924
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1204-AIC-64.md（着手 2026-12-04） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1204-AIC-64.md
+- CHAT-1204-PCR-05.md（着手 2026-12-04） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1204-PCR-05.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
