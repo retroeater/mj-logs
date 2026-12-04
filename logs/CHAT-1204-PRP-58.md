@@ -54,28 +54,43 @@ CHAT-1204-PRP-56 が止まった2点に平野さんが答えたので、書籍�
 
 ## 経過
 
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし（指示文は改行が詰まった形で貼られたが、各行の中身はある）。同じ Chat-Ref（PRP-57・58）のコミットなし。origin/work/1204-prp は 38fcc8080 で未マージ。#641 は open
+- 取り込み: origin/cloudflare（844ef82fd）が28件進んでいた（TRP のログ・毎日の生成など）。触るファイルとの重なりは無く、merge で衝突なし（808fdfd4e）
+- 実装（9989cc5b6）: `lib/other_book.py` に「表示」の列名・N・`book_shown()` を置き、`generate_pro_pages.py` の `BOOK_COLUMNS` と `fetch_rakuten_books.py` の `FETCH_HEADERS` に「表示」を足した。`book_table()` は「表示」が N の行を検査の前に外し、「登録名」を「、」だけで分けて前後の空白を除き、在籍者の今の登録名に無い値は `current_name()`（「別名」）で直して当てる。当たらない値は値と冊数を警告。読み取りの件数を1行出す。楽天の取り直しは N の行を外してから `check_isbns()` に渡す。F-5・F-9・F-10・F-11 は PRP-56 の 986a68e22 のまま
+- テスト: test_pro_books（「、」で分ける・「別名」・ほかの区切りは1つの値・「表示」が N の行は警告もしない）、test_other_book（`book_shown()`）、test_fetch_rakuten_books（FETCH_HEADERS）を直し・足した。修正前（38fcc8080）のコードでは test_pro_books の6件と test_other_book が落ちることを確かめた
+- 手順1（run 47258467382、作業ブランチの ref・`target_page: pro_pages`・`check`、success。起動前に Sheets を読み書きする実行なし）: 「書籍」シート 110行、「表示」が N の行 2、「、」で分けた後の登録名の値 114、「別名」で直した値 0、当たらない値 0、当たった選手 35名（最大14冊）。止まる理由なし。見出し「登録名」「ISBN13」「表示」はある（欠けの警告なし）
+- docs（bd90ca3b2）: `docs/notes/pro-pages.md`「7. 書籍」、`docs/decisions/pros.md` の節を「2026-12-04（CHAT-1204-PRP-56・58）」にして決定を足した、`docs/logs/CHAT-1204-PRP-56.md` の状態に「 / 続き: CHAT-1204-PRP-58」
+- 手順3 の生成（run 47258722317、作業ブランチの ref・`target_page: pro_pages`、success）: 生成のコミット e628fbaa5 は35ファイル（すべて pro/ の個別ページ）。pro/ と `data/` のほかの生成物の差は0。書籍の面のある個別ページ 35
+- レビュー（新しい文脈のサブエージェント、差分 38fcc8080..9989cc5b6 と docs）: 問題なし。任意の点として、`fetch_rakuten_books.main()` の N の行を外す1行を直接確かめるテストは無い（`book_shown()` と `FETCH_HEADERS` は確かめている）
+- テスト（全部）: Python 2,605 件 OK。Node は pros-redirect 8・scheduler 47 が pass、**ask は 243 件中 1 件が fail**（`workers/ask/test/week3.test.mjs` の「データに無い期: 5大会とも最新の期はデータから取り…」。WRC-R の最新の期を 7 と固定で期待しているが、データから取ると 8）
+- ask の失敗の切り分け: origin/cloudflare（844ef82fd）の作業ツリーでも同じテストが落ちる（今回の変更は workers/ask に触れていない）。`workers/ask/data-wrcr.json` は 12/3 の毎日の作り直し（e7410ae9d）で変わっている（`asof` は「第7期まで」「第7期終了時点」のまま）。指示の止まる条件「テストが落ちる」に当たり、自分の変更で落ちたテストではないので直さず、マージせずに止めた
+
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1204-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-58.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告。作業ブランチの生成 e628fbaa5 の pro/ の個別ページ。書籍の面は「表示」が N でない共著の本が両方の選手に出る）
+- マージ: 未（Node の ask のテスト1件が落ちる。cloudflare でも同じく落ちる既存の失敗）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - `workers/ask/test/week3.test.mjs:111` が cloudflare の現行でも落ちる（WRC-R の最新の期をテストは 7、データは 8。12/3 の作り直し e7410ae9d の後から）。今回の変更とは無関係。案: (1) このままマージしてよいことにする（マージで悪化しない） (2) 先に AI 検索の担当（AIC・TRP）がテストかデータを直してから、この指示のマージをする。どちらにするか
+  - 書籍の面の実装自体は条件を満たしている（当たらない値 0、Python のテストは通る、pro/ 以外の生成物の差 0）
+- 未確認の項目:
+  - マージの後の作り直しの success（マージしていないため未実施）
+  - 楽天の取り直しで「表示」の列を読む `fetch_rakuten_books.py` は、週次の all（12/7）でまだ動いていない（マージ前）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 844ef82f）: https://github.com/retroeater/mj-logs/tree/main/guide/844ef82f
+ガイド文書（この版を写した時点の最新、mj 70cb1e08）: https://github.com/retroeater/mj-logs/tree/main/guide/70cb1e08
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f41230.md
