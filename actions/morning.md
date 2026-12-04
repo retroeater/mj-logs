@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 17:26 JST（見た範囲: 2026-12-03 15:26 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-04 17:44 JST（見た範囲: 2026-12-03 15:44 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-03 15:31 regenerate-page.yml failure（workflow_dispatch・work/1203-prp-s1）ジョブ「regenerate」：生成に失敗したページを飛ばしました: ask_data, ask_data_jwrc, ask_data_ouka, ask_data_wrcr（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/47050709571
 - 2026-12-04 02:24 check-assets.yml failure（push・work/1204-prp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47162016690
 - 2026-12-04 12:29 check-assets.yml failure（push・work/1204-pcr）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47259537285
 - 2026-12-04 12:35 check-assets.yml failure（push・work/1204-pcr）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47260364716
