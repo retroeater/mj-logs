@@ -80,6 +80,10 @@ pro/ の公開の前に入れると決めていた残りの最後、個別ペー
   | F-7 | 年が `int()` できない行が1件でもあると `ValueError` が上がり、全員の年表が消える | 飛ばして警告 |
   | F-12 | `contest.league_order[1]` の直書き | やめる |
   | F-28 | `load_milestones` は失敗の経路だけを試す | 期の解析・results の読み合わせのテスト |
+- 実装（2cb6c4c0d）: `generate_pro_pages.py` の年表を見本1の形に。`Milestone` に丸の種類・札・同じ年の中の新しさを足し、昇級を全部拾う（`contest.leagues` の並びで上下を比べる、F-12）、初めての放送対局（`first_live()`。`Card` に最初の動画の日付 `first` を足した）、行の頭の色の丸と右端の札（`timeline_row()`）、`TIMELINE_MAX` 8 → 10、入会の行は隠さずボタンをその前に。年が `int()` できない行は飛ばして警告（`year_of()`、F-7）。CSS は `.mj-pro-timeline` の変数（丸の色は明・暗とも面の地で 3:1 以上）と `.mj-pro-dot`・`.mj-pro-tag`。`docs/notes/pro-pages.md` の年表の項を置き換え
+- テスト: `TimelineTest` を見本1の形に直し、読めない年（F-7）・昇級のすべてと `contest.leagues`（F-12）・同じ年の前期と後期の並び・初めての放送対局・面に放送だけの人・`load_milestones()` の一時ディレクトリでの読み合わせ（`leagues.json` の「18前」→ 18、results・タイトル戦・最強戦、F-28）を足した。新しいテストは直す前のコード（fcd2ce00d 系の HEAD を worktree に取り出してテストだけ写した）で10件が落ちることを確かめた
+- 全テスト: `python3 -m unittest discover -s scripts/tests` 2662件 OK（AI 検索の player・redo のテストも落ちていない）。`node --test workers/*/test/*.test.mjs` 3か所 243・7・47件 OK
+- 作り直し: `regenerate-page.yml`（target_page `pro_pages`、ref work/1204-prp）を実行（run 47344882650）
 
 ## 報告
 
