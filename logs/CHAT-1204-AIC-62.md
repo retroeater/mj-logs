@@ -111,7 +111,7 @@ cloudflare（fa2dd83ed）で `node --test 'workers/ask/test/*.test.mjs'` → 242
 
 ## 報告
 
-- 状態: 完了
+- 状態: 完了 / 続き: CHAT-1204-AIC-63
 - ブランチ: work/1204-aic
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-AIC-62.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-aic
@@ -126,12 +126,12 @@ cloudflare（fa2dd83ed）で `node --test 'workers/ask/test/*.test.mjs'` → 242
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 42671ec3）: https://github.com/retroeater/mj-logs/tree/main/guide/42671ec3
+ガイド文書（この版を写した時点の最新、mj 03128b7e）: https://github.com/retroeater/mj-logs/tree/main/guide/03128b7e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/42671ec3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md

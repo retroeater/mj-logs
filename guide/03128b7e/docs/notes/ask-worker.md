@@ -16,7 +16,7 @@ pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の
 | `scripts/generate_ask_data.py` | 検索データ `workers/ask/data.json` を書く（`regenerate.py` の対象名は `ask_data`。ページは書かない） |
 | `workers/ask/data.json` | 生成物。Worker に同梱する。`workers/` は `.assetsignore` にあり、サイト `mj` では配信しない（grill Q5） |
 | `workers/ask/src/query.mjs` | 6つの型（鳳凰戦は `entry` を足した7つ）の検索（`runQuery(data, request)`）。数える・並べる・時点と出典と注記を付けるのはここ |
-| `workers/ask/test/query.test.mjs` | `node --test 'workers/ask/test/*.test.mjs'`（Claude は呼ばない） |
+| `workers/ask/test/query.test.mjs` | `node --test 'workers/ask/test/*.test.mjs'`（Claude は呼ばない）。テストは最新の期・年度（データの時点 asof・最新の決勝を含む）をデータから読む。数で持たない（データの作り直しで落ちないように。2026-12-04）。選手の答えの文を確かめるテストは、期で絞った問い・成績が今後増えない選手・tiny を使う（実データを過去の期で切った写しは `test/frozen.mjs`） |
 | `scripts/tests/test_ask_data.py` | 生成のうちシートを読まない部分（`build()`・`finals_data()`）のテスト |
 | `workers/ask/wrangler.jsonc` | Worker `mj-ask` の設定（ルート `ryoei.pro/api/*`、D1 `mj-ask`、vars） |
 | `workers/ask/src/index.mjs` | 入口。POST `/api/ask`・GET `/api/ask/status`・POST `/api/ask/weekly`（週次の再実行、下の「週次の cron」）、ほかの `/api/*` は 404 |
@@ -258,7 +258,7 @@ Secret（ダッシュボードで登録。デプロイでは消えない）: `AN
 | `asof[]` | 大会ごとの時点に大会名を付けたもの（例「鳳凰戦 決勝 第42期まで」）。時点が大会名で始まるとき（「鳳凰戦リーグ 第43期前期終了時点」「麻雀最強戦 2026年10月25日の対局まで」）は重ねない。決勝だけの選手の答え（時点を持たない）には決勝の時点（「WRCリーグ 決勝 第19期まで」）を付ける（2026-11-03、CHAT-1103-AIC-30）。`context` の大会だけで答えるときは大会別の欄と同じ（大会名も決勝の時点も付けない） |
 | `sources[{label, url}]` | 大会ごとの出典を並べたもの（形は今と同じ）。答えた大会が2つ以上のときは、どの大会名も含まない `label` の頭に大会名を付ける（「鳳凰戦 佐々木寿人の成績」。もとから含む「第10期WRCリーグ 決勝結果」や、ほかの大会の案内の「佐々木寿人の成績（麻雀最強戦）」には付けない。2026-11-03） |
 | `contests[]` | 答えに使った大会の id（並べた順） |
-| `players[{name, contest, url}]` | その大会の個人成績のページで開ける人を大会ごとに並べる: 選手の成績（player 型と決勝だけの答え）で答えた選手（答えの文に名前が無ければ先頭に足す。最強戦の「出場数16回…」で最強戦のカードが出なかった、2026-11-03）、続けて答えの文に出た選手（文に出た順、長い名前を先に当てる）。写真などは呼び出し側が大会の名簿から引く |
+| `players[{name, contest, url}]` | その大会の個人成績のページで開ける人を大会ごとに並べる: 選手の成績（player 型と決勝だけの答え）で答えた選手（答えの文に名前が無ければ先頭に足す。最強戦の「出場数16回…」で最強戦のカードが出なかった、2026-11-03）、続けて答えの文に出た選手（文に出た順、長い名前を先に当てる）。画面（`assets/top_ask.js`）は、カードを出すときに `pro/search.json` を1回読み、名前（今の名前と改名の前の名前）がそのまま一致する人だけ写真の丸にする（ほかは頭文字の丸。2026-12-02 の決定）。3枚まで並べ、4枚目からは「ほか N件」（数えるのはカード〈選手×大会〉の枚数） |
 | `remaining` | 今と同じ |
 
 エラーの形は大会別の欄と同じ（400 `invalid`・429 `limit`・503 `unavailable` / `region`、403 `forbidden`）。503 は、選んだ大会の1回目がすべて失敗したとき（1つでも済めば、残りの大会で答える）と、2回目・記録の書き込みが失敗したとき。`ALLOWED_ORIGIN` が本番だけなので、プレビューでは確かめられない。
