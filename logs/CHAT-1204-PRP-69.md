@@ -56,6 +56,40 @@ pro/ の公開の前に入れると決めていた残りのうち、3つを入�
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット無し・`PRP` は既存の識別子・work/1204-prp はマージ済み（ローカルが origin/cloudflare〈177dcdf8f〉と同じ）で、そこから続けた。#641・#695 は open で他セッションの着手中コメント無し（#695 に着手コメント）。目的の重なる未マージの `work/` ブランチ無し（LVP-75 は cloudflare に入っている）。「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行の欠けは無し（貼られた指示文は見出しの記号が落ちた形だったので、貼られたままを「指示」欄に置いた）
+- 3. 放送対局の日付（582a16c36）
+  - LVP-75 の関数を `git grep` で見つけた: `scripts/generate_live_pages.py` の `date_span_label(first, last)`（同じ日は1つ・同じ年は後ろの年を省く・年をまたげば両方に年）と `updated_order()`（最後の動画の日付の降順）。pro/ の `page_cards()` を `page_date_order()`＋`date_label(p.date)` から `updated_order()`＋`date_span_label(p.date, p.updated)` に替えた（書き写していない）
+  - live/ の docstring・コメントの「pro/ は今のまま」「後で同じ形にする」を直した（live/ の出力は変わらない）。`page_date_order()` は live/ のトップの最新の1件で使うので残した
+  - テスト: 並び（最初の日付が古くても最後の日付が新しい対局が先）と日付の幅（「2026年6月1日〜9月5日」）
+- 1. 比較ページ（0226d2b3a）
+  - saikyo/vs/ の入力欄は `generate_saikyo_pages.build_vs_card()`（カード・入力欄・自前の ✕）と CSS の `.mj-saikyo-n-vs-*`。この関数に `prefix`・`controls`・`disabled` を足して pro/ から呼ぶ（saikyo/vs/ の出力は同じ。`test_search_clear`・`test_saikyo_vs` が通る）。pro_pages の生成が saikyo の生成のコードを読むので、`regenerate.py` の `SHARED_GENERATORS["pro_pages"]` に `saikyo_pages` を足した
+  - 左右の入力欄の薄い文字は「選手名」、読み上げの名前は「1人目の選手を選ぶ（選手名で検索）」「2人目の…」。「比べる選手を選ぶ」の見出しと前の選ぶ欄（`pro_pick_input`）は外した。候補（`pro_pick_list`）と「最近見た選手・お気に入り」の1行は2つのカードの下に1つ
+  - 選んだ後のカードは saikyo/vs/ の `fillCard()` と同じ形（写真 40px・名前 太字・「変更」）。写真と名前は個別ページへのリンクのまま（前の比較ページの動き）。「変更」は saikyo/vs/ にそろえて残した（決定は「外してよい」）。読みは saikyo/vs/ に無いので外した
+  - 右の欄は左を選ぶ前から使える（saikyo/vs/ の右は左と同卓した選手から選ぶので無効にしているが、pro/ は誰とでも比べられる）
+  - `?a=`・`?b=` で開く・無効な slug を消す・表は前のまま
+  - Playwright（ローカルの静的サーバ、390px）で確かめた: 左に打つ → 候補 → Enter で選ぶ → 右の欄へフォーカス → 候補を押す → `?a=..&b=..`・表 10行・表へフォーカス。「変更」→ 入力欄 → Esc で元の選手（「変更」へフォーカス）。「変更」→ 欄の外を押す → 元の選手。URL を開き直すと2人と表。最近見た選手を入れると、空の欄を押して2件と「最近見た選手・お気に入り」、反対の側の選手は除く。ページのエラー 0（初めの版で「変更」を押すと、フォーカスのある「変更」を消して欄の外へ出たと扱いエラーになっていたので、先に入力欄へフォーカスを移すよう直した）
+  - DOM のつなぎは検査が無いので `簡略化:` を書いた（saikyo.js と同じ扱い）
+- 2. 検索の照合（79de5571c）
+  - まとめる前の違いの表
+
+    | 項目 | `assets/league.js`（候補） | `assets/pro.js`（表の絞り込み・比較ページの候補） |
+    |---|---|---|
+    | 正規化 | NFKC・空白を消す・小文字・カタカナ→ひらがな | 同じ（写し） |
+    | 引く語 | 名前・読み・ローマ字・姓名を逆にしたローマ字・旧名（pro/ の索引だけ） | 同じ（写し。ローマ字の空は `''` にしてから） |
+    | 当たり方 | 部分一致（どれかの語） | 部分一致（どれかの語） |
+    | 並び | 先頭一致 → 部分一致、それぞれ索引の並び | 表は並びを持たない。比較ページの候補は同じ並び |
+    | ひらがな・カタカナ | 同一視 | 同じ |
+    | 空白 | 語・引く語とも消す | 同じ |
+
+    違いはローマ字が空のときの扱いだけ（league.js は索引のローマ字が文字列である前提。今の索引はすべて文字列なので結果は同じ）。どちらにも寄せる必要が無く、pro.js の `''` の扱いを含めて1つにした
+  - 置き場所: `assets/league.js` の先頭の `mjSearch`（`normalize`・`keys`・`hit`・`rank`）。league.js の候補と、pro.js の `searchNormalize`・`searchKeys`・`queryMatches`・`pickCandidates` はこれを呼ぶ。pro.js を読む 1,100 ページはすべて league.js を先に読む（確かめた）。node のテストでは pro.js が `require('./league.js').search` で読む（league.js の部品の部分は document が無ければ動かない）。共通の新しいファイルは作っていない（作ると公開中のページに `<script>` が増え、生成物が変わるため）
+  - 確かめ: `scripts/tests/test_search_match.py`（まとめる前の規則の写しを基準に、鳳凰戦 651語・女流桜花 181語・WRC 315語・WRC-R 194語・pro/ 1,007語〈旧名を持つ 21人の旧名を含む〉の代表の語〈名前・頭2字・後ろ2字・1文字・読み・ローマ字の姓と名・旧名〉で、league.js の並びと pro.js の絞り込み・比較ページの候補が前と同じ）。規則を1か所変えると落ちることを2通り（先頭一致を末尾一致に・カタカナを直さない）で確かめた
+  - 最強戦（`assets/saikyo.js`）とタイトル戦（`assets/title.js`）の検索は自分の照合を持ち、今回の2か所に入らない（変えていない）
+  - ブラウザ（Playwright）: houou/・jwrc/ の個人成績の検索欄の候補、pro/ のトップの表の絞り込み（1,098 → 39行）と候補が動き、エラー 0
+- 記録: `docs/notes/pro-pages.md`（比較ページ・照合・放送対局・検査の一覧）、`docs/notes/live-page-design.md`（pro/ も同じ規則になった）、`docs/decisions/pros.md` に 2026-12-04（CHAT-1204-PRP-69）の節
+  - `docs/new-page-checklist.md`「localStorage の規約」: `mj:recent-players:title` を含め、コードで使うキー（houou・ouka・jwrc・wrcr・saikyo・pro・title）はすべて既に一覧にあった（旧キー `mj:recent-players` も引っ越し元として書かれている）。足すものが無いので変えていない
+- テスト: Python 2631件 OK。Node: ask 243・pros-redirect 7・scheduler 47、失敗 0（AI 検索の player・redo の失敗は無し）
+
 ## 報告
 
 - 状態: 中断（作業中）
