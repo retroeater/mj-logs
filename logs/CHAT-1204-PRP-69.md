@@ -89,6 +89,9 @@ pro/ の公開の前に入れると決めていた残りのうち、3つを入�
 - 記録: `docs/notes/pro-pages.md`（比較ページ・照合・放送対局・検査の一覧）、`docs/notes/live-page-design.md`（pro/ も同じ規則になった）、`docs/decisions/pros.md` に 2026-12-04（CHAT-1204-PRP-69）の節
   - `docs/new-page-checklist.md`「localStorage の規約」: `mj:recent-players:title` を含め、コードで使うキー（houou・ouka・jwrc・wrcr・saikyo・pro・title）はすべて既に一覧にあった（旧キー `mj:recent-players` も引っ越し元として書かれている）。足すものが無いので変えていない
 - テスト: Python 2631件 OK。Node: ask 243・pros-redirect 7・scheduler 47、失敗 0（AI 検索の player・redo の失敗は無し）
+- 作り直し（作業ブランチの ref で `pro_pages` と league.js を使うページ）: 変わったのは pro/ だけ（コミット d746e139a）。origin/cloudflare との差は pro/・docs/・scripts/・assets/・style.css の中だけで、公開中のページの生成物の差は無い。サイトマップの揺れも無し。style.css の差は `.mj-pro*` のセレクタだけ（外したクラスの参照は生成物・JS に残っていない）
+- 作業ブランチの最新の中身のあるコミット 3160e262b の `Workers Builds: mj`: success
+- スクリーンショット: `docs/logs/CHAT-1204-PRP-69/compare-390-light.png`（390px・明るい配色・2人を選んだ状態。ページのエラー 0）。「変更」のボタンは saikyo/vs/ の部品に含まれるので、そろえて残した
 
 ## 報告
 
