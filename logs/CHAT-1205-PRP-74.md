@@ -105,6 +105,14 @@ Chat-Ref: CHAT-1205-PRP-74
   - pro/ の122件: 「順位を見る」（最強戦）が、ランキングに載っていない人にも出た。**原因**: 36fea8612 の後に入った `SAIKYO_DIVISIONS = 10`（`saikyo_players_data` の部門別の行の添字）が、SNS の列がある形を前提にしていた。revert で SNS の列が消え、部門別の行は添字9、10は対戦相手の行になった。`SAIKYO_DIVISIONS = 9` に直し、検査の偽のデータも定数から組むようにした（実物の生成物を読む `test_rank_indexes_match_generators` は作り直した後のデータで 9 を確かめる）
   - `saikyo/players/index.html` は、部門・卓・対戦の値が同じで、SNS の列と `s` が消え slug が足されただけ（R-7）
 
+### レビュー（新しい文脈のサブエージェント、1往復）
+
+- 直すべき: pro-pages.md の検査の説明が「未公開のメタ」のまま、ryoei-world.md「pro/ も r/ も未公開」→ 直した（31eec1a8b）
+- 軽微: static-generation.md の sitemap-pages.xml の記述を過去形に、league.js の playerPhoto のコメント（リンクなし・アイコンから）を外した、
+  test_pro_compare.py の noindex を「ちょうど1つ」の検査に戻した（3c305fc4a）。search-for-agents.md の日付つきの調査記録はそのまま
+- 直しは記述とコメント・検査の強化だけのため、2往復目は行わなかった
+- 再実行: `python3 -m unittest discover -s scripts/tests` 2671 件 OK。31eec1a8b の `Workers Builds: mj`・check とも success
+
 ## 報告
 
 - 状態: 中断（作業中）
@@ -121,12 +129,12 @@ Chat-Ref: CHAT-1205-PRP-74
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 278d410d）: https://github.com/retroeater/mj-logs/tree/main/guide/278d410d
+ガイド文書（この版を写した時点の最新、mj 295f0b6c）: https://github.com/retroeater/mj-logs/tree/main/guide/295f0b6c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/27265f15.md
