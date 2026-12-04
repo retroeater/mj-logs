@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 09:10 JST
+- 書き出した時刻: 2026-12-04 09:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,13 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 09:11 | push | work/1204-pcr | success | #1726（47234138929） | 1分09秒 |
 | 2026-12-04 02:46 | push | work/1203-trp | success | #1725（47166214251） | 1分09秒 |
 | 2026-12-04 02:42 | push | work/1203-trp | success | #1724（47165464113） | 0分55秒 |
 | 2026-12-04 02:35 | push | work/1203-trp | success | #1723（47164093143） | 1分16秒 |
 | 2026-12-04 02:29 | push | work/1204-prp | success | #1722（47162946497） | 1分21秒 |
-| 2026-12-04 02:24 | push | work/1204-prp | failure | #1721（47162016690） | 1分07秒 |
-
-- #1721 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -50,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 09:12 | check_run | cloudflare | skipped | #2246（47234281574） | 0分01秒 |
 | 2026-12-04 02:47 | check_run | cloudflare | skipped | #2245（47166352439） | 0分01秒 |
 | 2026-12-04 02:43 | check_run | cloudflare | skipped | #2244（47165617348） | 0分01秒 |
 | 2026-12-04 02:36 | check_run | cloudflare | skipped | #2243（47164360961） | 0分02秒 |
 | 2026-12-04 02:30 | check_run | cloudflare | skipped | #2242（47163119038） | 0分01秒 |
-| 2026-12-04 02:25 | check_run | cloudflare | skipped | #2241（47162221524） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -168,11 +166,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 09:11 | workflow_dispatch | work/1204-pcr | success | #28（47234144438） | 0分59秒 |
 | 2026-12-01 11:12 | workflow_dispatch | cloudflare | success | #27（46559361625） | 198分18秒 |
 | 2026-12-01 11:11 | workflow_dispatch | cloudflare | success | #26（46559191561） | 0分52秒 |
 | 2026-11-30 11:17 | schedule | cloudflare | success | #25（46339902091） | 0分06秒 |
 | 2026-11-29 10:43 | schedule | cloudflare | success | #24（46212456158） | 0分06秒 |
-| 2026-11-13 21:42 | workflow_dispatch | work/1113-seo24 | success | #23（43427385815） | 0分35秒 |
 
 ## fetch-redirect-counts.yml
 
@@ -377,11 +375,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 09:11 | workflow_dispatch | work/1204-pcr | in_progress | #130（47234151819） |  |
 | 2026-12-01 10:44 | workflow_dispatch | cloudflare | success | #129（46555731682） | 5分23秒 |
 | 2026-12-01 09:06 | workflow_dispatch | cloudflare | success | #128（46542468851） | 7分04秒 |
 | 2026-11-30 00:01 | workflow_dispatch | cloudflare | success | #127（46276059684） | 6分49秒 |
 | 2026-11-28 11:24 | workflow_dispatch | cloudflare | success | #126（46097887188） | 6分01秒 |
-| 2026-11-27 22:36 | workflow_dispatch | cloudflare | success | #125（46008629578） | 5分55秒 |
 
 ## update-sns-book.yml
 

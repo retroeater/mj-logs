@@ -62,6 +62,31 @@ Chat-Ref: CHAT-1204-PCR-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾が指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット・`PCR` の重複: どちらも0件（`git log --all -E --grep 'CHAT-[0-9]{4}-PCR-'`、`docs/logs/CHAT-*-PCR-*.md` の追加の履歴）
+- 作業ブランチ: ローカル・リモートとも `work/1204-pcr` が無い → `git checkout -b work/1204-pcr origin/cloudflare`（26f41230e）
+- #668: Open（ラベル「分野: セキュリティ」）。コメントは PRP-48 の着手中（2026-12-02 18:16）と同じ系列の判断待ち（19:44）だけ。PRP の系列のもので、直しは PRP-55 のマージで cloudflare に入っている → 止まる条件に当たらない
+- 0章ゲート: CLAUDE.md 23,378B・handover.md 24,028B（触らない）。未マージの work/ ブランチ13本のうち、対象の4ファイルに触るのは `origin/work/1103-ryo5` だけで、`docs/notes/github-actions.md` の一覧の `fetch-x-posts.yml` の行（2026-11-03）。2本のワークフローとは別の箇所 → 止まらない
+- 呼ばれ方（`git grep`）: `run-monthly.yml` の `gsc`（commit: true・scheduled）と `inspect`（task: inspect-monthly）が `fetch-gsc.yml`、`run-daily.yml` の `live`（apply・scheduled）が `update-live-channel.yml`。指示文の前提と一致
+
+### 手順1: 確かめ
+
+- origin/cloudflare の `regenerate-page.yml`: 79d850e6d・464bfbf11 とも cloudflare の祖先。checkout に `persist-credentials: false`（113行目）、push の段で `git() { /usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false "$@"; }`・`/usr/bin/base64 -w0`・`::add-mask::`・`http.https://github.com/.extraheader` を push・pull にだけ渡す（278〜281行目）→ 前提どおり
+- 2本の今の形（origin/cloudflare 26f41230e）:
+
+| ワークフロー | job | 権限 | checkout | pip install の段 | push・pull の段 |
+|---|---|---|---|---|---|
+| `fetch-gsc.yml` | `fetch` | contents: write・issues: write | `persist-credentials` の指定なし | 「依存をインストール」`pip install google-auth requests` | 「コミットしてpush」（`git push origin HEAD:$GITHUB_REF_NAME`／`git pull --rebase`） |
+| `update-live-channel.yml` | `update` | contents: write・issues: write | `persist-credentials` の指定なし | 「依存をインストール」`pip install google-auth requests` | 「層1 追記のみであることを確かめてコミット」（同じ形） |
+
+- `update-live-channel.yml` の job `regenerate`（`regenerate-page.yml` を呼ぶ、直し済み）と `yotei`（`sync-yotei.yml`、contents: read）は対象外。job `update` のほかの段（`actions/github-script`・`upsert-issue`・`check_unused_names.py`）は API でトークンを使い、`.git/config` の資格情報は使わない
+- 見つけた記述の古さ（範囲外。直さない）: `docs/notes/github-actions.md` の一覧の `fetch-gsc.yml`・`fetch-redirect-counts.yml` の行に「保険の予約実行（毎月1日06:00／06:30 JST）」が残るが、631715f9f（2026-12-01）で2本の schedule は外れている
+
 <!-- guide-links -->
 ---
 
