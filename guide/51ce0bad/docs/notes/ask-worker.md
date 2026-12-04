@@ -16,7 +16,7 @@ pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の
 | `scripts/generate_ask_data.py` | 検索データ `workers/ask/data.json` を書く（`regenerate.py` の対象名は `ask_data`。ページは書かない） |
 | `workers/ask/data.json` | 生成物。Worker に同梱する。`workers/` は `.assetsignore` にあり、サイト `mj` では配信しない（grill Q5） |
 | `workers/ask/src/query.mjs` | 6つの型（鳳凰戦は `entry` を足した7つ）の検索（`runQuery(data, request)`）。数える・並べる・時点と出典と注記を付けるのはここ |
-| `workers/ask/test/query.test.mjs` | `node --test 'workers/ask/test/*.test.mjs'`（Claude は呼ばない） |
+| `workers/ask/test/query.test.mjs` | `node --test 'workers/ask/test/*.test.mjs'`（Claude は呼ばない）。テストは最新の期・年度（データの時点 asof・最新の決勝を含む）をデータから読む。数で持たない（データの作り直しで落ちないように。2026-12-04）。選手の答えの文を確かめるテストは、期で絞った問い・成績が今後増えない選手・tiny を使う（実データを過去の期で切った写しは `test/frozen.mjs`） |
 | `scripts/tests/test_ask_data.py` | 生成のうちシートを読まない部分（`build()`・`finals_data()`）のテスト |
 | `workers/ask/wrangler.jsonc` | Worker `mj-ask` の設定（ルート `ryoei.pro/api/*`、D1 `mj-ask`、vars） |
 | `workers/ask/src/index.mjs` | 入口。POST `/api/ask`・GET `/api/ask/status`・POST `/api/ask/weekly`（週次の再実行、下の「週次の cron」）、ほかの `/api/*` は 404 |

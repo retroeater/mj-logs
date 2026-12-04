@@ -53,15 +53,79 @@ CHAT-1204-PCR-04 の判断待ちへの平野さんの回答を入れ、origin/cl
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: 無し。#668 は open（ラベル「分野: セキュリティ」）、他セッションの着手中コメントは無し
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- ログ先行 push: be8cb76e2
+
+### 1. 用意
+
+- PCR-04 のログの状態に ` / 続き: CHAT-1204-PCR-05` を足した
+- origin/cloudflare（03128b7e5）を merge で取り込んだ（3e411ce02）。衝突なし。取り込んだ後、`week3.test.mjs` は origin/cloudflare と差なし
+- 取り込みで変わったファイル（ログ・サイトマップを除く）: `assets/title.js`・`style.css`・`title/index.html`・`scripts/generate_title_pages.py`・`workers/ask/test/*`（`frozen.mjs` を含む）・docs（ask-worker・design・title-pages・decisions の operations・title）。`.github/` は変わっていない
+  - `scripts/generate_title_pages.py` は `check_unused_names.py` が import し、`update-live-channel.yml` の regenerate が呼ぶ（title_pages）。そのため update-live-channel の手動実行を取り直した。fetch-gsc.yml が呼ぶもの（fetch-gsc のスクリプト）は変わっていないので、PCR-04 の run を使う
+  - zizmor は `.github/` が変わっていないので PCR-04 の値を使う
+- 未マージの work/ ブランチとの重なり: PCR-04 と同じ（`work/1115-rsc-autowrite` の `check_unused_names.py` は NAME_RESOLVERS、`work/1103-ryo5` の `github-actions.md` は fetch-x-posts の行。どちらも場所が違う）
+
+### 2. 直す
+
+- docs（5934cb4ac）: `docs/decisions/security.md` に PCR-05 の節（決定1・2、後の指示に回したものの一覧〈共通の部品 `commit-push`・`upsert-issue`、fetch-redirect-counts・fetch-youtube、abema、知らせの5段、9つの job、既定のトークンを数える読み方〉）。`docs/notes/github-actions.md` の `actions/checkout` の項の参照を PCR-05 の節にし、数える読み方を入れる時機を書いた
+- テストの docstring の `簡略化:`（8262843a9・4ba6cf090）: 既定のトークンを数える読み方は `upsert-issue` を直す後の指示で入れること、参照先を PCR-05 の節に絞ること、トップレベルの permissions を読む時機（`{}` でないワークフローが出たとき）を書いた
+
+### 3. 確かめ
+
+- テスト（取り直し、4ba6cf090）: Python 2616件 OK、node ask 243・pros-redirect 8・scheduler 47 pass
+- 走査のテスト（取り直し）: origin/cloudflare（03128b7e5）に作業ブランチのテストを当てると 6 failures・2 errors（fetch-gsc:fetch・update-live-channel:update の checkout と段のトークン、層1のコミットの段、job robots・unused_prev が無い、題の一致）。作業ブランチは8件 OK。決定1の読み方（書かれたトークンだけ）で当たる job・段は例外の3つだけ
+- 手動実行: update-live-channel（取り直し、5934cb4ac、書き込みの入力はすべて false。スプレッドシートを読み書きする実行が無いことを見てから起動）: success。unused_prev「#475 の bot のコメント 24件」、update の層2は `--previous-file` で「使われていない登録」を出し、知らせは「前回から変わっていない」。yotei success、regenerate は書き込まないので skipped
+- レビュー（新しい文脈のサブエージェント、1回）: 取り込みの差分（`git diff f401fdefd 3e411ce02`、ログ・サイトマップを除く）と取り込み後の変更（`git diff 3e411ce02 5934cb4ac`、ログを除く）を見せた。要修正なし。提案2つ（docstring の次の一手にトップレベルの permissions が無い、参照の節が決まらない）→ 直した（4ba6cf090、docstring のみ）。取り込みで `generate_title_pages.py` が変わったのは `results_html()` の class だけで、`check_unused_names.py` が使う `final_counts`・`prepare` は変わっていないことも確かめてもらった
+- マージ前: 再 fetch で origin/cloudflare は 03128b7e5、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。差分はログを除くと2本のワークフロー・`check_unused_names.py`・テスト2本・docs 2本
+
+### 4. マージ
+
+- `git push origin work/1204-pcr:cloudflare`: `03128b7e5..b169e6670`（fast-forward）
+- この後のコミットはこのログの追記だけ（docs/logs のみの追いの push）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1204-pcr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-PCR-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/03128b7e5...b169e6670
+- 確認用URL: なし（ワークフロー・スクリプト・テスト・docs の変更で、ページは変わらない）
+- マージ: 済み（`03128b7e5..b169e6670`。条件1〜8をすべて満たした）
+- issue: #668（直したもの・後の指示に回したもの・マージの SHA をコメントした。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
+  - 条件の表（取り直したもの・使い回したもの）:
+
+    | 条件 | 成否 | 取り直し／使い回し | 証跡 |
+    |---|---|---|---|
+    | 1 テストが全部通る | ○ | 取り直し（4ba6cf090） | Python 2616件、node ask 243・pros-redirect 8・scheduler 47 |
+    | 2 2本の手動実行が success | ○ | update-live-channel は取り直し（取り込みで `generate_title_pages.py` が変わったため）。fetch-gsc は PCR-04 の run を使い回し（呼ぶものが変わっていない） | https://github.com/retroeater/mj/actions/runs/47288669116 （5934cb4ac）、https://github.com/retroeater/mj/actions/runs/47266563062 （PCR-04、1b7ae34d5） |
+    | 3 bare の4通り | ○ | 使い回し（PCR-04。push の段は PCR-04 の後に変わっていない） | PCR-04 のログ「bare の4通り」 |
+    | 4 zizmor が増えない | ○ | 使い回し（取り込みで `.github/` が変わっていない。PCR-04 の後の `.github/` の変更も無い） | origin/cloudflare 85 → 作業ブランチ 83（PCR-04） |
+    | 5 差分の範囲 | ○ | 取り直し | ログを除くと2本のワークフロー・`check_unused_names.py`・テスト2本・docs 2本。week3 は origin/cloudflare と差なし |
+    | 6 走査のテストが cloudflare で落ち、ブランチで通る（例外は3つ） | ○ | 取り直し | origin/cloudflare（03128b7e5）で 6 failures・2 errors、作業ブランチで8件 OK。例外は fetch-redirect-counts:fetch・fetch-youtube:fetch・regenerate-saikyo:abema |
+    | 7 振る舞いが変わらないことをテストで示す | ○ | 取り直し（条件1に含む） | PreviousFileTest |
+    | 8 レビューの指摘が残っていない | ○ | 取り直し（取り込みの差分と PCR-04 の後の変更） | 要修正なし、提案2つは直した（`## 経過` 3.） |
+
+- 未確認の項目:
+  - 分けた job が本番で初めて動くのは、翌朝の run-daily（update-live-channel の `unused_prev`）と 1/1 の run-monthly（fetch-gsc の `robots`）。チャット側が確かめる
+  - unused_prev が「Set up job」で落ちた日（action の取得の失敗など）は continue-on-error が効かず regenerate・yotei が飛ぶ（PCR-04 から変わらず。実行して確かめてはいない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 03128b7e）: https://github.com/retroeater/mj-logs/tree/main/guide/03128b7e
+ガイド文書（この版を写した時点の最新、mj 51ce0bad）: https://github.com/retroeater/mj-logs/tree/main/guide/51ce0bad
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
