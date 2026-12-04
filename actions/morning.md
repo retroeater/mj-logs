@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 21:43 JST（見た範囲: 2026-12-03 19:43 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-04 21:48 JST（見た範囲: 2026-12-03 19:48 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -12,6 +12,8 @@
 - 2026-12-04 13:34 check-build-failure.yml failure（check_run・cloudflare）ジョブ「notify」 https://github.com/retroeater/mj/actions/runs/47267587051
 - 2026-12-04 18:40 regenerate-page.yml cancelled（workflow_dispatch・work/1204-prp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47308788278
 - 2026-12-04 18:41 regenerate-page.yml failure（workflow_dispatch・work/1204-prp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47308846367
+- 2026-12-04 21:48 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/47337626172
+- 2026-12-04 21:48 regenerate-sitemap.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/47337626162
 
 ## 2. 予約実行の未実行（予定から3時間以内は「遅れの可能性」。3時間を超えて始まった実行は「遅れて実行」）
 
@@ -19,11 +21,11 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-04 00:21 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 7分03秒（直近20回の中央値 1分59秒） https://github.com/retroeater/mj/actions/runs/47137594278
+- 2026-12-04 00:21 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 7分03秒（直近20回の中央値 1分58秒） https://github.com/retroeater/mj/actions/runs/47137594278
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-04 13:14 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 13 件に success なし https://github.com/retroeater/mj/actions/runs/47265065924
+- 2026-12-04 13:14 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 12 件に success なし https://github.com/retroeater/mj/actions/runs/47265065924
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
