@@ -54,6 +54,18 @@
 
 ## 経過
 
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。同じ Chat-Ref のコミットなし。origin/work/1204-prp は PRP-59 でマージ済みだったため、ローカルの work/1204-prp を origin/cloudflare（42671ec31）へ fast-forward して始めた（`checkout -B` は使っていない）。未マージの `work/` に pro/ の同じファイルを触るものなし。#641 は open。#641 に着手中のコメント
+- Google カレンダーに追加するリンクの形: 公式のヘルプ（https://support.google.com/calendar/answer/37100 ）は、PC のブラウザの「他のカレンダー」→「URL で追加」（https://calendar.google.com/calendar/u/0/r/settings/addbyurl ）での購読だけを説明し、`cid=` などに購読の URL を渡すリンクの形は書いていない。ほかに公式の文書は見つからず、確かめられなかった。前提のとおり行を「PC：URL をコピーして「他のカレンダー」→「URL で追加」に貼る」の案内に替え、行のリンク先はヘルプが示す設定の画面（新しいタブ）にした
+- 実装（2833f39d6）:
+  - トップ: 「きょう」の器（`TODAY_HTML`）と比較ページの入口の行を外した。`assets/pro.js` の `setupToday()`・`liveItem()`・`todayBirthdays()`・`todayLives()`・`todayLabel()`・`safeHref()` と定数、style.css の `.mj-pro-today*`・`.mj-pro-compare-entry` を消した（`plans.json` は top/ が読むので残す。`data-birthday` は `?birthday=` の絞り込みが使うので残す）
+  - 個別ページ: 名前の面の右上に `.mj-pro-actions`（カレンダー・VS・☆。各 44px。カレンダーは JS が動くまで hidden。title と aria-label に「出演の予定をカレンダーで受け取る」「ほかの選手と比べる」）。VS とカレンダーのアイコンは `scripts/lib/icons.py` の `line_icon()`（インラインの SVG、線・currentColor）。名前の1行目だけ右を 120px 空ける（`.mj-pro-name::before` の浮かせた箱）。文言の行（`ics_entry()`・`compare_entry()`）は消した
+  - シート: `ics_sheet()`（全員。見出し・説明・3行・案内・注記・「閉じる」）。開閉は `assets/pro.js` の `sheetToggle()` にまとめ、トップの絞り込みのシートも同じ関数を使う（Tab の巡回の対象を `button` から `button, a[href], input` に広げた。トップのシートには a・input が無いので動きは同じ）。「URL をコピー」の後の案内は `icsCopyStatus()`
+  - テスト: test_pro_ics（右上のアイコンの属性と並び・シートの行〈予定あり・なし〉・コピーのボタンと入力欄・案内の文）、test_pro_compare（入口は VS のアイコンだけ、トップに無い）、test_pro_favorites（「きょう」の器が無い。JS の「きょう」のテストは関数と一緒に消した）、test_pro_pages（予定が無いときの面は空）。修正前（42671ec31）のコードに新しいテストを当てると 6 件が落ちることを確かめた（`git worktree` で HEAD を出し、テストのファイルだけ写して実行: failures=1, errors=5）
+  - docs/notes/pro-pages.md の該当の節を直した
+- テスト（2833f39d6）: Python 2,599 件 OK（`python3 -m unittest discover -s scripts/tests`）。Node は ask 243・pros-redirect 8・scheduler 47 がすべて pass（`workers/ask/test/week3.test.mjs:111` も、この時点の cloudflare では通るようになっていた）
+- ローカルの確かめ（テストの部品で個別ページを1枚作り、`python3 -m http.server` と Playwright で 390px・明るい・暗い配色）: アイコン3つが 44px で並び、5字の名前は2行に折り返して重ならない（名前の箱の右端 358px、アイコンの左端 238px、名前の1行目は浮かせた箱の左まで）。アイコンを押すとシートが開きフォーカスがシートへ、`aria-expanded` が true、Esc で閉じてフォーカスがアイコンへ戻る
+- 作り直し: 作業ブランチの ref で `regenerate-page.yml`（`target_page: pro_pages`）を起動（run 47265240934。起動前に実行中・待ちの run なし）
+
 ## 報告
 
 - 状態: 中断（作業中）
