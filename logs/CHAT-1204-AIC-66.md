@@ -49,15 +49,45 @@ CHAT-1204-AIC-65 は、all.test.mjs「大会の選び方」の選手名を含ま
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット無し。0章の末尾の一致を確認。#654 は open。未マージの work/ ブランチで workers/ask/test を変えるものは無し
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている
+- 着手コメント: https://github.com/retroeater/mj/issues/654#issuecomment-7405766466
+- 作業ブランチの未マージの差分（`git diff --stat origin/cloudflare...HEAD`）: workers/ask/test の3ファイル、AIC-65 のログ、そして AIC-65 が手順3の記録として足した2つ（docs/decisions/operations.md の AIC-65 の節、AIC-64 のログの状態の ` / 続き:`）。後の2つも AIC-65 の記録なので、止まる条件に当たらないと読んで進めた。指示はこの差分を「AIC-65 のログ・#654 の記録」とだけ書いている
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので、origin/cloudflare を merge で取り込んだ（衝突なし。入ったのは docs/logs/CHAT-1204-TRP-10.md だけ）
+
+### 1. 戻す（8393fff2f）
+
+- all.test「大会の選び方」: `ids` の既定を実データ（deps0）に戻した。写し（frozen）で回すのは context のある3行（「鳳凰位と最強位を比べて」+saikyo、「現タイトルホルダーは？」+ouka、「佐々木寿人の成績は？」+saikyo）だけ
+  - 実データに戻した行: 決定に挙がった `WRCーRの優勝者は？`・`WRC Rの優勝者は？`・7問のループに加え、同じく選手名も context も無い4行（`WRC-Rリーグ`・`ＷＲＣ－Ｒ`・`WRCリーグ`・context の無い「鳳凰位と最強位を比べて」）。AIC-65 の前は実データだった。決定の「選手名の行と context の行は写しのまま」の残りに当たるので戻した
+  - context の行は、crossContests が context を同じものかどうかで比べるので、写しの大会と写しの5大会を組で渡している
+- cross.test「最多の回数」: `const { contests: past } = frozen()` を `const past = frozen()` にして、`past.contests.*` で読む形にそろえた（ほかの `past` は `{ data, contests }`）
+- 検査の数（AIC-65 のログの表を、戻した後の数で更新。`assert.*` の数、AIC-65 の前 → AIC-65 → AIC-66）: all.test 63 → 63 → 63、context.test 21 → 21 → 21、cross.test 75 → 75 → 75。期待値は変えていない
+
+### 2. 確かめる
+
+- `node --test 'workers/ask/test/*.test.mjs'`: 243件すべて通過。`python3 -m unittest discover -s scripts/tests`: OK
+- 記録の無い大会に行を足した写し（scratchpad の simcontest.sh）:
+  - 佐々木寿人（WRC-R・女流桜花に行）: 242通過・1失敗（count.test:69）
+  - 72人と TAKUYA: 241通過・2失敗（count.test:69、cross.test:86）
+  - 失敗の2件はどちらも AIC-65 のログに書いた写しの作りもの（生成ページを作り直していない、男性を女流桜花の在籍に足した）。実データに戻した行は、どちらの写しでも通る（前提の「データの進みでは落ちない」の確かめ）
+
+### 3. 自己レビュー1回目（新しい文脈のサブエージェント、`git diff origin/cloudflare...HEAD -- workers/ask/test` が対象）
+
+- 重大: なし。軽微: なし（収束）
+- 参考（軽微未満、直さない）: all.test の1行目のコメント「選手名の無い問いは…実データで」だけを読むと、写しで回す context の行（選手名が無い）と矛盾して見える。次の行の「context の問いとともに過去で切った写し」で補われている
+- context の行を写しに移しても、「現タイトルホルダーは？」は context 無しのループで実データの名簿でも確かめている（レビューの確かめ）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 09553913）: https://github.com/retroeater/mj-logs/tree/main/guide/09553913
+ガイド文書（この版を写した時点の最新、mj b6bbb1a2）: https://github.com/retroeater/mj-logs/tree/main/guide/b6bbb1a2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/09553913/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
