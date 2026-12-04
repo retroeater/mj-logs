@@ -62,6 +62,48 @@ Chat-Ref: CHAT-1205-PRP-74
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
 - 作業ブランチ: work/1205-prp はリモート・ローカルとも無いので `git checkout -b work/1205-prp origin/cloudflare`
+- 着手コメント: #641（revert と作り直しの後に出した。着手の前に出すべきだった。「エラー」に書く）
+- 公開前の Search Console の基準: `fetch-gsc.yml`（cloudflare、task=export、commit=true）run 47360192596 は success。cloudflare に 396592043（`docs/gsc/2026-12-05/`、期間 2026-11-05〜12-02）が入った。`page.csv` から集計
+
+  | 対象 | URL の数 | クリック | 表示回数 |
+  |---|---|---|---|
+  | サイト全体 | 2,224 | 2,419 | 71,665 |
+  | 旧 `jpml_pros.html`（クエリなし） | 1 | 5 | 318 |
+  | 旧 `jpml_pros.html?name=…`（個別の選手） | 5 | 12 | 210 |
+  | 旧 `jpml_pros.html` の計 | 6 | 17 | 528 |
+  | `/pro/`（未公開・noindex） | 0 | 0 | 0 |
+
+- revert: `git revert --no-commit 36fea8612`。衝突は6ファイル。cloudflare の今の形を土台に、公開の段（R-1〜R-12 の「何を戻したか」の逆）を通し直した（5c2d29ee7）
+
+  | ファイル | 衝突の中身 | 解き方 | R |
+  |---|---|---|---|
+  | `assets/league.js` | `module.exports` の行（cloudflare は `search: mjSearch` を足した、revert は `snsIcons` を外す） | `search: mjSearch` を残し、`snsIcons` を外す（関数も revert で消えている） | R-6・R-7 |
+  | `docs/notes/static-generation.md` | pro/ の行（cloudflare は「きょう」を外した、revert は「noindex・メニュー未掲載」を「canonical は自分自身、サイトマップは `sitemap-pro.xml`」に） | cloudflare の行（「きょう」なし）に公開の書き方だけを当てた | R-12 |
+  | `scripts/generate_pro_pages.py` | import（`urllib.parse` と `xml.etree.ElementTree`）、定数（`_redirects` の pro の区画と `SITEMAP_PATH`）、比較ページの定数と `NOINDEX_TAG` | import と定数は両方残す。比較ページの定数は cloudflare の形（「選手比較」・`COMPARE_FILTERS`）、`NOINDEX_TAG` は「比較ページだけ」の説明に。`head()` から noindex が外れ、canonical・`build_sitemap()` が戻ったことを確かめた | R-1・R-2・R-3・R-12 |
+  | `scripts/regenerate.py` | `pro_pages` の出力（cloudflare は `_redirects` を足した） | `_redirects` を残し、説明を「公開は #641」に | R-12 |
+  | `scripts/tests/test_pro_compare.py` | 入口の検査（cloudflare はトップの VS のアイコン、revert は最近見た選手の下の入口） | cloudflare の検査に、トップに noindex が無いことだけを足した | R-1 |
+  | `sitemap-pages.xml` | `<lastmod>` と `jpml_pros.html` の項 | cloudflare の版を採り、`jpml_pros.html` の項を外して説明の行を戻した（R-3 の漏れの逆）。lastmod は手で変えない | R-3 |
+
+- 決定で外したものが戻らないこと: 年表（`timeline_panel`・`.mj-pro-year`）・pro/ のトップの「きょう」・比較ページの個別ページの入口（`compare_entry`）は revert の後も無い。成績ページの名前の面の SNS のアイコン（`snsIcons`・`houou_sns`・最強戦の `sns` の列）は revert で消える（2026-12-01 の決定どおり）
+- 公開の日に効く所見（PRP-53）
+
+  | 所見 | revert の後の形 | 対応 |
+  |---|---|---|
+  | F-4 | `workers/ask/test/members.test.mjs` が戻った。コミット済みの `data-schedule.json` に `members` が無いと読み込みで落ちる（作り直しの前に1件 fail） | 作業ブランチで `ask_data_schedule` を作り直した後に `node --test workers/ask/test/*.test.mjs` 257件すべて通った |
+  | F-14 | 戻しをファイル・ハンク単位にした件 | revert の後の `assets/top_ask.js`・`docs/notes/ask-worker.md` の写真と「ほか N件」は残っている（差分なし） |
+  | F-15 | `.mj-houou-player-link:active` が戻った | 写真から個別ページへのリンク（公開の段）に当たるので残す |
+  | F-16 | `.mj-pro-sns` | pro/ の個別ページの SNS のアイコン（`lib/sns_icons.py`）が使うので残す（使う所がある）。最強戦の字の色の規則からは revert で外れた |
+  | F-31 | `memberNamesIn()` の `NAME_MIN` | 動きは変えず `簡略化:` を書いた |
+  | F-32 | `memberReply()` の候補のカード | `names.slice(0, NAMES_MAX)` にした |
+  | F-34 | `ask-worker.md` の `player` の行 | 在籍者の全員の名簿（`members`）の名前も受けると書いた。9行目は既に「ほか N件」 |
+
+- revert で落ちたテスト: `test_live_pages.TopRowsTest.test_wiring_updated_order_and_span`（36fea8612 の後に入った検査が `build_individual()` を5引数で呼んでいた。revert で `slugs` が戻ったので引数を足した）。AI 検索の名字・player・redo のテストは落ちていない
+- 作り直し: `regenerate-page.yml`（work/1205-prp、houou_pages ouka_pages jwrc_pages wrcr_pages saikyo_pages title_pages live_pages video_wayhome wayhome_episodes ask_data_schedule pro_pages）run 47360695206 success（ca7ca2c67）
+- 生成物の差の確かめ（origin/cloudflare と HEAD を1ファイルずつ、公開の段の変更〈noindex・canonical・`/pro/<slug>/` への行き先と X のリンクの入れ替え・新しいタブの読み上げ・`slug` の列・SNS の列・`<lastmod>`・`asof`〉をならして比べた。スクリプトは scratchpad）。ならして残ったのは次の3つで、2つは R で説明でき、1つは revert の衝突の外の食い違い
+  - title/ の100件: X の無い決勝メンバーの行が `<div>` から `/pro/<slug>/` へのリンクになった（R-8）
+  - wayhome/ の2件: 写真の無い回の見出しの名前が個別ページへのリンクになった（R-10）
+  - pro/ の122件: 「順位を見る」（最強戦）が、ランキングに載っていない人にも出た。**原因**: 36fea8612 の後に入った `SAIKYO_DIVISIONS = 10`（`saikyo_players_data` の部門別の行の添字）が、SNS の列がある形を前提にしていた。revert で SNS の列が消え、部門別の行は添字9、10は対戦相手の行になった。`SAIKYO_DIVISIONS = 9` に直し、検査の偽のデータも定数から組むようにした（実物の生成物を読む `test_rank_indexes_match_generators` は作り直した後のデータで 9 を確かめる）
+  - `saikyo/players/index.html` は、部門・卓・対戦の値が同じで、SNS の列と `s` が消え slug が足されただけ（R-7）
 
 ## 報告
 
