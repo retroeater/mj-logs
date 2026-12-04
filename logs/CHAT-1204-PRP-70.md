@@ -65,7 +65,7 @@ pro/ の公開の前に入れると決めていた残りのうち、比較ペー
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。指示欄の末尾は指示文の最後の行と一致。PRP（3文字）は既存の識別子の続き
 - 作業ブランチ: work/1204-prp はマージ済み（origin/cloudflare の祖先）。ローカルを `git merge --ff-only origin/cloudflare` で 868c83bff へ
-- 着手コメント: #641（着手中のコメントは他セッションに無し。issue は open）
+- 着手コメント: #641 に他セッションの着手中のコメントが無いこと・open であることは確かめたが、着手中のコメントを出し忘れた（完了の時点で気づき、完了のコメントだけを出した）
 - 0章ゲート: 触る予定のファイルを変える未マージの work/ ブランチは `origin/work/1115-rsc-autowrite`（2026-12-01、判断待ちの RSC-31）だけで、`scripts/check_unused_names.py`（`NAME_RESOLVERS` に3行）。F-26 はこのファイルの説明を足す所見なので、今回は触らずに「判断が必要なこと」へ回した（ほかの所見・比較ページ・カレンダーは重ならない）
 - 指示文と実物の食い違い: 指示文は所見を「F-1〜F-29」とするが、PRP-53 のログの所見の表は F-1〜F-39 まである。区分の規則で直すのは F-1〜F-29 の範囲だけにし、F-30〜F-39 は今の状態だけを下の表に書いた（直すかは「判断が必要なこと」）
 - 指示文の前提「個別ページ…の入口（VS のアイコン）」: 個別ページには比較ページの入口が無い（2026-12-04 の決定で外した。`test_entries` が確かめている）。トップの VS のアイコンの説明と読み上げの名前を「選手比較」にした（`COMPARE_TITLE` の1か所）
@@ -121,29 +121,50 @@ pro/ の公開の前に入れると決めていた残りのうち、比較ペー
   - 2a1ceb9d9 の `Workers Builds: mj`（作業ブランチ）: success
 - ブラウザ（Playwright、ローカルの静的サーバ）: 比較ページの `<title>`・h1・パンくずが「選手比較」、表の見出しに見える「項目」は無い、所属・入会・段位のリンクは `/pro/?place=…`・`?joined=42`・`?rank=…` で文字の色・太さ 400、行き先で開くとトップが絞られる（所属: 北陸 → 34名）。トップの検索欄で打つと件数の文は直後は変わらず 1秒後に変わる、`#x` は `?q=` を書いた後も残る。ページのエラー 0
 - スクリーンショット: `docs/logs/CHAT-1204-PRP-70/compare-390-light.png`（390px・明るい配色・2人を選んだ状態）
+- レビュー（新しい文脈のサブエージェント、2回）
+  - 1回目（868c83bff..2a1ceb9d9）: 重要0・軽微5
+    - 検索欄の ✕ でも件数の読み上げが1秒遅れる → ✕ はすぐ更新
+    - コピーに失敗する経路では空にする書き込みと文の書き込みが同じタスクで1回にまとまる → 文は `setTimeout(0)` で次のタスクに
+    - UID は役割を入れないのに、`merge_plans()` は Plan の全部の欄で重複を見るので、役割だけ違う2件の UID が重なりうる → `plan_key()`（日付・種類・時刻・題・行き先）を UID の元と重複の判定の両方に使う（役割が変わっても同じ UID という既存の `test_stable` の考えを保つ）。ハッシュの入力の文字列は前と同じで、生成物の UID は変わらない
+    - `.is-more` の検査が style.css 全体 → `.mj-pro-compare-table .is-more` に
+    - `compare.json` が約2倍（約 170KB・gzip 約 20KB）→ `docs/notes/pro-pages.md` に値を書いた
+    - 直したコミット: c589e34c4（pro/ の生成物は変わらない。UID の入力が同じで、今の予定に UID の重なりが0件のため。作り直しはしていない）
+  - 2回目（c589e34c4）: 軽微3（直さない。往復の上限）
+    - 役割だけ違う重複は「先の1つ」を残すので、放送の役割の優先（対局者 > 実況 > 解説）と合わない場合がある（今は重複0件）
+    - 前からある: コピーの結果を待つ間にシートを閉じて開き直すと、前の結果が出ることがある
+    - `.is-more` の検査を絞ったので弱くなった（今の style.css に `.is-more` は無い）
+  - テスト（直した後）: Python 2653件 OK、Node ask 243・pros-redirect 7・scheduler 47、失敗 0。c589e34c4 の `Workers Builds: mj`（作業ブランチ）success
+- マージ: 1回目の push は cloudflare が先へ進んでいて（abf75f101、別のセッションのログだけ）fast-forward にならず拒否された（何も入っていない）。origin/cloudflare を取り込み（衝突なし、docs/logs だけ）、再 fetch で祖先を確かめて 783c5ec9e を cloudflare へ
+  - マージの後の「ページの再生成」「サイトマップの lastmod の同期」は success でコミットは増えていない。本番の `Workers Builds: mj` は success（本番ビルド失敗の検知は skipped）
+  - 本番: pro/・pro/<slug>/・pro/compare/ は noindex のまま。本番の比較ページの h1 が「選手比較」、個別ページの Google カレンダーのリンクが `render?cid=webcal%3A%2F%2F…`、本番の pro.js が新しい版であることを確かめた（ブラウザでの見え方は本番では見ていない）
 
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1204-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-70.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-PRP-70.md
+- 比較URL: https://github.com/retroeater/mj/compare/abf75f101...783c5ec9e
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（783c5ec9e）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
-- エラー: なし
+- 判断が必要なこと:
+  - F-24: 退会・英字の変更で slug が変わったとき、旧 `pro/<旧slug>/plans.ics` を転送の表に載せるか（今は 404。仕様に一言足しただけ）
+  - F-26: `check_unused_names.py` の説明に利用先（役職・書籍・道場部）を足す件は、未マージの work/1115-rsc-autowrite（判断待ち）が同じファイルを変えているので触っていない。そのブランチの扱いが決まった後に入れるか
+  - F-23: 書籍の表紙の `<img>` に width・height を付けない（箱の大きさが決まっていてずれない。付けると縦横比の違う表紙が歪む）でよいか
+  - 指示文の所見の範囲（F-1〜F-29）の外の F-30・F-33・F-34・F-35・F-36（区分は第1弾など。直っていない）を直すか。F-33 は公開中のトップの `assets/top_ask.js` を変えることになる
+  - 放送の予定で、日付・時刻・題・行き先が同じで役割だけ違う2件が来たときに、どの役割を残すか（今は先の1つ。今のデータでは0件）
+- 未確認の項目: Google カレンダーの `cid=` のリンクの PC での動き（平野さんの申告値のみ。ここからは検証できない）。読み上げソフトでの件数・コピーの読み上げ（F-13・F-21）。本番のブラウザでの見え方
+- エラー: #641 への着手中のコメントを出し忘れた（完了のコメントのみ）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 868c83bf）: https://github.com/retroeater/mj-logs/tree/main/guide/868c83bf
+ガイド文書（この版を写した時点の最新、mj 783c5ec9）: https://github.com/retroeater/mj-logs/tree/main/guide/783c5ec9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/23d19364.md
