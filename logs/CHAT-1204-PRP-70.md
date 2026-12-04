@@ -116,6 +116,11 @@ pro/ の公開の前に入れると決めていた残りのうち、比較ペー
 
   - テスト（手順1・2の後）: Python 2653件 OK。Node ask 243・pros-redirect 7・scheduler 47、失敗 0（AI 検索の player・redo の失敗は無し）
 - 記録: `docs/notes/pro-pages.md`（比較ページ・カレンダー・UID・F-24）、`docs/decisions/pros.md` に 2026-12-04（CHAT-1204-PRP-70）の節
+- 作り直し: 作業ブランチの ref で `regenerate-page.yml`（target_page `pro_pages`）。success、コミット 2a1ceb9d9（pro/ だけの 1,205ファイル。`_redirects`・`workers/pros-redirect/data.json` は変わらず）。origin/cloudflare との差は pro/・docs/・scripts/・`assets/pro.js`・`style.css` だけで、公開中のページの生成物の差は無い。サイトマップの揺れも無し。style.css の差は `.mj-pro-compare-table` の2つの規則だけ
+  - `pro/compare.json` は 169,664 バイト（全員に `filters` が入ったため。前は約 98KB）
+  - 2a1ceb9d9 の `Workers Builds: mj`（作業ブランチ）: success
+- ブラウザ（Playwright、ローカルの静的サーバ）: 比較ページの `<title>`・h1・パンくずが「選手比較」、表の見出しに見える「項目」は無い、所属・入会・段位のリンクは `/pro/?place=…`・`?joined=42`・`?rank=…` で文字の色・太さ 400、行き先で開くとトップが絞られる（所属: 北陸 → 34名）。トップの検索欄で打つと件数の文は直後は変わらず 1秒後に変わる、`#x` は `?q=` を書いた後も残る。ページのエラー 0
+- スクリーンショット: `docs/logs/CHAT-1204-PRP-70/compare-390-light.png`（390px・明るい配色・2人を選んだ状態）
 
 ## 報告
 
