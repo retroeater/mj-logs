@@ -84,6 +84,25 @@ TRP 系列（CHAT-1203-TRP-01〜CHAT-1204-TRP-09。title/ の「最近見た選�
 
 ## 経過
 
+### 着手（2026-12-04）
+
+- 0. ログの「指示」欄の末尾の行は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致した
+- 作業ブランチ: origin/work/1203-trp は origin/cloudflare の祖先（マージ済み）。ローカルの work/1203-trp（c1d708a6f、origin/cloudflare の祖先）を `git merge --ff-only origin/cloudflare` で 51ce0bad3 へ進めた（docs/notes/cloud-sessions.md「作業ブランチの用意」の「ローカルにあり origin/cloudflare の祖先」）
+- 同じ Chat-Ref（CHAT-1204-TRP-10）のコミットとログは無かった。TRP は続きの指示で、識別子の重複の確認は最初の指示で済んでいる
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
+
+### 手順1: 確かめたこと
+
+- 知見2のテスト: CHAT-1204-PRP-55 の 309a219a7 が `scripts/tests/test_ask_data.py` の `FinalsTest.test_row_with_extra` を足していた。中身は手で書いた `p` の行（`["白鳥翔", "", [[0, 1]], "東京・30期"]` など）を `finals_data` に渡す**決め打ちの見本**で、`generate_title_pages.py` の `build_search_data` を通っていない（前提の後者）。生成の形が変わっても落ちない
+- `title/search.json` を読む側（`git grep -n 'title/search.json\|TITLE_SEARCH'`）: `scripts/generate_ask_data.py`（`finals_data`）・`scripts/generate_ask_data_schedule.py`・`scripts/generate_pro_pages.py`（`TITLE_SEARCH`）・`scripts/check_wayhome.py`・`assets/title.js`。今回のテストは表の理由のとおり ask_data の組み合わせだけを守る
+- 追記先:
+  - `docs/notes/self-review.md`（3835バイト）: 「渡すもの」の観点に「ほかのページ・ワークフローを壊さないか（共有の定数・関数なら参照元）」がある。`check-assets.yml` のサイズの検査の対象外（対象は CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md の4つ）
+  - `docs/notes/chat-routines.md`（33021バイト）: 冒頭に「この文書には容量の上限を置かない」。`check-assets.yml` の対象外。「指示の種類ごとの確かめ」に実機の確かめの項目は無い（近いのは「一覧の行の形…」「平野さんが見本…を見て決めた見た目」の項）。`?v=` は chat-side-operations.md の「本番の見え方」の行にチャット側が本番を読むときの規則としてある（平野さんの実機の開き直しの規則ではない）
+  - `docs/notes/cloudflare.md`（103454バイト）: 退避先で上限なし（`check-assets.yml` のコメント）。「ビルド成否と本番の確認範囲（check-runs）」の下に「ビルドが Cloning で失敗したとき（2026-10-13）」がある。Deploying の失敗の記述は無い
+- #692「書籍のリニューアル」: Open（ラベル「分野: UI/UX」「対象: resource_books」、コメント5件）。コメントは BKS-02（メニューから外す）・BKS-03（楽天のデータを外す）の着手・結果で、検索欄の ✕ に触れたものは無い
+- books/ の検索欄: `books/index.html` の `<input type="search" id="books_filter" class="mj-filter-input" …>`。`.mj-houou-clear` は books/ に無い
+- 595116a67 の check-runs: `Workers Builds: mj` が completed failure（completed 2026-12-04T04:34:39Z、Build ID 459a2dc5-…）。同じコミットの `Workers Builds: mj-ask` は success
+
 ## 報告
 
 - 状態: 対応中
