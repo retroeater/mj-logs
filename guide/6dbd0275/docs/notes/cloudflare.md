@@ -804,6 +804,13 @@ Workers & Pages → `mj` → Settings → Builds:
     10/12 にはほかに `19b99cc9`・`b0ee350e`・`7ac2439e` の failure もあり、どれが本番かは同じく決まらない（#561）
 - プレビューにも、Cloning の同じエラー文で数秒で落ちる例がある（2026-09-29、`work/0928-cx` の `668fdc0`。ブランチを作り直した直後に古いコミットを取りにいった可能性。推測）
 
+#### ビルドが Deploying でログ無しに失敗したとき（2026-12-04）
+
+- 事例（1件。原因は未確認）: `cloudflare` の `595116a67`（マージで入った先端のコミット）の本番 `mj` のビルド #459a2dc5。check-run は completed failure（2026-12-04T04:34:39Z、同じコミットの `mj-ask` は success）。
+  ダッシュボードの申告値では 13:30:24 JST 開始、Initializing 1分27秒・Cloning 12秒・Installing 136ms は成功、Deploying が 2分35秒で失敗（全体 4分15秒、取り消しではなく失敗。Retry build の表示あり）。
+  ログは4行で、最後は「Executing user deploy command: npx wrangler deploy」。エラー文は無い。次のコミット `b7aee6b57` の本番ビルドは成功し、同じ変更が本番に入った（段階・秒数・ログは申告値で、セッションからは検証できない）
+- 対処は Cloning の失敗と同じ（設定は変えない。次の push か Retry build）。**同じ形（Deploying でエラー文の無い失敗）がまた起きたら、原因を調べる**
+
 ### work/ ブランチのプレビュー（2026-09-18、CHAT-0918-TH-07・TH-08）
 
 非本番ブランチへの push でも Workers Builds がプレビューを作る（#38 で有効化、#114 で `*.workers.dev` に noindex）。本番（`cloudflare`）への影響とビルド回数は、今のままでよいと決めた（2026-09-29、#363）。材料は下の「ビルド時間の見積もり」。

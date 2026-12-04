@@ -79,15 +79,33 @@ CHAT-1204-AIC-65 は、all.test.mjs「大会の選び方」の選手名を含ま
 - 参考（軽微未満、直さない）: all.test の1行目のコメント「選手名の無い問いは…実データで」だけを読むと、写しで回す context の行（選手名が無い）と矛盾して見える。次の行の「context の問いとともに過去で切った写し」で補われている
 - context の行を写しに移しても、「現タイトルホルダーは？」は context 無しのループで実データの名簿でも確かめている（レビューの確かめ）
 
+### 4. マージと記録
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、`node --test` 243件通過を確かめて `git push origin work/1204-aic:cloudflare`（027c1d7af..b6bbb1a21。AIC-65 の直しを含む）
+- AIC-65 のログの状態の末尾に ` / 続き: CHAT-1204-AIC-66` を足した。docs/decisions/operations.md の AIC-65 の節に決定と結果を足した。#654 に結果をコメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1204-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-AIC-66.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-aic
+- 確認用URL: なし（テストだけの変更）
+- マージ: 済（b6bbb1a21）
+- issue: #654（着手・結果をコメント）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b6bbb1a2）: https://github.com/retroeater/mj-logs/tree/main/guide/b6bbb1a2
+ガイド文書（この版を写した時点の最新、mj 6dbd0275）: https://github.com/retroeater/mj-logs/tree/main/guide/6dbd0275
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6bbb1a2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
