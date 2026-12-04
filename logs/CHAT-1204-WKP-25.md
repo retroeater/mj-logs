@@ -182,7 +182,7 @@ Chat-Ref: CHAT-1204-WKP-25
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1204-WKP-26
 - ブランチ: work/1204-wkp
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-WKP-25.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-wkp
