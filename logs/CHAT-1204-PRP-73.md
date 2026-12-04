@@ -79,18 +79,22 @@ Chat-Ref: CHAT-1204-PRP-73
 - 作り直し: `regenerate-page.yml`（pro_pages、work/1204-prp）run 47357137965 は success。dc5504f05 の差は `pro/` の中の 729 ファイルだけ（年表の面の行の削除のみ）。pro/ に「年表」・`pro_timeline` は0件、noindex は全ページにある。サイトマップの揺れは無し
 - レビュー（新しい文脈のサブエージェント）: 直すべきなし。軽微1件（`docs/notes/pro-pages.md` の書籍の項の「年表と同じ `setupFold()`」）を直した（5491aa379）
 - `Workers Builds: mj`: dc5504f05（最新の中身のあるコミット）で success
+- マージ: 再 fetch して HEAD = origin/work/1204-prp、`git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin HEAD:cloudflare`（fcd2ce00d..278d410db）
+- マージの後: 「ページの再生成」run 47357864062・「サイトマップの lastmod の同期」run 47357864018 とも success（cloudflare に追加のコミットなし）。本番の `Workers Builds: mj`（278d410db）は success。本番の pro/taeko.nakano.30・ryo.ishikawa.34・yuumi.uotani.25 の HTML は noindex があり、年表（`pro_timeline`・「年表」）は0件
+- #641 にコメント（年表を外したことと #712）
 
 ## 報告
-
-- 状態: 中断（作業中）
-- ブランチ: work/1204-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-73.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
+- 状態: 完了
+- ブランチ: work/1204-prp（PRP-72 の見本1の形は work/1204-prp-nenpyo に残す）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-PRP-73.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp-nenpyo
 - 確認用URL: なし
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- マージ: 済（278d410db）
+- issue: #641、#712（新規: 年表を公開の後に作る）
+- 判断が必要なこと:
+  1. 手順1 の「origin/work/1204-prp を消す」は、CLAUDE.md の「リモートのブランチは削除しない」と mj-git-guard に当たるため、消さずに force push（lease つき）で origin/cloudflare の上に付け替えた。結果は同じだが、指示文とやり方が違う
+  2. 「ログ先行 push」と手順1 の順が両立しない（先にログを push すると手順1 の確かめが崩れる）ため、ログのコミットをローカルで先に作り、付け替えの push で最初に push した
+- 未確認の項目: ブラウザでの本番の見え方は確認していない（本番の HTML で確かめた。pro/ は未公開）
 - エラー: なし
 
 <!-- guide-links -->
