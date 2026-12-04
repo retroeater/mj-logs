@@ -55,28 +55,72 @@ Chat-Ref: CHAT-1205-WKP-29
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし
+- 同じ Chat-Ref のコミット: なし。0章ゲート: 実装を含まない指示（docs と issue のみ）
+- 作業ブランチ: work/1205-wkp はローカルにもリモートにも無く、`git checkout -b work/1205-wkp origin/cloudflare`（168fc7987）で作った
+- #711: open。コメントはすべてこの系列（WKP）のもので、他セッションの着手中コメントは無い。着手中のコメントを書いた（issuecomment-7427281256）
+- 前提の本番の初回を REST で確かめた: run 47403704907（題 `[scheduled] 毎朝の運行`、cloudflare 92ab205f9、開始 2026-12-04T19:00:26Z）success。`builds / patrol` success（INPUT_DRY_RUN: false、期間 2026-12-03T19:22:54Z〜12-04T19:22:54Z、push 57件・bot 13件、失敗0・未完0・確かめられず0）、`builds / notify` skipped、`logs` success（19:23:46Z）。前提と一致
+
+### #711 の記述の洗い出し（手順1）
+
+`git grep -n '#711' -- . ':!docs/logs' ':!docs/decisions'`（docs/decisions はすべて過去の節なので除いた）。`#` の無い 711 も探したが、関係する記述は無かった（データの動画ID・画像のみ）。docs/handover.md・CLAUDE.md には #711 の記述も、ビルドの失敗の通知を検討中とする記述も無い。
+
+| ファイル | 行 | 今の文（抜粋） | 扱い |
+|---|---|---|---|
+| .github/workflows/check-build-failure.yml | 13 | ジョブ patrol が毎朝の運行の終わり(…)に見回って知らせる(#711、scripts/check_bot_builds.py) | 直さない（ワークフローのコメントで、見回りの由来を指す） |
+| .github/workflows/check-build-failure.yml | 119 | bot のコミットの本番ビルドの見回り(#711)。… | 直さない（同上） |
+| .github/workflows/run-daily.yml | 17 | builds(…直近24時間の bot のコミットの本番ビルドの失敗の見回り、#711)はすべての本の後、logs の前 | 直さない（同上） |
+| .github/workflows/run-daily.yml | 267 | …本番の Workers Builds の失敗を見回る(#711)。 | 直さない（同上） |
+| docs/notes/cloudflare.md | 788 | bot（…）のコミットの check-run では `check_run` がワークフローを起動しない（GitHub の決まり「…」、#711） | 直さない（決まりの出典として指す。open・検討中とは読めない。次の行は見回りが知らせる今の形） |
+| docs/notes/github-actions.md | 45 | bot（GITHUB_TOKEN）の push のコミットの check-run では `check_run` が起動しないので（GitHub の決まり、#711）、ジョブ `patrol` が…見回る | 直さない（入った仕組みの説明と由来） |
+| docs/notes/github-actions.md | 77 | `logs` の前のジョブ `builds`（`check-build-failure.yml` のジョブ `patrol`、#711）は、… | 直さない（入った仕組みの説明と由来） |
+| scripts/check_bot_builds.py | 2・205・255 | 見回る(#711)／実行サマリの見出し「## bot のコミットの本番ビルドの見回り(#711)」 | 直さない（コードのコメント・出力の見出しで由来を指す） |
+| scripts/tests/test_check_bot_builds.py | 1 | (bot のコミットの本番ビルドの見回り、#711)のテスト | 直さない（同上） |
+
+- #711 が open である・検討中であると読める箇所: なし。直す箇所は0件で、手順2は決定の節を足すだけになった
+- 直し方を決められない箇所（止まる条件）: なし
+
+### 未マージの work/ ブランチ
+
+`git branch -r --no-merged origin/cloudflare` の work/ ブランチのうち、触る文書（docs/decisions/automation.md）と洗い出しの文書を変えているもの:
+
+- origin/work/1115-rsc-autowrite: docs/decisions/automation.md の末尾に CHAT-1115-RSC-31 の節を足している（最後のコミット 2026-12-01）。この指示が足すのも末尾の別の節で、同じ節ではない。後でどちらかが取り込むと末尾の追記どうしの衝突になりうる
+- origin/work/1103-ryo5: docs/notes/github-actions.md を変えている。この指示では github-actions.md を変えない
+
+### 直したもの（手順2）
+
+- docs/decisions/automation.md に「2026-12-05（CHAT-1205-WKP-29）」の節を足した（#711 を閉じる決定・初回の結果・#564 へ移したコメントへのリンク・未完の扱いはそのまま）
+
+### issue（手順3）
+
+- #564 に残り (1)〜(3) を移すコメント: https://github.com/retroeater/mj/issues/564#issuecomment-7427295290（各項目の中身・出典・時機。(3) は run 47403704907 が予定の26秒後に始まった例を添えた）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1205-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-wkp/docs/logs/CHAT-1205-WKP-29.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-WKP-29.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
-- 確認用URL: なし
-- マージ: 未
-- issue: #711・#564
+- 確認用URL: なし（docs のみの変更）
+- マージ: 済
+- issue: #711（着手中と最終のコメント、closed〈completed〉。本文・ラベルは変えていない）・#564（残り (1)〜(3) を移すコメント）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目:
+  - #564 へ移した (3) の「Worker の起動は予定から30秒以内」はチャット側の申告。ここで確かめたのは run 47403704907 の1回（26秒後）だけ
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 295f0b6c）: https://github.com/retroeater/mj-logs/tree/main/guide/295f0b6c
+ガイド文書（この版を写した時点の最新、mj 5a71b1e0）: https://github.com/retroeater/mj-logs/tree/main/guide/5a71b1e0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/168fc798.md
