@@ -54,6 +54,27 @@ pro/ の公開の前に入れると決めていた残りのうち、3つを入�
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット無し・`PRP` は既存の識別子・0章ゲート（work/1204-prp は origin/cloudflare〈PRP-67 のマージ済み〉から作り直し、未マージの重なり無し）・#641 は open で他セッションの着手中コメント無し・「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無し。#641 に着手コメント
+- 1. 301（f7f79043f）
+  - 今の cloudflare: `_redirects` に pro の区画は無く（`/pro  /pro/  301`・`/pro/  /pro/index.html  200`・`/pro/:slug/  /pro/:slug/index.html  200` だけ）、生成の `redirects_content()` も無い（c3229e826 で外した）。`regenerate.py` の `pro_pages` の出力は `pro/ workers/pros-redirect/data.json`（F-2 のまま）
+  - Worker の pro/ の末尾「/」の分岐は残っていた（`workers/pros-redirect/src/redirect.mjs` の `PRO_PAGE`・`PRO_EXTRA_PAGES` とテスト1件、`docs/notes/pros-redirect-worker.md` の1行。abb0b3882）。abb0b3882 の逆を当てて外した（F-39）。Worker のテストは 7件すべて通る
+  - 生成に `redirects_content()` を戻した（0b323c0a2 の形）。直したこと: 比較ページの行 `/pro/compare  /pro/compare/  301` を区画の先頭に書く（F-1）、上限の検査を `check_asset_limits.count_redirects()` の静的・動的に分けて比べる（F-3）、`regenerate.py` の `pro_pages` の出力に `_redirects` を戻す（F-2）、`_redirects` が 1,800行を超えたら Worker へ移すことを `簡略化:` に書く（PRP-50 の決定）
+  - ファイルに当たらない規則: 区画の行は在籍者の slug と `compare` のパスそのものの静的な行だけ（`:slug`・`*` を使わない）。`/pro/search.json`・`/pro/plans.json`・`/pro/compare.json`・`/pro/index.html`・`/pro/<slug>/plans.ics` はどの行にも一致しない
+  - テスト: `test_pro_pages.RedirectsTest` 6件（区画の置き場所と compare の行・区画の置き換え・行がページのパスだけ・静的の上限・動的の上限・実物の `_redirects` で最初の動的な行より後ろに静的な行が無いこと〈F-3〉）、`test_regenerate` 1件（`pro_pages` の出力に `_redirects`、F-2）。修正前のコード（HEAD の worktree）に新しいテストを写して回し、7件とも落ちることを確かめた
+  - 区画の 1,098行＋1 は、作業ツリーの pro/ の slug から書いた。後の作業ブランチの作り直しで同じ中身になった（下）
+- 2. 役職と「順位を見る」（addb632c5）
+  - 役職: 読みの下の1行・「・」でつなぐ・出典を読まない・隠れた行で止める（F-5、`except sheets.FilteredSheetError` は既にあった）はすでに入っていた。残っていた「支部長・本部長・副部長・役員で終わる値だけ出す」判定（`POSTS`・`POST_VICE`・`post_kind()`）を外し、値をそのまま出す。役職の空の行は飛ばす。テストを「値のまま」に直し、`post_kind()` のテストを外した
+  - 「順位を見る」: ランキングのページ（`ranking/total/`・最強戦は `ranking/appearances/`）の表は `build_rankings()`／`build_division_rankings()` の auto_cut の後の表示対象で、同じ表から個人成績の部門別の順位が「表示対象のときだけ」付く（`player_divisions()`）。その生成物（`<大会>/results/<名前>.json` の通算得点の順位、最強戦は `saikyo/players/` の `saikyo_players_data` の出場数の順位）で、表に載る名前の集合を作る（`load_ranked()`）。推測の条件は足していない
+  - 照合: 作業ツリーの生成物で、集合と各ランキングのページの表の名前が全件一致（鳳凰戦 100・女流桜花 50・WRC 50・WRC-R 50・最強戦 48）
+  - テスト: 成績の行（表に載る大会だけに URL・`ranked` が空なら全部空）・`load_ranked()`（順位のある名前だけ・部門別の行が空でも落ちない）・添字と部門が生成の並びと合うこと。修正前に無かった関数・定数なので、修正前のコードでは落ちる
+- テスト: Python 2628件 OK。Node: ask 243・pros-redirect 7・scheduler 47、失敗 0（AI 検索の player・redo の失敗は無し）
+- 作業ブランチで pro_pages を作り直し（run 47323188352、success、コミット d1390f704）
+  - 「役職」シート: 47行・役職の空の行 0・在籍者に当たらない登録名 0（警告なし）。役職のある在籍者 45名
+  - ランキングの表に載っている選手: 鳳凰戦 100・女流桜花 50・WRC 50・WRC-R 50・最強戦 48
+  - コミットの差: pro/ の 697ファイル・`_redirects` は手元で書いた区画と同じ（差なし）。サイトマップの lastmod の揺れは無し
+  - origin/cloudflare との差（pro/・docs/ を除く）: `_redirects`（`/pro/` の行と区画の印の2行の追加だけ）・生成と検査のコード・Worker の分岐の削除。公開中のページの生成物の差は無し
+- 文書: `docs/notes/pro-pages.md`（役職・順位を見る・7番の 301・検査の一覧）、`docs/notes/redirects.md`（常設の表に pro の区画の行）、`docs/notes/pros-redirect-worker.md`（分岐の行を外す）
+
 ## 報告
 
 - 状態: 中断（作業中）
