@@ -92,29 +92,48 @@ pro/ の公開の前に入れると決めていた残りのうち、3つを入�
 - 作り直し（作業ブランチの ref で `pro_pages` と league.js を使うページ）: 変わったのは pro/ だけ（コミット d746e139a）。origin/cloudflare との差は pro/・docs/・scripts/・assets/・style.css の中だけで、公開中のページの生成物の差は無い。サイトマップの揺れも無し。style.css の差は `.mj-pro*` のセレクタだけ（外したクラスの参照は生成物・JS に残っていない）
 - 作業ブランチの最新の中身のあるコミット 3160e262b の `Workers Builds: mj`: success
 - スクリーンショット: `docs/logs/CHAT-1204-PRP-69/compare-390-light.png`（390px・明るい配色・2人を選んだ状態。ページのエラー 0）。「変更」のボタンは saikyo/vs/ の部品に含まれるので、そろえて残した
+- レビュー（新しい文脈のサブエージェント、2回）
+  - 1回目（origin/cloudflare..3160e262b）: 重要1・軽微3
+    - 重要: 「変更」の後に打って ✕ を押すと、Safari・Firefox ではボタンにフォーカスが移らず、元の選手のカードに戻る → ✕ の mousedown で既定の動作を止め、欄にフォーカスを残す（候補の項目と同じ方法）。Chromium で Safari の動き（ボタンの mousedown でフォーカスが body へ抜ける）をまねて、直す前は戻り・直した後は欄に残ることを確かめた
+    - 軽微: 「変更」の色・文字サイズが `.mj-race button` に負けて saikyo/vs/ と違う → `.mj-pro .mj-saikyo-n-vs-change` で同じ値に（紺・13px を確かめた）
+    - 軽微: 読み込みの前・失敗のとき、欄の操作で「選手のデータを読み込めませんでした」が消える → 選手が空なら候補を出さない。読み込んだ後に欄にいれば出し直す（compare.json を 404 にして文言が残ることを確かめた）
+    - 軽微（直さない）: pro.js が league.js の `mjSearch` に頼るので、league.js だけ読めないと pro.js が動かない。今の生成物では pro.js を読む 1,100 ページすべてが league.js を先に読む
+    - 直したコミット: febb844dc
+  - 2回目（febb844dc）: 低2・参考1
+    - 低: 読み込みの後の出し直しが、カードに替わって隠れた欄も相手にする → 見えている欄だけに
+    - 低: 「変更」のフォーカスの枠も `.mj-race button:focus-visible` に負ける → saikyo/vs/ と同じ枠に
+    - 参考（直さない）: 索引の選手が空のとき「該当する選手はいません」も出ない（正常なデータでは起きない）
+    - 直したコミット: 686ccf2de（往復は2回までなので、3回目は頼んでいない。Playwright で上の確かめを再度通した）
+  - テスト（直した後）: Python OK、Node ask 243・pros-redirect 7・scheduler 47、失敗 0。686ccf2de の `Workers Builds: mj`（作業ブランチ）success
+- マージ: 686ccf2de を cloudflare へ（push の直前に再 fetch し、origin/cloudflare が HEAD の祖先であることを確かめた）
+  - マージの後の「ページの再生成」「サイトマップの lastmod の同期」は success で、コミットは増えていない。本番の `Workers Builds: mj` は success（本番ビルド失敗の検知は skipped）
+  - 本番: pro/・pro/<slug>/・pro/compare/ は noindex のまま。本番の pro/compare/ の HTML が新しい部品（`mj-saikyo-n-vs-card`）で、本番の pro.js が 686ccf2de の版であることを確かめた（ブラウザでの見え方は本番では見ていない）
 
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1204-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-69.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-PRP-69.md
+- 比較URL: https://github.com/retroeater/mj/compare/177dcdf8f...686ccf2de
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（686ccf2de）
 - issue: #641・#695
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - 比較ページの「変更」のボタンは、saikyo/vs/ の部品に含まれるのでそろえて残した（決定では「外してよい」）。外すなら別の指示で
+  - pro.js が league.js の照合（`mjSearch`）に頼るようになった。今はすべてのページが league.js を先に読む。共通のファイルに分けると公開中のページの `<script>` が増えるので分けていない
+  - `docs/new-page-checklist.md`「localStorage の規約」は、使っているキーがすべて載っていたので変えていない
+- 未確認の項目: ✕ の直しの iPhone・Safari・Firefox の実機での動き（Chromium で Safari の動きをまねて確かめただけ）。本番のブラウザでの見え方
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 177dcdf8）: https://github.com/retroeater/mj-logs/tree/main/guide/177dcdf8
+ガイド文書（この版を写した時点の最新、mj 686ccf2d）: https://github.com/retroeater/mj-logs/tree/main/guide/686ccf2d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3a03d456.md
