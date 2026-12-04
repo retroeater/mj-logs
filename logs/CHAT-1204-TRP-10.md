@@ -154,17 +154,23 @@ TRP 系列（CHAT-1203-TRP-01〜CHAT-1204-TRP-09。title/ の「最近見た選�
 
 - 衝突の印は0（`<<<<<<<` などの検索、`git diff --check` は出力なし）。origin/cloudflare との差で消えた行は0。取り込み後のテスト: Ran 2616 tests, OK
 
+### マージ
+
+- `git push origin work/1203-trp:cloudflare`: `da73cb4ce..095539136`（push 直前の再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` は真）
+- マージ後の run・check-run（095539136）: 公開対象の検査（check-assets.yml）success、`Workers Builds: mj-ask` success（本番。`Preview URL` 無し）、`Workers Builds: mj` success（`Preview URL` あり＝作業ブランチの push のプレビュー）、本番ビルド失敗の検知（check-build-failure.yml）は3回とも skipped。`regenerate-page.yml` は push の paths（`scripts/generate_*.py`・`scripts/lib/**` など）に当たらず起動しなかった
+- 本番の `mj` のビルドの check-run は、push から15分（08:00 UTC）待っても付かなかった。このマージで配信の中身は変わらない（`docs/**` は Build watch paths の除外、`scripts/` は `.assetsignore` で公開対象外）。付かない理由はダッシュボードでしか確かめられず、未確認の項目に回した
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1203-trp
-- ログ: https://github.com/retroeater/mj/blob/work/1203-trp/docs/logs/CHAT-1204-TRP-10.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-TRP-10.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1203-trp
-- 確認用URL: なし
-- マージ: 未
-- issue: #692
+- 確認用URL: なし（テストと docs のみで、配信の中身は変わらない）
+- マージ: 済（095539136。`da73cb4ce..095539136`）
+- issue: #692（コメントした。本文・状態・ラベルは変えていない）。足した行: `scripts/tests/test_ask_data.py` の `FinalsTest.test_reads_title_generator_output`（見本のテストと置き換え）、docs/notes/self-review.md「渡すもの」の観点、docs/notes/chat-routines.md「指示の種類ごとの確かめ」の実機の項目、docs/notes/cloudflare.md「ビルドが Deploying でログ無しに失敗したとき（2026-12-04）」、docs/decisions/operations.md「2026-12-04（CHAT-1204-TRP-10）」、docs/notes/handover-archive-2026.md「テスト・self-review.md・chat-routines.md の実機の確かめの事例（2026-12-04 の申送り、CHAT-1204-TRP-10）」
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: 095539136 の本番の `mj` のビルド（push から15分待っても check-run が付かなかった。配信の中身は変わらないマージ。付かない理由はダッシュボードでしか確かめられない）
 - エラー: なし
 
 <!-- guide-links -->
