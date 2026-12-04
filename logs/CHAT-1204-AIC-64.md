@@ -141,15 +141,36 @@ CHAT-1204-AIC-63 の「判断が必要なこと」の2つを直す。どちら�
 
 2回目（5467d1124 の差分だけ）: 要修正なし。提案2（rosterOf のコメント「最新の期を見る問いには使わない」は week3 の「最新の期+1」の問いと字面で食い違う〈実害なし〉ので範囲を狭める／cross.test の寿人で、鳳凰戦が ambiguous_name になることを1行で確かめる）。docs/notes/self-review.md「収束」により直さず、#654 にコメントで移す。
 
+### マージと記録
+
+- origin/cloudflare（51ce0bad3、PCR の変更。ask のファイルは無い）を取り込み（aa0fa3994、衝突なし）、243 pass・python OK を確かめ、再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1204-aic:cloudflare`（51ce0bad3..aa0fa3994）
+- AIC-63 のログの状態に ` / 続き: CHAT-1204-AIC-64` を足した。docs/notes/ask-worker.md の `workers/ask/test/query.test.mjs` の行（AIC-63 の1文）の隣に1文を足した。docs/decisions/operations.md に「2026-12-04（CHAT-1204-AIC-64）」を足した
+- #654 に結果と自己レビューの提案3件をコメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1204-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-AIC-64.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-aic
+- 確認用URL: なし
+- マージ: 済み（テスト: aa0fa3994。`node --test 'workers/ask/test/*.test.mjs'` 243 pass・0 fail、`python3 -m unittest discover -s scripts/tests` OK）。記録は docs のみとして後から cloudflare へ入れた
+- issue: #654（open。結果をコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7404943225 ）
+- 判断が必要なこと:
+  - 指示文の前提との違い（止まらずに進めた）: work/1101-prp-pub は既に cloudflare に入っていて（未マージの一覧に無い）、公開の段は 36fea8612 で戻されている。公開はこのコミットの revert で入る。在籍者の名簿は members で完全一致の名前だけを引くので、名字の当たりは公開で変わらない（20語×2の答えとカードが同じ）。今後の指示文では「公開のブランチのマージ」でなく「36fea8612 の revert」と書くとよい
+  - context.test・all.test の佐々木寿人の「記録のある大会の並び」（鳳凰戦・WRC・最強戦）は実データのまま。WRC-R に出ると並びが変わり落ちる（レビュー1回目の範囲外の参考。名簿でなくデータの進みの型）。frozen に寄せるかを決める
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 51ce0bad）: https://github.com/retroeater/mj-logs/tree/main/guide/51ce0bad
+ガイド文書（この版を写した時点の最新、mj da73cb4c）: https://github.com/retroeater/mj-logs/tree/main/guide/da73cb4c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md

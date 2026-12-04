@@ -253,3 +253,57 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 
 - 確認の結果（決定ではない。平野さんの画面での確認、2026-11-30）: Claude の GitHub App（GitHub の Settings → Applications）の Repository access は「Only select repositories」（「All repositories」ではない）。選ばれているのは3つで、mj・mj-logs と、ryoei.pro 以外の用途の private リポジトリ1つ（平野さんが Claude の別のプロジェクトで今も使っている。名前は書かない）。3つとも使用中で、対象は使う分だけ。変えない
 - 作業中の回答: なし
+
+## 2026-12-04（CHAT-1204-PCR-01）
+
+- 2026-12-03: `fetch-gsc.yml`・`update-live-channel.yml`（#668 と同じく、書き込みの資格情報を持ったまま pip install する形）は PRP の系列では直さず、セキュリティ点検の系列が #668（`regenerate-page.yml`）と同じ直し方で直す（PRP のチャットからの伝言）
+- 2026-12-04: マージは条件付きで承認。次をすべて満たせば Code がそのまま cloudflare へマージする: テスト（Python・Node すべて）が全部通る／2本とも作業ブランチでの手動実行（書き込まない入力）が success／push の段を手元の bare リポジトリの4通り（変更あり・変更なし・リモートが先行・横取り）で確かめる／zizmor の指摘の件数が origin/cloudflare より増えない／差分が2本のワークフローとその説明の docs・ログ・テストだけ／サブエージェントのレビューの指摘が残っていない
+- 作業中の回答: なし
+
+## 2026-12-04（CHAT-1204-PCR-02）
+
+- CHAT-1204-PCR-01 の判断待ちへの回答
+  - `workers/ask/test/week3.test.mjs` の失敗（WRC-R の第8期が入り、期待値が古くなった）は例外にせず、テストを直す
+  - push の段の外で同じ job の書き込みのトークンを渡している段（`fetch-gsc.yml`「robots.txtの差分を知らせる」、`update-live-channel.yml`「層2 使われていない登録を調べる」）も直す。トークンを使う段を依存を入れない別の job に移し、権限は最小にし、結果は job の出力で渡す（`check-image-links.yml` の `gone_list` の形）
+  - 同じ形の `fetch-redirect-counts.yml`・`fetch-youtube.yml` は PCR-02 のマージの後に別の指示で直す
+  - テストは全部のワークフローを走査し、依存を入れる job について「checkout に資格情報を残さない」「`github.token` を持つ段は push・pull の段だけ」を確かめる。上の2本だけを名前を挙げた例外にする
+- マージは条件付きで承認（テストが例外なく全部通る／2本の手動実行が success／push の段と分けた job を bare の4通りで確かめる／zizmor の件数が増えない／差分が2本のワークフロー・week3 のテスト・テスト・説明の docs だけ／走査のテストが origin/cloudflare で落ち作業ブランチで通る／レビューの指摘が残っていない）
+- 作業中の回答: なし
+
+## 2026-12-04（CHAT-1204-PCR-03）
+
+- CHAT-1204-PCR-02 の判断待ちへの回答
+  - `update-live-channel.yml`「層2 使われていない登録を調べる」は、`scripts/check_unused_names.py` に前回の注記をファイルで受ける入力を足し、依存を入れない job（`issues: read` だけ）が `update` の前に #475 の bot のコメントを読んで、注記を job の出力で渡す。`update` の段はトークンを持たない。振る舞いは変えない
+  - `actions/github-script`・`upsert-issue` の知らせの段（`regenerate-page.yml:regenerate` の2段、`update-live-channel.yml:update` の層2・層3の知らせ3段）は、このマージの後に共通の部品（`commit-push`・`upsert-issue`）と一緒に直す。それまで走査のテストの例外にする
+  - 走査のテストのトークンの確かめは、書き込みの権限（`write` の付く権限）を持つ依存を入れる job すべてに当てる。`regenerate-saikyo.yml:abema` は後で直すまで例外にする
+  - `week3.test.mjs` の末尾の固定値も、データから最新の期を読む形に直す
+- 例外の一覧は `fetch-redirect-counts.yml`・`fetch-youtube.yml`・`regenerate-saikyo.yml:abema`・上の知らせの5段だけ
+- マージは条件付きで承認（PCR-02 の条件に、`check_unused_names.py` の振る舞いが変わらないことをテストで示すことを足した8項目）
+- 作業中の回答: なし
+
+## 2026-12-04（CHAT-1204-PCR-04）
+
+- CHAT-1204-PCR-03 の判断待ちへの回答: `workers/ask/test/week3.test.mjs` の取り込みの衝突は origin/cloudflare の版（CHAT-1204-AIC-62 の直し）を採り、このブランチの直しは捨てる。week3 を直す決定（PCR-02 の決定1・PCR-03 の決定4）は AIC-62 で満たされたものとして外す
+- PCR-03 のほかの決定はそのまま。マージの条件の差分の範囲から `week3.test.mjs` を外す
+- 後の指示に回したもの（#668。走査のテストの `PENDING` は下の2・4項目目。1項目目の `upsert-issue` と3項目目の既定のトークンはテストが見ない）:
+  - 共通の部品 `commit-push`（checkout の資格情報で push）・`upsert-issue`（`actions/github-script` の既定のトークン）
+  - `fetch-redirect-counts.yml:fetch`・`fetch-youtube.yml:fetch`（setup-python の `packages:` と `commit-push`）
+  - `actions/github-script`・`upsert-issue` の知らせの5段（`regenerate-page.yml:regenerate` の帰り道の知らせ2段、`update-live-channel.yml:update` の層2・層3の知らせ3段）
+  - `regenerate-saikyo.yml:abema`（issue を書く `GH_TOKEN` を依存を入れた python と同じ段で渡す）
+- 作業中の回答: なし
+
+## 2026-12-04（CHAT-1204-PCR-05）
+
+- CHAT-1204-PCR-04 の判断待ちへの回答
+  - 走査のテスト（`scripts/tests/test_push_credentials.py`）は、今は段の本文に書かれたトークンだけを見る。例外は `fetch-redirect-counts.yml:fetch`・`fetch-youtube.yml:fetch`・`regenerate-saikyo.yml:abema` の3つ。PCR-03 の「知らせの5段を走査のテストの例外にする」はこれで置き換える
+  - #475 の前回の注記は、bot のコメント本文ごと job（`update-live-channel.yml` の `unused_prev`）の出力で渡し、注記の取り出しは Python（`scripts/check_unused_names.py`）のまま
+- 後の指示に回したもの（#668。PCR-04 の一覧をこれで置き換える）:
+  - 共通の部品 `commit-push`（checkout の資格情報で push）・`upsert-issue`（`actions/github-script` の既定のトークン）
+  - `fetch-redirect-counts.yml:fetch`・`fetch-youtube.yml:fetch`（setup-python の `packages:` と `commit-push`。走査のテストの例外）
+  - `regenerate-saikyo.yml:abema`（issue を書く `GH_TOKEN` を依存を入れた python と同じ段で渡す。走査のテストの例外）
+  - 知らせの5段（`regenerate-page.yml:regenerate` の帰り道の知らせ2段、`update-live-channel.yml:update` の層2・層3の知らせ3段）
+  - PCR-04 で、既定のトークンを数えると当たった9つの job: `check-image-links.yml` の check・saikyo・sns_book、`check-meibo.yml` の meibo・ampai、`check-saikyo-unregistered.yml:check`、`check-wayhome.yml:check`、`sync-dojo-calendar.yml:sync`、`sync-yotei.yml:sync`
+  - 既定でトークンを受け取る action を数える走査のテストの読み方（`upsert-issue` を直す指示で、知らせの5段・9つの job と一緒に入れる）
+- マージは PCR-03 の条件1〜8のとおり（条件付きで承認）。条件6の例外は上の3つ。取り込みの後に、テスト・走査のテスト・レビューを取り直し、手動実行と zizmor は取り込みで関係するファイルが変わったときだけ取り直す
+- 作業中の回答: なし
+

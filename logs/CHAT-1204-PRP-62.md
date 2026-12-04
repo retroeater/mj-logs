@@ -63,28 +63,64 @@ CHAT-1204-PRP-60・61 のプレビューを平野さんが iPhone で見て決�
 
 ## 経過
 
+- 識別子: 同じ Chat-Ref のコミット無し。0章: 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし。issue #641 は open、他セッションの着手中コメント無し（着手中コメント済み）
+- work/1204-prp はリモートにあり未マージ。origin/cloudflare（46件先）を取り込み（衝突なし）
+- 実装（ac684ef44）:
+  - icons.py にスマホ・ノートPC・コピー・✕ を足した
+  - 個別ページ: 名前の面の SNS の行（`.mj-pro-tools`）の右端にカレンダー・☆（`.mj-pro-actions`、margin-left:auto）。VS は外した。☆に title「お気に入り」
+  - トップ: 検索欄の段（`.mj-pro-search-row`、grid）の右端に VS（`compare/` へ。aria-label・title「選手を比べる」、44×44）。候補の一覧は下の段で全幅
+  - カレンダーのシート: 見出し・説明・3行（頭にアイコン、補足なし）・注記・コピー後「コピーしました」・✕（aria-label・title「閉じる」）。トップの絞り込みのシートの「完了」も ✕ にそろえた（pro/ の中のシートはこの2つ）
+  - 年表の年の見出しを「2026」の形に
+  - テスト: test_pro_ics・test_pro_compare・test_pro_favorites・test_pro_pages を直し、トップのシートの ✕ のテストを足した。修正前のコードに新しいテストを当てると 6 failures・1 error（worktree で確認）
+- テスト: `python3 -m unittest discover -s scripts/tests` 2613 OK（AI 検索の player・redo などの失敗なし）。node --test: ask 243・pros-redirect 8・scheduler 47 すべて pass
+- 再生成: regenerate-page.yml を work/1204-prp で pro_pages を指定して実行（run 47290535350、success）。コミット 2672bbd8c は 1099 ファイルで、すべて pro/ の index.html と workers/pros-redirect/data.json の範囲。pro/ 以外の公開中のページの生成物の差: 0
+- プレビュー（Workers Builds、headless Chrome。URL はターミナルの報告にだけ書く）:
+  - トップ: VS は検索欄と同じ段の右端、44×44、aria・title あり。絞り込みのシートの ✕ で閉じ、フォーカスは絞り込みのボタンへ戻る
+  - 個別ページ（名前が5字以上・SNS が3つ・SNS が無い）: 名前は1行。カレンダー・☆ は 44×44。VS のリンク無し。横はみ出し無し
+  - カレンダーのシート: 「URL をコピー」で「コピーしました」が出て、クリップボードは https の URL。✕ で閉じ、フォーカスはカレンダーのアイコンへ戻る
+- SNS が3つの選手（37人）の行: 390px では全員1行に収まる（SNS と右の2つの間は最小 37px。SNS が2つなら 85px）。360px では全員、右の2つが次の行の右端に回る（flex-wrap と margin-left:auto による。案A の形）
+- pro/ の外で文字の「閉じる」を使う場所（一覧だけ。直していない）: 2か所
+  - assets/nav.js の共通ナビのシート（pro/ のページにも出る）
+  - assets/ryoei/world.js の `ryoei-close`
+  - 参考（文字の「完了」で閉じるシート、4か所）: generate_houou_pages.py の raceSheetDone・generate_live_pages.py の liveSheetDone・generate_saikyo_pages.py の saikyoYearSheetDone・generate_title_pages.py の title_year_done
+- スクリーンショット（`docs/logs/CHAT-1204-PRP-62/`、各 390-light・390-dark・pc-light・pc-dark の4枚）: top・top-sheet・player-five・player-sns3・player-nosns・sheet・sheet-copied（28枚）
+- レビュー（新しい文脈のサブエージェント、ac684ef44 の差分）:
+
+  | 回 | 対象 | 観点 | 結果 |
+  |---|---|---|---|
+  | 1 | ac684ef44（コード・CSS・テスト・docs） | 決定との一致・共有の部品（`.mj-pro-icons`・sheetToggle）への影響・a11y・テストの効き | 要修正なし。任意4点: style.css の比較の注記が古い（953af7d87 で直した）・pro-pages.md の iPhone の記述が食い違う（30bfcb7ae で申告値の形に直した）・nav.js の共通ナビは範囲外（判断が必要なことへ）・VS が `?a=` を渡さなくなった（決定に従う結果。判断が必要なことへ） |
+
+  2回目は注記と docs だけの差分のため行わない
+- 決定の記録: docs/decisions/pros.md に 2026-12-04（CHAT-1204-PRP-62）の節を足し、置き換えの印を付けた。docs/notes/pro-pages.md を直した。docs/logs/CHAT-1204-PRP-61.md の状態の末尾に ` / 続き: CHAT-1204-PRP-62` を足した
+- サイトマップの `<lastmod>` の揺れは扱っていない（指示のとおり）
+
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1204-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-62.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（Workers Builds の別名 URL。ターミナルの最終報告に書いた）
+- マージ: 未（指示のとおり判断待ちで止まる。CHAT-1204-PRP-60・61 の分も未マージで同じブランチにある）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - pro/ の外で文字の「閉じる」を使う場所は 2か所（assets/nav.js の共通ナビのシート〈pro/ のページにも出る〉、assets/ryoei/world.js）。✕ にそろえるか。参考に、文字の「完了」で閉じるシートが 4か所（鳳凰戦・ライブ・最強戦・タイトルの年の選択）
+  - iPhone で見てほしい点: (1) トップの検索欄の右端の VS の位置と押しやすさ (2) 個別ページの SNS の行の右端のカレンダー・☆（SNS が無い選手も右端） (3) SNS が3つの選手の行（390px 相当では間 37px で1行、360px 相当では右の2つが次の行の右端に回る。iPhone の幅での見え方） (4) カレンダーのシートのアイコン・文言・✕ (5) 「URL をコピー」の後の「コピーしました」の大きさ・位置 (6) 絞り込みのシートの ✕
+  - VS は個別ページから外したため、比較ページはその選手を選んだ状態（`?a=`）で開かなくなった。トップから開く形でよいか
+  - 「Google カレンダー」の行の動きは変えていない（PC での試しの結果待ち）
+  - 雛形の行の欠け: なし
+- 未確認の項目: iPhone の実機での見え方（上の点）。Google カレンダーの「URL で追加」での購読
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 51ce0bad）: https://github.com/retroeater/mj-logs/tree/main/guide/51ce0bad
+ガイド文書（この版を写した時点の最新、mj da73cb4c）: https://github.com/retroeater/mj-logs/tree/main/guide/da73cb4c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/da73cb4c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
