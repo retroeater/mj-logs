@@ -121,7 +121,7 @@ github-actions[bot]（GITHUB_TOKEN の push）のコミットでは、外部の 
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1204-WKP-27
 - ブランチ: work/1204-wkp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-wkp/docs/logs/CHAT-1204-WKP-26.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-wkp
