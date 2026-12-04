@@ -59,6 +59,41 @@ TRP-04〜06 で作った、books/ を除く7ページ（title/・live/・wayhome
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 同じ Chat-Ref のコミット: なし。#706 は open で、他セッションの着手中コメントなし（着手中のコメントを書いた）
+- work/1203-trp はリモートにあり、ローカルの HEAD（820cfbf3e）と一致
+
+### 手順1: 取り込み・テスト・差分
+
+- TRP-06 のログの状態を「判断待ち / 続き: CHAT-1204-TRP-07」にした（`## 報告` の行だけ。指示欄は変わっていないことを sha1 で確かめた）
+- `merge-base --is-ancestor` は偽（cloudflare に4コミット: live の取得、再生成2回、壊れた画像の一覧）。`git merge origin/cloudflare` → 752f3c9aa
+  - 衝突は `sitemap-saikyo.xml` の1か所だけ（`generate_saikyo_pages.py` が書き出す生成物）。saikyo/vs/ の lastmod が HEAD 2026-12-03 / cloudflare 2026-12-04。branch-operations.md「生成物を含む…」のとおり cloudflare 側を採った（`--theirs`）。解いた後:
+    ```
+    		<loc>https://ryoei.pro/saikyo/vs/</loc>
+    		<lastmod>2026-12-04</lastmod>
+    ```
+    再生成はしていない（スプレッドシートを読むため。lastmod は git の最終コミット日で決まり、マージのコミットで saikyo/vs/index.html は 2026-12-04〈JST〉になる）。衝突の印は0（`git diff --check` は cloudflare 側の `pro/aki.nikaido.15/plans.ics` の行末空白だけ）
+  - 自動でマージされた生成物 `saikyo/vs/index.html`・`live/index.html` は、cloudflare との差が自前の ✕ の行だけ（各1行）で、cloudflare 側の再生成の中身は残っている
+- 確かめのために `update_sitemap_lastmod.py --from-git` を回すと、`sitemap-pages.xml` の4件が古い日付に動いた（例: `index.html` 2026-12-03 → 2026-10-29）。原因は git の履歴の単純化: cloudflare 側の 36fea8612（pro/ の公開を戻す revert）で `index.html` は元の中身に戻っており、マージのコミットで第1親（作業ブランチ）と同じ中身のため、`git log -1 -- index.html` が第1親側の古いコミットをたどる。作業ツリーは戻した（`git restore`、コミットしていない）。マージ後に `regenerate-page.yml` が同じ計算をすると、サイトマップのこの lastmod が動きうる（ページの中身は変わらない）
+- テスト: `python3 -m unittest discover -s scripts/tests` → 2600件 OK
+- `git diff --stat origin/cloudflare...HEAD`（28ファイル、+815 −30）を種類に分けた:
+
+  | 種類 | ファイル |
+  |---|---|
+  | JS | `assets/live.js` +19、`assets/saikyo.js` +88 −8、`assets/title.js` +19、`video_wayhome.js` +23 −1 |
+  | CSS | `style.css` +35 −4（books/ が使う `.mj-filter-input` は `.mj-video-filter-search` の中に限っている。books/index.html はこれらのクラスを使わない） |
+  | 生成スクリプト | `scripts/generate_live_pages.py`・`generate_saikyo_pages.py`・`generate_title_pages.py`、`scripts/lib/wayhome.py`（検索欄の HTML） |
+  | テスト | `scripts/tests/test_saikyo_vs.py`、`scripts/tests/test_search_clear.py` |
+  | 生成物 | `exam/`・`live/`・`mtsuku/`・`saikyo/vs/`・`study/`・`title/`・`wayhome/` の index.html（各1行）、`sitemap-exam.xml`・`sitemap-mtsuku.xml`（lastmod 各1行） |
+  | docs | `docs/decisions/design-renewal.md`、`docs/notes/design.md`・`saikyo-page-design.md`・`title-pages.md`（TRP-04・06 のログに書いたもの） |
+  | ログ | `docs/logs/CHAT-1203-TRP-04.md`・`-05`・`CHAT-1204-TRP-06`・`-07` |
+
+  範囲（TRP-04〜06 のログに書いたもの）を超えるものは無い
+- 未マージの work/ ブランチ: 上の差分（ログを除く）と同じファイルを変えるものは無い
+- 実行中・待機中のワークフローの run: なし（マージの直前に見直す）
+
 ## 報告
 
 - 状態: 対応中
