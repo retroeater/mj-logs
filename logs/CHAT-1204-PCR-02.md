@@ -59,15 +59,67 @@ CHAT-1204-PCR-01 の「判断が必要なこと」への平野さんの回答を
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾が指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。指示文は改行が詰まった形で貼られた（行の区切りは原文のまま写した）
+- 同じ Chat-Ref のコミット: 0件。`PCR` は PCR-01 の続きで、同じセッションの識別子
+- 作業ブランチ: ローカルの `work/1204-pcr` は `origin/work/1204-pcr` と同じ c40fb5b0e。`origin/cloudflare` は祖先でなかった（25件先行）→ ログの push の後に `git merge --no-edit origin/cloudflare`（衝突なし。取り込んだのは TRP の系列の search の直しと再生成で、触るファイルとの重なりなし）
+- #668: Open、PCR-01 の判断待ちのコメントが最後
+- 未マージの work/ ブランチと、`week3.test.mjs`・2本のワークフロー・`run-daily.yml`・`run-monthly.yml`・`docs/notes/github-actions.md`・`docs/decisions/security.md` の重なり: `origin/work/1103-ryo5`（`github-actions.md` の `fetch-x-posts.yml` の行）と `origin/work/1115-rsc-autowrite`（`run-daily.yml` の job `saikyo` の needs・`sokuho` の権限と冒頭のコメント）。どちらも同じファイルの別の箇所 → 止まらない
+- PCR-01 のログの `## 報告` の状態の末尾に「/ 続き: CHAT-1204-PCR-02」を足した
+
+### 決定1: week3 のテスト（b53bc6959）
+
+- 原因の確かめ: `data-wrcr.json` の `asof.league` は「第7期終了時点」のままで、`latestTerm()`（`workers/ask/src/query.mjs`）が `data.live` の期も数えるため、第8期の放送が入って 8 になった（コードは意図どおり。テストの固定値が古い）
+- 選んだ形: データから読む（チャット側の案）。最新の期は `latestTerm()` で取り、「データに無い期」は最新＋1で聞き、答えの時点の文は各データの `asof.league` から作る（最強戦で前からしていた形を4大会に広げた）。固定値 [43, 20, 19, 7, 2026] は「前に戻らない」（以上）ことだけを見る。テストの意図（最新の期はデータから取る・データに無い期は時点の文で unanswerable）は変えていない
+  - 同じテストの後半の「最新の期の中（鳳凰戦の第43期後期・最強戦の2026年度）」の2行は固定値のまま（今は通る。鳳凰戦の第43期後期のデータが入ると落ちる見込み。テストの意図に関わるので触らなかった）
+- 確かめ: 作業ブランチで ask 243件すべて成功。直したテストを e7410ae9d^（WRC-R が第7期までの時点のデータ）でも動かし、week3 の11件成功
+
+### 決定2: fetch-gsc.yml の robots の知らせ（46140e5f7）
+
+- job `fetch` の「robots.txtの差分を知らせる」を「robots.txtの差分を渡す」（`id: robots`、`if: env.TASK == 'export'`）に替え、差分のファイルがあれば base64 を出力 `diff` に書く。job の出力 `robots_diff`
+- 新しい job `robots`（`needs: fetch`、`if: needs.fetch.outputs.robots_diff != ''`、権限 `issues: write` だけ、checkout なし、依存なし）が出力を戻して `gh issue comment 304 --repo "$GITHUB_REPOSITORY"` を行う（checkout が無いので `--repo` を足した）
+- job `fetch` から `issues: write` を外した（`contents: write` だけ）。呼ぶ側の `run-monthly.yml` の `gsc`・`inspect` は `contents: write`・`issues: write` で、`fetch`・`robots` の権限を含む（直さない）
+- 振る舞い: 知らせる条件は「task が export で、それまでの段が成功し、差分がある」で今までと同じ（commit なしの手動実行でも知らせる）。違いは、job `fetch` の最後の「実行サマリに表示」（always()）が失敗したときに知らせが動かなくなることだけ（その段は echo と cat だけ）
+- 手元の確かめ（scratchpad の `robots/check.py`。YAML から2つの段を取り出し、偽の `gh` で動かす）: 差分あり → 出力あり、job robots が `issue comment 304 --repo o/r --body-file …` を呼び、本文は元のファイルと同じ（`$`・バッククォートを含む本文で確かめた）。差分なし → 出力は空で job robots は動かない
+- push の段は PCR-01 から変えていない。bare の4通りを取り直した（変更あり・なし・リモートが先行・横取り）: すべて exit 0、横取りの偽物・hook は呼ばれない
+
+### 決定4: 走査のテスト（46140e5f7、`scripts/tests/test_push_credentials.py` を書き直した）
+
+- 対象: 全部のワークフローの job のうち、pip で依存を入れ（`pip install`・`packages:`）、job の権限に `contents: write`（か `write-all`）があるもの。今の対象は `regenerate-page.yml:regenerate`・`fetch-gsc.yml:fetch`・`update-live-channel.yml:update`・`fetch-redirect-counts.yml:fetch`・`fetch-youtube.yml:fetch` の5つ
+  - 対象を `contents: write` の job に絞った理由: #668 の対象は「書き込みの資格情報」（リポジトリへの書き込み）で、決定4の元になった PCR-01 のレビューの提案も「contents: write で依存を入れる job」だった。絞らないと、例外の2本のほかに、`contents: read`・`issues: write` の job で `GH_TOKEN` を依存を入れた処理に渡すもの（`regenerate-saikyo.yml:abema`）に当たる（下の「判断が必要なこと」）
+- 見ること: checkout がすべて `persist-credentials: false`／`commit-push` の部品を使わない／`github.token`・`secrets.GITHUB_TOKEN` を書いた段は `push origin` を含む段だけ／その段は最初の行で `git()` を絶対パスの関数にし、push・pull の行に `"${auth[@]}"` を付ける
+- 例外 `PENDING`: `fetch-redirect-counts.yml:fetch`・`fetch-youtube.yml:fetch`（PCR-03 で外す）。例外が今も形から外れていることも確かめる（直した後に一覧に残ると落ちる）
+- そのほか: 対象が読めているか（既知の5つが対象に入るか）、`update-live-channel.yml` の層1のコミットの段にトークンが無いこと、`fetch-gsc.yml` の job robots が依存・checkout を持たず fetch の出力を受けること
+- 結果:
+
+| ref | 結果 |
+|---|---|
+| origin/cloudflare（26f41230e の後の取り込み先、2087d55f7） | 5件のうち3件失敗・1件エラー。`fetch-gsc.yml:fetch`（checkout が資格情報を残す、robots の段がトークンを受け取る）、`update-live-channel.yml:update`（checkout が資格情報を残す、層2の段がトークンを受け取る）、層1のコミットの段が見つからない、job robots が無い |
+| work/1204-pcr（46140e5f7） | 5件のうち1件失敗: `update-live-channel.yml:update` の「層2 使われていない登録を調べる」（push・pull でない段がトークンを受け取る）。下の「判断が必要なこと」のとおり、まだ直していない |
+
+- `update-live-channel.yml` の push の段の前のコメントを「push に使うトークンはこの段にだけ渡す」に直した（PCR-01 のレビューの指摘。前は「トークンはこの段だけに渡す」）
+
+### 決定2のうち、update-live-channel.yml「層2 使われていない登録を調べる」: 止まった
+
+- `scripts/check_unused_names.py` は、1つの実行の中で (a) シート（`lib/sheets`、google-auth・requests を使う）と生成物を読んで使われていない登録を調べ、(b) `GITHUB_TOKEN` で #475 の bot のコメントの注記（前回の一覧）を読み（`previous_state()`）、(c) 前回と比べて知らせの節を作る（`unused_names.decide()`）
+- トークンを使う (b) は依存を要る (a) と同じ処理の中にあるので、スクリプトを変えずに「トークンを使う段を依存を入れない job に移す」ことはできない。`--no-issue`（前回を読まない）で動かすと前回なしとして毎日知らせる形になり、振る舞いが変わる
+- スクリプト（`scripts/check_unused_names.py`）を変えるのは、マージの条件5の差分の範囲の外 → 指示文の前提と実物の食い違いとして止まる（CLAUDE.md「Chat-Ref」）。選べる形は `## 報告` の「判断が必要なこと」に書いた
+- この1段が残るので、走査のテストは作業ブランチで1件落ちる。手動実行は2本とも「テスト」の段で落ちる見込みなので、行っていない。zizmor の比べも、直しが揃ってから行う
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 844ef82f）: https://github.com/retroeater/mj-logs/tree/main/guide/844ef82f
+ガイド文書（この版を写した時点の最新、mj 70cb1e08）: https://github.com/retroeater/mj-logs/tree/main/guide/70cb1e08
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/844ef82f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/70cb1e08/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f41230.md
