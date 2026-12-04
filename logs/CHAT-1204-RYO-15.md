@@ -99,6 +99,31 @@ pro/ のシートで、閉じる操作を文字の「閉じる」から ✕ の�
 - 直した後: テスト OK、`node --check` OK、`check_asset_limits.py` OK。r/ の作り直し（run 1082、c370c12f6c）: success、cd913d5c31 をコミット。着手時（23d193641f）と比べて `r/` の差は無く、`assets/ryoei/` の差は world.js（8行）と world.css（5行）の閉じるボタンだけ
 - 手元の確かめをやり直した: 動画の前面の右上に ✕（44×44px、`aria-label`・`title` とも「閉じる」、文字なし）、押すと閉じる、文字の「閉じる」のボタンは0件、CSP の違反・エラーなし
 
+### マージと本番の確かめ（手順2・3）
+
+- 最新の `origin/cloudflare` を取り込んだ（db6fbd136b、衝突なし）。push の直前の再 fetch で `cloudflare` が進んでいて `--is-ancestor` が偽だったので、push せずにもう一度取り込み（衝突なし）、テスト OK を確かめてから push した
+- `git push origin work/1204-ryo:cloudflare`: `d82b61453f..868c83bff8  work/1204-ryo -> cloudflare`
+- 868c83bff8 の check-run: Workers Builds（mj）success（notify・patrol は skipped）。生成スクリプトはこの指示の通しで変わらないので（足した `icons` の読み込みと `closeIcon` はレビューの後に外した）、再生成は走っていない
+- 本番（UA に mj-internal、`?v=` 付き。12:2x〜12:33 UTC）:
+  - `https://ryoei.pro/r/`: 200。`/assets/ryoei/world.js` に `const CLOSE_ICON`、`/assets/ryoei/world.css` に ✕ の中央寄せがある
+  - headless Chrome（Playwright、360px、SwiftShader）: 「入る」→ 屋外上映 → スクリーンに触れて動画の前面を開くと、右上に ✕（44×44px、`aria-label`・`title` とも「閉じる」、文字なし）。押すと前面が閉じた。文字が「閉じる」のボタンは0件。CSP の違反（securitypolicyviolation・Refused to）は0件、コンソールのエラーなし（外部への読み込みの失敗はこのセッションのプロキシによるもの）。画面は `docs/logs/CHAT-1204-RYO-15/prod-viewer-close.png`
+  - 1回目の確かめ（反映の直後）では ✕ の幅が 48px だった。`world.css` だけが古い版で返っていた（同じ URL を後で読むと新しい版。`cache-control: public, max-age=0, must-revalidate`）。2回目は 44px
+- #657 にマージした旨をコメントした（閉じない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1204-ryo（削除しない。マージ済みなので cleanup-branches.yml が消す）
+- ログ: https://github.com/retroeater/mj/blob/work/1204-ryo/docs/logs/CHAT-1204-RYO-15.md
+- 比較URL: https://github.com/retroeater/mj/compare/d82b61453f...868c83bff8
+- 確認用URL: https://ryoei.pro/r/（noindex・メニュー未掲載）
+- マージ: 済み（`d82b61453f..868c83bff8`）
+- issue: #657（着手中・マージのコメント。閉じない）
+- 判断が必要なこと: なし
+- 未確認の項目: なし（iPhone での見え方は平野さんの確かめ）
+- エラー: なし
+
+
 <!-- guide-links -->
 ---
 
