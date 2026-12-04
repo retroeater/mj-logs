@@ -65,6 +65,57 @@ pro/ の公開の前に入れると決めていた残りのうち、比較ペー
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。指示欄の末尾は指示文の最後の行と一致。PRP（3文字）は既存の識別子の続き
 - 作業ブランチ: work/1204-prp はマージ済み（origin/cloudflare の祖先）。ローカルを `git merge --ff-only origin/cloudflare` で 868c83bff へ
+- 着手コメント: #641（着手中のコメントは他セッションに無し。issue は open）
+- 0章ゲート: 触る予定のファイルを変える未マージの work/ ブランチは `origin/work/1115-rsc-autowrite`（2026-12-01、判断待ちの RSC-31）だけで、`scripts/check_unused_names.py`（`NAME_RESOLVERS` に3行）。F-26 はこのファイルの説明を足す所見なので、今回は触らずに「判断が必要なこと」へ回した（ほかの所見・比較ページ・カレンダーは重ならない）
+- 指示文と実物の食い違い: 指示文は所見を「F-1〜F-29」とするが、PRP-53 のログの所見の表は F-1〜F-39 まである。区分の規則で直すのは F-1〜F-29 の範囲だけにし、F-30〜F-39 は今の状態だけを下の表に書いた（直すかは「判断が必要なこと」）
+- 指示文の前提「個別ページ…の入口（VS のアイコン）」: 個別ページには比較ページの入口が無い（2026-12-04 の決定で外した。`test_entries` が確かめている）。トップの VS のアイコンの説明と読み上げの名前を「選手比較」にした（`COMPARE_TITLE` の1か所）
+- 手順1（6f6f78a32）
+  - 比較ページ: `COMPARE_TITLE` を「選手比較」（h1・`<title>`・パンくず・トップの VS のアイコンの title と aria-label）。表の見出しの「項目」は見えない文字に（`visually-hidden`。列の見出しの読み上げを保つ）。太字の強調（`.is-more`、`compareRows()` の `more`・`compareCell()` の score）を外し、値のリンクは `color: inherit`。「役職」の行と `compare.json` の `posts` を外した（個別ページの役職の行は変えていない）
+  - 所属・入会・段位の行き先: 生成が `compare.json` の各選手に `filters`（`face_chips()` のクエリから place・joined・rank だけ。`COMPARE_FILTERS`）を書き、`pro.js` の `compareHref()` が `/pro/?<クエリ>` を付ける。値の書き方の写しは増やしていない。入会期は全員にあるので、`compare.json` には全員が入る
+  - Google カレンダー: `ICS_GOOGLE_URL = "https://calendar.google.com/calendar/render?cid="` に `urllib.parse.quote(webcal, safe="")`。新しいタブ・文言・並びは同じ
+  - テスト: `test_filters_are_the_face_chip_queries`・`test_office_joined_rank_link_to_top_filter`・`test_rows_drop_empty_without_more_mark`・`test_link_is_plain_text_without_more_mark`・見出しの名前と「項目」・Google の URL（`test_sheet_with_and_without_plans`）。origin/cloudflare のコードに新しいテストを当てると 8件が落ちることを確かめた
+- 手順2（c5dd75571）: 所見の表（PRP-53 のログの所見の表。状態は今の作業ブランチ）
+
+  | # | 区分 | 状態 | 内容 |
+  |---|---|---|---|
+  | F-1 | 第1弾（残りの作業） | 直っている | PRP-68 で `_redirects` の pro の区画に `/pro/compare` の行（`RedirectsTest`） |
+  | F-2 | 第1弾（同上） | 直っている | PRP-68 で `regenerate.py` の pro_pages の出力に `_redirects` |
+  | F-3 | 第1弾（同上） | 直っている | 生成の上限の検査（`count_redirects`）と実物の `_redirects` の並びのテスト（`test_committed_file_has_no_static_line_after_dynamic`） |
+  | F-4 | 公開の段 | 直さない（区分） | |
+  | F-5 | 第1弾 | 直っている | `load_posts`・`load_books` が `FilteredSheetError` で止める |
+  | F-6 | 第1弾（残りの作業） | 直っている | PRP-68 で役職をシートの値のまま |
+  | F-7 | 第2弾（年表） | 直さない（区分） | |
+  | F-8 | 第1弾 | 今回直した | UID のハッシュに行き先を足し、`merge_plans()` でまったく同じ予定を1つに。テスト `test_uids_are_unique_and_text_is_escaped`・`test_merge_drops_identical_plans`（前のコードで落ちる） |
+  | F-9 | 第1弾 | 直っている | 表紙は https だけ |
+  | F-10 | 第1弾 | 直っている | 本人ごとに ISBN の集合で重複を見る |
+  | F-11 | 第1弾（残りの作業） | 直っている | `check_isbns()` が13桁の数字でない行を飛ばして警告 |
+  | F-12 | 第2弾（年表） | 直さない（区分） | |
+  | F-13 | 第1弾 | 今回直した | トップの検索欄から絞るときは件数の読み上げを `COUNT_DELAY`（1秒）遅らせ、打つたびに読ませない |
+  | F-14・F-15・F-16 | 公開の段 | 直さない（区分） | |
+  | F-17 | 第1弾 | 今回直した | 古い HTML のタブのボタンが動かないことを `簡略化:` で残した |
+  | F-18 | 第1弾 | 今回直した | トップの `writeUrl()` に `location.hash` |
+  | F-19 | 第1弾 | 今回直した | storage のイベントで `e.key === null`（別のタブの `localStorage.clear()`）も読み直す（トップ・☆） |
+  | F-20 | 第1弾 | 今回直した | 同姓同名がいない前提を `簡略化:` で残した（`addRecent()`） |
+  | F-21 | 第1弾 | 今回直した | コピーのたびに状態の文を一度空にしてから入れる（前は開いたときだけ空にしていた） |
+  | F-22 | 第1弾 | 今回直した | `ICS_TZID`・`ICS_OFFSET` |
+  | F-23 | 第1弾 | 直さない（理由） | 表紙は大きさの決まった箱（40×58px）の中にあり、読み込みでレイアウトはずれない。`<img>` に width・height を付けると `max-width`・`max-height` と合わせて縦横比の違う表紙が歪む（下の「判断が必要なこと」） |
+  | F-24 | 第1弾 | 今回直した（文書） | `docs/notes/pro-pages.md` に「slug が変わると旧 URL は 404」と一言。転送の表に .ics を載せるかは判断 |
+  | F-25 | 第1弾 | 今回直した | `read_saikyo_data()` を `functools.lru_cache(maxsize=1)` で1回の生成につき1度だけ読む（予定・「順位を見る」・年表の3か所。呼ぶ側は値を書き換えない）。止める・警告するの扱いは各呼び出しのまま |
+  | F-26 | 第1弾 | 直さない（0章ゲート） | 未マージの work/1115-rsc-autowrite が同じファイルを変えている（上の0章ゲート） |
+  | F-27 | 第1弾 | 今回直した | `test_pro_books.py`・`test_pro_compare.py` に tests の `sys.path`。直す前は `python3 -m unittest scripts/tests/test_pro_compare.py` が `No module named 'test_pro_favorites'` で落ちることを確かめた |
+  | F-28 | 第2弾（年表） | 直さない（区分） | |
+  | F-29 | 第1弾 | 今回直した（テスト） | 題の「,」「;」が実際のファイルで逃がされることを `CalendarTest` で（F-8 と同じテスト） |
+  | F-30 | 第1弾（文書） | 範囲外・直っていない | `docs/notes/pro-pages.md` の個別ページの面の並びに「年表」が無い |
+  | F-31・F-32 | 公開の段 | 範囲外 | |
+  | F-33 | 第1弾（決定で先に出す） | 範囲外・直っていない | `assets/top_ask.js` は公開中のトップが読むので、直すと公開中のページの動きが変わる |
+  | F-34 | 公開の段（9行は第1弾） | 範囲外・直っていない | `docs/notes/ask-worker.md` 9行の「ほか N名」 |
+  | F-35 | 第1弾 | 範囲外・直っていない | `fetch_rakuten_books.py` が前回の JSON を API の後に読む |
+  | F-36 | 第1弾 | 範囲外・直っていない | `FETCH_HEADERS` のコメントが「books.check_rows() が見る列」のまま |
+  | F-37・F-38 | 別のブランチ | 範囲外 | |
+  | F-39 | 第1弾（残りの作業） | 直っている | PRP-68 で転送の Worker の分岐を外した |
+
+  - テスト（手順1・2の後）: Python 2653件 OK。Node ask 243・pros-redirect 7・scheduler 47、失敗 0（AI 検索の player・redo の失敗は無し）
+- 記録: `docs/notes/pro-pages.md`（比較ページ・カレンダー・UID・F-24）、`docs/decisions/pros.md` に 2026-12-04（CHAT-1204-PRP-70）の節
 
 ## 報告
 
