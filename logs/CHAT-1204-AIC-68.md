@@ -51,6 +51,42 @@ CHAT-1204-AIC-67 の「判断が必要なこと」の2件に平野さんが答�
 
 ## 経過
 
+### 着手前の確認
+
+- 0章: このログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref のコミット: 無し（`git log --all --grep`）。AIC は既存の系列（AIC-67 まで）で、最初の指示ではない
+- 0章ゲート: 実装を含まない（issue とログ・docs/decisions だけ）ので対象外
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている
+- 作業ブランチ: ローカルに無く、origin/work/1204-aic（6772993d9）はマージ済み（`git merge-base --is-ancestor origin/work/1204-aic origin/cloudflare` が真）なので、`git checkout -b work/1204-aic origin/cloudflare`
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で、docs/decisions/operations.md・docs/logs/CHAT-1204-AIC-67.md を変えているものは無い
+- 着手コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7406932593
+
+### 1. 前提の確かめと検索
+
+issue の状態（REST、2026-12-04）: 前提と一致
+
+| issue | 状態 | ラベル |
+|---|---|---|
+| #564 | open | 分野: 自動化・分野: 整理・保守 |
+| #561 | closed（completed、2026-10-14） | 分野: 自動化・分野: インフラ |
+| #654 | open | なし |
+
+- #564 の 2026-10-15 のコメント（07:21 UTC、CHAT-1015-HOU-47）: 「提案: push で Worker の Node のテスト（`workers/*/test/*.test.mjs`）を回す」。CI で回すのは upsert-issue の部品のテストだけ、経緯（HOU-37・38 → MTK-08 → HOU-46）、入るまでは CLAUDE.md の行で受け手が回す、入れる場所・時機は WFL の系列で、と書かれている。前提と一致
+- #564 の着手中のコメント: 最後のものは CHAT-1201-WKP-21（12-01）で、どれも結果のコメントが続いている。同じ論点（Worker のテストの CI・ビルド失敗の通知）を進めている着手中は無い
+- 検索（`gh api search/issues`、`is:issue`、状態を問わず）: `check-build-failure`・`GITHUB_TOKEN`・`bot ビルド`・`Workers Builds`・`github-actions bot`・`ビルド 失敗 通知`。当たった issue のうち近いもの（#561・#622・#634・#170・#601・#565・#492・#668）の本文・コメントを `bot`・`GITHUB_TOKEN`・`起動しない`・`check_run` で grep した
+  - **open の issue に同じ論点（bot のコミットのビルド失敗で通知が出ない）は無い**
+  - #561（closed）に同じ論点の問いがある: 調査の結果（CHAT-1013-BLD-02）の要確認の点に「`GITHUB_TOKEN` で push したコミット（`chore: regenerate`）のビルドで起動するか」、`check_run` の制約として GitHub の文書の「To prevent recursive workflows, this event does not trigger workflows if the check run's check suite was created by GitHub Actions or if the check suite's head SHA is associated with GitHub Actions.」を引き、「対象外になるかは文書から決まらない。試して確かめる要あり」と書かれていた。閉じた理由は 2026-10-14 の平野さんの決定（CHAT-1014-BLD-05）で、手動実行で通知メールの到着を確かめ、「本物の失敗での通知は、次に起きたときに届くことで確かめる（待たずに閉じる）」。bot のコミットの件は確かめないまま閉じられていた
+  - #622（closed）は Claude の push のマージコミットの失敗、#634（closed）はプレビューの失敗の誤報を止める直しで、bot のコミットは扱っていない
+- 直近3セッションの数え（docs/notes/chat-routines.md「指示の種類ごとの確かめ」の起票の項。数え方は #565 の前例に合わせ、origin/cloudflare のトレーラ `Chat-Ref:` の識別子で分けた直近3つ〈AIC 自身を除く〉の最新の指示で、docs/・.github/・scripts/tests/ 以外の変更を見た）:
+
+| 指示 | docs/・.github/・scripts/tests/ 以外の変更 | ページ・内容の変更 |
+|---|---|---|
+| CHAT-1204-TRP-10 | なし（docs と scripts/tests/test_ask_data.py） | 0 |
+| CHAT-1204-PCR-05 | なし（docs と scripts/tests/test_push_credentials.py） | 0 |
+| CHAT-1204-PRP-59 | マージ（70cb1e085..fa2dd83ed）で PRP-56・58 の pro/ のページ・scripts/generate_pro_pages.py・fetch_rakuten_books.py などが入った | 1 |
+
+→ 3つのうち1つでページ・内容の変更があった
+
 ## 報告
 
 <!-- guide-links -->
