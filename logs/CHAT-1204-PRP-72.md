@@ -1,0 +1,87 @@
+# CHAT-1204-PRP-72
+
+- 着手日時: 2026-12-04
+- 対象issue: #641
+- ブランチ: work/1204-prp（マージ済みのローカルが origin/cloudflare と同じ。差なし）
+- 着手時HEAD: fcd2ce00d（= origin/cloudflare）
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：pro/ の個別ページの年表を見本1の形に直し、プレビューで止める Chat-Ref: CHAT-1204-PRP-72 マージ: 未承認（プレビューを平野さんが見て、年表を公開に乗せるかを決めてから、別の指示で） 貼る時機: いつでも（CHAT-1204-PRP-71 は完了・マージ済み） 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1204-prp の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。work/1204-prp を使う。リモートに無ければ origin/cloudflare から作る。リモートにあってマージ済み（`git merge-base --is-ancestor origin/work/1204-prp origin/cloudflare` が真）なら origin/cloudflare から作る（`checkout -B` は使わない。ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。マージ済みでなければ止まる。 作業ブランチの片付け: 作業ブランチは削除しない（プレビューを見るため。マージの後は cleanup-branches.yml が消す）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+pro/ の公開の前に入れると決めていた残りの最後、個別ページの年表を見本1の形に直す。平野さんがプレビューで何人か見て、年表を今回の公開に乗せるかを決める（2026-12-03 の決定）。pro/ は未公開のまま。
+決定（平野さん）
+
+* 年表は見本1の形で作ってみてから、公開するかを判断する（2026-12-03）
+* 見本1の形（2026-12-03）
+   * 昇級を全部拾う。降級は入れない（凡例からも外す）
+   * 初めての放送対局を足す
+   * 最強戦の節目（最強位・ファイナル進出）は残す
+   * 行の頭に色の丸（昇級＝緑、タイトル戦＝黄、放送＝青、入会など＝灰）、右端に大会の札
+   * 新しい順。最初に出すのは10行前後で、「もっと見る」は節目の残りだけを開く
+* 年の見出しは「2026年」ではなく「2026」と書く（2026-12-04）
+* PRP-53 の所見のうち年表に回した F-7・F-12・F-28 は、この作業で直す（2026-12-04）
+
+前提（チャット側。平野さんの決定ではない）
+
+* 今の年表の作り（`generate_pro_pages.py` の `title_milestones`・`saikyo_milestones`・`league_milestones`・`safe_milestones`・`load_milestones` など）と、見本1との違いを表にしてログに書いてから直す。見本1 の見本の HTML がリポジトリに無ければ、上の決定の文を正とする
+* 「節目」の決まり（何を拾い、最初の10行前後をどう選ぶか、同じ年に多いときの並び）は Code が案を作り、ログの「判断が必要なこと」に書く。仮の決まりで作ってプレビューを出してよい
+* F-7（年が `int()` できない行は飛ばして警告）・F-12（`league_order[1]` の直書きをやめる）・F-28（`load_milestones` の期の解析・results の読み合わせのテスト）は、PRP-53 のログの所見の表の「直しの案」のとおり
+* 確認用に、年表の行の多い人・少ない人・女流・最強戦の節目のある人・タイトル戦のある人など、性質の違う選手を5〜8人選び、slug と選んだ理由をログに表で書く（プレビューの URL はログ・issue に書かない）
+* 記録: `docs/notes/pro-pages.md` に年表の決まりを書く。`docs/decisions/pros.md` には決定の文だけを足す（マージの指示で仕上げる）。#641 に着手と完了をコメントする
+
+手順
+
+1. 違いの表と節目の決まりの案を作り、年表を見本1の形に直す。F-7・F-12・F-28 を直す。テストを直す・足す
+2. テストを全部回す（AI 検索の player・redo などのテストが、鳳凰戦の第43期後期・WRC-R の第8期の成績が入ったことで落ちた場合は、落ちたテストの名前をログに書いて止まる）。作業ブランチの ref で pro/ を作り直し（`regenerate-page.yml`、target_page `pro_pages`）、公開中のページの生成物が変わらないことを確かめる。選んだ選手のうち2人の個別ページを 390px の明るい配色・暗い配色で撮り、`docs/logs/CHAT-1204-PRP-72/` に置く
+3. 作業ブランチの最新の中身のあるコミットの `Workers Builds: mj` が success になったら、マージせずに止まって報告する
+
+止まる条件
+
+* 上の手順2 のテストの止まる条件
+* 公開中のページの生成物に差が出た
+* 作業ブランチの `Workers Builds: mj` が failure（原因の見込みを報告して止まる）
+* 外のサイト・API に触れるワークフローの一時的な接続の失敗は、失敗したジョブだけを1回再実行して success なら止まらない
+* 待機は、同じセッションで合計45分まで延長してよい
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（状態は「判断待ち」）。「判断が必要なこと」に節目の決まりの案と、年表を公開に乗せるかを書く
+* マージはしない
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1204-PRP-72.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。指示欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: work/1204-prp はマージ済みで、ローカルは origin/cloudflare と同じ（fcd2ce00d）
+
+## 報告
+
+- 状態: 中断（作業中）
+- ブランチ: work/1204-prp
+- ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-72.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
+- 確認用URL: なし
+- マージ: 未
+- issue: #641
+- 判断が必要なこと: 作業中
+- 未確認の項目: 作業中
+- エラー: なし
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 5d58ee66）: https://github.com/retroeater/mj-logs/tree/main/guide/5d58ee66
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/23d19364.md
