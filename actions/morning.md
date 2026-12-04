@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 00:30 JST（見た範囲: 2026-12-03 22:30 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-05 04:02 JST（見た範囲: 2026-12-04 02:02 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -11,6 +11,7 @@
 - 2026-12-04 13:34 check-build-failure.yml failure（check_run・cloudflare）ジョブ「notify」 https://github.com/retroeater/mj/actions/runs/47267587051
 - 2026-12-04 18:40 regenerate-page.yml cancelled（workflow_dispatch・work/1204-prp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47308788278
 - 2026-12-04 18:41 regenerate-page.yml failure（workflow_dispatch・work/1204-prp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47308846367
+- 2026-12-05 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/47403704907
 
 ## 2. 予約実行の未実行（予定から3時間以内は「遅れの可能性」。3時間を超えて始まった実行は「遅れて実行」）
 
@@ -18,7 +19,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-04 00:21 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 7分03秒（直近20回の中央値 1分58秒） https://github.com/retroeater/mj/actions/runs/47137594278
+なし
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
@@ -40,6 +41,17 @@
   > 2026年12月3日、不正アプリのインストールへ誘導するフィッシングメールの報告を受けているとして、フィッシング対策協議会が注意喚起をしています。ご確認ください。
   > https://t.co/QKEWK3drDC
   - リンク: https://www.antiphishing.jp/
+- 2026-12-04 10:53 JST https://x.com/cyber_forecast/status/2128668990436417966
+  > 【更新情報】
+  > 米国時間2026年12月3日、Microsoft Edgeの更新プログラムが公開されました。
+  > 本件更新（158.0.4370.61）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
+  > https://t.co/rnSFlgax8X
+  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
+- 2026-12-04 10:53 JST https://x.com/cyber_forecast/status/2128669043892916706
+  > 【注意喚起】
+  > 2026年12月2日、スマホのアカウント（Appleアカウント、Googleアカウント等）を狙ったフィッシングサイトを確認しているとして、JC3（日本サイバー犯罪対策センター）が注意喚起しています。ご確認ください。
+  > https://t.co/SsJHaX5Yre
+  - リンク: https://www.jc3.or.jp/threats/topics/article-723.html
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
