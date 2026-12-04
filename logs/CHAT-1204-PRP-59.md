@@ -47,29 +47,36 @@ CHAT-1204-PRP-58 で仕上げた書籍の面の直し（「表示」N の行を�
 - 取り込み: origin/cloudflare（70cb1e085）が2件進んでいた（TRP のログ・AI 検索のデータの作り直し）。merge で衝突なし（70cf86b70）。コードは変えていない
 - テスト（取り込み後）: Python 2,605 件 OK。Node は pros-redirect 8・scheduler 47 が pass、ask は 243 件中 1 件 fail。落ちたのは `workers/ask/test/week3.test.mjs:111`（「データに無い期: 5大会とも最新の期はデータから取り…」）だけで、決定のとおり置いたまま進めた
 - `docs/logs/CHAT-1204-PRP-58.md` の状態に「 / 続き: CHAT-1204-PRP-59」を足した
+- マージ: push 直前に再 fetch し、origin/cloudflare（70cb1e085）が HEAD の祖先であることを確かめて `git push origin work/1204-prp:cloudflare`（70cb1e085..fa2dd83ed、fast-forward）
+- マージの push で動いた `regenerate-page.yml`（run 47261467358）は success。「書籍」シート 110行（「表示」が N の行 2）、登録名の値 114（「別名」で直した値 0・当たらない値 0）、書籍の面のある在籍者 35名（PRP-58 と同じ）。cloudflare の先頭の pro/ でも書籍の面のある個別ページは 35。`サイトマップの lastmod の同期`も success。fa2dd83ed・生成のコミット fa882bacb とも Workers Builds: mj が success（fa2dd83ed では mj-ask も success）。本番の `/pro/` の noindex は1つのまま
+- 生成のコミット fa882bacb の中身: `sitemap-live.xml`・`sitemap-pages.xml`・`sitemap-title.xml`・`sitemap-wayhome.xml` の lastmod 405件が 2026-12-03 に変わっただけ（ページ・pro/・data/ の差なし。pro/ は作業ブランチで生成済みのため変わらない）。日付は各ページの git の最終コミット（`index.html` は 36fea8612、`ouka/players/index.html` は fb717b80f。どちらも CHAT-1203-PRP-54 のコミットで、PRP-55 のマージで cloudflare に入ったもの）から `update_sitemap_lastmod.py --from-git` が導いた値で、PRP-55 で平野さんが受け入れた「中身の変わらない約420ページの lastmod がマージの日付になる」の分が、この作り直しで出たもの。公開中のページの生成物の差（止まる条件）ではないと判断した
+- AIC への伝言（チャット側から渡す）: `workers/ask/test/week3.test.mjs:111` が cloudflare で落ちている（WRC-R の最新の期をテストは 7 と固定で期待、`workers/ask/data-wrcr.json` から取ると 8。12/3 の作り直し e7410ae9d の後から）。平野さんの決定でこのマージでは直していない。テストを直すか、データの最新の期の取り方を見てほしい
+- docs/decisions/pros.md に「2026-12-04（CHAT-1204-PRP-59）」の節を足した
 
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1204-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-59.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-PRP-59.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: 本番（https://ryoei.pro ）。pro/ は未公開のまま（noindex 1つ）
+- マージ: 済（fast-forward。cloudflare 70cb1e085..fa2dd83ed、マージのコミットなし。直後の生成 fa882bacb）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 12/7（月）の週次の all で、楽天の取り直し（`fetch_rakuten_books.py`）が「表示」の列を読み、「表示」が N の行を照会せず、13桁の数字でない ISBN13 の行を飛ばして警告するか（regenerate-page.yml の「楽天の書影を取得」のログで見る）
+  - `workers/ask/test/week3.test.mjs:111` の失敗は残っている（AIC への伝言は `## 経過`）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fa2dd83e）: https://github.com/retroeater/mj-logs/tree/main/guide/fa2dd83e
+ガイド文書（この版を写した時点の最新、mj 9cd912e8）: https://github.com/retroeater/mj-logs/tree/main/guide/9cd912e8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f41230.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd912e8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd912e8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd912e8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd912e8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd912e8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd912e8/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md

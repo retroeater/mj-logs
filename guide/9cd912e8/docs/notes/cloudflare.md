@@ -554,7 +554,7 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 （遅行の指標なので「出ていない」を付ける根拠にしない）。もとの #113（2026-09-11）の「付けない」は、`?name=` で選手を選ぶページの
 検索流入を正規化で失わないための判断で、新しい基準の「付けない」側に引き継いでいる。
 
-- **付けないページ:** トップ階層（`jpml_pros.html` など。`?name=` などの着地がある。PRO 系列の作業に任せる）・各大会と saikyo/ の
+- **付けないページ:** トップ階層（`jpml_pros.html` など。`?name=` などの着地がある。`jpml_pros.html` は pro/ の公開で Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#641・`docs/notes/pros-redirect-worker.md`）・各大会と saikyo/ の
   個人成績 `players/`（`?name=` で選手を選ぶ。#638。選手個別ページ pro/〈#219〉と `?name=` からの 301 ができるまでの暫定）・
   `saikyo/vs/`（`?name=A,B` で選手の組を選ぶ）・`title/` の入口（旧 `jpml_titles.html?name=` が 301 で着き、選手の検索結果になる。
   #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`pro/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）
@@ -653,6 +653,7 @@ Workers & Pages → `mj` → Settings → Builds:
   からは検証できないため申告の記録として残す）
 
 - **2つ目の Worker `mj-scheduler`**（#504）: 予約実行を起動する Worker。コードは `workers/scheduler/`（`.assetsignore` で配信から外す）。2026-10-05 の夜に、同じリポジトリを Path `/workers/scheduler` で Workers Builds につないだ。check-run は「Workers Builds: mj-scheduler」。設定値（申告値）と watch paths の未確認の点は `docs/notes/scheduler-worker.md`
+- **`jpml_pros.html` の 301 の Worker `mj-pros-redirect`**（#641）: ルート `ryoei.pro/jpml_pros.html*` だけで動く別の Worker（mj-ask の `ryoei.pro/api/*` と同じ形）。コードは `workers/pros-redirect/`。サイトの `mj` に `main` を足すと静的アセットに当たらない要求すべてで Worker が動くため、別にした（#641 の 2026-11-01 の調べ）。Workers Builds のプロジェクトは pro/ の公開のマージの後に平野さんが作る（`docs/notes/pros-redirect-worker.md`「P1」）
 - Cron Triggers: `mj` は静的アセットだけなので持てない（画面の表示「Triggers cannot be added to a Worker that only has static assets.」）。アカウントの Cron Triggers は `mj-scheduler`・`mj-ask` の2本（Workers Paid で 250 本まで。2026-10-21 までの Free は5本）
 
 ### Chrome からダッシュボードの API を読む（#304 の (9) の照合）

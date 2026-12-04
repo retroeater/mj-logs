@@ -2,7 +2,7 @@
 
 ## 結論
 
-`sitemap-pages.xml` / `sitemap-wayhome.xml` / `sitemap-saikyo.xml`（#319）/ `sitemap-title.xml`（#222。末尾が `/` の URL は `index.html` に対応させる）の lastmod は、生成・非生成を区別せず
+`sitemap-pages.xml` / `sitemap-wayhome.xml` / `sitemap-saikyo.xml`（#319）/ `sitemap-title.xml`（#222。末尾が `/` の URL は `index.html` に対応させる）/ `sitemap-mtsuku.xml` / `sitemap-exam.xml` / `sitemap-live.xml`（#362）の lastmod は、生成・非生成を区別せず
 **各ページの git 最終コミット日（JST）** とする。導出は
 `scripts/update_sitemap_lastmod.py --from-git`。sitemap を手で書き換えないこと。
 
