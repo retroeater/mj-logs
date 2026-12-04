@@ -51,15 +51,87 @@ CHAT-1204-AIC-63 の「判断が必要なこと」の2つを直す。どちら�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし。#654 は open。着手コメント: https://github.com/retroeater/mj/issues/654#issuecomment-7404561924
+- work/1204-aic は origin/cloudflare に入っていた（03128b7e5）。`git merge --ff-only origin/cloudflare` で同じ位置
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`、13本）: `workers/ask/` と `scripts/generate_ask_data.py` を変えたものは無い
+
+### 前提との食い違い（止まらずに記録）
+
+- 指示文の前提は「公開のブランチ（work/1101-prp-pub）に名簿の拡大（PRP-45）が入っていて、公開のマージで名字の当たりが増える」。実物: work/1101-prp-pub（1d99c8686）は既に origin/cloudflare の祖先（work/1203-prp-s1 経由で入った）。公開の段は 36fea8612（CHAT-1203-PRP-54「公開の日はこのコミットを revert する」）で cloudflare の形に戻されており、ask の在籍者の名簿（`data-schedule.json` の members と src の引き方）もその中（R-11）。公開は「ブランチのマージ」でなく「36fea8612 の revert」で入る
+- 名簿の拡大の形: 在籍者の全員（`pro/search.json`、1098人）を `data-schedule.json` の members に入れ、どの大会でも答えられない名前を members で引く。members は書かれた名前の完全一致でだけ引く（a84986e11）ので、名字・名前の一部の当たりは5大会の名簿（players・people・決勝の順位）のまま
+- 指示の決定（置き換え）は前提に依らず成り立つので進めた。「公開のブランチの名簿を取り込んだ写し」は、36fea8612 を revert した作業ツリー（scratchpad。ask 以外のファイルで衝突するが、ask の src・test・`generate_ask_data_schedule.py` はきれいに当たる）に、`pro/search.json` から作った members を入れたものにした
+
+### 手順1: 洗い出し
+
+方法: `workers/ask/test/` の名前の引数・問いの文字列のうち、どの大会でも完全一致・別名でなく、名前の一部として当たるもの（scratchpad の partial2.mjs）を洗い、さらに名簿に同じ名字の人を足した写しで今のテストを回して、落ちる所を拾った。
+
+足した人: 中田・hiro（HIRO）・寿人・寿・菅原・永井・本田・黒田・瀬戸・堀・松澤・和久津・鮎川・佐々木・山田・二階堂・森山・滝沢・庄田・萩原 の20語それぞれに「<語>試験」を、5大会の people に（写しA）、people と最新の期の成績の行1つに（写しB）。
+
+| ファイル:行（変更前） | 問い | 当たる人数（今） | 確かめている中身 | 写しA | 写しB | 置き換え |
+|---|---|---|---|---|---|---|
+| ask.test.mjs:144〜155 | 本田・瀬戸・堀・松澤（鳳凰戦） | 2・2・11・2 | 候補の答え（頭から一致・在籍が先、退会と途中に含む人は後） | 落ちる | 落ちる | tiny（候補の人に絞る。堀は退会の堀口精一・途中に含む宮堀哲也も残す） |
+| cross.test.mjs:86 | 菅原（女流桜花） | 2 | 候補の答え（「2人います: 菅原千瑛、菅原夏実」） | 落ちる | 落ちる | tiny |
+| cross.test.mjs:95 | 永井・本田（WRC）・黒田（WRC-R） | 各1（鳳凰戦は各2） | 大会の中で1人に決まれば読み方を冒頭に | 落ちる | 落ちる | tiny（鳳凰戦の同じ名字の人も残す） |
+| cross.test.mjs:109 | 佐々木寿人（WRC の欄） | — | 決勝だけの答えと、ほかの大会の案内 | 通る | 通る | frozen（AIC-63 の判断待ち。WRC の予選の行で落ちる） |
+| cross.test.mjs:124・155 | 寿人（WRC の欄） | 1（鳳凰戦は2） | ほかの大会は本人の記録だけを添える／決勝だけの人数 | 落ちる | 落ちる | tiny（佐々木寿人・石津寿人）。人数の段は AIC-63 で frozen |
+| cross.test.mjs:160 | 寿人・二階堂・滝沢・庄田（案内） | 1〜2 | 案内の大会と名前 | 通る | 落ちる | tiny |
+| cross.test.mjs:181 | 森山（案内） | 1 | 最強戦への案内 | 通る | 落ちる | tiny |
+| player.test.mjs:55〜61・134 | hiro・中田 | 1・1 | 略称で1人に決まった答えの冒頭／内部の言葉の作り直し | 落ちる | 落ちる | tiny。「中田」が2人に当たる（作りの人 中田一郎）候補の答えを1本足した |
+| redo.test.mjs:57 | 中田 | 1 | 作り直しても残れば最初の文だけ | 落ちる | 落ちる | tiny |
+| retry.test.mjs:94 | 鮎川 | 1 | 1つの大会でも作り直す | 落ちる | 落ちる | tiny |
+| week3.test.mjs:122 | 和久津（女流桜花） | 1 | データに無い期の文と読み方 | 落ちる | 落ちる | tiny |
+| all.test.mjs:189 | 佐々木寿人（WRC）・寿（最強戦） | 寿は4 | 2大会の作り直しの回数 | 通る | 通る | frozen（AIC-63 の判断待ち） |
+| values.test.mjs:45・81 | 佐々木寿人（横断） | — | カード・出典・時点 | 通る | 通る | frozen（AIC-63 の判断待ち） |
+| values.test.mjs:93 | 寿（候補） | 8 | 候補の答えでカードを足さない | 通る | 通る | 変えない（複数に当たればよく、増えても変わらない） |
+| ask.test.mjs:158 | 佐々木（候補の10人まで） | 5 | 10人で切る形 | 通る | 通る | 変えない（人数に依らない書き方） |
+| schedule.test.mjs:216・219 | 白鳥 翔・佐々木 | — | 予定の選手名の扱い | 通る | 通る | 変えない |
+| page.test・surname.test・query.test | ローマ字・原・山田など | — | 名前の当て方の単位の検査 | 通る | 通る | 変えない（作りの名簿〈tiny〉か、作りの人を足した写しを既に使う） |
+
+- 変更前のテストの結果: 実データ 243 pass。写しA 231 pass・12 fail、写しB 225 pass・18 fail（B のうち4件は写しの作りによる: count.test の個人成績のページ・jwrc.test と wrcr.test の最新の期の人数〈終わった期に行を足した〉・cross.test の TAKUYA〈最強戦の totals の無い行を足した〉）
+- 公開の写し（36fea8612 の revert と members 1098人）: 変更前のテストで 257 pass・0 fail（members.test の14件を含む）
+- 本番の答えが変わるか（止まる条件）: 上の20語を、横断と WRC の欄で、今の形と公開の写しの形で引いた（1回目は player(name) を返す作りの Claude。scratchpad の cmp.mjs）。40問とも status・答えの文・カードが同じ。止まる条件に当たらない
+
+### 手順2: 置き換え（82bda7357）
+
+- frozen.mjs に `rosterOf(d, names, extra)`（成績の行・在籍・別名・決勝の順位の名前を names に絞り、extra を在籍に足す）と、5大会をそろって絞る `roster(sets, names, extra)` を足した
+- 佐々木寿人の WRC 決勝だけの5か所は frozen（WRC は第19期で切るので、予選の行が入っても変わらない）。名簿にいない決勝だけの選手は使わなかった: 3大会（鳳凰戦・WRC の決勝だけ・最強戦）に記録のある人は佐々木寿人だけで、ほかの選手にすると「ほかに記録があるのは…」の大会の数が変わり、確かめる中身が変わるため
+- 「1人に当たる」は hiro・中田・永井・本田・黒田・寿人・鮎川・和久津、「複数に当たる」は本田・瀬戸・堀・松澤・菅原と、新しく足した「中田」（作りの人 中田一郎）で確かめる
+- AIC-63 の取りこぼし（同じファイルで見つけた）: player.test の内田みこの最強戦（出場数4回で「期の数」に当たる確かめ）2か所が実データのままだったので frozen にした
+- 検査の数:
+
+| ファイル | test 前→後 | assert 前→後 |
+|---|---|---|
+| all.test.mjs | 11→11 | 63→63 |
+| ask.test.mjs | 26→26 | 119→119 |
+| cross.test.mjs | 17→17 | 74→74 |
+| player.test.mjs | 9→9 | 58→59（「中田」が2人に当たる候補の答え） |
+| redo.test.mjs | 3→3 | 13→13 |
+| retry.test.mjs | 6→6 | 19→19 |
+| values.test.mjs | 6→6 | 24→24 |
+| week3.test.mjs | 11→11 | 40→40 |
+
+（`test(` の数は文字列の中の出現も数えた値）
+
+- テスト: `node --test 'workers/ask/test/*.test.mjs'` 243 pass・0 fail。`python3 -m unittest discover -s scripts/tests` OK
+- 写しA 243 pass・0 fail。写しB 239 pass・4 fail（上の写しの作りによる4件だけ）
+- 公開の写しに新しいテストを入れて 257 pass・0 fail。公開の写しに写しBの人を足しても 257 pass
+- データを進めた写し（AIC-63 の A・B、佐々木寿人に WRC 第20期の予選の行を足したもの）: 241 pass・2 fail（count.test の個人成績のページとの一致。写しの作り）。AIC-63 で落ちた5件は通る
+- `workers/ask/src/`・`workers/ask/data*.json` は変えていない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 03128b7e）: https://github.com/retroeater/mj-logs/tree/main/guide/03128b7e
+ガイド文書（この版を写した時点の最新、mj 51ce0bad）: https://github.com/retroeater/mj-logs/tree/main/guide/51ce0bad
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/03128b7e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
