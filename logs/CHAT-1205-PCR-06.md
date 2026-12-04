@@ -63,15 +63,62 @@ Chat-Ref: CHAT-1205-PCR-06
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: 無し。`PCR` は PCR-01〜05 の続き。#668 は open（ラベル「分野: セキュリティ」）、他セッションの着手中コメントは無し。着手中のコメントを書いた
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: `origin/work/1205-pcr` もローカルも無かったので `git checkout -b work/1205-pcr origin/cloudflare`（6c393be02）。ログ先行 push: 5c4ed8135
+
+### 1. 確かめ
+
+- `commit-push` は composite action で、checkout の入力を持たない（前提のとおり）。`git grep` で使う所は4本:
+
+  | ワークフロー:job | checkout（直す前） | 依存のインストール | push の段 | 書き込みの権限 |
+  |---|---|---|---|---|
+  | check-image-links.yml:gone_list | `ref` だけ（資格情報を残す） | なし | 置き換えの一覧をコミット・push（`retry: rebase`） | contents: write |
+  | cleanup-logs.yml:cleanup | `ref`・`fetch-depth: 0`（残す） | なし（setup-python は `packages:` なし） | 削除をコミット・push（`message-file`・`retry: rebase`、dry-run なら飛ばす） | contents: write・issues: write |
+  | fetch-redirect-counts.yml:fetch | 入力なし（残す） | setup-python `packages: requests`・`test: 'true'` | コミットしてpush（`body`・`retry: rebase`、apply のときだけ） | contents: write・issues: write |
+  | fetch-youtube.yml:fetch | `ref`（残す） | setup-python `packages: google-auth requests` | 変更をコミット・push（`retry: rebase`、毎回） | contents: write |
+
+  直す前の部品は、checkout が `.git/config` に残したヘッダで `git push`・`git pull --rebase` する（PATH の git を呼ぶ）
+- `regenerate-saikyo.yml:abema`: job の権限 `contents: read`・`issues: write`。checkout は `persist-credentials: false`。`pip install google-auth requests` の後、段「ABEMA の新しい回を確かめる」の env に `GH_TOKEN: ${{ github.token }}` があり、同じ段で依存を入れた `python3 scripts/update_abema_book.py --detect` を動かしてから `gh issue comment 572` を呼ぶ
+- 走査のテストを origin/cloudflare（6c393be02）で回すと OK。例外の3つの `problems()` は PCR-05 のログのとおり（fetch-redirect-counts・fetch-youtube: checkout が資格情報を残す・checkout の資格情報で push する部品を使う。abema: push・pull でない段がトークンを受け取る）
+- 未マージの work/ ブランチとの重なり（同じファイルの別の箇所。止まらない）:
+  - `work/1203-prp-yt`: `fetch-youtube.yml` の `fetch_channels` の env（`YOUTUBE_API_KEY: invalid`）と regenerate の `target_page`。確かめ用のブランチで「公開のブランチに入れない」と書いてある。この指示で変えるのは checkout と commit-push の段
+  - `work/1115-rsc-autowrite`: `run-daily.yml` の saikyo の needs・sokuho の権限。この指示では run-daily を変えない
+  - `work/1103-ryo5`: `docs/notes/github-actions.md` の fetch-x-posts の行。この指示で変えるのは `commit-push` の項と `actions/checkout` の項
+- 呼ぶ側の権限: run-daily の `saikyo`（contents: write・issues: write）は abema_notice の `issues: write` を含む。`images`・run-weekly の `logs`・`youtube`・run-monthly の `redirects` は push に要る `contents: write` を持つ。呼ぶ側は変えない
+
+### 2. 直す（4381a39b8・f51922f45）
+
+- `commit-push`: 入力 `token` を足した。段の最初で git を絶対パスの関数にし、push・pull の時だけ `token` を `AUTHORIZATION: basic` のヘッダで渡す（`::add-mask::`）。token が空なら push の前に失敗にする（差分が無い日は従来どおり何もしない）。ほかの入力・出力・コミットの仕方・push 先は変えていない
+- 使う4本: checkout に `persist-credentials: false`、commit-push に `token: ${{ github.token }}`
+- abema: job の権限を `contents: read` だけにし、段から `GH_TOKEN` を外した。予約の起動で本文があれば、本文を base64 で job の出力 `notice` に出す。依存を入れない job `abema_notice`（`issues: write` だけ、checkout なし、`!cancelled() && needs.abema.outputs.notice != ''`）が #572 にコメントする（今までと同じく、【2】の作り直しが失敗した日も確かめの段が知らせを出していれば書く）
+- 走査のテスト: `PENDING` を消した（例外0）。commit-push の段は部品の中で確かめるので、呼ぶ側の段はトークンの確かめから外し、別のテストで「部品の中が手本の形」「使う job はすべて checkout が資格情報を残さず、token を渡す」「abema_notice の形と、abema が issue を書かない」を見る。docstring の参照を PCR-06 の節にした
+- docs: `docs/notes/github-actions.md` の `commit-push` の項（入力 `token`）と `actions/checkout` の項（手本に `commit-push`・`abema_notice`、例外なし）。`docs/decisions/security.md` に 2026-12-05 の節（決定・PCR-07 に回したもの）。PCR-07 の一覧には、指示の列挙に無い `fetch-redirect-counts.yml:fetch` の #568 へのコメント（`upsert-issue`、依存を入れて `issues: write` を持つ job の中）も足した（PCR-04 の9つの job は例外だった本を除いて数えていたため）
+
+### 3. 確かめ
+
+- 走査のテスト（作業ブランチのテストを origin/cloudflare 6c393be02 に当てた）: 10 failures・1 error。例外だった3つで落ちる（fetch-redirect-counts:fetch・fetch-youtube:fetch は checkout が資格情報を残す、abema は push・pull でない段がトークンを受け取る）。ほかに commit-push の部品（git を絶対パスの関数にしていない）・使う4本（checkout が資格情報を残す）・abema_notice が無い。作業ブランチは10件 OK、例外なし
+- 手動実行（作業ブランチ f51922f45、書き込まない形。スプレッドシートを読み書きする実行が無いことを見てから起動）: 下の報告の表。どれも commit-push の段は飛ばす（書かない形のため）。`fetch-youtube.yml` は書き込まない入力を持たない（毎回、作業ブランチへ push し、全ページを作り直して帰り道の知らせを書く）ので、手動実行せず bare で代えた
+- bare の4通り（scratchpad の pushtest/commit_push.py。origin/cloudflare の部品と作業ブランチの部品を、4本の呼ぶ側の with と checkout の形で動かす）: どちらも出力 `committed`・`sha`、リモートのコミット（件名・本文）・先行したリモートの取り込みが同じ。横取り（PATH の先頭の偽の git・base64・cat・printf・date・python3 と .git/hooks）は、直す前は git add・commit・push と hook がすべて `.git/config` のトークンを見た。直した後は偽の道具も hook も一度も呼ばれない
+- abema の受け渡し（scratchpad の robots/abema.py。偽の python3・date・gh）: 予約の起動で新しい回あり・なし、手動実行で新しい回ありの3通りで、#572 に書くかどうかと本文は直す前と同じ。直す前は依存を入れた python3 から環境変数のトークンが見えた。直した後は見えない
+- zizmor（security-check の job のログ「N findings (M suppressed, …)」の N−M）: origin/cloudflare 84、作業ブランチ 80（medium 6 → 2）
+- origin/cloudflare（f18d1dbe0）を取り込んだ（4fa3a3ada、衝突なし）。入ったのは pro/ の書籍の行（`scripts/generate_pro_pages.py`・テスト・pro/ の生成物・docs）で、`.github/` は変わっていない。手動実行は regenerate を動かしていないので使い回す
+- テスト（4fa3a3ada）: Python 2673件 OK、node ask 257・pros-redirect 7・scheduler 47 pass、upsert-issue 18 pass
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5a71b1e0）: https://github.com/retroeater/mj-logs/tree/main/guide/5a71b1e0
+ガイド文書（この版を写した時点の最新、mj 1f9aa771）: https://github.com/retroeater/mj-logs/tree/main/guide/1f9aa771
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a71b1e0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
