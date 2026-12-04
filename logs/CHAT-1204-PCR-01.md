@@ -87,6 +87,39 @@ Chat-Ref: CHAT-1204-PCR-01
 - `update-live-channel.yml` の job `regenerate`（`regenerate-page.yml` を呼ぶ、直し済み）と `yotei`（`sync-yotei.yml`、contents: read）は対象外。job `update` のほかの段（`actions/github-script`・`upsert-issue`・`check_unused_names.py`）は API でトークンを使い、`.git/config` の資格情報は使わない
 - 見つけた記述の古さ（範囲外。直さない）: `docs/notes/github-actions.md` の一覧の `fetch-gsc.yml`・`fetch-redirect-counts.yml` の行に「保険の予約実行（毎月1日06:00／06:30 JST）」が残るが、631715f9f（2026-12-01）で2本の schedule は外れている
 
+### 手順2: 直す
+
+- 選んだ形: 手本（`regenerate-page.yml`）と同じ。checkout に `persist-credentials: false`、push・pull だけ `git()`（`/usr/bin/git -c core.hooksPath=/dev/null -c core.fsmonitor=false`）に `http.https://github.com/.extraheader` を付けて渡す（`/usr/bin/base64 -w0`、`::add-mask::`）。依存を入れない別の job で push する形（`gone_list`）は、`update-live-channel.yml` の層1のコミットを同じ job の後の段（書き写し・層2・層3）と後続の job（`regenerate`・`yotei`）が前提にしており、job を分けると成果物の受け渡しと needs の組み替えが要るため採らなかった
+  - abde4039f: 2本の checkout と push の段
+  - 176bd989c: `update-live-channel.yml` は、確かめ・コミットの段が `cat`・`wc`・`awk`・`tee`・`git diff` を PATH から呼ぶ。同じ段に `GH_TOKEN` を置くと、PATH の先頭に置かれたものから環境変数で見える（下の bare の確かめの1回目で、`git diff --numstat` が関数の定義より前に PATH の git で呼ばれることで分かった）。push・pull を別の段「層1 をpush」に分け（前の段 `id: layer1` が、コミットしたときだけ出力 `push=true`）、トークンはその段だけに渡した。後続の段の `if` は既定の success() を含むので、push の失敗で後続が止まるのは今までと同じ
+  - `fetch-gsc.yml` の push の段は、関数の定義より前に PATH のコマンドを呼ばないので1段のまま（手本と同じ）
+- docs: 25ae99d83（`docs/notes/github-actions.md` の `actions/checkout` の行に2本を足した。`docs/decisions/security.md` に 2026-12-03・12-04 の決定）
+- テスト（作業ブランチ 176bd989c）:
+  - `python3 -m unittest discover -s scripts/tests`: 2595件 OK
+  - `node --test 'workers/<名前>/test/*.test.mjs'`: pros-redirect 8件・scheduler 47件 成功、**ask 243件のうち1件失敗**（week3.test.mjs:111「データに無い期: 5大会とも最新の期は…」。WRC-R の最新の期が期待 7 に対し実際 8）
+  - 同じ失敗は origin/cloudflare（26f41230e）でも出る。e7410ae9d^ では成功、e7410ae9d（2026-12-03 19:11 UTC の `chore: regenerate workers/ask/data*.json …`）で失敗 → WRC-R の第8期がデータに入ったことによる、今回の変更と無関係な失敗。未マージの work/ ブランチで `week3.test.mjs` を変えているものは無い
+
+### 手順3: push の段の確かめ（手元の bare リポジトリ）
+
+- スクリプト: scratchpad の `pushtest/harness.py`（コミットしない）。各ワークフローの YAML から push の段の `run` を取り出し、GitHub と同じ `bash --noprofile --norc -eo pipefail` で、bare の origin の clone の上で動かす。checkout が資格情報を残す版（`persist-credentials` の指定なし）は、actions/checkout と同じ `http.https://github.com/.extraheader` を `.git/config` に置いてから動かす
+- 横取り: PATH の先頭に `git`・`base64`・`cat`・`wc`・`awk`・`tee` の偽物（呼ばれたことと、環境変数 `GH_TOKEN`・`.git/config` のヘッダが見えたかを記録して本物を呼ぶ）、`.git/hooks` に `pre-commit`・`pre-push`・`post-commit`・`reference-transaction`
+- 結果（修正前 = origin/cloudflare 26f41230e、修正後 = 176bd989c）:
+
+| ワークフロー | 場合 | 修正前 | 修正後 |
+|---|---|---|---|
+| `fetch-gsc.yml` | 変更あり | exit 0、push された | exit 0、push された |
+| `fetch-gsc.yml` | 変更なし | exit 0「変更なし」、push なし | 同じ |
+| `fetch-gsc.yml` | リモートが先行 | exit 0、pull --rebase の後に push（履歴 ahead → 新しいコミット） | 同じ |
+| `fetch-gsc.yml` | 横取り | push されるが、偽の git 6回・hook 7回が呼ばれ、すべてで `.git/config` のトークンが見えた | push された。偽物・hook は1回も呼ばれない |
+| `update-live-channel.yml` | 変更あり | exit 0、push された | exit 0、push された（2段目が動いた） |
+| `update-live-channel.yml` | 変更なし | exit 0「変更なし」 | exit 0「変更なし」、2段目は動かない |
+| `update-live-channel.yml` | リモートが先行 | exit 0、pull --rebase の後に push | 同じ |
+| `update-live-channel.yml` | 横取り | 偽の cat・wc・tee・awk・git と hook がすべてで `.git/config` のトークンを見た | 1段目（トークンなし）の偽物・hook は呼ばれるが、どれからもトークンは見えない（環境変数・`.git/config` とも）。2段目（push）では偽物・hook は呼ばれない |
+
+- どの場合も、出力にトークン（の生の値）は出ていない
+- 176bd989c の前（abde4039f、1段のまま）の横取りの場合では、`git diff --numstat` が PATH の偽の git で呼ばれ、`GH_TOKEN` が環境変数で見えた → 176bd989c で段を分けた
+
+
 <!-- guide-links -->
 ---
 
