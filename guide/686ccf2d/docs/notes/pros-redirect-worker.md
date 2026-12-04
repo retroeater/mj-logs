@@ -10,7 +10,6 @@ mj-ask（`docs/notes/ask-worker.md`）と同じ「ルートだけで動く別の
 - ルート: `ryoei.pro/jpml_pros.html*`。ルートは同じホスト名の Custom Domain（サイトの `mj`）より優先され、クエリ付きの URL に当たるのは末尾の `*` があるときだけ。パスの大文字小文字は区別する（`/JPML_PROS.html` には当たらず、サイトの 404 のまま）。いずれも公式の Routes のページ（2026-11-01 に読んだ）
 - 転送先（`targetPath()`）:
   - パスが `/jpml_pros.html` でないもの（ルートの `*` が拾う `/jpml_pros.htmlx` など）は転送せず、`fetch(request)` でサイトへ渡す
-  - `/pro/<slug>`（表の slug）と `/pro/compare` の末尾「/」の無い URL は「/」付きへ（クエリは残す。2026-12-03 の決定）。ほかの `/pro/…`（`search.json` など）は素通し。**ルート `ryoei.pro/pro/*` は足していない**ので今は動かない（足すかは判断待ち、`docs/notes/pro-pages.md` の 7）
   - `?name=` の値（前後の空白だけ除く。`+` は空白）が表にあれば `/pro/<slug>/`、無ければ（在籍者でない名前・表に無い名前・空・`?name=` 無し・ほかのクエリだけ）`/pro/`
   - 照合は完全一致（前の `jpml_pros.html` の部分一致の絞り込みは引き継がない。表記の揺れはコードで吸収せず、元のシートを直す、2026-11-01 の決定）
 - 表: `workers/pros-redirect/data.json`（`{"slugs": {名前: slug}}`）。`scripts/generate_pro_pages.py` の `redirect_table()` が pro/ と一緒に毎回書く（`regenerate.py` の `pro_pages` の出力）。
