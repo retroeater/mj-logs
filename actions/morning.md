@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 09:22 JST（見た範囲: 2026-12-03 07:22 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-04 09:24 JST（見た範囲: 2026-12-03 07:24 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -22,7 +22,6 @@
 - 2026-12-03 13:25 regenerate-page.yml failure（workflow_dispatch・work/1203-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47035180367
 - 2026-12-03 15:31 regenerate-page.yml failure（workflow_dispatch・work/1203-prp-s1）ジョブ「regenerate」：生成に失敗したページを飛ばしました: ask_data, ask_data_jwrc, ask_data_ouka, ask_data_wrcr（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/47050709571
 - 2026-12-04 02:24 check-assets.yml failure（push・work/1204-prp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47162016690
-- 2026-12-04 09:21 check-assets.yml queued（push・work/1204-pcr） https://github.com/retroeater/mj/actions/runs/47235574095
 
 ## 2. 予約実行の未実行（予定から3時間以内は「遅れの可能性」。3時間を超えて始まった実行は「遅れて実行」）
 
@@ -38,7 +37,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1204-PCR-01.md（着手 2026-12-04） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1204-PCR-01.md
+なし
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 

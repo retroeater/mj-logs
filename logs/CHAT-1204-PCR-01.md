@@ -85,7 +85,7 @@ Chat-Ref: CHAT-1204-PCR-01
 | `update-live-channel.yml` | `update` | contents: write・issues: write | `persist-credentials` の指定なし | 「依存をインストール」`pip install google-auth requests` | 「層1 追記のみであることを確かめてコミット」（同じ形） |
 
 - `update-live-channel.yml` の job `regenerate`（`regenerate-page.yml` を呼ぶ、直し済み）と `yotei`（`sync-yotei.yml`、contents: read）は対象外。job `update` のほかの段（`actions/github-script`・`upsert-issue`・`check_unused_names.py`）は API でトークンを使い、`.git/config` の資格情報は使わない
-- 見つけた記述の古さ（範囲外。直さない）: `docs/notes/github-actions.md` の一覧の `fetch-gsc.yml`・`fetch-redirect-counts.yml` の行に「保険の予約実行（毎月1日06:00／06:30 JST）」が残るが、631715f9f（2026-12-01）で2本の schedule は外れている
+- （訂正）ここに「`docs/notes/github-actions.md` の一覧に保険の予約実行が残る」と書いていたが誤り。origin/cloudflare の一覧は既に「2026-12-01 に外した」になっている（未マージの `work/1103-ryo5` の差分の文脈行を読み違えた。レビューの指摘3）
 
 ### 手順2: 直す
 
@@ -118,6 +118,84 @@ Chat-Ref: CHAT-1204-PCR-01
 
 - どの場合も、出力にトークン（の生の値）は出ていない
 - 176bd989c の前（abde4039f、1段のまま）の横取りの場合では、`git diff --numstat` が PATH の偽の git で呼ばれ、`GH_TOKEN` が環境変数で見えた → 176bd989c で段を分けた
+
+### 手順3: 手動実行（作業ブランチ）
+
+起動の前に、in_progress・queued の run が無いことを確かめた（直近は 2026-12-03 19:00 UTC の毎朝の運行で完了）。入力が書き込まないことはワークフローで確かめた（`fetch-gsc.yml` は commit なしでコミットの段が動かず、robots.txt の差分があるときだけ #304 にコメントする。`update-live-channel.yml` は apply・yotei_apply・calendar_apply なしで、シート・カレンダー・issue は dry-run、job `regenerate` は動かない）。
+
+| ワークフロー | 入力 | run | 版 | 結果 |
+|---|---|---|---|---|
+| `fetch-gsc.yml` | 既定（task=export、commit なし） | https://github.com/retroeater/mj/actions/runs/47234144438 | 25ae99d83（`fetch-gsc.yml` はこの後コメントだけ変えた） | success。checkout は `persist-credentials: false`、テスト 2595件 OK、取得 success、「コミットしてpush」は skipped（push の段まで行かない）、robots.txt は前回（2026-12-01）と差分なしで #304 へのコメントなし |
+| `update-live-channel.yml` | apply・verify・yotei_apply・calendar_apply などすべて外す（scheduled なし） | https://github.com/retroeater/mj/actions/runs/47234574293 | 176bd989c（この後コメントだけ変えた） | success。job `update`: 層1の行数 18884 → 18884、「(apply なしのためコミットしない)」、「層1 をpush」は skipped（push の段まで行かない）、書き写し・層2・層3 は「--dry-run のため書き込みません」。job `yotei` success、job `regenerate` skipped |
+
+- 段を分ける前の版（25ae99d83）でも1回実行した（https://github.com/retroeater/mj/actions/runs/47234151819 、success）。分けた後の版で上の run を取り直した
+- ed6216a63 で2本のワークフローに入れたのは「簡略化:」のコメントの文言だけ（YAML の構造・run の中身は同じ）なので、手動実行は取り直していない
+
+### 手順3: zizmor（`security-check.yml`）
+
+| ref | run | zizmor の指摘（抑止を除く） | artipacked（checkout の資格情報） |
+|---|---|---|---|
+| origin/cloudflare（26f41230e） | https://github.com/retroeater/mj/actions/runs/47234551640 | 85件（medium 8・low 77） | 8件（`fetch-gsc`・`update-live-channel` を含む） |
+| work/1204-pcr（176bd989c） | https://github.com/retroeater/mj/actions/runs/47234548389 | 83件（medium 6・low 77） | 6件（2本が消えた） |
+
+- 残る artipacked のうち `fetch-redirect-counts.yml`・`fetch-youtube.yml` は、下のレビューの指摘1の2本（依存を入れて push する形）。`check-image-links.yml`・`cleanup-branches.yml`・`cleanup-logs.yml`・`regenerate-sitemap.yml` は依存を入れない push（規則の「付けない」側）かは今回見ていない
+- ed6216a63 のワークフローの変更はコメントだけなので、件数は変わらない見込み（取り直していない）
+
+### サブエージェントのレビュー
+
+1回目（origin/cloudflare...176bd989c、ログを除く）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 同じ形（`contents: write` の job で、資格情報を残す checkout のあと `./.github/actions/setup-python` の `packages:` で pip install し、`./.github/actions/commit-push` で push）が、ほかに2本ある。`fetch-redirect-counts.yml`（job `fetch`）・`fetch-youtube.yml`（job `fetch`）。指示文の前提「2本残っている」と食い違う | 確かめた（2本とも `persist-credentials` の指定なし、`packages: requests`／`google-auth requests`、`commit-push` の `git push origin`）。決定5の範囲外なので直さず、「判断が必要なこと」に書いた |
+| 要修正（軽微）: 検査が残っていない（push の段の分岐を足した） | 直した（ed6216a63、`scripts/tests/test_push_credentials.py` 3件）。修正前（origin/cloudflare）では5件落ち、作業ブランチでは通る |
+| 要修正（軽微）: ログの「見つけた記述の古さ」の行は誤り | 直した（このコミット。上の訂正の行） |
+| 提案: 「簡略化:」に次の一手が無い | 直した（ed6216a63、2本とも「次の一手は依存を入れない別の job で push する形」）。手本の `regenerate-page.yml` は範囲外なので触っていない |
+| 参考（塞げていない経路: `$GITHUB_ENV`・`$GITHUB_PATH` 経由の `bash` の差し替え、`.git/config` の `remote.origin.receivepack` など） | 意図どおり（手本と同じ制限で、「簡略化:」の範囲内） |
+
+2回目（176bd989c..ed6216a63 の新しい差分だけ）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: push の段の外でも、同じ job の書き込みのトークン（contents: write）が pip の届く所に渡っている。`fetch-gsc.yml`「robots.txtの差分を知らせる」（`GH_TOKEN` を渡して `gh` を PATH から呼ぶ）、`update-live-channel.yml`「層2 使われていない登録を調べる」（`GITHUB_TOKEN` を、pip で入れた requests を import する `check_unused_names.py` に渡す）。どちらも元からある段で今回の差分が悪くしたものではないが、目的（トークンを push の段だけに）を満たしきれていない。`update-live-channel.yml` のコメント「トークンはこの段だけに渡す」とテスト名も実物より強い主張 | 決定の「変えるのは checkout の資格情報の持ち方と push・pull の段だけ」を超えるので直さず、「判断が必要なこと」に書いた（2回目の後にコード・テストを直すと未レビューになるため、コメント・テスト名も直していない） |
+| 提案: テストの確かめる範囲（「PATH のコマンドを呼ばない」の主張に対し、最初の行と push・pull の `auth` だけを見ている。job のほかの段の `github.token` は捕まらない） | 同上（「判断が必要なこと」） |
+| 提案: 同じ形の job を全部のワークフローから走査する検査にする（3本の固定の一覧では新しい同じ形を捕まえない） | 同上（「判断が必要なこと」） |
+
+- 1回目の指摘1の残りの4本（`check-image-links.yml` の `gone_list`・`cleanup-branches.yml`・`cleanup-logs.yml`・`regenerate-sitemap.yml`）は pip を入れずに push する（規則の「付けない」側）ことを確かめた
+
+### マージの判断
+
+テストを取り直した（ed6216a63）: `python3 -m unittest discover -s scripts/tests` 2598件 OK（足した3件を含む）。Node は ask 242件成功・1件失敗（上の week3.test.mjs:111、origin/cloudflare でも同じ）、pros-redirect 8件・scheduler 47件 成功。
+
+| 条件 | 成否 | 根拠 |
+|---|---|---|
+| 1. テスト（Python・Node すべて）が全部通る | **未達** | Node の ask で1件失敗。今回の変更と無関係（origin/cloudflare 26f41230e でも失敗、e7410ae9d の生成で WRC-R の最新の期が 8 になった） |
+| 2. 2本の手動実行が success | 達 | run 47234144438（fetch-gsc）・47234574293（update-live-channel） |
+| 3. push の段の4通り | 達 | 上の表（2本とも、変更あり・なし・リモートが先行・横取りで通り、横取りした側からトークンが見えない） |
+| 4. zizmor の件数が増えない | 達 | 85件 → 83件 |
+| 5. 差分の範囲 | 達 | `git diff --stat origin/cloudflare...HEAD`: 2本のワークフロー・`docs/notes/github-actions.md`・`docs/decisions/security.md`・このログ・`scripts/tests/test_push_credentials.py` だけ |
+| 6. レビューの指摘が残っていない | **未達** | 2回目の要修正1件・提案2件が残る（範囲の判断が要る） |
+
+→ マージしない。判断待ちで止まる。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1204-pcr
+- ログ: https://github.com/retroeater/mj/blob/work/1204-pcr/docs/logs/CHAT-1204-PCR-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-pcr
+- 確認用URL: なし（ワークフロー・テスト・docs の変更で、ページは変わらない）
+- マージ: 未（条件1・6を満たさない。平野さんの判断待ち）
+- issue: #668（判断待ちのコメントを書いた。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - マージの条件1: Node の `workers/ask/test/week3.test.mjs:111` が失敗する。今回の変更と無関係で origin/cloudflare でも落ちる（2026-12-03 の再生成 e7410ae9d で WRC-R の第8期がデータに入り、期待値 7 が古くなった）。テストを直す別の指示を先に出すか、この失敗を条件1の対象から外してマージしてよいかの判断
+  - マージの条件6（2回目のレビューの要修正）: 2本とも、push の段の外にも同じ job の書き込みのトークンを渡す段が元からある（`fetch-gsc.yml`「robots.txtの差分を知らせる」の `gh`、`update-live-channel.yml`「層2 使われていない登録を調べる」の `check_unused_names.py` の `GITHUB_TOKEN`）。直す（読むだけの job に移すなど。決定の「push・pull の段だけ」を超える）か、今回は範囲外として残すかの判断。残す場合も、`update-live-channel.yml` のコメント「トークンはこの段だけに渡す」と `test_push_credentials.py` のテスト名・コメントを「checkout の資格情報は」の主張に弱める直しが要る
+  - レビューの提案2件: テストで「job の中で `github.token` を持つ段は push の段だけ」を確かめる、固定の3本でなく全ワークフローを走査して同じ形を捕まえる。上の判断と合わせて決める
+  - 指示文の前提との食い違い: 同じ形（`contents: write` の job で pip を入れてから資格情報を残す checkout で push）のワークフローは2本でなく4本。残りの `fetch-redirect-counts.yml`（job `fetch`）・`fetch-youtube.yml`（job `fetch`）は `./.github/actions/setup-python` の `packages:` で入れ `./.github/actions/commit-push` で push する。範囲外として直していない。直す指示を出すかの判断（`commit-push` の action を直す形になる見込み）
+- 未確認の項目:
+  - ed6216a63（2本の「簡略化:」のコメントの文言だけ）の後の手動実行・zizmor は取り直していない
+  - 本番の push の段（予約の起動での push）はマージ後の初めての run-daily・run-monthly まで通らない（マージしていないので未定）
+- エラー: なし
 
 
 <!-- guide-links -->
