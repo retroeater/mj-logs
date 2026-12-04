@@ -6,7 +6,7 @@ houou/ のトップで鳳凰戦のデータに言葉で質問できる欄。決�
 
 **質問欄の置き場所（2026-11-04）**: ページの中の質問欄（houou/・ouka/・jwrc/・wrcr/・saikyo/ のトップと新トップ）はやめ、入口を共通ナビの AI 検索のアイコン1つにした
 （帯のすぐ下に横断の欄を開く。`assets/nav.js`・`assets/top_ask.js`、`contest: "all"` と `context`。docs/notes/design.md「共通ナビ（新しい形）」）。
-pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の部品は 2026-11-04 に片付けた（`ASK_TEMPLATE`・`ASK_HEAD`・`ASK_NOTICES`・`ASK_MAX` を消し、`assets/houou_ask.css` の規則は `style.css` の「質問欄の部品」へ移した）。`assets/houou_ask.js` と `scripts/tests/test_houou_ask.py` の突き合わせ（`pickPlayers`・`splitPlayers`）の検査も 2026-11-04 に消した（3人と「ほか N名」の分け方の検査は `test_top_page.py` の `TopAskJsTest`）。
+pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の部品は 2026-11-04 に片付けた（`ASK_TEMPLATE`・`ASK_HEAD`・`ASK_NOTICES`・`ASK_MAX` を消し、`assets/houou_ask.css` の規則は `style.css` の「質問欄の部品」へ移した）。`assets/houou_ask.js` と `scripts/tests/test_houou_ask.py` の突き合わせ（`pickPlayers`・`splitPlayers`）の検査も 2026-11-04 に消した（3人と「ほか N件」の分け方の検査は `test_top_page.py` の `TopAskJsTest`）。
 下の各大会の「X/ の質問欄は `contest: "X"` を添える」「`contest` の無い問い（houou/）の答え方」「記録の型は「ouka:league」の形」は廃止した大会別の欄の記述。2026-11-17 から Worker は大会別の要求を、その大会を `context` とした横断として答え、記録の型は `all:<大会>:<型>`（下の「横断」、CHAT-1117-AIC-52）。
 
 ## 構成

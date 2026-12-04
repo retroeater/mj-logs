@@ -13,6 +13,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 | www → apex（308、クエリを保つ） | Cloudflare の Redirect Rule「www to apex」 | `www.ryoei.pro` の全パス | #115、docs/notes/cloudflare.md「www→apexのRedirect Rule」 |
 | http → https | Always Use HTTPS | 全パス | docs/notes/cloudflare.md |
 | 末尾スラッシュを付ける 301 | `_redirects` | `/saikyo`・`/title`・`/live`・`/books`・`/houou`・`/ouka`・`/jwrc`・`/wrcr`・`/wayhome`・`/mtsuku`・`/exam` と `/title/<大会>`（20行。`test_title_redirects.py` が検査）、`/saikyo/<年度>`（16行。`test_saikyo_redirects.py` が検査） | #455・#549 |
+| 連盟プロの個別ページ・比較ページの末尾スラッシュを付ける 301 | `_redirects` の `# pro: generated` 〜 `# pro: end`（`scripts/generate_pro_pages.py` の `redirects_content()` が書き、区画を1行目の直後に置く。プレースホルダー・`*` の行より後ろの静的な行は動的な規則に数えられ、動的の上限 100 を超えた残りが捨てられるため。1行の `/pro/:slug` の規則は `/pro/search.json` などにも当たるため使わない。実物の並びは `test_pro_pages.py` の `RedirectsTest` が検査） | `/pro/compare` と `/pro/<slug>` → 末尾に `/`（在籍者の数＋1行。退会・改名で slug が消えると行も消える。1,800行を超えたら Worker へ移す） | 2026-12-03 の決定（#641）。生成物なので行ごとに照らし合わせない |
 | `/live` の URL 変更の 301 | `_redirects` の `# live: generated` 〜 `# live: end`（`scripts/generate_live_pages.py` が書く） | 2026-10-14 時点で `/live/teiou/3/b16.html`・`/live/teiou/4/b16.html` → 同じ期の `f.html` | docs/notes/live-page-design.md「3-4」。生成物なので行ごとに照らし合わせない。当面は消さない |
 | 内部の書き換え（200） | `_redirects` | 28行（`/`、各ディレクトリの `index.html`、`/saikyo/<年度>/`〈16行〉、`/title/:slug/` など） | docs/notes/cloudflare.md「配信設定」。転送ではないので棚卸ししない |
 
