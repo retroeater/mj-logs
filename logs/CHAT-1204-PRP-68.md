@@ -74,29 +74,43 @@ pro/ の公開の前に入れると決めていた残りのうち、3つを入�
   - コミットの差: pro/ の 697ファイル・`_redirects` は手元で書いた区画と同じ（差なし）。サイトマップの lastmod の揺れは無し
   - origin/cloudflare との差（pro/・docs/ を除く）: `_redirects`（`/pro/` の行と区画の印の2行の追加だけ）・生成と検査のコード・Worker の分岐の削除。公開中のページの生成物の差は無し
 - 文書: `docs/notes/pro-pages.md`（役職・順位を見る・7番の 301・検査の一覧）、`docs/notes/redirects.md`（常設の表に pro の区画の行）、`docs/notes/pros-redirect-worker.md`（分岐の行を外す）
+- プレビュー（1f1a60e87 の `Workers Builds: mj` success。UA に mj-internal、`curl -I`。slug は在籍者の1人）
+  - `/pro/<slug>` → 301 `/pro/<slug>/`、`/pro/<slug>?x=1` → 301 `/pro/<slug>/?x=1`（クエリは残る）、`/pro/compare` → 301 `/pro/compare/`、`/pro/compare?a=..&b=..` → 301 `/pro/compare/?a=..&b=..`
+  - ファイルは 200 のまま（転送に当たらない）: `/pro/search.json`・`/pro/plans.json`・`/pro/compare.json`・`/pro/index.html`・`/pro/<slug>/plans.ics`。`/pro/<slug>/`・`/pro/compare/` は 200、在籍者でない slug は 404、`/pro` → 301 `/pro/`
+- レビュー（新しい文脈のサブエージェント）
+
+  | 回 | 対象 | 観点 | 結果 |
+  |---|---|---|---|
+  | 1 | origin/cloudflare..1f1a60e87（`_redirects`・scripts/・workers/・docs/notes/） | `_redirects` の並びと上限・ファイルに当たらないこと・live の区画の書き込みとの共存・`regenerate.py` の出力と順序・添字・null の扱い・消した名前の残り・テスト・docs | 要修正なし。nit 1: 最強戦の部門別の行の添字（10）を実物と突き合わせる検査が無い → fe6f65147 で実物の `saikyo_players_data` と `DIVISIONS` の長さを比べる検査を足した。nit 2: クエリが残るかの検査が無くなった → プレビューと本番の `curl` で確かめた。nit 3: 区画の終わりの印が無い壊れた `_redirects` で IndexError（live 側と同じ作り。止まるので直さない）。情報: houou_pages などだけの作り直しでは pro_pages が連鎖しない（前からの作り。毎朝の生成か pro_pages の指定で新しくなる） |
+
+- fe6f65147（検査だけ）の後に Python 2628件 OK。fe6f65147 の `Workers Builds: mj` success
+- マージ: HEAD＝origin/work/1204-prp、再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin HEAD:cloudflare`（66d85d4ab..fe6f65147）
+- マージの後: 「ページの再生成」「サイトマップの lastmod の同期」とも success でコミットなし（差なし）。本番の `Workers Builds: mj`（fe6f65147）success
+- 本番（UA に mj-internal）: プレビューと同じ 301（クエリを含む）とファイルの 200 を確かめた。noindex は `/pro/`・`/pro/<slug>/`・`/pro/compare/` で各1つ。役職の出る選手は 45名（本番の `/pro/compare.json` の役職のある選手の数。生成物の個別ページの役職の行の数も 45）。「順位を見る」の出る個別ページは 209枚（生成物から数えた）
+- 決定の記録: docs/decisions/pros.md に 2026-12-04（CHAT-1204-PRP-68）の節
 
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1204-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-68.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: 本番 https://ryoei.pro/pro/compare （→ /pro/compare/ へ 301。pro/ は noindex・未公開）
+- マージ: 済（fe6f65147。マージの後の作り直しは差なし・本番のビルド success）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと: なし（参考: 「役職」シートの登録名で在籍者に当たらないものは 0件。houou_pages などだけを作り直したときは pro/ の「順位を見る」が連鎖して新しくならず、毎朝の生成か pro_pages の指定で新しくなる〈前からの作り〉）
+- 未確認の項目: ブラウザでの見え方（役職の行・「順位を見る」の有無）は見ていない。本番の HTML と 301 の応答までを確かめた
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 66d85d4a）: https://github.com/retroeater/mj-logs/tree/main/guide/66d85d4a
+ガイド文書（この版を写した時点の最新、mj 177dcdf8）: https://github.com/retroeater/mj-logs/tree/main/guide/177dcdf8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/177dcdf8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3a03d456.md
