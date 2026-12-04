@@ -1,0 +1,76 @@
+# CHAT-1204-PCR-01
+
+- 着手日時: 2026-12-04
+- 対象issue: #668
+- ブランチ: work/1204-pcr
+- 着手時HEAD: 26f41230
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：fetch-gsc.yml・update-live-channel.yml を #668 と同じ形に直す（書き込みの資格情報を持ったまま pip install しない）
+Chat-Ref: CHAT-1204-PCR-01
+マージ: 承認済み（チャットで）。ただし下の「決定」のマージの条件をすべて満たしたときだけ。1つでも満たさなければマージせず判断待ちで止まる
+貼る時機: いつでも（#668 の直しは CHAT-1204-PRP-55 のマージで cloudflare に入っている。0章の後に手順1で確かめる）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1204-pcr の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1204-pcr を使う。リモートに無ければ origin/cloudflare から作る。リモートにあってマージ済み（`git merge-base --is-ancestor origin/work/1204-pcr origin/cloudflare` が真）なら origin/cloudflare から作る（`checkout -B` は使わない。ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。マージ済みでなければ止まる
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+`regenerate-page.yml` で直した #668（push する job が、checkout の書き込みの資格情報を持ったまま `pip install` する）と同じ形のワークフローが2本残っている（CHAT-1203-PRP-48 の Code が見つけた。同ログの「C4（#668）」の節と「判断が必要なこと」）。この2本を同じ直し方で直す。
+
+### 決定（2026-12-03・2026-12-04、平野さん）
+- 2026-12-03: `fetch-gsc.yml`・`update-live-channel.yml` は PRP では直さず、セキュリティ点検の系列が #668 と同じ直し方で直す（PRP のチャットからの伝言）
+- 2026-12-04: マージは条件付きで承認する。次をすべて満たせば Code がそのまま cloudflare へマージする
+  1. テスト（CLAUDE.md の Python・Node すべて）が全部通る
+  2. 2本とも、作業ブランチを ref にした手動実行が success（入力は下の「前提」のとおり。書き込まない形）
+  3. 手動実行では push の段まで行かないので、push の段は CHAT-1203-PRP-48 と同じ確かめ方（手元の bare リポジトリで、変更あり・変更なし・リモートが先行・横取りの4通り）で、2本とも通ることを確かめる
+  4. zizmor（`security-check.yml`）の指摘の件数が、origin/cloudflare での件数より増えない
+  5. 差分が、この2本のワークフローと、その説明の docs（`docs/notes/github-actions.md`・`docs/decisions/security.md`・このログ）とテスト（足す・直す場合）だけ
+  6. サブエージェントのレビューの指摘が残っていない
+
+### 前提（チャット側。平野さんの決定ではない）
+- 直し方の手本は、今の origin/cloudflare の `.github/workflows/regenerate-page.yml`（CHAT-1203-PRP-48 のコミット 79d850e6d・464bfbf11 の形が PRP-55 のマージで入った〈要確認〉）: checkout に `persist-credentials: false`、push・pull の段だけ `git -c http.https://github.com/.extraheader=…` でヘッダを渡す（base64 は `::add-mask::`）、push の段の git・base64 は絶対パスで呼び hook を使わない。規則は `docs/notes/github-actions.md`「権限と Secret の渡し方」の `actions/checkout` の行。手本と違う形のほうが2本に合う（例: 依存を入れない別の job で push する、`check-image-links.yml` の `gone_list` の形）と判断したら、その形でもよい。選んだ形と理由をログに書く
+- 2本の呼ばれ方（`docs/notes/github-actions.md` の一覧と「今の渡し方」の表による。`git grep` で確かめ、食い違えば止まる）:
+  - `fetch-gsc.yml`: `run-monthly.yml` のジョブ `gsc`（export）と `inspect`（task=inspect-monthly）から `workflow_call`、ほかに手動実行。予約の起動（入力 `scheduled`）だけがコミットする。手動実行の既定は取得するだけでコミットしない
+  - `update-live-channel.yml`: `run-daily.yml` のジョブ `live` から `workflow_call`（入力 `scheduled`）、ほかに手動実行。`apply` を外した手動実行は件数を出すだけで、シートにもリポジトリにも書かない（`docs/notes/yotei-sheet.md`「手動実行」）。下に `regenerate-page.yml`・`sync-yotei.yml` を呼ぶ
+- 呼ばれ方ごとの振る舞いは変えない（コミットするかしないか、書く先、入力の意味）。変えるのは checkout の資格情報の持ち方と push・pull の段だけ
+- 手動実行は、`update-live-channel.yml` は `apply`・`yotei_apply`・`calendar_apply` をすべて外す（本番のシート・カレンダーに書かないため。入力 `scheduled` は付けない）。`fetch-gsc.yml` は入力の既定（task は export、コミットしない）。どちらも push の段まで行かない見込み（要確認）。行ったなら、その結果をログに書く
+- #619（ハッシュ付きの requirements）はこの指示の範囲外。触らない
+- `/live` の【3】には触れない。マージ後の `update-live-channel.yml` の手動実行もしない（次の定時の実行〈翌朝の run-daily〉で本番の push の段が初めて通る。チャット側が確かめる）
+
+## 手順
+1. 確かめ: origin/cloudflare の `regenerate-page.yml` に上の「前提」の直し方が入っていることと、#668 の状態（Open/Closed）を確かめ、ログに書く。入っていなければ止まる。`fetch-gsc.yml`・`update-live-channel.yml` が今も「`contents: write` の job で pip install し、checkout に `persist-credentials` の指定が無い」形かを確かめ、該当する job と段を表にする（違えば止まる）
+2. 直す: 2本を直し、`docs/notes/github-actions.md`（`actions/checkout` の行の例に2本を足すなど、実物に合わせて）を直す。`docs/decisions/security.md` に、2026-12-03・12-04 の決定（上の「決定」）を足す。テストを回す
+3. 確かめてマージ: docs/notes/github-actions.md「ワークフローを変更したとき」のとおり、作業ブランチで2本を手動実行する（入力は「前提」のとおり）。push の段を bare リポジトリの4通りで確かめる。`security-check.yml` を作業ブランチと origin/cloudflare で実行して zizmor の件数を比べる。サブエージェントにレビューさせ、指摘を直す。「決定」のマージの条件をすべて満たせばマージする。#668 に、直した2本とマージの SHA をコメントする（本文・状態・ラベルは変えない）
+
+スプレッドシートを読み書きする実行（ほかのセッションの分を含む）が無いことを見てから起動する。読み書きするかどうかは Code がワークフローとスクリプトで確かめる。
+
+## 止まる条件
+- 手順1の前提が実物と食い違う
+- 他のセッションの着手中コメントが #668 にある（PRP の系列の完了済みのものは除く）
+- 未マージの work/ ブランチが `fetch-gsc.yml`・`update-live-channel.yml` の同じ job・段を変えている、または取り込みで衝突する（`git branch -r --no-merged origin/cloudflare` で確かめる。同じファイルの別の箇所の変更では止まらず、ログに書く。対象が2本のうち1本だけ重なるなら、重なる方を外して残りを進め、外したものと理由を報告に書く。両方が重なるときだけ止まる）
+- 手動実行の失敗: 今回の変更による失敗は止まる。外のサイト・API の一時的な接続の失敗は、失敗したジョブだけを1回再実行して success なら止まらない。今回の変更と無関係な失敗は、原因をログに書いたうえで、マージの条件2は満たさないものとして判断待ちで止まる
+- 「決定」のマージの条件のどれかを満たさない（マージせず、満たさなかった条件と理由を書いて止まる）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する。手動実行の run の URL、push の段の4通りの結果、zizmor の件数（両方）、マージの条件1〜6の成否を表で書く
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1204-PCR-01.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj fcf4bcb4）: https://github.com/retroeater/mj-logs/tree/main/guide/fcf4bcb4
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fcf4bcb4/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f41230.md
