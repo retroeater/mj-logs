@@ -784,7 +784,9 @@ Workers & Pages → `mj` → Settings → Builds:
   プレビューと確かめられた失敗は知らせず、理由（トリガー名・ブランチ）を注釈に出す。確かめられないとき（Secret が無い・API が答えない・答えの形が違う）は知らせる。
   起動は Workers Builds の check-run の完了ごと（1日約100回）で、失敗以外はジョブが skipped の実行として Actions の一覧に残る。
   mj-logs の `actions/status.md` はワークフローごとの直近5回なので、この行はほぼ skipped で埋まり、失敗の回はすぐ表から外れる（気づくのはメール）。
-  2026-10-13 に有効化した（確かめた run は docs/notes/github-actions.md「ワークフローの一覧」）。Cloudflare 側の通知に Workers Builds の失敗は無い（Universal SSL Alert・HTTP DDoS Attack Alert・Budget alert だけ。上の「DNS・メール・通知の設定」）
+  2026-10-13 に有効化した（確かめた run は docs/notes/github-actions.md「ワークフローの一覧」）。
+  **bot（github-actions[bot]、GITHUB_TOKEN の push）のコミットの check-run では `check_run` がワークフローを起動しない**（GitHub の決まり「…or if the check suite's head SHA is associated with GitHub Actions.」、#711）。
+  その失敗は、毎朝の運行の終わりのジョブ `builds`（`logs` の前。`check-build-failure.yml` のジョブ `patrol`）が直近24時間の分を見回って知らせる（docs/notes/github-actions.md「run-daily.yml」）。Cloudflare 側の通知に Workers Builds の失敗は無い（Universal SSL Alert・HTTP DDoS Attack Alert・Budget alert だけ。上の「DNS・メール・通知の設定」）
 - 事例（2026-10-13 13:15〜14:20 JST、本番向け `mj` が5回続けて失敗）:
 
 | コミット | check-run（UTC、in_progress → completed） | 結果 |

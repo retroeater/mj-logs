@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-04 21:28 JST
+- 書き出した時刻: 2026-12-04 21:29 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,8 +35,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 21:27 | push | work/1204-ryo | in_progress | #1806（47334403252） |  |
-| 2026-12-04 21:27 | push | work/1204-wkp | in_progress | #1805（47334384922） |  |
+| 2026-12-04 21:27 | push | work/1204-ryo | success | #1806（47334403252） | 1分09秒 |
+| 2026-12-04 21:27 | push | work/1204-wkp | success | #1805（47334384922） | 1分05秒 |
 | 2026-12-04 21:24 | push | work/1204-wkp | success | #1804（47333990749） | 0分56秒 |
 | 2026-12-04 21:23 | push | work/1204-ryo | success | #1803（47333835521） | 0分59秒 |
 | 2026-12-04 21:22 | push | work/1204-wkp | success | #1802（47333572855） | 1分08秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-04 21:28 | check_run | cloudflare | skipped | #2350（47334549940） | 0分01秒 |
+| 2026-12-04 21:28 | check_run | cloudflare | skipped | #2349（47334549524） | 0分01秒 |
 | 2026-12-04 21:26 | workflow_dispatch | work/1204-wkp | success | #2348（47334260934） | 0分38秒 |
 | 2026-12-04 21:25 | check_run | cloudflare | skipped | #2347（47334079714） | 0分06秒 |
 | 2026-12-04 21:24 | check_run | cloudflare | skipped | #2346（47333993772） | 0分01秒 |
-| 2026-12-04 21:22 | check_run | cloudflare | skipped | #2345（47333690907） | 0分01秒 |
-| 2026-12-04 21:22 | workflow_dispatch | work/1204-wkp | success | #2344（47333570477） | 0分25秒 |
 
 ## check-image-links.yml
 
@@ -224,7 +224,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-04 21:27 | workflow_dispatch | work/1204-ryo | in_progress | #1082（47334415420） |  |
+| 2026-12-04 21:27 | workflow_dispatch | work/1204-ryo | success | #1082（47334415420） | 1分18秒 |
 | 2026-12-04 21:24 | workflow_dispatch | work/1204-ryo | success | #1081（47333891299） | 1分27秒 |
 | 2026-12-04 21:13 | push | cloudflare | success | #1080（47332180474） | 1分58秒 |
 | 2026-12-04 21:00 | workflow_dispatch | work/1204-prp | success | #1079（47330167860） | 1分40秒 |

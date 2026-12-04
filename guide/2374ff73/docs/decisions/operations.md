@@ -3163,3 +3163,10 @@ TRP 系列（CHAT-1203-TRP-01〜CHAT-1204-TRP-09）の振り返り（Fable 5.2 �
     - (ac) 翌日以降の予約で、カレンダーの予定を作り、文面の1行目に読み直しを書いたか。時機を待つ指示文を前もって作らなかったか
     - (aa) は約束から外す（Cloudflare の画面の見方は docs/notes/ask-worker.md・cloudflare.md に書かれた）
 - 作業中の回答: なし
+
+## 2026-12-04（CHAT-1204-AIC-68）
+
+- CHAT-1204-AIC-67 の判断待ちの2件への回答
+  - Worker のテスト（`workers/*/test/`）を CI で回す課題は、#564（GitHub Actions の整理）の中で進める。新しい issue は起こさない（#564 にコメント）
+  - 作り直しのワークフローのコミット（github-actions[bot]、GITHUB_TOKEN の push）でビルドが失敗しても `check-build-failure.yml` が起動せず通知が出ない件は、新しい issue（#711）で Actions を受け持つ系列（#564 の系列）が扱う。#561（closed）は開け直さない
+- 作業中の回答: なし

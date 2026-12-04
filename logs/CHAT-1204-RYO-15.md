@@ -65,16 +65,35 @@ pro/ のシートで、閉じる操作を文字の「閉じる」から ✕ の�
 - 貼る時機: `origin/cloudflare` に `Chat-Ref: CHAT-1204-PRP-62` のトレーラを持つコミットがある（ac684ef44a・953af7d87a・30bfcb7ae7・4983c66e88 など）。`scripts/lib/icons.py` に ✕ の絵（`"close": '<path d="M6 6l12 12M18 6 6 18"/>'`）がある。
   この指示は前の回（同じ文）では PRP-62 がまだ `cloudflare` に無く、何もせず止まった（作業ブランチ・ログ・コメントは作っていない）
 - `work/1204-ryo` はローカル・リモートとも無かったので `git checkout -b work/1204-ryo origin/cloudflare`（23d193641f）
+- #657 は open。他セッションの着手中コメントは無い（最後は 2026-11-30 の RYO-14 のマージのコメント）。#657 に着手中コメントを書いた
+- 未マージの work/ ブランチで `assets/ryoei/`・`scripts/generate_ryoei_pages.py` を変えているものは無い
+
+### 前提の実物（手順1）
+
+- `assets/ryoei/world.js` の文字の「閉じる」のボタンは `el('button', 'ryoei-close', '閉じる')` の1か所（1227行、動画の前面〈`openMedia()`〉）。ほかの「閉じる」はコメント（1256行）だけ。メニューの前面は閉じるボタンを持たない（Esc・場所の選択で閉じる）
+- pro/ の ✕: `generate_pro_pages.py` の `close_button()` が `<button … title="閉じる" aria-label="閉じる">` の中に `icons.line_icon("close")`（24の枠の線、22px、`aria-hidden`）を入れる。CSS（style.css の `.mj-pro .mj-pro-sheet-close`）は inline-flex で中央寄せ・padding 0
+- `scripts/lib/icons.py` の ✕: `"close": '<path d="M6 6l12 12M18 6 6 18"/>'`
+
+### 直し（手順2）
+
+- 絵の渡し方: 生成時に `r/world-data.json` に `closeIcon`（`icons.line_icon("close")` の SVG）を書き出し、`world.js` がボタンの中に入れる形にした。world.js はすでに「入る」で world-data.json を読んでいて（RYO-10 の形）、絵を JSON で渡すのはその形のままで足りるため。絵を world.js に写す形（`簡略化:`）は使っていない
+- 検査を先に足し、直す前のコードで落ちることを確かめた（`test_close_button_is_the_x_icon`: world-data.json の `closeIcon` が `icons.line_icon("close")` と同じ・文字の「閉じる」のボタンが無い・`aria-label` と `title` が「閉じる」・絵を `data.closeIcon` から入れる → 直す前は ERROR）
+- 直し（3480afae22）: `world.js` のボタンを文字なしにし、`aria-label`・`title` を「閉じる」（定数 `CLOSE_LABEL`）、中身を `data.closeIcon` にした。`world.css` の `.ryoei-close` に inline-flex の中央寄せと padding 0 を足した（44px は `.ryoei-hud button, .ryoei-close` の共通の規則のまま）。`generate_ryoei_pages.py` の `world_data()` に `closeIcon` を足した
+- `python3 -m unittest discover -s scripts/tests` OK、`node --check assets/ryoei/world.js` OK、`python3 scripts/check_asset_limits.py` OK
+- 手元の確かめ（このブランチを配信し、Playwright・360px・SwiftShader。world-data.json に closeIcon を足して返した）: 屋外上映でスクリーンに触れて動画の前面を開くと、右上に ✕（44×44px、`aria-label`・`title` とも「閉じる」、文字なし）。押すと前面が閉じた。文字が「閉じる」のボタンは0件。CSP の違反・エラーなし
+- decisions: 2026-11-30 の回答（毎朝の再生成の順は今のまま）を `docs/decisions/ryoei.md` の 2026-11-30 の節に、2026-12-04 の2つの決定を新しい節に足した。RYO-14 のログの `## 報告` の「判断が必要なこと」を「なし（回答: …。記録は CHAT-1204-RYO-15）」に直した（状態は完了のまま、`## 指示` 欄は変えていない）（bf9fd7ce0a）
+- 起動の前に、ほかのワークフローの実行を確かめた（このブランチの「公開対象の検査」1件だけで、スプレッドシートを読み書きしない。12:23 UTC）
+- r/ の作り直し（run 1081、`target_page: ryoei_pages`）: success、ワークフローが 0320ce3b61 をコミット。着手時（23d193641f）との差は `r/world-data.json` に `closeIcon` が増えただけ。`r/index.html` は変わらない。`assets/ryoei/` の差は world.js（6行）と world.css（5行）の閉じるボタンだけ
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 686ccf2d）: https://github.com/retroeater/mj-logs/tree/main/guide/686ccf2d
+ガイド文書（この版を写した時点の最新、mj 2374ff73）: https://github.com/retroeater/mj-logs/tree/main/guide/2374ff73
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/23d19364.md
