@@ -58,6 +58,28 @@ title/ の入口の検索の結果は、大きな写真のカード（2列）で
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。同じ Chat-Ref のコミットなし
+- 作業ブランチ: origin/work/1203-trp（70cb1e085）は origin/cloudflare の祖先（マージ済み）。ローカルの work/1203-trp も祖先なので、cloud-sessions.md「作業ブランチの用意」の「ローカルにあり origin/cloudflare の祖先」のとおり `git merge --ff-only origin/cloudflare`（すでに最新）で続けた
+- 同じ目的の issue: `search/issues` で「検索結果 行」「title 検索 カード」「title/ 検索結果」を検索し、無し（#667〈title/ の告知動画の撮影スクリプトが今の部品を見ていない〉は関係する。下の「読む側」）
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` の12本。自分の work/1203-trp を除く）: コミットの件名とログに title/ の検索の作り替えは無い。この指示で触る予定のファイル（`assets/title.js`・`style.css`・`scripts/generate_title_pages.py`・title/ の生成物・`docs/notes/title-pages.md`・`docs/decisions/title.md`）を変えるブランチは無い（`scripts/lib/` を変えるのは work/1115-rsc-autowrite〈`candidates_book.py`・`sheets_write.py`〉と work/1204-prp〈`other_book.py`〉で、触らないファイル）
+
+### 手順1: 実物の確かめ
+
+- 写す行の部品（saikyo/vs/ の選手名の候補）:
+  - 入れ物: `saikyo/vs/index.html` の `<ol id="saikyo_vs_suggest" class="mj-saikyo-n-match mj-saikyo-n-rows mj-saikyo-n-champions mj-saikyo-n-suggest">`（`generate_saikyo_pages.py` が書く）
+  - 行: `assets/saikyo.js` の `applySuggest()`（561〜595行）が `<a class="mj-saikyo-n-row mj-saikyo-n-row-link">` に `buildAvatar()`（351行、写真 40px。無ければ頭の1字の丸 `.mj-saikyo-n-avatar.is-initial`）・`nameWithSub()`（374行、`.mj-saikyo-n-name`）・右端の値 `.mj-saikyo-n-place`（「12人」「3回」）・`chevron()`（57行、`.mj-saikyo-n-chev` の ›）を並べる
+  - CSS（`style.css`）: `.mj-saikyo-n-match`（1895行、面）・`.mj-saikyo-n-chev`（1936行）・`.mj-saikyo-n-rows`（1968行、行の間の線）・`.mj-saikyo-n-row`（1978行、高さ 56px・間 12px・左右 16px）・`.mj-saikyo-n-avatar`（2024行）・`.mj-saikyo-n-name`（2039行）・`.mj-saikyo-n-place`（2065行、13px 灰色）・`a.mj-saikyo-n-row-link`（2137行、押したときの地・フォーカスの枠）・`.mj-title-rows > li:first-child`（2156行、先頭の線を消す）。開閉の印 `.mj-saikyo-n-toggle`（2197行、▾、開くと180度回す）もある（最強戦トップの検索の結果の見出しの行 `.mj-saikyo-n-hit-toggle` 用。今はどの JS・HTML からも使われていない）
+  - title/ の大会ページの行（`title/houou/index.html` など）はすでに同じ面と行（`mj-saikyo-n-match mj-saikyo-n-rows mj-title-rows`・`.mj-saikyo-n-row`）を使っている。body の `.mj-title-n-page` も `a.mj-saikyo-n-row-link` の規則の対象に入っている
+  - 鳳凰戦などの個人成績（`assets/league.js` の `render()`、340〜366行）の候補の行は `.mj-houou-suggest-item`（写真 32px・名前と「（東京・30期）」・右端の値。開く印は無い）。title/ の最近見た選手はこちらの形（`assets/title.js` の `recentItem()`、388行）
+- `assets/title.js` の検索結果の描画と期の一覧: `applyFilter()`（465行）が当たった選手ごとに `buildPlayer()`（306行）を呼ぶ。`buildPlayer()` はボタン `.mj-title-result-toggle` に `buildPhoto()`（267行、名前入りの写真カード）と画面外の名前を入れ、直後に `buildEntries()`（246行、期の一覧 `ol.mj-title-result-periods`、期1件が横長のカード `a.mj-title-result-period`）を置く。開閉は `setOpen()`（301行）、ほかを閉じて写真の位置を保つのが `closeOthers()`（285行）。押して開いたときだけ `remember()`（最近見た選手）。結果が1人のとき・最近見た選手から開いたときは `openTarget()` で開く（513行）。並びは名前の完全一致 → 前方一致 → それ以外、同じ組は当たった期の多い順
+- CSS（title/）: `style.css` の「検索結果(#364)」の節（2903〜3105行ごろ）。`.mj-title-results-list` は入口の写真カードの並び `.mj-title-holders` とグリッドの規則を共有（2745行）、名前の帯 `.mj-title-result-name` は `.mj-title-holder-name` と共有（2822行）
+- 決勝の出場回数: `title/search.json` の `p` の3つ目（`[[m の添字, 順位], ...]`）の件数。`build_search_data()`（`generate_title_pages.py` 1130行）が「タイトル」シートの1行1名の決勝結果から作る（1件＝決勝に1回出た）。今の生成物で、同じ選手が同じ期に2回入っているものは0件（583人・366期）。いちばん多いのは荒正義の33回。`title/search.json` の形は変えずに数えられる（読む側〈`scripts/generate_ask_data.py` など〉は直さない）
+- 「決勝N回」の N: 当たった期の数（開いたときに並ぶ期の数）にする。名前だけで探したときは決勝の出場回数そのもの。「鳳凰 佐々木」のように大会名などを足して絞ったときは、開いて並ぶ期の数と合わせる（並びの「当たった期の多い順」とも合う）
+- 読む側: `scripts/promo_video/title/capture.mjs`（#667 の告知動画の撮影）が `.mj-title-result-toggle` と `a.mj-title-result-period` を見ている。この2つのクラスは残す
+- 0件・読み込みの失敗の知らせ・大会名のリンク（`.mj-title-results-taikai`）は変えない
+
 ## 報告
 
 - 状態: 対応中
@@ -82,4 +104,4 @@ title/ の入口の検索の結果は、大きな写真のカード（2列）で
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa2dd83e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f41230.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
