@@ -85,15 +85,29 @@ pro/ のシートで、閉じる操作を文字の「閉じる」から ✕ の�
 - 起動の前に、ほかのワークフローの実行を確かめた（このブランチの「公開対象の検査」1件だけで、スプレッドシートを読み書きしない。12:23 UTC）
 - r/ の作り直し（run 1081、`target_page: ryoei_pages`）: success、ワークフローが 0320ce3b61 をコミット。着手時（23d193641f）との差は `r/world-data.json` に `closeIcon` が増えただけ。`r/index.html` は変わらない。`assets/ryoei/` の差は world.js（6行）と world.css（5行）の閉じるボタンだけ
 
+### レビュー（サブエージェント、1回。対象は 3480afae22）
+
+- 確かめたこと（レビューの側）: テスト全件 OK、`node --check` OK。直す前のコードで新しいテストが落ちる（KeyError）。innerHTML で入れる SVG は定数から作るもので、CSP（`_headers`）に当たらない（nav.js・league.js に前例）。44px・中央寄せは共通の規則を受け継いで効く。r/ に文字の「閉じる」の操作は残っていない
+
+| 指摘 | 扱い |
+|---|---|
+| `r/world-data.json` が作り直されていないと、新しい world.js が古い JSON を読んで「undefined」の文字が出る（要修正） | レビューの時点で作り直しは済んでいた（run 1081、0320ce3b61）。そのうえで下の形に替え、JSON に頼らないようにした |
+| 静的 JS で同じ ✕ を使う既存の形は `assets/nav.js`（`const CLOSE_ICON = '…'` を写して持ち、`test_top_page.py` が `line_icon("close")` と同じことを確かめる）。JSON 経由は別の形を増やし、世代ずれの失敗を持ち込む | 直した（c370c12f6c。world.js に `CLOSE_ICON` を写し、テストで `icons.line_icon("close")` と同じことを確かめる。`closeIcon` を world-data.json から外した）。指示文の前提の「写す形」に当たる。`簡略化:` の1行の代わりに、nav.js と同じく「同じ絵。写して持ち、テストで確かめる」のコメントとテストで二重持ちのずれを防いだ |
+| 文字のボタンが無いことの検査が、引用符や書き方の違いで抜ける | 直した（`'ryoei-close',` の後に文字の引数が続かないことを正規表現で確かめる。直す前の world.js では当たり、今は当たらないことを確かめた） |
+| `world.css` の `.ryoei-viewer` のコメントの「閉じる」が古い言い方 | 見送り（変えた行の外。コード規約「自分が変更した箇所以外にコメントを足さない」） |
+
+- 直した後: テスト OK、`node --check` OK、`check_asset_limits.py` OK。r/ の作り直し（run 1082、c370c12f6c）: success、cd913d5c31 をコミット。着手時（23d193641f）と比べて `r/` の差は無く、`assets/ryoei/` の差は world.js（8行）と world.css（5行）の閉じるボタンだけ
+- 手元の確かめをやり直した: 動画の前面の右上に ✕（44×44px、`aria-label`・`title` とも「閉じる」、文字なし）、押すと閉じる、文字の「閉じる」のボタンは0件、CSP の違反・エラーなし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2374ff73）: https://github.com/retroeater/mj-logs/tree/main/guide/2374ff73
+ガイド文書（この版を写した時点の最新、mj 868c83bf）: https://github.com/retroeater/mj-logs/tree/main/guide/868c83bf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2374ff73/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/868c83bf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/23d19364.md
