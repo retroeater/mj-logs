@@ -49,17 +49,65 @@ CHAT-1203-PRP-53 のレビューの所見 F-33（トップの AI 検索で、写
 
 ## 経過
 
+### 着手前の確認
+
+- 0章: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: 無し。AIC は既存の系列
+- 0章ゲート: 実装を含まない（issue のコメントと docs だけ）ので対象外
+- 冒頭の雛形の行: Chat-Ref・マージ・貼る時機・共通手順はそろっている（指示文は改行が詰まった形で貼られたが、そのまま写した）
+- 作業ブランチ: ローカルの work/1204-aic（112d213fc、AIC-68 の分）は origin/cloudflare の祖先、origin/work/1204-aic もマージ済み。`git checkout`（すでに上）のうえ `git merge --ff-only origin/cloudflare` で 9117fc094 に進めた
+
+### 1. 確かめ
+
+- #654: open、ラベルなし。最近のコメントは AIC-60〜67 の着手・結果。TOP 系列の着手中コメントは無い（TOP 向けのコメントは AIC-30〈2026-11-03「AIC-30 の結果（横断の応答の値の3点。TOP 系列向け）」〉などの形）
+- 受け持ち: docs/notes/ask-worker.md「運用の学び」の「系列の受け持ち」の項（画面〈`assets/top_ask.js`・`assets/nav.js`〉は TOP、Worker は AIC。AIC は #654 にコメントして TOP に回す）。前提と一致
+- F-33 の正（CHAT-1203-PRP-53 のログの所見の表）: 「| F-33 | 後でよい | `assets/top_ask.js:126-137・233` | `loadPhotos`・`showCards` | 写真の索引を待ってからカードを出し、待ち時間に上限が無い。`/pro/search.json` の読み込みが止まると、答えの文は出てもカードが出ない（既存の `簡略化:` は遅れと失敗には触れているが止まったときには触れていない） | 頭文字で先に出して写真に替える（既存の `簡略化:` の次の一手）か、数秒で打ち切る | 第1弾（決定で先に出す） |」
+- 今の cloudflare（9117fc094）の `assets/top_ask.js`: **F-33 は当たる。行番号もレビューの時点と同じ**
+  - 124行: `// 簡略化: 最初のカードは索引(約177KB)を読み終えてから出し、読めなかったときはページを読み直すまで頭文字。遅れが気になれば頭文字で先に出して写真に替える`
+  - 126〜137行 `loadPhotos()`: `fetch(PRO_SEARCH_URL)`（35行 `'/pro/search.json'`）に打ち切り（`AbortController`・タイマー）が無く、失敗（`!res.ok`・`catch`）のときだけ `{}`（頭文字）になる
+  - 227〜238行 `showCards()`: 233行 `loadPhotos().then(...)` の中でだけ `renderCards` を呼ぶ。promise が決まらなければカードは出ない
+- F-33 を扱う open の issue: 無し（`gh api search/issues`、`is:issue`: `top_ask`・`写真の索引`・`F-33`・`カード 写真 待つ`。当たった #641・#696 の本文・コメントを `F-33`・`loadPhotos`・`写真の索引`・`top_ask` で grep し、F-33 の記述は無い）
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で docs/decisions/operations.md・`assets/top_ask.js` を変えているもの: 無し
+
+### 2. #654 へのコメント
+
+- https://github.com/retroeater/mj/issues/654#issuecomment-7412430049
+- 中身: F-33 の行の引用と今の行番号（124・126〜137・227〜238・233行。レビューの時点と同じ）、決定（2026-12-04、平野さん）、直し方の案2つ（チャット側の案と明記。推奨は「頭文字で先に出して写真に替える」で、理由は待つ秒数を決めなくてよく止まったときと遅れたときが同じ動きで済むこと）、#707 と重なりうること、`assets/top_ask.js` を変える未マージのブランチは無いこと
+- 案1に、コードを読んで気づいた点を添えた: 替えるときに `renderCards()` で作り直すと「ほか N件」を開いた状態とフォーカスが戻るので、頭文字の印（`initialMark`）だけを写真（`photoMark`）に差し替える形が要りそう。案2には、打ち切った後は `photos` が作り直されずページを読み直すまで頭文字のままになることを添えた
+- 本文・状態・ラベルは変えていない。作業はこのコメント1件だけなので、別の着手中コメントは書いていない
+- #707 は open（「ナビの AI 検索の欄で、入力中に選手名の候補を出す」）
+
+### 3. 決定の記録
+
+- docs/decisions/operations.md の末尾（「2026-12-04（CHAT-1204-AIC-68）」の後）に「2026-12-04（CHAT-1204-AIC-69）」の節を足した。同じ趣旨の記述は 3011 行の「AIC はカード（`assets/top_ask.js`・`assets/nav.js`）を変えない（#654）」（2026-11 の決定）で、今回の決定と矛盾しないので変えていない
+- ドキュメントと issue だけなので、自己レビュー（コード・生成物・ワークフロー・配信設定を変えた指示が対象）は受けていない
+
+### 4. マージ
+
+- ドキュメントのみ（docs/logs・docs/decisions）なので、この報告と一緒に `git push origin work/1204-aic:cloudflare` で入れる（push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめる）
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1204-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-AIC-69.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-aic
+- 確認用URL: なし（ドキュメントのみ）
+- マージ: 済（ドキュメントのみ。この報告のコミット）
+- issue: #654（F-33 を記録して TOP 系列に回すコメント https://github.com/retroeater/mj/issues/654#issuecomment-7412430049 ）。#707 は重なりうる issue としてコメントに書いた（変えていない）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 783c5ec9）: https://github.com/retroeater/mj-logs/tree/main/guide/783c5ec9
+ガイド文書（この版を写した時点の最新、mj 45039b20）: https://github.com/retroeater/mj-logs/tree/main/guide/45039b20
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/45039b20/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/45039b20/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/45039b20/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/45039b20/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/45039b20/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/45039b20/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/23d19364.md

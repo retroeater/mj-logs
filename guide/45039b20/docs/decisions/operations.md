@@ -3170,3 +3170,11 @@ TRP 系列（CHAT-1203-TRP-01〜CHAT-1204-TRP-09）の振り返り（Fable 5.2 �
   - Worker のテスト（`workers/*/test/`）を CI で回す課題は、#564（GitHub Actions の整理）の中で進める。新しい issue は起こさない（#564 にコメント）
   - 作り直しのワークフローのコミット（github-actions[bot]、GITHUB_TOKEN の push）でビルドが失敗しても `check-build-failure.yml` が起動せず通知が出ない件は、新しい issue（#711）で Actions を受け持つ系列（#564 の系列）が扱う。#561（closed）は開け直さない
 - 作業中の回答: なし
+
+## 2026-12-04（CHAT-1204-AIC-69）
+
+- CHAT-1203-PRP-53 のレビューの所見 F-33（トップの AI 検索で、写真の索引〈`/pro/search.json`〉を待つ時間に上限が無く、読み込みが止まると選手のカードが出ない。`assets/top_ask.js` の `loadPhotos`・`showCards`）
+  - PRP では直さず、AIC に回す（PRP のチャットで）
+  - AIC でも直さない。#654 に所見を記録し、TOP 系列（`assets/top_ask.js` の受け持ち）に回して TOP が直す（AIC のチャットで。#654 にコメント）
+  - 直すかどうか、どちらの直し方（頭文字で先に出して写真に替える／数秒で打ち切る）にするか、いつ直すかは TOP 系列が決める
+- 作業中の回答: なし
