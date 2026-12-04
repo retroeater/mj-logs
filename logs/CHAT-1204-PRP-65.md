@@ -51,28 +51,43 @@ CHAT-1204-PRP-64 が止まった2点を片付けて、PRP-60〜64 の分（pro/ 
 
 ## 経過
 
+- 識別子: 同じ Chat-Ref のコミット無し。0章: 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし。#641 は open（着手中コメント済み）
+- work/1204-prp はリモートにあり未マージ。origin/cloudflare（4件先、docs のみ）を取り込み（衝突なし）
+- サイトマップ: `git checkout origin/cloudflare -- sitemap-live.xml sitemap-pages.xml sitemap-title.xml sitemap-wayhome.xml` で戻すコミット（16704d61a の親、405行の入れ替え）。`git diff origin/cloudflare HEAD` の pro/・docs/ 以外は assets/pro.js・style.css・scripts/（生成スクリプト・icons・テスト）だけで、pro/ 以外の公開中のページの生成物の差は 0
+- テスト: `python3 -m unittest discover -s scripts/tests` 2616 OK（AI 検索の player・redo などの失敗なし）。node --test: ask 243・pros-redirect 8・scheduler 47 すべて pass
+- 作業ブランチのビルド: 16704d61a の `Workers Builds: mj` は success（2026-12-04T09:13Z）、`check` も success。プレビューで比較ページを開き、値のリンク（鳳凰戦・女流桜花・WRC・最強戦・タイトル戦決勝）を確かめ、鳳凰戦の値を押すと houou/players/ の個人成績が開いた。22ba65f28 の failure は再現しなかった（前提の「途中で止まった」に合う。原因は確かめられない）
+- マージの直前に origin/cloudflare が docs だけの4件進んでいたので取り込んだ（3a03d4561）。この取り込みは docs だけの push なのでプレビューのビルドは作られない（docs/notes/cloudflare.md「docs だけの push ではプレビューを作らない」）。16704d61a との差が docs/ だけ（`.assetsignore` で配信外）であることを確かめ、マージの条件の「最新のコミットのビルドが success」は 16704d61a のビルドで満たすと判断した
+- マージ: 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin HEAD:cloudflare`（112d213fc..3a03d4561）。本番の `Workers Builds: mj`（3a03d4561）success
+- マージの後の作り直し: 「ページの再生成」run 47306147786 success → 37b5c69cb。その本番の `Workers Builds: mj` も success。**37b5c69cb で、戻したサイトマップ4つの `<lastmod>` 405件が再び 2026-12-03 になった**（ほかのファイルの差は無し。ワークフローの `--from-git` が導いた値で、PRP-61 のログの見込みのとおり。手では触っていない）
+- 本番の確かめ（UA に mj-internal）: pro/・個別ページ・pro/compare/ とも robots の noindex あり。個別ページに `pro_ics_sheet`（見出し「出演予定をカレンダーに追加（自動更新）」）、`.mj-pro-tools`（SNS のアイコンの後に `.mj-pro-actions` のカレンダー〈title「カレンダーに追加」〉と ☆〈data-fav-slug〉）。トップに VS（`.mj-pro-compare-link`）。本番の assets/pro.js に新しい行の名前（「鳳凰戦出場」）。ブラウザでの見え方は確かめていない
+- レビュー: 今回の変更は cloudflare の版のサイトマップを写すだけ（コード・生成スクリプトの変更なし）なので、サブエージェントのレビューは行っていない
+- 決定の記録: docs/decisions/pros.md に 2026-12-04（CHAT-1204-PRP-65）の節を足した。docs/logs/CHAT-1204-PRP-64.md の状態の末尾に ` / 続き: CHAT-1204-PRP-65` を足した
+
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1204-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-65.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: 本番 https://ryoei.pro/pro/（noindex・未公開）
+- マージ: 済（3a03d4561。PRP-60〜65 の分。マージの後の作り直し 37b5c69cb）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - マージの後の作り直し（37b5c69cb）で、サイトマップ4つの `<lastmod>` 405件が再び 2026-12-03 になった。ワークフローが導いた値で、今の cloudflare の正の値。揺れの issue を起票するときの材料にしてほしい（この指示では起票していない）
+  - 取り込んだ後の最新のコミット（3a03d4561）は docs だけの差なのでプレビューのビルドが無く、「最新のコミットのビルドが success」の条件は、配信の中身が同じ 16704d61a のビルドの success で満たすと判断してマージした
+  - 雛形の行の欠け: なし
+- 未確認の項目: ブラウザ・iPhone の実機での本番の見え方（HTML の中身だけ確かめた）。22ba65f28 のビルドの failure の原因（再現せず）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 112d213f）: https://github.com/retroeater/mj-logs/tree/main/guide/112d213f
+ガイド文書（この版を写した時点の最新、mj c324432d）: https://github.com/retroeater/mj-logs/tree/main/guide/c324432d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/112d213f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3a03d456.md
