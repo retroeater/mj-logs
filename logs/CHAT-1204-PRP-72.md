@@ -84,6 +84,21 @@ pro/ の公開の前に入れると決めていた残りの最後、個別ペー
 - テスト: `TimelineTest` を見本1の形に直し、読めない年（F-7）・昇級のすべてと `contest.leagues`（F-12）・同じ年の前期と後期の並び・初めての放送対局・面に放送だけの人・`load_milestones()` の一時ディレクトリでの読み合わせ（`leagues.json` の「18前」→ 18、results・タイトル戦・最強戦、F-28）を足した。新しいテストは直す前のコード（fcd2ce00d 系の HEAD を worktree に取り出してテストだけ写した）で10件が落ちることを確かめた
 - 全テスト: `python3 -m unittest discover -s scripts/tests` 2662件 OK（AI 検索の player・redo のテストも落ちていない）。`node --test workers/*/test/*.test.mjs` 3か所 243・7・47件 OK
 - 作り直し: `regenerate-page.yml`（target_page `pro_pages`、ref work/1204-prp）を実行（run 47344882650）
+- 作り直しの結果: run 47344882650 は success。3bdbcc7a6（chore: regenerate pro/ …）が作業ブランチに入った。差は `pro/` の中の 769 ファイルだけ（`git diff --name-only 5b63fc59a 3bdbcc7a6` で `pro/` の外は0件。件名の `workers/pros-redirect/data.json`・`_redirects` は変わっていない）。公開中のページの生成物は変わらない
+- 年表のある在籍者: 769名（在籍者 1099名）。節目の行の中央値 6、「もっと見る」でたたむ人 102名
+- 確認用の選手（生成物から選んだ）
+
+  | slug | 選んだ理由 |
+  |---|---|
+  | yuumi.uotani.25 | 行がいちばん多い（41行、30行をたたむ）。女流（鳳凰戦と女流桜花の両方） |
+  | hisato.sasaki.22 | 行が多い。タイトル戦・最強戦・昇級がどれも多い |
+  | taeko.nakano.30 | 女流。13行で古い2行をたたむ。4色すべて。同じリーグへの2度目の昇級がある |
+  | yoshifumi.matsuzaki.17 | 昇級が8件 |
+  | daisuke.suzuki.39 | 最強位（最強戦の節目） |
+  | ryo.ishikawa.34 | 行が少ない（7行、たたまない）。最強戦のファイナル進出。4色すべて |
+  | miho.chiba.36 | いちばん少ない（初めての放送対局と入会だけ） |
+
+- 撮影: taeko.nakano.30・ryo.ishikawa.34 の年表の節を 390px・明暗で撮った（`docs/logs/CHAT-1204-PRP-72/`、ローカルの http.server で 3bdbcc7a6 の生成物を表示）。見えている行は 12（節目10＋ボタン＋入会）と 7、横はみ出しなし、ページのエラーなし
 
 ## 報告
 
