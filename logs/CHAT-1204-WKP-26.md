@@ -66,17 +66,73 @@ github-actions[bot]（GITHUB_TOKEN の push）のコミットでは、外部の 
 
 ## 経過
 
+### 着手前の確かめ（2026-12-04）
+
+- 0章: ログの「指示」欄の末尾が指示文の最後の行と一致する
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: 全ブランチに無し
+- 作業ブランチ: ローカルの `work/1204-wkp` が `origin/cloudflare` の祖先（`origin/work/1204-wkp` もマージ済み）→ `git checkout work/1204-wkp` のうえ `git merge --ff-only origin/cloudflare`（Already up to date。起点 1d31f9aad）
+- CHAT-1204-WKP-25 のログの状態に ` / 続き: CHAT-1204-WKP-26` を足した（最初のコミット 8fc67ce20）
+
+### 手順1の確かめ
+
+- #711: open。コメントは WKP-25 の着手中（09:26）と着手の解除（09:34）の2件だけで、他セッションの着手中は無い。実装の前に止まったので、着手中のコメントは書かず、判断待ち（着手していない）のコメントを1件だけ書いた
+- 未マージのブランチ（`git branch -r --no-merged origin/cloudflare`）のうち、変えるファイルに当たるもの:
+
+| ブランチ | 当たるファイル | 箇所 | 判定 |
+|---|---|---|---|
+| origin/work/1115-rsc-autowrite（最終 2026-12-01） | run-daily.yml・docs/decisions/automation.md | run-daily.yml の先頭のコメント（sokuho の行）・`saikyo` の `needs`・`saikyo` の permissions。automation.md は末尾の追記 | 見回りは末尾（`logs` の前後）なので別の箇所。止まらない |
+| origin/work/1103-ryo5（最終 2026-11-03） | docs/notes/github-actions.md | `fetch-x-posts.yml` の行 | 別の節。止まらない |
+| origin/work/1204-prp | scripts/tests/ の別のテスト | — | 関係なし |
+
+- run-daily.yml の構造: 前提どおり。最後のジョブは `logs`（271行目付近、`needs: [saikyo, images, dojo, branches, meibo, birthday, unregistered, xconvert, logpage, sokuho, xcyber, wayhome]`、`if: ${{ !cancelled() }}`、mj-logs の `sync-from-mj.yml` を起動）。push するジョブ（live・sns・saikyo・images・logpage、branches はブランチの削除）はすべて `logs` の needs の下にある
+- **bot のコミットの見分け方: 前提と実物が食い違う（止まる条件）**
+
+### 食い違い: 「cloudflare の first-parent の履歴の、押した者が github-actions[bot] のコミット」は、本番でビルドされた bot の push と一致しない
+
+前提は「cloudflare の first-parent の履歴から、直近24時間に cloudflare に入った github-actions[bot] のコミットを選ぶ」。実物では、人が作業ブランチで `origin/cloudflare` を取り込んだマージコミットを cloudflare へ fast-forward で push すると、cloudflare の first-parent は作業ブランチの側をたどり、その間に bot が cloudflare に直接 push したコミットは2番目の親の側に回る。逆に、作業ブランチの手動実行で bot がその作業ブランチに積んだコミット（プレビューでビルドされる）が first-parent に入る。
+
+比べ方: リポジトリの活動の API（`GET /repos/retroeater/mj/activity?ref=refs/heads/cloudflare&actor=github-actions[bot]&activity_type=push&time_period=month`）で「bot が cloudflare に push した先頭（`after`）」を取り（2026-11-04〜12-04 で 175 件）、`git log origin/cloudflare --first-parent --author=github-actions[bot]` と 2026-11-05 以降で突き合わせた。
+
+| | 件数（2026-11-05〜12-04） |
+|---|---|
+| bot が cloudflare へ push した先頭（活動の API） | 171 |
+| first-parent の bot のコミット | 141 |
+| 活動の API にあって first-parent に無い（**取りこぼす本番の push**） | 68 |
+| first-parent にあって活動の API に無い（**作業ブランチの bot のコミット。プレビュー**） | 38 |
+
+- 取りこぼす例: 388656308（2026-12-03 19:07 UTC、chore: regenerate live/ …）・26f41230e（同 19:15、chore: update broken image list）・02195513c（11-28、saikyo/）。どれも Cloudflare の check suite の head_branch は `cloudflare`（本番）。12-03 の毎朝の運行のコミットが first-parent に無いので、前提のままだと翌朝の見回りで run-daily のコミットを見落とす日が出る
+- 余分に入る例: 026390e2e（work/1201-prp-pg）・030e53b5b（work/1125-lvp-top）・06e90857c（work/1130-prp-pre）。check suite の head_branch は作業ブランチ（プレビュー）。プレビューの失敗を本番の失敗として知らせる誤報になる（#634 で除いた誤報と同じ型）
+- 補足: 同じ期間に人（Claude）が cloudflare に push した 584 件で、先頭が bot のコミットだった push は 0 件
+
+**WKP-25 の数値への影響**: WKP-25 の「4.」の bot のコミットの件数（約 4.7 件/日）と「3.」の突き合わせ（bot 44 件）は first-parent で数えたので、作業ブランチの bot のコミット（プレビュー）を含み、cloudflare への直接の push の一部を落としている。bot が cloudflare に push した先頭は 171 件/30 日 ≈ **約 5.7 件/日**。「bot のコミットの check-run では check_run が起動しない」という結論は、プレビューの分も同じ決まり（head SHA が Actions に結び付く）に当たるので変わらない。(3a) の使用量の見込み（月 約 30〜90 分）は、1 日 1 回の実行で API を引く回数が少し増えるだけで変わらない見込み
+
+### 代わりの案（チャット側の判断待ち）
+
+| 案 | 選び方 | 良い点 | 気になる点 |
+|---|---|---|---|
+| A（推奨） | 活動の API で、期間内に cloudflare へ push された先頭（`after`）のうち、コミットの committer が github-actions[bot] のものを選ぶ（actor で絞らず、先頭のコミットの作り手で絞る。人の push の先頭が bot のコミットの場合も拾う） | 本番でビルドされる SHA（push の先頭）そのものを見る。作業ブランチの bot のコミットは入らない。push の箇所に手を入れない | GITHUB_TOKEN（`contents: read`）でこの API を引けるかは未確認（作業ブランチの手動実行で確かめる）。`time_period` は day・week・month などの粒度なので、期間は `timestamp` でスクリプトが絞る。1回の push に複数のコミットがあっても、ビルドされるのは先頭だけなので先頭だけ見る |
+| B | cloudflare から届く bot のコミットを全部（`git log --author`、first-parent なし）取り、Cloudflare の check suite の head_branch が `cloudflare` のものに絞る | 活動の API を使わない | head_branch は「最初に push されたブランチ」で、本番かの判定としては間接的。コミットごとに check suite を引くので REST が増える |
+| C | B の絞り込みを、`check_build_failure.py` と同じく Cloudflare のビルドの API（`CF_BUILDS_TOKEN`）でブランチを確かめる形にする | 本番かを Cloudflare の側で確かめる（#634 と同じ） | Secret を run-daily の新しいジョブにも渡す。API の呼び出しが増える |
+
+### 決めてほしいこと
+
+- bot のコミットの見分け方を A（活動の API の push の先頭）に替えてよいか（B・C でもよい）。決まれば、この指示の残り（手順2・3）をそのまま進められる。手順3 (a) の期間（2026-12-02 18:00〜12-03 06:00 UTC）の bot の push の先頭は 7c84e2bf0・d3424b3f3・00c214b7e の3件で、d3424b3f3 の失敗2件を見つける確かめはそのまま使える
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1204-wkp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-wkp/docs/logs/CHAT-1204-WKP-26.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-wkp
 - 確認用URL: なし
-- マージ: 未
-- issue: #711
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 未（止まる条件「手順1の前提の確かめで食い違いがある（bot のコミットの見分け方）」に当たったため。実装は始めていない）
+- issue: #711（判断待ちのコメントだけ。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - 前提の「cloudflare の first-parent の履歴の bot のコミット」は、本番でビルドされた bot の push と一致しない（30日で本番の push 171件のうち68件を落とし、作業ブランチの bot のコミット38件を含む。`## 経過` の「食い違い」）。見分け方を案 A（リポジトリの活動の API で、cloudflare への push の先頭のうち committer が github-actions[bot] のもの）に替えてよいか
+  - WKP-25 の bot のコミットの件数（約 4.7 件/日）は first-parent で数えた値で、cloudflare への bot の push の先頭は約 5.7 件/日（結論・推奨は変わらない）
+- 未確認の項目:
+  - GITHUB_TOKEN（`contents: read`）でリポジトリの活動の API を引けるか（案 A を選んだら、作業ブランチの手動実行で確かめる）
 - エラー: なし
 
 <!-- guide-links -->
