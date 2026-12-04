@@ -46,17 +46,44 @@ CHAT-1204-PRP-60 で名前の面の右上にカレンダー・VS・☆を並べ�
 
 ## 経過
 
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。同じ Chat-Ref のコミットなし。origin/work/1204-prp（aaf2a0ddc）は未マージ。#641 は open で、着手中のコメントを書いた
+- 取り込み: origin/cloudflare が15件進んでいた（TRP の title/ の直しとログ）。merge で衝突なし（6ad68f387。style.css は自動で合わさった）
+- 実装（4601bd969）: 名前の面のアイコン3つ（`face_actions()`）を名前の右上から外し、`.mj-pro-who` の中の新しい行 `.mj-pro-tools` に、SNS のアイコン（`.mj-pro-icons`、左詰め）の後ろに置いた（`margin-left: auto` で右詰め）。SNS の無い選手も3つだけの行を出す。名前の右の 120px の空き（`.mj-pro-name::before`）、`.mj-pro-face` の `position: relative`、`.mj-pro-actions` の絶対配置は消した。SNS が3つの選手（37名）でも 390px で1行に入るよう、行の中では SNS のアイコンの間を空けない（4px → 0）。360px では右の3つが次の行の右端へ回る（`flex-wrap`）。テスト `test_icons_at_end_of_sns_row`（SNS あり・なしの両方で、3つが名前の後ろの行の SNS の後ろにあること）を足し、修正前（6ad68f387）のコードでは落ちることを確かめた（`git worktree` で HEAD を出して新しいテストだけ写して実行: errors=1）。`docs/notes/pro-pages.md` を直した
+- テスト（4601bd969）: Python 2,600 件 OK。Node は ask 243・pros-redirect 8・scheduler 47 すべて pass（AI 検索の player・redo などの落ちは無し）
+- 作り直し: 作業ブランチの ref で `regenerate-page.yml`（`target_page: pro_pages`、run 47268598047。起動前に実行中・待ちの run は「公開対象の検査」1件だけで、シートを読み書きするものなし）→ success。生成のコミット 3c3863d40 は 1,102 ファイル: pro/ の `index.html` 1,098（個別ページすべて）と、`sitemap-live.xml`・`sitemap-pages.xml`・`sitemap-title.xml`・`sitemap-wayhome.xml`。サイトマップの差は `<lastmod>` の行 405件だけで（ほかの行の差 0）、すべて 2026-12-03 になった。ページの生成物（HTML・JSON）の差は pro/ の外に無い。この 405件は PRP-59 の生成（fa882bacb）で cloudflare に入った値と同じで、その後の cloudflare の title/ の生成（b7aee6b57）で前の日付（2026-10-29 など）に戻っていた。`update_sitemap_lastmod.py --from-git` が git の履歴の形（merge のたどり方）から各ページの最終コミットを導くため、ブランチによって値が揺れていると見ている。止まる条件の「pro/ 以外の公開中のページの生成物に差」は HTML の中身の差と読み、止めなかった（判断が必要なことに書いた）
+- 自己レビュー（新しい文脈のサブエージェント。1回目は 4601bd969、2回目は 872098ada）:
+
+  | 指摘 | 扱い |
+  |---|---|
+  | `.mj-pro-icons` の gap・margin の変更は、鳳凰戦・女流桜花・WRC・WRC-R・最強戦の個人成績の名前の面（`assets/league.js`・`assets/saikyo.js` の `snsIcons()`）と共有のクラスにも効き、公開中のページのアイコンがずれる | 直した（872098ada。`.mj-pro-icons` は元の値に戻し、`.mj-pro-tools .mj-pro-icons` でだけ上書き） |
+  | 任意: 「名前の面の右上」と書いたままのコメント（generate_pro_pages.py・pro.js・style.css・テスト2本） | 直した（872098ada） |
+  | 任意: コミットの時点で pro/ を作り直していない | 意図どおり（作業ブランチの ref で作り直した〈3c3863d40〉） |
+  | 2回目: 要修正・任意なし（元の値が 6ad68f387 と同じ、上書きの詳細度 0,2,0 で足りる、コメントの直しで動きは変わらない） | — |
+- プレビュー（872098ada の Workers Builds: mj、success。Playwright・UA に mj-internal）:
+  - 名前が5字（SNS 2つ・予定あり）・3字（SNS 1つ）・SNS の無い選手を1人ずつ、390px と PC・明るい／暗い配色で 12枚撮り、`docs/logs/CHAT-1204-PRP-61/`（`player-five-`・`player-three-`・`player-nosns-` × `390`/`pc` × `light`/`dark`）に置いた
+  - 3人とも名前は1行。アイコン3つはどれも 44×44 で、SNS の行の右端（390px で x=238〜370）。SNS のある選手は SNS が左詰め（右端 x=149・193）で、間が空いて左右に分かれる。SNS の無い選手は3つだけの行。横のはみ出しなし（scrollWidth 390）
+  - SNS が3つの選手 37名: 390px では全員、右の3つが SNS と同じ行。360px では全員、次の行の右端へ回る（SNS 3つと右の3つが接して見える 390px の見え方は、ローカルのテストの部品で確かめた）
+  - 名前の長さ（390px、6字以上の 13名を全員開いた）: 6字 10名・7字 1名・8字 1名は1行。11字の1名だけ2行に折り返す（収まらない選手は1名、最長は11字）。360px では 8字の1名も2行になる。5字以下は 5字の選手で1行を確かめた
+- 鳳凰戦の個人成績（`houou/players/?name=`、SNS のある選手1人）の名前の面の `.mj-pro-icons` の計算値は、プレビュー（872098ada）と本番で同じ（margin-left -11px・margin-top 2px・gap 4px）
+- docs/decisions/pros.md に「2026-12-04（CHAT-1204-PRP-61）」の節（置き換えの印つき）を足し、`docs/logs/CHAT-1204-PRP-60.md` の状態に「 / 続き: CHAT-1204-PRP-61」を足した
+
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1204-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-61.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告。pro/ の個別ページ）
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり。PRP-60 の分も未マージ）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - 名前の長さ: 390px で1行に収まらない選手は1名（最長の11字）。7字・8字は1行に収まる（360px では 8字の1名も2行）。指示のとおり名前は小さくしていない
+  - SNS が3つの選手（37名）は、390px で SNS と右の3つが間を空けずに並び、左右の区切りが見えにくい（SNS の間を 4px から 0 にして1行に収めた。間を空けると 390px でも右の3つが次の行へ回る）。この見え方でよいか、区切りを付けるか（iPhone で見てほしい）
+  - 作業ブランチの生成で、サイトマップ4つの `<lastmod>` 405件が 2026-12-03 になった（ページの中身の差は無し）。PRP-59 で cloudflare に入った値と同じだが、その後の cloudflare の title/ の生成で前の日付に戻っており、`--from-git` の導き方がブランチの履歴の形で揺れているように見える。マージのときの作り直しで値が決まるので止めなかったが、揺れを直すかは別の issue で判断がいる
+  - PRP-60 の判断待ちの項目（シートの文言と動き・「Google カレンダーに追加」の行・仮置き）は残ったまま
+  - 指示文の雛形の行の欠け: なし
+- 未確認の項目:
+  - iPhone の実機での見え方（Chromium だけで確かめた）
 - エラー: なし
 
 <!-- guide-links -->
