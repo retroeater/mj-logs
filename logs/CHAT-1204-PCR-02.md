@@ -98,7 +98,7 @@ CHAT-1204-PCR-01 の「判断が必要なこと」への平野さんの回答を
 
 | ref | 結果 |
 |---|---|
-| origin/cloudflare（26f41230e の後の取り込み先、2087d55f7） | 5件のうち3件失敗・1件エラー。`fetch-gsc.yml:fetch`（checkout が資格情報を残す、robots の段がトークンを受け取る）、`update-live-channel.yml:update`（checkout が資格情報を残す、層2の段がトークンを受け取る）、層1のコミットの段が見つからない、job robots が無い |
+| origin/cloudflare（2087d55f7） | 5件のうち3件失敗・1件エラー。`fetch-gsc.yml:fetch`（checkout が資格情報を残す、robots の段がトークンを受け取る）、`update-live-channel.yml:update`（checkout が資格情報を残す、層2の段がトークンを受け取る）、層1のコミットの段が見つからない、job robots が無い |
 | work/1204-pcr（46140e5f7） | 5件のうち1件失敗: `update-live-channel.yml:update` の「層2 使われていない登録を調べる」（push・pull でない段がトークンを受け取る）。下の「判断が必要なこと」のとおり、まだ直していない |
 
 - `update-live-channel.yml` の push の段の前のコメントを「push に使うトークンはこの段にだけ渡す」に直した（PCR-01 のレビューの指摘。前は「トークンはこの段だけに渡す」）
@@ -109,6 +109,57 @@ CHAT-1204-PCR-01 の「判断が必要なこと」への平野さんの回答を
 - トークンを使う (b) は依存を要る (a) と同じ処理の中にあるので、スクリプトを変えずに「トークンを使う段を依存を入れない job に移す」ことはできない。`--no-issue`（前回を読まない）で動かすと前回なしとして毎日知らせる形になり、振る舞いが変わる
 - スクリプト（`scripts/check_unused_names.py`）を変えるのは、マージの条件5の差分の範囲の外 → 指示文の前提と実物の食い違いとして止まる（CLAUDE.md「Chat-Ref」）。選べる形は `## 報告` の「判断が必要なこと」に書いた
 - この1段が残るので、走査のテストは作業ブランチで1件落ちる。手動実行は2本とも「テスト」の段で落ちる見込みなので、行っていない。zizmor の比べも、直しが揃ってから行う
+
+### サブエージェントのレビュー（1回目、b53bc6959・46140e5f7）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正（判断）: 走査のテストは段の本文に書いたトークンしか見ない。`actions/github-script`（入力 `github-token` の既定が `github.token`）と、それを中で使う `./.github/actions/upsert-issue` の段は、contents: write の job のトークンを依存の後に受け取るのに通る（`regenerate-page.yml:regenerate` の帰り道の知らせ2段、`update-live-channel.yml:update` の層2・層3の知らせ3段、`fetch-redirect-counts.yml:fetch` の #568 のコメント） | 見る範囲を広げると手本の `regenerate-page.yml` と決定2の範囲の外の段が落ちるので、広げずに「判断が必要なこと」に書いた。上限はテストの冒頭に `簡略化:` で残した（4de23c36e） |
+| 判断: 走査の対象を contents: write の job に絞ったこと（既存の `check-image-links.yml` の考え方と合う。ただし決定4の文面は「依存を入れる job」） | 「判断が必要なこと」に書いた |
+| 提案: checkout の確かめは依存を入れる job すべてに当てる（新しく当たるのは例外の2本だけ） | 直した（4de23c36e） |
+| 提案: トップレベルの permissions・`pip install`／`packages:` 以外の入れ方を見ない上限を書く | 直した（4de23c36e、`簡略化:`） |
+| 提案: job robots の権限（issues: write だけ）と、fetch に issues: write が無いことをテストで固定する | 直した（4de23c36e） |
+| 提案: 例外の一覧のコメントに、まだ出ていない Chat-Ref を書かない | 直した（4de23c36e、#668 に） |
+| 要修正（docs）: テストで確かめる規則を `docs/notes/github-actions.md` に残している | 直した（a2fb09291、`actions/checkout` の項をテストへの参照にし、手本に fetch-gsc の robots を足した）。`docs/decisions/security.md` にも 2026-12-04 の決定を足した |
+| 提案: week3 の同じテストの末尾に、鳳凰戦の第43期後期で落ちる固定値が残る | 直していない（今は通り、テストの意図に関わる。「判断が必要なこと」に書いた） |
+
+- 直した後のテスト（a2fb09291）: `python3 -m unittest discover -s scripts/tests` 2606件のうち1件失敗（既知の `update-live-channel.yml:update` の層2の段だけ）。Node は ask 243件・pros-redirect 8件・scheduler 47件すべて成功
+- 2回目のレビューは、残りの直し（下の判断）が入ってから受ける
+
+### マージの判断
+
+| 条件 | 成否 | 根拠 |
+|---|---|---|
+| 1. テストが例外なく全部通る | 未達 | Python で1件失敗（`update-live-channel.yml` の層2の段が残る）。Node はすべて成功 |
+| 2. 2本の手動実行が success | 未実施 | 1 の失敗で、2本とも「テスト」の段で落ちる見込み |
+| 3. push の段と分けた job の bare の4通り | 一部 | `fetch-gsc.yml` の push の段（4通りとも通る）と job robots の受け渡し（差分あり・なし）は確かめた。`update-live-channel.yml` は分ける job が決まっていない |
+| 4. zizmor の件数 | 未実施 | 直しが揃ってから比べる（レビューの手元の zizmor 1.31.1 では `fetch-gsc.yml` の検出なし） |
+| 5. 差分の範囲 | 達 | このブランチで足したコミットは2本のワークフロー・`week3.test.mjs`・`scripts/tests/test_push_credentials.py`・`docs/notes/github-actions.md`・`docs/decisions/security.md`・2つのログだけ（ほかは `origin/cloudflare` の取り込み） |
+| 6. 走査のテストが origin/cloudflare で落ち、作業ブランチで通る | 一部 | origin/cloudflare では落ちる。作業ブランチでは1件落ちる |
+| 7. レビューの指摘が残っていない | 未達 | 判断の要る指摘が残り、2回目を受けていない |
+
+→ マージしない。判断待ちで止まる。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1204-pcr
+- ログ: https://github.com/retroeater/mj/blob/work/1204-pcr/docs/logs/CHAT-1204-PCR-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-pcr
+- 確認用URL: なし（ワークフロー・テスト・docs の変更で、ページは変わらない）
+- マージ: 未（条件1・2・3・4・6・7を満たさない。平野さんの判断待ち）
+- issue: #668（判断待ちのコメントを書いた。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - 決定2の `update-live-channel.yml`「層2 使われていない登録を調べる」は、スクリプトを変えないと依存を入れない job に移せない（`scripts/check_unused_names.py` は、依存の要るシートの読み込みと、`GITHUB_TOKEN` での #475 の前回の注記の読み込みを1回の実行で行う）。次から選ぶ
+    - A（Code の推し）: スクリプトに前回の注記をファイルで受ける入力を足す（テストも足す）。依存を入れない job（`issues: read` だけ）が `update` の前に #475 の bot のコメントを読み、注記を出力で渡す。`update` の段はトークンを持たない。振る舞いは変わらない。差分の範囲に `scripts/check_unused_names.py` を足すことになる
+    - B: スクリプトは変えず、調べる段を `update` の後の別の job（依存あり・トークンは読むだけ〈contents: read・issues: read〉）に移し、層2の知らせ（github-script）も依存を入れない別の job に移す。依存を入れる job が読むだけのトークンを持つ形になり、決定2の「依存を入れない別の job」とは違う。知らせが層3より後になる
+    - C: この段を例外の一覧に足し、後の指示で直す
+  - レビューの指摘: `actions/github-script` と `upsert-issue` の段は、書いていなくても job のトークン（contents: write）を既定で受け取る（`regenerate-page.yml:regenerate` の2段、`update-live-channel.yml:update` の層2・層3の知らせ3段）。push の段と同じく「依存のコードを呼ばない段」として認めるか、知らせも依存を入れない別の job に移すか。走査のテストは今は見ていない（`簡略化:` に書いた）
+  - 走査のテストの対象: checkout の確かめは依存を入れる job すべて、トークンの確かめは `contents: write` の job だけにした。トークンの確かめも依存を入れる job すべてに当てると、`regenerate-saikyo.yml:abema`（issues: write の `GH_TOKEN` を依存を入れた python に渡す）も当たり、例外が2本では足りない。この絞り方でよいか
+  - week3 のテストの末尾の固定値（鳳凰戦の第43期後期・最強戦の2026年度）は、次の期のデータで落ちる見込み。今回は触っていない。直すなら workers/ask の系列に回すか
+- 未確認の項目:
+  - 2本の手動実行・zizmor の比べ・`update-live-channel.yml` の bare の確かめ・2回目のレビューは、上の判断の後
+- エラー: なし
 
 
 <!-- guide-links -->
