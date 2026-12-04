@@ -53,28 +53,52 @@ CHAT-1204-PRP-66 のプレビューへの平野さんの回答を入れ、PRP-66
 
 ## 経過
 
+- 識別子: 同じ Chat-Ref のコミット無し。0章: 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし。#641 は open（着手中コメント済み）
+- work/1204-prp はリモートにあり未マージ。origin/cloudflare は先に進んでいなかった
+- **前提の確かめ（青い太字の正体）**: 実物では、青い太字は「多い方の印」だった（style.css の `.mj-pro-compare-table .is-more` が `color: var(--mj-n-accent)`・`font-weight: 700`）。値のリンク（`.mj-pro-compare-link-value`）は `color: inherit`（字の色のまま）だったので、多い方はリンクでもそうでなくても青の太字、少ない方のリンクは黒の細字に見えていた
+- 実装（a5b236ede）:
+  - 比較ページの名前の面の間の VS を `line_icon("vs", MARK_SIZE)`（32px、aria-hidden、字の色）に。大きさは `scripts/lib/icons.py` に `MARK_SIZE = 32`（2人の間の印）を置き、最強戦の対戦成績の定数（`VS_MARK_SIZE`）をこれに置き換えた（値は同じ 32 なので saikyo/vs/ の生成物は変わらない）。押すボタン（pro/ のトップ）は `ICON_SIZE` の 22px のまま
+  - 値: リンクは左右とも `--mj-n-accent`（「順位を見る」「変更」と同じリンクの色）・下線なし。`.is-more` は太字だけ（色を外した）。リンクでない値は字の色のまま。太字はリンクの値にもリンクでない値にも同じに付く
+  - テスト: test_pro_compare に VS の印（32px の線のアイコン・aria-hidden・文字の VS が無い）と CSS（リンクの色が accent、`.is-more` に色が無く太字）を足した。test_saikyo_vs の参照を `MARK_SIZE` に。修正前のコードに当てると failures=1・errors=1（worktree で確認）
+  - レビューの任意の指摘で、generate_saikyo_pages.py の import 行のコメントを「pro/ の比較ページと同じ 32px の MARK_SIZE」に直した（8c09e3ae3、コメントのみ）
+- テスト: `python3 -m unittest discover -s scripts/tests` 2620 OK（AI 検索の player・redo などの失敗なし）。node --test: ask 243・pros-redirect 8・scheduler 47 すべて pass
+- 再生成: pro_pages を作業ブランチで作り直し（run 47318673356、success → add391252）。差は pro/compare/index.html の1行（VS の文字 → SVG）だけ。サイトマップの差は出なかった
+- マージの条件: `git diff origin/cloudflare HEAD` の pro/・docs/ 以外は、コード（assets/nav.js・assets/pro.js・style.css・scripts/）と、公開中のページの生成物は `saikyo/vs/index.html`（PRP-66 の VS）だけ。ナビの ✕ は assets/nav.js・style.css（実行時に読み込む）。配信の中身のある最新のコミット 8c09e3ae3 の `Workers Builds: mj` は success（プレビュー）
+- プレビュー（390px、明るい配色と暗い配色）: VS は 32px の SVG。値はリンクが左右とも紺（暗い配色は #8ab4f8）で、多い方のリンクだけ太字、リンクでない値は字の色の細字。スクリーンショット `docs/logs/CHAT-1204-PRP-67/compare-390-light.png`・`compare-390-dark.png`
+- マージ: 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin HEAD:cloudflare`（1d31f9aad..8c09e3ae3。PRP-66・67 の分）。本番の `Workers Builds: mj`（8c09e3ae3、10:46:58Z 開始）success。マージの後の「ページの再生成」run 47319250470・「サイトマップの lastmod の同期」run 47319250524 とも success で、作り直しの差は無くコミットは作られなかった
+- 本番の確かめ（UA に mj-internal、HTML と配信ファイルの中身）: pro/・pro/compare/ は noindex あり。saikyo/vs/ と pro/compare/ の VS は 32px の SVG（文字の VS は無し）。本番の assets/nav.js に ✕（`done.innerHTML = CLOSE_ICON`）、style.css に `.mj-nav-sheet-close`。ブラウザでの見え方は確かめていない
+- レビュー（新しい文脈のサブエージェント、a5b236ede と docs のコミット）:
+
+  | 回 | 対象 | 観点 | 結果 |
+  |---|---|---|---|
+  | 1 | a5b236ede・docs | 決定との一致・saikyo/vs/ の生成物が変わらないこと・CSS（配置・暗い配色・チップ・is-more とリンクの重なり・フォーカス）・テスト・docs・MARK_SIZE の取りこぼし | 要修正なし。任意: pro/compare の生成物が旧形（作り直しで解消）・saikyo の import 行のコメント（8c09e3ae3 で直した） |
+
+- 決定の記録: docs/decisions/pros.md と saikyo.md に 2026-12-04（CHAT-1204-PRP-67）の節。docs/notes/pro-pages.md・saikyo-page-design.md を直した。docs/logs/CHAT-1204-PRP-66.md の状態の末尾に ` / 続き: CHAT-1204-PRP-67` を足した
+
 ## 報告
 
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1204-prp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-prp/docs/logs/CHAT-1204-PRP-67.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-prp
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: 本番 https://ryoei.pro/saikyo/vs/ ・ https://ryoei.pro/pro/compare/（pro/ は noindex・未公開）
+- マージ: 済（8c09e3ae3。PRP-66・67 の分。マージの後の作り直しは差なし）
 - issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- 判断が必要なこと:
+  - リーグの行（鳳凰戦・女流桜花）の「多い方」の太字は、チップがもともと太字なので見分けられない（前から docs に「チップの上では見えない」とある仮置き。この指示では変えていない）
+  - 雛形の行の欠け: なし
+- 未確認の項目: ブラウザ・iPhone の実機での本番の見え方（HTML と配信ファイルの中身だけ確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1d31f9aa）: https://github.com/retroeater/mj-logs/tree/main/guide/1d31f9aa
+ガイド文書（この版を写した時点の最新、mj 66d85d4a）: https://github.com/retroeater/mj-logs/tree/main/guide/66d85d4a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d31f9aa/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d31f9aa/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d31f9aa/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d31f9aa/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d31f9aa/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d31f9aa/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3a03d456.md
