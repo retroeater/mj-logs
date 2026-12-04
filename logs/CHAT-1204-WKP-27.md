@@ -139,18 +139,89 @@ CHAT-1204-WKP-26 の目的（#711: bot のコミットの本番ビルドの失�
 
 「bot のコミットの失敗は知らされない」「#711 で検討中」と読める記述は docs/notes・handover・CLAUDE.md に無かった（`#711` の出現は docs/decisions だけ）。
 
+### 自己レビュー（docs/notes/self-review.md、2回）
+
+1回目（`general-purpose`、差分 `origin/cloudflare...cd063d3fc`）: 要修正1・提案7。3つの入口（check_run・手動・workflow_call）での `if:` の働き、権限、`logs` の needs、実データ（`--since 2026-12-01T00:00:00Z` の dry-run で d3424b3f3 の2件だけ）はレビュー側でも確かめられた。
+
+| 指摘 | 扱い |
+|---|---|
+| (1) 要修正: run-daily.yml を変えたのに作業ブランチで run-daily を手動実行していない（workflow_call の経路が一度も動いていない。落ちると毎朝の運行全体が起動時に失敗する） | 実行を試みたが権限の判定で拒否された（下の「run-daily の手動実行」）。**判断待ち** |
+| (2) notify の `if:` の check_run の分岐にまで workflow_ref の確かめを掛けている（マージ前に試せない既存の本番通知の条件を変えている） | 直した（44dee9b34。check_run の分岐は元の式のまま、workflow_ref の確かめは手動実行の分岐だけ） |
+| (3) check-run がまだ1件も無い bot の push を待たず、未完にも出さない（00c214b7e は push から最初の check-run まで 1626 秒） | 直した（44dee9b34。push から30分以内〈`CHECK_RUN_GRACE`〉で check-run が無ければ待ち、残れば「(check-run なし)」として未完に出す。docs/** だけの push〈毎月の本、ビルドが付かない〉はこれより古いので待たない。テスト3本） |
+| (4) `RETRY_WAITS`・`parse_time`・`retryable` が actions_status.py と重複 | 直した（44dee9b34。actions_status から import。連鎖は標準ライブラリだけ） |
+| (5) cloudflare.md とワークフローの先頭のコメントが builds を「最後のジョブ」と書いている（最後は logs） | 直した（44dee9b34） |
+| (6) 文書は「committer が bot」だけで、実装の「push した者が bot ならコミットを引かない」が書かれていない | 直した（44dee9b34。github-actions.md とスクリプトの説明） |
+| (7) PUSH_MARGIN（2時間）より前の push のビルドを見ないことに `簡略化:` の印が無い | 直した（44dee9b34） |
+| (8) 本文の途中で切れた `http.client.IncompleteRead` が OSError でなく、トレースバックで終わり実行サマリが書かれない | 直した（44dee9b34。例外の組 `FETCH_ERRORS` に `http.client.HTTPException` を足した） |
+
+2回目（差分 `cd063d3fc..44dee9b34` だけ）: **要修正なし**、提案4。2回目の後にコードは直していない（直すとレビューを受けていない直しになるため）。
+
+| 指摘 | 扱い |
+|---|---|
+| (2-1) 猶予（30分）を毎回の時計で判定するので、見回りの開始時に push から20〜30分たっていて check-run が無いものは、待つ間に30分を超えると未完の表にも出ずに消える（開始時 21・25・29分で 540・300・60 秒待って何も出ない、とレビュー側で確かめた）。実害は小さい（遅れて付いた失敗は翌日の期間で拾える） | 見送り（判断待ちに書いた。直すなら猶予の判定を見回りの開始の時刻に固定し、境目〈25分前の push〉のテストを足す） |
+| (2-2) スクリプトの説明の「毎朝の運行の最後に」が残っている | 見送り（同上。書き方だけ） |
+| (2-3) `http.client.IncompleteRead` で「確かめられず」になるテストが無い | 見送り（同上） |
+| (2-4) IncompleteRead・RemoteDisconnected は `retryable` が取り直さない（actions_status.py と同じ挙動で、この差分で生じたものではない） | 見送り（actions_status.py の共通の挙動。気になるなら `retryable` 側で） |
+
+### 最終のコード（44dee9b34）での手動実行（dry_run 真、作業ブランチ）
+
+- (a) run 47321644965: patrol success（11:03:23〜11:03:43 UTC、20 秒）。実行サマリは上の (a) と同じ（push 25 件・bot 3 件・失敗 2 件〈143723500387・143701871485〉・未完 0・確かめられず 0）
+- (b) 事前の確かめ（REST、11:03:54 UTC）: 直近24時間に完了した「Workers Builds:」の failure は人の push の 595116a67（144821897782）の1件だけ、bot の push の先頭は0件
+- (b) run 47321779565: patrol success（11:04:16〜11:04:52 UTC、36 秒）。`- 期間(check-run の完了): 2026-12-03T11:04:20Z 〜 2026-12-04T11:04:20Z` `- cloudflare への push: 37 件、うち先頭が bot のコミット: 9 件` `- 失敗: 0 件 / 未完: 0 件 / 確かめられず: 0 件`
+
+### run-daily の手動実行（拒否された）
+
+CLAUDE.md「ブランチ運用」（`.github/workflows/` を変えたらマージ前に作業ブランチで手動実行し、実行できなければ報告して判断を仰ぐ）とレビューの (1) に従い、次を実行しようとした:
+
+```
+gh api -X POST repos/retroeater/mj/actions/workflows/check-build-failure.yml/dispatches -f ref=work/1204-wkp -F 'inputs[check_run_id]=' -F 'inputs[since]=2026-12-02T18:00:00Z' -F 'inputs[until]=2026-12-03T06:00:00Z' -F 'inputs[dry_run]=true' && gh api -X POST repos/retroeater/mj/actions/workflows/run-daily.yml/dispatches -f ref=work/1204-wkp && echo dispatched
+```
+
+**Claude Code の自動の権限判定で拒否された（理由: Destructive or Unwanted Actions）**。別の手段は試していない（前半の check-build-failure.yml の起動だけを、それまで通っていた単独のコマンドで実行し直した〈上の (a)〉）。
+
+- run-daily を作業ブランチで手動実行したときの副作用（docs/notes/github-actions.md「run-daily.yml」・run-daily.yml の先頭のコメント）: 手動実行（`scheduled` なし）は各本に dry-run を渡すが、**saikyo は saikyo/ に差分があれば作業ブランチに生成物をコミットする**。logs は mj-logs の同期を起動する（何度動いても同じ）。所要は 35〜44 分程度（Actions の分を同じだけ使う）
+- 確かめたいこと: `builds` が workflow_call で起動して patrol が選ばれ（notify は skipped）、`dry_run: ${{ !inputs.scheduled }}` が真で渡り、権限の検証で起動時に落ちないこと、`logs` が `builds` の後に動くこと
+
+### 取り込み
+
+- `origin/cloudflare` が進んでいた（66d85d4ab まで。PRP-66・67 の分）ので `git merge --no-edit origin/cloudflare`（衝突なし、092a9d025）。取り込み後に `python3 -m unittest discover -s scripts/tests`: `Ran 2635 tests` `OK`
+
+### マージの条件（指示の「止まる条件」）の照合
+
+| 条件 | 結果 |
+|---|---|
+| テストがすべて通る | 満たす（2635件 OK） |
+| (a) で d3424b3f3 の失敗2件をちょうど見つける | 満たす（run 47319545909・47321644965） |
+| (b) で0件 | 満たす（run 47319673444・47321779565） |
+| 差分の範囲 | 満たす（run-daily.yml・check-build-failure.yml・scripts/check_bot_builds.py・テスト・docs/notes/github-actions.md・docs/notes/cloudflare.md・docs/decisions/automation.md・作業ログ） |
+| 未マージのブランチ・取り込みの衝突 | 当たらない |
+
+機械的な条件はすべて満たすが、**CLAUDE.md の「ワークフローを変えたらマージ前に作業ブランチで手動実行、できなければ報告して判断を仰ぐ」に当たるので、マージしない**（run-daily の手動実行が拒否された）。
+
+### マージ後の最初の予約の起動で見えるはずの形（コードから）
+
+- マージ後の最初の予約の起動は、mj-scheduler の Worker の起動の表（`workers/scheduler/schedule.json` の run-daily.yml の行、04:00 JST）による翌 04:00 JST（19:00 UTC）の run-daily（題 `[scheduled] 毎朝の運行`）
+- ジョブ `builds / patrol`（呼ばれる側のジョブ名の形）が、ほかの本すべての後、`logs` の前に動く。dry_run は偽（`!inputs.scheduled`）
+- 実行サマリ（ジョブ `builds / patrol` のサマリ）は `## bot のコミットの本番ビルドの見回り(#711)` の見出しと、期間（check-run の完了: 見回りの時刻の24時間前〜見回りの時刻）・push の件数と bot の件数・「失敗 N 件 / 未完 N 件 / 確かめられず N 件」の3行。失敗があれば表（コミット・push・check-run・ID・完了・後の同じ Worker の成功）が付き、`::error::bot のコミットの本番の Workers Builds が失敗している(実行サマリの表)` でジョブと run-daily が failure（失敗通知メール）。失敗が無ければ success
+- その朝の毎朝の運行のコミットのビルドが未完なら最長10分待つ（`logs` の起動がその分遅れる）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1204-wkp
 - ログ: https://github.com/retroeater/mj/blob/work/1204-wkp/docs/logs/CHAT-1204-WKP-27.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-wkp
-- 確認用URL: なし
-- マージ: 未
-- issue: #711
-- 判断が必要なこと: なし
-- 未確認の項目: なし
-- エラー: なし
+- 確認用URL: なし（Actions のワークフローとスクリプトの変更で、ページは変えていない）
+- マージ: 未（機械的な条件はすべて満たすが、run-daily の作業ブランチでの手動実行が権限の判定で拒否され、CLAUDE.md「ブランチ運用」のワークフローの手動実行の規則に当たるため）
+- issue: #711（着手中と判断待ちのコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - run-daily.yml を作業ブランチ work/1204-wkp で手動実行して、workflow_call の経路（`builds / patrol` が動き notify が skipped、権限の検証で起動時に落ちない、`logs` が後に動く）を確かめてからマージするか。セッションからの起動（`gh api -X POST repos/retroeater/mj/actions/workflows/run-daily.yml/dispatches -f ref=work/1204-wkp`）は自動の権限判定で拒否された。平野さんが GitHub の画面の「Run workflow」（ブランチ work/1204-wkp、scheduled は付けない）で起動するか、このコマンドを許可するか。副作用: saikyo/ に差分があれば saikyo が作業ブランチに生成物をコミットする（その場合は戻すか、生成物ごとマージしてよいかを決める）。所要 35〜44 分程度
+  - 2回目の自己レビューの提案（猶予30分の判定を見回りの開始の時刻に固定し境目のテストを足す・スクリプトの説明の語・IncompleteRead のテスト）を、続きの指示で直すか（直せば差分のレビューを受け直す）。実害は小さい（`## 経過` の「自己レビュー」の2回目の表）
+- 未確認の項目:
+  - workflow_call の経路（run-daily から `builds` で呼んだときの起動・権限・`if:`）は実行で確かめていない（上の判断待ち）
+  - マージ後の最初の予約の起動（翌 04:00 JST の run-daily）での `builds / patrol` の結果（`## 経過` の「マージ後の最初の予約の起動で見えるはずの形」）
+- エラー:
+  - run-daily の手動実行のコマンドが Claude Code の自動の権限判定で拒否された（Destructive or Unwanted Actions。コマンドの全文は `## 経過` の「run-daily の手動実行」）
 
 <!-- guide-links -->
 ---
