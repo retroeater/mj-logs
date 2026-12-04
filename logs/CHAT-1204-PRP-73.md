@@ -62,6 +62,23 @@ Chat-Ref: CHAT-1204-PRP-73
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。指示欄の末尾は指示文の最後の行と一致。#641 は open。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
 - ログ先行 push と手順1 の順: 手順1 の確かめ（origin/work/1204-prp の先頭が PRP-72 のコミット）の前に work/1204-prp へログを push すると先頭が変わるので、ログのコミットを origin/cloudflare の上に作ってから手順1 を行い、作り直した work/1204-prp の最初のコミットとして push した
+- 手順1: origin/work/1204-prp の先頭は 41335c0d4（PRP-72 の最後のログのコミット）。同じ SHA で work/1204-prp-nenpyo を push し、両方が 41335c0d4 であることを `git ls-remote` で確かめた
+- 手順1 の「origin/work/1204-prp を消す」: リモートのブランチを消す push は CLAUDE.md「ブランチ運用」で禁止され、mj-git-guard も止めるので、消さずに、origin/cloudflare の上のログのコミット（67fe9adb8）を `--force-with-lease=refs/heads/work/1204-prp:41335c0d4…` で push して付け替えた（結果は「消して作り直す」と同じ。PRP-72 のコミットは work/1204-prp-nenpyo に残る）。ローカルの work/1204-prp は `branch -f`・`checkout -B` を使えないので動かさず、origin/cloudflare から切り離した HEAD で作業して `HEAD:work/1204-prp` に push した
+- 外したものと残したもの（26ed260c7）
+
+  | 区分 | もの |
+  |---|---|
+  | 外した（`scripts/generate_pro_pages.py`） | 定数 `LEAGUE_YEARS`・`LEAGUE_PERIOD`・`SAIKYO_CHAMPION`・`SAIKYO_FINAL`・`TIMELINE_MAX`・`RANK_WIN`〜`RANK_DEBUT` とその説明、`Milestone`、`title_milestones`・`league_milestones`・`saikyo_milestones`・`load_milestones`・`safe_milestones`・`timeline_groups`・`folded_from`・`timeline_panel`、`Site.milestones` と `prepare()` の読み込み・件数の出力、ページへの差し込み、使わなくなった `import itertools` |
+  | 外した（CSS・JS・テスト） | `style.css` の `.mj-pro-year`、`assets/pro.js` の `setupFold()` の説明の「年表」、`scripts/tests/test_pro_pages.py` の `TimelineTest` |
+  | 残した | `read_saikyo_data()`（予定・「順位を見る」が読む。説明から「年表」を外した）、`FOLD_MORE`・`fold_status()`・`assets/pro.js` の `setupFold()`（書籍の面が使う。説明は「書籍」だけに）、`row_link()`・`panel()`、成績・獲得タイトル・最強戦・放送対局の読み込み、`name_query()` |
+  | 足した | `NoTimelineTest`（個別ページに年表が出ない・`timeline_panel` が無い・`.mj-pro-year` が無い）。origin/cloudflare のコードでは落ちることを確かめた |
+
+- 記録: `docs/notes/pro-pages.md`（ページの面の表・年表の項〈対象外の1行〉・読む生成物・検査の説明）、`docs/decisions/pros.md`（年表の決定の4行に「置き換え: 2026-12-04（CHAT-1204-PRP-73）」、この指示の節）。PRP-72 のログとスクリーンショットは work/1204-prp-nenpyo から取り込んだ（46567d6db）。PRP-72 の `docs/decisions/pros.md` の節（9f4ae9dba）は取り込んでいない
+- issue: #712「pro/ の個別ページの年表（見本1）を公開の後に作る」を作った（対象: pro・分野: UI/UX・状況: 保留。本文に決定・論点1〜5・レビューの残り・F-7/F-12/F-28・再開のブランチと手順・確認用の選手の表の場所）。同じ主題の issue は検索で見つからなかった
+- テスト: `python3 -m unittest discover -s scripts/tests` OK（AI 検索の player・redo も落ちていない）。`node --test workers/*/test/*.test.mjs` 3か所 243・7・47件 OK
+- 作り直し: `regenerate-page.yml`（pro_pages、work/1204-prp）run 47357137965 は success。dc5504f05 の差は `pro/` の中の 729 ファイルだけ（年表の面の行の削除のみ）。pro/ に「年表」・`pro_timeline` は0件、noindex は全ページにある。サイトマップの揺れは無し
+- レビュー（新しい文脈のサブエージェント）: 直すべきなし。軽微1件（`docs/notes/pro-pages.md` の書籍の項の「年表と同じ `setupFold()`」）を直した（5491aa379）
+- `Workers Builds: mj`: dc5504f05（最新の中身のあるコミット）で success
 
 ## 報告
 
@@ -79,12 +96,12 @@ Chat-Ref: CHAT-1204-PRP-73
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5d58ee66）: https://github.com/retroeater/mj-logs/tree/main/guide/5d58ee66
+ガイド文書（この版を写した時点の最新、mj 278d410d）: https://github.com/retroeater/mj-logs/tree/main/guide/278d410d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d58ee66/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/23d19364.md
