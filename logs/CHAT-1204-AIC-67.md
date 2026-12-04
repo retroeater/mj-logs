@@ -75,15 +75,91 @@ AIC 系列のこのチャット（2026-11-17〜12-04。CHAT-1117-AIC-53〜CHAT-1
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット無し。0章の末尾の一致を確認。work/1204-aic はマージ済み（`git merge-base --is-ancestor origin/work/1204-aic origin/cloudflare` が真）なので、`git merge --ff-only origin/cloudflare` で origin/cloudflare に合わせた（6dbd0275f）
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている
+- 着手コメント: https://github.com/retroeater/mj/issues/654#issuecomment-7406468155
+- ガイド文に規則を足す指示で、「知見 → 選んだ層 → 理由」の表がある
+
+### 1. 実物で確かめる
+
+issue の状態（REST、2026-12-04）:
+
+| issue | 状態 | ラベル |
+|---|---|---|
+| #654 | open | なし |
+| #707 | open | 状況: 待ち・分野: UI/UX・対象: 全ページ |
+| #693 | open | 対象: live |
+| #561 | closed | 分野: 自動化・分野: インフラ |
+
+ビルドの失敗の通知（`check-build-failure.yml`。`check_run` の `completed` で起動し、名前が「Workers Builds:」で始まる failure でジョブ `notify` を走らせる）:
+
+| check-run（d3424b3f3） | 完了（UTC） | 結論 | check-build-failure の run | notify |
+|---|---|---|---|---|
+| Workers Builds: mj-ask（143701871485） | 2026-12-02 19:09:34 | failure | 起動していない（19:06:30 の次の run は 19:13:00 で、別のコミット 6687bb7af のプレビューの失敗） | 無し（通知されていない） |
+| Workers Builds: mj（143723500387） | 2026-12-02 19:37:57 | failure | 起動していない（19:30:29 の次は 19:40:54 で、別のコミット c7e4967dd のプレビューの失敗） | 無し（通知されていない） |
+| Workers Builds: mj-ask（144020752791） | 2026-12-03 04:53:22 | success（平野さんがやり直した分の見込み、AIC-59） | — | — |
+
+- 確かめ方: 2026-12-02 18:00〜12-03 06:00 の check-build-failure の run を全部（70件）並べ、skipped でない run のジョブのログから check-run の名前とコミットを読んだ。19:06〜19:45 の8件はどれも、cloudflare に入っていないコミット（プレビュー）の `Workers Builds: mj` の failure で、「知らせない」の注釈で success
+- d3424b3f3 は github-actions[bot] の push（`chore: regenerate … via GitHub Actions`）。ほかの bot のコミット（2087d55f7・e628fbaa5・fa882bacb・71ba0bec4・26f41230e）の `Workers Builds: mj` の success の完了時刻にも run が無い。11月以降の skipped でない run 20件はどれも Claude（人のトークン）の push のコミットで、cloudflare の 595116a67 の failure（2026-12-04 04:34）は run 47267587051 が failure（通知）になった
+- 見立て: GITHUB_TOKEN の push から起きたイベントはワークフローを起動しない（`regenerate-sitemap.yml` のコメントにある GitHub の決まり）が、bot のコミットの check-run にも及んでいると見られる。原因は未確認。つまり、作り直しのワークフローのコミットのビルドの失敗は、今の仕組みでは知らされない。対処（別の起動の仕方・定期の見回りなど）は判断が要るので「判断が必要なこと」に書いた
+
+追記先（今の内容と残り容量）:
+
+| ファイル | 大きさ（追記前） | 上限 | 同じ趣旨の記述 |
+|---|---|---|---|
+| docs/notes/chat-routines.md「指示の種類ごとの確かめ」 | 33,435 バイト | 無し（check-assets.yml の4文書に入っていない） | 出力の直しの項目は無い。「同じ論点で続きの指示が3本を超えたとき」の項目は近いが別の趣旨 |
+| docs/notes/ask-worker.md | 116,969 バイト | 無し | 「運用の学び」に持ち越しの一覧の決まり（2週で外す）と、「2026-11-23」の項に「新しい一覧の正は CHAT-1123-AIC-54 のログ」があった（古い。新しい節への参照に置き換えた） |
+| docs/decisions/operations.md | 402,760 バイト | 無し | 無し（末尾に追記） |
+| docs/notes/handover-archive-2026.md | 139,477 バイト | 無し（退避先） | 無し |
+
+- CHAT-1203-AIC-61・CHAT-1109-AIC-44 のログはまだある（AIC-44 は 12/07 の確認の (7)）
+
+### 2. 起票（起こさなかった）
+
+- 検索（`gh api search/issues`、`is:issue`、状態を問わず）: `workers/ask/test`・`"node --test"`・`Worker テスト`・`テスト CI`・`node test CI workers`・`week3.test`。当たった issue の本文・コメントを `node --test`・`workers/<名前>/test`・「Worker のテスト」・「CI で回」で grep した
+- #564（open、「GitHub Actions の整理」、分野: 自動化・分野: 整理・保守）に、同じ論点のコメントがある: 「提案: push で Worker の Node のテスト（`workers/*/test/*.test.mjs`）を回す」（2026-10-15、CHAT-1015-HOU-47）。CI では回していないこと、経緯（HOU-37・38 の期待値）、入れる場所・時機は WFL の系列で決めてほしい、と書かれている。その後の決定のコメントは無い
+- 止まる条件「同じ論点の open issue がある」に当たるので起こさず、番号を報告に書いた（手順3は行った）。直近3セッションのログの数え（#492）は、起票しなかったので行っていない
+
+### 3. 書く（a584ea3fe）
+
+- docs/notes/chat-routines.md「指示の種類ごとの確かめ」: 「後始末・削除の指示」の前に1項目（指示文の文面どおり）
+- docs/notes/ask-worker.md: 「持ち越しの一覧（週次の書き出しで実際に聞かれたら直す候補）」の節を「平野さんの手作業（B1〜B4）」の前に置き、CHAT-1203-AIC-61 のログの3行を全文で写した。2週で外す決まり、小節「次の週次の確認（2026-12-07）で見ること」の7項目も置いた。「運用の学び」の 2026-11-23 の項の「新しい一覧の正は CHAT-1123-AIC-54 のログ…」を「今の一覧は下の「持ち越しの一覧」」に置き換えた
+- docs/decisions/operations.md: 「2026-12-04（CHAT-1204-AIC-67）」の節（決定・うまくいかなかったこと・事実として残る点〈通知の結果・#564〉・前回の約束・約束）
+- docs/notes/handover-archive-2026.md: 事例の節を、ほかの申送りの事例の節の後に置いた
+- ドキュメントだけなので、自己レビュー（コード・生成物・ワークフロー・配信設定を変えた指示が対象）は受けていない
+
+### 4. 記録とマージ
+
+- #654 に結果をコメントした: https://github.com/retroeater/mj/issues/654#issuecomment-7406594490
+- ドキュメントのみなので、この報告と一緒に `git push origin work/1204-aic:cloudflare` で入れる（push 直前に再 fetch して ancestry を確かめた）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1204-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1204-AIC-67.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-aic
+- 確認用URL: なし（ドキュメントのみ）
+- マージ: 済（ドキュメントのみ。この報告のコミット）
+- issue: #654（着手・結果をコメント）、#564（同じ論点のコメントがあるため起票せず）。新しく起こした issue はなし
+- 判断が必要なこと:
+  - Worker のテスト（`workers/*/test/`）を CI で回す課題を、#564 の中（2026-10-15 のコメント「push で Worker の Node のテストを回す」、CHAT-1015-HOU-47）で進めるか、別の issue に起こすか。止まる条件に当たったので起こしていない
+  - bot のコミット（GITHUB_TOKEN の push、作り直しのワークフロー）のビルドの失敗を知らせる手当てをするか。d3424b3f3 の2回の failure では `check-build-failure.yml` が起動せず、通知は出なかった（`## 経過` の表）。するならどの issue で扱うか（#561 は closed）
+- 未確認の項目:
+  - 通知が起動しない原因（GITHUB_TOKEN の push から起きたイベントの扱いと見ているが、GitHub の文書では確かめていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6dbd0275）: https://github.com/retroeater/mj-logs/tree/main/guide/6dbd0275
+ガイド文書（この版を写した時点の最新、mj 6772993d）: https://github.com/retroeater/mj-logs/tree/main/guide/6772993d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6dbd0275/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6772993d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
