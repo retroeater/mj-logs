@@ -55,6 +55,17 @@ pro/ は 2026-12-05 に公開した（CHAT-1205-PRP-74）。「書籍」ペー�
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示（最初の指示ではない）。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。#139 は open
 - 作業ブランチ: origin/work/1205-prp は origin/cloudflare の祖先（マージ済み）。ローカルの work/1205-prp も祖先のため `git merge --ff-only origin/cloudflare` で進めた
+- #641 に着手のコメント（7427327000）。#139 は今回閉じる対象のため着手のコメントは閉じるときのコメントで兼ねた
+- 実装（e92fc4817）: `book_table()` の行き先を楽天の商品ページだけにし、引数 `pages` と `load_book_table()` の books/ の一覧の読み込みを外した。
+  `Book` は行き先が常に `shop` になるので `href`・`external` を外した（`book_row()` は `shop` があれば新しいタブのリンク、無ければリンクなし）。docstring も直した
+- テスト（`scripts/tests/test_pro_books.py`）: books/ のページがある本でも楽天へ（`test_destinations`、`test_rows` で `/books/` が無いこと・書名の行に新しいタブの予告）、楽天のデータが無い本はリンクなし。
+  修正前のコードでは `Book` の項目数と `book_table()` の引数が違うため、新しいテストは通らない
+- docs（f58dbd9f6）: `docs/notes/pro-pages.md` の書籍の行き先と、楽天の保存期限の後の行の記述
+- テスト: `python3 -m unittest discover -s scripts/tests` 2671 件 OK。Node: workers/ask 257・pros-redirect 7・scheduler 47 pass（AI 検索の player・redo を含めて失敗なし）
+- 作業ブランチで `regenerate-page.yml`（pro_pages）を実行（47448717417、success、df47b8a6e）。差は pro/ の 34 ファイルだけで、変わった行はすべて書籍の行（`mj-pro-book`）。
+  `git grep "/books/" -- pro/` は 0 件（楽天の URL の `books.rakuten.co.jp` を除いても 0）
+- df47b8a6e の `Workers Builds: mj` success。プレビューで books/ のページがある本を持つ選手の個別ページ（佐々木寿人、修正前は書名の行が `/books/<ISBN>.html`）の書籍の行が楽天へ、`/books/` への href は 0
+- #139 を理由を書いて閉じた（コメント 7427363326、「状況:」ラベルは元から無し）。`docs/decisions/pros.md` に 2026-12-05（CHAT-1205-PRP-75）の節
 
 ## 報告
 
