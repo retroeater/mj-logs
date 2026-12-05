@@ -86,18 +86,24 @@ Chat-Ref: CHAT-1205-PRP-76
 - レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし。軽微のうち、players/ のページが無いときの例外を GenerationError にそろえた・`league_term()` を `current_league()` と並べる検査とほかのページの読み上げの検査を足した・pro-pages.md の句点の重なりを直した（972af91ca・835b51308。push の時に作り直しのコミットを取り込んだ 4c250bcee）。
   前期 B1 で昇級の人の「所属」の書き方とタイトル保持者の並びは「判断が必要なこと」へ。マージ前に作業ブランチで作り直したので、本番で CSS と HTML がずれる時間は無い
 - 4c250bcee の `Workers Builds: mj`・check success
+- cloudflare が進んでいた（CHAT-1205-WKP-29・31 の `scripts/morning_report.py` などで、pro/ と重ならない）ため取り込み（11d254a04、衝突なし）。テスト OK、11d254a04 の `Workers Builds: mj`・check success
+- マージ: push 直前に HEAD = origin/work/1205-prp と `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ `git push origin HEAD:cloudflare`（e9cbc1022..11d254a04）
+- マージの後: 「ページの再生成」success（差が無くコミットなし。`generate_houou_pages.py` の変更で houou/ なども作り直されたが出力は同じ）、「サイトマップの lastmod の同期」success、「公開対象の検査」success、本番の `Workers Builds: mj` success
+- 本番: 阿久津翔太（shota.akutsu.34）の説明文と meta description は「第43期鳳凰戦A1リーグ所属。」、魚谷侑未（yuumi.uotani.25）は「第43期後期鳳凰戦C1リーグ、第21期女流桜花Aリーグ所属。」。どちらも「順位を見る」は 0 件。トップの検索欄は placeholder・aria-label とも「選手を探す」
+- #641 に判断待ちのコメント（7428201111）
 
 ## 報告
-
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-76.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp
-- 確認用URL: 作業中
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-76.md
+- 比較URL: https://github.com/retroeater/mj/compare/e9cbc1022...11d254a04
+- 確認用URL: プレビューあり（URL は最終報告）。阿久津翔太・魚谷侑未の説明文が「第43期…リーグ所属。」、トップの検索欄が「選手を探す」
+- マージ: 済（11d254a04）
+- issue: #641（着手と判断待ちのコメント）
+- 判断が必要なこと:
+  1. 前期の B1 で昇級した人（後期に出ない。いま2名）の説明文は、名前の面のチップと同じ値から作るので「第43期前期鳳凰戦B1リーグ所属。」になる（終わった期に「所属」）。このままでよいか
+  2. タイトル保持者（鳳凰位・桜花。リーグではない）の説明文は今までの「鳳凰戦 鳳凰位。」の形のまま（`簡略化:` の仮置き）。書き方を決めるか
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
