@@ -109,28 +109,35 @@ CHAT-1205-WKP-36 の報告で、regenerate-page.yml の dry_run・all・compare_
 
 - 直したのはコメントと文書だけで、2回目のレビューは行っていない
 
+### 5. マージと #564
+
+- 再 fetch で cloudflare が PRP-83 の docs の3コミット分進んでいた（触るファイルの重なり無し）。`git merge --no-edit origin/cloudflare` で衝突なく取り込み、テストを回し直した（Python OK、共通の部品 54件・Worker 311件 pass）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1205-wkp:cloudflare`（c10510937..cff709f41）
+- cff709f41 の check-runs: check success、Workers Builds: mj success、patrol・notify skipped（本番の見え方は確かめていない）
+- #564 にコメント https://github.com/retroeater/mj/issues/564#issuecomment-7433640697 。本文・状態（open）・ラベル（分野: 自動化・分野: 整理・保守）は前後で変わっていない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1205-wkp
 - ログ: https://github.com/retroeater/mj/blob/work/1205-wkp/docs/logs/CHAT-1205-WKP-37.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
+- 比較URL: https://github.com/retroeater/mj/compare/c10510937...cff709f41
 - 確認用URL: なし
-- マージ: 未
-- issue: #564
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（cloudflare cff709f41。check と Workers Builds が success）
+- issue: #564（コメントのみ。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: PRP の系列への伝言の材料（自己レビューの範囲外の指摘）。`fetch_rakuten_books.py` は 429 で間隔を2倍にして次の本へ引き継ぐため取得の時間に上限が無く、30 分でも切れうる（切れると週次の all がまるごと落ち、楽天の段の continue-on-error が生きない）。楽天の段に段ごとの上限を付けるか間隔に上限を設ける案がある。段のコメント「175冊でおよそ4分」も実測（108冊で約14分）と食い違ったまま
+- 未確認の項目: 2026-12-07 03:00 JST の週次の all が 30 分に収まるか（実行は未来）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c1051093）: https://github.com/retroeater/mj-logs/tree/main/guide/c1051093
+ガイド文書（この版を写した時点の最新、mj cff709f4）: https://github.com/retroeater/mj-logs/tree/main/guide/cff709f4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
