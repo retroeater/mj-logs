@@ -64,6 +64,37 @@ pro/ の公開（#641）と転送の Worker `mj-pros-redirect`（P1）が本番�
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示（このセッションに貼られた。指示文は別のセッションに貼る想定だったが、PRP-83 は完了済みで並行は無い）。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。対象の issue #645・#596・#547・#237・#135 はすべて open。#645 に他セッションの着手中コメントは無い（コメントは 2026-11-16 の論点の移し1件だけ）
 - 作業ブランチ: origin/work/1205-prp-retire は無い。`git checkout -b work/1205-prp-retire origin/cloudflare`（65eac8235）
+- 0章ゲート・未マージの work/ との重なり（`git branch -r --no-merged origin/cloudflare` の各ブランチの差分の行・節と比べた）:
+  - work/1205-top（公開日待ち）: `docs/notes/static-generation.md`「ページの一覧」（`jpml_pros.html` の行を含む）・`docs/notes/cloudflare.md` 557行・`docs/notes/design.md` 4章・`docs/new-site-design.md` 11章・`scripts/tests/test_top_page.py` を変える。これらは触らず残した（#277）。文書のコミットの後に `git merge-tree --write-tree origin/work/1205-top HEAD` で衝突なしを確かめた
+  - work/1115-rsc-autowrite（`check_unused_names.py` の68行あたりに足す）・work/1204-prp-nenpyo（`assets/pro.js` 896行）・work/1203-prp-yt（`fetch-youtube.yml` の試しのブランチ）: こちらの変更（check_unused_names.py 74・117行のコメント、pro.js 653行のコメント。fetch-youtube.yml は変えない）と行が重ならない
+- 着手中のコメント: #645・#596・#547・#237・#135 に書いた
+- 洗い出し（origin/cloudflare 65eac8235 で `git grep` jpml_pros・generate_jpml_pros・pro_stats・check_ampai・youtube_channels・img/ogp/pros と、消す関数の呼び手）:
+
+| 場所 | 使い道・ほかの使い手 | 処理 | 理由 |
+|---|---|---|---|
+| `jpml_pros.html`・`jpml_pros.js` | 旧ページ本体。本番は Worker `mj-pros-redirect` が pro/ へ 301 しており、静的ファイルは届かない | 消した | #645 の本題 |
+| `scripts/generate_jpml_pros.py`・`scripts/tests/test_jpml_pros.py` | 生成とその検査。`regenerate.py` はファイル名から対象を拾うので、消すと対象から外れる（`--list` 32→31） | 消した | 同上 |
+| `generate_jpml_pros.youtube_icons()`（`update_sns_book.py` が import） | SNS ブックの YouTube の画像 | `update_sns_book.py` に `load_youtube_icons()` として移し、検査 `LoadYoutubeIconsTest` を足した | ほかの使い手がある |
+| `data/youtube_channels.json`・`scripts/fetch_youtube_channels.py`・`fetch-youtube.yml` | SNS ブックの YouTube の画像（上）と帰り道の動画の情報 | 残した（docstring だけ直した） | ほかの使い手がある |
+| `lib/pro_stats.py` の Stats・build・highest・in_half・contest_stats・count_lives・_latest・ampai_urls・MISSING_KEY・NOT_FOUND・SHOW_YES・houou/ouka_long_label | 成績の8列（jpml_pros だけ） | 消した。検査（BuildTest・HighestTest・ampai_urls ほか）も消した | 使い手が無くなった |
+| `lib/pro_stats.py` の Sources・fetch_sources・league_maps・latest_period・periods・missing_ampai_periods・contest_names・houou_groups | `check_ampai.py`・`lib/houou_leagues.py` | 残した。docstring を直した | ほかの使い手がある。ただし `fetch_sources()` は今は使われない「最強戦」・旧「対局」・「鳳凰」の組も読む（判断へ） |
+| `scripts/check_ampai.py`・`check-meibo.yml` | houou/・ouka/ の進行中の期の Ampai のリンクの欠けを知らせる | 残した。docstring・サマリの文を直した。ワークフローのコメント（check-meibo.yml 12行）は変えない | ほかの使い手がある。ワークフローを変えると手動実行（issue を書く）が要る（判断へ） |
+| `generate_houou_pages.current_league_table()` | jpml_pros の「鳳凰」の列だけ | 消した。コメント2か所を直した | 使い手が無くなった |
+| `lib/pro_sheet.py` の `HOMETOWN` | jpml_pros だけ | 消した。`RETIRED` は `test_pro_sheet` が使うので残した | 同上 |
+| `style.css` の `img.pros`・`#pros_table` の一式（`--mj-pros-table-width`・`button.mj-sort` を含む）・`body:has(#pros_table) .mj-lead` | jpml_pros だけ（`git grep` で他の HTML・JS・生成に無いことを確かめた） | 消した。共通クラスの説明の「jpml_pros」は「旧」に直した | 同上 |
+| `table.js` のコメント2行・`assets/pro.js` 653行のコメント | jpml_pros への言及 | 直した | 実体が無くなった |
+| `check_unused_names.py`・`meibo.py`・`url.py`・`houou_leagues.py`・`page.py`・`wayhome.py`（警告の文と `test_wayhome_check`）・`generate_resource_dictionary.py`・`generate_title_pages.py`・`generate_video_wayhome.py`・`generate_wayhome_episodes.py`・`regenerate.py`（例）・`update_sitemap_lastmod.py`（例）・`test_title_check`（JpmlProsCheckTest）・`test_regenerate`（例のページ）・`test_og_image`・`test_x_images` | 現状として jpml_pros を書くコメント・例・検査 | 直した（検査は対象ごと消した・例を差し替えた） | 実体が無くなった |
+| `workers/pros-redirect/*`・`_redirects`・`scripts/tests/test_redirects_inventory.py`・`generate_pro_pages.py` の 301 の表のコメント・`regenerate.py` 94行・`sitemap-pages.xml` の除外のコメント | 旧 URL の 301 | 残した | `docs/notes/pros-redirect-worker.md`・`redirects.md` のとおり旧 URL は Worker が受ける（ファイルが残ることは求めていない） |
+| `scripts/tests/test_top_page.py` 523行 | 旧 URL の一覧 | 残した | work/1205-top と重なる |
+| `img/note.svg`・`img/x.png`・`img/youtube.svg` | `lib/sns_icons` とその検査 | 残した | ほかの使い手がある |
+| `img/ogp/pros/` | 2026-11-01 に `img/ogp/pro/` へ移済み。参照は決定・ログ（記録）だけ | なし | 既に無い |
+| `abs.twimg.com/sticky` | 配信するページでの出現: 0件（旧 jpml_pros.html に11件あった）。残りは `DEFAULT_AVATAR_PREFIX`（`generate_books_pages.py`・`lib/x_images.py`）・検査・文書 | なし | CSP（`_headers` の img-src は `'self' data: https:`）は host を名指ししておらず、外す行が無い（判断へ） |
+| `llms.txt` | jpml_pros の行は無い | なし | — |
+| ワークフロー | `check-meibo.yml` 12行・`fetch-youtube.yml` 6行のコメントに jpml_pros が残る | 変えない | 変えると手動実行が要り、どちらも issue・コミットを書く（判断へ） |
+
+- 文書（現状を書くものだけ直した。経緯の記録は残した）: CLAUDE.md（ページ本体とロジックの例を `resource_dictionary`）・handover.md（名簿の読み手・YouTube アイコンの行・`対象:` の例）・static-generation.md（ページの一覧の外: 共通部品の節・jpml 固有の5項目を1項目の退役の注記と現状の3項目に・在籍者の生成物・ページ側の JS・check_image_links・型Aの表の方針）・ogp.md・mj-lead.md・sns-book.md・title-pages.md・video-wayhome.md・houou-top.md・session-network.md・search-for-agents.md・pro-pages.md・design.md（2章の表）・a11y-manual-check.md（退役の注記）・new-site-design.md（8・9章）。残した記録: lighthouse-baseline・astro-migration-study・decisions-2026-09-13-review・review-followup-instructions・site-findings・handover-archive-2026・gsc/・cloudflare.md の計測・saikyo-page-design.md・pros-redirect-worker.md・redirects.md
+- 確かめ（コード 0b2305a4b）: `python3 -m unittest discover -s scripts/tests` 2655 件 OK（前は 2690。jpml の検査を消した分）。node: pros-redirect 7・ask 257・scheduler 47・scripts/tests/js 29 すべて pass。`regenerate.py --list` 31ページ（jpml_pros なし）。消した名前の参照の残りを `git grep` と AST（未使用の import）で確かめた
+- 文書のコミット（docs のみ）を push。全ページの dry run（`regenerate-page.yml`、target_page=all・dry_run・compare_ref=cloudflare、run 47498375794）を 08:18 UTC に起動した
 
 ## 報告
 - 状態: 作業中
