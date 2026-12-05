@@ -110,6 +110,17 @@ Worker のテストはどのワークフローも回しておらず、2026-12-04
 - CLAUDE.md の行を「`workers/<名前>/test/`は check-assets（作業ブランチへの push）と毎朝の run-daily が回す（#713）」に（ワークフローで確かめるようにした規則は参照だけ残す、#492）。docs/notes/github-actions.md を合わせた。決定を docs/decisions/automation.md に記録
 - テスト: Python 2676件 OK、node の共通の部品 48件（worker-tests の 7件を含む）・Worker 311件すべて通った
 
+### 3. 確かめ
+
+- (a) push（5c7a0b083）の check-assets https://github.com/retroeater/mj/actions/runs/47474271604 : success。段「共通の部品のテスト」48件 pass、段「Worker のテスト」success（ランナーの Node v24.22.3、311件 pass・fail 0、段の所要 17秒）
+- (b) 新しいワークフローのファイルは足していない（部品と既存の2本の変更）。足した部品を単体で動かす check-assets を作業ブランチで手動実行 https://github.com/retroeater/mj/actions/runs/47474411793 : success。run-daily のジョブ `workers` は平野さんの手動実行で確かめる（指示の決定どおり、自分では起動していない）
+- (c) 一時コミット bff0e9326（`workers/pros-redirect/test/redirect.test.mjs` の期待値を1つ `/pro/TEMP-FAIL/` に変え、check-assets に `workers_notice` の本文の受け渡しを `gh issue comment` の代わりに echo とサマリにした一時の段を足した）の check-assets https://github.com/retroeater/mj/actions/runs/47475060957 : failure（段「Worker のテスト」が failure、`::error::Worker のテストが落ちた`）。一時の段は success で、本文「### Worker のテストが落ちました（1件）／- 在籍者でない名前・表に無い名前・空はトップ（`workers/pros-redirect/test/redirect.test.mjs:18:1`）／実行: …/runs/47475060957」をログとサマリに出した。#713 のコメント数は 0 のまま
+  - 戻すコミット b251705ba（`git revert`）: `git diff bff0e9326^ HEAD` は空、`diff <(git diff bff0e9326^ bff0e9326) <(git diff HEAD bff0e9326)` は一致（戻す差分は一時の分だけ）。戻した後の check-assets https://github.com/retroeater/mj/actions/runs/47475156127 : success
+- (d) Actions の使用量の見込み（mj は private。ジョブごとに1分へ切り上げ）:
+  - run-daily: ジョブ `workers` は checkout（深さ1）とテスト約17秒で1分に収まる見込み → 1日 1分、月 約30分。落ちた朝は `workers_notice` が +1分。run-daily は今 1日 約39分（docs/notes/github-actions.md「Actions の使用量」）なので約 +2.5%
+  - check-assets: 1回 +17秒。直近200回（2026-12-02〜04）の所要に17秒を足して切り上げ直すと 329分 → 402分（1回あたり +0.37分）。11月の実行は 970回なので、月 約 +350分
+  - 合計 月 約 +380分（含まれる 3,000分を超えた分は1分 $0.006 で 約 $2.3）。check-assets の分が大きい。所要はランナーの Node で ローカル（約6秒）の約3倍
+
 ## 報告
 
 - 状態: 対応中
