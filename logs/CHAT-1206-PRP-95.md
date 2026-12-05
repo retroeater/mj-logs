@@ -101,7 +101,7 @@ Chat-Ref: CHAT-1206-PRP-95
 - 自己レビュー（新しい文脈のサブエージェント、1回、12e72f96f..dcb986d11）: 要修正なし。細かい指摘のうち、今回の変更で古くなったコメント（pro.js の先頭のカテゴリの列挙・style.css のチップの「2段目」）と、出身地にも当てはまるように読める face_chips の docstring の古い句、説明文の定数のコメント、不要な strip を直した（938aef5e1）。checklist の古い句も直した（8f336ee32）。直さなかったもの: `data-hometown=""` を空の405行にも出す（段位・性別と同じ形。約7KB）、`facet_values()` の docstring に段位・性別・出身の並びが無い（前からの漏れ）、`load_roster` を直接見るテストが無い（前から。実物の再生成で693名に値を確かめた）
 
 ## 報告
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1206-PRP-96
 - ブランチ: work/1206-prp-birthplace
 - ログ: https://github.com/retroeater/mj/blob/work/1206-prp-birthplace/docs/logs/CHAT-1206-PRP-95.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-prp-birthplace
@@ -115,12 +115,12 @@ Chat-Ref: CHAT-1206-PRP-95
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 23db9b7e）: https://github.com/retroeater/mj-logs/tree/main/guide/23db9b7e
+ガイド文書（この版を写した時点の最新、mj 2ece611d）: https://github.com/retroeater/mj-logs/tree/main/guide/2ece611d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
