@@ -60,6 +60,32 @@ Chat-Ref: CHAT-1205-PRP-76
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。#641 は open
 - 作業ブランチ: origin/work/1205-prp・ローカルとも origin/cloudflare の祖先（マージ済み）。`git merge --ff-only origin/cloudflare` で進めた
+- #641 に着手のコメント（7427908416）
+- 「選手を探す（名前・読み・ローマ字）」の出どころ: pro/ の検索欄の placeholder は `generate_pro_pages.py` の引数、読み上げの名前（aria-label）は `generate_houou_pages.py` の `SEARCH_TEMPLATE` に固定。
+  aria-label は houou/・ouka/・jwrc/・wrcr/・saikyo/ の players/ の検索欄にも同じ文字がある（placeholder はどれも「選手を探す」）。これらは直さず、`search_box()` に読み上げの名前の引数（既定は今の文字）を足して pro/ だけ「選手を探す」にした（ほかのページの出力は同じ文字列のまま）
+- 「順位を見る」: `result_row()`・`ranking_url()`・`load_ranked()`・`rank_of()`・定数（RANKING_LINK・SAIKYO_RANKING・RANK_DIVISION・SAIKYO_RANK_DIVISION・SAIKYO_DIVISIONS）・`Site.ranked`・CSS（`.mj-pro-result`・`.mj-pro-rank`）・テスト4本を外した
+- 説明文のリーグ: いまのリーグ（`ask-players.json` の3つ目）は `generate_houou_pages.current_league()` が `<大会>/players/` に埋め込む `houou_current`・`houou_upcoming` と成績 JSON から決めている。同じ分かれ方で期を引く `league_term()` を足した
+  （進行中の期の行がある → その期、進行中の期があって行が無い〈前期の B1 で昇級〉・最新の期の行がある → 成績 JSON の最後の行の期、ほか〈前期の span の A1・A2・鳳凰位〉→ 最新の期）。
+  前期・後期は `Contest.halves` で通期でない（`span_leagues` の外の）リーグのときだけ。実データの期は鳳凰戦 (43,後期)、前期 B1 で昇級の2名だけ (43,前期)、女流桜花は全員 21期（前後なし）
+- 書き方の例（実データ、作業ブランチの生成物とプレビューで確かめた）:
+
+| 場合 | slug | 説明文のリーグの一文 |
+|---|---|---|
+| 鳳凰戦の A1 | shota.akutsu.34 | 第43期鳳凰戦A1リーグ所属。 |
+| 鳳凰戦の A2 以下（後期） | byonsan.an.23 | 第43期後期鳳凰戦B1リーグ所属。 |
+| 女流桜花だけ | mai.kamo.38 | 第21期女流桜花Aリーグ所属。 |
+| 両方 | yuumi.uotani.25 | 第43期後期鳳凰戦C1リーグ、第21期女流桜花Aリーグ所属。 |
+| どちらも無し | arisa.ai.42 | （出さない） |
+| 前期の B1 で昇級（後期に出ない） | tsuyoshi.nakamura.19 | 第43期前期鳳凰戦B1リーグ所属。 |
+| タイトル保持者 | sho.shiratori.23 | 鳳凰戦 鳳凰位。（今までの形のまま。仮置き） |
+
+- テスト: 説明文の7つの場合・画面の一文と meta description・og:description が同じ文・`league_term()` の4つの分岐（`current_league()` と並べて確かめる）・players/ からの読み込み・「順位を見る」が無いこと・検索欄の文字（pro/ は「選手を探す」、ほかのページの読み上げは今のまま）。
+  `python3 -m unittest discover -s scripts/tests` 2674 件 OK。Node: workers/ask 257・pros-redirect 7・scheduler 47 pass（AI 検索の player・redo を含めて失敗なし）
+- 作業ブランチで `regenerate-page.yml`（pro_pages）を実行（47452679560、success、d18e4940a）。差は pro/ の 637 ファイルだけ（説明文・meta・成績の行・トップの検索欄）。生成物の「順位を見る」は 0 件。`style.css` は CSS を外した手書きの変更
+- プレビュー: 阿久津翔太・魚谷侑未の説明文が新しい形、「順位を見る」0 件、トップの検索欄は placeholder・aria-label とも「選手を探す」
+- レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし。軽微のうち、players/ のページが無いときの例外を GenerationError にそろえた・`league_term()` を `current_league()` と並べる検査とほかのページの読み上げの検査を足した・pro-pages.md の句点の重なりを直した（972af91ca・835b51308。push の時に作り直しのコミットを取り込んだ 4c250bcee）。
+  前期 B1 で昇級の人の「所属」の書き方とタイトル保持者の並びは「判断が必要なこと」へ。マージ前に作業ブランチで作り直したので、本番で CSS と HTML がずれる時間は無い
+- 4c250bcee の `Workers Builds: mj`・check success
 
 ## 報告
 
@@ -77,12 +103,12 @@ Chat-Ref: CHAT-1205-PRP-76
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ab7c0c8e）: https://github.com/retroeater/mj-logs/tree/main/guide/ab7c0c8e
+ガイド文書（この版を写した時点の最新、mj 11d254a0）: https://github.com/retroeater/mj-logs/tree/main/guide/11d254a0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
