@@ -76,28 +76,38 @@ PRP のチャット（2026-12-03〜05、pro/ の公開まで）の振り返り�
 - 規則（e1c52b8ec）: 足した文面は `## 報告` のとおり。移した4行は chat-routines.md「指示の種類ごとの確かめ」の「指示文の書き方のうち場面限定のもの」の先頭に置いた（ほかの文書からの参照は無いことを grep で確かめた）
 - 記録（e1c52b8ec）: `docs/decisions/operations.md` に 2026-12-05（CHAT-1205-PRP-83）の節（決定2件・知見の表の処理・守られなかった約束と守れた約束）、`docs/notes/handover-archive-2026.md` に「chat-side-operations.md・chat-routines.md の未完了の一覧・前提の分岐・マージの既定の事例（2026-12-05 の申送り〈PRP〉、CHAT-1205-PRP-83）」の節（2026-12-05 の WKP の申送りの節の後）
 - テスト: `python3 -m unittest discover -s scripts/tests` OK。サイズ: CLAUDE.md 23328・handover.md 24098・chat-side-operations.md 22229・instruction-template.md 12105（どれも警告域の外）
+- マージ: push 直前に HEAD = origin/work/1205-prp と `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ `git push origin HEAD:cloudflare`（924085f99..c10510937）。作業ブランチの c10510937 の「公開対象の検査」success（文書の容量は4文書とも警告域の外、chat-side-operations.md の純増の検査は 22255 → 22229 で警告なし）
+- ガイドの同期: mj-logs の sync コミット 3c0a238（「sync: mj c1051093」）で `guide/c1051093/docs/notes/chat-side-operations.md`・`chat-routines.md` に足した規則が入っていることを、mj-logs を clone して確かめた
+- #641 にコメント（7433722145。申送りが済んだこと、閉じないこと、残りは #645 と告知）
 
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-83.md
-- 比較URL: なし
-- 確認用URL: なし
-- マージ: 未
-- issue: #641
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-83.md
+- 比較URL: https://github.com/retroeater/mj/compare/924085f99...c10510937
+- 確認用URL: なし（docs のみ）
+- マージ: 済（c10510937）
+- issue: #641（申送りが済んだことをコメント。閉じない）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
+足した行の文面と場所:
+1. `docs/notes/chat-side-operations.md`「Claude Code とのやり取り」の「未完了の指示」の項の括弧の中（統合）: 「判断待ちの指示は、その判断に答えをもらい、答えを入れた続きの指示が完了したら外す〈残すと残る作業が埋もれる〉」
+2. `docs/notes/chat-side-operations.md`「平野さんの判断とマージの許可」の #372 の例外の次の行: 「例外（2026-12-05、平野さんの決定）: pro/ の中だけの文言・見た目の直しは、マージの可否を毎回聞かずに『承認済み（条件つき）』としてよい。そのかわり止まる条件に『決定に無い形を選ぶ必要が出たら、マージせずに止まる』を必ず入れる（仮置きの形を本番に出さない。止まる条件なら Code が守る）。」（`docs/instruction-template.md` は警告域まで残り183バイトのため足していない）
+3. `docs/notes/chat-routines.md`「指示の種類ごとの確かめ」の見本の項目の次: 「平野さんの言った前提（『ほかのページと同じに』など、ほかのページの状態）を実物で確かめずに指示に入れるとき: 前提が違っていた場合の扱い（変えずに報告する、など）を指示文に書く（『確かめてから書く』は3回守れなかった。分岐が書いてあれば指示文を読んで確かめられ、Code も止まらずに済む。事例は handover-archive-2026.md の 2026-12-05 の申送り〈PRP〉の節）」
+
+移した記述: `chat-side-operations.md`「指示文の書き方・渡し方」「止まる条件と検証の指定」「平野さんの判断とマージの許可」の場面限定の4行（新しいセッションで貼る検証・添付ファイル〈CSV 等〉・「通知が出ること」の条件・「添付した」の確かめ）を `chat-routines.md`「指示文の書き方のうち場面限定のもの」の先頭へ移した（純増 -26 バイト）。事例は `handover-archive-2026.md` の新しい節へ置いた
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 437d652f）: https://github.com/retroeater/mj-logs/tree/main/guide/437d652f
+ガイド文書（この版を写した時点の最新、mj cff709f4）: https://github.com/retroeater/mj-logs/tree/main/guide/cff709f4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
