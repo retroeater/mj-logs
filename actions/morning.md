@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 22:45 JST（見た範囲: 2026-12-04 20:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-05 22:54 JST（見た範囲: 2026-12-04 20:54 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -32,17 +32,7 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-04 10:53 JST https://x.com/cyber_forecast/status/2128668990436417966
-  > 【更新情報】
-  > 米国時間2026年12月3日、Microsoft Edgeの更新プログラムが公開されました。
-  > 本件更新（158.0.4370.61）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/rnSFlgax8X
-  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
-- 2026-12-04 10:53 JST https://x.com/cyber_forecast/status/2128669043892916706
-  > 【注意喚起】
-  > 2026年12月2日、スマホのアカウント（Appleアカウント、Googleアカウント等）を狙ったフィッシングサイトを確認しているとして、JC3（日本サイバー犯罪対策センター）が注意喚起しています。ご確認ください。
-  > https://t.co/SsJHaX5Yre
-  - リンク: https://www.jc3.or.jp/threats/topics/article-723.html
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
