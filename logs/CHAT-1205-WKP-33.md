@@ -121,17 +121,46 @@ Worker のテストはどのワークフローも回しておらず、2026-12-04
   - check-assets: 1回 +17秒。直近200回（2026-12-02〜04）の所要に17秒を足して切り上げ直すと 329分 → 402分（1回あたり +0.37分）。11月の実行は 970回なので、月 約 +350分
   - 合計 月 約 +380分（含まれる 3,000分を超えた分は1分 $0.006 で 約 $2.3）。check-assets の分が大きい。所要はランナーの Node で ローカル（約6秒）の約3倍
 
+### 4. 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（origin/cloudflare...61740eba1 の差分。要修正なし・提案5件。サブエージェントは Python 2676件・node 48件・Worker 311件を回し、作り物の TAP〈describe・フック・入れ子・TODO・SKIP・タイムアウト・import できないファイル・差分〉を Node 22 で report.js に食わせた。zizmor で増えたのは self-repository〈low〉2件だけ）:
+
+| 指摘 | 扱い |
+|---|---|
+| check-assets で Worker のテストが落ちると後ろの Python のテストが skipped になり結果が隠れる（実行 47475060957）。データの進みで cloudflare の上で落ちた日は、取り込んだ作業ブランチの check-assets がすべて落ち、マージが止まる | 直した（d6ceffa63。段を Python のテストの後ろへ）。マージが止まる帰結は決定どおりで、#564 のコメントと「判断が必要なこと」に書いた |
+| report.js の YAML の塊が、エラー本文の中の差分の省略 `...` で閉じ、本文中の `not ok` 行を拾う | 直した（d6ceffa63。`---` と同じ字下げの `...` だけで閉じる）。足したテストは直す前のコードで2件落ちることを確かめた |
+| checkout の `ref: github.ref_name` を既存の本と同じ `github.ref` に | 直した（d6ceffa63。github-actions.md も） |
+| 本文の「すること: #713 …」が check-assets のサマリにも出て、案内がずれる。番号が2か所にある | 直した（d6ceffa63。行を外した。知らせは #713 自身に付くので要らない） |
+| docs/notes/security.md の道具の表の「Worker のテスト」の行（ask と scheduler だけ・1秒未満）が実物（3つの Worker・約6秒）と合わない | 見送り（差分の外。この指示の差分の範囲に入らない。「判断が必要なこと」に書いた） |
+
+2回目（d6ceffa63 の差分だけ。要修正なし・提案1件。サブエージェントは直す前の report.js に新しいテストを当てて2件落ちること、Node 22 の実の TAP で偽の `not ok` を拾わないことを確かめた）:
+
+| 指摘 | 扱い |
+|---|---|
+| github-actions.md の check-assets の行のテストの並びが段の順（共通の部品 → Python → Worker）と合わない | 直した（b0a54bb13、docs のみ） |
+
+- d6ceffa63 の check-assets https://github.com/retroeater/mj/actions/runs/47475805255 : success（共通の部品・Python・Worker のテストの順にすべて success）
+
+### 5. #564 へのコメント
+
+- https://github.com/retroeater/mj/issues/564#issuecomment-7431472787 （作業ブランチの run-daily の手動実行の依頼と、そのとき確かめること）。#564 の状態（open）とラベル（分野: 自動化・分野: 整理・保守）は前後で変わらない
+- ここで判断待ちで止まる
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1205-wkp
 - ログ: https://github.com/retroeater/mj/blob/work/1205-wkp/docs/logs/CHAT-1205-WKP-33.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
-- 確認用URL: なし
-- マージ: 未
-- issue: #564
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: https://github.com/retroeater/mj/actions/workflows/run-daily.yml （作業ブランチ work/1205-wkp で、`scheduled` なしで Run workflow）
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
+- issue: #564（コメント https://github.com/retroeater/mj/issues/564#issuecomment-7431472787 ）・#713（起票。常設の知らせ先、#564 の sub-issue）
+- 判断が必要なこと:
+  - 作業ブランチ work/1205-wkp での run-daily の手動実行（`scheduled` なし）と、その結果を見てのマージの承認。見る点は #564 のコメント（`workers` が success でほかの本の後に始まる・`workers_notice` が skipped・`logs` がその後・#713 にコメントが無い）
+  - データの進みで cloudflare の上の Worker のテストが落ちた日は、cloudflare を取り込んだ作業ブランチの check-assets がすべて失敗し、直すまでほかの指示のマージも止まる（決定どおり。自己レビューの指摘）
+  - Actions の使用量は月 約 +380分（check-assets 約 +350分・run-daily 約 +30分、約 $2.3）の見込み
+  - docs/notes/security.md の道具の表の「Worker のテスト」の行（ask と scheduler だけ・1秒未満）が実物（3つの Worker・約6秒）と合わない。差分の範囲の外なので直していない
+- 未確認の項目: run-daily のジョブ `workers`・`workers_notice` の実際の動き（平野さんの手動実行で確かめる。予約の起動で落ちた朝の #713 へのコメントは、マージの後に落ちる朝が来るまで確かめられない）
 - エラー: なし
 
 <!-- guide-links -->
