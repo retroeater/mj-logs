@@ -125,6 +125,71 @@ Chat-Ref: CHAT-1205-PCR-06
 - origin/cloudflare（ae60b42f1、docs と WKP のログだけ）を取り込んだ（491127392、衝突なし）。テスト（Python 2673件）OK。`.github/`・`workers/` は変わっていない
 - 差分はログを除くと、commit-push・使う4本・`regenerate-saikyo.yml`・テスト・docs 2本
 
+### 6. マージ
+
+- `git push origin work/1205-pcr:cloudflare`: `ae60b42f1..ab7c0c8ee`（fast-forward）
+- この後のコミットはこのログの追記だけ（docs/logs のみの追いの push）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1205-pcr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PCR-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/ae60b42f1...ab7c0c8ee
+- 確認用URL: なし（ワークフロー・部品・テスト・docs の変更で、ページは変わらない）
+- マージ: 済み（`ae60b42f1..ab7c0c8ee`。条件1〜8をすべて満たした）
+- issue: #668（直したもの・PCR-07 に回したもの・マージの SHA をコメントした。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
+  - 条件の表:
+
+    | 条件 | 成否 | 証跡 |
+    |---|---|---|
+    | 1 テストが全部通る | ○ | 491127392 で Python 2673件。node は 4fa3a3ada で ask 257・pros-redirect 7・scheduler 47・upsert-issue 18（その後 `workers/`・`.github/actions/upsert-issue` は変わっていない） |
+    | 2 commit-push を使う全部と regenerate-saikyo の手動実行が success | ○ | 下の run の表。`fetch-youtube.yml` は書き込まない入力を持たないので bare で代えた（指示の前提のとおり） |
+    | 3 bare の4通り（commit-push と分けた job） | ○ | 下の bare の表 |
+    | 4 zizmor が増えない | ○ | origin/cloudflare 84 → 作業ブランチ 80 |
+    | 5 差分の範囲 | ○ | commit-push・使う4本・`regenerate-saikyo.yml`・`scripts/tests/test_push_credentials.py`・`docs/notes/github-actions.md`・`docs/decisions/security.md`・このログ |
+    | 6 例外が0で、origin/cloudflare は3つで落ちる | ○ | 作業ブランチは `PENDING` なしで OK。origin/cloudflare（6c393be02）では fetch-redirect-counts:fetch・fetch-youtube:fetch・regenerate-saikyo:abema で落ちる（ほかに部品・使う4本・abema_notice の検査も落ちる） |
+    | 7 呼ばれ方ごとの振る舞いが変わらない | ○ | bare で出力・コミット・リモートが直す前と同じ。abema の知らせの条件と本文が同じ |
+    | 8 レビューの指摘が残っていない | ○ | 2回、要修正なし。提案は直した（`run-daily.yml` のコメントだけは範囲の外で残した。`## 経過` 4.） |
+
+  - 手動実行の run（作業ブランチ f51922f45、書き込まない形）:
+
+    | ワークフロー | 入力 | run | 結果 |
+    |---|---|---|---|
+    | check-image-links | dry_run=true | https://github.com/retroeater/mj/actions/runs/47449244771 | success（gone_list は書かないので skipped） |
+    | cleanup-logs | dry_run=true | https://github.com/retroeater/mj/actions/runs/47449248088 | success（commit-push の段は skipped） |
+    | fetch-redirect-counts | dry_run=true | https://github.com/retroeater/mj/actions/runs/47449252126 | success（commit-push の段は skipped） |
+    | regenerate-saikyo | abema=check・regenerate=false | https://github.com/retroeater/mj/actions/runs/47449255162 | success（abema_notice は予約の起動でないので skipped） |
+    | fetch-youtube | （実行しない） | なし | 書き込まない入力が無い。bare で代えた |
+    | security-check | origin/cloudflare 6c393be02 | https://github.com/retroeater/mj/actions/runs/47449261329 | 172 findings・88 suppressed → 84 |
+    | security-check | f51922f45 | https://github.com/retroeater/mj/actions/runs/47449258442 | 170・90 → 80 |
+    | security-check | c226de5f3 | https://github.com/retroeater/mj/actions/runs/47451110988 | 170・90 → 80 |
+
+  - bare の4通り（commit-push。4本の呼ぶ側の with と checkout の形で動かした）:
+
+    | 呼ぶ側 | changed | unchanged | remote_ahead | hijack（偽の git・base64・cat・printf・date・python3 と hook） |
+    |---|---|---|---|---|
+    | check-image-links:gone_list | push、committed=true・sha | push なし、committed=false | 取り込んで push | 直す前: すべてトークン（.git/config）が見えた／直した後: 一度も呼ばれない |
+    | cleanup-logs:cleanup（message-file） | 同上（件名・本文が同じ） | 同上 | 同上 | 同上 |
+    | fetch-redirect-counts:fetch（body） | 同上（本文の run の URL が同じ） | 同上 | 同上 | 同上 |
+    | fetch-youtube:fetch | 同上 | 同上 | 同上 | 同上 |
+
+  - 分けた job（abema → abema_notice、偽の python3・date・gh）:
+
+    | 場合 | 直す前 | 直した後 |
+    |---|---|---|
+    | 予約の起動・新しい回あり | #572 に書く。python3 からトークンが見えた | 出力 notice あり → abema_notice が同じ本文を #572 に書く。python3 からトークンは見えない |
+    | 予約の起動・新しい回なし | 書かない | 出力が空 → abema_notice は動かない |
+    | 手動実行・新しい回あり | 書かない | 出力が空 → abema_notice は動かない |
+
+  - 走査のテスト: origin/cloudflare で落ちたもの＝fetch-redirect-counts:fetch（checkout が資格情報を残す）・fetch-youtube:fetch（同）・regenerate-saikyo:abema（push・pull でない段がトークンを受け取る）、ほかに commit-push の部品・使う4本・abema_notice が無い。作業ブランチの例外: なし
+  - PCR-07 に回したもの（`docs/decisions/security.md` の CHAT-1205-PCR-06）: `upsert-issue`、知らせの5段、9つの job、`fetch-redirect-counts.yml:fetch` の #568 へのコメント（指示の列挙に無いが同じ `upsert-issue` の分。足した）、既定のトークンを数える走査のテストの読み方
+- 未確認の項目:
+  - commit-push が実際に push する回は、この指示の手動実行では通っていない（書かない形のため）。初めて動くのは、毎朝の run-daily の check-image-links の gone_list（置き換えの一覧が変わった日）、次の月曜 03:00 の run-weekly（cleanup-logs・fetch-youtube）、2027-01-01 の run-monthly（fetch-redirect-counts）。チャット側が確かめる
+  - abema_notice が実際に書く回は予約の起動の土曜（新しい回が出た日）。【2】の作り直しが失敗した日に、失敗した job abema の出力が abema_notice に渡ることは、実地では確かめていない（runner は結果に関係なく job の出力を評価する前提）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
