@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-06 07:50 JST（見た範囲: 2026-12-05 05:50 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-06 07:57 JST（見た範囲: 2026-12-05 05:57 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -8,7 +8,7 @@
 
 - 2026-12-05 12:46 check-assets.yml failure（push・work/1205-wkp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47475060957
 - 2026-12-05 17:18 regenerate-page.yml failure（workflow_dispatch・work/1205-prp-retire）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47498375794
-- 2026-12-06 07:48 regenerate-page.yml in_progress（workflow_dispatch・work/1206-prp-birthplace） https://github.com/retroeater/mj/actions/runs/47578947234
+- 2026-12-06 07:56 regenerate-page.yml queued（workflow_dispatch・work/1206-prp-birthplace） https://github.com/retroeater/mj/actions/runs/47579694435
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -33,7 +33,7 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-なし
+- 取得できず（取得のジョブのログを読めなかった。ジョブの結論 success）
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
