@@ -51,28 +51,46 @@ pro/ の公開（#641、2026-12-05、公開の SHA 295f0b6c5）の本文「公�
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている（貼られた指示文は冒頭の雛形の行と「目的」〜「止まる条件」の見出しが1行に詰まった形で届いた。そのまま写した）。origin/work/1205-prp-641 は無い → `git checkout -b work/1205-prp-641 origin/cloudflare`（8efbaa0d1）
+- 着手中のコメントの確認: #641 の最後の着手中は CHAT-1204-PRP-72（このセッション、完了済み）、#560 の着手中は 2026-10-31・11-01 の SEO-13・14 で、どちらも完了のコメントが続いている。他セッションの着手中は無い
+- #641 の本文「公開後の確かめ」は前提の9項目と同じ（足された・消された項目なし）
+- 証跡の表:
+
+| # | 項目 | 証跡 | 済みにしたか |
+|---|---|---|---|
+| 1 | Workers Builds の check-run | CHAT-1205-PRP-74「マージと本番の確かめ」: `Workers Builds: mj` は 295f0b6c5・42326b946 とも success | 済み |
+| 2 | 本番の HTML・`_redirects`・Worker の転送 | PRP-74（/pro/・個別ページ noindex なし・canonical 自分自身、ナビ /pro/、`sitemap-pro.xml` 1,099件と `sitemap.xml` の参照、`llms.txt`）、PRP-78（`/jpml_pros.html`・`?name=` の 301）。足りなかった `x-robots-tag` と `/pro` → `/pro/` はこの指示で curl（UA mj-internal、22:53 JST）: /pro/・`/pro/sho.shiratori.23/` 200 で `x-robots-tag` 無し・robots の meta 0件、`/pro` 301 `location: /pro/`、`navbar.js` に /pro/ | 済み |
+| 3 | X と LINE のカード | 平野さんのスクリーンショット（決定、22:51） | 済み |
+| 4 | 平野さんの実機 | 無し | 未 |
+| 5 | Search Console の再送信と URL 検査 | 平野さんのスクリーンショット（決定、22:49）。「クロール済み - インデックス未登録」の増減は今後の見張り | 済み |
+| 6 | #560 のコメント | この指示で書いた（#560 issuecomment-7439126517。本文・状態・ラベルは無変更） | 済み |
+| 7 | 親の issue・作る issue への公開日のコメント | 作る issue #219 には PRP-74 のコメント（2026-12-04T15:26Z＝12-05 00:26 JST、295f0b6c5）がある。親の issue は特定できない: #641・#219 とも sub-issue の親が無い（API 404）、#641 の本文は親を書いていない、#296 は #219 の新サイト送りを 2026-10-31 に取り消した | 未（止まる条件「親を特定できない」。コメントしていない） |
+| 8 | X の告知と告知動画 | 無し（ほかのタスクの後） | 未 |
+| 9 | E8 | 無し（数週間後） | 未 |
+
+- #641 の本文: 1・2・3・5・6 のチェックボックスだけを `[x]` にした（変えた行は5行。PATCH の後に読み直して、書いた本文と一致することを確かめた）。証跡はコメント1件に項目ごとの行で書いた（#641 issuecomment-7439131080。Search Console・X・LINE は決定の文を引用）。#641 は閉じていない
+- docs/decisions/pros.md に平野さんの手作業の結果を足した
 
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1205-prp-641
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp-641/docs/logs/CHAT-1205-PRP-90.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-90.md
 - 比較URL: なし
 - 確認用URL: なし
-- マージ: 未
-- issue: #641・#560
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（ドキュメントのみ。docs/logs・docs/decisions）
+- issue: #641 の「公開後の確かめ」5項目を済みにしてコメントした（開いたまま）。#560 にきっかけのコメントを書いた
+- 判断が必要なこと: 済みにしていない #641 の4項目。(1) 平野さんの実機（navbar から開けて崩れていない）。(2) 親の issue: 特定できなかった（候補 #296 は #219 の新サイト送りを取り消し済み、sub-issue の親は無し）。作る issue #219 には公開の日に SHA のコメントがある。親が無いなら、この項目を済みにしてよいか。(3) X の告知と告知動画。(4) E8（数週間後）
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4cae4d29）: https://github.com/retroeater/mj-logs/tree/main/guide/4cae4d29
+ガイド文書（この版を写した時点の最新、mj 9c2d5be7）: https://github.com/retroeater/mj-logs/tree/main/guide/9c2d5be7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md

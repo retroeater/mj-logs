@@ -1213,3 +1213,17 @@ CHAT-1123-RSC-36 の節で「別に決める」とした、Default のワーク�
 - Worker のテストの CI（CHAT-1205-WKP-33・34）のマージを認める。作業ブランチでの run-daily の手動実行（run 47479075606、5735e05b2、success。`workers` success・`workers_notice` skipped・`logs` が最後）の結果を見て決めた。止まる条件をすべて満たしたら Code が cloudflare へマージしてよい（2026-12-05、平野さん）
 - check-assets の判定の対象に workers/ の外のファイル（assets/top_ask.js・*/results/*.json）を足すかは、マージの後にチャットで伺う（この指示では扱わない）
 - 作業中の回答: なし
+
+## 2026-12-05（CHAT-1205-WKP-36）
+
+- regenerate-page.yml の dry_run の比べ（compare_ref）では、比べる側にも取り直した data/rakuten_books.json を写してから生成する（dry_run で取り直しを確かめる 2026-12-03 の決定はそのまま）（2026-12-05、平野さん）。取り直しの差が比べに出て、コードが同じでも data/rakuten_books.json と pro/ の個別ページに差が出ていた（CHAT-1204-TOP-26 の run 47473409861 で3件）
+- check-assets で Worker のテストを回す条件に、workers/ の外で Worker のテストが読むファイル（assets/top_ask.js・*/results/*.json）は足さない。今の `簡略化:` のコメントのままでよい（CHAT-1205-WKP-34 の報告の「判断が必要なこと」への答え）（2026-12-05、平野さん）
+- 止まる条件をすべて満たしたら Code が cloudflare へマージしてよい（2026-12-05、平野さん）
+- 作業中の回答: なし
+
+## 2026-12-05（CHAT-1205-WKP-37）
+
+- regenerate-page.yml のジョブの上限（`timeout-minutes`）を20分から30分に上げる（2026-12-05、平野さん）。WKP-36 の dry_run・all・compare_ref の手動実行で「楽天の書影を取得」が約14分（108冊）・ジョブが約18分37秒だった。楽天の取り直しが週次の all で本番で初めて動く 2026-12-07 03:00 JST の運行より前に入れる
+- 楽天の取得が遅い原因（段のコメントの「175冊でおよそ4分」と実測の約14分の食い違い）は、取得の持ち主の PRP の系列に調べてもらう（チャット側が伝言で渡す。この指示では調べない）（2026-12-05、平野さん）
+- 止まる条件をすべて満たしたら Code が cloudflare へマージしてよい（2026-12-05、平野さん）
+- 作業中の回答: なし
