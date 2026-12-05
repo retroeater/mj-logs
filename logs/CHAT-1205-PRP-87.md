@@ -59,6 +59,25 @@ CHAT-1205-PRP-86 で洗い出した、もうどこからも使われていない
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。origin/work/1205-prp-clean は無い → `git checkout -b work/1205-prp-clean origin/cloudflare`（6e8a876b4）
+- #530 の確かめ: 本文の「決めること」は3つ（ページ全体の共有ボタンを外す・残すページ／共通部品の扱い／#526 の G3-07・G4-09）。2026-10-24 の決定（最後のコメント）で、1は各ページで外し終え（title/ #277・帰り道・saikyo/ #549・live/ の作り直し）、2は「#362 のマージの後に消す」（#362 は closed）、3は「共通部品を消すので直さない」。books/ は凍結のまま対象外。決定のコメントにある「`assets/league.js` の2行目のコメントの share.js の名残（消す指示の中で直す）」もこの指示で直した。残りは無い
+- 参照の確かめ直し（origin/cloudflare 6e8a876b4。31aad4178 からの差は docs/logs・docs/decisions だけ）: 表 #1〜#27 のすべてで `git grep -nwF <名前>`（docs を除く、テストを含む）の結果は PRP-86 の表と同じ。増えたものは無い:
+  - #1 `final_counts`: 定義と `check_unused_names.py:69` だけ／#2 share.py の3つ: 定義だけ／#3 `share.js`: `league.js:2`・`pro.js:423` のコメント、share.py、テストの「無いこと」の検査だけ／#5 `x.png`: `test_safe_url.py` の引数の文字列だけ／#6・#7: `sns_icons.py:7` のコメントだけ／#8・#9・#19〜#23: 定義だけ／#10・#11: 0件／#12〜#18: style.css の中だけ／#24 `_sheet_gids`: 定義・`check_sheets_reader.py:120` のコメント・テスト1件／#25 `video_urls`: 定義・テスト4件／#26: import の行だけ／#27 `edges`: 定義・テスト1件
+- 未マージのブランチとの重なり: work/1115-rsc-autowrite（`check_unused_names.py`〈決定どおり進める〉・`sheets_write.py` の 167〜173行〈`add_sheet` の180行とは別〉）、work/1204-prp-nenpyo（style.css 5506行・pro.js 893行。こちらの変更と離れている）、work/1205-top（img/hero-bg.webp。対象外）。`git merge-tree` で、各ブランチとの衝突のファイルは origin/cloudflare との衝突と同じで、この変更で増えたものは無い（1205-top は衝突なし）
+- 消したもの（コミット「chore: remove unused functions, CSS, images and share parts」）:
+  - Python: #1 `final_counts()` と `check_unused_names.py` の名指しの行、#9 `pro_sheet.UPDATED`、#19 `WARNING_TARGETS`（上のコメントごと）、#20 `ROLE_*` 3つ、#21 `TARGET_WARS`、#22 `check_text()`、#23 `add_sheet()`、#24 `_sheet_gids()` とテスト `test_sheet_gids`、#25 `video_urls()`、#26 `check_wayhome.py` の `live` の import、#27 `edges()` とテスト `test_edges`
+  - #25 の検査4件（`test_override`・`test_key_is_same_as_generator`・`test_year_read_as_date_is_skipped`・`test_missing_header_stops`）は `table_cells()` の上書き・鍵・年度の飛ばし・見出しの欠けを試すものなので消さず、テストの中の関数 `table_urls()`（`table_cells()` の URL だけ）を呼ぶ形に替えた
+  - ファイル: #2 `scripts/lib/share.py`、#3 `assets/share.js`、#5〜#7 `img/x.png`・`img/note.svg`・`img/youtube.svg`、#10 `img/box-arrow-up-right.svg`、#11 `img/download.svg`
+  - CSS: #4 共有ボタンの節、#8 `.mj-blank-line`、#12 `#titles_table`・`#test_table`・`#live_table`・`#wayhome_table`・`#en_table` の規則、#13 `.mj-table-3col`・`#mtsuku_table`、#14 `#logs_table`、#15 `.google-visualization-table-table`（とその説明のコメント）・`.googlechart`、#16 `img.rectangle`、#17 `.mj-saikyo-n-hit-head`・`.mj-saikyo-n-menu`・`-menu-title`、#18 `.mj-houou-lg`（並びの2か所。2か所目〈`.is-ouka .mj-houou-lg`〉は自己レビューの指摘で別のコミット）
+  - 付随のコメント: #6 `sns_icons.py:7`、#9 `pro_sheet.py:28`、#12 style.css の例を `#mens_table` に（216・263行）・`#mens_table` の説明から「#titles_tableと同じ値」を外した・`.mj-table-auto` の説明の「/ 3col」、#24 `check_sheets_reader.py:120`、#530 の決定どおり `league.js:2`、ほかに `pro.js:423` の share.js の言及、style.css の saikyo の節の見出しの「トップの入口の行」、凍結の books/ の CSS のコメント2か所（「共通部品の…と同じ」→「旧共通部品の…〈#530 で消した〉と同じ」。規則は変えていない）
+  - `.github/workflows/`・Worker は変えていない。#28 `STATUS_RE` は残した
+- 文書（コミット「docs: update references to removed code」）: handover.md（共有ボタンの行「#530 で消す」→「2026-12-05 に消した」）・new-site-design.md（§12 の #409 の行に消したことを注記）・abema-book.md・saikyo-page-design.md:285（`video_urls()` → `table_cells()`）・design.md（共有ボタンの行）・static-generation.md「style.css の共通クラス」（`.mj-table-3col`）・title-pages.md（関数も消した）。経緯の節（static-generation.md の #7 の記録、saikyo-page-design.md の SK-19 の旧年度ページの仕様、video-wayhome.md、new-site-design.md:767）はそのまま
+- 確かめ: `python3 -m unittest discover -s scripts/tests` 2654 件 OK（前は 2656。消した `test_sheet_gids`・`test_edges` の2件）。node: pros-redirect 7・scripts/tests/js 29 pass。消した後に AST で、新しく使われなくなった名前・import が無いことを確かめた
+- 全ページの dry run（run 47522001747、作業ブランチ・all・dry run・compare_ref=origin/cloudflare）: success、注釈「compare: 差分なし」。警告はタマシュ・エルドス（帰り道の既存のデータ、PRP-84 と同じ）だけ
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 指摘3件。
+  - (1) style.css 4565行の `.is-ouka .mj-houou-lg,` も #18 と同じ使われないセレクタ → 消した（別のコミット。CSS だけで生成物は変わらない）
+  - (2) docs/notes/design.md の表の `style.css:NNN` の行番号が、先頭側の削除でさらにずれた → 前から古かった行番号で、この指示では直さない（判断へ）
+  - (3) 消した部品を説明する経緯の記述（saikyo-page-design.md 382〜385行・static-generation.md の #7 の記録・new-site-design.md:767）→ 経緯として残す
+  - 問題なしと確かめた点: 消したものへの参照は0（組み立ての参照を含む）、style.css の括弧の数がそろう、`--lg-*` の継承は変わらない、テストはすべて pass
 
 ## 報告
 - 状態: 作業中
@@ -75,12 +94,12 @@ CHAT-1205-PRP-86 で洗い出した、もうどこからも使われていない
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6e8a876b）: https://github.com/retroeater/mj-logs/tree/main/guide/6e8a876b
+ガイド文書（この版を写した時点の最新、mj a85fe38f）: https://github.com/retroeater/mj-logs/tree/main/guide/a85fe38f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md

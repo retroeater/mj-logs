@@ -64,7 +64,7 @@ python3 -m venv <scratchpad>/venv
 | detect-secrets（1.5.0） | `detect-secrets scan --all-files --exclude-files '^\.git/'` | 約 1 分半 | 生成ページの Cloudflare Web Analytics のトークン（公開値）で Hex High Entropy が数千件出る。種類別に数え、Hex 以外を1件ずつ見る |
 | 履歴の走査 | `python3 scripts/scan_secret_history.py`。`git log -p --all` の追加行を正規表現（`AIza`・`sk-ant-`・`AKIA`・`-----BEGIN … PRIVATE KEY`・`ghp_`・`github_pat_`・`Bearer AAAA`）で読み、種類・SHA・ファイル名だけを出す（値は出さない） | 約 25 秒 | 先に `git fetch --unshallow origin`（浅いと終了コード2で止まる、#299） |
 | npm の照会口 | `https://registry.npmjs.org/-/npm/v1/security/advisories/bulk` に `{"<名前>": ["<版>"]}` を POST | 数秒 | OSV の代わり。元は GitHub Advisory Database |
-| Worker のテスト | `node --test 'workers/ask/test/*.test.mjs'`・`'workers/scheduler/test/*.test.mjs'` | 1 秒未満 | |
+| Worker のテスト | `node --test workers/*/test/*.test.mjs`（ask・pros-redirect・scheduler） | 約 6 秒（CI の Node 24 で約 17 秒） | CI では毎朝の run-daily と、workers/ を変えた作業ブランチの check-assets が回す（#713） |
 
 試していないもの: gitleaks・trufflehog（Go のバイナリの取得が要る）。
 

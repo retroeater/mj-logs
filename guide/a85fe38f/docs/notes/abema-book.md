@@ -58,7 +58,7 @@
 
 ## 生成の読み方
 
-`generate_saikyo_pages.load_videos()` が【2】と【3】を `lib/sheets.py` の `fetch_table()`（Sheets API）で読み、`abema_book.video_urls()` が【2】の URL を【3】の空でない URL で上書きする（卓の鍵は 年度・対局日・対局・ステージ・卓の英字）。年度が4桁の数字で読めない行は警告して飛ばす（`abema_book.table_cells()` が URL と司会・実況・解説を同じ鍵でまとめ、【3】は空でないセルだけ上書きする）。
+`generate_saikyo_pages.load_videos()` が【2】と【3】を `lib/sheets.py` の `fetch_table()`（Sheets API）で読み、`abema_book.table_cells()` が【2】の URL と司会・実況・解説を卓の鍵（年度・対局日・対局・ステージ・卓の英字）でまとめ、【3】の空でないセルだけで上書きする。年度が4桁の数字で読めない行は警告して飛ばす。
 
 司会・実況・解説は卓のページに出す（docs/notes/saikyo-page-design.md「卓のページ」）。セルの名前の読み方（`abema_book.cast_names()`、CHAT-1013-ABM-17）:
 
