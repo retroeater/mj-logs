@@ -110,15 +110,30 @@ Chat-Ref: CHAT-1205-PCR-06
 - origin/cloudflare（f18d1dbe0）を取り込んだ（4fa3a3ada、衝突なし）。入ったのは pro/ の書籍の行（`scripts/generate_pro_pages.py`・テスト・pro/ の生成物・docs）で、`.github/` は変わっていない。手動実行は regenerate を動かしていないので使い回す
 - テスト（4fa3a3ada）: Python 2673件 OK、node ask 257・pros-redirect 7・scheduler 47 pass、upsert-issue 18 pass
 
+### 4. レビュー（新しい文脈のサブエージェント、2回）
+
+- 1回目（`git diff origin/cloudflare 4fa3a3ada`、ログを除く）: 要修正なし。提案4つ
+  - 失敗した job（abema）の出力が abema_notice に渡るかは、リポジトリで初めての形で実地では確かめていない → 報告の「未確認の項目」に書いた
+  - 「ジョブ abema が #572 に知らせる」の記述 → `regenerate-saikyo.yml` の先頭コメントと `docs/notes/github-actions.md` を直した（9ba448cb9・c226de5f3）。`run-daily.yml` の saikyo の `issues: write` のコメント（「再生成の job が求める」。今は abema_notice も求める）は、差分の範囲（条件5）の外なので変えていない
+  - 走査のテストが job の `env:` のトークンを見ない → `problems()` で見るようにした（9ba448cb9）
+  - commit-push の中でトークンが `git add`・`git commit` の子プロセスの環境変数に渡る → 段の最初で環境変数から外し、シェルの変数にだけ持つ（9ba448cb9）。token が空かの確かめは差分のある日だけ（差分の無い日は従来どおり何もしない）のまま
+- 2回目（`git diff febfa9b2f c226de5f3`）: 要修正なし。提案3つ → `unset GH_TOKEN` を守る検査を足した・job の env を見る範囲の前提（steps: より前）を `簡略化:` で書いた・docs の行の括弧を直した（59b5f2c04・052ffb171）。残りの経路（同じユーザーの常駐プロセス、push・pull の引数と GIT_CONFIG_PARAMETERS）は部品の `簡略化:` の範囲
+- 部品を直した後の bare の4通り（scratchpad の pushtest/commit_push.py）は直す前の new の結果と同じ。zizmor は c226de5f3 で取り直して 80（変わらず）
+
+### 5. マージの前
+
+- origin/cloudflare（ae60b42f1、docs と WKP のログだけ）を取り込んだ（491127392、衝突なし）。テスト（Python 2673件）OK。`.github/`・`workers/` は変わっていない
+- 差分はログを除くと、commit-push・使う4本・`regenerate-saikyo.yml`・テスト・docs 2本
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1f9aa771）: https://github.com/retroeater/mj-logs/tree/main/guide/1f9aa771
+ガイド文書（この版を写した時点の最新、mj ab7c0c8e）: https://github.com/retroeater/mj-logs/tree/main/guide/ab7c0c8e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1f9aa771/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
