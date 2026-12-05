@@ -62,6 +62,43 @@ Chat-Ref: CHAT-1204-TOP-26
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: `git log --all --grep="CHAT-1204-TOP-26"` 0件。TOP は最初の指示ではないので XXX の重複確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #101・#654: open。#101 に着手中のまま残る他セッションのコメントは無い（最後は TOP-25 のマージ・解除）。着手中コメント https://github.com/retroeater/mj/issues/101#issuecomment-7431006977
+- 作業ブランチ: work/1204-top はローカル・リモートとも無かったので `git checkout -b work/1204-top origin/cloudflare`（5001d2a10）
+- 0章ゲート: `git branch -r --no-merged origin/cloudflare` の各ブランチで `git diff --name-only origin/cloudflare...<b> -- assets/top_ask.js` を見て、変えているブランチは無い（`showCards()`・`loadPhotos()`・`renderCards()` を含め一覧は空）
+
+### 前提の確かめ（cloudflare 5001d2a10）
+
+- `assets/top_ask.js` 124行の `簡略化:`「最初のカードは索引(約177KB)を読み終えてから出し…遅れが気になれば頭文字で先に出して写真に替える」、126行 `loadPhotos()`（索引を1回だけ読み、`res.ok` でなければ `{}`、失敗も `{}`。Promise を `photos` に持つ）。前提どおり
+- 227行 `showCards()` が `const turn = cardTurn` のうえ `loadPhotos().then(...)` の中で `turn === cardTurn` のときだけ `renderCards(picked, map)`。`cardTurn` は `hideCards()`（次の答え・消去）で増える。前提どおり。待つ時間に上限は無い
+- 読み上げ: `aria-live="polite"` は答えの欄（`.mj-houou-ask-result`、`assets/nav.js` 318行）だけ。カードの欄（`nav.mj-houou-ask-players`、`aria-label="答えに出た選手"`）には付いていない。頭文字の丸は `aria-hidden="true"`、写真は `alt=""`
+- `pro/search.json` は 176,895B（ローカルの生成物）
+
+### 実装（84c62f411）
+
+- 選んだ形: カードを描き直さず、頭文字の丸だけを写真の丸に差し替える。理由: (1) 待つ間に「ほか N件」を開いた分・フォーカスが描き直しで消えない (2) 写真が読めないときの頭文字への差し替え（`photoMark()` の error で `initialMark()` に替える今の仕組み）をそのまま使える (3) カードの欄に読み上げの対象が無く、差し替える丸も読み上げない要素なので、重ねて読まれない
+- `cardsThenPhotos(render, photos, current, swap)`（モジュールの上、検査のため export）: すぐ `render()`、索引が届いて `current()` が真なら `swap(map)`
+- `photoSwaps(names, map)`（同）: 写真のある人の `[位置, URL]`。索引が読めなかったとき（`{}`）は空で頭文字のまま
+- `showCards()` は `renderCards(picked)`（頭文字で描き、「ほか N件」の中も含めた全部のカードを返す）を先に呼び、届いたら `photoSwaps` の分だけ `.is-initial` を `photoMark()` に替える。`playerCard(p)` は常に頭文字で作る
+- `簡略化:` の行: 「索引を読み終えてから出す」の上限は無くなった。残る上限（読めなかったときはページを読み直すまで頭文字）だけに書き直した
+- 検査（`TopAskJsTest`）: 索引が止まっても頭文字のカードがすぐ出る・届いたら写真に替える（頭文字の後）・古い回では替えない・`photoSwaps` は索引にある名前だけで、索引が読めなければ空
+- 修正前でも通らないか: 関数の中身を修正前の動き（索引が届いてから描く）にして走らせると `FAIL: test_cards_show_before_the_index_arrives`（`['sync'] != ['render', 'sync']`）ほか2件。直した後は OK
+- `python3 -m unittest discover -s scripts/tests`: OK
+- docs: `docs/notes/ask-worker.md` の `players` の行の写真の出し方を直した。`docs/notes/top-page.md` には AI 検索のカードの写真の記述が無いので変えない。`docs/decisions/top.md` に決定を足した（6576759f1）
+
+### 画面の確かめ（条件 (4)、ローカル）
+
+- 方法: リポジトリを `python3 -m http.server` で配り、Playwright（Chromium）で `/houou/` を開き、AI 検索のアイコン → 入力欄に「見本」→ 送る。問いは本番に送らず、`/api/ask` に応答の形の見本（`status: answered`、選手5人〈写真のある4人と索引に無い1人〉）を流し込んだ。`pbs.twimg.com` の画像はローカルの赤い四角に差し替えた。`/pro/search.json` は、止まる（応答を返さない）・3秒遅れる・すぐ返すの3通り。送ってから 0.8秒と 5.3秒の状態を数えた
+- cloudflare の `top_ask.js`（360px）: 止まる → 5.3秒でもカード0枚（欄は hidden）。遅れる → 0.8秒は0枚、5.3秒で写真3枚。すぐ → 写真3枚
+- 直した版（360px・1280px とも同じ）:
+  - 止まる: 0.8秒・5.3秒とも頭文字のカード3枚と「ほか 2件」が出たまま
+  - 遅れる: 0.8秒は頭文字3枚と「ほか 2件」。そこで「ほか 2件」を押して開いた後、索引が届くと5枚のうち写真のある4枚が写真の丸に替わり、索引に無い1人は頭文字のまま。フォーカスは開いた先頭のカード（相場雄大）のまま
+  - すぐ: 0.8秒で写真3枚と「ほか 2件」（cloudflare と同じ）
+- 画像でも見た（頭文字の丸・写真の丸・「ほか 2件」・答えの文の並び）
+
 ## 報告
 
 - 状態: 対応中
