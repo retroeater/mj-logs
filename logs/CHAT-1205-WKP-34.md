@@ -84,17 +84,39 @@ CHAT-1205-WKP-33 の報告で、check-assets で毎回 Worker のテストを回
   - run-daily: WKP-33 のまま 1日 1分、月 約30分（落ちた朝は `workers_notice` が +1分）
   - 合計 月 約 +140分（含まれる 3,000分を超えた分は1分 $0.006 で 約 $0.8）
 
+### 4. 自己レビュー（新しい文脈のサブエージェント、1回）
+
+origin 925916d6e..6f307d356 の差分（ログと取り込んだ docs を除く）。要修正なし・提案2件・細かい指摘2件。サブエージェントは判定の段のスクリプトを抜き出して6つの場面（HEAD・一時の変更・戻した後・取り込みの merge・cloudflare の上・merge-base が取れない）で動かし、期待どおりの changed（false・true・false・false・false・true）と終了コード 0 を確かめた。Python 2676件・node 48件・Worker 311件も回した。
+
+| 指摘 | 扱い |
+|---|---|
+| 判定が `workers/` だけを見るので、テストが読む `workers/` の外のファイル（`assets/top_ask.js`〈week3.test.mjs:103〉・`*/results/*.json`〈count.test.mjs:55〉）だけを変えたブランチでは回らない。判定の対象に足すか、`簡略化:` を残すか | 決定（workers/ を変えたときだけ）の範囲を変えるので足さず、`簡略化:` のコメントを残した（a96ae6b46）。足すかは「判断が必要なこと」に書いた |
+| docs/decisions/automation.md の置き換えの書き方が README（前の行末に「→ 置き換え: …」、新しい側に「（…を置き換える）」）と違う | 直した（6b9c32b3e） |
+| checkout の `fetch-depth: 0` のコメントに新しい段の依存が無い（浅くすると黙って毎回回る側に倒れる） | 直した（a96ae6b46） |
+| cloudflare での手動実行では回らないことが文書に無い | 直した（a96ae6b46。check-assets.yml のコメントと github-actions.md の表の行） |
+
+- 直したのはコメントと文書だけで動きは変えていないので、2回目のレビューは行っていない。a96ae6b46・6b9c32b3e の push の check-assets https://github.com/retroeater/mj/actions/runs/47478225547 : success（Worker のテストは skipped）
+
+### 5. #564 へのコメント
+
+- https://github.com/retroeater/mj/issues/564#issuecomment-7431794723 （絞ったこと・確かめの run・使用量・上限と、run-daily の手動実行の依頼は前のコメントのとおりで変わらないこと）。#564 の状態（open）とラベル（分野: 自動化・分野: 整理・保守）は前後で変わらない
+- 差分（`git diff 925916d6e HEAD`、取り込んだ cloudflare の docs を除く）は check-assets.yml・action.yml（コメント）・CLAUDE.md・docs/notes/github-actions.md・docs/notes/security.md の該当の行・docs/decisions/automation.md・WKP-33 と WKP-34 のログ。workers/ は一時のコミットと戻しで net 0
+- ここで判断待ちで止まる
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1205-wkp
 - ログ: https://github.com/retroeater/mj/blob/work/1205-wkp/docs/logs/CHAT-1205-WKP-34.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
-- 確認用URL: なし
-- マージ: 未
-- issue: #564・#713
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: https://github.com/retroeater/mj/actions/workflows/run-daily.yml （作業ブランチ work/1205-wkp で、`scheduled` なしで Run workflow。確かめることは #564 の https://github.com/retroeater/mj/issues/564#issuecomment-7431472787 ）
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
+- issue: #564（コメント https://github.com/retroeater/mj/issues/564#issuecomment-7431794723 ）・#713（本文の check-assets の行を更新。状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - 作業ブランチ work/1205-wkp での run-daily の手動実行と、その後のマージの指示（WKP-33 から変わらない）
+  - check-assets の判定の対象に、Worker のテストが `workers/` の外で読むファイル（`assets/top_ask.js`・`*/results/*.json`）を足すか。今は足さず（決定のとおり `workers/` だけ）、`簡略化:` のコメントを残した。足さなければ、それらだけを変えたブランチの落ちは翌朝の #713 で分かる
+  - 作業中に cloudflare（cf4b1cc20、CHAT-1205-PRP-78 の docs の4件）を merge で取り込んだ（衝突なし）
+- 未確認の項目: run-daily のジョブ `workers`・`workers_notice` の実際の動き（平野さんの手動実行で確かめる）。bot のデータの変更を含む cloudflare の取り込みでの check-assets の実行（取り込むものに workers/ が無かったため、ローカルの一時の worktree の試しで代えた）
 - エラー: なし
 
 <!-- guide-links -->
