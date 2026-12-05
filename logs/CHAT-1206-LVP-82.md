@@ -112,6 +112,55 @@ CHAT-1206-LVP-81 の 360px の確かめで残った #695 の崩れ（年をま�
 - 375px でトップの nihon-series/2023/po2.html の札が「入るのに下がった」と出たのは測り方の誤り（日付の右端 234.9＋空白 3.5＋札 84.8＝323.3px が行の右端 323px を 0.3px 超える。許容の 0.5px を外して判定し直した）
 - pro/maiko.erikawa.32・pro/shigekazu.moriyama.1 は scrollWidth が 475px（幅 360・375 とも）。今後の予定の欄の題の `visually-hidden`（「（新しいタブで開く）」）が数えられている。本番でも同じ 475px で、`window.scrollTo(300, 0)` でも横に動かない。今回の変更と関係しない（報告の「判断が必要なこと」に書く）
 
+### 再生成と生成物の差分（(h)）
+
+- スプレッドシートを読み書きする実行が無いことを見てから（`actions/runs` で未完了は自分の push の公開対象の検査だけ）、regenerate-page.yml を work/1206-lvp で `target_page=live_pages pro_pages` で手動実行した: run 47581963222、success（23:21〜23:22 UTC）。生成物のコミット bf6ef7fc93（bot）
+- 差分（b84a332bb7..bf6ef7fc93）: 476 ファイル。新しい生成物から `<span class="mj-date-part">…</span>`・`<wbr>` を外すと前の生成物と一致するのが 475（live/index.html と pro/ の個別ページ 474）。残る1つは sitemap-pro.xml の lastmod 79 行（2026-12-05 → 2026-12-06、再生成のワークフローが変わったページから導く）。シートの変化は入っていない（data/live_pages.json などは変わらない）
+- `mj-date-part` の場所: live/ はトップ（index.html）の行 969 行すべてで、ほかの live/ のページ（期・タイトル戦・個別ページ）には無い。pro/ は 2196 個すべてが `.mj-pro-live` の欄（放送対局・放送対局〈実況・解説〉）の中で、書籍の行などには無い
+- 年をまたぐ行（生成物で数えた全件。下の表で全件を測った）:
+  - トップの行 30（969 のうち）: joryu-nihon-series/2024/f・2024/po・2023/f、tatsujin/3/f、joryu-nihon-series/2023/q、jwrc/15/f、joryu-nihon-series/2022/f、tatsujin/2/f、oui/49/f・49/sf、ourai/8/f・8/b8-b・8/b8-a・8/b16-d・8/b16-c、jwrc-r/2/b8-b・2/b8-a、tatsujin/1/f、jwrc-r/2/b16-c・2/b16-a、judan/39/f、ouka/17/f、oui/47/f、joryu-nihon-series/2017/f、oui/46/sf、oui/45/f、jwrc/4/b8-a、judan/34/b16-a、oui/42/sf、oui/40/f
+  - pro/ の個別ページ 37（44 行）: akio.hanaoka.16、arisa.date.35、bungo.hamagami.18、dump.ohashi.18、fumiya.okanuka.31、hisato.sasaki.22、jutaro.nakajima.37、kana.nakata.21、katsuya.suzuki.36、kazunori.ide.12、kenji.katsumata.17、machi.katakura.31、makoto.sawazaki.3、manabu.yamada.29、mari.takamiya.27、mayu.sugiura.35、minami.akiba.39、naoki.ueda.32、rie.hiraoka.16、rinka.hayakawa.30、rumi.nikaido.16、ryosuke.mito.11、saki.shirogane.28、saku.miyanari.38、sayaka.okada.33、shoko.aoki.34、sumire.fujii.25、tadashi.yoshida.23、takeshi.muto.18、taku.ayukawa.19、tetsu.higuchi.28、tomokazu.tsuzuki.30、towa.onozuka.36、tsuyoshi.nakamura.19、yumi.kazuki.37、yusuke.ota.22、yuumi.uotani.25
+  - LVP-81 の数（トップ 30・pro/ 37 ページ）と同じ
+- 手順の途中で、差分を分ける自作の置き換え（前の生成物の日付を包む）が pro/ の書籍の発売日（`.mj-houou-card-text`）まで包み、34 ページが「日付の形以外の差分」に見えた。生成物の側は書籍の行を変えておらず正しい（逆向きに外す比べ方に替えて確かめた）
+
+### テストの全件（(g)）
+
+- 生成物のコミットを取り込んだ後（HEAD bdc01ff942）に `python3 -m unittest discover -s scripts/tests`: Ran 2660 tests、OK。`node --test scripts/tests/js/*.test.js`: pass 29・fail 0
+- 再生成の前は `AfterPublishTest.test_top_rows_in_shown_date_order`（生成済みの live/index.html を読む）だけが落ちていた（想定どおり）
+
+### プレビューでの確かめ（(a)〜(f)）
+
+Workers Builds のプレビュー（生成物のコミット bf6ef7fc93 の版。URL は非公開のためログに書かない）を headless Chromium（UA に `mj-internal`、`?v=` 付き）で開いた。直す前は本番（同じ時刻に測った）。測り方は上の「再生成の前の見積もり」と同じ（「入るのに下がった」は許容 0）。top-all はトップの 969 行をすべて出して測った。pro/ の 306 ページは、年またぎか札のある行を持つ個別ページすべて。(e) は年をまたがず札も無い行の高さを本番と比べた数（違い/比べた行）。
+
+直した後（プレビュー）:
+
+| ページ | 状態 | scrollW/幅 | 行 | 年またぎ | うち2行 | (a)途中で折れる | (a)3行以上 | (b)切れ | 札 | 札が次の行 | (c)行頭の余白 | (c)入るのに下がる | (d)はみ出し | (e)高さの違い/比べた行 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| 360px: live/?q=加護優愛 | 200 | 360/360 | 18 | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 0 | 0 | 0 | 0/16 |
+| 360px: live/?player=夏目一花 | 200 | 360/360 | 10 | 1 | 1 | 0 | 0 | 0 | 3 | 3 | 0 | 0 | 0 | 0/6 |
+| 360px: live/ourai/12/f.html（他の対局） | 200 | 345/360 | 14 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0/5 |
+| 360px: live/gpmax/10/b16-a.html（他の対局） | 200 | 345/360 | 16 | 1 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 0/5 |
+| 360px: pro/ichika.natsume.38/ | 200 | 360/360 | 4 | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 0 | 0/2 |
+| 360px: pro/akio.hanaoka.16/ | 200 | 360/360 | 4 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/2 |
+| 360px: live/ のトップの全行 | 200 | 360/360 | 969 | 30 | 30 | 0 | 0 | 0 | 322 | 322 | 0 | 0 | 0 | 0/621 |
+| 360px: pro/ の 306 ページ | 200 | 幅を超えたページ 2（下） | 1412 | 44 | 44 | 0 | 0 | 0 | 611 | 611 | 0 | 0 | 0 | - |
+| 375px: live/?q=加護優愛 | 200 | 375/375 | 18 | 0 | 0 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 0/16 |
+| 375px: live/?player=夏目一花 | 200 | 375/375 | 10 | 1 | 1 | 0 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 0/6 |
+| 375px: live/ourai/12/f.html（他の対局） | 200 | 360/375 | 14 | 0 | 0 | 0 | 0 | 0 | 6 | 0 | 0 | 0 | 0 | 0/5 |
+| 375px: live/gpmax/10/b16-a.html（他の対局） | 200 | 360/375 | 16 | 1 | 0 | 0 | 0 | 0 | 10 | 0 | 0 | 0 | 0 | 0/5 |
+| 375px: pro/ichika.natsume.38/ | 200 | 375/375 | 4 | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 0/2 |
+| 375px: pro/akio.hanaoka.16/ | 200 | 375/375 | 4 | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 0/2 |
+| 375px: live/ のトップの全行 | 200 | 375/375 | 969 | 30 | 30 | 0 | 0 | 0 | 322 | 66 | 0 | 0 | 0 | 0/621 |
+| 375px: pro/ の 306 ページ | 200 | 幅を超えたページ 2（下） | 1412 | 44 | 44 | 0 | 0 | 0 | 611 | 132 | 0 | 0 | 0 | - |
+
+直す前（本番、同じ測り方）で違った数: live/ のトップの全行は (a) 途中で折れる 30（360・375 とも）、(c) 行頭の余白 318（360）・66（375）。live/?player=夏目一花 は途中で折れる 1・行頭の余白 3（360）。live/?q=加護優愛 は行頭の余白 2（360）。pro/akio.hanaoka.16 は (b) 切れ 1（360・375）。ほかは同じ。
+
+- (a) 年をまたぐ行は「〜」の後ろでだけ折り返す（例: トップの ourai/8/b8-b が「2024年10月17日〜｜2025年1月14日」、pro/akio.hanaoka.16 の oui/49/sf が「2024年11月30日〜｜2025年1月25日」、360・375 とも）。3行以上は 0
+- (c) 札が次の行へ下がった行は、どれも「日付の最後の字の右端＋空白＋札の幅」が行の右端を超える（入るのに下がった 0）。360px のトップの行と pro/ の行は、年をまたがない日付でも日付と札が1行に入らない（例: トップの jwrc-r/8/b16-b は「2026年12月3日」の右に札の幅が残らない）ため、札だけ次の行になる。直す前と同じ行数で、行頭の左の 4px のずれだけが無くなった
+- (d) 行のはみ出しは 0。scrollWidth が幅を超えたのは pro/maiko.erikawa.32・pro/shigekazu.moriyama.1 の2ページ（475px）で、上に書いた今後の予定の欄の `visually-hidden`。本番でも同じで今回の変更と関係しない。指示のページ（6ページ）はすべて幅以下
+- (f) 夏目一花: トップの `?player=` の先頭3件・ourai/12/f.html の「他の対局」・pro/ の先頭3件が ourai/12/b8-b「2026年8月29日〜12月5日」→ jwrc-r/8/b16-b「2026年12月3日」（札あり）→ ourai/12/b16-c「2026年8月22日〜11月28日」で、LVP-81 の手順2の表と同じ。6ページとも直す前と後で行の順と日付の文字が同じ
+- スクリーンショット（360px、本番と比べた）: トップの ourai/8/b8-b の行は「…〜2025年1｜月14日」が「…〜｜2025年1月14日」に、pro/akio.hanaoka.16 の欄は「2024年11月30日〜2025年…」が2行の「2024年11月30日〜／2025年1月25日」に、札の行は札の左の 4px のずれが無くなった。題の行は「…」のまま、行の高さ・並びは変わらない
+
 ## 報告
 
 - 状態: 対応中
@@ -128,12 +177,12 @@ CHAT-1206-LVP-81 の 360px の確かめで残った #695 の崩れ（年をま�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2ece611d）: https://github.com/retroeater/mj-logs/tree/main/guide/2ece611d
+ガイド文書（この版を写した時点の最新、mj 10dad335）: https://github.com/retroeater/mj-logs/tree/main/guide/10dad335
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
