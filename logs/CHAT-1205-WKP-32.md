@@ -112,15 +112,29 @@ Chat-Ref: CHAT-1205-WKP-32
 
 - docs/decisions/automation.md に「2026-12-05（CHAT-1205-WKP-32）」の節を足した
 
+### 自己レビュー（新しい文脈のサブエージェント、1回）
+
+- 対象: `git diff 1d9458532..98b010072`（4ファイル）。観点: 動きが変わらないか（削除の上限の経路・saikyo の呼ばれ方）、コメントが実物と合うか、schedule を見る分岐・文書の残り、`import os`、テスト
+- 結果: 要修正 1 件、提案 2 件。証跡: 削除の上限は run-daily → update-live-channel（workflow_call に `calendar_max_delete` が無く空）→ sync-yotei（194行で scheduled なら空）で MAX_DELETES のまま、手動では入力が効く。saikyo は `needs` が無く `if` の有無で動きは同じ。schedule と比べる分岐の残りなし。`os` はほかで使っていない。全テスト OK
+
+| # | 区分 | 指摘 | 扱い |
+|---|---|---|---|
+| 1 | 要修正 | regenerate-page.yml 34 のコメントが文として壊れ（「…workflow_call。と実行ブランチ」）、event_name が workflow_call になりうると読める（入れ子でも最上位の workflow_dispatch） | 直した（51c5cc01e。「event_name は入れ子でも最上位の workflow_dispatch〈予約の起動を含む〉、ref は実行ブランチ」） |
+| 2 | 提案 | sync_live_calendar.py の `--max-deletes` の help に「schedule の実行では使わない」が残る（手順1の grep は引用符付きの 'schedule' を探したので当たらなかった） | 直した（51c5cc01e。「予約の起動では sync-yotei.yml が空を渡す」）。外した分岐を説明する文で、手順1の表の sync_live_calendar.py の「外す」に含める |
+| 3 | 提案・任意 | `test_schedule_ignores_input` を外したので、「予約の起動では入力を使わない」は sync-yotei.yml 194 の1行だけが担い、検査が無い。sync-yotei.yml を読んでその行を確かめる検査を足す案 | 足さない。範囲（手順1の表の箇所とそのテスト）を広げることになり、今回の差分で動きは変わらない。残った分岐（空・数・不正な値）の検査はある |
+
+- 51c5cc01e はコメントと help の文だけで、再レビューはしていない（自分で読み直し、全テスト 2676 件 OK、`--help` が動くことを確かめた）。ワークフローの変更はコメント1行なので、手動実行はやり直していない
+- 手順1の表の追記: scripts/sync_live_calendar.py 139（`--max-deletes` の help「schedule の実行では使わない」）→ 直す（上の2）。ほかに語だけで schedule を指す行は、.github/workflows/ask-weekly.yml 4・check-sheets-reader.yml 5（「schedule…を持たず」で、契機が無いことを書いた文）と scripts/morning_report.py 437（過去の実行を数える側の文）で、どれも残す
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1205-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-wkp/docs/logs/CHAT-1205-WKP-32.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-WKP-32.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
-- 確認用URL: なし
-- マージ: 未
-- issue: #564
+- 確認用URL: なし（ワークフロー・スクリプト・テストの変更で、ページは変えていない）
+- マージ: 済
+- issue: #564（済んだことのコメント。本文・状態・ラベルは変えていない）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
