@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 23:13 JST
+- 書き出した時刻: 2026-12-05 23:15 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,9 +35,9 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 23:12 | push | work/1205-prp-rakuten | queued | #1912（47529217789） |  |
-| 2026-12-05 23:11 | push | work/1205-prp-rakuten | in_progress | #1911（47529136176） |  |
-| 2026-12-05 23:11 | push | work/1205-prp-rakuten | in_progress | #1910（47529124884） |  |
+| 2026-12-05 23:12 | push | work/1205-prp-rakuten | success | #1912（47529217789） | 1分13秒 |
+| 2026-12-05 23:11 | push | work/1205-prp-rakuten | success | #1911（47529136176） | 1分12秒 |
+| 2026-12-05 23:11 | push | work/1205-prp-rakuten | success | #1910（47529124884） | 1分32秒 |
 | 2026-12-05 23:03 | push | work/1205-prp-rakuten | success | #1909（47528395638） | 1分07秒 |
 | 2026-12-05 22:22 | push | work/1205-prp-wf | success | #1908（47524682872） | 1分21秒 |
 
