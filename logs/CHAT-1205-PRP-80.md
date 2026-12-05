@@ -59,6 +59,22 @@ Chat-Ref: CHAT-1205-PRP-80
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。PRP-79 はマージ済み（判断待ち）。#641 は open
 - 作業ブランチ: origin/work/1205-prp・ローカルとも origin/cloudflare の祖先（マージ済み）。`git merge --ff-only origin/cloudflare` で進めた
+- #641 に着手のコメント（7432373258）
+- 実装（18016ab89）: `generate_pro_pages.py` の `FACETS` を決定の並び・名前に（★お気に入り・よみ・所属・入会期・段位・鳳凰戦・女流桜花・誕生月・性別・SNS）。`facet_values()` に誕生月（`MONTHS`、「1月」〜「12月」、値は "1"〜"12"）と SNS（`SNS_VALUES`、x・note・youtube）。
+  表の行に `data-sns`（持つ SNS を空白で並べ、無い人は省く。値は個別ページの SNS のアイコンと同じ `x_id`・`note_id`・`youtube_id`〈SNS ブック〉、`sns_ids()`）。誕生月は行の今の `data-birthday`（月-日）から JS が月を引き、HTML に値を足さない。
+  `assets/pro.js`: `rowValues()`（誕生月・SNS の行の値）を `filterMatches()` で使う（カテゴリの中は OR・間は AND のまま）。URL のクエリは `?month=8,12`・`?sns=x,youtube`（今の形: 英小文字の名前・値は「,」区切り。`FILTER_FACETS` の後ろに足した）。1行の要約の並び（`SUMMARY_ORDER`）もシートの並びにした（★ が先頭）。値の表示は「8月」「YouTube」。
+  `style.css`: 見出しの「名前」のボタンに画像 40px＋間 6px の左の余白。`TOP_DESCRIPTION` を決定の文に（「お気に入りの保存」の `<details>` は残る）
+- note: データ（SNS ブック）に note の列がある（`pro_sheet.NOTE_ID`、個別ページの note のアイコンと同じ）ので、3つとも作った
+- テスト: `test_pro_filter.py` に誕生月・SNS の値と行の属性（`test_month_and_sns_values`）、JS の絞り込み（`test_month_and_sns`: 誕生月の OR・「08」日を月にしない・誕生日の無い人・SNS の OR・カテゴリの間の AND・URL の読み書き・1行の要約）。カテゴリの一覧の並び・名前と説明文のテストを直した。修正前のコードには month・sns が無いので新しいテストは落ちる
+- テスト: `python3 -m unittest discover -s scripts/tests` 2689 件 OK。Node: workers/pros-redirect 7・scheduler 47 pass。workers/ask は最初の1回だけ「251件・失敗1」で、続けた4回はどれも 257 件 pass（出力を残していなかったため落ちたテストの名前は分からない。
+  件数の差 6 は 7 件のファイルが読み込みで1件の失敗になった形で、7 件のファイルは jwrc・ouka・wrcr。player〈9件〉・redo〈3件〉は当たらない。今回の変更は `assets/pro.js`・`style.css`・pro/ の生成で、workers/ask は読まない）
+- 作業ブランチで `regenerate-page.yml`（pro_pages）を実行（47482373371、success、46b2c35a7）。差は `pro/index.html` の1ファイルだけ（771,966 バイト、前は 756,598 で +15,368。`data-sns` 861 行〈X 857・note 205・YouTube 82〉と値のボタン15個。`pro/search.json` は変わらない）
+- 46b2c35a7 の `Workers Builds: mj` success。プレビュー（Playwright）: 見出しの「名前」の文字の左端と最初の行の名前の左端が 390px で 70px・1280px で 510px と一致。カテゴリの一覧は決定の並び。誕生月 8月＋SNS YouTube で `?month=8&sns=youtube`・1行「誕生月: 8月・SNS: YouTube」・4名。
+  `?month=8,12&sns=note&place=東京` で「所属: 東京・誕生月: 8月、12月・SNS: note」・25名。説明文は決定の文の後ろに「お気に入りの保存」
+- 個別ページの誕生日のチップ（`?birthday=08-27`）: 今のまま日で絞る（1行「誕生日: 8月27日」と「解除」、6名）。誕生月のカテゴリとは別の切り口で、壊れはしないが粒度が違う（チップは「8/27生」で同じ日の人、カテゴリは月）。
+  案: (a) 今のまま（同じ誕生日の人へ）、(b) チップの行き先を `?month=8` にし `?birthday=` を外す（シートの誕生月が選ばれた形で開き、「解除」が要らなくなる）、(c) 両方（`?birthday=` は残し、シートに誕生月が選ばれた形でも出す）→「判断が必要なこと」へ
+- スクリーンショット（Playwright、390px・明るい配色・deviceScaleFactor 2、プレビュー）: `docs/logs/CHAT-1205-PRP-80/top-390-table.png`（表の上）・`top-390-sheet.png`（絞り込みのシートを開いたところ）
+- docs（b01384c35）: `docs/notes/pro-pages.md`（表の見出し・カテゴリの並びと誕生月・SNS・クエリ・説明文）、`docs/decisions/pros.md` に節
 
 ## 報告
 
