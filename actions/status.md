@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-06 08:34 JST
+- 書き出した時刻: 2026-12-06 08:36 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,14 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 08:35 | push | work/1206-prp-leaguekey | in_progress | #1934（47583205781） |  |
 | 2026-12-06 08:28 | push | work/1206-top | success | #1933（47582638318） | 1分27秒 |
 | 2026-12-06 08:25 | push | work/1206-prp-leaguekey | success | #1932（47582362181） | 1分22秒 |
 | 2026-12-06 08:24 | push | work/1206-lvp | success | #1931（47582276187） | 1分12秒 |
 | 2026-12-06 08:21 | push | work/1206-lvp | failure | #1930（47581964756） | 1分20秒 |
-| 2026-12-06 08:20 | push | work/1206-lvp | failure | #1929（47581899666） | 1分34秒 |
 
 - #1930 failure: ジョブ「check」 ステップ「Python のテスト」
-- #1929 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
