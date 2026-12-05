@@ -110,6 +110,20 @@ r/ は自分の部品（`assets/ryoei/`・`assets/vendor/three-0.169.0/`）を�
 
 `git branch -r --no-merged origin/cloudflare` の13本（自分の work/1205-top を含む）で、`scripts/generate_top_page.py`・`index.html`・`index.css`・`index.js`・`_redirects`・`llms.txt`・サイトマップ（`sitemap*.xml`・`update_sitemap_lastmod.py`）・`navbar.js`・`assets/nav.js`・`scripts/regenerate.py`・`assets/top.js`・`check-assets.yml` を変えているものは0本。RYO 系列の work/1204-ryo はマージ済み（未マージは work/1103-ryo5 だけで、上のファイルを変えていない）。
 
+### 手順2: 実装（49ba9aa31）
+
+- `scripts/generate_top_page.py`: 出力を `index.html`、`ASSET_PREFIX` を `""`、`PAGE_URL` を `https://ryoei.pro/`、`NOINDEX_TAG` を外した。誕生日の JSON は `DATA_DIR`（`top/`）に書く
+- `scripts/regenerate.py`: `OUTPUT_OVERRIDES["top_page"]` を `"index.html top/"`
+- `_redirects`: top/ の2行を `/top  /  301`・`/top/  /  301` に替えた（生成の区画〈`# pro:`・`# live:`〉の外）。先頭行はそのまま
+- `navbar.js`: 白地のナビの判定を `/`・`/index.html` に
+- 消した: `index.css`・`index.js`・`img/hero-bg.webp`・`assets/vendor/` の aos・glightbox・purecounter・isotope-layout・typed.js・waypoints・`top/index.html`
+- `.github/workflows/check-assets.yml`: 許可リストの `top` のコメントだけ直した（`top/birthdays.json` が残るので `top` は残す）。work/ への push で自動で走る
+- docs: `llms.txt`（先頭の説明・トップの行）・`docs/handover.md`（ページ構成・新サイトの第一弾・文書の表・最終更新）・`docs/new-site-design.md`（着手順序・再開の手引き）・`docs/notes/top-page.md`・`docs/notes/static-generation.md`「ページの一覧」・`docs/notes/redirects.md`（`/top`・`/top/` の行。入れた日は予定の 2026-12-05）・`docs/notes/cloudflare.md`（CSP の段の glightbox・typed.js）
+- 直さなかったもの: `scripts/lib/page.py` の SKIP_LINK のコメント「index.html以外はbootstrap.min.cssを読む」（共通ライブラリの変更は全ページの再生成を起こすため。top-page.md に書いた）
+- `index.html` はローカルでは鍵が無く生成できないので、cloudflare の `top/index.html` を新しい形に置き換えて作った（noindex の行を消し、og:url と `../` を直した）。`<head>` は `render()` の出力と一致（`head same: True`）。生成し直しはワークフローで行う
+- テスト: `python3 -m unittest discover -s scripts/tests` → 2690 件 OK。修正前のコード（origin/cloudflare の worktree に新しい `test_top_page.py` だけ写す）では `test_panel_order_and_head`・`test_redirects`・`test_runs_after_pro_and_daily` の3件が FAIL
+- 起動前に実行中・待機中の run を見た: 自分の push の「公開対象の検査」だけ（シートを読み書きしない）。`regenerate-page.yml` を作業ブランチで dry_run なし・all で起動（run 47486086108）
+
 ## 報告
 
 - 状態: 対応中
@@ -126,12 +140,12 @@ r/ は自分の部品（`assets/ryoei/`・`assets/vendor/three-0.169.0/`）を�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b202462d）: https://github.com/retroeater/mj-logs/tree/main/guide/b202462d
+ガイド文書（この版を写した時点の最新、mj 04433287）: https://github.com/retroeater/mj-logs/tree/main/guide/04433287
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md

@@ -73,29 +73,35 @@ CHAT-1205-PRP-79 の「判断が必要なこと」3件に平野さんが答え�
 - レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし（新しいテストは修正前のコードで落ちることも確かめた。生成物で面のあるページとリンクのあるページが109件で一致）。
   軽微のうち、実況・解説の件数を3件で切らないことのテスト・古い docstring とテストのコメント・使わない戻り値の名前（`_count`→`_staffed`）を直した（d6a5c4302）。「最後の面の下に1つだけ」の条件はもう冗長だが害は無いので残した
 - d6a5c4302 の `Workers Builds: mj`・check success。テスト 2690 件 OK、Node は失敗なし
+- cloudflare が別のセッションの変更（CHAT-1205-WKP-33〜35: Worker のテストを check-assets・run-daily で回す CI と CLAUDE.md の1行、LVP-79 のログ）で進んでいたので取り込み（04433287c、衝突なし。pro/ の生成物には触れない変更）。テスト 2690 件 OK、04433287c の `Workers Builds: mj` success
+- マージ: push 直前に HEAD = origin/work/1205-prp と `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ `git push origin HEAD:cloudflare`（b202462d0..04433287c）
+- マージの後: 「ページの再生成」success（47485785357、差が無くコミットなし）、「サイトマップの lastmod の同期」success、「公開対象の検査」success。
+  `Workers Builds: mj` は同じコミットにプレビューと本番の2回のビルドがあり（`filter=all` で `external_id` が2つ）、どちらも success
+- 本番: shota.akutsu.34 は「すべての実況・解説（78件）」と実況・解説の面あり。hiroki.aoshima.33 は実況・解説の面が無く、リンクも無い（「すべての放送対局（2件）」だけ）
+- #641 に完了のコメント（7432953831）
 
 ## 報告
-
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-81.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp
-- 確認用URL: 作業中
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-81.md
+- 比較URL: https://github.com/retroeater/mj/compare/f6748a9bc...04433287c
+- 確認用URL: プレビューあり（URL は最終報告）。阿久津翔太（78件）・青嶋宏樹（リンクなし）の個別ページ
+- マージ: 済（04433287c）
+- issue: #641（着手と完了のコメント）
+- 判断が必要なこと:
+  1. live/ には実況・解説だけの絞り込み `?staff=<名前>` がすでにある（docs/notes/pro-pages.md の LVP の記述。「このリンクを `?staff=` に替えるのは pro/ の指示」とある）。この指示の決定どおり、行き先は名前の検索（`?q=`）のままにした。`?staff=` に替えると、行き先の件数と N がそろう。替えるかどうか
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b202462d）: https://github.com/retroeater/mj-logs/tree/main/guide/b202462d
+ガイド文書（この版を写した時点の最新、mj 04433287）: https://github.com/retroeater/mj-logs/tree/main/guide/04433287
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
