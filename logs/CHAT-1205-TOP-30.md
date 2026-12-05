@@ -94,28 +94,94 @@ Chat-Ref: CHAT-1205-TOP-30
 | work/1205-top（新トップの公開、待たせている） | `navbar.js`・`scripts/tests/test_top_page.py` | `navbar.js` は白地の判定の `/top/` の行を `/`・`/index.html` に替えている。この指示は判定の行を変えず、判定の後の `newNavCurrent` の名前（「トップ」は両方で同じ）を読むので、同じ行は変えない。テストは別の検査の行 |
 | work/1204-prp-nenpyo | `style.css` | 年表の規則（5506行目付近）の追加。帯の規則とは別の箇所 |
 
+### 手順2: 直し（bf83a5557）
+
+選んだ形と理由:
+
+- 帯（`style.css` の `.navbar.mj-nav-band`）は、`<body>` から継ぐ列の幅 `--mj-page-w` から列の外の余白 `--mj-nav-band-side: max(0px, (100% - var(--mj-page-w, 100%)) / 2)` を出し、左右の padding（左 16px・右 4px）に足す。`%` は nav の包含ブロックの幅（スクロールバーを除く）で解決されるので、`margin: 0 auto` で中央に置かれる本文の列と同じ基準になる。`--mj-page-w` が無いページは余白が 0 で今のまま。列が画面いっぱいになる幅（400px 以下）でも 0
+- 列の幅は値を2か所に書かない:
+  - 本文が `.mj-race` のページ: `.mj-race` の `max-width: 400px` を `:root` の `--mj-race-w: 400px` に移し、`body.mj-nav-race { --mj-page-w: var(--mj-race-w) }`
+  - 最強戦・放送対局・タイトル戦の新しいページ: 列の幅を決めている既存の規則 `body:is(.mj-saikyo-n-page, .mj-live-n-page, .mj-title-n-page)` に `--mj-page-w: var(--mj-saikyo-max-w)` を足した
+- `.mj-race` のページの印（`body.mj-nav-race`）は `navbar.js` が付ける。理由: (1) `body:has(.mj-race)` は本文をパースするまで成り立たず、帯が一度画面の端に描かれてから動く（`style.css` の `--mj-saikyo-max-w` のコメントに、`body:has()` で CLS が増えた実測がある）。`navbar.js` は `<main>` より前に同期で動く (2) 生成スクリプトで `<body>` に class を付けると、pro/ は PRP 系列の担当の `generate_pro_pages.py` を変えることになる。印を付けるページは `newNavCurrent` の名前（リソース・鳳凰戦・女流桜花・トップ・WRC・WRC-R・連盟プロ）で選ぶ
+- 変えたファイル: `style.css`・`navbar.js`・検査（`scripts/tests/test_top_page.py`・`scripts/tests/test_new_site_column.py`）・docs（`docs/notes/design.md` の共通ナビの行・`docs/notes/top-page.md` のナビの行・`docs/decisions/top.md`）。PRP・RYO の担当のファイルは変えていない
+- 検査:
+  - `test_band_content_follows_the_page_column`: 帯の余白の式、列の幅を2つの既存の変数から読むこと、`--mj-page-w` を置くのが2か所だけ（ほかのページは持たない）
+  - `test_race_mark_matches_pages_with_the_race_column`: `navbar.js` のパスの分岐のうち、本文が `.mj-race` のページの名前と `NAV_RACE_PAGES` が一致する（r/ は入らない）
+  - `test_ask_panel_is_as_wide_as_the_body_panel`・`test_new_site_column` の `.mj-race` の幅を変数の形に直した
+  - 全テスト OK（2652件。取り込み後 2656件）。修正前のコード（origin/cloudflare の worktree に新しい `test_top_page.py` だけ写す）では新しい検査と直した検査の3件が FAIL/ERROR
+- 生成スクリプトは変えていない（生成物は変わらない。下の比べで確かめた）
+
+#### ローカルでの計り（作業ツリーと origin/cloudflare の worktree を並べて配る）
+
+- 1366px: 本文が 400px のページ（log/・辞書・houou/・houou/race/・ouka/・jwrc/・wrcr/・top/・pro/ のトップ・個別・compare、saikyo/ のトップ・vs・対局、live/、title/ の入口・期）でロゴの左端 499＝h1 の左端（499）、ボタンの右端 879（列の中身の右端 867。スマホ幅での関係〈356 と 344〉と同じ）。1920px: 776・1156
+- r/・番組（wayhome/・exam/ の各話）・放送対局の個別ページ・最強戦の卓のページ: ロゴ 16、右端は今と同じ
+- 360px・400px: 22ページで帯の位置が origin/cloudflare と同じ（違いは `<body>` の `mj-nav-race` の印だけ）
+- 黒地のナビのページ（`jpml_pros.html`・`saikyo_mens.html`・`rh_results.html`・`books/`）: 1366px の画面（明暗）が origin/cloudflare と画素まで同じ
+- 画素の比べで、`/saikyo/2011/`（最強戦の新しい年度のページ、帯が動くのは意図どおり）のほか、r/・`/houou/race/`・`/live/` は origin/cloudflare どうしの比べでも違いが出た（動き・読み込みの時機。帯の位置は上の計りで同じ）
+
+### 手順3: 自己レビュー・比べ・画面
+
+#### 自己レビュー（新しい文脈のサブエージェント）
+
+要修正0件、提案4件:
+
+| 指摘 | 扱い |
+|---|---|
+| work/1205-top（新トップの公開、待たせている）と `docs/notes/design.md` の共通ナビの行・`docs/notes/top-page.md` の「配信」「ナビ」の行・`docs/decisions/top.md` の末尾で取り込みの衝突が出る（`git merge-tree` で確かめた。コード・検査は自動で合わさり、合わせた木で `test_top_page.py`・`test_new_site_column.py` は通る） | 「判断が必要なこと」に移した（後からマージする側で、両方の変更を残して解く） |
+| r/（560px の列）を今のままにしたのは、決定の「広いページはその幅」から外れる | 「判断が必要なこと」に移した（幅が RYO 系列の担当の `assets/ryoei/world.css` にあり、変えずに読む手段が無い） |
+| 印の検査が各パスの `index.html` だけを見る | 意図どおり（サブエージェントの数え上げで、今は下のページも全部 `.mj-race` を含む: log 1/1・houou 13/13・ouka 12/12・jwrc 12/12・wrcr 12/12・pro 1100/1100・top 1/1） |
+| 帯の宣言を完全な文字列で照らす検査は、空白を整えるだけで落ちる | 意図どおり（修正前のコードで落ちることを確かめた検査。整えたら検査も直す） |
+
+2回目のレビューは受けていない（1回目の後にコード・生成物を変えていない）。
+
+#### cloudflare の取り込み
+
+origin/cloudflare が 7bdedf1ba に進んだので取り込んだ（d924927c0、衝突なし。楽天の書影の取り直しと `regenerate-page.yml` の変更）。テスト 2656件 OK
+
+#### regenerate-page.yml の比べ（dry_run・all）
+
+- 起動前に実行中・待機中の run: 無し
+- run 47529600752（compare_ref＝origin/cloudflare 7bdedf1ba）: 成功、「compare: 差分なし」
+- run 47529611199（compare_ref＝作業ブランチ自身 bf83a5557、同じコードどうし）: 成功、「compare: 差分なし」
+- 楽天の書影による差: 出なかった
+
+#### プレビューでの確かめ（ブランチ名の別名 URL、d924927c0、UA に mj-internal）
+
+- 9ページ（houou/・pro/ の個別・top/・saikyo/・live/・title/・log/・r/・wayhome/）を 1366px・1920px の明暗と 360px で計った。値はローカルと同じ（1366px でロゴ 499・右端 879、1920px で 776・1156、r/・wayhome/ は 16、360px は全部 16・356〈wayhome/ は今と同じ 341〉）
+- 画面: `docs/logs/CHAT-1205-TOP-30/<ページ>-<幅>-<明暗>.png`（1366・1920 の明暗は9ページ、360 は houou/・wayhome/）
+- 変えない部品との並び（houou/、1366px）: AI 検索の欄の入力欄は 515〜811 で、帯の中身（499〜879）と同じ列に並ぶ（`houou-1366-ask.png`）。≡ のシートは 403〜963（最大 560px）で、帯の中身より左右に 96px ずつ広い（`houou-1366-menu.png`）。直していない
+
+#### cloudflare との差分（`git diff --name-only origin/cloudflare...HEAD`）
+
+`style.css`・`navbar.js`・`scripts/tests/test_top_page.py`・`scripts/tests/test_new_site_column.py`・`docs/notes/design.md`・`docs/notes/top-page.md`・`docs/decisions/top.md`・ログ（`docs/logs/CHAT-1205-TOP-30.md` と画面）。生成物は無い
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1205-top-nav
 - ログ: https://github.com/retroeater/mj/blob/work/1205-top-nav/docs/logs/CHAT-1205-TOP-30.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-top-nav
-- 確認用URL:
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。PC 幅の houou/・pro/・top/・saikyo/・live/・title/・log/ で、帯の「R」が見出しの左端の真上、🔎 と ≡ が本文の面の右端の上に来る。r/・番組のページは今のまま
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
 - issue: #101
 - 判断が必要なこと:
+  - cloudflare へのマージ
+  - r/（本文の列 560px）は今のまま（帯の中身は画面の端）。決定の「広いページはその幅」に当たるが、幅が RYO 系列の担当の `assets/ryoei/world.css` にあるので変えていない。そろえるなら RYO 系列で `--mj-page-w` を置く
+  - ≡ のシート（中央に最大 560px）は、PC 幅で帯の中身（400px の列）より左右に 96px 広い（`houou-1366-menu.png`）。指示どおり直していない
+  - work/1205-top（新トップの公開、待たせている）と、docs 3ファイル（`docs/notes/design.md` の共通ナビの行・`docs/notes/top-page.md` の「配信」「ナビ」の行・`docs/decisions/top.md` の末尾）で取り込みの衝突が出る。コードと検査は自動で合わさる。後からマージする側の指示で、両方の変更を残す解き方を許す必要がある（CLAUDE.md の自動で解いてよい衝突は `docs/decisions` の末尾の追記どうしだけ）
 - 未確認の項目:
-- エラー:
+  - 本番での見え方（マージ前のため）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9c2d5be7）: https://github.com/retroeater/mj-logs/tree/main/guide/9c2d5be7
+ガイド文書（この版を写した時点の最新、mj c5ddeedf）: https://github.com/retroeater/mj-logs/tree/main/guide/c5ddeedf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
