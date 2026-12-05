@@ -61,6 +61,15 @@ Chat-Ref: CHAT-1205-PRP-82
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。PRP-81 はマージ済み（判断待ち。この指示がその判断への答え）
 - 作業ブランチ: origin/work/1205-prp・ローカルとも origin/cloudflare の祖先（マージ済み）。`git merge --ff-only origin/cloudflare` で進めた
+- #641 に着手のコメント（7433123076）
+- N の数え方の確かめ: pro/ の N は `live_cards()` の3つ目の値で、`page_roles()` の実況・解説の集合（`Page.people("casters")`・`Page.people("commentators")` の現在名。`Page.people()` は複数の卓を続けて配信した動画では卓ごとの実況・解説）に名前があるページの数（1ページ1件。同じ動画で対局者と実況を兼ねても実況・解説の側では1件）。live/ の行の `data-staff` は LVP-79 のログのとおり同じ `Page.people()` の2つの役の現在名を重なりを除いて並べたもの（1ページ1行）。同じ集合なので数え方は変えていない
+- 実装（c334538c2）: `live_panels()` の「すべての実況・解説（N件）」の行き先を `/live/?staff=<名前>` に替えた（名前は `?player=` と同じ `name_query()`）。行を足す条件は、リンクは実況・解説の面がある人だけに出るので「最後の面」を「実況・解説の面（i == 1）」にした（挙動は同じ）。古いコメント（「live/ に実況・解説だけで絞る指定は無い」）を置き換えた
+- テスト（`test_pro_pages.py`）: 行き先を `?staff=X` に替え、実況・解説の面の下に1つ・`?q=` が無いことを確かめる。修正前のコードでは2件落ちることを確かめた
+- テスト: `python3 -m unittest discover -s scripts/tests` 2690 件 OK。Node: workers/ask 257・pros-redirect 7・scheduler 47・scripts/tests/js 29 pass（AI 検索の player・redo を含めて失敗なし）
+- 作業ブランチで `regenerate-page.yml`（pro_pages）を実行（47487406458、success、59b0e99ed）。差は pro/ の 109 ファイル（各1行）だけで、pro/ の外の差は無い。生成物で `live/?q=` のリンクは0件、`live/?staff=` は109件
+- 突き合わせ（59b0e99ed の生成物）: pro/ の各個別ページから「すべての実況・解説（N件）」の N と `?staff=` の名前を読み、`live/index.html` の行（969件）を作業ブランチの `assets/live.js` の `readParams()`・`matchesEntry()` を node で回して数えた。リンクのある109人のうち一致109人・ずれ0人。例: HIRO柴田（hiro.shibata.17）82=82、阿久津翔太（shota.akutsu.34）78=78。あわせて、live/ の `data-staff` に出る145人のうち pro/ に個別ページがあってリンクが無い人は0人
+- 59b0e99ed の `Workers Builds: mj` success
+- docs（9717f35e0）: `docs/notes/pro-pages.md`（行き先と数え方）、`docs/notes/live-page-design.md`（「リンクを替えるのは pro/ の指示」を替えた後の記述に）、`docs/decisions/pros.md` に節（PRP-80 の2件を含む）。PRP-80 の2件は pro-pages.md にすでにその形で書いてある（誕生日のチップは日のまま・1行の並びはシートのカテゴリの並び）ので、そこは変えていない。前のログ CHAT-1205-PRP-80 の状態に「 / 続き: CHAT-1205-PRP-82」を足した
 
 ## 報告
 - 状態: 作業中
@@ -77,12 +86,12 @@ Chat-Ref: CHAT-1205-PRP-82
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04433287）: https://github.com/retroeater/mj-logs/tree/main/guide/04433287
+ガイド文書（この版を写した時点の最新、mj bfa87453）: https://github.com/retroeater/mj-logs/tree/main/guide/bfa87453
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
