@@ -59,6 +59,28 @@ pro/ の個別ページの「すべての実況・解説（N件）」の行き�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 無し（`git fetch --unshallow` の後に `git log --all --grep`）。LVP は既存のチャットの79番で、識別子の重複の確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1205-lvp はローカル・リモートとも無かったので `git checkout -b work/1205-lvp origin/cloudflare`（9e1d2b2）
+- 0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- #641: open。最後のコメントは PRP-80 のマージ（2026-12-05T05:20）で、他セッションの着手中は無い。着手コメントを書いた
+- 同じ論点の open issue: 無し。近いのは #705（live/ の検索欄に人名の候補を出すか検討）で、候補の出し方の検討。`?player=` を実況・解説に広げる案が論点の1つに挙がっているだけで、絞り込みの URL を決めたものではない
+- PRP-80: cloudflare にマージ済み（9e1d2b266）
+- 未マージの work/ ブランチ: `scripts/generate_live_pages.py`・`assets/live.js`・`scripts/tests/test_live_pages.py`・`scripts/tests/js/`・`docs/notes/live-page-design.md`・`docs/decisions/live.md` を変えているものは無い（各ブランチの `git diff --stat origin/cloudflare...<branch>`）
+
+### 手順1: 今の `?player=` の実装と前提の突き合わせ
+
+- 生成（`scripts/generate_live_pages.py`）: トップの行は `build_page_row(with_data=True)` が `data-info`（全文検索）と `data-players`（`page.people("players")` の現在名、「、」区切り）を持つ。個別ページの「すべて見る」は `player_search_href()` で `?player=<名前>&from=<ページ>`
+- JS（`assets/live.js`）: `?player=` があれば `playerFilter = {name, from}`、行の `data-players` に名前があり、行の href が `from` でない行だけを出す。欄を書き換える・Esc・消すボタンで全文検索に戻る。0件の文は全文検索と同じ「該当する対局はありません」。URL は `replaceState` で `?player=&from=` を保つ
+- pro/ の役（`generate_pro_pages.page_roles()`）: 実況・解説は `page.people("casters")`・`page.people("commentators")` の現在名。`Page.people()` は `video_people()` を通り、複数の卓を続けて配信した動画は `split_table_staff()` の卓ごとの実況・解説（`video.table_people`）を使う。別名は現在名（`Resolved.current`）。`data-players` と同じ `Page.people()` なので、行に持たせる実況・解説の名前を同じ元にできる（前提のとおり）
+- pro/ の「すべての実況・解説（N件）」は今 `/live/?q=<名前>`、N は全文検索の件数（`live_cards()` の `count`）。「すべての放送対局」は `/live/?player=<名前>`（`from` なし）。`from` が空なら JS は除くページが無い（`entry.href !== ''`）ので、`?staff=` も `from` なしで全件になる
+- `?staff=` の今の使い道: リポジトリ（docs/logs を除く）で `staff=` は docs/notes/live-page-design.md の「古い `?title=` `?staff=` は廃止した」の1行だけ。workers/・`_redirects` にも無い。使い直してぶつかるものは無い
+- テスト: 生成は `scripts/tests/test_live_pages.py`（`data-players` は `TopRowsTest.test_row_players_and_data`）。`assets/live.js` のテストは無い。JS のテストは `scripts/tests/js/*.test.js`（node --test、check-assets.yml で回る。今は log.js だけ）
+- この環境にシートの鍵は無いので、live/ の作り直しは `regenerate-page.yml` の手動実行（作業ブランチ）で行う
+- 前提との食い違い: 無し
+
 ## 報告
 
 - 状態: 対応中
