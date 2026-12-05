@@ -102,6 +102,15 @@
   値の要求は `_select()` が生の値と表示の値の2回読む作りで、ほかのシートとまとめるには `lib/sheets.py` の変更（batchGet）が要るので、まとめていない
 - テスト（`OfficeTest`、5件）: 本部と支部・表に無い値（警告して短い書き方）・空の行と二重の書き方・シートが読めないと止まる・チップの行き先と説明文（meta・og も）・トップは短い書き方のまま・比較ページの値。修正前のコードには `office_table()` などが無いので落ちる
 - テスト: `python3 -m unittest discover -s scripts/tests` 2681件 OK。Node: workers/ask 257・pros-redirect 7・scheduler 47 pass（AI 検索の player・redo を含めて失敗なし）
+- 作業ブランチで `regenerate-page.yml`（pro_pages）を実行（47478892998、success、e000b1100）。差は pro/ の 1099 ファイルだけ（個別ページ 1098・`pro/compare.json`）。`pro/index.html`・`pro/search.json` は変わらず（トップは短い書き方のまま）。
+  shota.akutsu.34 は説明文が「…（東京本部・34期）。…」、チップは「東京本部」で行き先 `../?place=東京`、「すべての決勝進出（4件）」「すべての放送対局（12件）」「すべての実況・解説（90件）」
+- e000b1100 の `Workers Builds: mj` success。プレビューの比較ページ（shota.akutsu.34 と支部の選手 hiroki.aoshima.33）で所属の欄が「東京本部／静岡支部」、行き先は `/pro/?place=東京`・`/pro/?place=静岡`。hiroki.aoshima.33 の個別ページのチップは「静岡支部」
+- docs（609bca09c）: `docs/notes/pro-pages.md`（文言・「所属の書き方」・説明文・比較ページ・読むシート）。`docs/decisions/pros.md` に節
+- レビュー（新しい文脈のサブエージェント、1往復）: 直すべき1件は「実況・解説の面が無い人にも『すべての実況・解説（N件）』が出る（N は名前の部分一致で、対局者として出た対局も入る）」。文言だけを変える決定どおりの実装で、行き先と件数は前の「名前で検索」のまま。
+  生成物では「すべての実況・解説」の出る 474 ページのうち 365 ページに実況・解説の面が無い（例「すべての放送対局（7件）」「すべての実況・解説（7件）」が並ぶ）→ 手を入れず「判断が必要なこと」へ。
+  軽微: 比較ページの JS で正式な書き方を重ねるテスト → 足した。--check でシートが読めないとき所属の全部に警告が並ぶ → 表が空なら警告しないようにした（b6f4a9939）。
+  比較ページの選手の候補の一覧の「（東京・34期）」は search.json の短い書き方のまま → 範囲外として「判断が必要なこと」へ。`prepare()` の配線のテストは足していない
+- b6f4a9939 の `Workers Builds: mj`・check success。テストは 2681 件 OK、Node は失敗なし
 
 ## 報告
 
@@ -119,12 +128,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a64d340e）: https://github.com/retroeater/mj-logs/tree/main/guide/a64d340e
+ガイド文書（この版を写した時点の最新、mj 8f469c51）: https://github.com/retroeater/mj-logs/tree/main/guide/8f469c51
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5001d2a1.md
