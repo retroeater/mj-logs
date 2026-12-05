@@ -53,16 +53,20 @@ CHAT-1205-PRP-88 で止まった差分を cloudflare へマージし、#330 を�
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。work/1205-prp-wf はリモートにあり、ローカルの HEAD と同じ（314d04efe）
 - 手順1: PRP-88 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1205-PRP-89」にした（`## 指示` 欄は無変更）。`git merge-base --is-ancestor origin/cloudflare HEAD` は真（origin/cloudflare は 0ce109344 のまま）で取り込みは不要、手動実行のやり直しも不要。`python3 -m unittest discover -s scripts/tests` 2650 OK
 - 決定の3: aa0b455b0 に #32 の削除（`scripts/promo_video/houou_race/` の5ファイル）も入っている。docs/decisions/site-review.md の PRP-88 の節に同じ1行を足した
+- 手順2: 起動中・待ちの Actions の実行が無いことを確かめ、再 fetch して祖先を確かめ、`git push origin work/1205-prp-wf:cloudflare`（0ce109344..4cae4d29c、13:41 UTC）
+  - push 検知: 「ページの再生成」（run 47526331340）success。`scripts/lib/pro_stats.py` を変えたので見込みと違って動き、全ページ（30の対象）を作り直したが、コミットは足していない（`git log 4cae4d29c..origin/cloudflare` は空）＝配信するページの差なし。「サイトマップの lastmod の同期」（run 47526331386）success・コミットなし。「本番ビルド失敗の検知」は skipped
+  - check-runs（4cae4d29c）: Workers Builds: mj success（13:41:40Z）。本番の HTML・ブラウザでの見え方は確かめていない（配信するファイルで変わったのは公開しない scripts/・docs/ と .github/ だけ）
+- 手順3: #330 にコメント（CHAT-1203-PRP-48 の確かめのコメントへの参照・閉じる旨・マージの SHA）を付けて閉じた（completed、`gh api -X PATCH`。`gh issue close` はこの環境では使えない）。「状況:」ラベルは無かった。決定の3の1行は手順1で docs/decisions/site-review.md に書いた
 
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1205-prp-wf
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp-wf/docs/logs/CHAT-1205-PRP-89.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-89.md
 - 比較URL: なし
 - 確認用URL: なし
-- マージ: 未
-- issue: #330
-- 判断が必要なこと: なし
+- マージ: 済（cloudflare 4cae4d29c。承認済み〈チャットで、2026-12-05 22:38〉）
+- issue: #330 を閉じた
+- 判断が必要なこと: なし（PRP-88 のレビューで出た、pro_stats.py の docstring が使い手に check_unused_names.py を挙げていない件は、前からの漏れのため触っていない）
 - 未確認の項目: なし
 - エラー: なし
 
