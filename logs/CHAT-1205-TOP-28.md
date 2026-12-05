@@ -186,7 +186,7 @@ r/ は自分の部品（`assets/ryoei/`・`assets/vendor/three-0.169.0/`）を�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1205-TOP-29
 - ブランチ: work/1205-top
 - ログ: https://github.com/retroeater/mj/blob/work/1205-top/docs/logs/CHAT-1205-TOP-28.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-top

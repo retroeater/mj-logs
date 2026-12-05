@@ -64,6 +64,18 @@ PRP のチャット（2026-12-03〜05、pro/ の公開まで）の振り返り�
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。ガイド文に規則を足す指示で「知見 → 選んだ層 → 理由」の表がある。#641 は open
 - 作業ブランチ: origin/work/1205-prp は origin/cloudflare の祖先（マージ済み）。`git merge --ff-only origin/cloudflare` で進めた
+- 追記先の容量（作業ブランチ 924085f99、`check-assets.yml` の値）:
+
+| 文書 | 着手時 | 警告域 / 上限 | 扱い |
+|---|---|---|---|
+| docs/notes/chat-side-operations.md | 22255 | 25600 / 27648（純増の警告は 23552 超で純増のとき） | 2行を足し、場面限定の4行を chat-routines.md へ移して 22229（-26） |
+| docs/notes/chat-routines.md | 35317 | 上限なし | 1項目と移した4行を足して 36492 |
+| docs/instruction-template.md | 12105 | 12288 / 14336 | 警告域まで183バイトのため足さない（マージの既定は chat-side-operations.md の #372 の例外の並びに書いた。前提の表が示す2つの置き場所のうちの1つ） |
+
+- 同じ趣旨の記述: 「未完了の指示」は既存の項の括弧の中に一句を足して統合。前提の分岐は、chat-side-operations.md の「平野さんに判断を求める前提…は、先に Claude Code に照合させるか『未確認』と明記する」（判断を求める前の前提）と近いが、指示文に入れる平野さんの前提と分岐の扱いは無いので新しい項目にした。マージの既定は「プレビューを見て決める変更は『判断待ちで止まる』」の pro/ の中だけの例外になる（#372 の例外と同じ並びで、平野さんの決定として書いたので食い違いとは見なしていない）
+- 規則（e1c52b8ec）: 足した文面は `## 報告` のとおり。移した4行は chat-routines.md「指示の種類ごとの確かめ」の「指示文の書き方のうち場面限定のもの」の先頭に置いた（ほかの文書からの参照は無いことを grep で確かめた）
+- 記録（e1c52b8ec）: `docs/decisions/operations.md` に 2026-12-05（CHAT-1205-PRP-83）の節（決定2件・知見の表の処理・守られなかった約束と守れた約束）、`docs/notes/handover-archive-2026.md` に「chat-side-operations.md・chat-routines.md の未完了の一覧・前提の分岐・マージの既定の事例（2026-12-05 の申送り〈PRP〉、CHAT-1205-PRP-83）」の節（2026-12-05 の WKP の申送りの節の後）
+- テスト: `python3 -m unittest discover -s scripts/tests` OK。サイズ: CLAUDE.md 23328・handover.md 24098・chat-side-operations.md 22229・instruction-template.md 12105（どれも警告域の外）
 
 ## 報告
 - 状態: 作業中
