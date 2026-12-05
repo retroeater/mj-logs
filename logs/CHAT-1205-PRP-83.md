@@ -1,0 +1,91 @@
+# CHAT-1205-PRP-83
+
+- 着手日時: 2026-12-05
+- 対象issue: #641
+- ブランチ: work/1205-prp
+- 着手時HEAD: 924085f99
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：PRP のチャットの申送り（振り返りの知見と平野さんの決定を、チャット側の手順に足す。docs のみ）
+Chat-Ref: CHAT-1205-PRP-83
+マージ: ドキュメントのみなので完了報告のうえ cloudflare へ入れてよい
+貼る時機: いつでも（CHAT-1205-PRP-82 は完了・マージ済み）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1205-prp の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1205-prp を使う。リモートに無ければ origin/cloudflare から作る。リモートにあってマージ済み（`git merge-base --is-ancestor origin/work/1205-prp origin/cloudflare` が真）なら origin/cloudflare から作る（`checkout -B` は使わない。ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。マージ済みでなければ止まる
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+PRP のチャット（2026-12-03〜05、pro/ の公開まで）の振り返りと Fable 5.2 のレビューで出た知見のうち、手順に落とせるものと、平野さんの決定1件を、チャット側の文書に規則として足す。事例は archive へ。変更は docs のみ（`docs/decisions/` を含む）。
+
+### 決定（平野さん、2026-12-05）
+- マージの問いの既定: pro/ の中だけの文言・見た目の直しは、チャット側が毎回マージの可否を聞かずに「承認済み（条件つき）」を既定にしてよい。そのかわり、その指示文には必ず「決定に無い形を選ぶ必要が出たら、マージせずに止まる」を止まる条件に入れる（仮置きの形を公開に出さない）
+- PRP のチャットはここまでとし、申送りの後、新しいチャットでリニューアルの告知の準備をする
+
+### 前提（チャット側。平野さんの決定ではない）
+- 知見 → 選んだ層 → 理由
+
+| 知見 | 選んだ層 | 理由 |
+|---|---|---|
+| 「未完了の指示」の一覧に、判断待ちで終わったが、その判断に平野さんが答え、答えを入れた続きの指示が完了した指示を残し続けた（2026-12-05 に20件近く。平野さんに「なぜ多いのか」と聞かれた） | ガイド文（`docs/notes/chat-side-operations.md`「Claude Code とのやり取り」の「未完了の指示」の項に統合） | チャット側が返答に書く一覧の定義で、Code・テストからは見えない。既存の項の語（「完了報告をまだ受けていない」）を補う一句で足りる |
+| 平野さんの言った前提（「ほかのページと同じに」「ほかでは〜」）を確かめずに指示へ渡し、前提が違って Code が両立できず判断待ちになった（PRP-79 の書籍の「もっと見る」。ほかのページも同じ色だった） | ガイド文（`docs/notes/chat-routines.md`「指示の種類ごとの確かめ」）。中身は「確かめる」ではなく「確かめずに渡すときは、前提が違っていた場合の扱いを指示文に書く」 | 「推奨の根拠にした事実は、問いの前に確かめる」という心得は 2026-12-01・12-03・12-05 と3回守れなかった。指示文に分岐（違っていたら変えずに報告、など）が書いてあるかは、指示文を読めば確かめられ、Code も止まらずに済む |
+| マージを先に承認した指示の4本（PRP-76・79・80・81）が、仮置きの形を本番に出した後に判断待ちで終わった | 推論的センサー（Code が読む止まる条件）＋ガイド文（上の決定の記録）。`docs/instruction-template.md` の止まる条件の例か、`docs/notes/chat-side-operations.md` のマージの項の例外（#372 の例外の並び）に、既定の承認と「決定に無い形を選ぶ必要が出たら、マージせずに止まる」を組で書く | 止まる条件に書けば Code が守る（CLAUDE.md は止まる条件を満たさなければマージしない）。チャット側の規則だけでは仮置きのマージを防げない |
+| 指示文の手順が CLAUDE.md の禁止事項に当たった（PRP-73 でリモートのブランチの削除、PRP-74 で #276 と食い違う比較ページの noindex） | 足さない | 2件とも既存の仕組み（mj-git-guard・Code の着手前の決定との突き合わせ）が止めた。ガイド文を足すと重複になる |
+
+- 足す規則の文面の案（実物の書き方に合わせて直してよい。規則と理由の一句だけを書き、事例は `docs/notes/handover-archive-2026.md` へ）:
+  - 未完了の指示: 「判断待ちの指示は、その判断に答えをもらい、答えを入れた続きの指示が完了したら一覧から外す」
+  - 前提の分岐: 「平野さんの言った前提（ほかのページの状態など）を実物で確かめずに指示に入れるときは、前提が違っていた場合の扱い（変えずに報告する、など）を指示文に書く」
+  - マージの既定: 「pro/ の中だけの文言・見た目の直しは、マージの可否を毎回聞かずに『承認済み（条件つき）』としてよい（2026-12-05、平野さんの決定）。その指示文の止まる条件に『決定に無い形を選ぶ必要が出たら、マージせずに止まる』を必ず入れる」。今の「指示文を作る前にマージの可否を平野さんに確かめ…」の項の例外として書く（#372 の例外と同じ並び）
+- 追記先の残り容量を測る（`check-assets.yml` の上限と警告域。作業ブランチの上で測る）。`chat-side-operations.md` は純増したら同じ量を `docs/notes/` へ移す決まり（同文書の冒頭）に従う。警告域に入るなら、足す前に報告して止まる
+- 同じ趣旨の記述が既にあれば、足さずに既存の記述を置き換え・拡張する（処理を報告に書く）
+- 守られなかった前回の約束: 2026-12-03（CHAT-1203-PRP-51）の節の「次の PRP のチャットは『今の状態』を書く前に REST・Chrome で実物を見る」は、このチャットでも守れなかった（上の表の2行目・4行目のほか、PRP-71 の識別子〈CHAT-1115-RSC-31 を 1201 と書いた〉、Google カレンダーの追加の行き先〈addbyurl が空の画面〉、P1 の案内〈Domains のタブにルートが出ると案内したが出なかった〉、振り返りの報告〈#710 が起票済みなのに「lastmod の issue は未起票」と書いた〉）。守れた約束: 見本の中身を前提に書き写す（PRP-72 の年表）。事実として `docs/decisions/operations.md` のこの指示の節に残す。規則は上の表の2行目の形（分岐を書く）に替える
+- 記録: `docs/decisions/operations.md` に 2026-12-05（CHAT-1205-PRP-83）の節を足す（決定2件・知見の表の処理・守られなかった約束）。`docs/notes/handover-archive-2026.md` に「2026-12-05 の申送り〈PRP〉」の節を足し、事例を置く。#641 にコメントする（申送りが済んだこと。#641 は閉じない。残りは旧ページの退役 #645 と告知）
+
+## 手順
+1. 追記先（`chat-side-operations.md`・`chat-routines.md`・`instruction-template.md`）の今の内容と残り容量を確かめ、表をログに書く
+2. 上の3つの規則を足す（統合・置き換えを優先）。`operations.md` と archive に記録する
+3. テスト（文書の検査を含む）を回し、cloudflare へマージする。マージの後のガイドの同期（mj-logs の guide/）が動いたかを確かめる
+
+## 止まる条件
+- 追記で `check-assets.yml` の警告域に入る（足す前に報告して止まる）
+- 足す規則が既存の規則・決定と食い違う（食い違いを書いて止まる）
+- docs 以外を変える必要が出た
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（足した行の文面と場所、移した記述があればその行き先）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1205-PRP-83.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。ガイド文に規則を足す指示で「知見 → 選んだ層 → 理由」の表がある。#641 は open
+- 作業ブランチ: origin/work/1205-prp は origin/cloudflare の祖先（マージ済み）。`git merge --ff-only origin/cloudflare` で進めた
+
+## 報告
+- 状態: 作業中
+- ブランチ: work/1205-prp
+- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-83.md
+- 比較URL: なし
+- 確認用URL: なし
+- マージ: 未
+- issue: #641
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 437d652f）: https://github.com/retroeater/mj-logs/tree/main/guide/437d652f
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md

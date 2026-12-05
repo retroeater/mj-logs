@@ -55,6 +55,39 @@ CHAT-1205-WKP-36 の報告で、regenerate-page.yml の dry_run・all・compare_
 
 ## 経過
 
+### 0. 着手前の確認
+
+- ログの「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- origin/work/1205-wkp は cloudflare の祖先（マージ済み）。ローカルの work/1205-wkp は origin/cloudflare と同じ 924085f99 だった（`git merge --ff-only origin/cloudflare` は Already up to date）
+
+### 1. 調べたこと
+
+- 未マージの work/ ブランチで cloudflare との差に regenerate-page.yml・docs/notes/github-actions.md があるもの: origin/work/1103-ryo5（2026-11-03）が github-actions.md の `fetch-x-posts.yml` の行を1行変えている。別の行なので止まらない。regenerate-page.yml を変えているブランチはない
+- `git grep -n 'timeout-minutes'`（regenerate-page.yml と呼ぶ側）:
+
+| ファイル:行 | ジョブ | 上限 | regenerate-page との関係 |
+| --- | --- | --- | --- |
+| regenerate-page.yml:86 | regenerate（このファイルの唯一のジョブ） | 20分 → 30分 | 本体 |
+| regenerate-saikyo.yml:69 | abema | 10分 | 別のジョブ（regenerate-page を呼ぶのはジョブ regenerate〈170行〉で、上限なし） |
+| update-sns-book.yml:68 | update | 20分 | 別のジョブ（呼ぶのはジョブ regenerate〈130行〉で、上限なし） |
+| run-weekly.yml:67 | webanalytics | 10分 | 別のジョブ（呼ぶのは youtube → fetch-youtube.yml の regenerate〈101行〉で、どちらも上限なし） |
+| run-daily.yml:202・286・304・325 | xconvert-issue・workers・workers_notice・logs | 5〜10分 | 別のジョブ（呼ぶのは logpage〈239行〉で、上限なし） |
+| update-live-channel.yml | — | なし | 呼ぶのは regenerate〈475行〉で、上限なし |
+
+  regenerate-page.yml を呼ぶ5つのジョブ（`uses:`）はどれも `timeout-minutes` を持たない（再利用のワークフローを呼ぶジョブには書けない）。呼ばれた側のジョブの上限（今回 30 分）が効き、30 分の all は呼ぶ側に収まる
+- 前提と実物（cloudflare 924085f99）:
+  - regenerate-page.yml 86行 `timeout-minutes: 20`、ジョブは `regenerate` の1つ。前提のとおり
+  - docs/notes/github-actions.md の楽天の取得の説明は57行目「読む列は ISBN13・タイトルだけ」。実物（`scripts/fetch_rakuten_books.py` 52〜54行、`FETCH_HEADERS = ("ISBN13", other_book.BOOK_SHOW)`、`BOOK_SHOW = "表示"`、コメント「N の行は照会しない、2026-12-04 の決定」）と合わない。前提のとおり
+  - 上限の値の記述は github-actions.md の21行目（一覧の表の regenerate-page.yml の行「job `regenerate` は 20 分で打ち切る」）にもあった
+- docs/notes/github-actions.md「ワークフローを変更したとき」を読んだ（regenerate-page.yml は既定ブランチにあるので作業ブランチで手動実行できる）
+
+### 2. 直したもの
+
+- regenerate-page.yml: `timeout-minutes: 30`、その上に理由のコメント1行（WKP-36 の実測と日付）
+- docs/notes/github-actions.md: 21行目の上限の記述（30 分、上げた日と理由）、57行目の読む列（ISBN13 と「表示」、N の行は照会しない）
+- docs/decisions/automation.md に決定を記録した
+- テスト: Python 2690件 OK、node の共通の部品 54件・Worker 311件すべて pass
+
 ## 報告
 
 - 状態: 対応中
