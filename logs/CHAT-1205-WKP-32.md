@@ -55,6 +55,63 @@ Chat-Ref: CHAT-1205-WKP-32
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし
+- 同じ Chat-Ref のコミット: なし。#564 は open
+- 作業ブランチ: origin/work/1205-wkp もローカルも origin/cloudflare の祖先（マージ済み）なので、`git merge --ff-only origin/cloudflare` で 5770db691 に進めた
+- 0章ゲート: #564 の残り（働かない schedule の分岐）と指示は合う。CLAUDE.md・handover.md は変えない
+
+### 手順1
+
+- 同じ論点の issue（`search/issues` で「SCHEDULE_EVENT」「schedule 分岐 片付け」「event_name schedule」、closed を含む）: 片付けを扱うのは #564 だけ。#514・#641・#504・#505 が語で当たったが、分岐の片付けの issue ではない
+- 未マージの work/ ブランチで、変えるファイル（check-image-links.yml・regenerate-page.yml・sync_live_calendar.py・test_sync_live_calendar.py・docs/decisions/automation.md）を変えているもの: origin/work/1115-rsc-autowrite が docs/decisions/automation.md の末尾に CHAT-1115-RSC-31 の節を足している（最後のコミット 2026-12-01）。この指示も末尾に別の節を足すので、同じ節ではない。ほかは無し
+- `on: schedule`（`cron:`）が残るワークフロー: 無し（`git grep -n -E "^\s*schedule:|- cron:" .github/` は .github/dependabot.yml の `schedule:`〈Dependabot の更新の間隔で、ワークフローの契機ではない〉だけ）
+
+`git grep -n -E "event_name[^\n]*schedule|'schedule'|\"schedule\"|SCHEDULE_EVENT" -- . ':!docs/logs' ':!docs/decisions' ':!docs/notes/handover-archive-2026.md'` の全件:
+
+| ファイル | 行 | 中身 | 処理と理由 |
+|---|---|---|---|
+| .github/workflows/check-image-links.yml | 183 | ジョブ saikyo の `if: ${{ github.event_name != 'schedule' }}` | 外す（いつも真。手動では workflow_dispatch、run-daily の `images` から呼ばれても呼ぶ側の workflow_dispatch） |
+| .github/workflows/regenerate-page.yml | 34 | コメント「github.event_name・github.ref は呼んだ側のもの(schedule・workflow_dispatch と実行ブランチ)」 | 直す。呼ぶ側（fetch-youtube・regenerate-saikyo・run-daily・update-live-channel・update-sns-book）の `on:` はどれも workflow_dispatch と workflow_call だけで、event_name は最上位の workflow_dispatch になる |
+| scripts/actions_dashboard.py | 29 | `PLAIN_TRIGGERS = {'workflow_dispatch', 'workflow_call', 'schedule'}` | 残す。ワークフローのファイルの `on:` の鍵を流れ図で「push・イベント」に分けないための一覧で、event_name の分岐ではない。schedule が無くなっても害は無い |
+| scripts/actions_dashboard.py | 167 | `out.add((f'cron {expr}', file, 'schedule'))` | 残す。ファイルの cron を読む部分で、cron が無ければ動かない（流れ図の辺の種類の名前） |
+| scripts/morning_report.py | 34・223 | `SCHEDULED_EVENTS = {'schedule', 'workflow_dispatch'}`、`is_scheduled` の `run.get('event') == 'schedule'` | 残す。実行の一覧（過去の実行）の種類を読む側（指示の前提のとおり） |
+| scripts/sync_live_calendar.py | 31・82・156 | `SCHEDULE_EVENT = "schedule"`、`delete_limit(value, event_name)` の `event_name == SCHEDULE_EVENT`、`GITHUB_EVENT_NAME` を渡す呼び出し | 外す（下の「予約の起動の経路」のとおり動きは変わらない）。`os` は `GITHUB_EVENT_NAME` を読むためだけに使っていたので import も外す |
+| scripts/tests/test_actions_dashboard.py | 112 | cron の辺の種類 `'schedule'` | 残す（actions_dashboard.py の 167 のテスト） |
+| scripts/tests/test_actions_status.py | 23・50・93 | 実行のデータ・書き出しの契機に `'schedule'` | 残す。過去の実行の形のテストの値で、分岐ではない |
+| scripts/tests/test_check_sheets_reader.py | 136 | `for trigger in ("schedule", "push", "workflow_call", "pull_request")`（手動だけのワークフローであることの確かめ） | 残す。schedule の契機が無いことを確かめる側 |
+| scripts/tests/test_morning_report.py | 302 | `is_scheduled(run(event='schedule'))` | 残す（morning_report.py の 223 のテスト） |
+| scripts/tests/test_sync_live_calendar.py | 117 | `test_schedule_ignores_input` | 外す（分岐が無くなる）。ほかの `delete_limit` のテストは引数を1つに直す |
+| workers/ask/src/schedule.mjs | 6 | `SCHEDULE = 'schedule'` | 残す。質問欄の Worker の問いの種類（予定）の名前で、Actions と無関係 |
+| workers/scheduler/test/scheduler.test.mjs | 135 | schedule の契機の実行は予約の起動に数えない | 残す。過去の実行を読む側のテスト |
+
+- 文書（docs/notes・CLAUDE.md・docs/handover.md）: 外す分岐を前提にした記述は無い。docs/notes/yotei-sheet.md 124〜125 は「毎朝の実行では使わない（Worker の起動〈`scheduled`〉ではワークフローが空の値を渡して既定に戻す）」で、すでに今の形
+- 前提の行番号（check-image-links 183、regenerate-page 34、sync_live_calendar 31・78〜92・156、sync-yotei の入力 28〜32）は実物と一致。test_sync_live_calendar.py には schedule の場合のテスト（`test_schedule_ignores_input`）があった
+
+### 予約の起動の経路と calendar_max_delete
+
+- run-daily.yml のジョブ `live` は update-live-channel.yml を `apply`・`scheduled` だけで呼ぶ。update-live-channel.yml の `calendar_max_delete` は workflow_dispatch の入力だけに宣言（既定 30）で、workflow_call には無い。呼ばれたときは `format('{0}', inputs.calendar_max_delete)` が空になる
+- sync-yotei.yml の「放送対局の公開カレンダーへ同期する」（194行）は `if [ "$SCHEDULED" = "true" ]; then CALENDAR_MAX_DELETE=""; fi` で、予約の起動では入力を必ず空にしてから `--max-deletes` に渡す
+- 本番で確かめた: 2026-12-05 04:00 JST の run-daily（run 47403704907）のジョブ「live / yotei / sync」のログで `CALENDAR_MAX_DELETE:` は空
+- 結論: 予約の起動の経路は calendar_max_delete を渡していない（空）。`delete_limit` が入力だけを見ても、毎朝の上限は MAX_DELETES（30）のまま。止まる条件に当たらない
+
+### 手順2
+
+- 98b010072: check-image-links.yml の saikyo の `if` を外した。regenerate-page.yml 34 のコメントを「呼ぶ側はどれも workflow_dispatch〈予約の起動を含む〉か、その下の workflow_call」に直した。sync_live_calendar.py の `SCHEDULE_EVENT`・`event_name` の引数・`import os` を外し、docstring を「毎朝はいつも既定の上限（2026-10-03 の決定。予約の起動では sync-yotei.yml が空の値を渡す）」にした。テストは `test_schedule_ignores_input` を外し、ほかの呼び出しを引数1つに直した
+- `python3 -m unittest discover -s scripts/tests`: 2676 件 OK（最初の実行で `test_invalid_values_stop` の呼び出しを直し忘れて ERROR 4 件〈subTest の4つ〉、直して OK）
+- docs/notes/github-actions.md「ワークフローを変更したとき」を読み、作業ブランチで check-image-links を `dry_run=true` で手動実行した: https://github.com/retroeater/mj/actions/runs/47469485044 （98b010072、2026-12-05T02:46:22Z〜02:54:55Z）success
+
+| ジョブ | 結論 |
+|---|---|
+| check | success |
+| saikyo | success（「選手写真を確認」「実行サマリに表示」「結果をissueに反映」が success、確かめ用の X ID の解決は skipped） |
+| sns_book | success |
+| gone_list | skipped（dry_run で書かない回） |
+
+- docs/decisions/automation.md に「2026-12-05（CHAT-1205-WKP-32）」の節を足した
+
 ## 報告
 
 - 状態: 対応中
@@ -71,12 +128,12 @@ Chat-Ref: CHAT-1205-WKP-32
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 11d254a0）: https://github.com/retroeater/mj-logs/tree/main/guide/11d254a0
+ガイド文書（この版を写した時点の最新、mj 3b0702de）: https://github.com/retroeater/mj-logs/tree/main/guide/3b0702de
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
