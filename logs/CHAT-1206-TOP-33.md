@@ -152,7 +152,7 @@ Playwright（Chromium）。シートの左右の端と内側の余白、帯の�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1206-TOP-34
 - ブランチ: work/1206-top
 - ログ: https://github.com/retroeater/mj/blob/work/1206-top/docs/logs/CHAT-1206-TOP-33.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-top
@@ -170,12 +170,12 @@ Playwright（Chromium）。シートの左右の端と内側の余白、帯の�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 23db9b7e）: https://github.com/retroeater/mj-logs/tree/main/guide/23db9b7e
+ガイド文書（この版を写した時点の最新、mj 2ece611d）: https://github.com/retroeater/mj-logs/tree/main/guide/2ece611d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
