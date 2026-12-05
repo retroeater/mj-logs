@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 23:58 JST（見た範囲: 2026-12-04 21:58 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-06 00:01 JST（見た範囲: 2026-12-04 22:01 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -20,7 +20,7 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-05 23:36 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 96 件に success なし https://github.com/retroeater/mj/actions/runs/47531478367
+- 2026-12-05 23:36 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 95 件に success なし https://github.com/retroeater/mj/actions/runs/47531478367
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
@@ -28,8 +28,8 @@
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-- 前日（12/4）: 398分（240分以上）
-- 12月の累計（12/1〜12/4）: 1,175分（含まれる 3,000分の 39%）
+- 前日（12/5）: 集計中
+- 12月の累計（12/1〜12/5）: 集計中（4/5日）
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
