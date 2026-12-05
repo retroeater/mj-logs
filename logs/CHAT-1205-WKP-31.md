@@ -103,6 +103,14 @@ scripts/morning_report.py の `DELAY_GRACE`（2節「予約実行の未実行」
 | 1 | 提案 | `started()` は `run_started_at`（最新の試行の開始）を使うので、失敗した予約の実行を予定から1時間超で再実行すると「遅れて実行」に出る（3時間のときも3時間超の再実行で起きていた。1時間で起きやすくなる）。427行の「2件目以降は手動の再実行の見込み」は、同じ実行 ID の再試行には当たらない。直すなら遅れを `created_at` で測る など | 直さない。判定の基準を変えることになり、決定（値を1時間にする）の範囲の外。#564 に移した |
 | 2 | 提案 | Worker の埋め合わせは予定から60:00ちょうどまで起動する（workers/scheduler/src/scheduler.mjs の `CATCHUP_LIMIT_MS`）ので、その実行はキューの待ちで「遅れて実行（＋1:00）」に出うる。見出しの「1時間を超えて」と見かけが食い違う | 直さない。猶予を変えるのは決定の「1時間」を変えることになる。埋め合わせが起きたことを知らせる働きもある。#564 に移した |
 
+### マージと確かめ
+
+- 止まる条件: 差分は scripts/morning_report.py・scripts/tests/test_morning_report.py・docs/decisions/automation.md・このログだけ（docs の説明の行は無かった）。テスト 2676 件 OK。手順3の表は0行。未マージの work/ ブランチとの重なりなし。すべて満たした
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git push origin work/1205-wkp:cloudflare` で 51e822a43..a1ebb9f2f（2026-12-05T00:13Z）
+- マージ後の check-run（a1ebb9f2f）: 「Workers Builds: mj」success、check-build-failure の `patrol`・`notify` は skipped。失敗なし
+- #564 にコメント: https://github.com/retroeater/mj/issues/564#issuecomment-7428008870（済んだことと、自己レビューの提案2件）
+- mj-logs の actions/morning.md: 00:18:30Z（マージの約5分後）に2節の見出しが「予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」」になり、2節は「なし」（書き出した時刻 2026-12-05 09:16 JST、契機は workflow_dispatch〈main〉）
+
 ## 報告
 
 - 状態: 完了
@@ -110,7 +118,7 @@ scripts/morning_report.py の `DELAY_GRACE`（2節「予約実行の未実行」
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-WKP-31.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
 - 確認用URL: なし（スクリプトとテストの変更で、ページは変えていない）
-- マージ: 済
+- マージ: 済（a1ebb9f2f。マージ後の check-run に失敗なし。mj-logs の morning.md の2節の見出しが「1時間」になったのを確かめた）
 - issue: #564（済んだことと、自己レビューの提案2件のコメント。本文・状態・ラベルは変えていない）
 - 判断が必要なこと: なし（自己レビューの提案2件は #564 に移した）
 - 未確認の項目: なし
