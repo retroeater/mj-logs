@@ -1179,3 +1179,37 @@ CHAT-1123-RSC-36 の節で「別に決める」とした、Default のワーク�
 - 残り（Queues で知らせる案が要るかの判断〈約1か月後〉・Worker のテストを CI で回す課題・`scripts/morning_report.py` の `DELAY_GRACE` のコメント）は #564 へ移した: https://github.com/retroeater/mj/issues/564#issuecomment-7427295290
 - 見回りの未完は今までどおり失敗にせず実行サマリに出す（WKP-26 の前提のまま）
 - 作業中の回答: なし
+
+## 2026-12-05（CHAT-1205-WKP-31）
+
+- 朝の報告（`scripts/morning_report.py`）の2節「予約実行の未実行」の猶予 `DELAY_GRACE` を3時間から1時間に下げ、コメントを今の Worker の起動（予定から約30秒、埋め合わせは予定から60分まで）に合わせる（2026-12-05、平野さん）。直近30日の Worker の表の予定35回は、どれも予定から25〜27秒で始まっていた（CHAT-1205-WKP-31 のログ）
+- 止まる条件をすべて満たしたら Code が cloudflare へマージしてよい（2026-12-05、平野さん）
+- 作業中の回答: なし
+
+## 2026-12-05（CHAT-1205-WKP-32）
+
+- 働かなくなった `github.event_name` の `'schedule'` の分岐（check-image-links のジョブ saikyo の `if`、`scripts/sync_live_calendar.py` の `SCHEDULE_EVENT`）の片付けに今日着手する（#564 の残り）（2026-12-05、平野さん）
+- 止まる条件をすべて満たしたら Code が cloudflare へマージしてよい（2026-12-05、平野さん）
+- 毎朝の削除の上限はいつも既定（2026-10-03 の決定）のまま。予約の起動では `sync-yotei.yml` が入力を空にして渡すので、`delete_limit` は入力だけを見る形にした（CHAT-1205-WKP-32 のログ）
+- 作業中の回答: なし
+
+## 2026-12-05（CHAT-1205-WKP-33）
+
+- Worker のテスト（`workers/*/test/`）を check-assets.yml（work/** への push）と run-daily.yml の最後のほうのジョブの両方で回す（2026-12-05、平野さん） → 置き換え: 2026-12-05（CHAT-1205-WKP-34。check-assets の側は workers/ を変えた作業ブランチだけ）
+- check-assets では今の検査と同じくジョブの失敗で止める（2026-12-05、平野さん）
+- run-daily で落ちたときはジョブを失敗にせず、新しい常設 issue（#713「Worker のテストの失敗（毎朝の運行）」）にコメントで知らせる。落ちた朝ごとに1件（落ちたテストの名前と実行の URL）、通った朝は書かない（2026-12-05、平野さん）
+- マージは判断待ちで止め、マージの前に平野さんが作業ブランチで run-daily を手動実行する（2026-12-05、平野さん）
+- 作業中の回答: なし
+
+## 2026-12-05（CHAT-1205-WKP-34）
+
+- check-assets で Worker のテストを回すのは、作業ブランチが workers/ を変えたときだけにする（2026-12-05、平野さん）（2026-12-05 の CHAT-1205-WKP-33 の「両方で回す」の check-assets の側を置き換える）。WKP-33 の報告の使用量（check-assets で月 約 +350分）と、データの進みで cloudflare の上のテストが落ちた日に全系列の作業ブランチの check-assets が落ちてマージが止まる欠点を見て決めた。「変えた」は cloudflare との merge-base からの差分で見る（push の差分では、cloudflare を取り込んだ merge の bot のデータの変更で動く。CHAT-1205-WKP-34 のログ）
+- run-daily のジョブと #713 への知らせは WKP-33 のまま（2026-12-05、平野さん）
+- マージは判断待ちで止める（平野さんの run-daily の手動実行の後に、チャット側がマージの指示を出す）（2026-12-05、平野さん）
+- 作業中の回答: なし
+
+## 2026-12-05（CHAT-1205-WKP-35）
+
+- Worker のテストの CI（CHAT-1205-WKP-33・34）のマージを認める。作業ブランチでの run-daily の手動実行（run 47479075606、5735e05b2、success。`workers` success・`workers_notice` skipped・`logs` が最後）の結果を見て決めた。止まる条件をすべて満たしたら Code が cloudflare へマージしてよい（2026-12-05、平野さん）
+- check-assets の判定の対象に workers/ の外のファイル（assets/top_ask.js・*/results/*.json）を足すかは、マージの後にチャットで伺う（この指示では扱わない）
+- 作業中の回答: なし

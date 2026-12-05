@@ -88,28 +88,38 @@ CHAT-1205-WKP-33・34 で作った Worker のテストの CI（check-assets は�
 
   範囲の外のファイルはない。workers/ は WKP-33・34 の一時のコミットと戻しで net 0
 
+- dc6982f39 の push の check-assets https://github.com/retroeater/mj/actions/runs/47484908657 : success（workers/ の変更の判定「なし」で Worker のテストは skipped）
+- マージの直前の再 fetch で cloudflare が aa556ee91 に進んでいた（CHAT-1205-LVP-79。live/ の ?staff= と docs・bot の作り直し。対象のファイルは含まない）。`--is-ancestor` が偽になったので再び merge で取り込んだ（衝突なし）。取り込みの後のテスト: Python OK、node の共通の部品 54件 pass（取り込んだ `scripts/tests/js/live.test.js` を含む）、Worker 311件 pass。`git diff --name-only origin/cloudflare...HEAD` は上の表と同じ12ファイル
+
+### 3. マージ
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1205-wkp:cloudflare`（aa556ee91..13623fcef）
+- マージの後の check-run（13623fcef）: Workers Builds の mj・mj-ask・mj-pros-redirect・mj-scheduler がすべて success、check-assets の check が success、check-build-failure の notify・patrol は skipped（いつもの扱い）。失敗はなし
+- コメント: #564 https://github.com/retroeater/mj/issues/564#issuecomment-7432829641 、#713 https://github.com/retroeater/mj/issues/713#issuecomment-7432829951 （cloudflare に入ったこと、初めての予約の起動は 2026-12-06 04:00 JST の run-daily）。どちらも状態・ラベル・本文の長さは前後で変わらない
+- run-daily のジョブ `workers` の予約の起動での動きは、2026-12-06 04:00 JST の run-daily まで確かめられない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1205-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-wkp/docs/logs/CHAT-1205-WKP-35.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-WKP-35.md
+- 比較URL: https://github.com/retroeater/mj/compare/aa556ee91...13623fcef
 - 確認用URL: なし
-- マージ: 未
-- issue: #564・#713
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（cloudflare 13623fcef。マージの後の check-run はすべて success）
+- issue: #564（コメント https://github.com/retroeater/mj/issues/564#issuecomment-7432829641 ）・#713（コメント https://github.com/retroeater/mj/issues/713#issuecomment-7432829951 ）
+- 判断が必要なこと: check-assets の判定の対象に workers/ の外のファイル（assets/top_ask.js・*/results/*.json）を足すか（指示のとおりこの指示では扱わず、マージの後にチャットで伺う。今は `簡略化:` のコメントを残してある）
+- 未確認の項目: run-daily のジョブ `workers`・`workers_notice` の予約の起動での動き（初回は 2026-12-06 04:00 JST）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f6748a9b）: https://github.com/retroeater/mj-logs/tree/main/guide/f6748a9b
+ガイド文書（この版を写した時点の最新、mj b202462d）: https://github.com/retroeater/mj-logs/tree/main/guide/b202462d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
