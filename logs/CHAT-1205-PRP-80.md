@@ -78,19 +78,24 @@ Chat-Ref: CHAT-1205-PRP-80
 - レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし（新しいテストのうち5件は修正前のコードで落ちることも確かめた）。軽微のうち、呼び出しが1か所の `sns_ids()` を `top_row()` の中にたたんだ（f137878f0。生成物は変わらない。`test_month_and_sns_values` が行の `data-sns` を確かめる）、docs の「SNS ブック」を用語集の「SNS スプレッドシート」に（84eb3bb5d）。
   直さなかった軽微: 1行の要約の並びをシートの並びにしたこと（決定は「カテゴリの並び」。1行も同じ並びにしたので「判断が必要なこと」に確認として挙げる）、JS の `SNS_TEXT` と Python の `SNS_VALUES` の二重（性別の「性」と同じ形で、相手先をコメントに書いた）、古い pro.js がキャッシュに残る間は誕生月・SNS を選ぶと0人（入れ替わりの間だけ。段位・性別を足したときと同じ）
 - 84eb3bb5d の `Workers Builds: mj`・check success。テスト 2689 件 OK、Node は workers/ask 257・pros-redirect 7・scheduler 47 pass
+- マージ: push 直前に HEAD = origin/work/1205-prp と `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ `git push origin HEAD:cloudflare`（100dd9b11..9e1d2b266）
+- マージの後: 「ページの再生成」success（47483147183、差が無くコミットなし）、「サイトマップの lastmod の同期」success、本番の `Workers Builds: mj` success（9e1d2b266）
+- 本番（Playwright、390px）: `https://ryoei.pro/pro/?month=8&sns=youtube` でカテゴリの一覧が決定の並び、1行「誕生月: 8月・SNS: YouTube」・4名。meta description・og:description は決定の文
+- #641 に完了のコメント（7432550127）
 
 ## 報告
-
-- 状態: 中断（作業中）
+- 状態: 判断待ち
 - ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-80.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp
-- 確認用URL: 作業中
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
-- エラー: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-80.md
+- 比較URL: https://github.com/retroeater/mj/compare/100dd9b11...9e1d2b266
+- 確認用URL: プレビューあり（URL は最終報告）。pro/ のトップの見出し・絞り込み（誕生月・SNS）・説明文。スクリーンショットは docs/logs/CHAT-1205-PRP-80/
+- マージ: 済（9e1d2b266）
+- issue: #641（着手と完了のコメント）
+- 判断が必要なこと:
+  1. 個別ページの誕生日のチップ（「8/27生」→ `?birthday=08-27`。同じ日の人に絞り、1行と「解除」で外す）は今のまま。誕生月のカテゴリとは粒度が違う。案: (a) 今のまま、(b) チップの行き先を `?month=8` にして `?birthday=` をやめる、(c) `?birthday=` を残し、シートの誕生月も選ばれた形で開く
+  2. 今の絞り込みの1行（例「★お気に入り・所属: 東京」）の並びも、シートのカテゴリの並びにそろえた（前は ★ が鳳凰・桜花の後ろ）。決定は「シートのカテゴリの並び」なので、1行もそろえてよいかの確認
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML と Playwright での絞り込みまでは確かめた）
+- エラー: workers/ask の Node のテストが1回だけ「251件・失敗1」（続けた4回とマージ前の1回は 257件 pass。落ちたテストの名前は記録していない。件数から jwrc・ouka・wrcr のどれかで、player・redo ではない）
 
 <!-- guide-links -->
 ---
