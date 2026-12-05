@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 23:19 JST
+- 書き出した時刻: 2026-12-05 23:25 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -224,8 +224,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 23:16 | workflow_dispatch | work/1205-top-nav | pending | #1137（47529611199） |  |
-| 2026-12-05 23:16 | workflow_dispatch | work/1205-top-nav | in_progress | #1136（47529600752） |  |
+| 2026-12-05 23:16 | workflow_dispatch | work/1205-top-nav | in_progress | #1137（47529611199） |  |
+| 2026-12-05 23:16 | workflow_dispatch | work/1205-top-nav | success | #1136（47529600752） | 7分45秒 |
 | 2026-12-05 23:03 | workflow_dispatch | work/1205-prp-rakuten | success | #1135（47528403400） | 6分56秒 |
 | 2026-12-05 22:41 | push | cloudflare | success | #1134（47526331340） | 3分40秒 |
 | 2026-12-05 22:01 | push | cloudflare | success | #1133（47522704728） | 3分20秒 |
