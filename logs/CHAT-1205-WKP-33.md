@@ -56,6 +56,60 @@ Worker のテストはどのワークフローも回しておらず、2026-12-04
 
 ## 経過
 
+### 0. 着手前の確認
+
+- ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- work/1205-wkp: WKP-32 のマージ済み（cloudflare 5001d2a10 と同じ）。origin/cloudflare の上でそのまま続けた
+
+### 1. 調べたこと
+
+- 同じ論点の issue: Worker のテストを CI で回す課題は #564 にだけある（#711 の残りとして移したもの）。ほかに open の issue なし。#564 の最近のコメントはこのシリーズのもので、他セッションの着手中コメントなし
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で、cloudflare との差に対象のファイルがあるもの:
+
+| ブランチ | ファイル | 中身 | 判断 |
+| --- | --- | --- | --- |
+| origin/work/1115-rsc-autowrite | `.github/workflows/run-daily.yml` | ジョブ saikyo の `needs: [sns, sokuho]`・sokuho の `issues: write`・冒頭のコメント | 別のジョブ。止まらない（取り込むときに冒頭のコメントが近い） |
+| origin/work/1115-rsc-autowrite | `docs/decisions/automation.md` | 末尾の追記（CHAT-1115-RSC-31） | 末尾の追記どうし（衝突の解き方は決まっている） |
+| origin/work/1103-ryo5 | `docs/notes/github-actions.md` | 1行（2026-11-03） | 別の箇所 |
+
+  check-assets.yml・CLAUDE.md を変えている未マージのブランチはなし
+
+- Worker のテスト（cloudflare 5001d2a10 の上、ローカルの Node v22、依存なし、package.json なし）:
+
+| Worker | テストのファイル | 件数 | 所要 | 成否 |
+| --- | --- | --- | --- | --- |
+| ask | 25 | 257 | 約5.4秒 | すべて通った |
+| pros-redirect | 1 | 7 | 約0.1秒 | すべて通った |
+| scheduler | 2 | 47 | 約0.1秒 | すべて通った |
+
+  前提の「31件の .mjs」は test/ の下の .mjs の数で、テストのファイル（`*.test.mjs`）は28、残り3つは補助（`cross-body.mjs`・`fake-d1.mjs`・`frozen.mjs`）。まとめて `node --test workers/*/test/*.test.mjs` で 311件・約5.8秒
+
+- `workers/` を書くワークフローとジョブ（`git grep` と `scripts/regenerate.py` の対応表から。`ask_data*` → `workers/ask/data*.json`、`pro_pages` → `workers/pros-redirect/data.json`）:
+
+| 起動 | ジョブ | 呼ぶ本 | 書く workers/ |
+| --- | --- | --- | --- |
+| run-daily | live | update-live-channel → regenerate-page（`live_pages title_pages pro_pages ryoei_pages top_page ask_data_schedule`） | ask/data-schedule.json・pros-redirect/data.json |
+| run-daily | sns | update-sns-book → regenerate-page（`all`） | ask/data*.json・pros-redirect/data.json（例: e7410ae9d が data-wrcr.json を進めた） |
+| run-daily | saikyo | regenerate-saikyo → regenerate-page（`saikyo_pages pro_pages ask_data_schedule`） | ask/data-schedule.json・pros-redirect/data.json |
+| run-weekly | youtube | fetch-youtube → regenerate-page（`all`） | ask/data*.json・pros-redirect/data.json |
+| push（生成スクリプトの変更） | regenerate-page | — | 変えたページの分 |
+
+  run-daily の logpage は log_pages だけで workers/ を書かない。前提の「live の後に置く」は実物では live・sns・saikyo の3つ。新しいジョブは builds と同じ needs（すべての本の後）にした。run-weekly の youtube の後の進みは翌朝の run-daily で拾う
+
+- docs/notes/github-actions.md「ワークフローを変更したとき」を読んだ。run-daily.yml は既定ブランチにあるので作業ブランチで手動実行できる。新しいワークフローのファイルは足さず、部品（composite action）にしたので、404 になる初回の扱いは当たらない
+- 古くなる記述（`git grep` で洗った）: CLAUDE.md の「（CI では回っていない）」の行、docs/notes/github-actions.md の check-assets の行・run-daily の項（`logs` の needs）・共通の部品・権限の表。check-assets.yml の冒頭のコメントはテストの段に触れておらず古くならない（直さない）。docs/notes/security.md・scheduler-worker.md・ask-worker.md の `node --test 'workers/…'` は手で回すときの書き方で、古くならない
+
+### 2. 作ったもの（d0dea4f24）
+
+- 常設 issue #713「Worker のテストの失敗（毎朝の運行）」を起票（#572 の形。ラベル「分野: 自動化」「種類: 常設」、どちらもあった。#564 の sub-issue に登録）
+- 部品 `.github/actions/worker-tests`（`action.yml`・`report.js`・`test/report.test.js`）: `node --test` を spec（ログ）と TAP（ファイル）の2つの出力で回し、`report.js` が TAP の `not ok` から落ちたテストの名前と場所を拾う（落ちた describe・TODO・SKIP・エラーの本文の中の行は除く）。落ちたら本文を実行サマリに出し、出力 `body`（base64）で返す。入力 `fail` が真なら段を失敗にする。issue は書かない
+  - `report.js` のテストを書いたとき、最初の形（YAML の塊を読み飛ばさない）ではエラーの本文の中の `not ok` の行を拾って、テスト「…YAML の中の行は外す」が落ちた。読み飛ばす形に直して通った
+- check-assets.yml: 「共通の部品のテスト」に `worker-tests` のテストを足し、その後に段「Worker のテスト」（`fail: 'true'`）
+- run-daily.yml: ジョブ `workers`（needs は builds と同じ12本、`!cancelled()`、contents: read、checkout は `ref: github.ref_name`・`persist-credentials: false`）と `workers_notice`（`workers` の後、予約の起動で本文があるときだけ。issues: write だけで checkout しない。`DETECT_ISSUE: '713'` に `gh issue comment`。#572 の `abema_notice` と同じ形）。`logs` を `needs: [builds, workers, workers_notice]` に
+- CLAUDE.md の行を「`workers/<名前>/test/`は check-assets（作業ブランチへの push）と毎朝の run-daily が回す（#713）」に（ワークフローで確かめるようにした規則は参照だけ残す、#492）。docs/notes/github-actions.md を合わせた。決定を docs/decisions/automation.md に記録
+- テスト: Python 2676件 OK、node の共通の部品 48件（worker-tests の 7件を含む）・Worker 311件すべて通った
+
 ## 報告
 
 - 状態: 対応中
