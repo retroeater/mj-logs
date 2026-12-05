@@ -70,18 +70,21 @@ CHAT-1205-PRP-76 の「判断が必要なこと」2件に平野さんが答え�
 - レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし。軽微のうち、両方を持つ人の並びが仮置きであることを docstring と pro-pages.md に書いた。前期 B1 の記述の出典はこの指示の決定（PRP-76 の1）。テストの書き方の好みの1件は直さない
 - 最新のコミットの `Workers Builds: mj`・check success
 - 前のログ CHAT-1205-PRP-76 の状態に「 / 続き: CHAT-1205-PRP-77」を足した
+- マージ: push 直前に HEAD = origin/work/1205-prp と `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ `git push origin HEAD:cloudflare`（5770db691..3b0702dea）
+- マージの後: 「ページの再生成」success（差が無くコミットなし）、「サイトマップの lastmod の同期」success、本番の `Workers Builds: mj` success（3b0702dea）
+- 本番: sho.shiratori.23 は「…（東京・23期）。現鳳凰位。獲得タイトルは…」、kaori.shimizu.13 は「…（北関東・13期）。現女流桜花。獲得タイトルは…」。meta description・og:description も同じ文
+- #641 に完了のコメント
 
 ## 報告
-
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-77.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp
-- 確認用URL: 作業中
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-77.md
+- 比較URL: https://github.com/retroeater/mj/compare/5770db691...3b0702dea
+- 確認用URL: プレビューあり（URL は最終報告）。白鳥翔・清水香織の説明文が「現鳳凰位。」「現女流桜花。」
+- マージ: 済（3b0702dea）
+- issue: #641（着手と完了のコメント）
+- 判断が必要なこと: なし
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
