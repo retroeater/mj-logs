@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 13:36 JST
+- 書き出した時刻: 2026-12-05 13:38 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 13:36 | push | work/1205-prp | success | #1868（47479569359） | 0分54秒 |
 | 2026-12-05 13:33 | push | work/1205-prp | success | #1867（47479266307） | 1分07秒 |
 | 2026-12-05 13:29 | push | work/1205-prp | success | #1866（47478893928） | 1分08秒 |
 | 2026-12-05 13:26 | push | work/1205-prp | success | #1865（47478633818） | 1分15秒 |
 | 2026-12-05 13:25 | push | work/1204-top | success | #1864（47478539746） | 1分20秒 |
-| 2026-12-05 13:24 | push | work/1205-prp | success | #1863（47478505527） | 1分19秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 13:37 | check_run | cloudflare | skipped | #2415（47479639939） | 0分06秒 |
 | 2026-12-05 13:30 | check_run | cloudflare | skipped | #2414（47478978653） | 0分01秒 |
 | 2026-12-05 13:27 | check_run | cloudflare | skipped | #2413（47478703616） | 0分09秒 |
 | 2026-12-05 13:25 | check_run | cloudflare | skipped | #2412（47478568577） | 0分00秒 |
 | 2026-12-05 13:22 | check_run | cloudflare | skipped | #2411（47478290620） | 0分01秒 |
-| 2026-12-05 13:13 | check_run | cloudflare | skipped | #2410（47477476698） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -224,11 +224,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 13:38 | push | cloudflare | in_progress | #1110（47479695511） |  |
 | 2026-12-05 13:29 | workflow_dispatch | work/1205-prp | success | #1109（47478892998） | 2分49秒 |
 | 2026-12-05 13:26 | workflow_dispatch | work/1205-prp | success | #1108（47478632450） | 0分59秒 |
-| 2026-12-05 13:25 | workflow_dispatch | work/1204-top | pending | #1107（47478549002） |  |
-| 2026-12-05 13:25 | workflow_dispatch | work/1204-top | in_progress | #1106（47478539240） |  |
-| 2026-12-05 13:24 | workflow_dispatch | work/1205-prp | success | #1105（47478504635） | 0分58秒 |
+| 2026-12-05 13:25 | workflow_dispatch | work/1204-top | in_progress | #1107（47478549002） |  |
+| 2026-12-05 13:25 | workflow_dispatch | work/1204-top | success | #1106（47478539240） | 11分45秒 |
 
 ## regenerate-saikyo.yml
 
@@ -250,11 +250,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 13:38 | push | cloudflare | success | #131（47479695605） | 0分24秒 |
 | 2026-12-05 11:51 | push | cloudflare | success | #130（47469995928） | 0分33秒 |
 | 2026-12-05 09:21 | push | cloudflare | success | #129（47453776936） | 0分33秒 |
 | 2026-12-05 08:47 | push | cloudflare | success | #128（47449476938） | 0分31秒 |
 | 2026-12-05 00:21 | push | cloudflare | success | #127（47363851053） | 0分32秒 |
-| 2026-12-04 23:48 | push | cloudflare | success | #126（47357864018） | 0分24秒 |
 
 ## research-candidates.yml
 
