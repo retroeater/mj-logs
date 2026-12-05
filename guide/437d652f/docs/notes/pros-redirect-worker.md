@@ -47,6 +47,19 @@ navbar・サイトマップ・`llms.txt` からは外れているので、新し
 5. ビルドの結果（Deployments → View build history）を見る。成功なら、ログに `ryoei.pro/jpml_pros.html*` のルートが出る
 6. My Profile → **API Tokens** の一覧で、`mj build token` が1本のまま（P1 で新しいトークンが増えていない）ことを見る（2026-11-30 の決定 E12。平野さんの目視の申告値として記録する）
 
+### P1 の結果（2026-12-05）
+
+平野さんが 2026-12-05 12:44〜13:02 JST に作った（申告値。ここからは検証できない）:
+
+- プロジェクト `mj-pros-redirect`: Git `retroeater/mj`・Production branch `cloudflare`・Build command なし・Deploy command `npx wrangler deploy`・Root directory `/workers/pros-redirect`・Build watch paths の Include `workers/pros-redirect/**`・API token `mj build token`・Preview builds OFF・Variables なし。workers.dev の URL（Production・Preview）は両方 OFF
+- 作るときに「`mj build token` に artifacts_read・artifacts_write が足りない」という注意が出たが、トークンは触らずに Deploy した（`docs/notes/cloudflare.md`「APIトークンの棚卸し」の「権限は手で絞らず触らないこと」）。ビルドは通り、転送は効いている
+- Workers Observability は有効にしていない（2026-12-01 からの使用量に応じた課金のため）
+- API Tokens は2本（`mj-builds-read`・`mj build token (Workers Builds)`）で、`mj build token` は1本のまま（E12）
+- プロジェクトの Domains タブの「Custom Domains and Routes」は「No custom domains」で、ルートが見えなかった。それでも下の確かめで `ryoei.pro/jpml_pros.html*` の要求はこの Worker が返している（ルートが画面のどこに出るか〈ゾーンの Workers Routes など〉は未確認。API の読み取りの鍵がセッションに無い）
+
+本番の確かめ（2026-12-05、Claude Code。`Mozilla/5.0 (mj-internal check)`）: 下の項目はすべて期待どおり（表は CHAT-1205-PRP-78 のログ）。
+301 は `Cache-Control: max-age=86400` で、`_headers` のヘッダ（Content-Security-Policy など）が付かない（Worker の応答には `_headers` が当たらない）。`?name=` の名前を slug に替える表は Worker にしか無く、`_redirects` に `jpml_pros` の行は無いので、転送は `mj-pros-redirect` が返している
+
 ### P1 の後の確かめ（Claude Code、本番へ数件）
 
 - `curl -sI 'https://ryoei.pro/jpml_pros.html'` が 301 で `Location: https://ryoei.pro/pro/`
@@ -63,5 +76,5 @@ navbar・サイトマップ・`llms.txt` からは外れているので、新し
 
 - `docs/notes/redirects.md`「棚卸しの対象」に `/jpml_pros.html` の行がある（2026-11-01 の決定）。`scripts/fetch_redirect_counts.py` はこの転送元のパスを数える（GraphQL の `clientRequestPath` はクエリを含まないので、`?name=` の違いはまとめて1つ）
 - `scripts/tests/test_redirects_inventory.py` は、「仕組み」が Worker の行だけ `_redirects` との照合を外し、`workers/*/wrangler.jsonc` のルートが転送元に当たるかを確かめる
-- 「入れた日」は仮に 2026-11-01。効き始めるのは公開のマージと P1 の後なので、その日に直す（判定できる日は入れた日の90日後）
-- Worker が返した 301 が GraphQL の `httpRequestsAdaptiveGroups`（`edgeResponseStatus`）に出るかは、公式の文書に書かれていない。P1 の翌月の月次（11月中に P1 が済めば 2026-12-01）で確かめる（#568）
+- 「入れた日」は P1 の日の 2026-12-05（判定できる日は入れた日の90日後の 2027-03-05）
+- Worker が返した 301 が GraphQL の `httpRequestsAdaptiveGroups`（`edgeResponseStatus`）に出るかは、公式の文書に書かれていない。P1 の翌月の月次（2027-01-01）で確かめる（#568）

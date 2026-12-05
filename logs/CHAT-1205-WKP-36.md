@@ -79,6 +79,34 @@ regenerate-page.yml を dry_run と compare_ref で動かすと、「楽天の�
 - docs/decisions/automation.md に2つの決定を記録した
 - テスト: Python 2690件 OK、node の共通の部品 54件・Worker 311件すべて pass
 
+### 3. 確かめ（手動実行）
+
+- 起動の前に、動いている・待っている実行を見た: ほかのセッションの regenerate-page.yml（run 47486086108、work/1205-top、dry_run の手動実行。シートを読む）が動いていたので、終わる（05:59:08Z、success）のを待ってから起動した。ほかに動いている実行は無かった
+- この実行が読み書きするもの（ワークフローで確かめた）: 「楽天の書影を取得」はシートを読み（`SHEETS_READER_SA_KEY`）、楽天の API を呼んで作業ツリーの `data/rakuten_books.json` を書く。再生成はシートを読む。dry_run なのでサイトマップ・コミット・push の段は動かず、帰り道の OGP と知らせの段も `inputs.dry_run != true` で動かない。シートにも issue にも書かない
+- run https://github.com/retroeater/mj/actions/runs/47486569940 （work/1205-wkp 3caa7b135、dry_run=true・target_page 空〈all〉・compare_ref=3dd8b799c5d029263e0b884579cb641d7cf5d148〈その時点の origin/cloudflare〉）: success
+  - 「楽天の書影を取得」: success（05:59:59Z〜06:14:17Z、約14分。「書影あり 71冊 / 無し 37冊」を書き出した）
+  - 「対象ページを再生成」: success（約1分47秒）
+  - 「生成物の差を実行サマリに出す」: success。env の `RAKUTEN_OUTCOME: success` で cp が動き、注釈は「compare: 差分なし」。比べの「差分あり」は0件（楽天の json・pro/ の個別ページを含め、全件なし）
+  - 取り直した json はコミット済みの json（`fetched_on` 2026-12-03・requested 110・found 72）と中身が違う（108冊・書影あり 71冊）。直す前のコードなら、比べる側はコミット済みの json で生成するので data/rakuten_books.json と pro/ に差が出た形（CHAT-1204-TOP-26 の run 47473409861 の3件と同じ型）。今回「差分なし」なので、直しが効いている
+
+### 4. 自己レビュー（新しい文脈のサブエージェント、1回）
+
+ec01773f8 の差分。要修正なし・提案2件・範囲外の気づき2件。サブエージェントは run 47486569940 のログ（`bash -e`・`RAKUTEN_OUTCOME: success`・「compare: 差分なし」）と、`fetch_rakuten_books.py` が全冊を引いた後に1回だけ書くこと（失敗の回は json が変わらない）を確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 楽天の段が skipped・failure の回は、比べる側は compare_ref のコミット済みの json で生成する。「コードの差だけを出す」と言い切れるのは段が成功した回だけ | 直した（docs のみ。github-actions.md の compare_ref の項に1句足した、ecc47f4ca） |
+| `/tmp/base/data` が無い ref（2026-09-13 より前）では cp が失敗してジョブが失敗する | 意図どおり（その頃の ref は Sheets API への切り替え〈2026-10-21〉より前で比べる意味が無く、存在しない ref を渡したときと同じくジョブが失敗する扱い） |
+| 範囲外: dry_run・all・compare_ref のジョブが約18分37秒で、`timeout-minutes: 20` に近い。楽天の段が約14分（段のコメントは「175冊でおよそ4分」） | 見送り（差分の範囲の外。「判断が必要なこと」に書いた） |
+| 範囲外: docs/notes/github-actions.md 57行目の「読む列は ISBN13・タイトルだけ」が実物（`FETCH_HEADERS` は ISBN13 と「表示」）と違う | 見送り（差分の範囲〈compare_ref の説明〉の外。「判断が必要なこと」に書いた） |
+
+- 直したのは docs の1句だけで、2回目のレビューは行っていない
+
+### 5. 取り込みとマージ
+
+- マージの前に cloudflare が bfa87453e に進んでいた（CHAT-1205-PRP-82。pro/ の生成と docs。対象のファイルは含まない）。merge で取り込んだ（衝突なし）。取り込みの後のテスト: Python OK、node の共通の部品 54件・Worker 311件 pass
+- `git diff --stat origin/cloudflare...HEAD`: regenerate-page.yml（+5）・docs/decisions/automation.md（+7）・docs/notes/github-actions.md（1行）・このログ。範囲の外は無い
+
 ## 報告
 
 - 状態: 対応中
@@ -95,12 +123,12 @@ regenerate-page.yml を dry_run と compare_ref で動かすと、「楽天の�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04433287）: https://github.com/retroeater/mj-logs/tree/main/guide/04433287
+ガイド文書（この版を写した時点の最新、mj 437d652f）: https://github.com/retroeater/mj-logs/tree/main/guide/437d652f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
