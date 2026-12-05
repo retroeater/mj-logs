@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-06 08:25 JST
+- 書き出した時刻: 2026-12-06 08:28 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 08:24 | push | work/1206-lvp | in_progress | #1931（47582276187） |  |
+| 2026-12-06 08:25 | push | work/1206-prp-leaguekey | success | #1932（47582362181） | 1分22秒 |
+| 2026-12-06 08:24 | push | work/1206-lvp | success | #1931（47582276187） | 1分12秒 |
 | 2026-12-06 08:21 | push | work/1206-lvp | failure | #1930（47581964756） | 1分20秒 |
 | 2026-12-06 08:20 | push | work/1206-lvp | failure | #1929（47581899666） | 1分34秒 |
 | 2026-12-06 08:12 | push | work/1206-prp-birthplace | success | #1928（47581177928） | 0分59秒 |
-| 2026-12-06 08:07 | push | work/1206-top | success | #1927（47580726120） | 1分04秒 |
 
 - #1930 failure: ジョブ「check」 ステップ「Python のテスト」
 - #1929 failure: ジョブ「check」 ステップ「Python のテスト」
@@ -51,11 +51,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 08:26 | check_run | cloudflare | skipped | #2486（47582423233） | 0分06秒 |
 | 2026-12-06 08:22 | check_run | cloudflare | skipped | #2485（47582055394） | 0分01秒 |
 | 2026-12-06 08:21 | check_run | cloudflare | skipped | #2484（47581957591） | 0分01秒 |
 | 2026-12-06 08:13 | check_run | cloudflare | skipped | #2483（47581283051） | 0分01秒 |
 | 2026-12-06 08:08 | check_run | cloudflare | skipped | #2482（47580773098） | 0分01秒 |
-| 2026-12-06 08:03 | check_run | cloudflare | skipped | #2481（47580326256） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -77,11 +77,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 08:25 | workflow_dispatch | work/1206-prp-leaguekey | success | #26（47582371518） | 0分57秒 |
 | 2026-12-05 22:17 | workflow_dispatch | work/1205-prp-wf | success | #25（47524175937） | 0分59秒 |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #24（42553380942） | 1分58秒 |
 | 2026-11-02 08:40 | workflow_dispatch | work/1102-nod | success | #23（41363278488） | 3分17秒 |
 | 2026-10-26 07:26 | schedule | cloudflare | success | #22（40240236918） | 0分41秒 |
-| 2026-10-23 11:39 | workflow_dispatch | work/1023-srg | success | #21（39890769599） | 0分39秒 |
 
 ## check-saikyo-unregistered.yml
 
@@ -227,11 +227,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 08:25 | workflow_dispatch | work/1206-prp-leaguekey | in_progress | #1151（47582369809） |  |
 | 2026-12-06 08:21 | workflow_dispatch | work/1206-lvp | success | #1150（47581963222） | 1分27秒 |
 | 2026-12-06 08:12 | push | cloudflare | success | #1149（47581182396） | 3分17秒 |
 | 2026-12-06 07:59 | workflow_dispatch | work/1206-top | success | #1148（47579886645） | 7分17秒 |
 | 2026-12-06 07:56 | workflow_dispatch | work/1206-prp-birthplace | success | #1147（47579694435） | 1分27秒 |
-| 2026-12-06 07:48 | workflow_dispatch | work/1206-prp-birthplace | success | #1146（47578947234） | 7分36秒 |
 
 ## regenerate-saikyo.yml
 
