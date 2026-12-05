@@ -59,9 +59,113 @@ TOP-32 で ≡ のメニューの幅を本文の列（`--mj-page-w`）にそろ�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- Chat-Ref の重複なし。work/1206-top はリモートにあり未マージ（7a59a9514）
+- TOP-32 のログの `## 報告` の状態は「判断待ち」だった。末尾に ` / 続き: CHAT-1206-TOP-33` を足した
+- #101: 他セッションの着手中なし（直近は TOP-32 の解除）。着手中を書いた
+
+### 1. 前提の確かめ
+
+- 前提どおり: どのシートも幅は `style.css` の共通の規則 `.mj-houou-sheet` だけで決まる（ほかの系列の担当のファイル〈`assets/ryoei/world.css`・`assets/top.css`・生成スクリプトの `style=`・JS〉で幅を置くものは無い）。共通の規則で幅を変えられる
+- シートのあるページは、どれも 400px の列（`--mj-page-w`）を持つ。列が 560px より広いページ・列を持たずにシートのあるページは今は無い（≡ のメニューだけは r/・番組のページにもある）
+
+| ページ（ファイル数） | シートの用途 | 列の印 | 今の幅（1366px） | 直した後 |
+|---|---|---|---|---|
+| houou/・ouka/・jwrc/・wrcr/ の順位変動（各1） | 期・リーグを選ぶ | `mj-nav-race`（navbar.js） | 最大 560px | 400px |
+| saikyo/ の年度（16） | 年度を選ぶ | `mj-saikyo-n-page` | 最大 560px | 400px |
+| live/ と各タイトル戦・各回（199） | タイトル戦を選ぶ | `mj-live-n-page` | 最大 560px | 400px |
+| title/（1） | 年を選ぶ | `mj-title-n-page` | 最大 560px | 400px |
+| pro/（1、PRP 系列のページ） | 絞り込み | `mj-nav-race` | 最大 560px | 400px |
+| pro/<選手>/（1099、PRP 系列のページ） | 出演予定をカレンダーに追加 | `mj-nav-race` | 最大 560px | 400px |
+| 新しい形のページ（`assets/nav.js`） | ≡ のメニュー | 列のあるページ／無いページ（r/・番組） | TOP-32 で 400px／560px | 同じ |
+
+- pro/ の2つのシートは PRP 系列の担当のページだが、幅は共通の `style.css` で決まり、担当のファイルは変えない。見た目が変わるので画面を撮った（`filter-pro-*`・`ics-pro-*`）
+- 黒地のナビのページ（直下の `.html`・`books/` など）は `.mj-houou-sheet` を使わない（`grep -l mj-houou-sheet *.html books/*.html` は0件）
+
+未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`、13本）:
+
+- `.mj-houou-sheet`・`--mj-page-w` の行を変えているブランチ: 0本
+- `style.css`・`navbar.js`・`assets/nav.js` を変えているもの: work/1204-prp-nenpyo（`style.css` の年表）・work/1205-top（`navbar.js` の `/top/`）。どちらも origin/cloudflare とすでに衝突しており、このブランチとの衝突のファイルの組は origin/cloudflare との組と同じ（この直しで増える衝突なし）
+
+### 2. 直し（904db9d8c・2c0cf189d）
+
+- `style.css` の `.mj-houou-sheet`: `max-width: 560px` を `max-width: min(560px, var(--mj-page-w, 100%))` にした。TOP-32 で足した `.mj-houou-sheet.mj-nav-sheet` の規則と `--mj-sheet-max-w` は消した（共通の規則1つになった。560px は1か所）
+  - 列を持つページ: `min(560px, 400px)` で列の幅
+  - 列を持たないページ: `min(560px, 100%)`。シートは `position: fixed` で `%` は画面の幅なので、今の 560px と同じ
+  - 帯の `var(--mj-page-w, 100%)` と同じ形（自己レビュー1回目の提案で、変数を置く形から直した）
+- 列が 560px より広いページの扱い: **560px を上限に残す**。`--mj-page-w: 960px` を仮に置いた画面（houou/race/ の回、pro/ の絞り込み）で、列に合わせて 960px に広げると、選択の段（前期・後期、A〜E）や絞り込みの行の名前と値が左右に離れ、読みにくくなった（画面はコミットしていない。いま該当するページは無い）
+- 検査（`scripts/tests/test_top_page.py`）:
+  - `test_sheets_follow_the_page_column`（TOP-32 の `test_menu_sheet_follows_the_page_column` を置き換えた）: 共通の規則の式、規則の中の `max-width` が1つ、シートの class で終わるセレクタに幅・余白・位置（`width`・`inline-size`・`margin*`・`inset*`・`left`・`right`）を置く規則が `.mj-houou-sheet` だけ（コメントを除いて読む）
+  - `test_pages_with_a_sheet_have_the_column`: シートのある HTML（全 3,991 件を走査）は、どれも n-page の印か navbar.js の `mj-nav-race` が付くディレクトリにある
+  - `test_ask_panel_is_as_wide_as_the_body_panel` から、シートの式の行を消した（式は上の検査が持つ）
+  - 修正前のコード（7a59a9514 と origin/cloudflare）に新しい検査を写すと、`test_sheets_follow_the_page_column` が FAIL。全テスト 2659件 OK
+- `docs/notes/design.md` の共通ナビの行: ≡ のメニューと絞り込みのシートが列の幅になること（TOP-32・33）と式に直した
+- `docs/decisions/top.md` に指示の決定を足した
+
+### 3. 自己レビュー・比べ・画面
+
+#### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（904db9d8c まで）: 要修正0件、提案4件
+
+| 指摘 | 扱い |
+|---|---|
+| 幅を置く規則の検査が `margin-left`・`inset-inline`・`inline-size` を拾わない | 直した（2c0cf189d） |
+| ask panel の検査がシートの式を二重に持つ | 直した（2c0cf189d、行を消した） |
+| `--mj-sheet-max-w` は1つの式でしか使わない。帯と同じ `min(560px, var(--mj-page-w, 100%))` で変数が要らない | 直した（2c0cf189d） |
+| HTML の走査が直下のページを見ない | 直した（2c0cf189d、`**/*.html`） |
+
+2回目（2c0cf189d だけ）: 要修正0件、提案2件。見た目が前と同じこと（`fixed` の `%` は画面の幅）、検査が式の書き換え・上限の変更・`.mj-nav-sheet` への幅の足し・子孫セレクタでの幅の足し・列の無い直下のページのシートで落ちることを、一時コピーで確かめた報告
+
+| 指摘 | 扱い |
+|---|---|
+| 幅の検査が `@media` の中の規則を見ない（今の `style.css` に該当なし） | 見送り（2回目の後にコードを変えないため。#101 にコメントで移した） |
+| 列の検査が navbar.js の完全一致の分岐（`=== '/resource_dictionary.html'`）を見ないので、辞書にシートを足すと列があっても落ちる（今は辞書にシートなし） | 見送り（同上） |
+
+#### regenerate-page.yml の比べ（dry_run・all）
+
+- 起動前に実行中・待機中の run: 無し
+- run 47579886645（作業ブランチ 904db9d8c、compare_ref＝origin/cloudflare 23db9b7e7）: 成功、「compare: 差分なし」。差の出た生成物なし・楽天の書影の差もなし
+- 2c0cf189d（CSS の書き方と検査だけ）と取り込み 04f3835ef（origin/cloudflare の docs だけ: LVP-81 のログ・`docs/notes/self-review.md` など）は生成スクリプトに触れないので、比べを回し直していない
+
+#### 画面と計り
+
+Playwright（Chromium）。シートの左右の端と内側の余白、帯の中身の位置（プレビュー 04f3835ef とローカルの作業ツリーで同じ値）:
+
+| シート | 1366 直す前 → 後 | 1920 後 | 430 後 | 360 |
+|---|---|---|---|---|
+| 順位変動（houou/・ouka/）・最強戦の年度・live/（トップ・各タイトル戦）・title/ の期・pro/ の絞り込み・pro/<選手>/ のカレンダー | 403〜963 → 483〜883（内側 499〜867） | 760〜1160（内側 776〜1144） | 15〜415（内側 31〜399） | 0〜360（内側 16〜344）で今と同じ |
+| ≡ のメニュー（列のあるページ） | TOP-32 と同じ 483〜883 | 760〜1160 | 15〜415 | 同じ |
+| ≡ のメニュー（r/） | 403〜963 のまま | 680〜1240 | 0〜430 | 同じ |
+| 帯の中身（列のあるページ） | 499〜879 | 776〜1156 | 31〜411 | 16〜356 |
+
+- どのシートも内側の左の端が帯のロゴの左の端と同じ
+- シートの中身: スクロールの高さと複数行になる要素が origin/cloudflare と同じ（順位変動 300・最強戦の年度 848・live/ 1073・title/ 2558・pro/ 533・カレンダー 222・メニュー 1024）。400px で新たに折り返す・はみ出すものは無い
+- 画面（`docs/logs/CHAT-1206-TOP-33/`、プレビュー）: `<シート>-<1366|1920>-<light|dark>.png`（menu-houou・menu-r・race-houou・year-saikyo・series-live・year-title・filter-pro・ics-pro）、`menu-houou`・`menu-r`・`race-houou` の 360・430（light）
+
+#### cloudflare の取り込みと差分（TOP-32・33 を合わせて）
+
+- origin/cloudflare が 23db9b7e7（LVP-81 のログ・self-review の文書など、docs のみ）へ進んだので取り込んだ（04f3835ef、衝突なし）。テスト 2659件 OK
+- `git diff --name-only origin/cloudflare...HEAD`: `style.css`・`scripts/tests/test_top_page.py`・`docs/notes/design.md`・`docs/decisions/top.md`・ログ（`docs/logs/CHAT-1206-TOP-32.md` と画面、`docs/logs/CHAT-1206-TOP-33.md` と画面）。生成物は無い
+
 ## 報告
 
-（作業中）
+- 状態: 判断待ち
+- ブランチ: work/1206-top
+- ログ: https://github.com/retroeater/mj/blob/work/1206-top/docs/logs/CHAT-1206-TOP-33.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-top
+- 確認用URL: プレビューあり（URL は最終報告）。PC 幅の houou/race/ の「期・リーグを選ぶ」、最強戦の年度、live/ の番組、title/ の期、pro/ の絞り込みで、シートの左右の端が帯の中身と本文の列にそろう（≡ のメニューも同じ）。r/ の ≡ のメニューは今のまま
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり。TOP-32 と合わせてマージする）
+- issue: #101
+- 判断が必要なこと:
+  - TOP-32・33 を合わせた cloudflare へのマージ
+  - pro/ の2つのシート（絞り込み・出演予定のカレンダー、PRP 系列のページ）も 400px になる。共通の `style.css` で決まるため、担当のファイルは変えていない（`filter-pro-*`・`ics-pro-*`）
+  - 列が 560px より広いページでは、シートを 560px までにした（仮に 960px の列を置いた画面で、行が間延びして読みにくかったため。いま該当するページは無い）
+- 未確認の項目:
+  - 本番・実機のブラウザでの見え方（マージ前のため）
+- エラー: なし
 
 <!-- guide-links -->
 ---

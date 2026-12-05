@@ -72,6 +72,33 @@ CHAT-1206-LVP-81 の 360px の確かめで残った #695 の崩れ（年をま�
 
 ## 経過
 
+### 手順1: 着手前の確かめ（開始 HEAD 802bedc631、origin/cloudflare 23db9b7e70）
+
+- #695 は open。ラベルは「分野: UI/UX」「対象: live」「対象: pro」（「状況:」のラベルは無い）。ほかのセッションの着手中のコメントは無い。着手中をコメントした: https://github.com/retroeater/mj/issues/695#issuecomment-7447337818
+- LVP-81 のログの「状態:」の行に ` / 続き: CHAT-1206-LVP-82` を足した
+- 指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
+- 未マージの work/ ブランチのうち、style.css・generate_live_pages.py・generate_pro_pages.py を変えているもの（`git diff origin/cloudflare...<ブランチ>`）:
+
+| ブランチ | 変えている箇所 | 今回の箇所との重なり |
+|---|---|---|
+| work/1204-prp-nenpyo | generate_pro_pages.py: `Card` に `first` の欄を足し、`page_cards()` の Card を作る行に `p.date` を足す（年表用。日付の文字 `date_span_label()` の呼び出しは同じ行のまま）。`row_link()` に `after` の引数（年表の札）。style.css: 5509 行の後ろに年表の `.mj-pro-timeline`・`.mj-pro-dot`・`.mj-pro-tag` を足す | 今回は `page_cards()`・`row_link()` を変えず、行の HTML を作る `live_row()` だけを変える（nenpyo は `live_row()` を変えない）。CSS も別の規則。同じ箇所ではないと判断した。取り込みで衝突しないことは実装後に試しのマージで確かめる |
+| work/1206-prp-birthplace | generate_pro_pages.py: 出身地の面（`Pro`・`load_roster()`・`face_chips()`・`facet_values()`・`top_row()` など）。style.css: 5129 行の `.mj-pro-chips` のコメント | 重なり無し |
+| work/1206-top | style.css: 6807 行の `.mj-houou-sheet` の `max-width` | 重なり無し |
+
+- 前提（チャット側）との違い: 「style.css を変えているのは work/1206-top だけ」とあったが、実物では work/1204-prp-nenpyo と work/1206-prp-birthplace も style.css を変えている。どちらも別の箇所なので止まらずに進めた
+
+### 手順2: 直し方
+
+- 読む側（`git grep` の結果）:
+  - `date_span_label`: generate_live_pages.py の `build_page_card()`（「他の対局」のカード、変えない）・`build_page_row()`（トップの行）、generate_pro_pages.py の `page_cards()`（変えない）、tests/test_live_pages.py（関数の戻り値）・test_pro_pages.py（docstring だけ）
+  - pro/ の「放送対局」「放送対局（実況・解説）」の欄は、どちらも `live_row()` で行を作り、欄に ` mj-pro-live` を付ける（同じ部品なので両方を直す）
+- 形: `date_span_label()` は変えない。その文字を「〜」の後ろで2つに分け、それぞれを折り返さない span（`.mj-date-part`）で包み、間に `<wbr>` を置く HTML にする関数 `date_span_html()` を generate_live_pages.py に足し、トップの行（`build_page_row(span=True)`）と pro/ の `live_row()` で使う。札は今までどおり半角空白の後ろに続ける
+- CSS:
+  - `.mj-date-part` を `nowrap` にする
+  - `.mj-date-part ~ .mj-members` の左の余白を 0 にする（札が行頭に来たとき左にずれないように。札と日付の間は空白1つになる）
+  - pro/ の放送対局の行の `nowrap`・`ellipsis` は題だけに残す。札のある日付の行を flex にする規則（日付が2行になると札が必ず次の行へ下がる）を外す
+- 期・タイトル戦のページの行（`span` なし、「〜更新」）と「他の対局」のカードは HTML も CSS も変わらない（新しい規則は `.mj-date-part` を持つ行にだけ効く）
+
 ## 報告
 
 - 状態: 対応中
