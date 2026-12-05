@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 13:31 JST
+- 書き出した時刻: 2026-12-05 13:33 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 13:33 | push | work/1205-prp | in_progress | #1867（47479266307） |  |
 | 2026-12-05 13:29 | push | work/1205-prp | success | #1866（47478893928） | 1分08秒 |
 | 2026-12-05 13:26 | push | work/1205-prp | success | #1865（47478633818） | 1分15秒 |
 | 2026-12-05 13:25 | push | work/1204-top | success | #1864（47478539746） | 1分20秒 |
 | 2026-12-05 13:24 | push | work/1205-prp | success | #1863（47478505527） | 1分19秒 |
-| 2026-12-05 13:21 | push | work/1205-wkp | success | #1862（47478225547） | 1分03秒 |
 
 ## check-build-failure.yml
 
@@ -224,7 +224,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 13:29 | workflow_dispatch | work/1205-prp | in_progress | #1109（47478892998） |  |
+| 2026-12-05 13:29 | workflow_dispatch | work/1205-prp | success | #1109（47478892998） | 2分49秒 |
 | 2026-12-05 13:26 | workflow_dispatch | work/1205-prp | success | #1108（47478632450） | 0分59秒 |
 | 2026-12-05 13:25 | workflow_dispatch | work/1204-top | pending | #1107（47478549002） |  |
 | 2026-12-05 13:25 | workflow_dispatch | work/1204-top | in_progress | #1106（47478539240） |  |
@@ -276,7 +276,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-05 13:31 | workflow_dispatch | work/1205-wkp | queued | #73（47479075606） |  |
+| 2026-12-05 13:31 | workflow_dispatch | work/1205-wkp | in_progress | #73（47479075606） |  |
 | 2026-12-05 04:00 | workflow_dispatch | cloudflare | success | #72（47403704907） | 23分21秒 |
 | 2026-12-04 20:47 | workflow_dispatch | work/1204-wkp | success | #71（47328415701） | 12分47秒 |
 | 2026-12-04 04:00 | workflow_dispatch | cloudflare | success | #70（47180183380） | 19分58秒 |
