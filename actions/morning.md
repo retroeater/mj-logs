@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 13:45 JST（見た範囲: 2026-12-04 11:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-05 13:47 JST（見た範囲: 2026-12-04 11:47 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -9,7 +9,8 @@
 - 2026-12-04 18:40 regenerate-page.yml cancelled（workflow_dispatch・work/1204-prp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47308788278
 - 2026-12-04 18:41 regenerate-page.yml failure（workflow_dispatch・work/1204-prp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/47308846367
 - 2026-12-05 12:46 check-assets.yml failure（push・work/1205-wkp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47475060957
-- 2026-12-05 13:31 run-daily.yml in_progress（workflow_dispatch・work/1205-wkp） https://github.com/retroeater/mj/actions/runs/47479075606
+- 2026-12-05 13:45 regenerate-page.yml in_progress（workflow_dispatch・work/1204-top） https://github.com/retroeater/mj/actions/runs/47480343156
+- 2026-12-05 13:45 regenerate-page.yml pending（workflow_dispatch・work/1204-top） https://github.com/retroeater/mj/actions/runs/47480351816
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -21,7 +22,7 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-05 00:11 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 46 件に success なし https://github.com/retroeater/mj/actions/runs/47362121731
+- 2026-12-05 00:11 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 45 件に success なし https://github.com/retroeater/mj/actions/runs/47362121731
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
