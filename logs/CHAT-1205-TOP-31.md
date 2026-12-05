@@ -58,6 +58,25 @@ TOP-30（共通ナビの帯の中身〈ロゴ・🔎・≡〉を PC 幅でその
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致
+- Chat-Ref の重複なし。work/1205-top-nav はリモートにあり、未マージ（85c182b2a）
+- TOP-30 のログの `## 報告` の状態は「判断待ち」だった。末尾に ` / 続き: CHAT-1205-TOP-31` を足した
+- #101: 他セッションの着手中なし。着手中を書いた
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 未マージの work/ ブランチで `style.css`・`navbar.js`・`assets/nav.js` を変えているのは work/1204-prp-nenpyo の `style.css` だけ（work/1205-top を除く）:
+  - 変えているのは年表（`.mj-pro-year` など）の規則で、`.mj-nav-band` まわりは含まない
+  - `git merge-tree` で、このブランチとも origin/cloudflare とも衝突する（`style.css` の年表と書籍の規則の境目、`scripts/generate_pro_pages.py`、pro/ の生成ページ、PRP の docs）。衝突するファイルの組はこのブランチと origin/cloudflare で同じで、`style.css` の衝突の箇所の数も同じ。この直しが新たに起こす衝突ではない（work/1204-prp-nenpyo が cloudflare から離れていることによる）。止まる条件の「取り込みで衝突する」には当たらないと判断して進めた
+
+### 1. 取り込みとマージの条件
+
+- 待っている間に origin/cloudflare が 4e476f54a（PRP-92 のマージ: pro/ の絞り込みの入口をアイコンに）へ進んだ。同じ時期の「ページの再生成」（47532103170、push の分）が終わるのを待ってから取り込んだ（11d957274、merge。衝突なし）。PRP-92 の `style.css` の変更は pro/ の絞り込みの規則で、帯の規則・`navbar.js` は変えていない
+- (1) テスト: `python3 -m unittest discover -s scripts/tests` 2656件 OK（取り込みの後）
+- (2) `git diff --name-only origin/cloudflare...HEAD`: `style.css`・`navbar.js`・`scripts/tests/test_top_page.py`・`scripts/tests/test_new_site_column.py`・`docs/notes/design.md`・`docs/notes/top-page.md`・`docs/decisions/top.md`・TOP-30 のログと画面・このログ。TOP-30 のログの差分の一覧の範囲
+- (3) `regenerate-page.yml`（作業ブランチ 11d957274、dry_run・all・compare_ref＝4e476f54a）: run 47532505123 成功、「compare: 差分なし」。TOP-30 の差の出た生成物は無いので範囲内。楽天の書影の差も出ず、除いたファイルなし
+- 起動前の確かめ: 実行中・待機中の run は、上の「ページの再生成」（待った）と作業ブランチの「公開対象の検査」（スプレッドシートを読み書きしない）だけ
+
 ## 報告
 
 （作業中）
