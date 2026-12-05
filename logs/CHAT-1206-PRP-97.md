@@ -57,6 +57,44 @@ Chat-Ref: CHAT-1206-PRP-97
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。origin/work/1206-prp-leaguekey は無い → `git checkout -b work/1206-prp-leaguekey origin/cloudflare`（fc5a3ecaa）
 
+- 手順1 参照の洗い出し（変更前、`git grep -n 'リーグキー\|LEAGUE_KEY'`。docs/decisions・docs/logs を除く）。`assets/`・`workers/`・`.github/` には無く、指示文の前提と一致
+
+  | ファイル | 行 | 中身 |
+  |---|---|---|
+  | scripts/lib/pro_stats.py | 13 | 定数 `LEAGUE_KEY = "リーグキー"` |
+  | scripts/lib/pro_stats.py | 50 | `Sources.houou` のタプルの説明 |
+  | scripts/lib/pro_stats.py | 61・64 | 「桜花」「鳳凰」の必須の見出しに `LEAGUE_KEY`（読んだ値はタプルに入れるだけで、どこも使っていない） |
+  | scripts/tests/test_houou_tab.py | 15 | 今のシートの見出しの表（`NOW`） |
+  | scripts/tests/test_ouka_columns.py | 15・23・48・55 | 「桜花」の見出しの表と行 |
+  | scripts/tests/test_pro_stats.py | 13・53 | `Sources` の行のタプル |
+  | docs/notes/houou-top.md | 173 | 正本の列の説明 |
+  | docs/notes/ouka-top.md | 13 | 正本の列の説明 |
+
+  - `Sources.houou`・`Sources.ouka` を使うのは `pro_stats.periods()`（とそれを使う `missing_ampai_periods()`）だけで、読むのは期・前後（`r[1]`・`r[2]`）。値を使うコードは無い（止まる条件に当たらない）
+  - 「鳳凰」「桜花」を読むほかのコード（`lib/houou_tab.py`・`houou_leagues.py`・`houou_race.py`・`generate_houou_pages.py`）は見出しで読み、「リーグキー」を要求していない
+- 実装（70b14dbe0）: `scripts/lib/pro_stats.py` の定数 `LEAGUE_KEY` と、「鳳凰」「桜花」の必須の見出しから「リーグキー」を外した（行のタプルは 名前・期・前後・リーグ・表示 の5つ）。テスト: `test_pro_stats.py` のタプルを5つに、`test_ouka_columns.py` に「桜花」で列を外した表の比べと、「鳳凰」で列がある表・無い表の両方で同じ行と期になる `test_houou_without_league_key` を足した。`test_houou_tab.py` の `NOW` は今のシートの写しなので残す
+- docs（87ea5fe1a）: houou-top.md・ouka-top.md の正本の列の説明に「消してよい列で、コードは読まない」を足した。別のコミット（2f23bdcf6）で、レビューが見つけた houou-top.md の古い記述（#582 で消した `houou_results.js`・`league_ranking.js` を「見出しで読む」とした文）を外した
+- 前提の確かめ（リーグの上下・並び、昇級）:
+  - 並び・上下: `scripts/generate_houou_pages.py` の `Contest.league_order`（70行。最上位＋リーグ名の順）、`OUKA_LEAGUES = ("A","B","C1","C2","C3")`（83行）、`LEAGUE_ORDER = (TOP_LEAGUE,) + race_page.LEAGUES`（163行。714・717・754行で使う）。`assets/league_race.js` 83行は `LEAGUE_ORDER` の位置の差を選手の選び方の点数にだけ使う。どれもリーグ名で決めていて、リーグキーは使わない
+  - 昇級: `scripts/lib/ranking.py` の `PROMOTION = "昇級"`（22行）と `consecutive_promotions`（161行。「結果」が「昇級」の期を数える）。`houou_race.py` も `rec["結果"]` を読む
+  - 2段階の昇級（1期で2つ上のリーグへ）を見分ける処理は scripts・assets に無い（「2段階」「飛び級」の語も、リーグの位置の差で昇級を判定するコードも無い）
+- 手順2 確かめ:
+  - `python3 -m unittest discover -s scripts/tests`: 2660件 OK。新しいテスト2件は、修正前の `pro_stats.py` を scratchpad に置いて回すと FAIL（修正前のコードでは通らないことを確認）
+  - 起動中・待ちの Actions の実行が無いことを確かめてから起動した
+  - `regenerate-page.yml`（作業ブランチ・all・dry run・比べの相手 origin/cloudflare）run 47582369809: success、注記「compare: 差分なし」
+  - `check-meibo.yml`（作業ブランチ・dry_run）run 47582371518: success。点検の結果は直前の本番の run-daily（47557021147）と同じ3行（「最新の期: 鳳凰43後・桜花21期(Ampai のブック 43行)」「最新の期の行は Ampai のブックにあります。」「名簿 1098名 /「プロ」シートの在籍者 1098名」）
+  - 未マージの work/ ブランチで `pro_stats.py`・3つのテスト・houou-top.md・ouka-top.md を変えているものは無い
+- 自己レビュー（新しい文脈のサブエージェント、1往復、対象 126b9a478..87ea5fe1a）:
+
+  | 観点 | 結果 |
+  |---|---|
+  | リーグキーの値・行の位置を使うコード | 無し（`Sources` の利用者は `periods`・`missing_ampai_periods` だけで期・前後のみ） |
+  | 「鳳凰」「桜花」を読むほかのコード | すべて見出しで読み、リーグキーを要求しない。列記号の SELECT は別のシートだけ |
+  | テスト | 列あり・無しの両方を検査。修正前で FAIL を確認 |
+  | 規約・docs | 問題なし |
+  | 細かい | `test_ouka_columns.py` 50行の条件の書き方が読みにくい（結果は同じ）→ 直さない（動作は正しく、変更を最小にするため） |
+  | 差分の外 | houou-top.md の消した JS の記述が古い → 2f23bdcf6 で外した |
+
 ## 報告
 - 状態: 作業中
 - ブランチ: work/1206-prp-leaguekey
