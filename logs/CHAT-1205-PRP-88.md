@@ -61,18 +61,38 @@ CHAT-1205-PRP-86 の表（cloudflare の docs/logs/CHAT-1205-PRP-86.md の `## �
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。0章: cloudflare に PRP-87 のマージのコミット（a85fe38fc ほか、最新 0ce109344）がある。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。origin/work/1205-prp-wf は無い → `git checkout -b work/1205-prp-wf origin/cloudflare`（0ce109344）
+- #29（aa0b455b0）: `lib/pro_stats.fetch_sources()` が読むのを「鳳凰」「桜花」の2つに絞った（「リーグ」〈R_タイトル戦_マスタ〉・「対局」・「最強戦」と「鳳凰」の組の列〈`houou_tab.fetch_rows`〉を読まない）。消したもの: `league_maps()`・`houou_groups()`・`LEAGUE`・`SAIKYO`・`LIVES`・`LEAGUE_SPREADSHEET_ID`・`LEAGUE_TITLE`/`LEAGUE_ID_NAME`/`LEAGUE_ID`・`LIVES_HEADERS`・`SAIKYO_NAME`・`Sources` の5つのフィールド（houou_leagues・ouka_leagues・saikyo・lives_cells・houou_groups）と `live` の import。使い手はテストだけだった（`git grep` で確かめた。`houou_tab.fetch_rows`・`GROUP_KEYS`・`parse_groups` は generate_houou_pages.py・lib/houou_race.py が使うので残る）。残したもの: `Period`・`_index`・`_read`・`latest_period`・`periods`・`missing_ampai_periods`・`contest_names`（check_unused_names.py・lib/houou_leagues.py）と、行の形（名前, 期, 前後, リーグ, リーグキー, 表示）
+  - テスト: test_pro_stats.py から `league_maps`・`houou_groups` のテストを消し、`Sources` の組み立てを2つのフィールドに。test_ouka_columns.py は「鳳凰」「桜花」以外のタブを読むと `AssertionError` になる差し替えにした。変える前の pro_stats.py でこのテストを回すと落ち（FAILED failures=1）、変えた後は通る
+  - 点検の結果が変わらないこと: `periods()`・`missing_ampai_periods()` は変えていない。手動実行で確かめた（下）
+- #30（e87bf0632）: check-meibo.yml 12行「jpml_pros はリンクを付けないだけで…」→「houou/・ouka/ の進行中の期の行はリンクを付けないだけで…」。fetch-youtube.yml 6行「jpml_pros のアイコン」→「SNS ブックの YouTube の画像の元。scripts/update_sns_book.py が読む」
+- #31（e87bf0632）: check-assets.yml の `allowed()` から `houou_race`・`houou_leagues_data.json|ouka_leagues_data.json` の行を外した（どれも最上位に無い）
+- #32（71789f213 ほか）: `scripts/promo_video/houou_race/` を消した（5ファイル）。**削除そのものは、先に `git rm` で索引に載せたまま #29 のコミット aa0b455b0 に入ってしまった**（件名は #29 だけを書いている。push 済みのため履歴は書き換えていない。71789f213 は文書・コメントの直しだけ）。「戻すときは 0ce109344 から」を docs/notes/houou-race.md「告知動画」・docs/notes/page-announcement.md の実例の表に書いた。ほかの告知動画のスクリプトのコメント・README（dictionary・houou・jwrc・ouka・saikyo・wrcr の capture.mjs と houou・jwrc・ouka の README）が名指ししていた `houou_race/capture.mjs` に「消した。0ce109344 にある」を添えた（実行時に houou_race/ を読むものは無い）。houou/README.md の「title/・houou_race/ は変えない」は「title/ は変えない」に
+- docs の `git grep`（消した名前。docs/decisions・docs/logs・docs/gsc・handover-archive を除く）: static-generation.md「最新の期のリーグの Ampai の URL」の項の `pro_stats.league_maps()` の文を、点検が読むのは「鳳凰」「桜花」の期だけ、に直した（aa0b455b0）。static-generation.md の #7 の実装記録・lighthouse-baseline.md・cloudflare.md の json の記述は過去の記録なので触らない。github-actions.md のワークフローの表（check-meibo・fetch-youtube）に直す記述は無かった
+- 未マージの work/ ブランチとの重なり: 同じファイルを変えているのは work/1205-top（check-assets.yml の `allowed()` の数行下のコメント、static-generation.md の「ページの一覧」の節）だけ。行・節は重ならず、`git merge-tree --write-tree origin/work/1205-top HEAD` は衝突なし。work/1203-prp-yt は指示どおり除いた
+- テスト: `python3 -m unittest discover -s scripts/tests` 2650 OK（消したテストは `league_maps` の3件と `houou_groups` の1件）。`node --test 'workers/pros-redirect/test/*.test.mjs'` 7 pass
+- 手動実行（work/1205-prp-wf、71789f213。起動前に進行中・待ちの Actions の実行が無いことを確かめた。check-meibo は Sheets を読むだけ〈dry_run で issue を書かない〉、check-assets は contents: read だけ）:
+  - check-meibo.yml（dry_run=true）run 47524175937: success。ampai「最新の期: 鳳凰43後・桜花21期(Ampai のブック 43行) / 最新の期の行は Ampai のブックにあります。」、meibo「名簿 1098名 /「プロ」シートの在籍者 1098名、どちらにだけいる人も 0名」
+  - 比べた本番の実行: cloudflare の ref の最新は run-daily の run 47403704907（2026-12-04 19:00 UTC、check-meibo を `workflow_call` で呼ぶ。check-meibo.yml 単独の cloudflare の run は 2026-10-25 が最後）。ampai・meibo とも上と同じ文面。Sheets API の呼び出しは ampai が values.get 12 → 6 に減った
+  - check-assets.yml run 47524178116: success（push 検知の run 47524171829 も success）
+  - **fetch-youtube.yml は実行していない（止まる条件「書き込み・知らせ・コミットを止めて手動実行できないワークフローがある」）**: 入力は `scheduled` だけで、コメントにも「書かない道筋(dry-run)は持たない」とある。手動実行すると、取得したデータを実行したブランチへコミット・push し（job `fetch` の `commit-push`）、`regenerate-page.yml` を `target_page: all`・`wayhome: true` で呼ぶ（全ページの再生成のコミットと、帰り道の知らせの issue への書き込み）。指示文の前提「`wayhome: false` の入力がある」は、#330 の確かめのために work/1203-prp-yt の fetch-youtube.yml に直書きした値（commit 36f7ad4c7）で、cloudflare の fetch-youtube.yml には無い
+  - このため cloudflare へマージせず、#330 も閉じていない（手順3は「マージする」の後のため）
+- 新しい文脈のサブエージェントのレビュー（1回、b8af7f415..71789f213）: 直す問題なし。確かめた項目は、消した名前の残り（scripts/・.github/・workers/ に0件）・`Sources` を読むコード・import の要不要・check_ampai の結果が変わらないこと・check-assets の `allowed()` で最上位の公開物が落ちないこと（ワークフローと同じ手順を手元で再現）・promo_video の実行時の参照・0ce109344 に houou_race/ 一式があること・テスト 2650 OK。細かい指摘2つ: (1) README 3つの「（消した。0ce109344 にある） と」の余計な空白 → 7505e42e9 で直した。(2) pro_stats.py の docstring が使い手に check_unused_names.py（`contest_names`）を挙げていない → 今回の変更より前からの漏れのため触らない
+- 状態: 判断待ち（fetch-youtube.yml が止まる条件に当たったため、マージと #330 を閉じるのを止めた）
 
 ## 報告
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1205-prp-wf
 - ログ: https://github.com/retroeater/mj/blob/work/1205-prp-wf/docs/logs/CHAT-1205-PRP-88.md
-- 比較URL: なし
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp-wf
 - 確認用URL: なし
-- マージ: 未
-- issue: #330
-- 判断が必要なこと: なし
-- 未確認の項目: なし
-- エラー: なし
+- マージ: 未（止まる条件「書き込み・知らせ・コミットを止めて手動実行できないワークフローがある」に当たった）
+- issue: #330 は開いたまま（閉じていない）
+- 判断が必要なこと:
+  1. fetch-youtube.yml には書き込み・知らせ・コミットを止める入力が無く（入力は `scheduled` だけ。「書かない道筋(dry-run)は持たない」）、手動実行していない。前提の `wayhome: false` は work/1203-prp-yt に直書きした値で、cloudflare の版には無い。この差分で fetch-youtube.yml が変えたのは6行目のコメント1行だけ。どれにするか: (a) コメントだけの変更なので手動実行を省いてマージする、(b) fetch-youtube.yml のコメントの直しを外してマージする、(c) 書く実行（作業ブランチへのデータのコミット・全ページの再生成・帰り道の知らせ）を承知で手動実行する
+  2. マージした後に #330 を閉じてよいか（手順3はマージの後のため、閉じていない）
+  3. `scripts/promo_video/houou_race/` の削除が #29 のコミット aa0b455b0 に入った（件名は #29 だけ）。履歴は書き換えていない。このままでよいか
+- 未確認の項目: fetch-youtube.yml の手動実行（上の1）
+- エラー: なし（手動実行の check-meibo.yml・check-assets.yml は success。点検の結果は直前の本番の run-daily〈run 47403704907〉と同じ）
 
 <!-- guide-links -->
 ---
