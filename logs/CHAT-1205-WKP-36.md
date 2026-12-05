@@ -107,16 +107,22 @@ ec01773f8 の差分。要修正なし・提案2件・範囲外の気づき2件�
 - マージの前に cloudflare が bfa87453e に進んでいた（CHAT-1205-PRP-82。pro/ の生成と docs。対象のファイルは含まない）。merge で取り込んだ（衝突なし）。取り込みの後のテスト: Python OK、node の共通の部品 54件・Worker 311件 pass
 - `git diff --stat origin/cloudflare...HEAD`: regenerate-page.yml（+5）・docs/decisions/automation.md（+7）・docs/notes/github-actions.md（1行）・このログ。範囲の外は無い
 
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1205-wkp:cloudflare`（bfa87453e..437d652fb）
+- マージの後の check-run（437d652fb）: Workers Builds: mj success、check-assets の check success、check-build-failure の notify・patrol は skipped。失敗はなし（regenerate-page.yml は push では動かないワークフローの変更なので、再生成は起動しない）
+- #564 へのコメント: https://github.com/retroeater/mj/issues/564#issuecomment-7433322602 。状態（open）・ラベル（分野: 自動化・分野: 整理・保守）・本文の長さは前後で変わらない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1205-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-wkp/docs/logs/CHAT-1205-WKP-36.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-WKP-36.md
+- 比較URL: https://github.com/retroeater/mj/compare/bfa87453e...437d652fb
 - 確認用URL: なし
-- マージ: 未
-- issue: #564
-- 判断が必要なこと: なし
+- マージ: 済（cloudflare 437d652fb。マージの後の check-run に失敗なし）
+- issue: #564（コメント https://github.com/retroeater/mj/issues/564#issuecomment-7433322602 ）
+- 判断が必要なこと:
+  - regenerate-page.yml を dry_run・all・compare_ref で動かすと、ジョブが約18分37秒で `timeout-minutes: 20` に近い。楽天の取得が約14分（108冊）かかり、段のコメント「175冊でおよそ4分」と合わない（自己レビューの範囲外の気づき。この指示では直していない）
+  - docs/notes/github-actions.md「regenerate-page.yml」の楽天の取得の説明（57行目）の「読む列は ISBN13・タイトルだけ」が、実物（`FETCH_HEADERS` は ISBN13 と「表示」、2026-12-04 の決定）と合わない（差分の範囲の外なので直していない）
 - 未確認の項目: なし
 - エラー: なし
 

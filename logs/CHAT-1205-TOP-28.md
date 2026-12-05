@@ -124,28 +124,94 @@ r/ は自分の部品（`assets/ryoei/`・`assets/vendor/three-0.169.0/`）を�
 - テスト: `python3 -m unittest discover -s scripts/tests` → 2690 件 OK。修正前のコード（origin/cloudflare の worktree に新しい `test_top_page.py` だけ写す）では `test_panel_order_and_head`・`test_redirects`・`test_runs_after_pro_and_daily` の3件が FAIL
 - 起動前に実行中・待機中の run を見た: 自分の push の「公開対象の検査」だけ（シートを読み書きしない）。`regenerate-page.yml` を作業ブランチで dry_run なし・all で起動（run 47486086108）
 
+### 手順2（続き）: 全ページの生成し直し
+
+- run 47486086108（作業ブランチ、dry_run なし・all、成功）→ 75cd9441e。変わったのは `data/rakuten_books.json` だけ（楽天の書影の取り直し: fetched_on 12-03→12-05、found 72→71）。`index.html` はローカルで作ったものと同じ（変更なし）
+
+### 手順3: 検査・自己レビュー・比べ・画面
+
+#### 自己レビュー（1回目、新しい文脈のサブエージェント）
+
+要修正は0件。提案12件:
+
+| 指摘 | 扱い |
+|---|---|
+| 1. 比べ（dry_run・compare_ref）を dry_run なしの生成と別に回すか | 意図どおり（dry_run なしは index.html を生成物にするため。比べは下で別に回した） |
+| 2. `docs/notes/design.md` の新しいナビの対象に `/top/`・`top/` | 直した（6700f9e3f） |
+| 3. `docs/notes/a11y-manual-check.md`「D. index.html」が旧トップの手順 | 直した（6700f9e3f） |
+| 4. `docs/notes/site-findings.md`「index.html の特殊性」がライブラリを稼働中と書く | 直した（解消済みに置き換え、6700f9e3f） |
+| 5. `docs/notes/saikyo-page-design.md` の「トップは navbar を使わない」 | 直した（6700f9e3f） |
+| 6. `docs/notes/cloudflare.md` の「innerHTML は index.js に1箇所」 | 直した（日付つきの調べの記録なので注記、6700f9e3f） |
+| 7. `docs/notes/search-for-agents.md` の top/ の行 | 意図どおり（調べた時点の記録で、同じ表の pro/ も当時の状態のまま） |
+| 8. `docs/notes/pro-pages.md`・`static-generation.md` の「top/ が読む」 | 直した（6700f9e3f） |
+| 9. 新トップに `apple-touch-icon` の `<link>` が無い | 意図どおり（ほかの生成ページも同じ。iOS は既定のパス `/apple-touch-icon.png` を読む） |
+| 10. `/top/index.html` は転送されず 404 | 意図どおり（未公開・noindex の間の URL で、貼られるのは `/top/`。行を増やさない） |
+| 11. `ASSET_PREFIX = ""`・`PAGE_URL = SITE_URL` の別名が残る | 意図どおり（変更行数を最小にした） |
+| 12. `check-assets.yml` のコメントの変更を実行で確かめる | 確かめた: 「公開対象の検査」 run 47486071259（49ba9aa31）・47486568595（6700f9e3f）・47486651808（d32f58f10）とも success |
+
+2回目のレビューは受けていない（1回目の後の直しは docs だけで、コード・生成物は変えていない）。
+
+#### cloudflare の取り込み
+
+- origin/cloudflare が b202462d0 → 04433287c（PRP-81 のマージ）に進んだ。`git merge-tree` で衝突なしを確かめて取り込んだ（d32f58f10）。取り込んだ後のテスト 2690 件 OK
+
+#### regenerate-page.yml の比べ（dry_run・all）
+
+- 起動前に実行中・待機中の run を見た: 無し（シートを読み書きする実行なし）
+- run 47486573194（compare_ref＝origin/cloudflare 04433287c）: 成功、注釈「compare: 差分なし」
+- run 47486580773（compare_ref＝作業ブランチ自身 6700f9e3f、同じコードどうし）: 成功、注釈「compare: 差分なし」
+- 楽天の書影による差: この回は比べに出なかった（作業ブランチは 75cd9441e で取り直し済みで、両方のコードの生成で同じ中身になった）。cloudflare との差には `data/rakuten_books.json` が入る（上の 75cd9441e。コードによらないデータの取り直し）
+
+#### cloudflare との差分（`git diff --name-only origin/cloudflare...HEAD`、ログを除く）
+
+| ファイル | 中身 |
+|---|---|
+| `index.html` | 手書きのトップ → 新トップの生成物（題・noindex なし・og:url `https://ryoei.pro/`） |
+| `top/index.html` | 消した（`top/birthdays.json` は残る） |
+| `index.css`・`index.js`・`img/hero-bg.webp` | 消した |
+| `assets/vendor/` の aos・glightbox・isotope-layout・purecounter・typed.js・waypoints | 消した（8ファイル） |
+| `scripts/generate_top_page.py`・`scripts/regenerate.py`・`scripts/tests/test_top_page.py` | 出力先の切り替えと検査 |
+| `_redirects` | `/top`・`/top/` → `/`（301） |
+| `navbar.js` | 白地のナビの判定を `/`・`/index.html` に |
+| `.github/workflows/check-assets.yml` | 許可リストの `top` のコメント |
+| `llms.txt` | 先頭の説明・トップの行 |
+| `data/rakuten_books.json` | 楽天の書影の取り直し（生成し直しのとき。コードの変更によらない） |
+| docs | `docs/handover.md`・`docs/new-site-design.md`・`docs/notes/` の top-page・static-generation・redirects・cloudflare・design・a11y-manual-check・site-findings・saikyo-page-design・pro-pages |
+
+#### プレビューでの確かめ（ブランチ名の別名 URL、d32f58f10、UA に mj-internal）
+
+- `curl`: `/` 200・`/index.html` 200・`/top` 301 → `/`・`/top/` 301 → `/`・`/top/birthdays.json` 200・`/top/index.html` 404・`/index.css` 404・`/assets/vendor/aos/aos.js` 404・`/r/` 200。`/` に `name="robots"` は0件、題「日本プロ麻雀連盟の選手と大会のデータ | ryoei.pro」、og:url `https://ryoei.pro/`
+- Playwright（Chromium）: `/` を 360・400・1280px × 明暗の6画面（`docs/logs/CHAT-1205-TOP-28/top-<幅>-<明暗>.png`）。6画面とも白地のナビの帯が出て、横のはみ出しなし（scrollWidth＝幅）。コンソールのエラーは Cloudflare Web Analytics の beacon の読み込み失敗1件だけ（このコンテナのプロキシが static.cloudflareinsights.com をつながないため。ほかのページも同じ）。`/top/` を開くと `/` に着く
+- 本番は変えていない（マージしていない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1205-top
 - ログ: https://github.com/retroeater/mj/blob/work/1205-top/docs/logs/CHAT-1205-TOP-28.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-top
-- 確認用URL:
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。`/`（新トップ。ナビの帯の下に h1「ryoei.pro」、お気に入りの予定・誕生日・新着の番組の面）と `/top/`（`/` に転送）
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり。チャット側がプレビューを見てから平野さんに聞く）
 - issue: #101
 - 判断が必要なこと:
+  - cloudflare へのマージ（`git push origin work/1205-top:cloudflare`。マージで本番のトップが替わる）
+  - `top/birthdays.json` は生成スクリプトのコメントの予定（`/birthdays.json`）でなく、今の URL のまま置いた（理由は `## 経過`「top/ 配下のデータの置き場所」）
+  - navbar のロゴの href は `/index.html` のまま（`/` に着くのと同じページ。`/` に直すなら全ページの見た目は変わらないが navbar.js の変更が増えるので、この指示では変えていない）
+  - `docs/notes/redirects.md` の `/top`・`/top/` の「入れた日」は 2026-12-05（予定）。マージの日が違えば直す
 - 未確認の項目:
-- エラー:
+  - 本番での見え方（マージ前のため）
+  - `data/rakuten_books.json` の差（楽天の書影の取り直し）はマージに入る。コードの変更によらない
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04433287）: https://github.com/retroeater/mj-logs/tree/main/guide/04433287
+ガイド文書（この版を写した時点の最新、mj 437d652f）: https://github.com/retroeater/mj-logs/tree/main/guide/437d652f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md

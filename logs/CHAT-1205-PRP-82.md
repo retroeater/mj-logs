@@ -70,28 +70,34 @@ Chat-Ref: CHAT-1205-PRP-82
 - 突き合わせ（59b0e99ed の生成物）: pro/ の各個別ページから「すべての実況・解説（N件）」の N と `?staff=` の名前を読み、`live/index.html` の行（969件）を作業ブランチの `assets/live.js` の `readParams()`・`matchesEntry()` を node で回して数えた。リンクのある109人のうち一致109人・ずれ0人。例: HIRO柴田（hiro.shibata.17）82=82、阿久津翔太（shota.akutsu.34）78=78。あわせて、live/ の `data-staff` に出る145人のうち pro/ に個別ページがあってリンクが無い人は0人
 - 59b0e99ed の `Workers Builds: mj` success
 - docs（9717f35e0）: `docs/notes/pro-pages.md`（行き先と数え方）、`docs/notes/live-page-design.md`（「リンクを替えるのは pro/ の指示」を替えた後の記述に）、`docs/decisions/pros.md` に節（PRP-80 の2件を含む）。PRP-80 の2件は pro-pages.md にすでにその形で書いてある（誕生日のチップは日のまま・1行の並びはシートのカテゴリの並び）ので、そこは変えていない。前のログ CHAT-1205-PRP-80 の状態に「 / 続き: CHAT-1205-PRP-82」を足した
+- レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし。N と live/ の行は同じ `Page.people()` から作るので組み立てでも一致し、実データでも109件一致（同じ行で対局者と実況を兼ねる10行も両側で数える）。条件の書き換えで挙動は変わらない。新しいテストは修正前のコードで2件落ちる。
+  軽微: テスト名 `test_more_link_under_last_panel` が「最後の面」のまま（差分を増やさないため直さない）。live/ の `writeUrl()` が `?staff=X` を `?staff=X&from=` に書き換える（LVP-79 の範囲で見た目だけ。`?player=` と同じ作り。この指示の対象外）
+- マージ: push 直前に HEAD = origin/work/1205-prp と `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ `git push origin HEAD:cloudflare`（3dd8b799c..bfa87453e）
+- マージの後: 「ページの再生成」success（47488168047、差が無くコミットなし）、「サイトマップの lastmod の同期」success、「公開対象の検査」success。bfa87453e の `Workers Builds: mj` は success（同じ `external_id` の in_progress の check-run がもう1つ残るが、前のコミット〈59b0e99ed・04433287c〉でもビルドごとに同じ形で残っており、完了した方が success）
+- 本番（UA に mj-internal）: 個別ページの HTML で HIRO柴田は `href="/live/?staff=HIRO柴田"` の「すべての実況・解説（82件）」、魚谷侑未は「（34件）」。Playwright で本番の live/ を開き、`?staff=HIRO柴田` は82行、`?staff=魚谷侑未` は34行（N と一致）
+- #641 に完了のコメント（7433311064）
 
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-82.md
-- 比較URL: なし
-- 確認用URL: なし
-- マージ: 未
-- issue: #641
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-82.md
+- 比較URL: https://github.com/retroeater/mj/compare/3dd8b799c...bfa87453e
+- 確認用URL: プレビューあり（URL は最終報告）。本番は HIRO柴田（82件）・魚谷侑未（34件）の個別ページと live/ の `?staff=`
+- マージ: 済（bfa87453e）
+- issue: #641（着手と完了のコメント）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: なし（本番の個別ページは HTML で、live/ の行の数はブラウザ〈Playwright〉で確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bfa87453）: https://github.com/retroeater/mj-logs/tree/main/guide/bfa87453
+ガイド文書（この版を写した時点の最新、mj 437d652f）: https://github.com/retroeater/mj-logs/tree/main/guide/437d652f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfa87453/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
