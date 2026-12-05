@@ -557,11 +557,11 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 - **付けないページ:** トップ階層（`jpml_pros.html` など。`?name=` などの着地がある。`jpml_pros.html` は pro/ の公開で Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#641・`docs/notes/pros-redirect-worker.md`）・各大会と saikyo/ の
   個人成績 `players/`（`?name=` で選手を選ぶ。#638。選手個別ページ pro/〈#219〉と `?name=` からの 301 ができるまでの暫定）・
   `saikyo/vs/`（`?name=A,B` で選手の組を選ぶ）・`title/` の入口（旧 `jpml_titles.html?name=` が 301 で着き、選手の検索結果になる。
-  #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`pro/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）
-- **付けているページ（2026-11-01 の生成の後で 1,664件: title/ 383・saikyo/ 889・houou/ 11・jwrc/ 11・wrcr/ 11・ouka/ 10・mtsuku/ 62・wayhome/ 44・exam/ 13・noindex の books/ 190・study/ 40）:** 表示の絞り込み・切り替えだけか、クエリを読まないページ。houou/・ouka/・jwrc/・wrcr/ のトップ・
+  #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）
+- **付けているページ（2026-11-01 の生成の後で 2,763件: title/ 383・saikyo/ 889・houou/ 11・jwrc/ 11・wrcr/ 11・ouka/ 10・mtsuku/ 62・wayhome/ 44・exam/ 13・pro/ 1,099・noindex の books/ 190・study/ 40）:** 表示の絞り込み・切り替えだけか、クエリを読まないページ。houou/・ouka/・jwrc/・wrcr/ のトップ・
   `ranking/<部門>/`（`?name=` は表の行の印、`?division=` はその部門のページへ移すだけ）・`race/`（`?term=`・`?league=`）、
   saikyo/ のトップ（`?q=` は個人成績へ移すだけ）・`ranking/`・`years/`・年度・対局・卓、title/ の大会・期（`?q=`・`?name=` の検索欄）、
-  wayhome/・mtsuku/（一覧の `?name=` は絞り込み）・exam/ の一覧と各話。noindex の study/・books/ の個別ページにも付いている
+  wayhome/・mtsuku/（一覧の `?name=` は絞り込み）・exam/ の一覧と各話、pro/ のトップ（`?kana=`・`?place=` などは表示の絞り込み）と個別ページ（クエリを読まない。#641）。noindex の study/・books/ の個別ページにも付いている
 - 値は `lib/page.py` の `PageMeta.canonical`（既定 `None`）で渡し、og:url と同じ、html_handling の影響を受けない正規の URL
   （ディレクトリは末尾スラッシュ付き）にする。ページの種類ごとの受けるクエリと判定の表は #560 のコメント（2026-11-01）。`index.html` 付きの別名（`/houou/index.html` など）は 200 で、canonical のあるページはそれでまとまる
 
@@ -784,7 +784,9 @@ Workers & Pages → `mj` → Settings → Builds:
   プレビューと確かめられた失敗は知らせず、理由（トリガー名・ブランチ）を注釈に出す。確かめられないとき（Secret が無い・API が答えない・答えの形が違う）は知らせる。
   起動は Workers Builds の check-run の完了ごと（1日約100回）で、失敗以外はジョブが skipped の実行として Actions の一覧に残る。
   mj-logs の `actions/status.md` はワークフローごとの直近5回なので、この行はほぼ skipped で埋まり、失敗の回はすぐ表から外れる（気づくのはメール）。
-  2026-10-13 に有効化した（確かめた run は docs/notes/github-actions.md「ワークフローの一覧」）。Cloudflare 側の通知に Workers Builds の失敗は無い（Universal SSL Alert・HTTP DDoS Attack Alert・Budget alert だけ。上の「DNS・メール・通知の設定」）
+  2026-10-13 に有効化した（確かめた run は docs/notes/github-actions.md「ワークフローの一覧」）。
+  **bot（github-actions[bot]、GITHUB_TOKEN の push）のコミットの check-run では `check_run` がワークフローを起動しない**（GitHub の決まり「…or if the check suite's head SHA is associated with GitHub Actions.」、#711）。
+  その失敗は、毎朝の運行の終わりのジョブ `builds`（`logs` の前。`check-build-failure.yml` のジョブ `patrol`）が直近24時間の分を見回って知らせる（docs/notes/github-actions.md「run-daily.yml」）。Cloudflare 側の通知に Workers Builds の失敗は無い（Universal SSL Alert・HTTP DDoS Attack Alert・Budget alert だけ。上の「DNS・メール・通知の設定」）
 - 事例（2026-10-13 13:15〜14:20 JST、本番向け `mj` が5回続けて失敗）:
 
 | コミット | check-run（UTC、in_progress → completed） | 結果 |
