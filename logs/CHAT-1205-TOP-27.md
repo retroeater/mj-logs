@@ -47,6 +47,25 @@ TOP-26（AI 検索の選手のカードを写真の索引を待たずに頭文�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: `git log --all --grep="CHAT-1205-TOP-27"` 0件
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順とも欠けなし（貼られた文は改行が詰まって1行になっていたが、行の中身はある）
+- CHAT-1204-TOP-26 のログの `## 報告` の状態は「判断待ち」。末尾に ` / 続き: CHAT-1205-TOP-27` を足した（8785dfd05）
+- work/1204-top: ローカル・リモートとも 4fbc84b0e、`git merge-base --is-ancestor origin/work/1204-top origin/cloudflare` は偽（未マージ）。そのまま続けて使った
+- #101 の着手中は TOP-26 の判断待ちのコメントで解除済み。この続きはマージの後にコメントする
+
+### マージの条件の確かめ（2026-12-05 04時台 UTC）
+
+- origin/cloudflare は 5001d2a10 のまま（TOP-26 の着手時から進んでいない）。`git merge-base --is-ancestor origin/cloudflare HEAD` は真で、取り込みは不要。`assets/top_ask.js` は変わっていないので、TOP-26 の条件 (4) の画面の確かめはやり直さない
+- 未マージの work/ ブランチで `assets/top_ask.js` を変えているものは無い
+- 起動前に、実行中・待機中のワークフローが0件であることを見た
+- (1) `python3 -m unittest discover -s scripts/tests`: OK
+- (2) `git diff --name-only origin/cloudflare...HEAD`: `assets/top_ask.js`・`scripts/tests/test_top_page.py`・`docs/decisions/top.md`・`docs/notes/ask-worker.md`・`docs/logs/CHAT-1204-TOP-26.md`・`docs/logs/CHAT-1205-TOP-27.md` → TOP-26 の変更とログだけ
+- (3) dry_run・all・compare_ref=5001d2a10（=origin/cloudflare、run 47476878882、8785dfd05、成功）: 「compare: 差分あり 3 件」`data/rakuten_books.json`（21行）・`pro/hiroe.sugawara.28/index.html`（2行）・`pro/kenji.katsumata.17/index.html`（2行）
+  - 同じコードどうしの比べ（compare_ref=8785dfd05、作業ブランチの HEAD そのもの、run 47476888026、成功）でも、同じ3件・同じ行数が出た
+  - 除いたファイル: 上の3件。理由: 楽天の書影の取り直し（`regenerate-page.yml` の「楽天の書影を取得」が作業ブランチの checkout の `data/rakuten_books.json` だけを取り直し、比べる側の worktree には入らない）による差で、同じコードでも出る。TOP-26 で出た3件と同じ。除いた後に残る違う生成物は無い → 満たす
+
 ## 報告
 
 - 状態: 対応中
