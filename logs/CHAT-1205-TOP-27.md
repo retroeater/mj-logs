@@ -76,6 +76,16 @@ TOP-26（AI 検索の選手のカードを写真の索引を待たずに頭文�
   - 同じコードどうしの比べ（compare_ref=10290e685、run 47478549002、成功）: 同じ3件に加え `saikyo/2026/20261129-s1-a.html`・`saikyo/2026/20261129-s1-b.html`（各5行）の計5件。saikyo/ の2件は同じコードでも違って出たもので、cloudflare との比べには出ていない（この変更による差ではない。2回の生成の間にシートか外部の値が変わったと見られるが、値を出さない比べなので中身は確かめていない）
   - 除いたファイル: 上の3件（楽天の書影の取り直しによる差。同じコードどうしの比べでも出ることを確かめた）。cloudflare との比べで除いた後に残る違う生成物は無い → 満たす
 
+### 取り込みと確かめ直し（2回目の取り込み）
+
+- 記録を push した直後の再 fetch で origin/cloudflare が 80def2706 に進んでいた（CHAT-1205-PRP-79 の12コミット。`scripts/generate_pro_pages.py`・pro/ の検査・pro/ の生成物など1,105ファイル）。TOP-26 のファイル（`assets/top_ask.js`・`scripts/tests/test_top_page.py`・`docs/decisions/top.md`・`docs/notes/ask-worker.md`・`assets/nav.js`）とは重ならず、`git merge origin/cloudflare` は衝突なし（6eec46699）。`assets/top_ask.js` は変わらないので画面の確かめはやり直さない
+- 起動の前の確かめを、起動と同じコマンドの中で出力だけ見る形にしてしまい、起動の後に読んだ。実行中だったのはほかのセッション（work/1205-wkp）の「毎朝の運行」の手動実行で、手動実行は各段が dry_run（`run-daily.yml` の `dry_run: ${{ !inputs.scheduled }}`）なのでシートに書かない。こちらの比べの前に終わっていた（completed）
+- (1) `python3 -m unittest discover -s scripts/tests`: OK
+- (2) `git diff --name-only origin/cloudflare...HEAD`: `assets/top_ask.js`・`scripts/tests/test_top_page.py`・`docs/decisions/top.md`・`docs/notes/ask-worker.md`・`docs/logs/CHAT-1204-TOP-26.md`・`docs/logs/CHAT-1205-TOP-27.md` → TOP-26 の変更とログだけ
+- (3) dry_run・all・compare_ref=80def2706（=origin/cloudflare、run 47480343156、6eec46699、成功）: 「compare: 差分あり 3 件」`data/rakuten_books.json`（21行）・`pro/hiroe.sugawara.28/index.html`（2行）・`pro/kenji.katsumata.17/index.html`（2行）
+  - 同じコードどうしの比べ（compare_ref=6eec46699、run 47480351816、成功）: 同じ3件・同じ行数（今回は saikyo/ の差は出なかった）
+  - 除いたファイル: 上の3件（楽天の書影の取り直しによる差）。除いた後に残る違う生成物は無い → 満たす
+
 ## 報告
 
 - 状態: 対応中
@@ -92,12 +102,12 @@ TOP-26（AI 検索の選手のカードを写真の索引を待たずに頭文�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8f469c51）: https://github.com/retroeater/mj-logs/tree/main/guide/8f469c51
+ガイド文書（この版を写した時点の最新、mj 1d3fd3b5）: https://github.com/retroeater/mj-logs/tree/main/guide/1d3fd3b5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f469c51/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5001d2a1.md
