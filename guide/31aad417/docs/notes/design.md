@@ -43,7 +43,6 @@
 | 表の文字 | WCAG AAA（7:1）。縞・見出し背景 `#f2f2f2` でリンク 7.97:1、本文 13.78:1 | `.mj-table` | `style.css:337-343`、`docs/notes/site-findings.md`「表の背景色の方針」 |
 | 縞・見出し背景 | 偶数行と見出し `#f2f2f2`、奇数行 `#ffffff`。上限は `#e4e4e4`（リンク 7.02:1） | 型A・A' の表 | `style.css:308-313`・`332-345`、#344・#345（2026-09-16） |
 | 表のホバー行 | `#d6e9f8`（`!important`。縞より後に書く） | 型A・A' | `style.css:349-352` |
-| フォーカス枠（表の並べ替え） | `#1B3B6F` 2px、offset -2px（3:1 以上） | `jpml_pros` の見出し | `style.css:515-518`、`docs/handover.md`「表の色とアクセシビリティ」 |
 | 説明文 `.mj-lead` | 色 `#555555`（7.46:1）、上枠 `0.5px #e5e5e5` | 全ページ | `style.css:754-762`、#158、`docs/notes/mj-lead.md` |
 | 濃色トークン（7個） | bg `#121212`／surface `#1e1e1e`／fg `#f5f5f5`／fg-muted `#a8adb3`／border `#3a3a3a`／accent `#7fb3d5`／accent-fg `#0d1b24` | 濃色固定の系統（`body:has(.mj-video-page)`） | `style.css:827-833`、`docs/new-site-design.md` §12「カラートークン」 |
 | 濃色のコントラスト | 本文 4.5:1・大きい文字 3:1 を事前計算して選定。境界色は装飾なので対象外 | 濃色の系統 | `docs/new-site-design.md` §12「固定化で顕在化したコントラスト不足」 |
@@ -63,9 +62,9 @@
 | フォント | `"Hiragino Sans","Yu Gothic Medium","Meiryo",sans-serif`、`font-feature-settings:"palt"`、`font-variant-numeric:tabular-nums`。Web フォントなし | `index.html` 以外の全ページ | `style.css:1-18` |
 | 表の文字 | 13px、`line-height:1.25`、セル `padding:4px`、見出しは中央揃え・太字 | `.mj-table` | `style.css:268-285`・`308-312` |
 | 説明文 `.mj-lead` | 13px、`line-height:1.7`、`padding:12px 4px 18px`、既定 `max-width:720px`。表・グラフのページでは表／SVG の幅に揃える | 全ページ | `style.css:754-796`、#158・#312 |
-| 行の高さ | 画像 48px＋上下 4px＝56px。`contain-intrinsic-size:auto 56px` | `jpml_pros` | `style.css:315-320`・`560-574` |
+| 行の高さ | 56px。`contain-intrinsic-size:auto 56px`（旧 `jpml_pros` の行の高さ） | 型A | `.mj-table tbody tr` |
 | 画像の寸法 | 選手アイコン 48px、サムネイル 160×90、`img.thumbnails` 120px、`img.avatar` 80px | 型A | `style.css:99-140` |
-| グラフの幅 | デスクトップ 1200px、モバイル 360px、リーグ 1400px、`jpml_pros` 表 934px | 型C・D・`jpml_pros` | `style.css:179-180`・`216`・`493` |
+| グラフの幅 | デスクトップ 1200px、モバイル 360px、リーグ 1400px | 型C・D | `style.css:179-180`・`216` |
 | 本文の列 | 最大幅 960px・左右 16px。新サイトの形のページ（houou/ を基本にしたページ）は幅 400px の中央寄せで、`scripts/tests/test_new_site_column.py` が確かめる（例外の一覧もそこ、#669） | 最強戦・放送対局の卓のページ（`.mj-saikyo` の既定。`saikyo/`・`live/` の一覧と `title/` は 2026-11-05 に 400px の中央寄せへ移した〈title/ は CHAT-1105-TTL-12〉。動画を見せる濃色のページ〈番組・放送対局と最強戦の卓のページ〉と r/ は意図した例外） | `style.css:1526-1529`・`2111-2116` |
 | タップ領域 | 最小 44×44px（`min-height:44px`）。ナビのロゴ「R」・ハンバーガー・虫眼鏡も44px。ロゴとハンバーガーは広げた分を負のマージン（上下 -2px、ロゴは左 -12px・右 -2px）で打ち消し、ナビの行（56px）・Rの位置・隣の項目の位置を変えない | ナビ項目・ロゴ・ハンバーガー・虫眼鏡・絞り込み欄・ページ送り・動画ボタン・共有ボタン | `style.css` の「共通ナビのタップ領域確保」と「ロゴ「R」とハンバーガーも44px以上」、#524（2026-10-11）。他は従来の値 `style.css:258-262`・`716-723`・`999-1004`・`1043-1050` |
 | ブレークポイント | 480px（グラフ切替・2列化）、991.98px（Bootstrap lg、ナビの折りたたみ）、992px（`live/` の4列）、459.98px（絞り込みバーが2行）、599.98px（`books/`） | 各系統 | `style.css:191`・`223`・`788`・`1657`・`2852`（480）、`1840-`・`2775-`（992）、`3108`（599.98） |

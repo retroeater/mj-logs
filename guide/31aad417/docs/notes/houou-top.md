@@ -198,7 +198,7 @@
 - noindex（`NOINDEX_TAG`）は `houou/leagues/`（個人成績のリーグのタブへ移すだけのページ）だけに付ける（`render_leagues_moved()` の `noindex=True`）。ほかの12ページ（トップ・個人成績・ランキング9部門・順位変動）は `sitemap-pages.xml` に載せ、`houou/leagues/` は載せない（2026-10-14）。lastmod は手で書かない
 - 旧4ページは `_redirects` で 301（一覧は docs/notes/redirects.md）: `houou_results.html` → `houou/players/`（`?name=` を引き継ぐ）、`houou_leagues.html` → `houou/leagues/`（そこから JS で `houou/players/?name=…&view=league`）、`houou_race.html` → `houou/race/`、`houou_ranking.html` → `houou/ranking/total/`（title/houou/ には向けない。`?division=` は `total/` の JS が部門のページへ移す）（2026-10-14）。行き先にクエリを書かなければ元のクエリは引き継がれる（上の「ランキング」）
 - navbar の「鳳凰戦」は `/houou/` への1段の項目（下の項目は並べない。旧ページを含むどのページでも同じ、2026-10-11・2026-10-16）。houou/ の下のページでは白地のナビで「鳳凰戦」に印（`aria-current="true"`）。下層ページからトップへ戻る道はパンくず（Q23）
-- ほかのページから旧4ページへのリンクは新しい URL へ直接張り替えた。`jpml_pros` の鳳凰戦の「鳳凰」の列（現在のリーグ、2026-10-17。前の出場期数・最新の期・最高リーグの3列を1列にした、#584）は `houou/players/?name=<選手名>`（期別。`view` なし、`HOUOU_PLAYERS_URL`）。`llms.txt` は鳳凰戦の4行を houou/ のトップ・個人成績・ランキング・順位変動の4行に替えた（リーグ推移は個人成績の行に含めた）
+- ほかのページから旧4ページへのリンクは新しい URL へ直接張り替えた。旧 `jpml_pros` の鳳凰戦の「鳳凰」の列（現在のリーグ、2026-10-17。前の出場期数・最新の期・最高リーグの3列を1列にした、#584）は `houou/players/?name=<選手名>`（期別。`view` なし、`HOUOU_PLAYERS_URL`）にリンクしていた（2026-12-05 に退役、#645）。`llms.txt` は鳳凰戦の4行を houou/ のトップ・個人成績・ランキング・順位変動の4行に替えた（リーグ推移は個人成績の行に含めた）
 - OGP は houou/ 専用の画像（上の「共通」）。og:title は `<title>` と同じ文言のまま
 - 質問欄（#542）の1日の上限は全体 200・IP ごと 10（2026-10-16。試行中の全体は 50）
 - 公開後の Search Console の比較の基準は `docs/gsc/2026-10-09/`（公開前の取り直しはしない、2026-10-14）
@@ -224,6 +224,6 @@
 | 成績 JSON・質問欄の `data.json` | 行の期の番号は 0（前期 1・後期 2）。`lib/results.py` の `HALF_NUMBERS` | 1・2 と重ならず、JS で偽になる値。並び（`HALF_ORDER`）は後期と同じ位置で、行の順は前と同じ |
 | 順位変動 | 期のキーは `<期>-0`（ファイル `houou/race/42-0.json`、選択肢の `data-index` の前後 `"0"`）、URL は `?term=42&league=A1` | 前期・後期のファイルと分ける。URL は期だけで通期を表す。古い `?term=42-2&league=A1` は読み替えない（2026-10-17。開くと近いリーグとして通期の A1 に移る） |
 | 期の数え方 | 前期・後期は前期・後期のリーグの行で決め、通期のリーグはその期の前期・後期の両方に数える（`standings()`・`leagues_data()`・`leaguePositions()`）。通期の行の全体の順位・人数はその期の最後の単位（後期）の数 | 前と同じ結果（旧の「後期から前期へ写す」を、通期を両方に出す書き方にした） |
-| 現在のリーグ・進行中の期 | 通期の行はその期の前期・後期の両方に当たる（`in_term()`・`inTerm()`、`upcoming_term()`、`lib/pro_stats.py` の `in_half()`）。Ampai のリンクは最新の期の前後の行を引く（Ampai のブックは通期のリーグも前・後の2行を持つ） | jpml_pros の「鳳凰<最新の期>」・Ampai のリンクを前と同じにする |
+| 現在のリーグ・進行中の期 | 通期の行はその期の前期・後期の両方に当たる（`in_term()`・`inTerm()`、`upcoming_term()`）。Ampai のリンクは最新の期の前後の行を引く（Ampai のブックは通期のリーグも前・後の2行を持つ） | 旧 jpml_pros の「鳳凰<最新の期>」・Ampai のリンクを前と同じにする（jpml_pros は 2026-12-05 に退役、#645） |
 | 旧ページ | `generate_houou_race.legacy_half()`・`generate_houou_leagues.legacy_load()` が入口で「-」を「後」に戻していた | 旧ページと入口は #582 で消した（2026-10-19） |
 

@@ -53,28 +53,34 @@ CHAT-1205-PRP-84 で作った旧「連盟プロ」`jpml_pros.html` の退役（#
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。work/1205-prp-retire はリモートにあり、ローカルの HEAD と同じ（5c8e9da8a）
+- 手順1: PRP-84 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1205-PRP-85」にした（`## 指示` 欄は無変更）。`git merge-base --is-ancestor origin/cloudflare HEAD` は真（origin/cloudflare は 65eac8235 のまま）で、取り込みは不要。dry run の比べのやり直しも不要（取り込みで入った変更が無い）。テストを回し直した: Python 2656 OK、`node --test 'workers/pros-redirect/test/*.test.mjs'` 7 pass、`regenerate.py --list` 31ページ。起動前に進行中・待ちの Actions の実行が無いことを確かめた
+- 手順2: 再 fetch して祖先を確かめ、`git push origin work/1205-prp-retire:cloudflare`（65eac8235..ad0daefcc、09:16 UTC）
+  - push 検知: 「ページの再生成」（run 47503430513）success・「サイトマップの lastmod の同期」（run 47503430515）success。どちらもコミットを足していない（`git log ad0daefcc..origin/cloudflare` は空）＝配信するページの差なし
+  - check-runs（ad0daefcc）: Workers Builds: mj success（09:17:21Z）
+  - 本番（UA mj-internal、09:20 UTC）: `/jpml_pros.html` → 301 `https://ryoei.pro/pro/`、`/jpml_pros.html?name=白鳥翔` → 301 `https://ryoei.pro/pro/sho.shiratori.23/`。あわせて `/style.css` に `pros_table` 0件、`/jpml_pros.js` は 404（新しい版が配信されている）。ブラウザでの見え方は確かめていない（見た目は変えていない）
+- 手順3: #645・#596・#547・#237 に PRP-84 の案の文＋マージの SHA のコメントを付けて閉じた（completed）。#645 の「状況: 待ち」ラベルを外した（ほかの3件は「状況:」ラベル無し）。`gh issue close` はこの環境では使えない（porcelain が拒否される）ため、`gh api -X PATCH repos/retroeater/mj/issues/<n> -f state=closed` で閉じた。#135 は閉じず、着手中のコメントを「中断」の旨（件数0・CSP に外す行が無い・判断待ち）に書き換えた（「状況: 待ち」ラベルは残したまま）
 
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1205-prp-retire
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp-retire/docs/logs/CHAT-1205-PRP-85.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-85.md
 - 比較URL: なし
 - 確認用URL: なし
-- マージ: 未
-- issue: #645・#596・#547・#237
-- 判断が必要なこと: なし
+- マージ: 済（cloudflare ad0daefcc。承認済み〈チャットで、2026-12-05 18:14〉）
+- issue: #645・#596・#547・#237 を閉じた。#135 は開いたまま（中断のコメント）
+- 判断が必要なこと: PRP-84 の「判断が必要なこと」の 4（work/1205-top と重なる文書5か所）・5（残した項目: `final_counts()`・`pro_stats.fetch_sources()` の読む範囲・ワークフローのコメント2か所・`fetch_youtube_channels.py`）と #135 を閉じるか（指示どおりこの指示では扱っていない）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cff709f4）: https://github.com/retroeater/mj-logs/tree/main/guide/cff709f4
+ガイド文書（この版を写した時点の最新、mj 31aad417）: https://github.com/retroeater/mj-logs/tree/main/guide/31aad417
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
