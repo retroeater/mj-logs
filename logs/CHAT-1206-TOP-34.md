@@ -73,19 +73,39 @@ TOP-32・33（PC 幅で ≡ のメニューとページの中の絞り込みの�
 - (3) 起動前に、別のセッションの「ページの再生成」（47582369809、work/1206-prp-leaguekey の手動実行）が動いていたので終わる（成功）のを待った。その後の実行中は作業ブランチの「公開対象の検査」（スプレッドシートを読み書きしない）だけ。run 47583076991（作業ブランチ 8c52ecb2c、dry_run・all・compare_ref＝fc5a3ecaa）: 成功、「compare: 差分なし」。楽天の書影の差も出ず、除いたファイルなし
 - 取り込んだ pro/ の絞り込みのシート（出身地の行が増えた）を 1366px でローカルに開いた: 483〜883（内側 499〜867）、はみ出しなし
 
+### 2. マージ（1回目は追いつけず取り込み直した）
+
+- 1回目: push 直前の再 fetch で origin/cloudflare が 10dad3352（PRP-97: `scripts/lib/pro_stats.py` の直しと検査・docs）へ進んでいて `merge-base --is-ancestor` が偽。手順1に戻った
+- 取り込み（45dc14e03、衝突なし）の後に確かめ直した: (1) テスト OK (2) 差分のファイルは上と同じ (3) cloudflare の push の「ページの再生成」（47583737666、成功）が終わるのを待ってから、run 47584087403（45dc14e03、compare_ref＝10dad3352）成功「compare: 差分なし」
+- 2回目: push 直前の再 fetch で origin/cloudflare が 045d9e58c（LVP-82 のマージ: live/・pro/ の期間の日付の折り返しの直し。`scripts/generate_live_pages.py`・`scripts/generate_pro_pages.py`・`style.css`・live/・pro/ の生成ページ・docs）へ進んでいて、`merge-base --is-ancestor` がまた偽。指示の「2回目も追いつけなければ止まる」に当たるので、マージせずに止めた（3回目の取り込みはしていない）
+- 止めた時点の参考（3回目の取り込みをする指示のための下見。マージの判定には使っていない）: `git merge-tree` で 60b0400a3 と 045d9e58c は衝突しない。LVP-82 の `style.css` の変更に `.mj-houou-sheet`・`--mj-page-w` の行は無い。生成スクリプトが変わっているので、取り込んだら比べを回し直す必要がある
+- 本番での確かめ（手順3）はマージしていないので行っていない
+- 決定を `docs/decisions/top.md` に足した。#101 に止めたことを書き、着手中を解除した
+
 ## 報告
 
-（作業中）
+- 状態: 中断（マージの前に止めた。cloudflare が2回続けて先へ進み、取り込みが追いつかなかった）
+- ブランチ: work/1206-top
+- ログ: https://github.com/retroeater/mj/blob/work/1206-top/docs/logs/CHAT-1206-TOP-34.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-top
+- 確認用URL: プレビューあり（URL は最終報告。TOP-33 と同じ見え方）
+- マージ: 未（条件 (1)〜(3) は2回とも満たしたが、2回とも push の直前に cloudflare が進んだ。1回目 fc5a3ecaa→10dad3352、2回目 10dad3352→045d9e58c）
+- issue: #101
+- 判断が必要なこと:
+  - マージをやり直すかどうか。やり直す指示では、045d9e58c 以降の取り込み・(1)〜(3) の確かめ・push までを続けて行う（下見では衝突なし。LVP-82 で生成スクリプトが変わったので比べは回し直す）。他の系列のマージが続く時間帯を避けるか、取り込み直しの回数の上限を決めてもらう必要がある
+- 未確認の項目:
+  - 本番での見え方（マージしていないため）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 10dad335）: https://github.com/retroeater/mj-logs/tree/main/guide/10dad335
+ガイド文書（この版を写した時点の最新、mj 9f56d33c）: https://github.com/retroeater/mj-logs/tree/main/guide/9f56d33c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
