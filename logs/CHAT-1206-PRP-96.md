@@ -51,16 +51,23 @@ CHAT-1206-PRP-95 で作った、pro/ に出身地を出す差分（個別ペー�
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。work/1206-prp-birthplace はリモートにあり、ローカルの HEAD と同じ（67a2068c5）。`git merge-base --is-ancestor origin/cloudflare HEAD` は偽（取り込みが要る）
 
+- 手順1: CHAT-1206-PRP-95 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1206-PRP-96」にした（`## 指示` 欄は無変更）。origin/cloudflare（23db9b7e7）を merge で取り込んだ（衝突なし。入ったのは docs/logs・docs/notes〈self-review.md・handover-archive-2026.md〉だけで、pro/ の生成・`assets/pro.js`・`style.css` の変更は無いので作り直しは不要）。`python3 -m unittest discover -s scripts/tests` OK、`node --test scripts/tests/js/*.test.js` 29 pass
+- 手順2: 起動中・待ちの Actions の実行が無いことを確かめ、再 fetch して祖先を確かめ、`git push origin work/1206-prp-birthplace:cloudflare`（23db9b7e7..2ece611dc、23:12 UTC）
+  - push 検知: 「ページの再生成」（run 47581182396）success・コミットなし（pro/ は PRP-95 で作業ブランチの上で作り直し済み〈73c782fac〉のため、変わったページは無い。pro/ 以外の差も無い）。「サイトマップの lastmod の同期」（run 47581182359）success・コミットなし。「公開対象の検査」（run 47581177928）success
+  - check-runs（2ece611dc）: Workers Builds: mj success（23:13:48Z）
+  - 本番（UA mj-internal、23:16 UTC）: `/pro/sho.shiratori.23/` に「東京出身」のチップ、`/pro/` に絞り込みの「出身」のカテゴリ（`data-facet="hometown"`）がある。ブラウザでの見え方は本番では確かめていない（PRP-95 の画面写真と同じ生成物）
+- 手順3: docs/decisions/pros.md に 2026-12-06（CHAT-1206-PRP-96）の節（マージの承認・Code が選んだ形を採ること・#3 の取り下げ）を足した
+
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1206-prp-birthplace
-- ログ: https://github.com/retroeater/mj/blob/work/1206-prp-birthplace/docs/logs/CHAT-1206-PRP-96.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-PRP-96.md
 - 比較URL: なし
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（本番で確かめた）
+- マージ: 済（cloudflare 2ece611dc。承認済み〈チャットで、2026-12-06 08:10〉）
 - issue: なし
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
