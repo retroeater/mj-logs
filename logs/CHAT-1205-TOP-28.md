@@ -55,6 +55,61 @@
 
 ## 経過
 
+### 着手前の確認（2026-12-05）
+
+- Chat-Ref の重複: `git log --all --grep=CHAT-1205-TOP-28` は0件。`work/1205-top` はローカル・リモートとも無く、origin/cloudflare（b202462d0）から作った
+- 指示欄の末尾は指示文の最後の行「不明な点があれば…この行が指示文の最後の行です。」と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #101: open。他セッションの着手中コメントなし（直近は TOP-27 の解除）。着手中コメントを付けた
+- 0章ゲート（未マージの work/ の重なり）は下の「手順1」
+
+### 手順1: 前提の確かめ
+
+| 前提 | 実物 | 扱い |
+|---|---|---|
+| `index.html` は生成物にし、出力先を top/ から変える（TOP-02 の決定） | docs/decisions/top.md「2026-11-03（CHAT-1103-TOP-02）」に一致。`generate_top_page.py` の定数に「切り替えの指示で〜にする」のコメント（`OUTPUT_DIR`・`ASSET_PREFIX`・`PAGE_URL`・`NOINDEX_TAG`・`BIRTHDAYS_URL`） | そのとおり変える |
+| 題「日本プロ麻雀連盟の選手と大会のデータ \| ryoei.pro」 | `TITLE` がこの値 | 変えない |
+| `_redirects` 先頭 `/  /index.html  200` | 1行目にある。top/ の区画は末尾（1226〜1228行目: `/top /top/ 301`・`/top/ /top/index.html 200`） | 先頭は消さない。top/ の2行を `/` への 301 に替える |
+| navbar・nav.js のロゴは `/` を指す | `navbar.js` の `navbar-brand` の href は `/index.html`（帯のロゴ `mj-nav-band-logo` も同じ値を写す）。`/index.html` は `html_handling: none` でファイルそのものを返すので新トップに着く | 変えない（`/` に直すのはこの指示の外。下の「判断が必要なこと」） |
+| navbar.js の白地のナビの判定 | `location.pathname.indexOf('/top/') === 0` で「トップ」（印なし） | `/`・`/index.html` に替える |
+| nav.js | パスで `/top/` を見る所は無い（askContext は前方一致の表で、`/` はどれにも当たらず横断） | 変えない。テストの例の `/top/` を `/` に替える |
+| 毎朝の運行 | `update-live-channel.yml` の `target_page` に `top_page`。書く対象は `regenerate.py` の `OUTPUT_OVERRIDES["top_page"] = "top/"` | `"index.html top/"` に替える |
+| `regenerate.py --changed` | `pages_for_changes()` は生成スクリプト・`<page>.js`・`scripts/lib/` で決める。出力先は見ない | 変えない |
+| サイトマップの lastmod | `sitemap-pages.xml` に `https://ryoei.pro/` が既にある。`update_sitemap_lastmod.py` の `path_for()` は `/` を `index.html` にする | 変えない。毎朝 index.html が変われば lastmod も進む（pro/ と同じ） |
+| canonical | 既定で出さない（new-page-checklist 段2、#113）。今の index.html にも無い | 出さない |
+| OGP | 今の index.html と top/ とも `img/ogp/site/index-white.png`（og:url は top/ が `/top/`） | og:url を `https://ryoei.pro/` にする |
+
+#### 消す部品の読み手
+
+| 部品 | 読み手（index.html のほか） | 扱い |
+|---|---|---|
+| `index.css` | なし（docs の記述だけ） | 消す |
+| `index.js` | なし | 消す |
+| `assets/vendor/aos/` | なし | 消す |
+| `assets/vendor/glightbox/` | なし | 消す |
+| `assets/vendor/purecounter/` | なし | 消す |
+| `assets/vendor/isotope-layout/` | なし | 消す |
+| `assets/vendor/typed.js/` | なし | 消す |
+| `assets/vendor/waypoints/` | なし | 消す |
+| `img/hero-bg.webp` | `index.css` だけ | 消す |
+| `assets/vendor/bootstrap/` | 全ページ | 残す |
+| `img/profile-img.webp`・`img/Mind_Games_KEY_VIS_4.3_RYOEI_PRIME_CLEAN_JAPANESE.webp` | r/（`r/index.html`・`r/world-data.json`・`generate_ryoei_pages.py`） | 残す |
+| `apple-touch-icon.png` | `_headers`・`check-assets.yml` の許可リスト（ブラウザが既定のパスで読む） | 残す |
+
+r/ は自分の部品（`assets/ryoei/`・`assets/vendor/three-0.169.0/`）を持ち、上の消すものを読んでいない。
+
+#### top/ 配下のデータの置き場所
+
+`top/birthdays.json` のまま（URL `/top/birthdays.json`）にする。生成スクリプトのコメントは「切り替えで `/birthdays.json` にする」だったが、次の理由で変える:
+
+- `_redirects` の `/top/` の行は完全一致で、`/top/birthdays.json` には当たらない（splat を使わない）
+- 最上位に新しい公開の項目（`birthdays.json`）を増やさない。`check-assets.yml` の許可リストに `top` は既にある
+- 切り替えの前後でデータの URL が変わらないので、キャッシュに残った古いページ・JS も読める
+
+#### 未マージの work/ ブランチの重なり
+
+`git branch -r --no-merged origin/cloudflare` の13本（自分の work/1205-top を含む）で、`scripts/generate_top_page.py`・`index.html`・`index.css`・`index.js`・`_redirects`・`llms.txt`・サイトマップ（`sitemap*.xml`・`update_sitemap_lastmod.py`）・`navbar.js`・`assets/nav.js`・`scripts/regenerate.py`・`assets/top.js`・`check-assets.yml` を変えているものは0本。RYO 系列の work/1204-ryo はマージ済み（未マージは work/1103-ryo5 だけで、上のファイルを変えていない）。
+
 ## 報告
 
 - 状態: 対応中

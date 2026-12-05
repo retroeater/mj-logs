@@ -70,6 +70,9 @@ CHAT-1205-PRP-79 の「判断が必要なこと」3件に平野さんが答え�
   面が無くリンクが消えた例: hiroki.aoshima.33（「すべての放送対局（2件）」だけ）
 - docs（be5aed48b）: `docs/notes/pro-pages.md`、`docs/decisions/pros.md` に節。前のログ CHAT-1205-PRP-79 の状態に「 / 続き: CHAT-1205-PRP-81」を足した
 - ed5af20f3 の `Workers Builds: mj` success
+- レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし（新しいテストは修正前のコードで落ちることも確かめた。生成物で面のあるページとリンクのあるページが109件で一致）。
+  軽微のうち、実況・解説の件数を3件で切らないことのテスト・古い docstring とテストのコメント・使わない戻り値の名前（`_count`→`_staffed`）を直した（d6a5c4302）。「最後の面の下に1つだけ」の条件はもう冗長だが害は無いので残した
+- d6a5c4302 の `Workers Builds: mj`・check success。テスト 2690 件 OK、Node は失敗なし
 
 ## 報告
 
