@@ -57,28 +57,54 @@ Chat-Ref: CHAT-1205-PRP-91
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じチャットの続き（指示文は別のセッションに貼る想定だったが、このセッションに貼られた。PRP-90 は完了済みで並行の作業は無い）。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。origin/work/1205-prp-rakuten は無い → `git checkout -b work/1205-prp-rakuten origin/cloudflare`（9c2d5be75）
+- 実物と前提の照合（9c2d5be75）: `REQUEST_INTERVAL_SECONDS = 1.3`・`BACKOFF_FACTOR = 2`・`MAX_RETRIES = 4` は 47〜50行、`interval *= BACKOFF_FACTOR` は 93行、呼び出しは 166行、書き出しはループの後で、前提のとおり。段は 131〜141行で `continue-on-error: true`、`timeout-minutes` 無し。前提のとおり
+- 楽天の公式の上限: 確かめられなかった。webservice.rakuten.co.jp はこのセッションのネットワークで遮られる（curl は `CONNECT tunnel failed, response 403`、取得用のサブエージェントも名前解決できず）。止まる条件は「公式が1秒1回以下と違う」で、違うという証拠は無いので止まらずに進め、元の間隔 1.3秒は変えていない（テスト `test_base_interval_is_not_lowered` で1秒以上を確かめる）
+- 直したこと（4c9eed5be）:
+  - `fetch_book()`: 取れたら次の間隔として `REQUEST_INTERVAL_SECONDS` を返す（延ばした間隔を次の本に持ち越さない）。429 のときは `min(interval * BACKOFF_FACTOR, MAX_INTERVAL_SECONDS)`
+  - `MAX_INTERVAL_SECONDS = 10`: 決めた値と理由。チャット側の案（10秒前後）のまま。1.3→2.6→5.2→10 で3回目に頭打ちになり、1冊の最悪は 1.3+2.6+5.2+10+10＝約29秒。`MAX_RETRIES`（4）は変えていない（5回目も 429 なら今までどおり止まる）
+  - 段の `timeout-minutes: 10`: 決めた値と理由。案のまま。実測の約3分（下）の3倍強で、429 が続いた時だけ当たる。ジョブの 30分より十分小さい。上限で途中までの分を書き出す形は取らなかった（書き出しは最後の1回のままにし、当たったら前の json のまま。足す分岐を増やさないため）
+  - テスト（scripts/tests/test_fetch_rakuten_books.py の FetchBookIntervalTest、4件）: 429→429→200 の待ちが [1.3, 2.6, 5.2] で次の間隔が 1.3 に戻る、429 が4回の待ちが [1.3, 2.6, 5.2, 10, 10]、元の間隔が1秒以上、429 が5回で `SystemExit`。`urlopen`・`time.sleep` を差し替えて通信も待ちも無し。直す前の fetch_rakuten_books.py で回すと3件が落ちる（FAIL 1・ERROR 2。止まる検査は前と同じ動きなので通る）
+- 文書（d2e2cbfa8・d71d844ae）: books-covers.md の「175冊でおよそ4分」を実測と上限に、github-actions.md の regenerate-page.yml の説明に段の上限を足し、同じ文書の「約14分加わるので30分に上げた」に直した後の値を添えた。regenerate-page.yml の段のコメント「175冊でおよそ4分」とジョブのコメント「約14分」を直した。pro-pages.md に所要の記述は無かった
+- **ca7ba625e は件名「end」でトレーラも無いコミットになった**（ジョブのコメント1行の直し。打ち間違えたコマンドで作った）。push 済みのため履歴は書き換えていない
+- 未マージの work/ ブランチとの重なり: 同じファイルは work/1103-ryo5 の docs/notes/github-actions.md だけ（33行付近。こちらは57・59行）。`git merge-tree` の衝突は docs/decisions/ryoei.md だけで、origin/cloudflare との間にも同じ衝突がある（この差分で増えたものではない）
+- 確かめ:
+  - `python3 -m unittest discover -s scripts/tests`: 2654 OK
+  - 起動前に進行中・待ちの Actions の実行が無いことを確かめた。この実行は「書籍」シートと各ページのシートを読み、楽天の API を呼ぶ。dry_run なのでコミット・push・帰り道の知らせの段は動かない
+  - regenerate-page.yml（work/1205-prp-rakuten 4c9eed5be、target_page all・dry_run・compare_ref `origin/cloudflare`）run 47528403400: success。ジョブ 14:04:02Z〜14:10:54Z（6分52秒）。「楽天の書影を取得」success 14:04:26Z〜14:07:17Z（**2分51秒**、上限10分に収まる）。「108件を照会します。」「書影あり 71冊 / 無し 37冊」、429 の行は **0**。「生成物の差を実行サマリに出す」の注釈は「compare: 差分なし」＝配信するページの差なし。「楽天の書影の取得失敗を報告」は skipped
+  - WKP-36 の約14分の回とこの回の違いは、429 が出たかどうかと見られる（今回は1回も出ていないので、直した間隔の戻しが効いたかは、この実行では確かめられていない。テストで確かめた）
+- 自己レビュー（新しい文脈のサブエージェント、2回）:
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目: `fetch_book` の返す間隔は実質いつも 1.3 になり、引数・戻り値の2つ目は冗長 | 意図どおり（変更行数を最小にし、呼び出し・テストの形を変えない） |
+| 1回目: 書き出しが一時ファイル経由でなく、書き出しの瞬間に段が打ち切られると壊れた json が残りうる | 見送り（差分の外の既存のコード。書き出しは最後の1回・数KBで、起きる見込みはほぼ無い） |
+| 1回目: 段の timeout の後の動きは記憶による（段だけ失敗し、`continue-on-error` で outcome failure・conclusion success、後の「取得失敗を報告」がジョブを失敗にする） | 未確認の項目に回した（タイムアウトを起こして確かめていない） |
+| 2回目: github-actions.md 59行に「約14分加わるので30分」が残る | 直した（d71d844ae） |
+| 2回目: books-covers.md の「週次の段の上限」は手動の all・dry_run でも効く | 直した（d71d844ae、「段の上限」に） |
+| 2回目: regenerate-page.yml 84行の「429 の待ち」がどの 429 か曖昧 | 見送り（2回目の後にワークフローを変えないため。次の行が Sheets API の 429 と書いている） |
+- マージ: 再 fetch して祖先を確かめ、`git push origin work/1205-prp-rakuten:cloudflare`（9c2d5be75..c5ddeedfb、14:14 UTC＝23:14 JST）。push 検知の Actions の実行は無し（「ページの再生成」の対象のパスを変えていない）。check-runs（c5ddeedfb）: Workers Builds: mj success（14:15:20Z）
 
 ## 報告
-- 状態: 作業中
+- 状態: 完了（12/7 03:00 JST の週次の前に cloudflare へ入れた）
 - ブランチ: work/1205-prp-rakuten
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp-rakuten/docs/logs/CHAT-1205-PRP-91.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-91.md
 - 比較URL: なし
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（承認済み〈チャットで、2026-12-05 22:54〉）。決めた値: 延ばす間隔の上限 10秒（1.3→2.6→5.2→10）・成功の後は 1.3秒に戻す・段の上限 10分。手動実行（run 47528403400）: 楽天の段 2分51秒・429 は0回・書影あり71冊/無し37冊、ジョブ全体 6分52秒、配信するページの差なし
 - issue: なし
-- 判断が必要なこと: なし
-- 未確認の項目: なし
-- エラー: なし
+- 判断が必要なこと: なし（楽天の公式の上限はこのセッションから読めず未確認。元の間隔は下げていない）
+- 未確認の項目: 楽天の公式の上限が今も「1秒1回以下」か（webservice.rakuten.co.jp がネットワークで遮られる）。段が上限の10分に当たったときの実際の動き。429 が出た回で間隔が戻ること（今回の実行では 429 が0回。テストでだけ確かめた）。12/7 の週次の結果
+- エラー: ca7ba625e を件名「end」・トレーラ無しで push した（打ち間違い。履歴は書き換えていない）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9c2d5be7）: https://github.com/retroeater/mj-logs/tree/main/guide/9c2d5be7
+ガイド文書（この版を写した時点の最新、mj c5ddeedf）: https://github.com/retroeater/mj-logs/tree/main/guide/c5ddeedf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md

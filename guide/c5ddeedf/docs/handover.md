@@ -68,10 +68,9 @@ GitHub Pages からの移行の相談に始まり、Cloudflare への移行の�
 
 ### データの流れ
 
-選手データや成績はすべて**Googleスプレッドシート**にある（生成スクリプトが読むブックは7つ。ほかに連盟員名簿のブック1つを `generate_jpml_pros.py`〈英字の姓名・所属、#536〉・`check_meibo.py`・`sync_birthday_calendar.py` が読む）。
+選手データや成績はすべて**Googleスプレッドシート**にある（生成スクリプトが読むブックは7つ。ほかに連盟員名簿のブック1つを houou/・pro/ ほかの生成〈`lib/meibo.py`。英字の姓名・所属、#536〉・`check_meibo.py`・`sync_birthday_calendar.py` が読む）。
 
 - ビルド時生成のページの仕組みは CLAUDE.md「データの流れ」。出力がディレクトリになるページの出力先の正は `scripts/regenerate.py` の `OUTPUT_OVERRIDES`
-- `jpml_pros`のYouTubeアイコンだけはYouTube Data APIから取る（#3。取得条件は `docs/notes/static-generation.md`「生成スクリプトの構成（lib/page.py）」）
 - `saikyo_pages`は生成する環境で選手写真の結果が揺らぐ。**本番はActionsの生成が正**（`docs/notes/saikyo-page-design.md`「7. 選手写真の更新」）
 
 **スプレッドシートを直しただけでは、ビルド時生成のページには反映されない。** 即時に反映したいときは
@@ -109,7 +108,7 @@ hook の判定は deny（実行させない）だけで、確認（ask）は出�
 - ラベルは3系統。コロンの後に半角空白が入る（例: `分野: 整理・保守`。正は`gh label list`）:
   `状況:`（対応中、保留、待ち。未着手はラベルなし）、
   `分野:`（SEO/AIO、パフォーマンス、自動化、セキュリティ、整理・保守、インフラ、UI/UX）、
-  `対象:`（ページ名。jpml_pros、index、全ページ など）
+  `対象:`（ページ名。pro、index、全ページ など）
 - 完了分もcloseした状態で残す（判断の経緯を後から追えるように）。エクスポートファイルは廃止（#210）
 - **新サイト全体の親 issue は #296（sub-issue の一覧も #296）。** #101 はトップページの作り直しに限る。新サイト送りの手順は #296 の本文
   「新サイト送りにするとき・やめるとき」
@@ -128,7 +127,7 @@ hook の判定は deny（実行させない）だけで、確認（ask）は出�
 
 - 構造化データ（#13）: 見えているパンくずと同じ並びの `BreadcrumbList`（title/・saikyo/・houou/ ほか4大会・動画の各話・live/）とトップの `WebSite` は現行サイトに前倒しした（2026-10-29、`lib/page.py` の `PageMeta.breadcrumb`）。選手の `Person` は pro/ の個別ページに入れた（#13 は pro/ の公開〈#641〉で閉じる。トップに `ItemList` は足さない）
 - 選手個別ページ（#219）: 新サイト送りを取り消し、現行サイトの pro/ で作った（2026-10-31。2026-12-05 に公開、#641）
-- 共有ボタン: pro/ の個別ページには置かない（2026-10-31。#82 は pro/ の公開〈2026-12-05〉で閉じた）。title/・wayhome/（帰り道）・saikyo/・live/ の共有は外した（saikyo/ の対局ごとの共有は #549、live/ は 2026-11-02 の作り直しで廃止）。どこからも使わなくなった共通の部品（#409。`scripts/lib/share.py`・`assets/share.js`・`style.css`）は #530 で消す（docs/decisions/site-review.md）。books/ は凍結中で旧実装のまま残す
+- 共有ボタン: pro/ の個別ページには置かない（2026-10-31。#82 は pro/ の公開〈2026-12-05〉で閉じた）。title/・wayhome/（帰り道）・saikyo/・live/ の共有は外した（saikyo/ の対局ごとの共有は #549、live/ は 2026-11-02 の作り直しで廃止）。どこからも使わなくなった共通の部品（#409。`scripts/lib/share.py`・`assets/share.js`・`style.css`）は 2026-12-05 に消した（#530）。books/ は凍結中で旧実装のまま残す
 - Astroへの移行（#20/#21）は新サイト構築時に判断。現行サイトの残作業はPythonで進める
 
 **新サイトの第一弾は index.html（#101）。** 他ページと構造が独立し依存が最も少ないため（Astro の試作対象も index.html に変え、#20 はクローズ）。

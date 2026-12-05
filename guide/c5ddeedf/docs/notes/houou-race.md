@@ -91,8 +91,9 @@
 
 - 告知（X の投稿・告知動画）の型は `docs/notes/page-announcement.md`。この節はこのページの動画の作り直しだけを書く
 - 確定版は初版のまま（houou-race-promo-v1.mp4。第43期前期 B1〈既定の表示〉の操作デモ・約24秒・1080×1920・30fps。曲調 b〈タイトル戦の告知と同じ曲〉、第3節からの早送りは3倍、最終結果の画面に出る「もう一度見る」の矢印は消さない）（平野さん、2026-10-07）。動画・連番・素材はコミットしない（動画は平野さんの端末に置く）
+- スクリプト（`scripts/promo_video/houou_race/`）は消した（#135 の棚卸し、2026-12-05）。戻すときは 0ce109344 から。以下は消す前の作り方
 - 作り直しは `bash scripts/promo_video/houou_race/setup.sh <作業フォルダ>` → `bash scripts/promo_video/houou_race/build.sh <作業フォルダ> b`。出力は `<作業フォルダ>/houou-race-promo-b.mp4`（無音は `houou-race-promo.mp4`）。作業フォルダはリポジトリの外。`REUSE_CAPTURE=1` で撮影を飛ばして描画から、`REUSE_VIDEO=1` で音だけ重ね直す
 - 環境・日本語フォントの設定（`fonts.conf`）・音楽（`music.py`）は `scripts/promo_video/title/` のものを借りる（title/ は変えない）。曲は曲調 b（軽快・120 BPM）を、デモの始まり（2.5秒）と締めの画面の始まりに合わせて合成する
 - 撮り方（`capture.mjs`）: 本番を iPhone 13 の幅（390×664、3倍）で開き、ページの時計を撮る側で1フレームずつ進める。JS は Playwright の clock（`pauseAt` で止める）。clock は `performance.now()` を止めないので、撮る側で `Date` から作り直して rAF にも渡す（しないと撮るのに時間がかかる分だけ再生が速くなる）。行の入れ替えと帯の CSS transition は Web Animations API で止めて同じ時刻に合わせる。▶ を押したときの smooth のスクロールは撮る側で受け取って同じ時計で動かす。第1節・第2節は実際の速さ、第3節から終わりまでは3倍で撮る。ページのコードは変えない
 - 字幕の文言と時刻は `compose.py` の `CAPTIONS`（場面は `capture.mjs` の `mark()`）。「第23期〜第43期の全リーグ」は期が進んだら直す。締めの画面は `img/ogp.png`（白地）を白地に置き、字だけが1秒で現れる
-- 撮る側の時計の進め方（clock・performance.now・getAnimations）を title/ と共通の `scripts/promo_video/lib/` へまとめるかは、次に告知動画を作る時に考える（今は houou_race の `capture.mjs` の中だけ）
+- 撮る側の時計の進め方（clock・performance.now・getAnimations）を title/ と共通の `scripts/promo_video/lib/` へまとめるかは、次に告知動画を作る時に考える（houou_race の `capture.mjs` は消した。戻すときは 0ce109344 から）
