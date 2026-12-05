@@ -58,27 +58,31 @@ CHAT-1205-PRP-92 で、絞り込みなしのときに今の絞り込みの1行�
 - テスト: `python3 -m unittest discover -s scripts/tests` OK、`node --test scripts/tests/js/*.test.js` 29 pass。regenerate-page.yml の dry_run（pro_pages、compare_ref origin/cloudflare、run 47534012849）success・「compare: 差分なし」（CSS だけの変更で生成物は変わらない）
 - 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。細かい指摘1つ: 0人の文（`#pro_none`・`#pro_fav_empty`、margin 8px）と表の間も相殺で 8px → 10px になり、コメントに挙げた3つの要素に入っていない（動きは目的どおり）→ 触らない
 
+- origin/cloudflare の取り込み: マージの直前に別のセッションの work/1205-top-nav（CHAT-1205-TOP-30・31。共通ナビの帯の幅、style.css・navbar.js ほか）と TOP-31 のログが入ったため、2回 merge で取り込んだ（9051d1a9d・38398ae51。衝突なし。取り込んだ style.css の変更はナビの帯の変数と `.mj-race` の max-width で、`.mj-pro-table`・`.mj-pro-filter` は無変更）。取り込んだ後もテスト OK、16通りのすき間の計測は同じ値
+- マージ: 起動中・待ちの Actions の実行が無いことを確かめ、再 fetch して祖先を確かめ、`git push origin work/1205-prp-gap:cloudflare`（3ecfb9a44..38398ae51、15:07 UTC）。check-runs（38398ae51）: Workers Builds: mj success（15:09:15Z）。push 検知の「ページの再生成」は動いていない（生成スクリプトの変更なし）
+- 本番（UA mj-internal、15:10 UTC ごろ）: `style.css` の `.mj-pro-table` に `margin-top: 10px`、`.mj-pro-filter` が `margin: 4px 0 0`。`/pro/` 200、`class="mj-pro-table"` あり（HTML は今回変えていない）。ブラウザでの本番の見え方は確かめていない（手元の画面写真は同じ CSS）
+
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1205-prp-gap
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp-gap/docs/logs/CHAT-1205-PRP-93.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-93.md
 - 比較URL: なし
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（cloudflare 38398ae51。承認済み〈条件つき〉、止まる条件に当たらず）
 - issue: なし
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: ブラウザでの本番の見え方（本番の CSS・HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3ecfb9a4）: https://github.com/retroeater/mj-logs/tree/main/guide/3ecfb9a4
+ガイド文書（この版を写した時点の最新、mj 2a4ba750）: https://github.com/retroeater/mj-logs/tree/main/guide/2a4ba750
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3ecfb9a4.md

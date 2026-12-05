@@ -21,7 +21,7 @@
 - 公開（#413、2026-09-28）: noindex を外し、`sitemap.xml` から `sitemap-title.xml` を参照する。navbar の「連盟 > タイトル」は `/title/` へ差し替えた（項目名は 2026-10-01 に「タイトル戦」へ改めた。入口の見出し・パンくず・og:title と揃える）。`llms.txt` に入口を載せた
   - canonical を出す（サイトの既定〈#113、出さない〉の例外。`saikyo/` と同じ形）。入口・大会ページ・期ページとも、スラッシュ付きの正規の URL（`https://ryoei.pro/title/`・`/title/<slug>/`・`/title/<slug>/<期>.html`）で、og:url と同じ値（`page_meta()`）
   - 旧表 `jpml_titles.html` は廃止し、`_redirects` で `/title/` へ 301（#441）。`?name=<選手名>` はそのまま付き、`assets/title.js` が `q` の無いときの検索の初期値に使う。
-    旧 `jpml_pros.html` の「決勝進出」は `generate_title_pages.final_counts()`（title/ に載る決勝の回数）で数え、`/title/?q=<名前>` へリンクしていた（2026-12-05 に退役、#645）
+    旧 `jpml_pros.html` の「決勝進出」は `generate_title_pages.final_counts()`（title/ に載る決勝の回数）で数え、`/title/?q=<名前>` へリンクしていた（2026-12-05 に退役、#645。関数も同日に消した）
   - `/title/<slug>`（末尾スラッシュなし）は `/title/<slug>/` へ 301（#455。下の「URL の解決」）
 - OGP（#232、2026-10-01）: 決定の経緯は `docs/decisions/title.md`（grill Q1〜Q16 と DUP-07〜DUP-11）
   - og:image: 入口・大会ページ・期ページとも `img/ogp/title/index-white.png`（白地・黒字の「タイトル戦」と、その下に小さく「ryoei.pro」。大会ごとの画像は作らない、2026-10-16、#581）。

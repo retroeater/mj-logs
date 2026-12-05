@@ -294,7 +294,7 @@ handover.md 5章から移した。ページの一覧は下の「ページの一�
 - `wayhome/`のエピソード個別ページは`?name=`等のURL変種を持たないため、#113（canonicalなしの判断）の理由が当てはまらない例外として`<link rel="canonical">`を持つ（39ページ）。他27ページはcanonical無しのまま
 - `lib/page.py`はh1直後・`#searchBoxes`手前にページ固有のHTMLを差し込む`content_before`スロット（#102第1段で追加）を持つが、現在どのページも使っていない。ページ固有HTMLをh1直後に差し込む汎用スロットとして残している
 - 在籍者の英字の姓名・所属は「プロ」シート（C・D・E列）ではなく連盟員名簿のブック（`lib/meibo.py`。英字の姓名は「【2】値貼付」タブの「登録名英字姓」「登録名英字名」、所属は「公開」タブ）から登録名で引く。在籍者が名簿のどちらかのタブにいない・名簿の人数が1,000〜1,300を外れるときは生成を止める（#536 の段2）
-- 最新の期のリーグの Ampai の URL は「R_タイトル戦_マスタ」の「Ampai」シート（`lib/ampai.py`、`live.SPREADSHEET_ID`、#624）から引く。最新の期の行がブックに1行も無いときは `check-meibo.yml` の毎朝の実行（run-daily、`scripts/check_ampai.py`）が issue「Ampai の URL が無い期」に書く（#548）。「リーグ」タブ（同じブック）は1行が タイトル戦・リーグ名・リーグID で、見出しで読む（`pro_stats.league_maps()`）。`generate_ouka_leagues.py` の選手候補は「桜花」タブに1行でもある在籍者
+- 最新の期のリーグの Ampai の URL は「R_タイトル戦_マスタ」の「Ampai」シート（`lib/ampai.py`、`live.SPREADSHEET_ID`、#624）から引く。最新の期の行がブックに1行も無いときは `check-meibo.yml` の毎朝の実行（run-daily、`scripts/check_ampai.py`）が issue「Ampai の URL が無い期」に書く（#548。点検が読むのは集計元の「鳳凰」「桜花」の期だけ、`lib/pro_stats.py`）。`generate_ouka_leagues.py` の選手候補は「桜花」タブに1行でもある在籍者
 - X・note・YouTube の ID と画像の URL は「プロ」「連盟プロ以外」の列ではなく SNS ブックから `lib/sns.py` で引く（2026-10-11、#514、`docs/notes/sns-book.md`）。SNS ブックの YouTube の画像は YouTube Data API（channels.list）から取った `data/youtube_channels.json` を `update_sns_book.py` が読む（#3。キーは Actions secret `YOUTUBE_API_KEY`、`fetch-youtube.yml`）
 - 旧 `jpml_pros.html`（独自の `generate_jpml_pros.py`。鳳凰戦の列・成績の8項目〈`lib/pro_stats.py` が集計〉・YouTube アイコン）は 2026-12-05 に退役し pro/ へ 301 で移した（#645。`workers/pros-redirect/`）
 - `wayhome_episodes`だけは出力が単一ページではなく`wayhome/`配下39枚になる（#162）
@@ -425,7 +425,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 ### style.css の共通クラス
 
-型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-2col`/`.mj-table-3col`（画像列固定幅＋残り列の折り返し）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）、`.mj-pager`（ページ送りUI）、`.mj-left`（列ごとの左寄せ）。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
+型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-2col`（画像列固定幅＋残り列の折り返し。3列の `.mj-table-3col` は使うページが無くなり 2026-12-05 に消した）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）、`.mj-pager`（ページ送りUI）、`.mj-left`（列ごとの左寄せ）。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
 
 ### navbar.js と検索欄
 
