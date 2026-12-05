@@ -87,6 +87,27 @@ CHAT-1205-WKP-36 の報告で、regenerate-page.yml の dry_run・all・compare_
 - docs/notes/github-actions.md: 21行目の上限の記述（30 分、上げた日と理由）、57行目の読む列（ISBN13 と「表示」、N の行は照会しない）
 - docs/decisions/automation.md に決定を記録した
 - テスト: Python 2690件 OK、node の共通の部品 54件・Worker 311件すべて pass
+- コミット: 4acc18bbe（上限・文書）、0ba4c6db1（自己レビューの指摘でコメントと文書を合わせた。動きは変えない）
+
+### 3. 確かめ（手動実行）
+
+- 選んだページ: `resource_efficiency`。WKP-36 の all の実行のログで、このページはシートの呼び出しが合計3回（spreadsheets.get 1・values.get 2）でキャッシュ0回（ほかのページの読みに頼らず単独でも3回）と、読む量が少ない。シートを読まないページはローカルで探せなかった（`ask_data_schedule` も鍵が無いと止まり、シートを読む）
+- 起動の前に動いている・待っている実行が無いことを見た。dry_run で target_page が all でないので、楽天の取得・帰り道の段・コミット・push は動かない（シートは読むだけ、書かない）
+- run https://github.com/retroeater/mj/actions/runs/47490172340 （work/1205-wkp 6140d7294、dry_run=true・target_page=resource_efficiency）: success（06:40:51Z〜06:41:25Z、34秒）。動いた段は チェックアウト・Python・依存・「対象ページを再生成」・「生成物の差を実行サマリに出す」で、すべて success
+- 0ba4c6db1 の push の check-assets https://github.com/retroeater/mj/actions/runs/47490439487 : success
+
+### 4. 自己レビュー（新しい文脈のサブエージェント、1回）
+
+4acc18bbe の差分。要修正1件・提案3件。サブエージェントは呼ぶ側の5つのジョブ（どれも `uses:` で上限を持たない）、concurrency（`regenerate-page-<ref>`、順番待ちは上限に数えない）、起動の時刻（週次 月曜 03:00・毎朝 04:00）を見て、30分は妥当（週次の all は約20分の見込み）とした。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: docs/notes/github-actions.md の「regenerate-page.yml」節（59行目）に `timeout-minutes: 20` が残っていた（1の調べで見落とした） | 直した（0ba4c6db1） |
+| yml の既存のコメント「単独の all は 5〜6 分…」と足したコメントがつながらない | 直した（0ba4c6db1。生成だけの all と楽天の取得が動く all を1つの説明にまとめ、経緯の「20分から上げた」は落とした） |
+| 範囲外: `fetch_rakuten_books.py` は 429 で間隔を2倍にし、それを次の本へ引き継ぐので、取得の時間に上限が無い（間隔が 20.8 秒まで伸びると108冊で約37分）。ジョブの上限で切れると週の all がまるごと落ち、楽天の段の `continue-on-error` が生きない。楽天の段に段ごとの上限を付けるか、間隔に上限を設ける案。段のコメント「175冊でおよそ4分」も実測と食い違ったまま | 見送り（決定で原因は PRP の系列が調べる。「判断が必要なこと」に伝言の材料として書いた） |
+| github-actions.md 21行目（一覧の表）に経緯を積み上げず、理由は節の側にだけ書く | 直した（0ba4c6db1。表は「30 分で打ち切る（`timeout-minutes`、#298）」） |
+
+- 直したのはコメントと文書だけで、2回目のレビューは行っていない
 
 ## 報告
 
@@ -104,12 +125,12 @@ CHAT-1205-WKP-36 の報告で、regenerate-page.yml の dry_run・all・compare_
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 437d652f）: https://github.com/retroeater/mj-logs/tree/main/guide/437d652f
+ガイド文書（この版を写した時点の最新、mj c1051093）: https://github.com/retroeater/mj-logs/tree/main/guide/c1051093
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1051093/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
