@@ -68,29 +68,70 @@ TOP-28 で作った新トップの公開（`index.html` への切り替え）は
 - 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
 - TOP-28 のログの状態は「判断待ち」。末尾に ` / 続き: CHAT-1205-TOP-29` を足した
 - work/1205-top: リモートにあり（2eedfdbcb、ローカルと同じ）、cloudflare にマージされていない
+- #101: 他セッションの着手中コメントなし（直近は TOP-28 の判断待ち）。着手中コメントを付けた
+
+### 手順1: canonical（b2b01bfb7）
+
+- 前提の確かめ: `scripts/lib/page.py` の `PageMeta.canonical`（既定 `None`）を `_render_canonical()` が `<link rel="canonical">` にする。前提どおり
+- 新トップはクエリを読まない: `assets/top.js`・`assets/top_ask.js`・`assets/nav.js`・`navbar.js` に `location.search`・`location.hash`・`URLSearchParams` は0件（`location` は `origin` と `pathname` だけ）。docs/notes/cloudflare.md の canonical の基準で「自分自身を付ける」側
+- `generate_top_page.py` の `render()` に `canonical=PAGE_URL`（`https://ryoei.pro/`、og:url と同じ）
+- 検査: `test_panel_order_and_head` に canonical が1件だけあることを足した。修正前のコード（07f1bff7a の worktree に新しい検査だけ写す）では FAIL、修正後は全 2690 件 OK
+- `index.html` は鍵が無くローカルで生成できないので、`render()` の `<head>` に合わせて canonical の1行を足した（差は `+<link rel="canonical" href="https://ryoei.pro/">` の1行だけ。足した後 `<head>` は一致）
+- `docs/notes/top-page.md`（配信の行・切り替えの節）と `docs/decisions/top.md`（指示の決定）を直した
+- `docs/notes/redirects.md` の `/top`・`/top/` の「入れた日」: 指示は「公開の日（未定）」の形だが、`scripts/tests/test_fetch_redirect_counts.py` の `test_real_inventory_added_dates_are_dates` が先頭の日付を求めて FAIL した。規則（検査）の側を優先し、`2026-12-05（仮。公開の日〈未定〉に、公開のマージの指示でその日付に直す…）` の形にした（下の「判断が必要なこと」）
+
+### 手順2: cloudflare の取り込みと確かめ
+
+- origin/cloudflare（c10510937、19コミット先）を merge（3d4a0800d）。`git merge-tree` で衝突なし。`docs/notes/pro-pages.md` は自動の取り込み（別の箇所）
+- テスト: 2690 件 OK
+- 未マージの work/ ブランチで `scripts/generate_top_page.py`・`index.html`・`_redirects`・`llms.txt`・サイトマップの生成・`scripts/lib/page.py` を変えているもの: 0本
+- 起動前に実行中・待機中の run: 無し
+- `regenerate-page.yml`（作業ブランチ、dry_run・all）:
+  - run 47490613036（compare_ref＝origin/cloudflare c10510937）: 成功、「compare: 差分なし」
+  - run 47490621835（compare_ref＝作業ブランチ自身 3d4a0800d、同じコードどうし）: 成功、「compare: 差分なし」
+  - 楽天の書影による差は、どちらの比べにも出なかった。手で足した `index.html` の canonical の行も、生成し直した結果と一致した（違えば比べに `index.html` が出る）
+- その後 origin/cloudflare が 65eac8235 に進んだ（ほかのセッションのログと `regenerate-page.yml` のタイムアウトを30分にする変更。生成スクリプトは変えていない）ので取り込んだ（f733e93b0）。テスト 2690 件 OK。生成に関わる変更が無いので比べは回し直していない
+
+### 手順3: 自己レビュー・プレビュー
+
+自己レビュー（新しい文脈のサブエージェント、b2b01bfb7 の差分）: 要修正0件、提案2件
+
+| 指摘 | 扱い |
+|---|---|
+| docs/notes/cloudflare.md の canonical の基準で「付けないページ: トップ階層」が新トップと紛らわしく、付けているページにトップが無い | 直した（「トップ階層の旧ページ」にし、付けているページにサイトのトップを足した、f7117baaa） |
+| docs/notes/redirects.md の仮の日付の間、「最後の棚卸し」の初回もその日を起点にしている | 直した（公開のマージで初回も直すと注記、f7117baaa） |
+
+プレビュー（ブランチ名の別名 URL、3d4a0800d のビルド。f7117baaa 以降は docs のみ）: `curl`（UA に mj-internal）で `/` のソースの8行目に `<link rel="canonical" href="https://ryoei.pro/">`、14行目に og:url `https://ryoei.pro/`、`name="robots"` は無し。`/top`・`/top/` は 301 → `/`、`/top/birthdays.json` 200。見た目は変えていないので画面は撮り直していない
+
+#### cloudflare との差分（`git diff --name-only origin/cloudflare...HEAD`）
+
+TOP-28 の一覧（TOP-28 のログ「cloudflare との差分」）に、この指示の変更（`scripts/generate_top_page.py`・`scripts/tests/test_top_page.py`・`index.html` の canonical、docs/notes の top-page・redirects・cloudflare、`docs/decisions/top.md`）とログ（`docs/logs/CHAT-1205-TOP-28.md`・同 `CHAT-1205-TOP-28/` の画面・`docs/logs/CHAT-1205-TOP-29.md`）を足したもの。生成物は `index.html`・`top/index.html`（削除）・`data/rakuten_books.json`（TOP-28 の生成し直しでの楽天の書影の取り直し）だけ
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1205-top
 - ログ: https://github.com/retroeater/mj/blob/work/1205-top/docs/logs/CHAT-1205-TOP-29.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-top
-- 確認用URL:
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。`/` のソースに `<link rel="canonical" href="https://ryoei.pro/">`
+- マージ: 未（公開の日のマージの指示を待つ）
 - issue: #101
 - 判断が必要なこと:
+  - 公開の日のマージ（公開の日は平野さんが決める。その指示で cloudflare を取り込み直して確かめ直す）
+  - `docs/notes/redirects.md` の `/top`・`/top/` の「入れた日」は、検査（`test_fetch_redirect_counts.py`）が先頭の日付を求めるため「公開の日（未定）」だけにできず、仮の `2026-12-05` に注記を付けた。公開のマージの指示で、その日付と「最後の棚卸し」の初回を直す
 - 未確認の項目:
-- エラー:
+  - 本番での見え方（マージ前のため）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 437d652f）: https://github.com/retroeater/mj-logs/tree/main/guide/437d652f
+ガイド文書（この版を写した時点の最新、mj cff709f4）: https://github.com/retroeater/mj-logs/tree/main/guide/cff709f4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cff709f4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
