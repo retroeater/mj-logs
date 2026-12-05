@@ -65,28 +65,86 @@ LVP 系列のこのチャット（2026-12-03〜06。#695 の live/ 側、live/ �
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 無し（`git log --all --grep='CHAT-1206-LVP-81'`）。LVP は既存のチャットの81番
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1206-lvp はローカルにあり origin/cloudflare の祖先（LVP-80 でマージ済み。リモートも 0afac11195 で cloudflare の祖先）。`git checkout work/1206-lvp` のうえ `git merge --ff-only origin/cloudflare`（4c18796511）
+- 0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- issue の state（REST、2026-12-05 22:4x UTC）: #695・#705・#236・#354 とも open
+- 未マージの work/ ブランチで docs/notes/self-review.md・docs/decisions/operations.md・docs/notes/handover-archive-2026.md を変えているもの: 無し
+- 約束の記号・節: (q)・(r)（2303〜2304 行）、(v)・(w)、(ao)、(ap)、(au)、(aw)・(ax)・(ay)、CHAT-1204-TRP-10 の節の (a)、CHAT-1205-WKP-30 の節の (a)・(b)、CHAT-1203-PRP-51 の節（「推奨の根拠にした事実は、問いの前に確かめる」はその節と TRP-10 の節が引く）がすべて docs/decisions/operations.md にある。(ap) と (aw) の preferences の部分は CHAT-1201-LVP-74 の節で約束から外し、プロジェクトの指示の1文に移している（止まる条件には当たらないので、指示文の記号のまま書き、この点を節に1行添えた）
+
+### 手順1: 決まりの直し（知見1）
+
+- docs/notes/self-review.md の残り容量: 上限なし（check-assets.yml の大きさの検査は CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md の4つだけ。今は 4,166 バイト）
+- 同じ趣旨の規則がほかの文書にあるか: `grep` で「生成物を作り直してコミットした後」「テストの全件」を docs/notes/・CLAUDE.md に探して無し
+- 直した行（83aef2d006）: 「生成物の JSON の形を変えたときは、読む側…を直したか」を、生成物の形（JSON、HTML の文言・形）・読む側に生成済みのファイルを読む `scripts/tests/` のテストを含める・変える前の文言で `git grep`・テストの全件は生成物を作り直してコミットした後に流す（前に流した結果を「全体 OK」と報告しない）に広げた。事例は docs/notes/handover-archive-2026.md に新しい節「self-review.md の読む側とテストを流す順の事例（2026-12-06 の申送り〈LVP〉、CHAT-1206-LVP-81）」
+- push でテストを流すワークフロー: ある。`check-assets.yml`（`work/**` への push。docs/ だけの push では走らない）の「Python のテスト」が `python3 -m unittest discover -s scripts/tests` を流す（ほかに unittest を流すのは update-live-channel.yml・fetch-gsc.yml・sync-dojo-calendar.yml で、push の契機ではない）
+- work/1203-lvp の LVP-75 の push（0dfb90783〜36ddc2861）の run:
+
+| コミット | 内容 | check-assets.yml の run | Python のテスト |
+|---|---|---|---|
+| abd378143（48dd35cf6 と一緒の push） | feat と LVP-75 のログ | 47035169458 | success |
+| 8b7eba6c7 | docs | 47035227079 | success |
+| ffff6edbc（d88d1d538 と一緒の push） | テストと docs | 47035606535 | success |
+| fa8dba1cf | bot の再生成（live/） | 無し（GITHUB_TOKEN の push はワークフローを起動しない）。check-run は `Workers Builds: mj` success だけ | 走っていない |
+| 36ddc2861 | docs だけ（ログ） | 無し（docs/ だけの push は対象外） | 走っていない |
+
+  push のテストはどれも再生成の前のコミットで、生成済みの `live/index.html` を読む `AfterPublishTest.test_top_rows_in_shown_date_order` が落ちる版（fa8dba1cf）では流れていない。ワークフローは足していない・変えていない
+
+### 手順2: 360px の確かめと #695（知見2）
+
+- 方法: Playwright の Chromium（headless）、viewport 360×800、deviceScaleFactor 1、UA に mj-internal。本番（https://ryoei.pro）を `?v=lvp81-<時刻>` 付きで開き、行（href・題・日付）、日付の文字の行数、行・カードの中の要素のはみ出し、`document.documentElement.scrollWidth` を出し、スクリーンショットを見た（scratchpad。ログには載せない）
+- 開いたページ: live/ のトップ `?q=加護優愛`（18行）・`?player=夏目一花`（10行）、`live/ourai/12/f.html` の「他の対局」（元氏なづは・李佳・藤根梨沙・夏目一花の14枚）、pro/ の `pro/yua.kago.38/`（加護優愛）・`pro/ichika.natsume.38/`（夏目一花）。加護優愛は ourai/12/f に出ないので、「他の対局」と突き合わせる選手は夏目一花にした。年をまたぐ日付の見本に `pro/akio.hanaoka.16/` と `live/gpmax/10/b16-a.html` も開いた
+- 横スクロール: どのページも無し（scrollWidth: トップ 360・f.html 345・pro/ 360）。行・カードからのはみ出し: 0件
+- 順と日付: 3か所とも最後の動画の日付の新しい順で、同じ対局は同じ表記。夏目一花はトップ（`?player=`）・「他の対局」（元のページ f を除く）・pro/ の先頭3件が ourai/12/b8-b「2026年8月29日〜12月5日」→ jwrc-r/8/b16-b「2026年12月3日 メンバー限定」→ ourai/12/b16-c「2026年8月22日〜11月28日」で一致。加護優愛は pro/ の3件（ourai/12/b8-a・b16-a・b16）がトップの `?q=` の先頭3件と一致
+- 折り返し:
+  - 年をまたぐ「最初〜最後」の日付が、live/ のトップの行で日付の途中で折り返す（夏目一花の ourai/8/b8-b「2024年10月17日〜2025年1｜月14日」）。生成物で数えると、トップの行 969 のうち 30 行が年をまたぐ
+  - pro/ の「放送対局」の欄は1行で切る（`white-space: nowrap`・`text-overflow: ellipsis`）ので、年をまたぐ日付は末尾が「…」になる（花岡章生の第49期王位戦 準決勝「2024年11月30日〜2025年…」）。年をまたぐ行がある pro/ の個別ページは 37
+  - 「他の対局」のカード（live/gpmax/10/b16-a.html の「2024年3月20日〜2026年3月31日」）は折り返さない（高さ 26px、行の高さ 18px、`scrollWidth` = `clientWidth`）
+  - 「メンバー限定」の札は、live/ のトップの行と pro/ の欄では日付の次の行に下がる（日付の文字は1行）。「他の対局」のカードでは同じ行
+- 判断: 年をまたぐ日付の折り返しと切れがあるので #695 は閉じず、結果をコメントした（https://github.com/retroeater/mj/issues/695#issuecomment-7447092863 ）。直していない
+
+### 手順3: issue（知見3・4）
+
+- #705 にコメントした（`?staff=` の仕組みと、候補を選んだときの動きの案に使えること。本文・状態・ラベルは変えていない）: https://github.com/retroeater/mj/issues/705#issuecomment-7447090440
+- 同じ論点の issue の検索（open・closed、「日付の書き方」「更新 日付 live」「日付 表記」「最初〜最後」「日付の幅」「更新の日付」）: #695 だけが近い。#695 は live/ のトップ・「他の対局」・pro/ の3か所の並びと日付を決めた issue で、期・タイトル戦のページの行と段のカードは扱っていないので、同じ論点ではないと判断して起票した
+- 起票: #714「live/ の日付の書き方（最初〜最後・〜更新・段のカード）をそろえるか検討する」。本文に今の形の3種類と場所（`date_span_label()`・`build_page_row()`・`build_title()`・`page_tile()`）、#695 との関係（360px の折り返しも）、この Chat-Ref。期日なし
+
+### 手順4: 記録
+
+- docs/decisions/operations.md に「2026-12-06（CHAT-1206-LVP-81）」の節を足した（adad5254a0）。形は前回の LVP の節（CHAT-1201-LVP-73）と直前の節（CHAT-1205-PRP-83）にそろえた。#695 が open のまま残る点を「残る issue」に足した
+
+
+
+### マージ
+
+- docs だけ（self-review.md・handover-archive-2026.md・operations.md・このログ）を cloudflare へ。push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめた。範囲は `4c18796511..1350e2f420`
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1206-lvp
-- ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-81.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-LVP-81.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #695・#705
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: なし（docs と issue だけ。360px の確かめは本番で行った）
+- マージ: 済（1350e2f420）
+- issue: #695（360px の結果をコメント、閉じていない）・#705（コメント）・#714（起票）
+- 判断が必要なこと:
+  - #695 を閉じるか: 360px で、年をまたぐ「最初〜最後」の日付が live/ のトップの行では日付の途中で折り返し（30行）、pro/ の「放送対局」の欄では末尾が「…」で切れる（37ページ）。横スクロール・はみ出しは無く、順と日付は3か所で同じ。このままで閉じるか、直す（年をまたぐときの書き方・折り返しの位置・pro/ の欄を2行にするなど）かを決める。「メンバー限定」の札がトップの行と pro/ の欄で次の行に下がる点もあわせて見る
+- 未確認の項目: なし（3か所とも 360px で見た。375px は見ていない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4c187965）: https://github.com/retroeater/mj-logs/tree/main/guide/4c187965
+ガイド文書（この版を写した時点の最新、mj 23db9b7e）: https://github.com/retroeater/mj-logs/tree/main/guide/23db9b7e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
