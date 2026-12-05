@@ -120,18 +120,32 @@ Chat-Ref: CHAT-1204-TOP-26
 
 要修正は2回とも無い
 
+### マージの条件の確かめ（2026-12-05 03時台 UTC）
+
+- origin/cloudflare（5001d2a10）の取り込み: 着手後に進んでいないので不要。`git merge-base --is-ancestor origin/cloudflare HEAD` は真
+- 起動前に、実行中・待機中のワークフローが0件であることを見た。`regenerate-page.yml` はシートを読む鍵（`SHEETS_READER_SA_KEY`）だけを使う。手動の all では楽天ブックスの API から書影を取り直す（下）
+- (1) `python3 -m unittest discover -s scripts/tests`: OK。`TopAskJsTest` に「頭文字のカードがすぐ出る」（`test_cards_show_before_the_index_arrives`）・「索引が届いたら写真に替わる」（`test_photos_replace_initials_when_the_index_arrives`）・古い回・`photoSwaps`・`showCards()` の配線の検査がある → 満たす
+- (2) `git diff --name-only origin/cloudflare...HEAD`: `assets/top_ask.js`・`scripts/tests/test_top_page.py`・`docs/notes/ask-worker.md`・`docs/decisions/top.md`・`docs/logs/CHAT-1204-TOP-26.md` → 満たす
+- (4) 上の「画面の確かめ」のとおり → 満たす
+- (3) **満たさない**: dry_run・all・compare_ref=5001d2a10（run 47473409861、d38647e4a、成功）の注釈が「compare: 差分あり 3 件」: `data/rakuten_books.json`（21行）・`pro/hiroe.sugawara.28/index.html`（2行）・`pro/kenji.katsumata.17/index.html`（2行）
+  - コードの違いによるものではない: 同じ dry_run を compare_ref=d38647e4a（作業ブランチの HEAD そのもの、同じコード）で動かしても（run 47474134553、成功）、同じ3件・同じ行数が出た。この指示の差分は `assets/top_ask.js`（ページの JS。生成スクリプトは読まない）と検査・docs だけ
+  - 原因の見立て: `regenerate-page.yml` の「楽天の書影を取得」（2026-12-03 の決定、CHAT-1203-PRP-49 で手動の all・dry_run でも動く）が、作業ブランチの checkout の `data/rakuten_books.json` を楽天ブックスの API から取り直す。比べる側（compare_ref の worktree）はコミットされた `data/rakuten_books.json` のまま生成するので、`data/rakuten_books.json` と、書籍の面に書影を出す pro/ の個別ページが、同じコードでも違って出る。2026-11-30 の TOP-24 の同じ比べでは「差分なし」だった（楽天の取り直しが dry_run で動く前）
+  - 指示の条件 (3) は「中身の違う生成物が無い」で、除外の定めが無いので、マージせずに止めた
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1204-top
 - ログ: https://github.com/retroeater/mj/blob/work/1204-top/docs/logs/CHAT-1204-TOP-26.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-top
-- 確認用URL:
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。確認したページは houou/ の AI 検索（ローカルの画面で確かめた。プレビューでは問いを送っていない）。この版で見える印: AI 検索の答えの選手のカードが、写真より先に頭文字の丸で出る
+- マージ: 未（条件 (3) を満たさないため）
 - issue: #101
 - 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+  - 条件 (3) の dry_run の比べで、`data/rakuten_books.json`・`pro/hiroe.sugawara.28/index.html`・`pro/kenji.katsumata.17/index.html` の3件が違って出た。同じコードどうしの比べでも同じ3件が出るので、この変更によるものではない（楽天の書影の取り直しが比べる側に入らないため。`## 経過`「マージの条件の確かめ」）。この3件を除いてマージしてよいか
+  - dry_run の比べが、楽天の書影の取り直しのたびにこの形の差を出す。比べる側にも取り直した `data/rakuten_books.json` を使うなど、ワークフローの側で直すかは別の判断（この指示では変えない）
+- 未確認の項目: 本番の `assets/top_ask.js` への反映（マージ後）
+- エラー: なし
 
 <!-- guide-links -->
 ---
