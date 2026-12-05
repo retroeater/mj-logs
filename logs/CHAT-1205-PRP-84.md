@@ -95,18 +95,43 @@ pro/ の公開（#641）と転送の Worker `mj-pros-redirect`（P1）が本番�
 - 文書（現状を書くものだけ直した。経緯の記録は残した）: CLAUDE.md（ページ本体とロジックの例を `resource_dictionary`）・handover.md（名簿の読み手・YouTube アイコンの行・`対象:` の例）・static-generation.md（ページの一覧の外: 共通部品の節・jpml 固有の5項目を1項目の退役の注記と現状の3項目に・在籍者の生成物・ページ側の JS・check_image_links・型Aの表の方針）・ogp.md・mj-lead.md・sns-book.md・title-pages.md・video-wayhome.md・houou-top.md・session-network.md・search-for-agents.md・pro-pages.md・design.md（2章の表）・a11y-manual-check.md（退役の注記）・new-site-design.md（8・9章）。残した記録: lighthouse-baseline・astro-migration-study・decisions-2026-09-13-review・review-followup-instructions・site-findings・handover-archive-2026・gsc/・cloudflare.md の計測・saikyo-page-design.md・pros-redirect-worker.md・redirects.md
 - 確かめ（コード 0b2305a4b）: `python3 -m unittest discover -s scripts/tests` 2655 件 OK（前は 2690。jpml の検査を消した分）。node: pros-redirect 7・ask 257・scheduler 47・scripts/tests/js 29 すべて pass。`regenerate.py --list` 31ページ（jpml_pros なし）。消した名前の参照の残りを `git grep` と AST（未使用の import）で確かめた
 - 文書のコミット（docs のみ）を push。全ページの dry run（`regenerate-page.yml`、target_page=all・dry_run・compare_ref=cloudflare、run 47498375794）を 08:18 UTC に起動した
+- 前提の確かめ: 本番の `/jpml_pros.html` は 301 で `/pro/`、`?name=白鳥翔` は `/pro/sho.shiratori.23/` へ（08:3x UTC、UA mj-internal）。退役のきっかけは満たされている。`docs/notes/pros-redirect-worker.md`・`redirects.md` にファイルを残す前提の記述は無い（転送は Worker のルートで返す）。前提の `table.js` は rh_results・rh_results_detail・saikyo_mens も読む（コメント2行だけ消した）、pro/ は `fetch_youtube_channels.py` の出力を直接は読まない（SNS ブック経由）で、前提と合っていた
+- 全ページの dry run（比べ）: 1回目（run 47498375794）は `compare_ref=cloudflare` と書いたため比べの段で `fatal: invalid reference: cloudflare`（ランナーにあるのは `origin/cloudflare`。github-actions.md に書いてある書き方を外した私の誤り。こちらのコードでの生成は通っていた）。2回目（run 47498866331、`compare_ref=origin/cloudflare`）は success、注釈「compare: 差分なし」。jpml_pros 以外の生成物は cloudflare のコードと同じ。警告「「プロ」シートに該当する選手がいないため、Xの写真を出しません: タマシュ・エルドス」は帰り道の既存のデータの警告（文言だけこの変更で「プロ」シートに直した）
+- サブエージェントのレビュー（1回）: 指摘6件。
+  - (1) static-generation.md「型Aの表の方針」の「列ヘッダのソートを持つページは無い」は pro/ の `.mj-pro-sort` と食い違う → 範囲を型A（`.mj-table`）に限って直した
+  - (2) 「ページの一覧」（ルート直下の件数・型A・15列の行）が古い → work/1205-top と重なるので触らない（判断へ）。同じ文書の466行「title 系の3本（title_pages・jpml_pros・jpml_test）」は重ならないので直した
+  - (3) `generate_title_pages.final_counts()` の呼び手が無くなった → `check_unused_names.py` 69行（work/1115-rsc-autowrite の変更の範囲）が名指ししているので残した（判断へ）
+  - (4) `pro_stats.fetch_sources()` が使わないタブを読む → 判断へ（既に挙げていた）
+  - (5) ワークフローのコメント2か所 → 判断へ（既に挙げていた）
+  - (6) design.md の `style.css` の行番号が古い → 変更前からのずれで、この変更が起こしたものではない。直さない
+  - 問題なしと確かめた点: 消した名前の参照0件、`load_youtube_icons()` は旧関数と実データで一致（77件）、削除は4ファイルだけ、`_redirects` の1行目は無変更、CSS の削除はほかのセレクタを巻き込んでいない。テスト: Python 2656 OK、pros-redirect 7 pass
+  - 直したのは文書だけ（コードは変えていない）ため、2回目のレビューはしない
 
 ## 報告
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1205-prp-retire
 - ログ: https://github.com/retroeater/mj/blob/work/1205-prp-retire/docs/logs/CHAT-1205-PRP-84.md
-- 比較URL: なし
-- 確認用URL: なし
-- マージ: 未
-- issue: #645
-- 判断が必要なこと: なし
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp-retire
+- 確認用URL: なし（配信するページの見た目は変えていない。jpml_pros.html は本番では Worker が 301 し、ファイルは届いていない）
+- マージ: 未（指示どおり判断待ち）
+- issue: #645（ほかに #596・#547・#237・#135 に着手中のコメント）
+- 判断が必要なこと:
+  1. マージしてよいか。jpml_pros.html・jpml_pros.js・generate_jpml_pros.py とその検査を消し、jpml_pros だけの関数・定数・CSS を外した。生成物の差は無い（全ページの dry run の比べで「差分なし」）
+  2. マージの後に閉じる issue とコメントの案:
+     - #645: 「jpml_pros.html・jpml_pros.js・generate_jpml_pros.py と、それだけが使っていた関数・CSS・検査を消した。旧 URL は Worker mj-pros-redirect が pro/ へ 301 し続ける。」
+     - #596: 「jpml_pros.html の退役（#645）でページが無くなったため、この issue の対象も無くなった。続きは pro/ で扱う。」
+     - #547: 同上の文
+     - #237: 同上の文
+     - #135: 「配信するページの abs.twimg.com/sticky は0件になった（旧 jpml_pros.html の11件が最後）。CSP の img-src は 'self' data: https: で host を名指ししておらず、外す行は無い。」（閉じるか、残す目的があるかは平野さん）
+  3. CSP: `_headers` の img-src は `'self' data: https:`。`abs.twimg.com` の名指しは無く、外すものは無い。`https:` を絞るかは別の話で、今回は触っていない。`abs.twimg.com/sticky` は `DEFAULT_AVATAR_PREFIX`（generate_books_pages.py・lib/x_images.py、既定のアバターを見分ける定数）と検査・文書にだけ残る
+  4. work/1205-top と重なるため触らなかったもの（#277）: docs/notes/static-generation.md「ページの一覧」（ルート直下の件数「8ページ」・「ビルド時生成（型A・15列）| 1 | jpml_pros.html」の行）、docs/notes/cloudflare.md 557行、docs/notes/design.md 4章、docs/new-site-design.md 11章、scripts/tests/test_top_page.py。1205-top のマージの後にまとめて直す必要がある
+  5. 残した項目:
+     - `generate_title_pages.final_counts()`: 呼び手が無くなったが、`check_unused_names.py` 69行（work/1115-rsc-autowrite と重なる）が名指ししているので残した。消すかは 1115-rsc-autowrite の後
+     - `lib/pro_stats.fetch_sources()` が、今は使わない「最強戦」タブ・旧「対局」・「鳳凰」の組も読む（毎朝の check_ampai で読む。旧「対局」を消すと Ampai の検知も落ちる）。読む範囲を絞るか
+     - `.github/workflows/check-meibo.yml` 12行・`fetch-youtube.yml` 6行のコメントに jpml_pros が残る。直すと手動実行（issue・コミットを書く）が要るので変えていない
+     - `fetch_youtube_channels.py`・`data/youtube_channels.json`: 今は SNS ブックの YouTube の画像と帰り道の動画の情報のため。残す前提で、退役させるかは別の判断
 - 未確認の項目: なし
-- エラー: なし
+- エラー: 1回目の dry run を `compare_ref=cloudflare` で起動し、比べの段が参照の誤りで失敗した（`origin/cloudflare` で起動し直して success）
 
 <!-- guide-links -->
 ---
