@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 23:42 JST
+- 書き出した時刻: 2026-12-05 23:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -224,11 +224,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 23:43 | push | cloudflare | in_progress | #1140（47532103170） |  |
 | 2026-12-05 23:40 | workflow_dispatch | work/1205-prp-filter | success | #1139（47531814155） | 1分54秒 |
 | 2026-12-05 23:32 | workflow_dispatch | work/1205-prp-filter | success | #1138（47531113334） | 7分05秒 |
 | 2026-12-05 23:16 | workflow_dispatch | work/1205-top-nav | success | #1137（47529611199） | 15分16秒 |
 | 2026-12-05 23:16 | workflow_dispatch | work/1205-top-nav | success | #1136（47529600752） | 7分45秒 |
-| 2026-12-05 23:03 | workflow_dispatch | work/1205-prp-rakuten | success | #1135（47528403400） | 6分56秒 |
 
 ## regenerate-saikyo.yml
 
@@ -250,11 +250,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-05 23:43 | push | cloudflare | success | #138（47532103156） | 0分28秒 |
 | 2026-12-05 22:41 | push | cloudflare | success | #137（47526331386） | 0分22秒 |
 | 2026-12-05 18:16 | push | cloudflare | success | #136（47503430515） | 0分32秒 |
 | 2026-12-05 15:17 | push | cloudflare | success | #135（47488168043） | 0分31秒 |
 | 2026-12-05 14:49 | push | cloudflare | success | #134（47485785378） | 0分35秒 |
-| 2026-12-05 14:37 | push | cloudflare | success | #133（47484797391） | 0分28秒 |
 
 ## research-candidates.yml
 
