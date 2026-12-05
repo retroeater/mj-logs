@@ -69,7 +69,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 | `/saikyo/2024.html` | `/saikyo/2024/` | `_redirects` 301 | 2026-10-16（#549 の公開） | #549 | 未（初回 2027-01 上旬） |
 | `/saikyo/2025.html` | `/saikyo/2025/` | `_redirects` 301 | 2026-10-16（#549 の公開） | #549 | 未（初回 2027-01 上旬） |
 | `/saikyo/2026.html` | `/saikyo/2026/` | `_redirects` 301 | 2026-10-16（#549 の公開） | #549 | 未（初回 2027-01 上旬） |
-| `/jpml_pros.html` | `/pro/<slug>/`（`?name=` が在籍者の名前か「別名」の旧名）、ほかは `/pro/` | Worker `mj-pros-redirect`（ルート `ryoei.pro/jpml_pros.html*`、`workers/pros-redirect/`。クエリの違いはパスで1つに数える。`_redirects` には無く、`test_redirects_inventory.py` が Worker のルートと照合する） | 2026-11-01（仮。効き始めるのは pro/ の公開のマージと Workers Builds のプロジェクトの作成〈P1、`docs/notes/pros-redirect-worker.md`〉の後なので、その日に直す） | #641・#159 | 未（入れた日を直すまで判定しない。2027-01 は判定前〈仮の判定できる日 2027-01-30〉。Worker の 301 が集計に出るかは P1 の翌月の月次で確かめる） |
+| `/jpml_pros.html` | `/pro/<slug>/`（`?name=` が在籍者の名前か「別名」の旧名）、ほかは `/pro/` | Worker `mj-pros-redirect`（ルート `ryoei.pro/jpml_pros.html*`、`workers/pros-redirect/`。クエリの違いはパスで1つに数える。`_redirects` には無く、`test_redirects_inventory.py` が Worker のルートと照合する） | 2026-12-05（P1〈`docs/notes/pros-redirect-worker.md`〉の日。同じ日に本番の 301 を確かめた） | #641・#159 | 未（判定できる日 2027-03-05。Worker の 301 が集計に出るかは P1 の翌月の月次〈2027-01-01〉で確かめる） |
 
 `/jpml_titles.html` の行を消すときは `assets/title.js` の `?name=` の受け取りも消す（#485 の「終えるときの作業」）。
 

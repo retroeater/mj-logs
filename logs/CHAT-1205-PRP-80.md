@@ -75,6 +75,9 @@ Chat-Ref: CHAT-1205-PRP-80
   案: (a) 今のまま（同じ誕生日の人へ）、(b) チップの行き先を `?month=8` にし `?birthday=` を外す（シートの誕生月が選ばれた形で開き、「解除」が要らなくなる）、(c) 両方（`?birthday=` は残し、シートに誕生月が選ばれた形でも出す）→「判断が必要なこと」へ
 - スクリーンショット（Playwright、390px・明るい配色・deviceScaleFactor 2、プレビュー）: `docs/logs/CHAT-1205-PRP-80/top-390-table.png`（表の上）・`top-390-sheet.png`（絞り込みのシートを開いたところ）
 - docs（b01384c35）: `docs/notes/pro-pages.md`（表の見出し・カテゴリの並びと誕生月・SNS・クエリ・説明文）、`docs/decisions/pros.md` に節
+- レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし（新しいテストのうち5件は修正前のコードで落ちることも確かめた）。軽微のうち、呼び出しが1か所の `sns_ids()` を `top_row()` の中にたたんだ（f137878f0。生成物は変わらない。`test_month_and_sns_values` が行の `data-sns` を確かめる）、docs の「SNS ブック」を用語集の「SNS スプレッドシート」に（84eb3bb5d）。
+  直さなかった軽微: 1行の要約の並びをシートの並びにしたこと（決定は「カテゴリの並び」。1行も同じ並びにしたので「判断が必要なこと」に確認として挙げる）、JS の `SNS_TEXT` と Python の `SNS_VALUES` の二重（性別の「性」と同じ形で、相手先をコメントに書いた）、古い pro.js がキャッシュに残る間は誕生月・SNS を選ぶと0人（入れ替わりの間だけ。段位・性別を足したときと同じ）
+- 84eb3bb5d の `Workers Builds: mj`・check success。テスト 2689 件 OK、Node は workers/ask 257・pros-redirect 7・scheduler 47 pass
 
 ## 報告
 
@@ -92,12 +95,12 @@ Chat-Ref: CHAT-1205-PRP-80
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1d3fd3b5）: https://github.com/retroeater/mj-logs/tree/main/guide/1d3fd3b5
+ガイド文書（この版を写した時点の最新、mj 9e1d2b26）: https://github.com/retroeater/mj-logs/tree/main/guide/9e1d2b26
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d3fd3b5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5001d2a1.md
