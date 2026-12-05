@@ -1,0 +1,82 @@
+# CHAT-1205-TOP-28
+
+- 着手日時: 2026-12-05
+- 対象issue: #101
+- ブランチ: work/1205-top
+- 着手時HEAD: b202462d0
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：新トップ top/ を r/ より先にサイトのトップ（index.html）として公開する（#101） Chat-Ref: CHAT-1205-TOP-28 マージ: 判断待ちで止まる（チャット側がプレビューを見てから、平野さんにマージを分けて聞く） 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1205-top の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。work/1205-top を使う。リモートに無ければ origin/cloudflare から作る。リモートにあってマージ済み（`git merge-base --is-ancestor origin/work/1205-top origin/cloudflare` が真）なら origin/cloudflare から作る（`checkout -B` は使わない。ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。マージ済みでなければ止まる 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+新トップ top/（未公開・noindex。`scripts/generate_top_page.py`・ページ名 `top_page`）を、サイトのトップ `index.html` として公開する。決めてあった順（r/ と pro/ の公開の後）を変え、pro/ の公開（2026-12-05）を受けて、r/ より先に切り替える。今のトップ（手書きの `index.html`、平野さんの紹介）は置き換えて無くす。
+決定（2026-12-05、平野さん。TOP 系列のチャットで）
+
+* r/ の公開（#656）を後回しにして、新トップを先にサイトのトップとして公開する（→ 置き換え: CHAT-1103-TOP-01 の「新トップの公開は r/ の公開〈#656〉と pro/ の公開〈#641〉の後」のうち r/ の後の部分）
+* r/ の公開までの間、今のトップの紹介（About・Facts・Portfolio・Resume）は載せるページを作らない（一時的なページ・転送も作らない）。紹介の移り先は r/ のまま（#655・#656）
+* pro/ の公開は 2026-12-05 に済み、本番の ★ と top/ の「お気に入りの予定」がつながることを平野さんが本番で確かめた（滝沢和典・平野良栄で、予定のある・無いの2つ）
+
+前提（チャット側。平野さんの決定ではない。実物で確かめてから進める）
+
+* 決めてあること（docs/decisions/top.md、CHAT-1103-TOP-02）: `index.html` は生成物にし、切り替えの指示で `generate_top_page.py` の出力先を `top/` から `index.html` に変える。題は「日本プロ麻雀連盟の選手と大会のデータ | ryoei.pro」。docs/handover.md「新サイトの第一弾は index.html（#101）」・docs/new-site-design.md「最初に作るのは index.html」の食い違いはこの指示で直す
+* 公開の手順は docs/new-page-checklist.md「段2 公開する（公開の issue）」に従う（noindex を外す・canonical・サイトマップ・`llms.txt`〈手書き〉・OGP など。項目は実物で読む）。navbar・nav.js のロゴは今も `/` を指している見込み（要確認）
+* `_redirects` の先頭の `/ /index.html 200` は消さない（CLAUDE.md の禁止事項）。`/top/` は `/` へ転送する（`/top/` に来た人と、すでに貼られたリンクのため）。`top/birthdays.json` など top/ 配下のデータの置き場所は、ページから読む URL と転送の当たり方を見て決める（`/top/` の転送がデータに当たらない形にする。選んだ形と理由をログに書く）
+* 今の手書きの `index.html` が読んでいる `index.css`・`index.js`・テンプレートの vendor のファイル（要確認）は、ほかに読むページが無ければ消す（読み手を洗い出して表にする。残すものは理由を書く）。r/ は自分の部品を持っている見込み（要確認。r/ の作業は RYO 系列の未マージの work/1204-ryo などで進行中なので、r/ 配下は変えない）
+* 今の `index.html` の中身は git の履歴に残るので、別に退避しない
+* 生成と運用: `top_page` は毎朝の運行で作り直される（今は top/ を書く）。出力先を変えたあと、毎朝の運行・`regenerate.py --changed` の判定・サイトマップの lastmod（`update_sitemap_lastmod.py --from-git`）が `index.html` を正しく扱うことを確かめる
+* サイトのトップの中身が変わるので、`llms.txt` の先頭の説明・トップの行、`docs/notes/static-generation.md`「ページの一覧」、`docs/notes/top-page.md`、docs/handover.md の該当の行を直す。r/ を「良栄」の紹介の移り先として書いている所は、r/ が未公開のままであることがわかる形にする
+
+手順
+
+1. 上の前提を実物で確かめ、`## 経過` に表（読み手・変えるファイル・扱い）で書く。`git branch -r --no-merged origin/cloudflare` の各ブランチで、変えるファイル（`scripts/generate_top_page.py`・`index.html`・`index.css`・`index.js`・`_redirects`・`llms.txt`・サイトマップの生成・navbar・`assets/nav.js`）の同じ行・関数を変えているものを一覧にする。#101 に着手中コメント
+2. 出力先を `index.html` に変え、公開の手順（noindex・canonical・サイトマップ・`llms.txt`・OGP）、`/top/` の転送、使われなくなった部品の片付け、テスト・docs（上の決定を `docs/decisions/top.md` に、置き換えも書く）を直す。全ページを生成し直して差分を確かめる
+3. 検査・自己レビュー（docs/notes/self-review.md）・`regenerate-page.yml` の作業ブランチでの手動実行（dry_run・all・compare_ref＝origin/cloudflare。差の出た生成物の一覧と中身を書く。楽天の書影の取り直しによる差〈TOP-26・27 の3件の形〉は、同じコードどうしの比べでも出るなら分けて書く）・画面の確かめ（`/` を 360px・400px・PC 幅、明暗。`/top/` が `/` に転送されること）。ブランチ名の別名 URL でプレビューできる状態にし、cloudflare との差分の一覧をログに書いて止まる
+
+スプレッドシートを読み書きする実行（ほかのセッションの分を含む）が無いことを見てから起動する。読み書きするかどうかは Code がワークフローとスクリプトで確かめる
+止まる条件
+
+* 決めてあることと実物が食い違う（`generate_top_page.py` の出力先の決め方、`_redirects` の先頭行など。違いを書いて止まる）
+* 未マージの work/ ブランチが上の変えるファイルの同じ行・関数を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く。対象が複数なら重なる対象だけ外して進め〈外したものと理由を報告に書く〉、全部が重なるときだけ止まる）
+* 消そうとする部品を、今の `index.html` のほかのページ（r/・古い表のページなど）が読んでいて、消すと壊れる（その部品は消さずに残し、読み手を書いて進める）
+* r/ 配下・RYO 系列の担当のファイル、PRP 系列の担当のファイル（`assets/pro.js`・`scripts/generate_pro_pages.py`・pro/ 配下）を変える必要が出た
+* 新しい依存・外部ドメインが要る
+* #101 に他セッションの着手中コメントがある
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり（ドキュメントのみの変更は、行が無くても完了報告のうえマージしてよい）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1205-TOP-28.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1205-top
+- ログ: https://github.com/retroeater/mj/blob/work/1205-top/docs/logs/CHAT-1205-TOP-28.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-top
+- 確認用URL:
+- マージ: 未
+- issue: #101
+- 判断が必要なこと:
+- 未確認の項目:
+- エラー:
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj b202462d）: https://github.com/retroeater/mj-logs/tree/main/guide/b202462d
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
