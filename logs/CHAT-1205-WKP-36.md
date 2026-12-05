@@ -56,6 +56,29 @@ regenerate-page.yml を dry_run と compare_ref で動かすと、「楽天の�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- ログの「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- origin/work/1205-wkp は cloudflare の祖先（マージ済み）。ローカルの work/1205-wkp も cloudflare の祖先だったので、docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり `git merge --ff-only origin/cloudflare` で進めた（b202462d0 → 3dd8b799c）
+
+### 1. 調べたこと
+
+- 同じ論点の issue: `is:issue` で「rakuten_books compare_ref」「楽天 compare_ref」「rakuten_books.json dry_run」を検索し、当たったのは #101（トップページの作り直し。比べの直しの issue ではない）だけ。#564 以外に同じ論点の issue はない
+- 未マージの work/ ブランチで cloudflare との差に regenerate-page.yml があるものはない
+- 前提と実物（cloudflare 3dd8b799c）:
+  - 「楽天の書影を取得」は 130〜141行（`id: fetch_rakuten`、`continue-on-error: true`、133〜134行のコメント「dry_run では動く〈作業ブランチでの確かめのため〉、check では動かない」）。前提のとおり
+  - 比べの段「生成物の差を実行サマリに出す」は 309〜355行（310行のコメント、316行 `COMPARE_REF`、331行 `git worktree add --detach /tmp/base "$COMPARE_REF"`、333行で `/tmp/base` で `regenerate.py` を動かす）。前提のとおり
+  - `scripts/fetch_rakuten_books.py` は成功すると `data/rakuten_books.json` を書く（184行 `args.out.write_text`）。ほかのファイルは書かない
+  - 説明の文書は docs/notes/github-actions.md「regenerate-page.yml」の `compare_ref` の項（64行）
+- docs/notes/github-actions.md「ワークフローを変更したとき」「ワークフローを手動実行するとき」を読んだ（regenerate-page.yml は既定ブランチにあるので作業ブランチで手動実行できる。checkout と push 先は実行ブランチだが dry_run はコミットしない）
+
+### 2. 直したもの（ec01773f8）
+
+- regenerate-page.yml の比べの段: env に `RAKUTEN_OUTCOME: ${{ steps.fetch_rakuten.outcome }}` を足し、`git worktree add` の直後に、取得が `success` のときだけ `cp data/rakuten_books.json /tmp/base/data/rakuten_books.json`。写し方: 比べる側の作業ツリーができた直後、生成の前（比べる側の `git status` では data/rakuten_books.json が変わったファイルに入るが、両側が同じ中身なので「中身の違うもの」には出ない）。取得が失敗・動かないときは写さない（両側ともコミット済みの json）。段の冒頭のコメントに1行足した
+- docs/notes/github-actions.md の `compare_ref` の項に、写すことを足した
+- docs/decisions/automation.md に2つの決定を記録した
+- テスト: Python 2690件 OK、node の共通の部品 54件・Worker 311件すべて pass
+
 ## 報告
 
 - 状態: 対応中
