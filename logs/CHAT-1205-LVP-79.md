@@ -3,7 +3,7 @@
 - 着手日時: 2026-12-05
 - 対象issue: #641
 - ブランチ: work/1205-lvp
-- 着手時HEAD: 9e1d2b2
+- 着手時HEAD: 420dd03
 
 ## 指示
 
@@ -63,7 +63,7 @@ pro/ の個別ページの「すべての実況・解説（N件）」の行き�
 
 - 同じ Chat-Ref のコミット: 無し（`git fetch --unshallow` の後に `git log --all --grep`）。LVP は既存のチャットの79番で、識別子の重複の確認は対象外
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
-- 作業ブランチ: work/1205-lvp はローカル・リモートとも無かったので `git checkout -b work/1205-lvp origin/cloudflare`（9e1d2b2）
+- 作業ブランチ: work/1205-lvp はローカル・リモートとも無かったので `git checkout -b work/1205-lvp origin/cloudflare`（420dd03。最初に cloudflare だけを fetch したときは 9e1d2b2 で、全体の fetch で 420dd03〈PRP-80 のログの仕上げ〉に進んでいた）
 - 0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
 - #641: open。最後のコメントは PRP-80 のマージ（2026-12-05T05:20）で、他セッションの着手中は無い。着手コメントを書いた
 - 同じ論点の open issue: 無し。近いのは #705（live/ の検索欄に人名の候補を出すか検討）で、候補の出し方の検討。`?player=` を実況・解説に広げる案が論点の1つに挙がっているだけで、絞り込みの URL を決めたものではない
@@ -376,6 +376,24 @@ PRP-80 はマージ済みなので、pro/ の「すべての実況・解説（N�
 - `?staff=` の画面（新）: `?staff=HIRO柴田` 82行（件数 82）、`?staff=ポロリ` 34、`?staff=多井隆晴` 6（対局者として 41 行に出る人で、兼ねた6行だけ）、`?staff=佐々木寿人` 68、`?staff=魚谷侑未` 34。段は隠れ、検索欄は名前、URL は `?staff=<名前>&from=`（`?player=` と同じ形）。`?staff=HIRO柴田&from=oui/51/f.html`（HIRO柴田が実況・解説の行）は 81 行。`?staff=居ない人` は0行で「該当する対局はありません」。欄に打つと `?q=` の全文検索（163行）に戻り、消すボタンで段の表示・URL なしに戻る
 
 
+### 自己レビュー（サブエージェント、1回目）
+
+渡したもの: 指示文の目的・決定、`git diff origin/cloudflare...HEAD`（live/ と docs/logs を除く。live/index.html は代表）、CLAUDE.md「コード規約」。レビュー側で `python3 -m unittest discover -s scripts/tests`（2690件 OK）・`node --test scripts/tests/js/*.test.js`（29件 pass）を回し、`live/index.html` から ` data-staff="…"` を除くと origin/cloudflare の版と一致することを確かめた。要修正は無し、提案4点。
+
+| 指摘 | 扱い |
+|---|---|
+| 空の `?staff=` は実況・解説の無い5行（`data-staff=""`）を出す（`?player=` も同じ作り） | 意図どおり（`?player=` と同じ作りにそろえた。pro/ も個別ページも空の名前の URL を作らない） |
+| 実況・解説の名前を集める式が `build_page_row()` と pro/ の `page_roles()` の2か所 | 意図どおり（共通にすると pro/ を変えることになり、この指示の範囲の外。#641 のコメントで PRP 側に伝える） |
+| `scripts/generate_pro_pages.py` の `live_panels()` のコメント「live/ に実況・解説だけで絞る指定は無い。」が古くなる | 意図どおり（pro/ はこの指示では変えない。リンクを `?staff=` に替える PRP の指示で同じ行が書き換わる。#641 のコメントで伝える。docs の pro-pages.md の同じ記述は 955cc82a0 で直した） |
+| live-page-design.md の「pro/ の『すべての実況・解説』の行き先」が、pro/ がもう `?staff=` で来るように読める | 直した（docs のみ、「行き先にする。リンクを替えるのは pro/ の指示」） |
+
+2回目のレビューは、1回目の後にコード・生成物を変えていないので行わない。
+
+### マージ前の確かめ
+
+- check-run: 3bd51a13c（コード）は `regenerate`・`check`・`Workers Builds: mj` とも success、e91d4369c（live/ の作り直し）は `Workers Builds: mj` success。その後は docs だけの push で、Workers Builds は走らない（#171）。check-assets（36a812d12）は success
+- 止まる条件: どれにも当たらない（前提の食い違い・同じ論点の open issue・他セッションの着手中なし／件数の表の不一致0人／`?player=`・`?q=`・`?name=` の結果は同じ／テスト・check-run・Workers Builds は成功／生成の差は live/index.html の1ファイルで `data-staff` の追加だけ／未マージの work/ ブランチとの重なりなし）
+
 ## 報告
 
 - 状態: 対応中
@@ -392,12 +410,12 @@ PRP-80 はマージ済みなので、pro/ の「すべての実況・解説（N�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9e1d2b26）: https://github.com/retroeater/mj-logs/tree/main/guide/9e1d2b26
+ガイド文書（この版を写した時点の最新、mj f6748a9b）: https://github.com/retroeater/mj-logs/tree/main/guide/f6748a9b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
