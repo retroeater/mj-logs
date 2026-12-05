@@ -93,7 +93,7 @@ Chat-Ref: CHAT-1205-PRP-76
 - #641 に判断待ちのコメント（7428201111）
 
 ## 報告
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1205-PRP-77
 - ブランチ: work/1205-prp
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-76.md
 - 比較URL: https://github.com/retroeater/mj/compare/e9cbc1022...11d254a04
@@ -109,12 +109,12 @@ Chat-Ref: CHAT-1205-PRP-76
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 11d254a0）: https://github.com/retroeater/mj-logs/tree/main/guide/11d254a0
+ガイド文書（この版を写した時点の最新、mj 3b0702de）: https://github.com/retroeater/mj-logs/tree/main/guide/3b0702de
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md

@@ -54,6 +54,22 @@ CHAT-1205-PRP-76 の「判断が必要なこと」2件に平野さんが答え�
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。#641 は open
 - 作業ブランチ: origin/work/1205-prp・ローカルとも origin/cloudflare の祖先（マージ済み）。`git merge --ff-only origin/cloudflare` で進めた
+- #641 に着手のコメント（7430522035）
+- 実装（d7a489f4b。並びの仮置きの明記は 3f5cea24f・7e8f5e0ee）: `league_sentence()` で、いまのリーグの値が `Contest.top`（鳳凰位・桜花。PRP-76 と同じ `ask-players.json` の値で、新しく読むデータは無い）の人を `CURRENT_TITLES`（「現鳳凰位」「現女流桜花」）にした。`簡略化:` を外した
+- 両方を持つ人の並び（仮置き、いま当てはまる人はいない）: タイトル2つは「現鳳凰位、現女流桜花。」。タイトルとリーグは「現鳳凰位、第21期女流桜花Aリーグ所属。」が変なので、タイトルの文を先に分けて「現鳳凰位。第21期女流桜花Aリーグ所属。」にした。
+  ほかの案は「第21期女流桜花Aリーグ所属、現鳳凰位。」（リーグを先に）。当てはまる人が出たときに決めればよいので「判断が必要なこと」には挙げない
+- 当てはまる人（実データ、作業ブランチの生成物で確かめた）:
+
+| slug | 説明文の頭 |
+|---|---|
+| sho.shiratori.23 | 日本プロ麻雀連盟の白鳥翔（東京・23期）。現鳳凰位。獲得タイトルは… |
+| kaori.shimizu.13 | 日本プロ麻雀連盟の清水香織（北関東・13期）。現女流桜花。獲得タイトルは… |
+
+- テスト: 現鳳凰位・現女流桜花・タイトル2つ・タイトルとリーグ（2通り）を `test_league_sentence` に足した（修正前のコードは「鳳凰戦 鳳凰位。」なので落ちる）。`python3 -m unittest discover -s scripts/tests` OK。Node: workers/ask 257・pros-redirect 7・scheduler 47 pass（AI 検索の player・redo を含めて失敗なし）
+- 作業ブランチで `regenerate-page.yml`（pro_pages）を実行（47469508818、success、b7cce8651）。差は pro/ の2ファイル（白鳥翔・清水香織の説明文・meta description・og:description）だけ
+- レビュー（新しい文脈のサブエージェント、1往復）: 直すべき なし。軽微のうち、両方を持つ人の並びが仮置きであることを docstring と pro-pages.md に書いた。前期 B1 の記述の出典はこの指示の決定（PRP-76 の1）。テストの書き方の好みの1件は直さない
+- 最新のコミットの `Workers Builds: mj`・check success
+- 前のログ CHAT-1205-PRP-76 の状態に「 / 続き: CHAT-1205-PRP-77」を足した
 
 ## 報告
 
@@ -71,12 +87,12 @@ CHAT-1205-PRP-76 の「判断が必要なこと」2件に平野さんが答え�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 11d254a0）: https://github.com/retroeater/mj-logs/tree/main/guide/11d254a0
+ガイド文書（この版を写した時点の最新、mj 3b0702de）: https://github.com/retroeater/mj-logs/tree/main/guide/3b0702de
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d254a0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
