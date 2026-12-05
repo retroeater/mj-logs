@@ -355,3 +355,15 @@ Claude API のプロモーションクレジット（月次の付与）と、Con
 - `actions_dashboard.edges()` はテストと一緒に消す（21:26）
 - `fetch_x_posts.STATUS_RE` は残す。work/1103-ryo5 が使うため、その扱いが決まるまで（21:39）
 - 条件（止まる条件に当たらない）を満たせば cloudflare へマージしてよい（21:47）
+
+## 2026-12-05（CHAT-1205-PRP-88）
+
+- 毎朝の Ampai の点検（`check_ampai.py`、`check-meibo.yml`）が `lib/pro_stats.fetch_sources()` で読むシートを「鳳凰」「桜花」の期だけに絞り、使い手が無くなる関数・定数も消す（21:41）
+- `check-meibo.yml`・`fetch-youtube.yml` のコメントの jpml_pros を今の使い道の説明に直す（21:42）
+- `check-assets.yml` の `allowed()` から `houou_race`・`houou_leagues_data.json`・`ouka_leagues_data.json` を外す（21:47）
+- `scripts/promo_video/houou_race/` を消し、文書は「スクリプトは消した。戻すときは <消す前のコミット> から」と書き換える（21:47）
+- #330 を閉じる（確かめは 2026-12-03 に済み）（21:46）。確かめ用のブランチ work/1203-prp-yt は平野さんが消す
+- 条件つきでマージしてよい（21:47）。fetch-youtube.yml に書かずに手動実行する入力が無く、止まる条件に当たったため、マージと #330 は判断待ち
+- `scripts/promo_video/houou_race/` の削除（#32）は #29 のコミット aa0b455b0 に入っている。履歴は書き換えない（22:38、CHAT-1205-PRP-89）
+- fetch-youtube.yml はコメント1行だけの変更なので、手動実行を省いてマージする（22:38、CHAT-1205-PRP-89）。#330 はマージの後に閉じる
+- 作業中の回答: なし
