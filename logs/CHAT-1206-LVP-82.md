@@ -98,6 +98,19 @@ CHAT-1206-LVP-81 の 360px の確かめで残った #695 の崩れ（年をま�
   - `.mj-date-part ~ .mj-members` の左の余白を 0 にする（札が行頭に来たとき左にずれないように。札と日付の間は空白1つになる）
   - pro/ の放送対局の行の `nowrap`・`ellipsis` は題だけに残す。札のある日付の行を flex にする規則（日付が2行になると札が必ず次の行へ下がる）を外す
 - 期・タイトル戦のページの行（`span` なし、「〜更新」）と「他の対局」のカードは HTML も CSS も変わらない（新しい規則は `.mj-date-part` を持つ行にだけ効く）
+- 札と日付の間: live/ のトップの行は今まで「空白＋札の左の余白 4px」、pro/ は flex の `column-gap: 4px`。直した後はどちらも空白1つ（13px の字で約 3.5px）。行頭で左にずれない形にするため（LVP-54 の G の段のカードも余白 0＋間 4px）
+- テスト: `date_span_html()` の検査を足した（`DateSpanTest.test_html_breaks_only_after_tilde`）。HTML の形を見ていた3本（`TopRowsTest.test_wiring_updated_order_and_span`・`AfterPublishTest.test_top_rows_in_shown_date_order`〈生成済みの live/index.html を読む〉・test_pro_pages の `test_members_badge_only_when_all_members`）を新しい形に合わせた。`test_rows_have_no_counts`（`mj-live-n-sub">[^<]*` で「更新・」を探す）はトップの行では span の前で止まるが、トップの行の日付は `date_span_label()` の日付だけなので変えていない
+- 成果物のコミット 1429866e2c。その後 origin/cloudflare（fc5a3ecaab、birthplace のマージを含む）を取り込んだ（7ecf67e015、衝突なし）
+- work/1204-prp-nenpyo との試しのマージ（`git merge-tree`）: nenpyo は今の origin/cloudflare とすでに衝突している（generate_pro_pages.py 6か所・style.css 1か所と生成物）。この作業ブランチと合わせても、衝突するファイルの一覧・塊の数は同じで、`live_row()` と今回の CSS は衝突の中に入らない（今回の変更で衝突は増えない）
+
+#### 再生成の前の見積もり（手元の写し）
+
+今の生成物（origin/cloudflare 23db9b7e70）の日付だけを `date_span_html()` の形に置き換えた写し（トップの行 969・pro/ の行 1512）を手元で配信し、本番（直す前）と同じ測り方で 360px・375px を比べた（headless Chromium、UA に `mj-internal`）。測り方: 日付の文字（札の中を除く）を1字ずつ Range で矩形にして行を数え、行が変わる直前の字が「〜」以外なら「途中で折れる」。札は最後の字の行と同じ行か、次の行なら「最後の字の右端＋空白＋札の幅」が行の右端に入ったか（入るのに下がった）と行頭からの左の余白。はみ出しは行の中の要素が行の外に出たか。高さは年をまたがず札も無い行で本番と比べた。
+
+- 直す前（本番）: 360px でトップの年またぎ 30 行がすべて日付の途中で折れ、札 322 行のうち 318 行が行頭で左に 4px ずれた。pro/akio.hanaoka.16 の年またぎの日付は「…」で切れた
+- 写し: 途中で折れる 0・3行以上 0・「…」の切れ 0・行頭の余白 0・入るのに下がった 0・はみ出し 0・高さの違い 0（トップの 621 行ほか）。pro/ の 306 ページ（年またぎか札のある行を持つ個別ページすべて）も同じく 0
+- 375px でトップの nihon-series/2023/po2.html の札が「入るのに下がった」と出たのは測り方の誤り（日付の右端 234.9＋空白 3.5＋札 84.8＝323.3px が行の右端 323px を 0.3px 超える。許容の 0.5px を外して判定し直した）
+- pro/maiko.erikawa.32・pro/shigekazu.moriyama.1 は scrollWidth が 475px（幅 360・375 とも）。今後の予定の欄の題の `visually-hidden`（「（新しいタブで開く）」）が数えられている。本番でも同じ 475px で、`window.scrollTo(300, 0)` でも横に動かない。今回の変更と関係しない（報告の「判断が必要なこと」に書く）
 
 ## 報告
 
@@ -115,12 +128,12 @@ CHAT-1206-LVP-81 の 360px の確かめで残った #695 の崩れ（年をま�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 23db9b7e）: https://github.com/retroeater/mj-logs/tree/main/guide/23db9b7e
+ガイド文書（この版を写した時点の最新、mj 2ece611d）: https://github.com/retroeater/mj-logs/tree/main/guide/2ece611d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/23db9b7e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
