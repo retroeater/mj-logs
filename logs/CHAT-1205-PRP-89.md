@@ -51,6 +51,8 @@ CHAT-1205-PRP-88 で止まった差分を cloudflare へマージし、#330 を�
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。work/1205-prp-wf はリモートにあり、ローカルの HEAD と同じ（314d04efe）
+- 手順1: PRP-88 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1205-PRP-89」にした（`## 指示` 欄は無変更）。`git merge-base --is-ancestor origin/cloudflare HEAD` は真（origin/cloudflare は 0ce109344 のまま）で取り込みは不要、手動実行のやり直しも不要。`python3 -m unittest discover -s scripts/tests` 2650 OK
+- 決定の3: aa0b455b0 に #32 の削除（`scripts/promo_video/houou_race/` の5ファイル）も入っている。docs/decisions/site-review.md の PRP-88 の節に同じ1行を足した
 
 ## 報告
 - 状態: 作業中
@@ -67,12 +69,12 @@ CHAT-1205-PRP-88 で止まった差分を cloudflare へマージし、#330 を�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0ce10934）: https://github.com/retroeater/mj-logs/tree/main/guide/0ce10934
+ガイド文書（この版を写した時点の最新、mj 4cae4d29）: https://github.com/retroeater/mj-logs/tree/main/guide/4cae4d29
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cae4d29/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
