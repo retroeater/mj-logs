@@ -74,16 +74,21 @@ pro/ のトップで、今の絞り込みの1行（既定は「すべて」。�
 - 古い HTML と新しい CSS が同時に配信されないよう、作業ブランチで pro_pages を本実行した（run 47531814155、dfa24757d `chore: regenerate`、pro/index.html の3行だけ）
 - 自己レビュー（新しい文脈のサブエージェント、1回、94aaa3770..218c6b8bc の前）: 要修正なし。細かい指摘: (1) `sheet_html()` の docstring が古い → 直した。(2) `apply()` の DOM の分け道に検査が無い（DOM の検査の型がリポジトリに無い。純粋な関数と焼いた HTML は検査あり）→ 触らない。(3) カテゴリを多く重ねると 360px で1行の文が2行に折れる（止まる条件は検索欄の段について。文を省略するかは決定に無いので触らない）。(4) キャッシュの古い HTML と新しい CSS の組み合わせで古い「すべて」のボタンが既定の見た目になる（キャッシュの入れ替わりまで。押せば動く）→ 触らない。(5) 画面写真をコミットするか → 公開の名簿の表だけで個人情報なし、コミットした
 
+- マージ: 起動中・待ちの Actions の実行が無いことを確かめ、再 fetch して祖先を確かめ、`git push origin work/1205-prp-filter:cloudflare`（7bdedf1ba..4e476f54a、14:43 UTC）
+  - check-runs（4e476f54a）: Workers Builds: mj success（14:44:33Z）。push 検知の「ページの再生成」（run 47532103170）success・コミットなし（作業ブランチで作り直し済みのため）。「サイトマップの lastmod の同期」（run 47532103156）success
+  - 本番（UA mj-internal、14:45 UTC ごろ）: `/pro/` 200、`id="pro_filter" class="mj-pro-action mj-pro-filter-btn"`（アイコン）あり、`<div id="pro_filter_line" class="mj-pro-filter" hidden>`（1行は隠して焼く）、「すべて」の1行は0件。`style.css` に `.mj-pro-filter-badge`、`assets/pro.js` に `filterCount` がある。ブラウザでの見え方は本番では確かめていない（手元の画面写真は同じ生成物）
+- #641: 本文の「平野さんの実機…」「親の issue・作る issue に…」の2つのチェックボックスだけを `[x]` にした（変わったのは2行。PATCH の後に読み直して、書いた本文と一致することを確かめた。状態は open のまま）。証跡のコメント #641 issuecomment-7439831388
+
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1205-prp-filter
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp-filter/docs/logs/CHAT-1205-PRP-92.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-92.md
 - 比較URL: なし
 - 確認用URL: なし
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（cloudflare 4e476f54a。承認済み〈条件つき〉、止まる条件に当たらず）
+- issue: #641 の「公開後の確かめ」2項目を済みにしてコメントした（開いたまま。残りは X の告知と告知動画・E8）
+- 判断が必要なこと: なし（決定に無い所で選んだもの: 1行は検索欄の段の直後〈最近見た選手の上〉。「✕ 解除」はすべてを外す〈前の誕生日の「解除」は誕生日だけを外していた。誕生日にほかを重ねたときだけ動きが違う〉。レビューの細かい指摘のうち、カテゴリを多く重ねると 360px で1行の文が2行に折れる件は触っていない）
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML・CSS・JS までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
