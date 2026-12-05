@@ -58,19 +58,127 @@ TOP-30・31 で、PC 幅の共通ナビの帯の中身（ロゴ・🔎・≡）�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- Chat-Ref の重複なし。work/1206-top はリモートにもローカルにも無かったので origin/cloudflare（0afac1119）から作った
+- #101: 他セッションの着手中なし（直近は TOP-31 の解除）。着手中を書いた
+
+### 1. 前提の確かめ
+
+- 前提どおり: `style.css` の `.mj-houou-sheet`（6804行）は `max-width: 560px`・`margin: 0 auto`・`padding: 8px 16px calc(24px + env(safe-area-inset-bottom))`。帯は `.navbar.mj-nav-band`（6994行）の `--mj-nav-band-side: max(0px, (100% - var(--mj-page-w, 100%)) / 2)`
+- `--mj-page-w` を置くのは2か所（どちらも `<body>`）: `body:is(.mj-saikyo-n-page, .mj-live-n-page, .mj-title-n-page)`（`--mj-saikyo-max-w` 400px）・`body.mj-nav-race`（`--mj-race-w` 400px）
+- 共通ナビのメニューは `assets/nav.js` が `mj-houou-sheet mj-nav-sheet` で作り、`document.body` に足す（`<body>` の `--mj-page-w` を継ぐ）
+
+`.mj-houou-sheet` の読み手:
+
+| 読み手 | 付く class | 用途 | この直しで |
+|---|---|---|---|
+| `assets/nav.js` | `mj-houou-sheet mj-nav-sheet` | 共通ナビの ≡ のメニュー | 列の幅にする |
+| `scripts/generate_houou_pages.py`（houou/・ouka/・jwrc/・wrcr/ の順位変動） | `mj-houou-sheet` | 回・卓の切り替え | 変えない（560px） |
+| `scripts/generate_saikyo_pages.py`（最強戦の年度） | `mj-houou-sheet mj-saikyo-n-sheet` | 年度の切り替え | 変えない |
+| `scripts/generate_live_pages.py`（live/） | `mj-houou-sheet mj-saikyo-n-sheet` | 番組の切り替え | 変えない |
+| `scripts/generate_title_pages.py`（title/） | `mj-houou-sheet mj-saikyo-n-sheet` | 期の切り替え | 変えない |
+| `scripts/generate_pro_pages.py`（pro/、PRP 系列の担当） | `mj-houou-sheet mj-pro-sheet` | 絞り込み | 変えない |
+
+シートの幅（`max-width`・`width`・`margin`・`left`/`right`）を置く規則は `.mj-houou-sheet` だけ（`.mj-pro .mj-houou-sheet-done` などは閉じるボタンの大きさ）。
+
+未マージの work/ ブランチで `style.css`・`navbar.js`・`assets/nav.js` を変えているもの:
+
+| ブランチ | 変えるファイル | `.mj-houou-sheet`・`.mj-nav-band`・`.mj-nav-sheet`・`--mj-page-w` の行 | 取り込みの衝突 |
+|---|---|---|---|
+| work/1204-prp-nenpyo | `style.css`（年表の規則） | 0 | origin/cloudflare とすでに衝突（`style.css` の年表と書籍の境目・PRP のファイル）。このブランチと origin/cloudflare で衝突するファイルの組は同じ |
+| work/1205-top | `navbar.js`（`/top/` の行） | 0 | origin/cloudflare とすでに衝突（TOP-30 の docs 3か所、TOP-31 の決定どおり公開のマージで解く）。組は同じ |
+
+同じ規則を変えるブランチは無く、この直しで増える衝突も無いので進めた（直しの後にも `git merge-tree` で組が同じことを確かめた）。
+
+### 2. 直し（17fc117cb・8dd52d857）
+
+- `style.css`:
+  - `.mj-houou-sheet` の 560px を、その規則の中の `--mj-sheet-max-w: 560px` に移し、`max-width: var(--mj-sheet-max-w)`（値は1か所）
+  - `.mj-houou-sheet.mj-nav-sheet { max-width: var(--mj-page-w, var(--mj-sheet-max-w)); }` を足した。列を持つページは列の幅（400px）、持たないページ（r/・番組の絵が画面いっぱいのページ）は 560px。絞り込みのシートは `.mj-nav-sheet` が付かないので 560px のまま
+  - `--mj-sheet-max-w` は `:root` でなくシートの規則に置いた（読むのはシートだけ。`--mj-page-w` が無いときの代わりの値として同じ要素で解決される）
+- 検査（`scripts/tests/test_top_page.py`）:
+  - `test_menu_sheet_follows_the_page_column` を足した: シートの 560px が変数にあること、メニューの式、幅を置くシートの規則が2つだけ（絞り込みのシートを変えない）、`assets/nav.js` がメニューに `mj-nav-sheet` を付けること
+  - `test_ask_panel_is_as_wide_as_the_body_panel` の「≡ のシートは 560px」の行を変数の形に直した
+  - 修正前のコード（origin/cloudflare の worktree に新しい検査だけを写す）で、新しい検査は FAIL。全テスト 2658件 OK
+- `docs/notes/design.md` の共通ナビの行: 「≡ のシートは中央に最大 560px」を消し、列の幅で出すこと（TOP-32）を書いた
+- `docs/decisions/top.md` に指示の決定を足した
+
+### 3. 自己レビュー・比べ・画面
+
+#### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（17fc117cb まで）: 要修正0件、提案4件
+
+| 指摘 | 扱い |
+|---|---|
+| 画面の幅 401〜559px でも見た目が変わる（シートが画面いっぱいから 400px の中央寄せになる。430px で左右に 15px） | 意図どおり（帯の中身も TOP-30 からこの幅で列にそろっている。430px で計った: 帯 31〜411、シートの内側 31〜399。直す前のシートは 0〜430。画面 `houou-430-light.png`・直す前 `houou-430-light-before.png`）。360px は変わらない |
+| メニューの規則の検査が、宣言が1つだけであることまで固定している | 直した（8dd52d857、`assertIn` に） |
+| 「幅を置くシートの規則は2つだけ」の検査は、1行のセレクタと `max-width` しか見ない | 意図どおり（今の `style.css` に当たる形は無い。網としての限界はこの表に残す） |
+| `--mj-sheet-max-w` のコメントが、絞り込みのシートを含む全シートの最大幅であることを書いていない | 直した（8dd52d857） |
+
+2回目（8dd52d857 だけ）: 要修正0件、提案1件
+
+| 指摘 | 扱い |
+|---|---|
+| `assertIn` に緩めたので、宣言のコメントアウトと、後ろに足した `max-width` の上書きを拾わない（正規表現と `max-width` の数で塞げる） | 見送り（2回目の後にコードを変えないため。起きる見込みは低い。#101 にコメントで移した） |
+
+#### regenerate-page.yml の比べ（dry_run・all）
+
+- 起動前に実行中・待機中の run: 作業ブランチの「公開対象の検査」だけ（スプレッドシートを読み書きしない）
+- run 47577389901（作業ブランチ 17fc117cb、compare_ref＝origin/cloudflare 0afac1119）: 成功、「compare: 差分なし」。差の出た生成物なし・楽天の書影の差もなし
+- 8dd52d857（CSS のコメントと検査だけ）と、取り込み 17064fbf9（origin/cloudflare の PRP-94 のログと `docs/decisions/pros.md` だけ）は生成スクリプトに触れないので、比べを回し直していない
+
+#### 画面と計り
+
+Playwright（Chromium）。シートの左右の端と内側の余白の位置、帯のロゴ・ボタンの位置を計った（プレビューの値はローカルの作業ツリーの値と同じ。直す前は origin/cloudflare の worktree をローカルで配って計った）:
+
+| ページ | 幅 | ≡ のメニュー（直す前） | ≡ のメニュー（直した後） | 帯の中身 |
+|---|---|---|---|---|
+| houou/・title/・最強戦のランキング（`/saikyo/ranking/appearances/`）・live/ | 1366 | 403〜963（内側 419〜947） | 483〜883（内側 499〜867） | 499〜879 |
+| 同 | 1920 | 680〜1240 | 760〜1160（内側 776〜1144） | 776〜1156 |
+| r/ | 1366・1920 | 403〜963・680〜1240 | 同じ | 16〜（画面の端） |
+| どれも | 360 | 0〜360（内側 16〜344） | 同じ | 16〜356 |
+
+- シートの内側の左の端（499・776）が帯のロゴの左の端と同じ。右は内側の端 867 とボタンの右の端 879 の関係がスマホ幅（344 と 356）と同じ
+- メニューの項目（23行）の高さは直す前と同じ（折り返し・はみ出しなし）
+- 絞り込みのシート（houou/race/ の回・最強戦の年度・live/ の番組・title/ の期・pro/ の絞り込み）: 1366・1920・360 で直す前と同じ位置と高さ（1366 は 403〜963）
+- 400px の列のページでは、絞り込みのシート（560px）が ≡ のメニュー（400px）より広い。指示どおり変えていない（`filter-*-1366-light.png`）
+- 画面（`docs/logs/CHAT-1206-TOP-32/`）: `<ページ>-<1366|1920>-<light|dark>.png`（houou・title・saikyo-ranking・live・r。≡ を開いた状態）、`houou-360-light.png`・`r-360-light.png`、`filter-houou-race-1366-light.png`・`filter-pro-1366-light.png`・`filter-title-1366-light.png`、`houou-430-light.png`・`houou-430-light-before.png`（ローカル）
+- 黒地のナビのページ: `mj-nav-sheet` は新しい形のページでしか作られず、変えた規則は `.mj-houou-sheet` の中の変数と `.mj-nav-sheet` だけなので、見た目は変わらない（黒地のページは `.mj-houou-sheet` を使わない）
+
+#### cloudflare の取り込みと差分
+
+- origin/cloudflare が 4c1879651（PRP-94 のログ）へ進んだので取り込んだ（17064fbf9、衝突なし）。テスト 2658件 OK
+- `git diff --name-only origin/cloudflare...HEAD`: `style.css`・`scripts/tests/test_top_page.py`・`docs/notes/design.md`・`docs/decisions/top.md`・このログと画面。生成物は無い
+
 ## 報告
 
-（作業中）
+- 状態: 判断待ち
+- ブランチ: work/1206-top
+- ログ: https://github.com/retroeater/mj/blob/work/1206-top/docs/logs/CHAT-1206-TOP-32.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-top
+- 確認用URL: プレビューあり（URL は最終報告）。PC 幅の houou/・title/・最強戦・live/ で ≡ を押すと、メニューの左右の端が帯の中身と本文の列にそろう（r/ と絞り込みのシートは今のまま）
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
+- issue: #101
+- 判断が必要なこと:
+  - cloudflare へのマージ
+  - 400px の列のページで、絞り込みのシート（順位変動の回・最強戦の年度・live/ の番組・title/ の期・pro/ の絞り込み、最大 560px）が ≡ のメニュー（400px）より広い（`filter-*-1366-light.png`）。指示どおり変えていない
+  - 画面の幅 401〜559px（大きめのスマホ）でも、メニューが画面いっぱいから 400px の中央寄せになる（帯の中身は TOP-30 からこの幅で列にそろっている。`houou-430-light.png`）
+- 未確認の項目:
+  - 本番・実機のブラウザでの見え方（マージ前のため）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2a4ba750）: https://github.com/retroeater/mj-logs/tree/main/guide/2a4ba750
+ガイド文書（この版を写した時点の最新、mj 4c187965）: https://github.com/retroeater/mj-logs/tree/main/guide/4c187965
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a4ba750/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
