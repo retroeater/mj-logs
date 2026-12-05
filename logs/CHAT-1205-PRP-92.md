@@ -62,6 +62,18 @@ pro/ のトップで、今の絞り込みの1行（既定は「すべて」。�
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じチャットの続き（別のセッションに貼る想定の指示だが、このセッションに貼られた。PRP-91 は完了済みで並行の作業は無い）。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。origin/work/1205-prp-filter は無い → `git checkout -b work/1205-prp-filter origin/cloudflare`（7bdedf1ba）
 
+- 未マージの work/ ブランチとの重なり: docs/notes/pro-pages.md を変えているのは work/1205-top（「トップ」の節の「きょう」の行だけ）。この指示では触らない行で、`git merge-tree --write-tree origin/work/1205-top HEAD` は衝突なし。外したものは無い
+- 実装（8cfbf600b）: `lib/icons.py` に `filter`（横向きのスライダー）を足した。`generate_pro_pages.search_row()` を 検索欄・絞り込みのアイコン（`#pro_filter`、44px、`aria-controls="pro_sheet"`、件数の丸 `#pro_filter_badge` を隠して焼く）・VS の3列にし、段の直後に絞り込み中だけの1行（`#pro_filter_line`、隠して焼く。`filterSummary()` の文と「✕ 解除」〈読み上げ「絞り込みを解除」〉）を置いた。`sheet_html()` は1行を出さずシートだけに。`assets/pro.js` に `filterCount()`（値のあるカテゴリの数。★・誕生日も1つ）と `filterLabel()`（「絞り込み」「絞り込み（N件）」）を足し、`apply()` で丸・`is-on`・`aria-label`・1行を出し入れ。古いキャッシュの HTML（丸・1行の要素が無い）でも動くよう null を避けた。`style.css` は `.mj-pro*` だけ
+- 決定に無い所で選んだもの（止まる条件には当たらないと判断）:
+  - 1行の置き場所は「検索欄の段の下」を、最近見た選手より上（段の直後）とした
+  - 「✕ 解除」はすべての絞り込みを外し、アイコンへフォーカスを戻す。前の誕生日のチップの「解除」は誕生日だけを外していた。チップから来た直後（誕生日だけ）は同じ動きで、誕生日にほかのカテゴリを重ねたときだけ違う（前提の案「すべてを外す」のとおり）
+- docs/notes/pro-pages.md「構成」「トップ」を直した（f69d1a680）。レビューの指摘で `sheet_html()` の docstring を直した（218c6b8bc）
+- テスト: `python3 -m unittest discover -s scripts/tests` 2655 OK（足した `test_count_and_label` ほか、test_pro_filter・test_pro_compare・test_pro_favorites を直した）。`node --test scripts/tests/js/*.test.js` 29 pass
+- 画面写真（headless Chromium、`docs/logs/CHAT-1205-PRP-92/`）: 360・400・1280px × 明るい・暗い × 絞り込みなし（none）・所属 東京＋入会 23期（filtered）・誕生日のチップ 11-13（birthday）の18枚と、360px のシートを開いた所。計測: 360px で検索欄の段は1行（3つの top が同じ）、ページの横幅 360＝画面幅（はみ出しなし。段の scrollWidth 339 と clientWidth 328 の差は前からある VS の `margin-right: -11px`）、アイコン 44×44。filtered は丸「2」・読み上げ「絞り込み（2件）」・1行「所属: 東京・入会: 23期」・15名。birthday は丸「1」・1行「誕生日: 11月13日」・3名。解除で URL のクエリが消え、1行・丸が隠れ、フォーカスが `#pro_filter`、1,098名。シートは開いて `aria-expanded="true"`
+- 再生成の確かめ: regenerate-page.yml の dry_run（all、compare_ref origin/cloudflare、run 47531113334）success、注釈「compare: 差分あり 1 件」= `pro/index.html`（3行）だけ。ほかのページの生成物は変わらない。共通の style.css・pro.js は `.mj-pro*` と pro/ だけ（pro.js を読むのは pro/ だけ）
+- 古い HTML と新しい CSS が同時に配信されないよう、作業ブランチで pro_pages を本実行した（run 47531814155、dfa24757d `chore: regenerate`、pro/index.html の3行だけ）
+- 自己レビュー（新しい文脈のサブエージェント、1回、94aaa3770..218c6b8bc の前）: 要修正なし。細かい指摘: (1) `sheet_html()` の docstring が古い → 直した。(2) `apply()` の DOM の分け道に検査が無い（DOM の検査の型がリポジトリに無い。純粋な関数と焼いた HTML は検査あり）→ 触らない。(3) カテゴリを多く重ねると 360px で1行の文が2行に折れる（止まる条件は検索欄の段について。文を省略するかは決定に無いので触らない）。(4) キャッシュの古い HTML と新しい CSS の組み合わせで古い「すべて」のボタンが既定の見た目になる（キャッシュの入れ替わりまで。押せば動く）→ 触らない。(5) 画面写真をコミットするか → 公開の名簿の表だけで個人情報なし、コミットした
+
 ## 報告
 - 状態: 作業中
 - ブランチ: work/1205-prp-filter
@@ -77,12 +89,12 @@ pro/ のトップで、今の絞り込みの1行（既定は「すべて」。�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c5ddeedf）: https://github.com/retroeater/mj-logs/tree/main/guide/c5ddeedf
+ガイド文書（この版を写した時点の最新、mj 4e476f54）: https://github.com/retroeater/mj-logs/tree/main/guide/4e476f54
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
