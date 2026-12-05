@@ -110,7 +110,7 @@ CHAT-1206-LVP-81 の 360px の確かめで残った #695 の崩れ（年をま�
 - 直す前（本番）: 360px でトップの年またぎ 30 行がすべて日付の途中で折れ、札 322 行のうち 318 行が行頭で左に 4px ずれた。pro/akio.hanaoka.16 の年またぎの日付は「…」で切れた
 - 写し: 途中で折れる 0・3行以上 0・「…」の切れ 0・行頭の余白 0・入るのに下がった 0・はみ出し 0・高さの違い 0（トップの 621 行ほか）。pro/ の 306 ページ（年またぎか札のある行を持つ個別ページすべて）も同じく 0
 - 375px でトップの nihon-series/2023/po2.html の札が「入るのに下がった」と出たのは測り方の誤り（日付の右端 234.9＋空白 3.5＋札 84.8＝323.3px が行の右端 323px を 0.3px 超える。許容の 0.5px を外して判定し直した）
-- pro/maiko.erikawa.32・pro/shigekazu.moriyama.1 は scrollWidth が 475px（幅 360・375 とも）。今後の予定の欄の題の `visually-hidden`（「（新しいタブで開く）」）が数えられている。本番でも同じ 475px で、`window.scrollTo(300, 0)` でも横に動かない。今回の変更と関係しない（報告の「判断が必要なこと」に書く）
+- pro/maiko.erikawa.32・pro/shigekazu.moriyama.1 は scrollWidth が 475px（幅 360・375 とも）。今後の予定の欄の題の `visually-hidden`（「（新しいタブで開く）」）が数えられている。本番でも同じ 475px で、`window.scrollTo(300, 0)` でも横に動かない。今回の変更と関係しない。横に動かないので、起票はせずここに残す（同じ主題の issue は `visually-hidden`・`scrollWidth`・`横スクロール pro` で探して無かった）
 
 ### 再生成と生成物の差分（(h)）
 
@@ -174,15 +174,37 @@ Workers Builds のプレビュー（生成物のコミット bf6ef7fc93 の版�
 
 - スクリーンショット（360px、本番と比べた）: トップの ourai/8/b8-b の行は「…〜2025年1｜月14日」が「…〜｜2025年1月14日」に、pro/akio.hanaoka.16 の欄は「2024年11月30日〜2025年…」が2行の「2024年11月30日〜／2025年1月25日」に、札の行は札の左の 4px のずれが無くなった。題の行は「…」のまま、行の高さ・並びは変わらない
 
+### 手順3: マージと本番の確かめ
+
+- origin/cloudflare の PRP-97 の分（70b14dbe08 ほか。scripts/lib/pro_stats.py・テスト・docs）を取り込み（6a17d925f1、衝突なし）、テストの全件をもう一度流した: Ran 2661 tests OK、node pass 29・fail 0。push の直前にログだけの 86fc6152b3 が入ったので取り込み直した
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真で、`git push origin work/1206-lvp:cloudflare`: 86fc6152b3..9f56d33c4c
+- Workers Builds: mj の 9f56d33c4c の check-run は completed・success（23:46 UTC、要約に Preview URL が無い＝本番）
+- 本番の HTML: `live/` に `mj-date-part` が 969 個、`style.css` に `.mj-date-part` の規則がある（`?v=` 付き、UA に `mj-internal`）
+- 本番を headless Chromium（`?v=` 付き、UA に `mj-internal`）で開き、手順2と同じ測り方を繰り返した。対象は指示の6ページ、トップの全 969 行、年をまたぐ行を持つ pro/ の 37 ページ
+
+| 幅 | ページ | (a) 途中で折れる / 3行以上 | (b) 切れ | (c) 行頭の余白 / 入るのに下がる | (d) はみ出し・scrollWidth |
+|---|---|---|---|---|---|
+| 360px | 指示の6ページ | 0 / 0（年またぎの2行はトップの ourai/8/b8-b・pro/akio.hanaoka.16 の oui/49/sf で「〜」の後ろ） | 0 | 0 / 0 | 0・すべて幅以下（他の対局の2ページは 345） |
+| 360px | トップの全 969 行 | 0 / 0（年またぎ 30 行すべて「〜」の後ろで2行） | 0 | 0 / 0（札 322） | 0・360 |
+| 360px | pro/ の 37 ページ | 0 / 0（年またぎ 44 行すべて「〜」の後ろで2行） | 0 | 0 / 0（札 38） | 0・幅を超えたページ 0 |
+| 375px | 指示の6ページ | 0 / 0 | 0 | 0 / 0 | 0・すべて幅以下（他の対局の2ページは 360） |
+| 375px | トップの全 969 行 | 0 / 0（年またぎ 30 行すべて「〜」の後ろで2行） | 0 | 0 / 0（札 322） | 0・375 |
+| 375px | pro/ の 37 ページ | 0 / 0（年またぎ 44 行すべて「〜」の後ろで2行） | 0 | 0 / 0（札 38） | 0・幅を超えたページ 0 |
+
+- 年をまたがず札も無い行の高さは、直す前の本番と同じ（違い 0。トップ 621 行・指示のページ）。6ページの行の順と日付の文字は直す前と同じ
+- 本番の確かめはプレビューと同じ結果で、15分以内に済んだ
+- #695 に確かめた結果（この節の引用）をコメントし（https://github.com/retroeater/mj/issues/695#issuecomment-7447849245）、閉じた（completed）。「状況:」のラベルは付いていなかった。残る論点は #714・#705 で、新しい起票はしない
+- 記録: docs/decisions/live.md に決定の節、docs/decisions/pros.md に参照の1行（e7ee5c4226）。docs/notes/live-page-design.md（トップの行）・docs/notes/pro-pages.md（放送対局の欄）に折り返しと札の形を足した（bdc01ff942）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1206-lvp
-- ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-82.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #695
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-LVP-82.md
+- 比較URL: https://github.com/retroeater/mj/compare/86fc6152b3...9f56d33c4c
+- 確認用URL: プレビューあり（URL は最終報告に書かない。生成物のコミット bf6ef7fc93 の版で、live/?player=夏目一花・live/?q=加護優愛・live/ourai/12/f.html・live/gpmax/10/b16-a.html・pro/ichika.natsume.38/・pro/akio.hanaoka.16/ ほかを 360・375px で確かめた）。この版の印: pro/akio.hanaoka.16 の「放送対局」の先頭の行の日付が「2024年11月30日〜」「2025年1月25日」の2行（直す前は「2024年11月30日〜2025年…」）。本番も同じ形を確かめた
+- マージ: 済（86fc6152b3..9f56d33c4c）
+- issue: #695（着手中のコメント・確かめた結果のコメントのうえクローズ。「状況:」ラベルは元から無い）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
