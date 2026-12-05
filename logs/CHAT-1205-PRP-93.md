@@ -52,6 +52,12 @@ CHAT-1205-PRP-92 で、絞り込みなしのときに今の絞り込みの1行�
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。origin/work/1205-prp-gap は無い → `git checkout -b work/1205-prp-gap origin/cloudflare`（e2ccdeaa6）
 
+- 原因: 絞り込みなしで隠れる1行（`.mj-pro-filter`、style.css の `margin: 4px 0 6px` と 44px の「解除」のボタンの高さ）が、PRP-92 の前は検索欄・最近見た選手と表の間のすき間を作っていた。表（`.mj-pro-table`）には上の余白が無く、1行を隠すとすき間が消える。直す前の計測（360px、明るい）: 絞り込みなし 検索欄→表 0px、最近見た選手→表 0px。絞り込み中は 検索欄→1行 4px・1行→表 6px
+- 直した所（0a24f68c9、style.css の2行）: `.mj-pro-table` に `margin-top: 10px`（最近見た選手 `.mj-pro-recent` の上の余白と同じ値）を足し、`.mj-pro-filter` の margin を `4px 0 6px` → `4px 0 0`（1行の下は表・最近見た選手の側の 10px に任せる）。どちらのセレクタも pro/ のトップだけ（html・js・py を grep）。未マージの work/ ブランチで同じセレクタを変えているものは無い
+- 直した後の計測（360・1280px × 明るい・暗い × 最近見た選手あり・なし × 絞り込みなし・中の16通り、すべて同じ値）: 検索欄→1行 4px、そのほかの段の間（検索欄→表・検索欄→最近見た選手・1行→表・1行→最近見た選手・最近見た選手→表）はすべて 10px。画面写真は `docs/logs/CHAT-1205-PRP-93/` の16枚（d170522e6）
+- テスト: `python3 -m unittest discover -s scripts/tests` OK、`node --test scripts/tests/js/*.test.js` 29 pass。regenerate-page.yml の dry_run（pro_pages、compare_ref origin/cloudflare、run 47534012849）success・「compare: 差分なし」（CSS だけの変更で生成物は変わらない）
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。細かい指摘1つ: 0人の文（`#pro_none`・`#pro_fav_empty`、margin 8px）と表の間も相殺で 8px → 10px になり、コメントに挙げた3つの要素に入っていない（動きは目的どおり）→ 触らない
+
 ## 報告
 - 状態: 作業中
 - ブランチ: work/1205-prp-gap
@@ -67,12 +73,12 @@ CHAT-1205-PRP-92 で、絞り込みなしのときに今の絞り込みの1行�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4e476f54）: https://github.com/retroeater/mj-logs/tree/main/guide/4e476f54
+ガイド文書（この版を写した時点の最新、mj 3ecfb9a4）: https://github.com/retroeater/mj-logs/tree/main/guide/3ecfb9a4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3ecfb9a4.md

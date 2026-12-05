@@ -77,19 +77,52 @@ TOP-30（共通ナビの帯の中身〈ロゴ・🔎・≡〉を PC 幅でその
 - (3) `regenerate-page.yml`（作業ブランチ 11d957274、dry_run・all・compare_ref＝4e476f54a）: run 47532505123 成功、「compare: 差分なし」。TOP-30 の差の出た生成物は無いので範囲内。楽天の書影の差も出ず、除いたファイルなし
 - 起動前の確かめ: 実行中・待機中の run は、上の「ページの再生成」（待った）と作業ブランチの「公開対象の検査」（スプレッドシートを読み書きしない）だけ
 
+### 2. マージ（1回目は追いつけず取り込み直した）
+
+- 1回目: push 直前の再 fetch で origin/cloudflare が e2ccdeaa6（PRP-92 のログの仕上げ、docs のみ）へ進んでいて `merge-base --is-ancestor` が偽。手順1に戻った
+- 取り込み（a967501a9、衝突なし）の後に (1)〜(3) を確かめ直した: テスト OK、差分のファイルは上と同じ、run 47533327682（a967501a9、compare_ref＝e2ccdeaa6）成功「compare: 差分なし」
+- 2回目: 再 fetch で origin/cloudflare は進んでおらず `merge-base --is-ancestor` が真。`git push origin work/1205-top-nav:cloudflare` で e2ccdeaa6..08cab7635
+
+### 3. 本番での確かめ
+
+- 08cab7635 の check-runs: Workers Builds: mj 成功・regenerate 成功（生成の対象なし）・notify は skipped
+- 本番の `navbar.js`（`NAV_RACE_PAGES`）と `style.css`（`--mj-nav-band-side`）がこのマージの版になったことを、問い合わせの文字列を変えて確かめた（マージから数分）
+- Playwright（Chromium、UA に mj-internal、`?v=` は未使用の値）での計り:
+
+| ページ | 幅 | ロゴ | 🔎 ≡ の右端 | 本文の列 |
+|---|---|---|---|---|
+| `/houou/` | 1366 | 499 | 879 | 見出しの左端 499、列の中身の右端 867（列 483〜883 の内側） |
+| `/title/` | 1366 | 499 | 879 | 列 400px（最強戦の列の幅）。houou/ と同じ位置 |
+| `/houou/`・`/title/` | 360 | 16 | 356 | TOP-30 で計ったマージ前の値と同じ |
+
+- 黒地のナビのページ（`/rh_results.html`・`/saikyo_mens.html`・`/books/`）: 1366px・360px とも、本番とマージ前の cloudflare（9c2d5be75 の worktree をローカルで配った）でナビの位置・高さ・背景の色・ロゴとトグルの位置が同じ（1366px: 高さ 80・ロゴ 0〜44、360px: 高さ 56・トグル 292〜348、背景 rgb(33, 37, 41)）。`mj-nav-race` の印は付かない
+- ブラウザでの見え方（実機・フォント）は確かめていない。上は本番の HTML・CSS を Chromium で描いた値
+- 決定を `docs/decisions/top.md` に足した。#101 にマージと確かめを書き、着手中を解除した
+
 ## 報告
 
-（作業中）
+- 状態: 完了
+- ブランチ: work/1205-top-nav
+- ログ: https://github.com/retroeater/mj/blob/work/1205-top-nav/docs/logs/CHAT-1205-TOP-31.md
+- 比較URL: https://github.com/retroeater/mj/compare/e2ccdeaa6...08cab7635
+- 確認用URL: https://ryoei.pro/houou/（PC 幅で帯の「R」が見出しの左端の真上、🔎 ≡ が本文の面の右端の上）
+- マージ: 済（08cab7635。条件 (1)〜(3) は2回目の取り込みの後に満たした。楽天の書影の差は出ず、除いたファイルなし）
+- issue: #101
+- 判断が必要なこと:
+  - work/1204-prp-nenpyo は origin/cloudflare とすでに衝突している（`style.css` の年表と書籍の規則の境目・`scripts/generate_pro_pages.py`・pro/ の生成ページ・PRP の docs）。このマージで新たに増えた衝突は無い。PRP 系列で取り込みが要る
+- 未確認の項目:
+  - 実機のブラウザでの見え方（本番の HTML・CSS を Chromium で描いた計りまで）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4e476f54）: https://github.com/retroeater/mj-logs/tree/main/guide/4e476f54
+ガイド文書（この版を写した時点の最新、mj 3ecfb9a4）: https://github.com/retroeater/mj-logs/tree/main/guide/3ecfb9a4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4e476f54/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3ecfb9a4/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3ecfb9a4.md
