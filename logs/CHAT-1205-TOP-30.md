@@ -66,6 +66,33 @@ Chat-Ref: CHAT-1205-TOP-30
 
 - Chat-Ref の重複: `git log --all --grep=CHAT-1205-TOP-30` は0件。work/1205-top-nav はローカル・リモートとも無く、origin/cloudflare（9c2d5be75）から作った
 - 指示欄の末尾は指示文の最後の行と一致。冒頭の雛形の行: 欠けなし
+- #101: 他セッションの着手中コメントなし（直近は TOP-29 の「公開の日まで待つ」）。着手中コメントを付けた
+
+### 手順1: 帯の作りとページの種類ごとの幅
+
+帯の作りは前提どおり: `style.css` 6956行目 `.navbar.mj-nav-band`（`padding: 0 4px 0 16px`。右が 4px なのは、右のボタンが 44px の中に 8px の内側の余白を持つため）、中身は `navbar.js` の `mjNavBand()` が作る `a.mj-nav-band-logo` と `div.mj-nav-band-actions`。黒地のナビのページには `.mj-nav-band` が付かない。
+
+計り方: origin/cloudflare（9c2d5be75）の作業ツリーを `python3 -m http.server` で配り、Playwright（Chromium）で幅 1366px で開き、ロゴの左端・右のボタンの右端・h1 の左端・h1 を囲む `max-width` を持つ要素の中身の左右の端を読んだ（外部への要求は止めた。配置だけを見る）。
+
+| ページの種類（`navbar.js` の白地の判定） | 本文の主な列（1366px） | 幅を決めている所 | 帯（今、1366px） |
+|---|---|---|---|
+| log/・辞書・houou/・ouka/・jwrc/・wrcr/（トップ・players・ranking・race）・top/・pro/（トップ・個別・compare） | `.mj-race` 400px（中身の左端 499・右端 867） | `style.css` の `.mj-race { max-width: 400px }` | ロゴ 16・ボタンの右端 1362（画面の両端） |
+| 最強戦の新しいページ（`mj-saikyo-n-page`: トップ・years・vs・年度・対局） | 400px（499〜867） | `body:is(.mj-saikyo-n-page, …) { --mj-saikyo-max-w: 400px }` | 同上 |
+| 放送対局の一覧（`mj-live-n-page`: トップ・タイトル戦・期） | 400px（499〜867） | 同上 | 同上 |
+| タイトル戦（`mj-title-n-page`: 入口・大会・期） | 400px（499〜867） | 同上 | 同上 |
+| r/（良栄） | `.ryoei` 560px（419〜947） | `assets/ryoei/world.css`（RYO 系列の担当） | 同上 |
+| 番組の一覧と各話（wayhome/・exam/・mtsuku/・study/）、放送対局の個別ページ、最強戦の卓のページ（`mj-saikyo-t-page`） | 画面いっぱいの絵（`.mj-video-hero-content` 720px は左寄せ、h1 の左端 48） | `style.css` の番組の部品 | 同上 |
+
+`style.css` のほかの幅（720px〈`.mj-lead`・番組の絵の中身・対局者のカード〉・960px〈`:root` の `--mj-saikyo-max-w`、古い最強戦の表〉・1100px〈番組の各話の一覧〉・1200px〈書籍〉）は、白地の帯のページの主な列ではない（番組のページの各話の一覧の 1100px は絵の下の列で、主な列は画面いっぱいの絵）。
+
+#### 未マージの work/ ブランチの重なり
+
+`style.css`・`navbar.js`・`assets/nav.js`・`scripts/tests/test_top_page.py` を変えているもの:
+
+| ブランチ | ファイル | 重なり |
+|---|---|---|
+| work/1205-top（新トップの公開、待たせている） | `navbar.js`・`scripts/tests/test_top_page.py` | `navbar.js` は白地の判定の `/top/` の行を `/`・`/index.html` に替えている。この指示は判定の行を変えず、判定の後の `newNavCurrent` の名前（「トップ」は両方で同じ）を読むので、同じ行は変えない。テストは別の検査の行 |
+| work/1204-prp-nenpyo | `style.css` | 年表の規則（5506行目付近）の追加。帯の規則とは別の箇所 |
 
 ## 報告
 
