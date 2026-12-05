@@ -1,0 +1,74 @@
+# CHAT-1205-TOP-27
+
+- 着手日時: 2026-12-05
+- 対象issue: #101、#654（マージのコメントだけ）
+- ブランチ: work/1204-top（CHAT-1204-TOP-26 の続き）
+- 着手時HEAD: 4fbc84b0e
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：AI 検索のカードを頭文字で先に出す直し（TOP-26）を、楽天の書影の差3件を除いてマージする（#101） Chat-Ref: CHAT-1205-TOP-27 マージ: 承認済み（チャットで）。条件: (1) origin/cloudflare を取り込んだ後にテスト（`python3 -m unittest discover -s scripts/tests`）が通る (2) cloudflare との差分（`git diff --name-only origin/cloudflare...HEAD`）が TOP-26 の変更（`assets/top_ask.js`・`scripts/tests/` の検査・docs〈`docs/decisions/` を含む〉）・ログだけ (3) 取り込んだ後の `regenerate-page.yml` の作業ブランチでの手動実行（dry_run・all・compare_ref＝その時点の origin/cloudflare）で、中身の違う生成物が無い。ただし楽天の書影の取り直しによる差（TOP-26 で出た `data/rakuten_books.json`・`pro/hiroe.sugawara.28/index.html`・`pro/kenji.katsumata.17/index.html` と、同じ理由で出るもの）は、同じコードどうしの比べでも出ることを確かめたうえで除いてよい（除いたファイルと理由をログに書く）。1つでも満たさなければマージせずに止まる 貼る時機: CHAT-1204-TOP-26 の判断待ちの後（TOP-26 と同じセッションの続きで可） 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1204-top への push と cloudflare へのマージを許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。未マージの work/1204-top を続けて使う（TOP-26 の直しをマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）。取り込みで生成物でない文書が衝突したとき、両方の変更が両立する衝突（追記どうし・隣り合う行）は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。 CHAT-1204-TOP-26 のログの `## 報告` の状態が「判断待ち」であることを確かめ（違えば何もせず止まる）、その状態の末尾に `/ 続き: CHAT-1205-TOP-27` を足す。
+
+目的
+TOP-26（AI 検索の選手のカードを写真の索引を待たずに頭文字で先に出し、届いたら写真に替える。F-33）は、マージの条件 (3) の比べで楽天の書影の取り直しによる差が3件出て止まった。この差を判定から除いて、マージする。
+決定（2026-12-05、平野さん。TOP 系列のチャットで）
+
+* TOP-26 の条件 (3) で出た3件（`data/rakuten_books.json`・`pro/hiroe.sugawara.28/index.html`・`pro/kenji.katsumata.17/index.html`）は、TOP-26 の変更によるものではないので判定から除き、マージしてよい（マージの可否はほかの問いと分けて聞いた。条件は冒頭の「マージ:」の行）
+* dry_run の比べが楽天の書影の取り直しのたびに差を出す件は、この指示では扱わない（チャット側で扱いを別に決める）
+
+前提（チャット側。平野さんの決定ではない）
+
+* TOP-26 のログの `## 経過`「マージの条件の確かめ」に、同じコードどうしの比べでも同じ3件が出たことが書いてある。取り込み直した後も、除くファイルは同じ確かめ（取り込んだ直後の比べと同じコードどうしの比べ）で選ぶ
+* TOP-26 の条件 (4)（画面の3つの場合）は確かめ済み。取り込みで `assets/top_ask.js` が変わったときだけ、同じ確かめをやり直す
+
+手順
+
+1. origin/cloudflare を取り込み、マージの条件 (1)〜(3) を確かめる（確かめた一覧と除いたファイルをログに書く）
+2. 条件を満たせば `git push origin work/1204-top:cloudflare` でマージする（push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD`。偽なら1に戻って取り込み直す。2回目も追いつけなければ止まる）
+3. 本番の `https://ryoei.pro/assets/top_ask.js?v=<未使用の値>` に直した形が入ったことを確かめる（15分で反映されなければ「未確認の項目」に回す）。#101 と #654 にマージをコメントし、#101 の着手中を解除する。上の決定を `docs/decisions/top.md` に足す
+
+スプレッドシートを読み書きする実行（ほかのセッションの分を含む）が無いことを見てから起動する。読み書きするかどうかは Code がワークフローとスクリプトで確かめる
+止まる条件
+
+* TOP-26 が判断待ちでない、または work/1204-top がすでにマージ済み
+* マージの条件のどれかを満たさない（満たさなかった条件と中身を書く）。除いてよい差の外の差が出たときも止まる
+* 未マージの work/ ブランチが `assets/top_ask.js` の `showCards()`・`loadPhotos()`・`renderCards()` を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり（ドキュメントのみの変更は、行が無くても完了報告のうえマージしてよい）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1205-TOP-27.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1204-top
+- ログ: https://github.com/retroeater/mj/blob/work/1204-top/docs/logs/CHAT-1205-TOP-27.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-top
+- 確認用URL:
+- マージ: 未
+- issue: #101
+- 判断が必要なこと:
+- 未確認の項目:
+- エラー:
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj a64d340e）: https://github.com/retroeater/mj-logs/tree/main/guide/a64d340e
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5001d2a1.md

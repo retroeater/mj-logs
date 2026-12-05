@@ -557,11 +557,11 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 - **付けないページ:** トップ階層（`jpml_pros.html` など。`?name=` などの着地がある。`jpml_pros.html` は pro/ の公開で Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#641・`docs/notes/pros-redirect-worker.md`）・各大会と saikyo/ の
   個人成績 `players/`（`?name=` で選手を選ぶ。#638。選手個別ページ pro/〈#219〉と `?name=` からの 301 ができるまでの暫定）・
   `saikyo/vs/`（`?name=A,B` で選手の組を選ぶ）・`title/` の入口（旧 `jpml_titles.html?name=` が 301 で着き、選手の検索結果になる。
-  #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`pro/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）
-- **付けているページ（2026-11-01 の生成の後で 1,664件: title/ 383・saikyo/ 889・houou/ 11・jwrc/ 11・wrcr/ 11・ouka/ 10・mtsuku/ 62・wayhome/ 44・exam/ 13・noindex の books/ 190・study/ 40）:** 表示の絞り込み・切り替えだけか、クエリを読まないページ。houou/・ouka/・jwrc/・wrcr/ のトップ・
+  #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）
+- **付けているページ（2026-11-01 の生成の後で 2,763件: title/ 383・saikyo/ 889・houou/ 11・jwrc/ 11・wrcr/ 11・ouka/ 10・mtsuku/ 62・wayhome/ 44・exam/ 13・pro/ 1,099・noindex の books/ 190・study/ 40）:** 表示の絞り込み・切り替えだけか、クエリを読まないページ。houou/・ouka/・jwrc/・wrcr/ のトップ・
   `ranking/<部門>/`（`?name=` は表の行の印、`?division=` はその部門のページへ移すだけ）・`race/`（`?term=`・`?league=`）、
   saikyo/ のトップ（`?q=` は個人成績へ移すだけ）・`ranking/`・`years/`・年度・対局・卓、title/ の大会・期（`?q=`・`?name=` の検索欄）、
-  wayhome/・mtsuku/（一覧の `?name=` は絞り込み）・exam/ の一覧と各話。noindex の study/・books/ の個別ページにも付いている
+  wayhome/・mtsuku/（一覧の `?name=` は絞り込み）・exam/ の一覧と各話、pro/ のトップ（`?kana=`・`?place=` などは表示の絞り込み）と個別ページ（クエリを読まない。#641）。noindex の study/・books/ の個別ページにも付いている
 - 値は `lib/page.py` の `PageMeta.canonical`（既定 `None`）で渡し、og:url と同じ、html_handling の影響を受けない正規の URL
   （ディレクトリは末尾スラッシュ付き）にする。ページの種類ごとの受けるクエリと判定の表は #560 のコメント（2026-11-01）。`index.html` 付きの別名（`/houou/index.html` など）は 200 で、canonical のあるページはそれでまとまる
 
@@ -653,7 +653,7 @@ Workers & Pages → `mj` → Settings → Builds:
   からは検証できないため申告の記録として残す）
 
 - **2つ目の Worker `mj-scheduler`**（#504）: 予約実行を起動する Worker。コードは `workers/scheduler/`（`.assetsignore` で配信から外す）。2026-10-05 の夜に、同じリポジトリを Path `/workers/scheduler` で Workers Builds につないだ。check-run は「Workers Builds: mj-scheduler」。設定値（申告値）と watch paths の未確認の点は `docs/notes/scheduler-worker.md`
-- **`jpml_pros.html` の 301 の Worker `mj-pros-redirect`**（#641）: ルート `ryoei.pro/jpml_pros.html*` だけで動く別の Worker（mj-ask の `ryoei.pro/api/*` と同じ形）。コードは `workers/pros-redirect/`。サイトの `mj` に `main` を足すと静的アセットに当たらない要求すべてで Worker が動くため、別にした（#641 の 2026-11-01 の調べ）。Workers Builds のプロジェクトは pro/ の公開のマージの後に平野さんが作る（`docs/notes/pros-redirect-worker.md`「P1」）
+- **`jpml_pros.html` の 301 の Worker `mj-pros-redirect`**（#641）: ルート `ryoei.pro/jpml_pros.html*` だけで動く別の Worker（mj-ask の `ryoei.pro/api/*` と同じ形）。コードは `workers/pros-redirect/`。サイトの `mj` に `main` を足すと静的アセットに当たらない要求すべてで Worker が動くため、別にした（#641 の 2026-11-01 の調べ）。Workers Builds のプロジェクト `mj-pros-redirect` は 2026-12-05 に平野さんが作った（P1。設定〈Root directory `/workers/pros-redirect`・Build watch paths の Include `workers/pros-redirect/**`・Preview builds OFF・API token `mj build token`〉・作るときの artifacts の権限の注意を触らなかったこと・Workers Observability を有効にしていないことは `docs/notes/pros-redirect-worker.md`「P1 の結果」）
 - Cron Triggers: `mj` は静的アセットだけなので持てない（画面の表示「Triggers cannot be added to a Worker that only has static assets.」）。アカウントの Cron Triggers は `mj-scheduler`・`mj-ask` の2本（Workers Paid で 250 本まで。2026-10-21 までの Free は5本）
 
 ### Chrome からダッシュボードの API を読む（#304 の (9) の照合）
@@ -686,11 +686,11 @@ Workers & Pages → `mj` → Settings → Builds:
 
 | トークン | 種類 | 権限 | 用途・置き場所 |
 |---|---|---|---|
-| `mj build token` | User API Token | Workers Builds が自動発行したもの | Workers Builds の本番反映・プレビュー（`mj`・`mj-ask`・`mj-scheduler`）。GitHub の Secret には置かない |
+| `mj build token` | User API Token | Workers Builds が自動発行したもの | Workers Builds の本番反映・プレビュー（`mj`・`mj-ask`・`mj-scheduler`・`mj-pros-redirect`）。GitHub の Secret には置かない |
 | `mj-builds-read` | User API Token（2026-10 末に作成） | Account.Workers Builds Configuration（読み取り。下の「ビルド成否と本番の確認範囲」の Workers CI Read と同じ系統） | GitHub の Secret `CF_BUILDS_TOKEN` の元とみられる（`check-build-failure.yml`、#634） |
 | `mj Actions 転送件数の集計（読み取り専用）` | Account API Token（2026-10 に作成。2026-11-20 の画面で「Created 1mo ago」） | 画面の一覧の表示は「Analytics Read」（アカウントかゾーンかは一覧からは分からない） | GitHub の Secret `CF_ANALYTICS_TOKEN`（`fetch-redirect-counts.yml`。単体と `run-monthly.yml` のジョブ `redirects`）の元とみられる。名前・権限は 2026-11-20 の Account API tokens の画面（平野さんの申告値。Account API Token はこの1本だけ） |
 
-- **`mj build token`**: 平野さんのアカウント（`<平野さんのメールアドレス>`）に紐づく（Workers Builds が自動発行するため Account Token は選べない）。**このユーザーのアカウントが使えなくなると本番反映が止まる。****権限は手で絞らず触らないこと**（次のビルドが壊れうる）。リポジトリを接続し直すと同名トークンが増えるので、古いものは削除する。4本→1本に整理した経緯は `docs/notes/handover-archive-2026.md`。2026-10-06 も1本（申告値。期限なし）。`mj-scheduler` は同じ `mj build token` を使い、接続でトークンは増えなかった
+- **`mj build token`**: 平野さんのアカウント（`<平野さんのメールアドレス>`）に紐づく（Workers Builds が自動発行するため Account Token は選べない）。**このユーザーのアカウントが使えなくなると本番反映が止まる。****権限は手で絞らず触らないこと**（次のビルドが壊れうる）。リポジトリを接続し直すと同名トークンが増えるので、古いものは削除する。4本→1本に整理した経緯は `docs/notes/handover-archive-2026.md`。2026-10-06 も1本（申告値。期限なし）。`mj-scheduler` は同じ `mj build token` を使い、接続でトークンは増えなかった。`mj-pros-redirect`（2026-12-05）も同じで、API Tokens は `mj-builds-read` と `mj build token (Workers Builds)` の2本のまま（申告値、E12）。作るときに出た「artifacts_read・artifacts_write が足りない」という注意でもトークンは触っていない
 - **`mj-builds-read` は消さない**（2026-11-19 の平野さんの決定、`docs/decisions/cloudflare.md`）。消すと `check-build-failure.yml` が本番かプレビューかを確かめられず「確かめられないときは知らせる」側になり、プレビューの失敗でも通知が来る（#634 の前の誤報に戻る）
 - `mj-builds-read` を `CF_BUILDS_TOKEN` とみる根拠（Secret の元のトークン名は GitHub から読めないため推定）: 画面の「最終使用 約15日前」（申告値）と、`check-build-failure.yml` が Cloudflare のビルドの API を最後に呼んだ実行（2026-11-03 16:37 UTC。10/13〜11/19 で API を呼んだのは 11/3 の5回だけ。失敗の check-run のときだけ呼ぶ）が合う。作成「約22日前」も #634 のクローズ（2026-10-27）の頃
 - `mj Actions 転送件数の集計（読み取り専用）` を `CF_ANALYTICS_TOKEN` とみる根拠（同じく推定）: Account API Token がこの1本だけで、名前・権限が `fetch-redirect-counts.yml` の用途と合う。画面の「Last used 6d ago」（2026-11-20 08:27 JST、申告値）と、`CF_ANALYTICS_TOKEN` で Cloudflare を問い合わせた最後の実行（2026-11-13 03:13 UTC の `run-monthly.yml` のジョブ `redirects / fetch`。作業ブランチの試験。11/14 以降の実行は無い）が合う。その実行の `/user/tokens/verify` は 401 で、Account API Token なら通らないこと（`scripts/fetch_redirect_counts.py` のコメント）とも合う

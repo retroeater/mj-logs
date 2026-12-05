@@ -60,6 +60,31 @@ pro/ の公開（CHAT-1205-PRP-74）の後に平野さんが P1（`workers/pros-
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続きの指示。指示欄の末尾は指示文の最後の行と一致。対象の issue（#159・#23・#245・#22・#416・#420・#641）は open
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順はあるが、貼られた指示文では見出しから「作業ブランチの片付け」までが改行なしの1行につながっていた（中身の欠けは無い）
 - 作業ブランチ: origin/work/1205-prp・ローカルとも origin/cloudflare の祖先（マージ済み）。`git merge --ff-only origin/cloudflare` で進めた
+- #641 に着手のコメント（7431552763）
+- 本番の転送の確かめ（2026-12-05 13:04 JST ごろ、curl、UA `Mozilla/5.0 (mj-internal check)`。期待は `docs/notes/pros-redirect-worker.md`「P1 の後の確かめ」）:
+
+| 要求 | 状態 | Location | 期待どおりか |
+|---|---|---|---|
+| `/jpml_pros.html` | 301 | `https://ryoei.pro/pro/` | はい |
+| `/jpml_pros.html?name=白鳥翔`（在籍者） | 301 | `https://ryoei.pro/pro/sho.shiratori.23/` | はい |
+| `/jpml_pros.html?name=ガースネルソン`（「別名」の旧名） | 301 | `https://ryoei.pro/pro/garthe.22/` | はい |
+| `/jpml_pros.html?name=山田太郎でない`（表に無い名前） | 301 | `https://ryoei.pro/pro/` | はい |
+| `/jpml_pros.html?name=`（空） | 301 | `https://ryoei.pro/pro/` | はい |
+| `/jpml_pros.html?name=+白鳥翔+`（前後の空白） | 301 | `https://ryoei.pro/pro/sho.shiratori.23/` | はい |
+| `http://ryoei.pro/jpml_pros.html` | 301 | `https://ryoei.pro/jpml_pros.html`（https へ。その先は上の行） | はい |
+| `/jpml_pros.htmlx` | 404 | なし | はい（5xx でない） |
+| `/JPML_PROS.html` | 404 | なし | はい（大文字はルートに当たらない） |
+| `/pro/`・`/`・`/houou/players/`・`/pro/sho.shiratori.23/` | 200 | なし | はい |
+
+- 転送を返している所: `mj-pros-redirect` の Worker と判断した。根拠は3つ。301 の応答は `Cache-Control: max-age=86400`（`workers/pros-redirect/src/redirect.mjs` の値）だけで、`_headers` の Content-Security-Policy などが付かない（同じ時の `/pro/` には付く。Worker の応答には `_headers` が当たらない）。`?name=` の名前を slug に替える表は Worker にしか無い。`_redirects` に `jpml_pros` の行は無い。
+  Domains タブにルートが見えなかったこととの関係は未確認（ルートは `wrangler.jsonc` の `routes` からデプロイで付く。画面のどこに出るか〈ゾーンの Workers Routes など〉を読む Cloudflare の API の鍵がセッションに無い。`CF_BUILDS_TOKEN` などは GitHub の Secret だけ）。
+  `mj-pros-redirect` の check-run は、P1 の後に `workers/pros-redirect/**` を変えるコミットがまだ無いので出ていない（次に `data.json` が変わる生成で「Workers Builds: mj-pros-redirect」が付く見込み）
+- #420 の houou/ の2ページ（Playwright、`?name=佐々木寿人`）:
+  - `/houou/leagues/?name=…` → 個人成績 `/houou/players/?name=…&view=league` へ移り、検索欄に「佐々木寿人」が見え、✕（解除）が見える。名前の面に選手が出る
+  - `/houou/ranking/?name=…` → 301 で `/houou/ranking/total/?name=…`。表は絞り込まず 100 行のまま、その選手の行に印（`is-me`）。絞り込みでないので抜け出せない状態にならない
+  - どちらも #420 の「絞り込み中が分からず全体に戻れない」は起きない。旧 `houou_leagues.html`・`houou_ranking.html` の `?name=` も 301 で上の2つへ移る
+- 記録（docs だけ）: `docs/notes/redirects.md` の「入れた日」を 2026-12-05 に（判定できる日 2027-03-05、集計に出るかは 2027-01-01 の月次）。`docs/notes/pros-redirect-worker.md` に「P1 の結果」（申告値・本番の確かめ）。`docs/notes/cloudflare.md` の `mj-pros-redirect` の行とトークンの棚卸し。`docs/decisions/pros.md` に節。
+  テスト: `python3 -m unittest discover -s scripts/tests` OK（docs だけなので Node のテストは対象外）
 
 ## 報告
 
@@ -77,12 +102,12 @@ pro/ の公開（CHAT-1205-PRP-74）の後に平野さんが P1（`workers/pros-
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5001d2a1）: https://github.com/retroeater/mj-logs/tree/main/guide/5001d2a1
+ガイド文書（この版を写した時点の最新、mj a64d340e）: https://github.com/retroeater/mj-logs/tree/main/guide/a64d340e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a64d340e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5001d2a1.md
