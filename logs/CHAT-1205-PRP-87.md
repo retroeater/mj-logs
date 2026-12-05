@@ -78,28 +78,36 @@ CHAT-1205-PRP-86 で洗い出した、もうどこからも使われていない
   - (2) docs/notes/design.md の表の `style.css:NNN` の行番号が、先頭側の削除でさらにずれた → 前から古かった行番号で、この指示では直さない（判断へ）
   - (3) 消した部品を説明する経緯の記述（saikyo-page-design.md 382〜385行・static-generation.md の #7 の記録・new-site-design.md:767）→ 経緯として残す
   - 問題なしと確かめた点: 消したものへの参照は0（組み立ての参照を含む）、style.css の括弧の数がそろう、`--lg-*` の継承は変わらない、テストはすべて pass
+- マージ: 再 fetch して祖先を確かめ、`git push origin work/1205-prp-clean:cloudflare`（6e8a876b4..a85fe38fc、12:59 UTC ごろ）。直前に動いていたのは作業ブランチの「公開対象の検査」（シートを読まない）だけで、後に success
+  - push 検知: 「ページの再生成」（run 47522704728）success、コミットを足していない（`git log a85fe38fc..origin/cloudflare` は空）＝配信するページの差なし。HTML が変わらないので sitemap の同期は動かない
+  - check-runs（a85fe38fc）: Workers Builds: mj success（13:02:09Z）
+  - 本番（UA mj-internal、13:04 UTC）: `/assets/share.js`・`/img/x.png`・`/img/note.svg`・`/img/youtube.svg`・`/img/box-arrow-up-right.svg`・`/img/download.svg` はすべて 404（比べに残した `/img/avatar.svg` は 200）。`/style.css` に `.mj-share-btn-round {`・`googlechart` は0件。ブラウザでの見え方は確かめていない（使われていない規則だけを消したので見た目は変わらない見込み）
+- #530: 消したもの・マージの SHA・決定の3項目の結末を書いたコメントを付けて閉じた（`gh api -X PATCH`。「状況:」ラベルは無かった）
 
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1205-prp-clean
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp-clean/docs/logs/CHAT-1205-PRP-87.md
-- 比較URL: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-87.md
+- 比較URL: https://github.com/retroeater/mj/compare/6e8a876b4...a85fe38fc
 - 確認用URL: なし
-- マージ: 未
-- issue: #530
-- 判断が必要なこと: なし
+- マージ: 済（cloudflare a85fe38fc。承認済み〈チャットで、21:47〉。止まる条件には当たらなかった）
+- issue: #530 を閉じた
+- 判断が必要なこと:
+  1. 次の指示（CHAT-1205-PRP-88）の対象は PRP-86 の表 #29〜#32（pro_stats.fetch_sources の要らない読み込み・ワークフローのコメント・check-assets の許可の一覧・promo_video/houou_race）。この指示では触っていない
+  2. docs/notes/design.md の表の `style.css:NNN` の行番号は前から古く、この削除でさらにずれた（自己レビューの指摘2）。直すか、行番号の参照をやめるか
+  3. #28 `fetch_x_posts.STATUS_RE` は決定どおり残した（work/1103-ryo5 の扱い待ち）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a85fe38f）: https://github.com/retroeater/mj-logs/tree/main/guide/a85fe38f
+ガイド文書（この版を写した時点の最新、mj 0ce10934）: https://github.com/retroeater/mj-logs/tree/main/guide/0ce10934
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a85fe38f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
