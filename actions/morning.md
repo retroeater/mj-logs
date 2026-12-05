@@ -1,7 +1,7 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-05 10:21 JST（見た範囲: 2026-12-04 08:21 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: schedule（main）
+- 書き出した時刻: 2026-12-05 11:45 JST（見た範囲: 2026-12-04 09:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
@@ -19,7 +19,7 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-04 17:49 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 21 件に success なし https://github.com/retroeater/mj/actions/runs/47300834084
+- 2026-12-04 17:49 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 20 件に success なし https://github.com/retroeater/mj/actions/runs/47300834084
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
