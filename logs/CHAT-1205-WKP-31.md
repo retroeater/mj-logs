@@ -53,28 +53,78 @@ scripts/morning_report.py の `DELAY_GRACE`（2節「予約実行の未実行」
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし
+- 同じ Chat-Ref のコミット: なし。#564 は open
+- 作業ブランチ: origin/work/1205-wkp もローカルも origin/cloudflare の祖先（マージ済み）なので、`git merge --ff-only origin/cloudflare` で 51e822a43 に進めた
+- 0章ゲート: #564 の範囲（WKP-29 で移した (3)）と指示は合う。CLAUDE.md・handover.md は変えない。cloudflare の直近（PCR-06 の commit-push・ワークフローの変更）は morning_report.py に触れていない
+
+### 手順1
+
+- 同じ論点の issue（`search/issues` で「DELAY_GRACE」「予約実行の未実行」「遅れの可能性」、closed を含む）: DELAY_GRACE を扱うのは #564 だけ。#659（open「朝の報告の判定: 起動の表の変更前の日に新しい時刻を当てて未実行とする」）は2節の判定だが、起動の表を変えた日の予定時刻の当て方の論点で、猶予の値とは別。止まらない
+- 未マージの work/ ブランチで scripts/morning_report.py・scripts/tests/test_morning_report.py を変えているもの: なし
+- `git grep -n 'DELAY_GRACE'`（docs/decisions・docs/logs を除く）: scripts/morning_report.py の 21（定義）・430（「遅れて実行」の判定 `late > DELAY_GRACE`）・434（「遅れの可能性」と「未実行」の分かれ目 `now - due <= DELAY_GRACE`）・449・450（2節の見出しの「◯時間」）。除いた所: docs/decisions/automation.md 1179（WKP-29 の節）、docs/logs の WKP-24・29・31
+- `git grep -n '2〜3時間'`（同じ除外）: scripts/morning_report.py 21 だけ。除いた所: docs/logs の WKP-24 71・WKP-29 33・WKP-31
+- `DELAY_GRACE` を説明する docs の行: 無い。docs/notes/github-actions.md 84（2節の数え方）・cloudflare.md 907・scheduler-worker.md 91（2節を見る所）は猶予の値を書いていない。直す文書は無かった
+- 前提との突き合わせ: 行番号（21・430・434・449・450）、テストの位置（MissingTest・DailyCoverTest、116〜188行）、scheduler-worker.md「動き」の 1.（チェックポイント 5・10・20・40 分後、遅れて届いた回は60分を過ぎれば何もしない）はどれも前提と一致
+
+### 手順2
+
+- e58d56be1: `DELAY_GRACE = datetime.timedelta(hours=1)`。コメントを「Worker の起動は予定から約30秒。埋め合わせが起動しうるのは予定から60分まで（docs/notes/scheduler-worker.md「動き」）。それより後に始まっていない回は抜けたとみなす（#564）」にした（2行）
+- テスト（scripts/tests/test_morning_report.py の MissingTest）:
+  - `test_within_grace_run_not_listed`: 3時間の内の例（予定の2時間45分後に開始）が「遅れて実行」になったので、予定の59分後に開始に直した（自分の変更で落ちると分かっていたテスト）
+  - 足した: `test_grace_boundary_late_run`（61分後に開始 → 「遅れて実行」＋1:01）、`test_grace_boundary_missing`（実行が無く予定から59分 → 「遅れの可能性」、61分 → 「未実行」）、`test_heading_shows_grace`（2節の見出しが「1時間」）
+  - 旧コード（hours=3）の複製で、足した3本が FAIL することを確かめた（ほかの2件の ERROR は複製に .github が無いため）
+- `python3 -m unittest discover -s scripts/tests`: 2676 件 OK
+- docs/decisions/automation.md に「2026-12-05（CHAT-1205-WKP-31）」の節を足した
+
+### 手順3（見込みの確かめ）
+
+選び方（morning_report.py 410〜434行に合わせた）: Worker の表（workers/scheduler/schedule.json。直近30日に変更なし、最後の変更は 2026-11-01 の c618562c9）の行ごとに、2026-11-05 00:09〜2026-12-05 00:09 UTC の予定時刻を `row_matches` で並べる。各予定について、event が schedule・workflow_dispatch、head_branch が cloudflare、created_at が予定以後のうち created_at の最小の1件を取り、遅れ = `started`（run_started_at、無ければ created_at）− 予定。朝の報告は直近の予定だけを見るので、次の予定より後に作られた実行はその予定に数えない。ワークフローの cron は今どのワークフローにも無い（`git grep -n 'cron:' .github/workflows` が0件）ので、表の3行だけ。実行は REST の `actions/workflows/<ファイル>/runs?branch=cloudflare&created=>=2026-11-03`（スクリプトは scratchpad の wkp31/count.py、消える）。
+
+| ワークフロー | 予定の回数 | 実行あり | 遅れ（秒） | 1時間超 | 実行なし |
+|---|---|---|---|---|---|
+| run-daily.yml（毎日 04:00 JST） | 30 | 30 | 25〜27 | 0 | 0 |
+| run-weekly.yml（月曜 03:00） | 4 | 4 | 25〜26 | 0 | 0 |
+| run-monthly.yml（1日 02:00） | 1 | 1 | 26 | 0 | 0 |
+
+- 予定から1時間を超えて始まった回の表: 行なし（0件。見込みと一致）
+- 最初の1件はどれも題が `[scheduled]` の workflow_dispatch
+
+### 自己レビュー（新しい文脈のサブエージェント、1回）
+
+- 対象: `git diff 79fef10f4..e58d56be1`（scripts/morning_report.py・scripts/tests/test_morning_report.py）。観点は docs/notes/self-review.md「渡すもの」と、判定・見出し・参照・文書・新しいテストが変えた分岐を突くか・境界の見え方
+- 結果: 要修正 0 件、提案 2 件。証跡: 判定（`late > DELAY_GRACE`・`now - due <= DELAY_GRACE`）と見出しを読み、60:00 ちょうどは「遅れて実行」に出さず「遅れの可能性」側と確かめた。参照は morning_report.py だけ。3時間を前提にした文書の記述は無い。複製で hours=3 に戻すと足した3本が FAIL。全テスト OK
+
+| # | 区分 | 指摘 | 扱い |
+|---|---|---|---|
+| 1 | 提案 | `started()` は `run_started_at`（最新の試行の開始）を使うので、失敗した予約の実行を予定から1時間超で再実行すると「遅れて実行」に出る（3時間のときも3時間超の再実行で起きていた。1時間で起きやすくなる）。427行の「2件目以降は手動の再実行の見込み」は、同じ実行 ID の再試行には当たらない。直すなら遅れを `created_at` で測る など | 直さない。判定の基準を変えることになり、決定（値を1時間にする）の範囲の外。#564 に移した |
+| 2 | 提案 | Worker の埋め合わせは予定から60:00ちょうどまで起動する（workers/scheduler/src/scheduler.mjs の `CATCHUP_LIMIT_MS`）ので、その実行はキューの待ちで「遅れて実行（＋1:00）」に出うる。見出しの「1時間を超えて」と見かけが食い違う | 直さない。猶予を変えるのは決定の「1時間」を変えることになる。埋め合わせが起きたことを知らせる働きもある。#564 に移した |
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1205-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-wkp/docs/logs/CHAT-1205-WKP-31.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-WKP-31.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
-- 確認用URL: なし
-- マージ: 未
-- issue: #564
-- 判断が必要なこと: なし
+- 確認用URL: なし（スクリプトとテストの変更で、ページは変えていない）
+- マージ: 済
+- issue: #564（済んだことと、自己レビューの提案2件のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし（自己レビューの提案2件は #564 に移した）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ab7c0c8e）: https://github.com/retroeater/mj-logs/tree/main/guide/ab7c0c8e
+ガイド文書（この版を写した時点の最新、mj a1ebb9f2）: https://github.com/retroeater/mj-logs/tree/main/guide/a1ebb9f2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ab7c0c8e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a1ebb9f2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a1ebb9f2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a1ebb9f2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a1ebb9f2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a1ebb9f2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a1ebb9f2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
