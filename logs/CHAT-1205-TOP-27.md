@@ -86,18 +86,26 @@ TOP-26（AI 検索の選手のカードを写真の索引を待たずに頭文�
   - 同じコードどうしの比べ（compare_ref=6eec46699、run 47480351816、成功）: 同じ3件・同じ行数（今回は saikyo/ の差は出なかった）
   - 除いたファイル: 上の3件（楽天の書影の取り直しによる差）。除いた後に残る違う生成物は無い → 満たす
 
+### マージと本番の確かめ
+
+- push 直前の再 fetch で origin/cloudflare は 80def2706、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。`git push origin work/1204-top:cloudflare`: 80def2706..1d3fd3b54
+- 本番（UA に mj-internal、curl）: 05:02:35 UTC に `https://ryoei.pro/assets/top_ask.js?v=<未使用の値>` に `function cardsThenPhotos`・`function photoSwaps`・書き直した `簡略化:` の行（3件）が入り、`loadPhotos().then(` は0件
+- 確かめたのは本番の JS の中身まで。画面の3つの場合は TOP-26 でマージ前にローカルで確かめた。本番のブラウザでは問いを送っていない
+- #101 にマージと確かめをコメントし、着手中を解除した https://github.com/retroeater/mj/issues/101#issuecomment-7432331208 。#654 にマージを1行コメントした https://github.com/retroeater/mj/issues/654#issuecomment-7432331365
+- `docs/decisions/top.md` に決定を足した（79f888922）
+
 ## 報告
 
-- 状態: 対応中
-- ブランチ: work/1204-top
-- ログ: https://github.com/retroeater/mj/blob/work/1204-top/docs/logs/CHAT-1205-TOP-27.md
+- 状態: 完了
+- ブランチ: work/1204-top（CHAT-1204-TOP-26 の続き）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-TOP-27.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1204-top
-- 確認用URL:
-- マージ: 未
-- issue: #101
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 確認用URL: なし（この指示ではコードを変えていない。TOP-26 の直しは本番の assets/top_ask.js で確かめた）
+- マージ: 済（1d3fd3b54）
+- issue: #101、#654
+- 判断が必要なこと: なし
+- 未確認の項目: 本番のブラウザでの AI 検索のカードの出方（問いを送っていない。ローカルの画面と本番の JS の中身までは確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
