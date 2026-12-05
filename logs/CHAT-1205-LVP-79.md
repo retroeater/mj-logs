@@ -394,15 +394,24 @@ PRP-80 はマージ済みなので、pro/ の「すべての実況・解説（N�
 - check-run: 3bd51a13c（コード）は `regenerate`・`check`・`Workers Builds: mj` とも success、e91d4369c（live/ の作り直し）は `Workers Builds: mj` success。その後は docs だけの push で、Workers Builds は走らない（#171）。check-assets（36a812d12）は success
 - 止まる条件: どれにも当たらない（前提の食い違い・同じ論点の open issue・他セッションの着手中なし／件数の表の不一致0人／`?player=`・`?q=`・`?name=` の結果は同じ／テスト・check-run・Workers Builds は成功／生成の差は live/index.html の1ファイルで `data-staff` の追加だけ／未マージの work/ ブランチとの重なりなし）
 
+### マージ（手順3）
+
+- docs: `docs/notes/live-page-design.md`（検索欄の節の `?staff=`、URL のパラメータの行「古い `?title=` `?staff=` は廃止した」を「`?staff=` を実況・解説の絞り込みとして使い直した。古い `?title=` は廃止した」に置き換え、実況・解説の卓ごとの行に `data-staff` を足した）、`docs/decisions/live.md`（この Chat-Ref の節）。矛盾は無かった。`docs/notes/pro-pages.md` の「live/ には実況・解説だけで絞る指定は無い」は事実と合わなくなるので、別のコミット（955cc82a0）で置き換えた
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめて `git push origin work/1205-lvp:cloudflare`。範囲は `420dd03056..f6748a9bc6`
+- マージの後の `regenerate-page.yml`（push 契機、run 47484797389）: success。対象は live_pages・pro_pages（`generate_pro_pages.py` が `generate_live_pages` を読むため）で、結果は「変更なし」（live/ は作業ブランチで作り直し済み、シートの変更なし、pro/ は変わらない）。live/ 以外のページの差は無い
+- f6748a9bc6 の check-run: `Workers Builds: mj`・`regenerate`・`sync`・`check` とも success
+- 本番: `https://ryoei.pro/live/`（`?v=` 付き、UA に mj-internal）の HTML に `data-staff` が969行、`assets/live.js` に新しいコード（`PERSON_FILTERS`）。Playwright で本番の `?staff=HIRO柴田` は82行、`?player=HIRO柴田` 77行、`?q=HIRO柴田` 163行（作業ブランチの確かめと同じ）
+- #641 に、pro/ から使う行き先の形（`/live/?staff=<名前>`、相対なら `../../live/?staff=<名前>`、`from` なし）と、N を実況・解説の件数にすると行の数と合うこと、PRP 側で一緒に直すと合うところ（`live_panels()` のコメント・名前を集める式の重複）をコメントした
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1205-lvp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-lvp/docs/logs/CHAT-1205-LVP-79.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-LVP-79.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #641
+- 確認用URL: プレビューは使わず、作業ブランチの生成物をローカルで、マージ後は本番の live/ のトップで確かめた（印: `/live/?staff=HIRO柴田` で82行、`?player=HIRO柴田` は77行のまま）
+- マージ: 済（420dd03056..f6748a9bc6）
+- issue: #641（着手・完了のコメント。本文・状態・ラベルは変えていない）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし

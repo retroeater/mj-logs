@@ -49,6 +49,45 @@ CHAT-1205-WKP-33・34 で作った Worker のテストの CI（check-assets は�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- ログの「指示」欄の末尾は指示文の最後の行と一致。CHAT-1205-WKP-34 のログの `## 報告` は「状態: 判断待ち」。WKP-33 のログには「/ 続き: CHAT-1205-WKP-34」が既にある
+- 同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- work/1205-wkp はリモートにあり、ローカルと同じ。HEAD は 5735e05b2（手動実行の時点のまま。後のコミットなし）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` は偽（cloudflare 420dd0305）
+
+### 1. 調べたこと
+
+- WKP-34 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1205-WKP-35」にした
+- 未マージの work/ ブランチで cloudflare との差に run-daily.yml・check-assets.yml があるもの:
+
+| ブランチ | ファイル | 中身 | 判断 |
+| --- | --- | --- | --- |
+| origin/work/1115-rsc-autowrite（最後のコミット 2026-12-01） | run-daily.yml | 冒頭のコメントの sokuho の行と1行の追記、ジョブ saikyo の `needs: [sns, sokuho]`、ジョブ sokuho の `issues: write` | 別のジョブ・別の行。止まらない（このブランチが後で取り込むとき、冒頭のコメントの近くで合わせることになる） |
+
+  check-assets.yml を変えている未マージのブランチは、この作業のほかにない
+
+### 2. 取り込みとテスト
+
+- origin/cloudflare（420dd0305、CHAT-1204-TOP-26・1205-TOP-27・1205-PRP-79・80 と bot の作り直し）を merge で取り込んだ（dd6bde591、衝突なし）。取り込んだ差分には `assets/top_ask.js`・`workers/` のデータ（pros-redirect・ask の data-schedule.json）が入るが、この作業の対象のファイル（CLAUDE.md・github-actions.md・security.md・automation.md・.github/）は含まない
+- テスト（取り込みの後）: Python 2689件 OK、node の共通の部品 48件 pass、Worker 311件 pass・fail 0
+- `git diff --stat origin/cloudflare...HEAD` と WKP-33・34 のログの差分の範囲の突き合わせ:
+
+| ファイル | 行 | 範囲 |
+| --- | --- | --- |
+| .github/actions/worker-tests/action.yml | +58 | WKP-33（部品）・WKP-34（コメント） |
+| .github/actions/worker-tests/report.js | +79 | WKP-33 |
+| .github/actions/worker-tests/test/report.test.js | +113 | WKP-33 |
+| .github/workflows/check-assets.yml | +27 −1 | WKP-33（段）・WKP-34（workers/ の変更の判定とコメント） |
+| .github/workflows/run-daily.yml | +39 −1 | WKP-33（ジョブ workers・workers_notice、logs の needs、冒頭のコメント） |
+| CLAUDE.md | 1行 | WKP-33・34（Worker のテストの行） |
+| docs/decisions/automation.md | +15 | WKP-33・34 の節（WKP-35 の節はこのログと同じコミットで足す） |
+| docs/notes/github-actions.md | +5 −3 | WKP-33・34 |
+| docs/notes/security.md | 1行 | WKP-34（道具の表の Worker のテストの行） |
+| docs/logs/CHAT-1205-WKP-33.md・34.md・35.md | — | ログ |
+
+  範囲の外のファイルはない。workers/ は WKP-33・34 の一時のコミットと戻しで net 0
+
 ## 報告
 
 - 状態: 対応中
@@ -65,12 +104,12 @@ CHAT-1205-WKP-33・34 で作った Worker のテストの CI（check-assets は�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9e1d2b26）: https://github.com/retroeater/mj-logs/tree/main/guide/9e1d2b26
+ガイド文書（この版を写した時点の最新、mj f6748a9b）: https://github.com/retroeater/mj-logs/tree/main/guide/f6748a9b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e1d2b26/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6748a9b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
