@@ -94,28 +94,31 @@ Chat-Ref: CHAT-1206-PRP-97
   | 規約・docs | 問題なし |
   | 細かい | `test_ouka_columns.py` 50行の条件の書き方が読みにくい（結果は同じ）→ 直さない（動作は正しく、変更を最小にするため） |
   | 差分の外 | houou-top.md の消した JS の記述が古い → 2f23bdcf6 で外した |
+- 手順3 マージ: 別セッションの「ページの再生成」（work/1206-top、run 47583076991）の終了を待ち、起動中の実行が無いこと・祖先であることを再 fetch して確かめ、`git push origin work/1206-prp-leaguekey:cloudflare`（fc5a3ecaa..10dad3352、23:41 UTC）
+  - push 検知: 「ページの再生成」（run 47583737666）success・コミットなし（変わったページ無し）。「公開対象の検査」success
+  - check-runs（10dad3352）: Workers Builds: mj success（23:42:21Z）。配信するページは変わっていない（dry run も差分なし）ので、本番の見え方の確かめは要らない
 
 ## 報告
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1206-prp-leaguekey
-- ログ: https://github.com/retroeater/mj/blob/work/1206-prp-leaguekey/docs/logs/CHAT-1206-PRP-97.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-PRP-97.md
 - 比較URL: なし
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（配信するページの差は無し）
+- マージ: 済（cloudflare 10dad3352。承認済み〈チャットで、2026-12-06 08:13〉。止まる条件には当たらなかった）
 - issue: なし
-- 判断が必要なこと: なし
+- 判断が必要なこと: ブック「R_タイトル戦_成績」のシート「鳳凰」「桜花」の「リーグキー」の列は、平野さんが消してよくなった（コードは読まない）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2ece611d）: https://github.com/retroeater/mj-logs/tree/main/guide/2ece611d
+ガイド文書（この版を写した時点の最新、mj 9f56d33c）: https://github.com/retroeater/mj-logs/tree/main/guide/9f56d33c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ece611d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md

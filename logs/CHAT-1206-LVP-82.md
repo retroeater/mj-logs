@@ -159,6 +159,19 @@ Workers Builds のプレビュー（生成物のコミット bf6ef7fc93 の版�
 - (c) 札が次の行へ下がった行は、どれも「日付の最後の字の右端＋空白＋札の幅」が行の右端を超える（入るのに下がった 0）。360px のトップの行と pro/ の行は、年をまたがない日付でも日付と札が1行に入らない（例: トップの jwrc-r/8/b16-b は「2026年12月3日」の右に札の幅が残らない）ため、札だけ次の行になる。直す前と同じ行数で、行頭の左の 4px のずれだけが無くなった
 - (d) 行のはみ出しは 0。scrollWidth が幅を超えたのは pro/maiko.erikawa.32・pro/shigekazu.moriyama.1 の2ページ（475px）で、上に書いた今後の予定の欄の `visually-hidden`。本番でも同じで今回の変更と関係しない。指示のページ（6ページ）はすべて幅以下
 - (f) 夏目一花: トップの `?player=` の先頭3件・ourai/12/f.html の「他の対局」・pro/ の先頭3件が ourai/12/b8-b「2026年8月29日〜12月5日」→ jwrc-r/8/b16-b「2026年12月3日」（札あり）→ ourai/12/b16-c「2026年8月22日〜11月28日」で、LVP-81 の手順2の表と同じ。6ページとも直す前と後で行の順と日付の文字が同じ
+### サブエージェントのレビュー（1回目、要修正なし）
+
+新しい文脈の general-purpose に、指示文の目的・決定・前提、`git diff origin/cloudflare...HEAD -- style.css scripts/ docs/notes/`、生成物の代表（live/index.html・pro/akio.hanaoka.16）、CLAUDE.md「コード規約」を渡した。レビュー側でも test_live_pages・test_pro_pages・test_study（182件 OK）を流し、生成物から `mj-date-part`・`<wbr>` を外すと origin/cloudflare と一致することを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| `.mj-date-part ~ .mj-members { margin-left: 0 }`（style.css 2838）で、年をまたがない行も札との間が「空白＋4px」から空白だけになる | 意図どおり（行頭で左にずらさないため。上の「手順2: 直し方」に書いた。報告にも書く） |
+| pro/ の札の縦の揃えが flex の中央から inline の baseline に変わる | 意図どおり（live/ のトップの行と同じ形。360・375px のスクリーンショットでずれは見えず、札の無い行の高さは本番と同じ） |
+| コメント・pro-pages.md の「2行まで」は日付の行の数で、札が入らなければ札は3行目 | 意図どおり（日付が2行までの意味。案B どおり札だけ次の行） |
+| 日付の片方が欄の幅を超えるほど狭い幅（約 110px 未満）では切れる・はみ出す | 意図どおり（360px 以上では起きない。対応しない） |
+| pro/ の「年をまたぐ日付＋札」の形のテストが無い | 見送り（live/ と同じ `date_span_html()` を通り、関数の検査と pro/ の札の検査がある。任意の提案） |
+| `date_span_html()`・呼び出し2か所・テスト・ほかの読み手（assets/・workers/） | 問題なし |
+
 - スクリーンショット（360px、本番と比べた）: トップの ourai/8/b8-b の行は「…〜2025年1｜月14日」が「…〜｜2025年1月14日」に、pro/akio.hanaoka.16 の欄は「2024年11月30日〜2025年…」が2行の「2024年11月30日〜／2025年1月25日」に、札の行は札の左の 4px のずれが無くなった。題の行は「…」のまま、行の高さ・並びは変わらない
 
 ## 報告
@@ -177,12 +190,12 @@ Workers Builds のプレビュー（生成物のコミット bf6ef7fc93 の版�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 10dad335）: https://github.com/retroeater/mj-logs/tree/main/guide/10dad335
+ガイド文書（この版を写した時点の最新、mj 9f56d33c）: https://github.com/retroeater/mj-logs/tree/main/guide/9f56d33c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/10dad335/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md

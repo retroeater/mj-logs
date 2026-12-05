@@ -1115,6 +1115,13 @@ PRP 系列（2026-12-03〜05、pro/ の公開まで）の振り返りと Fable 5
 - マージの既定: マージを先に承認した PRP-76・79・80・81 の4本が、仮置きの形を本番に出した後に判断待ちで終わった
 - 足さなかったもの: 指示文の手順が CLAUDE.md の禁止事項に当たった2件（PRP-73 のリモートのブランチの削除、PRP-74 の #276 と食い違う比較ページの noindex）は、mj-git-guard と Code の着手前の決定との突き合わせが止めた
 
+## self-review.md の読む側とテストを流す順の事例（2026-12-06 の申送り〈LVP〉、CHAT-1206-LVP-81）
+
+LVP 系列（CHAT-1203-LVP-75〜78・CHAT-1206-LVP-80。#695 の live/ 側・#705 の起票・Workers Builds の確認、2026-12-03〜06）の振り返りで出た事例。
+規則は docs/notes/self-review.md「渡すもの」の観点（生成物の形を変えたときの読む側とテストを流す順）。
+
+- LVP-75（work/1203-lvp）で live/ のトップの行の日付から「〜更新」を外した。テストの全件は生成物を作り直す前に流し（check-assets.yml の push の run 47035169458・47035227079・47035606535 は Python のテストとも success）、bot の再生成のコミット fa8dba1cf には push のテストが走らなかった。生成済みの `live/index.html` を読む `AfterPublishTest.test_top_rows_in_shown_date_order` が落ちていたのを見逃し、LVP-76 のマージが止まった。チャット側は LVP-75 の「テスト全体 OK」をそのまま平野さんに伝えた
+
 ## docs/notes/cloudflare.md・chrome-reading.md から（2026-10-13、#304）
 
 規則は `docs/notes/cloudflare.md`「ビルド成否と本番の確認範囲（check-runs）」「Chrome からダッシュボードの API を読む」と `docs/notes/chrome-reading.md`「使い方」、#304 の本文の冒頭（担当）が正。
