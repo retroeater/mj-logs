@@ -85,18 +85,20 @@ pro/ の公開（CHAT-1205-PRP-74）の後に平野さんが P1（`workers/pros-
   - どちらも #420 の「絞り込み中が分からず全体に戻れない」は起きない。旧 `houou_leagues.html`・`houou_ranking.html` の `?name=` も 301 で上の2つへ移る
 - 記録（docs だけ）: `docs/notes/redirects.md` の「入れた日」を 2026-12-05 に（判定できる日 2027-03-05、集計に出るかは 2027-01-01 の月次）。`docs/notes/pros-redirect-worker.md` に「P1 の結果」（申告値・本番の確かめ）。`docs/notes/cloudflare.md` の `mj-pros-redirect` の行とトークンの棚卸し。`docs/decisions/pros.md` に節。
   テスト: `python3 -m unittest discover -s scripts/tests` OK（docs だけなので Node のテストは対象外）
+- マージ（docs だけ）: push 直前に `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ `git push origin HEAD:cloudflare`（5001d2a10..a64d340e9）。差は docs/ の5ファイルだけ
+- 閉じた（確かめた結果と a64d340e9 を書いたコメント、「状況:」ラベルを外した）: #159・#23・#245・#22・#416・#420。#420 のコメントの「03 jpml_titles は title/ に移り検索欄に値が見える」は `/jpml_titles.html?name=…` → `/title/?name=…`（301）で `#title_filter` に名前が入って見えることを Playwright で確かめた
+- #641: 本文の P1・E12・「P1 の後に閉じる」・「P1 の前にマージしても」の行に済み、完了のコメント（7431604592）
 
 ## 報告
-
-- 状態: 中断（作業中）
+- 状態: 完了
 - ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-78.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-prp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-78.md
+- 比較URL: https://github.com/retroeater/mj/compare/5001d2a10...a64d340e9
 - 確認用URL: なし
-- マージ: 未
-- issue: #641
-- 判断が必要なこと: 作業中
-- 未確認の項目: 作業中
+- マージ: 済（a64d340e9、docs だけ）
+- issue: 閉じた #159・#23・#245・#22・#416・#420。#641（着手と完了のコメント・本文に済み）
+- 判断が必要なこと: なし
+- 未確認の項目: `mj-pros-redirect` のルートがダッシュボードのどこに出るか（Domains タブには見えなかった。API の鍵がセッションに無い）。P1 の後の最初の `Workers Builds: mj-pros-redirect` の check-run（`workers/pros-redirect/**` が次に変わるとき）。Worker の 301 が転送の集計に出るか（2027-01-01 の月次）
 - エラー: なし
 
 <!-- guide-links -->
