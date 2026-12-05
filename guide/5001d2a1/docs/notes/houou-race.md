@@ -85,7 +85,7 @@
   リーグを選んだとき（最初の表示を含む）は最終成績と帯の状態（最後の節の終わり。節のラベルで最後の節を押したときと同じ）を出し、再生のボタン（「再生」）で第1節の 0.0 から動かす（2026-10-13 の DSN-09。動き・数え方・節の時間は変えない。動きを減らす設定では今までどおり最終の状態だけ）。
   題名の文字は選ぶたびに JS が作る（A は前後を付けない、組のあるリーグは「D1 1組」）。押すと下からシートが出て期・前後期・リーグ・組を選ぶ（選ぶと表はすぐ切り替わる。「完了」・背景・Esc で閉じ、フォーカスは題名に戻る）。
   生成の `race_layout()`（`generate_houou_pages.py`）が骨組みを、`assets/league_race.js` の `setSheet()` が開閉を受け持つ。写真の無い選手は名前の頭の1字の灰色の丸。見た目の値は docs/notes/design.md の各表の適用範囲「houou/ のみ」の行
-- 選手のアイコンは、X の ID があれば `https://x.com/<ID>` を新しいタブで開く（`target="_blank" rel="noopener"`、title/・saikyo/ と同じ）。リンク先は `assets/league_race.js` の `playerUrl()` 1か所（将来、選手ページに差し替える）
+- 選手のアイコンは、連盟プロの個別ページ（`pro/<slug>/`）のある在籍者はそこへ同じタブで、ほかは X の ID があれば `https://x.com/<ID>` を新しいタブで開く（`target="_blank" rel="noopener"`、saikyo/ と同じ）。リンク先は `assets/league_race.js` の `playerUrl()` 1か所。slug は生成が `pro/search.json` から表の選手に足す（`generate_houou_pages.add_pro_slugs()`・`lib/pro_search.py`。pro/ は後に作るので前の生成の索引、2026-11-01 の決定⑨、#641）
 
 ## 告知動画（2026-10、X 向け）
 

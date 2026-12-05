@@ -307,3 +307,18 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - マージは PCR-03 の条件1〜8のとおり（条件付きで承認）。条件6の例外は上の3つ。取り込みの後に、テスト・走査のテスト・レビューを取り直し、手動実行と zizmor は取り込みで関係するファイルが変わったときだけ取り直す
 - 作業中の回答: なし
 
+## 2026-12-05（CHAT-1205-PCR-06）
+
+- #668 の残りを2本に分ける。この指示は共通の部品 `commit-push` とそれを使う `fetch-redirect-counts.yml`・`fetch-youtube.yml`、`regenerate-saikyo.yml:abema`
+  - `commit-push`: 呼ぶ側の checkout に資格情報を残さず、push の段だけにトークンを渡し、道具は絶対パスで呼ぶ（入力 `token`。依存を入れない `check-image-links.yml:gone_list`・`cleanup-logs.yml:cleanup` も同じ形）
+  - `abema`: issue への書き込みを依存を入れない別の job（`abema_notice`）に移し、結果は job の出力で渡す
+  - 走査のテストの例外は0にする
+- 後の指示（CHAT-1205-PCR-07）に回したもの（#668。PCR-05 の一覧をこれで置き換える）:
+  - 共通の部品 `upsert-issue`（`actions/github-script` の既定のトークン）
+  - 知らせの5段（`regenerate-page.yml:regenerate` の帰り道の知らせ2段、`update-live-channel.yml:update` の層2・層3の知らせ3段）
+  - 既定のトークンを数えると当たる9つの job: `check-image-links.yml` の check・saikyo・sns_book、`check-meibo.yml` の meibo・ampai、`check-saikyo-unregistered.yml:check`、`check-wayhome.yml:check`、`sync-dojo-calendar.yml:sync`、`sync-yotei.yml:sync`
+  - `fetch-redirect-counts.yml:fetch` の #568 へのコメント（`upsert-issue`。依存を入れ、`issues: write` を持つ job の中）
+  - 既定でトークンを受け取る action を数える走査のテストの読み方
+- マージは条件付きで承認（テストが例外なく全部通る／`commit-push` を使う全部のワークフローと `regenerate-saikyo.yml` の手動実行〈書き込まない形〉が success／`commit-push` の push の段と `abema` で分けた job を bare の4通りで確かめる／zizmor の件数が増えない／差分が部品・それを使うワークフロー・`regenerate-saikyo.yml`・テスト・説明の docs だけ／走査のテストの例外が0で、origin/cloudflare では3つで落ちる／呼ばれ方ごとの振る舞いが変わらない／レビューの指摘が残っていない）
+- 作業中の回答: なし
+

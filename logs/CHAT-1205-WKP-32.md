@@ -126,6 +126,13 @@ Chat-Ref: CHAT-1205-WKP-32
 - 51c5cc01e はコメントと help の文だけで、再レビューはしていない（自分で読み直し、全テスト 2676 件 OK、`--help` が動くことを確かめた）。ワークフローの変更はコメント1行なので、手動実行はやり直していない
 - 手順1の表の追記: scripts/sync_live_calendar.py 139（`--max-deletes` の help「schedule の実行では使わない」）→ 直す（上の2）。ほかに語だけで schedule を指す行は、.github/workflows/ask-weekly.yml 4・check-sheets-reader.yml 5（「schedule…を持たず」で、契機が無いことを書いた文）と scripts/morning_report.py 437（過去の実行を数える側の文）で、どれも残す
 
+### マージ
+
+- push の前に origin/cloudflare が進んでいた（PRP-77 など）ので `git merge --no-edit origin/cloudflare` で取り込んだ。衝突なし、取り込み後のテスト OK、cloudflare との差は手順1の表の箇所・そのテスト・docs/decisions/automation.md・このログだけ
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git push origin work/1205-wkp:cloudflare` で 6a864dbec..a40488fc2
+- マージ後の check-run（a40488fc2）: 「Workers Builds: mj」success、`check` success、check-build-failure の `patrol`・`notify` は skipped。失敗なし
+- #564 にコメント: https://github.com/retroeater/mj/issues/564#issuecomment-7430699371
+
 ## 報告
 
 - 状態: 完了
@@ -133,7 +140,7 @@ Chat-Ref: CHAT-1205-WKP-32
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-WKP-32.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-wkp
 - 確認用URL: なし（ワークフロー・スクリプト・テストの変更で、ページは変えていない）
-- マージ: 済
+- マージ: 済（a40488fc2。マージ後の check-run に失敗なし）
 - issue: #564（済んだことのコメント。本文・状態・ラベルは変えていない）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -142,12 +149,12 @@ Chat-Ref: CHAT-1205-WKP-32
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3b0702de）: https://github.com/retroeater/mj-logs/tree/main/guide/3b0702de
+ガイド文書（この版を写した時点の最新、mj 5001d2a1）: https://github.com/retroeater/mj-logs/tree/main/guide/5001d2a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b0702de/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5001d2a1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6c393be0.md
