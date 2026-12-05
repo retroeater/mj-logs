@@ -29,7 +29,6 @@
 | 対象 | セレクタ | 説明文の上限 |
 |---|---|---|
 | 表11ページ（幅100%） | `body:has(.mj-table)` | `none` |
-| `jpml_pros` | `body:has(#pros_table)` | `--mj-pros-table-width`（934px） |
 | リーグ2ページ | `body:has(.mj-league-chart-desktop)` | `--mj-league-chart-desktop-width`（1400px）。480px以下はモバイル用SVG（上限なし）に合わせ `none` |
 | 牌効率 | `body:has(.mj-bar-chart-desktop)` | `--mj-bar-chart-desktop-width`（1200px）。480px以下は `--mj-bar-chart-mobile-width`（360px） |
 
@@ -40,7 +39,7 @@
 
 #### 検討事項: 逆向き（既定を none にする）書き方
 
-既定を `max-width: none` にし、`jpml_pros`・グラフ3ページ・`video_wayhome` /
+既定を `max-width: none` にし、グラフ3ページ・`video_wayhome` /
 `wayhome/` を例外にする書き方もある。ページを追加しても取り残されない反面、
 表を持たないページが説明文を得たときに画面幅いっぱいまで伸びる。壊れ方が
 大きいのは後者なので現行方式（opt-in）を採った。#111・#141 で対象ページが

@@ -12,8 +12,7 @@
 (リンクの下線を消す。`resource_logs.html`の移行で追加)。
 ページ固有の列幅・列固定・行高(`contain-intrinsic-size`)などはIDセレクタ
 側に残している。`.mj-sort`(ソート見出し用のbuttonスタイル)は
-`jpml_pros.html`専用の機能のため`#pros_table`側に置き、`.mj-table`側には
-汎用化していない。`jpml_test.html` / `resource_logs.html` /
+旧`jpml_pros.html`専用の機能のため`#pros_table`側に置いていた(2026-12-05 の退役で消した、#645)。`jpml_test.html` / `resource_logs.html` /
 `video_live.html` の移行で2〜4ページ目の適用例ができた。
 `video_live.js`は`jpml_test.js`とテーブルidが違うだけでほぼ同一で、
 型Aの実装が収束してきた最初の例。
@@ -98,8 +97,7 @@
   `.mj-table`に変更した。絞り込み欄を持たないページでも
   `updateOffsets()`(`--navbar-height`/`--content-offset`の設定)は必要で、
   これが走らないとstickyヘッダーとbodyの`padding-top`が既定値90pxのまま
-  固定されるため。`jpml_pros.html`は`table.js`を読み込まず`jpml_pros.js`を
-  使うため、この変更の影響を受けない
+  固定されるため
 - **`fetch_sheet()`に`formatted: bool = False`を追加した。** シートは
   生の数値とは別に表示用文字列を持ち、表示形式(`#,##0.0`等)が反映されている
   (gviz の`f`、今は Sheets API の`FORMATTED_VALUE`)。旧Google Charts版の`Table`は
@@ -289,18 +287,16 @@ handover.md 5章から移した。ページの一覧は下の「ページの一�
 
 ### 生成スクリプトの構成（lib/page.py）
 
-- `jpml_pros.html`は独自の`scripts/generate_jpml_pros.py`のまま。型A/A'の9ページは`scripts/lib/page.py`（HTMLテンプレート・行組み立て・画像セル・エスケープの共通処理）を使い、各`scripts/generate_<ページ名>.py`は「設定(`PageMeta`/`TableConfig`) + 行組み立て関数」だけを持つ（#7の共通化）。型C・型D・`video_wayhome.html`・`wayhome/`のエピソード個別ページは表を持たないため`lib/page.py`の`render_content()`を使う。いずれも`scripts/lib/sheets.py`経由でスプレッドシートを読む（Sheets API、`google.visualization.Query`と同じSELECT構文の一部を再現する。下の「シートの読み方（Sheets API）」）
+- 型A/A'のページは`scripts/lib/page.py`（HTMLテンプレート・行組み立て・画像セル・エスケープの共通処理）を使い、各`scripts/generate_<ページ名>.py`は「設定(`PageMeta`/`TableConfig`) + 行組み立て関数」だけを持つ（#7の共通化）。型C・型D・`video_wayhome.html`・`wayhome/`のエピソード個別ページは表を持たないため`lib/page.py`の`render_content()`を使う。いずれも`scripts/lib/sheets.py`経由でスプレッドシートを読む（Sheets API、`google.visualization.Query`と同じSELECT構文の一部を再現する。下の「シートの読み方（Sheets API）」）
 - `lib/page.py`はサブディレクトリのページ（`wayhome/`配下）向けに`asset_prefix`引数を持つ（既定は空文字、#162）。head内のアセット参照（`style.css`・`assets/vendor/*`・`favicon.ico`・`navbar.js`・`table.js`）にこの接頭辞を付ける。`wayhome/`配下のページは`"../"`を渡す。あわせて`PageMeta`に`og_image`/`og_image_width`/`og_image_height`/`og_image_alt`/`canonical`を持たせ、ページごとに差し替えられるようにした（既定はそれぞれ`img/ogp/site/index-white.png`（#581）・1200×630・`"ryoei.pro"`・`None`=canonicalなし。#113の判断どおり）。サブディレクトリを増やす場合はこの仕組みを再利用できる
 - **ページ別のOGP画像は`img/ogp/<区分>/`以下に置く（#339）。** 全ページ共通の画像は`PageMeta.og_image`の既定`img/ogp/site/index-white.png`（白地・黒字、#581。旧`img/ogp.png`は凍結中の books/ が使うため残す）。「帰り道」は一覧ページの`img/ogp/wayhome/index-<最新話の公開日>.jpg`1枚だけで、`scripts/build_wayhome_ogp.py`が書き出す。名前は`lib/wayhome.py`の`list_og_image_name()`で決め（immutable配信のため中身が変わるときは名前を変える、`docs/notes/ogp.md`）、参照は`resolve_list_og_image()`を通す。今の最新話の画像が未生成なら共通の画像に戻るためページ生成は止まらない。**個別39ページの`og:image`はYouTubeのサムネイル（`resolve_hero_thumb()`、幅・高さはAPIの実寸）をそのまま使う。** 一度はページ別に焼いた画像を使ったが、サムネイルにシリーズ名・大会名・選手名が焼き込まれており、Xのカードでは`og:title`も画像に重なるため二重になる。2026-09-16に取りやめた。最強戦のトップは`img/ogp/saikyo/index-white.png`（`og_image_for()`、卓・カードの代わりの画像も同じ、#343・#581）。title/ は全ページ`img/ogp/title/index-white.png`（`OG_IMAGE`、#232・#581）、houou/ と旧`houou_*.html`は`img/ogp/houou/index-white.png`。4枚とも共通画像と同じ白地・黒字（#212529・#ffffff）で、作り方は`docs/notes/ogp.md`「ページの種類ごとの og:image・og:type の規則」（2026-10-16 に最強戦の橙色・黒地〈CHAT-0916-SY-07〉と大会ごとの画像をやめた、#581）
 - `PageMeta`は`og_title`（既定`None`＝`<title>`と同じ）を持つ。SNSのカード見出しだけを短くしたいページで指定する。「帰り道」の個別ページは`<title>`にシリーズの正式名を残したまま、og:titleを「<大会名> <選手名> | 帰り道 | ryoei.pro」にしている（#339。短縮形は`lib/wayhome.py`の`SERIES_SHORT`）
 - `wayhome/`のエピソード個別ページは`?name=`等のURL変種を持たないため、#113（canonicalなしの判断）の理由が当てはまらない例外として`<link rel="canonical">`を持つ（39ページ）。他27ページはcanonical無しのまま
 - `lib/page.py`はh1直後・`#searchBoxes`手前にページ固有のHTMLを差し込む`content_before`スロット（#102第1段で追加）を持つが、現在どのページも使っていない。ページ固有HTMLをh1直後に差し込む汎用スロットとして残している
-- `jpml_pros`の英字の姓名・所属は「プロ」シート（C・D・E列）ではなく連盟員名簿のブック（`lib/meibo.py`。英字の姓名は「【2】値貼付」タブの「登録名英字姓」「登録名英字名」、所属は「公開」タブ）から登録名で引く。在籍者が名簿のどちらかのタブにいない・名簿の人数が1,000〜1,300を外れるときは生成を止める（#536 の段2。「プロ」の C・D・E 列は段4で消すまで残る）
-- `jpml_pros`の鳳凰戦の列は「鳳凰」の1列（2026-10-17、#584。前の「鳳凰出場」「鳳凰<最新の期>」「鳳凰最高」の3列を置き換えた）。値は個人成績の名前の面のチップと同じ現在のリーグ（`generate_houou_pages.current_league_table()` が `current_league()` を当てる。進行中の期だけに出ている選手も個人成績に載せるので同じく値が付く、2026-10-17。個人成績のページの無い選手は空欄）で、行き先は個人成績の期別（`HOUOU_PLAYERS_URL`。鳳凰戦の Ampai へは期別の進行中の期の行から行く）。検索欄は placeholder「鳳凰」・label「鳳凰戦の現在のリーグで検索」。`houou/ask-players.json` との一致は `test_jpml_pros.py` の `GeneratedHououColumnTest` で確かめる
-- `jpml_pros`の成績の列の元の8項目（鳳凰出場・鳳凰<最新の期>・鳳凰最高・桜花出場・桜花<最新の期>・桜花最高・最強出場・放送対局。鳳凰の3項目は表に出していない）は「プロ」シートの O〜U・W 列（数式）ではなく、`lib/pro_stats.py` が集計元のタブ（「鳳凰」「桜花」「リーグ」「最強戦」、旧「対局」）から生成時に数える。定義は数式と同じ（鳳凰出場は表示 Y の行数、桜花出場は表示を問わない行数、最高は全行のリーグキーの最小を「R_タイトル戦_マスタ」の「リーグ」タブでリーグ名に戻す、最強出場は表示 Y の対局の行数、放送対局は旧「対局」の対局者・実況・解説で登録名を部分一致で含むセルの数。#536 の段3）。最新の期は「鳳凰」の最大の (期, 前後)・「桜花」の最大の期で、見出し・検索欄の placeholder・aria の文言も生成時の期から作る。最新の期のリーグの Ampai の URL は「R_タイトル戦_マスタ」の「Ampai」シート（`lib/ampai.py`、`live.SPREADSHEET_ID`。2026-10-23 に「R_Ampai」の「成績表」から移した、#624。1行＝タイトル戦・期・前後・リーグ・組、「-」は空）から、選手の最新の期のタイトル戦・期・前後・リーグ・組（組は「鳳凰」の「組」の列、`lib/houou_tab.py`。どちらも 1・2・3…の数字で、「-」・空欄は組なし。それ以外は止める。Ampai の「組」は gviz と同じく数の列とみなして数でない値を空で返すため、表示の値〈`fetch_csv()`〉でも確かめる）で引く。合う行が無ければリンクを付けない（鳳凰位・桜花も付かない）。最新の期の行がブックに1行も無いときは生成のログに警告を出し、`check-meibo.yml` の毎朝の実行（run-daily、`scripts/check_ampai.py`）が issue「Ampai の URL が無い期」に書く（#548。「プロ」の鳳凰Ampai・桜花Ampai 列と「鳳凰Ampai」「桜花Ampai」タブは読まない）。「リーグ」タブ（スプレッドシート「R_タイトル戦_マスタ」、`live.SPREADSHEET_ID`。2026-10-13 に正本から移した）は1行が タイトル戦・リーグ名・リーグID で、見出しで読む（`league_maps()`）。`generate_ouka_leagues.py` の選手候補も「桜花」タブに1行でもある在籍者で判定する（旧「桜花最高」が空でない人と同じ）
-- `jpml_pros`ほかの X・note・YouTube の ID と画像の URL は「プロ」「連盟プロ以外」の列ではなく SNS ブックから `lib/sns.py` で引く（2026-10-11、#514、`docs/notes/sns-book.md`。旧列は数日後に空にする）。
-- `jpml_pros`のYouTubeアイコンだけはシートではなくYouTube Data API（channels.list）から取り、`data/youtube_channels.json`を経由する（#3。キーはActions secret `YOUTUBE_API_KEY`）。
-  取得は週次`all`と`target_page`空/`all`の手動実行時のみ。失敗しても既存JSONでアイコンは維持され、ジョブだけ失敗扱いになる
+- 在籍者の英字の姓名・所属は「プロ」シート（C・D・E列）ではなく連盟員名簿のブック（`lib/meibo.py`。英字の姓名は「【2】値貼付」タブの「登録名英字姓」「登録名英字名」、所属は「公開」タブ）から登録名で引く。在籍者が名簿のどちらかのタブにいない・名簿の人数が1,000〜1,300を外れるときは生成を止める（#536 の段2）
+- 最新の期のリーグの Ampai の URL は「R_タイトル戦_マスタ」の「Ampai」シート（`lib/ampai.py`、`live.SPREADSHEET_ID`、#624）から引く。最新の期の行がブックに1行も無いときは `check-meibo.yml` の毎朝の実行（run-daily、`scripts/check_ampai.py`）が issue「Ampai の URL が無い期」に書く（#548）。「リーグ」タブ（同じブック）は1行が タイトル戦・リーグ名・リーグID で、見出しで読む（`pro_stats.league_maps()`）。`generate_ouka_leagues.py` の選手候補は「桜花」タブに1行でもある在籍者
+- X・note・YouTube の ID と画像の URL は「プロ」「連盟プロ以外」の列ではなく SNS ブックから `lib/sns.py` で引く（2026-10-11、#514、`docs/notes/sns-book.md`）。SNS ブックの YouTube の画像は YouTube Data API（channels.list）から取った `data/youtube_channels.json` を `update_sns_book.py` が読む（#3。キーは Actions secret `YOUTUBE_API_KEY`、`fetch-youtube.yml`）
+- 旧 `jpml_pros.html`（独自の `generate_jpml_pros.py`。鳳凰戦の列・成績の8項目〈`lib/pro_stats.py` が集計〉・YouTube アイコン）は 2026-12-05 に退役し pro/ へ 301 で移した（#645。`workers/pros-redirect/`）
 - `wayhome_episodes`だけは出力が単一ページではなく`wayhome/`配下39枚になる（#162）
 - `saikyo_pages`（`scripts/generate_saikyo_pages.py`）も出力が単一ページではなく、`saikyo/`配下のトップ・年度・対局・卓のページと、`sitemap-saikyo.xml`（全部）になる（#319・#549、`regenerate.py`の`OUTPUT_OVERRIDES`は`"saikyo/"`）。表を持たず`render_content()`と`assets/saikyo.js`を使う。設計は`docs/notes/saikyo-page-design.md`
 - `title_pages`（`scripts/generate_title_pages.py`）は`title/`配下の入口・大会ページ・期ページと、`sitemap-title.xml`を書き出す（#222、`OUTPUT_OVERRIDES`は`"title/"`）。`sitemap-title.xml`は公開（#413、2026-09-28）から`sitemap.xml`が参照する。仕組みは`docs/notes/title-pages.md`
@@ -366,17 +362,17 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
   欠けている・重複しているときだけ止め、知らない列が増えても止まらない形にする（列記号の `SELECT A,I,J` は並べ替えで無言に別の列を読む）
 - **「プロ」シートは `lib/pro_sheet.py` の `fetch_pros()` で読む**（#536）。ブックは「ryoei.pro_選手」（`pro_sheet.SPREADSHEET_ID`。「連盟プロ以外」「別名」も同じブックで、`lib/live.py` の `PLAYERS_SPREADSHEET_ID`・`spreadsheet_of()`、#567）。読む列は見出しの定数（`pro_sheet.NAME`・`SORT_KEY` など）の組で渡し、
   在籍は見出し「表示」が Y の行（旧 `WHERE Y = "Y"`）、並びは `sort=True` で「ソートキー」の順（旧 `ORDER BY B`）。
-  「表示」が N の人（名簿にいて本番に出す時機を待つ人）は、本人のページ（jpml_pros・houou/ の在籍者・辞書・誕生日・SNS ブック）には出さず、
+  「表示」が N の人（名簿にいて本番に出す時機を待つ人）は、本人のページ（pro/・houou/ の在籍者・辞書・誕生日・SNS ブック）には出さず、
   ほかの人のページ（/live・title/・saikyo/・順位変動・帰り道・書籍）と検査（名簿・最強戦の未登録・帰り道）・道場部ゲストの照合では
   登録済みとして名前だけで扱う（写真・X は出さない）。後者は `fetch_pros(..., hidden=True)`（`lib/sns.py` の同名の関数は、その人の SNS の値を空にする）で読む（2026-10-13）。見出しはセル内改行を除いて比べ
   （「鳳凰\nAmpai」は `鳳凰Ampai`）、A列の「登録名\n0.74」は改行の前の「登録名」で引く（#467）。必要な見出しが無い・2つ以上の列に当たるときは止める。
   SNS の見出し（`X_ID` など `pro_sheet.SNS_HEADERS`）を渡すと止める（列は 2026-10-12 に廃止。値は `lib/sns.fetch_pros()` が SNS ブックから入れる、#514）。
   列記号で「プロ」を読む箇所は無い（`scripts/tests/test_pro_sheet.py` が `WHERE Y = "Y"`・`PRO_QUERY` などの再登場を検査する）。
   **廃止する11列（C・D・E・O〜U・W、`pro_sheet.RETIRED`）はどこも読まない**: 英字の姓名・所属・読みは名簿（`lib/meibo.py`。`check_pros()` が在籍者の欠けと人数を検査して止める）、
-  成績の8列は `lib/pro_stats.py`、鳳凰戦の選手候補は `lib/houou_leagues.py` の `load_candidates()`（「鳳凰」タブに1行でもある在籍者）
+  成績の8列は読まない（旧 jpml_pros だけが使っていた）、鳳凰戦の選手候補は `lib/houou_leagues.py` の `load_candidates()`（「鳳凰」タブに1行でもある在籍者）
 - **在籍者（「プロ」シート）が変わったとき（退会・入会・「表示」の切り替え）に作り直す生成物**（2026-10-17、HOU-67。HOU-64 で退会者1名を除いたとき、指示の対象の外の生成物が残った）。
   ページ名は `regenerate.py` の対象名。読み元は `pro_sheet.fetch_pros()`（`lib/sns.py` の同名を含む）と `lib/meibo.py`。洗い出しは `grep -l "fetch_pros\|meibo\.fetch" scripts/generate_*.py scripts/lib/*.py`
-  - 在籍者だけを出す（行・人数・順位が変わる）: `houou_pages`（`houou/search.json`・`houou/ask-players.json`・`houou/results/`・ランキング・説明文の人数）、`jpml_pros`（行と人数）、
+  - 在籍者だけを出す（行・人数・順位が変わる）: `houou_pages`（`houou/search.json`・`houou/ask-players.json`・`houou/results/`・ランキング・説明文の人数）、`pro_pages`（在籍者のページと人数）、
     `ask_data`（`workers/ask/data.json` の `people`・ランキング）、`resource_dictionary`（`dic/pros.json`）。
     `scripts/sync_birthday_calendar.py`（誕生日のカレンダー、ページではない）も在籍者を読む
   - 登録済みの名前として読む（`hidden=True`。「プロ」から行が消えると写真・X が外れ、/live などでは未登録の名前になる。過去の記録の名前は残る）:
@@ -410,9 +406,9 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 `sitemap.xml`（インデックス）が`sitemap-pages.xml`（53件、2026-12-01。pro/ の公開〈2026-12-05〉で `jpml_pros.html` を外した。旧sitemap.xml。ルート直下のページと、専用のサイトマップを持たない houou/・ouka/・jwrc/・wrcr/・log/ のページ。`404.html`〈noindex〉と`saikyo_mens.html`〈年1回の単発企画〉は意図的に除外）と`sitemap-wayhome.xml`（wayhome/39ページ、`generate_wayhome_episodes.py`が生成）と`sitemap-saikyo.xml`（saikyo/配下、`generate_saikyo_pages.py`が生成、#319）と`sitemap-title.xml`（title/配下、`generate_title_pages.py`が生成、#413）と`sitemap-mtsuku.xml`（mtsuku/配下、`generate_mtsuku_episodes.py`が生成、#570）と`sitemap-exam.xml`（exam/配下、`generate_exam_episodes.py`が生成、#613）と`sitemap-live.xml`（live/配下、`generate_live_pages.py`が生成、#362）と`sitemap-pro.xml`（pro/配下、`generate_pro_pages.py`が生成、#641）を束ねる方式（#162）。`robots.txt`のSitemap行は`sitemap.xml`のまま変更していない。lastmodは生成・非生成を区別せずgitの最終コミット日（JST）で、`scripts/update_sitemap_lastmod.py --from-git`が導出する。HTMLを含むpushでは`regenerate-sitemap.yml`、再生成では`regenerate-page.yml`が呼ぶ（#265）。手で書き換えない（`docs/notes/sitemap-lastmod.md`）
 
-### ページ側のJS（jpml_pros.js / table.js / video_wayhome.js）
+### ページ側のJS（table.js / video_wayhome.js）
 
-- 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。`jpml_pros.js`は絞り込みと並び替え（ページ送りなし・全行表示）専用。型A・型A'の10ページは共通の`table.js`（絞り込み・ページ送り、並び替えなし）を使う。設定は`<table>`要素のdata属性（`data-page-size` / `data-name-mode` / `data-filter-param`）で渡し、属性省略時はページ送りなし・完全一致フィルターなしになる。ページ固有のUI（名前セレクトボックス等。今は使うページが無い）はtable.jsとは別の小さなJSで補う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
+- 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。型A・型A'のページは共通の`table.js`（絞り込み・ページ送り、並び替えなし）を使う。設定は`<table>`要素のdata属性（`data-page-size` / `data-name-mode` / `data-filter-param`）で渡し、属性省略時はページ送りなし・完全一致フィルターなしになる。ページ固有のUI（名前セレクトボックス等。今は使うページが無い）はtable.jsとは別の小さなJSで補う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
 - 鳳凰戦・女流桜花・WRC の旧ページの JS（型C の `leagues.js`、Google Charts 依存の `houou_results.js`・`ouka_results.js`・`wrc_results.js`・`league_ranking.js`、順位変動の `houou_race.js`）は #582 で消した（2026-10-19）。新しいページの JS は `assets/league.js`・`assets/league_race.js`
 
 ### regenerate-page.yml
@@ -459,7 +455,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 外部からの読み取り（`lib/sheets.py` のスプレッドシート〈Sheets API〉、`lib/dojo_guest.py` の連盟サイト、YouTube Data API の取得）は、タイムアウト・接続の失敗を `lib/net_retry.py` で2回まで繰り返す（5秒・15秒おき、HTTP の応答は繰り返さない。`lib/sheets.py` は 429・5xx を別に待って繰り返す）。
 Google の API（`lib/sheets.py`・`lib/gcal.py`・`lib/sheets_write.py`・`sync_birthday_calendar.py`）には接続10秒・読み取り60秒のタイムアウトを渡し、読み取り（GET）だけ同じく繰り返す。書き込みは、届いたかが分からず重複しうるため繰り返さない（#472）。
 
-- `check_image_links.py` — `jpml_pros.html` 内の画像URL全件にHEADリクエストを送りリンク切れを検知（毎朝 `run-daily.yml` から〈04:00 JST 起動、`update-sns-book` の後。2026-11-05〜11-10 は毎週月曜の `run-weekly.yml` から〉）
+- `check_image_links.py` — pro/ の在籍者の画像URL全件（#641）にHEADリクエストを送りリンク切れを検知（毎朝 `run-daily.yml` から〈04:00 JST 起動、`update-sns-book` の後。2026-11-05〜11-10 は毎週月曜の `run-weekly.yml` から〉）
 - `collect_saikyo_images.py` — 最強戦の選手写真（SNS ブックの実効の値、#514）で取得できなくなった画像URLを見つけ、SNS ブックでの状態（【3】の X状態・【4】の有無）と一緒にCSV・検知の issue に出す（#333、手動実行＋`check-image-links.yml`から毎朝`--json`実行）。X API は呼ばない（取り直しは `update_sns_book.py`）。`--resolve-test <X ID>`で X API を1件だけ呼んで診断を出す。使い方は`docs/notes/saikyo-page-design.md`「選手写真の更新」
 - `update_sns_book.py` — SNS ブック（選手の X・note・YouTube の ID と画像の URL、#514）の【1】元データ・【2】ID・【3】画像取得を書く（`--check`・`--init`・毎日の更新・`--dry-run`。`update-sns-book.yml`から毎日）。X の画像を X API で取り直すのはここだけ。ページの生成は SNS の値を `lib/sns.py` から読む（2026-10-11 から）。仕組みは`docs/notes/sns-book.md`
 - `cleanup_logs.py` — `docs/logs/`の作業ログのうち、7日を過ぎて片付けてよいもの（完了で「判断が必要なこと」「エラー」が「なし」・取り下げ・続き先が完了／取り下げ／削除済み・論点の無い旧形式）を削除し、条件外のものを種類別（判断待ち・中断／書き方の違反／読めない）に一覧にする（`cleanup-logs.yml`から週1で実行、`--dry-run`で一覧のみ、`--new-rule-date`で規則を入れた日を試せる）。条件は`docs/notes/branch-operations.md`「作業ログの寿命」
@@ -467,7 +463,7 @@ Google の API（`lib/sheets.py`・`lib/gcal.py`・`lib/sheets_write.py`・`sync
 - `check_meibo.py` — 連盟員名簿データ（`lib/meibo.py`）と「プロ」シートの在籍者を登録名で突き合わせ、名簿のみ・プロのみを一覧にする（#370、`check-meibo.yml`から毎朝〈run-daily〉、生成は止めない）。テストは CLAUDE.md「判断・作業の原則」
 - `check_ampai.py` — 最新の期（集計元「鳳凰」「桜花」）の行が Ampai のブック（`lib/ampai.py`）に無いかを調べる（#548、`check-meibo.yml` から毎朝（run-daily）。無ければ issue「Ampai の URL が無い期」に書く。生成は止めない）
 - `regenerate.py` — ページ再生成の共通入口。`scripts/generate_<ページ名>.py`が存在するページを「生成対象」とみなす。`--list`で対象ページ一覧、`all`で全ページ再生成、ページ名指定で単体再生成、`--changed`で変更ファイルから対象判定（`regenerate-page.yml`が使用）
-- `regenerate.py --check <ページ名…|all>` — シートを直した直後、再生成（push・手動実行）の前に、各ページが生成で止まるかだけを確かめる（#551）。対象の選び方は `all` と同じ（`FROZEN_FROM_ALL` を除く）。`--check` を持たないページは**普通に生成してから作業ツリーをそのページの前に戻す**（#533 の `TreeSnapshot`。未コミットの変更も元に戻る。`.gitignore` のファイルは対象外）。生成と同じ経路なので、live_pages の img.youtube.com・帰り道の pbs.twimg.com への HEAD も回る（割り当ての要る API は呼ばない）。`scripts/lib/check.py` を使う生成スクリプトは `--check` を持つとみなし、生成の代わりに `--check` で呼ぶ（書かない。書いたら止まる理由にして戻す）。**2026-10-12 から、`regenerate.py --list` の全ページが書かない `--check` を持つ**（#551）。生成して戻す形は、`--check` を持たない生成スクリプトを足したときの受け皿として残る。どのページも、生成では最初の理由で止まる検査に `stop` を渡せる形（生成では `lib/check.py` の `fail()`・`guard()` が今までどおり止める）にして、`--check` では全部出す。生成では書き出しの後にある検査（title_pages の決勝メンバー行数の照合、houou_race の既定の表示、houou/race/ の枠と説明文、live_pages の `_redirects` の上限）も書く前に回す。ページごとの要点: 帰り道の2本は `lib/wayhome.py` の `check_inputs()` を共有し、写真の HEAD も回す。title 系の3本（title_pages・jpml_pros・jpml_test）は title の検査を同じ関数で通る。live_pages はヒーローの画像の HEAD を回すが `data/live_thumbs.json` は書かない。ask_data は /live で公開しなかった行を警告に出す（生成でも出る）。`lib/page.py` の `generate()` を使うページは `check_rows()`（1行ずつ組み立てて、列の数の違う行などを全部出す。0件は警告）。ouka_leagues は期が0件、resource_efficiency は値が数でない行を止まる理由にする。saikyo_pages は `main()` を書かずに回し（年度・対局・卓・トップの各ページとサイトマップの XML の検査を1つずつ）、生成が print する「警告: 」の行を `lib/check.py` の `warnings_from_print()` で集める。対局が0件なら止まる理由。最後に、ページごとの結果と、止まる理由（生成は失敗したときの出力の最後の行、`--check` は「検査: 止まります」の後の「- 」の行）と警告（出力の`警告: `・`::warning::`で始まる行。続く字下げの行は詳細として数える）を分けて出す。止まる理由があれば終了コード 1、警告だけなら 0。`check_asset_limits` とコミット対象の一覧は出さず、ワークフローからは呼ばない。全ページで約3分（2026-10-12）
+- `regenerate.py --check <ページ名…|all>` — シートを直した直後、再生成（push・手動実行）の前に、各ページが生成で止まるかだけを確かめる（#551）。対象の選び方は `all` と同じ（`FROZEN_FROM_ALL` を除く）。`--check` を持たないページは**普通に生成してから作業ツリーをそのページの前に戻す**（#533 の `TreeSnapshot`。未コミットの変更も元に戻る。`.gitignore` のファイルは対象外）。生成と同じ経路なので、live_pages の img.youtube.com・帰り道の pbs.twimg.com への HEAD も回る（割り当ての要る API は呼ばない）。`scripts/lib/check.py` を使う生成スクリプトは `--check` を持つとみなし、生成の代わりに `--check` で呼ぶ（書かない。書いたら止まる理由にして戻す）。**2026-10-12 から、`regenerate.py --list` の全ページが書かない `--check` を持つ**（#551）。生成して戻す形は、`--check` を持たない生成スクリプトを足したときの受け皿として残る。どのページも、生成では最初の理由で止まる検査に `stop` を渡せる形（生成では `lib/check.py` の `fail()`・`guard()` が今までどおり止める）にして、`--check` では全部出す。生成では書き出しの後にある検査（title_pages の決勝メンバー行数の照合、houou_race の既定の表示、houou/race/ の枠と説明文、live_pages の `_redirects` の上限）も書く前に回す。ページごとの要点: 帰り道の2本は `lib/wayhome.py` の `check_inputs()` を共有し、写真の HEAD も回す。title_pages は title の検査を通る（同じ関数を通っていた jpml_test・jpml_pros は退役、#613・#645）。live_pages はヒーローの画像の HEAD を回すが `data/live_thumbs.json` は書かない。ask_data は /live で公開しなかった行を警告に出す（生成でも出る）。`lib/page.py` の `generate()` を使うページは `check_rows()`（1行ずつ組み立てて、列の数の違う行などを全部出す。0件は警告）。ouka_leagues は期が0件、resource_efficiency は値が数でない行を止まる理由にする。saikyo_pages は `main()` を書かずに回し（年度・対局・卓・トップの各ページとサイトマップの XML の検査を1つずつ）、生成が print する「警告: 」の行を `lib/check.py` の `warnings_from_print()` で集める。対局が0件なら止まる理由。最後に、ページごとの結果と、止まる理由（生成は失敗したときの出力の最後の行、`--check` は「検査: 止まります」の後の「- 」の行）と警告（出力の`警告: `・`::warning::`で始まる行。続く字下げの行は詳細として数える）を分けて出す。止まる理由があれば終了コード 1、警告だけなら 0。`check_asset_limits` とコミット対象の一覧は出さず、ワークフローからは呼ばない。全ページで約3分（2026-10-12）
 - `generate_resource_dictionary.py --check` — 「辞書」タブと「プロ」タブを生成と同じ経路で読み、生成と同じ検査（見出し・知らないカテゴリ・品詞・不正な文字・読みと語の組の重複）を止めずに行い、止まる理由をすべてとカテゴリごとの語数を出す。ファイルは書かない（止まる理由があれば終了コード1。出力の形は `scripts/lib/check.py`）。シートを直した後、指示を書く前に回す
 - `check_asset_limits.py` — 配信ファイル数・最大のファイル・`_redirects`（静的・動的）・`_headers`のルール数を Cloudflare の上限（Workers Paid。ファイル数 100,000）との比で表にし、80% 以上で警告、100% 超でエラー終了する（#387）。`regenerate.py`の最後と`check-assets.yml`から呼ばれ、Actions ではジョブのサマリにも出す
 - `<title>`・meta description・OGP の正は、生成ページは各生成スクリプトの `META`（`PageMeta`）、手書きのページは HTML そのもの（直すときは HTML を直接直す）。一括で書き換える `apply_page_meta.py`（#5）は 2026-10-18 に消した（#517）
@@ -481,7 +477,7 @@ Google の API（`lib/sheets.py`・`lib/gcal.py`・`lib/sheets_write.py`・`sync
 
 2026-09-11、Lighthouse実測を受けて修正した。
 
-- **「移行済みだから速い」は成り立たない。データ件数（DOM要素数）に依存する。** 件数の少ないページは改善し、多いページ（`jpml_pros` 等）は移行しても解決しない
+- **「移行済みだから速い」は成り立たない。データ件数（DOM要素数）に依存する。** 件数の少ないページは改善し、多いページ（旧 `jpml_pros` 等）は移行しても解決しない
 - 件数の多いページの根本解決は表示件数を絞ること（#24の五十音タブ、新サイトで対応）
 - #7 の目的は外部ドメイン依存の解消（#9 の前提）とインラインハンドラの排除でもあるため、件数に関わらず続ける
 - DOM規模の最大の懸念は `houou_results`（15,416行。自前の `row.hidden` 方式に置き換えると全行がDOMに乗る）〔2026-10-19: houou/players/ の選手ごとのJSONへ移し、旧ページは #582 で消した〕
@@ -489,5 +485,5 @@ Google の API（`lib/sheets.py`・`lib/gcal.py`・`lib/sheets_write.py`・`sync
 
 ### 型Aの表の方針
 
-列ヘッダのソートは `jpml_pros.html` 専用（他ページは必要と判断したときだけ追加）。2列ページは `.mj-table-2col`、3列の `video_mtsuku` は `.mj-table-3col`。経緯は `docs/notes/handover-archive-2026.md`
+型A（`.mj-table`）に列ヘッダのソートを持つページは無い（旧 `jpml_pros.html` だけが持っていた。必要と判断したときだけ追加。pro/ のトップは独自の `.mj-pro-sort`）。2列ページは `.mj-table-2col`、3列の `video_mtsuku` は `.mj-table-3col`。経緯は `docs/notes/handover-archive-2026.md`
 
