@@ -158,6 +158,24 @@ _実行中の指示のブランチでなければ、docs/notes/branch-operations
 | 提案9: `--issue-dir` の help、github-actions.md 30行の「（無ければ失敗）」、cleanup-logs.yml 9・104行のコメントが古い | help と github-actions.md は直した（878ee1435・11ba1e207。「（#357 が無ければ失敗）」）。yml のコメントは変えると手動実行が要るので直さず「判断が必要なこと」に書いた |
 | 提案10: chat-side-operations.md 103行の理由が、どの値でも同じと読める | 直した（11ba1e207。「成果物が無いことを示す。どの値でもログは入る」） |
 
+2回目（7757386a5..11ba1e207 の直しの差分だけ）。要修正1・提案4。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正1: 取り下げのとき `git show <作業ブランチ>:<ファイル>` で docs/decisions のファイルを丸ごと写すと、cloudflare から作った `-log` のブランチで、ほかのセッションが足した節が消える | 直した（b37dac96d。ログだけを写し、docs/decisions は取り下げの節だけを cloudflare の版の末尾に足し、`git diff origin/cloudflare -- docs/decisions/` に削除の行が無いことを確かめる）。文書の直しなので、2回目の後でもマージの妨げにしない（self-review.md の「2回目の後はマージしない」はコード・生成物の直し） |
+| 提案2: cleanup-logs.yml の冒頭と通知の段のコメント（「一覧にするログがあるときだけ comment.md ができる」）が古い | 見送り（yml を変えると手動実行が要る。「判断が必要なこと」に書いた） |
+| 提案3: cleanup_logs.py の `issue_comment` の docstring と `--issue-dir` の help が、確かめられなかった（None）ときの1行を書いていない | 見送り（コードの直しは2回目の後なのでしない。「判断が必要なこと」に書いた） |
+| 提案4: 確かめられなかったときの1行「refs が取れない」が、原因を言い切っている（None は git の失敗の全般） | 同上 |
+| 提案5: chat-side-operations.md の「どの値でも」が何の値か分かりにくい | 直した（b37dac96d。「行の値によらずログは入る」。chat-side-operations.md は cloudflare の 22222 → 22204 bytes） |
+
+### 5. マージの前
+
+- 再 fetch で cloudflare が TOP-37・PRP-113 などの分だけ進んでいた。`git merge --no-edit origin/cloudflare` で衝突なく取り込み、テストを回し直した（`python3 -m unittest discover -s scripts/tests` OK、node の共通の部品 67件・Worker 317件 pass）。取り込んだ先端の check-assets https://github.com/retroeater/mj/actions/runs/47660940304 success
+- 差分（`git diff --no-renames --name-only origin/cloudflare...HEAD`）: CLAUDE.md・docs/decisions/operations.md・docs/instruction-template.md・docs/logs/CHAT-1206-WKP-38.md・docs/notes/branch-operations.md・chat-side-operations.md・cloud-sessions.md・github-actions.md・scripts/cleanup_logs.py・scripts/tests/test_cleanup_logs.py・scripts/tests/test_git_guard.py（範囲の内。cleanup-logs.yml・delete_merged_branches.py・cleanup-branches.yml・sync_all_logs.py は変えていない）
+- サイズ: CLAUDE.md 24027（警告域 25600）、handover.md 23913（変えていない）、chat-side-operations.md 22204、instruction-template.md 12172（警告域 12288）
+- 未マージのブランチとの重なり（取り込みの後）: work/1103-ryo5 が docs/notes/github-actions.md を変えている。`git merge-tree` でこの作業ブランチと衝突するのは33〜40行の表の行（fetch-x-posts.yml などの行）と docs/decisions/ryoei.md で、origin/cloudflare と work/1103-ryo5 の間でも同じ2ファイルが衝突する（前からある衝突。この指示が変えた30行目の cleanup-logs.yml の行は衝突の外）。止まる条件（同じ節を変えている・取り込みで衝突する）には当たらないと判断した。work/1204-prp-nenpyo（pro-pages.md）・work/1205-top（handover.md ほか）は、この指示が変えていないファイル
+- 手順3の列挙: 実物の docs/logs だけが未マージのブランチ（work/1206-prp-docs2）が④に出て、成果物の差があるブランチは混ざらない（上の3）
+
 ## 報告
 
 - 状態: 対応中
@@ -174,12 +192,12 @@ _実行中の指示のブランチでなければ、docs/notes/branch-operations
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3b3b33d8）: https://github.com/retroeater/mj-logs/tree/main/guide/3b3b33d8
+ガイド文書（この版を写した時点の最新、mj db01f3be）: https://github.com/retroeater/mj-logs/tree/main/guide/db01f3be
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db01f3be/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db01f3be/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db01f3be/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db01f3be/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db01f3be/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db01f3be/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f9afa044.md
