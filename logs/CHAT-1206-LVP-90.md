@@ -61,6 +61,23 @@ LVP-89 の4件を、Code の案のとおりすべて採る:
 
 ## 経過
 
+### 着手前の確かめ（手順1）
+
+- 指示欄の末尾は指示文の最後の行と一致した。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない。CHAT-1206-LVP-90 のコミットは無かった。貼る時機: work/1206-lvp に LVP-89 のログがあり、状態は「判断待ち」
+- 指示文の「共通手順」の行は「origin/cloudflare を起点に work/<識別子>」のまま（LVP-89 で雛形を直したが、まだ cloudflare に入っておらず mj-logs の雛形も古い）。食い違いではなく、マージの後に雛形が写る見込み
+- 作業ブランチ: `git fetch --prune origin` の後、ローカルの work/1206-lvp は origin と同じ 1156316384。cloud-sessions.md「作業ブランチの用意」の「リモートにあり未マージ」×「続ける指示」で、ff・取り込みは不要（`git merge-base --is-ancestor origin/cloudflare HEAD` は真）
+- 未マージのファイル（`git diff --no-renames --name-only origin/cloudflare...origin/work/1206-lvp`、ログの push の前）: docs/decisions/operations.md・docs/instruction-template.md・docs/notes/branch-operations.md・docs/notes/chat-side-operations.md・docs/notes/cloud-sessions.md（LVP-88・89 の直し）と docs/logs/CHAT-1206-LVP-87〜89.md。コミットは LVP-89 のログ（LVP-89 までの一覧）にあるものに、LVP-89 の df6823bfc4（instruction-template.md・branch-operations.md・cloud-sessions.md）・4b1dae29ee（chat-side-operations.md・branch-operations.md・cloud-sessions.md・decisions/operations.md）・79ced763c0・7801790707・1156316384（docs/logs）を足したもの。LVP-88・89 の差分と docs/logs のほかは無い
+- LVP-89 のログの状態の行に ` / 続き: CHAT-1206-LVP-90` を足した（512debd312。指示欄の md5 は変わらない）
+
+### 直し（手順2、a181c5cda9）
+
+- ① CLAUDE.md「ブランチ運用」の取り込みの衝突の行の括弧書きを「生成ページ・`docs/decisions`/`docs/logs` の末尾の追記どうし・寿命の片付けに消されたログとの modify/delete・指示文が解き方を書いた衝突のほかは止まる」にした
+- ② branch-operations.md の判断3の項の書き出しを決定の文のとおりにした（参照先は「docs/notes/cloud-sessions.md「作業ブランチの用意」」と書いた）
+- ③ cloud-sessions.md「作業ブランチの用意」の最初の fetch を `git fetch --prune origin`（リモートで消えたブランチの追跡ブランチも消す。残ると「リモートに無い」を判定できない）にした。この指示の着手時に同じコマンドを流し、mj-git-guard に止められなかった
+- ④ 中身は branch-operations.md「Chat-Ref の着手前の確認」に小節「docs/logs だけが未マージのブランチ」を足して書いた（判定は cloud-sessions.md と同じ、と参照だけにした）。0章ゲートの重なりの項の末尾と、CLAUDE.md「issueの着手ルール」の同じ目的の確認の括弧（「docs/logs だけが未マージのものは除く」と、除くものの参照先）から、その小節を指す。CLAUDE.md の行に除外を短く書いたのは、①と同じく CLAUDE.md だけを読む受け手にも効かせるため
+- docs/decisions/operations.md の LVP-88 の節に、この4件の決定を足した
+- 4文書の大きさ（作業ブランチの上、警告域／上限）: CLAUDE.md 23,557（25,600／27,648。23,338 から 219 増えた）、docs/handover.md 23,913（同、変化なし）、docs/notes/chat-side-operations.md 22,222（同、変化なし）、docs/instruction-template.md 11,807（12,288／14,336、変化なし）。どれも警告域の下
+
 ## 報告
 
 - 状態: 対応中
