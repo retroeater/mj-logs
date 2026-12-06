@@ -84,7 +84,7 @@ TOP-32・33（PC 幅で ≡ のメニューとページの中の絞り込みの�
 
 ## 報告
 
-- 状態: 中断（マージの前に止めた。cloudflare が2回続けて先へ進み、取り込みが追いつかなかった）
+- 状態: 中断（マージの前に止めた。cloudflare が2回続けて先へ進み、取り込みが追いつかなかった） / 続き: CHAT-1206-TOP-35
 - ブランチ: work/1206-top
 - ログ: https://github.com/retroeater/mj/blob/work/1206-top/docs/logs/CHAT-1206-TOP-34.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-top
