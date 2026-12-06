@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 08:52 JST（見た範囲: 2026-12-06 06:52 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-07 08:54 JST（見た範囲: 2026-12-06 06:54 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,17 +10,9 @@
 - 2026-12-06 08:21 check-assets.yml failure（push・work/1206-lvp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47581964756
 - 2026-12-06 09:12 check-assets.yml failure（push・work/1206-lvp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47586487812
 - 2026-12-06 13:10 check-assets.yml failure（push・work/1206-lvp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47606868306
-- 2026-12-07 08:50 check-assets.yml in_progress（push・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718616872
-- 2026-12-07 08:50 check-image-links.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718632906
-- 2026-12-07 08:50 check-meibo.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718635064
-- 2026-12-07 08:50 check-saikyo-unregistered.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718637363
-- 2026-12-07 08:51 check-wayhome.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718639425
-- 2026-12-07 08:51 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718642756
+- 2026-12-07 08:50 check-image-links.yml queued（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718632906
 - 2026-12-07 08:51 regenerate-page.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718645240
-- 2026-12-07 08:51 sync-dojo-calendar.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718647338
-- 2026-12-07 08:51 sync-yotei.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718649897
 - 2026-12-07 08:51 update-live-channel.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718651966
-- 2026-12-07 08:51 security-check.yml in_progress（workflow_dispatch・work/1207-pcr） https://github.com/retroeater/mj/actions/runs/47718654289
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
