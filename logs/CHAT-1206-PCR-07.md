@@ -125,6 +125,85 @@ nosniff の無いほかの応答（直していない。範囲を広げるかは
 - 2回目（直近2コミット）: 要修正なし。証跡: テスト 263 件通過、route.mjs に変異（POST `/api/ask` を 405 に、週次を 404 に）を入れると足したテストが落ちる
 - 修正後のテスト: Python 2662 件 OK、node ask 263・pros-redirect 7・scheduler 47 件すべて通過
 
+### マージ
+
+- push の直前に再 fetch したところ、origin/cloudflare は e2ed82204 に進んでいた（CHAT-1206-PRP-105 の houou の変更）。作業ブランチに取り込んだ。衝突は無く、取り込んだのは `workers/ask` と関係のないファイルだった
+- 取り込み後のテスト: Python OK、node ask 263・pros-redirect 7・scheduler 47 件すべて通過。`git diff origin/cloudflare HEAD --stat` は `workers/ask`（src・test）・`docs/notes/ask-worker.md`・`docs/decisions/security.md`・このログだけ
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1206-pcr:cloudflare` を実行した（`e2ed82204..81d385b46`）
+
+### マージ後の確かめ（条件5）
+
+- check-runs（81d385b46）: `Workers Builds: mj-ask` が success（2026-12-06T03:51:56Z 完了、production のビルド、Build ID 5c1721f2-3e4e-4b45-8e52-7aa7c5e014a3）。`Workers Builds: mj` も success
+- 本番（UA `mj-internal (CHAT-1206-PCR-07)`。回数の制限の対象〈`/api/ask` の POST〉は送っていない）:
+
+| 要求 | 状態 | ヘッダ |
+|---|---|---|
+| GET `/api/x` | 404 | `content-type: text/plain;charset=UTF-8`・`x-content-type-options: nosniff` |
+| GET `/api/ask/status/x` | 404 | 同じ |
+| GET `/api/ask` | 405 | `allow: POST`・`x-content-type-options: nosniff` |
+| PUT `/api/ask` | 405 | 同じ（WAF の例外は `/api/ask` の経路で、メソッドを問わないので Worker まで届く） |
+| GET `/api/ask/weekly` | 405 | 同じ |
+| GET `/api/ask/status`（変えない応答） | 200 | `content-type: application/json; charset=utf-8`・`cache-control: no-store`・`x-content-type-options: nosniff` |
+
+確かめたのは本番の応答のヘッダまで（ブラウザでの見え方は対象外。この変更は画面に出ない）。
+
+### #619 へのコメント
+
+直したこと・マージの SHA・本番の確かめ・nosniff の無いほかの応答の一覧を書いた（issuecomment-7451054458）。本文・状態（open）・ラベル（分野: セキュリティ）は変えていない。
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1206-pcr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-PCR-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-pcr
+- 確認用URL: なし（Worker の応答のヘッダだけの変更。本番で確かめた。`## 経過`「マージ後の確かめ」）
+- マージ: 済（e2ed82204..81d385b46、マージの SHA 81d385b46）
+- issue: #619（2を直した。1・3が残るので open のまま。コメントを書いた）
+- 判断が必要なこと: なし（nosniff の無いほかの応答の一覧と範囲を広げるかの判断は #619 に移した）
+- 未確認の項目: wrangler でのローカルのバンドル（npx の取得が権限で止まった）。本番の Workers Builds の成功と本番の応答で代えた
+- エラー: なし
+
+404・405 を返す所と直す前後のヘッダ:
+
+| 所 | 状態 | 直す前 | 直した後 |
+|---|---|---|---|
+| 入口 `/api/ask` に POST 以外（`route.mjs`、元は `index.mjs`） | 405 | `allow: POST` | `allow: POST`・nosniff |
+| 入口 `/api/ask/status` に GET 以外（同） | 405 | `allow: GET` | `allow: GET`・nosniff |
+| 入口のほかの `/api/*`（同） | 404 | `content-type: text/plain;charset=UTF-8` | 同じ＋nosniff |
+| 週次の入口 Secret が無い（`weekly.mjs`） | 404 | `content-type: text/plain;charset=UTF-8` | 同じ＋nosniff |
+| 週次の入口 POST 以外（`weekly.mjs`） | 405 | `allow: POST` | `allow: POST`・nosniff |
+
+nosniff の無いほかの応答（直していない）:
+
+| 所 | 状態 | ヘッダ |
+|---|---|---|
+| `weekly.mjs` Bearer が合わない | 401 | `content-type: text/plain;charset=UTF-8` |
+| `weekly.mjs` 週次の要約 | 200 | `cache-control: no-store`・`content-type: application/json` |
+| 範囲の外: `workers/pros-redirect` の 301・Worker の例外による 500 系・WAF の 403 | — | — |
+
+本番の確かめ（マージの後）:
+
+| 要求 | 状態 | ヘッダ |
+|---|---|---|
+| GET `/api/x` | 404 | `content-type: text/plain;charset=UTF-8`・nosniff |
+| GET `/api/ask/status/x` | 404 | 同じ |
+| GET `/api/ask` | 405 | `allow: POST`・nosniff |
+| PUT `/api/ask` | 405 | 同じ |
+| GET `/api/ask/weekly` | 405 | 同じ |
+| GET `/api/ask/status` | 200 | `content-type: application/json; charset=utf-8`・`cache-control: no-store`・nosniff（変わらず） |
+
+マージの条件:
+
+| 条件 | 成否 | 根拠 |
+|---|---|---|
+| 1. テストが全部通り、404・405 の nosniff のテストを足す | 満たす | Python 2662 件 OK、node ask 263・pros-redirect 7・scheduler 47 件通過。`route.test.mjs` を足した |
+| 2. 足したテストが直す前のコードで落ちる | 満たす | origin/cloudflare の写しで nosniff を見る3件が落ちる（51 pass・3 fail） |
+| 3. 差分が `workers/ask` と説明の docs とこのログだけ | 満たす | `git diff origin/cloudflare HEAD --stat` の10ファイル |
+| 4. 404・405 以外の応答が変わらないことをテストで示す | 満たす | 200・400・403・429・503（`ask.test.mjs`）、401・200（`weekly.test.mjs`）のヘッダを丸ごと、本文を比べる |
+| 5. `mj-ask` の check-run が success で、本番の 404・405 に nosniff | 満たす | production のビルドが success、本番の表のとおり |
+| 6. レビューの指摘が残っていない | 満たす | 2回。1回目の提案2件を直し、2回目は要修正なし |
+
 <!-- guide-links -->
 ---
 
