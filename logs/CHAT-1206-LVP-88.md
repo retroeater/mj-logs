@@ -58,6 +58,29 @@ Chat-Ref: CHAT-1206-LVP-88
 
 ## 経過
 
+### 着手前の確かめ（手順1）
+
+- 指示欄の末尾は指示文の最後の行と一致した。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない。CHAT-1206-LVP-88 のコミットは無かった。貼る時機: `git log origin/cloudflare --grep='CHAT-1206-LVP-87'` にコミットがある
+- 作業ブランチ: ローカルの work/1206-lvp が origin と同じ 536a1cb3c9 だったので、`checkout -b` は実行せず、そのまま使った（cloud-sessions.md の「ローカルにあり祖先でない」の例外。LVP-87 と同じ）。ログの push の後、`git merge-base --is-ancestor origin/cloudflare HEAD` は真で取り込みは不要だった
+- 未マージのコミット（`origin/cloudflare..origin/work/1206-lvp`）: 536a1cb3c9（docs/logs/CHAT-1206-LVP-87.md）と、このログの eafea99164（docs/logs/CHAT-1206-LVP-88.md）だけ。docs/logs のほかは無い
+- 同じ判定を書いた箇所（`git grep` で `is-ancestor origin/work`・`is-ancestor work/`・`マージ済みでなければ`・`未マージの作業を続ける`。docs/logs を除く）:
+  - docs/instruction-template.md 7行（新しく作る行。`is-ancestor origin/work/…` と「マージ済みでなければ止まる」）・8行（続ける行。`is-ancestor origin/cloudflare HEAD`、向きが逆で今回の判定ではない）
+  - docs/notes/cloud-sessions.md「作業ブランチの用意」46〜57行の場合分け
+  - docs/decisions/operations.md 89・104行（CLF-03・CLF-04 の過去の決定。記録なので直さない）
+  - CLAUDE.md・docs/notes/branch-operations.md・.claude/hooks にあるのはマージの直前の `is-ancestor origin/cloudflare HEAD` とブランチ削除の記述で、作業ブランチの用意の判定ではない。chat-side-operations.md には無い
+- 前提の見立て（作り直すと push が fast-forward にならない）を確かめた: scratchpad の空のリポジトリで、マージ後に最終ログだけを work/x に push し、別の clone で origin/cloudflare から work/x を作り直してコミットを push すると `! [rejected] work/x -> work/x (non-fast-forward)`。見立てどおりで、止まる条件には当たらない
+
+### 直し（手順2）
+
+- docs/notes/cloud-sessions.md「作業ブランチの用意」（036659e3e2）: 最後の「どれにも当てはまらない」の行の手前に、「リモートにあり未マージでも、未マージの分が docs/logs/ だけなら止まらない」を足した。判定は `git diff --name-only origin/cloudflare...origin/work/<識別子>`（三点）に出るファイルがすべて docs/logs/ の下か。新しく作る指示でも「未マージの作業を続ける」で用意し（ローカルにあるときは「ローカルにあり祖先でない」の例外）、origin/cloudflare から作り直さない理由（push が fast-forward にならない）も書いた。「どれにも当てはまらない」の例は「docs/logs/ のほかにも未マージのものがある」にした
+  - 前提の `git log --format= --name-only` でなく三点の diff にした理由: `git log --name-only` はマージコミットの差分を出さないので、cloudflare を取り込んだマージで衝突を解いた変更（docs/logs の外）を見落とす。三点の diff は分岐点から作業ブランチの先までの変更なので、取り込んだ cloudflare の分は出ず、マージの解決は出る
+- docs/instruction-template.md 7行: 括弧の中の `is-ancestor` のコマンドと「マージ済みでなければ止まる」を消し、「リモートにあるとき・ローカルにあるときの用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）」にした。「リモートに無ければ origin/cloudflare から作る」も cloud-sessions.md の場合分けにあるので消した。行の説明の「式の向きが2つで逆なので」は、式が8行の1つだけになるので消した
+- docs/decisions/operations.md に LVP-88 の節を足した
+- 当てはめ:
+  - 今の状態: `git diff --name-only origin/cloudflare...origin/work/1206-lvp` は docs/logs/CHAT-1206-LVP-87.md・CHAT-1206-LVP-88.md だけ → 「未マージの作業を続ける」で用意して進む（この指示で実際に通った手順と同じ）
+  - docs/logs の外が未マージ: scratchpad に `git clone --shared` で作った clone（push しない）で origin/work/1206-lvp の先に assets/live.js を変えるコミットを足すと、三点の diff に assets/live.js が出る → 止まって報告する
+- 4文書の大きさ（作業ブランチの上、check-assets.yml の警告域／上限）: CLAUDE.md 23,338（25,600／27,648、変化なし）、docs/handover.md 23,913（25,600／27,648、変化なし）、docs/notes/chat-side-operations.md 22,229（25,600／27,648、変化なし）、docs/instruction-template.md 11,855（12,288／14,336。cloudflare の 12,105 から減った）。どれも警告域の下
+
 ## 報告
 
 - 状態: 対応中
