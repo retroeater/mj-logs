@@ -75,20 +75,58 @@ LVP-89 の4件を、Code の案のとおりすべて採る:
 - ② branch-operations.md の判断3の項の書き出しを決定の文のとおりにした（参照先は「docs/notes/cloud-sessions.md「作業ブランチの用意」」と書いた）
 - ③ cloud-sessions.md「作業ブランチの用意」の最初の fetch を `git fetch --prune origin`（リモートで消えたブランチの追跡ブランチも消す。残ると「リモートに無い」を判定できない）にした。この指示の着手時に同じコマンドを流し、mj-git-guard に止められなかった
 - ④ 中身は branch-operations.md「Chat-Ref の着手前の確認」に小節「docs/logs だけが未マージのブランチ」を足して書いた（判定は cloud-sessions.md と同じ、と参照だけにした）。0章ゲートの重なりの項の末尾と、CLAUDE.md「issueの着手ルール」の同じ目的の確認の括弧（「docs/logs だけが未マージのものは除く」と、除くものの参照先）から、その小節を指す。CLAUDE.md の行に除外を短く書いたのは、①と同じく CLAUDE.md だけを読む受け手にも効かせるため
-- docs/decisions/operations.md の LVP-88 の節に、この4件の決定を足した
+- docs/decisions/operations.md の LVP-88 の節に、この4件の決定を足した（その後 145a9c1c82 で、LVP-89・LVP-90 の回答を指示ごとの見出しに分けた。下のレビューの1回目の6）
 - 4文書の大きさ（作業ブランチの上、警告域／上限）: CLAUDE.md 23,557（25,600／27,648。23,338 から 219 増えた）、docs/handover.md 23,913（同、変化なし）、docs/notes/chat-side-operations.md 22,222（同、変化なし）、docs/instruction-template.md 11,807（12,288／14,336、変化なし）。どれも警告域の下
+
+
+### レビュー（docs/notes/self-review.md。対象 1156316384..HEAD の docs/logs を除く）
+
+1回目（新しい文脈のサブエージェント。観点: (A) docs/logs だけが未マージのブランチ・(B) 消されたログとの modify/delete・(C) リモートで消されたブランチが、CLAUDE.md・cloud-sessions.md・branch-operations.md・instruction-template.md・chat-side-operations.md のどこから読んでも同じ結論になるか、`git fetch --prune` を mj-git-guard が止めないか〈hook に通して確かめた。止めるのは push の --prune だけ〉、重複、範囲外の食い違い）。
+
+| # | 指摘 | 重さ | 扱い |
+|---|---|---|---|
+| 1 | 0章ゲートが前のログを触る指示でも止まらなくなったが、そのログの新しい版が docs/logs だけのブランチにしかないとき、どちらの版に足すかが無い（cloudflare の古い版に足すと最終の状態が失われる。PRP-30 で実例） | 要修正（軽い） | 145a9c1c82 で小節に「その版を写してから直す」を足した |
+| 2 | 雛形の衝突の文「それ以外の衝突は解かずに止まる」が入った指示では、判断3の modify/delete が止まる | 提案 | 145a9c1c82 で「（docs/notes/branch-operations.md が解き方を決めている衝突は除く）」を添えた |
+| 3 | CLAUDE.md の括弧書きに判断3の条件が無い | 提案 | 直さない（CLAUDE.md は branch-operations.md に従うと参照し、同じ行のほかの項目も条件を省いている） |
+| 4 | 0章ゲートの例外を同じ文書で2回書いている | 提案 | 145a9c1c82 で項の側を参照だけにした |
+| 5 | 除外の範囲が決定の理由（マージの後の最終ログ）より広い（一度もマージされていない docs/logs だけのブランチも除く。例 1015-skd-notes） | 提案 | 直さない（決定④の文面どおり）。判断が必要なことに書いた |
+| 6 | decisions の LVP-89・90 の回答が LVP-88 の見出しの下にあり、docs/decisions/README.md「書き方」（1指示1見出し）に合わない | 提案 | 145a9c1c82 で指示ごとの見出しに分けた。**LVP-89・LVP-90 の指示文は「LVP-88 の節に足す」と個別に指定していたが、README の規則を優先した**（CLAUDE.md「Chat-Ref」の、個別の指定より前提・ルールの側を優先する） |
+| 7 | マージ済みのブランチを続ける指示の扱いが、cleanup-branches に消される前後でずれる | 提案 | 直さない（前からの非対称で、害は小さい） |
+| 8 | 範囲外: docs/logs だけのブランチは delete_merged_branches.py に未マージとされ、自動では消えない（未マージ13本のうち6本） | 範囲外 | 判断が必要なことに書いた |
+| 9 | 範囲外: cloudflare で消されたログが docs/logs だけのブランチに残ると、sync_all_logs.py の work の段が mj-logs に写し直し、公開の mj-logs から消えない（推定。SWP-12 で写し直しを再現、mj-logs の実物は見られていない） | 範囲外 | 同上 |
+| 10 | 範囲外: cloudflare のログはマージした時点の版（作業中）のままなので、cleanup_logs.py が状態を読めず自動で消さない | 範囲外 | 同上 |
+| 11 | 範囲外: test_git_guard.py に `git fetch --prune` が通る検査が無い | 範囲外 | 同上 |
+
+2回目（対象 145a9c1c82 と差分全体）。(B) の雛形の食い違いは解けた。(A)・(C) は雛形の止まる条件の行のほかはそろっている。
+
+| # | 指摘 | 重さ | 扱い |
+|---|---|---|---|
+| 1 | 写すコマンドの `origin/work/<識別子>` は、ほかの文書と同じく今の指示の識別子と読める。今のブランチはログを先に push してあるので存在し、エラーにならずに cloudflare の古い版を写す | **要修正** | **2回目の後に 70b22b5a5a で `<branch>`（0章ゲートで列挙した、その版があるブランチ）にした。この直しはレビューを通っていない** |
+| 2 | 写した版を cloudflare に入れた後、元のブランチを同じ識別子の指示がまた使うと、同じ「状態:」の行の modify/modify で止まる（写す代わりにそのブランチを merge で取り込めば起きない） | 提案 | 直さない。判断が必要なことに書いた |
+| 3 | 写す規則に、cloudflare 側でそのログが寿命の片付けに消されていた場合が無く、写すと消されたログが戻り「/ 続き」が書かれる（(B) の「書かない」と逆） | 提案 | 同上 |
+| 4 | 雛形の止まる条件の「未マージの work/ ブランチとの重なり」の行（と chat-side-operations.md 115〜116行）に (A) の例外が無い | 提案 | 同上 |
+| 5 | 決定の見出しを分けたのは指示の個別の指定と違うので報告に要る。ログの決定の行も事実と合わなくなった | 提案 | 報告に書き、ログの行を直した |
+| 6 | LVP-90 ② は判断3の場面を広げているが、README の置き換えの印を付けるか | 提案（任意） | 付けない（規則の中身は変えず、場面を正しく書いただけ） |
+
+- 止まった理由: 止まる条件「レビューの2回目でも要修正が残る」（2回目の1）。マージしていない。4文書の大きさは警告域の下のまま（CLAUDE.md 23,557、handover.md 23,913、chat-side-operations.md 22,222、instruction-template.md 11,890）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1206-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-90.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
 - 確認用URL: なし
-- マージ: 未
+- マージ: 未（止まる条件「レビューの2回目でも要修正が残る」に当たった。LVP-88〜90 の docs と CLAUDE.md の直しは作業ブランチにある）
 - issue: なし
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - 2回目のレビューの要修正（branch-operations.md の小節の、ログの新しい版を写すコマンドが今の指示のブランチと読める）は、2回目の後に 70b22b5a5a で直した。レビューを通っていない。この1行をレビューさせてからマージするか
+  - docs/decisions/operations.md の LVP-89・LVP-90 の回答は、指示文の「LVP-88 の節に足す」でなく、docs/decisions/README.md「書き方」（1指示1見出し）に合わせて指示ごとの見出しに分けた（ルールの側を優先した）
+  - （提案）写す規則の続き: (a) cloudflare 側でそのログが寿命の片付けに消されていたら写さず「/ 続き」も書かない、を足すか (b) 写す代わりにそのブランチを `git merge` で取り込む形にするか（取り込めば元のブランチもマージ済みになり、同じ識別子で使い直したときの modify/modify と、下の範囲外の8〜10がそのブランチについて起きない）
+  - （提案）雛形の止まる条件の「未マージの work/ ブランチとの重なり」の行と chat-side-operations.md 115〜116行に、docs/logs だけのブランチの例外（branch-operations.md の小節への参照）を足すか
+  - （提案）除外の範囲: 一度もマージされていない docs/logs だけのブランチ（計画だけで止まった指示など）も、同じ目的の確認と0章ゲートから除かれる。狭めるか
+  - （範囲外）docs/logs だけのブランチは scripts/delete_merged_branches.py に未マージとされ、自動では消えない（今13本中6本）。cloudflare で消されたログがそのブランチに残ると scripts/sync_all_logs.py の work の段が mj-logs に写し直し、公開の mj-logs から消えない見込み（推定）。cloudflare のログはマージ時点の版のままで scripts/cleanup_logs.py が状態を読めず自動で消さない。scripts/tests/test_git_guard.py に `git fetch --prune` の検査が無い
+- 未確認の項目: mj-logs で、cloudflare で消されたログが docs/logs だけのブランチから写し直されているか（実物は見ていない）
 - エラー: なし
 
 <!-- guide-links -->
