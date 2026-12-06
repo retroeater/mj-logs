@@ -29,7 +29,7 @@ scratchpad は、その指示の中だけで使う一時ファイル（スクリ
 
 ## 作業ブランチの用意
 
-最初に `git fetch origin` と `git fetch --unshallow origin` を行う（下の「浅いクローン」）。
+最初に `git fetch --prune origin`（リモートで消えたブランチの追跡ブランチも消す。残ると下の「リモートに無い」を判定できない）と `git fetch --unshallow origin` を行う（下の「浅いクローン」）。
 
 **既存のブランチを付け替える `git checkout -B`・`git branch -f`・`git reset --hard` は使わない。**
 **ブランチの作成・切り替え・進める操作は、`cd`・`;`・`|`・`&&` を付けない単独のコマンドで、クローンの中から `git -C` も付けずに実行する**
@@ -41,20 +41,25 @@ scratchpad は、その指示の中だけで使う一時ファイル（スクリ
   同じセッションに「平野さんの判断として、そのコマンド（全文）を許可する。同じ操作がまた拒否されたら別の手段を試さずに止まる」を貼ってもらう
   （別のブランチや許可ルールで回避させない。チャット側の手順）
 
-ローカルに `work/<識別子>` があるか（`git rev-parse --verify --quiet work/<識別子>`）を先に見る。
+ローカルに `work/<識別子>` があるか（`git rev-parse --verify --quiet work/<識別子>`）と、リモートの `origin/work/<識別子>` があるか（`git rev-parse --verify --quiet origin/work/<識別子>`）、
+あればマージ済み（`git merge-base --is-ancestor origin/work/<識別子> origin/cloudflare` が真）かを先に見る。
 
-- **ローカルにあり `origin/cloudflare` の祖先**（`git merge-base --is-ancestor work/<識別子> origin/cloudflare` が真）:
-  `git checkout work/<識別子>` のうえ `git merge --ff-only origin/cloudflare` で進める
-- **ローカルにあり祖先でない**: 捨てずに止まって報告する。例外として、リモートに `origin/work/<識別子>` があり、ローカルがそれと一致するかその祖先
-  （`git merge-base --is-ancestor work/<識別子> origin/work/<識別子>` が真）なら、`git checkout work/<識別子>` のうえ
-  `git merge --ff-only origin/work/<識別子>` で進め、下の「未マージの作業を続ける」と同じく cloudflare が祖先かを確かめて、偽なら `git merge origin/cloudflare` で取り込む
-- **ローカルに無く、リモートにも無い**: `git checkout -b work/<識別子> origin/cloudflare`
-- **ローカルに無く、リモートにあってマージ済み**（`git merge-base --is-ancestor origin/work/<識別子> origin/cloudflare` が真）:
-  同じく `git checkout -b work/<識別子> origin/cloudflare`（リモートは cloudflare の祖先なので、push は fast-forward になる）
-- **ローカルに無く、リモートにあり未マージの作業を続ける**: `git checkout -b work/<識別子> origin/work/<識別子>` のうえ、
-  **`git merge-base --is-ancestor origin/cloudflare HEAD`**（cloudflare が作業ブランチの祖先）を確かめる。
-  偽なら `git merge origin/cloudflare` で取り込む（push 済みなので rebase しない）。上のマージ済みの判定と向きが逆なので取り違えない
-- 指示文がどれにも当てはまらない状態（例: 新しく作るはずが未マージのものがある）なら止まって報告する
+- **リモートに無いか、マージ済み**: 未マージの作業を続ける指示でリモートに無ければ、ローカルの有無によらず止まる。それ以外（マージ済みなら続ける指示も）は次のとおり
+  - ローカルに無い: `git checkout -b work/<識別子> origin/cloudflare`（マージ済みのリモートは cloudflare の祖先なので、push は fast-forward になる）
+  - ローカルにあり `origin/cloudflare` の祖先（`git merge-base --is-ancestor work/<識別子> origin/cloudflare` が真）: `git checkout work/<識別子>` のうえ `git merge --ff-only origin/cloudflare` で進める
+  - ローカルにあり祖先でない: 捨てずに止まって報告する
+- **リモートにあり未マージ**: 次のどちらかのときだけ用意し、ほかは止まって報告する
+  - 未マージの作業を続ける指示
+  - 新しく作る指示で、未マージの分が docs/logs/ だけ（`git diff --no-renames --name-only origin/cloudflare...origin/work/<識別子>` に出るファイルがすべて `docs/logs/` の下。
+    三点なので作業ブランチ側の変更だけを見て、cloudflare を取り込んだマージの解決も出る。`--no-renames` で移動元も出す）。マージの後の最終ログを cloudflare へ追いの push しなかったとき（docs/notes/branch-operations.md「マージするとき」）にこの状態になる。
+    origin/cloudflare から作り直さない（リモートの最終ログが祖先にならず、push が fast-forward にならない）
+
+  用意: ローカルに無ければ `git checkout -b work/<識別子> origin/work/<識別子>`。ローカルにあれば、それが `origin/work/<識別子>` と一致するかその祖先
+  （`git merge-base --is-ancestor work/<識別子> origin/work/<識別子>` が真）のときだけ `git checkout work/<識別子>` のうえ `git merge --ff-only origin/work/<識別子>`（祖先でなければ止まる）。
+  そのうえで **`git merge-base --is-ancestor origin/cloudflare HEAD`**（cloudflare が作業ブランチの祖先）を確かめ、偽なら `git merge origin/cloudflare` で取り込む
+  （push 済みなので rebase しない）。上のマージ済みの判定と向きが逆なので取り違えない。取り込みの衝突の解き方（寿命の片付けに消されたログとの modify/delete を含む）は
+  docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」
+- 指示文がどれにも当てはまらない状態なら止まって報告する
 
 ## 浅いクローン
 
