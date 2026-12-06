@@ -77,17 +77,36 @@ CHAT-1206-LVP-91（判断待ち）の「判断が必要なこと」への回答�
 
 - サブエージェントのレビュー: 変更は docs/logs と docs/decisions だけで、docs/notes/self-review.md「対象」の外なので行わない
 
+### 3. マージ・確かめ
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1206-lvp:cloudflare`。push の出力の範囲: **8bbcbe8462..d6dfc54422**。三点の diff は docs/decisions/operations.md・docs/logs/CHAT-1206-LVP-91.md・docs/logs/CHAT-1206-LVP-92.md の3ファイル（取り込みの3コミットは木を変えていない）
+- 冒頭の「マージ:」の行は、cloudflare に入るものを「この指示のログと3本の取り込みのコミットだけ」とする。一方で手順2は docs/decisions/operations.md に決定を足すよう指示しており、CLAUDE.md「作業ログ」の決定の規則もある。この食い違いは手順2とルールの側を採り、決定も入れた。LVP-91 のログの「/ 続き」の直しも手順1の指示どおり入れた
+- `git fetch --prune origin` の後の `git branch -r --merged origin/cloudflare` に origin/work/1009-swp-526・1011-swp-hnd・1011-swp-nav・1206-lvp が入った。`git merge-base --is-ancestor HEAD origin/cloudflare` も真（work/1206-lvp は cloudflare の祖先）
+- mj-logs: raw の URL（UA mj-internal）で CHAT-1010-SWP-12・CHAT-1011-SWP-18・CHAT-1011-SWP-14 を約50秒おきに見た。マージの前とマージの後6回は 200 で、7回目（マージから約6分）で3件とも 404 になった（消えた）。`scripts/sync_all_logs.py` は未マージの work/** だけを写す。3本がマージ済みになって写し直しが止まり、cloudflare の削除（60afa2f1e2）が mj-logs に及んだと読める
+- この節を含む最終ログを作業ブランチに push した後、規則のとおり cloudflare へ追いの push をする（docs/logs だけであることを確かめてから）
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1206-lvp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-LVP-92.md
+- 比較URL: https://github.com/retroeater/mj/compare/8bbcbe8462...d6dfc54422
+- 確認用URL: なし
+- マージ: 済（8bbcbe8462..d6dfc54422。3本の取り込み〈木は変わらない〉・決定・ログ。最終ログは追いの push で入れた）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: cleanup-branches.yml が、マージ済みになった work/1009-swp-526・1011-swp-hnd・1011-swp-nav・1206-lvp を次の実行で消すか（先頭が24時間より前のもの。1206-lvp は先頭が今日なので翌日以降）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d6dfc544）: https://github.com/retroeater/mj-logs/tree/main/guide/d6dfc544
+ガイド文書（この版を写した時点の最新、mj 89638738）: https://github.com/retroeater/mj-logs/tree/main/guide/89638738
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d6dfc544.md

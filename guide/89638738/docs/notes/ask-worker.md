@@ -561,7 +561,7 @@ SELECT day, length(ip_hash) AS hash_length, n FROM ip_counts;
 ワークフローは `POST https://ryoei.pro/api/ask/weekly` を Secret `ASK_WEEKLY_TOKEN` の Bearer で1回呼び、cron と同じ `weekly` を動かして、応答の要約（`cutoff`・`until`・`sheet`〈`appended`・`sheetDeleted`〉・`d1Deleted`）を実行サマリーに出す。HTTP 200 以外か `sheet` が null なら failure。
 同じ回を何度動かしても、ブックの最後の行の日時より後の行だけを足すので重ならない（2回目の `appended` は 0）。ただし cron の回（月曜 3:00 JST 前後）と同時に動かすと、両方が同じ最後の日時を読んで行が重なるので、重ねない。
 **WAF**: `POST /api/ask/weekly` が Worker に届くには、WAF のカスタムルールに例外が要る（`docs/notes/cloudflare.md`「カスタムルール「Block non-GET/HEAD methods」」）。
-合言葉 `ASK_WEEKLY_TOKEN` は長い乱数（32バイト以上）にする（この入口は回数の制限〈Rate limiting rule は `/api/ask` だけ〉を受けない）。入口は Worker に Secret が無ければ 404、POST 以外は 405（どちらも nosniff を付ける）、Bearer が合わなければ 401（時間の一定な比較。401 と週次の要約の 200 には nosniff を付けていない）で、来訪者の質問の受付（回数の制限・Origin）とは別。応答に質問文・答えは入らない。検査は `weekly.test.mjs`。
+合言葉 `ASK_WEEKLY_TOKEN` は長い乱数（32バイト以上）にする（この入口は回数の制限〈Rate limiting rule は `/api/ask` だけ〉を受けない）。入口は Worker に Secret が無ければ 404、POST 以外は 405、Bearer が合わなければ 401（時間の一定な比較）で、来訪者の質問の受付（回数の制限・Origin）とは別。入口が返す 404・405・401・200（週次の要約）には nosniff を付ける（#619 の2。Worker の例外によるランタイムの 500 系は付かない）。応答に質問文・答えは入らない。検査は `weekly.test.mjs`。
 
 Google の認証: サービスアカウントの JSON の鍵の `client_email`・`private_key` で JWT を RS256（WebCrypto）で署名し、`https://oauth2.googleapis.com/token` でアクセストークンに替える（スコープ `https://www.googleapis.com/auth/spreadsheets`。読み書きできるのは共有されたブックだけ）。
 Worker から出るのは `oauth2.googleapis.com`・`sheets.googleapis.com` だけで、ブラウザの外部ドメインは増えない。

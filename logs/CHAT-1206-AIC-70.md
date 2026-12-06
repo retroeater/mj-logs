@@ -133,17 +133,43 @@ PRP が選手のカード・行の形を全ページでそろえた（#696、CHA
 
 違いの行（表の「違う」）ごとの「合わせる／意図して残す違いに足す」の判断と、チャット側の案は `## 報告` の「判断が必要なこと」に書いた。issue（#654・#696）にはコメントしていない
 
+### 4. 記録とマージ
+
+- docs/decisions/pros.md の末尾（「2026-12-06（CHAT-1206-PRP-111、#696）」の後）に「2026-12-06（CHAT-1206-AIC-70）」の節を足した（指示の決定のうち、AIC のチャットでの「まず違いを調べる」。PRP のチャットでの決定は PRP-111 の節にすでにある）。選手の部品の決定が pros.md にあるので、operations.md でなくここにした
+- 調べだけ（コード・画面・issue は変えていない）なので、自己レビューは受けていない
+- ドキュメントのみ（docs/logs・docs/decisions）なので、この報告と一緒に `git push origin work/1206-aic:cloudflare` で入れる（push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめる）
+- 再 fetch で cloudflare が LVP-92 の分（docs/logs・docs/decisions/operations.md）だけ進んでいたので `git merge origin/cloudflare` で取り込んだ（衝突なし）
+
 ## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1206-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-AIC-70.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-aic
+- 確認用URL: なし（ドキュメントのみ。画面はローカルで Worker の応答を差し替えて測った）
+- マージ: 済（ドキュメントのみ。この報告のコミット）
+- issue: なし（#654・#696 は読んだだけでコメントしていない。#696 は closed）
+- 判断が必要なこと（違いの表は `## 経過` の「2. 突き合わせの表」。良し悪しはチャット側に渡す材料としての Code の案で、平野さんの決定ではない）:
+  - (1) 押した先の順〈AIC: Worker の `url`〉: 5大会に記録のある在籍者（734人）のカードを、答えた大会の個人成績から pro/ の個別ページに合わせるか、意図して残す違いに足すか。合わせる案: 全ページと行き先がそろい、予定の答え・記録の無い在籍者（今も pro/）とも同じになる。残す案: 「鳳凰戦の成績は？」に答えたカードから、その大会の個人成績へ一度で届く（pro/ からは一段増える）
+  - (2) X（新しいタブ）とリンクなしの段〈AIC: データに X ID を持つか・`players` に入れるか／TOP: `cardPlayers()` がサイトの外の `url` と `url` の無い行を落とす〉: 個人成績のページの無い人（在籍していない人の 608人、同じ名前の添え字付きの1人）を、X → リンクなしのカードとして出すか、今どおりカードを出さないか（意図して残す違いに足す）
+  - (3) 写真の大きさ〈TOP〉: 今は 32px（「選手を探す」の候補と同じクラス）。行の 40px に合わせるか、候補と同じく意図して残す違いに足すか（`img` の属性は 40 で、CSS とずれている）
+  - (4) カードの単位〈AIC: `players` の並べ方／TOP: 大会のチップ・「ほか N件」の数え方〈2026-12-02 の決定で選手×大会の枚数〉〉: 選手×大会の1枚を、選手1枚にまとめるか。(1) で pro/ に合わせると、同じ人の大会ごとのカード（2大会以上にページのある在籍者 434人、最大5枚）が同じページを指すので、まとめる論点が出る。(1) を残すなら、今の単位（大会ごとに行き先が違う）のままで筋が通る
+  - (5) design.md の行に無い部品〈TOP〉: 名前の上の大会のチップ（12px）と「3枚まで・ほか N件」を、AI 検索のカードの意図して残す違いとして design.md の行に書くか
+  - (6) 決まった後の書き換え〈直す指示の側〉: design.md の当てるページの欄の「AI 検索のカード〈`workers/ask/`〉は未確認」と、`scripts/tests/test_player_parts.py` に AI 検索のカード（`assets/top_ask.js`）を入れるか
+  - (7) 名前の一覧: 指示の「数を書くときは名前の一覧も書く」に対し、このログは public の mj-logs に写るため「在籍していない」「記録が無い」と氏名を結びつけた一覧は書かず数だけにした（CLAUDE.md「作業ログ」の個人情報の規則を優先）。一覧が要るなら、公開されない置き場所を指定してほしい
+- 未確認の項目:
+  - 画面の実測はローカル（`python3 -m http.server`）で Worker の応答を差し替えて行った。本番の Worker の応答・本物の写真・暗い配色・平野さんの端末では見ていない
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d6dfc544）: https://github.com/retroeater/mj-logs/tree/main/guide/d6dfc544
+ガイド文書（この版を写した時点の最新、mj 89638738）: https://github.com/retroeater/mj-logs/tree/main/guide/89638738
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/89638738/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d6dfc544.md
