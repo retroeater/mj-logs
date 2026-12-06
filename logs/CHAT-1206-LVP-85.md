@@ -67,6 +67,34 @@ CHAT-1206-LVP-84（判断待ち）の「判断が必要なこと」への回答�
 
 ## 経過
 
+### 着手前の確かめ（手順1）
+
+- 0: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 貼る時機: origin/work/1206-lvp の CHAT-1206-LVP-84 のログの `## 報告` は「状態: 判断待ち」。CHAT-1206-LVP-85 のコミット・ログは無かった
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
+- ブランチ: ローカルの work/1206-lvp は origin/work/1206-lvp と同じ（c5dd77a37d）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので origin/cloudflare を merge で取り込んだ（PRP-105・PCR-07 ほかの14ファイル、衝突なし）
+- #705 は open。コメントは CHAT-1205-LVP-79 の材料と、自分の系列（LVP-84）の着手中・判断待ちの3件だけ
+- LVP-84 のログの「状態:」の行に ` / 続き: CHAT-1206-LVP-85` を足した（5e0f05990e）
+- 未マージのブランチ（`git branch -r --no-merged origin/cloudflare`）で `assets/league.js`・`assets/pro.js`・`assets/live.js`・league.js を読む生成（`generate_houou_pages.py`・`generate_pro_pages.py`・`generate_saikyo_pages.py`・`generate_live_pages.py`・`scripts/lib/results.py`）を変えているのは work/1204-prp-nenpyo だけ。中身は `assets/pro.js` の年表の折りたたみの行の数え方（1行）と `generate_pro_pages.py` の年表の部分で、script の行・mjSearch とは別の箇所。止まる条件に当たらない
+
+### 洗い出し（`git grep 'league.js'`・`git grep mjSearch`）
+
+- mjSearch を使う JS: `assets/league.js`（IIFE の先頭で `mjSearch.normalize`、候補の loadIndex()・matches()）・`assets/pro.js`（表の絞り込み・比較ページの候補）・`assets/live.js`（人名の候補）。ほかに mjSearch を読むのはテスト（`scripts/tests/test_search_match.py`・`test_live_pages.py`）。`assets/saikyo.js`・`assets/log.js`・`scripts/lib/results.py` はコメントで league.js の normalize() と同じと書くだけで、mjSearch を読まない
+- league.js を読む生成物（cloudflare 取り込み後の作業ブランチ）: houou/ 13・ouka/ 12・jwrc/ 12・wrcr/ 12（`generate_houou_pages.py` の `head()`）、pro/ 1,100（`generate_pro_pages.py` の `head()`。league.js → pro.js の順）、saikyo/ranking/ 6（`generate_saikyo_pages.py` の `ranking_head`。検索欄は無いが、league.js の IIFE の先頭が mjSearch を読むので要る）、live/index.html 1（LVP-84 の `generate_live_pages.py` の `extra_head()`）
+- `scripts/tests/test_saikyo_vs.py` は league.js の文字から `normalize()` を切り出して比べていたので、読む先を `assets/search_match.js` にした（関数の字下げは同じ1タブ）
+
+### 直し（手順2）
+
+- `_headers` には非 vendor の assets/ の規則が無い。本番の応答（2026-12-06、`curl -sI`、UA に mj-internal）は `assets/league.js`・`pro/`・`houou/players/` とも `cache-control: public, max-age=0, must-revalidate`（ETag あり）で、毎回確かめ直す。vendor は `max-age=2592000`。古い league.js が残るのは、HTML と JS の取得の間に本番が変わったときなどに限られる
+- `assets/search_match.js`（新）: league.js の先頭の mjSearch（normalize・keys・hit・rank）をそのまま移した。ページでは `const` で宣言せず `globalThis.mjSearch` に置き、既にあれば置き換えない（古い league.js の `const mjSearch` と宣言がぶつからないため。代入で作った global のプロパティは configurable なので、後から読む古い league.js の `const` の宣言は SyntaxError にならず、その const が使われる）。node では `module.exports` だけを返す
+- `assets/league.js`: 先頭の mjSearch を外し、node の `module.exports.search` は `require('./search_match.js')`。IIFE の中で `const mjSearch = globalThis.mjSearch || require('./search_match.js')`
+- `assets/pro.js`・`assets/live.js`: node の require の先を `./search_match.js` にした
+- 生成: houou/ 系の `head()`・pro/ の `head()`・saikyo/ranking/ の `ranking_head` は league.js の前に search_match.js を読む。live/ のトップは league.js の代わりに search_match.js を読む
+- `assets/live.js`: 0件の文を `syncCount()` で出す。候補が出ている間（`#live_suggest` が hidden でない）は空にし、候補を開く・閉じるたびに合わせる（決定）。`show()` のコメントを「（出ていた候補は直後の close() で閉じる）」にした（LVP-84 の2回目のレビューの提案）
+- テスト: `test_live_pages.py` はトップだけが search_match.js を live.js より先に読み、live/ のどのページも league.js を読まないことを見る。`test_search_match.py` に `LoadOrderTest` を足した（git の管理下のすべての HTML で、league.js・pro.js〈と live/ のトップの live.js〉を読むページは search_match.js を1回、それより先に読む。live/ のトップは league.js を読まない）。直す前の生成物では `LoadOrderTest` が 1,157 ページで落ちることを見た（再生成の前）
+- コミット f3a7a4a14c。再生成は `regenerate-page.yml` を target_page「houou_pages ouka_pages jwrc_pages wrcr_pages pro_pages saikyo_pages live_pages」で1回（実行中・待ちのワークフローが無いことを見てから、04:10 UTC）
+- ローカル（写しの live/index.html に新しい head を差し込んだもの）で (a) の動きを確かめた: 「なつめ」で候補2行・0件の文なし、Enter で候補が閉じて0件の文が出る。「natsume」→ Escape も同じ。「多井」は候補なし・行41・文なし。行も候補も無い語は文が出る
+
 ## 報告
 
 - 状態: 対応中
