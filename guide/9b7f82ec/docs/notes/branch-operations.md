@@ -40,7 +40,14 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 - `docs/handover.md` と CLAUDE.md のサイズが警告域（CLAUDE.md「CLAUDE.md / handover.md の更新ルール」）に近くないか
 - `origin/cloudflare` の直近のコミットと、触る予定の issue の最近の更新を見て、他セッションの作業と重なっていないか（#265）
 - 触る予定のファイルを、未マージの work/ ブランチが変更していないか（`git branch -r --no-merged origin/cloudflare`
-  で列挙し、各ブランチとの `git diff --stat origin/cloudflare...<branch> -- <ファイル>` で確認）（#336）
+  で列挙し、各ブランチとの `git diff --stat origin/cloudflare...<branch> -- <ファイル>` で確認）（#336）。例外は下の「docs/logs だけが未マージのブランチ」
+
+### docs/logs だけが未マージのブランチ（2026-12-06 の決定）
+
+マージの後の最終ログを cloudflare へ追いの push しなかったブランチは、`git branch -r --no-merged origin/cloudflare` に出つづける（下の「マージするとき」。忘れた・できなかった、規則を入れる前のブランチ）。この節はそのときの保険。
+未マージの分が `docs/logs/` だけのブランチ（判定は docs/notes/cloud-sessions.md「作業ブランチの用意」と同じ）は、CLAUDE.md「issueの着手ルール」の同じ目的の確認と、上の0章ゲートで止まる理由にしない。
+ただし、触るログ（前のログの状態の行に「/ 続き」を足すときなど）の新しい版がそのブランチにだけあれば、その版を写してから直す
+（`git show <branch>:docs/logs/<ファイル> > docs/logs/<ファイル>`。`<branch>` は上の0章ゲートで列挙した、その版があるブランチ〈今の指示のブランチではない〉。cloudflare の古い版に足すと、ブランチにある最終の状態が失われる）。
 
 ## ブランチを削除するとき
 
@@ -69,6 +76,10 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
     再生成の後、採った側の中身が残っていない（全ファイルが今回の生成物になっている）ことと、双方の変更（自分の変更と、cloudflare 側で入ったシートの変更など）が残っていることを確かめ、ログに書く
     （CHAT-0924-TQ-18・TQ-26・TQ-27 で `title/` の生成物だけが衝突し、この形で解いた）
   - **`docs/decisions/*.md` と `docs/logs/` の、両側が末尾に節を足しただけの衝突は、指示文に無くても両方の節を残し、見出しの日付・Chat-Ref の番号の順に並べて解く**（節の中身は変えない。解いた後に衝突の印が0であること〈`git diff --check`・`<<<<<<<` の検索〉と、並べた順をログに書く。末尾への追記どうしは必ず両立するため。CHAT-1019-OUK-22 はこの衝突で止まった）。同じ節の中身を両側が変えた衝突は、下のとおり止まる
+  - **リモートの作業ブランチから用意したとき（docs/notes/cloud-sessions.md「作業ブランチの用意」。新しく作る指示で docs/logs/ だけが未マージのときを含む）の取り込みで、cloudflare 側で寿命の片付けに消されたログと modify/delete の衝突になったら、cloudflare 側の削除を採って進める**（2026-12-06 の決定）。
+    採ってよいのは、modify/delete になったファイルが `docs/logs/` の下で、それを消した cloudflare 側のコミット（`git log origin/cloudflare --full-history --diff-filter=D -1 -- <ファイル>`）が
+    `cleanup-logs.yml` のもの（件名 `chore: remove completed logs`、作者 `github-actions[bot]`）のとき。`git rm <ファイル>` で解き、採ったファイルとコミットを今の指示のログの `## 経過` に書く。
+    消されたログに書くはずだった「/ 続き」は書かない。それ以外の modify/delete（手で消したログを含む）は止まる
   - 生成物以外（スクリプト・CSS・手で編集するサイトマップ等）が衝突したら、解消せずに止まって報告する。ただし、指示文が解き方を書いている衝突（両立する追記どうし・隣り合う行など）は、そのとおりに解き、解いた後の該当箇所をログに引用する。サイトマップは、生成スクリプトが書き出すもの（`sitemap-title.xml` など）は生成物として生成し直し、手で編集するもの（サイトマップインデックスの `sitemap.xml` など）が衝突したら止まる
   - 手元（Codespace）の生成は、画像の到達確認の結果が GitHub Actions と違うことがある（SX-11〜SX-14 で `_200x200` が1件だけ Codespace から 404、#380）。
     作業に関係しない生成物の差分はコミットに含めない
@@ -94,6 +105,13 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
   **push直前に必ず再fetchし、`git merge-base --is-ancestor origin/cloudflare HEAD`で push 先が自分のHEADの祖先であることを確認すること**
   （他セッションのfetchで`origin/cloudflare`が進むため、取り込み時点を前提にすると他セッションのコミットを巻き戻す）
 - **push の出力に出る範囲（`<前>..<後>` の形）をログの `## 経過` に書く**（下の「マージを戻すとき」で使う。前の SHA は push の出力にしか出ない）
+- **マージの後、マージの結果を書いた最終ログ（`## 報告`）を作業ブランチに push したら、同じ版を cloudflare へも追いの push で入れる**（docs/logs のみ。2026-12-06 の決定。docs/decisions への決定はマージより前のコミットに入れておく）。
+  手順はマージと同じ（push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真なら `git push origin <作業ブランチ>:cloudflare`）。
+  あわせて、送る分が docs/logs だけであること（docs/notes/cloud-sessions.md「作業ブランチの用意」の三点の diff の判定）を確かめ、ほかのファイルが混ざっていたら push せずに止まる。
+  祖先の確かめが偽なら（間にほかのセッションの push があった）`git merge origin/cloudflare` で取り込み（衝突は上の「生成物を含む作業ブランチを取り込む・マージするとき」）、作業ブランチへ push してから確かめ直して cloudflare へ push する。
+  push が拒否されたら再 fetch から1回だけやり直し、それでも通らなければ作業ブランチのログの `## 報告` の「エラー」に書いて push し、ターミナルにも内容を書く（CLAUDE.md「作業ログ」の push の失敗の例外）。
+  `docs/**` だけの push なので本番のビルドは走らない（docs/notes/cloudflare.md の Build watch paths の表）。ターミナルへの最終報告は、ドキュメントのみの変更のマージでも、この push の後に書く。
+  追いの push をしなかった・できなかったときは、ブランチが docs/logs だけ未マージで残る。次の指示は上の「docs/logs だけが未マージのブランチ」と docs/notes/cloud-sessions.md「作業ブランチの用意」の判定で進める（追いの push を省いてよいという意味ではない）
 
 ## マージを戻すとき
 
@@ -102,7 +120,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 戻しは、前後の版の差分を逆向きに当てたコミット1つで行う（`<前>` は `<後>` の祖先なので、この差分がちょうどそのマージで入った変更になる）。
 
 1. 戻すマージの範囲 `<前>..<後>` をログ（上の「マージするとき」）か push の出力から取る。分からなければ推測せず止まって報告する
-2. 作業ブランチを `origin/cloudflare` から作り（docs/notes/cloud-sessions.md「作業ブランチの用意」）、
+2. 作業ブランチを用意し（docs/notes/cloud-sessions.md「作業ブランチの用意」）、
    `git diff --binary <後> <前> -- . ':(exclude)docs/logs/' | git apply --index` を当てる（作業ログは記録なので戻さない）。
    当たらなければ（その後のコミットが同じ行を変えている）止まって報告する
 3. コミットの件名は `revert: <戻すマージの内容>`、本文に範囲 `<前>..<後>` と理由を書き、通常の手順（上の「マージするとき」）で cloudflare へ push する

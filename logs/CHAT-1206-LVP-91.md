@@ -137,17 +137,36 @@ LVP-90（判断待ち）で、案A（docs/logs だけが未マージの作業ブ
 | nit8: LVP-88 の決定の「→ 置き換え」は案B の部分だけ | 直した（「→ 置き換え（案B の部分）」） |
 | nit9: LVP-91 の決定の片付け・issue は未実施 | 意図どおり（同じ指示の手順3で行う。結果はこのログ） |
 
+### 2-3. レビュー（2回目）
+
+新しい文脈のサブエージェント。対象は 9062c77f31 だけ（1回目の指摘を再報告させない）。観点: 決定の置き場所が3か所でそろうか・追いの push の分岐が全て決まるか・参照する判定が実在するか・保険が任意に見えないか。**要修正なし。**
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 「ドキュメントのみの変更は、完了を報告したうえでマージしてよい」（branch-operations.md「マージするとき」・CLAUDE.md「ブランチ運用」）が、最終報告を追いの push の後に書く順序と字面で食い違う | 見送り（手順3の issue。2回目の後は直さない。docs/notes/self-review.md「収束」） |
+| 提案: 祖先の確かめが取り込みの後も偽のとき何回くり返すか | 見送り（同上） |
+| 提案: 「マージする指示」に、承認の行の無いドキュメントのみの変更のマージが入るか | 見送り（同上） |
+| nit: 送る分の確かめのコマンドを `origin/cloudflare...HEAD` と書く | 見送り（同上） |
+| nit: 「→ 置き換え（案B の部分）」の語順が README の形とずれる | 意図どおり（読むスクリプトは無い。レビューも「このままでよい」） |
+
+### 3. マージ（docs と CLAUDE.md のみ）
+
+- 範囲の確かめ: `git diff --name-only origin/cloudflare...HEAD` に、CLAUDE.md と docs/notes/・docs/instruction-template.md・docs/logs/・docs/decisions/ のほかは無い（0件）
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1206-lvp:cloudflare`。push の出力の範囲: **021f4aa947..e92f3fbe10**（LVP-88〜91 の docs と CLAUDE.md・ログ）
+- 決定（docs/decisions/operations.md の LVP-91 の見出し）はマージより前の 83182cca32・9062c77f31 に入っている（新しい規則のとおり）
+- 続けて、このログを新しい規則のとおり cloudflare へ追いの push する（最初の実行。結果は次の節）
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 021f4aa9）: https://github.com/retroeater/mj-logs/tree/main/guide/021f4aa9
+ガイド文書（この版を写した時点の最新、mj 9b7f82ec）: https://github.com/retroeater/mj-logs/tree/main/guide/9b7f82ec
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b7f82ec/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b7f82ec/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b7f82ec/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b7f82ec/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b7f82ec/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b7f82ec/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
