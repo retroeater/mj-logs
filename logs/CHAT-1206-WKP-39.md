@@ -141,6 +141,25 @@ _実行中の指示のブランチでなければ、docs/notes/branch-operations
 - 古い節名「docs/logs だけが未マージのブランチ」は、`git grep` で docs/decisions/operations.md の過去の決定（消さない）と docs/logs・handover-archive にだけ残る（レビューの確かめ）
 - テスト: `python3 -m unittest discover -s scripts/tests` OK、node の共通の部品 0 fail
 
+2回目（fb1406f10..f7cf5978c の直しの差分だけ）。要修正なし・提案3。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: WKP-38 の3行の「→ 置き換え」が行全体の置き換えに読める（置き換わるのは行の一部） | 直した（文書。印に範囲を添えた: 「docs/logs だけ」の範囲・「ログのファイルだけ」の範囲・検知の範囲。先例は automation.md・broadcast-calendar.md） |
+| 提案2: 新しい決定の側の「（2026-12-06（CHAT-1206-WKP-38）の…）」の括弧が二重 | 直した（文書。「（2026-12-06 の CHAT-1206-WKP-38 の「…」を置き換える）」） |
+| 提案3: 「その1行だけコメントする」が、ログの一覧がある週も1行だけと読める | 直した（文書。「一覧にするログが無くても、④を確かめられなかった週はその1行をコメントする」） |
+
+- 2回目の後の直しは docs だけ（コード・ワークフローは変えていない）なので、マージの妨げにしない（docs/notes/self-review.md「収束」はコード・生成物の直し）
+
+### 5. マージの前
+
+- 差分（`git diff --no-renames --name-only origin/cloudflare...HEAD`）: .github/workflows/cleanup-logs.yml・CLAUDE.md・docs/decisions/operations.md・docs/logs/CHAT-1206-WKP-38.md・CHAT-1206-WKP-39.md・docs/logs/_template.md・docs/notes/branch-operations.md・chat-side-operations.md・cloud-sessions.md・github-actions.md・scripts/cleanup_logs.py・scripts/tests/test_cleanup_logs.py（範囲の内。WKP-38 のログは「/ 続き」の1行）
+- cleanup-logs.yml はコメントだけで、手動実行（47714636432、a6d0a5b70）の後は変えていない。その後の cleanup_logs.py の直しは文言とキーの読み方だけ（テスト OK）
+- 先端の check-assets https://github.com/retroeater/mj/actions/runs/47715220206 success
+- サイズ: CLAUDE.md 24060（警告域 25600）、chat-side-operations.md 22321（cloudflare の 22204 から 117 bytes の純増。警告〈23552 超〉の外。docs/notes/ へは移していない）、instruction-template.md 12172（変えていない）
+- 未マージのブランチとの重なり: work/1103-ryo5 の docs/notes/github-actions.md（36行）。`git merge-tree` では、この作業ブランチとの衝突も origin/cloudflare との衝突も同じ2ファイル（docs/decisions/ryoei.md・github-actions.md）で、前からある衝突。この指示の30行の変更は衝突の外。ほかは重ならない
+- ④に出た work/1130-prp-pre（CHAT-1201-PRP-32 のログと docs/decisions/pros.md）は、この指示では取り込まない（指示に無い。ログの状態の確かめと取り込みは次の指示で）
+
 ## 報告
 
 - 状態: 対応中
@@ -157,12 +176,12 @@ _実行中の指示のブランチでなければ、docs/notes/branch-operations
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 144d6d63）: https://github.com/retroeater/mj-logs/tree/main/guide/144d6d63
+ガイド文書（この版を写した時点の最新、mj d7cd009c）: https://github.com/retroeater/mj-logs/tree/main/guide/d7cd009c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7cd009c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7cd009c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7cd009c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7cd009c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7cd009c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7cd009c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/59099539.md
