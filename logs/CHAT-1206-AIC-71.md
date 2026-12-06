@@ -55,17 +55,68 @@ CHAT-1206-AIC-70 の「判断が必要なこと」(1)〜(7) に平野さんが�
 
 ## 経過
 
+### 着手前の確認
+
+- 0章: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: 無し。AIC は既存の系列
+- 0章ゲート: docs だけ（コード・画面・テストは変えない）なので対象外
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている
+- 作業ブランチ: ローカルの work/1206-aic（000405483）は origin/cloudflare の祖先で、origin/work/1206-aic もマージ済み。`git merge --ff-only origin/cloudflare` で 896387386 に進めた
+- 未マージの work/ ブランチで対象のファイルを変えているもの（どれも同じ箇所ではないので止まらない）:
+  - origin/work/1130-prp-pre・origin/work/1204-prp-nenpyo: docs/decisions/pros.md の当時の末尾（490行・858行の後）への追記。今の末尾（「2026-12-06（CHAT-1206-AIC-70）」）ではない
+  - origin/work/1205-top: docs/notes/design.md の「共通ナビ（新しい形）」の行。「選手の部品」の行ではない
+  - ask-worker.md を変えているものは無い
+- #654 の最近のコメント: 2026-12-05 の TOP の F-33 の直しの報告（https://github.com/retroeater/mj/issues/654#issuecomment-7432331365 ）が最後で、AI 検索のカードの写真・検査を直している着手中は無い
+- 読んだもの: design.md の「選手の部品」の行（AIC-70 で読んだときから変わっていない。最後の変更は 652ac7564 の問12 の決め直し）、ask-worker.md の `players` の行（同じ趣旨の記述〈design.md を正として指す一文〉は無かった）、pros.md の末尾の「2026-12-06（CHAT-1206-AIC-70）」の節。決定と矛盾する形は無い
+- `assets/top_ask.js`・`style.css`・`scripts/tests/test_player_parts.py` は AIC-70 で読んだ 8bbcbe846 から変わっていない（`git diff --stat 8bbcbe846 HEAD` が空）
+
+### 2. 書いたこと
+
+docs/notes/design.md 107行（直した後）:
+
+> | 選手の部品（写真・名前の面・行・カード） | 押した先は 連盟プロの個別ページ → 個別ページの無い人はその大会の個人成績 → X（新しいタブ）→ リンクなし（案1）。人が主語の部品だけに当て、年度・期・対戦・タイトル保持者の行とカードは今の行き先のまま。写真は 32px（「選手を探す」の候補）・40px（行）・72px（名前の面）の丸と、四角いカード。行全体がリンクの行は右端に ›。写真が無い・読めないときは、丸は名前の頭の1字の灰色の丸（`--mj-n-avatar`）、四角いカードは人型（`img/avatar.svg`）。**意図して残す違い**: ランキングの行は行全体で大会の個人成績へ・› なし（#238 はこの形で満たす）／pro/ のトップの表は名前 13px・› なし／候補の一覧は 32px・› なし／pro/compare/ の2人は名前を写真の下に太字・› なし／最強戦の卓のページの出場者のカードは最強戦の個人成績へ／帰り道・Mつくの上の絵の見出しに添える写真は見出しの字と同じ 1em（360px で約 28px、1280px で約 48px。2026-12-06 の問12 の決め直し）／AI 検索のカード（`workers/ask/` が押した先を、`assets/top_ask.js` が描画を受け持つ）は、答えた大会の個人成績へ（予定の答えと5大会に記録の無い在籍者は pro/ の個別ページ）・選手×大会で1枚・名前の上に大会のチップ（12px）・3枚まで、4枚目から「ほか N件」・個人成績のページの無い人はカードにしない（答えの文には名前が出る）。写真は行の 40px（2026-12-06 の決定。TOP の直しまでは 32px、#654）。大会の個人成績の名前の面の名前の字は 16px（2026-12-06 の問9） | 選手の写真を出す全ページ（AI 検索のカードを含む） | `scripts/tests/test_player_parts.py`（AI 検索のカードは TOP の直しで足す、#654）、`docs/decisions/pros.md` の 2026-12-06（CHAT-1206-PRP-106・108・110、CHAT-1206-AIC-71）、#696 |
+
+docs/notes/ask-worker.md 262行の `players` の行の末尾に足した文:
+
+> カードの形の正は docs/notes/design.md「選手の部品（写真・名前の面・行・カード）」の行で、押した先・選手×大会で1枚・大会のチップ・3枚まで・個人成績のページの無い人はカードにしないことは、そこの意図して残す違い（写真は行の 40px に合わせる。直しは TOP 系列、#654。2026-12-06 の決定）
+
+- design.md: 意図して残す違いの列挙の末尾（帰り道・Mつくの上の絵の写真の後）に AI 検索のカードを足し、写真は「行の 40px（2026-12-06 の決定。TOP の直しまでは 32px、#654）」と書いた。当てるページの欄の「（AI 検索のカード〈`workers/ask/`〉は未確認）」を「（AI 検索のカードを含む）」に、決定・検査の欄に「（AI 検索のカードは TOP の直しで足す、#654）」と CHAT-1206-AIC-71 を足した
+- docs/decisions/pros.md: 末尾の「2026-12-06（CHAT-1206-AIC-70）」の節の後に「2026-12-06（CHAT-1206-AIC-71）」の節（問1〜5 と (7)）
+- #654 に TOP 系列への依頼: https://github.com/retroeater/mj/issues/654#issuecomment-7458345557 （問3・問5 の頼むこと、AIC が design.md に書いた問1・問2・問4、材料として AIC-70 のログの `## 経過` の「1. 読んだもの」「実測（画面）」「2. 突き合わせの表」と PRP-106 の表の17行のずれ）。本文・状態・ラベルは変えていない。作業はこのコメント1件なので、別の着手中コメントは書いていない
+
+### 3. AIC-70 のログ
+
+- docs/logs/CHAT-1206-AIC-70.md の `## 報告`（ファイルの最後の一致）: 状態を「完了」に、「判断が必要なこと」を指示文の文面に直した。ほかの行は変えていない
+- ドキュメントだけなので、自己レビューは受けていない
+
+### 4. マージ
+
+- push 直前の再 fetch で cloudflare が PRP-112 の分（docs/logs・docs/decisions/automation.md）だけ進んでいたので `git merge origin/cloudflare` で取り込んだ（衝突なし）
+- `git push origin work/1206-aic:cloudflare`: 範囲 `9d4beca9c..b1a8161f2`
+- この最終ログは、作業ブランチへ push したあと docs/logs のみの追いの push で cloudflare へ入れる（docs/notes/branch-operations.md「マージするとき」）
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1206-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-AIC-71.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-aic
+- 確認用URL: なし（ドキュメントのみ）
+- マージ: 済（9d4beca9c..b1a8161f2。ドキュメントのみ）
+- issue: #654（TOP 系列への依頼のコメント https://github.com/retroeater/mj/issues/654#issuecomment-7458345557 ）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9d4beca9）: https://github.com/retroeater/mj-logs/tree/main/guide/9d4beca9
+ガイド文書（この版を写した時点の最新、mj 5728fd6b）: https://github.com/retroeater/mj-logs/tree/main/guide/5728fd6b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9d4beca9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9d4beca9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9d4beca9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9d4beca9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9d4beca9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9d4beca9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d6dfc544.md

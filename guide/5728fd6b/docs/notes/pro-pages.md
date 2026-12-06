@@ -107,7 +107,7 @@
 
 - R-1〜R-3 pro/: noindex を外す（比較ページだけ `render_compare()` が `NOINDEX_TAG` を渡して残す）・canonical（トップと個別ページ）・`sitemap-pro.xml`（`generate_pro_pages.py` の `build_sitemap()`）と `sitemap.xml`・`sitemap-pages.xml`（`jpml_pros.html` の項を外す）・`update_sitemap_lastmod.py`・`regenerate-sitemap.yml`・`regenerate-page.yml` の一覧・`docs/notes/sitemap-lastmod.md`
 - R-4 入口: navbar・`index.html` のサイドメニュー・`llms.txt` の「連盟プロ」とサイトマップの行を pro/ へ
-- R-5〜R-10 公開中のページからのリンク: 順位変動の `playerUrl()`（`assets/league_race.js`・`generate_houou_pages.py` の `add_pro_slugs()`）、成績ページの個人成績の名前の面の写真（在籍者だけ `/pro/<slug>/`、ほかはリンクなし〈2026-11-30 の決定 S6〉。SNS のアイコンは出さない〈2026-12-01 の決定〉。押した瞬間に写真を薄くする〈S11〉。houou/・ouka/・jwrc/・wrcr/ は `result_files()` の `slug` を `assets/league.js` の `playerPhoto()` が、saikyo/ は `players_data()` の添字11を `assets/saikyo.js` の `renderPlayer()` が読む、#644）、title/ の期ページの決勝メンバー（`member_link(entry, slugs)`）、live/ の対局ページの選手・実況・解説のカード（`build_player_card()`）、帰り道の各話と一覧の選手の写真（`lib/wayhome.py` の `with_pro_slugs()`。Mつくは入れない、#195）。判定はどれも `lib/pro_search.load_slugs()`（CHAT-1104-PRP-19）
+- R-5〜R-10 公開中のページからのリンク: 順位変動の `playerUrl()`（`assets/league_race.js`・`generate_houou_pages.py` の `add_pro_slugs()`）、成績ページの個人成績の名前の面の写真（在籍者は `/pro/<slug>/`、ほかは X〈新しいタブ〉、X ID も無ければリンクなし〈2026-11-30 の決定 S6 を 2026-12-06 の問3で改めた〉。SNS のアイコンは出さない〈2026-12-01 の決定〉。押した瞬間に写真を薄くする〈S11〉。houou/・ouka/・jwrc/・wrcr/ は `result_files()` の `slug` を `assets/league.js` の `playerPhoto()` が、saikyo/ は `players_data()` の添字11を `assets/saikyo.js` の `renderPlayer()` が読む、#644）、title/ の期ページの決勝メンバー（`member_link(entry, slugs)`）、live/ の対局ページの選手・実況・解説のカード（`build_player_card()`）、帰り道の各話と一覧の選手の写真（`lib/wayhome.py` の `with_pro_slugs()`。Mつく・女流勉強会・プロテストのカードも同じ判定で `/pro/<slug>/` → X、2026-12-06 の問5）。判定はどれも `lib/pro_search.load_slugs()`（CHAT-1104-PRP-19）
 - R-11 AI 検索（`workers/ask/`）: 選手のカードの行き先（予定の答えと5大会に記録の無い在籍者は `/pro/<slug>/`、2026-11-30 の決定 K1）と在籍者の全員の名簿（`data-schedule.json` の `members`、2026-12-01 の質問52）。`llms.txt` の連盟プロの行の AI 検索の句（K10・E4）。revert すると `workers/ask/**` が変わり mj-ask のビルドが動く
 - R-12「未公開」の書き方（`check-assets.yml`・`navbar.js`・`regenerate.py`・`assets/pro.js`・`style.css`・`handover.md`・`static-generation.md`・`cloudflare.md` など）
 - 入れないもの: トップの質問欄（`assets/houou_ask.js` は 2026-11-04 に cloudflare で消した。戻さない）
@@ -127,7 +127,7 @@
 ### SKN との重なり
 
 - 最強戦の個人成績の名前の面の SNS のアイコン・「対戦成績」タブ（work/1104-skn、CHAT-1104-SKN-02・03）は cloudflare に先に入った。`scripts/generate_saikyo_pages.py`（`from lib import …` の行・`players_data()`・`write_menu()` の呼び出し）と `assets/saikyo.js`（行の分解・`renderPlayer()`）の衝突は、2026-12-01 の取り込み直し（CHAT-1201-PRP-37）で下の形に解いた
-- 解く形（docs/decisions/saikyo.md の CHAT-1104-SKN-02）: `players_data()` は `records`・`slugs` を持ち、slug は対戦相手の後ろ（2026-12-01 に SNS の欄を外して添字11）。名前の面の写真は slug のある在籍者だけ `/pro/<slug>/` へのリンク、slug の無い人はリンクなし。SNS のアイコンは出さない（2026-12-01 の決定）
+- 解く形（docs/decisions/saikyo.md の CHAT-1104-SKN-02）: `players_data()` は `records`・`slugs` を持ち、slug は対戦相手の後ろ（2026-12-01 に SNS の欄を外して添字11）。名前の面の写真は slug のある在籍者は `/pro/<slug>/`、slug の無い人は X（添字12、2026-12-06 の問3）、どちらも無ければリンクなし。SNS のアイコンは出さない（2026-12-01 の決定）
 - 鳳凰戦・女流桜花・WRC・WRC-R の名前の面も最強戦と同じ形にする（2026-11-30 の決定 S6、#644。SNS のアイコンは 2026-12-01 の決定で5大会とも外した）。記録は #641 の SKN-02・SKN-03 のコメント
 
 ## データと生成
