@@ -121,6 +121,26 @@ _実行中の指示のブランチでなければ、docs/notes/branch-operations
   - work/1130-prp-pre はログと決定だけの実物（WKP-38 の判定では出なかった）。docs/logs だけのブランチは今は無く、テスト（test_only_branches_with_logs_and_decisions_only の work/a）で確かめた。docs/logs だけの実物は、週次の #357 のコメント（上の0）に出ている
 - cleanup-logs.yml の手動実行（dry_run、work/1206-wkp a6d0a5b70）: https://github.com/retroeater/mj/actions/runs/47714636432 success。ログに「ログと決定だけが未マージのブランチ: 1件」「work/1130-prp-pre … CHAT-1201-PRP-32.md, docs/decisions/pros.md」と、dry-run の #357 の本文の④の見出しが出た
 
+### 4. 自己レビュー（新しい文脈のサブエージェント）
+
+1回目（88d678708..4040dbe09。観点: 決定と前提・範囲のそろい方と古い節名・追いの push の確かめ・広げた副作用・cleanup_logs.py とテスト・決定の見出し）。要修正2・提案6・範囲外2。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: None の1行の「作業ブランチの refs が無いなど」が事実と違う（refs が無くても `git for-each-ref` は空で exit 0。失敗するのは origin/cloudflare が無いときなど） | 直した（bc7b99532。「origin/cloudflare が無い・履歴が浅いなど」。docstring に「作業ブランチの refs が無いときは失敗せず空になる」と書いた。テストの期待値も） |
+| 要修正: WKP-39 の決定は WKP-38 の3つの決定を置き換えるのに、README「書き方」の「→ 置き換え」と「（…を置き換える）」の印が無い | 直した（f7cf5978c。WKP-38 の「マージしない指示のログ」「コードごと取り下げる」「押し忘れの検知」の行末と、WKP-39 の2行） |
+| 提案: chat-side-operations.md の括弧「行の値によらずログは入る」を消す理由が無い（警告の外） | 戻した（f7cf5978c。「（行の値によらずログは入る）」） |
+| 提案: _template.md の値の名前「ログのみ」と説明「ログと決定」がずれる | 直した（f7cf5978c。「ログと決定のみ」） |
+| 提案: CLAUDE.md:125・branch-operations.md:129 の目的語がログだけで、決定も入ると読みにくい | 直した（f7cf5978c。「最後のログ（と決定）を」） |
+| 提案: 「#357 の通知」の「一覧にするログも④のブランチも無い週はコメントしない」に、確かめられなかった週の1行が無い | 直した（f7cf5978c） |
+| 提案: `b.get("decisions", [])` と `b["decisions"]` の書き方の違い | 直した（bc7b99532。`b["decisions"]`） |
+| 提案（判断の候補）: 未マージのブランチにだけある決定の節に、新しい指示が「→ 置き換え」の印を付けるとき、cloudflare の版にその節が無い（ログの「新しい版を写してから直す」に当たるものが決定に無い） | 意図どおり（規則は足さない。そのブランチを先に「ログと決定だけが未マージのブランチ」の手順で取り込めば、節が cloudflare に入る。ファイルを丸ごと写さない） |
+| 範囲外: 作業ブランチの refs を取らずに走ると④が「0件」と出て、止まったことに気づけない | 見送り（cleanup-logs.yml は `fetch-depth: 0` で起きない。docstring に書いた） |
+| 範囲外: チャット側の skill が古い節名を参照していないか | このリポジトリからは確かめられない。#716 のコメントに書く |
+
+- 古い節名「docs/logs だけが未マージのブランチ」は、`git grep` で docs/decisions/operations.md の過去の決定（消さない）と docs/logs・handover-archive にだけ残る（レビューの確かめ）
+- テスト: `python3 -m unittest discover -s scripts/tests` OK、node の共通の部品 0 fail
+
 ## 報告
 
 - 状態: 対応中
