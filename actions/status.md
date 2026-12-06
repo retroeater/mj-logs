@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 08:39 JST
+- 書き出した時刻: 2026-12-07 08:41 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:39 | push | work/1207-pcr | success | #2026（47717499766） | 1分29秒 |
 | 2026-12-07 08:36 | push | work/1207-pcr | success | #2025（47717188390） | 1分48秒 |
 | 2026-12-07 08:31 | push | work/1207-mck | success | #2024（47716687012） | 1分35秒 |
 | 2026-12-07 08:27 | push | work/1207-mck | success | #2023（47716363155） | 1分41秒 |
 | 2026-12-07 08:24 | push | work/1206-prp-docs3 | success | #2022（47716039617） | 1分36秒 |
-| 2026-12-07 08:16 | push | work/1206-wkp | success | #2021（47715220206） | 1分27秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:40 | check_run | cloudflare | skipped | #2589（47717561447） | 0分11秒 |
 | 2026-12-07 08:37 | check_run | cloudflare | skipped | #2588（47717274952） | 0分02秒 |
 | 2026-12-07 08:32 | check_run | cloudflare | skipped | #2587（47716789100） | 0分06秒 |
 | 2026-12-07 08:28 | check_run | cloudflare | skipped | #2586（47716414340） | 0分01秒 |
 | 2026-12-07 08:19 | check_run | cloudflare | skipped | #2585（47715505884） | 0分01秒 |
-| 2026-12-07 08:19 | check_run | cloudflare | skipped | #2584（47715496154） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -74,7 +74,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #27（47717370334） |  |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #27（47717370334） | 2分02秒 |
 | 2026-12-06 08:25 | workflow_dispatch | work/1206-prp-leaguekey | success | #26（47582371518） | 0分57秒 |
 | 2026-12-05 22:17 | workflow_dispatch | work/1205-prp-wf | success | #25（47524175937） | 0分59秒 |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #24（42553380942） | 1分58秒 |
@@ -113,7 +113,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #1（47717374695） |  |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #1（47717374695） | 1分45秒 |
 
 ## cleanup-branches.yml
 
@@ -181,7 +181,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #23（47717376911） |  |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #23（47717376911） | 1分02秒 |
 | 2026-12-07 08:27 | workflow_dispatch | work/1207-mck | success | #22（47716361566） | 1分04秒 |
 | 2026-12-05 08:45 | workflow_dispatch | work/1205-pcr | success | #21（47449252126） | 1分06秒 |
 | 2026-11-30 11:50 | schedule | cloudflare | success | #20（46343375592） | 0分06秒 |
@@ -317,8 +317,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 08:38 | workflow_dispatch | cloudflare | in_progress | #17（47717391515） |  |
-| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #16（47717389173） |  |
+| 2026-12-07 08:38 | workflow_dispatch | cloudflare | success | #17（47717391515） | 1分16秒 |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #16（47717389173） | 1分26秒 |
 | 2026-12-05 09:00 | workflow_dispatch | work/1205-pcr | success | #15（47451110988） | 1分05秒 |
 | 2026-12-05 08:45 | workflow_dispatch | cloudflare | success | #14（47449261329） | 1分33秒 |
 | 2026-12-05 08:45 | workflow_dispatch | work/1205-pcr | success | #13（47449258442） | 1分12秒 |
@@ -356,7 +356,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #3（47717385209） |  |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #3（47717385209） | 2分52秒 |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #2（42553402487） | 2分24秒 |
 | 2026-11-02 08:41 | workflow_dispatch | work/1102-nod | success | #1（41363300785） | 1分47秒 |
 
