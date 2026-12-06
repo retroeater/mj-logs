@@ -58,6 +58,23 @@ CHAT-1206-LVP-85 の最後のレビューの提案で起票した #715 の2点�
 
 ## 経過
 
+### 着手前の確かめ（手順1）
+
+- 指示欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致した。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
+- 識別子: CHAT-1206-LVP-87 のコミットは無い。LVP-86 は着手前に止まった（コミット・ログなし。欠番）
+- 貼る時機: `git log origin/cloudflare --grep='CHAT-1206-LVP-85'` にコミットがある
+- 作業ブランチ: `origin/cloudflare..origin/work/1206-lvp` は 42be9bfbbc（LVP-85 の最終ログ、docs/logs のみ）の1件だけ。ローカルの work/1206-lvp が既にあり origin と同じ（42be9bfbbc）だったので、`checkout -b` は実行せず、docs/notes/cloud-sessions.md「作業ブランチの用意」の「ローカルにあり祖先でない」の例外（origin と一致）のとおりそのまま使った。ログを push した後、cloudflare が祖先でなかったので `git merge origin/cloudflare` で取り込んだ（c7724a89c3。CHAT-1206-PCR-08・PRP-107 の分。workers/ask・docs のみで衝突なし）
+- #715 は open で、コメントは無かった。着手中をコメントした（7454586143）
+- `git branch -r --no-merged origin/cloudflare` の14本で、`assets/live.js`・`scripts/tests/test_search_match.py`・`scripts/tests/js/` を変えているものは無い
+
+### 直し（手順2）
+
+- (1) `assets/live.js` の `bindSuggest`（2bb42931c6）: 枠を閉じるだけの `hideBox()` を分け、`close()` は `hideBox()` + `syncCount()` にした。`show()` は先頭で `hideBox()`、候補があれば最後に1回 `syncCount()`。候補が0件のときは合わせず、同じ入力で予約した `render()`（120ms）が新しい語の結果で合わせる（ここで合わせると前の語の結果の0件の文が出る）。`choose()` は `hideBox()` → `render()` で1回だけ合わせる。Enter（選ばない）・Escape・blur・消すボタン・索引が読めないときは今までどおり `close()`
+- 検査: `scripts/tests/js/live_status.test.js`（新規）。仮の document で `main()` を動かし、`#live_count` に書いた値を数える。5件: 「natsume」を1文字ずつ（1文字ごとに書き換え1回まで）、候補を選ぶ（書き換え0回）、選ばずに Enter・Escape（「該当する対局はありません」を1回）、候補の出ていた語を「十段戦」に貼り替え（0件の文を書かない）、候補も行も無い語（0件の文が出る）
+  - 直す前のコードで流すと 1・2・3・4 が落ちた（「na」で `["該当する対局はありません",""]`）。1文字ずつの検査を外した版でも 2（選ぶ）と 4（貼り替え）がそれぞれ落ち、3・5 は通った（今までの動きの検査）
+- (2) `LoadOrderTest.TAG`（5a3caf7c3d）: `<script\b[^>]*\ssrc\s*=\s*["'][./]*(assets/[a-z_]+\.js)(?:\?[^"']*)?["']`。`data-src=` を拾わず、単引用符・クエリ付き・`=` の前後の空白を拾う。見本の検査 `test_tag_samples` を足した（9例）。直す前の正規表現は見本のうち4例で外れる
+- 生成物: 生成スクリプトもテンプレートも変えていない（差分は assets/live.js とテストだけ）ので再生成していない
+
 ## 報告
 
 - 状態: 対応中
