@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 08:41 JST
+- 書き出した時刻: 2026-12-07 08:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:43 | push | work/1207-pcr | in_progress | #2027（47717886031） |  |
 | 2026-12-07 08:39 | push | work/1207-pcr | success | #2026（47717499766） | 1分29秒 |
 | 2026-12-07 08:36 | push | work/1207-pcr | success | #2025（47717188390） | 1分48秒 |
 | 2026-12-07 08:31 | push | work/1207-mck | success | #2024（47716687012） | 1分35秒 |
 | 2026-12-07 08:27 | push | work/1207-mck | success | #2023（47716363155） | 1分41秒 |
-| 2026-12-07 08:24 | push | work/1206-prp-docs3 | success | #2022（47716039617） | 1分36秒 |
 
 ## check-build-failure.yml
 
@@ -317,11 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:43 | workflow_dispatch | work/1207-pcr | in_progress | #18（47717885464） |  |
 | 2026-12-07 08:38 | workflow_dispatch | cloudflare | success | #17（47717391515） | 1分16秒 |
 | 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #16（47717389173） | 1分26秒 |
 | 2026-12-05 09:00 | workflow_dispatch | work/1205-pcr | success | #15（47451110988） | 1分05秒 |
 | 2026-12-05 08:45 | workflow_dispatch | cloudflare | success | #14（47449261329） | 1分33秒 |
-| 2026-12-05 08:45 | workflow_dispatch | work/1205-pcr | success | #13（47449258442） | 1分12秒 |
 
 ## sync-birthday-calendar.yml
 
@@ -376,7 +376,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #135（47717387183） |  |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #135（47717387183） | 5分09秒 |
 | 2026-12-04 16:22 | workflow_dispatch | work/1204-pcr | success | #134（47288669116） | 3分39秒 |
 | 2026-12-04 13:33 | workflow_dispatch | work/1204-pcr | success | #133（47267391094） | 3分21秒 |
 | 2026-12-04 13:26 | workflow_dispatch | work/1204-pcr | success | #132（47266565405） | 3分43秒 |
