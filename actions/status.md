@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-06 12:02 JST
+- 書き出した時刻: 2026-12-06 12:05 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 12:04 | push | work/1206-lvp | in_progress | #1958（47601378048） |  |
+| 2026-12-06 12:02 | push | work/1206-mce | success | #1957（47601195154） | 1分21秒 |
+| 2026-12-06 12:01 | push | work/1206-prp-leagues | success | #1956（47601158420） | 1分25秒 |
 | 2026-12-06 11:58 | push | work/1206-lvp | success | #1955（47600859261） | 1分25秒 |
 | 2026-12-06 11:50 | push | work/1206-prp-leagues | success | #1954（47600292667） | 1分17秒 |
-| 2026-12-06 11:25 | push | work/1206-prp-table2 | success | #1953（47598167115） | 1分19秒 |
-| 2026-12-06 11:23 | push | work/1206-prp-table2 | success | #1952（47597953536） | 1分31秒 |
-| 2026-12-06 11:15 | push | work/1206-prp-table2 | success | #1951（47597245784） | 1分16秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 12:04 | check_run | cloudflare | skipped | #2523（47601375350） | 0分07秒 |
+| 2026-12-06 12:03 | check_run | cloudflare | skipped | #2522（47601256069） | 0分01秒 |
+| 2026-12-06 12:02 | check_run | cloudflare | skipped | #2521（47601242312） | 0分01秒 |
+| 2026-12-06 12:02 | check_run | cloudflare | skipped | #2520（47601210672） | 0分01秒 |
 | 2026-12-06 11:59 | check_run | cloudflare | skipped | #2519（47600913901） | 0分01秒 |
-| 2026-12-06 11:51 | check_run | cloudflare | skipped | #2518（47600347598） | 0分01秒 |
-| 2026-12-06 11:27 | check_run | cloudflare | skipped | #2517（47598335305） | 0分02秒 |
-| 2026-12-06 11:24 | check_run | cloudflare | skipped | #2516（47598021289） | 0分01秒 |
-| 2026-12-06 11:15 | check_run | cloudflare | skipped | #2515（47597313149） | 0分01秒 |
 
 ## check-image-links.yml
 

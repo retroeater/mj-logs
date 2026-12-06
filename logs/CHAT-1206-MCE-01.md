@@ -54,29 +54,49 @@
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも揃っている
 - #619: open（分野: セキュリティ）
 - 0章ゲート: 実装を含まない調査だけの指示のため対象外
+- 手順1: #619 の本文（表の1が「CI の Python の依存を版の指定なしで入れる」）とコメント1件（2026-10-20、参考4）を読んだ。CVE-2026-133949・eMudhra・certifi のコメントなし、着手中のコメントなし。題・中身が CI の依存の版と合うので #619 に書く
+- 手順2（使う箇所）: 前提どおり `.github/actions/setup-python/action.yml:26`（v7.1.0、`python-version-file: .github/.python-version` = 3.14）・`:35`（`pip install $PACKAGES`）。check-assets.yml も setup-python を直に使う（`:63`・`:197`）。ほかに setup-python を直に使い `pip install` するのは update-sns-book・sync-yotei・regenerate-saikyo・regenerate-page・sync-dojo-calendar・update-live-channel・fetch-gsc・security-check。ハッシュ固定は `regenerate-page.yml:160`（`scripts/requirements-ogp.txt`）だけ。`scripts/` は pip を呼ばない。一覧の全件は #619 のコメント
+  - `pip install` の各行は同じ job で setup-python の後にある（regenerate-page は job 1つ）
+- 手順2（run のログ）: `gh api repos/retroeater/mj/actions/jobs/<id>/logs` で読んだ。表は #619 のコメントと同じ:
+
+| run | ワークフロー | ジョブ（job_id） | イメージ | Python | pip | 単体の certifi |
+|---|---|---|---|---|---|---|
+| 47557021147（2026-12-05） | run-daily | meibo / meibo（145789517037） | ubuntu-26.04 20261129.15.1 | 3.14.10 | ログに出ない | 2026.11.20 |
+| 47557021147（2026-12-05） | run-daily | dojo / sync（145789517139） | ubuntu-26.04 20261129.15.1 | 3.14.10 | ログに出ない | 2026.11.20 |
+| 47598291168（2026-12-06） | regenerate-page | regenerate（145920388930） | ubuntu-26.04 20261129.15.1 | 3.14.10 | ログに出ない | ログに出ない（`--quiet`） |
+| 39116703068（2026-10-18） | check-assets | check（117643846814） | ubuntu-24.04 20261012.334.1 | 3.12.15（setup-python@v5） | pip install の段なし | 入れていない |
+| 47600859261（2026-12-06、work/1206-lvp） | check-assets | check（145928516230） | ubuntu-26.04 20261129.15.1 | 3.14.10 | ログに出ない | 2026.11.20 |
+
+  - check-assets は cloudflare への push で走らないため、cloudflare の最後の成功（2026-10-18、今と別の構成）に加え、作業ブランチの直近の成功を足した
+- pip の版: ログに出ないため一次情報で確かめた。actions/python-versions の `versions-manifest.json` の 3.14.10 linux x64 の配布物（release `3.14.10-40336797752`、24.04 版・26.04 版）を取得して中身を見た: `site-packages/pip-26.2.2.dist-info`、`ensurepip/_bundled/pip-26.2.2-py3-none-any.whl`、pip の同梱の certifi は `2026.10.19`。配布物の `setup.sh` は入れるときに pip を最新へ上げる（`pip install --upgrade --force-reinstall pip`）ため、イメージ作成時点（20261129）の最新 26.3（PyPI、2026-11-02 公開）になっている見込み（未確認）。どちらでも 26.2.2 以上 → 当たらない見込み
+  - イメージの Readme ではシステムの Python 3.14.4 の pip は 25.1.1。CI の pip install はすべて setup-python の後なので使っていない
+- 一次情報（mail.python.org）はプロキシに拒否され読めず、GHSA は `gh api /advisories` がセッションの範囲外で読めず。影響範囲「26.2.2 より前」は指示文の前提のまま
+- 手順3: #619 にコメントした https://github.com/retroeater/mj/issues/619#issuecomment-7450376788 （本文・状態・ラベルは変えていない）
+- docs/decisions/security.md に「決定」節を足した
+- 変更は docs/logs と docs/decisions/ のみ。コード・ワークフローを変えていないため、サブエージェントのレビューは対象外
 
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 状態: 完了
+- ブランチ: work/1206-mce
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-MCE-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-mce
+- 確認用URL: なし
+- マージ: 済（fast-forward。このログを含むコミットを cloudflare の先頭として push）
+- issue: #619（コメント）
+- 判断が必要なこと: なし
+- 未確認の項目: CI のランナーの実際の pip の版（配布物は 26.2.2、setup.sh で 26.3 に上がっている見込み。ログに `pip --version` が出ない）。一次情報（mail.python.org・GHSA）の影響範囲の記述（このセッションから到達できず）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a356accb）: https://github.com/retroeater/mj-logs/tree/main/guide/a356accb
+ガイド文書（この版を写した時点の最新、mj 3d7e0b1c）: https://github.com/retroeater/mj-logs/tree/main/guide/3d7e0b1c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e0183010.md
