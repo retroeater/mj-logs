@@ -72,7 +72,7 @@ ryoei.pro に当てはめた所見:
 |---|---|---|---|
 | `index.html`（トップ） | 1 | 本文あり（紹介文） | `/`（1,044） |
 | 型A・15列 `jpml_pros.html`（2026-12-05 に退役、#645。pro/ に置き換えた） | 1 | 本文あり（表 1,099行） | `/jpml_pros.html`（44,333） |
-| 型A・2列/3列 `saikyo_mens.html` | 0（sitemap に無い） | — | — |
+| 型A・2列/3列 `saikyo_mens.html`（2026-12-06 に退役、#442。転送しない） | 0（sitemap に無い） | — | — |
 | 型A'・多列テキスト `rh_results`・`rh_results_detail` | 2 | 本文あり（表） | `/rh_results.html`（489、13行）・`/rh_results_detail.html`（23,564、322行） |
 | 型D・静的SVG `resource_efficiency.html` | 1 | 本文あり | `/resource_efficiency.html`（1,868） |
 | 辞書 `resource_dictionary.html` | 1 | 本文あり（説明。辞書の中身は JSON をダウンロードする） | `/resource_dictionary.html`（543） |

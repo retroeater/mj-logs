@@ -54,15 +54,86 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致することを確かめた
+- 同じ Chat-Ref のコミットは無い。`PCR` は既存の系列（CHAT-1204-PCR-05・CHAT-1205-PCR-06 の続き）。#619 は open で、他のセッションの着手中コメントは無かった。着手中のコメントを #619 に書いた
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
+- 作業ブランチ: `work/1206-pcr` はリモートに無かったので origin/cloudflare（b64af9651）から作った
+- 名前の食い違い（作業には影響しない）: CHAT-1205-PCR-06 の `docs/decisions/security.md` と #668 のコメントは、`upsert-issue`・知らせの段の指示を「PCR-07」と呼んでいるが、実際の PCR-07 はこの #619 の2の指示になった。決定の記録は書き換えていない（`upsert-issue` の指示は PCR-08 以降の番号になる）
+
+### 手順1: 404・405 を返す所（直す前、origin/cloudflare）
+
+| 所 | 条件 | 状態 | ヘッダ（直す前） | ヘッダ（直した後） |
+|---|---|---|---|---|
+| `index.mjs` の入口 | `/api/ask` に POST 以外 | 405 | `allow: POST` | `allow: POST`・`x-content-type-options: nosniff` |
+| `index.mjs` の入口 | `/api/ask/status` に GET 以外 | 405 | `allow: GET` | `allow: GET`・`x-content-type-options: nosniff` |
+| `index.mjs` の入口 | ほかの `/api/*` | 404 | `content-type: text/plain;charset=UTF-8` | 同じ＋`x-content-type-options: nosniff` |
+| `weekly.mjs` の `weeklyRequest` | Secret `ASK_WEEKLY_TOKEN` が無い | 404 | `content-type: text/plain;charset=UTF-8` | 同じ＋`x-content-type-options: nosniff` |
+| `weekly.mjs` の `weeklyRequest` | POST 以外 | 405 | `allow: POST` | `allow: POST`・`x-content-type-options: nosniff` |
+
+本文は変えていない（404 は `Not Found`、405 は空）。前提の「`index.mjs` の入口と週次の入口〈要確認〉」は実物と合っていた。
+
+nosniff の無いほかの応答（直していない。範囲を広げるかは後で平野さんに諮る）:
+
+| 所 | 状態 | ヘッダ | 本文 |
+|---|---|---|---|
+| `weekly.mjs` の `weeklyRequest`（Bearer が合わない） | 401 | `content-type: text/plain;charset=UTF-8` | `Unauthorized` |
+| `weekly.mjs` の `weeklyRequest`（週次の要約） | 200 | `cache-control: no-store`・`content-type: application/json` | 要約の JSON |
+
+`ask.mjs` の `json()`（200・400・403・429・503）は #598 低-4 から nosniff を付けている。
+
+### 未マージの work/ ブランチとの重なり
+
+`git branch -r --no-merged origin/cloudflare` の各ブランチの `git diff origin/cloudflare...<ブランチ> --stat` を見た。`workers/ask/`・`docs/notes/ask-worker.md`・`docs/decisions/security.md` を変えているブランチは無かった（AIC の系列を含む）。
+
+### 手順2: 直したこと
+
+- `ask.mjs` に `notFound()`・`methodNotAllowed(allow)` を足し、`NOSNIFF` の定数を `json()` と共有した（応答の作り方を1か所にそろえた）
+- 入口の振り分けを `index.mjs` から新しい `route.mjs` に移した。理由: `index.mjs` はデータの JSON を `import data from '../data.json'` で読み、node 22 では import attributes が無いと読めないため、テストから入口を呼べない。振り分けは移しただけで、分岐・順番は変えていない。`index.mjs` は `route(request, env, deps)` を呼ぶだけ、`scheduled` は変えていない
+- `weekly.mjs` の 404・405 も同じ関数で作る（401・200 は変えていない）
+- テスト:
+  - `test/route.test.mjs`（新規、4件）: 404（GET `/api/x`・POST `/api/`・POST `/api/ask/`・GET `/api/ask/status/x`）・405（GET と PUT `/api/ask`、POST `/api/ask/status`）・週次の入口の 404・405 のヘッダを `[...res.headers]` で丸ごと、本文も比べる。GET `/api/ask/status` が `route` 経由でも `status()` と同じ応答になること
+  - `test/ask.test.mjs`（1件足した）: 200（open）・403・400・429・503 のヘッダを丸ごと、本文を比べる（条件4）
+  - `test/weekly.test.mjs`（2件の確かめを足した）: 401・200 のヘッダを丸ごと比べる（nosniff が付かないまま、条件4）
+- docs: `docs/notes/ask-worker.md` のファイルの表（`index.mjs`・`route.mjs`）と週次の入口の文、`docs/decisions/security.md` に CHAT-1206-PCR-07 の節
+
+### テスト
+
+- 作業ブランチ: `python3 -m unittest discover -s scripts/tests` OK。node: `workers/ask/test/*.test.mjs` 262 件、`workers/pros-redirect/test` 7 件、`workers/scheduler/test` 47 件、すべて通過
+- 条件2（足したテストが直す前のコードで落ちる）: origin/cloudflare の worktree に今回のテストを置いて走らせた
+  - `route.test.mjs`: `route.mjs` が無いので読み込みで落ちる（ERR_MODULE_NOT_FOUND）。読み込みで落ちるだけでは確かめにならないので、直す前の振り分け（nosniff の無い 404・405）をそのまま写した `route.mjs` を置いて走らせ、nosniff を見る3件が落ち、`status` の1件だけ通ることを確かめた
+  - `ask.test.mjs`（36 件）・`weekly.test.mjs`（14 件）の変えない応答の確かめは、直す前のコードでも通る（変えていないことの確かめなので、通るのが正しい）
+
+### 本番の直す前の状態（UA `mj-internal (CHAT-1206-PCR-07)`、回数の制限の対象〈`/api/ask` の POST〉は送っていない）
+
+| 要求 | 状態 | ヘッダ（関係する所） |
+|---|---|---|
+| GET `/api/x` | 404 | `content-type: text/plain;charset=UTF-8`、nosniff 無し |
+| GET `/api/ask` | 405 | `allow: POST`、nosniff 無し |
+| GET `/api/ask/weekly` | 405 | `allow: POST`、nosniff 無し（本番には Secret があるので 404 ではなく 405） |
+| POST `/api/ask/status` | 403 | `server: cloudflare`、`content-type: text/html`。Worker の 405 ではなく、WAF のカスタムルール「Block non-GET/HEAD methods」の遮断のページ（例外は `/api/ask` と `/api/ask/weekly` だけ。`docs/notes/ask-worker.md`「本番の POST の 403（解決、2026-10-11）」）。本番では Worker まで届かないので、確かめの対象から外した |
+
+### レビュー（新しい文脈のサブエージェント、2回）
+
+- 1回目（`git diff origin/cloudflare HEAD`、ログを除く）: 要修正なし。証跡: テスト 262 件通過、直す前のコードに今回のテストを当てて route の nosniff の3件だけが落ちる（51 pass・3 fail）、`index.mjs` の JSON の import に属性だけ足した写しで `fetch` の結線を確かめた、import の循環なし、ヘッダの並び（小文字の昇順）は仕様どおり。wrangler のバンドルは npx の取得が権限で止まり未実行（相対パスの `.mjs` の import を足しただけ）。提案2件:
+  1. route 経由の POST `/api/ask` と POST `/api/ask/weekly` のテストが無い → 足した（違う Origin で 403、違う Bearer で 401。33497db54）
+  2. `ask-worker.md` の route.mjs の行に週次の 404・405 は `weekly.mjs` と添える → 直した（f69b67260）
+- 1回目が挙げた範囲の外の nosniff の無い応答（記録のみ）: `workers/pros-redirect/src/redirect.mjs` の 301（本文なし、別の Worker）、Worker の例外によるランタイムの 500 系、WAF の 403（コードから制御できない）
+- 2回目（直近2コミット）: 要修正なし。証跡: テスト 263 件通過、route.mjs に変異（POST `/api/ask` を 405 に、週次を 404 に）を入れると足したテストが落ちる
+- 修正後のテスト: Python 2662 件 OK、node ask 263・pros-redirect 7・scheduler 47 件すべて通過
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3d7e0b1c）: https://github.com/retroeater/mj-logs/tree/main/guide/3d7e0b1c
+ガイド文書（この版を写した時点の最新、mj 81d385b4）: https://github.com/retroeater/mj-logs/tree/main/guide/81d385b4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/81d385b4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/81d385b4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/81d385b4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/81d385b4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/81d385b4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/81d385b4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
