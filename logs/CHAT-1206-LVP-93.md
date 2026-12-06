@@ -69,17 +69,59 @@ LVP 系列のこのチャット（2026-12-06、CHAT-1206-LVP-82〜92。#695・#7
 
 ## 経過
 
+### 0. 着手前の確かめ
+
+- 同じ Chat-Ref のコミット: なし。貼る時機: `git log origin/cloudflare --grep='CHAT-1206-LVP-92'` にコミットあり（6957a76ba8 ほか）
+- 指示欄の末尾の行は指示文の最後の行と一致。雛形の冒頭の行の欠け: なし
+- issue の state: #716 open・#705 closed（指示どおり、closed のままコメントだけ）
+- 作業ブランチ: `git fetch --prune origin` の後、origin/work/1206-lvp はあり、マージ済み。ローカルは origin/cloudflare の祖先 → `git merge --ff-only origin/cloudflare`（9d4beca9c9）。そのうえでログを先に push（fa67b4ff47）
+
+### 1. 雛形（039609526b）
+
+- docs/instruction-template.md の範囲の書き方の項（「「変更は docs のみ」…」の行）の、「**古い記述をリポジトリ全体で洗い出させる指示では、CLAUDE.md・docs/handover.md も範囲に含める**」を、次の1文にまとめた（同じ項の重なりを1つに）:
+  「**ガイド文書の規則を変える・足す指示と、古い記述をリポジトリ全体で洗い出させる指示では、範囲を CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md のすべてにし、止まる条件に「範囲の外（スクリプト・hook・ワークフロー）の食い違いは直さずに報告か issue に書き、範囲の内の直しはマージしてよい」と書く**（見つかっても直せず往復が増える）」
+- 「（一部の文書に絞らない）」は「すべてにし」と同じ意味なので省いた（警告域までの余りを残すため）
+- 4文書の大きさ（作業ブランチの上、`wc -c`）: docs/instruction-template.md 12,199（警告域 12,288・上限 14,336。足す前 11,890、余り 89 バイト）・CLAUDE.md 23,718・docs/handover.md 23,913・docs/notes/chat-side-operations.md 22,222（警告域 25,600・上限 27,648）。どれも警告域の下
+- 同じ規則を書いた別の文書: `grep`（「範囲に含める」「handover.md も範囲」）で、CLAUDE.md・docs/handover.md・docs/notes/ に重なる記述は無かった（handover-archive-2026.md の出典の1行だけ）
+
+### 2. issue へのコメント
+
+- `git ls-remote`（2026-12-06 13:40 UTC）で4本とも残っていた。先端の日時は `git log -1 --format=%ci`。猶予は `scripts/delete_merged_branches.py` の `GRACE_HOURS = 24`（先端のコミットの日時から）
+- #716: https://github.com/retroeater/mj/issues/716#issuecomment-7458364866 （4本の先端・日時・次に消える見込みの表。SWP の3本は 12/7 04:00 JST の回、work/1206-lvp はこの指示で先端が動くので 12/8 04:00 JST の回の見込み）
+- #705: https://github.com/retroeater/mj/issues/705#issuecomment-7458365045 （iPhone の Safari の変換中の Enter が未確認であること・確かめる場所・期待する動き。closed のまま）
+
+### 3. 記録
+
+- docs/decisions/operations.md に CHAT-1206-LVP-93 の見出しで、決定・足したもの・振り返りの記録を足した（e1de219e30。マージより前のコミット）。振り返りの記録は指示文のまま（入れ子の字下げだけ既存の節に合わせた）。事例は docs/notes/handover-archive-2026.md に置いていない（振り返りの記録は operations.md にあり、別の事例は無い）
+- レビュー: 変更は docs だけで、docs/notes/self-review.md「対象」の外なので行わない
+
+### 4. マージ
+
+- push 直前の祖先の確かめが偽だった（間に CHAT-1206-AIC-71 の push）。`git merge origin/cloudflare` で取り込み（衝突なし）、作業ブランチへ push。再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1206-lvp:cloudflare`。push の出力の範囲: **5728fd6bdc..822509cb01**。三点の diff は docs/decisions/operations.md・docs/instruction-template.md・docs/logs/CHAT-1206-LVP-93.md の3ファイル（範囲の内）
+- この節を含む最終ログを作業ブランチに push した後、規則のとおり cloudflare へ追いの push をする
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1206-lvp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-LVP-93.md
+- 比較URL: https://github.com/retroeater/mj/compare/5728fd6bdc...822509cb01
+- 確認用URL: なし
+- マージ: 済（5728fd6bdc..822509cb01。雛形の範囲の定型・決定と振り返りの記録・ログ。最終ログは追いの push で入れた）
+- issue: #716（4本の削除の追跡をコメント）・#705（iPhone の Safari の未確認をコメント。closed のまま）
+- 判断が必要なこと: なし
+- 未確認の項目: なし（4本の削除と Safari の確かめは #716・#705 で追う）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5728fd6b）: https://github.com/retroeater/mj-logs/tree/main/guide/5728fd6b
+ガイド文書（この版を写した時点の最新、mj 13391c1c）: https://github.com/retroeater/mj-logs/tree/main/guide/13391c1c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5728fd6b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d6dfc544.md
