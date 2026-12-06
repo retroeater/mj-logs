@@ -110,6 +110,33 @@ LVP-90（判断待ち）で、案A（docs/logs だけが未マージの作業ブ
 | work/1130-prp-wf | 367854e266 | 367854e266 docs: report CHAT-1130-PRP-30 (merged) | docs/logs/CHAT-1130-PRP-30.md | あり（マージの時点の版。状態「作業中」） | 衝突なし（最終ログに上がる） |
 | work/1201-prp-pg | b21f560423 | b21f560423 docs: report CHAT-1201-PRP-33 (merged) | docs/logs/CHAT-1201-PRP-33.md | あり。最終ログの内容が後から入っており、状態の行だけが「完了（マージ済み） / 続き: CHAT-1201-PRP-34」（ブランチは「完了（マージ済み）」） | 同じ行の衝突（content）。cloudflare 側の行がブランチ側の変更を含むので、両立する衝突として cloudflare 側の行で解く見込み |
 
+### 2. 規則の直し（83182cca32）
+
+- CLAUDE.md「作業ログ」: 「ログは作業ブランチにだけpushし、…（マージの結果を書く docs/logs のみの追いのpushは可）」を「ログは作業ブランチにpushし、…マージで成果物と一緒に入れ、**マージの結果を書いた最終ログも docs/logs のみの追いのpushで入れる**（手順は docs/notes/branch-operations.md「マージするとき」）」に
+- docs/notes/branch-operations.md「マージするとき」: 追いの push の項を足した（手順はマージと同じ再 fetch と祖先の確かめ・偽なら `git merge origin/cloudflare` で取り込んで作業ブランチへ push してから確かめ直す・`docs/**` だけなので本番のビルドは走らない・最終報告はこの push の後・しなかったときは保険の判定で進むが省いてよい意味ではない）
+- 同「docs/logs だけが未マージのブランチ」の書き出しと docs/notes/cloud-sessions.md「作業ブランチの用意」の1文を、「最終ログを cloudflare へ追いの push しなかったとき」の保険と読める形に直した
+- docs/logs/_template.md「ターミナルへ返す最終報告」: 「マージした指示では、最終ログを cloudflare にも追いの push してから書く」の参照を1行
+- docs/decisions/operations.md: LVP-91 の見出しを足し、LVP-88 の「案B は取らない」の行末に「→ 置き換え: 2026-12-06（CHAT-1206-LVP-91）」（README「書き方」）
+- cloudflare への push で動くもの: `regenerate-page.yml`（生成スクリプトと JS の paths）・`regenerate-sitemap.yml`（`**.html`）は docs/logs だけの push では動かない（`.github/workflows/` の `on.push` を読んだ）。Workers Builds の本番の除外に `docs/**`（docs/notes/cloudflare.md の表、申告値）
+- 4文書の大きさ（作業ブランチの上、`wc -c`。警告域・上限は check-assets.yml の値）: CLAUDE.md 23,643（25,600・27,648）・docs/handover.md 23,913（同）・docs/notes/chat-side-operations.md 22,222（同）・docs/instruction-template.md 11,890（12,288・14,336）。どれも警告域の下
+- LVP-90 の未確認の項目（消されたログが mj-logs に残るか）: raw の URL（UA mj-internal）で、cloudflare の 60afa2f1e2 で消され、docs/logs だけのブランチに残る CHAT-1010-SWP-12・1011-SWP-18・1011-SWP-14 は 200（残っている）。同じコミットで消され、ブランチに無い CHAT-1008-HOU-01 は 404
+
+### 2-2. レビュー（1回目）
+
+新しい文脈のサブエージェント（general-purpose）。対象: LVP-90 の a181c5cda9・145a9c1c82・70b22b5a5a と LVP-91 の 83182cca32（docs/logs/CHAT-* を除き、_template.md を含む）。観点: 案B と保険の判定の食い違い・追いの push の手順が全ての場合で1つに決まるか・70b22b5a5a の `<branch>` の指し先・重複と古い前提・decisions の書き方。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正1: 決定（docs/decisions）は「ログと同じコミットでよい」ので、マージの後の最終ログのコミットに入りがちで、「docs/logs のみ」の追いの push・保険の判定（すべて docs/logs/ の下）と食い違う（cloudflare の 021f4aa947・1130-prp-pre の 5155e28c94 が実例） | 直した（9062c77f31）。案(b): マージする指示では決定をマージより前のコミットに入れる（CLAUDE.md「作業ログ」の決定の行・docs/decisions/README.md「書く時機」・「マージするとき」の項）。平野さんの決定の「docs/logs のみ」をそのまま保つ側を選んだ（案(a) の docs/decisions へ広げる形は取らなかった） |
+| 提案2: 追いの push の前に、送る分がログだけかを確かめる手順が無い | 直した（9062c77f31。cloud-sessions.md の三点の diff の判定を参照し、混ざれば止まる） |
+| 提案3: push が拒否・失敗したときの扱い | 直した（9062c77f31。再 fetch から1回やり直し、通らなければログの「エラー」とターミナル） |
+| 提案4: ドキュメントのみの「完了報告のうえマージ」と、最終報告を追いの push の後に書く順序 | 直した（9062c77f31。「ドキュメントのみの変更のマージでも、この push の後」） |
+| 提案5: 70b22b5a5a の `<branch>` は0章ゲートを回したときはほぼ一意だが、ゲートを回さない指示・候補が2本のときがある | 見送り（手順3の issue に書く。決定で、写す規則の続きは案B の後に要るものだけ issue に残すことになっている） |
+| nit6: cloud-sessions.md の1文に「保険」の語が無い | 意図どおり（branch-operations.md 側に書き、参照がある） |
+| nit7: branch-operations.md の保険の節の書き出しの括弧が長い | 直した（9062c77f31） |
+| nit8: LVP-88 の決定の「→ 置き換え」は案B の部分だけ | 直した（「→ 置き換え（案B の部分）」） |
+| nit9: LVP-91 の決定の片付け・issue は未実施 | 意図どおり（同じ指示の手順3で行う。結果はこのログ） |
+
 ## 報告
 
 <!-- guide-links -->
