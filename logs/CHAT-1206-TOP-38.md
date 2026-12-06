@@ -67,19 +67,78 @@ Chat-Ref: CHAT-1206-TOP-38
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- Chat-Ref の重複なし。work/1205-top はリモートにあり未マージ（276a14b83、ローカルと同じ）
+- TOP-29 のログの `## 報告` の状態は「判断待ち」だった。末尾に ` / 続き: CHAT-1206-TOP-38` を足した
+- #101: 他セッションの着手中なし（直近は TOP-37 の解除）。着手中を書いた
+- 未マージの work/ ブランチ（work/1205-top を除く）で `index.html`・`top/`・`scripts/generate_top_page.py`・`_redirects` を変えるもの: 0本
+
+### 1. 取り込みと衝突の解き方（e73a7dc28）
+
+origin/cloudflare 3b3b33d88 を merge した。衝突は前提のとおり6つ（内容5・modify/delete 1）。
+
+| ファイル | 解き方 |
+|---|---|
+| `docs/decisions/top.md` | 追記どうし。TOP-28・29 の節の後に TOP-30〜37 の節を並べた（日付の順） |
+| `docs/notes/cloudflare.md` の canonical の「付けないページ」 | cloudflare の形を土台に、TOP-29 の「トップ階層の旧ページ」を当てた |
+| `docs/notes/design.md`「共通ナビ（新しい形）」 | cloudflare の形（TOP-30〜33 の帯・シートの説明）を土台に、TOP-28 の2か所の語（対象のパス `/top/`→`/`・`/index.html`、対象のページ `top/`→サイトのトップ）を当てた。base→work/1205-top の差はこの2か所だけ（語単位の diff で確かめた） |
+| `docs/notes/static-generation.md`「ページの一覧」の冒頭と表 | 件数と退役した2ページは cloudflare の形（6ページ、`saikyo_mens.html` の行は 0、`jpml_pros.html` の行は無し）、`index.html` は work/1205-top の形（iPortfolio の行を消し、top/ の項を消して3系統）。件数は取り込み後の `ls *.html` で6（404・index・resource_dictionary・resource_efficiency・rh_results・rh_results_detail）。`regenerate.py --list` の対象には触れない（件数は直下の HTML の数） |
+| `docs/notes/static-generation.md`「連盟プロの新ページ」の行 | cloudflare の形（`assets/search_match.js` を足した）に、TOP-28 の「サイトのトップ index.html が読む」を当てた |
+| `docs/notes/top-page.md`「配信」「ナビ」の行 | 配信は work/1205-top の形（cloudflare は base のまま）。ナビは work/1205-top の形に、cloudflare が足した `mj-nav-race` の説明（TOP-30）を当てた。`navbar.js` の `NAV_RACE_PAGES` に「トップ」があり、`/`・`/index.html` は `newNavCurrent = 'トップ'` なので、この説明は新トップでも成り立つ |
+| `top/index.html`（work/1205-top で削除・cloudflare で毎朝の生成の変更） | 取り込み後の `scripts/generate_top_page.py` は `index.html` だけに書き、`top/index.html` は書かない（`regenerate.py` の `OUTPUT_OVERRIDES` も `index.html top/`、`top/` は `birthdays.json` の分）ので、削除のままにした |
+
+解いた後の該当箇所（引用）:
+
+- cloudflare.md: 「- **付けないページ:** トップ階層の旧ページ（`rh_results.html` など。旧 `jpml_pros.html` は `?name=` の着地があったため付けなかった。2026-12-05 に退役し、Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#645・`docs/notes/pros-redirect-worker.md`）・各大会と saikyo/ の」
+- design.md: 「…`/log/`・`/houou/`・`/ouka/`・`/r/`・`/`・`/index.html`（サイトのトップ）・`/jwrc/`・`/wrcr/`・`/pro/` のパスと…」「…pro/・r/・サイトのトップ（index.html）、最強戦の新しい年度・対局のページ…」
+- static-generation.md: 「ルート直下のHTMLは6ページ（2026-12-06、`ls *.html`） + …「良栄」のトップ（`r/`、#655、noindex・メニュー未掲載、公開は #656）。大きく3系統に分かれる。」、表の先頭は「| ビルド時生成（型A・2列/3列） | 0 | 最後の `saikyo_mens.html` は 2026-12-06 に廃止し転送しない（404、#442）。…」、連盟プロの行は「`pro/plans.json`（全在籍者の今後の予定。サイトのトップ index.html が読む）…`assets/search_match.js`（照合の規則、#705）」
+- top-page.md のナビ: 「| ナビ | `navbar.js` の白地のナビの対象に `/`・`/index.html`（`newNavCurrent = 'トップ'`。どの項目にも当たらないので印は付かない。本文が `.mj-race` の列なので `<body>` に `mj-nav-race` が付き、PC 幅で帯の中身が列の端にそろう、TOP-30）。…」
+
+### 2. テストの見本（9156f4f78）
+
+- `scripts/tests/test_top_page.py` の `test_video_pages_get_the_band` の「番組でない」側の見本 `/jpml_pros.html` を `/pro/` に替えた（番組の正規表現に当たらない、今あるページ）。`/saikyo_mens.html` はテストに無かった
+- 退役したページの 301 の確かめ: `scripts/tests/test_redirects_inventory.py` が Worker の行（`mj-pros-redirect` のルート `ryoei.pro/jpml_pros.html*`）を一覧と突き合わせている。足していない
+
+### 3. 確かめ
+
+- (1) テスト: `python3 -m unittest discover -s scripts/tests` 2684件 OK
+- (2) `git diff --name-only origin/cloudflare...HEAD`（ログを除く）: `.github/workflows/check-assets.yml`・`_redirects`・`assets/vendor/` の6ライブラリ（8ファイル）・`data/rakuten_books.json`・`img/hero-bg.webp`・`index.css`・`index.html`・`index.js`・`llms.txt`・`navbar.js`・`scripts/generate_top_page.py`・`scripts/regenerate.py`・`scripts/tests/test_top_page.py`・`top/index.html`・`docs/decisions/top.md`・`docs/handover.md`・`docs/new-site-design.md`・docs/notes の a11y-manual-check・cloudflare・design・pro-pages・redirects・saikyo-page-design・site-findings・static-generation・top-page。TOP-28 のログ「cloudflare との差分」の表と TOP-29 の追加の範囲（`data/rakuten_books.json` は TOP-28 の生成し直しでの楽天の書影の取り直し、TOP-28 の表にある）。この指示の分は `scripts/tests/test_top_page.py` と `docs/decisions/top.md`
+- (3) 起動前に、シートを読み書きする実行が無いことを確かめた（実行中は別ブランチと作業ブランチの「公開対象の検査」だけ）
+  - run 47660855898（e73a7dc28 の次の 9156f4f78、dry_run・all・compare_ref＝origin/cloudflare 3b3b33d88）: 成功、「compare: 差分あり 1 件」= `index.html`（466 行）
+  - run 47661581623（同じ 9156f4f78、compare_ref＝作業ブランチ自身、同じコードどうし）: 成功、「compare: 差分なし」
+  - `index.html` の差の中身: cloudflare のコードは `top/index.html` に書いて `index.html`（手書きの旧トップ）を変えない。作業ブランチのコードは `index.html` に新トップを書く。比べは「どちらかの生成で変わったファイル」を相手の中身と突き合わせるので、作業ブランチの `index.html`（2026-12-05 に生成したもの）が今日の日付の中身（誕生日の今日の行・新着の番組）に書き変わったことで対象に入り、手書きの旧トップと突き合わさった。TOP-28・29 の比べ（差分なし）は、生成した日にコミットした `index.html` と生成の結果が同じだったので対象に入らなかった
+  - 判断: `index.html` は TOP-28・29 の生成物の一覧（TOP-29「生成物は `index.html`・`top/index.html`（削除）・`data/rakuten_books.json`」）にあるファイルで、差は旧トップ→新トップの置き換えそのもの。同じコードどうしでは差が出ない。範囲の内とした（下の「判断が必要なこと」に書く）
+  - 楽天の書影の差は出なかった。除いたファイルなし
+- 決定を `docs/decisions/top.md` に足した
+
+### 4. プレビューと公開の日の手順の見直し
+
+- プレビュー（ブランチ名の別名 URL、9156f4f78 のビルド成功。curl、UA に mj-internal）: `/` 200（canonical `https://ryoei.pro/`・og:url `https://ryoei.pro/`・robots なし・本文 `.mj-race`）、`/top`・`/top/` 301 → `/`、`/top/birthdays.json` 200、`/top/index.html` 404、`/pro/` 200。`/jpml_pros.html` は 404（本番の 301 は Worker `mj-pros-redirect` のルートで、別名 URL には当たらない）
+- コミットしてある `index.html` の中身は 2026-12-05 の生成（誕生日の「今日」が 12月5日）。公開のマージの後の毎朝の再生成（`update-live-channel.yml` の `top_page`）か、公開の日の手動の再生成で今日の中身になる
+- TOP-29 の「公開の日に残る作業」の見直し:
+
+| 作業 | 今も正しいか |
+|---|---|
+| cloudflare を取り込み直し、確かめ直してからマージする | 正しい。比べでは、上の `index.html` の差が今後も出る（生成した日と比べの日が違うと出る）ので、公開の日の指示で扱いを決めておくとよい |
+| `docs/notes/redirects.md` の `/top`・`/top/` の「入れた日」を公開の日に直す（今は「2026-12-05（仮。…）」） | 正しい。「最後の棚卸し」の初回の注記も同じ日に直す |
+| 切り替えの日付「2026-12-05」を公開の日に直す | TOP-29 の一覧に無いが要る。「2026-12-05 に切り替えた・公開した」と書いた箇所が、docs（handover・new-site-design・static-generation・top-page）、コードのコメント（`navbar.js`・`scripts/generate_top_page.py`・`scripts/regenerate.py`・`_redirects`・`.github/workflows/check-assets.yml`・`scripts/tests/test_top_page.py`）にある。公開の日がずれるなら、公開のマージの指示で直す |
+| `docs/notes/cloudflare.md` の「付けているページ」の「サイトのトップ `index.html`（…公開の日に入る）」 | 正しい。公開の日に「公開の日に入る」を外す |
+
 ## 報告
 
-（作業中）
+（作業中。レビュー待ち）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3b3b33d8）: https://github.com/retroeater/mj-logs/tree/main/guide/3b3b33d8
+ガイド文書（この版を写した時点の最新、mj 144d6d63）: https://github.com/retroeater/mj-logs/tree/main/guide/144d6d63
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f9afa044.md
