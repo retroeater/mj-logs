@@ -155,15 +155,35 @@ Workers Builds のプレビュー（生成物のコミット 8050ba86dc の版�
 
 - スクリーンショット（360px、本番と比べた）: live/ourai/ は「2026年12月5日更新」→「2026年8月20日〜12月5日」など、行の高さ・並びは同じ。live/ourai/8.html は年をまたぐ行が「2024年10月4日〜／2025年1月2日」の2行。live/jwrc-r/8.html は「2026年12月3日更新」→「2026年12月3日」、札は次の行で左のずれが無くなった
 
+### 手順3: マージと本番の確かめ
+
+- origin/cloudflare に work/1206-top（TOP-32〜35。style.css の `.mj-houou-sheet` まわり・test_top_page.py・docs）が入っていたので取り込んだ（衝突なし。live/ と generate_live_pages.py は変わらない）。取り込んだ後にテストの全件をもう一度流した: Ran 2663 tests OK、node pass 29・fail 0
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真で、`git push origin work/1206-lvp:cloudflare`: 27d83bc294..f162293e46
+- マージ後の check-run: Workers Builds: mj（f162293e46、00:26 UTC）は success で、要約に Preview URL が無い（本番）。push で走った「ページの再生成」（run 47587671621）は success で、新しいコミットは無い（生成物は変わらない）。サイトマップの lastmod の同期も success
+- 本番を headless Chromium（`?v=` 付き、UA に `mj-internal`）で開き、手順2と同じ測り方を繰り返した。対象は期のページ 177・タイトル戦のページ 21 のすべての行（選んだ4ページを含む）
+
+| 幅 | ページ | 状態 | 行 | 年またぎ（うち2行） | (a) 途中で折れる / 3行以上 | 札（次の行） | (c) 行頭の余白 / 入るのに下がる | (d) はみ出し・横スクロール | 行の日付の「更新」 |
+|---|---|---|---|---|---|---|---|---|---|
+| 360px | 選んだ4ページ（live/ourai/・ourai/8・jwrc-r/8・ourai/12） | すべて 200 | 30 | 7（7） | 0 / 0 | 7（7） | 0 / 0 | 0・幅を超えたページ 0 | 0 |
+| 360px | 期のページ 177 | すべて 200 | 969 | 30（30） | 0 / 0 | 322（322） | 0 / 0 | 0・幅を超えたページ 0 | 0 |
+| 360px | タイトル戦のページ 21 | すべて 200 | 177 | 27（27） | 0 / 0 | 50（50） | 0 / 0 | 0・幅を超えたページ 0 | 0 |
+| 375px | 選んだ4ページ | すべて 200 | 30 | 7（7） | 0 / 0 | 7（0） | 0 / 0 | 0・幅を超えたページ 0 | 0 |
+| 375px | 期のページ 177 | すべて 200 | 969 | 30（30） | 0 / 0 | 322（66） | 0 / 0 | 0・幅を超えたページ 0 | 0 |
+| 375px | タイトル戦のページ 21 | すべて 200 | 177 | 27（26） | 0 / 0 | 50（41） | 0 / 0 | 0・幅を超えたページ 0 | 0 |
+
+- プレビューと同じ結果で、マージから15分以内に確かめた
+- #714 に決定と確かめた結果（この節の引用）、レビューの書き方の提案3件をコメントし（https://github.com/retroeater/mj/issues/714#issuecomment-7448424420）、閉じた（completed）。「状況:」のラベルは付いていなかった。新しい起票はしない
+- 記録: docs/decisions/live.md に決定の節（d99ebe2d2e）。docs/notes/live-page-design.md の期のページ・タイトル戦のページの行の日付の記述を直した（b08120ebb7）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1206-lvp
-- ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-83.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #714
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-LVP-83.md
+- 比較URL: https://github.com/retroeater/mj/compare/27d83bc294...f162293e46
+- 確認用URL: プレビューあり（URL は最終報告に書かない。生成物のコミット 8050ba86dc の版で、live/ourai/・live/ourai/8.html・live/jwrc-r/8.html・live/ourai/12.html と、期のページ 177・タイトル戦のページ 21 のすべてを 360・375px で確かめた）。この版の印: live/ourai/ の第12期の行の日付が「2026年8月20日〜12月5日」（直す前は「2026年12月5日更新」）。本番も同じ形を確かめた
+- マージ: 済（27d83bc294..f162293e46）
+- issue: #714（着手中のコメント・決定と確かめた結果のコメントのうえクローズ）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
