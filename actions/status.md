@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 08:38 JST
+- 書き出した時刻: 2026-12-07 08:39 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 08:36 | push | work/1207-pcr | in_progress | #2025（47717188390） |  |
+| 2026-12-07 08:36 | push | work/1207-pcr | success | #2025（47717188390） | 1分48秒 |
 | 2026-12-07 08:31 | push | work/1207-mck | success | #2024（47716687012） | 1分35秒 |
 | 2026-12-07 08:27 | push | work/1207-mck | success | #2023（47716363155） | 1分41秒 |
 | 2026-12-07 08:24 | push | work/1206-prp-docs3 | success | #2022（47716039617） | 1分36秒 |
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:37 | workflow_dispatch | work/1207-pcr | in_progress | #52（47717368248） |  |
 | 2026-12-05 11:46 | workflow_dispatch | work/1205-wkp | success | #51（47469485044） | 8分33秒 |
 | 2026-12-05 08:45 | workflow_dispatch | work/1205-pcr | success | #50（47449244771） | 8分32秒 |
 | 2026-12-03 04:28 | workflow_dispatch | work/1101-prp-pub | success | #49（46952342801） | 9分11秒 |
 | 2026-12-01 10:36 | workflow_dispatch | work/1101-prp-pub | success | #48（46554719443） | 8分20秒 |
-| 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #47（42553378748） | 8分25秒 |
 
 ## check-meibo.yml
 
@@ -74,11 +74,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #27（47717370334） |  |
 | 2026-12-06 08:25 | workflow_dispatch | work/1206-prp-leaguekey | success | #26（47582371518） | 0分57秒 |
 | 2026-12-05 22:17 | workflow_dispatch | work/1205-prp-wf | success | #25（47524175937） | 0分59秒 |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #24（42553380942） | 1分58秒 |
 | 2026-11-02 08:40 | workflow_dispatch | work/1102-nod | success | #23（41363278488） | 3分17秒 |
-| 2026-10-26 07:26 | schedule | cloudflare | success | #22（40240236918） | 0分41秒 |
 
 ## check-saikyo-unregistered.yml
 
@@ -87,11 +87,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #26（47717372527） | 0分46秒 |
 | 2026-11-13 16:10 | workflow_dispatch | cloudflare | success | #25（43383891273） | 0分45秒 |
 | 2026-11-13 14:07 | workflow_dispatch | cloudflare | success | #24（43369930161） | 0分47秒 |
 | 2026-11-13 13:06 | workflow_dispatch | cloudflare | success | #23（43363360370） | 0分33秒 |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #22（42553383321） | 2分49秒 |
-| 2026-11-02 08:40 | workflow_dispatch | work/1102-nod | success | #21（41363281186） | 3分11秒 |
 
 ## check-sheets-reader.yml
 
@@ -111,7 +111,9 @@
 - 名前: 帰り道の新しい回の確かめ
 - state: active
 
-実行なし
+| 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #1（47717374695） |  |
 
 ## cleanup-branches.yml
 
@@ -179,11 +181,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #23（47717376911） |  |
 | 2026-12-07 08:27 | workflow_dispatch | work/1207-mck | success | #22（47716361566） | 1分04秒 |
 | 2026-12-05 08:45 | workflow_dispatch | work/1205-pcr | success | #21（47449252126） | 1分06秒 |
 | 2026-11-30 11:50 | schedule | cloudflare | success | #20（46343375592） | 0分06秒 |
 | 2026-11-29 11:27 | schedule | cloudflare | success | #19（46215863274） | 0分08秒 |
-| 2026-11-12 13:42 | workflow_dispatch | work/1112-rdr | success | #18（43156560189） | 0分44秒 |
 
 ## fetch-x-posts.yml
 
@@ -224,11 +226,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #1180（47717379521） |  |
 | 2026-12-06 23:33 | workflow_dispatch | work/1205-top | success | #1179（47661581623） | 8分04秒 |
 | 2026-12-06 23:26 | workflow_dispatch | work/1205-top | success | #1178（47660855898） | 6分42秒 |
 | 2026-12-06 23:06 | workflow_dispatch | work/1206-top | success | #1177（47658876727） | 6分52秒 |
 | 2026-12-06 22:46 | workflow_dispatch | work/1206-top | success | #1176（47656917633） | 7分12秒 |
-| 2026-12-06 20:15 | push | cloudflare | success | #1175（47642804019） | 2分52秒 |
 
 ## regenerate-saikyo.yml
 
@@ -315,11 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | cloudflare | in_progress | #17（47717391515） |  |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #16（47717389173） |  |
 | 2026-12-05 09:00 | workflow_dispatch | work/1205-pcr | success | #15（47451110988） | 1分05秒 |
 | 2026-12-05 08:45 | workflow_dispatch | cloudflare | success | #14（47449261329） | 1分33秒 |
 | 2026-12-05 08:45 | workflow_dispatch | work/1205-pcr | success | #13（47449258442） | 1分12秒 |
-| 2026-12-04 13:33 | workflow_dispatch | work/1204-pcr | success | #12（47267394067） | 1分19秒 |
-| 2026-12-04 13:26 | workflow_dispatch | cloudflare | success | #11（47266570860） | 1分26秒 |
 
 ## sync-birthday-calendar.yml
 
@@ -341,11 +343,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #70（47717383228） | 0分58秒 |
 | 2026-11-30 00:50 | workflow_dispatch | cloudflare | success | #69（46280682542） | 1分22秒 |
 | 2026-11-10 13:16 | workflow_dispatch | work/1110-mdl | success | #68（42754850894） | 1分01秒 |
 | 2026-11-01 10:22 | workflow_dispatch | cloudflare | success | #67（41260802705） | 0分57秒 |
 | 2026-11-01 07:53 | workflow_dispatch | work/1031-pro-dojo | success | #66（41250145214） | 0分40秒 |
-| 2026-10-31 10:32 | schedule | cloudflare | success | #65（41155826159） | 0分40秒 |
 
 ## sync-yotei.yml
 
@@ -354,6 +356,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #3（47717385209） |  |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #2（42553402487） | 2分24秒 |
 | 2026-11-02 08:41 | workflow_dispatch | work/1102-nod | success | #1（41363300785） | 1分47秒 |
 
@@ -373,11 +376,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | in_progress | #135（47717387183） |  |
 | 2026-12-04 16:22 | workflow_dispatch | work/1204-pcr | success | #134（47288669116） | 3分39秒 |
 | 2026-12-04 13:33 | workflow_dispatch | work/1204-pcr | success | #133（47267391094） | 3分21秒 |
 | 2026-12-04 13:26 | workflow_dispatch | work/1204-pcr | success | #132（47266565405） | 3分43秒 |
 | 2026-12-04 09:14 | workflow_dispatch | work/1204-pcr | success | #131（47234574293） | 4分50秒 |
-| 2026-12-04 09:11 | workflow_dispatch | work/1204-pcr | success | #130（47234151819） | 3分58秒 |
 
 ## update-sns-book.yml
 
