@@ -110,15 +110,26 @@ CHAT-1206-LVP-85 の最後のレビューの提案で起票した #715 の2点�
 
 - e7cddd5c38（コメントとテストだけ）のプレビューでも (a)(b)(c) を流し直し、結果は 5a3caf7c3d のときと完全に同じ。docs のコミット 739ab93e78 で docs/notes/live-page-design.md（1回まで書き換える規則とテストの場所）と docs/decisions/live.md（LVP-87 の決定）を直した
 
+### マージ・本番の確かめ（手順3）
+
+- push の直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真なことを確かめ、`git push origin work/1206-lvp:cloudflare` で 26c686735a..3f5422e980 にした
+- 3f5422e980 の check-runs: Workers Builds（mj・mj-ask）は success、notify・patrol は skipped。cloudflare にほかのコミットは足されていない
+- 本番（https://ryoei.pro、`?v=<未使用の値>`、UA に mj-internal、headless Chromium、360px）。配信の assets/live.js に `hideBox` がある
+
+| 項目 | 結果 |
+|---|---|
+| (a) | 「natsume」「なつめ」の1文字ごと・候補を選ぶは書き換え0回、選ばずに Enter・Escape は1回（「該当する対局はありません」が出る）。最大1回。記録はプレビュー（e7cddd5c38）と完全に同じ。LVP-85 の (a) のスクリプト（360・375px）の出力も LVP-85 の本番の結果と同じ。ページのエラー0。通る |
+| (b) | 「natsume」（候補2行）の後に「十段戦」を貼ると、書き換え0回で0件の文は一度も出ない（行90）。通る |
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1206-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-87.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #715
+- 比較URL: https://github.com/retroeater/mj/compare/26c686735a...3f5422e980
+- 確認用URL: https://ryoei.pro/live/
+- マージ: 済（cloudflare 3f5422e980。マージ前の (a)〜(f) と本番の (a)(b) はすべて通った）
+- issue: #715（本番の確かめをコメントして閉じた）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
