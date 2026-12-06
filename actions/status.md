@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-06 23:11 JST
+- 書き出した時刻: 2026-12-06 23:14 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 23:09 | push | work/1206-prp-docs | in_progress | #2004（47659178634） |  |
+| 2026-12-06 23:09 | push | work/1206-prp-docs | success | #2004（47659178634） | 1分49秒 |
 | 2026-12-06 22:54 | push | work/1206-top | success | #2003（47657705222） | 1分27秒 |
 | 2026-12-06 22:46 | push | work/1206-top | success | #2002（47656918319） | 1分53秒 |
 | 2026-12-06 22:45 | push | work/1206-top | success | #2001（47656862490） | 1分28秒 |
@@ -224,7 +224,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 23:06 | workflow_dispatch | work/1206-top | in_progress | #1177（47658876727） |  |
+| 2026-12-06 23:06 | workflow_dispatch | work/1206-top | success | #1177（47658876727） | 6分52秒 |
 | 2026-12-06 22:46 | workflow_dispatch | work/1206-top | success | #1176（47656917633） | 7分12秒 |
 | 2026-12-06 20:15 | push | cloudflare | success | #1175（47642804019） | 2分52秒 |
 | 2026-12-06 20:05 | workflow_dispatch | work/1206-prp-cards2 | success | #1174（47641948203） | 7分31秒 |
