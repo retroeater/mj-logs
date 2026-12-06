@@ -126,7 +126,7 @@ CHAT-1206-LVP-88（判断待ち）の「判断が必要なこと」3件への回
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1206-LVP-90
 - ブランチ: work/1206-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-89.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
