@@ -114,6 +114,32 @@ CHAT-1206-LVP-84（判断待ち）の「判断が必要なこと」への回答�
 | (g) 横スクロール | (a) と同じ開き方で `document.documentElement.scrollWidth` を読む | 360px は 360、375px は 375（すべての語で）。通る |
 | (h) 生成物の差分 | 37da07bc33 の前後を比べ、HTML ごとに search_match.js の1行（live/ は league.js の1行を消したもの）を除いて残る行を数えた | HTML 1,156 のすべてで、search_match.js の行の追加（live/index.html はそれと league.js の行の削除）だけ。sitemap の3ファイルは `<lastmod>` の行だけ（2026-12-06 に。pages 47・pro 326・saikyo 6 行。ページが変わったので再生成の手順が付け直したもの）。想定外の行は0。通る |
 
+### レビュー（docs/notes/self-review.md）
+
+1回目（新しい文脈のサブエージェント。対象 origin/cloudflare..37da07bc33 の docs/logs を除く差分。観点: 決定どおりか・古い league.js の残りで壊れないか・生成とテストの漏れ）。要修正は0。
+
+| # | 指摘 | 扱い |
+|---|---|---|
+| 1 | 古い HTML（search_match.js を読まない）に新しい league.js が当たると、`globalThis.mjSearch` も `require` も無く ReferenceError で検索が止まる | 直さない。HTML も非 vendor の assets/ も `max-age=0, must-revalidate` で、起きるのはデプロイの切り替わりの間に読み込んだときだけ。再読み込みで直る |
+| 2 | league.js の `typeof document === 'undefined'` の return のコメントが分けた後の形と合わない | 583edd19fe で直した |
+| 3 | live/ の索引を読み込むまでの間、候補が出ず0件の文が一瞬出る | 直さない（候補は索引を読んだ後に出る。決定の「候補が出ている間」に当たらない） |
+| 4 | 0件の文を同じ文で書き直し、role="status" の読み上げが重なりうる | 583edd19fe で、同じ文なら書かないようにした |
+| 5 | LoadOrderTest の正規表現が `/assets/`（ルート相対）を拾わない | 583edd19fe で直した |
+| 6 | test_saikyo_vs.py の変数名 `LEAGUE_JS` が中身（search_match.js）と合わない | 直さない（変更行を最小にする） |
+| 7 | static-generation.md「ページの一覧」の houou・pro の行が search_match.js を挙げていない | 5c19967a0c で直した |
+
+2回目（対象 630a44b58d..5c19967a0c の docs/logs を除く差分）。Python 2664 OK・node 35 pass を流し、全 HTML で LoadOrderTest の数え方を前後の正規表現で比べた（判定に効くページは 1,156 で同じ）。要修正は0。
+
+| # | 指摘 | 扱い |
+|---|---|---|
+| 1 | 同じ処理の中の「文を書く → すぐ消す」往復（`show()` の先頭の `close()`、`choose()` の `close()` → `render()`）は、同じ文を書かない処理では防げない。画面には出ないが role="status" の変更は2回起きる。候補が出ていた語を消して全文検索で当たる語を貼ると、debounce の120ms の間だけ古い0件の文が出る | 2回目の後にコードを直すとレビューされない差分になるため直さない。#705 のコメントに提案として残す |
+| 2 | LoadOrderTest の正規表現が `data-src=` を拾い、単引用符・クエリ付きを拾わない（今の HTML に該当なし） | 同上（テストの提案。#705 のコメントに残す） |
+| 3 | pro-pages.md が league.js にも `searchKeys()`・`queryMatches()` があるように読める | bc774798c4 で直した（docs のみ） |
+
+### 最新のプレビューでの確かめ直し（5c19967a0c）
+
+Workers Builds: mj（5c19967a0c）は success。配信の live.js に `countEl.textContent !== text` がある。(a)・(g)（360・375px）、(b)（16人・30行で食い違い0、前回と同じ。キーの表も同じ）、(e)（20項目が本番と同じ、エラー0）、(f)（古い league.js に4回差し替え、エラー0・`lexicalIsOld` true・結果は本番と同じ）をすべて繰り返し、すべて通った。docs のみの bc774798c4 は配信物を変えない。
+
 ## 報告
 
 - 状態: 対応中
