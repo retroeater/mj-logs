@@ -75,6 +75,22 @@ CHAT-1206-LVP-85 の最後のレビューの提案で起票した #715 の2点�
 - (2) `LoadOrderTest.TAG`（5a3caf7c3d）: `<script\b[^>]*\ssrc\s*=\s*["'][./]*(assets/[a-z_]+\.js)(?:\?[^"']*)?["']`。`data-src=` を拾わず、単引用符・クエリ付き・`=` の前後の空白を拾う。見本の検査 `test_tag_samples` を足した（9例）。直す前の正規表現は見本のうち4例で外れる
 - 生成物: 生成スクリプトもテンプレートも変えていない（差分は assets/live.js とテストだけ）ので再生成していない
 
+### テスト・プレビュー（手順2）
+
+- テスト: `python3 -m unittest discover -s scripts/tests` は Ran 2665 tests OK。`node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js` は pass 65・fail 0。5a3caf7c3d の check-assets の check も success
+- プレビュー: Workers Builds: mj（5a3caf7c3d）は success で、要約に Preview URL がある（URL は最終報告にだけ書く）。配信の live.js に `hideBox` がある。headless Chromium、UA に mj-internal
+- 数え方（(a)(b)）: live/ のトップを 360px で開き、`#live_count` に MutationObserver（childList・characterData・subtree）を付ける。1操作ごとに記録を空にし、操作の後 400ms 待って記録の数（＝中身の書き換えの回数）と足された文を読む
+  - 対照: 同じスクリプトを本番（直す前の LVP-85 の版）で流すと、書き換え2回の操作が15あり、「十段戦」の貼り付けで0件の文が出た（この数え方で直す前の往復を拾える）
+
+| 項目 | 結果 |
+|---|---|
+| (a) 1操作ごとの書き換え | 「natsume」の1文字ごと（3回とも）・候補を選ぶ・「なつめ」の1文字ごとは0回。選ばずに Enter・Escape は1回（「該当する対局はありません」が出る）。「多井」は0回（行41）。「zzqq存在しない」は候補の消える2文字目で1回、その後は0回。最大1回。出る・出ないの結果は LVP-85 の (a) の確かめのスクリプト（360・375px）の出力が本番の LVP-85 の版と完全に同じ。ページのエラー0。通る |
+| (b) 貼り替え | 「natsume」（候補2行）の後に「十段戦」を貼ると、書き換え0回で0件の文は一度も出ない（行90）。通る |
+| (c) 16人とキー | 16人・30行の候補の件数・選んだ先の行の数・data の数は LVP-85 のプレビューの結果と完全に同じ（食い違い0）。キーの表（360・375px）も同じ。コンソールのエラーは Cloudflare Web Analytics の beacon.min.js の失敗だけ（除く対象）。通る |
+| (d) 正規表現の前後 | git の管理下の HTML 3,990 で、判定に効くページは前後とも 1,156 で一覧も同じ。拾うタグの数も前後とも 6,070。通る |
+| (e) テストの全件 | Python 2665 OK、node pass 65・fail 0（生成物は作り直していない）。通る |
+| (f) 生成物の差分 | 生成スクリプト・テンプレートを変えていないので生成物の差分は無い（作業ブランチの差分は assets/live.js・scripts/tests/ と docs/logs だけ）。通る |
+
 ## 報告
 
 - 状態: 対応中
