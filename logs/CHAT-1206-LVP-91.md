@@ -1,0 +1,78 @@
+# CHAT-1206-LVP-91
+
+- 着手日時: 2026-12-06
+- 対象issue: なし
+- ブランチ: work/1206-lvp
+- 着手時HEAD: 77f83c9149
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：最終ログも毎回 cloudflare へ追いの push をする規則にし（案B）、LVP-88〜90 の直しを保険として残してマージする。docs/logs だけが未マージの作業ブランチを片付ける
+Chat-Ref: CHAT-1206-LVP-91
+マージ: 承認済み（チャットで）。変更は docs と CLAUDE.md のみ（`CLAUDE.md`・`docs/notes/`・`docs/instruction-template.md`・`docs/logs/`〈`_template.md` を含む〉・`docs/decisions/`）。手順3の片付けで cloudflare に入るのも、ほかの作業ブランチの `docs/logs/` だけ。範囲の外を変える必要が出たら、マージせずに止まる
+貼る時機: CHAT-1206-LVP-90 の判断待ちの後（work/1206-lvp に CHAT-1206-LVP-90 のログがあり、`## 報告` の状態が「判断待ち」。満たされなければ何もせず止まる）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。未マージの work/1206-lvp を続けて使う（LVP-88〜90 の直しの続き）。手順は docs/notes/cloud-sessions.md「作業ブランチの用意」の「未マージの作業を続ける」（`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら `git merge origin/cloudflare`。rebase しない）。リモートに無ければ止まる
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+取り込みの衝突: 両方の変更が両立する衝突（追記どうし・隣り合う行）は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。寿命の片付け（cleanup-logs.yml）に消されたログとの modify/delete は削除を採る。それ以外の衝突は解かずに止まる
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+LVP-90（判断待ち）で、案A（docs/logs だけが未マージの作業ブランチを受け手の判定で扱う）に副作用が見つかった。docs/logs だけのブランチが自動で消えない（13本中6本）、cloudflare で消されたログが mj-logs に写し直される見込み、cloudflare 側のログがマージの時点の版のままで寿命の片付けが状態を読めない、の3つ。どれも「マージの後の最終ログが作業ブランチにしか無い」状態から来ている。その状態を作らない規則（案B）に切り替え、今ある分を片付ける。
+
+### 決定（2026-12-06、平野さん）
+- 方針を案B に切り替える: マージの後に最終ログ（マージの結果を書いた `## 報告`）を作業ブランチに push したら、同じ内容を cloudflare へも追いの push する（docs/logs のみ。今の CLAUDE.md の「追いの push は可」を「する」に変える）
+- LVP-88〜90 の直し（docs/logs だけが未マージのときの判定・消されたログとの衝突・fetch --prune・CLAUDE.md の衝突の行）は、追いの push を忘れたときの保険として残してマージする
+- LVP-90 の「判断が必要なこと」のうち、2回目のレビューの後の1行（70b22b5a5a）は、この指示のレビューに含める。docs/decisions の見出しを指示ごとに分けたのは、そのままでよい（README のルールに従った判断）
+- LVP-90 の提案（写す規則の続き (a)(b)・雛形と chat-side-operations.md の例外・除外の範囲）と範囲外の3点（delete_merged_branches.py・sync_all_logs.py・cleanup_logs.py・test_git_guard.py）は、案B で起きにくくなる。案B の後も要るものだけを issue に1件で残す（要らないと判断したものは、理由を1行ずつ issue に書く）
+- 今ある docs/logs だけが未マージの作業ブランチ（LVP-90 の時点で6本）は、そのログを cloudflare に入れて片付ける
+
+### 前提（チャット側。平野さんの決定ではない）
+- 追いの push の規則を書く場所: CLAUDE.md「作業ログ」節の「ログは作業ブランチにだけpushし、…（マージの結果を書く docs/logs のみの追いのpushは可）」の行（123 行付近）を、「する」に書き換える。手順の細目（push のコマンド・push 直前の再 fetch と祖先の確かめ・失敗したときの扱い）は docs/notes/branch-operations.md「マージするとき」に書き、`docs/logs/_template.md` の最終の手順（ターミナルへの最終報告の前）に1行の参照を置く（チャット側の案。Code が実物に合わせて選んでよい。判定を2か所に書かない）
+- 追いの push が cloudflare の祖先の確かめで失敗する（間にほかのセッションの push があった）ときは、cloudflare を取り込んでから push し直す。docs/** は Workers Builds の対象外なので、デプロイは起きない（docs/notes/cloudflare.md の Build watch paths の表）
+- 片付けの方法（チャット側の案）: docs/logs だけが未マージの作業ブランチごとに、cloudflare の上でそのブランチを `git merge` で取り込むコミットを作り、`git push origin HEAD:cloudflare` する（push 直前に再 fetch と祖先の確かめ）。cloudflare で寿命の片付けに消されたログは、削除を採る（生き返らせない）。取り込めば元のブランチもマージ済みになり、cleanup-branches.yml が消す
+- `check-assets.yml` の4文書の上限と警告域を作業ブランチの上で測る
+
+### 知見 → 選んだ層 → 理由
+| 知見 | 選んだ層 | 理由 |
+|---|---|---|
+| マージの後の最終ログが作業ブランチにしか無いと、次の指示が止まる・ブランチが消えない・消したログが mj-logs に写り直る・寿命の片付けが状態を読めない（LVP-85〜90） | 受け手の規則（CLAUDE.md「作業ログ」節の1行を「可」→「する」）と手順（branch-operations.md「マージするとき」・_template.md の参照） | 状態そのものを作らない方が、判定の例外を積むより手数が少ない。CLAUDE.md は既に追いの push を認めており、新しい仕組みは要らない。hook・ワークフローでの自動化は、最終ログの push の後に cloudflare へ自動で入れる仕組みが要り、配信の push の経路を増やすので今回はしない（忘れたときは LVP-88〜90 の判定が保険になる） |
+
+## 手順
+1. **着手前の確かめと前のログ**: LVP-90 のログの `## 報告` の「状態:」の行の末尾に ` / 続き: CHAT-1206-LVP-91` を足す。work/1206-lvp の未マージのコミットの一覧（ファイル名付き）をログに書く。`git fetch --prune origin` のうえ、docs/logs だけが未マージの作業ブランチ（自分の work/1206-lvp を除く）をすべて列挙し、ブランチごとに未マージのコミットとファイル・cloudflare で消されたログかどうかを表でログに書く
+2. **規則の直し・レビュー**: 前提のとおり案B の規則を書く。docs/decisions/operations.md に LVP-91 の見出しで決定を足す。4文書の上限と警告域を測る。最終報告の前に、docs/notes/self-review.md のとおり、LVP-90 と LVP-91 の差分（70b22b5a5a を含む。docs/logs を除く）を新しい文脈のサブエージェントにレビューさせる（往復は2回まで）。観点には、案B の規則と LVP-88〜90 の保険の判定が食い違わないこと（どちらから読んでも、最終ログは cloudflare にも入れるのが正、入っていないときは保険の判定で進む、と読めること）を入れる
+3. **マージ・片付け・issue**: 止まる条件に当たらなければ、CLAUDE.md「ブランチ運用」のとおりマージする（docs と CLAUDE.md のみ）。マージの後、この指示の最終ログを、書き換えた規則のとおり cloudflare にも追いの push する（新しい規則の最初の実行）。続けて、手順1の表のブランチを前提の方法で1本ずつ cloudflare に取り込む（docs/logs だけ。消されたログは削除を採る）。取り込んだ後、各ブランチが `git branch -r --merged origin/cloudflare` に入ることを確かめる。LVP-90 の提案と範囲外の点のうち案B の後も要るものを、同じ主題の issue を検索したうえで1件の issue に起票する（不要としたものの理由も書く）
+
+## 止まる条件
+- 直す箇所が範囲（冒頭の「マージ:」の行）の外に及ぶ。ただし、レビューで見つかった食い違いが範囲の外（hook・スクリプト・ワークフロー）にあるときは、直さずに手順3の issue に書き、範囲の内の直しはマージしてよい
+- 4文書の上限・警告域を超える
+- レビューの2回目でも要修正が残る
+- 手順1の表に、docs/logs のほかのファイルが未マージのブランチが混ざっている（そのブランチは片付けずに表に残し、ほかのブランチは進めてよい）
+- 片付けの取り込みで、寿命の片付けに消されたログとの modify/delete のほかの衝突が出る（そのブランチは取り込まずに止まり、ほかは進めてよい）
+- work/1206-lvp に、LVP-88〜90 の差分と docs/logs のほかの未マージのコミットがある
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（マージの後の最終ログは、新しい規則のとおり cloudflare にも入れる）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1206-LVP-91.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 021f4aa9）: https://github.com/retroeater/mj-logs/tree/main/guide/021f4aa9
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
