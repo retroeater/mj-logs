@@ -55,6 +55,151 @@ CHAT-1205-PRP-94 の表の #9（実物の列数とコードが使う列の数が
 
 - 着手前の確認: 同じ Chat-Ref のコミット・ログは無し。`PRP` は同じセッションの続き。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。origin/work/1206-prp-hdr は無い → `git checkout -b work/1206-prp-hdr origin/cloudflare`（1148aa716）
 
+- 着手前（続き）: 未マージの work/ ブランチのうち `scripts/check_sheets_reader.py`・`scripts/tests/test_check_sheets_reader.py` を変えるのは work/1206-prp-mens（CHAT-1206-PRP-98）だけで、`BOOKS` の mj_saikyo_mens の行と、テストの件数（14 → 13）の1行。今回変えた関数（`check_book`・`main`）・足したテストとは別の箇所なので止まらない（マージの順によっては、テストの件数の行が近くで衝突しうる。今回はその行を変えていない）。`check-sheets-reader.yml`・`docs/notes/sheets-reader.md` を変える未マージのブランチは無い
+- 手順1 実装（b2b0775d2）: `check_sheets_reader.py` に `--headers` を足した（既定の出力は変えない）。付けたときだけ、各タブの1行目（見出し。「列の文字:見出し」、`redact()` を通す）と、「表示」の列がある場合の値ごとの行数（値は3文字までだけ出し、長い値は「（長い値）」、空は「（空）」）を出す。2行目以降のほかのセルの値は出さない。`check-sheets-reader.yml` に入力 `headers`（boolean、既定は偽。env で渡し、真のときだけ引数を付ける）を足した。定期実行は無い（手動実行だけ）。読むのは今までどおり `values.get`（readonly のスコープ）で、書き込み・新しいワークフロー・Secret・依存は足していない。`docs/notes/sheets-reader.md` に1文足した
+  - テスト（`scripts/tests/test_check_sheets_reader.py`）: 付けないときは行が4つのまま、付けたときだけ見出しと件数が出て2行目以降の値が出ないこと、「表示」の件数（空・長い値）、空のタブ・読めないタブ、見出しのメールアドレスを伏せること、列の文字（A・Z・AA・AZ・BA・ZZ・AAA）、ワークフローが引数を渡すこと。修正前のコードに新しいテストを当てると 1 failure・4 errors（修正前で通らないことを確認）。全体 `python3 -m unittest discover -s scripts/tests` OK
+  - ワークフローの手動実行: 起動中・待ちの Actions の実行が無いことを見てから、作業ブランチの ref で `headers=true` の run 47587010996: success。見出しの行に人の名前などの値は無かった（すべて列の名前）ので、止まる条件に当たらない。一覧は下の「手順1の一覧」
+- 手順2 突き合わせ（読む使い手は CHAT-1205-PRP-94 の手順1の表を基にし、#9 のシートと値の分かれ目は `git grep` で見出しの定数を確かめた）。どのタブも、コードは見出しの名前で読む（`lib/sheets.py` の `fetch_records`・`fetch_columns`・`fetch_table`）。列の文字で読むのは `generate_resource_efficiency.py`（「シート1」の A・B・E）・`generate_saikyo_mens.py`（「選手」の A〜H、PRP-98 で退役の見込み）・`lib/meibo.py`（名簿の「公開」の A〜F、連盟のブック）だけ
+
+  #9（実物の列数とコードが使う列の数が合わない列）を名前で:
+
+  | ブック | シート | 列 | 読む使い手 | 処理の案 | 理由 |
+  |---|---|---|---|---|---|
+  | R_タイトル戦_成績 | 桜花 | R:備考 | なし | 要判断 | 手で書くメモの列と見られる（値は読んでいない）。生成は `generate_houou_pages` の見出しの定数（名前・期・リーグ・順位・結果・入替戦・合計・表示・第1〜8節）で読み、消しても止まらない |
+  | 同 | JWRC | L:備考 | なし | 要判断 | 同上 |
+  | 同 | WRCR | L:備考 | なし | 要判断 | 同上 |
+  | 同 | 最強戦 | J:備考 | なし | 要判断 | 同上（`generate_saikyo_pages.HEADERS` は対局日〜名前と表示） |
+  | 同 | 良栄 | G:対局者1・H:対局者2・I:対局者3・J:対局者4 | なし | 消す候補 | `generate_rh_results`（日付・ID・着順・得点・表示）・`generate_rh_results_detail`（日付・団体・タイトル・対局・対局者・着順・得点・結果・twitter_url・表示）とも読まない。ほかの列の数式が参照していないかは、値を読んでいないので分からない（平野さんが確かめる） |
+  | 同 | 良栄 | P:1着・Q:2着・R:3着・S:4着・T:合計 | なし | 消す候補 | 同上（着順の集計はコードが `着順` から数える） |
+  | R_タイトル戦_マスタ | Ampai | G:備考 | なし | 要判断 | 手で書くメモの列と見られる。`lib/ampai.HEADERS` はタイトル戦・期・前後・リーグ・組・Ampai URL |
+  | R_その他 | 辞書 | B:サブカテゴリ | なし | 消す候補 | `generate_resource_dictionary.DICT_HEADERS` のコメントに「サブカテゴリは読まない」 |
+
+  ほかのシートで、コードが読まない列（#9 の外）:
+
+  | ブック | シート | 列 | 読む使い手 | 処理の案 | 理由 |
+  |---|---|---|---|---|---|
+  | R_タイトル戦_成績 | 鳳凰・桜花 | リーグキー（鳳凰 E・桜花 D） | なし（PRP-97 で必須を外した） | 残す（決定: 平野さんが消す） | #4、CHAT-1206-PRP-97 |
+  | 同 | 対局 | タブ全体 | なし | 残す（決定: 平野さんが消す） | #1 |
+  | R_タイトル戦_マスタ | リーグ | タブ全体 | なし | 残す（決定: 平野さんが消す） | #2 |
+  | 同 | タイトル | I:備考 | `generate_title_pages`（見出しの確かめだけ） | 残す | **必須の見出し**（`EXPECTED_HEADERS`。消すと title/ の生成が止まる） |
+  | R_選手 | 別名 | D:備考 | `generate_title_pages` ほか | 残す | **見出しを完全一致で照合**（`EXPECTED_HEADERS`。列の追加・削除・並べ替えで止まる） |
+  | 同 | 役職 | C:出典 | なし | 残す（決定） | 画面に出さない（PRP-94 で「残す（手で使う）」） |
+  | R_その他 | 所属 | C:英語 | なし | 残す（決定: 消す） | #5（08:23） |
+  | 同 | 書籍 | B:原題・E:出版社・G:紙ASIN・H:Kindle ASIN・I:校正・K:備考 | books/（凍結中、`generate_books_pages.BOOK_HEADERS`）・`sync_books_calendar`（手動だけ） | 残す | 凍結中のページと手動のスクリプトが必須の見出しとして読む。pro/ が読むのは ISBN13・タイトル・登録名・発売日・表示。なお `BOOK_HEADERS` は「著者」のままで、実物は「登録名」（既知、`generate_pro_pages.py` 183行のコメント） |
+  | R_連盟_予定表 | 【3】予定ID列の記録 | タブ全体 | なし | 残す（決定: 消す） | #6 |
+  | mj_saikyo_mens | 全タブ | — | `generate_saikyo_mens`（PRP-98 で退役の見込み） | 残す（決定: マージの後に平野さんが消す） | #7 |
+  | 20210430_「孤立牌」と「1メンツ+1」の比較 | シート1 C:面子数・D:類型、詳細 | — | なし | 残す（決定） | #8（08:27）。**列の文字で読む**（A・B・E）ので、C・D を消すと E がずれて止まる・値がずれる |
+  | R_選手_SNS | 【4】手動補正 の画像の URL 以外の列 | — | `lib/sns.build`（空でないセルを【3】に重ねる） | 残す | 【3】と同じ形の見出しを `update_sns_book` が書く（空のとき）。どの列も重ねる対象 |
+  | 20261016_連盟員名簿0.75（連盟のもの） | 公開・【2】値貼付のほかの列、【1】【3】【4】 | — | 公開の A〜F・【2】の登録名と英字 | 残す | 連盟のブック（こちらで消すものではない） |
+  | R_候補 | 鳳凰_連盟ニュース | タブ全体 | なし | 要判断（PRP-94 の扱いのまま） | PRP-94 の表でコードの使い手なし |
+
+  ほかのタブ（成績の鳳凰・タイトル戦・プロ・連盟プロ以外・SNS の【1】〜【3】・YouTube・予定表の【1】〜【3】・ABEMA・番組・ログ・AIボット・候補）は、見出しの全列をコードが読むか書く（PRP-94 の表と、`lib/mtsuku.HEADERS`・`lib/study.HEADERS`・`lib/exam.HEADERS`・`lib/wayhome.HEADERS`・`sns_book` の見出しで確かめた）
+
+  #10（「表示」の値ごとの行数。行の中身は読んでいない）:
+
+  | ブック | シート | Y | N | 空 | 生成の扱い | 処理の案 |
+  |---|---|---|---|---|---|---|
+  | R_タイトル戦_成績 | 最強戦 | 2652 | 92 | 0 | Y の行だけ（`generate_saikyo_pages.SHOW`・`check_saikyo_unregistered`） | 要判断（N の 92行を記録として残すか） |
+  | 同 | 良栄 | 321 | 0 | 0 | Y の行だけ | なし（Y でない行は無い） |
+  | 同 | 鳳凰 | 15416 | 595 | 0 | Y の行だけ | 要判断（#10 の外。記録として残すか） |
+  | 同 | 桜花 | 1580 | 139 | 0 | Y の行だけ | 要判断（同上） |
+  | 同 | JWRC・WRCR | 1677・572 | 0 | 0 | Y の行だけ | なし |
+  | 同 | 対局 | 2331 | 5 | 2 | 読まない | 残す（決定: タブごと消す、#1） |
+  | R_タイトル戦_マスタ | タイトル | 1992 | 1045 | 94 | Y の行だけ（N・空は表示する大会の期の行だけ警告、`generate_title_pages`） | 要判断（空の 94行は警告の対象か平野さんが確かめる） |
+  | R_選手 | プロ | 1098 | 0 | 0 | 在籍の判定 | なし |
+  | R_その他 | 書籍 | 108 | 2 | 0 | N は pro/・楽天の取得が外す | 残す（決定: 書籍の N の行は残す） |
+  | R_ログ | 【2】自動変換後・【3】手動補正 | 2102・577 | 861・43 | 0・649 | `convert_x_posts`・`lib/log_rows` が読む（値の意味はこの指示では確かめていない） | 残す（機械と平野さんの判定の印） |
+  | mj_saikyo_mens | 選手・2026-1・2025 | 90・142・186 | 0 | 0 | — | 残す（決定、#7） |
+  | 孤立牌の比較 | シート1 | 30 | 30 | 0 | Y の行だけ | 残す（決定、#8） |
+
+  手順1の一覧（run 47587010996 の `--headers` の節。見出しと「表示」の件数だけ）:
+
+  #### 1. R_タイトル戦_成績
+  - 対局: A:対局者 / B:実況 / C:解説 / D:原題 / E:タイトル / F:放送URL / G:画像URL / H:日付 / I:表示 / J:備考
+    - 「表示」の値ごとの行数: N 5、Y 2331、（空） 2
+  - 鳳凰: A:名前 / B:期 / C:前後 / D:リーグ / E:リーグキー / F:組 / G:順位 / H:結果 / I:入替戦 / J:合計 / K:第1節 / L:第2節 / M:第3節 / N:第4節 / O:第5節 / P:第6節 / Q:第7節 / R:第8節 / S:第9節 / T:第10節 / U:第11節 / V:第12節 / W:第13節 / X:表示
+    - 「表示」の値ごとの行数: N 595、Y 15416
+  - 桜花: A:名前 / B:期 / C:リーグ / D:リーグキー / E:順位 / F:結果 / G:入替戦 / H:合計 / I:第1節 / J:第2節 / K:第3節 / L:第4節 / M:第5節 / N:第6節 / O:第7節 / P:第8節 / Q:表示 / R:備考
+    - 「表示」の値ごとの行数: N 139、Y 1580
+  - JWRC: A:名前 / B:期 / C:順位 / D:結果 / E:合計 / F:第1節 / G:第2節 / H:第3節 / I:第4節 / J:第5節 / K:表示 / L:備考
+    - 「表示」の値ごとの行数: Y 1677
+  - WRCR: A:名前 / B:期 / C:順位 / D:結果 / E:合計 / F:第1節 / G:第2節 / H:第3節 / I:第4節 / J:第5節 / K:表示 / L:備考
+    - 「表示」の値ごとの行数: Y 572
+  - 最強戦: A:対局日 / B:年度 / C:対局 / D:ステージ / E:卓 / F:順位 / G:結果 / H:名前 / I:表示 / J:備考
+    - 「表示」の値ごとの行数: N 92、Y 2652
+  - 良栄: A:日付 / B:ID / C:団体 / D:タイトル / E:対局 / F:対局者 / G:対局者1 / H:対局者2 / I:対局者3 / J:対局者4 / K:着順 / L:得点 / M:結果 / N:twitter_url / O:表示 / P:1着 / Q:2着 / R:3着 / S:4着 / T:合計
+    - 「表示」の値ごとの行数: Y 321
+  #### 2. R_タイトル戦_マスタ
+  - リーグ: A:タイトル戦 / B:リーグ名 / C:リーグID
+  - タイトル: A:大会名 / B:期 / C:期の表記 / D:タイトル / E:順位 / F:名前 / G:日付 / H:表示 / I:備考
+    - 「表示」の値ごとの行数: N 1045、Y 1992、（空） 94
+  - タイトル戦: A:大会名 / B:slug / C:表示順 / D:自動掲載 / E:区分 / F:状態
+  - Ampai: A:タイトル戦 / B:期 / C:前後 / D:リーグ / E:組 / F:Ampai URL / G:備考
+  #### 3. R_選手
+  - プロ: A:登録名 / B:ソートキー / C:出身地 / D:表示
+    - 「表示」の値ごとの行数: Y 1098
+  - 連盟プロ以外: A:名前 / B:名前かな / C:所属団体 / D:所属補足
+  - 別名: A:変換前 / B:変換後 / C:区分 / D:備考
+  - 役職: A:登録名 / B:役職 / C:出典
+  #### 4. R_選手_SNS
+  - 【1】元データ: A:シート / B:名前 / C:名前かな
+  - 【2】ID: A:シート / B:名前 / C:名前かな / D:X / E:note / F:YouTube / G:備考 / H:状態
+  - 【3】画像取得: A:シート / B:名前 / C:X / D:X数値ID / E:X画像URL / F:X取得日 / G:X状態 / H:note / I:note画像URL / J:note取得日 / K:note状態 / L:YouTube / M:YouTube画像URL / N:YouTube取得日 / O:YouTube状態
+  - 【4】手動補正: A:シート / B:名前 / C:X / D:X数値ID / E:X画像URL / F:X取得日 / G:X状態 / H:note / I:note画像URL / J:note取得日 / K:note状態 / L:YouTube / M:YouTube画像URL / N:YouTube取得日 / O:YouTube状態 / P:備考
+  #### 5. R_連盟_YouTube
+  - 【1】元データ: A:動画ID / B:種別 / C:限定 / D:公開範囲 / E:公開日時 / F:配信開始日時 / G:長さ / H:タイトル / I:取得日時 / J:状態 / K:配信終了日時 / L:配信予定開始日時 / M:配信予定終了日時 / N:配信状態 / O:概要欄
+  - 【2】自動変換後: A:動画ID / B:公開日時 / C:長さ / D:種別 / E:限定 / F:配信開始日時 / G:タイトル / H:最終確認日 / I:タイトル戦 / J:期 / K:期の並び / L:ステージ / M:ステージの並び / N:卓 / O:動画の単位 / P:回戦 / Q:枝番 / R:まとめ単位 / S:対局者 / T:実況 / U:解説 / V:対局日 / W:放送対局候補 / X:確認 / Y:理由 / Z:掲載（自動）
+  - 【3】手動補正: A:動画ID / B:掲載 / C:冒頭 / D:参考:配信日時 / E:参考:タイトル / F:タイトル戦 / G:期 / H:期の並び / I:ステージ / J:ステージの並び / K:卓 / L:動画の単位 / M:回戦 / N:枝番 / O:まとめ単位 / P:対局者 / Q:実況 / R:解説 / S:対局日 / T:追加日 / U:備考
+  - 【4】カレンダー非掲載: A:動画ID / B:参考:題名 / C:理由
+  #### 6. R_連盟_予定表
+  - 【1】元データ: A:予定ID / B:開始 / C:終了 / D:終日 / E:件名 / F:説明 / G:場所 / H:状態 / I:作成日時 / J:更新日時 / K:iCalUID / L:取得日時
+  - 【2】自動変換後: A:日付 / B:件名 / C:大会 / D:分け / E:開始(仮置き) / F:開始の根拠 / G:枠の開始(YouTube) / H:終了(仮置き) / I:終了の根拠 / J:完全版の動画ID / K:無料版の動画ID / L:予定ID
+  - 【3】手動補正: A:予定ID / B:掲載 / C:日付 / D:件名 / E:開始 / F:終了 / G:追加日 / H:備考
+  - 【3】予定ID列の記録: A:項目 / B:値
+  #### 7. R_ABEMA_最強戦
+  - 【1】元データ: A:年度 / B:回のID / C:URL / D:題名 / E:og:title / F:og:image / G:サムネイルのHTTP / H:対局者など / I:司会 / J:実況 / K:解説 / L:その他の役 / M:出演の一覧（ABEMA のまま） / N:ページの日付
+  - 【2】最強戦: A:年度 / B:対局日 / C:対局 / D:ステージ / E:卓 / F:回のID / G:URL / H:ABEMA の題名 / I:司会 / J:実況 / K:解説 / L:割り当て / M:備考
+  - 【3】手動補正: A:年度 / B:対局日 / C:対局 / D:ステージ / E:卓 / F:URL / G:司会 / H:実況 / I:解説 / J:備考
+  #### 8. R_番組
+  - Mつく: A:動画ID / B:公開日 / C:再生時間 / D:名前 / E:団体 / F:チーム名 / G:名前1 / H:団体1 / I:名前2 / J:団体2 / K:名前3 / L:団体3 / M:名前4 / N:団体4
+  - 帰り道: A:動画ID / B:名前 / C:タイトル / D:紹介文（補正用）
+  - 女流勉強会: A:動画ID / B:回 / C:MC / D:講師 / E:生徒
+  - プロテスト: A:動画ID / B:出演者 / C:タイトル（補正分）
+  #### 9. R_その他
+  - 辞書: A:カテゴリ / B:サブカテゴリ / C:よみ / D:単語 / E:品詞
+  - 書籍: A:ISBN13 / B:原題 / C:タイトル / D:登録名 / E:出版社 / F:発売日 / G:紙ASIN / H:Kindle ASIN / I:校正 / J:表示 / K:備考
+    - 「表示」の値ごとの行数: N 2、Y 108
+  - 所属: A:所属 / B:日本語 / C:英語
+  #### 10. R_ログ
+  - 【1】元データ: A:投稿ID / B:投稿URL / C:アカウント / D:author_id / E:投稿日時(UTC) / F:投稿日(JST) / G:本文 / H:写真のURL / I:リンクの展開先 / J:ハッシュタグ / K:区分 / L:ログにある / M:取得日時
+  - 【2】自動変換後: A:名前 / B:X URL / C:画像 / D:日付 / E:店名 / F:メニュー / G:駅 / H:店URL / I:表示 / J:投稿ID / K:判定 / L:判定の理由 / M:要確認 / N:要確認の理由 / O:店名の出どころ / P:place_id / Q:駅の候補 / R:モデル / S:変換日時
+    - 「表示」の値ごとの行数: N 861、Y 2102
+  - 【3】手動補正: A:投稿ID / B:表示 / C:判定 / D:place_id / E:駅 / F:店名 / G:メニュー / H:画像
+    - 「表示」の値ごとの行数: N 43、Y 577、（空） 649
+  - 閉業: A:place_id
+  #### 11. mj_saikyo_mens
+  - 選手: A:番号 / B:選手名 / C:選手名かな / D:選手名英語 / E:所属 / F:X / G:X画像 / H:表示 / I:最終更新日 / J:備考 / K:note
+    - 「表示」の値ごとの行数: Y 90
+  - 2026-1: A:番号 / B:選手名 / C:選手名かな / D:選手名英語 / E:所属 / F:X / G:X画像 / H:表示 / I:最終更新日 / J:備考
+    - 「表示」の値ごとの行数: Y 142
+  - 2025: A:番号 / B:選手名 / C:選手名かな / D:選手名英語 / E:所属 / F:X / G:X画像 / H:表示 / I:最終更新日 / J:備考
+    - 「表示」の値ごとの行数: Y 186
+  #### 12. 20210430_「孤立牌」と「1メンツ+1」の比較
+  - シート1: A:手牌 / B:組合せ数 / C:面子数 / D:類型 / E:表示
+    - 「表示」の値ごとの行数: N 30、Y 30
+  - 詳細: A:手牌 / B:ツモ1 / C:ツモ2 / D:枚数1 / E:枚数2 / F:通り数
+  #### 13. 20261016_連盟員名簿0.75（連盟のもの）
+  - 公開: A:所属 / B:登録名 / C:性別 / D:入会期 / E:段位 / F:誕生日
+  - 【4】変換後: A:所属 / B:登録名 / C:性別 / D:入会期 / E:段位 / F:誕生日
+  - 【3】変換表: A:段位
+  - 【2】値貼付: A:所属 / B:登録名 / C:登録名かな / D:登録名かな姓 / E:登録名かな名 / F:登録名英字姓 / G:登録名英字名 / H:性別 / I:誕生日 / J:入会期 / K:段位
+  - 【1】0.75: A:所属 / B:登録名 / C:登録名かな / D:登録名かな姓 / E:登録名かな名 / F:登録名英字姓 / G:登録名英字名 / H:性別 / I:誕生日 / J:入会期 / K:段位
+  #### 14. ryoei.pro_AIボット
+  - シート1: A:日時 / B:質問文 / C:結果 / D:型 / E:答え / F:引数
+  #### 15. R_候補
+  - 候補: A:種別 / B:対象キー / C:対象 / D:候補 / E:確度 / F:出典URL / G:引用文 / H:調べた日時 / I:モデル / J:費用 / K:状態 / L:備考
+  - 鳳凰_連盟ニュース: A:期 / B:前後 / C:リーグ / D:名前 / E:紙面の名前 / F:節 / G:累計 / H:紙面の順位 / I:号 / J:ページ / K:確度 / L:表の決め方 / M:調べた日時
+
 ## 報告
 - 状態: 作業中
 - ブランチ: work/1206-prp-hdr
@@ -70,12 +215,12 @@ CHAT-1205-PRP-94 の表の #9（実物の列数とコードが使う列の数が
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1148aa71）: https://github.com/retroeater/mj-logs/tree/main/guide/1148aa71
+ガイド文書（この版を写した時点の最新、mj 27d83bc2）: https://github.com/retroeater/mj-logs/tree/main/guide/27d83bc2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md

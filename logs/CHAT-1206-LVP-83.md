@@ -99,6 +99,49 @@ Chat-Ref: CHAT-1206-LVP-83
   - docs/notes/live-page-design.md: タイトル戦のページの期のカード（290 行付近）・並び（311 行付近）・行の日付（396 行付近）の「更新」の記述を直した（b08120ebb7）
 - 直す前のコードで生成済みのファイルを読むと、新しい `test_rows_have_no_counts` は 198 ページ（期 177・タイトル戦 21）で落ちる（直す前の形では通らない）。ほかのテストは通る（Ran 2661、落ちたのはこの1本の 198 件だけ）
 - 成果物のコミット 66f107c1bd（コード・テスト）、b08120ebb7（live-page-design.md）
+- 成果物のコミットの push で走った公開対象の検査（check-assets）は「Python のテスト」で失敗した。原因は `test_rows_have_no_counts`（生成済みのファイルを読む）が再生成の前の「〜更新」を見たため（想定どおり。再生成の後に全件が通ることを下で確かめた）
+
+### 再生成と生成物の差分（(b)(e)(f)(h)）
+
+- スプレッドシートを読み書きする実行: 着手時に work/1206-top の「ページの再生成」（シートを読む）が走っていたので、終わる（00:15 UTC）のを待ってから、未完了の実行が無いことを見て regenerate-page.yml を work/1206-lvp で `target_page=live_pages` で手動実行した: run 47586743141、success（00:15〜00:16 UTC）。生成物のコミット 8050ba86dc（bot）
+- 差分（9c18a7df0d..8050ba86dc）: 199 ファイル。live/ の 198（期のページ 177・タイトル戦のページ 21）と sitemap-live.xml（lastmod 196 行が 2026-12-06 に。再生成のワークフローが変わったページから導く）。data/live_pages.json などは変わらない（シートの変化は入っていない）
+- 生成物の確かめ（自作の analyze83.py。前後の生成物を git から読む）:
+  - (h) 198 ファイルとも、行の日付（前「{日付}更新」・後 `.mj-date-part` の並び）を同じ印に置き換えると前後が一致した（日付以外の変化 0）。置き換えた 1,146 行（期 969・タイトル戦 177）すべてで、後の「最後」の日付が前の「更新」の日付と同じで、最初 ≦ 最後
+  - (e) 期・タイトル戦のページ 198 で、行の href の並びと件数が前後で同じ。live/index.html（トップの段のカードと行）は前後で同じ（変わっていない）
+  - (f) 期のページの対局の行 969 すべてで、日付の文字が同じ対局のトップの行（969）の日付の文字と同じ（違い 0）
+  - (b) live/ の生成物の行（`.mj-live-n-sub`）とカード（`.mj-video-card-date`）の日付に「更新」が残るファイル 0。段のカードはもともと「更新」を付けない（`page_tile()` は変えていない）
+- 年をまたぐ行（生成物で数えた全件）:
+  - 期のページの対局の行 30: joryu-nihon-series/2017/f・2022/f・2023/q・2023/f・2024/po・2024/f、judan/34/b16-a・39/f、jwrc-r/2/b16-a・2/b16-c・2/b8-a・2/b8-b、jwrc/15/f・4/b8-a、oui/40/f・42/sf・45/f・46/sf・47/f・49/sf・49/f、ouka/17/f、ourai/8/b16-c・8/b16-d・8/b8-a・8/b8-b・8/f、tatsujin/1/f・2/f・3/f（トップの行の年またぎ 30 と同じ対局）
+  - タイトル戦のページの期の行 27: gpmax/4、joryu-nihon-series/2024・2023・2022・2017、judan/39・34、jwrc-r/4・2、jwrc/15・4、oui/49・47・46・45・42・40、ouka/17、ourai/8・2、pro-queen/14・13・12、ranwa/1、tatsujin/3・2・1
+  - 札（メンバー限定）のある行: 期のページ 322・タイトル戦のページ 50
+
+### テストの全件（(g)）
+
+- 生成物のコミットを取り込んだ後（HEAD 8050ba86dc）に `python3 -m unittest discover -s scripts/tests`: Ran 2661 tests、OK。`node --test scripts/tests/js/*.test.js`: pass 29・fail 0
+
+### プレビューでの確かめ（(a)(c)(d)）
+
+Workers Builds のプレビュー（生成物のコミット 8050ba86dc の版。URL は非公開のためログに書かない）を headless Chromium（UA に `mj-internal`、`?v=` 付き）で開き、期のページ 177・タイトル戦のページ 21 のすべての行を測った（測り方は LVP-82 と同じ: 日付の文字を1字ずつ矩形にして、行が変わる直前の字が「〜」以外なら途中で折れる。札は最後の字の行か、次の行なら「最後の字の右端＋空白＋札の幅」が行の右端に入ったか〈入るのに下がった〉と行頭からの左の余白）。選んだページ（スクリーンショットを撮り、直す前の本番と比べた）: タイトル戦のページ live/ourai/（年をまたぐ期 ourai/8・ourai/2 を持つ）、その期のページ live/ourai/8.html（年またぎ 5 行）、メンバー限定の行を含む期のページ live/jwrc-r/8.html（4 行すべて札）、LVP-82 で見た期 live/ourai/12.html。
+
+| 幅 | ページ | 状態 | scrollWidth/幅 | 行 | 年またぎ（うち2行） | (a) 途中で折れる / 3行以上 | 札（次の行） | (c) 行頭の余白 / 入るのに下がる | (d) はみ出し | 高さの違い/比べた行 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 360px | live/ourai/ | 200 | 360/360 | 12 | 2（2） | 0 / 0 | 0（0） | 0 / 0 | 0 | 0/10 |
+| 360px | live/ourai/8.html | 200 | 360/360 | 7 | 5（5） | 0 / 0 | 0（0） | 0 / 0 | 0 | 0/2 |
+| 360px | live/jwrc-r/8.html | 200 | 360/360 | 4 | 0（0） | 0 / 0 | 4（4） | 0 / 0 | 0 | 0/0 |
+| 360px | live/ourai/12.html | 200 | 360/360 | 7 | 0（0） | 0 / 0 | 3（3） | 0 / 0 | 0 | 0/4 |
+| 360px | 期のページ 177（全件） | すべて 200 | 幅を超えたページ 0 | 969 | 30（30） | 0 / 0 | 322（322） | 0 / 0 | 0 | - |
+| 360px | タイトル戦のページ 21（全件） | すべて 200 | 幅を超えたページ 0 | 177 | 27（27） | 0 / 0 | 50（50） | 0 / 0 | 0 | - |
+| 375px | live/ourai/ | 200 | 375/375 | 12 | 2（2） | 0 / 0 | 0（0） | 0 / 0 | 0 | 0/10 |
+| 375px | live/ourai/8.html | 200 | 375/375 | 7 | 5（5） | 0 / 0 | 0（0） | 0 / 0 | 0 | 0/2 |
+| 375px | live/jwrc-r/8.html | 200 | 375/375 | 4 | 0（0） | 0 / 0 | 4（0） | 0 / 0 | 0 | 0/0 |
+| 375px | live/ourai/12.html | 200 | 375/375 | 7 | 0（0） | 0 / 0 | 3（0） | 0 / 0 | 0 | 0/4 |
+| 375px | 期のページ 177（全件） | すべて 200 | 幅を超えたページ 0 | 969 | 30（30） | 0 / 0 | 322（66） | 0 / 0 | 0 | - |
+| 375px | タイトル戦のページ 21（全件） | すべて 200 | 幅を超えたページ 0 | 177 | 27（26） | 0 / 0 | 50（41） | 0 / 0 | 0 | - |
+
+- 「高さの違い/比べた行」は、年をまたがず札も無い行の高さを直す前の本番（同じ時刻に測った）と比べた数。日付の文字の幅が変わっても行の高さは変わらない
+- 年をまたがない日付で2行に折れた行は 0。375px のタイトル戦のページで年をまたぐ期の行のうち1行は1行に入り、1行のまま
+- 直す前の本番（選んだ4ページ）: 年またぎの行は無く（「〜更新」の1つの日付のため）、札の行は live/jwrc-r/8.html の4行・live/ourai/12.html の3行で札が行頭で左に 4px ずれていた（直した後は 0）
+- スクリーンショット（360px、本番と比べた）: live/ourai/ は「2026年12月5日更新」→「2026年8月20日〜12月5日」など、行の高さ・並びは同じ。live/ourai/8.html は年をまたぐ行が「2024年10月4日〜／2025年1月2日」の2行。live/jwrc-r/8.html は「2026年12月3日更新」→「2026年12月3日」、札は次の行で左のずれが無くなった
 
 ## 報告
 
@@ -116,12 +159,12 @@ Chat-Ref: CHAT-1206-LVP-83
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9f56d33c）: https://github.com/retroeater/mj-logs/tree/main/guide/9f56d33c
+ガイド文書（この版を写した時点の最新、mj 27d83bc2）: https://github.com/retroeater/mj-logs/tree/main/guide/27d83bc2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
