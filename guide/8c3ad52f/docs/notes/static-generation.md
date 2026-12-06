@@ -8,7 +8,7 @@
 
 `jpml_titles.html` の移行(#7)で、型A(表とフィルターのみ)の残りページで
 使い回せる汎用クラスを style.css に用意した: `.mj-table`(表の見た目)、
-`.mj-pager`(ページ送りのUI)、`.mj-left`(列ごとの左寄せ)、`.mj-plain`
+`.mj-pager`(ページ送りのUI)〔2026-12-06: 使うページが無くなり消した〕、`.mj-left`(列ごとの左寄せ)、`.mj-plain`
 (リンクの下線を消す。`resource_logs.html`の移行で追加)。
 ページ固有の列幅・列固定・行高(`contain-intrinsic-size`)などはIDセレクタ
 側に残している。`.mj-sort`(ソート見出し用のbuttonスタイル)は
@@ -29,18 +29,18 @@
   - `extra_table_class`(既定`"mj-table-2col"`。3列ページは`""`にして
     代わりに`.mj-table-3col`を`headers`の列数に応じて明示的に指定する)
     〔2026-12-06: `saikyo_mens` の廃止〈#442〉で既定を`""`にし、`.mj-table-2col`を消した〕
-  - `page_size`(既定100。`None`にするとページ送りなし。`video_mtsuku`が該当)
+  - `page_size`(既定100。`None`にするとページ送りなし。`video_mtsuku`が該当)〔2026-12-06: 使うページが無くなり消した〕
   - `name_mode`(`"exact"`で`?name=`をdata-nameの完全一致に使う。
     今は`saikyo_mens`が該当)〔2026-12-06: 使うページが `saikyo_mens` だけになり、その廃止〈#442〉で消した〕
-  - `filter_param`(絞り込み欄の初期値に使うURLパラメータ。`"name"`か`"tag"`)
-  - `filter_label` / `filter_placeholder`
+  - `filter_param`(絞り込み欄の初期値に使うURLパラメータ。`"name"`か`"tag"`)〔2026-12-06: 使うページが無くなり消した〕
+  - `filter_label` / `filter_placeholder`〔2026-12-06: 使うページが無くなり消した〕
   - `search_boxes_before` / `search_boxes_after`(ページ固有UIの差し込み。
-    今は使うページが無い。旧`resource_logs`の名前セレクトボックスが使っていた)
-  - `extra_script`(ページ固有の小さなJSをheadにもう1本追加する)
+    今は使うページが無い。旧`resource_logs`の名前セレクトボックスが使っていた)〔2026-12-06: 使うページが無くなり消した〕
+  - `extra_script`(ページ固有の小さなJSをheadにもう1本追加する)〔2026-12-06: 使うページが無くなり消した〕
   - `content_before`(h1直後・`#searchBoxes`手前に差し込むページ固有の
     HTMLブロック。既定は空文字で、空文字のときはテンプレート出力が
     バイト単位で無変化。`video_wayhome`のヒーロー画像で使用。#158の
-    lead文もこのスロットの手前にPageMeta側で足す想定、#102)
+    lead文もこのスロットの手前にPageMeta側で足す想定、#102)〔2026-12-06: 使うページが無くなり消した〕
 - `build_image_cell(alt, url, image_url, css_class, width, height, fallback)`:
   画像セル共通処理。`url`が空なら`<a>`で包まず`<img>`のみを返す
   (`saikyo_mens`のXアカウントなし行で使う分岐)〔2026-12-06: 使うページが `saikyo_mens` だけになり、その廃止〈#442〉で消した〕
@@ -57,17 +57,17 @@
 
 - `<table>`要素の`data-page-size` / `data-name-mode` / `data-filter-param`
   属性を読んで動く。属性はテーブルに付けるため、table.js自体はページごとの
-  設定を一切ハードコードしていない
+  設定を一切ハードコードしていない〔2026-12-06: 使うページが無くなり消した〕
 - `data-page-size`を省略するとページ送りなし(`video_mtsuku`)。`.mj-pager`の
   `<nav>`自体をHTML側で出力しなければ、table.js側は`pagerEl`がnullになり
-  何もしない
+  何もしない〔2026-12-06: 使うページが無くなり消した〕
 - 絞り込み対象の列を1列だけに絞りたい場合(`video_mtsuku`の3列目「選手」)は、
   table.js側に新しい属性は不要。`data-info`に検索対象にしたい文字列だけを
   入れれば、他の列の文言は自動的に検索対象から外れる(`resource_logs`が
-  非表示の駅名・カテゴリを検索対象に含めているのと逆の応用)
+  非表示の駅名・カテゴリを検索対象に含めているのと逆の応用)〔2026-12-06: 使うページが無くなり消した〕
 - ページ固有のUIは共通化せず、`window.mjTable.getSearchParam`を最小限の
   フックとして公開している。`resource_logs.js`(26行に縮小)はこれを使って
-  名前セレクトボックスの初期値・遷移だけを担当する
+  名前セレクトボックスの初期値・遷移だけを担当する〔2026-12-06: 使うページが無くなり消した〕
 
 **移行時の個別事情**（`docs/lighthouse-baseline.md`の行数調査で判明した内容と合わせて）
 
@@ -86,7 +86,7 @@
 `rh_results_detail`の順に移行し完了した。** 型Bの表部分もこの共通部品を
 使う想定。
 
-- `TableConfig.show_filter`(既定`True`)を追加した。`False`にすると
+- `TableConfig.show_filter`(既定`True`)を追加した〔2026-12-06: 使うページが無くなり消した〕。`False`にすると
   `#searchBoxes`ごと出力せず(`search_boxes_before`/`after`があればそれだけは
   出す)、`<table>`の`data-filter-param`属性も付けない。`rh_results`が
   最初の適用例
@@ -272,11 +272,11 @@ handover.md 5章から移した。ページの一覧は下の「ページの一�
 | ビルド時生成（サブディレクトリ、最強戦の対戦成績） | 1 | `saikyo/vs/index.html`（URL は `/saikyo/vs/`、`_redirects` で index.html を返す。`?name=A`・`?name=A,B`）。`scripts/generate_saikyo_pages.py`（トップと同じスクリプト、`write_vs()`）。2026-10-26 に公開（トップのメニュー・`sitemap-saikyo.xml`・`llms.txt`、#623。#372、`docs/notes/saikyo-page-design.md`「対戦成績」） |
 | ビルド時生成（サブディレクトリ、最強戦の年度別・個人成績・ランキング） | 8 | `saikyo/years/index.html`・`saikyo/players/index.html`・`saikyo/ranking/<スラッグ>/index.html`（6部門、2026-10-27 に9部門から減らした。外した3部門の URL は最強位へ 301。`_redirects` で index.html を返す）と、最強戦の出場の名簿 `saikyo/ask-players.json`（pro/ の生成が読む）。`scripts/generate_saikyo_pages.py`（`write_menu()`。新しいトップ `saikyo/index.html` も書く）。2026-10-26 に公開（トップのメニュー・`sitemap-saikyo.xml`・`llms.txt`、#627。#626、`docs/notes/saikyo-page-design.md`「年度別・個人成績・ランキングと新しいトップ」） |
 | ビルド時生成（サブディレクトリ、タイトル戦の新構成） | 入口1＋大会数＋期数 | `title/index.html`・`title/<slug>/index.html`・`title/<slug>/<期>.html`（入口は年の切り替え〈`?year=`、#277〉を持つ）。`scripts/generate_title_pages.py`。navbar の「タイトル戦」から入口へ（#413、`docs/notes/title-pages.md`） |
-| ビルド時生成（サブディレクトリ、鳳凰戦の新ページ） | 13＋在籍者数（691、2026-10-11） | `houou/index.html`（トップ）・`houou/players/`（個人成績。リーグ推移はそのタブ）・ランキング9部門の `houou/ranking/<スラッグ>/`（通算は `total/`。`houou/ranking/` は `total/` へ 301）・`houou/leagues/`（個人成績のリーグのタブへ移すだけ、2026-10-12）・`houou/race/` の各 `index.html`。データは `houou/search.json`・`houou/players/leagues.json`（期ごとの各段の人数）・`houou/results/<選手名>.json`（在籍者だけ）・`houou/race/<期>-<1|2>.json`。`scripts/generate_houou_pages.py`（集計は `lib/ranking.py`・`lib/results.py`、順位変動は既存の生成スクリプトの部品）＋`assets/league.js`・`assets/league_race.js`（順位変動の写し。ouka/ と共有、2026-10-17 に改名）。公開は #540（`houou/leagues/` だけ noindex・サイトマップ外。旧4ページ〈`houou_*.html`〉は `houou/` へ 301。ファイルと生成は #582 で消した。#518・#520、`docs/notes/houou-top.md`） |
+| ビルド時生成（サブディレクトリ、鳳凰戦の新ページ） | 13＋在籍者数（691、2026-10-11） | `houou/index.html`（トップ）・`houou/players/`（個人成績。リーグ推移はそのタブ）・ランキング9部門の `houou/ranking/<スラッグ>/`（通算は `total/`。`houou/ranking/` は `total/` へ 301）・`houou/leagues/`（個人成績のリーグのタブへ移すだけ、2026-10-12）・`houou/race/` の各 `index.html`。データは `houou/search.json`・`houou/players/leagues.json`（期ごとの各段の人数）・`houou/results/<選手名>.json`（在籍者だけ）・`houou/race/<期>-<1|2>.json`。`scripts/generate_houou_pages.py`（集計は `lib/ranking.py`・`lib/results.py`、順位変動は既存の生成スクリプトの部品）＋`assets/league.js`（検索の照合の規則は先に読む `assets/search_match.js`、#705）・`assets/league_race.js`（順位変動の写し。ouka/ と共有、2026-10-17 に改名）。公開は #540（`houou/leagues/` だけ noindex・サイトマップ外。旧4ページ〈`houou_*.html`〉は `houou/` へ 301。ファイルと生成は #582 で消した。#518・#520、`docs/notes/houou-top.md`） |
 | ビルド時生成（サブディレクトリ、女流桜花の新ページ） | 13＋在籍者数（178、進行中の期だけの選手を含む、2026-10-18） | `ouka/index.html`（トップ）・`ouka/players/`・ランキング8部門の `ouka/ranking/<スラッグ>/`（`ouka/ranking/` は `total/` へ 301）・`ouka/leagues/`（リーグのタブへ移すだけ）・`ouka/race/`。データは houou/ と同じ並び。`scripts/generate_ouka_pages.py`（`generate_houou_pages.py` を設定 `OUKA` で動かす入口）＋`assets/league.js`・`assets/league_race.js`（houou/ と共有）。公開は #591（houou/ と同じく `ouka/leagues/` だけ noindex・サイトマップ外。旧3ページ〈`ouka_*.html`〉は `ouka/` へ 301。ファイルと生成は #582 で消した。#519・#516、`docs/notes/ouka-top.md`） |
 | ビルド時生成（サブディレクトリ、WRC リーグの新ページ） | 13＋在籍者数（320、2026-10-18） | `jwrc/index.html`（トップ）・`jwrc/players/`（「リーグ」のタブが無く、期別・通算・部門別の3つ。名前の面に最高到達〈「タイトル」タブの決勝〉）・ランキング9部門の `jwrc/ranking/<スラッグ>/`（`jwrc/ranking/` は `total/` へ 301）・`jwrc/race/`。データは houou/ と同じ並び（`players/leagues.json` は無い）。`scripts/generate_jwrc_pages.py`（`generate_houou_pages.py` を設定 `JWRC` で動かす入口）＋`assets/league.js`・`assets/league_race.js`（houou/・ouka/ と共有）。公開は #599（noindex なし。旧2ページ〈`wrc_ranking.html`・`wrc_results.html`〉は `jwrc/` へ 301。ファイルと生成は #582 で消した。#594、`docs/notes/jwrc-top.md`） |
 | ビルド時生成（サブディレクトリ、WRC-R リーグの新ページ） | 13＋在籍者数（184、2026-10-19） | `wrcr/index.html`（トップ）・`wrcr/players/`・ランキング9部門の `wrcr/ranking/<スラッグ>/`（`wrcr/ranking/` は `total/` へ 301）・`wrcr/race/`。jwrc/ と同じ並び。`scripts/generate_wrcr_pages.py`（`generate_houou_pages.py` を設定 `WRCR` で動かす入口）。公開は #611（noindex なし。旧ページは無い。#366、`docs/notes/wrcr-top.md`） |
-| ビルド時生成（サブディレクトリ、連盟プロの新ページ） | 2＋在籍者数（1,098、2026-10-31） | `pro/index.html`（トップ: 選手を探す部品・最近見た選手・下から出るシートの絞り込み〈カテゴリの一覧〈よみ・所属・入会期・鳳凰・桜花・段位・性別・★〉から値を選ぶ、複数選択と重ね掛け。既定は全員〉・在籍者の表〈検索欄の語でも絞る〉。ページの中の質問欄は無い）・`pro/<slug>/index.html`（選手ごとの個別ページ。中身を HTML に焼き込む）と `pro/<slug>/plans.ics`（その選手の今後の予定の購読用カレンダー、全員分）・`pro/compare/index.html`（2人を並べる比較ページ、#276。`?a=&b=` を JS が読んで描く。noindex・canonical なし・サイトマップに載せない）。データは `pro/search.json`（選手を探す部品の索引）と `pro/plans.json`（全在籍者の今後の予定。新しいトップ top/ が読む）と `pro/compare.json`（比較ページの値）。`scripts/generate_pro_pages.py`（各大会のページの生成物と live/ の対局者・実況・解説を読むので `regenerate.py` の `RUN_LAST` で最後に作る）＋`assets/pro.js`・`assets/league.js`（検索）。OGP は全ページ「連盟プロ」の1枚（`img/ogp/pro/`）。canonical は自分自身、サイトマップは `sitemap-pro.xml`。公開は #641（#219、`docs/notes/pro-pages.md`） |
+| ビルド時生成（サブディレクトリ、連盟プロの新ページ） | 2＋在籍者数（1,098、2026-10-31） | `pro/index.html`（トップ: 選手を探す部品・最近見た選手・下から出るシートの絞り込み〈カテゴリの一覧〈よみ・所属・入会期・鳳凰・桜花・段位・性別・★〉から値を選ぶ、複数選択と重ね掛け。既定は全員〉・在籍者の表〈検索欄の語でも絞る〉。ページの中の質問欄は無い）・`pro/<slug>/index.html`（選手ごとの個別ページ。中身を HTML に焼き込む）と `pro/<slug>/plans.ics`（その選手の今後の予定の購読用カレンダー、全員分）・`pro/compare/index.html`（2人を並べる比較ページ、#276。`?a=&b=` を JS が読んで描く。noindex・canonical なし・サイトマップに載せない）。データは `pro/search.json`（選手を探す部品の索引）と `pro/plans.json`（全在籍者の今後の予定。新しいトップ top/ が読む）と `pro/compare.json`（比較ページの値）。`scripts/generate_pro_pages.py`（各大会のページの生成物と live/ の対局者・実況・解説を読むので `regenerate.py` の `RUN_LAST` で最後に作る）＋`assets/pro.js`・`assets/league.js`（検索）・`assets/search_match.js`（照合の規則、#705）。OGP は全ページ「連盟プロ」の1枚（`img/ogp/pro/`）。canonical は自分自身、サイトマップは `sitemap-pro.xml`。公開は #641（#219、`docs/notes/pro-pages.md`） |
 | ビルド時生成（サブディレクトリ、「ログ」のページ） | 1 | `log/index.html`（URL は `/log/`、`_redirects` で index.html を返す）と検索用のデータ `log/search.json`。`scripts/generate_log_pages.py` が3層の【2】を【3】で直した行（`lib/log_rows.py` の `merged_rows()`）から再投稿（過去メシ）・載せない投稿・本文の語（催事・再掲）・店名が空の投稿を外し（docs/notes/log-page.md「載せない投稿・店」）、店（place_id）ごとにまとめて書く（店の駅の座標・駅の候補・都道府県は国土数値情報の駅の一覧から、`lib/stations.py`）＋`assets/log.js`。公開は #640（「リソース」の「ログ」、旧 `resource_logs.html` から 301。#639、`docs/notes/log-page.md`） |
 | ビルド時生成（サブディレクトリ、放送対局ページ） | 947（2026-11-04） | `live/index.html`・`live/<タイトル戦>/index.html` 以下。`scripts/generate_live_pages.py`（`sitemap-live.xml` も書き出す）。公開は #362（`docs/notes/live-page-design.md`） |
 | ビルド時生成（サブディレクトリ、書籍の一覧と個別ページ） | 一覧1＋190 | `books/index.html`・`books/<ISBN13>.html`。`scripts/generate_books_pages.py` が「書籍」シート（「辞書」と同じ「R_その他」、`lib/other_book.py`）から書く。noindex・メニュー未掲載、`sitemap-books.xml` は `sitemap.xml` から未参照。**2026-09-22 開発凍結（自動生成・自動取得を停止、本番はそのまま残す）。詳細は `docs/notes/books-freeze.md`** |
@@ -293,7 +293,6 @@ handover.md 5章から移した。ページの一覧は下の「ページの一�
 - **ページ別のOGP画像は`img/ogp/<区分>/`以下に置く（#339）。** 全ページ共通の画像は`PageMeta.og_image`の既定`img/ogp/site/index-white.png`（白地・黒字、#581。旧`img/ogp.png`は凍結中の books/ が使うため残す）。「帰り道」は一覧ページの`img/ogp/wayhome/index-<最新話の公開日>.jpg`1枚だけで、`scripts/build_wayhome_ogp.py`が書き出す。名前は`lib/wayhome.py`の`list_og_image_name()`で決め（immutable配信のため中身が変わるときは名前を変える、`docs/notes/ogp.md`）、参照は`resolve_list_og_image()`を通す。今の最新話の画像が未生成なら共通の画像に戻るためページ生成は止まらない。**個別39ページの`og:image`はYouTubeのサムネイル（`resolve_hero_thumb()`、幅・高さはAPIの実寸）をそのまま使う。** 一度はページ別に焼いた画像を使ったが、サムネイルにシリーズ名・大会名・選手名が焼き込まれており、Xのカードでは`og:title`も画像に重なるため二重になる。2026-09-16に取りやめた。最強戦のトップは`img/ogp/saikyo/index-white.png`（`og_image_for()`、卓・カードの代わりの画像も同じ、#343・#581）。title/ は全ページ`img/ogp/title/index-white.png`（`OG_IMAGE`、#232・#581）、houou/ と旧`houou_*.html`は`img/ogp/houou/index-white.png`。4枚とも共通画像と同じ白地・黒字（#212529・#ffffff）で、作り方は`docs/notes/ogp.md`「ページの種類ごとの og:image・og:type の規則」（2026-10-16 に最強戦の橙色・黒地〈CHAT-0916-SY-07〉と大会ごとの画像をやめた、#581）
 - `PageMeta`は`og_title`（既定`None`＝`<title>`と同じ）を持つ。SNSのカード見出しだけを短くしたいページで指定する。「帰り道」の個別ページは`<title>`にシリーズの正式名を残したまま、og:titleを「<大会名> <選手名> | 帰り道 | ryoei.pro」にしている（#339。短縮形は`lib/wayhome.py`の`SERIES_SHORT`）
 - `wayhome/`のエピソード個別ページは`?name=`等のURL変種を持たないため、#113（canonicalなしの判断）の理由が当てはまらない例外として`<link rel="canonical">`を持つ（39ページ）。他27ページはcanonical無しのまま
-- `lib/page.py`はh1直後・`#searchBoxes`手前にページ固有のHTMLを差し込む`content_before`スロット（#102第1段で追加）を持つが、現在どのページも使っていない。ページ固有HTMLをh1直後に差し込む汎用スロットとして残している
 - 在籍者の英字の姓名・所属は「プロ」シート（C・D・E列）ではなく連盟員名簿のブック（`lib/meibo.py`。英字の姓名は「【2】値貼付」タブの「登録名英字姓」「登録名英字名」、所属は「公開」タブ）から登録名で引く。在籍者が名簿のどちらかのタブにいない・名簿の人数が1,000〜1,300を外れるときは生成を止める（#536 の段2）
 - 最新の期のリーグの Ampai の URL は「R_タイトル戦_マスタ」の「Ampai」シート（`lib/ampai.py`、`live.SPREADSHEET_ID`、#624）から引く。最新の期の行がブックに1行も無いときは `check-meibo.yml` の毎朝の実行（run-daily、`scripts/check_ampai.py`）が issue「Ampai の URL が無い期」に書く（#548。点検が読むのは集計元の「鳳凰」「桜花」の期だけ、`lib/pro_stats.py`）。`generate_ouka_leagues.py` の選手候補は「桜花」タブに1行でもある在籍者
 - X・note・YouTube の ID と画像の URL は「プロ」「連盟プロ以外」の列ではなく SNS ブックから `lib/sns.py` で引く（2026-10-11、#514、`docs/notes/sns-book.md`）。SNS ブックの YouTube の画像は YouTube Data API（channels.list）から取った `data/youtube_channels.json` を `update_sns_book.py` が読む（#3。キーは Actions secret `YOUTUBE_API_KEY`、`fetch-youtube.yml`）
@@ -409,7 +408,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 ### ページ側のJS（table.js / video_wayhome.js）
 
-- 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。型A・型A'のページは共通の`table.js`（絞り込み・ページ送り、並び替えなし）を使う。設定は`<table>`要素のdata属性（`data-page-size` / `data-name-mode` / `data-filter-param`）で渡し、属性省略時はページ送りなし・完全一致フィルターなしになる。ページ固有のUI（名前セレクトボックス等。今は使うページが無い）はtable.jsとは別の小さなJSで補う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
+- 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。型A'のページ（rh_results・rh_results_detail）は共通の`table.js`（件数の読み上げ・固定ヘッダーの高さだけ。絞り込み欄・ページ送り・`data-*` の設定・画像の代替・`getSearchParam`、`TableConfig` のページ固有の検索欄UI・追加のJSの経路は使うページが無くなり 2026-12-06 に消した）を使う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
 - 鳳凰戦・女流桜花・WRC の旧ページの JS（型C の `leagues.js`、Google Charts 依存の `houou_results.js`・`ouka_results.js`・`wrc_results.js`・`league_ranking.js`、順位変動の `houou_race.js`）は #582 で消した（2026-10-19）。新しいページの JS は `assets/league.js`・`assets/league_race.js`
 
 ### regenerate-page.yml
@@ -426,7 +425,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 ### style.css の共通クラス
 
-型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）、`.mj-pager`（ページ送りUI）、`.mj-left`（列ごとの左寄せ）。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。2列の `.mj-table-2col`（画像列固定幅＋残り列の折り返し）は 2026-12-06（`saikyo_mens` の廃止、#442）、3列の `.mj-table-3col` は 2026-12-05 に、使うページが無くなり消した。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
+型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）、`.mj-left`（列ごとの左寄せ）。`.mj-pager`（ページ送りUI）は 2026-12-06 に使うページが無くなり消した。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。2列の `.mj-table-2col`（画像列固定幅＋残り列の折り返し）は 2026-12-06（`saikyo_mens` の廃止、#442）、3列の `.mj-table-3col` は 2026-12-05 に、使うページが無くなり消した。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
 
 ### navbar.js と検索欄
 
@@ -435,8 +434,8 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
   を出す（#163）。** navbar.js はこの属性を見て、虫眼鏡アイコン（検索欄を
   開閉するリンク）をそもそも描画しない。属性が無いページは「検索欄あり」として
   扱われ、従来どおりアイコンが出る（＝既定。付け忘れは現状維持に倒れる）。
-  生成物は `lib/page.py` が `_render_search_boxes()` の結果から自動で出す
-  （`render_content()` を使うページだけ `has_search_boxes=False` を明示）。
+  生成物は `lib/page.py` が出す（表のページの `render()` は常に出す〈2026-12-06 から。
+  検索欄の差し込みを消した〉。`render_content()` を使うページは `has_search_boxes=False` を明示）。
   現在の対象は1521ページ（2026-09-29、`git grep -l 'data-search="off"' -- '*.html'`）。
   トップ階層の6ページ（`404` / `resource_dictionary` /
   `resource_efficiency` / `rh_results` / `rh_results_detail` /
