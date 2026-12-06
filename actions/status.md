@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-06 10:10 JST
+- 書き出した時刻: 2026-12-06 10:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 10:09 | push | work/1206-prp-table | in_progress | #1949（47591577611） |  |
+| 2026-12-06 10:09 | push | work/1206-prp-table | success | #1949（47591577611） | 0分55秒 |
 | 2026-12-06 10:08 | push | work/1206-prp-table | success | #1948（47591470506） | 0分57秒 |
 | 2026-12-06 10:00 | push | work/1206-prp-table | success | #1947（47590743419） | 1分21秒 |
 | 2026-12-06 09:58 | push | work/1206-ryo | success | #1946（47590659098） | 1分25秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 10:10 | check_run | cloudflare | skipped | #2512（47591656505） | 0分00秒 |
+| 2026-12-06 10:09 | check_run | cloudflare | skipped | #2511（47591627940） | 0分01秒 |
 | 2026-12-06 10:09 | check_run | cloudflare | skipped | #2510（47591579800） | 0分07秒 |
 | 2026-12-06 10:01 | check_run | cloudflare | skipped | #2509（47590846848） | 0分02秒 |
 | 2026-12-06 10:00 | check_run | cloudflare | skipped | #2508（47590811643） | 0分01秒 |
-| 2026-12-06 09:59 | check_run | cloudflare | skipped | #2507（47590713368） | 0分09秒 |
-| 2026-12-06 09:56 | check_run | cloudflare | skipped | #2506（47590448314） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -224,7 +224,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 10:09 | push | cloudflare | in_progress | #1163（47591597211） |  |
+| 2026-12-06 10:09 | push | cloudflare | success | #1163（47591597211） | 3分15秒 |
 | 2026-12-06 10:00 | workflow_dispatch | work/1206-prp-table | success | #1162（47590752004） | 7分00秒 |
 | 2026-12-06 09:42 | push | cloudflare | success | #1161（47589177554） | 3分01秒 |
 | 2026-12-06 09:34 | workflow_dispatch | work/1206-prp-mens | success | #1160（47588485218） | 7分07秒 |
