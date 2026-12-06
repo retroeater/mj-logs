@@ -322,3 +322,8 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - マージは条件付きで承認（テストが例外なく全部通る／`commit-push` を使う全部のワークフローと `regenerate-saikyo.yml` の手動実行〈書き込まない形〉が success／`commit-push` の push の段と `abema` で分けた job を bare の4通りで確かめる／zizmor の件数が増えない／差分が部品・それを使うワークフロー・`regenerate-saikyo.yml`・テスト・説明の docs だけ／走査のテストの例外が0で、origin/cloudflare では3つで落ちる／呼ばれ方ごとの振る舞いが変わらない／レビューの指摘が残っていない）
 - 作業中の回答: なし
 
+
+## 2026-12-06（CHAT-1206-MCE-01）
+
+- CVE-2026-133949（pip 同梱の certifi の eMudhra の証明書）が CI に当たるかを、Code に run のログで版を確かめさせ、セキュリティの系列の issue（#619）に書かせる
+- 作業中の回答: なし
