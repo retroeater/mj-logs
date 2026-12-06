@@ -67,6 +67,39 @@ Chat-Ref: CHAT-1206-LVP-83
 
 ## 経過
 
+### 手順0・着手前の確かめ（開始 HEAD 045d9e58c9 ＝ origin/cloudflare）
+
+- 貼る時機: `git log origin/cloudflare --grep='CHAT-1206-LVP-82'` に 045d9e58c9 ほかがある
+- 同じ Chat-Ref のコミット・ログは無い（`git log --all --grep='CHAT-1206-LVP-83'` が空、docs/logs/CHAT-1206-LVP-83.md は無かった）。`LVP` はこのセッションの最初の指示ではない
+- 「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
+- 作業ブランチ: ローカルの work/1206-lvp は origin/cloudflare の祖先（同じ 045d9e58c9）、origin/work/1206-lvp もマージ済み。docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり `git merge --ff-only origin/cloudflare`（Already up to date）
+- 0章ゲート: #714 は open・コメントなし・ラベルなし。本文の「決めること」（そろえるか、並びも変えるか）と指示文の決定（そろえる・並びは変えない）は食い違わない。CLAUDE.md 23,338 バイト・handover.md 23,913 バイト（警告域 25,600 の下）
+- 着手中をコメントした: https://github.com/retroeater/mj/issues/714#issuecomment-7448134956
+- 未マージの work/ ブランチで generate_live_pages.py・test_live_pages.py・live/ を変えているものは無い。style.css を変えているのは次の3つで、どれも `.mj-date-part`（2834 行付近）と別の箇所（この指示は style.css を変えない）:
+
+| ブランチ | style.css の箇所 |
+|---|---|
+| work/1204-prp-nenpyo | 5509 行の後ろに年表の規則 |
+| work/1206-prp-mens | 132・201・239・383〜416 行付近（`img.twitter`・`.mj-bar-chart-desktop`・`.mj-table` まわり） |
+| work/1206-top | 6806 行の `.mj-houou-sheet` |
+
+  ほかに work/1205-top が llms.txt の冒頭の説明文を変えている（live/ の日付と関係しない）。前提の「style.css を変えるのは work/1206-top・work/1206-prp-mens」に対し、実物では work/1204-prp-nenpyo も変えている（別の箇所なので止まらない）
+
+### 手順2: 直し
+
+- 前提の実物の記述（`build_page_row()` の `span` が偽で「{最後の日付}更新」、`build_period()` がその形で呼ぶ、`build_title()` の `updated` と「{日付}更新{札}」、`Page.date`・`Page.updated`）は実物と一致した
+- `build_page_row()`: `span` の引数を外し、日付はいつも `date_span_html(date_span_label(page.date, page.updated))`（トップ・期のページで同じ）。呼ぶ側はトップ（`span=True` を外した）と期のページ（そのまま）だけ
+- `build_title()`: 期の行の日付を `date_span_label(min(p.date for p in pages), max(p.updated for p in pages))` を `date_span_html()` で包んだものにした（最後は前の `max(v.sort_date …)` と同じ値。札は前と同じく後ろに空白＋札）。並び・題・サムネイルは変えない。`date_range()` は変えない
+- 古くなったコメント3か所（`Page.updated`・`updated_order()`・`date_range()` の「更新」）を今の形に直した
+- style.css は変えない（`.mj-date-part` の規則と `.mj-date-part ~ .mj-members` が期・タイトル戦のページの行にもそのまま効く）
+- 読む側（`git grep` の「更新」・`span=`・`build_page_row`・`build_title`・`build_period`）:
+  - scripts/tests/test_live_pages.py: `RowDateTest`（「更新」を見ていた → 最初〜最後と「更新」が無いことに直した）・`test_top_row_and_card_span`（`span=True` を外した）・`test_rows_have_no_counts`（生成物を読む。日付の span を外して読み、行の日付に「更新」が無いことも見るようにした ＝ (b) の検査）・`test_wiring_updated_order_and_span`（期のページの「更新」の検査を最初〜最後に直し、タイトル戦のページの期の行が期の中で最も早い〜最も新しい動画の日付になる検査を足した）。`build_row_html()` に「2026年5月23日更新」を渡す2本（行の部品の検査）は文字を渡しているだけなので変えない
+  - assets/ の JS・workers/・llms.txt: live/ の行の「更新」を読むものは無い
+  - docs/notes/live-page-design.md: タイトル戦のページの期のカード（290 行付近）・並び（311 行付近）・行の日付（396 行付近）の「更新」の記述を直した（b08120ebb7）
+- 直す前のコードで生成済みのファイルを読むと、新しい `test_rows_have_no_counts` は 198 ページ（期 177・タイトル戦 21）で落ちる（直す前の形では通らない）。ほかのテストは通る（Ran 2661、落ちたのはこの1本の 198 件だけ）
+- 成果物のコミット 66f107c1bd（コード・テスト）、b08120ebb7（live-page-design.md）
+
 ## 報告
 
 - 状態: 対応中
