@@ -112,7 +112,7 @@ LVP-89 の4件を、Code の案のとおりすべて採る:
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1206-LVP-91
 - ブランチ: work/1206-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-90.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
@@ -132,12 +132,12 @@ LVP-89 の4件を、Code の案のとおりすべて採る:
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 70629d28）: https://github.com/retroeater/mj-logs/tree/main/guide/70629d28
+ガイド文書（この版を写した時点の最新、mj 021f4aa9）: https://github.com/retroeater/mj-logs/tree/main/guide/021f4aa9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/021f4aa9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md

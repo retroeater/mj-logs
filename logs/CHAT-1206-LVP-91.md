@@ -62,6 +62,54 @@ LVP-90（判断待ち）で、案A（docs/logs だけが未マージの作業ブ
 
 ## 経過
 
+### 0. 着手前の確かめ
+
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep`）。貼る時機: work/1206-lvp に LVP-90 のログがあり、`## 報告` の状態は「判断待ち」
+- 指示欄の末尾の行は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- 雛形の冒頭の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし
+- 作業ブランチ: リモートにあり・未マージ・続きの指示 → 98b0436e27（ログ）の後、`git fetch --prune origin`（消えた追跡ブランチは無し）、`is-ancestor origin/cloudflare HEAD` が偽なので `git merge origin/cloudflare`（021f4aa947 を取り込み。衝突なし）
+
+### 1. 前のログ・未マージのコミット・docs/logs だけのブランチ
+
+- LVP-90 の `## 報告` の状態を「判断待ち / 続き: CHAT-1206-LVP-91」にした
+- work/1206-lvp の未マージのコミット（着手時、`origin/cloudflare..HEAD`）。LVP-88〜90 の差分と docs/logs のほかは無い
+
+| コミット | 件名 | ファイル |
+|---|---|---|
+| 98b0436e27 | docs: start log for CHAT-1206-LVP-91 [sync-logs] | docs/logs/CHAT-1206-LVP-91.md |
+| 77f83c9149 | docs: report CHAT-1206-LVP-90 (waiting for a decision) [sync-logs] | docs/logs/CHAT-1206-LVP-90.md |
+| 70b22b5a5a | docs: name the source branch in the log copy command | docs/notes/branch-operations.md |
+| 145a9c1c82 | docs: copy a log's newest version before adding a follow-up | docs/decisions/operations.md・docs/instruction-template.md・docs/notes/branch-operations.md |
+| c28f2062f2 | docs: record LVP-90 checks and changes [sync-logs] | docs/logs/CHAT-1206-LVP-90.md |
+| a181c5cda9 | docs: carry the logs-only branch rule into CLAUDE.md and checks | CLAUDE.md・docs/decisions/operations.md・docs/notes/branch-operations.md・docs/notes/cloud-sessions.md |
+| 512debd312 | docs: point the LVP-89 log to its follow-up [sync-logs] | docs/logs/CHAT-1206-LVP-89.md |
+| c35b345a6a | docs: start the LVP-90 log [sync-logs] | docs/logs/CHAT-1206-LVP-90.md |
+| 1156316384 | docs: report CHAT-1206-LVP-89 (waiting for a decision) [sync-logs] | docs/logs/CHAT-1206-LVP-89.md |
+| df6823bfc4 | docs: drop the cloudflare starting point from branch steps | docs/instruction-template.md・docs/notes/branch-operations.md・docs/notes/cloud-sessions.md |
+| 7801790707 | docs: record LVP-89 checks and changes [sync-logs] | docs/logs/CHAT-1206-LVP-89.md |
+| 4b1dae29ee | docs: take cloudflare's log cleanup deletions when continuing a branch | docs/decisions/operations.md・docs/notes/branch-operations.md・docs/notes/chat-side-operations.md・docs/notes/cloud-sessions.md |
+| 79ced763c0 | docs: point the LVP-88 log to its follow-up [sync-logs] | docs/logs/CHAT-1206-LVP-88.md |
+| 9282cc5b55 | docs: start the LVP-89 log [sync-logs] | docs/logs/CHAT-1206-LVP-89.md |
+| 36fc840bbe | docs: report CHAT-1206-LVP-88 (waiting for a decision) [sync-logs] | docs/logs/CHAT-1206-LVP-88.md |
+| 5295d15662 | docs: split work branch preparation by the remote's state first | docs/notes/cloud-sessions.md |
+| 4a1c691d3e | docs: tighten the logs-only rule for preparing a work branch | docs/instruction-template.md・docs/notes/cloud-sessions.md |
+| 7381eb6942 | docs: record LVP-88 survey and changes [sync-logs] | docs/logs/CHAT-1206-LVP-88.md |
+| 036659e3e2 | docs: keep using a work branch whose only unmerged files are logs | docs/decisions/operations.md・docs/instruction-template.md・docs/notes/cloud-sessions.md |
+| eafea99164 | docs: start the LVP-88 log [sync-logs] | docs/logs/CHAT-1206-LVP-88.md |
+| 536a1cb3c9 | docs: report CHAT-1206-LVP-87 (merged, #715 closed) [sync-logs] | docs/logs/CHAT-1206-LVP-87.md |
+
+- `git fetch --prune origin` の後、`git branch -r --no-merged origin/cloudflare`（gh-pages・自分を除く）を三点の diff（`--no-renames --name-only origin/cloudflare...<ブランチ>`）で分けた。docs/logs だけのブランチは6本（LVP-88 の時点と同じ顔ぶれ）。ほかの5本（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top）は docs/logs のほかのファイルが未マージで、片付けの対象外
+- 衝突の見込みは `git merge-tree --write-tree --name-only origin/cloudflare <ブランチ>` で取った。消したコミットは `git log origin/cloudflare --full-history --diff-filter=D -1 -- <ファイル>`
+
+| ブランチ | 先端 | 未マージのコミット | ファイル | cloudflare 側 | 取り込みの見込み |
+|---|---|---|---|---|---|
+| work/1009-swp-526 | 8fdb23d896 | 8fdb23d896 docs: report CHAT-1010-SWP-12 (merged) | docs/logs/CHAT-1010-SWP-12.md | 消された: 60afa2f1e2（作者 Claude、`docs: clean up work logs flagged in the #357 notices`、CHAT-1101-MCK-27 の手での片付け） | modify/delete。消したのが cleanup-logs.yml でない（手で消した）ので、止まる条件に当たる |
+| work/1011-swp-hnd | 364ae47f37 | 364ae47f37 docs: report CHAT-1011-SWP-18 (merged) | docs/logs/CHAT-1011-SWP-18.md | 消された: 60afa2f1e2（同上） | 同上 |
+| work/1011-swp-nav | f949abb055 | f949abb055 docs: report CHAT-1011-SWP-14 (merged) | docs/logs/CHAT-1011-SWP-14.md | 消された: 60afa2f1e2（同上） | 同上 |
+| work/1015-skd-notes | 40b6912455 | d955fd947a docs: start log CHAT-1015-SKD-23・40b6912455 docs: log CHAT-1015-SKD-23 (issue created) | docs/logs/CHAT-1015-SKD-23.md | 一度も入っていない（`--full-history` で履歴0件。マージの無い指示で、ログだけがブランチにある。状態は「完了」） | 衝突なし（ログが新しく入る） |
+| work/1130-prp-wf | 367854e266 | 367854e266 docs: report CHAT-1130-PRP-30 (merged) | docs/logs/CHAT-1130-PRP-30.md | あり（マージの時点の版。状態「作業中」） | 衝突なし（最終ログに上がる） |
+| work/1201-prp-pg | b21f560423 | b21f560423 docs: report CHAT-1201-PRP-33 (merged) | docs/logs/CHAT-1201-PRP-33.md | あり。最終ログの内容が後から入っており、状態の行だけが「完了（マージ済み） / 続き: CHAT-1201-PRP-34」（ブランチは「完了（マージ済み）」） | 同じ行の衝突（content）。cloudflare 側の行がブランチ側の変更を含むので、両立する衝突として cloudflare 側の行で解く見込み |
+
 ## 報告
 
 <!-- guide-links -->
