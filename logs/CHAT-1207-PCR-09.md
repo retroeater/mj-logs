@@ -62,6 +62,49 @@ Chat-Ref: CHAT-1207-PCR-09
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致することを確かめた
+- 同じ Chat-Ref のコミットは無い（`git log --all --grep`）。`PCR` は既存の系列。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
+- #668 は open。他のセッションの着手中コメントは無い（最後は CHAT-1205-PCR-06 のマージの報告）。着手中のコメントを書いた（issuecomment-7466984101）
+- 作業ブランチ: `work/1207-pcr` はリモートにもローカルにも無かったので、`git checkout -b work/1207-pcr origin/cloudflare`（88e5c15c5）で作った
+
+### 手順1: 既定のトークンも数える読み方と、origin/cloudflare で当たる job・段
+
+`scripts/tests/test_push_credentials.py` に次を足した（読み方）:
+
+- 既定でトークンを受け取る action の段も、トークンを受け取る段として数える。対象は `actions/github-script@…` と、`.github/actions/*/action.yml` が `actions/github-script@` を使うローカルの部品（今は `upsert-issue` だけ。読み方が壊れないよう一覧を確かめるテストも足した）。`actions/checkout`・`actions/setup-python` も既定でトークンを受け取るが、依存を入れる前に動く段なので数えない（簡略化として docstring に書いた）
+- 依存を入れる job は `issues: write` を持たない（issue の読み書きは依存を入れない別の job に移すため）
+
+origin/cloudflare のワークフローに当てた結果（2本のテストとも同じ12の job で落ち、一覧に無かったものは無い）:
+
+| ワークフロー:job | 権限 | 既定でトークンを受け取る段 | 一覧 |
+|---|---|---|---|
+| check-image-links.yml:check | contents: read・issues: write | 今の issue の本文を読む（upsert-issue read）・結果をissueに反映（upsert-issue state） | PCR-04 の9つ |
+| check-image-links.yml:saikyo | contents: read・issues: write | 結果をissueに反映（upsert-issue state） | PCR-04 の9つ |
+| check-image-links.yml:sns_book | contents: read・issues: write | 今の issue の本文を読む・結果をissueに反映 | PCR-04 の9つ |
+| check-meibo.yml:meibo | contents: read・issues: write | 結果をissueに反映（upsert-issue state） | PCR-04 の9つ |
+| check-meibo.yml:ampai | contents: read・issues: write | 結果をissueに反映（upsert-issue state） | PCR-04 の9つ |
+| check-saikyo-unregistered.yml:check | contents: read・issues: write | 結果をissueに反映（upsert-issue state） | PCR-04 の9つ |
+| check-wayhome.yml:check | contents: read・issues: write | 前回の知らせを読む（upsert-issue read）・知らせを書く（upsert-issue notice） | PCR-04 の9つ |
+| sync-dojo-calendar.yml:sync | contents: read・issues: write | 結果をissueに知らせる（github-script） | PCR-04 の9つ |
+| sync-yotei.yml:sync | contents: read・issues: write | 予定表の変化をissueに知らせる・カレンダーの作成が止まった所をissueに残す（github-script） | PCR-04 の9つ |
+| regenerate-page.yml:regenerate | contents: write・issues: write | 帰り道の前回の知らせを読む・帰り道の知らせを書く（github-script） | 知らせの5段のうち2段 |
+| update-live-channel.yml:update | contents: write・issues: write | 層2 未登録の名前をissueに知らせる（github-script）・層3 掲載の保留を常設issueに書く（upsert-issue state）・層3 今日の保留をコメントする（upsert-issue comment） | 知らせの5段のうち3段 |
+| fetch-redirect-counts.yml:fetch | contents: write・issues: write | '#568 にコメント'（upsert-issue comment） | PCR-06 で足した #568 へのコメント |
+
+依存を入れない job（`cleanup-logs`・`run-daily` の `xconvert-issue`・`run-monthly` の `closed-issue`・`run-weekly` の `webanalytics`）と、依存を入れても権限が読むだけの job（`check-assets` の `check`）は当たらない。
+
+### 未マージの work/ ブランチとの重なり
+
+`git branch -r --no-merged origin/cloudflare` の7本（work/1207-pcr を除く）で、変えるファイル（上の9本のワークフロー・`upsert-issue`・`run-daily.yml`・`run-weekly.yml`・`run-monthly.yml`・走査のテスト・`docs/notes/github-actions.md`・`docs/decisions/security.md`）を変えているもの:
+
+- `work/1115-rsc-autowrite`: `run-daily.yml` の `saikyo` の `needs` と `sokuho` の権限（`issues: write` を足す）。今回は `run-daily.yml` の呼ぶ側の権限を変えない見込みで、変えても別の箇所。止まらない。ただし、このブランチがマージされると `research-candidates.yml`（依存を入れる）を `issues: write` で呼ぶので、その時点で走査のテストが当たる可能性がある（その指示の側で確かめる）
+- `work/1103-ryo5`: `docs/notes/github-actions.md` の一覧の表の `fetch-x-posts.yml` の行。別の箇所なので止まらない
+- PRP の系列（指示文の例の work/1206-prp-mens・work/1206-prp-hdr）は未マージのブランチの一覧に無い（マージ済みか無い）。未マージの PRP のブランチ（1130-prp-pre・1203-prp-yt・1204-prp-nenpyo・1206-prp-docs3）は `regenerate-page.yml` を変えていない
+
 <!-- guide-links -->
 ---
 

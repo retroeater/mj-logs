@@ -57,6 +57,48 @@ Chat-Ref: CHAT-1207-MCK-51
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾が指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致することを確かめた
+- 同じ Chat-Ref のコミット: `git log --all --grep=CHAT-1207-MCK-51` は0件。`XXX`（MCK）は既存のため重複確認の対象外。0章ゲートは指示文に無い（文書・コメントだけの直し）。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: work/1207-mck はリモートに無かったので origin/cloudflare（f268ac461）から作った
+- 未マージの work/ ブランチで、変えるファイル（docs/notes/redirects.md・docs/notes/cloudflare.md・scripts/fetch_redirect_counts.py・.github/workflows/fetch-redirect-counts.yml・docs/decisions/operations.md・docs/decisions/cloudflare.md）を変えているのは work/1205-top だけ。cloudflare.md は CSP・Web Analytics の節（510・554〜 行あたり）、redirects.md は転送の一覧の表の `/top/` の行で、今回の行・節（API トークンの表・「流入の測り方」の「トークン」）とは別の箇所。止まる条件に当たらない
+
+### 1. #653 と run 47682527571
+
+- #653 は Open。最後のコメントは 2026-12-01 の「作った」（このセッション）で、ほかのセッションの着手中は無い。着手中のコメント: https://github.com/retroeater/mj/issues/653#issuecomment-7467009435
+- #304: 2026-12-02 以降のコメントは MCK-49・MCK-50 の2件だけ。2026-12-07 付けの #653 の仕組みのコメントは無く、ほかのセッションの着手中も無い
+- run 47682527571（[scheduled] 週次の運行、#22、workflow_dispatch・cloudflare、2026-12-06T18:00:25Z）: success
+  - job webanalytics（146186664842）: success。step「訪問数を取得」「#304 にコメント」「実行サマリに表示」とも success
+  - ログ: 「ryoei.pro の直近7日（2026-11-29T18:00:39Z〜2026-12-06T18:00:39Z UTC）の訪問: 3400」、upsert-issue の入力 `dry-run: false`（予約の起動）、「#304 に足すコメントが無い」
+  - 前提の3点（success・訪問数・#304 にコメントしていない）はすべて合う
+
+### 2. 古くなった記述の直し（f0c7492bd）
+
+`git grep -n 'ゾーン ryoei.pro だけ'` と `git grep -n 'CF_ANALYTICS_TOKEN'`（docs/decisions・docs/logs・handover-archive を除く）で洗い出した。前提の4か所のほかに、cloudflare.md の方針の行が `CF_ANALYTICS_TOKEN` を「Account Analytics Read」だけとしていたので同じく直した。`.claude/skills/cloudflare/…/patterns.md` の `NEXT_PUBLIC_CF_ANALYTICS_TOKEN` は skill の例で無関係。github-actions.md・check_web_analytics.py の記述は今の権限と合うので変えていない。
+
+| ファイル・行 | 直す前 | 直した後 |
+|---|---|---|
+| docs/notes/redirects.md 135行「トークン」 | 読み取りだけ（Analytics Read、ゾーン ryoei.pro だけ）。 | 読み取りだけ（ゾーン ryoei.pro の Analytics Read と、アカウントの Account Analytics Read。後者は #653 の Web Analytics の訪問数〈`scripts/check_web_analytics.py`〉を読むために 2026-12-01 に足した）。 |
+| docs/notes/cloudflare.md 693行（API トークンの表 `mj Actions 転送件数の集計（読み取り専用）` の権限・用途の欄） | 権限: 画面の一覧の表示は「Analytics Read」（アカウントかゾーンかは一覧からは分からない）／用途: `fetch-redirect-counts.yml`。単体と `run-monthly.yml` のジョブ `redirects` | 権限: ゾーン ryoei.pro の Analytics Read と、アカウントの Account Analytics Read（後者は 2026-12-01 に足した。#653 の Web Analytics の訪問数を読むため。申告値）。2026-11-20 の画面の一覧の表示は「Analytics Read」だった／用途: 同上に「2026-12-01 から `run-weekly.yml` のジョブ `webanalytics` も」 |
+| docs/notes/cloudflare.md 710行（`wrangler deploy` の方針の行） | `CF_ANALYTICS_TOKEN`〈Account Analytics Read〉 | `CF_ANALYTICS_TOKEN`〈Analytics Read・Account Analytics Read〉 |
+| scripts/fetch_redirect_counts.py 11行（docstring） | トークンは読み取りだけ(Analytics Read、ゾーン ryoei.pro だけ)。Secret 名は CF_ANALYTICS_TOKEN | トークンは読み取りだけ(ゾーン ryoei.pro の Analytics Read。2026-12-01 に #653 のためアカウントの Account Analytics Read も足した)。／Secret 名は CF_ANALYTICS_TOKEN（2行に分けた） |
+| .github/workflows/fetch-redirect-counts.yml 10行（コメント） | # トークンは読み取りだけ(Analytics Read、ゾーン ryoei.pro だけ)の Secret CF_ANALYTICS_TOKEN。 | # トークンは読み取りだけ(ゾーン ryoei.pro の Analytics Read。2026-12-01 に #653 のためアカウントの／# Account Analytics Read も足した)の Secret CF_ANALYTICS_TOKEN。 |
+
+- コードが変わっていないことの確かめ: fetch_redirect_counts.py は docstring を除いた AST が直す前と一致、fetch-redirect-counts.yml は YAML として読んだ内容が直す前と一致（どちらも True）
+- テスト: `python3 -m unittest discover -s scripts/tests` 2691件 OK（workers/ は変えていないので node のテストは対象外）
+- fetch-redirect-counts.yml の扱い: 入力 `dry_run`（既定は真。コミットも issue へのコメントもしない）があるので、前提のとおりコメントの直しを外さずに手動実行した。REST の dispatches で work/1207-mck・`dry_run=true` → run 47716361566（f0c7492bd）success。ログは「[dry-run] #568 にコメントする:」で、work/1207-mck の先頭は f0c7492bd のまま（コミットは足されていない）、#568 の最後のコメントは 2026-11-30 のまま。job のログにある「0件のため #304 にコメントする」などの行は、setup-python の中で回る単体テストの作り物の出力（日付が test の NOW 固定）で、実際の送信ではない
+
+### vars.CF_ZONE_ID の調べ
+
+- 定義: リポジトリの Actions の変数（`vars.CF_ZONE_ID`）。値と有無はこのセッションから読めない（`repos/retroeater/mj/actions/variables` はプロキシが 403）
+- 参照: `.github/workflows/fetch-redirect-counts.yml` 119行（step の env `CF_ZONE_ID: ${{ vars.CF_ZONE_ID }}`）と、それを読む `scripts/fetch_redirect_counts.py`（`ZONE_ENV = "CF_ZONE_ID"`）。run-weekly.yml・check_web_analytics.py は参照しない（アカウントの ID を `GET /accounts` から引く。run-weekly の job で空と見えたのは MCK-45 の調べの一時の job）
+- fetch-redirect-counts の job でも空: 2026-12-01 の月次の運行（run 46468363464、job redirects / fetch 142023678646）のログで `CF_ZONE_ID: ` が空。今回の run 47716361566 でも空
+- 空でも動く理由: `fetch_redirect_counts.py` の main は `CF_ZONE_ID` が空なら `lookup_zone_id`（`GET /zones?name=ryoei.pro`）でゾーンの ID を引く。2026-10-15 の実測（docs/notes/redirects.md「実測」）から、この経路で動いている。上の2つの run とも `settings`（ゾーンの問い合わせ）が通っている
+- 直す要否: 動いており、文書（redirects.md・github-actions.md・ワークフローのコメント）も「無ければスクリプトが名前から引く」と書いているので、今は直す必要は無いと見る。「判断が必要なこと」には「直す必要は無い」と見たことだけを1行で書いた。変数を設定するか、参照と記述を消して名前から引く1本にするかを決めたいときは、チャット側で平野さんに聞く
+
 <!-- guide-links -->
 ---
 
