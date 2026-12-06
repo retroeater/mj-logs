@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-06 11:18 JST
+- 書き出した時刻: 2026-12-06 11:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 11:23 | push | work/1206-prp-table2 | in_progress | #1952（47597953536） |  |
 | 2026-12-06 11:15 | push | work/1206-prp-table2 | success | #1951（47597245784） | 1分16秒 |
 | 2026-12-06 10:34 | push | work/1206-prp-hdr | success | #1950（47593737942） | 1分00秒 |
 | 2026-12-06 10:09 | push | work/1206-prp-table | success | #1949（47591577611） | 0分55秒 |
 | 2026-12-06 10:08 | push | work/1206-prp-table | success | #1948（47591470506） | 0分57秒 |
-| 2026-12-06 10:00 | push | work/1206-prp-table | success | #1947（47590743419） | 1分21秒 |
 
 ## check-build-failure.yml
 
@@ -100,11 +100,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 11:23 | workflow_dispatch | work/1206-prp-table2 | in_progress | #19（47597953960） |  |
 | 2026-12-06 09:23 | workflow_dispatch | work/1206-prp-hdr | success | #18（47587527389） | 2分05秒 |
 | 2026-12-06 09:18 | workflow_dispatch | work/1206-prp-hdr | success | #17（47587010996） | 2分12秒 |
 | 2026-12-06 07:23 | workflow_dispatch | work/1206-prp-sheets | success | #16（47576654786） | 2分06秒 |
 | 2026-11-09 12:09 | workflow_dispatch | work/1109-pyv | success | #15（42554793405） | 2分00秒 |
-| 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #14（42553371209） | 1分16秒 |
 
 ## check-wayhome.yml
 
@@ -224,7 +224,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-06 11:15 | workflow_dispatch | work/1206-prp-table2 | in_progress | #1164（47597246521） |  |
+| 2026-12-06 11:15 | workflow_dispatch | work/1206-prp-table2 | success | #1164（47597246521） | 7分09秒 |
 | 2026-12-06 10:09 | push | cloudflare | success | #1163（47591597211） | 3分15秒 |
 | 2026-12-06 10:00 | workflow_dispatch | work/1206-prp-table | success | #1162（47590752004） | 7分00秒 |
 | 2026-12-06 09:42 | push | cloudflare | success | #1161（47589177554） | 3分01秒 |
