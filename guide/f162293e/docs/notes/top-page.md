@@ -12,7 +12,7 @@
 | データ | `top/birthdays.json`（お気に入りの予定が読む在籍者の誕生日 `[[slug, 名前, "MM-DD", X の画像]]`。年は書かない。画像は誕生日の面と同じ `pro/search.json` の写真。生成が毎回書く。公開は 2026-11-04 の決定）、`pro/plans.json`（pro/ の生成物。PRP 系列の担当） |
 | CSS | `assets/top.css`（誕生日の日付と写真・新着の番組の行の折り返し・お気に入りの予定の今日の行と名前のチップ）。ほかは houou/・pro/ の部品（`.mj-houou-card`・`.mj-pro-plans`・`.mj-pro-heading`）と、`style.css` の「質問欄の部品」の「もっと見る」の形（`.mj-houou-ask-more`）をそのまま使う |
 | 配信 | `_redirects` の `/top` → `/top/`（301）・`/top/` → `/top/index.html`（200）、`check-assets.yml` の `allowed()` の `top` |
-| ナビ | `navbar.js` の白地のナビの対象に `/top/`（`newNavCurrent = 'トップ'`。どの項目にも当たらないので印は付かない）。新しい形のページの共通ナビ（細い帯・≡ のメニュー・AI 検索のアイコンで帯の下に開く質問欄）は docs/notes/design.md「共通ナビ（新しい形）」 |
+| ナビ | `navbar.js` の白地のナビの対象に `/top/`（`newNavCurrent = 'トップ'`。どの項目にも当たらないので印は付かない。本文が `.mj-race` の列なので `<body>` に `mj-nav-race` が付き、PC 幅で帯の中身が列の端にそろう、TOP-30）。新しい形のページの共通ナビ（細い帯・≡ のメニュー・AI 検索のアイコンで帯の下に開く質問欄）は docs/notes/design.md「共通ナビ（新しい形）」 |
 | 毎朝 | `update-live-channel.yml` の `regenerate` ジョブの `target_page` に `top_page`（pro/ の後） |
 | 検査 | `scripts/tests/test_top_page.py` |
 

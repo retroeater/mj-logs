@@ -141,6 +141,18 @@ Workers Builds のプレビュー（生成物のコミット 8050ba86dc の版�
 - 「高さの違い/比べた行」は、年をまたがず札も無い行の高さを直す前の本番（同じ時刻に測った）と比べた数。日付の文字の幅が変わっても行の高さは変わらない
 - 年をまたがない日付で2行に折れた行は 0。375px のタイトル戦のページで年をまたぐ期の行のうち1行は1行に入り、1行のまま
 - 直す前の本番（選んだ4ページ）: 年またぎの行は無く（「〜更新」の1つの日付のため）、札の行は live/jwrc-r/8.html の4行・live/ourai/12.html の3行で札が行頭で左に 4px ずれていた（直した後は 0）
+### サブエージェントのレビュー（1回目、要修正なし）
+
+新しい文脈の general-purpose に、指示文の目的・決定・前提・止まる条件、`git diff origin/cloudflare...HEAD -- scripts/ docs/notes/ style.css`、生成物の代表（live/ourai/index.html・live/jwrc-r/8.html）、CLAUDE.md「コード規約」を渡した。レビュー側でもテストの全件（2661 OK）を流し、生成物の変更行がすべて `mj-live-n-sub` の行で live/index.html が変わらないことを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| `build_title()` の `min(p.date)`〜`max(p.updated)`、1日だけ・同じ年・年をまたぐ期、最初の動画が先頭のページに無い期、`span` を外した呼び出し | 問題なし |
+| `date_span_label()` の docstring（generate_live_pages.py 647 行）の使う場所に、期のページの行・タイトル戦の期の行が無い | 見送り（実装に影響しない書き方の提案。docs/notes/self-review.md「収束」のとおり直さず #714 のコメントに移す） |
+| style.css 2832 行の `.mj-date-part` のコメントも「live/ のトップの行・pro/ の放送対局の行」のまま | 見送り（同上。この指示は style.css を変えない） |
+| テストの `build_row_html()` の見本の文字（test_live_pages.py 77・79・539 行）が「2026年5月23日更新」のまま | 見送り（同上。行の部品の検査で、渡す文字は何でもよい） |
+| `test_top_row_and_card_span` の行の部分が `test_span_and_no_count` とほぼ同じ検査になった | 意図どおり（害は無い。「他の対局」のカードの検査は別に残る） |
+
 - スクリーンショット（360px、本番と比べた）: live/ourai/ は「2026年12月5日更新」→「2026年8月20日〜12月5日」など、行の高さ・並びは同じ。live/ourai/8.html は年をまたぐ行が「2024年10月4日〜／2025年1月2日」の2行。live/jwrc-r/8.html は「2026年12月3日更新」→「2026年12月3日」、札は次の行で左のずれが無くなった
 
 ## 報告
@@ -159,12 +171,12 @@ Workers Builds のプレビュー（生成物のコミット 8050ba86dc の版�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 27d83bc2）: https://github.com/retroeater/mj-logs/tree/main/guide/27d83bc2
+ガイド文書（この版を写した時点の最新、mj f162293e）: https://github.com/retroeater/mj-logs/tree/main/guide/f162293e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
