@@ -103,15 +103,75 @@ POST `/api/ask/weekly` に合わない Bearer（合言葉ではない固定の�
 
 - CHAT-1206-PCR-07 の #619 へのコメント（issuecomment-7451054458、マージの報告）を英語で書いていた。ほかのコメントと同じ日本語に書き直す（内容は変えない。下の「#619 へのコメント」）
 
+### マージ
+
+- push の直前に再 fetch したところ、origin/cloudflare は 8c3ad52f5 に進んでいた（CHAT-1206-LVP-85 の生成ページなど1179ファイル）。作業ブランチに取り込んだ。衝突は無く、取り込んだ変更は `workers/ask`・`docs/notes/ask-worker.md`・`docs/decisions/security.md` に触れていない
+- 取り込み後のテスト: Python OK、node ask 263・pros-redirect 7・scheduler 47 件すべて通過。`git diff origin/cloudflare HEAD --stat` は `workers/ask`（src・test）・`docs/notes/ask-worker.md`・`docs/decisions/security.md`・このログだけ（7ファイル）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1206-pcr:cloudflare` を実行した（`8c3ad52f5..65262578b`）
+
+### マージ後の確かめ（条件5）
+
+- check-runs（65262578b）: `Workers Builds: mj-ask` が success（2026-12-06T04:31:48Z 完了、production のビルド、Build ID b9e98535-bc7a-4f72-84f3-c2b8e6c9bb37）。`Workers Builds: mj` も success
+- 本番（UA `mj-internal (CHAT-1206-PCR-08)`。回数の制限の対象〈`/api/ask` の POST〉は送っていない）: 下の「## 報告」の表。401 に nosniff が付き、ほかの応答は PCR-07 の確かめと同じだった。200（週次の要約）は合言葉が要るので本番では確かめず、テストで代えた（決定のとおり）
+- 確かめたのは本番の応答のヘッダまで（この変更は画面に出ない）
+
+### #619 へのコメント
+
+- 直したこと・マージの SHA・本番の確かめを書いた（issuecomment-7451585604）
+- CHAT-1206-PCR-07 のコメント（issuecomment-7451054458）を日本語に書き直した（内容は同じ。末尾に書き直した旨を1行足した）
+- issue の本文・状態（open）・ラベル（分野: セキュリティ）は変えていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1206-pcr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-PCR-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-pcr
+- 確認用URL: なし（Worker の応答のヘッダだけの変更。本番で確かめた。`## 経過`「マージ後の確かめ」）
+- マージ: 済（8c3ad52f5..65262578b、マージの SHA 65262578b）
+- issue: #619（2 の続きを直した。1・3 が残るので open のまま。コメントを書いた）
+- 判断が必要なこと: なし
+- 未確認の項目: 本番の週次の要約の 200 の nosniff（合言葉が要るので、決定のとおり本番では確かめずテストで代えた）
+- エラー: なし
+
+直す前後のヘッダ（`workers/ask/src/weekly.mjs` の `weeklyRequest`）:
+
+| 応答 | 状態 | 直す前 | 直した後 |
+|---|---|---|---|
+| Bearer が合わない | 401 | `content-type: text/plain;charset=UTF-8` | 同じ＋`x-content-type-options: nosniff`（本文 `Unauthorized` は変えない） |
+| 週次の要約 | 200 | `cache-control: no-store`・`content-type: application/json` | 同じ＋`x-content-type-options: nosniff`（本文は変えない） |
+
+本番の確かめ:
+
+| 時点 | 要求 | 状態 | ヘッダ |
+|---|---|---|---|
+| マージ前 | POST `/api/ask/weekly`（合わない Bearer） | 401 | `content-type: text/plain;charset=UTF-8`、nosniff 無し |
+| マージ後 | POST `/api/ask/weekly`（合わない Bearer） | 401 | `content-type: text/plain;charset=UTF-8`・`x-content-type-options: nosniff`。本文 `Unauthorized` |
+| マージ後 | GET `/api/ask/weekly` | 405 | `allow: POST`・nosniff（変わらず） |
+| マージ後 | GET `/api/x` | 404 | `content-type: text/plain;charset=UTF-8`・nosniff（変わらず） |
+| マージ後 | GET `/api/ask` | 405 | `allow: POST`・nosniff（変わらず） |
+| マージ後 | GET `/api/ask/status` | 200 | `content-type: application/json; charset=utf-8`・`cache-control: no-store`・nosniff（変わらず） |
+
+マージの条件:
+
+| 条件 | 成否 | 根拠 |
+|---|---|---|
+| 1. テストが全部通り、401・200 の nosniff のテストを足す | 満たす | Python 2662 件 OK、node ask 263・pros-redirect 7・scheduler 47 件通過。`weekly.test.mjs`・`route.test.mjs` の 401・200 の確かめを nosniff 付きにした |
+| 2. 足したテストが直す前のコードで落ちる | 満たす | origin/cloudflare の写しで今回の3件がヘッダの違いだけで落ちる（ほかの3件の失敗は写しに無いファイルの ENOENT） |
+| 3. 差分が `workers/ask` と説明の docs とこのログだけ | 満たす | `git diff origin/cloudflare HEAD --stat` の7ファイル |
+| 4. それ以外の応答（404・405 を含む）が変わらないことをテストで示す | 満たす | PCR-07 の確かめ（404・405・403、`ask()` の 200・400・403・429・503 のヘッダ全体と本文）を変えずに通る |
+| 5. `mj-ask` の check-run が success で、本番の 401 に nosniff | 満たす | production のビルドが success、上の表のとおり |
+| 6. レビューの指摘が残っていない | 満たす | 1回、要修正なし。軽微な点1件も直した |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8c3ad52f）: https://github.com/retroeater/mj-logs/tree/main/guide/8c3ad52f
+ガイド文書（この版を写した時点の最新、mj 65262578）: https://github.com/retroeater/mj-logs/tree/main/guide/65262578
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8c3ad52f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8c3ad52f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8c3ad52f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8c3ad52f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8c3ad52f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8c3ad52f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
