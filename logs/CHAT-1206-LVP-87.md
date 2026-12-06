@@ -91,6 +91,25 @@ CHAT-1206-LVP-85 の最後のレビューの提案で起票した #715 の2点�
 | (e) テストの全件 | Python 2665 OK、node pass 65・fail 0（生成物は作り直していない）。通る |
 | (f) 生成物の差分 | 生成スクリプト・テンプレートを変えていないので生成物の差分は無い（作業ブランチの差分は assets/live.js・scripts/tests/ と docs/logs だけ）。通る |
 
+### レビュー（docs/notes/self-review.md）
+
+1回目（新しい文脈のサブエージェント。対象 c7724a89c3..5a3caf7c3d。観点: show() の候補0件で文を合わせないことで出るべき文が残らないか・0件の文の出る条件と候補の動き・テストの仮の DOM とタイマー・正規表現・コード規約）。要修正は0。直す前と後の live.js で11の場面（blur・Escape・消すボタン・初期表示・索引が遅い〈300ms〉・索引が読めない、など）を流し、最後の状態はすべて同じ。
+
+| # | 指摘 | 扱い |
+|---|---|---|
+| 1 | hideBox() のコメントが show() の候補0件の例外を書いていない。索引が遅く render() が先に済んだときの説明が無い | e7cddd5c38 でコメントを直した |
+| 2 | テストが「候補の出ていた語を候補も行も無い語に変える」と消すボタンの経路を通っていない | e7cddd5c38 で2件足した（6・7番目） |
+| 3 | 直す前のコードで落ちる内訳は1〜4番目（3番目は共通の typed() の検査で落ちる） | ログの書き方は「1・2・3・4 が落ちた」で合っている。各テスト自身の検査で落ちるのは2・4（上に記載） |
+| 4 | TAG は引用符なしの src・絶対 URL・大文字・`#` 付きを拾わない（今の HTML に該当なし） | 直さない（全 HTML で拾えないタグ0件） |
+
+2回目（対象 5a3caf7c3d..e7cddd5c38 と全体）。要修正は0。テストを5回続けて流してすべて通った。消すボタンの2つの処理の順を逆にすると7番目が、show() の候補0件に syncCount() を戻すと4番目が落ちる（見張りとして効く）。
+
+| # | 指摘 | 扱い |
+|---|---|---|
+| 1 | 足した6・7番目は、操作の部分の検査は直す前のコードでも通るが、前提の typed() は直す前は落ちる | 記録の書き方の指摘。ここに書いた |
+
+- e7cddd5c38（コメントとテストだけ）のプレビューでも (a)(b)(c) を流し直し、結果は 5a3caf7c3d のときと完全に同じ。docs のコミット 739ab93e78 で docs/notes/live-page-design.md（1回まで書き換える規則とテストの場所）と docs/decisions/live.md（LVP-87 の決定）を直した
+
 ## 報告
 
 - 状態: 対応中
@@ -107,12 +126,12 @@ CHAT-1206-LVP-85 の最後のレビューの提案で起票した #715 の2点�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 26c68673）: https://github.com/retroeater/mj-logs/tree/main/guide/26c68673
+ガイド文書（この版を写した時点の最新、mj 3f5422e9）: https://github.com/retroeater/mj-logs/tree/main/guide/3f5422e9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/26c68673/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/26c68673/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/26c68673/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/26c68673/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/26c68673/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/26c68673/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
