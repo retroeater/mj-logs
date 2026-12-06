@@ -61,6 +61,73 @@ Chat-Ref: CHAT-1206-WKP-38
 
 ## 経過
 
+### 0. 着手前
+
+- 0章: 「指示」欄の末尾はこの指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref: `git log --all --grep='CHAT-1206-WKP-38'` 0件。WKP は既存の系列（最初の指示ではない）
+- 作業ブランチ: ローカル・リモートとも work/1206-wkp 無し → `git checkout -b work/1206-wkp origin/cloudflare`（b98b7ee44）。最初の fetch は `git fetch -q origin` で、cloud-sessions.md の `git fetch --prune origin` でなかった（後で `git fetch -q --prune origin` を流した。結果に影響なし）。`--unshallow` は完全な履歴のため不要
+- #716: open。本文（LVP-91）とコメント（LVP-93）を読んだ。他セッションの着手中コメント無し。着手中コメント https://github.com/retroeater/mj/issues/716#issuecomment-7458759395
+- 同じ論点の issue（search/issues で「追いの push」「docs/logs だけ」「押し忘れ」「fetch --prune」「マージしない指示」、open・closed とも）: #716 のほかに同じ論点の open は無し。ほかに出たのは #357（通知の常設 issue。この指示の通知先）、#422・#493（語が当たっただけで別の論点）と closed のもの
+- CLAUDE.md・handover.md のサイズ: CLAUDE.md 23718（警告域 25600）、handover.md 23913（同 25600）、instruction-template.md 12199（警告域 12288。足さない方向で直す）
+
+### 1. 調べ
+
+未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`、14:09 UTC 頃）と、手順2で変えるファイル（CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・scripts/cleanup_logs.py とテスト・cleanup-logs.yml・test_git_guard.py・docs/decisions/operations.md）との重なり（三点の diff）:
+
+| ブランチ | 重なるファイル | 扱い |
+|---|---|---|
+| work/1103-ryo5 | docs/notes/github-actions.md（36行目の行） | 別の箇所（この指示は30行目の cleanup-logs.yml の行）。止まらない |
+| work/1115-rsc-autowrite | なし | |
+| work/1130-prp-pre | なし（docs/decisions/pros.md とログ。docs/logs だけではない） | |
+| work/1203-prp-yt | なし | |
+| work/1204-prp-nenpyo | docs/notes/pro-pages.md | 変えない |
+| work/1205-top | docs/handover.md ほか docs/notes の9件 | この指示は handover.md と、その9件を変えない |
+| work/1206-prp-docs | なし（このときは docs/logs だけ。後でマージ済み） | |
+| work/1206-top | なし（このときすでに assets/top_ask.js 等のコードあり。後でマージ済み） | |
+
+前提の置き場所は実物どおり（CLAUDE.md 123行の追いの push の行、branch-operations.md 45行「docs/logs だけが未マージのブランチ」・97行「マージするとき」〈追いの push は108行〉・「#357 の通知」〈201行あたり〉、cloud-sessions.md「作業ブランチの用意」、instruction-template.md）。cleanup-logs.yml の checkout は `fetch-depth: 0`・`ref: github.ref` で、全ブランチの refs（refs/remotes/origin/*）を取る（手動実行のログで `* [new branch] work/… -> origin/work/…` を確かめた）。
+
+`git grep -n -E '追いの ?push|docs/logs だけ' -- CLAUDE.md docs/handover.md docs/notes/ docs/instruction-template.md`（着手時、全5件。handover.md・instruction-template.md は0件）:
+
+| ファイル:行 | 中身 | 処理 |
+|---|---|---|
+| CLAUDE.md:123 | ログは…マージの結果を書いた最終ログも docs/logs のみの追いのpushで入れる | 拡張: マージしない指示も差が docs/logs だけなら状態に関わらず同じ手順で入れる（決定2） |
+| CLAUDE.md:135-136 | issue の起票・ページを作る指示の確認から docs/logs だけが未マージのものを除く | そのまま（保険の判定。決定と矛盾しない） |
+| branch-operations.md:43 | 0章ゲートの例外は「docs/logs だけが未マージのブランチ」 | そのまま |
+| branch-operations.md:45-47 | 「docs/logs だけが未マージのブランチ」節 | 拡張: マージしない指示のログも対象に、#357 の通知の④への参照、写し元を「ブランチ:」の行に（決定4③）、取り込みの手順（決定1） |
+| branch-operations.md:108-114 | 追いの push の項 | 置き換え: 承認の行の無いドキュメントのみのマージも決定はマージ前（4②）、送る分の確かめのコマンド（4の残り）、祖先の確かめがまた偽でもやり直しは1回（4①）。続けて「マージしない指示のログ」の項を足した（決定2） |
+| cloud-sessions.md:54 | 最終ログを追いの push しなかったときにこの状態になる | 拡張: マージしない指示のログを入れなかったときも |
+
+grep に当たらないが同じ規則に触れる記述も直した:
+
+- CLAUDE.md「ブランチ運用」75行・branch-operations.md 101行・instruction-template.md 59行「ドキュメントのみの変更は完了報告のうえマージしてよい」→「完了したら承認の行が無くてもマージしてよい（最終報告は追いの push の後）」（4の残りの1点目）
+- CLAUDE.md「作業ログ」の決定の項「マージする指示ではマージより前のコミットに入れる」→「マージする指示〈承認の行が無いドキュメントのみの変更を含む〉では」（4②）
+- instruction-template.md 30行・chat-side-operations.md 103行の「マージ:」の行の値「ドキュメントのみ（ログ）なので完了報告のうえ cloudflare へ入れてよい」から「完了報告のうえ」を外し、chat-side の理由「判断待ちだとマージだけの指示が後で要る」を「判断待ちでもログは cloudflare へ入る」に（決定2で古くなった）。chat-side-operations.md は 22222→22192 bytes、instruction-template.md は 12199→12172 bytes
+- github-actions.md 30行の cleanup-logs.yml の行に、#357 へ docs/logs だけが未マージのブランチも通知することを足した
+
+### 2. 実装（6b40b260c コード、347e7ca08 文書・決定）
+
+- scripts/cleanup_logs.py: `logs_only_branches()`（`git for-each-ref --no-merged origin/cloudflare refs/remotes/origin/work/` の各ブランチで `git diff --no-renames --name-only origin/cloudflare...<ブランチ>` のファイルがすべて `docs/logs/` の下のもの。git が失敗したら None）と `branches_comment()` を足し、`issue_comment()` を「条件外のログの節（今までの本文、`logs_comment()` に名前を移した）」と「④ docs/logs だけが未マージのブランチ」の節をつなぐ形にした。ログの節が空の週でも④があればコメントする。標準出力と JSON（`logs_only_branches`）にも出す
+  - 列挙の形: 今の通知の①〜③と同じ「件数の太字の行＋表」で、③の後に④として置いた。表は ブランチ・先端のコミット（日付）・未マージのログ（`CHAT-*.md`、ほかのファイルは「（ほかに N件）」）。日数は見ない（押し忘れは最初の週に知らせる）
+  - 判定は cloud-sessions.md「作業ブランチの用意」の三点の diff と同じ。差が0件のブランチ（取り込みのコミットで木が cloudflare と同じになった未マージのブランチ）も「すべて docs/logs の下」として出す
+  - 範囲は `origin/work/` だけ（claude/… と gh-pages は見ない）
+- scripts/tests/test_cleanup_logs.py: LogsOnlyBranchesTest 5件（docs/logs だけ・docs/decisions 混じり・コード混じり・差0件の判定、git の失敗で None、ログの節が無くても④を出す、①の後に④、ブランチが無い・None なら足さない）。cloudflare の版の cleanup_logs.py に当てると 4件が失敗・エラーになる（ERROR 3・FAIL 1）
+- scripts/tests/test_git_guard.py: `test_fetch_prune_passes`（`git fetch --prune origin`・`-p`・`origin --prune`・`-q --prune`）。hook に fetch の --prune を止める行を足した写しに当てると4件とも FAIL になる（写しのパスのせいで settings のテスト1件が ERROR）
+- テスト: `python3 -m unittest discover -s scripts/tests` OK、node の共通の部品 67件・Worker 317件 pass（cloudflare の取り込みで件数が増えた）
+- 決定を docs/decisions/operations.md の末尾（LVP-93 の後）に「2026-12-06（CHAT-1206-WKP-38）」で記録した（LVP から WKP へ渡した決定を含む）
+
+解釈が要ったところ（決定に書かれていない細部。Code の判断）:
+
+- マージしない指示のログに、完了時に足す docs/decisions の追記が加わるとき: 一緒に入れてよいとした（instruction-template.md「『docs/logs のみ』と範囲を書くときは docs/decisions/ も含めて書く」の慣行に合わせた）。#357 の④の検知は cloud-sessions.md の判定どおり docs/logs だけで、docs/decisions を含むブランチは出さない
+- コードごと取り下げる指示でログだけを入れる手順: origin/cloudflare から作った別の作業ブランチ `work/<識別子>-log` に `git show` で写して入れる形にした（元の作業ブランチはコードを含むので、そこからは入れられない。Code はブランチを消さないので、削除の可否は報告で伺う）
+
+### 3. 確かめ
+
+- 作業ブランチ（a3b30b6cb、ログだけを push した直後）の手元で `python3 scripts/cleanup_logs.py --dry-run --issue-dir …` を流したとき、列挙に `work/1206-wkp  2026-12-06T14:09:35+00:00  CHAT-1206-WKP-38.md  ほかのファイル: 0件` が出た（そのときの docs/logs だけが未マージのブランチはこの1本。work/1206-top はすでにコードの差があり、work/1206-prp-docs は出なかった〈fetch の前〉）
+- 347e7ca08 の後の手元の dry-run: 「docs/logs だけが未マージのブランチ: 0件」。このとき未マージは work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1206-wkp で、どれも docs/logs のほかの差がある（work/1206-top・1206-prp-docs はマージ済み）
+- cleanup-logs.yml の手動実行（dry_run、work/1206-wkp 347e7ca08。yml は変えていないが、作業ブランチの refs が取れるかを確かめるため）: https://github.com/retroeater/mj/actions/runs/47659868635 success。checkout が `work/… -> origin/work/…` を取り、「docs/logs だけが未マージのブランチ: 0件」（確かめられない、の行ではない）。#357 へのコメントは dry-run で、本文は①の4件だけ
+
 ## 報告
 
 - 状態: 対応中
@@ -77,12 +144,12 @@ Chat-Ref: CHAT-1206-WKP-38
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f9afa044）: https://github.com/retroeater/mj-logs/tree/main/guide/f9afa044
+ガイド文書（この版を写した時点の最新、mj 3b3b33d8）: https://github.com/retroeater/mj-logs/tree/main/guide/3b3b33d8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f9afa044/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f9afa044/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f9afa044/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f9afa044/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f9afa044/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f9afa044/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f9afa044.md
