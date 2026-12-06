@@ -64,6 +64,30 @@ TOP 系列（#101）で、共通ナビの帯の中身と ≡ のメニューを�
 - 同じ Chat-Ref のコミットなし。`RYO` は既存の識別子。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている。「マージ: 承認済み（チャットで）」がある
 - 0: 「指示」欄の末尾はこの指示文の最後の行と一致
 - `work/1206-ryo` はローカル・リモートとも無かったので `git checkout -b work/1206-ryo origin/cloudflare`（c0bd428191）
+- #656・#657・#101 とも open。#657・#656 に他セッションの着手中コメントは無い。#101 の最後の着手中（CHAT-1206-TOP-35、00:06 UTC）は 00:17 UTC のマージの報告で済んでいる。#657 に着手中コメントを書いた
+- 未マージの work/ ブランチで `assets/ryoei/world.css` を変えているものは無い
+
+### 前提の実物（手順1）
+
+- `assets/ryoei/world.css`: `.ryoei { max-width: 560px; margin: 0 auto; padding: 0 16px 64px; }`、色の変数は `:root:has(.ryoei)`。前提どおり
+- `style.css`: 帯 `.navbar.mj-nav-band` は `--mj-nav-band-side: max(0px, (100% - var(--mj-page-w, 100%)) / 2)` を左右の padding（左 16px・右 4px に足す）に使う。≡ のシート `.mj-houou-sheet` は `max-width: min(560px, var(--mj-page-w, 100%))`。`--mj-page-w` を読むのはこの2か所だけ。前提どおり
+- ほかのページ: 最強戦は `body:is(.mj-saikyo-n-page, …) { --mj-saikyo-max-w: 400px; --mj-page-w: var(--mj-saikyo-max-w); }`、順位変動は `:root { --mj-race-w: 400px }`・`body.mj-nav-race { --mj-page-w: var(--mj-race-w) }`。どちらも列の幅は左右の余白 16px を含む外の幅（`.mj-race` の箱が 400px で、中の字は 16px 内側）。前提どおり
+- 順位変動（`houou/ranking/total-per-term/`、1366px）の実測: 列 483〜883、見出しの左 499 ＝ ロゴの左 499。≡ のボタンの右 879（列の外の端 −4）、≡ の絵の箱の右 869（列の中の端 867 ＋2）。画面の字の右端（帯の中の明るい画素）は 865 で、列の中の端 867 の 1px 内側
+
+### 直し（手順2）
+
+- 作り方（33310d5538）: `:root:has(.ryoei)` に `--ryoei-col-w: 560px`（左右の余白 16px を含む列の幅）と `--mj-page-w: var(--ryoei-col-w)` を置き、`.ryoei` の `max-width` を `var(--ryoei-col-w)` にした。560px は1か所。帯は `.ryoei` の外（body の中）にあるので、`:root` に置いた変数が帯にも ≡ のシートにも届く。
+  列の幅に左右の余白を含めるのは順位変動・最強戦と同じ考え方（どれも外の幅で、帯の左の余白 16px が列の中の字の左端に当たる）
+- 確かめ（このブランチを手元で配信、Playwright の Chromium、外部の画像は読まない）:
+  - 1366px: 列 403〜963、見出しの左 419 ＝ 帯のロゴの左 419（0px）。≡ のメニューは 403〜963 の 560px で開く。≡ の絵の箱の右 949、帯の字の右端（明るい画素）945 で、列の中の端 947 の 1px 内側（順位変動と同じ）
+  - 1920px: 列 680〜1240、見出しの左 696 ＝ ロゴの左 696。≡ のメニューは 680〜1240。帯の字の右端 1222、列の中の端 1224 の 1px 内側（順位変動の 1920px も同じ 1px）
+  - 直す前の r/ は帯の中身が画面の端（ロゴ 16、≡ の右 1362）だった。≡ のメニューは直す前も 560px で開いていた（`min(560px, 100%)`）ので、メニューの位置は変わらない
+  - 360px: 直す前と後のページと、≡ のメニューを開いた画面が画素で同じ（差なし）
+  - 空間の前面（1366px で「入る」→ 右上のボタン・場所のメニュー・動画の前面と ✕ の箱）: 直す前と後で同じ箱（`--mj-page-w` は空間の前面では読まれない）
+  - コンソールに CSP の違反・エラーなし
+  - 直す前と後の画面: `docs/logs/CHAT-1206-RYO-16/before-after-1366-page.png`・`before-after-1366-menu.png`・`before-after-360-page.png`・`before-after-360-menu.png`（上・左が直す前）
+- `python3 -m unittest discover -s scripts/tests` OK、`python3 scripts/check_asset_limits.py` OK
+- 差分は `assets/ryoei/world.css` の4行（と docs・ログ）だけ。`style.css`・`assets/nav.js`・`navbar.js` は変えていない
 
 <!-- guide-links -->
 ---
