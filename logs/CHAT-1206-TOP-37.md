@@ -60,19 +60,62 @@ TOP-36（AI 検索の答えの選手のカードの写真の丸を、行の 40px
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし
+- Chat-Ref の重複なし。work/1206-top はリモートにあり未マージ（3419f82d2）
+- TOP-36 のログの `## 報告` の状態は「判断待ち」だった。末尾に ` / 続き: CHAT-1206-TOP-37` を足した
+- #101: 他セッションの着手中なし（直近は TOP-36 の解除）。着手中を書いた
+
+### 1. 最初の取り込みとマージの条件
+
+- origin/cloudflare b98b7ee44 を取り込んだ（ef0f46c4c、衝突なし）。入ってきたのは LVP-94 のログ（`docs/logs/CHAT-1206-LVP-94.md`）だけ
+- 未マージの work/ ブランチ（work/1205-top・work/1206-top を除く）で `assets/top_ask.js`・`style.css`・`scripts/tests/test_player_parts.py` を変えるもの: work/1204-prp-nenpyo の `style.css`（年表の規則。`.mj-saikyo-n-avatar` の行は無い）だけ。止まる条件に当たらない
+- (1) テスト OK（2684件）
+- (2) `git diff --name-only origin/cloudflare...HEAD`: `assets/top_ask.js`・`scripts/tests/test_player_parts.py`・`docs/decisions/top.md`・TOP-36 のログと画面・このログ
+- (3) 起動前に実行中・待ちの実行が無いことを確かめた。run 47658876727（ef0f46c4c、dry_run・all・compare_ref＝b98b7ee44）: 成功、「compare: 差分なし」。楽天の書影の差なし、除いたファイルなし
+
+### 2. マージ
+
+| 回 | 取り込んだ範囲 | 変更ファイル | (3) |
+|---|---|---|---|
+| 最初 | 13391c1ce..b98b7ee44 | `docs/logs/CHAT-1206-LVP-94.md` | やり直した（差分なし） |
+| 取り込み直し1 | b98b7ee44..f9afa0444（PRP-113） | `docs/decisions/`・`docs/logs/`・`docs/new-site-design.md`・`docs/notes/`（docs のみ） | 省いた（生成スクリプト・`assets/`・`style.css` に触れない） |
+
+- 1回目の push 直前の再 fetch で origin/cloudflare が f9afa0444 へ進んでいた。取り込んだ（a663bf39a、衝突なし）後に (1) OK、(2) 上と同じ
+- 再 fetch で `merge-base --is-ancestor` が真。`git push origin work/1206-top:cloudflare` で f9afa0444..a663bf39a
+
+### 3. 本番での確かめ
+
+- a663bf39a の check-runs: Workers Builds: mj 成功
+- `https://ryoei.pro/assets/top_ask.js?v=<未使用の値>`（UA に mj-internal）: マージから約1分で `mj-saikyo-n-avatar` が2か所、`mj-houou-suggest-photo` は0か所。AI 検索への問い合わせはしていない
+- docs/notes/design.md の「選手の部品」の行は AIC-71（7e1998cd0）が書いてあるが、「TOP の直しまでは 32px」「AI 検索のカードは TOP の直しで足す」の括弧書きがこのマージで古くなった。指示のとおり直さず、#101 のコメントに書いた
+- 決定を `docs/decisions/top.md` に足した。#101 にマージと確かめを書き、着手中を解除した
+
 ## 報告
 
-（作業中）
+- 状態: 完了
+- ブランチ: work/1206-top
+- ログ: https://github.com/retroeater/mj/blob/work/1206-top/docs/logs/CHAT-1206-TOP-37.md
+- 比較URL: https://github.com/retroeater/mj/compare/f9afa0444...a663bf39a
+- 確認用URL: https://ryoei.pro/houou/（AI 検索で選手の答えを出すと、カードの写真の丸が 40px）
+- マージ: 済（a663bf39a。条件 (1)〜(3) は最初の取り込みの後に満たし、取り込み直しは1回〈docs のみなので (3) は省いた〉）
+- issue: #101
+- 判断が必要なこと:
+  - docs/notes/design.md の「選手の部品」の行の「TOP の直しまでは 32px」「AI 検索のカードは TOP の直しで足す」の括弧書きが古くなった（AIC 系列で消す想定）
+- 未確認の項目:
+  - 実機のブラウザでの見え方（本番の `assets/top_ask.js` の中身まで。AI 検索には問い合わせていない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 13391c1c）: https://github.com/retroeater/mj-logs/tree/main/guide/13391c1c
+ガイド文書（この版を写した時点の最新、mj 3b3b33d8）: https://github.com/retroeater/mj-logs/tree/main/guide/3b3b33d8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/13391c1c/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d6dfc544.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f9afa044.md
