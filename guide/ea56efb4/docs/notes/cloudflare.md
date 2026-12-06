@@ -554,10 +554,12 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 （遅行の指標なので「出ていない」を付ける根拠にしない）。もとの #113（2026-09-11）の「付けない」は、`?name=` で選手を選ぶページの
 検索流入を正規化で失わないための判断で、新しい基準の「付けない」側に引き継いでいる。
 
-- **付けないページ:** トップ階層（`jpml_pros.html` など。`?name=` などの着地がある。`jpml_pros.html` は pro/ の公開で Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#641・`docs/notes/pros-redirect-worker.md`）・各大会と saikyo/ の
+- **付けないページ:** 各大会と saikyo/ の
   個人成績 `players/`（`?name=` で選手を選ぶ。#638。選手個別ページ pro/〈#219〉と `?name=` からの 301 ができるまでの暫定）・
   `saikyo/vs/`（`?name=A,B` で選手の組を選ぶ）・`title/` の入口（旧 `jpml_titles.html?name=` が 301 で着き、選手の検索結果になる。
-  #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）
+  #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）。
+  旧 `jpml_pros.html` はトップ階層で `?name=` の着地があったため付けなかった（2026-12-05 に退役し、Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#645・`docs/notes/pros-redirect-worker.md`）
+- **基準では付ける側だが今は canonical を持たないページ:** トップ階層の `resource_dictionary.html`・`resource_efficiency.html`・`rh_results.html`・`rh_results_detail.html`（ページの JS〈`resource_dictionary.js`・`table.js`・`navbar.js`〉もページの中もクエリを読まない。2026-12-06 に確かめた、#560）
 - **付けているページ（2026-11-01 の生成の後で 2,763件: title/ 383・saikyo/ 889・houou/ 11・jwrc/ 11・wrcr/ 11・ouka/ 10・mtsuku/ 62・wayhome/ 44・exam/ 13・pro/ 1,099・noindex の books/ 190・study/ 40）:** 表示の絞り込み・切り替えだけか、クエリを読まないページ。houou/・ouka/・jwrc/・wrcr/ のトップ・
   `ranking/<部門>/`（`?name=` は表の行の印、`?division=` はその部門のページへ移すだけ）・`race/`（`?term=`・`?league=`）、
   saikyo/ のトップ（`?q=` は個人成績へ移すだけ）・`ranking/`・`years/`・年度・対局・卓、title/ の大会・期（`?q=`・`?name=` の検索欄）、
@@ -688,7 +690,7 @@ Workers & Pages → `mj` → Settings → Builds:
 |---|---|---|---|
 | `mj build token` | User API Token | Workers Builds が自動発行したもの | Workers Builds の本番反映・プレビュー（`mj`・`mj-ask`・`mj-scheduler`・`mj-pros-redirect`）。GitHub の Secret には置かない |
 | `mj-builds-read` | User API Token（2026-10 末に作成） | Account.Workers Builds Configuration（読み取り。下の「ビルド成否と本番の確認範囲」の Workers CI Read と同じ系統） | GitHub の Secret `CF_BUILDS_TOKEN` の元とみられる（`check-build-failure.yml`、#634） |
-| `mj Actions 転送件数の集計（読み取り専用）` | Account API Token（2026-10 に作成。2026-11-20 の画面で「Created 1mo ago」） | 画面の一覧の表示は「Analytics Read」（アカウントかゾーンかは一覧からは分からない） | GitHub の Secret `CF_ANALYTICS_TOKEN`（`fetch-redirect-counts.yml`。単体と `run-monthly.yml` のジョブ `redirects`）の元とみられる。名前・権限は 2026-11-20 の Account API tokens の画面（平野さんの申告値。Account API Token はこの1本だけ） |
+| `mj Actions 転送件数の集計（読み取り専用）` | Account API Token（2026-10 に作成。2026-11-20 の画面で「Created 1mo ago」） | ゾーン ryoei.pro の Analytics Read と、アカウントの Account Analytics Read（後者は 2026-12-01 に足した。#653 の Web Analytics の訪問数を読むため。申告値。ゾーン側が残っていることは 2026-12-07 の `fetch-redirect-counts.yml` の dry-run でゾーンの問い合わせが通ったことで確かめた）。2026-11-20 の画面の一覧の表示は「Analytics Read」だった | GitHub の Secret `CF_ANALYTICS_TOKEN`（`fetch-redirect-counts.yml`。単体と `run-monthly.yml` のジョブ `redirects`。2026-12-01 から `run-weekly.yml` のジョブ `webanalytics` も）の元とみられる。名前と「Analytics Read」の表示は 2026-11-20 の Account API tokens の画面（平野さんの申告値。Account API Token はこの1本だけ） |
 
 - **`mj build token`**: 平野さんのアカウント（`<平野さんのメールアドレス>`）に紐づく（Workers Builds が自動発行するため Account Token は選べない）。**このユーザーのアカウントが使えなくなると本番反映が止まる。****権限は手で絞らず触らないこと**（次のビルドが壊れうる）。リポジトリを接続し直すと同名トークンが増えるので、古いものは削除する。4本→1本に整理した経緯は `docs/notes/handover-archive-2026.md`。2026-10-06 も1本（申告値。期限なし）。`mj-scheduler` は同じ `mj build token` を使い、接続でトークンは増えなかった。`mj-pros-redirect`（2026-12-05）も同じで、API Tokens は `mj-builds-read` と `mj build token (Workers Builds)` の2本のまま（申告値、E12）。作るときに出た「artifacts_read・artifacts_write が足りない」という注意でもトークンは触っていない
 - **`mj-builds-read` は消さない**（2026-11-19 の平野さんの決定、`docs/decisions/cloudflare.md`）。消すと `check-build-failure.yml` が本番かプレビューかを確かめられず「確かめられないときは知らせる」側になり、プレビューの失敗でも通知が来る（#634 の前の誤報に戻る）
@@ -705,7 +707,7 @@ Workers & Pages → `mj` → Settings → Builds:
   Workers Builds（`cloudflare`へのpushで自動実行）に一本化しているため。
   `CLOUDFLARE_API_TOKEN` を GitHub Secret に登録しない方針（二重デプロイの防止）
   と同じ理由。`check-assets.yml`は検査専用でデプロイは行わない
-- 読み取りだけのトークン（`CF_ANALYTICS_TOKEN`〈Account Analytics Read〉・`CF_BUILDS_TOKEN`〈Workers CI Read〉）は、`CLOUDFLARE_API_TOKEN` と別の名前・別の権限でデプロイできないため、上の方針に当たらない
+- 読み取りだけのトークン（`CF_ANALYTICS_TOKEN`〈Analytics Read・Account Analytics Read〉・`CF_BUILDS_TOKEN`〈Workers CI Read〉）は、`CLOUDFLARE_API_TOKEN` と別の名前・別の権限でデプロイできないため、上の方針に当たらない
 
 **「本番のHTMLがどうなっているか」と「ブラウザでどう見えるか」は別物であり、確認できる
 範囲が違う。この2つを混同しないこと。**

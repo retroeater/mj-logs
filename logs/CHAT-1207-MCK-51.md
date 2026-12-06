@@ -99,15 +99,42 @@ Chat-Ref: CHAT-1207-MCK-51
 - 空でも動く理由: `fetch_redirect_counts.py` の main は `CF_ZONE_ID` が空なら `lookup_zone_id`（`GET /zones?name=ryoei.pro`）でゾーンの ID を引く。2026-10-15 の実測（docs/notes/redirects.md「実測」）から、この経路で動いている。上の2つの run とも `settings`（ゾーンの問い合わせ）が通っている
 - 直す要否: 動いており、文書（redirects.md・github-actions.md・ワークフローのコメント）も「無ければスクリプトが名前から引く」と書いているので、今は直す必要は無いと見る。「判断が必要なこと」には「直す必要は無い」と見たことだけを1行で書いた。変数を設定するか、参照と記述を消して名前から引く1本にするかを決めたいときは、チャット側で平野さんに聞く
 
+### レビュー（新しい文脈のサブエージェント、1回）
+
+- 対象: f0c7492bd の差分。観点: 差分が文書・docstring・コメントだけか／記述が実物（check_web_analytics.py・run-weekly.yml・fetch_redirect_counts.py）と合うか／同じ古い記述の残り
+- 結果: 要修正なし。word-diff・`ast.parse`・`yaml.safe_load` でコードの文・キー・値の変更なしを確かめ、古い記述の残りも無い（cloudflare.md 388行・security.md 64行はビーコン用の公開トークンの話で対象外）
+- 提案2件を取り入れた（97351c486、cloudflare.md 693行の同じ表の行）: (1) 行末の「名前・権限は 2026-11-20 の画面」を「名前と『Analytics Read』の表示は 2026-11-20 の画面」に絞った（12-01 に足した権限の出典と食い違わないように）、(2) ゾーン側の Analytics Read が残っている根拠として、2026-12-07 の dry-run（run 47716361566）でゾーンの問い合わせが通ったことを書いた
+- 2回目のレビューは、直しが同じ行の出典の書きぶりだけなので行っていない
+
+### 3. 決定の記録・マージ・#653
+
+- docs/decisions/operations.md に「2026-12-07（CHAT-1207-MCK-51）」を足した（#653 の決定はこれまで operations.md に置いている）
+- マージの条件の確かめ: cloudflare との差分のファイルは docs/notes/cloudflare.md・docs/notes/redirects.md・docs/decisions/operations.md・docs/logs/CHAT-1207-MCK-51.md・scripts/fetch_redirect_counts.py（docstring だけ）・.github/workflows/fetch-redirect-counts.yml（コメントだけ）。テストは OK
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1207-mck:cloudflare`（f268ac461..cce0c934c、fast-forward）
+- #653: 閉じる理由のコメント https://github.com/retroeater/mj/issues/653#issuecomment-7467078837 を書いて閉じた（completed。「状況:」ラベルは付いていなかった）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1207-mck
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-MCK-51.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-mck
+- 確認用URL: なし
+- マージ: 済（cce0c934c。cloudflare へ fast-forward）
+- issue: #653（閉じた。コメント https://github.com/retroeater/mj/issues/653#issuecomment-7467078837 ）
+- 判断が必要なこと: なし（vars.CF_ZONE_ID は空でもスクリプトが名前からゾーンの ID を引いて動いており、直す必要は無いと見た。調べは経過に記載）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f268ac46）: https://github.com/retroeater/mj-logs/tree/main/guide/f268ac46
+ガイド文書（この版を写した時点の最新、mj ea56efb4）: https://github.com/retroeater/mj-logs/tree/main/guide/ea56efb4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f268ac46/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f268ac46/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f268ac46/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f268ac46/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f268ac46/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f268ac46/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
