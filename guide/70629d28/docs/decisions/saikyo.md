@@ -985,3 +985,8 @@ CHAT-1113-SKP-31 の判断待ちへの回答。
 - `saikyo_mens.html` の退役で使うページが無くなった汎用の部品は消す（09:17）。対象は `scripts/lib/page.py` の `TableConfig` の `page_size`（ページ送り）・`show_filter=True` の経路・`filter_param`・`filter_label`・`filter_placeholder`、`table.js` の `data-name-mode`・絞り込み欄・ページ送りの処理
 - 条件（止まる条件）を満たせば cloudflare へのマージまで進めてよい（09:17）
 - 作業中の回答: なし
+
+## 2026-12-06（CHAT-1206-PRP-103）
+
+- CHAT-1206-PRP-101 で決定の範囲外として残った、使い手の無い部品も消す（11:01）: `style.css` の `.mj-filter`・`.mj-pager` 系、`table.js` の画像の代わりの表示・`getSearchParam`、`scripts/lib/page.py` の `TableConfig` の `search_boxes_*`・`extra_script`・`content_before`。条件は PRP-101 と同じ
+- 作業中の回答: なし
