@@ -28,9 +28,10 @@
   - `table_id` / `headers`(リスト。2列とは限らない。`video_mtsuku`は3列)
   - `extra_table_class`(既定`"mj-table-2col"`。3列ページは`""`にして
     代わりに`.mj-table-3col`を`headers`の列数に応じて明示的に指定する)
+    〔2026-12-06: `saikyo_mens` の廃止〈#442〉で既定を`""`にし、`.mj-table-2col`を消した〕
   - `page_size`(既定100。`None`にするとページ送りなし。`video_mtsuku`が該当)
   - `name_mode`(`"exact"`で`?name=`をdata-nameの完全一致に使う。
-    今は`saikyo_mens`が該当)
+    今は`saikyo_mens`が該当)〔2026-12-06: 使うページが `saikyo_mens` だけになり、その廃止〈#442〉で消した〕
   - `filter_param`(絞り込み欄の初期値に使うURLパラメータ。`"name"`か`"tag"`)
   - `filter_label` / `filter_placeholder`
   - `search_boxes_before` / `search_boxes_after`(ページ固有UIの差し込み。
@@ -42,13 +43,13 @@
     lead文もこのスロットの手前にPageMeta側で足す想定、#102)
 - `build_image_cell(alt, url, image_url, css_class, width, height, fallback)`:
   画像セル共通処理。`url`が空なら`<a>`で包まず`<img>`のみを返す
-  (`saikyo_mens`のXアカウントなし行で使う分岐)
+  (`saikyo_mens`のXアカウントなし行で使う分岐)〔2026-12-06: 使うページが `saikyo_mens` だけになり、その廃止〈#442〉で消した〕
 - `generate(spreadsheet_id, sheet_name, query, output_path, meta, table_config,
   build_row_html, formatted=False, build_content_before=None)`:
   取得〜書き出しまでの`main()`相当。`build_content_before(raw_rows) -> str`を
   渡すと、取得済みの全行から`content_before`用HTMLを組み立てて`render()`に渡す
   (`video_wayhome`の最新話ヒーローが該当。取得済み行に依存しない静的な
-  `content_before`は`TableConfig`側にそのまま渡せばよく、この引数は不要)
+  `content_before`は`TableConfig`側にそのまま渡せばよく、この引数は不要)〔2026-12-06: 使うページが `saikyo_mens` だけになり、その廃止〈#442〉で `check_rows()` とともに消した〕
 - 各`generate_<ページ名>.py`は「設定(`PageMeta`/`TableConfig`) + 行組み立て
   関数(`build_row_html`)」だけを持てばよい
 
@@ -118,7 +119,7 @@
   `SELECT A,C,E,G,I,R,S,T,V WHERE W = "Y"`のように必要な列だけを最初から
   クエリする。WHERE句はSELECTに含めない列も参照できるため、絞り込み
   専用の列(旧`W`列)をSELECTに含める必要はない(`rh_results_detail`で適用)
-- **テキストの後ろにアイコンを添えるセルは`build_image_cell()`を使わない。**
+- **テキストの後ろにアイコンを添えるセルは`build_image_cell()`を使わない。**〔2026-12-06: `build_image_cell()` は #442 で消した〕
   `build_image_cell()`は画像セル1つを丸ごと作る関数で、`rh_results_detail`の
   対局名+Xアイコンのように「テキスト + 条件付きでアイコン付きリンクを後置」
   という形には合わない。この場合はセルの組み立てをそのまま`build_row_html`
@@ -404,7 +405,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 ### サイトマップ
 
-`sitemap.xml`（インデックス）が`sitemap-pages.xml`（53件、2026-12-01。pro/ の公開〈2026-12-05〉で `jpml_pros.html` を外した。旧sitemap.xml。ルート直下のページと、専用のサイトマップを持たない houou/・ouka/・jwrc/・wrcr/・log/ のページ。`404.html`〈noindex〉と`saikyo_mens.html`〈年1回の単発企画〉は意図的に除外）と`sitemap-wayhome.xml`（wayhome/39ページ、`generate_wayhome_episodes.py`が生成）と`sitemap-saikyo.xml`（saikyo/配下、`generate_saikyo_pages.py`が生成、#319）と`sitemap-title.xml`（title/配下、`generate_title_pages.py`が生成、#413）と`sitemap-mtsuku.xml`（mtsuku/配下、`generate_mtsuku_episodes.py`が生成、#570）と`sitemap-exam.xml`（exam/配下、`generate_exam_episodes.py`が生成、#613）と`sitemap-live.xml`（live/配下、`generate_live_pages.py`が生成、#362）と`sitemap-pro.xml`（pro/配下、`generate_pro_pages.py`が生成、#641）を束ねる方式（#162）。`robots.txt`のSitemap行は`sitemap.xml`のまま変更していない。lastmodは生成・非生成を区別せずgitの最終コミット日（JST）で、`scripts/update_sitemap_lastmod.py --from-git`が導出する。HTMLを含むpushでは`regenerate-sitemap.yml`、再生成では`regenerate-page.yml`が呼ぶ（#265）。手で書き換えない（`docs/notes/sitemap-lastmod.md`）
+`sitemap.xml`（インデックス）が`sitemap-pages.xml`（53件、2026-12-01。pro/ の公開〈2026-12-05〉で `jpml_pros.html` を外した。旧sitemap.xml。ルート直下のページと、専用のサイトマップを持たない houou/・ouka/・jwrc/・wrcr/・log/ のページ。`404.html`〈noindex〉は意図的に除外）と`sitemap-wayhome.xml`（wayhome/39ページ、`generate_wayhome_episodes.py`が生成）と`sitemap-saikyo.xml`（saikyo/配下、`generate_saikyo_pages.py`が生成、#319）と`sitemap-title.xml`（title/配下、`generate_title_pages.py`が生成、#413）と`sitemap-mtsuku.xml`（mtsuku/配下、`generate_mtsuku_episodes.py`が生成、#570）と`sitemap-exam.xml`（exam/配下、`generate_exam_episodes.py`が生成、#613）と`sitemap-live.xml`（live/配下、`generate_live_pages.py`が生成、#362）と`sitemap-pro.xml`（pro/配下、`generate_pro_pages.py`が生成、#641）を束ねる方式（#162）。`robots.txt`のSitemap行は`sitemap.xml`のまま変更していない。lastmodは生成・非生成を区別せずgitの最終コミット日（JST）で、`scripts/update_sitemap_lastmod.py --from-git`が導出する。HTMLを含むpushでは`regenerate-sitemap.yml`、再生成では`regenerate-page.yml`が呼ぶ（#265）。手で書き換えない（`docs/notes/sitemap-lastmod.md`）
 
 ### ページ側のJS（table.js / video_wayhome.js）
 
@@ -425,7 +426,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 ### style.css の共通クラス
 
-型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-2col`（画像列固定幅＋残り列の折り返し。3列の `.mj-table-3col` は使うページが無くなり 2026-12-05 に消した）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）、`.mj-pager`（ページ送りUI）、`.mj-left`（列ごとの左寄せ）。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
+型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）、`.mj-pager`（ページ送りUI）、`.mj-left`（列ごとの左寄せ）。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。2列の `.mj-table-2col`（画像列固定幅＋残り列の折り返し）は 2026-12-06（`saikyo_mens` の廃止、#442）、3列の `.mj-table-3col` は 2026-12-05 に、使うページが無くなり消した。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
 
 ### navbar.js と検索欄
 
@@ -485,5 +486,5 @@ Google の API（`lib/sheets.py`・`lib/gcal.py`・`lib/sheets_write.py`・`sync
 
 ### 型Aの表の方針
 
-型A（`.mj-table`）に列ヘッダのソートを持つページは無い（旧 `jpml_pros.html` だけが持っていた。必要と判断したときだけ追加。pro/ のトップは独自の `.mj-pro-sort`）。2列ページは `.mj-table-2col`、3列の `video_mtsuku` は `.mj-table-3col`。経緯は `docs/notes/handover-archive-2026.md`
+型A（`.mj-table`）に列ヘッダのソートを持つページは無い（旧 `jpml_pros.html` だけが持っていた。必要と判断したときだけ追加。pro/ のトップは独自の `.mj-pro-sort`）。2列の `.mj-table-2col`（2026-12-06、`saikyo_mens` の廃止〈#442〉）と3列の `.mj-table-3col`（2026-12-05）は使うページが無くなり消した。経緯は `docs/notes/handover-archive-2026.md`
 

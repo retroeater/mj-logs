@@ -89,15 +89,57 @@ TOP 系列（#101）で、共通ナビの帯の中身と ≡ のメニューを�
 - `python3 -m unittest discover -s scripts/tests` OK、`python3 scripts/check_asset_limits.py` OK
 - 差分は `assets/ryoei/world.css` の4行（と docs・ログ）だけ。`style.css`・`assets/nav.js`・`navbar.js` は変えていない
 
+### レビュー（サブエージェント、1回。対象は 33310d5538）
+
+- 確かめたこと（レビューの側）: 前提どおり（変数1つ、560px は1か所、差分は world.css だけ）。列の幅に左右の余白を含めるのは最強戦・順位変動と同じ（どれも border-box の外の幅。r/ は Bootstrap の reboot で border-box）。360px は `max(0px, (360px - 560px)/2)` が 0 で帯は今のまま、シートは `min(560px, 560px)` で前と同じ。`--mj-page-w` を読むのは style.css の帯とシートの2か所だけで、空間の前面・質問欄は読まない
+
+| 指摘 | 扱い |
+|---|---|
+| `:root:has(.ryoei)` に置くと、`:has` が効かないブラウザで一覧の幅が `none` になり、帯が `.ryoei` を読むまで端に出て列の端へ動きうる（style.css の最強戦の節も同じ理由で `:has` を避けている） | 直した（971e46e016。world.css は r/ だけが読むので、`--ryoei-col-w` と `--mj-page-w` を条件の無い `:root` に置いた。順位変動の `:root { --mj-race-w }` と同じ形。前提の「`:root:has(.ryoei)` に置く」は作り方の案で、決定ではないので、この形にした） |
+| style.css の「新しいナビ」の節のコメントと `scripts/tests/test_top_page.py` のコメントが「r/ は列の幅を持たない」のまま | この指示では直さない（差分は world.css と docs・ログだけ、style.css・テストは TOP 系列の担当）。報告の「判断が必要なこと」と #101 のコメントに書く |
+| docs/notes/design.md の「共通ナビ（新しい形）」が r/ を列の幅を持たないページに入れている | 直した（57a7948900。docs だけの別のコミット。列の幅を持つページに r/ の `--ryoei-col-w`〈560px〉を足し、持たないページから外した） |
+
+- `:root` にした後の確かめ: 1366px・1920px の帯・列・≡ のメニューの位置は `:has` の版と同じ（ロゴの左 ＝ 見出しの左、帯の字の右端は列の中の端の 1px 内側、≡ のメニューは列の幅）。360px は直す前と画素で同じ。空間の前面の箱も同じ。
+  1366px のページの画面で「入る」のボタンのまわり（x 419〜579・y 600〜656）だけ画素が違ったが、同じコードを2回撮っても同じ所が違う（撮るたびの描画の揺れ）ので、変更による差ではない
+- テスト・`check_asset_limits.py` OK
+
+### マージと本番の確かめ（手順2・3）
+
+- `origin/cloudflare` は作業ブランチの祖先のまま（取り込み不要）。push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1206-ryo:cloudflare`: `c0bd428191..241847327e  work/1206-ryo -> cloudflare`。範囲の docs の外のファイルは `assets/ryoei/world.css` だけ
+- 241847327e の check-run: Workers Builds（mj）success（notify・patrol は skipped）
+- 本番（UA に mj-internal、`?v=` 付き。01:00〜01:01 UTC。`/assets/ryoei/world.css` は `?v=` なしでも新しい版が返るのを待ってから測った）:
+  - 1366px: 列 403〜963、見出しの左 419 ＝ ロゴの左 419。帯の字の右端 945（列の中の端 947 の 1px 内側）。≡ のメニューは 403〜963
+  - 1920px: 列 680〜1240、見出しの左 696 ＝ ロゴの左 696。帯の字の右端 1222（列の中の端 1224 の 1px 内側）。≡ のメニューは 680〜1240
+  - 360px: ロゴの左 16・≡ の右 356・メニュー 0〜360（直す前と同じ）
+  - CSP の違反・コンソールのエラーなし
+- コメント: #656（1行）、#101（1行。style.css とテストのコメントの「r/ は持たない」を TOP 系列で直す材料として）、#657（マージ。閉じない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1206-ryo（削除しない。マージ済みなので cleanup-branches.yml が消す）
+- ログ: https://github.com/retroeater/mj/blob/work/1206-ryo/docs/logs/CHAT-1206-RYO-16.md
+- 比較URL: https://github.com/retroeater/mj/compare/c0bd428191...241847327e
+- 確認用URL: https://ryoei.pro/r/（noindex・メニュー未掲載）
+- マージ: 済み（`c0bd428191..241847327e`）
+- issue: #657（着手中・マージのコメント。閉じない）・#656・#101（1行のコメント）
+- 判断が必要なこと:
+  - style.css の「新しいナビ」の節のコメント（「持たないページ(r/・番組の絵が画面いっぱいのページ)」）と `scripts/tests/test_top_page.py` の `test_band_content_follows_the_page_column` のコメントが「r/ は列の幅を持たない」のまま。この指示の範囲（world.css と docs）の外なので直していない。TOP 系列で直すか（#101 にコメントした）
+  - 作り方を前提の案（`:root:has(.ryoei)`）から条件の無い `:root` に変えた（world.css は r/ だけが読むため。`:has` を待たずに帯が最初から列の位置に出る。レビューの指摘）
+- 未確認の項目: なし（iPhone・実機の見え方は平野さんの確かめ）
+- エラー: なし
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c0bd4281）: https://github.com/retroeater/mj-logs/tree/main/guide/c0bd4281
+ガイド文書（この版を写した時点の最新、mj 4f0622af）: https://github.com/retroeater/mj-logs/tree/main/guide/4f0622af
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c0bd4281/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c0bd4281/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c0bd4281/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c0bd4281/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c0bd4281/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c0bd4281/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c0bd4281.md
