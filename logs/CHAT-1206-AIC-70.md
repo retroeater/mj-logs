@@ -47,6 +47,92 @@ PRP が選手のカード・行の形を全ページでそろえた（#696、CHA
 
 ## 経過
 
+### 着手前の確認
+
+- 0章: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: 無し。AIC は既存の系列
+- 0章ゲート: 調べだけ（docs/logs のみ）なので対象外
+- 冒頭の雛形の行: Chat-Ref・マージ・貼る時機・共通手順はそろっている（指示文は改行が詰まった形で貼られたが、そのまま写した）
+- 作業ブランチ: ローカルにもリモートにも work/1206-aic は無いので `git checkout -b work/1206-aic origin/cloudflare`（8bbcbe846）
+- 止まる条件:
+  - 同じ論点の open の issue: 無し（`is:issue is:open`: `AI 検索 カード`・`選手の部品`・`top_ask カード`・`質問欄 カード 写真`。当たったのは #654・#641・#529・#101 など、カードの部品合わせを扱うものは無い）
+  - #696 は closed（2026-12-06 12:49 UTC、CHAT-1206-PRP-111）。#654・#696 の 2026-12-04 以降のコメントは、AIC-69（F-33）、TOP の F-33 の直しの報告（2026-12-05、1d3fd3b54）、PRP-106〜111 の着手・判断待ち・マージ・閉じる。どれも完了していて、AI 検索のカードを直す着手中は無い
+  - 未マージの work/ ブランチで `assets/top_ask.js`・`workers/ask/src/` を変えているもの: 無し
+- 着手中のコメントは書いていない（issue にはコメントしない指示）
+
+### 1. 読んだもの
+
+- docs/notes/design.md 107行「選手の部品（写真・名前の面・行・カード）」: 押した先は 連盟プロの個別ページ → 個別ページの無い人はその大会の個人成績 → X（新しいタブ）→ リンクなし。人が主語の部品だけ。写真は 32px（候補）・40px（行）・72px（名前の面）の丸と四角いカード。行全体がリンクの行は右端に ›。写真が無い・読めないときは、丸は頭の1字の灰色の丸（`--mj-n-avatar`）、四角いカードは人型。意図して残す違い6つ。当てるページの欄に「AI 検索のカード〈`workers/ask/`〉は未確認」
+- docs/decisions/pros.md: PRP-106（#696 に先に着手）、PRP-108（13問の回答）、PRP-110（問9・問12 の決め直し・マージ）、PRP-111（#696 を閉じ、AI 検索のカードは AIC へ）
+- `scripts/tests/test_player_parts.py`: 生成物の HTML（`assets`・`workers` などを除いた `*.html`）・`style.css`・`assets/saikyo.js`・`assets/title.js`・`assets/league.js` を読む。**AI 検索のカード（`assets/top_ask.js`・`workers/ask/`）は対象に入っていない**。`.mj-houou-suggest-photo` の 32px は「「選手を探す」の候補の写真」の意図して残す違いとして検査している（AI 検索のカードも同じクラスを使う）
+- `workers/ask/src/ask.mjs`（8bbcbe846）で `players` を作る箇所:
+  - 1057行 `proCard(deps, name)`: `{ name, contest: '', url: '/pro/<slug>/' }`（slug は `data-schedule.json` の `members` の3つ目）
+  - 1125〜1138行 `memberReply()`: 5大会のどこでも答えられなかった名前を在籍者の名簿で引く。1人なら `[proCard(名前), …同じ名前の別人で個人成績のページのある大会のカード]`、2人以上なら候補の `proCard` を `NAMES_MAX` 人まで
+  - 1220〜1226行 `cardsOf(d, text, name)`: 答えの文に出た選手（`playersIn()`）に、選手の成績で答えた選手を足す（`hasPage(d, name)` のときだけ）。`{ name, contest: <大会の id>, url: '<d.urls.players>?name=<名前>' }`
+  - 1229〜1247行 `playersIn(d, text)`: `d.people`・`d.totals` の名前（740行 `hasPage` と同じ範囲）を文から拾う
+  - 1286〜1288行（`scheduleReply()`）: 予定の答えは、名前が在籍者なら `[proCard(名前)]`（記録のある人も）、そうでなければ個人成績のページのある大会ごとのカード
+  - 呼び出し: 1314行（context の大会だけで答えるとき）、1417行（横断。答えた大会ごとに `cardsOf` を並べる）、1311・1393行（`memberBody`）
+  - `d.urls.players` の値: 鳳凰戦 `/houou/players/`・女流桜花 `/ouka/players/`・WRCリーグ `/jwrc/players/`・WRC-Rリーグ `/wrcr/players/`・麻雀最強戦 `/saikyo/players/`
+- `assets/top_ask.js`（8bbcbe846）でカードを描く箇所（TOP の F-33 の直し 1d3fd3b54 の後）:
+  - 6〜12行 `sameOrigin()`・15〜20行 `cardPlayers()`: `url` がルート相対でサイトの中のものだけをカードにする（**X など外のリンクや `url` の無い人はカードにならない**）
+  - 22行 `PLAYERS_SHOWN = 3`・25行 `splitCards()`・30行 `moreLabel()`: 3枚まで、4枚目からは「ほか N件」（数えるのはカード〈選手×大会〉の枚数）
+  - 35〜72行 `PRO_SEARCH_URL`（`/pro/search.json`）・`photoMap()`・`photoOf()`: 写真は連盟プロの索引から、名前（今の名前と改名の前の名前）がそのまま一致する人だけ
+  - 74行 `ASK_CONTEST_NAMES`: カードの大会のチップ
+  - 77〜100行 `photoSwaps()`・`cardsThenPhotos()`: 頭文字ですぐ出し、索引が届いたら写真に替える
+  - 211〜215行 `initialMark()`（`mj-houou-suggest-photo is-initial`）・218〜230行 `photoMark()`（`<img class="mj-houou-suggest-photo">`、`width`/`height` 属性は 40、読めなければ頭文字に替える）
+  - 232〜248行 `playerCard()`: `<a class="mj-houou-card mj-houou-ask-player" href=url>` に丸・大会のチップ（`mj-pro-kind`）・名前（`mj-houou-card-title`）・›（`mj-houou-card-chev`）
+  - 250〜269行 `showCards()`・271〜290行 `renderCards()`
+- 前提の「チャット側の読み」との食い違い（進めた）:
+  - 「記録のある人はその大会の個人成績」は、**予定の答え（`scheduleReply()`）を除く**。予定の答えのカードは、在籍者なら記録があっても pro/ の個別ページ1枚（docs/notes/ask-worker.md の `players` の行にも「予定の答え…は pro/ の個別ページ」とある。テスト `members.test.mjs`「予定の答えのカードは pro/ の個別ページ(記録のある選手も)」）
+  - そのほかは一致（Worker は `players[{name, contest, url}]` を返すだけで描画は `top_ask.js`、カードは「選手×大会」で1枚）
+  - CHAT-1206-PRP-106 のログの表の17行（AI 検索の選手のカード、コードで読んだ）は写真を「40 丸」としているが、**画面での大きさは 32px**（`img` の `width`/`height` 属性は 40 だが、`style.css` の `.mj-houou-suggest-photo { width: 32px; height: 32px }` が勝つ。下の実測）
+
+### 実測（画面）
+
+- 調べ方: 8bbcbe846 の作業ツリーを `python3 -m http.server`（127.0.0.1）で配信し、headless Chromium（390px と 1280px、UA に mj-internal）で `/houou/` を開き、ナビの「AI に質問」から問いを送った。`/api/ask` と `/api/ask/status` は Playwright で差し替え（本番の Worker には送っていない）、`players` は4枚（鳳凰戦の佐々木寿人・麻雀最強戦の佐々木寿人・pro/ の在籍者1人・作りの名前の鳳凰戦のカード）。pbs.twimg.com の写真は同じ大きさの作りの画像で返した
+- 結果（390px・1280px とも同じ）:
+
+| 測ったもの | 値 |
+|---|---|
+| カードの要素 | `<a>`（行全体がリンク）、右端に ›（`.mj-houou-card-chev`）あり |
+| 写真の丸 | 32×32px、`border-radius: 50%`、地 `rgb(209, 209, 214)`（明るい配色の `--mj-n-avatar` の #d1d1d6） |
+| 名前 | 16px・太さ 400 |
+| 大会のチップ | 12px（「鳳凰戦」「麻雀最強戦」）。pro/ のカード（`contest` が空）はチップなし |
+| カードの高さ | チップあり 66〜67px、チップなし 53px |
+| 4枚目 | 「ほか 1件」のボタン（45px、下向きの印） |
+
+### 2. 突き合わせの表
+
+| 部品の項目 | design.md の形 | 今の AI 検索のカード（コードの場所） | 違うか | 受け持ち |
+|---|---|---|---|---|
+| 押した先の順 | 連盟プロの個別ページ → 個別ページの無い人はその大会の個人成績 → X（新しいタブ）→ リンクなし | 答えの大会の個人成績（`/<大会>/players/?name=`）が先。pro/ は、5大会に記録の無い在籍者・候補・予定の答えのときだけ（ask.mjs 1057・1125〜1138・1220〜1247・1286〜1288行）。X には飛ばない | **違う**（記録のある在籍者が pro/ でなく大会の個人成績へ） | AIC（`url` の作り方）。X を入れるなら TOP も（`cardPlayers()` がサイトの外のリンクを落とす） |
+| X（新しいタブ） | 個別ページの無い人で X ID のある人は X へ、新しいタブ | Worker のデータに X ID が無い。`top_ask.js` はサイトの外の `url` をカードにしない（15〜20行）、`target` も付けない | **違う**（X の段が無い） | AIC（X ID をデータに持つか）と TOP（外のリンクと新しいタブ） |
+| リンクなし | X ID も無い人はリンクなしで出す | `url` の無い人・個人成績のページの無い人はカードを出さない（`hasPage()`・`cardPlayers()`） | **違う**（出さない） | AIC（`players` に入れない）と TOP（`url` の無い行を落とす） |
+| 写真の大きさと形 | 行は 40px の丸。32px の丸は「選手を探す」の候補の意図して残す違い | 32px の丸（`.mj-houou-suggest-photo`、候補と同じクラス。`img` の属性は 40）（211〜230行） | **違う**（行の形なら 40px。今は候補と同じ 32px） | TOP |
+| 写真が無い・読めないときの代わり | 丸は名前の頭の1字の灰色の丸（`--mj-n-avatar`） | 頭の1字の丸（`initialMark()`、`is-initial`、地 `--mj-n-avatar`）。写真が読めなければ頭の1字に替える（`photoMark()` の `error`） | 同じ | TOP |
+| 写真の出どころ | （design.md の行に定めなし） | `/pro/search.json` で、名前がそのまま一致する在籍者だけ。在籍者の名簿に無い人は大会のページに写真があっても頭の1字 | —（定めが無い） | TOP |
+| 行全体のリンクと › | 行全体がリンクの行は右端に › | 行全体が `<a>`、右端に ›（232〜248行） | 同じ | TOP |
+| 名前の字の大きさ | 行の名前は決めた例外のほか 16px（`.mj-saikyo-n-name` は 1rem）。13px は pro/ のトップの表だけ | 16px（`.mj-houou-card-title` 1rem） | 同じ | TOP |
+| カードの単位 | 人が主語の部品（1人1つ）。最強戦の卓のページの出場者のカードなど、大会の個人成績へ行く例外はある | 選手×大会で1枚（`cardsOf()` を答えた大会ごとに並べる、1417行）。大会のチップで見分ける。pro/ のカードは1人1枚 | **違う**（同じ人が大会の数だけ並ぶ） | AIC（`players` の並べ方）と TOP（チップ・枚数の数え方） |
+| 大会のチップ | （design.md の行に無い） | 名前の上に大会名のチップ（12px、`mj-pro-kind`、74行 `ASK_CONTEST_NAMES`） | —（行に無い部品） | TOP |
+| 枚数と「ほか N件」 | （design.md の行に無い） | 3枚まで、4枚目から「ほか N件」（22〜32行） | —（行に無い部品） | TOP |
+
+押した先（今どこへ飛ぶか。`url` の値の形、8bbcbe846 のデータ〈`workers/ask/data*.json`〉とコードとテストから）:
+
+| 人 | 数（2026-12-06） | 今の `url` | design.md の形なら |
+|---|---|---|---|
+| 5大会に記録のある在籍者（個人成績のページがどれかの大会にある） | 734人（ページのある大会の数: 1つ 300・2つ 171・3つ 162・4つ 85・5つ 16。2つ以上 434人） | 答えた大会ごとに `/<大会>/players/?name=<名前>`（`cardsOf()`・`playersIn()`）。予定の答えだけ `/pro/<slug>/` 1枚（`scheduleReply()`、テスト「予定の答えのカードは pro/ の個別ページ(記録のある選手も)」） | `/pro/<slug>/`（同じ人の大会ごとのカードが同じページを指す） |
+| 5大会に記録の無い在籍者 | 364人（名簿 `members` 1,098人のうち5大会のデータに名前が出ない人。5大会のデータに名前は出るが個人成績のページが無い在籍者は0人） | `/pro/<slug>/`、`contest` は空（`memberReply()`。テスト「綴りが重なる別人…」「予定の答えのカードは pro/…」） | 同じ |
+| 在籍していない人（在籍者の名簿 `members` に無い人） | 個人成績のページがある 304人 ／ 5大会のデータに名前が出るがページが無い 608人 | ページのある人は `/<大会>/players/?name=<名前>`。ページの無い人はカードなし（`playersIn()` は `people`・`totals` の名前だけ拾う） | ページのある人は同じ（個別ページが無いので大会の個人成績）。ページの無い人は X → リンクなし（今はカード自体が出ない） |
+| 同じ名前の人 | 1組（在籍者の名簿の名前と、鳳凰戦のデータの添え字付きの名前〈「（NN期）」〉。添え字付きの名前は5大会でこの1つだけ） | 在籍者の側は `/pro/<slug>/`。添え字付きの側は個人成績のページが無いのでカードなし（`memberReply()` の `sameNamed()`・`hasPage()`。答えの文には「同じ名前の…さんの記録は、鳳凰戦にあります」が出る。テスト `members.test.mjs`「同姓同名: …」） | 在籍者の側は同じ。添え字付きの側は X → リンクなし |
+
+- 数え方: `workers/ask/data-schedule.json` の `members` を在籍者、5大会のデータの `people`・`totals` の名前を個人成績のページのある人（Worker の `hasPage()` と同じ）、`query.mjs` の `knownNames()` の名前を5大会のデータに出る人として数えた（scratchpad の作業用のスクリプト。手順は下）
+- **名前の一覧は書いていない**: 指示は「数を書くときは名前の一覧も書く」だが、このログは public の mj-logs に写り、CLAUDE.md「作業ログ」は人の個人情報（氏名と結びついた属性）を書かないことにしている。「在籍していない」「記録が無い」は氏名と結びついた属性に当たると判断し、数だけにした（「判断が必要なこと」に書いた）。同じ数え方で一覧を出すには、`workers/ask/` で `members`（`data-schedule.json`）と各大会の `people`・`totals`・`knownNames()` を突き合わせる
+
+### 3. 判断が必要なことの整理
+
+違いの行（表の「違う」）ごとの「合わせる／意図して残す違いに足す」の判断と、チャット側の案は `## 報告` の「判断が必要なこと」に書いた。issue（#654・#696）にはコメントしていない
+
 ## 報告
 
 <!-- guide-links -->
