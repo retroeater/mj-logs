@@ -77,7 +77,7 @@
 - **マージは`git push origin <作業ブランチ>:cloudflare`で行い、push直前に再fetchして`git merge-base --is-ancestor origin/cloudflare HEAD`を確かめる**（docs/notes/branch-operations.md「マージするとき」）
 - **`.github/workflows/`を追加・変更する作業では、着手時にdocs/notes/github-actions.md「ワークフローを変更したとき」を読み、マージ前に作業ブランチで手動実行して確かめる。実行できなければ報告して判断を仰ぐ**
 - 長期間マージされないブランチは、定期的に`cloudflare`を取り込んで乖離を小さく保つ
-- **`origin/cloudflare`の取り込みで衝突したら、docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」に従う**（生成ページ・`docs/decisions`/`docs/logs` の末尾の追記どうし・指示文が解き方を書いた衝突のほかは止まる）
+- **`origin/cloudflare`の取り込みで衝突したら、docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」に従う**（生成ページ・`docs/decisions`/`docs/logs` の末尾の追記どうし・寿命の片付けに消されたログとの modify/delete・指示文が解き方を書いた衝突のほかは止まる）
 - リモートのブランチは削除しない（消す push は mj-git-guard が止める。マージ済みの `work/*` は `cleanup-branches.yml` が消す。docs/notes/branch-operations.md「ブランチを削除するとき」）
 - **このブランチ運用ルールに反した作業（自他を問わない）は#176にコメントで記録する**（記録対象と書式は#176の「スコープ変更」節）
 
@@ -120,11 +120,11 @@
   **`## 報告`はログの末尾に置き、作業の最後に更新してpushする。** チャット側はこの節だけを読むため、**10項目を省かず、該当が無ければ「なし」と書く**。
   項目・状態の書き方は`_template.md`とdocs/notes/branch-operations.md「作業ログの寿命」
 - **ログの節を書き換えるときは、`## 指示`欄より後ろの見出しを相手にし（`## 報告`はファイルの最後の一致）、push 前に`## 指示`欄が変わっていないことを確かめる**（理由は`_template.md`）
-- ログは作業ブランチにだけpushし、成果物と別のコミットにする。`cloudflare`へは指示の最後のマージ1回で成果物と一緒に入れる（マージの結果を書く docs/logs のみの追いのpushは可）
+- ログは作業ブランチにpushし、成果物と別のコミットにする。`cloudflare`へは指示の最後のマージで成果物と一緒に入れ、**マージの結果を書いた最終ログも docs/logs のみの追いのpushで入れる**（手順は docs/notes/branch-operations.md「マージするとき」）
 - 後の指示で使うスクリプト・中間データの置き場所は docs/notes/cloud-sessions.md「作業ファイルの置き場所」（scratchpad とコンテナは消える）
 - **ターミナルへ返す最終報告は`_template.md`「ターミナルへ返す最終報告」の形**（**質問して止まるとき・pushに失敗したときだけ、内容をターミナルに書く**）
 - **指示の完了時（完了・判断待ち・中断の最後の push）に、その指示の「決定」節と作業中の平野さんの回答（grill を含む）を
-  `docs/decisions/<分野>.md` に足す**（ログと同じコミットでよい。書き方は`docs/decisions/README.md`）
+  `docs/decisions/<分野>.md` に足す**（ログと同じコミットでよい。マージする指示ではマージより前のコミットに入れる。書き方は`docs/decisions/README.md`）
 
 ## issueの着手ルール
 - **issueに着手したら、コードを触る前にそのissueへ「着手中」のコメントを残す**（並行するセッションから着手状況を知る唯一の手段）。
@@ -132,7 +132,8 @@
 - **着手する前に、そのissueに他セッションの着手中コメントが無いか確認する。** あれば着手せず、ユーザーに確認する（#157）
 - **issueを新規作成する前に、同じ主題のissueをクローズ済みも含めて検索する**（`gh issue list --state all --search "<キーワード>"`）。
   **issue の起票やページ・機能を作る指示では、着手の前に同じ目的の issue と未マージの `work/` ブランチ（`git branch -r --no-merged origin/cloudflare` の各ブランチの
-  コミットの件名とログ）を確かめ、見つかったら作る前に止まって報告する**（0章ゲートは触るファイルの重なりを見るもので、目的の重なりは拾えない）
+  コミットの件名とログ。docs/logs だけが未マージのものは除く）を確かめ、見つかったら作る前に止まって報告する**（0章ゲートは触るファイルの重なりを見るもので、目的の重なりは拾えない。
+  除くものは docs/notes/branch-operations.md「docs/logs だけが未マージのブランチ」）
 - **作業を中断・放棄したときも、その旨をコメントに残す**（着手中のまま放置されると、他セッションが着手を見送り続ける）
 - **issueをクローズするときは「状況:」ラベル（待ち/対応中/保留）を外す**（#112）
 - タスク管理は docs/handover.md「タスク管理」（期日はカレンダー「ryoei.pro」）
