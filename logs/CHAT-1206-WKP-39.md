@@ -54,6 +54,73 @@ CHAT-1206-WKP-38 の「判断が必要なこと」に答え、#716 の残りを�
 
 ## 経過
 
+### 0. 着手前
+
+- 0章: 「指示」欄の末尾は指示文の最後の行と一致。CHAT-1206-WKP-38 の `## 報告` の状態は「判断待ち」（origin/cloudflare の版）
+- 雛形の行: 欠けなし。Chat-Ref の重複: 0件
+- 作業ブランチ: work/1206-wkp はリモートにありマージ済み、ローカルは origin/cloudflare の祖先 → `git merge --ff-only origin/cloudflare`（144d6d63e）
+- #716: open。着手中コメント https://github.com/retroeater/mj/issues/716#issuecomment-7459229052
+- 途中でセッションが切れて再開した（未コミットの変更は WKP-38 のログの続きの行と cleanup_logs.py の直しで、内容を確かめて続けた）。その間に週次（2026-12-07 03:00 JST、run-weekly https://github.com/retroeater/mj/actions/runs/47682527571 success）が走り、#357 のコメントに WKP-38 の④が出た: 「④ docs/logs だけが未マージのブランチ（…）: 1件」「work/1206-wkp | 2026-12-06 | CHAT-1206-WKP-39.md」（この指示のログだけを push した時点のこのブランチ。WKP-38 の未確認の項目が本番で確かめられた）
+
+### 1. 調べ
+
+未マージの work/ ブランチと、手順2で変えるファイルとの重なり（三点の diff）:
+
+| ブランチ | 重なるファイル | 扱い |
+|---|---|---|
+| work/1103-ryo5 | docs/notes/github-actions.md（36行の行） | この指示は30行の cleanup-logs.yml の行。別の箇所 |
+| work/1115-rsc-autowrite | なし | |
+| work/1130-prp-pre | なし（docs/decisions/pros.md とログ） | |
+| work/1204-prp-nenpyo | docs/notes/pro-pages.md | 変えない |
+| work/1205-top | docs/handover.md ほか docs/notes の9件 | handover.md とその9件は変えない |
+
+`git grep -n -E 'docs/logs だけ|docs/logs のみ'`（CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md・scripts/cleanup_logs.py・.github/workflows/cleanup-logs.yml、着手時。handover.md・_template.md・cleanup-logs.yml は0件）:
+
+| ファイル:行 | 中身 | 処理 |
+|---|---|---|
+| CLAUDE.md:123 | マージしない指示も差が docs/logs だけ〈完了時の docs/decisions の追記を含む〉なら入れる | 置き換え: 「差がログと決定だけ〈docs/logs と完了時の docs/decisions の追記〉」 |
+| CLAUDE.md:135-136 | 同じ目的の確認から docs/logs だけが未マージのものを除く・節名 | 置き換え: 「ログと決定だけが未マージのもの」・節名を新しい名前に |
+| docs/instruction-template.md:18 | 「docs/logs のみ」と範囲を書くときは docs/decisions/ も含めて書く | そのまま（同じ考え方） |
+| branch-operations.md:43 | 0章ゲートの例外の節名 | 節名を新しい名前に |
+| branch-operations.md:45 | 節の見出し「docs/logs だけが未マージのブランチ」 | 「ログと決定だけが未マージのブランチ」に改名。49行の判定を `docs/logs/` と `docs/decisions/` だけに |
+| branch-operations.md:54・59 | 取り込みの手順の作業ブランチの条件・送る分の確かめ | ログと決定だけに（送る分は「マージしない指示のログ」と同じ確かめ） |
+| branch-operations.md:118-122 | マージの後の追いの push の送る分の確かめ（docs/logs だけ、cloud-sessions.md の判定と同じ） | docs/logs だけのまま（決定はマージより前に入れるので出ない）。「cloud-sessions.md の判定と同じ」は外して理由に置き換えた（判定が広がったため） |
+| branch-operations.md:126 | 追いの push をしなかったとき docs/logs だけ未マージで残る・節名 | 「ログだけ未マージで残る」・節名を新しい名前に |
+| branch-operations.md:127-129 | マージしない指示のログ（差が docs/logs だけ、決定も一緒に入れてよい） | 置き換え: 「差がログと決定だけ（docs/logs と完了時の docs/decisions の追記）」。送る分の確かめは `docs/logs/` と `docs/decisions/` の下 |
+| branch-operations.md:210 | #357 の通知の④（docs/logs だけ） | ログと決定だけに・節名を新しい名前に |
+| github-actions.md:30 | cleanup-logs.yml の行（docs/logs だけが未マージの作業ブランチを通知） | 「ログと決定だけが未マージの作業ブランチ」 |
+| cleanup_logs.py:68・318・321・331・333・338・485・487 | 判定のコメント・④の見出し・確かめられなかったときの1行・節名・docstring・標準出力 | 「ログと決定だけ」に。判定に `DECISIONS_PREFIX` を足した。確かめられなかったときの1行を「git が失敗した。origin/cloudflare や作業ブランチの refs が無いなど」に |
+
+grep に当たらないが同じ判定の記述: cloud-sessions.md:53（作業ブランチの用意の「未マージの分が docs/logs/ だけ」）→ 「ログと決定だけ（すべて `docs/logs/` か `docs/decisions/` の下）」。branch-operations.md:89（判断3の書き出し「docs/logs/ だけが未マージのとき」）→「ログと決定だけが未マージのとき」。
+
+### 2. 実装（527f6d031 コード、4040dbe09 文書・決定、5273d4a0a WKP-38 のログの続きの行）
+
+- scripts/cleanup_logs.py: ④の判定を「三点の diff のファイルがすべて `docs/logs/` か `docs/decisions/` の下」に広げ、結果に `decisions`（docs/decisions のパス）を足した。表の列は「未マージのログ・決定」。④の見出しと節名を「ログと決定だけが未マージのブランチ」に。`issue_comment` の docstring・`--issue-dir` の help に確かめられなかったときを足し、その1行を「（git が失敗した。origin/cloudflare や作業ブランチの refs が無いなど）」にした
+- scripts/tests/test_cleanup_logs.py: 判定のテストに、ログと決定だけ（出す）・ログと決定と docs/notes（出さない）を足し、表の文面・確かめられなかったときの1行の期待値を直した。直す前の cleanup_logs.py（88d678708）に当てると3件が FAIL
+- .github/workflows/cleanup-logs.yml: 冒頭のコメントに④の列挙を足し、通知の段のコメントを「一覧にするログか④のブランチがあるとき・④を確かめられなかったときだけ comment.md ができる」に（コメントだけ）
+- docs/logs/_template.md: 表の「ログ」（ログを cloudflare へ入れたなら blob/cloudflare/）・「マージ」（「ログのみ」の値）と、最終報告の項「マージした指示と、マージしない指示でログを cloudflare へ入れる指示では、最終ログを cloudflare にも push してから書く」
+- docs/notes/chat-side-operations.md: 調査だけの指示の項に「コードごと取り下げる指示には `work/<識別子>-log` の作成と push の許可も書く（共通手順には足さない）」を足した。WKP-38 で足した理由の括弧（「成果物が無い印。行の値によらずログは入る」）は外した。サイズは cloudflare の 22204 → 22279 bytes（75 bytes の純増。警告〈23552 超〉の外。docs/notes/ へは移していない）
+- docs/decisions/operations.md: 指示は「WKP-38 の節に足す」だが、docs/decisions/README.md の「1つの指示の決定を1つの見出しにまとめる」に従い、末尾に「2026-12-06（CHAT-1206-WKP-39）」の見出しを立てた（ルールの側を優先）
+- テスト: `python3 -m unittest discover -s scripts/tests` OK、node の共通の部品 67件・Worker 317件 pass
+
+### 3. 確かめ
+
+- cloudflare（週次の再生成などで進んでいた）を `git merge --no-edit origin/cloudflare` で衝突なく取り込んだ（a6d0a5b70）
+- 手元の dry-run（`python3 scripts/cleanup_logs.py --dry-run --issue-dir …`、a6d0a5b70）: 「ログと決定だけが未マージのブランチ: 1件」。成果物の差があるブランチ（work/1103-ryo5・1115-rsc-autowrite・1204-prp-nenpyo・1205-top・1206-wkp）は出ない。comment.md の④:
+
+```
+**④ ログと決定だけが未マージのブランチ（最終ログの cloudflare への push の押し忘れ）: 1件**
+
+| ブランチ | 先端のコミット | 未マージのログ・決定 |
+| --- | --- | --- |
+| work/1130-prp-pre | 2026-11-30 | CHAT-1201-PRP-32.md、docs/decisions/pros.md |
+
+_実行中の指示のブランチでなければ、docs/notes/branch-operations.md「ログと決定だけが未マージのブランチ」の手順で cloudflare に取り込む。_
+```
+
+  - work/1130-prp-pre はログと決定だけの実物（WKP-38 の判定では出なかった）。docs/logs だけのブランチは今は無く、テスト（test_only_branches_with_logs_and_decisions_only の work/a）で確かめた。docs/logs だけの実物は、週次の #357 のコメント（上の0）に出ている
+- cleanup-logs.yml の手動実行（dry_run、work/1206-wkp a6d0a5b70）: https://github.com/retroeater/mj/actions/runs/47714636432 success。ログに「ログと決定だけが未マージのブランチ: 1件」「work/1130-prp-pre … CHAT-1201-PRP-32.md, docs/decisions/pros.md」と、dry-run の #357 の本文の④の見出しが出た
+
 ## 報告
 
 - 状態: 対応中
@@ -78,4 +145,4 @@ CHAT-1206-WKP-38 の「判断が必要なこと」に答え、#716 の残りを�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f9afa044.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/59099539.md
