@@ -216,7 +216,7 @@ CHAT-1205-PRP-94 の表の #9（実物の列数とコードが使う列の数が
   - 直した後: テスト OK（全体）。作業ブランチで `headers=true` を再実行（run 47587527389）success、見出しと件数の節は1回目と同じ（「表示」の値は Y・N・空だけで、伏せた値は無い）
 
 ## 報告
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1206-PRP-102
 - ブランチ: work/1206-prp-hdr
 - ログ: https://github.com/retroeater/mj/blob/work/1206-prp-hdr/docs/logs/CHAT-1206-PRP-99.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-prp-hdr
@@ -235,12 +235,12 @@ CHAT-1205-PRP-94 の表の #9（実物の列数とコードが使う列の数が
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f162293e）: https://github.com/retroeater/mj-logs/tree/main/guide/f162293e
+ガイド文書（この版を写した時点の最新、mj e7545f5a）: https://github.com/retroeater/mj-logs/tree/main/guide/e7545f5a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e7545f5a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e7545f5a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e7545f5a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e7545f5a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e7545f5a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e7545f5a/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c0bd4281.md
