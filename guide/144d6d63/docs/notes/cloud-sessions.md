@@ -51,7 +51,7 @@ scratchpad は、その指示の中だけで使う一時ファイル（スクリ
 - **リモートにあり未マージ**: 次のどちらかのときだけ用意し、ほかは止まって報告する
   - 未マージの作業を続ける指示
   - 新しく作る指示で、未マージの分が docs/logs/ だけ（`git diff --no-renames --name-only origin/cloudflare...origin/work/<識別子>` に出るファイルがすべて `docs/logs/` の下。
-    三点なので作業ブランチ側の変更だけを見て、cloudflare を取り込んだマージの解決も出る。`--no-renames` で移動元も出す）。マージの後の最終ログを cloudflare へ追いの push しなかったとき（docs/notes/branch-operations.md「マージするとき」）にこの状態になる。
+    三点なので作業ブランチ側の変更だけを見て、cloudflare を取り込んだマージの解決も出る。`--no-renames` で移動元も出す）。マージの後の最終ログやマージしない指示のログを cloudflare へ入れなかったとき（docs/notes/branch-operations.md「マージするとき」）にこの状態になる。
     origin/cloudflare から作り直さない（リモートの最終ログが祖先にならず、push が fast-forward にならない）
 
   用意: ローカルに無ければ `git checkout -b work/<識別子> origin/work/<識別子>`。ローカルにあれば、それが `origin/work/<識別子>` と一致するかその祖先
