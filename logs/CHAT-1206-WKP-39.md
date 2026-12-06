@@ -160,17 +160,23 @@ _実行中の指示のブランチでなければ、docs/notes/branch-operations
 - 未マージのブランチとの重なり: work/1103-ryo5 の docs/notes/github-actions.md（36行）。`git merge-tree` では、この作業ブランチとの衝突も origin/cloudflare との衝突も同じ2ファイル（docs/decisions/ryoei.md・github-actions.md）で、前からある衝突。この指示の30行の変更は衝突の外。ほかは重ならない
 - ④に出た work/1130-prp-pre（CHAT-1201-PRP-32 のログと docs/decisions/pros.md）は、この指示では取り込まない（指示に無い。ログの状態の確かめと取り込みは次の指示で）
 
+### 6. マージと #716
+
+- 再 fetch・`git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1206-wkp:cloudflare`。範囲 **590995394..d7cd009c5**
+- d7cd009c5 の check-runs: Workers Builds: mj・mj-ask success、patrol・notify skipped。check-assets はこの SHA には付いていない（最後のコミットがログだけ。1つ前の先端で success、上の5）。本番の見え方は確かめていない（変えたのはスクリプト・テスト・ワークフローのコメント・文書で、配信されるファイルは無い）
+- #716 にコメントして閉じた https://github.com/retroeater/mj/issues/716#issuecomment-7466914068 （「状況:」ラベルは付いていなかった）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1206-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1206-wkp/docs/logs/CHAT-1206-WKP-39.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-WKP-39.md
+- 比較URL: https://github.com/retroeater/mj/compare/590995394...d7cd009c5
 - 確認用URL: なし
-- マージ: 未
-- issue: #716
+- マージ: 済（cloudflare d7cd009c5。Workers Builds が success）
+- issue: #716（閉じた）、#357（通知の④の判定を広げた先。触っていない）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: チャット側の skill（mj-logs を読むもの）が古い節名「docs/logs だけが未マージのブランチ」を参照していないか（このリポジトリからは見えない）。④に出た work/1130-prp-pre（CHAT-1201-PRP-32 のログと docs/decisions/pros.md）は取り込んでいない（この指示の範囲の外）
 - エラー: なし
 
 <!-- guide-links -->
