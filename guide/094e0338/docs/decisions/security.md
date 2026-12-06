@@ -322,3 +322,22 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - マージは条件付きで承認（テストが例外なく全部通る／`commit-push` を使う全部のワークフローと `regenerate-saikyo.yml` の手動実行〈書き込まない形〉が success／`commit-push` の push の段と `abema` で分けた job を bare の4通りで確かめる／zizmor の件数が増えない／差分が部品・それを使うワークフロー・`regenerate-saikyo.yml`・テスト・説明の docs だけ／走査のテストの例外が0で、origin/cloudflare では3つで落ちる／呼ばれ方ごとの振る舞いが変わらない／レビューの指摘が残っていない）
 - 作業中の回答: なし
 
+
+## 2026-12-06（CHAT-1206-MCE-01）
+
+- CVE-2026-133949（pip 同梱の certifi の eMudhra の証明書）が CI に当たるかを、Code に run のログで版を確かめさせ、セキュリティの系列の issue（#619）に書かせる
+- 作業中の回答: なし
+
+## 2026-12-06（CHAT-1206-PCR-07）
+
+- #619 に着手する。先に (2) Worker `mj-ask` の 404・405 の応答の `x-content-type-options: nosniff` をこの指示で直し、(1) CI の依存のハッシュ付きの requirements 化は、PCR の系列の `upsert-issue`・知らせの段の指示のマージの後に別の指示で直す（案A）。(3) `assets/houou_ask.js` の `image.src = thumb` はこの指示では触らない
+- (2) は直した: 404・405 を `workers/ask/src/ask.mjs` の `notFound`・`methodNotAllowed` で作り、nosniff を付ける（入口の `route.mjs` と週次の入口 `weekly.mjs`）。404・405 のほかの応答は変えない。nosniff の無いほかの応答（週次の入口の 401・200）は直さずに残し、範囲を広げるかは後で決める
+- マージは条件付きで承認（テストが全部通り 404・405 の nosniff のテストを足す／足したテストが直す前のコードで落ちる／差分が `workers/ask` と説明の docs だけ／404・405 のほかの応答が変わらないことをテストで示す／マージの後に Workers Builds の `mj-ask` が success で、本番の 404・405 に nosniff が付く／レビューの指摘が残っていない）
+- 作業中の回答: なし
+
+## 2026-12-06（CHAT-1206-PCR-08）
+
+- 週次の入口（`workers/ask/src/weekly.mjs`）の 401（Bearer が合わない）と 200（週次の要約）にも `x-content-type-options: nosniff` を足すのを、すぐ短い指示で行う（案B）。`workers/pros-redirect` の 301・Worker の例外による 500 系・WAF の 403 は範囲の外のまま
+- 直した: `ask.mjs` の `NOSNIFF` を `weekly.mjs` でも使う。ほかのヘッダと本文は変えない
+- マージは CHAT-1206-PCR-07 と同じ条件（対象を週次の入口の 401・200 に置き換え、本番は 401 で確かめ、200 は合言葉が要るのでテストで代える）で承認
+- 作業中の回答: なし
