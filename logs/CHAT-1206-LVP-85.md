@@ -140,28 +140,42 @@ CHAT-1206-LVP-84（判断待ち）の「判断が必要なこと」への回答�
 
 Workers Builds: mj（5c19967a0c）は success。配信の live.js に `countEl.textContent !== text` がある。(a)・(g)（360・375px）、(b)（16人・30行で食い違い0、前回と同じ。キーの表も同じ）、(e)（20項目が本番と同じ、エラー0）、(f)（古い league.js に4回差し替え、エラー0・`lexicalIsOld` true・結果は本番と同じ）をすべて繰り返し、すべて通った。docs のみの bc774798c4 は配信物を変えない。
 
+### マージ・本番の確かめ（手順3）
+
+- マージの前の fetch で origin/cloudflare が b3d4d1e6ae（CHAT-1206-PRP-106 のログと docs/decisions/pros.md のみ）に進んでいたので merge で取り込んだ（8c3ad52f59。衝突なし）。push の直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真なことを確かめ、`git push origin work/1206-lvp:cloudflare` で b3d4d1e6ae..8c3ad52f59 にした
+- 8c3ad52f59 の check-runs: Workers Builds（mj・mj-ask・mj-scheduler・mj-pros-redirect）・regenerate・sync は success、notify・patrol は skipped。regenerate は cloudflare にコミットを足さなかった。直後に別のセッションのマージ（65262578b6、workers/ask と docs のみ）が入ったが、配信の assets/ と HTML は変えない
+- 本番（https://ryoei.pro、`?v=<未使用の値>`、UA に mj-internal、headless Chromium）。live/ のトップの HTML は search_match.js → live.js の順で読み、league.js を読まない。pro/ は search_match.js → league.js → pro.js
+
+| 項目 | 結果 |
+|---|---|
+| (a) | 360・375px とも、「なつめ」「natsume」は候補2行・文は空。Enter・Escape の後は「該当する対局はありません」。「多井」は候補0・行41・文は空。「zzqq存在しない」は「該当する対局はありません」。scrollWidth は 360・375。ページのエラー0。通る |
+| (b) | 16人・30行の候補の件数・選んだ先の行の数・data の数は、プレビュー（5c19967a0c）の結果と完全に同じ（食い違い0）。キーの表（360・375px）も同じ。コンソールのエラーは Cloudflare Web Analytics の beacon.min.js の読み込みの失敗だけ（除く対象）。通る |
+| (e) | 6語・20項目が直す前の本番の結果と同じ。エラー0。通る |
+
+- 2回目のレビューの提案（0件の文の書き直しの往復、LoadOrderTest の正規表現）は #715 に起票した
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1206-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-85.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
-- 確認用URL: なし
-- マージ: 未
-- issue: #705
+- 比較URL: https://github.com/retroeater/mj/compare/c5dd77a37d...8c3ad52f59
+- 確認用URL: https://ryoei.pro/live/
+- マージ: 済（cloudflare 8c3ad52f59。マージ前の (a)〜(h) と本番の (a)(b)(e) はすべて通った）
+- issue: #705（決定と本番の確かめをコメントして閉じた）、#715（2回目のレビューの提案2点を起票）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: iPhone の Safari の変換中の Enter（実機が無く確かめていない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b3d4d1e6）: https://github.com/retroeater/mj-logs/tree/main/guide/b3d4d1e6
+ガイド文書（この版を写した時点の最新、mj 65262578）: https://github.com/retroeater/mj-logs/tree/main/guide/65262578
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b3d4d1e6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b3d4d1e6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b3d4d1e6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b3d4d1e6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b3d4d1e6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b3d4d1e6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/65262578/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
