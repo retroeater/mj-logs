@@ -100,6 +100,7 @@ origin/cloudflare 3b3b33d88 を merge した。衝突は前提のとおり6つ�
 
 - `scripts/tests/test_top_page.py` の `test_video_pages_get_the_band` の「番組でない」側の見本 `/jpml_pros.html` を `/pro/` に替えた（番組の正規表現に当たらない、今あるページ）。`/saikyo_mens.html` はテストに無かった
 - 退役したページの 301 の確かめ: `scripts/tests/test_redirects_inventory.py` が Worker の行（`mj-pros-redirect` のルート `ryoei.pro/jpml_pros.html*`）を一覧と突き合わせている。足していない
+- **記録の訂正（自己レビューで見つかった）:** `test_top_page.py` は取り込みで衝突なく自動で合わさったが、見本を直した後にこのファイルをマージのコミットから分けようとして `git restore --staged` をしたため、インデックスが作業ブランチ側（e73a7dc28^1）の版に戻り、マージのコミット e73a7dc28 では cloudflare 側の変更（TOP-30〜33 の検査 `test_band_content_follows_the_page_column`・`test_sheets_follow_the_page_column`・`test_pages_with_a_sheet_have_the_column`・`test_race_mark_matches_pages_with_the_race_column` と `test_ask_panel_is_as_wide_as_the_body_panel` の新しい形）が落ちた。作業ツリーには合わさった版が残っていたので、9156f4f78 がそれを戻している（9156f4f78 の版と cloudflare 側〈e73a7dc28^2〉の差は、TOP-28・29 の作業ブランチ側の変更と見本の差し替えだけ）。今の中身は正しく、テストは全件通る。e73a7dc28 だけを取り出すと `test_top_page.py` の1件がエラーになる。履歴は書き換えていない（push 済みのため）
 
 ### 3. 確かめ
 
@@ -126,9 +127,34 @@ origin/cloudflare 3b3b33d88 を merge した。衝突は前提のとおり6つ�
 | 切り替えの日付「2026-12-05」を公開の日に直す | TOP-29 の一覧に無いが要る。「2026-12-05 に切り替えた・公開した」と書いた箇所が、docs（handover・new-site-design・static-generation・top-page）、コードのコメント（`navbar.js`・`scripts/generate_top_page.py`・`scripts/regenerate.py`・`_redirects`・`.github/workflows/check-assets.yml`・`scripts/tests/test_top_page.py`）にある。公開の日がずれるなら、公開のマージの指示で直す |
 | `docs/notes/cloudflare.md` の「付けているページ」の「サイトのトップ `index.html`（…公開の日に入る）」 | 正しい。公開の日に「公開の日に入る」を外す |
 
+### 5. 自己レビュー
+
+新しい文脈のサブエージェント（e73a7dc28・9156f4f78）。1回目の途中で利用の上限に当たって止まり、戻ってから続けさせた。
+
+| 種類 | 指摘 | 扱い |
+|---|---|---|
+| 要修正 | マージのコミットで `test_top_page.py` の cloudflare 側の変更が落ち、9156f4f78 が黙って戻している。記録に無い | 記録を直した（上の「2.」）。中身は 9156f4f78 で正しい。コードは変えていない |
+| 提案 | static-generation.md の「大きく3系統」は、iPortfolio の行が無くなって2系統（ビルド時生成・静的なページ） | 見送り。作業ブランチ側の 49ba9aa31 の記述で、今回の取り込みの食い違いではない。公開の日の直しで扱う |
+| 提案 | cloudflare.md の「トップ階層の旧ページ」は `resource_dictionary.html`（新しい形）が収まらない。「トップ階層の `index.html` 以外」が正確 | 見送り。TOP-29 の語で、事実の食い違いではない |
+| 提案 | 9156f4f78 のメッセージ「今あるページを見本に」と、同じ並びの `/video_live.html`（退役済み）がそろわない | 見送り（メッセージだけの話。検査は正しい） |
+| 提案 | `scripts/regenerate.py` 50・122行のコメント「新トップ top/」が古い | 見送り。公開の日の直しの一覧に足す |
+
 ## 報告
 
-（作業中。レビュー待ち）
+- 状態: 判断待ち
+- ブランチ: work/1205-top
+- ログ: https://github.com/retroeater/mj/blob/work/1205-top/docs/logs/CHAT-1206-TOP-38.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1205-top
+- 確認用URL: プレビューあり（URL は最終報告。`/` が新トップ、`/top`・`/top/` は `/` へ 301）
+- マージ: 未（指示の「判断待ちで止まる」のとおり。公開の日に別の指示で）
+- issue: #101
+- 判断が必要なこと:
+  - 確かめ (3) の扱い: cloudflare との比べで `index.html`（466 行）に差が出た。同じコードどうしでは差分なし。差は旧トップ（手書き）と今日の中身で作り直した新トップの違いで、TOP-29 の生成物の一覧にあるファイルなので範囲の内とした。公開の日の比べでも同じ差が出る
+  - マージのコミット e73a7dc28 だけでは `test_top_page.py` の1件がエラーになる（cloudflare 側の検査を落とし、次の 9156f4f78 で戻した。経過の「2.」）。今の先頭は正しい。履歴は書き換えていない
+  - 公開の日の直しの一覧（経過の「4.」の表）: redirects.md の「入れた日」、各所の「2026-12-05 に切り替え」の日付、cloudflare.md の「公開の日に入る」、`scripts/regenerate.py` の古いコメント、static-generation.md の「3系統」
+- 未確認の項目:
+  - 実機のブラウザでの見え方（プレビューの HTML を curl で見たまで。見た目は TOP-28 から変えていない）
+- エラー: なし（自己レビューの途中で利用の上限に当たり、戻ってから続けた）
 
 <!-- guide-links -->
 ---
@@ -141,4 +167,4 @@ origin/cloudflare 3b3b33d88 を merge した。衝突は前提のとおり6つ�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/144d6d63/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f9afa044.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/59099539.md

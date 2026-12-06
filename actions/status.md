@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 04:21 JST
+- 書き出した時刻: 2026-12-07 08:12 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:10 | push | work/1206-wkp | in_progress | #2019（47714617238） |  |
+| 2026-12-07 08:10 | push | work/1206-wkp | in_progress | #2018（47714605540） |  |
 | 2026-12-06 23:42 | push | work/1206-wkp | success | #2017（47662495255） | 1分31秒 |
 | 2026-12-06 23:35 | push | work/1206-prp-moushiokuri | success | #2016（47661803836） | 1分45秒 |
 | 2026-12-06 23:31 | push | work/1206-wkp | success | #2015（47661353320） | 1分28秒 |
-| 2026-12-06 23:30 | push | work/1206-wkp | success | #2014（47661266584） | 1分38秒 |
-| 2026-12-06 23:30 | push | work/1206-aic | success | #2013（47661197725） | 1分37秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:11 | check_run | cloudflare | skipped | #2581（47714707068） | 0分01秒 |
 | 2026-12-06 23:32 | check_run | cloudflare | skipped | #2580（47661440339） | 0分01秒 |
 | 2026-12-06 23:29 | check_run | cloudflare | skipped | #2579（47661179351） | 0分09秒 |
 | 2026-12-06 23:28 | check_run | cloudflare | skipped | #2578（47661011505） | 0分01秒 |
 | 2026-12-06 23:27 | check_run | cloudflare | skipped | #2577（47660944625） | 0分01秒 |
-| 2026-12-06 23:24 | check_run | cloudflare | skipped | #2576（47660634911） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -133,11 +133,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 08:10 | workflow_dispatch | work/1206-wkp | success | #23（47714636432） | 0分36秒 |
 | 2026-12-06 23:16 | workflow_dispatch | work/1206-wkp | success | #22（47659868635） | 0分39秒 |
 | 2026-12-05 08:45 | workflow_dispatch | work/1205-pcr | success | #21（47449248088） | 0分41秒 |
 | 2026-11-16 11:48 | workflow_dispatch | work/1116-acf | success | #20（43794402283） | 0分31秒 |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #19（42553387977） | 0分30秒 |
-| 2026-11-02 08:40 | workflow_dispatch | work/1102-nod | success | #18（41363287157） | 0分26秒 |
 
 ## convert-x-posts.yml
 
