@@ -29,7 +29,6 @@
 | 対象 | セレクタ | 説明文の上限 |
 |---|---|---|
 | 表11ページ（幅100%） | `body:has(.mj-table)` | `none` |
-| リーグ2ページ | `body:has(.mj-league-chart-desktop)` | `--mj-league-chart-desktop-width`（1400px）。480px以下はモバイル用SVG（上限なし）に合わせ `none` |
 | 牌効率 | `body:has(.mj-bar-chart-desktop)` | `--mj-bar-chart-desktop-width`（1200px）。480px以下は `--mj-bar-chart-mobile-width`（360px） |
 
 - 帰り道: 一覧（`video_wayhome`）は `body:has(.mj-video-list)` で `none`（上のカードの並びと同じ左右の余白、2026-10-13）。

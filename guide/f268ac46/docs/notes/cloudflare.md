@@ -554,10 +554,12 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 （遅行の指標なので「出ていない」を付ける根拠にしない）。もとの #113（2026-09-11）の「付けない」は、`?name=` で選手を選ぶページの
 検索流入を正規化で失わないための判断で、新しい基準の「付けない」側に引き継いでいる。
 
-- **付けないページ:** トップ階層（`jpml_pros.html` など。`?name=` などの着地がある。`jpml_pros.html` は pro/ の公開で Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#641・`docs/notes/pros-redirect-worker.md`）・各大会と saikyo/ の
+- **付けないページ:** 各大会と saikyo/ の
   個人成績 `players/`（`?name=` で選手を選ぶ。#638。選手個別ページ pro/〈#219〉と `?name=` からの 301 ができるまでの暫定）・
   `saikyo/vs/`（`?name=A,B` で選手の組を選ぶ）・`title/` の入口（旧 `jpml_titles.html?name=` が 301 で着き、選手の検索結果になる。
-  #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）
+  #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`study/` と `books/` の一覧・各大会の `leagues/`。公開のときに決める）。
+  旧 `jpml_pros.html` はトップ階層で `?name=` の着地があったため付けなかった（2026-12-05 に退役し、Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#645・`docs/notes/pros-redirect-worker.md`）
+- **基準では付ける側だが今は canonical を持たないページ:** トップ階層の `resource_dictionary.html`・`resource_efficiency.html`・`rh_results.html`・`rh_results_detail.html`（ページの JS〈`resource_dictionary.js`・`table.js`・`navbar.js`〉もページの中もクエリを読まない。2026-12-06 に確かめた、#560）
 - **付けているページ（2026-11-01 の生成の後で 2,763件: title/ 383・saikyo/ 889・houou/ 11・jwrc/ 11・wrcr/ 11・ouka/ 10・mtsuku/ 62・wayhome/ 44・exam/ 13・pro/ 1,099・noindex の books/ 190・study/ 40）:** 表示の絞り込み・切り替えだけか、クエリを読まないページ。houou/・ouka/・jwrc/・wrcr/ のトップ・
   `ranking/<部門>/`（`?name=` は表の行の印、`?division=` はその部門のページへ移すだけ）・`race/`（`?term=`・`?league=`）、
   saikyo/ のトップ（`?q=` は個人成績へ移すだけ）・`ranking/`・`years/`・年度・対局・卓、title/ の大会・期（`?q=`・`?name=` の検索欄）、
