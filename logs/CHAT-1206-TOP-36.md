@@ -61,9 +61,78 @@ AI 検索（`assets/top_ask.js`）の答えに出る選手のカードの写真�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- Chat-Ref の重複なし。work/1206-top は TOP-35 でマージ済みだったので、origin/cloudflare から作り直した（着手時 5728fd6bd）
+- #696 は closed だが、指示文では背景として挙げているだけなので止まる条件には当たらない
+- #101: 他セッションの着手中なし。着手中を書いた
+
+### 1. 前提の確かめ
+
+- `assets/top_ask.js` の `initialMark()`（頭文字の丸）と `photoMark()`（写真の `<img>`、`width`/`height` 属性は 40）が `mj-houou-suggest-photo`（32px）を使っていた。`playerCard()` は行全体が `<a>`、右端に ›、名前の上に大会のチップ。前提どおり
+- `.mj-houou-suggest-photo` の読み手（どれも変えていない）:
+
+| 読み手 | 使い方 |
+|---|---|
+| `assets/top.js`・`scripts/generate_top_page.py` | 「選手を探す」の候補の一覧（32px、残す違い） |
+| `assets/league.js`・`assets/saikyo.js`・`assets/title.js` | 各ページの「選手を探す」の候補 |
+| `assets/pro.js`・`scripts/generate_pro_pages.py`（PRP） | pro/ の候補と行 |
+
+- 行の 40px の丸のクラスは `.mj-saikyo-n-avatar`（`style.css`、`test_player_parts.py` の PHOTO_SIZES の「行」）。`saikyo.js`・`title.js`・`pro.js` の行でも使い、頭文字の丸（`.is-initial`）の規則も持つ。`.mj-houou-player-photo` は名前の面の 72px なので使わない
+- 未マージの work/ ブランチで `assets/top_ask.js`・`style.css`・`scripts/tests/test_player_parts.py` を変えるもの: work/1204-prp-nenpyo（`style.css` の年表の規則）だけ。今回の関数・規則・検査には触れず、取り込みの衝突の組も cloudflare に対するものと同じ（既存）。止まる条件には当たらない
+
+### 2. 直しと検査
+
+- `assets/top_ask.js`（e245d7f1f）: `initialMark()` を `element('span', 'mj-saikyo-n-avatar is-initial', …)`、`photoMark()` を `element('img', 'mj-saikyo-n-avatar')` にした。属性の 40 はそのままで CSS とそろう。`style.css` は変えていない（既存の行の丸のクラスを使い、値を2か所に書かない）
+- 検査: `test_player_parts.py` の既存の形に合わせ、JS の部品は `ScriptPartsTest` の静的な確かめ（ファイルの文字列を読む）にした。node で動かす形は `test_top_page.py` の別の部品の検査で、選手の部品の検査は静的な形なのでそちらに合わせた。`test_ask_cards` で、候補の 32px のクラスを使わないこと・頭文字の丸と写真が行の丸のクラスであること・属性が PHOTO_SIZES の 40 と同じこと・読めなければ頭文字の丸・行全体のリンクと ›・押した先が応答の url（サイトの中だけ）・チップが名前の上・3枚まで、を確かめる。INTENDED_EXCEPTIONS に「AI 検索のカード」を足した
+- 修正前のコード（cloudflare の worktree に新しい検査を写した）では `test_ask_cards` が落ちることを先に確かめた。直した後は全体のテストが通る（2684件）
+- `docs/decisions/top.md` に決定を足した
+- docs/notes/design.md と食い違う箇所（AIC-71 が書くので直していない）:
+  - 「選手の部品」の行の「写真は行の 40px（…TOP の直しまでは 32px、#654）」
+  - 同じ行の「`scripts/tests/test_player_parts.py`（AI 検索のカードは TOP の直しで足す、#654）」
+  - docs/decisions/pros.md の同じ趣旨の記述は決定の記録なので触れない
+
+### 3. 自己レビュー・比べ・画面
+
+- origin/cloudflare 13391c1ce（LVP-93、docs のみ）を取り込んだ（6576e9863、衝突なし）
+- 自己レビュー（新しい文脈のサブエージェント）:
+
+| 回 | 対象 | 要修正 | 提案 | 扱い |
+|---|---|---|---|---|
+| 1 | e245d7f1f | 0 | 3（関数の切り出しが外れたら分かる形にする・検査のコメントから Chat-Ref を外す・押した先の確かめを足す） | 3件とも 3642a4eb6 で直した |
+| 2 | 3642a4eb6 | 0 | 0 | — |
+
+- 比べ: 起動前にスプレッドシートを読み書きする実行が無いことを確かめた。run 47656917633（6576e9863、dry_run・all・compare_ref＝13391c1ce）成功、「compare: 差分なし」。楽天の書影の差もなし
+- 画面（Playwright、UA に mj-internal。houou/ の AI 検索に、写真のある選手と頭文字の選手の答えの見本を流し込んだ）:
+
+| | 直す前（cloudflare） | 直した後（プレビュー） |
+|---|---|---|
+| カードの丸 | 32×32（属性 40） | 40×40（属性 40） |
+| カードの高さ | 66〜67px | 66〜67px（変わらない） |
+| 頭文字の字・背景 | — | 16px、明暗とも行の頭文字の丸と同じ色 |
+
+- 写真の見本は pbs.twimg.com の代わりに置いた画像（外部へは取りに行っていない）
+- ほかの部品: 「選手を探す」の候補の丸は 32px、pro/ の行の丸は 40px のまま（直す前と後で同じ）
+- 画面: `docs/logs/CHAT-1206-TOP-36/` の `ask-390-light.png`・`ask-390-dark.png`・`ask-1280-light.png`・`ask-1280-dark.png`（直した後）、`ask-390-light-before.png`・`ask-1280-light-before.png`（直す前）
+- cloudflare との差分の一覧: `assets/top_ask.js`・`scripts/tests/test_player_parts.py`・`docs/decisions/top.md`・このログと画面
+
 ## 報告
 
-（作業中）
+- 状態: 判断待ち
+- ブランチ: work/1206-top
+- ログ: https://github.com/retroeater/mj/blob/work/1206-top/docs/logs/CHAT-1206-TOP-36.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-top
+- 確認用URL: プレビューあり（URL は最終報告。houou/ の AI 検索で選手の答えを出す）
+- マージ: 未（指示の「判断待ちで止まる」のとおり）
+- issue: #101・#696
+- 判断が必要なこと:
+  - cloudflare へのマージ
+  - docs/notes/design.md の「選手の部品」の行の「TOP の直しまでは 32px」「AI 検索のカードは TOP の直しで足す」は、マージの後は古くなる（AIC-71 で書き直す想定）
+- 未確認の項目:
+  - 本番での見え方（マージしていないため）
+  - 実際の X の写真での見え方（画面は代わりの画像）
+- エラー: なし
 
 <!-- guide-links -->
 ---
