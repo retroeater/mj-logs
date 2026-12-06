@@ -199,28 +199,48 @@ CHAT-1205-PRP-94 の表の #9（実物の列数とコードが使う列の数が
   #### 15. R_候補
   - 候補: A:種別 / B:対象キー / C:対象 / D:候補 / E:確度 / F:出典URL / G:引用文 / H:調べた日時 / I:モデル / J:費用 / K:状態 / L:備考
   - 鳳凰_連盟ニュース: A:期 / B:前後 / C:リーグ / D:名前 / E:紙面の名前 / F:節 / G:累計 / H:紙面の順位 / I:号 / J:ページ / K:確度 / L:表の決め方 / M:調べた日時
+- 自己レビュー（新しい文脈のサブエージェント、1往復、対象 da8e94ce0..b2b0775d2）:
+
+  | 指摘 | 扱い |
+  |---|---|
+  | 要修正: 「表示」の値を3文字まで出すと、日本語の名前（1〜3文字）が出うる。`TRUE` などは伏せてしまう | 9c213553c で英数字5文字までだけ出し、ほかは「（伏せた値）」にした（検査に「佐藤」「TRUE」を足した） |
+  | 要修正: `docs/notes/sheets-reader.md` の起動手順が「入力なし」のまま | 9c213553c で入力 `headers` の扱いを書いた |
+  | 1行目が見出しでないタブでは値が出る | docs に1文足した（今の実物では全タブの1行目が列の名前だった） |
+  | 見出しの前後の空白を除いていない | 9c213553c で除いた（`lib/sheets.header_indexes` と同じ） |
+  | `--headers` のときもサマリーの冒頭が「見出しは出さない」 | 9c213553c で直した |
+  | import の順 | 9c213553c で直した |
+  | 知らない引数を無視する | 直さない（ワークフローからは決まった語しか渡らない） |
+  | ワークフローが env で渡すことの検査が無い | 9c213553c で足した |
+  | 2行目以降の値の経路・既定の出力・インジェクション・手動実行だけ・列の文字（AAA まで全通り）・修正前で落ちる検査 | 問題なし |
+
+  - 直した後: テスト OK（全体）。作業ブランチで `headers=true` を再実行（run 47587527389）success、見出しと件数の節は1回目と同じ（「表示」の値は Y・N・空だけで、伏せた値は無い）
 
 ## 報告
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1206-prp-hdr
 - ログ: https://github.com/retroeater/mj/blob/work/1206-prp-hdr/docs/logs/CHAT-1206-PRP-99.md
-- 比較URL: なし
-- 確認用URL: なし
-- マージ: 未
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-prp-hdr
+- 確認用URL: なし（配信するページは変えていない。手動実行 run 47587010996・47587527389 で確かめた）
+- マージ: 未（平野さんの判断待ち）
 - issue: なし
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - `check_sheets_reader.py` の `--headers`（ワークフローの入力 `headers`、既定は偽）をマージするか
+  - 消す候補 10列: R_タイトル戦_成績「良栄」の G〜J 対局者1〜4・P〜S 1着〜4着・T 合計（9列）、R_その他「辞書」の B サブカテゴリ（1列）。どのコードも読まない
+  - 要判断 10件: 「備考」の列5つ（成績の桜花・JWRC・WRCR・最強戦、マスタの Ampai。手で書くメモと見られる）、R_候補のタブ「鳳凰_連盟ニュース」（PRP-94 のまま）、「表示」が Y でない行4つ（最強戦 N 92行、鳳凰 N 595行、桜花 N 139行、タイトル 空 94行。生成は Y の行だけを読む）
+  - 平野さんが手で消すときの順番の注意: (1) 名前で読むタブ（成績・マスタ・その他）は、読まない列を消しても生成は止まらない。(2) ただし必須の見出しは消さない: マスタ「タイトル」の「備考」、選手「別名」の全列（完全一致で照合）、その他「書籍」の凍結中の books/ が読む列。(3) 列の文字で読む「孤立牌」の比較の「シート1」は C・D を消さない（E の「表示」がずれる）。(4) 「良栄」の9列は、ほかの列の数式が参照していないかを先に確かめる（値はこの指示では読んでいない）。(5) mj_saikyo_mens は CHAT-1206-PRP-98 のマージの後
+  - CHAT-1206-PRP-98（work/1206-prp-mens）と同じテストのファイルを変える（向こうは件数の行、こちらは検査の追加で別の箇所）。マージの順によっては取り込みのときに確かめる
+- 未確認の項目: 「良栄」の9列・「備考」の列に値や数式が入っているか（値を読まない設計のため）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 27d83bc2）: https://github.com/retroeater/mj-logs/tree/main/guide/27d83bc2
+ガイド文書（この版を写した時点の最新、mj f162293e）: https://github.com/retroeater/mj-logs/tree/main/guide/f162293e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/27d83bc2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f162293e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
