@@ -60,6 +60,20 @@ TOP-34 は、マージの条件 (1)〜(3) を2回とも満たしたが、2回と
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし
+- Chat-Ref の重複なし。work/1206-top はリモートにあり未マージ（c502ca210）
+- TOP-34 のログの `## 報告` の状態は「中断」だった。末尾に ` / 続き: CHAT-1206-TOP-35` を足した
+- #101: 他セッションの着手中なし（直近は TOP-34 の解除）。着手中を書いた
+
+### 1. 最初の取り込みとマージの条件
+
+- origin/cloudflare 045d9e58c を取り込んだ（c970fded2、衝突なし。`style.css` は自動で合わさった）。入ってきたのは PRP-97（`scripts/lib/pro_stats.py` はすでに TOP-34 で取り込み済み）と LVP-82（`scripts/generate_live_pages.py`・`scripts/generate_pro_pages.py`・`style.css`・live/・pro/ の生成ページ・docs）。LVP-82 の `style.css` の変更に `.mj-houou-sheet`・`--mj-page-w` の行は無い（TOP-34 の下見）
+- (1) テスト OK
+- (2) `git diff --name-only origin/cloudflare...HEAD`: `style.css`・`scripts/tests/test_top_page.py`・`docs/notes/design.md`・`docs/decisions/top.md`・TOP-32〜35 のログ（と TOP-32・33 の画面）
+- (3) 起動前の実行中は別のブランチの「公開対象の検査」（スプレッドシートを読み書きしない）だけ。run 47586070728（c970fded2、dry_run・all・compare_ref＝045d9e58c）: 成功、「compare: 差分なし」。楽天の書影の差なし
+
 ## 報告
 
 （作業中）
@@ -67,12 +81,12 @@ TOP-34 は、マージの条件 (1)〜(3) を2回とも満たしたが、2回と
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9f56d33c）: https://github.com/retroeater/mj-logs/tree/main/guide/9f56d33c
+ガイド文書（この版を写した時点の最新、mj 1148aa71）: https://github.com/retroeater/mj-logs/tree/main/guide/1148aa71
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9f56d33c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1148aa71/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
