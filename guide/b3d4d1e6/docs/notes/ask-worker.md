@@ -19,7 +19,8 @@ pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の
 | `workers/ask/test/query.test.mjs` | `node --test 'workers/ask/test/*.test.mjs'`（Claude は呼ばない）。テストは最新の期・年度（データの時点 asof・最新の決勝を含む）をデータから読む。数で持たない（データの作り直しで落ちないように。2026-12-04）。選手の答えの文を確かめるテストは、期で絞った問い・成績が今後増えない選手・tiny を使う（実データを過去の期で切った写しは `test/frozen.mjs`）。名字・略称の問いを確かめるテストは、実データの名簿の人数に頼らず tiny の名簿を使う（`frozen.mjs` の `rosterOf`・`roster`） |
 | `scripts/tests/test_ask_data.py` | 生成のうちシートを読まない部分（`build()`・`finals_data()`）のテスト |
 | `workers/ask/wrangler.jsonc` | Worker `mj-ask` の設定（ルート `ryoei.pro/api/*`、D1 `mj-ask`、vars） |
-| `workers/ask/src/index.mjs` | 入口。POST `/api/ask`・GET `/api/ask/status`・POST `/api/ask/weekly`（週次の再実行、下の「週次の cron」）、ほかの `/api/*` は 404 |
+| `workers/ask/src/index.mjs` | 入口。データの JSON を読み、要求は `route.mjs` に渡す。週次の cron の `scheduled` |
+| `workers/ask/src/route.mjs` | 振り分け。POST `/api/ask`・GET `/api/ask/status`・POST `/api/ask/weekly`（週次の再実行、下の「週次の cron」）、ほかの `/api/*` は 404、メソッドの違いは 405（週次の入口の 404・405 は `weekly.mjs`）。404・405 は `ask.mjs` の `notFound`・`methodNotAllowed` が `x-content-type-options: nosniff` を付けて作る（`_headers` は Worker の応答に効かない。#619 の2）。データの JSON を読まないので node から読める。テストは `workers/ask/test/route.test.mjs` |
 | `workers/ask/src/ask.mjs` | 受付の本体（入力の検査・回数・Claude の2回の呼び出し・記録） |
 | `workers/ask/schema.sql` | D1 の表（B2 で D1 の Console に貼る） |
 | `workers/ask/src/weekly.mjs` | 週次の cron（ブックへの書き出し・90日の削除、下の「週次の cron」） |
@@ -560,7 +561,7 @@ SELECT day, length(ip_hash) AS hash_length, n FROM ip_counts;
 ワークフローは `POST https://ryoei.pro/api/ask/weekly` を Secret `ASK_WEEKLY_TOKEN` の Bearer で1回呼び、cron と同じ `weekly` を動かして、応答の要約（`cutoff`・`until`・`sheet`〈`appended`・`sheetDeleted`〉・`d1Deleted`）を実行サマリーに出す。HTTP 200 以外か `sheet` が null なら failure。
 同じ回を何度動かしても、ブックの最後の行の日時より後の行だけを足すので重ならない（2回目の `appended` は 0）。ただし cron の回（月曜 3:00 JST 前後）と同時に動かすと、両方が同じ最後の日時を読んで行が重なるので、重ねない。
 **WAF**: `POST /api/ask/weekly` が Worker に届くには、WAF のカスタムルールに例外が要る（`docs/notes/cloudflare.md`「カスタムルール「Block non-GET/HEAD methods」」）。
-合言葉 `ASK_WEEKLY_TOKEN` は長い乱数（32バイト以上）にする（この入口は回数の制限〈Rate limiting rule は `/api/ask` だけ〉を受けない）。入口は Worker に Secret が無ければ 404、POST 以外は 405、Bearer が合わなければ 401（時間の一定な比較）で、来訪者の質問の受付（回数の制限・Origin）とは別。応答に質問文・答えは入らない。検査は `weekly.test.mjs`。
+合言葉 `ASK_WEEKLY_TOKEN` は長い乱数（32バイト以上）にする（この入口は回数の制限〈Rate limiting rule は `/api/ask` だけ〉を受けない）。入口は Worker に Secret が無ければ 404、POST 以外は 405（どちらも nosniff を付ける）、Bearer が合わなければ 401（時間の一定な比較。401 と週次の要約の 200 には nosniff を付けていない）で、来訪者の質問の受付（回数の制限・Origin）とは別。応答に質問文・答えは入らない。検査は `weekly.test.mjs`。
 
 Google の認証: サービスアカウントの JSON の鍵の `client_email`・`private_key` で JWT を RS256（WebCrypto）で署名し、`https://oauth2.googleapis.com/token` でアクセストークンに替える（スコープ `https://www.googleapis.com/auth/spreadsheets`。読み書きできるのは共有されたブックだけ）。
 Worker から出るのは `oauth2.googleapis.com`・`sheets.googleapis.com` だけで、ブラウザの外部ドメインは増えない。
