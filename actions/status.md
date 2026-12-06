@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-06 17:59 JST
+- 書き出した時刻: 2026-12-06 18:02 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 17:59 | check_run | cloudflare | skipped | #2554（47630704777） | 0分01秒 |
+| 2026-12-06 17:59 | check_run | cloudflare | skipped | #2553（47630704754） | 0分01秒 |
 | 2026-12-06 17:54 | check_run | cloudflare | skipped | #2552（47630298741） | 0分07秒 |
 | 2026-12-06 17:52 | check_run | cloudflare | skipped | #2551（47630140225） | 0分01秒 |
 | 2026-12-06 17:47 | check_run | cloudflare | skipped | #2550（47629713549） | 0分01秒 |
-| 2026-12-06 13:48 | check_run | cloudflare | skipped | #2549（47610037905） | 0分02秒 |
-| 2026-12-06 13:48 | check_run | cloudflare | skipped | #2548（47610035444） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -224,11 +224,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-06 18:00 | workflow_dispatch | work/1206-prp-cards2 | in_progress | #1172（47630763111） |  |
 | 2026-12-06 17:51 | workflow_dispatch | work/1206-prp-cards2 | success | #1171（47630075468） | 7分04秒 |
 | 2026-12-06 13:28 | push | cloudflare | success | #1170（47608418711） | 3分05秒 |
 | 2026-12-06 13:10 | workflow_dispatch | work/1206-lvp | success | #1169（47606874990） | 3分27秒 |
 | 2026-12-06 12:05 | workflow_dispatch | work/1206-lvp | success | #1168（47601495713） | 1分29秒 |
-| 2026-12-06 12:02 | push | cloudflare | success | #1167（47601176103） | 3分13秒 |
 
 ## regenerate-saikyo.yml
 
