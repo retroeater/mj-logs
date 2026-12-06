@@ -1,0 +1,85 @@
+# CHAT-1206-LVP-88
+
+- 着手日時: 2026-12-06
+- 対象issue: なし
+- ブランチ: work/1206-lvp
+- 着手時HEAD: 536a1cb3c9
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：マージの後の最終ログだけが作業ブランチに残っても、次の指示が「未マージ」で止まらないよう、作業ブランチの用意の判定を直す（docs のみ）
+Chat-Ref: CHAT-1206-LVP-88
+マージ: 承認済み（チャットで）。変更は docs のみ（`docs/notes/cloud-sessions.md`・`docs/instruction-template.md`・`docs/decisions/`・`docs/logs/`）。範囲の外を変える必要が出たら、マージせずに止まる
+貼る時機: CHAT-1206-LVP-87 の完了の後（`git log origin/cloudflare --grep='CHAT-1206-LVP-87'` にコミットがあること。満たされなければ何もせず止まる）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → origin/cloudflare を起点に work/<識別子>〈手順は docs/notes/cloud-sessions.md〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1206-lvp を使う。今は LVP-87 の最終ログ（536a1cb3c9、docs/logs のみ）だけが未マージの見込みなので、未マージの作業を続ける手順（`git checkout -b work/1206-lvp origin/work/1206-lvp` のうえ、`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら `git merge origin/cloudflare`。rebase しない）で用意する。docs/logs のほかに未マージのコミットがあれば止まる
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+マージの後に最終ログ（docs/logs のみ）を作業ブランチにだけ push すると、その作業ブランチは cloudflare の祖先でなくなる。そのため、同じブランチを使う次の指示が、雛形の作業ブランチの行（「マージ済みでなければ止まる」）で着手前に止まる。CHAT-1206-LVP-86 がこれで止まり（欠番）、LVP-87 の後も同じ状態になった。受け手側の判定を1か所で直し、雛形の行はその判定を参照するだけにする。
+
+### 決定（2026-12-06、平野さん）
+- 受け手の判定を直す（案A）。マージの後の最終ログも毎回 cloudflare へ追いの push をする案（B）と、チャット側の雛形の行に条件を足す案（C）は取らなかった
+- 直前の決定: LVP-86 の止まりには「未マージのまま続ける」（Code の案1）を選んだ
+
+### 前提（チャット側。平野さんの決定ではない）
+- 案Aの細部（チャット側の案）: 平野さんに示したときは「docs/logs だけが未マージならマージ済みと同じに扱って origin/cloudflare から作り直す」と書いた。しかし作り直すと、リモートの `work/<識別子>` に残った最終ログのコミットが新しいブランチの祖先にならず、push が fast-forward にならない（force push が要る）と見ている（要確認）。そこで、「docs/logs/ だけが未マージなら、未マージの作業を続ける手順で用意する」とする（次のマージで最終ログも cloudflare に入る）。これは LVP-87 で実際に通った手順
+- 判定の書き方（チャット側の案。Code が実物に合わせて直してよい）: `git log --format= --name-only origin/cloudflare..origin/work/<識別子>` に出るファイルがすべて `docs/logs/` の下なら、未マージの作業を続ける手順で用意する。ほかのファイルが1つでもあれば、今までどおり止まる
+- 直す箇所（チャット側の grep。2026-12-06 の origin/cloudflare）:
+  - `docs/notes/cloud-sessions.md`「作業ブランチの用意」の場合分け（「ローカルに無く、リモートにあってマージ済み」の行の付近。ローカルにある場合の分け方にも同じ状態が出るなら合わせる）
+  - `docs/instruction-template.md` の「クラウドセッションで新しく作る」作業ブランチの行（7 行付近）: 括弧の中の `is-ancestor` のコマンドと「マージ済みでなければ止まる」を、cloud-sessions.md「作業ブランチの用意」の判定を参照する形にする（判定を2か所に書かない。行は短くなる見込み）
+- `check-assets.yml` の上限と警告域（instruction-template.md を含む4文書）を作業ブランチの上で測り、超えないことを確かめる
+
+### 知見 → 選んだ層 → 理由
+| 知見 | 選んだ層 | 理由 |
+|---|---|---|
+| マージの後の最終ログだけが作業ブランチに残り、続く指示が「未マージ」で止まる（LVP-85・87 の後に起きた。LVP-86 が止まった） | 受け手の手順（`docs/notes/cloud-sessions.md`「作業ブランチの用意」）。雛形の行は参照だけに | 状態を作るのも判定するのも受け手。判定を1か所に置けば、雛形の版や人の注意に頼らずに済む。最終ログの追いの push（案B）は手順が1つ増え、今回の4回はどれも push されていなかった。雛形の行に足す（案C）とすべての系列の行が長くなり、古い雛形で書いた指示では防げない。テスト・hook にするほどの頻度と害（着手前に止まるだけ）は無いと見て、今回は手順の文で直す |
+
+## 手順
+1. **着手前の確かめ**: 上の作業ブランチの行のとおり用意し、未マージのコミットの一覧（ファイル名付き）をログに書く。`git grep -n 'is-ancestor origin/work'` などで同じ判定を書いた箇所をすべて洗い出してログに列挙する（`docs/logs/` を除く）
+2. **直し**: 前提の2か所（洗い出しで見つかったほかの箇所も、範囲の内なら）を直す。直した場合分けを、LVP-87 の後の今の状態（docs/logs のみが未マージ）と、docs/logs 以外のファイルが未マージの状態（作業用のブランチで再現してよい。リモートには push しない）に当てはめ、手順どおりに進む・止まることをログで確かめる。上限と警告域を測る。docs/decisions/operations.md に決定の節を足す。最終報告の前に docs/notes/self-review.md のとおりサブエージェントにレビューさせる
+3. **マージ**: CLAUDE.md「ブランチ運用」のとおりマージする（docs のみ）
+
+## 止まる条件
+- 前提の「作り直すと push が fast-forward にならない」という見立てが誤りで、作り直す形の方が手順として単純だと分かった（決定の案Aの範囲の中で形を選び直すことになるので、直さずに報告する）
+- 直す箇所が範囲（docs のみ）の外に及ぶ（CLAUDE.md・hook・スクリプトなど）
+- 4文書の上限・警告域を超える
+- docs/logs のほかに未マージのコミットが work/1206-lvp にある
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1206-LVP-88.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1206-lvp
+- ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-88.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
+- 確認用URL: なし
+- マージ: 未
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 3f5422e9）: https://github.com/retroeater/mj-logs/tree/main/guide/3f5422e9
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
