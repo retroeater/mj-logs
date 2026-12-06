@@ -64,17 +64,30 @@ CHAT-1206-LVP-91（判断待ち）の「判断が必要なこと」への回答�
 | work/1011-swp-hnd | 364ae47f37 | 364ae47f37 docs: report CHAT-1011-SWP-18 (merged) | docs/logs/CHAT-1011-SWP-18.md | 60afa2f1e2（同上） | 同上 |
 | work/1011-swp-nav | f949abb055 | f949abb055 docs: report CHAT-1011-SWP-14 (merged) | docs/logs/CHAT-1011-SWP-14.md | 60afa2f1e2（同上） | 同上 |
 
+### 2. 取り込み
+
+- 決定を、マージより前のコミットとして docs/decisions/operations.md の LVP-92 の見出しに足した（71e8afd96b。CLAUDE.md「作業ログ」の決定の行）
+- 各ブランチで `git merge --no-ff --no-commit origin/<ブランチ>` → `git status --porcelain` が `DU <そのログ>` の1行だけであることを確かめ → `git rm <そのログ>` → コミット。木の差分は `git diff --stat <取り込み前> <取り込み後>`
+
+| ブランチ | 衝突 | 取り込みのコミット | 木の差分 |
+|---|---|---|---|
+| work/1009-swp-526 | `DU docs/logs/CHAT-1010-SWP-12.md` だけ → 削除を採った | 71e8afd96b..4ac11d1c6e | 空 |
+| work/1011-swp-hnd | `DU docs/logs/CHAT-1011-SWP-18.md` だけ → 削除を採った | 4ac11d1c6e..51ece23e7f | 空 |
+| work/1011-swp-nav | `DU docs/logs/CHAT-1011-SWP-14.md` だけ → 削除を採った | 51ece23e7f..68a94424a0 | 空 |
+
+- サブエージェントのレビュー: 変更は docs/logs と docs/decisions だけで、docs/notes/self-review.md「対象」の外なので行わない
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8bbcbe84）: https://github.com/retroeater/mj-logs/tree/main/guide/8bbcbe84
+ガイド文書（この版を写した時点の最新、mj d6dfc544）: https://github.com/retroeater/mj-logs/tree/main/guide/d6dfc544
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8bbcbe84/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8bbcbe84/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8bbcbe84/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8bbcbe84/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8bbcbe84/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8bbcbe84/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6dfc544/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d6dfc544.md

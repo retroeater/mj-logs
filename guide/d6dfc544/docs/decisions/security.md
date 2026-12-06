@@ -335,3 +335,9 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - マージは条件付きで承認（テストが全部通り 404・405 の nosniff のテストを足す／足したテストが直す前のコードで落ちる／差分が `workers/ask` と説明の docs だけ／404・405 のほかの応答が変わらないことをテストで示す／マージの後に Workers Builds の `mj-ask` が success で、本番の 404・405 に nosniff が付く／レビューの指摘が残っていない）
 - 作業中の回答: なし
 
+## 2026-12-06（CHAT-1206-PCR-08）
+
+- 週次の入口（`workers/ask/src/weekly.mjs`）の 401（Bearer が合わない）と 200（週次の要約）にも `x-content-type-options: nosniff` を足すのを、すぐ短い指示で行う（案B）。`workers/pros-redirect` の 301・Worker の例外による 500 系・WAF の 403 は範囲の外のまま
+- 直した: `ask.mjs` の `NOSNIFF` を `weekly.mjs` でも使う。ほかのヘッダと本文は変えない
+- マージは CHAT-1206-PCR-07 と同じ条件（対象を週次の入口の 401・200 に置き換え、本番は 401 で確かめ、200 は合言葉が要るのでテストで代える）で承認
+- 作業中の回答: なし
