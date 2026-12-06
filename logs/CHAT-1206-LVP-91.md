@@ -156,7 +156,62 @@ LVP-90（判断待ち）で、案A（docs/logs だけが未マージの作業ブ
 - 決定（docs/decisions/operations.md の LVP-91 の見出し）はマージより前の 83182cca32・9062c77f31 に入っている（新しい規則のとおり）
 - 続けて、このログを新しい規則のとおり cloudflare へ追いの push する（最初の実行。結果は次の節）
 
+### 3-2. 追いの push（新しい規則の最初の実行）
+
+- ログ（マージの節）を作業ブランチに push（72c767d6b7）した後、再 fetch → `is-ancestor origin/cloudflare HEAD` 真 → 送る分の三点の diff は `docs/logs/CHAT-1206-LVP-91.md` だけ → `git push origin work/1206-lvp:cloudflare`。範囲 **e92f3fbe10..72c767d6b7**
+
+### 3-3. docs/logs だけのブランチの片付け
+
+前提の方法（cloudflare の上でそのブランチを `git merge` で取り込むコミットを作り、cloudflare へ push）を、cloudflare と同じ先端の work/1206-lvp の上で行った。各ブランチで、再 fetch と祖先の確かめ → `git merge --no-ff origin/<ブランチ>` → 作業ブランチへ push → 再 fetch と祖先の確かめ・送る分が docs/logs だけ → `git push origin work/1206-lvp:cloudflare`。
+
+| ブランチ | 結果 | cloudflare の範囲 |
+|---|---|---|
+| work/1015-skd-notes | 取り込んだ（衝突なし。docs/logs/CHAT-1015-SKD-23.md が新しく入った） | 72c767d6b7..c7ae713116 |
+| work/1130-prp-wf | 取り込んだ（衝突なし。CHAT-1130-PRP-30 が「作業中」の版から最終ログに上がった） | c7ae713116..c629fb0299 |
+| work/1201-prp-pg | 取り込んだ（状態の行の衝突を解いた。下に引用） | c629fb0299..9b7f82eca9 |
+| work/1009-swp-526・1011-swp-hnd・1011-swp-nav | **取り込んでいない**（止まる条件。cloudflare 側で消したのは 60afa2f1e2〈作者 Claude、#357 の通知の手での片付け〉で、cleanup-logs.yml の削除ではない。指示文の「取り込みの衝突」の行〈寿命の片付け（cleanup-logs.yml）〉と branch-operations.md の判断3〈手で消したログを含むほかの modify/delete は止まる〉に当たらない） | なし |
+
+- work/1201-prp-pg の衝突: `## 報告` の状態の行だけ（衝突の印は1組）。cloudflare 側「- 状態: 完了（マージ済み） / 続き: CHAT-1201-PRP-34」、ブランチ側「- 状態: 完了（マージ済み）」。cloudflare 側の行がブランチ側の変更を含むので、両立する衝突として cloudflare 側の行で解いた。解いた後の該当箇所:
+
+```
+- 状態: 完了（マージ済み） / 続き: CHAT-1201-PRP-34
+- ブランチ: work/1201-prp-pg
+```
+
+  衝突の印 0（`git diff --check` 出力なし・`<<<<<<<` などの行 0）。取り込みのコミット 9b7f82eca9 と cloudflare の前の先端の木は同じ（三点の diff 0件。ブランチをマージ済みにするだけのコミット）
+- `git fetch --prune origin` の後の `git branch -r --merged origin/cloudflare` に origin/work/1015-skd-notes・1130-prp-wf・1201-prp-pg・1206-lvp が入った。`--no-merged` に残るのは SWP の3本と、docs/logs のほかが未マージの5本
+
+### 3-4. issue
+
+- 同じ主題の issue を検索（`search/issues` で delete_merged_branches・sync_all_logs・cleanup-branches・git_guard・「docs/logs だけ」・「作業ブランチ 片付け」など）: 該当なし
+- #716 を起票した。案B の後も要るものとして次の4点を書いた。
+  - 押し忘れの検知
+  - マージしない指示のログ（除外の範囲の提案を含む）
+  - test_git_guard.py の `fetch --prune`
+  - 書き方の直し（LVP-91 のレビューの提案と 70b22b5a5a の `<branch>`）
+
+  要らないものは理由を1行ずつ書いた。
+  - 写す規則の続き (a)(b)
+  - 雛形・chat-side-operations.md の例外
+  - delete_merged_branches.py
+  - sync_all_logs.py
+  - cleanup_logs.py
+- 決定（docs/decisions/operations.md の LVP-91）はマージより前に入れた。作業中の平野さんの回答は無いので、マージの後に決定のファイルは変えていない
+- この節を含む最終ログは、作業ブランチに push した後、追いの push で cloudflare にも入れる
+
 ## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1206-lvp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1206-LVP-91.md
+- 比較URL: https://github.com/retroeater/mj/compare/021f4aa947...e92f3fbe10
+- 確認用URL: なし
+- マージ: 済（021f4aa947..e92f3fbe10。LVP-88〜91 の docs と CLAUDE.md。最終ログの追いの push 72c767d6b7 と、片付けの取り込み c7ae713116・c629fb0299・9b7f82eca9 も cloudflare に入れた）
+- issue: #716（起票。案B の後も要る点と、要らないものの理由）
+- 判断が必要なこと:
+  - docs/logs だけのブランチの片付けで、work/1009-swp-526・1011-swp-hnd・1011-swp-nav の3本を取り込まずに止めた。cloudflare でそのログ（CHAT-1010-SWP-12・1011-SWP-18・1011-SWP-14）を消したのが cleanup-logs.yml でなく、#357 の通知への手での片付け（60afa2f1e2、CHAT-1101-MCK-27）だったため（指示文と branch-operations.md の判断3は cleanup-logs.yml の削除だけを採る）。手での片付けの削除も採って取り込むか。取り込めば木は cloudflare と同じままで、ブランチがマージ済みになって消え、mj-logs に残る3件（raw で 200）も消える見込み
+- 未確認の項目: cleanup-branches.yml が、マージ済みになった work/1015-skd-notes・1130-prp-wf・1201-prp-pg・1206-lvp を次の実行で消すか（先頭が24時間より前のもの。1206-lvp は先頭が今日なので翌日以降）
+- エラー: なし
 
 <!-- guide-links -->
 ---
