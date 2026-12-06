@@ -127,6 +127,36 @@ grep に当たらないが同じ規則に触れる記述も直した:
 - 作業ブランチ（a3b30b6cb、ログだけを push した直後）の手元で `python3 scripts/cleanup_logs.py --dry-run --issue-dir …` を流したとき、列挙に `work/1206-wkp  2026-12-06T14:09:35+00:00  CHAT-1206-WKP-38.md  ほかのファイル: 0件` が出た（そのときの docs/logs だけが未マージのブランチはこの1本。work/1206-top はすでにコードの差があり、work/1206-prp-docs は出なかった〈fetch の前〉）
 - 347e7ca08 の後の手元の dry-run: 「docs/logs だけが未マージのブランチ: 0件」。このとき未マージは work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1206-wkp で、どれも docs/logs のほかの差がある（work/1206-top・1206-prp-docs はマージ済み）
 - cleanup-logs.yml の手動実行（dry_run、work/1206-wkp 347e7ca08。yml は変えていないが、作業ブランチの refs が取れるかを確かめるため）: https://github.com/retroeater/mj/actions/runs/47659868635 success。checkout が `work/… -> origin/work/…` を取り、「docs/logs だけが未マージのブランチ: 0件」（確かめられない、の行ではない）。#357 へのコメントは dry-run で、本文は①の4件だけ
+- 14:25 UTC 頃、`git fetch -q --prune origin` の後の手元の dry-run（878ee1435 の cleanup_logs.py）で、実物の docs/logs だけが未マージのブランチ work/1206-prp-docs2（CHAT-1206-PRP-114 のログ1件。実行中の指示のブランチと見られるので取り込まない）が列挙された。成果物の差があるブランチ（work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1206-wkp）は混ざらない。`--issue-dir` の comment.md の④の節:
+
+```
+**④ docs/logs だけが未マージのブランチ（最終ログの cloudflare への push の押し忘れ）: 1件**
+
+| ブランチ | 先端のコミット | 未マージのログ |
+| --- | --- | --- |
+| work/1206-prp-docs2 | 2026-12-06 | CHAT-1206-PRP-114.md |
+
+_実行中の指示のブランチでなければ、docs/notes/branch-operations.md「docs/logs だけが未マージのブランチ」の手順で cloudflare に取り込む。_
+```
+
+- 同じ本文は、手元だけの ref（`git update-ref refs/remotes/origin/work/zz-sim a3b30b6cb`。確かめた後に `git update-ref -d` で消した）でも出た（模擬。上の実物の列挙の前に作った）
+
+### 4. 自己レビュー（新しい文脈のサブエージェント）
+
+1回目（6b40b260c・347e7ca08 の差分。観点: 決定を満たすか・文書どうしの整合・列挙の判定と Actions の refs・test_git_guard・解釈の箇所）。要修正4・範囲外1・提案5。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正1: 取り込みの手順2が、寿命の片付けに消されたログとの modify/delete を採る扱い（LVP-91 で行ったもの）を引き継いでいない（参照先の例外は「リモートの作業ブランチから用意したとき」だけ） | 直した（11ba1e207。手順2に、そこの条件〈消したのが cleanup-logs.yml〉で削除を採る・それ以外は止まる、を足した） |
+| 要修正2: CLAUDE.md:123 は「差が docs/logs だけなら」、branch-operations.md は docs/decisions の追記も入れてよい、で食い違う | 直した（11ba1e207。CLAUDE.md に「〈完了時の docs/decisions の追記を含む〉」）。解釈なので「判断が必要なこと」に書いた |
+| 要修正3: 取り下げの指示はいつも docs/decisions に1行足すので、ログだけを写すと取り下げの決定が失われる | 直した（11ba1e207。「ログのファイル〈と取り下げの決定の docs/decisions の追記〉だけ」）。決定の字面「ログのファイルだけ」と違うので「判断が必要なこと」に書いた |
+| 要修正4: 手順3の「本文をログに引用する」が、標準出力の1行だけで comment.md の④の節を引用していない | 直した（上の3に引用） |
+| 範囲外5: docs/logs/_template.md の「マージした指示では、最終ログを cloudflare にも追いの push してから書く」と表の「ログ」「マージ」の項に、マージしない指示のログを入れたときの書き方が無い | 範囲の外（止まる条件の差分の範囲に _template.md が無い）。「判断が必要なこと」に書いた |
+| 提案6: 取り下げたブランチの削除を、可なら誰が消すかが無い | 直した（11ba1e207。「可なら平野さんが消す」） |
+| 提案7: `work/<識別子>-log` の作成は雛形の共通手順の許可の外で、分類器に拒否されうる | 直した（11ba1e207。拒否されたら cloud-sessions.md「作業ブランチの用意」のとおり止まる）。指示文の許可の行は「判断が必要なこと」に書いた |
+| 提案8: git が失敗した（None）とき #357 に何も出ず、検知が止まっても気づけない | 直した（878ee1435。④に「確かめられなかった」の1行を出す。テストあり） |
+| 提案9: `--issue-dir` の help、github-actions.md 30行の「（無ければ失敗）」、cleanup-logs.yml 9・104行のコメントが古い | help と github-actions.md は直した（878ee1435・11ba1e207。「（#357 が無ければ失敗）」）。yml のコメントは変えると手動実行が要るので直さず「判断が必要なこと」に書いた |
+| 提案10: chat-side-operations.md 103行の理由が、どの値でも同じと読める | 直した（11ba1e207。「成果物が無いことを示す。どの値でもログは入る」） |
 
 ## 報告
 
