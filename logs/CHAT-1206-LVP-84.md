@@ -62,6 +62,64 @@
 
 ## 経過
 
+### 着手前の確かめ
+
+- 0: このログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- 貼る時機: `git log origin/cloudflare --grep='CHAT-1206-LVP-83'` に a30a349d6c がある。CHAT-1206-LVP-84 のコミット・ログは無かった
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない
+- ブランチ: origin/work/1206-lvp はマージ済みで、ローカルの work/1206-lvp は origin/cloudflare の祖先。`git merge --ff-only origin/cloudflare` で a30a349d6c..e0183010e2（ほかのセッションの PRP-98〜103・RYO-16 を含む）
+- #705 は open。コメントは CHAT-1205-LVP-79 の材料の1件だけで、ほかのセッションの着手中のコメントは無い。着手中をコメントした（issuecomment-7450351788）
+- 未マージのブランチ（`git branch -r --no-merged origin/cloudflare`、14本）で `assets/live.js`・`assets/league.js`・`scripts/generate_live_pages.py`・style.css・live/・`pro/search.json`・`assets/pro.js` を変えているのは work/1204-prp-nenpyo だけ（`assets/pro.js` 1行と style.css の年表の色の丸の規則。検索欄の規則とは別の箇所）。止まる条件に当たらない
+
+### 手順1: 数（生成済みの live/index.html〈e0183010e2〉と pro/search.json）
+
+| 項目 | 数 |
+|---|---|
+| live/ のトップの行 | 969 |
+| 在籍者（pro/search.json の players） | 1,098 |
+| 対局者として出る在籍者 | 463 |
+| 実況・解説として出る在籍者 | 109 |
+| 両方の役がある在籍者 | 98 |
+| 候補に出る在籍者（どちらかの役で出る） | 474 |
+| 行に出るが在籍者でない人 | 240 |
+| 在籍者の名前と行の名前の食い違い（旧名のまま・NFKC・空白の違い） | 0 |
+
+- 両方の役がある在籍者（98名）: HIRO柴田、かしのなぎ、ともたけ雅晴、ダンプ大橋、ポロリ、一井慎也、三浦智博、中野妙子、二階堂亜樹、二階堂瑠美、井上絵美子、仲田加南、伊達朱里紗、佐々木寿人、優月みか、内川幸太郎、内村翠、別府要、前田直哉、勝又健志、南ていか、古川彩乃、古橋崇志、古谷知美、吉田直、吉野敦志、和久津晶、和泉由希子、堀慎吾、大和、大月れみ、大野雄輝、太田優介、太田寛子、奈良圭純、宮内こずえ、小笠原奈央、小車祥、山井弘、山田学武、山田浩之、山脇千文美、川上レイ、川原舞子、日吉辰哉、早川健太、早川林香、朝比奈ゆり、木下遥、本田朋広、杉浦勘介、東城りお、松田彩花、柴田吉和、桑田憲汰、桜川姫子、森下剛任、森山茂和、沢崎誠、波奈美里、浜野太陽、清水香織、渡辺史哉、渡邉浩史郎、滝沢和典、瀬戸熊直樹、片倉まち、猿川真寿、田中祐、白銀紗希、白鳥翔、矢崎航之介、石川遼、石立岳大、福島佑一、秋場みなみ、童瞳、笠原拓樹、紺野真太郎、荒正義、菅原千瑛、萩原聖人、蒼井ゆりか、藤井崇勝、藤原隆弘、藤島健二郎、藤崎智、西嶋ゆかり、西川淳、覚野陽生、角谷陽介、近藤久春、長村大、阿久津翔太、高宮まり、魚谷侑未、黒沢咲、齋藤豪
+- 行に出るが在籍者でない240名は、WRC・ほかの団体の選手・退会した人など（例: 多井隆晴・小林剛・前原雄大・海外の選手の英字の名前）。在籍者の旧名に当たる名前は0（行の名前は `Page.people()` の今の名前のため）
+- 食い違いの確かめ: 在籍者の旧名（21名が持つ）・NFKC と空白を除いた比較で同じになる名前は0。1文字だけ違う在籍者がいる名前は17（伊藤康宏／伊藤康介、小林剛／神林剛 など）で、すべて別の人。止まる条件（1割超）に当たらない
+
+### 手順2: 実装
+
+- league.js を live/ でそのまま読めるか: league.js の後半の IIFE は `[data-houou]` も順位変動の要素も無いページでは何もしない。ページ全体に効くのは画像の読み込み失敗の `error` の捕捉（`data-fallback` に差し替える）だけで、live.js の同じ捕捉と同じ値に差し替えるため表示は変わらない。読めると判断し、mjSearch を別のファイルに出すことはしなかった（pro/・houou/ の生成物と `test_search_match.py` は変えない）。トップのページ（live/index.html）だけが live.js の前に league.js（約100KB）を読む
+- `scripts/generate_live_pages.py`: `extra_head()` がトップにだけ league.js を足す。`build_search()` の検索欄に `role="combobox"`・`aria-autocomplete="list"`・`aria-expanded`、`aria-controls` を「live_suggest live_list」にし、候補の枠 `<ul id="live_suggest" role="listbox" aria-label="人の候補" data-index="../pro/search.json" hidden>` を検索欄の下に置く
+- `assets/live.js`: `countPeople()`（行から人ごとの役ごとの行の数。?from= なしの ?player=・?staff= の行の数と同じ数え方）と `suggestPeople()`（mjSearch の normalize・keys・rank で在籍者を引き、人ごとに対局者 → 実況・解説の行。0件の役・行の無い人は出さない。10行まで）を足し、`main()` で combobox の動き（上下キー・選んでいるときだけ Enter・Escape で候補だけ閉じる・候補を押す）をつないだ
+- style.css: 枠と行は houou/ の候補（`.mj-houou-suggest`・`-item`・`-name`）、行の中の種類と件数は log/ の候補（`.mj-log-suggest-kind`・`-count`）をそのまま使い、種類の幅だけ「実況・解説」が1行に入る 5.5em にした（`.mj-live-suggest .mj-log-suggest-kind`）
+- node のテスト（`scripts/tests/js/live.test.js`）に6件: 人ごとの役ごとの数・候補の件数と選んだ先の行の数の一致・読み／ローマ字／カタカナ／漢字で引けて対局者の行が先・先頭一致 → 部分一致・旧名で今の名前（行の無い役・行の無い在籍者・在籍者でない人は出ない）・10行で切る
+- ローカル（e0183010e2 の live/index.html に新しい検索欄と head を差し込んだ写し、http.server）で 360px の動き: 「なつめ」「natsume」で「対局者 夏目一花 10件」「対局者 夏目翠 5件」。下キー2回で2行目、上キーで1行目、Enter で `?player=夏目一花&from=`・行 10・欄から離れる。選ばずに Enter は全文検索のまま（候補を閉じる）。Escape 1回目で候補だけ閉じる（欄の文字は残る）、2回目で欄が空になる
+  - 1回目の作りでは Escape で `type="search"` の既定の動きが欄を空にしたので、候補を閉じるときは `preventDefault()` するよう直した。行の中の文字を `align-items: baseline` にすると行の上に寄ったので、houou/ の候補と同じ中央そろえのままにした
+
+#### 仮置きにした細部（チャット側の案に、Code が足したもの）
+
+| 細部 | 仮置き |
+|---|---|
+| 件数・0件の役・行の無い人 | 前提の案のとおり（?from= なしの行の数。0件の役の行と live/ に行の無い在籍者は出さない） |
+| 旧名・並び・上限 | 前提の案のとおり（旧名で今の名前、mjSearch.rank()、同じ人は対局者が先、10行） |
+| 索引を読む時機 | 前提の案のとおり（検索欄に触れた・打ったとき。読めないときは候補なし） |
+| 候補の文字 | 「対局者」「実況・解説」・名前・「N件」。枠の読み上げの名前は「人の候補」 |
+| 候補の語 | 欄の文字全体（空白は mjSearch.normalize が除く）。「十段戦 なつめ」のように語を並べると候補は出ない |
+| 選んだ後 | 欄の値を名前にし、`?player=<名前>&from=`（?from= は空。前からの writeUrl() の書き方）にして、欄から離れる（スマホのキーボードを閉じて絞った行を見せる） |
+| 選ばずに Enter | 全文検索のまま、候補だけ閉じる（欄のフォーカスは残る） |
+| Escape | 候補が出ているときは候補だけ閉じる。閉じているときは今までどおり欄を空にして離れる |
+| 日本語の変換中 | 上下キー・Enter・Escape は変換に任せる（isComposing・keyCode 229） |
+| 候補が出ている間の全文検索 | 今までどおり行を絞り、0件なら候補の下に「該当する対局はありません」が出る（「なつめ」は行の文字に読みが無いので0件） |
+| 種類の幅 | 5.5em（log/ は 4.5em。「実況・解説」が入る幅） |
+| league.js の読み込み | トップだけ head で読む（defer、live.js の前） |
+
+### 手順3: 説明の古い書き方の直し
+
+- #714 のコメント（issuecomment-7448424420）の見送り3件は、指示文の3件（date_span_label() の docstring・style.css の .mj-date-part のコメント・test_live_pages.py の build_row_html() の見本の「2026年5月23日更新」）と一致
+- 3件を直し、候補の実装（b37eb7c9a7）と別のコミット（7aed563593）にした。見本は「2026年5月1日〜23日」にした（3か所）。test_live_pages の80件は通る
+
 ## 報告
 
 - 状態: 対応中
@@ -78,12 +136,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a356accb）: https://github.com/retroeater/mj-logs/tree/main/guide/a356accb
+ガイド文書（この版を写した時点の最新、mj 3d7e0b1c）: https://github.com/retroeater/mj-logs/tree/main/guide/3d7e0b1c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a356accb/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c0bd4281.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7e0b1c/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e0183010.md
