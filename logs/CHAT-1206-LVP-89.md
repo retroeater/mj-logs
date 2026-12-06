@@ -84,28 +84,72 @@ CHAT-1206-LVP-88（判断待ち）の「判断が必要なこと」3件への回
 - docs/decisions/operations.md の LVP-88 の節に判断1〜3を足した
 - 4文書の大きさ（作業ブランチの上、警告域／上限）: CLAUDE.md 23,338（25,600／27,648）、docs/handover.md 23,913（同）、docs/notes/chat-side-operations.md 22,222（同。22,229 から減った）、docs/instruction-template.md 11,795（12,288／14,336）。どれも警告域の下
 
+### レビュー（docs/notes/self-review.md。LVP-88・LVP-89 の差分全体、`origin/cloudflare...HEAD` の docs/logs を除く。5295d15662 を含む）
+
+1回目（新しい文脈のサブエージェント。観点: ローカル〈無い／cloudflare の祖先／origin/work の祖先だが cloudflare の祖先でない／どちらでもない〉×リモート〈無い／マージ済み／docs/logs だけ未マージ／ほかも未マージ〉×指示〈新しく作る／続ける〉で進むか止まるかが1つに決まるか・判断3の手順が書いたとおりに実行できるか・古い文面の残り・重複）。scratchpad の裸のリポジトリで「マージ → 最終ログを作業ブランチにだけ push → cloudflare で cleanup が削除 → 次の指示」を再現し、三点の diff・modify/delete の衝突・件名と作者の確かめ・`git rm` の後の fast-forward の push を確かめた。作り直すと non-fast-forward で拒否されることも確かめた。
+
+| # | 指摘 | 重さ | 扱い |
+|---|---|---|---|
+| 1 | instruction-template.md の「共通手順」の行の「origin/cloudflare を起点に work/<識別子>」が古い前提のまま（毎回の指示文に写る） | 要修正 | df6823bfc4 で「work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉」にした |
+| 2 | CLAUDE.md「ブランチ運用」の取り込みの衝突の行の括弧書き（生成ページ・decisions/logs の末尾の追記どうし・指示文が解き方を書いた衝突のほかは止まる）に、判断3の例外が入っていない。CLAUDE.md だけを読むと止まる | 要修正 | **直していない。** CLAUDE.md は指示の範囲の外（「範囲の外を変える必要が出たら、マージせずに止まる」）。規則を足すので「知見 → 層 → 理由」の表も要る |
+| 3 | 「続ける指示でリモートに無ければ止まる」が「ローカルに無い」の小項目にあり、ローカルが cloudflare の祖先なら文面上 ff で進む（雛形の続ける行と食い違う） | 提案 | df6823bfc4 で親の項に上げ、ローカルの有無によらず止まるとした。マージ済みなら続ける指示も新しく作る指示と同じに進む（今までの振る舞いと同じ） |
+| 4 | 削除のコミットを引く `git log` は、既定の履歴の簡略化で空になる形がある | 提案 | df6823bfc4 で `--full-history` を付けた |
+| 5 | 「衝突したのが docs/logs/ の下のファイルだけ」は取り込み全体の衝突とも読める | 提案 | df6823bfc4 で「modify/delete になったファイルが docs/logs/ の下」にした |
+| 6 | リモートの有無を確かめるコマンドが無い | 提案 | df6823bfc4 で `git rev-parse --verify --quiet origin/work/<識別子>` を添えた |
+| 7 | 雛形の「続ける」の行が手順を自前で持っている | 提案 | 直していない（今回の決定は「新しく作る」の行だけが対象） |
+| 8 | branch-operations.md「マージを戻すとき」の手順2「作業ブランチを origin/cloudflare から作り」 | 提案 | df6823bfc4 で「作業ブランチを用意し」にした |
+
+観点1の表（1回目、df6823bfc4 の前）では、cloud-sessions.md だけなら全部の組み合わせで1つに決まり、食い違いは雛形の続ける行との間の1か所（3）だった。
+
+2回目（対象 df6823bfc4 と差分全体）。要修正は0。観点1の表（df6823bfc4 の後）:
+
+| リモート | 指示 | ローカル無い | cloudflare の祖先 | origin/work の祖先のみ | どちらでもない |
+|---|---|---|---|---|---|
+| 無い | 新しく作る | cloudflare から作る | ff で cloudflare まで | （成り立たず止まる） | 止まる |
+| 無い | 続ける | 止まる | 止まる | 止まる | 止まる |
+| マージ済み | 新しく作る | cloudflare から作る | ff | （成り立たない） | 止まる |
+| マージ済み | 続ける | 新しく作るのと同じ | 同 | （成り立たない） | 止まる |
+| docs/logs だけ未マージ | どちらも | origin/work から作り cloudflare を取り込む | origin/work の祖先なら ff して取り込む、でなければ止まる | ff して取り込む | 止まる |
+| ほかも未マージ | 新しく作る | 止まる | 止まる | 止まる | 止まる |
+| ほかも未マージ | 続ける | origin/work から作り取り込む | origin/work の祖先なら ff して取り込む、でなければ止まる | ff して取り込む | 止まる |
+
+- すべての組み合わせで1つに決まり、雛形の3つの行（新しく作る・続ける・共通手順）とも食い違わない。古い前提（作り直す・起点にする・マージ済みでなければ止まる）はガイド文に残っていない（docs/notes/cloudflare.md 751行はマージ済みを作り直す実測の記述で、今も正しい）
+- `--full-history` を付けた形でも、cloudflare を取り込んだマージを含む履歴で cleanup のコミットが引けた
+
+| # | 指摘 | 重さ | 扱い |
+|---|---|---|---|
+| 1 | branch-operations.md の判断3の項の書き出し「作業ブランチを続けて使うときの取り込みで」は、雛形の「続ける」と取り違えられる。いちばん当たるのは「新しく作る」指示で docs/logs だけ未マージのとき | 提案 | 直していない（2回目の後の直しはレビューを通らない。決定の文言とも関わる）。判断が必要なことに書いた |
+| 2 | `git fetch origin` は消えたリモートのブランチの追跡ブランチを消さない（fetch.prune は未設定）。同じコンテナで続け、その間にリモートのブランチが消されると「リモートに無い」が判定できない（cleanup-branches が消したマージ済みなら害は無い。未マージを手で消したときは作り直してしまう） | 提案 | 同上 |
+| 範囲外 | docs/logs だけが未マージのブランチがこれからは普通にあり、CLAUDE.md「issueの着手ルール」の同じ目的の確認と0章ゲートの `git branch -r --no-merged origin/cloudflare` に毎回出る | 気づき | 同上 |
+
+- 止まった理由: 1回目の指摘2（CLAUDE.md を直す必要がある。範囲の外）。マージしていない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1206-lvp
 - ログ: https://github.com/retroeater/mj/blob/work/1206-lvp/docs/logs/CHAT-1206-LVP-89.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1206-lvp
 - 確認用URL: なし
-- マージ: 未
+- マージ: 未（範囲の外を変える必要が出たため。指示の「マージ:」の行のとおり止まった。LVP-88・LVP-89 の docs の直しは作業ブランチにあり、2回目のレビューで要修正は0）
 - issue: なし
-- 判断が必要なこと: なし
+- 判断が必要なこと:
+  - CLAUDE.md「ブランチ運用」の「`origin/cloudflare`の取り込みで衝突したら、…に従う」の行の括弧書き（生成ページ・decisions/logs の末尾の追記どうし・指示文が解き方を書いた衝突のほかは止まる）に、判断3の例外（寿命の片付けに消されたログとの modify/delete）が入っていない。CLAUDE.md の括弧書きのとおりに読むと止まるので、判断3が効かない。直すには CLAUDE.md を範囲に入れ、「知見 → 層 → 理由」の表が要る。案: 括弧書きに「・寿命の片付けに消されたログとの modify/delete」を足す
+  - （提案）branch-operations.md の判断3の項の書き出し「作業ブランチを続けて使うときの取り込みで」は、雛形の「続ける」の行の指示に限ると読めるが、いちばん当たるのは「新しく作る」指示で docs/logs だけが未マージのとき。案: 「リモートの作業ブランチから用意したとき（cloud-sessions.md「作業ブランチの用意」。新しく作る指示で docs/logs/ だけが未マージのときを含む）の取り込みで」
+  - （提案）cloud-sessions.md の「作業ブランチの用意」の最初の fetch を `git fetch --prune origin` にする（消えたリモートのブランチの追跡ブランチが残ると「リモートに無い」を判定できない）
+  - （気づき）docs/logs だけが未マージのブランチが `git branch -r --no-merged origin/cloudflare` に毎回出る（CLAUDE.md「issueの着手ルール」の同じ目的の確認・0章ゲート）。止まる理由にしないことを書くか
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3f5422e9）: https://github.com/retroeater/mj-logs/tree/main/guide/3f5422e9
+ガイド文書（この版を写した時点の最新、mj 70629d28）: https://github.com/retroeater/mj-logs/tree/main/guide/70629d28
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3f5422e9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/70629d28/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b64af965.md
