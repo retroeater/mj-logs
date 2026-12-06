@@ -95,6 +95,25 @@ CHAT-1206-LVP-84（判断待ち）の「判断が必要なこと」への回答�
 - コミット f3a7a4a14c。再生成は `regenerate-page.yml` を target_page「houou_pages ouka_pages jwrc_pages wrcr_pages pro_pages saikyo_pages live_pages」で1回（実行中・待ちのワークフローが無いことを見てから、04:10 UTC）
 - ローカル（写しの live/index.html に新しい head を差し込んだもの）で (a) の動きを確かめた: 「なつめ」で候補2行・0件の文なし、Enter で候補が閉じて0件の文が出る。「natsume」→ Escape も同じ。「多井」は候補なし・行41・文なし。行も候補も無い語は文が出る
 
+### 再生成・テスト・プレビュー（手順2）
+
+- 再生成: run 47606874990 は success。bot のコミット 37da07bc33 で HTML 1,156（houou 13・ouka 12・jwrc 12・wrcr 12・pro 1,100・saikyo 6・live 1）と sitemap-pages.xml・sitemap-pro.xml・sitemap-saikyo.xml が変わった
+- 再生成の後のテスト: `python3 -m unittest discover -s scripts/tests` は Ran 2664 tests OK（test_search_match.py の3件を含む）。`node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js` は pass 60・fail 0
+- プレビュー: Workers Builds: mj（37da07bc33）は success で、要約に Preview URL がある（URL は最終報告にだけ書く）。headless Chromium（UA に mj-internal）。本番は `?v=<時刻>` 付き
+
+機械的な確かめ（マージの条件）:
+
+| 項目 | 確かめ方 | 結果 |
+|---|---|---|
+| (a) 候補が出ている間は0件の文が出ない | プレビューの live/ を 360・375px で開き、各語を打って `#live_count` の文字・候補の数・行の数を読む | 「なつめ」「natsume」は候補2行・文は空。Enter（なつめ）・Escape（natsume）の後は候補が閉じて「該当する対局はありません」。「多井」は候補0・行41・文は空。行も候補も無い語（「zzqq存在しない」）は「該当する対局はありません」。両方の幅で同じ。通る |
+| (b) 16人の件数と行の数、キーの動き | LVP-84 と同じスクリプトを使い、候補の件数・`?player=`／`?staff=` の行の数・data の数を比べる。キーの表も同じ手順 | 16人（両方の役14人）・30行で食い違い0。数は LVP-84 の表と同じ。候補を押す（二階堂瑠美の実況・解説）と `?staff=…&from=`・行4。キー: 下キー2回で2行目、上キーで1行目、選んで Enter で `?player=夏目一花&from=`・行10・欄から離れる、選ばずに Enter は `?q=` のまま、Escape は1回目で候補だけ、2回目で欄が空。LVP-84 のキーの表と同じ。通る |
+| (c) 読み込みの順 | git の管理下の HTML を読み、`<script defer src>` の並びを数える（test_search_match.py の LoadOrderTest と同じ判定） | league.js・pro.js（と live/ のトップの live.js）を読むページは 1,156（houou 13・jwrc 12・live 1・ouka 12・pro 1,100・saikyo 6・wrcr 12）で、すべて search_match.js を1回、それより先に読む。外れは0。search_match.js だけを読むページは0。live/ の 1,168 ページで league.js を読むものは0。通る |
+| (d) テストの全件 | 生成物のコミット（37da07bc33）の後に流した | Python 2664 OK、node pass 60・fail 0。通る |
+| (e) ほかのページの検索が本番と同じ | 本番とプレビューで同じスクリプトを使い、6語（白鳥・しらとり・shiratori・樫野〈かしのなぎの旧名〉・二階堂・たか）の結果を集めた。対象は pro/ のトップ（候補の文字と表の残る行の slug の並び）・pro/compare/ の1人目の欄の候補・houou/players/ の候補。saikyo/ranking/games/ は検索欄が無い（league.js は順位の表のために読む）ので、行の数と mjSearch があることを見た | 20項目すべて本番と同じ（例: pro「たか」候補10・行62、比較「たか」20、houou「樫野」は「該当する選手がいません」〈houou/ の索引は旧名を持たない。本番も同じ〉）。ページのエラーは0（Cloudflare Web Analytics の失敗は除く）。通る |
+| (f) 古い league.js が残っていても動く | Playwright の route で、プレビューの `assets/league.js` を直す前の版（origin/cloudflare の版。本番の配信と cmp で同じ）に差し替え、houou/players/・pro/・pro/compare/・saikyo/ranking/games/ を開いた（4回差し替えた） | SyntaxError を含むページのエラーは0。global の mjSearch（search_match.js）があり、古い league.js の `const mjSearch` がそれを隠して使われている。(e) と同じ20項目も本番と同じ。通る。対照: 空のページで `const mjSearch` か `var mjSearch` の後に `const mjSearch` を読むと「Identifier 'mjSearch' has already been declared」の SyntaxError が出る。`globalThis.mjSearch = …` の後なら出ない（この形を選んだ理由） |
+| (g) 横スクロール | (a) と同じ開き方で `document.documentElement.scrollWidth` を読む | 360px は 360、375px は 375（すべての語で）。通る |
+| (h) 生成物の差分 | 37da07bc33 の前後を比べ、HTML ごとに search_match.js の1行（live/ は league.js の1行を消したもの）を除いて残る行を数えた | HTML 1,156 のすべてで、search_match.js の行の追加（live/index.html はそれと league.js の行の削除）だけ。sitemap の3ファイルは `<lastmod>` の行だけ（2026-12-06 に。pages 47・pro 326・saikyo 6 行。ページが変わったので再生成の手順が付け直したもの）。想定外の行は0。通る |
+
 ## 報告
 
 - 状態: 対応中
