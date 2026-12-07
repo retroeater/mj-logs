@@ -52,6 +52,38 @@ CHAT-1207-FLT-05 の中断（区切りの前提の食い違い）への回答。
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし（冒頭の行が1段落につながっているが、項目はそろっている）
+- Chat-Ref の重複: `CHAT-1207-FLT-08` のコミットは無し
+- 作業ブランチ: `work/1207-flt-title` はリモートに有り（9c456de3c）。ログの push の後に `origin/cloudflare`（work/1207-flt-live と work/1207-flt が入った後）を取り込んだ。衝突なし（style.css の pro/ の部品の規則も自動で両立した）
+- issue #720 は open。他セッションの着手中コメントは無し。着手中のコメントを書いた
+- CHAT-1207-FLT-05 のログの状態を「取り下げ」、判断が必要なことを「なし（回答: …）」に、CHAT-1207-FLT-02 のログの続き先を FLT-08 にした
+- 区切り: `assets/title.js` の `taikaiSummary()` は `join('、')` のまま（直さない）
+
+### 変更（b0ee8147e）
+
+- `scripts/generate_title_pages.py` の `search_html()` の placeholder を「選手名・タイトル戦等で検索」に（使うのはこの1か所。検索の動き〈assets/title.js〉は文言に依存しない）
+- docs/notes/title-pages.md に例文の記述は無いので直していない
+- #720 に「既存の漏れ」（`SHARED_GENERATORS["title_pages"]` に `saikyo_pages` が無い）をコメントした（FLT-05 では書いていなかった）
+
+### 作り直し
+
+- regenerate-page.yml（title_pages）の dry_run（compare_ref=origin/cloudflare）: 「compare: 差分あり 1 件」= `title/index.html` だけ
+- 本実行: `chore: regenerate title/ via GitHub Actions`（7ce17de73）の差は `title/index.html` の1行（placeholder）だけ
+- cloudflare との差（ログを除く）: assets/title.js・style.css・scripts（generate_title_pages.py・regenerate.py）・テスト2本・docs（decisions/title.md・notes/design.md・notes/title-pages.md）・title/index.html・sitemap-title.xml（/title/ の lastmod だけ）。大会ページ・期ページ、最強戦・live/・pro/ の生成物は無し
+
+### 確かめ
+
+- テスト（取り込みの後）: `python3 -m unittest discover -s scripts/tests` OK、`node --test scripts/tests/js/*.test.js` 52 件 pass
+- 360px（明暗）: 例文の幅 210px が入力欄の中の幅 251px に収まる（cloudflare の版〈まだ FLT-02 の前の入口〉の例文は 258px）。検索欄の段（入力欄と絞り込みのアイコン）は1行で、はみ出しなし。320px でも 210px / 211px で収まる。写真 `docs/logs/CHAT-1207-FLT-08/title-top-360-{light,dark}.png`
+- 取り込んだ style.css で pro/・live/ が変わらないこと: cloudflare（8767）と作業ブランチ（8765）で、/pro/（シートを開いた状態を含む）・/live/（シートを開いた状態・`?taikai=judan&stage=final` を含む）・/live/judan/・/title/houou/・/saikyo/2025/・/houou/・辞書・成績を明暗 × 360・1280 で比べ、44 枚の写真の md5 がすべて同じ
+- 未マージの work/ ブランチ（generate_title_pages.py・assets/title.js・style.css）: work/1207-aic-suggest は style.css の別の箇所で `git merge-tree` の衝突なし。work/1204-prp-nenpyo の style.css の衝突は origin/cloudflare との間でも同じ1か所（そのブランチの年表の節）で、本ブランチによらない
+- マージ前のシートを読み書きする実行: in_progress・queued の Actions の実行は0件、起動の表（workers/scheduler/schedule.json）の行は 02:00・03:00・04:00 JST だけ（確かめた時刻 16:25 JST）。ほかのセッションの手元でのシートの読み書きはここからは確かめられない
+- 作業ブランチの check・Workers Builds: mj は success（b0ee8147e・7ce17de73）
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。証跡: 旧文言が docs/logs 以外に残っていない、7ce17de73 の差は placeholder だけ、`:is(.mj-pro, .mj-title)` の詳細度は .mj-pro と同じで並びも変わらない、取り込み後の live/（57 要素）・pro/（183 要素）の絞り込みの部品の計算後のスタイル13項目が cloudflare と差0、SHARED_GENERATORS の両方のブランチの行が残る、テスト全件。軽微2件: decisions/title.md に FLT-08 の決定が未記入（マージ前に足した）、title/ と live/ の規則の中身がほぼ同じ2組（1つの形にまとめることは 14:24 の決定のとおり別の指示で）
+
 ## 報告
 
 - 状態: 対応中
@@ -68,12 +100,12 @@ CHAT-1207-FLT-05 の中断（区切りの前提の食い違い）への回答。
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9c1a0110）: https://github.com/retroeater/mj-logs/tree/main/guide/9c1a0110
+ガイド文書（この版を写した時点の最新、mj ed1d68f9）: https://github.com/retroeater/mj-logs/tree/main/guide/ed1d68f9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
