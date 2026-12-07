@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 13:37 JST
+- 書き出した時刻: 2026-12-07 13:48 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 13:47 | push | work/1207-flt-live | in_progress | #2057（47751677651） |  |
 | 2026-12-07 13:31 | push | work/1207-aic | success | #2056（47749835651） | 1分28秒 |
 | 2026-12-07 13:28 | push | work/1207-flt-title | success | #2055（47749507169） | 1分34秒 |
 | 2026-12-07 13:23 | push | work/1207-aic | success | #2054（47748991984） | 1分56秒 |
 | 2026-12-07 13:17 | push | work/1207-flt-title | failure | #2053（47748265911） | 1分10秒 |
-| 2026-12-07 13:06 | push | work/1207-aic | success | #2052（47746944764） | 1分52秒 |
 
 - #2053 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -229,11 +229,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 13:47 | workflow_dispatch | work/1207-flt-live | success | #1194（47751676593） | 1分01秒 |
 | 2026-12-07 13:35 | push | cloudflare | success | #1193（47750303241） | 1分09秒 |
 | 2026-12-07 13:19 | workflow_dispatch | work/1207-flt-title | success | #1192（47748435745） | 0分57秒 |
 | 2026-12-07 13:17 | workflow_dispatch | work/1207-flt-title | success | #1191（47748272853） | 1分11秒 |
 | 2026-12-07 12:49 | workflow_dispatch | work/1207-aic | success | #1190（47744960478） | 1分13秒 |
-| 2026-12-07 12:16 | push | cloudflare | success | #1189（47741275680） | 1分15秒 |
 
 ## regenerate-saikyo.yml
 
