@@ -63,7 +63,14 @@
 
 ### 着手前の確認
 
-- 同じ Chat-Ref のコミット: なし。0章ゲート: 未マージの `work/` ブランチで `assets/nav.js`・`assets/top_ask.js`・`assets/search_match.js` を変えているものは無い（指示文に書かれた古いブランチはリモートから消えていた）。#707 は open、ほかのセッションの着手中のコメントは無い。
+- 同じ Chat-Ref のコミット: なし。#707 は open、ほかのセッションの着手中のコメントは無い。
+- 0章ゲート（`git branch -r --no-merged origin/cloudflare` の9本と cloudflare の差〈`origin/cloudflare...<branch>`〉で、3つのファイルを変えているもの。push 後の 2026-12-07 に取り直した）:
+
+  | ブランチ | ファイル | 関数 | 最後のコミットの日付 |
+  |---|---|---|---|
+  | work/1207-aic-suggest（この指示） | `assets/nav.js`・`assets/top_ask.js` | `buildAsk()`・`initAsk()` ほか | 2026-12-07 |
+
+  ほかの8本（work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1207-flt・1207-flt-live・1207-flt-title）は3つのファイルを変えていない。前提に挙がった work/1101-prp-pub・work/1203-aic・bil・bks・lvp・prp・prp-s1・prp-yt はリモートに無い（マージ済みで消えた）。
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし。
 
 ### 前提の確かめ（手順1）
@@ -89,6 +96,30 @@
   - `python3 -m unittest discover -s scripts/tests`: 2,707 件 OK（`test_ask_cards`・`test_ask_panel_is_as_wide_as_the_body_panel` を含む）。
 - 文書: `docs/notes/ask-worker.md`（「入力中の選手名の候補」の段落と構成の表）、`docs/notes/design.md`「共通ナビ（新しい形）」に1文。
 - ローカル（`python3 -m http.server`、/api/ask は Playwright の route で作り物）で top/（`search_match.js` を読まない）と houou/（読む）を確かめた: 候補は出る。選ばない Enter は `{"question":"白鳥","contest":"all","context":null}` を送り、選んで Enter は `/pro/sho.shiratori.23/` に移った。
+
+
+### プレビューでの確かめ（手順3、e5b228e934 のプレビューのビルド success）
+
+- Workers Builds: mj（プレビュー）success。headless Chromium（UA に `mj-internal`）で、プレビューの版の URL の /top/（`search_match.js` を読まないページ）と /houou/（読むページ）を 360px と 1280px で開いた。
+- `/api/ask` と `/api/ask/status` は Playwright の route で作り物にした（`/api/ask` は「作り物の応答」を返す。ほかの `/api/*` は止める）。本番の AI には送っていない（4回とも、作り物の外へ出た `/api/*` の要求は0件）。
+- 行の中身は形だけを書く（名前に結びつく所属・入会期の値は書かない）。行は「写真（32px）・名前（所属・入会期）・右端に鳳凰戦の今のリーグ（無い人は空）」。
+
+| 打った語 | 360px /top/ | 1280px /top/ | 360px /houou/ | 1280px /houou/ | 1件目の行 |
+|---|---|---|---|---|---|
+| (a)「白鳥」 | 1件 | 1件 | 1件 | 1件 | 白鳥翔・写真・（所属・入会期）・リーグ |
+| (b)「しらとり」 | 1件 | 1件 | 1件 | 1件 | 同上 |
+| (c)「shiratori」 | 1件 | 1件 | 1件 | 1件 | 同上 |
+| (d) 指示文の例の旧名 | 1件 | 1件 | 1件 | 1件 | 今の名前で出る・写真・（所属・入会期）・リーグ |
+| (e)「白鳥翔について知りたい」 | 0件（枠は出ない） | 0件 | 0件 | 0件 | — |
+| (f)「あ」 | 10件 | 10件 | 10件 | 10件 | 先頭一致の10件（索引の並び） |
+
+| 操作 | 結果（4回とも同じ） |
+|---|---|
+| (g) 候補を押す（「白鳥」の1件目） | `/pro/sho.shiratori.23/` へ移り、題名は白鳥翔の連盟プロのページ |
+| (h-1) 「白鳥」で候補を選ばずに Enter | 移らない。`/api/ask` に `{"question":"白鳥","contest":"all","context":null}`（/houou/ では `context: "houou"`）が1回渡り、欄の下に作り物の応答が出た |
+| (h-2) 「白鳥」で ↓ を押して Enter | `aria-activedescendant` が `mj_nav_ask_option_0` になり、`/pro/sho.shiratori.23/` へ移った。`/api/ask` への要求は増えない |
+
+- 画面（360px・1280px、(a) のとき）: 候補の枠は入力欄のすぐ下で、欄の面（本文の面と同じ幅）の中に収まり、注意書きの行を下へ押す。ページの JS のエラー（pageerror）は4回とも0件。
 
 ## 報告
 
