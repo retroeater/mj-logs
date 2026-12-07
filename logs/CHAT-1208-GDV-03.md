@@ -58,14 +58,54 @@ CHAT-1208-GDV-01 が「文書どうしの食い違い」として残した1点�
 
 ## 経過
 
+### 着手前の確認（2026-12-08）
+
+- 0章: ログの「指示」欄の最後の行は指示文の最後の行と一致
+- 貼る時機: origin/cloudflare（0e6837fdd4）の CLAUDE.md は 22,672 バイトで、「4文書（CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md）の上限と警告域」の行がある（GDV-02 のマージの後）→ 満たす
+- 同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。#492 は open。系列の3本目（GDV-01 → 02 → 03。GDV-02 は完了、この指示は別の論点の続き）
+- 作業ブランチ: work/1208-gdv-order はローカルにもリモートにも無かったので `git checkout -b work/1208-gdv-order origin/cloudflare`
+- 指示文の「決定」の欄: 2行とも平野さんの判断と読める
+
+### 手順1（2026-12-08）
+
+- 同じ論点の issue の検索（REST の search/issues、「ログ 先行 push」「作業ブランチの用意 ログ」「ログのpush 順」「ブランチ操作 ログ」、クローズ済みも含む）: 当たったのは #564・#357・#668・#493・#176・#641・#716（closed）・#298（closed）・#440（closed）・#715（closed）・#492。題と論点を見た限り、ログの先行 push と作業ブランチの用意の前後を扱うものは無い（#493 は分類器に作業手順が拒否される件）→ 止まらない
+- #492: ほかのセッションの着手中のコメントは無い（最後は GDV-02 の完了のコメント）。着手中のコメントを書いた
+- 未マージの work/ で CLAUDE.md を変えているブランチ: なし（`git branch -r --no-merged origin/cloudflare` の各ブランチとの三点の diff）
+
+### 手順2（2026-12-08）
+
+- 範囲（CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md、archive を除く）の grep（`を始めない|ログ先行|ログのpush|ログの push|先行 ?push|最初の手順`）:
+
+  | 場所 | 中身 | 処理 |
+  | --- | --- | --- |
+  | CLAUDE.md「作業ログ」116〜117 行目 | 「…それが済むまで他の作業（読み込み・計測・編集・ブランチ操作）を始めない（issueの着手コメントだけは同時でよい）」 | 直した |
+  | docs/notes/chat-routines.md 70 行目 | 振り返りの観点「（「〜より先に行う最初の手順」）で書いた規約のほうが守られる（CLAUDE.md「作業ログ」節の着手時の push…）」 | 順の記述ではない。直さない |
+  | docs/notes/skills.md 121 行目 | git-guardrails は `git push` を止め「ログ先行 push もできなくなる」 | 順の記述ではない。直さない |
+  | docs/instruction-template.md 30 行目 | 共通手順「識別子確認 → work/<識別子> を用意 → ログ先行push」 | 正しい順。直さない |
+  | docs/logs/_template.md 4 行目 | 「ログのpushを最初の手順にすること…は CLAUDE.md「作業ログ」節が正」 | 順の記述ではない。直さない |
+
+  docs/notes/cloud-sessions.md・branch-operations.md にも同じ食い違いの記述は無い（`ログ.*(先|最初)` の grep）。チャット側の見立て（CLAUDE.md の1か所だけ）と一致
+- 直した文: 「…単独でコミットしてpushし、それが済むまで他の作業（読み込み・計測・編集。作業ブランチの用意は除く）を始めない（issueの着手コメントだけは同時でよい）。」（チャット側の案のまま。「ログを最初に push する」「着手コメントは同時でよい」は変えていない。同じ項の「Chat-Refの重複確認の直後に」は残した〈作業ブランチの用意は括弧の除外で読める〉）
+- `wc -c CLAUDE.md`: 22,672 → 22,690（+18。警告域 25,600 の下）。コミット 0de4a0ea83
+- `python3 -m unittest discover -s scripts/tests`: 2771 件 OK
+
+### 手順3（2026-12-08）
+
+- 決定の条件: (1) `git diff --no-renames --name-only origin/cloudflare...HEAD` は CLAUDE.md・docs/decisions/operations.md・docs/logs/CHAT-1208-GDV-03.md だけで、CLAUDE.md の差は上の1行（−1 +1） (2) 0de4a0ea83 の check-run `check`（check-assets.yml、run 47942350505）は success。サイズの段は CLAUDE.md 22690・handover.md 22360・chat-side-operations.md 20988・instruction-template.md 10599 bytes で警告なし、純増の段も警告なし。注記の「鍵の形（AKIA）…docs/notes/leak.md」は `scripts/tests/test_sync_all_logs.py` のテストの入力の出力で、GDV-01・02 の run にも同じものがある（ジョブは success） (3) テスト 2771 件 OK → 全部通った
+  （instruction-template.md の 10,599 は、GDV-02 の後にほかのセッションが cloudflare に入れた変更の分。この指示の差分には無い）
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真で `git push origin work/1208-gdv-order:cloudflare` → `0e6837fdd4..3a1f4672ae`
+- 3a1f4672ae の check-run「Workers Builds: mj」は success（文書だけの変更で、本番の見え方は確かめていない）
+- #492 に完了のコメントを書いた（#492 は閉じない）
+- この最終ログを docs/logs のみの追いの push で cloudflare へ入れる
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-gdv-order
-- ログ: https://github.com/retroeater/mj/blob/work/1208-gdv-order/docs/logs/CHAT-1208-GDV-03.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-order
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（0e6837fdd4..3a1f4672ae）
 - issue: #492
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -74,12 +114,12 @@ CHAT-1208-GDV-01 が「文書どうしの食い違い」として残した1点�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6ece9437）: https://github.com/retroeater/mj-logs/tree/main/guide/6ece9437
+ガイド文書（この版を写した時点の最新、mj 25ade946）: https://github.com/retroeater/mj-logs/tree/main/guide/25ade946
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md

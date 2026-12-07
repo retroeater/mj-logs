@@ -130,6 +130,14 @@
 - 解く形（docs/decisions/saikyo.md の CHAT-1104-SKN-02）: `players_data()` は `records`・`slugs` を持ち、slug は対戦相手の後ろ（2026-12-01 に SNS の欄を外して添字11）。名前の面の写真は slug のある在籍者は `/pro/<slug>/`、slug の無い人は X（添字12、2026-12-06 の問3）、どちらも無ければリンクなし。SNS のアイコンは出さない（2026-12-01 の決定）
 - 鳳凰戦・女流桜花・WRC・WRC-R の名前の面も最強戦と同じ形にする（2026-11-30 の決定 S6、#644。SNS のアイコンは 2026-12-01 の決定で5大会とも外した）。記録は #641 の SKN-02・SKN-03 のコメント
 
+## 告知動画
+
+リニューアルの告知動画（2026-12-08 18:00 に X へ投稿の予定。型は docs/notes/page-announcement.md）。制作のスクリプトは `scripts/promo_video/pro/`、作り直しの手順・場面と秒・止まる条件は同じフォルダの `README.md`。
+
+- 本番の pro/ を iPhone 13 の幅で撮る。見本の選手は白鳥翔（予定・成績・獲得タイトル・放送対局・書籍の面がそろう）、比較の相手は鈴木大介
+- AI 検索は IP ごとに1日10問・全体で1日200問の枠があるので、試しの撮影は `DRY_AI=1` で送らない。送るのは本番の撮影の1〜2回
+- 初版（58.0秒・曲調 b）で確定（2026-12-08、平野さん）。AI の答えの鳳凰戦の段落「直近の第41期は…」は告知の後に `workers/ask/` で直す（docs/decisions/pros.md）
+
 ## データと生成
 
 - `scripts/generate_pro_pages.py`。在籍者（「プロ」の「表示」が Y）・読み・英字・所属・入会期・誕生日はシートから（`lib/sns.fetch_pros()`・`lib/meibo.py`。所属の正式な書き方は「所属」シート）。大会ごとの値は各ページの生成物から読む（houou/・ouka/・jwrc/・wrcr/ の `ask-players.json`、`saikyo/ask-players.json`、`title/search.json`。説明文のリーグの期は houou/・ouka/ の `players/` と `results/<名前>.json` も）。放送対局の対局と役は `generate_live_pages.load()`（シートを読む）。そのため `regenerate.py` は `pro_pages` をそれらのページの後に作る（`RUN_LAST`。pro/ の生成物を読むページはさらに後。輪になる組は `scripts/tests/test_regenerate.py`、#722）
