@@ -1255,3 +1255,45 @@ CHAT-1123-RSC-36 の節で「別に決める」とした、Default のワーク�
 
 - #710 を閉じる（23:00。CHAT-1206-PRP-112 の「判断が必要なこと」への回答）。PRP-112 の止まる条件「今の版がどれかのツリーで1行以上を変える」を「今ある時点のツリーに当てるもの」と読んだことも認める（12-04 のツリーでの405行は、古い日付を1回直す変化で行き来ではない）
 - 作業中の回答: なし
+
+## 2026-12-07（CHAT-1207-FLT-12、#722）
+
+- `scripts/regenerate.py` の `SHARED_GENERATORS` の `title_pages`・`live_pages` に `saikyo_pages` が無い既存の漏れを今直す（16:58、案 A）
+- テストが通り、差分が `scripts/regenerate.py`（と docs・テスト）だけで、`--changed` で最強戦の生成スクリプトを変えたときに title/・live/ が作り直しの対象に入ることを確かめられれば、マージしてよい。見た目・生成物が変わらない変更なのでプレビューは見ない（17:04）
+- `scripts/generate_pro_pages.py` の `books_pages` の `簡略化:` コメント（同じ種類の漏れ）は今回の対象外
+- 作業中の回答: なし
+
+## 2026-12-07（CHAT-1207-FLT-13、#722）
+
+- 案 A: `pages_for_changes()` が `SHARED_GENERATORS` の依存を最後までたどるようにする。表には直接借りている元だけを書き、top_page に手で並べた間接の依存は整理する（18:40）
+- テストが通り（依存を最後までたどること、依存が輪になっていても止まることの検査を足す）、差分が `scripts/regenerate.py`（と docs・テスト）だけで、各生成スクリプトを変えたときに作り直すページの一覧の前後の表で、後が前を必ず含めば、マージしてよい。プレビューは見ない（18:41）
+- 作業中の回答: なし
+
+## 2026-12-07（CHAT-1207-FLT-14、#722）
+
+- CHAT-1207-FLT-13 の判断待ち1は (d): `ask_data`（houou_pages・live_pages）と `ask_data_schedule`（pro_pages・saikyo_pages）の直接の依存を両方足す。`generate_houou_pages.py` の変更で 30 ページ中 15 ページが選ばれるのは認める（19:13。FLT-13 の止まる条件「半分以上のページが選ばれる」はチャット側が置いた基準で、平野さんの決定ではなかった。この基準は外す）
+- CHAT-1207-FLT-13 の判断待ち2は A: Code の形のまま（top_page の houou_pages は `generate_top_page.py` で直接 import しているので残し、ask_data_saikyo の間接の houou_pages は外す。表には直接 import している元だけを書く）（19:14）
+- 止まる条件をすべて満たせばマージしてよい（19:16）
+- 作業中の回答: なし
+
+## 2026-12-07（CHAT-1207-FLT-15、#722）
+
+- CHAT-1207-FLT-14 の判断待ち（AI 検索のデータの生成が title/search.json より先に動く順のずれ）は直す（19:31、案 A）
+- AI 検索のデータの生成（`ask_data` で始まる生成）を、読む生成物を作るページより後に動くよう `RUN_LAST` に並べ、並びの検査を足してテストが通り、差分が `scripts/regenerate.py`（と docs・テスト）だけで、作り直すページの数と種類が変わらず順番だけが変わるなら、マージしてよい。プレビューは見ない（19:32）
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-FLT-16、#722）
+
+- CHAT-1207-FLT-15 の判断待ち1は (a): pro_pages と houou・ouka・jwrc・wrcr・saikyo・title・live の読み合い（輪）は今のまま残し、並びの検査では title/・live/ の組と同じく例外として扱う（00:09。退会・改名の後の遅れは 2026-11-30 の決定 O13 で受け入れ済み）
+- 判断待ち3は A: 輪ではないのに pro/ より先に動いて `pro/search.json` を読むページ（ryoei_pages・video_wayhome・wayhome_episodes・mtsuku_episodes・study_episodes・exam_episodes）も `RUN_LAST` で pro/ の後に並べ、対応する `簡略化:` のコメントを消す（00:09）
+- 判断待ち4: docs/notes/pro-pages.md・static-generation.md の「pro_pages を最後に作る」を今の並びに直す（00:10）
+- テストが通り、作り直すページの集合が変わらず順番だけが変わり、差分が `scripts/regenerate.py`・消した `簡略化:` の行・docs・テストだけなら、マージしてよい（00:10）
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-FLT-17、#722）
+
+- CHAT-1208-FLT-16 の判断待ち1は A: Mつくの一覧（`mtsuku`）も `RUN_LAST` で pro/ の後に並べる（00:41）。女流勉強会・プロテストの一覧は slug を捨てて出力に効かないので足さない
+- 判断待ち3は A: `lib/pro_search.py` 4行目の `簡略化:` を pro/ より先に動くページ（輪の組）に絞り、`generate_pro_pages.py` 11行目を「読む生成物を作るページの後に作る」の趣旨に直す（00:41。コメントの行だけ）
+- 判断待ち4: docs/notes/static-generation.md の良栄の行を「スプレッドシート「R_良栄」」にし、ryoei-world.md への参照の重複を1つにする（00:42）
+- テストが通り、作り直すページの集合が変わらず順番だけが変わり、差分が `scripts/regenerate.py`・生成スクリプトのコメントの行・docs・テストだけで、新しい輪が無ければマージしてよい（00:42）
+- 作業中の回答: なし
