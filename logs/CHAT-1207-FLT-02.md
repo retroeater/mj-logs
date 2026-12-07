@@ -58,6 +58,33 @@
 
 ## 経過
 
+- 0. 「指示」欄の末尾と指示文の最後の行が一致（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 1. issue: 「タイトル戦 絞り込み」「#277」「#364」で検索。同じ論点の open issue は無く、#720 を起票して着手中のコメント。
+  未マージの work/ との重なり: work/1204-prp-nenpyo（style.css の年表の節）、work/1207-flt（style.css の変数のセレクタ・表のページの余白・質問欄）、
+  work/1205-top・work/1207-flt（design.md の別の行）。どれも同じ行・関数・節ではないので進めた。generate_title_pages.py・title.js を変えている未マージのブランチは無い
+- 2. 実装（15094e7ad）
+  - `scripts/generate_title_pages.py`: 題名を `page_title_html("タイトル戦", …, h1_id="title_heading")` に（大会ページと同じ 28px 太字。pro/ の h1 と比べ、入口の今の余白〈題名→検索欄〉に合うのはこちら）。
+    `year_picker_html` を `filter_sheet_html` に置き換え（pro/ の `FAV_FACET`・`SHEET_TITLE`・`close_button`・`CHEVRON` を読む）。検索欄の段を `.mj-pro-search-row`（検索欄とアイコン）にし、下に絞り込み中の1行・「✕ 解除」。
+    本来の内容に `#title_fav_empty`（pro/ の `FAV_EMPTY`）と `#title_none`「該当するタイトル獲得者はいません」
+  - `assets/title.js`: 年のシートの処理を絞り込みに置き換え。純関数（`parseTitleFilter`・`titleFilterSearch`・`cardMatches`・`titleFilterCount`・`toggleTaikai`・`favNames`・`cardSlug`・要約）を足して書き出す。
+    年は今までどおり years.json を1回読み、読み上げの h1 とタブの題名を替える。タイトル戦はカードの行き先の slug、★はカードの名前で選ぶ
+  - `style.css`: pro/ の絞り込みの部品の規則のうち要るものを `:is(.mj-pro, .mj-title)` に広げた（詳細度は同じ）。入口だけの規則（検索欄の段の2列・カテゴリの行のボタンの初期化・大会名のチップを広く〈`minmax(96px, 1fr)`、収まらなければ2行〉）
+  - pro/ の生成物・`assets/pro.js` は変えていない
+  - 検索と絞り込みを同時に使ったとき: 今の検索の動きを変えない形（検索している間は本来の内容〈絞り込みの結果を含む〉を隠し、絞り込みは検索結果に掛けない）
+- テスト: `test_title_years.py`（シートの3つのカテゴリと並び・年は1つで既定が「現タイトルホルダー」・大会の並び・入口の題名とシート・生成物）、
+  `test_title_js.py`（URL の読み書きと往復・知らない値を捨てる・年が既定のとき件数に数えない・★の一致と壊れた値・大会の複数選択・slug の読み取り・要約）。
+  変更前のコード（origin/cloudflare）で新しい 17 件が落ちることを確かめた。全体 2714 件 OK
+- docs（a13dce75c）: title-pages.md の「入口の年の切り替え（#277）」を「入口の絞り込み（#720。年の切り替えは #277）」に置き換え、「検索」の節に絞り込みとの関係を1句。design.md の「タイトル戦（title/）の新しい形」の行の入口の形
+- 3. 作り直し: regenerate-page.yml（title_pages）を作業ブランチで dry_run・compare_ref origin/cloudflare → 新旧で中身の違うファイルは `title/index.html` の1件（8行）だけ。
+  本実行（70b8c016e）で `title/index.html` と `sitemap-title.xml`（入口の lastmod が 2026-12-07 に）だけが変わった。大会ページ・期ページは変わらない
+- 画面写真（`CHAT-1207-FLT-02/`、headless Chromium・UA に mj-internal）: 360・1280 × 明・暗 × 絞り込みなし／年 2025／タイトル戦2つ（鳳凰戦・十段戦）／★（石川正明・夏目一花を localStorage に）／年 2025＋鳳凰戦・王位戦／シート（一覧と、タイトル戦の値）。変更前は絞り込みなしだけ（`-before`）
+  - 実測（作り直した入口）: どの幅・配色でも検索欄とアイコンの上端が同じ（115px）・横のはみ出しなし（scrollWidth = 幅）。件数は既定 21・年 2025 で 25・タイトル戦2つで 2・★で 2・年＋タイトル戦で 2。丸は既定で出ず、1・1・1・2。
+    年 2025 で読み上げの h1「タイトル戦 2025年優勝者」・タブ「2025年優勝者 | タイトル戦 | …」
+  - 大会名のチップが pro/ の `.mj-pro-values` の後の規則に負けて4列になっていたのを、入口の規則の詳細度を上げて3列に直した（360px）
+- 他のページ: pro/（シートの一覧・値まで開く）・saikyo/2025/（年のシート）・live/（シート）・title/houou/・title/houou/41.html・houou/ を、変更前（origin/cloudflare）と全ページの画面写真（写真の画像は隠す）で比べ、360・1280 × 明・暗の全 40 件が一致
+- 告知動画の撮影（`scripts/promo_video/title/capture.mjs`）が見ている `#title_filter`・`.mj-title-result-toggle`・`.mj-title-holder-card` は変えていない（`#title_select` は前から無い）
+
 ## 報告
 
 - 状態: 対応中
