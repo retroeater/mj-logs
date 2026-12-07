@@ -4,20 +4,20 @@
 **このファイルを読めば、それまでの経緯を知らなくても作業を再開できる**ことを目的にしている。
 
 **この文書は現状・ルール・次にやることだけを書く。** 実装記録は `docs/notes/`、issue単位の経緯は GitHub Issues、過去の履歴は
-`docs/notes/handover-archive-2026.md`。容量の上限と退避方法は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
+`docs/notes/handover-archive-2026.md`。書き方・容量は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
 
-最終更新: 2026-12-05
+最終更新: 2026-12-08
 
-- **pro/ を公開した（#641）。選手個別ページ・共有ボタンの行を公開の形に直した**
-- **5章の閉じた issue（#5・#367・#378）の記述を直した**
-- **2章のサブディレクトリの列挙・canonical・再生成の契機の細目を参照にした**
+- **4章・6章の閉じた issue（#13・#82・#219・#530・#591・#599・#611）と済んだこと（pro/ の公開・P1）の経緯を外した**
+- **5章の表の issue の状態を確かめ、済んだことの記述を外した**
+- **2章・3章で CLAUDE.md・docs/notes と重なる記述を参照にした**
 
 ---
 
 ## 0. 新しい会話の始め方
 
 会話開始時に読むのは `docs/handover.md` のみ（平野さんが毎回定型文を貼る前提にしない）。
-**マージ・ブランチ操作・ルール追記を行う（指示する）前と会話が長くなったときは、CLAUDE.md の該当節（「ブランチ運用」「Chat-Ref」「CLAUDE.md / handover.md の更新ルール」）も読み直す**（並行セッションが途中でも更新する、#313）。
+**マージ・ブランチ操作・ルール追記を行う（指示する）前と会話が長くなったときは、CLAUDE.md の該当節（「ブランチ運用」「Chat-Ref」「CLAUDE.md / handover.md の更新ルール」）も読み直す**（#313）。
 
 **チャット側（claude.ai）は `docs/notes/chat-side-operations.md` を読む**（#294）。
 
@@ -34,8 +34,7 @@
 
 ### 経緯
 
-GitHub Pages からの移行の相談に始まり、Cloudflare への移行の中で50件以上の改善を行った。
-2026年9月9日にドメイン切替が完了し、**現在は Cloudflare Workers で配信中**。
+GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切り替えた。**現在は Cloudflare Workers で配信中**。
 
 ---
 
@@ -48,15 +47,12 @@ GitHub Pages からの移行の相談に始まり、Cloudflare への移行の�
 | リポジトリ | `retroeater/mj`。**private**（#211） |
 | 本番 | Cloudflare Workers（静的アセット配信）。`cloudflare` ブランチ |
 | ドメイン | `ryoei.pro` / `www.ryoei.pro`。DNS・レジストラともCloudflare |
-| 旧環境 | GitHub Pages。**2026-09-21 に無効化済み**（#84）。`gh-pages` ブランチは履歴として残す |
+| 旧環境 | GitHub Pages。**無効化済み**（#84）。`gh-pages` ブランチは4章 |
 | ビルド | **なし**。静的ファイルをそのまま配信する |
 | プラン | **Cloudflare Pro**（2026年9月9日〜）。$25/月 |
 
-`wrangler.jsonc` の `assets.directory` がリポジトリ全体（`./`）を指すため、
-公開したくないファイルは `.assetsignore` に列挙している（追加時のルールは CLAUDE.md「方針」、#133）。
-
-`_redirects` の先頭行の規則は CLAUDE.md「禁止事項」、`html_handling` は `docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」。canonical の基準は同節（#560）。
-`_headers` はセキュリティヘッダ（CSP を含む）とキャッシュ制御（#92）。設定値と経緯は `docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」
+公開しないファイルは `.assetsignore`（CLAUDE.md「構成」「方針」、#133）。
+`_redirects`（先頭行は CLAUDE.md「禁止事項」）・`html_handling`・canonical の基準（#560）・`_headers`（CSP とキャッシュ制御、#92）は `docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」。
 
 **本番反映**は CLAUDE.md「構成」（ゲートは #170）。設定値・確認範囲は `docs/notes/cloudflare.md`「本番反映（デプロイ）の仕組み」、セッションからの到達は `docs/notes/cloud-sessions.md`「ネットワーク」（#328）。
 
@@ -75,7 +71,7 @@ GitHub Pages からの移行の相談に始まり、Cloudflare への移行の�
 
 **スプレッドシートを直しただけでは、ビルド時生成のページには反映されない。** 即時に反映したいときは
 `regenerate-page.yml` を`workflow_dispatch`で手動実行する（`target_page`にページ名、または`all`）。
-週次の `all`（#103）・最強戦の毎朝の再生成（#537）の契機は `docs/notes/github-actions.md`「ワークフローの一覧」。セッション内でも `python3 scripts/regenerate.py <ページ名>` で生成できる。
+週次の `all`（#103）・最強戦の毎朝の再生成（#537）の契機は `docs/notes/github-actions.md`「ワークフローの一覧」。
 
 ### 自動化
 
@@ -98,8 +94,7 @@ Chat-Ref・並行作業の規則は CLAUDE.md「Chat-Ref」「ブランチ運用
 
 ### skill と hook
 
-skill は `.claude/skills/`（`/grill-me`・`/grill-with-docs` など）、git の危険な操作を止める hook は `.claude/hooks/mj-git-guard.py` に置く。
-hook の判定は deny（実行させない）だけで、確認（ask）は出さない。入れ方・更新・判定一覧は `docs/notes/skills.md`。
+skill は `.claude/skills/`、git の危険な操作を止める hook は `.claude/hooks/mj-git-guard.py`（判定は deny だけで、ask は出さない）。入れ方・判定一覧は `docs/notes/skills.md`。
 
 ### タスク管理
 
@@ -109,9 +104,8 @@ hook の判定は deny（実行させない）だけで、確認（ask）は出�
   `状況:`（対応中、保留、待ち。未着手はラベルなし）、
   `分野:`（SEO/AIO、パフォーマンス、自動化、セキュリティ、整理・保守、インフラ、UI/UX）、
   `対象:`（ページ名。pro、index、全ページ など）
-- 完了分もcloseした状態で残す（判断の経緯を後から追えるように）。エクスポートファイルは廃止（#210）
-- **新サイト全体の親 issue は #296（sub-issue の一覧も #296）。** #101 はトップページの作り直しに限る。新サイト送りの手順は #296 の本文
-  「新サイト送りにするとき・やめるとき」
+- 完了分も close して残す。エクスポートファイルは廃止（#210）
+- **新サイト全体の親 issue は #296（sub-issue の一覧も #296）。** #101 はトップページの作り直しに限る。新サイト送りの手順は CLAUDE.md「新サイト送りの issue（親 #296）」
 - ユーザ登録（サーバ側のアカウント）が前提の機能は #394（保留）に blocked by で依存させる
 - 月次の手作業（Search Console・Cloudflare・Bing Webmaster Tools の画面の確認など。項目は #304 の本文が正）は
   #304 に集約し、実施ごとにコメントを残す
@@ -125,9 +119,9 @@ hook の判定は deny（実行させない）だけで、確認（ask）は出�
 **新サイトを別途新規構築する方針**が決まっている（`docs/new-site-design.md`）。
 現行サイトはいずれ役目を終えるため、大きな投資は避ける。これまでの判断:
 
-- 構造化データ（#13）: 見えているパンくずと同じ並びの `BreadcrumbList`（title/・saikyo/・houou/ ほか4大会・動画の各話・live/）とトップの `WebSite` は現行サイトに前倒しした（2026-10-29、`lib/page.py` の `PageMeta.breadcrumb`）。選手の `Person` は pro/ の個別ページに入れた（#13 は pro/ の公開〈#641〉で閉じる。トップに `ItemList` は足さない）
-- 選手個別ページ（#219）: 新サイト送りを取り消し、現行サイトの pro/ で作った（2026-10-31。2026-12-05 に公開、#641）
-- 共有ボタン: pro/ の個別ページには置かない（2026-10-31。#82 は pro/ の公開〈2026-12-05〉で閉じた）。title/・wayhome/（帰り道）・saikyo/・live/ の共有は外した（saikyo/ の対局ごとの共有は #549、live/ は 2026-11-02 の作り直しで廃止）。どこからも使わなくなった共通の部品（#409。`scripts/lib/share.py`・`assets/share.js`・`style.css`）は 2026-12-05 に消した（#530）。books/ は凍結中で旧実装のまま残す
+- 構造化データ（#13）: パンくずと同じ並びの `BreadcrumbList`（`lib/page.py` の `PageMeta.breadcrumb`）とトップの `WebSite` は現行サイトに入れ、選手の `Person` は pro/ の個別ページに入れた。トップに `ItemList` は足さない
+- 選手個別ページ（#219）: 新サイト送りを取り消し、現行サイトの pro/ で作って公開した（#641）
+- 共有ボタン: pro/ の個別ページには置かず、title/・wayhome/・saikyo/・live/ からも外し、共通の部品（#409）も消した（#82・#530）。books/ は凍結中で旧実装のまま残す
 - Astroへの移行（#20/#21）は新サイト構築時に判断。現行サイトの残作業はPythonで進める
 
 **新サイトの第一弾は index.html（#101）。** 他ページと構造が独立し依存が最も少ないため（Astro の試作対象も index.html に変え、#20 はクローズ）。
@@ -163,20 +157,20 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 
 | # | 内容 | 備考 |
 |---|---|---|
-| #486 | Bing の Recommendations | 残りは #486 の本文（title の長さは #5 で済んだ） |
+| #486 | Bing の Recommendations | 残りは #486 の本文 |
 | #550 | アクセス解析の導入の検討（利用者の画面幅・Cloudflare Pro の要否） | `docs/notes/design.md` の最小の画面幅（360px、2026-10-18）を見直す材料。外部ドメインへの依存（4章）に注意 |
 | #390 | 道場部ゲストの書き込み済みの月の自動更新（本番で未稼働。サービスアカウントの削除の権限も未確認） | 随時: 差し替えで #426 に「自動で更新しました」か「自動では更新していません」が出たら、カレンダーの当日以降が画像と合っているかを確かめる |
 | #186 | アクセシビリティの実機での通し確認 | 静的レビュー（#178〜#185）の残り。チェックリストは `docs/notes/a11y-manual-check.md`。**Lighthouse のスコアを到達点として扱わない**（根拠は #186） |
 | #408 | タイトル戦の対局日を確定させる | `YYYY-XX-XX` の大半は決勝ライブが無く【2】【3】から直せない（外の資料が要る）。書式は `docs/notes/title-pages.md`「日付列の書式」 |
 | #490 | /live 層2の残りの規則と掲載範囲 | 残り（U1〜U4・複数卓・達人戦／昇龍戦／鳳匠戦など）と件数は #490 の本文 |
 | #475 | /live の未登録の名前 | 常設（増減の日だけコメント。`docs/notes/live-channel-write.md`「7. 毎日の取り込み」）。実在の人は「連盟プロ以外」、誤記は「別名」に `訂正` で平野さんが登録し、読み違いは層2の規則で直す（#490） |
-| — | 現行サイトで小さく作れるもの | 次は #388・#389（上の「待ち」）。#378（log/ で実装）・#367 は済。#365 の入力の分担は `docs/decisions/operations.md`。決定は `docs/decisions/features.md` |
+| — | 現行サイトで小さく作れるもの | 次は #388・#389（上の「待ち」）。#365 の入力の分担は `docs/decisions/operations.md` |
 
 ---
 
 ## 6. 関連文書
 
-完了済み作業の実装記録・調査結果は `docs/notes/` にある（handover には結論と参照先だけ）。`docs/notes/` 以下は下の一覧が正（`ls docs/notes/` にあって載っていないものは、開く場面を1行で足す）。
+`docs/notes/` 以下は下の一覧が正（足すときは開く場面を1行で。載せ漏れは `scripts/tests/test_handover_notes_table.py` が検出する）。
 
 | ファイル | 開く場面 |
 |---|---|
@@ -192,14 +186,14 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/search-for-agents.md` | Cloudflare の Search for Agents（2026-11-27 に見送り）の調べた事実。見直すきっかけ（AI Crawl Control の月1回の確認）に当たったとき |
 | `docs/notes/google-cloud.md` | Google Cloud（Places を含む）の公開してよい設定: コードが呼ぶ API・割り当て・請求の形・無料の枠と単価・変えたときの手順（認証情報は #601 の台帳） |
 | `docs/notes/redirects.md` | 転送（リダイレクト）の一覧と四半期の棚卸しの手順・流入の測り方（#568）。旧 URL の 301 やダッシュボードのルールを足す・消すとき |
-| `docs/notes/session-network.md` | シートの行番号の取り方、`ryoei.pro` の User-Agent（Codespace の旧記録は `docs/notes/handover-archive-2026.md` へ移した） |
+| `docs/notes/session-network.md` | シートの行番号の取り方、`ryoei.pro` の User-Agent |
 | `docs/notes/cloud-sessions.md` | クラウドセッション（Claude Code の実行環境）の手順（起動時の CLAUDE.md の確かめ・作業ファイルの置き場所・ブランチの用意・GitHub MCP・ネットワーク・プレビュー） |
 | `docs/notes/chat-side-operations.md` | チャット側が指示文を書く前（ログの読み方・場面ごとに読む文書の表もここ） |
 | `docs/notes/glossary.md` | 用語集（チャット側・Claude Code・docs で使う語。ワークフロー・定期実行・本実行・スプレッドシートなど） |
 | `docs/notes/chat-routines.md` | チャット側が「レビュー」「振り返り」「申送り」を行う前。指示の種類ごとの確かめ・期日とカレンダー・外部サービスの設定を頼むとき・ほかのセッションへの共有 |
 | `docs/notes/chrome-reading.md` | チャット側が PC で Claude for Chrome を使い mj を直接読む前 |
 | `docs/notes/skills.md` | skill の追加・更新、git の hook の判定を変える・確かめる前（`.claude/` を変える指示を書く前も） |
-| `docs/notes/branch-operations.md` | ブランチの削除・マージを戻すとき・作業ログの寿命・Chat-Ref の着手前の確認（入口の規則は CLAUDE.md）。Codespace の旧記録は `docs/notes/handover-archive-2026.md` へ移した |
+| `docs/notes/branch-operations.md` | ブランチの削除・マージを戻すとき・作業ログの寿命・Chat-Ref の着手前の確認（入口の規則は CLAUDE.md） |
 | `docs/notes/self-review.md` | コード・生成物・ワークフロー・配信設定を変えた指示の最終報告の前（サブエージェントに差分をレビューさせる。往復は2回まで） |
 | `docs/notes/static-generation.md` | ページの一覧・生成スクリプト・ページ側のJS・メンテナンス用スクリプト |
 | `docs/notes/github-actions.md` | GitHub Actions のワークフローの一覧・`regenerate-page.yml`・手動実行と変更の前・チャット側の扱い（実行結果の確かめ方・失敗通知） |
@@ -209,9 +203,9 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/ogp.md` | OGP 画像・`og:title`・SNS のカード表示 |
 | `docs/notes/page-announcement.md` | 新しいページの X での告知の型（投稿文・告知動画・進め方） |
 | `docs/notes/video-wayhome.md` | 「帰り道」の一覧・個別ページ、新しい回の追加 |
-| `docs/notes/video-mtsuku.md` | 「Mつく」の一覧 `/mtsuku/`・各話（帰り道と同じ形、2026-10-15 に公開、#570） |
+| `docs/notes/video-mtsuku.md` | 「Mつく」の一覧 `/mtsuku/`・各話（帰り道と同じ形、#570） |
 | `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、未公開、#575・公開は #576） |
-| `docs/notes/video-exam.md` | 「プロテスト」の一覧 `/exam/`・各話（女流勉強会と同じ形、2026-10-19 に公開、#613） |
+| `docs/notes/video-exam.md` | 「プロテスト」の一覧 `/exam/`・各話（女流勉強会と同じ形、#613） |
 | `docs/notes/site-findings.md` | 現行サイトの実測値（パフォーマンス・画像ドメイン・SEO・配色） |
 | `docs/notes/design.md` | 見た目の既決の値（色・文字・寸法・部品・濃色の例外）。ページや部品を作る・直す前。チャット側の決め方（比較ページ・見本・コントラスト比） |
 | `docs/notes/a11y-manual-check.md` | アクセシビリティの実機確認（#186） |
@@ -223,13 +217,13 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/houou-race.md` | 順位変動（`houou/race/`・`ouka/race/`・`jwrc/race/` の土台、#507） |
 | `docs/notes/houou-top.md` | 鳳凰戦の新ページ `houou/` の仕様（トップ＋検索・ランキング・リーグ推移・順位変動、#518） |
 | `docs/notes/log-page.md` | 「ログ」のページ `log/` の仕様（検索の候補とタグ・現在地から探す〈駅の点で〉・カテゴリの行・過去メシの外し方・帰属の表記、#639・#640。旧 `resource_logs.html` は 301） |
-| `docs/notes/ouka-top.md` | 女流桜花の新ページ `ouka/` の houou/ との違い（#519。公開は #591） |
-| `docs/notes/pro-pages.md` | 連盟プロの新ページ `pro/`（トップ・選手の個別ページ、#219。公開は #641） |
-| `docs/notes/pros-redirect-worker.md` | 旧 `jpml_pros.html` を pro/ へ 301 する Worker `mj-pros-redirect`（ルートだけで動く。平野さんのダッシュボードの作業 P1、#641） |
+| `docs/notes/ouka-top.md` | 女流桜花の新ページ `ouka/` の houou/ との違い（#519・#591） |
+| `docs/notes/pro-pages.md` | 連盟プロの新ページ `pro/`（トップ・選手の個別ページ、#219・#641） |
+| `docs/notes/pros-redirect-worker.md` | 旧 `jpml_pros.html` を pro/ へ 301 する Worker `mj-pros-redirect`（ルートだけで動く、#641） |
 | `docs/notes/ryoei-world.md` | 「良栄」のトップ `r/` の一覧と「記憶の中を歩く空間」（Three.js・音・場面の足し方、#657。公開は #656） |
 | `docs/notes/top-page.md` | サイトのトップの新しい形 `top/`（#101。切り替えの後に `index.html`） |
-| `docs/notes/jwrc-top.md` | WRC リーグの新ページ `jwrc/` の houou/・ouka/ との違い（#594。公開は #599） |
-| `docs/notes/wrcr-top.md` | WRC-R リーグの新ページ `wrcr/` の jwrc/ との違い（#366。公開は #611） |
+| `docs/notes/jwrc-top.md` | WRC リーグの新ページ `jwrc/` の houou/・ouka/ との違い（#594・#599） |
+| `docs/notes/wrcr-top.md` | WRC-R リーグの新ページ `wrcr/` の jwrc/ との違い（#366・#611） |
 | `docs/notes/league-pages-compare.md` | houou/・ouka/・jwrc/・wrcr/ の大会の差（意図した差と、公開でそろえる差）。大会の設定や共通の部品を変える前 |
 | `docs/notes/ask-worker.md` | データ・コンシェルジュの Worker（`mj-ask`、#542） |
 | `docs/notes/live-page-design.md` | 放送対局ページ（`live/`、#346）。掲載範囲の拡大は「3-5」（残りは #490） |

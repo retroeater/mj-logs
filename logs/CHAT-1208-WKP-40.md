@@ -71,28 +71,75 @@ WKP のチャット（2026-12-05〜12-08、CHAT-1205-WKP-31〜CHAT-1206-WKP-39�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致した
+- Chat-Ref の重複: CHAT-1208-WKP-40 のコミットは無い。WKP は既存の識別子（最初の指示ではない）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #564: open（ラベル 分野: 自動化・分野: 整理・保守）。他セッションの着手中コメントは無い。同じ論点（雛形の範囲・使用量の見積もり）の open issue は無い（クローズ済みも含めて検索）
+- 0章ゲート: 下の 1 のとおり、未マージの work/1208-gdv が追記先の同じ行を変えている
+
+### 1. 追記先と未マージのブランチ（2026-12-07、origin/cloudflare 7ee18d9796）
+
+残り容量:
+
+| 文書 | 今 | 上限・警告域 |
+|---|---|---|
+| docs/instruction-template.md | 12214 バイト | 警告 12288（差 74）・上限 14336 |
+| docs/notes/chat-routines.md | 35455 バイト | なし |
+| docs/decisions/operations.md | 477364 バイト（3584行） | なし |
+| docs/notes/handover-archive-2026.md | 149106 バイト（1370行） | なし |
+
+前提の行と実物:
+
+- 雛形の対象の句は 18行目（「範囲を CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md のすべてにし」）。前提どおり
+- chat-routines.md の「枠・上限・優先順位を決める案: …」の行は 101行目。前提どおり
+- operations.md の「2026-12-05（CHAT-1205-WKP-30）」の節は 3182行目。末尾は 2026-12-08 の FLT-19 の節（3548行目〜）
+
+`git for-each-ref --no-merged origin/cloudflare refs/remotes/origin/work/` の各ブランチと cloudflare の差（3点の diff）に、追記先があるか:
+
+| ブランチ | 追記先のファイル | 箇所 |
+|---|---|---|
+| work/1208-gdv（CHAT-1208-GDV-01、判断待ち・マージは未） | 4つとも | 下のとおり |
+| work/1208-map | docs/decisions/operations.md | 末尾への追記（3584行の後）。別の箇所なので止まらない |
+| ほか 9本（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1208-pcr・1208-snb・1208-top・1208-wkp） | なし | — |
+
+work/1208-gdv の箇所（先端 1f50eb939b、2026-12-07 22:37 UTC に cloudflare を取り込み済み）:
+
+- **docs/instruction-template.md: 冒頭の書き方の節をまとめて書き直しており、今回直す 18行目そのものを変えている**（GDV 側では 17行目。理由の括弧「（受け手は完了時に決定を足すため、範囲から外れると指示とルールが食い違う）」を「（受け手は完了時に決定を足す）」に縮め、「（見つかっても直せず往復が増える）」「（範囲の外で見つかった箇所が残り、続きの指示が増える）」を削っている。規則の句「範囲を CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md のすべてにし」は残っている）。文書は 12214 → 10545 バイト
+- docs/notes/chat-routines.md: 163行目の後に1行足す。今回の 101行目とは別の箇所
+- docs/decisions/operations.md: 末尾への追記
+- docs/notes/handover-archive-2026.md: 末尾（1040行の後）への 51行の追記
+
+→ 止まる条件「未マージの work/ ブランチが追記先の同じ行・節を変えている」に当たる。両方の変更は趣旨としては両立する（GDV は文面を縮めるだけで、今回は句に1語足すだけ）が、同じ行の書き換えどうしで「追記どうし・隣り合う行」ではないので、解いてよい衝突に入らない。指示のとおり止まり、規則の文書・operations.md・archive の編集と #564 へのコメントはしていない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1208-wkp
 - ログ: https://github.com/retroeater/mj/blob/work/1208-wkp/docs/logs/CHAT-1208-WKP-40.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-wkp
 - 確認用URL: なし
-- マージ: 未
-- issue: #564
-- 判断が必要なこと: なし
+- マージ: 未（成果物なし。このログと docs/decisions/operations.md の決定だけを cloudflare へ push した〈マージしない指示のログ〉）
+- issue: #564（コメントしていない）
+- 判断が必要なこと:
+  - 未マージの work/1208-gdv（CHAT-1208-GDV-01、判断待ち）が docs/instruction-template.md の今回直す行（18行目、GDV 側では 17行目）を書き換えているため止まった。進め方の選択肢:
+    1. GDV-01 のマージを待ち、その後の文面（17行目）に `docs/logs/_template.md` を足す形でこの指示を出し直す（推奨: 衝突が起きない。GDV 側で文書が 10545 バイトに減るので容量の余裕も増える）
+    2. 雛形の行だけを外し、残り（chat-routines.md 101行目・operations.md・archive・#564 のコメント）を今進めて、雛形の行は GDV-01 のマージ後に別の指示で直す
+    3. 全部を今進め、GDV-01 のマージで起きる同じ行の衝突を GDV 側で解く（両方の変更は両立するが、衝突は GDV のマージの側に回る）
+  - work/1208-gdv は chat-routines.md・operations.md・archive も別の箇所（末尾の追記・163行目の後）で変えている。どの案でも衝突はしても追記どうし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7ee18d97）: https://github.com/retroeater/mj-logs/tree/main/guide/7ee18d97
+ガイド文書（この版を写した時点の最新、mj 63da93d1）: https://github.com/retroeater/mj-logs/tree/main/guide/63da93d1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md

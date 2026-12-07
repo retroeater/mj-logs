@@ -130,9 +130,17 @@
 - 解く形（docs/decisions/saikyo.md の CHAT-1104-SKN-02）: `players_data()` は `records`・`slugs` を持ち、slug は対戦相手の後ろ（2026-12-01 に SNS の欄を外して添字11）。名前の面の写真は slug のある在籍者は `/pro/<slug>/`、slug の無い人は X（添字12、2026-12-06 の問3）、どちらも無ければリンクなし。SNS のアイコンは出さない（2026-12-01 の決定）
 - 鳳凰戦・女流桜花・WRC・WRC-R の名前の面も最強戦と同じ形にする（2026-11-30 の決定 S6、#644。SNS のアイコンは 2026-12-01 の決定で5大会とも外した）。記録は #641 の SKN-02・SKN-03 のコメント
 
+## 告知動画
+
+リニューアルの告知動画（2026-12-08 18:00 に X へ投稿の予定。型は docs/notes/page-announcement.md）。制作のスクリプトは `scripts/promo_video/pro/`、作り直しの手順・場面と秒・止まる条件は同じフォルダの `README.md`。
+
+- 本番の pro/ を iPhone 13 の幅で撮る。見本の選手は白鳥翔（予定・成績・獲得タイトル・放送対局・書籍の面がそろう）、比較の相手は鈴木大介
+- AI 検索は IP ごとに1日10問・全体で1日200問の枠があるので、試しの撮影は `DRY_AI=1` で送らない。送るのは本番の撮影の1〜2回
+- 初版（58.0秒・曲調 b）で確定（2026-12-08、平野さん）。AI の答えの鳳凰戦の段落「直近の第41期は…」は告知の後に `workers/ask/` で直す（docs/decisions/pros.md）
+
 ## データと生成
 
-- `scripts/generate_pro_pages.py`。在籍者（「プロ」の「表示」が Y）・読み・英字・所属・入会期・誕生日はシートから（`lib/sns.fetch_pros()`・`lib/meibo.py`。所属の正式な書き方は「所属」シート）。大会ごとの値は各ページの生成物から読む（houou/・ouka/・jwrc/・wrcr/ の `ask-players.json`、`saikyo/ask-players.json`、`title/search.json`。説明文のリーグの期は houou/・ouka/ の `players/` と `results/<名前>.json` も）。放送対局の対局と役は `generate_live_pages.load()`（シートを読む）。そのため `regenerate.py` は `pro_pages` を最後に作る（`RUN_LAST`）
+- `scripts/generate_pro_pages.py`。在籍者（「プロ」の「表示」が Y）・読み・英字・所属・入会期・誕生日はシートから（`lib/sns.fetch_pros()`・`lib/meibo.py`。所属の正式な書き方は「所属」シート）。大会ごとの値は各ページの生成物から読む（houou/・ouka/・jwrc/・wrcr/ の `ask-players.json`、`saikyo/ask-players.json`、`title/search.json`。説明文のリーグの期は houou/・ouka/ の `players/` と `results/<名前>.json` も）。放送対局の対局と役は `generate_live_pages.load()`（シートを読む）。そのため `regenerate.py` は `pro_pages` をそれらのページの後に作る（`RUN_LAST`。pro/ の生成物を読むページはさらに後。輪になる組は `scripts/tests/test_regenerate.py`、#722）
 - 出力は `pro/`（`index.html`・`search.json`・`plans.json`・`compare.json`・`compare/index.html`・`<slug>/index.html`・`<slug>/plans.ics`）。在籍者でなくなった選手のディレクトリは消す。AI 検索のプロフィールと書籍・獲得タイトル `workers/ask/data-profile.json`（`ask_profiles()`、個別ページと同じ値。docs/notes/ask-worker.md「人そのものを聞く問いの段落」「獲得タイトルを聞く問い」）も書く
 - 検査は `scripts/tests/test_pro_compare.py`（比較ページの値と JSON の形・noindex と canonical なし・入口・saikyo/vs/ のカードの入力欄・`?a=&b=` の読み書き・表の行と行き先〈所属・入会・段位はトップの絞り込み〉・強調と役職の行が無いこと・選ぶ欄の候補）、`scripts/tests/test_search_match.py`（照合の規則をまとめる前と後の結果が同じこと）、`scripts/tests/test_pro_books.py`（書籍の面の照合〈「・」・「別名」・在籍者だけ・どこにもいない著者の警告〉・並び・行き先・表紙とクレジット・期限・たたみ方）、`scripts/tests/test_pro_ics.py`（予定の .ics の折り返し・エスケープ・終日・役割の括弧・終わりの時刻・UID の安定・構文〈CRLF・BEGIN/END の対〉・入口〈全員・右上のアイコンの属性と並び・シートの行・コピーのボタンと入力欄と案内〉。写す処理 `copyText()` は `scripts/tests/test_pro_js.py`）、`scripts/tests/test_pro_favorites.py`（お気に入りと最近見た選手の読み書き・予定の JSON・☆ とトップのカテゴリ・最近見た選手の器・トップに「きょう」が無いこと）、`scripts/tests/test_pro_filter.py`（シートのカテゴリの一覧と値〈段位・性別の並び〉、検索欄の語の照合とシートとの重ね掛け、絞り込みの組み合わせ・URL の読み書き・1行の文言・件数の丸の数え方と読み上げ・検索欄の段の並び）、`scripts/tests/test_pro_broken_images.py`（写真のリンク切れ: 「無い」のステータス・急増の判定・一覧の書き方〈7日ごと・保留〉・一覧が無い・壊れている・古いとき・画像なしへの置き換え・検知と生成の URL の一致）と `scripts/tests/test_pro_pages.py`（役職のシートの読み取り〈値のまま・在籍者だけ〉と名前の面の1行・`_redirects` の pro の区画〈置き場所・ページのパスだけ・上限・実物の並び〉・年表が出ないこと・公開のメタ〈noindex なし・canonical が自分自身・サイトマップ〉・題の形・質問欄なし・説明文・転送の表・索引の位置・slug の規則・チップのリンク先・成績の行〈「順位を見る」なし〉・説明文のリーグ〈期と前期・後期〉・獲得タイトルの並び・放送対局の役の分け方と件数・行を Page から作ること・今後の予定の照合と並びと件数）
 - コンテナには鍵が無いので、生成・検査は `regenerate-page.yml` を作業ブランチで手動実行する（target_page `pro_pages`）
