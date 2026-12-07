@@ -67,28 +67,34 @@
 
 - docs/decisions/automation.md の末尾に「2026-12-08（CHAT-1208-WKP-42、#564）」の節を足した（決定をそのまま。WKP-37 の節の決定は「20分から30分に上げる」で、今回それを恒久にするだけなので置き換えの印は付けていない）
 
+### 3. マージと #564
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git diff --no-renames --name-only origin/cloudflare...HEAD` が docs/decisions/automation.md・docs/logs/CHAT-1208-WKP-42.md だけを確かめた
+- `git push origin work/1208-wkp-timeout:cloudflare`: e461affb6a..457ac0d2a6
+- #564 にコメント https://github.com/retroeater/mj/issues/564#issuecomment-7499947678 （上限30分の決定と記録の節、(A)(B) は 2027-01-05 の確かめで合わせて見ること、skill の古い節名の参照が無かったこと〈チャット側の確かめ〉）。本文・状態・ラベルは変えていない（本文 1904 文字・open・ラベル2つのまま）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-wkp-timeout
-- ログ: https://github.com/retroeater/mj/blob/work/1208-wkp-timeout/docs/logs/CHAT-1208-WKP-42.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-WKP-42.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-wkp-timeout
 - 確認用URL: なし
-- マージ: 未
-- issue: #564
+- マージ: 済（e461affb6a..457ac0d2a6。このログは docs/logs のみの追いの push で入れた）
+- issue: #564（open のまま。コメント https://github.com/retroeater/mj/issues/564#issuecomment-7499947678 ）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: 朝の報告の skill・指示文の skill が古い節名を参照していないことは、チャット側の確かめのまま（2つの skill は claude.ai のアカウントのもので、リポジトリの .claude/skills には無い。リポジトリの .claude/ と docs/notes には古い節名の参照が無いことを grep で確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 457ac0d2）: https://github.com/retroeater/mj-logs/tree/main/guide/457ac0d2
+ガイド文書（この版を写した時点の最新、mj 7505e340）: https://github.com/retroeater/mj-logs/tree/main/guide/7505e340
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/457ac0d2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/457ac0d2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/457ac0d2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/457ac0d2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/457ac0d2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/457ac0d2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
