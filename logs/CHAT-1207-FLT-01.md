@@ -51,6 +51,53 @@
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref・`FLT` の重複: `git log --all -E --grep 'CHAT-[0-9]{4}-FLT-'`・`git log --all --diff-filter=A ... 'docs/logs/CHAT-*-FLT-*.md'` とも0件（`fetch --unshallow` の後）
+- 起動時の CLAUDE.md は origin/cloudflare と差なし
+- 作業ブランチ: ローカル・リモートとも `work/1207-flt` は無く、`git checkout -b work/1207-flt origin/cloudflare`（着手時 HEAD 9961f55d2）
+
+### issue（手順1）
+
+- 検索（search/issues、クローズ済みを含む）: 「牌効率」「rh_results」「新しいナビ」「共通ナビ」「672」「ナビ 新しい形」。同じ論点の open issue は無し（#672 は辞書でクローズ済み、#417 は共通ナビの position の方針で別論点）
+- #719 を起票し、着手中のコメントを書いた
+
+### 未マージの work/ ブランチとの重なり
+
+`git branch -r --no-merged origin/cloudflare` の各ブランチで、ログと決定以外の差に navbar.js・style.css・table.js・design.md・3ページがあるもの:
+
+- `work/1205-top`: `navbar.js` の `newNavCurrent` の分岐のうち `/top/` の2行（サイトのトップへの切り替え）と、design.md「共通ナビ（新しい形）」の行。今回の分岐は辞書の分岐の直後に足したので、`/top/` の行とは4行離れた別の箇所（同じファイルの別の箇所なので止まらない）。design.md の同じ表の行（1行の長い行）は両方が直すので、後からマージする側で衝突する見込み（下の報告に書く）
+- `work/1204-prp-nenpyo`: `style.css` の年表の部品（5506 行目付近の追加）。今回の変更（270・350 行目付近と色の変数の規則）とは別の節
+- table.js を変えるブランチは無し
+
+### 実物で確かめたこと（前提との照合）
+
+- 前提のとおり、新しい形は `navbar.js` の `newNavCurrent` で決まる。≡ のシートの印は、まとまりは項目名の一致、行は `href === location.pathname`
+- 前提に無かった点: 新しい帯・シート・質問欄の色の変数（`--mj-n-*`）は `:root:has(.mj-houou, …)` か `<body>` の n-page の印にしか置かれず、3ページには無い（本文に `.mj-houou` が無い）。`.mj-houou` を本文に足すとページの地の色・`color-scheme` も変わる（本文が変わる）ので、`navbar.js` が `<body>` に `mj-nav-only-page` を付け、style.css の色の変数の規則（明るい配色の側だけ）にこの印を足した
+- 3ページは暗い配色に応じない（変更前の写真で、暗い配色でも本文は白地）。帯も明るい配色の値だけにして、暗い配色でも白地の帯にした（判断が必要なことに書く）
+- `NAV_RACE_PAGES` の「リソース」で牌効率に `mj-nav-race` が付く（前提のとおり）。牌効率の本文は 400px の列でないので、帯だけのページには付けない（`!navOnlyPage`）。帯の中身は左 16px・右 4px
+- 成績・成績詳細: `table.js` の測り直しで `--navbar-height`・`--content-offset` が 48px になり、表の見出しは帯の直下（48px）で固定される。JS より前の値（`padding-top` の既定 80px・56px）は帯の 48px とずれて読み込み時に本文が上がるので、`body.mj-table-page.mj-nav-only-page` の既定を 48px にした
+- 生成物の再生成は不要（3ページとも `navbar.js`・`style.css` を読むだけで、HTML は変えない）
+
+### 変更（b720f1ba7）
+
+- `navbar.js`: 牌効率（「リソース」）・成績・成績詳細（「良栄」）の分岐（パスの一致、1パス1分岐の既存の形）、`navOnlyPage` で `mj-nav-race` を外し `mj-nav-only-page` を付ける
+- `style.css`: 色の変数の規則（明るい配色）のセレクタに `.mj-nav-only-page`、表のページの `padding-top` の既定 48px
+- テスト: `test_new_site_column.py` に意図した例外「帯だけ新しい形のページ」（navbar.js の `navOnlyPage = true` の分岐から読む）と読み取りの検査、色の変数のセレクタ。`test_top_page.py` の `mj-nav-race` の対応から帯だけのページを外す
+- docs/notes/design.md「共通ナビ（新しい形）」の説明と適用範囲
+
+### 検証
+
+- テスト: `python3 -m unittest discover -s scripts/tests` → `Ran 2699 tests … OK`。変更前は4件失敗（1パス2条件の分岐・列の例外・色の変数のセレクタ・`mj-nav-race` の対応）→ コードを既存の分岐の形に合わせ、テストに区分を足して通した
+- 修正前のコードで新しい検査が落ちるか: 新しいテストを origin/cloudflare の worktree に写して実行 → `test_new_site_column` 3件・`test_top_page` 1件が FAIL（帯だけのページの読み取り・色の変数・`mj-nav-race` の条件）
+- 画面写真（headless Chromium、UA に `mj-internal`、ローカルの `python3 -m http.server`）: `CHAT-1207-FLT-01/` に3ページ × 360・1280 × 明・暗 × 変更前・後、成績・成績詳細は 600px 下へスクロールした写真も。≡ のシート（成績、360px）と質問欄を開いた写真
+- 計測（変更後）: 帯の高さは3ページとも全条件で 48px、`scrollWidth` は画面幅と同じ（360px で折り返し・はみ出し無し）。成績・成績詳細は `position: fixed` のまま、スクロール後の帯の下端 48px・表の見出しの上端 48px（重なり・すき間なし）。変更前は 56px（360）・80px（1280）で同じく一致
+- ≡ のシートの印（`aria-current`）: 成績 → 行「成績」、成績詳細 → 行「成績詳細」、牌効率 → 行「牌効率」（良栄・リソースのまとまりの中の行）
+- 辞書（360px、明るい配色）: 変更前と後の写真の md5 が一致（3bdbd7d4）
+- ほかのページ: index.html・title/・live/・pro/・辞書・log/・houou/・saikyo/・404.html・wayhome/ を、変更前（origin/cloudflare の worktree）と変更後で 360・1280 × 明・暗、ナビの class・高さ・地と字の色・左右の余白、`<body>` の class・地の色・`padding-top`、`--mj-n-text` を比べ、全40件一致。画面写真の md5 は同じ版どうしでも外部画像・動的な内容で14件ずれるため、写真の比較は判定に使わなかった
+
 ## 報告
 
 - 状態: 対応中
