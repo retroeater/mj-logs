@@ -74,27 +74,26 @@ CHAT-1207-FLT-02 で作ったタイトル戦の入口（title/）の絞り込み
 
 ## 報告
 
-- 状態: 中断（前提と実物の食い違い。マージしていない）
+- 状態: 取り下げ
 - ブランチ: work/1207-flt-title
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt-title/docs/logs/CHAT-1207-FLT-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt-title
 - 確認用URL: なし（コードを変えていない。FLT-02 のプレビューのまま）
 - マージ: 未（止まる条件の外だが、CLAUDE.md の「前提と実物が食い違ったら中断」に当たるため）
 - issue: #720（open。中断のコメントを書いた）
-- 判断が必要なこと:
-  - 絞り込み中の1行の区切りは、FLT-02 のプレビューの時点で既に「、」（「タイトル戦: 鳳凰戦、十段戦」）。指示文の「今は「鳳凰戦, 十段戦」」と食い違う。チャット側で「, 」を見た場所（別のページ・別の版・別の表示）があれば教えてほしい。無ければ区切りの直しは不要として、例文の短縮だけを入れてマージする指示を出し直してほしい
+- 判断が必要なこと: なし（回答: 区切りはチャット側の読み違い。例文だけを直す指示を CHAT-1207-FLT-08 で出し直した）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7233b9c7）: https://github.com/retroeater/mj-logs/tree/main/guide/7233b9c7
+ガイド文書（この版を写した時点の最新、mj 9c1a0110）: https://github.com/retroeater/mj-logs/tree/main/guide/9c1a0110
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
