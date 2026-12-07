@@ -53,6 +53,43 @@ CHAT-1208-FLT-16 の判断待ちへの回答。作業ブランチ work/1207-flt-
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。0. のログの「指示」欄の末尾は指示文の最後の行と一致
+- #722: 閉じたまま。ほかのセッションの着手中のコメントなし。着手のコメントはログの push の直後、コードを触る前に書いた
+- 作業ブランチ: リモートの work/1207-flt-order（7f34e2516）。origin/cloudflare（00e556636）は祖先で、取り込みは要らなかった
+- 未マージの work/ ブランチとの重なり: `scripts/regenerate.py`・`lib/pro_search.py`・`generate_pro_pages.py` 11行目を変えているブランチは無い（work/1205-top は `regenerate.py` の `OUTPUT_OVERRIDES` だけ、work/1204-prp-nenpyo は `generate_pro_pages.py` の195行目以降だけ）。work/1205-top は docs/notes/static-generation.md の連盟プロの行（このブランチが FLT-16 で「最後に作る」を直した行）を変えているので、あちらのマージで衝突しうる（docs だけ。止まる条件ではないので記録だけ）
+- 手順のずれ: 着手のログ（docs/logs/CHAT-1208-FLT-17.md）を、引用符付きのヒアドキュメント（展開しない）でシェルから書いた（CLAUDE.md は Write／Edit で書く）。中身は指示文のとおりで、`$`・バッククォートは展開されていない
+- CHAT-1208-FLT-16 のログの `## 報告` の状態の末尾に「 / 続き: CHAT-1208-FLT-17」を足した
+
+### 変えたこと（be5be18e9）
+
+- `scripts/regenerate.py`: `RUN_LAST` の `wayhome_episodes` の後に `mtsuku` を足した。近くのコメントを「帰り道・Mつくの一覧と、帰り道・Mつく・女流勉強会・プロテストの各話」に直した（FLT-16 の「一覧と各話」は女流勉強会・プロテストの一覧を含むように読めた）
+- `scripts/lib/pro_search.py` 4行目: 「簡略化: pro/ より先に動くページ(pro/ と生成物を読み合う輪の組。regenerate.py の RUN_LAST)は前の生成の索引を読む。…」（5〜7行目の週次の 404 の `簡略化:` はそのまま）
+- `scripts/generate_pro_pages.py` 11行目: 「regenerate.py はこのページを読むページの後に作る(RUN_LAST)」
+- `scripts/tests/test_regenerate.py`: pro/search.json を読むページに `mtsuku` を足し、女流勉強会・プロテストの一覧を入れない理由を1行
+- docs/notes/static-generation.md: 良栄の行を「スプレッドシート「R_良栄」」にし、ryoei-world.md への参照の重複を消した。`regenerate.py` の行の `RUN_LAST` の列挙に「Mつくの一覧」を足した
+
+### 確かめ
+
+- テスト: `python3 -m unittest discover -s scripts/tests` OK
+- 修正前でも通らないか: 新しいテストを origin/cloudflare の作業ツリーで回すと並びの検査が失敗する
+- 新しい輪: mtsuku/index.html を読む生成スクリプトは無い（`lib/mtsuku.py` の `DIR_NAME` は自分の出力と URL）。top_page は各話のページがあるかを見るが、最後に動く
+- 前後の表（origin/cloudflare → 作業ブランチ。FLT-15〜17 の合計）: `all` と生成スクリプト30本の31件で、作り直すページの集合は31件とも同じ。並びが変わったのは次の8件
+
+| 変わったもの | 前（origin/cloudflare） | 後 |
+|---|---|---|
+| `all` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → exam → exam_episodes → houou_pages → jwrc_pages → live_pages → log_pages → mtsuku → mtsuku_episodes → ouka_pages → resource_dictionary → resource_efficiency → rh_results → rh_results_detail → ryoei_pages → saikyo_pages → study → study_episodes → title_pages → video_wayhome → wayhome_episodes → wrcr_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → exam → houou_pages → jwrc_pages → live_pages → log_pages → ouka_pages → resource_dictionary → resource_efficiency → rh_results → rh_results_detail → saikyo_pages → study → title_pages → wrcr_pages → pro_pages → ryoei_pages → video_wayhome → wayhome_episodes → mtsuku → mtsuku_episodes → study_episodes → exam_episodes → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_ask_data.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr | ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr |
+| `generate_books_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_houou_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → houou_pages → jwrc_pages → live_pages → ouka_pages → saikyo_pages → title_pages → wrcr_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → houou_pages → jwrc_pages → live_pages → ouka_pages → saikyo_pages → title_pages → wrcr_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_live_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_pro_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_saikyo_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → live_pages → saikyo_pages → title_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → live_pages → saikyo_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_study_episodes.py` | exam_episodes → study_episodes | study_episodes → exam_episodes |
+
 <!-- guide-links -->
 ---
 

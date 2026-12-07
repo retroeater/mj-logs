@@ -129,7 +129,7 @@ docs/decisions/automation.md に足した
 
 ## 報告
 
-- 状態: 判断待ち（止まる条件「決定に無い形を選ぶ必要が出た」に当たった。決定の6ページのほかに、Mつくの一覧（mtsuku）も pro/ より先に動いて pro/search.json を読む。決定の分は作業ブランチにあり、マージしていない）
+- 状態: 判断待ち（止まる条件「決定に無い形を選ぶ必要が出た」に当たった。決定の6ページのほかに、Mつくの一覧（mtsuku）も pro/ より先に動いて pro/search.json を読む。決定の分は作業ブランチにあり、マージしていない） / 続き: CHAT-1208-FLT-17
 - ブランチ: work/1207-flt-order
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt-order/docs/logs/CHAT-1208-FLT-16.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt-order

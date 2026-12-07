@@ -68,6 +68,29 @@ SNS ブックの【2】ID で空欄（未調査）の X・note・YouTube を、�
 
 ## 経過
 
+### 着手前の確認（2026-12-07）
+
+- 識別子 SNB: 全ブランチのコミット・`docs/logs/` の履歴とも 0件。同じ Chat-Ref のコミットも 0件。CLAUDE.md は origin/cloudflare と同じ
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。0. 指示欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: work/1208-snb はローカル・リモートとも無く、`git checkout -b work/1208-snb origin/cloudflare` で作った（拒否なし）
+- 同じ目的の issue: 「SNS ブック 空欄」「SNS 候補」「空欄 X note」「SNS 未調査」「SNS ブック」「X note YouTube」で検索（クローズ済みを含む）。無し。
+  #514（写真の自動解決）・#628（種別 A の名前かな）は目的が違う。#396・#397 は 2026-11-04 の決定で X ID を扱わない範囲になっている。→ #724 を起票し、着手中のコメントを書いた
+- 未マージの work/ ブランチ: 4つのファイル（`scripts/research_candidates.py`・`research-candidates.yml`・`docs/notes/research-candidates.md`・`scripts/lib/sns*.py`）を変えているのは
+  `origin/work/1115-rsc-autowrite`（CHAT-1115-RSC-31）だけ。変えているのは種別 D の「最強戦」への書き込み（`sokuho_rows` の分割・入力 `saikyo`・issues 権限）で、G とは別の箇所。
+  止まる条件の「同じファイルの別の箇所の変更」に当たるので止まらない。マージの順によっては両方の `research-candidates.yml` の入力の並び・`research_candidates.py` の import の行で衝突しうる
+- 前提の実物: `KINDS`・`web_tools()`・`verify_source()`・`MAX_COST_LIMIT`（$5）・入力 `max_cost`・Secret `ANTHROPIC_API_KEY_ONEOFF` はある。
+  `collect_saikyo_images.fetch_user()` は `user.fields=profile_image_url` だけ（指示文の「要確認」のとおり `name,description` が要る）。
+  Secret `X_BEARER_TOKEN`（update-sns-book など）・`YOUTUBE_API_KEY`（run-daily など）はあり、research-candidates.yml には渡していない（指示文のとおり）。
+  【2】の SNS の列の「-」と空欄の意味（docs/notes/sns-book.md「タブ」・`sns_book.NONE_MARK`）、候補タブの見出し（`candidates_book.HEADER`）は前提と同じ
+- 【2】の ID の形（ページの生成から）: X はハンドル（`https://x.com/{ID}`）、note は note の ID（`https://note.com/{ID}`）、YouTube はチャンネル ID（`https://www.youtube.com/channel/{ID}`、UC で始まる）
+
+### 区分の判定（決めたこと）
+
+- 区分1: 【2】のシートが「プロ」で、状態が「一覧に無い」でない行。【1】の「プロ」は `pro_sheet.fetch_pros()`（既定で「表示」が Y だけ）から作るので、在籍の全員と同じ
+- 区分2: 【2】のシートが「連盟プロ以外」で状態が「一覧に無い」でない行のうち、`sns.others()`・`sns.lookup()` を通る生成のページ（saikyo/・live/・title/・houou/・books/）の HTML の要素の文字（`>名前<`）に名前がそのまま出る人。
+  生成のコードの読み方（最強戦・放送対局・タイトル・鳳凰の各シートの表示の判定）を写すと読むシートが増え、判定がページとずれうるので、作業ブランチにある生成物を読む。
+  名前はカード・表では要素の文字そのもの（`<span class="mj-saikyo-name">名前</span>` など）で出る。「A・B」のように1つの要素に並べた書き方は拾わない（コードの `簡略化:` の行）
+
 ## 報告
 
 - 状態: 対応中
