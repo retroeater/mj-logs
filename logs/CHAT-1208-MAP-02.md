@@ -58,15 +58,56 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-08 JST）
+
+- 0.: 「指示」欄の末尾の行は指示文の最後の行と一致した
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4つとも有る（指示文では1行目の題と同じ行に続けて書かれている。貼られた形のまま「指示」欄に写した）
+- Chat-Ref の重複: `git log --all --grep=CHAT-1208-MAP-02` と `docs/logs/CHAT-1208-MAP-*.md` の追加の履歴は0件（`MAP` は同じセッションの CHAT-1207-MAP-01 で使ったもので、最初の指示ではない）
+- CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
+- #723: open。コメントは0件（他セッションの着手中は無い）。着手中のコメントを書いた（https://github.com/retroeater/mj/issues/723#issuecomment-7489237426 ）
+- 作業ブランチ: `work/1208-map` はローカル・リモートとも無かったので `git checkout -b work/1208-map origin/cloudflare`（着手時の HEAD 3c37dbe2ef）
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）と cloudflare の差に `scripts/convert_x_posts.py`・`.github/workflows/convert-x-posts.yml`・`scripts/tests/test_convert_x_posts.py` は無い（重なりなし）
+- `convert-x-posts.yml` を呼ぶ側（`git grep`）: `run-daily.yml:186`（`uses:`、mode all）・`run-monthly.yml:80`（`uses:`、mode closed）だけ。schedule は持たない。`research-candidates.yml:162` はコメントの言及だけ
+- docs/notes/github-actions.md「ワークフローを変更したとき」を読んだ。今回は既存のワークフローの変更なので、作業ブランチを ref にした手動実行ができる（新規のワークフローの 404 の制約は当たらない）
+
+### 作ったもの（コミット e57f9c138a）
+
+- `scripts/convert_x_posts.py` に mode `resolve`（書き込まない）を足した
+  - `Resolver`: `POST https://mapstools.googleapis.com/v1:resolveMapsUrls`・`v1:resolveNames` を 20件ずつ呼ぶ。鍵は今の `GOOGLE_PLACES_API_KEY`（`X-Goog-Api-Key`）。resolveNames は `regionCode: JP`。要求の間を 0.2秒あける。1回の実行の上限 `RESOLVE_MAX_REQUESTS = 150`
+  - 失敗の扱い: 接続の失敗は1回だけ繰り返し、HTTP の失敗（429・5xx を含む）は止める（`place_status()` と同じ）。出すのは HTTP の状態・`status`・`details` の `reason` だけ（`message` はプロジェクトの番号を含みうるので出さない）。1件でも形の悪い項目があると全体が 400 になる（文書）ので、2件以上の 400 は1件ずつ呼び直す。項目ごとの失敗（`failedRequests` の code）は数えるだけで繰り返さない（`簡略化:` のコメント）
+  - `--resolve-scope`: `inputs`（入力の URL・名前と、【2】の goo.gl/maps の形の1件）・`count`（【2】【3】を数えるだけ、API を呼ばない）・`measure`（数えて当てる）。`--apply` が無ければ API を呼ばず予定の回数だけ出す
+  - 【2】【3】の重ね方は `overlaid_rows()`（`lib/log_rows.py` の `merged_rows()` と同じ「【3】の空でないセルが上書き」で、判定・表示で絞らない）。共有の `lib/log_rows.py` は変えていない
+- `.github/workflows/convert-x-posts.yml`: `workflow_dispatch` の mode の選択肢に `resolve` と、入力 `resolve_scope`・`resolve_urls`・`resolve_names` を足し、mode が resolve のときだけ引数に渡す。`workflow_call`（run-daily・run-monthly）の入力・既定の mode（all）・issue の出力のステップは変えていない
+- テスト: `scripts/tests/test_convert_x_posts.py` の `ResolveTest`（14件）。`python3 -m unittest discover -s scripts/tests` は 2,759件 OK
+- 前提との食い違い: 「再試行（時間切れ・5xx）…は今の `places_call()` の作りにそろえる」とあったが、実物の `places_call()` は繰り返さず、Place Details の `place_status()` が接続の失敗だけを1回繰り返し、HTTP の失敗（5xx を含む）は繰り返さない。実物（`place_status()`）にそろえた
+
+### 手順1: 1件ずつ呼ぶ（run 47871800725、success）
+
+- 起動前の確かめ: 実行中・待ちの run は「公開対象の検査」2本（work/1208-map・work/1207-prp）だけで、スプレッドシートを読み書きする run は無かった（2026-12-07 16:52 UTC）。この mode は【1】【2】【3】と SNS ブックを読むだけ（Sheets API は values.get 6回など、合計 7回）
+- 入力（`dry_run` false・`resolve_scope` inputs）:
+  - URL: 本番の `log/search.json` の店「喜山飯店」（駅 芦花公園、place_id `ChIJ4aWLlWiMGGARkfA23FBx8gk`、店名が1店だけの店）。docs/notes/log-page.md の16進の手順を逆にたどって place_id から `0x60188c68958ba5e1:0x9f27150dc36f091` を出し、`https://www.google.com/maps/place/%E5%96%9C%E5%B1%B1%E9%A3%AF%E5%BA%97/data=!4m2!3m1!1s0x60188c68958ba5e1:0x9f27150dc36f091`（文書の「Standard place URL」の形）にした
+  - 名前: `喜山飯店 芦花公園駅`
+
+| メソッド | HTTP | 返った place_id | 今の place_id と | confidence |
+|---|---|---|---|---|
+| resolveMapsUrls | 200（例外なく応答を読めた） | ChIJ4aWLlWiMGGARkfA23FBx8gk | 同じ | （応答に無い。resolveMapsUrls は confidence を返さない） |
+| resolveNames | 200 | ChIJ4aWLlWiMGGARkfA23FBx8gk | 同じ | MEDIUM |
+
+- 呼んだ回数と時刻: **2回**（resolveMapsUrls 1件・resolveNames 1件、どちらも **2026-12-07 16:52:57 UTC**＝2026-12-08 01:52:57 JST）。平野さんが Google Cloud の割り当ての画面で、増えたのが Maps Experience agent tools の行か Places の SearchTextRequest の行かを見る
+- `goo.gl/maps/...` の形の URL: 【2】（【3】を重ねた後、2,964行）に**対象なし**
+- 鍵の制限への追加が効いていること（403 にならないこと）を確かめた
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3c37dbe2）: https://github.com/retroeater/mj-logs/tree/main/guide/3c37dbe2
+ガイド文書（この版を写した時点の最新、mj bb17cf32）: https://github.com/retroeater/mj-logs/tree/main/guide/bb17cf32
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3c37dbe2.md

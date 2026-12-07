@@ -8,7 +8,7 @@ r/ は平野良栄の経歴とポートフォリオを1枚で見せるページ�
 
 | ファイル | 役目 |
 |---|---|
-| `scripts/generate_ryoei_pages.py` | `r/index.html` と `r/world-data.json` を書く。中身（名前・読み・肩書き・写真・SNS・自己紹介・数字で見る・出演）はシート「R_良栄」の「基本」「素材」から読む（下の「中身と見た目の分け方」）。見た目（SNS のアイコン・出演のサムネイル・媒体の名前）と、対局室から行く成績の3つ（`RESULTS`）・場所の一覧（`PLACES`）は定数。ほかのページの生成物は読まない。毎朝の再生成（`update-live-channel.yml`）の対象 |
+| `scripts/generate_ryoei_pages.py` | `r/index.html` と `r/world-data.json` を書く。中身（名前・読み・肩書き・写真・SNS・自己紹介・数字で見る・出演）はシート「R_良栄」の「基本」「素材」から読む（下の「中身と見た目の分け方」）。見た目（SNS のアイコン・出演のサムネイル・媒体の名前）と、対局室から行く成績の3つ（`RESULTS`）・場所の一覧（`PLACES`）は定数。ほかのページの生成物は `pro/search.json`（平野さんの pro/ の個人ページのパス）だけを読むので、`regenerate.py` の `RUN_LAST` で pro/ の後に作る（#722）。毎朝の再生成（`update-live-channel.yml`）の対象 |
 | `scripts/lib/ryoei_book.py` | 「R_良栄」とドライブのフォルダ「【Claude受渡用】」を、読み取り用のサービスアカウント（sheets-reader）で Drive API の名前から探して読む（ID はコード・ログに置かない。同じ名前が2つ以上なら止める）。7つのシートの検査（`parse()`）。フォルダは `--check` のときだけ読む（一覧と PDF のページ数） |
 | `r/world-data.json` | 空間が使う値（名前・自己紹介・出演・成績・場所）と、次の場面のための出来事・駅・路線・ライフライン（まだ画面に出さない）。world.js が「入る」を押したときに Three.js と一緒に読む |
 | `assets/ryoei/world.js` | 空間。ES モジュール。「入る」を押したときに Three.js を `import()` で読む（最初の画面を軽くするため）。音は Web Audio で合成する |

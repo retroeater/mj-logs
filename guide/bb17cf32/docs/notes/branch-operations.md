@@ -25,7 +25,15 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 
 ### 指示文の issue の state
 
-指示文が着手・コメント・クローズの対象にする issue は、着手前に state を確かめる（GitHub MCP の `issue_read` など）。閉じていれば着手せず、その issue 番号を報告して止まる（チャット側は会話の記憶から issue を書くため、#319 と同じ型）。経緯の参照として挙げただけの issue は対象外。
+指示文が着手・コメント・クローズの対象にする issue は、着手前に state を確かめる（GitHub MCP の `issue_read` など）。閉じていれば着手せず、その issue 番号を報告して止まる（チャット側は会話の記憶から issue を書くため、#319 と同じ型）。指示文に「閉じたまま」「再び開かない」と書いてあっても止まる（書き方で読みが揺れて当てそこなったため、#722）。例外は記録だけの指示（docs/logs・docs/decisions・issue へのコメントと題の直しだけで、コード・生成物・ワークフロー・配信設定を変えない）で、閉じた issue でも進めてよい（2026-12-08 の決定）。経緯の参照として挙げただけの issue は対象外。
+
+### 続きの指示の本数（止まらない）
+
+指示文が前の Chat-Ref の判断待ち・中断・「判断が必要なこと」への回答や続きなら、前のログの `## 指示` が指す Chat-Ref を同じ形でたどって数える。この指示が4本目以降なら、止まらずに、何本目かとたどった Chat-Ref の列を `## 報告` の「判断が必要なこと」に書く（チャット側の「同じ論点で続きの指示が3本を超えたら進め方を見直す」〈docs/notes/chat-routines.md〉を知らせるため。事例は docs/notes/handover-archive-2026.md「続きの指示が6本続いた例」）。
+
+### 指示文の「決定」の欄（止まらない）
+
+指示文の「決定（平野さん）」の欄に、平野さんの判断と読めない行（「Code が選んだ形を採る」「チャット側が確かめた」「見込み」など、事実・見立て・Code の選択）があれば、止まらずにその行を `## 報告` の「判断が必要なこと」に書く。docs/decisions へは平野さんの判断と読める行だけを決定として写し、残りは「チャット側の前提」と分けて書く（誤った「決定」が docs に残る前に気づくため。docs/notes/chat-side-operations.md の「平野さんの決定」の欄の規則の受け手側の確かめ）。
 
 ### 作業を再開するとき
 
@@ -114,6 +122,12 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 - **マージの手順:** 作業ブランチから`git push origin <作業ブランチ>:cloudflare`とし、cloudflareはチェックアウトしない。
   **push直前に必ず再fetchし、`git merge-base --is-ancestor origin/cloudflare HEAD`で push 先が自分のHEADの祖先であることを確認すること**
   （他セッションのfetchで`origin/cloudflare`が進むため、取り込み時点を前提にすると他セッションのコミットを巻き戻す）
+- **cloudflare へ push する前に、検査の結果を見る。** 「公開対象の検査」（`check-assets.yml`、check-run の名前は `check`）は、`work/**` への push のうち、`docs/` の外、`docs/notes/**`、`docs/handover.md`、`docs/instruction-template.md` を変えた push で走る。
+  check-run は、走った push の先頭のコミットに付く。マージする差にこれらのパスがあれば、それを変えた最後の push の先頭のコミットで結果を見る。
+  - 失敗していればマージしない。
+  - 実行中なら、終わるまで待つ（待機の上限は CLAUDE.md のとおり）。
+  - 走っていない（差が `docs/logs`・`docs/decisions` だけ）ときは、`python3 -m unittest discover -s scripts/tests` を手元で流して、通ることを確かめる。
+  - cloudflare への push を検査の結果で止める仕組みは無い（#170）。
 - **push の出力に出る範囲（`<前>..<後>` の形）をログの `## 経過` に書く**（下の「マージを戻すとき」で使う。前の SHA は push の出力にしか出ない）
 - **マージの後、マージの結果を書いた最終ログ（`## 報告`）を作業ブランチに push したら、同じ版を cloudflare へも追いの push で入れる**（docs/logs のみ。2026-12-06 の決定。
   docs/decisions への決定はマージより前のコミットに入れておく。承認の行が無いドキュメントのみの変更のマージも同じ）。

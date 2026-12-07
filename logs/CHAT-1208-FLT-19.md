@@ -108,6 +108,10 @@ docs/decisions/operations.md に足した（マージより前のコミット）
 
 - #722（閉じたまま）にまとめのコメントを書き、題を直した
 
+### マージ
+
+- 2回 cloudflare が先に進んでいた（ほかのセッションの PRP の分）ので、そのたび `git merge origin/cloudflare` で取り込み（衝突なし）、テスト OK を見て、再 fetch・祖先の確かめの後に `git push origin work/1208-flt:cloudflare`（981e13061..ff3f9c5d2）
+
 ## 報告
 
 - 状態: 完了（docs の規則の追加と記録を cloudflare へ入れた）
@@ -115,7 +119,7 @@ docs/decisions/operations.md に足した（マージより前のコミット）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-FLT-19.md
 - 比較URL: https://github.com/retroeater/mj/compare/3c37dbe2e...work/1208-flt
 - 確認用URL: なし
-- マージ: 済み（ドキュメントのみの変更）
+- マージ: 済み（ff3f9c5d2。ドキュメントのみの変更）
 - issue: #722（閉じたまま。まとめのコメントと題の直し）
 - 判断が必要なこと:
   1. 雛形の行の欠け: なし
@@ -127,12 +131,12 @@ docs/decisions/operations.md に足した（マージより前のコミット）
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 981e1306）: https://github.com/retroeater/mj-logs/tree/main/guide/981e1306
+ガイド文書（この版を写した時点の最新、mj bb17cf32）: https://github.com/retroeater/mj-logs/tree/main/guide/bb17cf32
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb17cf32/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3c37dbe2.md
