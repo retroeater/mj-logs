@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 07:42 JST
+- 書き出した時刻: 2026-12-08 07:45 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 07:41 | push | work/1208-pcr | in_progress | #2130（47936761433） |  |
+| 2026-12-08 07:41 | push | work/1208-pcr | success | #2130（47936761433） | 1分39秒 |
 | 2026-12-08 07:37 | push | work/1208-gdv | success | #2129（47935998548） | 1分43秒 |
 | 2026-12-08 07:27 | push | work/1208-top | success | #2128（47934314734） | 1分48秒 |
 | 2026-12-08 07:23 | push | work/1208-map | success | #2127（47933594362） | 1分41秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 07:42 | check_run | cloudflare | skipped | #2717（47936866763） | 0分00秒 |
 | 2026-12-08 07:41 | check_run | cloudflare | skipped | #2716（47936776658） | 0分06秒 |
 | 2026-12-08 07:41 | check_run | cloudflare | skipped | #2715（47936765650） | 0分11秒 |
 | 2026-12-08 07:41 | check_run | cloudflare | skipped | #2714（47936734581） | 0分09秒 |
 | 2026-12-08 07:38 | check_run | cloudflare | skipped | #2713（47936144992） | 0分09秒 |
-| 2026-12-08 07:28 | check_run | cloudflare | skipped | #2712（47934509476） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -149,11 +149,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 07:43 | workflow_dispatch | work/1208-map | success | #135（47937138292） | 0分28秒 |
 | 2026-12-08 03:13 | workflow_dispatch | work/1208-map | success | #134（47888164485） | 0分33秒 |
 | 2026-12-08 02:48 | workflow_dispatch | work/1208-map | success | #133（47883236371） | 0分33秒 |
 | 2026-12-08 02:36 | workflow_dispatch | work/1208-map | success | #132（47880826854） | 0分33秒 |
 | 2026-12-08 01:55 | workflow_dispatch | work/1208-map | success | #131（47872464405） | 0分32秒 |
-| 2026-12-08 01:54 | workflow_dispatch | work/1208-map | success | #130（47872265932） | 0分33秒 |
 
 ## fetch-cyber-forecast.yml
 
