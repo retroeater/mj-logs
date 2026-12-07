@@ -27,7 +27,7 @@
 ```
 【Claude作成】Claude Code 向け指示：（題。何をするかを1行で）
 Chat-Ref: CHAT-MMDD-XXX-nn
-マージ: 承認済み（チャットで）／判断待ちで止まる／ドキュメントのみ（ログ）なので完了報告のうえ cloudflare へ入れてよい〈調査だけの指示〉（どれかを残す。docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」）
+マージ: 承認済み（チャットで）／判断待ちで止まる／ドキュメントのみ（ログ）なので cloudflare へ入れてよい〈調査だけの指示〉（どれかを残す。docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」）
 貼る時機: いつでも／<前提>の後（例: CHAT-MMDD-XXX-nn のマージの後、CHAT-MMDD-XXX-nn の完了または判断待ちの後、毎朝の取り込み〈update-live-channel〉の run の成功の後）
 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
 
@@ -56,7 +56,7 @@ Chat-Ref: CHAT-MMDD-XXX-nn
 
 ## 完了条件
 - ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
-- マージは冒頭の「マージ:」の行のとおり（ドキュメントのみの変更は、行が無くても完了報告のうえマージしてよい）
+- マージは冒頭の「マージ:」の行のとおり（ドキュメントのみの変更は、完了したら行が無くてもマージしてよい）
 - ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-MMDD-XXX-nn.md?v=<SHA> だけ）で書く
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
