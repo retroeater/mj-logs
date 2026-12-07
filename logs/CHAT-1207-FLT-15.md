@@ -155,7 +155,7 @@ docs/decisions/automation.md に足した
 
 ## 報告
 
-- 状態: 判断待ち（止まる条件「title/ と live/ の組のほかに、順では解けない読み合い（輪）が見つかった」に当たった。ask_data* の並びの直しは作業ブランチにあり、マージしていない）
+- 状態: 判断待ち（止まる条件「title/ と live/ の組のほかに、順では解けない読み合い（輪）が見つかった」に当たった。ask_data* の並びの直しは作業ブランチにあり、マージしていない） / 続き: CHAT-1208-FLT-16
 - ブランチ: work/1207-flt-order
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt-order/docs/logs/CHAT-1207-FLT-15.md
 - 比較URL: https://github.com/retroeater/mj/compare/e613c4bb1...work/1207-flt-order
@@ -181,4 +181,4 @@ docs/decisions/automation.md に足した
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e613c4bb.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00e55663.md

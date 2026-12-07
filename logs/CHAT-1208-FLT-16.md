@@ -54,6 +54,49 @@ CHAT-1207-FLT-15 の判断待ちへの回答。作業ブランチ work/1207-flt-
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。0. のログの「指示」欄の末尾は指示文の最後の行と一致
+- #722: 閉じたまま（指示どおり）。ほかのセッションの着手中のコメントなし
+- 作業ブランチ: リモートに work/1207-flt-order があり、HEAD は 2a51a9016（FLT-15 の最後）。origin/cloudflare は 00e556636 まで進んでいたので merge で取り込んだ（e843e21cb、衝突なし）
+- 未マージの work/ ブランチとの重なり: `scripts/regenerate.py` を変えているのは work/1205-top の `OUTPUT_OVERRIDES` の `top_page` の行だけで、`RUN_LAST`・`run_order()`・消したコメントの行とは別の箇所（止まらない）。`generate_ryoei_pages.py` を変えているブランチはなし
+- CHAT-1207-FLT-15 のログの `## 報告` の状態の末尾に「 / 続き: CHAT-1208-FLT-16」を足した
+
+### 変えたこと（4daa84667）
+
+- `scripts/regenerate.py`: `RUN_LAST = ("pro_pages", "ryoei_pages", "video_wayhome", "wayhome_episodes", "mtsuku_episodes", "study_episodes", "exam_episodes", "ask_data", "ask_data_ouka", "ask_data_jwrc", "ask_data_wrcr", "ask_data_schedule", "top_page")`。近くのコメントに1行足した
+- `scripts/generate_ryoei_pages.py`: `pro_page()` の docstring の `簡略化:`（r/ は pro/ より先に作るので前の日の search.json で引く）の2行を消した。docstring を閉じる `"""` が消す行の末尾にあったので、残す1行目の末尾に移した（中身の文は変えていない）
+- 残した `簡略化:`: `lib/pro_search.py` の2つ（pro/ はほかより後に作るので前の生成の索引を読む＝輪の組の遅れ／成績のページと帰り道は push と週次の all だけで作り直すので、退会・改名の後に写真のリンクが 404 になりうる＝作り直す頻度の話で並びでは解けない、決定 O13）、`generate_title_pages.py`・`generate_live_pages.py` の期ページ（title/ と live/ の輪）、`regenerate.py` の「--changed では pro/ を作り直さない」（並びではなく選ぶページの話）
+- `scripts/tests/test_regenerate.py`: 並びの検査に、pro/search.json を読む8ページ（上の6本・ask_data_schedule・top_page）が pro_pages の後、帰り道の2本が title_pages の後を足した。輪の組（live/→title/、houou・ouka・jwrc・wrcr・saikyo・title・live → pro/）を例外の表として今の並びのまま固定する検査を足した
+- `scripts/tests/test_ryoei_pages.py`: 「ryoei_pages は RUN_LAST に入れない」の検査（ほかのページの生成物を読まない、という古い前提）を「RUN_LAST で pro_pages の後」に直した
+- docs/notes/pro-pages.md・static-generation.md の「pro_pages を最後に作る」を今の並びに直し、static-generation.md の `RUN_LAST` の行に良栄・番組のページを足した
+
+### 確かめ
+
+- テスト: `python3 -m unittest discover -s scripts/tests` 2745件 OK、`node --test scripts/tests/js/*.test.js` 52件 OK
+- 修正前でも通らないか: 新しいテストを origin/cloudflare（00e556636）の作業ツリーで回すと、並びの検査が失敗、test_r_is_rebuilt_daily がエラー（ryoei_pages が RUN_LAST に無い）
+- 新しい輪: 動かした6本の生成物（r/・wayhome/・mtsuku/・study/・exam/）を読む生成スクリプトは無い（自分の出力を除く。`title_pages` の `WAYHOME_PATH_PREFIX` はリンクの文字列だけ）。top_page はこれらの生成スクリプトを import するが生成物は読まない。新しい輪はない
+- 前後の表: `all` と各生成スクリプト（30本）だけが変わったときの31件で、作り直すページの集合は31件とも同じ。並びが変わったのは次の8件
+
+| 変わったもの | 前（origin/cloudflare） | 後 |
+|---|---|---|
+| `all` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → exam → exam_episodes → houou_pages → jwrc_pages → live_pages → log_pages → mtsuku → mtsuku_episodes → ouka_pages → resource_dictionary → resource_efficiency → rh_results → rh_results_detail → ryoei_pages → saikyo_pages → study → study_episodes → title_pages → video_wayhome → wayhome_episodes → wrcr_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → exam → houou_pages → jwrc_pages → live_pages → log_pages → mtsuku → ouka_pages → resource_dictionary → resource_efficiency → rh_results → rh_results_detail → saikyo_pages → study → title_pages → wrcr_pages → pro_pages → ryoei_pages → video_wayhome → wayhome_episodes → mtsuku_episodes → study_episodes → exam_episodes → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_ask_data.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr | ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr |
+| `generate_books_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_houou_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → houou_pages → jwrc_pages → live_pages → ouka_pages → saikyo_pages → title_pages → wrcr_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → houou_pages → jwrc_pages → live_pages → ouka_pages → saikyo_pages → title_pages → wrcr_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_live_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_pro_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_saikyo_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → live_pages → saikyo_pages → title_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → live_pages → saikyo_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_study_episodes.py` | exam_episodes → study_episodes | study_episodes → exam_episodes |
+
+### 決定の6ページのほかに見つかったこと（判断が要る）
+
+- `mtsuku`（Mつくの一覧 mtsuku/index.html）も `lib/mtsuku.prepare()` で `pro_search.load_slugs()` を読み、ヒーローの写真のリンク（`wayhome.build_player_links_html()`）に使う。輪ではなく（pro/ は mtsuku/ を読まない）、pro/ より先に動く。FLT-15 の洗い出しで漏れていた
+- `study`・`exam` の一覧も `prepare()` で読むが、slug を捨てる（`sorted_episodes, _ = study.prepare()`）ので出力には効かない
+- 決定は6ページを名前で挙げているので、`mtsuku` は `RUN_LAST` に入れていない。入れるかは決定に無い形なので止まる（指示文の前提「輪ではないページは6本」が実物と食い違う）
+
 <!-- guide-links -->
 ---
 
