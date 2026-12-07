@@ -118,6 +118,13 @@ CHAT-1208-SNB-01（#724）の判断待ちへの回答。2回目のレビュー�
 - 未マージの work/ ブランチ: 前と同じく `work/1115-rsc-autowrite` と `work/1103-ryo5`。1115 とこちらの試しのマージ（`git merge-tree`）では、`research-candidates.yml` の冒頭のコメントの行と `research_candidates.py` の import の行が衝突する（どちらも SNB-01 の変更。後からマージする 1115 の側で解く）。1115 は `origin/cloudflare` とも run-daily.yml・check_unused_names.py・docs/decisions/automation.md で衝突している
 - 作業ブランチの dry-run（run 47872645712、success、HEAD 254e9d0f92。ワークフローを変えたので、その手動実行も兼ねる）: 対象の一覧 1,723人（前回 1,724人。差は区分1 の側）、区分2 663人、候補タブの行を除いた区分2 653人、候補タブ 857行・見出し一致、1要求の最大の見込み $0.2050
 
+
+### マージ（dbc0886d81）と区分2の実行（`cloudflare`、Haiku 5.5）
+
+- マージの4条件（テスト全件 OK・レビューで直していない指摘なし・dry-run で区分2 663人・取り込みで衝突なし）を満たしたので、再 fetch と `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1208-snb:cloudflare`（bb17cf32c4..dbc0886d81）
+- 入力: kind G・targets「区分2」・model claude-haiku-5-5・max_cost 5・max_uses 3・dry_run 外し。1回目は limit 60 で 14分かかった（1人 約14秒）ので、待ちの上限15分に収めるため2回目から limit 50
+- 1回ずつの結果は下の `## 報告` の表（実行の終わりに書く）
+
 ## 報告
 
 - 状態: 対応中
@@ -142,4 +149,4 @@ CHAT-1208-SNB-01（#724）の判断待ちへの回答。2回目のレビュー�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3c37dbe2.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dbc0886d.md
