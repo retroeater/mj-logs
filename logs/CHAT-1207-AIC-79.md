@@ -84,30 +84,26 @@ AIC のチャット（2026-12-04〜12-07、CHAT-1204-AIC-68〜CHAT-1207-AIC-78�
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1207-AIC-84
+- 状態: 完了 / 続き: CHAT-1207-AIC-84
 - ブランチ: work/1207-aic
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-79.md
 - 比較URL: https://github.com/retroeater/mj/compare/a537713dee...work/1207-aic
 - 確認用URL: なし（ドキュメントとログだけ）
 - マージ: 未（ガイド文は変えていない。差はログと決定だけなので、docs/logs と docs/decisions だけの push で cloudflare に入れた）
 - issue: #654 に着手中と、判断待ちで止まったことをコメントした
-- 判断が必要なこと:
-  - P1 の置き場所: 前提の「chat-side-operations.md の『数を報告させるときは、名前の一覧も書かせる』の行」は実物では docs/instruction-template.md の「書き方の注意」にある。案A: instruction-template.md のその行に例外を足す（規則と例外が1か所）。案B: 前提どおり chat-side-operations.md に置く（容量に余裕があるが、規則と例外が別の文書に分かれる）
-  - instruction-template.md の容量: 今 12,172 bytes で警告域（12,288）まで 116 bytes。P1・P2 を入れると警告域を超える。案A を採るなら、先に instruction-template.md から同じ量（400 bytes 前後）を docs/notes/ へ移す指示が要る（移すものの選び方と、移し先の文書が「マージ:」の行の範囲の外になること）
-  - P2 は、instruction-template.md の「貼る時機」の今の規則（12行目「判断待ちで終わる指示の後は「完了または判断待ち」と書く」・31行目の例・35行目）への例外として足す形になる。12行目の規則を書き換えてよいか（置き換えで純増を抑えられる）
-  - 手順3（operations.md の振り返り・申送りの節。知見の表・入れた規則・約束・前回の約束の結果）は、入れる規則の文面が決まってから書く。約束の記号は未使用のものをそのとき振る
+- 判断が必要なこと: なし（回答: P1 は instruction-template.md の名前の一覧の行に例外として足す・容量はスプレッドシートを読み書きする実行の行を移して空け、シートに触れる指示の規則を docs/notes/ の1つの文書にまとめる・P2 は貼る時機の今の規則を書き換える・振り返りの節は規則を入れた後の文面で書く。2026-12-07、平野さん。CHAT-1207-AIC-84）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 47555f3a）: https://github.com/retroeater/mj-logs/tree/main/guide/47555f3a
+ガイド文書（この版を写した時点の最新、mj 83a5b0ed）: https://github.com/retroeater/mj-logs/tree/main/guide/83a5b0ed
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md

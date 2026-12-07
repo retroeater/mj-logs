@@ -82,15 +82,68 @@ CHAT-1207-AIC-79 が判断待ちで止まった4点（P1 の置き場所・instr
   - docs/notes/chat-side-operations.md: 22,321 bytes（警告域 25,600・上限 27,648。純増の警告の FLOOR 23,552）
   - docs/notes/chat-routines.md: 36,492 bytes（上限なし）
 
+### 2. 新しい文書・P1・P2（06035560a8）
+
+- 新しい文書: `docs/notes/sheet-instructions.md`、題は「スプレッドシートに触れる指示を書くとき（チャット側）」。冒頭に「チャット側がスプレッドシートを読み書きする指示・平野さんにシートの手作業を頼む場面で読む」の1行と、仕組みの文書（sheets-reader.md・static-generation.md「シートの読み方（Sheets API、#557）」「生成を止める条件の設計（#222 の実例）」・github-actions.md「regenerate-page.yml」）・カレンダーの規則（chat-routines.md「期日とカレンダー」）へのリンクを置いた。名前と題は前提の案のまま（docs/notes/ の命名〈`<主題>-<種類>.md`〉に合う）。
+- 移した7行（文面は変えていない。chat-routines.md 133行目の字下げだけ外した）と、移した先の節:
+  - 「シートを読む・読み書きする実行を指示するとき」:
+    - chat-side-operations.md 138行目（スプレッドシートを読む指示には行数の止まる条件を入れる）
+    - instruction-template.md 22行目（スプレッドシートを読み書きする実行を起動させる指示、#662）
+    - chat-routines.md 133行目（データが変わった後にページを生成する指示の手順1）
+  - 「平野さんにシートの手作業を頼むとき」: chat-routines.md 105行目（マスタのタブ）・107行目（シートへ貼ってもらう手順）・108行目（シートの行・カレンダーの予定を一意に指す）
+  - 「平野さんがシートを用意した・直した・移した・消したと言ったとき」: chat-routines.md 106行目
+- 元の場所には参照を残していない。
+- chat-side-operations.md「場面ごとに読む文書」の表:
+  - 行を足した: 「スプレッドシートを読み書きする指示・シートの手作業を頼む・シートを用意した・移した・消したと言われた・シートの行や予定を指す | `docs/notes/sheet-instructions.md`」
+  - 「シートを用意した・移した・消したと言われた・シートの行や予定を指す」の場面は、chat-routines.md を指す行から外した（規則が移ったため）。
+- chat-routines.md「指示の種類ごとの確かめ」: ほかの文書を指す形の行（ガイド文に触れる指示 → chat-side-operations.md の表を読む）があったので、その次に1行足した。「スプレッドシートを読み書きする指示・平野さんにシートの手作業を頼むとき・シートを用意した・直した・移した・消したと言われたとき: 書く前に `docs/notes/sheet-instructions.md` を読む」
+- P1（instruction-template.md 21行目の末尾）: 「。ただし、在籍・記録の有無・誕生日・出身地など氏名と結びつく属性の一覧は書かせず数だけにする。答えの全文を書かせるときも、その値は伏せさせる（ログは公開の mj-logs に写る。CLAUDE.md「作業ログ」）」
+- P2:
+  - 12行目: 「判断待ちで終わる指示の後は「完了または判断待ち」と書く。」を、次に置き換えた。「「完了または判断待ちの後」と書く。ただし、前の指示と同じ作業ブランチを使い、前の指示がマージを含むときは「前の指示のマージの後」と書く（未マージのコードが載ったブランチで止まる）。」
+  - 雛形の例（30行目、もとは31行目）: 「（例: CHAT-MMDD-XXX-nn の完了または判断待ちの後、同じ作業ブランチでマージを含む指示なら CHAT-MMDD-XXX-nn のマージの後、毎朝の取り込み〈update-live-channel〉の run の成功の後）」。「マージの後」の例を先頭から2番目へ動かし、条件を添えた。
+  - 注記（34行目、もとは35行目）: 「前の指示を待つ「完了または判断待ち」〈同じ作業ブランチでマージを含む前の指示なら「マージの後」〉のほかはログの状態で書かない。」
+- 容量（前 → 後、bytes）:
+  - instruction-template.md: 12,172 → 12,214（+42。警告域 12,288 まで 74）。22行目を移して 574 減ったが、P1 が 290 前後、P2 の3か所が 330 前後増えた。前提の「減る見込み」とは違うが、警告域には入っていない（止まる条件に当たらない）。
+  - chat-side-operations.md: 22,321 → 22,113（-208）。
+  - chat-routines.md: 36,492 → 34,635（上限なし）。
+  - sheet-instructions.md: 新規 4,023。
+- 範囲の外の古い記述（直していない。「マージ:」の行の範囲の外）: docs/notes/glossary.md 55行目が、「シート・SNS ブックなどデータが変わった後」の行を「docs/instruction-template.md の」と書いている。この行は前から chat-routines.md にあり（2026-11-13 に移した）、今回 sheet-instructions.md へ移った。handover-archive-2026.md の見出し「docs/instruction-template.md の「スプレッドシートを読み書きする実行」の行の事例」は、過去の記録として残す。
+
+### 3. 振り返り・申送りの節と AIC-79 の状態
+
+- docs/decisions/operations.md の末尾に「## 2026-12-07（CHAT-1207-AIC-84）」を足した。中身は、決定・知見の表（AIC-79 の前提）・入れた規則（上の実際の文面）・新しい文書へまとめたこと・約束・前回の約束の結果。
+- 約束に振った記号: (az)・(ba)・(bb)・(bc)。operations.md で使われている記号は (a)〜(z) と (aa)〜(ay)。
+- 約束 (bb) の例は、AIC-79 の前提の文面（選手の名前と、タイトルの回数の誤った断定）から名前を外して書いた。氏名と結びつく記録で、入れたばかりの P1 と CLAUDE.md「作業ログ」に当たるため。指示文の「AIC-79 の前提の箇条をそのまま使う」より、規則の側を優先した（CLAUDE.md「Chat-Ref」）。
+- CHAT-1207-AIC-79 のログ:
+  - 状態を「完了 / 続き: CHAT-1207-AIC-84」にした。
+  - 「判断が必要なこと」を「なし（回答: …。2026-12-07、平野さん。CHAT-1207-AIC-84）」にした。
+  - 直す前と後に `scripts/cleanup_logs.py --dry-run --json` を取った。自動の削除の対象は増えていない。
+- 差分のレビュー（サブエージェント）はしていない。ドキュメントだけの変更で、CLAUDE.md「判断・作業の原則」の対象（コード・生成物・ワークフロー・配信設定）に当たらないため。
+
+## 報告
+
+- 状態: 判断待ち（指示の作業はすべて終えた。残るのは、範囲の外の古い記述1件をどうするかだけ）
+- ブランチ: work/1207-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-84.md
+- 比較URL: https://github.com/retroeater/mj/compare/ab11553c6c...work/1207-aic
+- 確認用URL: なし（ドキュメントとログだけ）
+- マージ: 済み（ドキュメントのみ）。cloudflare 074bfdbfb3（`ab11553c6c..074bfdbfb3`、push は1回で通った）。残る判断は glossary.md の範囲の外の1行だけで、入れた規則とは関係しないので、「マージ:」の行のとおり入れた。最終ログは docs/logs だけの追いの push で入れた
+- issue: なし（対象の issue は無い）
+- 判断が必要なこと:
+  - docs/notes/glossary.md 55行目の「docs/instruction-template.md の「シート・SNS ブックなどデータが変わった後」」は古い（2026-11-13 から chat-routines.md にあり、今は docs/notes/sheet-instructions.md）。「マージ:」の行の範囲の外なので直していない。直す指示を出すかどうか
+  - （参考）instruction-template.md は 12,214 bytes で、警告域（12,288）まで 74 bytes。前提の「減る見込み」と違い、42 bytes 増えた
+- 未確認の項目: なし
+- エラー: なし。手順の外れが1件ある: AIC-79 のログ・この指示のログ・operations.md の追記と、ガイド文の行の移動・置き換えは、Write・Edit ではなく、シェルから python の引用符つき heredoc で書いた（CLAUDE.md「コミットのルール」の「文章をシェル経由で書かない」）。展開は起きない形で、移した7行は文字列のまま移した。差分を読み、`## 指示` 欄が変わっていないことを確かめた
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 47555f3a）: https://github.com/retroeater/mj-logs/tree/main/guide/47555f3a
+ガイド文書（この版を写した時点の最新、mj 83a5b0ed）: https://github.com/retroeater/mj-logs/tree/main/guide/83a5b0ed
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
