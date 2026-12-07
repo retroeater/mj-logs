@@ -187,17 +187,14 @@ PRP のチャットから AIC に回ってきた2件（平野さんの言葉、2
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1207-aic
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-75.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-aic
 - 確認用URL: なし（画面の見た目は変えていない。本番の API で2問を確かめた）
 - マージ: 済（df5c79d94b。`Workers Builds: mj-ask` success）
 - issue: #654（着手中・レビューの提案2件・状態のコメント）
-- 判断が必要なこと:
-  - 出身地の書き方: 前提は「シートの今の値をそのまま使う」だったが、実物は 2026-12-07 の決定でシートは短い書き方のまま、個別ページの表示のときだけ `hometown_label()` が「都・府・県」を付けている。マージの条件「値が個別ページと一致する」に合わせ、AI 検索も「東京都出身」の形にした（シートが「東京都」の形に直っても二重には付かない）。この扱いでよいか
-  - 5大会の名簿（WRC リーグ・WRC-R）にだけいて成績の行の無い在籍者4名は、今も「「〈名前〉」に当たる選手の記録は…どれにも見つかりません。」と答え、段落が出ない（`memberReply()` は5大会のデータに出る人を名簿で引かない既存の動き）。前提の「名前が1人に決まれば出す」に入れるなら、この4名を名簿の答えに回す直しが別に要る
-  - ログの個人の属性: CLAUDE.md「作業ログ」の「氏名と結びついた属性を書かない」に合わせ、このログの誕生日・出身地を伏せた（指示は答えの全文を書くよう求めていた）。伏せる前の版（`761b272af3` まで。表に3名の誕生日・出身地、答えの全文に1名の分）は作業ブランチに push 済みで、公開の mj-logs に写っている見込み。どれも ryoei.pro の個別ページで公開している値。mj-logs の履歴の扱いと、今後の指示で答えの全文に公開のプロフィールを書いてよいか
+- 判断が必要なこと: なし（回答: 出身地は「東京都出身」の形のままでよい／名簿にだけいる4名は持ち越しの一覧へ／mj-logs の履歴はそのまま、今後のログは今の決まりどおり伏せる。2026-12-07、平野さん。CHAT-1207-AIC-77）
 - 未確認の項目:
   - 「白鳥翔」（名前だけ）と個別ページの「どんな人？」を本番の1回目の Claude が player 型に読み、段落が出るか（本番は指示の2問だけを送った。ローカルは作り物の1回目で確かめた）。平野さんが告知動画の撮影の前に、本番の質問欄で「白鳥翔」を1問送れば分かる
 - エラー: なし
@@ -213,4 +210,4 @@ PRP のチャットから AIC に回ってきた2件（平野さんの言葉、2
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
