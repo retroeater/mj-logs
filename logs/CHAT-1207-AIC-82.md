@@ -54,17 +54,37 @@ CHAT-1207-AIC-81 でマージの条件を満たしたのに、push だけが実�
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 「指示」欄の末尾は、指示文の最後の行と一致した。
+- 同じ Chat-Ref のコミットは無い。#707 は open。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無い。
+- 作業ブランチはリモートとローカルとも 3b73f59afe、cloudflare は b279190f04。どちらも前提のとおり。
+- 貼る時機は「新しいセッションを推奨」だったが、AIC-81 と同じセッションで受けた。
+
+### 取り込み（手順1、f123f79da5）
+
+- CHAT-1207-AIC-81 のログの状態の末尾に「 / 続き: CHAT-1207-AIC-82」を足した。
+- origin/cloudflare（b279190f04）を merge で取り込んだ。衝突は無かった。
+- 取り込んだ変更は、title/ の作業（FLT-08 など）。
+  - `style.css`・`docs/notes/design.md`・`docs/notes/title-pages.md`・`scripts/tests/test_title_*.py` などが変わった。
+  - `assets/nav.js`・`assets/top_ask.js`・`assets/search_match.js` は変わっていない（取り込みの前後の差は0行）。
+- 取り込んだ後も残っているもの:
+  - `docs/notes/design.md` の「共通ナビ（新しい形）」の #707 の1文
+  - `style.css` の `.mj-nav-ask-panel` の2つの変数
+- `python3 -m unittest discover -s scripts/tests`: OK（`test_ask_cards`・`test_ask_panel_is_as_wide_as_the_body_panel`・`TopAskJsTest` の node の検査を含む）。
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed1d68f9）: https://github.com/retroeater/mj-logs/tree/main/guide/ed1d68f9
+ガイド文書（この版を写した時点の最新、mj da1e26de）: https://github.com/retroeater/mj-logs/tree/main/guide/da1e26de
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
