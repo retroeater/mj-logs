@@ -61,19 +61,64 @@ TOP-39（未公開のサイトのトップ top/ の誕生日・お気に入り�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし
+- Chat-Ref の重複なし。work/1208-top はリモートにあり未マージ（59f0c88d78、ローカルと同じ）
+- TOP-39 のログの `## 報告` の状態は「判断待ち」だった。末尾に ` / 続き: CHAT-1208-TOP-40` を足した
+- #101: 他セッションの着手中なし（直近は TOP-39 の判断待ち）。着手中を書いた
+
+### 1. 最初の取り込みとマージの条件
+
+- origin/cloudflare 7ee18d9796 を取り込んだ（f3c1c8a3b7、衝突なし）。入ってきたのは dbc0886d81..7ee18d9796 の7コミット（SNB-02 のログ、`chore: regenerate` の生成ページ・`data/`・`top/birthdays.json`、`chore: fetch live channel raw data`）。生成スクリプト・`assets/`・`style.css` の変更は無い
+- 未マージの work/ ブランチ（work/1205-top・work/1208-top を除く）で `assets/top.js`・`assets/top.css`・`scripts/generate_top_page.py`・`scripts/tests/test_player_parts.py` を変えるもの: 0本
+- (1) テスト OK
+- (2) `git diff --name-only origin/cloudflare...HEAD`: TOP-39 の9ファイル（`assets/top.css`・`assets/top.js`・`docs/decisions/top.md`・`docs/notes/design.md`・`docs/notes/top-page.md`・`scripts/generate_top_page.py`・`scripts/tests/test_player_parts.py`・`scripts/tests/test_top_page.py`・`top/index.html`）と TOP-39・40 のログと画面だけ
+- (3) 起動前の実行中: 別のセッションの「候補の調べもの」（22:32 開始の実行中1本と、19:13 から待ちのままの1本）と「公開対象の検査」。15分待っても終わらなかったので、ワークフローとスクリプトで確かめた。`research-candidates.yml`・`scripts/research_candidates.py` が書くのはスプレッドシート R_候補 の「候補」シートだけ（`lib/candidates_book`）。これを読む生成スクリプトは無い（`candidates_book` を読むのは `research_candidates.py`・`check_sheets_reader.py`・`lib/sheets_write.py` だけ）。読み書きは重ならないと判断して起動した
+  - run 47936123217（f3c1c8a3b7、dry_run・all・compare_ref＝origin/cloudflare 7ee18d9796）: 成功、「compare: 差分なし」。作業ブランチのコードの生成で `top/index.html は変わりません`（コミットしてある中身が生成の結果と同じ）。楽天の書影の差なし、除いたファイルなし。中身の違う生成物は0件で、`top/index.html` だけの範囲の内
+
+### 2. マージ
+
+| 回 | 取り込んだ範囲 | 変更ファイル | (3) |
+|---|---|---|---|
+| 最初 | dbc0886d81..7ee18d9796 | 生成ページ・`data/`・`top/birthdays.json`・SNB-02 のログ | やり直した（差分なし） |
+| 取り込み直し1 | 7ee18d9796..63da93d1a1（GDV-01・02 と WKP-40 の docs） | `CLAUDE.md`・`docs/handover.md`・`docs/instruction-template.md`・`docs/decisions/operations.md`・`docs/notes/` の chat-routines・chat-side-operations・handover-archive-2026・ログ | 省いた（生成スクリプト・`assets/`・`style.css` に触れない） |
+
+- 1回目の push 直前の再 fetch で origin/cloudflare が 63da93d1a1 へ進んでいた。取り込んだ（469b96c797、衝突なし）後に (1) OK、(2) 上と同じ
+- 再 fetch で `merge-base --is-ancestor` が真。`git push origin work/1208-top:cloudflare` で 63da93d1a1..469b96c797
+
+### 3. 本番での確かめ
+
+- 469b96c797 の check-runs: Workers Builds: mj 成功
+- `https://ryoei.pro/top/?v=<未使用の値>`（UA に mj-internal）: マージから約2分で、`class="mj-saikyo-n-avatar` 37か所、`mj-houou-suggest-photo`・`mj-top-photo` 0か所、末尾に「お気に入りの保存」の注記（「お気に入り（★）は、この端末のブラウザにだけ保存されます（ほかの端末には引き継がれません）。」）
+- `https://ryoei.pro/assets/top.js?v=<…>`: `mj-houou-suggest-photo` 0か所、`mj-saikyo-n-avatar` あり
+- 実機のブラウザでの見え方は確かめていない（本番の HTML・JS の中身まで）
+- 決定を `docs/decisions/top.md` に足した。#101 にマージと確かめを書き、着手中を解除した
+
 ## 報告
 
-（作業中）
+- 状態: 完了
+- ブランチ: work/1208-top
+- ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-40.md
+- 比較URL: https://github.com/retroeater/mj/compare/63da93d1a1...469b96c797
+- 確認用URL: https://ryoei.pro/top/（誕生日・お気に入りの予定の顔写真が行の 40px の丸、末尾に「お気に入りの保存」）
+- マージ: 済（469b96c797。条件 (1)〜(3) は最初の取り込みの後に満たし、取り込み直しは1回〈docs のみなので (3) は省いた〉）
+- issue: #101
+- 判断が必要なこと:
+  - 比べを起動したとき、別のセッションの「候補の調べもの」が動いていた（15分待っても終わらなかった）。書くのは R_候補 の「候補」シートだけで、生成スクリプトはそれを読まないと確かめてから起動した。この判断でよいか
+- 未確認の項目:
+  - 実機のブラウザでの見え方（本番の HTML・JS の中身まで）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7ee18d97）: https://github.com/retroeater/mj-logs/tree/main/guide/7ee18d97
+ガイド文書（この版を写した時点の最新、mj 496676e7）: https://github.com/retroeater/mj-logs/tree/main/guide/496676e7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dbc0886d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
