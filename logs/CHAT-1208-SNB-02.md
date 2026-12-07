@@ -123,30 +123,88 @@ CHAT-1208-SNB-01（#724）の判断待ちへの回答。2回目のレビュー�
 
 - マージの4条件（テスト全件 OK・レビューで直していない指摘なし・dry-run で区分2 663人・取り込みで衝突なし）を満たしたので、再 fetch と `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1208-snb:cloudflare`（bb17cf32c4..dbc0886d81）
 - 入力: kind G・targets「区分2」・model claude-haiku-5-5・max_cost 5・max_uses 3・dry_run 外し。1回目は limit 60 で 14分かかった（1人 約14秒）ので、待ちの上限15分に収めるため2回目から limit 50
-- 1回ずつの結果は下の `## 報告` の表（実行の終わりに書く）
+- 1回ずつの結果は下の「区分2の実行の結果」
+
+### 区分2の実行の結果
+
+1回ずつ（人 = 調べた人、行 = 候補タブに書いた行。止めた = X API・YouTube Data API・Claude API で止めたか）:
+
+| run | 人 | 行 | 実額 | X API | YouTube API | 止めた |
+|---|---|---|---|---|---|---|
+| 47872921657 | 60 | 143 | $2.7626 | 14 | 18 | なし |
+| 47876032720 | 50 | 120 | $2.4632 | 13 | 12 | なし |
+| 47878560062 | 50 | 119 | $2.0157 | 11 | 15 | なし |
+| 47880874474 | 50 | 119 | $2.2576 | 9 | 16 | なし |
+| 47883265813 | 50 | 124 | $2.5936 | 10 | 10 | なし |
+| 47885630675 | 50 | 115 | $2.2811 | 8 | 24 | なし |
+| 47888171249 | 50 | 139 | $2.0177 | 5 | 5 | なし |
+| 47890224783 | 50 | 149 | $1.9900 | 6 | 4 | なし |
+| 47892243024 | 50 | 150 | $1.8138 | 11 | 2 | なし |
+| 47894280965 | 50 | 148 | $1.8128 | 8 | 0 | なし |
+| 47895976537 | 50 | 149 | $1.8000 | 15 | 5 | なし |
+| 47898027715 | 50 | 150 | $1.8263 | 11 | 1 | なし |
+
+- 1回の時間（起動から終わりまで）は 10〜14分。どの回も conclusion success で、X API・YouTube Data API・Claude API の止める状態（認証・クレジット・レート制限・月の上限）は出なかった
+- 12回目の run 47899610594（19:13 UTC 起動、limit 50）は、15分たっても queued のままでジョブが作られなかった（その間に動いていた run は無く、直前の毎朝の運行も success で終わっていた）。指示の「1回の待ちが15分を超えたら止まる」に当たるので、ここで止めた。
+  取り消しは `HTTP 409 Cannot cancel a workflow run that has not been queued yet` で効かなかった（GitHub の側の滞り。原因はここからは確かめられない）。後で動き出せば、残りの43人を調べて書く（limit 50・上限 $5）
+- 合計: 610人・1,625行・実額 $25.6344（1人 $0.0420・1行 $0.0158）。要求 610回、入力 39,750,898・出力 879,401 トークン、Web 検索 1,757回・Web 取得 662回。X API の user lookup 121回（見込み $1.21）、YouTube Data API の channels.list 112回
+- 12月の `research-candidates.yml` の手動実行は 17回で、すべてこの指示と CHAT-1208-SNB-01 の G（dry-run 3回を含む）。実額の合計は $27.0556（SNB-01 の試し $1.4212 + この指示 $25.6344）。ANTHROPIC_API_KEY_ONEOFF を使うワークフローは research-candidates.yml だけ（毎朝の D は API を呼ばない）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1208-snb
-- ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-02.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-SNB-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（ページ・生成物は変えていない。Actions の実行で確かめた）
+- マージ: 済（dbc0886d81。直し 5cdb85d45f・8c55126973 を含む。4条件は `## 経過`「マージの前の確かめ」）
 - issue: #724
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - 区分2 の残り43人: 12回目（run 47899610594）が queued のまま15分を超えたので止めた。この run が後で動けば残りを調べる。動かなければ、もう1回（limit 50、約 $1.8）回すか。12月の残りは月の上限 $30 に対して約 $2.9
+  - 区分1 の続け方。区分1 は 1,060人（最新の dry-run。うち試しの10人は候補タブに行がある）、空欄は X 235・note 893・YouTube 1,016 件。区分2 の単価からの見込み: 1人 $0.0420 なら約 $44、1行 $0.0158 なら約 $34（区分1 は1人あたりの空欄が 2.0件で、区分2 の 2.7件より少ない）。時間は 50人ずつ約22回（1回 10〜14分）。
+    12月の残りでは足りないので、1月に回すか、月の上限を上げるか
+  - 候補タブの見直し: 照合済み 146行・未照合 167行（下の表）。採用・却下と【2】への転記は平野さん
+- 区分2 の結果（610人・1,625行）:
+
+| SNS | 照合済み | 未照合 | 見つからない |
+|---|---|---|---|
+| X | 66 | 58 | 281 |
+| note | 38 | 36 | 536 |
+| YouTube | 42 | 73 | 495 |
+
+  照合済みの割合: X 16.3%・note 6.2%・YouTube 6.9%（全体 9.0%）
+
+| 未照合の理由 | 件数 |
+|---|---|
+| YouTube Data API(題・説明): 名前が無い(説明にだけある) | 32 |
+| X API(表示名・自己紹介): 麻雀の語が無い | 28 |
+| note: プロフィールのページを開いていない(同じ会話の web_fetch に無い) | 27 |
+| YouTube Data API(題・説明): 麻雀の語が無い | 25 |
+| X API(表示名・自己紹介): 名前が無い | 16 |
+| X API: アカウントが無い | 9 |
+| YouTube Data API(題・説明): 名前が無い | 8 |
+| note(開いたプロフィールの題・本文): 名前が無い(説明にだけある) | 7 |
+| YouTube Data API: チャンネルが無い | 5 |
+| 【2】のほかの行と同じ ID | 3 |
+| ID の形が読めない | 3 |
+| note(開いたプロフィールの題・本文): 麻雀の語が無い | 2 |
+| X API(表示名・自己紹介): 名前が無い(説明にだけある) | 2 |
+
+- 費用: 実額 $25.6344（1人 $0.0420）、X API 121回（見込み $1.21）、YouTube Data API 112回。12月のワークスペースの合計（Actions の実行のログから）$27.0556。1回ずつの表は `## 経過`「区分2の実行の結果」
+- 未確認の項目:
+  - run 47899610594 が後で動いて残りの43人を書くか。取り消せなかった（HTTP 409）。平野さんか次のセッションが、この run の状態（Actions の画面）を見れば済む。動けば実額は約 $1.8 で、12月の合計は約 $28.9 になる
+  - 12月のワークスペースの支出のうち、Actions の外（コンソールなど）の分。このセッションからは見えない。Anthropic のコンソールの使用量で確かめられる
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dbc0886d）: https://github.com/retroeater/mj-logs/tree/main/guide/dbc0886d
+ガイド文書（この版を写した時点の最新、mj 7ee18d97）: https://github.com/retroeater/mj-logs/tree/main/guide/7ee18d97
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dbc0886d.md
