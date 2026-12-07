@@ -138,17 +138,33 @@ PRP のチャットから AIC に回ってきた2件（平野さんの言葉、2
 
 検証: `node --test 'workers/ask/test/*.test.mjs'`: pass 280 / fail 0（`45d6c851fb` の後。テストの数は同じで、中の確かめを足した）。
 
+### 5. 自己レビュー（2回目）
+
+1回目の後の差分（`761b272af3..HEAD` の workers と docs/notes）だけを新しいサブエージェントに見せた。要修正なし。レビュー側で Worker のテスト 280件が通り、誤検出を問い15件で調べた（「の成績が知りたい」「と対戦したのは誰？」「の次の対局は誰と？」「が鳳凰位になったのはいつ？」「は何者に負けた？」「の師匠は誰」「は何位」「の出身は」など。どれも段落なし）。足した `contextAsk()` の名簿の経路のテストは、`memberWithProfile()` を外すと落ちることを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: `PERSON_REST` の語尾が語ごとにそろっていない（「紹介して下さい」「紹介してほしい」「って誰なの？」「ってだれ」で段落が出ない） | 見送り（2回目の後にコードを直すと未レビューになるため。`簡略化:` の方針どおり記録に出たら足す候補として #654 にコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7470609718） |
+| 提案2: `profile.test.mjs` の選ぶ人のコメントとデータの前提のテスト名に「役職のある人」が残る | 見送り（同じ理由。同じコメントで #654 へ） |
+| 提案3: ask-worker.md の「のこと〈が〉」の書き方と、テストの説明の「役職のある人」が古い | 直した（`d4768cdbb0`、docs のみ） |
+
+マージ前の確かめ（`d4768cdbb0` の後）:
+
+- `node --test 'workers/ask/test/*.test.mjs'`: pass 280 / fail 0。`python3 -m unittest discover -s scripts/tests`: OK
+- 旧と新の比べ（same.mjs）: 「白鳥翔の成績は？」「白鳥翔の昇級したのは何回？」は `notes` だけ違う。「白鳥翔について知りたい」は `answer`（先頭の段落）と `notes`
+- 作業ブランチの push で走った check（`761b272af3`）: check success・Workers Builds: mj success
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c104b62f）: https://github.com/retroeater/mj-logs/tree/main/guide/c104b62f
+ガイド文書（この版を写した時点の最新、mj df5c79d9）: https://github.com/retroeater/mj-logs/tree/main/guide/df5c79d9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
