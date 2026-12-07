@@ -68,15 +68,14 @@ CHAT-1207-AIC-75 の「判断が必要なこと」3件に平野さんが答え�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1207-AIC-78
 - ブランチ: work/1207-aic
 - ログ: https://github.com/retroeater/mj/blob/work/1207-aic/docs/logs/CHAT-1207-AIC-77.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-aic
 - 確認用URL: なし（ドキュメントとログだけ）
 - マージ: 未（work/1207-aic に AIC-76 の未マージのコード〈レビュー前の `bf6f156208` を含む〉が載っており、cloudflare へ入れると本番に出るため）
 - issue: #654 に着手中と、判断待ちで止まったことをコメントした
-- 判断が必要なこと:
-  - この指示の変更（ask-worker.md の持ち越しの一覧・AIC-75 のログの状態・operations.md の決定）の入れ方。案: AIC-76 の続きの指示のマージ（work/1207-aic を cloudflare へ）で一緒に入れる。急ぐなら、この3つのコミットだけを cloudflare から切った別のブランチに写して入れる（ask-worker.md の持ち越しの一覧は AIC-76 の追記と隣り合うので、後の取り込みで追記どうしの衝突になる）
+- 判断が必要なこと: なし（回答: AIC-76 の続きのマージで一緒に入れる。2026-12-07、平野さん。CHAT-1207-AIC-78）
 - 未確認の項目: なし
 - エラー: なし
 
