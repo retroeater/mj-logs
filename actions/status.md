@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 08:01 JST
+- 書き出した時刻: 2026-12-08 08:04 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 08:02 | push | work/1208-map | success | #2140（47940247030） | 1分15秒 |
 | 2026-12-08 07:58 | push | work/1208-wkp | success | #2139（47939672618） | 1分42秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #2138（47939653053） | 1分51秒 |
 | 2026-12-08 07:55 | push | work/1208-wkp | success | #2137（47939073280） | 1分44秒 |
 | 2026-12-08 07:54 | push | work/1208-pcr | success | #2136（47938940004） | 1分24秒 |
-| 2026-12-08 07:52 | push | work/1208-gdv | success | #2135（47938592449） | 1分22秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 08:02 | check_run | cloudflare | skipped | #2731（47940369982） | 0分09秒 |
 | 2026-12-08 07:55 | check_run | cloudflare | skipped | #2730（47939211973） | 0分01秒 |
 | 2026-12-08 07:55 | check_run | cloudflare | skipped | #2729（47939118944） | 0分01秒 |
 | 2026-12-08 07:53 | check_run | cloudflare | skipped | #2728（47938775042） | 0分08秒 |
 | 2026-12-08 07:53 | check_run | cloudflare | skipped | #2727（47938774216） | 0分07秒 |
-| 2026-12-08 07:52 | check_run | cloudflare | skipped | #2726（47938599346） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -113,7 +113,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | in_progress | #3（47939671367） |  |
+| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #3（47939671367） | 3分02秒 |
 | 2026-12-07 08:51 | workflow_dispatch | work/1207-pcr | success | #2（47718639425） | 0分46秒 |
 | 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #1（47717374695） | 1分45秒 |
 
@@ -358,7 +358,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | in_progress | #5（47939708790） |  |
+| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #5（47939708790） | 3分11秒 |
 | 2026-12-07 08:51 | workflow_dispatch | work/1207-pcr | success | #4（47718649897） | 1分07秒 |
 | 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #3（47717385209） | 2分52秒 |
 | 2026-11-09 11:53 | workflow_dispatch | work/1109-pyv | success | #2（42553402487） | 2分24秒 |

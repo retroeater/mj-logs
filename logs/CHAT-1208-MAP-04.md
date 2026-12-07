@@ -120,16 +120,39 @@ CHAT-1208-MAP-03 は、共有リンク（maps.app.goo.gl）の形を確かめる
 ```
 
 - 取り込んだ後のテスト: 2,783本 OK
+- push の直前の再 fetch で origin/cloudflare がさらに進んでいた（CHAT-1208-TOP-39・40 の top ページの変更。`scripts/tests/test_player_parts.py`・`test_top_page.py` と top ページの生成）。`git merge origin/cloudflare` で衝突なく取り込み（496676e7fe）、テスト 2,786本 OK。この指示の差分のファイルとは重ならない
+
+### 手順3: マージ・#723・起票
+
+- マージの前の検査: 差分の docs/notes を変えた最後の push の先頭のコミット c6e923c506 の check-run は `check` success・`Workers Builds: mj` success
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1208-map:cloudflare`。出力の範囲は **`d8dd43b2cd..496676e7fe`**
+- マージの後の check-run（496676e7fe）: `check` success、Workers Builds（mj・mj-ask・mj-pros-redirect・mj-scheduler）success、`research` success、`notify`・`patrol` は skipped。失敗なし
+- マージの後の自動の再生成: `regenerate-page.yml` の push の run は 496676e7fe には起動していない（23:00 UTC の時点で、cloudflare の push の run は TOP の 469b96c797 のものが最後）。生成物の変化なし
+- #723: 結果の要約（CHAT-1208-MAP-02 の数・CHAT-1208-MAP-03 とこの指示の確かめの表・見送った自己レビューの提案2件・割り当ての未確認）をコメントし（issuecomment-7498881031）、completed で閉じた。「状況:」のラベルは付いていなかった
+- 起票: #725「log/: 店のカードを Places UI Kit で出すかを判断する（案5・案6）」。ラベルは #723 と同じ「分野: データ」「対象: resource_logs」。本文に 2026-12-07 の決定、CHAT-1207-MAP-01 の「手順2: 規約と費用」の案5 の行（トークンは保存した place_id からのカードに使えない・通常の Places UI Kit の SKU の課金。出典の URL と原文の句）、#665 との関係（案6 を採ると #665 と 2026-10-29 の決定を置き換える）を書いた。起票の前に `"UI Kit"`・`案5 案6`・`Places ジャンル` で検索し、同じ主題の issue は無かった（CHAT-1208-MAP-03 のログの着手前の確かめ）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-map
+- ログ: https://github.com/retroeater/mj/blob/work/1208-map/docs/logs/CHAT-1208-MAP-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/d8dd43b2cd...496676e7fe
+- 確認用URL: なし（ページは変えていない。確かめの手動実行は run 47937138292）
+- マージ: 済（`d8dd43b2cd..496676e7fe`、承認済みの「マージの条件」をすべて満たした。最終ログは docs/logs のみの追いの push で入れる）
+- issue: #723（コメントして closed・completed）、#725（起票。案5＋案6 の採否の判断）
+- 判断が必要なこと: なし（自己レビューの2回目の提案2件は #723 のクローズのコメントに残した）
+- 未確認の項目: Resolution の呼び出しが Places の SearchTextRequest の行と Maps Experience agent tools の行のどちらに数えられるか（平野さんが割り当ての画面で見る。この指示の呼び出しは 2026-12-07 22:44:16 UTC の1回）。docs/notes/google-cloud.md の課金のページを確かめた日「2026-12-07」が JST か（CHAT-1208-MAP-03 から持ち越し）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 469b96c7）: https://github.com/retroeater/mj-logs/tree/main/guide/469b96c7
+ガイド文書（この版を写した時点の最新、mj 6ece9437）: https://github.com/retroeater/mj-logs/tree/main/guide/6ece9437
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
