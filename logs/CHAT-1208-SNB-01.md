@@ -185,7 +185,7 @@ SNS ブックの【2】ID で空欄（未調査）の X・note・YouTube を、�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1208-SNB-02
 - ブランチ: work/1208-snb
 - ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
