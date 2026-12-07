@@ -106,15 +106,30 @@ CHAT-1208-MAP-03 は、共有リンク（maps.app.goo.gl）の形を確かめる
 - 差分のファイル: `scripts/convert_x_posts.py`・`scripts/tests/test_convert_x_posts.py`・`.github/workflows/convert-x-posts.yml`・docs/notes の3本・docs/decisions/operations.md・docs/logs の3本だけ（許されたもの以外は0件）
 - 自己レビュー: この指示で変えたのは docs と logs だけ（docs/notes/self-review.md「対象」の外）。コードは CHAT-1208-MAP-03 の2回目のレビューを受けた形（c2d5a94e00）から変えていない
 
+### マージの直前の取り込み（f010a8b06a）
+
+- push 直前の再 fetch で origin/cloudflare が進んでいた（CHAT-1208-GDV-01・02・WKP-40 の12コミット。ガイド文書・ログ・決定だけで、`scripts/`・`.github/` は無い）ので `git merge origin/cloudflare` で取り込んだ
+- docs/decisions/operations.md が衝突した。末尾の追記どうし（こちらの CHAT-1208-MAP-03・04 の節と、cloudflare の CHAT-1208-GDV-01・GDV-02・WKP-40 の節）で両立するので両方を残した。解いた後の見出しの並び:
+
+```
+## 2026-12-08（CHAT-1208-MAP-03）
+## 2026-12-08（CHAT-1208-MAP-04）
+## 2026-12-08（CHAT-1208-GDV-01）
+## 2026-12-08（CHAT-1208-GDV-02）
+## 2026-12-08（CHAT-1208-WKP-40）
+```
+
+- 取り込んだ後のテスト: 2,783本 OK
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 63da93d1）: https://github.com/retroeater/mj-logs/tree/main/guide/63da93d1
+ガイド文書（この版を写した時点の最新、mj 469b96c7）: https://github.com/retroeater/mj-logs/tree/main/guide/469b96c7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/469b96c7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
