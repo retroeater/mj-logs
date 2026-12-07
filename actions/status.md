@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 14:24 JST
+- 書き出した時刻: 2026-12-07 14:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 14:23 | push | work/1207-flt | in_progress | #2061（47755872817） |  |
+| 2026-12-07 14:23 | push | work/1207-flt | success | #2061（47755872817） | 1分42秒 |
 | 2026-12-07 14:13 | push | work/1207-flt | success | #2060（47754728585） | 1分46秒 |
 | 2026-12-07 14:02 | push | work/1207-flt-live | success | #2059（47753438178） | 1分45秒 |
 | 2026-12-07 13:57 | push | work/1207-flt-live | success | #2058（47752795848） | 1分52秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 14:24 | check_run | cloudflare | skipped | #2625（47756031604） | 0分06秒 |
 | 2026-12-07 14:14 | check_run | cloudflare | skipped | #2624（47754800219） | 0分01秒 |
 | 2026-12-07 14:03 | check_run | cloudflare | skipped | #2623（47753554074） | 0分01秒 |
 | 2026-12-07 13:48 | check_run | cloudflare | skipped | #2622（47751778652） | 0分01秒 |
 | 2026-12-07 13:36 | check_run | cloudflare | skipped | #2621（47750465280） | 0分09秒 |
-| 2026-12-07 13:36 | check_run | cloudflare | skipped | #2620（47750440994） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -227,8 +227,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 14:23 | workflow_dispatch | work/1207-flt | pending | #1198（47755885216） |  |
-| 2026-12-07 14:23 | workflow_dispatch | work/1207-flt | in_progress | #1197（47755882267） |  |
+| 2026-12-07 14:23 | workflow_dispatch | work/1207-flt | success | #1198（47755885216） | 2分10秒 |
+| 2026-12-07 14:23 | workflow_dispatch | work/1207-flt | success | #1197（47755882267） | 1分36秒 |
 | 2026-12-07 14:23 | workflow_dispatch | work/1207-flt | success | #1196（47755879854） | 0分50秒 |
 | 2026-12-07 13:48 | workflow_dispatch | work/1207-flt-live | success | #1195（47751835386） | 0分48秒 |
 | 2026-12-07 13:47 | workflow_dispatch | work/1207-flt-live | success | #1194（47751676593） | 1分01秒 |
