@@ -113,7 +113,7 @@ CHAT-1207-FLT-01 で共通ナビを新しい形にした3ページ（牌効率 `
 
 ## 報告
 
-- 状態: 判断待ち（マージの可否。プレビューで止まる）
+- 状態: 判断待ち（マージの可否。プレビューで止まる） / 続き: CHAT-1207-FLT-07
 - ブランチ: work/1207-flt
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt/docs/logs/CHAT-1207-FLT-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt
@@ -146,12 +146,12 @@ CHAT-1207-FLT-01 で共通ナビを新しい形にした3ページ（牌効率 `
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7233b9c7）: https://github.com/retroeater/mj-logs/tree/main/guide/7233b9c7
+ガイド文書（この版を写した時点の最新、mj 808b719a）: https://github.com/retroeater/mj-logs/tree/main/guide/808b719a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md

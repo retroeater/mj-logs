@@ -120,30 +120,26 @@ c73e5679a の確かめ: テスト `Ran 2699 tests … OK`。ブラウザ（暗�
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1207-FLT-04
+- 状態: 完了
 - ブランチ: work/1207-flt
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt/docs/logs/CHAT-1207-FLT-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt
 - 確認用URL: プレビューあり（URL は最終報告）。確認したページは牌効率・成績・成績詳細。見えるはずの印: 成績のページの上が白地の帯（左に「R」、右に AI 検索のアイコンと ≡）で、≡ のメニューの「良栄」のまとまりの「成績」が太字の紺
 - マージ: 未（平野さんの判断待ち。見た目の変更なので、プレビューを見てから決める）
 - issue: #719（起票）
-- 判断が必要なこと:
-  - マージするか（プレビューを見て）
-  - 暗い配色のとき: 3ページは本文が暗い配色に応じず白地のままなので、帯・≡ のシート・質問欄も明るい配色の値（白地）にした。辞書などのように暗い帯にする案もある（本文が白地のままなので、帯だけ黒くなる）
-  - 牌効率の帯の中身は、本文の列（400px）にそろえず画面の端から左 16px・右 4px（本文は左右 32px）。前提の案どおり
-  - work/1205-top も docs/notes/design.md「共通ナビ（新しい形）」の同じ表の行（1行）を直しているので、後からマージする側で衝突する（navbar.js は別の箇所で衝突しない見込み）。両方の変更は両立する
+- 判断が必要なこと: なし（回答: 暗い配色の帯は案 B〈CHAT-1207-FLT-04〉、マージは CHAT-1207-FLT-07）
 - 未確認の項目: 実機・ブラウザでのプレビューの見え方（平野さんがプレビューを見て確かめる。セッションからはローカルの headless Chromium と、プレビューのファイルの一致まで）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a537713d）: https://github.com/retroeater/mj-logs/tree/main/guide/a537713d
+ガイド文書（この版を写した時点の最新、mj 808b719a）: https://github.com/retroeater/mj-logs/tree/main/guide/808b719a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
