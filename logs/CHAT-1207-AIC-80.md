@@ -157,7 +157,7 @@
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1207-AIC-81
+- 状態: 判断待ち / 続き: CHAT-1207-AIC-81（AIC-81 の直しと一緒にマージする予定だったが、cloudflare への push が通らず未マージ。AIC-81 のログ）
 - ブランチ: work/1207-aic-suggest
 - ログ: https://github.com/retroeater/mj/blob/work/1207-aic-suggest/docs/logs/CHAT-1207-AIC-80.md
 - 比較URL: https://github.com/retroeater/mj/compare/7233b9c78c...work/1207-aic-suggest
