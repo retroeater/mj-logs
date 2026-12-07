@@ -96,16 +96,26 @@ CHAT-1207-FLT-02・FLT-03 の報告の「既存の漏れ」を直す。`generate
 
 docs/decisions/automation.md に足した
 
+### マージと本番
+
+- マージの直前: 実行中・待ちの Actions は無し（18:24 JST）。スプレッドシートを読み書きする定期の実行（workers/scheduler の 02:00〜04:00 JST）の時刻でもない。0cb8446ee の check-runs は check・Workers Builds: mj とも success
+- `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1207-flt-regen:cloudflare`（8514ca78c..343685b18）。cloudflare との差は `docs/decisions/automation.md`・ログ・`scripts/regenerate.py`・`scripts/tests/test_regenerate.py` だけ
+- 343685b18 の check-runs: Workers Builds: mj success。自動の作り直し（regenerate-page.yml）は起動しなかった（`scripts/regenerate.py` は起動の対象のパスに入らない）ので、シートを読む実行も差分も無い
+
+### issue
+
+- #722 に本番の SHA（343685b18）・確かめた結果・残しておくこと（間接の依存と ask_data 系の未登録）と `Chat-Ref: CHAT-1207-FLT-12` をコメントし、閉じた（completed）。「状況:」ラベルは無かった。`gh issue close` はこの環境では使えない（gh の porcelain は拒否される）ので、同じ操作の REST（`PATCH /repos/retroeater/mj/issues/722`、`state=closed`）で閉じた
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（SHARED_GENERATORS の title_pages・live_pages に saikyo_pages を足して cloudflare へマージ、本番の Workers Builds: mj success。#722 を起票して閉じた）
 - ブランチ: work/1207-flt-regen
-- ログ: https://github.com/retroeater/mj/blob/work/1207-flt-regen/docs/logs/CHAT-1207-FLT-12.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt-regen
-- 確認用URL: なし
-- マージ: 未
-- issue: 未定
-- 判断が必要なこと: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-FLT-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/8514ca78c...343685b18
+- 確認用URL: なし（生成物が変わらない変更のため、プレビューは見ない決定）
+- マージ: 済（343685b18）
+- issue: #722（起票、closed、completed）
+- 判断が必要なこと: `pages_for_changes()` は SHARED_GENERATORS を1段しかたどらず、title/・live/ の間接の依存（houou_pages など）や ask_data・ask_data_schedule の読む元は未登録のまま（レビューの報告。#722 のコメントに残した）。間接の依存まで並べるか（top_page はそうしている）の方針を決めるかどうか
 - 未確認の項目: なし
 - エラー: なし
 
