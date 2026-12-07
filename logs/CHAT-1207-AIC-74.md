@@ -142,7 +142,33 @@ AIC-73 の再現のスクリプト（1回目は各大会 player {name}、2回目
 
 マージの条件: テスト 271件 pass／例の問いは決定の形（「内藤」「野村」「岩崎」「朝比奈」は1つの候補、「飯田」は飯田正人だけ）／フルネーム・名字だけで1人に決まる問いは変わらない／決定に無い答えの形は選んでいない（大会名で1つの大会に絞った問いは今までの形のまま）。すべて満たすのでマージする。
 
+### マージと本番の確かめ
+
+- マージの前に、告知動画の着手をもう一度確かめた: cloudflare に入った CHAT-1207-PRP-120・121 も「告知動画の作成には、まだ着手しない」の続き（画面の調整）。`workers/ask/` を変える未マージの `work/` ブランチは無い
+- cloudflare の取り込み（PRP-120・121 の分、衝突なし。c104b62f67）の後に `node --test 'workers/ask/test/*.test.mjs'`: 271件 pass
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真 → `git push origin work/1207-aic:cloudflare`（bc4a63a7b3..c104b62f67、2026-12-07 02:30 UTC）
+- `Workers Builds: mj-ask`: success（2026-12-07 02:31:43 UTC、https://github.com/retroeater/mj/runs/146356744609）
+- `GET /api/ask/status`: `{"status":"open","remaining":10,"max":200}`（10問以上なので送った）
+- 本番の2問（トップと同じ `contest: "all"`・context なし。UA に mj-internal）:
+  - 「内藤」:「「内藤」に当たる選手は3人います: 内藤正樹、内藤岳、内藤哲。名前を足して、もう一度聞いてください。」（lead 空、`contests` 空、カード 内藤正樹〈鳳凰戦〉・内藤岳〈最強戦〉、remaining 9）→ 内藤岳を含む候補の答えで合格
+  - 「白鳥翔」:【鳳凰戦】【WRCリーグ】【WRC-Rリーグ】【麻雀最強戦】の4大会（`contests` houou・jwrc・wrcr・saikyo、lead 空、remaining 8）。AIC-73 の再現・前の本番と同じ4大会で合格。【鳳凰戦】は「…直近の第41期はA1リーグで1位、結果は決定戦です。第41期・第42期の鳳凰位です。」
+- revert はしていない
+- #654 に結果と、2回目のレビューで見送った提案2件をコメントした: https://github.com/retroeater/mj/issues/654#issuecomment-7469922146
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1207-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-74.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-aic
+- 確認用URL: なし（Worker はプレビューを持たない。本番の2問を経過に書いた）
+- マージ: 済（cloudflare c104b62f67。`Workers Builds: mj-ask` success。この報告は docs/logs だけの追いの push）
+- issue: #654 に着手中と結果（見送った提案2件を含む）をコメントした
+- 判断が必要なこと:
+  - (b) の決定「5大会の名前を合わせて」を、並べて答える大会が2つ以上のときに、その大会の名前を合わせる形で入れた。問いの大会名で1つの大会に絞った問い（トップで「土田の鳳凰戦の成績」）と大会のページで1つの大会だけで答える問いは、今までどおりその大会で決める（5大会で決めると、その大会に記録の無い人が候補に入り、名字だけで1人に決まる問いが変わるため。マージの条件を優先した）。その1つの大会の経路では、記録の無い人（名前の索引にだけある人）が今までどおり候補に残りうる。こちらも直すなら別の指示で
+  - どれかの大会で完全一致する名前は、今までどおり大会ごとに引く（フルネームの答えを変えないため）。別の大会で部分一致の別の人に当たる混ざりが今のデータで5つの名前に残る（中村慎→中村慎吾・瞳→童瞳・近藤誠→近藤誠一・おかもと・たかし。コードに `簡略化:` で残した）
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
