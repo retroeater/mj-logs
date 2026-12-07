@@ -62,15 +62,77 @@ CHAT-1208-FLT-18 の判断待ちへの回答。docs/notes/branch-operations.md�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。0. のログの「指示」欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: work/1208-flt はリモートにあり、FLT-18 の最後でログと決定を cloudflare へ入れたのでマージ済み（指示文の「未マージの」とは違うが、docs/notes/cloud-sessions.md「作業ブランチの用意」の「マージ済み」の場合として、ローカルの work/1208-flt〈origin/cloudflare の祖先〉を `git merge --ff-only origin/cloudflare` で進めた。すでに同じ）
+- 指示文の issue の state: #722 は closed。この指示は記録だけの指示で、手順2で例外を入れてから #722 に触れた
+- ガイド文に規則を足す指示の「知見 → 選んだ層 → 理由」の表: ある
+- 続きの指示の本数（この指示で足した確かめを当てた）: FLT-19 は FLT-18 の判断待ちへの回答。FLT-18 は FLT-17 の続きではない（「貼る時機」で完了を挙げただけ）ので、2本目。4本目以降ではない
+- 「決定」の欄（同上）: 2行とも平野さんの判断と読める（案 A を選んだ・FLT-18 の3行をそのままにする）
+- 手順1（同じ論点の issue）: FLT-18 の6語に「記録だけ」「issue の state」「決定（平野さん）」を足して `search/issues` で引いた。同じ論点の issue は無い
+- CHAT-1208-FLT-18 のログの `## 報告` の状態の末尾に「 / 続き: CHAT-1208-FLT-19」を足した
+
+### 大きさ（作業ブランチの上、着手時）
+
+| 文書 | bytes | 警告域 / 上限（check-assets.yml） | 触れたか |
+|---|---|---|---|
+| CLAUDE.md | 24,060 | 25,600 / 27,648 | 触れていない |
+| docs/handover.md | 24,078 | 25,600 / 27,648 | 触れていない |
+| docs/notes/chat-side-operations.md | 22,113 | 25,600 / 27,648 | 触れていない |
+| docs/instruction-template.md | 12,214 | 12,288 / 14,336 | 触れていない |
+| docs/notes/branch-operations.md | 32,544 | 上限なし | 足した |
+| docs/notes/handover-archive-2026.md | 147,943 | 上限なし（退避先） | 足した |
+
+### 変えたこと
+
+- 86b504bff: docs/notes/branch-operations.md「指示文の issue の state」に、「閉じたまま」「再び開かない」と書いてあっても止まる一句と、記録だけの指示の例外を足した（先にコミット）
+- 次のコミット: 同じ節の後に「続きの指示の本数（止まらない）」「指示文の「決定」の欄（止まらない）」の2項を足した。事例は docs/notes/handover-archive-2026.md の末尾「続きの指示が6本続いた例（#722、2026-12-07〜08）」へ
+- CLAUDE.md「Chat-Ref」の着手前の確認の5点は変えていない（1・2は止まらない確かめで、細目は branch-operations.md を指す今の形のまま収まる）。docs/notes/chat-routines.md の「3本を超えたとき」の行と chat-side-operations.md の「平野さんの決定」の行は、チャット側の規則のまま残した（同じ趣旨の受け手側の確かめを足しただけで、矛盾しない）
+- docs/decisions/operations.md に振り返り・申送りの節（CHAT-1208-FLT-19。入れた規則は実際の文面を引いた。約束 (bg)〜(bk)、前回の約束の結果、事実として残る点）を足した。01:24 の決定は FLT-18 で docs/decisions/automation.md に足してあるので、重ねなかった
+- #722: まとめのコメント（FLT-12〜17 の変更と cloudflare の SHA、残したもの、末尾に `Chat-Ref: CHAT-1208-FLT-19`）を書き、題を「作り直しの判定（SHARED_GENERATORS・pages_for_changes・RUN_LAST）の漏れを直し、依存を最後までたどり、読む順に並べる」に直した。state（closed）とラベル（なし）は変えていない
+
+### 確かめ
+
+- テスト: `python3 -m unittest discover -s scripts/tests` OK
+- 公開対象の検査: docs/notes を変えた push の先頭（42513ceff）の check-run `check` は success
+- 自己レビュー: ドキュメントだけの変更（コード・生成物・ワークフロー・配信設定を変えない）なので、CLAUDE.md の自己レビューの対象外
+
+### 決定
+
+docs/decisions/operations.md に足した（マージより前のコミット）
+
+### issue
+
+- #722（閉じたまま）にまとめのコメントを書き、題を直した
+
+## 報告
+
+- 状態: 完了（docs の規則の追加と記録を cloudflare へ入れた）
+- ブランチ: work/1208-flt
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-FLT-19.md
+- 比較URL: https://github.com/retroeater/mj/compare/3c37dbe2e...work/1208-flt
+- 確認用URL: なし
+- マージ: 済み（ドキュメントのみの変更）
+- issue: #722（閉じたまま。まとめのコメントと題の直し）
+- 判断が必要なこと:
+  1. 雛形の行の欠け: なし
+  2. 続きの指示の本数: 2本目（CHAT-1208-FLT-18 → FLT-19）。4本目以降ではない
+  3. 「決定」の欄の点検: 平野さんの判断と読めない行は無し
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3c37dbe2）: https://github.com/retroeater/mj-logs/tree/main/guide/3c37dbe2
+ガイド文書（この版を写した時点の最新、mj 981e1306）: https://github.com/retroeater/mj-logs/tree/main/guide/981e1306
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/981e1306/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3c37dbe2.md
