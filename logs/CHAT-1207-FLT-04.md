@@ -52,6 +52,55 @@ CHAT-1207-FLT-01 で共通ナビを新しい形にした3ページ（牌効率 `
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `CHAT-1207-FLT-04` のコミットは無し。`FLT` は FLT-01〜03 の続き（同じセッション）
+- 作業ブランチ: `work/1207-flt` はローカル・リモートとも e1c71c397。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なので、ログの push の後に `git merge --no-edit origin/cloudflare`（衝突なし、15bc2c629）
+- issue #719 は open。着手中のコメントを書いた。他セッションの着手中コメントは無し
+- CHAT-1207-FLT-01 のログの状態を「判断待ち / 続き: CHAT-1207-FLT-04」にした（7256d4364）
+
+### 未マージの work/ ブランチとの重なり
+
+`git branch -r --no-merged origin/cloudflare` のうち、style.css・navbar.js・table.js・3ページの生成スクリプトを変えるもの:
+
+- `work/1207-flt-title`・`work/1207-flt-live`: style.css の別の節（2280・2651・5258〜5420 行目付近の title/・live/ の規則）。`git merge-tree` で本ブランチ（e2eedabf8）と衝突なし
+- `work/1204-prp-nenpyo`: style.css の 5506 行目付近の年表の部品（別の節）。`git merge-tree` の衝突は origin/cloudflare との間でも同じ（pro/ の生成物・generate_pro_pages.py・style.css。本ブランチの変更が原因ではない）
+- `work/1205-top`: navbar.js の `/top/` の2行（本ブランチの分岐とは別の箇所。merge-tree で navbar.js は自動で解ける）。docs/notes/design.md「共通ナビ（新しい形）」の表の行（1行の長い行）は FLT-01 から両方が直しており、後からマージする側で衝突する（FLT-01 の報告と同じ。今回の変更もその行の中。対象のファイルではないので止まらない）
+- table.js・3ページの生成スクリプトを変えるブランチは無し
+
+### 実物で確かめたこと
+
+- FLT-01 の形: 色の変数の規則（明るい配色）のセレクタに `.mj-nav-only-page` があり、暗い配色の規則には無い。質問欄の受付停止の文は暗い配色でも明るい色（#842029）に戻していた
+- 3ページの本文の色: Bootstrap の既定（地 白・字 #212529）、表は `.mj-table` の縞（#ffffff／#f2f2f2）・見出し #f2f2f2・ホバー #d6e9f8（!important）、説明文 `.mj-lead` は #555555 と上の線 #e5e5e5。X のアイコンは `img/twitter.svg`（`fill="currentColor"` を `<img>` で読むので黒）
+- 牌効率の SVG: 棒は `fill="#3366cc"` の属性（desktop・mobile の2枚で60本）、文字（軸の牌姿・数値）は `fill` 無し（黒）
+- 表の中のリンクは X のアイコンだけ（成績詳細 300 件。文字のリンクは本文に無い。ほかの `<a>` はスキップのリンク）
+- `mj-table-page` を持つのは成績・成績詳細だけ。`.mj-bar-chart-*` を持つのは牌効率だけ
+
+### 変更（e2eedabf8）
+
+- `style.css`
+  - 色の変数の暗い配色の規則のセレクタに `.mj-nav-only-page` を足した（帯・シート・質問欄がほかの新しい形のページと同じ暗い配色になる）
+  - FLT-01 の「暗い配色でも質問欄の受付停止の文を明るい配色の色に戻す」規則を消した（共通の `.mj-houou-ask-message.is-closed` の暗い配色 #f1aeb5 になる）
+  - 新しい節「帯だけ新しい形のページの暗い配色」: `@media (prefers-color-scheme: dark)` の中だけに、`body.mj-nav-only-page` の下で 地（`--mj-n-page`）・字（`--mj-n-text`）・リンク（`--bs-link-color` を houou/ 系と同じ #8ab4f8・ホバー #aecbfa）・`color-scheme: dark`・表の奇数行（ページの地）・偶数行と見出し（面）・ホバー（押したとき、!important）・X のアイコン（`filter: invert(1)` で白）・グラフの棒（紺の役）と文字（字）・説明文（灰色の字と行の区切り）
+- 棒の色は **CSS の変数で明暗を切り替える案**にした: SVG の `fill` 属性は CSS より弱いので、暗い配色の @media の中で `fill: var(--mj-n-accent)` を当てる。理由: 生成物と生成スクリプトを変えずに明るい配色をそのまま残せる（属性 #3366cc は明るい配色で使われ続ける）。色を替える案は明るい配色の棒も変わる、`currentColor` 案は生成物の 60 本と生成スクリプトを変えることになる
+- `navbar.js`: `mj-nav-only-page` の説明のコメントだけ直した（動きは変えない）
+- テスト `scripts/tests/test_new_site_column.py`: FLT-01 の「明るい値だけ」の検査を「暗い配色も持ち、本文の置き換えは暗い配色の @media の中だけ」の検査に替えた（規則を囲む @ の規則を読む `enclosing_at_rule` とその検査を足した）。変更前の style.css では `--mj-n-groove` が `["#e9e9ee"]` だけになり落ちる
+- docs: docs/notes/design.md「共通ナビ（新しい形）」の帯だけのページの説明、docs/notes/static-generation.md の型D・型A' の行
+
+### 検証
+
+- テスト: `python3 -m unittest discover -s scripts/tests` 2702 件 OK、`node --test scripts/tests/js/*.test.js` 42 件 pass
+- 再生成（regenerate-page.yml の dry_run、compare_ref=origin/cloudflare、e2eedabf8）: resource_efficiency・rh_results・rh_results_detail の3本とも成功、「compare: 差分なし」（生成スクリプトは変えていない）
+- 明るい配色の3ページ: 変更前（15bc2c629、FLT-01 の形に cloudflare を取り込んだもの）と変更後で、360px・1280px × 先頭・スクロール後・≡ のシートを開いた状態の 18 枚の写真の md5 がすべて一致
+- ほかのページ（辞書・/・404・log/・houou/・ouka/race/・wrcr/race/〈Bootstrap の表〉・pro/・top/・r/・title/・live/・saikyo/2025/・wayhome/・books/・dic/・jwrc/）を明暗 × 360・1280 で比べ、差が出たのは / と r/ だけ。どちらも変更前どうし（同じ版を2回）でも md5 が変わる（読み込みごとに変わる部分がある）ので、変更による差ではない。今回の CSS の規則はすべて `.mj-nav-only-page` を含むセレクタ
+- 辞書の 360px: 明るい・暗い配色とも変更前と変更後の全画面の写真が同じ（dictionary-360-*-before/after.png）
+- 表の見出しの固定: 成績・成績詳細を明暗 × 360・1280 でスクロールし、帯の下の端と見出しの上の端がどちらも 48px（重なり・すき間なし）
+- 写真: `docs/logs/CHAT-1207-FLT-04/` に3ページ × 360・1280 × 明暗、成績・成績詳細のスクロール後、暗い配色の ≡ のシート（sheet-results-360-dark.png）と質問欄（ask-results-360-dark.png）
+- コントラスト比（WCAG 2.x の相対輝度の式で計算）: 下の報告の表。表の文字・説明文・リンク・棒すべて基準（表の文字 7:1、棒は文字でない部品の 3:1）を満たす
+- プレビュー: Workers Builds 成功（e2eedabf8）
+
 ## 報告
 
 - 状態: 対応中
@@ -68,12 +117,12 @@ CHAT-1207-FLT-01 で共通ナビを新しい形にした3ページ（牌効率 `
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a537713d）: https://github.com/retroeater/mj-logs/tree/main/guide/a537713d
+ガイド文書（この版を写した時点の最新、mj 7233b9c7）: https://github.com/retroeater/mj-logs/tree/main/guide/7233b9c7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
