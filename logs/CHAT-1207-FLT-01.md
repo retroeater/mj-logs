@@ -120,7 +120,7 @@ c73e5679a の確かめ: テスト `Ran 2699 tests … OK`。ブラウザ（暗�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1207-FLT-04
 - ブランチ: work/1207-flt
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt/docs/logs/CHAT-1207-FLT-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt
@@ -138,12 +138,12 @@ c73e5679a の確かめ: テスト `Ran 2699 tests … OK`。ブラウザ（暗�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj df5c79d9）: https://github.com/retroeater/mj-logs/tree/main/guide/df5c79d9
+ガイド文書（この版を写した時点の最新、mj a537713d）: https://github.com/retroeater/mj-logs/tree/main/guide/a537713d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
