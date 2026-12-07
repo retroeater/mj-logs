@@ -67,15 +67,94 @@ AIC のチャット（2026-12-07 14:14〜19:20、CHAT-1207-AIC-80〜85 と AIC-7
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は、指示文の最後の行と一致した。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無い。
+- 同じ Chat-Ref のコミットとログは無い。
+- 「知見 → 選んだ層 → 理由」の表は、指示文の前提にある。
+- #693 は open。
+  - この指示では、#693 に決定のコメントを1件書くだけで、issue の作業には着手しない。
+  - 着手中のコメントは書かず、決定のコメント1件だけにした（指示文の「1件コメントする」に合わせた）。
+- 作業ブランチ: work/1207-aic は origin/cloudflare と同じ c1128f4be0（マージ済み）で、そのまま使った。
+
+### 1. 読んだもの・前提の突き合わせ
+
+- 同じ論点の issue を、open・closed とも検索した（「check-assets マージ」「告知の期間」「容量 見積もり 指示」「マージ 前 検査 結果」）。
+  - 近いのは #170（本番反映にゲートを設けるか検討する、open）。これは cloudflare への push を検査で止める仕組みの検討で、Q1（マージの前に結果を見る手順）とは別。指示文の表もこれを前提にしている。
+  - 同じ論点の open の issue は無い。
+- check-assets.yml の実物:
+  - ワークフローの名前は「公開対象の検査」、job（check-run）の名前は `check`。
+  - 走る条件は `push` の `branches: work/**`。paths は `**`、`!docs/**`、`docs/handover.md`、`docs/notes/chat-side-operations.md`、`docs/instruction-template.md`、`docs/notes/**`。
+  - cloudflare への push と、docs/ だけ（docs/notes・handover・instruction-template を除く）の push では走らない。
+  - check-run は、push の先頭のコミットに付く。
+- 追記先の今の内容:
+  - branch-operations.md「マージするとき」: マージの前に検査の結果を見る記述は無い（祖先の確かめと追いの push の手順だけ）。
+  - page-announcement.md「進め方」: 期間の決まり・Code の側の守り方はあるが、チャット側が期間の始まりで自分の指示を確かめる記述は無い。
+  - chat-routines.md「指示の種類ごとの確かめ」: 容量の見積もり・「マージ:」の行の範囲の記述は無い。
+  - 矛盾する記述は無い。
+- 上限: check-assets.yml が測るのは CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md だけ。追記先の3文書に上限は無い（前提の「要確認」を確かめた）。
+- 未マージの work/ ブランチ（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1207-flt-deps）は、どれも追記先の4文書を変えていない。
+- 約束の記号: operations.md で使われているのは (a)〜(z) と (aa)〜(bc)。次の (bd)・(be)・(bf) を振った。
+
+### 2. 入れた規則（2e254c3a38）と #693
+
+- Q1（docs/notes/branch-operations.md「マージするとき」、マージの手順の項の次）:
+  > **cloudflare へ push する前に、検査の結果を見る。** 「公開対象の検査」（`check-assets.yml`、check-run の名前は `check`）は、`work/**` への push のうち、`docs/` の外、`docs/notes/**`、`docs/handover.md`、`docs/instruction-template.md` を変えた push で走る。
+  > check-run は、走った push の先頭のコミットに付く。マージする差にこれらのパスがあれば、それを変えた最後の push の先頭のコミットで結果を見る。
+  > - 失敗していればマージしない。
+  > - 実行中なら、終わるまで待つ（待機の上限は CLAUDE.md のとおり）。
+  > - 走っていない（差が `docs/logs`・`docs/decisions` だけ）ときは、`python3 -m unittest discover -s scripts/tests` を手元で流して、通ることを確かめる。
+  > - cloudflare への push を検査の結果で止める仕組みは無い（#170）。
+  - 前提の案は「作業ブランチの先頭のコミット」としていた。check-run は走った push の先頭のコミットにしか付かず、ログだけの push の後の先頭には付かない。そのため「それを変えた最後の push の先頭のコミット」にした（実物に合わせた）。
+- Q2（docs/notes/page-announcement.md「進め方」、Code の側の守り方の次）:
+  > チャット側の確かめ（期間が始まる前に出した指示には「マージ:」の行の承認が無いため）: 告知の期間が始まると知らせた・知らされた時点で、自分の未マージ・実行中の指示を確かめる。告知で挙げるページと、そのページが読む共有のファイル（`assets/` の JS・CSS など）を変えるかを、実物（生成のスクリプトやページの読み込みの行）で見る。変えるなら、期間中にマージしてよいかを平野さんに単独で聞く
+- Q3（docs/notes/chat-routines.md「指示の種類ごとの確かめ」、シートの指示の行の次）:
+  > - 上限のある文書（`check-assets.yml` が大きさを測る文書）を変える指示: 今の bytes と増減を、mj-logs の写しで見積もってから前提に書く。「減る見込み」を測らずに書かない（見積もりが外れると、受け手は警告域に近いまま入れることになる）
+  > - 「マージ:」の行に、変わるファイルの範囲を書くとき:
+  >   - docs/notes/ に新しい文書を作る指示は、範囲に `docs/handover.md` を入れる（関連文書の表に1行足す決まりがあり、テストが確かめる）
+  >   - 決定を含む指示は、範囲に `docs/decisions` を入れる（受け手は完了時に決定を足す）
+  >   - 入れないと、受け手は CLAUDE.md の規則を優先して範囲の外を書き、報告することになる
+- 大きさ（前 → 後、bytes。どれも上限なし）: branch-operations.md 31,614 → 32,544、page-announcement.md 17,295 → 17,860、chat-routines.md 34,635 → 35,455。
+- #693 に決定（2つ目）を1件コメントした: https://github.com/retroeater/mj/issues/693#issuecomment-7478923764 （本文・状態・ラベルは変えていない）
+
+### 3. 振り返り・申送りの節
+
+- docs/decisions/operations.md の末尾に「## 2026-12-07（CHAT-1207-AIC-86）」を足した。
+- 中身:
+  - 冒頭: 本番に入ったもの
+  - 決定3つ: 記録の無かった #693 と AIC-83 の告知の期間の承認を含む
+  - 知見の表
+  - 入れた規則の実際の文面
+  - 約束 (bd)・(be)・(bf)
+  - 前回の約束の結果
+- テスト全体（`python3 -m unittest discover -s scripts/tests`）: OK（2e254c3a38 の後）。
+- この指示では、ガイド文もログも Write・Edit で書いた（シェルの heredoc はコミットメッセージだけ）。
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1207-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-86.md
+- 比較URL: https://github.com/retroeater/mj/compare/c1128f4be0...work/1207-aic
+- 確認用URL: なし（ドキュメントとログだけ）
+- マージ: （マージの後に書く）
+- issue: #693 に決定の記録を1件コメントした（本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c1128f4b）: https://github.com/retroeater/mj-logs/tree/main/guide/c1128f4b
+ガイド文書（この版を写した時点の最新、mj 1aa47712）: https://github.com/retroeater/mj-logs/tree/main/guide/1aa47712
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md

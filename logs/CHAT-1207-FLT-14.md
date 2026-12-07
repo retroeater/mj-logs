@@ -120,6 +120,22 @@ CHAT-1207-FLT-13 の判断待ちへの回答。`ask_data`・`ask_data_schedule` 
 - 15 ページより多い実行がすでに動いている: `regenerate.py all`（30 ページから凍結の books_pages を除いた 29 ページ）を `.github/workflows/fetch-youtube.yml:103`（`target_page: all`）が呼ぶ。今回の変更で1回の実行のページ数がそれを超えることは無い
 - 以上から、並走せず、15 ページの作り直しで #662 の上限に当たる恐れは今の `all` より小さいと判断した
 
+### 自己レビュー（新しい文脈のサブエージェント、1回目。FLT-13 の d9c726b76 を含む差分全体）
+
+要修正の指摘なし。全 30 ページの `scripts/generate_<p>.py`・`<p>.js`・`scripts/lib/` の1ファイルずつの変更で新旧を比べて減ったページ 0 件、表の全行が import と一致、追加・書き換えたテスト6件が変える前のコードで失敗またはエラー、`discover` 2743 件 OK、を確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| `generate_ask_data.py` は title_pages の生成物 `title/search.json`（29・241 行目）を読むが、`run_order()` では ask_data*（RUN_LAST に無い）が title_pages より先に動く。今も `all`・`lib/` の変更で起きているずれで、今回 houou・live・pro・saikyo・books の変更でも ask_data と title_pages が一緒に選ばれるようになり、ずれる場面が `--changed` に広がる。影響は1回の遅れ（次の生成で追いつく）（提案） | 見送り（241 行目の読み込みと `RUN_LAST = ("pro_pages", "ask_data_schedule", "top_page")` を確かめた。今からある順のずれで、直すと RUN_LAST〈実行の順〉を変えることになり指示の範囲の外。#722 にコメントし、判断が必要なことに書いた） |
+| 全生成スクリプトで選ぶページが減らないことを見るテストは無い（整理した2行だけ）（提案） | 見送り（FLT-13 と同じ理由。前後の表はこのログで全件比べた） |
+| `generate_ask_data_schedule.py`・`generate_pro_pages.py` は生成スクリプトでない `sync_live_calendar`・`sync_dojo_calendar`・`check_asset_limits` も import し、それらの変更では読む側のページが選ばれない（範囲外の提案。sync_live_calendar の件は generate_pro_pages.py に既に `簡略化:` がある） | 見送り（表は generate_* だけが対象で、範囲の外） |
+
+レビューの後にコード・テストは直していない
+
+### 決定
+
+docs/decisions/automation.md に足した
+
 ## 報告
 
 - 状態: 対応中
@@ -136,12 +152,12 @@ CHAT-1207-FLT-13 の判断待ちへの回答。`ask_data`・`ask_data_schedule` 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c1128f4b）: https://github.com/retroeater/mj-logs/tree/main/guide/c1128f4b
+ガイド文書（この版を写した時点の最新、mj 1aa47712）: https://github.com/retroeater/mj-logs/tree/main/guide/1aa47712
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c1128f4b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
