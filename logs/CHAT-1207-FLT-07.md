@@ -51,28 +51,58 @@ CHAT-1207-FLT-01（3ページの共通ナビを新しい形に）と CHAT-1207-F
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `CHAT-1207-FLT-07` のコミットは無し
+- 作業ブランチ: `work/1207-flt` はリモートに有り（7eb348312）。ログの push の後に `origin/cloudflare` を取り込んだ（衝突なし。work/1205-top はまだ未マージで、design.md の行も衝突しなかった）
+- issue #719 は open。他セッションの着手中コメントは無し。着手中のコメントを書いた
+- CHAT-1207-FLT-04 のログの状態に「/ 続き: CHAT-1207-FLT-07」を足し、CHAT-1207-FLT-01 のログの状態を「完了」、判断が必要なことを「なし（回答: …）」にした
+
+### 確かめ
+
+- テスト（取り込みの後）: `python3 -m unittest discover -s scripts/tests` OK、`node --test scripts/tests/js/*.test.js` 52 件 pass
+- origin/cloudflare との差（ログを除く）: navbar.js・style.css・scripts/tests（test_new_site_column.py・test_top_page.py）・docs（decisions/design-renewal.md・notes/design.md・notes/static-generation.md）だけ。3ページの HTML は変えていない（帯は navbar.js、色は style.css が出す）。table.js は変えていない
+- 作り直し（regenerate-page.yml の dry_run、3ページ、compare_ref=origin/cloudflare、b8cefea0a）: 成功、「compare: 差分なし」
+- 辞書（resource_dictionary.html）の 360px: 明るい・暗い配色とも、origin/cloudflare の版と変更後の全画面の写真の md5 が同じ（`docs/logs/CHAT-1207-FLT-07/dictionary-360-*-before/after.png`）
+- 未マージの work/ ブランチ（navbar.js・style.css・table.js）: work/1205-top（navbar.js の `/top/` の行）・work/1207-aic-suggest・work/1207-flt-title（style.css の別の節）は `git merge-tree` で衝突なし。work/1204-prp-nenpyo の style.css の衝突は origin/cloudflare との間でも同じ（そのブランチの年表の節）で、本ブランチの変更によらない
+- 自己レビュー: 新しい変更は無い（取り込みだけ）。コードは CHAT-1207-FLT-04 の自己レビュー（2回）で見たもの
+- マージ前のシートを読み書きする実行: in_progress・queued の Actions の実行は0件、起動の表（workers/scheduler/schedule.json）に 15:00〜16:59 JST の行は無し（確かめた時刻 16:10 JST）。ほかのセッションの手元でのシートの読み書きはここからは確かめられない
+- 取り込み後の作業ブランチの check・Workers Builds: mj は success（b8cefea0a）
+
+### マージ
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1207-flt:cloudflare`（3807b01f5..b8cefea0a）
+- 本番: Workers Builds: mj success、マージで動いた regenerate も success で追加のコミットなし
+- 本番の確かめ（headless Chromium、UA に mj-internal、360px）: 3ページとも帯（`.mj-nav-band`）にロゴ「R」・AI 検索・≡ があり、明るい配色で帯・本文とも白、暗い配色で帯 rgb(28,28,30)・本文 rgb(0,0,0)
+- #719 に本番の SHA をコメントした
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（cloudflare へマージ済み、b8cefea0a）
 - ブランチ: work/1207-flt
-- ログ: https://github.com/retroeater/mj/blob/work/1207-flt/docs/logs/CHAT-1207-FLT-07.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt
-- 確認用URL: なし
-- マージ: 未
-- issue: #719
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-FLT-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/3807b01f5...b8cefea0a
+- 確認用URL: https://ryoei.pro/rh_results.html（ほかに /resource_efficiency.html・/rh_results_detail.html）
+- マージ: 済（b8cefea0a。FLT-01 と FLT-04 の変更）
+- issue: #719（open。本番の SHA をコメントした。閉じるかは平野さんの確認の後）
+- 判断が必要なこと:
+  - #719 を閉じるか（本番の3ページの確認の後）
+  - docs/notes/design.md「共通ナビ（新しい形）」の行は work/1205-top も直しており、そちらを後からマージするときに衝突する（両方の変更は両立する）
+- 未確認の項目: 実機のブラウザでの本番の見え方（headless Chromium で本番の HTML と計算後の色を見ただけ）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 808b719a）: https://github.com/retroeater/mj-logs/tree/main/guide/808b719a
+ガイド文書（この版を写した時点の最新、mj 9c1a0110）: https://github.com/retroeater/mj-logs/tree/main/guide/9c1a0110
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md

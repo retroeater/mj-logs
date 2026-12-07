@@ -59,17 +59,40 @@ CHAT-1207-AIC-80 で作ったナビの AI 検索の候補（#707）に2つの直
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 「指示」欄の末尾は、指示文の最後の行と一致した。
+- 同じ Chat-Ref のコミットは無い。#707 は open で、ほかのセッションの着手中のコメントは無い（コメントは AIC-80 の2件だけ）。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無い。
+- work/1207-aic-suggest はリモートにあり、ローカルと同じ 3a758b78ce だった。cloudflare（3807b01f5d）を merge で取り込み、衝突は無かった。
+- 0章ゲート: 未マージの work/ ブランチは8本。そのうち `assets/nav.js`・`assets/top_ask.js`・`assets/search_match.js` を変えているのはこのブランチだけ。ほかの7本（work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1207-flt・1207-flt-title）は3つのファイルを変えていない。
+
+### 直したもの（手順1、80ac196794）
+
+- 遅れ: `top_ask.js` の `bindSuggest()` の最後で、欄にフォーカスがあり語が入っていれば1回描く（純関数 `drawOnStart()`）。前提の案のとおり。
+  - 開き直したときは `bindSuggest()` が動かないので、「前の語では出さない」とはぶつからない。
+  - 索引（`pro/search.json`）を読み終える前に打った分は、AIC-80 から input のときの `ensure().then(render)` が読み終えた時点で描いている。
+- 右端: ナビの欄の候補の行から `mj-houou-suggest-meta` を外した。使わなくなった索引の列（`SEARCH_LEAGUE`・`league`）も消した。houou/ の `league.js` は変えていない。
+- テスト（`scripts/tests/test_top_page.py`）: 2件足し、1件を直した。
+  - 足した1件目: `drawOnStart()` の5通りと、描くのが listener を付けた後であること。
+  - 足した2件目: 行に `mj-houou-suggest-meta` が無いこと、`league.js` の右端は残っていること。
+  - 直した1件: 索引の行に `league` が無いこと。
+  - 3件とも直す前の `top_ask.js` では落ち、直した後は通る。
+  - `python3 -m unittest discover -s scripts/tests` は 2,716 件 OK（`test_ask_cards`・`test_ask_panel_is_as_wide_as_the_body_panel` を含む）。
+- 文書: `docs/notes/ask-worker.md` の候補の段落を直した。直したのは行の中身（リーグを出さない）と、読み終える前に打った分を描くこと。AIC-80 の決定の記録（operations.md）にリーグの記述は無い。
+- CHAT-1207-AIC-80 のログの状態の末尾に「 / 続き: CHAT-1207-AIC-81」を足した。
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 808b719a）: https://github.com/retroeater/mj-logs/tree/main/guide/808b719a
+ガイド文書（この版を写した時点の最新、mj 9c1a0110）: https://github.com/retroeater/mj-logs/tree/main/guide/9c1a0110
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
