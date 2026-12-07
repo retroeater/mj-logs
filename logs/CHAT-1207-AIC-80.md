@@ -1,0 +1,77 @@
+# CHAT-1207-AIC-80
+
+- 着手日時: 2026-12-07
+- 対象issue: #707
+- ブランチ: work/1207-aic-suggest
+- 着手時HEAD: 7233b9c78c
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：#707 ナビの AI 検索の欄で、入力中に選手名の候補を出す（プレビューで止まる） Chat-Ref: CHAT-1207-AIC-80 マージ: 判断待ちで止まる（チャット側と平野さんがプレビューを見てから、マージの可否を別に聞く） 貼る時機: いつでも（CHAT-1207-AIC-79 は判断待ちで、変更は docs/logs と docs/decisions だけが cloudflare に入っている。この指示は別の作業ブランチを使う） 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1207-aic-suggest の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。work/1207-aic-suggest を使う（同じチャットの CHAT-1207-AIC-79 が work/1207-aic で判断待ちのため、ブランチを分ける）。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない） 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+#707 のとおり、ナビの AI 検索の欄（帯のすぐ下に開く横断の質問欄）で、入力中に連盟プロの選手名の候補を出す。候補を選べばその選手の pro/ の個別ページへ移り、選ばずに送れば今のとおり AI に聞く。プレビューで止め、マージは平野さんの判断の後。
+決定（平野さん）
+
+* 2026-12-03（#707 の本文の「決定」。CHAT-1203-AIC-61）: ナビの AI 検索の欄で、入力中に選手名の候補を出す。候補の行き先は pro/ の個別ページ。候補の出どころは `pro/search.json`（Worker のデータは増やさない）。AI 検索が上限・停止で使えないときに限らず、常に出す。候補を選べばその選手のページへ移り、選ばずに送れば今のとおり AI に聞く
+* 2026-12-07: 今から着手する（pro/ は 2026-12-05 に公開済み）。プレビューで止め、マージの時期は pro/ の告知動画の撮影に合わせる（マージの可否は別に聞く）
+
+前提（チャット側。平野さんの決定ではない）
+
+* 画面のファイルの受け持ちは TOP 系列（docs/notes/ask-worker.md「運用の学び」）。TOP のチャットからの返事（2026-12-07）: TOP の未マージのブランチと予定の指示に `assets/nav.js`・`assets/top_ask.js` を変えるものは無い。work/1205-top は `navbar.js` を変えるだけ。ほかの古い未マージのブランチ（work/1101-prp-pub、work/1203-aic・bil・bks・lvp・prp・prp-s1・prp-yt）の差分には2つのファイルが出るが、中身は未確認（手順1で確かめる）
+* PRP のチャットからの返事（2026-12-07）: 告知動画の場面9で、ナビの欄に「白鳥翔について知りたい」と打ち、打っている途中に候補が出て、選ばずに送ると AI の答えが出る流れを撮る見込み。マージは撮影の前の見込み（今日 16:00 ごろまでに本番に入ると撮影に間に合う見込み）。マージしたら、SHA と候補の出方（何文字目から出るか・行に何が出るか・送ったときの動き）を PRP へ知らせる
+* 今の作り（cloudflare で読んだ。行番号は 2026-12-07 の時点、要確認）:
+   * `assets/nav.js` の `buildAsk()`（269〜332行目あたり）が欄を組み立てる。入力欄は `input.mj-houou-ask-input`（292行目）、`autocomplete = 'off'`。動きは遅れて読む `assets/top_ask.js`（361行目で script を足す）
+   * `assets/top_ask.js` は `PRO_SEARCH_URL = '/pro/search.json'` を `loadPhotos()`（150〜160行目）で読み、カードの写真に使っている。列の位置は `SEARCH_NAME = 0`・`SEARCH_PHOTO = 7`・`SEARCH_OLDS = 9`（36〜38行目）
+   * `pro/search.json` の行は `scripts/generate_pro_pages.py` の `search_index()`（1376〜1382行目）: [名前, 読み, ローマ字, "", 鳳凰戦の今のリーグ, 所属, 入会期, 写真(80), slug] ＋ 旧名がある人だけ [旧名の配列]。slug の位置は `scripts/lib/pro_search.py` の `SLUG = 8`（13行目）
+   * 照合の規則は `assets/search_match.js`（`globalThis.mjSearch`。normalize・keys・hit・rank）の1か所（2026-12-03 の決定）。pro/ のページは `generate_pro_pages.py` 1224〜1225行目で league.js・pro.js より先に読む。ナビの欄はすべてのページに出るので、search_match.js が読まれていないページがある（要確認）
+   * 候補の一覧の手本: `assets/league.js` の「選手を探す」（combobox。候補の行は写真 32px・名前・右端の短い説明、`MAX_SUGGEST` 件まで、340〜372行目あたり）と、`assets/live.js` の人名の候補（#705。上下キーで選び、選んでいるときだけ Enter で決める。候補が1件でも Enter だけでは選ばない。日本語の変換中〈Safari の keyCode 229〉は今までの欄の動き。393〜510行目あたり）
+   * docs/notes/design.md の選手の部品の行: 候補の一覧は写真 32px・› なし（意図して残す違い）。AI 検索の答えのカードは 40px・`.mj-saikyo-n-avatar`（CHAT-1206-TOP-36・37、`scripts/tests/test_player_parts.py` の `test_ask_cards`）。候補を 32px のクラスで足しても、カードの `initialMark()`・`photoMark()` を 32px に戻さない。欄の幅は本文の面と同じ（`scripts/tests/test_top_page.py` の `test_ask_panel_is_as_wide_as_the_body_panel`）
+* 形の案（決定に無い細部。手本に合わせて仮置きし、報告に書く）:
+   * 照合・並び・何文字目から出すか・件数の上限は league.js の「選手を探す」にそろえる
+   * 候補が0件のときは何も出さない（「該当する選手がいません」の行は出さない。質問の文を打つ欄なので、名前でない語のたびに出ると邪魔になる）
+   * 欄の語の全体で照合する（「白鳥翔について知りたい」まで打つと候補は消え、送ると AI に聞く）
+   * 候補を選ぶ（クリック・タップ、または上下キーで選んで Enter）と `/pro/<slug>/` へ移る。選んでいない Enter・送るボタンは今のとおり AI に聞く
+   * 索引は欄に触れた・打ったときに初めて読む（`loadPhotos()` と同じ fetch を使い回し、二重に読まない）。読めなければ候補を出さない（AI の質問は今のとおり）
+   * 候補の行の写真が無い人は、league.js と同じ頭文字の丸
+
+手順
+
+1. #707 に着手中のコメントを書く（本文・状態・ラベルは変えない）。前提の「今の作り」を実物で確かめ、食い違えば止まる。`git branch -r --no-merged origin/cloudflare` の各ブランチと cloudflare の差に `assets/nav.js`・`assets/top_ask.js`・`assets/search_match.js` があるか、あれば同じ関数を変えているかを見て、表（ブランチ・ファイル・関数・最後のコミットの日付）を `## 経過` に書く。ナビの AI 検索の欄の動きを書いた文書（docs/notes/ の該当の節。`mj_nav_ask`・`top_ask.js` で grep）と、docs/decisions の #707 の記録を探して読む
+2. 前提の決定と形の案のとおりに作る。search_match.js をナビの欄で使えるようにする（読み込みの順・読まれていないページの扱いは実物に合わせて決め、報告に書く）。node のテスト（照合・Enter の分かれ・0件で出さない・行き先の URL）と、既存の `test_ask_cards`・`test_ask_panel_is_as_wide_as_the_body_panel` が通ることを確かめる。1で見つけた文書に動きを足し、決定を docs/decisions に記録する
+3. push し、作業ブランチのプレビューを headless Chrome で確かめる。360px と 1280px で、ナビの AI 検索を開き、(a)「白鳥」(b)「しらとり」(c)「shiratori」(d) 旧名のある選手の旧名 (e)「白鳥翔について知りたい」(f)「あ」の1文字 を打ったときの候補の件数と行の中身、(g) 候補を選んだときの行き先、(h) 上下キーで選んでの Enter と選ばない Enter の分かれ、を `## 経過` に表で書く。AI への質問は送らない（本番の AI 検索は IP ごとに1日10問・全体で200問の枠を使い、今日の告知動画の撮影に残すため。送ったときに AI へ渡ることは、テストと送る処理のコードで確かめる）。PRP へ知らせる「候補の出方」（何文字目から出るか・行に何が出るか・送ったときの動き）を `## 報告` の「判断が必要なこと」の前に3行で書く
+
+止まる条件
+
+* 前提の「今の作り」が実物と食い違い、形の案のどれかが成り立たない
+* 未マージの work/ ブランチが `assets/nav.js`・`assets/top_ask.js`・`assets/search_match.js` の同じ関数を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く）。docs/notes・docs/decisions の衝突は、両方の変更が両立するとき（追記どうし・隣り合う行）は両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突は除く）
+* 同じ論点の着手中のコメントが、ほかのセッションから #707 にある
+* 既存のテスト（`test_ask_cards`・`test_ask_panel_is_as_wide_as_the_body_panel` ほか）が、今回の変更で落ちて直せない
+* 作り終えたら、プレビューの確かめの後に判断待ちで止まる（マージしない）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（仮置きした形はすべて「判断が必要なこと」に書く）
+* マージは冒頭の「マージ:」の行のとおり（マージしない）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1207-AIC-80.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 7233b9c7）: https://github.com/retroeater/mj-logs/tree/main/guide/7233b9c7
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
