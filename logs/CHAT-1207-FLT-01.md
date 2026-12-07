@@ -1,0 +1,78 @@
+# CHAT-1207-FLT-01
+
+- 着手日時: 2026-12-07
+- 対象issue: 未定（手順1で検索・起票）
+- ブランチ: work/1207-flt
+- 着手時HEAD: 9961f55d2
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：牌効率・良栄の成績・成績詳細の3ページの共通ナビを新しい形（白地の帯）にし、プレビューで止まる Chat-Ref: CHAT-1207-FLT-01 マージ: 判断待ちで止まる（見た目の変更なので、平野さんがプレビューを見てから決める） 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1207-flt の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。work/1207-flt を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+「牌効率」（`resource_efficiency.html`）・「良栄 > 成績」（`rh_results.html`）・「良栄 > 成績詳細」（`rh_results_detail.html`）の3ページで、黒地の共通ナビを、辞書（`resource_dictionary.html`、#672）などと同じ新しい形（白地の帯・ロゴ「R」・AI 検索のアイコン・「≡」のメニューのシート）にする。本文は変えない。
+決定（2026-12-07、平野さん）
+
+* 牌効率・良栄 > 成績・良栄 > 成績詳細の3ページは、メニューバー（共通ナビ）だけを新しい形に替える（本文の見た目は変えない）
+
+前提（チャット側。平野さんの決定ではない）
+
+* 新しい形にするページは `navbar.js` の `newNavCurrent` で決まる（`navbar.js` の 70〜104 行目付近。辞書は `location.pathname === '/resource_dictionary.html'` のパスの一致で「リソース」）。同じやり方で、牌効率は「リソース」、成績・成績詳細は「良栄」を入れる案。≡ のシートで今いる項目の印がどう付くか（項目名との一致か）は実物で確かめ、成績・成績詳細の印が「良栄」で付かない・別の項目に付くときは、何に付いたかを報告に書く（止まらない）
+* `NAV_RACE_PAGES`（同じファイル 107 行目付近）に「リソース」が入っているため、牌効率に `mj-nav-race`（帯の中身を 400px の列にそろえる）が付く見込み（要確認）。牌効率の本文は 400px の列ではないので、帯の中身が本文とずれるなら、牌効率では付けない（列を持たないページの「左 16px・右 4px」のまま）案。辞書のページが同じ印に依っているので、辞書の見え方は変えない
+* 成績・成績詳細は `<body class="mj-table-page">` で、ナビを固定し、`table.js` が navbar の高さ（`--navbar-height`・`--content-offset`）を測って表の見出しの固定に使っている（`table.js` の 20〜50 行目付近、`style.css` の `body.mj-table-page nav.navbar` の節）。新しい帯にしても、今の動き（ナビが画面の上に残り、表の見出しがその下で固定される）を保つ案。帯の高さが変わる分は `table.js` の測り直しで合う見込み（要確認）
+* 3ページとも `<body data-search="off">`（検索欄なし）。新しい帯の右の AI 検索のアイコン・≡ は辞書と同じに出す
+* 生成スクリプトで作るページ（`scripts/generate_rh_results.py`・`generate_rh_results_detail.py`・牌効率の生成。docs/notes/static-generation.md）なので、変えるのが `navbar.js`・`style.css` だけで足りるか、生成物の再生成が要るかは実物で確かめる
+* docs/notes/design.md「共通ナビ（新しい形）」の表の「適用範囲」の列と、`navbar.js` のコメントに3ページを足す
+
+手順
+
+1. 関係する issue（「牌効率」「rh_results」「新しいナビ」「#672」で、クローズ済みを含む）を検索し、同じ論点の open issue があれば着手中のコメントを書いてそこで扱う。無ければ起票してから着手する。未マージの work/ ブランチとの重なりを `git branch -r --no-merged origin/cloudflare` で確かめる（work/1205-top が `navbar.js` を変えている見込み、要確認）
+2. 上の前提の形で直す。docs/notes/design.md と `navbar.js` のコメントを直す
+3. 確かめ: テスト。headless Chromium（UA に mj-internal）で3ページを 360px・1280px、明るい・暗い配色で、変更前と変更後の画面写真をログのフォルダに残す（成績・成績詳細は、下へスクロールして表の見出しが帯の下で固定されている写真も）。≡ のシートを開いた写真を1枚。辞書（`resource_dictionary.html`）の見え方が変わっていないことを 360px で確かめる。CLAUDE.md の自己レビュー（docs/notes/self-review.md）を行い、プレビューで止まる
+
+止まる条件
+
+* 3ページ以外のページの見え方・生成物が変わる（共通の `navbar.js`・`style.css` の変更による。辞書・log/ など今の新しい形のページを含む）
+* 成績・成績詳細で、表の見出しの固定が帯と重なる・すき間が空く、または今の固定の動きを保てない（そこまでの形を作業ブランチに残し、画面写真と選択肢を報告に書く）
+* 360px で帯が折り返す・はみ出す
+* テストが通らない（変更と無関係な失敗は、原因を報告に書いて止まらない）
+* （未マージの work/ ブランチとの重なり）未マージの work/ ブランチが `navbar.js`・`style.css`・`table.js` の同じ行・関数・節を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く。対象が複数なら重なる対象だけ外して進め〈外したものと理由を報告に書く〉、全部が重なるときだけ止まる、#277）
+* origin/cloudflare の取り込みで衝突した: `docs/decisions/*.md`・`docs/logs/` の末尾の追記どうしと生成物は docs/notes/branch-operations.md のとおり解く。両方の変更が両立する衝突（追記どうし・隣り合う行）は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり（プレビューで止まる）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1207-FLT-01.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1207-flt
+- ログ: https://github.com/retroeater/mj/blob/work/1207-flt/docs/logs/CHAT-1207-FLT-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt
+- 確認用URL: なし
+- マージ: 未
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj df5c79d9）: https://github.com/retroeater/mj-logs/tree/main/guide/df5c79d9
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
