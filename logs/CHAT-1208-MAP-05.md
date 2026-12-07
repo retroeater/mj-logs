@@ -149,15 +149,51 @@ Chat-Ref: CHAT-1208-MAP-05
 
 - 引用元: 費用は「手順2: 費用の見込みの式」、規約・鍵・CSP・内容・速さは「手順2: 公式の文書の調べ」の各行、カードの数・`TERMS_HTML`・CSP の節は「今の log/ の作り」
 
+### #725 へのコメント・決定・取り込み
+
+- #725 に調べの要点と比較の表をコメントした（推奨は書いていない。各事実にログの節を添えた）: https://github.com/retroeater/mj/issues/725#issuecomment-7499347567
+- docs/decisions/operations.md に `## 2026-12-08（CHAT-1208-MAP-05）` を足した
+- 未マージの work/ ブランチ（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1208-pcr・1208-snb）は docs/decisions/operations.md を変えていない
+- origin/cloudflare（25ade94630、CHAT-1208-GDV-03 の4コミット）を取り込み、docs/decisions/operations.md の末尾の追記どうしが衝突した。両方を残して解いた（GDV-03 の節の後に MAP-05 の節）。解いた後の該当箇所:
+
+```
+## 2026-12-08（CHAT-1208-GDV-03）
+
+- CLAUDE.md「作業ログ」のログ先行 push の項の括弧を、共通手順の順（作業ブランチの用意 → ログの push）に合わせて直す（案A。今のまま残す案B は採らない、#492）
+- マージは条件つきで承認する。…（略）
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-MAP-05）
+
+- 案5＋案6（#725）の採否の判断に進む。最初の指示は調べだけにする（材料と比較の表は #725 にコメントした: https://github.com/retroeater/mj/issues/725#issuecomment-7499347567 ）
+- 作業中の回答: なし
+```
+
+- cloudflare へマージした: `git push origin work/1208-map-uikit:cloudflare`（push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が通った）で `25ade94630..b7cd8ee75d`
+- 取り込んだ後の origin/cloudflare との差は docs/decisions/operations.md（+5行）と docs/logs/CHAT-1208-MAP-05.md だけ。自己レビュー（新しい文脈のサブエージェント）は、コード・生成物・ワークフロー・配信設定を変えていないので行っていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-map-uikit
+- ログ: https://github.com/retroeater/mj/blob/work/1208-map-uikit/docs/logs/CHAT-1208-MAP-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/25ade94630...b7cd8ee75d
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（`25ade94630..b7cd8ee75d`。ドキュメントのみ〈docs/decisions・docs/logs〉の変更。最終ログは docs/logs のみの追いの push で入れる）
+- issue: #725（着手中と、調べの材料・比較の表をコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: #725 の採否（A: 押したときだけ／B1: `?shop=` を開いたら／B2: 結果の全店／C: 見送る）。比較の表は #725 のコメントとログ「手順3: 採る形の案の比較」。前提との食い違い（止まらずに進めたもの）: 案6 の Google のジャンルは部品の中の表示だけで、#665 の代わりになるのは「見るだけ」の用途に限る（前提の書き方どおり）／CSP は Google の例のどちらにも `'unsafe-eval'` が要る（前提は「要るか」を問うていた）／ブラウザ用の鍵はサーバー側と別のプロジェクトに分けるのが Google の推奨（前提は「鍵を分ける見込み」）。いずれも A・B を採るなら CLAUDE.md の「外部ドメインへの依存を増やさない」とぶつかる
+- 未確認の項目: 部品の文言とジャンルが `language=ja` で日本語になるか／部品を作り直したときの数え方と、失敗した読み込みの課金／鍵の API の制限に Places UI Kit を入れる必要があるか・Maps JavaScript API を無効のままで動くか／CSP の最小の組と `'unsafe-eval'` を外せるか／`_headers` で同じヘッダの節が2つ当たるときの扱い／スクリプトの大きさ・要求の数（いずれもブラウザ用の鍵が無いので確かめられない）。読めなかった公式のページ: places-ui-kit/usage-and-billing・places-ui-kit/policies（404）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 25ade946）: https://github.com/retroeater/mj-logs/tree/main/guide/25ade946
+ガイド文書（この版を写した時点の最新、mj 96d6367f）: https://github.com/retroeater/mj-logs/tree/main/guide/96d6367f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/25ade946/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
