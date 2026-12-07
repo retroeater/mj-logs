@@ -120,6 +120,9 @@ docs/decisions/title.md に足した
 - テストのやり直し: `python3 -m unittest discover -s scripts/tests` 2738 件 OK、`node --test scripts/tests/js/*.test.js` 52 件 pass
 - 比較のやり直し: 前を ab11553c6、後を 0e656beb5 にして同じ 40 枚を撮り直した（途中でコンテナが再起動したので、算出スタイルの保存を省いて画素だけで撮り直した）。`png same 40 diff 0`
 - マージ前の確認: 実行中・待ちの Actions の実行は無し（in_progress・queued とも0件、17:25 JST）。スプレッドシートを読み書きする定期の実行（workers/scheduler の 02:00〜04:00 JST）の時刻でもない。198b5b08b の check-runs は check・regenerate・Workers Builds: mj とも success
+- マージの直前の再 fetch で cloudflare がさらに 074bfdbfb（別のセッションの CHAT-1207-AIC-84。docs と docs/logs・docs/decisions だけ）に進んでいた。`git merge origin/cloudflare` は衝突なし（0fac10548）
+  - テスト: Python 2738 件中 1 件失敗（`test_handover_notes_table.NotesTableTest.test_every_note_is_listed`: AIC-84 が足した `docs/notes/sheet-instructions.md` が handover.md 6章の表に無い）。origin/cloudflare（074bfdbfb）の作業ツリーで同じテストを流しても失敗するので、本ブランチの変更と無関係。止まる条件のとおり報告して進めた（直していない）。JS 52 件 pass
+  - 比較: 前を 074bfdbfb、後を 0fac10548 にして 40 枚を撮り直した。`png same 40 diff 0`
 
 ## 報告
 
