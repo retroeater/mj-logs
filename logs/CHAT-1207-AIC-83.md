@@ -145,16 +145,34 @@
 - 任意3: league.js の `createSearch` を使う画面（pro/ のトップ、ouka/・wrcr/・jwrc/ の players）も同じく直る。「## 報告」に書いた。
 - テスト全体: OK。
 
+### レビュー（2回目、新しい文脈のサブエージェント、209b948ebd）
+
+- 要修正: なし。1回目の要修正1・任意2・任意4は、提案どおりに直っていた。
+- 確かめたこと:
+  - 209b948ebd の木を展開して、3本のテストが OK。
+  - 新しい test_title_js.py を直す前の版に当てると、test_arrow_keys が ERROR になった。
+  - 古い表記（「stepActive() に渡す」「±1」「最強戦のトップ」）は、saikyo.js 1行目の既存コメントのほかに残っていない。
+- 任意: 209b948ebd の件名は「docs:」だが、title.js のコメントと test_title_js.py の検査も含む。push 済みなので直さず、ここに書く。
+- プレビューで確かめたのは ea9db49fbd。その後の 209b948ebd で title.js が変わったのはコメントだけなので、確かめ直していない。
+
+### マージの直前の確かめ
+
+- origin/cloudflare（11c950af53）は HEAD の祖先。取り込みは要らない。
+- assets の差分は、3つのファイルで ↑ のときに渡す位置（upFrom）を変えたところと、テスト用の export だけ。ほかの動きは変えていない。
+- テスト全体: 2738 件 OK。
+- 未マージの work/ ブランチ6本（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1207-flt-css）は、どれも league.js・saikyo.js・title.js を変えていない。
+- マージの条件はすべて満たしている。
+
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 11c950af）: https://github.com/retroeater/mj-logs/tree/main/guide/11c950af
+ガイド文書（この版を写した時点の最新、mj 47555f3a）: https://github.com/retroeater/mj-logs/tree/main/guide/47555f3a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
