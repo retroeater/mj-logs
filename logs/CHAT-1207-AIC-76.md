@@ -63,6 +63,54 @@
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致
+- 貼る時機: AIC-75 の成果物は origin/cloudflare に入っている（マージ df5c79d94b、`Workers Builds: mj-ask` success: https://github.com/retroeater/mj/runs/146373081205）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 同じ Chat-Ref のコミットは無い。#654 は open、他セッションの着手中のコメントは無い
+- #654 に着手中のコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7471095452
+
+### 1. 読んだもの・前提の突き合わせ
+
+- 今の流れ: `settle()`（`ask.mjs`）は champions で名前が1人・1位の行が1件のときだけ鳳凰位などの文をプログラムで書く（`titleSentence()`）。1位が0件なら `champions()` の found が false で「答えられません。」。前提どおり
+- pro/ の獲得タイトル: `generate_pro_pages.py` の `titles_panel()` が `title_wins(site.titles, name)` を使う（`title/search.json` の決勝の行のうち順位1、年の新しい順・同じ年は期の並びの順、期の名前は m の1列目）。決勝の無い人は None で面を出さない。前提どおり
+- 前提の例「白鳥翔さんの獲得タイトルは2つです。第42期鳳凰戦、第41期鳳凰戦。」は鳳凰戦だけの数で、実物（個別ページ）は6件（鸞和戦・麻雀グランプリMAX・麻雀マスターズを含む）。前提の「並べ方・値は個別ページと同じ」を正として6件で答える（例は「文面は実物に合わせてよい」の範囲）
+- Worker のデータ: AIC-75 の `workers/ask/data-profile.json`（`ask_profiles()` が書く）に `titles` を足すのが小さい（同じ生成・同じ `title_wins()`。新しいファイル・新しい生成の仕組みを増やさない）
+- 未マージの work/ ブランチ: `work/1204-prp-nenpyo` は `generate_pro_pages.py` の年表（`title_wins()`・`ask_profiles()`・`titles_panel()` は変えていない）、`work/1205-top` は `regenerate.py` の `top_page` の行、`work/1103-ryo5`・`work/1115-rsc-autowrite`・`work/1130-prp-pre` は `workers/ask/`・pro/ の生成に触れない、`work/1207-flt` はログだけ。止まる条件には当たらない
+
+### 2. 実装
+
+- `2e58012072` 生成: `ask_profiles()` の出力に `titles`（`{名前: [期の名前, …]}`。`title/search.json` の全員について `title_wins()` の期の名前、優勝のある人だけ、在籍者でない人も）。テスト `test_titles` を足した（5件）
+- コンテナにはシートの鍵が無いので、作業ブランチで `regenerate-page.yml`（target_page `pro_pages`）を手動実行: run 47744960478 success（https://github.com/retroeater/mj/actions/runs/47744960478）。コミット `14501084da`（変わったのは `workers/ask/data-profile.json` だけ。pro/ の生成物は cloudflare と同じ）。優勝のある人 201名（うち在籍者 119名）
+- `6022e9337b` Worker:
+  - 見分け `asksTitles()`: NFKC の後に「タイトル」（「タイトル戦」「タイトルホルダー」を除く）か「何冠」を含み、大会名（`CONTEST_WORDS`）が無い。大会名のある問い（「白鳥翔の鳳凰戦のタイトルは？」「何回鳳凰位になった？」）は今までの champions の流れ
+  - `settle()` の予定の後・在籍者の名前の確かめの前に `titlesPart()`: 1回目が選手名の型（champions・player）、名前があり、期・入会期（from・to・term・entry）の絞りが無いとき。名前は在籍者・タイトルのデータの表記そのもの → 横断なら `crossName()` → 1つの大会なら `resolveName()`。2人以上・当たらなければ null（今までの流れ。候補の答えは変わらない）。`deps.titles` が無いときも null
+  - 答え `titlesText()`: 「〈名前〉さんの獲得タイトルは〈N〉件です。〈期の名前〉、…。」／「〈名前〉さんの獲得タイトルはありません。」。件数は「件」で数えた（前提の例の「つ」は10を超えると読めない。在籍者の最多は魚谷侑未さんの10件、全体では11件の人がいる）
+  - 応答 `titlesReply()`: 大会の【】を付けない1つの答え（どの大会の1回目も同じ人に決めたとき）。notes・asof は空、出典は「〈名前〉のタイトル戦の決勝」→ `/title/?q=<名前>`（個別ページの「すべての決勝進出」と同じ行き先）、カードは在籍者なら pro/ の個別ページ。記録の型は `all:<大会>:titles`（横断は大会ごとに並べる）。2回目の Claude は呼ばない
+  - `index.mjs` が `deps.titles` に `profile.titles` を渡す
+  - テスト `workers/ask/test/titles.test.mjs`（7件）: データの前提（白鳥翔さんのデータが 2026-12-07 の写しで終わる・こばりしんさんに優勝が無く在籍者）、見分け、文、こばりしん（横断・大会のページ）、白鳥翔（横断・大会のページ・名字だけ「白鳥」）、候補「内藤のタイトル…」と期で絞った問いが titles の有無で同じ、「現鳳凰位は？」「23期生の鳳凰位は？」「白鳥翔の成績は？」「白鳥翔について知りたい」「内藤」が titles の有無で同じ（応答と記録）。白鳥翔さんの答えの全体は写しの値で確かめる（期待値をデータから計算していない）
+  - 修正前のコードで: titles.test.mjs は旧コードに `asksTitles`・`titlesText` が無く読み込みで落ちる。旧コードの「こばりしんのタイトルを取ったのは何回？」（1回目 champions）は「【鳳凰戦】答えられません。」（下の比べ）
+- `b83cfa6e06` docs/notes/ask-worker.md: 「獲得タイトルを聞く問い」の節、直す候補から N3 を外した（直す候補は「なし」）、持ち越しの一覧に AIC-74 の残り2つ（AIC-74 の `## 報告` の文面のまま、5つの名前を含む）
+
+検証:
+
+- `node --test 'workers/ask/test/*.test.mjs'`: pass 287 / fail 0（AIC-75 の後の 280 + 7）
+- `python3 -m unittest discover -s scripts/tests`: OK（`test_pro_ask_profiles.py` 5件を含む）
+- 旧（origin/cloudflare のコード・データ）と新の比べ（同じ作り物の Claude、実データ。scratchpad の same76.mjs）:
+  - 違うキーなし: 「現鳳凰位は？」（champions、context houou／なし）、「23期生の鳳凰位は？」（champions entry 23、context houou／なし）、「白鳥翔の成績は？」、「白鳥翔について知りたい」、「内藤」、「佐々木寿人は何回鳳凰位になりましたか？」、「現タイトルホルダーは？」
+  - 変わったのはタイトルの問いだけ: 「こばりしんのタイトルを取ったのは何回？」 旧（1回目 champions）「【鳳凰戦】答えられません。」／旧（1回目 player）「【鳳凰戦】こばりしんさんは鳳凰戦に27期出場しています。…」→ 新は下の答え。「白鳥翔のタイトルを取ったのは何回？」 旧（1回目 champions）「【鳳凰戦】鳳凰位は2回です。第41期・第42期の鳳凰位です。」→ 新は下の答え
+  - 全在籍者 1,098名: 「〈名前〉の成績は？」は旧と新で同じ 1,098・違う 0。「〈名前〉のタイトルを取ったのは何回？」は 1,098名すべて data-profile.json の titles どおりの文
+- 値の突き合わせ（`workers/ask/data-profile.json` の titles と、pro/ の生成物 `pro/<slug>/index.html` の「獲得タイトル」の面の期の名前〈「すべての決勝進出」を除く〉。scratchpad の compare_titles.py）: 在籍者 1,098名すべて一致（面のある人 298名、優勝のある在籍者 119名、食い違い 0件）。抜き出し:
+  - 白鳥翔（pro/sho.shiratori.23/）: 第42期鳳凰戦、第6期鸞和戦、第41期鳳凰戦、第15期麻雀グランプリMAX、第25期麻雀マスターズ、第24期麻雀マスターズ（6件。ページと同じ並び）
+  - 魚谷侑未（pro/yuumi.uotani.25/、在籍者で最多）: 第18期女流桜花、第2期小島武夫杯帝王戦、麻雀日本シリーズ2023、第39期十段戦、第16期女流桜花、第1期鸞和戦、第44期王位戦、女流プロ麻雀日本シリーズ2018、第7期女流桜花、第6期女流桜花（10件。ページと同じ並び）
+  - 前原雄大さん（11件、全体で最多）は在籍者の名簿に無く個別ページが無いので、突き合わせは魚谷侑未さんにした
+
+ローカルの2つの例の問いの答えの全文（新、1回目 player の作り物。作り物の 2回目は呼ばれない）:
+
+- 「こばりしんのタイトルを取ったのは何回？」: answer「こばりしんさんの獲得タイトルはありません。」、lead なし、notes・asof なし、sources「こばりしんのタイトル戦の決勝」（/title/?q=こばりしん）、contests なし、players こばりしん（/pro/shin.kobari.28/）、記録の型 `all:houou:titles`
+- 「白鳥翔のタイトルを取ったのは何回？」: answer「白鳥翔さんの獲得タイトルは6件です。第42期鳳凰戦、第6期鸞和戦、第41期鳳凰戦、第15期麻雀グランプリMAX、第25期麻雀マスターズ、第24期麻雀マスターズ。」、lead なし、notes・asof なし、sources「白鳥翔のタイトル戦の決勝」（/title/?q=白鳥翔）、contests なし、players 白鳥翔（/pro/sho.shiratori.23/）、記録の型 `all:houou:titles,jwrc:titles,wrcr:titles,saikyo:titles`
+
 ## 報告
 
 <!-- guide-links -->
