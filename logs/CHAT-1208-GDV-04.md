@@ -119,14 +119,22 @@ CHAT-1208-GDV-01 が「範囲の外の食い違い」として報告した、行
 
 - 3948021b7f・b106f6500e とも check・Workers Builds: mj・cleanup は success。check の注記は両方とも1件で、`test_sync_all_logs.py` の入力による「鍵の形（AKIA）…docs/notes/leak.md」（毎回出るもの、今回の差分と無関係）。4文書のサイズの警告なし（4文書は変えていない）
 
+### マージ（2026-12-08）
+
+- 決定の条件: (1) `git diff --no-renames --name-only origin/cloudflare...HEAD` は `.github/workflows/cleanup-logs.yml`・`scripts/cleanup_logs.py`・`docs/decisions/operations.md`・`docs/logs/CHAT-1208-GDV-04.md` だけ（コードの2ファイルの差分は参照を直した3行だけ） (2) `python3 -m unittest discover -s scripts/tests` は 2786 件 OK（7d44fa2480 の上） (3) dry_run の手動実行は2回とも success（上の表） (4) 2回目のレビューで指摘なし → 全部通った
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` は真（cloudflare は着手時から 96d6367f88 のまま。取り込みなし・衝突なし）
+- `git push origin work/1208-gdv-refs:cloudflare`: 96d6367f88..7d44fa2480
+- マージ後の 7d44fa2480 の check-run: Workers Builds: mj は success
+- #492 に完了のコメントを書いた（閉じない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-gdv-refs
-- ログ: https://github.com/retroeater/mj/blob/work/1208-gdv-refs/docs/logs/CHAT-1208-GDV-04.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-refs
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（96d6367f88..7d44fa2480）
 - issue: #492
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -135,12 +143,12 @@ CHAT-1208-GDV-01 が「範囲の外の食い違い」として報告した、行
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 96d6367f）: https://github.com/retroeater/mj-logs/tree/main/guide/96d6367f
+ガイド文書（この版を写した時点の最新、mj e461affb）: https://github.com/retroeater/mj-logs/tree/main/guide/e461affb
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e461affb/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e461affb/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e461affb/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e461affb/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e461affb/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e461affb/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
