@@ -85,17 +85,38 @@
 - 他のページ: pro/（シートの一覧・値まで開く）・saikyo/2025/（年のシート）・live/（シート）・title/houou/・title/houou/41.html・houou/ を、変更前（origin/cloudflare）と全ページの画面写真（写真の画像は隠す）で比べ、360・1280 × 明・暗の全 40 件が一致
 - 告知動画の撮影（`scripts/promo_video/title/capture.mjs`）が見ている `#title_filter`・`.mj-title-result-toggle`・`.mj-title-holder-card` は変えていない（`#title_select` は前から無い）
 
+- 自己レビュー（新しい文脈のサブエージェント1回、対象 `9961f55d2..HEAD` の title.js・generate_title_pages.py・style.css・テスト・title/index.html、観点: 状態と URL・フォーカスとキー・読み込み失敗・検索との関係・aria・CSS の詳細度・規約・テスト）
+
+  | 指摘 | 重さ | 対応 | 証跡 |
+  | --- | --- | --- | --- |
+  | years.json の読み込みに失敗した後、同じ年を選び直しても読み直さない（前のシートでは読み直せた） | should-fix | 直した（ef9bdc17a。エラーの行があれば選び直しで読み直す） | 500 を返してから戻し、同じ年を押す: 修正前 `err:true, cards:0`、修正後 `err:false, cards:22` |
+  | pro/ の生成の部品を借りるのに `SHARED_GENERATORS` に無く、`--changed` で title/ を作り直さない | should-fix | `title_pages` に `pro_pages` を足した（ef9bdc17a）。前からの `saikyo_pages` の分は足していない | テスト全体 OK |
+  | years.json に無い年を選ぶと何も出ない | nit | 直さない（チップと JSON は同じ生成元） | — |
+  | facet 名 `fav`・`year`・`taikai` の直書き | nit | 直さない（判断が必要なことに書く） | — |
+  | 360px で検索欄の例文が「…年で検索」の途中で切れる | nit | 直さない（はみ出し・折り返しは無い。判断が必要なことに書く） | 画面写真 `title-default-360-*-after.png` |
+  | JS が無いと年を選べない（前は `?year=` のリンク） | nit | 直さない（pro/ と同じ） | — |
+  | DOM 側の分岐（0件の文の出し分けなど）に検査が無い | nit | 画面写真の実測で代える | 上の実測 |
+
+  問題なしとされた点: URL の読み書きと不正値・年を替えたときの掛け直しと h1・タブの戻り・読み込み中に戻したとき・★0人・解除のフォーカス・storage と pageshow・Tab の循環と inert・Esc・`/`・aria・CSS の詳細度（pro/ の計算済みスタイルが一致）・360px と暗い配色・★の名前の照合（一致しないのは連盟の外の2名だけ）・capture.mjs の名前・規約。往復は1回で止めた（直した2件は修正前後の実測で確かめた）
+- プレビュー: ef9bdc17a の Workers Builds が success。プレビューの HTML に `#title_picker`・`#title_sheet`、title.js に修正が入っていることを確かめた（ブラウザでの見え方は手元の画面写真まで）
+- 決定を `docs/decisions/title.md` に足した
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1207-flt-title
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt-title/docs/logs/CHAT-1207-FLT-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt-title
-- 確認用URL: なし
-- マージ: 未
-- issue: なし
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: ターミナルへの最終報告に書いた（ef9bdc17a のプレビュー）
+- マージ: 未（指示のとおりプレビューで止まる）
+- issue: #720（着手中のコメントと状況のコメント）
+- 判断が必要なこと:
+  - マージするか（プレビューの入口 `/title/`、`?year=2025`、`?taikai=houou,judan` などで確かめてほしい）
+  - 選んだ形: 題名は大会ページと同じ `page_title_html()`（28px 太字）。検索と絞り込みを同時に使ったときは今の検索の動きのまま（検索中は本来の内容を絞り込みの結果ごと隠し、絞り込みは検索結果に掛けない）
+  - 360px で検索欄の例文「選手名・タイトル戦・期・年で検索」がアイコンの分だけ狭くなり、末尾が切れる（はみ出し・折り返しは無い）。短くするかどうか
+  - 自己レビューの nit（facet 名の定数化・JS が無いときに年を選べない）は直していない
+  - 既存の漏れ: `generate_title_pages.py` は `generate_saikyo_pages` も読むが `SHARED_GENERATORS` に無い（今回は pro_pages の分だけ足した）
+- 未確認の項目: iPhone の Safari などの実機での見え方（手元の headless Chromium の画面写真まで）
 - エラー: なし
 
 <!-- guide-links -->
