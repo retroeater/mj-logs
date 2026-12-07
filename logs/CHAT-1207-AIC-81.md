@@ -1,0 +1,75 @@
+# CHAT-1207-AIC-81
+
+- 着手日時: 2026-12-07
+- 対象issue: #707
+- ブランチ: work/1207-aic-suggest
+- 着手時HEAD: 3a758b78ce
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：#707 の続き（開いてすぐ打ったときの候補の遅れを直す・候補の右端のリーグを外す・マージと本番の確かめ）
+Chat-Ref: CHAT-1207-AIC-81
+マージ: 承認済み（チャットで。条件つき。2026-12-07 に平野さんが単独の問いで「遅れを直してからマージ」を選び、同じ返事で右端のリーグを外すと決めた。下の「マージの条件」をすべて満たしたときだけ。決定に無い形を選ぶ必要が出たら、マージせずに止まる）。本番で外れたら、マージのコミットを revert して cloudflare へ入れ、止まる（手順3）。告知の期間は始まっていない（pro/ の告知動画の指示 CHAT-1207-PRP-122 は未着手。PRP のチャットの知らせ、2026-12-07）
+貼る時機: いつでも（CHAT-1207-AIC-80 は判断待ちで、未マージの work/1207-aic-suggest に載っている）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1207-aic-suggest の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。未マージの work/1207-aic-suggest を続けて使う（CHAT-1207-AIC-80 の候補の実装が載っていて、直してからまとめてマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1207-AIC-80 で作ったナビの AI 検索の候補（#707）に2つの直しを入れ、本番にマージする。今日の pro/ の告知動画の撮影（場面9: ナビの欄に「白鳥翔について知りたい」と打つ）の前に本番へ入れる。
+
+### 決定（2026-12-07、平野さん）
+- CHAT-1207-AIC-80 の報告の「直していないもの」（初めて欄を開いた直後、`top_ask.js` を読み終える前に打ち終えると、次のキーまで候補が出ない）は、直してからマージする（単独の問いへの答え）
+- 候補の行の右端の鳳凰戦の今のリーグは出さない（鳳凰戦以外の画面で質問したときに誤解を招くため）。行は写真・名前（所属・入会期）だけにする
+- AIC-80 で仮置きしたほかの形（1文字目から・先頭一致の後に部分一致・10件・0件で何も出さない・欄の語の全体で照合・選んだときだけ移る・索引は写真と同じ fetch・写真の無い人は頭文字の丸）と、Code が決めたもの（search_match.js を読まないページでの読み込み・上限のときも欄は打てる・Esc の2段・打ったときだけ出す・候補の枠が下を押す・`test_ask_cards` の検査の範囲を狭めたこと）は、AIC-80 の報告のとおりでよい（チャット側と平野さんがプレビューで確かめた。チャット側は Chrome で「白鳥」「白鳥翔について知りたい」「佐々木」と候補を押したときの行き先を見た）
+
+### 前提（チャット側。平野さんの決定ではない）
+- 遅れの直しの案は、AIC-80 の報告のとおり「候補を動かし始めた時点で欄に語があり、欄にフォーカスがあれば1回描く」。ほかの形は変えない
+- 右端のリーグを外すのは、ナビの欄の候補だけ。houou/ の「選手を探す」（`assets/league.js` の `suggestMeta()`）は変えない
+- houou/ の「選手を探す」の ↑ の件（AIC-80 の報告の「範囲外」）は、この指示では直さない
+- マージの後、チャット側が PRP のチャットへ SHA と候補の出方を知らせる。そのため、`## 報告` に AIC-80 と同じ3行（何文字目から・行に何が出るか・送ったときの動き）を、直した後の形で書く
+- 本番の AI への質問は送らない（本番の AI 検索は IP ごとに1日10問・全体で200問の枠を使い、今日の撮影に残すため）
+
+## 手順
+1. CHAT-1207-AIC-80 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1207-AIC-81` を足す。決定の2つを直し、node のテストを足す（遅れ: 索引・`top_ask.js` を読み終える前に語が入っていても、読み終えた時点で候補が出る。右端: 行に `mj-houou-suggest-meta` の要素が無い）。既存のテスト（`test_ask_cards`・`test_ask_panel_is_as_wide_as_the_body_panel` ほか）がすべて通ることを確かめる。AIC-80 で足した文書・決定の記録の中の「右端に鳳凰戦の今のリーグ」の記述を、決定のとおりに直す
+2. push し、作業ブランチのプレビューを headless Chrome で確かめる: (a) ネットワークを遅くするか `top_ask.js` の読み込みを遅らせ、欄を開いてすぐ「白鳥」と打ち終えても、読み終えた時点でキーを足さずに候補が出る (b) 候補の行に右端のリーグが無い（360px と 1280px） (c) houou/ の「選手を探す」の行の右端は今のまま。結果を `## 経過` に表で書く。下の「マージの条件」をすべて満たせば cloudflare へマージする。CLAUDE.md「作業ログ」の決まりどおり、AIC-80 のログの状態は「完了」に直す
+3. マージの後、本番（ryoei.pro。URL に `?v=<マージの SHA>` を付ける）で、手順2 の (a)(b) と、「白鳥」で白鳥翔の1行が出ること、候補を押すと pro/ の個別ページへ移ることを headless Chrome で確かめる。本番に新しい版が出たかは、そのコミットか後のコミットの check-run「Workers Builds: mj」で見る。15分で本番が古いままなら、判断待ちにせず「未確認の項目」に回して完了にする。本番で候補が出ない・行き先が違う・AI 検索の欄の既存の動き（送る・答えのカード）が壊れていたら、マージのコミットを revert して cloudflare へ入れ、止まる
+
+## マージの条件
+- 決定の2つの直しだけが AIC-80 の後に足されている（ほかの形は変えていない）
+- node のテストと既存のテストがすべて通る
+- 手順2 の (a)(b)(c) がすべて期待どおり
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` で確かめる）が `assets/nav.js`・`assets/top_ask.js`・`assets/search_match.js` の同じ関数を変えていない。docs/notes・docs/decisions の衝突は、両方の変更が両立するとき（追記どうし・隣り合う行）は両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突は除く）
+
+## 止まる条件
+- マージの条件のどれかを満たさない（マージせずに止まる）
+- 決定に無い形を選ぶ必要が出た（マージせずに止まる）
+- 本番で外れた（手順3 のとおり revert して止まる）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（マージの SHA と、直した後の候補の出方の3行を書く）
+- マージは冒頭の「マージ:」の行のとおり
+- #707 にマージと本番の確かめの結果をコメントし、閉じる（残りの作業があれば、閉じる前に別の issue に起票する）
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1207-AIC-81.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 808b719a）: https://github.com/retroeater/mj-logs/tree/main/guide/808b719a
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
