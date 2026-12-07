@@ -83,7 +83,7 @@ CHAT-1208-SNB-01（#724）の判断待ちへの回答。2回目のレビュー�
 
 - 検査: `scripts/tests/test_research_candidates.py` に足した（YouTube 400・500、note の題とファン、mahjong の続け書き、X の予約語、空の候補タブでキーが無いとき何も書かないこと、`sns_narrow()` 2件）。
   `python3 -m unittest discover -s scripts/tests` は全件 OK。直す前の `research_candidates.py`（78af9e6fd7 の版）で新しい検査を回すと FAIL 6・ERROR 2
-- 文書: docs/notes/research-candidates.md（種別の表の targets、G の照合の note・麻雀の語・予約語・キー・止める状態・dry-run）、docs/notes/github-actions.md（research-candidates の行の G）。ワークフローは変えていない（targets の説明の「G は名前で」は入力の節なので触らず、文書に書いた）
+- 文書: docs/notes/research-candidates.md（種別の表の targets、G の照合の note・麻雀の語・予約語・キー・止める状態・dry-run）、docs/notes/github-actions.md（research-candidates の行の G）。ワークフローは、このコミットでは変えていない（targets の説明は下のレビュー (5) で 8c55126973 に直した）
 
 ### 作業ブランチの dry-run（run 47869179168、success）
 
@@ -92,6 +92,31 @@ CHAT-1208-SNB-01（#724）の判断待ちへの回答。2回目のレビュー�
 - 対象の一覧 1,724人（区分1 1,061人・区分2 663人。SNB-01 の「区分1 1,060人」は表の1行の読み落としで、1,061人が正しい）。候補タブ 857行・見出し一致
 - 候補タブの行を除いた対象: 1,704人・3,876件（区分2 653人。試しの区分2 の10人が除かれた）→ 区分2に絞って 653人。マージの条件3（663人 ±10人）: 区分2 663人・調べる 653人で満たす
 - 1要求の最大の見込み $0.2050（Haiku 5.5、max_uses 3）
+
+
+### レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（対象 5aa87991ad の差分。観点: 照合規則が決定の形どおりか・区分2の絞り込み・止める状態・書き込みの順・検査）:
+
+| # | 重さ | 指摘 | 対応 |
+|---|---|---|---|
+| 1 | 要修正 | targets の名前が全員調べ済みだと `sns_narrow()` が空の名前を返し、`choose()` が全員を選ぶ（費用の危険） | 直した（5cdb85d45f。名前が1つも残らなければ誰も選ばない） |
+| 2 | 要修正 | 区分と名前を混ぜると区分全体が選ばれ、表示も誤る | 直した（5cdb85d45f。混ぜたら誰も選ばず、その旨を出す） |
+| 3 | 任意 | `AccountCheck` の説明が 403 だけ | 直した（400・403） |
+| 4 | 任意 | 400 を一律キーの誤りとみなす | `簡略化:` に上限と次の一手（理由 error.errors[].reason を読む）を書いた |
+| 5 | 任意 | ワークフローの targets の説明が区分に触れていない | 直した（8c55126973。説明の1行だけ。1115 が変える saikyo の入力とは別の箇所で、試しのマージで説明の行は衝突しない） |
+| 6 | 任意 | note の題に名前を入れたファンのプロフィールが照合済みになる | `簡略化:` に上限（X の表示名と同じ。採用の前に人が見る）を書いた |
+
+- 検査: `SnsNarrowTest` に1件（全員調べ済みの名前・区分と名前の混在で誰も選ばない）。直す前の版で回すと FAIL 2、直した版で全件 OK
+
+2回目（対象 5cdb85d45f の差分。観点: 1回目の直しが正しいか、空の targets・区分だけ・名前が一部残る場合の挙動が変わらないか、検査が直す前に落ちるか）: 指摘なし。
+サブエージェントは全件 OK（2,771件）と、直す前の版で FAIL 2 を確かめた。(5) は2回目が「差分の外」として挙げたもので、その後に直した（往復の上限のため、この1行の変更はレビューに出していない）
+
+### マージの前の確かめ
+
+- `origin/cloudflare` を取り込んだ（254e9d0f92）。衝突なし。取り込んだ後も `python3 -m unittest discover -s scripts/tests` は全件 OK
+- 未マージの work/ ブランチ: 前と同じく `work/1115-rsc-autowrite` と `work/1103-ryo5`。1115 とこちらの試しのマージ（`git merge-tree`）では、`research-candidates.yml` の冒頭のコメントの行と `research_candidates.py` の import の行が衝突する（どちらも SNB-01 の変更。後からマージする 1115 の側で解く）。1115 は `origin/cloudflare` とも run-daily.yml・check_unused_names.py・docs/decisions/automation.md で衝突している
+- 作業ブランチの dry-run（run 47872645712、success、HEAD 254e9d0f92。ワークフローを変えたので、その手動実行も兼ねる）: 対象の一覧 1,723人（前回 1,724人。差は区分1 の側）、区分2 663人、候補タブの行を除いた区分2 653人、候補タブ 857行・見出し一致、1要求の最大の見込み $0.2050
 
 ## 報告
 
@@ -109,12 +134,12 @@ CHAT-1208-SNB-01（#724）の判断待ちへの回答。2回目のレビュー�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3c37dbe2）: https://github.com/retroeater/mj-logs/tree/main/guide/3c37dbe2
+ガイド文書（この版を写した時点の最新、mj dbc0886d）: https://github.com/retroeater/mj-logs/tree/main/guide/dbc0886d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00e55663.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3c37dbe2.md
