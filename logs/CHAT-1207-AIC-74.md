@@ -112,17 +112,31 @@ AIC-73 の再現のスクリプト（1回目は各大会 player {name}、2回目
 - 全件: 記録のある名前のフルネームと、その頭2文字・3文字の4037語。同じ 3411、違う 626。違いの内訳は、最強戦の順位の無い行の文（「で、結果は」→「で」）だけの違いが 329（うちフルネーム 143）、1つの候補の答えになったものが 297（フルネームは0）。新しく候補になった語のうち、前の答えに候補が無かった43語は、どれも前の答えで大会ごとに別の人（2人以上）を答えていたもの（例「三好」: 鳳凰戦 三好裕幸・WRC 三好直幸、「土田」: 鳳凰戦・最強戦 土田浩翔・女流桜花 土田小緒里）。名字だけで1人に決まる問いが候補に変わったものは無い
 - 今週の本番の「藤崎」（12-05）も、前は鳳凰戦・WRC が藤崎智、最強戦が候補だったのが、候補2人（藤崎智・藤崎和彦）になる（(b) と同じ形）
 
+### 差分の自己レビュー 1回目（新しい文脈のサブエージェント、687bbbcf7f までの差分）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `crossName()` が大会ごとに頭の一致で絞った後の候補を合わせるので、絞りが外れ並びも崩れる（「原」で小笠原奈央などが出て、原えりか・原浩明が「ほか4人」に隠れる） | 直した（441120145e）。絞らない候補を合わせ、記録で除いた後に頭の一致の絞り（AIC-41）と `nameCandidates()` と同じ並び（頭の一致 → 在籍中 → 読み）を当てる。「原」は5人（原えりか・原田潤次・原佑典・原浩明・原田正史）。並びが変わり、「内藤」は 内藤正樹・内藤岳・内藤哲、「岩崎」は 岩崎健太・岩崎翔太・岩崎啓悟・岩崎博文 の順になった |
+| 要修正: 問いの大会名で1つの大会に絞っても5大会で決めるので、「土田の鳳凰戦の成績」が候補（土田浩翔・土田小緒里）になる。名字だけで1人に決まる問いが変わる（同じ形の名字が334語） | 直した（441120145e）。合わせるのは並べて答える大会だけにし、1つの大会だけなら使わない（今までどおり）。決定の「5大会」は、大会名の無い問いで5大会を並べる場合の言い方と読んだ（判断が必要なことに書く） |
+| 要修正: データに無い期の問い（「黒沢の第50期」）で、書き直した名前の読み方の文が消える | 直した（441120145e）。`beyond()` に読み方の文を渡す |
+| 提案: not_found の案内の文に書き直した名前が入る（「飯田の鳳凰戦の成績」→「飯田正人」） | 上の2つ目の直しで、1つの大会だけのときは書き直さなくなった。並べる大会が2つ以上なら、名前が1人に決まる人は並べる大会のどれかに記録があり、その大会が答えるので、案内（GUIDED）は答えに出ない |
+| 提案: 候補の応答の形が `memberBody()` と同じ | 直した（441120145e。`memberBody()` を使う） |
+| 提案: `crossName()` の上のコメントが長い | 5行を4行にした（441120145e）。理由・規則・簡略化の行は残した |
+
+- 新しいテスト（cross-name.test.mjs の 6〜8: 「原」の絞り、大会名で1つに絞った「土田」、データに無い期の読み方の文）は、687bbbcf7f のコードで 6・7・8 とも落ち、直した後は通る。直す前の cloudflare のコードでは 7・8 は通る（今までと同じ答えの確かめ）
+- `node --test 'workers/ask/test/*.test.mjs'`: tests 271・pass 271・fail 0
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 967ffa69）: https://github.com/retroeater/mj-logs/tree/main/guide/967ffa69
+ガイド文書（この版を写した時点の最新、mj 74d8a358）: https://github.com/retroeater/mj-logs/tree/main/guide/74d8a358
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
