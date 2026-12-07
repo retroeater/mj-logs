@@ -200,21 +200,14 @@ PRP-55（309a219a7、2026-12-03 15:15 UTC）の後、cloudflare の bot のコ�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1207-AIC-74
 - ブランチ: work/1207-aic
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-73.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-aic
 - 確認用URL: なし（ドキュメントのみ。答えはローカルで再現し、本番の AI 検索には問い合わせていない）
 - マージ: 済（ドキュメントのみ。この報告のコミット）
 - issue: #654 に持ち越し (a) を外したコメントだけを書いた（https://github.com/retroeater/mj/issues/654#issuecomment-7468003172）
-- 判断が必要なこと:
-  - N1-1（最強戦の順位の無い行の「A卓で、」）: 案A（「…A卓で敗退です。」）・案B（「（順位の記録なし）」を書く）・案C（#630 でデータに順位を入れる。A と併用可）のどれにするか
-  - N1-2（「飯田」で鳳凰戦の欄が無い）: 案A（直さない）・案B（記録の無い大会を一言添える）・案C（データの元を確かめる）のどれにするか。あわせて、指示文の前提「飯田正人さんは鳳凰位を何度も取った」はサイトのデータ（鳳凰戦の決勝の第1〜42期）では確かめられなかった。元のスプレッドシートに欠けがあるかは平野さんに確かめてほしい
-  - N2（「検索結果」）: 案A（語の一覧に「検索結果」を足す）・案B（「検索」の言い回しを1つのパターンにまとめる）・案C（決勝の進出の数を答えられるようにする。A と併用可）のどれにするか
-  - N3（タイトル0回で「答えられません」）: 案A（`champions()` で0件も答えにし「鳳凰位は0回です。」）・案B（`settle()` で「名前あり・0件」だけ決まった文）・案C（横断で5大会の範囲を言って「0回」）のどれにするか
-  - (b)（名字だけの問いの混ざり）: 案A（横断で名前を1回だけ決める）・案B（候補を出した大会があれば候補にまとめる）・案C（冒頭の文に注記だけ）のどれにするか。案A なら、記録の無い名前を候補に入れるかも
-  - 週次の確認の (6) は確かめ終えたので、2026-12-14 の節から外した（指示文の「済んだもの」の列挙は (2)・(4)・(5)・(7) だけ）。#711 が直るまで、bot のコミットのビルド失敗を週次で見続けるなら戻す
-  - 決定は docs/decisions/houou.md ではなく、AI 検索の週次の確認の決定が今ある docs/decisions/operations.md に足した
+- 判断が必要なこと: なし（回答: N1-1 案A・N1-2 案A〈直さない〉・N2 案A・N3 はタイトル戦のデータで答える〈別の指示〉・(b) 案A〈記録の無い名前は候補に入れない〉・(6) は 12-14 の節から外したまま。2026-12-07、平野さん。CHAT-1207-AIC-74）
 - 未確認の項目:
   - (1) Workers Logs の `playerTextDropped` の件数と理由の内訳（Code から読めない。セッションに Cloudflare の鍵が無い。平野さんが見る手順は経過の「(1)」と ask-worker.md の 2026-12-14 の節）
   - 直し方の案の「答え」は、今のコードとデータから組み立てた見込み（案のコードは書いていない）。2回目の Claude の文は作り物で再現した
@@ -223,12 +216,12 @@ PRP-55（309a219a7、2026-12-03 15:15 UTC）の後、cloudflare の bot のコ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b598aac1）: https://github.com/retroeater/mj-logs/tree/main/guide/b598aac1
+ガイド文書（この版を写した時点の最新、mj 967ffa69）: https://github.com/retroeater/mj-logs/tree/main/guide/967ffa69
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b598aac1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b598aac1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b598aac1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b598aac1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b598aac1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b598aac1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
