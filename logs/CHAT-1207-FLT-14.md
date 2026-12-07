@@ -136,16 +136,27 @@ CHAT-1207-FLT-13 の判断待ちへの回答。`ask_data`・`ask_data_schedule` 
 
 docs/decisions/automation.md に足した
 
+### マージと本番
+
+- マージの直前（19:23 JST）: 実行中・待ちの Actions は無し。スプレッドシートを読み書きする定期の実行（workers/scheduler の 02:00〜04:00 JST）の時刻でもない。ef035698e の check-runs は check・Workers Builds: mj とも success
+- `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1207-flt-deps:cloudflare`（c1128f4be..1aa47712f）。cloudflare との差は `scripts/regenerate.py`・`scripts/tests/test_regenerate.py`・`scripts/generate_pro_pages.py`（`簡略化:` コメント2行の削除だけ）・docs/notes/static-generation.md・docs/decisions/automation.md・FLT-13・FLT-14 のログ
+- 1aa47712f の check-runs: Workers Builds: mj success、regenerate success
+- マージの後の自動の作り直し（regenerate-page.yml、run 47799615480）: `対象: ask_data, ask_data_jwrc, ask_data_ouka, ask_data_wrcr, live_pages, title_pages, pro_pages, ask_data_schedule, top_page`（generate_pro_pages.py の変更で選ばれた9ページ）。各ページの Sheets API の要約はどれも「上限(429・403)の待ち 0 回」（ほかの待ち 1 回・1.4 秒が1ページ）。差分は無く、コミットは無かった（作り直しの差分は今回の変更によるものも無い）
+
+### issue
+
+- #722（閉じたまま）に本番の SHA（1aa47712f）・足した依存・前後の表の結果・自動の作り直しの結果・残しておくこと（ask_data と title_pages の順）と `Chat-Ref: CHAT-1207-FLT-14` をコメントした
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（作り直しの判定が依存を最後までたどる形と、ask_data・ask_data_schedule を含む直接の依存の追加を cloudflare へマージ、本番の Workers Builds: mj success）
 - ブランチ: work/1207-flt-deps
-- ログ: https://github.com/retroeater/mj/blob/work/1207-flt-deps/docs/logs/CHAT-1207-FLT-14.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt-deps
-- 確認用URL: なし
-- マージ: 未
-- issue: #722
-- 判断が必要なこと: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-FLT-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/c1128f4be...1aa47712f
+- 確認用URL: なし（生成物が変わらない変更のため、プレビューは見ない決定）
+- マージ: 済（1aa47712f）
+- issue: #722（閉じたまま。着手と結果をコメント）
+- 判断が必要なこと: `generate_ask_data.py` が読む `title/search.json`（title_pages の生成物）より先に ask_data*（RUN_LAST に無い）が動く順のずれ（今からある。今回の変更で `--changed` でも起きる場面が増えた。1回遅れて次の生成で追いつく）。直すなら RUN_LAST の並びを変える指示が要る（#722 にコメント済み）
 - 未確認の項目: なし
 - エラー: なし
 
