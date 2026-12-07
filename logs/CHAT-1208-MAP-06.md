@@ -60,6 +60,26 @@
   - CHAT-1208-MAP-05 の節（「採否の判断に進む。最初の指示は調べだけにする」）とは矛盾しない（調べの後に判断した）ので、そのままにした
 - チャット側の推奨の理由は、決定の節に書かず #725 のコメントだけに書く（指示の前提のとおり）
 
+### マージ・手順2
+
+- push の直前に origin/cloudflare が進んでいた（e864339254、CHAT-1208-WKP-42 のログだけ）。`git merge origin/cloudflare` で取り込んだ（衝突なし）。再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が通ったので `git push origin work/1208-map-close:cloudflare` で `e864339254..7505e340ee`。差は docs/decisions/operations.md と docs/logs/CHAT-1208-MAP-06.md だけ
+- #725 に結果のコメント（決定・チャット側の推奨の理由を分けて・再び検討するときに読むログ〈CHAT-1208-MAP-05〉）を書き、closed（not planned）にした: https://github.com/retroeater/mj/issues/725#issuecomment-7499980728 。「状況:」のラベルは元から付いていない
+- #665 に、案6 を見送ったことと #725 への参照を1行コメントした（本文・状態〈open〉・ラベル〈状況: 保留〉は変えていない）: https://github.com/retroeater/mj/issues/665#issuecomment-7499981311
+- 自己レビュー（新しい文脈のサブエージェント）は、コード・生成物・ワークフロー・配信設定を変えていないので行っていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-map-close
+- ログ: https://github.com/retroeater/mj/blob/work/1208-map-close/docs/logs/CHAT-1208-MAP-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/e864339254...7505e340ee
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（`e864339254..7505e340ee`。ドキュメントのみ〈docs/decisions・docs/logs〉の変更。最終ログは docs/logs のみの追いの push で入れる）
+- issue: #725（着手中・結果のコメント、closed〈not planned〉）、#665（1行コメント。open・保留のまま）
+- 判断が必要なこと: CHAT-1207-MAP-01 の案5・案6 の行に付けた印「→ 見送り:」は、docs/decisions/README.md の書き方（「→ 置き換え」「→ 取り下げ: …」）に無い語。判断の結論を示す語として選んだ（「→ 済:」の前例はある）。README に足すかはチャット側の判断
+- 未確認の項目: なし（CHAT-1208-MAP-05 の未確認の項目は、採らないので確かめない〈指示の前提〉）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

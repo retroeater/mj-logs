@@ -85,6 +85,12 @@ CHAT-1208-SNB-02（#724）の判断待ちへの回答。平野さんが【2】�
 - YouTube の「YouTube のデータに無い」は、【3】の画像を data/youtube_channels.json から引くため（`update_sns_book.load_youtube_icons()`）。この JSON は毎週月曜 03:00 JST の YouTube の情報の取得（fetch-youtube.yml）で作り直す
 - X の画像は既定のアイコン（そのアカウントが画像を設定していない）で、取得は済んでいる
 
+### 手順2・3: 区分2の残りと区分1（`cloudflare`、Haiku 5.5）
+
+- 入力は SNB-02 と同じ（kind G・model claude-haiku-5-5・max_cost 5・max_uses 3・limit 50）で、targets を「区分2」「区分1」にした
+- 区分2: run 47933551793（43人、success）で調べる SNS が残る人が0人になった。run 47899610594 は待たなかった（決定のとおり）
+- 区分1: 候補タブの行を除いて 1,051人（試しの10人を除く）。1回 約9分。9回（450人）を終えて続けている。1回ずつの表は実行の終わりに下の「実行の結果」に書く
+
 ## 報告
 
 - 状態: 対応中
@@ -101,12 +107,12 @@ CHAT-1208-SNB-02（#724）の判断待ちへの回答。平野さんが【2】�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7ee18d97）: https://github.com/retroeater/mj-logs/tree/main/guide/7ee18d97
+ガイド文書（この版を写した時点の最新、mj 7505e340）: https://github.com/retroeater/mj-logs/tree/main/guide/7505e340
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dbc0886d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
