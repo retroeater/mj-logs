@@ -63,9 +63,74 @@ Chat-Ref: CHAT-1208-TOP-39
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- Chat-Ref の重複なし。work/1208-top はリモート・ローカルとも無かったので origin/cloudflare（dbc0886d81）から作った
+- #101: 他セッションの着手中なし（直近は TOP-38 の判断待ち）。着手中を書いた
+
+### 1. 前提の確かめ
+
+- 前提どおり: 誕生日の行は `scripts/generate_top_page.py` の `birthday_row()` が `pro_pages.photo_html(image, name, "mj-houou-suggest-photo mj-top-photo", PHOTO_SIZE)`、お気に入りの予定の行は `assets/top.js` の `favoritePhoto()` が `const cls = 'mj-houou-suggest-photo mj-top-photo'`、読めない写真は `fallbackPhoto()` が `img.className + ' is-initial'` に差し替える。`assets/top.css` の `.mj-top .mj-houou-card .mj-top-photo { flex: 0 0 40px; width: 40px; height: 40px; }` で 32px のクラスを上書きしていた
+- ★ の注記: `scripts/generate_pro_pages.py` の `FAV_NOTE_HTML`（「お気に入り（★）と最近見た選手は、この端末のブラウザにだけ保存されます（ほかの端末には引き継がれません）。」）を、pro/ のトップは `has_lead=False` にして `<div class="mj-lead">{説明文} {FAV_NOTE_HTML}</div>` を本文の後ろに自前で出している（`<p>` の中に `<details>` は置けない）。トップは `lib/page.py` の共通の `<p class="mj-lead">`
+- 読み手の表:
+
+| クラス | 読み手 | 扱い |
+|---|---|---|
+| `mj-top-photo` | `assets/top.css` の上書きの規則・`assets/top.js` の `favoritePhoto()`・`scripts/generate_top_page.py` の `birthday_row()`・`scripts/tests/test_top_page.py` の誕生日の検査・生成物 `top/index.html` | 全部外した（ほかに読み手なし。`grep` で docs/notes・scripts・assets に残りなし） |
+| `mj-houou-suggest-photo` | style.css（候補の丸・pro/ の最近見た選手と表の行・頭の1字の丸）・`assets/title.js`・`saikyo.js`・`league.js`・`pro.js`・`top_ask.js` の選手名の候補（#707、32px）・`generate_pro_pages.py`・検査 | トップの2か所だけ外し、ほかは変えていない |
+| `mj-saikyo-n-avatar` | style.css の行の丸（1672行）・`saikyo.js`・`title.js`・`pro.js`・`top_ask.js` の AI 検索のカード | トップの2か所が加わった。規則は変えていない |
+
+- 未マージの work/ ブランチで `assets/top.js`・`assets/top.css`・`scripts/generate_top_page.py`・`scripts/tests/test_player_parts.py`・`scripts/tests/test_top_page.py` を変えるもの: work/1205-top（公開のブランチ。`scripts/generate_top_page.py`・`scripts/tests/test_top_page.py`）だけ。止まらずに書く。`git merge-tree`（origin/work/1205-top と 20c3052162）で、この指示の分で増える衝突は `scripts/generate_top_page.py`（定数の並び・`render()` の noindex の行と今回の `lead` の行が隣り合う）と `docs/notes/top-page.md` の2つ。`scripts/tests/test_top_page.py` は自動で合わさる。ほかの衝突（`data/rakuten_books.json`・docs/notes の cloudflare・design・static-generation、`top/index.html` の modify/delete）は今の origin/cloudflare との間にもともとある。公開の指示の取り込みで解く
+
+### 2. 直しと検査（364cc402c3・20c3052162）
+
+- ① 写真: `generate_top_page.py` に `PHOTO_CLASS = "mj-saikyo-n-avatar"` を置き `birthday_row()` で使う。`top.js` の `favoritePhoto()` の `cls` を `'mj-saikyo-n-avatar'` に。`fallbackPhoto()` は `img.className` を引き継ぐので変えていない。`top.css` の上書きの規則を消した（値を2か所に書かない）
+- ② 注記: `generate_top_page.py` に `FAV_NOTE_HTML = pro_pages.FAV_NOTE_HTML.replace("お気に入り（★）と最近見た選手は", "お気に入り（★）は")` を置き、`render()` を pro/ と同じ形（`has_lead=False`、本文の後ろに `<div class="mj-lead">{説明文} {注記}</div>`）にした。文面はトップで使わない「最近見た選手」を外した形を選んだ（定数の共有のしかたは「pro_pages の定数を読み、語だけ差し替える」。`<details>` の形と文の残りは pro/ の1か所だけに書く）。PRP の担当のファイルは変えていない。pro/ の文面が変わって置き換えが空振りしたら、下の検査が落ちる
+- `top/index.html` は鍵が無くローカルで生成できないので、`render()` の出力に合わせて手で直した（クラスの置き換え37か所と末尾の説明文）。自己レビューで、cloudflare の `top/index.html` にこの2つの置き換えをした結果と一致することを確かめた
+- 検査:
+  - `scripts/tests/test_player_parts.py`: `GeneratedPartsTest.test_top_rows_use_the_row_photo`（生成物の誕生日の行の写真が行のクラス、候補のクラスが無い）と `ScriptPartsTest.test_top_favorites`（`favoritePhoto()` のクラス・`PHOTO_SIZE` が PHOTO_SIZES の 40・読めない写真の差し替え・`top.js`／`top.css` に候補のクラスと `mj-top-photo` が無い。TOP-36 の `test_ask_cards` と同じ静的な形）。既存の `test_round_photo_falls_back_to_initial` も `top/index.html` の写真を見るようになった（`data-initial` あり・`data-fallback` なし）
+  - `scripts/tests/test_top_page.py`: 誕生日の検査のクラスを直し、`test_lead_ends_with_the_favorites_note` を足した
+  - 修正前のコード（cloudflare の worktree に新しい検査を写した）で4本とも落ちることを先に確かめた。直した後は全件 OK（2774件）
+- docs: `docs/notes/top-page.md`（構成の CSS・面の並びの説明文・お気に入りの予定と誕生日の行）、`docs/notes/design.md`「選手の部品」の行（写真の大きさの 40px の行にトップを足し、確かめの列に検査名）。design.md は今の内容（AIC-71 の後）を読んでから足した
+- 決定を `docs/decisions/top.md` に足した
+
+### 3. 自己レビュー・比べ・画面
+
+- 自己レビュー（新しい文脈のサブエージェント、364cc402c3）: 要修正0件、提案3件
+
+| 提案 | 扱い |
+|---|---|
+| design.md の追記が「意図して残す違い」の列挙の中にあり、例外と読める | 直した（写真の大きさの文の「40px（行）」に移した、20c3052162） |
+| `generate_top_page.py` の `PHOTO_SIZE` のコメント「pro/ の一覧の丸と同じ」 | 直した（「選手の部品の行の丸と同じ」、20c3052162） |
+| `.mj-saikyo-n-avatar` の `object-position: center 20%` で、正方形でない画像のときだけ切り取る位置が変わる | 直さない。X の画像（`_80x80` など）は正方形で見た目は変わらない。AI 検索のカード・pro/ の行と同じ部品の挙動 |
+
+- 2回目のレビューは受けていない（1回目の後の直しは docs とコメントだけ）
+- 画面（Playwright、ローカル。直す前は cloudflare の worktree、直した後は作業ブランチ。UA に mj-internal。localStorage の `mj:favorites` に写真のある選手と無い選手を入れ、X の画像は正方形の代わりの画像に差し替えた）: 390・1280px × 明暗の4つで、お気に入りの予定の行（頭の1字1・写真2）と誕生日の今日の行（写真5・頭の1字1）の丸は直す前も後も 40×40、行の左から 16px、行の高さ（64・65・85・109px）・字 16px・太さ 400・背景と字の色（明 rgb(209,209,214)/rgb(29,29,31)、暗 rgb(72,72,74)/rgb(245,245,247)）が同じ。違いは `object-position`（50% 50% → 50% 20%）だけ。説明文は `DIV` に `details` があり、押すと開いて注記が見える（4つとも）
+- ほかの部品: `style.css` は変えていない。`assets/top.css` を読むのは `top/index.html` だけなので、pro/ の行・「選手を探す」の候補・AI 検索のカードは変わらない
+- 画面: `docs/logs/CHAT-1208-TOP-39/` の `top-<幅>-<明暗>.png`（直した後の本文）・`note-<幅>-<明暗>.png`（注記を開いた説明文）・`top-390-light-before.png`・`top-1280-dark-before.png`（直す前）
+- 比べ: 起動前に、別のセッションの「候補の調べもの」（候補のシートを書きうる）・「X の投稿の変換」が3回続けて動いていたので、終わるのを待った（17:20〜18:01 UTC）。その後に動いていたのは「公開対象の検査」だけ
+  - run 47885641999（20c3052162、dry_run・all・compare_ref＝origin/cloudflare dbc0886d81）: 成功、「compare: 差分なし」。楽天の書影の差なし
+  - 見込みの `top/index.html` が比べに出なかったわけ: 作業ブランチのコードの生成で `top/index.html は変わりません` と出た（手で直した中身が生成の結果と一致した）。比べは「どちらかの生成で変わったファイル」だけを突き合わせるので、両方とも変わらなかった `top/index.html` は対象に入らない。cloudflare との中身の差（クラス37か所と説明文）は下の差分の一覧のとおり
+- プレビュー（ブランチ名の別名 URL、20c3052162 のビルド成功。curl、UA に mj-internal）: `/top/` に `mj-saikyo-n-avatar` と「お気に入りの保存」、`/assets/top.js` に `const cls = 'mj-saikyo-n-avatar'`、`/assets/top.css` に `mj-top-photo` なし
+- cloudflare との差分（`git diff --name-only origin/cloudflare...HEAD`）: `assets/top.css`・`assets/top.js`・`scripts/generate_top_page.py`・`scripts/tests/test_player_parts.py`・`scripts/tests/test_top_page.py`・`top/index.html`・`docs/notes/design.md`・`docs/notes/top-page.md`・`docs/decisions/top.md`・このログと画面
+
 ## 報告
 
-（作業中）
+- 状態: 判断待ち
+- ブランチ: work/1208-top
+- ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-39.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
+- 確認用URL: プレビューあり（URL は最終報告。`/top/` の誕生日・お気に入りの予定の行と、末尾の説明文の「お気に入りの保存」）
+- マージ: 未（指示の「判断待ちで止まる」のとおり）
+- issue: #101・#696
+- 判断が必要なこと:
+  - cloudflare へのマージ
+  - ★ の注記の文面: pro/ の定数から「最近見た選手」の語だけ外した「お気に入り（★）は、この端末のブラウザにだけ保存されます（ほかの端末には引き継がれません）。」にした（トップは最近見た選手を使わないため）
+  - 公開のブランチ work/1205-top との重なり: 公開の指示の取り込みで `scripts/generate_top_page.py`・`docs/notes/top-page.md` の衝突が増える（経過の「1.」）
+- 未確認の項目:
+  - 実機のブラウザでの見え方（ローカルの Chromium での計りと画面、プレビューの HTML を curl で見たまで。写真は代わりの画像）
+- エラー: なし
 
 <!-- guide-links -->
 ---
