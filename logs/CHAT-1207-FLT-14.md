@@ -54,6 +54,72 @@ CHAT-1207-FLT-13 の判断待ちへの回答。`ask_data`・`ask_data_schedule` 
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `CHAT-1207-FLT-14` のコミットは無し
+- 作業ブランチ: `work/1207-flt-deps` はリモートにあり、ローカルと同じ 7da64c01f。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽（cloudflare が c1128f4be に進んでいた。docs だけの4コミット）ので、ログを push した後に `git merge origin/cloudflare`（衝突なし、6d4d0783e）
+- 未マージの work/ ブランチとの重なり: FLT-13 と同じ（work/1205-top は `scripts/regenerate.py` の `OUTPUT_OVERRIDES` の `top_page` の行、work/1204-prp-nenpyo は `scripts/generate_pro_pages.py` の 195 行目以降。どちらも本ブランチの変えた行・関数とは別）
+- #722（閉じたまま）に着手をコメントした。FLT-13 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1207-FLT-14` を足した
+
+### 直したこと
+
+- `scripts/regenerate.py`: `SHARED_GENERATORS` に `"ask_data": ("houou_pages", "live_pages")`（`generate_ask_data.py:21-22` の import）と `"ask_data_schedule": ("pro_pages", "saikyo_pages")`（`generate_ask_data_schedule.py:26-27`）を足し、FLT-13 で置いた `簡略化:` コメント（足していない理由）を消した
+- `scripts/tests/test_regenerate.py`: `test_shared_generator_change_selects_contest_pages` の houou の変更の期待値に `ask_data` を足した（ask_data も houou/ を直接読む）。`test_ask_data_pages_follow_what_they_import` を足した（live・saikyo の変更で ask_data・ask_data_schedule が選ばれる）
+- docs/notes/static-generation.md は FLT-13 で足した「元の元まで最後までたどる」の1句のままで、直すところは無かった（ask_data・ask_data_schedule を個別に説明した箇所は無い）
+- 手順の外れ: このコミット（ef035698e）に FLT-13 のログの状態の1行の直しを一緒に入れた（CLAUDE.md「ログは成果物と別のコミット」に反する）。push 済みなので、そのままにした
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: OK
+
+### 前後の表（各生成スクリプトだけが変わったときに `--changed` が選ぶページ）
+
+前は origin/cloudflare（c1128f4be）の作業ツリー、後は作業ブランチ（FLT-13 の変更と今回の追加を含む）。全 `scripts/generate_*.py`（30本）で、減ったページは無い。最大は `generate_houou_pages.py` の 15（30 ページ中）。
+
+| 変えた生成スクリプト | 前の件数 | 後の件数 | 後に選ぶページ（**太字**＝増えたページ） | 減ったページ |
+|---|---|---|---|---|
+| `generate_ask_data.py` | 4 | 4 | ask_data, ask_data_jwrc, ask_data_ouka, ask_data_wrcr | なし |
+| `generate_ask_data_jwrc.py` | 1 | 1 | ask_data_jwrc | なし |
+| `generate_ask_data_ouka.py` | 1 | 1 | ask_data_ouka | なし |
+| `generate_ask_data_saikyo.py` | 1 | 1 | ask_data_saikyo | なし |
+| `generate_ask_data_schedule.py` | 1 | 1 | ask_data_schedule | なし |
+| `generate_ask_data_wrcr.py` | 1 | 1 | ask_data_wrcr | なし |
+| `generate_books_pages.py` | 0 | 9 | **ask_data**, **ask_data_jwrc**, **ask_data_ouka**, **ask_data_schedule**, **ask_data_wrcr**, **live_pages**, **pro_pages**, **title_pages**, **top_page** | なし |
+| `generate_exam.py` | 2 | 2 | exam, top_page | なし |
+| `generate_exam_episodes.py` | 1 | 1 | exam_episodes | なし |
+| `generate_houou_pages.py` | 11 | 15 | **ask_data**, ask_data_jwrc, ask_data_ouka, ask_data_saikyo, **ask_data_schedule**, ask_data_wrcr, houou_pages, jwrc_pages, **live_pages**, ouka_pages, pro_pages, saikyo_pages, **title_pages**, top_page, wrcr_pages | なし |
+| `generate_jwrc_pages.py` | 1 | 1 | jwrc_pages | なし |
+| `generate_live_pages.py` | 2 | 9 | **ask_data**, **ask_data_jwrc**, **ask_data_ouka**, **ask_data_schedule**, **ask_data_wrcr**, live_pages, pro_pages, **title_pages**, **top_page** | なし |
+| `generate_log_pages.py` | 1 | 1 | log_pages | なし |
+| `generate_mtsuku.py` | 2 | 2 | mtsuku, top_page | なし |
+| `generate_mtsuku_episodes.py` | 1 | 1 | mtsuku_episodes | なし |
+| `generate_ouka_pages.py` | 1 | 1 | ouka_pages | なし |
+| `generate_pro_pages.py` | 4 | 9 | **ask_data**, **ask_data_jwrc**, **ask_data_ouka**, **ask_data_schedule**, **ask_data_wrcr**, live_pages, pro_pages, title_pages, top_page | なし |
+| `generate_resource_dictionary.py` | 1 | 1 | resource_dictionary | なし |
+| `generate_resource_efficiency.py` | 1 | 1 | resource_efficiency | なし |
+| `generate_rh_results.py` | 1 | 1 | rh_results | なし |
+| `generate_rh_results_detail.py` | 1 | 1 | rh_results_detail | なし |
+| `generate_ryoei_pages.py` | 1 | 1 | ryoei_pages | なし |
+| `generate_saikyo_pages.py` | 5 | 11 | **ask_data**, **ask_data_jwrc**, **ask_data_ouka**, ask_data_saikyo, **ask_data_schedule**, **ask_data_wrcr**, live_pages, pro_pages, saikyo_pages, title_pages, **top_page** | なし |
+| `generate_study.py` | 1 | 1 | study | なし |
+| `generate_study_episodes.py` | 2 | 2 | exam_episodes, study_episodes | なし |
+| `generate_title_pages.py` | 1 | 1 | title_pages | なし |
+| `generate_top_page.py` | 1 | 1 | top_page | なし |
+| `generate_video_wayhome.py` | 2 | 2 | top_page, video_wayhome | なし |
+| `generate_wayhome_episodes.py` | 1 | 1 | wayhome_episodes | なし |
+| `generate_wrcr_pages.py` | 1 | 1 | wrcr_pages | なし |
+
+
+### 作り直しが並走しないこと・#662 の読み取り上限
+
+- 1回の実行の中は1ページずつ: `scripts/regenerate.py` の `main()` が `for page in targets:` → `code, reason = run_page(page)`、`run_page()` は `subprocess.Popen(...)` の出力を読み切って `return proc.wait(), ...`。次のページは前のページのプロセスが終わってから動く
+- 実行どうしも並走しない: `.github/workflows/regenerate-page.yml` の作り直しのジョブに `concurrency: group: regenerate-page-${{ github.ref }}`・`cancel-in-progress: false`・`queue: max`（134〜137 行目）
+- 読み取りの共有と待ち（#662）: `sheets_cache()`「この実行の間だけ、生成スクリプト(別のプロセス)の間で Sheets API の読み取りを共有する(#662)」。`scripts/lib/sheets.py` は 429・403（rateLimitExceeded）・5xx を `MAX_RETRIES = 7` 回まで、`min(2 ** attempt + random.random(), MAX_WAIT_SECONDS)`（`MAX_WAIT_SECONDS = 64`）だけ待って繰り返す
+- 15 ページより多い実行がすでに動いている: `regenerate.py all`（30 ページから凍結の books_pages を除いた 29 ページ）を `.github/workflows/fetch-youtube.yml:103`（`target_page: all`）が呼ぶ。今回の変更で1回の実行のページ数がそれを超えることは無い
+- 以上から、並走せず、15 ページの作り直しで #662 の上限に当たる恐れは今の `all` より小さいと判断した
+
 ## 報告
 
 - 状態: 対応中

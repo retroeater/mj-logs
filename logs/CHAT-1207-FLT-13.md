@@ -164,7 +164,7 @@ docs/decisions/automation.md に足した
 
 ## 報告
 
-- 状態: 判断待ち（止まる条件「直接の依存を足すと半分以上のページが選ばれる」に当たった。マージしていない）
+- 状態: 判断待ち（止まる条件「直接の依存を足すと半分以上のページが選ばれる」に当たった。マージしていない） / 続き: CHAT-1207-FLT-14
 - ブランチ: work/1207-flt-deps
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt-deps/docs/logs/CHAT-1207-FLT-13.md
 - 比較URL: https://github.com/retroeater/mj/compare/abd7047bd...work/1207-flt-deps
