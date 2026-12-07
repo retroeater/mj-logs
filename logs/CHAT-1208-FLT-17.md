@@ -90,15 +90,65 @@ CHAT-1208-FLT-16 の判断待ちへの回答。作業ブランチ work/1207-flt-
 | `generate_saikyo_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → live_pages → saikyo_pages → title_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → live_pages → saikyo_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
 | `generate_study_episodes.py` | exam_episodes → study_episodes | study_episodes → exam_episodes |
 
+### 自己レビュー（新しい文脈のサブエージェント）
+
+1回目（`git diff origin/cloudflare...HEAD`、docs/logs・docs/decisions を除く。FLT-15〜17 の合計）: 振る舞いの変化は `RUN_LAST` の並び替えだけ。生成スクリプトと lib の変化は docstring とコメントの文言だけ（`generate_ryoei_pages.py` の docstring は正しく閉じ、`__doc__` は使われていない）。新しい輪・遅れは無い（pro_pages は移したページの出力を読まない。移したページどうしも互いの出力を読まない）。集合は変わらない。テスト 2745件 OK、修正前の RUN_LAST で並びの検査が失敗する。
+
+| 指摘 | 扱い |
+|---|---|
+| `generate_pro_pages.py` 11行目「このページを読むページの後に作る」は意味が逆（pro/ は pro/ を読むページより前）（要修正。コメントの文言だけ） | 直した（6fc941b0e。「このページが読む生成物を作るページの後に作る」） |
+| static-generation.md の `regenerate.py` の項「ほかのページの生成物を読むページは後に作る」は、輪の組（RUN_LAST に入らない）を含むように読める（提案） | 直した（6fc941b0e。輪の組は今の並びのままと添え、テストを参照） |
+| test_regenerate.py の docstring「pro_pages は RUN_LAST で最後」が古い（参考） | 直した（6fc941b0e。「後」） |
+| `regenerate.py` の「--changed では pro/ を作り直さない」の `簡略化:` は r/・番組にも当てはまるようになった（提案、任意） | 見送り（決定に無いコメントの書き換え。r/ は毎朝 pro/ と一緒に作るので実害は小さい） |
+
+2回目（6fc941b0e だけ）: 要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| static-generation.md の括弧書きに title/ と live/ の輪も挙げるとテストの範囲と揃う（提案） | 見送り（食い違いではない。title/・live/ の輪は `regenerate.py` のコメントにある） |
+| テストの docstring の毎朝の対象の列挙が一部だけ（参考、前から） | 見送り（テストの意図には効かない） |
+
+### マージ
+
+- 前: 走っているワークフローは、作業ブランチの「公開対象の検査」（スプレッドシートを読み書きしない）だけ。スプレッドシートを読み書きする実行は無かった
+- 決定を docs/decisions/automation.md に足してから（e33465bae）、再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1207-flt-order:cloudflare`（00e556636..e33465bae）
+- 本番: e33465bae の `Workers Builds: mj` は success
+- 自動の作り直し（ページの再生成、run 47858904155）: `regenerate.py` の変更で29ページが選ばれ、新しい順（…wrcr_pages → pro_pages → ryoei_pages → video_wayhome → wayhome_episodes → mtsuku → mtsuku_episodes → study_episodes → exam_episodes → ask_data → … → ask_data_schedule → top_page）で動いて success。Sheets API の上限の待ちは1つの生成で5回・合計31.9秒（ほかは0回）。コミット 04b75f0c9（pro/ の個別ページ・plans.ics・plans.json・top/・data-schedule.json などの18ファイル）は、過ぎた予定が消えた分などの日々の変化で、並びの変更によるものではない。その `Workers Builds: mj` も success
+- #722 に SHA と `Chat-Ref: CHAT-1208-FLT-17` をコメントした（閉じたまま）
+
+### 決定
+
+docs/decisions/automation.md に足した（マージより前のコミット）
+
+### issue
+
+- #722（閉じたまま）に着手とマージをコメントした
+
+## 報告
+
+- 状態: 完了（cloudflare へマージした。e33465bae、Workers Builds: mj success）
+- ブランチ: work/1207-flt-order
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-FLT-17.md
+- 比較URL: https://github.com/retroeater/mj/compare/00e556636...e33465bae
+- 確認用URL: なし（生成物が変わらない変更のため）
+- マージ: 済み（e33465bae。FLT-15〜17 の変更をまとめて）
+- issue: #722（閉じたまま。着手とマージをコメント）
+- 判断が必要なこと:
+  1. 雛形の行の欠け: なし
+  2. 自己レビューの提案で見送ったもの（任意）: `regenerate.py` の「--changed では pro/ を作り直さない」の `簡略化:` に、r/・番組のページも同じ形になったことを足すか（毎朝 pro/ と一緒に作るので実害は小さい）
+  3. 未マージの work/1205-top は docs/notes/static-generation.md の連盟プロの行（このマージで「最後に作る」を直した行）を変えているので、あちらのマージで衝突しうる（docs だけ）
+- 未確認の項目: なし
+- エラー: なし（手順のずれ: 着手のログをシェルの引用符付きヒアドキュメントで書いた。中身は展開されていない）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 00e55663）: https://github.com/retroeater/mj-logs/tree/main/guide/00e55663
+ガイド文書（この版を写した時点の最新、mj e33465ba）: https://github.com/retroeater/mj-logs/tree/main/guide/e33465ba
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00e55663.md
