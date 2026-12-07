@@ -136,17 +136,23 @@ AIC-73 の再現のスクリプト（1回目は各大会 player {name}、2回目
 | 提案: テスト6の名前「並びは在籍中の人が先」を、そのテストは確かめていない（在籍の差の並びはテスト3の「内藤」「岩崎」が確かめている） | 見送り（同上） |
 | 仕様の確認: 大会のページ（context あり）で、大会名も記録と完全一致する名前も無い名字だけの問いは `[context]` だけになり、1つの大会の流れ（`contextAsk()`）で答える。その経路では、記録の無い人が今までどおり候補に残りうる | 意図どおり（直す前から `contextAsk()` の経路で、この直しの前後で変わらない。決定の「横断」に含めるかは判断が必要なことに書く） |
 
+### レビューの直しの後の比べ直し（マージの条件）
+
+441120145e の作業ツリーで、上と同じ全件の比べ（4037語）をやり直した: 同じ 3411、違う 626。最強戦の順位の無い行の文だけの違い 329（うちフルネーム 143）、1つの候補の答えになったもの 297（フルネームは0）、ほかの違い 0。前の答えに候補が無く新しく候補になった語は、どれも前の答えで大会ごとに別の人（2人以上）を答えていたもの。名字だけで1人に決まる問い・フルネームの問いの答えは、最強戦の順位の無い行の文（決定 N1-1）のほかは変わらない。
+
+マージの条件: テスト 271件 pass／例の問いは決定の形（「内藤」「野村」「岩崎」「朝比奈」は1つの候補、「飯田」は飯田正人だけ）／フルネーム・名字だけで1人に決まる問いは変わらない／決定に無い答えの形は選んでいない（大会名で1つの大会に絞った問いは今までの形のまま）。すべて満たすのでマージする。
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 74d8a358）: https://github.com/retroeater/mj-logs/tree/main/guide/74d8a358
+ガイド文書（この版を写した時点の最新、mj c104b62f）: https://github.com/retroeater/mj-logs/tree/main/guide/c104b62f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/74d8a358/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
