@@ -1,7 +1,7 @@
 # CHAT-1208-SNB-01
 
 - 着手日時: 2026-12-07
-- 対象issue: （起票予定）
+- 対象issue: #724
 - ブランチ: work/1208-snb
 - 着手時HEAD: 00e556636
 
@@ -91,6 +91,42 @@ SNS ブックの【2】ID で空欄（未調査）の X・note・YouTube を、�
   生成のコードの読み方（最強戦・放送対局・タイトル・鳳凰の各シートの表示の判定）を写すと読むシートが増え、判定がページとずれうるので、作業ブランチにある生成物を読む。
   名前はカード・表では要素の文字そのもの（`<span class="mj-saikyo-name">名前</span>` など）で出る。「A・B」のように1つの要素に並べた書き方は拾わない（コードの `簡略化:` の行）
 
+### 実装（53afcbce1c）
+
+- `scripts/research_candidates.py` に種別 G。1人1回の調べ（`submit_candidate` は SNS ごとの `accounts` の配列）で、SNS ごとに候補タブの行を書く。対象キーは「名前 SNS」、入力 `targets` は名前。
+  同じ（G, 「名前 SNS」, モデル）の行がある SNS は調べず、残らない人は飛ばす（候補タブの「同じ行は飛ばす」の規則を SNS ごとに当てる）
+- 照合: X は `fetch_user()`（`user.fields=name,description`）の表示名・自己紹介、YouTube は channels.list（ハンドルは `forHandle=`）の題・説明、note は同じ会話の `web_fetch` の本文に、名前（`name_in()`）と麻雀の語があれば照合済み。
+  麻雀の語は「雀」「麻将」「最高位戦」「RMU」「Mリーグ」「Mリーガー」「mahjong」（「連盟」だけは日本将棋連盟などに当たるので入れなかった。指示文の例との違い）。X は表示名に所属を書く人が多いので、麻雀の語は表示名か自己紹介のどちらかにあればよいとした（指示文の案は自己紹介だけ）
+- 【2】のほかの行（「一覧に無い」を含む）と同じ ID は未照合。X API は1候補1回、止める状態（認証・クレジット・レート制限）でその人の行を書いて実行を止める
+- `collect_saikyo_images.fetch_user()` に引数 `fields`（既定は今の `profile_image_url`）を足した。`X_API_URL` の参照は同じファイルだけで、`update_sns_book.py` の呼び出しは引数2つのまま（既定のまま）。ページの生成には関わらない
+- ワークフロー: 入力 kind に G、`workflow_call` の secrets に `X_BEARER_TOKEN`・`YOUTUBE_API_KEY`（required: false）、実行の env に kind が G のときだけ渡す。run-daily の sokuho（D）の呼び出しは変えていない
+- 検査: `scripts/tests/test_research_candidates.py` に21件（ID の形・麻雀の語・X/YouTube/note の照合済み・未照合・止める状態・ほかの行と同じ ID・区分と数え上げ・SNS ごとの飛ばし・行の作り）。
+  全体 `python3 -m unittest discover -s scripts/tests` は 2,764件 OK。新しい関数を足した検査なので、修正前のコードでは関数が無く通らない
+- 文書: docs/notes/research-candidates.md（種別の表・「G の照合」）、docs/notes/github-actions.md（research-candidates の行と sokuho の Secret）
+
+### dry-run（run 47859120725、作業ブランチ、success）
+
+入力 kind G・limit 2000・dry_run。SNS ブック・候補タブには書いていない（dry-run は読むだけ）。候補タブは 797行・見出しは一致。
+
+| 区分 | 人数 | SNS | 空欄 | - | 入力あり |
+|---|---|---|---|---|---|
+| 区分1（プロ） | 1,098 | X | 235 | 6 | 857 |
+| 区分1（プロ） | 1,098 | note | 893 | 0 | 205 |
+| 区分1（プロ） | 1,098 | YouTube | 1,016 | 0 | 82 |
+| 区分2（連盟プロ以外） | 663 | X | 453 | 2 | 208 |
+| 区分2（連盟プロ以外） | 663 | note | 663 | 0 | 0 |
+| 区分2（連盟プロ以外） | 663 | YouTube | 663 | 0 | 0 |
+
+- 対象（空欄が1つ以上）: 1,724人・空欄 3,923件（区分1 1,060人・区分2 663人。表の行は 1,723行を読めた）
+- 空欄の組み合わせ: 区分1 は X・note・YouTube 232人、note・YouTube 615人、YouTube 166人、note 44人、X・YouTube 2人、X・note 1人。区分2 は X・note・YouTube 453人、note・YouTube 210人
+- 区分2 の 663人は note・YouTube の入力が0（「連盟プロ以外」は旧列に note・YouTube を持っていなかった）
+
+### 試しの選び方
+
+- 20人: 区分1 10人（X・note・YouTube 4、note・YouTube 3、YouTube 2、note 1）、区分2 10人（X・note・YouTube 6、note・YouTube 4）。組み合わせごとに dry-run の表から乱数（種 1208）で選んだ。名前は入力 targets と R_候補 にだけある
+- そのうち Sonnet 5.5 でも5人: 区分1 の X・note・YouTube 1・note・YouTube 1、区分2 の X・note・YouTube 2・note・YouTube 1
+- 入力 `max_uses` は 3（1人で最大3つの SNS を探すので、既定の 2 から上げた）。1回の上限 $2
+
 ## 報告
 
 - 状態: 対応中
@@ -99,7 +135,7 @@ SNS ブックの【2】ID で空欄（未調査）の X・note・YouTube を、�
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
 - 確認用URL: なし
 - マージ: 未
-- issue: なし
+- issue: #724（起票）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -107,12 +143,12 @@ SNS ブックの【2】ID で空欄（未調査）の X・note・YouTube を、�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 00e55663）: https://github.com/retroeater/mj-logs/tree/main/guide/00e55663
+ガイド文書（この版を写した時点の最新、mj e33465ba）: https://github.com/retroeater/mj-logs/tree/main/guide/e33465ba
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00e55663.md
