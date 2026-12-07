@@ -194,15 +194,127 @@ origin/cloudflare のワークフローに当てた結果（2本のテストと�
 | regenerate-page（wayhome_prev・wayhome_notice） | 一致 | 一致（notice は skipped） | 一致（無い → 作る） | 旧: 見えた／新: 見えない | fail=true・OGP の失敗・飛ばしたページあり（job は失敗でも知らせは書く）・run-daily から wayhome あり／なし・dry_run・push の起動: 一致 |
 | check-image-links（check_issue・saikyo_issue・sns_book_issue） | 一致（#352 の節の差し替え・最強戦・一覧の push） | 一致（どの節にも切れが無く閉じる／前の sns_book の節に切れが残る） | 一致（閉じていた → 開き直す／無い → 作る） | 旧: 見えた／新: 見えない | dry-run・check／sns_book／saikyo の失敗・#352 の書き込みの失敗（一覧を push しない）・saikyo_resolve_test: 一致。push した一覧の中身が旧新で同じ（4通り） |
 
+#### サブエージェントのレビュー（条件8）
+
+1回目（`git diff origin/cloudflare...HEAD`、docs/logs を除く。04a1721d1 の時点）: 要修正なし、提案6件。
+
+| 指摘 | 扱い |
+|---|---|
+| 1 走査のテストは、書き込みの権限の無い依存 job の既定トークンの段を見ない。docs の言い方（依存を入れる job は段を持たない）と食い違う | 直した（0d3060280）。docs を「書き込みの権限を持つものは」に絞った（指示の目的は書き込みの権限で動く所。今は該当0件） |
+| 2 dry_run を依存を入れる job の出力から受ける（悪意のある依存が dry_run=false を書けば、作業ブランチの dry_run の手動実行でも本物に書く） | 意図どおり。決定の形（結果は job の出力で渡す）で、書くか・何を書くかは今までも依存の job が決めていた（本文は依存の job が作る）。issue の job で `./.github/actions/resolve-mode` を呼び直すと zizmor の self-repository が job の数だけ増える（条件4）。#668 のコメントに残す |
+| 3 docs の記述2か所（regenerate-page の「同じ job の後ろの帰り道の知らせ」、gzip の範囲）と check-image-links.yml のコメントが実物と合わない | 直した（0d3060280） |
+| 4 128KB の上限を分かって選んだ形に `簡略化:` が無い。走査のテストの簡略化に次の一手が無い | 前半は直した（0d3060280、check-image-links.yml の「結果を渡す」に上限と次の一手）。後半は2回目で誤りを指摘されて戻した（下） |
+| 5 zizmor の件数の数え方を明示する | 意図どおり。上の zizmor の表に、抑止を除いた件数で比べたことと、抑止された分の内訳を書いた |
+| 6 regenerate-page で前回の知らせを読んでから書くまでの間が広がった（毎日の check-wayhome が間に書くと、週次が古い状態と比べる） | 意図どおり（手順2に書いた）。週次は月曜 03:00、毎日は 04:00 で重なりにくい。読むのを書く直前に移すと、check_wayhome.py に前回の状態を渡せなくなる。#668 のコメントに残す |
+
+2回目（`git diff 04a1721d11 0d30602802` だけ）: 要修正1件、提案2件。
+
+| 指摘 | 扱い |
+|---|---|
+| 1 要修正: テストの docstring に足した次の一手（「DEFAULT_TOKEN_USES に足す」）は、段の並びを見ないので、書いたとおりにすると依存の前の checkout も数えて落ちる | 足した1行を消した（759c085e2）。`scripts/tests/test_push_credentials.py` は1回目のレビューが見た版（04a1721d1）と同じ内容に戻った（`git diff 04a1721d11 -- scripts/tests/test_push_credentials.py` が空）。1回目の提案4の後半は見送り（次の一手は段の並びを見る判定が要る。#668 のコメントに残す） |
+| 2 提案: check-image-links.yml の「全件切れで約 53KB」は sns_book の見積もりで、置き場所は check の段 | 見送り。レビューの後にコードを変えないため。#668 のコメントに残す |
+| 3 提案: docs の gzip しない受け渡しの列挙に run-daily の `workers_notice` が無い | 直した（759c085e2、「など」を足した。docs だけ） |
+
+- 手動実行（99617a126）の後の変更は、check-image-links.yml のコメント2行・docs・テストの docstring（戻した）だけ。最後の版（759c085e2）でエミュレータの全シナリオを回し直した（下の「最後の版」）
+
+#### 最後の版
+
+- 759c085e2 の `.github`・`scripts` で、エミュレータの全シナリオを回し直した: meibo 8/8・saikyo-unregistered 8/8・wayhome 7/7・dojo 8/8・yotei 10/10・redirect 7/7・live 9/9・regenerate 11/11・images 12/12・大きい本文 1/1（旧と一致した数／場合の数）
+- origin/cloudflare（f8610f34e、docs だけ4コミット）を取り込んだ。取り込み後に `python3 -m unittest discover -s scripts/tests` → OK（2694）、Node 67・317 件 pass・fail 0
+- 未マージの work/ ブランチに、手順1の後に work/1205-top が増えていた。変えるファイル（9本のワークフロー・run-*・upsert-issue・走査のテスト・github-actions.md・security.md）と重ならない（`git diff --name-only origin/cloudflare...origin/work/1205-top`）
+
+#### マージの条件
+
+| 条件 | 成否 | 根拠 |
+|---|---|---|
+| 1 テストが全部通る | 満たす | Python 2694 OK、Node 67＋317 pass |
+| 2 変えたワークフローすべての手動実行（書き込まない形）が success | 満たす | 9本を2回（f45e36332・99617a126）とも success。regenerate-page の帰り道の2つの job は dry_run で動かない（今までも動かない）のでエミュレータで代えた。99617a126 の後はコメントと docs だけ |
+| 3 分けた job を4通りで確かめる（出力の受け渡し、issue に書く条件・文面） | 満たす（エミュレータで代えた） | 上の表。bare で動かせる push の部分は PCR-06 の部品のまま |
+| 4 zizmor の件数が増えない | 満たす | 抑止を除いて 82 → 82（f45e36332 の 84 は b23eb107d で直した）。抑止された分は 93 → 114（内訳は上） |
+| 5 差分の範囲 | 満たす | `git diff origin/cloudflare...HEAD --stat`: 9本のワークフロー（upsert-issue を使う・知らせの段のある本）・`scripts/tests/test_push_credentials.py`・`docs/notes/github-actions.md`・`docs/decisions/security.md`・このログ。呼ぶ側の権限・`upsert-issue` は変えていない |
+| 6 走査のテストの例外が0で、origin/cloudflare では今回の対象で落ちる | 満たす | origin/cloudflare: failures=25（12の job×2＋分けた job が無い1）。作業ブランチ: OK、例外0 |
+| 7 呼ばれ方ごとの振る舞いが変わらない | 満たす | エミュレータで、予約・手動・dry_run・apply なし・workflow_call（run-daily）・push の起動、依存の段の失敗を含めて、API の呼び出し・最後の状態・dry-run の文面・push する一覧が旧と一致。読む時刻のずれ（check-wayhome・regenerate-page）は手順2に書いた |
+| 8 レビューの指摘が残っていない | 満たす | 1回目は要修正なし。2回目の要修正1件は足した行を消して、1回目の版に戻した。見送った提案は #668 のコメントに移す |
+
+### マージ
+
+- 直前に fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1207-pcr:cloudflare` → `f8610f34ef..66816859c4`
+- #668 にコメントした（issuecomment-7467745255。本文・状態・ラベルは変えていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1207-pcr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-PCR-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/f8610f34ef...66816859c4
+- 確認用URL: なし（ワークフローの変更。本番で初めて動くのは翌朝 04:00 の run-daily と、2027-01-01 の run-monthly〈fetch-redirect-counts〉）
+- マージ: 済（f8610f34e..66816859c、マージの SHA 66816859c）
+- issue: #668（直したものとマージの SHA をコメントした。open のまま）
+- 判断が必要なこと:
+  - レビューの提案のうち見送った4件（#668 のコメントに書いた）: 書く job が dry_run を依存の job の出力から受ける／前回の知らせを読んでから書くまでの間が数分延びた（check-wayhome・regenerate-page）／走査のテストは依存の後の checkout・setup-python を数えない（段の並びを見る判定が要る）／check-image-links.yml の「約 53KB」は sns_book の見積もり
+  - zizmor の抑止された分（auditor の観点）は 93 → 114 に増えた（名前の無い job・コメントの無い権限の行など。job を分けた数の分）。条件4は PCR-06 と同じく抑止を除いた件数（82 → 82）で判断した
+  - 既存の job 間の受け渡し（check-image-links の `gone`、fetch-gsc の robots、regenerate-saikyo の abema_notice、run-daily の workers_notice、update-live-channel の unused_prev）は gzip していない。環境変数1つの上限 128KB は、今の大きさでは遠い
+- 未確認の項目:
+  - 分けた job が本番で実際に書く回（翌朝 04:00 の run-daily のうち、書く条件を満たした日。fetch-redirect-counts は 2027-01-01）。手動実行は書かない形だけ
+  - regenerate-page の wayhome_prev・wayhome_notice は手動実行で動かせない（dry_run では帰り道の段が動かない）。エミュレータだけで確かめた。初めて動くのは run-daily の regenerate-page（wayhome あり）か、週次の all
+  - 失敗した job の出力を受けて書く形（sync-yotei・sync-dojo-calendar・update-live-channel・regenerate-page）は、実地では失敗した回を通していない（runner は結果に関係なく job の出力を評価する前提。エミュレータはその前提で一致）
+- エラー: なし（途中で直したもの: zizmor の self-repository が2件増えた → b23eb107d、環境変数の上限 → 99617a126、2回目のレビューの要修正 → 759c085e2）
+
+手順1の表（origin/cloudflare で当たった job。一覧に無かったものは無い）:
+
+| job | 権限 | 既定でトークンを受け取る段 |
+|---|---|---|
+| check-image-links:check・sns_book | contents: read・issues: write | upsert-issue（read・state） |
+| check-image-links:saikyo、check-meibo:meibo・ampai、check-saikyo-unregistered:check | contents: read・issues: write | upsert-issue（state） |
+| check-wayhome:check | contents: read・issues: write | upsert-issue（read・notice） |
+| sync-dojo-calendar:sync、sync-yotei:sync | contents: read・issues: write | github-script（1段・2段） |
+| regenerate-page:regenerate | contents: write・issues: write | github-script（2段） |
+| update-live-channel:update | contents: write・issues: write | github-script 1段・upsert-issue（state・comment） |
+| fetch-redirect-counts:fetch | contents: write・issues: write | upsert-issue（comment） |
+
+手動実行（作業ブランチ、書かない入力。すべて success）:
+
+| ワークフロー | f45e36332 | 99617a126（gzip の後） |
+|---|---|---|
+| check-image-links | https://github.com/retroeater/mj/actions/runs/47717368248 | https://github.com/retroeater/mj/actions/runs/47718632906 |
+| check-meibo | https://github.com/retroeater/mj/actions/runs/47717370334 | https://github.com/retroeater/mj/actions/runs/47718635064 |
+| check-saikyo-unregistered | https://github.com/retroeater/mj/actions/runs/47717372527 | https://github.com/retroeater/mj/actions/runs/47718637363 |
+| check-wayhome | https://github.com/retroeater/mj/actions/runs/47717374695 | https://github.com/retroeater/mj/actions/runs/47718639425 |
+| fetch-redirect-counts | https://github.com/retroeater/mj/actions/runs/47717376911 | https://github.com/retroeater/mj/actions/runs/47718642756 |
+| regenerate-page | https://github.com/retroeater/mj/actions/runs/47717379521 | https://github.com/retroeater/mj/actions/runs/47718645240 |
+| sync-dojo-calendar | https://github.com/retroeater/mj/actions/runs/47717383228 | https://github.com/retroeater/mj/actions/runs/47718647338 |
+| sync-yotei | https://github.com/retroeater/mj/actions/runs/47717385209 | https://github.com/retroeater/mj/actions/runs/47718649897 |
+| update-live-channel | https://github.com/retroeater/mj/actions/runs/47717387183 | https://github.com/retroeater/mj/actions/runs/47718651966 |
+
+4通り（bare の代わりに、旧と新のワークフローを動かすエミュレータで比べた。API の呼び出し・最後の状態・dry-run の文面・push する一覧が旧と一致したか）:
+
+| 分けた job | 変更あり | 変更なし | リモートが先行 | 横取り（旧 → 新） |
+|---|---|---|---|---|
+| check-image-links: check_issue・saikyo_issue・sns_book_issue | 一致 | 一致 | 一致 | issues: write のトークンが見えた → 見えない |
+| check-meibo: meibo_issue・ampai_issue | 一致 | 一致 | 一致 | 同 |
+| check-saikyo-unregistered: check_issue | 一致 | 一致 | 一致 | 同 |
+| check-wayhome: prev・notice | 一致 | 一致 | 一致 | 同 |
+| sync-dojo-calendar: notice | 一致 | 一致 | 一致 | 同 |
+| sync-yotei: notice | 一致 | 一致 | 一致 | 同 |
+| fetch-redirect-counts: comment | 一致 | 一致 | 一致 | 同（contents: write は push の段だけ、PCR-06 のまま） |
+| update-live-channel: notice | 一致 | 一致 | 一致 | 同 |
+| regenerate-page: wayhome_prev・wayhome_notice | 一致 | 一致 | 一致 | 同 |
+
+zizmor（抑止を除く件数）: origin/cloudflare 82（https://github.com/retroeater/mj/actions/runs/47717391515）／作業ブランチ 82（https://github.com/retroeater/mj/actions/runs/47718654289）
+
+走査のテスト: origin/cloudflare で落ちたもの＝上の12の job（依存の job が issues: write を持つ・既定でトークンを受け取る段を持つ、の2本のテストで各12）と、issue を書く job が無いこと（計25）。作業ブランチの例外: なし
+
+マージの条件: 1〜8 すべて満たす（根拠は `## 経過`「マージの条件」の表）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ea56efb4）: https://github.com/retroeater/mj-logs/tree/main/guide/ea56efb4
+ガイド文書（この版を写した時点の最新、mj a3916575）: https://github.com/retroeater/mj-logs/tree/main/guide/a3916575
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea56efb4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
