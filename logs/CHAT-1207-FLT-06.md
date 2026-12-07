@@ -55,6 +55,38 @@ CHAT-1207-FLT-03 で作った放送対局（live/）の絞り込みに、プレ�
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし（指示文の冒頭の行が1段落につながっているが、項目はそろっている）
+- Chat-Ref の重複: `CHAT-1207-FLT-06` のコミットは無し。`FLT` は同じセッションの FLT-01〜05 の続き
+- 作業ブランチ: `work/1207-flt-live` はリモートに有り（d0f10828d）。ログの push の後に `origin/cloudflare` を取り込んだ（衝突なし）
+- issue #721 は open。他セッションの着手中コメントは無し。着手中のコメントを書いた
+- CHAT-1207-FLT-03 のログの状態を「判断待ち / 続き: CHAT-1207-FLT-06」にした
+- 指示文は例文を「タイトル戦（CHAT-1207-FLT-05）と同じ」としているが、FLT-05 は前提の食い違いで中断し、title/ の例文はまだ「選手名・タイトル戦・期・年で検索」のまま。決定は例文の文字列そのもの（「選手名・タイトル戦等で検索」）を決めているので、そのまま進めた（判断が必要なことに書く）
+
+### 変更（e259a31e1）
+
+- `scripts/generate_live_pages.py` の `SEARCH_PLACEHOLDER` を「選手名・タイトル戦等で検索」に（使うのはトップの検索欄の1か所。検索の動き〈assets/live.js〉は文言に依存しない）
+- `scripts/promo_video/live/capture.mjs` の場面6の頭に、前提の案の文面でコメントを足した
+- docs/notes/live-page-design.md の検索欄の文言の行（前の文言の履歴は残す）
+- #721 に「既存の漏れ」（`SHARED_GENERATORS["live_pages"]` に `saikyo_pages` が無い）と「1つの形にまとめる」ことと場面6のことをコメントした
+
+### 作り直し
+
+- regenerate-page.yml（live_pages）の dry_run: 「compare: 差分あり 1 件」= `live/index.html` だけ
+- 本実行: `chore: regenerate live/ …`（99ba240b0）の差は `live/index.html` の1行（placeholder の値）だけ
+- cloudflare との差（ログを除く）: assets/live.js・style.css・scripts（generate_live_pages.py・regenerate.py・capture.mjs）・テスト3本・docs（live-page-design.md・decisions/live.md）・live/ のトップ・タイトル戦 21・期 177・sitemap-live.xml（期のページの lastmod だけ。FLT-03 の作り直しによる）。個別ページ（`live/<大会>/<期>/<回>.html`）・最強戦・pro/・title/ の生成物は無し
+
+### 確かめ
+
+- テスト: `python3 -m unittest discover -s scripts/tests` 2705 件 OK、`node --test scripts/tests/js/*.test.js` 52 件 pass
+- 360px（明暗）: 例文の幅 210px が入力欄の中の幅 251px に収まる（変更前は 290px で切れていた）。検索欄の段（入力欄と絞り込みのアイコン）は1行で、はみ出しなし（文書の幅 = 画面の幅）。320px でも 210px / 211px で収まる。写真 `docs/logs/CHAT-1207-FLT-06/live-top-360-{light,dark}.png`
+- `?q=`・`?player=`・`?staff=`・`?name=` の8通り（FLT-03 の比較と同じ）で、FLT-03 の版（d0f10828d）と変更後の版の、出る行・欄の値・URL・件数がすべて同じ（8/8）
+- 未マージの work/ ブランチとの重なり（style.css・assets/live.js・generate_live_pages.py）: `work/1207-flt-title`・`work/1207-flt`・`work/1207-aic-suggest` は style.css の別の箇所で、`git merge-tree` の衝突なし。`work/1204-prp-nenpyo` は style.css で衝突するが、origin/cloudflare との間でも同じ衝突（そのブランチの年表の部品の節。本ブランチの変更の箇所ではない）
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。軽微1件（capture.mjs の注記の出典が Chat-Ref。CLAUDE.md の禁止は3文書だけで違反ではなく、#721 も併記）は直さない。証跡: 旧文言がコード・HTML・JS・テスト・workers・llms.txt に残っていない、99ba240b0 の差が placeholder の1行、テストの全件
+- マージ前のシートを読み書きする実行: in_progress・queued の Actions の実行は0件。起動の表（`workers/scheduler/schedule.json`）に 14:00〜16:59 JST の行は無し（確かめた時刻 15:04 JST）。ほかのセッションの手元でのシートの読み書きはここからは確かめられない
+
 ## 報告
 
 - 状態: 対応中
