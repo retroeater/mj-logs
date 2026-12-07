@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 08:10 JST
+- 書き出した時刻: 2026-12-08 08:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 08:10 | push | work/1208-pcr | in_progress | #2141（47941635508） |  |
+| 2026-12-08 08:10 | push | work/1208-pcr | success | #2141（47941635508） | 1分42秒 |
 | 2026-12-08 08:02 | push | work/1208-map | success | #2140（47940247030） | 1分15秒 |
 | 2026-12-08 07:58 | push | work/1208-wkp | success | #2139（47939672618） | 1分42秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #2138（47939653053） | 1分51秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 08:10 | check_run | cloudflare | skipped | #2732（47941774140） | 0分02秒 |
 | 2026-12-08 08:02 | check_run | cloudflare | skipped | #2731（47940369982） | 0分09秒 |
 | 2026-12-08 07:55 | check_run | cloudflare | skipped | #2730（47939211973） | 0分01秒 |
 | 2026-12-08 07:55 | check_run | cloudflare | skipped | #2729（47939118944） | 0分01秒 |
 | 2026-12-08 07:53 | check_run | cloudflare | skipped | #2728（47938775042） | 0分08秒 |
-| 2026-12-08 07:53 | check_run | cloudflare | skipped | #2727（47938774216） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -150,7 +150,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 08:10 | workflow_dispatch | work/1208-pcr | in_progress | #137（47941631760） |  |
+| 2026-12-08 08:10 | workflow_dispatch | work/1208-pcr | success | #137（47941631760） | 0分33秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #136（47939676017） | 1分40秒 |
 | 2026-12-08 07:43 | workflow_dispatch | work/1208-map | success | #135（47937138292） | 0分28秒 |
 | 2026-12-08 03:13 | workflow_dispatch | work/1208-map | success | #134（47888164485） | 0分33秒 |
