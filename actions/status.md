@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 13:19 JST
+- 書き出した時刻: 2026-12-07 13:21 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 13:17 | push | work/1207-flt-title | in_progress | #2053（47748265911） |  |
+| 2026-12-07 13:17 | push | work/1207-flt-title | failure | #2053（47748265911） | 1分10秒 |
 | 2026-12-07 13:06 | push | work/1207-aic | success | #2052（47746944764） | 1分52秒 |
 | 2026-12-07 13:05 | push | work/1207-aic | success | #2051（47746778980） | 1分46秒 |
 | 2026-12-07 12:57 | push | work/1207-flt | success | #2050（47745875072） | 1分27秒 |
 | 2026-12-07 12:56 | push | work/1207-aic | success | #2049（47745777496） | 1分42秒 |
+
+- #2053 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -48,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-07 13:19 | check_run | cloudflare | skipped | #2617（47748448332） | 0分01秒 |
 | 2026-12-07 13:07 | check_run | cloudflare | skipped | #2616（47747029820） | 0分01秒 |
 | 2026-12-07 13:06 | check_run | cloudflare | skipped | #2615（47746874535） | 0分02秒 |
 | 2026-12-07 12:58 | check_run | cloudflare | skipped | #2614（47745972510） | 0分01秒 |
 | 2026-12-07 12:57 | check_run | cloudflare | skipped | #2613（47745856837） | 0分01秒 |
-| 2026-12-07 12:55 | check_run | cloudflare | skipped | #2612（47745616825） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -227,11 +229,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 13:17 | workflow_dispatch | work/1207-flt-title | in_progress | #1191（47748272853） |  |
+| 2026-12-07 13:19 | workflow_dispatch | work/1207-flt-title | success | #1192（47748435745） | 0分57秒 |
+| 2026-12-07 13:17 | workflow_dispatch | work/1207-flt-title | success | #1191（47748272853） | 1分11秒 |
 | 2026-12-07 12:49 | workflow_dispatch | work/1207-aic | success | #1190（47744960478） | 1分13秒 |
 | 2026-12-07 12:16 | push | cloudflare | success | #1189（47741275680） | 1分15秒 |
 | 2026-12-07 11:59 | workflow_dispatch | work/1207-aic | success | #1188（47739235326） | 1分04秒 |
-| 2026-12-07 11:24 | push | cloudflare | success | #1187（47735363144） | 1分02秒 |
 
 ## regenerate-saikyo.yml
 
