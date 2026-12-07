@@ -61,6 +61,35 @@
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。0章ゲート: 未マージの `work/` ブランチで `assets/nav.js`・`assets/top_ask.js`・`assets/search_match.js` を変えているものは無い（指示文に書かれた古いブランチはリモートから消えていた）。#707 は open、ほかのセッションの着手中のコメントは無い。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし。
+
+### 前提の確かめ（手順1）
+
+- 前提の「今の作り」は実物と合っていた。違いは2点で、どちらも止まる条件ではない:
+  - `pro/search.json` は配列でなく `{"players": [...]}`（1,098 行。列は 名前・読み・ローマ字・空・鳳凰戦の今のリーグ・所属・入会期・写真・slug・〈改名の前の名前〉）。
+  - houou/ の候補の部品（`.mj-houou-suggest` ほか）の CSS は `style.css` の全体の規則で、ナビの欄でもそのまま効く。
+- `assets/search_match.js` は 1,238 ページのうち 1,156 ページが読む（top/・log/ などは読まない）。ナビの欄はすべてのページに出る。
+- `assets/top_ask.js` の受付を止める処理 `close()` は入力欄も `disabled` にしていた。決定「常に出す」と合わせるには欄を打てるまま残す必要がある。
+
+### 作ったもの（手順2、0272856638）
+
+- `assets/nav.js`: 入力欄に combobox の属性、欄の下に `ul#mj_nav_ask_suggest.mj-houou-suggest`（listbox、`hidden`）。
+- `assets/top_ask.js`:
+  - 純関数 `suggestIndex`・`suggestPlayers`・`proUrl`・`enterChoice` と `SUGGEST_MAX`（10。`league.js` の `MAX_SUGGEST`）を export。
+  - `pro/search.json` の fetch を写真の索引と共有（`loadIndex()`。読むのは1回）。
+  - `search_match.js` は、先に読んだページではそれを使い、無いページでは初めて要るときに `<script>` を足して読む（`loadSearch()`）。`LoadOrderTest` の対象外（動的な読み込み）。
+  - 候補の行・キー操作は形の案のとおり。Esc は候補だけを閉じ、`stopPropagation` で欄ごと閉じない。
+  - `close()` は送るボタンだけを止め、欄は打てるまま（`closed` の旗で送信を止める）。
+- テスト:
+  - `scripts/tests/test_top_page.py` の `TopAskJsTest` に7件（実物の索引と照合の規則で 白鳥・しらとり・shiratori・シラトリ・「白鳥 翔」・指示文の例の旧名 → 今の名前の1件、並びと10件、質問の文・空・居ない名前で 0件、索引の行の選び方、行き先の URL、Enter の分かれ、送信と `close()` の形）。直す前の `top_ask.js` では7件とも落ち、直した後は通る。
+  - `scripts/tests/test_player_parts.py` の `test_ask_cards`: 「`mj-houou-suggest-photo` を使わない」の検査を、ファイル全体からカードの関数（`initialMark`・`photoMark`・`playerCard`）の本体に狭めた（同じファイルの候補は 32px の丸を使うため）。
+  - `python3 -m unittest discover -s scripts/tests`: 2,707 件 OK（`test_ask_cards`・`test_ask_panel_is_as_wide_as_the_body_panel` を含む）。
+- 文書: `docs/notes/ask-worker.md`（「入力中の選手名の候補」の段落と構成の表）、`docs/notes/design.md`「共通ナビ（新しい形）」に1文。
+- ローカル（`python3 -m http.server`、/api/ask は Playwright の route で作り物）で top/（`search_match.js` を読まない）と houou/（読む）を確かめた: 候補は出る。選ばない Enter は `{"question":"白鳥","contest":"all","context":null}` を送り、選んで Enter は `/pro/sho.shiratori.23/` に移った。
+
 ## 報告
 
 <!-- guide-links -->
