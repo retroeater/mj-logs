@@ -74,17 +74,66 @@ CHAT-1207-AIC-81 でマージの条件を満たしたのに、push だけが実�
   - `style.css` の `.mj-nav-ask-panel` の2つの変数
 - `python3 -m unittest discover -s scripts/tests`: OK（`test_ask_cards`・`test_ask_panel_is_as_wide_as_the_body_panel`・`TopAskJsTest` の node の検査を含む）。
 
+### マージ（手順2）
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめた（HEAD 098abd3248、作業ツリーに変更なし）。
+- `git push origin work/1207-aic-suggest:cloudflare` は1回目で通った（`b279190f04..098abd3248`）。マージの SHA は 098abd3248。
+- AIC-80・81 のログの状態を「完了」に直した（7e259c5252）。
+
+### 本番での確かめ（手順3）
+
+- check-run「Workers Builds: mj」の本番のビルドは success（098abd3248。summary に Preview URL が無い）。
+- 本番の `https://ryoei.pro/assets/top_ask.js?v=098abd3248` は新しい版だった。`drawOnStart` があり、`SEARCH_LEAGUE` は無い。
+- 確かめに使ったもの:
+  - headless Chromium（UA に `mj-internal`）。ページの URL に `?v=098abd3248` を付けた。
+  - `/api/ask/status` と `/api/ask` は Playwright の route で作り物にした（`/api/ask` は「作り物の答え」と白鳥翔のカード1枚）。ほかの `/api/*` は止めた。
+- 本番の AI へ出た要求は0件、pageerror も0件。
+
+| 確かめ | 360px | 1280px |
+|---|---|---|
+| 欄を開いてすぐ「白鳥」（`top_ask.js` を 2.5 秒遅らせ、打ち終えてからキーを足さない） | 打ち終えた時点では `top_ask.js` は未読。読み終えてから 119ms で、白鳥翔の1行が出た | 同じ（83ms） |
+| 「白鳥」の行 | 写真・白鳥翔（所属・入会期）。右端のリーグ（`mj-houou-suggest-meta`）は無い | 同じ |
+| 「あ」の10件 | 10件。リーグは合わせて0個 | 同じ |
+| 「白鳥翔について知りたい」 | 候補は消えた | 同じ |
+| 既存の動き（送る・答えのカード） | Enter で `/api/ask`（作り物）に `{"question":"白鳥翔について知りたい","contest":"all","context":null}` が1回渡った。答えと、白鳥翔のカード（`/pro/sho.shiratori.23/`）が出た | 同じ |
+| 「白鳥」の候補を押す | `/pro/sho.shiratori.23/` へ移った | 同じ |
+| houou/players/ の「選手を探す」で「白鳥」 | 右端は「42期 鳳凰位」（今のまま） | 同じ |
+
+- 外れは無かったので、revert はしていない。
+
+### 手順の外れ
+
+- マージする指示では、決定（`docs/decisions/operations.md`）をマージより前のコミットに入れる決まり（CLAUDE.md「作業ログ」）。これを守れず、マージの後の追いの push に入れた。
+- 貼る時機の推奨（新しいセッション）と違い、AIC-81 と同じセッションで受けた。push は1回目で通った。
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1207-aic-suggest
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-82.md
+- 比較URL: https://github.com/retroeater/mj/compare/b279190f04...098abd3248
+- 確認用URL: 本番（https://ryoei.pro/top/?v=098abd3248）。この版で見える印: ナビの AI 検索で「白鳥」と打つと「白鳥翔（所属・入会期）」の1行が出て、右端にリーグが出ない
+- マージ: 済み。cloudflare 098abd3248（`b279190f04..098abd3248`）。本番のビルドは success で、本番で確かめた。最終ログと決定は、docs だけの追いの push で入れた
+- issue: #707 に結果をコメントして閉じた（「状況: 待ち」のラベルを外した）
+- PRP へ知らせる候補の出方: AIC-81 のとおり（本番で同じ動きを確かめた）
+  - 何文字目から: 1文字目から出る（「白」で出る）。欄の語の全体で照合するので、「白鳥翔」までは候補が出て、「白鳥翔に」と打ち足すと消える。初めて欄を開いてすぐ打っても、読み込みを終えた時点でキーを足さずに出る
+  - 行に出るもの: 写真（無い人は頭文字の丸）・名前（所属・入会期）だけ。右端のリーグは出さない。10件まで（先頭一致の後に部分一致）
+  - 送ったときの動き: 候補を選ばずに Enter または「質問する」で送ると、今のとおり AI に聞く（候補が1件でも Enter だけでは選ばれない）。候補を押すか ↓ で選んで Enter を押すと、その選手の連盟プロのページへ移る
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実機（iPhone・Android）のタップと、日本語の変換中の見え方。確かめたのは headless Chromium だけ
+  - 本番の AI への送信。指示どおり送っていない。送る処理は作り物の応答で確かめた
+- エラー: なし（手順の外れ2件は `## 経過`「手順の外れ」）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj da1e26de）: https://github.com/retroeater/mj-logs/tree/main/guide/da1e26de
+ガイド文書（この版を写した時点の最新、mj f269a34d）: https://github.com/retroeater/mj-logs/tree/main/guide/f269a34d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/da1e26de/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f269a34d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f269a34d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f269a34d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f269a34d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f269a34d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f269a34d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
