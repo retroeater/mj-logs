@@ -152,7 +152,7 @@ CHAT-1208-SNB-01（#724）の判断待ちへの回答。2回目のレビュー�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1208-SNB-03
 - ブランチ: work/1208-snb
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-SNB-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
