@@ -82,6 +82,14 @@ CHAT-1207-AIC-80 で作ったナビの AI 検索の候補（#707）に2つの直
 - 文書: `docs/notes/ask-worker.md` の候補の段落を直した。直したのは行の中身（リーグを出さない）と、読み終える前に打った分を描くこと。AIC-80 の決定の記録（operations.md）にリーグの記述は無い。
 - CHAT-1207-AIC-80 のログの状態の末尾に「 / 続き: CHAT-1207-AIC-81」を足した。
 
+### 自分の確かめで見つけた不具合（16f5c18a90）
+
+- 手順2の (a) の確かめの台本を、先にローカル（`python3 -m http.server`）で流した。80ac196794 では、`top_ask.js` を 2.5 秒遅らせ、その間に「白鳥」と打つと候補が出なかった。ページに `ReferenceError: Cannot access 'searchReady' before initialization` が出た。
+- 原因: 始めるときに描く処理が `ensure()` を通じて `loadSearch()` をすぐ呼ぶ。ところが `bindSuggest()` の呼び出しは `let searchReady` の宣言より前にあり、宣言前の変数に触れて止まった。止まると `initAsk()` の残り（送る処理の listener と上限の確かめ）も付かない。打ってから開いたときにだけ起きる。
+- 直し: `bindSuggest()` の呼び出しを `initAsk()` の最後（上限の確かめの直前）へ移した。並びの検査（`bindSuggest()` の呼び出しが `let searchReady` の宣言より後）を、`drawOnStart` の検査に足した。この検査は 80ac196794 では落ち、直した後は通る。テスト全体も OK。
+- 直した後、ローカルで台本の全部（360px・1280px の (a)(b)(c)）が期待どおりだった。
+- 80ac196794 はプレビューのビルドだけで、cloudflare には入っていない。
+
 ## 報告
 
 <!-- guide-links -->
