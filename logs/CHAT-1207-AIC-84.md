@@ -120,6 +120,20 @@ CHAT-1207-AIC-79 が判断待ちで止まった4点（P1 の置き場所・instr
   - 直す前と後に `scripts/cleanup_logs.py --dry-run --json` を取った。自動の削除の対象は増えていない。
 - 差分のレビュー（サブエージェント）はしていない。ドキュメントだけの変更で、CLAUDE.md「判断・作業の原則」の対象（コード・生成物・ワークフロー・配信設定）に当たらないため。
 
+### マージの後: テストの失敗と直し
+
+- 作業ブランチへの push（06035560a8）の check-assets「公開対象の検査」が失敗した。マージ（074bfdbfb3）の後に気づいた。
+  - 落ちたのは `test_handover_notes_table.NotesTableTest.test_every_note_is_listed`（`AssertionError: Lists differ: ['sheet-instructions.md'] != []`）。
+  - handover.md 6章「関連文書」の表の規則（「`ls docs/notes/` にあって載っていないものは、開く場面を1行で足す」）をテストが確かめている。新しい文書をその表に足していなかった。
+  - マージの前にテスト全体（`python3 -m unittest discover -s scripts/tests`）を流していなかった。ドキュメントだけの変更と見て省いたのが原因。
+  - 同じログの `##[error]鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md` は、テストの中の作り物の出力で、失敗には関係しない。
+- 直し: handover.md の表に「`docs/notes/sheet-instructions.md` | チャット側がスプレッドシートを読み書きする指示・平野さんにシートの手作業を頼む場面」の1行を足した（763c91e440）。
+  - handover.md は「マージ:」の行の範囲の外。ただし表の規則が、新しい文書に1行を足すことを求めている。CLAUDE.md「Chat-Ref」に従い、個別の指定（範囲）より規則の側を優先した。
+  - handover.md: 23,913 → 24,078 bytes（警告域 25,600）。テスト全体: OK。
+- cloudflare への入れ直し:
+  - 別のセッション（FLT）のマージで cloudflare が2回進んだ。2回とも merge で取り込み、テスト全体 OK を確かめてから push した。
+  - cloudflare 79ce2e17e0（`cd26e34ee1..79ce2e17e0`。この時点の差は handover.md の1行だけ）。
+
 ## 報告
 
 - 状態: 判断待ち（指示の作業はすべて終えた。残るのは、範囲の外の古い記述1件をどうするかだけ）
@@ -127,23 +141,23 @@ CHAT-1207-AIC-79 が判断待ちで止まった4点（P1 の置き場所・instr
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-84.md
 - 比較URL: https://github.com/retroeater/mj/compare/ab11553c6c...work/1207-aic
 - 確認用URL: なし（ドキュメントとログだけ）
-- マージ: 済み（ドキュメントのみ）。cloudflare 074bfdbfb3（`ab11553c6c..074bfdbfb3`、push は1回で通った）。残る判断は glossary.md の範囲の外の1行だけで、入れた規則とは関係しないので、「マージ:」の行のとおり入れた。最終ログは docs/logs だけの追いの push で入れた
+- マージ: 済み（ドキュメントのみ）。cloudflare 074bfdbfb3（`ab11553c6c..074bfdbfb3`、push は1回で通った）。残る判断は glossary.md の範囲の外の1行だけで、入れた規則とは関係しないので、「マージ:」の行のとおり入れた。最終ログは docs/logs だけの追いの push で入れた。テストの失敗（handover.md の表に新しい文書が無い）を直す1行を、cloudflare 79ce2e17e0 で追って入れた（「## 経過」の「マージの後: テストの失敗と直し」）
 - issue: なし（対象の issue は無い）
 - 判断が必要なこと:
   - docs/notes/glossary.md 55行目の「docs/instruction-template.md の「シート・SNS ブックなどデータが変わった後」」は古い（2026-11-13 から chat-routines.md にあり、今は docs/notes/sheet-instructions.md）。「マージ:」の行の範囲の外なので直していない。直す指示を出すかどうか
   - （参考）instruction-template.md は 12,214 bytes で、警告域（12,288）まで 74 bytes。前提の「減る見込み」と違い、42 bytes 増えた
 - 未確認の項目: なし
-- エラー: なし。手順の外れが1件ある: AIC-79 のログ・この指示のログ・operations.md の追記と、ガイド文の行の移動・置き換えは、Write・Edit ではなく、シェルから python の引用符つき heredoc で書いた（CLAUDE.md「コミットのルール」の「文章をシェル経由で書かない」）。展開は起きない形で、移した7行は文字列のまま移した。差分を読み、`## 指示` 欄が変わっていないことを確かめた
+- エラー: check-assets のテスト1件の失敗（handover.md の表に新しい文書が無い）。直して cloudflare に入れた。手順の外れは2件ある。1件目: マージの前にテスト全体を流さなかった（ドキュメントだけと見て省いた）。2件目: AIC-79 のログ・この指示のログ・operations.md の追記と、ガイド文の行の移動・置き換えは、Write・Edit ではなく、シェルから python の引用符つき heredoc で書いた（CLAUDE.md「コミットのルール」の「文章をシェル経由で書かない」）。展開は起きない形で、移した7行は文字列のまま移した。差分を読み、`## 指示` 欄が変わっていないことを確かめた
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 83a5b0ed）: https://github.com/retroeater/mj-logs/tree/main/guide/83a5b0ed
+ガイド文書（この版を写した時点の最新、mj 8514ca78）: https://github.com/retroeater/mj-logs/tree/main/guide/8514ca78
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/83a5b0ed/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8514ca78/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8514ca78/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8514ca78/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8514ca78/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8514ca78/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8514ca78/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md

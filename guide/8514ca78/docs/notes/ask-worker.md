@@ -29,7 +29,7 @@ pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の
 | `workers/ask/src/schedule.mjs` | 予定の型 `schedule` の答え（プログラムが書く）。テストは `workers/ask/test/schedule.test.mjs` |
 | `workers/ask/test/players-in.test.mjs` | 答えの文から選手名を拾う `playersIn()`（長い名前を先に当てる・文に出た順・1回だけ・名簿に無い名前は拾わない・長い名前の中の後に単独で出る短い名前は拾う）。作り物の名簿で確かめる |
 | `workers/ask/test/ask.test.mjs`・`weekly.test.mjs` | 受付と週次のテスト。D1 は `test/fake-d1.mjs`（`node:sqlite` で `schema.sql` をそのまま使う作り物）、Anthropic・Google は偽の fetch |
-| `assets/nav.js`・`assets/top_ask.js` | 共通ナビの質問欄（HTML は nav.js が作る）と、その送信と表示。見た目は `style.css` の「質問欄の部品」と「新しいナビ」の節 |
+| `assets/nav.js`・`assets/top_ask.js` | 共通ナビの質問欄（HTML は nav.js が作る）と、その送信と表示・入力中の選手名の候補（下の「入力中の選手名の候補」）。見た目は `style.css` の「質問欄の部品」と「新しいナビ」の節 |
 | `houou/ask-players.json` | 選手の名簿（もとは答えに出た選手のカードの名簿。いまは pro/ の生成の入力。各大会の名簿は pro/ の生成もいまのリーグ・出場を読む。生成物。`generate_houou_pages.py` の `ask_roster()`、約66KB） |
 | `scripts/tests/test_houou_ask.py` | 名簿の値・書き出した名簿と名前の面の一致 |
 
@@ -222,6 +222,12 @@ GET `/api/ask/status`: `{"status": "open", "remaining": n, "max": 200}` か `{"s
 
 質問欄の状態ごとの表示（いまは `assets/top_ask.js`。廃止した大会別の欄と同じ）: 答え（読み方 → 本文 → 注記 → 「データ: …」 → 「出典: …」のリンク）、「答えられません。」、上限（全体「本日の受付は上限に達しました。翌0時（日本時間）から受け付けます。」・IP「本日ご質問いただける回数の上限に達しました。…」）、
 それ以外（Worker が無い・失敗）は「いまは答えられません。」。答えは `textContent` で入れ、出典はルート相対の URL だけをリンクにする。
+
+**入力中の選手名の候補**（#707。決定は `docs/decisions/operations.md` の 2026-12-03 と 2026-12-07）: 欄に打つと、欄の語の全体を連盟プロの索引 `pro/search.json`（写真の索引と同じ fetch を1回だけ）で引き、
+`assets/search_match.js`（`mjSearch`。読んでいないページでは `assets/top_ask.js` が初めて要るときに `<script>` を足して読む）の規則で先頭一致 → 部分一致に10件まで出す（1文字目から。houou/ の「選手を探す」〈`assets/league.js`〉と同じ。名前・読み・ローマ字・改名の前の名前で引き、出すのは今の名前）。
+行は「選手を探す」の候補と同じ部品（`.mj-houou-suggest`、32px の写真〈無い・読めなければ頭文字の丸〉・名前（所属・入会期））。右端の鳳凰戦の今のリーグは出さない（ほかの大会の画面で誤解を招くため。「選手を探す」は出す、2026-12-07）。0件・索引が読めないときは何も出さない（「該当する選手がいません」は出さない）。
+候補を押すか上下キーで選んで Enter で `/pro/<slug>/` へ移る。選ばずに Enter・「質問する」は今のとおり AI に聞く（選んでいないときは ↓ で先頭・↑ で末尾。候補が1件でも Enter だけでは選ばない。IME の変換中のキーは候補に使わない。`assets/live.js` の人名の候補と同じ）。候補は打ったときに出す（欄を開き直しても前の語では出さない）。ただし初めて開いてすぐ、`top_ask.js` を読み終える前に打った分は、読み終えた時点で欄にフォーカスがあれば1回描く（2026-12-07。読み込みの間に閉じて開き直したときも、前の語で1回描く）。
+Esc は候補だけを閉じ、次の Esc で欄を閉じる。上限・使えないときも欄は打てるまま候補を出し、送るのだけ止める。
 
 答えに出た選手のカード（廃止した大会別の欄の動き。共通ナビの欄は応答の `players[]` から作る。2026-10-15、決定は `docs/decisions/houou.md`「2026-10-15（CHAT-1015-HOU-49）」）: 答えが出たら名簿 `houou/ask-players.json`
 （在籍の選手だけ。`[名前, 写真, 現在のリーグ, 最高到達, 出場期数]`。値は個人成績の名前の面と同じ作り。現在のリーグは `current_league()` で、名前の面の `currentLeague()` と同じ決め方〈進行中の期のリーグ。前期の B1 で昇級して後期に出ない選手は B1、2026-10-17、#584〉。生成した名簿と名前の面の JS を node で突き合わせるテストは `test_houou_ask.py` の `GeneratedRosterTest`）を読み、答えの文と突き合わせる（`pickPlayers`）。
