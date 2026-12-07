@@ -87,28 +87,39 @@ CHAT-1207-FLT-03 で作った放送対局（live/）の絞り込みに、プレ�
 - 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。軽微1件（capture.mjs の注記の出典が Chat-Ref。CLAUDE.md の禁止は3文書だけで違反ではなく、#721 も併記）は直さない。証跡: 旧文言がコード・HTML・JS・テスト・workers・llms.txt に残っていない、99ba240b0 の差が placeholder の1行、テストの全件
 - マージ前のシートを読み書きする実行: in_progress・queued の Actions の実行は0件。起動の表（`workers/scheduler/schedule.json`）に 14:00〜16:59 JST の行は無し（確かめた時刻 15:04 JST）。ほかのセッションの手元でのシートの読み書きはここからは確かめられない
 
+### マージ
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。in_progress の Actions の実行は0件
+- `git push origin work/1207-flt-live:cloudflare`（7233b9c78..808b719a3）
+- 本番: `Workers Builds: mj` success（808b719a3）。マージで動いた regenerate も success で、追加のコミットなし
+- 本番の確かめ（headless Chromium、UA に mj-internal、360px）: /live/ の例文は「選手名・タイトル戦等で検索」、絞り込みのアイコン（`#live_picker`）が出る。/live/judan/ の h1 は「十段戦」で ▾・ボタンなし。本番の HTML を読んだ確かめで、実機のブラウザでの見え方は見ていない
+- #721 に本番の SHA をコメントした
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（cloudflare へマージ済み、808b719a3）
 - ブランチ: work/1207-flt-live
-- ログ: https://github.com/retroeater/mj/blob/work/1207-flt-live/docs/logs/CHAT-1207-FLT-06.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt-live
-- 確認用URL: なし
-- マージ: 未
-- issue: #721
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-FLT-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/7233b9c78...808b719a3
+- 確認用URL: https://ryoei.pro/live/
+- マージ: 済（808b719a3。FLT-03 の絞り込みと FLT-06 の例文・注記）
+- issue: #721（open。本番の SHA をコメントした。閉じるかは平野さんの確認の後）
+- 判断が必要なこと:
+  - #721 を閉じるか（本番の /live/ の確認の後）
+  - 指示文は例文を「タイトル戦（CHAT-1207-FLT-05）と同じ」としていたが、FLT-05 は前提の食い違いで中断しており、title/ の例文はまだ「選手名・タイトル戦・期・年で検索」。live/ だけが先に新しい文言になっている。title/ の例文を直す指示は FLT-05 の出し直しで
+  - live/ と title/ の pro/ の部品の借り方を1つの形にまとめる指示（決定のとおり、title/ が入った後）
+- 未確認の項目: 実機のブラウザでの本番の見え方（headless Chromium で本番の HTML と描画を見ただけ）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7233b9c7）: https://github.com/retroeater/mj-logs/tree/main/guide/7233b9c7
+ガイド文書（この版を写した時点の最新、mj 808b719a）: https://github.com/retroeater/mj-logs/tree/main/guide/808b719a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7233b9c7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md

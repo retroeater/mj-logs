@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-07 15:18 JST
+- 書き出した時刻: 2026-12-07 15:21 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,7 +48,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 15:17 | check_run | cloudflare | in_progress | #2632（47762656230） |  |
+| 2026-12-07 15:17 | check_run | cloudflare | skipped | #2632（47762656230） | 0分06秒 |
 | 2026-12-07 15:01 | check_run | cloudflare | skipped | #2631（47760617708） | 0分01秒 |
 | 2026-12-07 14:54 | check_run | cloudflare | skipped | #2630（47759723418） | 0分01秒 |
 | 2026-12-07 14:44 | check_run | cloudflare | skipped | #2629（47758554868） | 0分01秒 |
@@ -227,7 +227,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-07 15:17 | push | cloudflare | in_progress | #1201（47762560822） |  |
+| 2026-12-07 15:17 | push | cloudflare | success | #1201（47762560822） | 1分09秒 |
 | 2026-12-07 15:02 | workflow_dispatch | work/1207-flt-live | success | #1200（47760696771） | 0分58秒 |
 | 2026-12-07 15:00 | workflow_dispatch | work/1207-flt-live | success | #1199（47760491960） | 1分10秒 |
 | 2026-12-07 14:23 | workflow_dispatch | work/1207-flt | success | #1198（47755885216） | 2分10秒 |
