@@ -66,6 +66,48 @@ CHAT-1208-MAP-02 の実測（そのログの `## 報告`「判断が必要なこ
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 指示欄の末尾: この指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- CHAT-1208-MAP-02 のログの `## 報告` の状態: 判断待ち（止まる条件に当たらない）
+- 同じ Chat-Ref のコミット: 無し。`MAP` は CHAT-1207-MAP-01 からの系列（最初の指示ではない）
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り
+- #723: open。着手中のコメントは自分（CHAT-1208-MAP-02、このセッション）のものだけ。着手中のコメントを書いた（issuecomment-7490187702）
+- 未マージの work/ ブランチと触るファイルの重なり: `work/1103-ryo5` が docs/notes/github-actions.md の `fetch-x-posts.yml` の行（表の次の行）を変えている。`convert-x-posts.yml` の行とは別の行なので止まらない（ログに書くだけ。隣の行なので、後でそのブランチを取り込むときに衝突しうる）
+- 起票する issue（案5・案6）と同じ主題: `"UI Kit"`・`案5 案6`・`Places ジャンル` で検索して #723 だけ。#665（ジャンル）は open で別の主題
+
+### 手順1: 案2 に要らないコードを消す（8cd9df86c3）
+
+- 消したもの（`scripts/convert_x_posts.py`）: 関数 `overlaid_rows()`・`name_query()`・`reason_kinds()`・`compare_rows()`・`resolve_count_lines()`・`resolve_result_lines()`・`share_form()`、定数 `RESOLVE_COMPARE`・`RESOLVE_COMPARE_CHAINS`、引数 `--resolve-scope`・`--resolve-names`、`Resolver` の `resolveNames` の扱い（`method` の引数・`queries`/`regionCode` の本文・`results`/`confidence` の読み取り）、inputs の「【2】の goo.gl/maps の1件」
+- 消した入力（`.github/workflows/convert-x-posts.yml`）: `resolve_scope`・`resolve_names`（と env の `RESOLVE_SCOPE`・`RESOLVE_NAMES`）
+- `resolve_names` を消してよいかの確かめ: `git grep` で `resolve_names`・`resolve-names`・`resolveNames` を引くと、残るのは別物（`lib/live_candidate.py` の `resolve_names()`）だけで、mode resolve の名前の入力を呼ぶ所は無かった
+- 残したもの: mode `resolve`、引数 `--resolve-urls`、入力 `resolve_urls`、定数 `RESOLVE_API`・`RESOLVE_BATCH`・`RESOLVE_MAX_REQUESTS`・`RESOLVE_INTERVAL`、クラス `Resolver`（`resolveMapsUrls` だけ。メソッドは `place_ids(urls)`、返すのは URL ごとの `(place_id, 失敗の code)`）・`ResolveBadRequest`、関数 `resolve_reason()`・`run_resolve()`（URL ごとの place_id の表を出す。どのシートにも書かない。`--apply` が無ければ予定の回数だけ）、preflight の「（resolve では読むだけ）」
+- メソッド名を `resolve` から `place_ids` に変えた: 引数が1つの `.resolve(x)` は `scripts/tests/test_name_resolvers.py` が名前の解決（`NameBook.resolve`）の呼び出しとみなし、`check_unused_names.NAME_RESOLVERS` に無い関数として落ちた（`check_unused_names.py` は差分に入れてよいファイルに無いので、名前の側を変えた）
+- テスト（`scripts/tests/test_convert_x_posts.py` の `ResolveTest`）: 18本を10本にした。残した・直したもの: 20件ずつの分け方と失敗の code・400 の1件ずつの呼び直し・上限・HTTP の失敗の出し方（message を出さない）と接続の繰り返し・reason のある 400 で止まる・status だけの 400・JSON でない応答。足したもの: dry-run で呼ばない・`--apply` で URL ごとの place_id の表・URL が無ければ呼ばない。消したもの: share_form・name_query・reason_kinds・overlaid_rows（2本）・compare_rows・count・measure（2本）・inputs の goo.gl/maps の行
+- 見つけたこと: CHAT-1208-MAP-02 のテストは `out_row()` を同じファイルに2回定義していた（cloudflare の 249行と、足した 1115行。同じ中身なので結果は変わらない）。足した側を消した
+- `python3 -m unittest discover -s scripts/tests`: 2,755本すべて通った（CHAT-1208-MAP-02 の 2,763本から ResolveTest の差 8本）
+- 文書（同じコミット）:
+  - docs/notes/log-page.md: 「place_id を Google マップの地図の URL から組み立てる（2026-11-13 の決定）」の16進の手順を、mode resolve の手動実行で引く手順に置き換えた（同じ趣旨の項の置き換え）。「旧「ログ」の共有リンクは【2】に残る分だけ」の2か所を、【2】の「店URL」は `www.google.com` か空で共有リンクは残っていない（2026-12-07 に数えた）に直した。104行は `shop_link()` の振る舞い（共有リンクならそのまま）を残し、【2】には残っていないことを足した
+  - docs/notes/github-actions.md の `convert-x-posts.yml` の行: 入力 `mode` の説明に `resolve` と入力 `resolve_urls` を足した（追記）
+  - docs/notes/google-cloud.md: 「コードが呼ぶ API」に Maps Experience agent tools の行、「割り当て」に Resolution の呼び出しがどの行に数えられるかは未確認の項、「無料の枠と単価」に mode resolve の行（Text Search Essentials (IDs Only)、費用はかからない）と確かめた日（2026-12-07、出典の最終更新 2026-11-11 UTC）を足した（追記）
+  - 矛盾して判断が要る記述は無かった
+
+### origin/cloudflare の取り込み（11265fde3b）
+
+- `git merge origin/cloudflare`（dbc0886d81）で docs/decisions/operations.md が衝突した。末尾の追記どうし（こちらの `## 2026-12-08（CHAT-1208-MAP-02）` と cloudflare の `## 2026-12-08（CHAT-1208-FLT-19）`）で両立するので、両方を残して解いた。解いた後の該当箇所（見出しの並び）:
+
+```
+## 2026-12-07（CHAT-1207-MAP-01）
+## 2026-12-08（CHAT-1208-FLT-18）
+## 2026-12-08（CHAT-1208-MAP-02）
+## 2026-12-08（CHAT-1208-FLT-19）
+```
+
+- docs/notes/github-actions.md は自動で合わさった（別の行の変更）
+- 取り込んだ後、`git merge-base --is-ancestor origin/cloudflare HEAD` は真
+
 <!-- guide-links -->
 ---
 
@@ -77,4 +119,4 @@ CHAT-1208-MAP-02 の実測（そのログの `## 報告`「判断が必要なこ
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3c37dbe2.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dbc0886d.md
