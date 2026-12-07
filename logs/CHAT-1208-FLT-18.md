@@ -104,7 +104,7 @@ docs/decisions/automation.md（01:24 の決定）と docs/decisions/operations.m
 
 ## 報告
 
-- 状態: 判断待ち（着手前の確認「指示文の issue の state」に当たった。対象の #722 が閉じており、今の規則には記録だけの指示の例外が無い。ログと決定のほかは何も変えていない）
+- 状態: 判断待ち（着手前の確認「指示文の issue の state」に当たった。対象の #722 が閉じており、今の規則には記録だけの指示の例外が無い。ログと決定のほかは何も変えていない） / 続き: CHAT-1208-FLT-19
 - ブランチ: work/1208-flt
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-FLT-18.md
 - 比較URL: https://github.com/retroeater/mj/compare/4f41a81c3...work/1208-flt
@@ -129,4 +129,4 @@ docs/decisions/automation.md（01:24 の決定）と docs/decisions/operations.m
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c37dbe2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00e55663.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3c37dbe2.md

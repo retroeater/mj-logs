@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 01:49 JST（見た範囲: 2026-12-06 23:49 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-08 01:52 JST（見た範囲: 2026-12-06 23:52 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -9,6 +9,8 @@
 - 2026-12-07 13:17 check-assets.yml failure（push・work/1207-flt-title）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47748265911
 - 2026-12-07 17:28 check-assets.yml failure（push・work/1207-aic）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47780726984
 - 2026-12-07 17:35 check-assets.yml failure（push・work/1207-flt-css）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47781762165
+- 2026-12-08 01:50 check-assets.yml in_progress（push・work/1208-flt） https://github.com/retroeater/mj/actions/runs/47871376589
+- 2026-12-08 01:51 check-assets.yml in_progress（push・work/1207-prp） https://github.com/retroeater/mj/actions/runs/47871568281
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -24,7 +26,9 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1208-FLT-19.md（着手 2026-12-08） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1208-FLT-19.md
 - CHAT-1208-MAP-02.md（着手 2026-12-08） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1208-MAP-02.md
+- CHAT-1208-PRP-125.md（着手 2026-12-08） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1208-PRP-125.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
