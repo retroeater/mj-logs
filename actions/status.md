@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 08:04 JST
+- 書き出した時刻: 2026-12-08 08:08 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -61,7 +61,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | in_progress | #54（47939656088） |  |
+| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #54（47939656088） | 8分47秒 |
 | 2026-12-07 08:50 | workflow_dispatch | work/1207-pcr | success | #53（47718632906） | 8分16秒 |
 | 2026-12-07 08:37 | workflow_dispatch | work/1207-pcr | success | #52（47717368248） | 9分05秒 |
 | 2026-12-05 11:46 | workflow_dispatch | work/1205-wkp | success | #51（47469485044） | 8分33秒 |
@@ -228,7 +228,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | in_progress | #1216（47939691729） |  |
+| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #1216（47939691729） | 6分33秒 |
 | 2026-12-08 07:47 | push | cloudflare | success | #1215（47937792692） | 0分52秒 |
 | 2026-12-08 07:37 | workflow_dispatch | work/1208-top | success | #1214（47936123217） | 8分37秒 |
 | 2026-12-08 03:01 | workflow_dispatch | work/1208-top | success | #1213（47885641999） | 8分52秒 |
@@ -380,7 +380,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | in_progress | #137（47939712118） |  |
+| 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #137（47939712118） | 6分22秒 |
 | 2026-12-07 08:51 | workflow_dispatch | work/1207-pcr | success | #136（47718651966） | 3分33秒 |
 | 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #135（47717387183） | 5分09秒 |
 | 2026-12-04 16:22 | workflow_dispatch | work/1204-pcr | success | #134（47288669116） | 3分39秒 |
