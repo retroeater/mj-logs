@@ -99,17 +99,45 @@ CHAT-1207-AIC-76 の判断待ちに平野さんが答えた。未レビューの
 | 提案: 後読みで「本」を漢字の後では除かないので、「白鳥翔の単行本のタイトルは？」「絵本のタイトル」なども獲得タイトルで答える。`簡略化:` の上限と docs にこの取りこぼしが書かれていない | 見送り（#654 にコメントで移した。実装に影響しない書き方の提案は直さない、docs/notes/self-review.md「収束」） |
 | 提案: 「別の人」の判定は titled を持つ大会の間だけ。別名の行き先の片方が在籍者でもタイトルのデータの人でもないと、もう一方の獲得タイトルで答える。今のデータでは起きない（5大会の別名 41件で行き先が大会ごとに違うキーは0件） | 見送り（同上。#654 にコメントで移した） |
 
+- 提案2件を移したコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7471885825
+
+### 4. マージ
+
+- マージの条件（AIC-76 の条件とこの指示の条件）: テスト pass 292 / fail 0、scripts のテストは AIC-76 で OK（生成は以降変えていない）、こばりしんの答えは決定の文、白鳥翔・魚谷侑未の獲得タイトルは個別ページと同じ並び・値（AIC-76 の `## 経過`）、タイトル以外と既存の champions の答えは変わらない、レビューは要修正なしで収束、決定に無い形は選んでいない。すべて満たした
+- push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` は真。`git push origin work/1207-aic:cloudflare`: `9961f55d25..623b7d1ba7`（AIC-76 のコード・データ、AIC-77 の記録、この指示の直しを含む）
+- `Workers Builds: mj-ask`（623b7d1ba7）: success https://github.com/retroeater/mj/runs/146401767170
+- マージ後の作り直し（push の「ページの再生成」）: run 47750303241 success（https://github.com/retroeater/mj/actions/runs/47750303241）。データのコミットは無し（data-profile.json は作業ブランチで作り直した値のまま）
+
+### 5. 本番の確かめ
+
+- `GET /api/ask/status`: `{"status":"open","remaining":10,"max":200}`（10問以上）
+- 「こばりしんのタイトルを取ったのは何回？」: `{"status":"answered","lead":"","answer":"こばりしんさんの獲得タイトルはありません。","notes":[],"asof":[],"sources":[{"label":"こばりしんのタイトル戦の決勝","url":"/title/?q=%E3%81%93%E3%81%B0%E3%82%8A%E3%81%97%E3%82%93"}],"remaining":8,"contests":[],"players":[{"name":"こばりしん","contest":"","url":"/pro/shin.kobari.28/"}]}`
+- 「白鳥翔のタイトルを取ったのは何回？」: `{"status":"answered","lead":"","answer":"白鳥翔さんはタイトルを6回獲得しています。第42期鳳凰戦、第6期鸞和戦、第41期鳳凰戦、第15期麻雀グランプリMAX、第25期麻雀マスターズ、第24期麻雀マスターズ。","notes":[],"asof":[],"sources":[{"label":"白鳥翔のタイトル戦の決勝","url":"/title/?q=%E7%99%BD%E9%B3%A5%E7%BF%94"}],"remaining":8,"contests":[],"players":[{"name":"白鳥翔","contest":"","url":"/pro/sho.shiratori.23/"}]}`
+- 本番の個別ページ（https://ryoei.pro/pro/sho.shiratori.23/ の HTML の「獲得タイトル」）: 第42期鳳凰戦、第6期鸞和戦、第41期鳳凰戦、第15期麻雀グランプリMAX、第25期麻雀マスターズ、第24期麻雀マスターズ。答えと同じ並び・値
+- どちらも決定の形どおり。revert はしていない
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1207-aic
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-78.md
+- 比較URL: https://github.com/retroeater/mj/compare/9961f55d25...623b7d1ba7
+- 確認用URL: なし（Worker はプレビューを持たない。本番の2問を経過に書いた）
+- マージ: 済（cloudflare 623b7d1ba7。`Workers Builds: mj-ask` success。AIC-76 のコードと AIC-77 の記録を含む。この報告は docs/logs だけの追いの push）
+- issue: #654 に着手中・レビューの提案2件・結果をコメントした
+- 判断が必要なこと: なし（レビューの提案2件は #654 に移した）
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj df5c79d9）: https://github.com/retroeater/mj-logs/tree/main/guide/df5c79d9
+ガイド文書（この版を写した時点の最新、mj a537713d）: https://github.com/retroeater/mj-logs/tree/main/guide/a537713d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/df5c79d9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a537713d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md

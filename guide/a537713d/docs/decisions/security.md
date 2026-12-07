@@ -341,3 +341,18 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - 直した: `ask.mjs` の `NOSNIFF` を `weekly.mjs` でも使う。ほかのヘッダと本文は変えない
 - マージは CHAT-1206-PCR-07 と同じ条件（対象を週次の入口の 401・200 に置き換え、本番は 401 で確かめ、200 は合言葉が要るのでテストで代える）で承認
 - 作業中の回答: なし
+
+## 2026-12-05・12-07（CHAT-1207-PCR-09）
+
+- 2026-12-05: #668 の残り（CHAT-1205-PCR-06 の節の「後の指示に回したもの」。その節は後の指示を CHAT-1205-PCR-07 と書いたが、実際の番号は CHAT-1207-PCR-09）をこの指示で直す
+- 2026-12-07: 直し方は PCR-01〜06 と同じ形で Code が案を出してそのまま進める（知らせの段を、依存を入れない別の job〈権限は最小。issue に書くなら `issues: write` だけ〉に移し、結果は job の出力で渡す）
+- 直した: 依存を入れる12の job から `issues: write` と、既定でトークンを受け取る段（`upsert-issue`・`actions/github-script`）を外した
+  - issue を書く段は、依存を入れない別の job に移した（`check-image-links.yml` の check_issue・saikyo_issue・sns_book_issue、`check-meibo.yml` の meibo_issue・ampai_issue、`check-saikyo-unregistered.yml:check_issue`、`check-wayhome.yml:notice`、`sync-dojo-calendar.yml:notice`、`sync-yotei.yml:notice`、`regenerate-page.yml:wayhome_notice`、`update-live-channel.yml:notice`、`fetch-redirect-counts.yml:comment`）
+  - 前回の知らせを読む段は、依存を入れる job の前の job に移した（`check-wayhome.yml:prev`、`regenerate-page.yml:wayhome_prev`）
+  - #352 の節の差し替え（`check_image_links.py --issue-section`）は、読む直後・書く直前に行うよう、書く job の中で行う（標準ライブラリだけで動く）
+  - job の間で渡す中身（本文・結果の JSON）は gzip して base64 にする。受け取る側の環境変数1つの上限（128KB）のため（sns_book の結果は全件切れのとき base64 だけで約 384KB、gzip で約 53KB）
+  - 走査のテストは、既定でトークンを受け取る action の段も数え、依存を入れる job が `issues: write` を持たないこと、issue を書く job の checkout が資格情報を残さないことも見る。例外は0
+  - 呼ぶ側（`run-daily.yml` など）の権限は変えていない（呼ばれる側の job が求める権限は今までと同じ範囲）
+- #668 で直したもの（CHAT-1204-PCR-01〜CHAT-1207-PCR-09。PCR-07・08 は #619）: `regenerate-page.yml`・`update-live-channel.yml`・`fetch-gsc.yml` の push の段と、依存を入れない別の job への切り出し（`fetch-gsc.yml:robots`・`update-live-channel.yml:unused_prev`）、走査のテスト（PCR-01〜05）／共通の部品 `commit-push` とそれを使う4本・`regenerate-saikyo.yml:abema`（PCR-06）／`upsert-issue` と知らせの段の12の job、既定のトークンを数える走査のテスト（この指示）
+- マージは条件付きで承認（テストが例外なく全部通る／変えたワークフローすべての手動実行〈書き込まない形〉が success、無い本は bare で代える／分けた job を bare の4通りで確かめる／zizmor の件数が増えない／差分が `upsert-issue`・それを使うワークフロー・知らせの段のあるワークフロー・呼ぶ側の権限・テスト・説明の docs だけ／走査のテストの例外が0で、origin/cloudflare では今回の対象で落ちる／呼ばれ方ごとの振る舞いが変わらない／レビューの指摘が残っていない）
+- 作業中の回答: なし
