@@ -60,15 +60,61 @@ CHAT-1208-MAP-03 は、共有リンク（maps.app.goo.gl）の形を確かめる
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 指示欄の末尾: 指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- CHAT-1208-MAP-03 のログの `## 報告` の状態: 判断待ち。末尾に ` / 続き: CHAT-1208-MAP-04` を足した（f3153fe3a6）
+- 同じ Chat-Ref のコミット: 無し。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行とも有り
+- #723: open。着手中のコメントは自分のもの（CHAT-1208-MAP-02・03、このセッション）だけ。着手中のコメントを書いた（issuecomment-7498011662）
+- 未マージの work/ ブランチと触るファイルの重なり: CHAT-1208-MAP-03 のときと同じく `work/1103-ryo5` が docs/notes/github-actions.md の `fetch-x-posts.yml` の行（別の行）を変えているだけ。止まらない
+
+### origin/cloudflare の取り込み（1162900027）
+
+- 衝突なし。取り込んだ変更に `scripts/`・`.github/` は無い（`git diff --stat HEAD^1 HEAD -- scripts .github` が空）ので、コード・ワークフローは CHAT-1208-MAP-03 の最後の差分（c2d5a94e00）のまま
+- `python3 -m unittest discover -s scripts/tests`: 2,783本 OK。`git merge-base --is-ancestor origin/cloudflare HEAD` は真
+
+### 手順1: 共有リンクの2つの形を当てる
+
+- 起動前の確かめ: 別セッションの「候補の調べもの」（`research-candidates.yml`、R_候補 のブックに書き、SNS ブックと選手のブックを読む）が 22:23〜22:43 UTC に続けて3本動き（22:32・22:41 に新しく起動）、「ページの再生成」（読むだけ）も 22:37 から動いていた。ほかに 19:13 UTC から queued のまま動いていない「候補の調べもの」が1本ある。CLAUDE.md の待ちの上限（15分）を超えたので、22:43:50 UTC に起動した。mode resolve は 3層のブックの【1】【2】と SNS ブックを読むだけで、書き込みの関数を呼ばない（CHAT-1208-MAP-03 のログ「手順2」）。動いていた run が書くのは R_候補 のブックだけで、読む範囲と重ならない
+- 当て方: 1回の手動実行（`dry_run` false）に、付いた形・外した形と、取り込みの後のコードの確かめとして CHAT-1208-MAP-03 で当てた `www.google.com/maps/place/...` の形を加えた3件を1要求で渡した
+- 比べる相手: 喜山飯店の place_id `ChIJ4aWLlWiMGGARkfA23FBx8gk`（CHAT-1208-MAP-03 のログ「手順2」の表の値）。origin/cloudflare の `log/search.json` と本番の `https://ryoei.pro/log/search.json`（UA に `mj-internal`）の喜山飯店の place_id もこの値（2026-12-07 22:46 UTC に確かめた）
+
+| 形 | 当てた URL | 返った place_id | 比べる相手と | HTTP（失敗の code） | 呼んだ時刻（UTC） |
+|---|---|---|---|---|---|
+| 共有リンク・`?g_st=ic` 付き | `https://maps.app.goo.gl/qtvrZQZq7Kk9sqHN7?g_st=ic` | ChIJ4aWLlWiMGGARkfA23FBx8gk | 同じ | 200（失敗の code なし） | 2026-12-07 22:44:16 |
+| 共有リンク・外した形 | `https://maps.app.goo.gl/qtvrZQZq7Kk9sqHN7` | ChIJ4aWLlWiMGGARkfA23FBx8gk | 同じ | 200（同上） | 2026-12-07 22:44:16 |
+| `www.google.com/maps/place/...`（再確かめ） | `https://www.google.com/maps/place/%E5%96%9C%E5%B1%B1%E9%A3%AF%E5%BA%97/data=!4m2!3m1!1s0x60188c68958ba5e1:0x9f27150dc36f091` | ChIJ4aWLlWiMGGARkfA23FBx8gk | 同じ | 200（同上） | 2026-12-07 22:44:16 |
+
+- run 47937138292（f3153fe3a6、workflow_dispatch、success）。出力は「呼んだ要求: 1回（3件 2026-12-07 22:44:16 UTC）」。HTTP の失敗なら「止めた」の行が出る形で、出ていない。Resolution API の呼び出しはこの指示で **1回**
+- 付いた形も解決したので、「`?` より後ろを外して渡す」は書かない
+
+### 手順2: 文書と決定（401a9edbf1、決定はこのログと同じコミット）
+
+- docs/notes/log-page.md の mode resolve の手順の項: 「`maps.app.goo.gl` の形は…まだ当てて確かめていない」を、共有リンク（`?g_st=ic` は付けたままでも外しても同じ）でも今の place_id と同じ値が返るのを確かめた、に置き換えた
+- docs/notes/google-cloud.md の「コードが呼ぶ API」の Maps Experience agent tools の行: 確かめた形（`www.google.com/maps/place/...` と `maps.app.goo.gl` の共有リンク）を足した
+- docs/decisions/operations.md: `## 2026-12-08（CHAT-1208-MAP-04）` に「決定」を書いた。CHAT-1208-MAP-03 の節には止まった経緯が書かれていない（決定だけ）ので、結果は足していない（README「実装が済んだかどうかの追記はしない」）
+
+### マージの条件の確かめ（マージの前）
+
+- テスト: `python3 -m unittest discover -s scripts/tests` 2,783本 OK
+- `convert-x-posts.yml` の `workflow_call` の節（`workflow_call:` から `permissions` まで）は origin/cloudflare と同じ（`diff` で差なし）。`run-daily.yml`・`run-monthly.yml` は差なし（`git diff --quiet`）。`scripts/convert_x_posts.py` の消えた行は mode の選択肢・振り分けの辞書・preflight の1行（closed の出力は同じ）の3行だけで、mode all・stations・closed の処理は変わらない
+- 共有リンクの外した形: 解決し、比べる相手と同じ（上の表）
+- 生成物の差分: なし（`git diff --name-only origin/cloudflare...HEAD` は許されたファイルだけ。ページ・`*/search.json` は無い）
+- mode resolve の書き込み: `run_resolve()`・`Resolver` に書き込みの関数の呼び出しは無い
+- 差分のファイル: `scripts/convert_x_posts.py`・`scripts/tests/test_convert_x_posts.py`・`.github/workflows/convert-x-posts.yml`・docs/notes の3本・docs/decisions/operations.md・docs/logs の3本だけ（許されたもの以外は0件）
+- 自己レビュー: この指示で変えたのは docs と logs だけ（docs/notes/self-review.md「対象」の外）。コードは CHAT-1208-MAP-03 の2回目のレビューを受けた形（c2d5a94e00）から変えていない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7ee18d97）: https://github.com/retroeater/mj-logs/tree/main/guide/7ee18d97
+ガイド文書（この版を写した時点の最新、mj 63da93d1）: https://github.com/retroeater/mj-logs/tree/main/guide/63da93d1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ee18d97/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dbc0886d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
