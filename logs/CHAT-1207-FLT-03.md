@@ -69,6 +69,35 @@
 
 ## 経過
 
+- 0. 「指示」欄の末尾と指示文の最後の行が一致（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。貼る時機は「別のセッションに貼る」だが、FLT-02 を終えた同じセッションに貼られた（作業ブランチは分けた）
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`work/1207-flt-live` はリモートに無く、origin/cloudflare（a537713de）から作った
+- 1. issue: 「放送対局 絞り込み」「放送対局 プルダウン」「live 絞り込み」「放送対局 題名」で検索。#362・#695 はクローズ済みで、同じ論点の open issue は無い。#721 を起票して着手中のコメント
+  - 未マージの work/ との重なり: work/1204-prp-nenpyo（style.css の年表の節）、work/1205-top（design.md の別の行）、work/1207-flt（style.css の変数のセレクタ・表のページの余白・質問欄、design.md の別の行）、
+    work/1207-flt-title（style.css の pro/ の絞り込みの部品の規則を `:is(.mj-pro, .mj-title)` に広げた行、design.md の title/ の行）。generate_live_pages.py・live.js を変えている未マージのブランチは無い
+  - work/1207-flt-title と同じ行（`.mj-pro .mj-pro-filter-btn` など）を live/ のために広げると取り込みで衝突するので、その行は変えず、live/ の検索欄の段・1行・シートを `<div class="mj-pro mj-live-n-filter">` で包んで pro/ の規則をそのまま当てた（`.mj-pro` の根の規則はリーグの色の変数だけ）。live/ だけの規則は style.css の放送対局の節に置いた
+  - regenerate.py の `SHARED_GENERATORS` も、FLT-02 が `title_pages` を足した行の隣を避けて `exam_episodes` の後ろに置いた
+- 2. 実装（e7c3f4f7c）
+  - `scripts/generate_live_pages.py`: `build_picker()`・`title_items()` と題名のシートの定数を消し、題名は `page_heading()`（`.mj-saikyo-n-page-title`、28px 太字の文字だけ）。トップは h1「放送対局」→ 検索欄の段（検索欄・絞り込みのアイコン・人名の候補）→ 絞り込み中の1行 → シート → 件数の文 → ★0人の案内 → 段 → 全件の行。
+    シートは `filter_sheet()`（pro/ の `FAV_FACET`・`SHEET_TITLE`・`CLEAR_LABEL`・`FAV_EMPTY`・`CHEVRON`・`close_button()` を読む）。行の値は `filter_values()` で、トップの行の `data-taikai`・`data-year`・`data-access`・`data-stream`・`data-stage`（空なら属性を省く）
+  - pro/ の生成が live/ を読むので import が循環する（pro → live → pro）。live/ では pro の属性を関数の中でだけ読む（モジュールの読み込みの段では読まない）。どちらを先に読んでも import が通ることを確かめた
+  - `assets/live.js`: 題名のシートの `bindSheet()` を消し、pro.js の絞り込みの純関数（`parseFilter`・`filterQuery`・`toggleFilter`・`filterMatches`・`filterCount`・`valuesSummary`・`filterSummary`）と `favNames`・`rowFilterValues` を写して書き出す。
+    `render()` は「検索（語・人）と絞り込みの重ね掛け」に。URL は絞り込みのクエリの後ろに今までの `?q=`・`?player=`・`?from=`。シートの開閉・画面の切り替えは `bindFilter()`（pro.js・title.js と同じ動き）
+  - URL のキー（Code の案）: `taikai`（title/ の入口〈#720〉と同じ語）・`year`・`access`（`free`・`members`）・`stream`（`live`・`video`）・`stage`（`final`）
+  - `style.css`: 放送対局の節に、検索欄の段の2列・アイコンの右端・カテゴリの行のボタンの初期化・大会名のチップ（`minmax(96px, 1fr)`、収まらなければ2行）。検索欄と行の面の間の 16px は `.mj-live-n-search ~ section` を `.mj-live-n-filter ~ section` に。`.mj-saikyo-n-picker`・`.mj-saikyo-n-sheet` の CSS は消していない
+  - `scripts/regenerate.py`: `SHARED_GENERATORS["live_pages"] = ("pro_pages",)`
+- テスト: `test_live_pages.py`（`FilterTest`: 年をまたぐ・公開と配信の両方・単一の値・トップの行だけの data・シートの6カテゴリと値・タイトル戦と期の題名。`test_layout` に h1 と絞り込み）、`live.test.js`（重ね掛け・年をまたぐ行・公開の両方・★の一致〈実況では当てない・0人〉・壊れた★・URL の読み書きと往復・絞り込みと一緒の `?q=`・`?player=`・`?staff=`・値の押し方・要約）。
+  `test_search_clear.py` は `build_search()` の引数が増えたので呼び方だけ直した。変更前のコード（a537713de）で新しい検査が落ちることを確かめた（Python 7件、JS はファイルごと）。全体 2704 件 OK、node 50 件 OK
+- docs（7644edb84）: live-page-design.md の 2-8 に「トップの絞り込み」、段の「大会から探す」と 2-10 の「トップ・タイトル戦・期」の題名の記述。docs/notes/design.md には live/ の題名のプルダウンを書いた行が無かった（最強戦の年度ページ・houou/ の順位変動の行だけ）ので変えていない
+- 3. 作り直し: regenerate-page.yml（live_pages）を dry_run・compare_ref origin/cloudflare → 新旧で中身の違うファイルはトップ1・タイトル戦21・期177 の 199件だけ（個別 970 は同じ。_redirects・data/ も同じ）。本実行（4c9253fdf）で同じ 199件と sitemap-live.xml（変わったページの lastmod の 194行）
+- 画面写真（`CHAT-1207-FLT-03/`、headless Chromium・UA に mj-internal）: 360・1280 × 明・暗 × トップ／タイトル戦: 十段戦＋ステージ: 決勝／公開: 無料＋年: 2025／★（佐々木寿人・清水香織を localStorage に）／シート（一覧と、タイトル戦の値で十段戦）／タイトル戦のページ（十段戦）／期のページ（第43期十段戦）。変更前はトップ・タイトル戦・期（`-before`）
+  - 実測: どの幅・配色でも検索欄とアイコンの上端が同じ（115px）・横のはみ出しなし。十段戦＋決勝 5行（丸 2）、無料＋2025 76行（丸 2）、★ 138行（丸 1）、十段戦 90行。絞り込み中は段を隠す。URL は `?taikai=judan&stage=final`・`?year=2025&access=free`（カテゴリの並びで書き直す）
+  - 絞り込み中の1行は 360px で2行に折り返すことがある（「タイトル戦: 十段戦・ステージ: 決勝」。検索欄の段は折り返さない）
+- 検索のリンク: `?q=十段戦`・`?q=十段戦 決勝 2025`・`?player=佐々木寿人&from=…`・`?player=佐々木寿人`・`?staff=古橋崇志`・`?q=該当しない語xyz`・`?name=清水香織`・クエリなし の8件で、出る行・検索欄・書き直した URL・段・0件の文が変更前と同じ
+- 重ね掛け: `?taikai=judan&q=決勝` は0行で「該当する対局はありません」（十段戦の決勝は「十段位決定戦」の名前で、変更前の「十段戦 決勝」の検索も0行）。★0人は pro/ と同じ案内だけで0件の文は出さない。「解除」で段に戻りアイコンへフォーカス。`?player=…&stage=final` は 17行、続けて検索欄に打つと人の絞り込みが外れ、絞り込みは残る
+- 他のページ: pro/（シートの一覧・値まで開く）・saikyo/2025/（年のシート）・title/・title/houou/・houou/・live/ の個別ページ2つ を、変更前と全ページの画面写真（写真の画像は隠す）で比べ、360・1280 × 明・暗の全 40 件が一致
+- 告知動画の撮影（`scripts/promo_video/live/capture.mjs`、2026-11-29）は場面6で `#livePicker`・`#liveSheet`（タイトル戦の題名のシート）を押している。この変更の後の本番では場面6が動かない（指示の範囲外なので変えていない）
+
 ## 報告
 
 - 状態: 対応中
