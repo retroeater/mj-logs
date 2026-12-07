@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 08:27 JST（見た範囲: 2026-12-07 06:27 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-08 08:29 JST（見た範囲: 2026-12-07 06:29 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,8 +10,8 @@
 - 2026-12-07 17:28 check-assets.yml failure（push・work/1207-aic）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47780726984
 - 2026-12-07 17:35 check-assets.yml failure（push・work/1207-flt-css）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47781762165
 - 2026-12-08 04:13 research-candidates.yml queued（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/47899610594
-- 2026-12-08 08:18 research-candidates.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/47943041412
-- 2026-12-08 08:18 research-candidates.yml pending（workflow_dispatch・work/1208-pcr） https://github.com/retroeater/mj/actions/runs/47943067158
+- 2026-12-08 08:27 research-candidates.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/47944494003
+- 2026-12-08 08:28 check-assets.yml in_progress（push・work/1208-gdv-refs） https://github.com/retroeater/mj/actions/runs/47944636798
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -19,15 +19,15 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-08 01:58 research-candidates.yml success（workflow_dispatch・cloudflare）所要 13分59秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47872921657
-- 2026-12-08 02:13 research-candidates.yml success（workflow_dispatch・cloudflare）所要 11分44秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47876032720
-- 2026-12-08 02:25 research-candidates.yml success（workflow_dispatch・cloudflare）所要 11分05秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47878560062
-- 2026-12-08 02:36 research-candidates.yml success（workflow_dispatch・cloudflare）所要 11分46秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47880874474
-- 2026-12-08 02:48 research-candidates.yml success（workflow_dispatch・cloudflare）所要 12分01秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47883265813
-- 2026-12-08 03:01 research-candidates.yml success（workflow_dispatch・cloudflare）所要 12分30秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47885630675
-- 2026-12-08 03:13 research-candidates.yml success（workflow_dispatch・cloudflare）所要 10分15秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47888171249
-- 2026-12-08 03:34 research-candidates.yml success（workflow_dispatch・cloudflare）所要 10分17秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47892243024
-- 2026-12-08 03:53 research-candidates.yml success（workflow_dispatch・cloudflare）所要 10分05秒（直近20回の中央値 9分56秒） https://github.com/retroeater/mj/actions/runs/47895976537
+- 2026-12-08 01:58 research-candidates.yml success（workflow_dispatch・cloudflare）所要 13分59秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47872921657
+- 2026-12-08 02:13 research-candidates.yml success（workflow_dispatch・cloudflare）所要 11分44秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47876032720
+- 2026-12-08 02:25 research-candidates.yml success（workflow_dispatch・cloudflare）所要 11分05秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47878560062
+- 2026-12-08 02:36 research-candidates.yml success（workflow_dispatch・cloudflare）所要 11分46秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47880874474
+- 2026-12-08 02:48 research-candidates.yml success（workflow_dispatch・cloudflare）所要 12分01秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47883265813
+- 2026-12-08 03:01 research-candidates.yml success（workflow_dispatch・cloudflare）所要 12分30秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47885630675
+- 2026-12-08 03:13 research-candidates.yml success（workflow_dispatch・cloudflare）所要 10分15秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47888171249
+- 2026-12-08 03:34 research-candidates.yml success（workflow_dispatch・cloudflare）所要 10分17秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47892243024
+- 2026-12-08 03:53 research-candidates.yml success（workflow_dispatch・cloudflare）所要 10分05秒（直近20回の中央値 9分37秒） https://github.com/retroeater/mj/actions/runs/47895976537
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
