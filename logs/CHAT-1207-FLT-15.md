@@ -125,16 +125,48 @@ pro_pages は各大会（houou・ouka・jwrc・wrcr）・saikyo/・title/ の生
 | `generate_pro_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
 | `generate_saikyo_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → live_pages → saikyo_pages → title_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → live_pages → saikyo_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
 
+
+### 自己レビュー（新しい文脈のサブエージェント）
+
+1回目: ask_data* の読み込みの洗い出し（ask_data は `title/search.json` だけ、ouka・jwrc・wrcr は同じ、schedule は pro/plans.json・title/search.json・pro/search.json、saikyo は生成物を読まない）、全 `generate_*.py`・`all`・`scripts/lib/` で集合が同じで並びだけが変わる、`_redirects` を書く順（live → saikyo → pro）は変わらない、検査は変える前で失敗、テスト 2744 件 OK、を確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| docs/notes/ask-worker.md の「push での作り直し」の書き換えは RUN_LAST と別の話（FLT-14 の判定に記述を合わせたもの）で、成果物のコミット d6d675872 に混ざっている（要修正） | 直した: 1decdb3fd で戻し、67d83b223（docs だけ）で入れ直した。push 済みの履歴は書き換えていないので、d6d675872 にはハンクが残る（下の2回目の提案） |
+| 検査の読むページが列挙で、`ask_data_<大会>` を足すと漏れる（提案） | 直した（1decdb3fd。`known_pages()` のうち `ask_data` で始まり `ask_data_saikyo` でないものから作る） |
+| static-generation.md の「AI 検索のデータ」は ask_data_saikyo を含まない（提案） | 直した（1decdb3fd。「最強戦の分を除く」） |
+
+2回目（1decdb3fd・67d83b223 だけ）: 要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 無関係なハンクは d6d675872 にまだ入っており、分かれているのは差分の合計だけ（提案。履歴を書き換えるしかないが、push 済みなので今の形で足りると判断してよい） | 意図どおり（push 済みの作業ブランチの履歴は書き換えない。1decdb3fd の本文に戻した旨を書いた） |
+| 参考: docs/notes/pro-pages.md 135 行目・static-generation.md 278 行目の「pro_pages を最後に作る」は、この差分の前から ask_data_schedule・top_page が後にあり古い（差分の外） | 見送り（今回の差分で新しく古くなった記述ではない。報告に残す） |
+
+ログの訂正: 最初の push で live_pages を「輪ではない」に入れていたが、pro_pages が live_pages も書く `_redirects` を読むので輪の組に移した（2回目の push）
+
+### 決定
+
+docs/decisions/automation.md に足した
+
+### issue
+
+- #722（閉じたまま）に、止まる条件に当たってマージしなかったことと、輪の組と選択肢をコメントした
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち（止まる条件「title/ と live/ の組のほかに、順では解けない読み合い（輪）が見つかった」に当たった。ask_data* の並びの直しは作業ブランチにあり、マージしていない）
 - ブランチ: work/1207-flt-order
 - ログ: https://github.com/retroeater/mj/blob/work/1207-flt-order/docs/logs/CHAT-1207-FLT-15.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt-order
-- 確認用URL: なし
-- マージ: 未
-- issue: #722
-- 判断が必要なこと: なし
+- 比較URL: https://github.com/retroeater/mj/compare/e613c4bb1...work/1207-flt-order
+- 確認用URL: なし（生成物が変わらない変更のため、プレビューは見ない決定）
+- マージ: 未（止まる条件に当たったため）
+- issue: #722（閉じたまま。着手と判断待ちをコメント）
+- 判断が必要なこと:
+  1. 輪の組（pro_pages ⇄ houou・ouka・jwrc・wrcr・saikyo・title・live。pro/ が各ページの生成物を読み、各ページが `lib/pro_search` で `pro/search.json` を読む。`lib/pro_search.py` の `簡略化:`、2026-11-30 の決定 O13 で受け入れ済み）をどう扱うか。選択肢: (a) 今のまま。並びの検査も title/・live/ と同じく例外として扱う（このブランチの形） (b) pro/ を2回作るなど2周で解く (c) 各ページが `pro/search.json` の元を直接読む形に変える
+  2. (a) なら、作業ブランチ（ask_data・ouka・jwrc・wrcr を `RUN_LAST` に足して title/ の後に動かす。作り直すページの集合は31件とも同じで並びだけが変わる）をマージしてよいか
+  3. 輪ではないが pro/ より先に動いて `pro/search.json` を読むページ（ryoei_pages、video_wayhome・wayhome_episodes・mtsuku_episodes・study_episodes・exam_episodes。どれも既存の `簡略化:` に書かれている）も `RUN_LAST` で pro/ の後に並べるか
+  4. docs/notes/pro-pages.md・static-generation.md の「pro_pages を最後に作る」の記述が古い（この作業の前から。直すかは別）
 - 未確認の項目: なし
 - エラー: なし
 
