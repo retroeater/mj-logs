@@ -115,7 +115,7 @@ work/1208-gdv の箇所（先端 1f50eb939b、2026-12-07 22:37 UTC に cloudflar
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1208-WKP-41
 - ブランチ: work/1208-wkp
 - ログ: https://github.com/retroeater/mj/blob/work/1208-wkp/docs/logs/CHAT-1208-WKP-40.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-wkp
@@ -134,12 +134,12 @@ work/1208-gdv の箇所（先端 1f50eb939b、2026-12-07 22:37 UTC に cloudflar
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 63da93d1）: https://github.com/retroeater/mj-logs/tree/main/guide/63da93d1
+ガイド文書（この版を写した時点の最新、mj 6ece9437）: https://github.com/retroeater/mj-logs/tree/main/guide/6ece9437
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/63da93d1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md

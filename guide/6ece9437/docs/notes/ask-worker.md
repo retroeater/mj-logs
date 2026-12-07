@@ -128,7 +128,7 @@ pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の
 
 ## データ（data.json）
 
-`generate_ask_data.py` が次を読んで1つにまとめる。週次の `regenerate.py all` で作り直す（push での作り直しは、この生成スクリプトか `scripts/lib/` が変わったとき）。
+`generate_ask_data.py` が次を読んで1つにまとめる。週次の `regenerate.py all` で作り直す（push での作り直しは、この生成スクリプト・読む生成スクリプト〈`regenerate.py` の `SHARED_GENERATORS` を最後までたどった元〉か `scripts/lib/` が変わったとき、#722）。
 
 - 鳳凰戦リーグの成績: 「鳳凰」タブ（`generate_houou_pages.py` の `load_rows()`・`current_names()` をそのまま使う。改名は「別名」で現在名に名寄せ、HOU-13）。
   退会者を含む全員。`players` の1行は `[期, 期の番号(前期 1・後期 2・通期 0、#541), リーグ, 順位, 結果, 合計(, 入替戦に出た印 1)]`（最後の 1 は「入替戦」列が Y で「結果」が入替戦の後の結果の行だけ、2026-10-18）（`houou/results/<選手名>.json` の rows の先頭6列と同じ）
@@ -140,7 +140,7 @@ pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の
 - 名前の辞書は「プロ」「連盟プロ以外」「別名」から作り、SNS ブック（X の画像）は読まない（`lib/houou_race.py` の `load_name_book()` から X を除いた形）
 - 時点 `asof`: リーグは成績の最後の期（「第43期前期終了時点」）、決勝は最後の期（「第42期まで」）、放送対局は最後の配信日
 
-`title/search.json` は `regenerate.py all` の中で `ask_data` より後に作られる（名前の順）。決勝の反映が1回遅れることがあるが、`title/` は毎日作り直されるので、次の週次で追いつく。
+`title/search.json` を読むので、`ask_data`（と ouka・jwrc・wrcr）は `regenerate.py` の `RUN_LAST` で title/ の後に作る（#722）。
 
 大きさは 628KB（2026-10-11、gzip で 144KB）。Workers の上限は Free・Paid とも圧縮前 64 MiB（公式の Limits「Worker size」、2026-10-11 に確認）。
 

@@ -72,15 +72,70 @@ WKP のチャット（2026-12-05〜12-08、CHAT-1205-WKP-31〜CHAT-1206-WKP-39�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致した
+- CHAT-1208-WKP-40 のログの `## 報告` は「判断待ち」だった
+- work/1208-gdv: リモートにまだある（先端 ad9644f457）が、`git merge-base --is-ancestor origin/work/1208-gdv origin/cloudflare` が真（マージ済み）
+- Chat-Ref の重複: CHAT-1208-WKP-41 のコミットは無い。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: origin/work/1208-wkp は WKP-40 のログの push で cloudflare の祖先（マージ済み）、ローカルの work/1208-wkp も祖先だったので、`git merge --ff-only origin/cloudflare` で ad9644f457 へ進めた（cloud-sessions.md「作業ブランチの用意」の「リモートに無いか、マージ済み」）
+- #564: open。他セッションの着手中コメントは無い。着手中のコメント https://github.com/retroeater/mj/issues/564#issuecomment-7498750313
+- 同じ論点の issue（REST の検索。「_template.md 範囲」「Actions 使用量」「切り上げ」「instruction-template 範囲」「使用量 見積もり」、open・closed とも）: 範囲の定型の行・使用量の見積もりの規則を扱うものは無い（#564 はこの指示の対象。#298・#647 は closed で使用量の監視・削減）
+
+### 1. 追記先・残り容量・未マージのブランチ（cloudflare ad9644f457）
+
+| 文書 | 着手時 | 上限・警告域 | 直した後 |
+|---|---|---|---|
+| docs/instruction-template.md | 10545 バイト | 警告 12288（差 1743）・上限 14336 | 10599（+54） |
+| docs/notes/chat-routines.md | 35891 バイト | なし | 36279（+388） |
+| docs/decisions/operations.md | 481100 バイト | なし | 末尾の WKP-40 の節を置き換え（+約20行） |
+| docs/notes/handover-archive-2026.md | 162699 バイト | なし | +7行 |
+
+前提と実物の突き合わせ:
+
+- 雛形: GDV の後の 17行目に「範囲を CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md のすべてにし」の句がある。前提どおり。同じ並びの列挙はガイド文書のほかの場所に無い（`git grep 'docs/notes/・docs/instruction-template.md'`）
+- chat-routines.md: 「枠・上限・優先順位を決める案」の行は 101行目。前提どおり
+- 記録先: 前提の「CHAT-1205-WKP-30 の節の後」（3182行目）は、docs/decisions/README.md の「日付の古い順に並べる」と食い違う（その後に 12-05〜12-08 の節が続く）。実物の書き方に従い、手順1の指示どおり末尾の「2026-12-08（CHAT-1208-WKP-40）」の節を置き換え・拡張し、見出しを「2026-12-08（CHAT-1208-WKP-40・CHAT-1208-WKP-41）」にした（2つの Chat-Ref を1つの見出しにした例: cloudflare.md の CHAT-1014-RDR-01・02）
+- archive: 申送りの事例の節は 1092〜1175行目にまとまっている（WKP-30 の節は 1151行目）。LVP-81 の節の後（「docs/notes/cloudflare.md・chrome-reading.md から」の前）に足した
+
+未マージの work/ ブランチ（`git for-each-ref --no-merged origin/cloudflare refs/remotes/origin/work/`）と cloudflare の差に追記先（と WKP-40 のログ）があるか:
+
+| ブランチ | 追記先 |
+|---|---|
+| 1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1208-pcr・1208-snb | なし |
+| 1208-wkp | なし（このログだけ） |
+
+work/1208-gdv・1208-map・1208-top はマージ済みで一覧に出ない。止まる条件の重なりは無い
+
+### 2. 直したもの
+
+- docs/instruction-template.md 17行目: 「範囲を CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md（ログの書き方の正）のすべてにし」。理由の括弧は GDV の整理で削られた形に合わせ、足した語の説明だけにした
+- docs/notes/chat-routines.md 101行目（置き換え。同じ趣旨の「定期の実行を足す・延ばす案は、1回の分数…」を広げた）:
+
+  > - 枠・上限・優先順位を決める案: 平野さんに出す前に、手元の件数（あれば `--plan` などの内訳）を当てはめて結果の数を添える。ワークフローに段・ジョブを足す・延ばす案（定期の実行に限らない）は、REST で取ったそのワークフローの直近30日の実行回数に、ジョブごとの1分への切り上げを当てはめた月の分数（Actions の使用量、#298）を問いに添え、1回の秒数だけで書かない（秒数が短くても、切り上げと回数で月の分数は大きく増える。事例は handover-archive-2026.md の 2026-12-08 の申送り〈WKP〉の節）。当てはめずに出した案は、受け手のレビューで崩れて指示が1本増える
+
+- docs/notes/handover-archive-2026.md: 節「instruction-template.md の範囲・chat-routines.md の使用量の見積もりの事例（2026-12-08 の申送り〈WKP〉、CHAT-1208-WKP-41）」。数は CHAT-1205-WKP-33 のログ（直近200回に17秒を足して切り上げ 329分 → 402分、11月 970回で月 約 +350分、run-daily と合わせて約 +380分）と CHAT-1205-WKP-34 のログ（絞った形で月 約 +110分）、範囲の漏れは CHAT-1206-WKP-38 のログ（範囲外5）から写した。「ほぼ増えない」と示したのはチャット側の会話で、ログには無いので「振り返りの記述」と書いた
+- docs/decisions/operations.md: 末尾の WKP-40 の節を、決定・直したもの・うまくいかなかったこと3点・前回の約束 (a)〜(d) の結果・(d) の取り下げ・次の約束 (a)〜(c)・#564 のコメントの節に置き換えた。WKP-30 の節の約束の行の (d) に「→ 取り下げ: 2026-12-08（CHAT-1208-WKP-41。(d)）」を付けた（README の置き換えの書き方）
+- CHAT-1208-WKP-40 のログの状態の末尾に「 / 続き: CHAT-1208-WKP-41」を足した
+- #564 にコメント https://github.com/retroeater/mj/issues/564#issuecomment-7498783249 （本文・状態・ラベルは変えていない。本文 1904 文字・open・ラベル2つのまま）。決定が要るもの・時機を待つもの・予約・済んだものに分けた。timeout-minutes の 30 と段の 10（PRP-91 のコメント付き）は cloudflare の regenerate-page.yml で確かめた。WKP-31 の提案2件・(A)(B)・埋め合わせの初回は既存のコメントへのリンクを添えた。予約（カレンダー）と済んだものはチャット側の記述として書いた
+- テスト: `python3 -m unittest discover -s scripts/tests` 2786件 OK
+- コミット: e85fbf41a9（規則2点と事例）。決定とログは別のコミット
+- 自己レビューのサブエージェント: 使っていない（docs のみの変更で、CLAUDE.md の「コード・生成物・ワークフロー・配信設定を変えた指示」に当たらない）
+
+### 3. マージ
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git diff --no-renames --name-only origin/cloudflare...HEAD` が docs/decisions/operations.md・docs/instruction-template.md・docs/logs/CHAT-1208-WKP-40.md・docs/logs/CHAT-1208-WKP-41.md・docs/notes/chat-routines.md・docs/notes/handover-archive-2026.md だけ（範囲の内）を確かめた
+- `git push origin work/1208-wkp:cloudflare`: ad9644f457..46e734b795
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1208-wkp/docs/logs/CHAT-1208-WKP-41.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-WKP-41.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-wkp
 - 確認用URL: なし
-- マージ: 未
-- issue: #564
+- マージ: 済（ad9644f457..46e734b795、`git push origin work/1208-wkp:cloudflare`。このログは docs/logs のみの追いの push で入れた）
+- issue: #564（open のまま。残りをコメントした https://github.com/retroeater/mj/issues/564#issuecomment-7498783249 ）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -88,12 +143,12 @@ WKP のチャット（2026-12-05〜12-08、CHAT-1205-WKP-31〜CHAT-1206-WKP-39�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 496676e7）: https://github.com/retroeater/mj-logs/tree/main/guide/496676e7
+ガイド文書（この版を写した時点の最新、mj 6ece9437）: https://github.com/retroeater/mj-logs/tree/main/guide/6ece9437
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/496676e7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ece9437/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
