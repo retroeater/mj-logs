@@ -81,7 +81,7 @@ CHAT-1205-PRP-79 の「判断が必要なこと」3件に平野さんが答え�
 - #641 に完了のコメント（7432953831）
 
 ## 報告
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1205-PRP-82
 - ブランチ: work/1205-prp
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1205-PRP-81.md
 - 比較URL: https://github.com/retroeater/mj/compare/f6748a9bc...04433287c
@@ -96,12 +96,12 @@ CHAT-1205-PRP-79 の「判断が必要なこと」3件に平野さんが答え�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04433287）: https://github.com/retroeater/mj-logs/tree/main/guide/04433287
+ガイド文書（この版を写した時点の最新、mj 967ffa69）: https://github.com/retroeater/mj-logs/tree/main/guide/967ffa69
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04433287/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/967ffa69/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md

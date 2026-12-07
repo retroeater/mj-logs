@@ -40,14 +40,24 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 - `docs/handover.md` と CLAUDE.md のサイズが警告域（CLAUDE.md「CLAUDE.md / handover.md の更新ルール」）に近くないか
 - `origin/cloudflare` の直近のコミットと、触る予定の issue の最近の更新を見て、他セッションの作業と重なっていないか（#265）
 - 触る予定のファイルを、未マージの work/ ブランチが変更していないか（`git branch -r --no-merged origin/cloudflare`
-  で列挙し、各ブランチとの `git diff --stat origin/cloudflare...<branch> -- <ファイル>` で確認）（#336）。例外は下の「docs/logs だけが未マージのブランチ」
+  で列挙し、各ブランチとの `git diff --stat origin/cloudflare...<branch> -- <ファイル>` で確認）（#336）。例外は下の「ログと決定だけが未マージのブランチ」
 
-### docs/logs だけが未マージのブランチ（2026-12-06 の決定）
+### ログと決定だけが未マージのブランチ（2026-12-06 の決定）
 
-マージの後の最終ログを cloudflare へ追いの push しなかったブランチは、`git branch -r --no-merged origin/cloudflare` に出つづける（下の「マージするとき」。忘れた・できなかった、規則を入れる前のブランチ）。この節はそのときの保険。
-未マージの分が `docs/logs/` だけのブランチ（判定は docs/notes/cloud-sessions.md「作業ブランチの用意」と同じ）は、CLAUDE.md「issueの着手ルール」の同じ目的の確認と、上の0章ゲートで止まる理由にしない。
+マージの後の最終ログやマージしない指示のログを cloudflare へ入れなかったブランチは、`git branch -r --no-merged origin/cloudflare` に出つづける（下の「マージするとき」。忘れた・できなかった、規則を入れる前のブランチ）。この節はそのときの保険。
+週次の作業ログの片付け（cleanup-logs.yml）が、こうしたブランチを #357 の通知の④に列挙する（下の「#357 の通知」）。
+未マージの分が `docs/logs/` と `docs/decisions/` だけのブランチ（判定は docs/notes/cloud-sessions.md「作業ブランチの用意」と同じ）は、CLAUDE.md「issueの着手ルール」の同じ目的の確認と、上の0章ゲートで止まる理由にしない。
 ただし、触るログ（前のログの状態の行に「/ 続き」を足すときなど）の新しい版がそのブランチにだけあれば、その版を写してから直す
-（`git show <branch>:docs/logs/<ファイル> > docs/logs/<ファイル>`。`<branch>` は上の0章ゲートで列挙した、その版があるブランチ〈今の指示のブランチではない〉。cloudflare の古い版に足すと、ブランチにある最終の状態が失われる）。
+（`git show <branch>:docs/logs/<ファイル> > docs/logs/<ファイル>`。`<branch>` は、そのログのヘッダの「ブランチ:」の行のブランチに `origin/` を付けたもの。cloudflare の古い版に足すと、ブランチにある最終の状態が失われる）。
+
+見つけたブランチを cloudflare に取り込むとき（取り込みは指示文で行う）: そのブランチのログの `## 報告` の状態が対応中なら実行中の指示なので取り込まない。
+今の作業ブランチ（cloudflare との差がログと決定だけのとき）の上で、ブランチごとに次を行う。取り込めばそのブランチもマージ済みになり、cleanup-branches.yml が消す。
+
+1. 再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` を確かめる（偽なら `git merge origin/cloudflare`）
+2. `git merge --no-ff origin/<ブランチ>` で取り込み、作業ブランチへ push する。衝突は下の「生成物を含む作業ブランチを取り込む・マージするとき」
+   （寿命の片付けに消されたログとの modify/delete は、そこの条件〈消したのが cleanup-logs.yml〉で削除を採る。それ以外の modify/delete は止まる）
+3. 再 fetch・祖先の確かめと、送る分が `docs/logs/` と `docs/decisions/` の下だけであること（下の「マージするとき」の「マージしない指示のログ」と同じ）を確かめて `git push origin <作業ブランチ>:cloudflare`
+4. `git fetch --prune origin` の後、そのブランチが `git branch -r --merged origin/cloudflare` に入ることを確かめる
 
 ## ブランチを削除するとき
 
@@ -76,7 +86,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
     再生成の後、採った側の中身が残っていない（全ファイルが今回の生成物になっている）ことと、双方の変更（自分の変更と、cloudflare 側で入ったシートの変更など）が残っていることを確かめ、ログに書く
     （CHAT-0924-TQ-18・TQ-26・TQ-27 で `title/` の生成物だけが衝突し、この形で解いた）
   - **`docs/decisions/*.md` と `docs/logs/` の、両側が末尾に節を足しただけの衝突は、指示文に無くても両方の節を残し、見出しの日付・Chat-Ref の番号の順に並べて解く**（節の中身は変えない。解いた後に衝突の印が0であること〈`git diff --check`・`<<<<<<<` の検索〉と、並べた順をログに書く。末尾への追記どうしは必ず両立するため。CHAT-1019-OUK-22 はこの衝突で止まった）。同じ節の中身を両側が変えた衝突は、下のとおり止まる
-  - **リモートの作業ブランチから用意したとき（docs/notes/cloud-sessions.md「作業ブランチの用意」。新しく作る指示で docs/logs/ だけが未マージのときを含む）の取り込みで、cloudflare 側で寿命の片付けに消されたログと modify/delete の衝突になったら、cloudflare 側の削除を採って進める**（2026-12-06 の決定）。
+  - **リモートの作業ブランチから用意したとき（docs/notes/cloud-sessions.md「作業ブランチの用意」。新しく作る指示でログと決定だけが未マージのときを含む）の取り込みで、cloudflare 側で寿命の片付けに消されたログと modify/delete の衝突になったら、cloudflare 側の削除を採って進める**（2026-12-06 の決定）。
     採ってよいのは、modify/delete になったファイルが `docs/logs/` の下で、それを消した cloudflare 側のコミット（`git log origin/cloudflare --full-history --diff-filter=D -1 -- <ファイル>`）が
     `cleanup-logs.yml` のもの（件名 `chore: remove completed logs`、作者 `github-actions[bot]`）のとき。`git rm <ファイル>` で解き、採ったファイルとコミットを今の指示のログの `## 経過` に書く。
     消されたログに書くはずだった「/ 続き」は書かない。それ以外の modify/delete（手で消したログを含む）は止まる
@@ -98,20 +108,30 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 
 - 成果物の`cloudflare`へのマージは、指示文に「マージ: 承認済み（チャットで）」があるときだけ行う。無ければ完了を報告し、判断待ちで止まる。
   承認は処理中に求めない（hook は確認を出さない）。
-  - ドキュメントのみの変更（CLAUDE.md、docs/配下、README等）は、完了を報告したうえでセッションがマージしてよい
+  - ドキュメントのみの変更（CLAUDE.md、docs/配下、README等）は、完了したら承認の行が無くてもセッションがマージしてよい（ターミナルへの最終報告は、下の追いの push の後）
   - 承認済みでも、指示文の確認が1つでも通らない・止まる条件に当たった・前提が崩れた（指示文の想定と実物が違う等）ときは、マージせずに報告する
   - `docs/`配下のみの変更では Workers Builds が走らず check-run も出ない（#171）。`docs/`外のドキュメントを含むpushではデプロイが1回走る（表示は変わらない）
 - **マージの手順:** 作業ブランチから`git push origin <作業ブランチ>:cloudflare`とし、cloudflareはチェックアウトしない。
   **push直前に必ず再fetchし、`git merge-base --is-ancestor origin/cloudflare HEAD`で push 先が自分のHEADの祖先であることを確認すること**
   （他セッションのfetchで`origin/cloudflare`が進むため、取り込み時点を前提にすると他セッションのコミットを巻き戻す）
 - **push の出力に出る範囲（`<前>..<後>` の形）をログの `## 経過` に書く**（下の「マージを戻すとき」で使う。前の SHA は push の出力にしか出ない）
-- **マージの後、マージの結果を書いた最終ログ（`## 報告`）を作業ブランチに push したら、同じ版を cloudflare へも追いの push で入れる**（docs/logs のみ。2026-12-06 の決定。docs/decisions への決定はマージより前のコミットに入れておく）。
+- **マージの後、マージの結果を書いた最終ログ（`## 報告`）を作業ブランチに push したら、同じ版を cloudflare へも追いの push で入れる**（docs/logs のみ。2026-12-06 の決定。
+  docs/decisions への決定はマージより前のコミットに入れておく。承認の行が無いドキュメントのみの変更のマージも同じ）。
   手順はマージと同じ（push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真なら `git push origin <作業ブランチ>:cloudflare`）。
-  あわせて、送る分が docs/logs だけであること（docs/notes/cloud-sessions.md「作業ブランチの用意」の三点の diff の判定）を確かめ、ほかのファイルが混ざっていたら push せずに止まる。
+  あわせて、送る分が docs/logs だけであること（`git diff --no-renames --name-only origin/cloudflare...HEAD` に出るファイルがすべて `docs/logs/` の下。
+  決定はマージより前に入れてあるので docs/decisions も出ない）を確かめ、ほかのファイルが混ざっていたら push せずに止まる。
   祖先の確かめが偽なら（間にほかのセッションの push があった）`git merge origin/cloudflare` で取り込み（衝突は上の「生成物を含む作業ブランチを取り込む・マージするとき」）、作業ブランチへ push してから確かめ直して cloudflare へ push する。
-  push が拒否されたら再 fetch から1回だけやり直し、それでも通らなければ作業ブランチのログの `## 報告` の「エラー」に書いて push し、ターミナルにも内容を書く（CLAUDE.md「作業ログ」の push の失敗の例外）。
+  確かめ直しがまた偽のときと push が拒否されたときは、再 fetch から1回だけやり直し、それでも通らなければ作業ブランチのログの `## 報告` の「エラー」に書いて push し、ターミナルにも内容を書く（CLAUDE.md「作業ログ」の push の失敗の例外）。
   `docs/**` だけの push なので本番のビルドは走らない（docs/notes/cloudflare.md の Build watch paths の表）。ターミナルへの最終報告は、ドキュメントのみの変更のマージでも、この push の後に書く。
-  追いの push をしなかった・できなかったときは、ブランチが docs/logs だけ未マージで残る。次の指示は上の「docs/logs だけが未マージのブランチ」と docs/notes/cloud-sessions.md「作業ブランチの用意」の判定で進める（追いの push を省いてよいという意味ではない）
+  追いの push をしなかった・できなかったときは、ブランチがログだけ未マージで残る。次の指示は上の「ログと決定だけが未マージのブランチ」と docs/notes/cloud-sessions.md「作業ブランチの用意」の判定で進める（追いの push を省いてよいという意味ではない）
+- **マージしない指示のログ**（2026-12-06 の決定、#716）: 作業ブランチと cloudflare の差がログと決定だけ（docs/logs と、完了時に足す docs/decisions の追記）で終わる指示
+  （調査だけ・起票だけ・取り下げ・判断待ちで成果物の無いもの）は、状態（完了・判断待ち・取り下げ）に関わらず、最後のログ（と決定）を作業ブランチに push した後、
+  上の追いの push と同じ手順で cloudflare へ入れる（送る分の確かめは、ファイルがすべて `docs/logs/` と `docs/decisions/` の下）。
+  - 未マージのコードを残したまま判断待ちで終わる指示は入れない（続きの指示のマージで一緒に入る）
+  - コードごと取り下げる指示は、ログのファイル（と取り下げの決定の docs/decisions の追記）だけを入れる（origin/cloudflare から作った別の作業ブランチ `work/<識別子>-log` に
+    ログは `git show <作業ブランチ>:docs/logs/<ファイル> > docs/logs/<ファイル>` で写し、docs/decisions は取り下げの決定の節だけを cloudflare の版の末尾に足す〈ファイルを丸ごと写すと、ほかのセッションの節が消える。`git diff origin/cloudflare -- docs/decisions/` に削除の行が無いことを確かめる〉。
+    コミットして上と同じ手順で push。ブランチの作成が分類器に拒否されたら docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり止まる）。
+    元の作業ブランチの削除は、その取り下げの指示の報告で平野さんに可否を伺う（Code は消さない。可なら平野さんが消す。上の「ブランチを削除するとき」）
 
 ## マージを戻すとき
 
@@ -187,9 +207,11 @@ cloudflare への force push は mj-git-guard が止める（docs/notes/skills.m
 1. 判断待ち・中断（続きなし）: 論点を issue か`docs/notes/`へ移して状態を直す（完了、または取り下げ）か、手で削除する
 2. 完了なのに「判断が必要なこと」か「エラー」が「なし」でない（書き方の違反。削除しない）: 規則を入れた日（D）以後に最初にコミットされたログだけ一覧にし、それより前のログは件数だけ。D は`scripts/cleanup_logs.py`の定数`NEW_RULE_DATE`（JST。今は2026-10-08）
 3. 状態が読めない（旧形式で論点あり・項目が無い・続き先が読めない／存在しない）
+4. ログと決定だけ（`docs/logs/` と `docs/decisions/` の下だけ）が未マージの `work/` ブランチ（日数は見ない。判定は docs/notes/cloud-sessions.md「作業ブランチの用意」と同じ三点の diff、#716）: 上の「ログと決定だけが未マージのブランチ」の手順で取り込む。
+   実行中の指示のブランチも出る。cleanup-logs.yml の checkout は全履歴（`fetch-depth: 0`）なので作業ブランチの refs も取る
 
 続きの列の末端が完了で、列のログが7日たつのを待っているだけのもの（日数を見ずに全ログを判定すれば消えるもの。続き先が7日たっていない論点の無い旧形式のログも入る）は、表に出さず件数の1行だけ書く（来週以降に自動で消える。#631）。
-一覧にするログが無い週（待っているだけのログしか無い週を含む）はコメントしない。**通知を見たら、残った論点をissueか`docs/notes/`へ移してからログの`## 報告`を直す**（次回の実行で削除される）か、手で削除する。
+一覧にするログも④のブランチも無い週（待っているだけのログしか無い週を含む）はコメントしない（一覧にするログが無くても、④を確かめられなかった週はその1行をコメントする）。**通知を見たら、残った論点をissueか`docs/notes/`へ移してからログの`## 報告`を直す**（次回の実行で削除される）か、手で削除する。
 マージせずにブランチごと削除するとログも失われる。マージ→論点の移動→削除の順を守る。
 
 **手でログを消す・状態を「完了」にする前に、`python3 scripts/cleanup_logs.py --dry-run --json <ファイル>` を取り、すべて直した後にもう一度取って、自動の削除の対象に増えたログを見る。**
