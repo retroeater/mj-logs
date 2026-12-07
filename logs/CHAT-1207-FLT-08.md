@@ -84,17 +84,28 @@ CHAT-1207-FLT-05 の中断（区切りの前提の食い違い）への回答。
 - 作業ブランチの check・Workers Builds: mj は success（b0ee8147e・7ce17de73）
 - 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。証跡: 旧文言が docs/logs 以外に残っていない、7ce17de73 の差は placeholder だけ、`:is(.mj-pro, .mj-title)` の詳細度は .mj-pro と同じで並びも変わらない、取り込み後の live/（57 要素）・pro/（183 要素）の絞り込みの部品の計算後のスタイル13項目が cloudflare と差0、SHARED_GENERATORS の両方のブランチの行が残る、テスト全件。軽微2件: decisions/title.md に FLT-08 の決定が未記入（マージ前に足した）、title/ と live/ の規則の中身がほぼ同じ2組（1つの形にまとめることは 14:24 の決定のとおり別の指示で）
 
+### マージ
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。in_progress の Actions の実行は0件
+- `git push origin work/1207-flt-title:cloudflare`（9c1a01103..ed1d68f91）
+- 本番: Workers Builds: mj success、マージで動いた regenerate も success で追加のコミットなし
+- 本番の確かめ（headless Chromium、UA に mj-internal、360px）: /title/ の例文は「選手名・タイトル戦等で検索」、絞り込みのアイコン（`#title_picker`）が見える。本番の HTML と描画を見た確かめで、実機のブラウザでの見え方は見ていない
+- #720 に本番の SHA をコメントした
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（cloudflare へマージ済み、ed1d68f91）
 - ブランチ: work/1207-flt-title
-- ログ: https://github.com/retroeater/mj/blob/work/1207-flt-title/docs/logs/CHAT-1207-FLT-08.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-flt-title
-- 確認用URL: なし
-- マージ: 未
-- issue: #720
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-FLT-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/9c1a01103...ed1d68f91
+- 確認用URL: https://ryoei.pro/title/
+- マージ: 済（ed1d68f91。FLT-02 の入口の絞り込みと FLT-08 の例文）
+- issue: #720（open。本番の SHA をコメントした。閉じるかは平野さんの確認の後）
+- 判断が必要なこと:
+  - #720 を閉じるか（本番の /title/ の確認の後）
+  - title/ と live/ の両方が本番に入ったので、pro/ の部品の規則を1つの形にまとめる指示（14:24 の決定。style.css の `.mj-title …` と `.mj-live-n-filter …` に中身がほぼ同じ規則が2組ある）
+  - 既存の漏れ（`SHARED_GENERATORS` の title_pages・live_pages に saikyo_pages が無い。#720・#721 にコメント済み）を直すか
+- 未確認の項目: 実機のブラウザでの本番の見え方（headless Chromium で本番の HTML と描画を見ただけ）
 - エラー: なし
 
 <!-- guide-links -->
