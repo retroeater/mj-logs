@@ -52,6 +52,42 @@ title/（CHAT-1207-FLT-02・08）と live/（CHAT-1207-FLT-03・06）が、pro/ 
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし（冒頭の行が1段落につながっているが、項目はそろっている）
+- Chat-Ref の重複: `CHAT-1207-FLT-11` のコミットは無し
+- 貼る時機の「CHAT-1207-FLT-09・FLT-10 とは別のセッション」: FLT-09・FLT-10 もこのセッションで実行した（FLT-01〜08 と同じセッション）。今回の作業はどちらのセッションで行っても同じ内容で、止まる条件にも当たらないので進めた
+- 作業ブランチ: `work/1207-flt-css` はローカル・リモートとも無く、`git fetch --prune origin` の後に `git checkout -b work/1207-flt-css origin/cloudflare`（11c950af5）
+- #720: open、ラベルなし。別のセッションの着手中のコメントは無し（着手中はすべて本セッションの FLT-02・05・08 の分）。着手中をコメントした
+
+### 未マージの work/ ブランチとの重なり
+
+`git branch -r --no-merged origin/cloudflare`: work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top（と本ブランチ）。
+`style.css`・`scripts/generate_title_pages.py`・`scripts/generate_live_pages.py`・`assets/title.js`・`assets/live.js` を変えているのは work/1204-prp-nenpyo の `style.css` だけで、
+年表の節（`.mj-pro-timeline`、cloudflare の 5508 行目付近への追記）。絞り込みの節とは別の箇所なので止まらない
+
+### 今の形（実物）
+
+- title/: 本文の根が `.mj-saikyo.mj-title`。pro/ の節の規則 10 個を `:is(.mj-pro, .mj-title)` に広げて当てている。title/ の節に `.mj-title .mj-pro-search-row`・`… .mj-pro-filter-btn`・`.mj-title-cat`（＋`[hidden]`）・`.mj-title .mj-title-values-taikai`（＋`.mj-pro-value`）
+- live/: トップの検索欄を `<div class="mj-pro mj-live-n-filter">` で包み、`.mj-pro` で pro/ の規則を当てている。live/ の節に `.mj-live-n-filter .mj-pro-search-row`・`… .mj-pro-filter-btn`・`.mj-live-n-filter .mj-pro-cat`・`.mj-live-n-filter .mj-live-values-taikai`（＋`.mj-pro-value`）
+- live/ の包みから `.mj-pro` を外すと当たらなくなる規則を、Playwright でページの全要素×style.css の全規則の `matches` を外す前後で比べて洗い出した: `:is(.mj-pro, .mj-title) …` の 9 個、`.mj-pro .mj-pro-cat`、`.mj-houou-players, .mj-houou-ask-players, .mj-pro`（リーグの色の変数 `--lg-*` だけ。live/ の検索欄の中では使っていない）。`.mj-pro .mj-pro-cat[hidden]` は今は隠れたカテゴリが無いので出ないが、同じ扱いにする
+
+### まとめた形
+
+- live/ の包みの `.mj-pro` を外し（`scripts/generate_live_pages.py` の `build_search`）、title/ と同じ「pro/ の節の規則の対象を広げる」形にそろえた
+- pro/ の節: `:is(.mj-pro, .mj-title)` の 10 個と `.mj-pro .mj-pro-cat`（＋`[hidden]`）を `:is(.mj-pro, .mj-title, .mj-live-n-filter)` に広げた
+- 2組あった title/・live/ だけの規則は、pro/ の節の値のチップの規則の前に `:is(.mj-title, .mj-live-n-filter) …` の1組にして置いた（検索欄の段の2列・アイコンの右の寄せ・カテゴリの行の枠と地・大会名の値の広いチップ）。title/ の節と live/ の節には参照のコメントだけ残した
+- title/ の `.mj-title-cat` の規則（幅・枠・地・字・左寄せ・`[hidden]`）は、広げた `.mj-pro-cat` の規則と共通の組で足りるので消した。class は `assets/title.js` がカテゴリの行を探すのに使っているので HTML には残した
+- 新しい class 名は作っていない（大会名の値は `:is(.mj-title-values-taikai, .mj-live-values-taikai)` で両方を指す）
+- 詳細度は元と同じ（`:is()` の引数はどれも class 1つ。`.mj-title-cat` だけ 0,1,0 → 0,2,0 に上がるが、同じプロパティを持つ後ろの `.mj-nav-row + .mj-nav-row`〈区切り線〉・`.mj-nav-row:active`〈押した地〉は 0,2,0 でさらに後ろ〈7100 行目台〉にあり、live/ の今の `.mj-live-n-filter .mj-pro-cat` と同じ関係になる）
+
+### テストと作り直し
+
+- `python3 -m unittest discover -s scripts/tests`: 2733 件 OK。`node --test scripts/tests/js/*.test.js`: 52 件 pass
+- regenerate-page.yml の dry run（live_pages title_pages pro_pages、compare_ref=origin/cloudflare）: 差分あり 1 件 `live/index.html (2 行)`（包みの class の1行）。title/・pro/ の生成物は変わらない
+- live_pages を作り直した（844ad4faf）。差分は `live/index.html` の包みの `class="mj-pro mj-live-n-filter"` → `class="mj-live-n-filter"` の1行だけ
+
 ## 報告
 
 - 状態: 対応中
@@ -68,12 +104,12 @@ title/（CHAT-1207-FLT-02・08）と live/（CHAT-1207-FLT-03・06）が、pro/ 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 11c950af）: https://github.com/retroeater/mj-logs/tree/main/guide/11c950af
+ガイド文書（この版を写した時点の最新、mj 47555f3a）: https://github.com/retroeater/mj-logs/tree/main/guide/47555f3a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11c950af/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/47555f3a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md

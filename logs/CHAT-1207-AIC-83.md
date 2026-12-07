@@ -164,6 +164,42 @@
 - マージの条件はすべて満たしている。
 
 
+### マージと本番の確かめ
+
+- cloudflare への push は1回で通った（`11c950af53..47555f3aed`）。push の直前に再 fetch し、origin/cloudflare が HEAD の祖先であることを確かめた。
+- 本番のビルド（check-run「Workers Builds: mj」、Preview URL の無いもの）: 47555f3aed で success。待ったのは約2分。
+- 本番の `assets/league.js`・`saikyo.js`・`title.js`（`?v=47555f3aed`）は、3つとも `setActive(upFrom(active))` を含む。
+- 本番（`?v=47555f3aed`）で、プレビューと同じ台本を流した（headless Chromium、UA は mj-internal、360px と 1280px）:
+
+| 画面 | 件数 | ↑ | 続けて ↓ | ↑ ↑ | Enter | エラー |
+|---|---|---|---|---|---|---|
+| houou/players/（league.js） | 10 | 9（一番下） | 0（一番上） | 8 | 一番下の選手のページへ移った | 0 |
+| pro/（league.js） | 10 | 9 | 0 | 8 | 一番下の選手のページへ移った | 0 |
+| saikyo/players/（saikyo.js） | 10 | 9 | 0 | 8 | 一番下の選手のページへ移った | 0 |
+| title/ 最近見た選手（title.js） | 5 | 4 | 0 | 3 | 一番下の選手名でページの中を検索した（今の動き） | 0 |
+
+- 2つの幅で同じ結果だった。↑・↓・Enter は、どれも外れていない。revert は要らない。
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1207-aic-up
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-83.md
+- 比較URL: https://github.com/retroeater/mj/compare/11c950af53...47555f3aed
+- 確認用URL: 本番（https://ryoei.pro/houou/players/?v=47555f3aed）。この版で見える印: 選手名の欄に「あ」と打ち、何も選ばずに ↑ を押すと、候補の一番下の行が選ばれる
+- マージ: 済み。cloudflare 47555f3aed（`11c950af53..47555f3aed`）。本番のビルドは success で、本番で確かめた。最終ログは docs だけの追いの push で入れた
+- issue: #707 に結果をコメントした（closed のまま）
+- 直した画面（何も選んでいないときの ↑ で一番下）:
+  - `assets/league.js` の選手名の候補を使う画面: houou/players/・pro/ のトップ・ouka/players/・wrcr/players/・jwrc/players/（本番で確かめたのは houou/ と pro/。残りは同じ関数を使う）
+  - `assets/saikyo.js`: saikyo/players/ の選手名の候補
+  - `assets/title.js`: title/ の「最近見た選手」
+- 直さなかった箇所: `assets/pro.js`・`assets/live.js`・`assets/top_ask.js`。もとから一番下を選んでいて、直す必要が無い。scripts/ と HTML には、同じ形のキー操作は無かった
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実機（iPhone・Android の外付けキーボード）での見え方。確かめたのは headless Chromium だけ
+  - ouka/・wrcr/・jwrc/ の players を画面で操作したこと（同じ league.js の関数を使うので、テストと houou/・pro/ の確かめで足りると判断した）
+- エラー: なし。手順の外れが1件ある: 「マージと本番の確かめ」とこの `## 報告` は、Write・Edit を使わず、シェルの heredoc（引用符つきの `'EOF'` で展開なし）でログに足した。読み直して、バッククォートなどが崩れていないこと、`## 指示` 欄が変わっていないことを確かめた
+
 <!-- guide-links -->
 ---
 
