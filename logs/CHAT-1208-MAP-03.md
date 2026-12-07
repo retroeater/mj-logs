@@ -108,6 +108,33 @@ CHAT-1208-MAP-02 の実測（そのログの `## 報告`「判断が必要なこ
 - docs/notes/github-actions.md は自動で合わさった（別の行の変更）
 - 取り込んだ後、`git merge-base --is-ancestor origin/cloudflare HEAD` は真
 
+### 手順2: 作業ブランチを ref にした mode resolve の手動実行
+
+- 起動前の確かめ: 実行中・待ちの run のうちスプレッドシートを読み書きするものは、別セッションの「候補の調べもの」（`research-candidates.yml`、cloudflare。R_候補 のブックに書き、SNS ブックと選手のブックを読む）が3本続けて動き、そのつど終わるのを待った（17:29〜17:36・17:37〜17:48・17:49〜18:01・18:01〜18:13 UTC。待ちは1回ごとに15分の内）。18:13:50 UTC に「公開対象の検査」以外の run が無いことを見てから起動した
+- mode resolve が読むのは【1】【2】（preflight）と SNS ブック（名前）だけで、書き込みの関数（`write_rows`・`write_cells`・`write_closed`）を呼ぶ所が無い（`run_resolve()` を読んで確かめた。テストの `run_resolve` でも3つとも呼ばれないことを確かめている）
+
+#### `maps.app.goo.gl` の形の URL を選ぶ（一時のコード。どの API も呼ばない dry-run）
+
+- 前提の選び方（【1】の投稿に付いた地図のリンクで `maps.app.goo.gl` の形、【2】に place_id のあるもの）で選ぶため、mode resolve に【1】の「リンクの展開先」を数えて並べる一時のコードを足し（4f488f40fc・a1320f4698）、dry-run で2回動かして戻した（da4aff8ba0。戻した後の差分は 57d783b353 と同じ）
+  - run 47880826854（4f488f40fc、dry-run、success）: 【1】の地図のリンク（`fetch_x_posts.is_map()` が当たるもの）のホストは**無し**、`maps.app.goo.gl` の形の投稿 **0件**
+  - run 47883236371（a1320f4698、dry-run、success）: 列の読み違いでないかを見た。【1】2,964行・見出しの9列目は「リンクの展開先」・リンクのある行 2,963行。リンクのホストは x.com 7,401・twitter.com 118・ryoei.pro 17・www.amazon.co.jp 3・ほか1〜2件ずつで、Google マップのホスト（`maps.app.goo.gl`・`goo.gl`・`google.com`・`www.google.com`・`maps.google.com`）は1件も無い
+- **【1】に地図のリンクの URL は残っていない**（投稿のリンクは X の写真・引用の URL が大半）。指示の「【1】に無ければ、その旨を書いて止まる」に当たる
+
+#### 当てた結果
+
+| 形 | run | 当てた URL | 返った place_id | 今の place_id と | HTTP | 呼んだ時刻（UTC） |
+|---|---|---|---|---|---|---|
+| `www.google.com/maps/place/...` | 47888164485（da4aff8ba0、`dry_run` false、success） | `https://www.google.com/maps/place/%E5%96%9C%E5%B1%B1%E9%A3%AF%E5%BA%97/data=!4m2!3m1!1s0x60188c68958ba5e1:0x9f27150dc36f091`（CHAT-1208-MAP-02 の手順1と同じ店「喜山飯店」） | ChIJ4aWLlWiMGGARkfA23FBx8gk | 同じ（origin/cloudflare の `log/search.json` の喜山飯店の place_id と一致） | 200（例外なく応答を読めた。HTTP の失敗なら「止めた」の行が出る） | 2026-12-07 18:14:24 |
+| `maps.app.goo.gl` | 当てていない | 【1】に無い（上） | — | — | — | — |
+
+- Resolution API の呼び出し: この指示では **1回**（resolveMapsUrls 1件、2026-12-07 18:14:24 UTC）
+- docs/notes/log-page.md の手順の項に、`www.google.com/maps/place/...` の形を確かめたことと、`maps.app.goo.gl` の形はまだ当てていないことを書いた（0026c5c8d6）
+
+### 止まった理由
+
+- 「マージの条件」の「手順2の2件とも、HTTP 200 で、返った place_id が今の place_id と同じ」を満たさない（`maps.app.goo.gl` の形を当てられない）。決定の「スマホの共有リンク（maps.app.goo.gl）の形が解決できなければ、マージせずに止まる」にも当たる
+- 手順3（マージ・#723 のクローズ・案5＋案6 の起票）は行わない。#723 には止まった旨をコメントする
+
 <!-- guide-links -->
 ---
 
