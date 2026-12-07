@@ -108,7 +108,43 @@
   - `docs/notes/houou-top.md` の「上下キーと Enter で選べる」に、何も選んでいないときの ↑ は一番下（最強戦・タイトル戦も同じ）を足した。
   - `docs/notes/title-pages.md` の先頭の関数の一覧に `upFrom()` を足した。
 
-## 報告
+### プレビューでの確かめ（手順3、ea9db49fbd のプレビューのビルド success）
+
+- headless Chromium（UA に `mj-internal`）で、プレビューの版の URL を 360px と 1280px で開いた。`/api/*` と外部の画像は止めた。
+- 開いた画面は4つ。
+  - houou/players/ と pro/: league.js の「選手を探す」。「あ」と打って10件。
+  - saikyo/players/: saikyo.js。「あ」で10件。
+  - title/: title.js の「最近見た選手」。localStorage に5人の履歴を置き、欄に触れて5件。
+- 操作の順: 候補を出す → ↑ → ↓ → ↑ → ↑ → ↓ → Enter。
+- 表の数字は選ばれた行の位置（0 が一番上）。行の位置は `aria-activedescendant` と `aria-selected` の両方で見て、一致した。
+- 比べるため、直す前の本番（ryoei.pro）でも同じ操作をした。
+
+| 画面 | 件数 | ↑（何も選んでいない） | 続けて ↓ | さらに ↑ ↑ | Enter（↓ で一番下に戻してから） | 直す前の本番の ↑ → ↓ |
+|---|---|---|---|---|---|---|
+| houou/players/（league.js） | 10 | 9（一番下） | 0（一番上に回る） | 9 → 8 | 一番下の行の選手が開いた（`?name=`） | 8 → 9 |
+| pro/（league.js） | 10 | 9 | 0 | 9 → 8 | 一番下の行の選手の pro/ の個別ページへ移った | 8 → 9 |
+| saikyo/players/（saikyo.js） | 10 | 9 | 0 | 9 → 8 | 一番下の行の選手が開いた（`?name=`） | 8 → 9 |
+| title/ 最近見た選手（title.js） | 5 | 4 | 0 | 4 → 3 | 一番下の行の選手の名前で検索した（ページ内。移らない今の動き） | 3 → 4 |
+
+- 360px と 1280px で同じ結果だった。pageerror は8回とも0件。
+- 直す前の本番では、↑ で下から2番目が選ばれた。続く ↓ は一番下へ進み、一番上へは回らなかった。この確かめは、直す前のコードで不具合を拾えている。
+
+### レビュー（1回目、新しい文脈のサブエージェント、14dea0f31b）
+
+- 実装とテストに要修正は無かった。要修正は文書の1行だけ。
+- 確かめた範囲: active が取る値（-1 と 0〜n-1）、Delete・Enter・Esc・pinned()、1件のとき、名前の衝突。グローバルの `upFrom` は saikyo.js と title.js にあるが、両方を読むページは0件。
+- 洗い出しの漏れ: 無し。nav.js・navbar.js・workers/・HTML の inline script も見た。
+- 直したもの（209b948ebd）:
+  - 要修正1: houou-top.md の「最強戦のトップ」を「最強戦の個人成績〈`saikyo/players/`〉」に直した。saikyo.js の検索欄はトップでなく個人成績のページにある。
+  - 任意2: title.js の2つのコメントを実装に合わせた。
+    - `upFrom()` は「setActive() に渡す位置」。
+    - `stepActive()` は「↓ は今の位置 + 1、↑ は upFrom()」。
+  - 任意4: `test_title_js.py` に `active = stepActive(i, recentShown.length)` があり `setActive(active - 1)` が無いことの検査を足した（houou・saikyo の検査とそろえた）。
+- 直さなかったもの:
+  - 指示文の「最強戦トップの選手名検索」・14dea0f31b のコミットメッセージ・saikyo.js の既存コメント（「トップ: 選手名検索」）の呼び方のずれ。指示文とコミットは書き換えられず、saikyo.js の行はこの直しと関係しない既存の記述のため。
+- 任意3: league.js の `createSearch` を使う画面（pro/ のトップ、ouka/・wrcr/・jwrc/ の players）も同じく直る。「## 報告」に書いた。
+- テスト全体: OK。
+
 
 <!-- guide-links -->
 ---
