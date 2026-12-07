@@ -58,6 +58,67 @@ CHAT-1208-GDV-01 が「範囲の外の食い違い」として報告した、行
 
 ## 経過
 
+### 着手前の確認（2026-12-08）
+
+- 0章: ログの「指示」欄の最後の行は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。#492 は open。指示文の「決定」の欄の3行は平野さんの判断と読める
+- 作業ブランチ: work/1208-gdv-refs はローカルにもリモートにも無かったので `git checkout -b work/1208-gdv-refs origin/cloudflare`（96d6367f88）
+- 未マージの work/ で `scripts/cleanup_logs.py`・`.github/workflows/cleanup-logs.yml`・`scripts/tests/test_cleanup_logs.py` を変えているブランチ: なし
+
+### 手順1（2026-12-08）
+
+- 同じ論点の issue の検索（REST の search/issues、「ログの寿命」「cleanup_logs 参照」「cleanup-logs 通知 文」「作業ログの寿命」、クローズ済みも含む）: #357（常設の通知先）・#492・#565（文書参照の検査のテストを作る。最後のコメントは 2026-11-13 で着手中は無い）・#304・#564・#668・#716（closed）・#585（closed）・#631（closed）。この3か所の参照を直す論点の issue は無い → 止まらない
+- #492: ほかのセッションの着手中のコメントは無い（最後は GDV-03 の完了のコメント）。着手中のコメントを書いた
+- `git grep -n "ログの寿命"`（リポジトリ全体）のうち、無い項「CLAUDE.md「作業ログ」節「ログの寿命」」を指す箇所:
+
+  | ファイル | 行 | 文 | 処理 |
+  | --- | --- | --- | --- |
+  | `.github/workflows/cleanup-logs.yml` | 11 | `# 規則は CLAUDE.md「作業ログ」節「ログの寿命」、判定は scripts/cleanup_logs.py。` | 直した |
+  | `scripts/cleanup_logs.py` | 17（docstring） | `規則は CLAUDE.md「作業ログ」節「ログの寿命」、判定の正は docs/notes/branch-operations.md「作業ログの寿命」。` | 直した |
+  | `scripts/cleanup_logs.py` | 393（#357 の通知の文） | `…「 / 続き: CHAT-…」を書く。手順は CLAUDE.md「作業ログ」節「ログの寿命」。_` | 直した |
+  | `docs/logs/CHAT-1130-ACF-56.md` | 119 | 過去の通知の文の引用 | 記録なので直さない |
+  | `docs/decisions/operations.md` | 203 | 2026-10 の決定「CLAUDE.md「作業ログ」節の「ログの寿命」の1行を…」 | 決定の記録なので直さない |
+
+  前提の3か所と一致。ほかの「ログの寿命」はすべて docs/notes/branch-operations.md「作業ログの寿命」を指している（CLAUDE.md・handover.md・instruction-template.md・_template.md・github-actions.md・static-generation.md など）。`scripts/tests/` に通知の文を確かめるテストは無い（`test_cleanup_logs.py` に該当の文字列なし）
+- 393 行目の「/ 続き: CHAT-…」の手順は、branch-operations.md「作業ログの寿命」の「### 書き方（ログを書く側の規則）」にある（「続きは、状態の末尾に` / 続き: CHAT-…`と書く」）。「論点を issue か docs/notes/ へ移して状態を直す」は同じ節の「### #357 の通知」にある → この節を指してよい
+- `cleanup-logs.yml` を呼ぶもの: `.github/workflows/run-weekly.yml` 38 行目の `uses:` と `workflow_dispatch` だけ（`git grep cleanup-logs -- .github workers`）
+
+### 手順2（2026-12-08）
+
+- 直す前の確かめ: `python3 -m unittest scripts/tests/test_cleanup_logs.py` は OK（直す前のコードでも通る。通知の文を確かめるテストが無いため、文字列の直しはテストでは見分けられない）
+- 直した箇所の前後:
+
+  | 場所 | 前 | 後 |
+  | --- | --- | --- |
+  | `cleanup-logs.yml` 11 | `# 規則は CLAUDE.md「作業ログ」節「ログの寿命」、判定は scripts/cleanup_logs.py。` | `# 規則は docs/notes/branch-operations.md「作業ログの寿命」、判定は scripts/cleanup_logs.py。` |
+  | `cleanup_logs.py` 17 | `規則は CLAUDE.md「作業ログ」節「ログの寿命」、判定の正は docs/notes/branch-operations.md「作業ログの寿命」。` | `規則は docs/notes/branch-operations.md「作業ログの寿命」、判定の正はこのスクリプト。` |
+  | `cleanup_logs.py` 393 | `…手順は CLAUDE.md「作業ログ」節「ログの寿命」。_` | `…手順は docs/notes/branch-operations.md「作業ログの寿命」。_` |
+
+  17 行目は最初（3948021b7f）「規則と判定の正は docs/notes/branch-operations.md「作業ログの寿命」。」としたが、1回目のレビューの指摘（参照先は「判定の正は`scripts/cleanup_logs.py`」）で b106f6500e で上の形に直した。元の文の「判定の正は docs/notes/…」も参照先と逆向きだった（2026-10-07 から）
+- `python3 -m unittest discover -s scripts/tests`: 2771 件 OK（直した後、3948021b7f と b106f6500e のどちらでも）
+- docs/notes/github-actions.md「ワークフローを変更したとき」を読んだ（`workflow_dispatch` があり、既定ブランチにあるワークフローなので作業ブランチで手動実行できる）
+- 手動実行（REST の `actions/workflows/cleanup-logs.yml/dispatches`、ref `work/1208-gdv-refs`、`dry_run: true`）:
+
+  | run | コミット | 結果 | 中身 |
+  | --- | --- | --- | --- |
+  | 47944634924 | 3948021b7f | success | 「削除をコミット・push」は skipped。判定: 削除対象 17件（dry-run、削除していない）・通知対象 11件（待っているだけ 4件）・ログと決定だけが未マージのブランチ 2件。通知の段は「[dry-run] #357 にコメントする:」と本文を出しただけで、本文の末尾は「…手順は docs/notes/branch-operations.md「作業ログの寿命」。_」 |
+  | 47944984932 | b106f6500e | success | 同じく「削除をコミット・push」は skipped。削除対象 18件（dry-run）・通知対象 11件。通知の段は dry-run の出力だけで、本文の末尾は新しい参照先 |
+
+  どちらの run の後も、#357 のコメント数は 40 のまま（最後のコメントは 2026-12-06）、origin/work/1208-gdv-refs の先頭は自分の push のまま（run のコミットは無い）→ 削除・コミット・issue へのコメントはしていない
+
+### サブエージェントのレビュー（docs/notes/self-review.md）
+
+| 指摘 | 扱い |
+| --- | --- |
+| 1回目: `cleanup_logs.py` 17 行目の「規則と判定の正は docs/notes/branch-operations.md」が、参照先の「判定の正は `scripts/cleanup_logs.py`」と食い違う（要修正・軽微） | 直した（b106f6500e。同じ行の中） |
+| 1回目: 参照先の見出しが実在する・通知の文の手順が参照先の節にある・無い項の参照が範囲内にほかに残っていない・動きが変わっていない・ほかのワークフローを壊さない（問題なし） | — |
+| 1回目: コミット 3948021b7f の本文の「（#492）」は目的との関係が読み取れない（提案） | 意図どおり（GDV-01 の #492 の整理で見つかった食い違いの後始末。履歴は書き換えない） |
+| 2回目（b106f6500e の差分だけ）: 指摘なし（参照先と合う、差分は参照を直した行の中、コード規約に反しない） | — |
+
+### check-run（作業ブランチ）
+
+- 3948021b7f・b106f6500e とも check・Workers Builds: mj・cleanup は success。check の注記は両方とも1件で、`test_sync_all_logs.py` の入力による「鍵の形（AKIA）…docs/notes/leak.md」（毎回出るもの、今回の差分と無関係）。4文書のサイズの警告なし（4文書は変えていない）
+
 ## 報告
 
 - 状態: 対応中
