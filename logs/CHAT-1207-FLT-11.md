@@ -88,6 +88,32 @@ title/（CHAT-1207-FLT-02・08）と live/（CHAT-1207-FLT-03・06）が、pro/ 
 - regenerate-page.yml の dry run（live_pages title_pages pro_pages、compare_ref=origin/cloudflare）: 差分あり 1 件 `live/index.html (2 行)`（包みの class の1行）。title/・pro/ の生成物は変わらない
 - live_pages を作り直した（844ad4faf）。差分は `live/index.html` の包みの `class="mj-pro mj-live-n-filter"` → `class="mj-live-n-filter"` の1行だけ
 
+### 画面写真の比較（まとめる前と後）
+
+- 前: origin/cloudflare（11c950af5）の作業ツリーを 127.0.0.1:8767 で配信。後: 作業ブランチ（844ad4faf 以降）を 127.0.0.1:8765 で配信
+- Playwright の headless Chromium（UA に mj-internal）、明るい・暗い配色 × 幅 360・1280 × 10 画面 = 40 枚。外部の画像は隠した。クリックの無い画面は全体、シートは開いた画面
+  - title/: 絞り込みなし・`?year=2025&taikai=houou,judan`・シートを開いたところ・シートの「タイトル戦」を開いたところ（大会名のチップ）
+  - live/: 絞り込みなし・`?taikai=judan&stage=final`・シートを開いたところ・シートの「タイトル戦」を開いたところ
+  - pro/: 絞り込みなし・シートを開いたところ
+- 画素の比較（PIL の `ImageChops.difference` の `getbbox`）: 40 枚とも差なし（`png same 40 diff 0`）。差が無いので差の画像は残していない
+- あわせて全要素の算出スタイル（`getComputedStyle` の全プロパティ）を前後で比べた: 違いは live/ の検索欄の包みの中の要素の `--lg-*`（リーグの色の変数。`.mj-pro` の包みを外したので無くなった。包みの中では使っていない）だけ。ほかは並び順の違いだけで値は同じ
+- 押した状態（`.mj-nav-row:active`）・隠れたカテゴリ（`[hidden]`）は写真に出ないので、詳細度と順序で確かめた（上の「まとめた形」とレビュー）
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目）
+
+要修正の指摘なし。提案2件。
+
+| 指摘 | 扱い |
+|---|---|
+| title/ の節・live/ の節に残した参照のコメント（規則の無い1行）は、消すか残すかは好みの範囲（提案） | 意図どおり（借りている規則の置き場所を節から追えるように残す） |
+| title/ の `.mj-title-cat` が JS（assets/title.js のカテゴリの行の検索）だけの class になった。live.js と同じく `.mj-pro-cat` を読めば HTML の形も1つになる（提案、今回の範囲の外） | 見送り（JS とテストを変えることになり、指示の範囲〈CSS をまとめる〉の外。#720 を閉じるコメントに残す） |
+
+レビューが確かめたこと（要点）: 書き換えた規則の詳細度は前と同じ（`.mj-title-cat` の 0,1,0 → 0,2,0 も後ろの `.mj-nav-row + .mj-nav-row`・`:active` との勝ち負けは同じ）、`.mj-pro` を祖先に取る規則で広げていないもの（`.mj-pro .mj-pro-value > svg` など）は live/ の包みの中に当たる要素が無い、`:has(.mj-pro)` の規則は無い、`.mj-title`・`.mj-live-n-filter` を持つページは title/ 以下と live/index.html だけ、JS とテストは変えた class を読んでいない（`mj-title-cat` は HTML に残した）。`test_live_pages`・`test_title_years` 113 件 OK
+
+### 決定
+
+docs/decisions/title.md に足した
+
 ## 報告
 
 - 状態: 対応中
