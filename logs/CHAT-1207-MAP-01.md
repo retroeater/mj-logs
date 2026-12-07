@@ -102,7 +102,7 @@ Google Maps Platform が 2026-12-03 に一般提供にした Maps Experience age
 
 | ブランチ | 差にある該当のファイル | 中身 |
 |---|---|---|
-| work/1103-ryo5 | `.github/workflows/fetch-x-posts.yml` | 手動実行の入力 `mode=ryoear-survey`〈r/ の写真の調べ〉を足す。既定（logs）と run-daily からの呼び出しは変えない。place_id の取り方には触れない |
+| work/1103-ryo5 | `.github/workflows/fetch-x-posts.yml` | 手動実行の入力 `mode=ryoei-survey`〈r/ の写真の調べ〉を足す。既定（logs）と run-daily からの呼び出しは変えない。place_id の取り方には触れない |
 | work/1115-rsc-autowrite | `.github/workflows/run-daily.yml` | saikyo のジョブの `needs` に sokuho を足す。xconvert・logpage には触れない |
 | work/1205-top | なし（log/ の生成物は全ページの再生成の commit に含まれるが、スクリプトは変えていない） | トップの作り直し |
 | work/1130-prp-pre・work/1204-prp-nenpyo・work/1207-prp | なし | — |
@@ -155,7 +155,7 @@ Google Maps Platform が 2026-12-03 に一般提供にした Maps Experience age
 | MCP 経由の条件（LLM がキャッシュ・保存・学習に使わない、出典の表示）は、REST を直接呼んで place_id だけを保存する使い方に当たらない | **合う**（条文の読みとして。Google が明示はしていない） | B.10 の条件は「Grounded Output」（Google Maps Content と LLM の出力を合わせたもの）にかかる。maps-experience-agent-tools の「Requirements for Compatible LLMs」も LLM と使うときの条件。REST を直接呼ぶときに LLM の条件がかかるかは文書に書かれていない。place_id は A.3 で保存してよい |
 | API を使うには `mapstools.googleapis.com` を有効にし、API キーの制限にその API を足す。平野さんの手作業 | **合う** | maps-experience-agent-tools: 「You can use an existing API key … or create a new one. Either way, enable the Maps Experience agent tools API service on both the Google Cloud project and the key.」。今の鍵は Places API (New) だけに制限している（docs/decisions/operations.md 2026-10-17 CHAT-1017-MCK-15）ので、制限に足すか別の鍵が要る |
 | 案5: agentic data visualization token は同じ人への、その応答の中でしか使えず、保存した place_id から出すカードには使えない。通常の Places UI Kit の SKU の課金 | **合う** | agentic-data-visualization-token: 「only to display supported Places UI Kit elements to the same end user and within the immediate agentic response that generated the token」、保存した一覧などでは使えない（「saved lists, bookmarks, or cached directories」）。トークンは search_places・search_along_route の応答にだけ付き、発行から10分で切れる。通らなければ「Places UI Kit Query」「Places UI Kit Pro」の通常の単価。料金表（0〜100,000 の段）: Places UI Kit Query 無料 10,000回・$1.00/1,000、Places UI Kit Pro 無料 5,000回・$5.00/1,000 |
-| 今の log/ の作り（log-page.md の行番号: 店の鍵 103・共有リンク 101・104・16進の手順 105・毎朝の空欄 73・74） | **合う**（74行目は食い違い） | 実物（cloudflare e613c4bb12）: 店の鍵 103行、共有リンク 101・104行、16進の手順 105行、空欄の理由 73行。74行目は知らせ（常設 issue）の項で、空欄そのものは 73行だけ |
+| 今の log/ の作り（log-page.md の行番号: 店の鍵 103・共有リンク 101・104・16進の手順 105・毎朝の空欄 73・74） | **合う** | 実物（cloudflare e613c4bb12）: 店の鍵 103行、共有リンク 101・104行、16進の手順 105行、空欄の理由 73行・その知らせ（常設 issue）74行 |
 
 サービス別の規約（Last modified November 24, 2026。非 EEA の請求先に適用）の該当の節:
 
@@ -202,17 +202,38 @@ Google Maps Platform が 2026-12-03 に一般提供にした Maps Experience age
 
 ### 手順3
 
-（次の節目で追記）
+- 起票: #723「log/: Google マップの URL・店名から place_id を引く（Maps Experience agent tools の Resolution API）」。本文は目的（直近3セッションの数を含む）・範囲（案1・案2 を実装、案3 は効果を測るだけ）・8件の採否の表・調べの要約（このログの節を指す）・平野さんの手作業（画面への直接のリンク付き）・実装の最初の確かめ
+- ラベル: log/ の既存の issue（#665・#679・#636・#664）と同じ「対象: resource_logs」と、#665 と同じ「分野: データ」を付けた。状況のラベルは付けていない（着手前）
+- 割り当ての画面の URL（`apis/api/mapstools.googleapis.com/quotas`）は文書に無く、Places の割り当ての画面と同じ形で組み立てた（issue にその旨を書いた）
+- 決定の記録: log/ の決定は docs/decisions/operations.md にある（docs/notes/log-page.md の冒頭のとおり。2026-10-28〜11-13 の LGN・LGV の節）ので、その末尾に `## 2026-12-07（CHAT-1207-MAP-01）` を足した
+  - 矛盾の確かめ: 2026-10-29 の「Places から保存するのは place_id だけ」とは合う（案1〜3 は place_id だけを保存）。2026-11-13（CHAT-1113-LGV-36）の16進から place_id を組み立てる決定は、案2 が置き換えるので、その行末に「→ 置き換え: 2026-12-07（CHAT-1207-MAP-01。実装は #723、未）」を付けた（README の書き方）。2026-10-29 の「ジャンルは Google のものを使わず Claude が付ける」（#665）は、案6 が採否を後で判断する候補なので、今は置き換えず印も付けていない
+- 差分は docs/logs/ と docs/decisions/ だけ。コード・ワークフロー・ほかの docs は変えていない
+- コード・生成物を変えていないので、サブエージェントのレビューは行っていない（CLAUDE.md「判断・作業の原則」の対象外）
+- テスト: 差が docs/logs・docs/decisions だけで check-assets が走らないため、`python3 -m unittest discover -s scripts/tests` を手元で流した（2,743件 OK）
+- マージ: `git push origin work/1207-map:cloudflare`（push 直前に再 fetch し、`merge-base --is-ancestor origin/cloudflare HEAD` が真、差は docs/decisions/operations.md と docs/logs/CHAT-1207-MAP-01.md だけ）。範囲 `e613c4bb12..fee0400d21`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1207-map
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-MAP-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1207-map
+- 確認用URL: なし
+- マージ: 済（fee0400d21。docs/logs と docs/decisions のみ）
+- issue: #723（起票）
+- 判断が必要なこと: なし（#723 に移した）
+- 未確認の項目: 【2】【3】の全行で「店URL」が旧共有リンクの行・place_id が空の行の数（シートを読む既存の手段が数を出さない。#723 の実装の指示で数える）／`goo.gl/maps/...` の形を resolveMapsUrls が解決するか、Resolution の呼び出しが Places の SearchTextRequest の割り当てに数えられるか、API の制限の一覧での表示名と反映までの時間、API の有効化に要る権限・組織ポリシー（どれも公式の文書に無い。#723 の実装の最初の確かめで、平野さんの手作業の後に1件呼んで見る）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e613c4bb）: https://github.com/retroeater/mj-logs/tree/main/guide/e613c4bb
+ガイド文書（この版を写した時点の最新、mj 00e55663）: https://github.com/retroeater/mj-logs/tree/main/guide/00e55663
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e613c4bb.md

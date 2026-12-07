@@ -89,6 +89,7 @@ pro_pages は各大会（houou・ouka・jwrc・wrcr）・saikyo/・title/ の生
 - pro_pages ⇄ houou_pages・ouka_pages・jwrc_pages・wrcr_pages
 - pro_pages ⇄ saikyo_pages
 - pro_pages ⇄ title_pages
+- pro_pages ⇄ live_pages（live_pages は `pro/search.json` を読み、pro_pages は live_pages も書く `_redirects` を読んで自分の区画を書き直す。`generate_pro_pages.py:1626`）
 
 今は pro_pages が `RUN_LAST` の先頭で後に動き、各ページが前の生成の `pro/search.json` を読む形。`lib/pro_search.py` の docstring に `簡略化:`（「pro/ はほかのページより後に作る(regenerate.py の RUN_LAST)ので、前の生成の索引を読む」、2026-11-30 の決定 O13 で受け入れた）として書かれている。指示の前提は例外を title/ と live/ の組だけとしていたので、前提と実物が食い違う。
 
@@ -100,7 +101,7 @@ pro_pages は各大会（houou・ouka・jwrc・wrcr）・saikyo/・title/ の生
 
 あわせて、輪ではないが、ほかのページの生成物を読むのに先に動くページがある（今回は並びを変えていない）:
 
-- ryoei_pages（`pro/search.json`）、video_wayhome・wayhome_episodes・mtsuku_episodes・study_episodes・exam_episodes（`pro/search.json`。O13 で受け入れた「前の生成の索引を読む」に当たる）、live_pages（`pro/search.json`。pro_pages は live_pages の生成物を読まないが `_redirects` を両方が書く）。どれも `RUN_LAST` で pro_pages の後に並べれば解ける。直すかは判断が要る（決定は ask_data* だけ）
+- ryoei_pages（`pro/search.json`。`generate_ryoei_pages.py:151` に `簡略化:`）、video_wayhome・wayhome_episodes・mtsuku_episodes・study_episodes・exam_episodes（`pro/search.json`。`lib/pro_search.py` の `簡略化:`、O13 で受け入れた「前の生成の索引を読む」に当たる）。pro_pages はこれらの生成物を読まないので、`RUN_LAST` で pro_pages の後に並べれば解ける。直すかは判断が要る（決定は ask_data* だけ）
 
 ### 直したこと（このブランチ。決定の範囲の ask_data* だけ）
 
@@ -140,12 +141,12 @@ pro_pages は各大会（houou・ouka・jwrc・wrcr）・saikyo/・title/ の生
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e613c4bb）: https://github.com/retroeater/mj-logs/tree/main/guide/e613c4bb
+ガイド文書（この版を写した時点の最新、mj 00e55663）: https://github.com/retroeater/mj-logs/tree/main/guide/00e55663
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00e55663/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e613c4bb.md
