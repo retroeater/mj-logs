@@ -56,6 +56,74 @@ CHAT-1207-FLT-14 の報告の「判断が必要なこと」への回答。`gener
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `CHAT-1207-FLT-15` のコミットは無し
+- 作業ブランチ: `work/1207-flt-order` はローカル・リモートとも無く、`git fetch --prune origin` の後に `git checkout -b work/1207-flt-order origin/cloudflare`（e613c4bb1）
+- #722（閉じたまま）に着手をコメントした
+- 未マージの work/ ブランチ（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1207-map・1207-prp）のうち `scripts/regenerate.py`・`scripts/tests/test_regenerate.py` を変えているのは work/1205-top の `OUTPUT_OVERRIDES` の `top_page` の行だけで、`RUN_LAST` とは別の箇所
+- 前提の今の形: `RUN_LAST = ("pro_pages", "ask_data_schedule", "top_page")`（134 行目）、`run_order()`（385 行目）は前提どおり
+
+### 洗い出し（ほかのページの生成物の読み込み）
+
+`grep` で、各生成スクリプトと `scripts/lib/` が読む、ほかのページの生成物を洗い出した（`REPO_ROOT / "<dir>"`、ほかのモジュールの定数、`read_text`・`json.load`）。
+
+| 読むページ | 読む生成物（作るページ） | 根拠の行 |
+|---|---|---|
+| ask_data・ask_data_ouka・ask_data_jwrc・ask_data_wrcr | `title/search.json`（title_pages） | `generate_ask_data.py:29`・`:241`（ouka・jwrc・wrcr は `ask_data.main()` を大会の設定を替えて呼ぶ。`generate_ask_data_ouka.py:20-24`） |
+| ask_data_schedule | `pro/plans.json`・`pro/search.json`（pro_pages）、`title/search.json`（title_pages） | `generate_ask_data_schedule.py:33`・`:156`・`:160`（docstring 8〜11 行目） |
+| ask_data_saikyo | なし（ほかのページの生成物を読まない） | `generate_ask_data_saikyo.py` に読み込みなし |
+| top_page | `pro/search.json`（pro_pages） | `generate_top_page.py:45`・`:180` |
+| pro_pages | 各大会の `<大会>/players/index.html`・`results/*.json`・`ask-players.json`（houou_pages・ouka・jwrc・wrcr）、`saikyo/ask-players.json`・`saikyo/players/index.html`（saikyo_pages）、`title/search.json`（title_pages）、`_redirects`（live_pages も書く） | `generate_pro_pages.py:80`・`:83`・`:176`・`:359`・`:720-727`・`:1626` |
+| houou_pages（と ouka・jwrc・wrcr）・saikyo_pages・title_pages・live_pages・video_wayhome・wayhome_episodes・mtsuku_episodes・study_episodes・exam_episodes | `pro/search.json`（pro_pages） | `lib/pro_search.py:12`（`load_slugs()`）を `generate_houou_pages.py:1211`・`generate_saikyo_pages.py:1790`・`generate_title_pages.py:1361`・`generate_live_pages.py:1414`・`generate_video_wayhome.py:211`・`generate_wayhome_episodes.py:289`・`lib/mtsuku.py:366`・`lib/study.py:369`・`lib/exam.py:208` が呼ぶ |
+| video_wayhome・wayhome_episodes | `title/search.json`（title_pages） | `lib/wayhome.py:360`・`:363`（`load_period_paths()`）を `generate_video_wayhome.py:233`・`generate_wayhome_episodes.py:296`・`:333` が呼ぶ |
+| ryoei_pages | `pro/search.json`（pro_pages） | `generate_ryoei_pages.py:91`・`:153` |
+| title_pages ⇄ live_pages | 互いの期ページ（#690、例外） | `RUN_LAST` の上のコメント |
+
+### 止まる条件に当たったこと（title/ と live/ のほかの、順では解けない読み合い）
+
+pro_pages は各大会（houou・ouka・jwrc・wrcr）・saikyo/・title/ の生成物を読み、それらのページは `lib/pro_search.load_slugs()` で pro_pages の生成物 `pro/search.json` を読む。次の組は輪で、順では解けない:
+
+- pro_pages ⇄ houou_pages・ouka_pages・jwrc_pages・wrcr_pages
+- pro_pages ⇄ saikyo_pages
+- pro_pages ⇄ title_pages
+
+今は pro_pages が `RUN_LAST` の先頭で後に動き、各ページが前の生成の `pro/search.json` を読む形。`lib/pro_search.py` の docstring に `簡略化:`（「pro/ はほかのページより後に作る(regenerate.py の RUN_LAST)ので、前の生成の索引を読む」、2026-11-30 の決定 O13 で受け入れた）として書かれている。指示の前提は例外を title/ と live/ の組だけとしていたので、前提と実物が食い違う。
+
+止まる条件のとおり、この組の並びは決めていない（今の並びのまま）。選択肢:
+
+- (a) 今のまま（O13 の受け入れどおり。pro/ が後で、各ページは前の生成の `pro/search.json` を読む）。並びの検査はこの組を title/・live/ と同じく例外として扱う（このブランチの形）
+- (b) pro/ を2回作る（先に作ってから各ページ、最後にもう一度）など、輪を2周で解く。生成の時間と Sheets API の読み取りが増える（キャッシュには当たる）
+- (c) `pro/search.json` の元（シートの在籍者・slug）を各ページが直接読み、生成物に頼らない形に変える（大きな変更）
+
+あわせて、輪ではないが、ほかのページの生成物を読むのに先に動くページがある（今回は並びを変えていない）:
+
+- ryoei_pages（`pro/search.json`）、video_wayhome・wayhome_episodes・mtsuku_episodes・study_episodes・exam_episodes（`pro/search.json`。O13 で受け入れた「前の生成の索引を読む」に当たる）、live_pages（`pro/search.json`。pro_pages は live_pages の生成物を読まないが `_redirects` を両方が書く）。どれも `RUN_LAST` で pro_pages の後に並べれば解ける。直すかは判断が要る（決定は ask_data* だけ）
+
+### 直したこと（このブランチ。決定の範囲の ask_data* だけ）
+
+- `scripts/regenerate.py`: `RUN_LAST = ("pro_pages", "ask_data", "ask_data_ouka", "ask_data_jwrc", "ask_data_wrcr", "ask_data_schedule", "top_page")`。ask_data と ouka・jwrc・wrcr は `title/search.json` を読むので title/ の後（title_pages は `RUN_LAST` に無いので、`RUN_LAST` のどこに置いても後になる）。ask_data_saikyo はほかの生成物を読まないので入れていない。近くのコメントに1行足した
+- 並びの検査: `scripts/tests/test_regenerate.py` の `test_pages_run_after_the_generated_files_they_read`。（読むページ, 作るページ）の組をテストの中に持ち、`run_order(known_pages())` と2つだけの `run_order()` で作るページが先に来ることを確かめる。組の表は `regenerate.py` に持たせず、テストの中だけにした（並びは `RUN_LAST` が決めていて、組の表を本体に持たせても使う所が検査の1つだけになるため。CLAUDE.md「実装が1つだけの抽象化は作らない」）。輪の組は入れていない（コメントに理由）
+- 変える前の `scripts/regenerate.py` で流すと `AssertionError: 23 not less than 0 : ('ask_data', 'title_pages')` で失敗する
+- docs/notes/ask-worker.md: 「`title/search.json` は `regenerate.py all` の中で `ask_data` より後に作られる（名前の順）…」を `RUN_LAST` で title/ の後に作る形に直した。push での作り直しの条件の記述（FLT-14 より前の形のままだった）も `SHARED_GENERATORS` をたどる形に直した。docs/notes/static-generation.md の `regenerate.py` の行に `RUN_LAST` を1句足した
+- `python3 -m unittest discover -s scripts/tests`: OK
+
+### 前後の表（`run_order()` の並び）
+
+`all`（凍結の books_pages を除く 29 ページ）と、全 30 本の `scripts/generate_*.py` それぞれだけが変わったときの `--changed`（`pages_for_changes()`）について、前（origin/cloudflare e613c4bb1）と後で `run_order()` の結果を出した。31 件すべてでページの集合と数は同じ。並びが変わったのは次の 7 件（ほかの 24 件は並びも同じ）。
+
+| 対象 | 前の並び | 後の並び |
+|---|---|---|
+| `all` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → exam → exam_episodes → houou_pages → jwrc_pages → live_pages → log_pages → mtsuku → mtsuku_episodes → ouka_pages → resource_dictionary → resource_efficiency → rh_results → rh_results_detail → ryoei_pages → saikyo_pages → study → study_episodes → title_pages → video_wayhome → wayhome_episodes → wrcr_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → exam → exam_episodes → houou_pages → jwrc_pages → live_pages → log_pages → mtsuku → mtsuku_episodes → ouka_pages → resource_dictionary → resource_efficiency → rh_results → rh_results_detail → ryoei_pages → saikyo_pages → study → study_episodes → title_pages → video_wayhome → wayhome_episodes → wrcr_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_ask_data.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr | ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr |
+| `generate_books_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_houou_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → houou_pages → jwrc_pages → live_pages → ouka_pages → saikyo_pages → title_pages → wrcr_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → houou_pages → jwrc_pages → live_pages → ouka_pages → saikyo_pages → title_pages → wrcr_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_live_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_pro_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_wrcr → live_pages → title_pages → pro_pages → ask_data_schedule → top_page | live_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+| `generate_saikyo_pages.py` | ask_data → ask_data_jwrc → ask_data_ouka → ask_data_saikyo → ask_data_wrcr → live_pages → saikyo_pages → title_pages → pro_pages → ask_data_schedule → top_page | ask_data_saikyo → live_pages → saikyo_pages → title_pages → pro_pages → ask_data → ask_data_ouka → ask_data_jwrc → ask_data_wrcr → ask_data_schedule → top_page |
+
 ## 報告
 
 - 状態: 対応中
