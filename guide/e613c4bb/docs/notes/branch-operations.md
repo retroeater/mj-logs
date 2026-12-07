@@ -114,6 +114,12 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 - **マージの手順:** 作業ブランチから`git push origin <作業ブランチ>:cloudflare`とし、cloudflareはチェックアウトしない。
   **push直前に必ず再fetchし、`git merge-base --is-ancestor origin/cloudflare HEAD`で push 先が自分のHEADの祖先であることを確認すること**
   （他セッションのfetchで`origin/cloudflare`が進むため、取り込み時点を前提にすると他セッションのコミットを巻き戻す）
+- **cloudflare へ push する前に、検査の結果を見る。** 「公開対象の検査」（`check-assets.yml`、check-run の名前は `check`）は、`work/**` への push のうち、`docs/` の外、`docs/notes/**`、`docs/handover.md`、`docs/instruction-template.md` を変えた push で走る。
+  check-run は、走った push の先頭のコミットに付く。マージする差にこれらのパスがあれば、それを変えた最後の push の先頭のコミットで結果を見る。
+  - 失敗していればマージしない。
+  - 実行中なら、終わるまで待つ（待機の上限は CLAUDE.md のとおり）。
+  - 走っていない（差が `docs/logs`・`docs/decisions` だけ）ときは、`python3 -m unittest discover -s scripts/tests` を手元で流して、通ることを確かめる。
+  - cloudflare への push を検査の結果で止める仕組みは無い（#170）。
 - **push の出力に出る範囲（`<前>..<後>` の形）をログの `## 経過` に書く**（下の「マージを戻すとき」で使う。前の SHA は push の出力にしか出ない）
 - **マージの後、マージの結果を書いた最終ログ（`## 報告`）を作業ブランチに push したら、同じ版を cloudflare へも追いの push で入れる**（docs/logs のみ。2026-12-06 の決定。
   docs/decisions への決定はマージより前のコミットに入れておく。承認の行が無いドキュメントのみの変更のマージも同じ）。

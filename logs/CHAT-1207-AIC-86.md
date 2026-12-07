@@ -133,6 +133,19 @@ AIC のチャット（2026-12-07 14:14〜19:20、CHAT-1207-AIC-80〜85 と AIC-7
 - テスト全体（`python3 -m unittest discover -s scripts/tests`）: OK（2e254c3a38 の後）。
 - この指示では、ガイド文もログも Write・Edit で書いた（シェルの heredoc はコミットメッセージだけ）。
 
+### マージ（入れた Q1 のとおりに確かめた）
+
+- 1回目: 作業ブランチへの push の先頭 506163201f で、check（公開対象の検査）が success。cloudflare へ push する直前の再 fetch で祖先の確かめが偽だった（FLT-13・14 のマージで cloudflare が進んでいた）ので、push しなかった。
+- 2回目:
+  - `git merge origin/cloudflare` で取り込んだ（5c6078a936、衝突なし。取り込んだ差は scripts/regenerate.py・scripts/generate_pro_pages.py・テスト・docs など）。
+  - テスト全体: OK。
+  - 作業ブランチへ push し、5c6078a936 の check が success。
+  - 再 fetch すると、cloudflare がまた1件（FLT-14 の報告、docs/logs だけ）進んでいた。
+- 3回目:
+  - 取り込んだ（差は docs/logs/CHAT-1207-FLT-14.md だけなので、check は走らない）。
+  - テスト全体を手元で流して OK。直前に走った check（5c6078a936）は success。
+  - 祖先の確かめが真になり、cloudflare へ push した: `1f3059bbf8..6ee4ce4976`。
+
 ## 報告
 
 - 状態: 完了
@@ -140,7 +153,7 @@ AIC のチャット（2026-12-07 14:14〜19:20、CHAT-1207-AIC-80〜85 と AIC-7
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1207-AIC-86.md
 - 比較URL: https://github.com/retroeater/mj/compare/c1128f4be0...work/1207-aic
 - 確認用URL: なし（ドキュメントとログだけ）
-- マージ: （マージの後に書く）
+- マージ: 済み（ドキュメントのみ）。cloudflare 6ee4ce4976（`1f3059bbf8..6ee4ce4976`）。マージの前に、テスト全体と check（5c6078a936、success）を見た。最終ログは docs/logs だけの追いの push で入れた
 - issue: #693 に決定の記録を1件コメントした（本文・状態・ラベルは変えていない）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -149,12 +162,12 @@ AIC のチャット（2026-12-07 14:14〜19:20、CHAT-1207-AIC-80〜85 と AIC-7
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1aa47712）: https://github.com/retroeater/mj-logs/tree/main/guide/1aa47712
+ガイド文書（この版を写した時点の最新、mj e613c4bb）: https://github.com/retroeater/mj-logs/tree/main/guide/e613c4bb
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1aa47712/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e613c4bb/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
