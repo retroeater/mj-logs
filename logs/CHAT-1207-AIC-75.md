@@ -65,6 +65,22 @@ PRP のチャットから AIC に回ってきた2件（平野さんの言葉、2
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致
+- 貼る時機: AIC-74 のマージ（468d37d29c の前の成果物のコミット）が origin/cloudflare に入り、`Workers Builds: mj-ask` は success（AIC-74 のログに記録済み）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- #654 に着手中のコメント: https://github.com/retroeater/mj/issues/654#issuecomment-7470242311
+
+### 1. 読んだもの・前提の突き合わせ
+
+- 注記: `workers/ask/src/query.mjs` の `seatNote()`（「成績の「<top>」の期は、<タイトル>として迎えた期で、リーグ戦には出ていません」）。出す箇所は player（座っている期の行があるとき）と league（リーグがタイトルの名前〈鳳凰位・桜花〉のとき）の2つ。`contestOf(data).top` を持つのは鳳凰戦と女流桜花なので、女流桜花の「成績の「桜花」の期は、女流桜花として迎えた期で…」も同じ箇所から出る。横断では `【鳳凰戦】` などを付けて応答の `notes` に出る。`ask.mjs` の `answerInput()` は2回目に渡す注記からこの文を除いている（`SEAT_NOTE_TAIL`）。本文の `seatAnswer()`（「第N期は鳳凰位として迎えた期で…」）は別の関数
+- プロフィール: `generate_pro_pages.py` の `face_chips()`（所属〈`office_label()`、R_その他の「所属」シート〉・入会期・段位・誕生日〈`birthday_parts()`〉・性別・出身地〈`hometown_label()`〉）、役職は `post_table()`（「プロ」と同じブック ryoei.pro_選手〈docs では R_選手〉のシート「役職」、複数は「・」でつなぐ）
+- 書籍: `book_table()`（R_その他の「書籍」。「表示」が N の行は `other_book.book_shown()` で数えない。同じ人の同じ ISBN13 は1冊。発売日の新しい順）。前提の「数えない見込み」は実物どおり
+- Worker のデータ: `data-schedule.json` の `members` は `generate_ask_data_schedule.py` が `pro/search.json`（公開）から写したもの（読み・ローマ字・slug だけ）。プロフィールと書籍の値は pro/ の生成の `Site` にしかない
+- 前提との食い違い（止まらずに進めた。`## 報告` の「判断が必要なこと」に書く）: 前提は「出身地はシートの今の値をそのまま使う（シートを「東京都」の形に直す途中）」だが、実物では 2026-12-07 の決定でシートは短い書き方のまま、個別ページの表示のときだけ `hometown_label()` が「都・府・県」を付けている（白鳥翔さんのページは「東京都出身」）。マージの条件「値が個別ページと一致する」と前提の「pro/ の生成と同じ関数で作る」に合わせ、`hometown_label()` を通した値を使う（表に無い値〈すでに「県」の付いた値など〉はそのまま返すので、シートが「東京都」の形に直っても二重には付かない）
+- 未マージの work/ ブランチ: `work/1204-prp-nenpyo` は `generate_pro_pages.py` の年表（`TIMELINE_MAX`・`RANK_*`・`timeline_panel()`）と `prepare()` の print の1行だけで、プロフィール・書籍の関数は変えていない。`work/1205-top` は `regenerate.py` の `OUTPUT_OVERRIDES` の `top_page` の行（この指示で変える `pro_pages` の行と10行離れている）。`workers/ask/src/` を変えるブランチは無い。止まる条件には当たらない
+
 ## 報告
 
 <!-- guide-links -->
