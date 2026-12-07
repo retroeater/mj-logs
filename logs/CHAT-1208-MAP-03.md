@@ -1,0 +1,80 @@
+# CHAT-1208-MAP-03
+
+- 着手日時: 2026-12-08
+- 対象issue: #723
+- ブランチ: work/1208-map
+- 着手時HEAD: 413a176f90
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：#723 案2 の入口（地図の URL から place_id を引く mode resolve）だけを残してマージし、文書を直して #723 を閉じる Chat-Ref: CHAT-1208-MAP-03 マージ: 承認済み（チャットで。下の「止まる条件」の「マージの条件」をすべて満たすときだけ。平野さんはこの条件でのマージを 2026-12-08 に認めた） 貼る時機: CHAT-1208-MAP-02 の完了または判断待ちの後 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1208-map を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1208-map の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。未マージの work/1208-map を続けて使う（CHAT-1208-MAP-02 で作った mode resolve を整理してマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」） 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。CHAT-1208-MAP-02 のログの `## 報告` を読み、状態が判断待ちでなければ何もせず止まる。
+
+目的
+CHAT-1208-MAP-02 の実測（そのログの `## 報告`「判断が必要なこと」）を受けて、#723 の範囲を案2 だけに絞る。Google マップの URL から place_id を引く手動実行の入口を残し、効果を測るためだけのコードを消してマージし、文書と決定の記録を直して #723 を閉じる。
+決定（2026-12-08、平野さん）
+
+* 案1（旧共有リンクを place_id に直す）は行わない（対象が0行だったため）
+* 案3（毎朝の「確かめる投稿」に place_id の候補を付ける）は見送る（2026-12-07 の決定「増えなければ見送る」のとおり。数は CHAT-1208-MAP-02 のログの `## 報告` に従う）
+* 案2 の入口（地図の URL を渡すと place_id を run のログに出す mode resolve）だけを残してマージする。数える・測るためのコードは消す
+* マージは、下の「マージの条件」をすべて満たすときに Code が行ってよい。スマホの共有リンク（maps.app.goo.gl）の形が解決できなければ、マージせずに止まる
+* Resolution API の鍵は今の Places の鍵を使い回す（2026-12-08、CHAT-1208-MAP-02 の「決定」と同じ）
+
+前提（チャット側。平野さんの決定ではない）
+
+* 作業ブランチの今の中身は CHAT-1208-MAP-02 のログの `## 経過`「作ったもの」に従う（`--resolve-scope` の inputs・count・measure、`overlaid_rows()`、テスト `ResolveTest`）。残すのは inputs（入力の URL を resolveMapsUrls に当てて place_id を出す）に要る分だけ。入力の名前（`resolve_names`）を残すかは、消して困る呼び出しが無ければ消す（案3 を見送るため。要確認）
+* CHAT-1208-MAP-02 の報告にある「2回目の自己レビューの後の直し（レビューを受けていない）」は、この指示の最終の差分のレビューで一緒に見る
+* 共有リンクの形の確かめに使う URL: 【1】の投稿に付いた地図のリンク（`scripts/fetch_x_posts.py` の `is_map()` が当たるもの）のうち `maps.app.goo.gl` の形で、【2】（【3】を重ねた後）に place_id のある投稿のものを1件選ぶ（要確認。【1】に地図のリンクの URL が残っているかはチャット側は見ていない）
+* 直す文書（チャット側は mj-logs の guide の写しと CHAT-1207-MAP-01・CHAT-1208-MAP-02 のログで見た。今の内容を読んでから直す）
+   * docs/notes/log-page.md: 16進から place_id を組み立てる手順（2026-11-13 の決定）を、mode resolve の手動実行で引く手順に置き換える。「旧「ログ」の共有リンクは【2】に残る分だけ」の記述（2か所）を、実物（【2】に旧共有リンクは無い）に合わせる
+   * docs/notes/github-actions.md の `convert-x-posts.yml` の項: mode resolve と入力
+   * docs/notes/google-cloud.md「コードが呼ぶ API」「無料の枠と単価」: Maps Experience agent tools の Resolution API（呼ぶ所・SKU・費用がかからないこと・確かめた日）。割り当ては、Resolution の呼び出しが Places の SearchTextRequest の行に数えられるかが未確認であること（平野さんが画面で見る）を書く
+   * docs/decisions/operations.md: 見出し `## 2026-12-08（CHAT-1208-MAP-03）` で上の「決定」を書き、2026-12-07（CHAT-1207-MAP-01）の案1・案3 の行と、2026-11-13（CHAT-1113-LGV-36）の行末の「実装は #723、未」の印を、README の書き方で今の状態に合わせる
+* マージ後の自動の再生成（`regenerate-page.yml` の push の検知）が動いて生成物が変わったときは、シート側の変化の反映として扱い、変わったファイルの名前と数を報告に書く（止まらない）
+* 案5＋案6（log/ の店のカードを Places UI Kit で出す・Google のジャンルを表示する）は「案1・案2 が済んだ後に採否を判断する」と決まっている（2026-12-07）。#723 を閉じると残るので、別の issue に起票する
+
+手順
+
+1. CHAT-1208-MAP-02 のログの `## 報告` の状態の末尾に `/ 続き: CHAT-1208-MAP-03` を足す。#723 に着手中のコメントを書く。作業ブランチで、案2 に要らないコード（count・measure とそのためだけの関数・定数・テスト・ワークフローの入力）を消し、テストを直す。消した関数・定数・入力の名前と、残したものの名前をログの `## 経過` に書く。上の文書を直す（追記先と矛盾していて、どちらが正か判断が要るときは止まる。同じ趣旨の記述があるだけなら置き換え・拡張してよく、処理を報告に書く）
+2. origin/cloudflare を取り込んだ後、作業ブランチを ref にした mode resolve の手動実行で、次を1件ずつ当てる。返った place_id・今の place_id と同じか・HTTP の状態・呼んだ時刻（UTC）を表にしてログに書く
+   * `www.google.com/maps/place/...` の形（CHAT-1208-MAP-02 の手順1と同じ店でよい）
+   * `maps.app.goo.gl` の形（前提の選び方。【1】に無ければ、その旨を書いて止まる）
+3. 「マージの条件」をすべて満たしたらマージし、#723 にコメント（結果の要約。数は CHAT-1208-MAP-02 のログの `## 報告`、確かめは この指示のログの手順2の表から引用する）を書いて閉じる。案5＋案6 の採否の判断を別の issue に起票する（題は「log/: 店のカードを Places UI Kit で出すかを判断する（案5・案6）」。本文に、2026-12-07 の決定、CHAT-1207-MAP-01 のログ「手順2: 規約と費用」の案5 の行〈トークンが使えないこと・通常の SKU の課金〉、#665 との関係を書く。ラベルは #723 と同じ）
+
+スプレッドシートを読み書きする実行（ほかのセッションの分を含む）が無いことを見てから起動する。読み書きするかどうかは Code がワークフローとスクリプトで確かめる
+止まる条件
+
+* マージの条件（1つでも満たさなければ、マージせずに止まる）
+   * `python3 -m unittest discover -s scripts/tests` がすべて通る
+   * cloudflare との差分で、`convert-x-posts.yml` の `workflow_call` の入力・既定の mode、`run-daily.yml`・`run-monthly.yml`、mode all・stations・closed の処理に変更が無い
+   * 手順2の2件とも、HTTP 200 で、返った place_id が今の place_id と同じ
+   * 生成物（ページ・`log/search.json` など）の差分が無い
+   * スプレッドシートに書き込む処理が mode resolve に無い
+* #723 が open でない、他セッションの着手中コメントがある
+* 手動実行の一時的な接続の失敗は、失敗したジョブだけを1回再実行して success なら止まらない。同じ形の URL が解決しないときは、同じ形の別の1件をもう1回だけ当て、それでも解決しなければ止まる（当てた URL の形と応答の理由を書く）
+* 差分に入れてよいのは `scripts/convert_x_posts.py`・`scripts/tests/`・`.github/workflows/convert-x-posts.yml`・docs/notes/log-page.md・docs/notes/github-actions.md・docs/notes/google-cloud.md・docs/decisions/・docs/logs/。ほかのファイルを変える必要が出たら止まる（食い違いを見つけただけなら直さず報告に書く）
+* 未マージの work/ ブランチが上のファイルの同じ行・関数・節を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く。docs/decisions・docs/logs の末尾の追記どうしなど、両方の変更が両立する衝突は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+* マージ後の check-run の失敗は、今回の変更による失敗なら止まる。無関係な失敗（今回の差分のファイルに触れないジョブの失敗）なら、原因を報告に書いたうえで残りの手順（#723 のクローズ・起票）を進めてよい
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1208-MAP-03.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj dbc0886d）: https://github.com/retroeater/mj-logs/tree/main/guide/dbc0886d
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbc0886d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3c37dbe2.md
