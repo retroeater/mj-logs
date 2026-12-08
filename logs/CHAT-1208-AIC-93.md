@@ -101,6 +101,33 @@ log/（飲食店のログ）の問いに、AI 検索（Worker `mj-ask`）が log
 
 - docs/notes/ask-worker.md に「ログ（`context: "log"`、2026-12-08、#726 の段階A）」の節、docs/notes/log-page.md の「生成:」に data-log.json の1行
 
+### 自己レビュー（サブエージェント、2回）
+
+1回目（差分 origin/cloudflare...304a18e0be。要修正なし、提案6件）:
+
+| 指摘 | 扱い |
+|---|---|
+| 範囲外の月（0・13）を null に落として年の答えを返す | 直した（759946a8ad。答えない） |
+| 年を言わない月の問いは答えられない | 見送り（#726 のコメント） |
+| 投稿者の前方一致・同じ日付の並びに `簡略化:` が無い | 直した（759946a8ad） |
+| 名前の違う店の `?tag=` に注が無い | 直した（759946a8ad） |
+| `latestOf` を比較ごとに呼ぶ・`nullable`/`NONE` の二重定義 | 見送り（#726 のコメント。循環 import を避けるため） |
+| 問いの語を「ありません」の文・ラベルに写す | 意図どおり（textContent で描画、問いは200字まで。#726 のコメントに記録） |
+
+レビュー側の確かめ: テスト 307 pass・2846 OK。ask.mjs だけを origin/cloudflare の版に戻すと log.test.mjs の log の流れの3件だけが落ち、5大会の流れ・400 の4件は通った。出典の各パラメータが assets/log.js の照合（素の値の完全一致、`?tag=` は部分一致）で絞れること、weekly.mjs が型を解析しないことを確かめた。
+
+2回目（759946a8ad だけ。要修正なし、提案3件）:
+
+| 指摘 | 扱い |
+|---|---|
+| `month: null` そのものの検査が無い | 見送り（#726 のコメント。`{ year: 2025 }` の検査が同じ経路を通る） |
+| year と month で文字列の扱いがそろわない | 見送り（#726 のコメント。schema は integer） |
+| 整数でない月の検査が無い | 見送り（#726 のコメント） |
+
+2回目の後にコードは直していない。#726 のコメント: https://github.com/retroeater/mj/issues/726#issuecomment-7512747498
+
+- 直しの後のテスト: workers/ask 307 pass / 0 fail、scripts/tests/js 70 pass / 0 fail、scripts/tests OK
+
 <!-- guide-links -->
 ---
 
