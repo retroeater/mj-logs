@@ -74,15 +74,92 @@ GDV のチャット（2026-12-08、CHAT-1208-GDV-01〜10。文書レビューと
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手
+
+- 0章: 指示欄の末尾と指示文の最後の行は一致。origin/cloudflare（63e1b3cfa1）の docs/logs/CHAT-1208-GDV-10.md の `## 報告` に「マージ: 済（cloudflare へ a0099bb934 …）」あり
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- Chat-Ref の重複なし。origin/work/1208-gdv-handoff なし → `git checkout -b work/1208-gdv-handoff origin/cloudflare`。ログ先行 push: f6a0eb443a
+- ガイド文に規則を足す指示で、「知見 → 選んだ層 → 理由」の表あり
+- 同じ論点の issue: `search/issues`（is:issue）で「マージ ドキュメントのみ」「マージの可否」「マージ 承認 ドキュメント」を open・closed とも検索。当たりは #176（ブランチ運用ルールの実効性の監視）・#716（closed、最終ログの追いの push）などで、チャット側がドキュメントのみの指示のマージの可否を聞くかの論点の issue は無かった
+- #301・#492: 最後のコメントは GDV-10 の完了・#492 の参照の直し（2026-12-07）で、他セッションの着手中なし。#492 に着手中を書いた
+- 未マージの work/ ブランチで、chat-side-operations.md・instruction-template.md・chat-routines.md・handover-archive-2026.md・decisions/operations.md を変えているものはなし（GDV-10 の着手時と同じ確かめ。今回の着手時 HEAD でも、未マージの work/ は GDV より前の別系列だけ）
+
+### マージの可否・ドキュメントのみの扱いを書いている箇所（範囲の全部を grep）
+
+`grep -rn 'ドキュメントのみ\|マージの可否' CLAUDE.md docs/handover.md docs/notes/ docs/instruction-template.md docs/logs/_template.md`:
+
+- CLAUDE.md「ブランチ運用」: 「ドキュメントのみの変更は承認の行が無くてもマージしてよい」（Code 側。変えていない）・独立した変更（ドキュメントのみの修正等）は別ブランチ
+- docs/notes/branch-operations.md:119・133・139: ドキュメントのみの変更のマージの手順（Code 側）
+- docs/notes/chat-side-operations.md:100〜105「平野さんの判断とマージの許可」: マージの可否を確かめる項と例外（#372・pro/・調査だけの指示）
+- docs/instruction-template.md:28「マージ:」の行、:57 完了条件の行（ドキュメントのみの変更は行が無くてもマージしてよい）
+- docs/notes/design.md:132: 見た目を変える指示のプレビュー（マージの可否を聞く前）
+- docs/notes/cloudflare.md:652・745: ドキュメントのみのコミットのビルド（無関係）
+- docs/notes/handover-archive-2026.md:1032・1051・1081・1100: 過去の整理・事例
+- docs/handover.md・docs/logs/_template.md: 当たりなし
+
+同じ趣旨（規則を変えないドキュメントのみの指示でマージの可否を聞かない）の記述は無かったため、置き換えではなく足した。前提と矛盾する記述は無かった。
+
+### 足した文面
+
+docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」の pro/ の例外の行の次（「調査だけの指示…」の行の前）:
+
+```
+  例外（2026-12-08、平野さんの決定）: 変わるのがドキュメントだけで、ガイド文の規則を変えない・足さない指示（記録の置き換え・決定の記録・issue のコメント）は、マージの可否を聞かずに「ドキュメントのみ（規則を変えない）なので cloudflare へ入れてよい」としてよい。ガイド文の規則を変える・足す指示は聞く。どちらか迷うときは聞く。
+```
+
+docs/instruction-template.md のコードブロックの「マージ:」の行（後）:
+
+```
+マージ: 承認済み（チャットで）／判断待ちで止まる／ドキュメントのみ（ログ）なので cloudflare へ入れてよい〈調査だけの指示〉／ドキュメントのみ（規則を変えない）なので cloudflare へ入れてよい〈記録の置き換え・決定の記録〉（どれかを残す。docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」）
+```
+
+### サイズ（作業ブランチの上で `wc -c`）
+
+| 文書 | 前 | 後 | 増 | 警告域 | 上限 | 警告域との差 |
+| --- | --- | --- | --- | --- | --- | --- |
+| docs/notes/chat-side-operations.md | 20,982 | 21,453 | +471 | 25,600 | 27,648 | 4,147 |
+| docs/instruction-template.md | 10,599 | 10,737 | +138 | 12,288 | 14,336 | 1,551 |
+
+- chat-side-operations.md の純増の検知（FLOOR 23,552 を超えて純増のとき警告）: 21,453 で FLOOR まで 2,099。警告は出なかった（run の出力「比較元 f6a0eb443 の 20982 bytes → 21453 bytes(警告は 23552 bytes 超で純増のとき)」）
+- 文書の冒頭には「純増したら、足した分と同じ量を docs/notes/ の各文書へ移す」とあり、検知（check-assets.yml）は FLOOR を超えたときだけ警告する。CLAUDE.md「判断・作業の原則」（ガイド文と既存のコードが食い違ったらコードの形に従う）により検知の形に従い、移していない。食い違いは「判断が必要なこと」に書いた（直すとガイド文の規則を変えるため、この指示のマージの条件の外）
+
+### decisions・issue
+
+- docs/decisions/operations.md に CHAT-1208-GDV-11 の節を足した（形は CHAT-1208-MAP-08 の節にならった）。GDV-01〜10 のログの状態はすべて完了であることを docs/logs で確かめた
+- 事例は handover-archive-2026.md に移さなかった（知見の経緯は decisions の節の「うまくいかなかったこと」に書き、2文書には規則と理由の一句だけを足したため、移す事例が無い）
+- #301: GDV-06 のログの経過に結果があったため、その行（「(4) 足した後の同じセッションで `git stash list` を実行 → hook が止めた。理由の文（原文）: 「PreToolUse:Bash hook error: git stash は使わない（CLAUDE.md 禁止事項）」」）を引用して「確かめ済み」とコメントした。decisions の (iv) も「ログの経過には結果があった」と書いた
+
+### マージの条件
+
+- 作業ブランチへの push（f42d757aa2、規則の2文書のコミット）の check-assets「公開対象の検査」: run 47981709531 success（ガイド文書のサイズ・純増の確認とも success、警告なし）
+- (1) 差分は docs/notes/chat-side-operations.md・docs/instruction-template.md・docs/decisions/operations.md・docs/logs/CHAT-1208-GDV-11.md だけ (2) 足した規則は案 B の趣旨のとおりで、ほかの規則・CLAUDE.md は変えていない (3) 2文書とも警告域を下回り、純増の検知に当たらない (4) check-assets 成功 → 4つとも満たした
+- 差分は docs のみ（コード・生成物・ワークフロー・配信設定を変えていない）ため、サブエージェントのレビューは行っていない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-gdv-handoff
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-handoff
+- 確認用URL: なし
+- マージ: 済（cloudflare へ 6884f09548 で入れた。fast-forward。この最終ログも追いの push で入れる）
+- issue: #492（着手中）・#301（GDV-06 の deny の確かめは確かめ済みとコメント）
+- 判断が必要なこと:
+  - docs/notes/chat-side-operations.md の冒頭の「純増したら、足した分と同じ量を docs/notes/ の各文書へ移す」と、check-assets.yml の純増の検知（23,552 バイトを超えたときだけ警告）が食い違っている。今回は +471 バイトの純増で、検知の形に従って移していない。冒頭の文を検知に合わせる（「23,552 を超えて純増したら」等）か、今回の 471 バイトを移すかの判断
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 63e1b3cf）: https://github.com/retroeater/mj-logs/tree/main/guide/63e1b3cf
+ガイド文書（この版を写した時点の最新、mj 3d7a90cf）: https://github.com/retroeater/mj-logs/tree/main/guide/3d7a90cf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
