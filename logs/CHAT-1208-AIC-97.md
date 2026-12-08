@@ -47,15 +47,58 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手の確かめ
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。Chat-Ref の重複なし（0件）。対象の issue は指示文に無い
+- `git checkout -b work/1208-aic-seatrows origin/cloudflare`（92c0519c18。リモートに同名のブランチは無かった）
+
+### 手順1: シートを生成と同じ経路で読めるか → 読めない（止まる条件）
+
+- 生成はシートを `scripts/lib/sheets.py` で読み、鍵は環境変数 `SHEETS_READER_SA_KEY`（GitHub Actions のシークレットにだけ置く。docs/notes/static-generation.md「シートの読み方（Sheets API、#557）」の「止める」の項に「Claude Code の環境には鍵を置かないので、コンテナではシートを読む生成は動かない」）
+- このコンテナで `SHEETS_READER_SA_KEY` は空（`[ -n "$SHEETS_READER_SA_KEY" ]` が偽）。シートから読めた行は0行。止まる条件「シートを生成と同じ経路で読めない」に当たるので、貼る表（シートの列の順・見出しの名前が要る）は作らずに止まる
+- 代わりの経路（ワークフローを足して Actions でシートを書き出すなど）は、差分が docs/logs・docs/decisions の外に出るので試していない
+
+### 参考: 生成物から見た数（シートの読み取りの代わりにはしない）
+
+シートから生成された `workers/ask/data.json`（鳳凰戦。「鳳凰」タブの成績の行と決勝の結果）・`data-ouka.json`（女流桜花）を、この指示の手順2 の規則で数えた（scratchpad の seatgap.mjs）。優勝の期は data の `finals` の1位で、指示が正とする `title/search.json`（「タイトル」のシート）とは突き合わせていない。
+
+| 大会 | 優勝の期 | 迎えた期の行 | 最初の迎えた期の行 | 成績の最後の期 | 欠けの候補 | 合わない行 |
+|---|---|---|---|---|---|---|
+| 鳳凰戦（「鳳凰位」） | 42 | 21 | 第22期 | 第43期 | 21 | 0 |
+| 女流桜花（「桜花」） | 20 | 19 | 第2期 | 第20期 | 0 | 0 |
+
+- 鳳凰戦の欠けの候補（獲った期の次の期に、その人の「鳳凰位」の行もリーグ戦の行も無いもの）: 第2期 島田昭・第3期 安藤満・第4期 ロッキー堀江・第5期 島田昭・第6期 安藤満・第7期 安藤満・第8期 椎名大介・第9期 荒正義・第10期 伊藤優孝・第11期 安藤満・第12期 土田浩翔・第13期 前原雄大・第14期 森谷健・第15期 原田正史・第16期 石崎洋・第17期 古川孝次・第18期 古川孝次・第19期 古川孝次・第20期 阿部孝則・第21期 阿部孝則・第43期 白鳥翔
+  - 第2〜21期の20件は、平野さんの見立て（「鳳凰位」の行は第22期以降しか無い）と合う
+  - 第43期 白鳥翔は、第42期に獲り、成績の最後の期（第43期前期）が始まっているのに第43期の行が無いもの。手順2 の「次の期がまだ始まっていない期は除く」に当たるか（第43期の行をいつ入れる運用か）は、シートを読んでも決まらない
+  - 初期の期の迎えた期の扱い（当時の鳳凰位が次の期のリーグ戦に出なかったか）の決まりは、まだ docs/notes/houou-top.md・docs/decisions/houou.md で確かめていない（シートを読めないので手順2 に入らなかった）
+- 女流桜花は「桜花」の行が第2期からあり、欠けの候補も合わない行も無い
+
+## 報告
+
+- 状態: 中断（止まる条件「シートを生成と同じ経路で読めない」）
+- ブランチ: work/1208-aic-seatrows
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-AIC-97.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-aic-seatrows
+- 確認用URL: なし（docs のみ）
+- マージ: 済（docs/logs と docs/decisions のみ。マージの行のとおり）
+- issue: なし
+- 判断が必要なこと:
+  - シートの読み方: コンテナに `SHEETS_READER_SA_KEY` が無く、生成と同じ経路でシートを読めない（読めた行は0行）。続けるには、(a) Actions でシートの「鳳凰」「桜花」「タイトル」のタブを読んで書き出す手段を用意する（ワークフローの追加・変更になる）、(b) 平野さんがタブの見出しの行と「鳳凰位」の行の例（阿部孝則の第22期）を貼り、表は生成物（`workers/ask/data.json`・`title/search.json`）から Code が作る、のどちらかを決める
+  - 参考の数（生成物から、`## 経過`「参考」）: 鳳凰戦の欠けの候補は21件（第2〜21期の20件と第43期 白鳥翔）、女流桜花は0件。第43期 白鳥翔を今入れるか（次の期が始まった扱いか）も決める
+- 未確認の項目: シートの「鳳凰」「桜花」「タイトル」のタブの行数・列の順（読めていない）。優勝の期を `title/search.json` と突き合わせること。初期の期の迎えた期の扱いの決まり（houou-top.md・decisions/houou.md）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 30b39054）: https://github.com/retroeater/mj-logs/tree/main/guide/30b39054
+ガイド文書（この版を写した時点の最新、mj 33916ecc）: https://github.com/retroeater/mj-logs/tree/main/guide/33916ecc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
