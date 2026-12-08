@@ -112,28 +112,76 @@
 - 検査: 直す前の版（aa138134fa）で新しい2件は FAIL 1・ERROR 1、直した版で全件 OK
 - 直した版の dry-run（run 48005436344、success、HEAD 768fcd8b1a）: 出力は1回目と同じ（採用 5行・4組、写す予定 0件、入力済み(同じ ID) 4件、表どうしの差 0・0）
 
+2回目（対象 768fcd8b1a の差分。観点: 1回目の直しが正しいか・(1) が前の強さに戻ったか・(5) の例外の範囲と終了コードの影響・コメントの形・検査が直す前に落ちるか）: 要修正なし、任意3件。
+
+| # | 重さ | 指摘 | 対応 |
+|---|---|---|---|
+| 1 | 任意 | R_候補 が読めない日の終了コード1でジョブ regenerate が飛ばされ、その日に変わった【3】の値がページに出ないまま残る（翌日は前の値が新しいので拾われない） | 直した（473fb4e7fb。警告を出して終了コードは変えない。docs も合わせた） |
+| 2 | 任意 | 例外のメッセージが空だと終了コード0に戻る | 1 の直しで終了コードに使わなくなった。警告の文は `str(e) or type(e).__name__` |
+| 3 | 任意 | シートから数値で来た値で `fullmatch` が TypeError | 起きない（`adopted_ids()` は行を `sb.pad()` に通し、値はすべて `sb.text()` で文字列になる）。検査を1件足して確かめた（数値の note ID は読めて、数値のキーは形で外れる） |
+
+- 2回目の後の直し（473fb4e7fb）は、往復の上限（2回）のためレビューに出していない。変えたのは例外の扱いの1か所・docs の1文・検査2件
+- サブエージェントは 2回目で、(1) の確かめが前の版と同じ強さで、ほかに緩んだ所が無いこと、(5) の例外の範囲（`SheetsWriteError`・requests の例外〈`OSError` の子〉・`SnsBookError`）が足りていること、新しい検査が直す前の版で落ちることを確かめた
+
+### マージの前の確かめ
+
+- `origin/cloudflare` を取り込んだ（ea58b17b5c、衝突なし）。取り込んだ後も `python3 -m unittest discover -s scripts/tests` は全件 OK
+- 未マージの work/ ブランチ: 触ったファイルを変えているのは `work/1115-rsc-autowrite`（`candidates_book.py`・`research_candidates.py`）。`git merge-tree` で試すと、`research_candidates.py` の衝突は SNB-01 からある import の行の1か所だけで、この指示の3行（`sb.ID_FORMS`）は自動で合わさる。`candidates_book.py` は変えていない
+- 作業ブランチの dry-run（run 48006053282、success、HEAD ea58b17b5c）: 採用 5行・4組、写す予定 0件、入力済み(同じ ID) 4件、表どうしの差 0・0、書き込みなし
+
+| マージの条件 | 結果 |
+|---|---|
+| 1. テストがすべて通る | 満たす（2,836件 OK） |
+| 2. 2回目までのレビューで直していない指摘が残らない | 満たす（1回目5件・2回目3件とも直した。2回目の3は起きないことを検査で確かめた） |
+| 3. dry-run の写す予定の数と、別に数えた数が一致 | 満たす（写す予定 0件。別に数えた数〈SNB-03 で【2】に同じ ID が入っていると確かめた4組を除いた、空欄の採用の組〉0件。表どうしの差の空欄から値も 0） |
+| 4. 写す予定に入力済みのセルへの書き込みが0件 | 満たす（入力済みの変化 0。入力済み(同じ ID) 4件は写さない） |
+
+### マージ（560c7e2f89）
+
+- 4条件を満たしたので、再 fetch と `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1208-snb:cloudflare`（003dea977d..560c7e2f89）。変えたのは scripts/ と docs/ だけ（公開のファイル・ワークフローは変えていない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1208-snb
-- ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-04.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-SNB-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（ページ・生成物は変えていない。Actions の dry-run で確かめた）
+- マージ: 済（560c7e2f89。実装 aa138134fa・768fcd8b1a・473fb4e7fb）
 - issue: #724
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 数（作業ブランチの dry-run、run 48006053282）:
+
+| 項目 | 数 |
+|---|---|
+| R_候補 の種別 G・状態「採用」の行 | 5行（名前と SNS の組で4件） |
+| 【2】に写す予定 | 0件（X 0・note 0・YouTube 0） |
+| 写さない: 入力済み(同じ ID) | 4件（平野さんが手で入れた試しの4件） |
+| 写さない: ほかの理由（入力済み〈別の値・「-」〉・名前が無い・一覧に無い・ID の形が違う・ID の違う重複） | 各0件 |
+| 表どうしの差（空欄から値・入力済みの変化） | 0・0 |
+
+| マージの条件 | 結果 |
+|---|---|
+| 1. テストがすべて通る | 満たす（2,836件 OK） |
+| 2. 2回目までのレビューで直していない指摘が残らない | 満たす（1回目5件・2回目3件。`## 経過`「レビュー」） |
+| 3. 写す予定の数と別に数えた数が一致 | 満たす（0件と0件） |
+| 4. 入力済みのセルへの書き込みが0件 | 満たす |
+
+- 判断が必要なこと:
+  - 続きの指示の本数: この指示は4本目（CHAT-1208-SNB-01 → SNB-02 → SNB-03 → SNB-04）。`docs/notes/branch-operations.md`「続きの指示の本数」により書く
+- 未確認の項目:
+  - 本番の最初の写しは翌朝 04:10 JST の SNS ブックの更新（毎朝の運行の sns / update）。今の「採用」は4組とも入力済みなので、平野さんが照合済みを見直して「採用」を足すまで写す数は0件のまま。実行サマリの「R_候補 で採用した種別 G」の行で、写した件数と表どうしの差が一致することを見れば済む
+  - 空欄に写す経路は、本番の表ではまだ動いていない（dry-run の写す予定が0件のため。検査〈`RunUpdateAdoptedTest`〉で確かめた）。最初に「採用」を足した翌朝の実行サマリで確かめられる
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 003dea97）: https://github.com/retroeater/mj-logs/tree/main/guide/003dea97
+ガイド文書（この版を写した時点の最新、mj 6af21306）: https://github.com/retroeater/mj-logs/tree/main/guide/6af21306
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

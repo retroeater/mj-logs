@@ -2,7 +2,7 @@
 
 チャット側がログ・ガイド文書を読む手順と、Claude Code へ渡す指示文を書くときの注意。受け手側（Claude Code）の規則は CLAUDE.md が正。
 **上限あり**（CLAUDE.md「CLAUDE.md / handover.md の更新ルール」）。ここには毎回の指示に効く規則だけを置き、場面限定の手順は下の「場面ごとに読む文書」の表の文書へ。
-足すときは既存項目への統合・置き換えで、規則と理由の一句だけを書く。**純増したら、足した分と同じ量を docs/notes/ の各文書へ移す**（`check-assets.yml` が警告する、#492）。事例は `docs/notes/handover-archive-2026.md`「docs/notes/chat-side-operations.md から」へ。
+足すときは既存項目への統合・置き換えで、規則と理由の一句だけを書く。**`check-assets.yml` の純増の検知が警告したら（比較元より大きく、かつ検知のしきい値を超えたとき。値の正は `check-assets.yml`）、足した分と同じ量を docs/notes/ の各文書へ移す**（#492）。事例は `docs/notes/handover-archive-2026.md`「docs/notes/chat-side-operations.md から」へ。
 
 ## 読み方
 
