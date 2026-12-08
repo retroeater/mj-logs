@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 03:14 JST
+- 書き出した時刻: 2026-12-09 03:17 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,13 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 03:15 | push | work/1208-prp-note | in_progress | #2283（48128111746） |  |
+| 2026-12-09 03:14 | push | work/1208-prp-note | success | #2282（48127792877） | 1分40秒 |
 | 2026-12-09 03:10 | push | work/1208-prp-note | success | #2281（48127092873） | 1分47秒 |
 | 2026-12-09 02:56 | push | work/1208-prp-note | success | #2280（48124275101） | 1分42秒 |
 | 2026-12-09 02:53 | push | work/1208-prp-note | success | #2279（48123707634） | 1分29秒 |
-| 2026-12-09 02:44 | push | work/1209-top | success | #2278（48121992296） | 1分22秒 |
-| 2026-12-09 02:44 | push | work/1208-prp-note | failure | #2277（48121894437） | 1分37秒 |
-
-- #2277 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -50,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 03:15 | check_run | cloudflare | skipped | #2905（48127979551） | 0分11秒 |
 | 2026-12-09 03:11 | check_run | cloudflare | skipped | #2904（48127315779） | 0分01秒 |
 | 2026-12-09 02:57 | check_run | cloudflare | skipped | #2903（48124424235） | 0分01秒 |
 | 2026-12-09 02:54 | check_run | cloudflare | skipped | #2902（48123895903） | 0分07秒 |
 | 2026-12-09 02:45 | check_run | cloudflare | skipped | #2901（48122150914） | 0分01秒 |
-| 2026-12-09 02:32 | check_run | cloudflare | skipped | #2900（48119527173） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -234,11 +232,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 03:14 | workflow_dispatch | work/1208-prp-note | in_progress | #1251（48127888303） |  |
 | 2026-12-09 02:44 | workflow_dispatch | work/1208-prp-note | success | #1250（48121955104） | 7分17秒 |
 | 2026-12-09 02:43 | workflow_dispatch | work/1208-prp-note | cancelled | #1249（48121720825） | 1分05秒 |
 | 2026-12-09 02:36 | workflow_dispatch | work/1208-prp-note | success | #1248（48120279265） | 5分42秒 |
 | 2026-12-09 02:03 | workflow_dispatch | work/1208-top | success | #1247（48113524586） | 8分49秒 |
-| 2026-12-09 01:44 | workflow_dispatch | work/1209-aic-houou | success | #1246（48109755958） | 1分05秒 |
 
 - #1249 cancelled: ジョブ「regenerate」 ステップ「楽天の書影を取得」
 - #1249 cancelled: ジョブ「wayhome_notice」
