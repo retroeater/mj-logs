@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 01:46 JST
+- 書き出した時刻: 2026-12-09 02:03 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 01:58 | workflow_dispatch | work/1209-aic-houou | success | #2271（48112529962） | 2分14秒 |
 | 2026-12-09 00:35 | push | work/1208-wkp-quote | success | #2270（48095516049） | 1分45秒 |
 | 2026-12-09 00:26 | push | work/1208-wkp-quote | success | #2269（48093505413） | 1分55秒 |
 | 2026-12-09 00:16 | push | work/1208-wkp-quote | success | #2268（48091427458） | 1分36秒 |
 | 2026-12-08 21:48 | push | work/1208-top | success | #2267（48063407226） | 1分27秒 |
-| 2026-12-08 21:47 | push | work/1208-top | success | #2266（48063265795） | 1分48秒 |
 
 ## check-build-failure.yml
 
@@ -232,11 +232,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 02:03 | workflow_dispatch | work/1208-top | in_progress | #1247（48113524586） |  |
 | 2026-12-09 01:44 | workflow_dispatch | work/1209-aic-houou | success | #1246（48109755958） | 1分05秒 |
 | 2026-12-09 00:26 | workflow_dispatch | work/1208-wkp-quote | success | #1245（48093515768） | 8分42秒 |
 | 2026-12-09 00:16 | workflow_dispatch | work/1208-wkp-quote | success | #1244（48091509842） | 7分53秒 |
 | 2026-12-08 21:57 | workflow_dispatch | work/1208-top | success | #1243（48064922224） | 8分19秒 |
-| 2026-12-08 21:56 | workflow_dispatch | work/1208-aic-seatchk | success | #1242（48064893246） | 1分00秒 |
 
 ## regenerate-saikyo.yml
 

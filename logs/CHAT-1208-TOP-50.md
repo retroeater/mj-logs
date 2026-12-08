@@ -114,28 +114,26 @@ TOP-49 のプレビューへの平野さんの回答に合わせて、log/ の A
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1209-TOP-51
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-50.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
 - 確認用URL: ブランチ名の別名 URL の /log/（URL はターミナルの最終報告だけに書く）
 - マージ: 未（条件 (3) を満たさないため止まった。(1)(2) は満たした）
 - issue: #726・#101（着手中のまま）
-- 判断が必要なこと:
-  - 条件 (3) の1件（`houou/results/` の1ファイルが「片方にだけある」）を除いてマージしてよいか。同じコードどうしの比べでも出るので、この直しによる差ではない。日本語のファイル名を比べる側が引用符付きで扱うためと見られる
-  - 上の見立てが正しければ、`regenerate-page.yml` の比べで日本語のファイル名を探せていない（`git diff --name-only` の引用符。`-z` か `core.quotePath=false` で直る見込み）。直すかどうか（ワークフローの変更なので、別の指示で）
+- 判断が必要なこと: なし（回答済み。2026-12-08、平野さん: 比べの1件を除いてマージせず、比べの仕組みを先に直してからマージする。仕組みの直しは WKP 系列に頼む〈CHAT-1208-WKP-43 で直し、cloudflare に入った〉。続きは CHAT-1209-TOP-51）
 - 未確認の項目: 本番の確かめ（マージしていないため）。log/ の問いの答えと出典の表示（TOP-48 から）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8ca4a07b）: https://github.com/retroeater/mj-logs/tree/main/guide/8ca4a07b
+ガイド文書（この版を写した時点の最新、mj 9cd310cd）: https://github.com/retroeater/mj-logs/tree/main/guide/9cd310cd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd310cd.md
