@@ -55,6 +55,68 @@ CHAT-1208-LVP-95 は、チャット側が書いた止まる条件（`navbar.js`�
 
 ## 経過
 
+### 着手前の確認
+- 0: 「指示」欄の末尾は指示文の最後の行と一致
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・取り込みの衝突の行がそろう（欠けなし）
+- 同じ Chat-Ref のコミット: なし。ブランチ: `origin/work/1208-lvp` がありローカルと同じ（3e01afbf9a）
+- #727 に他セッションの着手中コメントは無い（自分の LVP-95 の着手中・判断待ちだけ）。着手中のコメントを書いた
+
+### 手順1: 配線
+- CHAT-1208-LVP-95 のログの状態を「判断待ち / 続き: CHAT-1208-LVP-96」にした
+- `origin/cloudflare`（9aecb13cae）が祖先でなかったので merge で取り込んだ（ba6275ee84、衝突なし）
+- 前提の確かめ（取り込み後）:
+  - `navbar.js` 70〜73行目: `newNavCurrent` の宣言と `/log/` の分岐（`newNavCurrent = 'リソース'`）がある（一致）
+  - `_redirects` 1197〜1198行目: `/log  /log/  301` と `/log/  /log/index.html  200`（一致）。`/top` の2行は 1227〜1228行目
+  - work/1205-top が変えている行（`git diff origin/cloudflare...origin/work/1205-top`。行番号は cloudflare 9aecb13cae の上）: `navbar.js` の `/top/` の分岐（91〜92行目）、`_redirects` の `/top` のコメントと2行（1226〜1228行目）、`check-assets.yml` の top/ のコメント（98行目）、`regenerate.py` の `OUTPUT_OVERRIDES` の `"top_page"` の行とそのコメント（96〜97行目）。前提と一致
+  - ほかの未マージのブランチ: work/1208-aic-404 が `navbar.js` の `/log/` の if の行（72行目）を変える。work/1208-top が `static-generation.md` のトップの行（282行目）と `regenerate.py` の `SHARED_GENERATORS` の `top_page` を変える
+- 足した行と置き場所（どれも上の行と隣り合わない）:
+  - `navbar.js`: 辞書（`/resource_dictionary.html`）の分岐の下に `/calendar/` の分岐（76〜77行目）。上は 74〜75行目の辞書の分岐で、work/1208-aic-404 の変える72行目と2行離れる。下は牌効率の分岐で、`/top/` の分岐とも離れる
+  - `_redirects`: `/resource_logs.html  /log/  301`（1199行目）の下に2行（1200〜1201行目）。`/top` の行（1227行目付近）と離れる
+- `python3 -m unittest discover -s scripts/tests`: 2,797件すべて通る（LVP-95 で落ちた `test_pages_with_a_sheet_have_the_column` も通る）。`node --test scripts/tests/js/*.test.js`: 58件通る
+- push（20da73b738・1ef792f158）の check-assets は success（LVP-95 の 6f2a4d89ef では「Python のテスト」が失敗していた）。Workers Builds も success
+- `.github/workflows/check-assets.yml` は許可リストの行（LVP-95）とコメントだけの変更で、作業ブランチへの push で走った run（上の success）で確かめた
+
+### 手順2: 画面の確かめ
+- プレビュー（ブランチの別名。URL は最終報告）で:
+  - `/calendar` → 301 → `/calendar/`、`/calendar/` は 200 で生成物と同じバイト列、`/calendar/index.html` も 200。`/resource_calendar.html` は今のまま Google カレンダーの埋め込みへ 301
+- headless Chrome（プレビュー、UA に mj-internal）で 360×800・375×812・PC 幅 1280×800・1920×1080 を開いた。4つの幅とも同じ結果:
+  - ナビ: 新しい形（`nav.navbar` に `mj-nav-new`、`<body>` に `mj-nav-race`。白地の帯に左のロゴ・右の AI 検索と ≡）。「リソース」の印は付かない。帯には項目が並ばず、≡ のメニューのシートで印が付くのは行き先が今のパスと同じ子の行だけ（`assets/nav.js` の「簡略化:」のとおり）。メニューの「カレンダー」の行き先はまだ `/resource_calendar.html` なので印は無い。同じ条件で `/log/` も印は無い（ローカルの静的配信で比べた）。公開の issue でメニューの行き先を `/calendar/` に替えると、≡ のシートの「カレンダー」の行に印が付く
+  - 横のはみ出し: 0（`scrollWidth - clientWidth`）。noindex あり。ページのエラー 0
+  - 行の崩れ: 6行とも名前は1行、「追加」は1行で行の中に収まる。説明の行数は次の表
+
+    | 行 | 360 | 375 | PC 幅 | 1920 |
+    |---|---|---|---|---|
+    | 1 放送対局 | 2 | 2 | 1 | 1 |
+    | 2 連盟予定表 | 2 | 2 | 2 | 2 |
+    | 3 道場部ゲスト | 1 | 1 | 1 | 1 |
+    | 4 誕生日 | 1 | 1 | 1 | 1 |
+    | 5 Mリーグ | 1 | 1 | 1 | 1 |
+    | 6 最強戦 | 1 | 1 | 1 | 1 |
+
+    （本文の列は PC でも 400px なので、2「連盟予定表」の説明は PC でも2行。1「放送対局」は 360・375 で2行目に「き」の1字だけ回る。3「道場部ゲスト」の名前は1行）
+  - シート（6行それぞれ、4つの幅とも同じ結果）:
+
+    | 行 | 開く | 見出し | ✕ | 外側 | Esc | フォーカスが行に戻る | アプリ・Google のリンク | URL をコピー |
+    |---|---|---|---|---|---|---|---|---|
+    | 1 放送対局 | 可 | 「「放送対局」をカレンダーに追加（自動更新）」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | その行の URL・「コピーしました」 |
+    | 2 連盟予定表 | 可 | 「「連盟予定表」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 3 道場部ゲスト | 可 | 「「道場部ゲスト」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 4 誕生日 | 可 | 「「誕生日」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 5 Mリーグ | 可 | 「「Mリーグ」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 6 最強戦 | 可 | 「「最強戦」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+
+    「開く」はシートと幕が見え、「追加」の `aria-expanded` が true で、フォーカスがシートの中にあること。「閉じる」はシートと幕が隠れ、`aria-expanded` が false になること。「外側」は幕の左上（5, 60）を押した。「形どおり」は、アプリが `webcal://calendar.google.com/calendar/ical/…/public/basic.ics`、Google が `https://calendar.google.com/calendar/render?cid=…` で新しいタブ（`target="_blank"`）であること。コピーはクリップボードを読み、その行のボタンの URL と、アプリの URL の https 版の両方に一致した
+  - 375px でシートの見出しが2行になる（「「放送対局」をカレンダーに追加（自動」で折り返す）。pro/ と同じ部品・文字の大きさのまま
+- 6つの iCal の https の URL の状態コード: CHAT-1208-LVP-95 のログ「手順1」の表（6つとも 200・text/calendar）
+
+### 手順3: 文書と公開の issue
+- 公開の issue を起票した: #728（ラベル「分野: UI/UX」「対象: resource_calendar」「状況: 待ち」）。本文は docs/new-page-checklist.md「段2」を写し（大会のページ用の質問欄の項目は外した）、メニューの位置・`target="_blank"` を外す・`/resource_calendar.html` を `/calendar/` への 301 にして `docs/notes/redirects.md` と `docs/notes/yotei-sheet.md` を直す・公開の時期は平野さんが決める・#727 を待つ・mj_書籍の行は BKS の同期の後、を書いた
+- `docs/notes/static-generation.md`「ページの一覧」: 放送対局の行の下に calendar/ の行（「noindex・メニュー未掲載、公開は #728」）。work/1205-top・work/1208-top が変える前置きの段落・`index.html`・pro/・トップの行とは隣り合わない
+- コメントの「公開は #728」: 生成スクリプトの docstring・`regenerate.py`・`check-assets.yml`・`navbar.js`（c9111966ee）。生成物は変わらない
+- `docs/notes/redirects.md`: 足さなかった。末尾にスラッシュを付ける 301 の行（「常設」の表の「末尾スラッシュを付ける 301」）は `/log`・`/pro`・`/r`・`/top`・`/study` も載せておらず、内部の書き換え（200）の行は個別に並べず「28行」とだけ書いている（cloudflare 9aecb13cae の実物は 200 が48行）。`/log` と同じ扱い（載せない）にした。ずれは「判断が必要なこと」に書く
+- docs/notes/ に新しい文書は作っていない（`docs/handover.md` の関連文書の表は変えない）
+- 決定: 新しい決定は無く、作業中の平野さんの回答も無いので `docs/decisions` は変えない
+
 ## 報告
 
 <!-- guide-links -->
