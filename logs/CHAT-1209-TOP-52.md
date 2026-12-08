@@ -78,15 +78,66 @@ TOP のチャット（2026-12-06〜12-09、CHAT-1206-TOP-36〜CHAT-1209-TOP-51�
 
 ## 経過
 
+- 0章
+  - 「指示」欄の末尾は指示文の最後の行と一致した。同じ Chat-Ref のコミットは無かった。
+  - CHAT-1209-TOP-51 のログの「判断が必要なこと」と「未確認の項目」を、指示の文面のとおりに直した。状態は「完了」のまま。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+- 作業ブランチ: work/1209-top はリモートにもローカルにも無かった。`git fetch --prune origin` の後、`git checkout -b work/1209-top origin/cloudflare` で作った（c9a722b780）。
+
+### 1. 確かめ
+
+- 同じ論点の issue を検索した（`gh api search/issues`、`is:issue`。語は「申送り」「振り返り TOP」「直してからマージ」「引用 要約」「閾値 止まる条件」「chat-side-operations」。クローズ済みを含む）。同じ論点（チャット側の申送り・この3つの規則）の issue は無かった。
+- #101 に他セッションの着手中は無かった（最後は TOP-51 の解除）。着手中をコメントした。
+- 未マージの work/ ブランチで `docs/notes/chat-side-operations.md` を変えているものは無かった。
+- 追記先の今の内容
+  - chat-side-operations.md「書く前に実物で確かめる」の1つ目の項（事実の断定）
+  - 同「平野さんの判断とマージの許可」の「『判断待ち』で止めた報告を確認した返答に、マージ用の指示文を添える」の項
+  - 同「止まる条件と検証の指定」の1つ目の項（「差分が N 行ならマージ」）
+  - docs/decisions/operations.md の末尾（2026-12-09 の AIC-101 の節。申送りの形は MWG-06・GDV の節）
+  - docs/decisions/top.md（TOP-46 の節・TOP-51 の節）
+- 同じ趣旨の記述: 3つの規則と同じ趣旨の記述は、chat-side-operations.md・instruction-template.md・chat-routines.md・handover.md・CLAUDE.md・self-review.md・_template.md に無かった。置き換え・統合した既存の文は無く、どれも既存の項の末尾に一句足した。
+- 大きさ（足す前、作業ブランチの上）
+  - chat-side-operations.md は 22105 bytes。警告域 25600 まで 3495、上限 27648 まで 5543、純増の検知のしきい値 23552 まで 1447
+- 決定の記録の有無: 「60秒のアニメーションを作ってから決め直す」は docs/decisions/top.md の TOP-41 の節にあった。
+  - 入口を右上の「?」のアイコンにすること、アニメーションの作り方（Fable に切り替える・プロダクトピッチ寄り・世界観）は無かった。
+  - 新しい節に2件を足し、TOP-41 の項に入口の形を足したものだと書いた（TOP-41 の行は残した）。
+
+### 2. 足した文
+
+- 「書く前に実物で確かめる」の1つ目の項: 「確かめた場所を正しく書き、見ていない出典を書かない。解釈を事実として書かせない。」の後に、次を足した。
+  - 「取得の道具が返した要約を「引用」と書かない（原文を確かめられないときは要約と明記し、原文の確かめを手順か平野さんへの依頼に入れる）。」
+- 「平野さんの判断とマージの許可」のマージ用の指示文の項: 「満たさなければチャットで「よい」をもらってから書く。」の次の行に、次を足した。
+  - 「直しを含むマージの指示（「直してからマージ」）には、その直しのレビューを1回入れ、要修正が出たら直さずに止まる、と最初から書く（最後の直しがレビューを受けないまま止まるのを防ぐ）。」
+- 「止まる条件と検証の指定」の1つ目の項: 「（容量の増減も実測を報告させる）」の後に、次を足した。
+  - 「数の閾値を書くときは、直前のログの数字で先に当たりを付け、当たりそうなら指示を出す前に平野さんに聞く」
+- 足した後の chat-side-operations.md は 22727 bytes（+622）。純増の検知のしきい値（23552）を超えないので、警告は出ない。docs/notes/ への移し替えはしていない。
+- docs/decisions/operations.md: 末尾に「2026-12-09（CHAT-1209-TOP-52）」の申送りの節を足した（MWG・GDV の節と同じ形）。
+  - 決定、直したもの、うまくいかなかったこと (i)〜(v)、書かないもの、次の振り返りで確かめる約束 (a)〜(d)
+- docs/decisions/top.md
+  - TOP-46 の節に、楽天の案内の原文（10月の写し）の件を1行足した
+  - 末尾に「2026-12-08〜09（CHAT-1209-TOP-52）」の節を足した。入口の形とアニメーションの決定、申送りの指示、TOP-51 の答えの表示を平野さんが確かめたこと
+- コミット: 866df1b9d2（ガイド文）・1dae76ae64（決定）。
+
+### 3. マージの確かめ
+
+- (1) `git diff --name-only origin/cloudflare...HEAD` は次の5件で、範囲の文書と docs/logs・docs/decisions だけ。
+  - `docs/notes/chat-side-operations.md`・`docs/decisions/operations.md`・`docs/decisions/top.md`・`docs/logs/CHAT-1209-TOP-51.md`・`docs/logs/CHAT-1209-TOP-52.md`
+- (2) `check-assets.yml`（作業ブランチへの push の run 48121992296、1dae76ae64）は success。警告・失敗は無い。
+  - CLAUDE.md 21655 / handover.md 22478 / chat-side-operations.md 22727 / instruction-template.md 10737 / rules の合計 3409 bytes
+  - 純増の確認は「比較元 397108a37 の 22105 bytes → 22727 bytes（警告は 23552 bytes 超で純増のとき）」で、警告なし
+- 全テスト（`python3 -m unittest discover -s scripts/tests`）OK。
+- (3) push 直前に再 fetch し、ancestor を確かめた。`git push origin work/1209-top:cloudflare` で c9a722b780..b1fec0b661。
+- #101 にマージをコメントし、着手中を解除した。
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1209-top
-- ログ: https://github.com/retroeater/mj/blob/work/1209-top/docs/logs/CHAT-1209-TOP-52.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top
-- 確認用URL: なし
-- マージ: 未
-- issue: #101
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-TOP-52.md
+- 比較URL: https://github.com/retroeater/mj/compare/c9a722b780...b1fec0b661
+- 確認用URL: なし（文書だけ）
+- マージ: 済み（cloudflare b1fec0b661。条件 (1)(2) は満たした。取り込み直しは無し）
+- issue: #101（マージをコメントし、着手中を解除。開いたまま）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -94,12 +145,12 @@ TOP のチャット（2026-12-06〜12-09、CHAT-1206-TOP-36〜CHAT-1209-TOP-51�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5ff5fade）: https://github.com/retroeater/mj-logs/tree/main/guide/5ff5fade
+ガイド文書（この版を写した時点の最新、mj 9683a873）: https://github.com/retroeater/mj-logs/tree/main/guide/9683a873
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/465e5cd5.md
