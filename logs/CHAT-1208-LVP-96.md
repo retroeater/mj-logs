@@ -116,8 +116,40 @@ CHAT-1208-LVP-95 は、チャット側が書いた止まる条件（`navbar.js`�
 - `docs/notes/redirects.md`: 足さなかった。末尾にスラッシュを付ける 301 の行（「常設」の表の「末尾スラッシュを付ける 301」）は `/log`・`/pro`・`/r`・`/top`・`/study` も載せておらず、内部の書き換え（200）の行は個別に並べず「28行」とだけ書いている（cloudflare 9aecb13cae の実物は 200 が48行）。`/log` と同じ扱い（載せない）にした。ずれは「判断が必要なこと」に書く
 - docs/notes/ に新しい文書は作っていない（`docs/handover.md` の関連文書の表は変えない）
 - 決定: 新しい決定は無く、作業中の平野さんの回答も無いので `docs/decisions` は変えない
+- #727 に公開の issue の番号とこの指示の結果をコメントした
+
+### レビュー（新しい文脈のサブエージェント、1往復）
+- 対象: `git diff ba6275ee84 c9111966ee`（`navbar.js`・`_redirects`・`docs/notes/static-generation.md`・コメントの「公開は #728」）。観点: 分岐の順序（先の分岐が `/calendar/` を拾わないか・新しい分岐がほかを拾わないか）、`_redirects` の順・静的と動的の数と上限、一覧や検査に calendar を足す所が残っていないか、未マージのブランチとの隣接
+- 結果: important なし。分岐の順・`_redirects`（静的 1,245行・動的 12行、上限の内）・テスト（2,797件・58件）・`git merge-tree` で work/1208-aic-404・work/1208-top と衝突なし、work/1205-top とは `navbar.js`・`_redirects`・`check-assets.yml` が自動で合わさる。`static-generation.md` は ba6275ee84 の時点で既に work/1205-top と衝突しており（表の1つの衝突）、calendar の行はどの衝突の範囲にも入らない
+- nit と扱い:
+  - 「`static-generation.md` 255行目の前置きの文がサブディレクトリの未公開のページを列挙しており calendar/ が無い」→ work/1205-top がこの行を変えるので、今は足さない（衝突を増やさない）。「判断が必要なこと」に書く
+  - 「`docs/notes/redirects.md` の内部の書き換え（200）の『28行』が古い（実物は49行）」→ 手順3の調べと同じ。「判断が必要なこと」に書く
 
 ## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-lvp（CHAT-1208-LVP-95 の続き）
+- ログ: https://github.com/retroeater/mj/blob/work/1208-lvp/docs/logs/CHAT-1208-LVP-96.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-lvp
+- 確認用URL: プレビューあり（URL は最終報告）。見るパスは `/calendar/`。この版の印: ナビが白地の細い帯（左に「R」、右に AI 検索と ≡）で、題「カレンダー」の下に6行と「Google カレンダーの月表示で見る」。CHAT-1208-LVP-95 の版はナビが黒い帯で `/calendar/` が 404 だった
+- マージ: 未（平野さんの判断待ち）
+- issue: #727（作る issue。結果をコメント、「状況: 待ち」）、#728（公開の issue を起票。「状況: 待ち」）
+- 判断が必要なこと:
+  - プレビューを見て、マージするかを決めてほしい（冒頭の「マージ:」の行のとおり止めた）。変わる範囲は `calendar/`・`assets/calendar.{js,css}`・`scripts/`（`generate_calendar_page.py`・`regenerate.py`・`scripts/tests/` の2本）・`navbar.js` の分岐1つ・`_redirects` の2行・`check-assets.yml` の許可リスト・`docs/notes/static-generation.md`・`docs/decisions/page-release.md`・`docs/logs`
+  - 平野さんに実機で見てほしい点:
+    - 「Google カレンダー（PCのみ）」で「カレンダーを追加」の確かめが開くか（`render?cid=` に ID を入れる形。セッションからはログインできず確かめていない）
+    - 「カレンダーのアプリ」（webcal）で、iPhone・Android の購読の画面が開くか
+    - 行全体が「追加」のボタンになっている形でよいか（見本の見た目どおりで、押せる広さは行全体）
+    - 行の名前の太さ（見本は太字。新しい形の行の題の通常の太さ 400 のまま）
+    - 360・375px で 1「放送対局」の説明が2行目に「き」の1字だけ回る
+    - 375px でシートの見出しが2行になる（「…追加（自動」で折り返す）
+    - ナビの「リソース」に印が付かない（`/log/` と同じ。≡ のメニューの「カレンダー」の行には、公開の issue #728 でメニューの行き先を `/calendar/` に替えると付く）
+  - 文書のずれ（この指示では直していない）:
+    - `docs/notes/redirects.md`「常設」の表。「末尾スラッシュを付ける 301」の行に `/log`・`/pro`・`/r`・`/top`・`/study` が無い。「内部の書き換え（200）」の行は「28行」と書いてあるが、実物は cloudflare 9aecb13cae で48行（この指示の後は49行）。`/calendar` の2行は `/log` と同じく載せなかった。直すなら、work/1205-top（`/top` の行を変える）のマージの後に別の指示で、書き方（名前を並べるか、数だけか）から決めたい
+    - `docs/notes/static-generation.md`「ページの一覧」の前置きの文（255行目）がサブディレクトリの未公開のページを列挙しているが、calendar/ が無い。work/1205-top がこの行を変えるので、衝突を増やさないよう足していない。work/1205-top のマージの後に足したい
+- 未確認の項目:
+  - Google カレンダーのリンクと webcal のリンクが実機で開くか（上の「実機で見てほしい点」。平野さんがプレビューで見るときに確かめる）
+- エラー: なし
 
 <!-- guide-links -->
 ---
