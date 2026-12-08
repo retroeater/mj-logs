@@ -3,7 +3,7 @@
 - 着手日時: 2026-12-08
 - 対象issue: #692
 - ブランチ: work/1208-bks
-- 着手時HEAD: （下の経過に書く）
+- 着手時HEAD: f28dec8915（origin/cloudflare）
 
 ## 指示
 
@@ -66,28 +66,216 @@ CHAT-1208-BKS-05 の「判断が必要なこと」に答え、「書籍」シー
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`BKS` は BKS-01〜05 と同じチャットの続き（重複ではない）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #692: open。他セッションの着手中コメントなし。着手中コメントは 7504563895
+- 0章: 「指示」欄の末尾と指示文の最後の行が一致
+- BKS-05 のログの状態を「判断待ち / 続き: CHAT-1208-BKS-06」にした（6a62c52256）
+- `.claude/rules/workflows.md` を読んだ（作業ブランチで手動実行してからマージ）
+
+### 未マージの work/ ブランチ
+
+- `git branch -r --no-merged origin/cloudflare` の各ブランチと `git diff origin/cloudflare...<枝> --stat` を見た。sync_books_calendar.py・sync-books-calendar.yml・books-calendar.md に触れるブランチはなし
+- run-daily.yml に触れるのは 1115-rsc-autowrite だけ（saikyo の needs と sokuho のコメント）。github-actions.md に触れるのは 1103-ryo5 と 1115-rsc-autowrite。どちらも追加した `books` の行・ジョブの並びとは別の箇所で、今の cloudflare とすでに衝突している（この変更とは関係なし）。止まる条件には当たらない
+
+### 実装（26c5a7f62c・acedd34e4c）
+
+- scripts/sync_books_calendar.py
+  - 見出しは `ISBN13`・`タイトル`・`発売日`・`表示` だけを確かめる
+  - `lib.other_book.book_shown` で「表示」が N の行を除く
+  - 0行・使えない文字があれば止まる。ISBN の空・重複は `fetch_rakuten_books.check_isbns` で止まる
+  - キーは ISBN13 の数字だけ
+  - 説明は `generate_pro_pages.load_covers`（pro/ と同じ期限〈取得日から89日・2026-12-22 まで〉・同じ条件〈url と https の画像が safe_url〉）で楽天の商品ページがある本だけ、リンクと「Supported by Rakuten Developers」の1行（地の文字列。カレンダーが HTML に書き換えて毎日更新になるのを避けるため）
+  - MIN_BOOKS/MAX_BOOKS から切り離した。`--delete-all` を外した。削除の上限30と `ryoei=book` は残した
+  - 予定の形は凍結前と同じ（終日・繰り返しなし・件名は書名のみ・空き時間・日まで入った本だけ）
+  - 年月だけの発売日は黙って除き、形式の誤り・無い日付・書名の空は警告にする
+- scripts/tests/test_books_calendar.py: 14件。修正前のスクリプト（scratchpad に写した旧版）に当てると12件が失敗、修正後は全件成功
+- .github/workflows/sync-books-calendar.yml: sync-birthday-calendar.yml を写して名前・concurrency・`BOOKS_CALENDAR_ID`（変数）・スクリプトを差し替え
+- run-daily.yml: `books` ジョブ（apply は resolve-mode の判定、scheduled を渡す）を `unregistered` の前に足し、builds・workers の needs に足した
+- docs: books-calendar.md を今の仕組みに書き直し、books-freeze.md の再開手順2・5を「2026-12-08 に戻した」、github-actions.md の表に行を足し run-daily の並びに `books` を足した。decisions/cloudflare.md の BKS-03「著者等」の行に「登録名」へ置き換わったことを書いた
+- テスト: `python3 -m unittest discover -s scripts/tests` → 最初は test_workflows_table が失敗（表の行なし）。github-actions.md に行を足して `Ran 2800 tests ... OK`
+
+### #662（シートの読み書き）
+
+- 読むのは「書籍」シートだけ（read_twice で2回）。書き込みなし。dry-run の Sheets API の呼び出しは合計3回（spreadsheets.get 1・values.get 2）、上限の待ち0回
+
+### 作業ブランチでの dry-run
+
+- 実行前の確かめ: シートを読み書きする実行中のランは無し。queued のまま止まっている「候補の調べもの」(47899610594、2026-12-07T19:13Z から) が1件あったが、書くのは別のスプレッドシート（R_候補）なので進めた
+- `gh api -X POST .../actions/workflows/sync-books-calendar.yml/dispatches -f ref=work/1208-bks -f 'inputs[apply]=false' -f 'inputs[allow_many_deletes]=false'` → run 47978535199、success（03:24:22〜03:25:13Z）。引数は `--compare`
+- 出力:
+  - 「書籍」110冊（「表示」が N の行 2）/ 発売日が日まである本 108冊（楽天のリンクあり 70冊）
+  - カレンダー: この同期の予定 0件を読んだ
+  - 追加 108件 / 更新 0件 / 削除 0件 / 警告 0件
+- 見込み（BKS-05 の 108）と一致。更新・削除・警告 0。止まる条件に当たらない
+
+#### 追加する予定の全件（書名・発売日・リンクの有無）
+
+| # | 発売日 | 書名 | リンク |
+|---|---|---|---|
+| 1 | 2027-01-22 | 東城りお 1st写真集 『 Ｒｅ：ａｌｌ 』 | あり |
+| 2 | 2026-12-04 | 森羅万象 高宮まり1stフォトエッセイ | あり |
+| 3 | 2026-10-01 | 黒沢咲フォトエッセイ 牌想い笑み咲きほこれ華ふぶき | あり |
+| 4 | 2026-09-14 | 猿でもわかるフリー雀荘デビュー入門 | あり |
+| 5 | 2026-09-14 | 勝つために考える麻雀の宿題 | あり |
+| 6 | 2026-08-26 | Leap 白鳥翔1stフォトエッセイ | あり |
+| 7 | 2026-08-25 | 中田花奈3rd写真集 Bougainvillea | あり |
+| 8 | 2026-08-10 | マンガでわかる! 二階堂亜樹 いちばんやさしい 麻雀入門 | あり |
+| 9 | 2026-04-24 | 麻雀に生きる | あり |
+| 10 | 2026-03-31 | 麻雀プロ団体分裂と闘争の歴史 もめ続けた50年の真実を暴く | あり |
+| 11 | 2025-11-21 | マンガでわかる 子ども・初心者のための麻雀入門 | あり |
+| 12 | 2025-10-10 | マンガとクイズでわかる 佐々木寿人プロが教える子ども麻雀入門 めざせMリーガー!基本のルールと役を覚えてひとりで打てるようになる! | あり |
+| 13 | 2025-09-22 | 軍師の兵法 ~勝利を手にする麻雀計略30~ | あり |
+| 14 | 2025-07-25 | 愛に縛られる女達 | あり |
+| 15 | 2025-06-24 | ゆーみんの 麻雀はじめてみませんか? | あり |
+| 16 | 2025-06-24 | Sai: | あり |
+| 17 | 2025-05-27 | 中田花奈 2nd写真集 掻き立てる | あり |
+| 18 | 2025-05-15 | 私を強くする麻雀diary 覚悟が運を引き寄せる | あり |
+| 19 | 2025-03-27 | ラク速 麻雀上達法 | あり |
+| 20 | 2025-03-24 | 誰でも楽しめる麻雀の打ち方 | あり |
+| 21 | 2025-03-18 | 中田花奈 1st フォトエッセイ 解析メモリアル | あり |
+| 22 | 2025-03-14 | 岡田紗佳写真集 嶺上開花 | あり |
+| 23 | 2025-01-28 | 初めてでもすぐ、よくわかる! 中田花奈の麻雀入門 | あり |
+| 24 | 2024-12-18 | 現代社会を読み解き、令和を生き抜く勉強のコツ 歴史で学ぶ思考法 | あり |
+| 25 | 2024-10-31 | 基本を覚えて強くなる 麻雀の教科書 | あり |
+| 26 | 2024-08-26 | 麻雀IQ220の読みの教科書 | あり |
+| 27 | 2024-08-19 | イラスト見るだけ!M リーガー佐々木寿人の麻雀戦術 | あり |
+| 28 | 2024-08-05 | 攻める ヒサト流麻雀必勝法 | あり |
+| 29 | 2024-08-02 | 岡田紗佳写真集 おかぴのぴ | あり |
+| 30 | 2024-07-25 | 体で覚えたDの麻雀 | あり |
+| 31 | 2024-07-01 | 麻雀界炎上事件簿 | あり |
+| 32 | 2024-05-15 | 白鳥翔のとにかくわかりやすい麻雀入門 | あり |
+| 33 | 2024-02-20 | 岡田紗佳 1stフォトエッセイ おかぴーす! 今日も私は運がいい | あり |
+| 34 | 2024-01-17 | Mリーガー二階堂瑠美 守破離の麻雀 | あり |
+| 35 | 2023-12-05 | Mリーガーの素顔 | あり |
+| 36 | 2023-11-28 | 高宮まり 1st写真集 『 蜃気楼～Mirage～ 』 | あり |
+| 37 | 2023-11-06 | 将棋と麻雀。頭脳戦の二刀流~49歳からの私の挑戦 | なし |
+| 38 | 2023-10-02 | 白鳥 翔×松本吉弘 麻雀 漆黒の強者 黄金の勝筋 | あり |
+| 39 | 2023-09-27 | 伊達朱里紗は二兎を追う ~「好き」から天職へ~ | あり |
+| 40 | 2023-09-15 | 冥府の麻雀 | あり |
+| 41 | 2023-09-12 | イラスト見るだけ! Mリーガー佐々木寿人の麻雀入門 | あり |
+| 42 | 2023-08-30 | ヒヨシの超実況 これが麻雀実況者の生きる道 | あり |
+| 43 | 2023-08-10 | 書いて覚えて強くなる! 麻雀点数計算 魔法のドリル | あり |
+| 44 | 2023-07-27 | 麻雀 押し引きのプロ技 | あり |
+| 45 | 2023-07-04 | 堀慎吾×渋川難波 麻雀 天才の思考 魔神の選択 | あり |
+| 46 | 2023-05-06 | 誰が麻雀界をつぶすのか | あり |
+| 47 | 2023-01-26 | 馬場裕一の見た夢 | あり |
+| 48 | 2023-01-24 | 超攻撃麻雀 ヒサトノート 完全版 | あり |
+| 49 | 2022-12-15 | 進化した「超攻撃」スタイル! 魔王の麻雀 | なし |
+| 50 | 2022-06-23 | 麻雀 至極の戦略 | あり |
+| 51 | 2022-05-26 | 黒沢咲の 鳴かずに勝つ! セレブ麻雀 | なし |
+| 52 | 2022-03-10 | 東海オンエア虫眼鏡×Mリーガー内川幸太郎 勝てる麻雀をわかりやすく教えてください! | あり |
+| 53 | 2022-02-26 | 渚のリーチ! | あり |
+| 54 | 2021-08-17 | 滝沢流 麻雀絶対の一手 | なし |
+| 55 | 2020-12-05 | 「バフェットの投資術」を学んだら、生き方まで変わった話。 | なし |
+| 56 | 2020-10-13 | 中田花奈1st写真集 好きなことだけをしていたい | あり |
+| 57 | 2020-10-01 | ゆーみんの現代麻雀が最速で強くなる本 改訂版 | あり |
+| 58 | 2020-10-01 | 麻雀番組が10倍楽しくなる本 | あり |
+| 59 | 2020-08-25 | 沢崎誠の強すぎる麻雀経験論 | あり |
+| 60 | 2020-08-03 | 麻雀強者の流儀 | あり |
+| 61 | 2019-12-25 | 岡田紗佳写真集 secret trip 【シークレットトリップ】 | なし |
+| 62 | 2019-10-25 | 現代麻雀の絶対手順 | あり |
+| 63 | 2019-10-02 | 麻雀が強くなるための心と技術 | あり |
+| 64 | 2019-08-01 | 麻雀IQ220の選択 | あり |
+| 65 | 2019-07-24 | 滝沢和典のMリーグ戦記 | あり |
+| 66 | 2019-06-01 | 麻雀 逆境の凌ぎ方 | あり |
+| 67 | 2018-08-16 | 麻雀 だから君は負けるんです | あり |
+| 68 | 2018-06-27 | トッププロが教える 最強の麻雀押し引き理論 | あり |
+| 69 | 2018-03-29 | 岡田紗佳 ファースト写真集 『 muse 』 | なし |
+| 70 | 2018-02-28 | 麻雀「何切る」200人に聞きました! 一流麻雀プロが答える珠玉の100問超ベストセレクション | あり |
+| 71 | 2018-02-15 | 手なりで勝つ!宮内こずえの牌効率完全マスターBOOK | あり |
+| 72 | 2017-08-18 | 麻雀・序盤の鉄戦略 ―3人の天鳳位が出す究極の結論― | あり |
+| 73 | 2017-07-27 | 誰でもすぐ上達!二階堂亜樹のひと目の何切る | あり |
+| 74 | 2017-04-20 | 麻雀を始めたい人のために | あり |
+| 75 | 2016-12-26 | 二階堂亜樹の勝てる麻雀 守りの基本 | なし |
+| 76 | 2016-07-29 | ヒサトノート 強者のメンタル強化塾 | あり |
+| 77 | 2016-06-29 | RUKO 12 months FASHION & BEAUTY | なし |
+| 78 | 2016-06-24 | 二階堂亜樹の勝てる麻雀の基本 | なし |
+| 79 | 2016-05-24 | 明日は、今日より強くなる 女流プロ雀士 二階堂姉妹の流儀 | なし |
+| 80 | 2016-05-23 | ゆーみんの現代麻雀が最速で強くなる本 鉄人麻雀Books | なし |
+| 81 | 2015-12-25 | 40年間勝ち組を続ける男 荒正義直伝・麻雀サバキの神髄 | なし |
+| 82 | 2015-06-19 | R RUKO IS ME. | なし |
+| 83 | 2015-02-24 | 滝沢和典の麻雀読みの公式 | なし |
+| 84 | 2013-10-12 | 山読みを制する者は麻雀を制す | なし |
+| 85 | 2013-08-21 | 麻雀 神の視点 最強プロが教える勝ち方の極意 | なし |
+| 86 | 2013-05-24 | 人生勝たなきゃ意味が無い | なし |
+| 87 | 2013-01-16 | ヒサトVS滝沢 麻雀戦術30番勝負 | なし |
+| 88 | 2012-05-15 | 麻雀 アガリの技術 | なし |
+| 89 | 2012-05-01 | ヒサト流リーチに強くなる麻雀入門 | なし |
+| 90 | 2011-12-13 | 麻雀の真理 | なし |
+| 91 | 2011-11-15 | 麻雀 読みの技術 | なし |
+| 92 | 2011-07-14 | 超攻撃麻雀 ヒサトノートX | なし |
+| 93 | 2010-07-28 | 麻雀虎の穴 | あり |
+| 94 | 2009-06-24 | S級麻雀 荒システム | なし |
+| 95 | 2008-05-01 | 絶対に強くなる麻雀入門 | なし |
+| 96 | 2008-02-26 | 滝沢の麻雀 勝利への絶対条件 | なし |
+| 97 | 2007-05-24 | 麻雀進化論 | なし |
+| 98 | 2007-02-01 | 超攻撃麻雀ヒサトノート | あり |
+| 99 | 2006-01-01 | 麻雀・ひと目の手筋 基礎から応用まで満載 | なし |
+| 100 | 2005-08-01 | 荒正義・実戦三十番 (麻雀エキサイト 1) | なし |
+| 101 | 2005-07-01 | 二階堂姉妹の麻雀入門 | なし |
+| 102 | 2004-07-01 | プロ麻雀魂 (其の2) | なし |
+| 103 | 2004-06-01 | プロ麻雀魂 (其の1) | なし |
+| 104 | 2003-07-01 | 長村大の麻雀 真・デジタル | なし |
+| 105 | 2003-04-01 | 荒正義の麻雀 プロの条件 | なし |
+| 106 | 2001-02-01 | カミソリ灘と山びこ返し荒の実戦麻雀ショキュウヘン トップ勝ち打法 (2) | なし |
+| 107 | 2000-03-25 | カミソリ灘と山びこ返しの荒の実戦麻雀 初級編 スーパーイラスト (初級編) | なし |
+| 108 | 1985-12-01 | キミノ麻雀はこれで強くなる | なし |
+
+### 自己レビュー
+
+1回目（差分 `origin/cloudflare...HEAD`、docs/logs を除く。テスト 2800件 OK）
+
+| 指摘 | 扱い |
+|---|---|
+| github-actions.md「権限と Secret の渡し方」の表に `run-daily` の `books` の行が無い | 直した（d903f0b8de） |
+| decisions/cloudflare.md の BKS-03 の行の印が差分に無い | 意図どおり（ログと同じコミットで入れる） |
+| github-actions.md の列挙（共通の部品・`test: 'true'`・入力 `scheduled`・手動実行の項）に sync-books-calendar.yml が無い | 直した（d903f0b8de） |
+| run-daily の表の行で年代順が崩れている | 直した（d903f0b8de。2026-12-02 の後に移した） |
+| 13桁でない ISBN13 の警告がサマリに2回出る（`check_isbns` の print と警告の一覧） | 意図どおり（件数は二重にならず止まる条件に影響しない。`check_isbns` は fetch_rakuten_books.py の関数で、許された範囲の外） |
+| main() の「表示」の除外と ISBN の検査に検査が無い | 直した（d903f0b8de。`books_to_sync()` に切り出し、テスト3件） |
+| generate_books_pages.py:80 のコメント「sync_books_calendar.py も同じ定数を使う」が凍結前から食い違う | 見送り（#692 にコメント。generate_books_pages.py は許された範囲の外） |
+| docs/notes/cloudflare.md の「run-daily が呼ぶ13本」が古い（変更前で16本、今回17本） | 見送り（#692 にコメント。cloudflare.md は許された範囲の外） |
+
+2回目（d903f0b8de だけ。テスト 2803件 OK、要修正なし）
+
+| 指摘 | 扱い |
+|---|---|
+| 警告の並び（楽天データの期限切れと ISBN13 の警告の順）が入れ替わった | 意図どおり（件数・中身は同じ） |
+| 非表示の行の文字化けで止まらないことのテストが無い | 見送り（#692 にコメント。2回目の後にコードを直すと未レビューになるため） |
+| github-actions.md「戻し方」2. の列挙に `books` が無い | 意図どおり（11-05 以後に足した sokuho・logpage・xcyber・wayhome も載っておらず、同じ扱い。#692 のコメントに書いた） |
+
+### マージ
+
+- 2回目のレビューの後、`git merge origin/cloudflare`（GDV-10 のログ・決定など docs のみ、衝突なし）→ 78f6c9a98e
+- 再fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → テスト `Ran 2803 tests ... OK` → `git push origin work/1208-bks:cloudflare`（2b176836ed..87f5a1091c）
+- #692 に結果をコメント（7504872563。件数・マージの SHA・翌朝の run-daily から書き込むこと・見送った4件）
+- 87f5a1091c の check-runs（Workers Builds: mj・check）は push 直後に in_progress。本番の見え方には関わらない変更（scripts/・ワークフロー・docs）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-bks
-- ログ: https://github.com/retroeater/mj/blob/work/1208-bks/docs/logs/CHAT-1208-BKS-06.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-BKS-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-bks
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（決定によりプレビューなしでマージ。作業ブランチの dry-run は run 47978535199）
+- マージ: 済（87f5a1091c）
 - issue: #692
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと: なし（自己レビューで見送った4件は #692 のコメント 7504872563 に書いた）
+- 未確認の項目: 翌朝（2026-12-09）の run-daily の `books` が108件を書き込むこと。2日目に更新が0件になること（説明欄が毎日変わらないこと）。カレンダーの公開は平野さんが UI で行う
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f28dec89）: https://github.com/retroeater/mj-logs/tree/main/guide/f28dec89
+ガイド文書（この版を写した時点の最新、mj 63e1b3cf）: https://github.com/retroeater/mj-logs/tree/main/guide/63e1b3cf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
