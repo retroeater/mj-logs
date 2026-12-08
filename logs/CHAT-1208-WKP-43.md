@@ -52,6 +52,63 @@ regenerate-page.yml の dry_run の比べ（compare_ref）が、日本語のフ�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致した（冒頭の雛形の行は1行につながった形で貼られ、そのまま写した）
+- Chat-Ref の重複: CHAT-1208-WKP-43 のコミットは無い。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: work/1208-wkp-quote はローカル・リモートとも無く、`git checkout -b work/1208-wkp-quote origin/cloudflare`（8ca4a07bdf）で作った
+- #564: open。他セッションの着手中コメントは無い（直近は CHAT-1208-WKP-41・42 のこのセッションのもの）。着手中のコメント https://github.com/retroeater/mj/issues/564#issuecomment-7521382215
+- 未マージの work/ ブランチ（`git for-each-ref --no-merged origin/cloudflare refs/remotes/origin/work/`）で regenerate-page.yml を変えているものは無い。docs/notes/github-actions.md を work/1103-ryo5 が、docs/decisions/automation.md を work/1115-rsc-autowrite が変えている（どちらも別の箇所。止まる条件に当たらない）
+
+### 1. 原因の場所（origin/cloudflare 8ca4a07bdf）
+
+- ステップ「生成物の差を実行サマリに出す」の 366行目 `git status --porcelain -uall | cut -c4- | sort > /tmp/changed_head.txt` と 385行目の比べる側の同じ行。前提どおり。表示の 370行目 `git diff --numstat | awk '{print $3 ...}'`・371行目 `git ls-files --others --exclude-standard` も引用符付きで出る（awk の既定の区切りで空白を含むパスは途中で切れる）
+- push の検知（240行目 `git diff --name-only "$BEFORE" "$AFTER"` → `regenerate.py --changed`）: 引き金になるのは生成スクリプト・`.js`・`scripts/lib/**` で ASCII のパスなので直さない（前提どおり）
+- ほかのワークフローの同じ型（直していない）:
+
+| ファイル・行 | 中身 | 見立て |
+|---|---|---|
+| regenerate-sitemap.yml:62 | `git diff --name-only "$BEFORE" "$GITHUB_SHA" \| grep -qE '^(scripts/generate_…\|scripts/lib/…\|[^/]*\.js)$'` | 合わせる先が ASCII のパスだけなので実害なし |
+| check-assets.yml:219 | `git diff --name-only "$BASE" HEAD -- workers/` | workers/ の下は ASCII。空かどうかだけを見る |
+| check-image-links.yml:125 | `git status --porcelain -- data/broken_images.json` | 固定のパスで、空かどうかだけを見る |
+| update-live-channel.yml:275 | `git diff --numstat -- data/live_channel_raw.jsonl` | 固定のパス |
+| check-assets.yml:84 | `git -c core.quotePath=false ls-files` | すでに引用符を外している |
+
+### 2. 手元の再現（scratchpad の repro.sh。日本語・空白・引用符のファイル名、両方の worktree で同じ変更、片方だけ中身の差1つ）
+
+直す前（`git status --porcelain -uall | cut -c4-`）:
+
+```
+"houou/results/\346\226\260\343\201\227\343\201\204\345\233\236.html" (片方にだけある)
+"houou/results/\347\254\2541\346\234\237_\351\263\263\345\207\260\344\275\215\346\261\272\345\256\232\346\210\246.html" (片方にだけある)
+"q\"uote and space.html" (片方にだけある)
+```
+
+直した後（`git diff --no-renames --name-only -z HEAD` と `git ls-files -z --others --exclude-standard` の和、`read -r -d ''`）:
+
+```
+件数: 4
+ascii.html
+houou/results/新しい回.html
+houou/results/第1期_鳳凰位決定戦.html
+q"uote and space.html
+--- 判定
+houou/results/第1期_鳳凰位決定戦.html (1 行)
+```
+
+表示: 直す前は `"q\"uote +1 -0`（空白で切れる）と8進のエスケープ、直した後は `q"uote and space.html +1 -0`・`houou/results/新しい回.html (新しいファイル)`
+
+### 3. 直したもの（f37498585b）
+
+- regenerate-page.yml のステップ「生成物の差を実行サマリに出す」: 一覧を関数 `changed_files`（上の和を `sort -zu`）で両側とも NUL 区切りで取り、`read -r -d ''` で回す。件数は NUL の数。表示の numstat と新しいファイルも `-z` で取って改行に直す（`awk -F'\t'`）。`status --porcelain` の改名の行は、`git diff --no-renames` を使うので出ない。regenerate.py は一時の index（`GIT_INDEX_FILE`）を使い本物の index を変えないので、`HEAD` との差と index との差は同じ（ステージされた変更も拾うため `HEAD` にした）
+- docs/notes/github-actions.md「regenerate-page.yml」の `compare_ref` の項に一覧の取り方を1文足した
+- テスト: `python3 -m unittest discover -s scripts/tests` OK。YAML の読み込み OK
+
+### 4. 手動実行の前の確かめ（2026-12-08 15:16 UTC）
+
+- in_progress の run は無し。queued は run 47899610594（research-candidates.yml、候補の調べもの。スプレッドシートを読み書きする）だけ。2026-12-07 19:13 UTC の起動から queued のままでジョブが0件（CHAT-1208-SNB-02 のログで取り消しが HTTP 409、SNB-03 は待たずに新しく回した）。動いている実行ではないので、起動してよいと判断した
+- 起動: `gh api -X POST …/workflows/regenerate-page.yml/dispatches`（ref work/1208-wkp-quote、target_page all、dry_run true、compare_ref 8ca4a07bdf563f654a9aeb5f05e29090c9dfc6b1〈その時点の origin/cloudflare〉）→ run 48091509842
+
 ## 報告
 
 - 状態: 対応中
