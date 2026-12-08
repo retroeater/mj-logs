@@ -1,0 +1,97 @@
+# CHAT-1208-LVP-97
+
+- 着手日時: 2026-12-08
+- 対象issue: #727
+- ブランチ: work/1208-lvp（CHAT-1208-LVP-96 の続き）
+- 着手時HEAD: f71ffa9881
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：`/calendar/` をプレビューの後の平野さんの決定に合わせて直す（行の名前と並び・説明の削除・アイコンだけの追加・月表示を一番上へ・説明を一番下へ・書籍の行。プレビューで止まる）
+Chat-Ref: CHAT-1208-LVP-97
+マージ: 判断待ちで止まる（平野さんがプレビューを見て決める。変わる範囲: `calendar/`・`assets/calendar.*`・`scripts/`〈`generate_calendar_page.py`・`lib/icons.py` のアイコン1つの追加・`scripts/tests/`〉・`docs/notes/`・`docs/decisions`・`docs/logs`。`navbar.js` のメニューのリンク・`_redirects` の `/resource_calendar.html` の行・`sitemap*.xml`・`llms.txt` は変えない）
+貼る時機: CHAT-1208-LVP-96 の完了または判断待ちの後
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。未マージの work/1208-lvp を続けて使う（CHAT-1208-LVP-96 の続きのため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+取り込みの衝突: 両方の変更が両立する衝突（追記どうし・隣り合う行）は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突は除く）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+平野さんが CHAT-1208-LVP-96 のプレビューを見て決めた直しを `/calendar/`（未公開、#727）に入れ、もう一度プレビューで見てもらう。
+
+### 決定（2026-12-08、平野さん。CHAT-1208-LVP-95 の「決定」のうち、行の名前・説明・並びの表と「mj_書籍は後で足す」を置き換える）
+- 行の説明の1行は、すべて削除する
+- 行の右端の「追加」の文字はなくし、アイコンだけにする。アイコンは「カレンダーの右下に小さな＋」（チャット側が出した10案の 1）
+- 行の名前と並び（7行。書籍を今入れる）:
+
+  | 順 | 表示する名前 | 元のカレンダーの名前 |
+  |---|---|---|
+  | 1 | 【連盟】予定表 | 【一般公開】予定表 |
+  | 2 | 【連盟】放送対局 | mj_放送対局 |
+  | 3 | 【連盟】道場部ゲスト | mj_道場部ゲスト |
+  | 4 | 【連盟】誕生日 | mj_誕生日 |
+  | 5 | 【連盟】書籍 | mj_書籍 |
+  | 6 | 【Mリーグ】試合日程 | mj_Mリーグ |
+  | 7 | 【最強戦】試合日程 | mj_竹書房 |
+
+- 月表示へのリンクは、文言を「すべての予定をカレンダー形式で見る」にして、一覧より上（一番上）に置く
+- 月表示（Google の埋め込み）に mj_書籍も重ねる（祝日＋7つ）
+- 題の下の「登録すると、予定が自分のカレンダーに自動で入ります」はやめ、ページの説明を一番下に置く（辞書ページと同じ形）。文面: 「日本プロ麻雀連盟・Mリーグ・麻雀最強戦の予定を、スマホ・PC等のカレンダーに追加できます。追加した予定は自動で更新されます。」
+- 実機の確かめ（平野さんの申告、2026-12-08。チャット側が頼んだ2つに「OK」と答えた。画面の写真は無い）: PC の Chrome で「Google カレンダー（PCのみ）」を押すと Google カレンダーの「カレンダーを追加」の確かめが出る／iPhone で「カレンダーのアプリ」を押すと購読の画面が出る
+
+### 前提（チャット側。平野さんの決定ではない）
+- 今の実装（チャット側が work/1208-lvp の `scripts/generate_calendar_page.py` を読んだ、先端 f71ffa9881 の時点）: `CALENDARS` が6行（key・名前・説明・ID）、`LEAD`・`DESCRIPTION`・`ADD_LABEL`・`SHEET_TITLE`・`MONTH_URL`・`MONTH_TITLE`・`MONTH_TEXT` の定数がある。行全体が「追加」のボタン
+- 辞書ページの形（cloudflare 63e1b3cfa1 の `resource_dictionary.html`）: `<main>` の最後に `<p class="mj-lead">` の1段落がある。同じ形（同じクラス）で一番下に置く。meta description にも同じ文を使う（チャット側の案を平野さんが文面ごと決めた。meta に使うことはチャット側の案）
+- アイコン: `scripts/lib/icons.py` の `line_icon()` に、今の `"calendar"` と同じ線の太さ・角の形で「カレンダーの右下に小さな＋」を1つ足す（名前は Code が決める）。色・大きさは今の行の「追加」のアイコンと同じ。文字を外すので、ボタンには読み上げの名前（例「【連盟】放送対局をカレンダーに追加」）を付ける。行全体を押せる形はそのまま
+- 月表示の行の下の説明（今の `MONTH_TEXT`「すべてのカレンダーを重ねて表示（祝日を含む）」）も外す（行の説明をすべて削除する決定にそろえるチャット側の判断。平野さんは月表示の行の説明には触れていない。報告に書く）
+- シートの見出しは今の形（「「<行の名前>」をカレンダーに追加（自動更新）」）のまま。名前が長くなるので 360・375px で2行になる見込み。直さずに、幅ごとの行数を報告に書く
+- mj_書籍のカレンダーの ID はリポジトリに無い（GitHub の Variables の `BOOKS_CALENDAR_ID`。`.github/workflows/sync-books-calendar.yml` が読む。チャット側は読めなかった）。Code が GitHub MCP か、`sync-books-calendar.yml` の直近の run のログで読めれば使う（ほかの ID と同じく、生成スクリプトの定数に置く。公開のカレンダーで、ページに出る値）。ログ・issue には値を書かない
+- BKS のログにこう書いてある（CHAT-1208-BKS-06 の `## 報告`、完了・マージ済み）: mj_書籍の同期を戻した。平野さんの申告では mj_書籍は 2026-12-08 に一般公開にした。予定が入るのはマージの翌朝の run-daily の後（見込み 108件）。この指示の時点では空のことがある
+- 月表示に足す mj_書籍の色は、今の6色・祝日の色と重ならないものを Code が選び、報告に書く（平野さんの決定は無い）
+
+## 手順
+1. CHAT-1208-LVP-96 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1208-LVP-97` を足す。上の「前提」の今の実装を実物で確かめ、食い違えば止まる。#727 に、実機の確かめの結果（上の「決定」の最後の行。平野さんの申告と書く）をコメントする。
+2. 決定のとおりに直して再生成する。
+   - 一覧を7行にし、名前と並びを表のとおりにする。行の説明を外す。「追加」の文字を外してアイコンだけにする
+   - 「すべての予定をカレンダー形式で見る」を題のすぐ下・一覧の上に置き、行の説明を外す。月表示の URL に mj_書籍を足す
+   - 題の下の1行を外し、`<main>` の最後に説明の1段落（`mj-lead`）を置く。meta description を同じ文にする
+   - mj_書籍の ID が読めないときは、書籍の行と月表示の書籍を入れずに6行で進め、「判断が必要なこと」に書く（ほかの直しは止めない）
+3. 確かめ（結果をログに書く。カレンダーの ID は書かない）:
+   - `python3 -m unittest discover -s scripts/tests` と check-assets が通る（文言・行の数を見ている検査は、決定に合わせて直す）
+   - headless Chrome で 360px・375px・PC 幅・1920×1080: 横のはみ出しが 0、いちばん長い行（3「【連盟】道場部ゲスト」・6「【Mリーグ】試合日程」）が1行に収まるか、各行でシートが開く・見出しにその行の名前が入る・✕／外側／Esc で閉じる・フォーカスが戻る・「URL をコピー」でその行の URL が写る（行ごとの表）、シートの見出しの行数（幅ごと）
+   - アイコンだけのボタンに読み上げの名前が付いている（アクセシビリティの木で、7行の名前を表に）
+   - 7つの iCal の https の URL の状態コード（セッションから届けば。mj_書籍は空でも 200 の見込み）
+   - この指示の決定を docs/decisions に足す（LVP-95 で足した節の、置き換える行には「置き換え」と書く。書き方は docs/decisions/README.md）。docs/notes の `/calendar/` の記述（行の数など）があれば直す
+
+## 止まる条件
+- 前提が食い違う（`generate_calendar_page.py` の形が違う、辞書ページの一番下に `mj-lead` が無い、など）
+- 決定に無い形を選ぶ必要が出た（仮置きで進めず、案を「判断が必要なこと」に書いて止まる）。ただし、アイコンの細かい形（＋の位置と大きさ）と mj_書籍の色は Code が決めてよい
+- `navbar.js`・`_redirects`・`_headers` の CSP・`sitemap*.xml`・`llms.txt`・`assets/pro.js`・`scripts/generate_pro_pages.py`・`resource_dictionary.html` を変える必要が出た（変えずに止まる）
+- `scripts/lib/icons.py` で、今あるアイコンを変える必要が出た（足すだけにする。ほかのページの生成物が変わるなら止まる）
+- 未マージの work/ ブランチが、変えるファイルの同じ行・節を変えている、または取り込みで両立しない衝突が出る（同じファイルの別の箇所の変更では止まらず、ログに書く）
+- この指示ではマージしない（冒頭の「マージ:」の行のとおり、プレビューで判断待ち）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（確かめの表、mj_書籍の ID を読めたか、選んだ色、月表示の行の説明を外したこと、シートの見出しの行数、プレビューで見るパス〈`/calendar/`〉とこの版の印を含める）
+- マージは冒頭の「マージ:」の行のとおり（ドキュメントのみの変更は、完了したら行が無くてもマージしてよい）
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1208-LVP-97.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 3d7a90cf）: https://github.com/retroeater/mj-logs/tree/main/guide/3d7a90cf
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
