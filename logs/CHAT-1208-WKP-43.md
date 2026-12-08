@@ -109,6 +109,42 @@ houou/results/第1期_鳳凰位決定戦.html (1 行)
 - in_progress の run は無し。queued は run 47899610594（research-candidates.yml、候補の調べもの。スプレッドシートを読み書きする）だけ。2026-12-07 19:13 UTC の起動から queued のままでジョブが0件（CHAT-1208-SNB-02 のログで取り消しが HTTP 409、SNB-03 は待たずに新しく回した）。動いている実行ではないので、起動してよいと判断した
 - 起動: `gh api -X POST …/workflows/regenerate-page.yml/dispatches`（ref work/1208-wkp-quote、target_page all、dry_run true、compare_ref 8ca4a07bdf563f654a9aeb5f05e29090c9dfc6b1〈その時点の origin/cloudflare〉）→ run 48091509842
 
+### 5. 手動実行1回目（run 48091509842、f37498585b）
+
+- 15:16〜15:24 UTC、success（ジョブ regenerate success、wayhome_prev・wayhome_notice は skipped）。注釈は「compare: 差分なし」と、既存の X の写真の警告1件
+- ログの `cat /tmp/compare.txt` は空（引用符付きのパス・「片方にだけある」は無い）。ログに8進のエスケープ（`\\NNN`）は0件
+- ただし実行サマリ（変わったファイルの一覧）は REST で読めず（check-run の output も null）、条件 (4) の「実行サマリに引用符付きのパスが無い」と、一覧に日本語のファイル名があったかをセッションから確かめられなかった → 下の 7 で、実行サマリに書く2つの塊をログにも出すようにした
+
+### 6. 自己レビュー（docs/notes/self-review.md、新しい文脈の general-purpose）
+
+1回目（f37498585b までの差分。レビュアーが使い捨てのリポジトリで日本語・空白・`"`・`\`・削除・改名・ステージ・ignore を試した）:
+
+| 指摘 | 扱い |
+|---|---|
+| 目的を満たしているか（日本語・引用符・空白のパスが両方の作業ツリーで見つかる、表示も切れない）: 問題なし | — |
+| 両側の生成で同じファイルを消すと、中身は同じでも「片方にだけある」に出る（395行目の判定。直す前からある不具合。wayhome_episodes はページを消すので `all` で起きうる）: 提案 | 直した（c23805fb6d。両方に無ければ continue。比べの結果を中身どおりにするという目的に入るため） |
+| 拾う集合の変化は改名が old・new の2件に分かれること、ステージ後に HEAD と同じに戻したものを拾わないことだけ（比べの結果は変わらない）: 問題なし | — |
+| bash（`read -r -d ''`・pipefail・関数をサブシェルで使う・count_nul・sort -zu）: 問題なし。`sort -u` のロケールの照合は直す前と同じ: 対応不要 | — |
+| ほかのステップ（regen_annotations.py compare は /tmp/compare.txt の形が同じ）・docs・security.md (d)・規約: 問題なし | — |
+
+2回目（f37498585b..c23805fb6d だけ）:
+
+| 指摘 | 扱い |
+|---|---|
+| 両側で消したファイルを差なしにする直し: 問題なし（片側だけに無いものは引き続き「片方にだけある」） | — |
+| `tee -a "$GITHUB_STEP_SUMMARY"` と `cat /tmp/compare.txt` の削除: 問題なし。ログに増えるのはファイル名・行数・見出しだけでセルの値は出ない。ジョブのログは mj-logs に写らない（actions_status.py はステップの成否だけ）。tee の失敗は元の `>>` と同じくステップの失敗 | — |
+| ログの行頭がファイル名になる行が `::` で始まるとワークフローコマンドになりうる: 対応不要（パスはディレクトリから始まり、元の `cat /tmp/compare.txt` も同じ経路） | — |
+| docs/notes/github-actions.md の `dry_run`・`compare_ref` の項がログへの写しと両側で消したファイルの扱いに追いついていない: 提案 | 直した（1d1ae9cf16、docs のみ。2回目の後の直しは docs だけで、コード・ワークフローは直していない） |
+
+### 7. 2回目の手直しと手動実行2回目（run 48093515768、c23805fb6d）
+
+- c23805fb6d: 両側で消したファイルは差なし（continue）。実行サマリに書く2つの塊を `} | tee -a "$GITHUB_STEP_SUMMARY"` にしてジョブのログにも出し、元の `cat /tmp/compare.txt` を消した。手元の再現（両側で `消す.html` を消す）: 直す前は「消す.html (片方にだけある)」、直した後は出ない
+- 起動の前に in_progress の run が無いことを確かめた（queued の 47899610594 は上と同じ）。compare_ref は 8ca4a07bdf563f654a9aeb5f05e29090c9dfc6b1（その時点の origin/cloudflare）
+- 15:26〜15:34 UTC、success。ログ（= 実行サマリと同じ中身）:
+  - 「## dry_run: 再生成で変わったファイル（23 件）」。一覧は data/rakuten_books.json・houou の json 3件（**うち `houou/results/` の日本語のファイル名の json 1件が、引用符なしでそのまま出た**）・pro/ の個別ページと plans.ics 16件・pro/plans.json・top/index.html・workers/ask の2件。8進のエスケープ・引用符付きのパスは無い
+  - 「両方の生成で変わったファイル 23 件のうち、中身の違うもの 0 件」、注釈「compare: 差分なし」。日本語のファイル名は「片方にだけある」に出ていない（直す前の書き方なら、この1件が「片方にだけある」に出ていた形。TOP-50 の誤報と同じ `houou/results/`）
+  - 楽天の書影の取り直しの差（data/rakuten_books.json と pro/ のページ）は両側で同じで、中身の差に出なかった
+
 ## 報告
 
 - 状態: 対応中
