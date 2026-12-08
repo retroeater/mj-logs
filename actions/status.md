@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 10:07 JST
+- 書き出した時刻: 2026-12-08 10:10 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 10:09 | push | work/1208-prp | in_progress | #2159（47960112933） |  |
+| 2026-12-08 10:09 | workflow_dispatch | work/1208-gdv-rules | in_progress | #2158（47960055168） |  |
+| 2026-12-08 10:08 | push | work/1208-gdv-rules | in_progress | #2157（47960035056） |  |
+| 2026-12-08 10:08 | push | work/1208-map-okuri | in_progress | #2156（47959951285） |  |
 | 2026-12-08 10:04 | push | work/1208-gdv-rules | success | #2155（47959333531） | 1分15秒 |
-| 2026-12-08 09:46 | push | work/1208-gdv-lang | success | #2154（47956710016） | 1分10秒 |
-| 2026-12-08 09:40 | push | work/1208-mwg | success | #2153（47955825674） | 1分26秒 |
-| 2026-12-08 09:37 | push | work/1208-mwg | success | #2152（47955409604） | 1分54秒 |
-| 2026-12-08 09:36 | push | work/1208-aic | success | #2151（47955287681） | 1分13秒 |
 
 ## check-build-failure.yml
 

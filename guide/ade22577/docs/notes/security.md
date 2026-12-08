@@ -60,7 +60,7 @@ python3 -m venv <scratchpad>/venv
 | 道具 | 使い方 | 所要 | 注意 |
 |---|---|---|---|
 | zizmor（1.31.1） | `zizmor --offline .github/workflows` と `.github/actions`。一覧にするときは `--format json` | 1 秒未満 | `--offline` でもワークフローの検査は全部動く（オンラインの監査は action の既知の脆弱性など） |
-| pip-audit（2.10.1） | `requirements*.txt` が無いので、`python3 scripts/ci_requirements.py > <scratchpad>/req.txt`（ワークフローの `packages:`・`pip install` の行から集める）を `pip-audit -r` に渡す | 約 10 秒 | 照会先は既定の PyPI（届く）。組の正はワークフローの各行で、一覧は持たない |
+| pip-audit（2.10.1） | `python3 scripts/ci_requirements.py > <scratchpad>/req.txt`（ワークフローの `packages:`・`pip install` の行が読む要件のファイル `scripts/requirements-*.txt` から集める。`security-check.yml` と同じ）を `pip-audit -r` に渡す | 約 10 秒 | 照会先は既定の PyPI（届く）。組の正は要件のファイル（版とハッシュを固定、#619） |
 | detect-secrets（1.5.0） | `detect-secrets scan --all-files --exclude-files '^\.git/'` | 約 1 分半 | 生成ページの Cloudflare Web Analytics のトークン（公開値）で Hex High Entropy が数千件出る。種類別に数え、Hex 以外を1件ずつ見る |
 | 履歴の走査 | `python3 scripts/scan_secret_history.py`。`git log -p --all` の追加行を正規表現（`AIza`・`sk-ant-`・`AKIA`・`-----BEGIN … PRIVATE KEY`・`ghp_`・`github_pat_`・`Bearer AAAA`）で読み、種類・SHA・ファイル名だけを出す（値は出さない） | 約 25 秒 | 先に `git fetch --unshallow origin`（浅いと終了コード2で止まる、#299） |
 | npm の照会口 | `https://registry.npmjs.org/-/npm/v1/security/advisories/bulk` に `{"<名前>": ["<版>"]}` を POST | 数秒 | OSV の代わり。元は GitHub Advisory Database |
