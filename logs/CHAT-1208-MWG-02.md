@@ -152,6 +152,41 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(b) への回答の続き。�
 | （任意）変換中の矢印・Escape は live.js・top_ask.js と違って今までどおり処理される | 意図どおり（決定が Enter 以外を変えないとしているため） |
 | （任意）同じコメントが4箇所に重なる | 意図どおり（各箇所で読めるように行末に置いた。規約違反ではないとの見立て） |
 
+### 検査とマージ
+
+- 作業ブランチへの push（f70f94f0b2）の check-runs: `check` success・`Workers Builds: mj` success
+
+- 取り込み: マージの直前の再 fetch で origin/cloudflare が 56e27754bd に進んでいた（CHAT-1208-MAP-07・AIC-87 の docs）。`git merge origin/cloudflare` で `docs/decisions/operations.md` が衝突（末尾への追記どうし）。cloudflare の版をそのまま取り、その末尾にこの指示の節を足して解いた（`git diff origin/cloudflare -- docs/decisions/operations.md` は追加の行だけ）。解いた後の末尾:
+
+  ```
+  - 段階A の形（入口・問いの型の範囲・データの持ち方）は、この指示の調べを見て平野さんが決める（未決。選択肢は CHAT-1208-AIC-87 のログの `## 報告`）
+  - 作業中の回答: なし
+
+  ## 2026-12-08（CHAT-1208-MWG-02）
+  （この指示の3行）
+  ```
+
+（マージの結果を下に書く）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-mwg
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-MWG-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-mwg
+- 確認用URL: プレビューあり（URL は最終報告）。見た目の変化は無い
+- マージ: （下で更新）
+- issue: なし
+- 判断が必要なこと:
+  - 4箇所の keydown の検査（`scripts/tests/`）を足していない。CLAUDE.md「コード規約」は分岐を足したら検査を1本残すとしているが、この指示の決定は差分を判定の行に限っている。決定に従った。検査を足すかは平野さんの判断（足すなら live_status.test.js のような仮の document で keydown を送る形か、Playwright。4箇所とも DOM のつなぎで、今は検査が無い）
+  - iPhone の Safari での確かめ（実機。headless の合成のイベントでは確かめられない）。本番の URL と入力の例:
+    - saikyo/vs/: https://ryoei.pro/saikyo/vs/ 左の欄で「せとくま」→「瀬戸熊」に変換し、候補に瀬戸熊直樹が出た状態で確定の Enter（改行キー）。期待: 確定だけで、瀬戸熊直樹のページへ移らない（この欄は漢字でだけ当たる）
+    - saikyo/players/: https://ryoei.pro/saikyo/players/ 「せとくまなおき」と打ち、変換を確定する Enter。期待: 瀬戸熊直樹が選ばれない
+    - houou/players/: https://ryoei.pro/houou/players/ 同じく「せとくまなおき」
+    - pro/compare/: https://ryoei.pro/pro/compare/ 1人目の欄に同じく「せとくまなおき」
+- 未確認の項目: なし（本番の JS の確かめは下に書く）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
