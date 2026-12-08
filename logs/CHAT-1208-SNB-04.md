@@ -1,0 +1,88 @@
+# CHAT-1208-SNB-04
+
+- 着手日時: 2026-12-08
+- 対象issue: #724
+- ブランチ: work/1208-snb
+- 着手時HEAD: 0695c0865c
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：R_候補 で「採用」にした種別 G の候補を、毎朝の SNS ブックの更新で【2】の空欄にだけ写す Chat-Ref: CHAT-1208-SNB-04 マージ: 承認済み（チャットで。条件つき: 下の「止まる条件」のマージの4条件をすべて満たすときだけ。1つでも外れたらマージせずに止まる） 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1208-snb の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。work/1208-snb を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない） 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」） 未マージの作業ブランチを続けるときの衝突: 両方の変更が両立する衝突（追記どうし・隣り合う行）は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突は除く）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+#724 の続き。SNS ブックの空欄の調べもの（種別 G）で、平野さんが R_候補 の「候補」タブで「採用」にした行の ID を、平野さんの転記の手間なく【2】に入れる。毎朝の SNS ブックの更新（`update-sns-book.yml` / `scripts/update_sns_book.py`）の中で、【2】の該当の列が空欄のときだけ写す。
+決定（2026-12-08、平野さん）
+
+* 見直しは、種別 G の照合済み（約159行）を先に行う。未照合は後回し
+* 「採用」の行を【2】に写す仕組みを作る。写すのは毎朝の SNS ブックの更新（04:10 JST）の最初（【3】を作る前）で、平野さんの手動の操作は要らない形にする
+* 写すのは【2】の該当の列が空欄のときだけ。入力済みの値（「-」を含む）は上書きしない
+* マージは条件つきで承認する（下の4条件をすべて満たすとき）
+* 試しで今月 $80 に上げたワークスペース ryoei-pro-oneoff の月の上限は、平野さんが $30 に戻す（この指示の作業ではない）
+
+前提（チャット側。平野さんの決定ではない）
+
+* 今の決まり: 【2】は「機械が書くのはシート・名前・名前かな・状態だけで、ほかの列はすべて平野さんの入力」（docs/notes/sns-book.md「タブ」）。この指示でその決まりを「採用した候補を空欄にだけ写すことを除き」に変える。docs/notes/sns-book.md・docs/notes/research-candidates.md の該当の節と docs/decisions を合わせて直す
+* 【2】の書き込みは `run_update()` の中で `sb.merge_ids()` → `sb.check_inputs_kept()`（名前ごとの入力が1つも変わらず欠けていないことの確かめ）→ `write_checked()` の順（cloudflare の `scripts/update_sns_book.py` の `run_update()` で確かめた）。写しを入れると `check_inputs_kept()` が止めるはずなので、「写す予定の（名前, SNS 列）の空欄→値だけを許す」形に直す必要がある（要確認。確かめの強さは落とさない）
+* 候補タブの G の行の「対象キー」は「名前 SNS」（`research_candidates.sns_key()`）。写す値は「候補」の列の ID（形は要確認。【2】に平野さんが手で入れている形〈X のハンドルなど〉とそろえる。そろえられない形の行は写さず、出力に数を出す）
+* R_候補 の読み方・ID は `scripts/lib/candidates_book.py`（ID はログ・指示文に書かない）。update-sns-book のジョブが R_候補 を読めるか（サービスアカウントの共有、docs/notes/sheets-reader.md）は要確認。読めない場合は止まる
+* 同じ（名前, SNS）に「採用」の行が複数あり ID が違うとき、【2】の名前が一意に引けないとき、状態が「一覧に無い」の行は写さず、出力に名前を出さずに数を出す
+* 写した行は翌朝の同じ更新で【3】の画像も取る（X は X API 1回まで、既存の `API_CALL_LIMIT` の内）。写した件数と、写さなかった理由ごとの件数を実行サマリに出す
+* 平野さんは今日、試しで採用した4件を【2】に手で入れた（SNB-03 で確かめ済み）。その4件は入力済みなので写らない
+
+手順
+
+1. 同じ目的の issue（#724 で足りるはず）と、未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）が `scripts/update_sns_book.py`・`scripts/lib/sns_book.py`・`update-sns-book.yml` を変えていないかを確かめる。#724 に着手中のコメントを書く
+2. 写しを実装し、検査を `scripts/tests/` に足す（入力済みのセル〈「-」を含む〉を上書きしない・「採用」以外を写さない・ID の違う重複を写さない・`check_inputs_kept()` が写し以外の変化を今までどおり止める）。docs と決定を合わせる。新しい文脈のサブエージェントに差分をレビューさせる（docs/notes/self-review.md。往復は2回まで）
+3. 作業ブランチで `update-sns-book.yml` を mode update・dry_run のまま手動実行し、写す予定の件数を確かめる（ワークフローを変えたら、その手動実行も兼ねる）。マージの4条件がそろえばマージする
+
+止まる条件
+
+* マージの4条件（1つでも外れたらマージせずに止まり、外れた条件を報告に書く）:
+   1. `python3 -m unittest discover -s scripts/tests` がすべて通る
+   2. 2回目までのレビューで、直していない指摘が残らない
+   3. dry-run の写す予定の件数が、R_候補 の種別 G・状態「採用」の行のうち【2】の該当の列が空欄で、写す条件（上の前提）に合うものの数と一致する（別に数えて比べ、両方の数をログに書く）
+   4. 写す予定に、入力済みのセルへの書き込みが0件
+* update-sns-book のジョブから R_候補 を読めない
+* 前提の関数（`run_update()`・`check_inputs_kept()`・`sns_key()`）・決まりが実物と食い違う
+* 未マージの work/ ブランチが、変えるファイルの同じ関数・節を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+* 一時的な接続の失敗は、失敗したジョブだけを1回再実行して success なら止まらない
+* SNS ブックの【2】【3】、R_候補 への本番の書き込みが、この指示の実行（dry-run）で起きた
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する。報告には次を数で書く（名前・アカウントはログに書かない）: 「採用」の行の数、写す予定の数、写さない理由ごとの数、マージの4条件のそれぞれの結果
+* 決定を docs/decisions/ の分野のファイルに足す
+* マージは冒頭の「マージ:」の行のとおり。マージ後の最初の本番の写しは翌朝 04:10 JST の更新で、この指示では待たない（「未確認の項目」に書く）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1208-SNB-04.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1208-snb
+- ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
+- 確認用URL: なし
+- マージ: 未
+- issue: #724
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj ff2c7ab6）: https://github.com/retroeater/mj-logs/tree/main/guide/ff2c7ab6
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
