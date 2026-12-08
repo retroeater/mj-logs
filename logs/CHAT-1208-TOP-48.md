@@ -54,17 +54,74 @@ log/ のページの AI 検索の問いを、log/ の問い（`context: "log"`�
 
 ## 経過
 
+- 0章: 「指示」欄の末尾は、指示文の最後の行と一致している。同じ Chat-Ref のコミットは無かった。
+  - TOP-47 のログの「判断が必要なこと」の1つ目を「回答済み（2026-12-08、平野さん: 面ごと隠す。今の形のまま）」に直した（c93b0b39dc）。状態は「完了」のまま。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+- 作業ブランチ: work/1208-top は TOP-47 でマージ済みで、ローカルは origin/cloudflare の祖先だった。`git merge --ff-only origin/cloudflare` で ca790802bb に進めた。
+- #101・#726 に他セッションの着手中は無かった（#726 の AIC の着手中は解除済み）。両方に着手中をコメントした。
+
+### 1. 前提の確かめ（cloudflare ca790802bb）
+
+- `assets/nav.js` は前提のとおりだった。
+  - `ASK_CONTEXTS`（19行目）は `/houou/`・`/ouka/`・`/jwrc/`・`/wrcr/`・`/saikyo/` の5つで、`/log/` は無い。
+  - `ASK_PLACEHOLDERS`（30行目）と `ASK_PLACEHOLDER`（37行目）がある。
+  - `askContext()`（77行目）は pathname の前方一致で当て、当たらなければ最強戦の body class を見る。
+- 送り先: `nav.js` が欄の `data-context` に入れ、`assets/top_ask.js` の `ask()` が `context: root.dataset.context || null` で送る。`context` を大会名として引く箇所は無い（top_ask.js の `ASK_CONTEST_NAMES` が引くのは応答の `players[].contest`）。
+- log/index.html は `<body data-search="off">` だが、これは旧形の検索アイコンを消すだけ。AI 検索のボタン（`#mj_nav_ask`）は `navbar.js` の新しい帯が出し、プレビューの /log/ でも開いた。
+- 前提との違い（止まる条件ではないので、そのまま進めた）
+  - nav の検査は `scripts/tests/js/` ではなく、`scripts/tests/test_top_page.py` の `NavTest`（Python から node で動かす）にある。そこに足した。
+- 未マージの work/ ブランチで `assets/nav.js`・`assets/top_ask.js` を変えているものは無かった。`git branch -r --no-merged origin/cloudflare` の9本（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1208-aic-css・1208-prp-note・1208-snb・1208-top）について、`git diff --name-only origin/cloudflare...<b> -- assets/nav.js assets/top_ask.js` が空だった。#707 は cloudflare に入っている。
+
+### 2. 直し
+
+- 検査を先に足した（`NavTest`）。
+  - `test_ask_context_from_the_page`: `/log/`→`log`、`/logo/`→`None`
+  - `test_placeholder_follows_the_contest`: `log`→「例：ラーメンの店は？」
+  - 修正前の nav.js では2件とも落ちた（`None != 'log'`、`'例：現鳳凰位は？' != '例：ラーメンの店は？'`）。
+- 直し（216949883f）: `ASK_CONTEXTS` に `'/log/': 'log'`、`ASK_PLACEHOLDERS` に `log: '例：ラーメンの店は？'` を足し、コメントを直した。全テスト OK。
+- docs
+  - docs/notes/ask-worker.md: 要求の `context` の行に `log` を足した。「ログ」節の「画面はまだ」を、今の送り先の記述に置き換えた。
+  - docs/notes/design.md: 共通ナビの行に log/ の文脈と例を足した。
+  - 決定は docs/decisions/top.md に足した（8ad367f6c8）。AIC の決定は operations.md の節を参照するだけにした。
+
+### 3. 自己レビュー・画面
+
+- 自己レビュー（1回目で要修正なし。2回目はしていない）
+
+| 指摘 | 区分 | 扱い |
+|---|---|---|
+| `askContext()` の前方一致（`/log`・`/logo/`・`/blog/`・`/log/index.html`）、最強戦の class の分岐との順序、`context` を大会名として使う箇所、log の応答〈`players`・`contests` が空、`sources` がルート相対〉と top_ask.js の描画 | 問題なし | — |
+| 検査に `/log/index.html` と、最強戦の class 付きの `/log/` を足すと固定できる | 提案 | 入れていない。動きは node で確かめ済み（レビュー側） |
+| nav.js 冒頭のコメント「開いているページの大会は context で渡し」が log とずれる | 提案 | 入れていない。19行目の新しいコメントで補っている |
+| log/ でも入力中に選手名の候補（#707）が出る | 提案（差分の外） | 下の「判断が必要なこと」 |
+
+- 画面（ブランチ名の別名 URL、Playwright、UA mj-internal、390px と 1280px）
+  - /houou/: 例は「例：23期生の鳳凰位は？」（`data-context=houou`）。今のまま
+  - /pro/: 例は「例：現鳳凰位は？」（`data-context` なし）。今のまま
+  - /log/: 欄が開き、例は「例：ラーメンの店は？」（`data-context=log`）
+  - 「ラーメンの店は？」を送った本文は `{"question":"ラーメンの店は？","contest":"all","context":"log"}`
+  - エラー 0・横はみ出し無し
+- プレビューの `/api/ask` は 405 を返し、画面は「いまは答えられません。」を出した。プレビューの配信には Worker の経路が無いため（本番の経路だけ）。
+  - 本番の Worker へ本文を中継して答えを見る方法を試したが、セッションの権限の判定で拒否された（Origin を本番に見せる形のため）。
+  - 指示のとおり、送った本文の確かめまでにした。答えと出典の表示は未確認。マージ後に本番の /log/ で確かめる項目。
+
+### cloudflare との差分（`git diff --name-only origin/cloudflare...HEAD`）
+
+`assets/nav.js`・`scripts/tests/test_top_page.py`・`docs/notes/ask-worker.md`・`docs/notes/design.md`・`docs/decisions/top.md`・`docs/logs/CHAT-1208-TOP-47.md`・`docs/logs/CHAT-1208-TOP-48.md`
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-48.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
-- 確認用URL: なし
-- マージ: 未
-- issue: #726・#101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: ブランチ名の別名 URL の /log/（URL はターミナルの最終報告だけに書く）
+- マージ: 未（指示のとおり判断待ち。origin/cloudflare はこの後も進んでいるので、マージの指示のときに取り込む）
+- issue: #726・#101（着手中のまま。マージの指示まで続く）
+- 判断が必要なこと:
+  - マージしてよいか（チャット側がプレビューを見てから聞く）
+  - log/ でも入力中に連盟プロの選手名の候補（#707）が出る。店やメニューの問いでは当たりにくいが、log/ で候補を消すかどうか（今は消していない）
+- 未確認の項目: log/ の問いの答えと出典の表示。プレビューでは Worker に届かず（405）、本番の Worker への中継は権限で拒否された。送った本文に `context: "log"` が入ることまでは確かめた
 - エラー: なし
 
 <!-- guide-links -->
