@@ -31,10 +31,11 @@ Google Cloud（Google Maps Platform を含む）の設定値をまとめる文�
 | メソッド | 1日 | 1分 | 1分・ユーザーごと | 確かめた日 |
 |---|---|---|---|---|
 | GetPlaceRequest（Place Details） | 3,000（2026-11-04 に 125,000 から下げた。呼びすぎたときの費用の歯止め） | 600 | 無制限 | 2026-11-04（平野さんが画面で） |
-| SearchTextRequest（Text Search） | 1,000（2026-10-19 の決定で変換のあいだ 3,000 に上げ、済んだら 1,000 に戻すとした値。戻し済み） | 600 | 無制限 | 2026-11-04（平野さんが画面で） |
+| SearchTextRequest（Text Search） | 1,000（2026-10-19 の決定で変換のあいだ 3,000 に上げ、済んだら 1,000 に戻すとした値。戻し済み） | 600 | 無制限 | 2026-12-08（平野さんが画面で） |
 | SearchNearbyRequest（Nearby Search） | 要確認（同上。2026-10-29 の決定で使わなくなった） | 要確認 | 要確認 | — |
 
-- Resolution API（mode resolve）の呼び出しが、上の SearchTextRequest の行に数えられるか、Maps Experience agent tools の別の行に数えられるかは公式の文書に無く、未確認（平野さんが割り当ての画面で見る。呼んだ時刻は #723 のコメント。1分の上限は 1プロジェクト 600 要求で、1要求に 20件まで入れても1回と数える）
+- 1日の割り当ては太平洋時間の0時に0へ戻る（https://cloud.google.com/docs/quotas/overview 、2026-12-03 更新）
+- Resolution API（mode resolve）の呼び出しは、上の SearchTextRequest の1日の行に数えられない（2026-12-08 に確かめた。区切りから平野さんが画面を見た 2026-12-08 9:19 JST ごろまでに、Text Search は run-daily の変換〈run 47897268749〉の 8回、Resolution は手動の mode resolve の 6要求〈resolveMapsUrls・resolveNames〉で、画面の1日の使用量は 8。CHAT-1208-MAP-07）。どの行に数えられるか（Maps Experience agent tools の別の行か）は未確認。1分の上限は 1プロジェクト 600 要求で、1要求に 20件まで入れても1回と数える
 - 2026-11-04 に、閉業の判定（mode closed、CHAT-1104-LGN-28）の本番の2回で GetPlaceRequest の1日の 3,000 に 100% 達した（1分は 43%）。1回の判定は約 1,700回呼ぶので、失敗した実行を同じ日にやり直す前に、割り当てと指標の画面で使った回数を確かめる（docs/notes/log-page.md の閉業の項）
 - ほかの API（Sheets・Drive・Calendar・Search Console・YouTube Data）の割り当ての値は記録していない。Sheets API の1分あたりの読み取りの上限の 429 は #662 で対策して閉じた（docs/notes/sheets-reader.md「段取りと今の状態」5.。再発したら新しい issue）
 

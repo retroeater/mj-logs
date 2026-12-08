@@ -356,3 +356,22 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - #668 で直したもの（CHAT-1204-PCR-01〜CHAT-1207-PCR-09。PCR-07・08 は #619）: `regenerate-page.yml`・`update-live-channel.yml`・`fetch-gsc.yml` の push の段と、依存を入れない別の job への切り出し（`fetch-gsc.yml:robots`・`update-live-channel.yml:unused_prev`）、走査のテスト（PCR-01〜05）／共通の部品 `commit-push` とそれを使う4本・`regenerate-saikyo.yml:abema`（PCR-06）／`upsert-issue` と知らせの段の12の job、既定のトークンを数える走査のテスト（この指示）
 - マージは条件付きで承認（テストが例外なく全部通る／変えたワークフローすべての手動実行〈書き込まない形〉が success、無い本は bare で代える／分けた job を bare の4通りで確かめる／zizmor の件数が増えない／差分が `upsert-issue`・それを使うワークフロー・知らせの段のあるワークフロー・呼ぶ側の権限・テスト・説明の docs だけ／走査のテストの例外が0で、origin/cloudflare では今回の対象で落ちる／呼ばれ方ごとの振る舞いが変わらない／レビューの指摘が残っていない）
 - 作業中の回答: なし
+
+## 2026-12-06・12-08（CHAT-1208-PCR-10）
+
+- 2026-12-06: #619 は (2) を先に直し（PCR-07・08 で済み）、(1) CI の依存のハッシュ付きの requirements 化は PCR の `upsert-issue`・知らせの段の指示（PCR-09）のマージの後に直す
+- 2026-12-08: 版上げは `.github/dependabot.yml` に pip を足して回す（案A）。action と同じく月1回・マイナー版とパッチ版だけ・`cooldown` 7日。2026-11-04 の「`.github/dependabot.yml` に pip を足すことはこの指示ではしない」（CHAT-1104-PIL-01）はこれで置き換える
+- 2026-12-08: requirements のファイルの分け方・作り方・部品 `setup-python` の入力の形は Code が案を出してそのまま進める。既存の `scripts/requirements-ogp.txt` の形にそろえる
+  - Code の案（そのまま採った）: 組ごとに `scripts/requirements-google.txt`・`-requests.txt`・`-anthropic.txt`・`-security.txt`（依存の依存も版と各版の全ファイルのハッシュを並べる。`uv pip compile --generate-hashes` で作る）。部品の入力 `packages` は `-r scripts/requirements-<組>.txt` を受け、部品が `--require-hashes` を付ける。Dependabot の pip は `directories: ["/scripts"]`。走査のテスト `scripts/tests/test_pip_require_hashes.py`
+- 2026-12-08: #619 の (3)（`assets/houou_ask.js` の `image.src = thumb`、参考）は直さずに閉じる。#668 は PCR-01〜09 で直し終わったので閉じる（2027-01-01 の run-monthly の確かめはチャット側が追う）
+- マージは条件付きで承認（テストが全部通る／pip install がすべてハッシュ付きの requirements から `--require-hashes` で入り、走査のテストが直す前のコードで落ちる／変えたワークフローすべての手動実行〈書き込まない形〉が success／入る版が今と同じかそれ以上で pip-audit の指摘0件／zizmor の件数が増えない／差分が requirements・`dependabot.yml`・部品・使うワークフロー・テスト・説明の docs だけ／レビューの指摘が残っていない）
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-PCR-11）
+
+- CHAT-1208-PCR-10 の判断待ちへの回答:
+  1. `fetch-youtube.yml` は、手動実行の代わりの確かめ（同じ部品・同じ入力の13の job の手動実行が success、手元の Python 3.14 で入る）でマージの条件3を満たしたとする（案A）。本番の初回（2026-12-14 の月曜 03:00 の run-weekly）はチャット側が確かめる
+  2. `anthropic` の SDK の版上げの PR は止める（案A）。`.github/dependabot.yml` の pip の `ignore` に `anthropic` を足す。版を上げるときは指示で決めて上げる（`docs/decisions/dojo-guest.md` の固定のまま）。脆弱性は Dependabot alerts で知る
+  3. `docs/notes/security.md` の道具の表の pip-audit の行を、この指示で実物に合わせて直す（案A）
+- CHAT-1208-PCR-10 の決定とマージの条件1〜7はそのまま有効。条件3は上の1のとおり読み、条件6の範囲に `docs/notes/security.md` を足す。条件1・7はこの指示の変更の後に取り直し、条件4・5は取り込みで `.github/` や requirements が変わったときだけ取り直す
+- 作業中の回答: なし

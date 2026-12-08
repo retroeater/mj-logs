@@ -166,7 +166,9 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(b) への回答の続き。�
   （この指示の3行）
   ```
 
-（マージの結果を下に書く）
+- 取り込みの push（dececea502）の check-runs: `check` success。手元の `python3 -m unittest discover -s scripts/tests` も OK
+- マージ: 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1208-mwg:cloudflare`。範囲 `56e27754bd..dececea502`
+- 本番: `https://ryoei.pro/assets/{saikyo,league,pro}.js?v=<未使用の値>` を UA `mj-internal` で取り、足したコメントの行を数えた。saikyo.js 2・league.js 1・pro.js 1（マージから数分以内に反映）。足した判定が本番にあることまでを確かめ、本番のページでの動きは確かめていない
 
 ## 報告
 
@@ -175,7 +177,7 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(b) への回答の続き。�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-MWG-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-mwg
 - 確認用URL: プレビューあり（URL は最終報告）。見た目の変化は無い
-- マージ: （下で更新）
+- マージ: 済（dececea502）
 - issue: なし
 - 判断が必要なこと:
   - 4箇所の keydown の検査（`scripts/tests/`）を足していない。CLAUDE.md「コード規約」は分岐を足したら検査を1本残すとしているが、この指示の決定は差分を判定の行に限っている。決定に従った。検査を足すかは平野さんの判断（足すなら live_status.test.js のような仮の document で keydown を送る形か、Playwright。4箇所とも DOM のつなぎで、今は検査が無い）
@@ -190,12 +192,12 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(b) への回答の続き。�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 56e27754）: https://github.com/retroeater/mj-logs/tree/main/guide/56e27754
+ガイド文書（この版を写した時点の最新、mj dececea5）: https://github.com/retroeater/mj-logs/tree/main/guide/dececea5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fc74a414.md
