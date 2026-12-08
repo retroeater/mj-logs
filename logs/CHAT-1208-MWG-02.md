@@ -67,15 +67,100 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(b) への回答の続き。�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致した
+- 同じ Chat-Ref のコミット・ログ: なし（`MWG` は CHAT-1208-MWG-01 の続きで、同じセッションの2本目）
+- 作業ブランチ: `origin/work/1208-mwg` はマージ済み（cloudflare の祖先）で、ローカルの work/1208-mwg も origin/cloudflare の祖先（同じ 15451b7fdd）。`git checkout work/1208-mwg` 済みの状態で `git merge --ff-only origin/cloudflare`（Already up to date）
+- 未マージの `work/` ブランチで、直すファイルを変えているもの: `origin/work/1204-prp-nenpyo` が `assets/pro.js` を変えている。変更は 893 行付近の `setupIcs` の中の折りたたみ（`const shown = …`）で、`initCompare` の keydown とは別の関数なので止まらずに進めた
+- 指示文の issue: 着手・コメント・クローズの対象は無い
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 続きの指示の本数: MWG-01 → MWG-02 で2本目（4本目以降でないので報告しない）
+- CHAT-1208-MWG-01 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1208-MWG-02」にした
+
+### 4箇所の今の形（直す前）
+
+| 箇所 | 今の行 | 関数 | 前提の表との一致 |
+|---|---|---|---|
+| saikyo/vs/ の左右の欄 | `assets/saikyo.js:726`（Enter は 737） | `DOMContentLoaded`（`.mj-saikyo-n-vs`）の `for (const side …)` の keydown | 一致（判定なし。候補が出ていれば Enter で先頭の `a` を `click()`） |
+| saikyo/players/ の検索欄 | `assets/saikyo.js:1151`（Enter は 1165） | `DOMContentLoaded`（`[data-saikyo="players"]`）の keydown | 一致 |
+| `createSearch` | `assets/league.js:405`（Enter は 419） | `createSearch` の keydown | 一致 |
+| pro/ の比較 | `assets/pro.js:1300`（Enter は 1306） | `initCompare` の `PAIR_SIDES.forEach` の keydown | 一致 |
+
+### 再現の方法
+
+- `python3 -m http.server 8790 --bind 127.0.0.1`（リポジトリの根）で手元に配信し、Playwright の headless Chromium（UA に `mj-internal`）で開いた。スクリプトは scratchpad の `repro.js`（コミットしない）
+- 手順: ページを開く → 欄を押す → `page.fill()` で入力（input が起きる）→ 600ms 待つ → キーを1つ送る → 800ms 待って、URL・欄の値・候補の表示・`aria-activedescendant`・フォーカスを読む
+- 送ったキー:
+  - ふつうの Enter: `page.press(欄, 'Enter')`（実キー。`isComposing` 偽・`keyCode` 13）
+  - 変換中（Chrome 型）: `new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', isComposing: true, bubbles: true, cancelable: true })` に `keyCode`・`which` を 229 で上書きして欄に `dispatchEvent`
+  - 変換中（Safari 型）: 同じで `isComposing: false`・`keyCode` 229
+  - 下キー・Escape: `page.press` の実キー
+- 入力: 候補が1件になる語。saikyo/players/・houou/players/・pro/compare/ は読み「せとくまなおき」（瀬戸熊直樹。3つの索引でこの読みに当たるのは1人）。saikyo/vs/ は読み・ローマ字では候補が出ず（「せと」「seto」は「該当する選手はいません」）、漢字だけで当たるので「瀬戸熊」（実際の変換でも、確定前の欄には変換候補の漢字が入る）
+- #705 の LVP 系列のログは寿命で消えていて、当時の確かめ方は見つからなかった。`scripts/tests/js/live_status.test.js` は仮の document で `key()` を送る形（`isComposing`・`keyCode` を持つ物を keydown の関数に渡す）で、今回は実ページなのでブラウザのイベントで送った
+- JS のテスト: `scripts/tests/js/*.test.js`（live.js・live_status・log）があり、`check-assets.yml` で `node --test` が回る。4箇所の keydown の検査は無い
+
+### 直す前（基準）
+
+| 箇所（ページ・入力） | ふつうの Enter | 変換中 Enter（Chrome 型） | 変換中 Enter（Safari 型） | 下キー | Escape |
+|---|---|---|---|---|---|
+| saikyo.js vs（/saikyo/vs/・「瀬戸熊」・候補1件） | 選ばれる（`?name=瀬戸熊直樹` へ、欄は空・フォーカスは body） | **再現した**（同じく選ばれる） | **再現した** | 変化なし（この欄に上下の選択は無い） | 候補を閉じて欄を空に、フォーカスは body |
+| saikyo.js players（/saikyo/players/・「せとくまなおき」・候補1件） | 選ばれる（`?name=瀬戸熊直樹`、欄は「瀬戸熊直樹」） | **再現した** | **再現した** | 先頭を選ぶ（`houou_option_0`） | 欄を空に（候補は出たまま＝最近見た選手） |
+| league.js createSearch（/houou/players/・同） | 選ばれる（`?name=瀬戸熊直樹`） | **再現した** | **再現した** | 先頭を選ぶ | 欄を空に |
+| pro.js initCompare（/pro/compare/ の1人目・同） | 選ばれる（`?a=naoki.setokuma.14`、フォーカスは2人目の欄） | **再現した** | **再現した** | 先頭を選ぶ（`pro_pick_option_0`） | 候補を閉じて欄を空に |
+
+ページのエラー（pageerror）はどれも0。4箇所とも再現したので4箇所とも直す。
+
+### 直し（688e20f723）
+
+- `assets/saikyo.js`（vs）: Escape の処理の後に `if (event.key === 'Enter' && (event.isComposing || event.keyCode === 229)) { return }`（Tab の動きを変えないため Enter に限った）
+- `assets/saikyo.js`（players）・`assets/league.js`・`assets/pro.js`: Enter の分岐の先頭に `if (e.isComposing || e.keyCode === 229) { return }`
+- 行末のコメントは「変換を確定する Enter では選ばない(Safari は確定の Enter の isComposing が偽で keyCode 229)」。差分は JS 3 ファイルで 12 行の追加だけ（削除なし）
+- live.js・top_ask.js は keydown の先頭で全部のキーを素通しするが、今回は「上下キー・Escape の動きは変えない」ため Enter の分岐だけにした
+- docs/notes の一句: `houou-top.md`（検索欄の Enter の行）・`pro-pages.md`（比較の入力欄）・`saikyo-page-design.md`（対戦成績の Enter）に「変換を確定する Enter では選ばない」を足した
+- 注: `createSearch` は pro/ のトップの検索欄（league.js 2276 行、選ぶと個別ページへ移る）でも使うので、そこにも同じ直しが効く
+
+### 直した後
+
+同じスクリプトで同じ入力・キーを送り、直す前の結果（JSON）と突き合わせた。
+
+| 箇所 | ふつうの Enter | 変換中 Enter（Chrome 型） | 変換中 Enter（Safari 型） | 下キー | Escape |
+|---|---|---|---|---|---|
+| saikyo.js vs | 前と同じ（選ばれる） | 選ばれない（URL そのまま・欄「瀬戸熊」・候補は出たまま） | 選ばれない | 前と同じ | 前と同じ |
+| saikyo.js players | 前と同じ | 選ばれない（欄「せとくまなおき」・候補は出たまま） | 選ばれない | 前と同じ | 前と同じ |
+| league.js createSearch | 前と同じ | 選ばれない | 選ばれない | 前と同じ | 前と同じ |
+| pro.js initCompare | 前と同じ | 選ばれない | 選ばれない | 前と同じ | 前と同じ |
+
+「前と同じ」は、読んだ値（URL・値・候補の表示・選択・フォーカス・移動の有無・エラー）が直す前と完全に一致したもの。
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: 2794 件 OK
+- `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`（check-assets.yml と同じ）: 77 件 pass・fail 0
+- 4箇所の keydown の検査は足していない（差分を判定の行に限る決定のため。CLAUDE.md の「分岐を足したら検査を1本残す」とは食い違う。報告の「判断が必要なこと」に書く）
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目）
+
+渡したもの: 目的・決定、`git diff 688e20f723~1 688e20f723`、CLAUDE.md「コード規約」。結果は必須の指摘なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 4箇所とも、矢印で選んだ後・候補1件のどちらの経路も止まる。if/else の後に処理は無く、return で飛ばすものは無い。対象の欄は `<form>` の中に無いので、preventDefault を呼ばなくても送信・再読み込みは起きない | 確認（直しなし） |
+| （任意）houou-top.md の追記の範囲「〈houou/・最強戦の個人成績〉」は、`createSearch` を使うほかのページ（pro/ のトップなど）を書いていない | 意図どおり（決定の「一句」の範囲。pro/ のトップへ効くことは上の経過に書いた） |
+| （任意）変換中の矢印・Escape は live.js・top_ask.js と違って今までどおり処理される | 意図どおり（決定が Enter 以外を変えないとしているため） |
+| （任意）同じコメントが4箇所に重なる | 意図どおり（各箇所で読めるように行末に置いた。規約違反ではないとの見立て） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 15451b7f）: https://github.com/retroeater/mj-logs/tree/main/guide/15451b7f
+ガイド文書（この版を写した時点の最新、mj 56e27754）: https://github.com/retroeater/mj-logs/tree/main/guide/56e27754
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5f222e2d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/56e27754/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fc74a414.md
