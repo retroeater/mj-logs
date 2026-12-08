@@ -56,15 +56,56 @@ AI 検索で今の鳳凰位などを聞くと、選手の答えの最初の文�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手の確かめ
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。Chat-Ref の重複なし（`git log --all --grep CHAT-1208-AIC-94` 0件）。対象の issue は指示文に無い
+- 貼る時機: CHAT-1208-AIC-93 のログ（origin/cloudflare）の `## 報告` に「マージ: 済（cf1d56188c）」があり、`git merge-base --is-ancestor cf1d56188c origin/cloudflare` が成功
+- `git checkout -b work/1208-aic-seat origin/cloudflare`（fef8e25241。リモートに同名のブランチは無かった）
+- 未マージの work/ ブランチで `workers/ask/`・ask-worker.md を変えているものは無い
+
+### 手順1: 今の組み立てと対象の人
+
+- `playerLead()`（ask.mjs）は `playedItems()`（`seat` の行を除く）から `latestItem()`（得点か順位のある最後の行）を「直近の」として挙げる。`seat` は query.mjs の `player()` が league がタイトルのリーグ（`contest.top`。鳳凰戦は鳳凰位、女流桜花は桜花）の行に付ける。items は rows の順（古い期から）
+- 対象（リーグ戦に出た最後の行より後に `seat` の行がある人。scratchpad の targets.mjs で data.json・data-ouka.json の全選手を数えた）:
+  - 鳳凰戦 3人: 土田浩翔（迎えた期 第23期、最後の出場 第22期 A1 1位 決定戦）・白鳥翔（第42期、第41期 A1 1位 決定戦）・阿部孝則（第22期、第19期 A1 2位 決定戦）
+  - 女流桜花 1人: 清水香織（第20期、第19期 A 1位 決定戦）
+  - 迎えた期の後にリーグ戦に出ている人（対象外）: 鳳凰戦 11人、女流桜花 9人
+- 前提との食い違い: 白鳥翔の迎えた期の行はデータでは第42期だけ（第43期の行はまだ無い）。文の例が「第42期は」になるだけで、変える範囲は同じなので止まらない。土田浩翔・阿部孝則は迎えた期が最後の行のまま記録が終わっている人で、「今その立場にある人」ではないが、判定（最後の出場より後の迎えた期）には当たるので対象に含めた（文の事実は同じく正しい）
+
+### 手順2: 実装（53bd70ebf7）
+
+- `playerLead()`: 期で絞らない問いで、items の最後の非 `seat` の行より後ろに行があれば（それらは `seat`）、「〈迎えた期を・で並べる〉は〈タイトル名〉として迎え、リーグ戦には出ていません。リーグ戦に出た最後の〈期〉は〈placeText〉」。無ければ今までの「直近の〈期〉は…」。言い方は `seatAnswer()` に合わせて「リーグ戦」、タイトル名は `titleName()`（女流桜花は「女流桜花」。query.mjs から export した）。`latestItem()` が最後の行より前を挙げうる点は `簡略化:` のコメント
+- `playerTextProblems()` は変えなかった: Claude には `seat` の行が渡らないので、迎えた期を書けば「データに無い期」、最後の期と結果の語を同じ文に書けば `latestItem()` が同じ行を指すので「直近の期」で落ちる（テストで確かめた）
+- テスト（player.test.mjs）: 既存の検査の白鳥翔（`upTo(data, 42)`）の期待を新しい文に直し、3件を足した。(a) 対象: 白鳥翔（鳳凰戦、第42期で切った作りのデータ）・清水香織（女流桜花、第20期で切った作りのデータ）、迎えた期が2つ続く形 (b) 変わらないもの: HIRO柴田（迎えた期の後に出場）・原田正史・二階堂亜樹、期で絞った問い、WRC リーグ・WRC-R・最強戦に `seat` の行が無いこと (c) 言い直しの判定と、答えの全体（落とした後も最初の文と `withTitle()` の文が残る）。`seatAnswer()`・迎えた期だけの問いは count.test.mjs の既存の検査（変えていない、通る）
+- 変える前のコードでの確かめ: `git archive`（53bd70ebf7 の前の HEAD）を scratchpad に展開し、新しい player.test.mjs を流した。(b) は ok、対象の検査（既存の白鳥翔・(a)・(c)）だけが not ok（pass 9 / fail 3）
+- テスト: `node --test 'workers/ask/test/*.test.mjs'` 309 pass / 0 fail（分けた後 310）、`python3 -m unittest discover -s scripts/tests` OK
+
+### 手順3: docs（8bb5c309b9）
+
+- ask-worker.md の5大会の応答ルールの表「処理」の行と、「答えの事実を誰が書くか」の表の行を直した。決定は docs/decisions/operations.md
+
+### 自己レビュー（サブエージェント、1回）
+
+要修正なし。レビュー側も全選手で流し、対象が4人であることを確かめた（310 pass）。
+
+| 指摘 | 扱い |
+|---|---|
+| WRC リーグ・WRC-R・最強戦の `seat` の行の検査が本物のデータを使う（決まりは作りのデータ） | 見送り（`seat` が無いという不変条件で、データが進んでも落ちにくい） |
+| 期の番号を書かない言い直し（「リーグ戦に出た最後の期は…」）は落ちない | 見送り（Claude に迎えた期の行は渡らない。記録に出たら語を足す） |
+| `SHIRATORI42` を2つの検査で確かめている | 見送り（既存の検査は期の書き方、新しい検査は対象の判定と、見る点が違う） |
+| （差分の外）阿部孝則は鳳凰位が第19・20・21期だが、迎えた期の行は第22期だけ | 判断が必要なことに書く（データの側） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cf1d5618）: https://github.com/retroeater/mj-logs/tree/main/guide/cf1d5618
+ガイド文書（この版を写した時点の最新、mj 1ea3081b）: https://github.com/retroeater/mj-logs/tree/main/guide/1ea3081b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
