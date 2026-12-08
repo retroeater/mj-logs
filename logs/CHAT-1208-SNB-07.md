@@ -117,6 +117,51 @@ CHAT-1208-SNB-06（#724）の判断待ちへの回答。「最強戦に出場」
 - 「最強戦」の直せない名前 26・名前の辞書の警告 3（SNB-06 と同じ。どれも「表示」が Y でない行にだけ出る名前）
 - 写さない（表示しない欄）: 4件（X 1・note 2・YouTube 1）
 
+### レビュー（新しい文脈のサブエージェント）
+
+1回目（対象 `git diff 253903b569 d2a57faf73` と `git diff e442f2dfa6 ba6e79c1ab` の scripts/・docs/notes/。観点: 司会・実況・解説の読み方が卓のページと同じか〈在籍者だけの「プロ」の辞書で分け方・直し方が変わらないか〉・load_videos と ABEMA ブックの例外を受けるか・区分が変わる人の数の式・出力・検査・docs・コード規約）: 要修正2・任意4
+
+| # | 重さ | 指摘 | 扱い |
+|---|---|---|---|
+| 1 | 要修正 | 司会・実況・解説の名前で辞書で直せないものを、出力せずに捨てている。ABEMA の書き損じの連盟プロ以外の人は出場なしになり、X の「-」は戻らない。docs は直せない名前が出力で分かる前提で書いてある | 直した（885f70aa4a）。出さないことを `load_kinds()` の `簡略化:` と docs に書いた（局アナ・芸能人が混ざるので数を出すとノイズが多い） |
+| 2 | 要修正 | 表示する側の「-」の一覧に `KIND_SAIKYO_CAST` を足した分岐に検査が無い（外しても通る） | 直した（885f70aa4a）。検査に司会・実況・解説だけの人の X「-」を足した |
+| 3 | 任意 | 区分が変わる人の数の新しい式は、旧式 `orgs[n] == NO_ORG` と常に同じ値 | 直した（885f70aa4a。旧式に戻した） |
+| 4 | 任意 | except に足した `AbemaBookError` に検査が無い | 直した（885f70aa4a。読めない日の検査を `SheetsReadError` と `AbemaBookError` の両方で回す） |
+| 5 | 任意 | docs「卓のページと同じに読む」は、数える範囲がページより広い（出場ありを広げる側） | 直した（885f70aa4a。広げる側にずれることを書いた） |
+| 6 | 任意 | `load_videos()` の print が実行サマリに「- 」なしで混ざる | 直さない（害は小さい。#724 に移した） |
+
+- サブエージェントが確かめたこと: 2850件 OK。在籍者だけの辞書でも、ページで司会・実況・解説として直る連盟プロ以外の人を数え落とす場合は無い（数え落とすのはどちらの辞書でも直せない名前だけ〈指摘1〉）。`load_videos()` の例外は `RefreshError` 系（既存の読み取りと同じ扱い）のほかすべて受ける
+- 直しの検査が修正前のコードで落ちることを確かめた（`print_kinds()` の tuple から `KIND_SAIKYO_CAST` を外すと `test_reports_none_on_shown_side` が FAIL、except から `AbemaBookError` を外すと `test_unreadable_kinds_fill_only_note_and_youtube` が ERROR。確かめた後に元に戻した）
+- `python3 -m unittest discover -s scripts/tests`: 2850件 OK（885f70aa4a）
+
+2回目（対象 `git diff 320c886f4b 885f70aa4a`。観点: 直しが指摘に合うか・新しい不具合・docs とコメントがコードに合うか・足した検査が修正前で落ちるか・コード規約）: **要修正なし**、任意3
+
+| # | 重さ | 指摘 | 扱い |
+|---|---|---|---|
+| 1 | 任意 | docs の「【3】にだけある卓」は、【2】の行が空でページに出る卓も含むように読める（abema-book.md の「鍵がどの卓にも当たらない【3】の行」にそろえるとよい） | 直さない（実装に影響しない書き方の提案。#724 に移した） |
+| 2 | 任意 | `簡略化:` と docs の「出場なしになる」は言い過ぎ（対局者でもあれば出場あり） | 同上 |
+| 3 | 任意 | 読めない日の検査の assert が `subTest` の with の外（検出は漏れない） | 同上 |
+
+- サブエージェントは、指摘2・4の検査が修正前のコードで落ちることを worktree の変異で確かめた。2850件 OK
+- 2回目の指摘は直していない（docs/notes/self-review.md「収束」: 続きの指示で差分だけのレビューを受けて要修正が無ければマージへ進み、実装に影響しない書き方の提案は直さず issue に移す）。移した先: https://github.com/retroeater/mj/issues/724#issuecomment-7512327046
+- 2回目の後にコード・docs は変えていない
+
+### 手順3の2: 作業ブランチの dry-run（run 48028781774、success、HEAD 885f70aa4a）
+
+- 手順3（ba6e79c1ab）と同じ数。区分の表は手順3の表と同じ（連盟プロ 1,098・現役の他団体プロ 281・最強戦あり 137・司会・実況・解説だけ 6・最強戦なし 371・一覧に無い 6、割り切れない 0）
+- 「-」を入れる予定: 368件（X 368・note 0・YouTube 0）。表どうしの差: 空欄から値 368・入力済みの変化 0
+- 入力済みの X で対象に当たる人: 1。X が「-」で表示する側の人: 2。直せない名前 26・辞書の警告 3。写さない（表示しない欄）4件（X 1・note 2・YouTube 1）
+- ABEMA ブック: 動画URLのある卓 639・司会・実況・解説のある卓 625（警告なし）
+
+### マージの4条件
+
+| 条件 | 結果 |
+|---|---|
+| 1. テストがすべて通る | 満たす（885f70aa4a で `python3 -m unittest discover -s scripts/tests` 2850件 OK） |
+| 2. 2回目までのレビューで直していない指摘が残らない（d2a57faf73 の差分を含む） | 満たす（1回目は d2a57faf73 と ba6e79c1ab を対象にし、要修正2・任意4のうち任意1件〈実行サマリの体裁〉のほかを直した。2回目は要修正なし。残る任意は実装に影響しない書き方の提案で、docs/notes/self-review.md「収束」のとおり直さず #724 に移した。読み方は判断が必要なことに書いた） |
+| 3. dry-run の「-」の件数と別に数えた件数が一致 | 満たす。`fill_none()` の数 X 368・note 0・YouTube 0。別に数えた数: 書く前の表の空欄（最強戦なしの X 空欄 368、連盟プロ以外 795人の note 空欄 0・YouTube 空欄 0）、表どうしの差の空欄→「-」（最強戦なしの X 368 だけ）、`input_changes()` の空欄から値 368（写す予定 0 との和） |
+| 4. 書き換わるのは空欄→「-」で、対象は「現役の他団体プロ以外で最強戦に対局者としても司会・実況・解説としても出ていない人」の X と連盟プロ以外の note・YouTube だけ | 満たす（表どうしの差の空欄→「-」は最強戦なしの X の 368 だけ。連盟プロ・現役の他団体プロ・最強戦あり・司会・実況・解説だけ・一覧に無いの行は 0。入力済みの変化 0） |
+
 ## 報告
 
 - 状態: 対応中
@@ -133,12 +178,12 @@ CHAT-1208-SNB-06（#724）の判断待ちへの回答。「最強戦に出場」
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 08f7399b）: https://github.com/retroeater/mj-logs/tree/main/guide/08f7399b
+ガイド文書（この版を写した時点の最新、mj dde145e9）: https://github.com/retroeater/mj-logs/tree/main/guide/dde145e9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
