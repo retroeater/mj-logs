@@ -77,7 +77,7 @@
 
 ## 報告
 
-- 状態: 中断（止まる条件「シートを生成と同じ経路で読めない」）
+- 状態: 中断（止まる条件「シートを生成と同じ経路で読めない」） / 続き: CHAT-1208-AIC-99
 - ブランチ: work/1208-aic-seatrows
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-AIC-97.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-aic-seatrows
@@ -93,12 +93,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 33916ecc）: https://github.com/retroeater/mj-logs/tree/main/guide/33916ecc
+ガイド文書（この版を写した時点の最新、mj e1ca691b）: https://github.com/retroeater/mj-logs/tree/main/guide/e1ca691b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
