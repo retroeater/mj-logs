@@ -128,15 +128,64 @@ log/（飲食店のログ）の問いに、AI 検索（Worker `mj-ask`）が log
 
 - 直しの後のテスト: workers/ask 307 pass / 0 fail、scripts/tests/js 70 pass / 0 fail、scripts/tests OK
 
+### マージ（cf1d56188c）
+
+- マージの条件: (1) テスト3種が通る（上と、origin/cloudflare の取り込みの後にもう一度: workers/ask 307 pass・js 70 pass・scripts/tests OK）(2) log.test.mjs の後半3件は足す前のコードでも通り、ログの1回目を呼ばないことを確かめる（上） (3) 差分の範囲: `docs/decisions/operations.md`・`docs/logs/`・`docs/notes/ask-worker.md`・`docs/notes/log-page.md`・`scripts/generate_log_pages.py`・`scripts/regenerate.py`・`scripts/tests/test_log_pages.py`・`workers/ask/`（data-log.json・src・test）だけ (4) 自己レビュー2回とも要修正なし。2回目の後は直していない (5) check-assets の `check`: 759946a8ad success、取り込みの後の cf1d56188c success
+- origin/cloudflare（3269a9aa13、SNB-06・07 の変更）を取り込んだ。衝突なし。取り込んだ側は `workers/ask/` に触れていない
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が成功。`git push origin work/1208-aic-log:cloudflare`（3269a9aa13..cf1d56188c）
+- cf1d56188c の check-runs: `Workers Builds: mj-ask` success（09:43:32Z）、`Workers Builds: mj` success、`regenerate` success（`generate_log_pages.py` の push で log_pages が作り直ったが、差分のコミットは出なかった。生成の出力が初版の data-log.json と同じだったことになる）、`check` success
+
+### 本番の確かめ（09:44Z ごろ、`Origin: https://ryoei.pro`、UA `mj-internal aic-93-check`、8問）
+
+固定の5問（`contest: "all"`、`context: "houou"`）:
+
+| 問い | 答え（要点） | 見立て |
+|---|---|---|
+| 現在の鳳凰位は？ | 白鳥翔、「鳳凰位になった鳳凰戦は第42期」。人数・「ほか」なし | 白鳥翔で一致。第41期を書かないのは前からの答え（CHAT-1105-AIC-37 の本番も「第42期の鳳凰戦です」） |
+| 第1期から第10期の鳳凰位は？ | 6人を古い期の順に（第1・4期、第2・5・6・10期、第3期、第7期、第8期、第9期） | data.json の finals と一致 |
+| 鳳凰位になった人は全部で何人？ | 23人。白鳥翔を先頭に新しい期から10人、「ほか13人」 | 一致（finals の優勝者は23人） |
+| 通算得点の上位15人は？ | 10人・「ほか5人」・全15人。出典「鳳凰戦 ランキング（通算）」 | 期待どおり |
+| 白鳥翔の第40期の成績は？ | 鳳凰戦は「A2リーグで1位、結果は昇級」。WRC リーグの欄も付いた（内容は伏せる） | 鳳凰戦は data.json と一致。得点（278.8）を書かないのは前からの答え（CHAT-1117-AIC-52 の本番も「A2 1位 昇級」） |
+
+5問ともカードの行は答えに出た名前のうちの在籍者（内訳は伏せる）。この指示は5大会の流れのコードを変えていない（log.test.mjs の後半）。
+
+ログの3問（`contest: "all"`、`context: "log"`）:
+
+| 問い | 答え | data-log.json との照らし合わせ |
+|---|---|---|
+| 北浦和駅の店は？ | 「北浦和駅の店は3軒、投稿は5件です。」かねかつ 3件（最新 2026-11-17）・アカシエ 1件（最新 2026-11-17）・蘭豆 1件（最新 2026-09-12）。注「リンク先のログには、近くの駅の店も出ます。」、出典 `/log/?station=北浦和`、asof「ログ 2026-12-07 の投稿まで」 | 一致（駅が北浦和の店は3軒、投稿 3・1・1） |
+| 谷岡さんの投稿は何件？ | 「（投稿者）さんの投稿は1665件（1293軒）です。」と新しい投稿5件（2026-12-07〜2026-11-26）、出典 `/log/?name=…` | 一致（人の番号 0 の投稿 1,665件・1,293軒） |
+| ラーメンの投稿は？ | 「「ラーメン」を含むメニューの投稿は282件（198軒）です。」と新しい投稿5件（2026-12-06〜2026-11-21）、注と出典 `/log/?tag=ラーメン` | 一致（Worker と同じ正規化〈カタカナをひらがなに〉で 282件・198軒。最初に NFKC だけで数えて 228件になったのは、ひらがなの「らーめん」を数え漏らした照らし側の誤り）。新しい5件の日付・店も一致 |
+
+- 3問とも1回目が想定の型（station・person・menu）を選び、Claude の呼び出しは1回（応答に2回目の文が無い）。X の本文・Google の値は出ていない
+- `remaining` は 9 → 5（この指示で8問を送った）
+- 外れなし。revert しない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-aic-log
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-AIC-93.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-aic-log
+- 確認用URL: なし（Worker の変更で、画面は変えていない。本番に8問を送って確かめた。`## 経過`「本番の確かめ」）
+- マージ: 済（cf1d56188c）。`Workers Builds: mj-ask` success。本番の固定の5問は前と同じ事実、ログの3問はデータと一致
+- issue: #726 にレビューの提案（直さなかったもの）をコメントした（https://github.com/retroeater/mj/issues/726#issuecomment-7512747498 ）。#726 は open のまま（画面〈`assets/nav.js` から `context: "log"` を送る〉は TOP の系列の後の指示）
+- 判断が必要なこと:
+  - 仮置き1（店名が2店以上に当たるとき）: 「「X」に当たる店はN軒あります。」と、店ごとに「店名（駅） N件（最新 日付）」を投稿の多い順に10軒まで並べる。出典は店名がみな同じなら `/log/?store=<店名>`（同じ名前の店がすべて出る）、名前の一部で違う名前の店に当たれば `/log/?tag=<語>`（注「リンク先のログには、メニュー・駅などに語を含む投稿も出ます。」）。1軒だけ当たれば `/log/?shop=<鍵>` で、その店の新しい投稿5件
+  - 仮置き2（月の問いの出典）: 件数と店は月で数え、出典は年のログ `/log/?year=YYYY`（log/ に月の絞り込みは無い）。注「リンク先のログはYYYY年のすべての投稿です（月では絞れません）。」
+  - 年を言わない月の問い（「3月の投稿は？」）は、1回目が year を入れなければ「答えられません」になる。「年が無ければ今年」とするかは未決（#726 のコメント）
+- 未確認の項目: log/ の画面から送る問い（画面の変更が入るまで来訪者の問いはログの答えに流れない）。週次の書き出しでの `all:log:<型>` の行の見え方（weekly.mjs は型を解析しないことはコードとレビューで確かめた。実際の書き出しはまだ）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1b895f94）: https://github.com/retroeater/mj-logs/tree/main/guide/1b895f94
+ガイド文書（この版を写した時点の最新、mj cf1d5618）: https://github.com/retroeater/mj-logs/tree/main/guide/cf1d5618
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
