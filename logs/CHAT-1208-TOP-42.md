@@ -124,16 +124,14 @@ docs/notes/self-review.md「収束」により、2回目の後にコードを直
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1208-TOP-43
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-42.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
 - 確認用URL: なし（今の「書籍」シートは著者がすべて在籍者に当たるので、top/index.html は TOP-41 のプレビューと同じ）
 - マージ: 未（条件 (1)〜(3) は満たした。自己レビューの2回目の後にコードを直したため止まる）
 - issue: #101
-- 判断が必要なこと:
-  - 2回目の自己レビューの要修正（同じ ISBN13 の代表の行・著者の並びの判定に「表示」が N の行と在籍者の当たらない行が入る）を aba27e158e で直した。この直しはレビューを受けていない（docs/notes/self-review.md「収束」）。続きの指示で aba27e158e の差分のレビューを受け、要修正が無ければ取り込み直して cloudflare へマージする、でよいか
-  - 実データでは「書籍」シートの登録名 114件がすべて在籍者に当たる（当たらない値 0）ので、在籍者の本だけにしても書籍の面の中身は TOP-41 と同じ 108冊。今日は何の日？に使える日も 225日のまま
+- 判断が必要なこと: なし（回答済み。2026-12-08、平野さん: aba27e158e の差分のレビューを受け、要修正が無ければ取り込み直して cloudflare へマージしてよい。TOP-42 の決定はそのまま）
 - 未確認の項目:
   - 本番の /top/ の確かめ（マージしていないため未実施）
 - エラー: なし
@@ -141,12 +139,12 @@ docs/notes/self-review.md「収束」により、2回目の後にコードを直
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f28dec89）: https://github.com/retroeater/mj-logs/tree/main/guide/f28dec89
+ガイド文書（この版を写した時点の最新、mj 2b176836）: https://github.com/retroeater/mj-logs/tree/main/guide/2b176836
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f28dec89/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
