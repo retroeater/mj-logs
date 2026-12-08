@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 15:51 JST
+- 書き出した時刻: 2026-12-08 15:54 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 15:49 | push | work/1208-snb | in_progress | #2211（48005438317） |  |
+| 2026-12-08 15:53 | push | work/1208-snb | in_progress | #2213（48005948791） |  |
+| 2026-12-08 15:51 | push | work/1208-top | success | #2212（48005658381） | 1分43秒 |
+| 2026-12-08 15:49 | push | work/1208-snb | success | #2211（48005438317） | 1分46秒 |
 | 2026-12-08 15:46 | push | work/1208-mwg | success | #2210（48004934941） | 1分43秒 |
 | 2026-12-08 15:45 | push | work/1208-top | success | #2209（48004855370） | 1分21秒 |
-| 2026-12-08 15:44 | push | work/1208-snb | success | #2208（48004760074） | 1分45秒 |
-| 2026-12-08 15:43 | push | work/1208-mwg | success | #2207（48004554416） | 1分42秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 15:52 | check_run | cloudflare | skipped | #2817（48005779312） | 0分01秒 |
 | 2026-12-08 15:50 | check_run | cloudflare | skipped | #2816（48005525783） | 0分01秒 |
 | 2026-12-08 15:46 | check_run | cloudflare | skipped | #2815（48004972975） | 0分11秒 |
 | 2026-12-08 15:46 | check_run | cloudflare | skipped | #2814（48004971314） | 0分09秒 |
 | 2026-12-08 15:43 | check_run | cloudflare | skipped | #2813（48004643781） | 0分01秒 |
-| 2026-12-08 15:42 | check_run | cloudflare | skipped | #2812（48004380686） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -408,11 +408,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 15:54 | workflow_dispatch | work/1208-snb | in_progress | #52（48006053282） |  |
 | 2026-12-08 15:49 | workflow_dispatch | work/1208-snb | success | #51（48005436344） | 0分54秒 |
 | 2026-12-08 15:44 | workflow_dispatch | work/1208-snb | success | #50（48004759349） | 1分04秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #49（47939715923） | 2分18秒 |
 | 2026-11-27 09:28 | workflow_dispatch | cloudflare | success | #48（45916954434） | 4分21秒 |
-| 2026-11-13 20:42 | workflow_dispatch | cloudflare | success | #47（43419184815） | 4分16秒 |
 
 ## dependabot-updates
 
