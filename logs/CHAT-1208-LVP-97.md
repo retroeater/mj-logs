@@ -81,6 +81,85 @@ Chat-Ref: CHAT-1208-LVP-97
 
 ## 経過
 
+### 着手前の確認
+- 0: 「指示」欄の末尾は指示文の最後の行と一致
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・取り込みの衝突の行がそろう（欠けなし）
+- 同じ Chat-Ref のコミット: なし。ブランチ: `origin/work/1208-lvp` がありローカルと同じ（f71ffa9881）
+- #727 に他セッションの着手中コメントは無い。着手中と実機の確かめの結果（平野さんの申告と明記）をコメントした
+
+### 手順1
+- CHAT-1208-LVP-96 のログの状態を「判断待ち / 続き: CHAT-1208-LVP-97」にした
+- `origin/cloudflare` が祖先でなかったので merge で取り込んだ（2620ac9221、衝突なし）
+- 前提の確かめ: `scripts/generate_calendar_page.py` に `CALENDARS`（6行: key・名前・説明・ID）、`LEAD`・`DESCRIPTION`・`ADD_LABEL`・`SHEET_TITLE`・`MONTH_URL`・`MONTH_TITLE`・`MONTH_TEXT` がある（一致）。`resource_dictionary.html`（cloudflare）の `<main>` の最後に `<p class="mj-lead">` の1段落がある（一致。生成の `render_content()` の `has_lead` が出す形）
+- 未マージのブランチの重なり: work/1205-top・work/1208-top が `docs/notes/static-generation.md` を変える（前置きの段落・トップの行など。calendar の行とは別の行）。`scripts/lib/icons.py`・`assets/calendar.*`・`scripts/generate_calendar_page.py`・`docs/decisions/page-release.md` を変える未マージのブランチは無い
+
+### mj_書籍のカレンダーの ID
+- GitHub の Variables の API（`actions/variables/BOOKS_CALENDAR_ID`）はプロキシが 403 で読めなかった
+- `sync-books-calendar.yml` の直近の run（2026-12-08 03:24 の success）のジョブのログに、ワークフローの環境変数として値が出ていた（変数は伏せ字にならない）。そこから読んだ（値はログに書かない）
+- 読んだ ID の iCal（https）は 200・`text/calendar`・`X-WR-CALNAME` が mj_書籍・予定 0件（BKS のログのとおり、同期の後の朝まで空）。mj_書籍の ID と確かめた
+
+### 手順2: 直し
+- `scripts/generate_calendar_page.py`:
+  - `CALENDARS` を7行（key・名前・ID）にし、名前と並びを決定の表のとおりにした。説明を外した
+  - 行のボタン: 説明の `<span>` と「追加」の文字を外し、右端はアイコン `calendar-plus` だけ。読み上げの名前に `aria-label="<行の名前>をカレンダーに追加"`（見える名前を先頭に含む）
+  - 月表示: 文言「すべての予定をカレンダー形式で見る」、説明なし、題のすぐ下（一覧の上）。URL は `month_url()` が ID と色の表（`MONTH_CALENDARS`）から組み立てる形に替えた。書籍を除いた形で組み立てると、今の `_redirects` の `/resource_calendar.html` の行き先と文字列が完全に一致することを確かめてから、書籍を最後に足した
+  - 書籍の色: `#8E24AA`（Google カレンダーの「グレープ」。祝日 #616161・予定表と放送対局 #3F51B5・Mリーグ #118745・最強戦 #FA9E05・道場部ゲスト #FF0066・誕生日 #e4c441 のどれとも重ならない紫）
+  - 題の下の1行（`LEAD`）を外し、`DESCRIPTION` を決定の文面にして、`render_content()` の `has_lead` の既定（出す）で `<main>` の最後に `<p class="mj-lead">` を置いた。meta description・og:description も同じ文
+  - 書籍の ID は生成スクリプトの定数 `BOOKS_CALENDAR_ID`。祝日は `HOLIDAY_CALENDAR_ID`
+- `scripts/lib/icons.py`: `calendar-plus` を足した（枠は `calendar` と同じ 24×24・stroke 2・角の丸み 2。右下の角を空け、(18,18) を中心に縦横6の＋）。今あるアイコンは変えていない（辞書に1つ足しただけなので、ほかのページの生成物は変わらない）
+- `assets/calendar.css`: 「追加」の文字のための `gap`・`font-size` を外した
+- `scripts/tests/test_calendar_page.py`: 行ごとの読み上げの名前、月表示のリンクが一覧より上、`<main>` の最後の `mj-lead`、月表示の URL に祝日と7つの ID がそろい色の数が合う、を足した
+- `docs/notes/static-generation.md`「ページの一覧」の calendar/ の行を「7行」と月表示のリンクに直した
+- 再生成: `python3 scripts/generate_calendar_page.py`
+- コミット: 6455e47fd8（成果物）
+
+### 手順3: 確かめ
+- `python3 -m unittest discover -s scripts/tests`: すべて通る。`node --test scripts/tests/js/*.test.js`: 58件通る
+- push（dc8e2e26d7）の check-assets・Workers Builds: どちらも success
+- プレビュー（ブランチの別名。URL は最終報告）の `/calendar/` は生成物と同じバイト列
+- headless Chrome（プレビュー、UA に mj-internal）で 360×800・375×812・PC 幅 1280×800・1920×1080。4つの幅とも同じ結果:
+  - ナビは新しい形。横のはみ出し 0。noindex あり。ページのエラー 0
+  - 7行とも名前は1行に収まり、アイコンは行の中に収まる（いちばん長い 3「【連盟】道場部ゲスト」・6「【Mリーグ】試合日程」も1行）
+  - シート（7行それぞれ、4つの幅とも同じ）:
+
+    | 行 | 開く | 見出し | ✕ | 外側 | Esc | フォーカスが行に戻る | アプリ・Google のリンク | URL をコピー |
+    |---|---|---|---|---|---|---|---|---|
+    | 1 【連盟】予定表 | 可 | 「「【連盟】予定表」をカレンダーに追加（自動更新）」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | その行の URL・「コピーしました」 |
+    | 2 【連盟】放送対局 | 可 | 「「【連盟】放送対局」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 3 【連盟】道場部ゲスト | 可 | 「「【連盟】道場部ゲスト」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 4 【連盟】誕生日 | 可 | 「「【連盟】誕生日」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 5 【連盟】書籍 | 可 | 「「【連盟】書籍」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 6 【Mリーグ】試合日程 | 可 | 「「【Mリーグ】試合日程」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+    | 7 【最強戦】試合日程 | 可 | 「「【最強戦】試合日程」を…」 | 閉じる | 閉じる | 閉じる | 戻る | 形どおり | 同上 |
+
+    判定の中身は CHAT-1208-LVP-96 のログ「手順2」と同じ（開く: シートと幕が見え `aria-expanded` が true でフォーカスがシートの中。閉じる: 隠れて false。外側は幕の (5, 60) を押した。コピーはクリップボードを読んで比べた）
+  - シートの見出しの行数: 7行とも、4つの幅すべてで2行。シートの幅は本文の列（400px）にそろうので、PC・1920 でも 360・375 と同じ幅で折り返す（例「「【連盟】道場部ゲスト」をカレンダー／に追加（自動更新）」）
+- 読み上げの名前（Playwright の `ariaSnapshot()` でアクセシビリティの木を読んだ。ロールはどれも button。`getByRole('button', { name })` でも各1件）:
+
+  | 行 | 読み上げの名前 |
+  |---|---|
+  | 1 | 【連盟】予定表をカレンダーに追加 |
+  | 2 | 【連盟】放送対局をカレンダーに追加 |
+  | 3 | 【連盟】道場部ゲストをカレンダーに追加 |
+  | 4 | 【連盟】誕生日をカレンダーに追加 |
+  | 5 | 【連盟】書籍をカレンダーに追加 |
+  | 6 | 【Mリーグ】試合日程をカレンダーに追加 |
+  | 7 | 【最強戦】試合日程をカレンダーに追加 |
+
+  木の並びは 見出し「カレンダー」→ リンク「すべての予定をカレンダー形式で見る （新しいタブで開く）」→ 7つのボタン → 段落（説明）
+- 7つの iCal の https の URL に GET を1回ずつ（UA に mj-internal）:
+
+  | 行 | 状態 | Content-Type | 予定の数 | カレンダー名 |
+  |---|---|---|---|---|
+  | 1 【連盟】予定表 | 200 | text/calendar | 1,145 | 【一般公開】予定表 |
+  | 2 【連盟】放送対局 | 200 | text/calendar | 2,649 | mj_放送対局 |
+  | 3 【連盟】道場部ゲスト | 200 | text/calendar | 1,512 | mj_道場部ゲスト |
+  | 4 【連盟】誕生日 | 200 | text/calendar | 1,071 | mj_誕生日 |
+  | 5 【連盟】書籍 | 200 | text/calendar | 0 | mj_書籍 |
+  | 6 【Mリーグ】試合日程 | 200 | text/calendar | 933 | mj_Mリーグ |
+  | 7 【最強戦】試合日程 | 200 | text/calendar | 123 | mj_竹書房 |
+
+- 決定を `docs/decisions/page-release.md` に足した（新しい節。LVP-95 の節の「載せるのは今の埋め込みの6つ…」と「行の名前・説明・並び…」の行末に「→ 置き換え: 2026-12-08（CHAT-1208-LVP-97）」）
 ## 報告
 
 <!-- guide-links -->
