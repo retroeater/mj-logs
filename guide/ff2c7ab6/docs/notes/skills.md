@@ -153,9 +153,10 @@ hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「T
 パスで絞る rule（#301）。frontmatter の `paths:` に当たるファイルを Claude が Read・Write・Edit したときに、本文がコンテキストに入る（公式の code.claude.com/docs/en/memory。公式の記述では Bash の `cat`・`head` で1ファイルを読んだときも）。
 `paths:` の無い rule は起動時に読み込まれる（mj では置かない）。mj-logs には `guide/<SHA>/.claude/rules/` へ写る（`scripts/sync_guides.py`）。
 
-- 確かめたこと（Claude Code 2.1.339、クラウドセッション、2026-12-08）: セッションの途中に置いた `workflows.md` が、当たるファイルの Read の直後に読み込まれた（中身を見ずに書いた確かめの語が一致）
-- 同じセッションで後から足した `guide-docs.md` は、当たるファイル（CLAUDE.md・docs/instruction-template.md）を Read しても現れなかった。一度読み込まれた `workflows.md` も、書き換えた後にワークフローのファイルを Read して再び現れなかった
-- 未確認: 起動時から置いてある rule の動き・Bash の `cat` での読み込み・圧縮の後の読み込み直し
+- 確かめたこと（Claude Code 2.1.339、クラウドセッション、2026-12-08）: 起動時から置いてある rule は、当たるファイルに初めて触れたときに読み込まれる（Read でも Bash の `head` でも）。一度読み込まれた rule は、同じセッションで別の当たるファイルに触れても再び現れない
+- サブエージェントは自分の文脈で、当たるファイルに触れたときに受け取る（親で読み込み済みでも届く）。起動時の CLAUDE.md の自動読み込みでは `guide-docs.md` は届かない。セッションの途中で置いた2本目が当たるファイルを Read しても現れなかったのは、途中で置いたときの動き
+- 未確認: 圧縮の後に読み込み直されるか。Edit・Write・Grep・Glob で触れたときに読み込まれるか。Bash で読み込まれたきっかけ（コマンドの文字列のパスか）
+- コード規約・サイトのファイルの規則は rule に移さない（毎回要る規則は CLAUDE.md に置く。決定は docs/decisions/operations.md）
 
 rule を足すときの決まり:
 

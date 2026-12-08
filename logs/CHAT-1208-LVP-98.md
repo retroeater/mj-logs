@@ -107,18 +107,41 @@
 ### マージの後の自動再生成の見積もり
 - `regenerate.py` の `pages_for_changes()` は、`scripts/lib/` の下のファイルが変わると全ページ（凍結を除く）を選ぶ。この差分は `scripts/lib/icons.py`（CHAT-1208-LVP-97 のアイコンの追加）を含むので、マージの push で regenerate-page.yml は30ページを選ぶ（ask_data ほか。指示文の前提の「`calendar/` だけ」より広い）
 - 共有の部品を変えたので、作業ブランチで regenerate-page.yml を手動実行した（target_page all・dry_run・compare_ref cloudflare。生成して、cloudflare のコードの生成物と違うファイルの名前と行数を出す。コミットしない）
+- 1回目の dry_run（run 47987815091）は compare_ref に `cloudflare` と書いたため、ランナーの checkout で参照が解けず比べの手順で落ちた（`fatal: invalid reference: cloudflare`。生成までは通った）。この run のジョブは手動実行の時点の先端 433ee740e9 に check-run「regenerate」の failure として付いている（この指示の変更によるものではない）
+- 2回目（run 47988558450、compare_ref に cloudflare 5eecf1f372 の SHA）: success。注釈は「compare: 差分なし」（このブランチのコードと cloudflare のコードで同じデータから全ページを生成し、違うファイルは0件。`scripts/lib/icons.py` の追加でほかのページは変わらない）
+- マージの push で regenerate-page.yml が動くページ（`--changed` の判定）: 30ページ（ask_data・ask_data_jwrc・ask_data_ouka・ask_data_saikyo・ask_data_schedule・ask_data_wrcr・calendar_page・exam・exam_episodes・houou_pages・jwrc_pages・live_pages・log_pages・mtsuku・mtsuku_episodes・ouka_pages・pro_pages・resource_dictionary・resource_efficiency・rh_results・rh_results_detail・ryoei_pages・saikyo_pages・study・study_episodes・title_pages・top_page・video_wayhome・wayhome_episodes・wrcr_pages）。コードによる差は無いので、変わるのは前回の再生成の後のシートの変更だけ（docs/notes/branch-operations.md「マージ後の自動再生成は、変えた箇所より広く出る」）
+
+### 手順2: 取り込みの後のやり直し
+- cloudflare が 5eecf1f372 へ進んでいたので、もう一度 merge で取り込んだ（a9aa372b0e。衝突なし。入ったのは docs/logs・docs/decisions と `scripts/tests/js/` の2ファイル〈IME のテストのコメント〉だけ）
+- `node --test scripts/tests/js/*.test.js`: 70件 pass
+- a9aa372b0e の check-run: 「check」（check-assets）success・「Workers Builds: mj」success
+- プレビュー（a9aa372b0e）の `/calendar/` は生成物と同じバイト列。headless Chrome の確かめを4つの幅でやり直し、上の2つの表と同じ結果（7行とも見出しは名前と同じで1行・開く・✕／外側／Esc で閉じる・フォーカスが戻る・コピーでその行の URL・横のはみ出し 0・アプリと Google のリンクの形）
+
+### マージの条件
+
+| 条件 | 結果 |
+|---|---|
+| unittest | 2826件 OK |
+| check-assets・Workers Builds の check-run | a9aa372b0e で両方 success（6ae41877da 以降の 433ee740e9・c4ab47a94e も success） |
+| 4つの幅で、7行の見出しが名前と同じで1行・はみ出し 0 | 通る（取り込みの前と後の2回） |
+| 7行のシートの開閉・フォーカス・コピー | 通る（取り込みの前と後の2回） |
+| 取り込みの後のやり直し | 同じ結果 |
+| `git diff --stat origin/cloudflare...HEAD` が「マージ:」の行の範囲 | 収まる（17ファイル: `.github/workflows/check-assets.yml`・`_redirects`・`assets/calendar.css`・`assets/calendar.js`・`calendar/index.html`・`docs/decisions/page-release.md`・`docs/logs/` の4本・`docs/notes/static-generation.md`・`navbar.js`・`scripts/generate_calendar_page.py`・`scripts/lib/icons.py`・`scripts/regenerate.py`・`scripts/tests/js/calendar.test.js`・`scripts/tests/test_calendar_page.py`。`navbar.js` は `/calendar/` の分岐の2行、`_redirects` は `/calendar` の2行、`check-assets.yml` は許可リストの2行だけ） |
+
+- `docs/notes/static-generation.md`「ページの一覧」の calendar/ の行は今の形（7行・一覧の上の月表示のリンク・noindex・メニュー未掲載）と合っている。前置きの文（未公開のサブディレクトリの列挙）は work/1205-top が同じ行を変えるので、calendar/ を足していない
+- レビュー（新しい文脈のサブエージェント、1回。対象 `git diff 437fa6133f 6ae41877da`）: important なし。nit 3件（docstring の「部品は pro/ と同じ（文言…）」が見出しについては古い → 直した〈c4ab47a94e〉／テストの期待値が `esc(name)` でなく生の名前〈今の名前に `& < > "` は無い。上の aria-label の検査と同じ書き方なので直さない〉／シートの読み上げの名前が行の名前だけになる〈決定どおり〉）。修正前のコードで新しい検査が落ちることもレビュー側で確かめた
 
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a244d01f）: https://github.com/retroeater/mj-logs/tree/main/guide/a244d01f
+ガイド文書（この版を写した時点の最新、mj ff2c7ab6）: https://github.com/retroeater/mj-logs/tree/main/guide/ff2c7ab6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
