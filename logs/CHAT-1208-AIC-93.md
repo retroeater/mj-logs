@@ -67,15 +67,49 @@ log/（飲食店のログ）の問いに、AI 検索（Worker `mj-ask`）が log
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手の確かめ
+
+- 「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- Chat-Ref の重複なし（`git log --all --grep CHAT-1208-AIC-93` が0件）。#726 は open
+- CHAT-1208-AIC-87 のログの状態の末尾に `/ 続き: CHAT-1208-AIC-93` を足した（ab6a420d03）
+- 未マージの work/ ブランチ: 対象のファイル（`workers/ask/`・`generate_log_pages.py`・`regenerate.py`・`test_log_pages.py`・ask-worker.md・log-page.md）を変えているのは `work/1205-top` の `scripts/regenerate.py` だけ。変えているのは `OUTPUT_OVERRIDES` の `top_page` の項目で、この指示が変える `log_pages` の項目とは別の行（止まらない）
+
+### 手順1: data-log.json を書く（9428a3c888）
+
+- `generate_log_pages.py` に `ask_data()`・`ASK_DATA_PATH`（`workers/ask/data-log.json`）を足し、`main()` が書く。`check_page()` にも試しを足した。`regenerate.py` の `log_pages` の出力を `log/ workers/ask/data-log.json` にした（pro_pages が `workers/ask/data-profile.json` を同じ形で返している）
+- 列: 店 = [鍵, 店名, 駅（表示）, 突き合わせ用の駅, 別名, 投稿]、投稿 = [人の番号, 日付, メニュー]。`search_data()` と同じ値（X の URL・画像・座標・ジャンル・都道府県は持たない）。`asof` は最も新しい投稿の日付（生成の日付にすると毎朝 data-log.json が変わり mj-ask が作り直るため）
+- 初版はシートを読まず、今の `log/search.json` から同じ列で作った（268,255 バイト、gzip 95,566 バイト。`asof` 2026-12-07）。次の log/ の再生成で生成スクリプトの出力に置き換わる（値は同じ見込み）
+- テスト: `test_log_pages.py` の `AskDataTest`（列が `search_data()` と一致・`asof` が最も新しい日付・空のとき ""）。62件 OK
+
+### 手順2: Worker（afdcbf1e7d）
+
+- 5大会の `planSchema()` は変えずに済んだ（止まる条件に当たらない）。`ask()` で `contest: "all"` かつ `context: "log"` かつ `deps.log` があるときだけ `context = LOG` にし、回数の検査の後で `logAsk()` へ。ほかの要求は前の分岐のまま
+- `workers/ask/src/log.mjs`: ログ用の1回目の指示（`logPlanSystem()`。投稿者2人と今日の日付を入れる）と schema（`LOG_PLAN_SCHEMA`。型 station・person・shop・menu・date・none、引数 station・person・shop・menu・year・month）、答え（`logAnswer()`）。正規化は query.mjs の `normalize()`（assets/log.js の normalize と同じ）
+- `logAsk()`（ask.mjs）: 1回目だけ呼び（`callClaude` の label は plan）、答えを `record()` で記録（型 `all:log:<型>`、none は `all:log:`、引数 `{"log": {…}}`）。応答は `scheduleReply()` と同じ形（`contests`・`players` は空）。失敗は 503 と「失敗: 」の記録（5大会と同じ）
+- index.mjs で `data-log.json` を読み `deps.log` に足した
+- 暫定の形（判断が必要なこと）:
+  - 店名が2店以上に当たるとき: 「「X」に当たる店はN軒あります。」と、店ごとに「店名（駅） N件（最新 日付）」を投稿の多い順に10軒まで。出典は店名がみな同じなら `?store=<店名>`（log/ で同じ名前の店がすべて出る）、名前の一部で違う名前の店に当たれば `?tag=<語>`
+  - 月の問い: 件数と店は月で数え、出典は年のログ（`?year=YYYY`）。注に「リンク先のログはYYYY年のすべての投稿です（月では絞れません）。」
+- ほかに選んだ形: 駅の出典 `?station=` は log/ では近くの駅（800m）の店も出すので、注に「リンク先のログには、近くの駅の店も出ます。」。メニューの出典 `?tag=` は店名・駅にも当たるので同じく注を付けた
+- テスト `workers/ask/test/log.test.mjs`（15件）: 型ごとの答え・同じ店名・名前の一部で違う店・月・該当なし・none と引数の欠け・10軒の上限・context: "log" の要求（ログの1回目だけ・記録の型）・1回目が none・1回目の失敗・同梱のデータの形
+- 足す前のコードでも通るかの確かめ: `git archive HEAD workers/ask`（Worker の変更の前の 9428a3c888）を scratchpad に展開し、新しいテストと log.mjs だけを置いて流した。「ログのデータがあっても、5大会の要求はログの1回目を呼ばず、記録の型も今までどおり」「context が無い横断(5大会)もログの1回目を呼ばない」「contest: "log" と、ログのデータの無い Worker の context: "log" は今までどおり 400」の3件は pass 3 / fail 0。ログの要求の検査（「context: "log" の問いは…」）は fail 1（前のコードは 400）
+- テストの全件: `node --test 'workers/ask/test/*.test.mjs'` 307 pass / 0 fail、`node --test scripts/tests/js/*.test.js` 70 pass / 0 fail、`python3 -m unittest discover -s scripts/tests` 2846件 OK
+
+### 手順3: docs（304a18e0be）
+
+- docs/notes/ask-worker.md に「ログ（`context: "log"`、2026-12-08、#726 の段階A）」の節、docs/notes/log-page.md の「生成:」に data-log.json の1行
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dde145e9）: https://github.com/retroeater/mj-logs/tree/main/guide/dde145e9
+ガイド文書（この版を写した時点の最新、mj 1b895f94）: https://github.com/retroeater/mj-logs/tree/main/guide/1b895f94
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
