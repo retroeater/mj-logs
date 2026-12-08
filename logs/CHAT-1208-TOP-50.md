@@ -55,28 +55,87 @@ TOP-49 のプレビューへの平野さんの回答に合わせて、log/ の A
 
 ## 経過
 
+- 0章
+  - 「指示」欄の末尾は指示文の最後の行と一致した。同じ Chat-Ref のコミットは無かった。work/1208-top は未マージ（edce3774d6）。
+  - TOP-48 の状態は「判断待ち / 続き: CHAT-1208-TOP-49」、TOP-49 の状態は「判断待ち」だった。それぞれの末尾に ` / 続き: CHAT-1208-TOP-50` を足し、「判断が必要なこと」を回答済みに直した（同じコミット）。
+- 雛形の行に欠けは無かった。
+- #726・#101 は TOP-48 の着手中のまま（同じセッションの続き）。#707 は経緯の参照として扱った（チャット側の前提のとおり）。
+- 未マージの work/ ブランチ（1205-top・1208-top を除く）で `assets/nav.js`・`assets/top_ask.js` を変えているものは無かった。
+
+### 1. 足し方の直し
+
+- log.js の URL の扱い: `assets/log.js` は絞り込みを変えるたびに `writeParams()` の結果を `history.replaceState` で URL に書く（`writeUrl()`、350行目付近）。このため、`location.search` が今の画面の絞り込みになる。
+- 決めた扱い
+  - `suggestUrl(p, location.search)` は、今の条件を `URLSearchParams` で読み、`name` を `set` する。
+  - 投稿者が付いていないときは末尾に足す。別の投稿者が付いているときはその位置で置き換える（`name` は1つ）。同じ投稿者のときは同じ URL を読み直す。
+  - 検索欄の語（`tag`）・駅・年などはそのまま残る。
+  - URL に出ない現在地の絞り込みは残らない（`簡略化:` を残した）。
+  - log.js が読むのも `URLSearchParams` なので、エンコード（空白の `+` など）はそろう。
+- 検査（`test_log_suggestions_are_only_the_posters` に足した）: 次の4つ。修正前のコードでは1つ目が落ちた（条件が消えて `?name=` だけ）。
+  - 駅・年が残り、末尾に `name` が足される
+  - 別の投稿者の `name` が置き換わり、`tag` が残る
+  - 同じ投稿者のとき
+  - 条件が空のとき
+- 直し（b8fab32b77）、docs（ask-worker.md・design.md）、決定（42e45ab7be）。
+- 自己レビュー（1回目で要修正なし。2回目はしていない）
+
+| 指摘 | 区分 | 扱い |
+|---|---|---|
+| URL の条件と画面の絞り込みの一致、`set` の置き換え、エンコードの往復、旧 `?tag=tanilog` を読み替えた後に `name` が勝つこと、ほかのページへの影響、docs、規約 | 問題なし | — |
+| 現在地の絞り込み（URL に出ない）は、候補を選んで読み直すと消える | 提案 | `簡略化:` のコメントと ask-worker.md に1句足した（92ae1a276c。コメントと文書だけ） |
+| log/ の検索欄に打った語は少し遅れて URL に書かれるので、その間に候補を選ぶと直前の語が落ちる | 提案 | 入れていない（起こりにくい） |
+| log.js の `writeParams` → `suggestUrl` → `readParams` の往復の検査 | 提案 | 入れていない（レビュー側が node で往復を確かめ、期待どおりだった） |
+
+- 画面（ブランチ名の別名 URL、Playwright、UA mj-internal、390px と 1280px）。名前は書かない。
+  - `/log/?year=2025` で候補から投稿者を選ぶ: URL の条件は year と name になり、タグは投稿者と 2025 の両方が付いた
+  - 検索欄の語と別の投稿者が付いた状態で選ぶ: 語は残り、投稿者は選んだ人に置き換わった
+  - エラー 0
+
+### 2. マージの確かめ
+
+- 1回目の取り込み: origin/cloudflare e1ca691b65 を merge（2d5658c325、衝突なし）。
+  - 入ってきた変更: `docs/decisions/design-renewal.md`・`docs/decisions/operations.md`・`docs/logs/CHAT-1208-AIC-97.md`・`docs/logs/CHAT-1208-AIC-98.md`・`style.css`
+- (1) テスト: 取り込んだ後に `python3 -m unittest discover -s scripts/tests` で OK。
+- (2) `git diff --name-only origin/cloudflare...HEAD` は次の10件。TOP-48・49 の一覧に、この指示の分（TOP-50 のログ）を足したものだけ。
+  - `assets/nav.js`・`assets/top_ask.js`・`scripts/tests/test_top_page.py`
+  - `docs/decisions/top.md`・`docs/notes/ask-worker.md`・`docs/notes/design.md`
+  - `docs/logs/CHAT-1208-TOP-47.md`・`docs/logs/CHAT-1208-TOP-48.md`・`docs/logs/CHAT-1208-TOP-49.md`・`docs/logs/CHAT-1208-TOP-50.md`
+- (3) **満たさない。** `regenerate-page.yml`（dry_run・all・compare_ref=e1ca691b65、run 48063421966）は success だったが、「compare: 差分あり 1 件」と出た。
+  - 中身は `houou/results/` の1ファイル（選手の個人成績の JSON。ファイル名は日本語）が「片方にだけある」。
+  - この直しは houou/ の生成に触れていない（変えたのは JS とテストと docs だけ）。
+  - 同じコードどうしの比べ（compare_ref=2d5658c325〈この作業ブランチの HEAD〉、run 48064922224）でも、同じ1件が「差分あり 1 件」と出た。だから、この直しによる差ではない。
+  - 見立て（確かめていない）: ワークフローの比べは `git diff --name-only` の出力でファイルを探す。日本語のファイル名は git が引用符と8進のエスケープ（`"houou/results/\345…json"`）で出すため、どちらの作業ツリーにも無いことになり「片方にだけある」と書かれる。両方の生成でこのファイルが変わった（スプレッドシートの値が前回の生成の後に変わった）だけで、中身の差ではないと見られる。
+  - 条件 (3) が除いてよいとするのは楽天の書影の差だけなので、この1件は除けない。マージせずに止まった。
+- スプレッドシートを読み書きする実行は無かった（実行中は「候補の調べもの」〈regenerate は読み取り専用の鍵だけ〉と「公開対象の検査」）。
+
+| 回 | 取り込んだ範囲 | 変更ファイル | (3) |
+|---|---|---|---|
+| 1 | 〜e1ca691b65（2d5658c325） | docs/decisions 2・docs/logs 2・style.css | 実施。差分あり1件（houou/results/ の1ファイル。同じコードどうしでも出る）で満たさない |
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-50.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
-- 確認用URL: なし
-- マージ: 未
-- issue: #726・#101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: ブランチ名の別名 URL の /log/（URL はターミナルの最終報告だけに書く）
+- マージ: 未（条件 (3) を満たさないため止まった。(1)(2) は満たした）
+- issue: #726・#101（着手中のまま）
+- 判断が必要なこと:
+  - 条件 (3) の1件（`houou/results/` の1ファイルが「片方にだけある」）を除いてマージしてよいか。同じコードどうしの比べでも出るので、この直しによる差ではない。日本語のファイル名を比べる側が引用符付きで扱うためと見られる
+  - 上の見立てが正しければ、`regenerate-page.yml` の比べで日本語のファイル名を探せていない（`git diff --name-only` の引用符。`-z` か `core.quotePath=false` で直る見込み）。直すかどうか（ワークフローの変更なので、別の指示で）
+- 未確認の項目: 本番の確かめ（マージしていないため）。log/ の問いの答えと出典の表示（TOP-48 から）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e1ca691b）: https://github.com/retroeater/mj-logs/tree/main/guide/e1ca691b
+ガイド文書（この版を写した時点の最新、mj 8ca4a07b）: https://github.com/retroeater/mj-logs/tree/main/guide/8ca4a07b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
