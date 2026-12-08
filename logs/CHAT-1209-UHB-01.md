@@ -190,6 +190,12 @@ REST の `search/issues`（`repo:retroeater/mj is:issue <語>`、open・closed �
 - ガイド文と既存のコードの食い違い: A1（`gh` と GitHub MCP の記述）。docs のみで直せるが、この指示は「何も直さない」ので直していない（A1 として表に載せた）
 - 成果物を作ったスクリプト: なし（検索と読み取りのコマンドだけ。使い捨て）
 
+### cloudflare へ入れる
+
+- 差は `docs/decisions/operations.md`・`docs/logs/CHAT-1209-UHB-01.md` だけで check-assets は走らないので、`python3 -m unittest discover -s scripts/tests` を手元で流した: 2858件 OK
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1209-uhb:cloudflare`: `d4fc7f4345..f45e5859c1`
+- この最終ログは docs/logs だけの追いの push で cloudflare へ入れる
+
 ## 報告
 
 - 状態: 判断待ち
@@ -223,12 +229,12 @@ REST の `search/issues`（`repo:retroeater/mj is:issue <語>`、open・closed �
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9683a873）: https://github.com/retroeater/mj-logs/tree/main/guide/9683a873
+ガイド文書（この版を写した時点の最新、mj cdf4ecd9）: https://github.com/retroeater/mj-logs/tree/main/guide/cdf4ecd9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9683a873/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cdf4ecd9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cdf4ecd9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cdf4ecd9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cdf4ecd9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cdf4ecd9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cdf4ecd9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d4fc7f43.md
