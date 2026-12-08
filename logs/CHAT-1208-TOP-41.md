@@ -69,6 +69,33 @@ CHAT-1208-TOP-40 のログの `## 報告` の「判断が必要なこと」を�
 
 ## 経過
 
+### 着手（2026-12-08）
+
+- 重複: `CHAT-1208-TOP-41` のコミット・ログは無し。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無し
+- ブランチ: `origin/work/1208-top` は cloudflare にマージ済み。ローカルの work/1208-top は origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare` で進めた（3a50530f58）
+- 0. 「指示」欄の末尾は指示文の最後の行と一致。CHAT-1208-TOP-40 のログの「判断が必要なこと」を回答の文に直した（状態は完了のまま、別コミット）
+- #101: 他セッションの着手中コメントは無し（最後は TOP-40 の完了）。着手中コメントを書いた
+
+### 前提の確かめ（手順1）
+
+- 「書籍」シート: pro/ の書籍の面は `sheets.fetch_records(other_book.SPREADSHEET_ID, books_pages.SHEET_NAME, BOOK_COLUMNS)`。`generate_books_pages.SHEET_NAME = "書籍"`、ブックは `lib/other_book.py` の R_その他。前提どおり。
+  列は `BOOK_COLUMNS`（ISBN13・タイトル・登録名・発売日・表示）。表示の可否は `other_book.book_shown()`（「表示」が N の行を外す）、著者は「登録名」を「、」で分け、在籍者の今の登録名か「別名」で直した名前で当てる（`current_name()`）。
+  表紙と行き先は `data/rakuten_books.json`（楽天の商品ページ、新しいタブ。無ければリンクなし。保存期限の日からは使わない、`load_covers()`）。外部ドメインは pro/ と同じ（増えない）
+- pro/plans.json の道場部: `{"plans": [{slug, name, date, kind: "道場部", role: "", title: "本部道場 ゲスト", href}]}`。今の生成物で道場部 16件（放送 135・最強戦 7）。日付だけで時刻は無い。前提どおり
+- 今日は何の日？の日付の元（このコンテナではシートを読めないので、今の生成物から数えた。書籍は pro/ の個別ページの書籍の面〈在籍者が著者の本〉なので、シートの全行より少ない下限）:
+
+| 元 | 日付の件数 | 異なる月日 | うち 2025年以前 | その異なる月日 |
+|---|---|---|---|---|
+| タイトル戦の決勝（title/ の期ページの日付〈年月日まであるもの〉） | 244（期ページ 366 のうち） | 147 | 223 | 140 |
+| 書籍の発売日（pro/ の書籍の面の本、書名と日で数えた） | 108 | 82 | 98 | 77 |
+| 帰り道の公開日 | 46 | 38 | 26 | 22 |
+| Mつくの公開日 | 61 | 56 | 61 | 56 |
+| プロテストの公開日 | 12 | 11 | 10 | 9 |
+| 合わせて（2025年以前、過去の今日に出せる日） | — | — | — | 225日（1日の最大 9件） |
+
+  1年の半分（183日）を超えるので止まらない。1日に1件の日が117日、2件 57日、3件 30日、4件以上 21日
+- 未マージの work/ ブランチで `scripts/generate_top_page.py`・`assets/top.js`・`assets/top.css`・`scripts/tests/test_top_page.py` を変えているもの: `origin/work/1205-top`（generate_top_page.py・test_top_page.py。公開のブランチなので除外）だけ。止まる条件に当たらない
+
 ## 報告
 
 - 状態: 作業中
@@ -93,4 +120,4 @@ CHAT-1208-TOP-40 のログの `## 報告` の「判断が必要なこと」を�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3a50530f.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md

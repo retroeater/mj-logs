@@ -166,28 +166,187 @@ CHAT-1208-GDV-05 で、クラウドセッションでもパスで絞る rule（`
 - rules の合計の上限: 1段目の実測 3,692。2段目の見込み（code 約1.6KB・site-files 約0.9KB、チャット側の見積もり）を足すと約6.2KB → 警告域 8,192 の下に約2KB の余裕。案の値（警告域 8,192・上限 10,240）で合う
 - 自分の誤り: コマンドの末尾に `git stash`・`git stash list` を誤って混ぜ、2回 mj-git-guard に止められた（理由の文「git stash は使わない（CLAUDE.md 禁止事項）」）。どちらもコマンド全体が実行されず、作業ツリーは変わっていない（直後の `git diff --stat` で確かめた）
 
+
+### 差分のレビュー（docs/notes/self-review.md、2回）
+
+| 回 | 指摘 | 扱い |
+| --- | --- | --- |
+| 1 | 直すべき: 「マージ前に作業ブランチで手動実行して確かめる。実行できなければ報告して判断を仰ぐ」はマージだけを行うセッション（ワークフローのファイルを開かない）でも要るのに rule へ移していた | 直した（83176f1de5）。CLAUDE.md「ブランチ運用」に元の文を残し、括弧で rule を指す。rule からその項を消した |
+| 1 | 直すべき: 「記述を更新するときは古い記述を消して置き換える…同じ内容を2箇所に書かず」は docs/notes を直すときにも効いていたのに、4文書だけを paths にする rule へ移していた | 直した（83176f1de5）。CLAUDE.md の元の位置に戻し、guide-docs.md から消した |
+| 1 | 参考: skills.md の「Bash の `cat`・`head` でも」が事実の書き方で、「未確認」と食い違う | 直した（「公式の記述では」にした） |
+| 1 | 参考: 下位のディレクトリの rule は合計にも写しにも入らない | 直した（skills.md に「直下に置く」を1行） |
+| 1 | 参考: check-assets.yml の段の冒頭のコメント「4つをファイルごとに見る」と合計の検査が食い違う | 直した（コメントを1行足した）が、2回目に係り先のずれを指摘され消した（下） |
+| 1 | 参考: workflows.md の中の「マージ前に手動実行」の重なり（元の CLAUDE.md と notes の重なり）・`git rm`／`git mv` では rule が読み込まれない（表の行は `test_workflows_table.py` が検知）・参照が2段になった箇所・`RULE` の文言の流用・chat-side から移した項の効き目 | 直していない（重なりは指摘1の直しで消えた。ほかは「判断が必要なこと」と経過に書いた） |
+| 2 | 直すべき: CLAUDE.md の参照の括弧が「新しく作るときは先に読む」だけで、元の「着手時に読む」より狭い（マージだけのセッションに 404・403 の細目が届かない） | 直した（0d9b996d93）。括弧を「細目は`.claude/rules/workflows.md`。着手時に読む。ワークフローのファイルを開くと読み込まれる」にした |
+| 2 | 直すべき: check-assets.yml の段の冒頭に足したコメントが、次の行の理由の文（#297）の係り先をずらし、run の中のコメントと重なる | 直した（0d9b996d93）。足したコメントを消した |
+| 2 | 参考: CLAUDE.md 78行目と workflows.md の2項目めの「マージ前に手動実行」の重なりは元からあり、rule の冒頭に意図を書いてある・「更新ルール」を指す参照は1段先で辿れる | 直していない |
+
+往復は2回まで（CLAUDE.md「判断・作業の原則」）なので、2回目の直しの後は再レビューしていない。2回目の直しの後に、テスト（2794件 OK）と check-assets.yml の手動実行（run 47961636059、0d9b996d93、success）を流した
+
+### 直しの後の対応表とサイズ（手順2の表を置き換える）
+
+| 移した文 | 移した先 | 元に残したもの |
+| --- | --- | --- |
+| CLAUDE.md「ブランチ運用」の `.github/workflows/` の項 | 移さない（要の文は CLAUDE.md に残し、「着手時に docs/notes/github-actions.md「…」を読み」を rule を指す括弧にした） | 元の文と「（細目は`.claude/rules/workflows.md`。着手時に読む。ワークフローのファイルを開くと読み込まれる）」 |
+| github-actions.md「ワークフローを変更したとき」の4項 | workflows.md。そのまま（「上の「ワークフローの一覧」」だけ「docs/notes/github-actions.md「ワークフローの一覧」」） | 見出しと参照の1行 |
+| 更新ルールの「handover.md に書くもの」「最終更新」「4文書の上限と警告域」「出典の Chat-Ref」の4項 | guide-docs.md。そのまま | 節の最後の参照の1行 |
+| 更新ルールの「ページの移行」「置き換え」「センサー化した規則」「issue・コメントからの参照」の4項 | 移さない | そのまま |
+
+| 文書 | 前（0880b75513） | 後（0d9b996d93） |
+| --- | --- | --- |
+| CLAUDE.md | 22,690 | 21,655 |
+| docs/handover.md | 22,360 | 22,478 |
+| docs/notes/chat-side-operations.md | 20,988 | 20,982 |
+| docs/instruction-template.md | 10,599 | 10,599 |
+| `.claude/rules/*.md` の合計 | 322 | 3,409（workflows.md 1,824・guide-docs.md 1,585） |
+
+check の手動実行（run 47961636059）と push の check（0d9b996d93）は success。注記はどちらも「鍵の形（AKIA）…docs/notes/leak.md」の1件だけ。Workers Builds: mj も success
+
+### 整理後の全文（0d9b996d93）
+
+CLAUDE.md「ブランチ運用」:
+
+````markdown
+## ブランチ運用
+
+複数セッションが並行編集するため、セッションごとに作業ブランチを分ける（#198）。場面ごとの手順はdocs/notes/branch-operations.md。
+**チャット側の指示文がこの節と食い違う（`cloudflare`上での直接作業など古い前提を含む）ときは、指示文には従わずこの節に従うこと**（#205）。
+
+- **`cloudflare`: 統合・デプロイ専用。セッションはここへ直接pushしない**（マージ＝本番反映）
+- **`work/<識別子>`: セッションの作業ブランチ。** 識別子は Chat-Ref から取る（`CHAT-0913-QMX-02`なら`work/0913-qmx`）。指示文に指定が無くても切る。
+  複数issueを1ブランチで扱ってよいが、作業に関係しない独立した変更（ルール追記・ドキュメントのみの修正等）は別ブランチに分ける
+- **Code はクラウドセッションで実行する。ブランチの用意・`gh` の代わり（GitHub MCP）などの手順はdocs/notes/cloud-sessions.md**
+- **成果物の`cloudflare`へのマージは、指示文に「マージ: 承認済み（チャットで）」があるときだけ行う。** 無ければ完了を報告し、判断待ちで止まる。
+  承認は処理中に求めない。ドキュメントのみの変更は承認の行が無くてもマージしてよい。承認済みでも、確認が1つでも通らない・止まる条件に当たった・
+  前提が崩れたときはマージせずに報告する（細目は docs/notes/branch-operations.md「マージするとき」）
+- **マージは`git push origin <作業ブランチ>:cloudflare`で行い、push直前に再fetchして`git merge-base --is-ancestor origin/cloudflare HEAD`を確かめる**（docs/notes/branch-operations.md「マージするとき」）
+- **`.github/workflows/`を追加・変更する作業では、マージ前に作業ブランチで手動実行して確かめる。実行できなければ報告して判断を仰ぐ**（細目は`.claude/rules/workflows.md`。着手時に読む。ワークフローのファイルを開くと読み込まれる）
+- 長期間マージされないブランチは、定期的に`cloudflare`を取り込んで乖離を小さく保つ
+- **`origin/cloudflare`の取り込みで衝突したら、docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」に従う**（そこに挙げた衝突のほかは止まる）
+- リモートのブランチは削除しない（消す push は mj-git-guard が止める。マージ済みの `work/*` は `cleanup-branches.yml` が消す。docs/notes/branch-operations.md「ブランチを削除するとき」）
+- **このブランチ運用ルールに反した作業（自他を問わない）は#176にコメントで記録する**（記録対象と書式は#176の「スコープ変更」節）
+````
+
+CLAUDE.md「CLAUDE.md / handover.md の更新ルール」:
+
+````markdown
+## CLAUDE.md / handover.md の更新ルール
+- ページの移行・追加・削除を行ったときは、同じコミットで docs/notes/static-generation.md「ページの一覧」の件数・ページ列挙と`llms.txt`を更新する。
+  **新しいページは未公開で入れ、`llms.txt`・navbar・サイトマップには公開の issue で載せる**（docs/new-page-checklist.md、#243）。
+  CLAUDE.md にはページを列挙しない。型が増えたときだけ「データの流れ」を直す（#136）
+- 記述を更新するときは古い記述を消して置き換える（追記型にしない）。同じ内容を2箇所に書かず、片方は参照にする
+- **テスト・hook・ワークフローで確かめるようにした規則は、同じコミットでガイド文から消し、参照だけ残す**（#492）
+- handover.md / CLAUDE.md をissueやコメントから参照するときは、行番号ではなく節・項目の見出しで書く
+- ガイド4文書（CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md）を直すときの規則（handover に書くもの・「最終更新」・上限・Chat-Ref）は`.claude/rules/guide-docs.md`（4文書のどれかを開くと読み込まれる）
+````
+
+`.claude/rules/workflows.md`:
+
+````markdown
+---
+paths:
+  - ".github/workflows/**"
+---
+
+# ワークフローを変更するとき
+
+元は docs/notes/github-actions.md「ワークフローを変更したとき」（マージ前に手動実行する決まりの要は CLAUDE.md「ブランチ運用」にも残す）。
+
+- **着手時に、同種の既存ファイルの履歴（`git log -- .github/workflows/<file>`）と関連する過去のログ・issueを見て、
+  GitHubの仕様で初回だけ手順が違う点が無いか確かめる**（CHAT-0918-HT-06）
+- **`.github/workflows/`配下を変更したら、マージ前に作業ブランチでワークフローを手動実行し結果を確認すること。**
+  `gh workflow run <ファイル名> --ref <作業ブランチ>`で起動し、`gh run list --workflow=<ファイル名>`で
+  runを特定して`gh run view <run-id> --log`を見る。省くと一度も実行されていないワークフローがマージされる。
+  セッションのトークンで起動が403になる場合は、平野さんにGitHub画面の「Run workflow」を依頼する。
+  **`workflow_dispatch`を持たないワークフローはマージ前に検証できないため、その旨を報告し判断を仰ぐこと**
+- 新規追加のワークフローは既定ブランチに無いため`gh workflow run --ref <作業ブランチ>`が404になり、マージ前に実行できない。
+  その場合は副作用の無い状態（dry-run 既定、schedule も dry-run で走る等）でマージし、`cloudflare`で手動実行して確認してから有効化する（CHAT-0918-HT-06/08）
+- ワークフローを足す・消す・名前を変えるときは、docs/notes/github-actions.md「ワークフローの一覧」の表の行も同じコミットで直す（`scripts/tests/test_workflows_table.py`）
+````
+
+`.claude/rules/guide-docs.md`:
+
+````markdown
+---
+paths:
+  - "CLAUDE.md"
+  - "docs/handover.md"
+  - "docs/notes/chat-side-operations.md"
+  - "docs/instruction-template.md"
+---
+
+# ガイド4文書を直すとき
+
+元は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
+
+- **docs/handover.md は「現状・ルール・次にやること」のみを書く。** 期日（日付）は書かない（カレンダー「ryoei.pro」が正。チャット側が作る）。 実装の詳細は issue のコメントか `docs/notes/<topic>.md` へ、handover には結論1〜2行と参照だけ
+- 「最終更新」は日付＋直近の変更3行以内。外した行は archive へ移さず消してよい
+- 4文書（CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md）の上限と警告域は `check-assets.yml` が検査する（値の正はそこ。**作業ブランチの上で測る**）。
+  警告域に近づいたら、足す前に `docs/notes/` へ移す。**警告が出たら、上限を上げずに4文書とも整理する**（同じ趣旨の記述をまとめ、
+  事例は `docs/notes/handover-archive-2026.md` へ、場面限定の手順は `docs/notes/` へ。退避先には上限を置かない、#421）。
+  上限は下げる方向にだけ動かし、上げるのは平野さんの判断。最終目標は CLAUDE.md 20KB・handover.md 24KB 前後（#292・#301 が進んだ時点で見直す、#492）
+- **CLAUDE.md・handover.md・chat-side-operations.md には出典としてのChat-Refを書かない**（ログは定期削除で消える。issue番号は書いてよい）
+````
+
+docs/notes/skills.md「rules（.claude/rules/）」:
+
+````markdown
+## rules（.claude/rules/）
+
+パスで絞る rule（#301）。frontmatter の `paths:` に当たるファイルを Claude が Read・Write・Edit したときに、本文がコンテキストに入る（公式の code.claude.com/docs/en/memory。公式の記述では Bash の `cat`・`head` で1ファイルを読んだときも）。
+`paths:` の無い rule は起動時に読み込まれる（mj では置かない）。mj-logs には `guide/<SHA>/.claude/rules/` へ写る（`scripts/sync_guides.py`）。
+
+- 確かめたこと（Claude Code 2.1.339、クラウドセッション、2026-12-08）: セッションの途中に置いた `workflows.md` が、当たるファイルの Read の直後に読み込まれた（中身を見ずに書いた確かめの語が一致）
+- 同じセッションで後から足した `guide-docs.md` は、当たるファイル（CLAUDE.md・docs/instruction-template.md）を Read しても現れなかった。一度読み込まれた `workflows.md` も、書き換えた後にワークフローのファイルを Read して再び現れなかった
+- 未確認: 起動時から置いてある rule の動き・Bash の `cat` での読み込み・圧縮の後の読み込み直し
+
+rule を足すときの決まり:
+
+- ファイルを開いてから直す場面の規則だけを移す（コマンドを打つ場面・新しいファイルを作る場面・issue やコメントを書く場面の規則は、rule が遅れて現れるか現れないので移さない）
+- 移した元の文書には見出しと rule への参照を残す（ほかの文書・スクリプトが見出しを名指ししている）
+- `.claude/rules/` の直下に置く（下位のディレクトリの rule は `check-assets.yml` の合計にも mj-logs への写しにも入らない）
+- 合計の上限は `check-assets.yml`「ガイド文書のサイズを確認」が検査する（値の正はそこ）
+
+| rule | paths | 移した元 |
+| --- | --- | --- |
+| `workflows.md` | `.github/workflows/**` | docs/notes/github-actions.md「ワークフローを変更したとき」（CLAUDE.md「ブランチ運用」の `.github/workflows/` の項は要を残し、細目を rule へ） |
+| `guide-docs.md` | `CLAUDE.md`・`docs/handover.md`・`docs/notes/chat-side-operations.md`・`docs/instruction-template.md` | CLAUDE.md「CLAUDE.md / handover.md の更新ルール」（ページの移行の項・置き換えの項・センサー化した規則の項・issue やコメントからの参照の項は CLAUDE.md に残す） |
+````
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1208-gdv-rules
 - ログ: https://github.com/retroeater/mj/blob/work/1208-gdv-rules/docs/logs/CHAT-1208-GDV-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-rules
 - 確認用URL: なし
-- マージ: 未
+- マージ: 未（指示どおり判断待ち。ログと決定も、未マージのコードが残るので cloudflare へは入れていない）
 - issue: #301
-- 判断が必要なこと: なし
-- 未確認の項目: なし
-- エラー: なし
+- 判断が必要なこと:
+  - マージするか（差分の全文は経過の「整理後の全文」）
+  - rules の合計の上限: 案（警告域 8,192・上限 10,240 バイト）のままでよいか。1段目の実測は 3,409。2段目の見込み（code 約1.6KB・site-files 約0.9KB）を足しても約5.9KB で、警告域の下に約2.3KB の余裕がある
+  - 移さなかった箇所（指示は CLAUDE.md の2か所の「全部」を移す指定だったが、指示の前提の「ファイルを開いてから直す場面の規則だけ移す」を優先した。指示文の記述同士の食い違い）:
+    - CLAUDE.md「ブランチ運用」の `.github/workflows/` の項の要（マージ前の手動実行）。マージだけを行うセッションでも要るため（1回目のレビューの指摘）
+    - 更新ルールの「置き換え」の項（docs/notes を直すときも要る）・「センサー化した規則」の項（テスト・hook を足す場面で要る）・「issue・コメントからの参照」の項（issue を書く場面で要る）
+  - chat-side-operations.md の純増を避けるため、スクリーンショットの項（「マージしてよい」にスクリーンショットが添付されているとき）を docs/notes/chat-routines.md「指示の種類ごとの確かめ」の「マージ・クローズの指示」の項へ移した。毎回読む文書から外れてよいか
+  - 次の確かめ: 新しいセッションで、起動時から置いてある rule が読み込まれるか。この指示の中では、同じセッションで後から足した guide-docs.md は当たるファイルを2回 Read しても現れず、一度読み込まれた workflows.md も書き換えた後に再び現れなかった。新しいセッションで確かめるには rule が作業ブランチか cloudflare に要る（作業ブランチのまま確かめるなら、新しいセッションで work/1208-gdv-rules を用意して当たるファイルを Read する）
+  - 範囲の外: #311（Claude Code の応答言語を settings.json の language で固定する、open）は GDV-06 で入れた `language` と同じ論点。閉じるか・GDV-06 の結果を書くかは触れていない
+- 未確認の項目:
+  - 起動時から置いてある rule が読み込まれるか
+  - Bash の `cat`・`head`、Write（新しいファイル）、`git rm`・`git mv` で読み込まれるか
+  - 圧縮の後に読み込み直されるか
+  - mj-logs に `guide/<SHA>/.claude/rules/` が実際に出るか（マージの後に確かめる。模擬では写った）
+- エラー: なし（自分のコマンドに `git stash` を混ぜ、mj-git-guard に2回止められた。どちらもコマンドは実行されていない）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3a50530f）: https://github.com/retroeater/mj-logs/tree/main/guide/3a50530f
+ガイド文書（この版を写した時点の最新、mj 3b157cd1）: https://github.com/retroeater/mj-logs/tree/main/guide/3b157cd1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fc74a414.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
