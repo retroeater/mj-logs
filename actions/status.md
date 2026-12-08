@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 16:01 JST
+- 書き出した時刻: 2026-12-08 16:08 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 16:06 | push | work/1208-top | in_progress | #2216（48007821071） |  |
 | 2026-12-08 15:56 | push | work/1208-top | success | #2215（48006395881） | 1分32秒 |
 | 2026-12-08 15:54 | push | work/1208-snb | success | #2214（48006053644） | 1分33秒 |
 | 2026-12-08 15:53 | push | work/1208-snb | success | #2213（48005948791） | 1分49秒 |
 | 2026-12-08 15:51 | push | work/1208-top | success | #2212（48005658381） | 1分43秒 |
-| 2026-12-08 15:49 | push | work/1208-snb | success | #2211（48005438317） | 1分46秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 16:07 | check_run | cloudflare | skipped | #2821（48007945994） | 0分08秒 |
 | 2026-12-08 15:57 | check_run | cloudflare | skipped | #2820（48006521415） | 0分01秒 |
 | 2026-12-08 15:57 | check_run | cloudflare | skipped | #2819（48006495090） | 0分01秒 |
 | 2026-12-08 15:53 | check_run | cloudflare | skipped | #2818（48006039387） | 0分01秒 |
 | 2026-12-08 15:52 | check_run | cloudflare | skipped | #2817（48005779312） | 0分01秒 |
-| 2026-12-08 15:50 | check_run | cloudflare | skipped | #2816（48005525783） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -228,7 +228,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 15:57 | workflow_dispatch | work/1208-top | in_progress | #1233（48006567758） |  |
+| 2026-12-08 15:57 | workflow_dispatch | work/1208-top | success | #1233（48006567758） | 7分46秒 |
 | 2026-12-08 15:56 | workflow_dispatch | work/1208-top | success | #1232（48006404610） | 0分51秒 |
 | 2026-12-08 15:56 | push | cloudflare | success | #1231（48006402882） | 3分41秒 |
 | 2026-12-08 15:48 | workflow_dispatch | work/1208-top | success | #1230（48005243289） | 7分10秒 |
