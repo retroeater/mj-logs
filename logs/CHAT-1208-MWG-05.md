@@ -116,6 +116,8 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(c) への回答。Modern Web 
 
 ### 手順3: 決定・マージ
 - docs/decisions/operations.md に「2026-12-08（CHAT-1208-MWG-05）」を足した
+- テスト `python3 -m unittest discover -s scripts/tests`: 2826件すべて通過。check-runs（check）: success
+- 再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1208-mwg:cloudflare` でマージした（0ce2acd7ed..e5a08fe33c）
 - 差分の範囲: `docs/notes/skills.md`（節1つ）、docs/decisions/operations.md、docs/logs（MWG-04・MWG-05）だけ。ガイド4文書・スクリプト・hook・ワークフロー・`.claude/` は変えていない
 
 ## 報告
@@ -125,7 +127,7 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(c) への回答。Modern Web 
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-MWG-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-mwg
 - 確認用URL: なし（ドキュメントだけで、ページは変わらない）
-- マージ: 未（このあと行う）
+- マージ: 済（0ce2acd7ed..e5a08fe33c）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: `retrieve` を版を固定した形（`@1.0.4`）では実行していない（指示は `search` 1回。同じパッケージの別の命令）
@@ -134,12 +136,12 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(c) への回答。Modern Web 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0ce2acd7）: https://github.com/retroeater/mj-logs/tree/main/guide/0ce2acd7
+ガイド文書（この版を写した時点の最新、mj 003dea97）: https://github.com/retroeater/mj-logs/tree/main/guide/003dea97
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

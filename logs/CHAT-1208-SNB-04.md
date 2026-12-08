@@ -74,6 +74,28 @@
 - 前提の確かめ: `run_update()` は `merge_ids()` → `check_inputs_kept()` → `write_checked()` の順で、前提どおり。`research_candidates.sns_key()` は「名前 SNS」。【2】の決まり（機械が書くのはシート・名前・名前かな・状態）は `sb.IDS_MACHINE` と docs/notes/sns-book.md のとおり
 - R_候補 を読めるか: update-sns-book の認証は `LIVE_SHEETS_SA_KEY`（live-channel-writer、ADC）で、docs/notes/research-candidates.md の表では R_候補 の編集者。作業ブランチの dry-run で実際に読めるかを確かめる
 
+### 実装（aa138134fa）
+
+| 箇所 | 中身 |
+|---|---|
+| `scripts/update_sns_book.py` `adopted_ids()` | R_候補 の「候補」タブの全行から、種別 G・状態「採用」の行を（名前, SNS）ごとに集める（対象キーを最後の空白で分ける。名前に空白がある人も読める）。ID の形が【2】と違う組・ID の違う「採用」が複数ある組は写さない。見出しが足りなければ止める |
+| `scripts/update_sns_book.py` `run_update()` | `merge_ids()` の後、`check_inputs_kept()` の前に、候補タブを読んで `fill_adopted()` で写す（【3】を作る前）。採用の行の数・組の数・写す数（SNS ごと）・写さない理由ごとの数と、表どうしの差（空欄から値・入力済みの変化）を出力する。名前は出さない |
+| `scripts/lib/sns_book.py` `fill_adopted()` | 【2】のその人のその SNS の列が空欄のときだけ写す。入力済み（同じ ID／別の値・「-」）・名前が無い・「一覧に無い」・列が無いは写さず理由ごとに数える |
+| `scripts/lib/sns_book.py` `check_inputs_kept()` | 引数 `filled`（写した（名前, 列））を足した。書く前に空欄だった `filled` のセルだけ値が増えてよく、ほかの増減・変化は今までどおり止める。新しい人の行に写し以外の入力があっても止める（前は見ていなかった） |
+| `scripts/lib/sns_book.py` `ID_FORMS`・`input_changes()` | 【2】の ID の形（X・note・YouTube）。`research_candidates.py` の G の3つの正規表現をここから取る（値は同じ）。`input_changes()` は書く前と書く予定の【2】の入力のセルの差を数える（写した数と別の方法で数える） |
+| 「採用」の値 | `update_sns_book.ADOPTED`。`work/1115-rsc-autowrite` が `candidates_book.py` の末尾に `STATE_ADOPTED` を足すので、同じ節を変えないため `candidates_book.py` には足さなかった |
+
+- 検査（`scripts/tests/test_sns_book.py`）: 採用・種別 G だけを読む／形と ID の違う重複を写さない／見出しが足りなければ止める／入力済み（「-」・別の値・同じ ID）・名前が無い・一覧に無い・列が無いを写さない／`check_inputs_kept()` が写し以外の増加・入力済みのセルの変化・入力の消失・新しい人の入力を止める／`run_update()` が dry-run で書かず、書くときは空欄にだけ写す。
+  直す前の版（`origin/cloudflare` の3ファイル）で回すと ERROR 6・FAIL 1、直した版で全件 OK
+- 文書: docs/notes/sns-book.md（【2】の決まりの例外と、毎日の更新の2）、docs/notes/research-candidates.md（G の照合の節）
+
+### 作業ブランチの dry-run（run 48004759349、success、mode update・dry_run）
+
+- R_候補 を読めた（live-channel-writer）
+- 出力: 採用した種別 G 5行・4組。写す予定 0件（X 0・note 0・YouTube 0）。写さない: 入力済み(同じ ID) 4件。表どうしの差: 空欄から値 0・入力済みの変化 0
+- 別に数えた数: SNB-03 の手順1で、採用の5行（4組）は平野さんが【2】に同じ ID を入れ済みと確かめた（X は実行サマリの人と ID、note・YouTube は状態ごとの数の差）。写す条件に合う（【2】が空欄の）組は 0件で、写す予定 0件と一致。表どうしの差も 0
+- 【2】【3】・R_候補 への書き込み: 無し（出力の最後が「dry-run のため書きません」。X API も呼ばない〈「呼ぶ予定」1件〉）
+
 ## 報告
 
 - 状態: 対応中
@@ -90,12 +112,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0ce2acd7）: https://github.com/retroeater/mj-logs/tree/main/guide/0ce2acd7
+ガイド文書（この版を写した時点の最新、mj 003dea97）: https://github.com/retroeater/mj-logs/tree/main/guide/003dea97
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/003dea97/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
