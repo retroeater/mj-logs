@@ -131,7 +131,46 @@
 - `docs/notes/static-generation.md`「ページの一覧」の calendar/ の行は今の形（7行・一覧の上の月表示のリンク・noindex・メニュー未掲載）と合っている。前置きの文（未公開のサブディレクトリの列挙）は work/1205-top が同じ行を変えるので、calendar/ を足していない
 - レビュー（新しい文脈のサブエージェント、1回。対象 `git diff 437fa6133f 6ae41877da`）: important なし。nit 3件（docstring の「部品は pro/ と同じ（文言…）」が見出しについては古い → 直した〈c4ab47a94e〉／テストの期待値が `esc(name)` でなく生の名前〈今の名前に `& < > "` は無い。上の aria-label の検査と同じ書き方なので直さない〉／シートの読み上げの名前が行の名前だけになる〈決定どおり〉）。修正前のコードで新しい検査が落ちることもレビュー側で確かめた
 
+### マージ
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。差に `docs/` の外を含む最後の push（a9aa372b0e）の check-run「check」は success
+- `git push origin work/1208-lvp:cloudflare`: `5eecf1f372..ff2c7ab648`
+- マージの push の check-run（ff2c7ab648）: Workers Builds（mj・mj-ask・mj-scheduler・mj-pros-redirect）すべて success
+- 自動再生成（regenerate-page.yml、run 47989641958）: success。30ページを生成し、コミット c0cc5f8c5c で変わったのは `top/index.html` の2行だけ（前回の再生成の後のシートの変更。`calendar/` は差分なし）
+
+### 本番の確かめ（04:51 UTC、UA に mj-internal）
+
+| 確かめ | 結果 |
+|---|---|
+| `https://ryoei.pro/calendar/` | 200。中身は生成物と同じバイト列（マージから約1分で反映） |
+| robots の noindex | あり |
+| 7行・月表示のリンク | 7行（`data-cal`）・「すべての予定をカレンダー形式で見る」あり。シートの見出しは行の名前 |
+| 本番の `navbar.js` のメニューの「カレンダー」 | `/resource_calendar.html`（`target="_blank"`）のまま |
+| `/resource_calendar.html` | 301 で Google カレンダーの月表示（埋め込み）へ（今までどおり） |
+| `/calendar` | 301 で `/calendar/` へ |
+
+### issue
+- #727: マージの SHA・本番の確かめ・残り（公開は #728、mj_書籍の予定の確かめ、文書のずれ2点）をコメントし、「状況: 待ち」を外して閉じた
+- #728: 本文の「このページで決めてあること」を直した（月表示のリンクは `month_url()` で祝日と7つを重ねる／行は7つで mj_書籍を足す項目は済み／残りの確かめ: mj_書籍の予定が同期の後に iCal と月表示に出るか）。末尾に Chat-Ref の行を足した。「状況: 待ち」のまま
+- `docs/notes/static-generation.md`「ページの一覧」の calendar/ の行は今の形と合っていたので直していない。前置きの文には calendar/ を足していない（work/1205-top が同じ行を変える）
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-lvp（CHAT-1208-LVP-95〜97 の続き。マージ済み）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-LVP-98.md
+- 比較URL: https://github.com/retroeater/mj/compare/5eecf1f372...ff2c7ab648
+- 確認用URL: 本番 https://ryoei.pro/calendar/（未公開・noindex・メニュー未掲載）。シートの見出しが行の名前だけ（例「【連盟】道場部ゲスト」）
+- マージ: 済み（`5eecf1f372..ff2c7ab648`）。マージの条件の表は `## 経過`「マージの条件」（すべて通った）。自動再生成は30ページを生成し、c0cc5f8c5c で変わったのは `top/index.html` だけ（シートの変更。`calendar/` は差分なし）
+- issue: #727（マージの SHA・本番の確かめ・残りをコメントし、「状況: 待ち」を外して閉じた）、#728（本文の「このページで決めてあること」を更新。行は7つで mj_書籍の項目は済み、残りの確かめを追記。「状況: 待ち」のまま）
+- 判断が必要なこと:
+  - 止まる条件の「未マージの work/ ブランチが同じ行・節を変えている」: work/1205-top が `docs/notes/static-generation.md`「ページの一覧」（同じ節の top/ の行と前置きの文）を変えている。calendar/ の行は別の行で、`git merge-tree` で work/1205-top の衝突はこのブランチの有無で変わらない（10ファイル、calendar/ の行は衝突の外）ことを確かめ、指示文の前提がこの重なりを書いていることから当たらないと読んでマージした。この読みでよいか
+  - 指示文の前提「再生成は `calendar/` だけで差分は出ない見込み」と実物の違い: `scripts/lib/icons.py` を含むので、マージの push の再生成は全30ページを選んだ（変わったのはシートの変更の `top/index.html` だけ）。マージの前に dry_run でコードによる差が無いことを確かめた
+  - 作業ブランチの先端 433ee740e9 に check-run「regenerate」の failure が付いている。dry_run の1回目で compare_ref に `cloudflare` と書いて参照が解けなかったもの（この指示の変更によるものではない。2回目は success）
+  - 文書のずれ（直していない。#727 にも書いた）: `docs/notes/redirects.md`「常設」の表（末尾スラッシュの 301 の列挙と「28行」）、`docs/notes/static-generation.md`「ページの一覧」の前置きの文に calendar/ が無い（work/1205-top のマージの後に足したい）
+- 未確認の項目:
+  - mj_書籍の予定が、同期の後に iCal と月表示に出るか（2026-12-08 の時点で 0件。#728 に書いた）
+  - 本番を実機で見た見え方（headless Chrome で確かめたのはプレビュー。本番は HTML が同じバイト列であることまで）
+- エラー: なし
 
 <!-- guide-links -->
 ---
