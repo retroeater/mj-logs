@@ -45,17 +45,44 @@ CHAT-1208-SNB-09（#724）の判断待ちへの回答。作業ブランチ（SNB
 
 ## 経過
 
+### 着手前の確認
+
+- 0章ゲート: 「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- Chat-Ref: CHAT-1208-SNB-10 のコミットは無い（重複なし）。SNB は続きの10本目
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: origin/work/1208-snb はリモートにあり未マージ、ローカルと同じ 5557f27b33（未マージの作業を続ける指示）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので origin/cloudflare（1542209924）を merge で取り込んだ（b1d8a0cb00、衝突なし。取り込んだのは 404.html・style.css・workers/ask・docs で、この作業のファイルと重ならない）
+- issue #724: open。他セッションの着手中なし。着手中のコメント: https://github.com/retroeater/mj/issues/724#issuecomment-7515577375 （ラベル「状況: 待ち」→「状況: 対応中」）
+- この指示ではコードを変えていない（作業ブランチのコードは SNB-08 の 98401ac566 のまま）
+
+### 手順1
+
+- CHAT-1208-SNB-07・08・09 のログの `## 報告` を、状態「完了」・判断が必要なこと「なし（回答: CHAT-1208-SNB-10）」に直した（30b39054ea。SNB-07 は SNB-08 で「完了」にしてあったので、回答の Chat-Ref だけが変わった）
+
+### 手順2: マージ
+
+- 取り込んだ後（b1d8a0cb00）に `python3 -m unittest discover -s scripts/tests`: 2857件 OK
+- 検査の結果: 取り込みを含む push（0c37e17586）の check-run `check` は success
+- 決定（docs/decisions/automation.md の SNB-10 の節）を、マージより前のコミット 30b39054ea に入れた
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1208-snb:cloudflare` を実行した（2026-12-08 20:34 JST）。範囲: `1542209924..30b39054ea`
+- 30b39054ea の check-run: `Workers Builds: mj` success・`Workers Builds: mj-ask` success・`regenerate` success（再生成のコミットは無い）。この指示はページを変えていない
+
+### 手順3
+
+- #724 に結果をコメントした（マージのコミット、次の 04:10 JST の更新で見込まれる「-」は X 368・note 0・YouTube 0〈SNB-09 の dry-run の数〉）: https://github.com/retroeater/mj/issues/724#issuecomment-7515690481 。ラベルを「状況: 待ち」に戻した
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-snb
 - ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-10.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
-- 確認用URL: なし
-- マージ: 未
-- issue: #724
+- 比較URL: https://github.com/retroeater/mj/compare/1542209924...30b39054ea
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済み（`1542209924..30b39054ea`、マージのコミット 30b39054ea、2026-12-08 20:34 JST。2026-12-09 04:10 JST の SNS ブックの更新より前）
+- issue: #724（結果 https://github.com/retroeater/mj/issues/724#issuecomment-7515690481 ）
+  - テスト: 2857件 OK（cloudflare を取り込んだ後）
+  - SNB-07・08・09 のログを「完了」・判断が必要なこと「なし（回答: CHAT-1208-SNB-10）」に直した
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: マージ後の最初の本番の処理。2026-12-09 04:10 JST の SNS ブックの更新で【2】に入る「-」の数（見込みは X 368・note 0・YouTube 0、当日の入力で変わりうる）と、04:00 JST の帰り道の毎朝の確かめ（連盟プロ以外しか出ていない回 0件の見込み）。check-run の成功は本番の処理の確認ではない
 - エラー: なし
 
 <!-- guide-links -->
