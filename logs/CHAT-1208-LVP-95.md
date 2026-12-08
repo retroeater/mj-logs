@@ -83,6 +83,39 @@ Chat-Ref: CHAT-1208-LVP-95
 
 ## 経過
 
+### 着手前の確認
+- 0: 「指示」欄の末尾は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順・作業ブランチの行がそろう（欠けなし）
+- 同じ Chat-Ref のコミット: なし。LVP は既存の系列（最初の指示ではない）。issue の指定なし
+- 差分の範囲: 冒頭の「マージ:」の行の「変わる範囲」に `scripts/`（生成スクリプト・`regenerate.py`・`scripts/tests/`）が無い。前提の「作りの案」は既存の生成の仕組みに乗せることを Code の選択として認めているので止まらず、生成を選んだときは範囲の外の変更として報告に書く
+- ブランチ: `work/1208-lvp` を `origin/cloudflare`（3b157cd17e）から作った
+
+### 手順1: 起票の前の確かめ
+- 同じ目的の issue（open・closed、「カレンダー」「resource_calendar」「calendar」）: なし。近いもの: #231「開催中・直近の大会日程を表示する」（目的が違う）。ラベル「対象: resource_calendar」の issue（#379・#390〜#393・#407・#426・#503）は、どれもカレンダーの中身（予定の取り込み・同期）で、ページの形ではない
+- 他セッションの着手中コメント: 対象の issue がまだ無いので該当なし
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）: 同じ目的のもの無し。変えるファイルの重なり:
+  - work/1205-top: `scripts/regenerate.py` の `OUTPUT_OVERRIDES` の `top_page` の行、`check-assets.yml` の `top)` の前のコメント、`docs/notes/static-generation.md`「ページの一覧」の前置きの段落・`pro/` の行・トップの行、`docs/handover.md` の最終更新・2章・関連文書の表の `top-page.md` の行
+  - work/1208-gdv-rules: `check-assets.yml` の文書の容量の検査の節、`docs/handover.md` の97行目付近
+  - → 新しい行はこれらと別の行に置く
+- 前提の今の形（`origin/cloudflare` 3b157cd17e で確かめた）:
+  - `navbar.js` 47行目: 「カレンダー」は `/resource_calendar.html`・`target="_blank"`（一致）
+  - `_redirects` 1242行目: `/resource_calendar.html` → Google カレンダーの埋め込みへ 301（一致）
+  - `src` は7つ。1 は祝日、2 は `yotei.CALENDAR_ID`、5 は `DOJO_CALENDAR_ID`、7 は `live_calendar.CALENDAR_ID` と一致（全体が一致）。3・4・6 はリポジトリに定数が無く、iCal の `X-WR-CALNAME` がそれぞれ mj_Mリーグ・mj_竹書房・mj_誕生日（前提と一致）
+  - サイト直下に `calendar/` は無く、`_redirects` に `/calendar` の行は無い（一致）
+  - 手本の関数（`ics_sheet()`・`ICS_APP`・`ICS_GOOGLE`・`ICS_COPY`・`close_button()`、`setupIcs()`・`sheetToggle()`・`copyText()`・`icsCopyStatus()`）はすべてある
+- 6つの iCal の https の URL（`.../public/basic.ics`）に GET を1回ずつ（UA に mj-internal）:
+
+  | 行 | 状態 | Content-Type | 予定の数（VEVENT） |
+  |---|---|---|---|
+  | 1 放送対局 | 200 | text/calendar | 2,649 |
+  | 2 連盟予定表 | 200 | text/calendar | 1,145 |
+  | 3 道場部ゲスト | 200 | text/calendar | 1,512 |
+  | 4 誕生日 | 200 | text/calendar | 1,071 |
+  | 5 Mリーグ | 200 | text/calendar | 933 |
+  | 6 最強戦 | 200 | text/calendar | 123 |
+
+- ラベル: 「分野: UI/UX」と、合うものとして「対象: resource_calendar」（説明「カレンダー（リソース、Googleカレンダーへのリダイレクト）」。このページが置き換える導線）を付ける
+
 ## 報告
 
 <!-- guide-links -->
