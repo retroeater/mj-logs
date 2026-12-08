@@ -58,6 +58,8 @@ CHAT-1208-EXV-02 の報告で、llms.txt に件数を書いた行が5つ残っ�
 - 手順1: 60行目を「…の動画の一覧。…」、64行目を「麻雀プロが訪れた飲食店をXポストに基づいて…」に直した（ほかの説明は変えていない）。コミット 9f5b0356a4
 - 手順2: 決定を docs/decisions/aio.md に足した（AI 検索・AIO の分野。seo-bing.md の観点でも llms.txt は「AIO」に入る）。#227 は open なので決定をコメントした（本文・状態・ラベルは変えていない）: https://github.com/retroeater/mj/issues/227#issuecomment-7510930738
 - テスト: `python3 -m unittest discover -s scripts/tests` → Ran 2842 tests、OK
+- check-assets（`check`）: 64a851727f で completed・success
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真、docs/ の外の差分は llms.txt の60・64行目の2ハンクだけを確かめ、`git push origin work/1208-exv:cloudflare` → `51978b9fa6..64a851727f`
 - 差分の自己レビュー: llms.txt は手書きの文書で docs/notes/self-review.md の対象に当たらないため行っていない
 
 ## 報告
@@ -67,7 +69,7 @@ CHAT-1208-EXV-02 の報告で、llms.txt に件数を書いた行が5つ残っ�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-EXV-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-exv
 - 確認用URL: なし（llms.txt の2行の文言だけ）
-- マージ: 済（下の経過の SHA）
+- マージ: 済（64a851727f）
 - issue: #227（決定をコメント）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -76,12 +78,12 @@ CHAT-1208-EXV-02 の報告で、llms.txt に件数を書いた行が5つ残っ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 51978b9f）: https://github.com/retroeater/mj-logs/tree/main/guide/51978b9f
+ガイド文書（この版を写した時点の最新、mj 43e68f96）: https://github.com/retroeater/mj-logs/tree/main/guide/43e68f96
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
