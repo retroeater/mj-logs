@@ -132,7 +132,7 @@
 
 ## 告知動画
 
-リニューアルの告知動画（2026-12-08 18:00 に X へ投稿の予定。型は docs/notes/page-announcement.md）。制作のスクリプトは `scripts/promo_video/pro/`、作り直しの手順・場面と秒・止まる条件は同じフォルダの `README.md`。
+リニューアルの告知動画（2026-12-08 18:00 に X へ予約投稿、https://x.com/retroeater/status/2130225893192749445 。投稿文は docs/notes/page-announcement.md「投稿文の型」の実例。型は docs/notes/page-announcement.md）。制作のスクリプトは `scripts/promo_video/pro/`、作り直しの手順・場面と秒・止まる条件は同じフォルダの `README.md`。
 
 - 本番の pro/ を iPhone 13 の幅で撮る。見本の選手は白鳥翔（予定・成績・獲得タイトル・放送対局・書籍の面がそろう）、比較の相手は鈴木大介
 - AI 検索は IP ごとに1日10問・全体で1日200問の枠があるので、試しの撮影は `DRY_AI=1` で送らない。送るのは本番の撮影の1〜2回

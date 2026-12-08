@@ -47,15 +47,65 @@ CHAT-1208-AIC-89 で作った、404 のページの共通ナビを新しい形�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: `## 指示` 欄の末尾は指示文の最後の行と一致した
+- 同じ Chat-Ref のコミット: なし。CHAT-1208-AIC-90 は前提のとおり欠番（このセッションでは、貼る時機を満たさず何もせずに止まったので、コミット・ログは無い）
+- 作業ブランチ: `origin/work/1208-aic-404` はあり未マージ、ローカルも同じ d6f56fd299。未マージの作業を続ける指示なので、そのまま使った
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある。「決定」の2行は平野さんの判断と読める
+- 告知の投稿: 前提のとおり、平野さんと PRP のチャットからの知らせを前提にした。後で取り込んだ origin/cloudflare に、PRP の後片付けの記録（3164b3a400「docs: record the pro/ announcement post and its text」）が入っていた
+- 続きの指示の本数: CHAT-1208-AIC-88 → AIC-89 → 本指示で3本目（止まる数ではない）
+
+### 手順1
+
+- CHAT-1208-AIC-89 のログの状態を「判断待ち / 続き: CHAT-1208-AIC-92」にした
+- `git merge --no-edit origin/cloudflare`（200コミット先行）→ fb9e743168。衝突なし。`work/1205-top` はまだ未マージで、design.md の「共通ナビ（新しい形）」の行の衝突は起きなかった。取り込みで `navbar.js` に `/calendar/` の分岐（20da73b738）が入ったが、`mj-404` の分岐は連鎖の先頭のまま
+- テスト: `python3 -m unittest discover -s scripts/tests` → 2844件 OK。`node --test scripts/tests/js/*.test.js` → 70件 pass・0 fail
+
+### 手順2
+
+- `git diff --name-only origin/cloudflare...HEAD`: `docs/decisions/design-renewal.md`・`docs/logs/CHAT-1208-AIC-88.md`・`docs/logs/CHAT-1208-AIC-89.md`・`docs/logs/CHAT-1208-AIC-92.md`・`docs/notes/design.md`・`navbar.js`・`scripts/tests/test_navbar.py`・`scripts/tests/test_new_site_column.py`（見込みのとおり）
+- check-assets の `check`: fb9e743168 で success（`Workers Builds: mj` も success）
+- cloudflare へ push する直前の再 fetch で `origin/cloudflare` が進んでいた（`merge-base --is-ancestor` が偽）。もう一度取り込んだ（docs だけの3コミット: 7bfcd198e7・3164b3a400・ed71d802d6、CHAT-1208-PRP-128）→ 08f7399be2。差分のファイルは上と同じ。08f7399be2 の `check` も success
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1208-aic-404:cloudflare` → `ed71d802d6..08f7399be2  work/1208-aic-404 -> cloudflare`
+
+### 手順3: 本番
+
+- 08f7399be2 の `Workers Builds: mj` は completed success
+- Playwright（UA に `mj-internal`、`?v=08f7399be2`）:
+
+| URL | 1回目 | 1分後 |
+|---|---|---|
+| `https://ryoei.pro/no-such-page-aic90` | 404・`navbar navbar-expand-lg navbar-dark bg-dark`・`#mj_nav_ask` なし（古い navbar.js が返った。`?v=` は HTML だけに付くので、navbar.js がキャッシュの版だったと見られる） | 404・`navbar navbar-expand-lg mj-nav-new mj-nav-band`・`#mj_nav_ask` あり |
+| `https://ryoei.pro/404.html` | 200・`navbar navbar-expand-lg mj-nav-new mj-nav-band`・`#mj_nav_ask` あり | 同じ |
+
+- 新しい形の帯（`#mj_nav_ask` があり、`navbar-dark bg-dark` でない）を2つとも確かめた
+- 決定（docs/decisions/design-renewal.md の「2026-12-08（CHAT-1208-AIC-92）」）は、CLAUDE.md「作業ログ」の「マージより前のコミットに入れる」に反し、マージの後の追いの push（docs/logs・docs/decisions だけ）で入れた（書き忘れ）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-aic-404
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-AIC-92.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-aic-404
+- 確認用URL: なし（本番で確かめた）
+- マージ: 済（08f7399be2）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed71d802）: https://github.com/retroeater/mj-logs/tree/main/guide/ed71d802
+ガイド文書（この版を写した時点の最新、mj dde145e9）: https://github.com/retroeater/mj-logs/tree/main/guide/dde145e9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dde145e9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
