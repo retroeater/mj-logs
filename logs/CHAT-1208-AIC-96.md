@@ -89,15 +89,49 @@ CHAT-1208-AIC-93 で入れた log/ の答えでは、年を言わない月の問
 
 2回目（fda69f8749 だけ。要修正なし。提案1件「月だけの問い」の読み違いの余地は小さい → 見送り）。2回目の後にコードは直していない
 
+### マージ（2b04723b0e）
+
+- マージの条件: (1) workers/ask 312 pass / 0 fail、scripts/tests OK (2) 手順2 の検査（年の境目を含む）がすべてあり通る (3) 差分は `workers/ask/`（src: ask.mjs・log.mjs、test: log.test.mjs）・docs/notes/ask-worker.md・docs/logs・docs/decisions/operations.md だけ (4) 自己レビュー2回とも要修正なし、2回目の後は直していない。check-assets の `check`（fda69f8749）success
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` 成功、`git push origin work/1208-aic-month:cloudflare`（1822913de2..2b04723b0e）。`Workers Builds: mj-ask` success（11:28:07Z）
+
+### 本番の確かめ（11:29Z ごろ〈日本時間 2026-12-08 20:29〉、`Origin: https://ryoei.pro`、UA `mj-internal aic-96-check`、7問）
+
+- 送る問いの誤り: 固定の5問のつもりで、AIC-94 で使った問いの先頭5問を写したため、固定の問いでない「白鳥翔について知りたい」を送り、固定の5問目「白鳥翔の第40期の成績は？」を送らなかった。この指示の割り当て（7問）を使い切ったので、追加では送っていない（未確認の項目）
+
+| 問い | 答え（要点） | 見立て |
+|---|---|---|
+| 白鳥翔について知りたい（固定の問いではない） | 鳳凰戦の最初の文は AIC-94 の形のまま（「第42期は鳳凰位として迎え…」）。プロフィール・ほかの大会の欄は伏せる | この指示の差分は5大会に触れていない |
+| 現在の鳳凰位は？ | 白鳥翔、「鳳凰位になった鳳凰戦は第42期です。」 | 前と同じ事実 |
+| 第1期から第10期の鳳凰位は？ | 6人を古い期の順に | 同じ |
+| 鳳凰位になった人は全部で何人？ | 23人、白鳥翔を先頭に10人、「ほか13人」 | 同じ |
+| 通算得点の上位15人は？ | 10人・「ほか5人」・全15人、出典「鳳凰戦 ランキング（通算）」 | 同じ |
+| 3月の投稿は？（log） | lead「「3月」を2026年3月として答えます」、「2026年3月の投稿は43件（39軒）です。」と10軒（神楽桟 3件、サンコーヒー 2件〈最新 3-29〉、ロマン邸 2件〈3-07〉…）と「ほか29軒。」、注「月では絞れません」、出典 `/log/?year=2026` | 日本時間の今日は 12月8日なので2026年3月で正しい。data-log.json の 2026-03 は 43件・39軒、上位の並びも一致 |
+| 12月の投稿は？（log。今月） | lead「「12月」を2026年12月として答えます」、「2026年12月の投稿は9件（9軒）です。」と9軒 | 今月なので今年で正しい。data-log.json の 2026-12 は 9件・9軒で一致 |
+
+- 外れなし。revert しない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-aic-month
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-AIC-96.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-aic-month
+- 確認用URL: なし（Worker の変更。本番に問いを送って確かめた。`## 経過`「本番の確かめ」）
+- マージ: 済（2b04723b0e）。`Workers Builds: mj-ask` success。年の無い月の2問は年・件数ともデータと一致、固定の問い4問は前と同じ事実
+- issue: #726 に直さなかった提案（「先月」で lead が言っていない月を引く）をコメントした（https://github.com/retroeater/mj/issues/726#issuecomment-7515406997 ）。#726 は open のまま
+- 判断が必要なこと: なし（仮置き2つは決定として記録した）
+- 未確認の項目: 固定の5問目「白鳥翔の第40期の成績は？」を本番に送っていない（送る問いを AIC-94 の並びから写し違え、代わりに「白鳥翔について知りたい」を送った。割り当ての7問を使い切った）。この指示の差分は5大会の流れ（期で絞った player を含む）に触れておらず、テストでは変わらないことを確かめている。本番で確かめるなら翌日に1問
+- エラー: 本番に送る問いの組み立ての誤り（上の未確認の項目）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 59e92999）: https://github.com/retroeater/mj-logs/tree/main/guide/59e92999
+ガイド文書（この版を写した時点の最新、mj 15422099）: https://github.com/retroeater/mj-logs/tree/main/guide/15422099
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
