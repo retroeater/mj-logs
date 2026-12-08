@@ -66,6 +66,67 @@ TOP-46 のプレビューへの平野さんの回答に合わせて道場部ゲ�
 
 ## 経過
 
+- 0章: 「指示」欄の末尾は指示文の最後の行と一致。TOP-46 のログの状態は「判断待ち」だったので、末尾に ` / 続き: CHAT-1208-TOP-47` を足し、「判断が必要なこと」を回答済みに直した（c513da0dda）。同じ Chat-Ref のコミットは無し
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- #101 に着手中をコメントした。ほかのセッションの着手中は無し
+- 未マージの work/ ブランチのうち、`generate_top_page.py`・`assets/top.js`・`assets/top.css` に触れているのは work/1205-top だけ（`generate_top_page.py` と `test_top_page.py`）。指示により対象外とした
+- 予定の先: pro/plans.json の道場部は 16 件、2026-12-08〜2026-12-29（今日から21日先まで）。平日だけで、金曜 12-11 の次回は月曜 12-14
+
+### 1. 道場部ゲストの直し
+
+- 検査を先に足した（`test_top_page.py`）: `test_today_and_next_under_their_labels`・`test_next_is_not_tomorrow`（12-29 の次回が 2027-01-05）・`test_nobody_today_then_next`・`test_no_next`・`test_rows_from_yesterday_to_the_last_plan_with_the_profile`・JS の `test_next_day_keys`
+- 修正前のコードでは5件が落ちた（FAIL 4・ERROR 1、106件中）。`test_no_next` は修正前でも通る。今日だけの日に表に出る「次回」が無いことと、昨日だけの日に面を隠すことは、修正前の形でも成り立つため
+- 実装（caed02dabe）
+  - `dojo_rows()` は、昨日（`window_dates()` の初日）から予定の先までを全部焼く（次回が明日とは限らないため）
+  - `dojo_panel()` は日ごとに「今日 · 」（`data-day-today`）と「次回 · 」の小見出しを焼き、`data-days="next"` にした
+  - `assets/top.js` に `nextDayKeys()` を足した。今日と、行のある日のうち今日より後で最初の日を返す。年をまたぐ
+  - 今日も次回もいない日は、今の形のまま面を隠す（下の「判断が必要なこと」）
+- 決定を docs/decisions/top.md に足し（74eea1a9b0）、docs/notes/top-page.md を直した
+- top_page を作業ブランチで再生成した（48014426144、8517a69756）
+- 自己レビュー
+
+| 回 | 指摘 | 区分 | 扱い |
+|---|---|---|---|
+| 1 | 年明けに焼いてある昨日（12-31）を来年の日として次回に選ぶ（`nextDayKeys('2027-01-01',['12-31'])` が `['01-01','12-31']`） | 要修正 | 直した（a2272248f0）。今日から半年より先の月日は去年として数える。検査を足し、修正前の top.js では `["01-01","12-31"]` を返して落ちることを確かめた |
+| 1 | 「焼く日付は半年に満たない」前提に `簡略化:` が無い | 提案 | 直した（a2272248f0） |
+| 1 | top/index.html が再生成されていない | 提案 | レビューの対象を切った後に、再生成済み（8517a69756） |
+| 1 | 読めない日付を飛ばす検査が無い | 提案 | 直した（`test_no_next` に「11月4日」の行） |
+| 1 | `test_no_next` の書き方が回りくどい | 提案 | 直した（hidden の小見出しを assertIn で直接見る） |
+| 1 | （生成スクリプト冒頭の説明「道場部ゲストは明日も」が古い。レビュー外で見つけた） | — | 直した（e136ef103b） |
+| 2 | 年またぎの両方向・半年の境界・閏年・読めない key | 問題なし | — |
+| 2 | `test_no_next` から「表に出る次回の小見出しが無い」という一般形の検査が消えた | 提案 | 入れていない（2回目の後のコードの変更はレビューを経ないため。マージを止めない） |
+| 2 | `{**self.plan(...), "kind": "道場部"}` の kind の上書きは要らない | 提案 | 同上 |
+| 2 | generate_top_page.py:397 の警告の語「道場部ゲストの行(1日前〜8日後)」が焼く範囲と食い違う（今回より前からある行） | 提案 | 同上 |
+
+- 2回目の後に残った要修正は無し
+- 画面（ローカル、7通り: 390px/1280px・明暗、日本時間の 12-08・12-09・12-12）は、エラー 0・横はみ出し無し
+  - 12-08: 「今日 · 12月8日（火）」と「次回 · 12月9日（水）」
+  - 12-09: 「今日 · 12月9日（水）」と「次回 · 12月10日（木）」
+  - 12-12（土・今日0人）: 「今日の道場部ゲストはいません」の下に「次回 · 12月14日（月）」
+  - 楽天のクレジットはページの一番下
+- 生成側で 2026-12-29（次回無し）を見ると今日だけ。12-30（今日も次回も無し）は面を隠す
+
+### 2. マージ
+
+- 1回目の取り込み: 8ae9567c65（origin/cloudflare e33ba9a53a を merge。衝突なし）
+- 入ってきた変更ファイルは docs/decisions 4件・docs/logs 6件・llms.txt。生成スクリプト・assets・style.css は無し
+- (1) 取り込んだ後のテストは `python3 -m unittest discover -s scripts/tests` で OK
+- (2) `git diff --name-only origin/cloudflare...HEAD` は次の13件。TOP-46 の一覧（ログの「cloudflare との差分」）に、この指示の分（TOP-47 のログ・決定）を足したものだけ
+  - `assets/top.css`・`assets/top.js`
+  - `docs/decisions/top.md`
+  - `docs/logs/CHAT-1208-TOP-45.md`・`docs/logs/CHAT-1208-TOP-46.md`・`docs/logs/CHAT-1208-TOP-47.md`
+  - `docs/notes/design.md`・`docs/notes/static-generation.md`・`docs/notes/top-page.md`
+  - `scripts/generate_top_page.py`・`scripts/tests/test_player_parts.py`・`scripts/tests/test_top_page.py`
+  - `top/index.html`
+- (3) `regenerate-page.yml`（dry_run・all・compare_ref=e33ba9a53a、run 48014905931）は success、「compare: 差分なし」
+  - 両方のコードで生成して中身の違う生成物は0件。cloudflare との生成物の差は、コミット済みの top/index.html だけ
+  - 楽天の書影の取り直しによる差も出ず、除いたファイルは無し
+  - スプレッドシートを読み書きする実行は無かった（実行中は「候補の調べもの」〈regenerate は読み取り専用の鍵だけ〉と「公開対象の検査」）
+
+| 回 | 取り込んだ範囲 | 変更ファイル | (3) |
+|---|---|---|---|
+| 1 | 〜e33ba9a53a | docs/decisions 4・docs/logs 6・llms.txt | 実施（差分なし） |
+
 ## 報告
 
 - 状態: 作業中
@@ -82,12 +143,12 @@ TOP-46 のプレビューへの平野さんの回答に合わせて道場部ゲ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8835cac0）: https://github.com/retroeater/mj-logs/tree/main/guide/8835cac0
+ガイド文書（この版を写した時点の最新、mj f8d82c5f）: https://github.com/retroeater/mj-logs/tree/main/guide/f8d82c5f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
