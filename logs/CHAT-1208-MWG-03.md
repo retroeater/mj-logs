@@ -176,6 +176,35 @@ Python で該当ファイルを読み、判定の3行（if・return・}）だけ
 - `python3 -m unittest discover -s scripts/tests`: OK
 - テストの名前は上の一覧の12件のまま（(a) の名前は「変換中の Enter(isComposing が真)では候補を選ばない」で、送る keyCode が 13 に変わった）
 
+### 検査とマージ
+
+- 作業ブランチへの push（126733cf80）の check-runs: `check` success・`Workers Builds: mj` success
+
+- 取り込み: 再 fetch で origin/cloudflare が 466db3ff49 に進んでいた（トップページの作り直しなど。`assets/` では top.css・top.js だけで、テストの対象の3つの JS は変わっていない）。`docs/decisions/operations.md` が末尾への追記どうしで衝突。cloudflare の版をそのまま取り、その末尾にこの指示の節を足して解いた（`git diff origin/cloudflare -- docs/decisions/operations.md` は追加の行だけ）。解いた後の末尾:
+
+  ```
+  ## 2026-12-08（CHAT-1208-MWG-03）
+  （この指示の4行。最後は「- 作業中の回答: なし」）
+  ```
+
+- 取り込みの後（936b2d2f0f）: `node --test` 89 件 pass・fail 0、`python3 -m unittest discover -s scripts/tests` OK
+
+（マージの結果を下に書く）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-mwg
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-MWG-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-mwg
+- 確認用URL: なし（テストだけの変更で、ページは変わらない）
+- マージ: （下で更新）
+- issue: なし
+- 判断が必要なこと:
+  - 2回目の自己レビューの指摘（直していない。どちらも動作に関わらない書き方）: (1) `scripts/tests/js/ime_enter.test.js` の「索引(…players の行…)」のコメントが `const INDEX` から離れ、間に足した定数の上にある（コメントを `const INDEX` の直前へ戻す） (2) `scripts/tests/js/fake_dom.js` の `簡略化:` のコメントが2行にまたがり、次の一手が `grep 簡略化:` の行に出ない（1行にまとめる）。docs/notes/self-review.md「収束」のとおり、2回目の後に直すとマージできなくなるので直さずにマージした。直すなら次の指示で（テストのファイルの2行の移動と1行の書き換え）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
