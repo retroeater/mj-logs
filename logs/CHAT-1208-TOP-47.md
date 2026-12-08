@@ -126,29 +126,43 @@ TOP-46 のプレビューへの平野さんの回答に合わせて道場部ゲ�
 | 回 | 取り込んだ範囲 | 変更ファイル | (3) |
 |---|---|---|---|
 | 1 | 〜e33ba9a53a | docs/decisions 4・docs/logs 6・llms.txt | 実施（差分なし） |
+| 2 | e33ba9a53a..3b219dac55（6e81002e31） | .github/workflows/check-assets.yml・docs/decisions/operations.md・docs/logs 2・docs/notes/chat-routines.md・docs/notes/chat-side-operations.md | 省いた（生成スクリプト・assets・style.css に触れない）。(1) OK・(2) 同じ13件 |
+
+### 3. 本番
+
+- `git push origin work/1208-top:cloudflare` で 3b219dac55..2dbd517e9f（push 直前に再 fetch し、ancestor を確かめた）
+- 本番 `https://ryoei.pro/top/?v=<未使用の値>`（UA mj-internal、08:06 UTC）で確かめたこと
+  - 2つ目の面の見出しが「道場部ゲスト」。1つ目は「お気に入りの予定」で、hidden で焼かれている
+  - 「次回 · 12月9日（水）」の小見出しが hidden でなく焼かれている
+  - 楽天のクレジット（`mj-pro-book-credit`）が `</main>` の直前にある
+  - `/assets/top.js` に `nextDayKeys` が入っている
+- 確かめたのは配信された HTML と JS まで。ブラウザでの本番の見え方は、ローカルの画面で確かめた
+- #101 にマージと確かめをコメントし、着手中を解除した
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1208-top
-- ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-47.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
-- 確認用URL: なし
-- マージ: 未
-- issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-TOP-47.md
+- 比較URL: https://github.com/retroeater/mj/compare/3b219dac55...2dbd517e9f
+- 確認用URL: https://ryoei.pro/top/
+- マージ: 済み（cloudflare 2dbd517e9f。条件 (1)〜(3) は満たした。取り込み直しは1回で、(3) は省いた。経過の表のとおり）
+- issue: #101（マージと本番の確かめをコメントし、着手中を解除。issue は開いたまま）
+- 判断が必要なこと:
+  - 今日も次回もいない日の扱い。指示文の前提は「今の形（『今日の道場部ゲストはいません』の1行）のまま」としていたが、今の形は面と見出しを隠すもので、1行は出ない。食い違ったので、実物の形（面を隠す）を残した。予定の範囲に道場部の予定が1件も無い日だけに起きる。1行を出すほうにするなら指示がほしい
+  - 自己レビュー2回目の提案3件は入れていない（経過の表）。①`test_no_next` に一般形の検査を戻す、②検査の kind の上書きを消す、③ generate_top_page.py の警告の語「1日前〜8日後」を直す。どれも動きには関わらない
+- 未確認の項目: ブラウザでの本番の見え方（配信された HTML と JS までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f8d82c5f）: https://github.com/retroeater/mj-logs/tree/main/guide/f8d82c5f
+ガイド文書（この版を写した時点の最新、mj 51978b9f）: https://github.com/retroeater/mj-logs/tree/main/guide/51978b9f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8d82c5f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
