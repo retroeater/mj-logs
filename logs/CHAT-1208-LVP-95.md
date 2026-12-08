@@ -1,7 +1,7 @@
 # CHAT-1208-LVP-95
 
 - 着手日時: 2026-12-08
-- 対象issue: （起票する）
+- 対象issue: #727（起票した）
 - ブランチ: work/1208-lvp
 - 着手時HEAD: 3b157cd17e
 
@@ -115,8 +115,60 @@ Chat-Ref: CHAT-1208-LVP-95
   | 6 最強戦 | 200 | text/calendar | 123 |
 
 - ラベル: 「分野: UI/UX」と、合うものとして「対象: resource_calendar」（説明「カレンダー（リソース、Googleカレンダーへのリダイレクト）」。このページが置き換える導線）を付ける
+- 「作る」issue を起票した: #727（ラベル「分野: UI/UX」「対象: resource_calendar」「状況: 対応中」）。着手中のコメントを書いた
+
+### 手順2: ページを作る（途中で止めた）
+- 作りは生成を選んだ: `scripts/generate_calendar_page.py` が `calendar/index.html` を書く。理由: 新サイトのサブディレクトリのページ（`pro/`・`log/`・`top/`・`r/` など）はすべて生成で、手書きのページは今のトップ（`index.html`）と `404.html` だけ。シートの文言・✕・行の部品・アイコン（`generate_pro_pages` の `ICS_APP`・`ICS_GOOGLE`・`ICS_GOOGLE_URL`・`ICS_COPY`・`close_button()`・`row_link()`、`lib/icons.line_icon()`）と、カレンダーの ID の定数（`live_calendar.CALENDAR_ID`・`yotei.CALENDAR_ID`・`DOJO_CALENDAR_ID`）を写さずに使える。定数の無い3つ（Mリーグ・最強戦・誕生日）と月表示の URL は生成スクリプトの定数に置いた（値は今の `_redirects` の行と同じ）
+- 範囲の外の変更: `scripts/generate_calendar_page.py`・`scripts/regenerate.py`（`OUTPUT_OVERRIDES` に `calendar_page`、`SHARED_GENERATORS` に `pro_pages`。どちらも work/1205-top の変えた `top_page` の行と別の行）・`scripts/tests/js/calendar.test.js`
+- `assets/calendar.js`: `assets/pro.js` の `sheetToggle()`・`setupIcs()`・`copyText()`・`icsCopyStatus()` と同じ動きを、行ごと（id は `cal_<key>_…`）に持つ。`assets/pro.js` は変えていない
+- `assets/calendar.css`: 行全体を「追加」のボタンにするための戻し（幅・字・揃え）と、右端の「追加」の並び。色・寸法は既存の変数と既存の値（0.875rem）だけ
+- `.github/workflows/check-assets.yml`: 許可リストに `calendar) return 0 ;;` を `log)` の下に足した（work/1205-top の `top)` の前のコメント、work/1208-gdv-rules の容量の検査の節と別の行）
+- 一覧の行の形: 行全体を「追加」のボタンにした（見た目は見本どおり、名前と説明が左、右端にカレンダーのアイコンつきの「追加」）。ほかの面の行（`.mj-houou-card`）が行全体で押せるのにそろえ、押せる広さを取るため。シートを閉じるとフォーカスはこの行のボタンに戻る
+- 検査: `node --test scripts/tests/js/calendar.test.js` 6件すべて通る（✕・幕・Esc で閉じてフォーカスが戻る、閉じているときの Esc、コピーの成功・失敗・安全でない文脈）。修正前の形でも通らないかを、`assets/calendar.js` をわざと壊して確かめた（フォーカスを戻さない → 1件落ちる、コピーの成否の分岐を逆にする → 3件落ちる、Esc を見ない → 1件落ちる）。JS の検査は全体で 58件通る
+- **止めた理由: `navbar.js` を変える必要が出た（止まる条件）**
+  - `python3 -m unittest discover -s scripts/tests` で `test_top_page.NavTest.test_pages_with_a_sheet_have_the_column` が `calendar` で落ちる（2,794件中1件）。この検査は「シートのあるページは列の幅（`--mj-page-w`）を持つ」ことを見ており、印は `navbar.js` がパスで付ける `mj-nav-race`（`NAV_RACE_PAGES`）か、最強戦・放送対局・タイトル戦の `<body>` の class のどちらか
+  - `navbar.js` はパス（`/log/`・`/top/`・`/pro/` など）で新しい形のナビを出し分けており、`/calendar/` には分岐が無い。headless Chrome（375px、ローカルの静的配信）で開くと、ナビは今の形の黒い帯（`navbar-dark bg-dark`）で、`<body>` に `mj-nav-race` が付かない。同じ条件で `/log/` は白地のナビ（`mj-nav-new mj-nav-band`）と `mj-nav-race` が付く
+  - 本文（題・説明の1行・6行の一覧・月表示のリンク）は新しい形の面で出て、横のはみ出しは 0
+  - 未公開のページにも分岐を足した前例がある（`/log/`〈公開は #640〉・`/top/`〈#101〉・`/r/`〈#656〉の分岐は未公開の間に入っている）。足すなら `/log/` と同じ1行（`newNavCurrent = 'リソース'`）で、メニューのリンクは変えない
+  - 最強戦などの `<body>` の class を借りると、地の色・ナビの項目の印がそのページの物になるので使わない。検査に例外を足すのは検査を弱めるので、しない
+- ここまでを作業ブランチに push した（6f2a4d89ef）。check-assets は「Python のテスト」の段だけが上の1件で失敗（2,794件中1件）。「公開対象の最上位を確認」の段は `calendar` を許可して成功。Workers Builds は成功
+- **止めた理由の2つ目: `_redirects` も変える必要がある**。プレビュー（ブランチの別名）で `/calendar/` は 404、`/calendar/index.html` は 200。配信は `html_handling: none` なので、ほかのサブディレクトリのページと同じく `_redirects` に `/calendar  /calendar/  301` と `/calendar/  /calendar/index.html  200` の2行が要る（`/log/`・`/top/` の行と同じ形。`/log/` は同じ別名で 200）。指示では `_redirects` を変えないので、足さずに止めた。プレビューは `/calendar/index.html` で見られる
+- 手順2の残り（4つの幅の画面の確かめ・シートの開閉とコピーの画面での確かめ）と手順3（`docs/notes/static-generation.md`・公開の issue・作る issue へのコメント）は、判断を待って止めた
+- 決定を `docs/decisions/page-release.md` に足した（分野の一覧の「新しいページ・メニューの公開」）
+
+### レビュー（新しい文脈のサブエージェント、1往復）
+- 対象: 6f2a4d89ef の差分（生成スクリプト・`calendar/index.html`・`assets/calendar.{js,css}`・JS の検査・`regenerate.py`・`check-assets.yml`）。観点: URL の符号化・id・エスケープ、月表示の URL が `_redirects` と同じか、pro.js との動きの違い、読み上げ、検査が分岐を通るか、コード規約
+- 結果と扱い:
+  - 重要「`_redirects` に `/calendar/` の行が無く 404」→ 上の止めた理由の2つ目と同じ。止まる条件のため足さない
+  - 重要「`docs/notes/static-generation.md`「ページの一覧」が未更新」→ 手順3。判断の後の指示で、公開の issue の番号とともに書く
+  - nit「JS が読めないと『追加』が死んだボタン」「pro.js の写しが追随しない」→ `簡略化:` のコメントを残した（71635b5c1b）
+  - nit「URL の組み立てに Python の検査が無い」→ `scripts/tests/test_calendar_page.py` を足した（3件。符号化を外すと落ちることを確かめた）
+  - nit「Tab の循環・状態の文を一度空にする処理・複数行の id の取り違えは JS の検査が通らない」→ id の組は Python の検査で6行とも見る。Tab と空にする処理は pro.js と同じ写しなので足していない
+  - 問題なし: 月表示の URL は `_redirects` の行き先と完全に一致、6つの ID が src と一致、id は行ごとに一意、noindex あり、リンク元なし、`assets/pro.js`・`scripts/generate_pro_pages.py` は不変
+- 検証の証跡: `node --test scripts/tests/js/*.test.js` 58件 pass、`python3 -m unittest discover -s scripts/tests` は既知の1件（`test_pages_with_a_sheet_have_the_column`）だけ失敗、`python3 scripts/generate_calendar_page.py` は「変わりません」
 
 ## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-lvp
+- ログ: https://github.com/retroeater/mj/blob/work/1208-lvp/docs/logs/CHAT-1208-LVP-95.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-lvp
+- 確認用URL: プレビューあり（URL は最終報告）。見るのは `/calendar/index.html`（`/calendar/` は `_redirects` の行が無いので 404）。この版の印: 題「カレンダー」の下に「登録すると、予定が自分のカレンダーに自動で入ります」、6行の右端に「追加」。ナビは今の形の黒い帯
+- マージ: 未（平野さんの判断待ち）
+- issue: #727（起票。「作る」issue。判断待ちのコメントを書いた）。公開の issue は未起票（判断の後）
+- 判断が必要なこと:
+  - **止まる条件に当たった: `navbar.js` と `_redirects` を変える必要がある。** 変えずに止めた
+    - `navbar.js`: `/calendar/` の分岐が無いので、ナビが今の形の黒い帯になり、列の幅の印（`mj-nav-race`）も付かない。既存の検査 `test_pages_with_a_sheet_have_the_column` がこのページで落ちる（check-assets が失敗）。案: `/log/` と同じ1行の分岐（`newNavCurrent = 'リソース'`）を足す。メニューのリンクは変えない（未公開の `/log/`・`/r/` にも同じ分岐がある）
+    - `_redirects`: 配信が `html_handling: none` なので、`/calendar  /calendar/  301` と `/calendar/  /calendar/index.html  200` の2行が無いと `/calendar/` が 404（`/log/` と同じ形の2行）。`/resource_calendar.html` の行は変えない
+    - 進めてよければ、続きの指示でこの2つを足し、残り（4つの幅の画面の確かめ・シートの開閉とコピーの画面での確かめ・`static-generation.md` の行・公開の issue・#727 へのコメント）を行う
+  - 作りは生成を選んだ（`scripts/generate_calendar_page.py`。新サイトのサブディレクトリのページがすべて生成で、pro/ のシートの部品とカレンダーの ID の定数を写さずに使えるため）。冒頭の「マージ:」の行の「変わる範囲」に無い `scripts/`（生成スクリプト・`regenerate.py`・`scripts/tests/`）を変えた
+  - 一覧の行は行全体を「追加」のボタンにした（見た目は見本どおり。ほかの面の行が行全体で押せるのにそろえた）
+  - ラベル「対象:」は合うものとして「対象: resource_calendar」を付けた
+  - 平野さんに実機で見てほしい点（続きの指示の後に）: 「Google カレンダー（PCのみ）」で「カレンダーを追加」の確かめが開くか（`render?cid=` に ID を入れる形。セッションからはログインできず確かめていない）、「カレンダーのアプリ」で iPhone・Android の購読の画面が開くか、行の名前の太さ（見本は太字、新しい形の行の題は通常の太さ 400 のまま）、375px で 1「放送対局」の説明が2行目に1字（「き」）だけ回ること
+- 未確認の項目:
+  - 4つの幅（360px・375px・PC 幅・1920×1080）の画面の確かめと、シートの開閉・フォーカスの戻り・コピーの画面での確かめ（止めたため未実施。375px のローカルの静的配信で、横のはみ出し 0 と本文の形だけを見た）。続きの指示で Claude Code が行う
+  - Google カレンダーのリンクと webcal のリンクが実機で開くか（上の「実機で見てほしい点」）
+- エラー: なし（check-assets の「Python のテスト」の失敗は、上の navbar.js の件で予期したもの）
 
 <!-- guide-links -->
 ---

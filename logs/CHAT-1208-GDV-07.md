@@ -315,7 +315,7 @@ rule を足すときの決まり:
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1208-GDV-08
 - ブランチ: work/1208-gdv-rules
 - ログ: https://github.com/retroeater/mj/blob/work/1208-gdv-rules/docs/logs/CHAT-1208-GDV-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-rules
