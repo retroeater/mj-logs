@@ -64,6 +64,76 @@ CHAT-1208-GDV-11 が「判断が必要なこと」に書いた食い違いを直
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手
+
+- 0章: 指示欄の末尾と指示文の最後の行は一致。origin/cloudflare（3d7a90cf5f）の docs/logs/CHAT-1208-GDV-11.md の `## 報告` に「状態: 判断待ち」「マージ: 済（cloudflare へ 6884f09548 …）」あり
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。ガイド文を直す指示で「知見 → 選んだ層 → 理由」の表あり
+- Chat-Ref の重複なし。origin/work/1208-gdv-floor なし → `git checkout -b work/1208-gdv-floor origin/cloudflare`。ログ先行 push: 01fdc2e114
+- 同じ論点の issue: `search/issues`（is:issue）で「純増」「chat-side-operations 純増」を open・closed とも検索。当たりは #492（この論点の親）と無関係の closed だけ
+- #492: 最後のコメントは GDV-11 の判断待ち（このセッション）で、他セッションの着手中なし。着手中を書いた
+- docs/logs/CHAT-1208-GDV-11.md の `## 報告` の状態を「判断待ち / 続き: CHAT-1208-GDV-12」にした（`## 指示` 欄が変わっていないことを diff で確かめた）
+
+### 実物の確かめ
+
+- check-assets.yml「chat-side-operations.md の純増を確認」: `FLOOR=23552`、条件 `if [ "$NEW" -gt "$OLD" ] && [ "$NEW" -gt "$FLOOR" ]; then`、コメント「比較元より大きく、かつ FLOOR(警告域より 2KB 下)を超えたら警告する」→ 前提と一致
+- chat-side-operations.md の5行目 → 前提の引用と一致
+
+### 「純増」を書いている箇所（`grep -rn '純増' CLAUDE.md docs/handover.md docs/notes/ docs/instruction-template.md docs/logs/_template.md .claude/rules/`）
+
+- docs/notes/chat-side-operations.md:5 冒頭の文 → 置き換えた
+- docs/notes/github-actions.md:28「ワークフローの一覧」の check-assets.yml の行: 「FLOOR〈警告域より 2KB 下、値は yml〉を超えて増えていれば警告」と、すでに検知の形で書いている → 直さない
+- docs/notes/handover-archive-2026.md:942・1001: 過去の事例 → 直さない
+- CLAUDE.md・docs/handover.md・docs/instruction-template.md・docs/logs/_template.md・.claude/rules/: 当たりなし
+
+### 置き換えた文（docs/notes/chat-side-operations.md の5行目の該当部分）
+
+前:
+
+```
+**純増したら、足した分と同じ量を docs/notes/ の各文書へ移す**（`check-assets.yml` が警告する、#492）。
+```
+
+後:
+
+```
+**`check-assets.yml` の純増の検知が警告したら（比較元より大きく、かつ検知のしきい値を超えたとき。値の正は `check-assets.yml`）、足した分と同じ量を docs/notes/ の各文書へ移す**（#492）。
+```
+
+値（23,552）は文書に写さず、値の正を check-assets.yml に置く今の書き方に合わせた。
+
+### サイズ（作業ブランチの上で `wc -c`）
+
+| 文書 | 前 | 後 | 増 | 警告域 | 警告域との差 | 純増の検知のしきい値 | しきい値との差 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| docs/notes/chat-side-operations.md | 21,453 | 21,568 | +115 | 25,600 | 4,032 | 23,552 | 1,984 |
+
+### 範囲の外の食い違い（直していない）
+
+- check-assets.yml の純増の検知のコメント（158行目付近）「文書の冒頭の「純増したら同じ量を docs/notes/ へ移す」を機械で確かめる」は、置き換える前の文を引いている。ワークフローは範囲の外なので直していない（「判断が必要なこと」に書いた）
+
+### マージの条件
+
+- 作業ブランチへの push（ddf6df3214）の check-assets「公開対象の検査」: run 47983608643 success。出力「docs/notes/chat-side-operations.md: 21568 bytes (警告域 25600 / 上限 27648)」「比較元 01fdc2e11 の 21453 bytes → 21568 bytes(警告は 23552 bytes 超で純増のとき)」、警告なし
+- (1) 差分は docs/notes/chat-side-operations.md・docs/decisions/operations.md・docs/logs/ だけ (2) 変えたのは純増の扱いの文だけで、趣旨は検査の条件と同じ。check-assets.yml・ほかの規則は変えていない (3) 警告域を下回り、純増の検知に当たらない (4) check-assets 成功 → 4つとも満たした
+- 差分は docs のみのため、サブエージェントのレビューは行っていない
+- #492 に決定をコメントした
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-gdv-floor
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-floor
+- 確認用URL: なし
+- マージ: MERGE_PLACEHOLDER
+- issue: #492（決定をコメント、開いたまま）
+- 判断が必要なこと:
+  - `.github/workflows/check-assets.yml` の純増の検知のコメント（「文書の冒頭の「純増したら同じ量を docs/notes/ へ移す」を機械で確かめる」）が置き換える前の文を引いている。ワークフローは範囲の外なので直していない。コメントを今の文に合わせるか（ワークフローの変更なので、CLAUDE.md「ブランチ運用」の手動実行の対象）、このままにするかの判断
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
