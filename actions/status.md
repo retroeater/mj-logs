@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 10:34 JST
+- 書き出した時刻: 2026-12-08 10:37 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 10:36 | push | work/1208-top | in_progress | #2170（47963931785） |  |
+| 2026-12-08 10:34 | push | work/1208-top | success | #2169（47963758140） | 1分27秒 |
+| 2026-12-08 10:33 | push | work/1208-lvp | failure | #2168（47963599798） | 1分49秒 |
 | 2026-12-08 10:30 | push | work/1208-top | success | #2167（47963065740） | 1分30秒 |
 | 2026-12-08 10:29 | push | work/1208-aic-404 | success | #2166（47963009706） | 1分45秒 |
-| 2026-12-08 10:24 | push | work/1208-aic-404 | success | #2165（47962350048） | 1分39秒 |
-| 2026-12-08 10:19 | push | work/1208-gdv-rules | success | #2164（47961637524） | 1分41秒 |
-| 2026-12-08 10:19 | workflow_dispatch | work/1208-gdv-rules | success | #2163（47961636059） | 1分46秒 |
+
+- #2168 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -48,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 10:35 | check_run | cloudflare | skipped | #2762（47963901148） | 0分09秒 |
+| 2026-12-08 10:34 | check_run | cloudflare | skipped | #2761（47963730996） | 0分09秒 |
 | 2026-12-08 10:31 | check_run | cloudflare | skipped | #2760（47963209002） | 0分10秒 |
 | 2026-12-08 10:25 | check_run | cloudflare | skipped | #2759（47962483035） | 0分07秒 |
 | 2026-12-08 10:21 | check_run | cloudflare | skipped | #2758（47961821447） | 0分10秒 |
-| 2026-12-08 10:19 | check_run | cloudflare | skipped | #2757（47961609804） | 0分01秒 |
-| 2026-12-08 10:18 | check_run | cloudflare | skipped | #2756（47961487369） | 0分09秒 |
 
 ## check-image-links.yml
 
