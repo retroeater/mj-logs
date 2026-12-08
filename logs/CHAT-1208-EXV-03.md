@@ -50,18 +50,28 @@ CHAT-1208-EXV-02 の報告で、llms.txt に件数を書いた行が5つ残っ�
 
 ## 経過
 
+- 着手前の確認: CHAT-1208-EXV-03 のコミットなし（EXV-02 の続き）。issue #227 は open。実装を含まない（llms.txt の2行・決定・ログ）。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。手順0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: origin/work/1208-exv・ローカルとも origin/cloudflare の祖先（EXV-02 でマージ済み）→ `git merge --ff-only origin/cloudflare`（e33ba9a53a..51978b9fa6）
+- 前提の確かめ: 60行目「…「Mリーグチームを作ろう！」の動画61本の一覧。…」、64行目「…麻雀プロが訪れた飲食店1,740店（2,436件）をXポストに基づいて…」。報告のとおり
+- 未マージの work/ ブランチとの重なり: llms.txt を変えているのは origin/work/1205-top だけで、3行目と12行目（`@@ -3 +3 @@`・`@@ -12 +12 @@`）。60・64行目とは別の行なので止まらない
+- docs/decisions/ の llms.txt の件数の記述（`grep -rn llms docs/decisions/`）: houou.md（2026-10-07、リーグ推移の2行から人数を外した／ほかの件数のずれは #227 に任せて今は直さない）、pros.md（人数の2か所を「約1,100名」にそろえる）、live.md（放送対局の本数を直す）、exam.md（EXV-02）。どれも「正確な件数を外す」「概数は残す」と矛盾しない。置き換えはしていない
+- 手順1: 60行目を「…の動画の一覧。…」、64行目を「麻雀プロが訪れた飲食店をXポストに基づいて…」に直した（ほかの説明は変えていない）。コミット 9f5b0356a4
+- 手順2: 決定を docs/decisions/aio.md に足した（AI 検索・AIO の分野。seo-bing.md の観点でも llms.txt は「AIO」に入る）。#227 は open なので決定をコメントした（本文・状態・ラベルは変えていない）: https://github.com/retroeater/mj/issues/227#issuecomment-7510930738
+- テスト: `python3 -m unittest discover -s scripts/tests` → Ran 2842 tests、OK
+- 差分の自己レビュー: llms.txt は手書きの文書で docs/notes/self-review.md の対象に当たらないため行っていない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-exv
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-EXV-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-exv
+- 確認用URL: なし（llms.txt の2行の文言だけ）
+- マージ: 済（下の経過の SHA）
+- issue: #227（決定をコメント）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---

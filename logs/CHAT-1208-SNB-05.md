@@ -122,31 +122,26 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1208-snb
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-SNB-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
 - 確認用URL: なし
 - マージ: ログと決定のみ（実装に進まずに止まった。作業ブランチの一時の集計は戻した）
 - issue: #724（判断待ちのコメント https://github.com/retroeater/mj/issues/724#issuecomment-7509876485 ）
-- 判断が必要なこと:
-  - 止まる条件に当たった: 「一般」の判定で割り切れない行が 5% を超える。連盟プロ以外 795人の区分は、一般でない（所属団体がプロ団体）281・一般（所属団体「-」・所属補足「一般」）144・割り切れない「- / 空欄」301（37.9%）・割り切れない「- / 元〇〇」69（8.7%）。どこまでを一般とするかを決めてほしい。案: (a) 「- / 一般」だけ（X の空欄→「-」は 101）、(b) (a) に「- / 元〇〇」を足す（+63。X 入力済みの例外は +5）、(c) (b) に「- / 空欄」を足す（+301。所属が分からない人を含む）
-  - 前提と実物の食い違い: 連盟プロ以外の note・YouTube は 795人とも今「-」で、入力済みは 0（前提は SNB-03 で採用した note 2・YouTube 1 が入っているはず）。今回だけの書き換えは対象 0件なので、一度きりの手段（入力 mode か一度きりのスクリプト）は作らず、毎朝の空欄→「-」だけにする形でよいか
-  - 例外（「- / 一般」で X が入っている人）は 43人。一覧は #724 のコメントに書いた（上の issue の行の URL）
-  - 「保留」の扱いは、コードがすでに決定のとおり（「採用」だけを写す・recheck は「却下」か「見つからない」の組だけ）。docs への記録は実装の指示で一緒に行う
-  - SNB は続きの指示が5本目
+- 判断が必要なこと: なし（回答: CHAT-1208-SNB-06）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8835cac0）: https://github.com/retroeater/mj-logs/tree/main/guide/8835cac0
+ガイド文書（この版を写した時点の最新、mj 51978b9f）: https://github.com/retroeater/mj-logs/tree/main/guide/51978b9f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
