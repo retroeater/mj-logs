@@ -1,7 +1,7 @@
 # CHAT-1208-TOP-49
 
 - 着手日時: 2026-12-08
-- 対象issue: #726・#707・#101
+- 対象issue: #726・#101（#707 は経緯の参照。閉じているのでコメントしない）
 - ブランチ: work/1208-top
 - 着手時HEAD: 9fbb493b0f
 
@@ -50,17 +50,85 @@ log/ の AI 検索の欄で入力中に出る連盟プロの選手名の候補�
 
 ## 経過
 
+- 0章
+  - 「指示」欄の末尾は指示文の最後の行と一致した。同じ Chat-Ref のコミットは無かった。
+  - TOP-48 のログの状態は「判断待ち」だった。末尾に ` / 続き: CHAT-1208-TOP-49` を足し、「判断が必要なこと」の2つ目を回答済みに直した（69040bb369）。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていなかった。
+- issue の state
+  - #726・#101 は open。#707 は closed。
+  - #707 は指示文の題と目的で「入力中の選手名の候補（#707）」として挙がっているだけで、着手・コメント・クローズの手順は無い。経緯の参照として扱い、進めた（コメントしていない）。読み方が違えば下の「判断が必要なこと」。
+  - #726・#101 は TOP-48 の着手中のまま（同じセッションの続き）なので、新しい着手中コメントは足していない。
+- 取り込み: origin/cloudflare（92c0519c18）を merge した（756bca7a5f）。`docs/notes/design.md` が衝突し、両方の変更が両立する隣り合う行だったので両方を残した。
+  - こちら: 「共通ナビ（新しい形）」の行に log/ の文脈と例を足した（TOP-48）
+  - cloudflare: 次の行「共通ナビの 404 とドロップダウンの配色」の末尾近くを、AIC-95 が「…規則は、404 に黒いナビが無くなったので消した（2026-12-08、CHAT-1208-AIC-95）。従来の明るいページは Bootstrap の既定の白地のまま」に直した
+  - 解いた後: 1行目はこちらの「…log/ では `context` に `log`、例は「例：ラーメンの店は？」〈2026-12-08、#726〉）が開き…」、2行目は cloudflare の「…404 に黒いナビが無くなったので消した（2026-12-08、CHAT-1208-AIC-95）…」
+  - 全テストは OK
+- 取り込みで入ったもの: `workers/ask/src/log.mjs`・`ask.mjs`・`test/log.test.mjs`（AIC-96）・`style.css`・SNS ブックと帰り道のスクリプトなど。`assets/nav.js`・`assets/top_ask.js` には触れていない。
+
+### 1. 前提の確かめ
+
+- `/log/?name=`: `assets/log.js` の `TAG_TYPES`（15行目、`{ type: 'name', param: 'name', kind: '投稿者' }`）を、`readParams()`（235行目、`URLSearchParams`）が読んで投稿者のタグにする。絞り込みは `data.people.indexOf(tags.name)`（110行目）。プレビューで `?name=<投稿者>` を開くとタグが付き、件数が絞られた（下の画面）。LOG 系列のファイルは変えずに済む。
+- 投稿者の一覧の元: `log/search.json` の `people`（log/ の生成物）。投稿者は2名。
+- 候補の元: `pro/search.json` の `players`（1098行）。`assets/top_ask.js` の `suggestIndex()` が引く語を作る（`mjSearch.keys()`。名前・読み・ローマ字・改名の前の名前を正規化したもの）。
+  - 投稿者名を正規化して引く語と完全一致で当てると、当たったプロは2名（投稿者の全員）。今の名前との完全一致でも2名。
+- 候補を出しているのは `assets/nav.js` ではなく `assets/top_ask.js` の `bindSuggest()`。nav.js は枠（`#mj_nav_ask_suggest`）を作るだけ。直すのは top_ask.js にした。指示文が「`assets/nav.js` の候補」としていた箇所にあたる。
+- 未マージの work/ ブランチで `assets/nav.js`・`assets/top_ask.js` を変えているものは無かった（work/1208-top のほかの全ブランチについて `git diff --name-only origin/cloudflare...<b> -- assets/nav.js assets/top_ask.js` が空）。
+
+### 2. 直し
+
+- 検査を先に足した: `TopAskJsTest.test_log_suggestions_are_only_the_posters`
+  - 作った索引で次を確かめる
+    - 今の名前で当たる
+    - 改名の前の名前で当たり、`?name=` は log/ の名前のまま
+    - プロでない投稿者は除く
+    - ほかのページの行き先は `/pro/<slug>/` のまま
+  - 実物の `log/search.json` と `pro/search.json` で、当たる人数が1以上・投稿者の人数以下であること
+  - 修正前のコードでは ERROR（`logSuggestIndex` が無い）
+- 直し（48ebb4ac68）: `assets/top_ask.js` に `logSuggestIndex()`・`suggestUrl()`・`LOG_CONTEXT`・`LOG_SEARCH_URL` を足した。
+  - `bindSuggest()` は欄の `data-context` が `log` のときだけ `/log/search.json` の `people` を読み、候補を絞る。
+  - 選んだときの行き先は `suggestUrl()`。log/ の候補は `/log/?name=<log/ の名前>`、ほかは今の `/pro/<slug>/`。
+  - 選ばずに送ったときは今のまま（`context: "log"` で AI に聞く）。
+  - `log/search.json` が読めなければ候補を出さない。
+- docs（48ebb4ac68）: docs/notes/ask-worker.md「入力中の選手名の候補」と docs/notes/design.md の共通ナビの行に、log/ の候補を足した。
+- 決定は docs/decisions/top.md に足した（bd093fef36）。
+- 全テスト OK。
+
+### 3. 自己レビュー・画面
+
+- 自己レビュー（1回目で要修正なし）
+
+| 指摘 | 区分 | 扱い |
+|---|---|---|
+| `logSuggestIndex` の当て方、`?name=` の値と log.js の `indexOf` の一致、`data-context` が `bindSuggest` の時点で入っているか、log/search.json が読めないとき、log/ の上で同じページへ移るとき、ほかのページへの影響、規約 | 問題なし | — |
+| 1人のプロに投稿者名が2つ当たる（改名の前後で両方に投稿）と先の1つだけ。同姓同名のプロが2人なら候補が2行。今の実データではどちらも0件。`簡略化:` を残す | 提案 | 入れた（58ef716753。コメントだけ） |
+| log/ の上で候補を選ぶと、選んでいた駅・年などの絞り込みが消える（`/log/?name=` だけの URL） | 提案 | 入れていない。決定どおり（投稿者の絞り込みの条件にする）。残すなら下の「判断が必要なこと」 |
+| 実データの検査の「人数以下」は、同姓同名のプロがいると崩れうる | 提案 | 入れていない（今は2件で2件当たる） |
+| 文書は「引く語〈改名の前の名前を含む〉」だが、実装は読み・ローマ字でも当てる | 提案 | 文書を直した（58ef716753） |
+
+- 画面（ブランチ名の別名 URL、Playwright、UA mj-internal、390px と 1280px）。名前は書かない。
+  - /houou/・/pro/: 「白鳥」で候補1件。選ぶと `/pro/<slug>/` へ移った（今のまま）
+  - /log/: 投稿の無いプロ（「白鳥」）は候補0件
+  - /log/: 投稿者2名それぞれの名前の頭2字で候補1件ずつ（その人）。選ぶと `/log/?name=<投稿者>` へ移り、検索欄の下に投稿者のタグが付いた。件数は「1293店」と「354店」で、どちらも全体より少ない
+  - エラー 0・横はみ出し無し
+
+### cloudflare との差分（`git diff --name-only origin/cloudflare...HEAD`）
+
+`assets/nav.js`・`assets/top_ask.js`・`scripts/tests/test_top_page.py`・`docs/notes/ask-worker.md`・`docs/notes/design.md`・`docs/decisions/top.md`・`docs/logs/CHAT-1208-TOP-47.md`・`docs/logs/CHAT-1208-TOP-48.md`・`docs/logs/CHAT-1208-TOP-49.md`（TOP-48 の分を含む。origin/cloudflare はこの後も docs だけ進んでいる）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-49.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
-- 確認用URL: なし
-- マージ: 未
-- issue: #726・#707・#101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: ブランチ名の別名 URL の /log/（URL はターミナルの最終報告だけに書く）
+- マージ: 未（指示のとおり判断待ち。TOP-48 と一緒に聞く）
+- issue: #726・#101（着手中のまま）
+- 判断が必要なこと:
+  - マージしてよいか（TOP-48 と一緒に）
+  - log/ の上で候補を選ぶと、それまでの絞り込み（駅・年など）は消え、投稿者だけの絞り込みになる。残すなら、今の URL の条件に `name` を足す形に変える
+  - #707 は閉じている。経緯の参照として扱い、コメントしていない。対象として扱うなら指示がほしい
+- 未確認の項目: log/ の問いの答えと出典の表示（TOP-48 から。プレビューでは Worker に届かない）
 - エラー: なし
 
 <!-- guide-links -->
