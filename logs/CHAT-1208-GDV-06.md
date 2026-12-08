@@ -84,28 +84,36 @@ Claude Code の返答が英語になることがあるのを減らすため、�
 - 差分のレビュー: docs/notes/self-review.md「対象」（コード・生成物・`.github/workflows/`・`_headers`・`_redirects`・`wrangler.jsonc`）に `.claude/settings.json` は無いので、行っていない
 - 成果物のコミット: 4a9c166fec
 
+### マージ（2026-12-08）
+
+- 作業ブランチの 4a9c166fec の check-run: check・Workers Builds: mj とも success。check の注記は1件で、`test_sync_all_logs.py` の入力による「鍵の形（AKIA）…docs/notes/leak.md」（毎回出るもの、今回の差分と無関係）
+- 決定の条件: (1) `git diff --no-renames --name-only origin/cloudflare...HEAD` は `.claude/settings.json`・`docs/decisions/operations.md`・`docs/logs/CHAT-1208-GDV-06.md`・`docs/notes/skills.md` だけで、settings.json の差分は `}` → `},` と `"language": "japanese"` の1行、skills.md は記録の1行 (2)〜(4) は手順2のとおり → 全部通った
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` は真（cloudflare は着手時から 8255ebfb47 のまま。取り込みなし・衝突なし）
+- `git push origin work/1208-gdv-lang:cloudflare`: 8255ebfb47..09e23954f9
+- マージ後の 09e23954f9 の check-run: Workers Builds: mj は success（notify・patrol は skipped）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-gdv-lang
-- ログ: https://github.com/retroeater/mj/blob/work/1208-gdv-lang/docs/logs/CHAT-1208-GDV-06.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-lang
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（8255ebfb47..09e23954f9）
 - issue: なし
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: `language` が効いて返答が日本語になるか（Code の画面の言葉を見る平野さんにしか確かめられない。この指示では、設定が入りほかが壊れていないことまでを確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dececea5）: https://github.com/retroeater/mj-logs/tree/main/guide/dececea5
+ガイド文書（この版を写した時点の最新、mj 1ec67248）: https://github.com/retroeater/mj-logs/tree/main/guide/1ec67248
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dececea5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ec67248/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ec67248/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ec67248/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ec67248/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ec67248/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ec67248/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fc74a414.md
