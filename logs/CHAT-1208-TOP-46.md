@@ -126,16 +126,14 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1208-TOP-47
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-46.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
 - 確認用URL: プレビューあり（URL は最終報告）。確認したページ: `/top/`。この版の印: 2つ目の面の見出しが「道場部ゲスト」で、名前の下に「本部道場」が無い
 - マージ: 未（指示のとおりプレビューで止まる。チャット側がプレビューを見てから平野さんに聞く）
 - issue: #101
-- 判断が必要なこと:
-  - cloudflare へのマージ（指示のとおり分けて聞く）
-  - 道場部ゲストの0人の日の1行を「本日の道場ゲストはいません」から「今日の道場部ゲストはいません」に変えた（見出しの改名に合わせた。決定には無い文）。この文でよいか
+- 判断が必要なこと: なし（回答済み。2026-12-08、平野さん: 道場部ゲストは「今日」と「次回」〈今日より後で次にゲストのいる日。小見出し「次回 · 1月5日（月）」〉を出す。今日が0人の日は「今日の道場部ゲストはいません」の1行〈この文のまま〉の下に次回を出す。直したうえで cloudflare へマージしてよい）
 - 未確認の項目:
   - 実機のブラウザでの見え方（手元の Playwright とプレビューの HTML までを見た。X・楽天の画像は代わりの画像で見た）
   - 楽天のクレジットの案内のページ（コンテナから届かない。チャット側の引用による）
@@ -144,12 +142,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6af21306）: https://github.com/retroeater/mj-logs/tree/main/guide/6af21306
+ガイド文書（この版を写した時点の最新、mj 8835cac0）: https://github.com/retroeater/mj-logs/tree/main/guide/8835cac0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
