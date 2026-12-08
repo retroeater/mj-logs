@@ -1,16 +1,16 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 12:16 JST（見た範囲: 2026-12-07 10:16 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-08 12:19 JST（見た範囲: 2026-12-07 10:19 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-07 17:35 check-assets.yml failure（push・work/1207-flt-css）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47781762165
 - 2026-12-08 04:13 research-candidates.yml queued（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/47899610594
 - 2026-12-08 09:15 dependabot-updates failure（dynamic・cloudflare）ジョブ「Dependabot」 https://github.com/retroeater/mj/actions/runs/47952118519
 - 2026-12-08 10:33 check-assets.yml failure（push・work/1208-lvp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47963599798
 - 2026-12-08 10:37 check-assets.yml failure（push・work/1208-lvp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/47964080234
+- 2026-12-08 12:18 check-assets.yml in_progress（push・work/1208-bks） https://github.com/retroeater/mj/actions/runs/47977734124
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
