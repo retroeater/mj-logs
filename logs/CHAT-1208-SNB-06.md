@@ -70,6 +70,57 @@ CHAT-1208-SNB-05（#724）の判断待ちへの回答。SNS ブックの X の�
 
 ## 経過
 
+### 着手前の確認
+
+- 0章ゲート: 「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- Chat-Ref: CHAT-1208-SNB-06 のコミットは無い（重複なし）。SNB は続きの6本目
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1208-snb は SNB-05 の終わりに cloudflare へ入れた版（8835cac052）のままで、origin/cloudflare（51978b9fa6）へ早送りした
+- issue #724: open。他セッションの着手中は無し。着手中のコメント: https://github.com/retroeater/mj/issues/724#issuecomment-7510922762 （ラベルは「状況: 待ち」→「状況: 対応中」）
+- 未マージの work/ ブランチで、`scripts/update_sns_book.py`・`scripts/lib/sns_book.py`・`update-sns-book.yml`（と、この指示で触った `scripts/tests/test_sns_book.py`・`scripts/check_unused_names.py`・docs/notes の2つ）を変えているものは無い
+
+### 手順1
+
+- SNB-04・SNB-05 のログの `## 報告` を、状態「完了」・判断が必要なこと「なし（回答: CHAT-1208-SNB-06）」に直した（4c792e2093）。SNB-05 の判断が必要なことの子の行（区分の数・前提の食い違いなど）は同じログの「経過」にある
+- 前提の確かめ:
+  - `generate_saikyo_pages.load_rows()` は「最強戦」シートの「表示」が Y の行の「名前」を `NameBook.resolve()` で現在名に直す（辞書は `name_book.load()`。「プロ」「連盟プロ以外」「別名」）。SNS ブックの更新では、同じ `NameBook` を「プロ」の名前（【1】の元）・「連盟プロ以外」（名前・所属団体）・「別名」から作り、「最強戦」は `fetch_table()` で「表示」が Y でない行も読む
+  - 「保留」: SNB-05 の確かめのとおり（`adopted_ids()` は「採用」だけ、`existing_keys()` の recheck は「却下」か「見つからない」の組だけ）。コードは変えず docs に書いた
+  - 現役の他団体プロの判定: 所属団体が `lib/names.AFFILIATIONS` から「連盟」「-」を除いた値（最高位戦・協会・RMU・連合・WRPM）。「-」は現役の他団体プロ以外。空・想定外・「連盟」は割り切れない（「-」にしない）
+
+### 手順2: 実装（c30f561c3c・1ae19d7dbc・03b3932935）
+
+- `sns_book.fill_none()`: 「-」を入れる (名前, 列) のうち、空欄で「一覧に無い」でない行だけに「-」を入れる
+- `sns_book.check_inputs_kept()` に `none_filled` を足した: その (名前, 列) は書く前に空欄で、書く予定の値が「-」のときだけ許す（ID は許さない）
+- `update_sns_book.py`:
+  - `load_kinds()`: 連盟プロ以外の区分（現役の他団体プロ・現役の他団体プロ以外で最強戦あり・同じく最強戦なし・割り切れない）と、「表示」が Y でない行にだけ出る人の数・そのうち区分が変わる人の数
+  - `none_targets()`: 「-」を入れる組（連盟プロ以外の note・YouTube と、最強戦なしの人の X）と、採用を写さない組。区分を読めない日は X に「-」を入れず、連盟プロ以外の X の採用も写さない（警告を出して【2】【3】は進める。終了コードは変えない。SNB-04 の R_候補 と同じ扱い）
+  - `run_update()` の順: 採用を読む → 写さない組を外す（「写さない(表示しない欄…)」に SNS ごとの件数）→ `fill_adopted()` → `fill_none()` → `check_inputs_kept()`
+  - `print_kinds()`: 区分ごとの人数と、書く前の X・note・YouTube の空欄・「-」・入力済みの数、表どうしの差で空欄→「-」になったセルの数、入力済みの X で「-」の対象に当たる人（Actions のログには名前と ID を出す。issue #724 は非公開のリポジトリ）
+- `check_unused_names.NAME_RESOLVERS` に `update_sns_book.load_kinds` を足した（`test_name_resolvers` が名前を解決する新しい関数を見つけて落ちたため。利用先は「最強戦」H列で、ページには出さない）
+- 検査（`scripts/tests/test_sns_book.py`）: `FillNoneTest`（空欄だけ・入力済み・一覧に無い・無い列・「-」のほかの値を許さない）、`OtherKindTest`（所属団体と最強戦での区分、別名と表示が Y でない行の読み方、区分を読めない日の組）、`RunUpdateNoneTest`（連盟プロの行・現役の他団体プロの X・最強戦に出た人の X・入力済みの X・割り切れない人の X・一覧に無い行に触れない、表示しない欄の採用と「保留」を写さない、最強戦に出た人の X の採用は写す、区分を読めない日）。`RunUpdateAdoptedTest` の土台は `RunUpdateBase` に分けた
+- 直す前の版（origin/cloudflare）に新しい検査を当てると、モジュールの読み込みで落ちる（`update_sns_book` に `KIND_OTHER_PRO` が無い）。直した版では `python3 -m unittest discover -s scripts/tests` が全件 OK
+- docs: docs/notes/sns-book.md（【2】の「-」の意味・毎日の更新の2）、docs/notes/research-candidates.md（候補タブの「保留」・表示しない欄の採用を写さないこと）
+
+### 手順3: 作業ブランチの dry-run（1回目、run 48020587154、success、HEAD c30f561c3c）
+
+- 「最強戦」シートは SNS ブックの更新のジョブから読めた（警告なし。Sheets API の読み取りは合計 10）
+- 「最強戦」の「表示」が Y でない行にだけ出る連盟プロ以外の人: 0（Y の行だけで見分けても区分は変わらない）。Y でない行も含めて見分ける形にした
+
+| 区分 | 人数 | X 空欄 | X「-」 | X 入力済み | X 空欄→「-」 | note 空欄 | note「-」 | note 空欄→「-」 | YouTube 空欄 | YouTube「-」 | YouTube 空欄→「-」 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 連盟プロ | 1,098 | 234 | 6 | 858 | 0 | 893 | 0 | 0 | 1,016 | 0 | 0 |
+| 現役の他団体プロ | 281 | 55 | 2 | 224 | 0 | 0 | 281 | 0 | 0 | 281 | 0 |
+| 現役の他団体プロ以外・最強戦あり | 137 | 90 | 0 | 47 | 0 | 0 | 137 | 0 | 0 | 137 | 0 |
+| 現役の他団体プロ以外・最強戦なし | 377 | 369 | 2 | 6 | 369 | 0 | 377 | 0 | 0 | 377 | 0 |
+| 一覧に無い | 6 | 5 | 0 | 1 | 0 | 1 | 5 | 0 | 1 | 5 | 0 |
+
+- 割り切れない: 0人（区分の行に出ない）。連盟プロ以外 795人 = 281 + 137 + 377
+- 「-」を入れる予定: 369件（X 369・note 0・YouTube 0）。表どうしの差: 空欄から値 369・入力済みの変化 0
+- R_候補 の採用: 56行・55組。写す予定 0、写さない（入力済み(同じ ID)）51、写さない（表示しない欄）4
+- 入力済みの X で「-」の対象（最強戦なし）に当たる人: 6人（上書きしない）。名前と ID は #724 に書いた: https://github.com/retroeater/mj/issues/724#issuecomment-7511112693 。6人のうち5人は SNB-05 の一覧（一般43・元プロ5）にいた人で、1人は SNB-05 の後に X が入った人。チャット側の見込み（0人。saikyo/ のページの名前で照らした）と違うのは、こちらが「最強戦」シートの名前の列（対局者）だけで見分けているためとみられる
+- SNB-05 の時点（run 48012657727）と比べ、所属団体「-」の人の X 入力済みが 48 → 53、空欄が 464 → 459（その間に平野さんが入れた分とみられる）
+- この後、写さない（表示しない欄）の件数を SNS ごとに出すように直した（1ae19d7dbc）。マージの前にもう一度 dry-run する
+
 ## 報告
 
 - 状態: 対応中
@@ -86,12 +137,12 @@ CHAT-1208-SNB-05（#724）の判断待ちへの回答。SNS ブックの X の�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 51978b9f）: https://github.com/retroeater/mj-logs/tree/main/guide/51978b9f
+ガイド文書（この版を写した時点の最新、mj 43e68f96）: https://github.com/retroeater/mj-logs/tree/main/guide/43e68f96
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/43e68f96/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
