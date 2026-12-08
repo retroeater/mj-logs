@@ -90,6 +90,25 @@ CHAT-1208-AIC-89・92 で 404 のページの共通ナビを新しい形にし�
 |---|---|
 | style.css の同じコメントの「.mj-nav-new〈navbar.js が houou/ だけに付ける〉」が古い（今は newNavCurrent の入る全ページ） | 見送り（指示の範囲は当の規則と AIC-89 で挙げたコメントだけ。判断が必要なことに書く） |
 
+### マージ（59e9299932）
+
+- マージの条件: (1) 差分は style.css（当の規則と、その節の2つのコメント）・404.html（コメントだけ）・docs/notes/design.md・docs/logs・docs/decisions だけ (2) テストと check-assets の `check`（688fdcccc4）success (3) 手順2 の表で6通りとも本番と同じ
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` 成功、`git push origin work/1208-aic-css:cloudflare`（ca790802bb..59e9299932）。`Workers Builds: mj` success（11:00:55Z）。本番の style.css（`?v=59e9299932`）に当の規則が無いことを確かめた（`grep -c` 0）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-aic-css
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-AIC-95.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-aic-css
+- 確認用URL: プレビューあり（URL は最終報告）。/404.html・無いパス・/pro/ の下の無いパスを明暗で本番と比べ、色はすべて同じ（`## 経過`「手順2」の表）
+- マージ: 済（59e9299932）。`Workers Builds: mj` success、本番の style.css から規則が消えたことを確かめた
+- issue: なし
+- 判断が必要なこと:
+  - style.css の同じ節の頭のコメント「.mj-nav-new〈navbar.js が houou/ だけに付ける〉」が古い（今は log/・pro/・top/・title/・404 など、白地のナビのページすべてに付く）。この指示の範囲の外なので直していない。直すなら小さな指示1本（自己レビューの提案）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
