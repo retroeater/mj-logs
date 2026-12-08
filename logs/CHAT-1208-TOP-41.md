@@ -96,28 +96,94 @@ CHAT-1208-TOP-40 のログの `## 報告` の「判断が必要なこと」を�
   1年の半分（183日）を超えるので止まらない。1日に1件の日が117日、2件 57日、3件 30日、4件以上 21日
 - 未マージの work/ ブランチで `scripts/generate_top_page.py`・`assets/top.js`・`assets/top.css`・`scripts/tests/test_top_page.py` を変えているもの: `origin/work/1205-top`（generate_top_page.py・test_top_page.py。公開のブランチなので除外）だけ。止まる条件に当たらない
 
+### 実装（手順2）
+
+- 決めた値と理由（前提の「細部は既存の部品と形に合わせて決めてよい」の分）:
+  - 誕生日の丸: 見本の 44px でなく、行と同じ 40px（`.mj-saikyo-n-avatar`）。新しい大きさを増やさないため。1人の幅 56px で 390px の画面に6人（実測 6人/1段）。長い名前は2行に折り返す。所属・入会期は出さない（縦幅を取らない）
+  - 誕生日の「もっと見る」: 押すごとに、明日から7日のうち選手のいる次の日を1行足す（「1日ごとに1行ずつ」の読み）。選手のいない日は飛ばす。足す日が無くなればボタンを消す
+  - 道場ゲスト: 誕生日と同じ焼く範囲（1日前〜8日後）。今日の人、その下に「明日 · 12月9日（水）」の見出しと明日の人。今日0人で明日がいれば「本日の道場ゲストはいません」、今日も明日もいなければ面を隠す
+  - 書籍: 最初3冊、「もっと見る」で10冊ずつ（仮置き）、全冊を焼く。行は pro/ の書籍の面の行と同じ形で、2段目に著者を足した。在籍者に当たらない著者の本も出す（「書籍」シートの本を出す決定の読み。下の「判断が必要なこと」）
+  - 今日は何の日？: 出来事は過去の年だけ、1日3件まで（タイトル → 書籍 → 番組、同じ種類は古い順。最大の日は9件あるため）。出来事の行全体が出来事のページへのリンク（見本の「出来事のページへのリンク」を行に兼ねた）。紹介の行の獲得タイトルのチップは大会名で3個まで、次の出番は plans.json のその日以降で最も近い予定。同じ日に同じ選手は1回だけ紹介
+  - タイトル戦の決勝日は title/ の期ページの HTML から読む（`title/search.json` に日付が無いため。`簡略化:` を残した）。`regenerate.py` の `SHARED_GENERATORS` の top_page に title_pages を足した
+- 書籍・道場ゲスト・今日は何の日？の元が読めないときは警告して面を出さない（毎朝の誕生日の更新を止めない。番組と同じ扱い）
+- 変えたファイル: `scripts/generate_top_page.py`・`assets/top.js`・`assets/top.css`・`scripts/regenerate.py`・`scripts/tests/test_top_page.py`・`scripts/tests/test_player_parts.py`・`docs/notes/top-page.md`・`docs/notes/design.md`・`docs/notes/static-generation.md`・`docs/decisions/top.md`。PRP・BKS 系列のファイルは読む・定数を使うだけ
+- 修正前のコードでの検査: 新しい検査を origin/cloudflare の作業ツリーに写して回し、failures=3・errors=15（足した・直した検査がすべて落ちる）。修正後は `python3 -m unittest discover -s scripts/tests` で 2808件 OK（その後の追加で test_top_page.py は 98件 OK、全体も OK）
+
+### 生成と比べ（手順3）
+
+- 起動前の確かめ: 別のセッションの「候補の調べもの」（research-candidates）が実行中・待ちだった。書くのは R_候補 の「候補」シートだけで、生成スクリプトはそれを読まない（TOP-40 と同じ判断。2026-12-08 の回答で認められた）ので起動した
+- 作業ブランチで `regenerate-page.yml`（top_page、dry_run なし）を実行し、top/index.html を作り直した（run 47963075911、success、c72ba6d9b9）。ログの数: 誕生日の行 37名、道場ゲストの行 7件、書籍 108冊（表紙あり 70冊）、今日は何の日？の出来事 471件・焼く10日のうち出来事のある日 6日。警告は名前の辞書の「別名」の行を使わない旨の3件（ほかの生成と同じもの）
+- origin/cloudflare（3b157cd17e）を取り込んでから比べ（dry_run・all・compare_ref＝3b157cd17e、run 47963494324、success）: `compare: 差分なし`。両方の生成で変わったファイルのうち中身の違うものは0件。top/index.html は作業ブランチに生成済みをコミットしてあり、どちらの生成でも変わらないので比べの対象に入らない。楽天の書影の取り直しによる差は出なかった
+- レビューの直しの後に top_page をもう一度実行（run 47964839880、success）。生成物は変わらず（コミットなし）
+- cloudflare との差分の一覧（`git diff --name-only origin/cloudflare...HEAD`、991b3f1e6b）: `assets/top.css`・`assets/top.js`・`docs/decisions/top.md`・`docs/logs/CHAT-1208-TOP-40.md`・`docs/logs/CHAT-1208-TOP-41.md`・`docs/notes/design.md`・`docs/notes/static-generation.md`・`docs/notes/top-page.md`・`scripts/generate_top_page.py`・`scripts/regenerate.py`・`scripts/tests/test_player_parts.py`・`scripts/tests/test_top_page.py`・`top/index.html`。生成物は top/ 配下だけ。この後 cloudflare はさらに進んでいる（取り込みはマージの指示で行う）
+
+### 画面の確かめ（手順3）
+
+手元の http サーバーと Playwright（`scratchpad/top41.js`。X・楽天・YouTube の画像は正方形の代わりの画像に差し替え、日付は `Date.now` を差し替え）で、390・1280px × 明暗、お気に入りの有無、12/8（今日は何の日？あり）と 12/11（なし）を見た。
+
+| 場面 | 結果 |
+|---|---|
+| 並び | お気に入りの予定 → 本日の道場ゲスト → 誕生日 → 書籍 → 番組 → 今日は何の日？（6場面とも） |
+| 誕生日 | 12/8: 6名が1段、丸 40×40、今日の行に日付の見出しなし。「もっと見る」を7回で7日分を1行ずつ足し、各行に日付の見出し。7名の日は390pxで2段。読み上げ「12月15日（火）の7名を表示しました」 |
+| 道場ゲスト | 12/8: 今日1名・「明日 · 12月9日（水）」と明日1名。12/11: 今日1名だけ（明日はいない） |
+| 書籍 | 最初3冊、「もっと見る」で13冊。楽天のクレジットあり |
+| 今日は何の日？ | 12/8: 出来事1件と紹介1名（チップ・次の出番あり）。12/11: 面を出さない |
+| お気に入り | あり: 予定3行。なし: 案内と連盟プロのチップ |
+| その他 | 横のはみ出しなし、ページの JS のエラー 0件 |
+
+- プレビュー: ブランチ名の別名 URL の `/top/` に6つの面の見出しが出て、`/assets/top.js` に `birthdayKeys` がある（curl、UA に mj-internal）。991b3f1e6b の check-runs は Workers Builds: mj が success
+
+### 自己レビュー（docs/notes/self-review.md）
+
+1回目（561af95b46 までの差分）:
+
+| 指摘 | 扱い |
+|---|---|
+| 道場ゲスト・今日は何の日？の組み立てが guarded の外で、生成物の形が違うと毎朝の生成ごと止まる | 直した（049515a034） |
+| 同じ日に同じ選手が複数の出来事に出ると紹介が重複 | 直した（049515a034、検査あり） |
+| 番組のシートの名前（旧名）で在籍者を引くと改名した人の紹介が出ない | 直した（名前の辞書を load() で1回読み、書籍と共有。049515a034） |
+| 最後の日がリンクの無い人だけだとフォーカスが落ちる | 直した（行そのものへ。049515a034） |
+| 古いコメント（top.js・top.css）と static-generation.md の top の行 | 直した（049515a034） |
+| 書籍が在籍者に当たらない著者の本も出す（pro/ と違う） | 意図どおり（「書籍」シートの本を出す決定の読み）。判断が必要なことに書いた |
+| 今日は何の日？の出来事と紹介の行を role="group" で包む案（読み上げ） | 見送り（任意の提案。公開の前の見直しで扱える） |
+
+2回目（049515a034 の差分）: 要修正なし。提案2件。
+
+| 指摘 | 扱い |
+|---|---|
+| plans.json の要素が dict でないと今日は何の日？がまるごと消える（生成は止まらない） | 意図どおり（自前の生成物。止めない方針は満たす） |
+| guarded の lambda の経路と、名前の辞書が None の経路の検査が無い | 直した（検査だけ足した、991b3f1e6b。2回目の後の変更なので下の「判断が必要なこと」に書いた） |
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-41.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。確認したページ: `/top/`。この版の印: 誕生日の面が顔の丸の横並びで、最後の面の見出しが「今日は何の日？」
+- マージ: 未（平野さんの判断待ち。指示どおりプレビューで止まる）
 - issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - マージしてよいか（チャット側がプレビューを見てから聞く）
+  - 書籍の面は、在籍者に当たらない著者の本も出す（「書籍」シートの本を出す決定の読み。pro/ の書籍の面は在籍者の本だけ）。在籍者の本だけにするか
+  - 誕生日の「もっと見る」は、押すごとに明日から7日のうち選手のいる次の日を1行足す形にした（選手のいない日は飛ばす）。この読みでよいか
+  - 誕生日の丸は見本の 44px でなく行と同じ 40px にした（新しい大きさを増やさない）。この値でよいか
+  - 今日は何の日？は1日3件まで（タイトル → 書籍 → 番組、同じ種類は古い順）、書籍は最初3冊・10冊ずつ（どちらも仮置き）。この値でよいか
+  - 2回目の自己レビューの後に、検査だけを2本足した（991b3f1e6b。コードは変えていない）。このレビューは受けていない
+- 未確認の項目:
+  - 実機のブラウザでの見え方（手元の Playwright とプレビューの HTML・JS までを見た。チャット側がプレビューで見る）
+  - 楽天の表紙と X の写真の実物の画像での見え方（画面の確かめは代わりの画像に差し替えた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3b157cd1）: https://github.com/retroeater/mj-logs/tree/main/guide/3b157cd1
+ガイド文書（この版を写した時点の最新、mj 9aecb13c）: https://github.com/retroeater/mj-logs/tree/main/guide/9aecb13c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
