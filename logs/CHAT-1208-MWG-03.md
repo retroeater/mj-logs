@@ -66,15 +66,87 @@ CHAT-1208-MWG-02 の「判断が必要なこと」への回答の続き。MWG-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致した
+- 同じ Chat-Ref のコミット・ログ: なし（MWG-01・02 の続きで同じセッションの3本目）
+- 作業ブランチ: origin/work/1208-mwg はマージ済み、ローカルも origin/cloudflare の祖先。`git merge --ff-only origin/cloudflare` で 3d7a90cf5f へ進めた
+- 未マージの `work/` ブランチで `scripts/tests/js/` を変えているもの: `origin/work/1208-lvp` が `scripts/tests/js/calendar.test.js` を変えている。今回のファイル（`fake_dom.js`・`ime_enter.test.js`）とは別のファイルなので止まらずに進めた
+- 指示文の issue: 対象なし。雛形の行: 欠けなし
+- 続きの指示の本数: MWG-01 → 02 → 03 で3本目（4本目以降でないので報告しない）
+- CHAT-1208-MWG-02 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1208-MWG-03」にした
+
+### 既存のテストと回し方
+
+- `scripts/tests/js/` には `live.test.js`・`live_status.test.js`・`log.test.js` があり、共通の部品は無い（`live_status.test.js` が自前の仮の document を持つ。前提どおり）
+- `check-assets.yml` は `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`（195 行）。並びで拾うので、`scripts/tests/js/` に `*.test.js` を置けばワークフローを変えずに回る
+- `scripts/` は `.assetsignore` で公開対象外（8 行）
+
+### 4箇所の今の判定の行
+
+| 箇所 | ファイル:行（判定の if） | 関数 |
+|---|---|---|
+| saikyo/vs/ の欄 | `assets/saikyo.js:731` | `DOMContentLoaded`（`.mj-saikyo-n-vs`）の `for (const side …)` の keydown |
+| saikyo/players/ の欄 | `assets/saikyo.js:1169` | `DOMContentLoaded`（`[data-saikyo="players"]`）の keydown の Enter の分岐 |
+| `createSearch` | `assets/league.js:420` | `createSearch` の keydown の Enter の分岐 |
+| pro/compare/ の欄 | `assets/pro.js:1307` | `initCompare` の `PAIR_SIDES.forEach` の keydown の Enter の分岐 |
+
+4箇所とも判定があった。
+
+### 足したテスト（ef766953da）
+
+- `scripts/tests/js/fake_dom.js`（共通の部品。`*.test.js` ではないので単独では回らない）: 仮の document。要素は木・属性・イベント・簡単なセレクタ（タグ・#id・.class・[属性]・[属性="値"]・`:not([…])`）を本物に近く持ち、それ以外のプロパティは何でも受ける値（呼べて、読むとまた同じ値、数は 0・文字は空）を返す。`location.href` への代入・`history.replaceState`・a の `click()` を記録する。`installPage`・`keydown`・`settle`・`IME_ENTERS` を出す
+  - 本物の4つの初期化（saikyo.js の2つの `DOMContentLoaded`・league.js の読み込み時の `createSearch`・pro.js の `initCompare`）をそのまま動かすため、各関数が読む要素だけを id で置き、それ以外の DOM（描画・寸法）は何でも受ける値に任せた。本体のコードは変えていない
+- `scripts/tests/js/ime_enter.test.js`: 4箇所 × 3件 = 12件。候補が1件になる語（saikyo/vs/ は「瀬戸熊」、ほかは「せとくまなおき」）を入れて候補1件を確かめ、Enter を送る
+  - 選んだかの見方: saikyo/vs/ は先頭の候補の a の `click()`、saikyo/players/ は `?name=瀬戸熊直樹` の `replaceState`、createSearch（pro/ のトップの形 `data-houou="pro"`）は `location.href = 'naoki.setokuma.14/'`、pro/compare/ は `?a=naoki.setokuma.14` の `replaceState`
+  - (a)(b) は選ばないことと、候補が出たままであることを見る
+
+足したテストの名前:
+
+1. saikyo/vs/ の欄(saikyo.js): 変換中の Enter(isComposing が真)では候補を選ばない
+2. saikyo/vs/ の欄(saikyo.js): keyCode 229 の Enter(isComposing が偽。Safari の型)では候補を選ばない
+3. saikyo/vs/ の欄(saikyo.js): ふつうの Enter では候補を選ぶ
+4. saikyo/players/ の欄(saikyo.js): 変換中の Enter(isComposing が真)では候補を選ばない
+5. saikyo/players/ の欄(saikyo.js): keyCode 229 の Enter(isComposing が偽。Safari の型)では候補を選ばない
+6. saikyo/players/ の欄(saikyo.js): ふつうの Enter では候補を選ぶ
+7. createSearch(league.js): 変換中の Enter(isComposing が真)では候補を選ばない
+8. createSearch(league.js): keyCode 229 の Enter(isComposing が偽。Safari の型)では候補を選ばない
+9. createSearch(league.js): ふつうの Enter では候補を選ぶ
+10. pro/compare/ の欄(pro.js の initCompare): 変換中の Enter(isComposing が真)では候補を選ばない
+11. pro/compare/ の欄(pro.js の initCompare): keyCode 229 の Enter(isComposing が偽。Safari の型)では候補を選ばない
+12. pro/compare/ の欄(pro.js の initCompare): ふつうの Enter では候補を選ぶ
+
+`node --test scripts/tests/js/ime_enter.test.js`: tests 12・pass 12・fail 0
+
+### 判定を外すと落ちるか
+
+Python で該当ファイルを読み、判定の3行（if・return・}）だけを消して `node --test scripts/tests/js/ime_enter.test.js` を回し、元の内容を書き戻してもう一度回した（書き戻しは try/finally）。
+
+| 箇所（外した行） | 外すと | 落ちたテスト | 戻すと |
+|---|---|---|---|
+| saikyo/vs/（`assets/saikyo.js:731-733`） | 落ちる（pass 10・fail 2） | 1・2 | 通る（pass 12・fail 0） |
+| saikyo/players/（`assets/saikyo.js:1169-1171`） | 落ちる（pass 10・fail 2） | 4・5 | 通る（pass 12・fail 0） |
+| createSearch（`assets/league.js:420-422`） | 落ちる（pass 10・fail 2） | 7・8 | 通る（pass 12・fail 0） |
+| pro/compare/（`assets/pro.js:1307-1309`） | 落ちる（pass 10・fail 2） | 10・11 | 通る（pass 12・fail 0） |
+
+確かめの後の `git diff --stat -- assets/` は空（出力なし）。
+
+### テスト全体
+
+- `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`: tests 89・pass 89・fail 0（前の 77 件 + 12 件）
+- `python3 -m unittest discover -s scripts/tests`: 2803 件 OK
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3d7a90cf）: https://github.com/retroeater/mj-logs/tree/main/guide/3d7a90cf
+ガイド文書（この版を写した時点の最新、mj 8783e900）: https://github.com/retroeater/mj-logs/tree/main/guide/8783e900
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md

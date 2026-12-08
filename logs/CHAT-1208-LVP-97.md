@@ -160,17 +160,50 @@ Chat-Ref: CHAT-1208-LVP-97
   | 7 【最強戦】試合日程 | 200 | text/calendar | 123 | mj_竹書房 |
 
 - 決定を `docs/decisions/page-release.md` に足した（新しい節。LVP-95 の節の「載せるのは今の埋め込みの6つ…」と「行の名前・説明・並び…」の行末に「→ 置き換え: 2026-12-08（CHAT-1208-LVP-97）」）
+
+### レビュー（新しい文脈のサブエージェント、1回）
+- 対象: `git diff 2620ac9221 6455e47fd8`（成果物）。観点: 月表示の URL の正しさ、ほかのページの生成物、`calendar-plus` の形、読み上げの名前（label-in-name）、CSS の残り、テストの網羅、CLAUDE.md の規約
+- 結果: important なし。nit 4件
+  1. テストは月表示の URL の base64 の末尾の `=`・色の値と順・`_redirects` の行き先との一致を見ていない（生成物の差分では気づける）
+  2. テストは行の見た目（「追加」の字・説明が戻っていないか、アイコンが `calendar-plus` か）を見ていない
+  3. 名前に【】が入ったので、シートの見出しが「「【連盟】放送対局」を…」と括弧が二重になる（報告の「判断が必要なこと」に回した）
+  4. base64 を符号化せずに URL に入れている。今の8つの ID には `+`・`/` が無く害は無い
+- 1・2・4 は直さなかった（どれも今の挙動に誤りは無く、検査を足すと変更が広がるため）。レビュー側でも、unittest 2807件 OK・node 58件 pass・再生成で差分なし・7つの iCal が 200 を確かめた
+- 証跡: ほかのページの生成物が変わらないこと（`ICON_PATHS` は1項目を足しただけで、`calendar-plus` を使うのは calendar だけ）、書籍を外した `month_url()` が `_redirects` の行き先と文字単位で一致すること
+
 ## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-lvp（CHAT-1208-LVP-95・96 の続き）
+- ログ: https://github.com/retroeater/mj/blob/work/1208-lvp/docs/logs/CHAT-1208-LVP-97.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-lvp
+- 確認用URL: プレビューあり（URL は最終報告）。見るパスは `/calendar/`。この版の印: 題「カレンダー」のすぐ下（一覧の上）に「すべての予定をカレンダー形式で見る」、その下に説明の無い7行（1「【連盟】予定表」〜7「【最強戦】試合日程」）が並び、右端は文字の無いアイコン（カレンダーの右下に小さな＋）。題の下の1行は無く、説明の文がページの最後にある。CHAT-1208-LVP-96 の版は6行で、右端に「追加」の文字、月表示のリンクが一覧の下だった
+- マージ: 未（平野さんの判断待ち）
+- issue: #727（作る issue。実機の確かめと結果をコメント、「状況: 待ち」のまま）、#728（公開の issue。変更なし）
+- 判断が必要なこと:
+  - プレビューを見て、マージするかを決めてほしい（冒頭の「マージ:」の行のとおり止めた）
+  - 確かめの表は `## 経過`「手順3: 確かめ」（行ごとのシート・読み上げの名前・iCal）。どれも通った
+  - mj_書籍の ID: 読めた。GitHub の Variables の API はプロキシが 403 で読めず、`sync-books-calendar.yml` の直近の run のジョブのログから読んだ。値はログ・issue に書いていない。生成スクリプトの定数 `BOOKS_CALENDAR_ID` に置いた（ページに出る値）
+  - 書籍の色: `#8E24AA`（Google カレンダーの「グレープ」）を選んだ。月表示に重ねるほかの7つの色と重ならない紫。違う色がよければ指定してほしい
+  - 月表示の行の説明（「すべてのカレンダーを重ねて表示（祝日を含む）」）は、チャット側の前提のとおり外した
+  - シートの見出しの行数: 7行とも、360・375・PC（1280）・1920 のすべてで2行（例「「【連盟】道場部ゲスト」をカレンダー／に追加（自動更新）」）。シートの幅が本文の列（400px）にそろうため、広い画面でも折り返す。指示のとおり見出しの文言は変えていない。1行にしたいなら文言を短くするかシートを広げるかを決めてほしい
+  - シートの見出しの括弧が二重になる（「「【連盟】放送対局」をカレンダーに追加（自動更新）」。行の名前に【】が入ったため。レビューの指摘）。この形でよいか
+  - mj_書籍の予定は今 0件（同期の後の朝まで空、BKS のログのとおり）。行とシートは出るが、購読しても予定はまだ入らない
+  - 文書のずれ（CHAT-1208-LVP-96 の報告に書いたものが残っている。この指示では直していない）: `docs/notes/redirects.md`「常設」の表（末尾スラッシュの 301 の列挙と「28行」）、`docs/notes/static-generation.md`「ページの一覧」の前置きの文に calendar/ が無い（work/1205-top のマージの後に足したい）
+- 未確認の項目:
+  - mj_書籍の予定が、次の同期の後に iCal と月表示に出るか（今は 0件で、出るところを見ていない）
+  - 新しい行のボタン（アイコンだけ）で、実機の Google カレンダーのリンクと webcal のリンクが前と同じく開くか（リンクの形は前の版と同じで、変えたのは行の見た目と読み上げの名前だけ）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3d7a90cf）: https://github.com/retroeater/mj-logs/tree/main/guide/3d7a90cf
+ガイド文書（この版を写した時点の最新、mj 8783e900）: https://github.com/retroeater/mj-logs/tree/main/guide/8783e900
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d7a90cf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md

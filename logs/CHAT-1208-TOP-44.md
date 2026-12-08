@@ -53,6 +53,47 @@ TOP-43 のレビューで出た要修正（`book_list()` の判定の行に、`b
 
 ## 経過
 
+### 着手前の確認（手順0）
+
+- 「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref のコミット: なし。TOP-43 の `## 報告` の状態は「中断」→ 末尾に `/ 続き: CHAT-1208-TOP-44` を足し、「判断が必要なこと」を回答済みに直した
+- work/1208-top は未マージ。#101 は open、ほかのセッションの着手中なし。着手中のコメントを置いた
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 未マージの work/ ブランチ: 1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top（除外）。TOP-41 で調べたとおり、トップの3ファイルを変えるのは 1205-top だけ
+
+### 直し（手順1、e3bc15f71f）
+
+- 直し方: `book_list()` で `book_table()` を1行ずつ呼び（`book_table([r], ...)`）、その結果で同じ ISBN13 の代表の行と著者の並びを決める。行の選び方（表示 N・ISBN13・タイトル・発売日 YYYY-MM-DD の欠け・在籍者の当たらない行）と名前の当て方が pro/ の1か所だけになり、TOP-42 で写した判定の式（提案の `hits`）は無くなった。1行ごとの集計の print は `contextlib.redirect_stdout` で捨てる（同じ集計は pro/ の生成が出す）。使わなくなった `other_book` の import を外した
+- 検査: `test_hidden_rows_do_not_pick_the_row_or_order` を `test_rows_book_table_skips_do_not_pick_the_row_or_order` に替えた。表示 N の行・在籍者の当たらない行（「外」）・発売日の崩れた行（2020-01）が先頭にあり、後ろの在籍者の行が同じ書名・発売日の場合に、代表が在籍者の当たった最初の行（T2）で著者が「登録名」の並び（甲、乙）になること（subTest 3件）
+- 修正前のコード（HEAD＝TOP-43 の後、aba27e158e の版）で新しい検査を流すと、発売日の崩れた行の場合で FAIL（`[('T2', '2020-01-03', ('乙', '甲'))] != [('T2', '2020-01-03', ('甲', '乙'))]`）。表示 N・「外」の場合は aba27e158e で直った分（それより前の版で落ちることは TOP-43 のレビューが確かめた）
+- テスト: `python3 -m unittest discover -s scripts/tests` → OK（2813件）
+- docs/notes/top-page.md の「書籍」の節は今の動きと合っている（変えていない）
+
+### レビュー（docs/notes/self-review.md、1回）
+
+- 対象: `git show e3bc15f71f`。新しい文脈のサブエージェント（general-purpose）に、目的・仕様・観点（境界の場合・前の版との出力の差・検査が前の版で落ちるか・docs との整合・コード規約）を渡した。自分の結論は渡していない
+- 結果: 要修正なし。サブエージェントの確かめ: 前の版のコードで新しい検査が発売日の欠けた場合で落ちる。テスト 2813件 OK。同じ行に同じ名前が2回・別名と今の名前が同じ行・共著・表紙の値の場合を見た。前の版との出力の差は、使われない行に在籍者がいて同じ ISBN の有効な行より前にあり、著者の順が違う場合だけ（直したかった不具合）
+
+| 指摘 | 扱い |
+|---|---|
+| `book_list()` の `warn` は1行ずつ呼ぶので、当たらない登録名の警告が行ごとに「1冊」で出る（前の版は名前ごとに1回、正しい冊数）。本番は `load_books()` が警告を捨てるので影響なし（提案） | 直していない。直した分のレビューは1回だけの決定なので、実装に影響しない提案は #101 のコメントに移した（self-review.md「収束」） |
+| 生成のログから「書籍」シートの集計の行が消えた。`redirect_stdout` はプロセス全体の stdout を差し替えるので、将来 stdout に書く warn を渡すと消える（提案・確認だけ） | 意図どおり（同じ集計は pro/ の生成が出す。今の warn は no-op）。注意点は #101 のコメントに移した |
+| タイトル・ISBN の欠けた行が前にある場合の検査が無い（提案） | 直していない。#101 のコメントに移した |
+
+### origin/cloudflare の取り込み（手順2）
+
+| 回 | 取り込んだ範囲 | 入ってきた変更ファイル（ログを除く） | (3) |
+|---|---|---|---|
+| 1 | f28dec8915..3d7a90cf5f（衝突なし、e417dd3854） | `.github/workflows/run-daily.yml`・`.github/workflows/sync-books-calendar.yml`・`docs/decisions/cloudflare.md`・`docs/decisions/operations.md`・`docs/instruction-template.md`・`docs/notes/books-calendar.md`・`docs/notes/books-freeze.md`・`docs/notes/chat-side-operations.md`・`docs/notes/github-actions.md`・`docs/notes/skills.md`・`scripts/sync_books_calendar.py`・`scripts/tests/test_books_calendar.py` | 行った（最初の取り込み） |
+
+- (0) レビュー: 要修正なし（上）
+- (1) テスト: 取り込み後 `python3 -m unittest discover -s scripts/tests` → OK
+- (2) `git diff --name-only origin/cloudflare...HEAD`: `assets/top.css`・`assets/top.js`・`docs/decisions/top.md`・`docs/logs/CHAT-1208-TOP-40.md`〜`CHAT-1208-TOP-44.md`・`docs/notes/design.md`・`docs/notes/static-generation.md`・`docs/notes/top-page.md`・`scripts/generate_top_page.py`・`scripts/regenerate.py`・`scripts/tests/test_player_parts.py`・`scripts/tests/test_top_page.py`・`top/index.html`（TOP-41・42 の一覧とログ・決定だけ）
+- (3) 比べ（`regenerate-page.yml`、作業ブランチ e417dd3854、dry_run・all・compare_ref＝3d7a90cf5f、run 47982448413、success）: `compare: 差分なし`。楽天の書影は取り直した（書影あり 70冊 / 無し 38冊）。ワークフローがその `data/rakuten_books.json` を比べる側にも写すので、取り直しの差は出ず、除いたファイルは無い。「書籍」シート 110行（表示 N 2）、登録名の値 114（当たらない値 0）、書籍 108冊
+- 直しで top/index.html の中身が変わらないこと: 今のコードで生成し直した top/ がコミット済みのものと違えば、比べる側（cloudflare の古いトップ）の生成と違うので「差分あり」になる。差分なしなので、top/index.html は変わっていない（止まる条件に当たらない）
+- 起動前のスプレッドシートを読み書きする実行: 別のセッションの「候補の調べもの」（47899610594、2026-12-07T19:13 起動）が動いていた。regenerate の dry_run が使う鍵は読み取り用（`SHEETS_READER_SA_KEY`）だけでシートに書かないので、起動した（TOP-40 の回答と同じ扱い）
+- push 直前の再 fetch: `git merge-base --is-ancestor origin/cloudflare HEAD` → 真（取り込み直しなし）
+
 ## 報告
 
 - 状態: 作業中
@@ -69,12 +110,12 @@ TOP-43 のレビューで出た要修正（`book_list()` の判定の行に、`b
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 63e1b3cf）: https://github.com/retroeater/mj-logs/tree/main/guide/63e1b3cf
+ガイド文書（この版を写した時点の最新、mj 8783e900）: https://github.com/retroeater/mj-logs/tree/main/guide/8783e900
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md

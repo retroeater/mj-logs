@@ -123,12 +123,11 @@
 1. 「書籍」タブの現在の列名・行数に `scripts/generate_books_pages.py` の `BOOK_HEADERS`・
    `MIN_BOOKS`/`MAX_BOOKS`（現行150〜300。凍結時点で95行のため、絞り込み後の行数に合わせて見直しが要る）を合わせる。
    **列名はシートの「登録名」に合わせる**（2026-12-03。上の「見出しの現状」）
-2. `scripts/sync_books_calendar.py` も同じ列名を読むため、合わせて直す（`--delete-all` は凍結解除後は使わない想定。
-   残すか消すかは再開時に判断）
+2. カレンダーの同期（`scripts/sync_books_calendar.py`）は **2026-12-08 に戻した**（books/ の生成とは別に、同期に要る列だけを読む形に直し、
+   `--delete-all` は消した。#692、`docs/notes/books-calendar.md`）。books/ の再開で直す作業は無い
 3. `.github/workflows/regenerate-page.yml`「楽天の書影を取得」ステップは、2026-12-03 から `if: false` を外し、週次の `all`（`fetch-youtube.yml` から）と `regenerate-page.yml` を直接手動で実行した `all` で動いている（pro/ の書籍の面のため）。戻す作業は無い
 4. `scripts/regenerate.py` の `FROZEN_FROM_ALL` から `books_pages` を外す（または定数ごと削除する）
-5. `sync-books-calendar.yml` を git の履歴から戻して再開する（再開する場合のみ。削除したコミットは `git log --diff-filter=D --oneline -- .github/workflows/sync-books-calendar.yml`、戻すのは `git checkout <そのコミット>^ -- .github/workflows/sync-books-calendar.yml`。
-   独立ページを作らない決定のため、カレンダー同期自体を続けるかは要判断）
+5. `sync-books-calendar.yml` は **2026-12-08 に戻した**（run-daily のジョブ `books` から毎朝。2の同期と同じ）。戻す作業は無い
 6. 2026-12-22 を過ぎている場合は、生成・同期の前に `scripts/fetch_rakuten_books.py` を実行して
    書影URLを取り直す（3か月ルールを満たすため）
 7. 選手個人ページ（#219、現行サイトの pro/。使うかは #646 で 2026-12-15 までに決める）の書籍セクションで `data/rakuten_books.json` を流用する場合は、
