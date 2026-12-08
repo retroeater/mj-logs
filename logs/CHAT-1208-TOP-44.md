@@ -94,17 +94,25 @@ TOP-43 のレビューで出た要修正（`book_list()` の判定の行に、`b
 - 起動前のスプレッドシートを読み書きする実行: 別のセッションの「候補の調べもの」（47899610594、2026-12-07T19:13 起動）が動いていた。regenerate の dry_run が使う鍵は読み取り用（`SHEETS_READER_SA_KEY`）だけでシートに書かないので、起動した（TOP-40 の回答と同じ扱い）
 - push 直前の再 fetch: `git merge-base --is-ancestor origin/cloudflare HEAD` → 真（取り込み直しなし）
 
+### マージと本番の確かめ（手順2・3）
+
+- `git push origin work/1208-top:cloudflare` → `3d7a90cf5f..8783e90090`（取り込み直しなし。表は上の1回だけ）
+- 8783e90090 の check-runs: Workers Builds（mj・mj-ask・mj-pros-redirect・mj-scheduler）success、regenerate success（check-runs の成功は本番反映の確認にしない）
+- 本番: `curl -A "mj-internal TOP-44" https://ryoei.pro/top/?v=<未使用の値>` の3回目（約1分後）で新しいトップを返した（HTML 115,540 バイト）。`<h2>` の並び: 「お気に入りの予定」「本日の道場ゲスト」「誕生日12月8日（火）」（見出しの「誕生日」の後に日付の段）「書籍」「番組」「今日は何の日？」。6つの面がこの並びにある
+- #101 にマージと確かめ、レビューの提案3件をコメントし、着手中を解除した
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1208-top
-- ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-44.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
-- 確認用URL: なし
-- マージ: 未
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-TOP-44.md
+- 比較URL: https://github.com/retroeater/mj/compare/3d7a90cf5f...8783e90090
+- 確認用URL: なし（本番 https://ryoei.pro/top/ で確かめた）
+- マージ: 済み（8783e90090。条件 (0)〜(3) を満たした。取り込み直しなし）
 - issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと: なし（レビューの提案3件は実装に影響しないので直さず #101 のコメントに移した）
+- 未確認の項目:
+  - 実機のブラウザでの本番の見え方（HTML の見出しの並びまでを確かめた）
 - エラー: なし
 
 <!-- guide-links -->
