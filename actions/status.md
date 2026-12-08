@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 12:24 JST
+- 書き出した時刻: 2026-12-08 12:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 12:24 | push | work/1208-bks | success | #2185（47978492874） | 1分37秒 |
 | 2026-12-08 12:21 | push | work/1208-gdv-close | success | #2184（47978181259） | 1分42秒 |
 | 2026-12-08 12:18 | push | work/1208-bks | success | #2183（47977734124） | 1分15秒 |
 | 2026-12-08 12:05 | push | work/1208-top | success | #2182（47976067644） | 1分28秒 |
 | 2026-12-08 12:04 | push | work/1208-top | success | #2181（47975839354） | 1分49秒 |
-| 2026-12-08 12:01 | push | work/1208-top | success | #2180（47975516623） | 1分45秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 12:24 | check_run | cloudflare | skipped | #2777（47978594024） | 0分01秒 |
 | 2026-12-08 12:19 | check_run | cloudflare | skipped | #2776（47977863784） | 0分01秒 |
 | 2026-12-08 12:06 | check_run | cloudflare | skipped | #2775（47976195383） | 0分10秒 |
 | 2026-12-08 12:04 | check_run | cloudflare | skipped | #2774（47975962717） | 0分01秒 |
 | 2026-12-08 12:02 | check_run | cloudflare | skipped | #2773（47975621396） | 0分01秒 |
-| 2026-12-08 11:59 | check_run | cloudflare | skipped | #2772（47975198051） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -337,6 +337,19 @@
 | 2026-11-02 08:41 | workflow_dispatch | work/1102-nod | success | #17（41363298414） | 2分48秒 |
 | 2026-10-26 07:34 | schedule | cloudflare | success | #16（40240863402） | 0分42秒 |
 | 2026-10-21 11:34 | workflow_dispatch | work/1021-wkp | success | #15（39533793678） | 0分37秒 |
+
+## sync-books-calendar.yml
+
+- 名前: 書籍カレンダーの同期
+- state: active
+
+| 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-08 12:24 | workflow_dispatch | work/1208-bks | success | #11（47978535199） | 0分55秒 |
+| 2026-09-22 20:58 | workflow_dispatch | work/0922-bp | success | #10（35724488886） | 0分35秒 |
+| 2026-09-22 20:55 | workflow_dispatch | work/0922-bp | success | #9（35724163189） | 2分23秒 |
+| 2026-09-22 20:54 | workflow_dispatch | work/0922-bp | success | #8（35724101256） | 0分18秒 |
+| 2026-09-22 11:08 | workflow_dispatch | cloudflare | success | #7（35678361719） | 0分21秒 |
 
 ## sync-dojo-calendar.yml
 
