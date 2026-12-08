@@ -84,17 +84,14 @@
 
 ## 報告
 
-- 状態: 中断
+- 状態: 中断 / 続き: CHAT-1208-TOP-46
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-45.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
 - 確認用URL: なし
 - マージ: 未（ログと決定だけなので、最後のログと決定を cloudflare へ入れる）
 - issue: #101
-- 判断が必要なこと:
-  - 今日は何の日？から番組を外すと、使える日は 180日（タイトル戦の決勝 140日・書籍 77日、重なりを除く）で、1年の半分（183日）に満たない。番組を外したうえで出来事の無い日は面を隠す（年の約半分は面が出ない）か、番組を残すか、ほかの元を足すか
-  - 道場部ゲストの見出し・今日の小見出し・2段目（`workers/ask/data-profile.json` の所属〈正式な書き方〉・期・誕生日・出身地を使う見込み）は、上の判断と一緒に続きの指示で直す
-  - 楽天のクレジットの位置: 規約のページが読めなかったので移していない。読むには、環境のネットワーク設定（Network access の Allowed domains）に webservice.rakuten.co.jp を足すか、チャット側で案内のページを読んで該当の文を指示文に引く
+- 判断が必要なこと: なし（回答済み。2026-12-08、平野さん: 番組を外して年に180日になってもそのまま進め、出来事の無い日は面を隠す。楽天のクレジットはページの一番下に移す〈チャット側が案内のページを読んで引いた〉。道場部ゲストの行は続きの指示で直す）
 - 未確認の項目:
   - 楽天ウェブサービスの規約の第13条と、クレジットの表示の案内のページ（ネットワークの規則で届かない）
 - エラー: なし
@@ -102,12 +99,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a244d01f）: https://github.com/retroeater/mj-logs/tree/main/guide/a244d01f
+ガイド文書（この版を写した時点の最新、mj 0ce2acd7）: https://github.com/retroeater/mj-logs/tree/main/guide/0ce2acd7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

@@ -58,15 +58,88 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手
+
+- 0章: 指示欄の末尾と指示文の最後の行は一致
+- 指示文は、見出しから「作業ブランチの片付け」の行までが1行につながって貼られた（`## 指示` 欄には受け取ったまま写した）。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はその1行の中にすべてあり、欠けはない
+- Chat-Ref の重複なし。origin/work/1208-gdv-decisions なし → `git checkout -b work/1208-gdv-decisions origin/cloudflare`。ログ先行 push: d2a1e1a507
+
+### 記録済みかの確かめ（`git grep -n 'タイムライン\|人が写\|1103-ryo5\|tabular-nums\|RYO-05' -- docs/decisions`、origin/cloudflare）
+
+- r/ の素材の取り方: 記録なし。docs/decisions/ryoei.md に `## 2026-11-03（CHAT-1103-RYO-05）` の見出しは無い（RYO-04 の次は RYO-06）。当たりは operations.md:551・583（別の系列の X のタイムラインの取得）と site-review.md:356「`fetch_x_posts.STATUS_RE` は残す。work/1103-ryo5 が使うため、その扱いが決まるまで（21:39）」だけ
+- `tabular-nums`: site-review.md:136（SWP-18 の (1)、表の数字の列の一般の決まり）と :140「`rh_results_detail` の着順の列に (1) を今すぐ当てるかは、この指示では決めない（見た目が少し変わるので、当てるなら別の指示でプレビューを見てから）」だけ。「当てない」の決定は記録なし
+- docs/notes/design.md:97「表の数字の列（`rh_results_detail`）」は「着順は `min-width: calc(3.2em + 8px)`（数字を等幅〈`tabular-nums`〉にしていないため `ch` でなく `em` で決めている…）」で、「当てない」と矛盾しない → 直さない
+
+### 未マージの work/ ブランチ（止まる条件に当たった）
+
+- `git branch -r --no-merged origin/cloudflare` の各ブランチで docs/decisions/ryoei.md・site-review.md を変えているのは origin/work/1103-ryo5（32a40dec19、2026-11-03「docs: record RYO-05 decisions for r/」）だけ。site-review.md を変えるブランチは無い
+- work/1103-ryo5 は ryoei.md の RYO-04 の後に、今回足す予定と同じ `## 2026-11-03（CHAT-1103-RYO-05）` の節を足している（引用）:
+
+```
+## 2026-11-03（CHAT-1103-RYO-05）
+
+- r/ の空間の写真と掲載するコンテンツは、retroeater の X のタイムラインから取って提案してよい（#657）
+- 飲食店の投稿は不要（「ログ」でカバーしている）。平野のルーツ・バックグラウンド・ポートフォリオが分かる内容がよい
+- 時代を行き来できる（空間で連続的にも、非連続的にも）とよい。ニューヨーク時代はニューヨーク時代の空間を歩き回る、など
+- 取るのは写真付きの投稿だけ。X API の費用の上限は $15（新しい順に取り、超えたら止める）。分類と場面の案づくりの Claude API の上限は $5
+- 人（本人・家族・ほかの人）が写った写真は候補から外し、風景・物・場所の写真だけを候補にする（空間は「誰もいない記憶の世界」のため）
+```
+
+- 指示文の決定との違い: ブランチの記録には「CHAT-1103-RYO-05 の調べの仕組み（work/1103-ryo5）は cloudflare に入れず、場面を作り終えたらブランチごと消す」が無い（その決定は RYO-05 より後に出たものと思われる）。「時代を行き来できる」に「空間で連続的にも、非連続的にも」「ニューヨーク時代は…」の具体があり、指示文には「約15年分。ニューヨーク駐在以降は写真が多い」がある。趣旨の矛盾は無い
+- 止まる条件「未マージの work/ ブランチが docs/decisions/ryoei.md・site-review.md の同じ節を変えている」に当たるため、ryoei.md には足していない。決定は「work/1103-ryo5 は cloudflare に入れない」なので、そのブランチの記録は cloudflare に届かない。どの文面で ryoei.md に入れるか（ブランチの記録を写して「消す」の1行を足す、指示文の文面で書く等）は「判断が必要なこと」に書いた
+- `git ls-remote --heads origin work/1103-ryo5`: `32a40dec19a022edaac282aada3ceab1889880ab	refs/heads/work/1103-ryo5`（今もある。消していない）
+
+### site-review.md に足した文面（当たる未マージのブランチなし）
+
+SWP-18 の節の行の末尾に置き換えの印:
+
+```
+- `rh_results_detail` の着順の列に (1) を今すぐ当てるかは、この指示では決めない（見た目が少し変わるので、当てるなら別の指示でプレビューを見てから） → 置き換え: 2026-10-11（CHAT-1208-GDV-14 で記録）
+```
+
+SWP-18 の節の次（2026-10-12 の HOU-28 の前）に新しい節:
+
+```
+## 2026-10-11（CHAT-1208-GDV-14 で記録）
+
+チャットで決め、docs/decisions に記録が無かったもの。チャット側のメモリーの控え（平野さんの発言の記録）から CHAT-1208-GDV-14 で記録した（元の指示の Chat-Ref は控えに無い）。
+
+- `rh_results_detail` の着順の列に `tabular-nums` は当てない。このページはやがて作り直す（2026-10-11 の CHAT-1011-SWP-18 の「(1) を今すぐ当てるかは、この指示では決めない」を置き換える）
+```
+
+- 見出しは README の `## YYYY-MM-DD（Chat-Ref）` に合わせ、元の Chat-Ref が分からないため記録した指示の Chat-Ref を「で記録」と添えた（design-renewal.md の「DSN-02 で記録した」、ryoei.md の RYO-14 の節の「CHAT-1204-… で記録」にならった）
+
+### そのほか
+
+- この指示の決定（2026-12-08、今すぐ記録する）を docs/decisions/operations.md に足した
+- #657 へのコメントは書いていない（素材の取り方の決定を ryoei.md に記録していないため）
+- 差分は docs/decisions/・docs/logs/ だけ。規則は変えていないので、冒頭の「マージ:」の行のとおり cloudflare へ入れる
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-gdv-decisions
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-decisions
+- 確認用URL: なし
+- マージ: ログと決定のみ（cloudflare へ 90c4410000 で入れた。fast-forward。この最終ログも追いの push で入れる）
+- issue: #657（コメントしていない）
+- 判断が必要なこと:
+  - r/ の素材の取り方（CHAT-1103-RYO-05）は、未マージの work/1103-ryo5（32a40dec19）が docs/decisions/ryoei.md に同じ節をすでに足していたため、止まる条件のとおり ryoei.md に記録していない。そのブランチは cloudflare に入れない決定なので、記録は cloudflare に届かない。ryoei.md に入れる文面（ブランチの節を写し「work/1103-ryo5 は cloudflare に入れず、場面を作り終えたらブランチごと消す」を足す／指示文の文面で書く）を決めてほしい。両者の違いは経過の「未マージの work/ ブランチ」に書いた
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ff2c7ab6）: https://github.com/retroeater/mj-logs/tree/main/guide/ff2c7ab6
+ガイド文書（この版を写した時点の最新、mj 0ce2acd7）: https://github.com/retroeater/mj-logs/tree/main/guide/0ce2acd7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

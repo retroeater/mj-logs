@@ -61,6 +61,19 @@
 
 ## 経過
 
+### 着手前の確認（2026-12-08）
+
+- Chat-Ref の重複: CHAT-1208-SNB-04 のコミット・ログは無かった。SNB は4本目（最初の指示ではない）
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。0.: ログの「指示」欄の末尾は指示文の最後の行と一致
+- issue #724 は open。他セッションの着手中コメントは無い（最後のコメントは SNB-03 の完了）
+- 続きの指示の本数: SNB-01 → 02 → 03 → 04 で4本目（`docs/notes/branch-operations.md`「続きの指示の本数」により「判断が必要なこと」に書く）
+- 0章ゲート: CLAUDE.md 21,655 B・handover.md 22,478 B（警告域 25,600 B より下）。作業ブランチ work/1208-snb は `origin/cloudflare`（0695c0865c）に早送りした（前の作業はすべてマージ済み）
+- 同じ目的の issue: #724 だけ（「採用 SNS ブック」で検索）
+- 未マージの work/ ブランチ: 触るファイル（`update_sns_book.py`・`lib/sns_book.py`・`update-sns-book.yml`・`lib/candidates_book.py`・`test_sns_book.py`・docs/notes/sns-book.md・research-candidates.md）を変えているのは `work/1115-rsc-autowrite` の `scripts/lib/candidates_book.py` だけ（末尾に `STATE_ADOPTED = "採用"` を足す）。
+  同じ節を変えないため、この指示では `candidates_book.py` に定数を足さず、`update_sns_book.py` に「採用」の値を置く（1115 がマージされたら片方にまとめられる）
+- 前提の確かめ: `run_update()` は `merge_ids()` → `check_inputs_kept()` → `write_checked()` の順で、前提どおり。`research_candidates.sns_key()` は「名前 SNS」。【2】の決まり（機械が書くのはシート・名前・名前かな・状態）は `sb.IDS_MACHINE` と docs/notes/sns-book.md のとおり
+- R_候補 を読めるか: update-sns-book の認証は `LIVE_SHEETS_SA_KEY`（live-channel-writer、ADC）で、docs/notes/research-candidates.md の表では R_候補 の編集者。作業ブランチの dry-run で実際に読めるかを確かめる
+
 ## 報告
 
 - 状態: 対応中
@@ -77,12 +90,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ff2c7ab6）: https://github.com/retroeater/mj-logs/tree/main/guide/ff2c7ab6
+ガイド文書（この版を写した時点の最新、mj 0ce2acd7）: https://github.com/retroeater/mj-logs/tree/main/guide/0ce2acd7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce2acd7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
