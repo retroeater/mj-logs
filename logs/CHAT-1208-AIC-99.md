@@ -90,7 +90,7 @@ CHAT-1208-AIC-97 はシートを読む鍵が無く中断した。その後、平
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1209-AIC-100
 - ブランチ: work/1208-aic-seatchk
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-AIC-99.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-aic-seatchk
@@ -108,12 +108,12 @@ CHAT-1208-AIC-97 はシートを読む鍵が無く中断した。その後、平
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8ca4a07b）: https://github.com/retroeater/mj-logs/tree/main/guide/8ca4a07b
+ガイド文書（この版を写した時点の最新、mj 9cd310cd）: https://github.com/retroeater/mj-logs/tree/main/guide/9cd310cd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd310cd.md
