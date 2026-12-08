@@ -71,6 +71,66 @@ CHAT-1208-MWG-01 の「判断が必要なこと」(c) への回答。Modern Web 
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0章: ログの「指示」欄の末尾が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致した
+- 同じ Chat-Ref のコミット: なし。`MWG` は CHAT-1208-MWG-01〜04 と同じチャットの続きの連番
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1208-mwg を origin/cloudflare（0ce2acd7ed）へ早送りして使った
+- 未マージの work/ ブランチで `docs/notes/skills.md` を変えているもの: なし
+
+### 手順1: issue の検索・MWG-04 の報告
+- `is:issue` で、クローズ済みを含めて検索した
+  - `modern-web-guidance`: 0件
+  - `"Modern Web Guidance"`: 0件
+  - `Baseline`: 16件。open は #105 だけで、主題は Speculation Rules（別の論点）。止まる条件に当たらない
+- CHAT-1208-MWG-04 のログの `## 報告` を直した: 状態「完了」、判断が必要なこと「なし（回答: 残件が無いので続きは要らない。2026-12-08、平野さん）」
+
+### 手順2: 既存の記述・コマンドの確認・節の追加
+- `docs/notes/skills.md`: 「plugin の扱い」は claude.ai のアカウントの plugin の扱いで、npx で引く資料とは別。矛盾する記述は無い。「コンテキストの負荷」も矛盾しない
+- `docs/notes/` のほか: Modern Web Guidance に触れた記述は無い。Baseline は cloudflare.md の「見送り」の表と lighthouse の参照だけで、決定と食い違わない。参照の一句を足す箇所は無い
+- 節に書いた事実は CHAT-1208-MWG-01 のログ（残っていた）で確かめた: 版 1.0.4、発行 GoogleChrome、Apache-2.0、Node 22 以上、テレメトリ既定で有効（play.googleapis.com）、止め方3つ、`search` の JSON は `id` と `description` だけ
+- 版を固定したコマンド: `DISABLE_TELEMETRY=1 npx --yes modern-web-guidance@1.0.4 search "<クエリ>" --telemetry=false` は終了コード 0、所要 2.72 秒（初回の npm からの取得を含む）。`--version` は 1.0.4。認証・対話の入力は求められなかった
+- `retrieve` は版を固定した形では実行していない（指示は `search` 1回）。形は MWG-01 で確かめた形に版を付けただけ
+- 節は「## rules（.claude/rules/）」の後ろ、「## コンテキストの負荷」の前に独立した節として足した（コミット cc58ce1969）。全文:
+
+> ## Modern Web Guidance（必要なときだけ引く資料）
+>
+> Chrome の Modern Web Guidance（https://developer.chrome.com/docs/modern-web-guidance 、npm の `modern-web-guidance`。発行 GoogleChrome、Apache-2.0、Node 22 以上）は、plugin・skill として入れず、必要なときだけ `npx` でガイドを引く（2026-12-08 の決定。docs/decisions/operations.md）。
+>
+> - 使う場面: 新しい操作部品（検索欄・ダイアログ・並べ替えなど）・フォーム・アニメーションを作る・直す指示で、チャット側が指示文の手順に書いたときだけ。デザインの基準は docs/notes/design.md が正
+> - 引き方（版は 1.0.4 に固定。上げるときは指示で明示する）:
+>   - `DISABLE_TELEMETRY=1 npx --yes modern-web-guidance@1.0.4 search "<英語のクエリ>" --telemetry=false` — 候補の JSON（`id` と `description` だけ。似ている順）
+>   - `DISABLE_TELEMETRY=1 npx --yes modern-web-guidance@1.0.4 retrieve "<id>" --telemetry=false` — ガイドの Markdown（1本でおよそ 5〜10KB。大きい `js` は約 30KB）
+>   - どちらも取得済みなら1秒前後、初回は npm からの取得を含めて数秒。`search` はパッケージ内の索引で引き、ネットワークを待たない
+> - 決め:
+>   - `DISABLE_TELEMETRY=1` と `--telemetry=false` を必ず付ける（既定でテレメトリが有効で、利用記録を play.googleapis.com へ送る。`.mwgrc` の `"telemetry": false` でも止まる）
+>   - `@latest` は使わない（実行のたびに npm の最新のコードを動かすため）
+>   - `install`（skill の導入）はしない。入れるとほかの指示の振る舞いが変わる
+>   - `legacy-scan`（古い書き方の洗い出し）は定期実行しない。使うときも、Python の生成スクリプトの中の HTML は見られず、決まった形しか拾わない（検索欄の変換中の Enter の判定漏れは4箇所のうち1箇所しか拾わなかった）ので、grep での洗い出しと併せる
+> - 注意:
+>   - ガイドの本文を公開のログ・docs に全文で写さない（mj-logs は public。要点を自分の言葉でまとめる）
+>   - npm に届かないときは、別の入手手段（git clone・ミラー）を試さずに止まって報告する
+>
+
+### 手順3: 決定・マージ
+- docs/decisions/operations.md に「2026-12-08（CHAT-1208-MWG-05）」を足した
+- 差分の範囲: `docs/notes/skills.md`（節1つ）、docs/decisions/operations.md、docs/logs（MWG-04・MWG-05）だけ。ガイド4文書・スクリプト・hook・ワークフロー・`.claude/` は変えていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-mwg
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-MWG-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-mwg
+- 確認用URL: なし（ドキュメントだけで、ページは変わらない）
+- マージ: 未（このあと行う）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: `retrieve` を版を固定した形（`@1.0.4`）では実行していない（指示は `search` 1回。同じパッケージの別の命令）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
