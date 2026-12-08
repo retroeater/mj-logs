@@ -89,30 +89,141 @@ CHAT-1208-SNB-02（#724）の判断待ちへの回答。平野さんが【2】�
 
 - 入力は SNB-02 と同じ（kind G・model claude-haiku-5-5・max_cost 5・max_uses 3・limit 50）で、targets を「区分2」「区分1」にした
 - 区分2: run 47933551793（43人、success）で調べる SNS が残る人が0人になった。run 47899610594 は待たなかった（決定のとおり）
-- 区分1: 候補タブの行を除いて 1,051人（試しの10人を除く）。1回 約9分。9回（450人）を終えて続けている。1回ずつの表は実行の終わりに下の「実行の結果」に書く
+- 区分1: 候補タブの行を除いて 1,051人（試しの10人を除く）。1回 約9分。22回（50人ずつ、最後の回は1人）で調べる SNS が残る人が0人になった
+- 01:3x UTC にこのセッションのコンテナが再起動し、続けて回す手元のスクリプトが止まった。そのとき動いていた run 47962244738 は success で終わっていて（起動から 8分）、その結果を読んでから続きを起動した。費用・書き込みの重なりは無い
+- どの run も conclusion success。Claude API の支出の上限・クレジット、X API・YouTube Data API の止める状態は出なかった。書き込みは R_候補 の「候補」タブだけ（実行サマリに他のタブ・SNS ブックへの書き込みは無い。G のコードは「候補」タブにしか書かない）
+
+### 実行の結果
+
+区分2（残り）:
+
+| run | 人 | 行 | 実額 | X API | YouTube API | 止めた |
+|---|---|---|---|---|---|---|
+| 47933551793 | 43 | 128 | $1.5788 | 10 | 1 | なし |
+
+区分1:
+
+| run | 人 | 行 | 実額 | X API | YouTube API | 止めた |
+|---|---|---|---|---|---|---|
+| 47935125135 | 50 | 94 | $1.9814 | 0 | 1 | なし |
+| 47936782457 | 50 | 100 | $1.9777 | 0 | 1 | なし |
+| 47938492560 | 50 | 107 | $1.9536 | 0 | 0 | なし |
+| 47940013071 | 50 | 97 | $1.9684 | 0 | 1 | なし |
+| 47941558310 | 50 | 99 | $1.8353 | 0 | 0 | なし |
+| 47943041412 | 50 | 106 | $1.9811 | 0 | 0 | なし |
+| 47944494003 | 50 | 104 | $2.0866 | 0 | 1 | なし |
+| 47946063405 | 50 | 99 | $2.2625 | 0 | 1 | なし |
+| 47947432447 | 50 | 102 | $2.0042 | 0 | 0 | なし |
+| 47948901094 | 50 | 97 | $2.1203 | 1 | 1 | なし |
+| 47950349683 | 50 | 102 | $1.9991 | 2 | 1 | なし |
+| 47951758974 | 50 | 96 | $1.9544 | 0 | 0 | なし |
+| 47953184482 | 50 | 102 | $1.9282 | 0 | 1 | なし |
+| 47954509511 | 50 | 107 | $2.1279 | 0 | 0 | なし |
+| 47955813295 | 50 | 102 | $2.1468 | 0 | 1 | なし |
+| 47957175108 | 50 | 100 | $2.0862 | 2 | 0 | なし |
+| 47958449241 | 50 | 95 | $1.9018 | 0 | 0 | なし |
+| 47959716400 | 50 | 101 | $1.9240 | 1 | 1 | なし |
+| 47961018904 | 50 | 100 | $1.9868 | 0 | 0 | なし |
+| 47962244738 | 50 | 110 | $1.8957 | 0 | 1 | なし |
+| 47963472236 | 50 | 101 | $1.8459 | 1 | 0 | なし |
+| 47964731753 | 1 | 2 | $0.0388 | 0 | 0 | なし |
+
+- 区分2 合計: 43人・128行・実額 $1.5788（1人 $0.0367）、要求 43回、入力 2,424,466・出力 59,760 トークン、Web 検索 126回・取得 35回、X API 10回・YouTube Data API 1回
+- 区分1 合計: 1,051人・2,123行・実額 $42.0067（1人 $0.0400）、要求 1,051回、入力 69,958,929・出力 1,200,869 トークン、Web 検索 3,110回・取得 996回、X API 7回・YouTube Data API 11回
+- 1回の時間は区分1 で 8〜9分（区分2 より短い。名前で見つかる候補が少なく、照らす回数も少ないため）
+- run 47899610594 は最後に見た時点（02:0x UTC）でも queued・updated_at 2026-12-07T19:13:05Z のまま。区分2 に調べる人が残っていないので、後で動いても Claude API は呼ばない（対象0人で終わる）
+
+### ログと決定を `cloudflare` へ
+
+- `origin/cloudflare` の取り込みで docs/decisions/automation.md の末尾の追記どうし（CHAT-1208-WKP-42 とこの指示）が衝突し、日付の順に両方を残して解いた。`cloudflare` との差は docs/logs と docs/decisions だけで、`git push origin work/1208-snb:cloudflare`（d0ef91208c..fc23adb818）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-snb
-- ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-03.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-SNB-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（ページ・生成物は変えていない。Actions の実行で確かめた）
+- マージ: ログと決定のみ（fc23adb818。コードは変えていない）
 - issue: #724
+- 手順1（【2】に入れた採用の ID。スプレッドシートは読めないので、試しのログと毎朝の sns / update の実行サマリの差で確かめた。詳しくは `## 経過`「手順1」）:
+
+| 項目 | 数 |
+|---|---|
+| 採用した行 | 5行（異なる ID は4件・3人。指示文の「4人分」は4件だった） |
+| 【2】に入っている | 4件（X 1・note 2・YouTube 1） |
+| 【2】に入っていない | 0件 |
+| 【3】の状態 | X「既定のアイコン」1／note「未取得(取得しない)」2／YouTube「YouTube のデータに無い」1 |
+
+- 人数と run:
+
+| 区分 | 回した人数 | 残り | run |
+|---|---|---|---|
+| 区分2 | 43人（SNB-02 の 610人と合わせて 653人） | 0人 | 47933551793 |
+| 区分1 | 1,051人（試しの10人は SNB-01 で済み） | 0人 | 47935125135〜47964731753 の22回（一覧は `## 経過`「実行の結果」） |
+
+- 確度（区分2 の残り43人）:
+
+| SNS | 照合済み | 未照合 | 見つからない |
+|---|---|---|---|
+| X | 6 | 5 | 31 |
+| note | 1 | 3 | 39 |
+| YouTube | 1 | 0 | 42 |
+
+| 未照合の理由 | 件数 |
+|---|---|
+| note: プロフィールのページを開いていない(同じ会話の web_fetch に無い) | 3 |
+| X API(表示名・自己紹介): 名前が無い | 3 |
+| 【2】のほかの行と同じ ID | 1 |
+| X API: アカウントが無い | 1 |
+
+- 確度（区分1）:
+
+| SNS | 照合済み | 未照合 | 見つからない |
+|---|---|---|---|
+| X | 1 | 6 | 224 |
+| note | 0 | 4 | 881 |
+| YouTube | 4 | 7 | 996 |
+
+  照合済みの割合: 区分1 は 2,123行中5行（0.2%）。区分2（SNB-02 と合わせて 1,753行）は 154行（8.8%）
+
+| 未照合の理由 | 件数 |
+|---|---|
+| note: プロフィールのページを開いていない(同じ会話の web_fetch に無い) | 4 |
+| X API: アカウントが無い | 4 |
+| YouTube Data API(題・説明): 麻雀の語が無い | 3 |
+| YouTube Data API(題・説明): 名前が無い | 2 |
+| YouTube Data API(題・説明): 名前が無い(説明にだけある) | 1 |
+| 【2】のほかの行と同じ ID | 1 |
+| X API(表示名・自己紹介): 麻雀の語が無い | 1 |
+| X API(表示名・自己紹介): 名前が無い | 1 |
+
+- 費用:
+
+| 区分 | 実額 | 1人あたり | X API | YouTube Data API |
+|---|---|---|---|---|
+| 区分2 | $1.5788 | $0.0367 | 10回 | 1回 |
+| 区分1 | $42.0067 | $0.0400 | 7回 | 11回 |
+| 計 | $43.5855 | $0.0398 | 17回（見込み $0.17） | 12回 |
+
+  12月の実額の合計（`research-candidates.yml` の実行のログから。Actions の外の分は見えない）: $70.6411（SNB-01 $1.4212・SNB-02 $25.6344・この指示 $43.5855）
+- run 47899610594 の最後の状態: queued（02:0x UTC に確かめた。取り消しは SNB-02 で HTTP 409。区分2 に調べる人が残っていないので、動いても API は呼ばない）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目:
+  - 採用した YouTube の1件の【3】の画像: data/youtube_channels.json に入るのは毎週月曜 03:00 JST の YouTube の情報の取得（fetch-youtube.yml）の後。その次の毎朝の sns / update の実行サマリで「YouTube のデータに無い」が1減れば済む
+  - note・YouTube の採用の3件は、人まで突き合わせず状態ごとの数の差で確かめた（X の1件は人と ID で確かめた）
+  - run 47899610594 が後で動くか・消えるか（GitHub の側の滞り）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7505e340）: https://github.com/retroeater/mj-logs/tree/main/guide/7505e340
+ガイド文書（この版を写した時点の最新、mj 9aecb13c）: https://github.com/retroeater/mj-logs/tree/main/guide/9aecb13c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md

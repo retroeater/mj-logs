@@ -315,22 +315,14 @@ rule を足すときの決まり:
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1208-GDV-08
+- 状態: 完了
 - ブランチ: work/1208-gdv-rules
-- ログ: https://github.com/retroeater/mj/blob/work/1208-gdv-rules/docs/logs/CHAT-1208-GDV-07.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-rules
 - 確認用URL: なし
-- マージ: 未（指示どおり判断待ち。ログと決定も、未マージのコードが残るので cloudflare へは入れていない）
+- マージ: 済（CHAT-1208-GDV-08 で 3b157cd17e..be562761d7）
 - issue: #301
-- 判断が必要なこと:
-  - マージするか（差分の全文は経過の「整理後の全文」）
-  - rules の合計の上限: 案（警告域 8,192・上限 10,240 バイト）のままでよいか。1段目の実測は 3,409。2段目の見込み（code 約1.6KB・site-files 約0.9KB）を足しても約5.9KB で、警告域の下に約2.3KB の余裕がある
-  - 移さなかった箇所（指示は CLAUDE.md の2か所の「全部」を移す指定だったが、指示の前提の「ファイルを開いてから直す場面の規則だけ移す」を優先した。指示文の記述同士の食い違い）:
-    - CLAUDE.md「ブランチ運用」の `.github/workflows/` の項の要（マージ前の手動実行）。マージだけを行うセッションでも要るため（1回目のレビューの指摘）
-    - 更新ルールの「置き換え」の項（docs/notes を直すときも要る）・「センサー化した規則」の項（テスト・hook を足す場面で要る）・「issue・コメントからの参照」の項（issue を書く場面で要る）
-  - chat-side-operations.md の純増を避けるため、スクリーンショットの項（「マージしてよい」にスクリーンショットが添付されているとき）を docs/notes/chat-routines.md「指示の種類ごとの確かめ」の「マージ・クローズの指示」の項へ移した。毎回読む文書から外れてよいか
-  - 次の確かめ: 新しいセッションで、起動時から置いてある rule が読み込まれるか。この指示の中では、同じセッションで後から足した guide-docs.md は当たるファイルを2回 Read しても現れず、一度読み込まれた workflows.md も書き換えた後に再び現れなかった。新しいセッションで確かめるには rule が作業ブランチか cloudflare に要る（作業ブランチのまま確かめるなら、新しいセッションで work/1208-gdv-rules を用意して当たるファイルを Read する）
-  - 範囲の外: #311（Claude Code の応答言語を settings.json の language で固定する、open）は GDV-06 で入れた `language` と同じ論点。閉じるか・GDV-06 の結果を書くかは触れていない
+- 判断が必要なこと: なし（回答: マージを承認。起動時の読み込みの確かめと2段目は別の指示）
 - 未確認の項目:
   - 起動時から置いてある rule が読み込まれるか
   - Bash の `cat`・`head`、Write（新しいファイル）、`git rm`・`git mv` で読み込まれるか
@@ -341,12 +333,12 @@ rule を足すときの決まり:
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3b157cd1）: https://github.com/retroeater/mj-logs/tree/main/guide/3b157cd1
+ガイド文書（この版を写した時点の最新、mj 9aecb13c）: https://github.com/retroeater/mj-logs/tree/main/guide/9aecb13c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md

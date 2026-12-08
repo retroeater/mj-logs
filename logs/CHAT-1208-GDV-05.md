@@ -101,17 +101,14 @@ Chat-Ref: CHAT-1208-GDV-05
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1208-GDV-07
+- 状態: 完了
 - ブランチ: work/1208-gdv-rules
-- ログ: https://github.com/retroeater/mj/blob/work/1208-gdv-rules/docs/logs/CHAT-1208-GDV-05.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-rules
 - 確認用URL: なし
-- マージ: 未（指示どおり。rule は作業ブランチだけ。未マージのコードが残る判断待ちなので、docs/notes/branch-operations.md「マージするとき」の「マージしない指示のログ」によりログと決定も cloudflare へ入れていない。続きの指示のマージで一緒に入る）
+- マージ: 済（CHAT-1208-GDV-08 で 3b157cd17e..be562761d7）
 - issue: #301
-- 判断が必要なこと:
-  - 読み込まれた。クラウドセッションで、セッションの途中に置いた `.claude/rules/workflows.md`（`paths: .github/workflows/**`）が、`.github/workflows/cleanup-logs.yml` の Read の直後に読み込まれ、確かめの語が一致した
-  - 決定（案A）のとおり、次は CLAUDE.md・docs/notes から rule へ移す範囲を表にして決める
-  - 起動時から置いてある場合は確かめていない。cloudflare に入れたあと、新しいセッションで確かめるかどうかも決める
+- 判断が必要なこと: なし（回答: マージを承認。起動時の読み込みの確かめと2段目は別の指示）
 - 未確認の項目:
   - 起動時から置いてある rule が読み込まれるか
   - Bash の `cat`・`head` で読み込まれるか
@@ -121,12 +118,12 @@ Chat-Ref: CHAT-1208-GDV-05
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3a50530f）: https://github.com/retroeater/mj-logs/tree/main/guide/3a50530f
+ガイド文書（この版を写した時点の最新、mj 9aecb13c）: https://github.com/retroeater/mj-logs/tree/main/guide/9aecb13c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fc74a414.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9aecb13c/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
