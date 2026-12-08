@@ -63,28 +63,90 @@
 
 ## 経過
 
+### 着手前の確認
+
+- 0章ゲート: 「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- Chat-Ref: CHAT-1208-SNB-05 のコミットは無い（重複なし）。SNB は続きの5本目
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- issue #724: open（着手時のラベルは「状況: 待ち」→「状況: 対応中」に替えた）。着手中のコメント: https://github.com/retroeater/mj/issues/724#issuecomment-7509798501
+- 他セッションの着手中: なし（#724 の最後のコメントはこのセッションの SNB-04 の判断待ち）
+- 未マージの work/ ブランチで、`scripts/update_sns_book.py`・`scripts/lib/sns_book.py`・`update-sns-book.yml`・`scripts/research_candidates.py` を変えているのは `work/1115-rsc-autowrite` だけ（`research_candidates.py`・`candidates_book.py`。SNB-04 と同じで、この指示で変える関数・節とは重ならない）
+
+### 手順1: SNB-04 のログ
+
+- `## 報告` の状態を「完了」、判断が必要なことを「なし（回答: 続ける指示は要らない、CHAT-1208-SNB-05）」に直した（79729a47ea）
+
+### 手順1: 「一般」の判定を実データで確かめた
+
+- 公開の生成物（workers/ask/data.json など）に所属団体・所属補足は無いため、`update_sns_book.py --check` に一時の集計（「連盟プロ以外」の所属団体・所属補足の形ごとの人数と、【2】の X・note・YouTube の空欄・「-」・入力済みの数）を足し、作業ブランチで check を手動実行した（54eae983ae、run 48012657727、success）。集計は実装に進まないため外した（revert のコミット。続きで要るときは 54eae983ae から戻せる）
+- 連盟プロ以外は 795人。所属団体は `docs/notes/live-page-design.md` の決まり（`連盟`・`最高位戦`・`協会`・`RMU`・`連合`・`WRPM`・`-`。所属補足は `-` の内訳）のとおりの値だけだった
+
+| 所属団体 | 所属補足 | 人数 | X 空欄 | X「-」 | X 入力済み | note「-」 | YouTube「-」 |
+|---|---|---|---|---|---|---|---|
+| - | 空欄 | 301 | 301 | 0 | 0 | 301 | 301 |
+| - | 一般 | 144 | 101 | 0 | 43 | 144 | 144 |
+| 協会 | - | 113 | 29 | 1 | 83 | 113 | 113 |
+| 最高位戦 | - | 98 | 30 | 1 | 67 | 98 | 98 |
+| - | 元連盟 | 55 | 52 | 1 | 2 | 55 | 55 |
+| 連合 | - | 36 | 20 | 0 | 16 | 36 | 36 |
+| RMU | - | 31 | 18 | 0 | 13 | 31 | 31 |
+| - | 元最高位戦 | 6 | 4 | 1 | 1 | 6 | 6 |
+| - | 元協会 | 3 | 3 | 0 | 0 | 3 | 3 |
+| - | 元協会？ | 2 | 1 | 0 | 1 | 2 | 2 |
+| - | 元連合 | 1 | 0 | 0 | 1 | 1 | 1 |
+| - | 元最高位戦？ | 1 | 1 | 0 | 0 | 1 | 1 |
+| - | 元RMU | 1 | 1 | 0 | 0 | 1 | 1 |
+| WRPM | 空欄 | 1 | 1 | 0 | 0 | 1 | 1 |
+| 最高位戦 | 空欄 | 1 | 1 | 0 | 0 | 1 | 1 |
+| 連合 | 元RMU | 1 | 1 | 0 | 0 | 1 | 1 |
+
+- note・YouTube は全員「-」（空欄 0・入力済み 0）。【2】でシートが連盟プロ以外のまま元に無い（「一覧に無い」）5行も、X 空欄・note「-」・YouTube「-」
+- 区分の案:
+  - 一般でない（所属団体がプロ団体。補足は問わない）: 281人（X 入力済み 179）
+  - 一般（所属団体「-」・所属補足「一般」）: 144人（X 入力済み 43 = 例外）
+  - 割り切れない「- / 空欄」: 301人（37.9%）。`docs/notes/live-page-design.md` で「行を足すときに所属が分からなければ、所属団体 `-`・所属補足 空で入れる」とされる形で、所属が分からない人を含む
+  - 割り切れない「- / 元〇〇」（元連盟・元最高位戦・元協会・元協会？・元連合・元最高位戦？・元RMU）: 69人（8.7%、X 入力済み 5）。今はプロ団体に属さない（決定の「一般（プロ団体に属さない人）」の定義には入る）が、所属補足は「一般」ではない
+- 割り切れない行は 301人（「- / 元〇〇」を含めると 370人、46.5%）で、止まる条件の 5% を超える。実装に進まずに止まった
+- 例外の一覧（「- / 一般」で X が入っている 43人、名前・X の ID・プロフィールのリンク）と、参考の「- / 元〇〇」で X が入っている 5人を #724 に書いた: https://github.com/retroeater/mj/issues/724#issuecomment-7509876485 （名前と ID はログに書かない。一覧は run のログから写した）
+
+### 前提との食い違い
+
+- 前提「連盟プロ以外で今 note・YouTube に入っている値は、SNB-03 の時点で採用した試しの分（note 2・YouTube 1）が含まれるはず」: 実データでは連盟プロ以外の note・YouTube は 795人とも「-」で、入力済みは 0。今回だけの書き換え（入力済み→「-」）の対象は 0件で、一度きりの手段は要らない
+- 毎朝の空欄→「-」も、今の時点では note・YouTube は空欄 0（これから加わる人の分だけが対象になる）。X は判定の案しだいで、「- / 一般」の空欄 101、「- / 空欄」を含めると +301、「- / 元〇〇」を含めると +63
+
+### 「保留」の扱い（コードを読んで確かめた。変えていない）
+
+- 写し: `update_sns_book.py` の `adopted_ids()` は状態が「採用」の行だけを写す。「保留」は写さない
+- 調べ直し: `research_candidates.py` の `existing_keys()` は、`recheck` のとき、同じ（種別・対象キー・モデル）のどの行も「状態が却下」か「確度が見つからない」の組だけを調べ直す。「保留」の行は確定の側に数えるので、「保留」の行がある組は調べ直さない（`found_keys()` でも「保留」は候補ありの側）
+- 決定のとおりで、直しは要らない（docs の記録は実装と一緒に行う。この指示では止まったので docs は変えていない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1208-snb
-- ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-05.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-SNB-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
 - 確認用URL: なし
-- マージ: 未
-- issue: #724
-- 判断が必要なこと: なし
+- マージ: ログと決定のみ（実装に進まずに止まった。作業ブランチの一時の集計は戻した）
+- issue: #724（判断待ちのコメント https://github.com/retroeater/mj/issues/724#issuecomment-7509876485 ）
+- 判断が必要なこと:
+  - 止まる条件に当たった: 「一般」の判定で割り切れない行が 5% を超える。連盟プロ以外 795人の区分は、一般でない（所属団体がプロ団体）281・一般（所属団体「-」・所属補足「一般」）144・割り切れない「- / 空欄」301（37.9%）・割り切れない「- / 元〇〇」69（8.7%）。どこまでを一般とするかを決めてほしい。案: (a) 「- / 一般」だけ（X の空欄→「-」は 101）、(b) (a) に「- / 元〇〇」を足す（+63。X 入力済みの例外は +5）、(c) (b) に「- / 空欄」を足す（+301。所属が分からない人を含む）
+  - 前提と実物の食い違い: 連盟プロ以外の note・YouTube は 795人とも今「-」で、入力済みは 0（前提は SNB-03 で採用した note 2・YouTube 1 が入っているはず）。今回だけの書き換えは対象 0件なので、一度きりの手段（入力 mode か一度きりのスクリプト）は作らず、毎朝の空欄→「-」だけにする形でよいか
+  - 例外（「- / 一般」で X が入っている人）は 43人。一覧は #724 のコメントに書いた（上の issue の行の URL）
+  - 「保留」の扱いは、コードがすでに決定のとおり（「採用」だけを写す・recheck は「却下」か「見つからない」の組だけ）。docs への記録は実装の指示で一緒に行う
+  - SNB は続きの指示が5本目
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8d24318e）: https://github.com/retroeater/mj-logs/tree/main/guide/8d24318e
+ガイド文書（この版を写した時点の最新、mj 8835cac0）: https://github.com/retroeater/mj-logs/tree/main/guide/8835cac0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

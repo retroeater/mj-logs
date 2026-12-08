@@ -170,6 +170,24 @@ rule を足すときの決まり:
 | `workflows.md` | `.github/workflows/**` | docs/notes/github-actions.md「ワークフローを変更したとき」（CLAUDE.md「ブランチ運用」の `.github/workflows/` の項は要を残し、細目を rule へ） |
 | `guide-docs.md` | `CLAUDE.md`・`docs/handover.md`・`docs/notes/chat-side-operations.md`・`docs/instruction-template.md` | CLAUDE.md「CLAUDE.md / handover.md の更新ルール」（ページの移行の項・置き換えの項・センサー化した規則の項・issue やコメントからの参照の項は CLAUDE.md に残す） |
 
+## Modern Web Guidance（必要なときだけ引く資料）
+
+Chrome の Modern Web Guidance（https://developer.chrome.com/docs/modern-web-guidance 、npm の `modern-web-guidance`。発行 GoogleChrome、Apache-2.0、Node 22 以上）は、plugin・skill として入れず、必要なときだけ `npx` でガイドを引く（2026-12-08 の決定。docs/decisions/operations.md）。
+
+- 使う場面: 新しい操作部品（検索欄・ダイアログ・並べ替えなど）・フォーム・アニメーションを作る・直す指示で、チャット側が指示文の手順に書いたときだけ。デザインの基準は docs/notes/design.md が正
+- 引き方（版は 1.0.4 に固定。上げるときは指示で明示する）:
+  - `DISABLE_TELEMETRY=1 npx --yes modern-web-guidance@1.0.4 search "<英語のクエリ>" --telemetry=false` — 候補の JSON（`id` と `description` だけ。似ている順）
+  - `DISABLE_TELEMETRY=1 npx --yes modern-web-guidance@1.0.4 retrieve "<id>" --telemetry=false` — ガイドの Markdown（1本でおよそ 5〜10KB。大きい `js` は約 30KB）
+  - どちらも取得済みなら1秒前後、初回は npm からの取得を含めて数秒。`search` はパッケージ内の索引で引き、ネットワークを待たない
+- 決め:
+  - `DISABLE_TELEMETRY=1` と `--telemetry=false` を必ず付ける（既定でテレメトリが有効で、利用記録を play.googleapis.com へ送る。`.mwgrc` の `"telemetry": false` でも止まる）
+  - `@latest` は使わない（実行のたびに npm の最新のコードを動かすため）
+  - `install`（skill の導入）はしない。入れるとほかの指示の振る舞いが変わる
+  - `legacy-scan`（古い書き方の洗い出し）は定期実行しない。使うときも、Python の生成スクリプトの中の HTML は見られず、決まった形しか拾わない（検索欄の変換中の Enter の判定漏れは4箇所のうち1箇所しか拾わなかった）ので、grep での洗い出しと併せる
+- 注意:
+  - ガイドの本文を公開のログ・docs に全文で写さない（mj-logs は public。要点を自分の言葉でまとめる）
+  - npm に届かないときは、別の入手手段（git clone・ミラー）を試さずに止まって報告する
+
 ## コンテキストの負荷
 
 モデルが自動で使う skill の description は毎セッション読み込まれる（`disable-model-invocation: true` のものは除く）。
