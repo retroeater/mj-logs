@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 02:37 JST
+- 書き出した時刻: 2026-12-09 02:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -234,11 +234,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 02:36 | workflow_dispatch | work/1208-prp-note | in_progress | #1248（48120279265） |  |
+| 2026-12-09 02:43 | workflow_dispatch | work/1208-prp-note | in_progress | #1249（48121720825） |  |
+| 2026-12-09 02:36 | workflow_dispatch | work/1208-prp-note | success | #1248（48120279265） | 5分42秒 |
 | 2026-12-09 02:03 | workflow_dispatch | work/1208-top | success | #1247（48113524586） | 8分49秒 |
 | 2026-12-09 01:44 | workflow_dispatch | work/1209-aic-houou | success | #1246（48109755958） | 1分05秒 |
 | 2026-12-09 00:26 | workflow_dispatch | work/1208-wkp-quote | success | #1245（48093515768） | 8分42秒 |
-| 2026-12-09 00:16 | workflow_dispatch | work/1208-wkp-quote | success | #1244（48091509842） | 7分53秒 |
 
 ## regenerate-saikyo.yml
 

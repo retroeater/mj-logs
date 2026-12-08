@@ -103,20 +103,19 @@ TOP-50 は、マージの条件 (3)（全ページの作り直しの比べ）で
 - 確認用URL: https://ryoei.pro/log/
 - マージ: 済み（cloudflare 8c7fb05c70。条件 (1)〜(3) は満たした。取り込み直しは無し）
 - issue: #726・#101（マージと本番の確かめをコメントし、着手中を解除。どちらも開いたまま）
-- 判断が必要なこと:
-  - log/ の問いの答えと出典の表示を、本番でもう1問だけ確かめてよいか。今回は1問を送ったが、こちらの読み取りの誤りで表示を読めなかった
-- 未確認の項目: 本番の log/ の問いの答えと出典の表示。送った本文（`context: "log"`）と応答 200 までは確かめた
+- 判断が必要なこと: なし（回答: 2026-12-09、平野さんが本番の log/ で『ラーメンの店は？』を送り、答え〈件数と新しい投稿5件〉・データの日付・出典のリンクが出ることを画面で確かめた。もう1問は送らない）
+- 未確認の項目: なし（平野さんが画面で確かめた）
 - エラー: なし（確かめのスクリプトの待ち方の誤りは上のとおり）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 465e5cd5）: https://github.com/retroeater/mj-logs/tree/main/guide/465e5cd5
+ガイド文書（この版を写した時点の最新、mj 5ff5fade）: https://github.com/retroeater/mj-logs/tree/main/guide/5ff5fade
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/465e5cd5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/465e5cd5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/465e5cd5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/465e5cd5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/465e5cd5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/465e5cd5/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd310cd.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ff5fade/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/465e5cd5.md
