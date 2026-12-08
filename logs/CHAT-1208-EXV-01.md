@@ -52,6 +52,18 @@
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット・`EXV` の重複なし（全ブランチの履歴・リモートの work/ を検索）。issue 指定なし。実装を含まない（データの追加だけ）ので0章ゲートの対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。手順0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: `origin/work/1208-exv` は無く、`git checkout -b work/1208-exv origin/cloudflare`（着手時 HEAD fee6977）
+- 前提の確かめ:
+  - `regenerate-page.yml` の `target_page` は `set -f` のうえ単語分割で `regenerate.py` に渡す（「複数ならスペース区切り」）ので、`exam exam_episodes` を1回で渡せる。実行でも「対象: exam, exam_episodes」と出た
+  - cloudflare の exam/ の各話のファイルは12本（index.html を除く）。前提の12本と一致
+  - check（`--check`）は `lib/exam.py` の `prepare()` を通り、「<N>本。」を出す。シートは読むだけ（書く処理なし）
+- 起動前のスプレッドシートを読み書きする実行: in_progress・waiting は0件。queued に「候補の調べもの」（research-candidates.yml、2026-12-07T19:13Z 作成の workflow_dispatch）が1本あるが、ジョブが1つも始まっていない（9時間 queued のまま）。これは候補のシート（別のブック）を読み書きするもので、動画のブックのシート「プロテスト」には書かないため、起動を妨げないと判断した
+- 手順1: run 47986672011（work/1208-exv、check、`exam exam_episodes`）→ success。結果:
+  - exam: 通る（13本）/ exam_episodes: 通る（13本）。注釈「check: 止まるページなし」→ 止まる理由0件
+  - シート「プロテスト」は13件。今の12本から1本増える見込み（止まる条件3に当たらない）
+  - 警告は各ページ3件（「別名」の行を使わない、の3件で、プロテストの行とは別の名前の辞書の警告。止まる理由ではない）
+
 ## 報告
 
 - 状態: 対応中
