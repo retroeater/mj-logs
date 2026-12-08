@@ -51,28 +51,47 @@ CHAT-1208-EXV-01 の「判断が必要なこと」2件に平野さんが答え�
 
 ## 経過
 
+- 着手前の確認: CHAT-1208-EXV-02 のコミットなし。`EXV` は EXV-01 の続きなので重複に当たらない。issue 指定なし。実装を含まない（llms.txt の1行・ログ・決定）。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。手順0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: origin/work/1208-exv は origin/cloudflare の祖先（EXV-01 でマージ済み）、ローカルの work/1208-exv も祖先 → `git checkout`（既に上にいた）のうえ `git merge --ff-only origin/cloudflare`（a544d4eefb..8835cac052）
+- 前提の確かめ: llms.txt の59行目は「…受験したプロへのインタビューの動画12本の一覧。各話の個別ページを持つ。」で、報告のとおり（止まる条件に当たらない）
+- 未マージの work/ ブランチとの重なり: `git branch -r --no-merged origin/cloudflare` の各 work/ ブランチのうち llms.txt を変えているのは origin/work/1205-top だけで、変えているのは3行目と12行目（`git diff -U0` の `@@ -3 +3 @@`・`@@ -12 +12 @@`）。59行目とは別の行なので止まらない
+- 手順1: 59行目を「…受験したプロへのインタビューの動画の一覧。各話の個別ページを持つ。」に直した（帰り道の行「…密着インタビュー動画の一覧。」と同じく本数なし）。コミット 477d1db241
+  - ほかの行で本数を書いているもの（直していない）:
+
+    | 行 | 項目 | 本数 |
+    |---|---|---|
+    | 3 | サイトの説明 | 連盟所属プロ約1,100名 |
+    | 16 | 連盟プロ | 麻雀プロ約1,100名 |
+    | 57 | 放送対局 | 動画約3,700本（約960対局） |
+    | 60 | Mつく | 動画61本 |
+    | 64 | ログ | 飲食店1,740店（2,436件） |
+
+- 手順2: CHAT-1208-EXV-01 の `## 報告` の状態を「判断待ち / 続き: CHAT-1208-EXV-02」にした。決定を docs/decisions/exam.md に足した
+- テスト: `python3 -m unittest discover -s scripts/tests` → Ran 2836 tests、OK
+- 差分の自己レビュー（docs/notes/self-review.md）: llms.txt は手書きの文書で、対象（コード・生成物・ワークフロー・配信設定）に当たらないため行っていない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-exv
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-EXV-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-exv
+- 確認用URL: なし（llms.txt の1行の文言だけ）
+- マージ: 済（下の追記の SHA）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8835cac0）: https://github.com/retroeater/mj-logs/tree/main/guide/8835cac0
+ガイド文書（この版を写した時点の最新、mj 69ee22bd）: https://github.com/retroeater/mj-logs/tree/main/guide/69ee22bd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8835cac0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/69ee22bd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69ee22bd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69ee22bd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69ee22bd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/69ee22bd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/69ee22bd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
