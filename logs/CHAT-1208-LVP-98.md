@@ -64,17 +64,61 @@
 
 ## 経過
 
+### 着手前の確認
+- 0: 「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け・取り込みの衝突がそろう（欠けなし）
+- 同じ Chat-Ref のコミット: なし。`work/1208-lvp` はリモートにあり、ローカルと同じ b38785212c
+- issue: #727・#728 とも open（「状況: 待ち」）
+- 未マージの work/ ブランチで、この指示の変わる範囲のファイルを変えるもの: work/1205-top（`check-assets.yml`・`_redirects`・`docs/handover.md`・`docs/notes/static-generation.md`・`navbar.js`・`scripts/regenerate.py`）、work/1208-aic-404（`navbar.js`）
+  - `git merge-tree` で、work/1205-top を cloudflare に取り込むときと、このブランチの上に取り込むときの衝突を比べた。衝突するファイルの一覧はどちらも同じ10件（top/ の生成物・`docs/notes/static-generation.md` など。このブランチが増やす衝突は無い）。`docs/notes/static-generation.md` では衝突の印が2つに分かれるが、calendar/ の行（このブランチの追加）は印の外に残る（同じ行ではない）
+  - work/1208-aic-404・work/1208-top はこのブランチの上へ衝突なしで取り込める
+  - 行・節: work/1205-top は `docs/notes/static-generation.md`「ページの一覧」の同じ節の top/ の行と前置きの文を変えるが、calendar/ の行は別の行（LVP-96 で置いた位置。この指示ではこのファイルを変えていない）。指示文の前提がこの重なりを書いたうえで取り込みの扱いを決めているので、止まる条件の「同じ行・節」には当たらないと読んだ（報告の「判断が必要なこと」に書いた）
+
+### 手順1
+- `origin/cloudflare` が祖先でなかったので merge で取り込んだ（437fa6133f。衝突なし。merge のコミットにトレーラを足した）
+- CHAT-1208-LVP-97 のログの状態を「判断待ち / 続き: CHAT-1208-LVP-98」にした（433ee740e9）
+- 見出しの直し（6ae41877da）: `scripts/generate_calendar_page.py` の定数 `SHEET_TITLE` を消し、h2 を行の名前（`esc(name)`）にした。再生成で `calendar/index.html` の7つの h2 だけが変わった
+- 検査: `scripts/tests/test_calendar_page.py` の見出しの検査を「h2 の中身が行の名前と同じ」に直した。直した検査を先に修正前のコードで回して落ちることを確かめてから、コードを直した（修正後は通る）
+- 決定を `docs/decisions/page-release.md` に足した（433ee740e9）
+- レビューの nit を受けて、docstring の「部品は pro/ の ics_sheet() と同じ(文言・✕・›・アイコン)」に「見出しだけは行の名前」を足した（c4ab47a94e。生成物は変わらない）
+
+### 手順2: マージの前の確かめ（1回目、取り込みの後の版）
+- `python3 -m unittest discover -s scripts/tests`: 2826件 OK。`node --test scripts/tests/js/*.test.js`: 70件 pass
+- プレビュー（6ae41877da 以降の版。URL は最終報告）の `/calendar/` は生成物と同じバイト列
+- headless Chrome（プレビュー、UA に mj-internal）。4つの幅とも状態 200・横のはみ出し 0・noindex・ページのエラー 0・7行:
+
+  | 行 | 見出し（シートの h2） | 360 | 375 | PC（1280） | 1920 |
+  |---|---|---|---|---|---|
+  | 1 | 【連盟】予定表 | 名前と同じ・1行 | 同 | 同 | 同 |
+  | 2 | 【連盟】放送対局 | 名前と同じ・1行 | 同 | 同 | 同 |
+  | 3 | 【連盟】道場部ゲスト | 名前と同じ・1行 | 同 | 同 | 同 |
+  | 4 | 【連盟】誕生日 | 名前と同じ・1行 | 同 | 同 | 同 |
+  | 5 | 【連盟】書籍 | 名前と同じ・1行 | 同 | 同 | 同 |
+  | 6 | 【Mリーグ】試合日程 | 名前と同じ・1行 | 同 | 同 | 同 |
+  | 7 | 【最強戦】試合日程 | 名前と同じ・1行 | 同 | 同 | 同 |
+
+  | 行 | 開く | ✕ | 外側 | Esc | フォーカスが行に戻る | URL をコピー | 4つの幅 |
+  |---|---|---|---|---|---|---|---|
+  | 1〜7（各行） | 可 | 閉じる | 閉じる | 閉じる | 戻る | その行の URL・「コピーしました」 | すべて同じ |
+
+  判定の中身は CHAT-1208-LVP-96 のログ「手順2」と同じ（開く: シートと幕が見え `aria-expanded` が true でフォーカスがシートの中。閉じる: 隠れて false で、フォーカスが押した行へ戻る。外側は幕の (5, 60) を押した。コピーはクリップボードを読んで、`data-ics-copy`〈webcal の URL の https 版〉と比べた）。行の名前も4つの幅とも1行
+- このプレビューの版は取り込みの後（437fa6133f の後）なので、「`origin/cloudflare` を取り込んだ後にやり直す」も兼ねる。マージ直前に cloudflare が進んでいれば、もう一度取り込んでやり直す
+
+### マージの後の自動再生成の見積もり
+- `regenerate.py` の `pages_for_changes()` は、`scripts/lib/` の下のファイルが変わると全ページ（凍結を除く）を選ぶ。この差分は `scripts/lib/icons.py`（CHAT-1208-LVP-97 のアイコンの追加）を含むので、マージの push で regenerate-page.yml は30ページを選ぶ（ask_data ほか。指示文の前提の「`calendar/` だけ」より広い）
+- 共有の部品を変えたので、作業ブランチで regenerate-page.yml を手動実行した（target_page all・dry_run・compare_ref cloudflare。生成して、cloudflare のコードの生成物と違うファイルの名前と行数を出す。コミットしない）
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a544d4ee）: https://github.com/retroeater/mj-logs/tree/main/guide/a544d4ee
+ガイド文書（この版を写した時点の最新、mj a244d01f）: https://github.com/retroeater/mj-logs/tree/main/guide/a244d01f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

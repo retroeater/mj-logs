@@ -54,15 +54,97 @@ CHAT-1208-MWG-03 の「判断が必要なこと」（2回目の自己レビュ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致した
+- 同じ Chat-Ref のコミット・ログ: なし（MWG-01〜03 の続きで同じセッションの4本目）
+- 作業ブランチ: origin/work/1208-mwg はマージ済み、ローカルも origin/cloudflare の祖先。`git merge --ff-only origin/cloudflare` で 0423a36575 へ進めた
+- 未マージの `work/` ブランチで2つのファイルを変えているもの: なし
+- 指示文の issue: 対象なし。雛形の行: 欠けなし
+- 続きの指示の本数: MWG-01 → 02 → 03 → 04 で4本目（docs/notes/branch-operations.md「続きの指示の本数」により報告の「判断が必要なこと」に書く）
+- CHAT-1208-MWG-03 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1208-MWG-04」にした
+
+### 直す前の行
+
+`scripts/tests/js/ime_enter.test.js`（14〜15 行・30 行）: コメントが `const ENTER` の上にあり、`const INDEX` から離れていた。
+
+```
+14: // 索引(pro/search.json・houou/search.json の players の行: 名前・読み・ローマ字・最後の期・リーグ・所属・入会・写真・slug)
+15: const ENTER = 13;
+30: const INDEX = {
+```
+
+`scripts/tests/js/fake_dom.js`（2〜3 行）: `簡略化:` が2行にまたがり、次の一手（Playwright）が3行目にあった。
+
+```
+2: // 簡略化: 要素は木・属性・イベント・単純なセレクタ(タグ・#id・.class・[属性]・[属性="値"]・:not([…]) の並び)だけを持ち、イベントは伝播せず、
+3: // ほかのプロパティは何でも受ける値(anything)を返すので、描画・寸法・スクロールの経路は黙って素通りする。それらを確かめるなら Playwright のページで見る
+```
+
+2点とも決定のとおり残っていた（食い違いなし）。
+
+### 直し（c8eef7210a）
+
+- (1) コメント1行を `SLUG` の後から消し、`const INDEX = {` の直前に同じ文言で足した。直した後（28〜30 行）:
+
+  ```
+  (空行)
+  // 索引(pro/search.json・houou/search.json の players の行: 名前・読み・ローマ字・最後の期・リーグ・所属・入会・写真・slug)
+  const INDEX = {
+  ```
+
+- (2) 2行を語を変えずに1行へつないだ。`grep -rn '簡略化:' scripts/tests/js/` の出力:
+
+  ```
+  scripts/tests/js/fake_dom.js:2:// 簡略化: 要素は木・属性・イベント・単純なセレクタ(タグ・#id・.class・[属性]・[属性="値"]・:not([…]) の並び)だけを持ち、イベントは伝播せず、ほかのプロパティは何でも受ける値(anything)を返すので、描画・寸法・スクロールの経路は黙って素通りする。それらを確かめるなら Playwright のページで見る
+  ```
+
+  上限（持つ物・伝播しない・それ以外は素通り）と次の一手（Playwright のページで見る）が同じ1行に出る
+
+- `git diff -U0 -- scripts/`: 変わった行は5行（-3・+2）で、すべて `//` で始まるコメントの行。コードの行の変更は無い
+
+### テスト
+
+- `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`: tests 89・pass 89・fail 0
+- `python3 -m unittest discover -s scripts/tests`: OK
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目）
+
+渡したもの: 目的・決定、`git show c8eef7210a`。
+
+| 指摘 | 扱い |
+|---|---|
+| 変わったのはコメントの行だけ（+2・-3）。移したコメントは `const INDEX` の直前で、9列の並びは `INDEX.players` の行と一致。`簡略化:` の1行は旧2行をそのままつないだもので、上限と次の一手が両方出る | 確認（指摘なし。必須・任意とも「なし」） |
+
+### 検査とマージ
+
+（マージの結果を下に書く）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-mwg
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-MWG-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-mwg
+- 確認用URL: なし（テストのファイルのコメントだけで、ページは変わらない）
+- マージ: （下で更新）
+- issue: なし
+- 判断が必要なこと:
+  - 続きの指示の本数: この指示は同じ論点の4本目（CHAT-1208-MWG-01 → MWG-02 → MWG-03 → MWG-04）。docs/notes/branch-operations.md「続きの指示の本数」により知らせる。この指示で直す所は残っておらず、続きが要る残件は無い
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a544d4ee）: https://github.com/retroeater/mj-logs/tree/main/guide/a544d4ee
+ガイド文書（この版を写した時点の最新、mj a244d01f）: https://github.com/retroeater/mj-logs/tree/main/guide/a244d01f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

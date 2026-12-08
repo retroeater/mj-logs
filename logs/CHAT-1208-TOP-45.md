@@ -55,28 +55,59 @@
 
 ## 経過
 
+### 着手前の確認・ブランチ
+
+- 「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致。同じ Chat-Ref のコミット: なし
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- work/1208-top は TOP-44 でマージ済み（`git merge-base --is-ancestor origin/work/1208-top origin/cloudflare` が真）。ローカルの work/1208-top も origin/cloudflare の祖先なので、docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり `git merge --ff-only origin/cloudflare` で進めた（b0a5fd9bf2..0423a36575）
+- #101: ほかのセッションの着手中なし（直近は TOP-44 の自分のコメント）。着手中のコメントを置いた
+
+### 前提の確かめ（手順1）
+
+- 未マージの work/ ブランチで `scripts/generate_top_page.py`・`assets/top.js`・`assets/top.css`・`scripts/tests/test_top_page.py` を変えているもの: work/1205-top（`generate_top_page.py`・`test_top_page.py`。除外）だけ。ほか（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1208-aic-404・1208-exv・1208-lvp・1208-prp-note）は4ファイルとも変えていない
+- 道場部ゲストの行の元:
+  - 今の2段目は `DOJO_PLACE`（「本部道場」）と `pro/search.json` の所属（短い書き方）・入会期（`dojo_rows()`）
+  - 所属の正式な書き方・期・誕生日・出身地は、pro/ の生成が書く `workers/ask/data-profile.json` の `profiles` にある。在籍者 1,098名。値は個別ページの名前の面のチップと同じ関数（`office_label()`・`joined_label`・`birthday_parts()`・`hometown_label()`）で作られ、`ask_profiles()` の docstring にもそう書いてある。所属は正式な書き方（例「東京本部」）。誕生日は「8月27日」の形なので「8/27生」に直す要がある。値のある人数は誕生日 1,071・出身地 693
+  - トップの生成がこのファイルを読むだけで足り、PRP 系列の担当のファイルを変える必要は無い見込み（止まる条件に当たらない）
+- 今日の小見出し: 今の明日の小見出しは「明日 · 12月9日（水）」（`dojo_panel()`、区切りは「 · 」）。生成は焼く範囲の日ごとに「明日 · …」の小見出しを焼き、`assets/top.js` の `setupDays()` が今日の日の小見出しを隠す。今日の小見出しを出すには、生成と `setupDays()` の両方を変える
+- 今日は何の日？に使える日（2025年以前の異なる月日）。今の生成物から数えた: タイトル戦の決勝の日は title/search.json と title/ の期ページ（`title_events()`）、書籍の発売日は top/index.html の書籍の面（在籍者の本 108冊、日付つき 108）
+
+| 元 | 件数 | 2025年以前の異なる月日 |
+|---|---|---|
+| タイトル戦の決勝 | 244 | 140 |
+| 書籍の発売日 | 108 | 77 |
+| 合わせて（番組を外した後） | — | **180日** |
+
+  TOP-41 は番組（帰り道・Mつく・プロテスト）を入れて 225日。**番組を外すと 180日で、1年の半分（183日）に満たない**。止まる条件に当たるので、直し（手順2）には入らずに止まる
+- 楽天のクレジットの案内: 規約のページ（webservice.rakuten.co.jp）は、コンテナからはネットワークの規則で拒否され（agent proxy の HTTP 403）、取得の道具（WebFetch）でも名前を引けなかった（ENOTFOUND）。第13条と案内のページは読めていない。前提のとおり、読めないときは移さない
+- コード・生成物は変えていない（ログと決定だけ）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 中断
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-45.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
 - 確認用URL: なし
-- マージ: 未
+- マージ: 未（ログと決定だけなので、最後のログと決定を cloudflare へ入れる）
 - issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - 今日は何の日？から番組を外すと、使える日は 180日（タイトル戦の決勝 140日・書籍 77日、重なりを除く）で、1年の半分（183日）に満たない。番組を外したうえで出来事の無い日は面を隠す（年の約半分は面が出ない）か、番組を残すか、ほかの元を足すか
+  - 道場部ゲストの見出し・今日の小見出し・2段目（`workers/ask/data-profile.json` の所属〈正式な書き方〉・期・誕生日・出身地を使う見込み）は、上の判断と一緒に続きの指示で直す
+  - 楽天のクレジットの位置: 規約のページが読めなかったので移していない。読むには、環境のネットワーク設定（Network access の Allowed domains）に webservice.rakuten.co.jp を足すか、チャット側で案内のページを読んで該当の文を指示文に引く
+- 未確認の項目:
+  - 楽天ウェブサービスの規約の第13条と、クレジットの表示の案内のページ（ネットワークの規則で届かない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a544d4ee）: https://github.com/retroeater/mj-logs/tree/main/guide/a544d4ee
+ガイド文書（この版を写した時点の最新、mj a244d01f）: https://github.com/retroeater/mj-logs/tree/main/guide/a244d01f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a244d01f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
