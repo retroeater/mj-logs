@@ -166,7 +166,7 @@
 | 3. 写す予定の数と別に数えた数が一致 | 満たす（0件と0件） |
 | 4. 入力済みのセルへの書き込みが0件 | 満たす |
 
-- 判断が必要なこと: なし（回答: CHAT-1208-SNB-06）
+- 判断が必要なこと: なし（回答: CHAT-1208-SNB-07）
 - 未確認の項目:
   - 本番の最初の写しは翌朝 04:10 JST の SNS ブックの更新（毎朝の運行の sns / update）。今の「採用」は4組とも入力済みなので、平野さんが照合済みを見直して「採用」を足すまで写す数は0件のまま。実行サマリの「R_候補 で採用した種別 G」の行で、写した件数と表どうしの差が一致することを見れば済む
   - 空欄に写す経路は、本番の表ではまだ動いていない（dry-run の写す予定が0件のため。検査〈`RunUpdateAdoptedTest`〉で確かめた）。最初に「採用」を足した翌朝の実行サマリで確かめられる
@@ -175,12 +175,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 51978b9f）: https://github.com/retroeater/mj-logs/tree/main/guide/51978b9f
+ガイド文書（この版を写した時点の最新、mj ed71d802）: https://github.com/retroeater/mj-logs/tree/main/guide/ed71d802
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51978b9f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
