@@ -138,15 +138,53 @@ Python で該当ファイルを読み、判定の3行（if・return・}）だけ
 - `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`: tests 89・pass 89・fail 0（前の 77 件 + 12 件）
 - `python3 -m unittest discover -s scripts/tests`: 2803 件 OK
 
+### 自己レビュー（新しい文脈のサブエージェント）
+
+1回目（ef766953da）。渡したもの: 目的・決定、`git show ef766953da`、CLAUDE.md「コード規約」。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: (a) が keyCode 229 も送っていて、`isComposing ||` の項だけを消しても通る（項を単独で確かめていない） | 直した（3094215da7）。(a) の keyCode を 13 にした |
+| 要修正: fake_dom.js に使わない部品・二重の実装（`loadScript` と `run()`、`createTextNode`・`insertBefore`・`before`/`after`・`toggleAttribute`・`IntersectionObserver`・`pushState`・`location.assign` など。キーコード表も Enter しか使わない） | 直した（3094215da7）。3つの JS に出ない物を消し、Enter の送り方・待ちはテストのファイルへ移した |
+| 任意: `settle(200)` は遅い | 意図どおり（saikyo/vs/ の 120ms の待ちを越える値。定数 `SETTLE_MS` にして理由を書いた） |
+| 任意: 同じファイルの中で前のテストのタイマーが新しい document を触りうる | 意図どおり（各テストが待ち切り、新しいページの focus は前の欄に blur を送らないので実害なしとの見立て） |
+| 任意: `簡略化:` の語が無い・Chat-Ref を出典に書いている・`IME_ENTERS` は fake_dom.js でなくテストに置く・1行が長い | 直した（3094215da7。対応する issue が無いので出典は書かず、判定の名前で書いた） |
+
+2回目（3094215da7 の差分だけ）。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正（とされた）: `ime_enter.test.js` 14行目付近の「索引(…players の行…)」のコメントの直後に新しい定数・関数が挟まり、`const INDEX` でなく `const ENTER` の説明に読める | **直していない**（docs/notes/self-review.md「収束」: 2回目の後に直すとレビューを受けていない変更になり、マージできなくなる。動作には関わらない。報告の「判断が必要なこと」に書いた） |
+| 任意: `簡略化:` のコメントが2行にまたがり、次の一手が2行目にある | 見送り（上と同じ理由。報告に書いた） |
+| 任意: 部品の要素のタグを div にした（本物は ol・ul・table） | 意図どおり（テストの経路はタグを見ない。項を外す確かめも想定どおり） |
+
+2回目の検証: レビュー役も別の場所に展開して項を1つずつ外し、(a)・(b) が別々に落ちることを確かめた。
+
+### 直した後の確かめ（3094215da7）
+
+判定を丸ごと・`isComposing` の項だけ・`keyCode === 229` の項だけの3通りで外して回し、その都度元に戻した。
+
+| 箇所（判定の行） | 丸ごと外す | isComposing の項だけ外す | keyCode 229 の項だけ外す | 戻す |
+|---|---|---|---|---|
+| saikyo/vs/（`assets/saikyo.js:731`） | 落ちる（pass 10・fail 2: 1・2） | 落ちる（pass 11・fail 1: 1） | 落ちる（pass 11・fail 1: 2） | 通る（pass 12・fail 0） |
+| saikyo/players/（`assets/saikyo.js:1169`） | 落ちる（4・5） | 落ちる（4） | 落ちる（5） | 通る |
+| createSearch（`assets/league.js:420`） | 落ちる（7・8） | 落ちる（7） | 落ちる（8） | 通る |
+| pro/compare/（`assets/pro.js:1307`） | 落ちる（10・11） | 落ちる（10） | 落ちる（11） | 通る |
+
+- 確かめの後の `git diff --stat -- assets/` は空
+- `node --test`（check-assets.yml と同じ3つの並び）: tests 89・pass 89・fail 0
+- `python3 -m unittest discover -s scripts/tests`: OK
+- テストの名前は上の一覧の12件のまま（(a) の名前は「変換中の Enter(isComposing が真)では候補を選ばない」で、送る keyCode が 13 に変わった）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8783e900）: https://github.com/retroeater/mj-logs/tree/main/guide/8783e900
+ガイド文書（この版を写した時点の最新、mj 466db3ff）: https://github.com/retroeater/mj-logs/tree/main/guide/466db3ff
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md

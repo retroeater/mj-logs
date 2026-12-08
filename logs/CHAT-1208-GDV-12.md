@@ -119,6 +119,7 @@ CHAT-1208-GDV-11 が「判断が必要なこと」に書いた食い違いを直
 - (1) 差分は docs/notes/chat-side-operations.md・docs/decisions/operations.md・docs/logs/ だけ (2) 変えたのは純増の扱いの文だけで、趣旨は検査の条件と同じ。check-assets.yml・ほかの規則は変えていない (3) 警告域を下回り、純増の検知に当たらない (4) check-assets 成功 → 4つとも満たした
 - 差分は docs のみのため、サブエージェントのレビューは行っていない
 - #492 に決定をコメントした
+- 最初の cloudflare への push の前の確かめで `git merge-base --is-ancestor origin/cloudflare HEAD` が偽だった（別の系列 CHAT-1208-TOP-44 のマージ b0a5fd9bf2 が入っていた）。`git merge origin/cloudflare` で取り込んだ（衝突なし。入ったのは assets/top.*・scripts/・top/・docs/notes/design.md・static-generation.md・top-page.md・docs/decisions/top.md・TOP のログで、この指示のファイルと重ならない）。取り込んだ後の `git diff --no-renames --name-only origin/cloudflare...HEAD` は chat-side-operations.md・decisions/operations.md・GDV-11・GDV-12 のログだけ。push（65449cbe4d）の check-assets run 47984051154 success を見てから cloudflare へ push した
 
 ## 報告
 
@@ -127,7 +128,7 @@ CHAT-1208-GDV-11 が「判断が必要なこと」に書いた食い違いを直
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-12.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-floor
 - 確認用URL: なし
-- マージ: MERGE_PLACEHOLDER
+- マージ: 済（cloudflare へ 65449cbe4d で入れた。fast-forward。この最終ログも追いの push で入れる）
 - issue: #492（決定をコメント、開いたまま）
 - 判断が必要なこと:
   - `.github/workflows/check-assets.yml` の純増の検知のコメント（「文書の冒頭の「純増したら同じ量を docs/notes/ へ移す」を機械で確かめる」）が置き換える前の文を引いている。ワークフローは範囲の外なので直していない。コメントを今の文に合わせるか（ワークフローの変更なので、CLAUDE.md「ブランチ運用」の手動実行の対象）、このままにするかの判断
@@ -137,12 +138,12 @@ CHAT-1208-GDV-11 が「判断が必要なこと」に書いた食い違いを直
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8783e900）: https://github.com/retroeater/mj-logs/tree/main/guide/8783e900
+ガイド文書（この版を写した時点の最新、mj 466db3ff）: https://github.com/retroeater/mj-logs/tree/main/guide/466db3ff
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8783e900/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
