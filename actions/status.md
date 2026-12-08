@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 10:12 JST
+- 書き出した時刻: 2026-12-08 10:17 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 10:15 | push | work/1208-gdv-rules | in_progress | #2161（47961020191） |  |
+| 2026-12-08 10:15 | workflow_dispatch | work/1208-gdv-rules | success | #2160（47961018515） | 1分10秒 |
 | 2026-12-08 10:09 | push | work/1208-prp | success | #2159（47960112933） | 1分28秒 |
 | 2026-12-08 10:09 | workflow_dispatch | work/1208-gdv-rules | success | #2158（47960055168） | 1分38秒 |
 | 2026-12-08 10:08 | push | work/1208-gdv-rules | success | #2157（47960035056） | 1分44秒 |
-| 2026-12-08 10:08 | push | work/1208-map-okuri | success | #2156（47959951285） | 1分42秒 |
-| 2026-12-08 10:04 | push | work/1208-gdv-rules | success | #2155（47959333531） | 1分15秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 10:16 | check_run | cloudflare | skipped | #2755（47961124080） | 0分01秒 |
 | 2026-12-08 10:09 | check_run | cloudflare | skipped | #2754（47960142811） | 0分11秒 |
 | 2026-12-08 10:05 | check_run | cloudflare | skipped | #2753（47959487005） | 0分01秒 |
 | 2026-12-08 09:48 | check_run | cloudflare | skipped | #2752（47957089766） | 0分01秒 |
 | 2026-12-08 09:47 | check_run | cloudflare | skipped | #2751（47956902471） | 0分11秒 |
-| 2026-12-08 09:43 | check_run | cloudflare | skipped | #2750（47956298528） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -267,11 +267,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-08 10:06 | workflow_dispatch | cloudflare | in_progress | #124（47959716400） |  |
+| 2026-12-08 10:15 | workflow_dispatch | cloudflare | in_progress | #125（47961018904） |  |
+| 2026-12-08 10:06 | workflow_dispatch | cloudflare | success | #124（47959716400） | 8分17秒 |
 | 2026-12-08 09:57 | workflow_dispatch | cloudflare | success | #123（47958449241） | 8分33秒 |
 | 2026-12-08 09:49 | workflow_dispatch | cloudflare | success | #122（47957175108） | 8分25秒 |
 | 2026-12-08 09:40 | workflow_dispatch | cloudflare | success | #121（47955813295） | 8分51秒 |
-| 2026-12-08 09:31 | workflow_dispatch | cloudflare | success | #120（47954509511） | 8分30秒 |
 
 ## run-daily.yml
 
