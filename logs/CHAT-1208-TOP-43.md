@@ -74,28 +74,26 @@ TOP-42 で自己レビューの2回目の後に入れた直し（aba27e158e）�
 
 ## 報告
 
-- 状態: 中断
+- 状態: 中断 / 続き: CHAT-1208-TOP-44
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-43.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
 - 確認用URL: なし
 - マージ: 未（条件 (0) を満たさない: aba27e158e のレビューで要修正が出た）
 - issue: #101
-- 判断が必要なこと:
-  - 要修正の扱い: `book_list()` の判定の行を `book_table()` と同じに絞る（`isbn`・タイトル・`release_day(発売日)` の欠けた行も外す）直しと検査の追加を、続きの指示で行うか。直すと self-review.md の往復の数え方では新しい差分になるので、その直しのレビューの回数（この1回で要修正が出たら止まる、など）も決めてほしい
-  - 提案2件（代表の行の直りを押さえる検査・在籍者の当たらない行の検査、`hits` を for で書き下す）を要修正の直しと一緒に入れるか
+- 判断が必要なこと: なし（回答済み。2026-12-08、平野さん: 要修正を直し、提案2件〈代表の行の直りを押さえる検査・在籍者の当たらない行の検査、`hits` を for で書き下す〉も一緒に入れる。直した分のレビューは1回だけで、要修正が出たら直さずに止まる。要修正が無ければ取り込み直して cloudflare へマージしてよい）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2b176836）: https://github.com/retroeater/mj-logs/tree/main/guide/2b176836
+ガイド文書（この版を写した時点の最新、mj 63e1b3cf）: https://github.com/retroeater/mj-logs/tree/main/guide/63e1b3cf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2b176836/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/63e1b3cf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
