@@ -189,7 +189,9 @@ Python で該当ファイルを読み、判定の3行（if・return・}）だけ
 
 - 取り込みの後（936b2d2f0f）: `node --test` 89 件 pass・fail 0、`python3 -m unittest discover -s scripts/tests` OK
 
-（マージの結果を下に書く）
+- 取り込みの push（0cdf998eb6）の check-runs: `check` success・`Workers Builds: mj` success
+- マージ: 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1208-mwg:cloudflare`。範囲 `466db3ff49..0cdf998eb6`
+- 足したテストが回ったか: check-assets.yml は `work/**` への push で走り、cloudflare への push では走らない。マージした版と同じ 0cdf998eb6 の `check`（GitHub Actions の job 147202573474）のログに、足した12件がすべて ✔ で出ていて、全体は tests 89・pass 89・fail 0
 
 ## 報告
 
@@ -198,7 +200,7 @@ Python で該当ファイルを読み、判定の3行（if・return・}）だけ
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-MWG-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-mwg
 - 確認用URL: なし（テストだけの変更で、ページは変わらない）
-- マージ: （下で更新）
+- マージ: 済（0cdf998eb6）
 - issue: なし
 - 判断が必要なこと:
   - 2回目の自己レビューの指摘（直していない。どちらも動作に関わらない書き方）: (1) `scripts/tests/js/ime_enter.test.js` の「索引(…players の行…)」のコメントが `const INDEX` から離れ、間に足した定数の上にある（コメントを `const INDEX` の直前へ戻す） (2) `scripts/tests/js/fake_dom.js` の `簡略化:` のコメントが2行にまたがり、次の一手が `grep 簡略化:` の行に出ない（1行にまとめる）。docs/notes/self-review.md「収束」のとおり、2回目の後に直すとマージできなくなるので直さずにマージした。直すなら次の指示で（テストのファイルの2行の移動と1行の書き換え）
@@ -208,12 +210,12 @@ Python で該当ファイルを読み、判定の3行（if・return・}）だけ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 466db3ff）: https://github.com/retroeater/mj-logs/tree/main/guide/466db3ff
+ガイド文書（この版を写した時点の最新、mj fee69778）: https://github.com/retroeater/mj-logs/tree/main/guide/fee69778
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
