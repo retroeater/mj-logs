@@ -22,6 +22,7 @@ Google Cloud（Google Maps Platform を含む）の設定値をまとめる文�
 | Search Console API (webmasters v3) | `scripts/fetch_gsc.py` |
 | YouTube Data API (v3) | `scripts/fetch_youtube_channels.py`・`scripts/fetch_youtube_meta.py`・`scripts/fetch_live_channel_raw.py` |
 | Places API (New) | `scripts/convert_x_posts.py`（Text Search の place_id だけ〈項目 `places.id`〉、Place Details の `businessStatus` だけ〈mode closed、#664〉） |
+| Maps Experience agent tools（`mapstools.googleapis.com`、Resolution API） | `scripts/convert_x_posts.py` の mode resolve（`resolveMapsUrls` だけ。手動実行で地図の URL を place_id にする、#723）。鍵は Places と同じ（2026-12-08 に平野さんが API を有効にし、鍵の API の制限に足した。2026-12-08 の呼び出しで、`www.google.com/maps/place/...` と `maps.app.goo.gl` の共有リンクの形が通るのを確かめた） |
 
 ## 割り当て（Places API (New)）
 
@@ -30,9 +31,11 @@ Google Cloud（Google Maps Platform を含む）の設定値をまとめる文�
 | メソッド | 1日 | 1分 | 1分・ユーザーごと | 確かめた日 |
 |---|---|---|---|---|
 | GetPlaceRequest（Place Details） | 3,000（2026-11-04 に 125,000 から下げた。呼びすぎたときの費用の歯止め） | 600 | 無制限 | 2026-11-04（平野さんが画面で） |
-| SearchTextRequest（Text Search） | 1,000（2026-10-19 の決定で変換のあいだ 3,000 に上げ、済んだら 1,000 に戻すとした値。戻し済み） | 600 | 無制限 | 2026-11-04（平野さんが画面で） |
+| SearchTextRequest（Text Search） | 1,000（2026-10-19 の決定で変換のあいだ 3,000 に上げ、済んだら 1,000 に戻すとした値。戻し済み） | 600 | 無制限 | 2026-12-08（平野さんが画面で） |
 | SearchNearbyRequest（Nearby Search） | 要確認（同上。2026-10-29 の決定で使わなくなった） | 要確認 | 要確認 | — |
 
+- 1日の割り当ては太平洋時間の0時に0へ戻る（https://cloud.google.com/docs/quotas/overview 、2026-12-03 更新）
+- Resolution API（mode resolve）の呼び出しは、上の SearchTextRequest の1日の行に数えられない（2026-12-08 に確かめた。区切りから平野さんが画面を見た 2026-12-08 9:19 JST ごろまでに、Text Search は run-daily の変換〈run 47897268749〉の 8回、Resolution は手動の mode resolve の 6要求〈resolveMapsUrls・resolveNames〉で、画面の1日の使用量は 8。CHAT-1208-MAP-07）。どの行に数えられるか（Maps Experience agent tools の別の行か）は未確認。1分の上限は 1プロジェクト 600 要求で、1要求に 20件まで入れても1回と数える
 - 2026-11-04 に、閉業の判定（mode closed、CHAT-1104-LGN-28）の本番の2回で GetPlaceRequest の1日の 3,000 に 100% 達した（1分は 43%）。1回の判定は約 1,700回呼ぶので、失敗した実行を同じ日にやり直す前に、割り当てと指標の画面で使った回数を確かめる（docs/notes/log-page.md の閉業の項）
 - ほかの API（Sheets・Drive・Calendar・Search Console・YouTube Data）の割り当ての値は記録していない。Sheets API の1分あたりの読み取りの上限の 429 は #662 で対策して閉じた（docs/notes/sheets-reader.md「段取りと今の状態」5.。再発したら新しい issue）
 
@@ -44,7 +47,9 @@ Google の料金表（https://developers.google.com/maps/billing-and-pricing/pri
 |---|---|---|---|
 | Text Search で place_id だけを取る（mode all） | Text Search Essentials (IDs Only) | 無制限 | — |
 | Place Details で `businessStatus` だけを取る（mode closed、毎月1日） | Place Details Pro | 5,000回 | $17.00 |
+| Resolution API で地図の URL を place_id にする（mode resolve、手動） | Text Search Essentials (IDs Only)（費用はかからない） | 無制限 | — |
 
+- Resolution API の課金が Text Search Essentials (IDs Only) で費用がかからないことは、Maps の AI の利用と課金のページ（https://developers.google.com/maps/ai/usage-and-billing 、最終更新 2026-11-11 UTC）で 2026-12-07 に確かめた（#723）
 - `businessStatus` が Place Details Pro に入ることは、Places API (New) の Data fields のページ（https://developers.google.com/maps/documentation/places/web-service/data-fields ）で確かめた（2026-11-04）
 - 区分は要求の項目（`X-Goog-FieldMask`）で決まる。項目を足すと上の区分に上がることがあるので、足す前にこの表と料金表を見る
 

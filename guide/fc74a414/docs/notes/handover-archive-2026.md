@@ -1173,6 +1173,13 @@ LVP 系列（CHAT-1203-LVP-75〜78・CHAT-1206-LVP-80。#695 の live/ 側・#70
 
 - LVP-75（work/1203-lvp）で live/ のトップの行の日付から「〜更新」を外した。テストの全件は生成物を作り直す前に流し（check-assets.yml の push の run 47035169458・47035227079・47035606535 は Python のテストとも success）、bot の再生成のコミット fa8dba1cf には push のテストが走らなかった。生成済みの `live/index.html` を読む `AfterPublishTest.test_top_rows_in_shown_date_order` が落ちていたのを見逃し、LVP-76 のマージが止まった。チャット側は LVP-75 の「テスト全体 OK」をそのまま平野さんに伝えた
 
+## instruction-template.md の範囲・chat-routines.md の使用量の見積もりの事例（2026-12-08 の申送り〈WKP〉、CHAT-1208-WKP-41）
+
+WKP のチャット（CHAT-1205-WKP-31〜CHAT-1206-WKP-39、2026-12-05〜08）の振り返りで出た事例。規則は docs/instruction-template.md の範囲の定型の行（docs/logs/_template.md を足した）と、chat-routines.md「指示の種類ごとの確かめ」の「枠・上限・優先順位を決める案」の項目。
+
+- 使用量の見積もり: チャット側は WKP-33 の前に、Worker のテストを check-assets.yml で毎回回す案を、1回の秒数だけで「ほぼ増えない」と平野さんに示した（振り返りの記述）。WKP-33 の Code が、直近200回の所要にテストの段の17秒を足してジョブごとに1分へ切り上げ直し、11月の 970回に当てはめると月 約 +350分（run-daily の分と合わせて 約 +380分）になると報告した。WKP-34 で、check-assets の側を作業ブランチ自身が workers/ を変えたときだけに絞った（同じ数え方で月 約 +110分）
+- 範囲の漏れ: WKP-38（#716 の 1〜4）の範囲は雛形の定型どおり CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md で、docs/logs/_template.md（マージしない指示のログの書き方）が入っていなかった。Code は範囲の外として「判断が必要なこと」に書き、直すために続きの指示（WKP-39）が1本増えた
+
 ## docs/notes/cloudflare.md・chrome-reading.md から（2026-10-13、#304）
 
 規則は `docs/notes/cloudflare.md`「ビルド成否と本番の確認範囲（check-runs）」「Chrome からダッシュボードの API を読む」と `docs/notes/chrome-reading.md`「使い方」、#304 の本文の冒頭（担当）が正。

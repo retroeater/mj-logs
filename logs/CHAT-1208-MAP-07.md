@@ -47,15 +47,79 @@ docs/notes/google-cloud.md「割り当て（Places API (New)）」の未確認�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 0: このログの `## 指示` 欄の末尾は、指示文の最後の行と一致した
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない。同じ Chat-Ref のコミットは無い
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも work/1208-map-quota は無かったので `git checkout -b work/1208-map-quota origin/cloudflare`（15451b7fdd）
+- 未マージの work/ ブランチで docs/notes/google-cloud.md を変えているものは無い。docs/decisions/operations.md は work/1208-gdv-rules が末尾に `## 2026-12-08（CHAT-1208-GDV-05）` を足している（同じ節ではない。末尾の追記どうし）
+
+### 手順1: 1日の割り当ての区切り
+
+| 分かったこと | 根拠（URL・最終更新） |
+|---|---|
+| 「For per-day quotas, the time period resets at midnight Pacific Time.」 | https://cloud.google.com/docs/quotas/overview （Last updated 2026-12-03 UTC） |
+| 割り当ての画面の「Current usage」は、1日の割り当てでは「The total usage so far in the current day, according to Pacific Time」 | https://cloud.google.com/docs/quotas/view-manage （Last updated 2026-12-03 UTC） |
+
+- 2026-12-07 の太平洋時間は標準時（UTC−8。夏時間は 2026-11-01 に終わっている）なので、区切りは **2026-12-07 08:00 UTC（17:00 JST）**。前提の見込みと一致した。画面を見た 2026-12-08 00:19 UTC ごろは同じ1日（太平洋時間の 2026-12-07）の中
+- Places API (New) の usage-and-billing（https://developers.google.com/maps/documentation/places/web-service/usage-and-billing 、2026-11-19）・Maps の FAQ（2026-11-19）には区切りの時刻の記載は無かった
+
+### 手順2: 期間中の run
+
+- Places を呼ぶのは `scripts/convert_x_posts.py` だけ（`places.googleapis.com`・Resolution の呼び出しを持つスクリプトはほかに無い）。`GOOGLE_PLACES_API_KEY` を渡すワークフローは `convert-x-posts.yml`・`run-daily.yml`（xconvert）・`run-monthly.yml`（closed）だけ
+- 3つのワークフローの run を 2026-12-07 07:00〜2026-12-08 01:00 UTC の作成で取った（REST の `actions/workflows/<名前>/runs?created=…`）。区切り（08:00 UTC）から 00:19 UTC までに入るのは下の11件（run-monthly は0件）。どれも success
+- 回数の根拠: Text Search は実行サマリの行「Places の呼び出し N回（Text Search N、…）」（`places_line()`。`Places._call` が呼んだ回数を path ごとに数える）、予定だけの run は「Places 最大 0回」。Resolution は「呼んだ要求: N回（…）」（`run_resolve()`）。Place Details（mode closed の「Place Details を N回呼んだ」）の行はどの run にも無い
+
+| run | 契機 | ブランチ | 開始（UTC） | mode | Text Search | Place Details | Resolution | 根拠の行（ジョブのログ） |
+|---|---|---|---|---|---|---|---|---|
+| 47871800725 | 手動（CHAT-1208-MAP-02） | work/1208-map | 2026-12-07 16:52:30 | resolve | 0 | 0 | 2 | `16:52:57 - 呼んだ要求: 2回（resolveMapsUrls 1件 2026-12-07 16:52:57 UTC・resolveNames 1件 2026-12-07 16:52:57 UTC）` |
+| 47872049894 | 手動（MAP-02） | work/1208-map | 16:53:44 | resolve | 0 | 0 | 0 | `- 予定: Resolution API を 0回（対象なし。上限 150回）` |
+| 47872265932 | 手動（MAP-02） | work/1208-map | 16:54:49 | resolve | 0 | 0 | 0 | 同上 |
+| 47872464405 | 手動（MAP-02） | work/1208-map | 16:55:46 | resolve | 0 | 0 | 2 | `16:56:12 - 呼んだ要求: 2回（resolveNames 15件 2026-12-07 16:56:12 UTC・resolveNames 20件 2026-12-07 16:56:12 UTC）` |
+| 47880826854 | 手動（MAP-03） | work/1208-map | 17:36:35 | resolve（dry_run） | 0 | 0 | 0 | `- 予定: Resolution API（resolveMapsUrls）を 0回（URL 0件。上限 150回）`・`apply: false` |
+| 47883236371 | 手動（MAP-03） | work/1208-map | 17:48:48 | resolve（dry_run） | 0 | 0 | 0 | 同上 |
+| 47888164485 | 手動（MAP-03） | work/1208-map | 18:13:56 | resolve | 0 | 0 | 1 | `18:14:24 - 呼んだ要求: 1回（1件 2026-12-07 18:14:24 UTC）` |
+| 47897268749 | run-daily（`workflow_dispatch`、毎朝の予約。ジョブ「xconvert / convert」19:01:02〜19:01:50） | cloudflare | 19:00:26 | all | **8** | 0 | 0 | `19:01:46 - Claude API の呼び出し 9回、費用 $0.0040（使用量から計算）。Places の呼び出し 8回（Text Search 8、項目は place_id だけ）` |
+| 47937138292 | 手動（MAP-04） | work/1208-map | 22:43:52 | resolve | 0 | 0 | 1 | `22:44:16 - 呼んだ要求: 1回（3件 2026-12-07 22:44:16 UTC）` |
+| 47939676017 | 手動（work/1208-pcr、ほかのセッション） | work/1208-pcr | 22:58:38 | all（dry_run） | 0 | 0 | 0 | `23:00:13 - 予定: 【1】の 2972行のうち【2】に無い投稿 0件を … Places 最大 0回 …`・`apply: false` |
+| 47941631760 | 手動（work/1208-pcr） | work/1208-pcr | 23:10:08 | all（dry_run） | 0 | 0 | 0 | `23:10:37` 同上 |
+| 合計 | | | | | **N = 8** | 0 | **6** | |
+
+- Resolution の回数・時刻は前提（MAP-02 が4、MAP-03 が1、MAP-04 が1、合わせて6）と一致した。MAP-02 の4は resolveMapsUrls 1・resolveNames 3（前提の「resolveMapsUrls か resolveNames」のとおり）。MAP-03 の dry_run の2件は呼んでいない
+- dry_run の run（`apply: false`）は、スクリプトがどの API も呼ばない（`convert-x-posts.yml` の入力 `dry_run` の説明）
+
+### 手順3: 判定
+
+- 画面の SearchTextRequest per day の使用量 8（平野さんの申告値。チャット側が写真で読んだ値。ここからは検証できない）は、Text Search の合計 N = 8 と一致し、Resolution を足した 14 とは合わない。**Resolution API の呼び出しは SearchTextRequest の1日の行に数えられない**と判定した（前提の判定の考え方の「N ＝ 8」）
+- 前提に置いたこと: この鍵（プロジェクト）で、ワークフローのほかに Text Search を呼んだものは無い（ほかに呼んでいれば使用量は 8 を超えるので、一致は判定を支える）。画面の値の遅れは無い（00:19 UTC の5時間以上前の run-daily の 8回は載っている）
+- どの行に数えられるか（Maps Experience agent tools の別の割り当ての行か）は、この突き合わせでは分からない（未確認のまま）
+- docs/notes/google-cloud.md「割り当て（Places API (New)）」: 未確認の行を判定の結果（確かめた日・数・run・このログ）に直し、1日の区切りの行を足した。SearchTextRequest の行の確かめた日を 2026-12-08 にした（画面の値 1,000・600・無制限が表と同じ）
+- docs/decisions/operations.md に `## 2026-12-08（CHAT-1208-MAP-07）` を足した
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-map-quota
+- ログ: https://github.com/retroeater/mj/blob/work/1208-map-quota/docs/logs/CHAT-1208-MAP-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/15451b7fdd...235d073289
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（`15451b7fdd..235d073289`。ドキュメントのみ〈docs/notes/google-cloud.md・docs/decisions・docs/logs〉の変更。push の直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が通った。最終ログは docs/logs のみの追いの push で入れる）
+- issue: なし（#723 は closed のまま。コメントしていない）
+- 判断が必要なこと: なし（判定できた: Resolution API の呼び出しは SearchTextRequest の1日の行に数えられない。区切りは太平洋時間の0時〈2026-12-07 08:00 UTC〉で前提どおり、Text Search は run-daily の 8回、Resolution は 6要求で前提どおり、画面の使用量 8 と一致）
+- 未確認の項目: Resolution の呼び出しがどの割り当ての行に数えられるか（Maps Experience agent tools の別の行か）。画面の使用量 8 は平野さんの申告値（チャット側が写真で読んだ値）で、ここからは検証できない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 15451b7f）: https://github.com/retroeater/mj-logs/tree/main/guide/15451b7f
+ガイド文書（この版を写した時点の最新、mj fc74a414）: https://github.com/retroeater/mj-logs/tree/main/guide/fc74a414
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5f222e2d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc74a414/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc74a414/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc74a414/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc74a414/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc74a414/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc74a414/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fc74a414.md
