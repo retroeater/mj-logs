@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 03:26 JST
+- 書き出した時刻: 2026-12-09 04:03 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 04:00 | push | work/1208-prp-note | success | #2285（48136865706） | 2分09秒 |
 | 2026-12-09 03:24 | push | work/1208-prp-note | success | #2284（48129725496） | 2分03秒 |
 | 2026-12-09 03:15 | push | work/1208-prp-note | success | #2283（48128111746） | 1分54秒 |
 | 2026-12-09 03:14 | push | work/1208-prp-note | success | #2282（48127792877） | 1分40秒 |
 | 2026-12-09 03:10 | push | work/1208-prp-note | success | #2281（48127092873） | 1分47秒 |
-| 2026-12-09 02:56 | push | work/1208-prp-note | success | #2280（48124275101） | 1分42秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 04:01 | check_run | cloudflare | skipped | #2907（48137119558） | 0分04秒 |
 | 2026-12-09 03:25 | check_run | cloudflare | skipped | #2906（48129942681） | 0分01秒 |
 | 2026-12-09 03:15 | check_run | cloudflare | skipped | #2905（48127979551） | 0分11秒 |
 | 2026-12-09 03:11 | check_run | cloudflare | skipped | #2904（48127315779） | 0分01秒 |
 | 2026-12-09 02:57 | check_run | cloudflare | skipped | #2903（48124424235） | 0分01秒 |
-| 2026-12-09 02:54 | check_run | cloudflare | skipped | #2902（48123895903） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -232,11 +232,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 04:00 | workflow_dispatch | work/1208-prp-note | in_progress | #1252（48136884284） |  |
 | 2026-12-09 03:14 | workflow_dispatch | work/1208-prp-note | success | #1251（48127888303） | 6分09秒 |
 | 2026-12-09 02:44 | workflow_dispatch | work/1208-prp-note | success | #1250（48121955104） | 7分17秒 |
 | 2026-12-09 02:43 | workflow_dispatch | work/1208-prp-note | cancelled | #1249（48121720825） | 1分05秒 |
 | 2026-12-09 02:36 | workflow_dispatch | work/1208-prp-note | success | #1248（48120279265） | 5分42秒 |
-| 2026-12-09 02:03 | workflow_dispatch | work/1208-top | success | #1247（48113524586） | 8分49秒 |
 
 - #1249 cancelled: ジョブ「regenerate」 ステップ「楽天の書影を取得」
 - #1249 cancelled: ジョブ「wayhome_notice」
@@ -287,11 +287,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 04:00 | workflow_dispatch | cloudflare | in_progress | #77（48136908545） |  |
 | 2026-12-08 04:00 | workflow_dispatch | cloudflare | success | #76（47897268749） | 19分35秒 |
 | 2026-12-07 04:00 | workflow_dispatch | cloudflare | success | #75（47688698883） | 20分06秒 |
 | 2026-12-06 04:00 | workflow_dispatch | cloudflare | success | #74（47557021147） | 16分44秒 |
 | 2026-12-05 13:31 | workflow_dispatch | work/1205-wkp | success | #73（47479075606） | 14分52秒 |
-| 2026-12-05 04:00 | workflow_dispatch | cloudflare | success | #72（47403704907） | 23分21秒 |
 
 ## run-monthly.yml
 

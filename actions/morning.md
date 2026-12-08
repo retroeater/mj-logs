@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 04:00 JST（見た範囲: 2026-12-08 02:00 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-09 04:03 JST（見た範囲: 2026-12-08 02:03 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -14,10 +14,12 @@
 - 2026-12-09 02:26 check-assets.yml failure（push・work/1208-prp-note）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48118323481
 - 2026-12-09 02:43 regenerate-page.yml cancelled（workflow_dispatch・work/1208-prp-note）ジョブ「regenerate」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/48121720825
 - 2026-12-09 02:44 check-assets.yml failure（push・work/1208-prp-note）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48121894437
+- 2026-12-09 04:00 regenerate-page.yml in_progress（workflow_dispatch・work/1208-prp-note） https://github.com/retroeater/mj/actions/runs/48136884284
+- 2026-12-09 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/48136908545
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
-- 遅れの可能性: run-daily.yml 予定 2026-12-09 04:00 の後に schedule・workflow_dispatch（cloudflare）の実行なし https://github.com/retroeater/mj/actions/workflows/run-daily.yml
+なし
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
@@ -46,7 +48,12 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-なし
+- 2026-12-08 10:56 JST https://x.com/cyber_forecast/status/2130119272391405740
+  > 【更新情報】
+  > 米国時間2026年12月7日、Microsoft Edgeの更新プログラムが公開されました。
+  > 本件更新（158.0.4370.61）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
+  > https://t.co/rnSFlgax8X
+  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
