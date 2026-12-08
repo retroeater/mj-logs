@@ -145,28 +145,45 @@ houou/results/第1期_鳳凰位決定戦.html (1 行)
   - 「両方の生成で変わったファイル 23 件のうち、中身の違うもの 0 件」、注釈「compare: 差分なし」。日本語のファイル名は「片方にだけある」に出ていない（直す前の書き方なら、この1件が「片方にだけある」に出ていた形。TOP-50 の誤報と同じ `houou/results/`）
   - 楽天の書影の取り直しの差（data/rakuten_books.json と pro/ のページ）は両側で同じで、中身の差に出なかった
 
+### 8. マージの条件とマージ
+
+確かめた一覧（push 直前、origin/cloudflare 8ca4a07bdf は compare_ref と同じで動いていなかった）:
+
+| 条件 | 結果 |
+|---|---|
+| (1) テスト | `python3 -m unittest discover -s scripts/tests`: 2857件 OK |
+| (2) 差分の範囲 | `git diff --name-only origin/cloudflare...HEAD`: .github/workflows/regenerate-page.yml・docs/decisions/automation.md・docs/logs/CHAT-1208-WKP-43.md・docs/notes/github-actions.md（64〜65行目の `dry_run`・`compare_ref` の項だけ） |
+| (3) 手元の再現 | 上の 2（直す前は引用符付きのパスで「片方にだけある」、直した後は両方で見つかる）と 7（両側で消したファイル） |
+| (4) 手動実行 | run 48093515768（最終のワークフロー c23805fb6d）success。比べの結果・実行サマリ（ログに写した同じ中身）に引用符付きのパスは無く、日本語のファイル名は「片方にだけある」に出ない。一覧に日本語のファイル名1件あり |
+| (5) 自己レビュー | 2回。要修正なし。提案2件は直した（c23805fb6d・1d1ae9cf16）。2回目の後の直しは docs だけ |
+| 未マージの work/ ブランチ | regenerate-page.yml を変えているものは無い（自分のブランチだけ） |
+
+- 取り込み: origin/cloudflare が作業ブランチの祖先（`git merge-base --is-ancestor origin/cloudflare HEAD` が真）で、取り込みは要らなかった（衝突なし）
+- `git push origin work/1208-wkp-quote:cloudflare`: 8ca4a07bdf..636d6521a2
+- #564 にコメント https://github.com/retroeater/mj/issues/564#issuecomment-7522047846 （本文・状態・ラベルは変えていない。本文 1904 文字・open・ラベル2つのまま）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1208-wkp-quote
-- ログ: https://github.com/retroeater/mj/blob/work/1208-wkp-quote/docs/logs/CHAT-1208-WKP-43.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-WKP-43.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-wkp-quote
 - 確認用URL: なし
-- マージ: 未
-- issue: #564
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（8ca4a07bdf..636d6521a2。条件 (1)〜(5) を満たした。このログは docs/logs のみの追いの push で入れた）
+- issue: #564（open のまま。コメント https://github.com/retroeater/mj/issues/564#issuecomment-7522047846 ）
+- 判断が必要なこと: なし（事後の確認のため: 指示に無い2点を同じステップに足してマージした。両側の生成で消したファイルを差なしにする判定〈自己レビューの提案。目的の「比べの結果を中身どおりにする」に入ると判断〉と、実行サマリに書く2つの塊をジョブのログにも出す `tee -a`〈実行サマリが REST で読めず条件 (4) を確かめられなかったため〉。経過 5〜7）
+- 未確認の項目: 本番（cloudflare）での次の dry_run の比べ（TOP-50 のやり直し）で誤報が消えるかは、TOP 系列の実行で見る
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8ca4a07b）: https://github.com/retroeater/mj-logs/tree/main/guide/8ca4a07b
+ガイド文書（この版を写した時点の最新、mj 9cd310cd）: https://github.com/retroeater/mj-logs/tree/main/guide/9cd310cd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8ca4a07b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9cd310cd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8ca4a07b.md
