@@ -94,7 +94,7 @@ Chat-Ref・並行作業の規則は CLAUDE.md「Chat-Ref」「ブランチ運用
 
 ### skill と hook
 
-skill は `.claude/skills/`、git の危険な操作を止める hook は `.claude/hooks/mj-git-guard.py`（判定は deny だけで、ask は出さない）。入れ方・判定一覧は `docs/notes/skills.md`。
+skill は `.claude/skills/`、git の危険な操作を止める hook は `.claude/hooks/mj-git-guard.py`（判定は deny だけで、ask は出さない）、パスで絞る rule は `.claude/rules/`（当たるファイルを開くと読み込まれる）。入れ方・判定一覧・rule の一覧は `docs/notes/skills.md`。
 
 ### タスク管理
 

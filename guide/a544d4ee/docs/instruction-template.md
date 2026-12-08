@@ -25,7 +25,7 @@
 ```
 【Claude作成】Claude Code 向け指示：（題。何をするかを1行で）
 Chat-Ref: CHAT-MMDD-XXX-nn
-マージ: 承認済み（チャットで）／判断待ちで止まる／ドキュメントのみ（ログ）なので cloudflare へ入れてよい〈調査だけの指示〉（どれかを残す。docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」）
+マージ: 承認済み（チャットで）／判断待ちで止まる／ドキュメントのみ（ログ）なので cloudflare へ入れてよい〈調査だけの指示〉／ドキュメントのみ（規則を変えない）なので cloudflare へ入れてよい〈記録の置き換え・決定の記録〉（どれかを残す。docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」）
 貼る時機: いつでも／<前提>の後（例: CHAT-MMDD-XXX-nn の完了または判断待ちの後、同じ作業ブランチでマージを含む指示なら CHAT-MMDD-XXX-nn のマージの後、毎朝の取り込み〈update-live-channel〉の run の成功の後）
 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
 

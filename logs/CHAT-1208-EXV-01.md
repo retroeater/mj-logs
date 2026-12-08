@@ -63,29 +63,56 @@
   - exam: 通る（13本）/ exam_episodes: 通る（13本）。注釈「check: 止まるページなし」→ 止まる理由0件
   - シート「プロテスト」は13件。今の12本から1本増える見込み（止まる条件3に当たらない）
   - 警告は各ページ3件（「別名」の行を使わない、の3件で、プロテストの行とは別の名前の辞書の警告。止まる理由ではない）
+- 手順2: 起動直前にも in_progress・waiting は0件（queued は上の1本のまま）。cloudflare は fee6977。run 47986859781（cloudflare、`exam exam_episodes`、check・dry_run なし）→ success（regenerate success、wayhome_prev・wayhome_notice は skipped）。コミット 44709c83de「chore: regenerate exam/index.html exam/ via GitHub Actions」（範囲 fee6977..44709c83de）
+  - `git diff --name-status --no-renames fee6977 44709c83de`: `M exam/-PoeE0Bm2sE.html`・`A exam/bHrWitW4nCo.html`・`M exam/index.html`・`M sitemap-exam.xml` の4件だけ。D（削除）は0件。各話は12→13本
+  - 増えた動画:
+
+    | 動画ID | 見出し | 公開日 | 出演者の人数 |
+    |---|---|---|---|
+    | bHrWitW4nCo | 【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！ | 2026年12月3日 | 2 |
+
+  - 一覧の表示は「動画（全13本）」（N=13）
+  - `exam/-PoeE0Bm2sE.html` の変更は、前の最新回からの「最新」の札を外し「次の動画」（bHrWitW4nCo）を足したもの。あわせて出演者の並びが「本田朋広・部谷幸則」→「部谷幸則・本田朋広」に変わった。`lib/exam.py` の `split_names()` はセルの「、」区切りの順のままで並べ替えないので、シートのその行のセルが書き換えられたと見る（行を足しただけ、の前提とは違うが、決定②③の範囲内。判断が必要なことに書いた）
+- テスト: 44709c83de を一時の worktree に取り出し `python3 -m unittest discover -s scripts/tests` → Ran 2822 tests、OK
+- 手順3:
+  - `gh api "repos/retroeater/mj/commits/44709c83de/check-runs?filter=all"`: 「Workers Builds: mj」completed・success（同じ external_id の in_progress と2つ）。summary に Preview の URL は無い → 本番のビルド
+  - 本番（UA に mj-internal、`?v=exv<時刻>`）: https://ryoei.pro/exam/ 200、https://ryoei.pro/exam/bHrWitW4nCo.html 200（題は新しい回のもの）、https://ryoei.pro/exam/-PoeE0Bm2sE.html 200
+  - 本番の一覧は「動画（全13本）」で、カード `<a class="mj-video-card-link" href="bHrWitW4nCo.html">` がある。本番の一覧の HTML は 44709c83de の exam/index.html と一致（diff なし）
+- 差分のレビュー（新しい文脈のサブエージェント、1回）:
+
+  | 指摘 | 扱い |
+  |---|---|
+  | 決定②③を満たす。新しい各話・一覧・サイトマップの形は既存と同じ（前後のリンク・最新の札・ItemList・件数4か所・lastmod） | 意図どおり（要修正なし） |
+  | -PoeE0Bm2sE の出演者の並びの変化はコードでなくシートの書き換えで、意図どおりかの確認を推奨 | 判断が必要なことに書いた（セッションからシートの編集は確かめられない） |
+  | top/index.html の番組の新着は同じシートを読み、まだ -PoeE0Bm2sE を載せている | 意図どおり（決定②の範囲外。top/ は毎朝の取り込み〈update-live-channel〉の最後の再生成の対象なので、翌朝に反映される見込み。未確認の項目に書いた） |
+  | `llms.txt` の「動画12本の一覧」が13本と合わなくなった（手書き） | 判断が必要なことに書いた（決定②の範囲外の変更になるため直していない） |
+
+- 作業ブランチの変更はログと決定（docs/decisions/exam.md）だけ。生成物は cloudflare の ref の実行で入った
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1208-exv
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-EXV-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-exv
+- 確認用URL: なし（生成物は cloudflare の ref の実行で本番に直接入った。確認したのは本番の /exam/ と /exam/bHrWitW4nCo.html。この版の印は一覧の「動画（全13本）」）
+- マージ: 済（44709c83de。cloudflare の ref の regenerate-page.yml の実行のコミット。ログと決定は追いの push で入れる）
+- issue: なし
 - 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+  - `llms.txt` のプロテストの行が「動画12本の一覧」のまま（今は13本）。直すかどうか（直すなら1行の別の指示）
+  - シート「プロテスト」の既存の行（-PoeE0Bm2sE）の出演者の並びが「本田朋広、部谷幸則」→「部谷幸則、本田朋広」に変わっていた（各話の題・紹介文・写真カードの順が変わり本番に出た）。意図した書き換えか平野さんに確かめたい（ほかの回と同じ50音順にそろう形）
+- 未確認の項目: トップ（top/index.html）の番組の新着は、まだ前の回（-PoeE0Bm2sE）。翌朝（2026-12-09）の取り込みの最後の再生成で bHrWitW4nCo に替わる見込み。チャット側が 2026-12-09 の朝の後に https://ryoei.pro/ の新着を見れば済む
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fee69778）: https://github.com/retroeater/mj-logs/tree/main/guide/fee69778
+ガイド文書（この版を写した時点の最新、mj a544d4ee）: https://github.com/retroeater/mj-logs/tree/main/guide/a544d4ee
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fee69778/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

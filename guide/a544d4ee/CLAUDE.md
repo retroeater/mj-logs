@@ -75,7 +75,7 @@
   承認は処理中に求めない。ドキュメントのみの変更は承認の行が無くてもマージしてよい。承認済みでも、確認が1つでも通らない・止まる条件に当たった・
   前提が崩れたときはマージせずに報告する（細目は docs/notes/branch-operations.md「マージするとき」）
 - **マージは`git push origin <作業ブランチ>:cloudflare`で行い、push直前に再fetchして`git merge-base --is-ancestor origin/cloudflare HEAD`を確かめる**（docs/notes/branch-operations.md「マージするとき」）
-- **`.github/workflows/`を追加・変更する作業では、着手時にdocs/notes/github-actions.md「ワークフローを変更したとき」を読み、マージ前に作業ブランチで手動実行して確かめる。実行できなければ報告して判断を仰ぐ**
+- **`.github/workflows/`を追加・変更する作業では、マージ前に作業ブランチで手動実行して確かめる。実行できなければ報告して判断を仰ぐ**（細目は`.claude/rules/workflows.md`。着手時に読む。ワークフローのファイルを開くと読み込まれる）
 - 長期間マージされないブランチは、定期的に`cloudflare`を取り込んで乖離を小さく保つ
 - **`origin/cloudflare`の取り込みで衝突したら、docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」に従う**（そこに挙げた衝突のほかは止まる）
 - リモートのブランチは削除しない（消す push は mj-git-guard が止める。マージ済みの `work/*` は `cleanup-branches.yml` が消す。docs/notes/branch-operations.md「ブランチを削除するとき」）
@@ -169,13 +169,7 @@
 - ページの移行・追加・削除を行ったときは、同じコミットで docs/notes/static-generation.md「ページの一覧」の件数・ページ列挙と`llms.txt`を更新する。
   **新しいページは未公開で入れ、`llms.txt`・navbar・サイトマップには公開の issue で載せる**（docs/new-page-checklist.md、#243）。
   CLAUDE.md にはページを列挙しない。型が増えたときだけ「データの流れ」を直す（#136）
-- **docs/handover.md は「現状・ルール・次にやること」のみを書く。** 期日（日付）は書かない（カレンダー「ryoei.pro」が正。チャット側が作る）。 実装の詳細は issue のコメントか `docs/notes/<topic>.md` へ、handover には結論1〜2行と参照だけ
 - 記述を更新するときは古い記述を消して置き換える（追記型にしない）。同じ内容を2箇所に書かず、片方は参照にする
 - **テスト・hook・ワークフローで確かめるようにした規則は、同じコミットでガイド文から消し、参照だけ残す**（#492）
 - handover.md / CLAUDE.md をissueやコメントから参照するときは、行番号ではなく節・項目の見出しで書く
-- 「最終更新」は日付＋直近の変更3行以内。外した行は archive へ移さず消してよい
-- 4文書（CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md）の上限と警告域は `check-assets.yml` が検査する（値の正はそこ。**作業ブランチの上で測る**）。
-  警告域に近づいたら、足す前に `docs/notes/` へ移す。**警告が出たら、上限を上げずに4文書とも整理する**（同じ趣旨の記述をまとめ、
-  事例は `docs/notes/handover-archive-2026.md` へ、場面限定の手順は `docs/notes/` へ。退避先には上限を置かない、#421）。
-  上限は下げる方向にだけ動かし、上げるのは平野さんの判断。最終目標は CLAUDE.md 20KB・handover.md 24KB 前後（#292・#301 が進んだ時点で見直す、#492）
-- **CLAUDE.md・handover.md・chat-side-operations.md には出典としてのChat-Refを書かない**（ログは定期削除で消える。issue番号は書いてよい）
+- ガイド4文書（CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md）を直すときの規則（handover に書くもの・「最終更新」・上限・Chat-Ref）は`.claude/rules/guide-docs.md`（4文書のどれかを開くと読み込まれる）

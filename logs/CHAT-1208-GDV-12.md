@@ -123,27 +123,26 @@ CHAT-1208-GDV-11 が「判断が必要なこと」に書いた食い違いを直
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1208-gdv-floor
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-GDV-12.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-gdv-floor
 - 確認用URL: なし
 - マージ: 済（cloudflare へ 65449cbe4d で入れた。fast-forward。この最終ログも追いの push で入れる）
 - issue: #492（決定をコメント、開いたまま）
-- 判断が必要なこと:
-  - `.github/workflows/check-assets.yml` の純増の検知のコメント（「文書の冒頭の「純増したら同じ量を docs/notes/ へ移す」を機械で確かめる」）が置き換える前の文を引いている。ワークフローは範囲の外なので直していない。コメントを今の文に合わせるか（ワークフローの変更なので、CLAUDE.md「ブランチ運用」の手動実行の対象）、このままにするかの判断
+- 判断が必要なこと: なし（回答: check-assets.yml のコメントは次にこのワークフローを変える指示で直す。#492 に控え。CHAT-1208-GDV-13）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 466db3ff）: https://github.com/retroeater/mj-logs/tree/main/guide/466db3ff
+ガイド文書（この版を写した時点の最新、mj a544d4ee）: https://github.com/retroeater/mj-logs/tree/main/guide/a544d4ee
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/466db3ff/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a544d4ee/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
