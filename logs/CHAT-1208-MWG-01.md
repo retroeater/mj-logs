@@ -204,15 +204,40 @@ legacy-scan が拾ったのは差ありの4箇所のうち `saikyo.js:737` の1�
 
 ブラウザでの再現はしていない（調査だけの指示のため。headless の合成のキー入力では iPhone の Safari の変換を再現できない）。
 
+### マージ
+
+- 差は docs/logs と docs/decisions だけ（`git diff --no-renames --name-only origin/cloudflare...HEAD`）。手元で `python3 -m unittest discover -s scripts/tests` を流し 2786 件 OK
+- 1回目の `git push origin work/1208-mwg:cloudflare` は、確かめの直後にほかのセッション（CHAT-1208-PCR-11）の push が入って non-fast-forward で拒否された。再 fetch → `git merge origin/cloudflare`（衝突なし）→ 作業ブランチへ push → 祖先の確かめ（真）から1回やり直して通った
+- push の範囲: `c912348395..1c7b7ebd00`（cloudflare）
+- この最終ログは docs/logs のみの追いの push で cloudflare へ入れる
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1208-mwg
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-MWG-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-mwg
+- 確認用URL: なし
+- マージ: 済（1c7b7ebd00。ドキュメントのみ〈ログと決定〉）
+- issue: なし（#705 は参照だけ。本文・状態・ラベル・コメントは変えていない）
+- 判断が必要なこと:
+  - (a) legacy-scan の指摘（4種類5件）のうち、制約と両立して直す価値があると見るのは `ime-safe-enter-submit`（`assets/saikyo.js:737`）の1件だけ。`toSorted`・`toReversed` の2件は両立するが動きが変わらず価値は小さい。`sibling-index()`（`style.css:3595`）と Scroll-driven animations（`index.js:231` の AOS）はどちらも Newly available で既定の Widely available に入らず、iPhone の Safari の古い版の代替が要るので見送りでよいと見る（AOS はトップの作り直し #101 の範囲）。Python の生成スクリプトは走査されないので、生成ページの HTML はこの道具では見られない
+  - (b) 変換中の Enter の判定が無い自前の Enter 処理が4箇所ある: `assets/saikyo.js:726`（saikyo/vs/、先頭の候補へ移る）・`assets/saikyo.js:1151`（saikyo/ の選手の検索）・`assets/league.js:405`（`createSearch`、houou/ ほか）・`assets/pro.js:1300`（pro/ の比較）。直すなら live.js・top_ask.js と同じ `event.isComposing || event.keyCode === 229` で早期 return する1行（ガイドの第一の推奨と同じ）。`assets/title.js:681` は形の上では判定が無いが、最近見た選手は欄が空のときだけ出すので実害は無いと見る。直すか（issue を起こすか）は平野さんの判断。ブラウザ・実機では確かめていない
+  - (c) 必要なときだけ `search`／`retrieve` を使う運用は現実的と見る: 取得済みなら `search` 0.7 秒・`retrieve` 0.5〜0.8 秒・legacy-scan 2 秒（初回の取得込みでも 2 秒）。ガイド1本は 5〜10KB（≒ 1.2k〜2.5k トークン）で、大きい `js` でも 30KB（≒ 7.6k）。ただし既定でテレメトリ（play.googleapis.com）が有効なので、使うなら `DISABLE_TELEMETRY=1` を必ず付ける決め（と、その置き場所）が要る。`install`（skill の導入）はしていない
+  - 前提との食い違い（止まらずに記録）: 1.0.4 の `search` の JSON は `id`・`description` だけで、前提にあった tokenCount・similarity・category・featuresUsed は返らなかった。表の tokenCount は `retrieve` の大きさからの推定に替えた
+  - テレメトリ: 最初の `--help` と `--version` の2回は止めずに実行したので、利用記録が送られた可能性がある（中身は未確認）
+- 未確認の項目: `toSorted`・`toReversed` の Baseline の状態（ガイドに記載が無く、自分の知識で書いた）。(b) の4箇所が実際に変換中の Enter で候補を選んでしまうか（PC の Chrome と iPhone の Safari で、候補が1件になる読みを変換して Enter を押せば確かめられる。直す指示を出すときに確かめる）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7505e340）: https://github.com/retroeater/mj-logs/tree/main/guide/7505e340
+ガイド文書（この版を写した時点の最新、mj 15451b7f）: https://github.com/retroeater/mj-logs/tree/main/guide/15451b7f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15451b7f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5f222e2d.md
