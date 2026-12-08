@@ -70,15 +70,57 @@ MAP のチャット（2026-12-07 19:17〜12-08 09:44 JST、CHAT-1207-MAP-01〜CH
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ・手順1
+
+- 0: このログの `## 指示` 欄の末尾は、指示文の最後の行と一致した
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない。同じ Chat-Ref のコミットは無い
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも work/1208-map-okuri は無かったので `git checkout -b work/1208-map-okuri origin/cloudflare`（ade225777b）
+- issue の検索（REST の search/issues、`is:issue`、open・closed）: 「活用案」「対象の数」「素材」「見送り」「#492」で出た issue に、チャット側の活用案の対象の数・確かめに使う素材・decisions の印を論点にするものは無い（#492〈ガイド文書の事後処理〉は上位の論点で、同じ論点ではない）。止まる条件に当たらない
+- docs/notes/handover-archive-2026.md の「〜から外した記述」の節（2026-09-28〜2026-12-08 の11節）に、足す3つと同じ趣旨の、前に意図して外した行は無い。近い記述は「2026-11-13 の申送り（SEO）」の事例の「件数を当てはめない案」（規則は chat-routines.md の「枠・上限・優先順位を決める案」）で、外した行ではない
+- 未マージの work/ ブランチで、変える4文書を変えているのは work/1208-gdv-rules（docs/decisions/operations.md の末尾に `## 2026-12-08（CHAT-1208-GDV-05）` を足す）だけ。同じ節ではない
+
+### 手順2・3: 足したもの
+
+- 追記先が上限のある4文書でないこと: `check-assets.yml` が大きさを見るのは CLAUDE.md・docs/handover.md・docs/notes/chat-side-operations.md・docs/instruction-template.md（「会話開始時に必ず読まれる4つ」の段）。chat-routines.md・docs/decisions/README.md は対象外（前提の見込みどおり）
+- docs/notes/chat-routines.md「指示の種類ごとの確かめ」:
+  - (1) を「枠・上限・優先順位を決める案」の次に足した（件数を当てはめる近い項目と並べた）。同じ趣旨の既存の項目は無い（「枠・上限・優先順位を決める案」は平野さんに出す枠の案に件数を当てはめる項目で、活用案の対象の数とは場面が違う）ので、置き換えず新しい項目にした。案の文の「実物（本番のデータ・docs・ログ）」は、同じ文の「docs の記述だけを根拠にしない」と合わないので「実物（本番のデータ・シート・ログ）」にした。事例への参照を足した
+  - (2) を「マージ・クローズの指示」の次に足した（文は案のまま。事例への参照「事例は同じ節」を足した）
+- docs/decisions/README.md の書き方の行: 「→ 取り下げ: …」の後に「（採否を後で判断するとした決定を、採らないと決めたときは「→ 見送り: …」）」を足した
+- docs/notes/handover-archive-2026.md: 直近の申送りの事例の節（CHAT-1208-WKP-41）の後に、題の案どおりの節を足した（活用案の対象の数・確かめに使う素材・決定の印の3件）
+- 範囲の内のほかの文書（CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md）を「素材」「活用案」「→ 見送り」「→ 取り下げ」で検索し、同じ規則の重なり・食い違いは無かった
+- docs/decisions/operations.md に `## 2026-12-08（CHAT-1208-MAP-08）` を、直近の申送りの節（CHAT-1208-WKP-40・41）と同じ形（決定・直したもの・事例・うまくいかなかったこと・前回の約束の結果・次の約束・作業中の回答）で足した。前回の約束の記号 (bd)(ba)(bb) は CHAT-1207-AIC-86 の節にあることを確かめた
+
+| ファイル | 足す前（bytes） | 足した後（bytes） | 増減 |
+|---|---|---|---|
+| docs/notes/chat-routines.md | 36,279 | 37,254 | +975 |
+| docs/decisions/README.md | 6,472 | 6,583 | +111 |
+| docs/notes/handover-archive-2026.md | 164,222 | 165,936 | +1,714 |
+| docs/decisions/operations.md | 490,512 | 494,640 | +4,128 |
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1208-map-okuri
+- ログ: https://github.com/retroeater/mj/blob/work/1208-map-okuri/docs/logs/CHAT-1208-MAP-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/ade225777b...090f6f0c22
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（`ade225777b..090f6f0c22`。ドキュメントのみ〈docs/notes・docs/decisions・docs/logs〉の変更。push の直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が通った。最終ログは docs/logs のみの追いの push で入れる）
+- issue: なし
+- 判断が必要なこと: なし（足す文の (1) の「実物（本番のデータ・docs・ログ）」を、同じ文の「docs の記述だけを根拠にしない」と合わせて「実物（本番のデータ・シート・ログ）」にした。ほかは案のまま。経過の「手順2・3: 足したもの」）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ade22577）: https://github.com/retroeater/mj-logs/tree/main/guide/ade22577
+ガイド文書（この版を写した時点の最新、mj 3a50530f）: https://github.com/retroeater/mj-logs/tree/main/guide/3a50530f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ade22577/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ade22577/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ade22577/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ade22577/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ade22577/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ade22577/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3a50530f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fc74a414.md
