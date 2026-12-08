@@ -117,7 +117,7 @@ log/ の AI 検索の欄で入力中に出る連盟プロの選手名の候補�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1208-TOP-50
 - ブランチ: work/1208-top
 - ログ: https://github.com/retroeater/mj/blob/work/1208-top/docs/logs/CHAT-1208-TOP-49.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-top
@@ -125,21 +125,21 @@ log/ の AI 検索の欄で入力中に出る連盟プロの選手名の候補�
 - マージ: 未（指示のとおり判断待ち。TOP-48 と一緒に聞く）
 - issue: #726・#101（着手中のまま）
 - 判断が必要なこと:
-  - マージしてよいか（TOP-48 と一緒に）
-  - log/ の上で候補を選ぶと、それまでの絞り込み（駅・年など）は消え、投稿者だけの絞り込みになる。残すなら、今の URL の条件に `name` を足す形に変える
-  - #707 は閉じている。経緯の参照として扱い、コメントしていない。対象として扱うなら指示がほしい
+  - 回答済み（2026-12-08、平野さん: 直したうえで TOP-48・49 を cloudflare へマージしてよい。CHAT-1208-TOP-50）。マージしてよいか
+  - 回答済み（2026-12-08、平野さん: 今の絞り込みを消さずに投稿者の条件を足す。CHAT-1208-TOP-50）。log/ の上で候補を選ぶと、それまでの絞り込み（駅・年など）は消え、投稿者だけの絞り込みになる。残すなら、今の URL の条件に `name` を足す形に変える
+  - 回答済み（チャット側: 経緯の参照として扱い、コメントしなくてよい。CHAT-1208-TOP-50）。#707 は閉じている
 - 未確認の項目: log/ の問いの答えと出典の表示（TOP-48 から。プレビューでは Worker に届かない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 33916ecc）: https://github.com/retroeater/mj-logs/tree/main/guide/33916ecc
+ガイド文書（この版を写した時点の最新、mj e1ca691b）: https://github.com/retroeater/mj-logs/tree/main/guide/e1ca691b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/33916ecc/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1ca691b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
