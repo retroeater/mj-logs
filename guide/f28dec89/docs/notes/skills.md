@@ -145,7 +145,29 @@ hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「T
 - **実機で確認済み（2026-09-29、平野さんのスマホの Code タブ、環境 Claude-iPhone）:** 新しいクラウドセッションで `/grill-me` を打つと起動し、
   内部で `grilling` が実行された。skill はリポジトリ内の複写なので、再導入なしに効く
 - 同じセッションの途中で `.claude/skills/` や `.claude/settings.json` を変えると、次の手番から反映された（skill 一覧・hook とも）
+- 返答の言語: `.claude/settings.json` の `"language": "japanese"`（2026-12-08 に追加）。返答が英語になるのを減らす狙い。強制ではなく、値をモデルへの指示として渡すだけ。平野さんが「効いていない」「困る動きがある」と言ったら外す
 - `.claude/` は `.assetsignore` にあり配信されない。`.claude/` の変更を含む作業ブランチへの push では `check-assets.yml` が走る（`paths: '**'`）
+
+## rules（.claude/rules/）
+
+パスで絞る rule（#301）。frontmatter の `paths:` に当たるファイルを Claude が Read・Write・Edit したときに、本文がコンテキストに入る（公式の code.claude.com/docs/en/memory。公式の記述では Bash の `cat`・`head` で1ファイルを読んだときも）。
+`paths:` の無い rule は起動時に読み込まれる（mj では置かない）。mj-logs には `guide/<SHA>/.claude/rules/` へ写る（`scripts/sync_guides.py`）。
+
+- 確かめたこと（Claude Code 2.1.339、クラウドセッション、2026-12-08）: セッションの途中に置いた `workflows.md` が、当たるファイルの Read の直後に読み込まれた（中身を見ずに書いた確かめの語が一致）
+- 同じセッションで後から足した `guide-docs.md` は、当たるファイル（CLAUDE.md・docs/instruction-template.md）を Read しても現れなかった。一度読み込まれた `workflows.md` も、書き換えた後にワークフローのファイルを Read して再び現れなかった
+- 未確認: 起動時から置いてある rule の動き・Bash の `cat` での読み込み・圧縮の後の読み込み直し
+
+rule を足すときの決まり:
+
+- ファイルを開いてから直す場面の規則だけを移す（コマンドを打つ場面・新しいファイルを作る場面・issue やコメントを書く場面の規則は、rule が遅れて現れるか現れないので移さない）
+- 移した元の文書には見出しと rule への参照を残す（ほかの文書・スクリプトが見出しを名指ししている）
+- `.claude/rules/` の直下に置く（下位のディレクトリの rule は `check-assets.yml` の合計にも mj-logs への写しにも入らない）
+- 合計の上限は `check-assets.yml`「ガイド文書のサイズを確認」が検査する（値の正はそこ）
+
+| rule | paths | 移した元 |
+| --- | --- | --- |
+| `workflows.md` | `.github/workflows/**` | docs/notes/github-actions.md「ワークフローを変更したとき」（CLAUDE.md「ブランチ運用」の `.github/workflows/` の項は要を残し、細目を rule へ） |
+| `guide-docs.md` | `CLAUDE.md`・`docs/handover.md`・`docs/notes/chat-side-operations.md`・`docs/instruction-template.md` | CLAUDE.md「CLAUDE.md / handover.md の更新ルール」（ページの移行の項・置き換えの項・センサー化した規則の項・issue やコメントからの参照の項は CLAUDE.md に残す） |
 
 ## コンテキストの負荷
 
