@@ -183,19 +183,19 @@ CHAT-1208-SNB-06（#724）の判断待ちへの回答。「最強戦に出場」
   - 空欄→「-」: X 368・note 0・YouTube 0（note・YouTube は SNB-05 までに入った「-」で空欄が無い）
   - 入力済みの X で対象に当たる人: 1（上書きしない）
   - 検知: Mつく 61回のうち連盟プロ以外しか出ない回 13・出演者の無い回 0。帰り道 46回のうち 1・0。プロテスト 13回のうち 0・2。読めなかったページ: なし
-- 判断が必要なこと: なし（回答: CHAT-1208-SNB-08）
+- 判断が必要なこと: なし（回答: CHAT-1208-SNB-10）
 - 未確認の項目: マージ後の最初の本番の処理（2026-12-09 04:10 JST の SNS ブックの更新）で、【2】に「-」が X 368件前後入ること（dry-run の数。当日の入力で変わりうる）。check-run の成功は本番の更新の確認ではない
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ea3081b）: https://github.com/retroeater/mj-logs/tree/main/guide/1ea3081b
+ガイド文書（この版を写した時点の最新、mj 30b39054）: https://github.com/retroeater/mj-logs/tree/main/guide/30b39054
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md

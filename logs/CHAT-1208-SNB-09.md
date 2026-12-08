@@ -123,7 +123,7 @@ SNB-07 の dry-run（run 48028781774）との差:
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1208-snb
 - ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-09.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
@@ -136,20 +136,19 @@ SNB-07 の dry-run（run 48028781774）との差:
   - 入力済みの X で対象に当たる人: 1
   - 帰り道の検知（run 48045328440）: 0件。例外: 1件
   - マージ: 2026-12-09 04:10 JST の前にはしていない（その朝の更新はマージ前の版で動くが、入る「-」は同じ X 368件の見込み）
-- 判断が必要なこと:
-  1. マージの条件3の後半（「SNB-07 の X 368 から Mつくにだけ出ている人の数だけ減っている」）は、Mつくだけの1人の X がすでに「-」（人が入れたもの）のため 0 しか減らない。区分の人数（最強戦も Mつくもなし 371 → 370、Mつくだけ 0 → 1）と X の「-」の欄（2 → 1）で差は説明できる。この結果でマージしてよいか（よければ、作業ブランチ 055345d30a 以降をそのままマージする続きの指示。コードは変えない）
+- 判断が必要なこと: なし（回答: CHAT-1208-SNB-10）
 - 未確認の項目: 2026-12-09 04:10 JST の SNS ブックの更新（マージ前の版）で入る「-」の数（見込みは X 368・note 0・YouTube 0）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 59e92999）: https://github.com/retroeater/mj-logs/tree/main/guide/59e92999
+ガイド文書（この版を写した時点の最新、mj 30b39054）: https://github.com/retroeater/mj-logs/tree/main/guide/30b39054
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
