@@ -172,7 +172,7 @@ CHAT-1208-SNB-06（#724）の判断待ちへの回答。「最強戦に出場」
 
 ## 報告
 
-- 状態: 判断待ち（実装はマージ済み。判断が必要なことの1〜2）
+- 状態: 完了
 - ブランチ: work/1208-snb
 - ログ: https://github.com/retroeater/mj/blob/work/1208-snb/docs/logs/CHAT-1208-SNB-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/dde145e9a8...1b895f9471
@@ -183,21 +183,19 @@ CHAT-1208-SNB-06（#724）の判断待ちへの回答。「最強戦に出場」
   - 空欄→「-」: X 368・note 0・YouTube 0（note・YouTube は SNB-05 までに入った「-」で空欄が無い）
   - 入力済みの X で対象に当たる人: 1（上書きしない）
   - 検知: Mつく 61回のうち連盟プロ以外しか出ない回 13・出演者の無い回 0。帰り道 46回のうち 1・0。プロテスト 13回のうち 0・2。読めなかったページ: なし
-- 判断が必要なこと:
-  1. 連盟プロ以外しか出ない回の検知を常設にするか（この指示では決めない）。案A（推す）: 検知を常設にせず、Mつく・帰り道の生成でその回を出さないようにする（生成のスクリプトが除いた回の数を出力に出す。「出さない方向」の決定をそのまま実装にでき、毎朝の検査を増やさない）。案B: 毎朝の運行に検査を足し、該当の回を知らせる（ページは手で直す）。どちらでも、プロテストの出演者の無い2回の扱い（出す・出さない）を決める
-  2. マージの条件2の読み方: 2回目のレビューの任意3件（docs の言い回し2件・検査の書き方1件）は直さずに #724 に移し、要修正なしとしてマージした（直すと2回目の後のレビューを受けていない変更になり、SNB-06 と同じく止まるため。docs/notes/self-review.md「収束」の、続きの指示で要修正が無ければマージへ進み、書き方の提案は issue に移す規則に従った）。この読み方でよいか。直すときは続きの指示で
+- 判断が必要なこと: なし（回答: CHAT-1208-SNB-08）
 - 未確認の項目: マージ後の最初の本番の処理（2026-12-09 04:10 JST の SNS ブックの更新）で、【2】に「-」が X 368件前後入ること（dry-run の数。当日の入力で変わりうる）。check-run の成功は本番の更新の確認ではない
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1b895f94）: https://github.com/retroeater/mj-logs/tree/main/guide/1b895f94
+ガイド文書（この版を写した時点の最新、mj 1ea3081b）: https://github.com/retroeater/mj-logs/tree/main/guide/1ea3081b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b895f94/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
