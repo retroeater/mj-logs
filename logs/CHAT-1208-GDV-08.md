@@ -53,6 +53,51 @@ CHAT-1208-GDV-07（判断待ち）の差分を、新しい変更を足さずに 
 
 ## 経過
 
+### 着手前の確認（2026-12-08）
+
+- このセッションは途中で起動し直されていた（CLAUDE.md を起動時に読み直した旨の通知。ローカルの作業ツリーとブランチ work/1208-gdv-rules は残っていた）
+- 0章: ログの「指示」欄の最後の行は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: origin/work/1208-gdv-rules はリモートにあり未マージ、ローカルは origin と一致（54cefb3dc6）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なので `git merge origin/cloudflare`（3b157cd17e）。衝突は2つで、どちらも両方を残して解いた（f0eea857e0）:
+  - `docs/decisions/operations.md`: 末尾への追記どうし（GDV-07 の節と MAP-08 の節）。共通の最後の行「- 作業中の回答: なし」を両方の節に付け、GDV-07 → MAP-08 の順にした。解いた後の見出しの並び:
+
+    ```
+    ## 2026-12-08（CHAT-1208-GDV-06）
+    ## 2026-12-08（CHAT-1208-GDV-07）
+    ## 2026-12-08（CHAT-1208-MAP-08）
+    ```
+
+  - `docs/notes/chat-routines.md`「指示の種類ごとの確かめ」: 「マージ・クローズの指示」の項の直後の隣り合う行（GDV-07 が足した項の続きの行と、cloudflare が足した新しい項）。解いた後:
+
+    ```
+    - マージ・クローズの指示: issue の Open/Closed と比較（`/compare/cloudflare...<ブランチ>`）。別のチャットが並行して進めていることがある。
+      本番の確かめが要るマージでは、15分で本番が古いままなら判断待ちにせず「未確認の項目」に回して完了にする、と指示文に書き、チャット側が send_later で確かめる（…PAD-09）
+      **「マージしてよい」にスクリーンショットが添付されているときは、マージの指示文を書く前に全部見て、見つけた崩れは指示文の「決定」に書く**（docs/notes/chat-side-operations.md から移した、#301）
+    - マージの条件・止まる条件に、Code が自分で用意できない素材（スマホの共有リンク・平野さんの画面でしか取れない値など）での確かめを入れる…
+    ```
+
+  - 2ファイルとも `git diff origin/cloudflare -- <ファイル>` に削除の行は無い
+- #301: ほかのセッションの着手中のコメントは無い（最後は GDV-07 の結果のコメント）。着手中のコメントを書いた
+
+### 手順1・2（2026-12-08）
+
+- docs/logs/CHAT-1208-GDV-07.md の `## 報告` の状態を「判断待ち / 続き: CHAT-1208-GDV-08」にした
+- (a) `git diff --no-renames --name-only origin/cloudflare...HEAD`: 前提の14ファイルと docs/logs/CHAT-1208-GDV-08.md の15件 → 通る
+  - あわせて、ログと決定のほかの11ファイルについて、GDV-07 の差分の中身が取り込みで変わっていないことを確かめた（`git diff 0d9b996d93 HEAD -- <ファイル>` と、0d9b996d93 と origin/cloudflare の merge-base から origin/cloudflare への差分が、11ファイルとも一致 → 差分の中身は cloudflare の変更の分だけ）
+- (b) `python3 -m unittest discover -s scripts/tests`: OK
+- (c) check-assets.yml の手動実行（REST の dispatches、ref work/1208-gdv-rules）: run 47964210983（04c96d5532）success。サイズの段:
+
+  ```
+  CLAUDE.md: 21655 bytes (警告域 25600 / 上限 27648)
+  docs/handover.md: 22478 bytes (警告域 25600 / 上限 27648)
+  docs/notes/chat-side-operations.md: 20982 bytes (警告域 25600 / 上限 27648)
+  docs/instruction-template.md: 10599 bytes (警告域 12288 / 上限 14336)
+  .claude/rules/*.md の合計: 3409 bytes (警告域 8192 / 上限 10240)
+  ```
+
+  `::warning::` は無い。注記は「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」の1件だけ（毎回出るもの）→ 通る
+- docs/decisions/operations.md の GDV-05・GDV-07 の節に「未マージ」の注記は無い（直すものなし）。GDV-08 の節を足した
+
 ## 報告
 
 - 状態: 対応中
@@ -69,12 +114,12 @@ CHAT-1208-GDV-07（判断待ち）の差分を、新しい変更を足さずに 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3b157cd1）: https://github.com/retroeater/mj-logs/tree/main/guide/3b157cd1
+ガイド文書（この版を写した時点の最新、mj be562761）: https://github.com/retroeater/mj-logs/tree/main/guide/be562761
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b157cd1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/be562761/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/be562761/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/be562761/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/be562761/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/be562761/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/be562761/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3b157cd1.md

@@ -1180,6 +1180,14 @@ WKP のチャット（CHAT-1205-WKP-31〜CHAT-1206-WKP-39、2026-12-05〜08）�
 - 使用量の見積もり: チャット側は WKP-33 の前に、Worker のテストを check-assets.yml で毎回回す案を、1回の秒数だけで「ほぼ増えない」と平野さんに示した（振り返りの記述）。WKP-33 の Code が、直近200回の所要にテストの段の17秒を足してジョブごとに1分へ切り上げ直し、11月の 970回に当てはめると月 約 +350分（run-daily の分と合わせて 約 +380分）になると報告した。WKP-34 で、check-assets の側を作業ブランチ自身が workers/ を変えたときだけに絞った（同じ数え方で月 約 +110分）
 - 範囲の漏れ: WKP-38（#716 の 1〜4）の範囲は雛形の定型どおり CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md で、docs/logs/_template.md（マージしない指示のログの書き方）が入っていなかった。Code は範囲の外として「判断が必要なこと」に書き、直すために続きの指示（WKP-39）が1本増えた
 
+## chat-routines.md の活用案の対象の数・確かめに使う素材の事例（2026-12-08 の申送り〈MAP〉、CHAT-1208-MAP-08）
+
+MAP のチャット（CHAT-1207-MAP-01〜CHAT-1208-MAP-07、2026-12-07〜08）の振り返りで出た事例。規則は chat-routines.md「指示の種類ごとの確かめ」の「外の記事・新しい機能の活用案」「Code が自分で用意できない素材での確かめ」の項目と、docs/decisions/README.md の書き方の行（「→ 見送り」）。
+
+- 活用案の対象の数: Maps Experience agent tools の活用案を10件出し、8件を検討の対象にした（CHAT-1207-MAP-01）。案1（【2】に残る旧共有リンクを place_id に直す）は docs/notes/log-page.md の「旧共有リンクは【2】に残る分だけ」を根拠にしたが、実物は0行だった（記述は CHAT-1208-MAP-03 で直した）。案3 は今の仕組みと同じ SKU で、案5 は無料の対象外だった。入ったのは `convert-x-posts.yml` の mode resolve（#723）だけで、指示は7本
+- 確かめに使う素材: CHAT-1208-MAP-03 のマージの条件に、スマホの共有リンク（`maps.app.goo.gl`）の形で place_id が引けることを入れ、素材の取り方を（要確認）のまま出した。【1】に地図の URL が無く、Code は素材を用意できずに判断待ちで止まり、平野さんが共有リンクを取って CHAT-1208-MAP-04 を出した（指示が1本増えた）
+- 決定の印: CHAT-1208-MAP-06 で、2026-12-07 の「案5・案6 は採否を判断する」の行に、README の例に無い「→ 見送り:」を付け、報告の「判断が必要なこと」に書いた
+
 ## docs/notes/cloudflare.md・chrome-reading.md から（2026-10-13、#304）
 
 規則は `docs/notes/cloudflare.md`「ビルド成否と本番の確認範囲（check-runs）」「Chrome からダッシュボードの API を読む」と `docs/notes/chrome-reading.md`「使い方」、#304 の本文の冒頭（担当）が正。
