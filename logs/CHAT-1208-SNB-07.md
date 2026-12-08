@@ -61,6 +61,62 @@ CHAT-1208-SNB-06（#724）の判断待ちへの回答。「最強戦に出場」
 
 ## 経過
 
+### 着手前の確認
+
+- 0章ゲート: 「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- Chat-Ref: CHAT-1208-SNB-07 のコミットは無い（重複なし）。SNB は続きの7本目
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1208-snb はリモートにあり、ローカルと同じ 0ac179949d。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので origin/cloudflare（7514ac74b3）を merge で取り込んだ（e442f2dfa6、衝突なし。取り込んだ差分はこの指示で触るファイルを変えていない）
+- issue #724: open。他セッションの着手中なし。着手中のコメント: https://github.com/retroeater/mj/issues/724#issuecomment-7511836114 （ラベル「状況: 待ち」→「状況: 対応中」）
+- 未マージの work/ ブランチ: `work/1115-rsc-autowrite` が `scripts/check_unused_names.py` の `NAME_RESOLVERS` に3行足している（`research_candidates.*`）。この指示で変える行（`update_sns_book.load_kinds`）とは別の行で、止まらずに記す。ほかに `scripts/update_sns_book.py`・`scripts/lib/sns_book.py`・`scripts/lib/abema_book.py`・`scripts/tests/test_sns_book.py`・`docs/notes/sns-book.md` を変えているブランチは無い
+
+### 手順1
+
+- SNB-04・05・06 のログの `## 報告` を、状態「完了」・判断が必要なこと「なし（回答: CHAT-1208-SNB-07）」に直した（コミット「docs: CHAT-1208-SNB-04・05・06 の報告を完了に直す」）
+- 検知（読むだけ）: Mつく・帰り道・プロテストの各話で、在籍の連盟プロが1人も出ていない回を数えた
+  - 読み方: 取り込んだ後の作業ブランチの生成済みの各話のページ（`mtsuku/`・`wayhome/`・`exam/` の `index.html` 以外。最後の生成のコミットは 7514ac74b3 の時点の版）から出演者を読んだ。Mつくはヒーローの作る人（`mj-video-hero-player`）と指名選手のカード（`mj-saikyo-name`）、帰り道はヒーローの見出しの選手（題の後ろの名前）、プロテストは出演者のカード。名前は生成のときに「別名」で現在名に直してある
+  - 在籍の連盟プロは `pro/search.json`（在籍者の全員の索引、`lib/pro_search.load_members()`）の名前で見分けた。退会者・他団体・一般・登録の無い人は「連盟プロ以外」に数えた（指示の案のとおり）
+  - スクリプトは scratchpad の一時のもの（リポジトリに入れていない。手順は上のとおりで再現できる）
+  - シートにあってまだページに出ていない回は数えていない
+
+| 番組 | 回の数 | 連盟プロ以外だけの回 | 出演者の無い回 |
+|---|---|---|---|
+| Mつく | 61 | 13 | 0 |
+| 帰り道 | 46 | 1 | 0 |
+| プロテスト | 13 | 0 | 2 |
+
+- 回の題名・URL・出演者は #724 に書いた: https://github.com/retroeater/mj/issues/724#issuecomment-7511873533
+- 読めなかったページ・シート: なし
+
+### 手順2: 実装（ba6e79c1ab）
+
+- 前提の確かめ: ABEMA ブックの司会・実況・解説は【2】最強戦の司会・実況・解説の列を【3】手動補正の空でないセルで上書きしたもの（`abema_book.table_cells()`）で、卓のページは `generate_saikyo_pages.load_videos()` で読み、`build_cast()` が `abema_book.cast_names()`（`known_cast_name()`）で人に分け、`NameBook.resolve()` で現在名に直す。指示の前提のとおり
+- `update_sns_book.load_kinds()` に、`saikyo.load_videos()` の全卓の司会・実況・解説を `abema_book.cast_names()`・`saikyo.known_cast_name()`（卓のページと同じ）で人に分け、「別名」で直して数える処理を足した。区分「現役の他団体プロ以外・最強戦の司会・実況・解説だけ」（`KIND_SAIKYO_CAST`）を足し、X に「-」を入れない側に数える。表示する側に「-」がある人の一覧にも入れた
+- ABEMA ブックが読めないとき（`AbemaBookError` を足した）は、ほかと同じく X に「-」を入れず警告を出して進める
+- `check_unused_names.NAME_RESOLVERS` の `update_sns_book.load_kinds` の注記に ABEMA ブックを足した
+- 検査: `OtherKindTest`（司会・実況・解説だけの区分、別名・飾り・「・」で分ける読み方、どの卓にもいない人）、`RunUpdateNoneTest`（司会・実況・解説だけの人の X に触れない）。`python3 -m unittest discover -s scripts/tests` 全件 OK
+- docs: docs/notes/sns-book.md（【2】の「-」の意味、毎日の更新の区分の見分け方・読めない日・出力）
+
+### 手順3: 作業ブランチの dry-run（run 48027178644、success、HEAD ba6e79c1ab）
+
+- ABEMA ブックは SNS ブックの更新のジョブから読めた（動画URLのある卓 639・司会・実況・解説のある卓 625。警告なし）
+
+| 区分 | 人数 | X 空欄 | X「-」 | X 入力済み | X 空欄→「-」 | note 空欄 | note「-」 | note 空欄→「-」 | YouTube 空欄 | YouTube「-」 | YouTube 空欄→「-」 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 連盟プロ | 1,098 | 234 | 6 | 858 | 0 | 893 | 0 | 0 | 1,016 | 0 | 0 |
+| 現役の他団体プロ | 281 | 55 | 2 | 224 | 0 | 0 | 281 | 0 | 0 | 281 | 0 |
+| 現役の他団体プロ以外・最強戦（対局者）あり | 137 | 90 | 0 | 47 | 0 | 0 | 137 | 0 | 0 | 137 | 0 |
+| 同じく最強戦の司会・実況・解説だけ | 6 | 1 | 0 | 5 | 0 | 0 | 6 | 0 | 0 | 6 | 0 |
+| 同じく最強戦なし | 371 | 368 | 2 | 1 | 368 | 0 | 371 | 0 | 0 | 371 | 0 |
+| 一覧に無い | 6 | 5 | 0 | 1 | 0 | 1 | 5 | 0 | 1 | 5 | 0 |
+
+- 割り切れない: 0人。連盟プロ以外 795人 = 281 + 137 + 6 + 371
+- 「-」を入れる予定: 368件（X 368・note 0・YouTube 0）。表どうしの差: 空欄から値 368・入力済みの変化 0
+- 入力済みの X で「-」の対象に当たる人: 1人（SNB-06 の6人のうち、SNB-05 の後に X が入った人。5人は司会・実況・解説だけの区分に移った）。名前と ID は SNB-06 の #724 のコメントにある
+- X が「-」で区分が表示する側の人: 2（現役の他団体プロで、人が入れた「-」。SNB-06 と同じ）
+- 「最強戦」の直せない名前 26・名前の辞書の警告 3（SNB-06 と同じ。どれも「表示」が Y でない行にだけ出る名前）
+- 写さない（表示しない欄）: 4件（X 1・note 2・YouTube 1）
+
 ## 報告
 
 - 状態: 対応中
@@ -77,12 +133,12 @@ CHAT-1208-SNB-06（#724）の判断待ちへの回答。「最強戦に出場」
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed71d802）: https://github.com/retroeater/mj-logs/tree/main/guide/ed71d802
+ガイド文書（この版を写した時点の最新、mj 08f7399b）: https://github.com/retroeater/mj-logs/tree/main/guide/08f7399b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed71d802/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/08f7399b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
