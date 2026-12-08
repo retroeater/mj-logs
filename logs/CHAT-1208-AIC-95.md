@@ -52,15 +52,53 @@ CHAT-1208-AIC-89・92 で 404 のページの共通ナビを新しい形にし�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手の確かめ
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。Chat-Ref の重複なし（0件）。貼る時機は「いつでも」（AIC-92 のマージ 08f7399be2 は origin/cloudflare に入っている）
+- `git checkout -b work/1208-aic-css origin/cloudflare`（ca790802bb。リモートに同名のブランチは無かった）
+- 未マージの work/ ブランチ: `work/1204-prp-nenpyo` が style.css の 5506行付近（`body:has(.mj-houou-race) .mj-lead` の後）を、`work/1205-top` が design.md を変えているが、どちらもこの指示の行とは別の箇所（止まらない）
+
+### 手順1: 4か所（688fdcccc4）
+
+- 当たらないことの確かめ: 404.html の nav は navbar.js が描くだけで静的な nav は無い。navbar.js は `mj-404` の分岐が最初（72行）で `newNavCurrent = '404'`、続く `if (newNavCurrent)`（131〜134行）で `navbar-dark`・`bg-dark` を外して `mj-nav-new` を付ける（同じスクリプトの中で同期に）。JS が動かなければ nav が出ない。body に `mj-404` があるのは 404.html だけ（`git grep mj-404`）。どの URL の 404 でも当たらない → 消した（style.css の暗い配色の `@media` の中、12行）
+- コメント: style.css の節の頭（「/pro/ などの URL の 404 は」→「どの URL の 404 も navbar.js が白地のナビにするので」）と暗い配色の `@media` の前（「本文の地と黒いナビのドロップダウン」→「本文の地」、白地のナビは「どの URL の 404 も」）。404.html の目印のコメントに navbar.js の分岐も見ることを足した
+- design.md の部品の表「共通ナビの 404 とドロップダウンの配色」: 規則の説明と「（残すかは CHAT-1208-AIC-89 の判断待ち）」を「消した（2026-12-08、CHAT-1208-AIC-95）」に
+
+### 手順2: テストとプレビュー
+
+- `python3 -m unittest discover -s scripts/tests` OK、`node --test scripts/tests/js/*.test.js` 70 pass / 0 fail。check-assets の `check`（688fdcccc4）success、`Workers Builds: mj`（プレビュー）success
+- プレビューの版の URL（check-run の出力の Preview URL）と本番を、headless Chromium（UA に `mj-internal`、幅 390px、URL に `?v=aic95`）で開き、≡（`#mj_nav_menu`）を押して計算値を取った。プレビューの style.css に当の規則が無く、本番の style.css にはあることも確かめた（`grep -c` で 0 と 1）
+
+| 配色 | パス | 状態 | 帯の地 | 下の線 | ロゴの字 | ≡ のシートの地 | 本番との差 |
+|---|---|---|---|---|---|---|---|
+| 明るい | /404.html | 200 | rgb(255,255,255) | rgb(229,229,229) 1px | rgb(29,29,31) | rgb(242,242,247) | なし |
+| 明るい | 無いパス | 404 | rgb(255,255,255) | rgb(229,229,229) 1px | rgb(29,29,31) | rgb(242,242,247) | なし |
+| 明るい | /pro/ の下の無いパス | 404 | rgb(255,255,255) | rgb(229,229,229) 1px | rgb(29,29,31) | rgb(242,242,247) | なし |
+| 暗い | /404.html | 200 | rgb(28,28,30) | rgb(56,56,58) 1px | rgb(245,245,247) | rgb(0,0,0) | なし |
+| 暗い | 無いパス | 404 | rgb(28,28,30) | rgb(56,56,58) 1px | rgb(245,245,247) | rgb(0,0,0) | なし |
+| 暗い | /pro/ の下の無いパス | 404 | rgb(28,28,30) | rgb(56,56,58) 1px | rgb(245,245,247) | rgb(0,0,0) | なし |
+
+- 本文の地（明るい rgb(255,255,255)・暗い rgb(0,0,0)）と nav の class も6通りとも本番と同じ
+
+### 自己レビュー（サブエージェント、1回）
+
+要修正なし。レビュー側も、静的な nav が無いこと・同期で外れること・body の `mj-404` は 404.html だけ・消した規則に頼る規則が無いこと・CSS の括弧の対応を確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| style.css の同じコメントの「.mj-nav-new〈navbar.js が houou/ だけに付ける〉」が古い（今は newNavCurrent の入る全ページ） | 見送り（指示の範囲は当の規則と AIC-89 で挙げたコメントだけ。判断が必要なことに書く） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ea3081b）: https://github.com/retroeater/mj-logs/tree/main/guide/1ea3081b
+ガイド文書（この版を写した時点の最新、mj 59e92999）: https://github.com/retroeater/mj-logs/tree/main/guide/59e92999
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
