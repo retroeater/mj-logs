@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-08 16:11 JST
+- 書き出した時刻: 2026-12-08 16:41 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 16:40 | push | work/1208-snb | in_progress | #2217（48012659497） |  |
 | 2026-12-08 16:06 | push | work/1208-top | success | #2216（48007821071） | 1分39秒 |
 | 2026-12-08 15:56 | push | work/1208-top | success | #2215（48006395881） | 1分32秒 |
 | 2026-12-08 15:54 | push | work/1208-snb | success | #2214（48006053644） | 1分33秒 |
 | 2026-12-08 15:53 | push | work/1208-snb | success | #2213（48005948791） | 1分49秒 |
-| 2026-12-08 15:51 | push | work/1208-top | success | #2212（48005658381） | 1分43秒 |
 
 ## check-build-failure.yml
 
@@ -406,11 +406,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-08 16:40 | workflow_dispatch | work/1208-snb | success | #53（48012657727） | 0分30秒 |
 | 2026-12-08 15:54 | workflow_dispatch | work/1208-snb | success | #52（48006053282） | 1分07秒 |
 | 2026-12-08 15:49 | workflow_dispatch | work/1208-snb | success | #51（48005436344） | 0分54秒 |
 | 2026-12-08 15:44 | workflow_dispatch | work/1208-snb | success | #50（48004759349） | 1分04秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #49（47939715923） | 2分18秒 |
-| 2026-11-27 09:28 | workflow_dispatch | cloudflare | success | #48（45916954434） | 4分21秒 |
 
 ## dependabot-updates
 

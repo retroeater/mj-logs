@@ -142,7 +142,7 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1208-snb
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1208-SNB-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1208-snb
@@ -166,8 +166,7 @@
 | 3. 写す予定の数と別に数えた数が一致 | 満たす（0件と0件） |
 | 4. 入力済みのセルへの書き込みが0件 | 満たす |
 
-- 判断が必要なこと:
-  - 続きの指示の本数: この指示は4本目（CHAT-1208-SNB-01 → SNB-02 → SNB-03 → SNB-04）。`docs/notes/branch-operations.md`「続きの指示の本数」により書く
+- 判断が必要なこと: なし（回答: 続ける指示は要らない、CHAT-1208-SNB-05）
 - 未確認の項目:
   - 本番の最初の写しは翌朝 04:10 JST の SNS ブックの更新（毎朝の運行の sns / update）。今の「採用」は4組とも入力済みなので、平野さんが照合済みを見直して「採用」を足すまで写す数は0件のまま。実行サマリの「R_候補 で採用した種別 G」の行で、写した件数と表どうしの差が一致することを見れば済む
   - 空欄に写す経路は、本番の表ではまだ動いていない（dry-run の写す予定が0件のため。検査〈`RunUpdateAdoptedTest`〉で確かめた）。最初に「採用」を足した翌朝の実行サマリで確かめられる
@@ -176,12 +175,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6af21306）: https://github.com/retroeater/mj-logs/tree/main/guide/6af21306
+ガイド文書（この版を写した時点の最新、mj 8d24318e）: https://github.com/retroeater/mj-logs/tree/main/guide/8d24318e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6af21306/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d24318e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
