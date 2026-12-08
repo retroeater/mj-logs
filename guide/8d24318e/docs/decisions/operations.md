@@ -3771,3 +3771,46 @@ GDV のチャット（2026-12-08、CHAT-1208-GDV-01〜10。文書レビューと
 - 次の GDV（またはこのチャットを継ぐ系列）の振り返りで確かめる約束: (a) 新しいセッションが必須の指示で、その旨をチャット本文の1行目に書いたか (b) 仕組みの試行・文書を移す案を平野さんに出す前に、効果（減るバイト・減る往復）の上限を実物で数えて添えたか (c) ドキュメントのみの指示で、ガイド文の規則を変える・足すものはマージの可否を単独で聞いたか
 - 事実として残る点: GDV-01〜10 のログの状態はすべて完了。#311 は閉じた。#301・#492 は open。rule は1段目（workflows・guide-docs）まで、2段目は見送り。未確認は、`language` で Code の返答が日本語になるか（平野さんが画面で見る）と、rule が圧縮の後に読み込み直されるか（見送りにしたので追わない）
 - 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-GDV-12）
+
+- CHAT-1208-GDV-11 の判断待ち（chat-side-operations.md の冒頭の「純増したら移す」と check-assets.yml の純増の検知の食い違い）は案 A で直す: 冒頭の文を検査（比較元より大きく、かつしきい値を超えたときに警告）に合わせる。冒頭の文のまま純増分を移す案 B・検査を「純増なら常に警告」に変える案 C は採らない
+- CHAT-1208-GDV-12 のマージは、その指示の「マージの条件」の4つを満たすことを条件に承認した（上の問いと分けて単独で聞いた）
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-MWG-03）
+
+- 平野さんは iPhone の Safari で CHAT-1208-MWG-02 の4ページ（saikyo/vs/・saikyo/players/・houou/players/・pro/compare/）を確かめ、「すべて OK」と答えた（変換の確定の Enter で選手が選ばれない）。申告値で、Code からは検証していない
+- 4箇所の keydown のテストを足す。形は、仮の document に keydown を送る `node --test` のテスト（Playwright などの新しい依存は足さない）
+- 変えるのはテストのファイルだけ・判定を外すと落ちて今は通る・既存のテストがすべて通る・本体のコードを変える必要が出ない、をすべて満たしたら cloudflare へマージしてよい
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-GDV-13）
+
+- `.github/workflows/check-assets.yml` の「chat-side-operations.md の純増を確認」のコメント（置き換える前の文「純増したら同じ量を docs/notes/ へ移す」を引いている）は、次に check-assets.yml を変える指示で一緒に直す。#492 に控えを残す（今直す案 B・控えも残さずこのままにする案 C は採らない）
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-MWG-04）
+
+- CHAT-1208-MWG-03 の報告の2点を直す: (1) `scripts/tests/js/ime_enter.test.js` の「索引(…players の行…)」のコメントを `const INDEX` の直前へ戻す (2) `scripts/tests/js/fake_dom.js` の `簡略化:` のコメントを1行にまとめ、`grep 簡略化:` の行に上限と次の一手が出るようにする
+- 変えるのは2つのファイルのコメントだけ・`grep 簡略化:` の1行に上限と次の一手が出る・JS と Python のテストがすべて通る・コメント以外を変える必要が出ない、をすべて満たしたら cloudflare へマージしてよい
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-GDV-14）
+
+- チャットで決めて docs/decisions に記録が無かった決定（2026-11-03 の r/ の場面の素材の取り方〈CHAT-1103-RYO-05〉、2026-10-11 の `rh_results_detail` の着順の列の `tabular-nums`）を、該当のページの次の指示を待たずに今すぐ docs/decisions に記録する
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-MWG-05）
+
+- Modern Web Guidance を、plugin・skill として入れず、必要なときだけ `search`／`retrieve` で引く資料として採る。置き場所は `docs/notes/skills.md` の短い節1つだけ（CLAUDE.md・docs/handover.md・docs/notes/chat-side-operations.md・docs/instruction-template.md には足さない）
+- 使う場面: 新しい操作部品（検索欄・ダイアログ・並べ替えなど）・フォーム・アニメーションを作る・直す指示で、チャット側が指示文の手順に書いたときだけ。デザインの基準は docs/notes/design.md が正
+- 決め: `DISABLE_TELEMETRY=1` を必ず付ける。版は 1.0.4 に固定する（`@latest` は使わない。上げるときは指示で明示する）。`install` はしない。`legacy-scan` の定期実行はしない
+- CHAT-1208-MWG-04 の「判断が必要なこと」（続きの指示の本数）には、残件が無いので続きは要らない
+- 作業中の回答: なし
+
+## 2026-12-08（CHAT-1208-GDV-16）
+
+- 2026-11-03 の r/ の場面の素材の取り方（CHAT-1103-RYO-05）と「work/1103-ryo5 は cloudflare に入れず、場面を作り終えたらブランチごと消す」を、今すぐ docs/decisions/ryoei.md に記録する（CHAT-1208-GDV-14 の決定の続き。文面は work/1103-ryo5 の当時の記録を写す）
+- `language` の結果（平野さんの申告）: `.claude/settings.json` に `"language": "japanese"` を入れた（CHAT-1208-GDV-06）後、平野さんの画面で Claude Code の返答は日本語になっている（「OK」）。申告値ではこうなっている。Claude Code のセッションからは検証できない（CHAT-1208-GDV-06 の未確認の項目）
+- 作業中の回答: なし
