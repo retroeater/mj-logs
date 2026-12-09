@@ -6,11 +6,11 @@
 **この文書は現状・ルール・次にやることだけを書く。** 実装記録は `docs/notes/`、issue単位の経緯は GitHub Issues、過去の履歴は
 `docs/notes/handover-archive-2026.md`。書き方・容量は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
 
-最終更新: 2026-12-08
+最終更新: 2026-12-09
 
+- **サイトのトップを新トップ（生成物の `index.html`）に切り替えた（#101）。ページ構成・新サイトの第一弾の行を直した**
 - **4章・6章の閉じた issue（#13・#82・#219・#530・#591・#599・#611）と済んだこと（pro/ の公開・P1）の経緯を外した**
 - **5章の表の issue の状態を確かめ、済んだことの記述を外した**
-- **2章・3章で CLAUDE.md・docs/notes と重なる記述を参照にした**
 
 ---
 
@@ -58,7 +58,7 @@ GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切�
 
 ### ページ構成
 
-系統は `index.html`（テンプレート由来）・ビルド時生成（型A/A'/D とサブディレクトリ）・静的なページ の3つ。**件数の正は `python3 scripts/regenerate.py --list`。**
+系統はビルド時生成（型A/A'/D とサブディレクトリ。トップの `index.html` も 2026-12-09 から生成物）・静的なページ の2つ。**件数の正は `python3 scripts/regenerate.py --list`。**
 ページの一覧（ページ数・生成スクリプト・公開状態）は `docs/notes/static-generation.md`「ページの一覧」。
 **`books/`は2026-09-22開発凍結（自動生成・自動取得を停止、本番はそのまま残す）。`docs/notes/books-freeze.md`。**
 
@@ -124,7 +124,7 @@ skill は `.claude/skills/`、git の危険な操作を止める hook は `.clau
 - 共有ボタン: pro/ の個別ページには置かず、title/・wayhome/・saikyo/・live/ からも外し、共通の部品（#409）も消した（#82・#530）。books/ は凍結中で旧実装のまま残す
 - Astroへの移行（#20/#21）は新サイト構築時に判断。現行サイトの残作業はPythonで進める
 
-**新サイトの第一弾は index.html（#101）。** 他ページと構造が独立し依存が最も少ないため（Astro の試作対象も index.html に変え、#20 はクローズ）。
+**サイトのトップ `index.html` は現行サイトの生成で作り直し、2026-12-09 に公開した（#101）。** 平野良栄の紹介の移り先 `r/` は未公開のまま（#656）。Astro での最初の対象は #21 の判断で決める（`docs/new-site-design.md`「着手順序」）。
 
 ボトルネックは #21（Astroへの移行を検討する）の判断。
 ここが保留のままだと新サイトの着手ができない。
@@ -221,7 +221,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/pro-pages.md` | 連盟プロの新ページ `pro/`（トップ・選手の個別ページ、#219・#641） |
 | `docs/notes/pros-redirect-worker.md` | 旧 `jpml_pros.html` を pro/ へ 301 する Worker `mj-pros-redirect`（ルートだけで動く、#641） |
 | `docs/notes/ryoei-world.md` | 「良栄」のトップ `r/` の一覧と「記憶の中を歩く空間」（Three.js・音・場面の足し方、#657。公開は #656） |
-| `docs/notes/top-page.md` | サイトのトップの新しい形 `top/`（#101。切り替えの後に `index.html`） |
+| `docs/notes/top-page.md` | サイトのトップ `index.html`（#101。2026-12-09 に `top/` から切り替え） |
 | `docs/notes/jwrc-top.md` | WRC リーグの新ページ `jwrc/` の houou/・ouka/ との違い（#594・#599） |
 | `docs/notes/wrcr-top.md` | WRC-R リーグの新ページ `wrcr/` の jwrc/ との違い（#366・#611） |
 | `docs/notes/league-pages-compare.md` | houou/・ouka/・jwrc/・wrcr/ の大会の差（意図した差と、公開でそろえる差）。大会の設定や共通の部品を変える前 |

@@ -63,15 +63,71 @@ CHAT-1209-UHB-06（UHB のチャットの振り返りの申送り）は、足す
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 指示欄の末尾の行は指示文の最後の行と一致。docs/logs/CHAT-1209-UHB-06.md に `## 報告` あり（状態「判断待ち」）
+- 同じ Chat-Ref のコミット: 0件
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り
+- 作業ブランチ: ローカルの work/1209-uhb は origin/cloudflare の祖先 → `git merge --ff-only origin/cloudflare`（fb0c1b92f1）
+- 続きの本数: 申送りの論点の2本目（CHAT-1209-UHB-06 → UHB-07。UHB-06 は前の Chat-Ref の続きではない）。4本目以降ではない
+- 決定の欄: 3行とも平野さんの判断と読める
+
+### 1. UHB-06 の続き・今の内容
+
+- UHB-06 のログの状態に「 / 続き: CHAT-1209-UHB-07」を足した
+- docs/notes/chat-routines.md・docs/notes/branch-operations.md・docs/logs/_template.md・CLAUDE.md・docs/instruction-template.md は UHB-06 の最後のコミット（0039877faf）から変わっていない（`git diff 0039877faf -- …` が空）。UHB-06 の洗い出しの結果はそのまま当てはまる
+- CLAUDE.md・docs/logs/_template.md に「続きの指示の本数」と同じ趣旨・矛盾する記述は無い。_template.md「判断が必要なこと」は「状態が完了なら「なし」だけ…判断待ちのときだけ箇条書き」で、足す1行（回答があれば経過に書き、判断が必要なことに書かない）と合う（書かなければ完了にできる）
+- 未マージの work/ ブランチ: 2つのファイルを変えるのは work/1209-bks の chat-routines.md 101行だけ（別の行）
+
+### 2. 直した3か所（コミット 79dd180ef2）
+
+- docs/notes/chat-routines.md「指示の種類ごとの確かめ」(ア):
+  - 前: 「- 同じ論点で続きの指示が3本を超えたとき（判断待ち・中断・差し替えが続く）: 次を書く前に進め方を見直す。前提を実物で確かめ直させる、`/grill-me` で論点を詰め直す、指示を分ける、のどれかを選び、選んだ理由をチャット本文に書く（往復を重ねても新しい問題はほとんど見つからず、古い論点が繰り返される。Claude Code チームのレビューの記事では、繰り返された指摘の約59%が最初の版からあったコードだった）」
+  - 後: 前の文の後に「。4本目以降になる指示には、「前提」に受け手の「続きの指示の本数」の知らせ（`docs/notes/branch-operations.md`）への回答（進め方を見直すか・見直さない理由）を先に書く（回答があれば受け手は経過に書くだけで済み、状態を直すだけの指示が要らない）」
+- 同 (イ):
+  - 前: 「  - 設定の読み込みやセッションの状態に左右される検証は、チャット本文で「新しいセッションで貼る」と伝え、0章で「このセッションが新しく始めたものか」をログに書かせる（2026-12-05 に chat-side-operations.md から移した。次の行も）」
+  - 後: 「…をログに書かせる。前の指示と別のセッションで動かすことが条件の指示（別の環境での実測など）は、0章に「前の指示のコミットの `Claude-Session` と同じセッションなら、ログも書かずに止まる」を入れる（平野さんは指示文を読まずに貼るので、チャット本文の「新しいセッションで」だけでは同じセッションに貼られる）（2026-12-05 に chat-side-operations.md から移した。次の行も）」（出どころの括弧は行の末尾に残した）
+- docs/notes/branch-operations.md「続きの指示の本数（止まらない）」:
+  - 前（節の本文の1段落）: 「…この指示が4本目以降なら、止まらずに、何本目かとたどった Chat-Ref の列を `## 報告` の「判断が必要なこと」に書く（…事例は docs/notes/handover-archive-2026.md「続きの指示が6本続いた例」）。」
+  - 後: その段落の次の行に「指示文の「前提」にこの知らせへの回答（進め方を見直すか・見直さない理由）があるときは、本数と列は `## 経過` に書けば足り、「判断が必要なこと」には書かない（チャット側が先に答えているので、平野さんの判断を待つものが無い）。」（回答が無いときは前の文のまま「判断が必要なこと」に書く）
+- 計測（作業ブランチ 79dd180ef2 の check-run `check`、success、警告なし）: CLAUDE.md 21804 bytes・docs/handover.md 22717・chat-side-operations.md 22709（比較元 e581ac064 から純増なし）・instruction-template.md 10737・.claude/rules 合計 3409。どれも警告域の下。直した2ファイルは上限の対象外
+- `python3 -m unittest discover -s scripts/tests`: OK
+- 自己レビュー: docs のみの変更なので対象外
+
+### 3. 申送りの節
+
+- docs/decisions/operations.md の「2026-12-09（CHAT-1209-UHB-06）」の節を「2026-12-09（CHAT-1209-UHB-06・CHAT-1209-UHB-07）」の申送りの節に置き換えた（形は直近の「2026-12-09（CHAT-1209-TOP-52）」に合わせた。決定〈UHB-06・07〉・直したもの3か所・うまくいかなかったこと (i)〜(vii)・書かないもの・次の振り返りで確かめる約束・そのほかの事実）
+
+### 4. マージ
+
+- 承認の条件: 1（変えたのは chat-routines.md の2行・branch-operations.md の1行・docs/decisions・ログだけ）・2（矛盾なし）・3（警告なし）を満たす
+- 再 fetch で origin/cloudflare が進んでいた（祖先でない）→ `git merge origin/cloudflare`（衝突なし。取り込んだのは docs/decisions・docs/logs だけ）→ 作業ブランチへ push → 祖先の確かめが真 → `git push origin work/1209-uhb:cloudflare`: `4f768c9ce0..cabce913d3`
+- docs/ だけの変更なので Workers Builds は走らない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-uhb
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-UHB-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-uhb
+- 確認用URL: なし
+- マージ: 済（cabce913d3。範囲 4f768c9ce0..cabce913d3）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4f768c9c）: https://github.com/retroeater/mj-logs/tree/main/guide/4f768c9c
+ガイド文書（この版を写した時点の最新、mj cabce913）: https://github.com/retroeater/mj-logs/tree/main/guide/cabce913
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f768c9c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f768c9c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f768c9c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f768c9c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f768c9c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f768c9c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md

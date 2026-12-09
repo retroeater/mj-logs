@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 12:01 JST
+- 書き出した時刻: 2026-12-09 12:03 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 11:59 | push | work/1209-uhb | in_progress | #2337（48217340006） |  |
+| 2026-12-09 11:59 | push | work/1209-uhb | success | #2337（48217340006） | 1分43秒 |
 | 2026-12-09 11:57 | push | work/1209-uhb | success | #2336（48217186099） | 1分40秒 |
 | 2026-12-09 11:56 | push | work/1209-srv | success | #2335（48217026852） | 1分37秒 |
 | 2026-12-09 11:52 | push | work/1209-top | success | #2334（48216518100） | 1分19秒 |
@@ -232,11 +232,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 12:00 | workflow_dispatch | cloudflare | in_progress | #1268（48217572253） |  |
 | 2026-12-09 11:53 | push | cloudflare | success | #1267（48216683146） | 1分05秒 |
 | 2026-12-09 11:52 | workflow_dispatch | work/1209-top | success | #1266（48216516753） | 0分51秒 |
 | 2026-12-09 11:51 | workflow_dispatch | work/1209-bks | success | #1265（48216390951） | 9分05秒 |
 | 2026-12-09 11:33 | push | cloudflare | success | #1264（48214075955） | 0分55秒 |
-| 2026-12-09 11:14 | workflow_dispatch | cloudflare | success | #1263（48211502602） | 1分09秒 |
 
 ## regenerate-saikyo.yml
 
@@ -352,11 +352,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 12:01 | workflow_dispatch | work/1209-bks | success | #14（48217616473） | 1分18秒 |
 | 2026-12-09 10:46 | workflow_dispatch | cloudflare | success | #13（48207672764） | 1分10秒 |
 | 2026-12-09 10:45 | workflow_dispatch | work/1209-bks | success | #12（48207469195） | 1分13秒 |
 | 2026-12-08 12:24 | workflow_dispatch | work/1208-bks | success | #11（47978535199） | 0分55秒 |
 | 2026-09-22 20:58 | workflow_dispatch | work/0922-bp | success | #10（35724488886） | 0分35秒 |
-| 2026-09-22 20:55 | workflow_dispatch | work/0922-bp | success | #9（35724163189） | 2分23秒 |
 
 ## sync-dojo-calendar.yml
 
