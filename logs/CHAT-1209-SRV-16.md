@@ -76,16 +76,91 @@ Chat-Ref: CHAT-1209-SRV-16
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。ee03f378dd は origin/cloudflare の祖先。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。work/1209-srv はローカル・リモートとも origin/cloudflare（4047670fc2）と同じ
+- 1章（洗い出し）:
+  - `new-site-design` を指す箇所（docs/logs・docs/decisions を除く）: docs/handover.md 4章「現行サイトを育てて新サイトにする」（退役の事実の1文。残した）・6章の退役の行（消した）、docs/notes/design.md §1 の表・濃色固定の例外の表・§2 の濃色トークン・濃色のコントラスト・トークンの命名の行、docs/notes/video-wayhome.md（4か所。経緯の記述）、docs/lighthouse-baseline.md（3か所。経緯）、docs/astro-migration-study.md（1か所。退役した文書）、scripts/generate_wayhome_episodes.py・scripts/generate_video_wayhome.py のコメント（範囲の外）
+  - `gh-pages` を指す箇所: CLAUDE.md「禁止事項」の行（消した）、docs/handover.md 2章の旧環境の行・4章の節（消した）、docs/notes/skills.md の hook の表の行（変えない）、`.claude/hooks/mj-git-guard.py`（範囲の外。変えない）、scripts/tests/test_git_guard.py（範囲の外）、docs/notes/cloudflare.md・docs/notes/site-findings.md・docs/notes/handover-archive-2026.md（経緯の記述。残した）、docs/new-site-design.md（退役した文書）
+  - 「表の色とアクセシビリティ」: docs/handover.md 4章の見出しだけ（参照元なし）
+  - 「振り直す」: docs/handover.md 3章の #296 の行だけ
+  - 上限のある3文書の足す前（origin/cloudflare 4047670fc2）: CLAUDE.md 21615、docs/handover.md 23063、docs/notes/chat-side-operations.md 23064
+  - REST: #296 は closed、#734 は open（前提どおり）
+- D8: 「面の上は 7:1」と `style.css` の実物が食い違う（面の上で 7:1 未満の字の色がある: `--mj-vs-right: #c62828`〈面で 5.62:1〉、ラベル `#5a6170`〈白地 6.3:1〉、タイトル戦の優勝の淡い金 `#8a5a00` on `#fff3cd`〈5.35:1、design.md §2 の「順位の金」の行〉、写真の上の帯の敗退 5.78:1 など。濃色の系統の design.md の行も「大きい文字 3:1」「境界色は装飾なので対象外」で、D8 の「濃色のページは 4.5:1、境界は 3:1」と合わない）。止まる条件のとおり直さず、D8 の表を design.md「2. 色」に置くことと、docs/handover.md 4章「表の色とアクセシビリティ」の節を消すことは行わなかった（節を消すと 3:1 のフォーカスの枠の記述の置き場が無くなるため、表と一緒に扱う）
+- 2章: ea12ca14ad で (1)〜(3)（D8 を除く）と docs/decisions（site-review.md・operations.md の SRV-16 の節）を入れて push。#702 に出どころのコメントを書いた。`python3 -m unittest discover -s scripts/tests` は 2953 件 OK
+- 未マージの work/ ブランチとの重なり（コミットの後に確かめた。着手前に見るべき所を後にした）:
+  - **origin/work/1209-aic-retro が、docs/notes/chat-routines.md「指示の種類ごとの確かめ」の、この指示で消した行そのものを書き換えている**（末尾に「選択肢がコードやデータの作り…に依るときは、その作りを担当の文書…でも確かめ、文書に無ければ選択肢に「（要確認）」と添える…」を足す）。止まる条件「同じ節を変えている」に当たる。解かずに止まる
+  - origin/work/1205-top: docs/handover.md の「最終更新」の3行（この指示でも書き換えた）・2章・4章・6章の top-page.md の行、docs/notes/design.md §4 の共通ナビ（新しい形）の行（この指示は同じ §4 の表の先頭に1行足した）、docs/notes/redirects.md の表（この指示は冒頭に1行）、docs/notes/static-generation.md「ページの一覧」（この指示は「生成スクリプトの構成」に1行）。「最終更新」は同じ節で衝突しうる
+  - origin/work/1209-top-4: docs/notes/chat-routines.md の同じ節に1行足す（追記。この指示の行とは別の箇所）
+
+## 報告
+
+- 状態: 判断待ち（止まる条件: 未マージの work/1209-aic-retro が、この指示で消した chat-routines.md の行を書き換えている。D8 は style.css と食い違うため入れていない）
+- ブランチ: work/1209-srv
+- ログ: docs/logs/CHAT-1209-SRV-16.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
+- 確認用URL: なし（ドキュメントのみ）
+- マージ: していない（指示の「マージ:」の行のとおり判断待ち）。差分は ea12ca14ad
+- issue: #702 に出どころのコメント（https://github.com/retroeater/mj/issues/702#issuecomment-7553851058 ）。本文・状態・ラベルは変えていない
+- 判断が必要なこと:
+  - **work/1209-aic-retro との重なり**: SRV-16 は chat-routines.md の「平野さんに選択肢を出す前: …」の行を消し（決定の案B）、AIC はその行の末尾に「作りを担当の文書でも確かめ、無ければ（要確認）と添える」を足している。どちらを先にマージしても、後の側で衝突する。案: AIC の足した一文を chat-side-operations.md の統合した行へ移すか、chat-routines.md に「選択肢がコードやデータの作りに依るとき」の行として独立させて残すか（どちらも平野さんと AIC の判断）
+  - **D8**: 「面の上は 7:1、地の上の灰色と濃色のページは 4.5:1、フォーカスの枠・境界は 3:1」の基準に、`style.css` の実物が合わない色がある（経過の D8 の項）。基準を「本文と灰色の字」に限るか、色を直すか（色を直すのは範囲の外）。handover.md 4章「表の色とアクセシビリティ」は残した
+  - 直した節ごとの前と後（全文）:
+    - docs/notes/design.md「1. トーンと方針」の表（前）:
+      - | トーン | 静か。白基調・余白多め・装飾を削ぐ。濃色・高コントラスト・動き多めは採らない | `docs/new-site-design.md` §2「トーン」 |
+      - | ダークモード | 新サイトは最初から両モードで色を決める。現行は動画系（濃色固定）以外は明色のみ | 同 §2 |
+      - | 選手一覧 | 表形式（カードグリッドにしない）。写真は小さなアバターで主役にしない | 同 §2「選手一覧は表形式を維持する」 |
+      - | 画面設計の原則 | ヒューマンインターフェース ガイドラインから採用した項目の一覧 | 同 §2「画面設計の原則」 |
+      - | 動き | `transition` を付けない。`prefers-reduced-motion` を尊重する。自動再生なし。濃色の例外は配色だけで、動きには及ばない | `style.css` の `.mj-video-btn:hover` の前のコメント、同 §2・§12「第3段」 |
+      - | `theme-color` | 入れない（全ページ共通値を置けない。別の機会に検討、#271） | `docs/new-site-design.md` §12（2026-09-12 判断） |
+      - | `data-bs-theme` | 採用しない。独自トークンと `@media (prefers-color-scheme)` で完結させる | 同 §12 |
+    - 同（後。「外部依存」「作り込み」「新サイトの基本の形」の行は変えていない。「ダークモード」の行は「トーン」に統合した）:
+      - | トーン | 静か・装飾を削ぐ。基本は OS の明暗に従い、明暗の両方で色を決める（下の「新サイトの色」）。濃色の固定は番組の系統だけ（下の「濃色固定の例外」） | `docs/decisions/site-review.md` 2026-12-09（D4） |
+      - | 選手一覧と写真 | 表が基本。写真は広く使ってよいが、写真が無い・読めないときの代わりの表示を必ず用意する | `docs/decisions/site-review.md` 2026-12-09（D7） |
+      - | 画面設計の原則 | ヒューマンインターフェース ガイドラインから採用した項目（下の「画面設計の原則」） | 退役した `docs/new-site-design.md` §2 から移した（2026-12-09） |
+      - | スパークライン | 使わない（順位表の各行に小さな折れ線を埋め込む案は、好みに合わず不採用）。リーグ内の成績推移は、独立した大きなグラフにする | 退役した `docs/new-site-design.md` §2 から移した（2026-12-09） |
+      - | 動き | 意味のある動きだけ、短く。`prefers-reduced-motion` で止める。自動再生はしない。濃色の例外は配色だけで、動きには及ばない | `docs/decisions/site-review.md` 2026-12-09（D5） |
+      - | 押した手応え | 方針（未実装）: 1つの規則にまとめて全部品に当てる。地の色を `--mj-n-pressed` にし、写真が主役のカードだけ写真を薄くする。縮める動きはやめる。tap highlight はサイト全体で消す。hover は `hover: hover` のときだけ。共通のクラスとテストで確かめる。濃色のページの押した色と写真が主役のカードの扱いは、見本を並べて後で決める。Bootstrap を外す段の後に行う | `docs/decisions/site-review.md` 2026-12-09（D6） |
+      - | `theme-color` | 方針（未実装）: 入れる（系統ごとに明暗2色）。プレビューを iPhone で見てからマージする。Bootstrap を外す段に同梱する（#271）。色は見本を並べてから決める | `docs/decisions/site-review.md` 2026-12-09（D9） |
+      - | `data-bs-theme` | 採用しない。独自トークンと `@media (prefers-color-scheme)` で完結させる | 退役した `docs/new-site-design.md` §12 |（出典の「同」が指す行が変わったため書き直しただけ）
+    - docs/notes/design.md「1. トーンと方針」の下に「### 画面設計の原則」の小節を足した（new-site-design.md §2 の一覧をそのまま移し、最後の項目の「既存の方針（外部ドメインを増やさない、作り込みすぎない）と同じ考え方」を「外部ドメインを増やさない方針と同じ考え方」にした。「作り込みすぎない」は D1 でやめたため）
+    - docs/notes/design.md「4. 部品」（前: 行なし／後）: | カードの末尾の行 | 文字は本文の色。行どうしの違いは矢印の向きだけ。青は文の中のリンクだけに使う | カード（統一は Bootstrap を外す段の後） | `docs/decisions/site-review.md` 2026-12-09（PRP のチャットの決定） |
+    - docs/notes/ogp.md「タイトルの決め方（帰り道の実例）」（前: 行なし／後、先頭に）: **ページごとに内容が分かるタイトルを付ける**（検索結果で、探しているものだと分かる形にする。素っ気ない語や、ページの間で重なる語だけにしない。段の規則は #283。退役した `docs/new-site-design.md` §3 から移した）
+    - docs/notes/redirects.md 冒頭の箇条（前: 行なし／後、先頭に）: **URL の構造は保つ。** 検索エンジンに載っている URL を変える改善は慎重にし、変えるときは旧 URL からの対応表（`_redirects` の 301）を同じ変更で作る（後回しにすると漏れる。退役した `docs/new-site-design.md` §7・§9 から移した）
+    - docs/notes/static-generation.md「生成スクリプトの構成（lib/page.py）」（前: 行なし／後、先頭に）: **`scripts/lib/sheets.py` はすべての生成スクリプトがスプレッドシートを読む共通の入口なので、改修するときは汎用性を保つ**（特定のページの都合を入れない。退役した `docs/new-site-design.md` §9 から移した）
+    - docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」（前）: **平野さんに選択肢を出す前に docs/decisions/ の分野のファイルを読み、選択肢の説明に平野さんが言っていない仕様を足さない。** 足すなら「チャット側の案」と分けて書く
+    - 同（後）: **平野さんに選択肢を出す前に docs/decisions/ の分野のファイルを読み、主題の語で docs/decisions 全体も検索して、既決があれば示したうえで置き換えるかを伺う。選択肢の説明に平野さんが言っていない仕様を足さない。** 足すなら「チャット側の案」と分けて書く（分野の違うファイルの既決を見落とさないため）
+    - docs/notes/chat-routines.md「指示の種類ごとの確かめ」（前）: 平野さんに選択肢を出す前: 主題の語で docs/decisions を検索し、既決があれば示したうえで置き換えるかを伺う（`docs/notes/chat-side-operations.md` の「分野のファイルを読む」に加えて。分野の違うファイルの既決を見落とさないため）（後: 消した）
+    - CLAUDE.md「禁止事項」（前）: `gh-pages` ブランチに触らない（docs/handover.md「gh-pages ブランチは触らない」）（後: 消した）
+    - docs/handover.md 2章（前）: | 旧環境 | GitHub Pages。**無効化済み**（#84）。`gh-pages` ブランチは4章 |（後）: | 旧環境 | GitHub Pages。**無効化済み**（#84） |
+    - docs/handover.md 4章「gh-pages ブランチは触らない」（前）: 移行前の GitHub Pages の内容を、移行前の実装の記録として凍結したまま残す（更新しない）。GitHub Pages は無効化済みで配信されていない（#84）。（後: 節ごと消した）
+    - docs/handover.md 3章「タスク管理」（前）: **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** 新しい issue を #296 の子にしない。#296 の本文と今の子は1件ずつ振り直す（4章）（後）: **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** #296 は閉じた。全体の直しの親は #734
+    - docs/handover.md 6章（前）: | `docs/new-site-design.md`・`docs/astro-migration-study.md` | 退役（別のスタックで作り直す前提の設計・調査）。経緯としてだけ読む。今も有効な決まりはほかの文書へ移す |（後: 消した）
+    - docs/handover.md「最終更新」の3行を、この指示の3件（gh-pages の廃止・6章の退役の行・3章の #296 の行）に入れ替えた（.claude/rules/guide-docs.md の「直近の変更3行以内」）
+  - 移した5つの決まりの移し先:
+
+    | 決まり | 元（docs/new-site-design.md） | 移し先 |
+    |---|---|---|
+    | URL の構造を保つ | §7「URL構造」・§9「URL構造を変える改善は慎重に」 | docs/notes/redirects.md 冒頭の箇条 |
+    | ページごとに内容が分かるタイトル | §3「タイトルの重要性」 | docs/notes/ogp.md「タイトルの決め方」の先頭（案の design.md ではなく、`<title>` の決め方がある ogp.md を選んだ） |
+    | スパークラインは使わない | §2「スパークラインは使わない」 | docs/notes/design.md「1. トーンと方針」の表 |
+    | 画面設計の原則 | §2「画面設計の原則」 | docs/notes/design.md「1. トーンと方針」の下の小節 |
+    | `sheets.py` の汎用性を保つ | §9 | docs/notes/static-generation.md「生成スクリプトの構成（lib/page.py）」の先頭 |
+
+  - 上限のある3文書のバイト数（前 → 後）: CLAUDE.md 21615 → 21510、docs/handover.md 23063 → 22487、docs/notes/chat-side-operations.md 23064 → 23254（+190。純増の検知のしきい値 23552 以下なので警告は出ない見込み）。ほかに docs/notes/chat-routines.md 42147 → 41837
+  - **hook と skills.md の `gh-pages`**: `.claude/hooks/mj-git-guard.py` の `gh-pages` への push の判定と docs/notes/skills.md の表の行は変えていない。どちらも理由に「gh-pages に触らない（handover.md）」と書いてあり、handover.md の節を消したので参照先が無くなった。ブランチを消した後に判定ごと外すか（hook・テスト〈scripts/tests/test_git_guard.py〉・skills.md を変える指示）、残して理由の文言だけ直すかを伺いたい
+  - 範囲の外の食い違い（直していない）: `style.css` の `.mj-video-btn:hover` の前のコメント「transitionを付けない方針を踏襲」は D5 と合わない（他の部品は `transition` と reduced-motion の止めを持つ）。scripts/generate_video_wayhome.py・scripts/generate_wayhome_episodes.py のコメントが退役した new-site-design.md を指している
+  - 範囲の内で残したもの: design.md の濃色固定の例外の表・§2 の濃色トークン・濃色のコントラスト・トークンの命名の行の出典は new-site-design.md §12 のまま（決定の文面で書き換える対象ではないため）。docs/notes/video-wayhome.md・docs/lighthouse-baseline.md の参照は経緯の記述なので残した
+  - 着手前に見るべき未マージのブランチの重なりを、コミットの後に確かめた（手順1の順を守れなかった）。push したのは work/1209-srv だけで、cloudflare には入れていない
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4047670f）: https://github.com/retroeater/mj-logs/tree/main/guide/4047670f
+ガイド文書（この版を写した時点の最新、mj ec67c3ad）: https://github.com/retroeater/mj-logs/tree/main/guide/ec67c3ad
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec67c3ad/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec67c3ad/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec67c3ad/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec67c3ad/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec67c3ad/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec67c3ad/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
