@@ -115,28 +115,50 @@ origin/cloudflare（0039877faf、48コミット）を merge。衝突は2つで�
 - mj_書籍の同期の dry-run（run 48219708184、ジョブ 148016454833、success、apply=false）: 追加 0件 / 更新 1件 / 削除 0件 / 警告 0件。更新は「2019-12-25 岡田紗佳写真集 secret trip」の同じ1件だけ。起動の直前に別のセッションの「ページの再生成」（work/1209-aic-reach、run 48219671831）が始まっていた。どちらもシートを読むだけで書かない（同期はカレンダーに書くが apply=false で書かない）ので、並行のまま進めた
 - テスト: 2861件 OK
 
+### 3・4回目の取り込みとマージ（f2e29c1bee・34d02ec9fd）
+
+- ログの push の後の再 fetch で、cloudflare が2回進んでいた（CHAT-1209-RYO-17・PRP-146 のログ、AIC-102〜104 の houou の変更〈`generate_houou_pages.py`・`regenerate-page.yml`・`check_unused_names.py` ほか〉）。どちらも衝突なしで取り込んだ
+- 取り込んだ変更は books/ に関わらない（books/ の参照は63行のまま。`check_unused_names.py` と `regenerate-page.yml` の取り込んだ差分に books の語は無い）。テスト 2861件 OK
+- 全ページの dry-run 比較は 722b007fc6 で済ませた分を使い、houou の変更を取り込んだ後にはやり直していない（今回の差分は houou の変更と重ならないため）
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1209-bks:cloudflare`（79a033556c..34d02ec9fd）
+
+### 本番の確かめ（UA に mj-internal）
+
+- check-run「Workers Builds: mj」（34d02ec9fd）: completed success（03:22Z）
+- 404（1回目で）: `https://ryoei.pro/books/?v=<未使用>` → 404、`/books/9784046056894.html?v=<未使用>`（廃止の前にあった個別ページ。3b2808c971^ にある）→ 404、`/books/index.html?v=<未使用>` → 404
+- pro/ の個別ページ（書籍・CD の面のある `pro/sayaka.okada.33/`）: 200。本番の HTML は、マージ前の cloudflare（79a033556c）の `pro/sayaka.okada.33/index.html` と1バイトも違わない（`cmp`）
+- トップの書籍の面（取り込みで `index.html` に移っている）: 200。本番の `/` の HTML は、マージ前（79a033556c）の `index.html` と1バイトも違わない。楽天の書影の画像は71枚
+
+### issue
+
+- #429: 廃止の理由とマージの SHA をコメントし（issuecomment-7539193529）、「状況: 保留」のラベルを外して not planned で閉じた
+- #692: 消したもの・移したもの・確かめたこと・マージの SHA・12/9 の books の件数・別に扱うことをコメントした（issuecomment-7539194388）。開けたまま
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（books/ の廃止を cloudflare にマージし、本番で 404 と pro/・トップの面が今までどおりであることを確かめた）
 - ブランチ: work/1209-bks
-- ログ: https://github.com/retroeater/mj/blob/work/1209-bks/docs/logs/CHAT-1209-BKS-09.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-bks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-BKS-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/79a033556c...34d02ec9fd
 - 確認用URL: なし
-- マージ: 未
-- issue: #692, #429
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（34d02ec9fd）
+- issue: #429（not planned で閉じた）、#692（結果をコメント。開けたまま）
+- 判断が必要なこと:
+  1. 指示の「top/ の書籍の面」は、取り込みで入った TOP-38 の切り替えにより生成物の `index.html` に移っていた。同じ面を `/` で確かめ、止めずに進めた
+  2. 取り込みの衝突で handover の「最終更新」が4行になったので、いちばん古い行（「5章の表の issue の状態を確かめ、済んだことの記述を外した」）を外した（3行以内の規則による）
+  3. 指示の前提のとおり、後の指示に残したもの: static-generation.md の「ページの一覧」の冒頭の books/ の項目と cloudflare.md の books/ の行（TOP-38 はマージ済みになった）、generate_saikyo_pages.py・generate_video_wayhome.py の img/ogp.png の古いコメント、同期の「更新 1件」の中身
+- 未確認の項目: houou の変更（AIC-102〜104）を取り込んだ後の全ページの dry-run 比較はやり直していない（今回の差分とは重ならない。テストは取り込みの後に通した）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 79a03355）: https://github.com/retroeater/mj-logs/tree/main/guide/79a03355
+ガイド文書（この版を写した時点の最新、mj 4f8e20da）: https://github.com/retroeater/mj-logs/tree/main/guide/4f8e20da
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/79a03355.md
