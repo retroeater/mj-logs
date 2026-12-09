@@ -129,7 +129,7 @@
 
 ## 報告
 
-- 状態: 判断待ち（19 件の案と文書の案を平野さんが決める）
+- 状態: 判断待ち（19 件の案と文書の案を平野さんが決める） / 続き: CHAT-1209-SRV-08
 - ブランチ: work/1209-srv
 - ログ: docs/logs/CHAT-1209-SRV-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
@@ -166,12 +166,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2c80145e）: https://github.com/retroeater/mj-logs/tree/main/guide/2c80145e
+ガイド文書（この版を写した時点の最新、mj bec3ff7e）: https://github.com/retroeater/mj-logs/tree/main/guide/bec3ff7e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
