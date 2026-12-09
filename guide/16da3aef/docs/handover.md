@@ -100,7 +100,7 @@ skill は `.claude/skills/`、git の危険な操作を止める hook は `.clau
 
 **GitHub Issues** で管理する（優先順位と状況は本文・ラベル。Projects のボードは使わない。期日はカレンダー「ryoei.pro」〈5章〉。着手中コメントなどの規則は CLAUDE.md「issueの着手ルール」、#157）。
 
-- ラベルは3系統。コロンの後に半角空白が入る（例: `分野: 整理・保守`。正は`gh label list`）:
+- ラベルは3系統。コロンの後に半角空白が入る（例: `分野: 整理・保守`。正は`gh api 'repos/retroeater/mj/labels?per_page=100'`）:
   `状況:`（対応中、保留、待ち。未着手はラベルなし）、
   `分野:`（SEO/AIO、パフォーマンス、自動化、セキュリティ、整理・保守、インフラ、UI/UX）、
   `対象:`（ページ名。pro、index、全ページ など）
