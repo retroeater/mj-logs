@@ -53,15 +53,55 @@ CHAT-1209-RYO-18（判断待ち）で足した規則3つと記録を、平野さ
 - 0: 「指示」欄の末尾はこの指示文の最後の行と一致
 - `work/1209-ryo` はリモートにあり、ローカルと同じ 81f444173a
 
+### 取り込み・直し（手順1）
+
+- `origin/cloudflare` を merge で取り込んだ（5792bae57d、衝突なし）
+- 足した3つの文は RYO-18 の報告の全文と同じ（chat-routines.md の2行・chat-side-operations.md の #372 の例外の行の1文。報告の「」の中の文字列がそのまま文書にあることを確かめた）
+- chat-side-operations.md: 23,064 バイト（RYO-18 と同じ。警告域 25,600 まで 2,536 バイト、上限 27,648）
+- RYO-18 のログの `## 報告`: 状態の末尾に「/ 続き: CHAT-1209-RYO-19」を足し、「判断が必要なこと」を「なし（回答: このままマージしてよい。2026-12-09、平野さん）」にした（`## 指示` 欄は変えていない）
+- docs/decisions/operations.md の RYO-18 の節に「RYO-18 が足した規則3つは、このままマージしてよい（CHAT-1209-RYO-19 で平野さんが文面を見て承認）」を1行足した（fe31434d02。マージより前のコミット）
+- check-assets（run 48233727175、fe31434d02）: success。大きさの警告なし。注釈は RYO-18 と同じ「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」の1件だけ（このファイルはリポジトリに無く、この差分とは関係しない）
+
+### マージ（手順2）
+
+- push の直前の再 fetch で `cloudflare` が進んでいた（`--is-ancestor` が偽）ので push せず、もう一度取り込んだ。docs/decisions/operations.md が衝突した（両側が末尾に節を足しただけ: cloudflare 側は `## 2026-12-09（CHAT-1209-AIC-110）`、こちらは `## 2026-12-09（CHAT-1209-RYO-18）`）。
+  指示文の「作業ブランチ」の行のとおり両方を残し、cloudflare 側の AIC-110 を先、RYO-18 を後に並べた（節の中身は変えていない）。解いた後の該当箇所:
+
+  ```
+  ## 2026-12-09（CHAT-1209-AIC-110）
+  （AIC-110 の4行。そのまま）
+
+  ## 2026-12-09（CHAT-1209-RYO-18）
+  （RYO-18 の節。そのまま）
+  ```
+
+  衝突の印は0（`git diff --check` も通る）。ea62c8a976。ほかのファイルは自動で混ざった
+- 取り込み直した後も、3つの文は文書にそのまま残っている。テスト OK。差分は docs の中だけ
+- `git push origin work/1209-ryo:cloudflare`: `0b4afa2178..ea62c8a976  work/1209-ryo -> cloudflare`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-ryo（削除しない。マージ済みなので cleanup-branches.yml が消す）
+- ログ: https://github.com/retroeater/mj/blob/work/1209-ryo/docs/logs/CHAT-1209-RYO-19.md
+- 比較URL: https://github.com/retroeater/mj/compare/0b4afa2178...ea62c8a976
+- 確認用URL: なし（docs だけ）
+- マージ: 済み（`0b4afa2178..ea62c8a976`。RYO-18 の規則3つと記録、RYO-19 の決定の1行を含む）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし（取り込みで docs/decisions/operations.md が末尾への追記どうしで衝突し、指示文のとおり両方を残して解いた）
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 20f0b237）: https://github.com/retroeater/mj-logs/tree/main/guide/20f0b237
+ガイド文書（この版を写した時点の最新、mj bec3ff7e）: https://github.com/retroeater/mj-logs/tree/main/guide/bec3ff7e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
