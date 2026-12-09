@@ -68,7 +68,7 @@ GitHub Actions (`.github/workflows/regenerate-page.yml`) が、`scripts/generate
 **鳳凰位の行と「タイトル」の突き合わせ（常設 issue「「鳳凰」の鳳凰位の行と「タイトル」の不整合」、2026-12-09、CHAT-1209-AIC-102）**: houou_pages の生成（週次の `all` を含む）が、「鳳凰」タブの鳳凰位の行（表示 N の行も数える。期 N の行は第 N−1 期の鳳凰位が迎えた期）と「タイトル」タブの鳳凰戦の優勝を突き合わせ（`generate_houou_pages.py` の `seat_mismatches()`。保持者の次の期に行が無い・行の名前が前の期の保持者と合わない。第16期以前の保持者の次の期が第17期より前のときと、最新の期の保持者〈次の期の行がまだ無い〉は数えない）、件数と中身を生成のログに出し、環境変数 `HOUOU_SEAT_ISSUE_DIR` の所へ issue の中身を書く（`seat_issue()`）。job `regenerate` の段「鳳凰位の行の突き合わせの中身を渡す」が出力で渡し、job `houou_seat_issue`（部品 `upsert-issue` の `state`、check-meibo.yml の `meibo_issue` と同じ形）が、不整合があれば書き（閉じていれば開き直す・無ければラベル `種類: 常設`・`分野: 自動化`・`対象: houou_results` で作る）、無くなれば閉じる。書くのは cloudflare の、`dry_run` でない実行だけ（作業ブランチ・`dry_run` は書かずに、することと本文を実行サマリに出す）。生成は止めない
 
 **確かめの結果は注釈で返し、ジョブは成功にする**（確かめ用の実行で失敗通知メールを出さない、#635。`scripts/regen_annotations.py`）。注釈の1行目は「compare: 差分あり N 件」「compare: 差分なし」（`compare_ref` の生成が失敗したら「、compare_ref の生成の終了コード N」が付く）・「check: 止まるページ N 件: <ページ名>, …」「check: 止まるページなし」で、2行目以降にファイル・止まる理由が続く。`dry_run` で飛ばしたページは「dry_run: 生成に失敗したページ: …」の警告になる。
-読み方は `gh api repos/retroeater/mj/check-runs/<job_id>/annotations`（`job_id` は実行のジョブの ID）か、GitHub MCP の `get_job_logs` のログの `##[warning]`・`##[notice]` の行。`compare_ref` の参照が無い（例: 素の `cloudflare`。ランナーにあるのは `origin/cloudflare`）・ページ名の誤りなど、確かめ以前の失敗は今までどおりジョブを失敗にする
+読み方は `gh api repos/retroeater/mj/check-runs/<job_id>/annotations`（`job_id` は実行のジョブの ID）か、`gh api repos/retroeater/mj/actions/jobs/<job_id>/logs` のログの `##[warning]`・`##[notice]` の行。`compare_ref` の参照が無い（例: 素の `cloudflare`。ランナーにあるのは `origin/cloudflare`）・ページ名の誤りなど、確かめ以前の失敗は今までどおりジョブを失敗にする
 
 ## run-daily.yml
 
