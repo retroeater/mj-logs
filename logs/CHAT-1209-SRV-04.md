@@ -86,15 +86,214 @@ Chat-Ref: CHAT-1209-SRV-04
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 手順0: 「指示」欄の末尾は指示文の最後の行と一致した
+- 同じ Chat-Ref のコミット: 0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- ガイド文書に規則を足す指示で、「知見 → 選んだ層 → 理由」の表がある（#492 の止まる条件に当たらない）
+- 作業ブランチ: work/1209-srv はマージ済みで、ローカルも origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare`（着手時 HEAD 074d1c6762）
+- 続きの指示の本数: SRV-04 は前の指示の判断待ちへの続きではなく、決定（SRV-01・02）を文書に反映する別の指示（数えていない）
+
+### 手順1（issue と未マージのブランチ）
+
+- REST の search/issues（「新サイト送り」「作り込み」「new-site-design」「ガイド文書 新サイト」、クローズ済みを含む）: ガイド文書から新サイトの前提を外す同じ論点の issue は無い。出たのは #296（親）とその子、#565（文書参照のテスト）・#718（セレクタ名のテスト）など別の論点
+- 着手中のコメント: issue を対象にしない指示なので、issue には書いていない
+- 未マージの work/（10本）で範囲の内のファイルを変えるもの:
+  - work/1205-top: docs/handover.md（「最終更新」・2章「ページ構成」・4章のトップの段落・6章の top-page.md の行）、docs/new-site-design.md（「着手順序」と「11. 再開の手引き」）ほか docs/notes/ の数本。**このブランチは CHAT-1209-TOP-53 で「cloudflare を取り込んで衝突を解くのではなく、今の cloudflare から新しいブランチで作り直す」と決まり、TOP-53・54 で作り直して cloudflare に入った（手本として残ったもの）。** cloudflare の handover.md 4章には同じ段落の新しい版（「2026-12-09 に公開した」）が既にあり、new-site-design.md の「着手順序」も cloudflare で書き換え済み。中身は取り込み済みで、未マージの作業としての重なりではないと判断して止まらなかった（このブランチはもとから cloudflare と handover.md などで衝突する）
+  - work/1103-ryo5・1209-rsc（docs/notes/github-actions.md）、1204-prp-nenpyo・1209-lvp・1209-prp-bug・1209-prp-thumb（docs/notes/pro-pages.md・static-generation.md・cloudflare.md）、ほか docs/decisions/ の分野のファイル: この指示で変えるファイル（CLAUDE.md・docs/handover.md・docs/new-page-checklist.md・docs/new-site-design.md・docs/astro-migration-study.md・docs/notes/design.md・docs/decisions/site-review.md）とは別。外した節: なし
+
+### 手順2（洗い出し）
+
+対象: CLAUDE.md・docs/handover.md・docs/notes/（handover-archive-2026.md は経緯の保管なので除く）・docs/instruction-template.md・docs/new-page-checklist.md・docs/logs/_template.md・`.claude/rules/`。語: 「新サイト送り」「新サイト（#296）」「作り込み」「new-site-design」「現行サイト」「Astro」「astro-migration」。
+
+| ファイル | 節 | 行の趣旨 | 扱い |
+|---|---|---|---|
+| CLAUDE.md | 新サイト送りの issue（親 #296） | 新サイト送りにする・取り消す前に #296 を読む | 節ごと消した |
+| docs/handover.md | タスク管理 | 新サイト全体の親は #296、新サイト送りの手順は CLAUDE.md | 直した |
+| docs/handover.md | 現行サイトに作り込みすぎない | 新サイトを別途新規構築、いずれ役目を終える、Astro は新サイト構築時に判断、ボトルネックは #21 など | 節を書き換えた |
+| docs/handover.md | 5. 次にやること | 表の「現行サイトで小さく作れるもの」 | 直した |
+| docs/handover.md | 6. 関連文書 | new-site-design.md「中断中で再開手順まである」、astro-migration-study.md「新サイトのスタック（#21）の判断」 | 1行にまとめて「退役」にした |
+| docs/handover.md | 6. 関連文書 | site-findings.md「現行サイトの実測値」 | 変えない（実測の記録の説明で、新サイトと対にした方針ではない） |
+| docs/notes/design.md | 1. トーンと方針 | 「作り込み: 現行サイトに作り込みすぎない（新サイト #296 で作り直す）」 | 直した（古い方針を規則として書いた行で、参照先の節の名前も変わるため） |
+| docs/notes/design.md | 冒頭・1. トーンと方針・濃色固定の例外・2. 色 | 出典としての `docs/new-site-design.md` §2・§12（トーン・theme-color・濃色・トークン命名）、「現行サイトの見た目」 | 変えない（design.md の書き直しは別の指示。トーン・theme-color の行は D4・D9 で書き換える対象） |
+| docs/notes/cloudflare.md | ビルド時間の見積もり | 配信のファイル数「新サイト（#296）で増える見込み」 | 変えない（見積もりの記録で、規則ではない） |
+| docs/notes/mj-lead.md | 表・SVGの幅に揃える | 「新サイト（#296）。CSSを引き継ぐなら同じ罠がある（#219 は新サイト送りを取り消し…）」 | 変えない（同じ罠が出る場所の注記と経緯） |
+| docs/notes/pro-pages.md | 比較ページ | 「新サイト送りを取り消した」 | 変えない（経緯） |
+| docs/notes/saikyo-page-design.md | 冒頭・4. 年度ページの表示 | 「現行サイトに実装する。新サイト（#296）送りにはしない」、canonical の「現行サイトは…」 | 変えない（当時の決定の記録で、今の方針とも食い違わない） |
+| docs/notes/video-wayhome.md | video_wayhome の全面リデザイン・#162 | 新サイトのパイロット、「作り込みすぎない」を今回だけ踏み越えた、「新サイト（Astro等を想定）」 | 変えない（2026-09-12 の経緯の記録） |
+| docs/instruction-template.md・docs/new-page-checklist.md・docs/logs/_template.md・`.claude/rules/` | — | 当たりなし | — |
+
+範囲の外で見つけたもの（直していない）: docs/review-followup-instructions.md 211 行目に「『現行サイトに作り込みすぎない』方針との整合を再確認したい」という引用（過去の指示文の写しと読める）。
+
+CLAUDE.md「構成」と実物の照合:
+
+| 行 | 実物 | 扱い |
+|---|---|---|
+| 静的HTML。ビルド工程なし | 配信時のビルドは無い（生成はコミットしたファイル） | 変えない |
+| `llms.txt` は手書き（#161） | 今も手書き（生成に替えるのは別の指示、D10） | 変えない |
+| Workers の静的アセット、`assets.directory` は `./` | `wrangler.jsonc` の `"directory": "./"` | 変えない |
+| 本番反映は Workers Builds | 変わらない | 変えない |
+| Bootstrap 5.3.8 をローカル配信 | `assets/vendor/bootstrap`（v5.3.8）。HTML 3,802 のうち 3,791 が bootstrap の CSS を読む | 変えない（外すのは別の段、決定3） |
+| ページ本体とロジック（同名の `.js`）を分け、ページ末尾で navbar.js | 同名の `.js` は手書きの5本（`resource_dictionary.js`・`video_wayhome.js` など）だけ。生成のページは `assets/<名前>.js`（`assets/pro.js`・`assets/log.js` など12本）。navbar.js は 3,791 ページが読む（新しい形の帯の動きは navbar.js が読む `assets/nav.js`） | **食い違い。直した** |
+| 手書きHTMLの前に static-generation.md | 変わらない | 変えない |
+| skill・hook は skills.md | 変わらない | 変えない |
+
+### 手順3（直した節ごとの「直す前の趣旨 → 直した後の文面」）
+
+**CLAUDE.md「構成」の5行目**（ページ本体とロジック）
+
+- 直す前: ページ本体（例: `resource_dictionary.html`）とロジック（同名の `.js`）は分ける
+- 直した後:
+
+> - ページ本体（HTML）とロジック（JS）は分ける（手書きのページは同名の `.js`〈例: `resource_dictionary.js`〉、生成のページは `assets/<名前>.js`）。ページ末尾で navbar.js を読み込んで共通ナビを描画する
+
+**CLAUDE.md「新サイト送りの issue（親 #296）」**
+
+- 直す前: issue を新サイト送りにする・取り消す前に #296 の本文を読む。コメント「親: #296」と sub-issue の登録は片方だけにしない
+- 直した後: 節ごと削除（置き換える規則なし）
+
+**docs/handover.md「最終更新」**（3行のうち最も古い1行を外した）
+
+> - **4章の「現行サイトに作り込みすぎない」を「現行サイトを育てて新サイトにする」に書き換え、「新サイト送り」の手続きを外した（3章・5章・6章も）**
+> - **サイトのトップを新トップ（生成物の `index.html`）に切り替えた（#101）。ページ構成・新サイトの第一弾の行を直した**
+> - **2章・4章・6章の books/ の記述を廃止（2026-12-09）に合わせた**
+
+**docs/handover.md「タスク管理」の #296 の行**
+
+- 直す前: 新サイト全体の親 issue は #296（sub-issue の一覧も #296）。#101 はトップページの作り直しに限る。新サイト送りの手順は CLAUDE.md
+- 直した後:
+
+> - **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** 新しい issue を #296 の子にしない。#296 の本文と今の子は1件ずつ振り直す（4章）
+
+**docs/handover.md 4章「現行サイトに作り込みすぎない」→「現行サイトを育てて新サイトにする」**
+
+- 直す前: 新サイトを別途新規構築する方針（new-site-design.md）。現行サイトはいずれ役目を終えるので大きな投資は避ける。個別の判断（構造化データ・選手個別ページ #219・共有ボタン・Astro は新サイト構築時に判断）。トップは公開済み、r/ は未公開、Astro での最初の対象は #21 で決める。ボトルネックは #21
+- 直した後:
+
+> ### 現行サイトを育てて新サイトにする
+>
+> 別のスタックで新サイトを作り直す方針はやめ、現行サイトを作り直しながら新サイトにする（Astro への移行の #21 は閉じた。`docs/new-site-design.md` は退役）。
+>
+> - ページは今の Python の生成（`scripts/generate_<ページ名>.py`・`scripts/lib/`）で作り続ける
+> - 機能を作るかは issue ごとに、サイトへの寄与と手間で決める。既にあるデータだけで作れること、外部ドメインと Google Charts を増やさないことが条件
+> - **新しいデータの入力が要る機能は、作る前に平野さんに伺う**
+> - 外部ドメイン・依存を増やさない規則は CLAUDE.md（「判断・作業の原則」「コード規約」）が正
+> - 構造化データ（#13）: パンくずと同じ並びの `BreadcrumbList`（`lib/page.py` の `PageMeta.breadcrumb`）とトップの `WebSite`、pro/ の個別ページの選手の `Person`。トップに `ItemList` は足さない
+> - 共有ボタン: pro/ の個別ページには置かず、title/・wayhome/・saikyo/・live/ からも外し、共通の部品（#409）も消した（#82・#530）
+>
+> **サイトのトップ `index.html` は現行サイトの生成で作り直して公開した（#101）。** 平野良栄の紹介の移り先 `r/` は公開を無期保留にしている（#656）。
+
+- 個別の判断のうち、選手個別ページ（#219、新サイト送りを取り消して pro/ で公開）は経緯なので外した。構造化データ・共有ボタンは今も有効なので残した。トップの公開の日付は「最終更新」のほかに日付を書かない規則に合わせて外した。r/ は docs/decisions/ryoei.md の CHAT-1209-RYO-17（無期保留）に合わせた
+
+**docs/handover.md 5章の表の行**
+
+- 直す前: | — | 現行サイトで小さく作れるもの | 次は #388・#389…
+- 直した後: | — | データがそろえば作れる機能 | 次は #388・#389（上の「待ち」）。#365 の入力の分担は `docs/decisions/operations.md` |
+
+**docs/handover.md 6章の2行**
+
+- 直す前: new-site-design.md「新サイト（#296）の設計。中断中で再開手順まである」、astro-migration-study.md「新サイトのスタック（#21）の判断」
+- 直した後（1行にまとめた）:
+
+> | `docs/new-site-design.md`・`docs/astro-migration-study.md` | 退役（別のスタックで作り直す前提の設計・調査）。経緯としてだけ読む。今も有効な決まりはほかの文書へ移す |
+
+- 行を消さずに「退役」と書いて残した（知見の表で、退役を伝える層にこの行を選んでいるため。消すと D2 の「参照を外す」に近いが、移す作業が済むまで見つけられる方がよいと判断した）
+
+**docs/new-page-checklist.md「段1」**（「公開の issue を起票する」の前に1行）
+
+> - [ ] 公開の期日か条件を、カレンダー「ryoei.pro」に入れる（作るのはチャット側。平野さんが公開を保留と決めて docs/decisions に記録したページは除く）
+
+**docs/new-site-design.md 冒頭**（「現在の状況: 検討を一旦中断している…」と「ただし…その先に新規構築があることを踏まえて判断すること」を置き換え。本文は変えていない）
+
+> > **退役した文書（2026-12-09）。** 別に新規構築する方針はやめ、現行の Python 生成を続けて現行サイトを新サイトにすることになった
+> > （Astro への移行の #21 は閉じた。決定は `docs/decisions/site-review.md`、今の方針は `docs/handover.md`「現行サイトを育てて新サイトにする」）。
+> > 本文は経緯として残す。ここに書いた決まりは現行の方針として扱わない（今も有効な決まりはほかの文書へ移す）。
+
+**docs/astro-migration-study.md 冒頭**（題の下に注記を足した。本文と既存の「前提が変わっている」の注記は変えていない）
+
+> > **退役した文書（2026-12-09）。** Astro へは移行しない（#21 は閉じた。現行の Python 生成を続けて現行サイトを新サイトにする。
+> > 決定は `docs/decisions/site-review.md`）。本文は経緯として残す。下の「前提が変わっている」の注記も当時のもの。
+
+**docs/notes/design.md「1. トーンと方針」の「作り込み」の行**
+
+- 直す前: | 作り込み | 現行サイトに作り込みすぎない（新サイト #296 で作り直す） | 同「現行サイトに作り込みすぎない」 |
+- 直した後: | 作り込み | 現行サイトを作り直しながら新サイトにする（「作り込みすぎない」はやめた） | 同「現行サイトを育てて新サイトにする」 |
+
+**docs/decisions/site-review.md**: `## 2026-12-09（CHAT-1209-SRV-04）` を足した（2本に分けて方針の節を先に直す、マージは差分の要点を平野さんが見てから）。D16 の features.md の注記は CHAT-1209-SRV-02 で付け済み。
+
+### 確かめ
+
+- 参照切れ: `CLAUDE.md「新サイト送りの issue」`・`「現行サイトに作り込みすぎない」` を参照する箇所を grep（docs/logs・docs/decisions・handover-archive を除く）。残りは handover.md の「最終更新」の行（新しい名前への書き換えの説明）と、範囲の外の docs/review-followup-instructions.md の引用だけ
+- 大きさ（`wc -c`、作業ブランチ）: CLAUDE.md 21,804 → 21,615 bytes、docs/handover.md 22,617 → 22,691 bytes（どちらも警告域 25,600 の内）
+- `python3 -m unittest discover -s scripts/tests`: Ran 2870 tests、OK
+- 自己レビュー: docs のみの変更なので対象外（docs/notes/self-review.md「対象」）
+
+### #296 の open の sub-issue（振り直しの材料）
+
+2026-12-09 に REST の `issues/296/sub_issues` で取得。open は18件（ほかに closed 8件: #13・#15・#21・#24・#82・#107・#238・#566）。
+
+| # | 題 | ラベル |
+|---|---|---|
+| #4 | Sentryを導入してJSエラーを検知する | 状況: 保留・分野: 自動化・対象: pro |
+| #25 | プロフィール画像をR2へ移行する | 状況: 保留・分野: インフラ・対象: pro |
+| #28 | Cloudflare D1の採用を検討する | 状況: 保留・分野: インフラ |
+| #29 | 認証方式を検討する | 状況: 保留・分野: インフラ |
+| #30 | メール送信の手段を検討する | 状況: 保留・分野: インフラ |
+| #220 | 共通データ JSON 層（data/players.json 等）を設計する | 状況: 保留・分野: パフォーマンス・整理・保守 |
+| #224 | 「最近の変更（過去30日）」ページを追加する | 状況: 保留・分野: 自動化・UI/UX |
+| #226 | jpml_pros と大会別ページの英語版 /en/ を作る | 状況: 保留・分野: SEO/AIO・対象: pro |
+| #233 | 選手同士の対戦成績（Head to Head）を閲覧できるようにする | 状況: 保留・分野: UI/UX |
+| #278 | 埋め込み用の選手カード embed/<選手名>.html（写真なし）を生成する | 状況: 保留・分野: セキュリティ・UI/UX・対象: pro |
+| #279 | プロ雀士クイズページを作る | 状況: 保留・分野: UI/UX |
+| #369 | 鳳凰戦・女流桜花の昇降級の推移をヒートマップで一覧にするページ「昇降級」を作る | 状況: 保留・分野: UI/UX・対象: houou_leagues・ouka_leagues |
+| #373 | 運用ゲーム: 鳳凰戦の出場選手でポートフォリオを作り、期末にランキングを出す | 状況: 保留・分野: UI/UX・対象: houou_results |
+| #376 | 鳳凰戦・女流桜花の昇降級ボーダーを節ごとに予想する | 状況: 保留・分野: データ・対象: houou_leagues・ouka_leagues |
+| #394 | ユーザ登録機能（サーバ側のアカウント）を設ける | 状況: 保留・分野: インフラ・対象: index |
+| #417 | 共通ナビの position（fixed・sticky・固定なし）をサイト全体でそろえる方針を決める | 状況: 保留・分野: UI/UX・対象: 全ページ |
+| #529 | 新サイトの要件: 表のリンクの大きさ・画像失敗・並べ替えの表示・読み込み中・ページ送り（横断レビューの材料） | 状況: 保留・分野: UI/UX・対象: 全ページ |
+| #642 | 濃色固定のページ（動画の系統）を明暗の両方に対応するかを決める（新サイト） | 分野: UI/UX |
+
+#296 の本文・sub-issue・ラベルは変えていない。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1209-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1209-srv/docs/logs/CHAT-1209-SRV-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
+- 確認用URL: なし
+- マージ: 未（平野さんの判断待ち。文書の直しが未マージで残るので、ログと決定も cloudflare へは入れず、続きの指示のマージで一緒に入れる〈docs/notes/branch-operations.md「マージしない指示のログ」〉）
+- issue: なし
+- 判断が必要なこと:
+  - マージ: 文書の直し（CLAUDE.md・docs/handover.md・docs/new-page-checklist.md・docs/new-site-design.md・docs/astro-migration-study.md・docs/notes/design.md）を cloudflare へ入れてよいか（直した後の文面は `## 経過`「手順3」に全文）
+  - handover.md 6章の new-site-design.md・astro-migration-study.md の行を、消さずに「退役」と書いた1行で残した。D2 の「参照を外す」に合わせて行ごと消すか
+  - docs/new-site-design.md から移す候補（今も有効と見える決まり。移す作業はしていない）:
+    - 「2. デザイン方針 > トーン」: 静か・白基調・装飾を削ぐ（D4 で実態に書き換える。design.md の出典）
+    - 「選手一覧は表形式を維持する」: 一覧は表が基本（D7 で書き換える）
+    - 「スパークラインは使わない」: 小さな折れ線は使わない
+    - 「画面設計の原則（ヒューマンインターフェース ガイドラインから採用）」: シンプル・単純なものは単純に など
+    - 「3. 画面構成 > 一度に描画する行数を抑える」: 全件描画を避ける（D15 の「仮想スクロールは採らない・全件を HTML に入れて軽くする」と食い違う部分あり）
+    - 「タイトルの重要性」: ページごとに内容が分かるタイトル
+    - 「4. レーダーチャート」（使う指標・尺度を揃える・表示上の注意・牌譜データは使わない）: #702 の材料
+    - 「7. 既存資産の扱い > URL構造」: 検索エンジンにインデックスされた URL を保つ
+    - 「9. サーバー移行・現行改善を進める際に留意すること」: `scripts/lib/sheets.py` の汎用性を保つ、URL 構造を変える改善は慎重に
+    - 「12. パイロット」の「カラートークン」（機能名で付ける）・「Bootstrap 5.3のカラーモード（data-bs-theme）は採用しなかった」・「`<meta name="theme-color">` は入れない」（D9 で置き換え）・「構造化データ（#13先行実装）」・「第3段（背景動画の自動再生）は見送った」（D5 の自動再生なし）: design.md が出典として参照している
+  - 範囲の外: docs/review-followup-instructions.md 211 行目の「『現行サイトに作り込みすぎない』方針との整合を再確認したい」（過去の指示文の写しと読める。直すか、そのまま残すか）
+  - #296 の振り直し（open の子18件、`## 経過` の表）は別の指示
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 074d1c67）: https://github.com/retroeater/mj-logs/tree/main/guide/074d1c67
+ガイド文書（この版を写した時点の最新、mj 68c53719）: https://github.com/retroeater/mj-logs/tree/main/guide/68c53719
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ce6aa662.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/68c53719/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/68c53719/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/68c53719/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/68c53719/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/68c53719/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/68c53719/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0272c5f1.md
