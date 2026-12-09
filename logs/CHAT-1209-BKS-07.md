@@ -56,28 +56,105 @@
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`BKS` は BKS-01〜06 と同じチャットの続き
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 0章: 「指示」欄の末尾と指示文の最後の行が一致
+- 作業ブランチ: `work/1209-bks` はローカル・リモートとも無かったので、`git checkout -b work/1209-bks origin/cloudflare`（3f2e202fa6）で作った
+- #692 は open、#429 は open（状況: 保留）。どちらにも他セッションの着手中コメントは無かった。#692 に着手中のコメント（7535943540）を書いた
+
+### 前提の確かめ（cloudflare 3f2e202fa6）
+
+- books/ の下は 191 ファイル（`git ls-files books | wc -l`）で、全ページに noindex が入っている（noindex の無いページは0）
+- `navbar.js`・`llms.txt`・`sitemap.xml` に books の行は無い（どれも0）
+- `_redirects` で books を含む行は3行: `/books  /books/  301`・`/books/  /books/index.html  200`・`/resource_books.html  https://booklog.jp/users/retroeater  301`
+  - 3行目は「リソース > 書籍」の旧 URL の転送（#568 の一覧で常設）で、books/ ではない。残す側に分けた（下の表）
+- `sitemap-books.xml` はあり、`sitemap.xml` からは参照されていない
+- 「古い黒いナビ」は確かめられなかった: books/index.html は `../navbar.js` を読んでいて、Bootstrap の `navbar-dark`・`navbar-expand` を含むページは0。#692 のコメント（AIC-88）は「191件が古い形のまま」としている。廃止の判断には影響しない
+
+### 洗い出し（`git grep -n -E "books/|books_pages|generate_books_pages|books\.js|sitemap-books"`。docs/logs・docs/decisions・handover-archive は記録なので対象外）
+
+| ファイル（行） | 分け | 理由 |
+|---|---|---|
+| `books/`（191ファイル） | 消す | 廃止（404 にする） |
+| `sitemap-books.xml` | 消す | books/ だけのサイトマップ |
+| `assets/books.js` | 消す | books/ の一覧の絞り込みだけが読む |
+| `_redirects:1195-1196`（`/books` の 301・`/books/` の 200） | 消す | books/ の転送 |
+| `_redirects:1245`（`/resource_books.html` → booklog） | 残す | 旧「リソース > 書籍」の転送。books/ ではない（#568 の常設） |
+| `scripts/generate_books_pages.py` | 消す（定数・関数は移す） | books/ の生成 |
+| `scripts/tests/test_books_pages.py` | 消す | books/ の生成のテスト |
+| `scripts/regenerate.py:50-51,104-105,144-145`（`books_pages`・pro_pages の依存・`FROZEN_FROM_ALL`） | 消す | books/ の生成の登録 |
+| `scripts/tests/test_regenerate.py:17,111-112` | 直す | `books_pages` を例に使っている |
+| `scripts/generate_pro_pages.py:37,563,568,584,596,614,617,637,640,1112`（`books_pages.SHEET_NAME`・`COVERS_PATH`・`RELEASE_DATE_RE`・`isbn_digits`・`RAKUTEN_CREDIT_HTML`）とコメント 183・188・604 | 移す | pro/ の書籍の面が使う。`scripts/lib/other_book.py` へ移して参照を付け替える |
+| `scripts/generate_top_page.py:553`（`pro_pages.books_pages.RAKUTEN_CREDIT_HTML`）・`scripts/tests/test_top_page.py:402` | 移す | top/ の書籍の面のクレジット |
+| `scripts/fetch_rakuten_books.py:5,38,100,104,111,157,158,167`（`books.SHEET_NAME`・`books.isbn_digits`） | 移す | 週次の楽天の取得が使う |
+| `scripts/sync_books_calendar.py:9,33,65,171,207,211,214,217`（`books.SHEET_NAME`・`isbn_digits`・`BAD_CHARS_RE`） | 移す | mj_書籍の同期が使う |
+| `scripts/tests/test_other_book.py:18-20`（読み手の表） | 直す | `generate_books_pages.py` の行を消し、移した名前に合わせる |
+| `scripts/tests/test_pro_books.py:96,114`（`pro.books_pages.COVERS_PATH` の差し替え） | 直す | 移した先を差し替える |
+| `scripts/check_unused_names.py:35,55`（`PAGE_EXCLUDED_DIRS` の books・`generate_books_pages.build_authors`） | 消す | books/ が無くなる |
+| `scripts/tests/test_unused_names.py:247`（`books/b.html` で除外を確かめる） | 直す | 上に合わせる |
+| `scripts/research_candidates.py:507`（`SNS_PAGE_DIRS` の books） | 消す | 読むページが無くなる（無いディレクトリは os.walk が空なので、振る舞いは同じ） |
+| `.github/workflows/check-assets.yml:94`（最上位の許可の books） | 消す | ディレクトリが無くなる |
+| `.github/workflows/regenerate-page.yml:165,169-170`（コメント） | 直す | 取得の目的を pro/・top/ に |
+| `scripts/lib/page.py:52`（コメント「旧 img/ogp.png は books/ が使う」） | 直す | 旧画像は promo_video の締めが使うので画像は残す |
+| `scripts/tests/test_og_image.py:32-34,72`（books/ だけ旧画像を許す） | 消す | books/ が無くなる |
+| `scripts/tests/test_search_clear.py:4,64-68`（books/index.html を読む） | 直す | ファイルが無くなる |
+| `scripts/tests/test_breadcrumb_json_ld.py:25`（コメント） | 直す | books/ の除外の記述 |
+| `scripts/tests/test_navbar.py:101`・`test_new_site_column.py:319`・`test_top_page.py:1017` | 残す | URL の形の否定の例で、ファイルに依らない |
+| `scripts/tests/test_fetch_rakuten_books.py:55`（コメント） | 直す | books/ の範囲の記述 |
+| `style.css:2941-` の書籍の節（`.mj-books`・`.mj-books-grid`・`.mj-book-*` のうち books/ だけのもの）とコメント 180・3669・5168-5169・7328 | 消す／直す | books/ 専用。pro/・top/ の `.mj-pro-books` は残す |
+| `docs/notes/books-freeze.md`・`books-covers.md` | 縮める | 「廃止の記録」に。楽天の規約・保存期限は残る側（pro/・楽天の取得）の文書へ |
+| `docs/notes/books-calendar.md:7-9,25,32` | 直す | 参照先を移した名前に |
+| `docs/notes/redirects.md:15`（`/books`） | 消す | 転送の一覧 |
+| `docs/handover.md:63,124,235,237`・`docs/notes/static-generation.md:255,282,293,379,442`・`cloudflare.md:560,563`・`design.md:69`・`ogp.md:12,17`・`live-page-design.md:147`・`search-for-agents.md:96,102`・`sns-book.md:13,16`・`pro-pages.md:54` | 直す | books/ の記述（ページの一覧の件数を含む） |
+| `docs/new-page-checklist.md:12,99-111` | 残す | 実例の表（指示で除外） |
+| `docs/decisions/cloudflare.md` | 足す | この指示の決定 |
+
+### 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）
+
+| ブランチ | 上の表のファイル | 同じ箇所か |
+|---|---|---|
+| `work/1208-prp-note`（PRP-132、2026-12-09 00:21Z が最新） | generate_pro_pages.py・fetch_rakuten_books.py・regenerate-page.yml・books-covers.md・pro-pages.md・style.css・test_fetch_rakuten_books.py | **同じ箇所**。移す対象の行を変えている（`load_covers` の `read_json(books_pages.COVERS_PATH, …)` を `path or books_pages.COVERS_PATH` に、fetch の `books.isbn_digits(...)` の行を書き換え）。さらに新しい CD の面で `books_pages.RAKUTEN_CREDIT_HTML` を新しく使い、books-covers.md に「CD」の節を足している |
+| `work/1205-top`（TOP-38、判断待ち） | test_top_page.py:1017 ほか | 1017 は同じ行を変えている（`/jpml_pros.html` → `/pro/`）が、この行は「残す」。regenerate.py・_redirects・check-assets.yml は別の箇所 |
+| `work/1115-rsc-autowrite` | check_unused_names.py・research_candidates.py | 別の箇所（`PAGE_EXCLUDED_DIRS`・`SNS_PAGE_DIRS` の行は変えていない） |
+| `work/1204-prp-nenpyo` | generate_pro_pages.py・style.css・pro-pages.md | books の参照の行は変えていない |
+| `work/1103-ryo5` | github-actions.md | 表に入れていない（books/ の記述なし） |
+| `work/1130-prp-pre`・`work/1209-uhb` | なし | — |
+
+### 止めた
+
+- 止まる条件「未マージの work/ ブランチが手順1の表の同じ箇所を変えている」に当たったので、手順2（消す・移す・直す）に入らずに止めた。コード・生成物・シートは変えていない
+- work/1208-prp-note は `generate_books_pages` の定数を新しく使うコード（CD の面）を足している。先にこちらで `generate_books_pages.py` を消すと、あちらは cloudflare を取り込んだときに `load_covers` の行が両立しない衝突になり、解いた後も `books_pages` が無くて動かない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1209-bks
-- ログ: https://github.com/retroeater/mj/blob/work/1209-bks/docs/logs/CHAT-1209-BKS-07.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-BKS-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-bks
 - 確認用URL: なし
-- マージ: 未
+- マージ: 未（止まる条件に当たった。差はログと決定だけ）
 - issue: #692, #429
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - 未マージの work/1208-prp-note（PRP-132、CD・記事の面）が、移す対象の参照と同じ行を変えている。generate_pro_pages.py の `load_covers` と fetch_rakuten_books.py の取得の行がそれに当たる。さらに `generate_books_pages` の定数（`COVERS_PATH`・`RAKUTEN_CREDIT_HTML`）を新しく使っている。次のどれにするか
+    - (a) work/1208-prp-note のマージを待ってから、この指示をやり直す（推奨。表はそのまま使え、移す箇所に CD の面の参照が加わるだけ）
+    - (b) 先に books/ を廃止し、work/1208-prp-note の取り込みのときに PRP の側で参照を付け替える（あちらは衝突を解いた後も、付け替えるまで動かない）
+    - (c) generate_pro_pages.py・fetch_rakuten_books.py の import の行だけを `from lib import other_book as books_pages` のように付け替え、同じ行を避ける（別名が残り、「技術的負債を残さない」に反する。後で名前を直す指示が要る）
+  - `_redirects` の books を含む3行のうち、`/resource_books.html` → booklog は books/ ではなく、旧メニューの転送（#568 の常設）なので残す側に分けた。廃止に含めるならその旨の指示が要る
+  - 前提「books/ は今も古い黒いナビを使う唯一の系統」は確かめられなかった（books/ は `../navbar.js` を読み、`navbar-dark` を含むページは0）。廃止の判断には影響しない
+- 未確認の項目: なし（手順2・3は行っていない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2eadc0aa）: https://github.com/retroeater/mj-logs/tree/main/guide/2eadc0aa
+ガイド文書（この版を写した時点の最新、mj d544e719）: https://github.com/retroeater/mj-logs/tree/main/guide/d544e719
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d544e719/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d544e719/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d544e719/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d544e719/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d544e719/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d544e719/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2eadc0aa.md
