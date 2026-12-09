@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 10:20 JST
+- 書き出した時刻: 2026-12-09 10:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 10:22 | push | work/1209-top | in_progress | #2310（48204348444） |  |
+| 2026-12-09 10:22 | push | work/1209-rsc | in_progress | #2309（48204320946） |  |
 | 2026-12-09 10:18 | push | work/1209-prp-thumb | success | #2308（48203694562） | 1分42秒 |
 | 2026-12-09 10:16 | push | work/1209-rsc | success | #2307（48203399039） | 1分37秒 |
 | 2026-12-09 10:15 | push | work/1209-prp-thumb | success | #2306（48203222732） | 1分50秒 |
-| 2026-12-09 10:14 | push | work/1209-lvp-redirects | success | #2305（48203093044） | 1分35秒 |
-| 2026-12-09 10:13 | push | work/1209-rsc | success | #2304（48202994735） | 1分28秒 |
 
 ## check-build-failure.yml
 
@@ -232,11 +232,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 10:14 | workflow_dispatch | work/1209-bks | in_progress | #1258（48203042386） |  |
+| 2026-12-09 10:21 | workflow_dispatch | work/1209-prp-thumb | in_progress | #1259（48204161909） |  |
+| 2026-12-09 10:14 | workflow_dispatch | work/1209-bks | success | #1258（48203042386） | 7分20秒 |
 | 2026-12-09 10:08 | workflow_dispatch | work/1209-prp-thumb | success | #1257（48202241221） | 5分23秒 |
 | 2026-12-09 09:55 | workflow_dispatch | work/1209-aic-reach | success | #1256（48200347390） | 1分44秒 |
 | 2026-12-09 09:45 | push | cloudflare | success | #1255（48198792631） | 3分25秒 |
-| 2026-12-09 09:26 | push | cloudflare | success | #1254（48196097480） | 0分43秒 |
 
 ## regenerate-saikyo.yml
 
@@ -271,11 +271,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 10:21 | workflow_dispatch | work/1209-rsc | in_progress | #131（48204170122） |  |
 | 2026-12-09 10:00 | workflow_dispatch | work/1209-rsc | failure | #130（48201072495） | 0分29秒 |
 | 2026-12-09 09:58 | workflow_dispatch | work/1209-rsc | failure | #129（48200712809） | 0分27秒 |
 | 2026-12-08 10:41 | workflow_dispatch | cloudflare | success | #128（47964731753） | 0分39秒 |
 | 2026-12-08 10:32 | workflow_dispatch | cloudflare | success | #127（47963472236） | 8分48秒 |
-| 2026-12-08 10:24 | workflow_dispatch | cloudflare | success | #126（47962244738） | 8分27秒 |
 
 - #130 failure: ジョブ「research」 ステップ「実行」
 - #129 failure: ジョブ「research」 ステップ「実行」
