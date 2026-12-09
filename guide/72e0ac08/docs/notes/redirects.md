@@ -76,11 +76,11 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 ## 別名（流入に関係なく残す）
 
 サイトのリンク（navbar など）が今も使っている転送。リンクを差し替えるまでは棚卸しの対象にしない。
-`/resource_calendar.html` をここに置くのはチャット側の案で、平野さんの決定ではない。
+`/resource_calendar.html` をここに置くのはチャット側の案で、平野さんの決定ではない。2026-12-09 に navbar の href を `/calendar/` に替えたので（#728）、サイトのリンクはもう使っていない。棚卸しの対象へ移すかは決めていない。
 
 | 転送元 | 転送先 | 仕組み | 入れた日 | issue | 最後の棚卸し |
 |---|---|---|---|---|---|
-| `/resource_calendar.html` | `https://calendar.google.com/calendar/embed?…` | `_redirects` 301 | 2026-09-07 | GitHub Pages からの移行。`navbar.js` の href | 対象外 |
+| `/resource_calendar.html` | `/calendar/` | `_redirects` 301（2026-12-09 に転送先を Google カレンダーの埋め込み〈月表示〉から替えた。月表示へのリンクは `/calendar/` のページの側に持つ） | 2026-09-07 | GitHub Pages からの移行・#728 | 対象外 |
 
 ## JS の移動（エッジで数えられない）
 
