@@ -124,7 +124,7 @@
 
 ## 報告
 
-- 状態: 判断待ち（`section` と直し・提案は済み。マージはしていない。楽天のクレジットの span は決定と食い違うので入れていない）
+- 状態: 判断待ち（`section` と直し・提案は済み。マージはしていない。楽天のクレジットの span は決定と食い違うので入れていない） / 続き: CHAT-1209-TOP-57
 - ブランチ: work/1209-top-2
 - ログ: https://github.com/retroeater/mj/blob/work/1209-top-2/docs/logs/CHAT-1209-TOP-56.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top-2
@@ -150,12 +150,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0009b4b5）: https://github.com/retroeater/mj-logs/tree/main/guide/0009b4b5
+ガイド文書（この版を写した時点の最新、mj bf673f79）: https://github.com/retroeater/mj-logs/tree/main/guide/bf673f79
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md

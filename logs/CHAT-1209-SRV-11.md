@@ -52,15 +52,25 @@ CHAT-1209-SRV-10 は、結果の文書の置き場所の判断待ちで止まっ
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`## 指示` 欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。`git merge-base --is-ancestor 9c83034b5a origin/work/1209-srv` は真
+- 作業ブランチ: ローカルの `work/1209-srv` は `origin/work/1209-srv`（4bf754d1b7）と一致。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので `git merge origin/cloudflare` で取り込んだ（衝突なし、21441aeef9）
+- 古いパス `docs/perf-baseline.md` を指す場所（リポジトリ全体、このログを除く）: docs/decisions/site-review.md の CHAT-1209-SRV-10 の節（1か所）、docs/logs/CHAT-1209-SRV-10.md の `## 経過`・`## 報告`（4か所）。文書自身は自分のパスに触れていない（`perf-baseline` の語は UA の文字列だけ）ので、中身は変えずに移した（`git mv`、類似度 100%）
+- 未マージのほかの work/ ブランチで handover.md の表を変えているのは `work/1205-top`（`docs/notes/top-page.md` の行）だけで、足す行（`site-findings.md` の行の下）の周りではない
+- handover.md: 6章の表の `docs/notes/site-findings.md`（現行サイトの実測値）の行の下に1行足し、「最終更新」の3行の先頭にその旨を足して一番古い1行を消した（`.claude/rules/guide-docs.md`「最終更新」は3行以内）。大きさは 22,777 → 23,063 バイト（警告域 25,600・上限 27,648、`check-assets.yml`）。Chat-Ref は書いていない
+- テスト: 移す前 OK、移して行を足した後 OK（`test_handover_notes_table.py` を含む）
+- 成果物のコミット（移動と handover.md の行）: 下の報告の SHA。SRV-10 のログは `## 経過` に移した旨を1行足し、状態の末尾に `/ 続き: CHAT-1209-SRV-11` を足した（`## 指示` 欄は変えていない）。docs/decisions/site-review.md の SRV-10 の節の古いパスの後に「CHAT-1209-SRV-11 で `docs/notes/perf-baseline.md` へ移した」を足し、`## 2026-12-09（CHAT-1209-SRV-11）` の節を足した
+- コード・生成物・ワークフロー・配信設定は変えていないので、サブエージェントのレビューは行っていない
+- 公開対象の検査（check-assets の check-run `check`）: eb94ea7e08 で completed / success
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1209-srv
-- ログ: https://github.com/retroeater/mj/blob/work/1209-srv/docs/logs/CHAT-1209-SRV-11.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-SRV-11.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
-- 確認用URL: なし
-- マージ: 未
-- issue: #737・#734
+- 確認用URL: なし（docs のみ）
+- マージ: 未（このあと work/1209-srv → cloudflare。CHAT-1209-SRV-10 の成果物・ログ・決定を含む）
+- issue: #737（このあと閉じる）、#734（このあと本文の段1の行を直す）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -68,12 +78,12 @@ CHAT-1209-SRV-10 は、結果の文書の置き場所の判断待ちで止まっ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 44a3479f）: https://github.com/retroeater/mj-logs/tree/main/guide/44a3479f
+ガイド文書（この版を写した時点の最新、mj bf673f79）: https://github.com/retroeater/mj-logs/tree/main/guide/bf673f79
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/44a3479f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/44a3479f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/44a3479f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/44a3479f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/44a3479f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/44a3479f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf673f79/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
