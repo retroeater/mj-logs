@@ -54,6 +54,37 @@ CHAT-1209-TOP-61 が止まった2点に平野さんの回答を入れ、work/120
 
 ## 経過
 
+- 着手前の確かめ:
+  - 指示欄の末尾は指示文の最後の行と一致した
+  - 同じ Chat-Ref のコミットは無かった
+  - work/1209-top-4 の先頭は CHAT-1209-TOP-61 の最後の push（8c747952be）と同じ。work/1205-top の先頭は 5bc45ebef7 のまま（`git ls-remote`）
+  - #101 は Open で、TOP-61 より後に他のセッションの着手中のコメントは無かった（着手中のコメントを書いた）
+  - TOP-61 のログの状態の末尾に「/ 続き: CHAT-1209-TOP-62」を足した
+- 手順2（work/1205-top の取り下げ）:
+  - 先頭は TOP-61 で調べたときと同じなので、置き換えられていない変更は決定で捨てる1行だけ（TOP-61 の経過「手順2」）。成果物は写していない
+  - 3本のログと TOP-28 の写真6枚は cloudflare にすでにあった（CHAT-1209-TOP-55 で写した）。写したのは無い
+  - branch-operations.md「コードごと取り下げる指示」は、cloudflare に無いログを写すために `work/<識別子>-log` を使う形。ここでは写すログが無い。ログの状態の直しと決定の節だけを、cloudflare から作った docs だけのブランチの work/1209-top-4 で入れた
+  - 状態の直し（前 → 後）:
+
+    | Chat-Ref | 前 | 後 |
+    |---|---|---|
+    | CHAT-1205-TOP-28 | 判断待ち / 続き: CHAT-1205-TOP-29 | 取り下げ（2026-12-09 の決定、CHAT-1209-TOP-62。work/1205-top の公開の準備は CHAT-1209-TOP-53〜55 で cloudflare から作り直した） / 続き: CHAT-1205-TOP-29 |
+    | CHAT-1205-TOP-29 | 判断待ち / 続き: CHAT-1206-TOP-38 | 取り下げ（同上） / 続き: CHAT-1206-TOP-38 |
+    | CHAT-1206-TOP-38 | 判断待ち / 続き: CHAT-1209-TOP-53 | 取り下げ（同上） / 続き: CHAT-1209-TOP-53 |
+
+  - docs/decisions/top.md に「2026-12-09（CHAT-1209-TOP-61・62）」の節を足した（TOP-61 の決定と、1行を捨てる決定）
+- 手順3: CHAT-1205-TOP-31 の「判断が必要なこと」を指示の文面の「なし（回答: …）」に直した。`## 指示` 欄は変えていない
+- 手順4（`python3 scripts/cleanup_logs.py --dry-run --days 0`）: 直した7本はどれも消える条件に当たった
+  - CHAT-1205-TOP-28・29・CHAT-1206-TOP-38: 理由「取り下げ」
+  - CHAT-1205-TOP-31・CHAT-1206-TOP-37・CHAT-1208-TOP-47・CHAT-1209-TOP-57: 理由「完了」
+  - 実際に消えるのは、最終コミットから7日たった後の週次の実行
+- origin/cloudflare を取り込んだ（2f47b7c47a）
+  - 衝突は docs/decisions/operations.md の末尾の追記どうしの1か所（cloudflare 側が CHAT-1209-SRV-14・PRP-159・PRP-160・AIC-120 の節を、こちらが CHAT-1209-TOP-60 の節を足していた）
+  - branch-operations.md の既定どおり、両方を残した。cloudflare 側を先に、TOP-60 の節を後ろに置いた。解いた後の見出しの並び: 「## 2026-12-09（CHAT-1209-SRV-14）」「…（CHAT-1209-PRP-159）」「…（CHAT-1209-PRP-160）」「…（CHAT-1209-AIC-120）」「…（CHAT-1209-TOP-60）」。各節は「- 作業中の回答: なし」で終わる
+  - docs/notes/chat-routines.md は自動で合わさった。足した1項は1つだけ
+  - テストはすべて OK
+  - 差は docs/notes/chat-routines.md・docs/decisions（top.md・operations.md）・docs/logs だけ
+
 ## 報告
 
 - 状態: 作業中
