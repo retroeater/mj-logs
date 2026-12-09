@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 09:56 JST
+- 書き出した時刻: 2026-12-09 09:59 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 09:55 | push | work/1209-aic-reach | in_progress | #2292（48200318213） |  |
+| 2026-12-09 09:57 | push | work/1209-rsc | in_progress | #2293（48200561570） |  |
+| 2026-12-09 09:55 | push | work/1209-aic-reach | success | #2292（48200318213） | 1分48秒 |
 | 2026-12-09 09:51 | push | work/1209-lvp | success | #2291（48199775042） | 1分28秒 |
 | 2026-12-09 09:44 | push | work/1208-prp-note | success | #2290（48198773267） | 1分38秒 |
 | 2026-12-09 09:31 | push | work/1209-uhb | success | #2289（48196715972） | 1分21秒 |
-| 2026-12-09 09:22 | push | work/1209-lvp | success | #2288（48195377208） | 1分57秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 09:57 | check_run | cloudflare | skipped | #2922（48200663852） | 0分01秒 |
+| 2026-12-09 09:56 | check_run | cloudflare | skipped | #2921（48200419708） | 0分01秒 |
 | 2026-12-09 09:52 | check_run | cloudflare | skipped | #2920（48199874628） | 0分01秒 |
 | 2026-12-09 09:46 | check_run | cloudflare | skipped | #2919（48198990284） | 0分01秒 |
 | 2026-12-09 09:46 | check_run | cloudflare | skipped | #2918（48198985455） | 0分02秒 |
-| 2026-12-09 09:46 | check_run | cloudflare | skipped | #2917（48198985055） | 0分01秒 |
-| 2026-12-09 09:46 | check_run | cloudflare | skipped | #2916（48198984974） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -232,7 +232,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 09:55 | workflow_dispatch | work/1209-aic-reach | in_progress | #1256（48200347390） |  |
+| 2026-12-09 09:55 | workflow_dispatch | work/1209-aic-reach | success | #1256（48200347390） | 1分44秒 |
 | 2026-12-09 09:45 | push | cloudflare | success | #1255（48198792631） | 3分25秒 |
 | 2026-12-09 09:26 | push | cloudflare | success | #1254（48196097480） | 0分43秒 |
 | 2026-12-09 09:11 | workflow_dispatch | work/1208-prp-note | success | #1253（48193747130） | 6分17秒 |
@@ -271,11 +271,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 09:58 | workflow_dispatch | work/1209-rsc | failure | #129（48200712809） | 0分27秒 |
 | 2026-12-08 10:41 | workflow_dispatch | cloudflare | success | #128（47964731753） | 0分39秒 |
 | 2026-12-08 10:32 | workflow_dispatch | cloudflare | success | #127（47963472236） | 8分48秒 |
 | 2026-12-08 10:24 | workflow_dispatch | cloudflare | success | #126（47962244738） | 8分27秒 |
 | 2026-12-08 10:15 | workflow_dispatch | cloudflare | success | #125（47961018904） | 8分18秒 |
-| 2026-12-08 10:06 | workflow_dispatch | cloudflare | success | #124（47959716400） | 8分17秒 |
+
+- #129 failure: ジョブ「research」 ステップ「実行」
 
 ## run-daily.yml
 
