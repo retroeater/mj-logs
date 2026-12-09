@@ -68,15 +68,28 @@ SNB のチャット（2026-12-08〜09、CHAT-1208-SNB-01〜10。SNS ブックの
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。SNB は既存の識別子の続き。issue #724 は open、他セッションの着手中コメントなし（コメントはすべてこのセッション）。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 同じ主題の open の issue: search/issues で見つからず
+- 未マージの work/ ブランチ: docs/notes/chat-routines.md・docs/decisions/operations.md を変えるものなし（`git branch -r --no-merged origin/cloudflare` の各ブランチの差分で確認）
+- #724 に着手中のコメント（issuecomment-7540274008）、ラベル「状況: 対応中」
+- docs/decisions/operations.md に「2026-12-09（CHAT-1209-SNB-11、#724）」の節を足した（決定・直したもの・うまくいかなかったこと (i)〜(vii)〈チャット側の振り返りで、平野さんが1件ずつ承認したものではない旨を付けた〉・約束 (a)(b)(c)・そのほかの事実・作業中の回答 なし）。人の名前は書かず、#724 を参照にした
+- docs/notes/chat-routines.md
+  - 「指示の種類ごとの確かめ」に (ア) を足した: 費用のかかる一括の実行の可否を伺うとき、母集団（区分）ごとの試しの当たりの数と割合を書き、選択肢に「少数で試す」か「回さない」を入れる
+  - 「ワークフローを直接動かすとき」の先頭の項を (イ) に直した: チャット側が直接動かしてよいのは本番に書き込む2つと読むだけの実行。読むだけの実行（cloudflare の ref・dry-run／check の入力・書き込まない）の小項目を足し、起動前に入力の説明と手動実行の節で書き込まないことを確かめる、確かめられなければ動かさない、とした。報告の項に「読むだけの実行は出力の要点」を足した
+- 節を参照するほかの文書: docs/notes/dojo-guest-calendar.md（道場の書き込みの実行で参照。書き込む2つの側の話で食い違いなし）、docs/notes/cloud-sessions.md（Code の dry-run の話で食い違いなし）。CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md・_template.md に参照・食い違いなし。直したものなし
+- コミット c4901eb92d を work/1209-snb に push。check（check-assets）success
+- #724 に結果のコメント（issuecomment-7540350649）、「状況: 対応中」を外して閉じた（state closed）
+- マージ: 再 fetch 後に `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`a01e48e502..c4901eb92d`（2026-12-09 13:28 JST ごろ）。差分は docs/decisions/operations.md・docs/logs/CHAT-1209-SNB-11.md・docs/notes/chat-routines.md
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1209-snb
 - ログ: https://github.com/retroeater/mj/blob/work/1209-snb/docs/logs/CHAT-1209-SNB-11.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-snb
-- 確認用URL: なし
-- マージ: 未
-- issue: #724
+- 比較URL: https://github.com/retroeater/mj/compare/a01e48e502...c4901eb92d
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済み（`a01e48e502..c4901eb92d`）
+- issue: #724（結果 https://github.com/retroeater/mj/issues/724#issuecomment-7540350649 、閉じた）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -84,12 +97,12 @@ SNB のチャット（2026-12-08〜09、CHAT-1208-SNB-01〜10。SNS ブックの
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a01e48e5）: https://github.com/retroeater/mj-logs/tree/main/guide/a01e48e5
+ガイド文書（この版を写した時点の最新、mj 75c8afcf）: https://github.com/retroeater/mj-logs/tree/main/guide/75c8afcf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a01e48e5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a01e48e5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a01e48e5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a01e48e5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a01e48e5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a01e48e5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/75c8afcf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/75c8afcf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/75c8afcf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/75c8afcf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/75c8afcf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/75c8afcf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md
