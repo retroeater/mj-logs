@@ -971,7 +971,7 @@ main()
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1209-BDR-03
 - ブランチ: work/1209-bdr
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-BDR-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-bdr
@@ -989,12 +989,12 @@ main()
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 20f0b237）: https://github.com/retroeater/mj-logs/tree/main/guide/20f0b237
+ガイド文書（この版を写した時点の最新、mj e08b399f）: https://github.com/retroeater/mj-logs/tree/main/guide/e08b399f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/20f0b237/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
