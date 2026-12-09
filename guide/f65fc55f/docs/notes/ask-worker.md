@@ -228,6 +228,7 @@ GET `/api/ask/status`: `{"status": "open", "remaining": n, "max": 200}` か `{"s
 行は「選手を探す」の候補と同じ部品（`.mj-houou-suggest`、32px の写真〈無い・読めなければ頭文字の丸〉・名前（所属・入会期））。右端の鳳凰戦の今のリーグは出さない（ほかの大会の画面で誤解を招くため。「選手を探す」は出す、2026-12-07）。0件・索引が読めないときは何も出さない（「該当する選手がいません」は出さない）。
 候補を押すか上下キーで選んで Enter で `/pro/<slug>/` へ移る。選ばずに Enter・「質問する」は今のとおり AI に聞く（選んでいないときは ↓ で先頭・↑ で末尾。候補が1件でも Enter だけでは選ばない。IME の変換中のキーは候補に使わない。`assets/live.js` の人名の候補と同じ）。候補は打ったときに出す（欄を開き直しても前の語では出さない）。ただし初めて開いてすぐ、`top_ask.js` を読み終える前に打った分は、読み終えた時点で欄にフォーカスがあれば1回描く（2026-12-07。読み込みの間に閉じて開き直したときも、前の語で1回描く）。
 Esc は候補だけを閉じ、次の Esc で欄を閉じる。上限・使えないときも欄は打てるまま候補を出し、送るのだけ止める。
+log/ の欄（`context: "log"`）だけは、候補を「ログ」に投稿のあるプロ（`log/search.json` の `people` を候補の引く語〈名前・読み・ローマ字・改名の前の名前〉で当てた人）に絞り、選ぶと今の絞り込み（`assets/log.js` が URL に書く条件）を残したまま `name=<log/ の投稿者名>` を足した URL（投稿者は1つなので、付いていれば置き換える。URL に出ない現在地の絞り込みは残らない。log/ の投稿者の絞り込み、`assets/log.js` の `readParams()`）へ移る（`logSuggestIndex()`・`suggestUrl()`。2026-12-08 の決定、#726、CHAT-1208-TOP-49）。`log/search.json` が読めなければ候補を出さない。
 
 答えに出た選手のカード（廃止した大会別の欄の動き。共通ナビの欄は応答の `players[]` から作る。2026-10-15、決定は `docs/decisions/houou.md`「2026-10-15（CHAT-1015-HOU-49）」）: 答えが出たら名簿 `houou/ask-players.json`
 （在籍の選手だけ。`[名前, 写真, 現在のリーグ, 最高到達, 出場期数]`。値は個人成績の名前の面と同じ作り。現在のリーグは `current_league()` で、名前の面の `currentLeague()` と同じ決め方〈進行中の期のリーグ。前期の B1 で昇級して後期に出ない選手は B1、2026-10-17、#584〉。生成した名簿と名前の面の JS を node で突き合わせるテストは `test_houou_ask.py` の `GeneratedRosterTest`）を読み、答えの文と突き合わせる（`pickPlayers`）。
@@ -253,7 +254,7 @@ Secret（ダッシュボードで登録。デプロイでは消えない）: `AN
 |---|---|
 | `question` | 問い（200字まで） |
 | `contest` | `"all"`（横断）。省略は今までどおり鳳凰戦、大会の id はその大会 |
-| `context` | 開いているページの大会の id（`houou`・`ouka`・`jwrc`・`wrcr`・`saikyo`）。省略か `null` は無し（トップ・pro/）。大会名も記録のある選手名も無い問いはその大会だけで答え、並べるときは先に出す。ほかの値は 400 `bad_request`。`contest` が `"all"` のときだけ読む |
+| `context` | 開いているページの大会の id（`houou`・`ouka`・`jwrc`・`wrcr`・`saikyo`）か、log/ の `log`（下の「ログ」）。省略か `null` は無し（トップ・pro/）。大会名も記録のある選手名も無い問いはその大会だけで答え、並べるときは先に出す。ほかの値は 400 `bad_request`。`contest` が `"all"` のときだけ読む |
 | `player` | 連盟プロの個別ページ（`/pro/<slug>/`）から開いたときだけ、そのページの選手名（`assets/nav.js` が名前の見出し `#pro_name` から読み、`assets/top_ask.js` が送る）。5大会の名簿の名前か別名、または在籍者の全員の名簿（`data-schedule.json` の `members`）の名前にそのまま当たるときだけ受け（`pagePlayer()`。別名は今の名前に直す）、ほかの値（名簿に無い・空・40字超・文字列でない）は黙って無視する（400 にしない。ページが古くても欄を使えるように）。下の「ページの選手」。2026-11-30 の決定 T3・K4 |
 
 応答（200）は大会別の欄と同じ項目に `contests`・`players` を足す:
@@ -338,7 +339,7 @@ Secret（ダッシュボードで登録。デプロイでは消えない）: `AN
 
 ## ログ（`context: "log"`、2026-12-08、#726 の段階A）
 
-log/ から送った問いに、log/ のデータだけで答える。5大会の流れとは分ける（決定は docs/decisions/operations.md「2026-12-08（CHAT-1208-AIC-87）」「2026-12-08（CHAT-1208-AIC-93）」。画面〈`assets/nav.js` の送り先〉はまだ。TOP の系列で足す）。
+log/ から送った問いに、log/ のデータだけで答える。5大会の流れとは分ける（決定は docs/decisions/operations.md「2026-12-08（CHAT-1208-AIC-87）」「2026-12-08（CHAT-1208-AIC-93）」。画面は `assets/nav.js` の `ASK_CONTEXTS`〈`/log/` で始まるページ〉と入力欄の例〈`ASK_PLACEHOLDERS` の「例：ラーメンの店は？」〉、CHAT-1208-TOP-48）。
 
 - 受ける要求: `contest: "all"` で `context: "log"` のものだけ（`ask()`）。Worker にログのデータが無いとき・`contest: "log"` は今までどおり 400。ほかの要求は変えない（`workers/ask/test/log.test.mjs` の後半は、足す前のコードでも通る検査）。回数の上限は5大会と同じ数え方
 - データ: `workers/ask/data-log.json`（`scripts/generate_log_pages.py` の `ask_data()`。`log/search.json` の列のうち店の鍵・店名・駅〈表示〉・突き合わせ用の駅・別名と、投稿の人・日付・メニューだけ。X の URL・本文・画像・座標・Google の値は持たない）。`asof` は最も新しい投稿の日付（生成の日付にすると毎朝 `mj-ask` が作り直るため）。log/ と同じ時機に作り直る（`regenerate.py` の `log_pages`）
