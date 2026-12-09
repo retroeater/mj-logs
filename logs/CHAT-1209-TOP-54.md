@@ -93,18 +93,47 @@ CHAT-1209-TOP-53（中断。未マージの work/1209-bks・work/1209-prp-thumb 
   - マージの push 検知の再生成: `regenerate.pages_for_changes()` に cloudflare との差のファイルを渡すと `['top_page']` だけ
   - プレビュー（ブランチ名の別名 URL、UA `mj-internal`）: `/` は 200、canonical と og:url が `https://ryoei.pro/`、HTML に robots の meta が無い。応答ヘッダに `x-robots-tag: noindex` があるが、プレビューの別名 URL に付くもので、本番の確かめはマージの後（公開後の確かめの項目）。`/top`・`/top/` は `/` へ 301、`/top/birthdays.json` は 200、`/index.html` は 200。`index.css`・`index.js`・`img/hero-bg.webp`・`assets/vendor/aos/aos.js` は 404。`navbar.js` の 24 行目は `href="/"`。ほかのページ（`/houou/`・`/rh_results.html`・`/live/`）の帯のロゴの行き先は `/`
   - 画面写真: 360px・400px・1280px の明暗を docs/logs/CHAT-1209-TOP-54/ に置いた（全ページ。横はみ出しなし: scrollWidth が画面幅と同じ）
+- 自己レビュー（新しい文脈のサブエージェント。docs/notes/self-review.md）
+  - 対象1: 公開の切り替え（`git diff origin/cloudflare 4bb93d40fb` と生成のコミット feb7e3db17。docs/logs・docs/decisions を除く）。観点: 削除したファイルの参照の残り（生成物を含む全体）・`_redirects`・`navbar.js` の分岐の他ページへの影響・相対パスの解決・テストの妥当性・文書の取り残し。1回目
+  - 対象2: 小さい直し（76037d5385）。観点: 意図どおりか・生成 HTML が変わらないか・2回目の `book_table()` の副作用・検査が対象を押さえているか・文言。1回だけ（指示のとおり）
+
+| 対象 | 回 | 指摘 | 区分 | 扱い |
+|---|---|---|---|---|
+| 1 | 1 | 要修正なし | — | — |
+| 1 | 1 | `navbar.js` の `/`・`/index.html` の分岐を node で動かす検査が無い（`test_navbar.py` の `test_other_pages_keep_their_branch` に足す案）。手で動かした結果は期待どおり | 提案 | 入れていない（対象2の要修正で止まったため。報告に回した） |
+| 1 | 1 | トップの置き場所を `top/` と書いたコメント・記述の残り: `assets/top.js` 1 行目・`assets/top.css` 1 行目・`update-live-channel.yml` 23 行目・`regenerate-page.yml` 31 行目・docs/notes/static-generation.md 464 行目・design.md 105 行目・pro-pages.md 47 行目・log-page.md 53 行目 | 提案 | 同上 |
+| 1 | 1 | `/top/index.html` を直接開くと 404（前は noindex のページとして開けた）。完全一致の 301 を1行足す案 | 提案 | 同上（未公開・noindex だったので無くてもよい、とレビュー） |
+| 1 | 1 | 旧トップにあった `<link rel="apple-touch-icon">` が新しい index.html に無い（ほかのページにも無く、iOS は `/apple-touch-icon.png` を自動で読む） | 提案 | 同上 |
+| 1 | 1 | 確かめ: 削除したファイルの参照は docs の記録の行だけ、`_redirects` の1行目は保たれ `/top` の2行は完全一致、生成物の相対パスは `/` と `/index.html` の両方で解決、新しい検査5件は cloudflare のコードで落ちる、テスト 2893件 OK | 問題なし | — |
+| 2 | 1 | (a) の2回目の `book_table()` は `redirect_stdout` の中で warn を呼ぶので、stdout に書く warn（`load()` の既定の `print_warning`）を渡すと警告ごと消える（実測で出力が空）。(b) のコメントの注意どおりの形。直し方の案: 中で集めて `with` の外で warn に渡す | 要修正 | 直していない（指示のとおり止まる） |
+| 2 | 1 | 本番の経路では `load_books()` が `lambda w: None` を渡すので、(a) の2回目の呼び出しは警告を出さず全行の走査が1回増えるだけ。(a) の前提（行ごとに「1冊」の警告）は warn を渡して直接呼ぶテストでだけ当てはまる。2回目を残して集めてから出すか、やめて検査の側だけにするかの判断が要る | 要修正 | 同上 |
+| 2 | 1 | (b) のコメントの置き場所は、warn を渡す2回目の呼び出しの側がよい | 提案 | 同上 |
+| 2 | 1 | (d) の足した行は、同じ変更で直前の assertIn が先に落ちる（一般形として残してよい） | 提案 | 同上 |
+| 2 | 1 | (f) の print「1日前から予定の最後まで」とモジュールの docstring 10 行目「昨日から予定の先まで」の言い方がそろっていない（範囲は正しい） | 提案 | 同上 |
+| 2 | 1 | 確かめ: 生成 HTML は変わらない（新旧の `book_list` の返り値が一致）、(a)(c)(d) の検査は対象を外すと落ちる、(e) は意味が変わらない | 問題なし | — |
+
+- 対象2で要修正が出たので、指示（手順4「小さい直しのレビューは1回だけにし、要修正が出たら直さずに止まる」）のとおり直さずに止まった。対象1の2回目のレビューは行っていない（対象1の後に変えたコードは無い）
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち（小さい直しのレビューで要修正。直さずに止まった。公開の切り替えの側は要修正なし）
 - ブランチ: work/1209-top
 - ログ: https://github.com/retroeater/mj/blob/work/1209-top/docs/logs/CHAT-1209-TOP-54.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top
-- 確認用URL: なし
-- マージ: 未
-- issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: ターミナルへの最終報告にだけ書く（ブランチ名の別名 URL）
+- マージ: 未（判断待ちの指示）
+- issue: #101（Open。着手中のコメントを書いた）
+- 判断が必要なこと:
+  - 小さい直し (a) の要修正（`## 経過` のレビューの表の対象2）: 2回目の `book_table()` を残して警告を `with` の外で出すか、2回目をやめて検査の側だけにするか（本番の `load_books()` は警告を捨てるので、どちらでも本番の出力は変わらない）。(a) を戻して入れないことも選べる
+  - この指示から外して後に回したもの（work/1209-bks・work/1209-prp-thumb が cloudflare に入った後の指示で直す）:
+    - 楽天のクレジットの span: `scripts/generate_top_page.py` の `rakuten_credit()` で、読み上げ用の `NEW_TAB_HINT` の span を `<a>` の中へ入れる（pro/ の部品は変えない）。テストの `BooksTest.test_rakuten_credit_at_the_bottom_of_the_page` のクレジットの行も合わせる
+    - docs/notes/cloudflare.md の CSP の行（573 行目）: 「・glightbox」と、typed.js のカーソルの CSS を index.css に置く文を消す（どちらも消した）
+    - docs/notes/cloudflare.md の canonical の箇条: 「付けないページ」の「トップ階層」の記述を「トップ階層の旧ページ」に直し、「付けているページ」にサイトのトップ `index.html`（クエリを読まないので自分自身）を足す
+  - 切り替えのレビューの提案（入れていない）: `navbar.js` の新しい分岐の node の検査、`top/` を置き場所と書いたコメント・記述の残り8か所（`assets/top.js`・`assets/top.css`・`update-live-channel.yml`・`regenerate-page.yml`・docs の4か所）、`/top/index.html` の 301、apple-touch-icon の link
+  - マージで動く自動処理の見込み: `cloudflare` への push で、push 検知の再生成が `top_page` だけを選ぶ（`pages_for_changes()` で確かめた）。生成物は `index.html`（毎回作り直す。シートの変化で書籍・番組などが変わりうる）と `top/birthdays.json`・`sitemap-pages.xml` の lastmod。Workers Builds が本番に出す
+  - マージの日に直す箇所: マージが 2026-12-09 でなければ、docs/notes/redirects.md の `/top/`・`/top` の行の「入れた日」と、`generate_top_page.py` の docstring・`navbar.js`・`_redirects`・`regenerate.py`・`check-assets.yml` のコメント、docs（handover.md の「最終更新」と本文・top-page.md・static-generation.md・new-site-design.md・a11y-manual-check.md・saikyo-page-design.md・site-findings.md・cloudflare.md 513 行目）の「2026-12-09」
+  - プレビューの応答ヘッダに `x-robots-tag: noindex` がある（別名 URL に付くもの）。本番に付かないことはマージの後に確かめる
+- 未確認の項目: 本番での確かめ（マージしていないため。new-page-checklist.md「公開後の確かめ」）
 - エラー: なし
 
 <!-- guide-links -->
