@@ -79,17 +79,72 @@
 
 ## 経過
 
+- 着手前の確かめ:
+  - #101 は Open で、他のセッションの着手中のコメントはなかった（着手中のコメントを書いた）
+  - 前提の事実（表・`SECTIONS` 17個・`index.html` を持つ最上位のフォルダ15個・nav.js と top_ask.js の形・cloudflare.md の該当箇所・提案の8か所）は実物と合っていた
+  - 質問欄のある最上位の HTML は 404・index・resource_dictionary・resource_efficiency・rh_results・rh_results_detail の6つで、表に当たらないページはなかった
+  - 雛形の行の欠けは無し
+- 未マージのブランチとの重なり（着手時）:
+  - work/1209-prp（PRP-151/153）が `rakuten_credit()` の docstring と `if not any(b.shop …)` の行、そのテストを変えていた。このため楽天の span は一旦外した
+  - work/1205-top は置き換え済みの古い公開ブランチなので見なかった
+  - work/1204-prp-nenpyo は pro-pages.md の別の行（49・133行）を変えている。この指示が変えるのは47行なので重ならない
+- `section`（fcb6f09bec）:
+  - `assets/nav.js` に `askSection()`（`ASK_SECTION_DIRS` 15個・`ASK_SECTION_PAGES`・404 の class `mj-404` はパスより先に見て送らない）を足し、欄の `data-section` に書く
+  - `assets/top_ask.js` の `askBody()` は、値のあるときだけ `section` を本文に足す
+  - テスト:
+    - `NavTest.test_ask_section_from_the_page`（表の全行・下の階層・`/dic/`・`/top/`・`/houou`・`index.html` のあるフォルダ＝表・値⊂`SECTIONS`）
+    - `TopAskJsTest.test_ask_body_sends_section_only_when_set`
+    - どちらも対象を外すと落ちることを scratchpad の写しで確かめた
+  - docs/notes/ask-worker.md「ページの系統」を送る形に直し、`/index.html` の扱いを足した
+- 直しと提案（8462c58ed8）:
+  - cloudflare.md の CSP の行から glightbox・typed.js・index.css の文を消した
+  - canonical の「付けないページ」は旧 `jpml_pros.html` の行を「トップ階層の旧ページ」と書き直した
+  - 「付けているページ」に、サイトのトップ `index.html` を足した
+  - 提案 (1): test_navbar.py に `/`・`/index.html`→トップ、`/top/`→なし を足した。分岐を `/` だけにすると落ちることを確かめた
+  - 提案 (2): 指示の8か所を「サイトのトップ（/）」に直した。同じ性質の `regenerate-page.yml` の書籍の面のコメント（170行）も直した。ワークフローはコメント行だけ
+  - 提案 (4): `book_list()` の注意のコメントに1行足した
+- 自己レビュー（1回目、新しい文脈のサブエージェント）:
+  - 要修正: なし
+  - 任意の4件のうち「`ASK_SECTION_DIRS` に表に無い名前を足しても落ちない」を入れた（eacc01ea79。`ASK_SECTION_DIRS` を export し、テストで表と比べる。`books` を足した写しで落ちることを確かめた）
+  - 残りの任意（`top/` と書いたほかの記述、glob の範囲、canonical の件数の日付）は報告に回した
+- 自己レビュー（2回目、eacc01ea79 だけ）: 要修正なし・任意なし
+- 楽天のクレジットの span:
+  - 途中で work/1209-prp が cloudflare にマージされた。origin/cloudflare を取り込んだ（f1bb901447、衝突なし）
+  - 改めて見ると、`scripts/lib/other_book.py` の `RAKUTEN_CREDIT_HTML` のコメントに「配布された HTML を改変してはならないため、rel や NEW_TAB_HINT は `<a>` の外に隣接して置く（平野さんの決定 2026-09-21、CHAT-0921-BK-08）」とあった
+  - span を `<a>` の中へ入れると、この決定と食い違う。そのため入れず、判断に回した。`index.html` は作り直していない
+- テスト: `python3 -m unittest discover -s scripts/tests` 2901件 OK（取り込みの後も OK）
+- プレビュー（8462c58ed8 のビルド、Workers Builds の check-runs は success）:
+  - Playwright（UA mj-internal）で各ページの質問欄を開き、`/api/ask` を横取りして本文を見た（Worker には送っていない）
+  - `section` は `/` と `/index.html` が top、`/houou/` が houou（context も houou のまま）、`/pro/` が pro、`/resource_dictionary.html` が dic だった
+  - `/rh_results.html`・`/resource_efficiency.html`・404 では `section` の項目が無かった
+  - `assets/nav.js`・`assets/top_ask.js` は 200 で読めた
+  - コンソールのエラーは、外へ出られない `static.cloudflareinsights.com` のビーコン、別名 URL に Worker のルートが無い `/api/ask/status` の 404（本番は 200）、横取りで返した 503 だけ。ページの JS のエラーはなかった
+  - 360px・1280px の画面写真: docs/logs/CHAT-1209-TOP-56/top-360.png・top-1280.png（見え方は公開時のまま）
+- 着手時と完了時に、未マージの work/ ブランチ（1209-aic-fail・1209-rsc ほか）が変えたファイルを見た。この指示の変更とは重なっていなかった
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち（`section` と直し・提案は済み。マージはしていない。楽天のクレジットの span は決定と食い違うので入れていない）
 - ブランチ: work/1209-top-2
 - ログ: https://github.com/retroeater/mj/blob/work/1209-top-2/docs/logs/CHAT-1209-TOP-56.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top-2
-- 確認用URL: なし
-- マージ: 未
-- issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: プレビューあり（URL は最終報告）。`/`・`/index.html`・`/houou/`・`/pro/`・`/resource_dictionary.html`・`/rh_results.html`・`/resource_efficiency.html`・404 で質問欄を開き、送る本文を確かめた。印は、`/` の質問欄の要素に `data-section="top"` があること
+- マージ: 未（指示のとおり判断待ち）
+  - マージで動く自動処理の見込み:
+    - Workers Builds の本番反映
+    - `regenerate-page.yml` の push の実行（`generate_top_page.py` と `*.js` が変わるため `--changed` が top_page などを選ぶ。生成物はコメントの変更だけなので、シートの変化のほかは変わらない見込み）
+    - `workers/` は変えていないので check-assets の Worker のテストは走らない
+  - マージの後に本番で確かめること: `/` などから1問送り、D1 の記録に `section`（例 top）が入ること（平野さんの D1 の Console か AIC の確認で。セッションからは D1 を読めない）
+- issue: #101（閉じていない）
+- 判断が必要なこと:
+  - 楽天のクレジットの span を `<a>` の中へ入れる直しは入れていない。`scripts/lib/other_book.py` の `RAKUTEN_CREDIT_HTML` のコメントに、2026-09-21 の平野さんの決定（CHAT-0921-BK-08）として「配布された HTML を改変してはならないため NEW_TAB_HINT は `<a>` の外に隣接して置く」とあり、指示と食い違う。今の形（外に隣接）のままでよいか、決定を改めて入れるかの判断がほしい。入れない場合は、TOP-53 の決定「小さい直しは全部入れる」のこの1件を取り下げることになる
+  - 自己レビューの任意の指摘で、この指示の8か所の外に `top/` をトップの置き場所と書いた記述が残っている。直すかどうかと、受け持ちの判断がほしい:
+    - `scripts/generate_pro_pages.py` 135・1356行のコメント（PRP の受け持ち）
+    - `docs/notes/books-covers.md`（3・44・70行）・`docs/notes/books-freeze.md`（4行）
+    - `docs/notes/search-for-agents.md` 97・101行。「top/ は noindex・未公開」とあり、公開と事実が食い違う
+  - 任意（残した）: test_top_page.py の `*/index.html` の glob は、index.html の無い最上位のフォルダの HTML を見ない（今は該当なし）。cloudflare.md の canonical の件数「2026-11-01 の生成の後で 2,763件」は index.html を含まない（日付付きの数なので直していない）
+  - 指示文の前提「プレビューからは Worker に届かない（405）」に対して、実際には `/api/ask/status` が 404 だった。本文の確かめは横取りで行ったので影響はない
+- 未確認の項目: 本番で `section` が記録されること（マージの後）
 - エラー: なし
 
 <!-- guide-links -->
