@@ -53,6 +53,47 @@ CHAT-1209-TOP-53（中断。未マージの work/1209-bks・work/1209-prp-thumb 
 
 ## 経過
 
+- 0章: ログの「指示」欄の末尾が指示文の最後の行と一致することを確かめた。着手前の確認: `git log --all --grep CHAT-1209-TOP-54` は0件。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている
+- 作業ブランチ: origin/work/1209-top はリモートにあった（04627951cc。TOP-53 のログと決定の追いの push で cloudflare の祖先になっていた）。`git merge --ff-only origin/cloudflare` で bdb6829312 へ進めた（rebase なし）
+- 手順1
+  - CHAT-1209-TOP-53 のログの `## 報告` の状態の末尾に `/ 続き: CHAT-1209-TOP-54` を足した。#101 に着手中のコメントを書いた
+  - docs/new-page-checklist.md「段2 公開する」を読んだ。この指示で当てはまるもの: noindex を外して再生成・「公開していない」の記述を直す・`llms.txt`・canonical（og:url と同じ値）・置き換える旧ページ（`/top`・`/top/` の 301 を足し、`docs/notes/redirects.md` に行を足した）・「ページの一覧」と設計メモと handover。navbar（ロゴの行き先 `/`）とサイトマップ（`https://ryoei.pro/` は既にある）。公開後の確かめ（本番の HTML・X/LINE のカード・Search Console）はマージの後の作業
+  - `regenerate-page.yml` を work/1209-top・入力 `check`・`target_page: top_page` で手動実行した（run 48206973142、success）。同時に動いていた spreadsheet を読み書きする実行は無かった（「候補の調べもの」2件だけ）
+  - 未マージの work/ ブランチとの重なりの確かめ直し（`git branch -r --no-merged origin/cloudflare`。TOP-53 のときと同じ顔ぶれ）
+    - work/1209-bks（4e709a067a）: 決定で外した3か所と handover の「最終更新」のほかに、新しく `docs/notes/search-for-agents.md`（96 行目を消し 102 行目を直す）を変えていた。この指示で見た同じ表の 98 行目（`top/` の行）は時点の記録の表なので直さず、重ならない。`scripts/regenerate.py`（`SHARED_GENERATORS` の books の行・`OUTPUT_OVERRIDES` の `books_pages`・`FROZEN_FROM_ALL`）・`_redirects`（`/books` の2行）・`check-assets.yml`（94 行目）・`docs/notes/static-generation.md`（books/ の行など）・`docs/notes/design.md`（34・69・88・111 行目）・`docs/notes/redirects.md`（15 行目）・`docs/handover.md`（2章 63 行目・124 行目・6章の books の3行）は、この指示で変える行と別の箇所
+    - work/1209-prp-thumb（01b9a6ee67）: `docs/notes/cloudflare.md` 573 行目（決定で外した CSP の行）と `docs/notes/pro-pages.md` 55 行目。この指示は pro-pages.md の 27 行目だけを変える
+    - work/1209-lvp: `docs/notes/static-generation.md` 281 行目（calendar/ の行）・`docs/notes/pro-pages.md`。この指示の行と別
+    - work/1204-prp-nenpyo・work/1209-aic-reach・work/1209-rsc・work/1103-ryo5・work/1115-rsc-autowrite・work/1130-prp-pre: 重ならない
+    - 公開の切り替えそのもの（生成の出力先・noindex・canonical、`regenerate.py` の `top_page` の行、`navbar.js`、`_redirects` の `/top` の行、古いトップのファイルの削除、`index.html` の生成）に重なるブランチは無い
+- 手順2（公開の切り替え。4bb93d40fb）
+  - `scripts/generate_top_page.py`: `OUTPUT = REPO_ROOT / "index.html"`・`DATA_DIR = REPO_ROOT / "top"`・`ASSET_PREFIX = ""`・`PAGE_URL = SITE_URL`、`NOINDEX_TAG` を消し `PageMeta(..., canonical=PAGE_URL)`。`BIRTHDAYS_URL` は `/top/birthdays.json` のまま、「切り替えの指示で `f"/{BIRTHDAYS_NAME}"` にする」のコメントを「公開の後も top/ のまま」に直した。docstring も直した
+  - `scripts/regenerate.py`: `OUTPUT_OVERRIDES["top_page"] = "index.html top/"`、`SHARED_GENERATORS`・`RUN_LAST` のコメントの「新トップ top/」を直した
+  - `navbar.js`: 分岐を `location.pathname === '/' || location.pathname === '/index.html'` に、ロゴを `<a class="navbar-brand" href="/">R</a>` に
+  - `_redirects`: `/top  /  301`・`/top/  /  301`（先頭の `/  /index.html  200` はそのまま）。`check-assets.yml` の `top` のコメントを直した（許可は top/birthdays.json のために残す）
+  - 消したもの: `top/index.html`・`index.css`・`index.js`・`img/hero-bg.webp`・`assets/vendor/` の aos・glightbox・isotope-layout・purecounter・typed.js・waypoints
+  - テスト: `test_top_page.py`（noindex が無い・og:url と canonical が `https://ryoei.pro/`・`src="assets/top.js"`・`_redirects` の2行と `/top/` 配下にほかの行が無いこと・`OUTPUT_OVERRIDES`・ナビの分岐の `/`）、ロゴの行き先 `/` の検査 `test_logo_goes_to_the_site_root` を足した（cloudflare の `navbar.js` には `href="/">R` が0件なので、前のコードでは落ちる）。`test_player_parts.py` の新トップの行の検査の読むファイルを `top/index.html` から `index.html` に
+  - `llms.txt`: 冒頭の説明とトップページの行を、生成したページの見出し（お気に入りの予定・道場部ゲスト・誕生日・書籍・番組・今日は何の日？）に合わせた
+  - 文書（旧トップの語で docs 全体〈docs/logs・docs/decisions・docs/gsc を除く〉を検索して決めた）: docs/handover.md（「最終更新」の行を足し、古い1行を消した。2章の系統・4章の「新サイトの第一弾」・6章の top-page.md の行）、docs/new-site-design.md（「着手順序」と手順5）、docs/notes/ の a11y-manual-check（D 節）・cloudflare（513 行目の index.js の innerHTML の記述だけ）・design（52・102 行目）・pro-pages（27 行目）・redirects（`/top/`・`/top` の行。入れた日 2026-12-09）・saikyo-page-design・site-findings（index.html の特殊性）・static-generation（「ページの一覧」の前書き・表の `index.html` の行を消しトップの行を直す・4系統→3系統・pro/ の行の「新しいトップ top/ が読む」）・top-page（見出し・構成の表・「切り替え」の節）
+  - 直さなかった記述: docs/astro-migration-study.md 54 行目（検討の時点の記録）、docs/notes/search-for-agents.md 98・102 行目（時点の計測の表。pro/ の行も「未公開」のまま残っている）、docs/review-followup-instructions.md 66 行目（過去の指摘の記録）、`scripts/lib/page.py` の SKIP_LINK のコメント（共通ライブラリの変更は全ページの再生成を起こす。手本の TOP-28 と同じ扱い）
+  - ログ3本（CHAT-1205-TOP-28 とその画像のディレクトリ・CHAT-1205-TOP-29・CHAT-1206-TOP-38）を origin/work/1205-top から写し、TOP-38 の状態に `/ 続き: CHAT-1209-TOP-53` を足した。docs/decisions/top.md に work/1205-top にだけあった TOP-28・29・38 の節を日付の順の位置に足した（fd7506af93）。TOP-53 の「決定」は TOP-53 のログと一緒に cloudflare へ入っていたので重ねて足していない
+  - 生成: Code の環境に鍵が無いので `regenerate-page.yml` を work/1209-top・`top_page`・dry_run なしで手動実行した（run 48207695920、success）。生成のコミット feb7e3db17 は `index.html` と `sitemap-pages.xml`（`https://ryoei.pro/` の lastmod 2026-12-05 → 2026-12-09。`update_sitemap_lastmod.py` が出したもの）だけ。`top/birthdays.json` は変わらなかった
+  - 生成した `index.html` と、同じ時点の cloudflare の `top/index.html` から `../` を除いたものの差は、canonical の1行（足した）・og:url（`/top/` → `/`）・robots の noindex（消えた）の3か所だけ
+- 手順3（小さい直し。76037d5385）
+  - 楽天のクレジットの span は決定のとおり行っていない（`rakuten_credit()` とそのテストの行は変えていない）
+  - (a) `book_list()` は行ごとの `book_table()` に warn を渡さず、全行で1回 `book_table()` を呼んで警告だけを出す（名前ごとに1回・全行の冊数）。検査 `test_unknown_name_warns_once_with_the_count` を足した
+  - (b) `redirect_stdout` の注意点を `book_list()` のコメントに1行残した
+  - (c) `test_rows_book_table_skips_do_not_pick_the_row_or_order` にタイトルの欠けた行・ISBN13 の欠けた行を足した
+  - (d) `test_no_next` に「表に出る次回の小見出しが無い」の検査を戻した
+  - (e) `test_no_next` の `{**self.plan("乙", "11月4日"), "kind": "道場部"}` を `self.plan("乙", "11月4日")` にした
+  - (f) 道場部ゲストの件数の print を「道場部ゲストの行(1日前から予定の最後まで)」にした（`dojo_rows()` は昨日から予定の最後まで焼く）
+  - 足した検査が対象を外すと落ちることを、scratchpad に写した `scripts/` で確かめた: (a) は直す前の `generate_top_page.py` で落ちる。(c) は `book_table()` の「ISBN13・タイトル・発売日のどれかが無い行を飛ばす」条件を発売日だけにすると2件とも落ちる。(d) は次回の小見出しを常に表に出すようにすると、足した assertNotIn が落ちる（直前の assertIn を外して確かめた）。(e)・(f) は検査を足さない直し
+  - どれも `rakuten_credit()` と同じ行・同じテストの行に当たらない。画面の表示は変えない（生成の HTML を書く箇所は変えていない）
+- 確かめ
+  - `python3 -m unittest discover -s scripts/tests`: 2893件すべて通る（生成のコミットの取り込みの後。取り込む前は、生成物の `index.html` を読む3件〈列の部品・行の写真・ナビの列の印〉が古いトップを読んで落ちていた）
+  - マージの push 検知の再生成: `regenerate.pages_for_changes()` に cloudflare との差のファイルを渡すと `['top_page']` だけ
+  - プレビュー（ブランチ名の別名 URL、UA `mj-internal`）: `/` は 200、canonical と og:url が `https://ryoei.pro/`、HTML に robots の meta が無い。応答ヘッダに `x-robots-tag: noindex` があるが、プレビューの別名 URL に付くもので、本番の確かめはマージの後（公開後の確かめの項目）。`/top`・`/top/` は `/` へ 301、`/top/birthdays.json` は 200、`/index.html` は 200。`index.css`・`index.js`・`img/hero-bg.webp`・`assets/vendor/aos/aos.js` は 404。`navbar.js` の 24 行目は `href="/"`。ほかのページ（`/houou/`・`/rh_results.html`・`/live/`）の帯のロゴの行き先は `/`
+  - 画面写真: 360px・400px・1280px の明暗を docs/logs/CHAT-1209-TOP-54/ に置いた（全ページ。横はみ出しなし: scrollWidth が画面幅と同じ）
+
 ## 報告
 
 - 状態: 作業中

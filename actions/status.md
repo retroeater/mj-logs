@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 10:51 JST
+- 書き出した時刻: 2026-12-09 10:54 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 10:49 | push | work/1209-top | in_progress | #2320（48208084778） |  |
+| 2026-12-09 10:49 | push | work/1209-top | success | #2320（48208084778） | 1分40秒 |
 | 2026-12-09 10:46 | push | work/1209-top | failure | #2319（48207686985） | 1分35秒 |
 | 2026-12-09 10:41 | push | work/1209-top | success | #2318（48206937851） | 2分01秒 |
 | 2026-12-09 10:40 | push | work/1209-uhb | success | #2317（48206865778） | 1分38秒 |
@@ -273,7 +273,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 10:21 | workflow_dispatch | work/1209-rsc | in_progress | #131（48204170122） |  |
+| 2026-12-09 10:21 | workflow_dispatch | work/1209-rsc | success | #131（48204170122） | 29分42秒 |
 | 2026-12-09 10:00 | workflow_dispatch | work/1209-rsc | failure | #130（48201072495） | 0分29秒 |
 | 2026-12-09 09:58 | workflow_dispatch | work/1209-rsc | failure | #129（48200712809） | 0分27秒 |
 | 2026-12-08 10:41 | workflow_dispatch | cloudflare | success | #128（47964731753） | 0分39秒 |
