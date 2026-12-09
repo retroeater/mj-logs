@@ -8,9 +8,9 @@
 
 最終更新: 2026-12-09
 
+- **6章の `docs/notes/cloud-sessions.md` の行を、GitHub の操作が `gh` の REST だけになったこと（#731）に合わせた**
 - **4章の「現行サイトに作り込みすぎない」を「現行サイトを育てて新サイトにする」に書き換え、「新サイト送り」の手続きを外した（3章・5章・6章も）**
 - **サイトのトップを新トップ（生成物の `index.html`）に切り替えた（#101）。ページ構成・新サイトの第一弾の行を直した**
-- **2章・4章・6章の books/ の記述を廃止（2026-12-09）に合わせた**
 
 ---
 
@@ -184,7 +184,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/google-cloud.md` | Google Cloud（Places を含む）の公開してよい設定: コードが呼ぶ API・割り当て・請求の形・無料の枠と単価・変えたときの手順（認証情報は #601 の台帳） |
 | `docs/notes/redirects.md` | 転送（リダイレクト）の一覧と四半期の棚卸しの手順・流入の測り方（#568）。旧 URL の 301 やダッシュボードのルールを足す・消すとき |
 | `docs/notes/session-network.md` | シートの行番号の取り方、`ryoei.pro` の User-Agent |
-| `docs/notes/cloud-sessions.md` | クラウドセッション（Claude Code の実行環境）の手順（起動時の CLAUDE.md の確かめ・作業ファイルの置き場所・ブランチの用意・GitHub MCP・ネットワーク・プレビュー） |
+| `docs/notes/cloud-sessions.md` | クラウドセッション（Claude Code の実行環境）の手順（起動時の CLAUDE.md の確かめ・作業ファイルの置き場所・ブランチの用意・GitHub の操作〈gh は REST だけ〉・ネットワーク・プレビュー） |
 | `docs/notes/chat-side-operations.md` | チャット側が指示文を書く前（ログの読み方・場面ごとに読む文書の表もここ） |
 | `docs/notes/glossary.md` | 用語集（チャット側・Claude Code・docs で使う語。ワークフロー・定期実行・本実行・スプレッドシートなど） |
 | `docs/notes/chat-routines.md` | チャット側が「レビュー」「振り返り」「申送り」を行う前。指示の種類ごとの確かめ・期日とカレンダー・外部サービスの設定を頼むとき・ほかのセッションへの共有 |

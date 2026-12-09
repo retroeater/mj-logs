@@ -60,6 +60,13 @@
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`## 指示` 欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。`git merge-base --is-ancestor 9d8bc3d908 origin/cloudflare` は真。`origin/work/1209-srv` はマージ済み、ローカルは cloudflare の祖先なので `git merge --ff-only origin/cloudflare`（aa7b41b420..0009b4b5eb）で進めた
+- 手順1: 同じ主題の issue の検索（REST の search/issues、クローズ済みを含む。語は「基準 計測」「ベースライン」「baseline」「Bootstrap 使われ方」「ページの重さ」「Lighthouse」）: 全体の直しの基準を測る issue は無い。近いものは #262（Core Web Vitals の実測値の月次の記録、別もの）・#125（Observatory、closed）・#256（data-info の重複をやめて HTML を削る、open。段6の材料）
+- 同じ役目の文書: `docs/lighthouse-baseline.md`（2026-09-11 の Lighthouse の計測、最後の変更は 2026-09-12、対象のページは jpml_pros などの退役したページ）。handover の関連文書の表と static-generation.md・video-wayhome.md から参照されるが、中身は退役したページの記録で、今の計測には使われていないと判断した。触らず、新しい `docs/notes/perf-baseline.md` から1行で指す
+- 起票: #737「全体の直しの基準を測って記録する（ページの重さ・Bootstrap の使われ方・一覧の1件あたりの内訳）」 https://github.com/retroeater/mj/issues/737 （ラベル: 分野: パフォーマンス・対象: 全ページ・状況: 対応中）。REST で #734 の子に登録（#734 の子は #262・#271・#415・#227・#220・#417・#529・#642・#251・#283・#737）。#734 の本文の段1を「1. 基準の計測（#737。実測値の月次の記録は #262）」に直した（書き換える直前に updated_at を取り直して一致を確かめた）。着手中のコメント https://github.com/retroeater/mj/issues/737#issuecomment-7541935269
+- 道具: Lighthouse は入っていない（`which lighthouse` なし）。Python の brotli も無いので、圧縮の値は Node の zlib（gzip level 9・brotli quality 11）で測る。ラボの計測は Playwright（セッションに既にある）で行う。リポジトリに依存は足していない
+- 計測（cloudflare 0009b4b5eb、2026-12-09）: 1〜5 と 7 は取れた。6（ラボ）は本番に対して実行中
+
 ## 報告
 
 - 状態: 作業中
@@ -76,12 +83,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0009b4b5）: https://github.com/retroeater/mj-logs/tree/main/guide/0009b4b5
+ガイド文書（この版を写した時点の最新、mj 11d45312）: https://github.com/retroeater/mj-logs/tree/main/guide/11d45312
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0009b4b5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d45312/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d45312/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d45312/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d45312/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d45312/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/11d45312/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md

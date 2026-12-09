@@ -375,3 +375,10 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
   3. `docs/notes/security.md` の道具の表の pip-audit の行を、この指示で実物に合わせて直す（案A）
 - CHAT-1208-PCR-10 の決定とマージの条件1〜7はそのまま有効。条件3は上の1のとおり読み、条件6の範囲に `docs/notes/security.md` を足す。条件1・7はこの指示の変更の後に取り直し、条件4・5は取り込みで `.github/` や requirements が変わったときだけ取り直す
 - 作業中の回答: なし
+
+## 2026-12-09（CHAT-1209-WKP-45、#564）
+
+- CHAT-1209-WKP-44 の判断待ちへの回答:
+  - 朝の報告（mj-logs の `actions/morning.md`）の9節には常設 issue の題をこのまま出す（番号とリンクだけにする案は採らない）。`docs/notes/security.md` の (f) を今の形に合わせ、常設 issue の題に人の名前・非公開の情報を入れないことを書く
+  - 9節の行の形は WKP-44 で Code が選んだ形（URL を行の末尾に置く。ほかの節と同じ）のままにする（`[#番号 題](URL)` に戻さない）
+- 作業中の回答: なし
