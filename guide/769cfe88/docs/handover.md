@@ -8,9 +8,9 @@
 
 最終更新: 2026-12-09
 
+- **4章の「現行サイトに作り込みすぎない」を「現行サイトを育てて新サイトにする」に書き換え、「新サイト送り」の手続きを外した（3章・5章・6章も）**
 - **サイトのトップを新トップ（生成物の `index.html`）に切り替えた（#101）。ページ構成・新サイトの第一弾の行を直した**
-- **4章・6章の閉じた issue（#13・#82・#219・#530・#591・#599・#611）と済んだこと（pro/ の公開・P1）の経緯を外した**
-- **5章の表の issue の状態を確かめ、済んだことの記述を外した**
+- **2章・4章・6章の books/ の記述を廃止（2026-12-09）に合わせた**
 
 ---
 
@@ -60,7 +60,7 @@ GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切�
 
 系統はビルド時生成（型A/A'/D とサブディレクトリ。トップの `index.html` も 2026-12-09 から生成物）・静的なページ の2つ。**件数の正は `python3 scripts/regenerate.py --list`。**
 ページの一覧（ページ数・生成スクリプト・公開状態）は `docs/notes/static-generation.md`「ページの一覧」。
-**`books/`は2026-09-22開発凍結（自動生成・自動取得を停止、本番はそのまま残す）。`docs/notes/books-freeze.md`。**
+**`books/`は2026-12-09に廃止した（消して404。書籍は pro/・top/ の面）。`docs/notes/books-freeze.md`。**
 
 ### データの流れ
 
@@ -105,7 +105,7 @@ skill は `.claude/skills/`、git の危険な操作を止める hook は `.clau
   `分野:`（SEO/AIO、パフォーマンス、自動化、セキュリティ、整理・保守、インフラ、UI/UX）、
   `対象:`（ページ名。pro、index、全ページ など）
 - 完了分も close して残す。エクスポートファイルは廃止（#210）
-- **新サイト全体の親 issue は #296（sub-issue の一覧も #296）。** #101 はトップページの作り直しに限る。新サイト送りの手順は CLAUDE.md「新サイト送りの issue（親 #296）」
+- **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** 新しい issue を #296 の子にしない。#296 の本文と今の子は1件ずつ振り直す（4章）
 - ユーザ登録（サーバ側のアカウント）が前提の機能は #394（保留）に blocked by で依存させる
 - 月次の手作業（Search Console・Cloudflare・Bing Webmaster Tools の画面の確認など。項目は #304 の本文が正）は
   #304 に集約し、実施ごとにコメントを残す
@@ -114,20 +114,18 @@ skill は `.claude/skills/`、git の危険な操作を止める hook は `.clau
 
 ## 4. 押さえておくべき方針
 
-### 現行サイトに作り込みすぎない
+### 現行サイトを育てて新サイトにする
 
-**新サイトを別途新規構築する方針**が決まっている（`docs/new-site-design.md`）。
-現行サイトはいずれ役目を終えるため、大きな投資は避ける。これまでの判断:
+別のスタックで新サイトを作り直す方針はやめ、現行サイトを作り直しながら新サイトにする（Astro への移行の #21 は閉じた。`docs/new-site-design.md` は退役）。
 
-- 構造化データ（#13）: パンくずと同じ並びの `BreadcrumbList`（`lib/page.py` の `PageMeta.breadcrumb`）とトップの `WebSite` は現行サイトに入れ、選手の `Person` は pro/ の個別ページに入れた。トップに `ItemList` は足さない
-- 選手個別ページ（#219）: 新サイト送りを取り消し、現行サイトの pro/ で作って公開した（#641）
-- 共有ボタン: pro/ の個別ページには置かず、title/・wayhome/・saikyo/・live/ からも外し、共通の部品（#409）も消した（#82・#530）。books/ は凍結中で旧実装のまま残す
-- Astroへの移行（#20/#21）は新サイト構築時に判断。現行サイトの残作業はPythonで進める
+- ページは今の Python の生成（`scripts/generate_<ページ名>.py`・`scripts/lib/`）で作り続ける
+- 機能を作るかは issue ごとに、サイトへの寄与と手間で決める。既にあるデータだけで作れること、外部ドメインと Google Charts を増やさないことが条件
+- **新しいデータの入力が要る機能は、作る前に平野さんに伺う**
+- 外部ドメイン・依存を増やさない規則は CLAUDE.md（「判断・作業の原則」「コード規約」）が正
+- 構造化データ（#13）: パンくずと同じ並びの `BreadcrumbList`（`lib/page.py` の `PageMeta.breadcrumb`）とトップの `WebSite`、pro/ の個別ページの選手の `Person`。トップに `ItemList` は足さない
+- 共有ボタン: pro/ の個別ページには置かず、title/・wayhome/・saikyo/・live/ からも外し、共通の部品（#409）も消した（#82・#530）
 
-**サイトのトップ `index.html` は現行サイトの生成で作り直し、2026-12-09 に公開した（#101）。** 平野良栄の紹介の移り先 `r/` は未公開のまま（#656）。Astro での最初の対象は #21 の判断で決める（`docs/new-site-design.md`「着手順序」）。
-
-ボトルネックは #21（Astroへの移行を検討する）の判断。
-ここが保留のままだと新サイトの着手ができない。
+**サイトのトップ `index.html` は現行サイトの生成で作り直して公開した（#101）。** 平野良栄の紹介の移り先 `r/` は公開を無期保留にしている（#656）。
 
 ### 外部ドメインへの依存を増やさない
 
@@ -164,7 +162,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | #408 | タイトル戦の対局日を確定させる | `YYYY-XX-XX` の大半は決勝ライブが無く【2】【3】から直せない（外の資料が要る）。書式は `docs/notes/title-pages.md`「日付列の書式」 |
 | #490 | /live 層2の残りの規則と掲載範囲 | 残り（U1〜U4・複数卓・達人戦／昇龍戦／鳳匠戦など）と件数は #490 の本文 |
 | #475 | /live の未登録の名前 | 常設（増減の日だけコメント。`docs/notes/live-channel-write.md`「7. 毎日の取り込み」）。実在の人は「連盟プロ以外」、誤記は「別名」に `訂正` で平野さんが登録し、読み違いは層2の規則で直す（#490） |
-| — | 現行サイトで小さく作れるもの | 次は #388・#389（上の「待ち」）。#365 の入力の分担は `docs/decisions/operations.md` |
+| — | データがそろえば作れる機能 | 次は #388・#389（上の「待ち」）。#365 の入力の分担は `docs/decisions/operations.md` |
 
 ---
 
@@ -178,8 +176,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/instruction-template.md` | チャット側が指示文を書くときの雛形 |
 | `docs/new-page-checklist.md` | 新しいページを作る・公開する前（未公開で入れ、公開は別 issue、#243） |
 | `docs/decisions/` | 平野さんの決定の記録（分野ごと。書き方は `README.md`） |
-| `docs/new-site-design.md` | 新サイト（#296）の設計。中断中で再開手順まである |
-| `docs/astro-migration-study.md` | 新サイトのスタック（#21）の判断 |
+| `docs/new-site-design.md`・`docs/astro-migration-study.md` | 退役（別のスタックで作り直す前提の設計・調査）。経緯としてだけ読む。今も有効な決まりはほかの文書へ移す |
 | `docs/lighthouse-baseline.md` | パフォーマンスの改善前後の比較（ページ別スコアの基準値） |
 | `docs/gsc/` | Search Console の数値（#142） |
 | `docs/notes/cloudflare.md` | Cloudflare の設定・配信（`_headers`・`_redirects`・`wrangler dev`）・本番反映と確認範囲（チャット側の check-run の確かめ方を含む）・設定の照合（Chrome） |
@@ -232,9 +229,9 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/live-channel-write.md` | /live の3層（【1】【2】【3】）の書き込み・毎日の取り込み・平野さんの入力の手順（#438）。チャット側が /live の指示を書く前 |
 | `docs/notes/sns-book.md` | SNS ブック（選手の SNS の ID・画像の URL、#514）。ID の直し・写真の検知 |
 | `docs/notes/log-stations.md` | 「ログ」の駅の一覧（国土数値情報、#367・#639）。取り直し・駅の決め方・出典の表記 |
-| `docs/notes/books-freeze.md` | **書籍ページの開発凍結（2026-09-22、#97）。決定・凍結時点の状態・楽天データの期限・再開手順** |
-| `docs/notes/books-calendar.md` | 書籍の発売日のカレンダー同期の仕組み（#97、凍結時点の記録） |
-| `docs/notes/books-covers.md` | 書籍の書影（楽天ブックス書籍検索API）の仕組みと規約（#97、凍結時点の記録） |
+| `docs/notes/books-freeze.md` | 書籍ページ（books/）の凍結と廃止の記録（#429） |
+| `docs/notes/books-calendar.md` | 「書籍」シートの発売日の「mj_書籍」カレンダーへの同期（run-daily のジョブ books、#692） |
+| `docs/notes/books-covers.md` | 楽天ブックスの書影とリンク（pro/・top/ の書籍・CD の面）の仕組み・規約・保存期限 |
 | `docs/notes/decisions-2026-09-13-review.md` | #219〜#289 の重複・統合の判断 |
 | `docs/notes/handover-archive-2026.md` | 過去の事故・経緯（作業の前提にはしない） |
 | `docs/notes/security.md` | セキュリティ点検の観点・道具・手順（結果は #598〈closed〉、残りは #619） |

@@ -17,7 +17,7 @@
 | 画面設計の原則 | ヒューマンインターフェース ガイドラインから採用した項目の一覧 | 同 §2「画面設計の原則」 |
 | 動き | `transition` を付けない。`prefers-reduced-motion` を尊重する。自動再生なし。濃色の例外は配色だけで、動きには及ばない | `style.css` の `.mj-video-btn:hover` の前のコメント、同 §2・§12「第3段」 |
 | 外部依存 | 外部ドメイン・CDN・Web フォントを増やさない（CSP #9 の予定） | `docs/handover.md`「4. 押さえておくべき方針」 |
-| 作り込み | 現行サイトに作り込みすぎない（新サイト #296 で作り直す） | 同「現行サイトに作り込みすぎない」 |
+| 作り込み | 現行サイトを作り直しながら新サイトにする（「作り込みすぎない」はやめた） | 同「現行サイトを育てて新サイトにする」 |
 | `theme-color` | 入れない（全ページ共通値を置けない。別の機会に検討、#271） | `docs/new-site-design.md` §12（2026-09-12 判断） |
 | `data-bs-theme` | 採用しない。独自トークンと `@media (prefers-color-scheme)` で完結させる | 同 §12 |
 | 新サイトの基本の形 | 面・強調色・選ぶ部品・文字の大きさ・共通ナビ → `docs/decisions/design-renewal.md`（2026-10-12 決定）。2026-10-13 に houou/ だけへ当てはめた（未マージ）。値は下の各表の適用範囲「houou/ のみ」の行 | #107 |
@@ -31,7 +31,7 @@
 | 「帰り道」（`video_wayhome.html`・`wayhome/`） | 常に濃色（OS の設定に関わらない）。トークン7個（下の「色」） | `docs/new-site-design.md` §2・§12（2026-09-12 決定）、`style.css` の `html:has(.mj-video-page)`・`body:has(.mj-video-page)` |
 | 放送対局（`live/`） | 常に濃色。濃色用の1組だけを持つ（「メンバー限定」ラベルも濃色用の `#8fd19e`／`#1d3524`） | `docs/notes/live-page-design.md`「ラベルの色」（LV-27）、`docs/decisions/site-review.md`（2026-10-09 に例外として記録） |
 
-共通ナビ（`navbar.js`）は新しい形（細い帯・≡・AI 検索のアイコン。対象と仕様は下の「部品」の「共通ナビ（新しい形）」）が基本で、番組の濃色のページも同じ帯。古い形（`navbar-dark bg-dark`、`#212529`）が残るのは books/（開発凍結、#692 のリニューアルで本文ごと作り直す）だけ。サイトのトップ `/`（`index.html`）は `navbar.js` を読まず、自前のナビを持つ（2026-12-08、CHAT-1208-AIC-88 の洗い出し）。
+共通ナビ（`navbar.js`）は新しい形（細い帯・≡・AI 検索のアイコン。対象と仕様は下の「部品」の「共通ナビ（新しい形）」）が基本で、番組の濃色のページも同じ帯（古い形〈`navbar-dark bg-dark`〉が残っていた books/ は 2026-12-09 に廃止した）。サイトのトップ `/`（`index.html`）は `navbar.js` を読まず、自前のナビを持つ（2026-12-08、CHAT-1208-AIC-88 の洗い出し）。
 
 ## 2. 色
 
@@ -66,7 +66,7 @@
 | グラフの幅 | デスクトップ 1200px、モバイル 360px | 型C・D | `style.css` の `body:has(.mj-bar-chart-desktop)` |
 | 本文の列 | 最大幅 960px・左右 16px。新サイトの形のページ（houou/ を基本にしたページ）は幅 400px の中央寄せで、`scripts/tests/test_new_site_column.py` が確かめる（例外の一覧もそこ、#669） | 最強戦・放送対局の卓のページ（`.mj-saikyo` の既定。`saikyo/`・`live/` の一覧と `title/` は 2026-11-05 に 400px の中央寄せへ移した〈title/ は CHAT-1105-TTL-12〉。動画を見せる濃色のページ〈番組・放送対局と最強戦の卓のページ〉と r/ は意図した例外） | `style.css` の `:root`（`--mj-saikyo-max-w`）・`body:is(.mj-saikyo-n-page, .mj-live-n-page, .mj-title-n-page)` |
 | タップ領域 | 最小 44×44px（`min-height:44px`）。ナビのロゴ「R」・ハンバーガー・虫眼鏡も44px。ロゴとハンバーガーは広げた分を負のマージン（上下 -2px、ロゴは左 -12px・右 -2px）で打ち消し、ナビの行（56px）・Rの位置・隣の項目の位置を変えない | ナビ項目・ロゴ・ハンバーガー・虫眼鏡・絞り込み欄・ページ送り・動画ボタン・共有ボタン | `style.css` の「共通ナビのタップ領域確保」と「ロゴ「R」とハンバーガーも44px以上」、#524（2026-10-11）。他は従来の値 `style.css` の `.mj-video-hero-player`・`.mj-video-player-link:focus-visible`・`.mj-video-hero-meta` |
-| ブレークポイント | 480px（グラフ切替・2列化）、991.98px（Bootstrap lg、ナビの折りたたみ）、599.98px（`books/`） | 各系統 | `style.css` の `@media (max-width: 480px)`（5か所、480）、`style.css` の `@media (max-width: 599.98px)`（599.98） |
+| ブレークポイント | 480px（グラフ切替・2列化）、991.98px（Bootstrap lg、ナビの折りたたみ） | 各系統 | `style.css` の `@media (max-width: 480px)`（4か所、480） |
 | スキップリンク | フォーカス時に `position:relative; z-index:1040`（固定ナビより手前）。濃色のページ（`body:has(.mj-video-page)`）は文字色を `--mj-v-accent`（`#7fb3d5`）にする（`#121212` の上で 8.31:1。紺 `#14459b` だと 2.10:1） | 固定ナビのページ・濃色ページ | `style.css` の「本文へスキップリンク」、#182・#524（2026-10-11） |
 | ナビのフォーカス枠 | 白 `#ffffff` 2px、offset 2px（ナビ `#212529` の上で 15.43:1。濃色の領域の既決の枠と同じ）。項目と虫眼鏡に付ける。ロゴ・ハンバーガー・ドロップダウン項目はブラウザ既定の枠のまま | 共通ナビ | `style.css` の「ナビの項目と虫眼鏡のフォーカス枠」、#524（2026-10-11） |
 | ナビの虫眼鏡 | 992px 未満はハンバーガーの左に同じ行（右寄せ）。ナビは56px、虫眼鏡は44×44px。`.container-fluid` を `display:contents` にして `order` で並べる。検索欄を持たないページ（`data-search="off"`）は虫眼鏡が無く、並べ方も変えない。992px 以上は従来どおり右端 | 共通ナビ | `style.css` の「折りたたみ時…虫眼鏡」、#524（2026-10-11、案A） |
@@ -85,7 +85,7 @@
 
 | 部品 | 決まっていること | 適用範囲 | 出典 |
 |---|---|---|---|
-| 共有ボタン | 丸（44×44px、`border-radius:50%`、透明地）が live/ の絞り込み欄の右（帰り道・最強戦からは #530、title/ からは #277 で外した）。トーストは `rgba(20,20,20,.92)`・角丸 6px・2秒程度。部品（`scripts/lib/share.py`・`assets/share.js`・`style.css`）は使うページが無くなり 2026-12-05 に消した（#530。books/ は凍結中の旧実装 `.mj-book-share`） |  | `docs/new-site-design.md` §12「共有ボタン」、#409・#191 |
+| 共有ボタン | 丸（44×44px、`border-radius:50%`、透明地）が live/ の絞り込み欄の右（帰り道・最強戦からは #530、title/ からは #277 で外した）。トーストは `rgba(20,20,20,.92)`・角丸 6px・2秒程度。部品（`scripts/lib/share.py`・`assets/share.js`・`style.css`）は使うページが無くなり 2026-12-05 に消した（#530） |  | `docs/new-site-design.md` §12「共有ボタン」、#409・#191 |
 | ボタン（動画系） | 角丸 6px、`min-height:44px`、文字 0.9rem・600。主ボタンは白地 `#1a1a1a`、副ボタンは `rgba(0,0,0,.3)` 地＋`rgba(255,255,255,.7)` 枠 |  | `style.css` の `.mj-video-btn`・`.mj-video-btn-primary`・`.mj-video-btn:hover`・`.mj-video-btn-primary:hover`・`.mj-video-btn:focus-visible` |
 | 最強戦の見た目 | Material Design 3 寄り。影 elev-1/2/3、角丸 12px／8px、8px グリッド。本文 `#212529`・リンク `#14459b` は共通のまま。**トップ（と写真カードを共有する卓のページ・live/）の値** |  | `style.css` の `.mj-saikyo`、`docs/notes/saikyo-page-design.md`（SK-09） |
 | 最強戦の新しい年度・対局のページ | 新サイトの基本の形の「面の中の表の行」。対局は1つの面（角丸 12px・影なし・枠なし・間隔 16px）、対局名の行は名前 16px 太字と、その下の2行目に日付 13px 灰色（年度ページは対局のページへのリンクで右に灰色の ›、44px 以上）、選手は高さ 56px の行（写真 40px の丸・名前 16px、行の区切り 1px）。対局のページは卓ごとに見出しの行（13px 灰色の太字、卓のページへ）と、順位（すべて灰色の数字）・右端に結果のピル（12px 太字。通過・優勝は金、敗退は灰色の地に灰色の字〈#549 の公開で入れる、SKD-20〉）。年度ページは順位の数字を出さず、右端に「A卓 1位」（13px 灰色）、優勝は金のピル（対局名の下の「通過」の見出しは無い）。色は「新サイトの色」の明るい配色・暗い配色の値（変数 `--mj-n-*` は「新サイトの色」の1か所の定義を読む。`body.mj-saikyo-n-page` は地と字の色だけを持つ）。選手の行は行全体が最強戦の個人成績へのリンクで右端に灰色の ›（2026-12-06 の問6）。共通ナビは白地の新しい形（「最強戦」に印）で、絞り込みの固定バーは無い。年度ページの題名は「麻雀最強戦2025 ▾」（28px 太字、▾ は紺）のボタンで、押すと houou/ の順位変動と同じ下からのシートで年度を選ぶ。対局のページの題名は対局名 28px 太字と2行目の日付 13px 灰色（年度の切り替えなし、面の中の対局名の行なし）。範囲は `saikyo/<年度>/index.html`・`saikyo/<年度>/<対局>.html`（未公開、#425・#549）で、卓のページは含まない（卓のページは濃色の例外のまま、パンくずだけ同じ部品でヒーローの上の左上） |  | `style.css` の「#425 の新しい年度・対局のページ…面の中の表の行」の節、#566（CHAT-1014-SKD-05） |
@@ -108,7 +108,7 @@
 | 格子の選ぶ部品 | 選ぶものが1行に入らないときは、横スクロールにせず格子で全部を並べる（ランキングの9部門は3段×3列）。形は選ぶ部品と同じ（溝の中で選んだ1つが白く浮く、押せる高さ 44px、字 15px） | houou/ のみ（ランキングの部門） | `style.css` の当てはめの節の `.mj-houou-chipnav`、2026-10-14 の DSN-10 |
 | 選ぶボタンを兼ねる題名 | 題名（28px 太字）そのものを「第43期前期 B1 ▾」の選ぶボタンにし、▾ だけ紺。ページ名はパンくずに任せ、h1 は読み上げにだけ残す。押すと下からシート | houou/ のみ（順位変動） | 同上の `.mj-houou-race .mj-houou-picker`、2026-10-14 の DSN-10 |
 | 他ページの h1 | 画面には出さず `visually-hidden`（#53 の意図的な判断） |  | `docs/notes/a11y-manual-check.md`「E. 横断確認」 |
-| 検索欄の消すボタン | 自前の「×」（`.mj-houou-clear`: 44×44px・地なし・字は `--mj-n-muted`、`aria-label="入力を消す"`）を欄の右端に置き、文字のある間だけ出す。押すと欄を空にして検索前の表示に戻し、欄へフォーカスを戻す。ブラウザが `type="search"` に付ける「×」は全端末で消す（iPhone の Safari では出ないため）。枠を入れ物が持つ欄（`.mj-houou-search`・`.mj-saikyo-n-search`）は枠の中に並べ（右の余白 4px）、枠を入力欄が持つ欄（帰り道など・対戦成績）は入力欄の右端に重ねる | houou/ ほかの選手ページ・pro/・log/・title/・live/・wayhome/・mtsuku/・study/・exam/・saikyo/vs/（books/ は除く。ブラウザの「×」のまま） | `style.css` の `.mj-houou-clear` と `::-webkit-search-cancel-button` の規則、#706 |
+| 検索欄の消すボタン | 自前の「×」（`.mj-houou-clear`: 44×44px・地なし・字は `--mj-n-muted`、`aria-label="入力を消す"`）を欄の右端に置き、文字のある間だけ出す。押すと欄を空にして検索前の表示に戻し、欄へフォーカスを戻す。ブラウザが `type="search"` に付ける「×」は全端末で消す（iPhone の Safari では出ないため）。枠を入れ物が持つ欄（`.mj-houou-search`・`.mj-saikyo-n-search`）は枠の中に並べ（右の余白 4px）、枠を入力欄が持つ欄（帰り道など・対戦成績）は入力欄の右端に重ねる | houou/ ほかの選手ページ・pro/・log/・title/・live/・wayhome/・mtsuku/・study/・exam/・saikyo/vs/ | `style.css` の `.mj-houou-clear` と `::-webkit-search-cancel-button` の規則、#706 |
 | `hidden` で消す要素 | Bootstrap Reboot の `[hidden]` は `display: none !important`。**出していない間も場所を空ける要素には `hidden` を使わず**、クラスか `aria-hidden`＋`visibility` で切り替える。やむを得ず `hidden` を使うときは `[hidden]` を付けたセレクタで `display` を書く（場所を空けるなら `!important` で上書きする） | 全ページ | `style.css` の `.mj-pager[hidden]`・`.mj-video-card[hidden]`（クラスの `display` に負けずに消す）、`:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]`（`display: grid !important` で場所を空ける）（2026-10-14 の振り返りの決定） |
 
 ## 5. 未決・食い違い

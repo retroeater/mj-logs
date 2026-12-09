@@ -122,7 +122,7 @@ GitHub MCP の道具は無い（2026-12-09 に別の2つのセッションで実
   2026-11-16 に許可するホストから外した〈平野さん。同じ日に get_environment で、環境「Claude-iPhone」の許可するホストに無いことを確かめた〉）
 - 平野さんの PC のローカルのセッション（Wayback を読むときなど）は、終わるときにバックグラウンドの実行を残さない（残るとアプリの更新で確認が出る）
 
-未追加: `openapi.rakuten.co.jp`（books は凍結中）。再生成は `jpml_titles` で確かめた（MD-15。旧表は #441 で廃止し、今は `regenerate.py` の対象に無い）。鍵の要るスクリプトはクラウドでは動かない（次節）。
+未追加: `openapi.rakuten.co.jp`（楽天の取得は Actions の週次の `all` で動く。`docs/notes/books-covers.md`）。再生成は `jpml_titles` で確かめた（MD-15。旧表は #441 で廃止し、今は `regenerate.py` の対象に無い）。鍵の要るスクリプトはクラウドでは動かない（次節）。
 
 ## 鍵
 

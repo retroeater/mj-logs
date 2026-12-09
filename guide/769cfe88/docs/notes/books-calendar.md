@@ -4,7 +4,7 @@
 道場部ゲスト（#390、`dojo-guest-calendar.md`）と同じ形。メニューの「カレンダー」を作り替える新しいページに、
 今の埋め込みの6つと並べて載せるため（2026-12-08 の決定）。
 
-**経緯:** 2026-09-22 に書籍ページ（books/）の開発凍結とともに止め、予定190件を全削除し（`docs/notes/books-freeze.md`）、
+**経緯:** 2026-09-22 に書籍ページ（books/。2026-12-09 に廃止）の開発凍結とともに止め、予定190件を全削除し（`docs/notes/books-freeze.md`）、
 ワークフローは 2026-10-14 に削除した（#564）。2026-12-08 に今の「書籍」シートに合わせて直し、run-daily のジョブとして戻した
 （#692、CHAT-1208-BKS-06）。凍結前は週1（月曜）で、説明欄は books/ の個別ページだった。
 
@@ -22,14 +22,14 @@
   `data/rakuten_books.json`（週次の `fetch_rakuten_books.py`）の URL を、書影とともに安全なときだけ使い（`shop_url()`）、
   取得日 `fetched_on` から `generate_pro_pages.RAKUTEN_KEEP_DAYS` 日を過ぎたら使わない（`generate_pro_pages.load_covers()`。
   そのときは説明欄を空にする更新になる）。楽天に無い本は説明欄を空にする
-- **同期のキー**は私的拡張プロパティ `ryoei=book` と `isbn13=<ISBN13>`（ハイフンを外した数字だけ、`generate_books_pages.isbn_digits()`）。
+- **同期のキー**は私的拡張プロパティ `ryoei=book` と `isbn13=<ISBN13>`（ハイフンを外した数字だけ、`lib/other_book.isbn_digits()`）。
   読むときも `privateExtendedProperty=ryoei=book` で絞るため、**手で足した予定には触らない**
 - ISBN13 をキーに 追加・更新・削除 する（冪等）。書名・発売日・説明欄が変われば更新、シートから消えれば削除
 - **1回の削除が30件を超えると書き込まずに止まる**（シートの読み取りの異常で大量に消さないため）。
   手動実行で `allow_many_deletes` を選ぶと続行する
 - 「書籍」シートは同期に要る4列（ISBN13・タイトル・発売日・表示）だけを照合して読む（`SYNC_HEADERS`。「登録名」など
   ほかの列の見出しが変わっても止まらない）。止まる条件: 2回読んで結果が変わる、載せる行（「表示」が N 以外）が0行、文字化け
-  （`generate_books_pages.BAD_CHARS_RE`）、ISBN13 の空・重複（`fetch_rakuten_books.check_isbns()`。13桁の数字でない行は警告して飛ばす）。
+  （`lib/other_book.BAD_CHARS_RE`）、ISBN13 の空・重複（`fetch_rakuten_books.check_isbns()`。13桁の数字でない行は警告して飛ばす）。
   行数の範囲は見ない（楽天の取得と同じ。大きく減ったときは削除の上限で止まる）
 - 認証はサービスアカウント（ADC、Secret `GCP_SA_KEY`。誕生日・道場部ゲストと共通）。シートは `SHEETS_READER_SA_KEY` で読む
 

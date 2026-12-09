@@ -1,23 +1,21 @@
-# 書籍の書影（楽天ブックス書籍検索API、#97）
+# 楽天ブックスの書影とリンク（楽天ブックス書籍検索API、#97）
 
-**2026-09-22 開発凍結。** 書籍ページ（`books/`）の構築を中断した。この文書は凍結時点の記録として残す。
-凍結の経緯・現状・楽天データの保存期限（3か月ルール）・再開手順は `docs/notes/books-freeze.md`。
-**本番の `books/` の HTML からは、2026-12-03 に書影・楽天ブックスへのリンク・クレジットを外してある**（books-freeze.md「本番・生成物」）。以下は外す前の仕組みの記録。
-
-`books/` の書影と楽天ブックスへのリンクは、楽天ウェブサービスの
-**楽天ブックス書籍検索API**（`BooksBook/Search/20170404`）から取る。
+pro/ の個別ページの書籍の面（#646、docs/notes/pro-pages.md「個別ページ」）と top/ の書籍の面の表紙・楽天ブックスへのリンクは、楽天ウェブサービスの
+**楽天ブックス書籍検索API**（`BooksBook/Search/20170404`）から取る。CD の面は下の「CD」。
+「mj_書籍」カレンダーの予定の説明欄のリンクも同じデータを使う（`docs/notes/books-calendar.md`）。
+もとは books/（書籍の一覧と個別ページ、2026-12-09 に廃止。`docs/notes/books-freeze.md`）のために作った。
 調べた経過は `https://github.com/retroeater/mj/blob/ea8b86a18fbe581b9000d7a6135a4717966d7b53/docs/logs/CHAT-0921-BK-08.md`（登録の手順と規約）と
 `https://github.com/retroeater/mj/blob/ea8b86a18fbe581b9000d7a6135a4717966d7b53/docs/logs/CHAT-0921-BK-09.md`（実測）。**作業ログは週次で消えるため、後で要るものはここに置く。**
 
 ## 仕組み
 
 - 取得は `scripts/fetch_rakuten_books.py` → `data/rakuten_books.json`
-- 生成は `scripts/generate_books_pages.py` がその JSON を読むだけ。**APIは生成側から叩かない**
+- 生成は `scripts/generate_pro_pages.py`・`scripts/generate_top_page.py` がその JSON を読むだけ（場所は `lib/other_book.BOOK_COVERS_PATH`）。**APIは生成側から叩かない**
   （API障害でHTML生成を落とさない。`fetch_youtube_meta.py` と同じ中間JSON方式）
 - `regenerate-page.yml` の「楽天の書影を取得」ステップが**週次の `all` と手動の `all` のときだけ**実行する。
   `continue-on-error: true` なので、失敗しても既存の JSON のまま生成を続け、最後のステップでジョブを失敗扱いにする
-- `data/rakuten_books.json` は**取得日時を持たない**。内容が変わったときだけ差分が出るようにして、
-  週次の再生成が毎回コミット（＝本番反映）を起こすのを防ぐ（`data/youtube_channels.json` と同じ）
+- `data/rakuten_books.json` は取得日 `fetched_on` を持つが、内容が変わったときと30日ごと（`STAMP_REFRESH_DAYS`）にだけ書き直す。
+  週次の再生成が毎回コミット（＝本番反映）を起こすのを防ぐ（2026-12-03）
 
 ## 呼び出しの条件
 
@@ -43,7 +41,7 @@
 出典は楽天の公式ヘルプと利用規約。詳細は `https://github.com/retroeater/mj/blob/ea8b86a18fbe581b9000d7a6135a4717966d7b53/docs/logs/CHAT-0921-BK-08.md`「手順2」。
 
 - **クレジット表記は必須。配布されたHTMLを改変してはならない。**
-  テキスト形式（`Supported by Rakuten Developers`）を一覧と個別ページの末尾に置く。
+  テキスト形式（`Supported by Rakuten Developers`、`lib/other_book.RAKUTEN_CREDIT_HTML`）を pro/ の書籍の面の下と top/ のリード文の末尾に置く。
   バナーを使うと外部ドメインが1つ増えるため使わない。
   `rel` や「（新しいタブで開く）」の予告は**改変にならないよう `<a>` の外に隣接して**書く
 - **書影を出すページには楽天ブックスの商品ページへのリンクを置く**
@@ -52,9 +50,7 @@
   `?_ex=` を書き換えれば原寸（例: 837×1200）まで取れるが、**取得した情報の改変に当たるおそれがあるため行わない**
 - **画像を自サイトへコピーしない**（R2 等、#25）。URLを参照するだけにする
 - **保存は3か月まで**（価格・在庫は24時間。ここでは価格も在庫も出さない）。
-  週次の再生成で画像URLを取り直すことで満たす
-- Amazon のリンクと並べてよい（公式ヘルプが併置を認めている）。
-  Amazon のリンクに**アソシエイトのストアIDは付けない**（楽天のアフィリエイトを作らずに他社で収入を得ると規約違反になる）
+  週次の再生成で画像URLを取り直すことで満たす（下の「楽天の期限」）
 
 ## 被覆率
 
@@ -64,29 +60,16 @@
   **123冊（64.7%）で書影が取れた**（`data/rakuten_books.json` の `requested: 190, found: 123`）。
   Kindleのみだった16冊も紙のISBN13が入り、特別扱いは無くなった
 - 取れない67冊は `hits=0`（楽天ブックスのカタログに無い。品切れ・絶版で削除。2015年より前の本が大半）
-- 書影が取れない本は、**書名を枠に出すプレースホルダ**（`.mj-book-cover-blank`）にする
+- 2026-12-08（CHAT-1208-BKS-06 の dry-run）: 「表示」が N でなく発売日が日まである108冊のうち、楽天のリンクを使えるのは70冊
 
-## ストアへのリンクのアイコン（2026-09-22）
+## 楽天の期限
 
-個別ページの「Amazon（紙の本）」「Amazon（Kindle）」「楽天ブックス」のリンクには、
-**ブランドのロゴを使わない**。図柄は中立のアイコンにし、**店の名前は文字で出す**（平野さんの決定）。
+**楽天の規約は「その他の情報」（価格・在庫以外）を3か月まで保存できる。** `data/rakuten_books.json`・`data/rakuten_cds.json` が対象。
 
-| 使うもの | 出典 | ライセンス |
-|---|---|---|
-| `book`（紙の本）/ `tablet`（Kindle）/ `shop`（楽天ブックス） | Bootstrap Icons 1.11.3 | **MIT**（Copyright (c) 2019-2024 The Bootstrap Authors） |
-
-- SVG は `scripts/generate_books_pages.py` の定数（`STORE_ICON_PAPER` / `STORE_ICON_KINDLE` /
-  `STORE_ICON_RAKUTEN`）に持たせて焼き込む。外部からは読み込まない
-- **ロゴを使えない理由**:
-  - **Amazon**: 「Amazon商標をAmazonサイト以外に掲載する場合、タグロゴを正しく使用している場合を除き、
-    **Amazonによる事前の商標レビューが必要**」（アソシエイト・セントラルの商標ガイドライン）。
-    ryoei.pro はアソシエイトではない（リンクにストアIDを付けていない）ため、レビュー無しで使える形が無い
-  - **楽天**: ブランドアセットの使用は**楽天グループの許諾**が要る。楽天ブックスのバナーは
-    楽天アフィリエイトの参加者向けで、楽天ウェブサービスが配るのは「Rakuten Web Service Center」の
-    クレジットバナー（ストアのロゴではない）
-  - **フリーのアイコン集に入っているブランドアイコンも同じ。** アイコン集の MIT ライセンスは
-    商標の許諾を与えない
-- 読み上げ・マウスオーバーは**文字**が担う（アイコンは `aria-hidden="true"`、リンクに `title` を付ける）
+- 2026-12-03 から週次の `all` で取り直す（pro/ の書籍の面のため。2026-12-03 の決定、CHAT-1203-PRP-49）
+- pro/・top/ の生成は取得日 `fetched_on` から `RAKUTEN_KEEP_DAYS`（89）日後を期限とし、期限の日からは表紙・商品ページへのリンク・クレジットを出さない（`generate_pro_pages.py` の `load_covers()`）。
+  取得日の無い前の JSON は `RAKUTEN_UNTIL`（2026-12-22。最後の手作業の取得 2026-09-22 の3か月後）
+- 取り直しが止まったまま期限を過ぎると、JSON を保存し続けることになる。止まったら期限の前に取り直すか消す
 
 ## CD（楽天ブックスCD検索API、CHAT-1209-PRP-129）
 
@@ -101,8 +84,6 @@ pro/ の個別ページの CD の面（docs/notes/pro-pages.md「個別ページ
 ## 外部ドメイン（CSP・#9）
 
 - 書影の画像: **`thumbnail.image.rakuten.co.jp`**（122冊すべて。ほかのホストは出ていない）
-- 著者の写真: **`pbs.twimg.com`**（SNS ブックの X画像URL〈「プロ」「連盟プロ以外」の選手、#514〉。#9 の実測表に既にある）
 - 商品ページのリンク先: `books.rakuten.co.jp`（画像ではないので `img-src` には要らない）
 - APIの `openapi.rakuten.co.jp` は生成時にしか呼ばないので `connect-src` には要らない
-- **2026-09-21 時点で `_headers` に CSP はまだ無い**（#9 は未着手）。
-  CSP を入れるときに `img-src` へ `thumbnail.image.rakuten.co.jp` を足すこと
+- `_headers` の CSP の `img-src` は `https:` を許すので、足すものは無い

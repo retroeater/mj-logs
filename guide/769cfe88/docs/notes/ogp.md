@@ -9,12 +9,12 @@ OGP 画像・og:title を作る／変えるときに読む。#339（「帰り道
   （本文は `docs/notes/static-generation.md`「メンテナンス用スクリプトの詳細」の `build_wayhome_ogp.py` の行と、
   `docs/notes/static-generation.md`「生成スクリプトの構成（lib/page.py）」）
 - 全ページ共通の画像（`PageMeta.og_image` の既定）は `img/ogp/site/index-white.png`（白地・黒字の「ryoei.pro」、余白を広くとる。告知動画の締めの画面のイメージ、#581）。
-  旧 `img/ogp.png`（白地、#78）は凍結中の books/ が指したまま残るので消さない
+  旧 `img/ogp.png`（白地、#78）は promo_video の締めの画面が使うので消さない
 - 現在の実例（文字ベースの画像は4種類と未公開の ouka/ の1枚、#581・#519）: 共通の `img/ogp/site/index-white.png`、`img/ogp/title/index-white.png`（title/ の全ページ、`docs/notes/title-pages.md`）、`img/ogp/houou/index-white.png`（houou/ の全ページと旧 `houou_*.html`、`docs/notes/houou-top.md`「共通」）、`img/ogp/saikyo/index-white.png`（最強戦のトップと、卓・カードの代わりの画像、`docs/notes/saikyo-page-design.md`）。ほかに帰り道の一覧の `img/ogp/wayhome/index-<最新話の公開日>.jpg`（`docs/notes/video-wayhome.md`）
 
 ## ページの種類ごとの og:image・og:type の規則
 
-2026-10-16 の決定（#581、docs/decisions/seo-bing.md の CHAT-1016-OGR-02・03）。凍結中の books/ と 404.html は対象外。
+2026-10-16 の決定（#581、docs/decisions/seo-bing.md の CHAT-1016-OGR-02・03）。404.html は対象外。
 
 | ページの種類 | og:image | og:type |
 |---|---|---|
