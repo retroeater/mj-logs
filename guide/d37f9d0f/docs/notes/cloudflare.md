@@ -567,19 +567,19 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
   個人成績 `players/`（`?name=` で選手を選ぶ。#638。選手個別ページ pro/〈#219〉と `?name=` からの 301 ができるまでの暫定）・
   `saikyo/vs/`（`?name=A,B` で選手の組を選ぶ）・`title/` の入口（旧 `jpml_titles.html?name=` が 301 で着き、選手の検索結果になる。
   #485 で受け取りをやめたら自分自身を戻す）・noindex のページ（`live/`・`study/` の一覧・各大会の `leagues/`。公開のときに決める）。
-  旧 `jpml_pros.html` はトップ階層で `?name=` の着地があったため付けなかった（2026-12-05 に退役し、Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#645・`docs/notes/pros-redirect-worker.md`）
+  トップ階層の旧ページ `jpml_pros.html` は `?name=` の着地があったため付けなかった（2026-12-05 に退役し、Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#645・`docs/notes/pros-redirect-worker.md`）
 - **基準では付ける側だが今は canonical を持たないページ:** トップ階層の `resource_dictionary.html`・`resource_efficiency.html`・`rh_results.html`・`rh_results_detail.html`（ページの JS〈`resource_dictionary.js`・`table.js`・`navbar.js`〉もページの中もクエリを読まない。2026-12-06 に確かめた、#560）
 - **付けているページ（2026-11-01 の生成の後で 2,763件: title/ 383・saikyo/ 889・houou/ 11・jwrc/ 11・wrcr/ 11・ouka/ 10・mtsuku/ 62・wayhome/ 44・exam/ 13・pro/ 1,099・noindex の books/ 190〈2026-12-09 に廃止〉・study/ 40）:** 表示の絞り込み・切り替えだけか、クエリを読まないページ。houou/・ouka/・jwrc/・wrcr/ のトップ・
   `ranking/<部門>/`（`?name=` は表の行の印、`?division=` はその部門のページへ移すだけ）・`race/`（`?term=`・`?league=`）、
   saikyo/ のトップ（`?q=` は個人成績へ移すだけ）・`ranking/`・`years/`・年度・対局・卓、title/ の大会・期（`?q=`・`?name=` の検索欄）、
-  wayhome/・mtsuku/（一覧の `?name=` は絞り込み）・exam/ の一覧と各話、pro/ のトップ（`?kana=`・`?place=` などは表示の絞り込み）と個別ページ（クエリを読まない。#641）。noindex の study/・books/ の個別ページにも付いている
+  wayhome/・mtsuku/（一覧の `?name=` は絞り込み）・exam/ の一覧と各話、pro/ のトップ（`?kana=`・`?place=` などは表示の絞り込み）と個別ページ（クエリを読まない。#641）、サイトのトップ `index.html`（`/`。クエリを読まないので自分自身。#101、2026-12-09 の公開から）。noindex の study/・books/ の個別ページにも付いている
 - 値は `lib/page.py` の `PageMeta.canonical`（既定 `None`）で渡し、og:url と同じ、html_handling の影響を受けない正規の URL
   （ディレクトリは末尾スラッシュ付き）にする。ページの種類ごとの受けるクエリと判定の表は #560 のコメント（2026-11-01）。`index.html` 付きの別名（`/houou/index.html` など）は 200 で、canonical のあるページはそれでまとまる
 
 `_headers` はセキュリティヘッダ5件に加えて、
 キャッシュ制御を持つ（#92）。
 `/*` には `Content-Security-Policy` もある（2026-10-19、#9。報告先は持たない）。外部は `script-src` の Web Analytics（`static.cloudflareinsights.com`）だけを許し、
-`img-src` は `'self' data: https:`（外の画像のホストは足さずに読める。楽天の `thumbnail.image.rakuten.co.jp`・note の `assets.st-note.com`〈pro/ の記事の行、CHAT-1209-PRP-137〉など）、`style-src-attr 'unsafe-inline'`（title/ の CSS 変数・glightbox）。typed.js のカーソルの CSS は index.css に置く（`<link data-typed-js-cursor-css>`）。
+`img-src` は `'self' data: https:`（外の画像のホストは足さずに読める。楽天の `thumbnail.image.rakuten.co.jp`・note の `assets.st-note.com`〈pro/ の記事の行、CHAT-1209-PRP-137〉など）、`style-src-attr 'unsafe-inline'`（title/ の CSS 変数）。
 iframe は `frame-src https://www.youtube-nocookie.com` だけを許す（r/ の空間の中で出演の動画を再生する埋め込み、2026-11-03 の決定、#657。それまでは `frame-src 'none'`）。
 ほかに外部を許すのは `connect-src` の `https://cloudflareinsights.com` だけで、手動のビーコンの送り先なので要る（無いと Web Analytics の計測が止まる。Web Analytics の FAQ。2026-10-19 の切り替えで止まり、2026-11-01 に足した、#304）。
 **外部のスクリプト・iframe・フォント・`fetch` の先・`<style>` 要素を足すときは、このヘッダの値も直す**（直さないと黙って読み込まれない。測り方と値の理由は #9）。

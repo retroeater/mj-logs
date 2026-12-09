@@ -298,14 +298,16 @@ Secret（ダッシュボードで登録。デプロイでは消えない）: `AN
 
 質問を送ったページの系統を記録（`questions.section`）と週次の書き出し（7列目「ページの系統」）に残す（答え方は変えない）。title/・live/ の文脈を足す前に、どのページから聞かれたかを測るため。名前だけで、URL・選手名は書かない（質問欄の注意書き「ご質問の内容はサービス改善のため利用させていただく場合があります」の範囲とみて文面は変えない。2026-12-09 の決定）。`context` は記録しない（`section` だけ）。
 
-画面が送る値（送るのは TOP の系列で `assets/nav.js`・`assets/top_ask.js` を直す。2026-12-09 の時点では画面はまだ送らない）:
+画面が送る値（`assets/nav.js` の `askSection()` がパスから決めて欄の `data-section` に書き、`assets/top_ask.js` の `askBody()` が値のあるときだけ要求に足す。送らないページでは項目ごと送らない。2026-12-09、CHAT-1209-TOP-56。検査は `scripts/tests/test_top_page.py`）:
 
 | ページ | `section` |
 |---|---|
-| トップ（`/`） | `top` |
+| トップ（`/`。同じページを返す `/index.html` も） | `top` |
 | 最上位のフォルダの下のページ（`/houou/`・`/ouka/`・`/jwrc/`・`/wrcr/`・`/saikyo/`・`/log/`・`/title/`・`/live/`・`/pro/`・`/calendar/`・`/exam/`・`/mtsuku/`・`/r/`・`/study/`・`/wayhome/`） | フォルダの名前（`houou` など） |
 | 辞書（最上位の `/resource_dictionary.html`。`dic/` のフォルダは JSON だけ） | `dic` |
 | フォルダを持たないほかの最上位のページ（`/resource_efficiency.html`〈牌効率〉・`/rh_results.html`〈良栄の成績〉・`/rh_results_detail.html`〈成績詳細〉・404） | 送らない（記録は NULL） |
+
+404 はどの URL でも返るので、パスより先に `<body>` の `mj-404` で見分けて送らない。最上位のフォルダは `askSection()` の一覧（`ASK_SECTION_DIRS`）にあるものだけで、`index.html` のある最上位のフォルダと一致することを検査が確かめる。
 
 Worker は `SECTIONS`（`ask.mjs`）の名前だけを書き、一覧に無い値・省略は NULL で 200 のまま答える（画面の変更と Worker の入る順を問わない）。
 
