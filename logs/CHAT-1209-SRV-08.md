@@ -85,16 +85,49 @@ CHAT-1209-SRV-07（閉じる候補 19 件の調べ。判断待ち）の案に平
 - 起票: #736「選手の比較ページに、2人のリーグ推移の折れ線と最高リーグを足す」 https://github.com/retroeater/mj/issues/736 （ラベル: 状況: 保留・分野: UI/UX・対象: pro。#276 と同じ分野・対象）
 - 閉じる 14 件: SRV-07 のコメントの文面の案に、先頭の1行（決定の出どころ）と、#250・#236 にはチャット側の Chrome での確かめ、#250 には `簡略化:` の残る点、#248・#247 には #734 の段への行き先、#276 には #736、#270 には #528 を足した。コメント → 「状況:」のラベルを外す（該当なし）→ PATCH で閉じる、の順。閉じる直前に state を取り直した（どれも open）
 - 済（コメント・閉じる）: #528・#430・#601（コメント）、#527・#252・#250・#248・#247・#241・#253・#236・#646・#274・#588・#284・#276・#270（閉じた）
+- #251・#283・#734: 書き換える直前に `updated_at` を取り直し、手順1の取得時と同じことを確かめてから PATCH した。#251・#283 は題と本文を置き換え（本文の末尾に Chat-Ref と署名を入れた）、#734 は段の3行（5・6・8）に足しただけで並びは変えていない。子の登録は REST の `POST /issues/734/sub_issues`（`sub_issue_id` は issue の id）で通り、#734 の子は #262・#271・#415・#227・#220・#417・#529・#642・#251・#283 になった。3件には何を変えたかのコメントを残した
+- #654・#641 は読んでもいない（state の確かめだけ。コメントも足していない）
+
+| 番号 | 行ったこと | コメントの URL | 閉じたときの state_reason |
+|---|---|---|---|
+| #527 | コメント → 閉じた（「状況:」のラベルなし） | https://github.com/retroeater/mj/issues/527#issuecomment-7541203187 | completed |
+| #252 | コメント → 閉じた（同上） | https://github.com/retroeater/mj/issues/252#issuecomment-7541203972 | completed |
+| #250 | コメント（Chrome での確かめと、子の階層の `簡略化:` を残る点として）→ 閉じた（同上） | https://github.com/retroeater/mj/issues/250#issuecomment-7541204711 | completed |
+| #248 | コメント（`#searchBoxes` の片付けは #734 の段）→ 閉じた（同上） | https://github.com/retroeater/mj/issues/248#issuecomment-7541205546 | completed |
+| #247 | コメント（0件の文言のゆれは #734 の段）→ 閉じた（同上） | https://github.com/retroeater/mj/issues/247#issuecomment-7541206292 | completed |
+| #241 | コメント → 閉じた（同上） | https://github.com/retroeater/mj/issues/241#issuecomment-7541207051 | completed |
+| #253 | コメント → 閉じた（同上） | https://github.com/retroeater/mj/issues/253#issuecomment-7541207767 | completed |
+| #236 | コメント（Chrome での確かめ）→ 閉じた（同上） | https://github.com/retroeater/mj/issues/236#issuecomment-7541208530 | completed |
+| #646 | コメント → 閉じた（同上） | https://github.com/retroeater/mj/issues/646#issuecomment-7541209204 | completed |
+| #274 | コメント → 閉じた（同上） | https://github.com/retroeater/mj/issues/274#issuecomment-7541209860 | not_planned |
+| #588 | コメント → 閉じた（同上） | https://github.com/retroeater/mj/issues/588#issuecomment-7541210536 | not_planned |
+| #284 | コメント → 閉じた（同上） | https://github.com/retroeater/mj/issues/284#issuecomment-7541211214 | not_planned |
+| #276 | コメント（残りは #736 に切り出した）→ 閉じた（同上） | https://github.com/retroeater/mj/issues/276#issuecomment-7541211904 | completed |
+| #270 | コメント（残りは #528）→ 閉じた（同上） | https://github.com/retroeater/mj/issues/270#issuecomment-7541212593 | completed |
+| #251 | 題「長い一覧で先頭・検索へ戻る手段が要るかを決める（/pro/ のトップ）」と本文を書き直し、#734 の子に登録、コメント | https://github.com/retroeater/mj/issues/251#issuecomment-7541228482 | （open のまま） |
+| #283 | 題「title・og:title の段の規則と h1 との対応を決めてそろえる」と本文を書き直し、#734 の子に登録、コメント | https://github.com/retroeater/mj/issues/283#issuecomment-7541228658 | （open のまま） |
+| #430 | コメント（月の利用上限 $2 は今は $5、残す）。本文は変えていない | https://github.com/retroeater/mj/issues/430#issuecomment-7541202619 | （open のまま） |
+| #528 | コメント（#270 の残りはここで扱う）。本文は変えていない | https://github.com/retroeater/mj/issues/528#issuecomment-7541202368 | （open のまま） |
+| #601 | 1行コメント（`ANTHROPIC_API_KEY` を対象に含めるかは次の棚卸しで決める）。本文・状態は変えていない | https://github.com/retroeater/mj/issues/601#issuecomment-7541202894 | （open のまま） |
+| #734 | 本文の段 5・6・8 に足した、#251・#283 を子に登録、コメント | https://github.com/retroeater/mj/issues/734#issuecomment-7541228841 | （open のまま） |
+| #654 | 触っていない（AIC に回した） | なし | （open のまま） |
+| #641 | 触っていない（PRP に回した） | なし | （open のまま） |
+
+- 起票した issue: #736「選手の比較ページに、2人のリーグ推移の折れ線と最高リーグを足す」 https://github.com/retroeater/mj/issues/736
+- 操作の後に REST で全件の state・state_reason・「状況:」のラベルを取り直し、上の表と一致することを確かめた（#736 だけ「状況: 保留」）
+- docs/decisions/site-review.md に `## 2026-12-09（CHAT-1209-SRV-08）` の節を足した。`docs/review-followup-instructions.md` は変えていない
+- コード・生成物・ガイド文書は変えていないので、サブエージェントのレビュー（コード・生成物・ワークフロー・配信設定を変えた指示が対象）は行っていない
+- マージ: 手元で `python3 -m unittest discover -s scripts/tests` が通る（2899 件 OK。差は docs/decisions・docs/logs だけで check-assets は走らない）ことを確かめ、再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真、差が docs/decisions/site-review.md と docs/logs の2ファイルだけであることを確かめて `git push origin work/1209-srv:cloudflare`（bec3ff7efc..7d2acdaff5）
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1209-srv
-- ログ: https://github.com/retroeater/mj/blob/work/1209-srv/docs/logs/CHAT-1209-SRV-08.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-SRV-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
-- 確認用URL: なし
-- マージ: 未
-- issue: なし
+- 確認用URL: なし（issue の操作と docs のみ）
+- マージ: 済（7d2acdaff5、work/1209-srv → cloudflare の早送り。docs/decisions と docs/logs のみ）
+- issue: 閉じた 14 件（completed: #527・#252・#250・#248・#247・#241・#253・#236・#646・#276・#270。not planned: #274・#588・#284）、書き直して #734 の子にした #251・#283、起票 #736、コメント #430・#528・#601・#734、本文を直した #734
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -102,12 +135,12 @@ CHAT-1209-SRV-07（閉じる候補 19 件の調べ。判断待ち）の案に平
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bec3ff7e）: https://github.com/retroeater/mj-logs/tree/main/guide/bec3ff7e
+ガイド文書（この版を写した時点の最新、mj 963633b8）: https://github.com/retroeater/mj-logs/tree/main/guide/963633b8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec3ff7e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/963633b8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/963633b8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/963633b8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/963633b8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/963633b8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/963633b8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
