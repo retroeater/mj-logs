@@ -89,6 +89,32 @@ origin/cloudflare（0039877faf、48コミット）を merge。衝突は2つで�
 - mj_書籍の同期の dry-run（run 48217616473、ジョブ 148009387975、success、apply=false）: 「書籍」110冊（「表示」が N の行 2）/ 発売日が日まである本 108冊（楽天のリンクあり 71冊）、予定 108件を読んだ → 追加 0件 / 更新 1件 / 削除 0件 / 警告 0件。更新は「2019-12-25 岡田紗佳写真集 secret trip 【シークレットトリップ】 / 楽天のリンクあり」の1件だけ（指示の前提で当たらないとされた同じ書名の1件）。止まる条件には当たらない
 - 差分のレビュー: この指示では新しい変更を加えていない（取り込みと docs の衝突の解消だけ）。BKS-08 の差分は2回のレビューを済ませてあるので、改めてのレビューはしていない
 
+### 2回目の取り込み（1fd89c1370・722b007fc6）
+
+ログを push した後の再 fetch で、origin/cloudflare が進んでいた（TOP-38 などのマージで、サイトのトップを生成物の `index.html` に切り替え、`top/index.html` は消えた）。merge し、衝突は2つで、どちらも両立する衝突なので両方を残して解いた。
+
+1. `scripts/regenerate.py` の `SHARED_GENERATORS`（隣り合う行）: こちらは `pro_pages` の依存から `books_pages` とそのコメントを消し、cloudflare 側は次の行の top のコメントを「新トップ top/」から「index.html」に直していた。`pro_pages` の行はこちら、コメントは cloudflare 側を採った。解いた後:
+
+   > "pro_pages": ("houou_pages", "live_pages", "saikyo_pages"),
+   > # サイトのトップ(index.html)は pro/ の予定の行・面の部品を使い、番組は3番組の生成と同じ元を、今日は何の日？は title/ の生成物を読む(#101)
+
+2. `docs/handover.md` の「最終更新」（追記どうし）: 両方の行を残した。「最終更新」は3行以内（`.claude/rules/guide-docs.md`）なので、いちばん古い行（「5章の表の issue の状態を確かめ、済んだことの記述を外した」）を外した。解いた後:
+
+   > - **サイトのトップを新トップ（生成物の `index.html`）に切り替えた（#101）。ページ構成・新サイトの第一弾の行を直した**
+   > - **2章・4章・6章の books/ の記述を廃止（2026-12-09）に合わせた**
+   > - **4章・6章の閉じた issue（#13・#82・#219・#530・#591・#599・#611）と済んだこと（pro/ の公開・P1）の経緯を外した**
+
+- 取り込みで books/ の参照は増えていない（同じ `git grep` が63行のまま。中身が変わった2行〈static-generation.md:255・top-page.md のデータの行〉は、取り込んだ側が同じ行の別の箇所を直したもので、books/ の語の部分は同じ）。`books_pages`・`generate_books_pages` は scripts・.github に0件
+- テスト: 2861件 OK
+- その後、cloudflare で「ページの再生成」（run 48217572253、03:07Z に success）が動いたので終わりを待ち、生成物のコミット（b7353281d0）を取り込んだ（722b007fc6、衝突なし）
+
+### 確かめのやり直し（722b007fc6）
+
+- 前提との差（止まらずに進めた）: 指示の「top/ の書籍の面」は、取り込みで生成物の `index.html`（サイトのトップ、生成は同じ `generate_top_page.py`）に移っている。同じ面を `index.html` で確かめた
+- 全ページの dry-run 比較（run 48218486728、ジョブ 148012300345、success）: 注釈 `compare: 差分なし`（compare_ref: origin/cloudflare）。ほかは前からある警告1件。楽天の取得は「書籍」書影あり 71冊 / 無し 37冊、「CD」4枚を照会してジャケットあり 3枚 / 無し 1枚（どちらも書き出しまで通り、dry_run なのでコミットなし）。pro/ は書籍 110行・書籍の面 35名・CD 4行 2名・記事 25行 23名・1098枚。`index.html は変わりません`・`top/birthdays.json は変わりません`
+- mj_書籍の同期の dry-run（run 48219708184、ジョブ 148016454833、success、apply=false）: 追加 0件 / 更新 1件 / 削除 0件 / 警告 0件。更新は「2019-12-25 岡田紗佳写真集 secret trip」の同じ1件だけ。起動の直前に別のセッションの「ページの再生成」（work/1209-aic-reach、run 48219671831）が始まっていた。どちらもシートを読むだけで書かない（同期はカレンダーに書くが apply=false で書かない）ので、並行のまま進めた
+- テスト: 2861件 OK
+
 ## 報告
 
 - 状態: 対応中
@@ -105,12 +131,12 @@ origin/cloudflare（0039877faf、48コミット）を merge。衝突は2つで�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cabce913）: https://github.com/retroeater/mj-logs/tree/main/guide/cabce913
+ガイド文書（この版を写した時点の最新、mj 79a03355）: https://github.com/retroeater/mj-logs/tree/main/guide/79a03355
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/79a03355.md

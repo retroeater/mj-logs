@@ -124,9 +124,7 @@ TOP 系列（#101）で、共通ナビの帯の中身と ≡ のメニューを�
 - 確認用URL: https://ryoei.pro/r/（noindex・メニュー未掲載）
 - マージ: 済み（`c0bd428191..241847327e`）
 - issue: #657（着手中・マージのコメント。閉じない）・#656・#101（1行のコメント）
-- 判断が必要なこと:
-  - style.css の「新しいナビ」の節のコメント（「持たないページ(r/・番組の絵が画面いっぱいのページ)」）と `scripts/tests/test_top_page.py` の `test_band_content_follows_the_page_column` のコメントが「r/ は列の幅を持たない」のまま。この指示の範囲（world.css と docs）の外なので直していない。TOP 系列で直すか（#101 にコメントした）
-  - 作り方を前提の案（`:root:has(.ryoei)`）から条件の無い `:root` に変えた（world.css は r/ だけが読むため。`:has` を待たずに帯が最初から列の位置に出る。レビューの指摘）
+- 判断が必要なこと: なし（回答: TOP 側の古いコメントは #101 で TOP 系列が直す。作り方〈条件の無い `:root`〉はそのままでよい。2026-12-06、チャット側）
 - 未確認の項目: なし（iPhone・実機の見え方は平野さんの確かめ）
 - エラー: なし
 
@@ -134,12 +132,12 @@ TOP 系列（#101）で、共通ナビの帯の中身と ≡ のメニューを�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4f0622af）: https://github.com/retroeater/mj-logs/tree/main/guide/4f0622af
+ガイド文書（この版を写した時点の最新、mj 79a03355）: https://github.com/retroeater/mj-logs/tree/main/guide/79a03355
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f0622af/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c0bd4281.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/79a03355/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/79a03355.md
