@@ -28,6 +28,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 | 転送元 | 転送先 | 仕組み | 入れた日 | issue | 最後の棚卸し |
 |---|---|---|---|---|---|
 | `/resource_books.html` | `https://booklog.jp/users/retroeater` | `_redirects` 301 | 2026-09-07 | GitHub Pages からの移行。2026-11-27 にメニューから外し「別名」から移した・#692・#568 | 未（初回 2027-01 上旬） |
+| `/resource_calendar.html` | `/calendar/` | `_redirects` 301（2026-12-09 に転送先を Google カレンダーの埋め込み〈月表示〉から替えた。月表示へのリンクは `/calendar/` のページの側に持つ） | 2026-09-07 | GitHub Pages からの移行。2026-12-09 にメニューの href を `/calendar/` に替え「別名」から移した・#728・#568 | 未（初回 2027-01 上旬） |
 | `/saikyo_results.html` | `/saikyo/` | `_redirects` 301 | 2026-09-21 | #350・#434（#568 に統合） | 未（初回 2027-01 上旬） |
 | `/jpml_titles.html` | `/title/` | `_redirects` 301 | 2026-09-30 | #441・#485 | 未（初回 2027-01 上旬） |
 | `/video_wayhome.html` | `/wayhome/` | `_redirects` 301 | 2026-10-13 | #559 | 未（初回 2027-01 上旬） |
@@ -70,17 +71,17 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 | `/saikyo/2025.html` | `/saikyo/2025/` | `_redirects` 301 | 2026-10-16（#549 の公開） | #549 | 未（初回 2027-01 上旬） |
 | `/saikyo/2026.html` | `/saikyo/2026/` | `_redirects` 301 | 2026-10-16（#549 の公開） | #549 | 未（初回 2027-01 上旬） |
 | `/jpml_pros.html` | `/pro/<slug>/`（`?name=` が在籍者の名前か「別名」の旧名）、ほかは `/pro/` | Worker `mj-pros-redirect`（ルート `ryoei.pro/jpml_pros.html*`、`workers/pros-redirect/`。クエリの違いはパスで1つに数える。`_redirects` には無く、`test_redirects_inventory.py` が Worker のルートと照合する） | 2026-12-05（P1〈`docs/notes/pros-redirect-worker.md`〉の日。同じ日に本番の 301 を確かめた） | #641・#159 | 未（判定できる日 2027-03-05。Worker の 301 が集計に出るかは P1 の翌月の月次〈2027-01-01〉で確かめる） |
+| `/top/` | `/` | `_redirects` 301（未公開の間の新トップ。完全一致なので `/top/birthdays.json` には当たらない） | 2026-12-09（公開のマージの日。マージの日がずれたら、マージの指示でその日付に直す） | #101 | 未（初回 2027-01 上旬） |
+| `/top` | `/` | `_redirects` 301（同上。`/top/` を経ない1段の転送） | 2026-12-09（同上） | #101 | 未（初回 2027-01 上旬） |
 
 `/jpml_titles.html` の行を消すときは `assets/title.js` の `?name=` の受け取りも消す（#485 の「終えるときの作業」）。
 
 ## 別名（流入に関係なく残す）
 
 サイトのリンク（navbar など）が今も使っている転送。リンクを差し替えるまでは棚卸しの対象にしない。
-`/resource_calendar.html` をここに置くのはチャット側の案で、平野さんの決定ではない。2026-12-09 に navbar の href を `/calendar/` に替えたので（#728）、サイトのリンクはもう使っていない。棚卸しの対象へ移すかは決めていない。
 
 | 転送元 | 転送先 | 仕組み | 入れた日 | issue | 最後の棚卸し |
 |---|---|---|---|---|---|
-| `/resource_calendar.html` | `/calendar/` | `_redirects` 301（2026-12-09 に転送先を Google カレンダーの埋め込み〈月表示〉から替えた。月表示へのリンクは `/calendar/` のページの側に持つ） | 2026-09-07 | GitHub Pages からの移行・#728 | 対象外 |
 
 ## JS の移動（エッジで数えられない）
 

@@ -66,28 +66,52 @@ CHAT-1209-TOP-54（判断待ち）の続き。小さい直し (a) を取り消�
 
 ## 経過
 
+- 0章: ログの「指示」欄の末尾が指示文の最後の行と一致することを確かめた。`git log --all --grep CHAT-1209-TOP-55` は0件。冒頭の雛形の行は揃っている（作業ブランチの片付けの行もある）
+- 作業ブランチ: origin/work/1209-top（000718552f）がリモートにあり、ローカルと同じ。`origin/cloudflare` は祖先でなかったので、手順3で merge で取り込んだ
+- 手順1: CHAT-1209-TOP-54 の `## 報告` の状態の末尾に `/ 続き: CHAT-1209-TOP-55` を足した（9070bd1418）。#101 は Open、直近のコメントに他セッションの着手中は無い。着手中のコメントを書いた
+- 手順2（(a) の取り消し、982a315f31）
+  - `book_list()` の行ごとの `book_table()` に渡す warn を `lambda w: None` から `warn` に戻し、2回目の `book_table()` の `with` の2行を消した。検査 `test_unknown_name_warns_once_with_the_count` を消した
+  - (b) の注意のコメント（「redirect_stdout はプロセス全体の stdout を差し替えるので、stdout に書く warn を渡すと警告も消える」）は、今の形（行ごとの呼び出しに warn を渡し、その呼び出しが redirect_stdout の中にある）にそのまま合うので文を変えていない
+  - `origin/cloudflare` の `book_list()` との差は、注意のコメントの1行と前の行の句点だけ
+  - `book_list()` の返り値と警告: `origin/cloudflare` の `generate_top_page.py` と今のものに同じ行（ISBN の重複・欠けた行・隠す行・日付の無い行・当たらない登録名・表紙あり）を通し、返り値（3冊）・警告（6件）とも一致した
+  - `python3 -m unittest discover -s scripts/tests`: 2892件 OK
+  - レビュー（新しい文脈のサブエージェント、1回）: 対象 982a315f31。観点: book_list() が cloudflare と同じ動きか・(b)〜(f) が残っているか・注意のコメントが今の形に合うか・取り消しの取り残し・テスト。結果: 要修正なし。提案1件（注意のコメントに「load_books() は警告を捨てる warn を渡すので今は効かない」を足す案。足さなくても誤りではない）は入れていない（決定の「残りは入れない」の趣旨で、公開の後の指示に回す）
+- 手順3
+  - `origin/cloudflare` を merge で取り込んだ（19コミット。calendar/・pro/ の生成物、docs/notes/pro-pages.md・static-generation.md など）。衝突なし。公開の切り替えのファイル（`scripts/generate_top_page.py`・`scripts/regenerate.py`・`navbar.js`・`_redirects`・`index.html`・`scripts/tests/test_top_page.py`）は取り込みで変わっていない
+  - 取り込みの後のテスト: 2892件 OK
+  - 未マージの work/ ブランチの重なりの確かめ直し: work/1209-bks は前と同じ箇所（`_redirects` の `/books` の2行・`generate_top_page.py` の import と `rakuten_credit()`・`regenerate.py` の books の行など・テストの 402 行目）で、公開の切り替えの行と別。新しい work/1209-prp-bug と work/1209-prp-thumb は切り替えのファイルを変えていない
+  - `regenerate-page.yml` を work/1209-top・入力 `check`・`target_page: top_page` で手動実行した（run 48216516753、success）
+  - マージの日は 2026-12-09（JST）なので、日付の直しは無い
+  - push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1209-top:cloudflare` でマージした（ad968cbd12..927610e0e4）。cloudflare との差は TOP-54 の報告の範囲（公開の切り替え・小さい直しの (b)〜(f)・ログと決定）と、(a) の取り消しだけ
+- 手順4（公開後の確かめ）
+  - check-runs（927610e0e4）: Workers Builds: mj が success（これだけで本番反映とはしない）
+  - 本番（UA `mj-internal`、`?v=` 付き）: `https://ryoei.pro/` が 200。h1 は「ryoei.pro」、面の見出しはお気に入りの予定（JS が出すまで hidden）・道場部ゲスト・誕生日・書籍・番組・今日は何の日？。robots の meta は無く、応答ヘッダに `x-robots-tag` は無い。canonical は `https://ryoei.pro/`。`/index.html` も 200
+  - `/top`・`/top/` は `/` へ 301、`/top/birthdays.json` は 200、`/index.css`・`/index.js` は 404。本番の `navbar.js` のロゴは `href="/"`。本番の `llms.txt` のトップページの行は新しい文（「サイトの入口。…」）
+  - push 検知の再生成: run 48216683146（ページの再生成）は success。対象は `top_page` だけで、生成の結果は「変更なし」（コミットは無かった）。同じ push で「サイトマップの lastmod の同期」（run 48216683075）も success
+  - #101 に、公開した日・マージの SHA・残っているもの（後に回した3か所・切り替えのレビューの提案4件・「はじめての方へ」の入口と告知アニメーション）をコメントし、着手中を解除した。#101 は開いたまま
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1209-top
-- ログ: https://github.com/retroeater/mj/blob/work/1209-top/docs/logs/CHAT-1209-TOP-55.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top
-- 確認用URL: なし
-- マージ: 未
-- issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-TOP-55.md
+- 比較URL: なし（マージ済み）
+- 確認用URL: https://ryoei.pro/
+- マージ: 済（2026-12-09、work/1209-top → cloudflare 927610e0e4。本番で新しいトップを確かめた）
+- issue: #101（Open のまま。公開と残りをコメントし、着手中を解除した）
+- 判断が必要なこと: なし（公開の後に扱うものは #101 のコメントと CHAT-1209-TOP-54 の報告のとおり。(a) の取り消しのレビューの提案1件〈注意のコメントに「load_books() は警告を捨てるので今は効かない」を足す〉もそこに足す候補）
+- 未確認の項目: X・LINE のカード表示、平野さんの実機での見え方、Search Console の再送信（docs/new-page-checklist.md「公開後の確かめ」のうち Code ができないもの）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0039877f）: https://github.com/retroeater/mj-logs/tree/main/guide/0039877f
+ガイド文書（この版を写した時点の最新、mj fb0c1b92）: https://github.com/retroeater/mj-logs/tree/main/guide/fb0c1b92
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb0c1b92/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb0c1b92/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb0c1b92/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb0c1b92/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb0c1b92/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fb0c1b92/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md

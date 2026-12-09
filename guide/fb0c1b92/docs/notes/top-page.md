@@ -1,18 +1,19 @@
-# サイトのトップの新しい形 top/（#101）
+# サイトのトップ index.html（#101）
 
-サイトのトップ `index.html` を「サイトの入口」として作り直す（2026-11-03 の決定、`docs/decisions/top.md`）。
-未公開の間は `top/`（URL は `/top/`、noindex・メニュー未掲載）に生成し、`r/` の公開（#656）と pro/ の公開（#641）の後の切り替えの指示で出力先を `index.html` に変える。
+サイトのトップ `index.html` を「サイトの入口」として作り直した（2026-11-03 の決定、`docs/decisions/top.md`）。
+未公開の間は `top/`（URL は `/top/`、noindex）に生成し、2026-12-09 に `index.html` へ切り替えた（pro/ の公開〈#641〉の後、`r/` の公開〈#656〉より先。TOP-53・54）。
+今までの手書きのトップ（平野良栄の紹介。iPortfolio テンプレート由来）は無くした。紹介の移り先は `r/`（未公開、#655・#656）。
 
 ## 構成
 
 | 項目 | 所在 |
 |---|---|
-| 生成 | `scripts/generate_top_page.py`（ページ名 `top_page`。`regenerate.py` の `OUTPUT_OVERRIDES` で `top/`、`RUN_LAST` で pro/ の後。`SHARED_GENERATORS` に title/ の生成も入れ、title/ の生成が変わると作り直す） |
+| 生成 | `scripts/generate_top_page.py`（ページ名 `top_page`。`regenerate.py` の `OUTPUT_OVERRIDES` で `index.html` と `top/`、`RUN_LAST` で pro/ の後。`SHARED_GENERATORS` に title/ の生成も入れ、title/ の生成が変わると作り直す） |
 | JS | `assets/top.js`（日付で変わる行の出し分け〈誕生日・道場部ゲスト・今日は何の日？〉と誕生日・書籍・番組の「もっと見る」、X の画像が読めないときの頭の1字、お気に入りの予定） |
-| データ | 書くもの: `top/birthdays.json`（お気に入りの予定が読む在籍者の誕生日 `[[slug, 名前, "MM-DD", X の画像]]`。年は書かない。画像は誕生日の面と同じ `pro/search.json` の写真。生成が毎回書く。公開は 2026-11-04 の決定）。読むもの: `pro/search.json`・`pro/plans.json`（pro/ の生成物。PRP 系列の担当）、`workers/ask/data-profile.json`（pro/ の生成が書く在籍者のプロフィール。AIC 系列の Worker のファイルなので読むだけ。下の「道場部ゲスト」）、`title/search.json` と title/ の期ページ（決勝日）、「書籍」シート・`data/rakuten_books.json`（pro/ の書籍の面と同じ読み方）、名前の辞書（`lib/name_book.py`）、3番組の元（下の「番組」） |
+| データ | 書くもの: `top/birthdays.json`（お気に入りの予定が読む在籍者の誕生日 `[[slug, 名前, "MM-DD", X の画像]]`。年は書かない。画像は誕生日の面と同じ `pro/search.json` の写真。生成が毎回書く。公開は 2026-11-04 の決定。切り替えの後も `top/` に置く: URL を変えず、最上位に公開の項目を増やさない）。読むもの: `pro/search.json`・`pro/plans.json`（pro/ の生成物。PRP 系列の担当）、`workers/ask/data-profile.json`（pro/ の生成が書く在籍者のプロフィール。AIC 系列の Worker のファイルなので読むだけ。下の「道場部ゲスト」）、`title/search.json` と title/ の期ページ（決勝日）、「書籍」シート・`data/rakuten_books.json`（pro/ の書籍の面と同じ読み方）、名前の辞書（`lib/name_book.py`）、3番組の元（下の「番組」） |
 | CSS | `assets/top.css`（誕生日の顔の並びと日付・番組と今日は何の日？の行の折り返し・お気に入りの予定の今日の行と名前のチップ）。ほかは houou/・pro/ の部品（`.mj-houou-card`・`.mj-pro-plans`・`.mj-pro-heading`・書籍の `.mj-pro-book`）と、`style.css` の「質問欄の部品」の「もっと見る」の形（`.mj-houou-ask-more`）、選手の部品の行の 40px の丸（`.mj-saikyo-n-avatar`、顔写真はすべてこれ。2026-12-08 の決定）をそのまま使う |
-| 配信 | `_redirects` の `/top` → `/top/`（301）・`/top/` → `/top/index.html`（200）、`check-assets.yml` の `allowed()` の `top` |
-| ナビ | `navbar.js` の白地のナビの対象に `/top/`（`newNavCurrent = 'トップ'`。どの項目にも当たらないので印は付かない。本文が `.mj-race` の列なので `<body>` に `mj-nav-race` が付き、PC 幅で帯の中身が列の端にそろう、TOP-30）。新しい形のページの共通ナビ（細い帯・≡ のメニュー・AI 検索のアイコンで帯の下に開く質問欄）は docs/notes/design.md「共通ナビ（新しい形）」 |
+| 配信 | `_redirects` 先頭の `/  /index.html  200`（消さない）。未公開の間の `/top`・`/top/` は `/` へ 301（完全一致なので `top/birthdays.json` には当たらない。docs/notes/redirects.md）。`check-assets.yml` の `allowed()` の `top`（`top/birthdays.json`）。サイトマップは `sitemap-pages.xml` の `https://ryoei.pro/`（lastmod は `update_sitemap_lastmod.py --from-git` が出す）。canonical と og:url は `https://ryoei.pro/` |
+| ナビ | `navbar.js` の白地のナビの対象に `/`・`/index.html`（`newNavCurrent = 'トップ'`。どの項目にも当たらないので印は付かない。本文が `.mj-race` の列なので `<body>` に `mj-nav-race` が付き、PC 幅で帯の中身が列の端にそろう、TOP-30）。新しい形のページの共通ナビ（細い帯・≡ のメニュー・AI 検索のアイコンで帯の下に開く質問欄）は docs/notes/design.md「共通ナビ（新しい形）」 |
 | 毎朝 | `update-live-channel.yml` の `regenerate` ジョブの `target_page` に `top_page`（pro/ の後） |
 | 検査 | `scripts/tests/test_top_page.py` |
 
@@ -30,7 +31,7 @@
 「各セクション」の導線の面は 2026-11-03 に消した（ナビゲーションは上の共通ナビに任せる、TOP-07）。「開催中・直近の大会」の面と一行の説明「日本プロ麻雀連盟の選手・大会・放送対局のデータ」も 2026-11-03 にやめた（TOP-11）。
 作らない面（2026-12-08 の決定で見送り・保留）: 今日の放送対局・進行中の期の現況・今日の選手（ランダム）・新入会のプロ・最強戦・ログ・連盟ニュース・タイトル保持者の一覧。右上の「はじめての方へ」の入口と「初めての方へ」のページは60秒のアニメーションを作ってから決め直す。
 
-題は「日本プロ麻雀連盟の選手と大会のデータ | ryoei.pro」、h1 は「ryoei.pro」、JSON-LD は `WebSite`（今の index.html と同じ）。
+題は「日本プロ麻雀連盟の選手と大会のデータ | ryoei.pro」、h1 は「ryoei.pro」、JSON-LD は `WebSite`（手書きのトップと同じ）。
 
 ## お気に入りの予定（2026-11-04 の決定）
 
@@ -115,8 +116,8 @@ TOP-07〜09 の上部の入力欄（`ASK_TEMPLATE` の型・`#top_ask_contests`�
 
 - 書籍・番組・誕生日・お気に入りの予定で同じ形のボタン（AI 検索の答えの選手のカードの「ほか N件」と同じ `.mj-houou-ask-more`）。データは焼いてあり、押すとその場で行を開く。開いた件数を `#top_status`（`aria-live`）で読み上げる。全部出したらボタンを消し、開いた最初の行（書籍は行の中のリンク）へフォーカスを移す
 
-## 未公開の段の扱い
+## 切り替え（2026-12-09、TOP-53・54）
 
-- 切り替えの指示でやること: `OUTPUT_DIR`・`ASSET_PREFIX`・`PAGE_URL` を `index.html` 向けにし、`NOINDEX_TAG` を外す。`OUTPUT_OVERRIDES` を `index.html` に、`_redirects` の `/top` の2行・`check-assets.yml` の `top`・`navbar.js` の `/top/` の分岐を消す（`/` は白地のナビの対象に）。`_redirects` 先頭の `/  /index.html  200` は消さない
-- 切り替えの後に直す記述: docs/handover.md「新サイトの第一弾は index.html（#101）」、docs/new-site-design.md「最初に作るのは index.html」、docs/notes/static-generation.md の `index.html` の行、`scripts/lib/page.py` の「index.html以外はbootstrap.min.cssを読む」のコメント、`scripts/tests/test_breadcrumb_json_ld.py` の `test_top_has_website`（新トップも `WebSite` を出す）
-- 片付け（切り替えの後の指示）: `index.css`・`index.js`・`assets/vendor` のテンプレート用ライブラリ
+- 生成の出力先を `index.html` に、`ASSET_PREFIX` を `""`、`PAGE_URL` を `https://ryoei.pro/` にし、noindex を外し、自分自身の canonical を付けた。`top/index.html` は消した。共通ナビのロゴ「R」の行き先は `/index.html` から `/` に替えた
+- 手書きのトップだけが読んでいた `index.css`・`index.js`・`img/hero-bg.webp`・`assets/vendor` のテンプレート用ライブラリ（aos・glightbox・isotope-layout・purecounter・typed.js・waypoints）を消した。`img/profile-img.webp` などは r/ が読むので残した
+- 直さなかった記述: `scripts/lib/page.py` の SKIP_LINK のコメント「index.html以外はbootstrap.min.cssを読む」（今は全ページが読む。共通ライブラリの変更は全ページの再生成を起こすので、ほかの直しのときに一緒に直す）
