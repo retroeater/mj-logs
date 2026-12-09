@@ -101,8 +101,7 @@ TOP-36（AI 検索の答えの選手のカードの写真の丸を、行の 40px
 - 確認用URL: https://ryoei.pro/houou/（AI 検索で選手の答えを出すと、カードの写真の丸が 40px）
 - マージ: 済（a663bf39a。条件 (1)〜(3) は最初の取り込みの後に満たし、取り込み直しは1回〈docs のみなので (3) は省いた〉）
 - issue: #101
-- 判断が必要なこと:
-  - docs/notes/design.md の「選手の部品」の行の「TOP の直しまでは 32px」「AI 検索のカードは TOP の直しで足す」の括弧書きが古くなった（AIC 系列で消す想定）
+- 判断が必要なこと: なし（回答: docs/notes/design.md の「選手の部品」の行の古い括弧書きは、AIC 系列が消した〈847e8d8fc2、CHAT-1206-AIC-72〉。2026-12-09 に CHAT-1209-TOP-61 で確かめた）
 - 未確認の項目:
   - 実機のブラウザでの見え方（本番の `assets/top_ask.js` の中身まで。AI 検索には問い合わせていない）
 - エラー: なし
@@ -110,12 +109,12 @@ TOP-36（AI 検索の答えの選手のカードの写真の丸を、行の 40px
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3b3b33d8）: https://github.com/retroeater/mj-logs/tree/main/guide/3b3b33d8
+ガイド文書（この版を写した時点の最新、mj ee03f378）: https://github.com/retroeater/mj-logs/tree/main/guide/ee03f378
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3b3b33d8/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f9afa044.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md

@@ -58,16 +58,54 @@ CHAT-1209-TOP-60 の規則1項と記録を cloudflare に入れる。あわせ�
 
 ## 経過
 
+- 着手前の確かめ:
+  - 指示欄の末尾は指示文の最後の行と一致した
+  - 同じ Chat-Ref のコミットは無かった
+  - work/1209-top-4 の先頭は CHAT-1209-TOP-60 の最後の push（f61e28b164）と同じ。work/1205-top の先頭は 5bc45ebef7 のまま（`git ls-remote`）
+  - #101 は Open で、TOP-60 より後に他のセッションの着手中のコメントは無かった（着手中のコメントを書いた）
+  - TOP-60 のログの状態の末尾に「/ 続き: CHAT-1209-TOP-61」を足した
+- 手順2（work/1205-top の取り下げ）: 止まる条件に当たったので、取り下げていない
+  - work/1205-top の docs/logs の9ファイル（CHAT-1205-TOP-28・29・CHAT-1206-TOP-38 のログと、TOP-28 の写真6枚）は、すべて cloudflare にすでにある（CHAT-1209-TOP-55 で写した）。8ファイルは同じ中身
+  - CHAT-1206-TOP-38.md だけは cloudflare の版が新しい（状態に「/ 続き: CHAT-1209-TOP-53」がある）。写すものは無い
+  - 成果物の33ファイルを、work/1205-top がマージの基点から変えた中身ごとに cloudflare と比べた（`git diff <merge-base> origin/work/1205-top`）
+    - `index.html`・`index.js`・`index.css`・`top/index.html`・`img/hero-bg.webp`・`assets/vendor/` の6種: CHAT-1209-TOP-54 で消すか作り直した
+    - `scripts/generate_top_page.py`・`scripts/regenerate.py`・`navbar.js`・`_redirects`・`llms.txt`・`.github/workflows/check-assets.yml`: CHAT-1209-TOP-54 で同じ趣旨の変更が日付を 2026-12-09 にして入っている
+    - `data/rakuten_books.json`: cloudflare の方が新しい
+    - docs の11ファイル（`docs/notes/redirects.md`・`saikyo-page-design.md`・`a11y-manual-check.md`・`site-findings.md`・`docs/new-site-design.md` ほか）: CHAT-1209-TOP-54 で同じ趣旨の変更が日付を 2026-12-09 にして入っている
+  - **置き換えられていない変更が1つだけあった**: `scripts/tests/test_top_page.py` の `test_video_pages_get_the_band` の入力のパスの一覧の1行
+    - work/1205-top のコミット 9156f4f78c が、退役した `/jpml_pros.html` を `/pro/` に替えた
+    - cloudflare は `/jpml_pros.html` のまま（1088行）
+    - どちらも「番組」の帯に当たらない側の例で、テストの結果は変わらない
+    - 同じコミットのほかの検査（`test_band_content_follows_the_page_column` など）は cloudflare にある
+  - 止まる条件「work/1205-top に、cloudflare に入っていない・置き換えられていない成果物が見つかった」に当たる。取り下げの決定は書いていない。CLAUDE.md「ブランチ運用」（承認済みでも、止まる条件に当たったらマージせずに報告する）により、TOP-60 の成果物のマージもしていない
+  - 参考: CHAT-1205-TOP-28・29・CHAT-1206-TOP-38 は、続きの鎖（28 → 29 → 38 → CHAT-1209-TOP-53 → 54 → 55〈完了〉）で、今の状態のままでも「作業ログの寿命」の条件4で片付く。状態を「取り下げ」に変える必要は無い見込み（下の dry-run）
+- 手順3（完了のログ4本。作業ブランチで直した、9ab の前のコミット）:
+
+  | Chat-Ref | 判断が必要なこと（前） | 済んでいるか（確かめたもの） | 直した後 |
+  |---|---|---|---|
+  | CHAT-1205-TOP-31 | work/1204-prp-nenpyo が origin/cloudflare と衝突している。PRP 系列で取り込みが要る | 済んでいない。work/1204-prp-nenpyo（41335c0d4d）は今も未マージで、`git merge-tree` で cloudflare と衝突する | 直していない |
+  | CHAT-1206-TOP-37 | design.md の「選手の部品」の行の古い括弧書き（AIC 系列で消す想定） | 済み。AIC 系列が消した（847e8d8fc2、CHAT-1206-AIC-72）。今の design.md に「TOP の直しまでは」は無い | なし（回答: …） |
+  | CHAT-1208-TOP-47 | (1) 今日も次回もいない日の扱い（回答済みと書いてあった） (2) 自己レビューの提案3件 | 済み。(1) は docs/decisions/top.md の CHAT-1208-TOP-48 の節。(2) は CHAT-1209-TOP-53 の決定で公開の指示に入れ、CHAT-1209-TOP-54 で入れた（同ログの (d)(e)(f)） | なし（回答: …） |
+  | CHAT-1209-TOP-57 | generate_pro_pages.py のコメントは直していない、PRP への連絡のお願い | 済み。直さないのは CHAT-1209-TOP-57 の決定のとおり。PRP への連絡はチャット側が渡した（指示文の前提） | なし（回答: …） |
+
+  `## 指示` 欄は変えていない（python で `## 報告` の最後の一致だけを書き換え、指示欄の一致を確かめた）
+- 手順4: `python3 scripts/cleanup_logs.py --dry-run --days 0`
+  - CHAT-1206-TOP-37・CHAT-1208-TOP-47・CHAT-1209-TOP-57 は「完了」で消える条件に当たった
+  - CHAT-1205-TOP-28・29・CHAT-1206-TOP-38 は「続き先が削除済み」で当たった（鎖の先が完了）
+  - CHAT-1205-TOP-31 は「判断が必要なこと」が「なし」でないので当たらない（直していないため）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち（止まる条件に当たった: work/1205-top に置き換えられていない変更が1行ある。取り下げと TOP-60 のマージはしていない。完了のログ3本の直しは作業ブランチに入れた）
 - ブランチ: work/1209-top-4
 - ログ: https://github.com/retroeater/mj/blob/work/1209-top-4/docs/logs/CHAT-1209-TOP-61.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top-4
 - 確認用URL: なし
-- マージ: 未
+- マージ: 未（止まる条件に当たったため。差は docs/notes/chat-routines.md・docs/decisions/top.md・operations.md と docs/logs だけ）
 - issue: #101
-- 判断が必要なこと: なし
+- 判断が必要なこと:
+  - work/1205-top の置き換えられていない変更: `scripts/tests/test_top_page.py` の `test_video_pages_get_the_band` の入力の1行（`/jpml_pros.html` → `/pro/`、コミット 9156f4f78c）。テストの結果は変わらない。捨てて取り下げを進めるか、cloudflare に入れてから取り下げるかの判断がほしい。ほかの成果物はすべて置き換え済み（経過の手順2）
+  - CHAT-1205-TOP-31 の「判断が必要なこと」（work/1204-prp-nenpyo が cloudflare と衝突。PRP 系列で取り込みが要る）は済んでいないので直していない
 - 未確認の項目: なし
 - エラー: なし
 

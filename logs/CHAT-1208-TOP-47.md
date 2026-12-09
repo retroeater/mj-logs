@@ -148,21 +148,19 @@ TOP-46 のプレビューへの平野さんの回答に合わせて道場部ゲ�
 - 確認用URL: https://ryoei.pro/top/
 - マージ: 済み（cloudflare 2dbd517e9f。条件 (1)〜(3) は満たした。取り込み直しは1回で、(3) は省いた。経過の表のとおり）
 - issue: #101（マージと本番の確かめをコメントし、着手中を解除。issue は開いたまま）
-- 判断が必要なこと:
-  - 回答済み（2026-12-08、平野さん: 面ごと隠す。今の形のまま）。今日も次回もいない日の扱い（指示文の前提「1行のまま」と今の形〈面を隠す〉の食い違い）
-  - 自己レビュー2回目の提案3件は入れていない（経過の表）。①`test_no_next` に一般形の検査を戻す、②検査の kind の上書きを消す、③ generate_top_page.py の警告の語「1日前〜8日後」を直す。どれも動きには関わらない
+- 判断が必要なこと: なし（回答: 今日も次回もいない日は面ごと隠す〈2026-12-08、docs/decisions/top.md の CHAT-1208-TOP-48〉。自己レビューの提案3件は CHAT-1209-TOP-53 の決定で公開の指示に入れ、CHAT-1209-TOP-54 で入れた。2026-12-09 に CHAT-1209-TOP-61 で確かめた）
 - 未確認の項目: ブラウザでの本番の見え方（配信された HTML と JS までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 59e92999）: https://github.com/retroeater/mj-logs/tree/main/guide/59e92999
+ガイド文書（この版を写した時点の最新、mj ee03f378）: https://github.com/retroeater/mj-logs/tree/main/guide/ee03f378
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ee03f378/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
