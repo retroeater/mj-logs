@@ -129,28 +129,66 @@ BKS-07 の表から変わった点: work/1208-prp-note で `generate_pro_pages.p
   - pro/: 「書籍」シート 110行（「表示」が N の行 2）、当たった選手 35名、書籍の面のある在籍者 35名・最大14冊。「CD」シート 1行、CD のある在籍者 1名。「記事」シート 25行、記事のある在籍者 23名。pro/ を書き出した（1098枚）
   - top/: 書籍 108冊（表紙あり 71冊）
 
+### 差分のレビュー（新しい文脈のサブエージェント、2回）
+
+1回目（3b2808c971・7703087cf4 が対象）:
+
+| 指摘 | 種類 | 対応 |
+|---|---|---|
+| test_search_clear の books/ のテストを消したのに、理由の文が残っていた | 要修正 | 直した（d3f608160c） |
+| design.md の `@media (max-width: 480px)` が「5か所」のまま（実物は4か所） | 要修正 | 直した |
+| live-page-design.md:141・cloud-sessions.md:125 に「凍結中」が残っていた | 要修正 | 直した |
+| books-freeze.md の #429 の書き方（「閉じた」→「閉じる」） | 提案 | 直した |
+| CLAUDE.md「ページを削除したら同じコミットでページの一覧を更新」に、削除（3b2808c971）と一覧（7703087cf4）が分かれている | 提案 | 見送り。2つとも push 済みで書き換えられないため。判断が必要なことに書いた |
+| テストの中の `/books/` のパスの例（test_navbar:101 など） | 提案 | 見送り（意図どおり。パスの形の例として使っていて、test_top_page:1017 は work/1205-top と同じ行） |
+| isbn_digits のテストの置き場所 | 提案 | test_other_book へ移した |
+| other_book.py の空行・static-generation.md:392「凍結中のページ」 | 提案 | 直した |
+| generate_saikyo_pages.py:539・generate_video_wayhome.py:223 の img/ogp.png のコメントが古い | 範囲外 | 触っていない。判断が必要なことに書いた |
+
+直した後のテスト: 2859件 OK。
+
+2回目（d3f608160c が対象。テスト 2859件 OK）:
+
+| 指摘 | 種類 | 対応 |
+|---|---|---|
+| static-generation.md:255（ページの一覧）に books/ が「凍結」として残っている | 要修正 | 見送り。work/1205-top（TOP-38、判断待ち）が同じ行を変えているため、上の「未マージの work/ ブランチ」の表のとおり残した。判断が必要なことに書いた |
+| test_search_clear.py の末尾の空行が3行 | 提案 | 見送り（2回目の後にコードを変えるとマージできないため。動作に関わらない） |
+| live-page-design.md から「書籍は数えない」の行が消えた | 提案 | 見送り（check_unused_names.py が「書籍」シートを読まない事実とは合っている） |
+
+### mj_書籍の同期の dry-run（止まる条件に当たった）
+
+- 起動の前に、シートを読む別の実行の「候補の調べもの」（work/1209-rsc、run 48204170122、01:21Z 開始）の終わりを待った。15分の上限（01:45Z）を超えても終わらなかった。この実行が書くのは「候補」シートで、同期が読む「書籍」シートには書かないので、並行で起動した
+- work/1209-bks（run 48207469195、ジョブ 147974907494、success、apply=false）: 「書籍」110冊（「表示」が N の行 2）/ 発売日が日まである本 108冊（楽天のリンクあり 71冊）、カレンダーの予定 108件を読んだ → **追加 0件 / 更新 1件 / 削除 0件 / 警告 0件**。更新は「2019-12-25 岡田紗佳写真集 secret trip 【シークレットトリップ】 / 楽天のリンクあり」の1件
+- 指示の止まる条件「更新・削除・警告が1件でもある」に当たったので、ここで止めた（マージ・本番の確かめ・#429 と #692 への書き込みはしていない）
+- 切り分け: 同じ dry-run を cloudflare（廃止の前のコード）で回した（run 48207672764、ジョブ 147975590498、success、apply=false）→ 同じく **追加 0件 / 更新 1件 / 削除 0件 / 警告 0件**。廃止の差分による差ではなく、12/9 の run-daily の後で「書籍」シートかカレンダーの側が変わったものと見られる（何が変わったかは、ログの「更新(先頭)」に書名しか出ないので確かめていない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち（mj_書籍の同期の dry-run が「更新 1件」で、止まる条件に当たった。マージしていない）
 - ブランチ: work/1209-bks
 - ログ: https://github.com/retroeater/mj/blob/work/1209-bks/docs/logs/CHAT-1209-BKS-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-bks
 - 確認用URL: なし
-- マージ: 未
-- issue: #692, #429
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 未（止まる条件に当たったため）
+- issue: #692, #429（どちらにもまだ書いていない。#429 は開いたまま）
+- 判断が必要なこと:
+  1. mj_書籍の同期の dry-run が 追加 0 / **更新 1**（2019-12-25 岡田紗佳写真集 secret trip）/ 削除 0 / 警告 0 だった。廃止の前の cloudflare で回しても同じ結果なので、今回の差分が原因ではなく、12/9 の run-daily の後に「書籍」シートかカレンダーが変わったものと見られる。このままマージしてよいか（よければ、マージの承認を付けた続きの指示を）、先に更新の中身を調べるか
+  2. work/1205-top（TOP-38、判断待ち）が同じ行を変えているので、static-generation.md:255（ページの一覧の books/）と cloudflare.md:566 の2行は直さずに残した（2回目のレビューも 255 を要修正とした）。TOP-38 のマージの後に直す指示が要る
+  3. CLAUDE.md の「ページを削除したら同じコミットでページの一覧を更新」に対し、ページの削除（3b2808c971）と一覧の更新（7703087cf4）が別のコミットになった。どちらも push 済みなので、書き換えていない
+  4. 範囲外の古いコメント: generate_saikyo_pages.py:539 と generate_video_wayhome.py:223 が img/ogp.png を books/ の用途で説明している。別の指示で直すかどうか
+  5. 同期の dry-run の前に、シートを読む「候補の調べもの」（work/1209-rsc）を15分の上限まで待ったが終わらなかった。この実行は「書籍」シートに書かないので、並行で起動した
+- 未確認の項目: 同期の「更新 1件」で何が違うのか（ログには書名しか出ない）。本番の確かめ（/books/ の 404、pro/・top/ の面）はマージしていないので行っていない
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f4379194）: https://github.com/retroeater/mj-logs/tree/main/guide/f4379194
+ガイド文書（この版を写した時点の最新、mj ba32b3b8）: https://github.com/retroeater/mj-logs/tree/main/guide/ba32b3b8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f4379194/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f4379194/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f4379194/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f4379194/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f4379194/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f4379194/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md
