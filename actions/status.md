@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 12:54 JST
+- 書き出した時刻: 2026-12-09 12:57 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 12:53 | push | work/1209-bks | in_progress | #2360（48224328507） |  |
-| 2026-12-09 12:52 | push | work/1209-bks | in_progress | #2359（48224183417） |  |
+| 2026-12-09 12:54 | push | work/1209-prp-bug | success | #2361（48224470815） | 2分00秒 |
+| 2026-12-09 12:53 | push | work/1209-bks | success | #2360（48224328507） | 1分46秒 |
+| 2026-12-09 12:52 | push | work/1209-bks | success | #2359（48224183417） | 1分21秒 |
 | 2026-12-09 12:49 | push | work/1209-aic-source | success | #2358（48223844457） | 2分21秒 |
 | 2026-12-09 12:47 | push | work/1209-aic-source | success | #2357（48223511720） | 2分12秒 |
-| 2026-12-09 12:44 | push | work/1209-prp-thumb | success | #2356（48223218085） | 1分20秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 12:56 | check_run | cloudflare | skipped | #3001（48224610271） | 0分08秒 |
+| 2026-12-09 12:55 | check_run | cloudflare | skipped | #3000（48224591675） | 0分01秒 |
+| 2026-12-09 12:54 | check_run | cloudflare | skipped | #2999（48224409624） | 0分01秒 |
 | 2026-12-09 12:53 | check_run | cloudflare | skipped | #2998（48224303490） | 0分00秒 |
 | 2026-12-09 12:48 | check_run | cloudflare | skipped | #2997（48223612104） | 0分02秒 |
-| 2026-12-09 12:45 | check_run | cloudflare | skipped | #2996（48223325759） | 0分08秒 |
-| 2026-12-09 12:45 | check_run | cloudflare | skipped | #2995（48223325459） | 0分01秒 |
-| 2026-12-09 12:43 | check_run | cloudflare | skipped | #2994（48223088310） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -413,11 +413,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 12:55 | workflow_dispatch | cloudflare | success | #62（48224558655） | 1分00秒 |
 | 2026-12-08 19:59 | workflow_dispatch | work/1208-snb | success | #61（48045324287） | 0分39秒 |
 | 2026-12-08 19:58 | workflow_dispatch | work/1208-snb | success | #60（48045124252） | 0分27秒 |
 | 2026-12-08 19:17 | workflow_dispatch | work/1208-snb | failure | #59（48037311919） | 4分01秒 |
 | 2026-12-08 18:22 | workflow_dispatch | work/1208-snb | success | #58（48028781774） | 1分02秒 |
-| 2026-12-08 18:13 | workflow_dispatch | work/1208-snb | success | #57（48027178644） | 1分06秒 |
 
 - #59 failure: ジョブ「update」 ステップ「実行」
 
