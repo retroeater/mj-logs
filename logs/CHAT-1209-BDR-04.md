@@ -1716,7 +1716,7 @@ main()
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1210-BDR-05
 - ブランチ: work/1209-bdr
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-BDR-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-bdr
@@ -1741,4 +1741,4 @@ main()
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e8ad009e.md

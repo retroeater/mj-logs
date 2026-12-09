@@ -971,30 +971,26 @@ main()
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1209-BDR-03
+- 状態: 完了 / 続き: CHAT-1209-BDR-03
 - ブランチ: work/1209-bdr
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-BDR-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-bdr
 - 確認用URL: なし
 - マージ: ログと決定のみ
 - issue: #735
-- 判断が必要なこと:
-  - 次の段に進むか（結果: 1ファイル抜きの外れの絶対値の平均は、半期の昇級 M0 21.6・M1 16.0・M2 13.2、降級 M0 28.3・M1 26.7・M2 15.1。A1・A2 は M1 で 32〜55。表は `## 経過`「計算の結果」）
-  - 休場・途中参加の印: JSON の `cum` は空の節を0として足すので、休んだ節と0.0点の節を見分けられない。今回は「増分0の節がある選手の数」を参考の印（0の節N）にした。正確に付けるには元のスプレッドシートの節の値（空欄か0か）を読む必要がある。決定のとおり、作る前に伺う
-  - 途中抜けの降級の選手が「降級した最上位」になる行（42-0 A1、第8節で終わった選手の +101.7 がボーダーになり、A1 の降級の外れ −251.2）。決定のとおり除かずに使った。ボーダーの定義を「最後まで打った選手」に限るかは平野さんの判断
-- 未確認の項目:
-  - E1 の 29-2・30-2・32-1〜35-2（8件）は全員が残留で昇級ボーダーが取れない。データの欠けか、その期の E1 に昇級が無かったのかは JSON から分からない（平野さんかチャット側が、スプレッドシートのその期の E1 の「結果」を見れば分かる）
+- 判断が必要なこと: なし（回答: 2026-12-09 にスプレッドシートは読まないと決定、E1 の8件は昇級が無かった期でデータは正しい。CHAT-1210-BDR-05 で記録）
+- 未確認の項目: なし（同上）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e08b399f）: https://github.com/retroeater/mj-logs/tree/main/guide/e08b399f
+ガイド文書（この版を写した時点の最新、mj a0bb6056）: https://github.com/retroeater/mj-logs/tree/main/guide/a0bb6056
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e08b399f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e8ad009e.md
