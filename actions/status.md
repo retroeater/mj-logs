@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 12:46 JST
+- 書き出した時刻: 2026-12-09 12:49 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 12:44 | push | work/1209-prp-thumb | in_progress | #2356（48223218085） |  |
+| 2026-12-09 12:47 | push | work/1209-aic-source | in_progress | #2357（48223511720） |  |
+| 2026-12-09 12:44 | push | work/1209-prp-thumb | success | #2356（48223218085） | 1分20秒 |
 | 2026-12-09 12:42 | push | work/1209-mck | success | #2355（48222892798） | 1分47秒 |
 | 2026-12-09 12:41 | push | work/1209-srv | success | #2354（48222725353） | 1分22秒 |
 | 2026-12-09 12:38 | push | work/1209-bks | success | #2353（48222470831） | 1分52秒 |
-| 2026-12-09 12:38 | push | work/1209-lvp | success | #2352（48222386878） | 1分43秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 12:48 | check_run | cloudflare | skipped | #2997（48223612104） | 0分02秒 |
+| 2026-12-09 12:45 | check_run | cloudflare | skipped | #2996（48223325759） | 0分08秒 |
+| 2026-12-09 12:45 | check_run | cloudflare | skipped | #2995（48223325459） | 0分01秒 |
 | 2026-12-09 12:43 | check_run | cloudflare | skipped | #2994（48223088310） | 0分10秒 |
 | 2026-12-09 12:43 | check_run | cloudflare | skipped | #2993（48223010603） | 0分10秒 |
-| 2026-12-09 12:43 | check_run | cloudflare | skipped | #2992（48222979142） | 0分01秒 |
-| 2026-12-09 12:41 | check_run | cloudflare | skipped | #2991（48222826946） | 0分08秒 |
-| 2026-12-09 12:41 | check_run | cloudflare | skipped | #2990（48222819642） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -232,7 +232,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 12:45 | push | cloudflare | in_progress | #1276（48223222631） |  |
+| 2026-12-09 12:45 | push | cloudflare | success | #1276（48223222631） | 1分25秒 |
 | 2026-12-09 12:41 | push | cloudflare | success | #1275（48222759710） | 0分57秒 |
 | 2026-12-09 12:36 | workflow_dispatch | work/1209-prp-thumb | success | #1274（48222130583） | 7分30秒 |
 | 2026-12-09 12:30 | workflow_dispatch | cloudflare | success | #1273（48221448579） | 0分56秒 |
