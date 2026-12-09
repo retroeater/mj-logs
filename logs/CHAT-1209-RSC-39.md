@@ -108,7 +108,7 @@ pro/ の個別ページの CD の面（#729、PRP の系列）のために、CD 
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1209-RSC-40
 - ブランチ: work/1209-rsc（未マージ。コードは 6b82166392・fc72795d1b）
 - ログ: https://github.com/retroeater/mj/blob/work/1209-rsc/docs/logs/CHAT-1209-RSC-39.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-rsc
@@ -127,12 +127,12 @@ pro/ の個別ページの CD の面（#729、PRP の系列）のために、CD 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 72e0ac08）: https://github.com/retroeater/mj-logs/tree/main/guide/72e0ac08
+ガイド文書（この版を写した時点の最新、mj abdbf037）: https://github.com/retroeater/mj-logs/tree/main/guide/abdbf037
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/72e0ac08/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/72e0ac08/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/72e0ac08/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/72e0ac08/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/72e0ac08/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/72e0ac08/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md
