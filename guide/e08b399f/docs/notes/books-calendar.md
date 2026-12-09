@@ -19,7 +19,8 @@
   表示は「空き時間」（`transparency: transparent`）
 - **説明欄は楽天ブックスの商品ページ**と、楽天ウェブサービスのクレジット（`Supported by Rakuten Developers` と URL の文字。
   HTML にすると、カレンダーが書き換えたときに毎朝の比較が更新に落ちるため文字にした）。行き先と保存の期限は pro/ の書籍の面と同じ:
-  `data/rakuten_books.json`（週次の `fetch_rakuten_books.py`）の URL を、書影とともに安全なときだけ使い（`shop_url()`）、
+  `data/rakuten_books.json`（週次の `fetch_rakuten_books.py`）の URL を、pro/ と同じ `generate_pro_pages.rakuten_links()` で選んで使い（`shop_url()`。
+  書影が NO IMAGE の「リンクだけ」の本にも付ける、2026-12-09 の決定・CHAT-1209-PRP-154。使えない書影・URL の本には付けない）、
   取得日 `fetched_on` から `generate_pro_pages.RAKUTEN_KEEP_DAYS` 日を過ぎたら使わない（`generate_pro_pages.load_covers()`。
   そのときは説明欄を空にする更新になる）。楽天に無い本は説明欄を空にする
 - **同期のキー**は私的拡張プロパティ `ryoei=book` と `isbn13=<ISBN13>`（ハイフンを外した数字だけ、`lib/other_book.isbn_digits()`）。

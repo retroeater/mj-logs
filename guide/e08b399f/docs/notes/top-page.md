@@ -52,7 +52,7 @@
 ## 質問（AIコンシェルジュ）
 
 ページの中の質問欄は全ページで 2026-11-04 にやめ、入口を共通ナビの AI 検索のアイコン1つにした（docs/notes/design.md「共通ナビ（新しい形）」）。
-トップで開くと例は「例：現鳳凰位は？」（欄の幅は本文の面と同じ）、要求は `{question, contest: "all", context: null}`（Worker の横断、docs/notes/ask-worker.md「横断」）。
+トップで開くと例は「例：次の決勝はいつ？」（予定の問い。calendar/・live/ も同じ、2026-12-09 の決定、CHAT-1209-TOP-58。欄の幅は本文の面と同じ）、要求は `{question, contest: "all", context: null}`（Worker の横断、docs/notes/ask-worker.md「横断」）。
 TOP-07〜09 の上部の入力欄（`ASK_TEMPLATE` の型・`#top_ask_contests`）は外した。
 
 ## 道場部ゲスト
