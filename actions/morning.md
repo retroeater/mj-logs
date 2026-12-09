@@ -1,13 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 19:40 JST（見た範囲: 2026-12-08 17:40 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-09 23:13 JST（見た範囲: 2026-12-08 21:13 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-08 19:17 update-sns-book.yml failure（workflow_dispatch・work/1208-snb）ジョブ「update」 https://github.com/retroeater/mj/actions/runs/48037311919
-- 2026-12-08 19:17 check-wayhome.yml failure（workflow_dispatch・work/1208-snb）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48037316014
 - 2026-12-09 02:43 regenerate-page.yml cancelled（workflow_dispatch・work/1208-prp-note）ジョブ「regenerate」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/48121720825
 - 2026-12-09 09:58 research-candidates.yml failure（workflow_dispatch・work/1209-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48200712809
 - 2026-12-09 10:00 research-candidates.yml failure（workflow_dispatch・work/1209-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48201072495
@@ -26,7 +24,9 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1209-AIC-121.md（着手 2026-12-09 23:10 JST） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-AIC-121.md
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
+- CHAT-1209-SRV-16.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-16.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -35,12 +35,7 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-08 10:56 JST https://x.com/cyber_forecast/status/2130119272391405740
-  > 【更新情報】
-  > 米国時間2026年12月7日、Microsoft Edgeの更新プログラムが公開されました。
-  > 本件更新（158.0.4370.61）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/rnSFlgax8X
-  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
