@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 12:22 JST
+- 書き出した時刻: 2026-12-09 12:25 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 12:21 | push | work/1209-aic-reach | in_progress | #2345（48220266470） |  |
-| 2026-12-09 12:21 | push | work/1209-bks | in_progress | #2344（48220244063） |  |
+| 2026-12-09 12:23 | push | work/1209-lvp | in_progress | #2347（48220548282） |  |
+| 2026-12-09 12:23 | push | work/1209-srv | in_progress | #2346（48220539584） |  |
+| 2026-12-09 12:21 | push | work/1209-aic-reach | success | #2345（48220266470） | 1分52秒 |
+| 2026-12-09 12:21 | push | work/1209-bks | success | #2344（48220244063） | 1分52秒 |
 | 2026-12-09 12:18 | push | work/1209-lvp | success | #2343（48219890403） | 1分53秒 |
-| 2026-12-09 12:14 | push | work/1209-lvp | success | #2342（48219372495） | 2分00秒 |
-| 2026-12-09 12:13 | push | work/1209-aic-reach | success | #2341（48219250451） | 1分51秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 12:21 | check_run | cloudflare | skipped | #2976（48220250693） | 0分01秒 |
-| 2026-12-09 12:21 | check_run | cloudflare | skipped | #2975（48220200431） | 0分01秒 |
-| 2026-12-09 12:19 | check_run | cloudflare | skipped | #2974（48219992204） | 0分01秒 |
-| 2026-12-09 12:15 | check_run | cloudflare | skipped | #2973（48219468849） | 0分09秒 |
-| 2026-12-09 12:14 | check_run | cloudflare | skipped | #2972（48219364387） | 0分06秒 |
+| 2026-12-09 12:24 | check_run | cloudflare | skipped | #2983（48220672721） | 0分01秒 |
+| 2026-12-09 12:24 | check_run | cloudflare | skipped | #2982（48220669790） | 0分01秒 |
+| 2026-12-09 12:24 | check_run | cloudflare | skipped | #2981（48220666325） | 0分01秒 |
+| 2026-12-09 12:23 | check_run | cloudflare | skipped | #2980（48220492739） | 0分01秒 |
+| 2026-12-09 12:22 | check_run | cloudflare | skipped | #2979（48220386794） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -232,7 +232,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 12:21 | push | cloudflare | in_progress | #1272（48220248166） |  |
+| 2026-12-09 12:21 | push | cloudflare | success | #1272（48220248166） | 3分22秒 |
 | 2026-12-09 12:20 | push | cloudflare | success | #1271（48220062351） | 2分13秒 |
 | 2026-12-09 12:16 | workflow_dispatch | work/1209-aic-reach | success | #1270（48219671831） | 1分41秒 |
 | 2026-12-09 12:07 | workflow_dispatch | work/1209-bks | success | #1269（48218486728） | 9分01秒 |
