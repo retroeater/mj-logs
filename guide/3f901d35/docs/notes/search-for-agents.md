@@ -94,11 +94,11 @@ ryoei.pro に当てはめた所見:
 | ログ `log/` | 1 | 本文あり（新着）。検索は JS（`log/search.json`） | `/log/`（1,020） |
 | 放送対局 `live/` | 1,165 | 本文あり | `/live/`（61,330）・`/live/houou/`（315）・`/live/teiou/2/b16-a.html`（794）・`/live/jwrc/14/b16-d.html`（1,838） |
 | 良栄のトップ `r/` | 0（noindex・未公開） | — | — |
-| サイトのトップの新しい形 `top/` | 0（noindex・未公開） | — | — |
+| サイトのトップの新しい形 `top/` | 0（noindex・未公開。2026-12-09 に `index.html`〈`/`〉として公開し、`top/` には `birthdays.json` だけが残る） | — | — |
 | 静的 `404.html` | 0 | — | — |
 
 - 合計: sitemap の 2,630 URL のうち **JS で描く入口は 14**（houou・ouka・jwrc・wrcr のトップ・players・race の12、saikyo/ と saikyo/players/）、**残りの 2,616 は本文が HTML に入っている**。Rendering mode が Static でも、索引から欠けるのは14の入口の成績（それぞれのランキングのページと title/・live/ には同じ選手名・成績が HTML で入っている）
-- sitemap の外: 配信される HTML は 3,967 ファイル（`git ls-files '*.html'` から `.assetsignore` の対象を除く）。noindex は books 191（2026-12-09 に廃止）・pro 1,099・study 41 など。公開ページの HTML から pro/・study/・r/・top/ へのリンクは無い（pro/ へは noindex の top/ からだけ）。Discover はリンクをたどるが、navbar.js が描くリンクは Static では見えないので、届くのは sitemap とその HTML のリンクの先と見込む（noindex の扱いは未確認）
+- sitemap の外: 配信される HTML は 3,967 ファイル（`git ls-files '*.html'` から `.assetsignore` の対象を除く）。noindex は books 191（2026-12-09 に廃止）・pro 1,099・study 41 など。公開ページの HTML から pro/・study/・r/・top/ へのリンクは無い（pro/ へは noindex の top/ からだけ。2026-12-09 に top/ をサイトのトップ `/` として公開してからは、`/` から pro/ へのリンクがある）。Discover はリンクをたどるが、navbar.js が描くリンクは Static では見えないので、届くのは sitemap とその HTML のリンクの先と見込む（noindex の扱いは未確認）
 
 ## 月の費用の見込み（式と置いた値）
 
