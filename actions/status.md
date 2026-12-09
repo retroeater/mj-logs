@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 10:30 JST
+- 書き出した時刻: 2026-12-09 10:33 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,8 +35,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 10:29 | push | work/1209-aic-reach | in_progress | #2313（48205241918） |  |
-| 2026-12-09 10:28 | push | work/1209-lvp | in_progress | #2312（48205072812） |  |
+| 2026-12-09 10:29 | push | work/1209-aic-reach | success | #2313（48205241918） | 1分37秒 |
+| 2026-12-09 10:28 | push | work/1209-lvp | success | #2312（48205072812） | 1分36秒 |
 | 2026-12-09 10:24 | push | work/1209-uhb | success | #2311（48204634234） | 1分36秒 |
 | 2026-12-09 10:22 | push | work/1209-top | success | #2310（48204348444） | 1分22秒 |
 | 2026-12-09 10:22 | push | work/1209-rsc | success | #2309（48204320946） | 1分17秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 10:30 | check_run | cloudflare | skipped | #2939（48205344010） | 0分01秒 |
 | 2026-12-09 10:28 | check_run | cloudflare | skipped | #2938（48205184339） | 0分02秒 |
 | 2026-12-09 10:23 | check_run | cloudflare | skipped | #2937（48204465266） | 0分00秒 |
 | 2026-12-09 10:19 | check_run | cloudflare | skipped | #2936（48203845345） | 0分07秒 |
 | 2026-12-09 10:17 | check_run | cloudflare | skipped | #2935（48203525282） | 0分09秒 |
-| 2026-12-09 10:16 | check_run | cloudflare | skipped | #2934（48203384635） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -232,7 +232,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 10:21 | workflow_dispatch | work/1209-prp-thumb | in_progress | #1259（48204161909） |  |
+| 2026-12-09 10:21 | workflow_dispatch | work/1209-prp-thumb | success | #1259（48204161909） | 8分13秒 |
 | 2026-12-09 10:14 | workflow_dispatch | work/1209-bks | success | #1258（48203042386） | 7分20秒 |
 | 2026-12-09 10:08 | workflow_dispatch | work/1209-prp-thumb | success | #1257（48202241221） | 5分23秒 |
 | 2026-12-09 09:55 | workflow_dispatch | work/1209-aic-reach | success | #1256（48200347390） | 1分44秒 |
