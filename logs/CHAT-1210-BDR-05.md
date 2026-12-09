@@ -971,7 +971,7 @@ main5()
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1210-BDR-06
 - ブランチ: work/1210-bdr
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1210-BDR-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-bdr
@@ -987,12 +987,12 @@ main5()
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b324a3a6）: https://github.com/retroeater/mj-logs/tree/main/guide/b324a3a6
+ガイド文書（この版を写した時点の最新、mj 61ce39a3）: https://github.com/retroeater/mj-logs/tree/main/guide/61ce39a3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e8ad009e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b324a3a6.md
