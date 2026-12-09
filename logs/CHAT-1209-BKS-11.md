@@ -49,28 +49,79 @@ CHAT-1209-BKS-10 の「判断が必要なこと」に答え、books/ の廃止�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致
+- work/1209-bks は BKS-10 のログとともにマージ済み（リモートは origin/cloudflare の祖先）。ローカルも祖先なので `git merge --ff-only origin/cloudflare` で進めた（dedb584958）
+- #692: 他セッションの着手中コメントなし。着手中のコメントを書いた（issuecomment-7539718043）
+- BKS-10 のログの状態に `/ 続き: CHAT-1209-BKS-11` を足した
+
+### 直す箇所（dedb584958）
+
+| ファイル・行 | 今の中身 | 直し方 |
+|---|---|---|
+| docs/notes/static-generation.md:255 | 「ページの一覧」の冒頭の列挙の「 + 書籍の一覧と個別ページ（`books/`、#97、noindex・メニュー未掲載。**2026-09-22 開発凍結、`docs/notes/books-freeze.md`**）」 | この項目を消す |
+| scripts/generate_saikyo_pages.py:539 | `画像が無ければ空を返し、共通の img/ogp.png のままにする。` | 「共通の画像(PageMeta の既定)」に |
+| scripts/generate_video_wayhome.py:223 | `# 共通のimg/ogp.png(PageMetaの既定)のままにする。og:titleは変えない` | 「共通の画像(PageMetaの既定)」に |
+| scripts/lib/wayhome.py:43 | `# (共通の img/ogp.png は動かさない)。` | 「(共通の画像〈PageMeta の既定〉は動かさない)」に |
+| scripts/lib/wayhome.py:427 | `呼び出し側は共通の img/ogp.png のままにする(#339)。` | 「共通の画像(PageMeta の既定)」に |
+| docs/notes/static-generation.md:471（レビューで足した） | `build_wayhome_ogp.py` の行の「共通の `img/ogp.png` は動かさない。」 | 「共通の画像（`PageMeta` の既定）は動かさない。」に。表の2行目〜5行目と同じ種類の古い記述で、ファイルは表にある |
+
+- 4か所のコメントは books/ の用途を書いていたのではなく、img/ogp.png を「全ページ共通の画像」としていた（共通の画像は #581 から `img/ogp/site/index-white.png`。`lib/page.py` の `PageMeta.og_image` の既定）。今の共通の画像を指す書き方に直した。img/ogp.png の今の用途（promo_video の締めの画面）は docs/notes/ogp.md と `lib/page.py:52` に書いてあるので、ここには足していない
+- `/img/ogp.png` は決定のとおり消していない
+- 未マージの work/ ブランチ: 表のファイルを変えているのは work/1205-top だけ（static-generation.md:255・259・278・283）。前提のとおり、255 は重なっていても直した。work/1205-top の片付けは TOP の系列の領分なので触っていない。ほかのブランチは表のファイルを変えていない
+
+### 直したことの確かめ
+
+- コミット: 84fff3c816（表の1〜5行目）・74703cfbeb（レビューで足した 471 行）
+- テスト: `python3 -m unittest discover -s scripts/tests` → OK
+- 起動の前: in_progress は「公開対象の検査」（work/1209-bks。シートを読まない）だけ。queued の「候補の調べもの」（cloudflare、2026-12-07 作成）は concurrency の待ちで動いていない
+- 全ページの dry-run 比較（`regenerate-page.yml`、work/1209-bks、`target_page: all`・`dry_run: true`・`compare_ref: origin/cloudflare`。run 48224338611、ジョブ 148032153243、success。84fff3c816 の時点）: 注釈 `compare: 差分なし`。saikyo/・wayhome/（一覧とエピソード）を含む全ページ。ほかは前からある警告1件。74703cfbeb は docs だけなので作り直していない
+- 差分の範囲: `git diff --stat origin/cloudflare HEAD` は表の4ファイルと docs/logs だけ
+
+### 差分のレビュー（新しい文脈のサブエージェント、1回）
+
+| 指摘 | 種類 | 対応 |
+|---|---|---|
+| docs/notes/static-generation.md:471 に「共通の `img/ogp.png` は動かさない」が残っている | 要修正 | 直した（74703cfbeb） |
+| scripts/lib/wayhome.py:43 だけ括弧が〈〉 | 提案（直さなくてよい、外側が ( ) のため） | そのまま |
+| docs/notes/video-wayhome.md:411〜413 の「既定は全ページ共通の`img/ogp.png`」 | 提案 | 直していない。2026-09-12 の作業記録の節の中の当時の事実で、表に無いファイル（差分に入れると止まる条件に当たる）。判断が必要なことに書いた |
+| docs/notes/ogp.md:13「文字ベースの画像は4種類と未公開の ouka/ の1枚」が後段より古い | 範囲外 | 触っていない。判断が必要なことに書いた |
+
+観点1（コメントが事実と合う）・2（列挙の文が崩れていない）・4（動作に影響しない、py_compile 通過）は問題なし。books/ を現役のページとした記述は scripts/・docs/notes/ に残っていない。
+
+### マージ
+
+- 再 fetch で cloudflare が2回進んでいた（PRP-145・149 の pro/ の表の行のリンク〈style.css・test_pro_row_link.py ほか〉、SRV-04・05 の文書）。表のファイルには触れていない変更で、衝突なしで取り込んだ。テスト OK
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめて `git push origin work/1209-bks:cloudflare`（f13523f5ca..0291e01445）
+- 本番の確かめ: コメントと文書だけの変更なので、ページの HTML は変わらない（全ページの dry-run 比較で差分なし）。`/img/ogp.png` は消していないので 404 の確かめは無い
+- #692 に結果をコメントした（issuecomment-7539939767）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（ページの一覧の books/ の項目と、img/ogp.png を共通の画像としていた古いコメント・記述5か所を直し、cloudflare にマージした。/img/ogp.png は promo_video が使うので残した）
 - ブランチ: work/1209-bks
-- ログ: https://github.com/retroeater/mj/blob/work/1209-bks/docs/logs/CHAT-1209-BKS-11.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-bks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-BKS-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/dedb584958...work/1209-bks
 - 確認用URL: なし
-- マージ: 未
-- issue: #692
-- 判断が必要なこと: なし
+- マージ: 済（0291e01445）
+- issue: #692（着手中と結果をコメント。開けたまま）
+- 判断が必要なこと:
+  1. docs/notes/video-wayhome.md:411〜413 に「既定は全ページ共通の`img/ogp.png`」が残っている（2026-09-12 の作業記録の節の中の当時の事実）。表に無いファイルなので直していない。「当時」の注を付けるかどうか
+  2. 範囲外: docs/notes/ogp.md:13 の「文字ベースの画像は4種類と未公開の ouka/ の1枚」が、同じファイルの後段より古い
+  3. 未マージの work/1205-top が static-generation.md:255 を変えたまま残っている（前提のとおり直した。片付けは TOP の系列）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8f1e748e）: https://github.com/retroeater/mj-logs/tree/main/guide/8f1e748e
+ガイド文書（この版を写した時点の最新、mj 09b276aa）: https://github.com/retroeater/mj-logs/tree/main/guide/09b276aa
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f1e748e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f1e748e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f1e748e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f1e748e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f1e748e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f1e748e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0272c5f1.md

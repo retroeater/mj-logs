@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 13:06 JST
+- 書き出した時刻: 2026-12-09 13:08 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 13:05 | push | work/1209-bks | in_progress | #2366（48225753079） |  |
-| 2026-12-09 13:04 | push | work/1209-aic-source | in_progress | #2365（48225694086） |  |
+| 2026-12-09 13:07 | push | work/1209-aic-source | in_progress | #2367（48226032568） |  |
+| 2026-12-09 13:05 | push | work/1209-bks | success | #2366（48225753079） | 1分32秒 |
+| 2026-12-09 13:04 | push | work/1209-aic-source | success | #2365（48225694086） | 1分58秒 |
 | 2026-12-09 13:03 | push | work/1209-bks | success | #2364（48225491169） | 1分56秒 |
 | 2026-12-09 13:02 | push | work/1209-srv | success | #2363（48225470598） | 1分27秒 |
-| 2026-12-09 13:02 | push | work/1209-aic-source | success | #2362（48225408750） | 2分10秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 13:05 | check_run | cloudflare | skipped | #3005（48225799348） | 0分02秒 |
-| 2026-12-09 13:04 | check_run | cloudflare | skipped | #3004（48225604541） | 0分01秒 |
-| 2026-12-09 13:03 | check_run | cloudflare | skipped | #3003（48225567733） | 0分13秒 |
-| 2026-12-09 13:03 | check_run | cloudflare | skipped | #3002（48225537548） | 0分01秒 |
-| 2026-12-09 12:56 | check_run | cloudflare | skipped | #3001（48224610271） | 0分08秒 |
+| 2026-12-09 13:08 | check_run | cloudflare | skipped | #3010（48226170037） | 0分01秒 |
+| 2026-12-09 13:08 | check_run | cloudflare | skipped | #3009（48226158654） | 0分01秒 |
+| 2026-12-09 13:08 | check_run | cloudflare | skipped | #3008（48226151468） | 0分08秒 |
+| 2026-12-09 13:06 | check_run | cloudflare | skipped | #3007（48225912165） | 0分00秒 |
+| 2026-12-09 13:06 | check_run | cloudflare | skipped | #3006（48225877194） | 0分01秒 |
 
 ## check-image-links.yml
 
