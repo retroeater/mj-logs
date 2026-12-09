@@ -120,6 +120,62 @@
 | クレジット: Bootstrap Icons（MIT License） | `lib/sns_icons.py` 7行（X は Bootstrap Icons の twitter-x）・`lib/wayhome.py` 258行（arrow-left）。ライセンスは twbs/icons の LICENSE（The MIT License） |
 | クレジット: Bootstrap（MIT License） | `assets/vendor/bootstrap/css/bootstrap.min.css` の先頭（Licensed under MIT） |
 | クレジット: three.js（MIT License） | `assets/vendor/three-0.169.0/three.module.min.js` の先頭（SPDX-License-Identifier: MIT）。使うのは r/（未公開）だけ |
+- check-assets.yml の手動実行: run 48252870974（workflow_dispatch、4fc83dbfbb）→ success。「除外後に配信される最上位の項目」に about が出て許可リストを通った。同じ run の Python のテスト 2922件 OK。push の run 48252867174 も success
+- 1回目のレビュー（新しい文脈のサブエージェント、差分 `git diff origin/cloudflare...HEAD`）:
+
+| 指摘 | 扱い |
+|---|---|
+| log/ の行「店の地図」は誤り（出すのは ID とリンクだけ） | 直した（771605fbc8。「ログの店（Google マップの ID とリンク）」） |
+| log/ の文「このページは…」を写すと /about/ を指す | 直した（771605fbc8。表の前に断り書き。4e5bec7edc で範囲を写した4行に絞った） |
+| 楽天は CD にも掛かる（`generate_pro_pages.py` 1321行 `if books or cds`） | 直した（771605fbc8。「書籍・CD の表紙・情報」） |
+| 「IP アドレスは記録しません」は Workers Logs の要求のメタデータまでは言えない | 直した（771605fbc8。「質問の記録には IP アドレスを書きません」に範囲を絞った） |
+| 「90日を過ぎたら消します」は週次の削除なので最長約97日、記録の項目も質問と答えだけではない | 直した（771605fbc8。「90日を過ぎたものを週に1度まとめて消します」、項目を挙げた） |
+| ip_counts は翌日以降の最初の質問のときに消える | 直した（771605fbc8。「翌日以降に消します」） |
+| 「Cookie は使いません」の根拠がリポジトリに無い | 意図どおり（本番で Cookie が付かないことを確かめた。上の経過。Cloudflare の仕様の原文は確かめていない） |
+| 「毎朝4時ごろ」は起動の時刻 | 直した（771605fbc8。「毎朝4時ごろから」） |
+| note の記事の見出し画像（pro/ の23ページ）が表に無い | 直した（771605fbc8。行を足した）。r/ の YouTube の埋め込みは r/ が未公開なので載せない（判断が必要なこと） |
+| `GOOGLE_MAPS_HTML` を正規表現で切り出している（log/ の定数を分けるべき） | 見送り（log/ の生成スクリプトはこの指示の差分の範囲の外。テストが log/ の文と同じことを確かめる） |
+| 未リンクの検査が相対リンク・JS を見ない | 直した（771605fbc8・4e5bec7edc） |
+| 列名「表記」が説明の行に合わない、表に名前が無い | 直した（771605fbc8。「表記・説明」、`aria-labelledby`） |
+| 押したときの色がリンクの無い行にも付く | 意図どおり（見た目だけ。`.mj-pro-table` の今の規則） |
+
+- 2回目のレビュー（771605fbc8 の差分だけ）:
+
+| 指摘 | 扱い |
+|---|---|
+| 断り書き「各ページにある表記をそのまま」は言い過ぎ（写しているのは4行） | 直した（4e5bec7edc） |
+| 記録の項目は全部ではない（結果・型・引数、失敗のときは拠点と国） | 直した（4e5bec7edc。「など」を足した）。失敗のときの国・スプレッドシートへの書き出しを書くかは判断が必要なこと |
+| 検査の navbar.js の二重の走査、assets/ の下の階層の見逃し、`./about/` | 直した（4e5bec7edc） |
+| JS の代入（`a.href = '/about/'`）は拾わない | 見送り（今のナビは HTML の文字列で書いている） |
+
+- 4e5bec7edc は2回目のレビューの後の直しで、レビューを受けていない（docs/notes/self-review.md「収束」）
+- 4e5bec7edc の後: `python3 -m unittest discover -s scripts/tests` → 2922件 OK、`node --test workers/*/test/*.test.mjs` → pass 371・fail 0。見え方は 771605fbc8 で 360px・1280px の明暗4枚を撮り直した（横あふれなし）
+- マージしない: 「マージの条件」の1つ目（差分の範囲）を満たさない。範囲の外の変更は `navbar.js`（`/about/` の分岐と `NAV_RACE_PAGES`）・`assets/nav.js`・`workers/ask/src/ask.mjs`（ページの系統に about）・`docs/notes/ask-worker.md`（系統の表）・`scripts/tests/test_top_page.py`（系統の一覧）。どれも既にあるページの出力は変えないが、`ask.mjs` は cloudflare に入ると Worker `mj-ask` が作り直される。あわせて 4e5bec7edc がレビューを受けていない。#739 は開いたまま
+- 差分が成果物を含むので、ログと決定も cloudflare へは入れない（docs/notes/branch-operations.md「マージするとき」のマージしない指示のログは、差がログと決定だけのとき）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1209-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1209-srv/docs/logs/CHAT-1209-SRV-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
+- 確認用URL: なし（未マージ。ローカルでの見え方は経過に書いた）
+- マージ: 未（マージの条件の「差分の範囲」を満たさない。最後の直し 4e5bec7edc は自己レビューを受けていない）
+- issue: #739（作る。起票・状況: 対応中・#734 の子・着手中のコメント）、#740（公開。起票・状況: 待ち・#734 の子。本文に公開の条件・メニューの位置・security.txt・J1・J2）、#734（本文の段2の行に番号を足した）
+- 判断が必要なこと:
+  - マージの可否: 差分に、指示の範囲に無い `navbar.js`（新しい形の帯を出す `/about/` の分岐。足さないと古い黒地のナビになる）と、AI 検索の質問の記録の「ページの系統」に about を足す4か所（`assets/nav.js`・`workers/ask/src/ask.mjs`・`docs/notes/ask-worker.md`・`scripts/tests/test_top_page.py`。「最上位の index.html のあるフォルダはどれも系統を持つ」のテストが求める）がある。`ask.mjs` を入れると mj-ask の Worker が作り直される（答え方は変わらない）。このまま入れてよいか
+  - 4e5bec7edc（2回目のレビューの後の文言と検査の直し）のレビュー
+  - 平野さんに確かめてほしい文: 運営者の書き方（「日本プロ麻雀連盟所属のプロ雀士・平野良栄が個人で運営」）／データの出典の「各団体・大会の公式の発表、放送、公開されている記録」（指示の案の「連盟の」を、最強戦・Mリーグの予定もあるので直した）と「毎朝4時ごろから、すべてのページは毎週月曜」／連絡先 X の @retroeater／記録の扱いの4段落（AI 検索・端末の保存・ログの現在地・アクセスの計測）／クレジットの表の11行
+  - 公式サイトのリンク `https://www.ma-jan.or.jp/`: 根拠は docs/notes/pro-pages.md の「連盟の公式の発信先」。ページで今使っているのは同じドメインの個別のページだけで、トップの URL はページに無い
+  - 記録の扱いで書かなかったこと: AI 検索の記録が週に1度スプレッドシート（Google）にも写ること（指示の「内部の仕組みの名前は書かない」に合わせて「このサイトで記録」とした）、失敗のときの記録に Worker の拠点と国が入ること、Anthropic 側の保存、Cloudflare Web Analytics の保存期間（根拠が無い）
+  - 「質問したページの種類」は 2026-12-09 に足した記録の列（CHAT-1209-AIC-109）。本番の Worker と D1 に入っているかは、このセッションから確かめていない
+  - クレジットに載せなかったもの: r/ の YouTube の埋め込み（r/ が未公開のため）。three.js は r/ だけが使うが、出どころの行として載せた
+  - 権利の出どころがリポジトリから分からない画像（ページに書かなかった）: `img/125_arr_hoso.png`（exam/）、`img/Mind_Games_KEY_VIS_4.3_RYOEI_PRIME_CLEAN_JAPANESE.webp`（r/）、`img/profile-img.webp`（r/）、`img/avatar.svg`（exam/ ほか）、`img/twitter.svg`（rh_results_detail.html）、`img/ogp.png`、`favicon.ico`・`apple-touch-icon.png`。`img/ogp/wayhome/index-20261122.jpg` は YouTube のサムネイルの合成（三田さんの許可、docs/decisions/mtsuku.md）
+  - docs/notes/mj-lead.md に description の120字の決まりは見つからなかった（120字以内にはした）
+  - 包括レビューの J1・J2 の中身はリポジトリに無い。#740 には番号だけ書いた
+  - work/1205-top（新トップの公開の古いブランチ）が `_redirects`・`check-assets.yml`・static-generation.md「ページの一覧」を変えたまま未マージで残っている。作り直しで不要になったもので、触っていない
+- 未確認の項目: 本番の `/about/`（未マージ）。Cloudflare Web Analytics が Cookie を使わないことの公式の文書（本番で Cookie が付かないことだけ確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
