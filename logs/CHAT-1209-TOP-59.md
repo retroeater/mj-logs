@@ -68,29 +68,42 @@ CHAT-1209-TOP-58 で作った、AI 検索の入力欄の例文の直し（トッ
     | `/about/` | 例：現鳳凰位は？ | about |
 
     TOP-58 の報告と同じ表示で、ページの JS のエラーは無かった
+- マージ前の確かめ:
+  - 取り込み後の push の先頭のコミットで、check-run の Workers Builds: mj・check はどちらも success だった
+  - push の直前に再 fetch した。`git merge-base --is-ancestor origin/cloudflare HEAD` は真だった
+- マージ: `git push origin work/1209-top-3:cloudflare`（296315575a..d5907d3b86）
+- マージの後:
+  - d5907d3b86 の check-runs は Workers Builds: mj・check がどちらも success
+  - 本番の `assets/nav.js`（UA mj-internal）は、Workers Builds の完了から約1分後に `SCHEDULE_PLACEHOLDER` を含む版で返った
+  - push 検知の再生成は、パスの条件に当たらないので走らない見込み
+- #101 に結果をコメントし、着手中を解除した（閉じていない）
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了（AI 検索の入力欄の例文の直しを cloudflare へマージし、本番の nav.js が新しい版で返ることを確かめた）
 - ブランチ: work/1209-top-3
-- ログ: https://github.com/retroeater/mj/blob/work/1209-top-3/docs/logs/CHAT-1209-TOP-59.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top-3
-- 確認用URL: なし
-- マージ: 未
-- issue: #101
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-TOP-59.md
+- 比較URL: https://github.com/retroeater/mj/compare/296315575a...d5907d3b86
+- 確認用URL: なし（本番で確かめた）
+- マージ: 済（d5907d3b86。Workers Builds success）
+- 平野さんの確認手順（本番）:
+  1. https://ryoei.pro/ で AI 検索のアイコンを押し、入力欄の例が「例：次の決勝はいつ？」であることを見る
+  2. そのまま「次の決勝はいつ？」を送り、この先の決勝の予定が答えに出ることを確かめる
+  3. `/calendar/`・`/live/` も同じ例であること、`/title/` は「例：現鳳凰位は？」、`/jwrc/` は「例：現タイトルホルダーは？」のままであることを見る
+- issue: #101（コメント済み、閉じていない）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: 本番で「次の決勝はいつ？」に答えられること（上の確認手順の2。Code からは本番の Worker に質問を送らない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 29631557）: https://github.com/retroeater/mj-logs/tree/main/guide/29631557
+ガイド文書（この版を写した時点の最新、mj 6505a0aa）: https://github.com/retroeater/mj-logs/tree/main/guide/6505a0aa
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6505a0aa/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6505a0aa/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6505a0aa/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6505a0aa/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6505a0aa/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6505a0aa/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md

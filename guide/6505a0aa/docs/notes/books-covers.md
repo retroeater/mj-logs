@@ -1,6 +1,6 @@
 # 楽天ブックスの書影とリンク（楽天ブックス書籍検索API、#97）
 
-pro/ の個別ページの書籍の面（#646、docs/notes/pro-pages.md「個別ページ」）と top/ の書籍の面の表紙・楽天ブックスへのリンクは、楽天ウェブサービスの
+pro/ の個別ページの書籍の面（#646、docs/notes/pro-pages.md「個別ページ」）とサイトのトップ（`/`）の書籍の面の表紙・楽天ブックスへのリンクは、楽天ウェブサービスの
 **楽天ブックス書籍検索API**（`BooksBook/Search/20170404`）から取る。CD の面は下の「CD」。
 「mj_書籍」カレンダーの予定の説明欄のリンクも同じデータを使う（`docs/notes/books-calendar.md`）。
 もとは books/（書籍の一覧と個別ページ、2026-12-09 に廃止。`docs/notes/books-freeze.md`）のために作った。
@@ -41,7 +41,7 @@ pro/ の個別ページの書籍の面（#646、docs/notes/pro-pages.md「個別
 出典は楽天の公式ヘルプと利用規約。詳細は `https://github.com/retroeater/mj/blob/ea8b86a18fbe581b9000d7a6135a4717966d7b53/docs/logs/CHAT-0921-BK-08.md`「手順2」。
 
 - **クレジット表記は必須。配布されたHTMLを改変してはならない。**
-  テキスト形式（`Supported by Rakuten Developers`、`lib/other_book.RAKUTEN_CREDIT_HTML`）を pro/ の個別ページと top/ の、ページの一番下の説明文（`.mj-lead`）の末尾に置く（楽天の案内はバッジの置き場所をサイトのどこでもよいとしている。docs/decisions/top.md、2026-12-08・12-09 の決定）。
+  テキスト形式（`Supported by Rakuten Developers`、`lib/other_book.RAKUTEN_CREDIT_HTML`）を pro/ の個別ページとサイトのトップ（`/`）の、ページの一番下の説明文（`.mj-lead`）の末尾に置く（楽天の案内はバッジの置き場所をサイトのどこでもよいとしている。docs/decisions/top.md、2026-12-08・12-09 の決定）。
   バナーを使うと外部ドメインが1つ増えるため使わない。
   `rel` や「（新しいタブで開く）」の予告は**改変にならないよう `<a>` の外に隣接して**書く
 - **書影を出すページには楽天ブックスの商品ページへのリンクを置く**
@@ -73,7 +73,7 @@ pro/ の個別ページの書籍の面（#646、docs/notes/pro-pages.md「個別
 **楽天の規約は「その他の情報」（価格・在庫以外）を3か月まで保存できる。** `data/rakuten_books.json`・`data/rakuten_cds.json` が対象。
 
 - 2026-12-03 から週次の `all` で取り直す（pro/ の書籍の面のため。2026-12-03 の決定、CHAT-1203-PRP-49）
-- pro/・top/ の生成は取得日 `fetched_on` から `RAKUTEN_KEEP_DAYS`（89）日後を期限とし、期限の日からは表紙・商品ページへのリンク・クレジットを出さない（`generate_pro_pages.py` の `load_covers()`）。
+- pro/・サイトのトップ（`/`）の生成は取得日 `fetched_on` から `RAKUTEN_KEEP_DAYS`（89）日後を期限とし、期限の日からは表紙・商品ページへのリンク・クレジットを出さない（`generate_pro_pages.py` の `load_covers()`）。
   取得日の無い前の JSON は `RAKUTEN_UNTIL`（2026-12-22。最後の手作業の取得 2026-09-22 の3か月後）
 - 取り直しが止まったまま期限を過ぎると、JSON を保存し続けることになる。止まったら期限の前に取り直すか消す
 
