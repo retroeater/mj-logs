@@ -172,6 +172,31 @@ Chat-Ref: CHAT-1209-UHB-03
 - 自己レビュー: docs のみの変更なので CLAUDE.md「判断・作業の原則」のサブエージェントのレビューの対象外
 - 決定: docs/decisions/operations.md に「2026-12-09（CHAT-1209-UHB-03）」の節を足した
 
+### 4. マージ
+
+- 承認の条件: 1（別のセッションで実測が同じ）・2（範囲の内だけを変えた。外したのは重なりのため）・3（新しい記述の手段はどれも実測か直近7日の記録にある。コメント・クローズとも記録あり）を満たす
+- check-assets（da22fd42a8 の check-run `check`）: success。4文書は警告域の下、chat-side-operations.md の純増なし
+- 再 fetch 後に `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1209-uhb:cloudflare`: `9133c11b64..5f6fc0a98c`
+- docs/ だけの変更なので Workers Builds は走らない（本番の表示は変わらない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1209-uhb
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-UHB-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-uhb
+- 確認用URL: なし
+- マージ: 済（5f6fc0a98c。範囲 9133c11b64..5f6fc0a98c）
+- issue: なし
+- 判断が必要なこと:
+  - ラベルの付け外しの手段: 直近7日のログに手段の記録が無い（外した記録はある）。cloud-sessions.md の「ラベルの付け外しは REST（`PATCH /issues/{n}`・`/labels`）で通る」は今の文のまま残した。次にラベルを外す指示で、使ったコマンドの形をログに書かせれば確かめられる
+  - issue のコメントの作成は、手段を書いた記録が CHAT-1208-AIC-87 の1本（2件）だけ（`gh api -F body=@`）。新しい記述に書いた。ほかのセッションのコメントも作成元は `claude` のアプリで同じだが、手段の記録ではない
+  - 重なりで外した3か所（未マージのブランチが同じ節を変えているため）: docs/handover.md「6. 関連文書」の cloud-sessions.md の行の「GitHub MCP」（work/1205-top）、docs/handover.md の「最終更新」（work/1205-top）、docs/notes/github-actions.md「regenerate-page.yml」の「GitHub MCP の `get_job_logs`」（work/1209-aic-reach）。それぞれのブランチがマージされた後に直す指示が要る
+  - 範囲の外の食い違い（直していない）: .claude/rules/workflows.md の `gh workflow run`・`gh run view --log` は範囲の中心（GraphQL の3か所）の外で残した。`gh run view --log` はこの指示で動いたが、`gh workflow run` は記録なし
+- 未確認の項目:
+  - ジョブのログを実行中に REST で読むと HTTP 404 になるか（MCP の時の記述をそのまま残した）。次にワークフローを起動する指示で、実行中に `gh api .../actions/jobs/<id>/logs` を1回読めば確かめられる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
