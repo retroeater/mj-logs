@@ -81,7 +81,7 @@
 `sync-yotei.yml` の最後のステップ（`scripts/sync_live_calendar.py`、組み立てと比較は `scripts/lib/live_calendar.py`）。
 書き込み先はカレンダー ID `live_calendar.CALENDAR_ID`（公開カレンダーの ID のため、GitHub の変数ではなくコードの定数に置く）。
 カレンダーの読み書きは `GCP_SA_KEY`（カレンダー用のサービスアカウント。平野さんが「予定の変更」で共有済み）。スプレッドシートは `lib/sheets.py` の `fetch_records()`（Sheets API、`sheets-reader`）で読む。
-サイトからの導線は「リソース > カレンダー」（`_redirects` の `/resource_calendar.html` の埋め込みに `src`・`color` を1組、#480）。
+サイトからの導線は「リソース > カレンダー」の `/calendar/`（#728）。行「【連盟】放送対局」で購読でき、重ねた月表示は「すべての予定をカレンダー形式で見る」から開く（`scripts/generate_calendar_page.py` の `MONTH_CALENDARS` に `src`・`color` を1組。#480 で `_redirects` の `/resource_calendar.html` の埋め込みに足したものを移した）。
 
 - **予定は2種類**。どちらも私的拡張プロパティ `ryoei=live` と `key` を持ち、`key` で今の予定と結び付ける（手で足した予定には触らない）
   - **枠の予定**（`key=video:<動画ID>`）: 層1のライブ（取得不可を除く）を、同じ日・同じ題名でまとめた完全版の枠ごとに1件。メンバー限定版があればそれ、無ければ公開版。

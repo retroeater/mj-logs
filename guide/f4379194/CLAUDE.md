@@ -70,7 +70,7 @@
 - **`cloudflare`: 統合・デプロイ専用。セッションはここへ直接pushしない**（マージ＝本番反映）
 - **`work/<識別子>`: セッションの作業ブランチ。** 識別子は Chat-Ref から取る（`CHAT-0913-QMX-02`なら`work/0913-qmx`）。指示文に指定が無くても切る。
   複数issueを1ブランチで扱ってよいが、作業に関係しない独立した変更（ルール追記・ドキュメントのみの修正等）は別ブランチに分ける
-- **Code はクラウドセッションで実行する。ブランチの用意・`gh` の代わり（GitHub MCP）などの手順はdocs/notes/cloud-sessions.md**
+- **Code はクラウドセッションで実行する。ブランチの用意・GitHub の操作（`gh` は REST だけ）などの手順はdocs/notes/cloud-sessions.md**
 - **成果物の`cloudflare`へのマージは、指示文に「マージ: 承認済み（チャットで）」があるときだけ行う。** 無ければ完了を報告し、判断待ちで止まる。
   承認は処理中に求めない。ドキュメントのみの変更は承認の行が無くてもマージしてよい。承認済みでも、確認が1つでも通らない・止まる条件に当たった・
   前提が崩れたときはマージせずに報告する（細目は docs/notes/branch-operations.md「マージするとき」）
@@ -129,7 +129,7 @@
 - **issueに着手したら、コードを触る前にそのissueへ「着手中」のコメントを残す**。
   セッションのURL（`Claude-Session` と同じ。取得できなければ Chat-Ref の `XXX`）を含める
 - **着手する前に、そのissueに他セッションの着手中コメントが無いか確認する。** あれば着手せず、ユーザーに確認する（#157）
-- **issueを新規作成する前に、同じ主題のissueをクローズ済みも含めて検索する**（`gh issue list --state all --search "<キーワード>"`）。
+- **issueを新規作成する前に、同じ主題のissueをクローズ済みも含めて検索する**（REST の `search/issues`。docs/notes/cloud-sessions.md「GitHub の操作（gh は REST だけ）」）。
   **issue の起票やページ・機能を作る指示では、着手の前に同じ目的の issue と未マージの `work/` ブランチ（`git branch -r --no-merged origin/cloudflare` の各ブランチの
   コミットの件名とログ。ログと決定だけが未マージのものは除く）を確かめ、見つかったら作る前に止まって報告する**（除くものは docs/notes/branch-operations.md「ログと決定だけが未マージのブランチ」）
 - **作業を中断・放棄したときも、その旨をコメントに残す**
@@ -161,7 +161,7 @@
   複数の変更が混ざっていたらissueごとに分けてコミットする（#157）
 - コミットメッセージ: 件名は50字目安（72字上限）・命令形・末尾ピリオドなし、空行を挟んで本文に「何を・なぜ」。
   既存の`chore:`等の接頭辞形式を維持し、トレーラは「Chat-Ref」節のとおり入れる
-- 閉じるキーワード＋`#番号`は、hook が見ない経路（GitHub MCP のコミット・PR の本文）でも書かない（Bash の git は mj-git-guard が止める。docs/notes/skills.md「git の hook（mj-git-guard）」、#556）。issue を閉じるのは `gh issue close`
+- 閉じるキーワード＋`#番号`は、hook が見ない経路（GitHub MCP のコミット・PR の本文）でも書かない（Bash の git は mj-git-guard が止める。docs/notes/skills.md「git の hook（mj-git-guard）」、#556）。issue を閉じるのは REST の `PATCH`（state=closed。docs/notes/cloud-sessions.md「GitHub の操作（gh は REST だけ）」）
 - **文章（ログ・issue本文・コメント・コミットメッセージ）をシェル経由で書かない**（`$`・バッククォートが展開される）。ファイルは Write / Edit、
   コミットメッセージは `git commit -F - <<'EOF'`（引用符付き）。渡し方の細目は docs/notes/branch-operations.md「文章をコマンドに渡すとき」
 
