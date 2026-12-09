@@ -83,6 +83,43 @@
 - 同じ目的の issue: 「このサイトについて」「運営者」「security.txt」「クレジット」「連絡先」で検索（クローズ済みを含む）。同じ目的のものは無い（#100 はフッターの iPortfolio の表記、#91・#447 は Cloudflare の設定）。未マージのブランチの件名・ファイルに about は無い
 - issue を起票: #739「『このサイトについて』/about/ を作る（未公開）」（分野: UI/UX・状況: 対応中）、#740「『このサイトについて』/about/ を公開する」（分野: UI/UX・状況: 待ち）。どちらも #734 の子にした。#734 の本文の段2の行に「（作る #739、公開と `security.txt` #740）」を足した（書き換えの直前に updated_at が読んだときと同じことを確かめた）。#739 に着手中と公開の issue の番号をコメントした
 - 包括レビューの J1・J2 の中身はリポジトリに無い（チャット側の記録）。#740 にはそう書いた
+- 作り方: 生成にした（`scripts/generate_about_page.py`）。楽天のクレジットを `RAKUTEN_CREDIT_HTML` から読み込む（写さない）ことと、log/・saikyo/ の今の表記と同じ文を定数から読むために、Python から作る必要があるため。形は同じ型の近いページ `generate_calendar_page.py`（`render_content()`・`.mj-race mj-houou mj-pro`・`mj-pro-heading`・`mj-pro-table`）。JS は作らない。シートは読まない
+- 変更前のテスト: `python3 -m unittest discover -s scripts/tests` → 2915件 OK
+- 変更後に1件落ちた: `test_top_page.NavTest.test_ask_section_from_the_page`（「最上位の index.html のあるフォルダはどれも系統を持つ〈フォルダを足したら表と SECTIONS も足す〉」）。AI 検索の質問の記録の「ページの系統」（CHAT-1209-AIC-109）の決まりに従い、`about` を `assets/nav.js` の `ASK_SECTION_DIRS`・`workers/ask/src/ask.mjs` の `SECTIONS`・docs/notes/ask-worker.md「ページの系統」の表・このテストの一覧に足した。答え方は変わらない（記録の `section` に `about` が入るだけ）
+- 共通ナビ: navbar.js はパスで新しい形の帯を決めるので、`/about/` の分岐（`newNavCurrent = 'このサイトについて'`。どの項目にも当たらないので印は付かない）と `NAV_RACE_PAGES` への追加を足した。足さないと古い黒地のナビになる（calendar/ も作る段で同じ分岐を足した、#727）
+- 変更後: `python3 -m unittest discover -s scripts/tests` → 2922件 OK（足した `test_about_page.py` 7件を含む）。`node --test workers/*/test/*.test.mjs` → 371件 pass・0 fail
+- 見え方: ローカルの http.server と Playwright で 360×800・1280×900 の明暗4枚（全体）。横あふれなし（scrollWidth＝innerWidth）、帯は新しい形（`.mj-nav-band`、body は `mj-nav-race`）、コンソールの失敗は Web Analytics のビーコンの読み込み（外部、ローカルでは届かない）だけ。クレジットの表は最初の版で1列目が2字ずつ折り返したので、列の幅（30%・24%）を足した
+- 既にあるページへの影響: 生成物は `about/index.html` だけ（ほかのページの生成は変えていない。全ページの再生成は鍵が無く、この環境ではできない）。`style.css` の規則はすべて `.mj-about` の下（ほかの HTML に `mj-about` は無い: `git grep -l mj-about -- '*.html'` → about/index.html だけ）。navbar.js は `/about/` のパスと、その値の時だけ働く `NAV_RACE_PAGES` の要素。`assets/nav.js`・`ask.mjs` は一覧に1語足しただけ
+- check-assets.yml を変えたので、作業ブランチで手動実行した（結果は下に書く）
+- Web Analytics の Cookie: 本番（/calendar/ と /pro/）を Playwright（UA に mj-internal）で開き、ビーコンの読み込みの後に `context.cookies()` が空・`document.cookie` が空だった（2026-12-09）
+
+文・根拠:
+
+| 文 | 根拠（ファイルと箇所） |
+|---|---|
+| ryoei.pro は、日本プロ麻雀連盟所属のプロ雀士・平野良栄が個人で運営しているサイトです | CLAUDE.md「概要」（個人サイト）、`pro/ryoei.hirano.30/index.html` の JSON-LD（Person・affiliation 日本プロ麻雀連盟） |
+| 日本プロ麻雀連盟の公式サイトではありません | 決定（2026-12-09） |
+| 公式サイトへのリンク `https://www.ma-jan.or.jp/` | docs/notes/pro-pages.md「連盟の公式の発信先: 公式 HP https://www.ma-jan.or.jp/」。ページで使っているのは同じドメインの個別のページ（`lib/dojo_guest.py` の `dojo_guest.html` など）で、トップの URL そのものはページに無い（下の「判断が必要なこと」） |
+| データは、各団体・大会の公式の発表、放送、公開されている記録をもとに、手作業と自動の取り込みで作っています | CLAUDE.md「データの流れ」（スプレッドシートが正本）、`sync-yotei.yml`（連盟の予定表の取り込み）・`update-live-channel.yml`（放送対局）・`regenerate-saikyo.yml`（最強戦・ABEMA）。指示の案の「連盟の公式の発表」は、最強戦（ABEMA・竹書房）・Mリーグの予定もあるので「各団体・大会の」に直した |
+| 放送対局・タイトル戦・連盟プロ・最強戦などは毎朝4時ごろ、すべてのページは毎週月曜に作り直す | docs/notes/github-actions.md「ワークフローの一覧」: `run-daily.yml`（毎日04:00 JST）が `update-live-channel`（/live・title/・pro/ を再生成）と `regenerate-saikyo` を呼ぶ。`fetch-youtube.yml`（毎週月曜 `run-weekly.yml` から）が `regenerate-page.yml` の `all` を呼ぶ |
+| 公式の記録と食い違うときは、公式の記録が正しいです | 指示の文面の案（決定の範囲の断り書き） |
+| 誤りや掲載についてのご連絡は、X の @retroeater へ | 決定（X への案内）、`pro/ryoei.hirano.30/index.html` の X のアイコン `https://x.com/retroeater`（`r/index.html` も同じ） |
+| 質問の文は AI の提供元（Anthropic の Claude API）へ送ります | docs/notes/ask-worker.md「Claude の呼び出しの設定」（`https://api.anthropic.com/v1/messages`） |
+| 質問の文と答えは、サービス改善のためにこのサイトで記録し、90日を過ぎたら消します | ask-worker.md 手順7（`questions` に日時・質問文・結果・型・答え・引数・ページの系統）、「週次の cron」2・3（ブックと D1 の90日を過ぎた行の削除）。質問欄の注意書き「ご質問の内容はサービス改善のため利用させていただく場合があります」（`assets/nav.js` の `ASK_NOTICES`）と食い違わない |
+| IP アドレスは記録しません（1日の回数の上限のために、元に戻せない形に変えた値をその日のうちだけ使います） | ask-worker.md 手順3（`ip_counts` は「Secret の塩・日付・IP」の SHA-256 だけ）・手順7（IP は書かない）、`workers/ask/src/ask.mjs` 329行（`DELETE FROM ip_counts WHERE day < ?`） |
+| お気に入り（★）・最近見た選手などは、この端末のブラウザにだけ保存し、保存した内容はサーバーに送りません | `scripts/generate_pro_pages.py` の `FAV_NOTE_HTML`、docs/new-page-checklist.md「localStorage の規約」、`assets/top_ask.js` の `askBody()`（送るのは質問・大会・文脈・ページの選手・系統だけ） |
+| 最近見た選手は ✕、お気に入りは ★ をもう一度押すと消えます | localStorage の規約（「1件ずつ ✕ で消せる」）、`assets/pro.js` 11行（個別ページの「お気に入り」で足す・外す） |
+| ログの現在地: ボタンを押したときだけ位置を尋ね、端末の中で使い、送らず保存しない | `assets/log.js` 4行（「位置は、現在地のボタンを押したときだけ聞く。送らず、保存しない」）・549〜563行 |
+| Cloudflare Web Analytics でページの閲覧の数などを数えています。Cookie は使いません | 全ページの `beacon.min.js`、docs/notes/cloudflare.md（Web Analytics〈RUM〉有効）、上の本番の Cookie の確かめ |
+| クレジット: 楽天ブックス | `lib/other_book.py` の `RAKUTEN_CREDIT_HTML`（読み込み）。pro/・トップと同じく予告は `<a>` の外 |
+| クレジット: Google マップ | `generate_log_pages.py` の `TERMS_HTML` の最初の段落（正規表現で取り出して読み込む。テストが log/ の文と同じことを確かめる） |
+| クレジット: 国土数値情報 | `generate_log_pages.py` の `SOURCE_HTML`（読み込み） |
+| クレジット: ABEMA「画像: ABEMA」 | `generate_saikyo_pages.py` の `THUMB_CREDIT`（読み込み） |
+| クレジット: YouTube のサムネイル | `lib/wayhome.py` の `THUMB_BASE`（img.youtube.com）、docs/decisions/live.md（og:image の YouTube のサムネイル）。今のページに表記は無いので「YouTube から表示しています」と出どころだけ書いた |
+| クレジット: X のプロフィール画像 | 各ページの `pbs.twimg.com/profile_images/`、docs/decisions/houou.md（選手の画像は X の画像）。表記は無いので出どころだけ |
+| クレジット: Bootstrap Icons（MIT License） | `lib/sns_icons.py` 7行（X は Bootstrap Icons の twitter-x）・`lib/wayhome.py` 258行（arrow-left）。ライセンスは twbs/icons の LICENSE（The MIT License） |
+| クレジット: Bootstrap（MIT License） | `assets/vendor/bootstrap/css/bootstrap.min.css` の先頭（Licensed under MIT） |
+| クレジット: three.js（MIT License） | `assets/vendor/three-0.169.0/three.module.min.js` の先頭（SPDX-License-Identifier: MIT）。使うのは r/（未公開）だけ |
 
 <!-- guide-links -->
 ---
