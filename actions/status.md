@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 09:25 JST
+- 書き出した時刻: 2026-12-09 09:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -232,14 +232,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 09:26 | push | cloudflare | success | #1254（48196097480） | 0分43秒 |
 | 2026-12-09 09:11 | workflow_dispatch | work/1208-prp-note | success | #1253（48193747130） | 6分17秒 |
 | 2026-12-09 04:00 | workflow_dispatch | work/1208-prp-note | success | #1252（48136884284） | 6分42秒 |
 | 2026-12-09 03:14 | workflow_dispatch | work/1208-prp-note | success | #1251（48127888303） | 6分09秒 |
 | 2026-12-09 02:44 | workflow_dispatch | work/1208-prp-note | success | #1250（48121955104） | 7分17秒 |
-| 2026-12-09 02:43 | workflow_dispatch | work/1208-prp-note | cancelled | #1249（48121720825） | 1分05秒 |
-
-- #1249 cancelled: ジョブ「regenerate」 ステップ「楽天の書影を取得」
-- #1249 cancelled: ジョブ「wayhome_notice」
 
 ## regenerate-saikyo.yml
 
@@ -261,11 +258,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 09:26 | push | cloudflare | success | #156（48196097396） | 0分29秒 |
 | 2026-12-08 19:59 | push | cloudflare | success | #155（48045272892） | 0分46秒 |
 | 2026-12-08 17:05 | push | cloudflare | success | #154（48016354758） | 0分35秒 |
 | 2026-12-08 13:50 | push | cloudflare | success | #153（47989641961） | 0分27秒 |
 | 2026-12-08 13:04 | push | cloudflare | success | #152（47983690399） | 0分30秒 |
-| 2026-12-08 07:47 | push | cloudflare | success | #151（47937792416） | 0分34秒 |
 
 ## research-candidates.yml
 
