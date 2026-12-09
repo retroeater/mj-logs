@@ -59,17 +59,69 @@ AI 検索の入力欄の中の例文（placeholder）を、トップ・カレン
 
 ## 経過
 
+- 着手前の確かめ:
+  - 指示欄の末尾は指示文の最後の行と一致した
+  - 同じ Chat-Ref のコミット・`work/1209-top-3` は無かった
+  - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無かった
+  - #101 は Open で、他のセッションの着手中のコメントは無かった（着手中のコメントを書いた）
+- 前提の事実は実物と合っていた:
+  - `ASK_PLACEHOLDERS`・`ASK_PLACEHOLDER`・`PRO_PLAYER_PLACEHOLDER`・`askPlaceholder(context, pathname)`・`input.placeholder = …` の1か所・テスト2本・top-page.md 55行
+  - ask-worker.md「予定（横断の型 `schedule`）」の「答えられる問いの例」に「次の決勝はいつ？」があった。「答えられない問い」に、トップ・カレンダー・放送対局から送ると予定の型が働かない、という条件は無い（予定の型は問いの語〈次の・いつ〉で選ぶ）
+  - `assets/nav.js` を読み込む URL に版のクエリは無く、再生成は要らない
+- 未マージの work/ ブランチ:
+  - `assets/nav.js` を変えているのは work/1209-srv（CHAT-1209-SRV-12）だけだった
+  - 変えているのは `ASK_SECTION_DIRS` に `about` を足す1行で、例文の定数・`askPlaceholder()` とは別の箇所なので止まらなかった。マージの順によってはこの行の近くで取り込みが要る
+  - その版では about/ は予定の系統ではないので、例は「例：現鳳凰位は？」のまま
+- 実装（f2a1947c20）:
+  - `SCHEDULE_SECTIONS`（top・calendar・live）と `SCHEDULE_PLACEHOLDER`（「例：次の決勝はいつ？」）を足した
+  - `askPlaceholder(context, pathname, section)` の順は、連盟プロの個別ページ ＞ 大会（context）＞ 予定の系統 ＞ `ASK_PLACEHOLDER`
+  - 系統は `buildAsk()` がすでに求めている `askSection()` の値を渡す。判定は二重に書いていない。404 は `askSection()` が '' なので既定の例になる
+  - docs/notes/top-page.md 55行と design.md の共通ナビの行を直した
+- テスト `test_schedule_placeholder_on_schedule_pages` を足した。確かめた組:
+  - 予定の例: `/`・`/index.html`・`/calendar/`・`/live/` と下のページ
+  - 「例：現鳳凰位は？」: `/title/`・`/pro/`・`/wayhome/`・`/resource_dictionary.html`・live/ の 404・`/top/`
+  - 今の大会の例: `/houou/`・`/jwrc/`・`/wrcr/`
+  - 今の例: 連盟プロの個別ページ
+  - 修正前のコードで落ちることを先に確かめた（「例：現鳳凰位は？」 != 「例：次の決勝はいつ？」）
+  - `test_pro_player_page_sends_player_and_its_placeholder` から、2引数で `/` を確かめる行を外した
+- 自己レビュー:
+  - 1回目: 要修正なし。任意3件を入れた（5b3f543683）
+    - nav.js のコメントを直した
+    - 呼び出しが `section` を渡していることの assertIn を足した。外した写しで落ちることを確かめた
+    - ask-worker.md の答えられる問いの例に、入力欄の例にも使うことを書き添えた
+  - 2回目: 問題なし
+- テスト: `python3 -m unittest discover -s scripts/tests` はすべて OK
+- 見た目（`npx wrangler dev --port 8789 --ip 127.0.0.1 --persist-to /tmp/wrangler-state`、Playwright）:
+  - トップ・`/calendar/`・`/live/`・`/title/`・`/jwrc/`・`/pro/sho.shiratori.23/` の欄を 360px・1280px で開いた
+  - 例文の幅と欄の内側の幅（文字幅/内側の幅）:
+
+    | ページ | 360px | 1280px |
+    |---|---|---|
+    | 予定の例（3ページ） | 162/256 | 162/296 |
+    | `/title/` | 129/256 | 129/296 |
+    | `/jwrc/` | 211/256 | 211/296 |
+    | `/pro/sho.shiratori.23/` | 179/256 | 179/296 |
+
+  - どれも欠けずに入った。ページの JS のエラーは無かった
+  - 写真は docs/logs/CHAT-1209-TOP-58/（`<ページ>-<幅>.png`、欄の部分）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち（実装・テスト・見た目の確かめは済み。マージはしていない）
 - ブランチ: work/1209-top-3
 - ログ: https://github.com/retroeater/mj/blob/work/1209-top-3/docs/logs/CHAT-1209-TOP-58.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top-3
-- 確認用URL: なし
-- マージ: 未
-- issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: プレビューあり（URL は最終報告）。見た目は wrangler dev で確かめた。印は、トップで AI 検索のアイコンを押すと入力欄の例が「例：次の決勝はいつ？」になること
+- マージ: 未（判断待ち）
+  - マージで動く自動処理の見込み: Workers Builds の本番反映。`assets/nav.js` は `*.js` の変更ではないので、push 検知の再生成は走らない見込み（`paths` は `scripts/generate_*.py`・`scripts/lib/**`・最上位の `*.js` など）
+- 平野さんの確認手順（マージの後、本番）:
+  1. https://ryoei.pro/ で AI 検索のアイコンを押し、入力欄の例が「例：次の決勝はいつ？」であることを見る
+  2. そのまま「次の決勝はいつ？」を送り、この先の決勝の予定が答えに出ることを確かめる
+  3. `/calendar/`・`/live/` も同じ例であること、`/title/` は「例：現鳳凰位は？」、`/jwrc/` は「例：現タイトルホルダーは？」のままであることを見る
+- issue: #101（閉じていない）
+- 判断が必要なこと:
+  - 未マージの work/1209-srv（CHAT-1209-SRV-12、about/ の追加）も `assets/nav.js` の `ASK_SECTION_DIRS` を変えている。例文の箇所とは別だが、後からマージする側は取り込みが要る見込み
+- 未確認の項目: 本番で「次の決勝はいつ？」が答えられること（マージの後に平野さんが確かめる。プレビューからは Worker に届かない）
 - エラー: なし
 
 <!-- guide-links -->
