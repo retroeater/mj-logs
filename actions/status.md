@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 13:17 JST
+- 書き出した時刻: 2026-12-09 13:20 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 13:18 | push | work/1209-lvp-okuri | in_progress | #2370（48227461270） |  |
 | 2026-12-09 13:12 | push | work/1209-prp | success | #2369（48226723283） | 1分42秒 |
 | 2026-12-09 13:09 | push | work/1209-aic-source | success | #2368（48226262975） | 1分40秒 |
 | 2026-12-09 13:07 | push | work/1209-aic-source | success | #2367（48226032568） | 1分52秒 |
 | 2026-12-09 13:05 | push | work/1209-bks | success | #2366（48225753079） | 1分32秒 |
-| 2026-12-09 13:04 | push | work/1209-aic-source | success | #2365（48225694086） | 1分58秒 |
 
 ## check-build-failure.yml
 
@@ -232,7 +232,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 13:12 | workflow_dispatch | work/1209-prp | in_progress | #1279（48226732443） |  |
+| 2026-12-09 13:12 | workflow_dispatch | work/1209-prp | success | #1279（48226732443） | 6分37秒 |
 | 2026-12-09 13:05 | push | cloudflare | success | #1278（48225771720） | 3分53秒 |
 | 2026-12-09 12:53 | workflow_dispatch | work/1209-bks | success | #1277（48224338611） | 8分19秒 |
 | 2026-12-09 12:45 | push | cloudflare | success | #1276（48223222631） | 1分25秒 |
