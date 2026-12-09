@@ -163,17 +163,57 @@
 | レビュー | 要修正なし |
 | `git diff --stat origin/cloudflare...HEAD` が「マージ:」の行の範囲 | 収まる（12ファイル: `_redirects`・`calendar/index.html`・`docs/decisions/page-release.md`・`docs/logs/CHAT-1209-LVP-99.md`・`docs/notes/` の3本・`llms.txt`・`navbar.js`・`scripts/generate_calendar_page.py`・`scripts/tests/test_calendar_page.py`・`sitemap-pages.xml`） |
 
+### マージ
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1209-lvp:cloudflare`: `f65fc55f45..664e2d8baf`
+- 664e2d8baf の check-run「Workers Builds: mj」: success
+- 自動再生成（regenerate-page.yml、run 48196097480）: success。対象は `calendar_page` だけで「calendar/index.html は変わりません」「変更なし」（再生成のコミットは無い）
+
+### 本番の確かめ（2026-12-09 00:27 UTC、マージから約1分で反映。UA に mj-internal）
+
+| 確かめ | 結果 |
+|---|---|
+| `https://ryoei.pro/calendar/` | 200 |
+| robots の noindex | HTML の meta なし・応答ヘッダの `x-robots-tag` なし |
+| 本番の `navbar.js` のメニューの「カレンダー」 | `<a class="dropdown-item" href="/calendar/">カレンダー`（`target` なし） |
+| 本番の `sitemap-pages.xml` | `<loc>https://ryoei.pro/calendar/</loc>` が1件 |
+| 本番の `llms.txt` | `https://ryoei.pro/calendar/` が1件 |
+| `https://ryoei.pro/resource_calendar.html` | 301 で `https://ryoei.pro/calendar/` へ |
+
+### issue
+- #728: 本文の「段2 公開する」のうち済んだ項目にチェックを入れた（公開の条件をコメントに書く・noindex・navbar・サイトマップ・`llms.txt`・head の確かめ〈共有ボタンは無い。log/・辞書と同じ〉・旧 URL の 301 と redirects.md・static-generation.md など・マージ〈決定により確かめが通ればマージ〉・Workers Builds・本番の HTML・作る issue へのコメント）。X の告知の項目には「公開の時点では告知しない（2026-12-09 の決定）」を添えた。公開した日・マージの SHA・本番の確かめ・チェックを入れなかった項目（公開前の Search Console の数字、準備の指示の着手時の regenerate-page.yml の手動実行〈check・calendar_page〉）・残りをコメントし、「状況: 待ち」を外して閉じた
+- #727: 公開した日とマージの SHA をコメントした
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-lvp（マージ済み）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-LVP-99.md
+- 比較URL: https://github.com/retroeater/mj/compare/f65fc55f45...664e2d8baf
+- 確認用URL: 本番 https://ryoei.pro/calendar/（noindex なし。メニュー「リソース > カレンダー」から同じタブで開く。https://ryoei.pro/resource_calendar.html は `/calendar/` へ 301）
+- マージ: 済み（`f65fc55f45..664e2d8baf`）。マージの条件の表は `## 経過`「取り込みの後のやり直しとマージの条件」（すべて通った）。本番の確かめの表は `## 経過`「本番の確かめ」（すべて通った）。自動再生成は `calendar_page` だけが対象で、変更なし
+- issue: #728（済んだ項目にチェック、公開の結果と残りをコメント、「状況: 待ち」を外して閉じた）、#727（公開した日とマージの SHA をコメント）
+- 判断が必要なこと:
+  - 平野さんに残る作業: 実機での確かめ（navbar から開けて見え方と操作が崩れていないか）、X と LINE の投稿画面でのカード表示の確かめ、Search Console での `sitemap.xml` の再送信と `/calendar/` の URL 検査。チャット側: 1週間後の登録の結果を確かめる予定をカレンダー「ryoei.pro」に作る。告知は公開の時点では行わない（決定どおり）
+  - docs/notes/redirects.md の `/resource_calendar.html` の行は「別名」の節に残した（節の前置き「サイトのリンクが今も使っている転送」とは合わなくなった。79行目の注記で補った）。「棚卸しの対象」へ移すか（`/resource_logs.html` は /log/ の公開のときに移した形）を決めてほしい
+  - #728 のチェックを入れなかった2項目: 公開前の Search Console の数字は取っていない。準備の指示の着手時の regenerate-page.yml の手動実行（check・calendar_page）はしていない（マージの push の再生成が calendar_page を生成して変更なしだった）
+  - 指示文が着手の後にもう一度貼られた（決定の4つ目〈告知は公開の時点では行わない〉が足された版）。「指示」欄は最初の版のまま、足された行を `## 経過` に写した
+  - レビューの nit（直していない）: 文書の「2026-12-09 に…替えた」は経緯の追記で、なくても足りる。`sitemap-pages.xml` の冒頭のコメントの対象の列挙に log/・calendar/ が無い（log/ の公開のときからのずれ）
+  - 残っている文書のずれ（#727 に書いた2点）: `docs/notes/redirects.md`「常設」の表、`docs/notes/static-generation.md`「ページの一覧」の前置きの文
+- 未確認の項目:
+  - 本番を実機・ブラウザで見た見え方（headless Chrome で見たのはプレビュー。本番は HTTP の確かめまで）
+  - X・LINE のカード表示、Search Console の登録の結果（人の作業と、結果を待つ確かめ）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 664e2d8b）: https://github.com/retroeater/mj-logs/tree/main/guide/664e2d8b
+ガイド文書（この版を写した時点の最新、mj 2eadc0aa）: https://github.com/retroeater/mj-logs/tree/main/guide/2eadc0aa
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f65fc55f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2eadc0aa/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2eadc0aa.md
