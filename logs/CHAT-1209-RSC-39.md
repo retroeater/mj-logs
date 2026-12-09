@@ -108,17 +108,14 @@ pro/ の個別ページの CD の面（#729、PRP の系列）のために、CD 
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1209-RSC-40
-- ブランチ: work/1209-rsc（未マージ。コードは 6b82166392・fc72795d1b）
-- ログ: https://github.com/retroeater/mj/blob/work/1209-rsc/docs/logs/CHAT-1209-RSC-39.md
+- 状態: 完了
+- ブランチ: work/1209-rsc（コードは 6b82166392・fc72795d1b。種別 H は一度きりで捨てたのでマージしない）。このログは CHAT-1209-RSC-41 で work/1209-rsc-log から cloudflare へ入れた
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-RSC-39.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-rsc
 - 確認用URL: なし（生成物・ページは変えていない）
-- マージ: 未（指示のとおり判断待ち。止まる条件に当たり、楽天の本実行もしていない）
+- マージ: コードはしない（CHAT-1209-RSC-41 の決定）。ログだけ CHAT-1209-RSC-41 で入れた
 - issue: #729（着手中と判断待ちのコメント。本文・状態・ラベルは変えていない）
-- 判断が必要なこと:
-  1. 止まる条件「在籍の人数が選手マスタの全行数と同じ」に当たった（dry-run で 1098人・1098行）。「プロ」シートは全行が「表示」Y の在籍者だけの表で、pro/ の個別ページも 1,098件。この条件を外して（または「0人」だけにして）本実行してよいか。外すなら続きの指示で、コードの1行と試験の1本を直してから dry_run を外して起動する（待ち 約24〜30分）
-  2. 未マージの `work/1115-rsc-autowrite`（RSC-31、2026-11-15 にマージしないと決めたもの）が、この指示と同じ `parse_args` と「実行」の env を変えている。止まる条件の字面には当たるが、並行する作業ではないので止まらずに進めた。これでよいか
-  3. 種別を残す（マージ）か一度きりで捨てるか（指示の完了条件のとおり。結果を見た後に決める）
+- 判断が必要なこと: なし（回答: CHAT-1209-RSC-41）
 - 未確認の項目:
   - 楽天の CD 検索の本実行（表1・表2、岡田紗佳「国士無双LOVE」〈JAN 4943674447381〉・灘麻太郎・武田雛歩の盤が出るか）は未実施
   - 「候補の調べもの」の run 47899610594（cloudflare、2026-12-07 19:13 UTC）が jobs の無いまま queued で残っている（ほかの実行は止めていない。触っていない）
@@ -127,12 +124,12 @@ pro/ の個別ページの CD の面（#729、PRP の系列）のために、CD 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj abdbf037）: https://github.com/retroeater/mj-logs/tree/main/guide/abdbf037
+ガイド文書（この版を写した時点の最新、mj ad968cbd）: https://github.com/retroeater/mj-logs/tree/main/guide/ad968cbd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md

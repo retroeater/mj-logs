@@ -164,7 +164,7 @@ BKS-07 の表から変わった点: work/1208-prp-note で `generate_pro_pages.p
 
 ## 報告
 
-- 状態: 判断待ち（mj_書籍の同期の dry-run が「更新 1件」で、止まる条件に当たった。マージしていない）
+- 状態: 判断待ち（mj_書籍の同期の dry-run が「更新 1件」で、止まる条件に当たった。マージしていない） / 続き: CHAT-1209-BKS-09
 - ブランチ: work/1209-bks
 - ログ: https://github.com/retroeater/mj/blob/work/1209-bks/docs/logs/CHAT-1209-BKS-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-bks
@@ -183,12 +183,12 @@ BKS-07 の表から変わった点: work/1208-prp-note で `generate_pro_pages.p
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ba32b3b8）: https://github.com/retroeater/mj-logs/tree/main/guide/ba32b3b8
+ガイド文書（この版を写した時点の最新、mj ad968cbd）: https://github.com/retroeater/mj-logs/tree/main/guide/ad968cbd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md

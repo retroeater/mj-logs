@@ -159,6 +159,6 @@ API を使わず、最強戦の旧公式サイト（mahjong-saikyosen.jimdoweb.c
 
 ## 動かし方
 
-1. https://github.com/retroeater/mj/actions/workflows/research-candidates.yml の「Run workflow」（ブランチは `cloudflare`）。Claude Code は `actions_run_trigger`
+1. https://github.com/retroeater/mj/actions/workflows/research-candidates.yml の「Run workflow」（ブランチは `cloudflare`）。Claude Code の起動は docs/notes/cloud-sessions.md「GitHub の操作（gh は REST だけ）」
 2. まず `dry_run` のまま、対象・プロンプトの字数・見込みと、候補タブの見出しの状態を実行サマリで見る
 3. `dry_run` を外すと、API を呼んで候補タブに1件ずつ足す。実行サマリに結果の表と実額・トークン数・検索回数が出る

@@ -239,17 +239,14 @@ CHAT-1209-RSC-39 の「判断が必要なこと」1・2 に答え、楽天ブッ
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1209-RSC-41
-- ブランチ: work/1209-rsc（未マージ。コードは RSC-39 の 6b82166392・fc72795d1b と、この指示の c11387445c）
-- ログ: https://github.com/retroeater/mj/blob/work/1209-rsc/docs/logs/CHAT-1209-RSC-40.md
+- 状態: 完了
+- ブランチ: work/1209-rsc（コードは RSC-39 の 6b82166392・fc72795d1b と、この指示の c11387445c。種別 H は一度きりで捨てたのでマージしない）。このログは CHAT-1209-RSC-41 で work/1209-rsc-log から cloudflare へ入れた
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-RSC-40.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-rsc
 - 確認用URL: なし（生成物・ページは変えていない）
-- マージ: 未（指示のとおり判断待ち）
+- マージ: コードはしない（CHAT-1209-RSC-41 の決定）。ログだけ CHAT-1209-RSC-41 で入れた
 - issue: #729（判断待ちのコメント。本文・状態・ラベルは変えていない）
-- 判断が必要なこと:
-  1. 種別 H を残す（マージ）か、一度きりで捨てるか（表1 39件・表2 615件。表1にも同姓同名の別人と見られる盤が混ざる）
-  2. 表2 は先頭100件のうち86件が1つの登録名に当たった盤で、残り 515件はログにも無い。残りが要るなら、表2 を登録名ごとの件数にまとめる・1人あたりの件数で切るなどの出し方に変えて引き直す（約30分）か
-  3. 武田雛歩の盤は表1・表2の先頭100件に出なかった（楽天のアーティスト名が違う・楽天に無い見込み。チャット側の Web 検索で補う対象）
+- 判断が必要なこと: なし（回答: CHAT-1209-RSC-41）
 - 未確認の項目:
   - `outOfStockFlag=1` で品切れの盤が実際に増えたか（付けない回と比べていない。楽天の文書はこのセッションから読めなかった）
   - 「候補の調べもの」の run 47899610594（cloudflare、jobs の無いまま queued）は触っていない
@@ -258,12 +255,12 @@ CHAT-1209-RSC-39 の「判断が必要なこと」1・2 に答え、楽天ブッ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4dd94d49）: https://github.com/retroeater/mj-logs/tree/main/guide/4dd94d49
+ガイド文書（この版を写した時点の最新、mj ad968cbd）: https://github.com/retroeater/mj-logs/tree/main/guide/ad968cbd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dd94d49/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dd94d49/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dd94d49/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dd94d49/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dd94d49/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dd94d49/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md

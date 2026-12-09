@@ -726,15 +726,40 @@ CHAT-1209-RSC-40 の判断待ちに答える。表2（部分一致 615件）を�
 | 4988002425884 | ch U - channel U | ch U - channel U | 吉田直 | 2002-02-21 |  |  | https://books.rakuten.co.jp/rb/3825546/ / ビクターエンタテインメント / 吉田直樹 |
 | 5052498750023 | 【輸入盤】感謝愛人 | 感謝愛人 | 李佳 | 2011-09-23 |  |  | https://books.rakuten.co.jp/rb/12580558/ / Warner Bros./wea / リー ジアウェイ 李佳薇 |
 
+### 手順2・3
+
+- work/1209-rsc-log を origin/cloudflare から作り、RSC-39・40・41 のログを work/1209-rsc の最新（ad97968ae0）から写した。ログと同じ名前のフォルダは無い
+- RSC-39・40 のログの `## 報告` を直した: 状態を「完了」、判断が必要なことを「なし（回答: CHAT-1209-RSC-41）」にし、その下の子の行（1.〜3.）は消した（子の行が残ると自動の削除で「なし」と読まれないため。中身はこのログの指示とこの節の決定で答えた）。「ブランチ」「ログ」「マージ」の行も、コードはマージせずログだけを入れる形に直した
+- 決定を docs/decisions/automation.md の「2026-12-09（CHAT-1209-RSC-39〜41、#729）」に書いた（RSC-39・40 の節は work/1209-rsc にだけあり cloudflare に無いので、RSC-39〜41 を1つの節にまとめた）
+- work/1209-rsc（コード・試験・ワークフロー・docs/notes の H の行、RSC-39・40 の決定の節）はマージしない。ブランチは消さない
+- 差分を見直した: origin/cloudflare との差は RSC-39〜41 のログと docs/decisions/automation.md だけ。決定の文は指示の「決定」と一致。コミットメッセージに閉じるキーワードは無い
+- 最初の push の前に cloudflare が進んでいた（他セッションのログ3件）ので origin/cloudflare を取り込み（衝突なし）、再 fetch して祖先であることを確かめてから `git push origin work/1209-rsc-log:cloudflare` で入れた（0039877faf..07bdf6742a）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-rsc（表2 の出し直しの実行とコード。マージしない）・work/1209-rsc-log（ログと決定。cloudflare へ入れた）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-RSC-41.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-rsc
+- 確認用URL: なし（生成物・ページは変えていない）
+- マージ: ログと決定のみ（07bdf6742a。work/1209-rsc-log を cloudflare へ早送りで入れた）。work/1209-rsc のコードはマージしない
+- issue: #729（結果のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - `outOfStockFlag=1` で品切れの盤が実際に増えたか（付けない回と比べていない。楽天の文書はこのセッションから読めない）。種別 H を捨てたので追わない
+  - 「候補の調べもの」の run 47899610594（cloudflare、jobs の無いまま queued）は触っていない
+  - 「CD」シートの見出しには「品番」があり、指示の表の形には無い（表は指示の形で出した。灘麻太郎の3件を平野さんが入れるときに品番を埋めるかは平野さんの手作業）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0039877f）: https://github.com/retroeater/mj-logs/tree/main/guide/0039877f
+ガイド文書（この版を写した時点の最新、mj ad968cbd）: https://github.com/retroeater/mj-logs/tree/main/guide/ad968cbd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ad968cbd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md
