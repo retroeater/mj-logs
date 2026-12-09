@@ -147,14 +147,19 @@
 - (6) 要修正なし
 - push の直前に cloudflare が進んでいたので `git merge origin/cloudflare` で取り込んだ（衝突なし。差は docs/logs/CHAT-1209-BKS-09.md だけ）
 
-## 報告
+### マージの後（本番の配信物）
+
+- `git push origin work/1209-srv:cloudflare`（直前の再 fetch で `merge-base --is-ancestor origin/cloudflare HEAD` が真）。cloudflare は c8bc196344..b8a7d3d872
+- 本番の `/robots.txt`（`curl -A mj-internal`、2026-12-09 03:30:24 UTC、push から約1分）: `content-type: text/plain; charset=utf-8`、本文はリポジトリの `robots.txt` と一致（`diff` 差分なし。クエリ付きの URL と素の URL の両方）。Cloudflare の管理の段は前置されていない（D24 の「Cloudflare の段と二重になる場合」には当たらない）
+- 本番の `/llms.txt` の8行目: 直した文で返る
+- これは配信物そのものの取得で、check-runs による推定ではない
 
 - 状態: 完了
 - ブランチ: work/1209-srv
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-SRV-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
-- 確認用URL: プレビューは見ていない（本番の `/robots.txt` を確かめる）
-- マージ: 未（この後に記入）
+- 確認用URL: なし（プレビューは見ていない。本番の `/robots.txt`・`/llms.txt` をマージの後に確かめた。経過の「マージの後」）
+- マージ: 済（b8a7d3d872。fast-forward で cloudflare へ）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -171,4 +176,4 @@
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/79a03355.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ce6aa662.md
