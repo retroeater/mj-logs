@@ -74,16 +74,45 @@ JBK のチャット（2026-10-15〜12-09、女流勉強会 /study/ の作成か�
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致することを確かめた。Chat-Ref の重複なし。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている
 - 作業ブランチ: work/1209-jbk はローカル・リモートともマージ済みで `origin/cloudflare` の祖先。`git merge --ff-only origin/cloudflare` で進めた
+- 手順1: 同じ論点の issue を検索した（「決定 日付 指示文」「決定欄」「instruction-template 決定」「記憶 日付」、クローズ済みを含む）。同じ論点は無い（近いのは #492〈ガイド文書の事後処理〉・#565〈文書参照の検査〉で別の論点）。#576 に他のセッションの着手中のコメントは無い。着手中のコメントを書いた（本文・状態・ラベルは変えない）
+- 追記先を読んだ: instruction-template.md の雛形と手前の箇条書き、chat-side-operations.md「書く前に実物で確かめる」「平野さんの判断とマージの許可」、study.md の末尾（CHAT-1209-JBK-14 の節）、operations.md の「2026-12-09（CHAT-1209-UHB-06・CHAT-1209-UHB-07）」の節
+  - 一句と同じ趣旨の記述は雛形の中に無い。chat-side-operations.md「平野さんの判断とマージの許可」の「日付は判断した日にする（Chat-Ref の日付ではない）」とは矛盾しない（一句は出典を添えられないときの扱いを足すもの）。同文書は範囲の外なので変えていない
+- 大きさ（作業ブランチの上、`check-assets.yml` の値。警告域 12288・上限 14336）:
+  - 足す前: 10737 bytes（警告域まで 1551、上限まで 3599）
+  - 足した後: 10914 bytes（警告域まで 1374、上限まで 3422）。警告は出ない。純増の検知は chat-side-operations.md だけが対象で、変えていない
+- 未マージのブランチ（work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1205-top・1209-lvp-rec・1209-prp・1209-rsc・1209-srv）は、どれも 3 ファイル（instruction-template.md・study.md・operations.md）を変えていない
+- 手順2: 一句を雛形の「### 決定」の括弧書きの末尾に足した。study.md に「2026-12-09（CHAT-1209-JBK-15）」の節（決定2件）、operations.md の末尾に同じ見出しの振り返りの節を足した（形は UHB-06・07 の節にそろえた）
+  - 指示文の「VSH-01」はコミットのトレーラで CHAT-1016-VSH-01 と確かめて書いた。欠番の JBK-06・JBK-11 はコミットが無く日付を確かめられないので、識別子に日付を付けずに書いた
+- 成果物のコミット: f14280b00a
+- 手順3: CHAT-1209-JBK-14 のログの `## 報告` を、状態「完了」、「判断が必要なこと」を1行の「なし（回答: …）」、「未確認の項目」を「なし（公開は 2026-12-23 の指示で扱う。チャット側の再開の予約あり）」にした
+  - branch-operations.md「作業ログの寿命」: 削除の判定は「未確認の項目」の中身を見ない。時機を待つ確かめはチャット側が予約に移す規則で、再開の予約があるため「なし（…）」にした。「判断が必要なこと」は子の行の無い1行にした
+  - JBK-14 のログは完了になり、週次の片付けで消える（2026-12-23 より前の見込み）。公開で変えるファイルの一覧が報告から外れるので、#576 の決定のコメントに写した
+- #576 に決定2件をコメントした（本文・状態・ラベルは変えない）。公開の指示のための補足: 検索欄の読み上げは `scripts/generate_study.py` 116行目の「講師の名前で絞り込み」。36行目の `HERO_DESC`「最新話から講師の名前で振り返れます。」も同じ言い方だが、決定に含まれるかは公開の指示を作るときにチャット側で確かめる、とコメントに書いた
+- 自己レビュー: 変えたのは docs だけ（コード・生成物・ワークフロー・配信設定なし）なので行っていない
+- マージの前の取り込み: push の後に fetch すると `origin/cloudflare` が進んでいた（SRV-06・LVP-105・LVP-106 のログと決定、6022a287e6 まで）。`git merge --no-edit origin/cloudflare` で `docs/decisions/operations.md` が衝突した。衝突は末尾への追記どうしで、こちらの「2026-12-09（CHAT-1209-JBK-15）」の節と、先に入った「2026-12-09（CHAT-1209-LVP-106）」の節が同じ位置に足された形。指示の止まる条件「取り込みで衝突する」に当たるので、解かずに `git merge --abort` で戻し、マージしていない。成果物（instruction-template.md を含む）が未マージなので、ログも cloudflare へは入れていない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1209-jbk
+- ログ: https://github.com/retroeater/mj/blob/work/1209-jbk/docs/logs/CHAT-1209-JBK-15.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-jbk
+- 確認用URL: なし（docs のみ）
+- マージ: 未（取り込みで docs/decisions/operations.md が衝突したため止まった）
+- issue: #576（着手中のコメント、決定2件のコメント）
+- 判断が必要なこと: 取り込みでの docs/decisions/operations.md の衝突（末尾への追記どうし。両方の節を残し、LVP-106 の節の後に JBK-15 の節を置けば解ける）。解いてマージしてよいか
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 927b90f4）: https://github.com/retroeater/mj-logs/tree/main/guide/927b90f4
+ガイド文書（この版を写した時点の最新、mj 6022a287）: https://github.com/retroeater/mj-logs/tree/main/guide/6022a287
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md

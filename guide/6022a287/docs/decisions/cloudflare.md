@@ -335,3 +335,9 @@
 - books/ の廃止の後片付けとして、① docs/notes/static-generation.md の「ページの一覧」の books/ の項目と cloudflare.md の books/ の行を今に合わせる、② generate_saikyo_pages.py・generate_video_wayhome.py の img/ogp.png の古いコメントを直す、③ /img/ogp.png をほかが参照していなければ消す
 - 止まる条件に当たらなければ、プレビューの確認なしでマージしてよい
 - 作業中の回答: なし（/img/ogp.png を promo_video が使っていることと、未マージの work/1205-top が同じ行を変えていることで、洗い出しの後に止めた）
+
+## 2026-12-09（CHAT-1209-BKS-11）
+
+- /img/ogp.png は promo_video の締めの画面が使っているので消さない。promo_video の締めの画面を替えることもしない（BKS-10 の判断1への答え）
+- books/ の廃止の後片付けは、文書とコメントの直しだけ行う。止まる条件に当たらなければ、プレビューの確認なしでマージしてよい
+- 作業中の回答: なし

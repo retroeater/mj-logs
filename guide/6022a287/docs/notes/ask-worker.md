@@ -154,7 +154,7 @@ pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の
 |---|---|---|---|
 | `champions`（鳳凰位の一覧） | `entry`（入会期の数）・`from`・`to`（鳳凰戦の期）・`name` | `{name, entry, terms}`（人ごと、最初に獲った期の順） | `/title/houou/` |
 | `final`（決勝の結果） | `term`（必須） | `{rank, name}` | `/title/houou/<期>.html` |
-| `player`（選手の成績） | `name`（必須）・`term` | `{period, league, place, result, total}`（入替戦に出た期は `playoff: true`。答えの指示で「result はその入替戦の後の結果」と伝える） | 在籍者は `/houou/players/?name=`、それ以外は最後の期の `/houou/race/?term=&league=` |
+| `player`（選手の成績） | `name`（必須）・`term` | `{period, league, place, result, total}`（入替戦に出た期は `playoff: true`。答えの指示で「result はその入替戦の後の結果」と伝える） | 在籍者は `/houou/players/?name=`、それ以外は得点のある最後の期（`seasons` と同じ「得点のある行」。鳳凰位の行・途中で退いた得点の無い行は順位変動の表に無いので数えない）の `/houou/race/?term=&league=`。その期が順位変動の表の無い第22期以前なら出典を付けない（大会の設定 `raceFrom`。2026-12-09 の決定、CHAT-1209-AIC-105・AIC-106） |
 | `league`（リーグの顔ぶれ・人数・順位） | `term`・`league`（必須）・`half`（前/後、1/2）・`rank`（その順位の選手だけ、2026-10-19。1回目の指示で読み方を書くのは鳳凰戦だけ） | `{place, name, result, total}`（順位の順） | `/houou/race/?term=<期>-<1|2>&league=<リーグ>`（通期の A1・A2・鳳凰位は `?term=<期>`、#541） |
 | `ranking`（記録の上位） | `division`（9部門の名前、必須。houou/ と同じ略称〈通算・期平均…〉で、旧い名前〈通算得点・通算得点/期…〉も `DIVISION_ALIASES` で受ける、2026-10-16）・`limit`・`rank`（「N番目」の位置の順位の選手〈同率は全員〉。2026-10-19 に鳳凰戦で足し、#618 で4大会に広げた。1回目の指示の読み方は共通の `RANK_LINE`） | `{rank, name, value}` | その部門の `/houou/ranking/…/`（出典の名前は「鳳凰戦 ランキング（通算）」の形） |
 | `live`（放送対局の一覧・回数） | `term` | `{period, stage, date, players, url}`（/live に載っている対局だけ。鳳凰戦は決定戦のページだけなので、回数は決定戦の数） | 各ページ（無ければ `/live/houou/`） |
@@ -177,7 +177,7 @@ pro/ のトップの欄も pro/ の作業で外した。ページの中の欄の
 - 「記録の上位」の既定の件数 10・上限 30
 - 名前の候補の上限 5
 - `league` で前期・後期の指定が無いときは、データのある新しいほう（後期→前期）で答える
-- 退会者の「選手の成績」の出典は最後の期の順位変動（個人成績のページは在籍者だけのため）
+- 退会者の「選手の成績」の出典は、得点のある最後の期（タイトルとして迎えた期・途中で退いた得点の無い行は数えない）の順位変動（個人成績のページは在籍者だけのため）。表の無い期（鳳凰戦の第22期以前）なら付けない（2026-12-09 の決定、CHAT-1209-AIC-105・AIC-106）
 
 ## Worker（mj-ask）
 

@@ -85,16 +85,63 @@
   - 親の子の候補 #262・#271・#415・#227・#220・#417・#529・#642 はどれも open。#262・#271・#415・#227 は親なし、ほかの4件は親が #296
   - ラベル「分野: 整理・保守」「対象: 全ページ」「分野: データ」「対象: houou_leagues」は実在する
   - 本文の冒頭に新サイト送りが書いてある issue: #4（「新サイト（#296）送り」）・#233（「新サイト（#296）で対応。」）。本文は変えずにコメントで取り消す
+- 手順2:
+  - #296 に着手中のコメント: https://github.com/retroeater/mj/issues/296#issuecomment-7540439184
+  - 18 件に取り消しのコメント（行き先・理由。#373・#376 はコアバリューの行、#4・#233 は本文の冒頭を変えていない旨の行を含む）→ `DELETE /repos/retroeater/mj/issues/296/sub_issue`（sub_issue_id）で外した。外した後の #296 の sub-issue は closed の 8 件だけ
+  - 閉じる3件（#224・#278・#4）は「状況: 保留」のラベルを外し、`PATCH`（state=closed、state_reason=not_planned）で閉じた
+  - 保留のまま戻す 14 件と全体の直しの段の 4 件のラベルは変えていない
+
+| 番号 | 題 | 行き先 | コメントの URL | 子から外したか | 閉じたか |
+|---|---|---|---|---|---|
+| #224 | 「最近の変更（過去30日）」ページを追加する | 閉じる（not planned） | https://github.com/retroeater/mj/issues/224#issuecomment-7540444270 | 外した | 閉じた（not planned、「状況: 保留」を外した） |
+| #278 | 埋め込み用の選手カード embed/<選手名>.html（写真なし）を生成する | 閉じる（not planned） | https://github.com/retroeater/mj/issues/278#issuecomment-7540449770 | 外した | 閉じた（not planned、「状況: 保留」を外した） |
+| #4 | Sentryを導入してJSエラーを検知する | 閉じる（not planned） | https://github.com/retroeater/mj/issues/4#issuecomment-7540453973 | 外した | 閉じた（not planned、「状況: 保留」を外した） |
+| #233 | 選手同士の対戦成績（Head to Head）を閲覧できるようにする | 保留のまま独立の issue に戻す | https://github.com/retroeater/mj/issues/233#issuecomment-7540446123 | 外した | 開いたまま |
+| #279 | プロ雀士クイズページを作る | 保留のまま独立の issue に戻す | https://github.com/retroeater/mj/issues/279#issuecomment-7540450319 | 外した | 開いたまま |
+| #369 | 鳳凰戦・女流桜花の昇降級の推移をヒートマップで一覧にするページ「昇降級」を作る | 保留のまま独立の issue に戻す | https://github.com/retroeater/mj/issues/369#issuecomment-7540450773 | 外した | 開いたまま |
+| #373 | 運用ゲーム: 鳳凰戦の出場選手でポートフォリオを作り、期末にランキングを出す | 保留のまま独立の issue に戻す | https://github.com/retroeater/mj/issues/373#issuecomment-7540451702 | 外した | 開いたまま |
+| #376 | 鳳凰戦・女流桜花の昇降級ボーダーを節ごとに予想する | 保留のまま独立の issue に戻す | https://github.com/retroeater/mj/issues/376#issuecomment-7540451225、https://github.com/retroeater/mj/issues/376#issuecomment-7540467753 | 外した | 開いたまま |
+| #226 | jpml_pros と大会別ページの英語版 /en/ を作る | 保留のまま独立の issue に戻す | https://github.com/retroeater/mj/issues/226#issuecomment-7540449270 | 外した | 開いたまま |
+| #25 | プロフィール画像をR2へ移行する | 保留のまま独立の issue に戻す（土台） | https://github.com/retroeater/mj/issues/25#issuecomment-7540446545 | 外した | 開いたまま |
+| #28 | Cloudflare D1の採用を検討する | 保留のまま独立の issue に戻す（土台） | https://github.com/retroeater/mj/issues/28#issuecomment-7540446993 | 外した | 開いたまま |
+| #29 | 認証方式を検討する | 保留のまま独立の issue に戻す（土台） | https://github.com/retroeater/mj/issues/29#issuecomment-7540447515 | 外した | 開いたまま |
+| #30 | メール送信の手段を検討する | 保留のまま独立の issue に戻す（土台） | https://github.com/retroeater/mj/issues/30#issuecomment-7540448041 | 外した | 開いたまま |
+| #394 | ユーザ登録機能（サーバ側のアカウント）を設ける | 保留のまま独立の issue に戻す（土台） | https://github.com/retroeater/mj/issues/394#issuecomment-7540452218 | 外した | 開いたまま |
+| #220 | 共通データ JSON 層（data/players.json 等）を設計する | 全体の直しの段に結び付ける | https://github.com/retroeater/mj/issues/220#issuecomment-7540452729、https://github.com/retroeater/mj/issues/220#issuecomment-7540466726 | 外した | 開いたまま |
+| #417 | 共通ナビの position（fixed・sticky・固定なし）をサイト全体でそろえる方針を決める | 全体の直しの段に結び付ける | https://github.com/retroeater/mj/issues/417#issuecomment-7540448670、https://github.com/retroeater/mj/issues/417#issuecomment-7540467032 | 外した | 開いたまま |
+| #529 | 新サイトの要件: 表のリンクの大きさ・画像失敗・並べ替えの表示・読み込み中・ページ送り（横断レビューの材料） | 全体の直しの段に結び付ける | https://github.com/retroeater/mj/issues/529#issuecomment-7540453315、https://github.com/retroeater/mj/issues/529#issuecomment-7540467274 | 外した | 開いたまま |
+| #642 | 濃色固定のページ（動画の系統）を明暗の両方に対応するかを決める（新サイト） | 全体の直しの段に結び付ける | https://github.com/retroeater/mj/issues/642#issuecomment-7540454470、https://github.com/retroeater/mj/issues/642#issuecomment-7540467501 | 外した | 開いたまま |
+
+- 手順3:
+  - 起票: #734「全体の直し（包括レビュー 2026-12-09 の後）」https://github.com/retroeater/mj/issues/734（ラベル「分野: 整理・保守」「対象: 全ページ」）、#735「鳳凰戦の昇降級ボーダーを予測するモデルを過去のデータで試す」https://github.com/retroeater/mj/issues/735（ラベル「分野: データ」「対象: houou_leagues」。指示文にラベルの指定が無く、近いものを付けた）
+  - #734 の子に #262・#271・#415・#227・#220・#417・#529・#642 を登録した（`POST /issues/734/sub_issues`。どれも open で、登録しなかったものはなし）
+  - #220・#417・#529・#642 に「全体の直しの段に結び付けた」とコメントした（上の表の2つ目の URL）。#376 に #735 の番号をコメントした（上の表の3つ目の URL）
+  - #296 に子の行き先の表・決定への参照・#734 と #735 の番号をコメントし（https://github.com/retroeater/mj/issues/296#issuecomment-7540472564）、「状況: 保留」を外して閉じた（state_reason=completed）
+  - docs/decisions/site-review.md に CHAT-1209-SRV-06 の節を足した。docs/decisions/features.md の新サイト送りの3行（#224 などの行・#220 の行・#4 の行）に置き換え／見送りの注記を足した（#224 などの行は CHAT-1209-SRV-02 の注記の後ろに、個別の行き先として足した）
+- マージ: `origin/cloudflare`（b56f797375）を取り込み（衝突なし）、`git merge-base --is-ancestor` を確かめて `git push origin work/1209-srv:cloudflare` で入れた（b56f797375..1b32eb1f28）。差は docs/decisions/ の2ファイルと docs/logs/ のこのログだけ
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-srv
+- ログ: docs/logs/CHAT-1209-SRV-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
+- 確認用URL: なし（issue と記録のみ）
+- マージ: 済み（1b32eb1f28、`work/1209-srv` → `cloudflare`。docs/decisions と docs/logs のみ）
+- issue: #296 を閉じた。#224・#278・#4 を not planned で閉じた。#734（全体の直しの親）・#735（ボーダー予測）を起票した。ほかの 15 件は open のまま #296 の子から外した
+- 判断が必要なこと: docs/handover.md の「#296 の本文と今の子は1件ずつ振り直す」の行（「タスク管理」の「新サイト送り」の行）がこの指示で済みになった（#296 は閉じた）。指示のとおり直していない。#735 のラベルは指示文に指定が無く「分野: データ」「対象: houou_leagues」を付けた
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 927b90f4）: https://github.com/retroeater/mj-logs/tree/main/guide/927b90f4
+ガイド文書（この版を写した時点の最新、mj 6022a287）: https://github.com/retroeater/mj-logs/tree/main/guide/6022a287
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/927b90f4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md

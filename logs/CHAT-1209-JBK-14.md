@@ -98,35 +98,26 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1209-jbk
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-JBK-14.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-jbk
 - 確認用URL: なし（docs のみ）
 - マージ: 済（bdb4dc9dc0）
 - issue: #576（着手中のコメント、公開の日と確かめの結果のコメント）
-- 判断が必要なこと:
-  - 名前の無い回の見え方・説明文・OGP で直す必要があるもの: なし（「生徒」の節は見出しごと出ず、空の節・欠けた文・「生徒」「、」だけの残りは無い。375px・PC 幅とも横のはみ出しなし）。任意: 名前が入ると生徒の名前でも一覧の検索に当たるが、説明文・検索欄の読み上げは「講師の名前で」のまま（誤りではない。変えるなら「講師・生徒の名前で」）
-  - 公開の指示（2026-12-23）で変えるファイル:
-    - noindex: `scripts/lib/study.py`（`NOINDEX_TAG` と「未公開」の docstring）、`scripts/generate_study.py`・`scripts/generate_study_episodes.py`（「未公開」の docstring）、生成物 `study/index.html` と各話40ファイル
-    - ナビ: `navbar.js`（「番組」の「Mつく」の行の下に `/study/` を足す。**TOP〈#101〉の受け持ちのファイル**。未マージの `work/1205-top` が別の行を変えている。`assets/nav.js` は項目を `navbar.js` から読むので変えなくてよい）
-    - サイトマップ: `sitemap-study.xml` を新しく作る（`generate_study_episodes.py` が書き出す。Mつくと同じ形）、`sitemap.xml`、`scripts/update_sitemap_lastmod.py`、`.github/workflows/regenerate-page.yml`・`.github/workflows/regenerate-sitemap.yml`（サイトマップのファイルの並び。ワークフローの変更なので作業ブランチでの手動実行が要る）
-    - `llms.txt`（「## 番組」の節。未マージの `work/1205-top` が別の行を変えている）
-    - 文書: `docs/notes/redirects.md`（末尾スラッシュの 301 の行に `/study`）、`docs/notes/static-generation.md`「ページの一覧」、`docs/notes/video-study.md`、`docs/handover.md`（「未公開」の記述）
-  - メニューの位置の決定の日: 指示文の「2026-10-16」の記録は見当たらず、記録では 2026-10-19 に「公開のときに決める」とあった。今回の決定として「Mつくの下」を書いた
-- 未確認の項目:
-  - 2026-12-23 の公開
+- 判断が必要なこと: なし（回答: CHAT-1209-JBK-15 で、説明文と検索欄の読み上げは「講師の名前等で検索できます」にし 2026-12-23 の公開の指示で変えると決まった。公開の指示で変えるファイルの一覧は受け取られた。メニューの位置は 2026-12-09 の決定としてよい。docs/decisions/study.md「2026-12-09（CHAT-1209-JBK-15）」）
+- 未確認の項目: なし（公開は 2026-12-23 の指示で扱う。チャット側の再開の予約あり）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 074d1c67）: https://github.com/retroeater/mj-logs/tree/main/guide/074d1c67
+ガイド文書（この版を写した時点の最新、mj 6022a287）: https://github.com/retroeater/mj-logs/tree/main/guide/6022a287
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/074d1c67/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ce6aa662.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md

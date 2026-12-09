@@ -579,7 +579,7 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 `_headers` はセキュリティヘッダ5件に加えて、
 キャッシュ制御を持つ（#92）。
 `/*` には `Content-Security-Policy` もある（2026-10-19、#9。報告先は持たない）。外部は `script-src` の Web Analytics（`static.cloudflareinsights.com`）だけを許し、
-`img-src` は `'self' data: https:`、`style-src-attr 'unsafe-inline'`（title/ の CSS 変数・glightbox）。typed.js のカーソルの CSS は index.css に置く（`<link data-typed-js-cursor-css>`）。
+`img-src` は `'self' data: https:`（外の画像のホストは足さずに読める。楽天の `thumbnail.image.rakuten.co.jp`・note の `assets.st-note.com`〈pro/ の記事の行、CHAT-1209-PRP-137〉など）、`style-src-attr 'unsafe-inline'`（title/ の CSS 変数・glightbox）。typed.js のカーソルの CSS は index.css に置く（`<link data-typed-js-cursor-css>`）。
 iframe は `frame-src https://www.youtube-nocookie.com` だけを許す（r/ の空間の中で出演の動画を再生する埋め込み、2026-11-03 の決定、#657。それまでは `frame-src 'none'`）。
 ほかに外部を許すのは `connect-src` の `https://cloudflareinsights.com` だけで、手動のビーコンの送り先なので要る（無いと Web Analytics の計測が止まる。Web Analytics の FAQ。2026-10-19 の切り替えで止まり、2026-11-01 に足した、#304）。
 **外部のスクリプト・iframe・フォント・`fetch` の先・`<style>` 要素を足すときは、このヘッダの値も直す**（直さないと黙って読み込まれない。測り方と値の理由は #9）。
