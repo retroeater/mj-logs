@@ -307,6 +307,15 @@ Secret（ダッシュボードで登録。デプロイでは消えない）: `AN
 | 辞書（最上位の `/resource_dictionary.html`。`dic/` のフォルダは JSON だけ） | `dic` |
 | フォルダを持たないほかの最上位のページ（`/resource_efficiency.html`〈牌効率〉・`/rh_results.html`〈良栄の成績〉・`/rh_results_detail.html`〈成績詳細〉・404） | 送らない（記録は NULL） |
 
+画面が要求に入れる値の付くページ（`assets/nav.js` が欄の `data-*` に書き、`assets/top_ask.js` の `askBody()` が要求に組み立てる。値の意味は上の「横断」の要求の表、`player` の受け取り方は下の「ページの選手」。2026-12-09 に実物で確かめた）:
+
+| 値 | 付くページ | 確かめているテスト（`scripts/tests/test_top_page.py`） |
+|---|---|---|
+| `question`・`contest` | どのページも | `test_ask_body_sends_section_only_when_set`（`askBody()` の組み立てだけ。`contest` を `"all"` に決める所は検査なし） |
+| `context` | パスが `/houou/`・`/ouka/`・`/jwrc/`・`/wrcr/`・`/saikyo/`・`/log/` で始まるページ（`askContext()`。最強戦は `<body>` の `mj-saikyo-n-page` でも付くが、今そのページはどれも `/saikyo/` の下）。ほかのページは `null` で送る | `test_ask_context_from_the_page`（`askContext()` だけ。欄に書く所は検査なし） |
+| `player` | pro/ の個別ページ（`/pro/<slug>/`）だけ（`askPlayer()`）。ほかのページは項目ごと送らない | `test_pro_player_page_sends_player_and_its_placeholder`（`askPlayer()` だけ。欄に書く所は検査なし） |
+| `section` | 上の表（`askSection()`） | `test_ask_section_from_the_page` |
+
 404 はどの URL でも返るので、パスより先に `<body>` の `mj-404` で見分けて送らない。最上位のフォルダは `askSection()` の一覧（`ASK_SECTION_DIRS`）にあるものだけで、`index.html` のある最上位のフォルダと一致することを検査が確かめる。
 
 Worker は `SECTIONS`（`ask.mjs`）の名前だけを書き、一覧に無い値・省略は NULL で 200 のまま答える（画面の変更と Worker の入る順を問わない）。
