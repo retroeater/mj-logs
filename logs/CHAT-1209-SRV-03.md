@@ -72,15 +72,103 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 手順0: 「指示」欄の末尾は指示文の最後の行と一致した
+- 同じ Chat-Ref のコミット: 0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1209-srv はマージ済みでローカルも origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare`（着手時 HEAD 4f8e20da9c）
+- 0章ゲート: 指示文に0章（手順0）があり、上のとおり一致を確かめた
+- 続きの指示の本数: SRV-01 → 02 → 03 で3本目（報告の対象外）
+
+### 前提の確かめ
+
+- `robots.txt`: 1〜10 行目がコメント、11 行目が空行、12 行目が `Sitemap: https://ryoei.pro/sitemap.xml`。ほかの行は無い（前提どおり）
+- `llms.txt` の8行目: 前提の文と一字一句同じ
+- `_headers`: `/llms.txt` の charset の規則（#161）あり、`/robots.txt` の規則は無い
+- 本番の `/robots.txt`（`curl -A mj-internal`、2026-12-09 03:23 UTC）: `content-type: text/plain`（charset なし）、本文はリポジトリの `robots.txt` と同じ（管理の段・`Content-Signal`・`User-agent:` の行は無い）。チャット側の取得と一致
+- 公開対象（docs/・scripts/ 以外）で「学習を拒否」「ai-train=no」などの記述があるのは `robots.txt`・`llms.txt` だけ（grep）。ほかの公開ファイルには無い
+- 公開対象外の docs/notes/search-for-agents.md の (f) に「ryoei.pro の robots.txt は `Content-Signal: search=yes,ai-train=no,use=reference`（2026-11-27 に取得）」がある（日付つきの事実なので誤りではないが、今の配信とは違う）。差分の範囲（止まる条件の (5)）の外なので直していない
+
+### 未マージのブランチ
+
+`git branch -r --no-merged origin/cloudflare` の work/ は10本。変えるファイルに当たるもの:
+
+- work/1205-top: `llms.txt`（3行目と12行目）と docs/notes/cloudflare.md（「付けないページ」と CSP の節）。8行目とは別の行。`git merge-tree` で、cloudflare と work/1205-top の間の衝突のファイルの集合が、この作業ブランチと work/1205-top の間でも同じ（増えない）こと、`llms.txt` の衝突は 12〜16 行目（もとからある 12 行目の衝突）だけで、8行目は直した文でそのまま合わさることを確かめた。docs/notes/cloudflare.md の衝突も、もとからある2か所が行番号だけずれたもの
+- work/1209-prp-thumb: docs/notes/cloudflare.md（CSP の節）。別の節。衝突のファイルの集合は変わらない
+- `robots.txt`・`_headers`・docs/decisions/site-review.md・docs/decisions/cloudflare.md を変えるものは無い（work/1209-bks は着手時にマージ済み）
+- 外した節: なし
+
+### 手順1（直したもの）
+
+- `robots.txt`: コメントを3行に縮め、`User-agent: *`・`Content-Signal: search=yes, ai-input=yes, ai-train=yes`・`Allow: /`・`Sitemap:` の4行にした
+- `llms.txt` の8行目: 「…（search=yes, ai-input=yes, ai-train=yes）。検索・AI の回答での参照、学習データとしての利用のいずれも可。」
+- `_headers`: `/llms.txt` の規則の後に、説明のコメント1行と `/robots.txt` の `Content-Type: text/plain; charset=utf-8` を足した
+
+### 手順2（wrangler dev とテスト）
+
+- `npx --yes wrangler dev --port 8789 --ip 127.0.0.1 --persist-to /tmp/wrangler-state` で起動できた
+- 直す前の `_headers`（9 規則）: `/robots.txt` は `Content-Type: text/plain; charset=utf-8`。**ローカルでは直す前から charset が付き、本番（`text/plain` のみ）と違うので、「直す前は付かない」はローカルでは再現できなかった。** 本文はリポジトリの `robots.txt` と一致
+- 直した後（10 規則を読んだ）: `/robots.txt` は `Content-Type: text/plain; charset=utf-8`、本文は作業ツリーの `robots.txt` と一致（`diff` 差分なし）。`/llms.txt` も charset 付き
+- 規則が効くことは本番で確かめる（下の「マージの後」）
+- `python3 -m unittest discover -s scripts/tests`: Ran 2870 tests、OK
+
+### 手順3（docs と決定）
+
+- docs/notes/cloudflare.md:
+  - 「Cloudflare」の箇条: 管理 robots.txt の前置は止める方針のときだけ、2026-12-09 から前置が無く charset が付かないので `_headers` に規則を足した、と直した（前置があった間の記述は日付つきで残した）。「AI学習用クローラーは学習を拒否」の行は「いずれも許可（2026-12-09 に変えた。それまでは学習を拒否）」にした
+  - 「AIクローラーの扱い（現在の設定）」: 冒頭の出典の書き方、現在の設定（3つとも Allow、申告値）、`Disallow` に戻すときの注意（自作の3行を消す・ヘッダを確かめる）、「142行…」の項に「（2026-12-09 まで）」、変えた前後の本番の robots.txt（143行 → 13行）と公式の文書の要約（チャット側の要約と明記）、`ai-input` の宣言の項
+  - 「#304 の (8) で 403 が見つかったとき」: 1 の戻す先を Allow (do not block) に、5 を「Allow のままなのに」に
+- docs/decisions/site-review.md: `## 2026-12-09（CHAT-1209-SRV-03）` を足した。CHAT-1209-SRV-02 の D18・D19 の行に「→ 置き換え: 2026-12-09（CHAT-1209-RYO-17、docs/decisions/ryoei.md）」を付けた（RYO-17 の節は ryoei.md に記録済み）
+- docs/decisions/cloudflare.md: 「security.txt（Low）: 見送り。」の行と、後の節の「見送った提案（security.txt・Super Bot Fight Mode）の判断は変えない」の行（security.txt の分）に置き換えの注記を付けた。未マージのブランチでこのファイルを変えるものは無い
+- docs/logs/CHAT-1209-SRV-02.md の状態を「判断待ち / 続き: CHAT-1209-SRV-03」にした（`## 指示` 欄は変わっていないことを diff で確かめた）
+
+### 自己レビュー（サブエージェント、1回目）
+
+対象: `git diff origin/cloudflare...HEAD -- robots.txt llms.txt _headers docs/notes/cloudflare.md`。結果は「要修正なし」。提案4件:
+
+| 指摘 | 扱い |
+|---|---|
+| robots.txt のコメントに、止める方針へ戻すときは自作の User-agent・Content-Signal・Allow の行を消す、と書く（管理の段と `User-agent: *` のグループが2つになり、値の逆の Content-Signal が並ぶ） | docs/notes/cloudflare.md の「Training の `Block` は選んではいけない」の項に書いた（c17bea01cc）。robots.txt は差分を小さく保つため変えていない |
+| 「AIクローラーの扱い」冒頭の「出典はいずれも #130」が、今回足した項と食い違う | 直した（c17bea01cc） |
+| docs/notes/search-for-agents.md (f) の robots.txt の記述が今の配信と違う | 見送り（止まる条件 (5) の範囲外。2026-11-27 の取得と日付つきで書いた事実なので誤りではない。公開対象外。ガイド文書の書き直しのときに合わせて見る） |
+| 前置があるときの `Content-Type` と `_headers` の規則の合わさり方は未実測。止める方針に戻したら本番のヘッダを確かめる、と書く | docs/notes/cloudflare.md の同じ項に書いた（c17bea01cc） |
+
+2回目は行っていない（1回目に要修正が無く、後の直しは docs/notes/ だけ）。
+
+### マージの条件
+
+- (1) `grep -v '^#' robots.txt | grep -v '^$'` が手順1の4行と一致（diff 差分なし）
+- (2) `git diff -U0 -- llms.txt` のハンクは `@@ -8 +8 @@` の1つだけ
+- (3) `_headers` の差分は追加の4行（コメント1行・`/robots.txt`・Content-Type・空行）だけ
+- (4) 2870 tests OK
+- (5) 差分のファイル: `_headers`・`llms.txt`・`robots.txt`・docs/notes/cloudflare.md・docs/decisions/cloudflare.md・docs/decisions/site-review.md・docs/logs/CHAT-1209-SRV-02.md・docs/logs/CHAT-1209-SRV-03.md（cloudflare の取り込みの分を除く）
+- (6) 要修正なし
+- push の直前に cloudflare が進んでいたので `git merge origin/cloudflare` で取り込んだ（衝突なし。差は docs/logs/CHAT-1209-BKS-09.md だけ）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-SRV-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
+- 確認用URL: プレビューは見ていない（本番の `/robots.txt` を確かめる）
+- マージ: 未（この後に記入）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4f8e20da）: https://github.com/retroeater/mj-logs/tree/main/guide/4f8e20da
+ガイド文書（この版を写した時点の最新、mj b8a7d3d8）: https://github.com/retroeater/mj-logs/tree/main/guide/b8a7d3d8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8a7d3d8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/79a03355.md
