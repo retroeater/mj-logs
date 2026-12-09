@@ -57,26 +57,26 @@
 
 ### 場面ごとに読む文書
 
-指示文を書く前に、当たる場面の文書を読む（場面限定の手順はここに書かず、表の文書に置く）。
+指示文を書く前に、当たる場面の文書を読む。
 
 | 場面 | 読む文書 |
 | --- | --- |
 | PC で Claude for Chrome を使う | `docs/notes/chrome-reading.md`（先に読む） |
 | 平野さんが「レビュー」「振り返り」「申送り」と言った | `docs/notes/chat-routines.md` の同名の節 |
-| 最初の指示・マージ・クローズ・複数の指示にまたがる作業・起票や方針や文書整理・インフラ・他のセッションが変えている領域・一覧の行の形を決める・計測・試運転・本番へ書き込むワークフローの試し・データ更新後の生成・同じ値の洗い直し・見た目の直し・見込みの確かめ・check-run の失敗で止める・長い待機 | `docs/notes/chat-routines.md`「指示の種類ごとの確かめ」 |
+| 最初の指示・マージ・クローズ・複数の指示にまたがる作業・起票や方針や文書整理・インフラ・他のセッションが変えている領域・計測・試運転・本番へ書き込むワークフローの試し・データ更新後の生成・同じ値の洗い直し・見た目の直し・見込みの確かめ・check-run の失敗で止める・長い待機 | `docs/notes/chat-routines.md`「指示の種類ごとの確かめ」 |
 | マージ・ブランチ操作を含む指示 | CLAUDE.md「ブランチ運用」（**必ず読む**、#313） |
 | ワークフローを変える指示、Actions の実行結果・失敗通知 | `docs/notes/github-actions.md`「チャット側」 |
 | ガイド4文書を直す・ワークフローを変える指示 | mj-logs の `guide/<SHA>/.claude/rules/` の当たる rule（一覧は `docs/notes/skills.md`「rules（.claude/rules/）」） |
 | /live の【3】・`update-live-channel.yml` に触れる | `docs/notes/live-channel-write.md`「チャット側の指示」 |
 | `.claude/` の hook・settings を変える | `docs/notes/skills.md`「git の hook（mj-git-guard）」 |
 | 告知の期間に、告知に挙げるページ・機能を変える | `docs/notes/page-announcement.md`「進め方」 |
-| 見た目を決める（比較ページ・見本・コントラスト比） | `docs/notes/design.md`「7. チャット側の決め方」 |
+| 見た目・一覧の行の形を決める（grill など平野さんに問う前。比較ページ・見本・コントラスト比） | `docs/notes/design.md`「7. チャット側の決め方」、`docs/notes/chat-routines.md` の一覧の行の項 |
 | スプレッドシートを読み書きする指示・シートの手作業を頼む・シートを用意した・移した・消したと言われた・シートの行や予定を指す | `docs/notes/sheet-instructions.md` |
 | 期日・カレンダー・確認の予約 | `docs/notes/chat-routines.md`「期日とカレンダー」 |
-| 外部サービスの設定を頼む・外部の API を使う実装 | `docs/notes/chat-routines.md`「外部サービスの設定を頼むとき」 |
+| 外部サービスの設定を頼む・外部 API を使う実装 | `docs/notes/chat-routines.md`「外部サービスの設定を頼むとき」 |
 | ほかのチャットへの共有、共有文を受け取った | `docs/notes/chat-routines.md`「ほかのセッションへの共有」 |
 | Code に環境に依存する操作（`gh`・ネットワーク・ブランチの削除など）をさせる | `docs/notes/cloud-sessions.md` |
-| Claude Code が分類器に拒否されて止まった | `docs/notes/cloud-sessions.md`「作業ブランチの用意」 |
+| Code が分類器に拒否されて止まった | `docs/notes/cloud-sessions.md`「作業ブランチの用意」 |
 
 ### 書く前に実物で確かめる
 
