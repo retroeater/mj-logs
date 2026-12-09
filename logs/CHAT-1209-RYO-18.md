@@ -80,15 +80,63 @@ RYO のチャット（CHAT-1103-RYO-01〜CHAT-1209-RYO-17。「良栄」のト�
 - 0: 「指示」欄の末尾はこの指示文の最後の行と一致
 - `work/1209-ryo` はローカル・リモートとも 92ac0e480f で、`origin/cloudflare` の祖先（RYO-17 でマージ済み）。docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり `git checkout work/1209-ryo` のうえ `git merge --ff-only origin/cloudflare`（e646aa3eb3）
 
+### 手順1: issue の検索と追記先
+
+- 同じ論点の issue の検索（REST の `search/issues`、`is:issue`、open とクローズ済み）: 「公開されるファイル」「家族 検査」「xlsx」「書式なしテキスト」「未公開 マージ プレビュー」「#372 例外」「1103-ryo5」。
+  チャット側の確かめ（検査の範囲・xlsx の書式・未公開のページのマージの承認）を主題にした issue は無い（当たったのは別の主題の issue と、r/ 自体の #657・#372〈最強戦の対戦成績、closed〉）
+- 追記先の今の内容:
+  - docs/notes/chat-routines.md「指示の種類ごとの確かめ」（76〜143行）: 公開されるファイルに出さない情報の検査の範囲・xlsx の書式を扱った行は無い。スプレッドシートの指示の行（`docs/notes/sheet-instructions.md` を読む）の後ろに足すことにした
+  - docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」の例外（#372）の行（103行目）: 機械的に確かめられる条件で単独の問いで認めたら「承認済み（チャットで）」としてよい、という行。未公開のページの扱いは書いていない。同じ行に1文足した（矛盾は無い。その上の「プレビューを見て決める変更は判断待ち」の例外として読める）
+  - docs/decisions/operations.md の末尾: CHAT-1209-LVP-107 の節。その後ろに足した
+  - docs/decisions/ryoei.md の 2026-11-03（CHAT-1103-RYO-05）の節の最後の行「…場面を作り終えたらブランチごと消す」
+- 未マージの work/ ブランチとの重なり: chat-routines.md・chat-side-operations.md・operations.md を変えているブランチは無い。`work/1103-ryo5` が docs/decisions/ryoei.md を変えている（29行目の後に 2026-11-03〈RYO-05〉の古い写しの節を足すだけ）。
+  今回触る行（52行目の「ブランチごと消す」・末尾）とは別の場所で、止まる条件の対象（chat-routines.md・chat-side-operations.md の #372 の行・operations.md の末尾）でもない
+- 残り容量（作業ブランチの上で、`check-assets.yml` の値。上限 27,648・警告域 25,600、純増の警告は 24,576 を超えて増えたとき）: chat-side-operations.md 22,708 → 23,064 バイト（+356）。警告域まで 2,536 バイト。chat-routines.md は大きさを測られない（40,046 → 40,815）
+
+### 手順2: 規則と記録
+
+- 規則（3c1cf67e20）:
+  - chat-routines.md「指示の種類ごとの確かめ」に2行（スプレッドシートの指示の行の後ろ。全文は報告）
+  - chat-side-operations.md の例外（#372）の行の末尾に1文（全文は報告）
+  - 事例は docs/decisions/operations.md の 2026-12-09 の申送り〈RYO〉の節を指した（規則は一句の理由だけ）
+- 記録（2254e695f9）:
+  - docs/decisions/operations.md の末尾に `## 2026-12-09（CHAT-1209-RYO-18）`: 申送りの指示・Q2・足した規則と置き場所・振り返りの記録（うまくいかなかったこと (i)〜(vii)、うまくいったこと、事実、次の振り返りで確かめる約束 (a)〜(c)）
+  - docs/decisions/ryoei.md: 2026-11-03（RYO-05）の「…ブランチごと消す」の行末に「→ 置き換え（消す時機。r/ の保留の間は残す）: 2026-12-09（CHAT-1209-RYO-18）」を付け、末尾に `## 2026-12-09（CHAT-1209-RYO-18）` の節（Q1）を足した
+  - docs/logs/CHAT-1209-RYO-17.md の `## 報告` の「判断が必要なこと」を「なし（回答: site-review.md の置き換えの印は SRV 系列が扱う。伝言済み、2026-12-09）」にした（状態は完了のまま、`## 指示` 欄は変えていない）
+- `python3 -m unittest discover -s scripts/tests` OK。差分は `docs/` の中だけ
+- check-assets（run 48231672177、2254e695f9）: success。chat-side-operations.md の大きさと純増の警告は出ていない。注釈「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」が1件出たが、このファイルはリポジトリにも履歴にも無く、この差分とは関係しない（ワークフローの中の検査の自己確かめの出力と見ている）
+
+## 報告
+
+- 状態: 判断待ち（ガイド文に規則を3つ足した。マージは平野さんが差分の要点を見てから別の指示で）
+- ブランチ: work/1209-ryo
+- ログ: https://github.com/retroeater/mj/blob/work/1209-ryo/docs/logs/CHAT-1209-RYO-18.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-ryo
+- 確認用URL: なし（docs だけ）
+- マージ: 未（指示文のとおり判断待ち）
+- issue: なし（同じ論点の issue は無かった）
+- 判断が必要なこと:
+  - 足した規則3つをこのまま cloudflare へ入れてよいか。全文と置き場所:
+    1. docs/notes/chat-routines.md「指示の種類ごとの確かめ」（スプレッドシートの指示の行の後ろ、2行目）:
+       「公開されるファイルに出さないと決めた情報（家族・非公開の属性など）がある指示: 検査の対象を項目の名前で限らず、公開される生成物の全部の文字（HTML・JSON）と書く。あわせて、同じ情報が既存の表示に残っていないかを本番で確かめ、残っていれば平野さんに問う（項目で限ると、挙げなかった項目から出る。事例は docs/decisions/operations.md の 2026-12-09 の申送り〈RYO〉の節）」
+    2. 同じ節（1の直前の行）:
+       「チャット側がスプレッドシートに取り込む初版のデータ（xlsx）を作るとき: 日付・年月の列は文字列の書式にする（取り込みで日付に変わると、読み取りで空欄になる。事例は同じ節）」
+    3. docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」の例外（#372）の行の末尾に足した1文:
+       「変わるのが未公開のページ（noindex・メニュー未掲載）だけのときも、止まる条件を書き、平野さんが単独の問いで認めたら、プレビューを見る前でも「承認済み（チャットで）」としてよい（見た目の好みの直しはマージの後に回る。2026-12-09、平野さんの決定）。」
+  - 残り容量: chat-side-operations.md は 22,708 → 23,064 バイト（+356）。警告域 25,600 まで 2,536 バイト、上限 27,648。純増の警告（24,576 を超えて増えたとき）にも当たらない（check-assets で警告なし）
+- 未確認の項目: なし
+- エラー: なし
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e646aa3e）: https://github.com/retroeater/mj-logs/tree/main/guide/e646aa3e
+ガイド文書（この版を写した時点の最新、mj 2c80145e）: https://github.com/retroeater/mj-logs/tree/main/guide/2c80145e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e646aa3e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e646aa3e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e646aa3e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e646aa3e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e646aa3e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e646aa3e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md

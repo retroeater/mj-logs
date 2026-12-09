@@ -84,9 +84,45 @@
   - `write(..., fetch_api=None)`: 9節の例外は捕まえて「取得できず（9節を組み立てられなかった: HTTPError 403）」の形にし、1〜8節は書く（7節と同じ形）
 - scripts/actions_status.py: `morning_report.write()` に `lambda path: get(path, token)` を渡す。冒頭の説明のトークンの権限に issues: read を足した
 - 行の形の前提からの変更: リンクを `[#番号 題](URL)` にせず、ほかの節（1〜5節の run の行）と同じく末尾に URL を置いた（`- 【新】#568 題（最終更新 2026-12-09） https://…`）。題に `]` などが入っても崩れない。並び（番号の降順）・印の語（【新】）は前提どおり
-- テスト（scripts/tests/test_morning_report.py の StandingTest、14件）: 行の形と並び・ラベルの URL エンコード・0件の「なし」・PR の除外・開いた／コメント／開き直しの印・古いコメントの編集とラベルの変更だけでは印なし・範囲より前に更新が止まった issue は引かない・ページ送り・`standing` 無しの「取得できず」・HTTPError 403 で9節だけ「取得できず」になり1〜8節は書く・`write()` で9節が書かれる。**直す前のコードで14件とも落ちる（errors=14）ことを先に確かめた**。直した後は `python3 -m unittest discover -s scripts/tests` 全件 OK
+- テスト（scripts/tests/test_morning_report.py の StandingTest、この時点で14件。3.で18件）: 行の形と並び・ラベルの URL エンコード・0件の「なし」・PR の除外・開いた／コメント／開き直しの印・古いコメントの編集とラベルの変更だけでは印なし・範囲より前に更新が止まった issue は引かない・ページ送り・`standing` 無しの「取得できず」・HTTPError 403 で9節だけ「取得できず」になり1〜8節は書く・`write()` で9節が書かれる。**直す前のコードで14件とも落ちる（errors=14）ことを先に確かめた**。直した後は `python3 -m unittest discover -s scripts/tests` 全件 OK
 - 本物の API で手元から `standing_section` を動かした（gh のトークン、2026-12-09 11:45 JST からの範囲、呼び出し4回）: 10件が番号の降順に並び、【新】は #568（12/9 01:16 UTC のコメント）だけ。#679 は範囲の中で `updated_at` が進んでいたが、コメント・開き直しが無く（本文の書き換え）印なし
 - docs/notes/github-actions.md: sync-from-mj.yml の項に `MJ_READ_TOKEN` の権限（Contents・Actions・Issues の Read）を、朝の報告の項に「9. 開いている常設 issue」の1項を足した
+
+### 3. 自己レビュー（新しい文脈のサブエージェント、2回）
+
+対象: `git diff origin/cloudflare...HEAD` の scripts/morning_report.py・scripts/actions_status.py・scripts/tests/test_morning_report.py・docs/notes/github-actions.md。観点: 9節の正しさ（印の判定・ページ送り・エンコード）、1〜8節を変えないこと、失敗時の振る舞い、公開される morning.md に出るもの、テストの十分さ。
+
+1回目:
+
+| 指摘 | 扱い |
+|---|---|
+| ページの上限（10ページ）で黙って打ち切ると、最近開き直した issue を落としうる | 直した（0b87253e4b）。上限で終わらなければ `RuntimeError` を上げ、9節を「取得できず」にする。テストを足した |
+| 403 などのとき、行から原因が読めない | 直した（0b87253e4b）。401・403・404 は「トークンに Issues の Read が無いか」を添える |
+| 題に鍵の形の文字列があると公開の morning.md に写る | 直した（0b87253e4b）。`scan_secret_history.kinds_in()` に当たる題は「（題に鍵の形: 種類）」に置き換える。テストを足した |
+| テストの不足（範囲の境目・1〜8節が fetch の成否で変わらないこと） | 直した（0b87253e4b）。StandingTest は18件 |
+| 空行・冒頭の説明の節の数 | 直した（0b87253e4b） |
+| docs/notes/security.md (f) の「actions/ は対象外」は、issue の題が公開の morning.md に出るようになったことと合わない | 見送り（差分の範囲〈マージの条件 (3)〉の外）。#564 に残す |
+
+2回目: 要修正の指摘なし。弱い提案2件は実装を変えないので見送り、#564 に残す:
+
+| 提案 | 扱い |
+|---|---|
+| (a)-2 `RuntimeError` のときも行に `str(e)` を添える | 見送り（#564） |
+| (b)-2 404・500 のテストを足す | 見送り（#564） |
+
+直した後: `python3 -m unittest discover -s scripts/tests` 全件 OK。
+
+### 4. origin/cloudflare の取り込みとマージの条件
+
+- `git merge --no-edit origin/cloudflare`（e646aa3eb3）: 衝突なし（41938dfcc8）
+- 取り込み後に未マージの work/ ブランチを見直した: morning_report.py・actions_status.py を変えているのはこのブランチだけ
+
+| 条件 | 確かめた結果 |
+|---|---|
+| (1) テストが通る（足すテストを含む） | 取り込み後に `python3 -m unittest discover -s scripts/tests` 全件 OK。指示の4点（行の形・印の付き方・0件の「なし」・読めないときに9節だけ「取得できず」で1〜8節は書く）は StandingTest にある |
+| (2) 1〜8節の出力が変わらない | 既存のテストは変えずに通る。fetch_api 無し・成功・失敗の3通りで1〜8節が同じになるテストも通る |
+| (3) 差分のファイル | `git diff --name-only origin/cloudflare...HEAD`: docs/decisions/automation.md・docs/logs/CHAT-1209-WKP-44.md・docs/notes/github-actions.md・scripts/actions_status.py・scripts/morning_report.py・scripts/tests/test_morning_report.py。範囲の内 |
+| (4) 直していない指摘が残らない | 要修正は1回目で直し、2回目は要修正なし。見送りは差分の範囲外の1件と弱い提案2件（#564 に残す） |
 
 ## 報告
 
@@ -104,12 +140,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b2d9dafa）: https://github.com/retroeater/mj-logs/tree/main/guide/b2d9dafa
+ガイド文書（この版を写した時点の最新、mj 2c80145e）: https://github.com/retroeater/mj-logs/tree/main/guide/2c80145e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md
