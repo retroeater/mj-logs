@@ -47,7 +47,7 @@ ryoei.pro 固有の攻撃面を9つに分けて見る。
 ## 道具と入れ方（クラウドセッション、2026-10-17 に実測）
 
 **zizmor・pip-audit・履歴の走査は GitHub Actions の `security-check.yml`（手動実行のみ）にまとめてある**（#598。月1回の起動は #564 の段④の後）。
-cloudflare で「Run workflow」（https://github.com/retroeater/mj/actions/workflows/security-check.yml ）を押すか、セッションから `actions_run_trigger` で起動し、Job summary を読む。
+cloudflare で「Run workflow」（https://github.com/retroeater/mj/actions/workflows/security-check.yml ）を押すか、セッションから起動し（docs/notes/cloud-sessions.md「GitHub の操作（gh は REST だけ）」）、Job summary を読む。
 zizmor と pip-audit は見つかっても失敗にしない。履歴の走査は `data/security/known-history-hits.txt` に無い当たりがあれば失敗にする（有効な鍵でないと確かめたものだけを、理由を添えて一覧に足す）。
 
 セッションの中で動かすときは、scratchpad に venv を作って入れる（pypi.org に届く。数十秒）。

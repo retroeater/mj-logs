@@ -10,7 +10,7 @@ GitHub Actions のワークフローの一覧・動き・手動実行と変更�
 - 本番反映（Workers Builds）とビルドの失敗: `docs/notes/cloudflare.md`「本番反映（デプロイ）の仕組み」「ビルドが Cloning で失敗したとき」
 - 自動化の決定: `docs/decisions/automation.md`
 - 各ワークフロー固有の手順: 表の各行が挙げる文書（`docs/notes/live-channel-write.md`・`docs/notes/sns-book.md`・`docs/notes/sitemap-lastmod.md` など）
-- クラウドセッションでの起動（GitHub MCP の `actions_run_trigger`）: `docs/notes/cloud-sessions.md`「gh の代わりに GitHub MCP」
+- クラウドセッションでの起動（`gh api` の `dispatches`）: `docs/notes/cloud-sessions.md`「GitHub の操作（gh は REST だけ）」
 
 ## ワークフローの一覧
 

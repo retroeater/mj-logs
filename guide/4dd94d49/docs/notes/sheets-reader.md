@@ -110,7 +110,7 @@ ryoei.pro のスプレッドシートをすべて非公開（一般的なアク�
 
 1. **移動は済み**。読めるかの確かめは `check-sheets-reader.yml`（`scripts/check_sheets_reader.py`）。コードが ID を持つ全ブック（`BOOKS`。ブックを足したら `BOOKS` にも足す。`scripts/tests/test_check_sheets_reader.py` がコードの ID と突き合わせる）について、
    ログインなしの gviz・htmlview と、sheets-reader の `spreadsheets.get`・各タブの `values.get` の成否を実行サマリーに表で出す（題・タブ名・行数・列数と成否だけ）。入力 `headers` を真にしたときだけ、各タブの1行目（見出し）と「表示」の列の値ごとの行数も出す（2026-12-06。見出し以外のセルの値は出さない）。
-   起動は https://github.com/retroeater/mj/actions/workflows/check-sheets-reader.yml の「Run workflow」（ブランチは `cloudflare`。入力 `headers` は既定の偽のまま。見出しが要るときだけ真にする。1行目を見出しとして出すので、1行目からデータのタブがあると値が出る）、Claude Code は `actions_run_trigger`（method `run_workflow`、ref `cloudflare`）。結果は #557
+   起動は https://github.com/retroeater/mj/actions/workflows/check-sheets-reader.yml の「Run workflow」（ブランチは `cloudflare`。入力 `headers` は既定の偽のまま。見出しが要るときだけ真にする。1行目を見出しとして出すので、1行目からデータのタブがあると値が出る）、Claude Code の起動は docs/notes/cloud-sessions.md「GitHub の操作（gh は REST だけ）」（ref `cloudflare`）。結果は #557
 2. **Sheets API への一括の切り替え**（「一括＋差分0」、2026-10-21 の決定）: CHAT-1021-PRV-06 で行った。`lib/sheets.py` の中身と `generate_title_pages.fetch_tab()` を Sheets API に替え、
    シートを読むワークフローすべてに `SHEETS_READER_SA_KEY` を渡した。`regenerate-page.yml` の `dry_run`・`compare_ref` で、同じジョブの中の新旧の全ページの生成の差分0を確かめてマージした。
    読み方の規則は docs/notes/static-generation.md「シートの読み方（Sheets API）」
