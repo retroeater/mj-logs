@@ -1,7 +1,7 @@
 # CHAT-1209-SRV-12
 
 - 着手日時: 2026-12-09
-- 対象issue: #734（作る issue・公開の issue は起票後に追記）
+- 対象issue: #739（作る）・#740（公開）・#734（親）
 - ブランチ: work/1209-srv
 - 着手時HEAD: 2ef87fc423（origin/cloudflare を取り込んだ後）
 
@@ -77,6 +77,12 @@
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。`5c2a3e59dd` は origin/cloudflare の祖先。同じ Chat-Ref のコミットなし。work/1209-srv は origin/cloudflare（2ef87fc423）へ早送りした。
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。
+- 0章ゲート: handover.md 23,063 バイト・CLAUDE.md 21,615 バイト（警告域の外）。#734 の本文・コメントと指示の範囲に食い違いなし。
+  未マージの work/ ブランチのうち、触るファイルを変えているのは work/1205-top（`_redirects` の `/top` の2行・`check-assets.yml` の `top` の行のコメント・static-generation.md「ページの一覧」）。
+  これは新トップの公開の古いブランチで、docs/decisions/top.md の「公開の変更は、work/1205-top に cloudflare を取り込んで衝突を解くのではなく、今の cloudflare から新しいブランチで作り直す（案 A）」のとおり作り直されて cloudflare に入っている（cloudflare の `_redirects` は既に `/top  /  301`）。同じ目的の作業ではないので止まらない。ほかのブランチ（1204-prp-nenpyo・1209-aic-dupname ほか）は触るファイルと重ならない
+- 同じ目的の issue: 「このサイトについて」「運営者」「security.txt」「クレジット」「連絡先」で検索（クローズ済みを含む）。同じ目的のものは無い（#100 はフッターの iPortfolio の表記、#91・#447 は Cloudflare の設定）。未マージのブランチの件名・ファイルに about は無い
+- issue を起票: #739「『このサイトについて』/about/ を作る（未公開）」（分野: UI/UX・状況: 対応中）、#740「『このサイトについて』/about/ を公開する」（分野: UI/UX・状況: 待ち）。どちらも #734 の子にした。#734 の本文の段2の行に「（作る #739、公開と `security.txt` #740）」を足した（書き換えの直前に updated_at が読んだときと同じことを確かめた）。#739 に着手中と公開の issue の番号をコメントした
+- 包括レビューの J1・J2 の中身はリポジトリに無い（チャット側の記録）。#740 にはそう書いた
 
 <!-- guide-links -->
 ---
