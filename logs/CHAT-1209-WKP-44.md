@@ -59,6 +59,35 @@
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致した（冒頭の雛形の行は1行につながった形で貼られ、そのまま写した）
+- Chat-Ref の重複: CHAT-1209-WKP-44 のコミットは無い。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: work/1209-wkp はローカル・リモートとも無く、`git checkout -b work/1209-wkp origin/cloudflare`（6022a287e6）で作った
+- #564: open。他セッションの着手中コメントは無い（直近は CHAT-1208-WKP-43 のこのセッションのもの）。着手中のコメント https://github.com/retroeater/mj/issues/564#issuecomment-7540596594
+- 未マージの work/ ブランチ: scripts/morning_report.py・scripts/actions_status.py とそのテストを変えているものは無い。docs/notes/github-actions.md を work/1103-ryo5（36行目）・work/1209-rsc（43行目）が、docs/decisions/automation.md を work/1115-rsc-autowrite・work/1209-rsc が変えている（別の箇所。止まる条件に当たらない）
+
+### 1. 前提の確かめ
+
+- 経路: mj-logs の `.github/workflows/sync-from-mj.yml`（raw で読んだ）が `GITHUB_TOKEN: ${{ secrets.MJ_READ_TOKEN }}` で `python3 scripts/actions_status.py --repo retroeater/mj --dest "$GITHUB_WORKSPACE"` を動かし、actions_status.py の `main()` が `morning_report.write()` を呼ぶ。前提どおり。同じワークフローの冒頭のコメントは「MJ_READ_TOKEN（mj の Contents・Actions が Read-only）」のまま（mj-logs のファイルなので触っていない）
+- 節の数: morning_report.py の冒頭の説明と `render()` の sections は8つ、mj-logs の actions/morning.md（2026-12-09 13:40 JST の書き出し）も「## 1.」〜「## 8.」。前提どおり
+- `get(path, token)`: 5xx・接続の失敗・タイムアウトを取り直し、4xx はすぐ上げる。JSON を返すので9節に使える（`lambda path: get(path, token)` で渡した。6節の `actions_usage.update` と同じ渡し方）
+- API の形（gh api で確かめた）: `GET /repos/retroeater/mj/issues?state=open&labels=種類: 常設` は10件（#713・#679・#572・#568・#545・#506・#481・#475・#426・#357、前提どおり）。リポジトリ全体の `issues/events` は新しい順で referenced が多いので使わず、issue ごとの `issues/{n}/events`（古い順。#357 で32件・#679 で18件〈reopened 3〉）と `issues/{n}/comments?since=` を使う
+
+### 2. 実装（4514954bc8）
+
+- scripts/morning_report.py:
+  - `standing_section(now, repo, get)`: open・ラベル `種類: 常設` の issue（PR は除く）を番号の降順に、`- #番号 題（最終更新 YYYY-MM-DD） URL` で書く。最終更新は `updated_at` の JST の日付
+  - `changed_in_window()`: 印【新】は見た範囲（`now - WINDOW`、26時間。1・3・4節と同じ起点）の後に `created_at` がある、コメントの `created_at` がある、`reopened` のイベントがある issue。`updated_at` が範囲より前の issue はコメント・イベントを引かない（開き直し・コメントは `updated_at` を進めるため。API の呼び出しは「更新された issue の数×2＋1」）
+  - `paged()`: 100件ずつ、短いページまで（10ページまで。`簡略化:` の印）
+  - `render(..., standing=None)`: 9節を末尾に足す。`None`（issue を読んでいない）は「取得できず（issue を読んでいない）」
+  - `write(..., fetch_api=None)`: 9節の例外は捕まえて「取得できず（9節を組み立てられなかった: HTTPError 403）」の形にし、1〜8節は書く（7節と同じ形）
+- scripts/actions_status.py: `morning_report.write()` に `lambda path: get(path, token)` を渡す。冒頭の説明のトークンの権限に issues: read を足した
+- 行の形の前提からの変更: リンクを `[#番号 題](URL)` にせず、ほかの節（1〜5節の run の行）と同じく末尾に URL を置いた（`- 【新】#568 題（最終更新 2026-12-09） https://…`）。題に `]` などが入っても崩れない。並び（番号の降順）・印の語（【新】）は前提どおり
+- テスト（scripts/tests/test_morning_report.py の StandingTest、14件）: 行の形と並び・ラベルの URL エンコード・0件の「なし」・PR の除外・開いた／コメント／開き直しの印・古いコメントの編集とラベルの変更だけでは印なし・範囲より前に更新が止まった issue は引かない・ページ送り・`standing` 無しの「取得できず」・HTTPError 403 で9節だけ「取得できず」になり1〜8節は書く・`write()` で9節が書かれる。**直す前のコードで14件とも落ちる（errors=14）ことを先に確かめた**。直した後は `python3 -m unittest discover -s scripts/tests` 全件 OK
+- 本物の API で手元から `standing_section` を動かした（gh のトークン、2026-12-09 11:45 JST からの範囲、呼び出し4回）: 10件が番号の降順に並び、【新】は #568（12/9 01:16 UTC のコメント）だけ。#679 は範囲の中で `updated_at` が進んでいたが、コメント・開き直しが無く（本文の書き換え）印なし
+- docs/notes/github-actions.md: sync-from-mj.yml の項に `MJ_READ_TOKEN` の権限（Contents・Actions・Issues の Read）を、朝の報告の項に「9. 開いている常設 issue」の1項を足した
+
 ## 報告
 
 - 状態: 対応中
@@ -75,12 +104,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6022a287）: https://github.com/retroeater/mj-logs/tree/main/guide/6022a287
+ガイド文書（この版を写した時点の最新、mj b2d9dafa）: https://github.com/retroeater/mj-logs/tree/main/guide/b2d9dafa
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6022a287/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b2d9dafa/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md
