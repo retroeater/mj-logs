@@ -48,6 +48,47 @@ CHAT-1209-BKS-08 の「判断が必要なこと」に答え、BKS-08 の変更�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep CHAT-1209-BKS-09`）
+- 指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 手順0: このログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- issue: #429 open（状況: 保留）、#692 open
+- work/1209-bks はリモートにあり、HEAD 712e4efd1d と一致。`git merge-base --is-ancestor origin/cloudflare HEAD` は偽 → 取り込む
+
+### 取り込み（ba1fe3d3e7）
+
+origin/cloudflare（0039877faf、48コミット）を merge。衝突は2つで、どちらも両立する衝突なので両方を残して解いた。
+
+1. `docs/decisions/cloudflare.md`（末尾への追記どうし）: こちらの「2026-12-09（CHAT-1209-BKS-08）」の節と cloudflare 側の「2026-12-09（CHAT-1209-LVP-101）」の節を両方残した（BKS-08 → LVP-101 の順）。解いた後:
+
+   > ## 2026-12-09（CHAT-1209-BKS-08）
+   > …（BKS-08 の5行）
+   >
+   > ## 2026-12-09（CHAT-1209-LVP-101）
+   >
+   > - docs/notes/redirects.md の `/resource_calendar.html` の行は「別名」から「棚卸しの対象」の節へ移す（…）
+   > - 作業中の回答: なし
+
+2. `docs/notes/static-generation.md` の「ページの一覧」の表（隣り合う行）: cloudflare 側はカレンダーのページの行を書き足し（「選手の予定」〈#730・#732〉）、こちらはその次の books/ の行を消していた。カレンダーの行は cloudflare 側を、books/ の行はこちらの削除を採った。解いた後:
+
+   > | ビルド時生成（サブディレクトリ、カレンダーのページ） | 1 | `calendar/index.html`（…7行の下に「選手の予定」〈…#730・#732〉。シートの部品は pro/ の `ics_sheet()` と同じ、開閉とコピーは `assets/calendar.js`）。`scripts/generate_calendar_page.py`（#727、公開は #728） |
+   > | ビルド時生成（サブディレクトリ、「良栄」のトップ） | 1 | `r/index.html`（…） |
+
+- 取り込みで books/ の参照は増えていない: 洗い出しと同じ `git grep -n -E "books/|books_pages|generate_books_pages|books\.js|sitemap-books|FROZEN_FROM_ALL"`（docs/logs・docs/decisions・handover-archive を除く）が、取り込みの前（712e4efd1d）も後も63行で、行番号を除いた中身が同じ（残っているのは BKS-08 の表の「残す」と、work/1205-top と重なるので残した static-generation.md:255・cloudflare.md:566）
+
+### 確かめのやり直し（ba1fe3d3e7）
+
+- テスト: `python3 -m unittest discover -s scripts/tests` → 2860件 OK
+- 起動の前の確かめ: in_progress は「公開対象の検査」（work/1209-top。シートを読まない）だけ。queued に「候補の調べもの」（cloudflare、2026-12-07 作成のまま待ち）があるが、concurrency の待ちで動いていない
+- 全ページの dry-run 比較: `regenerate-page.yml` を work/1209-bks で `target_page: all`・`dry_run: true`・`compare_ref: origin/cloudflare`（run 48216390951、ジョブ 148005207370、success）
+  - 注釈: `compare: 差分なし`（compare_ref: origin/cloudflare）。ほかは前からある警告1件（「プロ」シートに無い選手の X の写真）
+  - 楽天の取得: 「書籍」→ `data/rakuten_books.json` に書き出し（書影あり 71冊 / 無し 37冊）。「CD」→ CD 4枚を照会 → `data/rakuten_cds.json` に書き出し（ジャケットあり 3枚 / 無し 1枚）。dry_run なのでコミットしていない。CD は BKS-08 の時点（1枚）から「CD」シートの行が増えている（シートの側の変化。比べる側も同じ取り直しの JSON を使うので、差分0の判定には響かない）
+  - pro/: 「書籍」シート 110行（「表示」が N の行 2）、当たった選手 35名、書籍の面のある在籍者 35名・最大14冊。「CD」シート 4行、CD のある在籍者 2名。「記事」シート 25行、記事のある在籍者 23名。pro/ を書き出した（1098枚）
+  - top/: `top/index.html は変わりません`・`top/birthdays.json は変わりません`
+- mj_書籍の同期の dry-run（run 48217616473、ジョブ 148009387975、success、apply=false）: 「書籍」110冊（「表示」が N の行 2）/ 発売日が日まである本 108冊（楽天のリンクあり 71冊）、予定 108件を読んだ → 追加 0件 / 更新 1件 / 削除 0件 / 警告 0件。更新は「2019-12-25 岡田紗佳写真集 secret trip 【シークレットトリップ】 / 楽天のリンクあり」の1件だけ（指示の前提で当たらないとされた同じ書名の1件）。止まる条件には当たらない
+- 差分のレビュー: この指示では新しい変更を加えていない（取り込みと docs の衝突の解消だけ）。BKS-08 の差分は2回のレビューを済ませてあるので、改めてのレビューはしていない
+
 ## 報告
 
 - 状態: 対応中
@@ -64,12 +105,12 @@ CHAT-1209-BKS-08 の「判断が必要なこと」に答え、BKS-08 の変更�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0039877f）: https://github.com/retroeater/mj-logs/tree/main/guide/0039877f
+ガイド文書（この版を写した時点の最新、mj cabce913）: https://github.com/retroeater/mj-logs/tree/main/guide/cabce913
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0039877f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cabce913/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md
