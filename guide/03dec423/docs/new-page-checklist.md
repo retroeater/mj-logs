@@ -17,6 +17,7 @@
 - 手書きの HTML は、追加する前に `docs/notes/static-generation.md`「navbar.js と検索欄」を読む（href はルート相対〈#162〉、`data-search="off"`〈#163〉）
 - リンクの形は `html_handling: none` を前提にする（`docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」）。`_redirects` に行が要るか（末尾スラッシュの有無の 301 など）を決める
 - 新しいファイル・ディレクトリを公開してよいか確かめ、公開しないものは `.assetsignore` に足す（#133）。最上位に新しい項目を配信するときは `check-assets.yml` の許可リストも直す（#331）
+- 最上位に新しいフォルダを足すときは、`navbar.js` の分岐（新しい形のナビ・帯の幅）と、AI 検索の系統の一覧（`assets/nav.js` の `ASK_SECTION_DIRS`・`workers/ask/src/ask.mjs` の `SECTIONS`・`docs/notes/ask-worker.md` の表）を同じマージで足す（`test_top_page.py` がフォルダと一覧の一致を確かめる。受け持ちは TOP・AIC なので、指示を作る前に差分の形を伝える）
 - 外部ドメインへの依存を増やさない（CSP、#9）。外部のスクリプト・iframe・フォント・`fetch` の先・`<style>` 要素・`style` 属性以外のインラインを足すときは `_headers` の `Content-Security-Policy` を直す（`docs/notes/cloudflare.md`「配信設定」）
 - アクセシビリティ: #178〜#185 の指摘（select のラベルなど）を最初から避ける
 - 表の上の説明文（#229）・更新日の表示（#239）を置くか決める
