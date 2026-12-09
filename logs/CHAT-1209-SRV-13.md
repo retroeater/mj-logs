@@ -73,6 +73,20 @@ CHAT-1209-SRV-12 は、差分が指示の範囲の外（`navbar.js`・`assets/na
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。4e5bec7edc は origin/work/1209-srv の祖先。同じ Chat-Ref のコミットなし。雛形の行の欠けなし
+- 作業ブランチ: origin/work/1209-srv（be0caac34f）のまま。ログの先行 push の後に `git merge --no-edit origin/cloudflare`（衝突なし）
+- 範囲の外の差分（`git diff origin/cloudflare...HEAD` の5ファイル）は前提の一覧と一致: navbar.js の `/about/` の分岐2行と `NAV_RACE_PAGES` の1語、assets/nav.js の `ASK_SECTION_DIRS` の `'about'`、ask.mjs の `SECTIONS` の `'about'`、ask-worker.md の表の `/about/`〈#739〉、test_top_page.py の `dirs` の `"about"`。ほかの差分は SRV-12 の範囲（about/・generate_about_page.py・test_about_page.py・regenerate.py・_redirects・check-assets.yml・style.css・static-generation.md）と docs/decisions/・docs/logs/
+- work/1209-top-3（TOP-58）は未マージ（cloudflare に入っていない）ので取り込みは無し
+- SRV-12 のログの状態に「 / 続き: CHAT-1209-SRV-13」を足した
+- テスト（取り込みの後）: `python3 -m unittest discover -s scripts/tests` → OK（2926件。レビューでも同じ）、`node --test 'workers/ask/test/*.test.mjs'` → tests 317・pass 317・fail 0。`python3 scripts/generate_about_page.py` → 変わりません
+- レビュー（新しい文脈のサブエージェント。4e5bec7edc と取り込みのマージコミット）:
+
+| 指摘 | 扱い |
+|---|---|
+| 断り書きの範囲・「など」・正規表現の `./about/`・JS の走査範囲 | 問題なし |
+| 取り込みとの食い違い（about/index.html と生成の一致を含む） | 問題なし |
+| test_about_page.py の正規表現の上のコメントに `./about/` が無い | 見送り（実装に影響しない書き方の提案。docs/notes/self-review.md「収束」のとおり直さず #740 にコメントで移す） |
+
+- Workers Logs の調べ: `workers/ask/wrangler.jsonc` は `"observability": { "enabled": true }`（サンプリングの率の指定なし）。`workers/ask/src/` の `console.*` は14か所で、質問の文・答えの本文は書いていない（トークン数 `input_tokens`・`output_tokens`、`playerTextDropped` の理由の語〈「名前」「期の数」「データに無い期: …」など〉、`internalWords` の語、失敗の `e.message`、週次の要約）。ask-worker.md「Claude の呼び出しの設定」も「質問文は書かない、grill Q12」。observability を有効にすると、Workers Logs には console の行のほかに呼び出しごとの要求の情報（URL・メソッド・ヘッダ・接続元の情報など）が残りうる。何が残るかと保存の日数はリポジトリの記録に無い（未確認）
 
 <!-- guide-links -->
 ---
