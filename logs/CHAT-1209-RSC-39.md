@@ -56,6 +56,42 @@ pro/ の個別ページの CD の面（#729、PRP の系列）のために、CD 
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミットは無い。RSC は続きの系列（重複ではない）。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない（1行につながって貼られている）。0 の「指示」欄の末尾は指示文の最後の行と一致
+- 起動時に読み込んだ CLAUDE.md は古かった（origin/cloudflare の版で読み直した。着手前の確認は5点〈洗い出させる対象と差分の範囲の食い違いを含む〉）
+- 作業ブランチ: `work/1209-rsc` はローカル・リモートとも無く、`git checkout -b work/1209-rsc origin/cloudflare` で作った
+- #729 は open（ラベル 状況: 待ち・分野: UI/UX・対象: pro）。ほかのセッションの着手中のコメントは無い（最後は CHAT-1209-PRP-133 の本番反映の報告）。着手中のコメントを書いた（本文・状態・ラベルは変えていない）。コメントはコードを書いた後になった（順序の誤り。書く前に他セッションの着手が無いことは確かめていた）
+- 0章ゲート（触るファイルの未マージのブランチ）: `scripts/research_candidates.py`・`research-candidates.yml` を変える未マージの work/ ブランチは `work/1115-rsc-autowrite` だけ。変えている箇所は import の1行・速報（D）の関数・`parse_args`・ワークフローの入力と「実行」の env。この指示も `parse_args` の `--kind` の choices の1行と「実行」の env を変える（同じ関数・節）。ただしこのブランチは RSC-31 の作業で、2026-11-15 に平野さんがマージしないと決めた（docs/decisions/automation.md の CHAT-1115-RSC-31〜33 の節）。並行する作業ではないので止まらずに進めた（判断が必要なことに書く）
+- 同じ目的の issue・未マージのブランチ: CD の候補の洗い出しを件名に持つ未マージのブランチは無い
+
+### 前提の確かめ
+
+- 在籍の判定: pro/ の生成（`generate_pro_pages.load_roster()`）は `lib/sns.fetch_pros()` → `lib/pro_sheet.fetch_pros()` で「プロ」シートの「表示」が Y の行を在籍者とする（その後、名簿〈meibo〉に無い人・英字姓の無い人を問題として止める）。H は同じ `pro_sheet.select()`（表示が Y）で在籍を決めた。名簿との突き合わせはしていない
+- 楽天の CD 検索: `scripts/fetch_rakuten_books.py` に既にある（`BooksCD/Search/20170404`、`applicationId` は query、`accessKey` はヘッダ、Origin `https://ryoei.pro`、1秒1回〈間隔 1.3秒〉、429 は間隔を延ばして引き直す）。定数はそこから読んだ。ジャンル `booksGenreId` が 002（CD）で始まらない盤は除いて数える
+- 「CD」シートの見出し: docs/notes/pro-pages.md・books-covers.md は CHAT-1209-PRP-133 で入っていた。生成が読むのは JAN・タイトル・登録名・発売日・URL・表示（`generate_pro_pages.CD_COLUMNS`）。指示の見出し（JAN｜原題｜タイトル｜登録名｜発売日｜URL｜表示｜備考）で出す。シートは読んでいない
+- 発売日は pro/ の CD の面と同じ `generate_pro_pages.sales_day()` で YYYY-MM-DD にし、日まで無いものは楽天の値のまま
+- 起動: `research-candidates.yml` は既定のブランチにあり `workflow_dispatch` を持つので、作業ブランチの版（kind H の選択肢を足した版）を `ref` で起動できる見込み。`gh` の porcelain はこの環境で使えないので、REST の dispatches で起動する
+
+### 実装（6b82166392）
+
+- 種別 H（`KIND_CD`）。`main()` の先頭（D の分岐の後）で `run_cds()` に分け、候補タブ・シートの書き込みの道（`sheets_write`）に入らない。Claude API も呼ばない
+- 在籍の人が 0、またはシートの全行と同じなら止める（指示の止まる条件）
+- dry-run（既定）は在籍の人数だけを出して楽天を呼ばない。`dry_run` を外すと人ごとに `artistName` で引く（1ページ 30件・3ページまで。3ページで切った人の数を出す）
+- 401・403、429 の引き直しの尽きで止める（それまでの表を出して終了コード 1）。404 は0件、ほかの HTTP の失敗はその人を飛ばしてエラーとして数える。キーを含む URL は出さない
+- アーティスト名と登録名を NFKC にして空白を除き、同じなら表1、含むなら表2、含まなければ数えるだけ。同じ人の同じ JAN は1行
+- タイトルの案は【】の中を除いたもの（簡略化のコメントを残した）
+- ワークフロー: 入力 kind に H、`RAKUTEN_APPLICATION_ID`・`RAKUTEN_ACCESS_KEY` を kind H のときだけ「実行」の env に渡す。workflow_call（run-daily の D）は変えていない
+- テスト: `CdTest` 8本（一致の分け方・題の案・行の形・ページと重なり・3ページで切る・認証の失敗で止まる・在籍の取り違えで止まる・dry-run で楽天を呼ばない）。`python3 -m unittest discover -s scripts/tests` は 2,898本すべて通った
+- docs: docs/notes/research-candidates.md の種別の表に H の行、docs/notes/github-actions.md の一覧の表の research-candidates の行に H を足した
+
+### 起動の前に
+
+- 実行中・待ちの run（2026-12-09 01:00 UTC ごろ）: 「ページの再生成」（work/1209-aic-reach、シートを読む）が実行中。終わるのを待ってから起動する
+- 「候補の調べもの」の run 47899610594（cloudflare、workflow_dispatch、2026-12-07 19:13 UTC）が jobs の無いまま queued で残っている。後の 12-08 の手動実行5回と毎朝の sokuho は通っているので、同じ concurrency の組を止めてはいない。触っていない
+
 <!-- guide-links -->
 ---
 

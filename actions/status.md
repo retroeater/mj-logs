@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 09:59 JST
+- 書き出した時刻: 2026-12-09 10:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 09:57 | push | work/1209-rsc | in_progress | #2293（48200561570） |  |
+| 2026-12-09 10:00 | push | work/1209-rsc | in_progress | #2296（48201059395） |  |
+| 2026-12-09 10:00 | push | work/1209-lvp | in_progress | #2295（48201023541） |  |
+| 2026-12-09 09:59 | workflow_dispatch | work/1209-aic-reach | failure | #2294（48200893215） | 1分42秒 |
+| 2026-12-09 09:57 | push | work/1209-rsc | success | #2293（48200561570） | 2分05秒 |
 | 2026-12-09 09:55 | push | work/1209-aic-reach | success | #2292（48200318213） | 1分48秒 |
-| 2026-12-09 09:51 | push | work/1209-lvp | success | #2291（48199775042） | 1分28秒 |
-| 2026-12-09 09:44 | push | work/1208-prp-note | success | #2290（48198773267） | 1分38秒 |
-| 2026-12-09 09:31 | push | work/1209-uhb | success | #2289（48196715972） | 1分21秒 |
+
+- #2294 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -271,12 +273,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 10:00 | workflow_dispatch | work/1209-rsc | failure | #130（48201072495） | 0分29秒 |
 | 2026-12-09 09:58 | workflow_dispatch | work/1209-rsc | failure | #129（48200712809） | 0分27秒 |
 | 2026-12-08 10:41 | workflow_dispatch | cloudflare | success | #128（47964731753） | 0分39秒 |
 | 2026-12-08 10:32 | workflow_dispatch | cloudflare | success | #127（47963472236） | 8分48秒 |
 | 2026-12-08 10:24 | workflow_dispatch | cloudflare | success | #126（47962244738） | 8分27秒 |
-| 2026-12-08 10:15 | workflow_dispatch | cloudflare | success | #125（47961018904） | 8分18秒 |
 
+- #130 failure: ジョブ「research」 ステップ「実行」
 - #129 failure: ジョブ「research」 ステップ「実行」
 
 ## run-daily.yml
