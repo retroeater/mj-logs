@@ -202,7 +202,7 @@ POST `/api/ask`（本文 `{"question": "…"}`）の流れ:
    確定（2026-10-20）: 同率の言い回しは問いの言葉をなぞる形でよい（例「通過回数がいちばん多いのは4回で、9人が並んでいます（大和さんほか）。」。文例どおりに強める直しはしない）。
    確定（2026-10-20）: `rank` の無い問いで `limit` の切れ目に同率が続くときは、人数を添えない。
    並ばないとき・`ranking` 以外（`champions` など）は `tie` を付けず、渡す形は前と同じ。WRC-R の「通過回数がいちばん多いのは？」に9人の同率1位のうち1人だけを「最も多い」と答えたため（WRR-06 の本番）。テストは `tie.test.mjs`
-7. 記録（決定5・grill Q8 を 2026-10-19 に置き換え）: `questions` に日時（JST）・質問文・結果（`answered` / `unanswered` / `candidates` / `guided` / `region`）・型・答えの本文（`answer`、返した文言）・型の引数（`args`、大会の id ごとの引数の JSON。2026-11-17 から全部の要求で横断の形。下の「横断」の記録）。IP は書かない。
+7. 記録（決定5・grill Q8 を 2026-10-19 に置き換え）: `questions` に日時（JST）・質問文・結果（`answered` / `unanswered` / `candidates` / `guided` / `region`）・型・答えの本文（`answer`、返した文言）・型の引数（`args`、大会の id ごとの引数の JSON。2026-11-17 から全部の要求で横断の形。下の「横断」の記録）・ページの系統（`section`、要求の `section` が `SECTIONS` の名前のときだけその名前、ほかは NULL。CHAT-1209-AIC-109）。IP は書かない。
    答えの本文は `max_tokens` 2048 で数千字までなので、ブックのセルの上限（5万字）に収まる
 8. Claude の失敗（HTTP エラー・ワークスペースの上限の 400・拒否 `refusal`・打ち切り）は 503（`unavailable`）。この問いは数えたまま、記録は `unanswered`、答えの本文は「失敗: 」と理由（例「失敗: Claude plan: HTTP 529」）。2026-10-26 から、HTTP エラーは応答の本文の `error.type`・`error.message`（200字まで）と `request-id`、Worker の拠点（`request.cf` の `colo`・`country`）も書く（例「失敗: Claude plan: HTTP 403 forbidden Request not allowed req_…（拠点 HKG・HK）」。下の「HTTP 403 の調べ」）。
    地域の制限（HTTP 403 で `error.type` が `forbidden`、2026-11-02）は、記録の結果を `region`（ブック「地域で使えない」）、応答を 503 の `{"status":"region"}` にし、画面は「お使いの地域からは、この質問欄を使えません（AI の提供元が対応していない地域のため）。」を出す（`assets/top_ask.js` の `MESSAGES.region`。`workers/ask/test/week3.test.mjs` が確かめる）。ほかの失敗と同じく1問と数える（数えるのは Claude を呼ぶ前で、断られるかは呼ぶまで分からない）
@@ -255,6 +255,7 @@ Secret（ダッシュボードで登録。デプロイでは消えない）: `AN
 | `question` | 問い（200字まで） |
 | `contest` | `"all"`（横断）。省略は今までどおり鳳凰戦、大会の id はその大会 |
 | `context` | 開いているページの大会の id（`houou`・`ouka`・`jwrc`・`wrcr`・`saikyo`）か、log/ の `log`（下の「ログ」）。省略か `null` は無し（トップ・pro/）。大会名も記録のある選手名も無い問いはその大会だけで答え、並べるときは先に出す。ほかの値は 400 `bad_request`。`contest` が `"all"` のときだけ読む |
+| `section` | 質問を送ったページの系統の名前（`ask.mjs` の `SECTIONS`）。記録の `section` に書き、一覧に無い値・省略は NULL（400 にしない）。答え方は変えない。値と決め方は下の「ページの系統」（2026-12-09、CHAT-1209-AIC-109・AIC-111） |
 | `player` | 連盟プロの個別ページ（`/pro/<slug>/`）から開いたときだけ、そのページの選手名（`assets/nav.js` が名前の見出し `#pro_name` から読み、`assets/top_ask.js` が送る）。5大会の名簿の名前か別名、または在籍者の全員の名簿（`data-schedule.json` の `members`）の名前にそのまま当たるときだけ受け（`pagePlayer()`。別名は今の名前に直す）、ほかの値（名簿に無い・空・40字超・文字列でない）は黙って無視する（400 にしない。ページが古くても欄を使えるように）。下の「ページの選手」。2026-11-30 の決定 T3・K4 |
 
 応答（200）は大会別の欄と同じ項目に `contests`・`players` を足す:
@@ -292,6 +293,23 @@ Secret（ダッシュボードで登録。デプロイでは消えない）: `AN
 
 記録（`questions`）: 1問1行。`context` の大会だけで答えたとき・大会別の要求も型は `all:<大会>:<型>`（2026-11-17 から `all:` で始まらない型は書かない）。型は `all:<大会>:<型>` を答えた大会の順に `,` でつなぐ（例 `all:houou:player,jwrc:player,saikyo:player`。答えられなかったときは返した1つの大会〈案内のある大会、無ければ答えの文のある先頭の大会〉、Claude の失敗のときは選んだ大会すべて）。引数は大会の id ごとの引数の JSON（`{"houou":{…},"jwrc":{…}}`）。
 週次の書き出しの見出しは変えていない（型の列に入る）。
+
+### ページの系統（`section`、2026-12-09、CHAT-1209-AIC-109・AIC-111）
+
+質問を送ったページの系統を記録（`questions.section`）と週次の書き出し（7列目「ページの系統」）に残す（答え方は変えない）。title/・live/ の文脈を足す前に、どのページから聞かれたかを測るため。名前だけで、URL・選手名は書かない（質問欄の注意書き「ご質問の内容はサービス改善のため利用させていただく場合があります」の範囲とみて文面は変えない。2026-12-09 の決定）。`context` は記録しない（`section` だけ）。
+
+画面が送る値（送るのは TOP の系列で `assets/nav.js`・`assets/top_ask.js` を直す。2026-12-09 の時点では画面はまだ送らない）:
+
+| ページ | `section` |
+|---|---|
+| トップ（`/`） | `top` |
+| 最上位のフォルダの下のページ（`/houou/`・`/ouka/`・`/jwrc/`・`/wrcr/`・`/saikyo/`・`/log/`・`/title/`・`/live/`・`/pro/`・`/calendar/`・`/exam/`・`/mtsuku/`・`/r/`・`/study/`・`/wayhome/`） | フォルダの名前（`houou` など） |
+| 辞書（最上位の `/resource_dictionary.html`。`dic/` のフォルダは JSON だけ） | `dic` |
+| フォルダを持たないほかの最上位のページ（`/resource_efficiency.html`〈牌効率〉・`/rh_results.html`〈良栄の成績〉・`/rh_results_detail.html`〈成績詳細〉・404） | 送らない（記録は NULL） |
+
+Worker は `SECTIONS`（`ask.mjs`）の名前だけを書き、一覧に無い値・省略は NULL で 200 のまま答える（画面の変更と Worker の入る順を問わない）。
+
+**入れる順**: (1) D1 の Console で `ALTER TABLE questions ADD COLUMN section TEXT;`（平野さんが行う。2026-12-09 の決定） → (2) Worker（cloudflare へのマージ） → (3) 画面（TOP）。**(1) より先に (2) が入ると、記録の INSERT が失敗し、全部の問いが 500 になる**（件数を数えた後に失敗する。多くは Claude を呼んだ後）。週次は SELECT が失敗して書き出しを飛ばす（次の回に拾い直す）。(1) が先なら今までの Worker も動く（列を名前で並べて INSERT するため、`section` が NULL になるだけ）。戻すときは Worker を先に戻し、列を消すならその後に `ALTER TABLE questions DROP COLUMN section;`。
 
 ### ページの選手（`player`、2026-11-30 の決定 T3・K4、CHAT-1130-PRP-29）
 
@@ -518,12 +536,12 @@ CHAT-1011-AIC-03 で、マージの後に本番へ POST すると Worker に届�
 
 ```sql
 SELECT name FROM pragma_table_info('questions');
-SELECT id, asked_at, question, result, type, answer, args FROM questions ORDER BY id DESC LIMIT 20;
+SELECT id, asked_at, question, result, type, answer, args, section FROM questions ORDER BY id DESC LIMIT 20;
 SELECT day, n FROM daily_counts ORDER BY day;
 SELECT day, length(ip_hash) AS hash_length, n FROM ip_counts;
 ```
 
-期待する結果: `questions` の列は `id`・`asked_at`・`question`・`result`・`type`・`answer`・`args` の7つ（`answer`・`args` は 2026-10-19 に ALTER TABLE で足した。前の行は空）。`result` は `answered`・`unanswered`・`candidates`・`guided`。`ip_counts` の `hash_length` は 64（IP そのものではない）。
+期待する結果: `questions` の列は `id`・`asked_at`・`question`・`result`・`type`・`answer`・`args`・`section` の8つ（`section` は 2026-12-09 に足した。上の「ページの系統」。`answer`・`args` は 2026-10-19 に ALTER TABLE で足した。前の行は空）。`result` は `answered`・`unanswered`・`candidates`・`guided`。`ip_counts` の `hash_length` は 64（IP そのものではない）。
 
 1問あたりの費用: Workers & Pages → `mj-ask` → Observability の Events に、1問ごとに `{"call":"plan",…}` と `{"call":"answer",…}` の2行（`input_tokens`・`output_tokens`）が出る。
 費用は（入力の合計 × $0.10 ＋ 出力の合計 × $0.50）÷ 100万（Haiku 5.5、入力が10万トークン以下のとき）。Console の Cost の画面のワークスペース `ryoei-pro-ask` の額と突き合わせる。
@@ -585,9 +603,9 @@ SELECT day, length(ip_hash) AS hash_length, n FROM ip_counts;
 2026-10-11〜13 は誤って `0 0 * * 1`（日曜 9:00 JST）になっていた（CHAT-1013-AIC-05 で直した）。Cron Triggers はアカウントで 250 本まで（Workers Paid。2026-10-21 までの Free は5本）で、`mj-scheduler`（毎分）と合わせて2本。
 入口は `index.mjs` の `scheduled`、本体は `src/weekly.mjs`。
 
-1. **ブックへの書き出し**（`GOOGLE_SA_KEY` と `ASK_SHEET_ID` があるとき）: 専用のブックの最初のシートに、1行目の見出し（日時・質問文・結果・型・答え・引数。空のブックなら最初に足し、行があれば毎回書き直す〈4列だったブックを6列にする、2026-10-19〉）に続けて、
+1. **ブックへの書き出し**（`GOOGLE_SA_KEY` と `ASK_SHEET_ID` があるとき）: 専用のブックの最初のシートに、1行目の見出し（日時・質問文・結果・型・答え・引数・ページの系統。空のブックなら最初に足し、行があれば毎回書き直す〈4列だったブックを6列にする、2026-10-19。7列目のページの系統は CHAT-1209-AIC-109 から、前の行は空〉）に続けて、
    D1 の `questions` のうち「ブックの最後の行の日時より後」かつ「今週の月曜 0 時（JST）より前」かつ「90日以内」の行を日時の順に足す（`values:append`、`valueInputOption=RAW` で質問文を式として扱わせない）。
-   前の週の行が足され、取りこぼした週があれば次の回に拾い、同じ回が2度動いても同じ行を二度足さない。結果は「答えた」「答えられなかった」「候補を出した」「ほかの大会を案内した」「地域で使えない」、型・答え・引数が無ければ空
+   前の週の行が足され、取りこぼした週があれば次の回に拾い、同じ回が2度動いても同じ行を二度足さない。結果は「答えた」「答えられなかった」「候補を出した」「ほかの大会を案内した」「地域で使えない」、型・答え・引数・ページの系統が無ければ空
 2. **ブックの90日を過ぎた行の削除**: 2行目から日時の古い順に並んでいる前提で、先頭から続く90日より前の行を消す（`batchUpdate` の `deleteDimension`）。ブックの行を手で並べ替えると、古い行が残ることがある
 3. **D1 の90日を過ぎた行の削除**: `DELETE FROM questions WHERE asked_at < <90日前>`。鍵が無いときや Google の呼び出しが失敗したときも行う
 4. 鍵かブックの ID が無ければ、Workers Logs に「週次: 鍵(GOOGLE_SA_KEY)かブックの ID(ASK_SHEET_ID)が無いため、ブックへの書き出しを飛ばす」と書き、1・2 を飛ばして正常に終わる。最後に `週次: {cutoff, until, sheet, d1Deleted}` の1行を書く
