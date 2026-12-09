@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 13:22 JST
+- 書き出した時刻: 2026-12-09 13:26 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 13:22 | push | work/1209-prp | success | #2372（48228047149） | 1分34秒 |
 | 2026-12-09 13:19 | push | work/1209-prp | success | #2371（48227623581） | 1分54秒 |
 | 2026-12-09 13:18 | push | work/1209-lvp-okuri | success | #2370（48227461270） | 1分50秒 |
 | 2026-12-09 13:12 | push | work/1209-prp | success | #2369（48226723283） | 1分42秒 |
 | 2026-12-09 13:09 | push | work/1209-aic-source | success | #2368（48226262975） | 1分40秒 |
-| 2026-12-09 13:07 | push | work/1209-aic-source | success | #2367（48226032568） | 1分52秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 13:23 | check_run | cloudflare | skipped | #3015（48228138167） | 0分01秒 |
 | 2026-12-09 13:20 | check_run | cloudflare | skipped | #3014（48227726557） | 0分00秒 |
 | 2026-12-09 13:13 | check_run | cloudflare | skipped | #3013（48226823235） | 0分08秒 |
 | 2026-12-09 13:11 | check_run | cloudflare | skipped | #3012（48226539540） | 0分09秒 |
 | 2026-12-09 13:10 | check_run | cloudflare | skipped | #3011（48226440817） | 0分02秒 |
-| 2026-12-09 13:08 | check_run | cloudflare | skipped | #3010（48226170037） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -232,11 +232,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 13:22 | workflow_dispatch | work/1209-prp | in_progress | #1280（48228054656） |  |
 | 2026-12-09 13:12 | workflow_dispatch | work/1209-prp | success | #1279（48226732443） | 6分37秒 |
 | 2026-12-09 13:05 | push | cloudflare | success | #1278（48225771720） | 3分53秒 |
 | 2026-12-09 12:53 | workflow_dispatch | work/1209-bks | success | #1277（48224338611） | 8分19秒 |
 | 2026-12-09 12:45 | push | cloudflare | success | #1276（48223222631） | 1分25秒 |
-| 2026-12-09 12:41 | push | cloudflare | success | #1275（48222759710） | 0分57秒 |
 
 ## regenerate-saikyo.yml
 

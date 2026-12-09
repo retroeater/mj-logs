@@ -15,7 +15,7 @@
 - Security Overview の提案（Security action items）3件はすべて見送る
   - Super Bot Fight Mode の標準設定（Moderate）: 見送り。#91 に再確認として記録する（クローズのまま）
   - AI Labyrinth（Low）: 見送り。#447 に却下として記録してクローズする
-  - security.txt（Low）: 見送り。`docs/notes/cloudflare.md` の見送った技術に書く（issue は作らない）
+  - security.txt（Low）: 見送り。`docs/notes/cloudflare.md` の見送った技術に書く（issue は作らない） → 置き換え: 2026-12-09（CHAT-1209-SRV-03、docs/decisions/site-review.md）
 
 ## 2026-10-12（CHAT-1012-BOT-03）
 
@@ -174,7 +174,7 @@
 ## 2026-11-02（CHAT-1102-MCK-41）
 
 - #304 の (9) に、Security Insights（Security → Insights）を全ゾーンについて見る行を足す（CFS のチャットでの決定を MCK で受けた）
-- 見送った提案（security.txt・Super Bot Fight Mode）の判断は変えない
+- 見送った提案（security.txt・Super Bot Fight Mode）の判断は変えない → 置き換え（security.txt の分）: 2026-12-09（CHAT-1209-SRV-03、docs/decisions/site-review.md）
 - 作業中の回答: なし
 
 ## 2026-11-02（CHAT-1102-CFS-02）
@@ -328,4 +328,16 @@
 
 - BKS-08 の判断1: mj_書籍の同期の dry-run の「更新 1件」（2019-12-25「岡田紗佳写真集 secret trip」）は、廃止の前の cloudflare でも同じ結果なので廃止とは無関係とみなし、廃止はマージする。更新の中身は別の指示で調べる
 - BKS-07・BKS-08 の決定は変えない
+- 作業中の回答: なし
+
+## 2026-12-09（CHAT-1209-BKS-10）
+
+- books/ の廃止の後片付けとして、① docs/notes/static-generation.md の「ページの一覧」の books/ の項目と cloudflare.md の books/ の行を今に合わせる、② generate_saikyo_pages.py・generate_video_wayhome.py の img/ogp.png の古いコメントを直す、③ /img/ogp.png をほかが参照していなければ消す
+- 止まる条件に当たらなければ、プレビューの確認なしでマージしてよい
+- 作業中の回答: なし（/img/ogp.png を promo_video が使っていることと、未マージの work/1205-top が同じ行を変えていることで、洗い出しの後に止めた）
+
+## 2026-12-09（CHAT-1209-BKS-11）
+
+- /img/ogp.png は promo_video の締めの画面が使っているので消さない。promo_video の締めの画面を替えることもしない（BKS-10 の判断1への答え）
+- books/ の廃止の後片付けは、文書とコメントの直しだけ行う。止まる条件に当たらなければ、プレビューの確認なしでマージしてよい
 - 作業中の回答: なし

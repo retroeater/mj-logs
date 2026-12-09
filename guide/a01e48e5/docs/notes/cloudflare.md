@@ -102,13 +102,13 @@ apex へ直接投げても同じ 400 になることを確認済みで、www リ
   平野さんが本番確認済み）。`_headers`でのContent-Type上書きがWorkers静的
   アセットに効くこと自体はこれで実証済み。日本語を含むテキストファイルを
   新たに公開するときはこの方法を使う
-- **AI Crawl Control が管理 robots.txt を自動で前置する。** そのため自作の
-  `robots.txt` は `Sitemap:` の宣言のみにしている。前置されたrobots.txtは
-  Cloudflare側でcharset込みの`Content-Type: text/plain; charset=utf-8`が
-  組み立てられるため、`llms.txt`と違い`_headers`での明示は不要（#175で
-  本番確認済み。文字化けの疑いはなかった）
-- AI学習用クローラー（GPTBot/ClaudeBot等）は学習を拒否（Training = `Disallow`）、検索エンジンとAIの検索・回答は許可
-  （詳細は下記「AIクローラーの扱い」参照。移行は#130で行い 2026-09-28 にクローズ）
+- **AI Crawl Control が管理 robots.txt を前置するのは、AI クローラーの設定で止める方針（Block・Disallow）を選んだときだけ。**
+  前置があった間（〜2026-12-09）は、自作の `robots.txt` を `Sitemap:` の宣言のみにし、charset は Cloudflare 側で
+  組み立てられていた（#175で本番確認済み）。2026-12-09 に全部許可へ変えてからは前置されず、自作の `robots.txt`
+  （`User-agent: *`・`Content-Signal`・`Allow: /`・`Sitemap:`）がそのまま配信され、charset が付かない（本番で `text/plain` のみ）。
+  そのため `_headers` で `/robots.txt` にも `/llms.txt` と同じ規則を付けた（CHAT-1209-SRV-03）
+- 検索エンジン・AI の検索と回答・AI の学習のいずれも許可（2026-12-09 に Training を `Disallow` から許可へ変えた。
+  それまでは学習を拒否。詳細は下記「AIクローラーの扱い」参照。移行は#130で行い 2026-09-28 にクローズ）
 - Tiered Cache は**効果がない**（Workersの静的アセットにはオリジンサーバーがないため）
 - **Web Analytics のビーコンは `/cdn-cgi/rum` への POST。** 送り先は、このサイトの手動のスニペット（`data-cf-beacon` の token）では
   `https://cloudflareinsights.com/cdn-cgi/rum`、自動挿入では同じドメインの `/cdn-cgi/rum`（Web Analytics の FAQ）。
@@ -266,14 +266,18 @@ PowerShell 5.1 の既定が UTF-16LE のため、日本語部分が文字化け�
 
 #### AIクローラーの扱い（現在の設定）
 
-出典はいずれも #130 のコメント（2026-09-21・2026-09-28）。2026-09-13 までの経緯は `docs/notes/handover-archive-2026.md`「AIクローラーの扱い（2026-09-13時点）」。
+主な出典は #130 のコメント（2026-09-21・2026-09-28）。2026-12-09 の分は CHAT-1209-SRV-03 のログ。2026-09-13 までの経緯は `docs/notes/handover-archive-2026.md`「AIクローラーの扱い（2026-09-13時点）」。
 ダッシュボードの値は平野さんの画面の確認によるもので、セッションからは検証できない。
 
 - **旧トグル `Block AI bots` は廃止済み**（Security → Settings → Bot traffic の一覧に行が無い）
-- **現在の設定（Configure AI bot policies）**: Search = Allow (do not block)、Agent = Allow (do not block)、
-  **Training = `Disallow`**。Enable Bot Preference Sync（robots.txt への付け足し）は **ON**
+- **現在の設定（Configure AI bot policies、2026-12-09 から）**: Search・Agent・Training のいずれも **Allow (do not block)**。
+  Enable Bot Preference Sync（robots.txt への付け足し）は **ON**（全部が許可なので付け足しは出ない）。
+  2026-12-09 の平野さんのスクショによる申告値（決定は docs/decisions/site-review.md の CHAT-1209-SRV-02 の D14）。
+  2026-09-21〜12-09 は Training = `Disallow`（学習は拒否）だった
 - **Training の `Block` は選んではいけない。** 2026-09-15 以降の選択肢の意味は次のとおりで、
-  方針（検索は許可・学習は拒否）に当たるのは **`Disallow`**:
+  学習を止める方針（検索は許可・学習は拒否）に戻すときに当たるのは **`Disallow`**
+  （戻すときは、自作の `robots.txt` の `User-agent: *`・`Content-Signal`・`Allow: /` の行を消す。管理の段と `User-agent: *` のグループが
+  2つになり、値の逆の `Content-Signal` が並ぶため。前置の後の `Content-Type` と `_headers` の規則の合わさり方は未実測なので、本番のヘッダも1回確かめる）:
   - `Disallow AI Training`: 「Bot Preference Sync publishes the applicable no-training preference in robots.txt.
     **Accountable mixed-use crawlers remain allowed for search.**」
   - `Block`: 「**All crawlers, including mixed-use crawlers, are blocked.**」（WAF ルールでの遮断）
@@ -281,12 +285,17 @@ PowerShell 5.1 の既定が UTF-16LE のため、日本語部分が文字化け�
     Applebot・Bingbot・Googlebot が "Accountable mixed-use crawlers" に当たる
 - **2026-09-21 に一度 `Block` にして、同じ日に `Disallow` へ戻した。** 2026-09-13 に「Training = Block」と決めたときの
   `Block`（旧トグル＋混在クローラーのオプトアウト）と、2026-09-15 以降の `Block` の意味が違っていたため
-- **`Disallow` でも `Block` でも、robots.txt の付け足しは同じ内容で出る**（142行、うち管理セクション103行、
+- **（2026-12-09 まで）`Disallow` でも `Block` でも、robots.txt の付け足しは同じ内容で出る**（142行、うち管理セクション103行、
   `Content-Signal: search=yes,ai-train=no,use=reference`、`Disallow: /` の対象の UA は32、`Disallow: /` の行は31。
   `AwarioSmartBot` と `AwarioRssBot` が1グループのため。09-21〜10-10 で一覧は変わっていない、#304 (4)）。
   **設定の違いは robots.txt では見分けられない。** CHAT-0921-GC-15 の時点で付け足しが無かった理由は分かっていない
+- **2026-12-09 に許可へ変えた後、付け足しは無くなった。** 変える前の本番は143行（管理の段・`Content-Signal: search=yes,ai-train=no,use=reference`・
+  `Disallow: /` の行31）、変えた後はリポジトリの `robots.txt` と同じ内容（チャット側が Chrome で 12:05・12:13 JST に取得、
+  CHAT-1209-SRV-03）。公式の文書（Managed robots.txt）でも、付け足しは Bot Preference Sync が ON で Search・Agent・Training の
+  どれかが止める設定のときだけ（チャット側の要約。原文は確かめていない）
 - `Baiduspider`・`PetalBot` が Cloudflare の管理リストで `Disallow` されている。**許容する**（2026-09-21、平野さんの判断）
-- `Content-Signal` に **`ai-input` の宣言は無い**（`search` / `ai-train` / `use` の3つだけ）
+- （2026-12-09 までの付け足しの）`Content-Signal` に **`ai-input` の宣言は無い**（`search` / `ai-train` / `use` の3つだけ）。
+  今は自作の `robots.txt` が `Content-Signal: search=yes, ai-input=yes, ai-train=yes` を宣言している（D24）
 - **検索用クローラーが弾かれていないことを確認した（2026-09-28、#130 のクローズ条件4・5）。** GSC のクロールの統計情報に 403 の行は無く、
   4XX の例は 9/21 が最後。Security Events の「Googlebot」を名乗るブロックは、Google Cloud（AS396982）から `.env` を探るスキャンを
   Managed rules が止めたもので、本物の Googlebot（AS15169）ではない。**UA だけで判断せず ASN と Service を見る**
@@ -299,14 +308,14 @@ PowerShell 5.1 の既定が UTF-16LE のため、日本語部分が文字化け�
 
 1. **Configure AI bot policies の Training を確かめる**（Security → Settings の一覧を **Bot traffic** で絞り込み、
    その**一番上の行**が Configure AI bot policies。2026-09-21、平野さんのスクショによる）。
-   **`Block` になっていたら `Disallow` に戻す**
+   **`Block` になっていたら Allow (do not block) に戻す**（2026-12-09 から。それまでは `Disallow` に戻していた）
 2. robots.txt を取って、検索用クローラー（Googlebot / Bingbot / Applebot）が `Disallow` されていないことを確かめる
    （`curl -sS https://ryoei.pro/robots.txt`。上の「robots.txt の取得」のとおりセッションから取れる）
 3. **AI Crawl Control の Overview** で、Google / Microsoft / Apple の「許可」と「失敗」の数を見る
    （AI Crawl Control は**左メニューの項目**。2026-09-21、平野さんのスクショによる。
    失敗の内訳が 403 か 404 かは画面からは分からない）
 4. 結果を #304 のその月の「YYYY-MM 実施」のコメントに書く
-5. **Training が `Disallow` のままなのに 403 が出ている場合は、原因が別にある。** issue を起票して追う
+5. **Training が Allow (do not block) のままなのに 403 が出ている場合は、原因が別にある。** issue を起票して追う
 
 #### Search for Agents（2026-11-27、見送り）
 
@@ -570,7 +579,7 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
 `_headers` はセキュリティヘッダ5件に加えて、
 キャッシュ制御を持つ（#92）。
 `/*` には `Content-Security-Policy` もある（2026-10-19、#9。報告先は持たない）。外部は `script-src` の Web Analytics（`static.cloudflareinsights.com`）だけを許し、
-`img-src` は `'self' data: https:`、`style-src-attr 'unsafe-inline'`（title/ の CSS 変数・glightbox）。typed.js のカーソルの CSS は index.css に置く（`<link data-typed-js-cursor-css>`）。
+`img-src` は `'self' data: https:`（外の画像のホストは足さずに読める。楽天の `thumbnail.image.rakuten.co.jp`・note の `assets.st-note.com`〈pro/ の記事の行、CHAT-1209-PRP-137〉など）、`style-src-attr 'unsafe-inline'`（title/ の CSS 変数・glightbox）。typed.js のカーソルの CSS は index.css に置く（`<link data-typed-js-cursor-css>`）。
 iframe は `frame-src https://www.youtube-nocookie.com` だけを許す（r/ の空間の中で出演の動画を再生する埋め込み、2026-11-03 の決定、#657。それまでは `frame-src 'none'`）。
 ほかに外部を許すのは `connect-src` の `https://cloudflareinsights.com` だけで、手動のビーコンの送り先なので要る（無いと Web Analytics の計測が止まる。Web Analytics の FAQ。2026-10-19 の切り替えで止まり、2026-11-01 に足した、#304）。
 **外部のスクリプト・iframe・フォント・`fetch` の先・`<style>` 要素を足すときは、このヘッダの値も直す**（直さないと黙って読み込まれない。測り方と値の理由は #9）。
