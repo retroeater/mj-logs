@@ -65,18 +65,57 @@
 - 同じ役目の文書: `docs/lighthouse-baseline.md`（2026-09-11 の Lighthouse の計測、最後の変更は 2026-09-12、対象のページは jpml_pros などの退役したページ）。handover の関連文書の表と static-generation.md・video-wayhome.md から参照されるが、中身は退役したページの記録で、今の計測には使われていないと判断した。触らず、新しい `docs/notes/perf-baseline.md` から1行で指す
 - 起票: #737「全体の直しの基準を測って記録する（ページの重さ・Bootstrap の使われ方・一覧の1件あたりの内訳）」 https://github.com/retroeater/mj/issues/737 （ラベル: 分野: パフォーマンス・対象: 全ページ・状況: 対応中）。REST で #734 の子に登録（#734 の子は #262・#271・#415・#227・#220・#417・#529・#642・#251・#283・#737）。#734 の本文の段1を「1. 基準の計測（#737。実測値の月次の記録は #262）」に直した（書き換える直前に updated_at を取り直して一致を確かめた）。着手中のコメント https://github.com/retroeater/mj/issues/737#issuecomment-7541935269
 - 道具: Lighthouse は入っていない（`which lighthouse` なし）。Python の brotli も無いので、圧縮の値は Node の zlib（gzip level 9・brotli quality 11）で測る。ラボの計測は Playwright（セッションに既にある）で行う。リポジトリに依存は足していない
-- 計測（cloudflare 0009b4b5eb、2026-12-09）: 1〜5 と 7 は取れた。6（ラボ）は本番に対して実行中
+
+- 計測（cloudflare 0009b4b5eb、2026-12-09）: 前提の 1〜7 をすべて測った。6 は Lighthouse が無いので Playwright で、Lighthouse のモバイルに寄せた条件をブラウザに掛けて測った（Lighthouse のスコアではない）。本番への要求は 5 が 94 本（1秒ずつ空けた）、6 が 15 回の読み込み、中身の一致の確かめが2本。どれも UA に `mj-internal`。拒否・制限は無かった
+- 足した観点: 2-5（手元のサーバで Playwright の CSS カバレッジを取り、Bootstrap の CSS のうち読み込み時に当たる規則を25ページで洗い出した）、2-6（型ごとに自前で書く必要があるもの）、全ページが新しいナビに置き換わることの確かめ（Bootstrap の JS が実行時に使われない根拠）、埋め込みの JSON の割合（saikyo/players・saikyo/vs）、本番の中身とリポジトリの一致（style.css と /live/ を SHA-256 で比べて一致）
+- 結果の文書: 指示文の案の `docs/notes/perf-baseline.md` に置くと `scripts/tests/test_handover_notes_table.py` の `test_every_note_is_listed` が落ちた（docs/notes/ の全ファイルが handover.md 6章の表に載っていることを確かめるテスト）。この指示では handover.md を変えないので、`docs/lighthouse-baseline.md` と同じ `docs/perf-baseline.md` に置いた（テストの対象外。`docs` は `.assetsignore` で公開されない）。テスト: 置き場所を移した後 OK（2905 件）。成果物のコミット 9c83034b5a
+- 前提の食い違い（置き場所）があったので、成果物は cloudflare へマージしていない（docs/notes/branch-operations.md「マージするとき」の「前提が崩れた」に当たると判断）。未マージの成果物があるので、ログと決定も cloudflare へ入れていない
+- #737 に要点と置き場所の件をコメントし、「状況: 対応中」を「状況: 待ち」に替えた https://github.com/retroeater/mj/issues/737#issuecomment-7542205829
+- docs/decisions/site-review.md に `## 2026-12-09（CHAT-1209-SRV-10）` の節を足した（決定の2つはどちらも SRV-01・02 の再掲）
+- コード・生成物・ワークフロー・配信設定は変えていないので、サブエージェントのレビューは行っていない
+
+要点の表（詳細は docs/perf-baseline.md）
+
+型ごとの重さ（代表のページ。そのまま / gzip / brotli、Node の zlib で gzip -9・brotli q11）:
+
+| ページ | HTML | 表示を止める CSS・JS | DOM の要素数 | 画像 |
+|---|---|---|---|---|
+| `index.html` | 160,973 / 15,619 / 11,712 | 452,001 / 90,610 / 70,811 | 1,775 | 167 |
+| `pro/index.html` | 802,500 / 88,600 / 65,763 | 448,676 / 88,953 / 69,448 | 12,044 | 846 |
+| `pro/hisato.sasaki.22/index.html` | 37,979 / 6,144 / 4,854 | 448,676 / 88,953 / 69,448 | 420 | 21 |
+| `title/index.html` | 27,436 / 4,789 / 3,628 | 448,676 / 88,953 / 69,448 | 272 | 21 |
+| `live/index.html` | 1,314,980 / 128,871 / 84,996 | 448,676 / 88,953 / 69,448 | 11,733 | 1,006 |
+| `houou/ranking/total/index.html` | 61,525 / 8,580 / 6,537 | 448,676 / 88,953 / 69,448 | 759 | 91 |
+| `saikyo/players/index.html` | 339,207 / 64,610 / 49,019 | 448,676 / 88,953 / 69,448 | 46 | 0 |
+| `log/index.html` | 16,981 / 4,013 / 3,163 | 448,676 / 88,953 / 69,448 | 246 | 30 |
+| `calendar/index.html` | 39,176 / 4,420 / 3,383 | 450,456 / 89,998 / 70,281 | 405 | 0 |
+| `wayhome/index.html` | 46,146 / 6,653 / 4,865 | 448,676 / 88,953 / 69,448 | 523 | 48 |
+| `rh_results_detail.html` | 140,416 / 16,580 / 12,839 | 448,676 / 88,953 / 69,448 | 3,832 | 300 |
+
+（代表の27ページの全件は docs/perf-baseline.md の 1-1）
+
+| 項目 | 値 |
+|---|---|
+| Bootstrap の CSS・JS を読むページ | 3,791 / 3,791（全型。型ごとの数は docs/perf-baseline.md の 2-1） |
+| Bootstrap の CSS で読み込み時に当たる範囲 | 6,932〜7,494 / 232,065 バイト（代表の25ページ） |
+| style.css | 216,611 / 58,352 / 46,701。コメントと空白を落とすと 107,066 / 18,881 / 16,060 |
+| /pro/ の1件（表の1行） | 701.5 バイト（1,098 行） |
+| /live/ の1件（一覧の1枚） | 1,319.5 バイト（970 枚） |
+
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1209-srv
 - ログ: https://github.com/retroeater/mj/blob/work/1209-srv/docs/logs/CHAT-1209-SRV-10.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
-- 確認用URL: なし
-- マージ: 未
-- issue: #734
-- 判断が必要なこと: なし
+- 確認用URL: なし（docs のみ）
+- マージ: 未（結果の文書の置き場所が指示文の案と違うため、平野さんの判断待ち）
+- issue: #737（起票、#734 の子、状況: 待ち）、#734（本文の段1の行を直した）
+- 判断が必要なこと:
+  - 結果の文書の置き場所: 今は `docs/perf-baseline.md`。指示文の案どおり `docs/notes/perf-baseline.md` に移すなら、handover.md 6章の表に1行足す必要がある（`test_handover_notes_table.py` が確かめる）。このまま `docs/` に置くか、移して行を足すか
+  - handover.md・CLAUDE.md の関連文書の表に、この文書を載せるか（指示文のとおり、この指示では足していない）
+  - 置き場所が決まった後の cloudflare へのマージ（成果物・ログ・決定）
 - 未確認の項目: なし
 - エラー: なし
 
