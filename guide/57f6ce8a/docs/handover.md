@@ -8,9 +8,9 @@
 
 最終更新: 2026-12-09
 
+- **6章に `docs/notes/perf-baseline.md`（全体の直しの前の基準の計測、#737）の行を足した**
+- **6章の `docs/notes/cloud-sessions.md` の行を、GitHub の操作が `gh` の REST だけになったこと（#731）に合わせた**
 - **4章の「現行サイトに作り込みすぎない」を「現行サイトを育てて新サイトにする」に書き換え、「新サイト送り」の手続きを外した（3章・5章・6章も）**
-- **サイトのトップを新トップ（生成物の `index.html`）に切り替えた（#101）。ページ構成・新サイトの第一弾の行を直した**
-- **2章・4章・6章の books/ の記述を廃止（2026-12-09）に合わせた**
 
 ---
 
@@ -184,7 +184,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/google-cloud.md` | Google Cloud（Places を含む）の公開してよい設定: コードが呼ぶ API・割り当て・請求の形・無料の枠と単価・変えたときの手順（認証情報は #601 の台帳） |
 | `docs/notes/redirects.md` | 転送（リダイレクト）の一覧と四半期の棚卸しの手順・流入の測り方（#568）。旧 URL の 301 やダッシュボードのルールを足す・消すとき |
 | `docs/notes/session-network.md` | シートの行番号の取り方、`ryoei.pro` の User-Agent |
-| `docs/notes/cloud-sessions.md` | クラウドセッション（Claude Code の実行環境）の手順（起動時の CLAUDE.md の確かめ・作業ファイルの置き場所・ブランチの用意・GitHub MCP・ネットワーク・プレビュー） |
+| `docs/notes/cloud-sessions.md` | クラウドセッション（Claude Code の実行環境）の手順（起動時の CLAUDE.md の確かめ・作業ファイルの置き場所・ブランチの用意・GitHub の操作〈gh は REST だけ〉・ネットワーク・プレビュー） |
 | `docs/notes/chat-side-operations.md` | チャット側が指示文を書く前（ログの読み方・場面ごとに読む文書の表もここ） |
 | `docs/notes/glossary.md` | 用語集（チャット側・Claude Code・docs で使う語。ワークフロー・定期実行・本実行・スプレッドシートなど） |
 | `docs/notes/chat-routines.md` | チャット側が「レビュー」「振り返り」「申送り」を行う前。指示の種類ごとの確かめ・期日とカレンダー・外部サービスの設定を頼むとき・ほかのセッションへの共有 |
@@ -204,6 +204,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、未公開、#575・公開は #576） |
 | `docs/notes/video-exam.md` | 「プロテスト」の一覧 `/exam/`・各話（女流勉強会と同じ形、#613） |
 | `docs/notes/site-findings.md` | 現行サイトの実測値（パフォーマンス・画像ドメイン・SEO・配色） |
+| `docs/notes/perf-baseline.md` | 全体の直し（#734）の前の基準の計測（2026-12-09。ページの型ごとの重さ・Bootstrap の使われ方・style.css の内訳・一覧の1件あたりの内訳）と、同じ測り方のスクリプト。Bootstrap を外す・キャッシュ・重い入口の段の前後で読む |
 | `docs/notes/design.md` | 見た目の既決の値（色・文字・寸法・部品・濃色の例外）。ページや部品を作る・直す前。チャット側の決め方（比較ページ・見本・コントラスト比） |
 | `docs/notes/a11y-manual-check.md` | アクセシビリティの実機確認（#186） |
 | `docs/notes/mj-lead.md` | 表・グラフのあるページの説明文（`.mj-lead`、#312） |
