@@ -87,16 +87,45 @@ CHAT-1209-SRV-12 は、差分が指示の範囲の外（`navbar.js`・`assets/na
 | test_about_page.py の正規表現の上のコメントに `./about/` が無い | 見送り（実装に影響しない書き方の提案。docs/notes/self-review.md「収束」のとおり直さず #740 にコメントで移す） |
 
 - Workers Logs の調べ: `workers/ask/wrangler.jsonc` は `"observability": { "enabled": true }`（サンプリングの率の指定なし）。`workers/ask/src/` の `console.*` は14か所で、質問の文・答えの本文は書いていない（トークン数 `input_tokens`・`output_tokens`、`playerTextDropped` の理由の語〈「名前」「期の数」「データに無い期: …」など〉、`internalWords` の語、失敗の `e.message`、週次の要約）。ask-worker.md「Claude の呼び出しの設定」も「質問文は書かない、grill Q12」。observability を有効にすると、Workers Logs には console の行のほかに呼び出しごとの要求の情報（URL・メソッド・ヘッダ・接続元の情報など）が残りうる。何が残るかと保存の日数はリポジトリの記録に無い（未確認）
+- 決定を docs/decisions/site-review.md に記録した（cdcc4cc8e6。マージより前のコミット）
+- check-assets（push の run 48261743567、34402095f1）→ success
+- マージ: 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` → 真。`git push origin work/1209-srv:cloudflare` → 4141406669..cdcc4cc8e6
+- check-runs（cdcc4cc8e6）: `Workers Builds: mj` success・`Workers Builds: mj-ask` success・regenerate success・sync success（ほか3つは skipped）。check-runs の成功だけでは本番反映とせず、下の本番の確かめを行った
+- 本番（UA に mj-internal）: `https://ryoei.pro/about/` → 200、noindex の meta あり、リポジトリの about/index.html とバイトで一致。`/about` → 301 で `/about/`。`sitemap.xml`・`llms.txt` に about なし。本番の `navbar.js` に about があるのは `/about/` の分岐の1行だけ（メニューの href なし）。サイトマップの8つの子のサイトマップにも about なし。Playwright（360px）で本番の `/about/` を開き、新しい形の帯（`nav.mj-nav-band`）・`body.mj-nav-race`・メニューの項目（`window.mjNavItems`）に about が無いことを確かめた
+- #739: マージと本番の確かめをコメントし、「状況: 対応中」を外して閉じた（completed）。#740: 本番の URL と「平野さんの文面の確かめ待ち」、レビューの提案（テストのコメントに `./about/`）をコメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-SRV-13.md
+- 比較URL: https://github.com/retroeater/mj/compare/4141406669...cdcc4cc8e6
+- 確認用URL: https://ryoei.pro/about/ （未公開・noindex）
+- マージ: 済み（cdcc4cc8e6。`Workers Builds: mj`・`Workers Builds: mj-ask` とも success）
+- issue: #739（閉じた）、#740（本番の URL と文面の確かめ待ちをコメント）
+- 判断が必要なこと:
+  - Workers Logs: mj-ask は `observability.enabled: true`。console には質問の文・答えの本文を書いていない（トークン数・理由の語・失敗の理由・週次の要約だけ）。ただし observability を有効にすると、呼び出しごとの要求の情報（URL・ヘッダ・接続元の情報など）が Workers Logs に残りうる。何が残るかと保存の日数はリポジトリの記録に無い（未確認）。/about/ の「質問の記録には IP アドレスを書きません」は質問の記録（D1・週次の書き出し）の範囲の文
+  - 平野さんに確かめてほしい文（SRV-12 から引き継ぎ）: 運営者の書き方（「日本プロ麻雀連盟所属のプロ雀士・平野良栄が個人で運営」）／データの出典の「各団体・大会の公式の発表、放送、公開されている記録」（指示の案の「連盟の」を、最強戦・Mリーグの予定もあるので直した）と「毎朝4時ごろから、すべてのページは毎週月曜」／連絡先 X の @retroeater／記録の扱いの4段落（AI 検索・端末の保存・ログの現在地・アクセスの計測）／クレジットの表の11行
+  - 公式サイトのリンク `https://www.ma-jan.or.jp/`（SRV-12 から引き継ぎ）: 根拠は docs/notes/pro-pages.md の「連盟の公式の発信先」。ページで今使っているのは同じドメインの個別のページだけで、トップの URL はページに無い
+  - 記録の扱いで書かなかったこと（SRV-12 から引き継ぎ）: AI 検索の記録が週に1度スプレッドシート（Google）にも写ること（「内部の仕組みの名前は書かない」に合わせて「このサイトで記録」とした）、失敗のときの記録に Worker の拠点と国が入ること、Anthropic 側の保存、Cloudflare Web Analytics の保存期間（根拠が無い）
+  - 「質問したページの種類」の記録の列（CHAT-1209-AIC-109）が本番の D1 に入っているかは、このセッションから確かめていない（取り込んだ Worker のテストは section を書くことを確かめている）
+  - クレジットに載せなかったもの（SRV-12 から引き継ぎ）: r/ の YouTube の埋め込み（r/ が未公開のため）。three.js は r/ だけが使うが、出どころの行として載せた
+  - 権利の出どころがリポジトリから分からない画像（SRV-12 から引き継ぎ。ページに書かなかった）: `img/125_arr_hoso.png`（exam/）、`img/Mind_Games_KEY_VIS_4.3_RYOEI_PRIME_CLEAN_JAPANESE.webp`（r/）、`img/profile-img.webp`（r/）、`img/avatar.svg`（exam/ ほか）、`img/twitter.svg`（rh_results_detail.html）、`img/ogp.png`、`favicon.ico`・`apple-touch-icon.png`。`img/ogp/wayhome/index-20261122.jpg` は YouTube のサムネイルの合成（三田さんの許可、docs/decisions/mtsuku.md）
+  - docs/notes/mj-lead.md に description の120字の決まりは見つからなかった（SRV-12 から引き継ぎ。120字以内にはした）
+  - 包括レビューの J1・J2 の中身はリポジトリに無い（SRV-12 から引き継ぎ。#740 には番号だけ書いた）
+  - work/1205-top（新トップの公開の古いブランチ）が `_redirects`・`check-assets.yml`・static-generation.md「ページの一覧」を変えたまま未マージで残っている（SRV-12 から引き継ぎ。作り直しで不要になったもので、触っていない）
+- 未確認の項目: Workers Logs に残る内容と保存の日数。Cloudflare Web Analytics が Cookie を使わないことの公式の文書（本番で Cookie が付かないことだけ確かめた、SRV-12）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 41414066）: https://github.com/retroeater/mj-logs/tree/main/guide/41414066
+ガイド文書（この版を写した時点の最新、mj 29631557）: https://github.com/retroeater/mj-logs/tree/main/guide/29631557
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/41414066/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/41414066/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/41414066/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/41414066/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/41414066/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/41414066/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
