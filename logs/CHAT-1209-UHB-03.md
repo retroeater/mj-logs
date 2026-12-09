@@ -63,6 +63,70 @@ Chat-Ref: CHAT-1209-UHB-03
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 指示欄の末尾の行は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- docs/logs/CHAT-1209-UHB-02.md に `## 報告` あり（224行、状態「判断待ち」）
+- 同じ Chat-Ref のコミット: 0件。`UHB` は UHB-01・02 の続き（最初の指示ではない）
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り
+- 指示文の対象 issue: なし（state の確かめは不要）
+- 作業ブランチ: origin/work/1209-uhb は cloudflare に入り済み（`merge-base --is-ancestor` 真）、ローカルに無し → `git checkout -b work/1209-uhb origin/cloudflare`（9133c11b64）
+- 続きの本数: UHB-01 → 02 → 03 の3本目（4本目以降でないので書かない）
+- 決定の欄: 3行とも平野さんの判断と読める。3行目の「docs/decisions/ に記録済みのはず〈要確認〉」は docs/decisions/operations.md の 2026-12-09 の節に「B7（`/code-review` の試し直し）は、次にコードを変える指示で1回試す」があることを確かめた
+
+### 1. 同じ論点の issue・セッションの区別・実測
+
+同じ論点の issue（REST の `search/issues`、`repo:retroeater/mj is:issue` に語を足す。open・closed とも）:
+
+| 検索語 | 件数 | 判定 |
+|---|---|---|
+| "GitHub MCP" | 10（open #458・#304） | 同じ論点なし（#458 は URL 検査 API、#304 は月次チェック） |
+| "gh api" | 11（open #296） | 同じ論点なし |
+| cloud-sessions | 10（open #493・#176・#601・#492・#565） | 同じ論点なし（分類器・運用監視・鍵の棚卸し・事後処理・参照の検査） |
+| GraphQL | 7（open #555・#568・#230・#554・#296） | 同じ論点なし |
+| MCP gh | 6（open なし） | 同じ論点なし |
+
+- UHB-01・02 のコミット6件の `Claude-Session` は `session_01DckxMa5dAadeaLEzwG7mCR`。このセッションは `session_01DckxMdLsmsKr67sNj6tMWz` で別
+- UHB-02 のログの状態に ` / 続き: CHAT-1209-UHB-03` を足した
+
+実測（2026-12-09、このセッション。読むだけのコマンド）:
+
+| 確かめたこと | このセッション | UHB-01・02 | 同じか |
+|---|---|---|---|
+| `which gh`・`gh --version` | `/usr/local/bin/gh`、2.89.0 | 同じ | 同じ |
+| `gh api repos/retroeater/mj`（REST） | 動く | 動く（`search/issues`） | 同じ |
+| `gh api -X GET search/issues -f q='repo:retroeater/mj is:issue …'` | 動く（`is:issue` が無いと HTTP 422） | 動く | 同じ |
+| `gh issue list --limit 1`（GraphQL） | HTTP 403「GitHub GraphQL is not available from Claude Code sessions; use the REST API」 | 同じ | 同じ |
+| `gh label list --limit 1`（GraphQL） | HTTP 403（同じ文言） | 同じ（UHB-02） | 同じ |
+| `gh api 'repos/retroeater/mj/labels?per_page=100'`（REST） | 動く（39件） | 試していない | — |
+| `gh workflow list`・`gh run list` | 動く | 動く（UHB-02） | 同じ |
+| `gh run view <id>`・`gh run view <id> --log` | 動く | 試していない | — |
+| `gh api repos/retroeater/mj/actions/jobs/<id>/logs` | 動く（完了したジョブ） | 動く（UHB-02） | 同じ |
+| 道具の一覧の GitHub MCP | 無い（`mcp__github__` の道具も、GitHub の MCP サーバも無い。遅延読み込みの一覧にも無い） | 無い | 同じ |
+
+→ 承認の条件1に当たらない（別のセッションで、4点とも UHB-01・02 と同じ）。
+
+### 2. 書き込みの手段の記録（直近7日: docs/logs/ の CHAT-1202〜1209。UHB-01〜03 を除く298本と未マージの work/ ブランチのログ）
+
+探し方: `gh issue (close|comment|edit)`・`state=closed`・`-X POST`・`dispatches`・`body=@`・`/comments`・`labels`・`/logs`・`gh workflow run`・`gh run view` と MCP の道具名（`add_issue_comment`・`issue_write`・`actions_run_trigger`・`get_job_logs`）で grep し、該当の行を読んだ。MCP の道具名は0本。
+
+| 操作 | 手段 | 記録のあるログ（Chat-Ref） | 結果 |
+|---|---|---|---|
+| issue のコメントの作成 | `gh api`（REST）に本文をファイルで渡す（`-F body=@<ファイル>`） | CHAT-1208-AIC-87（#726・#654 の2件） | 通った |
+| 同上（補足。手段の記録ではない） | コメントの作成元を REST で読んだ（`gh api repos/retroeater/mj/issues/<n>/comments`）: CHAT-1202-BIL-14・1204-AIC-67〜69・1207-FLT-06・FLT-09・1208-TOP-48・AIC-96・1209-TOP-51・SRV-01 のコメントは、どれも `performed_via_github_app` が `claude`（このセッションの `gh` と同じ）。MCP の道具が無いセッションで書かれた | — | — |
+| issue の state の変更（クローズ） | `gh api -X PATCH repos/retroeater/mj/issues/<n> -f state=closed`（`state_reason=completed`） | CHAT-1202-BIL-14・1203-BIL-15・1205-PRP-85・1205-PRP-86・1205-PRP-89・1206-PRP-110・1207-FLT-09・1209-SRV-01 | 通った（どのログも「`gh issue close` は GraphQL〈porcelain〉で使えない」と書く） |
+| ラベルの付け外し | 記録なし（CHAT-1205-PRP-85・PRP-86・1206-PRP-110・1209-SRV-01 で「状況:」ラベルを外したとあるが、手段の記録が無い） | — | — |
+| ラベルの一覧の読み取り | `gh api 'repos/retroeater/mj/labels?per_page=100'`（この指示の実測） | — | 通った |
+| ワークフローの起動 | `gh api -X POST repos/retroeater/mj/actions/workflows/<ファイル>/dispatches -f ref=<ブランチ> -f 'inputs[<名前>]=<値>'` | CHAT-1204-WKP-27（check-build-failure.yml、ref work/1204-wkp）・1208-BKS-06（sync-books-calendar.yml、ref work/1208-bks）・1208-GDV-15（check-assets.yml）・1208-WKP-43（regenerate-page.yml） | 通った |
+| 同上（拒否された記録） | 同じ形（run-daily.yml） | CHAT-1205-WKP-30 | Claude Code の自動の権限判定で拒否 |
+| ジョブのログの読み取り | `gh api repos/retroeater/mj/actions/jobs/<job_id>/logs` | CHAT-1206-MCE-01・1209-UHB-02 | 通った |
+| `gh workflow run`・`gh run view --log` | 記録なし（CHAT-1208-GDV-07 は .claude/rules/workflows.md の文の引用で、実行の記録ではない） | — | `gh run view --log` はこの指示で動いた（読むだけ） |
+
+- issue のコメント・クローズの両方に記録あり → 承認の条件3の「両方が記録なし」に当たらない
+- コメントの作成は手段を書いた記録が1本（2件）だけ。ほかのログはコメントの URL・id だけを書いている
+
 <!-- guide-links -->
 ---
 
