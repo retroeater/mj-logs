@@ -89,27 +89,26 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1209-uhb
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-UHB-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-uhb
 - 確認用URL: なし
 - マージ: ログと決定のみ（マージしない指示で、ログと決定を cloudflare へ入れる）
 - issue: #731（起票）
-- 判断が必要なこと:
-  - 続きの指示の本数: この指示は同じ論点の4本目（CHAT-1209-UHB-01 → UHB-02 → UHB-03 → UHB-04）。docs/notes/branch-operations.md「続きの指示の本数」の規則で書く。残りは #731 に移したので、この行を確かめれば UHB は閉じてよい
+- 判断が必要なこと: なし（回答: 続きの指示の本数の知らせは受け取った。進め方の見直しは不要。残りは #731）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c6194ee5）: https://github.com/retroeater/mj-logs/tree/main/guide/c6194ee5
+ガイド文書（この版を写した時点の最新、mj ba32b3b8）: https://github.com/retroeater/mj-logs/tree/main/guide/ba32b3b8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ba32b3b8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md
