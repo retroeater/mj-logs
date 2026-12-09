@@ -67,16 +67,57 @@ TOP のチャット（2026-12-09、CHAT-1209-TOP-53〜59。新しいトップの
 
 ## 経過
 
+- 着手前の確かめ:
+  - 指示欄の末尾は指示文の最後の行と一致した
+  - 同じ Chat-Ref のコミット・`work/1209-top-4` は無かった
+  - 雛形の行の欠けは無かった
+  - ガイド文に規則を足す指示で、「知見 → 選んだ層 → 理由」の表があった
+- 手順1:
+  - REST の `search/issues`（`is:issue`、open・closed とも）で「独立した直し」「振り返り 申送り」「chat-routines 指示の種類」「公開 直し 1本」を検索した。同じ論点の issue は無かった
+  - #101 は Open で、他のセッションの着手中のコメントは無かった（着手中のコメントを書いた。本文・状態・ラベルは変えていない）
+- 手順2: docs/notes/chat-routines.md「指示の種類ごとの確かめ」を読んだ
+  - 同じ趣旨の項（公開と独立した直しを1本にするときの比較・止まる条件）は無く、矛盾する記述も無かった
+  - 「マージの条件・止まる条件に、Code が自分で用意できない素材…」の項の後、「複数の指示にまたがる作業」の前に1項を足した。文面はチャット側の案のままで、末尾に理由の一句「（書かないと、独立した直しの要修正で公開ごと止まる）」を足した
+  - check-assets: chat-routines.md は `check-assets.yml` の上限・警告域・純増の検知の対象外（測るのは CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md・`.claude/rules/*.md`）。今は 40,815 bytes から1項分増える
+- 手順3:
+  - docs/decisions/top.md に CHAT-1209-TOP-59 の節（マージの承認）を足した
+  - docs/decisions/operations.md に CHAT-1209-TOP-60 の節を CHAT-1209-TOP-52 の形で足した（決定・直したもの・うまくいかなかったこと・書かないもの・前回の約束の結果・次の約束）
+- 未マージの work/ ブランチとの重なり:
+  - chat-routines.md・decisions/top.md・operations.md を変えているのは work/1205-top（top.md）だけだった
+  - work/1205-top は置き換え済みの古い公開のブランチで、同じ節には触れていない
+- 手順4（確かめ。直していない）:
+  - `python3 scripts/cleanup_logs.py --dry-run` を作業ブランチ（cloudflare の e08b399fc1 の上）で回した。既定の7日と、`--days 0` の両方（日数を外し、条件だけで見る）
+    - 7日の判定で消える TOP のログは CHAT-1130-TOP-24 だけだった。最終コミットが 2026-11-30 06:24 UTC で、2026-12-07 の週次の実行（12-06 18:00 UTC）の時点ではまだ7日に満たなかった。次の月曜（2026-12-14）に消える見込み
+    - ほかの TOP のログは最終コミットから7日たっていないので、残るのが正しい。日数を外すと、下の4本のほかは条件に当たる（完了、または続き先が完了・削除済み）
+  - 日数を外しても消えない TOP のログ（7日たっても残る）:
+
+    | Chat-Ref | 状態 | 消えない理由 |
+    |---|---|---|
+    | CHAT-1205-TOP-31 | 完了 | 「判断が必要なこと」が「なし」でない |
+    | CHAT-1206-TOP-37 | 完了 | 同上 |
+    | CHAT-1208-TOP-47 | 完了 | 同上 |
+    | CHAT-1209-TOP-57 | 完了 | 同上。PRP への連絡のお願いを書いた。このセッションが書いたログ |
+
+    「作業ログの寿命」の「書き方」では、完了のログの「判断が必要なこと」は「なし」だけにする決まり。4本ともこの決まりと食い違う（直していない）。続きの行を持つものは無い
+  - ブランチ:
+    - work/1209-top（fb0c1b92f1）は `origin/cloudflare` の祖先で、差は0ファイル。`git branch -r --no-merged origin/cloudflare` にも出なかった（10:05 UTC ごろの fetch で）。先頭のコミットは 2026-12-09 02:55 UTC。cleanup-branches.yml（run-daily の中）の `scripts/delete_merged_branches.py` は、先頭が祖先で24時間たったブランチを消す。翌々日の朝の実行で消える見込み
+    - work/1205-top（5bc45ebef7、2026-12-06 23:11 UTC、CHAT-1206-TOP-38 の判断待ち）は祖先でなく、差は42ファイル。うち docs/logs が9ファイル（CHAT-1205-TOP-28・29・CHAT-1206-TOP-38 のログと写真）
+    - work/1205-top の残る33ファイルは成果物を含む: `index.html`・`index.js`・`index.css`・`top/index.html`・`img/hero-bg.webp`・`assets/vendor/`（aos・glightbox・isotope・purecounter・typed.js・waypoints）・`scripts/generate_top_page.py`・`scripts/regenerate.py`・`scripts/tests/test_top_page.py`・`navbar.js`・`_redirects`・`llms.txt`・`.github/workflows/check-assets.yml`・`data/rakuten_books.json`・docs（handover.md・decisions/top.md・notes の9ファイル・new-site-design.md）
+    - 公開は CHAT-1209-TOP-53〜55 で cloudflare から作り直したので、work/1205-top の成果物は置き換え済み。cleanup-branches.yml の対象ではない（祖先でない）。消すかは平野さんの判断（Code は消さない）
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち（chat-routines.md に1項を足し、決定を2つの文書に書いた。マージは指示のとおりしていない）
 - ブランチ: work/1209-top-4
 - ログ: https://github.com/retroeater/mj/blob/work/1209-top-4/docs/logs/CHAT-1209-TOP-60.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top-4
 - 確認用URL: なし
-- マージ: 未
+- マージ: 未（規則を足すので、可否はチャットから平野さんに単独で伺う）
 - issue: #101
-- 判断が必要なこと: なし
+- 判断が必要なこと:
+  - マージの可否。差は docs/notes/chat-routines.md・docs/decisions/top.md・operations.md・このログだけ
+  - work/1205-top（CHAT-1205-TOP-28・29・CHAT-1206-TOP-38）に、置き換え済みの成果物が未マージのまま残っている。cleanup-branches.yml は消さない。取り下げにするか（CHAT-1206-TOP-38 のログの状態の扱いを含む）、ブランチを消すかの判断がほしい（経過の「手順4」）
+  - 完了のログ4本（CHAT-1205-TOP-31・CHAT-1206-TOP-37・CHAT-1208-TOP-47・CHAT-1209-TOP-57）は、「判断が必要なこと」が「なし」でないので、7日たっても自動で消えない。書き方の決まりとも食い違う。直すか（「なし」にして中身を経過か issue に移す）、残すかの判断がほしい
 - 未確認の項目: なし
 - エラー: なし
 
