@@ -25,7 +25,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 
 ### 指示文の issue の state
 
-指示文が着手・コメント・クローズの対象にする issue は、着手前に state を確かめる（GitHub MCP の `issue_read` など）。閉じていれば着手せず、その issue 番号を報告して止まる（チャット側は会話の記憶から issue を書くため、#319 と同じ型）。指示文に「閉じたまま」「再び開かない」と書いてあっても止まる（書き方で読みが揺れて当てそこなったため、#722）。例外は記録だけの指示（docs/logs・docs/decisions・issue へのコメントと題の直しだけで、コード・生成物・ワークフロー・配信設定を変えない）で、閉じた issue でも進めてよい（2026-12-08 の決定）。経緯の参照として挙げただけの issue は対象外。
+指示文が着手・コメント・クローズの対象にする issue は、着手前に state を確かめる（`gh api repos/retroeater/mj/issues/<n>` の `state`）。閉じていれば着手せず、その issue 番号を報告して止まる（チャット側は会話の記憶から issue を書くため、#319 と同じ型）。指示文に「閉じたまま」「再び開かない」と書いてあっても止まる（書き方で読みが揺れて当てそこなったため、#722）。例外は記録だけの指示（docs/logs・docs/decisions・issue へのコメントと題の直しだけで、コード・生成物・ワークフロー・配信設定を変えない）で、閉じた issue でも進めてよい（2026-12-08 の決定）。経緯の参照として挙げただけの issue は対象外。
 
 ### 続きの指示の本数（止まらない）
 
@@ -167,7 +167,7 @@ cloudflare への force push は mj-git-guard が止める（docs/notes/skills.m
 ## 文章をコマンドに渡すとき（CLAUDE.md「コミットのルール」から移した）
 
 - ヒアドキュメントは必ず引用符付き（`<<'EOF'`。変数が要っても外さない）。引用符なしや `"..."` ではバッククォートと `$` が展開される
-- issue の本文・コメントは `gh` なら `--body-file`（クラウドセッションの GitHub MCP は引数の文字列で渡す。docs/notes/cloud-sessions.md「gh の代わりに GitHub MCP」）
+- issue の本文・コメントは Write で書いたファイルで渡す（`gh api` の `-F body=@<ファイル>`。docs/notes/cloud-sessions.md「GitHub の操作（gh は REST だけ）」）
 - コミットメッセージは `git commit -F - <<'EOF'`
 
 ## 未コミットの変更を戻すとき（2026-09-27）
