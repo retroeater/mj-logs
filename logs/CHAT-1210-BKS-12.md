@@ -44,28 +44,78 @@
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`XXX`（BKS）は既存の系列の続き。指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致
+- work/1210-bks はリモートにもローカルにも無かったので、origin/cloudflare（b324a3a6f6）から作った
+- #692: 他セッションの着手中コメントなし（最後の着手中は BKS-11 のこのセッションのもので、完了のコメント済み）。着手中のコメントを書いた（issuecomment-7569513814）
+
+### 12/10 の run-daily のジョブ books（run 48380662715、ジョブ 148577493510、success、head a0bb6056e3、2026-12-09T19:00Z 開始）
+
+- 引数 `--compare --apply`
+- 「書籍」110冊（「表示」が N の行 2）/ 発売日が日まである本 108冊（**楽天のリンクあり 108冊**）、予定 108件を読んだ
+- **追加 0件 / 更新 38件 / 削除 0件 / 警告 0件** → 「書き込みました: 追加 0 / 更新 38 / 削除 0」
+- 更新の先頭3件（サマリに出るのは先頭だけ）: 2023-11-06 将棋と麻雀。頭脳戦の二刀流~49歳からの私の挑戦 / 2022-12-15 進化した「超攻撃」スタイル! 魔王の麻雀 / 2022-05-26 黒沢咲の 鳴かずに勝つ! セレブ麻雀（どれも「楽天のリンクあり」）。38件の残りの書名はサマリに出ない
+- 参考: 同じ run の別のジョブのログに Sheets API の 429 の待ちが出ているが、books のジョブの Sheets API の呼び出しは「上限の待ち 0 回」
+
+### 何が変わったか
+
+比べる項目（`sync_books_calendar.py` の `_comparable()`）は 書名（summary）・説明欄（description）・開始日・終了日・表示（transparency）の5つ。説明欄は楽天の商品ページの URL とクレジットで、楽天のリンクが無ければ空（`event_body()`）。リンクは同期の実行時にチェックアウトしたコミットの `data/rakuten_books.json` から取る（`shop_url()` → `generate_pro_pages.rakuten_links()`。ワークフローは楽天を取り直さない）。
+
+`data/rakuten_books.json` の変化（`git log -- data/rakuten_books.json`）:
+
+| コミット | 日時（UTC） | 取得日 fetched_on | リンクのある本 | 変化 |
+|---|---|---|---|---|
+| 381400c508 | 2026-12-06 18:07 | 2026-12-06 | 70 | — |
+| 777e0f8ccd | 2026-12-08 18:20（work/1208-prp-note の上の再生成。cloudflare へは PRP-133 のマージ〈2026-12-09 00:10 頃〉で入った） | 2026-12-08 | 71 | **9784775606186 を足した** |
+| 2c80145e3f | 2026-12-09 04:56 | 2026-12-09 | 70 | 9784046056894 を外した |
+| 7da0f658d1 | 2026-12-09 05:15 | 2026-12-09 | 108 | 38冊を足した（PRP-135 の、品切れ・販売終了も照会に含める直しの後の取り直し。missing が 0 に） |
+
+- 9784775606186 は「岡田紗佳写真集 secret trip 【シークレットトリップ】」（楽天の URL が pro/sayaka.okada.33/ と index.html の書籍の面で同じ書名に付いている）
+- 12/9 の書き込み（run 48136908545、head 9683a8735f）の時点の json は 381400c508 と同じ取得日 2026-12-06・70冊で、9784775606186 を含まない。→ secret trip は説明欄が空で書かれた
+- 12/9 の dry-run（BKS-08〜09 の4回: 4e709a067a・ba32b3b88a・ba1fe3d3e7・722b007fc6）はどれも 777e0f8ccd を含み、json に 9784775606186 のリンクがある。→ 説明欄が「空 → 楽天の URL」になるので「更新 1件」
+- 12/10 の書き込み（head a0bb6056e3）の json は 7da0f658d1 と同じ108冊。カレンダーは12/9 に70冊のリンクで書かれているので、108 − 70 = **38冊の説明欄が「空 → 楽天の URL」**。書き込んだ「更新 38件」と数が合う（secret trip もこの38件に入る。見込み: サマリに先頭3件しか出ないので、書名では確かめていない）
+- 書名・発売日・表示が変わった見込みは低い（シートの「書籍」は3回とも110冊・108冊で同じ。行ごとの中身は、シートの読み取りを足さないと比べられないので見ていない）
+
+### 今の件数（手動の dry-run）
+
+- 起動の前: in_progress なし。queued の「候補の調べもの」（cloudflare、2026-12-07 作成）は concurrency の待ちで動いていない
+- run 48432481690（ジョブ 148762533422、work/1210-bks、head 74c10db5b5、success、apply=false）: 「書籍」110冊（「表示」が N の行 2）/ 発売日が日まである本 108冊（楽天のリンクあり 108冊）、予定 108件を読んだ → **追加 0件 / 更新 0件 / 削除 0件 / 警告 0件**
+
+### くり返すかどうか
+
+- 毎日の書き直しにはなっていない: 12/10 の書き込みの後の dry-run は更新 0
+- 更新が出るのは `data/rakuten_books.json` のリンクが変わったときだけ。json は週次と手動の `all` の再生成で取り直す（docs/notes/books-covers.md）。中身が同じなら書き直さず、取得日だけ30日ごとに進める（`fetch_rakuten_books.py` の `STAMP_REFRESH_DAYS`）。説明欄は取得日を含まないので、取得日が進んでも更新にならない
+- 期限: 同期も pro/ と同じ `load_covers()` で json を読む（`sync_books_calendar.py:154`）。取得日から89日（`RAKUTEN_KEEP_DAYS`）を過ぎると json を使わず警告する。30日ごとに取得日が進むので、取り直しが止まらない限り期限には届かない。取り直しが89日以上止まると、警告が出て、108冊すべての説明欄を空にする更新が一度に出る（見込み。コードを読んだうえでの推定で、実際には起きていない）
+
+### issue
+
+- #692 に結果をコメントした
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（調べだけ。12/10 の books は追加 0 / 更新 38 / 削除 0 / 警告 0 を書き込み、今の dry-run は 0 / 0 / 0 / 0。毎日の書き直しにはなっていない）
 - ブランチ: work/1210-bks
-- ログ: https://github.com/retroeater/mj/blob/work/1210-bks/docs/logs/CHAT-1210-BKS-12.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-bks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1210-BKS-12.md
+- 比較URL: なし（ログと決定だけ）
 - 確認用URL: なし
-- マージ: 未
-- issue: #692
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: ログと決定だけを cloudflare へ入れた
+- issue: #692（着手中と結果をコメント。開けたまま）
+- 判断が必要なこと:
+  1. 「更新 1件」の原因は一度きり: 12/9 の初回は取得日 12-06 の楽天データ（リンク70冊）で書いた。その後、PRP-133 の取り直し（777e0f8ccd）で secret trip（9784775606186）にリンクが付き、説明欄が「空 → 楽天の URL」になる差が出た。12/10 の「更新 38件」も同じ種類で、PRP-135 の取り直し（7da0f658d1、リンク 70 → 108冊）による 108 − 70 = 38冊の説明欄の書き足し。12/10 の書き込みの後の dry-run は更新 0。直す必要は無い見込み
+  2. 今後も更新が出る場面: 楽天データのリンクが変わったとき（週次と手動の `all` の取り直しで、新しい本が見つかる・URL が変わる）。取得日だけ進む30日ごとの書き直しでは更新は出ない。取り直しが89日以上止まると、期限切れで108冊すべての説明欄を空にする更新が一度に出る見込み（コードを読んだ推定）。それぞれ正しい振る舞いとみなしてよいか
+- 未確認の項目: 12/10 の更新38件の書名（サマリに先頭3件しか出ない）。シートの行ごとの中身の比べ（読み取りを足さないとできないので、件数の一致で代えた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b324a3a6）: https://github.com/retroeater/mj-logs/tree/main/guide/b324a3a6
+ガイド文書（この版を写した時点の最新、mj 61ce39a3）: https://github.com/retroeater/mj-logs/tree/main/guide/61ce39a3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b324a3a6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b324a3a6.md
