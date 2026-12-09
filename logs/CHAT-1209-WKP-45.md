@@ -56,15 +56,41 @@ CHAT-1209-WKP-44 の `## 報告` の「判断が必要なこと」4件に答え�
 
 ## 経過
 
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致した
+- Chat-Ref の重複: CHAT-1209-WKP-45 のコミットは無い。`WKP` は既存の識別子の続き。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: `git fetch --prune origin` の後、work/1209-wkp-title はローカル・リモートとも無く、`git checkout -b work/1209-wkp-title origin/cloudflare`（2e730540d5）で作った。ログを push（26ac967311）
+- #564: open。他セッションの着手中コメントは無い（直近の着手中は CHAT-1209-WKP-44 のこのセッションのもの）。着手中のコメント https://github.com/retroeater/mj/issues/564#issuecomment-7541560537
+- 未マージの work/ ブランチで docs/notes/security.md・docs/decisions/security.md・CHAT-1209-WKP-44 のログを変えているものは無い
+- ガイド文書に規則を足す指示で、「知見 → 選んだ層 → 理由」の表は指示文にある
+
+### 1. CHAT-1209-WKP-44 のログ
+
+- `## 報告` の「判断が必要なこと」は4件（行の形・security.md (f)・mj-logs の sync-from-mj.yml の冒頭のコメント・自己レビューの弱い提案2件）で、指示文の4件と一致した
+- 状態を「完了 / 続き: CHAT-1209-WKP-45」に、「判断が必要なこと」を「なし（回答: CHAT-1209-WKP-45）」に直した（ファイルの最後の `## 報告` だけを書き換えた）
+
+### 2. docs/notes/security.md の (f)（72bef6bed3）と決定
+
+- (f) の行の末尾は前提どおり「`actions/` の書き出し（Actions の API の結果）は対象外」だった。これを「`actions/` の書き出しは Actions の API の結果と、開いている常設 issue（ラベル `種類: 常設`）の番号・題・最終更新日（`actions/morning.md` の9節。題に鍵の形があれば伏せる。`scripts/morning_report.py`）。常設 issue の題には人の名前・非公開の情報を入れない（2026-12-09）」に置き換えた（案に判定の所在 `scripts/morning_report.py` を足した）
+- 同じ趣旨の「actions/ は対象外」の記述は docs/notes・CLAUDE.md・handover.md にほかに無い
+- 決定は docs/decisions/security.md に「2026-12-09（CHAT-1209-WKP-45、#564）」として足した。4文書は変えていない
+
+### 3. マージと #564
+
+- `git diff --name-only origin/cloudflare...HEAD` は docs/decisions/security.md・docs/logs/CHAT-1209-WKP-44.md・docs/logs/CHAT-1209-WKP-45.md・docs/notes/security.md だけ（止まる条件の範囲の内）
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が通り、`git push origin work/1209-wkp-title:cloudflare` で 2e730540d5..3525edc9e4
+- #564 に2件の回答と残り（mj-logs の sync-from-mj.yml の冒頭のコメントの権限の記述が古いこと、弱い提案2件は見送りのまま）をコメントした（本文・状態・ラベルは変えていない）: https://github.com/retroeater/mj/issues/564#issuecomment-7541573133
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1209-wkp-title
-- ログ: https://github.com/retroeater/mj/blob/work/1209-wkp-title/docs/logs/CHAT-1209-WKP-45.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-wkp-title
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-WKP-45.md
+- 比較URL: https://github.com/retroeater/mj/compare/2e730540d5...3525edc9e4
 - 確認用URL: なし
-- マージ: 未
-- issue: #564
+- マージ: 済（2e730540d5..3525edc9e4、ドキュメントのみ）
+- issue: #564（コメント https://github.com/retroeater/mj/issues/564#issuecomment-7541573133）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -72,12 +98,12 @@ CHAT-1209-WKP-44 の `## 報告` の「判断が必要なこと」4件に答え�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2e730540）: https://github.com/retroeater/mj-logs/tree/main/guide/2e730540
+ガイド文書（この版を写した時点の最新、mj 5ce22035）: https://github.com/retroeater/mj-logs/tree/main/guide/5ce22035
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md

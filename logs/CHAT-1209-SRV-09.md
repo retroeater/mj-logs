@@ -58,14 +58,33 @@
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`## 指示` 欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。`git merge-base --is-ancestor 7d2acdaff5 origin/cloudflare` は真。`origin/work/1209-srv` は cloudflare にマージ済みで、ローカルの `work/1209-srv` は cloudflare の祖先なので `git merge --ff-only origin/cloudflare`（963633b83b..0bb27edaa7）で進めた
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で、`docs/review-followup-instructions.md`・`docs/notes/handover-archive-2026.md` を変えているものは無い（三点の diff で確かめた）
+- 参照元の洗い出し（リポジトリ全体、docs/logs を含む。`grep -rn review-followup-instructions`）: 全件
+  - `scripts/tests/test_sync_guides.py:24`: `test_other_paths_are_not_copied` で、写さないパスの例として文字列を `sync_guides.is_guide()` に渡すだけ。ファイルの有無に依らない（削除の後もテストは通った）
+  - `docs/notes/handover-archive-2026.md:406`: handover 7章の表から外した記録（「ファイルは残している」）→ 置き換えた
+  - `docs/decisions/operations.md:293`（CHAT-1009-REV-02 の記録）: 直さない
+  - `docs/decisions/site-review.md:468`（CHAT-1209-SRV-07 の決定「#4 の項の文はそのまま残す」）: 置き換えの注記を足した
+  - docs/logs の過去のログ8件: CHAT-1208-GDV-07・CHAT-1209-SRV-05・CHAT-1205-PRP-84・CHAT-1209-TOP-53・CHAT-1209-TOP-54・CHAT-1209-SRV-07・CHAT-1209-SRV-04・CHAT-1206-PRP-98（直さない）
+  - 前提に無かったもの: docs/logs/CHAT-1209-SRV-08.md（2か所。前の指示の記録）と、このログ自身。どちらも記録で、今も使う手順・規則・スクリプト・ワークフローではない
+  - 文書自身の 260 行目（自分の扱いの記述）
+  - CLAUDE.md・docs/handover.md・`.claude/`・`.github/workflows/`・`scripts/`（テストを除く）には無い
+  - issue（#645・#531・#492・#84・#210）は過去の記録なので直さない（この指示では検索し直していない）
+- 削除する前の最後のコミット: 8d37d7c857（このファイルに触れたコミットはこの1つだけ。`git log -- docs/review-followup-instructions.md`）
+- テスト: 削除の前 `python3 -m unittest discover -s scripts/tests` は OK（2899 件）、削除と置き換えの後も OK（2899 件）
+- 成果物のコミット c573d3b61a（削除と handover-archive-2026.md の1行）。docs/decisions/site-review.md に SRV-09 の節を足し、SRV-07 の節の「そのまま残す」の行末に「→ 置き換え: 2026-12-09（CHAT-1209-SRV-09）」を付けた。SRV-08 の節に「文書は変えない」の記録は無い（決定に含めていなかった）ので注記なし
+- コード・生成物・ワークフロー・配信設定は変えていないので、サブエージェントのレビューは行っていない
+
+- 公開対象の検査（check-assets の check-run `check`）: c573d3b61a で completed / success
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1209-srv
-- ログ: https://github.com/retroeater/mj/blob/work/1209-srv/docs/logs/CHAT-1209-SRV-09.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-SRV-09.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（docs のみ）
+- マージ: 未（このあと work/1209-srv → cloudflare）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -74,12 +93,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2e730540）: https://github.com/retroeater/mj-logs/tree/main/guide/2e730540
+ガイド文書（この版を写した時点の最新、mj 5ce22035）: https://github.com/retroeater/mj-logs/tree/main/guide/5ce22035
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e730540/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ce22035/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
