@@ -93,28 +93,55 @@
 
 ## 経過
 
+- 0章: ログの「指示」欄の末尾が指示文の最後の行（「この行が指示文の最後の行です。」）と一致することを確かめた
+- 着手前の確認: `git log --all --grep CHAT-1209-TOP-53` は0件。work/1209-top は origin/cloudflare（abdbf037aa）へ早送りして使った。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている
+- 手順1の確かめ（前提と一致したもの）
+  - #101 は Open。直近のコメントに他セッションの着手中は無い（最後は CHAT-1209-TOP-52 の完了の報告）
+  - `origin/work/1205-top`（5bc45ebef7）と merge-base 3b3b33d882 の差分は前提の列挙どおり（42ファイル。ほかに `data/rakuten_books.json` の生成物の差がある）
+  - `scripts/generate_top_page.py` の 43〜48 行目（`OUTPUT_DIR`・`OUTPUT_NAME`・`ASSET_PREFIX`・`PAGE_URL`・`NOINDEX_TAG`）と 74 行目（`BIRTHDAYS_URL`）に「切り替えの指示で」のコメント。ただし 74 行目のコメントは「`f"/{BIRTHDAYS_NAME}"` にする」で、前提（`/top/birthdays.json` のまま）と逆。切り替えのときにコメントを直す箇所として扱う予定だった
+  - `navbar.js` の 24 行目が `<a class="navbar-brand" href="/index.html">R</a>`、174 行目で `logo.href = brand.getAttribute('href')`
+  - `sitemap-pages.xml` の 30 行目に `https://ryoei.pro/`
+  - vendor 6つ・`img/hero-bg.webp`・`index.css`・`index.js` の参照元は、生成物を含む全体（docs/logs・docs/decisions を除く）で `index.html` と `index.css` だけ。ほかの一致は `docs/review-followup-instructions.md` の過去の記述1行（参照ではない）と、クラス名 `mj-video-hero-bg`（`img/hero-bg` ではない）だけ
+- 手順1の確かめ（止まる条件に当たったもの）: `git branch -r --no-merged origin/cloudflare`（work/1205-top を除く）のうち、この指示で変える箇所と同じ行・関数・節を変えているブランチがある
+  - work/1209-bks（CHAT-1209-BKS-08、ログの状態は「対応中」。books/ の廃止）
+    - `scripts/generate_top_page.py` の `rakuten_credit()` の return の行（`pro_pages.books_pages.RAKUTEN_CREDIT_HTML` → `other_book.RAKUTEN_CREDIT_HTML`）。手順3の楽天のクレジットの span は同じ関数の同じ行を変える
+    - `scripts/tests/test_top_page.py` の `BooksTest` のクレジットの検査の行（402 行目）。span の直しで同じ行を変える
+    - `docs/handover.md` の「最終更新」の日付の行と箇条（1行足し・1行消し）。切り替えも同じ節に行を足す
+    - `docs/notes/cloudflare.md` の canonical の「付けないページ」（560 行目、noindex の books/）・「付けているページ」（563 行目）。手本は同じ箇条の続きの行（561・564 行目相当）を変える。行は別で、節（箇条）が同じ
+  - work/1209-prp-thumb（CHAT-1209-PRP-137）
+    - `docs/notes/cloudflare.md` の 573 行目（CSP の `img-src`・`style-src-attr` の行）。手本はこの行から「・glightbox」と typed.js の文を消す。同じ行
+  - 同じファイルの別の箇所（止まる条件ではない。記録）
+    - work/1209-bks: `scripts/regenerate.py`（`SHARED_GENERATORS` の books の行・`OUTPUT_OVERRIDES` の `books_pages` の行・`FROZEN_FROM_ALL`。`top_page` の行は変えていない）、`_redirects`（`/books` の2行）、`.github/workflows/check-assets.yml`（94 行目の許可の列挙。top/ のコメントの 98 行目付近は変えていない）、`docs/handover.md` の 2章 63 行目・124 行目・6章の books の3行、`docs/notes/static-generation.md`（books/ の行など）、`docs/notes/design.md`、`docs/notes/redirects.md` 15 行目、`docs/notes/pro-pages.md` 54 行目
+    - work/1209-lvp: `docs/notes/static-generation.md` 281 行目（calendar/ の行。トップの行の隣）、`docs/notes/pro-pages.md`
+    - work/1204-prp-nenpyo・work/1209-aic-reach・work/1209-rsc・work/1103-ryo5: この指示で変える箇所と重ならない
+- 止まった。手順1の残り（docs/new-page-checklist.md「段2 公開する」を読む・`regenerate-page.yml` の check の手動実行）と手順2〜4は行っていない。成果物のコミットは無い
+- #101 に着手と中断のコメントを書いた
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 中断（止まる条件: 未マージの work/1209-bks・work/1209-prp-thumb が、この指示で変える行・関数・節を変えている）
 - ブランチ: work/1209-top
 - ログ: https://github.com/retroeater/mj/blob/work/1209-top/docs/logs/CHAT-1209-TOP-53.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-top
 - 確認用URL: なし
-- マージ: 未
-- issue: #101
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 未（成果物なし。ログと決定だけを docs/logs・docs/decisions の追いの push で cloudflare へ入れる）
+- issue: #101（Open のまま。着手と中断をコメントした）
+- 判断が必要なこと:
+  - 重なり（詳細は `## 経過`）: (1) work/1209-bks が `generate_top_page.py` の `rakuten_credit()` の return の行と、そのテストの行を変えている（楽天のクレジットの span の直しと同じ行） (2) work/1209-bks が `docs/handover.md`「最終更新」の箇条と、`docs/notes/cloudflare.md` の canonical の「付けないページ」「付けているページ」の箇条を変えている (3) work/1209-prp-thumb が `docs/notes/cloudflare.md` の CSP の行（「・glightbox」と typed.js の文を消す行）を変えている
+  - 進め方の案: (A) work/1209-bks・work/1209-prp-thumb を先に cloudflare へマージしてから、この指示を貼り直す（重なりが消える） (B) 重なる3か所（楽天の span・cloudflare.md の CSP の行・canonical の箇条）をこの指示から外して進め、残りを後の指示に回す（handover の「最終更新」は取り込みのときに両方の行を残して解く） (C) 重なりを承知で全部入れ、後でマージする側が衝突を解く
+  - `scripts/generate_top_page.py` 74 行目の `BIRTHDAYS_URL` のコメントは「切り替えの指示で `f"/{BIRTHDAYS_NAME}"` にする」で、指示文の前提（`/top/birthdays.json` のまま）と逆。前提のとおり値は変えずコメントを直す予定（作り直すときもこのまま進めてよいか）
+- 未確認の項目: 手順1の docs/new-page-checklist.md「段2 公開する」の読み込みと、`regenerate-page.yml` の check の手動実行（止まったため行っていない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj abdbf037）: https://github.com/retroeater/mj-logs/tree/main/guide/abdbf037
+ガイド文書（この版を写した時点の最新、mj c6194ee5）: https://github.com/retroeater/mj-logs/tree/main/guide/c6194ee5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md

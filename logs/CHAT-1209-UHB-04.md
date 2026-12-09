@@ -52,15 +52,64 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 指示欄の末尾の行は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: 0件。`UHB` は UHB-01〜03 の続き
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（貼られた指示文は改行と見出しの記号が落ちた形。そのまま写した）
+- 作業ブランチ: ローカルの work/1209-uhb は origin/cloudflare の祖先（UHB-03 の追いの push で入り済み）→ `git merge --ff-only origin/cloudflare`（abdbf037aa）
+- 続きの本数: UHB-01 → 02 → 03 → 04 の4本目（`## 報告`「判断が必要なこと」に書く）
+- 決定の欄: 2行とも平野さんの判断と読める
+
+### 1. 同じ主題の issue・前提の確かめ
+
+- REST の `search/issues`（`repo:retroeater/mj is:issue`、open・closed とも）: 「Unhobbling」0件、「"GitHub MCP"」10件・「code-review」26件・「max_tokens」1件（#390）。どれも同じ目的ではない
+- 未マージの work/ ブランチ12本のコミットの件名: 同じ目的のものなし
+- #654: open（読んだだけ。変えていない）
+- 前提の1〜4は UHB-02・03 のログの `## 報告` と一致。B3 の値は workers/ask/src/ask.mjs（`EFFORT = 'low'`・`PLAN_MAX_TOKENS`/`ANSWER_MAX_TOKENS = 2048`・`CLAUDE_TIMEOUT_MS = 25 * 1000`）と docs/notes/ask-worker.md の2つ目の「仮置き（実装2、本番の試しと週次のまとめを見て決め直す）」節の「effort `low`・`max_tokens` 2048・待ちの上限 25秒」で確かめた（「仮置き」の見出しは2つあり、1つ目には無い）
+- ラベル `分野: 整理・保守` はラベルの一覧（`gh api 'repos/retroeater/mj/labels?per_page=100'`）にある
+
+### 2. 起票
+
+- 手段: 本文を Write でファイルに書き、`gh api repos/retroeater/mj/issues -f title='…' -F body=@<ファイル> -f 'labels[]=分野: 整理・保守'` → 通った（ラベルの付与も同じ呼び出しで通った。#731 の項目2の「ラベルの付け外しの手段」のうち、起票時の付与だけの記録）
+- #731「記事『Unhobbling agent harnesses』の点検の残り（外した3か所の直し・手段の確かめ・質問欄の上限・/code-review の試し直し）」 https://github.com/retroeater/mj/issues/731
+- 本文の項目:
+  1. 重なりで外した3か所の直し（handover.md「6. 関連文書」の「GitHub MCP」と「最終更新」〈work/1205-top〉、github-actions.md「regenerate-page.yml」の `get_job_logs`〈work/1209-aic-reach〉）。ブランチのマージ後、その系列か次に docs を直す指示で
+  2. 記録の無い記述の確かめ（ラベルの付け外しの手段、実行中のジョブのログを REST で読むと 404 か、`gh workflow run` の動き）。次にその操作をする指示で形と結果をログに書く
+  3. B3: 質問欄の「失敗: 」の件数を数え、`max_tokens` 2048・待ちの上限25秒・effort `low` を変えるか決める（件数ごとの案つき）。2026-12-14 の週次の確認（#654 の予定）で数えて #731 にコメント
+  4. B7: 次にコードを変える指示で `/code-review`（`low`）を1回試し、self-review.md の行を置き換える
+  - 末尾: 見送り B1・B2・B4・B5、済み B6（1000 のまま）・A1（UHB-03 で直した）、`Chat-Ref: CHAT-1209-UHB-04`
+
+### 3. ログ・決定
+
+- UHB-03 のログの状態に「/ 続き: CHAT-1209-UHB-04」を足した
+- docs/decisions/operations.md に「2026-12-09（CHAT-1209-UHB-04）」の節を足した（#731 を添えた）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1209-uhb
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-UHB-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-uhb
+- 確認用URL: なし
+- マージ: ログと決定のみ（マージしない指示で、ログと決定を cloudflare へ入れる）
+- issue: #731（起票）
+- 判断が必要なこと:
+  - 続きの指示の本数: この指示は同じ論点の4本目（CHAT-1209-UHB-01 → UHB-02 → UHB-03 → UHB-04）。docs/notes/branch-operations.md「続きの指示の本数」の規則で書く。残りは #731 に移したので、この行を確かめれば UHB は閉じてよい
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj abdbf037）: https://github.com/retroeater/mj-logs/tree/main/guide/abdbf037
+ガイド文書（この版を写した時点の最新、mj c6194ee5）: https://github.com/retroeater/mj-logs/tree/main/guide/c6194ee5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c6194ee5/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md
