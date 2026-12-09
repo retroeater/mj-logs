@@ -52,15 +52,40 @@ CHAT-1209-RSC-39 の「判断が必要なこと」1・2 に答え、楽天ブッ
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミットは無い。RSC-39 の続き（2本目）。冒頭の雛形の行は欠けていない（1行につながって貼られている）。0 の「指示」欄の末尾は指示文の最後の行と一致。#729 は open
+- 作業ブランチ: work/1209-rsc はローカル・リモートで同じ 7085e5e92。origin/cloudflare が祖先でなかったので `git merge origin/cloudflare` で取り込んだ（ec67414bfc、衝突なし。research_candidates.py・research-candidates.yml は取り込みで変わっていない）
+- 未マージの work/ ブランチ（work/1115-rsc-autowrite を除く）で同じファイルを変えるのは work/1209-bks だけ。変えるのは `SNS_PAGE_DIRS`（G の区分2 の判定）の1行で、H の関数・ワークフローの節とは別。ただし BKS は books/ を廃止して共有の定数を lib へ移すので、H が import する `fetch_rakuten_books`（`generate_books_pages` を import する）と同じ所に触れる見込み。H は `fetch_rakuten_books` の CD の定数（URL・Origin・間隔）だけを使う
+
+### 手順1
+
+- RSC-39 のログの状態を「判断待ち / 続き: CHAT-1209-RSC-40」にした（e9b30b37fb）
+- `outOfStockFlag` の有無: 楽天の文書（webservice.rakuten.co.jp）はこのセッションのネットワークで拒否され（プロキシの 403）、Web 取得でも名前を引けず読めなかった。CHAT-1209-PRP-134・135 のコミット・ログは mj の全ブランチと mj-logs に無い（work/1209-prp-thumb のログが PRP-135 で `outOfStockFlag` を扱う見込みと書くだけ）。`scripts/fetch_rakuten_books.py` にも無い
+- 付けて進めた（`CD_OUT_OF_STOCK = 1`）。文書で確かめられなかったので、本実行の応答で確かめる（引数が受け付けられなければ 400 のエラーが全員に出る見込み。古い盤が出るか）
+
+### 手順2
+
+- 止まる条件を「0人」だけにした。試験 `test_run_stops_only_when_no_one_is_active`（0人で止まる・全員在籍でも止まらない）と `test_get_includes_out_of_stock`（呼ぶ URL に `outOfStockFlag=1`）に直した・足した（c11387445c）
+- 確かめる対象を外すと落ちることを確かめた: 条件を `len(names) == len(rows)` に戻すと前者が、`outOfStockFlag` を外すと後者が落ちた（どちらも FAILED (failures=1)）。戻した後、`python3 -m unittest discover -s scripts/tests` はすべて通った
+- docs/notes/research-candidates.md の H の行に `outOfStockFlag=1` を足した
+
+### 手順3（本実行）
+
+- 起動の前: 「ページの再生成」（work/1209-bks、シートを読む）が実行中だったので、終わる（01:21 UTC）まで待った。残る実行は「公開対象の検査」（シートを読まない）と、触らない queued の run 47899610594 だけ
+- run 48204170122（work/1209-rsc の e9b30b37fb、kind H、dry_run 外し）を 01:21 UTC に起動した
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5f6fc0a9）: https://github.com/retroeater/mj-logs/tree/main/guide/5f6fc0a9
+ガイド文書（この版を写した時点の最新、mj abdbf037）: https://github.com/retroeater/mj-logs/tree/main/guide/abdbf037
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5f6fc0a9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5f6fc0a9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5f6fc0a9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5f6fc0a9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5f6fc0a9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5f6fc0a9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abdbf037/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9133c11b.md
