@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 13:34 JST（見た範囲: 2026-12-08 11:34 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-09 13:37 JST（見た範囲: 2026-12-08 11:37 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,14 +10,11 @@
 - 2026-12-08 19:17 update-sns-book.yml failure（workflow_dispatch・work/1208-snb）ジョブ「update」 https://github.com/retroeater/mj/actions/runs/48037311919
 - 2026-12-08 19:17 check-wayhome.yml failure（workflow_dispatch・work/1208-snb）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48037316014
 - 2026-12-09 02:43 regenerate-page.yml cancelled（workflow_dispatch・work/1208-prp-note）ジョブ「regenerate」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/48121720825
-- 2026-12-09 02:44 check-assets.yml failure（push・work/1208-prp-note）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48121894437
 - 2026-12-09 09:58 research-candidates.yml failure（workflow_dispatch・work/1209-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48200712809
 - 2026-12-09 09:59 check-assets.yml failure（workflow_dispatch・work/1209-aic-reach）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48200893215
 - 2026-12-09 10:00 research-candidates.yml failure（workflow_dispatch・work/1209-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48201072495
 - 2026-12-09 10:46 check-assets.yml failure（push・work/1209-top）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48207686985
-- 2026-12-09 13:32 check-assets.yml in_progress（push・work/1209-prp） https://github.com/retroeater/mj/actions/runs/48229221031
 - 2026-12-09 13:32 regenerate-page.yml in_progress（workflow_dispatch・work/1209-prp） https://github.com/retroeater/mj/actions/runs/48229227549
-- 2026-12-09 13:32 check-assets.yml in_progress（push・work/1209-srv） https://github.com/retroeater/mj/actions/runs/48229233760
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -33,8 +30,10 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1209-JBK-15.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-JBK-15.md
 - CHAT-1209-PRP-135.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-PRP-135.md
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
+- CHAT-1209-SRV-06.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-06.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
