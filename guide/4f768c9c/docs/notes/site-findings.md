@@ -116,23 +116,7 @@ Google Charts依存の6ページ（ブラウザ側で描画するため上のコ
 
 ### index.html の特殊性（#15）
 
-トップページのみテンプレート（BootstrapMade の iPortfolio）由来で、
-他26ページと構造が異なる。
-
-**index.html 専用のライブラリ232KBは、すべて稼働中である。**
-「未使用」ではない点に注意。
-
-| ライブラリ | 用途 | サイズ |
-|---|---|---|
-| glightbox | portfolioの画像ライトボックス | 84K |
-| aos | スクロール時のフェードイン | 52K |
-| isotope-layout | portfolioの絞り込み | 40K |
-| waypoints | スクロール位置の検知 | 28K |
-| typed.js | heroのタイピング風アニメーション | 16K |
-| purecounter | factsの数字カウントアップ | 12K |
-
-これらを削除するには「その演出をやめる」という設計判断が要る。
-トップページの作り直し（#101、新サイトで実施）の際に解消する。
+解消済み（2026-12-09、#101）。テンプレート（BootstrapMade の iPortfolio）由来のトップを生成物の新トップに替え、専用のライブラリ（glightbox・aos・isotope-layout・waypoints・typed.js・purecounter、計232KB）と `index.css`・`index.js` を消した。
 
 **ライセンス上の制約**: 無料ライセンスのため、フッターの
 「Designed by BootstrapMade」は削除できない。

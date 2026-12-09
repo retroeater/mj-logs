@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-09 11:58 JST
+- 書き出した時刻: 2026-12-09 12:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-09 11:57 | push | work/1209-uhb | in_progress | #2336（48217186099） |  |
-| 2026-12-09 11:56 | push | work/1209-srv | in_progress | #2335（48217026852） |  |
+| 2026-12-09 11:59 | push | work/1209-uhb | in_progress | #2337（48217340006） |  |
+| 2026-12-09 11:57 | push | work/1209-uhb | success | #2336（48217186099） | 1分40秒 |
+| 2026-12-09 11:56 | push | work/1209-srv | success | #2335（48217026852） | 1分37秒 |
 | 2026-12-09 11:52 | push | work/1209-top | success | #2334（48216518100） | 1分19秒 |
 | 2026-12-09 11:51 | push | work/1209-bks | success | #2333（48216383625） | 1分47秒 |
-| 2026-12-09 11:51 | push | work/1209-rsc-log | success | #2332（48216360309） | 1分25秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-09 11:58 | check_run | cloudflare | skipped | #2967（48217301563） | 0分01秒 |
 | 2026-12-09 11:57 | check_run | cloudflare | skipped | #2966（48217124642） | 0分01秒 |
 | 2026-12-09 11:54 | check_run | cloudflare | skipped | #2965（48216787379） | 0分08秒 |
 | 2026-12-09 11:53 | check_run | cloudflare | skipped | #2964（48216671319） | 0分00秒 |
 | 2026-12-09 11:53 | check_run | cloudflare | skipped | #2963（48216586592） | 0分01秒 |
-| 2026-12-09 11:52 | check_run | cloudflare | skipped | #2962（48216510006） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -234,7 +234,7 @@
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-09 11:53 | push | cloudflare | success | #1267（48216683146） | 1分05秒 |
 | 2026-12-09 11:52 | workflow_dispatch | work/1209-top | success | #1266（48216516753） | 0分51秒 |
-| 2026-12-09 11:51 | workflow_dispatch | work/1209-bks | in_progress | #1265（48216390951） |  |
+| 2026-12-09 11:51 | workflow_dispatch | work/1209-bks | success | #1265（48216390951） | 9分05秒 |
 | 2026-12-09 11:33 | push | cloudflare | success | #1264（48214075955） | 0分55秒 |
 | 2026-12-09 11:14 | workflow_dispatch | cloudflare | success | #1263（48211502602） | 1分09秒 |
 
