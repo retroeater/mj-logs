@@ -124,28 +124,60 @@
 | (3) 差分のファイル | `git diff --name-only origin/cloudflare...HEAD`: docs/decisions/automation.md・docs/logs/CHAT-1209-WKP-44.md・docs/notes/github-actions.md・scripts/actions_status.py・scripts/morning_report.py・scripts/tests/test_morning_report.py。範囲の内 |
 | (4) 直していない指摘が残らない | 要修正は1回目で直し、2回目は要修正なし。見送りは差分の範囲外の1件と弱い提案2件（#564 に残す） |
 
+### 5. マージ
+
+- ログを push（baf2a59e88）。再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が通り、`git push origin work/1209-wkp:cloudflare` で e646aa3eb3..baf2a59e88（2026-12-09 04:54 UTC）
+
+### 6. マージ後の確かめ（mj-logs actions/morning.md）
+
+- raw（UA mj-internal）を30秒ごとに読み、9節が出たのは 05:05 UTC（待機は約10分）。書き出した時刻は 2026-12-09 14:02 JST、契機は workflow_dispatch（main）
+- 1〜8節の見出しはそのまま並び、9節は末尾。`MJ_READ_TOKEN` の Issues の Read は効いている（「取得できず」にならなかった）
+- 引用（9節）:
+
+```
+## 9. 開いている常設 issue（ラベル「種類: 常設」。行頭の【新】は見た範囲に開いた・開き直した・コメントが付いたもの。最終更新は issue の更新日〈JST〉）
+
+- #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/713
+- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-09） https://github.com/retroeater/mj/issues/679
+- #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/572
+- 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-09） https://github.com/retroeater/mj/issues/568
+- #545 帰り道の新しい回（最終更新 2026-12-01） https://github.com/retroeater/mj/issues/545
+- #506 予約実行の起動（最終更新 2026-12-01） https://github.com/retroeater/mj/issues/506
+- #481 予定表の変化（最終更新 2026-11-03） https://github.com/retroeater/mj/issues/481
+- #475 /live の未登録の名前（最終更新 2026-11-26） https://github.com/retroeater/mj/issues/475
+- #426 道場部ゲストの取り込み（最終更新 2026-11-30） https://github.com/retroeater/mj/issues/426
+- #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-07） https://github.com/retroeater/mj/issues/357
+```
+
+- 印: 【新】は #568 だけ（見た範囲に付いたコメント）。#679 は範囲の中で更新されたが本文の書き換えだけで印なし。手元で本物の API に当てた結果（2.）と同じ
+- #564 にマージと確かめをコメントした（本文・状態・ラベルは変えていない）: https://github.com/retroeater/mj/issues/564#issuecomment-7540989641
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1209-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1209-wkp/docs/logs/CHAT-1209-WKP-44.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-WKP-44.md
+- 比較URL: https://github.com/retroeater/mj/compare/e646aa3eb3...baf2a59e88
 - 確認用URL: なし
-- マージ: 未
-- issue: #564
-- 判断が必要なこと: なし
+- マージ: 済（e646aa3eb3..baf2a59e88）。mj-logs の morning.md の9節に開いている常設 issue 10件が並び、【新】は #568 だけ（6.）
+- issue: #564（コメント https://github.com/retroeater/mj/issues/564#issuecomment-7540989641）
+- 判断が必要なこと:
+  - 行の形を前提から変えた: `[#番号 題](URL)` ではなく、ほかの節と同じく URL を末尾に置いた（題に `]` が入っても崩れないため）。戻すかどうか
+  - docs/notes/security.md (f) の「actions/ は対象外」は、issue の題が公開の morning.md に出るようになったことと合わない（題に鍵の形があれば伏せる処理は入れた）。差分の範囲の外なので直していない。#564 に残した
+  - mj-logs の sync-from-mj.yml の冒頭のコメントは `MJ_READ_TOKEN` を「Contents・Actions が Read-only」のまま（mj-logs のファイルなので触っていない）
+  - 自己レビューの弱い提案2件（`RuntimeError` の行に `str(e)` を添える、404・500 のテスト）を見送り、#564 に残した
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2c80145e）: https://github.com/retroeater/mj-logs/tree/main/guide/2c80145e
+ガイド文書（この版を写した時点の最新、mj d1387058）: https://github.com/retroeater/mj-logs/tree/main/guide/d1387058
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2c80145e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a01e48e5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1387058/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1387058/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1387058/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1387058/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1387058/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1387058/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
