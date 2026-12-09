@@ -87,17 +87,93 @@
   > * 公開の告知（X への投稿・告知動画）は、公開の時点では行わない。本番に入れてしばらく使ってから、改めて検討する（2026-12-09 の決定。この指示では告知の準備・素材づくりをしない）
 - それまでの作業は告知に触れていないので、やり直しは無い。決定を `docs/decisions/page-release.md` に足し、#728 の残りから告知を外す
 
+### 手順1: 着手前の確かめ
+- 0: 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け・取り込みの衝突）はそろう
+- 同じ Chat-Ref のコミット: なし。`work/1209-lvp` はローカルにもリモートにも無かったので `git checkout -b work/1209-lvp origin/cloudflare` で作った（f65fc55f45）
+- #728: open（「状況: 待ち」）、コメントなし（他セッションの着手中なし）。公開の条件が揃ったこと（チャット側が確かめた、と書いた）と着手をコメントした
+- 前提の今の形（文字列で確かめた）: どれも一致
+  - `navbar.js` 47行目のメニューの「カレンダー」の行（`/resource_calendar.html`・`target="_blank"`・「（新しいタブで開く）」）
+  - `_redirects` 1244行目の `/resource_calendar.html`（Google カレンダーの埋め込みへ 301）、1200〜1201行目の `/calendar` の2行
+  - `scripts/generate_calendar_page.py` 28行目の `NOINDEX_TAG`（コメント「公開の issue で外す」）と133行目の使用、`scripts/tests/test_calendar_page.py` 37行目の noindex の検査
+  - `sitemap-pages.xml` 270行目 `/log/`・275行目 `/resource_dictionary.html`・11行目の除外のコメント。`llms.txt` 64行目「ログ」・65行目「辞書」
+  - docs/notes/redirects.md 79・83行目、yotei-sheet.md 84行目、static-generation.md 281行目・432行目
+- 未マージのブランチの重なり: この指示が変えるファイルに触れる未マージの work/ は work/1205-top だけ（`_redirects`・`docs/handover.md`・`docs/notes/redirects.md`・`docs/notes/static-generation.md`・`llms.txt`・`navbar.js`）。どれも別の行（`_redirects` は `/top` の行、redirects.md は73行目付近の2行の追加、`llms.txt` は3・12行目、`navbar.js` は top/ の分岐、static-generation.md は 255・259・278・283行目〈calendar/ の行 281 と432行目とは別。278・283 は calendar/ の行に近い〉、handover.md は「未公開」の記述の無い行）。work/1208-prp-note は今は未マージの一覧に無い
+
+### 手順2: 変更
+- `scripts/generate_calendar_page.py`: `NOINDEX_TAG` を消し、`render()` の head の追加から外した。docstring の「未公開、公開は #728」を「公開は #728」に、月表示のコメントの「公開の issue で … 301 に替わっても残るよう」を「301 に替えた(#728)ので」に直した。再生成で `calendar/index.html` から robots の meta の1行だけが消えた
+- 検査: `scripts/tests/test_calendar_page.py` の noindex の検査を「`name="robots"` が無い」に直した。直した検査を修正前のコードで回して落ちることを確かめた（`git archive` で一時ディレクトリに展開。作業ツリーは変えていない）
+- `navbar.js`: メニューの「カレンダー」を `<a class="dropdown-item" href="/calendar/">カレンダー</a>`（ログ・辞書の行と同じ形）にした。`/calendar/` の分岐（`newNavCurrent = 'リソース'`、コメント「(#727、公開は #728)」）は log/ の分岐のコメント「(#639、公開は #640)」と同じ形なので変えていない。≡ のメニューの行の印は `assets/nav.js` が行の href と今のパスの一致で付ける（下の確かめで「カレンダー」に印が付いた）
+- `_redirects`: `/resource_calendar.html  /calendar/  301`（`/calendar` の2行は変えていない）
+- `sitemap-pages.xml`: `/resource_dictionary.html` の後ろに `/calendar/` を足した。lastmod は `scripts/update_sitemap_lastmod.py --from-git` が導出（2026-12-09。コミットの日）。先頭のコメントの「tanilog.html / resource_calendar.html / resource_books.html は `_redirects` で転送しており実体がない」は公開の後も実物どおりなので変えていない。`xml.etree.ElementTree` で parse できた
+- `llms.txt`: 「リソース」の節の先頭（「ログ」の前。メニューの並び〈カレンダー・ログ・辞書・牌効率〉と同じ）に、指示文の案の行をそのまま足した
+- head の確かめ（`calendar/index.html`）: title「カレンダー | ryoei.pro」・meta description・h1「カレンダー」・og:title・og:description・og:image（`img/ogp/site/index-white.png`、1200×630）がある。canonical は無い（#113 の既定どおり）。欠けは無いので足していない
+- 文書:
+  - docs/notes/redirects.md: `/resource_calendar.html` の行を「転送先 `/calendar/`・`_redirects` 301（2026-12-09 に Google カレンダーの埋め込みから替えた）・GitHub Pages からの移行・#728」に。79行目の注記に「navbar の href を `/calendar/` に替えたので、サイトのリンクはもう使っていない。棚卸しの対象へ移すかは決めていない」を足した（行は「別名」の節に残した。節を移すかは決定に無いため）
+  - docs/notes/yotei-sheet.md: サイトからの導線を `/calendar/` に。放送対局の行で購読でき、重ねた月表示は「すべての予定をカレンダー形式で見る」から開く。`src`・`color` は `scripts/generate_calendar_page.py` の `MONTH_CALENDARS` に移した、と書いた
+  - docs/notes/static-generation.md: calendar/ の行の「noindex・メニュー未掲載、公開は #728」を「（#727、公開は #728）」に（この行だけ）。432行目の「実ページ17本＋`_redirects` で転送する `resource_calendar` の1本」を「すべて実ページ」に（`navbar.js` の `href="/…"` は18本のまま）
+  - docs/handover.md: カレンダーの「未公開」の記述は無かった。books-calendar.md・dojo-guest-calendar.md・birthday-calendar.md に `_redirects` の埋め込みへ `src` を足す手順は無かった（`grep` で確かめた）
+- 決定を `docs/decisions/page-release.md` に足した
+- コミット: da5c157f94（成果物）・80ec6c23b3（docs/notes）・cba710d228（決定）・d26fd1a7a5（告知の決定とログ）
+- マージの push で再生成が選ぶページ（`regenerate.py` の `pages_for_changes()` に差分のファイルを渡した）: `calendar_page` だけ（`navbar.js` は regenerate-page.yml の `*.js` の paths で起動するが、どのページにも一致しない）。`calendar/index.html` は再生成済みなので差分は出ない見込み
+
+### 手順3: マージの前の確かめ（1回目、cloudflare f65fc55f45 の上）
+- `python3 -m unittest discover -s scripts/tests`: 2858件 OK。`node --test scripts/tests/js/*.test.js`: 70件 pass
+- cba710d228 の check-run: 「check」（check-assets）success・「Workers Builds: mj」success
+- プレビュー（URL は最終報告にだけ書く。UA に mj-internal）の HTTP:
+
+  | 確かめ | 結果 |
+  |---|---|
+  | `/calendar/` | 200。HTML に robots の meta は無い（応答ヘッダの `x-robots-tag: noindex` は workers.dev が付けるもの） |
+  | `/resource_calendar.html` | 301 で `/calendar/` へ |
+  | `navbar.js` のメニューの「カレンダー」 | `<a class="dropdown-item" href="/calendar/">カレンダー`（`target` なし） |
+  | `sitemap-pages.xml` | `<loc>https://ryoei.pro/calendar/</loc>` が1件 |
+  | `llms.txt` | `https://ryoei.pro/calendar/` が1件 |
+
+- headless Chrome（プレビュー）:
+
+  | 確かめ | 360 | PC（1280） |
+  |---|---|---|
+  | `/log/` で ≡ を開き「カレンダー」の行（href `/calendar/`・target なし）を押す | 同じタブで `/calendar/` が開く（タブは1つのまま） | 同じ |
+  | `/calendar/` の robots の meta | 無い | 無い |
+  | 7行・月表示のリンク | 7行・あり | 同じ |
+  | 横のはみ出し | 0 | 0 |
+  | `/calendar/` で ≡ を開いたときの印（aria-current） | 「カレンダー」 | 同じ |
+  | 7行のシート（開く・Esc で閉じる・フォーカスが行に戻る） | 7行とも通る | 同じ |
+  | ページのエラー | 0 | 0 |
+
+- ほかのページのメニューの「カレンダー」（PC 幅）: `/log/`・`/live/`・`/pro/`・`/title/`・`/wayhome/`・`/exam/`・`/rh_results.html`・`/resource_dictionary.html`（新しい形の ≡）はどれも `/calendar/`・target なし。旧い形のナビ（Bootstrap の dropdown）の `/books/` も `/calendar/`・target なし。トップ `/` は dropdown の「カレンダー」を持たない
+
+### レビュー（新しい文脈のサブエージェント、1回）
+- 対象: `git diff e540c76468 80ec6c23b3`（成果物と docs/notes の2コミット）。観点: 生成物とほかのページ、navbar の行の形と ≡ の印、`_redirects` の書式・重複・順、サイトマップの parse・lastmod の導出、文書と実物、テスト、規約と「未公開」の残り
+- 結果: important（要修正）なし。nit 3件（直していない。レビューの後に変えないため）
+  1. docs/notes/redirects.md の「別名」の節の前置き（「サイトのリンクが今も使っている転送」）が、節の唯一の行 `/resource_calendar.html` と合わなくなった（79行目の注記で補ってある）。節を移すかは報告の「判断が必要なこと」に回した
+  2. static-generation.md 432行目と redirects.md の表の「2026-12-09 に…替えた」は経緯の追記で、なくても足りる
+  3. `sitemap-pages.xml` の冒頭のコメントの対象の列挙に log/・calendar/ が無い（log/ の公開のときからのずれ）
+- レビュー側でも確かめた: 生成物は `render()` と一致し、旧版との差は robots の1行だけ／`_redirects` の転送元に重複なし／サイトマップは54件で重複なし、`--from-git` を走らせて差なし／月表示のリンクは旧 `_redirects` の埋め込みの src・color をそのまま引き継ぎ、書籍を8件目に足した形／unittest 2858件 OK・node 70件 pass／`_headers`・`sitemap.xml`・`assets/`・`.github/` の差は0
+
+### 取り込みの後のやり直しとマージの条件
+- 再 fetch で `origin/cloudflare` は作業ブランチの祖先のまま（f65fc55f45 から進んでいない）。取り込むものが無いので、上の1回目の確かめが取り込みの後の確かめを兼ねる。最後の push の後にもう一度、unittest（OK）とプレビューの HTTP の5項目（同じ結果）を回した
+
+| 条件 | 結果 |
+|---|---|
+| unittest | 2858件 OK（2回） |
+| check-assets・Workers Builds の check-run | cba710d228（`docs/` の外と `docs/notes/` を含む最後の push）で両方 success。その後の push は docs/logs・docs/decisions だけ |
+| プレビューの HTTP（`/calendar/` 200・meta の noindex なし／`/resource_calendar.html` → `/calendar/` 301／navbar の「カレンダー」が `/calendar/`・target なし／サイトマップと `llms.txt` に URL） | すべて通る（2回） |
+| headless Chrome 360・PC（≡ から同じタブで `/calendar/`・7行・月表示・シート・ほかのページのリンク） | すべて通る |
+| レビュー | 要修正なし |
+| `git diff --stat origin/cloudflare...HEAD` が「マージ:」の行の範囲 | 収まる（12ファイル: `_redirects`・`calendar/index.html`・`docs/decisions/page-release.md`・`docs/logs/CHAT-1209-LVP-99.md`・`docs/notes/` の3本・`llms.txt`・`navbar.js`・`scripts/generate_calendar_page.py`・`scripts/tests/test_calendar_page.py`・`sitemap-pages.xml`） |
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f65fc55f）: https://github.com/retroeater/mj-logs/tree/main/guide/f65fc55f
+ガイド文書（この版を写した時点の最新、mj 664e2d8b）: https://github.com/retroeater/mj-logs/tree/main/guide/664e2d8b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f65fc55f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f65fc55f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f65fc55f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f65fc55f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f65fc55f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f65fc55f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/664e2d8b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f65fc55f.md
