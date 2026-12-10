@@ -68,6 +68,24 @@ CHAT-1209-SRV-17 の「段に当てはまらない色」2件に平野さんが�
 
   #528 のコメント: https://github.com/retroeater/mj/issues/528#issuecomment-7570485306
 - 3章: (a) `python3 -m unittest discover -s scripts/tests` 2953 件 OK (b) `git diff origin/cloudflare...HEAD --stat` は SRV-17 の報告の13ファイルと docs/logs/CHAT-1210-SRV-18.md の14ファイル (c) CLAUDE.md 21510・docs/handover.md 22120・docs/notes/chat-side-operations.md 23454 bytes（警告域 25600 未満。chat-side-operations.md は純増の検知のしきい値 23552 以下） (d) work/1209-srv・work/1205-top のほかの未マージの work/ ブランチで、変える9文書のどれかを変えているものは0件
+- マージ: 再fetchして `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1209-srv:cloudflare` で bb70698f0a..a602995f3e
+- マージの後の自動処理（a602995f3e の check-runs）: Workers Builds: mj・Workers Builds: mj-ask は success（前提の「動かない見込み」と違い、ビルドは動いた。公開対象のファイルは変わっていない）。github-actions の check（公開対象の検査）は success、patrol・notify は skipped。再生成のコミット（`chore: regenerate ...`）は出ていない（a602995f3e の後の cloudflare のコミットは0件）。本番の見え方は確かめていない（ドキュメントのみの変更）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-srv
+- ログ: docs/logs/CHAT-1210-SRV-18.md
+- 比較URL: https://github.com/retroeater/mj/compare/bb70698f0a...a602995f3e
+- 確認用URL: なし（ドキュメントのみ）
+- マージ: 済み（a602995f3e。CHAT-1209-SRV-16・17 と SRV-18 の直しが入った。このログは docs/logs のみの追いの push で入れる）
+- issue: #528 に自己レビューの提案3件をコメント（https://github.com/retroeater/mj/issues/528#issuecomment-7570485306 ）
+- 判断が必要なこと:
+  - 自己レビューの提案3件（#528 にコメント）。特に race/ の灰色の字 `--mj-race-muted`（`#5a6170`、ラベルではない）は、面の上なら 7:1 の段に足りない見込み。確かめるかは別の指示で
+  - gh-pages ブランチの削除（平野さんの手作業。削除の後に hook の判定を外す指示を出す、SRV-17 の決定）
+  - Workers Builds は、ドキュメントのみのマージでも動いた（SRV-15 では動かなかった）。どちらも成功で害は無い
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
