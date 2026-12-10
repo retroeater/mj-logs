@@ -62,6 +62,22 @@ Chat-Ref: CHAT-1211-SRV-26
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。2bfe08a16f は origin/cloudflare の祖先。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。work/1211-srv はローカル・リモートとも無かったので origin/cloudflare（7ad3a27188）から作った
+- 着手中のコメントを #734 に書いた（issuecomment-7602723168）
+- 手順1（洗い出し）:
+  - `style.css` を読む箇所: `scripts/lib/page.py` の HEAD_TEMPLATE（109行）と `404.html` だけ。生成物 3,793 枚（と 404.html）の `<link rel="stylesheet" href="…style.css">`。手書きの HTML でほかに読むものは無い。JS で読み込むものも無い
+  - `style.css` を名指しするテスト: `test_houou_pages`・`test_new_site_column`・`test_player_parts`・`test_pro_cds`・`test_pro_compare`・`test_pro_pages`・`test_search_clear`・`test_top_page`・`test_wayhome_prevnext` は、元の `style.css` を読んで規則を確かめるもの（元は残るので直さない）。生成した HTML の `<link>` の `style.css` を確かめるテストは無い
+  - 設定: `_headers`・`.assetsignore`・`llms.txt`・`wrangler.jsonc` に `style.css` の名指しは無い（`_headers` の CSP は `style-src 'self'` で、ファイル名に依らない）
+  - docs: 生成スクリプト・JS のコメントの「style.css の …」は元の規則の場所を指すもので、元は残るので直さない。docs/notes の `style.css` の記述も同じ（読み込みを書いた記述は無かった）
+  - 未マージの work/ ブランチ: `work/1204-prp-nenpyo`（`style.css` の 5506 行目付近に追記）と `work/1210-fcs`（`style.css` の末尾〈8017 行目の後〉に追記、`docs/notes/static-generation.md` のページの一覧の件数の行）。この指示で変える箇所（`style.css` の 1307 行目付近のコメント・「style.css の共通クラス」の節の頭）とは別の箇所。ただし、どちらも `style.css` を変えるので、マージのときに `style.min.css` を書き直さないと `test_style_min.py` が落ちる（下の「判断が必要なこと」に書く）
+- 手順2: 切り替える前の画面（13ページ×明暗×390/1280、画面の高さ・全体、計算済みスタイル、フォーカス3枚。b26）と印刷の8ページ（q26）を撮った。印刷は8ページとも帯・隠し文字・辞書の案内文 0。コンソールは `net::ERR_FAILED` ×712 だけ
+- 手順3:
+  - `scripts/build_style_min.py`（標準ライブラリだけ）: 文字列（'…'・"…"）とコメントを先に切り分け、文字列はそのまま、`/*!` のコメントはそのまま（後ろに改行）、ほかのコメントは消す（CSS ではコメントは空白にならないので、空白にしない。語と語の間にコメントがあって消すと語がつながる書き方〈`a/**/b`〉があれば止まる）。残りは空白の並びを1つにし、`{ } ; ,` の前後と `:` の後ろの空白を消す。`:` の前（子孫の結合子 `a :hover`）と `+ - * / > ~` の前後（`calc()`・結合子）は触らない。規則の並べ替え・値の書き換え・末尾の `;` の削除はしない
+  - `scripts/tests/test_style_min.py`: `style.min.css` が `style.css` を今のスクリプトで縮めたものと一致するか。落ちたときの文は「style.min.css が style.css と食い違う(style.css を直したのに書き直していない)。python3 scripts/build_style_min.py を回して、style.min.css も一緒にコミットする」。縮め方の検査6本（コメントと `/*!`、`a :hover`、`calc()` の空白、文字列の中の `/*`・`:`・`;`・空白、`@media` の条件、コメントは空白にならない・語の間のコメントで止まる）。check-assets の push（work/**）で `python3 -m unittest discover -s scripts/tests` が回す
+  - `style.css` を1文字変えて（`margin: 0;` → `margin: 1px;`）スクリプトを回さずにテストを回すと、上の文で落ちた。回すと通った。元に戻した
+  - `scripts/lib/page.py`・`404.html` の読み込みを `style.min.css` に替えた（a085ffdc15）。docs/notes/static-generation.md「style.css の共通クラス」の頭に、ページは `style.min.css` を読むこと・`style.css` を直したらスクリプトを回して一緒にコミットすることを1行で書いた
+  - 古い記述3つ: `style.css` のコメント「transitionを付けない方針を踏襲」を「色だけを変える(動きは意味のあるものだけにする方針。docs/notes/design.md「1. トーンと方針」の「動き」)」に（a085ffdc15 に一緒に入れた）。帰り道の生成スクリプト2本のコメントの docs/new-site-design.md を docs/notes/video-wayhome.md の節（「video_wayhome の全面リデザイン」「#162 エピソード個別ページ38枚」）に、docs/notes/cloudflare.md の「現在の `cloudflare` / `gh-pages` の先頭には無い」を「現在の `cloudflare` の先頭には無い（…`gh-pages` ブランチは 2026-12-10 に削除した）」に（f924dc4e23）
+  - 気づいたこと: `generate_video_wayhome.py` のヒーローの字を明色に固定する理由の詳細は、docs/new-site-design.md §12 から移されていない（docs/notes/video-wayhome.md の節も「詳細は new-site-design.md §12」と書いている。docs/notes/design.md「濃色固定の例外」も出典に §12 を挙げる）。コメントは実装の記録の節（video-wayhome.md）を指すようにした
+  - 全ページの再生成: run 48664225662
 
 <!-- guide-links -->
 ---
