@@ -106,7 +106,7 @@ CHAT-1210-FCS-02 の判断待ち（仮置き1〜27・途中で抜けた選手の
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1211-FCS-04
 - ブランチ: work/1210-fcs
 - ログ: https://github.com/retroeater/mj/blob/work/1210-fcs/docs/logs/CHAT-1210-FCS-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-fcs
@@ -130,4 +130,4 @@ CHAT-1210-FCS-02 の判断待ち（仮置き1〜27・途中で抜けた選手の
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2abef613.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ed83a89b.md
