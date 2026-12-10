@@ -1,12 +1,15 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-10 16:31 JST（見た範囲: 2026-12-09 14:31 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-10 16:34 JST（見た範囲: 2026-12-09 14:34 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-10 16:07 regenerate-page.yml failure（workflow_dispatch・work/1210-fcs）ジョブ「houou_import」 https://github.com/retroeater/mj/actions/runs/48492939768
+- 2026-12-10 16:33 check-assets.yml in_progress（push・work/1210-fcs） https://github.com/retroeater/mj/actions/runs/48496610317
+- 2026-12-10 16:33 regenerate-page.yml in_progress（workflow_dispatch・work/1210-fcs） https://github.com/retroeater/mj/actions/runs/48496652194
+- 2026-12-10 16:33 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/48496709656
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -23,6 +26,7 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
+- CHAT-1210-SRV-23.md（着手 2026-12-10） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1210-SRV-23.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -78,3 +82,8 @@
 - #475 /live の未登録の名前（最終更新 2026-11-26） https://github.com/retroeater/mj/issues/475
 - #426 道場部ゲストの取り込み（最終更新 2026-11-30） https://github.com/retroeater/mj/issues/426
 - #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-07） https://github.com/retroeater/mj/issues/357
+
+## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
+
+- 取得できず（@claudeai: 取得のジョブのログに結果の行が無い）
+- 取得できず（@claudedevs: 取得のジョブのログに結果の行が無い）

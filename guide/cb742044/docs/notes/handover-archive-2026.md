@@ -1445,5 +1445,9 @@ Workers Builds のプレビューが作られなかったときの確認用 URL 
 
 - 依っている作りを確かめずに選択肢を出し、承認の後に実物と食い違ったのが3回: 朝の報告に常設 issue の節が無かった（CHAT-1209-AIC-102）／退会者の出典の案に、在籍者にしか無い個人成績のページを選んだ（CHAT-1209-AIC-105 の前）／AI 検索の Worker が選手を名前で区別するのを確かめずに slug の案を出した（CHAT-1209-AIC-114 は実装の前に止まった）
 - CHAT-1209-AIC-118 のマージの条件 (2) に「検知の dry run で新しい脚注が出る」を書いたが、不一致0件では本文が作られず満たせなかった。作業の終わりに止まり、条件の置き換え（CHAT-1209-AIC-119）で1本増えた
-- 規則は docs/notes/chat-routines.md「指示の種類ごとの確かめ」の2行と、docs/notes/branch-operations.md「0章ゲート」の1行（CHAT-1209-AIC-121）
+- 規則は docs/notes/chat-routines.md「指示の種類ごとの確かめ」の2行と、docs/notes/branch-operations.md「0章ゲート」の1行（CHAT-1209-AIC-121）。2行のうち選択肢の行は、2026-12-09 に docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」の行へ移した（CHAT-1209-SRV-17）
 
+## 2026-12-10 の申送り〈BKS〉
+
+- 止まる条件に「mj_書籍の同期の dry-run が更新 0」と絶対値で書き、ほかの系列の楽天データの取り直し（CHAT-1209-PRP-133）による更新1件で止まった（CHAT-1209-BKS-08）。Code が変更前の cloudflare で同じ dry-run を回して同じ1件を確かめ、差分と無関係と切り分けたが、マージには続きの指示（CHAT-1209-BKS-09）が要った
+- 規則は docs/notes/chat-side-operations.md「止まる条件と検証の指定」の3つめの行の後半（CHAT-1210-BKS-14）

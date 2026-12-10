@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-10 16:31 JST
+- 書き出した時刻: 2026-12-10 16:34 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 16:33 | push | work/1210-fcs | in_progress | #2487（48496610317） |  |
+| 2026-12-10 16:32 | push | work/1210-srv | success | #2486（48496466263） | 1分35秒 |
 | 2026-12-10 16:28 | push | work/1210-cbl | success | #2485（48495917673） | 1分54秒 |
 | 2026-12-10 16:26 | push | work/1210-cbl | success | #2484（48495681138） | 2分01秒 |
 | 2026-12-10 16:20 | push | work/1210-fcs | success | #2483（48494743048） | 1分56秒 |
-| 2026-12-10 16:16 | push | work/1210-fcs | success | #2482（48494172433） | 1分54秒 |
-| 2026-12-10 16:09 | push | work/1210-srv | success | #2481（48493216456） | 1分18秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 16:28 | check_run | cloudflare | skipped | #3137（48495992554） | 0分01秒 |
-| 2026-12-10 16:27 | check_run | cloudflare | skipped | #3136（48495779433） | 0分08秒 |
-| 2026-12-10 16:21 | check_run | cloudflare | skipped | #3135（48494905245） | 0分01秒 |
-| 2026-12-10 16:21 | check_run | cloudflare | skipped | #3134（48494882038） | 0分01秒 |
-| 2026-12-10 16:21 | check_run | cloudflare | skipped | #3133（48494878780） | 0分01秒 |
+| 2026-12-10 16:33 | check_run | cloudflare | in_progress | #3143（48496709656） |  |
+| 2026-12-10 16:33 | check_run | cloudflare | skipped | #3142（48496582235） | 0分01秒 |
+| 2026-12-10 16:32 | check_run | cloudflare | skipped | #3141（48496493716） | 0分09秒 |
+| 2026-12-10 16:32 | check_run | cloudflare | skipped | #3140（48496492864） | 0分01秒 |
+| 2026-12-10 16:32 | check_run | cloudflare | skipped | #3139（48496492735） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -162,7 +162,7 @@
 
 ## fetch-cyber-forecast.yml
 
-- 名前: 国家サイバー統括室の投稿の取得
+- 名前: 国家サイバー統括室と Claude 公式の X の投稿の取得
 - state: active
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
@@ -235,11 +235,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 16:33 | workflow_dispatch | work/1210-fcs | in_progress | #1299（48496652194） |  |
 | 2026-12-10 16:16 | workflow_dispatch | work/1210-fcs | success | #1298（48494268464） | 1分33秒 |
 | 2026-12-10 16:09 | workflow_dispatch | work/1210-srv | success | #1297（48493214595） | 7分06秒 |
 | 2026-12-10 16:07 | workflow_dispatch | work/1210-fcs | failure | #1296（48492939768） | 0分21秒 |
 | 2026-12-09 18:20 | push | cloudflare | success | #1295（48269801646） | 3分40秒 |
-| 2026-12-09 18:17 | workflow_dispatch | work/1209-prp-feed | success | #1294（48269204239） | 1分15秒 |
 
 - #1296 failure: ジョブ「houou_import」 ステップ「取り込む」
 

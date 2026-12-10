@@ -60,6 +60,40 @@ CHAT-1210-CBL-02（判断待ち、#743）の「判断が必要なこと」に答
 
 ## 経過
 
+### 着手前の確認と手順1
+
+- 0. 指示欄の末尾の行は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし。CLAUDE.md は起動時から変わっていない（`git log HEAD..origin/cloudflare -- CLAUDE.md` が0件）
+- 続きの指示の本数: CBL-02 → CBL-03 の2本目（4本目以降ではない）
+- 作業ブランチ: ローカルの work/1210-cbl は origin/work/1210-cbl（f54944410e）と一致、未マージ。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので `git merge --no-edit origin/cloudflare`（8e9e023ba2）で取り込んだ。衝突なし（e6e10ef0e4）。取り込み後の cloudflare との差は CBL-02 の8ファイルだけ
+- CBL-02 のログの `## 報告`（最後の一致）: 状態「判断待ち」、ブランチ「work/1210-cbl」で前提どおり。状態の末尾に ` / 続き: CHAT-1210-CBL-03` を足した
+- #743: open。コメントは CBL-02 の着手中・判断待ち（このセッション）だけで、他セッションの着手中は無い。着手中のコメントを書いた
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で変えるファイルに触れるもの: work/1103-ryo5・work/1210-fcs（docs/notes/github-actions.md の `fetch-x-posts.yml`・`regenerate-page.yml` の行）、work/1209-rsc（同じファイルの `research-candidates.yml` の行と docs/decisions/automation.md の末尾の自分の節）、work/1115-rsc-autowrite（docs/decisions/automation.md の末尾の自分の節）。どれも別の行・節で、スクリプト・テスト・docs/notes/cloud-sessions.md に触れるものは無い
+- `regenerate-page.yml` の検知（`on.push.paths`）は `scripts/generate_*.py`・`scripts/lib/**`・`*.js`（ルート）。今回の差分は入らないので再生成は起きない（見込みどおり）。ほかに push の paths で動く `regenerate-sitemap.yml` は `**.html` で、これも入らない
+
+### 手順2: 直し
+
+- (a) 負の金額: `fetch_claude` で次のアカウントに渡す残りの費用を `max(0.0, …)` で 0 に止めた（0df5db6f78 の前のコミット）。呼ばずに止まる挙動は変わらず、理由が「件数・費用の上限（100件・$0.0）に届く（読んだ投稿 0件）」になる。検査 `test_remaining_cost_not_negative_in_reason` を足し、`max(0.0, …)` を外すと「件数・費用の上限（100件・$-0.25）に届く」で落ちることを確かめた。「要求した max_results を超えても上限の件数以内なら受け取る」は変えていない
+- (b) docs/notes/cloud-sessions.md「作業ログ」の morning.md の節の挙げ方を、1〜6節・7節（#689）・8節・9節（#564）・10節（#743）に合わせた（0df5db6f78）
+- 自己レビュー（サブエージェント1回。対象は (a)・(b) と CBL-02 で未レビューだったテスト ebb79ae837）: 要修正なし。サブエージェントも 2989件 OK、変異で (a) と ebb79ae837 の検査が落ちることを確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 新しい検査2本（ebb79ae837 と (a) の検査）が `CLAUDE_MAX_READS`・`CLAUDE_MAX_COST` の今の仮置きの値に依存している（隣の検査のように `mock.patch.object` で固定すると、値を変えても壊れない） | 見送り（レビュー後にコードを直さないため。#743 にコメントで移した。上限の値を変える指示で合わせて直す） |
+| 提案: (a) のコメントが `for` の前にあり、`max(0.0, …)` の行から離れている | 見送り（同上、#743 に移した） |
+| 提案: 0df5db6f78 のコミットメッセージに本文が無い | 見送り（push 済みの履歴は書き換えない。件名で足りる docs のみの直し） |
+
+### 手順3: 取り込み後の確かめ
+
+- テスト全件: `python3 -m unittest discover -s scripts/tests` で 2989件 OK（取り込み後・(a) の後）
+- cloudflare の版（origin/cloudflare 8e9e023ba2 の `morning_report.py`・`fetch_cyber_forecast.py`）と作業ブランチの版で、CBL-02 と同じ作り物の入力（7節の投稿2件・1節の失敗1件・10節の @claudeai の投稿1件）の `write()` の出力を比べた。差は10節の追加（末尾の6行）だけ
+- cloudflare の版の `test_fetch_cyber_forecast.py`・`test_morning_report.py` を作業ブランチのコードに対して流し、121件 OK（@cyber_forecast の取得と7節の出力は変わらない）
+- 検査: 最後のコードの push（0df5db6f78）の check-run は「check」（check-assets）success、「Workers Builds: mj」success
+- `.github/workflows/` は今回変えていない（CBL-02 の `fetch-cyber-forecast.yml` の変更は、CBL-02 で作業ブランチで手動実行済み）
+- cloudflare との差のファイル: `.github/workflows/fetch-cyber-forecast.yml`・`docs/decisions/automation.md`・`docs/logs/CHAT-1210-CBL-02.md`・`docs/logs/CHAT-1210-CBL-03.md`・`docs/notes/cloud-sessions.md`・`docs/notes/github-actions.md`・`scripts/fetch_cyber_forecast.py`・`scripts/morning_report.py`・`scripts/tests/test_fetch_cyber_forecast.py`・`scripts/tests/test_morning_report.py`（止まる条件の範囲の内）
+- 決定1項目を docs/decisions/automation.md の末尾に `## 2026-12-10（CHAT-1210-CBL-03、#743）` で足した（マージより前のコミット）。「前提」のチャット側の判断は決定として書いていない
+
 ## 報告
 
 - 状態: 対応中
@@ -76,12 +110,12 @@ CHAT-1210-CBL-02（判断待ち、#743）の「判断が必要なこと」に答
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 50307073）: https://github.com/retroeater/mj-logs/tree/main/guide/50307073
+ガイド文書（この版を写した時点の最新、mj cb742044）: https://github.com/retroeater/mj-logs/tree/main/guide/cb742044
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2abef613.md
