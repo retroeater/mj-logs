@@ -60,6 +60,14 @@ CHAT-1210-SRV-23 の「判断が必要なこと」2件に平野さんが答え�
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。work/1210-srv はリモートにあり、SRV-23 の直し（b38b0c374e）を含む
+- 着手中のコメントを #734 に書いた（issuecomment-7579798000）
+- 手順1: origin/cloudflare を merge で取り込んだ（入ったのは docs/logs/CHAT-1210-CBL-03.md の1件。衝突なし）
+- 手順2:
+  - `media="screen"` の洗い出し（`git grep`）: `style.css` を読むのは `scripts/lib/page.py` の HEAD_TEMPLATE と `404.html` だけ（ほかは生成物 3,793 枚）。ほかに `media="screen"` は `resource_dictionary.css`（`scripts/generate_resource_dictionary.py` の `extra_head`）の1か所があるが、これは `style.css` ではないので変えていない（印刷では今と同じく当たらない。前も Bootstrap と一緒に当たっていなかった）
+  - page.py・404.html の `media="screen"` を消した。`scripts/generate_about_page.py` のクレジットの行を「画面の基本の規則（一部） / Bootstrap / MIT License」にし、「この行を消す」のコメントを消した（b6ef3f3815）。名指しするテストは無かった（`media=`・「画面の部品」を書くテストなし）。テスト 2989 件 OK
+  - 再生成の前に、印刷の見た目を確かめた（Playwright で HTML の `media="screen"` をその場で外して読み、`emulateMedia({ media: 'print' })`、幅 794px〈A4〉で撮った）。index・pro/・pro/ayumu.shikata.39/・title/houou/42.html・about/ で、`.visually-hidden`・`.visually-hidden-focusable` の要素は1つも見えていない（221・3・3・10・7 個のうち0）。body の margin 0・字は Hiragino Sans から・地は `#f2f2f7` で、画面の明の形と同じ並び。極端な余白・はみ出しは無かったので、`@media print` の規則は足していない
+  - CHAT-1210-SRV-23 のログの状態の末尾に「 / 続き: CHAT-1210-SRV-24」を足した
+  - 全ページの再生成: run 48503855006
 
 <!-- guide-links -->
 ---
