@@ -141,16 +141,47 @@ navbar.js は今、古い黒地のナビを `document.write` で書き、直後�
 - (c) `window.mjNavItems`: 26ページ×明暗×2幅の104状態で、前後の JSON が全件一致（ずれた項目は0）。あわせて帯の `outerHTML`・`<body>` の class・`<body>` の先頭の子の並び・≡ のシートと質問欄の `outerHTML` も208状態すべてで前後一致。コンソールのエラーは前後で同じ（AI 検索を開いたときのローカルの `/api/ask/status` の 404 だけ）
 - 帯を書く時機: `<main>` が DOM に入った時点で帯があるかを MutationObserver で記録した（/・/houou/・/404.html・/rh_results.html・放送対局の個別・最強戦の卓）。前後とも全ページで「帯が1本、`<main>` より前、並び A,SCRIPT,NAV,MAIN」
 - (d) `git diff origin/cloudflare...HEAD --stat`: assets/nav.js（2 +-）・docs/logs/CHAT-1211-TOP-63.md・docs/notes/design.md・docs/notes/static-generation.md・docs/notes/video-wayhome.md・navbar.js・scripts/tests/test_navbar.py・test_new_site_column.py・test_top_page.py の9ファイルだけ
+- (e) 新しい文脈のサブエージェントのレビュー（1回。docs/notes/self-review.md の形。目的・決定・指示側の条件と観点を渡し、自分の結論は渡さなかった）。要修正は0件
+  - レビュー側の確かめ: 前の document.write の HTML から読んだ項目と `NAV_ITEMS` の一致・帯の class と子の並び・ほかのファイル（assets/nav.js・table.js・style.css など）が頼る所が残ること・全 3,794 件の読み込みが同期の素の script であること・分岐の連鎖が1字も変わっていないこと・9通りの書き換えでテストが落ちること・282件 OK
+
+| 指摘 | 扱い |
+|---|---|
+| mjNavItems・帯の DOM・時機・分岐・テスト・コード規約と範囲（観点1〜5） | 問題なし |
+| 空になる URL は `.html` を外した形（`/rh_results` など）の4件だけで、`html_handling: "none"` のため 404 のページ（mj-404）になり実際には出ない | 意図どおり（手順1の調べは実際の URL の形で0件） |
+| 提案: docs/notes/perf-baseline.md の62行・738行の「navbar.js が document.write で古いナビを書く」 | 見送り（日付つきの計測記録。②で扱う。#734 に移した） |
+| 提案: CLAUDE.md「構成」の「ページ末尾で navbar.js を読み込んで」は実物（`<body>` 直下）と食い違う（①より前から）。同じ節の `data-search="off"`〈#163〉の参照は navbar.js が属性を読まなくなったので②の対象 | 見送り（この指示で変えてよい範囲〈(d)〉の外。#734 に移した） |
+| 提案: `mjNavItemList()` は呼び出し元が1か所 | 意図どおり（テストから動かす形。レビュー側も「このままでよい」） |
+
+### マージ
+
+- check-assets（`check`）: 成果物を含む push の先頭 b0c7ae107c で `completed success`。Workers Builds（プレビュー）も success
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1211-top:cloudflare` の出力: `7ad3a27188..2de19b2157  work/1211-top -> cloudflare`
+- 本番のビルド: 2de19b2157 の check-run `Workers Builds: mj` は `completed success`
+- 本番の navbar.js（`curl -A mj-internal-check https://ryoei.pro/navbar.js`）: `var NAV_ITEMS` があり、`document.write(` の呼び出しは0件（コメントの経緯の記述だけ）。画面のブラウザでの見え方は本番では見ていない（ローカルの撮り比べで確かめた）
+- #734 に①の完了と②の受け持ち・`#searchBoxes` 向けのコードは②で扱う旨をコメントした（issuecomment-7603303958）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-TOP-63.md
+- 比較URL: https://github.com/retroeater/mj/compare/7ad3a27188...2de19b2157
+- 確認用URL: プレビューは見ていない（ローカルで撮り比べ、本番の navbar.js を curl で確かめた）。見た目の印は無い（見た目を変えない指示）。版の印: 本番の navbar.js に `var NAV_ITEMS` がある
+- マージ: 済（2de19b2157）
+- issue: #734（①の完了をコメント。②で一緒に見る記述〈CLAUDE.md「構成」の2か所・perf-baseline.md〉を移した）
+- 判断が必要なこと: なし（#734 に移した）
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7ad3a271）: https://github.com/retroeater/mj-logs/tree/main/guide/7ad3a271
+ガイド文書（この版を写した時点の最新、mj b8085a85）: https://github.com/retroeater/mj-logs/tree/main/guide/b8085a85
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ad3a271/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ad3a271/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ad3a271/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ad3a271/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ad3a271/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ad3a271/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ad3a271.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b8085a85.md
