@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-10 16:11 JST
+- 書き出した時刻: 2026-12-10 16:17 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 16:16 | push | work/1210-fcs | in_progress | #2482（48494172433） |  |
 | 2026-12-10 16:09 | push | work/1210-srv | success | #2481（48493216456） | 1分18秒 |
 | 2026-12-10 16:07 | push | work/1210-fcs | success | #2480（48492916847） | 1分22秒 |
 | 2026-12-10 13:07 | push | work/1210-cbl | success | #2479（48469520135） | 1分56秒 |
 | 2026-12-10 13:04 | push | work/1210-cbl | success | #2478（48469118443） | 1分36秒 |
-| 2026-12-10 12:58 | push | work/1210-cbl | success | #2477（48468458119） | 1分27秒 |
 
 ## check-build-failure.yml
 
@@ -235,11 +235,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 16:09 | workflow_dispatch | work/1210-srv | in_progress | #1297（48493214595） |  |
+| 2026-12-10 16:16 | workflow_dispatch | work/1210-fcs | in_progress | #1298（48494268464） |  |
+| 2026-12-10 16:09 | workflow_dispatch | work/1210-srv | success | #1297（48493214595） | 7分06秒 |
 | 2026-12-10 16:07 | workflow_dispatch | work/1210-fcs | failure | #1296（48492939768） | 0分21秒 |
 | 2026-12-09 18:20 | push | cloudflare | success | #1295（48269801646） | 3分40秒 |
 | 2026-12-09 18:17 | workflow_dispatch | work/1209-prp-feed | success | #1294（48269204239） | 1分15秒 |
-| 2026-12-09 17:34 | push | cloudflare | success | #1293（48262109819） | 0分48秒 |
 
 - #1296 failure: ジョブ「houou_import」 ステップ「取り込む」
 
