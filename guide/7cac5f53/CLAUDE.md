@@ -54,7 +54,6 @@
   `workers/<名前>/test/`は check-assets（`workers/`を変えた作業ブランチへの push）と毎朝の run-daily が回す（#713）
 
 ### 禁止事項（理由は参照先）
-- `gh-pages` ブランチに触らない（docs/handover.md「gh-pages ブランチは触らない」）
 - `CLOUDFLARE_API_TOKEN` をGitHub Secretに登録しない。到達できても `wrangler deploy` しない（二重デプロイ。docs/notes/cloudflare.md「本番反映（デプロイ）の仕組み」）
 - `_redirects` 先頭の `/  /index.html  200` を消さない（トップページが404になる。docs/notes/cloudflare.md「配信設定: html_handling・_redirects・canonical・_headers」）
 - `wrangler dev` は必ず `npx wrangler dev --port 8789 --ip 127.0.0.1 --persist-to /tmp/wrangler-state` で起動する（素だと無限リロード。docs/notes/cloudflare.md「ローカル確認（wrangler dev）」）

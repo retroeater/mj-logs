@@ -64,28 +64,80 @@ Chat-Ref: CHAT-1210-BKS-14
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致
+- work/1210-bks はリモートにあり、BKS-13 でマージ済み。ローカルは origin/cloudflare の祖先なので `git merge --ff-only origin/cloudflare` で進めた（635f0eaa50）
+- ガイドに規則を足す指示の「知見 → 選んだ層 → 理由」の表: 指示文の前提にある
+
+### 手順1: 同じ論点の issue・追記先・外した記述
+
+- issue の検索（REST の `search/issues`、`is:issue`、open とクローズ済み）: 「status.md 件数」「actions_status」「サマリ 件数」「同期 件数」「status.md 列」「止まる条件 dry-run」「止まる条件 変更前」「止まる条件 絶対値」
+  - (a) と同じ論点の issue は無い。近いのは #564（GitHub Actions の整理、open）の「⑤ ダッシュボードの生成（mj-logs の `actions/index.html`。`scripts/actions_status.py` と同じデータから）」だが、実行の成否の一覧で、ジョブの件数は書いていない（本文とコメントに「件数」の語が無い）。別の論点として起票し、本文の「関係」に #564 を書いた
+  - (b) と同じ論点の issue は無い
+- 追記先（docs/notes/chat-side-operations.md「止まる条件と検証の指定」、137行目からの4行）の全文を読んだ。案と矛盾する記述は無い。3つめの行が「数値の増減」「外の通信で動く数」を扱っているので、その行の拡張にした
+- docs/notes/handover-archive-2026.md の「〜から外した記述」の節（2026-09-28・10-06・10-09・10-10・10-12・10-16・10-20）に、外部のデータに依る件数の書き方を外した記録は無い。近いのは 729 行目の「通信の揺れで動く数」（CHAT-1013-ACF-12 の事例。今の3つめの行の前半の出どころ）で、足し戻しにはならない
+- 未マージの work/ ブランチで chat-side-operations.md を変えているもの: なし
+
+### 手順2: ガイド文
+
+容量（`check-assets.yml` の値: 警告域 25600・上限 27648。純増の検知は比較元より大きく、かつ FLOOR 23552 を超えたとき）:
+
+| | バイト | 警告域との差 | 上限との差 | FLOOR との差 |
+|---|---|---|---|---|
+| 直す前 | 23454 | 2146 | 4194 | 98 |
+| 直した後 | 23548 | 2052 | 4100 | 4（超えない） |
+
+- 案の文面のまま足すと 23614（純増の検知のしきい値を 62 超え、文書の冒頭の「足した分と同じ量を docs/notes/ へ移す」が効く）だったので、一句を詰めた。「シート・外部のデータ」を「外部のデータ」に、「同期の dry-run など」の例と「での同じ実行と同じか、で書く」を「との一致で書く」にした（同期の dry-run の例は handover-archive-2026.md の事例に書いた）
+- 行は増やしていない（既存の3つめの行の拡張）
+
+直す前（3つめの行）:
+
+> - **止まる条件で数値の増減を見るときは、別名の寄せなど正しい理由で動く場合を想定して書く。** 外の通信（HEAD・API）で動く数は、同じ実行をもう1回行い、それでも外れたら止まる、の形にする
+
+直した後:
+
+> - **止まる条件で数値の増減を見るときは、別名の寄せなど正しい理由で動く場合を想定して書く。** 外の通信（HEAD・API）で動く数は、同じ実行をもう1回行い、それでも外れたら止まる形に、外部のデータに依る件数は0件でなく変更前の `origin/cloudflare` との一致で書く
+
+- 事例は docs/notes/handover-archive-2026.md の末尾に「## 2026-12-10 の申送り〈BKS〉」の節（2行）として置いた
+- chat-side-operations.md に「最終更新」は無い。Chat-Ref は書いていない（.claude/rules/guide-docs.md）
+- コミット: 06d19c4754
+
+### 手順3: issue と決定
+
+- 起票: #742「同期のジョブの件数（追加・更新・削除・警告）を mj-logs の actions/status.md に出す」（ラベル「分野: 自動化」）。本文: 目的・経緯（CHAT-1210-BKS-12 のログの `## 報告` の状態と未確認の項目を引用）・対象の候補・出す先の案（A: 表の列、B: 節の下の1行）・件数だけを出すこと・担当の系列は決めない・関係（#564・#498）
+- 対象の候補はコードで確かめた: sync-books-calendar.yml（`sync_books_calendar.py`）・sync-birthday-calendar.yml（`sync_birthday_calendar.py`）・sync-dojo-calendar.yml（`sync_dojo_calendar.py`）・sync-yotei.yml（`sync_live_calendar.py`）
+- 決定: docs/decisions/operations.md（運用〈指示文の書き方〉の分野）に、この指示の決定と知見の表を書いた
+
+### マージ
+
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1210-bks:cloudflare`（635f0eaa50..6667d7a338）。差分は docs/notes/chat-side-operations.md・docs/notes/handover-archive-2026.md・docs/decisions/operations.md・docs/logs/ だけ
+- マージした時点の chat-side-operations.md は 23548 バイト
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了（chat-side-operations.md「止まる条件と検証の指定」の3つめの行を拡張し、事例を handover-archive-2026.md に置いた。同期の件数を status.md に出す件を #742 に起票した）
 - ブランチ: work/1210-bks
-- ログ: https://github.com/retroeater/mj/blob/work/1210-bks/docs/logs/CHAT-1210-BKS-14.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-bks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1210-BKS-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/635f0eaa50...work/1210-bks
 - 確認用URL: なし
-- マージ: 未
-- issue: なし
-- 判断が必要なこと: なし
+- マージ: 済（6667d7a338）
+- issue: #742「同期のジョブの件数（追加・更新・削除・警告）を mj-logs の actions/status.md に出す」（起票）
+- 判断が必要なこと:
+  1. 足した一句は、案の文面のままだと純増の検知のしきい値を 62 バイト超えるため詰めた。直す前は「外の通信（HEAD・API）で動く数は、同じ実行をもう1回行い、それでも外れたら止まる、の形にする」、直した後は「外の通信（HEAD・API）で動く数は、同じ実行をもう1回行い、それでも外れたら止まる形に、外部のデータに依る件数は0件でなく変更前の `origin/cloudflare` との一致で書く」。「シート」「同期の dry-run」の例は事例（archive）の側にしかない。例を行に戻すなら、同じ量を docs/notes/ へ移す整理が要る
+  2. 容量は 23454 → 23548 バイト（警告域 25600 まで 2052、上限 27648 まで 4100、純増の検知のしきい値 23552 まで 4）。次に足すと純増の検知が警告する
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 635f0eaa）: https://github.com/retroeater/mj-logs/tree/main/guide/635f0eaa
+ガイド文書（この版を写した時点の最新、mj 7cac5f53）: https://github.com/retroeater/mj-logs/tree/main/guide/7cac5f53
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/635f0eaa/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/635f0eaa/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/635f0eaa/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/635f0eaa/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/635f0eaa/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/635f0eaa/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md

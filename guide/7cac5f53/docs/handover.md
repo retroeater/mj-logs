@@ -8,9 +8,9 @@
 
 最終更新: 2026-12-09
 
-- **6章に `docs/notes/perf-baseline.md`（全体の直しの前の基準の計測、#737）の行を足した**
-- **6章の `docs/notes/cloud-sessions.md` の行を、GitHub の操作が `gh` の REST だけになったこと（#731）に合わせた**
-- **4章の「現行サイトに作り込みすぎない」を「現行サイトを育てて新サイトにする」に書き換え、「新サイト送り」の手続きを外した（3章・5章・6章も）**
+- **`gh-pages` ブランチを廃止した（2章の旧環境の行・4章の節を外した。ブランチの削除は平野さんの手作業）**
+- **6章の退役した `docs/new-site-design.md`・`docs/astro-migration-study.md` の行を外した（今も有効な決まりは `docs/notes/design.md` などへ移した）**
+- **4章「表の色とアクセシビリティ」を外した（コントラストの基準は `docs/notes/design.md`「コントラストの基準」）**
 
 ---
 
@@ -47,7 +47,7 @@ GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切�
 | リポジトリ | `retroeater/mj`。**private**（#211） |
 | 本番 | Cloudflare Workers（静的アセット配信）。`cloudflare` ブランチ |
 | ドメイン | `ryoei.pro` / `www.ryoei.pro`。DNS・レジストラともCloudflare |
-| 旧環境 | GitHub Pages。**無効化済み**（#84）。`gh-pages` ブランチは4章 |
+| 旧環境 | GitHub Pages。**無効化済み**（#84） |
 | ビルド | **なし**。静的ファイルをそのまま配信する |
 | プラン | **Cloudflare Pro**（2026年9月9日〜）。$25/月 |
 
@@ -105,7 +105,7 @@ skill は `.claude/skills/`、git の危険な操作を止める hook は `.clau
   `分野:`（SEO/AIO、パフォーマンス、自動化、セキュリティ、整理・保守、インフラ、UI/UX）、
   `対象:`（ページ名。pro、index、全ページ など）
 - 完了分も close して残す。エクスポートファイルは廃止（#210）
-- **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** 新しい issue を #296 の子にしない。#296 の本文と今の子は1件ずつ振り直す（4章）
+- **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** #296 は閉じた。全体の直しの親は #734
 - ユーザ登録（サーバ側のアカウント）が前提の機能は #394（保留）に blocked by で依存させる
 - 月次の手作業（Search Console・Cloudflare・Bing Webmaster Tools の画面の確認など。項目は #304 の本文が正）は
   #304 に集約し、実施ごとにコメントを残す
@@ -132,15 +132,6 @@ skill は `.claude/skills/`、git の危険な操作を止める hook は `.clau
 方針は CLAUDE.md「判断・作業の原則」。許可の正は `_headers` の CSP（外部の `script-src` は Cloudflare Web Analytics の `static.cloudflareinsights.com` だけで、送信先は自ドメインの `/cdn-cgi/rum`。`img-src` は `https:`。iframe は r/ の動画の埋め込みの `https://www.youtube-nocookie.com` だけ、#657）。
 残る外部依存は画像12ドメインと `image.p-c2-x.abema-tv.com`（最強戦の ABEMA のサムネイル・og:image、#502・#549）。詳細は `docs/notes/handover-archive-2026.md`「外部ドメイン依存の詳細」と
 `docs/notes/site-findings.md`（画像ドメインの実測）。
-
-### 表の色とアクセシビリティ
-
-`.mj-table` の文字は WCAG AAA（7:1）、並べ替えボタンのフォーカス枠は 1.4.11（3:1）。縞と見出しの背景は `#f2f2f2`（#345。AAA の上限は `#e4e4e4`、境界はリンク色 `#14459b`）。
-新サイトでも引き継ぐ。値と理由は `style.css` のコメント、経緯は `docs/notes/site-findings.md`「リンクの配色」。
-
-### gh-pages ブランチは触らない
-
-移行前の GitHub Pages の内容を、移行前の実装の記録として凍結したまま残す（更新しない）。GitHub Pages は無効化済みで配信されていない（#84）。
 
 ---
 
@@ -176,7 +167,6 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/instruction-template.md` | チャット側が指示文を書くときの雛形 |
 | `docs/new-page-checklist.md` | 新しいページを作る・公開する前（未公開で入れ、公開は別 issue、#243） |
 | `docs/decisions/` | 平野さんの決定の記録（分野ごと。書き方は `README.md`） |
-| `docs/new-site-design.md`・`docs/astro-migration-study.md` | 退役（別のスタックで作り直す前提の設計・調査）。経緯としてだけ読む。今も有効な決まりはほかの文書へ移す |
 | `docs/lighthouse-baseline.md` | パフォーマンスの改善前後の比較（ページ別スコアの基準値） |
 | `docs/gsc/` | Search Console の数値（#142） |
 | `docs/notes/cloudflare.md` | Cloudflare の設定・配信（`_headers`・`_redirects`・`wrangler dev`）・本番反映と確認範囲（チャット側の check-run の確かめ方を含む）・設定の照合（Chrome） |
