@@ -135,15 +135,49 @@ CHAT-1211-TOP-63（①）で navbar.js は古いナビを書かなくなった�
 - ヒーローの `isolation` のコメントなど、経緯を書いたコメント（規則ではない）
 - 範囲の外: `assets/ryoei/world.css` の `body:has(.ryoei) .navbar.mj-nav-new { --bs-navbar-toggler-icon-bg }`（帯から `navbar` を外したので当たらない死んだ規則。(d) の範囲の外なので残した）
 
+### 全ページの再生成と取り込み
+
+- regenerate-page.yml を `target_page=all` で作業ブランチに起動した（run 48670572503、success）。生成物のコミット 31a888e274 を取り込んだ（91f7cefec0）
+- 取り込みの後、全ページのテスト（test_page_body.py の `AllPagesTest`）を足した（12a1fe5d4e）
+- その後 origin/cloudflare が進んでいた（CHAT-1211-SRV-26・27 のマージ。ページが `style.css` から書き出す `style.min.css` を読む形になった）。取り込みは衝突なし（c600f34193）。`python3 scripts/build_style_min.py` で `style.min.css` を書き直してコミットした（870f797815。古い `style.min.css` のままだと `test_style_min.py` が落ちることを確かめた: `FAILED (failures=1)`）
+- 前に「未マージの work/ との重なり」に書いた work/1211-srv は、この取り込みでマージ済みの分を含めて入った（同じ行の衝突なし）
+
+### 手順3: 確かめ
+
+- (a) `python3 -m unittest discover -s scripts/tests`: 取り込みと `style.min.css` の書き直しの後に `Ran 3011 tests` `OK`
+- テストが対象を外すと落ちること: 下の11通りの書き換えで、どれも対象のテストが落ちた（書き換えは終わった後に元に戻した）。ページ側の2通りは再生成の後に回した（再生成の前は全ページのテストがそもそも落ちるので、page.py の変異も再生成の後に回し直した）
+
+| 書き換え | 回したテスト | 結果 |
+|---|---|---|
+| page.py の `CONTENT_TEMPLATE` に `data-search="off"` | test_page_body.py | 落ちた |
+| page.py の `PAGE_TEMPLATE` に `data-search="off"` | test_page_body.py | 落ちた |
+| style.css に `.navbar` の規則 | test_navbar.py | 落ちた |
+| style.css に `#searchBoxes` の規則 | test_navbar.py | 落ちた |
+| style.css に `var(--navbar-height)` | test_navbar.py | 落ちた |
+| style.css の `.mj-nav-band {` の規則を消す | test_navbar.py | 落ちた |
+| table.js の `nav.mj-nav-band` を `nav.navbar` | test_navbar.py | 落ちた |
+| navbar.js の帯の class に `navbar` | test_navbar.py | 落ちた |
+| assets/live.js の `nav.mj-nav-band` を `#searchBoxes` | test_navbar.py | 落ちた |
+| about/index.html の `<body>` に `data-search="off"` | test_page_body.py | 落ちた |
+| calendar/index.html に `<div id="searchBoxes">` | test_page_body.py | 落ちた |
+
+- 新しい全ページのテストは、再生成の前の木では 3,793 ページを挙げて落ちた（404.html は手で直した後だったので 3,794 から1引いた数）
+- (b) 撮り比べ: 前＝origin/cloudflare を `git archive` で書き出した木、後＝作業ツリーを、それぞれ `python3 -m http.server`（127.0.0.1）で配って撮った（外部への要求は止める、`reducedMotion: reduce`、deviceScaleFactor 1）。代表26ページ×明暗×390/1280 の画面と全体、390px の ≡ と AI 検索の欄、表のページ2枚のスクロール後で、1回あたり 320 枚・208 状態
+  - 1回目（取り込みの前。前は b8085a85cb）と2回目（取り込みの後。前は 122bf097b7、どちらも `style.min.css` を読む）の2度撮った。どちらも、計算済みスタイル（帯とその子の全プロパティ、`html` の `scroll-padding-top`・`--content-offset`・`--mj-nav-h`、`<body>` の `padding-top`・class・属性〈`data-search` を除く〉、帯の位置）・表のページのスクロール後の見出しの `top` と帯の位置が **208 状態すべて前後一致**。`window.mjNavItems` は 104 状態すべて一致。コンソールのエラーの違いなし。後の `<body>` に `data-search` が残る状態は0
+  - 画像: 前を2回撮った差（ノイズ）が無く、前後でだけ差の出た画像が、1回目に5枚（exam light 390 の画面・live dark 1280 の画面と全体・saikyo/2025 明暗 390 の画面）、2回目に4枚（live dark 1280 の画面と全体・saikyo/2025 dark 390 の画面・title light 390 の ≡）。どれもノイズの撮り直しで、前のコードでも同じ絵が出る（または後をもう一度撮ると前と同じ絵になる）ことを確かめた。例: live dark 1280 は、前のコードを5回撮った絵と1回目の後の絵が一致し、2回目の後の絵は1回目の前（前のコード）の絵と一致した（表示する内容の揺れで2通りの絵がある）。差の大きさは最大 0.46%（live 1280 の一覧の部分）で、同じページの明るい配色のノイズと同じ範囲
+- (c) 再生成の差分（03d0630096..31a888e274、3,801 ファイル）: 3,793 ファイルは、削った行から ` data-search="off"` を外すと足した行と一致（属性を外しただけ）。残る8ファイルは sitemap-*.xml の `lastmod` だけ（2026-12-10 → 2026-12-11。ほかの行の変化なし）。`lastmod` が変わった 3,633 件の URL は、どれもこの再生成で変わった HTML に当たる。毎朝の再生成（例: 9cfdcef37d）も変わったページの `lastmod` を sitemap-*.xml に書くので、同じ種類の変化。データの変化（スプレッドシート由来の行）は無かった
+- 再生成の後に残る `data-search`: 公開する HTML に0件。残りは生成スクリプトの `data-search-url`（別の属性）と style.css の経緯のコメント（「#searchBoxes方式(旧)を廃止し」）だけ
+- (d) `git diff --no-renames --name-only origin/cloudflare...HEAD`（取り込みの後、origin/cloudflare 122bf097b7）: 3,837 ファイル。範囲の列挙に名前の無いものは `style.min.css` だけで、`build_style_min.py` が `style.css` から作る生成物（「生成物」の範囲）と判断した（取り込みの前は sitemap-*.xml の8本の `lastmod` もあったが、cloudflare 側の再生成が同じ日付を書いていたので取り込みで差が消えた）。ワークフロー・Worker・`_headers`・`_redirects` は変えていない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b8085a85）: https://github.com/retroeater/mj-logs/tree/main/guide/b8085a85
+ガイド文書（この版を写した時点の最新、mj 5e6ca4f8）: https://github.com/retroeater/mj-logs/tree/main/guide/5e6ca4f8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b8085a85.md
