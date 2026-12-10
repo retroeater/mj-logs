@@ -454,7 +454,7 @@ if __name__ == "__main__":
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1210-FCS-02
 - ブランチ: work/1210-fcs
 - ログ: https://github.com/retroeater/mj/blob/work/1210-fcs/docs/logs/CHAT-1210-FCS-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-fcs
