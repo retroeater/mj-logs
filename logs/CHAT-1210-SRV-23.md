@@ -63,6 +63,24 @@ Chat-Ref: CHAT-1210-SRV-23
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。50307073fd は origin/cloudflare の祖先。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。work/1210-srv は origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare` で進めた
+- 着手中のコメントを #734 に書いた（issuecomment-7578722074）
+- 手順1（表 (b)(d) の確かめ直し）:
+  - (d): bootstrap.min.css を読むのは `scripts/lib/page.py` の HEAD_TEMPLATE（109行）と `404.html`（10行）だけ（ほかは生成物）。`_headers`・`.assetsignore`・`llms.txt`・`scripts/tests` に名指しなし。食い違いなし
+  - 食い違い: 指示文の「`rh_links.html` の Bootstrap のリンク〈外部の公式サイト〉」の `rh_links.html` は今のリポジトリに無い（`git ls-files` に無い）。`getbootstrap.com` を書くのは bootstrap.min.css の先頭のコメントだけだった
+  - (b): 描いた後の DOM（代表13ページ×明暗×2幅、`body *` と擬似要素）にある Bootstrap のクラスは `navbar`・`navbar-expand-lg`・`visually-hidden`・`visually-hidden-focusable` の4つだけ。静的にも、配信の HTML の class に Bootstrap のクラスはこの4つのほかに無い（`card`・`row`・`figure` などは JS の変数名・要素名で、クラスではない）。`.h1`〜`.h6`・`.small`・`.mark` のクラスも0件。表と食い違いなし
+  - 未マージの work/ ブランチ: `work/1204-prp-nenpyo` が `style.css` の 5506 行目付近（`.mj-pro-timeline` の規則）に追記している。この指示は `style.css` の先頭に足すので同じ箇所ではない（止まる条件の「同じファイルの別の箇所」）。ほかに page.py・404.html・`_headers`・`.assetsignore`・assets/vendor・CLAUDE.md・design.md と重なるものは無い
+- 手順2: 代表13ページ×明暗×390/1280 を、画面の高さ（900px）と全体（fullPage）の2通りで撮った。あわせて、各ページの全要素（4,000 個まで）と擬似要素の計算済みスタイル（`getComputedStyle` の全プロパティ）を書き出した（見えない所の違いも拾うため）。同じコードで2回（before・before2）撮り、差は全体の撮影の pro/ayumu.shikata.39（暗 1280、0.001%）と title/（明 390、0.002%）の画素だけ、計算済みスタイルの差は0。フォーカス: index・pro/・houou/（明 1280）で Tab を1回押し、フォーカスが「本文へスキップ」のリンクに来て帯の上に見えることを撮った。コンソールのエラーは外部への要求を止めた `net::ERR_FAILED` だけ
+- 手順3（b38b0c374e）: `style.css` の先頭に Bootstrap v5.3.8 から写した規則を足した（9,313 バイト・518 行）。中身:
+  - `:root` の変数 18 個（下の規則と `style.css`・ページの JS が `var()` で読む `--bs-*` を、`:root` の定義から芋づるでたどったもの。`--bs-link-color-rgb`・`--bs-body-*`・`--bs-emphasis-color-rgb` など）
+  - Reboot の全部（`*`・`body`・見出し・`a`・表・フォームの部品・`[hidden]` など）。代表のページに無い要素（`hr`・`code`・`dl` など）もほかのページにありうるので、要素の規則は絞らなかった。クラスの `.h1`〜`.h6`・`.small`・`.mark` は使っていないので外した
+  - `.visually-hidden`・`.visually-hidden-focusable` の3規則、`.navbar` の規則（変数と flex の並び）と `@media (min-width: 992px)` の `.navbar-expand-lg`
+  - 置き場所は `style.css` の先頭。前は bootstrap.min.css を style.css より先に読んでいたので、詳細度と順番の関係は変わらない。値は写したまま（書式だけ1行1宣言に広げた）
+  - 変数の名前は `--bs-*` のまま残した。`style.css` の古いナビの規則（受け持ちは TOP。指示で残すと決まっている）が `--bs-navbar-*`・`--bs-dropdown-*` を置き、`--bs-link-*` の上書きの仕組み（`style.css` 冒頭のリンクの節）も名前に頼るので、`--mj-*` に替えると受け持ちの外の規則に及ぶ
+  - 出どころとライセンスのコメント: 塊の頭に `/*!` で Bootstrap の版・著作権の行・MIT の行（bootstrap.min.css の先頭のコメントと同じ3行）、各まとまりの頭に「出どころ: Bootstrap v5.3.8(MIT) の …」の1行
+  - `scripts/lib/page.py`・`404.html` から bootstrap.min.css の `<link>` を消し、`assets/vendor/bootstrap/`（css だけが残っていた）を消した。page.py の SKIP_LINK のコメントの「index.html以外はbootstrap.min.cssを読む」を、style.css の先頭の規則を使う旨に直した
+  - docs（4abccabd4c）: CLAUDE.md「構成」の「Bootstrap 5.3.8 をローカル配信（assets/vendor）」を「Bootstrap は読まない（使う規則は style.css の先頭へ移した、#734）」に、docs/notes/design.md の本文色の行の「`style.css` に定義なし」を移した変数の場所に直した。CLAUDE.md は 21,541 バイト（上限 25,600）
+  - テスト 2989 件 OK。`scripts/check_asset_limits.py` は OK
+  - 全ページの再生成: 作業ブランチで regenerate-page.yml（target_page=all）を回した（run 48498611245）
 
 <!-- guide-links -->
 ---
