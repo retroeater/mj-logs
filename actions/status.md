@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-10 16:40 JST
+- 書き出した時刻: 2026-12-10 16:48 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 16:46 | push | work/1210-srv | in_progress | #2489（48498613282） |  |
 | 2026-12-10 16:37 | push | work/1210-fcs | success | #2488（48497296826） | 1分55秒 |
 | 2026-12-10 16:33 | push | work/1210-fcs | success | #2487（48496610317） | 1分30秒 |
 | 2026-12-10 16:32 | push | work/1210-srv | success | #2486（48496466263） | 1分35秒 |
 | 2026-12-10 16:28 | push | work/1210-cbl | success | #2485（48495917673） | 1分54秒 |
-| 2026-12-10 16:26 | push | work/1210-cbl | success | #2484（48495681138） | 2分01秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 16:47 | check_run | cloudflare | skipped | #3145（48498714611） | 0分01秒 |
 | 2026-12-10 16:38 | check_run | cloudflare | skipped | #3144（48497443349） | 0分01秒 |
 | 2026-12-10 16:33 | check_run | cloudflare | skipped | #3143（48496709656） | 0分06秒 |
 | 2026-12-10 16:33 | check_run | cloudflare | skipped | #3142（48496582235） | 0分01秒 |
 | 2026-12-10 16:32 | check_run | cloudflare | skipped | #3141（48496493716） | 0分09秒 |
-| 2026-12-10 16:32 | check_run | cloudflare | skipped | #3140（48496492864） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -235,11 +235,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 16:46 | workflow_dispatch | work/1210-srv | in_progress | #1300（48498611245） |  |
 | 2026-12-10 16:33 | workflow_dispatch | work/1210-fcs | success | #1299（48496652194） | 1分17秒 |
 | 2026-12-10 16:16 | workflow_dispatch | work/1210-fcs | success | #1298（48494268464） | 1分33秒 |
 | 2026-12-10 16:09 | workflow_dispatch | work/1210-srv | success | #1297（48493214595） | 7分06秒 |
 | 2026-12-10 16:07 | workflow_dispatch | work/1210-fcs | failure | #1296（48492939768） | 0分21秒 |
-| 2026-12-09 18:20 | push | cloudflare | success | #1295（48269801646） | 3分40秒 |
 
 - #1296 failure: ジョブ「houou_import」 ステップ「取り込む」
 
