@@ -59,6 +59,17 @@ CHAT-1210-SRV-24 の「判断が必要なこと」2件に平野さんが答え�
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。work/1210-srv はリモートにあり、SRV-23（b38b0c374e）・SRV-24（b6ef3f3815）の直しを含む。origin/cloudflare は HEAD の祖先で、取り込みは要らなかった
+- 着手中のコメントを #734 に書いた（issuecomment-7586716913）
+- 手順2:
+  - `style.css` の末尾に `@media print` の節を足した（40bb4a92ae・cdbcd25f69）。中身: `nav.navbar { display: none !important; }`（古いナビも帯も `nav.navbar`）と、表のページの上の余白 `body.mj-table-page, body.mj-table-page.mj-nav-only-page { padding-top: 0; }`（固定の帯のために空けている `padding-top: var(--content-offset, …)` を印刷では外す）。画面の規則は変えていない
+  - 最初は `display: none` だけにしたが、帯の `.navbar.mj-nav-band { display: flex }`（7335行目、詳細度 0,2,0）が `nav.navbar`（0,1,1）に勝ち、印刷に帯が残った（8ページとも帯が見えた）。印刷の中だけ `!important` にして直した（別のコミット）
+  - `scripts/generate_resource_dictionary.py` の `resource_dictionary.css` の `<link>` から `media="screen"` を消した（変えたのはその属性だけ）。辞書のページは作業ブランチで regenerate-page.yml（target_page=resource_dictionary）を回して再生成した（run 48550833025、成功。コミット 1a1127a567。差分は `resource_dictionary.html` の `<link>` の1行だけ）
+  - 名指しするテストの直しは無かった（`test_resource_dictionary.py` は `href="resource_dictionary.css"` を見るだけで、media を見ていない）。テスト OK
+  - CHAT-1210-SRV-24 のログの状態の末尾に「 / 続き: CHAT-1210-SRV-25」を足した
+- 手順3（画面）: 13ページ×明暗×2幅（画面・全体）とフォーカス3枚を撮り（a25）、SRV-24 の after（a24）と比べた。計算済みスタイル（カスタムプロパティを除く）は全要素で一致。画素の違いは live/ 明 390（1.491%・1.193%、SRV-22・23 で分かった同じ値・同じ範囲のノイズ）と pro/ayumu.shikata.39/ の全体の撮影（0.001%、x812〜815 の同じ所に同じコードでも出るノイズ）だけ。フォーカスは一致。コンソールは `net::ERR_FAILED` ×712 だけ
+- 手順3（印刷）: 8ページ（index・pro/・pro/ayumu.shikata.39/・title/houou/42.html・about/・rh_results.html・rh_results_detail.html・resource_dictionary.html）を、幅 794px・`emulateMedia({ media: 'print' })` で、全体の画像と PDF で撮った
+  - 8ページとも、帯（`nav.navbar`）0、`.visually-hidden`・`.visually-hidden-focusable` の見えている要素 0（221・3・3・10・7・4・304・3 個のうち）、辞書の案内文（`.mj-dic-after`、3つ）0。body の上の余白 0
+  - 画像の要点: どのページも1ページ目の上端から本文（トップは「ryoei.pro」の見出し、辞書は「辞書」の見出しと3つのボタン）が始まる。帯のぶんの空きは無い。rh_results_detail.html は PDF の2ページ目の上端が表の見出しの行（ブラウザが印刷で繰り返すもの）で、1ページ目の最後の行（2025-09-06）の次の行（2025-08-25）から続き、行は欠けていない（PDF の文字を取り出して並びを確かめた）
 
 <!-- guide-links -->
 ---
