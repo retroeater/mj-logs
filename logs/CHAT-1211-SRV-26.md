@@ -78,6 +78,10 @@ Chat-Ref: CHAT-1211-SRV-26
   - 古い記述3つ: `style.css` のコメント「transitionを付けない方針を踏襲」を「色だけを変える(動きは意味のあるものだけにする方針。docs/notes/design.md「1. トーンと方針」の「動き」)」に（a085ffdc15 に一緒に入れた）。帰り道の生成スクリプト2本のコメントの docs/new-site-design.md を docs/notes/video-wayhome.md の節（「video_wayhome の全面リデザイン」「#162 エピソード個別ページ38枚」）に、docs/notes/cloudflare.md の「現在の `cloudflare` / `gh-pages` の先頭には無い」を「現在の `cloudflare` の先頭には無い（…`gh-pages` ブランチは 2026-12-10 に削除した）」に（f924dc4e23）
   - 気づいたこと: `generate_video_wayhome.py` のヒーローの字を明色に固定する理由の詳細は、docs/new-site-design.md §12 から移されていない（docs/notes/video-wayhome.md の節も「詳細は new-site-design.md §12」と書いている。docs/notes/design.md「濃色固定の例外」も出典に §12 を挙げる）。コメントは実装の記録の節（video-wayhome.md）を指すようにした
   - 全ページの再生成: run 48664225662
+- 再生成: run 48664225662（成功。regenerate・wayhome_prev・houou_seat_issue は success、wayhome_notice は skipped）。コミット f00b5b1670。変わったのは 3,793 枚の `<link rel="stylesheet" href="…style.css">` を `…style.min.css` に替えた1行と、sitemap-*.xml 8本の lastmod（git から導く値）だけ。欠けたページなし。生成された HTML で `style.css` を読むものは0件
+- 手順4（画面）: 切り替えた後（a26）を b26 と比べた。カスタムプロパティを除く計算済みスタイルは 52 組の全要素で一致。カスタムプロパティは値の中の空白だけが違う（例 `rgba(0, 0, 0, .3)` → `rgba(0,0,0,.3)`、`max(0px, (100% - 400px) / 2)` → `max(0px,(100% - 400px) / 2)`。カスタムプロパティは書いた字のまま持つので、空白を詰めると文字列が変わる。使う側〈実際のプロパティ〉の値は全部一致し、JS で `getPropertyValue` を読む所は無い）。画素の違いは pro/ayumu.shikata.39/ の全体の撮影の 0.001%（x812〜815。前の指示から分かっている同じコードでも出るノイズ）だけ。フォーカスの3枚は一致。コンソールは前後とも `net::ERR_FAILED` ×708（外部への要求を止めたもの）だけ
+- 手順4（印刷）: 8ページ（r26）を q26 と比べ、8ページとも画素まで一致。帯・隠し文字・辞書の案内文 0
+- 大きさ（生 / gzip level 9 / brotli、Node の zlib）: `style.css` 227,234 / 61,469 / 48,997 → `style.min.css` 116,465 / 21,459 / 18,034（生で 48.7% 減、gzip で 65.1% 減、brotli で 63.2% 減）
 
 <!-- guide-links -->
 ---
