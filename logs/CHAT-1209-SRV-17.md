@@ -74,7 +74,7 @@ CHAT-1209-SRV-16 の「判断が必要なこと」の3件に平野さんが答�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1210-SRV-18
 - ブランチ: work/1209-srv
 - ログ: docs/logs/CHAT-1209-SRV-17.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-srv
@@ -133,12 +133,12 @@ CHAT-1209-SRV-16 の「判断が必要なこと」の3件に平野さんが答�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a0bb6056）: https://github.com/retroeater/mj-logs/tree/main/guide/a0bb6056
+ガイド文書（この版を写した時点の最新、mj a602995f）: https://github.com/retroeater/mj-logs/tree/main/guide/a602995f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0bb6056/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md

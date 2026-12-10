@@ -56,16 +56,28 @@ CHAT-1209-SRV-17 の「段に当てはまらない色」2件に平野さんが�
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。origin/work/1209-srv（4c421ebaad）はリモートにあり、ea12ca14ad・313d09902b を含む。同じ Chat-Ref のコミットなし。雛形の行の欠けなし（冒頭に「マージ」の1語の行があり、指示文の外の平野さんの言葉として扱った）
+- 1章: origin/cloudflare を merge で取り込んだ。衝突なし
+- 2章: 96b0cfb531 で design.md「コントラストの基準」の表の1行目（段と対象を「面の上の本文と灰色の字」に）と2行目（対象に「ページの地の上の灰色の字」と、ピル・ラベルの字の例に houou/ の個人成績のラベルを足し、実物の例に `#555555`〈ページの地 `#f2f2f7` の上 6.68:1〉と `#5a6170`〈白地 6.3:1〉を足した）を直し、site-review.md に SRV-18 の節を足した。前提の文面の「ラベル」は既に「ピル・ラベルの字」があり重なるので、ラベルは括弧の例として足した。SRV-17 のログの状態に「 / 続き: CHAT-1210-SRV-18」を足した（`## 指示` 欄は変えていない）
+- 自己レビュー（新しい文脈のサブエージェント、1回。渡したのは目的・決定・96b0cfb531 の差分。観点は決定の文面との一致・表のほかの行との矛盾）: 要修正なし
+
+  | 指摘 | 扱い |
+  |---|---|
+  | 提案1: 4.5:1 の段の「ラベル」は面の上の灰色の字にも当たりうるので「（面の上でも）」の一言があると迷わない | 見送り（#528 にコメント。直しは表の2行の範囲だが、決定の文面に無い句を足すため） |
+  | 提案2: race/ の `--mj-race-muted` も `#5a6170` でラベルではない。`#6a7180` もある | 見送り（#528 にコメント。範囲の外の色の確かめ） |
+  | 提案3: 表の前の文の出典が 2026-12-09 だけ | 見送り（#528 にコメント。表の2行の外） |
+
+  #528 のコメント: https://github.com/retroeater/mj/issues/528#issuecomment-7570485306
+- 3章: (a) `python3 -m unittest discover -s scripts/tests` 2953 件 OK (b) `git diff origin/cloudflare...HEAD --stat` は SRV-17 の報告の13ファイルと docs/logs/CHAT-1210-SRV-18.md の14ファイル (c) CLAUDE.md 21510・docs/handover.md 22120・docs/notes/chat-side-operations.md 23454 bytes（警告域 25600 未満。chat-side-operations.md は純増の検知のしきい値 23552 以下） (d) work/1209-srv・work/1205-top のほかの未マージの work/ ブランチで、変える9文書のどれかを変えているものは0件
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bb70698f）: https://github.com/retroeater/mj-logs/tree/main/guide/bb70698f
+ガイド文書（この版を写した時点の最新、mj a602995f）: https://github.com/retroeater/mj-logs/tree/main/guide/a602995f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md
