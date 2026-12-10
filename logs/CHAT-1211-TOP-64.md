@@ -68,6 +68,73 @@ CHAT-1211-TOP-63（①）で navbar.js は古いナビを書かなくなった�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の空行を除いた最後の行は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 同じ Chat-Ref のコミットは0件。TOP は最初の指示ではないので `XXX` の重複は見ない
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有る
+- issue: #734 は open。ほかの系列の着手中は解除済み（SRV-26 は「判断待ちで止めた」のコメントで解除）。着手中のコメントを書いた（issuecomment-7603580010）
+- 作業ブランチ: `work/1211-top-2` を origin/cloudflare（b8085a85cb）から作った
+
+### 手順1: 前提の確かめ
+
+- `id="searchBoxes"` を持つ HTML は0件。`data-search="off"` を持つ HTML は 3,794 件で、navbar.js を読む全 HTML と一致（前提のとおり）
+- `nav.navbar` を頼るコード・`#searchBoxes`・`data-search` に触れる生成スクリプトとコメント・style.css の古いナビ関係・帯の4つのクラス: 前提のとおり。ほかに `scripts/promo_video/saikyo/capture.mjs`（最強戦の宣伝動画の撮影の道具。公開しない）が `nav.navbar` を見ていたので一緒に直した（scripts/ の範囲）
+- `has_search_boxes=False` の呼び出しは 22 ファイル 26 か所（generate_*.py と lib/houou_race.py）
+- 未マージの work/ との重なり（同じ行は無い。止まらない）:
+  - work/1211-srv（SRV-26、判断待ち）: 全 HTML の `<head>` の style.css の `<link>` の行、page.py の HEAD_TEMPLATE の同じ行、style.css の `.mj-video-btn` のコメント、generate_video_wayhome.py・generate_wayhome_episodes.py の docstring。どれもこの指示で変えた行とは別
+  - work/1210-fcs: 新しいページ houou/forecast/index.html が `<body data-search="off">` を持つ。そのブランチのマージの後、再生成で外れる（page.py が出さなくなったため）。足した全ページのテストは、そのブランチを取り込んで再生成するまでそのブランチでは落ちうる
+  - work/1204-prp-nenpyo: pro/ の HTML と style.css。`<body>` の行・ナビの規則には触れていない
+  - そのほか（1103-ryo5・1115-rsc-autowrite・1209-rsc）は対象のファイルに無関係
+- 前の材料: ①と同じ代表26ページ・同じ撮り方（明暗×390/1280 の画面と全体、390px の ≡ と AI 検索の欄）を、origin/cloudflare を `git archive` で書き出した木から撮った。同じコードを2回（before・before2）。各状態で `window.mjNavItems`、帯とその子の計算済みスタイル（カスタムプロパティを除く）、`html` の `scroll-padding-top`・`--content-offset`・`--mj-nav-h`、`<body>` の `padding-top`・class・属性、帯の位置を JSON に書いた。表のページ（rh_results・rh_results_detail）は 1500px スクロールした後の見出しの `top` と帯の位置も撮った
+
+### 手順2: 直し
+
+- style.css: 古いナビ向けの規則を消した（表は下の「style.css の規則の表」）。帯が `.navbar` から受けていた性質のうち、帯の規則に無かった `position: relative` を `.mj-nav-band` へ移した（ほかの `display:flex` などは帯の規則が自分で持っていた）。表のページの上余白と `scroll-padding-top` の既定値は、帯の高さ（幅によらず 48px）の1本にまとめた（前は古いナビの 80/56px と `.mj-nav-only-page` の 48px の2段。今は全ページが `.mj-nav-only-page` と同じ帯なので、当たる値は 48px のまま）
+- navbar.js: 帯の class を `mj-nav-new mj-nav-band` にした（`navbar`・`navbar-expand-lg` を外した）
+- table.js: `updateOffsets()` は帯（`nav.mj-nav-band`）の高さを `--content-offset` に入れるだけにした。`--navbar-height` は使う規則が `#searchBoxes` だけだったので、`#searchBoxes` の分と一緒にやめた
+- video_wayhome.js・wayhome_episodes.js・assets/live.js・assets/saikyo.js: `watchHeight('nav.mj-nav-band', '--mj-nav-h')`。`#searchBoxes` に触れるコメントを直した
+- scripts/lib/page.py: `<body>` の `data-search` の付与（`_render_body_attrs`）と `has_search_boxes` の引数を消した。表のページは `<body class="mj-table-page">`、ほかは `<body>`。呼び出し元の `has_search_boxes=False` 26 か所を消した。generate_resource_efficiency.py・generate_video_wayhome.py・lib/wayhome.py の古い虫眼鏡に触れるコメントを消した・直した
+- 404.html（手書き）: `<body class="mj-404">`
+- テスト: test_page_body.py・test_log_pages.py・test_resource_dictionary.py を新しい `<body>` に、test_navbar.py の nav の class を新しい形に直した。test_navbar.py に `OldNavCleanupTest`（style.css のコメントを除いた中に `.navbar`・`nav-link`・`dropdown`・`#searchBoxes`・`--bs-navbar`・`data-bs-toggle`・`--navbar-height` が無く、`.mj-nav-band` の規則がある。帯を見る JS 5本に `nav.navbar`・`searchBoxes` が無く `nav.mj-nav-band` がある）を、test_page_body.py に全公開ページの `<body>` の `data-search` と `id="searchBoxes"` が0件であることを確かめるテストを足した
+- docs: CLAUDE.md「構成」の2か所（「ページ末尾で navbar.js を読み込んで」→「`<body>` 直下で navbar.js を読み込んで」、`data-search="off"`〈#163〉の参照を消す。規則は足さない・変えない）、static-generation.md「navbar.js と検索欄」と table.js の項、video-wayhome.md の `data-search` の規約（廃止と書いた）と `--navbar-height` の記述、design.md の古いナビの行（タップ領域・フォーカス枠・虫眼鏡・開いた固定ナビのメニューの高さ・ドロップダウンの配色）、perf-baseline.md の4か所の近くに「2026-12-11 に解消（CHAT-1211-TOP-63・64）」の1行
+- コミット: 527adc4321（成果物）、03d0630096（docs）
+
+### style.css の規則の表
+
+規則の数は 1,149 → 1,124（コメントを除いて `{` の前のセレクタを数えた。`@media` は数えない）。消した 30、名前を替えて書き直した 5。
+
+| 規則（前のセレクタ） | 消す理由 | 消す/残す |
+|---|---|---|
+| `.navbar`（SRV が Bootstrap から移した塊、`--bs-navbar-*` を含む） | 帯から `navbar` のクラスを外したので当たる要素が無い。帯が使っていた `position: relative` は `.mj-nav-band` へ移した | 消す |
+| `@media (min-width: 992px) .navbar-expand-lg` | 同上 | 消す |
+| `.navbar .nav-link, .navbar .dropdown-item`（44px） | 古いナビの項目にしか当たらない | 消す |
+| `.navbar .navbar-brand`・`.navbar .navbar-toggler` | 古いナビのロゴ・ハンバーガー | 消す |
+| `.navbar .nav-link:focus-visible, .navbar a.btn:focus-visible` | 古いナビの項目と虫眼鏡 | 消す |
+| `body.mj-table-page nav.navbar`（固定） | `body.mj-table-page nav.mj-nav-band` に書き直した | 名前を替える |
+| `body.mj-table-page nav.navbar .navbar-collapse.show` | 古いナビの開いたメニュー | 消す |
+| `.navbar:has(> a.btn[data-bs-toggle="collapse"])` の一式（6規則） | 古い虫眼鏡を持つナビの並べ方 | 消す |
+| `body.mj-table-page`（992px 未満 56px）・`body.mj-table-page.mj-nav-only-page`（48px） | 上余白の既定値を帯の 48px の1本にまとめた | 消す（`body.mj-table-page` の既定値を 48px にした） |
+| `html:has(.mj-table)`（992px 未満 56px）・`html:has(body.mj-table-page.mj-nav-only-page)` | `scroll-padding-top` の既定値を 48px の1本にまとめた | 消す（`html:has(.mj-table)` の既定値を 48px にした） |
+| `#searchBoxes` | 持つページが0件 | 消す |
+| `body:has(.mj-video-page) nav.navbar`（sticky） | `body:has(.mj-video-page) nav.mj-nav-band` に書き直した | 名前を替える |
+| `body:has(.mj-video-page) .navbar-dark .dropdown-menu` | 古いナビのドロップダウン | 消す |
+| `body:has(.mj-video-page) nav.navbar .navbar-collapse.show` | 古いナビの開いたメニュー | 消す |
+| `.navbar.mj-nav-new`（2。明暗の `--bs-navbar-*` とハンバーガーの絵） | `--bs-navbar-*` は古いナビの部品だけが読む。地と下の線は `.mj-nav-new` に残した | 書き直す（`.mj-nav-new` に地と線だけ） |
+| `.navbar.mj-nav-new .nav-link[aria-current]`・フォーカス・`.navbar-toggler:focus`・`.dropdown-menu` | 古いナビの部品 | 消す |
+| `.navbar.mj-nav-band` | `.mj-nav-band` に書き直した | 名前を替える |
+| 印刷の `nav.navbar` | 印刷の `nav.mj-nav-band` に書き直した | 名前を替える |
+| 印刷の `body.mj-table-page, body.mj-table-page.mj-nav-only-page` | `body.mj-table-page` の1つにした | 書き直す |
+
+迷って残した規則:
+
+- `.mj-table thead th { top: var(--content-offset, 90px) }` の既定値 90px（古いナビ＋検索欄の高さの名残り）。`--content-offset` は table.js が必ず入れるので既定値は使われないが、JS が動かないときの見た目にかかわり、表のページに当たる規則なので残した
+- style.css 先頭の `/*!` の著作権・MIT の行（Bootstrap 由来の土台の規則が残るため）
+- ヒーローの `isolation` のコメントなど、経緯を書いたコメント（規則ではない）
+- 範囲の外: `assets/ryoei/world.css` の `body:has(.ryoei) .navbar.mj-nav-new { --bs-navbar-toggler-icon-bg }`（帯から `navbar` を外したので当たらない死んだ規則。(d) の範囲の外なので残した）
+
 <!-- guide-links -->
 ---
 
