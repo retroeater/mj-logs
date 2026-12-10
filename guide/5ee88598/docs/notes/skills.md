@@ -81,7 +81,6 @@ Bash のコマンド文字列を `&&`・`||`・`;`・`|`・改行で区切り、
 | `stash` | git stash は使わない（CLAUDE.md 禁止事項） |
 | `branch -D`（`--delete --force` を含む） | git branch -D は使わない（branch-operations.md「ブランチを削除するとき」） |
 | `checkout .` | 作業ツリーをまとめて戻さない（branch-operations.md「未コミットの変更を戻すとき」） |
-| `gh-pages` への push（refspec が無ければ現在ブランチ） | gh-pages に触らない（handover.md） |
 | cloudflare への force push（`--force`・`-f`〈`-fu` 等のまとめ書きを含む〉・`--force-with-lease`・`--force-if-includes`・`+refspec`。refspec が無ければ現在ブランチ） | cloudflare へ force push しない（本番の履歴を書き換える） |
 | リモートのブランチを消す push（`--delete`・`-d`〈まとめ書きを含む〉・`:` で始まる refspec。どのブランチでも、2026-11-01） | リモートのブランチは消さない。マージ済みの work/* は cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」） |
 | `push --mirror`・`push --prune` | push --mirror・--prune は使わない（リモートのブランチを消しうる） |
