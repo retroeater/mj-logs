@@ -1,13 +1,12 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-10 10:44 JST（見た範囲: 2026-12-09 08:44 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-10 12:47 JST（見た範囲: 2026-12-09 10:47 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-09 09:58 research-candidates.yml failure（workflow_dispatch・work/1209-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48200712809
-- 2026-12-09 10:00 research-candidates.yml failure（workflow_dispatch・work/1209-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48201072495
+- 2026-12-10 12:45 check-assets.yml in_progress（push・work/1210-srv） https://github.com/retroeater/mj/actions/runs/48466781965
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -24,6 +23,7 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
+- CHAT-1210-SRV-21.md（着手 2026-12-10） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1210-SRV-21.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -72,7 +72,7 @@
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/713
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-10） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/572
-- 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-09） https://github.com/retroeater/mj/issues/568
+- #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-09） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-01） https://github.com/retroeater/mj/issues/545
 - #506 予約実行の起動（最終更新 2026-12-01） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-11-03） https://github.com/retroeater/mj/issues/481
