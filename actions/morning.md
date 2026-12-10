@@ -1,12 +1,13 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-10 22:13 JST（見た範囲: 2026-12-09 20:13 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-10 23:32 JST（見た範囲: 2026-12-09 21:32 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-10 16:07 regenerate-page.yml failure（workflow_dispatch・work/1210-fcs）ジョブ「houou_import」 https://github.com/retroeater/mj/actions/runs/48492939768
+- 2026-12-10 23:30 check-assets.yml in_progress（push・work/1210-fcs） https://github.com/retroeater/mj/actions/runs/48568677263
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -31,29 +32,6 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-09 11:20 JST https://x.com/cyber_forecast/status/2130487762344370637
-  > 【更新情報】
-  > 米国時間2026年12月8日、マイクロソフトの月例更新プログラム（2026年12月）が公開されました。Windows Updateから、忘れずにアップデートしてください。
-  > https://t.co/7xOcn4lURO
-  - リンク: https://www.microsoft.com/en-us/msrc/blog/2026/12/202612-security-update
-- 2026-12-09 11:20 JST https://x.com/cyber_forecast/status/2130487796238626874
-  > 【更新情報】
-  > 米国時間2026年12月8日、Firefoxの更新プログラムが公開されました。
-  > 本件更新（162.0）には、セキュリティ修正が含まれています。忘れずにアップデートしてください。
-  > https://t.co/aYSmKXmwq5
-  - リンク: https://www.firefox.com/en-US/firefox/162.0/releasenotes/
-- 2026-12-09 11:20 JST https://x.com/cyber_forecast/status/2130487830757666902
-  > 【更新情報】
-  > 米国時間2026年12月8日、デスクトップ向けChromeの更新情報が公開されました。
-  > 本件更新(Windows/Mac:159.0.8154.58/.59、Linux:159.0.8154.58)にはセキュリティ修正が含まれています。配信されましたら忘れずにアップデートしてください。
-  > https://t.co/gsBP3KJeVR
-  - リンク: https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01009249016.html
-- 2026-12-09 11:21 JST https://x.com/cyber_forecast/status/2130487863229948350
-  > 【更新情報】
-  > 米国時間2026年12月8日、Android向けChromeの更新プログラムが公開されました。
-  > 本件更新(159.0.8154.58)には、セキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/5huA6ro2c4
-  - リンク: https://chromereleases.googleblog.com/2026/12/chrome-for-android-update_01806572868.html
 - 2026-12-09 16:57 JST https://x.com/cyber_forecast/status/2130572564833730972
   > 【更新情報】
   > 米国時間2026年12月8日、Adobe Acrobat/Readerのセキュリティアップデートが公開されました。
