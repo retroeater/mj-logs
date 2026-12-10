@@ -144,6 +144,263 @@ Chat-Ref: CHAT-1210-FCS-01
 - 第43期前期 B1・第3節: 全16人が BDR-05 の例の表の Q2 と ±2 ポイント以内（最大の差は一井慎也の昇級 +1.2）。予測ボーダー +116.5（BDR-05 は 116.3）・▲97.6（▲98.0）。合計は 2.00人・3.00人
 - 360px・1280px で横のはみ出しなし。コンソールのエラーは Cloudflare Web Analytics の読み込みの失敗（このセッションのプロキシの拒否）だけ。1回の計算は C2 で約35ms
 
+### 女流桜花のバックテスト（ページは作らない）
+
+houou/forecast/ と同じ Q2 を、ouka/race の20ファイル（第1期〜第20期、全部通期の「<期>-0」）で1ファイル抜きにかけた。決めごと（Code が選んだ形）:
+- σ は抜いた回の残りのファイルの全選手の、打った最後の節（`end`）までの増分の母標準偏差（BDR-04 の σ の取り方）。38.85〜39.11 で、鳳凰戦の半期（39.50）とほぼ同じ
+- B・C1・C2・C3 は5節なので鳳凰戦の半期と同じ表（第1〜4節）。A は6〜8節で最後の節がプレーオフ（上位だけが打つ）なので別の表にした。A の結果の昇級は「決定戦」
+- 基準は全員に 枠の人数÷人数（BDR-04 と同じ）。枠が0（None）の側は確率を出さない。対数損失は確率を 0.001〜0.999 に丸める
+- 乱数は numpy の `default_rng(20261210)`、N = 10000。全体の実行は約7秒
+
+結果の読み（Code の見立て。平野さんの判断ではない）:
+- B〜C3 は、どの節・どちら側でも Q2 の Brier スコア・対数損失が基準より小さく、節が進むほど差が開く（第4節で昇級 0.152 → 0.067、降級 0.163 → 0.068）。鳳凰戦の半期の BDR-05 の Q2（第4節 0.073・0.065）と同じくらい
+- A もすべての節で基準より良いが、最後のプレーオフをふつうの節として動かしているので、来期にページを作るときは A の最後の節の扱いを決める必要がある
+- 確率の合計は全件で枠の人数に一致（最大のずれ 3.6×10⁻¹⁵）
+- 件数が少ない（B〜C3 で選手×表 1172・676）ので、較正の区分の実際の割合はぶれが大きい
+
+ファイル: 20（1-0, 2-0, 3-0, 4-0, 5-0, 6-0, 7-0, 8-0, 9-0, 10-0, 11-0, 12-0, 13-0, 14-0, 15-0, 16-0, 17-0, 18-0, 19-0, 20-0）  N = 10000  乱数の種 = 20261210
+σ（1ファイル抜きの各回）: 38.85〜39.11  確率の合計と枠の人数のずれの最大: 3.6e-15
+
+#### (a) 基準と Q2 の当たり具合（B・C1・C2・C3。半期と同じ5節のリーグ）
+
+| 側 | モデル | 第k節の終了時点 | 件数 | Brier スコア | 対数損失 |
+|---|---|---|---|---|---|
+| 昇級 | 基準 | 1 | 1172 | 0.1522 | 0.4812 |
+| 昇級 | 基準 | 2 | 1172 | 0.1522 | 0.4812 |
+| 昇級 | 基準 | 3 | 1172 | 0.1522 | 0.4812 |
+| 昇級 | 基準 | 4 | 1172 | 0.1522 | 0.4812 |
+| 昇級 | Q2 | 1 | 1172 | 0.1317 | 0.4209 |
+| 昇級 | Q2 | 2 | 1172 | 0.1110 | 0.3569 |
+| 昇級 | Q2 | 3 | 1172 | 0.0899 | 0.2921 |
+| 昇級 | Q2 | 4 | 1172 | 0.0667 | 0.2229 |
+| 降級 | 基準 | 1 | 676 | 0.1626 | 0.5044 |
+| 降級 | 基準 | 2 | 676 | 0.1626 | 0.5044 |
+| 降級 | 基準 | 3 | 676 | 0.1626 | 0.5044 |
+| 降級 | 基準 | 4 | 676 | 0.1626 | 0.5044 |
+| 降級 | Q2 | 1 | 676 | 0.1424 | 0.4435 |
+| 降級 | Q2 | 2 | 676 | 0.1242 | 0.3851 |
+| 降級 | Q2 | 3 | 676 | 0.0988 | 0.3090 |
+| 降級 | Q2 | 4 | 676 | 0.0680 | 0.2210 |
+
+#### (a') A リーグ（6〜8節。最後の節はプレーオフ。昇級は決定戦）
+
+| 側 | モデル | 第k節の終了時点 | 件数 | Brier スコア | 対数損失 |
+|---|---|---|---|---|---|
+| 昇級 | 基準 | 1 | 389 | 0.1295 | 0.4260 |
+| 昇級 | 基準 | 2 | 389 | 0.1295 | 0.4260 |
+| 昇級 | 基準 | 3 | 389 | 0.1295 | 0.4260 |
+| 昇級 | 基準 | 4 | 389 | 0.1295 | 0.4260 |
+| 昇級 | 基準 | 5 | 389 | 0.1295 | 0.4260 |
+| 昇級 | 基準 | 6 | 215 | 0.1391 | 0.4507 |
+| 昇級 | 基準 | 7 | 97 | 0.1511 | 0.4797 |
+| 昇級 | Q2 | 1 | 389 | 0.1197 | 0.3935 |
+| 昇級 | Q2 | 2 | 389 | 0.1070 | 0.3547 |
+| 昇級 | Q2 | 3 | 389 | 0.0956 | 0.3101 |
+| 昇級 | Q2 | 4 | 389 | 0.0878 | 0.2773 |
+| 昇級 | Q2 | 5 | 389 | 0.0619 | 0.1987 |
+| 昇級 | Q2 | 6 | 215 | 0.0777 | 0.2399 |
+| 昇級 | Q2 | 7 | 97 | 0.0620 | 0.1912 |
+| 降級 | 基準 | 1 | 371 | 0.1808 | 0.5454 |
+| 降級 | 基準 | 2 | 371 | 0.1808 | 0.5454 |
+| 降級 | 基準 | 3 | 371 | 0.1808 | 0.5454 |
+| 降級 | 基準 | 4 | 371 | 0.1808 | 0.5454 |
+| 降級 | 基準 | 5 | 371 | 0.1808 | 0.5454 |
+| 降級 | 基準 | 6 | 197 | 0.1857 | 0.5602 |
+| 降級 | 基準 | 7 | 97 | 0.1767 | 0.5397 |
+| 降級 | Q2 | 1 | 371 | 0.1602 | 0.4843 |
+| 降級 | Q2 | 2 | 371 | 0.1445 | 0.4419 |
+| 降級 | Q2 | 3 | 371 | 0.1210 | 0.3737 |
+| 降級 | Q2 | 4 | 371 | 0.1008 | 0.3105 |
+| 降級 | Q2 | 5 | 371 | 0.0718 | 0.2295 |
+| 降級 | Q2 | 6 | 197 | 0.0694 | 0.2176 |
+| 降級 | Q2 | 7 | 97 | 0.0437 | 0.1428 |
+
+#### (b) Q2 の較正（B・C1・C2・C3、第1節と第4節。区分は確率×10 の整数部、1.0 は 90〜100%）
+
+##### 第1節 昇級
+
+| 区分 | 件数 | 確率の平均 | 実際の割合 |
+|---|---|---|---|
+| 0〜10% | 435 | 0.055 | 0.064 |
+| 10〜20% | 361 | 0.143 | 0.169 |
+| 20〜30% | 202 | 0.243 | 0.238 |
+| 30〜40% | 96 | 0.342 | 0.375 |
+| 40〜50% | 44 | 0.441 | 0.523 |
+| 50〜60% | 22 | 0.536 | 0.727 |
+| 60〜70% | 8 | 0.643 | 0.875 |
+| 70〜80% | 4 | 0.729 | 0.750 |
+| 80〜90% | 0 |  |  |
+| 90〜100% | 0 |  |  |
+
+##### 第1節 降級
+
+| 区分 | 件数 | 確率の平均 | 実際の割合 |
+|---|---|---|---|
+| 0〜10% | 151 | 0.057 | 0.046 |
+| 10〜20% | 219 | 0.146 | 0.146 |
+| 20〜30% | 155 | 0.247 | 0.206 |
+| 30〜40% | 86 | 0.345 | 0.372 |
+| 40〜50% | 40 | 0.445 | 0.600 |
+| 50〜60% | 19 | 0.547 | 0.579 |
+| 60〜70% | 3 | 0.653 | 0.333 |
+| 70〜80% | 2 | 0.745 | 0.500 |
+| 80〜90% | 1 | 0.817 | 1.000 |
+| 90〜100% | 0 |  |  |
+
+##### 第4節 昇級
+
+| 区分 | 件数 | 確率の平均 | 実際の割合 |
+|---|---|---|---|
+| 0〜10% | 803 | 0.012 | 0.024 |
+| 10〜20% | 81 | 0.146 | 0.198 |
+| 20〜30% | 39 | 0.253 | 0.205 |
+| 30〜40% | 41 | 0.339 | 0.512 |
+| 40〜50% | 41 | 0.450 | 0.488 |
+| 50〜60% | 29 | 0.538 | 0.448 |
+| 60〜70% | 26 | 0.651 | 0.731 |
+| 70〜80% | 19 | 0.753 | 0.842 |
+| 80〜90% | 32 | 0.854 | 0.969 |
+| 90〜100% | 61 | 0.965 | 0.967 |
+
+##### 第4節 降級
+
+| 区分 | 件数 | 確率の平均 | 実際の割合 |
+|---|---|---|---|
+| 0〜10% | 415 | 0.016 | 0.017 |
+| 10〜20% | 50 | 0.147 | 0.100 |
+| 20〜30% | 42 | 0.242 | 0.238 |
+| 30〜40% | 26 | 0.348 | 0.346 |
+| 40〜50% | 20 | 0.460 | 0.450 |
+| 50〜60% | 20 | 0.553 | 0.650 |
+| 60〜70% | 16 | 0.651 | 0.625 |
+| 70〜80% | 19 | 0.754 | 0.895 |
+| 80〜90% | 27 | 0.856 | 0.815 |
+| 90〜100% | 41 | 0.967 | 0.951 |
+
+スクリプトの全文（リポジトリには入れていない。実行: `python3 -I fcs01_ouka.py ouka/race`、作業ブランチの ouka/race。標準ライブラリと numpy）:
+
+```python
+"""女流桜花の順位変動のデータで、昇降級予測の Q2 を1ファイル抜きで当てる(CHAT-1210-FCS-01、リポジトリには入れない)。
+使い方: python3 -I fcs01_ouka.py <ouka/race のディレクトリ>  → 標準出力に Markdown
+Q2 は houou/forecast/ と同じ: 第k節の時点の全選手の累計に、残りの節の点を σ√残り の正規分布で足し、上から枠の人数を昇級(A は決定戦)、
+下から枠の人数を降級(同点は乱数)。σ は抜いた回の残りのファイルの全選手の、打った最後の節までの増分の母標準偏差。N=10000、種 20261210(numpy)。
+基準は全員に 枠の人数÷人数。枠が0(None)の側は確率を出さない。結果は result が「昇級」「決定戦」なら昇級、「降級」なら降級"""
+import glob
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+N = 10000
+SEED = 20261210
+UP_RESULTS = ("昇級", "決定戦")
+EPS = 0.001
+
+
+def load(directory):
+    files = {}
+    for path in sorted(glob.glob(os.path.join(directory, "*.json")), key=lambda p: int(os.path.basename(p).split("-")[0])):
+        files[os.path.basename(path)[:-5]] = json.load(open(path, encoding="utf-8"))
+    return files
+
+
+def sigma_of(files, skip):
+    inc = []
+    for name, units in files.items():
+        if name == skip:
+            continue
+        for u in units:
+            for p in u["players"]:
+                inc += [p["cum"][r] - p["cum"][r - 1] for r in range(1, p["end"] + 1)]
+    return float(np.std(inc))
+
+
+def q2(values, remaining, up, down, sigma, rng):
+    n = len(values)
+    v = np.asarray(values, dtype=float)
+    finals = v + rng.normal(0.0, sigma * math.sqrt(remaining), size=(N, n))
+    ties = rng.random(size=(N, n))
+    order = np.lexsort((ties, -finals), axis=1)
+    pu = np.zeros(n)
+    pd = np.zeros(n)
+    if up:
+        np.add.at(pu, order[:, :up].ravel(), 1)
+    if down:
+        np.add.at(pd, order[:, n - down:].ravel(), 1)
+    return pu / N, pd / N
+
+
+def brier(rows):
+    return sum((p - y) ** 2 for p, y in rows) / len(rows)
+
+
+def logloss(rows):
+    return -sum(y * math.log(min(max(p, EPS), 1 - EPS)) + (1 - y) * math.log(1 - min(max(p, EPS), 1 - EPS)) for p, y in rows) / len(rows)
+
+
+def main():
+    files = load(sys.argv[1])
+    rng = np.random.default_rng(SEED)
+    rec = {}  # (側, モデル, k, A か) → [(確率, 結果)]
+    sigmas = []
+    total_dev = 0.0
+    for name, units in files.items():
+        sigma = sigma_of(files, name)
+        sigmas.append(sigma)
+        for u in units:
+            n = len(u["players"])
+            up = u["up"]["count"] if u["up"] else 0
+            down = u["down"]["count"] if u["down"] else 0
+            ys_up = [1 if p["result"] in UP_RESULTS else 0 for p in u["players"]]
+            ys_down = [1 if p["result"] == "降級" else 0 for p in u["players"]]
+            for k in range(1, u["rounds"]):
+                values = [p["cum"][k] for p in u["players"]]
+                pu, pd = q2(values, u["rounds"] - k, up, down, sigma, rng)
+                total_dev = max(total_dev, abs(pu.sum() - up), abs(pd.sum() - down))
+                is_a = u["league"] == "A"
+                for side, cnt, probs, ys in (("昇級", up, pu, ys_up), ("降級", down, pd, ys_down)):
+                    if not cnt:
+                        continue
+                    for model, ps in (("基準", [cnt / n] * n), ("Q2", list(probs))):
+                        rec.setdefault((side, model, k, is_a), []).extend(zip(ps, ys))
+    print(f"ファイル: {len(files)}（{', '.join(files)}）  N = {N}  乱数の種 = {SEED}")
+    print(f"σ（1ファイル抜きの各回）: {min(sigmas):.2f}〜{max(sigmas):.2f}  確率の合計と枠の人数のずれの最大: {total_dev:.1e}\n")
+    print("#### (a) 基準と Q2 の当たり具合（B・C1・C2・C3。半期と同じ5節のリーグ）\n")
+    print("| 側 | モデル | 第k節の終了時点 | 件数 | Brier スコア | 対数損失 |\n|---|---|---|---|---|---|")
+    for side in ("昇級", "降級"):
+        for model in ("基準", "Q2"):
+            for k in range(1, 5):
+                rows = rec.get((side, model, k, False), [])
+                if rows:
+                    print(f"| {side} | {model} | {k} | {len(rows)} | {brier(rows):.4f} | {logloss(rows):.4f} |")
+    print("\n#### (a') A リーグ（6〜8節。最後の節はプレーオフ。昇級は決定戦）\n")
+    print("| 側 | モデル | 第k節の終了時点 | 件数 | Brier スコア | 対数損失 |\n|---|---|---|---|---|---|")
+    for side in ("昇級", "降級"):
+        for model in ("基準", "Q2"):
+            for k in range(1, 8):
+                rows = rec.get((side, model, k, True), [])
+                if rows:
+                    print(f"| {side} | {model} | {k} | {len(rows)} | {brier(rows):.4f} | {logloss(rows):.4f} |")
+    print("\n#### (b) Q2 の較正（B・C1・C2・C3、第1節と第4節。区分は確率×10 の整数部、1.0 は 90〜100%）\n")
+    for k in (1, 4):
+        for side in ("昇級", "降級"):
+            rows = rec.get((side, "Q2", k, False), [])
+            print(f"##### 第{k}節 {side}\n\n| 区分 | 件数 | 確率の平均 | 実際の割合 |\n|---|---|---|---|")
+            for b in range(10):
+                cell = [(p, y) for p, y in rows if min(int(p * 10), 9) == b]
+                if cell:
+                    print(f"| {b * 10}〜{b * 10 + 10}% | {len(cell)} | {sum(p for p, _ in cell) / len(cell):.3f} | {sum(y for _, y in cell) / len(cell):.3f} |")
+                else:
+                    print(f"| {b * 10}〜{b * 10 + 10}% | 0 |  |  |")
+            print()
+
+
+if __name__ == "__main__":
+    main()
+```
+
 ## 報告
 
 - 状態: 対応中
@@ -160,12 +417,12 @@ Chat-Ref: CHAT-1210-FCS-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5ee88598）: https://github.com/retroeater/mj-logs/tree/main/guide/5ee88598
+ガイド文書（この版を写した時点の最新、mj 50307073）: https://github.com/retroeater/mj-logs/tree/main/guide/50307073
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2abef613.md

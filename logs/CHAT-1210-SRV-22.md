@@ -69,16 +69,28 @@ Chat-Ref: CHAT-1210-SRV-22
 - 手順2: 代表13ページ（index・pro/・pro/ayumu.shikata.39/・title/・live/・houou/・saikyo/・log/・calendar/・wayhome/・about/・404・rh_results）を 明暗×390/1280 で撮った（ローカルの http.server、外部への要求は止める、動きを減らす設定）。ノイズの基準に同じ条件で2回撮った（before・before2）。コンソールのエラーは外部への要求を止めた `Failed to load resource: net::ERR_FAILED` だけ
 - 手順3: page.py と 404.html から読み込みの行（と、それだけを指していた `<!-- JavaScripts -->` のコメント）を消し、table.js の `.bs.collapse` のリスナーとコメントを消し、assets/vendor/bootstrap/js/bootstrap.bundle.min.js を消した（f3963feb7b）。テスト 2953 件 OK。全ページの再生成は作業ブランチで regenerate-page.yml（target_page=all）を回した
 - docs: bootstrap.bundle を名指すのは docs/notes/perf-baseline.md（2026-12-09 の計測の記録。測った時点の値として残す）だけ。CLAUDE.md「構成」の「Bootstrap 5.3.8 をローカル配信」は CSS が残るので変えない
+- 再生成: run 48493214595（成功、ジョブ regenerate・wayhome_prev・houou_seat_issue は success、wayhome_notice は skipped）。コミット 682a055684。変わったのは 3,793 枚の HTML の読み込みの行（と `<!-- JavaScripts -->` の行）の削除と、sitemap-*.xml 8本の lastmod（git から導く値。2026-12-10 へ）だけ。シート側の変更の反映・欠けたページは無い（HTML の差分に上の2行のほかの行が無い）
+- 手順4: 後を撮った（after）。52組（13ページ×明暗×390/1280）のうち48組は before と画素まで一致。違いが出たのは live/ の4組だけで、違う場所（一覧の範囲、1280 は x456〜824・y207〜834、390 は x16〜374・同じ y）と量（0.46%・1.491%）は before と before2（同じコードで2回撮ったもの）の間の違いと同じ。コンソールのエラーは before・before2・after とも `Failed to load resource: net::ERR_FAILED` ×712（外部への要求を止めたもの）だけで、新しいエラーは無い
+- 手順4のレビュー（新しい文脈のサブエージェント1回。観点: 消し漏れ・動きの変化・受け持ちの外の変更）: 要修正なし
+
+| 指摘 | 扱い |
+|---|---|
+| 消し漏れ: 配信対象に bundle・`bootstrap/js` の参照なし（当たりは perf-baseline.md の計測の記録だけ）。HEAD の HTML で bundle を読むもの 0 枚、bootstrap.min.css は 3,794 枚のまま | 問題なし |
+| `data-bs-*` の動きに頼る見える UI: 配信の HTML に `data-bs-` 0 件。navbar.js の分岐を全配信ページに当て、古いナビが残るページ 0 件 | 問題なし |
+| 再生成の出力: HTML は読み込みの行とコメントの削除だけ（追加 0 行）。sitemap は lastmod だけ | 問題なし |
+| 受け持ちの外: navbar.js・assets/nav.js・workers/・style.css・generate_*.py・_headers・.assetsignore・scripts/tests の差分なし | 問題なし |
+| 提案: docs/lighthouse-baseline.md（2026-09-11 の計測の記録）・docs/new-site-design.md（設計の記録）に Bootstrap の collapse・dropdown が動く前提の文が残る | 見送り（当時の記録で、配信・動きに影響しない。範囲〈bootstrap.bundle を名指しする docs〉の外） |
+| 提案: ログに `## 報告` がまだ無い | 完了時に足す（作業の途中だったため） |
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5ee88598）: https://github.com/retroeater/mj-logs/tree/main/guide/5ee88598
+ガイド文書（この版を写した時点の最新、mj 50307073）: https://github.com/retroeater/mj-logs/tree/main/guide/50307073
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2abef613.md
