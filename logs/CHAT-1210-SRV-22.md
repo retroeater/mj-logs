@@ -81,6 +81,35 @@ Chat-Ref: CHAT-1210-SRV-22
 | 受け持ちの外: navbar.js・assets/nav.js・workers/・style.css・generate_*.py・_headers・.assetsignore・scripts/tests の差分なし | 問題なし |
 | 提案: docs/lighthouse-baseline.md（2026-09-11 の計測の記録）・docs/new-site-design.md（設計の記録）に Bootstrap の collapse・dropdown が動く前提の文が残る | 見送り（当時の記録で、配信・動きに影響しない。範囲〈bootstrap.bundle を名指しする docs〉の外） |
 | 提案: ログに `## 報告` がまだ無い | 完了時に足す（作業の途中だったため） |
+- 手順5: (a) テスト 2953 件 OK (b) 見た目の違いはノイズだけ（上の表） (c) 新しいコンソールのエラーなし (d) `git grep -n "bootstrap.bundle"` の当たりは docs/logs・docs/decisions と docs/notes/perf-baseline.md（2026-12-09 の計測の記録）だけ (e) 差分は (1)〜(4)・生成物・docs/logs だけ（生成物でないファイルは page.py・404.html・table.js・bundle の削除・site-review.md・このログ）
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1210-srv:cloudflare`（2abef6139a..50307073fd）。check-runs は Workers Builds の mj・mj-ask・mj-pros-redirect・mj-scheduler が success、sync が success、「サイトマップの lastmod の同期」が success。cloudflare での regenerate-page.yml は走っていない（再生成は作業ブランチで済ませ、マージに含めた）
+- 本番（mj-internal の UA で1回ずつ）: `/`・`/pro/`・存在しない URL（404 のページ）の HTML に `bootstrap.bundle` は 0 件。`/assets/vendor/bootstrap/js/bootstrap.bundle.min.js` は 404。古い HTML をキャッシュしたブラウザがこのファイルを求めても 404 になるだけで、使っていないので動きは変わらない
+- 抜け: CLAUDE.md「issueの着手ルール」の #734 への着手中のコメントを書き忘れた。完了のコメントにその旨を書いた（#734 の issuecomment-7578516922）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1210-srv
+- ログ: docs/logs/CHAT-1210-SRV-22.md
+- 比較URL: https://github.com/retroeater/mj/compare/2abef6139a...50307073fd
+- 確認用URL: プレビューは見ていない（本番で確かめた: `/`・`/pro/`・404 のページに読み込みが無く、bundle のファイルは 404）。見た目の印は無い（見た目を変えない作業）
+- マージ: 済み（50307073fd。Workers Builds の mj は success）
+- issue: #734 に完了のコメント（段3①。着手中のコメントの書き忘れも書いた）。#734 は段3②以降が残るので開いたまま
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+前後のスクリーンショット（代表13ページ×明暗×390/1280、計52組。値は違う画素の割合）:
+
+| ページ | before と before2（ノイズ） | before と after |
+|---|---|---|
+| live/ 明 1280 | 0.46% | 0 |
+| live/ 暗 1280 | 0 | 0.46% |
+| live/ 明 390 | 1.491% | 1.491% |
+| live/ 暗 390 | 1.491% | 1.491% |
+| ほかの12ページ（index・pro/・pro/ayumu.shikata.39/・title/・houou/・saikyo/・log/・calendar/・wayhome/・about/・404・rh_results）×4 | 0 | 0 |
+
+live/ の違いはどれも同じ範囲（一覧の部分）で、同じコードで2回撮ったときにも出る。コンソールのエラーは前後とも外部への要求を止めた `net::ERR_FAILED` ×712 だけ。
 
 <!-- guide-links -->
 ---
