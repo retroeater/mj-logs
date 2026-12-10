@@ -93,6 +93,151 @@ CHAT-1210-CBL-01（ブログの決定の記録だけの指示）は送る前に�
 - 起票: #743「Claude 公式の X（@claudeai・@claudedevs）の投稿を毎朝取り、朝の報告に出す」（ラベル 分野: 自動化・状況: 対応中）。着手中のコメントを付けた
 - 決定6項目を docs/decisions/automation.md の末尾に `## 2026-12-10（CHAT-1210-CBL-02、#743）` で足した（実装が未マージであることを5項目めに書いた）
 
+
+### 手順2: 実装（2c1e398037・94040f3bbe）
+
+形はチャット側の案のまま（`fetch-cyber-forecast.yml`・`scripts/fetch_cyber_forecast.py` を広げ、`run-daily.yml` は変えない。ジョブ `xcyber` がそのまま呼ぶ）。
+
+- `scripts/fetch_cyber_forecast.py`:
+  - @cyber_forecast の取得（式・期間・上限・印・結果の行）はそのまま先に行い、結果の行を出した後に Claude 公式を取る（`fetch_claude`）。`fetch`・`page_size` は既定値が今までの定数の引数（アカウント・件数・費用）を足しただけ
+  - `CLAUDE_HANDLES = ("claudeai", "claudedevs")`。アカウントごとに `from:<アカウント>` で全期間検索（片方の失敗で他方を落とさないため、1つの式 `from:a OR from:b` にしない）。期間は同じ直近48時間、expansions なし
+  - 印は `CLAUDE_X_POST`（7節と同じ項目＋`handle`）と、アカウントごとの結果の行 `CLAUDE_X_RESULT`（`handle`・status・count・cost・fetched_at・start_time）。dry-run・トークン無しでもアカウントごとに結果の行を出す
+  - 上限（仮置き）: `CLAUDE_MAX_READS = 100`（アカウントごと）・`CLAUDE_MAX_COST = 1.0`（2アカウントの合計。前のアカウントが読んだ分を引いた残りを次に渡す）。上限まで読んでも $1.0
+  - 検索の間は `SEARCH_INTERVAL`（1.1秒）あける（@cyber_forecast と各アカウントの間にも）
+  - 認証・クレジット・レート制限（`StopCalls`）では以降のアカウントを呼ばず「呼ばなかった（理由）」の error にする。それ以外の失敗（5xx・時間切れ・上限）はそのアカウントだけ error にして次へ進む。再試行はしない（既存の形にそろえた）。どれかが失敗すれば終了コード 1（ジョブは failure。@cyber_forecast の失敗と同じ扱い）
+- `scripts/morning_report.py`:
+  - 10節「10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）」を末尾に足した（1〜9節の番号・見出しは変えない）
+  - 7節のログの探し方（`cyber_section`）を `xcyber_section` に出し、7節と10節で使う。7節の結果の確かめ（`cyber_lines` の中身）は `result_error`・`shown_posts`・`post_body` に分け、10節もアカウントごとに同じ確かめを使う。ログの印の読み取りは `marked` に分けた。7節の出力は変えていない（下の比べ）
+  - 種類が無い投稿は「投稿」と書く。同じ秒の投稿（スレッド）は ID の順（7節の並びは変えないため、10節だけ）
+  - 片方のアカウントだけ取れず、取れた方に投稿が無いときは「- 取得できず（@…: 理由）」と「- @…: なし」を並べる
+  - 7節と10節は同じジョブのログを読むので、`write()` でログを1回だけ引く（`functools.lru_cache`。例外は覚えない）。10節の例外は try で受け、ほかの節は書く
+- `.github/workflows/fetch-cyber-forecast.yml`: 名前を「国家サイバー統括室と Claude 公式の X の投稿の取得」にし、冒頭のコメントを直した（入力・ジョブ・権限・Secret は変えていない）
+- `docs/notes/github-actions.md`: 「ワークフローの一覧」の `fetch-cyber-forecast.yml` の行と、「run-daily.yml」の節に10節の項を足した
+- テスト（作り物のデータ）:
+  - `scripts/tests/test_fetch_cyber_forecast.py` の `ClaudeTest`（16件）: 投稿あり・0件・片方の 5xx・時間切れ・@cyber_forecast の 5xx でも Claude 公式を取る・@cyber_forecast のクレジット切れで呼ばない・最初のアカウントのレート制限で次を呼ばない・トークン無し・件数の上限・アカウントごとの件数・合計の費用の持ち越しと上限・dry-run・検索の間の待ち
+  - `scripts/tests/test_morning_report.py` の `ClaudeXTest`（17件）: 見出しと位置・両アカウントの投稿を古い順・同じ秒の ID 順・0件は「なし」・両方失敗・片方失敗（投稿あり／なし）・上限・件数の不一致・結果の行の欠け・今までのログ（7節の行だけ）・ジョブの失敗・dry-run・古い結果・10節の例外でほかの節を書く・ログを1回だけ引く
+  - 既存のテストの helper `run_main` に `sleep=lambda s: None` を渡すようにした（`main` が Claude 公式の検索の前に1.1秒ずつ待つため。渡さないと15件で約13秒かかる）。直す前に、cloudflare の版のテストファイルのままで新しいコードに対して流し、15件 OK（13.2秒）を確かめた。`test_morning_report.py` も cloudflare の版のファイルのままで 106件 OK
+  - 確かめる対象を外すと落ちること: 17の変異（`stopped` の扱い・片方の失敗で次へ進む・合計の費用の持ち越し・`fetch_claude` の呼び出し・待ち・`handle` の付与・dry-run の結果の行・10節の追加・アカウントごとの確かめ・「@…: なし」・種類の「投稿」・ログの1回引き・例外の受け・ジョブの失敗・ID 順）をそれぞれ入れ、どれも足したテストが落ちることを確かめた（変異の台本は scratchpad で使い捨て）
+  - 全件: `python3 -m unittest discover -s scripts/tests` で 2986件 OK
+- 1〜9節が変わらないことの比べ: 同じ作り物の入力（7節の投稿2件・1節の失敗1件・10節の投稿1件）で cloudflare の版と作業ブランチの版の `write()` の出力を比べ、差は10節の追加だけ（`diff` の差分は末尾の6行の追加のみ）
+
+### 手順3: 計測と見本
+
+- dry-run: run 48468173318（ref work/1210-cbl、入力 dry_run 真）success。X API を呼ばず、式「from:cyber_forecast」と「from:claudeai・from:claudedevs」、期間の初め、上限（@cyber_forecast 100件・$1.0、Claude 公式 アカウントごとに 100件・合計 $1.0）と、3つの結果の行（status dry_run）を出した
+- 実取得（1回だけ）: run 48468240263（ref work/1210-cbl、入力 dry_run 偽）success。2026-12-10 03:57 UTC に直近48時間を読んだ。書き込みは無い（ジョブのログに出すだけ）。上限には当たっていない
+
+| アカウント | 48時間の投稿 | 投稿 | 返信 | リポスト | 引用 | 呼び出し | 費用の見込み |
+|---|---|---|---|---|---|---|---|
+| @claudeai | 5 | 2 | 3 | 0 | 0 | 2回 | $0.025 |
+| @claudedevs | 13 | 6 | 7 | 0 | 0 | 2回 | $0.065 |
+| Claude 公式の計 | 18 | 8 | 10 | 0 | 0 | 4回 | $0.09 |
+| （参考）@cyber_forecast | 6 | — | — | — | — | 2回 | $0.03 |
+
+- 費用の単価: 投稿の読み取り1件 $0.005（`scripts/fetch_x_posts.py` の `COST_PER_READ`、コメント「2026-10-10 に Pricing で確認」）。expansions を付けないので写真など（`COST_PER_MEDIA`）は掛からない。0件のページ（各アカウント2回目の呼び出し）は読み取り0件として数えた。この1回の実取得の見込みは計 $0.12（@cyber_forecast を含む）
+- 毎朝の見込み: 48時間を毎日読み直すので、各投稿は約2回読まれる。今回の量なら Claude 公式で1回 約 $0.09、月 約 $2.7（量は日によって違う。実際の請求は X の画面でしか確かめられない）
+- 上限との比: アカウントごとの上限 100件に対して 5件・13件、合計の上限 $1.0 に対して $0.09
+- 種類の内訳はジョブのログの `CLAUDE_X_POST` の `kind` を数えた（空は「投稿」）。48時間にリポスト・引用は無かった。リポストは expansions なしなので本文が「RT @…:」の切り詰めになる（今回は該当なし）
+- 見本: 上の実取得のログ（ジョブ 148885636068）を、作業ブランチの `morning_report.py` の `claude_lines` に渡し、`now` を 2026-12-10 04:00 UTC（13:00 JST）として組み立てた10節の全文（48時間の18件のうち36時間に入る16件）。本文の改行は morning.md と同じく「>」の行で表す
+
+```
+## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
+
+- 2026-12-09 02:50 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130359349377986909
+  > Claude Managed Agents and Claude Tag now support Workload Authorization Grants (WAG) in beta.
+  >
+  > WAG is an open standard, initiated and co-authored by Anthropic, that lets agents securely access systems with their own identity. 
+  >
+  > https://t.co/LOAAN3CenQ https://t.co/xilaTTpzH6
+  - リンク: https://claude.com/resources/articles/workload-authorization-grant
+  - リンク: https://x.com/ClaudeDevs/status/2130359349377986909/photo/1
+- 2026-12-09 02:50 JST @claudedevs（返信） https://x.com/claudedevs/status/2130359352934773075
+  > WAG gives each agent its own short-lived credential instead of a shared API key or service account. 
+  >
+  > Systems can see exactly which agent is calling, trace its actions, and grant only the access it needs.
+- 2026-12-09 02:50 JST @claudedevs（返信） https://x.com/claudedevs/status/2130359354142474590
+  > WAG is built on OAuth. Any agent platform, MCP server, API or identity provider can adopt it.
+  >
+  > Learn more: https://t.co/LOAAN3BGyi
+  - リンク: https://claude.com/resources/articles/workload-authorization-grant
+- 2026-12-09 04:04 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130377920824877172
+  > Our new blog post covers common agent harness anti-patterns that can limit Claude's performance. We also share a skill to help you find and fix them.
+  >
+  > https://t.co/wT8br5yfsr
+  - リンク: https://claude.dev/blog/unhobbling-agent-harnesses/
+- 2026-12-10 02:58 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130723893526552608
+  > We're expanding agent governance in self-hosted Claude Managed Agents with risk detection.
+  >
+  > You can already keep credentials in vaults and pause an agent. Now Claude can review sessions daily and flag risky behavior, like an agent misusing a credential or sending data outside your company.
+- 2026-12-10 02:58 JST @claudedevs（返信） https://x.com/claudedevs/status/2130723895657512983
+  > When risk detection flags a session, it shows you what the agent did, the evidence, and a recommended fix.
+  >
+  > For high-risk sessions, it can email you and pause agents automatically, if enabled. Pausing interrupts sessions and refuses new work until you resume the agents.
+- 2026-12-10 02:58 JST @claudedevs（返信） https://x.com/claudedevs/status/2130723897767272814
+  > Risk detection is only available in self-hosted Claude Managed Agents, which is in private beta for eligible orgs. You can request access through your Anthropic account team.
+  >
+  > Docs: https://t.co/XtX2TmhAFM
+  - リンク: https://platform.claude.com/docs/en/managed-agents/self-hosted/risk-detection
+- 2026-12-10 03:55 JST @claudeai（投稿） https://x.com/claudeai/status/2130738235211129256
+  > Introducing Explore, a new page in Claude for finding artifacts people share and making your own version.
+  >
+  > Companies on Team and Enterprise plans get their own Explore page, and anyone can browse a public one.
+  >
+  > In beta on web and desktop. https://t.co/ZNYEEDOqr5
+  - リンク: https://x.com/claudeai/status/2130738235211129256/video/1
+- 2026-12-10 03:55 JST @claudeai（返信） https://x.com/claudeai/status/2130738238063354047
+  > The public page has ideas from Anthropic and other creators, like a card your whole team can sign, or a garden that grows when a teammate gets a shout-out in Slack.
+  >
+  > Browse without logging in: https://t.co/UoKcfWFLRA
+  >
+  > The public page isn't available in the EU or UK. https://t.co/7Kn5v4oDRe
+  - リンク: https://claude.ai/explore
+  - リンク: https://x.com/claudeai/status/2130738238063354047/photo/1
+- 2026-12-10 03:55 JST @claudeai（返信） https://x.com/claudeai/status/2130738241930481735
+  > To show an artifact on your company's Explore page, make sure "Show on Explore" is on. On Enterprise plans, Explore is off until an owner turns it on.
+  >
+  > On the Ultra plan, claim a username and make your profile public in supported regions.
+  >
+  > Read more: https://t.co/snpc3V58Zg
+  - リンク: https://claude.com/resources/articles/explore-artifacts
+- 2026-12-10 05:38 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130763921577726006
+  > We're launching async tools on the Messages API and Claude Managed Agents.
+  >
+  > Claude can now keep working instead of waiting for tools to finish. Use async tools for work that takes minutes, like test suites, data ingestion jobs, and complex searches. https://t.co/6DV92Zy4gH
+  - リンク: https://x.com/ClaudeDevs/status/2130763921577726006/video/1
+- 2026-12-10 05:38 JST @claudedevs（返信） https://x.com/claudedevs/status/2130763924232679832
+  > On the Messages API, custom tools you define can run async.
+  >
+  > Add the wait tool, answer a long-running tool call with `status: "running"`, and send the real result for the same call later. You can send a message to steer Claude while the call runs.
+  >
+  > Docs: https://t.co/Rdh3qzCb3C
+  - リンク: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools
+- 2026-12-10 05:38 JST @claudedevs（返信） https://x.com/claudedevs/status/2130763926438822031
+  > Async tools are in public beta for Claude Managed Agents.
+  >
+  > Enable `async_tools` when you create a session, and the agent can respond to your messages while built-in, MCP, and custom tools run.
+  >
+  > Docs: https://t.co/kZ91VpLMvY
+  - リンク: https://platform.claude.com/docs/en/managed-agents/async-tools
+- 2026-12-10 08:14 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130803209757458886
+  > From June to October we merged 7x as many changes across Claude Code and our apps, while our revert rate fell by two thirds.
+  >
+  > We wrote up how we decide which PRs still need a human review, and how we test that against a year of real incidents and reverts.
+  >
+  > https://t.co/Pef0sZqXXj
+  - リンク: https://claude.dev/blog/our-prs-doubled-every-45-days/
+- 2026-12-10 09:17 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130819221160431840
+  > Auto mode in Claude Managed Agents reviews built-in and MCP tool calls before they run, so you don't have to approve each one.
+  >
+  > Today we're launching auto mode support for custom tools. Your app gets the result in `evaluated_permission`, so it knows whether to run the call. https://t.co/EZqgBAhQaM
+  - リンク: https://x.com/ClaudeDevs/status/2130819221160431840/photo/1
+- 2026-12-10 09:17 JST @claudedevs（返信） https://x.com/claudedevs/status/2130819224440553700
+  > Set a custom tool's `permission_policy` to `auto`, and only run calls that come back as `allow` or that you approve.
+  >
+  > In public beta. Update your SDK first, since older tool runners can run every custom tool call.
+  >
+  > Docs: https://t.co/giZ6IDlyHs
+  - リンク: https://platform.claude.com/docs/en/managed-agents/permission-policies#custom-tools```
+
 ## 報告
 
 - 状態: 対応中
@@ -109,12 +254,12 @@ CHAT-1210-CBL-01（ブログの決定の記録だけの指示）は送る前に�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7cac5f53）: https://github.com/retroeater/mj-logs/tree/main/guide/7cac5f53
+ガイド文書（この版を写した時点の最新、mj 5ee88598）: https://github.com/retroeater/mj-logs/tree/main/guide/5ee88598
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7cac5f53.md
