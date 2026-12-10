@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-10 21:57 JST
+- 書き出した時刻: 2026-12-10 22:00 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 21:56 | push | work/1210-srv | success | #2495（48550835743） | 2分05秒 |
 | 2026-12-10 18:33 | push | work/1210-fcs | success | #2494（48515844396） | 1分32秒 |
 | 2026-12-10 18:27 | push | work/1210-fcs | success | #2493（48514672493） | 1分44秒 |
 | 2026-12-10 18:10 | push | work/1210-fcs | success | #2492（48511895458） | 2分03秒 |
 | 2026-12-10 18:00 | push | work/1210-fcs | success | #2491（48510034807） | 1分55秒 |
-| 2026-12-10 17:21 | push | work/1210-srv | success | #2490（48503858154） | 1分53秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-10 21:57 | check_run | cloudflare | skipped | #3155（48551016702） | 0分09秒 |
 | 2026-12-10 18:34 | check_run | cloudflare | skipped | #3154（48515956176） | 0分01秒 |
 | 2026-12-10 18:31 | check_run | cloudflare | skipped | #3153（48515347583） | 0分07秒 |
 | 2026-12-10 18:27 | check_run | cloudflare | skipped | #3152（48514795374） | 0分02秒 |
 | 2026-12-10 18:15 | check_run | cloudflare | skipped | #3151（48512727741） | 0分10秒 |
-| 2026-12-10 18:11 | check_run | cloudflare | skipped | #3150（48512010818） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -235,7 +235,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-10 21:56 | workflow_dispatch | work/1210-srv | in_progress | #1304（48550833025） |  |
+| 2026-12-10 21:56 | workflow_dispatch | work/1210-srv | success | #1304（48550833025） | 0分50秒 |
 | 2026-12-10 18:27 | workflow_dispatch | work/1210-fcs | success | #1303（48514683010） | 2分58秒 |
 | 2026-12-10 18:11 | workflow_dispatch | work/1210-fcs | success | #1302（48511959967） | 2分50秒 |
 | 2026-12-10 17:21 | workflow_dispatch | work/1210-srv | success | #1301（48503855006） | 6分43秒 |

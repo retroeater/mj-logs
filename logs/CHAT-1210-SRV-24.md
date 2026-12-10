@@ -87,7 +87,7 @@ CHAT-1210-SRV-23 の「判断が必要なこと」2件に平野さんが答え�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1210-SRV-25
 - ブランチ: work/1210-srv
 - ログ: docs/logs/CHAT-1210-SRV-24.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-srv
