@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 04:23 JST（見た範囲: 2026-12-10 02:23 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-11 07:26 JST（見た範囲: 2026-12-10 05:26 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -31,12 +31,6 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-09 16:57 JST https://x.com/cyber_forecast/status/2130572564833730972
-  > 【更新情報】
-  > 米国時間2026年12月8日、Adobe Acrobat/Readerのセキュリティアップデートが公開されました。
-  > 忘れずにアップデートしてください。
-  > https://t.co/gOsxEkxIie
-  - リンク: https://www.adobe.com/trust/security/products/acrobat/apsb26-204.html
 - 2026-12-10 11:10 JST https://x.com/cyber_forecast/status/2130847577734324299
   > 【更新情報】
   > 米国時間2026年12月9日、GoogleからChromeOS のセキュリティアップデート情報が公開されました（バージョン名:16868.39.0)。
