@@ -1,0 +1,83 @@
+# CHAT-1211-SRV-27
+
+- 着手日時: 2026-12-11
+- 対象issue: #734（段3③）
+- ブランチ: work/1211-srv
+- 着手時HEAD: 6efaee72d8（origin/work/1211-srv）
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：CHAT-1211-SRV-26 の続き（`style.min.css` を規則ごとに改行・衝突の解き方・縮めるスクリプトの守り・帰り道の §12 の移し）を直して cloudflare へマージする
+Chat-Ref: CHAT-1211-SRV-27
+マージ: 承認済み（チャットで）
+作業ブランチ: クラウドセッションで実行する。未マージの work/1211-srv を続けて使う（CHAT-1211-SRV-26 の判断待ちの直しに続けてマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1211-srv を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1211-srv の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確かめ、一致しなければ作業せず報告する。work/1211-srv に CHAT-1211-SRV-26 の直しが入っていなければ止まる。
+
+## 目的
+
+CHAT-1211-SRV-26 の「判断が必要なこと」に平野さんが答えたので、その答えのとおりに直し、SRV-26（`style.min.css` に切り替える・古い記述3つ）と合わせて cloudflare へマージする。見た目は変えない。
+
+### 決定（2026-12-11、平野さん）
+
+- `style.min.css` の衝突の扱い（案A）: スクリプトが規則ごと（`}` ごと）に改行して書き出す。あわせて docs/notes/branch-operations.md に「`style.min.css` だけが衝突したら、cloudflare 側を採り、スクリプトで書き直して解く」を足す（同じ規則を変えたときの衝突は `style.css` 側に出るので、そちらは今の規則のまま止まる）。規則を足すだけの案B・改行だけの案C は採らない
+- レビューの提案4つをすべて入れる（案A）: ① 空白の詰めを ASCII の空白だけにする ② 文字列の外の `\` や ASCII 以外の字があれば書き出しを止める ③ コメントの見張りの抜け（`1/**/.5`・`foo/**/(`）を塞ぐ ④ 語の間の `/*!` の後ろに改行を足さない（入れない案B は採らない）
+- docs/notes/static-generation.md に、`style.min.css` を書き直さずにマージしたときの影響（cloudflare で `scripts/tests` を回す定期実行〈fetch-gsc・sync-dojo-calendar・update-live-channel〉が落ち、本番は古い `style.min.css` を配る）を1行足す（案A。足さない案B は採らない）
+- ほかの系列への伝言は、未マージのブランチが `style.css` を変えている PRP（`work/1204-prp-nenpyo`）と FCS（`work/1210-fcs`）の2系列にだけ、マージの後にチャット側が渡す（案A。すべての系列へ・伝言しない案は採らない）。この指示では伝言を書かない
+- 帰り道のヒーローの字を明色に固定する理由（退役した docs/new-site-design.md §12 にだけある）を docs/notes/video-wayhome.md に移し、docs/notes/design.md「濃色固定の例外」と video-wayhome.md の出典をそこへ付け替える（案A。移さない案B は採らない）
+- マージは、CHAT-1211-SRV-26 と同じ「止まる条件」に当たらなければ承認済みとする（SRV-26 のマージを承認済みとした 2026-12-11 の答えと、上の答えによる）
+
+### 前提（チャット側。平野さんの決定ではない）
+
+- 知見 → 選んだ層 → 理由（docs/decisions/operations.md に、この指示の節として書く）:
+
+| 知見 | 選んだ層 | 理由 |
+|---|---|---|
+| 1行の `style.min.css` は、`style.css` の別の箇所を変えた作業ブランチどうしでも必ず衝突する | 計算的: スクリプトが規則ごとに改行して書き出す | git が規則ごとに合わせられ、別の規則の変更なら衝突が起きなくなる。人やエージェントが覚えておく必要がない |
+| それでも `style.min.css` だけが衝突したときの解き方が決まっていない（今の規則では生成されたページ以外の衝突は止まる） | ガイド文: docs/notes/branch-operations.md の衝突の解き方に1行 | 解き方は機械的（cloudflare 側を採って書き直す）で、テスト（一致の確かめ）が誤りを止める。衝突の解き方の正はこの文書 |
+
+- `style.css` と `style.min.css` の一致のテスト（SRV-26 で足したもの）は、改行して書き出した形で一致を確かめるように直す
+- 帰り道の §12 の移しは、帰り道の受け持ちの系列の文書（video-wayhome.md）に理由の数行を移すだけ。生成スクリプト・ページは変えない
+- 全ページの再生成は CLAUDE.md「判断・作業の原則」のとおり（`style.min.css` の書き出しが変わるだけで、生成されたページは変わらない見込み。変わったらログに書く）
+
+## 手順
+
+1. 未マージの work/1211-srv を用意し、origin/cloudflare を取り込む（「作業ブランチ」の行のとおり）。取り込みで生成物でない文書が衝突したとき、両方の変更が両立する衝突（追記どうし・隣り合う行）は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突は除く）。`style.css` を origin/cloudflare から取り込んで変わったときは、スクリプトで `style.min.css` を書き直す。
+2. 「決定」のとおりに直す（スクリプトの改行と4つの守り・一致のテスト・branch-operations.md の1行・static-generation.md の1行・帰り道の §12 の移しと出典の付け替え）。②の守りが今の `style.css` で書き出しを止めたら、直さずにログに書いて止まる。`python3 -m unittest discover -s scripts/tests` を回す。docs/logs/CHAT-1211-SRV-26.md の `## 報告` の状態の末尾に ` / 続き: CHAT-1211-SRV-27` を足す（`## 指示` 欄は変えない）。
+3. 守りを確かめる: ①〜③のそれぞれに当たる書き方を一時的に足した `style.css` で、スクリプトが正しく縮めるか止まることを確かめて戻す。別の規則を変えた2本のブランチを手元で作り、`style.min.css` が衝突しないことを確かめる（確かめに使ったブランチは push しない）。
+4. CHAT-1211-SRV-26 と同じ代表13ページ・幅・配色・フォーカスで画面を、8ページで印刷を撮り、SRV-26 の after（a26・r26）と比べる。計算済みスタイルも比べる。差分をサブエージェントに1回レビューさせる（docs/notes/self-review.md。観点: 縮め方の誤り・守りの抜け・衝突の解き方の文の分かりやすさ・§12 の移しの正確さ・受け持ちの外の変更）。要修正が出たら、直さずに止まる。
+5. 確かめる: (a) テストがすべて通る (b) 画面・印刷の撮り比べと計算済みスタイルで、ノイズのほかに違いが無い (c) コンソールに新しいエラーが無い (d) 差分が SRV-26 の範囲と「決定」の直し、docs/logs・docs/decisions だけ。すべて満たしたら、docs/decisions/site-review.md に `## 2026-12-11（CHAT-1211-SRV-27）` の節で「決定」を、docs/decisions/operations.md に上の表を書き、CLAUDE.md「ブランチ運用」の手順で cloudflare へマージする。マージの後に、本番の `/` と `/pro/` が `style.min.css` を読むこと、`style.css` も 200 で返ることを確かめ、マージした日時（JST）をログに書く。#734 に段3③の完了をコメントする。
+
+## 止まる条件
+
+- 「指示」欄の末尾がこの指示文の末尾と一致しない。work/1211-srv がリモートに無い、または SRV-26 の直しを含まない
+- ②の守りが今の `style.css` で書き出しを止めた
+- 手順4のレビューで要修正が出た。手順5の (a)〜(d) のどれかを満たさない
+- ほかの系列の受け持ちのファイルを、SRV-26 の範囲と video-wayhome.md の §12 の移しのほかに変える必要が出た（変えずに止まる）
+- 取り込みで、上の手順1で解き方を決めていない衝突が出た
+- 再生成で、Sheets API の 429 などによりページが欠けた
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（撮り比べの結果の表、`style.css` と `style.min.css` の大きさ〈生・gzip・brotli〉、マージした日時を含める）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-SRV-27.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj b8085a85）: https://github.com/retroeater/mj-logs/tree/main/guide/b8085a85
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b8085a85.md

@@ -226,6 +226,13 @@ mj の Actions の使用量を減らすため、ワークフロー・ジョブ�
 
 - 指示文の「決定（2026-12-11、平野さん）」の2行は平野さんの判断と読める。CLAUDE.md「作業ログ」は完了時に docs/decisions/<分野>.md へ足すとしているが、この指示の止まる条件「差分が docs/logs/CHAT-1211-WKP-46.md の外に出る」に当たるため書いていない（「判断が必要なこと」に挙げた）
 
+
+### 5. cloudflare へ入れた・コメント
+
+- 送る分は docs/logs/CHAT-1211-WKP-46.md だけ（`git diff --no-renames --name-only origin/cloudflare...HEAD`）。check-assets は走らない差なので手元で `python3 -m unittest discover -s scripts/tests` を流し、2,996件 OK
+- 祖先の確かめが偽だったので `git merge origin/cloudflare` で取り込み（衝突なし、ほかのセッションのログ1件）、作業ブランチへ push してから確かめ直して `git push origin work/1211-wkp:cloudflare`（b8085a85cb..c51a436dd4）
+- #564 と #298 に要約をコメントした（https://github.com/retroeater/mj/issues/564#issuecomment-7603639717 ・ https://github.com/retroeater/mj/issues/298#issuecomment-7603640174 ）。#298 は閉じたまま（本文・状態・ラベルは変えていない）
+
 ## 報告
 
 - 状態: 判断待ち
@@ -233,7 +240,7 @@ mj の Actions の使用量を減らすため、ワークフロー・ジョブ�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-46.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp
 - 確認用URL: なし
-- マージ: ログと決定のみ（このログだけを cloudflare へ入れる）
+- マージ: ログと決定のみ（このログだけを cloudflare へ入れた。b8085a85cb..c51a436dd4 と、この最終ログの追いの push）
 - issue: #564、#298（要約をコメント。#298 は閉じたまま）
 - 判断が必要なこと:
   - 結論: 12/1〜10 は 4,639分（1日 464分、11月下旬の約5倍）。58% が作業ブランチ（check-assets 1,708分・作業ブランチの再生成 966分）。このペースでは 12/17〜19 に予算 $30 に届く。下の直しをすべて入れても12月は収まらない見込み（`## 経過`「3.」）
