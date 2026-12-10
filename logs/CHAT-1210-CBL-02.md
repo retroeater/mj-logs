@@ -1,7 +1,7 @@
 # CHAT-1210-CBL-02
 
 - 着手日時: 2026-12-10
-- 対象issue: なし（手順1で起票する）
+- 対象issue: #743
 - ブランチ: work/1210-cbl
 - 着手時HEAD: 7cac5f53ef
 
@@ -65,6 +65,34 @@ CHAT-1210-CBL-01（ブログの決定の記録だけの指示）は送る前に�
 
 ## 経過
 
+### 着手前の確認（2026-12-10）
+
+- 0. 指示欄の末尾の行は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット・`CBL` の重複（`git log --all -E --grep 'CHAT-[0-9]{4}-CBL-'`・`docs/logs/CHAT-*-CBL-*.md` の履歴）: なし
+- CLAUDE.md は起動時から変わっていない（`git log HEAD..origin/cloudflare -- CLAUDE.md` が0件）
+- 作業ブランチ: ローカル・リモートとも `work/1210-cbl` が無かったので `git checkout -b work/1210-cbl origin/cloudflare`
+- 指示文の issue の state: #689 は closed（指示文の前提どおり。経緯の参照なので止まらない）
+
+### 手順1: 洗い出しと記録
+
+- issue の検索（`search/issues`、is:issue、クローズ済みを含む）: 「X API」「cyber_forecast」「朝の報告」「morning.md」「claudeai」「claudedevs」「Claude 公式」。
+  同じ論点は #689（closed、@cyber_forecast）だけ。open の #700（R_候補の行を朝の報告に出す）・#741（note の新着記事）は別の論点。「claudeai」「claudedevs」は0件
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` の7本）で、変えるファイルに触れるもの:
+  - work/1103-ryo5: docs/notes/github-actions.md の `fetch-x-posts.yml` の行（今回は `fetch-cyber-forecast.yml` の行と「run-daily.yml」の節。別の行）
+  - work/1209-rsc: docs/notes/github-actions.md の `research-candidates.yml` の行（別の行）と docs/decisions/automation.md の末尾の自分の節（別の節）
+  - work/1115-rsc-autowrite: docs/decisions/automation.md の末尾の自分の節（別の節）
+  - スクリプト・ワークフロー・テストに触れるものは無い。同じ行・関数・節ではないので止まらない
+- 前提の「要確認」の実物:
+  - `fetch-cyber-forecast.yml` を呼ぶのは `run-daily.yml` のジョブ `xcyber`（`dry_run: ${{ !inputs.scheduled }}`・`scheduled`）と手動（`dry_run` 既定真）の2つ（`git grep` で確かめた）。前提どおり
+  - `scripts/fetch_cyber_forecast.py`: 全期間検索 `from:cyber_forecast`、直近48時間（`WINDOW`）、印 `CYBER_FORECAST_POST`・`CYBER_FORECAST_RESULT`、上限 `MAX_READS = 100`・`MAX_COST = 1.0`、状態なし、Secret `X_BEARER_TOKEN`。前提どおり
+  - 読み取り側は mj の `scripts/morning_report.py`（mj-logs の同期が mj のクローンから呼ぶ）。`cyber_section` がジョブ `xcyber / fetch` のログを読み、`CYBER_SHOW`（36時間）の投稿を7節に書く。9節（常設 issue）まである。前提どおり
+  - X API の単価: `scripts/fetch_x_posts.py` の `COST_PER_READ = 0.005`（コメント「他人の投稿の読み取り1件(USD、2026-10-10 に Pricing で確認)」）。`fetch_cyber_forecast.py` はこの定数を使う。expansions を付けないので写真など（`COST_PER_MEDIA`）は掛からない
+  - 時間切れ・5xx の再試行: 既存（`fetch_x_posts.call`・`checked`）は再試行せず、`RuntimeError` で結果の行を error にして終わる。そろえて再試行は足さない
+- docs/decisions/automation.md に上の決定と矛盾する既決は無い（2026-11-19 THI-01・11-20 THI-02 は @cyber_forecast の同じ形の決定で、矛盾しない）
+- 起票: #743「Claude 公式の X（@claudeai・@claudedevs）の投稿を毎朝取り、朝の報告に出す」（ラベル 分野: 自動化・状況: 対応中）。着手中のコメントを付けた
+- 決定6項目を docs/decisions/automation.md の末尾に `## 2026-12-10（CHAT-1210-CBL-02、#743）` で足した（実装が未マージであることを5項目めに書いた）
+
 ## 報告
 
 - 状態: 対応中
@@ -73,7 +101,7 @@ CHAT-1210-CBL-01（ブログの決定の記録だけの指示）は送る前に�
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-cbl
 - 確認用URL: なし
 - マージ: 未
-- issue: なし
+- issue: #743（起票）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
