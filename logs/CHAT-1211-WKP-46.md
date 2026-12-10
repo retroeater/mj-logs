@@ -58,6 +58,22 @@ mj の Actions の使用量を減らすため、ワークフロー・ジョブ�
 
 ## 経過
 
+### 着手前の確認（2026-12-10 22:5x UTC = 12-11 07:5x JST）
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- Chat-Ref: `git log --all --grep CHAT-1211-WKP-46` は0件。WKP は同じ系列の続き番号（WKP-45 の次）で、識別子の重複の確認は系列の最初の指示ではないので対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- issue の state: #564 は open、#298 は closed。この指示は記録だけ（docs/logs と issue へのコメントだけ）なので、閉じた #298 でも進めてよい（docs/notes/branch-operations.md「指示文の issue の state」の例外）
+- 続きの指示の本数: 新しい調査の指示で、前の Chat-Ref の判断待ちへの回答・続きではないので数えない
+- 作業ブランチ: work/1211-wkp はローカル・リモートとも無く、`git checkout -b work/1211-wkp origin/cloudflare`（着手時 HEAD 2de19b2157）
+- #564 に着手中のコメントを書いた（https://github.com/retroeater/mj/issues/564#issuecomment-7603339561 ）。#298 は閉じているので着手中は書かず、最後に要約だけをコメントする
+
+### 取得の手段
+
+- Billing の API（`/users/retroeater/settings/billing/usage`・`.../usage/summary`）は 403（「sessions are bound to their configured repositories」）。セッションのトークンはリポジトリの範囲だけで、請求額の実額は取れない。分数×単価の見込みで書く
+- 単価の公式の料金表（docs.github.com）はこのセッションの網から引けなかった（DNS の失敗）。単価は docs/notes/github-actions.md の「1分 $0.006」（2026-11-09 に平野さんの Billing の画面〈含まれる枠 $18 = 3,000分〉で直した値。11月の見積もり 2,901分×$0.006 = $17.41 が請求の申告値 $17.38 とほぼ一致）を使う
+- 実行とジョブ: JST の 2026-11-11〜12-10（30日）の実行を日ごとに `actions/runs?created=` で引き、各実行のジョブを `filter=all` で引いた（`scripts/actions_usage.py` の `day_range`・`run_jobs`・`job_minutes` と同じ数え方を使い、`actions_status.get` で呼ぶ）。取得と集計のスクリプトは使い捨て（scratchpad の `wkp/fetch.py`・`wkp/analyze.py`。コミットしない）
+
 ## 報告
 
 - 状態: 対応中
