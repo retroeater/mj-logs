@@ -17,7 +17,7 @@
 - Cloudflare Workersの静的アセットとして配信（`wrangler.jsonc`、assets.directory は `./`）
 - **本番反映は Cloudflare Workers Builds（ダッシュボードのGit連携）が `cloudflare` への push を検知して行う**（`chore: regenerate ...` も。
   Actionsにデプロイのジョブは無い、#169。docs/notes/cloudflare.md「本番反映（デプロイ）の仕組み」）
-- Bootstrap 5.3.8 をローカル配信（assets/vendor）。CDNは使わない
+- Bootstrap は読まない（使う規則は `style.css` の先頭へ移した、#734）。CDNは使わない
 - ページ本体（HTML）とロジック（JS）は分ける（手書きのページは同名の `.js`〈例: `resource_dictionary.js`〉、生成のページは `assets/<名前>.js`）。ページ末尾で navbar.js を読み込んで共通ナビを描画する
 - **手書きHTMLを新規に追加する前に**docs/notes/static-generation.md「navbar.js と検索欄」を読む（hrefはルート相対〈#162〉、`data-search="off"`〈#163〉）
 - skill（`.claude/skills/`）と git の hook（`.claude/hooks/`）の導入・入れ直し、claude.ai のアカウントの plugin の扱いはdocs/notes/skills.md
