@@ -70,16 +70,74 @@ CHAT-1210-SRV-24 の「判断が必要なこと」2件に平野さんが答え�
 - 手順3（印刷）: 8ページ（index・pro/・pro/ayumu.shikata.39/・title/houou/42.html・about/・rh_results.html・rh_results_detail.html・resource_dictionary.html）を、幅 794px・`emulateMedia({ media: 'print' })` で、全体の画像と PDF で撮った
   - 8ページとも、帯（`nav.navbar`）0、`.visually-hidden`・`.visually-hidden-focusable` の見えている要素 0（221・3・3・10・7・4・304・3 個のうち）、辞書の案内文（`.mj-dic-after`、3つ）0。body の上の余白 0
   - 画像の要点: どのページも1ページ目の上端から本文（トップは「ryoei.pro」の見出し、辞書は「辞書」の見出しと3つのボタン）が始まる。帯のぶんの空きは無い。rh_results_detail.html は PDF の2ページ目の上端が表の見出しの行（ブラウザが印刷で繰り返すもの）で、1ページ目の最後の行（2025-09-06）の次の行（2025-08-25）から続き、行は欠けていない（PDF の文字を取り出して並びを確かめた）
+- レビュー（新しい文脈のサブエージェント1回。観点: 印刷の崩れ・画面への影響・受け持ちの外の変更）: 要修正なし
+
+| 指摘 | 扱い |
+|---|---|
+| 印刷（30ページ、各系統。index・404・live/・wayhome/・exam/・study/・mtsuku・saikyo/・houou/・calendar/・log/・r/・title/・rh_results*・辞書・about/・pro/・jwrc/・ouka/ など）: 見えている帯 0、body・html の上の余白 0、fixed の要素 0。sticky の見出し・動画の一覧の絞り込み欄は各ページに繰り返さない | 問題なし |
+| 実際の Ctrl+P に近い条件（emulateMedia を使わず、画面の状態のまま page.pdf()）: `--content-offset` が 48px のままでも rh_results_detail は行 321 件が PDF に全部あり、2ページ目は見出し行から始まる | 問題なし |
+| 提案: ≡ のメニューを開いたまま印刷すると、メニューのシート（`.mj-nav-sheet`・`#mj_nav_scrim`、`position: fixed`、nav.js が body の直下に置く）が全ページに出て本文を覆う。`@media print` に `.mj-nav-sheet, #mj_nav_scrim { display: none !important; }` を足す案 | 見送り（メニューを開いたまま印刷するときだけで、要修正ではない。#734 にコメントで残し、次の段の指示で扱う） |
+| 参考: 動画のページ（黒地）を印刷すると、背景が刷られず淡い字が白地に残り読みにくい（SRV-24 の media の削除から。帯とは関係なし） | 見送り（範囲の外。#734 にコメントで残す） |
+| 画面: 足した規則は `@media print` の中だけで、`!important` もその中の1か所。画面（390px）で帯・余白・辞書の出し分けは前のまま | 問題なし |
+| 受け持ちの外: ほかの系列のファイルは `scripts/generate_resource_dictionary.py` の `media` の属性の削除だけ。リポジトリに `media="screen"` は残っていない | 問題なし |
+
+- 手順4: (a) テスト OK (b) 画面はノイズのほかに違いなし (c) 8ページの印刷で帯・隠し文字・スキップリンク・辞書の案内文 0 (d) 新しいコンソールのエラーなし (e) origin/cloudflare との差分は、SRV-23（`style.css` の先頭の塊・page.py・404.html・`assets/vendor/bootstrap/` の削除・CLAUDE.md・design.md）、SRV-24（`media` の削除・about のクレジット）、この指示（`style.css` の末尾の `@media print`・辞書の `media`）、再生成の生成物、docs/logs・docs/decisions と docs/notes/cloudflare.md の1行（「Reduce unused CSS」の行を「採用」に直した。SRV-23 のレビューで出た、実態と合わなくなる記述）。`git grep "bootstrap.min.css\|assets/vendor/bootstrap"` は経緯の記録（docs/logs・docs/decisions・perf-baseline.md・退役した new-site-design.md・top-page.md の「直さなかった記述」の行）のほかで0件
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1210-srv:cloudflare`（d9a7f0e596..2bfe08a16f）。SRV-23・24・25 の直しが一緒に入った。check-runs は Workers Builds の mj・mj-ask・mj-pros-redirect・mj-scheduler が success、sync が success
+- 本番（mj-internal の UA で1回ずつ）: `/`・`/pro/` の HTML に bootstrap の語は0件で、`style.css` の `<link>` は `<link rel="stylesheet" href="…style.css">`（media なし）。`/assets/vendor/bootstrap/css/bootstrap.min.css` は 404。`/style.css` の先頭は `/*! ==== Bootstrap から移した規則(#734) ====`。`/resource_dictionary.html` の `resource_dictionary.css` の `<link>` も media なし
+- #734 に段3②の完了をコメントした（issuecomment-7587085529。見送った2件も書いた）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1210-srv
+- ログ: docs/logs/CHAT-1210-SRV-25.md
+- 比較URL: https://github.com/retroeater/mj/compare/d9a7f0e596...2bfe08a16f
+- 確認用URL: プレビューは見ていない（本番で確かめた: `/`・`/pro/` で bootstrap を読まず、`style.css` の `<link>` に media が無く、bootstrap.min.css は 404）。見た目の印: about/ のクレジットの行が「画面の基本の規則（一部）」
+- マージ: 済み（2bfe08a16f。CHAT-1210-SRV-23・24 の直しを含む。Workers Builds の mj は success）
+- issue: #734 に段3②の完了をコメントした（#734 は段3③以降が残るので開いたまま）
+- 判断が必要なこと: なし（レビューの提案2件は #734 のコメントに移した: ≡ のメニューを開いたまま印刷するとシートが全ページに出る件、黒地の動画のページの印刷で淡い字が読みにくい件）
+- 未確認の項目: なし
+- エラー: なし
+
+大きさ（SRV-23 で足した塊。この指示で末尾に `@media print` の節を足した）:
+
+| 項目 | 値 |
+|---|---|
+| `style.css` に足したバイト数 | 先頭の Bootstrap の塊 9,313（SRV-23）＋末尾の `@media print` の節 573（この指示）＝ 9,886 |
+| ページあたりの CSS（生 / gzip / brotli） | 前 449,406 / 89,190 / 69,592（bootstrap.min.css と style.css の2本）→ 後 227,228 / 61,477 / 49,010（style.css の1本。Node の zlib、gzip level 9・brotli） |
+| 減り | 222,178 / 27,713 / 20,582（生で 49.4%）。要求が1本減る |
+
+画面の撮り比べ（代表13ページ×明暗×390/1280、画面の高さ・全体、フォーカス3枚。SRV-24 の after と比べた）:
+
+| 対象 | 結果 | 扱い |
+|---|---|---|
+| 計算済みスタイル（カスタムプロパティを除く、全要素） | 52組すべて一致 | 違いなし |
+| live/ 明 390（画面・全体） | 1.491%・1.193%（x16〜374・y207〜834） | ノイズ（SRV-22・23 と同じ値・同じ範囲） |
+| pro/ayumu.shikata.39/ 全体（明暗 1280） | 0.001%（x812〜815） | ノイズ（同じコードでも同じ所に出る） |
+| ほか（フォーカス3枚を含む） | 0 | 違いなし |
+
+印刷の撮り比べ（幅 794px、`emulateMedia print`、全体の画像と PDF）:
+
+| ページ | 帯 | 隠し文字・スキップリンク | 辞書の案内文 | 要点 |
+|---|---|---|---|---|
+| index.html | 0 | 0 / 221 | — | 1ページ目の上端から「ryoei.pro」の見出し |
+| pro/index.html | 0 | 0 / 3 | — | 上端から本文 |
+| pro/ayumu.shikata.39/index.html | 0 | 0 / 3 | — | 上端から本文 |
+| title/houou/42.html | 0 | 0 / 10 | — | 上端から本文 |
+| about/index.html | 0 | 0 / 7 | — | 上端から本文 |
+| rh_results.html | 0 | 0 / 4 | — | 上の余白 0 |
+| rh_results_detail.html | 0 | 0 / 304 | — | PDF の2ページ目は見出し行から。行の欠け・重なりなし（レビューで 321 行がそろうことも確かめた） |
+| resource_dictionary.html | 0 | 0 / 3 | 0 / 3 | 上端から「辞書」の見出しと3つのボタン |
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cb742044）: https://github.com/retroeater/mj-logs/tree/main/guide/cb742044
+ガイド文書（この版を写した時点の最新、mj ed83a89b）: https://github.com/retroeater/mj-logs/tree/main/guide/ed83a89b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2abef613.md

@@ -495,7 +495,7 @@ Workers静的アセットにはオリジンサーバーが存在しないため�
 | CSS text-fit | 却下 | 提案段階で実装がない |
 | `<meta name="text-scale">` | 却下 | Chrome 146以降のみでFirefox・Safari未対応。使う場合は最大300%超の拡大に耐えるかのテストが必要で、対価に見合わない |
 | スクロールバーを考慮したビューポート単位 | 見送り | .mj-table-2col を width: 100% にしたため当面出番がない |
-| Reduce unused CSS（Bootstrap CSSの削減） | 見送り | Lighthouseの改善提案1位（mobile合計約1,090ms）だが、ビルド工程を持たない構成を崩す対価に見合わない。minifyを却下したのと同じ理由。Bootstrapをやめるかどうかは新サイト（#101）で判断する |
+| Reduce unused CSS（Bootstrap CSSの削減） | 採用（2026-12-10） | 全体の直し（#734）で Bootstrap の CSS を読むのをやめ、ページが当たる規則だけを `style.css` の先頭へ写した（ビルド工程は足していない） |
 | Initial server response time の改善 | 対処不可 | 全6ページで指摘（最大 resource_logs 400ms）。Cloudflare Workers の静的アセット配信そのものの応答時間で、ページ側の対処手段がない |
 | Zaraz | 却下 | 第三者スクリプトが1本もない。タグマネージャの対象がない |
 | Turnstile | 却下 | `<form>` が27ページに0個。保護する送信経路がない |
