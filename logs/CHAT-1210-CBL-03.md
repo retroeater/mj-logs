@@ -112,19 +112,18 @@ CHAT-1210-CBL-02（判断待ち、#743）の「判断が必要なこと」に答
 - マージ: 済（cb7420441d、`8e9e023ba2..cb7420441d`）
 - issue: #743（コメント。閉じていない）
 - 判断が必要なこと: なし
-- 未確認の項目:
-  - マージの翌朝（2026-12-11 04:00 JST）の定期実行（run-daily のジョブ xcyber）の後、mj-logs の actions/morning.md に10節「Claude 公式の X の投稿」が出ることを、チャット側が朝の報告で確かめる（確かめた後に #743 を閉じる）。マージの直後に書き直された morning.md では、10節が「取得できず（@…: 取得のジョブのログに結果の行が無い）」になりうる（マージ前の実行のログに Claude 公式の印が無いため）
+- 未確認の項目: なし（マージの翌朝の定期実行〈run 48622955150、2026-12-11 04:00 JST〉でジョブ xcyber / fetch が success、@claudeai・@claudedevs とも ok で、mj-logs の morning.md〈2026-12-11 04:23 JST〉に10節が出ることを確かめた。CHAT-1211-CBL-04 で #743 を閉じた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cb742044）: https://github.com/retroeater/mj-logs/tree/main/guide/cb742044
+ガイド文書（この版を写した時点の最新、mj ed83a89b）: https://github.com/retroeater/mj-logs/tree/main/guide/ed83a89b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2abef613.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0015a112.md

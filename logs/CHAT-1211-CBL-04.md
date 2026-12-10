@@ -51,15 +51,62 @@ CHAT-1210-CBL-03 でマージした Claude 公式の X（@claudeai・@claudedevs
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 指示欄の末尾の行は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし。CBL 系列の続き（CBL-02 → 03 → 04。新しい論点ではなく、#743 を閉じる記録だけの指示）
+- CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` に 4abccabd4c（Bootstrap の行の直し）が1件あり、`git diff` で読んだ。この指示に関わる規則の変更は無い
+- 作業ブランチ: ローカル・リモートとも `work/1211-cbl` が無かったので `git checkout -b work/1211-cbl origin/cloudflare`（0a7e2d9ceb）
+
+### 手順1: #743 と今朝の定期実行
+
+- #743: open（ラベル 分野: 自動化・状況: 待ち）。コメントは CBL-02・03 のこのセッションのもの（着手中2件・判断待ち・マージ済み）だけで、他セッションの着手中は無い
+- run-daily の cloudflare の実行（`actions/workflows/run-daily.yml/runs?branch=cloudflare`）の最新は run 48622955150（題 `[scheduled] 毎朝の運行`、event workflow_dispatch、開始 2026-12-10T19:00:25Z = 2026-12-11 04:00 JST、head ed83a89b5c、結論 success）。head は CBL-03 のマージ cb7420441d を含む（`git merge-base --is-ancestor` で確かめた）
+- ジョブ `xcyber / fetch`（149426235008）: completed / success。ジョブのログ（`actions/jobs/149426235008/logs`）の結果の行:
+
+```
+CYBER_FORECAST_RESULT {"status": "ok", "fetched_at": "2026-12-10T19:01:03Z", "start_time": "2026-12-08T19:01:03Z", "count": 7, "cost": 0.035}
+CLAUDE_X_RESULT {"status": "ok", "fetched_at": "2026-12-10T19:01:03Z", "start_time": "2026-12-08T19:01:03Z", "handle": "claudeai", "count": 9, "cost": 0.045}
+CLAUDE_X_RESULT {"status": "ok", "fetched_at": "2026-12-10T19:01:03Z", "start_time": "2026-12-08T19:01:03Z", "handle": "claudedevs", "count": 11, "cost": 0.055}
+```
+
+| アカウント | status | 件数（直近48時間） | 種類の内訳（`CLAUDE_X_POST` の kind を数えた） | X API の呼び出し | 費用の見込み |
+|---|---|---|---|---|---|
+| @claudeai | ok | 9 | 投稿3・返信6 | 2回 | $0.045 |
+| @claudedevs | ok | 11 | 投稿5・返信5・引用1 | 2回 | $0.055 |
+| （参考）@cyber_forecast | ok | 7 | — | 2回 | $0.035 |
+
+- 止まる条件（ジョブが success でない・どちらかが ok 以外）には当たらない。チャット側が読んだ morning.md（10節に両アカウントの投稿、種類は投稿・返信・引用、「取得できず」なし）とも合う。morning.md そのものは mj-logs にあり、このセッションの GitHub の権限では mj-logs の API を読めないので、チャット側の確かめを写した
+
+### 手順2: 残る作業の行き先
+
+- #564: open（GitHub Actions の整理）。直近7日（2026-12-04 以降）のコメントに `run-daily.yml` の冒頭のコメントと10節の件は無い（「冒頭のコメント」に当たった2件は mj-logs の `sync-from-mj.yml` の別の件）
+- #564 にコメントした: https://github.com/retroeater/mj/issues/564#issuecomment-7602521841 （`run-daily.yml` の14行目のコメント「logs の後の同期が morning.md の7節に書く」を10節に合わせる。次に `run-daily.yml` を変える指示で直す）
+
+### 手順3: #743 を閉じる
+
+- #743 にコメントした: https://github.com/retroeater/mj/issues/743#issuecomment-7602526547 （run の ID・ジョブの結論・アカウントごとの件数と費用の表、チャット側が確かめた事実〈morning.md の書き出し 2026-12-11 04:23 JST〉、残る作業の行き先 #564）
+- ラベル「状況: 待ち」を外し、閉じた（state closed、state_reason completed）
+- CBL-03 のログの `## 報告` の「未確認の項目」を「なし（…確かめた。CHAT-1211-CBL-04 で #743 を閉じた）」に直した（`## 指示` 欄は変わっていないことを確かめた）
+- docs/decisions: この指示に新しい決定も作業中の回答も無いので足さない
+
+
+### マージ
+
+- ドキュメントのみ（docs/logs の2ファイル）。push 直前に `git fetch origin` し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1211-cbl:cloudflare`。出力の範囲: `0a7e2d9ceb..ae9d7529ca`
+- 最初のコミットのメッセージに「close」と issue 番号を並べたところ mj-git-guard が止めたので、件名を言い換えてコミットし直した（issue は REST で閉じた）
+- この最終ログは docs/logs のみの追いの push で cloudflare へ入れる
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1211-cbl
-- ログ: https://github.com/retroeater/mj/blob/work/1211-cbl/docs/logs/CHAT-1211-CBL-04.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-CBL-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-cbl
 - 確認用URL: なし
-- マージ: 未
-- issue: #743
+- マージ: 済（ae9d7529ca、`0a7e2d9ceb..ae9d7529ca`、ドキュメントのみ）
+- issue: #743（閉じた）、#564（残る作業をコメントで移した）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -75,4 +122,4 @@ CHAT-1210-CBL-03 でマージした Claude 公式の X（@claudeai・@claudedevs
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed83a89b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0a7e2d9c.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0015a112.md
