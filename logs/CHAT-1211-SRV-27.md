@@ -110,6 +110,34 @@ CHAT-1211-SRV-26 の「判断が必要なこと」に平野さんが答えたの
 
 - 確かめ (a)〜(d): (a) 全テスト通過（3008 件）(b) 画面・印刷の撮り比べと計算済みスタイルでノイズのほかに違いなし（wayhome/ の1枚は上のとおり撮った回のもの）(c) コンソールに新しいエラーなし (d) 差分は SRV-26 の範囲と「決定」の直し、docs/logs・docs/decisions だけ（origin/cloudflare...HEAD で確かめる。下）
 - docs/decisions/site-review.md と docs/decisions/operations.md に `## 2026-12-11（CHAT-1211-SRV-27）` の節を足した
+- マージ: 直前に fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1211-srv:cloudflare`（37234c20a7..5e6ca4f885）。**マージした日時: 2026-12-11 08:27 JST**（30日後の `style.css` の片付けの起点）
+- マージの後: Workers Builds（mj）は success。本番の `/` は `style.min.css`、`/pro/` は `../style.min.css` を読む。本番の `style.min.css` は 1194 行で、手元と sha256 が一致。`style.css` も 200（UA に mj-internal）
+- #734 に段3③の完了をコメントした（issuecomment-7604017267）。レビューの提案1〜4 は issuecomment-7603985182 に移した
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-SRV-27.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
+- 確認用URL: 本番で確認した（`/`・`/pro/` が `style.min.css` を読む）。この版の印は、本番の `/style.min.css` が 1194 行（規則ごとに1行）であること
+- マージ: 済（5e6ca4f885、2026-12-11 08:27 JST。SRV-26 の切り替えと一緒）
+- issue: #734（段3③の完了をコメント。レビューの提案4つもコメントで移した）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+撮り比べの結果（直す前 b27・q27 と直した後 a27・r27）:
+
+| 比べたもの | 結果 |
+|---|---|
+| 画面 13ページ×明暗×390/1280（画面の高さ・全体） | live/ の既知のノイズ4枚と、wayhome/ 明・390 の全体 1枚（b27 を撮った回の画像の代わりの絵の出方。撮り直し6回と、`style.min.css` だけを前の版に替えた撮影で、CSS によらないことを確かめた）のほかは一致 |
+| 計算済みスタイル（52 組の全要素・疑似要素、カスタムプロパティを含む） | 一致 |
+| フォーカス 3枚 | 一致 |
+| 印刷 8ページ | 画素まで一致（SRV-26 の r26 とも一致）。帯・隠し文字・辞書の案内文 0 |
+| コンソール | `net::ERR_FAILED`（外部への要求を止めたもの）707 → 708 のほかに新しいエラーなし |
+
+大きさ（生 / gzip level 9 / brotli）: `style.css` 227,234 / 61,469 / 48,997、`style.min.css` 117,652 / 21,560 / 18,073（生で 48.2%、gzip で 64.9%、brotli で 63.1% 減）
 
 
 <!-- guide-links -->
