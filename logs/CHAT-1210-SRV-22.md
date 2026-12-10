@@ -1,0 +1,80 @@
+# CHAT-1210-SRV-22
+
+- 着手日時: 2026-12-10
+- 対象issue: #734（段3①）
+- ブランチ: work/1210-srv
+- 着手時HEAD: 2abef6139a（origin/cloudflare と同じ）
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：全体の直しの段3①　Bootstrap の JS（bootstrap.bundle.min.js）を全ページから外す
+Chat-Ref: CHAT-1210-SRV-22
+マージ: 承認済み（チャットで）
+作業ブランチ: クラウドセッションで実行する。work/1210-srv を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1210-srv を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1210-srv の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確かめ、一致しなければ作業せず報告する。
+
+## 目的
+
+全体の直し（#734）の段3の1本目。実行時に使われていない Bootstrap の JS を全ページから外す（CSS はこの指示では外さない）。あわせて、CHAT-1210-SRV-21 の5つの問いへの平野さんの答えを記録する。
+
+### 決定（2026-12-10、平野さん）
+
+- Bootstrap の JS と CSS は指示を分けて外す（①JS → ②CSS。1本にまとめる案は採らない。壊れたときに原因を分けるため）
+- 古いナビ（navbar.js が `document.write` で書く古いナビと、`style.css` の古いナビの規則〈`.navbar .nav-link`・ドロップダウン・`#searchBoxes` の開閉・`.mj-nav-new` の `--bs-navbar-*`〉）は、②では Bootstrap の規則を移すことだけをし、片付けは TOP の系列へ伝言して別の指示で行う（②で一緒に消す案・残す案は採らない）
+- `style.min.css` は、`style.css` を変えた作業ブランチのセッションがスクリプトで書いてコミットし、テストで `style.css` との一致を確かめる。ワークフローは変えない（`regenerate-page.yml` の契機に `style.css` を足して Actions に書かせる案は採らない）。docs/decisions/site-review.md の CHAT-1209-SRV-02 の節の決定2「再生成のときに `style.min.css` を書いてコミット」は、この形に置き換える
+- `style.min.css` に切り替えた後も `style.css` はしばらく配り続け、切り替えのマージから30日たち、Cloudflare の記録で `style.css` への要求がほぼ無くなったら `.assetsignore` で外す（すぐ外す案・期限を決めずに配り続ける案は採らない）
+- `theme-color` は、ページの一番上の帯（ナビ）の地の色に合わせる（新サイト 明 `#ffffff`／暗 `#1c1c1e`、番組の系統 `#1e1e1e`、r/ `#15130f`。値は CHAT-1210-SRV-21 の報告のもの。ページの地の色に合わせる案は採らない）。iPhone のプレビューを見てからマージする既決（D9）は変えない
+- この指示のマージは、下の「止まる条件」に当たらなければ承認済みとする（チャット側が変わる所と確かめの条件を示し、ほかの問いと分けて伺った）
+
+### 前提（チャット側。平野さんの決定ではない）
+
+- チャット側の判断: 変えるのは、(1) bootstrap.bundle.min.js を読む箇所（生成スクリプト・テンプレート・手書きの HTML。CHAT-1210-SRV-21 の表 (d) のもの）の削除と、それによる生成物の再生成 (2) `table.js` の `.bs.collapse` のリスナー（相手が無く使われていない）の削除 (3) bootstrap.bundle.min.js を名指しするテスト・`_headers`・`.assetsignore`・docs の記述の直し (4) 上の「決定」の docs/decisions/site-review.md への記録。`assets/vendor/bootstrap/js/` のファイルそのものは、どこからも読まれなくなったことを確かめたうえで消す
+- ほかの系列の受け持ちのファイル（TOP の `navbar.js`・`assets/nav.js`、AIC の `workers/ask/`、各ページの系列の生成スクリプト）は、読み込みの1行を消すことのほかは変えない。navbar.js が書く古いナビの `data-bs-*` は残す（片付けは TOP）
+- 全ページの再生成は CLAUDE.md「判断・作業の原則」のとおり。再生成で変わる範囲（無関係なページ・シート側の変更の反映を含む）をログに書く
+- `style.css` はこの指示では変えない（範囲の外に残った古い記述3つと `style.min.css` は②・③で行う）
+
+## 手順
+
+1. CHAT-1210-SRV-21 のログの表 (c)(d) を今の実物で確かめ直し、食い違いをログに書く。`git branch -r --no-merged origin/cloudflare` の未マージの work/ ブランチで、変えるファイルと重なるものを見る。
+2. 外す前に、代表のページ（`index.html`・`pro/index.html`・`pro/<1人>/index.html`・`title/index.html`・`live/index.html`・`houou/index.html`・`saikyo/index.html`・`log/index.html`・`calendar/index.html`・`wayhome/index.html`・`about/index.html`）を手元の配信で、幅 390px と 1280px、明と暗の配色でスクリーンショットに撮り、ブラウザのコンソールのエラーを控える。
+3. 「前提」の (1)〜(4) を行い、全ページを再生成する。`python3 -m unittest discover -s scripts/tests` を回す。
+4. 外した後に手順2と同じページ・幅・配色で撮り、前後を比べる（画素の差が出たページは、差のある所をログに書く）。コンソールのエラーを前後で比べる。docs/notes/self-review.md のとおり、差分をサブエージェントに1回レビューさせる（観点: 外し漏れ・動きが変わる所・受け持ちの外の変更）。要修正が出たら直さずに止まる。
+5. 確かめる: (a) テストがすべて通る (b) 前後のスクリーンショットで見た目が変わっていない (c) コンソールに新しいエラーが無い (d) `git grep -n "bootstrap.bundle"` が、経緯の記録（docs/decisions・docs/logs・docs/notes の経緯の行）のほかで0件 (e) 差分が「前提」の (1)〜(4) と再生成の生成物・docs/logs だけ。すべて満たしたら、CLAUDE.md「ブランチ運用」の手順で cloudflare へマージする。
+
+## 止まる条件
+
+- 「指示」欄の末尾がこの指示文の末尾と一致しない
+- 手順4のレビューで要修正が出た。手順5の (a)〜(e) のどれかを満たさない
+- ほかの系列の受け持ちのファイルを、読み込みの1行を消すほかに変える必要が出た（変えずに止まる）
+- 未マージの work/ ブランチが、変える同じ箇所を変えている、または取り込みで衝突する（同じファイルの別の箇所の変更では止まらず、ログに書く。両方の変更が両立する衝突〈追記どうし・隣り合う行〉は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる）
+- 再生成で、Sheets API の 429 などによりページが欠けた
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（前後のスクリーンショットを比べた結果の表を含める）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1210-SRV-22.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+- 0章: 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。work/1210-srv はマージ済みで origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare` で進めた
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 5ee88598）: https://github.com/retroeater/mj-logs/tree/main/guide/5ee88598
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2abef613.md

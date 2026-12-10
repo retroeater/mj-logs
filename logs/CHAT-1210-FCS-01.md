@@ -77,6 +77,25 @@ Chat-Ref: CHAT-1210-FCS-01
 
 ## 経過
 
+### 着手前の確認
+
+- CLAUDE.md の鮮度: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件（起動時の版で読んだ）
+- 識別子 FCS: コミット・docs/logs の履歴とも0件。`CHAT-1210-FCS-01` のコミットも0件。`origin/work/1210-fcs` は無く、`git checkout -b work/1210-fcs origin/cloudflare` で用意した（着手時 HEAD 5ee8859892）
+- 0. 指示欄の末尾: ログの `## 指示` の最後の行は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある
+- #376: state open。コメント4件（最後は 2026-12-09T23:51 の BDR-06 の結論のコメント）。他セッションの着手中なし。着手中のコメント: https://github.com/retroeater/mj/issues/376#issuecomment-7578107466 （本文・状態・ラベル〈「状況: 保留」を含む〉は変えていない）
+- 指示文の「決定」の欄: 平野さんの判断と読めない行は無い（「前提」はチャット側と明記されている）
+- 続きの本数: 新しい系列の最初の指示（#376。前の論点 #735 の系列 BDR からの移りは指示文の前提で平野さんの了承済み）なので数えない
+
+### 手順1
+
+- CHAT-1210-BDR-06 の `## 報告` を、状態「完了」・判断が必要なこと「なし（回答: …）」に直し（2abef6139a）、docs/logs のみの差（BDR-06 と この指示の始めのログ）を cloudflare へ push した: `5ee8859892..2abef6139a  work/1210-fcs -> cloudflare`
+- 未マージの work/ ブランチ: `git branch -r --no-merged origin/cloudflare` は7本（チャット側の見た約60本から減っていた）。docs/logs・docs/decisions 以外を変えているのは5本: 1103-ryo5・1115-rsc-autowrite・1204-prp-nenpyo・1209-rsc・1210-cbl。
+  前提に挙げた houou/ の生成のファイル（`scripts/generate_houou_pages.py`・`scripts/lib/houou_race.py`・`assets/league.js`・`assets/league_race.js`・`style.css`）を変えているのは 1204-prp-nenpyo の `style.css` だけで、変えているのは pro/ の年表の節（`.mj-pro-timeline`・`.mj-pro-dot`・`.mj-pro-tag`、5506行目の後ろへの追加）。houou/ の節ではないので止まらない（同じファイルの別の箇所）。
+  1115-rsc-autowrite は `scripts/lib/sheets_write.py` を変えている（この指示でも `WRITABLE` に行を足す。ぶつかるかは仕上げで見る）。1210-cbl の `fetch_cyber_forecast` は名前に forecast を含むが別物（国家サイバー統括室）
+- 同じ目的の issue・ブランチ: 未マージのブランチのコミットの件名に昇降級予測・forecast（houou）を扱うものは無い
+- Ampai（`app.ampai.jp`）はこのセッションのプロキシで拒否される（CONNECT 403）。取得はワークフローの実行環境で行う
+
 ## 報告
 
 - 状態: 対応中
