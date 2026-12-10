@@ -65,6 +65,10 @@ Chat-Ref: CHAT-1210-SRV-22
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。work/1210-srv はマージ済みで origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare` で進めた
+- 手順1: SRV-21 の (c)(d) を確かめ直した。bootstrap.bundle.min.js を読むのは `scripts/lib/page.py` の HEAD_TEMPLATE（112行）と `404.html`（13行）だけ（ほかは生成物）。`.bs.collapse` のリスナーは `table.js` だけで、相手の `#searchBoxes` はどのページにも無い。`_headers`・`.assetsignore`・`scripts/tests`・`workers/`・`.github/` に bootstrap.bundle・`bootstrap/js` の名指しは無い。未マージの work/ ブランチで page.py・404.html・table.js・`_headers`・`.assetsignore`・assets/vendor を変えるものは無い
+- 手順2: 代表13ページ（index・pro/・pro/ayumu.shikata.39/・title/・live/・houou/・saikyo/・log/・calendar/・wayhome/・about/・404・rh_results）を 明暗×390/1280 で撮った（ローカルの http.server、外部への要求は止める、動きを減らす設定）。ノイズの基準に同じ条件で2回撮った（before・before2）。コンソールのエラーは外部への要求を止めた `Failed to load resource: net::ERR_FAILED` だけ
+- 手順3: page.py と 404.html から読み込みの行（と、それだけを指していた `<!-- JavaScripts -->` のコメント）を消し、table.js の `.bs.collapse` のリスナーとコメントを消し、assets/vendor/bootstrap/js/bootstrap.bundle.min.js を消した（f3963feb7b）。テスト 2953 件 OK。全ページの再生成は作業ブランチで regenerate-page.yml（target_page=all）を回した
+- docs: bootstrap.bundle を名指すのは docs/notes/perf-baseline.md（2026-12-09 の計測の記録。測った時点の値として残す）だけ。CLAUDE.md「構成」の「Bootstrap 5.3.8 をローカル配信」は CSS が残るので変えない
 
 <!-- guide-links -->
 ---
