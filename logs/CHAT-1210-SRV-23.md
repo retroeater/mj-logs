@@ -81,6 +81,56 @@ Chat-Ref: CHAT-1210-SRV-23
   - docs（4abccabd4c）: CLAUDE.md「構成」の「Bootstrap 5.3.8 をローカル配信（assets/vendor）」を「Bootstrap は読まない（使う規則は style.css の先頭へ移した、#734）」に、docs/notes/design.md の本文色の行の「`style.css` に定義なし」を移した変数の場所に直した。CLAUDE.md は 21,541 バイト（上限 25,600）
   - テスト 2989 件 OK。`scripts/check_asset_limits.py` は OK
   - 全ページの再生成: 作業ブランチで regenerate-page.yml（target_page=all）を回した（run 48498611245）
+- 再生成: run 48498611245（成功。regenerate・wayhome_prev・houou_seat_issue は success、wayhome_notice は skipped）。コミット 42891f9da1。変わったのは 3,793 枚の HTML の bootstrap.min.css の `<link>` の1行の削除だけ（追加 0 行。sitemap の lastmod も変わらなかった）。欠けたページなし。ログのコミットと行き違ったので `origin/work/1210-srv` を取り込んだ（0e5dc7a52c、衝突なし）
+- 手順4（after・after2 を撮った。比べ方は手順2と同じ）:
+  - 計算済みスタイル: before と after で、カスタムプロパティ（`--*`）を除く全プロパティが全要素・全擬似要素で一致（52組）。違いは、写さなかった使われていない `--bs-*` 変数（`--bs-breakpoint-*`・`--bs-primary-*` など）が無くなったことだけで、両方にある変数の値は1つも変わっていない
+  - スクリーンショット: 表のとおり。ノイズのほかに違いなし。フォーカス（index・pro/・houou/、明 1280）の画像は前後で画素まで一致し、フォーカスは前後とも「本文へスキップ」（x0・y3・113.875×17）
+  - コンソール: before・before2・after とも `net::ERR_FAILED` ×712（外部への要求を止めたもの）だけ。新しいエラーなし
+- レビュー（新しい文脈のサブエージェント1回）: **要修正あり**。指示の手順4のとおり直さずに止まる
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 印刷の見た目が変わる。`style.css` の `<link>` は全ページ `media="screen"` で、外した bootstrap.min.css の `<link>` には media が無かった。移した塊は印刷では当たらなくなる | 確かめた（下）。直さずに止まり、「判断が必要なこと」に挙げた |
+| 写し漏れ: 配信の HTML・JS に出る Bootstrap のクラスは4つだけ。写していない規則でページに当たりうるのは `[data-bs-theme]` の変数・`.navbar[data-bs-theme=dark]`・`@keyframes` だけで、どれも使う所なし。`var(--bs-…)` の参照はすべて定義あり（`--bs-body-text-align`・`--bs-link-opacity` は元の Bootstrap でも未定義）。`assets/*.css` は Bootstrap に頼らない | 問題なし |
+| 値: Reboot 76 規則・`:root` の 18 変数・`.visually-hidden`・`.navbar`・`.navbar-expand-lg` は元と一致。並びの違いは `.navbar` と `.visually-hidden` の前後だけで、カスケードは変わらない。旧 style.css の部分は1文字も変わっていない | 問題なし |
+| 受け持ちの外: HTML は `<link>` 1行の削除だけ。navbar.js・assets/nav.js・workers/・generate_*.py・古いナビの規則は変わっていない。(d) の grep は docs の外で0件 | 問題なし |
+| 出どころ・ライセンスのコメント: `/*!` で bootstrap.min.css の先頭と同じ3行（版・著作権・MIT）を入れていて、MIT の表示として足りる | 問題なし |
+| 提案: `scripts/generate_about_page.py:92` のクレジットの行のコメント「Bootstrap を外す段で、この行を消す」が、Bootstrap 由来の規則を配り続ける今の形と食い違う | 「判断が必要なこと」に挙げた（受け持ちの外のファイルなので触っていない） |
+| 提案: docs/notes/cloudflare.md の「Reduce unused CSS（Bootstrap CSSの削減）\| 見送り」が実態と合わなくなる | マージのときに直す（docs のみ。今はマージしないので触っていない） |
+| 提案: `style.css` の「index.html は style.css を読み込まないので影響を受けない」は前から実態と食い違う | 見送り（範囲の外。SRV-21 の「範囲の外に残った古い記述」と同じ扱いで次の指示へ） |
+
+- 印刷の確かめ（Playwright の `emulateMedia({ media: 'print' })`、pro/ayumu.shikata.39/）: 前（cloudflare）は body の margin 0・`system-ui` の字・行の高さ 24px・`.visually-hidden` の幅 1px。後（作業ブランチ）は margin 8px・Times New Roman・行の高さ normal・`.visually-hidden` の幅 auto（隠し文字の「（新しいタブで開く）」など、スキップリンクが紙に出る）。レビューの推論どおり
+- `style.css` の `media="screen"` は `scripts/lib/page.py` に入った時（44c9f6f984）から付いている。理由を書いた記録は docs に見当たらない
+- 大きさ（ページあたりの CSS。生 / gzip level 9 / brotli、Node の zlib で測った）: 前 bootstrap.min.css 232,065 / 30,601 / 22,747 ＋ style.css 217,341 / 58,589 / 46,845 ＝ 449,406 / 89,190 / 69,592（2本）。後 style.css 226,655 / 61,265 / 48,830（1本）。減り 222,751 / 27,925 / 20,762（生で 49.6%、要求が1本減る）。`style.css` に足したのは 9,313 バイト（塊だけの gzip 3,118・brotli 2,580）
+- マージしなかった。作業ブランチには未マージのコード（b38b0c374e ほか）が残るので、docs/notes/branch-operations.md「マージするとき」の「未マージのコードを残したまま判断待ちで終わる指示は入れない」により、ログと決定も cloudflare へは入れない（続きの指示のマージで一緒に入る）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1210-srv
+- ログ: docs/logs/CHAT-1210-SRV-23.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-srv
+- 確認用URL: プレビューは見ていない（ローカルの配信で 13 ページ×明暗×2幅を確かめた）。見た目の印は無い（画面の見た目を変えない作業）
+- マージ: しない（レビューで要修正。止まる条件に当たった）
+- issue: #734 に判断待ちのコメントを書く
+- 判断が必要なこと:
+  - 印刷の見た目（要修正）: `style.css` が `media="screen"` で読まれるため、Bootstrap から移した規則（Reboot・`.visually-hidden` など）が印刷では当たらなくなり、印刷で隠し文字・スキップリンクが出て、余白・字が既定に戻る。直し方の案:
+    - 案A（推し）: `scripts/lib/page.py`・`404.html` の `style.css` の `<link>` から `media="screen"` を外す。要求は増えない。印刷にも `style.css` の全部が当たるので、印刷の見た目は「今の印刷」とは変わる（画面に近くなる）。全ページの再生成が要る
+    - 案B: 移した塊を別のファイル（例: `assets/base.css`）にして media なしで読む。印刷は今と同じになるが、要求が1本増え、ファイルが1つ増える
+    - 案C: 印刷の変化を受け入れて、このままマージする（決定に書く）
+  - `scripts/generate_about_page.py:92` の「このサイトについて」のクレジットの行（「画面の部品 / Bootstrap / MIT License」）に「Bootstrap を外す段で、この行を消す」とコメントがあるが、Bootstrap から写した規則を配り続けるので、行は残すのが合う。行とコメントをどうするか（受け持ちの系列〈このサイトについて〉への伝言を含む）。ライセンスの表記は、`style.css` の塊の頭に `/*!` で著作権と MIT の行を入れてあり、MIT の表示としてはこれで足りる。ただし次の段3③の `style.min.css` でコメントを落とすときに `/*!` のコメントを残す必要がある
+- 未確認の項目: なし
+- エラー: なし
+
+前後のスクリーンショット（代表13ページ×明暗×390/1280。画面の高さ 900px と全体〈fullPage〉の2通りで計104枚、フォーカス3枚。値は違う画素の割合）:
+
+| ページ・撮り方 | before と before2（同じコード） | before と after | after と after2（同じコード） | 扱い |
+|---|---|---|---|---|
+| live/ 明 1280（画面・全体） | 0 | 0.460%・0.375%（x456〜824・y207〜834） | 0.460%・0.375%（同じ範囲） | ノイズ（同じコードでも同じ差が出る） |
+| live/ 明 390（画面・全体） | 0 | 1.491%・1.193%（x16〜374・y207〜834） | 0 | ノイズ（CHAT-1210-SRV-22 の before と before2 で同じ値・同じ範囲。before と after2 でも同じ差） |
+| pro/ayumu.shikata.39/ 全体（暗 1280・明 1280） | 0.001%（暗） | 0.001%（明） | 0.001%（明） | ノイズ（同じ所〈x812〜815〉に同じコードでも出る） |
+| title/ 明 390（画面） | 0.002% | 0.002% | 0 | ノイズ（before と before2 で同じ値・同じ範囲） |
+| ほか（12ページ×4、live/ の暗、フォーカス3枚） | 0 | 0 | 0 | 違いなし |
 
 <!-- guide-links -->
 ---
