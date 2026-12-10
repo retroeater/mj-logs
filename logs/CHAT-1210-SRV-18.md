@@ -1,0 +1,71 @@
+# CHAT-1210-SRV-18
+
+- 着手日時: 2026-12-10
+- 対象issue: なし（ドキュメントのみ）
+- ブランチ: work/1209-srv
+- 着手時HEAD: 4c421ebaad
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：コントラストの表の2行を直し、CHAT-1209-SRV-16・17 のガイド文書の直しと合わせて cloudflare へマージする
+Chat-Ref: CHAT-1210-SRV-18
+マージ: 承認済み（チャットで）
+作業ブランチ: クラウドセッションで実行する。未マージの work/1209-srv を続けて使う（CHAT-1209-SRV-16・17 の判断待ちの直しに続けてマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1209-srv を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1209-srv の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確かめ、一致しなければ作業せず報告する。work/1209-srv に ea12ca14ad（SRV-16）と 313d09902b（SRV-17）が含まれていなければ止まる。
+
+## 目的
+
+CHAT-1209-SRV-17 の「段に当てはまらない色」2件に平野さんが答えたので、docs/notes/design.md「コントラストの基準」の表の2行を直し、SRV-16・17 の直しと合わせて cloudflare へマージする。コード・生成物・テスト・hook・ワークフローは変えない。
+
+### 決定（2026-12-10、平野さん）
+
+- コントラストの基準の段の読み方を直す（案A）: 7:1 の段は「面の上の本文と灰色の字」に限る。ページの地の上の灰色の字（例: 新サイトの灰色の字 `#555555` on `#f2f2f7`、6.68:1）とラベル（例: houou/ の個人成績のラベル `#5a6170`、白地 6.3:1）は 4.5:1 の段に入れる。色は変えない（色を濃くする案B・表の下に書き残して後で決める案C は採らない。CHAT-1209-SRV-02 の D8 の元の文面「地の上の灰色の字は 4.5:1」に合わせたもの）
+- この2行の直しを入れたうえで、SRV-16・17 のガイド文書の直しを cloudflare へマージしてよい（チャット側が直す2行の中身と、SRV-16・17 の報告の差分の全体を示し、ほかの問いと分けて伺った）
+
+### 前提（チャット側。平野さんの決定ではない）
+
+- 直すのは docs/notes/design.md「### コントラストの基準」の表の1行目（対象の列を「面の上の本文・灰色の字…」に）と2行目（対象の列に「ページの地の上の灰色の字、ラベル」を足し、実物の例に上の2色を足す）だけ。表の中のリンクを 7:1 の段に入れた書き分け（#345 の既決）は変えない
+- マージで動く自動処理の見込み: 変わるのはドキュメントだけなので、Workers Builds のビルドもページの再生成も動かない見込み（SRV-15 と同じ。動いたら結果をログに書く）
+- SRV-17 の報告の work/1205-top（2026-12-06 から止まり、中身は TOP-53・54 で作り直して cloudflare に入った古いブランチ）が docs/handover.md の「最終更新」を変えている件は、実際の作業との重なりではないとみて止まらない。ほかの未マージの work/ ブランチが同じ節を変えていたら止まる
+
+## 手順
+
+1. 未マージの work/1209-srv を用意し、origin/cloudflare を取り込む。取り込みで生成物でない文書が衝突したとき、両方の変更が両立する衝突（追記どうし・隣り合う行）は、両方を残して解いてよい。解いた後の該当箇所をログに引用する。それ以外の衝突は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突は除く）。
+2. design.md の表の2行を直し、docs/decisions/site-review.md に `## 2026-12-10（CHAT-1210-SRV-18）` の節で「決定」を書く。docs/logs/CHAT-1209-SRV-17.md の `## 報告` の状態の末尾に ` / 続き: CHAT-1210-SRV-18` を足す（`## 指示` 欄は変えない。SRV-16 のログは SRV-17 へ続きを足し済み）。この2行の直しを、サブエージェントに1回レビューさせる（docs/notes/self-review.md。観点: 決定の文面との一致・表のほかの行との矛盾）。要修正が出たら直さずに止まる。
+3. 確かめる: (a) `python3 -m unittest discover -s scripts/tests` がすべて通る (b) `git diff origin/cloudflare...HEAD --stat` の変更が、SRV-17 の報告の差分の13ファイルと SRV-18 のログだけ (c) CLAUDE.md・docs/handover.md・docs/notes/chat-side-operations.md が `check-assets.yml` の警告域の内 (d) 未マージの work/ ブランチ（work/1209-srv と work/1205-top のほか）が、変える文書の同じ節を変えていない。すべて満たしたら、CLAUDE.md「ブランチ運用」の手順で cloudflare へマージする。
+
+## 止まる条件
+
+- 「指示」欄の末尾がこの指示文の末尾と一致しない。work/1209-srv がリモートに無い、または ea12ca14ad・313d09902b を含まない
+- 手順2のレビューで要修正が出た。直しが表の2行より広がる必要が出た（直さずに止まる）
+- 手順3の (a)〜(d) のどれかを満たさない
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1210-SRV-18.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+- 0章: 指示欄の末尾が指示文の最後の行と一致。origin/work/1209-srv（4c421ebaad）はリモートにあり、ea12ca14ad・313d09902b を含む。同じ Chat-Ref のコミットなし。雛形の行の欠けなし（冒頭に「マージ」の1語の行があり、指示文の外の平野さんの言葉として扱った）
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj bb70698f）: https://github.com/retroeater/mj-logs/tree/main/guide/bb70698f
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb70698f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md
