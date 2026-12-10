@@ -78,7 +78,7 @@ CHAT-1211-SRV-26 の「判断が必要なこと」に平野さんが答えたの
 - 手順2:
   - `scripts/build_style_min.py`: 規則ごと（文字列・コメントの外の `}` の後ろ）に改行する。① 空白の詰めを ASCII の空白（` \t\r\n\f`）だけにした（先頭・末尾の削りも同じ）② 文字列とコメントの外に `\` か ASCII 以外の字があれば ValueError で止める ③ 消すコメントの前後（間に続くコメントは飛ばす）が、前は `[A-Za-z0-9_\-.@#+]`、後ろは `[A-Za-z0-9_\-.(%+]` の字どうしなら止める（`a/**/b`・`1/**/.5`・`foo/**/(`・`.a/**/.b`。`.a/**/.b` は消しても `.a.b` で意味は変わらないが、`1/**/.5` と同じ形なので一緒に止める）④ `/*!` の後ろは、元に空白があったときだけ改行にし、語の間（空白なし）なら足さない
   - 今の `style.css` は②③で止まらなかった（文字列とコメントの外に `\`・ASCII 以外なし、前後に字が付いたコメントなし、NBSP なし）。`style.min.css` は 7 行 → 1194 行
-  - `scripts/tests/test_style_min.py`: 一致の確かめはそのまま（改行した形で比べる）。縮め方の検査を 7 本 → 11 本（`@media` の入れ子の改行、コメントの見張り5形、規則ごとの改行、NBSP、エスケープ、語の間の `/*!`）。直す前のスクリプトで新しいテストを回すと 12 本中 10 本が落ちた（直す前のコードでは通らない）
+  - `scripts/tests/test_style_min.py`: 一致の確かめはそのまま（改行した形で比べる）。縮め方の検査を 6 本 → 11 本（`@media` の入れ子の改行、コメントの見張り5形、規則ごとの改行、NBSP、エスケープ、語の間の `/*!`）。直す前のスクリプトで新しいテストを回すと 12 本中 10 本が落ちた（直す前のコードでは通らない）
   - docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」に、`style.min.css` だけの衝突の解き方を1項目足した。docs/notes/static-generation.md「style.css の共通クラス」の行に、書き直さずにマージしたときの影響と衝突のときの参照を足した
   - §12 の移し: docs/notes/video-wayhome.md「video_wayhome の全面リデザイン」に「ヒーローの字と濃色固定の理由」の項目を足し（§2「トーン」と §12「トーン: 実装して分かったこと」から）、同じ節の頭の「new-site-design.md §12 に集約した」に移した旨を、濃色固定の項目の「§2 と §12 の両方に記載」を「理由は次の項目」に替えた。docs/notes/design.md「濃色固定の例外」の帰り道の行の出典を video-wayhome.md の項目に替えた（design.md の「色」の表で §12 を挙げる行〈トークン・コントラスト・命名〉と共有ボタンの行は、この指示の範囲〈濃色固定の例外〉の外なので替えていない）
   - コミット: d21d41c43f（スクリプト・テスト・style.min.css）、1ae34c655f（docs）
@@ -90,16 +90,37 @@ CHAT-1211-SRV-26 の「判断が必要なこと」に平野さんが答えたの
   - ② `.zz\:t`・`.zz-é`: どちらも止まった
   - ③ `opacity: 1/**/.5`・`calc/**/(1px + 2px)`: どちらも止まった
   - 衝突: 手元の一時の clone（push しない）で、`style.css` の 44 行目（`body` の規則）と 7995 行目を別々に変えた2本を merge すると、衝突なしで合わさり、合わさった `style.min.css` はスクリプトで書き直したものと一致した。隣り合う規則（`body` と `hr`）を変えた2本では `style.min.css` だけが衝突し、足した手順（cloudflare 側を採って書き直す）で解くとテストが通り、両方の変更が残った
+- 手順4（画面）: 直した後（a27）を直す前（b27）と比べた。カスタムプロパティを含めて計算済みスタイルは 52 組の全要素で一致（変わったカスタムプロパティも無い）。画素の違いは live/ の 390 の4枚（既知のノイズ。x16〜374・y207〜834 の 1.491%／1.193%）と、wayhome/ の明るい配色の 390 の全体の撮影の 2.227%（x13〜311・y924〜3785）
+  - wayhome/ の違いは、画像の読み込みに失敗したときの代わりの絵（`data-fallback`）が b27 では一部のカードで出ていなかったもの。同じページを今の版で6回撮り直すと6回とも a27 と一致し、b27 とは同じ箇所が違った。さらに、`style.min.css` だけを直す前の版に差し替えて（Playwright の route で配る中身を替え）撮ると、今の版と画素まで一致した。違いは CSS の書き出しの違いではなく、b27 を撮った回のもの（サーバーを起こした直後の1回目の撮影）
+  - フォーカスの3枚: 一致
+  - 参考: SRV-26 の after（a26）とも比べた。画素の違いは live/ のノイズ4枚と pro/ayumu.shikata.39/ 全体 1280 の 0.001%（既知のノイズ）だけで、計算済みスタイルは一致（取り込んだ TOP-63 の navbar.js の変更でも、撮った範囲の見た目は変わっていない）
+- 手順4（印刷）: r27 を q27・r26 と比べ、8ページとも画素まで一致。帯・隠し文字・辞書の案内文 0、本文の上余白・高さ・エラーの数も一致
+- コンソール: b27 は `net::ERR_FAILED` ×707、a27 は ×708（外部への要求を止めたもの。wayhome/ の代わりの絵の出方で数が揺れる）。ほかのエラーは無い（FOCUS の3行は撮影スクリプトの記録）
+- 大きさ（生 / gzip level 9 / brotli、Node の zlib）: `style.css` 227,234 / 61,469 / 48,997 → `style.min.css` 117,652 / 21,560 / 18,073（生で 48.2%、gzip で 64.9%、brotli で 63.1% 減。SRV-26 の1行の形〈116,465 / 21,459 / 18,034〉より、改行の分だけ生で 1,187 バイト・gzip で 101 バイト・brotli で 39 バイト大きい）
+- 手順4（レビュー）: 新しい文脈のサブエージェントに `git diff fb10cbaad0 1ae34c655f`・決定・CLAUDE.md「コード規約」を渡し、指示の観点（縮め方の誤り・守りの抜け・衝突の解き方の文の分かりやすさ・§12 の移しの正確さ・受け持ちの外の変更）で1回見せた。結果は要修正なし
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: `.a/**/.b` を止めるのは誤検知（`.a.b` に詰めても字句は同じ）。止める要があるのは前が数字のときだけ（`build_style_min.py` の GLUE_AFTER の `.`） | 見送り（#734 にコメントで移した。止まる側に倒れるので害は無い） |
+| 提案2: 引用符の無い `url(...)` の中の `/*` は CSS ではコメントにならないが、コメントとして扱う（`url(/**/x.png)` が `url(x.png)` になる） | 見送り（#734 に移した。`style.css` の `url(` 11件はすべて引用符付き） |
+| 提案3: 引用符の無い和文のフォント名（`font-family: ヒラギノ角ゴ ProN`）を書くと②で止まる | 見送り（#734 に移した。今の `style.css` に無く、止まる側に倒れる） |
+| 提案4: branch-operations.md の項目に「採る側は印を消すためだけで書き直しで上書きする」「書き直した後に `test_style_min.py` を回す」を足すと読み違いが減る。生成ページと同時に衝突したときの扱い、`@media(...){` と最初の内側の規則が同じ行になること | 見送り（#734 に移した。ガイド文に足すには表が要る、#492） |
+| 提案5: video-wayhome.md の「確認結果は…§12「パイロット: video_wayhome」」で文が終わっていない | 直した（docs のみ。下のコミット） |
+| 問題なし: 1ae34c655f の `style.css` を `minify()` に通した結果と `style.min.css` の一致、消すコメントと ASCII の空白を除いた中身の一致、`}` の後の改行が文字列・`/*!` の外だけ、`/*!` の後ろの扱い、守りが止めるもの（`1/**/%`・`@/**/media`・`1/**/e3`・`1px/**/-2px`・`calc(1px/**/+ 2px)`・`a/**//**/b` ほか）と通すもの（`a/**/:hover`・`a/**/ b`・`.a/**/#b` ほか）、static-generation.md の3本の定期実行の名前、§12 から移した内容が原文どおり、範囲の外の変更なし | — |
+
+- 確かめ (a)〜(d): (a) 全テスト通過（3008 件）(b) 画面・印刷の撮り比べと計算済みスタイルでノイズのほかに違いなし（wayhome/ の1枚は上のとおり撮った回のもの）(c) コンソールに新しいエラーなし (d) 差分は SRV-26 の範囲と「決定」の直し、docs/logs・docs/decisions だけ（origin/cloudflare...HEAD で確かめる。下）
+- docs/decisions/site-review.md と docs/decisions/operations.md に `## 2026-12-11（CHAT-1211-SRV-27）` の節を足した
+
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b8085a85）: https://github.com/retroeater/mj-logs/tree/main/guide/b8085a85
+ガイド文書（この版を写した時点の最新、mj 5e6ca4f8）: https://github.com/retroeater/mj-logs/tree/main/guide/5e6ca4f8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b8085a85.md
