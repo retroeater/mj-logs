@@ -411,6 +411,29 @@ if __name__ == "__main__":
   - 360px・1280px とも横のはみ出しなし。ページのエラーなし（Cloudflare Web Analytics の読み込みの失敗はこのセッションのプロキシの拒否）
 - **第43期後期 C2 と平野良栄の確率は、プレビューでは確かめられない**: シートに書けず取り込みを実行していないので、進行中の期（43-2）はページに出ない。代わりに、手順1 の C2 の1回の取得から作った表で、同じ JS（`assets/houou_forecast.js`）を手元で動かした値（昇級 23.1%・降級 0.4%・予測ボーダー +81.2）を上の「手元の確かめ」に書いた。見込みからのずれは 0.1・0.2 ポイントで、±5 の止まる条件に当たらない
 
+### 差分の自己レビュー（新しい文脈のサブエージェント、1回目）
+
+対象: `git diff origin/cloudflare...HEAD`（docs/logs と生成物を除く）。観点は docs/notes/self-review.md のとおり。サブエージェントも `python3 -m unittest discover -s scripts/tests`（2965件 OK）を流した。
+
+| 指摘 | 扱い |
+|---|---|
+| 1 要修正: URL に組が入らず、組のあるリーグ（D2 2組など）の選手を選んだ URL を開き直すと1組が出て、選手の推移が消える | 直した（c75df4c884）: 2組以降だけ `group` を付けて読む（new-page-checklist.md に足した、aa4914e60c）。手元で `?term=43-1&league=D2&group=2&round=3` → 名前を押す → 開き直すと D2 2組のまま推移が出ることを確かめた |
+| 2 要修正: static-generation.md の houou/ の件数が 13 のまま | 直した（aa4914e60c）: 14 |
+| 3 提案: 知らない帯の印（入替戦など）を昇級の境として読み、止めない | 直した: 印は「昇級」「決定戦」「降級」だけを帯にし、ほかの文字と、昇級の印が降級の印より下にあるときは止める（テスト2件） |
+| 4 提案: 順位を読めない行で表の出力が TypeError で落ち、止める理由が出ない | 直した: 書式を直した |
+| 5 提案: 期の読み込みに失敗した後の操作で TypeError。続けて切り替えると古い応答が上書き | 直した: 成功するまで `state.key` を変えず、最後の要求だけを出す。操作は読み込み済みのときだけ |
+| 6 提案: A1 の一覧の列の見出しが「昇級」のまま | 直した: 列の見出しを表の上の帯の文字（決定戦）にする。手元で第42期 A1 で「決定戦」を確かめた |
+| 7 提案: 進行中の期の名前（Ampai の表記）を名前の辞書に通していない | 見送り（仮置き17のまま。取り込みを一度もしていないので食い違う名前の有無を確かめられない。「判断が必要なこと」に書く） |
+| 8 提案: σ と試行回数を説明文と JS の2か所に書いている | 直した: 生成スクリプトの定数 `FORECAST_SIGMA`・`FORECAST_TRIALS` から説明文と `data-sigma`・`data-trials` に渡す（JS の値は既定値として残す） |
+| 9 提案: A1・A2 の全節数を前の期の値にしているのに `簡略化:` が無い | 直した: `a_rounds()` に `簡略化:` を足した |
+| 10 提案: 見出しを書く前に止まったタブが残ると、次の取り込みで見出しの無いタブに追記し、houou_pages の生成が止まる | 直した: タブが空なら見出しを先に書く |
+| 11 提案: B 以下で試合数の最大が節×4に足りなくても警告だけで書く | 直した: 足りなければ止める（入力の誤りか節の途中）。多いとき（先打ち）は警告のまま |
+| 12 提案: 取り込みが取り消されても再生成が動く | 直した: regenerate は houou_import が success か skipped のときだけ |
+| 13 提案: workflow_call の経路（呼ばれたときに regenerate が動くか）を実行で確かめていない | 見送り（読んだ限りで壊れない〈未定義の入力は '' と同じに比べられ、skipped の needs は止めない〉とサブエージェントも見た。作業ブランチで regenerate-saikyo などを動かすと生成物が混ざるので、マージの前の確かめにする。「未確認の項目」に書く） |
+| 14 提案: 索引のコメントが古い | 直した |
+
+直した後: `python3 -m unittest discover -s scripts/tests` 2967件 OK。手元（http.server・Playwright 360px）で既定の表示の URL が素のまま、D2 2組の開き直し、期の切り替え（42-2 → 42-0 で A1・「決定戦」）、説明文の「標準偏差 39.5〉の正規分布で10,000回」を確かめ、ページのエラーは0件
+
 ## 報告
 
 - 状態: 対応中
@@ -427,12 +450,12 @@ if __name__ == "__main__":
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 50307073）: https://github.com/retroeater/mj-logs/tree/main/guide/50307073
+ガイド文書（この版を写した時点の最新、mj cb742044）: https://github.com/retroeater/mj-logs/tree/main/guide/cb742044
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/50307073/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cb742044/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2abef613.md

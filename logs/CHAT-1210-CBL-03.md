@@ -94,17 +94,26 @@ CHAT-1210-CBL-02（判断待ち、#743）の「判断が必要なこと」に答
 - cloudflare との差のファイル: `.github/workflows/fetch-cyber-forecast.yml`・`docs/decisions/automation.md`・`docs/logs/CHAT-1210-CBL-02.md`・`docs/logs/CHAT-1210-CBL-03.md`・`docs/notes/cloud-sessions.md`・`docs/notes/github-actions.md`・`scripts/fetch_cyber_forecast.py`・`scripts/morning_report.py`・`scripts/tests/test_fetch_cyber_forecast.py`・`scripts/tests/test_morning_report.py`（止まる条件の範囲の内）
 - 決定1項目を docs/decisions/automation.md の末尾に `## 2026-12-10（CHAT-1210-CBL-03、#743）` で足した（マージより前のコミット）。「前提」のチャット側の判断は決定として書いていない
 
+
+### マージ
+
+- push 直前に `git fetch origin` し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1210-cbl:cloudflare`。出力の範囲: `8e9e023ba2..cb7420441d`
+- マージ後: cb7420441d を head にする Actions の実行は無かった（`actions/runs?head_sha=…` が0件。`regenerate-page.yml` の再生成は起きていない）。check-run は「Workers Builds: mj-pros-redirect」「Workers Builds: mj-scheduler」が success、「Workers Builds: mj」「Workers Builds: mj-ask」は確かめた時点で in_progress（今回の差分はページ・Worker を変えないので、本番の表示は変わらない見込み。本番反映は確かめていない）
+- #743 にマージ済みのコメントを書いた（上限と失敗の扱いは仮置きのまま採ったこと、`run-daily.yml` の冒頭のコメントは次に `run-daily.yml` を変える指示で直すこと、自己レビューで見送った提案2件、残りは翌朝の10節の確かめの後に閉じること）。#743 は閉じていない（ラベルは「状況: 待ち」のまま）
+- 最終ログは docs/logs のみの追いの push で cloudflare へ入れる
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1210-cbl
-- ログ: https://github.com/retroeater/mj/blob/work/1210-cbl/docs/logs/CHAT-1210-CBL-03.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1210-CBL-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-cbl
-- 確認用URL: なし
-- マージ: 未
-- issue: #743
+- 確認用URL: なし（ページ・生成物は変えていない）
+- マージ: 済（cb7420441d、`8e9e023ba2..cb7420441d`）
+- issue: #743（コメント。閉じていない）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目:
+  - マージの翌朝（2026-12-11 04:00 JST）の定期実行（run-daily のジョブ xcyber）の後、mj-logs の actions/morning.md に10節「Claude 公式の X の投稿」が出ることを、チャット側が朝の報告で確かめる（確かめた後に #743 を閉じる）。マージの直後に書き直された morning.md では、10節が「取得できず（@…: 取得のジョブのログに結果の行が無い）」になりうる（マージ前の実行のログに Claude 公式の印が無いため）
 - エラー: なし
 
 <!-- guide-links -->
