@@ -2,6 +2,7 @@
 
 ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手順。常設の issue は #568（棚卸しの記録はそのコメント）。
 
+- **URL の構造は保つ。** 検索エンジンに載っている URL を変える改善は慎重にし、変えるときは旧 URL からの対応表（`_redirects` の 301）を同じ変更で作る（後回しにすると漏れる。退役した `docs/new-site-design.md` §7・§9 から移した）
 - 「棚卸しの対象」「別名」の表と `_redirects` の一致は `scripts/tests/test_redirects_inventory.py` が確かめる（「仕組み」が Worker の行は下の項目。表の1・2列目と、`_redirects` の 200 でも末尾スラッシュ付けでもなく `# live: generated` 〜 `# live: end` の外の行）。`_redirects` に旧 URL の 301 を足す・消すときは、同じコミットで表の行も足す・消す
 - テストで拾えない転送（ダッシュボードのルール・JS の移動）は、足したときに下の表へ手で書く（docs/new-page-checklist.md の旧ページの項目）
 - 「仕組み」が Worker の行（ルートだけで動く別の Worker が返す 301）は「棚卸しの対象」に置き、`test_redirects_inventory.py` が `_redirects` の代わりにその Worker の `wrangler.jsonc` のルートと照合する（#641）

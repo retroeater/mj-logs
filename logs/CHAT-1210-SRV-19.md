@@ -57,16 +57,42 @@ gh-pages ブランチは 2026-12-10 に平野さんが削除した。git の hoo
 ## 経過
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致。`gh api repos/retroeater/mj/branches/gh-pages` は 404（Branch not found）。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。work/1210-srv はローカル・リモートとも無かったので `git checkout -b work/1210-srv origin/cloudflare` で作った
+- 1章: gh-pages の場所: `.claude/hooks/mj-git-guard.py` の docstring の deny の列挙（5行目）、`push_targets()`（59行目。refspec の宛先、無ければ `current_branch()`。呼び出しは gh-pages の判定だけ）、`judge()` の `if "gh-pages" in push_targets(args)`（222〜223行目）。`scripts/tests/test_git_guard.py` の `test_other_denies` の2件（113〜114行目）。docs/notes/skills.md の表の行（84行目）。判定は1か所で、refspec が無いときの現在ブランチの解釈は `push_targets()` の中にあった。未マージの work/ ブランチで3つのファイルを変えているものは0件
+- 2章: f15dc4ebaf で docstring の列挙の gh-pages・`push_targets()`（呼び出し元が gh-pages の判定だけだったので関数ごと）・判定の2行・テストの2件・skills.md の表の行を外した。`current_branch()` は cloudflare への force push の判定が使うので残した。`python3 -m unittest discover -s scripts/tests` 2953 件 OK
+- 自己レビュー（新しい文脈のサブエージェント、1回。渡したのは目的・f15dc4ebaf の差分・CLAUDE.md「コード規約」。観点はほかの判定を壊していないか・gh-pages の消し残し）: 要修正なし。`git grep -n push_targets` 0件、`python3 -m unittest scripts.tests.test_git_guard` 18件 OK を確かめた
+
+  | 指摘 | 扱い |
+  |---|---|
+  | 提案: `git push origin gh-pages` が通ることを許可側のテストに1件足す | 見送り（ブランチが無くなり、判定が戻る道筋が無い。指示の範囲は外すことだけ） |
+  | 提案: docs/notes/cloudflare.md の「現在の `cloudflare` / `gh-pages` の先頭には無い」などの gh-pages の記述は古い | 見送り（範囲の外。報告の「判断が必要なこと」に書く） |
+
+- 3章: (a) テスト 2953 件 OK (b) `git diff origin/cloudflare...HEAD --stat` は `.claude/hooks/mj-git-guard.py`・`scripts/tests/test_git_guard.py`・docs/notes/skills.md・docs/decisions/site-review.md・docs/logs/CHAT-1210-SRV-19.md の5ファイル (c) `git grep -n gh-pages -- .claude/hooks scripts/tests/test_git_guard.py` 0件（`grep -rn` では、git が無視する手元の `.claude/hooks/__pycache__/` の古いバイトコードが当たる。リポジトリの外のキャッシュなので数えない）
+- マージ: 再fetchして `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1210-srv:cloudflare` で 0d674e5b95..368e5fa58d
+- マージの後（368e5fa58d の check-runs）: Workers Builds: mj は success、check（公開対象の検査）は success、patrol・notify は skipped。再生成のコミットは出ていない（368e5fa58d の後の cloudflare のコミットは0件）。hook・テスト・文書は公開対象の外なので、本番の見え方は確かめていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1210-srv
+- ログ: docs/logs/CHAT-1210-SRV-19.md
+- 比較URL: https://github.com/retroeater/mj/compare/0d674e5b95...368e5fa58d
+- 確認用URL: なし（hook・テスト・文書のみ）
+- マージ: 済み（368e5fa58d。このログは docs/logs のみの追いの push で入れる）
+- issue: なし
+- 判断が必要なこと:
+  - gh-pages を「今あるブランチ」として書いた記述が、範囲の外に残っている（docs/notes/cloudflare.md の「現在の `cloudflare` / `gh-pages` の先頭には無い」など）。ほかは経緯の記録（docs/new-site-design.md・docs/notes/handover-archive-2026.md・docs/notes/site-findings.md）。直すかは別の指示で
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0d674e5b）: https://github.com/retroeater/mj-logs/tree/main/guide/0d674e5b
+ガイド文書（この版を写した時点の最新、mj 77e3198b）: https://github.com/retroeater/mj-logs/tree/main/guide/77e3198b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d674e5b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d674e5b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d674e5b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d674e5b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d674e5b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d674e5b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md
