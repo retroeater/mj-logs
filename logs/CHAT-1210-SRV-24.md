@@ -68,6 +68,9 @@ CHAT-1210-SRV-23 の「判断が必要なこと」2件に平野さんが答え�
   - 再生成の前に、印刷の見た目を確かめた（Playwright で HTML の `media="screen"` をその場で外して読み、`emulateMedia({ media: 'print' })`、幅 794px〈A4〉で撮った）。index・pro/・pro/ayumu.shikata.39/・title/houou/42.html・about/ で、`.visually-hidden`・`.visually-hidden-focusable` の要素は1つも見えていない（221・3・3・10・7 個のうち0）。body の margin 0・字は Hiragino Sans から・地は `#f2f2f7` で、画面の明の形と同じ並び。極端な余白・はみ出しは無かったので、`@media print` の規則は足していない
   - CHAT-1210-SRV-23 のログの状態の末尾に「 / 続き: CHAT-1210-SRV-24」を足した
   - 全ページの再生成: run 48503855006
+- 再生成: run 48503855006（成功。regenerate・wayhome_prev・houou_seat_issue は success、wayhome_notice は skipped）。コミット 340eb84717。変わったのは 3,793 枚の `style.css` の `<link>` の `media="screen"` の削除と、about/ のクレジットの1行だけ。欠けたページなし。ログのコミットと行き違ったので取り込んだ（衝突なし）
+- 手順3（画面）: SRV-23 と同じ 13 ページ×明暗×390/1280（画面の高さ・全体）とフォーカス3枚を撮り（a24）、SRV-23 の before と比べた。計算済みスタイル（カスタムプロパティを除く）の違いは about/ のクレジットの表の行の高さだけ（32.5px → 52px。文言が長くなり2行に折り返した。意図した変更）で、そのぶん about/ の全体の撮影が 19〜20px 長くなった。ほかは title/ 明 390 の 0.002%（SRV-23 の before と before2 でも出たノイズ）だけ。フォーカスの3枚は画素まで一致。コンソールは `net::ERR_FAILED` ×712 だけ
+- 手順3（印刷）: 5ページ（index・pro/・pro/ayumu.shikata.39/・title/houou/42.html・about/）を、再生成した実物で、幅 794px・`emulateMedia({ media: 'print' })` で撮った（全体の画像と PDF）。隠し文字・スキップリンクの要素は5ページとも1つも見えていない（221・3・3・10・7 個のうち0）。画像の要点: 帯（ロゴ・検索・≡）が上にあり、その下に画面の明と同じ白い面のカードが並ぶ。地は `#f2f2f7`、字は Hiragino Sans から、body の margin 0。title/houou/42.html の動画の枠（外部の画像を止めたので中は空）と日付・ラベル、pro/ayumu の成績のカードも画面と同じ並び。再生成の前に HTML の `media` をその場で外して撮った画像と、4ページは画素まで一致（about/ はクレジットの行のぶん長い）
 
 <!-- guide-links -->
 ---
