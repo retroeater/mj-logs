@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 10:21 JST
+- 書き出した時刻: 2026-12-11 10:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 10:20 | push | work/1210-fcs | in_progress | #2523（48689322684） |  |
+| 2026-12-11 10:20 | push | work/1210-fcs | failure | #2523（48689322684） | 1分39秒 |
 | 2026-12-11 10:05 | push | work/1210-fcs | success | #2522（48687221234） | 1分42秒 |
 | 2026-12-11 10:04 | push | work/1210-fcs | success | #2521（48687159852） | 1分43秒 |
 | 2026-12-11 10:04 | push | work/1211-top-2 | success | #2520（48687064670） | 1分20秒 |
 | 2026-12-11 09:32 | push | work/1211-wkp-ci | success | #2519（48682416354） | 1分36秒 |
+
+- #2523 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -48,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 10:21 | check_run | cloudflare | skipped | #3197（48689468515） | 0分09秒 |
 | 2026-12-11 10:13 | check_run | cloudflare | skipped | #3196（48688351323） | 0分00秒 |
 | 2026-12-11 10:13 | check_run | cloudflare | skipped | #3195（48688350485） | 0分01秒 |
 | 2026-12-11 10:13 | check_run | cloudflare | skipped | #3194（48688347066） | 0分08秒 |
 | 2026-12-11 10:13 | check_run | cloudflare | skipped | #3193（48688343696） | 0分10秒 |
-| 2026-12-11 10:08 | check_run | cloudflare | skipped | #3192（48687597089） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -235,7 +237,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 10:20 | workflow_dispatch | work/1210-fcs | in_progress | #1313（48689321006） |  |
+| 2026-12-11 10:20 | workflow_dispatch | work/1210-fcs | success | #1313（48689321006） | 1分34秒 |
 | 2026-12-11 10:12 | push | cloudflare | success | #1312（48688225711） | 3分31秒 |
 | 2026-12-11 10:05 | workflow_dispatch | work/1210-fcs | success | #1311（48687242440） | 1分31秒 |
 | 2026-12-11 09:21 | workflow_dispatch | work/1211-wkp-ci | success | #1310（48680809741） | 3分40秒 |
