@@ -141,7 +141,7 @@ WCAG 2 のコントラスト比で、段ごとに下限を決める（`docs/deci
 | 選ぶボタンを兼ねる題名 | 題名（28px 太字）そのものを「第43期前期 B1 ▾」の選ぶボタンにし、▾ だけ紺。ページ名はパンくずに任せ、h1 は読み上げにだけ残す。押すと下からシート | houou/ のみ（順位変動） | 同上の `.mj-houou-race .mj-houou-picker`、2026-10-14 の DSN-10 |
 | 他ページの h1 | 画面には出さず `visually-hidden`（#53 の意図的な判断） |  | `docs/notes/a11y-manual-check.md`「E. 横断確認」 |
 | 検索欄の消すボタン | 自前の「×」（`.mj-houou-clear`: 44×44px・地なし・字は `--mj-n-muted`、`aria-label="入力を消す"`）を欄の右端に置き、文字のある間だけ出す。押すと欄を空にして検索前の表示に戻し、欄へフォーカスを戻す。ブラウザが `type="search"` に付ける「×」は全端末で消す（iPhone の Safari では出ないため）。枠を入れ物が持つ欄（`.mj-houou-search`・`.mj-saikyo-n-search`）は枠の中に並べ（右の余白 4px）、枠を入力欄が持つ欄（帰り道など・対戦成績）は入力欄の右端に重ねる | houou/ ほかの選手ページ・pro/・log/・title/・live/・wayhome/・mtsuku/・study/・exam/・saikyo/vs/ | `style.css` の `.mj-houou-clear` と `::-webkit-search-cancel-button` の規則、#706 |
-| `hidden` で消す要素 | Bootstrap Reboot の `[hidden]` は `display: none !important`。**出していない間も場所を空ける要素には `hidden` を使わず**、クラスか `aria-hidden`＋`visibility` で切り替える。やむを得ず `hidden` を使うときは `[hidden]` を付けたセレクタで `display` を書く（場所を空けるなら `!important` で上書きする） | 全ページ | `style.css` の `.mj-pager[hidden]`・`.mj-video-card[hidden]`（クラスの `display` に負けずに消す）、`:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]`（`display: grid !important` で場所を空ける）（2026-10-14 の振り返りの決定） |
+| `hidden` で消す要素 | Bootstrap Reboot の `[hidden]` は `display: none !important`。**出していない間も場所を空ける要素には `hidden` を使わず**、クラスか `aria-hidden`＋`visibility` で切り替える。やむを得ず `hidden` を使うときは `[hidden]` を付けたセレクタで `display` を書く（場所を空けるなら `!important` で上書きする） | 全ページ | `style.css` の `.mj-video-card[hidden]`（クラスの `display` に負けずに消す）、`:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]`（`display: grid !important` で場所を空ける）（2026-10-14 の振り返りの決定） |
 
 ## 5. 未決・食い違い
 
@@ -151,6 +151,7 @@ WCAG 2 のコントラスト比で、段ごとに下限を決める（`docs/deci
 
 - 値を決めたら、該当の表に値・適用範囲・出典（`style.css` の節か決定の記録）を足す。未決から決定済みへ移すときは、`docs/decisions/` に決定を書いてから足す
 - 行番号を書き換えるのは `style.css` の節が動いたときだけ。出典はコメントの文言か issue 番号を主にする
+- docs/notes/ に書いた `.mj-` のセレクタ名は、コード（CSS・生成スクリプト・JS）に実在するかを `scripts/tests/test_doc_selectors.py` が見る（#718）。消した名前を経緯として残すときは、その段落に印（消した・旧・以前・廃止・置き換え など）を書く。節ごと外すなら、節の書き出しに「…の記録。」と書く
 
 ## 7. チャット側の決め方
 
