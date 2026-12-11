@@ -162,6 +162,30 @@ check-assets.yml は 12/1〜10 に 940回走り、短縮の後も1回が課金1�
 - Actions の bot の cloudflare への push（再生成のコミット。マージではないので対象外）
 - `git -C <別の場所> push`: 判定は hook の作業ディレクトリのリポジトリで行う（`簡略化:` のコメントに書いた）。同じコマンドの前の `git fetch` は hook の後に動くので、判定は fetch の前の origin/cloudflare で行う（古ければ (b)(c) で検査の要る側に倒れる）
 
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+- 1回目（9dec5edc3f の hook と検査。観点: 目的・抜け道・誤って止める場合・誤って通す場合・例外で Bash がすべて止まる経路・検査の質）。レビュー側の証跡: `python3 -m unittest scripts/tests/test_git_guard.py` → 35件 OK、実際の API（GET のみ）で head_sha・branch・status の絞り込みが効くこと（1回 0.3〜0.45秒）、一時リポジトリでの場面の再現、変異8件のうち1件（祖先の判定を外す）が検査を通った。手元の origin/cloudflare を `git fetch` で進めた（作業ツリー・ブランチには触れていない）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: (b) で、検査の後にファイルを cloudflare の版へ丸ごと戻すと、`since & diff` から外れて検査なしで通る（S で a.py・b.py を変えて success → a.py だけ戻して push が PASS） | 直した（4921e35cf0。S で作業ブランチが変えていたパス `own`〈merge-base(S, origin/cloudflare) から S〉を足し、`since & (diff \| own)` で見る。検査 `test_検査の後にcloudflareの版へ戻したパスがあれば止める`） |
+| 要修正（検査）: `test_祖先でないsuccess_…` が祖先の判定を外しても通る | 直した（4921e35cf0。祖先でない側も検査したコミットと同じ中身にして、祖先の判定だけで止まる形にした） |
+| 提案: cloudflare をチェックアウトしたクローンでの `git push origin HEAD`・`@` が判定に入らない（force の判定も同じ） | 直した（4921e35cf0。行き先の HEAD・@ を現在ブランチに読み替える。検査を足した） |
+| 提案: `git -C <別のクローン> push`・`cd <別のクローン> && git push` は hook の作業ディレクトリのリポジトリで判定される | 意図どおり（`簡略化:` のコメントに書いた。下の「hook を通らない経路」） |
+| 提案: src を `refs/heads/work/x` と書くと、実行の一覧を現在ブランチで引く | 直した（4921e35cf0。`refs/heads/` を外してから名前を決める。検査を足した） |
+| 提案: ヒアドキュメントの本文の行頭に `git push origin X:cloudflare` があると、検査の無いうちは止まり、行ごとに API を引く。`git push origin 'refs/heads/*:refs/heads/*'`・`git push --all origin` は判定に入らない | 見送り（前からある「改行で区切る」・refspec の解析の限界の延長。docs/notes/skills.md の限界に書く案を「判断が必要なこと」に書いた。文書は止まったので直していない） |
+| 提案: docs/notes/skills.md の「cloudflare への通常の push は通す」が事実と合わなくなった | 見送り（手順3の文書の直しは止まる条件で行っていない） |
+
+- 2回目（9dec5edc3f..4921e35cf0 だけ。1回目の指摘は再報告させない）。レビュー側の証跡: 37件 OK、4件の直しをそれぞれ戻すと対応する検査が落ちる、通常の流れ（取り込みだけ・ログと決定の後に取り込み・追いのログの push・cloudflare が同じ変更を持つ取り込み）は通る、S が変えたファイルを cloudflare も変えて自動マージで取り込むと止まる（取り込んだ後の中身は S で検査していないので、止めるのが正しいとの判定）、detached HEAD の `git push origin HEAD` は git 側が失敗する
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: merge-base(S, origin/cloudflare) が取れない（浅いクローン・git の時間切れ）と `own` が空になり、1回目の穴がまた開く（`git clone --depth 2` で再現、PASS） | 直した（857010c033。取れなければその実行では通さない。検査 `test_merge_baseが取れなければ祖先のsuccessでは通さない`）。**2回目のレビューの後の直しなので、レビューを受けていない** |
+| 提案: docstring の (b) の説明が `own` を足す前のまま | 直した（857010c033） |
+| 提案: ヒアドキュメントの本文の push の行も判定する（範囲の外の既存の動き） | 見送り（1回目の同じ提案と同じ扱い） |
+
+- 直した後の確かめ: `python3 -m unittest scripts/tests/test_git_guard.py` → 38件 OK（CheckAssetsGate は14件）。変異14件（1回目の9件に、`own` を外す・merge-base が取れないときに通す・祖先の判定を外す・HEAD/@ の読み替えを外す・`refs/heads/` を外さない、を足した）はすべて検査で落ちた。`python3 -m unittest discover -s scripts/tests` → OK (skipped=1)
+
 ### 決定の記録
 
 - この指示の決定と、作業中の平野さんの回答（なし）を docs/decisions/automation.md に足した（未実施・未マージの旨を添えた）
@@ -177,7 +201,9 @@ check-assets.yml は 12/1〜10 に 940回走り、短縮の後も1回が課金1�
 - issue: #564（判断待ちのコメントを書いた）
 - 判断が必要なこと:
   - check-assets.yml の `on.push` を外すと、既存の検査 scripts/tests/test_check_assets_scope.py の `test_push_paths_cover_test_docs`（`on.push.paths` がテストの読む docs を含むか）が落ちる。このファイルはマージの条件 (4) の範囲の外なので、外さずに止めた。次のどれにするか: (a) 範囲に scripts/tests/test_check_assets_scope.py を足す（この検査は、hook の「検査の要らないパス」が `scope.TEST_DOCS` と `.html` を含むことの検査に置き換えて、test_git_guard.py へ移す。案）、(b) この検査を消すだけ、(c) そのほか
-  - hook（9dec5edc3f）は作業ブランチにある。マージされるまで、ほかのセッションには効かない。このセッションの作業ツリーでは今も効いている（cloudflare への push は success が要る）
+  - 自己レビューは2回受けた。2回目で出た要修正（浅いクローンで merge-base が取れないと通す）は直した（857010c033）が、2回目の後の直しなのでレビューを受けていない。続きの指示でこの直しのレビューが要る
+  - hook を通らない形・誤って止める形のうち直していないもの（`## 経過`「自己レビュー」の表）: ヒアドキュメントの本文の行頭の `git push origin X:cloudflare` も判定され、検査の無いうちは止まる（行ごとに API を引く）。`git push origin 'refs/heads/*:refs/heads/*'`・`git push --all origin` は判定に入らない。docs/notes/skills.md の限界に書く（文書の直しのときに）か、判定を直すか
+  - hook（9dec5edc3f・4921e35cf0・857010c033）は作業ブランチにある。マージされるまで、ほかのセッションには効かない。このセッションの作業ツリーでは今も効いている（cloudflare への push は success が要る）
   - 使われなくなる push 向けの段・スクリプト（`on.push` を外した後。この指示では消さない）と消す案:
     - check-assets.yml の段「chat-side-operations.md の純増を確認」の `github.event.before` の分岐（`BEFORE` と全部 0 の判定）→ 手動実行の merge-base だけにする
     - check-assets.yml の段「テストを回すかを決める」と scripts/check_assets_scope.py の push の判定（`decide` の push の分岐・`changed_paths`・`test_reads`・`TEST_DOCS`）と、その検査（scripts/tests/test_check_assets_scope.py の該当分）→ 手動実行では常に回すので、段とスクリプトごと消し、テストの段の `if` を外す
@@ -187,18 +213,17 @@ check-assets.yml は 12/1〜10 に 940回走り、短縮の後も1回が課金1�
 - 未確認の項目:
   - `on.push` を外した後に、作業ブランチへの push で check-assets が起動しないこと（外していない）
   - 手動実行（`gh workflow run check-assets.yml --ref work/1211-wkp-gate`）の後に `--dry-run` が通ること（push の実行の success で通ることは確かめた）
-  - 自己レビュー（行っていない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 15214e57）: https://github.com/retroeater/mj-logs/tree/main/guide/15214e57
+ガイド文書（この版を写した時点の最新、mj 295ab2e5）: https://github.com/retroeater/mj-logs/tree/main/guide/295ab2e5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8a717771.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
