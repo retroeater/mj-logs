@@ -123,7 +123,7 @@ CHAT-1211-WKP-49 で check-assets のテストを回す回が 52〜53秒（課�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1211-WKP-51
 - ブランチ: work/1211-wkp-search
 - ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-search/docs/logs/CHAT-1211-WKP-50.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-search
@@ -131,6 +131,7 @@ CHAT-1211-WKP-49 で check-assets のテストを回す回が 52〜53秒（課�
 - マージ: 未（条件 (2) を満たさない。(1)(3)(4) は満たす）
 - issue: #564
 - 判断が必要なこと:
+  - 回答（2026-12-11、平野さん。CHAT-1211-WKP-51 の指示文の決定）: 案a（このままマージする。CI の所要はマージの条件から外す。測る回を増やす案・マージしない案は採らない）
   - check-assets でテストを回す回の所要:
     - 前: ジョブ 52〜53秒（run 48702938604・48704220488。Python の段 32秒）。60秒までの余裕は 7〜8秒
     - 後: ジョブ 62秒と 47秒（run 48709469398・48709759793。Python の段 38秒と 27秒）。60秒までの余裕は −2秒と 13秒
@@ -148,12 +149,12 @@ CHAT-1211-WKP-49 で check-assets のテストを回す回が 52〜53秒（課�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2a2b83b2）: https://github.com/retroeater/mj-logs/tree/main/guide/2a2b83b2
+ガイド文書（この版を写した時点の最新、mj 89b6d9c2）: https://github.com/retroeater/mj-logs/tree/main/guide/89b6d9c2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md
