@@ -79,6 +79,49 @@ CHAT-1211-WKP-46 の調査（12/1〜10 の 4,639分のうち 58% が作業ブラ
 - WKP-46 の `## 報告` の状態に「/ 続き: CHAT-1211-WKP-47」、「判断が必要なこと」に回答の行を足し、`## 経過` に「6. 回答と訂正」を足した
 - docs/decisions/automation.md に CHAT-1211-WKP-46・WKP-47 の節を足し、CHAT-1202-BIL-14 の「予算は $30 のまま」「check-assets の分を減らす案はやらない」の行末に置き換えの印を付けた
 
+### 手順2（案C・D の実装と検査）
+
+- 洗い出し（テストが本物のリポジトリから読む docs）:
+  - `scripts/tests` 全件を audit hook（`open`・`os.scandir` などを記録）付きで流した（3,008件 OK、開いたリポジトリ内のファイル 5,858件）。開いた docs は `docs/handover.md`・`docs/notes/github-actions.md`・`docs/notes/league-pages-compare.md`・`docs/notes/redirects.md` の4つ。`docs/` の走査（`os.scandir`）は `rglob("*.html")`・`glob("**/*.html")`（test_about_page・test_top_page など）によるもので、今の `docs/` に `.html` は無い
+  - `grep` でテストの中の `ROOT / "docs" / …` の書き方を拾い、上と同じく handover.md と docs/notes/ だけ（test_handover_notes_table は docs/notes/ の一覧を読む）。docs/logs・docs/decisions を読むテストは無い
+  - 判定に入れたパス（`scripts/check_assets_scope.py` の `TEST_DOCS`）: `docs/handover.md`・`docs/notes/`（配下すべて）。`docs/` の外はすべて「読みうる」とみなす。新しい検査（`test_check_assets_scope.py`）がテストの中の `ROOT / "docs" / …` を拾い、`TEST_DOCS` に入っていなければ落ちる（2026-11-27 の決定の漏れを防ぐ）
+  - 残る穴（`簡略化:` の印はテストの側）: 書き方を変えた読み方（文字列の連結など）と、`docs/` 配下の `.html`（`rglob` が拾う）は検査で拾えない
+- 案C（check-assets.yml）:
+  - 新しい段「テストを回すかを決める」（`scripts/check_assets_scope.py --event "$EVENT"`）。push では、作業ブランチ自身の `git merge-base HEAD origin/cloudflare` からの差分（`--no-renames`）にテストの読むパスがあるときだけ、node・Python のテストの3段を回す。workflow_dispatch・merge-base が取れないときは回す
+  - チェックアウトに `filter: blob:none`。手元の計測: 全部のクローン 26秒・498MB、blob なし 2秒・21MB。blob なし（リモートを無効にして遅延取得が失敗する状態）でも Python のテスト 3,008件・node のテスト 111件が通った
+  - 純増の段: 比較元から chat-side-operations.md が変わっていなければ読まずに終わる。変わっていれば比較元の大きさを REST の contents（`gh api …/contents/<DOC>?ref=<BASE> --jq .size`）で読む（古い blob は手元に無く、資格情報も残さないので git では読めない）
+- 案D（regenerate-page.yml）: 「楽天の書影を取得」「note の見出し画像を取得」の `if:` の末尾に `&& (inputs.dry_run != true || github.ref == 'refs/heads/cloudflare')`。週次（workflow_call、dry_run 無し）・cloudflare の dry_run は変わらない
+- 案F: コードを変えない（上の「案F の前提の確かめ」）
+- 修正前の確かめ: ワークフローを変える前に新しい検査を流し、4件落ちた（blob なし・判定の段・fetch_rakuten・fetch_note）。変えた後は全件 OK
+- `python3 -m unittest discover -s scripts/tests`: Ran 3019 tests、OK
+- docs/notes/github-actions.md: 一覧の表の check-assets.yml の行（テストの判定・部分クローン・純増の比較元）、upsert-issue の項の「push ごとに回す」、regenerate-page の項（楽天の取得の段落の末尾に作業ブランチの dry_run では取得しないこと）
+- 成果物のコミット 8fd1b712f2（ログと別）
+
+### 作業ブランチで起こして確かめた結果
+
+| 確かめ | run | 結果 | 所要 |
+|---|---|---|---|
+| 新しいブランチの最初の push（ログだけ、2b8d883932） | なし | check-assets は起動しない（上の「案F の前提の確かめ」） | 0分 |
+| `scripts/` を変えた push（8fd1b712f2） | 48680792124（check-assets） | success。「テストを回す: テストの読むパスが 5 件変わった」→ node 111件・Python 3,019件 OK。チェックアウト 12秒（前は29秒）、純増の段は「比較元 43f83fee0 から変わっていない」 | ジョブ 97秒（00:21:13〜00:22:50 UTC） |
+| 手動の all（dry_run）、`gh workflow run regenerate-page.yml --ref work/1211-wkp-ci -f target_page=all -f dry_run=true` | 48680809741 | success。「楽天の書影を取得」「note の見出し画像を取得」とも skipped | job regenerate 3分12秒（00:21:20〜00:24:32）、houou_seat_issue 21秒 |
+| ログ・決定だけの push で60秒未満の success | 起こせない | 下の「マージの条件 (2) の2点目」 | — |
+
+- 97秒の内訳: チェックアウト 12秒、検査の段 2秒、判定 1秒、node のテスト 20秒、依存 4秒、Python のテスト 55秒。テストを回さない run は、判定までの約15秒と後片付けで終わる見込み（この run の段の時刻から。実物では起こしていない）
+
+### マージの条件 (2) の2点目（ログ・決定だけの push）
+
+- 文字どおりの「ログ・決定だけの push」は、今の paths の絞り（`!docs/**`）で check-assets を起動しない（0分。上の最初の push と同じ）。指示文はこの push で check-assets が動く前提で書かれている
+- テストを飛ばす道筋が実際に通るのは「作業ブランチ自身の差分にテストの読むパスが無いのに、push に docs の外のパスが入る」とき（ログ・決定だけのブランチが cloudflare を取り込んだ push など）。このブランチは自身がワークフローと scripts/ を変えているので、マージ前にこのブランチで起こすことはできない。ほかのブランチを作る許可は指示文に無い
+- 判定そのものは一時の git リポジトリの検査（`ChangedPathsTest`: ログだけのブランチが cloudflare を取り込むと差分はログと決定だけで False）で確かめた
+
+### 案C の効果の見積もり（12/1〜10 の実行に新しい判定を当てた）
+
+- 対象: check-assets の 12/1〜10（JST）の実行 954件（push 940・手動 14）。各 push の head に、その時点の cloudflare（push の時刻より前の first-parent の先頭から、その head を含まない所まで戻したもの。後で fast-forward で入ったコミットはコミット日時が push より前になるための近似）との merge-base からの差分を取り、`decide` を当てた（使い捨てのスクリプト。scratchpad の est2.py）
+- 結果: テストを回す 780回（今の課金 1,449分）、回さない 152回（286分）、head のコミットが手元に無い 8回（16分）
+- 減る分: 回さない 152回が 1回1分になり 286分 → 152分（約134分減）。テストを回す run はチェックアウトが 29秒 → 12秒に縮んでも 97秒で、1回2分の課金は変わらない（今の 1,449分は780回の平均 約1.9分）。10日で 約130分、月 約400分の見込み
+- 指示文の目的「1回を60秒未満」は、テストを回す run（8割強）では満たせない。node のテスト 20秒と Python のテスト 55秒だけで60秒を超える。WKP-46 の「月 最大 約2,300分減」は全 run が1分になる場合の上限で、今回の形ではその2割弱
+- 初めの推定では `decide` の戻り値（タプル）を真偽に使って全件「回す」と数え、また cloudflare の位置をコミット日時だけで取って差分が空の run を365件出した。どちらも直して数え直したのが上の数字
+
 ## 報告
 
 - 状態: 対応中
@@ -95,12 +138,12 @@ CHAT-1211-WKP-46 の調査（12/1〜10 の 4,639分のうち 58% が作業ブラ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 19392a3c）: https://github.com/retroeater/mj-logs/tree/main/guide/19392a3c
+ガイド文書（この版を写した時点の最新、mj 6fddfa25）: https://github.com/retroeater/mj-logs/tree/main/guide/6fddfa25
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5188da3f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
