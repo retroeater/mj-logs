@@ -169,15 +169,43 @@ CHAT-1211-FCS-07 の判断待ちへの平野さんの回答を入れる。確率
 - 直しの後の作業ブランチの再生成（run 48718930065、houou_pages、success）: 「445表のうち 0表を計算(σ 39.5、100万回)」、bot のコミット無し
 - 往復は2回まで（docs/notes/self-review.md）。2回目の直し（919d3ab32a）はレビューを受けていない（報告の「判断が必要なこと」に書く）
 
+### 取り込み（手順3）
+
+- ブックの URL: 手順1でターミナルで頼み、作業の途中でも2回頼んだ。作業の残りが取り込みだけになったのは 05:14 UTC（レビュー2回目のログの push）。05:46 UTC まで待ったが届かなかったので、止まる条件「URL が、作業の残りが取り込みだけになってから30分届かない」のとおり、取り込みをせずに判断待ちで止まる
+- `lib/houou_live.py` の `SPREADSHEET_ID` は空のまま、`scripts/check_sheets_reader.py` の `BOOKS` にも足していない（ID が無いと足せないため）。生成は「R_昇降級予測のブックが未設定です」の警告を出して、進行中の期を出さない（run 48718930065 のログで確かめた）
+- 手順3の残り（check_write → dry → apply、取り込みの表、houou_pages の再生成、第43期後期 C2 第4節のプレビュー、平野良栄の確率と予想ボーダー）は未実施
+- #376 に状況のコメントを書いた（確認用 URL は書いていない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1210-fcs
+- ログ: https://github.com/retroeater/mj/blob/work/1210-fcs/docs/logs/CHAT-1211-FCS-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-fcs
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページ: 昇降級予測の第43期前期 B1 第3・5節、第42期 A1 第10節（360・1280、ライト・ダーク）、選手名の検索から推移まで。この版の印: 帯が「昇級（予想ボーダー +116.5）」の形で、確率が整数の %（「<1%」「>99%」）
+- マージ: 未（平野さんの判断待ち）
+- issue: #376
+- 判断が必要なこと:
+  - **取り込みをしていない**（第43期後期 B 以下 第4節）。ブックの URL が、作業の残りが取り込みだけになってから30分（05:14〜05:46 UTC）届かなかったため（止まる条件）。URL を貼ってもらえれば、ID を `lib/houou_live.py` に入れ `BOOKS` に足して、作業ブランチで check_write → dry → apply・再生成・第43期後期 C2 第4節のプレビューを行う（手順3の残り）
+  - **マージの前に消すもの**: `.github/workflows/regenerate-page.yml` に戻した一時的な入力 `houou_import`・`houou_import_mode` と job `houou_import`（`regenerate` の `needs` の `houou_import` と `if` の条件の一部を含む。コメント「一時的(作業ブランチだけ。マージの前に消す、CHAT-1211-FCS-08)」の箇所）
+  - 新しい仮置き54〜63（`## 経過`「新しい仮置き」）: 54 「<1%」「>99%」の境は1万分率で 50 未満・9950 以上、55 計算の σ は小数1桁に丸める（39.5）、56 乱数の種はどの表・節も同じ 20261210、57 確率は1万分率の整数・ボーダーは小数1桁で `houou/forecast/prob/<期>.json` に保存（61期で 660KB、公開されるファイル）、58 使い回しは表ごとの入力のハッシュで決め、式を変えたら `FORECAST_CALC_VERSION` を上げる、59 Actions で計算するのは100表まで、60 帯の字の間を空けない、61 列の間（累計の左右 8px、確率の列は左 8px・右 12px）と検索欄と表の間 16px、62 最終の境の点が無い帯は帯の名前だけ、63 説明文の2文は段落を分け、前の説明文の残りの行は消した
+  - 全期を計算し直す経路は手元だけ: σ の丸め（今 39.49596 → 39.5。半期ごとに少しずつ下がっていて、39.45 を割ると 39.4 になる）・名前の辞書・回数・式が変わると全445表が計算し直しになる。Actions では100表を超えると、過去の期の表は前の結果を古いまま使って警告を出す（進行中の期は計算する）。直すにはセッションの手元で `forecast_probs()` を回して（4並列で約13分）コミットする（docs/notes/static-generation.md に手順）。この運用でよいか
+  - 自己レビューの2回目の直し（919d3ab32a、上限を超えたときに進行中の期の表を古いまま使わない）はレビューの往復の上限（2回）の後の変更で、レビューを受けていない。検査は直す前のコードで落ち、直した後に通ることを確かめた
+  - プレビューで見てほしいこと: (1) 帯の「昇級（予想ボーダー +116.5）」「降級（予想ボーダー ▲97.9）」と最後の節の「（最終ボーダー …）」の読みやすさ、(2) 列の間（累計・昇級・降級）と、選手を探す欄と表の間の空き、(3) 整数の % と「<1%」「>99%」の見え方、(4) 説明文の2文
+  - 前の版との違い1つ（直していない）: 前の版の `simulate()` は σ が 0 のとき既定の 39.5 を使っていたが、新しい計算は 0 をそのまま使う。生成は常に数え直した σ を渡すので、出る値は変わらない
+  - 着手前の確認: この指示は CHAT-1210-FCS-01 からの続きの7本目（FCS-01 → 02 → 03 → 04 → 05 → 07 → 08）。`origin/cloudflare` を merge し、docs の2か所の衝突を両方を残して解いた（`## 経過`「着手前の確認」に解いた後の箇所を引用）。未マージの work/1211-prp-3（regenerate-page.yml の別の段）・work/1204-prp-nenpyo（style.css の別の節）と同じファイルを変えている（同じ箇所ではない）
+- 未確認の項目: 取り込み（check_write・dry・apply）と取り込みの表、第43期後期 C2 第4節のプレビューと平野良栄の確率・予想ボーダー、Actions の上で node が確率を計算する経路（これまでの run は計算する表が0で node を呼んでいない。最初の取り込みの後の再生成のログに「N表・M時点を …回で計算」が出ることを見る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3d5ee8bf）: https://github.com/retroeater/mj-logs/tree/main/guide/3d5ee8bf
+ガイド文書（この版を写した時点の最新、mj a9c25bb7）: https://github.com/retroeater/mj-logs/tree/main/guide/a9c25bb7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
