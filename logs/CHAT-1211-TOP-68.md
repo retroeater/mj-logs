@@ -130,7 +130,7 @@ CHAT-1211-TOP-67 のプレビューを見た平野さんの回答を入れる。
 
 ## 報告
 
-- 状態: 判断待ち（プレビューを見て仮置きの値を決めてもらう。マージは別の指示で行う）
+- 状態: 判断待ち（プレビューを見て仮置きの値を決めてもらう。マージは別の指示で行う） / 続き: CHAT-1211-TOP-69
 - ブランチ: work/1211-top-4
 - ログ: docs/logs/CHAT-1211-TOP-68.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-top-4
@@ -166,12 +166,12 @@ CHAT-1211-TOP-67 のプレビューを見た平野さんの回答を入れる。
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed395887）: https://github.com/retroeater/mj-logs/tree/main/guide/ed395887
+ガイド文書（この版を写した時点の最新、mj 28c43702）: https://github.com/retroeater/mj-logs/tree/main/guide/28c43702
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md
