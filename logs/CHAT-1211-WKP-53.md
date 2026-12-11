@@ -75,15 +75,84 @@ Chat-Ref: CHAT-1211-WKP-53
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: すべてある
+- 同じ Chat-Ref のコミット: なし。識別子 WKP は CHAT-1211-WKP の続き（最初の指示ではない）
+- 同じ論点の open issue: `search/issues`（`is:issue`、語: run-name・regenerate all・使用量 ブランチ など）で #564 のほかに無し。#564 に他セッションの着手中コメントは無し。着手中コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7613879313
+- 未マージの work/ ブランチとの重なり: work/1103-ryo5・work/1209-rsc（github-actions.md の表の fetch-x-posts・research-candidates の行）、work/1210-fcs（regenerate-page.yml の compare_ref の後に一時の入力 houou_import・houou_import_mode とジョブ、github-actions.md）。どれもこの指示で変える行（先頭の run-name・target_page の description・「ワークフローを手動実行するとき」の regenerate-page の項の次・6節の項）・関数とは重ならない
+- 前提の確かめ（origin/cloudflare 1276789db3）: regenerate-page.yml に run-name は無い。REST の実行の一覧（`/actions/runs`）の各実行には `head_branch`・`event`・`path`・`display_title` があり、`workflow_dispatch` の入力は無い（チャット側の見立てのとおり、題に出さないと数えられない）。usage.json の `days` は `minutes`・`runs` だけ。instruction-template.md は 11,185 バイト。mj-logs の actions/usage.json（12/11 の時点）は締めた日 40日（2026-11-01〜12-10）、`pending` は null
+
+### 題に依る箇所（洗い出し）
+
+- scripts/morning_report.py の `SCHEDULED_TITLE = '[scheduled]'`: `is_scheduled`（題の先頭が `[scheduled]`）で定期実行を見分ける（1〜4節と運行表）
+- workers/scheduler/src/scheduler.mjs の `SCHEDULED_MARK`: schedule.json の本（run-daily・run-weekly・run-monthly）の題の先頭だけを見る
+- scripts/actions_status.py: 題（display_title・head_commit）は書かない（mj-logs が public のため）
+- ほかのワークフロー・部品・文書で regenerate-page.yml の実行の題を読む所: 無し（`git grep display_title`・`run-name` で確かめた）
+- 結論: 新しい題は `ページの再生成（手動）: ` で始まり `[scheduled]` で始まらないので、既存の判定は変わらない。`workflow_call` で呼ばれたとき（run-daily の logpage・regenerate-saikyo・fetch-youtube）は run-name が評価されず呼んだ側の題のまま、push（cloudflare）は式が空になり既定の題（コミットの件名）のまま
+
+### 実装
+
+- `run-name`（regenerate-page.yml の先頭、値は二重引用符で囲む）:
+  `"${{ github.event_name == 'workflow_dispatch' && format('ページの再生成（手動）: {0}{1}{2}', inputs.target_page, inputs.dry_run && '（dry_run）' || '', inputs.check && '（check）' || '') || '' }}"`
+- `target_page` の description の末尾に「作業ブランチでは途中の確かめは対象ページを指定した dry_run、all はマージ前の1回」
+- scripts/actions_usage.py:
+  - `list_runs` の戻り値を `{ID: status}` から `{ID: 実行}`（一覧の応答の dict そのまま）に変えた。API の呼び出しは変えない（同じ一覧の応答の値を使う）
+  - 日の一覧を作るとき、一覧のすべての実行に `head_branch` があれば `pending['meta'] = {実行ID: [ブランチ, 種類]}` を貯める（ブランチが null なら `?`）。種類は `regen_kind`: path が `.github/workflows/regenerate-page.yml`・event が `workflow_dispatch`・ブランチが cloudflare でないときだけ、題 `ページの再生成（手動）: <target_page>[（dry_run）][（check）]` の target_page を空白で分けて `all` があれば `all`、ほかの語だけなら `page`、題が合わない・ページが空なら `unknown`。ほかは null
+  - 日を締めるとき、`meta` があって実行の ID が `runs` とそろえば、`minutes`・`runs` に加えて次を足す（無ければ今までどおり `minutes`・`runs` だけ）
+  - usage.json の日に足したキーと形（どれも {ブランチ: 数}、ブランチ名の順。題は書かない）:
+    - `branches`: cloudflare 以外のブランチごとの分（実行ごとのジョブの切り上げの分の合計。今の数え方のまま）
+    - `regen_all`: 作業ブランチごとの、regenerate-page.yml の手動実行のうち題から all と読めた回数
+    - `regen_unknown`: 同じく題を読めなかった回数（run-name を足す前の題「ページの再生成」など）
+    - 例: `"2026-12-12": {"minutes": 300, "runs": 120, "branches": {"work/a": 40, "work/b": 12}, "regen_all": {"work/a": 2}, "regen_unknown": {}}`
+  - 旧い形（`pending` に `meta` が無い）は読めて、その日は内訳なしで締める。締めた日と `minutes`・`runs` は変えない
+- scripts/morning_report.py の `usage_lines`: 今の2行（文面は変えない）の後に `branch_lines` の行を足す。6節が「なし」の日は「なし」のまま（足さない）
+  - 例（内訳あり）:
+    - `- 前日の作業ブランチの上位: work/b 30分・work/c 30分・work/e 30分`（上位 `TOP_BRANCHES` = 3本。同じ分はブランチ名の順。3本未満ならある分だけ、0本なら「なし」）
+    - `- 前日の作業ブランチのページの再生成（手動）の all: work/b 2回（題を読めない実行: work/a 1回）`（0回のブランチは出さない。すべて0なら「なし」。読めない実行が無ければ括弧は付けない）
+  - 例（この変更の前に締めた日）: `- 前日の作業ブランチ: 内訳なし`
+  - 例（前日がまだ締まっていない）: `- 前日の作業ブランチ: 集計中`（指示文に無い場合。前日の行の「集計中」に合わせた）
+  - 「作業ブランチ」は cloudflare 以外のすべてのブランチ（`claude/…` などを含む）を指す（指示文の「cloudflare 以外のブランチごとの分」に合わせた）
+- docs/instruction-template.md: 箇条書きの「新しいページ・メニューを作る指示に公開を含めない」の次に指示文の1行をそのまま足した。11,185 → 11,455 バイト（警告域 12,288 の下）
+- docs/notes/github-actions.md: 「ワークフローを手動実行するとき」の regenerate-page の項の次に使い分け・理由・題の形を、「run-daily.yml」の6節の項の末尾に足した行と usage.json のキーの説明を足した
+- コミット: d279e569a3（コード・テスト・ワークフロー）、d72789b3c9（docs）、b5321c2c4f（run-name の引用符）、f1de2a2f21（引用符の検査）
+
+### 検査（scripts/tests/test_actions_usage.py）
+
+- 足した検査: `BreakdownTest`（内訳のキー・ブランチの無い一覧では内訳を作らない・`regen_kind`・旧い usage.json〈pending 付き〉を読み既存の値を変えない・yml の run-name が `REGEN_TITLE` で始まり引用符で囲まれ `[scheduled]` で始まらない）、`BranchLinesTest`（上位3本と同じ分の順・3本未満と0回の省略と読めない回数・0本・「なし」のまま・内訳なし・集計中）
+- 既存の検査の直し: `UsageSectionTest` の2本（`test_day_at_threshold_listed`・`test_incomplete_month`）は6節の全行を比べるので、期待値の末尾に `- 前日の作業ブランチ: 内訳なし` を足した（前の2行の文面は変えていない）。`FakeApi` に一覧の応答へ値を足す引数 `fields` を足した（既定は今までどおり id・status だけ）
+- 外すと落ちることの確かめ（scratchpad の mutate.py で対象の行を1つずつ変えて流した。18通りすべてで足した検査のどれかが落ちた）:
+  - 同じ分の順（名前の順を外す）→ test_top3_with_ties_by_name、3本で切るのを外す → 同、0回を省くのを外す → test_fewer_than_three、読めない回数を外す → 同、all の「なし」を外す → test_top3_with_ties_by_name
+  - 内訳なしの分岐を外す → test_day_without_breakdown ほか、集計中を内訳なしに → test_yesterday_not_closed、「なし」の日に行を足す → test_quiet_day_stays_none ほか
+  - regen_kind の cloudflare・event・path の条件、page・unknown の分岐、語で数える所 → test_regen_kind・test_breakdown_keys、breakdown の cloudflare を外す → test_breakdown_keys
+  - `meta` の有無の確かめを外す → test_old_state_with_pending_loads ほか、`head_branch` の有無の確かめを外す → test_no_branch_in_list_no_breakdown ほか、run-name の接頭辞を変える → test_run_name_uses_prefix、run-name の引用符を外す → test_run_name_uses_prefix
+- `python3 -m unittest discover -s scripts/tests`: Ran 3097 tests、OK（skipped=1）
+- node: `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`: tests 111、pass 111、fail 0
+- API の呼び出しの数: 変えていない（一覧の応答の値を使うだけ。既存の `counted` を使う検査はそのまま通る）
+
+### 作業ブランチでの手動実行
+
+- 1回目の起動（08:00 UTC、about_page・dry_run）は 422「Workflow does not have 'workflow_dispatch' trigger」で、実行は作られなかった。原因は run-name の値の「: 」で YAML が読めないこと（ローカルの `yaml.safe_load` で「mapping values are not allowed here」）。値を二重引用符で囲んで直し（b5321c2c4f）、引用符を外すと落ちる検査を足した（f1de2a2f21）
+- 壊れた YAML のコミット d72789b3c9 の push で、regenerate-page.yml の「ワークフローのファイルの誤り」の実行が1件できた（https://github.com/retroeater/mj/actions/runs/48740916808 、work/1211-wkp-all・push・failure・ジョブ0件・0分）。止まる条件の「手動実行が failure・起動が 403」には当たらない（手動実行の実行ではなく、起動は 422 で実行が作られていない）と読んで続けた
+- 手動実行（1回、b5321c2c4f）: https://github.com/retroeater/mj/actions/runs/48741034484
+  - 題: `ページの再生成（手動）: about_page（dry_run）`
+  - 結果: success。ジョブ regenerate の動いた段は「対象ページを再生成 / 鳳凰位の行の突き合わせの中身を渡す / 生成物の差を実行サマリに出す」で、前の dry_run の手動実行（48739956635、work/1211-lvp）と同じ。wayhome_prev・wayhome_notice・houou_seat_issue は skipped（同じ）
+  - 実行サマリ（REST で読めないので、同じものを出すジョブのログで比べた）: `## dry_run: 再生成で変わったファイル（0 件）` とコードブロックで、前の実行と同じ形
+  - この題は `regen_kind` で `page`（all でない）
+- check-assets: d72789b3c9（48740918844）success、b5321c2c4f（48740990751）success
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d89cba0a）: https://github.com/retroeater/mj-logs/tree/main/guide/d89cba0a
+ガイド文書（この版を写した時点の最新、mj 0d8ec977）: https://github.com/retroeater/mj-logs/tree/main/guide/0d8ec977
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md

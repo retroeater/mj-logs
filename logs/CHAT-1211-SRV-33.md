@@ -84,6 +84,11 @@ CHAT-1211-SRV-32 で、候補（サジェスト）の部品が約10か所に写�
 - さらに、この指示の決定は動画の一覧と log/ にも伝言するとしており、判断7 の案A（伝言しない）とは逆になる。判断7 に「→ 案A」と書くと誤った記録になるため、前提と実物の食い違いとして手を入れず、`## 報告` の「判断が必要なこと」に回した
 - docs/decisions/site-review.md の節は、番号に頼らず中身で書いた（直す順は SRV-32 の節にあるので重ねていない）
 
+### 5. cloudflare へ入れた
+
+- 再 fetch して origin/cloudflare を取り込み（衝突なし）、差がログと決定だけであることと `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1211-srv:cloudflare`（0d8ec9772b）
+- #734 に状態のコメント
+
 ## 報告
 
 - 状態: 判断待ち
@@ -91,7 +96,7 @@ CHAT-1211-SRV-32 で、候補（サジェスト）の部品が約10か所に写�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-SRV-33.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
 - 確認用URL: なし
-- マージ: ログと決定のみ
+- マージ: ログと決定のみ（0d8ec9772b）
 - issue: #752「候補（サジェスト）の部品を1つにまとめる」を起こした（状況: 待ち、受け持ち SUG）。#734 にコメント
 - 判断が必要なこと:
   - CHAT-1211-SRV-32 のログへの「→ 案A（2026-12-11 平野さん）。issue #752」の書き足し先。指示の「判断7」は実物では「動画の一覧と log/ に伝言しない」で、写した差の件ではない（写した差 (b)30・31・33 は判断9、(b)13・29・32 は判断8）。また今日の決定は動画の一覧と log/ にも伝言するので、判断7 の案A とは逆になる。
