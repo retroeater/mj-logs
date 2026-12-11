@@ -129,15 +129,26 @@ CHAT-1211-FCS-07 の判断待ちへの平野さんの回答を入れる。確率
 - 仮置き62: 最後の節で最終の境の点が無い帯（昇級した選手がいないなど）は、帯の名前だけ
 - 仮置き63: 説明文の2文は段落を分ける。前の説明文の残りの行（同点の順・途中棄権・行を押すと個別ページ、など）は消した（決定の「次の文に替える」のとおり）
 
+### プレビューの確かめ（取り込みの前）
+
+- 再生成の後（de6c43b159）のプレビューで、期・リーグの選択を開くとページの JS が `cache[state.key].filter is not a function` で止まった（読み込みのキャッシュを `{units, probs}` に変えたのに選択の2か所を直していなかった）。3ebb7a82bb で直し、Workers Builds の成功の後に下を確かめた
+- 第43期前期 B1 第3節・第5節、第42期 A1 第10節を、幅 360・1280、ライト・ダークで（Playwright、UA に mj-internal）
+  - 見出し: 途中の節は「順位・名前・累計・昇級（A1 は決定戦）・降級」、最後の節は「順位・名前・累計」
+  - 帯: B1 第3節「昇級（予想ボーダー +116.5）」「降級（予想ボーダー ▲97.9）」、第5節「昇級（最終ボーダー +99.6）」「降級（最終ボーダー ▲124.4）」、A1 第10節「決定戦（予想ボーダー +94.1）」「降級（予想ボーダー ▲190.1）」。360 で1行に収まる
+  - 確率は整数の %（例: 49%、<1%）。選手を探す欄と表の間 16px。360 の列の幅は 32・131・72・46・46 で、はみ出し無し
+  - 説明文は決定の2文（第23期前期〜第43期前期、100万回）。ページのエラー無し
+- 選手を探す流れ（360）: 「さるかわ」で候補1件 → 期・リーグの一覧29件 → 推移（第1節〜第4節、「<1%」「0%」「>99%」が出る）→ 表の選んだ行。選択でリーグを替えると C1 の表（44行）。エラー無し
+- 順位変動のページ（race/）は、league_race.js・style.css の変更がコメントと鳳凰の予測だけの規則なので、見直していない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 82c27858）: https://github.com/retroeater/mj-logs/tree/main/guide/82c27858
+ガイド文書（この版を写した時点の最新、mj 3d5ee8bf）: https://github.com/retroeater/mj-logs/tree/main/guide/3d5ee8bf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md
