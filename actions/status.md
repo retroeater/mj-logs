@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 14:31 JST
+- 書き出した時刻: 2026-12-11 15:31 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 15:29 | push | work/1210-fcs | in_progress | #2564（48728753173） |  |
 | 2026-12-11 14:26 | push | work/1211-rsc-log | success | #2563（48720730715） | 0分19秒 |
 | 2026-12-11 14:26 | push | work/1209-rsc | success | #2562（48720627536） | 1分50秒 |
 | 2026-12-11 14:25 | push | work/1211-lvp | success | #2561（48720589279） | 0分45秒 |
 | 2026-12-11 14:22 | push | work/1209-rsc | success | #2560（48720168606） | 1分53秒 |
-| 2026-12-11 14:21 | push | work/1211-lvp | success | #2559（48720035059） | 0分54秒 |
 
 ## check-build-failure.yml
 
@@ -237,11 +237,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 15:30 | workflow_dispatch | work/1210-fcs | queued | #1331（48728911881） |  |
+| 2026-12-11 15:30 | workflow_dispatch | work/1210-fcs | success | #1330（48728778633） | 0分25秒 |
 | 2026-12-11 14:26 | workflow_dispatch | work/1211-lvp | success | #1329（48720668204） | 1分03秒 |
 | 2026-12-11 14:22 | workflow_dispatch | work/1211-lvp | success | #1328（48720203620） | 0分58秒 |
 | 2026-12-11 14:21 | workflow_dispatch | work/1211-lvp | failure | #1327（48720038205） | 0分57秒 |
-| 2026-12-11 14:12 | workflow_dispatch | work/1210-fcs | success | #1326（48718930065） | 1分16秒 |
-| 2026-12-11 14:05 | workflow_dispatch | work/1210-fcs | success | #1325（48717990995） | 1分38秒 |
 
 - #1327 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
