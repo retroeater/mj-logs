@@ -12,7 +12,7 @@ pro/ の個別ページの書籍の面（#646、docs/notes/pro-pages.md「個別
 - 取得は `scripts/fetch_rakuten_books.py` → `data/rakuten_books.json`
 - 生成は `scripts/generate_pro_pages.py`・`scripts/generate_top_page.py` がその JSON を読むだけ（場所は `lib/other_book.BOOK_COVERS_PATH`）。**APIは生成側から叩かない**
   （API障害でHTML生成を落とさない。`fetch_youtube_meta.py` と同じ中間JSON方式）
-- `regenerate-page.yml` の「楽天の書影を取得」ステップが**週次の `all` と手動の `all` のときだけ**実行する。
+- `regenerate-page.yml` の「楽天の書影を取得」ステップが**週次の `all` と手動の `all` のときだけ**実行する（作業ブランチでの手動の `dry_run` では動かさず、コミット済みの json で生成する。CHAT-1211-WKP-47）。
   `continue-on-error: true` なので、失敗しても既存の JSON のまま生成を続け、最後のステップでジョブを失敗扱いにする
 - `data/rakuten_books.json` は取得日 `fetched_on` を持つが、内容が変わったときと30日ごと（`STAMP_REFRESH_DAYS`）にだけ書き直す。
   週次の再生成が毎回コミット（＝本番反映）を起こすのを防ぐ（2026-12-03）
@@ -81,7 +81,7 @@ pro/ の個別ページの書籍の面（#646、docs/notes/pro-pages.md「個別
 
 pro/ の個別ページの CD の面（docs/notes/pro-pages.md「個別ページ」9.）のジャケットと楽天ブックスへのリンク。作業ブランチ work/1208-prp-note で作り、本番には未反映。
 
-- 取得は同じ `scripts/fetch_rakuten_books.py` が、書籍の後に続けて行う（同じ「楽天の書影を取得」の段。週次と手動の `all` だけ）。`「CD」シート`（R_その他）の JAN と「表示」だけを読み、「表示」が N の行は照会しない。JAN は数字だけにして13桁でない行（空を含む）は飛ばして警告し、同じ JAN は1回だけ引く。シートが無い・見出しが欠けるときは警告して CD を飛ばす（書籍の取得は止めない）。隠れた行があれば止める
+- 取得は同じ `scripts/fetch_rakuten_books.py` が、書籍の後に続けて行う（同じ「楽天の書影を取得」の段。週次と手動の `all` だけ〈作業ブランチの `dry_run` を除く〉）。`「CD」シート`（R_その他）の JAN と「表示」だけを読み、「表示」が N の行は照会しない。JAN は数字だけにして13桁でない行（空を含む）は飛ばして警告し、同じ JAN は1回だけ引く。シートが無い・見出しが欠けるときは警告して CD を飛ばす（書籍の取得は止めない）。隠れた行があれば止める
 - エンドポイント `https://openapi.rakuten.co.jp/services/api/BooksCD/Search/20170404`、JAN は引数 `jan`。呼び出しの条件（`applicationId`・`accessKey`・`Origin`・1秒1回・429 の待ち・`outOfStockFlag=1`）は書籍と同じ。公式の文書（webservice.rakuten.co.jp）はクラウドセッションから届かなかったので、形は Actions からの照会で確かめた（CHAT-1209-PRP-129 のログ）
 - 「CD」シートの実物の見出しは JAN・原題・タイトル・登録名・発売日・品番・URL・表示・備考（2026-12-09）。照会に使うのは JAN と表示だけ
 - 書き出しは `data/rakuten_cds.json`（キーは JAN。CD だけ、ジャケット `image`・商品ページ `url` に加えて楽天の `title`・`salesDate` を `title`・`date` に持つ〈シートのタイトル・発売日が空のとき生成が埋める、2026-12-09 の決定。`CD_KEEP`。楽天の題は販売の文言付きで整えないので、題はシートの「タイトル」に入れる〉。楽天に無い盤は持たない〈NO IMAGE の盤は `image` を空にして持つ〉。形と取得日 `fetched_on`〈中身が同じなら30日ごとにだけ書き直す〉は `data/rakuten_books.json` と同じで、商品は `cds` の下）。「CD」シートができて初めて取るまでファイルは無い。`regenerate-page.yml` のコミットの段は、ファイルがあるときだけ足す
