@@ -53,6 +53,25 @@ title/ の入口では、絞り込みを掛けたまま検索すると、絞り�
 
 ## 経過
 
+### 着手前の確認
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- Chat-Ref の重複: `git log --all -E --grep 'CHAT-[0-9]{4}-TSF-'` と `docs/logs/CHAT-*-TSF-*.md` の履歴はともに0件（TSF の最初の指示）
+- 作業ブランチ: `origin/work/1211-tsf`・ローカルともに無く、`git checkout -b work/1211-tsf origin/cloudflare`（174a98368e）で用意
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- issue の state: #734 は open
+- 決定の欄: 3行とも平野さんの判断と読める
+
+### 手順1（今の動き・重なり）
+
+- 対象のファイルは `title.js` ではなく `assets/title.js`（入口は `title/index.html` が `../assets/title.js` を読む。指示文の「title.js」はこれと読んだ）
+- `applyFilter`（`assets/title.js` の 590 行）は `queryWords()` と検索データだけで当たりを作り、絞り込み（★・年・タイトル戦）を見ない。絞り込みの画面は別の `DOMContentLoaded` の閉包にあり、冒頭のコメント（772 行）に「絞り込みは検索結果には掛けない」と明記。前提どおり
+- 最近見た選手は `showRecent()`（550 行）が `readRecent()` と検索データの有無だけで作り、絞り込みを見ない。前提どおり。指示文の「670 行あたり」は `blur` で `showRecent` を呼ぶ行（#752 の受け持ちなので触らない）
+- 「決勝N回」は `buildPlayer` の `entries.length`（当たった期の数）。当たる期を絞り込みで減らせば、N は絞り込みの中の数になる（TRP-09 の「検索に当たった期の数」と食い違わない）
+- 未マージの work/ ブランチ: `assets/title.js`・`scripts/generate_title_pages.py`・`scripts/tests/test_title_js.py`・`docs/decisions/title.md`・`docs/notes/title-pages.md` を変えているものは無い。`style.css` を変えているのは work/1204-prp-nenpyo・work/1210-fcs・work/1211-srv（いずれも title/ の検索・絞り込みとは別の箇所。この指示では style.css を変えない見込み）
+- issue: title/ の検索と絞り込みの組み合わせを主題にした issue は open・closed とも見当たらない（`search/issues` で「title/ 検索 絞り込み」「タイトル戦 絞り込み」「is:open タイトル戦」）。近いもの: #720（closed、入口の絞り込み）、#709（closed、行の形）、#752（open、候補の部品。SRV-35 が style.css で着手中だが別の論点）、#734（open、包括レビュー後の直し。最新は SRV-35 の判断待ちのコメント）
+- pro/ などに「絞り込みを外すと N人」の文面は無い（`assets/pro.js` は 0人のとき「該当する選手はいません」だけ）。0件の案内は仮置きする
+
 ## 報告
 
 - 状態: 対応中

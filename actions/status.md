@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 20:27 JST
+- 書き出した時刻: 2026-12-11 20:30 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -50,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 20:30 | check_run | cloudflare | skipped | #3307（48773665526） | 0分01秒 |
+| 2026-12-11 20:30 | check_run | cloudflare | skipped | #3306（48773662302） | 0分01秒 |
+| 2026-12-11 20:30 | check_run | cloudflare | skipped | #3305（48773660371） | 0分01秒 |
 | 2026-12-11 20:25 | check_run | cloudflare | skipped | #3304（48772965054） | 0分11秒 |
 | 2026-12-11 20:23 | check_run | cloudflare | skipped | #3303（48772691628） | 0分01秒 |
-| 2026-12-11 20:20 | check_run | cloudflare | skipped | #3302（48772189345） | 0分08秒 |
-| 2026-12-11 18:44 | check_run | cloudflare | skipped | #3301（48756887964） | 0分02秒 |
-| 2026-12-11 18:32 | check_run | cloudflare | skipped | #3300（48754973944） | 0分04秒 |
 
 ## check-image-links.yml
 
@@ -232,6 +232,13 @@
 - #7 failure: ジョブ「regenerate / regenerate」 ステップ「飛ばしたページを報告」
 - #6 failure: ジョブ「regenerate / regenerate」 ステップ「飛ばしたページを報告」
 
+## import-houou-ampai.yml
+
+- 名前: 鳳凰戦の進行中の期の取り込み
+- state: active
+
+実行なし
+
 ## regenerate-page.yml
 
 - 名前: ページの再生成
@@ -239,11 +246,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 20:29 | push | cloudflare | in_progress | #1347（48773536959） |  |
 | 2026-12-11 20:25 | workflow_dispatch | work/1210-fcs | success | #1346（48772852918） | 1分17秒 |
 | 2026-12-11 20:19 | workflow_dispatch | work/1210-fcs | success | #1345（48772044820） | 1分24秒 |
 | 2026-12-11 18:10 | push | cloudflare | success | #1344（48751611537） | 1分38秒 |
 | 2026-12-11 17:23 | push | cloudflare | success | #1343（48744426081） | 1分43秒 |
-| 2026-12-11 17:21 | workflow_dispatch | work/1211-prp-4 | success | #1342（48744086320） | 1分24秒 |
 
 ## regenerate-saikyo.yml
 
@@ -265,11 +272,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 20:29 | push | cloudflare | success | #175（48773536964） | 0分46秒 |
 | 2026-12-11 18:10 | push | cloudflare | success | #174（48751611552） | 0分36秒 |
 | 2026-12-11 13:55 | push | cloudflare | success | #173（48716890849） | 0分42秒 |
 | 2026-12-11 13:50 | push | cloudflare | success | #172（48716171318） | 0分37秒 |
 | 2026-12-11 10:12 | push | cloudflare | success | #171（48688225550） | 0分30秒 |
-| 2026-12-11 08:27 | push | cloudflare | success | #170（48672504753） | 0分36秒 |
 
 ## research-candidates.yml
 

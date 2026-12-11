@@ -81,6 +81,56 @@ CHAT-1211-FCS-11 の判断待ちへの平野さんの回答を入れる。表の
 - work/1210-fcs は FCS-10 のころ（e83e1e5270、07:34）からこの検査が毎回失敗していた（FCS-10・11 では見落としていた）。ほかのブランチは成功しているが、Worker のテストは `workers/` を変えたブランチでしか走らず、work/1210-fcs は全ページの再生成で `workers/ask/data-profile.json` が変わっているので走る
 - 共通の祖先（cloudflare 9d397e9c10）でもローカルで同じ2件が落ちる（pass 369 / fail 2）。今の `origin/cloudflare` では落ちない（pass 374 / fail 0）。cloudflare 側の直し（fcccd087b3・eb2fe04b00・c9f380f91c、`workers/ask/src/ask.mjs` とテスト、CHAT-1211-WRE-03）がまだ取り込まれていないための失敗で、この指示の変更とは関係しない。取り込んだ後に検査が通ることを確かめてからマージする
 
+### 手順3（取り込み・マージ）
+
+- `origin/cloudflare`（52 コミット、CHAT-1211-PRP-165・WRE-03・WRE-04 などを含む）を取り込んだ（eab3eff66d）。衝突は4ファイル:
+  - `docs/decisions/houou.md`: 両側が末尾に節を足しただけ（こちらの FCS-11、cloudflare の WRE-04）。両方を残し、ファイルの並び（FCS-11 → WRE-04）で置いた。衝突の塊の後ろの「- 作業中の回答: なし」は両側の共通の行で、FCS-11 の節の分を足して両方の節に残した。解いた後の該当箇所:
+
+    ```
+    - チャット側の前提（平野さんの決定ではない）: 幅 360px で昇降級予測のデータに出る選手の名前の大半…
+    - 作業中の回答: なし
+
+    ## 2026-12-11（CHAT-1211-WRE-04）
+
+    - AI 検索の (1) 通過・昇級・降級のボーダーは案 1-A: …
+    …
+    - 作業中の回答: なし
+    ```
+
+    衝突の印は 0（`git diff --check` と `<<<<<<<` の検索）
+  - `index.html`・`pro/daisuke.suzuki.39/index.html`・`workers/ask/data-profile.json`: 生成物（トップは `generate_top_page.py`、個人成績と `data-profile.json` は `generate_pro_pages.py`）。docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」のとおり cloudflare 側を採り、作業ブランチで `regenerate-page.yml`（`target_page=pro_pages top_page`、run 48772852918 成功）で作り直した（bfce43ddf3。`index.html`・`pro/daisuke.suzuki.39/index.html` が変わり、`data-profile.json` は cloudflare の版と同じになった）
+  - 作り直した後の cloudflare との差は、楽天の本と note の記事の画像・リンク（`mj-pro-book`・`mj-pro-article-thumb`・本の予定のカードのリンク）の行だけで、cloudflare 側の変更（PRP-165 など）はそのまま残っている。差の元は作業ブランチの `data/rakuten_books.json`（12-11 の取得、144件）・`data/note_thumbs.json` で、cloudflare の版（12-09 の取得、108件）より新しい
+- 取り込んだ後のテスト: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）。`node --test workers/*/test/*.test.mjs` pass 374 / fail 0（取り込む前の2件の失敗は解消）
+- 公開対象の検査（check）: マージのコミット eab3eff66d で success。Workers Builds も eab3eff66d・bfce43ddf3 とも success
+- プレビュー（Playwright、UA に mj-internal、ブラウザの getComputedStyle の font-size）:
+
+  | マス | 360px（C2 第4節） | 1280px（C2 第4節） | 360px（B1 第3節） | 1280px（B1 第3節） |
+  |---|---|---|---|---|
+  | 見出し 順位 | 13px | 13px | 13px | 13px |
+  | 見出し 名前 | 13px | 13px | 13px | 13px |
+  | 見出し 累計 | 13px | 13px | 13px | 13px |
+  | 見出し 昇級 | 13px | 13px | 13px | 13px |
+  | 見出し 降級 | 13px | 13px | 13px | 13px |
+  | 値 順位 | 13px | 13px | 13px | 13px |
+  | 値 名前（名前の字） | 16px | 16px | 16px | 16px |
+  | 値 累計 | 16px | 16px | 16px | 16px |
+  | 値 昇級 | 16px | 16px | 16px | 16px |
+  | 値 降級 | 16px | 16px | 16px | 16px |
+
+  決定のとおり。帯は C2 第4節「昇級ボーダー予測 +81.4」「降級ボーダー予測 ▲60.0」、B1 第3節「昇級ボーダー予測 +116.5」「降級ボーダー予測 ▲97.9」で FCS-11 と同じ
+- 確率・ボーダーの値: 取り込み後も `git diff --stat 16c79b2fe0 HEAD -- houou/forecast/` が空（`houou/race/` も空）
+
+#### マージで本番に出る変更（取り込んだ後、`git diff --stat origin/cloudflare...HEAD`、docs/logs・docs/decisions・houou/forecast を除く 34 ファイル）
+
+前提の一覧から増えていない（`workers/ask/data-profile.json` は cloudflare と同じになり、一覧から外れた）:
+
+- 順位変動（`houou/race/`・`ouka/race/`・`jwrc/race/`・`wrcr/race/`）: 昇級より上・降級より下の行と順位のマスの色（`z-up`・`z-down`）と、鳳凰戦の決定戦・残留の色（`z-play-up`・`z-play-down`）が消える（`style.css`）。`assets/league_race.js` はコメントだけ
+- 選手一覧の検索欄（`houou/`・`ouka/`・`jwrc/`・`wrcr/`・`saikyo/` の `players/index.html`）: 読み上げ名（`aria-label`）が「選手を探す（名前・読み・ローマ字）」から「選手を探す」になる。見た目の表記（placeholder）は前から「選手を探す」で変わらない（前提の「表記と読み上げ名」のうち変わるのは読み上げ名だけ）
+- トップ（`index.html`）と個人成績（`pro/` の6人）: 本の表紙・記事のサムネイル・本のリンクが作業ブランチの取得（12-11）の分になる（`data/rakuten_books.json`・`data/note_thumbs.json`）。pro/daisuke.suzuki.39 は本が3冊増え「もっと見る」が付く
+- `assets/league.js`: 昇降級予測の検索欄の分岐を足すだけ
+- 公開済みのページに効かないもの: 未公開の昇降級予測（`houou/forecast/`・`assets/houou_forecast.js`・`style.css` の `.mj-houou-forecast` の規則・`style.min.css`）、`scripts/`（生成・計算・取り込み・`lib/houou_live.py`・`lib/sheets_write.py` の書き込み先の追加・`check_sheets_reader.py`・テスト）、手動だけのワークフロー `import-houou-ampai.yml`、docs
+- マージの後の自動の再生成: `scripts/lib/` を変えているので、cloudflare への push で `regenerate-page.yml` が広く再生成し、その時点までのスプレッドシートの変更もまとめて本番に出ることがある（docs/notes/branch-operations.md「マージ後の自動再生成は、変えた箇所より広く出る」）
+
 <!-- guide-links -->
 ---
 
