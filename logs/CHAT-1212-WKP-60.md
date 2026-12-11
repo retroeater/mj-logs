@@ -61,15 +61,65 @@ CHAT-1211-WKP-54（check-assets を「マージ前の手動実行の1回」に�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 貼る時機の前提: origin/work/1211-wkp-gate の docs/logs/CHAT-1211-WKP-54.md の `## 報告` は「状態: 判断待ち」「マージ: 未（止まる条件に当たった）」。前提のとおり
+- 同じ Chat-Ref のコミット: なし
+- 作業ブランチ: ローカルの work/1211-wkp-gate は origin/work/1211-wkp-gate と同じ（7a55254c5e）。origin/cloudflare は祖先でなかったので `git merge origin/cloudflare` で取り込んだ（c85ebd91dd、衝突なし）
+- #564: 他セッションの着手中コメントは無し（最後は CHAT-1211-WKP-54 の判断待ち 7637908761）。着手中コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7638803747
+- CHAT-1211-WKP-54 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1212-WKP-60` を足した（753bdd6978。`## 指示` 欄が変わらないことを diff で確かめた）
+- CHAT-1211-WKP-54 の `## 経過` で済んだ手順: hook と検査（9dec5edc3f・4921e35cf0・857010c033）、洗い出しの一覧、`--dry-run` の止まる側（hook のプロセスから API を引けた）、自己レビュー2回。残り: `on.push` を外す、文書の直し、手動実行の後の `--dry-run`、push で起動しないことの確かめ、857010c033 のレビュー、マージ。857010c033 は2回目のレビュー（9dec5edc3f..4921e35cf0）の後のコミットで、レビューを受けていないことを `git log` で確かめた
+- 未マージの work/ ブランチ: 変えるファイルに触れるのは origin/work/1103-ryo5・origin/work/1211-wkp-gsc の docs/notes/github-actions.md だけ（fetch-x-posts.yml の行・run-monthly の行など。この指示で変える check-assets の行・共通の部品・Dependabot・使用量の節とは別の箇所）
+
+### check-assets.yml と置き換えた検査（手順2）
+
+- check-assets.yml: `on.push`（`work/**`・paths）を外し、`on: workflow_dispatch:` だけにした。冒頭のコメントの push の段落を「マージの前に作業ブランチで手動実行を1回。push では走らせない。success の無いコミットの cloudflare への push は hook が止める（検査の要らない docs だけの差は通す）。手順は branch-operations.md、判定と通らない経路は skills.md。hook を通らない push は止まらない」に書き換え、先頭の「止めたい場合はゲートが別途必要(#170で検討中)」を hook の参照に直した。push 向けの段（純増の比較元の before・テストを回すかの判定）は消していない（決定のとおり）
+- `on.push` を外した後の `python3 -m unittest discover -s scripts/tests`: 落ちたのは `test_check_assets_scope.CheckAssetsWorkflowTest.test_push_paths_cover_test_docs` の1件だけ（`Ran 3189 tests` `FAILED (errors=1, skipped=1)`）。ほかに範囲の外で落ちる検査・スクリプトは無い
+- 置き換え: scripts/tests/test_check_assets_scope.py から `test_push_paths_cover_test_docs` を消し、scripts/tests/test_git_guard.py に `CheckAssetsGate.test_テストの読むdocsは検査を求める` を足した。中身: `check_assets_scope.TEST_DOCS` の各項（`docs/handover.md`、`docs/notes/` は `docs/notes/x.md`）と `docs/x/y` + `TEST_DOCS_SUFFIX`（.html）が hook の `check_triggering` で真（検査を求める）、`docs/logs/CHAT-x.md`・`docs/decisions/automation.md` が偽。`re` はほかの検査が使うので import は残した
+- 変異の確かめ（scratchpad に hook と検査を写し、1つずつ変えて流した）: `CHECK_DOCS` から handover.md を外す → 置き換えた検査が FAIL（ほかに1件 ERROR）／`.html` を外す → 同じ／`docs/notes/` を検査の要らない側にする → 同じ／`docs/logs` を検査の要る側にする → 置き換えた検査ほか6件が FAIL
+- コミット: 1bafd12177（check-assets.yml・test_check_assets_scope.py・test_git_guard.py）
+
+### 文書の直し（CHAT-1211-WKP-54 の手順3）
+
+CHAT-1211-WKP-54 の洗い出しの一覧のうち、push での起動に依る箇所をすべて直した（1467061189）:
+
+| 箇所 | 直した内容 |
+|---|---|
+| CLAUDE.md「判断・作業の原則」のテストの行 | 「`workers/`を変えた作業ブランチへの push」→「`workers/`を変えた作業ブランチのマージ前の手動実行」 |
+| docs/notes/branch-operations.md「マージするとき」 | 「検査の結果を見る」の項（push の paths・check-run の付き方・走っていないときの手元のテスト・止める仕組みは無い）を、「作業ブランチで1回手動実行し success を待つ。失敗ならマージしない。success の無い push は hook が止め、通す場合と判定は skills.md」に置き換えた（hook が確かめる部分は参照だけ） |
+| docs/notes/skills.md「git の hook（mj-git-guard）」 | deny の表に検査の success の行（通す (a)(b)(c)・検査の要らないパス・API 2回まで・止める場合・理由の文）を足した。「それ以外（cloudflare への通常の push …）は通す」を「検査の success のある cloudflare への push」に直した。試験の説明に検査の success の判定を足した。限界に、git を使わない更新・bot の push、`git push --all`・ワイルドカードの refspec、ヒアドキュメントの本文の行頭の push（前提のチャット側の判断の2点）、`git -C`・`cd` の先、手元の origin/cloudflare と同じコマンドの fetch、ほかのセッションの古い hook を足した |
+| docs/notes/skills.md の `.claude/` の項 | 「`.claude/` の変更を含む作業ブランチへの push では check-assets が走る（`paths: '**'`）」→「`.claude/` を変えたブランチもマージ前の手動実行が要る（hook の検査の要らないパスに入らない）」 |
+| docs/notes/github-actions.md「ワークフローの一覧」の check-assets.yml の行 | 起動を「手動実行だけ（マージの前に作業ブランチで1回。push では走らない。hook が止める）」に、純増の比較元を merge-base だけに、テストの段の説明を「手動実行では常に回す。check_assets_scope.py は使われない」に直した |
+| docs/notes/github-actions.md「共通の部品」の upsert-issue の項 | 「作業ブランチへの push で回す」→「マージ前の手動実行で回す」 |
+| docs/notes/github-actions.md「Dependabot」 | 「`work/**` の push だけで動く」→「手動実行だけで動く」 |
+| docs/notes/github-actions.md「Actions の使用量」 | 2026-12 の check-assets の見込み（12/1〜10 の push 940回、今のままなら月 約3,800分、マージ前の1回で月 約900分、減り 約2,900分。WKP-52 の A-5 の見積もり）を足した |
+| docs/notes/security.md の検査の表（Worker のテスト） | 「workers/ を変えた作業ブランチの check-assets」→「workers/ を変えた作業ブランチのマージ前の check-assets（手動実行）」 |
+| docs/notes/cloudflare.md「`.github/workflows/check-assets.yml`（旧 deploy.yml）」 | 「止めたい場合はゲート（#170）が必要」→「Claude Code のセッションの cloudflare への push は success が無ければ hook が止める。hook を通らない経路は止まらない（skills.md）」 |
+
+- 範囲の外で直していないもの: .github/workflows/check-wayhome.yml 103行目のコメント「テストは作業ブランチへの push の check-assets.yml で回す」（ほかのワークフロー）
+- 直した後の取り残しの確かめ: `grep -rn -E '止める仕組みは無い|作業ブランチへの push.*check-assets|check-assets.*作業ブランチへの push|on\.push\.paths|work/\*\*.*check-assets'` の当たりは、hook の「もとの on.push.paths」の説明2か所・check-wayhome.yml・regenerate-page の all の行（別の論点）だけ
+- ガイド4文書の大きさ: CLAUDE.md 21528・handover.md 22120・chat-side-operations.md 23547・instruction-template.md 11837・rules 合計 3409 bytes。どれも警告域より下（手動実行のログの「ガイド文書のサイズを確認」と同じ値）
+
+### 確かめ（手順3）
+
+- テスト: `python3 -m unittest discover -s scripts/tests` → OK (skipped=1)。node（共通の部品・worker-tests・scripts/tests/js）→ pass 132・fail 0
+- push で起動しないこと: 1467061189 を作業ブランチへ push した後、100秒待って `actions/workflows/check-assets.yml/runs?branch=work/1211-wkp-gate` の最新は 857010c033 の push の実行（2026-12-11T22:58:41Z）のまま。`actions/runs?head_sha=1467061189` は0件
+- `--dry-run`（手動実行の前、1467061189）: hook が止めた。理由「cloudflare へ送るコミット 1467061189 に検査（check-assets.yml）の success の実行が無い（そのコミットの実行: 実行が無い）。…直し方: `gh workflow run check-assets.yml --ref work/1211-wkp-gate` …」（祖先の 857010c033 には success があるが、その後に check-assets.yml・検査を変えているので (b) で通らない）
+- 手動実行: `gh workflow run check-assets.yml --ref work/1211-wkp-gate` → https://github.com/retroeater/mj/actions/runs/48899733440 （head 1467061189、success、ジョブ check 39秒。全段 success、Worker のテストは workers/ を変えていないので skipped）
+- `--dry-run`（success の後、同じ 1467061189）: hook は通した（git が動き、cloudflare が先へ進んでいたため `non-fast-forward` で拒否。マージの前に取り込む）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1c8f38c9）: https://github.com/retroeater/mj-logs/tree/main/guide/1c8f38c9
+ガイド文書（この版を写した時点の最新、mj 413fa8e1）: https://github.com/retroeater/mj-logs/tree/main/guide/413fa8e1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c8f38c9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c8f38c9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c8f38c9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c8f38c9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c8f38c9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c8f38c9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
