@@ -115,17 +115,70 @@ Chat-Ref: CHAT-1211-WKP-56
 
 - docs/notes/github-actions.md: run-monthly の表の行の所要（約3.3時間 → 8本の並行で約30分の見込み）、「run-weekly.yml・run-monthly.yml」の run-monthly の項の所要・本数・間隔・試しの値と、06:00 JST の余裕の書き方を直した（84fda9bc73）
 - 範囲の外で直していない記述: .github/workflows/run-monthly.yml の46行目のコメント（「1,900件で約3.3時間」）、.github/workflows/fetch-gsc.yml の147行目のコメント（「月次は約200分」）。止まる条件（ワークフローは変えない）のとおり直さず報告に書く
-- 同じ項の「run-monthly の終わり（1日 05:30 ごろ）の24時間後（2日 05:30 ごろ）より余裕を見て2日 06:00 JST までは手動で URL 検査を起動しない」は、運用の決まり（手動の起動を控える時刻）なので変えずに残した（今より早く終わるので、控える時刻は安全側に残る）
+- 同じ項の「run-monthly の終わり（1日 05:30 ごろ）の24時間後（2日 05:30 ごろ）より余裕を見て2日 06:00 JST までは手動で URL 検査を起動しない」は、運用の決まり（手動の起動を控える時刻）なので変えずに残した（今より早く終わるので、控える時刻は安全側に残る）。1回目のレビューの指摘で、終わりの時刻の書き方だけ「順に呼んでいたころの 1日 05:30 ごろ。並行にした後は 02:40 ごろの見込みだが、2027-01-01 の実測まではこの幅を保つ」に直した（c7b194aacc）
+
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（origin/cloudflare...84fda9bc73、docs/logs を除く）: 要修正2件・提案5件
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正1: 止める失敗（403・続く 429）の後も、ほかのスレッドが残りの URL を呼び続ける（待ちを縮めた模擬で 403 の後に 37件、続く 429 で 36回の呼び出し。前は1件で止まる）。docstring の「始まっていない URL は呼ばない」は言い過ぎ | 直した（b53f57463e。`Pacer.stopped` を共有し、worker が例外を受けたら立て、以後は `one` の始めと各回の呼び出しの前に見て呼ばない。検査を2本足した） |
+| 要修正2: docs/notes/github-actions.md の同じ段落の終わりの時刻の食い違い（02:40 と 05:30）。87行目（FIXED_SLOW_SECONDS の説明の「約3.5時間」）も古い。docs/gsc/README.md 89行目も「約3.3時間」 | 直した（c7b194aacc。github-actions.md の2か所）。docs/gsc/README.md は差分の範囲（止まる条件 (3)）の外なので直さず、下の「判断が必要なこと」に書く |
+| 範囲の外: run-monthly.yml 46行目・fetch-gsc.yml 147行目のコメントの所要、morning_report.py の `FIXED_SLOW_SECONDS`（270分） | 直さず「判断が必要なこと」に書く |
+| 提案3: 止まる側の検査が無い。既存の 403 の検査は u3 の応答が無く、例外を捨てて通っている | 直した（b53f57463e・6925d6338d。止まった後に呼ぶ URL の数の検査、取り直しの検査を足し、u3 に応答を与えた） |
+| 提案4: 429 の待ちがほかに効くことを inspect_all を通して見ていない | 見送り（own_pause と全体の待ちは PacerTest が直に確かめ、inspect_one が待ちを立てることは `paused_until` で見ている） |
+| 提案5: `inspect_one` の `pacer` の既定は使われない | 直した（b53f57463e。必須にした） |
+| 提案6: 止めたときの「再試行」の数に、出力していない future の分が入らない | 見送り（止める失敗の後は呼ばなくしたので差はほぼ無い。表示だけの数） |
+| 提案7: 番を取って待っている間に別のスレッドが受けた 429 の待ちは効かない | 意図どおり（間隔 0.2秒で最大 WORKERS-1 件。`簡略化:` の1行を Pacer.wait に残した） |
+
+2回目（84fda9bc73..c7b194aacc の scripts・docs/notes）: 要修正1件・提案2件
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正1: 呼ばずに終えた URL は失敗の URL より後ろの番、は成り立たない（後ろの番の例外で前の番がまだ呼ぶ前に打ち切られ、メインが「飛ばした」と数えて進む）。既存の 403 の検査が 40回中2回落ちる | 直した（6925d6338d。理由 `STOPPED_REASON` の結果はメインで行も数えもせずに進む、docstring を直す、検査を足す）。**2回目のレビューの後の直しなので、レビューを受けていない** |
+| 提案1: 全体の待ちの後の呼び出しは止まらない | 直した（6925d6338d。待ちの後にも見る。検査を足した） |
+| 提案2: メイン側の中断・書き込みの失敗では止めの印が立たない | 直した（6925d6338d。`finally` で立ててから shutdown。検査を足した） |
+
+- 同じ不具合は CI でも出た: 直した後のコード（c7b194aacc）で回した2回目の試し https://github.com/retroeater/mj/actions/runs/48785299207 が、手順「テスト」の `test_権限の403はすぐ止め書いた行は残る`（`KeyError: 'u3'`）で failure。URL 検査の段は動いていない（API は呼んでいない）。原因は上の要修正1と同じ（並行で u3 が呼ばれ、u3 の例外で止めの印が立ち、u2 が打ち切られる）で、6925d6338d で直した
+- 6925d6338d の後: 検査を 20回流して 20回 OK。RetryTest を 40回流して 40回 OK。外すと落ちることの確かめ（6925d6338d で、各3回流した）: 前の9通りはすべて落ちる。足した5通りのうち「worker で止めの印を立てない」「止めた後を数えずに進む、を外す」「待ちの後に見ない」「finally で立てない」は落ちる。「`inspect_one` で待ちの前に見る」を外しても落ちない（待ちの後の判定が同じ役目を持つようになり、待ちの前の判定は番を1つ取らないだけの重複になった）。`python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
+- 3回目の試し（6925d6338d）: https://github.com/retroeater/mj/actions/runs/48786606219 success。`検査: 50件 / 45秒(1件あたり 0.90秒)`、`再試行: 0回 / 飛ばした URL: 0件`、429 なし、出力の URL 50件の並びは `sitemap_urls()` の先頭50件と同じ。check-assets（6925d6338d）success
+- 今日（12/11）の URL 検査の呼び出しは試しの 50件 × 2回 = 100件（1日の上限 2,000件の内。2027-01-01 の回とは重ならない）
+
+### 止めた理由
+
+- docs/notes/self-review.md「収束」のとおり、2回目のレビューの後にコードを直した（6925d6338d）ので、その直しはレビューを受けていない。マージの条件 (4)（自己レビューで直していない要修正が残らない）を満たしたと言えないため、マージせずに判断待ちで止める
+- マージの条件のほかの項目: (1) テストはすべて通り、手順2の検査がある。(2) 試しで結果の形（列は変えず、並びはサイトマップの順）が同じで 429 なし。(3) `git diff --name-only origin/cloudflare...HEAD` は scripts/inspect_gsc_urls.py・scripts/tests/test_inspect_gsc_urls.py・docs/notes/github-actions.md・docs/logs/CHAT-1211-WKP-56.md・docs/decisions/automation.md（docs/gsc/ の下のファイルは無い。試しは commit を外した）
+- 作業ブランチはコードを含むので cloudflare へは入れない（ログは未マージの work/ からも mj-logs へ写る）
+- #564 に判断待ちのコメントを書く（下の issue の項）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1211-wkp-gsc
+- ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-gsc/docs/logs/CHAT-1211-WKP-56.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-gsc
+- 確認用URL: なし（ページは変えていない）
+- マージ: 未（平野さんの判断待ち。2回目のレビューの後にコードを直したため）
+- issue: #564（判断待ちのコメント https://github.com/retroeater/mj/issues/564#issuecomment-7621178200 ）
+- 判断が必要なこと:
+  - 2回目の自己レビューの後の直し 6925d6338d（止めた後の URL を飛ばしに数えずに進む・全体の待ちの後と途中で閉じたときにも止める・検査を足す）がレビューを受けていない。続きの指示で、この差分（c7b194aacc..6925d6338d の scripts）だけのレビューを受け、要修正が無ければマージしてよいか。そのときに、`inspect_one` の待ちの前の止めの判定（待ちの後の判定と重複し、外しても検査が落ちない）を外すかも決める
+  - 朝の報告の月次の遅れの閾値 `FIXED_SLOW_SECONDS`（scripts/morning_report.py、270分）は、URL 検査を含めて約205分の月次を前提にした値。並行にした後は約35分の見込みで、順に呼んでいたころの所要に戻っても知らせない。2027-01-01 の実測の後に見直すか（この指示では変えていない）
+  - 範囲の外で古くなった所要の記述（直していない）: .github/workflows/run-monthly.yml 46行目のコメント「1,900件で約3.3時間」、.github/workflows/fetch-gsc.yml 147行目のコメント「月次は約200分」、docs/gsc/README.md 89行目「約3.3時間」「1日 05:30 ごろ」。直す指示を出すか
+  - 手動で URL 検査を起動しない幅（月末日 02:00 から2日 06:00 JST まで）は、2027-01-01 の実測までは今のまま保つと書いた。実測の後に縮めるか
+- 未確認の項目:
+  - 2027-01-01 の予約の実行（run-monthly のジョブ `inspect`、02:00 JST 起動）で、全件（1,900件）の所要（見込み約30分）・429 の回数（再試行の数）・結果の件数（`検査: n件`・飛ばした URL）。マージの後に、mj の Actions の実行の画面か mj-logs の morning.md で見る
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 32375965）: https://github.com/retroeater/mj-logs/tree/main/guide/32375965
+ガイド文書（この版を写した時点の最新、mj ed395887）: https://github.com/retroeater/mj-logs/tree/main/guide/ed395887
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md
