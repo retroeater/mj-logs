@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 17:37 JST（見た範囲: 2026-12-10 15:37 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-11 17:40 JST（見た範囲: 2026-12-10 15:40 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -40,8 +40,6 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
-- CHAT-1211-RSC-45.md（着手 2026-12-11） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-RSC-45.md
-- CHAT-1211-WRE-04.md（着手 2026-12-11） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-WRE-04.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -81,25 +79,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-10 05:38 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130763921577726006
-  > We're launching async tools on the Messages API and Claude Managed Agents.
-  >
-  > Claude can now keep working instead of waiting for tools to finish. Use async tools for work that takes minutes, like test suites, data ingestion jobs, and complex searches. https://t.co/6DV92Zy4gH
-  - リンク: https://x.com/ClaudeDevs/status/2130763921577726006/video/1
-- 2026-12-10 05:38 JST @claudedevs（返信） https://x.com/claudedevs/status/2130763924232679832
-  > On the Messages API, custom tools you define can run async.
-  >
-  > Add the wait tool, answer a long-running tool call with `status: "running"`, and send the real result for the same call later. You can send a message to steer Claude while the call runs.
-  >
-  > Docs: https://t.co/Rdh3qzCb3C
-  - リンク: https://platform.claude.com/docs/en/agents-and-tools/tool-use/async-tools
-- 2026-12-10 05:38 JST @claudedevs（返信） https://x.com/claudedevs/status/2130763926438822031
-  > Async tools are in public beta for Claude Managed Agents.
-  >
-  > Enable `async_tools` when you create a session, and the agent can respond to your messages while built-in, MCP, and custom tools run.
-  >
-  > Docs: https://t.co/kZ91VpLMvY
-  - リンク: https://platform.claude.com/docs/en/managed-agents/async-tools
 - 2026-12-10 08:14 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130803209757458886
   > From June to October we merged 7x as many changes across Claude Code and our apps, while our revert rate fell by two thirds.
   >

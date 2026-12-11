@@ -65,9 +65,9 @@ CHAT-1211-WRE-03 の調べ（ログの「手順2」「手順3」「直し方の�
 
 ### 手順2: 直しとテスト
 
-`workers/ask/src/ask.mjs`（コミット 上のログの次の fix のコミット）:
+`workers/ask/src/ask.mjs`（コミット fcccd087b3。下の自己レビューで eb2fe04b00・c9f380f91c を足した）:
 
-- `answerInput()` の後半: `league` を10人で切るときだけ、切る前の全員から `byResult`（`[{result, count, from, to}]`、順位の順で最初に出た結果から）を数えて添える（`byResultOf()`）。10人以下（rank で絞った問いを含む）は全員が渡るので付けない（rank で1人に絞った問いに「通過 1人」と付けないため）。最後の選手の名前は添えない
+- `answerInput()` の後半: `league` を10人で切るときだけ、切る前の全員から `byResult`（`[{result, count, from, to}]`）を数えて添える（`byResultOf()`。最終の形は下の自己レビューのとおり、順位の順に結果が変わる所で分ける）。10人以下（rank で絞った問いを含む）は全員が渡るので付けない（rank で1人に絞った問いに「通過 1人」と付けないため）。最後の選手の名前は添えない
 - `points` を `scoreText()` で「+」「▲」と小数1桁の文字にする。0（`toFixed(1)` が 0.0 になる値）は符号なしの「0.0」で、個人成績の `assets/league.js` の `fmt()` と同じ。null・undefined はそのまま
 - 得点の部門（data-*.json の rankings のキーで 通算・期平均・期最高・節最高。サイトの `SCORE_DIVISIONS` の4部門と同じ）のランキングは、`value` と `tie.value` を `rankingScoreText()` で「+」「▲」と小数1桁にする。0 は「+0.0」で、ランキングのページの `value_text()`（`number >= 0` で「+」）と同じ。得点でない部門（回数・率・連続）と最強戦は変えない
   - 0 の符号はサイトの2か所で違う（個人成績・順位変動の `fmt()` は「0.0」、ランキングの `value_text()` は「+0.0」）。前提「`fmt()` と `value_text()` に合わせる」のとおり、同じ値を出すサイトの側に合わせた（points は個人成績・順位変動、ランキングの値はランキングのページ）。止まる条件の「合わせ方が決まらない値」には当たらないと判断した
@@ -88,15 +88,65 @@ CHAT-1211-WRE-03 の調べ（ログの「手順2」「手順3」「直し方の�
 - 直しを外すと落ちるか: 直す前の cloudflare の `workers/ask` を切り出し、`scoreText` を素通しで足した `ask.mjs` に今のテストを当てると、足した3件と直した count.test の1件が落ちた（ほかに落ちた2件は、切り出しにリポジトリのほかのファイル〈個人成績のページ〉が無いための既知の失敗で、直しと関係しない）
 - docs/notes/ask-worker.md: 2回目の得点の行・「6. 2回目」の切り方の段・「答えの事実を誰が書くか」の league・ranking の行を直した。docs/decisions/houou.md に決定を足した（WRC-R・AI 検索の決定を置いている分野）
 
+### 差分の自己レビュー（docs/notes/self-review.md、往復2回）
+
+- 新しい文脈のサブエージェント（general-purpose）に、目的・決定・変えてよいファイルとコミット fcccd087b3 の差分を渡した（自分の結論は渡していない）
+- 1回目の指摘:
+  1. `byResultOf()` が結果ごとに1つの範囲にまとめるので、同じ結果が飛び飛びの表（女流桜花 第18期 B: 1〜3位 昇級・4〜5位 残留・6位 昇級・…・19〜22位 降級・23位 残留・24位 降級）で「昇級 1〜6位」「降級 19〜24位」のように間の別の結果を含んで見え、ボーダーを誤って答えうる
+  2. `SCORE_DIVISIONS` のコメントの「サイトの SCORE_DIVISIONS と同じ」は、サイト側の名前が長い形（「通算得点」など）なので不正確
+  - 1 は、順位の順に同じ結果が続く範囲ごとに分ける形に直した（eb2fe04b00。要素の形 {result, count, from, to} は決定の「結果ごとの人数と順位の範囲」のまま、同じ結果が離れていれば要素が分かれる）。2 はコメントを直した
+- 2回目の指摘: 範囲を続ける条件を「順位が1つ続くとき」にしたため、同じ順位が2人ずつ並ぶ鳳凰戦の D・E リーグ（第38期以降。44表）で byResult が約30個に細切れになった（第42期後期 D2 など）。1回目の報告の「198表」はリーグ名の抜けた網羅で、正しくは10人を超える表が559
+  - 「結果が変わる所だけで分け、同じ順位・順位の飛びでは分けない」形に直した（c9f380f91c）。count は人数、from〜to は順位で、同じ順位の人がいると幅と合わない（指示の行にその旨を書いた）
+- 往復の上限（2回）に達したので、3回目はレビュアーの網羅のスクリプト（scratchpad の br2.mjs、4大会の全リーグ名・全期）を自分で回して確かめた: 10人を超える表 559、人数の合計が全員と合わない表 0、範囲が分かれる表 17（本当に結果が入れ替わる表: 鳳凰戦 第18〜20期 A1、女流桜花 第18期 B・C1、鳳凰戦 D・E の12表。分かれは2〜3個）、幅と人数が合わない表 42（同じ順位のある表で、想定どおり）
+- テスト: wrcr.test.mjs に、女流桜花 第18期 B で範囲が分かれる（6位の昇級・23位の残留）・人数の合計が全員、鳳凰戦 第42期後期 D2 で要素が5個以下・隣り合う要素の結果が違う・人数の合計が全員、の検査を足した。`node --test 'workers/ask/test/*.test.mjs'` 320件成功
+- 判断: byResult を結果の入れ替わりで分ける形は、決定の「結果ごとの人数と順位の範囲」の要素の形を変えず、決定に無い形を選んだものではないと判断した（入れ替わりのある17表では、結果ごとの人数を聞かれると Claude が2〜3個の count を足す必要がある。報告の「未確認の項目」に書く）
+- 作業ブランチへの push で動いた「公開対象の検査」（Worker のテストを含む、run 48745849340）は c9f380f91c で success
+
+### 手順3: マージ前の止まる条件の確かめ
+
+- 同じ論点の open issue に他セッションの着手中: 無し（#753 はこの指示で起票）。`workers/ask/` を変える未マージの work/ ブランチ: 無し
+- テスト: Worker 320件・scripts/tests 3097件すべて成功
+- 手順2の値: 通過 29人・1〜29位、敗退 60人・30〜89位、降級 13〜16位（4人）、`+266.0`、`▲294.6`、`+420.3` をテストで確かめた
+- 差分（`git diff --stat origin/cloudflare...HEAD`）: workers/ask/src/ask.mjs・workers/ask/test/（count・tie・wrcr）・docs/notes/ask-worker.md・docs/decisions/houou.md・docs/logs/ の8ファイルだけ
+
+### 手順3: マージと本番の確かめ
+
+- 再 fetch・`git merge-base --is-ancestor origin/cloudflare HEAD`（偽だったので `git merge origin/cloudflare`。衝突無し。取り込み後もテスト 320件成功、差分は上の8ファイルだけ）を確かめて `git push origin work/1211-wre-3:cloudflare`（e0d99a713e..bed0bca161）
+- check-runs（bed0bca161）: 「Workers Builds: mj-ask」completed / success（08:36 UTC に確認）。「Workers Builds: mj」も success
+- 本番の mj-ask に4問（画面と同じ `POST /api/ask`、`{question, contest: "all", context: <大会>, section: <大会>}`、Origin https://ryoei.pro、UA に mj-internal）。各1回で、聞き直しは無し。答えの全文:
+
+| 大会（context） | 問い | status | 答えの全文 | 出典 | データの時点 | 期待 |
+|---|---|---|---|---|---|---|
+| wrcr | 第8期の通過ボーダーは何位でしたか？ | answered | 第8期の通過ボーダーは29位です。29位までが通過、30位から敗退となりました。 | 第8期 予選の順位変動 | WRC-Rリーグ 第8期終了時点 | 29位 ○ |
+| jwrc | 第19期の通過ボーダーは何位でしたか？ | answered | 第19期の通過ボーダーは29位でした。29位までが通過、30位から敗退となっています。 | 第19期 予選の順位変動 | WRCリーグ 第19期終了時点 | 29位 ○ |
+| houou | 第42期後期のB1の降級ボーダーは何位でしたか？ | answered | 第42期後期のB1の降級ボーダーは、13位です。12位までが残留、13位から16位までが降級となりました。 | 第42期後期 B1の順位変動 | 鳳凰戦リーグ 第43期前期終了時点 | 13位 ○ |
+| ouka | 第20期のBリーグの降級ボーダーは何位でしたか？ | answered | 第20期のBリーグの降級は、20位から25位までの6人でした。降級ボーダーは19位と20位の間、つまり19位までが残留、20位から降級となります。 | 第20期 Bの順位変動 | 女流桜花リーグ 第20期終了時点 | 20位 ○ |
+
+- 4問とも期待どおり。4問の答えには得点が出なかったので、得点の「+」「▲」と小数1桁の本番の答えでの出方は確かめていない（報告の「未確認の項目」）
+- #753 に結果をコメントして閉じた（「状況:」ラベルは無い）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-wre-3
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WRE-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wre-3
+- 確認用URL: なし（Worker の直しで、本番の mj-ask に4問を聞いて確かめた。プレビューは見ていない〈決定のとおり〉）
+- マージ: 済（bed0bca161）
+- issue: #753（起票し、4問が期待どおりだったので閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目: 得点の出る答え（例 wrcr「松本京也の第8期の成績は？」で「+266.0」）を本番で聞いていない（この指示で呼べるのは4問まで）。次に AI 検索の答えを確かめる機会に、得点の出る問いを1問聞けば済む。あわせて、結果が入れ替わる17表（鳳凰戦 第18〜20期 A1、女流桜花 第18期 B・C1 など）で「昇級は何人？」に、分かれた count を Claude が正しく足すかも確かめていない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9576420c）: https://github.com/retroeater/mj-logs/tree/main/guide/9576420c
+ガイド文書（この版を写した時点の最新、mj a340be93）: https://github.com/retroeater/mj-logs/tree/main/guide/a340be93
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md

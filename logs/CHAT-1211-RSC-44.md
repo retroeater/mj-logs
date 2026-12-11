@@ -207,16 +207,14 @@ Chat-Ref: CHAT-1211-RSC-44
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1209-rsc（種別 K のコードと実行。マージしない）・work/1211-rsc-log（このログ。cloudflare へ入れた）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-RSC-44.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-rsc
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（9c897cf3fb。このログだけ。work/1209-rsc のコードはマージしない）
 - issue: なし（指示文に issue の指定なし）
-- 判断が必要なこと:
-  1. 止まる条件「429 が続く」に当たった（国立国会図書館が15冊目から 429 を返し続けた）。止まるまでの14冊では、openBD（5冊にあり）・国立国会図書館（14冊）とも年月までで、日まで分かる発売日は1冊も無く、年月はシートと一致した。残りの36冊を続けるか。続けるなら、国立国会図書館の間を長くして（例: 10秒。36冊で約6分）残りだけを引き、止まっても openBD の結果を全冊出すようにコードを直して引き直す。14冊の結果から、どちらにも日は無い見込みが高いので、やめて別の手がかり（出版社のサイトなど、チャット側の Web 検索）に移る選択もある
-  2. 指示文の「決定」節（発売日の一覧を作る・「紙ASIN」「Kindle ASIN」の2列を消した）と CHAT-1211-RSC-42 の「決定」（萩原聖人・鈴木大介の本を「書籍」シートに入れたい）は、CLAUDE.md「作業ログ」では docs/decisions に足すことになっているが、指示が「docs/decisions は変えない」としていたので足していない。後の指示で足すか
+- 判断が必要なこと: なし（回答: 1 は引き直さない。発売日は丸善ジュンク堂・版元で平野さんが決めた。2 は CHAT-1211-RSC-45 で docs/decisions に記録した）
 - 未確認の項目:
   - 国立国会図書館の 429 の上限（何秒に1回なら通るか）。応答の Retry-After の値はログに出していない
   - 「候補の調べもの」の run 47899610594（cloudflare、jobs の無いまま queued）は触っていない
@@ -225,12 +223,12 @@ Chat-Ref: CHAT-1211-RSC-44
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d07f91c2）: https://github.com/retroeater/mj-logs/tree/main/guide/d07f91c2
+ガイド文書（この版を写した時点の最新、mj a340be93）: https://github.com/retroeater/mj-logs/tree/main/guide/a340be93
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
