@@ -1,7 +1,7 @@
 # CHAT-1211-TOP-67
 
 - 着手日時: 2026-12-11
-- 対象issue: （手順1で起票する）
+- 対象issue: #750
 - ブランチ: work/1211-top-4
 - 着手時HEAD: 98b33f4f96
 
@@ -54,15 +54,61 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の空行を除いた最後の行は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 同じ Chat-Ref のコミットは0件。TOP は最初の指示ではないので `XXX` の重複は見ない
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有る（指示文は改行が詰まった形で届いたので、届いた形のまま「指示」欄に写した）
+- 0章ゲート: 実装を含む指示。ガイド4文書に規則を足す指示ではない
+- 作業ブランチ: `work/1211-top-4` はリモート・ローカルとも無し → origin/cloudflare（98b33f4f96）から作った。ログ先行のコミットは f8f0e4e5b7
+
+### 手順1: 前提の確かめ・重なり・起票
+
+- 前提の関数は実物と一致: `generate_pro_pages.load_articles(warn, stop=None)`（見出しが欠けると警告して []、隠れた行は止める）・`article_table()`・`load_note_thumbs()`・`note_thumb()`・`paid_title()`・`row_link()`・`panel()`・`matched_names()`、`Article = (title url date paid thumb)`、並びは公開日の降順・同じ日はタイトルの順。「表示」の判定は `other_book.article_shown()`
+- `article_table()` は在籍者に当たらない登録名の行を落とす（前提の「要確認」のとおり）。トップは1行の検査だけを使いたいので、`article_table()` の中の1行の検査（タイトル・URL・公開日・種別の警告・見出し画像）を `article_item()` に切り出して共有した（pro/ の出力は変えない。`test_pro*.py` は切り出しの前後とも通る）
+- 見出し画像: `data/note_thumbs.json` は requested 25・found 25。`fetch_note_thumbs.py` は「表示」が Y の行を登録名に関係なく照会している（前提のとおり）
+- URL: pro/ の `lib/url.safe_url()` は http も通す。指示の「https とルート相対だけ」に合わせ、トップでは https の行だけを出す（pro/ は変えない）。シートの URL は外部の記事なので、ルート相対の行は `safe_url()` が通さず出ない
+- 未マージの work/ との重なり（同じ関数・行を変えているものは無いので止まらない）:
+  - work/1204-prp-nenpyo: `generate_pro_pages.py` の BOOK_MAX の後の定数と年表の関数、`style.css`
+  - work/1210-fcs: `style.css`
+  - work/1211-srv: `index.html` の `<head>` の theme-color（再生成の index.html と行が違う）
+  - work/1211-prp-3（作業中に出た）: `generate_pro_pages.py` の OGP の関数（`ogp_*`・`draw_ogp` など）。記事の関数とは別
+  - `generate_top_page.py`・`assets/top.js`・`assets/top.css`・`docs/notes/top-page.md` を変えている未マージの work/ は無し
+- 同じ目的の issue: 無し（REST の `search/issues`、クローズ済みを含む）。近いもの: #741（note の新着記事の運用）・#703（pro/ の記事の面、closed）・#685
+- 起票: #750「サイトのトップに『記事』の面を置く」（状況: 対応中・分野: UI/UX・対象: index）。着手中のコメントを書いた
+
+### 手順2: 実装・検査・文書
+
+- `generate_top_page.py`（0559f607e2）: `ARTICLES_TITLE`・`ARTICLES_FIRST, ARTICLES_STEP = 3, 10`、`TopArticle`、`article_list()`（Y の行だけ → `article_item()` → https だけ → 著者は `matched_names()` の当たり → 同じ URL は最初の行で1件・著者はまとめる → 公開日の降順・同じ日はタイトルの順）、`load_articles()`（シート・見出し画像。行の警告は pro/ の生成が出すので黙る）、`article_row()`（pro/ の記事の行と同じ `row_link()`＋`note_thumb()`、新しいタブ、`data-top-row`）、`articles_panel()`（`panel()`＋`data-top-list`、末尾に「もっと見る」、0件なら空）。`load()` は書籍と同じ `guarded()` で読む（読めなければ警告して面を出さない）。`render()` の並びで番組と今日は何の日？の間に置いた。書籍と記事の2段目は同じ書き方なので `day_and_authors()` にまとめた（書籍の行の出力は変わらない）
+- `test_top_page.py`: `ArticlesTest` 8本（Y の行だけと並び・登録名の無い行も出る・同じ URL・https だけ・有料と見出し画像・3件と「もっと見る」と行の形と href・シートが読めないとき・置き場所）、`RenderTest` の並びと空のときに `top_articles` を足した
+- 変異の確かめ（scratchpad の mutate.py。対象を1つずつ外して `test_top_page.py` を回す）: 15件すべて落ちた（表示の検査を外す・在籍者の無い行を落とす・古い順・同じ日を題で並べない・https の絞りを外す・著者をまとめない・最初の件数・著者を出さない・鍵を出さない・新しいタブにしない・見出し画像を出さない・0件でも面を出す・「もっと見る」を外す・置き場所を番組の前・今日は何の日？の後）
+- docs/notes/top-page.md（a43f5dfbe0）: 面の並びに「記事」、「記事」の節、データ・JS・「もっと見る」の行に記事を足した
+
+### 手順3: 確かめ
+
+- (a) `python3 -m unittest discover -s scripts/tests`: 3034件 OK
+- (b) regenerate-page.yml を `target_page=top_page` で work/1211-top-4 に起動（run 48705710776、success）。生成物のコミット 0fc359c089 は `index.html` の29行の追加だけ（`top_articles` の見出し・`<nav>`・行25件・「もっと見る」・`</nav>`）。同じ日なので毎朝の分の差は無し。行は25件で見出し画像は25件とも有り、今の Y の行は25件とも登録名が在籍者に当たり、2段目に著者が付いた（登録名の無い行は今のシートに無いので、その形は検査だけで確かめた）
+- CSP: 見出し画像は `assets.st-note.com`（pro/ と同じ）。`_headers` の `/*` の `img-src` は `https:` を許しているので変えていない
+- (c) 作業ツリーを http.server で配り、Playwright（390px・1280px × 明暗）で書籍・番組・記事の面を撮った。`assets.st-note.com` はこのセッションから届かないので、見出し画像はサイトの OGP 画像で代えて撮った（枠と切り抜きを見るため。実物の画像の見え方はプレビューで見てもらう）
+  - 行の形: 書籍・番組と同じ `.mj-houou-card` の白（暗では濃い灰）の囲み・区切り線・右の ›。文字色は書籍の行と同じ（明 rgb(29,29,31)・暗 rgb(245,245,247)）、行の余白 10px 16px・16px
+  - 画像: 左の枠は 96×50（pro/ の `.mj-pro-article-thumb` と同じ）。pro/ の個別ページ（同じ記事の行）と並べて撮り、枠・題・鍵の見え方が同じこと、違いは2段目に著者が付くことだけを確かめた
+  - 「もっと見る」: 最初3件、押すと13件、もう一度で23件（ボタンは残る）。書籍・番組と同じ形のボタン（左に「もっと見る」、右に ⌄）
+  - 1280px では本文の幅（368px の列）に収まり、長い題は2行に折り返す（番組の面と同じ）
+  - ページのエラーは、届かない外部（cloudflareinsights）の読み込みの失敗だけ
+- プレビュー（Workers Builds の別名 URL。URL はターミナルの最終報告にだけ書く）: HEAD 0fc359c089 の check-runs「Workers Builds: mj」success。プレビューの index.html に `top_articles` があり、行25件、見出しの並びは favorites・dojo・birthdays・books・episodes・articles・onthisday
+- (d) REVIEW_PLACEHOLDER
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 98b33f4f）: https://github.com/retroeater/mj-logs/tree/main/guide/98b33f4f
+ガイド文書（この版を写した時点の最新、mj 2a2b83b2）: https://github.com/retroeater/mj-logs/tree/main/guide/2a2b83b2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
