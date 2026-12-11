@@ -173,7 +173,7 @@ CHAT-1211-FCS-10 の判断待ちへの平野さんの回答を入れる。字の
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1211-FCS-12
 - 確認用URL: プレビューあり（ターミナルの最終報告の3行目）。見るところ: 第43期後期 C2 第4節（`?term=43-2&league=C2&round=4`）・第43期前期 B1 第3節と第5節・第42期 A1 第10節。この版の目印: 昇級・降級の確率が累計と同じ大きさ（16px）、0%・100% の表示が無い（「<1%」「>99%」）、表の上の「字の比較（プレビューだけ）」が無い
 - マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
 - issue: #376（open のまま。直したことの一覧のコメント 7614597367）
@@ -196,12 +196,12 @@ CHAT-1211-FCS-10 の判断待ちへの平野さんの回答を入れる。字の
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9576420c）: https://github.com/retroeater/mj-logs/tree/main/guide/9576420c
+ガイド文書（この版を写した時点の最新、mj 174a9836）: https://github.com/retroeater/mj-logs/tree/main/guide/174a9836
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md

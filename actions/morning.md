@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 18:47 JST（見た範囲: 2026-12-10 16:47 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-11 20:20 JST（見た範囲: 2026-12-10 18:20 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,6 +23,8 @@
 - 2026-12-11 17:16 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48743341259
 - 2026-12-11 17:18 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48743655978
 - 2026-12-11 17:27 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48744962752
+- 2026-12-11 20:19 check-assets.yml in_progress（push・work/1210-fcs） https://github.com/retroeater/mj/actions/runs/48772038513
+- 2026-12-11 20:19 regenerate-page.yml in_progress（workflow_dispatch・work/1210-fcs） https://github.com/retroeater/mj/actions/runs/48772044820
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -39,6 +41,7 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
+- CHAT-1211-FCS-12.md（着手 2026-12-11） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-FCS-12.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -78,13 +81,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-10 08:14 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130803209757458886
-  > From June to October we merged 7x as many changes across Claude Code and our apps, while our revert rate fell by two thirds.
-  >
-  > We wrote up how we decide which PRs still need a human review, and how we test that against a year of real incidents and reverts.
-  >
-  > https://t.co/Pef0sZqXXj
-  - リンク: https://claude.dev/blog/our-prs-doubled-every-45-days/
 - 2026-12-10 09:17 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130819221160431840
   > Auto mode in Claude Managed Agents reviews built-in and MCP tool calls before they run, so you don't have to approve each one.
   >
