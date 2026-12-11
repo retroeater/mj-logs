@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-12 04:23 JST（見た範囲: 2026-12-11 02:23 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-12 07:33 JST（見た範囲: 2026-12-11 05:33 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -49,9 +49,6 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-10 18:00 JST（引用） https://x.com/cyber_forecast/status/2130950659579236466
-  > 【事業者向け】2026年12月9日、Microsoft社から月例セキュリティ更新プログラムが公開されています。「.NET Framework」の重大な脆弱性（CVE-2026-142748）の悪用が新たに確認されています。対象環境の管理者は、影響の有無を確認の上、アップデートの適用など必要な対策をお願いします。 https://t.co/ctcETp8Rr3
-  - リンク: https://twitter.com/cyber_forecast/status/2130487762344370637
 - 2026-12-11 11:37 JST https://x.com/cyber_forecast/status/2131216737865756848
   > 【更新情報】
   > 米国時間2026年12月10日、Microsoft Edgeの更新プログラムが公開されました。
