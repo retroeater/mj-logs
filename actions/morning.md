@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 21:14 JST（見た範囲: 2026-12-10 19:14 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-11 21:18 JST（見た範囲: 2026-12-10 19:18 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-11 08:49 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48676013628
 - 2026-12-11 10:20 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48689322684
 - 2026-12-11 10:32 check-assets.yml failure（push・work/1211-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48690928657
 - 2026-12-11 10:32 check-assets.yml failure（push・work/1211-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48690975968
@@ -80,18 +79,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-10 09:17 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130819221160431840
-  > Auto mode in Claude Managed Agents reviews built-in and MCP tool calls before they run, so you don't have to approve each one.
-  >
-  > Today we're launching auto mode support for custom tools. Your app gets the result in `evaluated_permission`, so it knows whether to run the call. https://t.co/EZqgBAhQaM
-  - リンク: https://x.com/ClaudeDevs/status/2130819221160431840/photo/1
-- 2026-12-10 09:17 JST @claudedevs（返信） https://x.com/claudedevs/status/2130819224440553700
-  > Set a custom tool's `permission_policy` to `auto`, and only run calls that come back as `allow` or that you approve.
-  >
-  > In public beta. Update your SDK first, since older tool runners can run every custom tool call.
-  >
-  > Docs: https://t.co/giZ6IDlyHs
-  - リンク: https://platform.claude.com/docs/en/managed-agents/permission-policies#custom-tools
 - 2026-12-11 01:23 JST @claudeai（投稿） https://x.com/claudeai/status/2131062331207569431
   > Claude now has a changelog.
   >
