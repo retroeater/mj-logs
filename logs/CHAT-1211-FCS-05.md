@@ -52,6 +52,54 @@ CHAT-1211-FCS-04 の判断待ちへの平野さんの回答を入れる。「予
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。FCS は既存の識別子
+- #376: open。最後のコメントはこのセッションの FCS-04 の判断待ち（他セッションの着手中なし）
+- 指示文の冒頭の雛形の行: 欠けなし
+- `origin/cloudflare` は HEAD の祖先でなかったので merge で取り込んだ（b877660867、衝突なし）。取り込んだ側に `style.min.css`（#734、ページはこれを読む）が入っており、この作業ブランチの style.css の昇降級予測の規則が入っていなかった（`scripts/tests/test_style_min.py` が落ちた）。`python3 scripts/build_style_min.py` で書き直して別のコミットにした
+- 未マージの work/ ブランチとの重なり: work/1211-top-2 が `generate_houou_pages.py` の `page()`（`has_search_boxes` の引数を消す）・`lib/houou_race.py` の `render_page()`・style.css（古いナビの規則）・style.min.css を変えている。この指示で変える関数・節ではないので止まらない。ただし `page()` は FCS-02 でこの作業ブランチも変えた（`has_lead`）ので、どちらかが後からマージするときに同じ行で衝突しうる。work/1204-prp-nenpyo は style.css の pro/ の節で別の箇所
+- 手順1: FCS-04 のログの状態に「 / 続き: CHAT-1211-FCS-05」を足し、#376 に着手中のコメントを書いた
+
+### 手順2（実装、d91dfb3993）
+
+- 消したもの: 表の「予測」の列（見出しとセル）、選手の推移の表の予測のチップ、`predictResults()` と `evaluateUnit()` の `sides`・`conflicts`、そのテスト（`test_predict_results`）、説明文の予測結果の行。途中棄権の行は予測の列が無くなったので、結果は最終の列（過去の期）と見出しの行で出る
+- 残したもの: 昇級・降級の確率、予測ボーダー（中央値）、最終の列・最終ボーダー、最後の節の最終結果だけの表、途中棄権の行、選んだ選手の太字・下線
+- 値: 43前 B1 第3節は 中村毅 昇級 48.7%、猿川真寿 降級 88.9%、ボーダー +116.4 / ▲97.8（手元。FCS-04 の版と同じ。予測結果の処理は乱数を使っていなかったので乱数の列も変わらない）
+- 見た目: forecast のルートはもとから `mj-race mj-houou-race` を持つので、順位変動の houou/ 向けの上書き（`.mj-houou-race .mj-race-name` など）がそのまま効く。表のセルに順位変動のクラス（`.mj-race-chip`・`.mj-race-name`・`.mj-race-pt`）を付け、forecast だけの規則は表の形（table のセル）に合わせる分だけにした。順位変動の側の規則・JS は変えていない
+- 名前チップの色相とリンク先は、`assets/league_race.js` の `setup()` の式と `playerUrl()` を `assets/houou_forecast.js` に写した（`chipHue()`・`playerUrl()`。league_race.js はページ全体を動かす作りで部品として読めないため）。テストで式どおりの値を確かめた。docs/notes/houou-race.md の「ファイル」の表に、予測の表が同じクラスを使うことを1行足した
+- テスト: 28件 OK（`test_predict_results` を外し、`test_chip_hue_and_url` を足し、同点・途中棄権のテストは予測結果の代わりに確率で確かめる形にした）。全体 OK
+
+#### 順位変動からそろえた項目・そろえられなかった項目
+
+手元（`python3 -m http.server`）で、順位変動（`houou/race/`、既定の表示を差し替えて節のラベルを押した状態）と forecast の同じ期・リーグ・節を 360px と 1280px で並べ、計算後のスタイルを比べた。
+
+| 項目 | 順位変動 | forecast（直した後） | そろえたか |
+|---|---|---|---|
+| 名前チップ（X の写真） | 28px の丸、写真が読めたら写真、無ければ名前の頭の1字、地は `--mj-n-avatar`、字 13px | 同じ（同じクラス・同じデータ〈race の json の `img`〉） | そろえた |
+| チップの色相・リンク先 | 表の並びの番号から色相、連盟プロの個別ページ、無ければ X | 同じ式（写し） | そろえた |
+| 名前の字 | 16px・400、長い名前は折り返す | 同じ（同じクラス） | そろえた |
+| 点の字 | 16px・400、等幅の数字、▲ | 同じ（同じクラス。幅の下限だけ外した） | そろえた |
+| 順位のマス | 幅 2rem、13px、灰色の字、右寄せ | 同じ値 | そろえた |
+| 行の高さ・区切り | 34px、下線 `--mj-n-line` | 同じ値（名前が2行になる行は高くなる。順位変動も同じ） | そろえた |
+| 昇級より上・降級より下の色 | 行と順位のマスを 15% の暖色・寒色 | 同じ値 | そろえた |
+| 帯 | 表の幅いっぱい、昇級は暖色・降級は寒色、白字 16px・700・字の間 0.5em | 同じ値の帯の行を表の中に入れた | そろえた |
+| 面 | 枠なし・角丸 12px・白地 | 同じ | そろえた |
+| 入替戦の帯 | 出る | 出さない | そろえない（予測のモデルに入替戦が無いため） |
+| 途中で抜けた選手 | 順位「–」、名前の後に「第n節まで」、降級の枠の一番下 | 順位「–」と「第n節まで」はそろえた。置き場所は表の下の「<結果>（途中棄権）」のまま | 一部（置き場所は FCS-04 の仮置き28 のまま） |
+| 列の見出し | 無い | 「順位・名前・累計・昇級・降級・最終」の行がある | そろえない（確率の列の意味を示すため） |
+| 確率・最終の列 | 無い | ある（右側に3列） | そろえない（このページの中身）。360px では長い名前が2行になる |
+| 再生・動き | 節ごとに数え上げて並べ替える | 動きなし | そろえない（このページは時点を選んで表を出す） |
+
+#### 新しい仮置き
+
+- 仮置き39: 帯の行は、昇級の帯を昇級の枠の最後の選手の下、降級の帯を降級の枠の最初の選手の上に入れる（順位変動の帯の置き場所と同じ）。最後の節も同じ
+- 仮置き40: 帯の行の文字は順位変動と同じ（A1 の上は「決定戦」）
+- 仮置き41: 点の列は順位変動の幅の下限（3.8em）を外し、左右 4px の余白にした（確率の列に幅を譲るため）
+- 仮置き42: 名前を押すと推移、名前チップを押すと連盟プロのページか X（順位変動と同じ）。チップと名前を別々に押せる
+- 仮置き43: 列の見出しの行は残す（順位変動には無い）
+- 仮置き44: 説明文の予測結果の行は「表の色と帯は、その時点の順位で昇級・降級の枠に入る選手を表します（順位変動と同じ）。「最終」はその期の結果です。」に替えた
+
 ## 報告
 
 - 状態: 対応中
@@ -68,12 +116,12 @@ CHAT-1211-FCS-04 の判断待ちへの平野さんの回答を入れる。「予
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5188da3f）: https://github.com/retroeater/mj-logs/tree/main/guide/5188da3f
+ガイド文書（この版を写した時点の最新、mj 19392a3c）: https://github.com/retroeater/mj-logs/tree/main/guide/19392a3c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b8085a85.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5188da3f.md

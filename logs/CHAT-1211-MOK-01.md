@@ -55,16 +55,27 @@
 - 識別子確認: `CHAT-*-MOK-*` のコミット・ログは全ブランチに無し。origin/work/1211-mok も無し → `git checkout -b work/1211-mok origin/cloudflare`。
 - 0. 指示欄の末尾は指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致。
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順はすべてある（欠けなし）。
+- 指示文の issue の state: 対象（着手・コメント・クローズ）にする既存 issue は無い（#365・#591・#611 は経緯の参照）。
+- 手順1（重複）: REST の search/issues（`is:issue` 付き）で「桜花」「WRC-R」「最終成績」「成績を反映」「ouka」「wrcr」「第21期」「第8期」を検索。同じ主題の issue は無し。近いものは #365（WRC リーグ、open）・#587（鳳凰戦の進行中の期の成績、open）で、どちらも別主題。
+  未マージの `origin/work/*`（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1209-aic-fail・1209-rsc・1210-fcs・1211-top-2）のコミットの件名に ouka/ の第21期・wrcr/ の第8期の反映は無し。
+- 現状の確かめ: `workers/ask/data-ouka.json` の asof は「第20期終了時点」、`data-wrcr.json` は「第7期終了時点」。どちらもまだ反映されていない。
+- 手順2: #365 の本文、docs/notes/ouka-top.md・docs/notes/wrcr-top.md を読み、2件を起票（ラベルなし）。
+  - #744 女流桜花の第21期の最終成績を反映する（データの置き場は「桜花」シート〈第21期は「表示」N〉、決定戦は「タイトル」シート）
+  - #745 WRC-R リーグの第8期の最終成績を反映する（「WRCR」シート、「タイトル」シートの「WRC-Rリーグ」、期が変わったら `WRCR.result_urls` に次の期の URL）
+  - シートの ID・URL は書いていない。本文の末尾に `Chat-Ref: CHAT-1211-MOK-01`。
+- 手順3: ouka/・wrcr/ の決定は docs/decisions/houou.md に置かれている（2026-10-19 CHAT-1019-WRR-03 など）ので、同じファイルに足した。既決の「第8期は完了後に「表示」Y で入れる」（WRR-03）とは食い違わない。指示文の「決定」の行はすべて平野さんの判断と読める。チャット側の前提（分けて起票・ラベルなし）は「チャット側の前提」と明記して分けた。
+- 差分は docs/logs と docs/decisions/ だけ。docs のみなのでサブエージェントのレビューは対象外。
+- マージ: check-assets は走らない差（docs/logs・docs/decisions だけ）なので `python3 -m unittest discover -s scripts/tests` を手元で流した（3008 件 OK）。再 fetch・祖先の確認の後 `git push origin work/1211-mok:cloudflare` → `5188da3fe1..ebb5e65819`。
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1211-mok
-- ログ: https://github.com/retroeater/mj/blob/work/1211-mok/docs/logs/CHAT-1211-MOK-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-MOK-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-mok
 - 確認用URL: なし
-- マージ: 未
-- issue: なし
+- マージ: 済（ebb5e65819。fast-forward。この最終ログは docs/logs のみの追いの push）
+- issue: #744 女流桜花の第21期の最終成績を反映する、#745 WRC-R リーグの第8期の最終成績を反映する（起票、ラベルなし）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -72,12 +83,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5188da3f）: https://github.com/retroeater/mj-logs/tree/main/guide/5188da3f
+ガイド文書（この版を写した時点の最新、mj 19392a3c）: https://github.com/retroeater/mj-logs/tree/main/guide/19392a3c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5188da3f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5188da3f.md
