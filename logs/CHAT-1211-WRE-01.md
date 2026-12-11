@@ -336,15 +336,62 @@ wrcr/results/鈴木宏明.json (新しいファイル)
 
 </details>
 
+### 手順3: cloudflare での本実行と本番の確かめ
+
+- 止まる条件に当たらなかったので、再 fetch（origin/cloudflare は 479923ed1f のまま）・シートを読む実行が無いことを見てから、同じ入力で `dry_run: false` を起動（run 48713798503、success。wayhome・鳳凰位の突き合わせの job は対象外で skipped）
+- 生成のコミット 92d81afb0e（cloudflare、2026-12-11 04:32 UTC）: 237ファイル（wrcr/ 140・pro/ 95・`workers/ask/data-wrcr.json`・`workers/ask/data-profile.json`）。dry_run の件数と同じ。サイトマップの変更は無かった
+- check-runs（92d81afb0e）: 「Workers Builds: mj」「Workers Builds: mj-ask」ともに completed / success（04:33 UTC に確認）
+- 本番（UA に mj-internal、`?v=wre01a`〜`wre01d`）。取得したファイルを cloudflare のファイルとバイト単位で比べた:
+
+| URL | HTTP | cloudflare のファイルと | 中身 |
+|---|---|---|---|
+| /wrcr/ | 200 | 一致 | 説明文が「第1期〜第8期」「在籍する選手201名」（前は第7期・191名） |
+| /wrcr/race/（順位変動・期別） | 200 | 一致 | |
+| /wrcr/race/8-0.json（第8期の行） | 200 | 一致 | 先頭が児玉佳宏・通過・累計 449.6 |
+| /wrcr/players/ | 200 | 一致 | |
+| /wrcr/results/児玉佳宏.json（個人成績） | 200 | 一致 | 第8期の行 `[8,0,"予選",1,"通過",449.6,[109,-23.2,186.3,154.6,22.9],…]` |
+| /pro/yoshihiro.kodama.37/ | 200 | 一致 | WRC-Rリーグのカードが「5期出場」→「6期出場」 |
+
+- `workers/ask/data-wrcr.json`（mj-ask の Worker のデータ）は、生成物で `asof` が `{"final":"第7期まで","league":"第8期終了時点","live":"2026-12-04"}`。Worker の応答は本番では確かめていない（check-runs の mj-ask の成功まで）
+
+### 差分の自己レビュー（docs/notes/self-review.md）
+
+- 新しい文脈のサブエージェント（general-purpose）に、目的・決定と生成のコミット 92d81afb0e の差分（`git diff 479923ed1f 92d81afb0e`）を渡した。自分の結論は渡していない。往復1回
+- 結果: 直す必要のある問題は無し。要点:
+  - wrcr/race/8-0.json は 89名（通過29・敗退60）で、キーと形は第7期と同じ。wrcr/results/ の変更115件は、出場78名は既存の行が変わらず第8期の行が足されただけ、出場していない37名はランキングの順位だけ。追加は 8-0.json と results/ の10件、削除は0件
+  - workers/ask/data-wrcr.json はキーが変わらず、既存の選手の行は1件も変わっていない。asof の final「第7期まで」は title/jwrc-r/ の最新が第7期（第8期の決勝はまだ）なので仕組みどおり
+  - pro/ の「WRC-Rリーグ N期出場」の更新は88ページ（第8期の89名から、名簿に無く slug の無い楊旭暉を除いた数）。楊旭暉は既存の slug の無い選手と同じ扱い
+  - **第8期では説明できない変化**: pro/ の6ページと `workers/ask/data-profile.json` に、書籍・記事のシートの更新と見られる追加（書籍: 二階堂亜樹・滝沢和典・瀬戸熊直樹〈リンクの無い書籍〉、「記事」節の新設: 二階堂亜樹・高宮まり・黒沢咲・白鳥翔。data-profile.json はこの3人の `books` だけ）。前回の pro/ の再生成の後にシートが更新された分を拾ったと見られる。HTML の形は既存のもの。自分でも pro/aki.nikaido.15/ の差分（書籍1件と「記事」節）を確かめた。止まる条件の範囲（pro/・data-profile.json）の中なので止まらなかった。意図した更新かは平野さんに確認する（報告の「判断が必要なこと」）
+- コミットの件名に `workers/pros-redirect/data.json`・`_redirects` が入るが、差分は無い（pro_pages の出力先の一覧が件名に入るだけ）
+
+### 関連の issue
+
+- #745「WRC-R リーグの第8期の最終成績を反映する」（open、コメント0、2026-12-11 の CHAT-1211-MOK-01 で起票）がこの作業の issue に当たる。指示文は issue を挙げていないので、着手・クローズのコメントはしていない（報告の「判断が必要なこと」）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1211-wre
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WRE-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wre
+- 確認用URL: なし（cloudflare で再生成し、本番の /wrcr/・/wrcr/race/8-0.json・児玉佳宏の個人成績・/pro/yoshihiro.kodama.37/ を確かめた）
+- マージ: ログと決定のみ（生成物は regenerate-page.yml の本実行が cloudflare に直接コミットした 92d81afb0e）
+- issue: #745（指示文に無く、コメント・クローズはしていない）
+- 判断が必要なこと:
+  - 再生成で pro/ の6ページと workers/ask/data-profile.json に、WRC-R と関係しない書籍・記事の追加（二階堂亜樹・滝沢和典・瀬戸熊直樹の書籍、二階堂亜樹・高宮まり・黒沢咲・白鳥翔の「記事」節）が一緒に本番へ出た。書籍・記事のシートの意図した更新か、平野さんの確認が要る
+  - #745 を閉じてよいか（第8期の予選の成績は反映済み。第8期の決勝は「タイトル」シートに無く、asof の final は「第7期まで」のまま。決勝の後の反映を #745 で待つか別に扱うか）
+- 未確認の項目: mj-ask の Worker が新しい data-wrcr.json で答えるかは、本番の応答で確かめていない（check-runs の「Workers Builds: mj-ask」の success まで）。平野さんが wrcr/ の質問欄で第8期のことを1問聞けば済む
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 479923ed）: https://github.com/retroeater/mj-logs/tree/main/guide/479923ed
+ガイド文書（この版を写した時点の最新、mj 89b6d9c2）: https://github.com/retroeater/mj-logs/tree/main/guide/89b6d9c2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/479923ed.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md

@@ -35,6 +35,7 @@ python3 $P/tables.py $P > $P/tables.md
 - 2-3 の「class の文脈」は正規表現での拾い出しで、文字列を組み立てて付けるクラス（`'ink' + n` など）は拾えない
 - 2-5 と 6 の CSS カバレッジは「読み込んで 1.5〜5 秒待った時点」で当たった規則だけ。シートを開く・候補を出す・暗い配色・狭い幅以外の画面幅で当たる規則は入らない
 - 3 の未使用の判定: 規則のセレクタのクラス名・ID が、全公開ページの HTML の `class`・`id` に1つも出ず、公開される JS（vendor を除く）の文字列にも語として出なければ「静的に未使用」。JS の文字列にだけ出るものは「未判定」（JS が付けるかもしれない）。`:not()`・`:is()`・`:where()`・`:has()` の中は見ない。文字列の連結で作る名前（`ink0`〜`ink13`・`z-up` など）は「静的に未使用」に入ってしまう（`assets/league.js` が `'mj-houou-lg-peak ink' + h.t` で付けるので、実際は使われている）。古いナビのセレクタ（`.navbar .nav-link` など）は navbar.js の文字列に出るので「未判定」に入るが、全ページで新しいナビに置き換わるので読み込みの後は当たらない
+  - 古いナビのセレクタは 2026-12-11 に解消（CHAT-1211-TOP-63・64）: style.css から消した
 - 4 の削る案の見込みは「その文字列を一覧の部分から消したら」の差で、代わりに JS や CSS に足す分（と JS の手間）は数えていない
 - 5 は CDN の一時点の値。`cf-cache-status` はどれも HIT
 - 6 は Lighthouse ではない。Lighthouse のモバイルに寄せた条件（412x823・DPR 1.75・RTT 150ms・下り 1.6Mbps・上り 750Kbps・CPU 4倍遅く・キャッシュなし）をブラウザに掛けて（Lighthouse の既定の「見積もりの絞り」とは違う）、PerformanceObserver で FCP・LCP・CLS・長いタスクを取った。TBT は FCP の後の長いタスクの (長さ − 50ms) の和を、load の 5 秒後まで足したもの（TTI までではない）。転送量は CDP の `encodedDataLength` の和。CSS の未使用はカバレッジの範囲の外の文字数、JS の未使用は「呼ばれなかった関数の範囲」の文字数の粗い見積もり（入れ子の重なりは見ていない）。Cloudflare Web Analytics のビーコンは止めた（実測値に計測の訪問を混ぜないため）。外の画像（pbs.twimg.com・img.youtube.com）の速さに左右される
@@ -65,6 +66,8 @@ python3 $P/tables.py $P > $P/tables.md
 | 一覧の1件あたり | /pro/ 701.5 バイト（1,098 行。うち data-* 316.5）、/live/ 1,319.5 バイト（970 枚。うち data-* 663.7、`data-info` だけで平均 347.6） |
 | 本番の配信 | HTML と自前の CSS・JS は `Cache-Control: public, max-age=0, must-revalidate`・弱い ETag。vendor は `max-age=2592000`。brotli はその場の圧縮で、/live/ は br 138,528 が gzip 128,816 より大きい。style.css の br 58,415 はリポジトリで quality 11 にした 46,701 より 25% 大きい（中身はリポジトリと同じ。SHA-256 で確かめた） |
 | ラボ（本番、モバイル条件、中央値） | LCP: / 2,196ms・/pro/ 2,080ms・個別 1,984ms・/live/ 2,912ms・/title/ 2,124ms。TBT は /live/ 434ms が最大 |
+
+「Bootstrap の JS」の行の古いナビ（document.write の中の `data-bs-*`）は 2026-12-11 に解消（CHAT-1211-TOP-63・64）。
 
 ## 結果
 
@@ -453,6 +456,7 @@ bootstrap.min.css は 232,065 バイト。
 - `.mj-table td.mj-left`
 - `body.mj-table-page nav.navbar .navbar-collapse.show`
 - `body:has(.mj-video-page) nav.navbar .navbar-collapse.show`
+  - 上の2本は 2026-12-11 に解消（CHAT-1211-TOP-63・64）: 古いナビ向けの規則と一緒に消した
 - `.mj-saikyo-n-hit-toggle`
 - `.mj-saikyo-n-hit-toggle .mj-saikyo-n-name`
 - `.mj-saikyo-n-hit-toggle[aria-expanded="true"] .mj-saikyo-n-toggle`
@@ -736,6 +740,7 @@ bootstrap.min.css は 232,065 バイト。
 - Bootstrap の CSS は全ページで約 232KB（gzip 約 30KB）を表示の前に読み、読み込み時に当たるのは約 7KB。当たる規則は 2-5 の 28 規則で、ほぼ Reboot の土台と `.visually-hidden` 系と `.navbar` に限られる。自前で書く量は「全型に共通の小さな土台（数十行）＋表・検索欄・`summary` の数規則」の見込み
 - 型ごとの差は小さい（2-6）。手間が出るのは見た目の確かめ（全型の代表のページを外す前後で見比べる）と、style.css の `--bs-*` の上書き（45 行）と旧い系統のページ（rh_results 2枚・動画系の濃色ページ）の色の当て方の書き直し
 - Bootstrap の JS（80KB、gzip 約 24KB。`defer`）は、新しいナビへの置き換えで使われていないので、先に外せる見込み。navbar.js の document.write の中の古いナビ（`data-bs-*`・`collapse`・`dropdown`）と、style.css の古いナビ向けの規則（3 の「未判定」の `.navbar …`・`#searchBoxes`）も一緒に片付けられる
+  - 2026-12-11 に解消（CHAT-1211-TOP-63・64）: navbar.js の古いナビ（document.write）と style.css の古いナビ向けの規則・`#searchBoxes` を消した
 - Bootstrap を外すと、style.css がその上に重ねている上書き（Bootstrap と同じ名前のクラス 12 個、2-2）が要らなくなる分もある
 
 ### 段4（CSS/JS に版を付けて長いキャッシュ）
