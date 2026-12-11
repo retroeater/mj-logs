@@ -131,15 +131,43 @@ CHAT-1211-FCS-11 の判断待ちへの平野さんの回答を入れる。表の
 - 公開済みのページに効かないもの: 未公開の昇降級予測（`houou/forecast/`・`assets/houou_forecast.js`・`style.css` の `.mj-houou-forecast` の規則・`style.min.css`）、`scripts/`（生成・計算・取り込み・`lib/houou_live.py`・`lib/sheets_write.py` の書き込み先の追加・`check_sheets_reader.py`・テスト）、手動だけのワークフロー `import-houou-ampai.yml`、docs
 - マージの後の自動の再生成: `scripts/lib/` を変えているので、cloudflare への push で `regenerate-page.yml` が広く再生成し、その時点までのスプレッドシートの変更もまとめて本番に出ることがある（docs/notes/branch-operations.md「マージ後の自動再生成は、変えた箇所より広く出る」）
 
+#### マージ
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。push の出力: `174a98368e..3894d50a38  work/1210-fcs -> cloudflare`
+- 3894d50a38 の check-run: Workers Builds（mj・mj-ask・mj-pros-redirect・mj-scheduler）success、regenerate success（生成のコミットは出なかった）、sync success、本番ビルド失敗の検知は skipped
+- 本番（Playwright、UA に mj-internal、幅 360px と 1280px）:
+  - `/houou/forecast/?term=43-2&league=C2&round=4`: 200。`<meta name="robots" content="noindex">`。見出し 順位・名前・累計・昇級・降級とも 13px。帯「昇級ボーダー予測 +81.4」「降級ボーダー予測 ▲60.0」。確率の行 48。0%・100% の表示なし。字の比較の切り替えなし。ページのエラー 0
+  - `/houou/race/`: 200。行 16 のうち帯の範囲のクラス（`z-*`）が付いた行が 5 あり、行の地の色はすべて rgb(255, 255, 255)（ライト。行の色が外れた）。ページのエラー 0
+  - Workers Builds の成功と本番の表示を確かめた範囲は上のとおり（ほかの公開済みのページの本番の見え方は開いていない）
+- #376 にマージと本番で確かめたことのコメント（7619059637。閉じない）
+
+## 報告
+
+- 状態: 完了
+- 確認用URL: なし（本番にマージ済み。本番の `/houou/forecast/?term=43-2&league=C2&round=4` と `/houou/race/` で確かめた）
+- マージ: 済み（`174a98368e..3894d50a38`。この最終ログは追いの push で入れる）
+- issue: #376（open のまま。公開の段が残る。コメント 7618728140〈着手中〉・7619059637〈マージと本番の確認〉）
+- 変更: 昇級・降級の見出しの字を 13px に（値のマスだけ 16px にする規則に限った。fix と `style.min.css` を別のコミット）。`origin/cloudflare` の取り込み（eab3eff66d）と生成物の作り直し（bfce43ddf3）。work/1210-fcs（FCS-01〜12）を cloudflare にマージ
+- 判断が必要なこと:
+  - 原因: 前提の見立てどおり、値を 16px にする FCS-11 の規則が見出しのマス（`th.mj-fc-prob`）にも効いていた
+  - 字の大きさ（プレビュー・本番とも、360px と 1280px）: 見出し5つが 13px、値は順位 13px・名前・累計・昇級・降級 16px（`## 経過`「手順3」の表）
+  - 本番に出た変更（`## 経過`「マージで本番に出る変更」）: 順位変動4つの行と順位のマスの色が消えた／選手一覧5つの検索欄の読み上げ名が「選手を探す」（見た目の表記は前から「選手を探す」で、変わったのは読み上げ名だけ）／トップと個人成績6人の本・記事の画像とリンクが 12-11 の取得の分（cloudflare の版は 12-09 の取得）／未公開の昇降級予測・scripts・手動だけのワークフロー `import-houou-ampai.yml`・docs。前提の一覧から増えていない
+  - 公開対象の検査（check）が、work/1210-fcs では FCS-10 のころから毎回失敗していた（Worker のテスト2件。cloudflare 側の直し〈WRE-03〉を取り込んでいなかったため）。FCS-10・11 の報告で見落としていた。取り込んだ後は成功
+  - 取り込みの衝突: `docs/decisions/houou.md` は両側の追記で両方を残した。トップ・個人成績1人・`data-profile.json` は生成物として cloudflare 側を採って作り直した（`## 経過`「手順3」に引用）
+  - レビューの任意の指摘（直していない）: 上の段のコメント「確率も累計と同じ大きさ」が padding だけの規則の上に残る／見出しが 13px になり、値の短い列では名前の列が数 px 広がる
+  - 続き: 昇降級予測の公開（`llms.txt`・navbar・サイトマップへの掲載、docs/new-page-checklist.md）と、進行中の期の取り込み（`import-houou-ampai.yml` を cloudflare で手動実行して確かめる）が残る
+- 未確認の項目: 本番で開いたのは昇降級予測（C2 第4節）と `/houou/race/` だけ（ほかの順位変動・選手一覧・トップ・個人成績の本番の見え方は開いていない）。ヒラギノでの字の幅（FCS-11 から）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 174a9836）: https://github.com/retroeater/mj-logs/tree/main/guide/174a9836
+ガイド文書（この版を写した時点の最新、mj 3894d50a）: https://github.com/retroeater/mj-logs/tree/main/guide/3894d50a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/174a9836.md
