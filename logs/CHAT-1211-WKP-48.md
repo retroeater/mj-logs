@@ -142,15 +142,28 @@ CHAT-1211-WKP-47 の判断待ちに答えが出たので、`docs/` の `.html` �
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1211-wkp-ci
-- ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-ci/docs/logs/CHAT-1211-WKP-48.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-48.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-ci
-- 確認用URL: なし（ページ・生成物は変えていない）
-- マージ: 未
+- 確認用URL: なし（ページ・生成物は変えていない。ワークフロー・scripts/・docs だけ）
+- マージ: 済（1ef69ee452。範囲 b1931a0ce2..1ef69ee452）
 - issue: #564
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - 遅いテストの洗い出しの結果（手元で測った。`## 経過`「手順3」）:
+    - Python は手元で約35秒（CI では50〜55秒）。上位10ファイルで76%を占める。test_search_match の1件（6.4秒）だけで約2割、残りは全体に少しずつ遅い
+    - node は手元で13.6秒（CI では約20秒）。live_status.test.js の実時間の待ち（13.5秒）だけで所要がほぼ決まる
+    - CI でテストを回す run は約93〜97秒。60秒を切るには、さらに35秒ほど縮める必要がある
+  - 速くする案（1案1行。どれを採るか、採らないかを決めてほしい）:
+    - 案1: live_status.test.js と ime_enter.test.js の実時間の待ち（200ms ずつ）を、node:test の組み込みの `mock.timers` に替える。node は CI で約20秒 → 数秒の見込み。依存は足さない
+    - 案2: test_search_match の `test_each_index_same_players_same_order` で、5つの索引ごとに node を起動している形を1回の起動にまとめる。手元の6.4秒のうち、起動と大きな JSON の受け渡しの分が減る
+    - 案3: check-assets の同じ段の中で、node のテストと Python のテストを並行に走らせる（ジョブは分けない）。所要は長い方（Python）に寄る。ランナーのコア数しだいで、効く量はまだ測っていない
+    - 案4: Python のテストを標準ライブラリだけで2つのプロセスに分けて並行に回す（discover の結果をファイルで二分する）。案3と同じく、ランナーのコア数しだい
+    - 案1〜4をすべて入れても60秒を切るかは測っていない。目安は、チェックアウト12秒＋依存4秒＋Python を並行にした分で、Python が30秒を切れば届く
+  - 指示文の記述どうしの食い違い: 「マージ:」の行の (3) の範囲に、docs/notes/books-covers.md と pro-pages.md が無かった。「前提」は、案D と食い違えば直し、範囲に足すとしている。食い違っていたので前提の側を採り、直してマージした
+  - 間欠的な失敗: `scripts/tests/js/calendar.test.js:112` が、fd03ca5631 の check-assets（run 48693587935）で1回だけ落ちた。テストは 5ms の `tick()` で待つ形。手元では15回とも通り、次の2つの run でも通った。着手中の issue と無関係なので直していない。続けて落ちるなら、案1と同じく実時間の待ちを替える対象にできる
+- 未確認の項目:
+  - マージ後の確かめ（決定で読み替えたもの）は、このセッションでは起こせなかった。マージの後15分待ったが、cloudflare に docs の外の変更が入らず、取り込む push を作れなかった。ログ・決定だけの作業ブランチが cloudflare を取り込んで push したときの check-assets の run を見る。見るのは「テストを回すかを決める」の段の「テストを回さない: …」の行と、ジョブの所要（1分以内、課金1分）。次にそういう push をしたセッションか、チャット側の朝の報告で、actions/status.md の check-assets の行から確かめる
 - エラー: なし
 
 <!-- guide-links -->
