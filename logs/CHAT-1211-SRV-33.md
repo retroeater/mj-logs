@@ -91,29 +91,26 @@ CHAT-1211-SRV-32 で、候補（サジェスト）の部品が約10か所に写�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1211-srv
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-SRV-33.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
 - 確認用URL: なし
 - マージ: ログと決定のみ（0d8ec9772b）
 - issue: #752「候補（サジェスト）の部品を1つにまとめる」を起こした（状況: 待ち、受け持ち SUG）。#734 にコメント
-- 判断が必要なこと:
-  - CHAT-1211-SRV-32 のログへの「→ 案A（2026-12-11 平野さん）。issue #752」の書き足し先。指示の「判断7」は実物では「動画の一覧と log/ に伝言しない」で、写した差の件ではない（写した差 (b)30・31・33 は判断9、(b)13・29・32 は判断8）。また今日の決定は動画の一覧と log/ にも伝言するので、判断7 の案A とは逆になる。
-    案A: 判断9 の末尾に書き足す（写した差を P5 の中で消す決定と一致する。判断8 の (b)13・29・32 もこの issue で消すことを判断9 の書き足しに添える）／案B: 判断7 に指示のとおり書き足す／案C: 書き足さない（決定は docs/decisions の SRV-33 の節にある）。
-    推奨は案A。判断7 には別に「→ 案B（伝言する、2026-12-11 平野さん）」を足すかも合わせて決めてほしい
+- 判断が必要なこと: なし（回答: 「判断7」はチャット側の番号の取り違えで、実物の判断9 だった。SRV-32 のログに答えを記録して片付けた（案A に当たる、CHAT-1211-SRV-34）。2026-12-11 平野さん）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0d8ec977）: https://github.com/retroeater/mj-logs/tree/main/guide/0d8ec977
+ガイド文書（この版を写した時点の最新、mj 9576420c）: https://github.com/retroeater/mj-logs/tree/main/guide/9576420c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md

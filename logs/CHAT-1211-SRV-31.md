@@ -161,7 +161,7 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1211-srv
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-SRV-31.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
@@ -204,15 +204,7 @@
 | ↑↓で選べない | saikyo/vs（Tab で候補へ移る作り）・log/（候補はボタン、Enter も効かない） | 作りの違い（不具合ではない） | 揃えるなら combobox の形に | 部分的 | SKD・LGN |
 | かなの読みで探せない | saikyo/vs・title/ | 選手の読みを索引に持たない | 索引に読みを足す（pro/ の search.json と同じ） | 部分的（索引の生成） | SKD・TRP |
 
-- 判断が必要なこと:
-  - 直す順。A: 候補の見た目（共通の CSS 1か所）→ live/ の 0件と押せない（LVP）→ 動画の一覧の `srcset`（段4）→ X `_80x80` の `srcset`（PRP・TOP）→ 残り / B: 動画の一覧の画像を先に（平野さんが最初に気づいたもの）→ 候補の見た目 → 残り。推奨は A（候補の見た目は1か所で 6 ページに効き、live/ の「分かりにくい」の半分を受け持つため）
-  - 候補の見た目（白いカードで候補と分からない）を誰が直すか。A: SRV が #734 の段3の続きとして `style.css` で直す / B: LVP が live/ の修正と一緒に直す / C: 直さない。推奨は A（live/ だけでなく pro/・houou 系・saikyo・log/ にも当たる共通の規則のため）
-  - LVP への伝言（live/ の検索）。A: 「0件は読みが効かないため（絞り込みとの重なりではない）・候補の件数が絞り込みを無視する・押せないは Chromium で再現せず iPhone の実機での切り分けが要る・再描画が重い」の4点を伝える / B: 押せない件だけ伝える。推奨は A
-  - 動画の一覧の画像（段4）の直し方。A: `srcset`（mq 320w・sd 640w・maxres 1280w）で幅に合わせる（390 の倍率3 では maxres、1280 の倍率2 では sd を選ぶ）/ B: 全部 sddefault にする（390 で 0.61 に上がる、1枚 74KB）/ C: WebP を使う（sd・maxres で半分。WebP の無い動画が 3/20 本あり JPEG への逃げ道が要る）。推奨は A（C は A の後に足す）
-  - PRP・TOP への伝言（X `_80x80` を 40px に出す所: 順位表 4 つ・pro/ のトップ・候補の写真・トップの最強戦の段）。A: `srcset` で 2x に `_200x200` を足すよう伝える（1x が読めないときの処理が要る）/ B: 1280 では足りるので伝えない。推奨は A（ただし急がない。0.67 は mq の 0.31 より軽い）
-  - TRP への伝言（`/title/houou/42.html` 等の hqdefault）。A: 動画の一覧と同じ直し方を段4 の後に伝える / B: 伝えない。推奨は A
-  - 直せない粗さ（最強戦の卓の写真〈元 110px〉・title/ の入口の写真〈元 298px〉・動画のヒーロー〈maxres を縦長に切り抜く〉）。A: このままにして記録だけ残す / B: ヒーローの枠の形を段4 で見直す。推奨は A（ヒーローは見た目の決定に関わるため、変えるなら別の指示で）
-  - Esc の動きと↑↓の違いを揃えるか。A: 揃えない（記録だけ）/ B: combobox の形に揃える issue を立てる。推奨は A（指での操作に関わらず、急ぐ理由が無い）
+- 判断が必要なこと: なし（回答: 1〜6 は案A、7 は案A（このままにして記録を残す。代替は #754 で平野さんが後で検討）、8 は SRV-32 の判断9 と同じ件として扱う（#752）。2026-12-11 平野さん）
 - 未確認の項目:
   - iPhone（WebKit）で live/ の候補が押せない原因。このコンテナには WebKit が無く再現できない。平野さんが iPhone で、(1) 変換を確定してから候補を押す、(2) 変換中のまま押す、の2通りを試せば切り分けられる（LVP の作業の最初に）
   - `/r/` の `i.ytimg.com` の画像1枚と外部の画像1枚の割合（このセッションのネットワークで止められた。粗さの候補の可能性は低い）
@@ -221,12 +213,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a9c25bb7）: https://github.com/retroeater/mj-logs/tree/main/guide/a9c25bb7
+ガイド文書（この版を写した時点の最新、mj 9576420c）: https://github.com/retroeater/mj-logs/tree/main/guide/9576420c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md

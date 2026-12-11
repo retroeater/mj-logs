@@ -1,7 +1,7 @@
 # CHAT-1211-WRE-04
 
 - 着手日時: 2026-12-11
-- 対象issue: （起票する）
+- 対象issue: #753
 - ブランチ: work/1211-wre-3
 - 着手時HEAD: 9d397e9c10
 
@@ -51,6 +51,42 @@ CHAT-1211-WRE-03 の調べ（ログの「手順2」「手順3」「直し方の�
 * ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-WRE-04.md?v=<SHA> だけ）で書く
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット無し（WRE-03 の続き。続きの指示は WRE-03 → WRE-04 の2本目）。0章ゲート: 対象 issue は無く（この指示で起票）、触る `workers/ask/` を変える未マージの work/ ブランチは無い（`git branch -r --no-merged origin/cloudflare` の各ブランチで `workers/ask/src`・`workers/ask/test` の差は0件）。origin/cloudflare の直近のコミットは CBL・WKP などで `workers/ask/` に触れていない。CLAUDE.md・handover.md は触らない。「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。work/1211-wre-3 はローカル・リモートとも無く、origin/cloudflare（9d397e9c10）から作った
+- 行番号の確かめ直し: 9d397e9c10 でも `ask.mjs` は WRE-03（1276789db3）と同じ（その間に `workers/ask/src` の変更は無い）
+
+### 手順1
+
+- 同じ論点の open issue: REST の検索（「AI 検索 答え ボーダー」「得点の書き方」「byResult」「小数1桁 AI」）で無し。近い #654（AI 検索の運用）の最後のコメントは 2026-12-04 で着手中は無い。#726（log/ の AI 検索）は別の論点
+- #753「AI 検索の答え: 結果ごとの人数とボーダー、得点の書き方」を起票し（本文に WRE-03 の要点と決定）、着手中をコメントした
+- CHAT-1211-WRE-03 のログの状態を「判断待ち / 続き: CHAT-1211-WRE-04」にした
+
+### 手順2: 直しとテスト
+
+`workers/ask/src/ask.mjs`（コミット 上のログの次の fix のコミット）:
+
+- `answerInput()` の後半: `league` を10人で切るときだけ、切る前の全員から `byResult`（`[{result, count, from, to}]`、順位の順で最初に出た結果から）を数えて添える（`byResultOf()`）。10人以下（rank で絞った問いを含む）は全員が渡るので付けない（rank で1人に絞った問いに「通過 1人」と付けないため）。最後の選手の名前は添えない
+- `points` を `scoreText()` で「+」「▲」と小数1桁の文字にする。0（`toFixed(1)` が 0.0 になる値）は符号なしの「0.0」で、個人成績の `assets/league.js` の `fmt()` と同じ。null・undefined はそのまま
+- 得点の部門（data-*.json の rankings のキーで 通算・期平均・期最高・節最高。サイトの `SCORE_DIVISIONS` の4部門と同じ）のランキングは、`value` と `tie.value` を `rankingScoreText()` で「+」「▲」と小数1桁にする。0 は「+0.0」で、ランキングのページの `value_text()`（`number >= 0` で「+」）と同じ。得点でない部門（回数・率・連続）と最強戦は変えない
+  - 0 の符号はサイトの2か所で違う（個人成績・順位変動の `fmt()` は「0.0」、ランキングの `value_text()` は「+0.0」）。前提「`fmt()` と `value_text()` に合わせる」のとおり、同じ値を出すサイトの側に合わせた（points は個人成績・順位変動、ランキングの値はランキングのページ）。止まる条件の「合わせ方が決まらない値」には当たらないと判断した
+- 2回目の指示（`answerSystem()`、4大会と横断の共通）に2行を足した。数・名前の例は入れない（prompt-examples.test の規則）:
+  - 「- 結果に byResult があれば、items を切る前の全員を結果(通過・敗退・昇級・残留・降級など)ごとに数えたもの(result・人数 count・順位 from〜to)。ボーダー(何位まで通過・昇級したか、何位から降級したか)や結果ごとの人数を聞かれたら byResult を使い、items から数えない」
+  - 「- 得点(points と、得点の部門の value・tie.value)は結果の文字のまま書く。先頭の「+」「▲」と小数点以下の桁を省かず、数に直さない」
+- `INTERNAL_FIELDS` に `byResult` を足した（答えに項目名が出たら作り直す）
+
+テスト（`node --test 'workers/ask/test/*.test.mjs'`）:
+
+- 直す前に、直す前の cloudflare のコードで回すと `tie.test.mjs` の2件（「9人の同率1位」「問われた順位(rank)の同率は4大会で tie になる」）が落ちていた。WRE-01 の第8期の取り込みで、WRC-R の「通過回数」が「4回の9人が1位」から「5回の2人が1位（早川健太・藤本哲也）、4回の11人が3位」に変わったため（data の rankings は生成済みの表で、frozen.mjs の `upTo()` では切れない）。止まる条件「テストが1つでも落ちる」を外すため、期待値を今のデータに直した（1位の2人、3位の11人は名前10人と others 1 の実例として足した）。明日の run-daily の Worker のテストもこれで落ちなくなる見込み
+- 得点が数である前提の `count.test.mjs` の1件（278.8 → `+278.8`、league の points が文字、第42期の行の points）を新しい形に直した
+- `wrcr.test.mjs` に3件を足した（実物の data-*.json）:
+  - WRC-R 第8期 予選: items 10人・others 79・byResult が「通過 29人・1〜29位」「敗退 60人・30〜89位」。鳳凰戦 第42期後期 B1 の降級が「4人・13〜16位」。rank で絞った問い（29位）には付かない
+  - 松本京也の第8期（検索の total は 266）が `+266.0`、大野雄輝（420.29999999999995）が `+420.3`、渡邉浩史郎の第8期が `▲294.6`、`scoreText(0)`・`scoreText(-0.04)` が `0.0`、期最高の1位が `+493.3`、通過回数の value・tie.value は `5` のまま
+  - 2回目の指示の2行
+- 結果: 320件すべて成功（失敗0）。python の `scripts/tests` も 3097件 OK
+- 直しを外すと落ちるか: 直す前の cloudflare の `workers/ask` を切り出し、`scoreText` を素通しで足した `ask.mjs` に今のテストを当てると、足した3件と直した count.test の1件が落ちた（ほかに落ちた2件は、切り出しにリポジトリのほかのファイル〈個人成績のページ〉が無いための既知の失敗で、直しと関係しない）
+- docs/notes/ask-worker.md: 2回目の得点の行・「6. 2回目」の切り方の段・「答えの事実を誰が書くか」の league・ranking の行を直した。docs/decisions/houou.md に決定を足した（WRC-R・AI 検索の決定を置いている分野）
 
 <!-- guide-links -->
 ---
