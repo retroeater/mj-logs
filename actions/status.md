@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 21:44 JST
+- 書き出した時刻: 2026-12-11 21:47 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 21:45 | push | work/1211-srv | success | #2624（48785280834） | 0分21秒 |
+| 2026-12-11 21:44 | push | work/1211-wkp-gsc | failure | #2623（48785260699） | 1分04秒 |
+| 2026-12-11 21:44 | push | work/1211-top-4 | success | #2622（48785236694） | 0分42秒 |
 | 2026-12-11 21:41 | push | work/1211-lvp2 | success | #2621（48784724533） | 0分57秒 |
 | 2026-12-11 21:41 | push | work/1211-srv | success | #2620（48784699815） | 1分03秒 |
-| 2026-12-11 21:40 | push | work/1211-prp-6 | success | #2619（48784489161） | 0分50秒 |
-| 2026-12-11 21:38 | push | work/1211-wkp-gsc | success | #2618（48784233691） | 0分39秒 |
-| 2026-12-11 21:35 | push | work/1211-wkp-gsc | success | #2617（48783826809） | 1分07秒 |
+
+- #2623 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -48,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 21:45 | check_run | cloudflare | skipped | #3321（48785442876） | 0分01秒 |
+| 2026-12-11 21:45 | check_run | cloudflare | skipped | #3320（48785428191） | 0分01秒 |
+| 2026-12-11 21:45 | check_run | cloudflare | skipped | #3319（48785402446） | 0分01秒 |
 | 2026-12-11 21:42 | check_run | cloudflare | skipped | #3318（48784890468） | 0分01秒 |
 | 2026-12-11 21:42 | check_run | cloudflare | skipped | #3317（48784829460） | 0分10秒 |
-| 2026-12-11 21:40 | check_run | cloudflare | skipped | #3316（48784601603） | 0分07秒 |
-| 2026-12-11 21:36 | check_run | cloudflare | skipped | #3315（48783968091） | 0分07秒 |
-| 2026-12-11 21:33 | check_run | cloudflare | skipped | #3314（48783469458） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -179,11 +181,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 21:45 | workflow_dispatch | work/1211-wkp-gsc | failure | #33（48785299207） | 1分05秒 |
 | 2026-12-11 21:35 | workflow_dispatch | work/1211-wkp-gsc | success | #32（48783832955） | 1分44秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #31（47939680100） | 1分01秒 |
 | 2026-12-05 00:01 | workflow_dispatch | cloudflare | success | #30（47360192596） | 1分05秒 |
 | 2026-12-04 13:26 | workflow_dispatch | work/1204-pcr | success | #29（47266563062） | 0分52秒 |
-| 2026-12-04 09:11 | workflow_dispatch | work/1204-pcr | success | #28（47234144438） | 0分59秒 |
+
+- #33 failure: ジョブ「fetch」 ステップ「テスト」
 
 ## fetch-redirect-counts.yml
 
@@ -244,13 +248,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 21:44 | workflow_dispatch | work/1211-top-4 | in_progress | #1353（48785259220） |  |
+| 2026-12-11 21:44 | workflow_dispatch | work/1211-top-4 | success | #1352（48785243504） | 2分13秒 |
+| 2026-12-11 21:44 | workflow_dispatch | work/1211-lvp2 | success | #1351（48785212179） | 0分45秒 |
+| 2026-12-11 21:44 | workflow_dispatch | work/1211-prp-6 | in_progress | #1350（48785203839） |  |
 | 2026-12-11 21:41 | workflow_dispatch | work/1211-lvp2 | success | #1349（48784722542） | 1分15秒 |
-| 2026-12-11 21:40 | workflow_dispatch | work/1211-prp-6 | failure | #1348（48784495727） | 2分36秒 |
-| 2026-12-11 20:29 | push | cloudflare | success | #1347（48773536959） | 3分42秒 |
-| 2026-12-11 20:25 | workflow_dispatch | work/1210-fcs | success | #1346（48772852918） | 1分17秒 |
-| 2026-12-11 20:19 | workflow_dispatch | work/1210-fcs | success | #1345（48772044820） | 1分24秒 |
-
-- #1348 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
 ## regenerate-saikyo.yml
 
