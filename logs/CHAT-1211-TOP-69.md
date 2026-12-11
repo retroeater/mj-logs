@@ -97,6 +97,27 @@ CHAT-1211-TOP-68 の判断待ちへの回答を入れて直し、work/1211-top-4
 | 提案: `DAY_LABEL_KINDS`（generate_top_page.py）は `day_label()` だけが使う対応表で、関数の中の条件式で足りる。日付だけの種類の名前が Python は空、JS は `'later'` と違う | 見送り（レビューの後に直さない。新しい issue に移す） |
 | 提案: test_top_page.py が top.js のソースの文字列で `kind`・`nextKey` の行を固めていて、書き方を変えるだけで落ちる（jsdom を足さない決定の代わり。同じファイルに前例あり） | 見送り（同上） |
 
+### マージ
+
+- 1回目の祖先の確かめは偽（間に CHAT-1211-LVP-113・114 のマージ）。入ってくる差は live/ の全文検索の読み（assets/live.js・generate_live_pages.py・regenerate.py・live/index.html・検査・docs）で、トップが使う `thumb_url`・`CARD_THUMB`・`THUMB_FALLBACK` は変わっていない。`git merge origin/cloudflare` で取り込んだ（15214e5726、衝突なし）。取り込み後のテスト: Ran 3166 tests、OK（skipped=1）
+- 15214e5726 の check-run `check` は success、Workers Builds: mj も success
+- 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1211-top-4:cloudflare`: `596dccae05..15214e5726  work/1211-top-4 -> cloudflare`
+- 本番（curl、UA mj-internal、クエリ付き）: 3回目（約1分後）に index.html に `id="top_articles"` 1件・`data-day-next` 13件、`assets/top.css` に `margin: 14px 0 0`、`assets/top.js` に `function dayLabelShown(key, todayKey, nextKey, kind` が返った
+- #756 を起票（TOP-68 のレビューの提案6点〈#750 のコメント 7621197694〉と TOP-69 の提案2点。同じ主題の issue は search/issues で見つからなかった）。#750 に完了のコメント（7624200662）を書き、「状況: 対応中」を外して閉じた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-top-4
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-TOP-69.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-top-4
+- 確認用URL: 本番 https://ryoei.pro/ で確認（index.html・top.css・top.js）。この版の印: 道場部ゲストの「もっと見る」で足した日の小見出しが日付だけ（例「12月15日（火）」）
+- マージ: 済（15214e5726。596dccae05..15214e5726）
+- issue: #750（閉じた）、#756（起票。レビューの提案8点）
+- 判断が必要なこと: なし（レビューの提案は #756 に移した）
+- 未確認の項目: iPhone の実機での見え方と操作（TOP-68 の報告の4つの操作。平野さんが本番で見る）。note の見出し画像の実物の見え方（assets.st-note.com にこのセッションから届かない。本番で見る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
