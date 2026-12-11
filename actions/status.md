@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 16:20 JST
+- 書き出した時刻: 2026-12-11 16:23 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -239,11 +239,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 16:19 | workflow_dispatch | work/1211-lvp | in_progress | #1334（48735338900） |  |
+| 2026-12-11 16:20 | workflow_dispatch | work/1211-lvp | success | #1335（48735572401） | 0分59秒 |
+| 2026-12-11 16:19 | workflow_dispatch | work/1211-lvp | success | #1334（48735338900） | 1分15秒 |
 | 2026-12-11 16:18 | workflow_dispatch | work/1211-lvp | failure | #1333（48735196899） | 0分43秒 |
 | 2026-12-11 15:32 | workflow_dispatch | work/1210-fcs | success | #1332（48729053224） | 8分43秒 |
 | 2026-12-11 15:30 | workflow_dispatch | work/1210-fcs | success | #1331（48728911881） | 0分31秒 |
-| 2026-12-11 15:30 | workflow_dispatch | work/1210-fcs | success | #1330（48728778633） | 0分25秒 |
 
 - #1333 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
 
