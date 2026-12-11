@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 16:14 JST
+- 書き出した時刻: 2026-12-11 16:20 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 16:18 | push | work/1211-lvp | success | #2568（48735185886） | 0分45秒 |
 | 2026-12-11 16:13 | push | work/1211-wre | success | #2567（48734515500） | 0分19秒 |
 | 2026-12-11 15:43 | push | work/1209-rsc | success | #2566（48730608857） | 1分53秒 |
 | 2026-12-11 15:40 | push | work/1209-rsc | success | #2565（48730090897） | 1分45秒 |
 | 2026-12-11 15:29 | push | work/1210-fcs | failure | #2564（48728753173） | 0分54秒 |
-| 2026-12-11 14:26 | push | work/1211-rsc-log | success | #2563（48720730715） | 0分19秒 |
 
 - #2564 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -50,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 16:18 | check_run | cloudflare | skipped | #3257（48735300835） | 0分09秒 |
 | 2026-12-11 16:13 | check_run | cloudflare | skipped | #3256（48734615817） | 0分01秒 |
 | 2026-12-11 15:44 | check_run | cloudflare | skipped | #3255（48730691899） | 0分01秒 |
 | 2026-12-11 15:40 | check_run | cloudflare | skipped | #3254（48730198509） | 0分11秒 |
 | 2026-12-11 15:30 | check_run | cloudflare | skipped | #3253（48728881492） | 0分08秒 |
-| 2026-12-11 14:27 | check_run | cloudflare | skipped | #3252（48720804864） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -239,11 +239,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 16:19 | workflow_dispatch | work/1211-lvp | in_progress | #1334（48735338900） |  |
+| 2026-12-11 16:18 | workflow_dispatch | work/1211-lvp | failure | #1333（48735196899） | 0分43秒 |
 | 2026-12-11 15:32 | workflow_dispatch | work/1210-fcs | success | #1332（48729053224） | 8分43秒 |
 | 2026-12-11 15:30 | workflow_dispatch | work/1210-fcs | success | #1331（48728911881） | 0分31秒 |
 | 2026-12-11 15:30 | workflow_dispatch | work/1210-fcs | success | #1330（48728778633） | 0分25秒 |
-| 2026-12-11 14:26 | workflow_dispatch | work/1211-lvp | success | #1329（48720668204） | 1分03秒 |
-| 2026-12-11 14:22 | workflow_dispatch | work/1211-lvp | success | #1328（48720203620） | 0分58秒 |
+
+- #1333 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
 
 ## regenerate-saikyo.yml
 
