@@ -52,6 +52,59 @@ check-assets でテストを回す回（約8割、CI で約93〜97秒・課金2�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-11 11:5x JST）
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致
+- Chat-Ref: `git log --all --grep CHAT-1211-WKP-49` は0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- issue: #564 は open。最後のコメントは WKP-48 のマージの報告で、ほかのセッションの着手中は無い。着手中のコメント https://github.com/retroeater/mj/issues/564#issuecomment-7608154472
+- 作業ブランチ: work/1211-wkp-test はローカル・リモートとも無く、`git checkout -b work/1211-wkp-test origin/cloudflare`（22cfe5d0d4）。ログを単独で push（fb7e14d73a）
+- 未マージの work/ ブランチで、変えるファイル（live_status・ime_enter・calendar の各 test.js、test_search_match.py、check-assets.yml）を変えているものは無い。docs/notes/github-actions.md は `work/1103-ryo5`・`work/1209-rsc`・`work/1210-fcs` が別の項を変えている
+
+### 手順1（WKP-48 のログと決定）
+
+- WKP-48 の `## 報告` の状態に「/ 続き: CHAT-1211-WKP-49」、「判断が必要なこと」に回答の行を足し、docs/decisions/automation.md に WKP-49 の節を足した（a912b8b869）
+
+### 手順2（案1: node のテストの仮の時計）
+
+- 変える前の確かめ: 3つのファイルとも、待ちの後で状態（文・候補の数・選ばれたか・書き換えの並び）を見ている。対象の JS（live.js・saikyo.js・league.js・pro.js・calendar.js と fake_dom.js）の時計は `setTimeout`・`clearTimeout` と、fake_dom の `requestAnimationFrame`（中身は `setTimeout(fn, 0)`）。Date は日付の文字を作るのに使うだけで、待ちには関わらない
+- 形: `test.mock.timers.enable({ apis: ['setTimeout'] })` を各テストの前に入れ、後で `reset()`。待ちは、仮の時計を 10ms ずつ進め、その合間に `setImmediate` で Promise の続き（fetch など）を流す。実時間で待つのと同じ順で timer が動く。calendar.test.js の `tick()` は、Promise の続きを流してから 5ms 進める
+- 確かめる中身が変わらないことの確かめ: assets の JS をわざと壊し、変える前（HEAD の版を写した一時のファイル）と後のテストに当てた。結果は次のとおりで、どれも同じだった（壊したコードは `git restore` で戻した）
+  - live.js の描画の待ち 120→250ms: 前後とも 3件 fail
+  - league.js の `e.isComposing ||` を外す: 前後とも 1件 fail
+  - saikyo.js の候補の描画 120→300ms: 前後とも 3件 fail
+  - calendar.js の状態の文 0→50ms: 前後とも 2件 fail
+  - live.js の blur の close 150→260ms: 前後とも 0件。前からこのテストでは拾わない
+- 所要（手元、ファイルごとに `node --test <file>`）: live_status 13.5秒 → 0.16秒、ime_enter 5.5秒 → 0.14秒、calendar 0.16秒 → 0.10秒。node のテスト全体は 13.6秒 → 0.18秒（111件 pass）。10回続けて流して fail 0
+- 止まる条件の「確かめることが変わる」には当たらない。3つとも替えた
+
+### 手順2（案2: test_search_match）は入れていない
+
+- 測った結果: node の起動は 0.03秒（league.js・pro.js の require を含めても 0.03秒）。索引ごとの1回の所要は houou 1.78秒・ouka 0.16秒・jwrc 0.41秒・wrcr 0.17秒・pro 4.08秒で、ほとんどが node の中の計算
+- pro の内訳: 基準の写しの照合 0.13秒・pro の基準 0.11秒。一方、`league.rank` に毎回 `league.keys(...)` を渡す部分が 1.92秒、`pro.searchKeys(p)` を語ごとに作る部分が 2.08秒。語ごとに全選手の引く語を作り直す計算が大半
+- 起動を1回にまとめて減るのは 5回分の起動（約0.1秒）だけ。WKP-48 で書いた「起動と大きな JSON の受け渡しの分が減る」という見立ては誤り（私の見立てで、測っていなかった）。指示の手段（起動を1回に）では効かないので入れていない。代わりの手段は `## 報告`「判断が必要なこと」
+
+### 手順3（案4: Python のテストを2プロセスで）
+
+- `scripts/run_tests_parallel.py`（標準ライブラリだけ）: discover の結果をファイル（モジュール）ごとに分け、`multiprocessing.Pool(2)` の空いたプロセスへ1ファイルずつ渡す（`imap_unordered`）。子は `loadTestsFromName` で読んで回す。通ったファイルの出力は捨て、落ちたファイルの出力だけを出す。読み込めないファイル（discover の `_FailedTest`）は親で回して落とす。回した件数の合計が `suite.countTestCases()` と違えば失敗にする。最後にプロセスごとのファイル数・件数・秒を出す
+- 検査 `test_run_tests_parallel.py`: 全部通る（終了コード 0・件数・通ったファイルの出力を出さない）、1つ落ちる（終了コード 1・落ちたファイルの出力）、読み込めないファイル（終了コード 1）、件数が違う（`summarize` が偽）。スクリプトは subprocess で起動する。並行に回した子のプロセス（daemon）の中では Pool を作れない（最初の版を並行に回したら3件落ちて分かった）
+- 手元: 並行 19.2〜20.6秒（1回目 36.3秒の discover と同じ 3,030件）。CI の Python 3.14 の既定（forkserver）を `set_start_method('forkserver')` で真似ても 20.6秒で OK
+- check-assets.yml の「Python のテスト」を `python3 scripts/run_tests_parallel.py` に替え、docs/notes/github-actions.md の一覧の行と「共通の部品」の全件の行を直した
+- 成果物のコミット: 案1 は 2570547dc4、案4 は fb19b162a2（案4 を外すときに戻しやすいよう分けた）
+
+### 作業ブランチの check-assets（`scripts/` を変えた push）
+
+| run | 中身 | ジョブ | チェックアウト | node | 依存 | Python |
+|---|---|---|---|---|---|---|
+| 48694412338（前。WKP-48 の取り込みの push） | 変更前 | 96秒 | 13秒 | 19秒 | 5秒 | 52秒 |
+| 48693962782（前。WKP-48 の `.html` の push） | 変更前 | 90秒 | 10秒 | 20秒 | 2秒 | 53秒 |
+| 48702938604（後。fb19b162a2） | 案1・案4 | 53秒（03:03:42〜03:04:35 UTC） | 11秒 | 1秒（111件 pass、duration_ms 800） | 4秒 | 32秒 |
+
+- 後の run の Python の段の出力: 「153 ファイル・3030 件を 2 プロセスで回す(CPU 2)」「プロセス1: 78 ファイル・1364 件・26.5秒」「プロセス2: 75 ファイル・1666 件・29.1秒」「Ran 3030 tests(discover は 3030 件)」「OK」「31.3秒」
+- ランナー: Image ubuntu-26.04（Version 20261129.15.1）。`os.cpu_count()` は 2。公式の記述（GitHub ホストのランナーの性能の表）は、このセッションから docs.github.com に届かないので読めていない。実物で2コアと確かめた
+- Python の段は 52〜53秒 → 32秒（約20秒減）で、条件 (3) の「10秒以上」を満たす。案4 は入れたままにする
+
 <!-- guide-links -->
 ---
 
