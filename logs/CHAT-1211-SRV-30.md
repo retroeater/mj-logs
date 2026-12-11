@@ -48,15 +48,30 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0章: 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。origin/work/1211-srv はあり（b7902e82a7、未マージ）、SRV-29 の変更（1b1f0fb090 の `theme-color` の meta と `scripts/tests/test_theme_color.py`、再生成 0e09e672f3）を含む。ローカルは origin/work/1211-srv と同じ。雛形の行は欠けなし（冒頭の行は1行につながっていたので、そのまま写した）
+- 着手中のコメントを #734（issuecomment-7610179396）と #271（issuecomment-7610179590）に書いた
+- 手順1:
+  - origin/cloudflare（48 コミット先）を merge で取り込んだ。衝突なし。入ったのはワークフロー・テスト・docs・JSON と、HTML 106 枚（ほかの系列の再生成）。`scripts/lib/page.py` と生成スクリプトは変わっていない
+  - docs/logs/CHAT-1211-SRV-29.md の `## 報告` の状態の末尾に ` / 続き: CHAT-1211-SRV-30` を足した
+  - 全テスト: 3075 件通過（`test_theme_color.py` が全ページの meta を確かめ、抜けは無い。再生成は要らなかった）
+- 手順2:
+  - (a) 上のとおり全件通過
+  - (b) SRV-29 の手順3 (a) と同じ代表のページ（Chromium で `meta[name=theme-color]` を読んだ）: `/`・pro/・houou/・rh_results.html・live/ のトップ・saikyo/ のトップと 2019/・404.html は light `#ffffff`／dark `#1c1c1e` の2つ。wayhome/・exam/・mtsuku/・study/ の一覧と各話、live/ の個別、最強戦の卓は media なし `#121212` の1つ。r/ は `#15130f` の1つ。SRV-29 の表と同じ
+  - (c) `git diff --name-only origin/cloudflare...HEAD`: SRV-29 の範囲（`scripts/lib/page.py`・生成スクリプト 11 本・`scripts/tests/test_theme_color.py`・docs/notes/design.md・docs/notes/site-findings.md・404.html）と HTML 3,794 枚（404.html を含む）と docs/logs・docs/decisions だけ。HTML の差分は theme-color の meta の行（明暗の2行が 1,995 枚、1行が 1,799 枚）と 404.html のコメント1行の追加だけ
+- docs/decisions/site-review.md に `## 2026-12-11（CHAT-1211-SRV-30）` の節を足した
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 89b6d9c2）: https://github.com/retroeater/mj-logs/tree/main/guide/89b6d9c2
+ガイド文書（この版を写した時点の最新、mj 82c27858）: https://github.com/retroeater/mj-logs/tree/main/guide/82c27858
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md

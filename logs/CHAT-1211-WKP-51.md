@@ -41,15 +41,66 @@ CHAT-1211-WKP-50 の判断待ちに答えが出たので、案2' をマージす
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 手順0: このログの「指示」欄の末尾は、指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致した
+- 同じ Chat-Ref のコミット: なし。`WKP` は既存の識別子（WKP-50 の続き）
+- #564 は open。着手中のコメントを書いた（https://github.com/retroeater/mj/issues/564#issuecomment-7610134228）
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- work/1211-wkp-search は origin と同じ 1ce69eb2e4（WKP-50 の最後）。origin/cloudflare（10a8f81752）は祖先でなかった（ほかの指示のマージが入っていた）
+
+### 手順1（97944611bb）
+
+- CHAT-1211-WKP-50 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1211-WKP-51」にし、「判断が必要なこと」の先頭に回答（案a）の行を足した
+- docs/decisions/automation.md に「2026-12-11（CHAT-1211-WKP-51、#298・#564）」の節を足した
+
+### 手順2: 取り込み（99b1df23ae）
+
+- `git merge origin/cloudflare`（10a8f81752）で docs/decisions/automation.md が衝突した。こちらの WKP-50・WKP-51 の節と、cloudflare の CBL-07 の節の、末尾への追記どうし。cloudflare の節を先に、こちらの2節を後に並べて解いた。取り込みの後の `git diff origin/cloudflare -- docs/decisions/automation.md` は WKP-50・WKP-51 の節の追加だけ
+- ほかの衝突はなし
+
+### マージの条件（取り込みの後、99b1df23ae）
+
+- (1) テストが通り、件数が変わらない: 満たす
+  - `python3 -m unittest discover -s scripts/tests`: Ran 3070 tests、OK。`python3 scripts/run_tests_parallel.py`: 3070 件（discover は 3070 件）、OK、22.0秒
+  - node のテスト: 111 件 pass、fail 0
+  - origin/cloudflare（10a8f81752）を別の worktree に出して数えた件数も Python 3070 件・node 111 件で同じ（WKP-50 の時点の 3033 件から増えたのは cloudflare 側に入ったテスト）。worktree は消した
+- (2) check-assets が success: 満たす（run 48715767582、99b1df23ae、ジョブ 57秒〈04:46:46〜04:47:43〉、Python のテストの段 36秒）。所要の条件は外された（決定）
+- (3) `git diff --name-only origin/cloudflare...HEAD`: `docs/decisions/automation.md`・`docs/logs/CHAT-1211-WKP-49.md`・`docs/logs/CHAT-1211-WKP-50.md`・`docs/logs/CHAT-1211-WKP-51.md`・`scripts/tests/test_search_match.py` だけ。WKP-50 の条件 (3) の範囲にこのログ（WKP-51）が加わっただけ。満たす。`git diff --name-only origin/cloudflare HEAD`（2点）も同じ5ファイル、origin/cloudflare は HEAD の祖先
+- (4) 自己レビューで直していない要修正: なし（WKP-50 の往復1・2。その後 test_search_match.py は変えていない）。満たす
+
+### マージ（8fe4ac0ebc）
+
+- ログを push した後に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真（origin/cloudflare は 10a8f81752 のまま）、2点の差分が上の5ファイルだけであることを確かめて `git push origin work/1211-wkp-search:cloudflare`。10a8f81752..8fe4ac0ebc
+- 8fe4ac0ebc の check-runs: Workers Builds: mj・Workers Builds: mj-ask が success（patrol・notify は skipped）。ビルドの成否だけで、本番の反映はここからは確かめていない（テストのファイルだけの変更で、配信物は変えていない）
+- #564 にコメントした（https://github.com/retroeater/mj/issues/564#issuecomment-7610214408）
+- 自己レビュー: この指示ではコード・生成物・ワークフロー・配信設定を変えていない（ログ・決定と、取り込みの衝突の解消だけ）ので、新しく回していない。test_search_match.py は WKP-50 の往復1・2の後から変わっていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-wkp-search
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-51.md
+- 比較URL: https://github.com/retroeater/mj/compare/10a8f81752...8fe4ac0ebc
+- 確認用URL: なし（テストのファイルだけを変えた。ページ・生成物は変えていない）
+- マージ: 済（8fe4ac0ebc。範囲 10a8f81752..8fe4ac0ebc）。条件: WKP-50 の (1)(3)(4) を取り込みの後にもう一度確かめて満たす、(2) は check-assets success（run 48715767582、ジョブ 57秒）
+- issue: #564
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 案2' の効果（日ごとの使用量）は、チャット側が 2026-12-19 の朝に 12/12〜18 の分で見る（この指示では扱わない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 89b6d9c2）: https://github.com/retroeater/mj-logs/tree/main/guide/89b6d9c2
+ガイド文書（この版を写した時点の最新、mj 82c27858）: https://github.com/retroeater/mj-logs/tree/main/guide/82c27858
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/89b6d9c2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md
