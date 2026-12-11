@@ -48,15 +48,45 @@ Chat-Ref: CHAT-1212-TOP-70
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。指示文に対象の issue は無い
+- 作業ブランチ: work/1212-top はローカルにもリモートにも無かったので `git checkout -b work/1212-top origin/cloudflare`（8a7177715e）。ログ先行のコミット 859f129064 を push
+- 0章ゲート: CLAUDE.md 21509 バイト・handover.md 22120 バイト。未マージの work/ で `scripts/generate_top_page.py`・`docs/notes/top-page.md`・`scripts/tests/test_top_page.py` を変えているものは無い（`git branch -r --no-merged origin/cloudflare` の各ブランチで `git diff --name-only origin/cloudflare...<branch> -- <3ファイル>` が空）
+- 前提は実物どおり: `FAV_NOTE_HTML`（generate_top_page.py 65行、`pro_pages.FAV_NOTE_HTML` から「最近見た選手」を外して作る）を `render()` の `lead`（714行）が使う。docs/notes/top-page.md の9番の項は `<div>` を注記の `<details>` のためと書いていた
+
+### 直し（手順2、6b38371c37）
+
+- `render()` の `lead` から注記と前の空白を外し、使う所の無くなった `FAV_NOTE_HTML` の定数を消した。pro/ の `FAV_NOTE_HTML`（generate_pro_pages.py）は変えていない
+- 囲みは `<div>` のまま。楽天のクレジット（`rakuten_credit()`）が `<p class="mj-pro-book-credit">` で、`<p>` の中に置けないので、注記が無くなっても `<div>` が要る。コメントと docs/notes/top-page.md の9番の項の理由をクレジットの側に直した（形は変えていない）
+- 検査: `test_lead_ends_with_the_favorites_note` を `test_lead_has_no_favorites_note` に置き換えた（`<div class="mj-lead">{DESCRIPTION}</div>` の形、「お気に入りの保存」と注記の文が無いこと）
+- 変異（scratchpad の mut70.py。1つずつ入れて test_top_page.py を回し、戻す）: 3件すべて落ちた（pro/ の注記をそのまま入れる・修正前の注記を戻す・`<details>` だけ入れる → いずれも failures=1）
+- docs/decisions/top.md に TOP-70 の節を足し、2026-12-08 の TOP-39 の「サイトのトップにも置く」と TOP-40 の「★ の注記の文面」の行末に置き換えの印を付けた
+
+### 確かめ（手順3）
+
+- (a) `python3 -m unittest discover -s scripts/tests`: Ran 3166 tests、OK（skipped=1。OGP の字体の無い環境で飛ばす検査）
+- (b) top_page の再生成（run 48893000599、success、head 6b38371c37）→ 1e192f207b を ff で取り込んだ。`git diff --stat origin/cloudflare -- index.html top/` は index.html の1行だけ（+1/−1）で、説明文の囲みの行から「 <details class="mj-log-terms">…お気に入りの保存…</details>」が消えた分だけ。毎朝の分の差は無かった
+- (c) pro_pages の dry_run（run 48893003616、success）: 「## dry_run: 再生成で変わったファイル（0 件）」
+- (d) 新しい文脈のサブエージェント（general-purpose）に 6b38371c37 の差分を1回レビューさせた。結果は要修正0件。サブエージェントは test_top_page.py 122件 OK、消した定数と注記の文の参照が scripts/・assets/・workers/・docs/notes/ にトップの分として残っていないこと（残るのは pro/・log/・about とその検査）、`<div>` の理由が楽天のクレジットの `<p>` で正しいこと、`.mj-log-terms` の CSS は pro/・log/ が使い続けること、変異4件が落ちることを確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 新しい検査の `assertIn` が形と注記の無さの両方を押さえ、`assertNotIn` 2本は保険。消す必要は無い | 意図どおり（直さない） |
+| 提案: docs/decisions/top.md が未コミット | 意図どおり（ログと同じこのコミットに入れた） |
+| 提案: マージ前に再生成して index.html の差分を確かめる | 意図どおり（上の (b) で確かめた） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 15214e57）: https://github.com/retroeater/mj-logs/tree/main/guide/15214e57
+ガイド文書（この版を写した時点の最新、mj ebbb8a26）: https://github.com/retroeater/mj-logs/tree/main/guide/ebbb8a26
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ebbb8a26/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ebbb8a26/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ebbb8a26/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ebbb8a26/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ebbb8a26/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ebbb8a26/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8a717771.md
