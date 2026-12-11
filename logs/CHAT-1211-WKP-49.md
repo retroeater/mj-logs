@@ -105,15 +105,31 @@ check-assets でテストを回す回（約8割、CI で約93〜97秒・課金2�
 - ランナー: Image ubuntu-26.04（Version 20261129.15.1）。`os.cpu_count()` は 2。公式の記述（GitHub ホストのランナーの性能の表）は、このセッションから docs.github.com に届かないので読めていない。実物で2コアと確かめた
 - Python の段は 52〜53秒 → 32秒（約20秒減）で、条件 (3) の「10秒以上」を満たす。案4 は入れたままにする
 
+### 手順4（自己レビュー）
+
+1回目（新しい文脈のサブエージェント、`git diff a912b8b869 fb19b162a2`。観点は仮の時計で確かめる中身が変わらないか・並行の漏れと二重・失敗の出し方・文書・コード規約）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `multiprocessing.Pool` は、ワーカーが死ぬ（`os._exit`・クラッシュ・OOM）とそのタスクを失って永久に待つ。check-assets には `timeout-minutes` が無く、既定の6時間まで走る（レビュー側が `os._exit(3)` で再現） | 直した（5634e2daa0。`concurrent.futures.ProcessPoolExecutor` に替え、`BrokenProcessPool` で落ちる。検査 `test_dead_worker_fails_without_hanging`） |
+| 提案: 件数を `testsRun` で比べると、setUpClass の SkipTest でクラスごと飛ばしたときに discover は OK なのに食い違いで落ちる | 直した（5634e2daa0。ファイルごとに読んだ件数〈`countTestCases`〉で比べる。検査 `test_class_skip_is_not_a_count_mismatch`） |
+| 提案: 回すファイルをテストのクラスの `__module__` で決めると、別のファイルの TestCase を import するだけのファイルが回らない（件数の食い違いで落ちる側） | 直した（5634e2daa0。ファイル名〈`test*.py`〉から取る。検査 `test_file_that_only_imports_tests_is_run`） |
+| 提案: `--workers` と、JS の待ちの関数の引数 `ms` は使われていない（変わらない値の設定化） | 直した（5634e2daa0） |
+| 提案: live_status と ime_enter の、仮の時計を進める8行が重複する。fake_dom.js に置けば消える | 見送り（fake_dom.js はマージの条件 (4) の差分の範囲の外） |
+| 確かめ: 仮の時計に入らない時計（Date・setInterval・window.setTimeout）は対象の経路に無い。テスト間の漏れは `reset()` で無い。forkserver・spawn で 3,030件一致。テストはリポジトリに書かず、固定の `/tmp` も使わない。古い node（20.4〜20.10、18）では黙って実時間で通らず、全件が落ちる見込み（記憶からの推定で、実行はしていない） | 意図どおり |
+
+- 修正前の確かめ: 新しい検査3件を足して直す前のコードで流し、3件とも落ちた（死んだワーカーは60秒の打ち切りで TimeoutExpired、ほか2件は「回した件数 2 が discover の 4 件と違う」）。直した後は7件 OK。手元の並行は 18.9秒・3,033件で discover と一致、forkserver でも OK。`os._exit(3)` のテストを置いたディレクトリでは、0秒で BrokenProcessPool・rc=1
+- 直した版の check-assets: run 48704220488、success、ジョブ 52秒（03:13:59〜03:14:51 UTC）。チェックアウト 12秒、node 2秒（duration_ms 860）、依存 2秒、Python 32秒（「プロセス1: 77 ファイル・1644 件・28.2秒」「プロセス2: 76 ファイル・1389 件・30.2秒」「Ran 3033 tests(discover は 3033 件)」）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e1cdd020）: https://github.com/retroeater/mj-logs/tree/main/guide/e1cdd020
+ガイド文書（この版を写した時点の最新、mj 98b33f4f）: https://github.com/retroeater/mj-logs/tree/main/guide/98b33f4f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
