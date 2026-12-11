@@ -98,7 +98,7 @@
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-TOP-66.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-top-3
 - 確認用URL: なし（docs のみ）
-- マージ: 済（マージの後に SHA を書く）
+- マージ: 済（e1cdd020d3。`git push origin work/1211-top-3:cloudflare` の出力 `0e49601aee..e1cdd020d3`。docs のみ）
 - issue:
 
 | issue | 題 | したこと |
