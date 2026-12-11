@@ -52,15 +52,53 @@ CHAT-1211-TOP-68 の判断待ちへの回答を入れて直し、work/1211-top-4
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件（`git log --all --grep=CHAT-1211-TOP-69`）。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている
+- ログ先行のコミット 2d1ae1bddf を push。#750 に着手中のコメント（issuecomment-7623793692）
+- TOP-68 のログの状態の末尾に ` / 続き: CHAT-1211-TOP-69` を足した（81939ba7ff）
+- 前提の関数: `dojo_panel()`（generate_top_page.py）・`dayLabelShown()`（assets/top.js）は実物どおり。`day_label()` は誕生日の面（日付だけ、今日・次回の区別なし）でも使われている
+- 未マージの work/ との重なり（`git branch -r --no-merged origin/cloudflare` のうち手順1のファイルを変えているもの）:
+  - work/1211-prp-6: generate_pro_pages.py の `photo_html`・`top_row`（別の関数）。`git merge-tree` で work/1211-top-4 との衝突なし
+  - work/1204-prp-nenpyo: generate_pro_pages.py の `prepare()` の年表の print の行など・docs/notes/pro-pages.md・style.css。cloudflare との merge-tree でも、この作業ブランチとの merge-tree でも衝突するファイルと衝突の数は同じ（generate_pro_pages.py 6、pro-pages.md 2、style.css 1）で、同じ行は変えていない（前からの cloudflare との乖離）。止まる条件の「同じ関数・行」には当たらないと判断して進めた
+  - ほかに手順1のファイルを変えている未マージの work/ は無い
+- origin/cloudflare を取り込んだ（efa81feea1、衝突なし）。取り込み後のテストは全件 OK（skipped=1）
+
+### 直し（手順2、086735389d）
+
+- 小見出し: `day_label(date, text, kind="", shown=False)` に kind（`DAY_LABEL_KINDS`: today → `data-day-today`、next → `data-day-next`、空は日付だけ）を足し、`dojo_panel()` が日ごとに「今日 · 」「次回 · 」と日付だけの3つを焼く（見る日で今日・次回・その後のどれにもなるため）。`assets/top.js` の `dayLabelShown(key, todayKey, nextKey, kind, shownKeys)` が、日が今日・次回（今日より後で最初のゲストの日）・その後のどれかを決め、種類の合う1つだけを出す（行が出ていない日は出さない）。誕生日の面は kind を渡さず今のまま
+- ⓘ の枠: ⓘ は見出しより上下に 8px はみ出し（style.css の `margin: -8px 0`、min-height 44px）、フォーカスの枠（outline 2px・offset 2px）がさらに 4px 外に出て、開いた1行（上の余白 6px）に 6px かかっていた（390px で ⓘ の下端 159、枠の下端 163、1行の上端 157）。`assets/top.css` の `.mj-top-fav-info` の上の余白を 6px → 14px にした（1行の上端 165、枠との間 2px）。style.css（houou/ の ⓘ）は変えていない
+- 検査: test_top_page.py の DojoTest の assert を3種類の小見出しの形にし、`test_day_label_shown_for_today_next_or_later` で今日・次回・その後 × 3種類と、行の出ていない日・次回の無い面を確かめる
+- 変異（scratchpad の mut69.py。1つずつ入れて test_top_page.py を回し、戻す）: 6件すべて落ちた
+  - 日付だけの小見出しを焼かない → failures=1
+  - `data-day-next` を付けない → failures=4
+  - 次回の小見出しを最初の1日でなく後の日すべてで出す → failures=1
+  - top.js で今日でない日をすべて次回とする → failures=3
+  - 行の出ていない日の判定を外す → failures=1
+  - `dayLabelShown` が常に真 → failures=5
+- docs/notes/top-page.md: 道場部ゲストの節（3つの小見出しと `dayLabelShown()`、足した日は日付だけ）、ⓘ の節（仮置き → 2026-12-11 の決定、開いた1行の上の余白）を直した。`DOJO_STEP` のコメントの「日数は仮置き」を外した
+- docs/decisions/top.md に TOP-69 の節を足した。TOP-68 の節には「足した日の小見出し」の仮置きの行が無い（仮置きはログの表だけ）ので、置き換えの印は付けていない
+
+### 確かめ（手順3）
+
+- (a) `python3 -m unittest discover -s scripts/tests`: Ran 3165 tests、OK（skipped=1。OGP の字体の無い環境で飛ばす検査）
+- (b) top_page の再生成（run 48804826851、success、head 086735389d）→ c2e9b6bcd5（index.html +26/−13）を ff で取り込んだ。`git diff --stat origin/cloudflare -- index.html top/` は index.html だけ +77/−17。中身は お気に入りの見出しの ⓘ と開く1行、道場部ゲストの `data-step="3"`・各日の `data-day-next` と日付だけの小見出し・「もっと見る」、書籍・番組の `data-step` 10・12 → 3、記事の見出しと41行と「もっと見る」だけ。毎朝の分の差は無かった（cloudflare の今日の再生成と同じ内容）
+- (c) pro_pages の dry_run（run 48804830153、success、compare_ref なし）: 「## dry_run: 再生成で変わったファイル（0 件）」。読み取りの1行は「「記事」シート: 41行(「表示」が Y でない行 0、登録名「-」の行 12)、記事のある在籍者 27名」
+- (d) 撮影（scratchpad の top69/shot.js。ローカルの http.server、st-note の画像は止めた）。390・1280 × 明暗の4つとも pageerror 0、同じ結果:
+  - ⓘ に Shift+Tab → Tab でフォーカス: `:focus-visible` 真、枠は見出しを囲み1行にかからない。Enter で1行が開き、枠の下端と1行の上端の間は 2px
+  - 道場部ゲスト（2026-12-11 に見た）: 押す前 2行「今日 · 12月11日（金）」「次回 · 12月14日（月）」→ 押すと 5行（足した日は「12月15日（火）」「12月16日（水）」「12月17日（木）」）→ 押し続けて 13行（12月29日まで、すべて日付だけ）でボタンが消える
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 28c43702）: https://github.com/retroeater/mj-logs/tree/main/guide/28c43702
+ガイド文書（この版を写した時点の最新、mj 13e03917）: https://github.com/retroeater/mj-logs/tree/main/guide/13e03917
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md
