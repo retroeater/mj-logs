@@ -106,6 +106,26 @@ Chat-Ref: CHAT-1211-RSC-44
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミットは無い。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない。0 の「指示」欄の末尾は指示文の最後の行と一致
+- 指示文に issue の指定は無い（着手中のコメントを書く issue は無し）
+- 0章ゲート: `research_candidates.py`・`research-candidates.yml`・その試験を変える未マージの work/ ブランチは、work/1209-rsc のほかに `work/1115-rsc-autowrite` だけ（RSC-39 と同じ扱いで止まらない）
+- work/1209-rsc はローカル・リモートとも dfa28dc80a。origin/cloudflare は祖先でないが、RSC-42 と同じ理由（RSC-39〜41 のログの衝突）で取り込まない
+- 指示文の「決定」節（一覧を作る・「紙ASIN」「Kindle ASIN」の2列を消した）は、CLAUDE.md「作業ログ」では完了時に docs/decisions に足すことになっているが、この指示は「docs/decisions は変えない」・止まる条件「work/1211-rsc-log の差分がこのログの外に出る」としている。止まる条件に当たらないよう指示のとおり足さず、`## 報告` の「判断が必要なこと」に書いた（CHAT-1211-RSC-42 の決定〈萩原聖人・鈴木大介の本を「書籍」シートに入れたい〉も同じ理由で足していない）
+
+### 手順1（前提の確かめ）
+
+- openBD・国立国会図書館サーチはこのコンテナから届かない（api.openbd.jp・ndlsearch.ndl.go.jp ともにプロキシが拒否）。前提どおり Actions から引く
+- run 48730114236（2冊: 9784801918856・9784839900021）で、Actions から両方とも届いた（3回・エラー 0件）。返った形:
+  - openBD は今も応答する（提供は続いている）。「麻雀 逆境の凌ぎ方」は `summary.pubdate` が「201906」、ONIX の出版日（PublishingDateRole 11）が「201906」で、日は無かった。「鈴木流四間穴熊」は openBD に無い（null）
+  - 国立国会図書館の OpenSearch は、各 item の `dcterms:issued` に「2019.6」「1998.4」、`dc:date` に「2019」「1998」を返した（年月まで）
+- 実装の置き方: 前提のとおり `research_candidates.py` に種別 K を足した。ISBN は入力 `targets` で渡し、シートは読まない。表の「タイトル」「登録名」「シートの発売日」はワークフローに渡さず、このログで指示の表と ISBN で突き合わせて書く（入力を ISBN だけにして小さくするため）
+
+### 手順2（種別 K の追加）
+
+- 種別 K を足した（b1e4084fda）: `openbd_dates`・`ndl_dates`・`pub_search`・`openbd_get`・`ndl_get`・`run_pubdates`。HTTP の呼び出しは種別 J の `wd_request` に応答の読み方（`parse`）を渡せるようにして流用した（間 2秒・429/503 の引き直し・UA は J と同じ）。壊れた XML（`ET.ParseError`）はその冊のエラーにする。XML は標準ライブラリの ElementTree で読む（既存の種別 D と同じ。外部実体は読まない。新しい依存は足さない）。docs/notes/research-candidates.md・github-actions.md に K の行
+- 試験 PubdateTest 6本（openBD の返ったまま・RSS の重複除き・日まで分かった判定と「どこにも無い」・openBD の失敗と止まり方・壊れた XML・ISBN の検査と dry-run）。`python3 -m unittest discover -s scripts/tests` はすべて通った。`ET.ParseError` を外すと試験が落ちることを確かめた
 
 <!-- guide-links -->
 ---
