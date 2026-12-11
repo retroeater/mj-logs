@@ -71,6 +71,42 @@ title/ の入口では、絞り込みを掛けたまま検索すると、絞り�
 - 未マージの work/ ブランチ: `assets/title.js`・`scripts/generate_title_pages.py`・`scripts/tests/test_title_js.py`・`docs/decisions/title.md`・`docs/notes/title-pages.md` を変えているものは無い。`style.css` を変えているのは work/1204-prp-nenpyo・work/1210-fcs・work/1211-srv（いずれも title/ の検索・絞り込みとは別の箇所。この指示では style.css を変えない見込み）
 - issue: title/ の検索と絞り込みの組み合わせを主題にした issue は open・closed とも見当たらない（`search/issues` で「title/ 検索 絞り込み」「タイトル戦 絞り込み」「is:open タイトル戦」）。近いもの: #720（closed、入口の絞り込み）、#709（closed、行の形）、#752（open、候補の部品。SRV-35 が style.css で着手中だが別の論点）、#734（open、包括レビュー後の直し。最新は SRV-35 の判断待ちのコメント）
 - pro/ などに「絞り込みを外すと N人」の文面は無い（`assets/pro.js` は 0人のとき「該当する選手はいません」だけ）。0件の案内は仮置きする
+- #734 に着手中のコメントを書いた（本文・状態・ラベルは変えていない）
+
+### 手順2（直し、58b32f4d13）
+
+- `assets/title.js`:
+  - 判定を純関数に出した: `periodMatches(period, name, filter, favs)`（★は選手名、年は期の年、タイトル戦は期の大会。写真カードの `cardMatches` に年を足した形）と `searchHits(players, words, filter, favs)`（それまで `applyFilter` の中にあったループ。語の判定はそのままで、`&& periodMatches(...)` を足しただけ）
+  - 絞り込みの画面の閉包が、絞り込みを変えるたび（開いたときの `?year=`・`?taikai=`、シートの選択、「解除」、別タブの★の変更・bfcache）に `mj:title-filter` のイベントで検索の閉包へ渡し、検索の閉包は受け取って `applyFilter()` をやり直す
+  - 検索結果・「決勝N回」・大会ページへのリンク（タイトル戦で絞っていればその大会だけ）・最近見た選手（絞り込みに当たる期のある選手だけ）に掛ける
+  - 絞り込みのせいで0件のとき: 「該当する選手はいません。絞り込みを外すとN人います」＋「絞り込みを解除」のボタン（`.mj-pro-filter-clear` の部品。押すと入口の「✕ 解除」を押したのと同じ）。外しても0人なら今までの「該当する選手はいません」だけ。**文面と形は仮置き**
+  - 「絞り込みに当たる」の実物の形: 写真カードは「年」で並び（現タイトルホルダー／その年の1位）を替えるが、検索は決勝の全員なので、期ごとに 年=期の年（`period_year()`、写真カードの年と同じ）・タイトル戦=期の大会・★=選手名 で見る。順位（1位か）は見ない
+  - CSS は変えていない
+- `scripts/tests/test_title_js.py` に `SearchFilterTest` を足した。生成済みの `title/search.json` で、`searchHits` の人数と各人の決勝N回が、Python で別に数えた「絞り込みに当たる選手・期の数」と一致するか（年・タイトル戦・★の各1つと組み合わせ、語なし＝最近見た選手）、絞り込みなしは語だけの判定と一致するか、`periodMatches` の年
+  - 検査の対象を外すと落ちるか: `searchHits` から `&& periodMatches(...)` を消すと `test_each_filter_and_combination`・`test_recent_uses_filter_only` の2件が FAIL（`Ran 30 tests … FAILED (failures=2)`）。戻して OK
+  - 全件: `python3 -m unittest discover -s scripts/tests` → `Ran 3103 tests … OK (skipped=1)`
+- `docs/notes/title-pages.md` の検索と絞り込みの2か所を直した。`docs/decisions/title.md` は FLT-05・FLT-08 の行に置き換えの印を付け、今日の決定を足した（ログと同じコミット）
+
+### 手順3（確かめ）
+
+Playwright（Chromium、UA に `mj-internal`）で、直す前は `origin/cloudflare` の作業ツリー、直した後は作業ブランチを手元の `python3 -m http.server` で配って比べ、その後プレビュー（版の URL、58b32f4d13 の check-run「Workers Builds: mj」success）で同じスクリプトを流した。スクリプトは scratchpad（消える）。
+
+- 絞り込みなしの検索が直す前と同じか: 15語（石川・いしかわ・2・石・鳳凰・鳳凰 2025・第42期・十段・2025・多井・ゆうき・zzz・王位 石・女流桜花・プロ）の結果（名前と決勝N回・大会リンク・状態の文）を JSON に書いて `cmp` → 一致（例: 「2」519人、「石」21人、「十段」72人＋大会リンク1）
+- 絞り込み × 検索（390px、プレビュー）: 年2025・タイトル戦=鳳凰戦・★（シートで選択、★4人を localStorage に入れた）・★+年2024+鳳凰戦・十段戦・年2024+鳳凰戦・十段戦 の5つ × 漢字（石川・多井）・ひらがな（まり）・1文字（石・2）・変換中（CDP の `Input.imeSetComposition` で「石」）。全件で、行の名前と決勝N回が search.json から別に数えた期待と一致し、印（丸の数と1行）は検索の前後で変わらない。例: 年2025で「2」85人、鳳凰戦で「2」36人、★で「2」4人、年2024+鳳凰戦・十段戦で「2」9人
+- 0件の案内: 鳳凰戦で「女流桜花」→「該当する選手はいません。絞り込みを外すと30人います」＋「絞り込みを解除」。押すと30人が出て、丸と1行が消え、URL は `/title/`
+- 最近見た選手（4人を localStorage に入れた）: 絞り込みなしで4人、年2025で2人（2025年に決勝のある人だけ）、鳳凰戦で1人、★で3人、★+年2024+鳳凰戦・十段戦で0人（一覧ごと隠れる）。いずれも期待と一致
+- 指（Playwright の iPhone 13 の端末の型、touch）: 年2025で最近見た選手の1人目を tap → その選手の行が開き、期の一覧は2025年の期だけ（決勝1回）。年2025で「2」の2行目を tap → 開き、期は2025年だけ
+- CPU 4倍落とし（CDP `Emulation.setCPUThrottlingRate`）で「2」を入れてから結果が描かれるまで（120ms の待ちを含む、7回の中央値）:
+
+  | 版 | 絞り込みなし | 年2025+鳳凰戦 |
+  |---|---|---|
+  | 直す前（手元） | 324・329・348 ms | 317 ms |
+  | 直した後（手元） | 338・329・330 ms | 135 ms |
+  | 本番 ryoei.pro | 324・344 ms | （直す前と同じ） |
+  | プレビュー | 345・337 ms | 136 ms |
+
+  絞り込みなしは誤差の範囲（回ごとの揺れ 324〜348 ms の中）。絞り込み中は描く行が減るので速くなる
+- 撮った画面: 390px の0件の案内（手元）、iPhone 13 の型の年2025の最近見た選手・tap 後（手元・プレビュー）。見て気づいたこと: 最近見た選手の右の「2026年」（出場した最後の年）は、年2025で絞っていても通算の最後の年のまま
 
 ## 報告
 
@@ -88,12 +124,12 @@ title/ の入口では、絞り込みを掛けたまま検索すると、絞り�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 174a9836）: https://github.com/retroeater/mj-logs/tree/main/guide/174a9836
+ガイド文書（この版を写した時点の最新、mj 3894d50a）: https://github.com/retroeater/mj-logs/tree/main/guide/3894d50a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3894d50a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/174a9836.md
