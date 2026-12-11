@@ -97,7 +97,8 @@ CHAT-1211-FCS-07 の判断待ちへの平野さんの回答を入れる。確率
 
 - 速くしたもの: 乱数（mulberry32）と正規分布（Box-Muller）を同じ並びのまま関数の中に開き、全員の並べ替えをやめて、上から昇級の人数番目・下から降級の人数番目の値だけを保つ形にした（同じ値に並んだ選手は今までどおりその時点の順位の順で選ぶ）。今の `simulate()` と同じ入力で回して、結果が完全に一致することを確かめた（抜き出した51の（表・節）と、同点・人数の端の5例。差 0件）
 - 並列は node に入っている `worker_threads`（新しい依存なし）
-- 実際の10万回の全期の時間は、計算の部品を作った後に測って下に書く
+- 実際の10万回の全期の時間（計算の部品 `scripts/houou_forecast_calc.js` を作った後、手元の4並列）: 445表・2,012時点で 77.1秒。100万回の見込みは約12.9分（60分より短いので、100万回で全期を計算する）
+- 部品の計算が今の `simulate()` と同じ値になること: 第43期前期の全表・全節（68時点）を1万回で両方で回して、確率（1万分率）とボーダー（小数1桁）の差 0件
 
 <!-- guide-links -->
 ---
@@ -110,4 +111,4 @@ CHAT-1211-FCS-07 の判断待ちへの平野さんの回答を入れる。確率
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/479923ed.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md
