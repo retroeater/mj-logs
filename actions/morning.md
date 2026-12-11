@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 15:53 JST（見た範囲: 2026-12-10 13:53 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-11 15:56 JST（見た範囲: 2026-12-10 13:56 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -14,7 +14,7 @@
 - 2026-12-11 10:51 check-assets.yml failure（push・work/1211-wkp-ci）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48693587935
 - 2026-12-11 14:21 regenerate-page.yml failure（workflow_dispatch・work/1211-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48720038205
 - 2026-12-11 15:29 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48728753173
-- 2026-12-11 15:44 research-candidates.yml in_progress（workflow_dispatch・work/1209-rsc） https://github.com/retroeater/mj/actions/runs/48730618833
+- 2026-12-11 15:44 research-candidates.yml failure（workflow_dispatch・work/1209-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48730618833
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -71,28 +71,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-10 03:55 JST @claudeai（投稿） https://x.com/claudeai/status/2130738235211129256
-  > Introducing Explore, a new page in Claude for finding artifacts people share and making your own version.
-  >
-  > Companies on Team and Enterprise plans get their own Explore page, and anyone can browse a public one.
-  >
-  > In beta on web and desktop. https://t.co/ZNYEEDOqr5
-  - リンク: https://x.com/claudeai/status/2130738235211129256/video/1
-- 2026-12-10 03:55 JST @claudeai（返信） https://x.com/claudeai/status/2130738238063354047
-  > The public page has ideas from Anthropic and other creators, like a card your whole team can sign, or a garden that grows when a teammate gets a shout-out in Slack.
-  >
-  > Browse without logging in: https://t.co/UoKcfWFLRA
-  >
-  > The public page isn't available in the EU or UK. https://t.co/7Kn5v4oDRe
-  - リンク: https://claude.ai/explore
-  - リンク: https://x.com/claudeai/status/2130738238063354047/photo/1
-- 2026-12-10 03:55 JST @claudeai（返信） https://x.com/claudeai/status/2130738241930481735
-  > To show an artifact on your company's Explore page, make sure "Show on Explore" is on. On Enterprise plans, Explore is off until an owner turns it on.
-  >
-  > On the Ultra plan, claim a username and make your profile public in supported regions.
-  >
-  > Read more: https://t.co/snpc3V58Zg
-  - リンク: https://claude.com/resources/articles/explore-artifacts
 - 2026-12-10 05:38 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130763921577726006
   > We're launching async tools on the Messages API and Claude Managed Agents.
   >
