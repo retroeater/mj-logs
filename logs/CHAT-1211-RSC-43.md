@@ -57,6 +57,25 @@
 
 ## 経過
 
+### 着手前の確認
+
+- CHAT-1211-RSC-42 のログ（origin/cloudflare）の状態は「完了」。同じ Chat-Ref のコミットは無い。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない。0 の「指示」欄の末尾は指示文の最後の行と一致
+- 指示文に issue の指定は無い（着手中のコメントを書く issue は無し）。映画の一覧の issue は #388（open。「平野さんが「映画」のタブを作ったら着手する」）。指示のとおり issue は変えない
+- 0章ゲート: `research_candidates.py`・`research-candidates.yml`・その試験を変える未マージの work/ ブランチは、work/1209-rsc のほかに `work/1115-rsc-autowrite` だけ（RSC-39 と同じ扱いで止まらない）。docs/decisions/pros.md を変える未マージのブランチに work/1130-prp-pre・work/1204-prp-nenpyo がある（決定を末尾に足すだけなので止まらない）
+- docs（logs を除く）で映画・アフィリエイト・TMDb・Wikidata を `git grep`: 映画は docs/decisions/features.md（#388 を現行サイトで作る・順番は最後、2026-10-05）と handover.md（#388 は「映画」のタブ待ち）だけで、この指示と矛盾しない。アフィリエイト・TMDb・Wikidata の記述は無い
+- work/1209-rsc は RSC-42 の続き（667036e95e）。origin/cloudflare は祖先でないが、RSC-42 と同じ理由（RSC-39〜41 のログの衝突）で取り込まない。work/1211-rsc-log は RSC-42 で cloudflare へマージ済み
+
+### 手順1（前提の確かめ）
+
+- Wikidata はこのコンテナから届かない（query.wikidata.org・www.wikidata.org ともにプロキシが拒否）。前提どおり Actions から引く
+- 名簿の英字名: 英字の姓・名は「プロ」シートには無く（廃止した列）、名簿のスプレッドシートの「【2】値貼付」シートの「登録名英字姓」「登録名英字名」にある（`lib/meibo.fetch_english_names()`。pro/ の slug もここから作る）。Wikidata の英語のラベルの形に合わせ、各語の先頭だけ大文字にして「名 姓」と「姓 名」の2つで引く
+- 引き方: 日本語のラベル＝登録名、英語のラベル＝上の2つを `VALUES` に入れ、そのラベルの項目が P161 の作品を作品ごとに1行（題は日本語、無ければ英語。種類は P31 の日本語のラベル〈無ければ英語〉を「・」でつなぐ。公開日は P577 の最も古い日）。P31 では絞らない。100人ずつ（1回の SPARQL で 200〜300個のラベル）は前提のまま
+- 実物の確かめ: dry-run の run 48719693894 で在籍 1,098人・名簿に英字名のある人 1,098人・SPARQL 11回の見込み。run 48719768162（targets 萩原聖人）で Actions から SPARQL が通り、25件（日本語名・英字名の両方で当たった）。シートは読むだけ（Sheets API 6回、書き込みなし）。平野良栄（日本語・英字）と「Mind Games The Experiment」は Wikidata の検索で0件
+
+### 手順2（種別 J の追加）
+
+- 種別 J を足した（f53bae54b8）: `research_candidates.py` に `wd_*`・`run_movies`、`research-candidates.yml` に選択肢 J、docs/notes/research-candidates.md・github-actions.md に J の行。UA は `mj-internal research-candidates (https://github.com/retroeater/mj)`。間は 2秒、429・503 は Retry-After（無ければ 10秒×回数）待って 3回まで引き直し、尽きたら止める。作品の行が 3,000件を超えたら表を出して終了コード 1
+- 試験 MovieTest 7本（英字名の形・ラベルのエスケープ・日本語名と英字名のまとめ・並び・100人ずつと止まり方・引き直し・dry-run は引かない・3,000件超え）。`python3 -m unittest discover -s scripts/tests` はすべて通った
 
 <!-- guide-links -->
 ---
@@ -69,4 +88,4 @@
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d5ee8bf/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md

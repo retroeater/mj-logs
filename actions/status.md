@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 14:19 JST
+- 書き出した時刻: 2026-12-11 14:22 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 14:18 | push | work/1209-rsc | in_progress | #2558（48719671939） |  |
+| 2026-12-11 14:21 | push | work/1211-lvp | in_progress | #2559（48720035059） |  |
+| 2026-12-11 14:18 | push | work/1209-rsc | success | #2558（48719671939） | 1分52秒 |
 | 2026-12-11 14:15 | push | work/1211-srv | success | #2557（48719319290） | 0分19秒 |
 | 2026-12-11 14:12 | push | work/1210-fcs | success | #2556（48718920961） | 1分13秒 |
 | 2026-12-11 14:04 | push | work/1210-fcs | success | #2555（48717975189） | 0分54秒 |
-| 2026-12-11 13:58 | push | work/1211-prp-3 | success | #2554（48717172781） | 0分23秒 |
 
 ## check-build-failure.yml
 
@@ -237,11 +237,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 14:21 | workflow_dispatch | work/1211-lvp | failure | #1327（48720038205） | 0分57秒 |
 | 2026-12-11 14:12 | workflow_dispatch | work/1210-fcs | success | #1326（48718930065） | 1分16秒 |
 | 2026-12-11 14:05 | workflow_dispatch | work/1210-fcs | success | #1325（48717990995） | 1分38秒 |
 | 2026-12-11 13:55 | push | cloudflare | success | #1324（48716890848） | 1分27秒 |
 | 2026-12-11 13:49 | workflow_dispatch | work/1211-prp-3 | success | #1323（48716091182） | 1分08秒 |
-| 2026-12-11 13:47 | workflow_dispatch | work/1210-fcs | success | #1322（48715911925） | 1分25秒 |
+
+- #1327 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
 ## regenerate-saikyo.yml
 
@@ -276,7 +278,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 14:19 | workflow_dispatch | work/1209-rsc | in_progress | #136（48719768162） |  |
+| 2026-12-11 14:19 | workflow_dispatch | work/1209-rsc | success | #136（48719768162） | 0分38秒 |
 | 2026-12-11 14:18 | workflow_dispatch | work/1209-rsc | success | #135（48719693894） | 0分27秒 |
 | 2026-12-11 13:41 | workflow_dispatch | work/1209-rsc | success | #134（48715117258） | 0分27秒 |
 | 2026-12-11 13:39 | workflow_dispatch | work/1209-rsc | success | #133（48714899157） | 0分33秒 |
