@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 21:47 JST
+- 書き出した時刻: 2026-12-11 21:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 21:49 | push | work/1211-top-4 | in_progress | #2625（48785983654） |  |
 | 2026-12-11 21:45 | push | work/1211-srv | success | #2624（48785280834） | 0分21秒 |
 | 2026-12-11 21:44 | push | work/1211-wkp-gsc | failure | #2623（48785260699） | 1分04秒 |
 | 2026-12-11 21:44 | push | work/1211-top-4 | success | #2622（48785236694） | 0分42秒 |
 | 2026-12-11 21:41 | push | work/1211-lvp2 | success | #2621（48784724533） | 0分57秒 |
-| 2026-12-11 21:41 | push | work/1211-srv | success | #2620（48784699815） | 1分03秒 |
 
 - #2623 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -248,11 +248,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 21:44 | workflow_dispatch | work/1211-top-4 | in_progress | #1353（48785259220） |  |
+| 2026-12-11 21:49 | workflow_dispatch | work/1211-top-4 | in_progress | #1355（48785982729） |  |
+| 2026-12-11 21:49 | workflow_dispatch | work/1211-prp-6 | in_progress | #1354（48785918036） |  |
+| 2026-12-11 21:44 | workflow_dispatch | work/1211-top-4 | failure | #1353（48785259220） | 3分54秒 |
 | 2026-12-11 21:44 | workflow_dispatch | work/1211-top-4 | success | #1352（48785243504） | 2分13秒 |
 | 2026-12-11 21:44 | workflow_dispatch | work/1211-lvp2 | success | #1351（48785212179） | 0分45秒 |
-| 2026-12-11 21:44 | workflow_dispatch | work/1211-prp-6 | in_progress | #1350（48785203839） |  |
-| 2026-12-11 21:41 | workflow_dispatch | work/1211-lvp2 | success | #1349（48784722542） | 1分15秒 |
+
+- #1353 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
 ## regenerate-saikyo.yml
 
