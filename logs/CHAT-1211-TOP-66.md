@@ -57,15 +57,76 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の空行を除いた最後の行は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 同じ Chat-Ref のコミットは0件。TOP は最初の指示ではないので `XXX` の重複は見ない
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有る（指示文は改行が詰まった形で届いたので、届いた形のまま「指示」欄に写した）
+- 0章ゲート: 規則を足す・変える指示ではない（ガイド4文書には「R_その他」が0件で、触らなかった）
+- 作業ブランチ: `work/1211-top-3` はリモート・ローカルとも無し → `git checkout -b work/1211-top-3 origin/cloudflare`（0e49601aee）
+- issue の状態（着手時）: #101 open〈状況: 対応中〉・#286 open〈状況: 保留〉・#287 open・#393 open・#231 open〈対象: index〉・#389 open〈状況: 待ち・対象: index〉・#587 open〈状況: 保留〉
+- ほかの系列の着手中: 7件とも、着手中のコメントは後の完了・解除のコメントで解除済み（#101 は CHAT-1209-TOP-61 の「判断待ちで止めました」、#286・#231 は TOP-02 の「着手中はここで解除する」、#287 は TOP-01 の解除。#393・#389・#587 は着手中のコメントが無い）
+
+### 手順2: 起票（先に行い、番号を #101 の閉じるコメントに書いた）
+
+- 同じ主題の検索（REST の `search/issues`、`repo:retroeater/mj is:issue`、クローズ済みを含む）: 「このサイトについて」「はじめての方へ」「初めての方へ」「アニメーション」「告知 動画」「更新情報」「未読」「既読」「新着」「R_更新情報」。同じ主題の issue は無かった。近いもの: #740（/about/ の公開。≡ のメニューの末尾に足す。帯の右上の入口とは別）、#741（note の新着記事の運用。更新情報の元のシートとは別）、#667（title/ の告知動画の撮影スクリプト。別の動画）
+- 起票した: #746・#747・#748（題とラベルは `## 報告` の表）。本文は指示文の材料と docs/decisions/top.md の 2026-12-08（CHAT-1209-TOP-52 の節）・2026-12-09（CHAT-1209-TOP-53 の節）の決定から書いた。#746 と #747 は互いの番号を、起票の後に本文の PATCH で入れた。スプレッドシートの ID は書いていない
+- ラベル: #746 は #740 に合わせて「状況: 待ち」（/about/ の公開を待つ）・「分野: UI/UX」・「対象: 全ページ」（共通ナビ）。#747 は「状況: 保留」・「分野: UI/UX」・「対象: index」。#748 は「分野: UI/UX」・「分野: データ」・「対象: index」
+- 「2026-12-10 にアニメーションの作り直しを保留にした」の記録はリポジトリに無かった（docs/decisions で見つからない）。指示文の決定のとおりに書いた
+
+### 手順1: 閉じる・ラベル・コメント
+
+- #101・#286・#287・#393 に理由のコメントを書き、「状況:」ラベル（#101 の「状況: 対応中」・#286 の「状況: 保留」）を外して閉じた（`state_reason=completed`）。#101 のコメントには #746・#747・#748 の番号と、次はトップの「記事」の面を作ることを書いた。#287 のコメントには「訪問時の更新表示」を #748 に引き継ぐことを書いた
+- #101 のコメントの面の並びは本番の index.html の見出し（お気に入りの予定・道場部ゲスト・誕生日・書籍・番組・今日は何の日？）で確かめた。トップの大会日程の面はやめていたので（#231 の 2026-11-04 のコメント）、入れていない
+- #231・#389 の「対象: index」を外した（#389 の「状況: 待ち」はそのまま）
+- #587 に、保留のままであることと、出どころの候補（「R_昇降級予測」、#376）をコメントした（チャット側の見込みで確かめていないと書いた）
+- #394・#395 は変えていない
+
+### 手順3: 文書の名前の直し
+
+- 「R_その他」の数（`git grep -c`）: CLAUDE.md・docs/handover.md・docs/instruction-template.md・docs/logs/_template.md・docs/new-page-checklist.md は0件。docs/notes/ は5ファイル10か所（books-covers.md 1・live-channel-write.md 2・pro-pages.md 5・static-generation.md 1・top-page.md 1）を「R_辞書・書籍・CD・記事・所属」に直した（d9d71e55a6）。live-channel-write.md の「R_その他（ブック「R_辞書・書籍・CD・記事・所属」）」は重なるので「ブック「R_辞書・書籍・CD・記事・所属」」にした。文の意味が変わる箇所は無かった
+- 直していないもの（範囲の外）: scripts/ に14か所（check_sheets_reader.py 1〈`("R_その他", "scripts/lib/other_book.py", …)` の表示名。コメントではなく値〉・feed_note_articles.py 3〈docstring 1、#741 へ書くコメントと issue の本文の文面の文字列 2〉・fetch_rakuten_books.py 1・generate_pro_pages.py 4・lib/other_book.py 1・lib/sheets_write.py 1・tests/test_feed_note_articles.py 1・tests/test_other_book.py 2）、ワークフローに1か所（.github/workflows/update-sns-book.yml:132 のコメント）。feed_note_articles.py の文字列の2つで、#741 に書く文面に「R_その他」が出る
+- 日付つきの記録（docs/decisions/pros.md 11・docs/logs/ の19ファイル）は直していない
+- 気づいた食い違い: 指示文は「2026-12-11 に改名した」とするが、CHAT-1209-PRP-156 の記録では 2026-12-09 の `files.get` でブックの名前は既に「R_辞書・書籍・CD・記事・所属」で、docs は旧名の「R_その他」で呼んでいた（docs/notes/live-channel-write.md も 2026-12-09 から両方を併記していた）。直す中身は同じなので止めなかった
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-top-3
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-TOP-66.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-top-3
+- 確認用URL: なし（docs のみ）
+- マージ: 済（マージの後に SHA を書く）
+- issue:
+
+| issue | 題 | したこと |
+|---|---|---|
+| #101 | トップページをテンプレートから脱却して作り直す | 理由のコメント（#746・#747・#748 に分けた）、「状況: 対応中」を外して閉じた |
+| #286 | トップページに「今日が誕生日の選手」を出す | 理由のコメント、「状況: 保留」を外して閉じた |
+| #287 | お気に入り（ブラウザ内の選手のしおり）を作る | 理由のコメント（「訪問時の更新表示」は #748 に引き継ぐ）、閉じた |
+| #393 | 「本日誕生日の連盟員」を X に自動ポストする | 理由のコメント、閉じた |
+| #231 | 開催中・直近の大会日程を表示する | 「対象: index」を外した |
+| #389 | ポートフォリオ「校正」: 過去に校正した書籍の一覧を作る | 「対象: index」を外した |
+| #587 | 鳳凰戦: 進行中の期の成績を反映するか検討する（Ampai 参照など） | 保留のままのコメント（出どころの候補「R_昇降級予測」） |
+| #746 | 共通ナビの帯の右上に「このサイトについて」の入口（ⓘ）を置く | 起票（状況: 待ち・分野: UI/UX・対象: 全ページ） |
+| #747 | サイトを告知する60秒のアニメーションを作る（保留） | 起票（状況: 保留・分野: UI/UX・対象: index） |
+| #748 | 更新情報（R_更新情報）と新着の未読・既読を管理する | 起票（分野: UI/UX・分野: データ・対象: index） |
+
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ef69ee4）: https://github.com/retroeater/mj-logs/tree/main/guide/1ef69ee4
+ガイド文書（この版を写した時点の最新、mj e1cdd020）: https://github.com/retroeater/mj-logs/tree/main/guide/e1cdd020
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md

@@ -391,7 +391,7 @@ ryoei.pro の WAF のカスタムルール（Security rules）。GET・HEAD 以�
   2020-08〜2021-06 の `4d8f987`〜`1ffeab4`、`birthplaces.js` / `jpml_birthplaces.js`
 - **このキーは `gh-pages` 経由でブラウザに配信される JS に載っていた。**
   GitHub の可視性と無関係に誰でも読めた状態で、**private 化では取り消せない**
-- 現在の `cloudflare` / `gh-pages` の先頭には無い（機能ごと削除済み）。
+- 現在の `cloudflare` の先頭には無い（機能ごと削除済み。`gh-pages` ブランチは 2026-12-10 に削除した）。
   履歴の書き換えは行わない
 - `.youtube_api_key` は `.gitignore` にあり、コミットされたことは一度もない
 - ほかに見つかったのは Cloudflare Web Analytics のトークンのみ（HTML に載せる前提の公開値）
