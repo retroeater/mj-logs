@@ -143,16 +143,48 @@ Chat-Ref: CHAT-1211-WKP-53
   - 実行サマリ（REST で読めないので、同じものを出すジョブのログで比べた）: `## dry_run: 再生成で変わったファイル（0 件）` とコードブロックで、前の実行と同じ形
   - この題は `regen_kind` で `page`（all でない）
 - check-assets: d72789b3c9（48740918844）success、b5321c2c4f（48740990751）success
+- 題に依る箇所の補い: scripts/actions_dashboard.py の `parse_workflow` は新しい regenerate-page.yml を今までどおり読む（name・triggers・jobs が同じ）
+
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（origin/cloudflare...ca2f7779bf、docs/logs を除く）: 要修正1件・提案4件
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: github-actions.md の足した項の「（下の run-daily の6節の項）」の向きが逆（6節の項は上にある） | 直した（c834587315） |
+| 提案1: `list_runs` の一覧に `head_branch` が無いときに内訳を作らない分岐は、本番では通らない検査用の分岐。FakeApi の既定に値を入れて既存の検査の期待値を直すほうがよい | 意図どおり（既存の検査の `{'minutes', 'runs'}` との完全一致の比べを変えずに残し、旧い形の値が変わらないことをそのまま確かめ続けるため。分岐は1行で、応答の形が変わったときに締める日を落とさない守りにもなる） |
+| 提案2: 空の target_page はワークフローでは all なのに unknown と数える。題の末尾の空白が落ちると合わない | 直した（e0c9157f0b。題が合ってページが空なら all、接頭辞の末尾の空白を `\s*` で読む。検査を足し、外すと落ちることを確かめた） |
+| 提案3: workflow_call の経路を実行で確かめていない。push（cloudflare）で既定の題になることはマージの後に確かめるとよい | 意図どおり（手動実行は指示文の「1回だけ」に従った。呼ばれた側の run-name は評価されない〈GitHub の仕様〉。マージの後の cloudflare の実行の題で確かめ、下に書く） |
+| 提案4: 6節の「作業ブランチ」は cloudflare 以外のすべてのブランチ | 意図どおり（指示文の「cloudflare 以外のブランチごとの分」に合わせた。github-actions.md の6節の項に「cloudflare 以外のブランチで分の多い上位3本」と書いてある） |
+
+2回目（ca2f7779bf..c834587315 の scripts・docs/notes）: 要修正なし。提案1件
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 接頭辞の後に空白なしで文字が続く題（`ページの再生成（手動）:all`）を押さえる検査が無い | 見送り（2回目の後にコードを直すとマージできないため。#564 のコメントに移す） |
+
+- 直しの後: `python3 -m unittest discover -s scripts/tests` Ran 3097 tests、OK（skipped=1）
+
+### マージ
+
+- origin/cloudflare（b78b37f543）を merge で取り込んだ。衝突は docs/decisions/automation.md の末尾に足した節どうし（CBL-08 と WKP-53）だけで、cloudflare の CBL-08 の節を先に、WKP-53 の節を後に並べて解いた（docs/notes/branch-operations.md の追記の衝突）。取り込みのコミット 529f198a68
+- 取り込みの後: `python3 -m unittest discover -s scripts/tests` Ran 3097 tests、OK（skipped=1）。node 111件 pass。check-assets（529f198a68）success
+- マージの条件:
+  - (1) テストがすべて通り、新しい検査がある: 満たす（上の件数。BreakdownTest・BranchLinesTest）
+  - (2) 6節のほかの行・ほかの節・status.md・運行表は変えていない: 満たす（`usage_lines` の前の2行は文面を変えず、既存の UsageSectionTest がそのまま比べる。actions_status.py・運行表の生成は変えていない）
+  - (3) 差分の範囲: `git diff --name-only origin/cloudflare HEAD` は regenerate-page.yml・docs/decisions/automation.md・docs/instruction-template.md・docs/logs/CHAT-1211-WKP-53.md・docs/notes/github-actions.md・scripts/actions_usage.py・scripts/morning_report.py・scripts/tests/test_actions_usage.py の8件。regenerate-page.yml は run-name（とその説明の2行のコメント）と target_page の description だけ
+  - (4) レビューの直していない要修正: なし
+- instruction-template.md: 11,455 バイト（警告域 12,288 の下）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0d8ec977）: https://github.com/retroeater/mj-logs/tree/main/guide/0d8ec977
+ガイド文書（この版を写した時点の最新、mj b668db4d）: https://github.com/retroeater/mj-logs/tree/main/guide/b668db4d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0d8ec977/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b668db4d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b668db4d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b668db4d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b668db4d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b668db4d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b668db4d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
