@@ -57,6 +57,30 @@ CHAT-1211-FCS-11 の判断待ちへの平野さんの回答を入れる。表の
 
 ## 経過
 
+### 着手前の確認
+
+- 0章ゲート: 「指示」欄の末尾が指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
+- 同じ Chat-Ref のコミット: なし。`FCS` は続きの指示（FCS-01〜11 と同じ系列）
+- #376: open。最後のコメントは自分（FCS-11 の 7614597367）で、他のセッションの着手中のコメントは無い
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- work/1210-fcs: ローカルとリモートが一致（ab41b93163）
+- 手順1: CHAT-1211-FCS-11 の `## 報告` の状態を「判断待ち / 続き: CHAT-1211-FCS-12」にした。#376 に着手中のコメント（7618728140）
+
+### 手順2（見出しの字）
+
+- 原因: 前提の見立てどおり。見出しの `<th scope="col" class="mj-fc-prob">昇級</th>`・`降級`（テンプレートの thead）が値と同じクラスを持ち、値を 16px にする `.mj-houou-forecast .mj-fc-table .mj-fc-prob { font-size: 1rem; }`（FCS-11 で足した）が見出しにも効いていた。ほかの見出しは `.mj-houou-forecast table` の `font-size: var(--mj-race-s)`（13px）を受け継ぐ
+- 直し: `font-size: 1rem` を `.mj-houou-forecast .mj-fc-table td.mj-fc-prob` だけに移した（padding は列の位置をそろえるため見出しと値の両方に残す）。`style.css`（6f09bd03c2）と `style.min.css`（別のコミット）
+- ローカル（Chromium、getComputedStyle の font-size）で直す前に再現: 見出しは 順位 13・名前 13・累計 13・昇級 16・降級 16px。直した後は 5つとも 13px
+- `regenerate-page.yml` の手動実行: 起動前の実行中・待ちの run は、2026-12-07 から待ちのままの「候補の調べもの」（47899610594、前から残っているもの）だけ。`houou_pages` はスプレッドシートを読むだけ（書くのは `import-houou-ampai.yml` の apply だけ）。run 48772044820 成功（regenerate・houou_seat_issue 成功、ほかは skipped）。ログ「進行中の期の昇降級予測: 557行 / 43-2 17表」「昇降級予測の確率: 462表のうち 0表を計算(σ 39.5、100万回)」。生成物の差が無く、生成のコミットは無い（CSS だけの直しのため）
+- 確率・ボーダーの値: `git diff --stat 16c79b2fe0 HEAD -- houou/forecast/` が空（FCS-11 の版から変わっていない）
+- レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。任意: (1) 上の段のコメント「確率も累計と同じ大きさ」が padding だけの規則の上に残る（下の段のコメントで補えているので直さない）、(2) 見出しが 13px になって確率の列の幅の下限が 44px → 38px に下がり、値が短い列では名前の列が数 px 広がる（名前が1行に収まる向きなので直さない）。見出しが 13px になる経路（`.mj-houou-forecast table` から継承、`--mj-race-s` は 0.8125rem）、推移の表（`.mj-fc-trend`）に効かないこと、ほかのページに効かないこと、`style.min.css` が `style.css` から作った結果と一致することを確かめた
+
+#### 公開対象の検査（check）の失敗
+
+- HEAD（1e4a824ca2）の push で「公開対象の検査」の check が失敗。Worker のテスト（`workers/ask/test/tie.test.mjs`）の2件「9人の同率1位…」「問われた順位(rank)の同率は4大会で tie になる…」が落ちた
+- work/1210-fcs は FCS-10 のころ（e83e1e5270、07:34）からこの検査が毎回失敗していた（FCS-10・11 では見落としていた）。ほかのブランチは成功しているが、Worker のテストは `workers/` を変えたブランチでしか走らず、work/1210-fcs は全ページの再生成で `workers/ask/data-profile.json` が変わっているので走る
+- 共通の祖先（cloudflare 9d397e9c10）でもローカルで同じ2件が落ちる（pass 369 / fail 2）。今の `origin/cloudflare` では落ちない（pass 374 / fail 0）。cloudflare 側の直し（fcccd087b3・eb2fe04b00・c9f380f91c、`workers/ask/src/ask.mjs` とテスト、CHAT-1211-WRE-03）がまだ取り込まれていないための失敗で、この指示の変更とは関係しない。取り込んだ後に検査が通ることを確かめてからマージする
+
 <!-- guide-links -->
 ---
 
@@ -68,4 +92,4 @@ CHAT-1211-FCS-11 の判断待ちへの平野さんの回答を入れる。表の
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/174a9836/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/174a9836.md
