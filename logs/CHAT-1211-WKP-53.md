@@ -175,6 +175,35 @@ Chat-Ref: CHAT-1211-WKP-53
   - (3) 差分の範囲: `git diff --name-only origin/cloudflare HEAD` は regenerate-page.yml・docs/decisions/automation.md・docs/instruction-template.md・docs/logs/CHAT-1211-WKP-53.md・docs/notes/github-actions.md・scripts/actions_usage.py・scripts/morning_report.py・scripts/tests/test_actions_usage.py の8件。regenerate-page.yml は run-name（とその説明の2行のコメント）と target_page の description だけ
   - (4) レビューの直していない要修正: なし
 - instruction-template.md: 11,455 バイト（警告域 12,288 の下）
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1211-wkp-all:cloudflare`: b78b37f543..b668db4d87
+
+### マージの後
+
+- check-runs（b668db4d87）: Workers Builds: mj success、notify skipped。check-runs の成功は本番への反映の確認ではない（docs/notes/cloudflare.md）
+- regenerate-page.yml の push の実行: 起きていない（変えたファイルが push の paths に当たらない）。cloudflare の push の題が既定の題のままであることは、この時点では確かめられない（下の未確認の項目）
+- mj-logs の写し: mj-logs の Actions の API はこのセッションの範囲外（403）なので、公開の mj-logs の履歴（git の clone）で確かめた。マージの後の写しのコミット `1dc8259 sync: mj b668db4d`（08:13:53 UTC）ができた（写しの実行が push まで進んだ）
+- actions/morning.md（1dc8259）: 前の写し（017028a）との差は「書き出した時刻」の1行と6節の `- 前日の作業ブランチ: 内訳なし`（12/10 はこの変更の前に締めた日）の1行だけ。1〜11節の見出しは同じ。actions/status.md の差は書き出した時刻と実行の行の入れ替わりだけ。usage.json は締めた日 40日（〜12-10）・pending null のまま（12/11 はまだ締めない）
+- 6節の今の行（例）:
+  - `- 前日（12/10）: 171分`
+  - `- 12月の累計（12/1〜12/10）: 4,639分（含まれる 3,000分の 154%。75% を超えた）`
+  - `- 前日の作業ブランチ: 内訳なし`
+- morning.md の1節に、壊れた YAML の push でできた実行が1件載っている（`2026-12-11 16:59 regenerate-page.yml failure（push・work/1211-wkp-all）`、48740916808。ジョブ0件・0分）。見た範囲から外れれば載らなくなる
+- #564 にコメント（完了・2回目のレビューの提案を移した）: https://github.com/retroeater/mj/issues/564#issuecomment-7614319624
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-wkp-all
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-53.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-all
+- 確認用URL: なし（ページは変えていない。Workers Builds の成否は経過のとおり）
+- マージ: 済（b78b37f543..b668db4d87）
+- issue: #564（コメント: 完了・レビューの提案1件を移した）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 6節の内訳の行（上位3ブランチ・all の回数）が実際に出るのは 12/11 を締めた後の 2026-12-12 の朝（チャット側が確かめる予定のとおり）
+  - cloudflare への push で regenerate-page.yml が動いたときの題が既定の題（コミットの件名）のままであること、run-daily などから呼ばれたとき（workflow_call）の題が呼んだ側の題のままであること。12/12 以降に mj の Actions の実行の一覧で regenerate-page.yml の push の実行と run-daily の題を見れば済む（mj-logs の actions/status.md は題を書かないので使えない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
