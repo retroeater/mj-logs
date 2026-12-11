@@ -126,6 +126,41 @@ CHAT-1211-WKP-54 の洗い出しの一覧のうち、push での起動に依る�
 | 提案: hook の定数のコメント「サイズを見る3文書」（`CHECK_DOCS` は2件）と「もとの on.push.paths と同じ」が古い | 見送り（#564 にコメント） |
 | 提案: branch-operations.md「マージするとき」に、手動実行の前に作業ブランチへ push しておくことを書く（手動実行は GitHub 上の先頭で走る） | 見送り（#564 にコメント） |
 
+### マージ
+
+- 決定（この指示の決定とチャット側の判断、作業中の回答なし）を docs/decisions/automation.md に足した（マージより前のコミット）
+- `git fetch origin cloudflare` の後、`git merge origin/cloudflare`（3d701e32a8、衝突なし）。取り込んだ後のテスト: `python3 -m unittest discover -s scripts/tests` → OK (skipped=1)、node → pass 133・fail 0
+- 差分の範囲（`git diff --no-renames --name-only origin/cloudflare...HEAD`）: .claude/hooks/mj-git-guard.py・.github/workflows/check-assets.yml・CLAUDE.md・docs/decisions/automation.md・docs/logs/CHAT-1211-WKP-54.md・docs/logs/CHAT-1212-WKP-60.md・docs/notes/{branch-operations,cloudflare,github-actions,security,skills}.md・scripts/tests/test_check_assets_scope.py・scripts/tests/test_git_guard.py。マージの条件 (4) の範囲のとおり
+- マージの条件: (1) テストは取り込みの後も通る／(2) `--dry-run` は手動実行の前に止まり、success の後に通った（上の「確かめ」）／(3) hook のプロセスから API を引けた（CHAT-1211-WKP-54 と、この指示の `--dry-run` の理由が「実行が無い」）／(4) 上のとおり／(5) 要修正なし
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真 → `git push origin work/1211-wkp-gate:cloudflare` → `6aea7994c2..3d701e32a8  work/1211-wkp-gate -> cloudflare`。hook は通した（手動実行の success の 1467061189 が祖先で、その後の作業ブランチ自身の変更はログと決定だけのため (b)）
+- マージの後の確かめ:
+  - 3d701e32a8 の Actions の実行（`actions/runs?head_sha=`）は「本番ビルド失敗の検知」（check_run、skipped）だけ。check-assets は起動していない
+  - check-run「Workers Builds: mj」は completed・success（check-run の成功で、本番の見え方はセッションからは確かめていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-wkp-gate
+- ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-gate/docs/logs/CHAT-1212-WKP-60.md
+- 比較URL: https://github.com/retroeater/mj/compare/6aea7994c2...3d701e32a8
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（6aea7994c2..3d701e32a8。CHAT-1211-WKP-54 の hook と検査を含む）
+- issue: #564（完了のコメントに、レビューの提案6件を移した）
+- 判断が必要なこと:
+  - 使われなくなった push 向けの段・スクリプト（マージした後の実物）と消す案（別の指示で消す決定のとおり、消していない）:
+    - check-assets.yml の段「chat-side-operations.md の純増を確認」の `BEFORE: ${{ github.event.before }}` と、before を比較元にする分岐（全部 0 の判定を含む）→ merge-base だけにする
+    - check-assets.yml の段「テストを回すかを決める」（`id: scope`、`--event "$EVENT"`）と、テストの3段（共通の部品のテスト・Python の依存をインストール・Python のテスト）の `if: steps.scope.outputs.tests == 'true'` → 段と `if` を消す
+    - scripts/check_assets_scope.py の push の判定（`decide` の push の分岐・`changed_paths`・`test_reads`・`SHOW_PATHS`・`main`）と scripts/tests/test_check_assets_scope.py の該当の検査 → 消す。ただし `TEST_DOCS`・`TEST_DOCS_SUFFIX` は置き換えた検査（test_git_guard.py `test_テストの読むdocsは検査を求める`）と test_check_assets_scope.py の「テストが読む docs は TEST_DOCS に入っている」検査が使うので、移し先を決めてから消す
+    - チェックアウトの段のコメント「比較元のコミット(before・merge-base)」の before の部分
+    - docs/notes/github-actions.md の check-assets の行の「check_assets_scope.py は使われない」（レビューの提案のとおり、段は毎回動く。段を消すときに直す）
+    - 範囲の外で直していない: .github/workflows/check-wayhome.yml 103行目のコメント「テストは作業ブランチへの push の check-assets.yml で回す」
+  - ほかのセッションでマージが止まったときの戻し方: hook が止めた理由の文のとおり、作業ブランチを push してから `gh workflow run check-assets.yml --ref <作業ブランチ>` を1回実行し、success を待って push し直す。浅いクローンで merge-base が取れずに止まるときは、`git fetch --unshallow origin` の後にやり直す（docs/notes/cloud-sessions.md「作業ブランチの用意」の最初の手順）。API を引けない・判定の誤りで止まり続けるときは、hook を戻す: docs/notes/branch-operations.md「マージを戻すとき」の手順で、このマージの範囲 6aea7994c2..3d701e32a8 のうち .claude/hooks/mj-git-guard.py と scripts/tests/test_git_guard.py を戻す（hook は作業ツリーのファイルを毎回読むので、戻した版を取り込んだ作業ブランチで効かなくなる）。ただし戻しの push にも hook がかかるので、戻しのコミットで手動実行が要る（検査が cloudflare 側の要因で落ちて戻しも止まるときは、平野さんに判断を伺う）。check-assets.yml の `on:` に push を戻すと、push のたびの起動に戻る
+  - レビューの提案6件（`## 経過`「自己レビュー」の表。#564 にコメントした）: self-review.md の古い記述、github-actions.md の「使われない」、merge-base が取れないときの理由の文、revert にも手動実行が要ることの記述、hook の定数のコメント、手動実行の前に push しておくことの記述
+- 未確認の項目:
+  - 本番の見え方（check-run「Workers Builds: mj」は success。ページは変えていない）
+  - ほかのセッションの作業ブランチが cloudflare を取り込んだ後、hook の判定で誤って止まる・通る例が無いか（このセッションの流れでは、止まる側・通る側とも意図どおりだった）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
