@@ -59,18 +59,41 @@ Claude の changelog の取得（CHAT-1211-CBL-07 でマージ）が、マージ
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。`CBL` は同じチャットの続き。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致。0章ゲート・ガイド文に規則を足す指示には当たらない（issue と docs/logs のみ）
 - 作業ブランチ: work/1212-cbl をローカル・リモートとも無い状態から origin/cloudflare（3517839d11）で作成
+- ログ先行の push: eab82e0417
+- 手順1 #749: open、ラベル「状況: 待ち」「分野: 自動化」。コメントは4件で、着手中のコメントはどれもこのセッション（CHAT-1211-CBL-07・08）のもの。ほかのセッションの着手中なし。本文は RSS の前提のまま（CBL-07 のコメントで取り方の変更が分かる）
+- 手順1 見送った提案: CBL-07 のマージのコメント 7609432767 の「自己レビューで見送った提案」。箇条は4つで、4つめに2点（IncompleteRead をテストで `open()` から投げている・`import http.client` の並び）が入っているので、提案としては5件（前提の「5件」と一致。箇条の数は4）
+- 手順1 `#749` を指す箇所（どれも由来・経緯の参照で、残りの作業の受け皿として指すものは無し。付け替えは要らない）:
+  - docs/notes/cloud-sessions.md「朝の報告」の節（159行目）の11節の説明「…Claude の changelog（11節。同じジョブのログから、#749）」
+  - docs/notes/github-actions.md の表の `fetch-cyber-forecast.yml` の行（39行目）と、morning.md の11節の説明（94行目）
+  - docs/decisions/automation.md の見出し「2026-12-11（CHAT-1211-CBL-06／07／08、#749）」の3節と、CBL-08 の節のマージの承認の行
+  - docs/logs/CHAT-1211-CBL-06〜08（ログ）
+  - issue #564 のコメント 7609432950（`run-daily.yml` の冒頭のコメントを直すときは11節〈#749〉にも合わせる）。#564 の作業の注意で、#749 を受け皿にしてはいない
+  - 検索（`search/issues` の「749」「"#749"」）で当たったほかの issue（#636・#500・#421・#297）は本文・コメントに `#749` が無かった（数字の一致）
+- 手順1 docs/decisions/automation.md の CBL-08 の節に「#749 を閉じる条件（12-12 の定期実行で11節が出たことを確かめた後に閉じる）」の行は無い（12-17 の確かめは「チャット側の判断」の行にある）。閉じる条件は CHAT-1211-CBL-08 の指示文と #749 のコメント 7613859166 にある。指示のとおり止まらない
+- 手順1 同じ論点の open issue: 「changelog」「Claude 公式」「claudeai」で検索し、#749 のほかに無し（#743 は closed）
+- 手順1 11節の確かめ: mj-logs の `actions/morning.md`（書き出した時刻 2026-12-12 04:23 JST）を読み、前提のとおり（11節の1行目「ページの最新のエントリ: 2026-12-11（読めた総数 318件）」、2026-12-09〜12-11 の14件が古い順。7節に @cyber_forecast の3件、10節に Claude 公式の X が出ている）。`run-daily.yml` の最新の run は 48853494488（2026-12-11T19:00:26Z＝12-12 04:00 JST 開始、workflow_dispatch・cloudflare、success）で、ジョブ `xcyber / fetch` のステップ「Claude の changelog の取得」も success。12-12 の朝より後の実行はまだ無い
+- 手順1 未マージの work/ との重なり: docs/logs/CHAT-1212-CBL-09.md を変える未マージのブランチは work/1212-cbl（このブランチ）だけ
+- #749 に着手中のコメント 7637154132
+- 手順2 新しい issue #757「Claude 公式の取得（ブログ・X・changelog）の残り: 漏れの確かめと見送った提案」を起票。ラベル「状況: 待ち」「分野: 自動化」（#749 と同じ。ラベルは存在した）。中身: 由来 #749・#743、2026-12-17 の漏れの確かめ（チャット側）、見送った提案5件（元のコメントへのリンク付き）
+- 手順2 #749 に閉じるコメント 7637163730（run 48853494488・2026-12-12 04:00 JST、11節の1行目、移した先 #757）。CLAUDE.md「issueの着手ルール」のとおり「状況: 待ち」を外し、閉じた（state_reason: completed）
+- 手順3 `origin/cloudflare` の取り込み: Already up to date。差分は docs/logs/CHAT-1212-CBL-09.md だけ
+- マージ: 直前に fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1212-cbl:cloudflare` で 3517839d11..78d91dafde。このログは docs/logs のみの追いの push で入れる
+- docs/decisions: この指示に新しい決定と作業中の回答は無く、差分の範囲（docs/logs/ のみ）でもあるので足していない
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1212-cbl
-- ログ: https://github.com/retroeater/mj/blob/work/1212-cbl/docs/logs/CHAT-1212-CBL-09.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1212-CBL-09.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-cbl
-- 確認用URL: なし
-- マージ: 未
-- issue: #749
+- 確認用URL: なし（docs のみ）
+- マージ: 済（3517839d11..78d91dafde）
+- issue: #749（閉じるコメント 7637163730、「状況: 待ち」を外して閉じた）・#757（起票）
+- 新しい issue: #757「Claude 公式の取得（ブログ・X・changelog）の残り: 漏れの確かめと見送った提案」、ラベル「状況: 待ち」「分野: 自動化」
+- 移した提案（元のコメント https://github.com/retroeater/mj/issues/749#issuecomment-7609432767 ）: (1) fetch-cyber-forecast.yml の `name:` が changelog を含まない (2) 11節の「取得できず」の理由文が共有の `result_error` で「投稿」と出る (3) テストの文字列の U+2028 を見える形（エスケープ）にし U+2029 も足す (4) IncompleteRead をテストでは `open()` で投げている (5) `import http.client` の並び。5件（元のコメントの箇条は4つで、4つめに2件）
+- 手順1 の洗い出し: #749 は open、ほかのセッションの着手中なし。同じ論点の open issue なし。11節・7節・10節は前提のとおり。`#749` を受け皿として指す箇所は無し（由来の参照: cloud-sessions.md「朝の報告」の節、github-actions.md の表と11節の説明、docs/decisions/automation.md の CBL-06〜08 の節、#564 のコメント 7609432950。一覧は `## 経過`）。automation.md の CBL-08 の節に閉じる条件の行は無い（指示のとおり止まらない）
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: なし（2026-12-17 の漏れの確かめはチャット側。#757 に書いた）
 - エラー: なし
 
 <!-- guide-links -->
