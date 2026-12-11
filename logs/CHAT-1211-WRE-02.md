@@ -44,15 +44,37 @@ CHAT-1211-WRE-01 の「判断が必要なこと」2点に平野さんが答え�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット無し（WRE は CHAT-1211-WRE-01 の続き）。実装を含まない指示（0章ゲートの対象外）。「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。続きの指示は2本目（WRE-01 → WRE-02）
+- 作業ブランチ: 指示文は「未マージの work/1211-wre」とするが、WRE-01 の最後にログと決定を cloudflare へ入れたので origin/work/1211-wre（89b6d9c299）はマージ済みだった（前提との違い。止まる条件ではない）。docs/notes/cloud-sessions.md「作業ブランチの用意」の「マージ済み・ローカルにあり origin/cloudflare の祖先」に当たるので、`git checkout work/1211-wre` のうえ `git merge --ff-only origin/cloudflare`（62fc4219a8）で進めた。衝突は無し
+- 手順1: #745 は Open、題「WRC-R リーグの第8期の最終成績を反映する」、本文は wrcr/ と workers/ask/data-wrcr.json に第8期を反映する内容（CHAT-1211-MOK-01 で起票）。コメント0件で、他セッションの着手中コメントは無い。ラベル無し
+- 前提「決勝の反映は「タイトル」シートの更新で自動に進む」の確かめ: `workers/ask/data-wrcr.json` の asof の final は `scripts/generate_ask_data.py` の `finals_data()` が title/search.json（「タイトル」シートから title_pages が作る）の「WRC-Rリーグ」の期ページから作り、wrcr/ の最高到達・現タイトルホルダーも「タイトル」タブを読む（docs/notes/wrcr-top.md、`WRCR.final_titles`）。どちらも大会共通の流れで、WRC-R だけの手作業・コードの変更は要らない。止まる条件に当たらない
+- 手順2: #745 に反映の結果と決定2点をコメントし（https://github.com/retroeater/mj/issues/745#issuecomment-7613045821 ）、REST の PATCH で閉じた（state=closed。「状況:」ラベルは元から無い）
+- 手順3: 決定2点を docs/decisions/houou.md（WRC-R の決定を置いている分野。CHAT-1211-WRE-01・MOK-01 と同じ）に足した。CHAT-1211-WRE-01 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1211-WRE-02」に、「判断が必要なこと」を「なし（回答: 書籍・記事は意図した更新、#745 は今閉じる。CHAT-1211-WRE-02）」に直した（`## 指示` 欄は変えていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-wre
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WRE-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wre
+- 確認用URL: なし
+- マージ: ログと決定のみ
+- issue: #745（コメントして閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 62fc4219）: https://github.com/retroeater/mj-logs/tree/main/guide/62fc4219
+ガイド文書（この版を写した時点の最新、mj 1276789d）: https://github.com/retroeater/mj-logs/tree/main/guide/1276789d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
