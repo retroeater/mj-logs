@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 17:25 JST（見た範囲: 2026-12-10 15:25 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-11 17:28 JST（見た範囲: 2026-12-10 15:28 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,8 +23,8 @@
 - 2026-12-11 16:59 regenerate-page.yml failure（push・work/1211-wkp-all） https://github.com/retroeater/mj/actions/runs/48740916808
 - 2026-12-11 17:16 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48743341259
 - 2026-12-11 17:18 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48743655978
-- 2026-12-11 17:23 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/48744426081
-- 2026-12-11 17:24 check-build-failure.yml queued（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/48744580307
+- 2026-12-11 17:27 check-assets.yml in_progress（push・work/1210-fcs） https://github.com/retroeater/mj/actions/runs/48744962752
+- 2026-12-11 17:27 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/48744994705
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -43,6 +43,8 @@
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
 - CHAT-1211-FCS-11.md（着手 2026-12-11） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-FCS-11.md
 - CHAT-1211-PRP-165.md（着手 2026-12-11） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-PRP-165.md
+- CHAT-1211-SRV-34.md（着手 2026-12-11） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-SRV-34.md
+- CHAT-1211-WRE-04.md（着手 2026-12-11） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-WRE-04.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 

@@ -22,7 +22,8 @@ OGP 画像・og:title を作る／変えるときに読む。#339（「帰り道
 | 動画の一覧ページ（Mつく・女流勉強会の一覧など） | 最新話のサムネイル。許可を得て合成画像を作れるもの（帰り道の一覧、#340）は合成画像 | website |
 | 最強戦の卓（ABEMA） | ABEMA の回があればその回のサムネイル（ヒーローと同じ）、無ければ作品「麻雀最強戦」の画像 | website（ABEMA は埋め込みの URL を出していない） |
 | 最強戦の年度・対局 | 作品「麻雀最強戦」の画像 | website |
-| pro/ の全ページ・title/ の全ページ・houou/ の全ページと旧 `houou_*.html`・ouka/ の全ページ・jwrc/ の全ページ・wrcr/ の全ページ・saikyo/ のトップと vs/・years/・players/・ranking/ の各ページ | それぞれ「連盟プロ」「タイトル戦」「鳳凰戦」「女流桜花」「WRCリーグ」「WRC-Rリーグ」「麻雀最強戦」の1枚（`img/ogp/<pro・title・houou・ouka・jwrc・wrcr・saikyo>/index-white.png`）。共通画像と同じ白地・黒字で、区分名を大きく（幅に合わせ、上限 200px）、その下に「ryoei.pro」（48px）。`build_ogp_image.py --text <区分名> --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03` | website |
+| pro/ の個別ページ（`pro/<slug>/`） | 選手別の画像（白地に3行: 名前〈#212529、最大 170px、幅 1040px に入るまで 2px ずつ縮める〉／所属・期〈#495057、56px〉／ryoei.pro〈#868e96、44px〉。3行を上から 500px の範囲の縦の中央に置く〈下の約130px は X のカードの帯〉。`img/ogp/pro/<slug>-<意匠の版と行のハッシュ8桁>.png`、2026-12-11 の決定。2行目が幅に入らない選手は「連盟プロ」の画像のまま）。生成と名前の決め方は `docs/notes/pro-pages.md` の OGP の行 | website |
+| pro/ のトップと比較ページ・title/ の全ページ・houou/ の全ページと旧 `houou_*.html`・ouka/ の全ページ・jwrc/ の全ページ・wrcr/ の全ページ・saikyo/ のトップと vs/・years/・players/・ranking/ の各ページ | それぞれ「連盟プロ」「タイトル戦」「鳳凰戦」「女流桜花」「WRCリーグ」「WRC-Rリーグ」「麻雀最強戦」の1枚（`img/ogp/<pro・title・houou・ouka・jwrc・wrcr・saikyo>/index-white.png`）。共通画像と同じ白地・黒字で、区分名を大きく（幅に合わせ、上限 200px）、その下に「ryoei.pro」（48px）。`build_ogp_image.py --text <区分名> --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03` | website |
 | `log/`（メニュー「リソース」の下の「ログ」） | 「ログ」の1枚（`img/ogp/log/index-white.png`。上の区分の画像と同じ作り方: `build_ogp_image.py --text ログ --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03`）。下位メニューの下のページだが、2026-11-04 に平野さんが区分の画像にそろえると決めた（#640） | website |
 | live/ のトップ・大会・期（メニュー「番組」の下の「放送対局」） | 「放送対局」の1枚（`img/ogp/live/index-white.png`。上の区分の画像と同じ作り方: `build_ogp_image.py --text 放送対局 --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03`）。下位メニューの下のページだが、2026-11-04 に平野さんが log/ と同じ例外にすると決めた（#362。範囲で最新の動画のサムネイルにした B9 を置き換えた）。live/ の卓・対局は上の「動画1本のページ」 | website |
 | ほかのページ（下位メニューしか無いグループ〈番組・リソース・良栄〉の下のページなど） | 共通の `img/ogp/site/index-white.png`。ページの種類ごとの画像は作らない | website |
@@ -31,7 +32,7 @@ OGP 画像・og:title を作る／変えるときに読む。#339（「帰り道
 
 - 全ページに og:locale `ja_JP`（#267）。生成のページは `lib/page.py` の `HEAD_TEMPLATE` ほか各生成のテンプレート、手書きのページは head に直接書く
 - 規則は「埋め込みできる動画のページ（YouTube）は video.other ＋ og:video、それ以外は website」
-- 許した og:image の形（文字ベースの画像の一覧・サムネイル・合成画像）は `scripts/tests/test_og_image.py` が全ページで確かめる。区分の画像を足すときは平野さんの決定を取り、テストの許可の一覧も直す
+- 許した og:image の形（文字ベースの画像の一覧・サムネイル・合成画像・連盟プロの個別ページの選手別の画像〈その選手のページだけ〉）は `scripts/tests/test_og_image.py` が全ページで確かめる。区分の画像を足すときは平野さんの決定を取り、テストの許可の一覧も直す
 - 区分ごとの画像などの選択肢を出す前に、その区分がメニューでそれ自体がページか（`navbar.js`）を確かめる（下位メニューしか無いグループには画像を作らないため）
 - 見本はチャット側でも同じ `build_ogp_image.py` で作れる（字体は `OGP_FONT` で差し替える。チャットのサンドボックスでは `/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc`）。字体のファイルが Code と違い文字によっては差が出るので、見本の用途に限る
 - 残りの作業の行き先（#581 を 2026-10-18 に閉じた）: live/ のトップ・大会・期の og:image は #362（最新話のサムネイルにした B9 を、2026-11-04 に文字の画像「放送対局」に置き換えた）、ouka/ の「女流桜花」の OGP 画像（2026-10-17 の決定）は #591、女流勉強会の og:title・og:image の確かめは #576 のチェックリスト
@@ -45,6 +46,7 @@ OGP 画像・og:title を作る／変えるときに読む。#339（「帰り道
   名前は `scripts/lib/wayhome.py` の `list_og_image_name()` だけで決め、生成（`build_wayhome_ogp.py`）とページ（`generate_video_wayhome.py`）の両方が使う。
   古い `index*.jpg` は削除して1枚だけ置き、同じ名前で中身が変わる場合は上書きせずエラーで止める。
   自動生成（#340）でもこの関数で名前を決め、生成した画像とページを同じコミットに入れる
+- 連盟プロの個別ページの選手別の画像（2026-12-11）: `img/ogp/pro/<slug>-<意匠の版と行の sha256 の先頭8桁>.png`。名前は `generate_pro_pages.ogp_file()` だけで決め、画像とページを同じコミットに入れる（`regenerate.py` の pro_pages の出力に `img/ogp/pro/` を含める）
 - 上書きする設計を決める前にキャッシュ設定を確認すること、404 にも1年のキャッシュが付くため画像とページを同じコミットに入れることは、
   画像の差し替え全般に関わるため `docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」に書いた
 - 意匠を作り直した実例（#581、2026-10-16）: 区分の画像を黒地から白地にしたとき、接尾辞を `-black` から `-white` に変えて新しい名前で作り、旧ファイルを削除して、画像とページを同じコミットに入れた。
