@@ -85,6 +85,257 @@
 - `RUN_LAST` の順: pro_pages → …（ryoei_pages など）… → ask_data_wrcr。wrcr_pages は RUN_LAST に無いので先に作られ、pro_pages は wrcr/ の生成物を読める
 - 再生成の対象: `wrcr_pages pro_pages ask_data_wrcr`（指示文のページ名と同じ）
 
+### 手順3: cloudflare での dry_run
+
+- 手動実行の前に、シートを読む実行が無いことを見た（動いていたのは「候補の調べもの」47899610594 だけ。前例のログと同じ幽霊の run）
+- `regenerate-page.yml` を ref cloudflare（d900c1ac9b の時点の origin/cloudflare は 479923ed1f）・`target_page: wrcr_pages pro_pages ask_data_wrcr`・`dry_run: true` で起動（run 48713563066、success）
+- 変わったファイル 237件: wrcr/ 140・pro/ 95・`workers/ask/data-wrcr.json`・`workers/ask/data-profile.json`。止まる条件の範囲の外のファイルは 0件。止まる・飛ばしたページ無し。警告は既知の「別名」3件・「記事」シートの '-'・/live の手動補正（今回の対象と関係しない）
+- `git diff --numstat` の一覧（`<パス> +<追加> -<削除>`）:
+
+<details><summary>237件</summary>
+
+```
+pro/aki.nikaido.15/index.html +6 -0
+pro/akihiko.matsuoka.20/index.html +1 -1
+pro/akihiro.manabe.18/index.html +1 -1
+pro/asami.nakamura.42/index.html +1 -0
+pro/ayaka.sone.40/index.html +1 -1
+pro/chapman.42/index.html +1 -1
+pro/chika.aso.39/index.html +1 -1
+pro/compare.json +1 -1
+pro/daisuke.takahashi.37/index.html +1 -1
+pro/fumiya.okanuka.31/index.html +1 -1
+pro/fumiya.watanabe.37/index.html +1 -1
+pro/garthe.22/index.html +1 -1
+pro/gen.rin.38/index.html +1 -1
+pro/go.saito.28/index.html +1 -1
+pro/haruka.kinoshita.38/index.html +1 -1
+pro/hayato.okubo.40/index.html +1 -1
+pro/hibiki.kakuno.40/index.html +1 -1
+pro/hiro.shibata.17/index.html +1 -0
+pro/hiroaki.suzuki.42/index.html +1 -0
+pro/hiroe.sugawara.28/index.html +1 -1
+pro/hironori.ito.20/index.html +1 -1
+pro/hirotoshi.suetsugu.22/index.html +1 -1
+pro/ichika.natsume.38/index.html +1 -1
+pro/ichina.aoki.41/index.html +1 -1
+pro/itsuki.tsujimoto.36/index.html +1 -1
+pro/kakeru.fukura.40/index.html +1 -1
+pro/kana.nakata.21/index.html +1 -1
+pro/kaname.beppu.39/index.html +1 -1
+pro/kanon.hasegawa.39/index.html +1 -1
+pro/kayano.okawa.40/index.html +1 -1
+pro/kazunori.takizawa.16/index.html +1 -0
+pro/kazuya.matsumoto.38/index.html +1 -1
+pro/kei.takahashi.35/index.html +1 -1
+pro/keisuke.okada.38/index.html +1 -1
+pro/kenichi.abe.28/index.html +1 -1
+pro/kenjiro.fujishima.17/index.html +1 -1
+pro/kenneth.tokuda.29/index.html +1 -1
+pro/kenta.hayakawa.35/index.html +1 -1
+pro/koshiro.watanabe.35/index.html +1 -1
+pro/kosuke.akiya.40/index.html +1 -1
+pro/kota.tanaka.42/index.html +1 -0
+pro/kotaro.takizawa.37/index.html +1 -1
+pro/kyoichi.jitsumori.41/index.html +1 -1
+pro/manabu.yamada.29/index.html +1 -1
+pro/mari.takamiya.27/index.html +5 -0
+pro/masakazu.kobayashi.31/index.html +1 -1
+pro/masao.fukumitsu.25/index.html +1 -1
+pro/masao.kuroki.13/index.html +1 -1
+pro/masaya.miyata.37/index.html +1 -1
+pro/nagi.kashino.40/index.html +1 -1
+pro/naoki.setokuma.14/index.html +1 -0
+pro/naoki.wada.40/index.html +1 -1
+pro/porori.37/index.html +1 -1
+pro/rana.tachibana.41/index.html +1 -1
+pro/ren.yamada.41/index.html +1 -0
+pro/riri.kanai.40/index.html +1 -1
+pro/ryo.kuroda.35/index.html +1 -1
+pro/ryoei.hirano.30/index.html +1 -1
+pro/ryosuke.aida.35/index.html +1 -1
+pro/ryosuke.tamura.33/index.html +1 -1
+pro/ryota.matsui.39/index.html +1 -1
+pro/ryota.nishimura.40/index.html +1 -1
+pro/ryota.okazaki.34/index.html +1 -1
+pro/saemi.shinohara.40/index.html +1 -0
+pro/saki.kurosawa.21/index.html +5 -0
+pro/sakiku.tezuka.28/index.html +1 -1
+pro/shin.miyamura.34/index.html +1 -1
+pro/shion.komatsu.42/index.html +1 -0
+pro/sho.oguruma.25/index.html +1 -1
+pro/sho.shiratori.23/index.html +5 -0
+pro/shohei.shintani.24/index.html +1 -1
+pro/shohei.tatta.35/index.html +1 -1
+pro/shoma.yoshizawa.41/index.html +1 -1
+pro/shota.akutsu.34/index.html +1 -1
+pro/shota.atsuya.29/index.html +1 -0
+pro/taichi.saito.41/index.html +1 -1
+pro/takao.ishimori.32/index.html +1 -1
+pro/takayuki.sato.35/index.html +1 -1
+pro/teika.minami.40/index.html +1 -1
+pro/tenshin.kamimori.38/index.html +1 -1
+pro/teruya.saruwatari.38/index.html +1 -1
+pro/tetsuya.fujimoto.10/index.html +1 -1
+pro/tetsuya.fujimoto.21/index.html +1 -1
+pro/tojiro.uchiyama.42/index.html +1 -0
+pro/tomoya.takahashi.40/index.html +1 -1
+pro/toshiya.takami.39/index.html +1 -1
+pro/tsuyoshi.nakamura.19/index.html +1 -1
+pro/yoshihiro.kodama.37/index.html +1 -1
+pro/yu.kusuhara.30/index.html +1 -1
+pro/yu.watanabe.41/index.html +1 -1
+pro/yuiitsu.hayama.38/index.html +1 -1
+pro/yuki.ono.37/index.html +1 -1
+pro/yuma.shoji.40/index.html +1 -1
+pro/yurika.aoi.24/index.html +1 -1
+pro/yuta.horibe.41/index.html +1 -0
+workers/ask/data-profile.json +1 -1
+workers/ask/data-wrcr.json +1 -1
+wrcr/ask-players.json +1 -1
+wrcr/index.html +3 -3
+wrcr/players/index.html +5 -5
+wrcr/race/index.html +4 -4
+wrcr/ranking/pass-count/index.html +34 -55
+wrcr/ranking/pass-rate/index.html +53 -39
+wrcr/ranking/pass-streak/index.html +46 -38
+wrcr/ranking/round-high/index.html +51 -51
+wrcr/ranking/round-plus-rate/index.html +39 -30
+wrcr/ranking/round-plus-streak/index.html +43 -38
+wrcr/ranking/term-high/index.html +53 -53
+wrcr/ranking/total-per-term/index.html +38 -29
+wrcr/ranking/total/index.html +54 -54
+wrcr/results/かしのなぎ.json +1 -1
+wrcr/results/ガース.json +1 -1
+wrcr/results/ケネス徳田.json +1 -1
+wrcr/results/チャップマン.json +1 -1
+wrcr/results/ポロリ.json +1 -1
+wrcr/results/一井慎也.json +1 -1
+wrcr/results/中川竜平.json +1 -1
+wrcr/results/中平優佑.json +1 -1
+wrcr/results/中村毅.json +1 -1
+wrcr/results/仁科優太.json +1 -1
+wrcr/results/今里邦彦.json +1 -1
+wrcr/results/仲田加南.json +1 -1
+wrcr/results/伊東宏倫.json +1 -1
+wrcr/results/伊藤俊介.json +1 -1
+wrcr/results/佐藤孝行.json +1 -1
+wrcr/results/児玉佳宏.json +1 -1
+wrcr/results/別府要.json +1 -1
+wrcr/results/勝又健志.json +1 -1
+wrcr/results/南ていか.json +1 -1
+wrcr/results/古橋崇志.json +1 -1
+wrcr/results/叶璃々.json +1 -1
+wrcr/results/吉澤彰真.json +1 -1
+wrcr/results/和田直樹.json +1 -1
+wrcr/results/塚田悠介.json +1 -1
+wrcr/results/夏目一花.json +1 -1
+wrcr/results/大久保隼人.json +1 -1
+wrcr/results/大和.json +1 -1
+wrcr/results/大川佳弥乃.json +1 -1
+wrcr/results/大月れみ.json +1 -1
+wrcr/results/大野雄輝.json +1 -1
+wrcr/results/大鹿糠文也.json +1 -1
+wrcr/results/太田優介.json +1 -1
+wrcr/results/奥津勇輝.json +1 -1
+wrcr/results/実盛今日一.json +1 -1
+wrcr/results/客野直.json +1 -1
+wrcr/results/宮村信.json +1 -1
+wrcr/results/宮田雅也.json +1 -1
+wrcr/results/小川尚哉.json +1 -1
+wrcr/results/小林正和.json +1 -1
+wrcr/results/小田尚生.json +1 -1
+wrcr/results/小車祥.json +1 -1
+wrcr/results/小高佑貴.json +1 -1
+wrcr/results/山井弘.json +1 -1
+wrcr/results/山田学武.json +1 -1
+wrcr/results/山脇千文美.json +1 -1
+wrcr/results/岡崎涼太.json +1 -1
+wrcr/results/岡田啓佑.json +1 -1
+wrcr/results/川原舞子.json +1 -1
+wrcr/results/平野良栄.json +1 -1
+wrcr/results/庄司結真.json +1 -1
+wrcr/results/手塚紗掬.json +1 -1
+wrcr/results/新谷翔平.json +1 -1
+wrcr/results/早川健太.json +1 -1
+wrcr/results/曽根彩加.json +1 -1
+wrcr/results/會田亮介.json +1 -1
+wrcr/results/朝野叶.json +1 -1
+wrcr/results/木下遥.json +1 -1
+wrcr/results/木本大介.json +1 -1
+wrcr/results/末続ヒロトシ.json +1 -1
+wrcr/results/本田朋広.json +1 -1
+wrcr/results/松下一真.json +1 -1
+wrcr/results/松井亮太.json +1 -1
+wrcr/results/松岡昭彦.json +1 -1
+wrcr/results/松本京也.json +1 -1
+wrcr/results/林源.json +1 -1
+wrcr/results/森岡貞臣.json +1 -1
+wrcr/results/楠原遊.json +1 -1
+wrcr/results/橘来奈.json +1 -1
+wrcr/results/沢村侑樹.json +1 -1
+wrcr/results/浜野太陽.json +1 -1
+wrcr/results/浦野修平.json +1 -1
+wrcr/results/渋澤悟.json +1 -1
+wrcr/results/渡辺史哉.json +1 -1
+wrcr/results/渡邉浩史郎.json +1 -1
+wrcr/results/渡邊悠.json +1 -1
+wrcr/results/瀧澤光太郎.json +1 -1
+wrcr/results/猿渡輝也.json +1 -1
+wrcr/results/田村良介.json +1 -1
+wrcr/results/真鍋明広.json +1 -1
+wrcr/results/石森隆雄.json +1 -1
+wrcr/results/石立岳大.json +1 -1
+wrcr/results/神森天心.json +1 -1
+wrcr/results/福光聖雄.json +1 -1
+wrcr/results/福良翔.json +1 -1
+wrcr/results/秋谷恒輔.json +1 -1
+wrcr/results/立田祥平.json +1 -1
+wrcr/results/船木伸一.json +1 -1
+wrcr/results/菅原千瑛.json +1 -1
+wrcr/results/葉山唯一.json +1 -1
+wrcr/results/蒼井ゆりか.json +1 -1
+wrcr/results/藤島健二郎.json +1 -1
+wrcr/results/藤本哲也.json +1 -1
+wrcr/results/藤本鉄也.json +1 -1
+wrcr/results/西川淳.json +1 -1
+wrcr/results/西村諒太.json +1 -1
+wrcr/results/覚野陽生.json +1 -1
+wrcr/results/角谷陽介.json +1 -1
+wrcr/results/越野智紀.json +1 -1
+wrcr/results/辻本一樹.json +1 -1
+wrcr/results/金杉空.json +1 -1
+wrcr/results/長谷川夏音.json +1 -1
+wrcr/results/阿久津翔太.json +1 -1
+wrcr/results/阿部謙一.json +1 -1
+wrcr/results/青木いちな.json +1 -1
+wrcr/results/香野蘭.json +1 -1
+wrcr/results/高橋大輔.json +1 -1
+wrcr/results/高橋慧.json +1 -1
+wrcr/results/高橋智也.json +1 -1
+wrcr/results/魚谷侑未.json +1 -1
+wrcr/results/鷹見としや.json +1 -1
+wrcr/results/麻生知花.json +1 -1
+wrcr/results/黒木真生.json +1 -1
+wrcr/results/黒田良.json +1 -1
+wrcr/results/齋藤太一.json +1 -1
+wrcr/results/齋藤豪.json +1 -1
+wrcr/search.json +1 -1
+wrcr/race/8-0.json (新しいファイル)
+wrcr/results/HIRO柴田.json (新しいファイル)
+wrcr/results/中村朝海.json (新しいファイル)
+wrcr/results/内山藤次朗.json (新しいファイル)
+wrcr/results/厚谷昇汰.json (新しいファイル)
+wrcr/results/堀部雄太.json (新しいファイル)
+wrcr/results/小松心音.json (新しいファイル)
+wrcr/results/山田蓮.json (新しいファイル)
+wrcr/results/田中光太.json (新しいファイル)
+wrcr/results/篠原冴美.json (新しいファイル)
+wrcr/results/鈴木宏明.json (新しいファイル)
+```
+
+</details>
+
 <!-- guide-links -->
 ---
 

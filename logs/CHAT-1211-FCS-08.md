@@ -69,6 +69,36 @@ CHAT-1211-FCS-07 の判断待ちへの平野さんの回答を入れる。確率
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep`）。ログの「指示」欄の末尾は指示文の最後の行と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: すべてある
+- #376: open。最後の着手中のコメントはこのセッションの FCS-07 のもの（他のセッションの着手中のコメントなし）
+- 0章ゲート: CLAUDE.md 21,509 バイト・handover.md 22,120 バイト。未マージの work/ ブランチと、この指示で変えるファイルの重なり:
+  - work/1211-prp-3: `.github/workflows/regenerate-page.yml` の再生成の job の段（選手別の OGP 画像の字体を取る段と `OGP_FONT`）。この指示で戻す取り込みの job・入力とは別の箇所。止まらない
+  - work/1204-prp-nenpyo: style.css の pro/ の節（この指示で変えるのは予測の表の節と順位変動のコメント）。止まらない
+- `origin/cloudflare` が祖先でなかった（41コミット）ので merge した（df7c28a5dd）。衝突は docs の2か所で、両方を残して解いた:
+  - docs/notes/github-actions.md「ワークフローの一覧」: cloudflare が `fetch-cyber-forecast.yml` の行を直し、こちらはその次の行に `import-houou-ampai.yml` の行を足していた（隣り合う行）。cloudflare の `fetch-cyber-forecast.yml` の行の次にこちらの行を置いた
+  - docs/notes/live-channel-write.md の書ける先の文: cloudflare がブックの呼び名を「R_その他」から「R_辞書・書籍・CD・記事・所属」に直し、こちらは同じ文の列挙の末尾に R_昇降級予測の「鳳凰」を足していた（同じ行の別の箇所）。cloudflare の文に、こちらの項目を足した。解いた後: 「…R_辞書・書籍・CD・記事・所属の「記事」〈note の新着の追記だけ、CHAT-1209-PRP-157〉・R_昇降級予測の「鳳凰」〈鳳凰戦の進行中の期の取り込みの追記だけ、CHAT-1211-FCS-07〉）に限り…」
+  - 取り込みの後のテスト全件 OK
+- 手順1: FCS-07 のログの状態に「 / 続き: CHAT-1211-FCS-08」を足し、#376 に着手中のコメントを書き、ターミナルで平野さんにブックの URL を頼んだ
+
+### 計算の時間の見積もり（最初の全期の計算の前）
+
+対象: 順位変動のデータ（houou/race/ の 61期分）の、各表の第1節〜最後の節の1つ前（最後の節は最終結果だけで計算しない）。2,012の（表・節）、選手×（表・節）でのべ 57,773件。手元（このセッションのコンテナ、4コア、node v22）で、20の（表・節）を抜き出して回した時間から全体を見積もった。
+
+| 計算の形 | 10万回 | 100万回 |
+|---|---|---|
+| 今の `simulate()`（1スレッド） | 11.1分 | 110.7分（見込み） |
+| 同じ式で速くしたもの（1スレッド） | 5.1分 | 51.0分（見込み） |
+| 同じ式で速くしたもの（4並列の見込み） | 約1.3分 | 約13分 |
+
+- 速くしたもの: 乱数（mulberry32）と正規分布（Box-Muller）を同じ並びのまま関数の中に開き、全員の並べ替えをやめて、上から昇級の人数番目・下から降級の人数番目の値だけを保つ形にした（同じ値に並んだ選手は今までどおりその時点の順位の順で選ぶ）。今の `simulate()` と同じ入力で回して、結果が完全に一致することを確かめた（抜き出した51の（表・節）と、同点・人数の端の5例。差 0件）
+- 並列は node に入っている `worker_threads`（新しい依存なし）
+- 実際の10万回の全期の時間は、計算の部品を作った後に測って下に書く
+
 <!-- guide-links -->
 ---
 
@@ -80,4 +110,4 @@ CHAT-1211-FCS-07 の判断待ちへの平野さんの回答を入れる。確率
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/479923ed.md
