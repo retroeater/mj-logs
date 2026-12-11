@@ -61,6 +61,31 @@
   - (b) SRV-29 の手順3 (a) と同じ代表のページ（Chromium で `meta[name=theme-color]` を読んだ）: `/`・pro/・houou/・rh_results.html・live/ のトップ・saikyo/ のトップと 2019/・404.html は light `#ffffff`／dark `#1c1c1e` の2つ。wayhome/・exam/・mtsuku/・study/ の一覧と各話、live/ の個別、最強戦の卓は media なし `#121212` の1つ。r/ は `#15130f` の1つ。SRV-29 の表と同じ
   - (c) `git diff --name-only origin/cloudflare...HEAD`: SRV-29 の範囲（`scripts/lib/page.py`・生成スクリプト 11 本・`scripts/tests/test_theme_color.py`・docs/notes/design.md・docs/notes/site-findings.md・404.html）と HTML 3,794 枚（404.html を含む）と docs/logs・docs/decisions だけ。HTML の差分は theme-color の meta の行（明暗の2行が 1,995 枚、1行が 1,799 枚）と 404.html のコメント1行の追加だけ
 - docs/decisions/site-review.md に `## 2026-12-11（CHAT-1211-SRV-30）` の節を足した
+- マージ: ログと決定を push した後、origin/cloudflare が2回進んだ（ほかの系列の docs・テストの変更）。そのたびに merge で取り込み（衝突なし）、取り込んだ後も全テストが通ることを確かめ、push 直前に fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1211-srv:cloudflare`（b31f3d3e19..82c2785812）。**マージした日時: 2026-12-11 13:50 JST**
+- マージの後: 82c2785812 の「Workers Builds: mj」は success。本番（UA に mj-internal）の `/` は 200 で light `#ffffff`／dark `#1c1c1e` の2つ、`/wayhome/` は 200 で `#121212` の1つ、存在しないパス（`/nonexistent-srv30`）は 404 で light `#ffffff`／dark `#1c1c1e` の2つ。SRV-29 の表のとおり
+- #271: 本文が theme-color だけを扱っているので、完了をコメントして閉じた（issuecomment-7610246811。「状況:」ラベルは付いていなかった）
+- #734: 段3の完了と、帰り道のサムネイルを段4の画像の測定で扱うことをコメントした（issuecomment-7610247378）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-SRV-30.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
+- 確認用URL: 本番で確認した（`/`・`/wayhome/`・404 の theme-color の meta）。この版の印は、ページのソースの viewport の次の `<meta name="theme-color" …>`
+- マージ: 済（82c2785812、2026-12-11 13:50 JST）
+- issue: #734（段3の完了をコメント）、#271（完了をコメントして閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+本番の meta の確かめ:
+
+| ページ | 状態 | theme-color |
+|---|---|---|
+| `/` | 200 | light `#ffffff`／dark `#1c1c1e` |
+| `/wayhome/` | 200 | `#121212` |
+| 存在しないパス（404） | 404 | light `#ffffff`／dark `#1c1c1e` |
 
 
 <!-- guide-links -->

@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 13:53 JST
+- 書き出した時刻: 2026-12-11 13:56 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 13:54 | push | work/1211-prp-3 | in_progress | #2553（48716767656） |  |
 | 2026-12-11 13:51 | push | work/1210-fcs | success | #2552（48716318974） | 1分04秒 |
 | 2026-12-11 13:49 | push | work/1211-srv | success | #2551（48716139253） | 0分56秒 |
 | 2026-12-11 13:49 | push | work/1211-prp-3 | success | #2550（48716086868） | 1分07秒 |
 | 2026-12-11 13:48 | push | work/1211-srv | success | #2549（48716035311） | 1分02秒 |
-| 2026-12-11 13:47 | push | work/1210-fcs | success | #2548（48715896480） | 1分04秒 |
 
 ## check-build-failure.yml
 
@@ -263,11 +263,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 13:55 | push | cloudflare | queued | #173（48716890849） |  |
 | 2026-12-11 13:50 | push | cloudflare | success | #172（48716171318） | 0分37秒 |
 | 2026-12-11 10:12 | push | cloudflare | success | #171（48688225550） | 0分30秒 |
 | 2026-12-11 08:27 | push | cloudflare | success | #170（48672504753） | 0分36秒 |
 | 2026-12-10 22:07 | push | cloudflare | success | #169（48552888145） | 0分38秒 |
-| 2026-12-10 16:20 | push | cloudflare | success | #168（48494787352） | 0分36秒 |
 
 ## research-candidates.yml
 
@@ -445,11 +445,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-11 13:55 | dynamic | cloudflare | in_progress | #6（48716896035） |  |
 | 2026-12-08 09:15 | dynamic | cloudflare | success | #5（47952118186） | 1分22秒 |
 | 2026-11-09 12:22 | dynamic | cloudflare | success | #4（42556054774） | 1分02秒 |
 | 2026-11-04 00:55 | dynamic | cloudflare | success | #3（41668888976） | 0分58秒 |
 | 2026-10-31 21:40 | dynamic | cloudflare | success | #2（41202124095） | 1分03秒 |
-| 2026-10-31 10:18 | dynamic | cloudflare | success | #1（41154727561） | 1分28秒 |
 
 ## pages-build-deployment
 

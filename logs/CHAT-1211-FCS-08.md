@@ -100,15 +100,44 @@ CHAT-1211-FCS-07 の判断待ちへの平野さんの回答を入れる。確率
 - 実際の10万回の全期の時間（計算の部品 `scripts/houou_forecast_calc.js` を作った後、手元の4並列）: 445表・2,012時点で 77.1秒。100万回の見込みは約12.9分（60分より短いので、100万回で全期を計算する）
 - 部品の計算が今の `simulate()` と同じ値になること: 第43期前期の全表・全節（68時点）を1万回で両方で回して、確率（1万分率）とボーダー（小数1桁）の差 0件
 
+### 手順2（実装）
+
+コミット: b8f37baac9（前もって計算する形・表・説明文・テスト）、b5a8e761d5（過去の期の計算済みの確率）、f71c70e37c（CSS・古いコメント）、edcb5f0d1c（style.min.css）、766eff5058（取り込みの一時的な job）、25d650ea64（docs）、3ebb7a82bb（期・リーグの選択の直し。プレビューで見つけた）。
+
+- 前もって計算する形
+  - `scripts/houou_forecast_calc.js`（新規。`scripts/` なので公開されない）: FCS-07 までのブラウザの `simulate()` と同じ式・同じ乱数の並びで、全員の並べ替えをやめて境の値だけを保つ形。標準入力の表の一覧を、node の `worker_threads` で（表・節）ごとに並列に計算し、標準出力に返す。確率は1万分率の整数、ボーダーは小数1桁
+  - `assets/houou_forecast.js`: 計算（乱数・正規分布・`simulate()`）を外し、並び・人数を出す `positions()` を計算の部品と共有する。表と推移は `prob/<期>.json` の値を読んで出すだけ。順位変動のデータと確率のファイルを同時に読む
+  - `generate_houou_pages.py`: `prob/<期>.json` を書く出力を足した。前に書いた結果を読み、表ごとの入力のハッシュ（点・人数・途中棄権・帯の人数・σ・回数・種・式の版）が同じ表は計算し直さない。計算に使う表はページが読むものと同じ（過去の期は `final_by_result()` の後の順位変動のデータ、進行中の期は `./<期>.json`）。Actions の上では100表を超える計算が要れば止める
+  - 最初の全期の計算: 手元で `houou/race/*.json`（61期・445表）から `forecast_probs()` を100万回で回した（4並列、766.8秒）。作業ブランチの再生成（run 48715911925、success）のログは「昇降級予測の確率: 445表のうち 0表を計算(σ 39.5、100万回)」で、手元の結果をそのまま使った（Actions の上の表の入力のハッシュが手元と一致した）
+- 止まる条件の確かめ（第43期前期 B1 第3節。FCS-07 の版〈1万回・σ 39.49596〉と比べる）: 確率の差の最大は昇級 0.95 ポイント・降級 0.46 ポイント（±1 ポイント以内）、予想ボーダーは昇級 +116.4 → +116.5・降級 ▲97.8 → ▲97.9（±1 点以内）。止まらない。参考に第4節は昇級の差の最大が 1.27 ポイント（止まる条件の対象の節ではない）
+- 表: 帯の文字を「昇級（予想ボーダー +116.5）」、最後の節を「昇級（最終ボーダー +99.6）」にした。確率は整数の %。累計・昇級・降級の列の間と、選手を探す欄と表の間を空けた
+- 説明文: 決定の2文だけにした（期の範囲は順位変動のデータから、回数は `FORECAST_TRIALS` から「100万回」と入れる）
+- 取り込みの一時的な job: `regenerate-page.yml` に、FCS-07 で消した入力 `houou_import`・`houou_import_mode` と job `houou_import` を戻した（書く先は `lib/houou_live.py` の R_昇降級予測の「鳳凰」。説明と job の上のコメントに「一時的。マージの前に消す」）。`import-houou-ampai.yml` はそのまま
+- 古いコメントの直し: `assets/league_race.js` の「帯より上・下の色」などを「帯の範囲」に、style.css の z-* のコメントに z-play-* も含めた（FCS-07 の自己レビュー2回目の見送り）
+- テスト: 計算の部品（Q2 の例・同点・途中棄権・1万分率・並列の数を変えても同じ値・最後の節は計算しない）、表示（整数の %・帯の文字・前もって計算した値の引き方）、生成（説明文・回数の書き方・使い回しと計算し直し・上限で止まる）。全体 3,107件 OK
+
+#### 新しい仮置き
+
+- 仮置き54: 確率の表示の境は1万分率で、0 より大きく 50 未満（0.5% 未満）は「<1%」、9950 以上 10000 未満は「>99%」、ほかは四捨五入の整数 %
+- 仮置き55: 計算に使う σ は小数1桁に丸める（39.49596 → 39.5。新しい期のデータが入っても σ の丸めが変わらなければ前の結果を使い回すため）
+- 仮置き56: 乱数の種はどの表・節も同じ（20261210。FCS-01 からの値）
+- 仮置き57: 確率は1万分率の整数、予想ボーダーは小数1桁で保存する（`houou/forecast/prob/<期>.json`、61期で 660KB。公開されるファイル）
+- 仮置き58: 使い回すかは表ごとの入力のハッシュで決め、式を変えたら `FORECAST_CALC_VERSION` を上げる
+- 仮置き59: Actions の再生成で計算してよいのは100表まで（全期の計算し直しは手元の4並列で約13分、Actions の2並列では再生成の job の30分に当たりうる）。超えたら houou_pages の生成を止める。σ の丸め・回数・式を変えたときは、セッションの手元で計算してコミットする
+- 仮置き60: 帯の文字は字の間を空けない（順位変動の「昇 級」の字間をやめた）
+- 仮置き61: 列の間は、累計の左右 8px、確率の列は左 8px・右 12px。選手を探す欄と表の間は 16px
+- 仮置き62: 最後の節で最終の境の点が無い帯（昇級した選手がいないなど）は、帯の名前だけ
+- 仮置き63: 説明文の2文は段落を分ける。前の説明文の残りの行（同点の順・途中棄権・行を押すと個別ページ、など）は消した（決定の「次の文に替える」のとおり）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 479923ed）: https://github.com/retroeater/mj-logs/tree/main/guide/479923ed
+ガイド文書（この版を写した時点の最新、mj 82c27858）: https://github.com/retroeater/mj-logs/tree/main/guide/82c27858
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/82c27858/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/92d81afb.md
