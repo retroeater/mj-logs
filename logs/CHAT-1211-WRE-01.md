@@ -50,6 +50,41 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット・`WRE` の識別子（コミット・docs/logs）ともに無し。実装を含まない指示（0章ゲートの対象外）。指示文に issue 番号は無い。「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。work/1211-wre はローカル・リモートとも無く、origin/cloudflare（479923ed1f）から作った
+- 着手時の本番: `workers/ask/data-wrcr.json` の `asof` は「第7期まで／第7期終了時点」（最後の変更は 2026-12-04）。毎朝の再生成（最新 31a888e274、12-10 23:21 UTC）でも wrcr/ の差は `data-search` の属性だけで、第8期の行はまだ入っていなかった
+
+### 手順1: シートの読み方と照合
+
+- このセッションには sheets-reader の鍵が無く、シートを直接は読めない（`SheetsReadError: 環境変数 SHEETS_READER_SA_KEY がありません`）。`dry_run` の出力は名前と行数だけで値を出さない
+- そこで、コードは変えずに `regenerate-page.yml` を作業ブランチ work/1211-wre の ref・`target_page: ask_data_wrcr`・`dry_run: false` で手動実行し（run 48713336776、success。作業ブランチにだけコミットされ本番には出ない）、生成された `workers/ask/data-wrcr.json`（コミット 8361eabdd2）の第8期の行を読んだ。生成と同じ経路（`load_rows()`）で読んだ「表示」が Y の行。名前は「別名」で現在名に直った後のもの
+- 照合の後、作業ブランチの差をログだけに戻すため、その生成のコミットを revert した
+- run のログ: 「「WRCR」シートを取得中... 661行取得しました(表示 Y: 661行)。」
+
+| 項目 | 見込み（指示文） | 実物 | 一致 |
+|---|---|---|---|
+| 第8期の行数 | 89 | 89 | ○ |
+| 順位の範囲 | 1〜89 | 1〜89（重複・欠け無し） | ○ |
+| 「通過」 | 29行・1〜29位 | 29行・1〜29位 | ○ |
+| 「敗退」 | 60行・30〜89位 | 60行・30〜89位 | ○ |
+| 85位 青木いちな の合計 | -267.4 | -267.4 | ○ |
+| 86位 林源 | -310.2 | -310.2 | ○ |
+| 87位 小松心音 | -354.5 | -354.5 | ○ |
+| 88位 田中光太 | -357.4 | -357.4 | ○ |
+| 89位 渡邉浩史郎 | -294.6 | -294.6 | ○ |
+| 第8期の「表示」 | 全行 Y（未確認） | シート全体で取得 661行・表示 Y 661行。第8期 89行はすべて Y（N の行は無い） | ○ |
+| シート全体の「表示」Y | 661（第7期まで 572） | 661（第8期以外 572。期ごと 1:89・2:71・3:77・4:88・5:84・6:77・7:86・8:89） | ○ |
+
+- 参考: 1位 児玉佳宏 449.6・通過、27〜29位 齋藤太一・松井亮太・大川佳弥乃 通過、30位 曽根彩加 120.7・敗退
+
+### 手順2: result_urls と再生成の対象
+
+- `scripts/generate_houou_pages.py` の `WRCR.result_urls` は `{8: "https://www.ma-jan.or.jp/result-jpmlwrcr/118085.html"}`。指示文の第8期の URL と一致
+- 「WRCR」シートを読むページ（`houou_pages.WRCR` を使う生成）: `wrcr_pages`（wrcr/）と `ask_data_wrcr`（workers/ask/data-wrcr.json）。`pro_pages` は `CONTESTS` に WRCR を含み、wrcr/ の生成物（ask-players.json）を読む。`ask_data_schedule` は `pro_pages.CONTESTS` の名前と dir だけを使い、シートは読まない。ほかに WRCR を参照する生成スクリプトは無い（`grep` で確かめた）
+- `RUN_LAST` の順: pro_pages → …（ryoei_pages など）… → ask_data_wrcr。wrcr_pages は RUN_LAST に無いので先に作られ、pro_pages は wrcr/ の生成物を読める
+- 再生成の対象: `wrcr_pages pro_pages ask_data_wrcr`（指示文のページ名と同じ）
+
 <!-- guide-links -->
 ---
 
