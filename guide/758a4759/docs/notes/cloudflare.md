@@ -391,7 +391,7 @@ ryoei.pro の WAF のカスタムルール（Security rules）。GET・HEAD 以�
   2020-08〜2021-06 の `4d8f987`〜`1ffeab4`、`birthplaces.js` / `jpml_birthplaces.js`
 - **このキーは `gh-pages` 経由でブラウザに配信される JS に載っていた。**
   GitHub の可視性と無関係に誰でも読めた状態で、**private 化では取り消せない**
-- 現在の `cloudflare` / `gh-pages` の先頭には無い（機能ごと削除済み）。
+- 現在の `cloudflare` の先頭には無い（機能ごと削除済み。`gh-pages` ブランチは 2026-12-10 に削除した）。
   履歴の書き換えは行わない
 - `.youtube_api_key` は `.gitignore` にあり、コミットされたことは一度もない
 - ほかに見つかったのは Cloudflare Web Analytics のトークンのみ（HTML に載せる前提の公開値）
@@ -495,7 +495,7 @@ Workers静的アセットにはオリジンサーバーが存在しないため�
 | CSS text-fit | 却下 | 提案段階で実装がない |
 | `<meta name="text-scale">` | 却下 | Chrome 146以降のみでFirefox・Safari未対応。使う場合は最大300%超の拡大に耐えるかのテストが必要で、対価に見合わない |
 | スクロールバーを考慮したビューポート単位 | 見送り | .mj-table-2col を width: 100% にしたため当面出番がない |
-| Reduce unused CSS（Bootstrap CSSの削減） | 見送り | Lighthouseの改善提案1位（mobile合計約1,090ms）だが、ビルド工程を持たない構成を崩す対価に見合わない。minifyを却下したのと同じ理由。Bootstrapをやめるかどうかは新サイト（#101）で判断する |
+| Reduce unused CSS（Bootstrap CSSの削減） | 採用（2026-12-10） | 全体の直し（#734）で Bootstrap の CSS を読むのをやめ、ページが当たる規則だけを `style.css` の先頭へ写した（ビルド工程は足していない） |
 | Initial server response time の改善 | 対処不可 | 全6ページで指摘（最大 resource_logs 400ms）。Cloudflare Workers の静的アセット配信そのものの応答時間で、ページ側の対処手段がない |
 | Zaraz | 却下 | 第三者スクリプトが1本もない。タグマネージャの対象がない |
 | Turnstile | 却下 | `<form>` が27ページに0個。保護する送信経路がない |

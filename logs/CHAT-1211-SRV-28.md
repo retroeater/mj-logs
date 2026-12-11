@@ -57,15 +57,66 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0章: 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし（貼られた文では冒頭の行が1行につながっていたので、そのまま写した）
+- 用意: origin/work/1211-srv は cloudflare にマージ済み（SRV-27）、ローカルの work/1211-srv は origin/cloudflare の祖先だったので、`git merge --ff-only origin/cloudflare`（19392a3c28）
+- 着手中のコメントを #734（issuecomment-7604959566）と #271（issuecomment-7604959854）に書いた
+- 手順1（入れる場所の案と実物）:
+  - 変数の値は前提どおり: `style.css` 6033 行 `--mj-n-surface: #ffffff`、6061 行（暗）`#1c1c1e`、1098 行 `--mj-v-surface: #1e1e1e`、`assets/ryoei/world.css` 13 行 `--ryoei-bg: #15130f`。今の生成物に `theme-color` の meta は無い
+  - 帯の地の色を、手元のサーバー（取り込んだ後の HEAD）と Chromium で、23 ページ×明暗について `nav.navbar`（帯）の計算済みの `background-color` で測った:
+
+    | 系統（代表のページ） | 明 | 暗 |
+    |---|---|---|
+    | 新サイト（`/`・pro/・houou/・title/・log/・about/・calendar/・辞書）、帯だけ新しい形（rh_results・牌効率）、live/ のトップ（`mj-live-n-page`）、最強戦のトップ・年度（`mj-saikyo-n-page`）、404 | `rgb(255, 255, 255)` | `rgb(28, 28, 30)`（`#1c1c1e`） |
+    | 番組の濃色の系統（wayhome/ の一覧・各話、exam/ の一覧・各話、mtsuku/、study/、live/ の個別〈`live/ourai/3/f.html`〉、最強戦の卓〈`saikyo/2019/20190223-s1-a.html`、`mj-saikyo-t-page`〉） | `rgba(18, 18, 18, 0.85)` | `rgba(18, 18, 18, 0.85)` |
+    | r/ | `rgb(21, 19, 15)`（`#15130f`） | 同じ |
+
+  - **食い違い（止まる条件）**: 番組の濃色の系統の帯の地は、前提と既決の `#1e1e1e`（`--mj-v-surface`）ではなく、`style.css` 1505〜1511 行の `body:has(.mj-video-page) nav.navbar { background-color: rgba(18, 18, 18, .85); backdrop-filter: blur(12px); }`（`--mj-v-bg` の `#121212` を 85% で透かしてぼかす）。1505 行の規則（詳細度 0,2,2）が、帯の規則 `.navbar.mj-nav-band`（`--mj-n-surface` を読む。0,2,0）と、7671 行で番組のページの `--mj-n-surface` を `--mj-v-surface` に置く規則に勝つ。そのため `--mj-v-surface`（`#1e1e1e`）は帯の地に出ていない。帯は半透明なので、下の地（ページの地 `#121212`、wayhome/ などの一番上はヒーローの写真）が透け、見た目の色は一番上では写真による。前提の「帯の色の変数・値」が実物と違うので、手順2に進まずに止まった
+  - 系統の分かれ方は前提とおおむね合う（濃色の系統は `.mj-video-page` を持つ 10 本の生成スクリプト: generate_video_wayhome・wayhome_episodes・exam・exam_episodes・mtsuku・mtsuku_episodes・study・study_episodes・live_pages〈個別〉・saikyo_pages〈卓〉。r/ は generate_ryoei_pages）。live/ のトップ・最強戦のトップと年度は、帯が新サイトの明暗の値（濃色固定ではない）
+  - 未マージの work/ ブランチとの重なり（`git diff --name-only origin/cloudflare...<ブランチ>`）:
+
+    | ブランチ | 重なるファイル | 同じ関数・行か |
+    |---|---|---|
+    | `work/1204-prp-nenpyo` | `style.css` | この指示は `style.css` を変えない見込みなので重ならない |
+    | `work/1210-fcs` | `style.css` | 同上 |
+    | `work/1211-top-2`（CHAT-1211-TOP-64、判断待ち） | `scripts/lib/page.py`・`404.html`・濃色の系統の 10 本と generate_ryoei_pages の全部・`style.css` | **重なる（止まる条件）**: 古いナビの片付けの②で、`render_content()` の引数 `has_search_boxes` を消し、濃色の系統と r/ の生成スクリプトの `render_content(...)` の呼び出しの行から `has_search_boxes=False` を消している。この指示で系統の引数を足す同じ関数（`render_content()` の引数）・同じ呼び出しの行。404.html は `<body>` の `data-search="off"` を消す行で、この指示の `<head>` の行とは別の箇所。`HEAD_TEMPLATE` は変えていない |
+
+    濃色の系統と r/ の呼び出しの行は全部が TOP-64 と重なり、外して進めると濃色の系統・r/ に meta が入らず「系統ごとに入れる」の目的を満たさない。新サイトの既定の2行（`HEAD_TEMPLATE`）と 404.html だけなら重ならないが、それだけでは濃色の系統・r/ にも新サイトの明暗の値が入ってしまう（帯と違う色になる）ので、部分だけ入れて進めることもしなかった
+  - 帰り道の生成スクリプト2本のコメント: `docs/new-site-design.md` を指す行は0件（SRV-26 で直した）
+- 判断待ちで止めた。コード・生成物は変えていない（差分はログと決定だけ）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1211-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-SRV-28.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
+- 確認用URL: なし（コード・生成物を変える前に止まった）
+- マージ: ログと決定のみ（コードの変更なし）
+- issue: #734（段3④）、#271
+- 判断が必要なこと:
+  - 番組の濃色の系統（帰り道・プロテスト・Mつく・女流勉強会・放送対局の個別・最強戦の卓）の値。前提・既決は `#1e1e1e`（`--mj-v-surface`）だが、実際の帯の地は `style.css` の `body:has(.mj-video-page) nav.navbar` の `rgba(18, 18, 18, .85)`（`#121212` を 85% で透かし、ぼかす。一番上ではヒーローの写真が透ける）で、`#1e1e1e` は帯に出ていない。案:
+    - 案A（推し）: `#121212`（帯の色の元の `--mj-v-bg`。ページの地とも同じなので、帯とページの上の端がつながる。一致のテストは `--mj-v-bg` と比べる）
+    - 案B: 既決どおり `#1e1e1e`（帯よりわずかに明るい色になる）
+    - 案C: 帯の地を `--mj-v-surface` に変える（`style.css` を変えるので、PRP・FCS の未マージのブランチの扱いと一緒に決める要がある。指示の止まる条件にも当たる）
+  - `work/1211-top-2`（CHAT-1211-TOP-64、判断待ち）が、`render_content()` の引数と、濃色の系統・r/ の生成スクリプトの `render_content(...)` の呼び出しの行をすべて変えている（古いナビの片付けの②で `has_search_boxes` を消す）。この指示が系統の引数を足す同じ関数・同じ行なので、全部が重なり止めた。案:
+    - 案A（推し）: TOP-64 のマージを待ってから、この指示を取り込んだ後の形でやり直す（同じ行を順に変えるので衝突しない）
+    - 案B: 先にこの指示を進め、TOP-64 の側で取り込むときに衝突を解く（どちらも生成スクリプトの同じ行で、TOP-64 のセッションが止まる）
+  - プレビューで見てほしいページは、やり直しの指示でプレビューを作ったときに書く（今回は作っていない）
+- 未確認の項目: なし
+- エラー: なし
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 19392a3c）: https://github.com/retroeater/mj-logs/tree/main/guide/19392a3c
+ガイド文書（この版を写した時点の最新、mj 758a4759）: https://github.com/retroeater/mj-logs/tree/main/guide/758a4759
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5188da3f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/758a4759/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/758a4759/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/758a4759/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/758a4759/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/758a4759/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/758a4759/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
