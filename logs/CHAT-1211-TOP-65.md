@@ -86,16 +86,43 @@ CHAT-1211-TOP-64 の判断待ち（(e) のレビューの要修正1件と提案3
   - 計算済みスタイル（帯とその子・`html` の `scroll-padding-top`・`--content-offset`・`--mj-nav-h`・`<body>` の `padding-top`）・帯の位置・表のページのスクロール後の見出しの `top` と帯の位置: 208 状態すべて一致。`window.mjNavItems` は 104 状態すべて一致。コンソールのエラーの違いなし
   - 画像: TOP-64 の後と比べて差があり、TOP-64 の後どうし（na1・na2）では差の無かったものが8枚（live の明暗 1280・dark 390 の画面と全体、saikyo/2025 light 390、title/houou/42 dark 390）。どれも t65a の絵が、これまでに前のコードで撮った絵（TOP-64 の before〜before4・nb1〜nb5 のどれか）と一致した（表示の内容の揺れで出る別の絵）ので、ノイズと判断した
 - (c) TOP-64 の最後の成果物のコミット 870f797815 から HEAD までの、取り込みの merge を除くコミットが変えたファイル: `assets/ryoei/world.css`・`docs/decisions/top.md`（TOP-64 の決定）・`docs/logs/CHAT-1211-TOP-64.md`・`docs/logs/CHAT-1211-TOP-65.md`・`docs/new-page-checklist.md`・`scripts/tests/test_navbar.py`・`style.css`・`style.min.css`。範囲内
+- (d) 新しい文脈のサブエージェントのレビュー（870f797815..HEAD。4件・消した変数と規則を読む所・48px の意味・足したテストの落ち方・コード規約）: 要修正0件
+
+| 指摘 | 扱い |
+|---|---|
+| 観点1〜5（4件が決定どおり、`--bs-emphasis-color-rgb`・`--bs-border-radius` を読む所は `git grep` で0件・Bootstrap を読むページも無い・残る `--bs-*` 16個はどれも読まれている、world.css の規則に当たる要素は無い、`--content-offset`・`--mj-nav-h` に入るのは帯の高さだけで帯は 48px、足したテストは戻すと落ちる、全3013本 OK） | 問題なし |
+| 提案: test_navbar.py の既定値の正規表現が `, ` と空白1個を決め打ちしているので、`var(--mj-nav-h,56px)` の形だと取りこぼす（今の style.css は全部空白あり） | 直していない（レビューの後に変えるとレビューを受けない差分になるため。実装に影響しない書き方の提案は issue に移す〈docs/notes/self-review.md「収束」〉）。#734 に移した |
+| 提案（範囲の外）: docs/notes/saikyo-page-design.md の 427〜432 行に、コードに無い `--mj-saikyo-nav-h`・`--mj-saikyo-filter-h` と navbar の「lg 以上 80px・未満 56px」が残る | 直していない（docs/notes/ はこの指示の (c) の範囲の外）。#734 に移した |
+
+### マージと本番
+
+- push の直前に `git fetch origin cloudflare` → `git merge-base --is-ancestor origin/cloudflare HEAD` が真 → `git push origin work/1211-top-2:cloudflare`: `6fddfa252f..93df52b3b1  work/1211-top-2 -> cloudflare`
+- check-runs: 93df52b3b1 の「Workers Builds: mj」は completed success（01:13 UTC）。直しを含む push（bd30cabc08）の check-assets（check）も success
+- 本番（UA に mj-internal を含めて取得）: `style.min.css`・`navbar.js`・`assets/ryoei/world.css` は作業ブランチのファイルと一致（`cmp`）。`rh_results.html` の `<body>` は `<body class="mj-table-page">`（`data-search` なし）。ブラウザでの本番の見え方は見ていない
+- #734 に②の結果（消した規則の数・TOP-65 で直した4件・移した論点2件）をコメントし、着手中を解除した（issuecomment-7606226573）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-top-2
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-TOP-65.md
+- 比較URL: https://github.com/retroeater/mj/compare/6fddfa252f...93df52b3b1
+- 確認用URL: プレビューは見ていない（ローカルで撮り比べ、本番のファイルを curl で確かめた）。見た目の印は無い（見た目を変えない指示）。版の印: 本番の style.min.css に `--bs-border-radius` が無い
+- マージ: 済（93df52b3b1）
+- issue: #734（②の結果をコメント。レビューの提案2件〈テストの正規表現・saikyo-page-design.md の古い高さの記述〉を移した）
+- 判断が必要なこと: なし（#734 に移した）
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6fddfa25）: https://github.com/retroeater/mj-logs/tree/main/guide/6fddfa25
+ガイド文書（この版を写した時点の最新、mj 605c7458）: https://github.com/retroeater/mj-logs/tree/main/guide/605c7458
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md

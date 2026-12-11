@@ -96,8 +96,8 @@
   任せる(旧Google Charts版の`options.width: '100%'`と同じ見た目になる)
 - `table.js`のテーブル検出セレクタを`.mj-table[data-filter-param]`から
   `.mj-table`に変更した。絞り込み欄を持たないページでも
-  `updateOffsets()`(`--navbar-height`/`--content-offset`の設定)は必要で、
-  これが走らないとstickyヘッダーとbodyの`padding-top`が既定値90pxのまま
+  `updateOffsets()`(`--content-offset`〈帯の高さ〉の設定。`--navbar-height` は 2026-12-11 にやめた)は必要で、
+  これが走らないとstickyヘッダーとbodyの`padding-top`が既定値のまま
   固定されるため
 - **`fetch_sheet()`に`formatted: bool = False`を追加した。** シートは
   生の数値とは別に表示用文字列を持ち、表示形式(`#,##0.0`等)が反映されている
@@ -425,28 +425,14 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 ### style.css の共通クラス
 
+**ページが読むのは `style.min.css`（`style.css` からコメントと空白を落としたもの、#734）。`style.css` を直したら `python3 scripts/build_style_min.py` を回し、`style.min.css` も一緒にコミットする**（食い違いは `scripts/tests/test_style_min.py` が落とす）。書き直さずに `cloudflare` へマージすると、`scripts/tests` を回す定期実行（fetch-gsc・sync-dojo-calendar・update-live-channel）が落ち、本番は古い `style.min.css` を配る。取り込み・マージで `style.min.css` が衝突したときは docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」。
+
 型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）、`.mj-left`（列ごとの左寄せ）。`.mj-pager`（ページ送りUI）は 2026-12-06 に使うページが無くなり消した。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。2列の `.mj-table-2col`（画像列固定幅＋残り列の折り返し）は 2026-12-06（`saikyo_mens` の廃止、#442）、3列の `.mj-table-3col` は 2026-12-05 に、使うページが無くなり消した。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
 
 ### navbar.js と検索欄
 
-- **navbar.jsの18本のページhrefはルート相対パス（先頭`/`）にしてある（#162）。** すべて実ページ（2026-12-09 に `resource_calendar` の転送を `/calendar/` に替えた、#728）。 `wayhome/`配下などサブディレクトリのページからも同じnavbar.jsがそのまま使えるようにするため。`#`・`#searchBoxes`（検索欄開閉用）は対象外
-- **検索欄（`#searchBoxes`）を持たないページは `<body>` に `data-search="off"`
-  を出す（#163）。** navbar.js はこの属性を見て、虫眼鏡アイコン（検索欄を
-  開閉するリンク）をそもそも描画しない。属性が無いページは「検索欄あり」として
-  扱われ、従来どおりアイコンが出る（＝既定。付け忘れは現状維持に倒れる）。
-  生成物は `lib/page.py` が出す（表のページの `render()` は常に出す〈2026-12-06 から。
-  検索欄の差し込みを消した〉。`render_content()` を使うページは `has_search_boxes=False` を明示）。
-  現在の対象は1521ページ（2026-09-29、`git grep -l 'data-search="off"' -- '*.html'`）。
-  トップ階層の6ページ（`404` / `resource_dictionary` /
-  `resource_efficiency` / `rh_results` / `rh_results_detail` /
-  `video_wayhome`）と、`title/`・`live/`・`saikyo/`・`wayhome/` の全ページ。
-  トップ階層の生成物5ページ（`resource_dictionary` / `resource_efficiency` / `rh_results` /
-  `rh_results_detail` / `video_wayhome`）とサブディレクトリの生成物は
-  `has_search_boxes=False`の明示で自動的に出る（サブディレクトリの系統は
-  絞り込み欄を本文の`.mj-filterbar`に持つか、検索欄を持たない）。`video_wayhome`は虫眼鏡アイコンで開閉する`#searchBoxes`を
-  navbar直下の常時表示フィルタバー（`.mj-filterbar`）に置き換えたため対象に
-  加わった（#189）。
-  残り1ページ（手書きHTML: `404`）を新規に追加するときは手で付ける
+- **navbar.jsの18本のページhref（項目の `NAV_ITEMS` の17本とロゴの `NAV_LOGO`）はルート相対パス（先頭`/`）にしてある（#162）。** すべて実ページ（2026-12-09 に `resource_calendar` の転送を `/calendar/` に替えた、#728）。 `wayhome/`配下などサブディレクトリのページからも同じnavbar.jsがそのまま使えるようにするため
+- **`<body>` の `data-search="off"`（#163。navbar.js の古い虫眼鏡アイコンを出し分けていた）は、2026-12-11 に `lib/page.py`・手書きの `404.html` から外し、全ページから消した（古いナビの片付け、#734）。** 検索欄（`#searchBoxes`）を持つページも無い。新しいページにも付けない（`scripts/tests/test_page_body.py` が全ページで確かめる）
 
 ### メンテナンス用スクリプトの詳細
 

@@ -150,6 +150,24 @@ CHAT-1211-FCS-05 の判断待ちへの平野さんの回答を入れる（表の
 - 仮置き52: 検索欄の文字は placeholder も読み上げも「選手を探す」だけ（読み上げにも「名前・読み・ローマ字」を残さない）
 - 仮置き53: 書き込みの確かめ（check_write）は、権限に加えてシートの値のある行の数を出す
 
+### 手順3（取り込み・再生成・プレビュー）
+
+- **取り込み: 行っていない。** 理由は2つ
+  - 平野さんのブックの URL がこの指示の作業中に届かなかった（手順2の後から15分を超えた）。`lib/houou_live.py` の `SPREADSHEET_ID` は空のまま
+  - 新しいワークフロー `import-houou-ampai.yml` は既定ブランチ（cloudflare）に無いので、作業ブランチの ref では起動できない（`.claude/rules/workflows.md`。着手前の確認に書いたとおり）
+  - 前提の「15分を超えたら取り込み以外を済ませて判断待ち」に従い、check_write・dry・apply、取り込みの表、43後 C2 第4節のプレビューは残した（「判断が必要なこと」「未確認の項目」）
+- 再生成: `regenerate-page.yml` を作業ブランチで `houou_pages ouka_pages jwrc_pages wrcr_pages saikyo_pages` で起動（run 48687242440、success）
+  - ログの要点: 「R_昇降級予測」のブックが未設定です（警告）、進行中の期の昇降級予測 0行、σ 39.49596（65,498）
+  - bot のコミット 3818d6472c: houou/forecast/index.html と5つの players/index.html（読み上げ）。生成した HTML に「名前・読み・ローマ字」は残っていない（`git grep` 0件）
+- Workers Builds: 4efa28449d の check-runs が completed / success
+- 値が FCS-05 から変わっていないこと: `houou/forecast/players.json` は FCS-05 の最後（39dbb1f7ad）から差分なし（`git diff --quiet` 0）。forecast/index.html の差は検索欄・帯の外のボーダーの div・見出し・説明の文だけ。プレビューで 43前 B1 第3節の帯は「予測 +116.4」「予測 ▲97.8」、中村毅の昇級 48.7%（FCS-05 と同じ）
+- プレビュー（Playwright、UA に mj-internal、360・1280 × 明るい・暗い配色）
+  - 予測の表（43前 B1 第3節・第5節、42 A1 第10節・第13節）: 見出しは「順位・名前・累計・昇級（A1 は決定戦）・降級」、最後の節は「順位・名前・累計」。帯の文字は第3節「昇級 予測 +116.4」「降級 予測 ▲97.8」、第5節「最終 +99.6」「最終 ▲124.4」、A1 第10節「決定戦 予測 +94.2」「降級 予測 ▲190.4」、第13節「最終 +170.4」「最終 ▲223.9」。行の色のクラス 0、`fcBorder` なし、行の高さ 34px、横のはみ出しなし、検索欄の placeholder・読み上げ「選手を探す」、ページのエラーなし
+  - 暗い配色の昇級の字 rgb(251,146,60)
+  - 行のリンク: 確率のセルを押すと `/pro/<slug>/` に移った。28後 D2 では個別ページの無い24行がリンクなし
+  - 順位変動（houou/race/ 43前 B1 第3・5節、42 A1 第10節）: `z-up`・`z-down` のクラスは付いたまま、行・順位のマスの地の色は全行同じ（明るい配色は白、暗い配色は #1c1c1e）。昇級・降級・決定戦の帯は出る。はみ出しなし
+  - 検索（360）: 予測のページで「さるかわ」「sarukawa」→ 候補「猿川真寿（東京・17期）43前 B1」→ 選ぶと期・リーグの一覧（29件）→ 先頭を押すと「猿川真寿(B1)」の推移と表（その行が選んだ表示）。houou/players/ で「猿川」→ 同じ候補 → 選ぶと `?name=` の表示
+
 ## 報告
 
 - 状態: 対応中
@@ -166,12 +184,12 @@ CHAT-1211-FCS-05 の判断待ちへの平野さんの回答を入れる（表の
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6fddfa25）: https://github.com/retroeater/mj-logs/tree/main/guide/6fddfa25
+ガイド文書（この版を写した時点の最新、mj 605c7458）: https://github.com/retroeater/mj-logs/tree/main/guide/605c7458
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md

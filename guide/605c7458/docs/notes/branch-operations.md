@@ -101,6 +101,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
     採ってよいのは、modify/delete になったファイルが `docs/logs/` の下で、それを消した cloudflare 側のコミット（`git log origin/cloudflare --full-history --diff-filter=D -1 -- <ファイル>`）が
     `cleanup-logs.yml` のもの（件名 `chore: remove completed logs`、作者 `github-actions[bot]`）のとき。`git rm <ファイル>` で解き、採ったファイルとコミットを今の指示のログの `## 経過` に書く。
     消されたログに書くはずだった「/ 続き」は書かない。それ以外の modify/delete（手で消したログを含む）は止まる
+  - **`style.min.css` だけが衝突したら（`style.css` は衝突していない）、cloudflare 側を採り（`git checkout --theirs -- style.min.css`）、`python3 scripts/build_style_min.py` で書き直して `git add` する。** `style.min.css` は `style.css` から書き出すもので、規則ごとに1行なので、別々の規則の変更なら衝突しない。隣り合う規則を変えたときに出る。同じ規則を変えたときの衝突は `style.css` 側に出るので、下の規則のとおり止まる。書き直しの誤りは `scripts/tests/test_style_min.py` が落とす（CHAT-1211-SRV-27）
   - 生成物以外（スクリプト・CSS・手で編集するサイトマップ等）が衝突したら、解消せずに止まって報告する。ただし、指示文が解き方を書いている衝突（両立する追記どうし・隣り合う行など）は、そのとおりに解き、解いた後の該当箇所をログに引用する。サイトマップは、生成スクリプトが書き出すもの（`sitemap-title.xml` など）は生成物として生成し直し、手で編集するもの（サイトマップインデックスの `sitemap.xml` など）が衝突したら止まる
   - 手元（Codespace）の生成は、画像の到達確認の結果が GitHub Actions と違うことがある（SX-11〜SX-14 で `_200x200` が1件だけ Codespace から 404、#380）。
     作業に関係しない生成物の差分はコミットに含めない
