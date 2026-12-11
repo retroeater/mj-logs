@@ -72,6 +72,34 @@ CHAT-1211-CBL-06（判断待ち、#749）は、changelog の RSS がページよ
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。`CBL` は同じチャットの続き。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致
 - 作業ブランチ: work/1211-cbl（ローカルは origin/cloudflare の祖先）。`git merge --ff-only origin/cloudflare` で 8cefcd068e に進めた。その間の CLAUDE.md の変更なし
+- 手順1: CBL-06 のログの `## 報告` は 状態「判断待ち」・ブランチ work/1211-cbl・issue #749 で前提どおり。状態の末尾に `/ 続き: CHAT-1211-CBL-07` を足した。#749 は open（ラベル「状況: 待ち」「分野: 自動化」）、コメントなし（他セッションの着手中なし）。着手中のコメントを書き（7609052610）、ラベルを「状況: 対応中」に替えた
+- 未マージの work/ ブランチ: CBL-06 のログのとおり、`docs/notes/github-actions.md`・`docs/decisions/automation.md` に触れるものがある。今回の変更は github-actions.md の `fetch-cyber-forecast.yml` の表の行と「run-daily.yml」の節の10節の項目の後、automation.md は末尾への追記と CBL-06 の節の1行の行末。同じ行・節を変えているかは手順3のマージ前に確かめる
+
+### 埋め込みデータの確かめ（2026-12-11 12:40 JST ごろ、セッションから curl で `https://claude.com/ja/changelog` を直接）
+
+- 置き場所と形: Next.js（App Router）の RSC のデータ。ページの `<script nonce="…">self.__next_f.push([1,"…"])</script>` が108個あり、各々の2つめの要素（JSON の文字列）を順につなぐと約34万字の RSC の行の並びになる。エントリはそのうちの1行（`23:["$","$L25",null,{…"children":["$","$L26",null,{"title":"変更ログ","subtitle":…,"posts":[…]}]…}]`）の `"posts":[…]` の配列。`"posts":` はつないだ文字列の中に1か所だけ。`__NEXT_DATA__` は無い。`application/ld+json` はサイトの情報だけでエントリを含まない
+- エントリ: 308件（CBL-06 の英語のページを見たときは305件）。ページの順は `publishedDate` の新しい順（2026-12-10 〜 2026-04-23）。キーは `_id`（`changelog-…`）・`title`・`slug`・`publishedDate`（`YYYY-MM-DD` だけ、全件文字列）・`summary`（Portable Text のブロック1つ、span 1つ。最長215字・中央値77字）・`media`・`hideMediaInFeed`・`stage`（`{name, slug}` か null。一般提供中144・ベータ版114・非推奨8・null 42）・`products`・`models`・`features`・`surfaces`・`departments`・`accountTypes`（`{name, slug}` の配列か null）
+- 言語: 日本語のページでは題・要約・分類の名前が日本語（例: 題「既存の Claude アカウントで artifact の招待を承認する」、段階「ベータ版」、機能「管理者コントロール」。製品名・プラン名は英語のまま）。`slug` は英語で、個別ページは `https://claude.com/ja/changelog/<slug>`
+- 文字列: `$` で始まる文字列（RSC の参照・エスケープ）・制御文字は無かった。Markdown の記号（`|`・`` ` ``・`*` など）を含む題も無かった
+- UA: Python の既定の UA（`Python-urllib/3.x`）は 403（17バイト）、独自の UA（`mj-fetch-claude-changelog`）は 200。スクリプトは独自の UA を送る
+- 対象の日付の数（12-11 JST の実行で 12-08 以降）: 18件（12-10: 2・12-09: 9・12-08: 7）
+
+### 実装
+
+- 取得: 新しいスクリプト `scripts/fetch_claude_changelog.py` を、ワークフローの同じジョブ `fetch` の X の取得のステップの次のステップ「Claude の changelog の取得」（`if: ${{ !cancelled() }}`）で呼ぶ。X の取得が失敗しても読み、どちらかのステップが失敗すればジョブは failure。`run-daily.yml` は変えていない
+  - 印は `CLAUDE_CHANGELOG_ENTRY`（`date`・`title`・`url`・`tags`〈段階・製品・モデル・機能・使う場所・部門・プランのうち値のあるもの〉・`summary`〈300字まで、超えたら「…」〉）と `CLAUDE_CHANGELOG_RESULT`（`status`・`fetched_at`・`url`・`since`・`total`・`latest`・`count`。失敗は `reason`）
+  - 読み方: `self.__next_f.push(...)` の中の JSON を読み、`[1, 文字列]` の文字列をつなぎ、`"posts":` の後ろを `json.JSONDecoder.raw_decode` で読む。空でなく要素がすべて `_id` が `changelog-` で始まる辞書の配列だけを採る（ほかの `"posts"` は飛ばす）。エントリごとに、`slug` の形・`publishedDate` の形（`YYYY-MM-DD` で暦にある日）・題が空でないこと・分類の形を確かめ、1件でも読めなければ全体を失敗にする（推測で拾わない）。`$$` で始まる文字列は `$` 1つに戻し、ほかの `$` で始まる文字列（RSC の参照）は読めないとして失敗にする
+  - 取りに行く先: `https://claude.com` だけ（スキームとホストを確かめる）。転送には従わない（`HTTPRedirectHandler` を差し替え、3xx を失敗にする）。応答は 4MiB（`MAX_BYTES`、今は約650KB）を超えたら失敗、待ち時間は30秒。200 以外は失敗
+  - 改行・制御文字（C0・C1・U+2028/2029）は空白にしてからログに出す。morning_report.py も同じ関数（`cc.clean`）を当ててから書く
+  - dry-run はページを読まず、URL と対象の最初の日だけを結果の行に出す
+- morning.md: `scripts/morning_report.py` に `changelog_lines`・`changelog_section` を足し、`render` の末尾に11節を足す。7節・10節と同じジョブのログ（1回だけ引く）を読み、結果の行の確かめは7節・10節と同じ `result_error`（status・件数・取得の時刻）。11節の組み立ての例外はほかの節を止めない
+- テスト: `scripts/tests/test_fetch_claude_changelog.py`（24件。作り物のページは実物の3件を実物と同じ RSC の形で push の文字列に分けたもの）と `scripts/tests/test_morning_report.py` の `ChangelogTest`（12件）。既存の `test_heading_is_last_and_names_accounts` は見出しが11まで増えたので、10節が10番目・見出しが1〜11になったことを確かめる形に直した
+  - 確かめた場合: エントリあり・対象の日付に0件・取得失敗（HTTP 503・時間切れ・200 以外）・埋め込みデータが無い・`"posts"` が無い・空・別の `"posts"`・形が変わった（分類・段階・要約・スラッグ・題）・大きすぎる応答・日付を読めない（`2026-13-01`・`12/10/2026`・時刻付き・`20261210`・空・null）・取りに行く先（ホスト・スキーム・転送）・独自の UA・X だけ失敗（7節・10節は取得できず、11節は出る）・changelog だけ失敗（7節・10節は変わらず、11節は取得できず）・ステップの `if: !cancelled()`・改行の入った題と要約
+  - 確かめる対象を外して落ちるか: 24の書き換え（制御文字の置き換え・大きさ・ホスト・転送・200 の確かめ・対象の日付の絞り込み・日付の形・参照・`changelog-` の確かめ・要約の切り詰め・push の有無・分類の形・スラッグ・HTTP エラー・JST の日付・`$$`・11節の結果の確かめ・古い順・「なし」・例外の切り離し・ジョブの失敗・`clean`・ログを1回だけ引く・`!cancelled()`）を1つずつ当て、すべてで新しいテストが落ちた（最初は日付の形〈`date.fromisoformat` が `20261210` も読む〉と別の `"posts"`〈作り物の区切りが実物と違い、読む前に飛ばされていた〉の2つを落とせず、テストを直した）
+  - テスト全件: 3068件 OK（作業ブランチ、cloudflare 8cefcd068e の上）
+  - cloudflare の版との `write()` の比べ（同じ作り物の入力: @cyber_forecast 2件・@claudeai 1件・@claudedevs 0件・changelog 2件）: 差は末尾の11節の追加だけ（1〜10節は同じ）
+- 説明の文書: `docs/notes/github-actions.md` の `fetch-cyber-forecast.yml` の行（dry-run の説明・changelog のステップ）と「run-daily.yml」の節に11節の項目、`docs/notes/cloud-sessions.md` の morning.md の節の挙げ方に11節
+- 決定: `docs/decisions/automation.md` の末尾に `## 2026-12-11（CHAT-1211-CBL-07、#749）` で2項目を足し、CBL-06 の節の「RSS を取る」の行末に「→ 置き換え: 2026-12-11（CHAT-1211-CBL-07）」を付けた
 
 ## 報告
 

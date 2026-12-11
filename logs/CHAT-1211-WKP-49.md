@@ -158,7 +158,7 @@ check-assets でテストを回す回（約8割、CI で約93〜97秒・課金2�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1211-WKP-50
 - ブランチ: work/1211-wkp-test
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-49.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-test
@@ -166,6 +166,7 @@ check-assets でテストを回す回（約8割、CI で約93〜97秒・課金2�
 - マージ: 済（2a2b83b2b5。範囲 98b33f4f96..2a2b83b2b5）
 - issue: #564
 - 判断が必要なこと:
+  - 回答（2026-12-11、平野さん。CHAT-1211-WKP-50 の指示文の決定）: 案2'（テストの中で、選手ごとの引く語を1回だけ作って使い回す）を採る
   - check-assets でテストを回す回の所要:
     - 前: ジョブ 90〜96秒（課金2分）。node 19〜20秒、Python 52〜53秒（run 48693962782・48694412338）
     - 後: ジョブ 52〜53秒（課金1分）。node 1〜2秒、Python 32秒（run 48702938604・48704220488）。60秒は切れた
