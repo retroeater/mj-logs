@@ -142,7 +142,7 @@ CHAT-1211-WKP-47 の判断待ちに答えが出たので、`docs/` の `.html` �
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1211-WKP-49
 - ブランチ: work/1211-wkp-ci
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-48.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-ci
@@ -150,6 +150,7 @@ CHAT-1211-WKP-47 の判断待ちに答えが出たので、`docs/` の `.html` �
 - マージ: 済（1ef69ee452。範囲 b1931a0ce2..1ef69ee452）
 - issue: #564
 - 判断が必要なこと:
+  - 回答（2026-12-11、平野さん。CHAT-1211-WKP-49 の指示文の決定）: 案1・2・4 を採り、案3 は採らない（案1 で node が数秒になれば効きがほぼ無いため）。calendar.test.js:112 も案1 と同じ形（mock.timers）に替える。案4 は作業ブランチの実測で Python のテストの段が10秒以上縮んだときだけ入れる
   - 遅いテストの洗い出しの結果（手元で測った。`## 経過`「手順3」）:
     - Python は手元で約35秒（CI では50〜55秒）。上位10ファイルで76%を占める。test_search_match の1件（6.4秒）だけで約2割、残りは全体に少しずつ遅い
     - node は手元で13.6秒（CI では約20秒）。live_status.test.js の実時間の待ち（13.5秒）だけで所要がほぼ決まる
@@ -169,12 +170,12 @@ CHAT-1211-WKP-47 の判断待ちに答えが出たので、`docs/` の `.html` �
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ef69ee4）: https://github.com/retroeater/mj-logs/tree/main/guide/1ef69ee4
+ガイド文書（この版を写した時点の最新、mj e1cdd020）: https://github.com/retroeater/mj-logs/tree/main/guide/e1cdd020
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ef69ee4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
