@@ -57,6 +57,28 @@ CHAT-1211-WKP-46 の調査（12/1〜10 の 4,639分のうち 58% が作業ブラ
 
 ## 経過
 
+### 着手前の確認（2026-12-11 09:0x JST）
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致
+- Chat-Ref: `git log --all --grep CHAT-1211-WKP-47` は0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし（冒頭の数行が改行なしで1段落に貼られているが、行はそろっている）
+- issue: #564 は open。#298 は closed だが、この指示が着手・コメント・クローズの対象にするのは #564 だけで、#298 は題の経緯の参照（docs/notes/branch-operations.md「指示文の issue の state」の対象外）
+- 0章ゲート: #564 の直近のコメントと指示文の範囲に食い違いなし。CLAUDE.md 21,541・handover.md 22,120 バイトで警告域（25,600）の外
+- 未マージの work/ ブランチで check-assets.yml・regenerate-page.yml・docs/notes/github-actions.md を変えているもの: `work/1210-fcs` が regenerate-page.yml の入力（`houou_import`）・新しいジョブ `houou_import`・ジョブ `regenerate` の `needs`・`if` を変えている。今回変える楽天・note の取得の段の `if:` とは別の箇所なので止まらない（取り込みの順によっては近い行で衝突しうる）。`work/1209-rsc`・`work/1103-ryo5` は docs/notes/github-actions.md の別の項
+- 決定の欄: 「並列化（ジョブを分ける）は採らない前提」の行は指示文自身が「決定ではなく前提」としているので、docs/decisions には写さない（「判断が必要なこと」に書く）
+- 作業ブランチ: work/1211-wkp-ci はローカル・リモートとも無く、`git checkout -b work/1211-wkp-ci origin/cloudflare`（19392a3c28）。ログを単独で push（2b8d883932）
+- #564 に着手中のコメント（https://github.com/retroeater/mj/issues/564#issuecomment-7604860563 ）
+
+### 案F の前提の確かめ（新しいブランチの最初の push）
+
+- 上のログだけの最初の push（2b8d883932、新しいブランチ、cloudflare の先頭から1コミット）で、check-assets は起動しなかった（push の 00:05:5x UTC から2分、`actions/runs?branch=work/1211-wkp-ci` が0件）。今の check-assets.yml の paths の絞りは新しいブランチの最初の push にも効いている
+- CHAT-1211-WKP-46 の③-b（12月 56回・104分）は分類の誤り（「そのブランチで check-assets が最初に動いた実行」を最初の push と取り違えた）。その実行の先頭の3コミットの件名を見ると、docs/notes を変えたコミットや、別の未マージのブランチから作ったブランチのコミットを含む後の push だった。WKP-46 のログに訂正を書いた（`## 経過`「6.」）
+- このため案F はコードを変えない（指示に合わせて `if:` を足すことはしない）。マージの条件 (2) の1点目「新しいブランチの最初の push（ログだけ）で check-assets が動かない」は、この観察で満たす
+
+### 手順1（WKP-46 のログと決定）
+
+- WKP-46 の `## 報告` の状態に「/ 続き: CHAT-1211-WKP-47」、「判断が必要なこと」に回答の行を足し、`## 経過` に「6. 回答と訂正」を足した
+- docs/decisions/automation.md に CHAT-1211-WKP-46・WKP-47 の節を足し、CHAT-1202-BIL-14 の「予算は $30 のまま」「check-assets の分を減らす案はやらない」の行末に置き換えの印を付けた
+
 ## 報告
 
 - 状態: 対応中

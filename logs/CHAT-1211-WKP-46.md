@@ -233,9 +233,14 @@ mj の Actions の使用量を減らすため、ワークフロー・ジョブ�
 - 祖先の確かめが偽だったので `git merge origin/cloudflare` で取り込み（衝突なし、ほかのセッションのログ1件）、作業ブランチへ push してから確かめ直して `git push origin work/1211-wkp:cloudflare`（b8085a85cb..c51a436dd4）
 - #564 と #298 に要約をコメントした（https://github.com/retroeater/mj/issues/564#issuecomment-7603639717 ・ https://github.com/retroeater/mj/issues/298#issuecomment-7603640174 ）。#298 は閉じたまま（本文・状態・ラベルは変えていない）
 
+### 6. 回答と訂正（CHAT-1211-WKP-47 で追記）
+
+- 回答（2026-12-11、平野さん。CHAT-1211-WKP-47 の指示文の決定）: 案A は12月だけ予算を $70 に上げた（2027-01-01 に $30 に戻す）。案B は行わない。案C・D・F を採る。案E・G は未回答。案H〜K は採らない前提（決定ではない）。指示文の決定の記録は CHAT-1211-WKP-47 で docs/decisions/automation.md に足す
+- 訂正（③-b・案F）: 「新しい作業ブランチの最初の push（ログだけ）で check-assets が動いている（12月 56回・104分、月 約310分）」は誤り。CHAT-1211-WKP-47 で work/1211-wkp-ci を cloudflare から作り、ログだけのコミット 2b8d883932 を最初に push したところ、check-assets は起動しなかった（2分待って実行0件）。今の paths の絞りは新しいブランチの最初の push にも効いている。56回は「そのブランチで最初に check-assets が動いた実行」を最初の push と取り違えたもので、実際は後の push（docs/notes を変えたコミットや、別の未マージのブランチから作ったブランチのコミットを含む push）だった（先頭の3コミットの件名を見て確かめた）。案F で減る分は 0分
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1211-WKP-47
 - ブランチ: work/1211-wkp
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-46.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp
@@ -249,13 +254,14 @@ mj の Actions の使用量を減らすため、ワークフロー・ジョブ�
   - 案C ③-a check-assets の1回を60秒未満にする（Python のテストを workers と同じ merge-base の判定で絞るなど）: 月 最大 約2,300分減。テストの見逃しの余地が出る。推奨（中身は別の指示で詰める）
   - 案D ③-e 作業ブランチの手動の all（dry_run）で楽天・note の取得を動かさない: 月 約600分減。取得の段の確かめ方が変わる。推奨（変更が小さい）
   - 案E ③-f B4 の見直し（作業ブランチの all をマージ前の1回に限る）: 月 約1,280分減（案D の後なら 約800分）。途中の版を確かめる手段が減る。2026-11-30 に採らなかった前提（月数十分）が崩れているので、見直すかを決めてほしい
-  - 案F ③-b 新しいブランチの最初の push（ログだけ）で check-assets を動かさない: 月 約310分減。最初の push に成果物を入れた場合の検査が次の push まで遅れる。推奨
+  - 案F ③-b 新しいブランチの最初の push（ログだけ）で check-assets を動かさない: 月 約310分減。最初の push に成果物を入れた場合の検査が次の push まで遅れる。推奨（訂正: 最初の push では今も動いておらず、減る分は0分。`## 経過`「6.」）
   - 案G ④-a SNS ブックの区分1（約540分）を12月に回すか、1月に回すか（2026-12-08 の「12月に回す、1月には回さない」の見直し）
   - 案H ③-c concurrency の取り消し: 月 約120分減。推奨しない（BIL-14 のとおり小さい）
   - 案I ③-d cloudflare の取り込みの merge で check-assets を動かさない: 月 約800分減。マージ前の検査が無くなる。推奨しない
   - 案J ② run-daily の1分未満のジョブをまとめる: 月 約250分減（上限 約470分）。失敗の切り分け・再実行の単位・朝の報告のジョブ名・#668 の権限の分離を失う。推奨しない（BIL-14 のまま）
   - 案K ① API だけのジョブを Worker へ移す: xcyber だけなら月 約30分、全部で 約450分。書き直し・Secret の二重化・朝の報告の7節・10節の作り直しが要る。推奨しない
   - 指示文の「決定（2026-12-11）」の2行を docs/decisions/automation.md に足していない（止まる条件「差分がこのログの外に出る」に当たるため）。次の指示で足すか
+  - 回答（2026-12-11、平野さん。CHAT-1211-WKP-47）: 案A は予算 $70（12月だけ）、案B は行わない、案C・D・F は採る、案E・G は未回答、案H〜K は採らない前提、決定の記録は WKP-47 で足す
 - 未確認の項目:
   - 12月の請求額の実額: Billing の API はセッションから 403。平野さんが Billing の画面で 12/1〜の Billed amount を見る（見込みは 12/10 までで 約 $9.8）
   - 単価 $0.006 の公式の料金表での確かめ: docs.github.com にこのセッションから届かない。2026-11-09 の Billing の画面の申告値と11月の請求の一致で代えた
@@ -265,12 +271,12 @@ mj の Actions の使用量を減らすため、ワークフロー・ジョブ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b8085a85）: https://github.com/retroeater/mj-logs/tree/main/guide/b8085a85
+ガイド文書（この版を写した時点の最新、mj 19392a3c）: https://github.com/retroeater/mj-logs/tree/main/guide/19392a3c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b8085a85/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b8085a85.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5188da3f.md
