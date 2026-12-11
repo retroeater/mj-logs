@@ -364,16 +364,21 @@ Chat-Ref: CHAT-1211-RSC-45
   - 6b82166392 feat: add kind H to list Rakuten CDs of active pros
   - 3ac428166d docs: start log for CHAT-1209-RSC-39
 
+### マージと手順4(b) の削除
+- work/1211-rsc-log は、cloudflare が先に進んでいたので origin/cloudflare を取り込んだ（衝突なし）。`git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて cloudflare へ push した（4d9eb3c805..a340be9344）。
+- `git push origin --delete work/1209-rsc` は、mj-git-guard（PreToolUse の hook）が「リモートのブランチは消さない。マージ済みの work/* は cleanup-branches.yml が消す」で止めた。
+  - 止まる条件の「権限判定で拒否された」に当たるとみて、この操作だけ止めた。別の手段は試していない。work/1209-rsc はリモートに残っている（最後のコミットは 645899207e）。
+
 ## 報告
 
 - 状態: 判断待ち
 - ブランチ:
-  - work/1209-rsc: 種別 L のコードと run。マージせず、手順4のとおり削除する。
+  - work/1209-rsc: 種別 L のコードと run。マージしない。削除は hook に止められ、リモートに残っている（判断が必要なこと 3）。
   - work/1211-rsc-log: このログ・決定・RSC-44 のログの直し。cloudflare へ入れた。
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-RSC-45.md
-- 比較URL: なし（work/1209-rsc を削除するため）
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-rsc
 - 確認用URL: なし（生成物・ページは変えていない）
-- マージ: ログと決定のみ（work/1211-rsc-log から。work/1209-rsc のコードはマージしない）
+- マージ: ログと決定のみ（a340be9344。work/1211-rsc-log から。work/1209-rsc のコードはマージしない）
 - issue: なし（指示文に issue の指定なし）
 - 判断が必要なこと:
   1. run 47899610594 を取り消せなかった。cancel も force-cancel も、GitHub が HTTP 409「Cannot cancel a workflow run that has not been queued yet.」で受け付けなかった（権限判定の拒否ではない）。
@@ -381,10 +386,13 @@ Chat-Ref: CHAT-1211-RSC-45
      - 削除してよいか、このまま置くか。
   2. 78件の表は、23〜78 の Wikidata が題名の一致だけで当てたもの（出演者に萩原聖人がいる項目は0件）。楽天も出演者の欄が空の行がある。
      - 採否と、どの ID・商品を使うかは、平野さんがシートに入れるときに決める（決定のとおり）。目に付いた点は経過の「表」の前に書いた。
+  3. work/1209-rsc の削除を mj-git-guard が止めた（指示文の許可と hook の規則が食い違う）。
+     - work/1209-rsc はマージしないブランチなので、cleanup-branches.yml では消えない。
+     - 平野さんが GitHub の画面から消すか、hook を外す指示を出すかを決める。
 - 未確認の項目:
   - run 47899610594 は queued のまま（上の 1）。
   - 楽天の artistName に萩原聖人が無い商品が、萩原聖人の出演作かどうか。
-- エラー: run 47899610594 の取り消しが 409（上の 1）。
+- エラー: run 47899610594 の取り消しが 409（上の 1）。work/1209-rsc の削除は hook が止めた（上の 3）。
 
 <!-- guide-links -->
 ---
