@@ -84,6 +84,112 @@ check-assets.yml は 12/1〜10 に 940回走り、短縮の後も1回が課金1�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 貼る時機の前提: origin/cloudflare の docs/logs/CHAT-1211-WKP-53.md の `## 報告` は「状態: 完了」「マージ: 済（b78b37f543..b668db4d87）」。前提のとおり
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep=CHAT-1211-WKP-54` は空）
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも work/1211-wkp-gate は無し → `git checkout -b work/1211-wkp-gate origin/cloudflare`（3517839d11）
+- #564: 他セッションの着手中コメントは無し（最後は CHAT-1211-WKP-58 の判断待ち 7623948431）。着手中コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7637193509
+
+### 手順1: issue・前提・洗い出し
+
+- issue の検索（REST の search/issues、`is:issue`。「check-assets」「mj-git-guard」「ゲート cloudflare push」「check-assets 手動」）: #170（本番反映にゲートを設けるか検討する）は open。コメントは検査とデプロイが独立している実例の記録と、センサー3件（#290・#291 ほか）との関係の整理で、この指示と食い違う決定は無い。ほかに食い違う決定のある issue は見つからなかった（#643〈`-o <値>` の push で force の判定が素通り〉・#176・#492・#565 は別の論点）
+- 前提の実物（origin/cloudflare 3517839d11）: check-assets.yml の起動は `push`（`work/**`、paths は `'**'`・`'!docs/**'`・handover.md・chat-side-operations.md・instruction-template.md・`docs/notes/**`・`docs/**/*.html`）と `workflow_dispatch`。.claude/settings.json の PreToolUse（matcher `Bash`）が mj-git-guard.py を `onFailure: block` で呼ぶ。cloudflare への push は `cloudflare_push_problem` が見分ける。branch-operations.md「マージするとき」に「cloudflare への push を検査の結果で止める仕組みは無い（#170）」。前提のとおり
+- 未マージの work/ ブランチ（11本）で、変えるファイルに触れるもの: origin/work/1103-ryo5（docs/notes/github-actions.md の fetch-x-posts.yml の行）・origin/work/1211-wkp-gsc（同じファイルの run-monthly の行など、48・84・108行目付近）。どちらも check-assets の行・使用量の節とは別の箇所。check-assets.yml・mj-git-guard.py・test_git_guard.py・branch-operations.md・skills.md に触れるものは無い
+- check-assets の push での起動に触れる箇所（`grep -rn -E 'check-assets|check_assets_scope|作業ブランチへの push'` を CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md・.claude/rules/・.github/・scripts/ にかけ、1件ずつ読んだ）:
+
+| 箇所 | 記述 | push での起動に依るか |
+|---|---|---|
+| CLAUDE.md「判断・作業の原則」のテストの行 | `workers/<名前>/test/` は check-assets（`workers/` を変えた作業ブランチへの push）と毎朝の run-daily が回す | 依る（「作業ブランチへの push」） |
+| docs/notes/github-actions.md「ワークフローの一覧」の check-assets.yml の行 | 起動は `work/**` への push（paths の説明）と手動。テストを回す判定も push の差分で説明 | 依る |
+| docs/notes/github-actions.md「共通の部品」の upsert-issue の項 | `check-assets.yml` が作業ブランチへの push で回す | 依る |
+| docs/notes/github-actions.md「Dependabot」 | `check-assets.yml` は `work/**` の push だけで動くので、PR では走らない | 依る |
+| docs/notes/github-actions.md「Actions の使用量」 | 12月の見込みの記述は無い（11月まで） | 足す先 |
+| docs/notes/branch-operations.md「マージするとき」 | 「cloudflare へ push する前に、検査の結果を見る」。push の paths・check-run の付き方・走っていないときの手元のテスト・止める仕組みは無い（#170） | 依る（hook が確かめる部分は参照にする） |
+| docs/notes/skills.md「git の hook（mj-git-guard）」 | deny の表・通すものの一覧・限界。156行目「`.claude/` の変更を含む作業ブランチへの push では `check-assets.yml` が走る」 | 依る（表に足す・156行目を直す） |
+| docs/notes/security.md の検査の表（Worker のテスト） | CI では毎朝の run-daily と、workers/ を変えた作業ブランチの check-assets | 依る |
+| docs/notes/cloudflare.md「`.github/workflows/check-assets.yml`（旧 deploy.yml）」 | 「止めたい場合はゲート（#170）が必要」 | 依る（hook のゲートの参照に直す） |
+| .github/workflows/check-assets.yml の冒頭のコメントと `on.push` | push の範囲と理由 | 変える対象 |
+| .github/workflows/check-assets.yml の段「chat-side-operations.md の純増を確認」 | 比較元は push の before、手動実行は merge-base | push でだけ意味のある分岐（残す・一覧に入れる） |
+| .github/workflows/check-assets.yml の段「テストを回すかを決める」と scripts/check_assets_scope.py | push のときだけ差分で判定、手動実行は常に回す | push でだけ意味のある分岐（残す・一覧に入れる） |
+| scripts/tests/test_check_assets_scope.py `CheckAssetsWorkflowTest.test_push_paths_cover_test_docs` | check-assets.yml の `on.push.paths` を読み、テストが読む docs を含むことを確かめる | 依る（`on.push` を外すと落ちる。範囲の外） |
+| .github/workflows/check-wayhome.yml 103行目のコメント | テストは作業ブランチへの push の check-assets.yml で回す | 依る（ほかのワークフロー。範囲の外） |
+| .github/actions/worker-tests/action.yml 4行目のコメント | check-assets.yml は作業ブランチが workers/ を変えたときだけ fail を真にして呼ぶ | 依らない（手動実行でも merge-base で判定） |
+| docs/notes/chat-side-operations.md 冒頭・.claude/rules/guide-docs.md・docs/notes/log-page.md・docs/notes/static-generation.md・scripts/run_tests_parallel.py・scripts/check_asset_limits.py・docs/notes/chat-routines.md・docs/notes/self-review.md など | check-assets の警告・サイズの値・テストの段への参照 | 依らない（手動実行でも同じ） |
+| docs/handover.md・docs/instruction-template.md・docs/logs/_template.md | 該当なし | — |
+
+### 手順2: hook（mj-git-guard.py）
+
+- 判定の形（cloudflare への push〈refspec の行き先が cloudflare、refspec が無ければ現在ブランチ〉のときだけ動く。`--dry-run` も同じ。force は今までどおり先に止める）:
+  - 送るコミット: refspec の左（無ければ HEAD）を `git rev-parse --verify` で解く。作業ブランチ名は左がローカルのブランチならそれ、ほかは現在ブランチ
+  - 通す (c): `git diff --name-only --no-renames origin/cloudflare <送るコミット>` のパスがすべて検査の要らないパス（API を引かない）
+  - 通す (a): `actions/workflows/check-assets.yml/runs?head_sha=<送るコミット>` に conclusion が success の実行がある（API 1回目）
+  - 通す (b): `runs?branch=<作業ブランチ>&status=success`（API 2回目、20件）の実行のコミット S が送るコミットの祖先で、S から変わったパスのうち origin/cloudflare と違うもの（＝取り込んだ分を除いた作業ブランチ自身の変更）がすべて検査の要らないパス
+  - 検査の要らないパス: `docs/` の下のうち、`docs/handover.md`・`docs/instruction-template.md`・`docs/notes/` の下・`.html` を除いたもの（もとの `on.push.paths` と同じ範囲。chat-side-operations.md は docs/notes/ に入る）
+  - 止める: どれでもないとき、送るコミットを解けないとき、API を引けないとき（gh の失敗・時間切れ 15秒・応答を読めない）
+- 止めた理由の文面:
+  - success が無い: `cloudflare へ送るコミット <SHA10桁> に検査（check-assets.yml）の success の実行が無い（そのコミットの実行: <実行が無い｜failure｜in_progress など>）。検査の後に変えてよいのは docs/ のうち作業ログ・決定など検査の要らないパスだけ。直し方: `gh workflow run check-assets.yml --ref <作業ブランチ>` を1回実行し、success を待ってから push し直す（docs/notes/branch-operations.md「マージするとき」）`
+  - API を引けない: `cloudflare への push の前の検査（check-assets.yml）の結果を GitHub の API で引けなかったため止めた（<gh のエラーの先頭200字>）。直し方: …（同じ）`
+  - 送るコミットが分からない: `cloudflare へ送るコミット（<refspec の左>）が分からないため止めた。直し方: …（同じ）`
+- API は `gh api -X GET repos/retroeater/mj/actions/workflows/check-assets.yml/runs -f …`（REST）。新しい依存なし。リポジトリ名は定数（クラウドセッションの remote の URL に頼らない）
+- 所要（手元で hook を直接起動して `time`）: cloudflare への `--dry-run`（API 2回）0.72秒、作業ブランチへの push 0.04秒
+- 検査（scripts/tests/test_git_guard.py `CheckAssetsGate`、11件。`git init` した一時リポジトリと偽の実行の一覧）: success は通す（API 1回）／failure・実行なし・実行中は止める（理由文に状態と直し方）／検査の後にログと決定を足しただけは通す（API 2回以内）／検査の後に cloudflare を取り込んだだけは通す／検査の後に scripts・docs/notes・handover.md・instruction-template.md・docs の下の .html・CLAUDE.md を変えたら止める／祖先でない success・手元に無い success・success 以外では通さない／(c) は API を引かずに通す／API を引けなければ止める／gh の失敗・時間切れ・gh が無い・読めない応答は API を引けないとみなす／送るコミットが分からなければ止める／`--dry-run` も同じ判定、cloudflare 以外への push は API を引かない。既存の `reasons()` は cloudflare への push の検査を通す形にした（構文の判定だけを見る既存の検査を保つため）
+- 変異の確かめ（scratchpad に hook と検査を写し、1つずつ外して `python3 -m unittest`）: (a) を外す → 2件 FAIL／(b) のループを外す → 2件 FAIL／(c) を外す → 1件 FAIL／API を引けないときに通す → 1件 ERROR／cloudflare と違うパスに絞らない → 1件 FAIL／docs/notes を検査の要らない側にする → 1件 ERROR／`--dry-run` なら飛ばす → 1件 FAIL／success 以外も (b) に使う → 1件 ERROR／gh の終了コードを見ない → 1件 FAIL。初めは docs/notes の変異と gh の終了コードの変異が通った（subTest の間で変更が積み重なっていた・理由文を見ていなかった）ので、検査を直してから9件すべて落ちることを確かめた
+- テスト: `python3 -m unittest discover -s scripts/tests` → `Ran 3177 tests … OK (skipped=1)`。node（`node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`）→ tests 130・pass 130・fail 0
+- コミット: 9dec5edc3f（.claude/hooks/mj-git-guard.py・scripts/tests/test_git_guard.py）
+
+### check-assets.yml（手順2の残り）: 止まる条件に当たった
+
+- `on.push` を外すと、既存の検査 scripts/tests/test_check_assets_scope.py `CheckAssetsWorkflowTest.test_push_paths_cover_test_docs` が落ちる（check-assets.yml の `^    paths:` の一覧を正規表現で読み、`!docs/**`・テストが読む docs・`docs/**/*.html` を含むことを確かめている。`on.push` が無いと `re.search` が None になる）
+- この検査を直す（消す、または hook の範囲との突き合わせに置き換える）には scripts/tests/test_check_assets_scope.py を変える必要があるが、マージの条件 (4) の差分の範囲（check-assets.yml・mj-git-guard.py・test_git_guard.py・手順1の文書・docs/logs・docs/decisions）に入っていない。止まる条件「範囲の外（settings.json・ほかのワークフロー・scripts/ の本体）を変える必要が出た」に当たるとみて、check-assets.yml は変えずに止めた（指示文の前提・チャット側の案では、この検査が `on.push.paths` を読むことに触れていない）
+- そのため手順3（文書の直し）・手順4のうち手動実行・自己レビュー・マージは行っていない
+
+### hook の確かめ（手順4の一部。副作用の無いものだけ行った）
+
+- 1回目の `git push --dry-run origin work/1211-wkp-gate:cloudflare`（9dec5edc3f をコミットした後、作業ブランチへ push する前）: hook が止めた。理由は「cloudflare へ送るコミット 9dec5edc3f に検査（check-assets.yml）の success の実行が無い（そのコミットの実行: 実行が無い）。…」。「API で引けなかった」ではないので、hook のプロセスから GitHub の API を引けた（マージの条件 (3) を満たす）
+- 作業ブランチへ push（9dec5edc3f）: `on.push` を残しているので check-assets が push で起動した（run 48891289434、success）。push で起動しないことの確かめは、`on.push` を外していないので行っていない
+- 2回目の `--dry-run`（同じ 9dec5edc3f、上の success の後）: hook は通した（git が動き、cloudflare が先へ進んでいた〈8a7177715e〉ため `! [rejected] … (non-fast-forward)`）。success は手動実行ではなく push の実行なので、手順4の「手動実行の後に通る」の確かめとは別のもの
+- 手動実行（`gh workflow run check-assets.yml --ref work/1211-wkp-gate`）は行っていない（run の URL なし）
+
+### hook を通らない経路
+
+- docs/notes/skills.md「git の hook」の限界のとおり: `sh -c`・`eval`・変数展開・git のエイリアス・スクリプトの中の git、`-C`・`-c` 以外の git 全体のオプションの後のサブコマンド
+- git を使わない更新: GitHub MCP の `push_files`・`create_or_update_file`、REST の refs の更新（`gh api -X PATCH repos/…/git/refs/heads/cloudflare`）、GitHub の画面
+- hook を読まない環境: `disableAllHooks`、settings を読まない実行環境、hook を書き換える前の版を持つ作業ツリー（ほかのセッションの作業ブランチは cloudflare を取り込むまで古い hook のまま）
+- Actions の bot の cloudflare への push（再生成のコミット。マージではないので対象外）
+- `git -C <別の場所> push`: 判定は hook の作業ディレクトリのリポジトリで行う（`簡略化:` のコメントに書いた）。同じコマンドの前の `git fetch` は hook の後に動くので、判定は fetch の前の origin/cloudflare で行う（古ければ (b)(c) で検査の要る側に倒れる）
+
+### 決定の記録
+
+- この指示の決定と、作業中の平野さんの回答（なし）を docs/decisions/automation.md に足した（未実施・未マージの旨を添えた）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1211-wkp-gate
+- ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-gate/docs/logs/CHAT-1211-WKP-54.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-gate
+- 確認用URL: なし（ページは変えていない）
+- マージ: 未（止まる条件に当たった）
+- issue: #564（判断待ちのコメントを書いた）
+- 判断が必要なこと:
+  - check-assets.yml の `on.push` を外すと、既存の検査 scripts/tests/test_check_assets_scope.py の `test_push_paths_cover_test_docs`（`on.push.paths` がテストの読む docs を含むか）が落ちる。このファイルはマージの条件 (4) の範囲の外なので、外さずに止めた。次のどれにするか: (a) 範囲に scripts/tests/test_check_assets_scope.py を足す（この検査は、hook の「検査の要らないパス」が `scope.TEST_DOCS` と `.html` を含むことの検査に置き換えて、test_git_guard.py へ移す。案）、(b) この検査を消すだけ、(c) そのほか
+  - hook（9dec5edc3f）は作業ブランチにある。マージされるまで、ほかのセッションには効かない。このセッションの作業ツリーでは今も効いている（cloudflare への push は success が要る）
+  - 使われなくなる push 向けの段・スクリプト（`on.push` を外した後。この指示では消さない）と消す案:
+    - check-assets.yml の段「chat-side-operations.md の純増を確認」の `github.event.before` の分岐（`BEFORE` と全部 0 の判定）→ 手動実行の merge-base だけにする
+    - check-assets.yml の段「テストを回すかを決める」と scripts/check_assets_scope.py の push の判定（`decide` の push の分岐・`changed_paths`・`test_reads`・`TEST_DOCS`）と、その検査（scripts/tests/test_check_assets_scope.py の該当分）→ 手動実行では常に回すので、段とスクリプトごと消し、テストの段の `if` を外す
+    - check-assets.yml の冒頭のコメントの push の説明（「push では作業ブランチ(work/**)だけで走らせ…」「docs/ だけの push … では走らせない」）→ 手動実行の1回と hook の参照に書き換える（`on.push` を外すときに直す）
+    - .github/workflows/check-wayhome.yml 103行目のコメント「テストは作業ブランチへの push の check-assets.yml で回す」→ 「マージ前の手動実行の check-assets.yml で回す」（ほかのワークフローなので範囲の外）
+  - ほかのセッションでマージが止まったときの戻し方（この指示のマージの範囲。マージした後のこと）: hook が止めた理由の文のとおり `gh workflow run check-assets.yml --ref <作業ブランチ>` を1回実行して success を待ち、push し直す。API を引けないときや判定の誤りで止まり続けるときは、hook の変更を戻す（docs/notes/branch-operations.md「マージを戻すとき」で、このマージの範囲のうち .claude/hooks/mj-git-guard.py と scripts/tests/test_git_guard.py を戻す。hook は作業ツリーのファイルを毎回読むので、戻した版を取り込んだ作業ブランチではすぐ効かなくなる）。check-assets.yml の `on.push` も戻すと、push のたびの起動に戻る
+- 未確認の項目:
+  - `on.push` を外した後に、作業ブランチへの push で check-assets が起動しないこと（外していない）
+  - 手動実行（`gh workflow run check-assets.yml --ref work/1211-wkp-gate`）の後に `--dry-run` が通ること（push の実行の success で通ることは確かめた）
+  - 自己レビュー（行っていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
