@@ -122,17 +122,57 @@ CHAT-1211-WKP-46 の調査（12/1〜10 の 4,639分のうち 58% が作業ブラ
 - 指示文の目的「1回を60秒未満」は、テストを回す run（8割強）では満たせない。node のテスト 20秒と Python のテスト 55秒だけで60秒を超える。WKP-46 の「月 最大 約2,300分減」は全 run が1分になる場合の上限で、今回の形ではその2割弱
 - 初めの推定では `decide` の戻り値（タプル）を真偽に使って全件「回す」と数え、また cloudflare の位置をコミット日時だけで取って差分が空の run を365件出した。どちらも直して数え直したのが上の数字
 
+### 手順3（自己レビュー）
+
+1回目（新しい文脈のサブエージェント、`git diff origin/cloudflare...HEAD -- .github scripts docs/notes`、観点は docs/notes/self-review.md と security.md「点検の観点」）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: check-assets.yml「workers/ の変更を確かめる」の `git diff --name-only` に改名検出が効き、workers/ で消して足す変更では消した側の blob を取りにいって、部分クローン（資格情報なし）では exit 128 でジョブが落ちる（レビュー側が blob なしのクローンで再現） | 直した（97cad047af。`--no-renames` を足し、check-assets.yml の `git diff --name-only` の行すべてに `--no-renames` があることを検査） |
+| 提案: test_top_page・test_search_match は docs/ の下も含めて全 `.html` を読むが、判定は docs/logs の `.html` を「読まない」とする | 直した（97cad047af。docs/ の下の `.html` を「読む」に入れた） |
+| 提案: `git diff --name-only` が日本語のパスを引用符付きで返し、`docs/` で始まらず「読む」に倒れる（安全側だが、日本語名の添付を含むログだけのブランチでテストを回す） | 直した（97cad047af。`-c core.quotePath=false`） |
+| 提案: docs/notes/books-covers.md・pro-pages.md に「週次と手動の all のときだけ取得」の記述が残る（作業ブランチの dry_run では取得しないことが無い） | 見送り（マージの条件 (3) の差分の範囲の外。`## 報告`「判断が必要なこと」） |
+| 補足: cloudflare を取り込んだだけの push ではテストを回さないので、cloudflare に直接入る bot のコミットで落ちるテストは作業ブランチでは気づけない（毎朝の update-live-channel の「テスト」が拾う）。強制 push で before が無いと、純増の段が約3秒余計にかかって merge-base に戻る（動きは正しい） | 意図どおり（2026-11-27 の決定の「docs の変更で落ちるテストを cloudflare に入る前に見つける」は、作業ブランチ自身の docs の変更では回るので損なわない） |
+
+- 修正前の確かめ: 新しい検査3件（`test_non_ascii_path_is_not_quoted`・`test_checkout_is_blobless` の `--no-renames`・`test_paths` の `.html`）を直す前に流し、3件とも FAIL。直した後は `python3 -m unittest discover -s scripts/tests` が Ran 3020 tests、OK
+- 97cad047af の push の check-assets: run 48682416354、success、ジョブ 93秒（00:32:08〜00:33:41 UTC）
+
+2回目（新しい文脈のサブエージェント、97cad047af の差分だけ）。レビュー側も、新しい検査3件が修正前のコードで落ち、修正後に通ることを確かめた:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: docs/ の下の `.html` だけを変えた push では、`on.push.paths`（`!docs/**`）で check-assets 自体が起動せず、判定の「`.html` は読む」まで届かない（docs/logs に search_match を使うページの写しを置くと test_search_match が落ちたまま cloudflare に入りうる） | 見送り（`paths` の絞りに前からある穴。2回目のレビューの後に直すとレビューを受けていない変更になるので直さず、`## 報告`「判断が必要なこと」。直し方の候補は `paths` に `'docs/**/*.html'` を足し、冒頭のコメントと docs/notes/github-actions.md の一覧の行も直す） |
+| 提案: github-actions.md の一覧の check-assets.yml の行の「テストの読むパス」に docs/ の下の `.html` が無い | 見送り（上の要修正と一緒に直す。`## 報告`「判断が必要なこと」） |
+| 提案: `--no-renames` の検査は文字列「git diff --name-only」にしか当たらず、`git -c … diff --name-only` や `--name-status`・`--stat` を素通りする | 見送り（今のワークフローにその書き方は無い。`## 報告`「判断が必要なこと」） |
+| 提案: `core.quotePath=false` でも `"`・`\`・タブ・改行を含むパスは引用符付きで返る（「読む」に倒れるだけで安全側） | 見送り（`-z` で受ける形が候補。`## 報告`「判断が必要なこと」） |
+
+- 往復は2回で終わり。2回目の後にコードは直していない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1211-wkp-ci
 - ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-ci/docs/logs/CHAT-1211-WKP-47.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-ci
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（ページ・生成物は変えていない。ワークフローと scripts/ だけ）
+- マージ: 未（平野さんの判断待ち。条件 (2) の2点目と (4) を満たさない）
 - issue: #564
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - マージの条件の照合（`## 経過`「作業ブランチで起こして確かめた結果」「手順3」）:
+    - (1) は満たす（Ran 3020 tests、OK。判定の検査を足した）
+    - (2) は4点のうち3点を実物で確かめた。最初の push は起動せず、`scripts/` を変えた push は run 48680792124 でテストを回して success、手動の all（dry_run）は run 48680809741 で取得の2段が skipped のまま success。残る「ログ・決定だけの push で60秒未満の success」は起こせない。ログ・決定だけの push は今の paths の絞りで check-assets がそもそも起動しない（0分）。テストを飛ばす道筋（ログだけのブランチが cloudflare を取り込んだ push）は、このブランチ自身がワークフローを変えているのでマージ前には通らない。判定は一時の git リポジトリの検査で確かめた。この確かめで足りるとするか、マージ後に別の作業ブランチで起こして確かめる形に読み替えるかを決めてほしい
+    - (3) は満たす（差分は8ファイルで、条件の範囲の中）
+    - (4) は満たさない。2回目のレビューの要修正1件を直していない: docs/ の下の `.html` だけを変えた push では paths の絞りで check-assets が起動しない。前からある穴だが、今回の判定で `.html` を「読む」に入れたので食い違いが見える形になった。2回目の後に直すとレビューを受けていない変更になるので見送った。続きの指示で直すかを決めてほしい。直す場合は paths に `'docs/**/*.html'` を足し、冒頭のコメントと docs/notes/github-actions.md の一覧の行も直す
+  - check-assets の1回の所要: 前は約110秒（WKP-46。チェックアウト29秒・node のテスト19秒・Python のテスト52秒）で、課金は2分。後はテストを回す run が93〜97秒（チェックアウト12秒）で課金は2分のまま。テストを回さない run は約15秒の見込みで課金は1分（段の時刻からの見込みで、実物では起こしていない）
+  - 月あたりの減りの見込み: 約400分。12/1〜10 の push 940回に新しい判定を当てると、テストを回さないのは152回（286分 → 152分）で、780回は今もテストを回す。案D は作業ブランチの dry_run の all の1回で約2.5分減る見込み（WKP-46 の③-e では月 約600分。今回の run は job regenerate が3分12秒）
+  - 指示文の目的「1回を60秒未満」は、テストを回す run（8割強）では届かない。node のテスト20秒と Python のテスト55秒だけで60秒を超える。ジョブを分けない前提の下で縮めるには、テスト自体を速くするか、回すテストをパスごとに絞る（docs/ の外のパスも、テストが読むものに絞る）必要がある。続けるかを決めてほしい
+  - 自己レビューの提案で見送ったもの（`## 経過`「手順3」）:
+    - docs/notes/books-covers.md と docs/notes/pro-pages.md に「週次と手動の all のときだけ取得」の記述が残る。条件 (3) の範囲の外なので直していない
+    - `--no-renames` の検査が文字列「git diff --name-only」にしか当たらない
+    - 引用符・タブ・改行を含むパスは今も引用符付きで返る（テストを回す側に倒れるので安全側）
+  - 「並列化（ジョブを分ける）は採らない」は、指示文自身が決定ではなく前提としているので、docs/decisions に写していない
+- 未確認の項目:
+  - テストを回さない run の所要と課金（1分）は実物で起こしていない。マージした後、ログ・決定だけの作業ブランチが cloudflare を取り込んで push したときの check-assets の run の段（「テストを回さない」の行と、ジョブの所要）を見れば確かめられる
 - エラー: なし
 
 <!-- guide-links -->
