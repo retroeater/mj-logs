@@ -66,6 +66,104 @@ Chat-Ref: CHAT-1211-SRV-35
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。冒頭の雛形の行（Chat-Ref・マージ・作業ブランチ・片付け・貼る時機・共通手順）に欠けは無い
+- 知見 → 選んだ層 → 理由 の表は指示文の「前提」にある（#492）
+- work/1211-srv を origin/cloudflare 174a98368e に合わせた（ff のみ）。ログ先行の push は e59c09e51c。#734 に着手中のコメント（issuecomment-7615820932）
+
+### 1. 重なり・直す規則・候補を出すページ
+
+- 未マージの work/ のうち style.css を変えるもの:
+
+| ブランチ | 変えるファイル | 候補の規則・候補の JS との重なり |
+|---|---|---|
+| work/1204-prp-nenpyo | style.css（5506 付近）・pro.js | 無い（別の箇所） |
+| work/1210-fcs | league.js・style.css（3488・4992・7784 付近）・style.min.css | 無い（別の箇所） |
+| work/1211-lvp | — | origin/cloudflare に入っていた |
+
+- 直す4つの規則は実物どおり（`.mj-houou-suggest` 6089 付近・`.mj-log-suggest` 7463 付近・選んだ行の地 6108 付近・`.mj-saikyo-n-suggest`）。`.mj-houou-suggest` を出すのは generate_houou_pages（houou・jwrc・ouka・wrcr の players）・generate_live_pages・generate_pro_pages（pro/・pro/compare）・generate_title_pages（最近見た選手）・assets/nav.js（ナビの AI 検索）。log/ は `.mj-log-suggest`、saikyo/vs は `.mj-saikyo-n-suggest`。calendar は候補の枠を持たない（行だけ）。前提と食い違いなし
+
+### 2. 直したもの（ee249c05f0）
+
+- `.mj-houou-suggest`・`.mj-log-suggest`・`.mj-saikyo-n-suggest`: 強調色（`--mj-n-accent`）の1px の枠線と影（0 6px 16px rgba(0,0,0,.16)）。saikyo/vs は上に 8px あける
+- ↑↓で選んだ行・hover: 地は `--mj-n-pressed` のまま、左に強調色の3px の帯（inset の影）
+- style.min.css を build_style_min.py で書き直した
+- scripts/tests/test_css_override_scope.py（P1）: 上書きの節（「新サイトのデザインの基本の形…」〜「新しいナビ」）の規則のうち、節の頭の印（`.mj-houou`・`.mj-houou-race`・`.mj-404`・`.mj-nav-new`・`.mj-race`・`:root`・`body`）を持たないセレクタを取り出し、節の外の代表12ページ（live/・title/・saikyo/vs・最強戦の年度の卓・wayhome・r/・rh_results）の HTML と読む JS（節の内のページも読む JS は除く）に出るクラスを当てるものを、許す一覧に無ければ落とす。許す一覧の古い項目も落とす
+- docs/notes/self-review.md の観点に「共通のクラスを変えたら、そのクラスを使う全ページを撮る」
+- docs/decisions/operations.md に知見→層→理由の表
+
+### 3. テスト
+
+- `python3 -m unittest discover -s scripts/tests`: 3103 件 OK（skipped=1）
+- P1 が漏れを拾うかの確かめ: 節の末尾に一時的に `.mj-live-n-list { border: 0; }` を足すと `test_no_unlisted_leak` が `['.mj-live-n-list'] != []` で落ちた（戻した）。直す前の style.css でも通る（候補の規則は許す一覧に入るため）。このテストの効き目は、新しい漏れを拾うこと
+
+### 4. 確かめ (a): 候補を出す全ページ（112枚ずつ、直す前 174a98368e と後をローカルで撮った）
+
+14 の場面 × 明暗 × 390（isMobile・hasTouch）/1280 × 出した状態・ArrowDown の状態。ひらがな（さくら・かつまた）で打った。
+
+| ページ（操作） | 直す前 | 直した後 |
+|---|---|---|
+| live/（「さくら」） | 候補の枠は白（暗は #1c1c1e）の地だけで枠・影が無く、下の結果のカードと同じ形。↑↓で選んだ行は #ececf0 の地だけで見えにくい | 強調色の枠と影で、結果のカードと別のものに見える。選んだ行に左の強調色の帯 |
+| live/?taikai=ourai（絞り込みの後に「さくら」） | 地の上の絞り込みの行・候補・カードが似た見た目 | 候補だけ枠と影を持つ |
+| houou・ouka の players（「かつまた」） | 同上（枠・影なし） | 枠・影・選んだ行の帯 |
+| pro/・pro/?place=東京（「かつまた」） | 候補の1行が絞り込みの行「所属: 東京 × 解除」と並んで区別しにくい | 候補だけ枠と影。帯で選んだ行が分かる |
+| pro/compare | 枠・影なし | 枠・影・帯 |
+| saikyo/players | 枠・影なし | 枠・影・帯 |
+| saikyo/vs（「勝又」） | 候補の1行が下の「注目の対戦カード」と同じ白い面 | 枠と影、上に 8px。↑↓の選択はもとから無い（Tab で移る） |
+| title/（最近見た選手） | 枠・影なし | 枠・影・帯 |
+| ナビの AI 検索（/・wayhome/） | 枠・影なし | 枠・影・帯（wayhome/ の全幅の差は枠の 1px で下が 2px 下がった分） |
+| log/（「新宿」） | 枠・影なし | 枠・影。↑↓の選択はもとから無い（ボタンを Tab で移る） |
+| calendar | 候補の枠を持たない | 画素まで同じ |
+
+- 指（touch、iPhone 13 の模擬）で候補の先頭を押した（明暗）: live/ は ?player=櫻井勇馬 へ、pro/ は /pro/kenji.katsumata.17/ へ、houou/players は ?name=勝又健志 へ、log/ は ?station=新宿 へ、saikyo/vs は（「勝又」で）?name=勝又健志 へ進んだ。ページのエラーは無し
+- saikyo/vs はひらがな「かつまた」で候補が0件。直す前も0件（この指示の範囲外。#752 の確かめの観点に当たる）
+
+### 5. 確かめ (b): 候補を出さないページ（SRV-27 の代表13ページ×明暗×390/1280、印刷8ページ）
+
+- 画面: 画素の違いは live/ 暗 390 の画面と全体の2枚（x16〜374・y207〜834 の 0.697%／0.557%、SRV-27 の既知のノイズと同じ範囲）と pro/ayumu.shikata.39/ 暗 1280 全体の 0.001%（既知のノイズ）だけ
+- 計算済みスタイル: 違うのは、隠れている候補の枠そのもの（live/ の #live_suggest・log/ の #log_suggest・pro/ の #houou_suggest・title/ の #title_recent）の border だけで、各ページ1要素。ほかの要素とカスタムプロパティは一致
+- 印刷8ページ: 画素まで一致、帯・隠し文字・余白などの数値も一致
+
+### 6. 確かめ (c): サブエージェントのレビュー（1回）
+
+要修正3件・提案3件。止まる条件（レビューで要修正）に当たったので、直さずに止まった。1・2 は実物で確かめた（`SCOPED` に `\bbody\b`、style.css 6042 の `.mj-houou-card-body` を assets/top_ask.js が使う。#555555/#ececf0 = 6.33:1、#aeaeb2/#2c2c2e = 6.30:1）。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正1: テストの `\bbody\b` が `-body` を含むクラス名にも当たり、`.mj-houou-card-body`（節の中・限定なし、ナビの AI 検索で全ページに出る）が検査から抜ける（test_css_override_scope.py の SCOPED） | 直さずに止まった（判断1） |
+| 要修正2: ↑↓・hover で選んだ行の地（`--mj-n-pressed`）の上の灰色の字が、今でも 7:1 を割る（明 6.33・暗 6.30・動画 6.17・r/ 5.95）。足したコメント「地を濃くすると 7:1 を割るため地は変えない」は事実と合わない（hover の地はもとから pressed） | 直さずに止まった（判断2） |
+| 要修正3: 許す一覧の `.mj-houou-suggest-item.is-recent:has(.mj-houou-recent-badge)` の理由「houou/ 系と title/ で同じ」が誤り（badge を出すのは league.js・saikyo.js だけ）。`leaks()` がセレクタのクラスのどれか1つが外に出れば数えるため | 直さずに止まった（判断1） |
+| 提案4: 許す一覧はセレクタだけを見て宣言を見ないので、`.mj-houou-suggest` に `border: 0` を書き戻す事故は再び通る | 判断1 に含めた |
+| 提案5: `.mj-nav-new` は全ページに付く・内外で共有する JS は見ない・`:root`/`body` を含めば印ありになる、の上限を `簡略化:` で残す | 判断1 に含めた |
+| 提案6: decisions の「直したもの」に style.css の3つの規則が無い | 直さずに止まった（続きの指示で直す） |
+
+問題なしとされた点: 3つ（候補の枠・絞り込みの行・結果のカード）は見分けられる。枠線は 3:1 以上（紺 面 8.92・暗 8.07・動画 7.39・r/ 9.06）、左の帯も 3:1 以上。上書きの効く先は決定の目的どおり。受け持ちの外の変更は無い。
+
+### 7. プレビュー
+
+- 作業ブランチ ee249c05f0 の check-runs: Workers Builds: mj success・check success。プレビューの style.min.css に新しい規則（inset 3px の帯）が入っていることを確かめた（URL はターミナルへの最終報告にだけ書く）
+
+## 報告
+
+- 状態: 判断待ち（サブエージェントのレビューで要修正が出て、直さずに止まった）
+- ブランチ: work/1211-srv
+- ログ: docs/logs/CHAT-1211-SRV-35.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
+- 確認用URL: ターミナルへの最終報告に書いた（作業ブランチのプレビュー）
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
+- issue: #734 に状態をコメント
+- 判断が必要なこと:
+  1. P1 のテストの直し方（レビューの要修正1・3、提案4・5）。案A: `body` を要素名だけに当て（`.mj-houou-card-body` を許す一覧に足すか節の印で絞る）、`leaks()` をセレクタの全クラスが外に出るときだけ数える形にし、許す一覧の誤った1件を外し、上限を `簡略化:` で1行残す。案B: 案A に加え、許す一覧の候補の項目に宣言（border・box-shadow など）を固定して、変わったら落とす（今回の事故の再発をテストで止められる。項目ごとの手入れが増える）
+  2. 選んだ行（↑↓・hover）の地の上の灰色の字が 7:1 を割る（明 6.33・暗 6.30。直す前から）。案A: 選んだ行の灰色の字だけ本文の色（`--mj-n-text`）に上げる。案B: 選んだ行の地を薄くする（明 #f2f2f7 程度。行の区切りとの差が減る）。どちらでも、足したコメントの「地を濃くすると割るため」は直す
+  3. プレビューで見てほしいページと操作（明暗の両方で。iPhone で指で押す）: live/ で「さくら」と打つ／live/ でタイトル戦（例: 桜蕾戦）で絞り込んでから「さくら」と打ち、絞り込みの行と候補とカードが見分けられるか／pro/ で「かつまた」と打つ（所属で絞った後も）／houou/players/ で「かつまた」と打ち ↓ キー／title/ を開いて検索欄を押す（最近見た選手）／ナビの AI 検索で「かつまた」と打つ／log/ で「新宿」と打つ／saikyo/vs/ の左の欄で「勝又」と打つ
+  4. saikyo/vs はひらがな「かつまた」で候補が0件（直す前も0件）。#752 の確かめの観点に入れるか
+  5. ほかの指摘の答えの後、続きの指示で直してレビュー（差分だけ）を受け、マージする
+- 未確認の項目: iPhone の実機での見え方・押し方（Code からは確かめられない。判断3 で平野さんに見てほしい）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
