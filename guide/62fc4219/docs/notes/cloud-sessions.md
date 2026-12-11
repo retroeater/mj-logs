@@ -156,7 +156,7 @@ GitHub MCP の道具は無い（2026-12-09 に別の2つのセッションで実
   ガイド文書に書かない情報はログと同じ。写す一覧は `python3 scripts/sync_guides.py --dest <任意> copy --after HEAD --list`
 - **Actions の実行結果も書き出す。** 写しの実行のたびに、`scripts/actions_status.py` が
   各ワークフローの直近5回の実行を mj-logs の `actions/status.md` に上書きする（#498）。
-  同じ実行で、直近26時間の異常（1〜6節: 失敗など・予約実行の未実行・所要時間の異常・初回成功・未報告のログ・Actions の使用量）、国家サイバー統括室の投稿（7節。毎朝の運行のジョブ `xcyber` のログから、#689）、mj-logs へ写さなかったファイル（8節）、開いている常設 issue（9節、#564）、Claude 公式の X の投稿（10節。7節と同じジョブのログから、#743）を朝の報告用に `actions/morning.md` へ書く
+  同じ実行で、直近26時間の異常（1〜6節: 失敗など・予約実行の未実行・所要時間の異常・初回成功・未報告のログ・Actions の使用量）、国家サイバー統括室の投稿（7節。毎朝の運行のジョブ `xcyber` のログから、#689）、mj-logs へ写さなかったファイル（8節）、開いている常設 issue（9節、#564）、Claude 公式の X の投稿（10節。7節と同じジョブのログから、#743）、Claude の changelog（11節。同じジョブのログから、#749）を朝の報告用に `actions/morning.md` へ書く
   （`scripts/morning_report.py`。予約は各ワークフローの `on.schedule` と mj のクローンの `workers/scheduler/schedule.json` から作る）。
   セッションでも `GITHUB_REPOSITORY=retroeater/mj python3 scripts/actions_status.py --dest <任意>` で同じ表を手元に作れる（環境変数のトークンを使う）
 - ログの `## 報告` などの書き換え方（最後の一致を相手にする）と、最終報告に公開ログの URL を書く前の写しの確かめは `docs/logs/_template.md`

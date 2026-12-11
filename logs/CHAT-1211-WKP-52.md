@@ -243,6 +243,8 @@ run-daily の計: 12/1〜10 は1日 約49分（月 約1,480分）、今朝は58�
 ### 決定・コメント・cloudflare
 
 - 指示文の「決定（2026-12-11、平野さん）」を docs/decisions/automation.md に足した
+- #564 に要約をコメントした（https://github.com/retroeater/mj/issues/564#issuecomment-7612851893）。本文・状態・ラベルは変えていない
+- cloudflare へ: origin/cloudflare が祖先でなかったので取り込み（衝突なし、ほかのセッションのログ2件）、作業ブランチへ push してから確かめ直して `git push origin work/1211-wkp-survey:cloudflare`（d07f91c2bc..0f084ccbd1）。送った差は docs/decisions/automation.md と このログだけ
 
 ## 報告
 
@@ -251,7 +253,7 @@ run-daily の計: 12/1〜10 は1日 約49分（月 約1,480分）、今朝は58�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-52.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-survey
 - 確認用URL: なし（調査だけ）
-- マージ: ログと決定だけを cloudflare へ入れる（範囲は下の追記）
+- マージ: ログと決定だけを cloudflare へ入れた（d07f91c2bc..0f084ccbd1。取り込みは衝突なし。この最終ログは docs/logs だけの追いの push）
 - issue: #564
 - 判断が必要なこと（月の分は 12/1〜10 のペース、$ は1分 $0.006。詳細は `## 経過`）:
   - 案A: check-assets を「マージ前の1回」（作業ブランチでの手動実行）にし、mj-git-guard で「success の実行が無ければ cloudflare への push を止める」: 月 約2,900分減（約 $17）。失うものは途中の push での検知・マージのたびの1〜2分の待ち・警告がマージの時だけになること。12/1〜11 の失敗39回のうち、手元のテストで見つからなかった欠陥は0件（間欠的な失敗1件を除く）。hook を通らない経路（`sh -c`・GitHub MCP の push など）は残る。推奨: 採る。失敗を見ないままのマージ（CHAT-1207-AIC-84 の型）も今より止まる。実装はワークフロー・hook・branch-operations.md を変える別の指示
@@ -276,12 +278,12 @@ run-daily の計: 12/1〜10 は1日 約49分（月 約1,480分）、今朝は58�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d07f91c2）: https://github.com/retroeater/mj-logs/tree/main/guide/d07f91c2
+ガイド文書（この版を写した時点の最新、mj 62fc4219）: https://github.com/retroeater/mj-logs/tree/main/guide/62fc4219
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/62fc4219/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md

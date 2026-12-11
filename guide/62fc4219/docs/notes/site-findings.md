@@ -111,8 +111,11 @@ Google Charts依存の6ページ（ブラウザ側で描画するため上のコ
   全解像度に対応できるが、Rのベクター原本が必要
 - Web App Manifest。PWA化を却下済みのため見送り。Androidもmanifestが
   なければ apple-touch-icon を拾うため、アイコン品質の面では不要。
-  theme-color は manifest 不要で効くが、video_wayhome が濃色固定のため
-  全ページ共通値を置けず、ページ別の出し分けは手間に見合わない
+  theme-color は manifest と別に入れた（系統ごとの値。docs/notes/design.md の
+  `theme-color` の行、2026-12-11、#271）。iOS 26 以降の Safari は theme-color を
+  使わず、ページの背景の色から帯の色を決める（確かめた範囲。Apple の公式の
+  告知は無い。WebKit Bugzilla 301756、Apple Developer Forums の thread 801239）。
+  効くのは主に Android の Chrome など
 
 ### index.html の特殊性（#15）
 
