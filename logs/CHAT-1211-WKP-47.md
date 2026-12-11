@@ -150,7 +150,7 @@ CHAT-1211-WKP-46 の調査（12/1〜10 の 4,639分のうち 58% が作業ブラ
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1211-WKP-48
 - ブランチ: work/1211-wkp-ci
 - ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-ci/docs/logs/CHAT-1211-WKP-47.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wkp-ci
@@ -158,6 +158,7 @@ CHAT-1211-WKP-46 の調査（12/1〜10 の 4,639分のうち 58% が作業ブラ
 - マージ: 未（平野さんの判断待ち。条件 (2) の2点目と (4) を満たさない）
 - issue: #564
 - 判断が必要なこと:
+  - 回答（2026-12-11、平野さん。CHAT-1211-WKP-48 の指示文の決定）: `docs/` の `.html` の穴は直す（paths に `'docs/**/*.html'`、冒頭のコメントと github-actions.md の一覧の行も直し、もう一度レビューを受ける）。(2) の2点目「ログ・決定だけの push で60秒未満の success」はマージ後の確かめに読み替える。「1回を60秒未満」は遅いテストを手元で測って洗い出すところから（テストのコードは変えない）。レビューの提案の見送り3件は、books-covers.md・pro-pages.md は案D と食い違えば WKP-48 で直し、`--no-renames` の検査と引用符付きのパスは見送りのまま（チャット側の扱い）
   - マージの条件の照合（`## 経過`「作業ブランチで起こして確かめた結果」「手順3」）:
     - (1) は満たす（Ran 3020 tests、OK。判定の検査を足した）
     - (2) は4点のうち3点を実物で確かめた。最初の push は起動せず、`scripts/` を変えた push は run 48680792124 でテストを回して success、手動の all（dry_run）は run 48680809741 で取得の2段が skipped のまま success。残る「ログ・決定だけの push で60秒未満の success」は起こせない。ログ・決定だけの push は今の paths の絞りで check-assets がそもそも起動しない（0分）。テストを飛ばす道筋（ログだけのブランチが cloudflare を取り込んだ push）は、このブランチ自身がワークフローを変えているのでマージ前には通らない。判定は一時の git リポジトリの検査で確かめた。この確かめで足りるとするか、マージ後に別の作業ブランチで起こして確かめる形に読み替えるかを決めてほしい
@@ -178,12 +179,12 @@ CHAT-1211-WKP-46 の調査（12/1〜10 の 4,639分のうち 58% が作業ブラ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6fddfa25）: https://github.com/retroeater/mj-logs/tree/main/guide/6fddfa25
+ガイド文書（この版を写した時点の最新、mj b1931a0c）: https://github.com/retroeater/mj-logs/tree/main/guide/b1931a0c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6fddfa25/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
