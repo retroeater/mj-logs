@@ -121,15 +121,38 @@ check-assets でテストを回す回（約8割、CI で約93〜97秒・課金2�
 - 修正前の確かめ: 新しい検査3件を足して直す前のコードで流し、3件とも落ちた（死んだワーカーは60秒の打ち切りで TimeoutExpired、ほか2件は「回した件数 2 が discover の 4 件と違う」）。直した後は7件 OK。手元の並行は 18.9秒・3,033件で discover と一致、forkserver でも OK。`os._exit(3)` のテストを置いたディレクトリでは、0秒で BrokenProcessPool・rc=1
 - 直した版の check-assets: run 48704220488、success、ジョブ 52秒（03:13:59〜03:14:51 UTC）。チェックアウト 12秒、node 2秒（duration_ms 860）、依存 2秒、Python 32秒（「プロセス1: 77 ファイル・1644 件・28.2秒」「プロセス2: 76 ファイル・1389 件・30.2秒」「Ran 3033 tests(discover は 3033 件)」）
 
+2回目（新しい文脈のサブエージェント、5634e2daa0 の差分だけ）。要修正は無し:
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: ファイルの選び方が discover と違う。識別子として正しくない名前（`test-x.py` など）を discover は飛ばすが、このスクリプトは拾う。また下位のパッケージ（`__init__.py` のある下位ディレクトリ）を見ない。どちらも件数の食い違いで落ちる側で、黙って漏れることは無い。今の scripts/tests には該当なし | 見送り（2回目のレビューの後にコードを直すとレビューを受けていない変更になる。安全側に倒れるので #564 のコメントに移す） |
+| 提案: 子のプロセスが死んだとき、どのファイルで死んだかが出ず、それまでに落ちたファイルの出力も捨てる | 見送り（同上。#564 のコメントに移す） |
+| 確かめ: 読み込めないファイル（`_FailedTest`・`ModuleSkipped`）の除き方は件数も合う。forkserver・spawn の initializer は害なし。3.13 の forkserver と 3.14.6 で 3,033件が一致 | 意図どおり |
+
+- 往復は2回で終わり。2回目の後にコードは直していない
+
+### 手順4（取り込みとマージの条件）
+
+- `git merge --no-edit origin/cloudflare`（2コミット。どちらも docs）。docs/decisions/automation.md の末尾の追記どうしが衝突した（CHAT-1211-CBL-06 の節とこの指示の節）。止まる条件の「末尾の追記どうし」に当たるので、cloudflare 側の節の後にこの指示の節を並べて解いた（9ea9fb66d3）
+- 取り込み後の手元: `python3 -m unittest discover -s scripts/tests` は OK、`python3 scripts/run_tests_parallel.py` は「Ran 3033 tests(discover は 3033 件)」で OK、node のテストは 111件 pass
+- 取り込みの push は docs だけなので check-assets は動かない。差にある検査対象のパスを最後に変えた push は 5634e2daa0 で、run 48704220488 が success
+- マージの条件:
+  - (1) Python と node のテストが通る。2プロセスに分けて回した件数の合計（3,033件）が discover の件数と一致する
+  - (2) `scripts/` を変えた push の check-assets が success（48702938604・48704220488）。所要の前と後は `## 経過`「作業ブランチの check-assets」と「手順4（自己レビュー）」の表と行
+  - (3) Python の段は 52〜53秒 → 32秒（約20秒減）なので、案4 は入れたまま
+  - (4) `git diff --name-only origin/cloudflare...HEAD` は10ファイル: check-assets.yml・docs/decisions/automation.md・WKP-48 と WKP-49 のログ・docs/notes/github-actions.md・scripts/run_tests_parallel.py・calendar・ime_enter・live_status の各 test.js・scripts/tests/test_run_tests_parallel.py。test_search_match は変えていない（案2 は入れていない）
+  - (5) 自己レビューで直していない要修正は無い
+  - 止まる条件: 同じファイルの同じ箇所を変える未マージのブランチは無い。取り込みの衝突は末尾の追記どうしだけ。案4 に新しいパッケージは要らない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 98b33f4f）: https://github.com/retroeater/mj-logs/tree/main/guide/98b33f4f
+ガイド文書（この版を写した時点の最新、mj 2a2b83b2）: https://github.com/retroeater/mj-logs/tree/main/guide/2a2b83b2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
