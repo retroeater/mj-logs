@@ -209,28 +209,52 @@ def page(meta_, body, prefix, extra_head="", noindex=False, has_lead=True):
 - Workers Builds（e75a3d20b0）: completed / success
 - プレビュー（360、明るい・暗い配色）: ouka/race/ 第16期 A（第8節）・B（第5節）で入替戦の行は 1行・3行、行と順位のマスの地は全行同じ（白／#1c1c1e）、帯「決定戦・入替戦・降級」「昇級・入替戦・降級」は出る。予測の表（43前 B1 第3節、1280）の行に乗ったときの地は rgb(242,242,247)（暗い配色 rgb(0,0,0)）、昇級の字は rgb(194,65,12)（暗い配色 rgb(251,146,60)）
 
+
+### 自己レビュー（2回目）
+
+1回目の後の直し（3コミット）と、取り込みの衝突の解き方だけを新しい文脈のサブエージェントに見せた（1回目の指摘は再報告させない）。サブエージェントのテストは 3,047件 OK。直す前のコードを別に展開して `test_book_not_set` が FAIL（Ampai を読んだ）になることを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| docs/notes/houou-race.md の途中棄権の行の「（枠の中なら降級の色）」が古い（要修正） | 直した（docs のみ、10897a4397） |
+| docs/notes/github-actions.md「呼ばれるワークフローに新しい Secret を足すとき」の手順2の列挙に `import-houou-ampai` の `regenerate`（と前からある `run-daily` の `logpage`）が無い | 直した（docs のみ、10897a4397） |
+| `assets/league_race.js` のコメント（帯より上・下の色、`tintOn`）が、色を出さなくなった後も残る | 見送り（league_race.js はこの指示で変えていない。2回目の後にコードを変えない。「判断が必要なこと」） |
+| style.css のコメント「z-up・z-down を付けたまま」は z-play-* も含む | 見送り（同上） |
+| 予測の表の行に乗ったときの地が、暗い配色ではページの地 #000000 になり、面 #1c1c1e の中で穴のように見えうる（暗い配色は `--mj-n-pressed` #2c2c2e でも 6.16:1・5.48:1 で足りていた） | 見送り（見た目の判断。プレビューで見てほしいことに書いた） |
+| `test_book_not_set` の `--check-write` の側で `sheets_write.authorized_session` を押さえていない（直す前のコードでは別の例外で落ちる） | 見送り（テストは直す前に落ち、直した後に通る。2回目の後にコードを変えない。「判断が必要なこと」） |
+| `concurrency` に `queue: max` が無く、3本目で待っていた2本目が取り消される | 見送り（手動実行だけで、取り消された本は何も書かない） |
+
+- 2回目の後の直しは docs だけ（10897a4397）。コード・生成物は2回目の後に変えていない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1210-fcs
 - ログ: https://github.com/retroeater/mj/blob/work/1210-fcs/docs/logs/CHAT-1211-FCS-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1210-fcs
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページ: 昇降級予測の第43期前期 B1 第3・5節、第42期 A1 第10・13節、第28期後期 D2、選手名の検索、houou/players/、順位変動（houou/race/ の同じ期・リーグ、ouka/race/ 第16期 A・B）。この版の印: 表に「最終」の列が無く、帯が「昇 級　予測 +116.4」の形
+- マージ: 未（平野さんの判断待ち）
 - issue: #376
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - **取り込みをしていない**（第43期後期 B 以下 第4節）。理由は2つ: (1) ブックの URL が作業中に届かなかった（定数は空。空なら生成は進行中の期を出さず、取り込みは書く・確かめる前に止まる）、(2) 新しいワークフローは既定ブランチ（cloudflare）に無いので、作業ブランチの ref では起動できない（`.claude/rules/workflows.md`）。手順3の「作業ブランチの ref で check_write → dry → apply」はできない。案: (a) ブックの ID を入れて dry 既定のままマージし、cloudflare で check_write → dry → apply を実行する（apply の再生成は cloudflare に入り、本番に出る。予測のページは未公開のまま）、(b) 作業ブランチで一時的に旧の形（`regenerate-page.yml` の job）を戻して実行し、後で消す。ID を入れるときは `scripts/check_sheets_reader.py` の `BOOKS` に「R_昇降級予測」を足す要がある（足さないと `test_books_cover_every_id_in_code` が落ちる）
+  - 新しい仮置き46〜53（`## 経過`「新しい仮置き」）: 46 最後の節の帯は「最終 <境の点>」、47 最後の節より前の帯は「予測」だけ、48 帯の点の書き方は表と同じ（負は ▲、人数は出さない）、49 行の色をやめる CSS は race の4ページに効く、50 押せる行は乗ったときの地で示し名前に下線は付けない、51 暗い配色の確率の字 #fb923c・#60a5fa、52 検索欄は placeholder も読み上げも「選手を探す」、53 check_write はシートの値のある行の数も出す
+  - 行の色をやめたことで、公開済みの女流桜花の順位変動（ouka/race/）の入替戦の行（7期分）も色が無くなる（自己レビュー1回目の指摘で消した。決定「行の色は要らない」を入替戦の行にも当てた）。houou・jwrc・wrcr の順位変動に入替戦のデータは無い
+  - プレビューで見てほしいこと: (1) 帯の中のボーダー（「昇 級　予測 +116.4」）の読みやすさと、最後の節の「最終 +99.6」、(2) 行を押すと連盟プロのページが開くこと（iPhone の Safari で、行の右側〈確率の列〉を押しても開くか。古い iOS の Safari では `tr` を基準にした行全体のリンクが効かないことがある〈pro/ の表の事例〉。プレビューは Chromium だけで確かめた）、(3) 暗い配色で行に乗ったときの地（ページの地と同じ黒で、面の中に穴のように見えないか。明るい配色の確率の字のコントラストのために地の色を変えた）、(4) 暗い配色の確率の字の色（仮置き51）、(5) 順位変動の行の色が無くなった見え方（houou・ouka）
+  - 「選手を探す」を試す手順: 昇降級予測のページの検索欄に「さるかわ」（または「sarukawa」「猿川」）と入れる → 候補に「猿川真寿（東京・17期）43前 B1」が出る → 選ぶと、その選手のいる期・リーグの一覧（29件）が出る → 一覧の行を押すと、その期・リーグの表と、その選手の節ごとの確率（推移）が出て、表のその選手の行が太字・下線になる。個人成績のページ（houou/players/）では「猿川」と入れると同じ候補が出て、選ぶとその選手の成績が出る
+  - 自己レビュー2回目の見送り（`## 経過`「自己レビュー（2回目）」）: `assets/league_race.js` と style.css の行の色についての古いコメント、`test_book_not_set` の `authorized_session` の押さえ。次にコードを変える指示で直すか決めてほしい
+  - 着手前の確認: この指示は CHAT-1210-FCS-01 からの続きの6本目（FCS-01 → 02 → 03 → 04 → 05 → 07）。決定の「ブックは live-channel-writer に編集者…で共有済み、一般的なアクセスは制限付き」は平野さんの画面の写しでの申告で、Code からは確かめていない（check_write で確かめる予定だった）
+- 未確認の項目: 取り込み（check_write・dry・apply）と取り込みの表、第43期後期 C2 第4節のプレビュー（進行中の期の写真・リンクの見え方を含む）、iPhone の Safari での行全体のリンク
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 605c7458）: https://github.com/retroeater/mj-logs/tree/main/guide/605c7458
+ガイド文書（この版を写した時点の最新、mj b1931a0c）: https://github.com/retroeater/mj-logs/tree/main/guide/b1931a0c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/605c7458/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b1931a0c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
