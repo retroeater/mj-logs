@@ -371,38 +371,30 @@ Chat-Ref: CHAT-1211-RSC-45
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ:
-  - work/1209-rsc: 種別 L のコードと run。マージしない。削除は hook に止められ、リモートに残っている（判断が必要なこと 3）。
+  - work/1209-rsc: 種別 L のコードと run。マージしていない。平野さんが GitHub の画面で削除した（CHAT-1211-RSC-46 でリモートに無いことを確認）。
   - work/1211-rsc-log: このログ・決定・RSC-44 のログの直し。cloudflare へ入れた。
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-RSC-45.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1209-rsc
+- 比較URL: なし（work/1209-rsc は削除済み）
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（a340be9344。work/1211-rsc-log から。work/1209-rsc のコードはマージしない）
 - issue: なし（指示文に issue の指定なし）
-- 判断が必要なこと:
-  1. run 47899610594 を取り消せなかった。cancel も force-cancel も、GitHub が HTTP 409「Cannot cancel a workflow run that has not been queued yet.」で受け付けなかった（権限判定の拒否ではない）。
-     - 消す手段としては run の削除（REST の DELETE）が残っている。ただし指示の「取り消す」とは別の操作なので試していない。
-     - 削除してよいか、このまま置くか。
-  2. 78件の表は、23〜78 の Wikidata が題名の一致だけで当てたもの（出演者に萩原聖人がいる項目は0件）。楽天も出演者の欄が空の行がある。
-     - 採否と、どの ID・商品を使うかは、平野さんがシートに入れるときに決める（決定のとおり）。目に付いた点は経過の「表」の前に書いた。
-  3. work/1209-rsc の削除を mj-git-guard が止めた（指示文の許可と hook の規則が食い違う）。
-     - work/1209-rsc はマージしないブランチなので、cleanup-branches.yml では消えない。
-     - 平野さんが GitHub の画面から消すか、hook を外す指示を出すかを決める。
+- 判断が必要なこと: なし（回答: 1 は run は REST でも消せず、GitHub 側の不具合とみて置く〈CHAT-1211-RSC-47 で DELETE が HTTP 403「Could not delete the workflow run」〉。3 は平野さんが GitHub の画面でブランチを削除した〈CHAT-1211-RSC-46 で確認〉。2 はシートに入れるときに平野さんが決める）
 - 未確認の項目:
-  - run 47899610594 は queued のまま（上の 1）。
+  - run 47899610594 は queued のまま残っている（GitHub 側の不具合とみて置く。CHAT-1211-RSC-47）。
   - 楽天の artistName に萩原聖人が無い商品が、萩原聖人の出演作かどうか。
-- エラー: run 47899610594 の取り消しが 409（上の 1）。work/1209-rsc の削除は hook が止めた（上の 3）。
+- エラー: run 47899610594 は、取り消し（cancel・force-cancel）が HTTP 409、REST の削除が HTTP 403 で、残っている（CHAT-1211-RSC-47）。work/1209-rsc の削除は hook が止めたが、平野さんが画面で削除した。
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a340be93）: https://github.com/retroeater/mj-logs/tree/main/guide/a340be93
+ガイド文書（この版を写した時点の最新、mj 32375965）: https://github.com/retroeater/mj-logs/tree/main/guide/32375965
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md

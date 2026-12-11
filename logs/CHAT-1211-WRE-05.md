@@ -58,15 +58,45 @@ WRE のチャット（2026-12-11、CHAT-1211-WRE-01〜04。WRC-R 第8期の反�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット無し。`WRE` は同じチャットの続き。実装を含まない指示（0章ゲートの対象外）。指示文に issue 番号は無い。「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。work/1211-wre-4 はローカル・リモートとも無く、origin/cloudflare（afa933401d）から作った
+- 手順1（wrcr-top.md）: 実物で確かめた値
+  - 「表示」Y の行: 661行（CHAT-1211-WRE-01 の run のログ「661行取得しました(表示 Y: 661行)」）
+  - 期: 第1〜8期（wrcr/index.html・wrcr/race/index.html の説明文「第1期〜第8期」。在籍する選手 201名）
+  - `WRCR.result_urls` は `{8: 第8期の成績表}` のまま（scripts/generate_houou_pages.py）。生成はシートの最新の期を「進行中の期」として扱い、その行のリンクに使う。第9期が入ったら URL を足す決まりは残した
+  - 直した行: 「構成と生成」の `WRCR.rows` の「2026-10-19 は 572行」→「2026-12-11 は 661行」、「データの違い」の期の行（第1〜8期・第8期は 2026-12-11 に入れた・最新の期の行のリンク）
+  - 変えなかった行: 「告知動画」の節（2026-10-19 の記録）、「2026-10-19 の現タイトルホルダーは第7期の優勝者」（日付付き。data-wrcr.json の finals は 7件で第8期の決勝はまだ無い）
+  - docs/notes/ のほかの文書: `572行`・`第1〜7期（` の同じ古い値は無し。ask-worker.md の大会ごとの問いの表「小川尚哉（第7期）」は決勝が第7期までなので今も正しい。page-announcement.md の告知の行は 2026-10-19 の記録
+- bytes: docs/notes/wrcr-top.md 7,634 → 7,680、docs/decisions/operations.md 596,938 → 601,950。check-assets.yml の上限・警告域が見るのは CLAUDE.md・docs/handover.md・chat-side-operations.md（25,600 / 27,648）・instruction-template.md（12,288 / 14,336）・.claude/rules の合計（8,192 / 10,240）だけで、純増の検知は chat-side-operations.md だけ。今回の2文書はどれにも入らず、4文書・rules は変えていない（警告は出ない）
+- 手順2: 期ごとの「通過」の範囲の表は operations.md の「2026-10-18（CHAT-1018-WRR-01）」の節にある。README の分野の一覧に WRC-R の行は無く（CHAT-1211-WRE-01〜04 の決定は houou.md に書いた）、表と同じ operations.md の新しい節に第8期の行を足した（過去の節は変えていない。新しい節の中で表の節の見出しを名指しした）。README は1つの指示の決定を1つの見出しにまとめるので、手順3の申送りと同じ「2026-12-11（CHAT-1211-WRE-05）」の節にした
+- 手順3: 同じ節に申送り（決定・チャット側の読み取り・直したもの・うまくいかなかったこと・前回の約束 (bg)(bh) の結果・次の約束 (a)(b)(c)・知見の表）を、ほかの系列（CBL-08・TOP-60）の形で書いた。前回の約束は「2026-12-09（CHAT-1209-AIC-121）」の節のもの
+- テスト: `python3 -m unittest discover -s scripts/tests` 3148件 OK（skipped 1。test_doc_selectors など docs/notes を見るものを含む）
+- 成果物のコミット: 371db8aeab（docs/notes/wrcr-top.md・docs/decisions/operations.md の2ファイルだけ）。コード・生成物を変えていないので、サブエージェントのレビューは対象外
+- マージ: 再fetch のうえ `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1211-wre-4:cloudflare`（afa933401d..2451a0bc2a、fast-forward）。差分は docs/decisions/operations.md・docs/logs/CHAT-1211-WRE-05.md・docs/notes/wrcr-top.md の3ファイルだけ
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-wre-4
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WRE-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-wre-4
+- 確認用URL: なし
+- マージ: 済（2451a0bc2a）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj afa93340）: https://github.com/retroeater/mj-logs/tree/main/guide/afa93340
+ガイド文書（この版を写した時点の最新、mj 32375965）: https://github.com/retroeater/mj-logs/tree/main/guide/32375965
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/afa93340/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/afa93340/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/afa93340/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/afa93340/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/afa93340/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/afa93340/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md

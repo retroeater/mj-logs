@@ -62,7 +62,7 @@ CHAT-1211-RSC-45 の判断待ち（1 run 47899610594 を取り消せなかった
 
 ## 報告
 
-- 状態: 中断
+- 状態: 中断 / 続き: CHAT-1211-RSC-47
 - ブランチ: work/1211-rsc（このログだけ。cloudflare へ入れた）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-RSC-46.md
 - 比較URL: なし（ログだけで、cloudflare へ入れたため）
@@ -80,12 +80,12 @@ CHAT-1211-RSC-45 の判断待ち（1 run 47899610594 を取り消せなかった
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7e342985）: https://github.com/retroeater/mj-logs/tree/main/guide/7e342985
+ガイド文書（この版を写した時点の最新、mj 32375965）: https://github.com/retroeater/mj-logs/tree/main/guide/32375965
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7e342985/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7e342985/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7e342985/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7e342985/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7e342985/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7e342985/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md
