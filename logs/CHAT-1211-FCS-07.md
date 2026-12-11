@@ -168,6 +168,47 @@ CHAT-1211-FCS-05 の判断待ちへの平野さんの回答を入れる（表の
   - 順位変動（houou/race/ 43前 B1 第3・5節、42 A1 第10節）: `z-up`・`z-down` のクラスは付いたまま、行・順位のマスの地の色は全行同じ（明るい配色は白、暗い配色は #1c1c1e）。昇級・降級・決定戦の帯は出る。はみ出しなし
   - 検索（360）: 予測のページで「さるかわ」「sarukawa」→ 候補「猿川真寿（東京・17期）43前 B1」→ 選ぶと期・リーグの一覧（29件）→ 先頭を押すと「猿川真寿(B1)」の推移と表（その行が選んだ表示）。houou/players/ で「猿川」→ 同じ候補 → 選ぶと `?name=` の表示
 
+### 自己レビュー（1回目）
+
+新しい文脈のサブエージェントに、指示文の目的・決定、`94dfefb9e8..HEAD` の差分（ログ・決定を除く）、CLAUDE.md「コード規約」を渡した。サブエージェントのテストは 3,040件 OK、style.min.css は style.css の書き直しと一致。
+
+| 指摘 | 扱い |
+|---|---|
+| 順位変動の入替戦の行（`.z-play-up`・`.z-play-down`）の地の色が残る（style.css） | 直した（下の直しのコミット。決定「行の色は要らない」に当てた。入替戦の帯は残す。入替戦のデータ〈`upPlay`・`downPlay`〉があるのは ouka/race/ の7期分だけで、houou・jwrc・wrcr は0。見た目が変わるのは公開済みの女流桜花の順位変動） |
+| docs/notes/houou-race.md の「帯より上・下の選手は、順位のマスも行も同じ色」が古い | 直した（docs のコミット。同じ節の「背景の色」「帯と色」の言い方も） |
+| docs/notes/pro-pages.md の「houou/ などの読み上げは『選手を探す（名前・読み・ローマ字）』のまま」が古い | 直した（docs のコミット） |
+| import-houou-ampai.yml の `issues: write` のコメント「ここからの呼び出しでは動かない」が不正確（houou_seat_issue が使う） | 直した（コメント） |
+| 新しいワークフローはマージ前に作業ブランチの ref で起動できない | 意図どおり（着手前に分かっていた。「判断が必要なこと」） |
+| `SPREADSHEET_ID` が空のまま `--apply`・`--check-write` が API に要求を送る。ID を入れるときは `check_sheets_reader.py` の `BOOKS` に足す要がある | 直した（空なら読む前に止める。テスト `test_book_not_set`）。`BOOKS` は ID を入れるときに足す（「判断が必要なこと」） |
+| ワークフローに `concurrency` が無く、apply 2本で二重に追記しうる | 直した（`group: import-houou-ampai`・`cancel-in-progress: false`） |
+| `fetch_rows` の新しい分岐（ID が空・空のシート）に検査が無い | 直した（`test_book_not_set`・`test_empty_sheet`） |
+| 行に乗ったときの地 `--mj-n-pressed`（#ececf0）の上で確率の字が 4.39:1・4.33:1 | 直した（地を `--mj-n-page`。明るい配色 #f2f2f7 で 4.64:1・4.57:1、暗い配色 #000000） |
+| 暗い配色の #fb923c・#60a5fa を変数に置くか | 意図どおり（使うのは予測の確率の字だけ。変数にすると1か所の値のための抽象化になる） |
+| style.css のコメント「z-up・z-down は読み上げに使う」が不正確（読み上げは `zoneOf` から） | 直した（「どの CSS も読まない」） |
+| `簡略化:` のコメントに古いシート名「鳳凰_進行中」 | 直した |
+| docs/notes/github-actions.md「権限と Secret の渡し方」の表に新しい呼び出しの行が無い | 直した |
+| 行全体のリンク（`tr{position:relative}` と `a::after`）が古い iOS Safari で効かないことがある | 見送り（プレビューは Chromium だけ。pro/ の表で同じ症状の推定がある〈docs/notes/pro-pages.md〉。iPhone での確かめを「判断が必要なこと」に） |
+
+- 直しの検査が直す前のコードで落ちること: `import_houou_ampai.py` の早期の止まりを外すと `test_book_not_set` が FAIL（1件）、戻して OK
+- テスト全件: 3,042件 OK（直しの後）
+- 直しのコミット: 3つ（コード・CSS・テスト・ワークフロー／style.min.css／docs）
+
+### cloudflare の取り込み（2回目）
+
+`origin/cloudflare` が祖先でなくなっていた（CHAT-1211-TOP-64・TOP-65 のマージ）ので merge した。衝突は `scripts/generate_houou_pages.py` の `page()` の1か所: こちらは引数 `has_lead` を足し（FCS-04）、cloudflare は `has_search_boxes=False` を消した（古いナビの検索欄の属性の廃止）。両方が両立するので、両方を残して解いた（同じ行の別の引数。着手前の確認で work/1211-top-2 が `page()` を変えることは分かっていた）。解いた後:
+
+```python
+def page(meta_, body, prefix, extra_head="", noindex=False, has_lead=True):
+    return render_content(meta_, body, extra_head=head(prefix, noindex) + extra_head, asset_prefix=prefix,
+                          wrap_main=True, has_lead=has_lead)
+```
+
+- 取り込みの直後のテストで `test_page_body.test_no_old_search_attrs` が FAIL（houou/forecast/index.html に古い `data-search` が残る。作業ブランチの生成物が古いため）。再生成で直った
+- 再生成: run 48689321006（`houou_pages ouka_pages jwrc_pages wrcr_pages saikyo_pages`）success。bot のコミットは houou/forecast/index.html の1行。ログに「R_昇降級予測」のブックが未設定です（警告）
+- テスト全件: 3,047件 OK（再生成の後）
+- Workers Builds（e75a3d20b0）: completed / success
+- プレビュー（360、明るい・暗い配色）: ouka/race/ 第16期 A（第8節）・B（第5節）で入替戦の行は 1行・3行、行と順位のマスの地は全行同じ（白／#1c1c1e）、帯「決定戦・入替戦・降級」「昇級・入替戦・降級」は出る。予測の表（43前 B1 第3節、1280）の行に乗ったときの地は rgb(242,242,247)（暗い配色 rgb(0,0,0)）、昇級の字は rgb(194,65,12)（暗い配色 rgb(251,146,60)）
+
 ## 報告
 
 - 状態: 対応中
