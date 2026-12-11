@@ -1,0 +1,64 @@
+# CHAT-1211-WRE-01
+
+- 着手日時: 2026-12-11
+- 対象issue: なし
+- ブランチ: work/1211-wre
+- 着手時HEAD: 479923ed1f
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：WRC-Rリーグ 第8期の行を取り込んだ後の再生成（wrcr/・WRC-R の質問データ・pro/） Chat-Ref: CHAT-1211-WRE-01 マージ: ドキュメントのみ（ログ）なので cloudflare へ入れてよい 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。work/1211-wre を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+平野さんが正本の「WRCR」シート（R_タイトル戦_成績）に第8期 WRC-Rリーグの最終結果を取り込んだので、本番（cloudflare）の wrcr/ と、WRCR シートを読むほかの生成物を再生成して反映する。
+決定（2026-12-11、平野さん）
+
+* 第8期のデータを WRCR シートに取り込んだので、再生成して反映する（本番の再生成の実行を承認）
+
+前提（チャット側。平野さんの決定ではない）
+
+* チャット側の判断: 取り込んだ行は、チャット側が公式の節成績表（https://www.ma-jan.or.jp/result-jpmlwrcr/118085.html ）とトーナメントレポート（https://www.ma-jan.or.jp/report-jpmlwrcr/118588.html ）から作った TSV。見込みは次のとおり（チャット側が作った TSV の値。シートの実物は要確認）
+   * 第8期の行: 89行（順位 1〜89）。「結果」は 1〜29位が「通過」（29行）、30〜89位が「敗退」（60行）
+   * 通過ボーダー 29位の根拠: レポートの結果表（画像）で、予選の 1〜26位が2次・1次トーナメント（1位の児玉はベスト16）に、27〜29位（齋藤太一・松井亮太・大川佳弥乃）が予備予選に出ており、30位以下は出ていない。第6期の予備予選に出た28位の秋谷恒輔が「通過」になっている扱いに合わせた
+   * 途中敗退の 85〜89位の「合計」は、出た節の得点の合計（docs/notes/wrcr-top.md「データの違い」）: 青木いちな -267.4、林源 -310.2、小松心音 -354.5、田中光太 -357.4、渡邉浩史郎 -294.6
+   * 「表示」はチャット側の TSV では全行 Y。平野さんが N に変えて取り込んだかは未確認（N なら進行中の期として期別の先頭に出る形。docs/notes/wrcr-top.md）
+   * 「WRCR」シートの「表示」が Y の行は、第7期までで 572行（2026-12-11 にチャット側がシートを読んで数えた）。第8期が全行 Y なら 661行で、`WRCR.rows` の 400〜2,000 の範囲内
+* docs/notes/wrcr-top.md に「期が変わったら `result_urls` に次の期の成績表の URL を足す」とある。第8期の URL（上の 118085.html）が `WRCR.result_urls` に既に入っているかは（要確認）
+* 再生成の対象のページ名（`wrcr_pages`・`ask_data_wrcr`・`pro_pages`）は docs/notes/wrcr-top.md・ask-worker.md・pro-pages.md から取った。実物の `regenerate.py` のページ名と、WRCR シートを読むほかのページが無いかは（要確認）
+
+手順
+
+1. 「WRCR」シートの第8期の行を、生成と同じ経路で読み、上の見込み（行数・「通過」の行数と順位の範囲・85〜89位の「合計」・「表示」の値ごとの行数・シート全体の「表示」が Y の行数）と照らしてログに表で書く。食い違えば止まる。
+2. `WRCR.result_urls` に第8期の URL があるかを確かめてログに書く。無い・違う URL なら、コードは変えずに止まる。あわせて `regenerate.py` で WRCR シートを読むページ（`RUN_LAST` の順を含む）を洗い出し、再生成の対象をログに書く。
+3. `regenerate-page.yml` を cloudflare の ref で、手順2の対象を `target_page` にして `dry_run: true` で手動実行し、変わるファイルの一覧（`git diff --numstat`）をログに書く。止まる条件に当たらなければ、同じ入力で `dry_run: false` で手動実行し、コミットと本番（wrcr/ の期別・第8期の行、例として 1位 児玉佳宏の個人成績）の反映を `?v=<未使用の値>` 付きで確かめてログに書く。
+
+止まる条件
+
+* 手順1の照合で、行数・「通過」の行数・順位の範囲が見込みと1件でも違う（「表示」の値は違っても止まらずに書く）
+* 手順2で第8期の `result_urls` が無い・違う
+* dry_run で、wrcr/・workers/ask/data-wrcr.json・pro/（とその生成が書く workers/ask/data-profile.json・サイトマップ）の外のファイルが変わる。外のファイルは全部をログに書く
+* 一時的な接続の失敗は、失敗したジョブだけを1回再実行して success なら止まらない
+* 待機は合計45分まで（全ページに近い再生成のため）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-WRE-01.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 479923ed）: https://github.com/retroeater/mj-logs/tree/main/guide/479923ed
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/479923ed.md
