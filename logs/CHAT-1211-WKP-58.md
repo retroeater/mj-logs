@@ -50,15 +50,37 @@ CHAT-1211-WKP-57 は、`inspect_one` の待ちの前の停止の判定を外す�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 貼る時機の前提: origin/work/1211-wkp-gsc の docs/logs/CHAT-1211-WKP-57.md の `## 報告` は「状態: 判断待ち」「マージ: 未（平野さんの判断待ち）」。前提のとおり
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep=CHAT-1211-WKP-58` は空）
+- 作業ブランチ: ローカルの work/1211-wkp-gsc は origin/work/1211-wkp-gsc と同じ（0f05f6af2e）。origin/cloudflare（28c43702a2）は祖先でない（取り込みはマージの前に行う）
+- #564: state は open。他セッションの着手中コメントは無し（最後は WKP-57 の判断待ち 7622603908）。着手中コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7623765586
+- CHAT-1211-WKP-57 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1211-WKP-58` を足した（890f833a69。`## 指示` 欄が変わらないことを最初のログのコミット cd215dafee との diff で確かめた）
+
+### 止めた後に寝ないことの検査（手順2）
+
+- 足した検査: scripts/tests/test_inspect_gsc_urls.py `ParallelTest.test_止めた後は番の待ちにも全体の待ちにも入らずに抜ける`。時計と sleep を差し替えた Pacer（間隔1秒）で、(1) ほかのスレッドが番を取った後（`p.wait()`）、(2) 429 の全体の待ち（`p.pause(45)`）の後に止めの印を立て、`inspect_one` が `(None, STOPPED_REASON, 0)` を返し、sleep が呼ばれず（`[]`）、呼び出しが 0 であることを見る
+- 判定の行のコメント: 待ちの前の判定にはコメントが無かったので `# 止めた後に寝ない(番の待ち・429 の全体の待ちに入らない)` を足した。待ちの後の判定のコメント（`# 全体の待ちの間に止めた`）は合っているので変えていない。本体の動きは変えていない（差分はコメントの1行だけ）
+- 確かめ（`python3 -m unittest`）:
+  - 今のコード: 全体 `Ran 3163 tests … OK (skipped=1)`（飛ばしは test_inspect_gsc_urls 以外）。test_inspect_gsc_urls は 44件 OK
+  - 待ちの前の判定を外したコード: 足した検査が2件（番の待ち・429 の全体の待ち）とも FAIL（`FAILED (failures=2)`）
+  - 待ちの後の判定を外したコード: 既存の `test_全体の待ちの間に止めたら呼ばない` が FAIL（`FAILED (failures=1)`）
+  - 確かめた後、本体は元に戻した（`git diff --stat` で本体はコメントの1行だけ）
+- コミット: 338d1fa922
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 28c43702）: https://github.com/retroeater/mj-logs/tree/main/guide/28c43702
+ガイド文書（この版を写した時点の最新、mj 13e03917）: https://github.com/retroeater/mj-logs/tree/main/guide/13e03917
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/28c43702/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md
