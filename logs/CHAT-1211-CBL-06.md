@@ -74,29 +74,56 @@
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。`CBL` は CHAT-1210-CBL-02 からの同じチャットの続き。指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
 - 作業ブランチ: work/1211-cbl（origin 側はマージ済み、ローカルは origin/cloudflare の祖先）。`git merge --ff-only origin/cloudflare` で 22cfe5d0d4 に進めた。起動時に読んだ CLAUDE.md と cloudflare の差は 03d0630096（navbar.js の読み込み位置と data-search の記述）だけで、この指示に関係しない
+- 同じ論点の issue（REST の search/issues、クローズ済みを含む。「changelog」「RSS」「朝の報告」「morning.md」）: 同じ論点のものは無い。近いのは #275（サイト自身の RSS/Atom を出す）・#748（サイトの更新情報の未読・既読）で、どちらも別の主題。#743（Claude 公式の X）・#689（@cyber_forecast）は閉じている
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で変える予定のファイルに触れるもの: `docs/notes/github-actions.md` を work/1103-ryo5・work/1209-rsc・work/1210-fcs・work/1211-wkp-test が、`docs/decisions/automation.md` を work/1115-rsc-autowrite・work/1209-rsc・work/1211-wkp-test が変えている。取得のスクリプト・ワークフロー・`scripts/morning_report.py`・それらのテスト・`docs/notes/cloud-sessions.md` に触れるものは無い（実装に進まなかったので、同じ行かどうかの突き合わせはしていない）
+
+### フィードの確かめ（2026-12-11 12:11 JST ごろ、セッションから curl で直接。UA に mj-internal）
+
+セッションから claude.com に届いたので、手動実行は使っていない。
+
+- フィードの URL: `https://claude.com/changelog/rss.xml`（200、`application/rss+xml`）。ページ（`/changelog`・`/ja/changelog`）の `<link rel="alternate" type="application/rss+xml">` と「Get updates by RSS」のリンクがこれを指す。`/ja/changelog/rss.xml` は 308 でこの英語のフィードへ転送され、日本語のフィードは無い（`/changelog/atom.xml`・`feed.xml`・`/changelog/rss`・`/changelog/feed`・`/rss.xml` は 404）
+- 形: RSS 2.0（`<language>en</language>`）。`item` は `title`・`link`（`https://claude.com/changelog/<スラッグ>`、`/ja/` なし）・`guid`（link と同じ）・`pubDate`（RFC 822、時刻付き GMT）の4つだけ。説明・段階のタグ・製品のタグは無い。23件（11-28〜12-05 の pubDate）。応答は約7.7KB、`Cache-Control: no-store`
+- **フィードが古い**: `lastBuildDate` と最新の `pubDate` はどちらも `Sat, 05 Dec 2026 02:30:04 GMT`（取得時刻の約6日前）。クエリを足した再取得・`Cache-Control: no-cache` 付きでも同じ。同じ時刻に取ったページ（英語・日本語とも）の埋め込みデータでは、エントリ305件のうち `publishedDate` が 2026-12-07〜12-10 のものが21件（12-10: 2・12-09: 9・12-08: 7・12-07: 3）あり、フィードには1件も無い。ページの日付で 11-30〜12-03 の6件もフィードに無い（例: `add-connectors-from-your-terminal`〈12-03〉、`local-folders-in-cloud-sessions`〈11-30〉）
+- フィードの `pubDate` とページの表示の日付（`publishedDate`、日付だけ）は一致しない: フィードの23件をページと突き合わせると、日付（GMT）が同じものは7件、ほかの16件は `pubDate` が1〜12日遅い（例: `claude-for-ios-design-refresh` はページ 2026-11-20・フィード 12-02 13:43 GMT、`manage-claude-platform-with-terraform` はページ 12-03・フィード 12-05 02:30 GMT）
+- ページの埋め込みデータは、エントリごとに `title`・`slug`・`publishedDate`（日付だけ）・`summary`・製品・機能・部門・プランの分類を持つ（ページは約650KB）。チャット側が見た「2026-12-03 時点の写し」と違い、セッションからは 12-10 までの今の版が返った
+
+### 止まった理由
+
+止まる条件「前提の『要確認』が実物と食い違い、チャット側の案のままでは実装できない」に当たると判断した。フィードの URL と日付（時刻付き）はあるが、フィードがページより約6日遅れていて、今日の朝に直近48時間を取ると0件になり、ページにある 12-09〜12-10 の11件が出ない。目的（毎朝の新しいエントリ）を果たせない実装をマージしないため、実装に進まずに止めた。止まる条件のとおり、ページの HTML を読む実装には切り替えていない。
+
+- 起票: #749（ラベル「分野: 自動化」「状況: 待ち」。本文に決定・調べたこと・残ること）
+- 決定の記録: `docs/decisions/automation.md` の末尾に `## 2026-12-11（CHAT-1211-CBL-06、#749）` で3項目を足した。既決との矛盾は無い（2026-12-10 の CHAT-1210-CBL-02 の「ブログは skill と予定実行の指示文だけで対応する」は対象が別〈claude.dev/blog〉）
+- #564 へのコメント（11節も `run-daily.yml` の冒頭のコメントの直しに合わせる）: 書いていない。11節をまだ実装していないため。実装する指示で書く
+- コード・ワークフロー・説明の文書（手順2・3）: 変えていない。手動実行もしていない
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1211-cbl
-- ログ: https://github.com/retroeater/mj/blob/work/1211-cbl/docs/logs/CHAT-1211-CBL-06.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-CBL-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-cbl
 - 確認用URL: なし
-- マージ: 未
-- issue: なし
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: ログと決定のみ（実装していない）
+- issue: #749（起票。状況: 待ち）
+- 判断が必要なこと:
+  - フィードが古く、指示文の案のままでは目的を果たせないため、実装の前に止めた（止まる条件「前提の『要確認』が実物と食い違い…」）。フィードは https://claude.com/changelog/rss.xml （RSS 2.0、英語だけ。日本語版は無く `/ja/changelog/rss.xml` は英語のフィードへ転送）。item は題・リンク・guid・時刻付きの pubDate だけで、説明・段階・製品のタグは無い。最新の pubDate と lastBuildDate は 2026-12-05 02:30 GMT で、ページにある 12-07〜12-10 の21件が入っていない。pubDate はページの表示の日付と1〜12日ずれるものが23件中16件。詳細は `## 経過`「フィードの確かめ」
+  - 取り方を決めてほしい。Code から見た選択肢（推奨は B）:
+    - A: 指示文の案のまま RSS で取る。フィードが追いつくまで11節はほぼ「なし」になり、追いついた後も pubDate がページの日付とずれる
+    - B: ページ（`/ja/changelog`）の埋め込みデータを読む（決定「RSS で取る」の変更になる）。セッションからは 12-10 までの今の版が返り、エントリごとに日付・要約・製品などの分類がある。日付に時刻は無く（日付だけ）、ページの作りが変わると壊れやすい。応答は約650KB
+    - C: しばらく待ち、フィードが追いつくか見てから決める（今回の実装は見送り）
+  - #564 への1行（11節も `run-daily.yml` の冒頭のコメントの直しに合わせる）は、11節を実装していないので書いていない。実装する指示で書く
+- 未確認の項目: フィードが古いのが一時的か続くものか（今日の1回だけの観察。12:11 JST ごろ、クエリ付き・no-cache 付きの再取得でも同じ）。続きの指示の着手時に Code がフィードの lastBuildDate を見直せば分かる
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e1cdd020）: https://github.com/retroeater/mj-logs/tree/main/guide/e1cdd020
+ガイド文書（この版を写した時点の最新、mj 98b33f4f）: https://github.com/retroeater/mj-logs/tree/main/guide/98b33f4f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e1cdd020/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/98b33f4f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
