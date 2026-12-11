@@ -19,7 +19,7 @@
 | 押した手応え | 方針（未実装）: 1つの規則にまとめて全部品に当てる。地の色を `--mj-n-pressed` にし、写真が主役のカードだけ写真を薄くする。縮める動きはやめる。tap highlight はサイト全体で消す。hover は `hover: hover` のときだけ。共通のクラスとテストで確かめる。濃色のページの押した色と写真が主役のカードの扱いは、見本を並べて後で決める。Bootstrap を外す段の後に行う | `docs/decisions/site-review.md` 2026-12-09（D6） |
 | 外部依存 | 外部ドメイン・CDN・Web フォントを増やさない（CSP #9 の予定） | `docs/handover.md`「4. 押さえておくべき方針」 |
 | 作り込み | 現行サイトを作り直しながら新サイトにする（「作り込みすぎない」はやめた） | 同「現行サイトを育てて新サイトにする」 |
-| `theme-color` | 方針（未実装）: 入れる（系統ごとに明暗2色）。プレビューを iPhone で見てからマージする。Bootstrap を外す段に同梱する（#271）。色は見本を並べてから決める | `docs/decisions/site-review.md` 2026-12-09（D9） |
+| `theme-color` | ページの一番上の帯（ナビ）の地の色に合わせ、系統ごとに入れる（#271）: 新サイト（帯だけ新しい形・live/ と最強戦のトップと年度・404 を含む）は明 `#ffffff`／暗 `#1c1c1e`（`--mj-n-surface`、`media` 付きの2行）、番組の濃色の系統（`.mj-video-page`。帰り道・プロテスト・Mつく・女流勉強会・放送対局の個別・最強戦の卓）は `#121212`（帯の色の元の `--mj-v-bg`）、r/ は `#15130f`（`--ryoei-bg`）。値は `scripts/lib/page.py` の `THEME_COLORS`（系統は `render_content()` の `theme`）と `404.html` に持ち、`scripts/tests/test_theme_color.py` が変数との一致と各ページの系統を確かめる。iOS 26 以降の Safari は `theme-color` を使わない（確かめた範囲。Apple の公式の告知は無い。`docs/notes/site-findings.md`）。iPhone のプレビューは「何も崩れていないか」を見る | `docs/decisions/site-review.md` 2026-12-09（D9）・2026-12-10（CHAT-1210-SRV-21）・2026-12-11（CHAT-1211-SRV-28・29） |
 | `data-bs-theme` | 採用しない。独自トークンと `@media (prefers-color-scheme)` で完結させる | 退役した `docs/new-site-design.md` §12 |
 | 新サイトの基本の形 | 面・強調色・選ぶ部品・文字の大きさ・共通ナビ → `docs/decisions/design-renewal.md`（2026-10-12 決定）。2026-10-13 に houou/ だけへ当てはめた（未マージ）。値は下の各表の適用範囲「houou/ のみ」の行 | #107 |
 

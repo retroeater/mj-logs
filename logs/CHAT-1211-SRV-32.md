@@ -61,28 +61,176 @@ CHAT-1211-SRV-31 で、live/ の検索に不具合がいくつも重なってい
 - CHAT-1211-SRV-31 のログ（「2. 検索・候補・絞り込みの測定」と `## 報告` の (b) の表）を読んだ。測定（候補の見た目・0件・件数・指での選択・遅い端末・Esc・↑↓・かなの読み）はその表を指し、重ねて測らない
 - 調べ方: 範囲が広い（コミット履歴・消えた作業ログ・style.css・候補を持つ各ページの JS）ので、互いに重ならない3つの調べを、作業の文脈を持たない新しいサブエージェントに並行で頼んだ（どれも読むだけ。ファイルと git の状態は変えない）。① 不具合1の CSS の上書きの出どころと、同じ形の上書きの洗い出し ② 不具合2・3・5 の出どころと、読みを持たない検索・絞り込みを無視する件数・重い再描画の洗い出し ③ 不具合4 のイベントの読み比べと見立て、写して作った部品と直しが行き渡っていない差。返ってきた結果は、要の箇所を私が実物（コミット・行）で確かめてから表に入れる
 
+### ① 不具合1（候補の見た目）の出どころ
+
+- 原因の規則は style.css 6089–6097 の `.mj-houou-suggest { margin: 8px 0 0; padding: 0; border: 0; border-radius: 12px; background: var(--mj-n-surface); box-shadow: none; overflow: hidden; }`。`git blame` で9行とも 2be5acc864（2026-10-13「feat: apply new-site design basics to houou/ pages」、CHAT-1013-DSN-06）
+- 元の規則は 3807–3815（影 `0 4px 12px rgba(14,17,22,.08)`・枠 1px・角丸 8px。b33bc59d61〈HOU-02〉・133df24afe〈HOU-03〉）。6108 で、選んだ行の地も `#d6e9f8` から `--mj-n-pressed`（#ececf0）に変わった
+- 6089 のセレクタは houou/ に限っていない。その節の頭の注記「ほかのページには効かない」と食い違う
+- 同じクラスを後から使い始めて平らな形を受け継いだページ: saikyo/players（fdb8ae69c6、SKP-01）・pro/（0dde05a231、PRO-01）・pro/compare（8340b219cc、PRP-48）・title/ の最近見た選手（33307e3934、TRP-01）・live/（b37eb7c9a7、LVP-84）・ナビの AI 検索（0272856638、AIC-80）。log/ の `.mj-log-suggest`（7463）は上書きではなく初めから平ら（4e652f96bc、LGN-09）
+- Playwright で 6089 を抜いて撮った: houou/・pro/・saikyo/ は影と枠が戻る。live/ とナビは `.mj-race` の外なので `--mj-race-panel`・`--mj-race-line` が無く、影だけ戻って背景は透明になる（直すときは変数の外で色を決める要がある）
+- DSN-06 の確かめ方: houou/ を 375・390・430px、明暗・字体・拡大で撮った。候補を打って撮った記録は無い（「選ぶ前」の写真に最近見た選手が1件写っているだけ）。レビューの記載は無い
+- 仕様: docs/decisions/design-renewal.md は「面は角丸12px・影なし」の全体の規則だけで、候補の枠の決定は無い。houou.md の 2026-10-12（HOU-31）は「最近見た選手は検索欄の下にプルダウンのような形」
+- 確かめた手段: style.css の該当行と `git blame`・`git log -1` を私が読んだ。撮った写真は scratchpad（コンテナと共に消える）
+
+### ② 不具合2・3・5 の出どころ
+
+- 不具合2: 全文検索の `data-info` と `info.includes(word)` は f294623159（2026-09-18、CHAT-0916-LV-15）。正規化は NFKC と小文字だけ。後の変更（LV-16・LV-17・LV-27・UT-24・TYP-06・LVP-59・LVP-79 の 3bd51a13cc）でも読み・ローマ字は入っていない。かなで候補だけ出る形は b37eb7c9a7（LVP-84）、候補の間は 0件の文を出さない形は f3a7a4a14c・583edd19fe（LVP-85）。決定（LVP-84）「打つと今までどおり行を全文検索で絞り、その上に候補を重ねて出す」、決定（LVP-85）「候補が出ている間は 0件の文を出さない」。LVP-84 の自己レビューの指摘1「読みで打つと候補の下に0件の文が同時に出る」は「意図どおり」とされ、LVP-85 の決定につながった。全文検索に読みを足す案はログ・決定・issue に出てこない
+- 指示文の前提の「#715」との食い違い: #715（LVP-87）の中身は「0件の文の書き直しの往復」と LoadOrderTest で、読みの件ではない
+- 不具合3: `countPeople(cards)` を `bindSuggest()` の始めに1回だけ数える（live.js:503。b37eb7c9a7）。そのときは絞り込みが無く正しかった。e7c3f4f7cc・c2102b0bc5（2026-12-07、CHAT-1207-FLT-03、#721）が絞り込みを足し、`rowVisible()`（214）は語・人・絞り込みを重ねて掛けるが、`countPeople`・`suggestPeople` は直していない。FLT-03 の確かめ方は条件ごとの件数と `?q=`・`?player=`・`?staff=` との重ね掛けで、絞り込み中の候補は見ていない。レビューの観点にも候補は無い。live.test.js は絞り込みなしで件数と行の数の一致だけを見る
+- 不具合5: `render()` の形（全行を走査し、変わった行だけ `hidden`）と 120ms は 6dd86df981（2026-09-17、LV-09）。全行を `hidden` で埋め込む形は f294623159（LV-15）。決定 LV-19 は「トップ 537KB はこのままでよい」で、大きさの了承だけ。692cac4bb9（2026-11-29、LVP-56）で `render()` のたびに `replaceState`。e7c3f4f7cc（FLT-03）で文字を打たなくても絞り込みだけで大量の行を出す。行の数は 410（09-18）→ 971（今）でデータの増加による。どの指示の確かめ方にも時間の計測・遅い端末の真似は無い
+- 計測（本番、ヘッドレス Chromium、390×844・hasTouch、CPU 6倍遅く、1文字ずつ400ms おき、50ms 超のフレーム〈描画を含む〉）: live/「佐」476ms・「2」1,421ms、かな（0行）約55ms。pro/ 233〜274ms。title/「2」770ms・432ms。log/ 297ms。mtsuku・wayhome・study・exam・houou/players は 50ms 超なし。WebKit・実機は計っていない
+- 前の調査（SRV-31）の記述の訂正: 「1007枚のカードを打つたびに作り直す」は実物と違う。行は作り直さず `hidden` の切り替えだけで、1007 は `<img>` の数（`#live_list` の行は 971）。SRV-31 の「0.6〜0.7秒」とは指標が違い、数は一致しない
+- 私が確かめた: live.js の 123（`info.includes`）・214・261・440・503、title.js の `applyFilter`（590〜。絞り込みを見ない）、pro.js 600–606（全行に毎回 `hidden` を書く）、video_wayhome.js 47・54（`toLowerCase` だけ）、各コミットの日付と件名（`git log -1`）
+
+### ③ 不具合4（押せない）のイベントと、写した部品の差
+
+- 候補を選ぶ流れ（li の `mousedown` で preventDefault → `click` で選ぶ → `blur` から150ms で閉じる → `input` のたびに li を作り直す）は live.js と league.js（pro/ のトップ・houou/ouka/jwrc/wrcr の players/）でほぼ同じ。live/ にだけ当てはまる直接の原因はコードからは見つからなかった
+- イベントの読み比べ（ファイル:行）:
+
+| 部品 | 候補の要素 | 閉じ方 | input ごとに作り直す | 変換中の扱い | 同じ時機の重い処理 |
+|---|---|---|---|---|---|
+| live/（live.js 502–625） | li | blur から150ms、フォーカスを見直さない（619–621） | する（526・545） | keydown の全キー（598）。document の Esc（463）に変換中の除外が無い | ある（120ms 後に `render()`） |
+| pro/ トップ（league.js） | li | 150ms、見直さない（431–439） | する（359） | Enter だけ（419–421） | ある（pro.js が同期で1,099行の hidden を書く） |
+| houou 系 players/（league.js） | li（最近見た選手は ✕ 付き） | 150ms | する | Enter だけ | なし |
+| pro/compare（pro.js 1193–1310） | li | `focusout` で外へ出たら閉じる（1294–1299） | する（1205） | Enter だけ（1307） | なし |
+| ナビの AI 検索（top_ask.js 501–662） | li | 150ms の後、フォーカスが欄に無いときだけ（647–653） | する（600） | keydown の全キー（624） | なし |
+| saikyo/players（saikyo.js 860–1190） | li | 150ms（1180–1187） | する（1148） | Enter だけ（1169） | なし |
+| saikyo/vs（saikyo.js 578–750） | `<a href>` | `pointerdown` の印があれば戻さない（640・671–683） | する（120ms 後） | Enter だけ（731） | なし |
+| log/（log.js 454–476） | `<button>` | 閉じない | する（200ms 後） | なし | ある（店の一覧を作り直す） |
+| title/ 最近見た選手（title.js 513–701） | li（✕ 付き） | blur したらすぐ作り直す（670） | 文字を打つと消える | Enter の除外なし（文字があると一覧が空で当たらない） | ある（120ms 後に結果を作り直す） |
+| calendar/（calendar.js 262–330） | `<button>` | 閉じない | する（326） | なし | なし |
+
+- 見立て（WebKit の動きは推定。確かめていない）:
+  - (a) 一番の候補: 変換中のひらがなのまま候補を押すと、確定の `input` で li が作り直され（live.js:526）、指を置いた要素が消えるので iOS が tap を捨てる。2回目は選べるはず。league.js:359・top_ask.js:600 も同じく作り直すので、pro/・houou 系・ナビでも起きうる。live/ はかなで結果が0行になり、変換しないまま候補を押す使い方になりやすい
+  - (d) live/ だけ: 120ms 後の重い `render()`（969行の hidden、style.css:3066 の `~`、3071 の `:has()`）が押す途中に重なる
+  - (e) live/ の比重が大きい: かなで0行になり、120ms 後にページの高さが急に縮む。Safari の表示位置の直しが指の動きと重なると、tap がスクロール扱いになる
+  - (b) blur から150ms で閉じる・(c) cursor と role・hover で内容が変わる仕組みは低い（`.mj-houou-suggest-item { cursor: pointer }` は style.css:3824、`:hover` は背景の色だけ）
+- 確かめの記録: LVP-84 は headless Chromium の 360・375px でマウスのクリック、かなは合成の入力。指での操作・iPhone の実機・変換中に押すことはどの記録にも無い。#705 の LVP-94 のコメントに「iPhone の Safari で変換中の Enter は OK」の申告（写真なし）がある。「isComposing が偽で keyCode 229」は live.js:597（LVP-84）が最初で、AIC-80（top_ask）と MWG-02（688e20f723。league・pro compare・saikyo）が写した
+- 写した部品と、片方にだけ入った直し:
+
+| 部品 | 片方にだけある直し | 見える差 | 急ぎ |
+|---|---|---|---|
+| 変換を確定する Enter で選ばない | 全部に入った（title.js:694 だけ無いが当たらない） | なし | いいえ |
+| blur の後にフォーカスを見直してから閉じる | top_ask だけ（AIC-80） | ほぼ見えない | いいえ |
+| 欄にフォーカスがあるときだけ出す | live（cb04fb2d35）・top_ask。league.js に無い | 初回の索引が遅いと、欄を離れた後に候補が残りうる | 低 |
+| ↑ で最後の行 | 全部に入った（14dea0f31b、AIC-83） | なし | — |
+| Esc で候補だけ閉じる | live・top_ask。league・pro compare・saikyo は欄を空にする・戻す（決定の差） | 欄によって違う | 低 |
+| 変換を取り消す Esc で閉じない | nav.js:365（5f04f5ce93、TOP-12）だけ | Mac の Safari で欄が空になる・閉じる | 低 |
+| 1件なら Enter で選ぶ | league・saikyo・pro compare だけ（決定の差、LVP-84） | 欄によって違う | いいえ |
+| 消すボタンを押す間に欄を離れない手当 | pro compare（febb844dc9、PRP-69）・saikyo vs（a23aba5bf7、TRP-06）だけ | 見える差なし（iPhone は未確認） | 低 |
+| シートの Tab で回す要素 | pro は `button, a[href], input`、live・title・saikyo は `a, button, input, summary` | なし | いいえ |
+| 絞り込みの画面の切り替え | 差なし（pro は件数の読み上げの遅れ、live は0件の文） | なし | いいえ |
+| ★の読み直し | live・title は ★ で絞るときだけ、calendar はシートを開いている間は作り直さない | なし | いいえ |
+| 最近見た選手の pageshow の読み直し | pro・calendar にある。league・saikyo に無い | bfcache で戻ると古いまま残りうる | 低 |
+| 0件の文 | live だけ（LVP-87） | 読み上げの差だけ | いいえ |
+| タブ・モーダル | 比べていない | 不明 | 不明 |
+
+- 私が確かめた: live.js 526・620・485 と b37eb7c9a7 の日時・Chat-Ref。ほかの行番号はサブエージェントの読みで、私は確かめていない
+
+### 書き終えての確かめ
+
+- 変えたファイルはこのログと docs/decisions/site-review.md だけ（止まる条件の「ログと docs/decisions のほか」は出ていない）
+- cloudflare へ入れた: push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、差が docs/logs と docs/decisions だけなのを確かめて `git push origin work/1211-srv:cloudflare`（`a9c25bb799..e4b47b9cdd`）。この行は追いの push で入れる
+- #734 に判断待ちのコメント: https://github.com/retroeater/mj/issues/734#issuecomment-7612680490
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1211-srv
-- ログ: https://github.com/retroeater/mj/blob/work/1211-srv/docs/logs/CHAT-1211-SRV-32.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-SRV-32.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
 - 確認用URL: なし
-- マージ: 未
+- マージ: ログと決定のみ
 - issue: #734
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - (a) 原因の表（不具合ごと。詳細と確かめた手段は `## 経過` の①〜③）
+
+    | 不具合 | 入ったコミット・日付 | Chat-Ref・系列 | その指示の確かめ方 | 仕様にあったか | レビューで見たか | 原因の分け方 |
+    |---|---|---|---|---|---|---|
+    | 1 候補が候補に見えない | 2be5acc864（2026-10-13） | CHAT-1013-DSN-06・DSN | houou/ を 375・390・430px、明暗・字体・拡大で撮った。候補を打って撮った記録なし | 無し（「面は影なし」の全体の規則だけ。候補の枠の決定なし。houou.md は「プルダウンのような形」） | 記載なし | 別の作業が後から壊した（共通の部品の上書き。セレクタに限定が無い）／確かめ方の抜け（その部品を使う他のページを撮っていない）／部品を写した（後から同じクラスを使った6か所が平らな形を受け継いだ） |
+    | 2 ひらがなで0件・0件の文も出ない | f294623159（2026-09-18、全文検索）・b37eb7c9a7（12-06、候補）・f3a7a4a14c と 583edd19fe（12-06、文を隠す） | LV-15・LV／LVP-84・LVP-85・LVP | LV-15 は漢字と数字だけ。LVP-84・85 は「なつめ」で候補2行・行0・文が空なのを確かめた | あった（決定 LVP-84・LVP-85 のとおりの動き）。結果の索引に読みを足す案はどこにも無い | 見た（LVP-84 の指摘1 →「意図どおり」→ LVP-85 で文を隠した） | 仕様に無かった（決定が症状の文を隠し、原因の索引を扱わなかった）／確かめ方の抜け（「候補だけで下が空」の見え方を評価していない）／部品を写した（結果一覧を持たない houou/ の候補を結果と並べた） |
+    | 3 候補の件数が絞り込みを無視する | b37eb7c9a7（12-06、読み込み時に1回数える）・e7c3f4f7cc と c2102b0bc5（12-07、絞り込み） | LVP-84・LVP／FLT-03・FLT | LVP-84〜87 は絞り込みの無い時点で件数＝行の数。FLT-03 は条件ごとの件数と `?q=` 等との重ね掛け。絞り込み中の候補は見ていない | 無し | 見ていない（FLT-03 の観点に候補が無い） | 別の作業が後から壊した（FLT が LVP の前提を変えた）／仕様に無かった／テストが無い（live.test.js は絞り込みなしだけ）／部品を写した（手本の pro/ も同じ） |
+    | 4 iPhone で指で押しても選べない | b37eb7c9a7（12-06）・cb04fb2d35（12-06）・2bb42931c6（12-06） | LVP-84・LVP-87・LVP | headless Chromium の 360・375px でマウスのクリック、かなは合成の入力。指・iPhone・変換中に押すことは記録に無い | 無し | 見ていない | 確かめ方の抜け（実機・指・変換中）／部品を写した（流れは league.js と同じ）。原因は未確定。見立ては (a) 変換中に押すと確定の input で li が作り直され tap が捨てられる（pro/・houou 系・ナビにも当たる）、(d) 120ms 後の重い render、(e) 0行でページが縮む（どちらも live/ だけ）。iPhone の実機が無く確かめられない |
+    | 5 打つたびの再描画が重い | 6dd86df981（2026-09-17、render と 120ms）・f294623159（09-18、全行を埋め込む）・692cac4bb9（11-29、毎回 replaceState）・e7c3f4f7cc（12-07） | LV-09・LV-15・LV／LVP-56・LVP／FLT-03・FLT | 行の数・件数・見た目だけ。時間の計測・遅い端末の真似は無し | 無し（LV-19 はページの大きさの了承だけ） | どのレビューにも無い | 仕様に無かった／確かめ方の抜け／部品を写した（帰り道の hidden 切り替え＋120ms を3倍の行数に）／後から増えた（行 410 → 971、FLT-03）／テストが無い |
+
+  - (b) 同じ原因の箇所の表（全件。急ぎは 高／中／低／なし）
+
+    | # | 場所 | 何が起きているか | 原因の分け方 | 受け持ち | 直し方の案 | 急ぎ |
+    |---|---|---|---|---|---|---|
+    | 1 | style.css 6089 `.mj-houou-suggest`（live/・houou 系 players/・pro/・pro/compare・saikyo/players・title/ の最近見た選手・ナビの AI 検索） | 影と枠が消え、候補が結果の面と同じに見える | 上書き・写した | SRV | 6089 の影と枠を戻し、新しい見た目の変数で書く。live/ とナビは `--mj-race-*` が無いので色を変数の外で決める | 高 |
+    | 2 | style.css 7463 `.mj-log-suggest`（log/） | 初めから平ら | 写した | SRV | 1 と同じ形にそろえる | 高 |
+    | 3 | style.css 6108 選んだ行の地 | `#d6e9f8` → `--mj-n-pressed`（#ececf0）。↑↓ で選んだ行が見分けにくい | 上書き | SRV | 強調色寄りの地に戻す | 中 |
+    | 4 | `.mj-saikyo-n-suggest`（saikyo/vs） | 候補が結果の行と同じ面（409394a514、HTH-02） | 上書き | SRV | 1 と同じ形 | 中 |
+    | 5 | `.mj-houou-search`・`.mj-houou-card`・`.mj-houou-player-photo` | 上書きで枠・影が変わった（見た目の差は小さい） | 上書き | SRV | 1 を直すときに使う全ページを撮って確かめる | 低 |
+    | 6 | `.mj-race-title`・`.mj-houou-player`・seg-btn・term・chart と lg-card・tip・chiplink・rank・race-table・sheet と scrim・`.mj-nav-ask-panel` の ask-more | 上書きだが意図どおり | — | — | 直さない | なし |
+    | 7 | live/ の全文検索（`data-info`、generate_live_pages.py `search_text()`） | 候補は読みで出るが結果は0行 | 仕様に無かった・写した | LVP | 生成で `data-info` に人名の読みとローマ字を足し、照合でカタカナをひらがなに寄せる | 高 |
+    | 8 | saikyo/vs（左右の欄） | 名前だけで照合。読み・ローマ字なし | 仕様に無かった | 最強戦の系列（HTH・SKP） | `saikyo_vs_data` に読み・ローマ字を足し mjSearch で照合 | 中 |
+    | 9 | title/ | 名前・期・大会名・年だけ。読みなし | 仕様に無かった | TRP | title/search.json の選手の key に読み・ローマ字を足す | 中 |
+    | 10 | 帰り道・プロテスト・Mつく・勉強会（video_wayhome.js） | `toLowerCase` だけ。NFKC・カタカナ→ひらがなも無い | 仕様に無かった | 動画の一覧の系列 | 照合を search_match.js の normalize に寄せ、出演者の読みを `data-info` に足す | 低 |
+    | 11 | log/ | 漢字の読みが無い（カタカナ→ひらがなはある） | 仕様に無かった | LGN | 店名・駅の読みを持つかを決める | 低 |
+    | 12 | pro/ トップの表 | 索引を読み込むまでの間だけ、ローマ字・旧名で当たらない | 写した差 | PRO | 直さない（読み込み後は当たる） | なし |
+    | 13 | houou 系 players/ の search.json | 旧名の列が無い | 写した差 | HOU | 旧名を足す | 低 |
+    | 14 | live/ の候補の件数（live.js:503） | 読み込み時に全行で1回だけ数え、絞り込みを無視。選ぶと件数より少ない行になる | 後から壊した・テストが無い | LVP | 絞り込みが変わるたびに `rowVisible` を通る行で数え直し、0件の人は出さない。live.test.js に絞り込み中の件数の検査を足す | 高 |
+    | 15 | pro/ の候補（league.js） | 絞り込み中も全在籍者を出す（件数は出ず、選ぶと個別ページへ） | 写した | PRO | 直さない、または絞り込みの外の人に印 | 低 |
+    | 16 | title/ の検索結果（title.js `applyFilter`） | 絞り込みを見ない。打つと絞ったカードを隠し、絞り込みの印は残る。「該当する選手はいません」も同じ | 仕様に無かった | TRP | 検索結果にも絞り込みを掛ける | 中 |
+    | 17 | title/ の最近見た選手 | 絞り込みを反映しない | 仕様に無かった | TRP | 16 と一緒に決める | 低 |
+    | 18 | log/ | 候補も件数も絞り込みを反映する | — | — | 直さない | なし |
+    | 19 | live/ の `render()` | 971行の hidden を切り替え、毎回 replaceState。「佐」476ms・「2」1,421ms | 仕様に無かった・後から増えた | LVP | 出す行の数に上限（例: 先頭の数十行と「もっと見る」）、replaceState を入力が止まった後へ | 高 |
+    | 20 | title/ の結果 | 毎回 `replaceChildren` で最大583人を作り直す。「2」770ms | 仕様に無かった | TRP | 結果の数に上限 | 中 |
+    | 21 | pro/ の表（pro.js 600–606） | 1,098行の全行に毎回 hidden を書き、間を置かない。233〜274ms | 仕様に無かった | PRO | 変わった行だけ書く・間を置く | 中 |
+    | 22 | log/ の結果と候補 | 店1,595・投稿2,305を毎回走査。297ms | 仕様に無かった | LGN | 索引を前もって作る | 低 |
+    | 23 | mtsuku/・wayhome/・study/・exam/ | 50ms 超なし | — | — | 直さない | なし |
+    | 24 | 候補を選ぶ流れ（live.js・league.js〈pro/ トップ・houou 系 players/〉） | 変換中に押すと確定の input で li が作り直される（見立て a） | 写した・確かめ方の抜け | LVP・PRO・HOU | iPhone の実機で切り分けてから。当たれば、押している間は作り直さない（`compositionend` まで待つ・同じ候補なら li を替えない） | 高（切り分けが先） |
+    | 25 | ナビの AI 検索（top_ask.js:600） | 同じ流れ（作り直す）。閉じる前にフォーカスを見直すのはここだけ | 写した | AIC | 24 と同じ | 中 |
+    | 26 | saikyo/players（saikyo.js:1148） | 同じ流れ | 写した | HTH | 24 と同じ | 中 |
+    | 27 | title/ の最近見た選手（title.js:670） | blur したらすぐ作り直す。iOS で blur が先に来れば一番影響を受ける | 写した差 | TRP | 150ms 後に作り直す形にそろえる | 中 |
+    | 28 | pro/compare・saikyo/vs・log/・calendar | `focusout`・`<a>` と pointerdown の印・`<button>` で閉じない。見立て a の作り直しは pro/compare に残る | — | PRP | 24 の結果を見て決める | 低 |
+    | 29 | league.js | 欄にフォーカスがあるときだけ出す手当が無い | 写した差 | HOU・PRO | live の cb04fb2d35 と同じ手当 | 低 |
+    | 30 | live・title・saikyo・league・pro compare の Esc | 変換を取り消す Esc で欄が空になる・閉じる（Mac の Safari。nav.js だけ除外） | 写した差 | 各系列 | nav.js:365 と同じ除外 | 低 |
+    | 31 | live・title・league・log・calendar の消すボタン | 押す間に欄を離れない手当が無い（pro compare・saikyo vs にはある） | 写した差 | 各系列 | 見える差は無い。iPhone の確かめの後に決める | 低 |
+    | 32 | league.js・saikyo.js の最近見た選手 | pageshow の読み直しが無く、bfcache で戻ると古いまま残りうる | 写した差 | HOU・HTH | pro・calendar と同じ読み直し | 低 |
+    | 33 | Esc の結果・1件なら Enter で選ぶ・シートの Tab で回す要素・★の読み直し・0件の文 | 欄によって違う（決定の差を含む） | 写した差 | 各系列 | そろえるかは 1件ずつ決める | 低 |
+    | 34 | タブ・モーダル | 比べていない | 不明 | — | 未確認の項目 | 不明 |
+
+  - (c) 次から防ぐ案（ガイド文書には書いていない）
+
+    | # | 知見 | 選んだ層 | 理由 |
+    |---|---|---|---|
+    | P1 | 共通のクラスを上書きした規則が、注記と違ってほかのページにも効き、そのページを撮っていなかった（不具合1） | テスト（scripts/tests に、style.css の上書きの節のセレクタが節の頭の対象のページ〈`.mj-race` など〉に限られているかを見る検査）＋ docs/notes/self-review.md の観点に「共通のクラスを変えたら、そのクラスを使う全ページを撮る」 | 書いた規則は読まれないことがある。セレクタの限定は機械で見られる。撮る先の一覧は `grep` で出せるのでレビューの観点で足りる |
+    | P2 | 入力の部品の確かめが、マウスのクリックと漢字・合成のかなだけだった（不具合2・4） | 指示文の雛形（docs/instruction-template.md の確かめ方の欄）に「入力の部品は ひらがな・変換中・指（touch）・絞り込みとの組み合わせを試す。iPhone の実機は平野さんに頼む段取りを書く」 | 確かめ方は指示ごとに書かれるので、書く場所が雛形なら毎回目に入る。実機は Code では確かめられず、頼む段取りを決めておく要がある |
+    | P3 | 別の系列の変更が前提（絞り込みなし）を変え、候補の件数を見ていなかった（不具合3） | テスト（live.test.js に「絞り込み中の候補の件数＝選んだ先の行の数」を足す） | 規則より検査が後の変更を止める。同じ形の検査は title/ にも足せる |
+    | P4 | 打つたびの処理の時間を、どの指示も測っていなかった（不具合5） | 決定（docs/decisions に「打つたびの描き直しは、CPU 6倍遅くした 390px で 200ms 以下」のような基準を平野さんが決める）＋ self-review.md の観点に計測を足す | 基準の数は平野さんの判断。基準が無いと測っても止まらない |
+    | P5 | 候補の部品が 10 か所に写され、直しが行き渡らない（不具合4 の広がり・(b) の 24〜33） | コード（候補の流れを1つの部品にまとめる issue を起こす） | 規則で写しをそろえ続けるより、1つにすれば差が生まれない。ただし大きな変更なので、iPhone の切り分けの後に決める |
+    | P6 | 決定が症状（0件の文）を隠し、原因（索引に読みが無い）を扱わなかった（不具合2） | 運用（チャット側が決定を書くとき、レビューの指摘を「意図どおり」で閉じる前に原因の側の案も並べる。docs/notes/chat-side-operations.md） | 決定の書き方はチャット側の文書の受け持ち |
+
+  - 判断が必要なこと（1件ずつ。推奨は先頭）
+    1. (b)1〜5 の CSS（候補の見た目）をどう直すか — 案A: 1・2 を SRV が一緒に直し、3・4 も同じ指示で、5 は撮って確かめるだけ（推奨。同じ原因の規則を一度に直せる）／案B: 1 だけ直す（決定どおりの最小）／案C: 1・2 だけ
+    2. live/ の (b)7・14・19・24 を LVP にどう伝えるか — 案A: 既に渡した伝言（4点）に、この表の直し方の案と見立て (a)(d)(e) を足す（推奨。伝言の中身が具体になる）／案B: 既に渡した伝言のまま
+    3. 見立て (a) を切り分ける iPhone の実機の確かめ（平野さん）— 案A: 頼む（推奨。① live/ でかなを打ち変換しないまま候補を押す ② 確定してから押す ③ pro/ のトップで同じ ④ iOS の版。①で選べず②で選べ、③でも同じなら (a)。live/ だけで、少し待つと選べるなら (d)(e)）／案B: 頼まず LVP が (d)(e) を先に直す
+    4. title/ の (b)9・16・17・20・27 — 案A: TRP に伝言し、16（絞り込みを見ない）を先に（推奨。絞り込みの印が残るのは誤った表示）／案B: 伝言しない
+    5. pro/ の (b)21・15 — 案A: PRO に 21 だけ伝言（推奨。15 は件数が出ないので害が小さい）／案B: 両方／案C: 伝言しない
+    6. saikyo/vs と saikyo/players の (b)4・8・26・32 — 案A: 8（読み）だけ最強戦の系列に伝言（推奨）／案B: 全部／案C: 伝言しない
+    7. 動画の一覧（(b)10）と log/（(b)11・22）— 案A: 伝言しない（推奨。行の数が少なく重さも無い。読みが要るかは使われ方による）／案B: 伝言する
+    8. ナビの AI 検索と houou 系（(b)13・25・29・32）— 案A: 3 の切り分けの結果を待つ（推奨）／案B: 今伝言する
+    9. 写した差の (b)30・31・33 — 案A: P5（部品を1つにまとめる）を決めるまで直さない（推奨）／案B: 系列ごとに直す
+    10. 防ぐ案 P1〜P6 — 案A: P1・P2・P3 を入れ、P4 は基準の数を決めてから、P5 は 3 の後、P6 はチャット側で（推奨。機械で見られるものと雛形を先に）／案B: P2・P3 だけ／案C: 入れない
+- 未確認の項目:
+  - iPhone の実機での「押せない」の原因（見立て (a)(d)(e) のどれか）。Code には WebKit・実機が無い。平野さんが判断3 の段取りで確かめれば済む
+  - iPhone（WebKit）での打つたびの重さ。計測は Chromium で CPU を6倍遅くしただけ。判断3 と一緒に平野さんの体感で済む
+  - タブ・モーダルの写した部品の差（(b)34）。時間の都合で比べていない。P5 を決めるときに Code が読み比べれば済む
+  - SRV-31 の「0.6〜0.7秒」の測り方（今回の数と指標が違う）。SRV-31 のログに測り方の細目が無く、確かめられない。今回の数（`## 経過` ②）を使えば足りる
+  - (b) の行番号のうち、`## 経過` で「私が確かめた」と書いていないものはサブエージェントの読みで、私は確かめていない。直す指示の着手時に確かめれば済む
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a9c25bb7）: https://github.com/retroeater/mj-logs/tree/main/guide/a9c25bb7
+ガイド文書（この版を写した時点の最新、mj d07f91c2）: https://github.com/retroeater/mj-logs/tree/main/guide/d07f91c2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9c25bb7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d07f91c2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
