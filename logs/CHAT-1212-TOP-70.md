@@ -1,0 +1,62 @@
+# CHAT-1212-TOP-70
+
+- 着手日時: 2026-12-12
+- 対象issue: なし
+- ブランチ: work/1212-top
+- 着手時HEAD: 8a7177715e
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：トップの末尾の「お気に入りの保存」の注記を外し、条件を満たせばマージする
+Chat-Ref: CHAT-1212-TOP-70
+マージ: 承認済み（チャットで）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1212-top の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1212-top を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+サイトのトップ（`/`）の末尾の説明文にある「お気に入りの保存」の注記を外す。トップではお気に入りを登録できないため。
+
+### 決定（2026-12-12、平野さん）
+- トップの「お気に入りの保存」（「お気に入り（★）は、この端末のブラウザにだけ保存されます（ほかの端末には引き継がれません）。」）をトップから外す。トップでは登録できないので、説明は /about/ などで扱う（SRV に伝言済み。この指示では /about/ は触らない）。**置き換え**: docs/decisions/top.md の 2026-12-08 の「トップの説明文の文末に ★ の保存の注記を置く」の決定（docs/notes/top-page.md の「ページ末尾の説明文」の項に書かれているもの）
+- マージ: 下の「止まる条件」をすべて満たせば cloudflare へマージしてよい（07:47）
+
+### 前提（チャット側。平野さんの決定ではない）
+- 注記は `scripts/generate_top_page.py` の `FAV_NOTE_HTML`（pro/ の `FAV_NOTE_HTML` から作る）で、`render()` の説明文の `lead` に入っている（origin/cloudflare で見た。行番号は要確認）。pro/ の個別ページ・pro/ のトップの注記は変えない
+- 説明文を `<p>` でなく `<div>` で出しているのは注記の `<details>` のためと書かれている（docs/notes/top-page.md の9番の項）。楽天のクレジットも同じ囲みにあるので、囲みの形は変えずに注記だけ外す（チャット側の判断。形を変えるほうが素直なら、変えずに報告に書く）
+- 平野さんが採った（2026-12-11）トップの選手の写真の srcset（SRV-31 の案）は、PRP の未マージの work/1211-prp-6（順位表・pro/ の写真の srcset と 1x が読めないときの処理）を待ってから、その部品を使って別の指示で行う。この指示には入れない
+
+## 手順
+1. `git branch -r --no-merged origin/cloudflare` で、`scripts/generate_top_page.py`・`docs/notes/top-page.md`・`scripts/tests/test_top_page.py` の同じ関数・行を変えている未マージの work/ が無いか確かめる。上の前提を実物で確かめ、食い違えば止まる
+2. 注記を外す（`FAV_NOTE_HTML` の定数も、使う所が無くなれば消す）。注記が出ないことの検査を `scripts/tests/test_top_page.py` に足し、確かめる対象を外すと落ちることを確かめる。docs/notes/top-page.md の9番の項を直す
+3. 確かめてマージする: (a) `python3 -m unittest discover -s scripts/tests` がすべて通る (b) `top_page` を作業ブランチで再生成し、`index.html` の差分が注記の削除と、その日の毎朝の再生成で入る分だけ (c) pro/ を再生成（dry_run）して差分が無い (d) 差分（生成物を除く）を新しい文脈のサブエージェントに1回レビューさせる（docs/notes/self-review.md）。要修正が出たら直さずに止まる。すべて満たしたら CLAUDE.md「ブランチ運用」と docs/notes/branch-operations.md「マージするとき」のとおりマージし、本番の `index.html` に注記が無いことを確かめる
+
+## 止まる条件
+- 「前提」が実物と食い違い、作り方を決め直す必要がある
+- 未マージの work/ ブランチが〈上の手順1のファイル〉の同じ関数・行を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+- 3 の (a)〜(d) のどれかを満たさない（マージしない）
+- pro/ のページを変える必要が出た
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1212-TOP-70.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 15214e57）: https://github.com/retroeater/mj-logs/tree/main/guide/15214e57
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8a717771.md
