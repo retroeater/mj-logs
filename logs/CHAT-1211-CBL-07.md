@@ -101,28 +101,110 @@ CHAT-1211-CBL-06（判断待ち、#749）は、changelog の RSS がページよ
 - 説明の文書: `docs/notes/github-actions.md` の `fetch-cyber-forecast.yml` の行（dry-run の説明・changelog のステップ）と「run-daily.yml」の節に11節の項目、`docs/notes/cloud-sessions.md` の morning.md の節の挙げ方に11節
 - 決定: `docs/decisions/automation.md` の末尾に `## 2026-12-11（CHAT-1211-CBL-07、#749）` で2項目を足し、CBL-06 の節の「RSS を取る」の行末に「→ 置き換え: 2026-12-11（CHAT-1211-CBL-07）」を付けた
 
+### 手動実行（作業ブランチ work/1211-cbl、02a49ecceb）
+
+- dry_run 真: run 48709125319 success。ステップ「実行」「Claude の changelog の取得」とも success。changelog の結果の行は `{"status": "dry_run", …, "url": "https://claude.com/ja/changelog", "since": "2026-12-08"}`（ページを読んでいない）。X の3つの結果の行も dry_run
+- 実取得: run 48709196863（job 149727928167）success。両ステップ success
+  - changelog: `CLAUDE_CHANGELOG_RESULT {"status": "ok", "fetched_at": "2026-12-11T03:54:13Z", …, "since": "2026-12-08", "total": 309, "latest": "2026-12-10", "count": 18}`。読めたエントリの総数 309件、最新 2026-12-10、対象の日付（12-08 以降）18件（12-10: 2・12-09: 9・12-08: 7）。最新の日付は実行日（JST 12-11）の3日前（12-08）より新しい
+  - X（既存の上限の内）: @cyber_forecast ok 4件 $0.02、@claudeai ok 9件 $0.045、@claudedevs ok 13件 $0.065
+- セッションと Actions の比べ: 直後（03:54:35Z）にセッションから同じスクリプトで読んだ結果は total 309・latest 2026-12-10・count 18 で、対象の18件のエントリの行（日付・題・URL・分類・要約）は Actions のログと完全に一致した。12:40 JST ごろにセッションで数えた308件との差1件は、その間にページへ1件増えたもの（対象の日付の外）
+- 11節の見本: 上の実取得のジョブのログを `changelog_section` に通したもの（下）。18件すべてが古い順に出る（ここには先頭の3件だけを写す）
+
+```
+## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
+
+- ページの最新のエントリ: 2026-12-10（読めた総数 309件）
+- 2026-12-08 管理者が Claude Code でエフォートレベルをロック可能に https://claude.com/ja/changelog/lock-effort-level
+  - 分類: 製品 Claude Code／機能 管理者コントロール／部門 IT および管理者
+  > 管理者がマネージド設定を通じて、Claude Code で組織全員のエフォートレベルをロックできるようになりました。
+- 2026-12-08 Cowork 使用状況タグがサードパーティクラウドでベータ版として提供開始 https://claude.com/ja/changelog/usage-tags-desktop-third-party-clouds-beta
+  - 分類: 段階 ベータ版／製品 Claude／機能 使用量と請求／使う場所 デスクトップ／部門 IT および管理者
+  > サードパーティクラウドで Claude Desktop を運用している管理者が、ベータ版としてクライアントなどの Cowork プロジェクトタグ別に使用状況を確認できるようになりました。
+- 2026-12-10 既存の Claude アカウントで artifact の招待を承認する https://claude.com/ja/changelog/accept-artifact-invites-existing-account
+  - 分類: 製品 Claude／機能 Artifacts／プラン Individual
+  > Claude で使用していないメールアドレスに送られた招待でも、既存の Claude アカウントで artifact の招待を承認できるようになりました。
+```
+
+### 自己レビュー（docs/notes/self-review.md）
+
+1回め（新しい文脈の general-purpose。渡したもの: 目的・決定・指示文の案・`git diff origin/cloudflare...HEAD`〈docs/logs・docs/decisions を除く〉・コード規約）: 要修正なし。提案:
+
+| 指摘 | 扱い |
+|---|---|
+| 対象の最初の日（`since` ちょうど）を含む検査が無い（`>=` を `>` にしても通る） | 直した（ee2c09dcf9。`test_since_day_is_included`） |
+| docstring が「より後」、コードは「以降」 | 直した（同じコミット） |
+| `http.client.HTTPException`（IncompleteRead など）を捕まえず、理由が結果の行に出ない | 直した（同じコミット。except に足し、テストに IncompleteRead） |
+| 待ち時間30秒は1回の操作ごとで全体ではない | 直した（同じコミット。`簡略化:` のコメントと github-actions.md の書き方） |
+| 要約の span を空白でつないでいる（ブロック内の span は文の断片） | 直した（同じコミット。ブロック内は空白なし、ブロックの間は空白。テストを足した） |
+| RSC の `"$undefined"` が分類・要約に来るとページ全体が失敗になる | 意図どおり（決定「推測で拾わず失敗にする」に沿う。来たら「取得できず」とジョブの failure で分かる） |
+| ワークフローの `name:` が changelog を含まない | 見送り（参照は無いが、名前を変えると github-actions.md の一覧と Actions の画面の名前が変わり、差分を最小にするため。#749 にコメントで移した） |
+| `result_error` の理由文「ログの投稿の行を読めなかった」が11節でも「投稿」と出る | 見送り（7節・10節と共有の関数で、文言を変えると7節・10節の出力が変わる。#749 にコメントで移した） |
+| ChangelogTest の前の空行が3行 | 直した（ee2c09dcf9） |
+| `CONTROL` の U+2028・U+2029 がソースに見えない文字で入っている | 直した（ee2c09dcf9。`  ` の書き方に） |
+
+2回め（新しい文脈。1回めの後の差分 `git diff 02a49ecceb..HEAD` だけ）: 要修正なし。直しはどれも効いている（境界・HTTPException・要約のつなぎ方は、直しを戻すと新しいテストが落ちることをレビュアーも確かめた）。提案:
+
+| 指摘 | 扱い |
+|---|---|
+| テストの文字列にも U+2028 が見えない文字のまま入っている。U+2029 は確かめていない | 見送り（2回めの後にコードを直すとレビューを受けていない直しになるため。動きは変わらない。#749 にコメントで移した） |
+| IncompleteRead をテストでは `open()` で投げ、実物は `read()` で起きる | 見送り（同じ try の中で、except の検査としては足りている。#749 に移した） |
+| テストの `import http.client` の並び | 見送り（同上） |
+
+### マージ前の確かめ（ee2c09dcf9）
+
+- `git fetch origin`: origin/cloudflare は 8cefcd068e のまま（取り込むものなし）
+- テスト全件: `python3 -m unittest discover -s scripts/tests` 3070件 OK（ee2c09dcf9）
+- 確かめる対象を外して落ちるか: ee2c09dcf9 で28の書き換え（上の24＋境界の `>`・HTTPException・要約のつなぎ方・U+2028/2029）を当て、すべてで新しいテストが落ちた
+- cloudflare の版との `write()` の比べ（作り物の入力は同じ）: 差は11節の追加だけ（1〜10節は同じ。ee2c09dcf9 でも同じ結果）
+- ee2c09dcf9 のセッションからの実物の読み取り: total 309・latest 2026-12-10・count 18、status ok。手動実行（02a49ecceb）の後の直しはスクリプトの例外・要約のつなぎ方・コメントだけで、ワークフローは変えていない
+- 差分のファイル: `.github/workflows/fetch-cyber-forecast.yml`・`scripts/fetch_claude_changelog.py`・`scripts/morning_report.py`・`scripts/tests/test_fetch_claude_changelog.py`・`scripts/tests/test_morning_report.py`・`docs/notes/github-actions.md`・`docs/notes/cloud-sessions.md`・`docs/logs/CHAT-1211-CBL-06.md`・`docs/logs/CHAT-1211-CBL-07.md`・`docs/decisions/automation.md`（止まる条件の範囲の内）
+- `regenerate-page.yml` の push の `paths`（`scripts/generate_*.py`・`scripts/lib/**`・`*.js`〈ルートだけ〉）に当たるファイルは無い
+- 未マージの work/ ブランチ: 同じ行・節を変えるものは無い。work/1210-fcs が github-actions.md の一覧の表で `fetch-cyber-forecast.yml` の行の直後に行を足し（隣の行）、work/1211-wkp-search・work/1209-rsc・work/1115-rsc-autowrite が automation.md の末尾に追記している。どれも後から取り込む側で隣り合う行・追記どうしの衝突になりうる（両方を残して解ける形）
+- run-daily.yml は変えていない（`uses:`・`needs:`・`permissions:`・`if:` も）。新しい pip の依存なし。`scripts/lib/` に置いていない
+- check-runs（ee2c09dcf9）: check success・Workers Builds: mj success（作業ブランチ。本番反映の確かめではない）
+
+### マージ
+
+- push 直前に `git fetch origin` し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1211-cbl:cloudflare`: 8cefcd068e..d190779add
+- #749 にマージのコメント（7609432767。取り方を変えたこと・実取得の総数と最新の日付・11節の見本の場所・残り・自己レビューで見送った提案）を書き、ラベルを「状況: 待ち」に替えた（閉じていない）
+- #564 に「`run-daily.yml` の冒頭のコメントを直すときは11節にも合わせる」の1行をコメントした（7609432950。直近7日の #564 のコメントに11節の趣旨のものは無かった〈2026-12-10 のものは10節〉）
+
+### まとめ（完了条件の項目）
+
+- 埋め込みデータの置き場所と形: 上の「埋め込みデータの確かめ」（`self.__next_f.push([1,"…"])` の文字列をつないだ RSC の行の中の `"posts":[…]`。エントリは title・slug・publishedDate〈日付だけ〉・summary〈Portable Text〉・段階・製品などの分類。日本語のページでは題・要約・分類名が日本語）
+- 実取得: 読めたエントリの総数 309件、最新の日付 2026-12-10、対象の日付（12-08 以降）18件（run 48709196863）
+- 11節の見本: 上の「手動実行」の節
+- 変えたファイル: `.github/workflows/fetch-cyber-forecast.yml`・`scripts/fetch_claude_changelog.py`（新規）・`scripts/morning_report.py`・`scripts/tests/test_fetch_claude_changelog.py`（新規）・`scripts/tests/test_morning_report.py`・`docs/notes/github-actions.md`・`docs/notes/cloud-sessions.md`・`docs/decisions/automation.md`・`docs/logs/CHAT-1211-CBL-06.md`（状態に続きを足した）・`docs/logs/CHAT-1211-CBL-07.md`
+- チャット側の案から変えた点:
+  - 取得は既存のスクリプトに足さず、新しいスクリプトを同じジョブの別のステップ（`if: ${{ !cancelled() }}`）で呼んだ。X のステップが失敗しても読み、どちらかが失敗すればジョブは failure になる。スクリプトを分けたので、X の取得のコードと7節・10節の出力は変えていない
+  - 対象の日付は「3日前以降」で、上限（当日まで）は付けていない（ページの日付が実行日より後になっても落とさないため。今のページには無い）
+  - 対象の日付にエントリが無いときは、1行目の下に「- なし」（行頭に `- ` を付けた。付けないと Markdown で1行目の項目の続きに読まれる）
+  - ワークフローの名前（`name:`）は変えていない（差分を最小にするため。#749 に見送りとして書いた）
+  - 待ち時間の上限30秒は接続・1回の読み取りごと（全体はジョブの `timeout-minutes: 5`。`簡略化:` のコメント）
+  - Python の既定の UA は claude.com で 403 になるため、独自の UA（`mj-fetch-claude-changelog`）を送る
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1211-cbl
-- ログ: https://github.com/retroeater/mj/blob/work/1211-cbl/docs/logs/CHAT-1211-CBL-07.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-CBL-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-cbl
-- 確認用URL: なし
-- マージ: 未
-- issue: #749
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: なし（ページ・生成物の変更なし）
+- マージ: 済（8cefcd068e..d190779add）
+- issue: #749（コメント、状況: 待ち。閉じていない）・#564（11節の1行をコメント）
+- 判断が必要なこと: なし（自己レビューで見送った提案は #749 に移した）
+- 未確認の項目: マージの翌朝（2026-12-12 04:00 JST）の run-daily の定期実行で、mj-logs の `actions/morning.md` に11節（「ページの最新のエントリ: …」の1行と対象のエントリ）が出ることを、チャット側が朝の報告で確かめてから #749 を閉じる
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2a2b83b2）: https://github.com/retroeater/mj-logs/tree/main/guide/2a2b83b2
+ガイド文書（この版を写した時点の最新、mj 479923ed）: https://github.com/retroeater/mj-logs/tree/main/guide/479923ed
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a2b83b2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/479923ed/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/758a4759.md
