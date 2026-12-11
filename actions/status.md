@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 16:36 JST
+- 書き出した時刻: 2026-12-11 16:39 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 16:34 | push | work/1210-fcs | in_progress | #2569（48737470072） |  |
+| 2026-12-11 16:34 | push | work/1210-fcs | failure | #2569（48737470072） | 1分23秒 |
 | 2026-12-11 16:18 | push | work/1211-lvp | success | #2568（48735185886） | 0分45秒 |
 | 2026-12-11 16:13 | push | work/1211-wre | success | #2567（48734515500） | 0分19秒 |
 | 2026-12-11 15:43 | push | work/1209-rsc | success | #2566（48730608857） | 1分53秒 |
 | 2026-12-11 15:40 | push | work/1209-rsc | success | #2565（48730090897） | 1分45秒 |
+
+- #2569 failure: ジョブ「check」 ステップ「Worker のテスト」
 
 ## check-build-failure.yml
 
@@ -237,7 +239,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-11 16:34 | workflow_dispatch | work/1210-fcs | in_progress | #1336（48737483633） |  |
+| 2026-12-11 16:34 | workflow_dispatch | work/1210-fcs | success | #1336（48737483633） | 1分36秒 |
 | 2026-12-11 16:20 | workflow_dispatch | work/1211-lvp | success | #1335（48735572401） | 0分59秒 |
 | 2026-12-11 16:19 | workflow_dispatch | work/1211-lvp | success | #1334（48735338900） | 1分15秒 |
 | 2026-12-11 16:18 | workflow_dispatch | work/1211-lvp | failure | #1333（48735196899） | 0分43秒 |
