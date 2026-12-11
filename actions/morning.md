@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 14:49 JST（見た範囲: 2026-12-10 12:49 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-11 15:19 JST（見た範囲: 2026-12-10 13:19 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,6 +29,7 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
+- CHAT-1211-FCS-09.md（着手 2026-12-11） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-FCS-09.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -67,19 +68,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-10 02:58 JST @claudedevs（投稿） https://x.com/claudedevs/status/2130723893526552608
-  > We're expanding agent governance in self-hosted Claude Managed Agents with risk detection.
-  >
-  > You can already keep credentials in vaults and pause an agent. Now Claude can review sessions daily and flag risky behavior, like an agent misusing a credential or sending data outside your company.
-- 2026-12-10 02:58 JST @claudedevs（返信） https://x.com/claudedevs/status/2130723895657512983
-  > When risk detection flags a session, it shows you what the agent did, the evidence, and a recommended fix.
-  >
-  > For high-risk sessions, it can email you and pause agents automatically, if enabled. Pausing interrupts sessions and refuses new work until you resume the agents.
-- 2026-12-10 02:58 JST @claudedevs（返信） https://x.com/claudedevs/status/2130723897767272814
-  > Risk detection is only available in self-hosted Claude Managed Agents, which is in private beta for eligible orgs. You can request access through your Anthropic account team.
-  >
-  > Docs: https://t.co/XtX2TmhAFM
-  - リンク: https://platform.claude.com/docs/en/managed-agents/self-hosted/risk-detection
 - 2026-12-10 03:55 JST @claudeai（投稿） https://x.com/claudeai/status/2130738235211129256
   > Introducing Explore, a new page in Claude for finding artifacts people share and making your own version.
   >
