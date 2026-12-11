@@ -125,6 +125,11 @@ CHAT-1211-SRV-33 への答え: 判断の書き足しは、チャット側の番�
 - SRV-32 は (a)(b)(c) の表が「判断が必要なこと」の子として書かれていたので、子の行があると「なし」と読まれず自動で削除されない（`_template.md`）。表を `## 報告` の直下の項目（「- (a) 原因の表」など）へ字下げを1段戻して移し、判断の一覧だけを「なし（回答: …）」に置き換えた（表の中身は変えていない）
 - 「未確認の項目」は直していない（SRV-31・32 の iPhone の実機の項目は、答えの 3 で外れた件。完了でも残してよい項目なので手を入れなかった）
 
+### 5. マージ
+
+- 作業ブランチの push（bbc2dc32bc）で「公開対象の検査」（check-assets）は成功。再 fetch して origin/cloudflare を取り込み（衝突なし）、差が範囲の内（ガイド文・docs/notes・docs/logs・docs/decisions）だけであることと `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1211-srv:cloudflare`（a998faf439）
+- #734 に完了のコメント
+
 ## 報告
 
 - 状態: 完了
@@ -132,7 +137,7 @@ CHAT-1211-SRV-33 への答え: 判断の書き足しは、チャット側の番�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-SRV-34.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-srv
 - 確認用URL: なし
-- マージ: 未（この後に入れる）
+- マージ: 済（a998faf439）
 - issue: #754「直しようのない画像の粗さの代替を検討する」を起こした（状況: 保留）。#734 にコメント。#752・#754 の本文のログへのリンクをコミットに固定
 - 足した2行:
   - docs/instruction-template.md: 「入力の部品（検索欄・候補・絞り込み）を作る・変える指示の確かめ方には、ひらがな・変換中・指（touch）・絞り込みとの組み合わせ・遅い端末（CPU を落とした計測）を入れる。iPhone の実機の確かめは Code ではできないので、平野さんに見てもらうページと操作を報告に書かせる」
@@ -145,12 +150,12 @@ CHAT-1211-SRV-33 への答え: 判断の書き足しは、チャット側の番�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9576420c）: https://github.com/retroeater/mj-logs/tree/main/guide/9576420c
+ガイド文書（この版を写した時点の最新、mj e0d99a71）: https://github.com/retroeater/mj-logs/tree/main/guide/e0d99a71
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9576420c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0d99a71/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0d99a71/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0d99a71/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0d99a71/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0d99a71/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e0d99a71/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
