@@ -169,15 +169,52 @@ CHAT-1211-TOP-63（①）で navbar.js は古いナビを書かなくなった�
 - 再生成の後に残る `data-search`: 公開する HTML に0件。残りは生成スクリプトの `data-search-url`（別の属性）と style.css の経緯のコメント（「#searchBoxes方式(旧)を廃止し」）だけ
 - (d) `git diff --no-renames --name-only origin/cloudflare...HEAD`（取り込みの後、origin/cloudflare 122bf097b7）: 3,837 ファイル。範囲の列挙に名前の無いものは `style.min.css` だけで、`build_style_min.py` が `style.css` から作る生成物（「生成物」の範囲）と判断した（取り込みの前は sitemap-*.xml の8本の `lastmod` もあったが、cloudflare 側の再生成が同じ日付を書いていたので取り込みで差が消えた）。ワークフロー・Worker・`_headers`・`_redirects` は変えていない
 
+### (e) 新しい文脈のサブエージェントのレビュー
+
+- 1本目はコンテナの再起動で止まり、結果が出なかった。同じ内容で新しいサブエージェントに頼み直した（指示文はこの間に同じものが再送されたが、作業中の指示の再送と判断して続けた）
+- レビューは 870f797815 を対象に、テスト（3011 件 OK）・変更前後の木の Playwright での計算済みスタイルと位置の比較（26 ページ×1280/375×明暗）・生成物の差分・テストの変異で確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `docs/new-page-checklist.md:17` が「手書きの HTML は…（href はルート相対〈#162〉、`data-search="off"`〈#163〉）」のまま。従うと新しい `AllPagesTest` が落ちる | 指示文の (e)「要修正が出たら直さずに止まる」のとおり直さずに止めた。docs/ 直下で (d) の範囲の外でもある。判断待ち |
+| 提案: `assets/ryoei/world.css:32` の `body:has(.ryoei) .navbar.mj-nav-new { --bs-navbar-toggler-icon-bg }` が当たらない規則として残る。`OldNavCleanupTest` は style.css しか見ない | 直していない（(d) の範囲の外。手順1で範囲外として残したもの）。判断待ちに挙げた |
+| 提案: style.css の `:root` の `--bs-emphasis-color-rgb`（18行）・`--bs-border-radius`（27行）は、消した `.navbar` の `--bs-navbar-*` だけが読んでいた。今は読む所が無い（grep で0件を確かめた） | 直していない（要修正が出たので止まった。消しても見た目は変わらない）。判断待ちに挙げた |
+| 提案（前から）: JS が動く前の既定値が古いナビの高さのまま（`.mj-table thead th` の `var(--content-offset, 90px)`、`var(--mj-nav-h, 56px)` 4か所〈1334・1343・1360・2485行〉） | 手順1で迷って残した規則のとおり。JS が動けば実測の 48px が入り、ふだんの見た目には出ない。判断待ちに挙げた |
+| 問題なし: JS を切ったときだけ表のページの `padding-top` の既定値が 80/56px から 48px になる | 意図どおり（帯の高さにそろえた。JS が動けば前後とも 48px） |
+| 観点1〜6（消した規則の当たり方・高さの実測・消し漏れ・CLAUDE.md・テストの落ち方・コード規約） | 問題なし（上の指摘のほか） |
+
+### 止めた判断
+
+- (e) で要修正が1件出たので、指示文の「止まる条件」によりマージしない。(a)〜(d) は満たした
+- 作業ブランチの先頭: 4ad1250b8e（ログと決定のコミットを除く成果物は 870f797815 まで）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1211-top-2
+- ログ: https://github.com/retroeater/mj/blob/work/1211-top-2/docs/logs/CHAT-1211-TOP-64.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-top-2
+- 確認用URL: プレビューは見ていない（ローカルで撮り比べた。Workers Builds は 870f797815 で success）。見た目の印は無い（見た目を変えない指示）。版の印: style.min.css に `.navbar` が無い
+- マージ: 未（(e) のレビューで要修正1件。指示文の止まる条件に当たった）
+- issue: #734（判断待ちをコメント）
+- 判断が必要なこと:
+  - (e) の要修正: `docs/new-page-checklist.md:17` に廃止した `data-search="off"`〈#163〉の規約が残る（従うと新しい全ページのテストが落ちる）。「〈#162〉）」までにして `data-search` の部分を消してよいか。docs/ 直下で、指示文の (d) の範囲の外
+  - 提案（直していない）: style.css の `:root` の `--bs-emphasis-color-rgb`・`--bs-border-radius` は読む所が無くなった。消してよいか
+  - 提案（直していない、範囲の外）: `assets/ryoei/world.css:32` の `.navbar.mj-nav-new` の規則は当たらない。消してよいか
+  - 迷って残した規則: `.mj-table thead th` の `var(--content-offset, 90px)` と `var(--mj-nav-h, 56px)` 4か所の既定値（古いナビの高さ。JS が動けば 48px が入る）。帯の 48px にそろえるか、残すか
+  - 上を直すなら続きの指示で、直した後のレビュー（差分だけ）とマージ。(a)〜(d) は満たしている（style.css の規則 1,149 → 1,124、消した 30・名前を替えて書き直した 5。表は `## 経過`「style.css の規則の表」）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5e6ca4f8）: https://github.com/retroeater/mj-logs/tree/main/guide/5e6ca4f8
+ガイド文書（この版を写した時点の最新、mj 19392a3c）: https://github.com/retroeater/mj-logs/tree/main/guide/19392a3c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e6ca4f8/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b8085a85.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19392a3c/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5188da3f.md
