@@ -945,7 +945,8 @@ Worker はこの3つだけ（`workers/` は ask・scheduler）。Worker を足�
 
 - これは**「防止」ではなく「検知」。** Workers BuildsはGitHub Actionsと
   独立に動くため、このワークフローが失敗しても本番反映は止まらない。
-  止めたい場合はゲート（#170）が必要
+  Claude Code のセッションの cloudflare への push は、success の実行が無ければ hook（mj-git-guard）が止める（2026-12-12、#170。
+  hook を通らない経路は止まらない。docs/notes/skills.md「git の hook（mj-git-guard）」）
 - この検査は `git -c core.quotePath=false ls-files` を使う必要がある。
   既定では非ASCIIを含むパスが `"docs/..."` と引用符ごと出力され、先頭が
   `"docs` になって `.assetsignore` の `docs` と一致せず誤検出する

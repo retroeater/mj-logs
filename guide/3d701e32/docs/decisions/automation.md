@@ -1526,3 +1526,17 @@ CHAT-1123-RSC-36 の節で「別に決める」とした、Default のワーク�
 - 周知は、指示文の雛形に1行・朝の報告（6節）に分数の多い作業ブランチ上位3本と作業ブランチごとの all の回数、を入れる。止める仕組みは入れない
 - この指示は、マージの条件 (1)〜(4) をすべて満たせば Code が cloudflare へマージしてよい
 - 作業中の回答: なし
+
+## 2026-12-11（CHAT-1211-WKP-54、#564・#170）
+
+- 案A を採る: check-assets を「マージ前の1回」（作業ブランチでの手動実行）にし、mj-git-guard で「success の実行が無ければ cloudflare への push を止める」（一部実施。hook は作業ブランチ work/1211-wkp-gate に入れたが、check-assets.yml の `on.push` は、外すと範囲の外の検査〈scripts/tests/test_check_assets_scope.py〉が落ちるため外さずに止めた）
+- この指示は、マージの条件 (1)〜(5) をすべて満たせばマージしてよい（未マージ。判断待ち）
+- 作業中の回答: なし
+
+## 2026-12-12（CHAT-1212-WKP-60、#564・#170）
+
+- 案 (a): マージの条件の範囲に scripts/tests/test_check_assets_scope.py を足す。落ちる検査（`on.push.paths` を読むもの）は、「hook が検査を求めないパスに、テストの読む docs〈`scope.TEST_DOCS` と docs/ の下の `.html`〉が入っていない」ことの検査に置き換える（test_git_guard.py へ）
+- 使われなくなる push 向けの段・スクリプトは、この指示では消さない。マージの後に別の指示で消す
+- この指示は、マージの条件 (1)〜(5) をすべて満たせばマージしてよい（CHAT-1211-WKP-54 の案A〈check-assets をマージ前の手動実行の1回にし、mj-git-guard で success の無い cloudflare への push を止める〉もこのマージで入る）
+- チャット側の判断（平野さんの決定ではない）: hook の限界のうち、ヒアドキュメントの本文の行頭の `git push origin X:cloudflare` が判定されること、`git push --all origin` とワイルドカードの refspec が判定に入らないことは、判定を直さず docs/notes/skills.md の限界に書く
+- 作業中の回答: なし

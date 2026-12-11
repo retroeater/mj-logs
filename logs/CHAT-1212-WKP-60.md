@@ -111,15 +111,30 @@ CHAT-1211-WKP-54 の洗い出しの一覧のうち、push での起動に依る�
 - 手動実行: `gh workflow run check-assets.yml --ref work/1211-wkp-gate` → https://github.com/retroeater/mj/actions/runs/48899733440 （head 1467061189、success、ジョブ check 39秒。全段 success、Worker のテストは workers/ を変えていないので skipped）
 - `--dry-run`（success の後、同じ 1467061189）: hook は通した（git が動き、cloudflare が先へ進んでいたため `non-fast-forward` で拒否。マージの前に取り込む）
 
+### 自己レビュー（新しい文脈のサブエージェント、1回）
+
+- 対象: 857010c033（hook・検査）と、取り込みの後の c85ebd91dd..1467061189（ワークフロー・検査・文書）。観点: 誤って通す場合・誤って止める場合・浅いクローン・置き換えた検査が対象を外すと落ちるか・文書と hook の食い違い・ワークフローの形
+- レビュー側の証跡: `python3 -m unittest scripts/tests/test_git_guard.py scripts/tests/test_check_assets_scope.py` → 51件 OK、全件 3189件 OK（skipped=1）。hook を `857010c033^` の版に戻すと `test_merge_baseが取れなければ祖先のsuccessでは通さない` が ERROR（修正前を検出できる）。`--depth 2` の本物の浅いクローンで、S は祖先なのに merge-base が取れない状態を作り、今の hook は止め、`git fetch --unshallow` の後は通した。置き換えた検査は `docs/notes/`・handover.md・`.html` を1つずつ外すと3通りとも FAIL。`yaml.safe_load` で `on` は `{'workflow_dispatch': None}` だけ。`workflow_run` で check-assets に依るワークフローは無い
+- 結果: **要修正なし**。提案6件（docs/notes/self-review.md「差分の自己レビュー」の「要修正が無ければマージへ進む。書き方の提案は直さず issue に移す」のとおり、直さずに #564 のコメントと `## 報告` に移した）:
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: docs/notes/self-review.md の観点の項に「作業ブランチへの push のテスト〈check-assets.yml〉は bot の再生成のコミットでは走らない」が残る（push では走らなくなった。検査の後の bot の再生成のコミットは hook が (b) で止め、手動実行のやり直しを求める） | 見送り（#564 にコメント。手順1の洗い出しの grep の語に当たらず漏れた） |
+| 提案: github-actions.md の check-assets の行の「check_assets_scope.py は使われない」は正確でない（段は毎回動き、`TEST_DOCS` は置き換えた検査が import している） | 見送り（#564 にコメント。push 向けの段を消す指示で、`TEST_DOCS` の移し先と一緒に直す） |
+| 提案: merge-base が取れずに止めたときの理由の文が浅いクローンを示さない（`git fetch --unshallow` で済む場合も手動実行し直すことになる） | 見送り（#564 にコメント） |
+| 提案: 「マージを戻すとき」の revert にも手動実行が要り、検査が落ちると戻しも止まる。その場合の扱いを1行足す | 見送り（#564 にコメント。`## 報告` の戻し方にも書いた） |
+| 提案: hook の定数のコメント「サイズを見る3文書」（`CHECK_DOCS` は2件）と「もとの on.push.paths と同じ」が古い | 見送り（#564 にコメント） |
+| 提案: branch-operations.md「マージするとき」に、手動実行の前に作業ブランチへ push しておくことを書く（手動実行は GitHub 上の先頭で走る） | 見送り（#564 にコメント） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 413fa8e1）: https://github.com/retroeater/mj-logs/tree/main/guide/413fa8e1
+ガイド文書（この版を写した時点の最新、mj 3d701e32）: https://github.com/retroeater/mj-logs/tree/main/guide/3d701e32
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/413fa8e1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
