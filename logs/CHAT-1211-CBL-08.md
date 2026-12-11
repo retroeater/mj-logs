@@ -76,28 +76,46 @@ CBL のチャット（2026-12-10〜12-11、CHAT-1210-CBL-02〜CHAT-1211-CBL-07�
 - 着手前の確認: 同じ Chat-Ref のコミットなし。`CBL` は同じチャットの続き。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致。ガイド文に規則を足す指示で、「知見 → 選んだ層 → 理由」の表がある
 - 作業ブランチ: work/1211-cbl（ローカルは origin/cloudflare の祖先）。`git merge --ff-only origin/cloudflare` で 1276789db3 に進めた。その間の CLAUDE.md の変更なし
 
+- 手順1 洗い出し: issue の検索（「選択肢」「外のサービス」「フィード」「実物で確かめ」、クローズ済みを含む）で同じ論点の open issue は無し。#749 は open・「状況: 待ち」、着手中のコメントはこのセッションの CHAT-1211-CBL-07 のものだけ（ほかのセッションの着手中なし）
+- 手順1 既存の記述: chat-routines.md「指示の種類ごとの確かめ」と chat-side-operations.md「書く前に実物で確かめる」「平野さんの判断とマージの許可」を読んだ。同じ趣旨・矛盾する記述は無し（近いのは「外の記事・新しい機能の活用案を出すとき: 対象のデータの数を実物で数えて添える」〈活用案の話〉、「選択肢がコードやデータの作りに依るとき」〈リポジトリの中の作り〉、「外の API を多数回呼ぶ仕組み」〈上限〉で、どれも別の論点）
+- 手順1 未マージの work/ との重なり: `git branch -r --no-merged origin/cloudflare` のうち対象の3ファイルを変えるのは origin/work/1115-rsc-autowrite（automation.md に「2026-11-15（CHAT-1115-RSC-31）」の節を追記）と origin/work/1209-rsc（automation.md に「2026-12-09（CHAT-1209-RSC-39）」「同 RSC-40」の節を追記）の2本。どちらも別の節の追記で、同じ節・同じ行ではない。chat-routines.md・operations.md を変えるものは無し
+- #749 に着手中のコメント（7613833352）
+- chat-routines.md「指示の種類ごとの確かめ」の「外のサイトを定期に取りに行く仕組みを作る指示: …robots.txt…」の行の直後に1行を足した（案の文のまま）。42889 → 43404 バイト（+515）
+- docs/decisions/automation.md の末尾に「## 2026-12-11（CHAT-1211-CBL-08、#749）」（平野さんの決定2件・マージの承認と、分けた「チャット側の判断」〈skill の 11 節〉）。docs/decisions/operations.md の末尾に「## 2026-12-11（CHAT-1211-CBL-08）」（申送り: 決定・直したもの・うまくいかなかったこと〈チャット側の振り返りと添えた〉・約束 (a)(b)・表）。既決との食い違いなし（CBL-06 の RSS の行は CBL-07 で置き換え済み。今回の決定は朝の報告での出し方で、取り方の決定と重ならない）
+- 成果物のコミット 3bf5d36399 と、文言を指示の前提に合わせた直し（申送りの節のチャットの範囲、skill の節名・保存日・X 側の例外）
+- #749 の題を「Claude の changelog を毎朝ページの埋め込みデータから取り、朝の報告に出す」に変えた。本文は RSS の前提のままだが、CBL-07 のコメント（7609432767）で取り方を変えたことが分かるので、そのためのコメントは足さず、今回のコメントに1文添えた。コメント 7613859166（決定2件と記録した場所、skill の 11 節、残り〈12-12 の確認後に閉じる・12-17 の漏れの確認〉）。ラベル（状況: 待ち・分野: 自動化）・状態（open）は変えていない
+- テスト: `python3 -m unittest discover -s scripts/tests` 3086件 OK（skipped=1。docs のみの変更で影響なし）
+- 自己レビュー: docs のみの変更（コード・生成物・ワークフロー・配信設定を変えていない）で、サブエージェントのレビューの対象外
+- `origin/cloudflare` の取り込み: Already up to date。差分は docs/decisions/automation.md・docs/decisions/operations.md・docs/logs/CHAT-1211-CBL-08.md・docs/notes/chat-routines.md の4つで範囲の内
+- マージ: 直前に fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1211-cbl:cloudflare` で 1276789db3..133d81be5e。このログは docs/logs のみの追いの push で入れる
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1211-cbl
-- ログ: https://github.com/retroeater/mj/blob/work/1211-cbl/docs/logs/CHAT-1211-CBL-08.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-CBL-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-cbl
-- 確認用URL: なし
-- マージ: 未
-- issue: #749
+- 確認用URL: なし（docs のみ）
+- マージ: 済（1276789db3..133d81be5e）
+- issue: #749（題を変更、コメント 7613859166。状況: 待ち・open のまま）
+- 追加した行: docs/notes/chat-routines.md「指示の種類ごとの確かめ」の robots.txt の行の直後に「外のサービスのデータ（フィード・API・ページ）を取る実装の選択肢を平野さんに出すとき: 出す前に、取る元の実物で最新の項目の日付・持っている項目・件数を確かめ、選択肢に添える。チャット側で読めなければ、調べるだけの指示（マージはログのみ）を先に出し、その報告を見てから選択肢を出す（決定の後に取る元が使えないと分かると、指示をやり直すことになる）」
+- chat-routines.md のバイト数: 42889 → 43404
+- 決定の記録: docs/decisions/automation.md「2026-12-11（CHAT-1211-CBL-08、#749）」（載せ方の決定2件・マージの承認・チャット側の判断〈skill〉）、docs/decisions/operations.md「2026-12-11（CHAT-1211-CBL-08）」（申送り）
+- #749 の新しい題: Claude の changelog を毎朝ページの埋め込みデータから取り、朝の報告に出す
+- 手順1 の洗い出し: 同じ論点の open issue なし。追記先に同じ趣旨・矛盾する記述なし。未マージの work/ は2本（work/1115-rsc-autowrite・work/1209-rsc）が automation.md に別の節を足すだけで、重なりなし
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: なし（12-12 の 11 節の確認と 12-17 の漏れの確認はチャット側。#749 のコメントに書いた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1276789d）: https://github.com/retroeater/mj-logs/tree/main/guide/1276789d
+ガイド文書（この版を写した時点の最新、mj d89cba0a）: https://github.com/retroeater/mj-logs/tree/main/guide/d89cba0a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1276789d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d89cba0a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
