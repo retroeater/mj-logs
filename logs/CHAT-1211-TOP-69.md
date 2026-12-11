@@ -89,16 +89,23 @@ CHAT-1211-TOP-68 の判断待ちへの回答を入れて直し、work/1211-top-4
 - (d) 撮影（scratchpad の top69/shot.js。ローカルの http.server、st-note の画像は止めた）。390・1280 × 明暗の4つとも pageerror 0、同じ結果:
   - ⓘ に Shift+Tab → Tab でフォーカス: `:focus-visible` 真、枠は見出しを囲み1行にかからない。Enter で1行が開き、枠の下端と1行の上端の間は 2px
   - 道場部ゲスト（2026-12-11 に見た）: 押す前 2行「今日 · 12月11日（金）」「次回 · 12月14日（月）」→ 押すと 5行（足した日は「12月15日（火）」「12月16日（水）」「12月17日（木）」）→ 押し続けて 13行（12月29日まで、すべて日付だけ）でボタンが消える
+- check-assets: 086735389d（docs/notes と assets を変えた最後の push）の check-run `check` は success。Workers Builds: mj は 086735389d・c2e9b6bcd5 とも success
+- (e) 新しい文脈のサブエージェント（general-purpose）に 086735389d の差分（生成物は c2e9b6bcd5 の小見出しの行だけ）を1回レビューさせた。結果は要修正0件、提案2件。サブエージェントは test_top_page.py 122件 OK、`day_label` と `.mj-top-fav-info` と `data-day-label` の参照元を git grep で確かめた（誕生日の面は kind なしで出力が変わらない、今日は何の日？は小見出しを焼かない、読む側は scripts/tests だけ）
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: `DAY_LABEL_KINDS`（generate_top_page.py）は `day_label()` だけが使う対応表で、関数の中の条件式で足りる。日付だけの種類の名前が Python は空、JS は `'later'` と違う | 見送り（レビューの後に直さない。新しい issue に移す） |
+| 提案: test_top_page.py が top.js のソースの文字列で `kind`・`nextKey` の行を固めていて、書き方を変えるだけで落ちる（jsdom を足さない決定の代わり。同じファイルに前例あり） | 見送り（同上） |
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 13e03917）: https://github.com/retroeater/mj-logs/tree/main/guide/13e03917
+ガイド文書（この版を写した時点の最新、mj 15214e57）: https://github.com/retroeater/mj-logs/tree/main/guide/15214e57
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/13e03917/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15214e57/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md
