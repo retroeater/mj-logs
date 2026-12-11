@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-11 10:29 JST（見た範囲: 2026-12-10 08:29 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-11 10:32 JST（見た範囲: 2026-12-10 08:32 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -9,8 +9,8 @@
 - 2026-12-10 16:07 regenerate-page.yml failure（workflow_dispatch・work/1210-fcs）ジョブ「houou_import」 https://github.com/retroeater/mj/actions/runs/48492939768
 - 2026-12-11 08:49 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48676013628
 - 2026-12-11 10:20 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48689322684
-- 2026-12-11 10:27 check-assets.yml in_progress（push・work/1210-fcs） https://github.com/retroeater/mj/actions/runs/48690293580
-- 2026-12-11 10:28 check-assets.yml in_progress（push・work/1211-srv） https://github.com/retroeater/mj/actions/runs/48690371065
+- 2026-12-11 10:32 check-assets.yml queued（push・work/1211-srv） https://github.com/retroeater/mj/actions/runs/48690928657
+- 2026-12-11 10:32 regenerate-page.yml in_progress（workflow_dispatch・work/1211-srv） https://github.com/retroeater/mj/actions/runs/48690926889
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
