@@ -91,15 +91,34 @@ CHAT-1212-TOP-72 の判断待ち（レビューの要修正）への回答を入
 | 提案2: test_x_images.py の node の呼び出しが test_top_page.py の `run_js` とほぼ同じ | 直さない。今の形でも動く。#756 の同じコメント |
 | 提案3: test_x_images.py の docstring「サイトのトップ〈…〉のほかの系列」は「サイトのトップ以外の系列」の方が曖昧でない | 直さない。#756 の同じコメント |
 
+### マージ（手順4）
+
+- 再 fetch で origin/cloudflare が進んでいた（WKP-63・64、RSC-49 の分）。取り込み（d49efab646、衝突なし）、python 3239 tests OK（skipped=1）、JS の検査 143 pass・0 fail、作業ブランチに push してから check-assets を手動実行（run 48988525624、head d49efab646、success）
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1212-top-3:cloudflare`: a30f82cf5e..d49efab646
+- 本番: push から約1分半後、`https://ryoei.pro/` の index.html に `srcset="https://pbs.twimg.com…"` の行が27、`assets/top.js` に `function retryWithoutSrcset` があることを確かめた（UA は mj-internal）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1212-top-3
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1212-TOP-73.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-top-3
+- 確認用URL: 本番 https://ryoei.pro/ で確認（index.html・assets/top.js）。この版の印: 誕生日・道場部ゲストの写真（X の _80x80）の img に `srcset="… 1x, …_200x200… 2x"` が付く
+- マージ: 済（d49efab646。a30f82cf5e..d49efab646。TOP-72 の srcset の追加もこのマージで入った）
+- issue: #756 にコメント 7653631298（項目 9: ⓘ と道場部ゲストの「もっと見る」を fake_dom.js で検査する）と 7653707331（レビューの提案3件）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a30f82cf）: https://github.com/retroeater/mj-logs/tree/main/guide/a30f82cf
+ガイド文書（この版を写した時点の最新、mj eaa5eff5）: https://github.com/retroeater/mj-logs/tree/main/guide/eaa5eff5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eaa5eff5.md

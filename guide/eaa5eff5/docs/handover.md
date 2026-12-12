@@ -6,11 +6,11 @@
 **この文書は現状・ルール・次にやることだけを書く。** 実装記録は `docs/notes/`、issue単位の経緯は GitHub Issues、過去の履歴は
 `docs/notes/handover-archive-2026.md`。書き方・容量は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
 
-最終更新: 2026-12-09
+最終更新: 2026-12-12
 
+- **最強戦の再生成は予約の起動では月曜だけにした（#564。契機の参照の行を直した）**
 - **`gh-pages` ブランチを廃止した（2章の旧環境の行・4章の節を外した。ブランチの削除は平野さんの手作業）**
 - **6章の退役した `docs/new-site-design.md`・`docs/astro-migration-study.md` の行を外した（今も有効な決まりは `docs/notes/design.md` などへ移した）**
-- **4章「表の色とアクセシビリティ」を外した（コントラストの基準は `docs/notes/design.md`「コントラストの基準」）**
 
 ---
 
@@ -71,7 +71,7 @@ GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切�
 
 **スプレッドシートを直しただけでは、ビルド時生成のページには反映されない。** 即時に反映したいときは
 `regenerate-page.yml` を`workflow_dispatch`で手動実行する（`target_page`にページ名、または`all`）。
-週次の `all`（#103）・最強戦の毎朝の再生成（#537）の契機は `docs/notes/github-actions.md`「ワークフローの一覧」。
+週次の `all`（#103）・最強戦の再生成（#537。予約の起動は月曜だけ）の契機は `docs/notes/github-actions.md`「ワークフローの一覧」。
 
 ### 自動化
 

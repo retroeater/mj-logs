@@ -89,6 +89,25 @@ CHAT-1212-SUG-01 の設計案（`## 報告`「判断が必要なこと」1〜12�
 - 0. 指示欄の末尾は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
 - 続きの本数: SUG-01 → SUG-02 の2本目（知らせは要らない）
+- 未マージの work/ ブランチ: league.js・saikyo.js（players）・pageshow を変えるものは無い（止まる条件に当たらない）。
+  generate_houou_pages.py を work/1212-fcs-pub（forecast の canonical）、generate_pro_pages.py を work/1212-top-3・work/1204-prp-nenpyo、
+  pro.js を work/1204-prp-nenpyo、style.css を work/1212-tsf が変えている（取り込み時に衝突しうる）
+- 移す前の重さ（Chromium・390×844・タッチ・CPU 6倍・1文字ずつ 400ms・50ms を超える長いフレームの最大、3回）:
+  pro/ は「佐」231〜310ms・「2」206〜312ms・「な/つ/め」254〜277/90〜103/61〜74ms、houou/players/・saikyo/players/ はどの文字も 0（50ms 超なし）
+- ※の行の読み直し（コードで確かめた）: league（2）は 2319〜2322 行の選ぶ・forecast のイベント、0件の行は aria-disabled、
+  saikyo/players（5）はデータがページ内、1件の Enter で選ぶ、別名は最近見た選手だけ、消すボタンに mousedown の手当なし
+- 実装（05a6bb4d5d）:
+  - assets/suggest.js を足した（globalThis.mjSuggest と module.exports。bind・composing・step）
+  - league.js の createSearch を部品で包む形にし、upFrom を消した（↑↓ は部品の step）。pro/ は ?q=、個人成績は表示中の選手名を「戻る」で欄へ戻す
+  - saikyo.js の players の候補（一覧・キー・閉じ方・pageshow・消すボタン）を部品へ移し、行の描き方（drawRow）だけ残した。upFrom を消した
+  - 生成: houou（個人成績・forecast。ouka/jwrc/wrcr も同じ関数）・pro トップ・saikyo/players で suggest.js を league.js／saikyo.js より先に読む
+  - テスト: upFrom を見ていた test_houou_pages.py・test_saikyo_vs.py の SuggestArrowTest を消し、↑↓ は suggest.test.js の step で見る。
+    scripts/tests/js/suggest.test.js（17件）と scripts/tests/test_suggest_component.py（写さない検査）を足した
+  - 修正前の形で落ちるか: suggest.js の変換中の除外・Esc の2段・pageshow の setTimeout・relatedTarget・pickOnly・li の使い回し・押している間の持ち越し
+    （2か所とも）をそれぞれ外すと suggest.test.js が1件ずつ落ちる。写さない検査は移す前の league.js で落ちる
+  - node 132件・python 3230件（skip 1）とも通る
+- 写さない検査の許可リスト: live.js・pro.js・top_ask.js・title.js・saikyo.js。saikyo.js は移した後は型に当たらない（saikyo/vs は候補をボタンで作る）が、
+  指示どおり段3（saikyo/vs）まで残す
 
 ## 報告
 
@@ -106,12 +125,12 @@ CHAT-1212-SUG-01 の設計案（`## 報告`「判断が必要なこと」1〜12�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fe0d53a）: https://github.com/retroeater/mj-logs/tree/main/guide/2fe0d53a
+ガイド文書（この版を写した時点の最新、mj eaa5eff5）: https://github.com/retroeater/mj-logs/tree/main/guide/eaa5eff5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eaa5eff5.md

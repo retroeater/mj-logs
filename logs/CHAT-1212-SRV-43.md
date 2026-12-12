@@ -138,15 +138,73 @@ Playwright の Chromium は bfcache を使わない（about/ → pro/ → 戻る
 - saikyo/players/ の「打たない」: 直す前も直した後も欄は空のまま。最近見た選手の描き直しは入れ直しの後に回り、エラーなし
 - ページのエラー（pageerror）は両方の版で0件
 
+#### (b) 代表13ページ×明暗×390/1280 の画面・計算済みスタイル
+
+SRV-27 の撮影の台本（s23.js・cmp.py。代表13ページ、明暗×幅 390/1280、画面の高さと全体の撮影・全要素の計算済みスタイル）で、直す前（b43、50d4c325da）と直した後（a43、e5e27681fd）を比べた。
+
+- 計算済みスタイル: 52 組すべての全要素で一致（変わったカスタムプロパティも0）。ページのエラー0件
+- 画素の違い（8枚）:
+  - live/ の6枚（390 は x16〜374・y207〜834 の 1.491%／1.193%、1280 は x456〜824・y207〜834 の 0.460%／0.375%）: 番組の一覧の場所。SRV-27 の既知のノイズ（390）と同じ場所で、直す前の版を2回撮って比べても同じ6枚が出た（n1 と n2。1280 も撮るたびに変わる）。live/ は変えていない
+  - pro/ayumu.shikata.39/ 明 1280 全体の 0.001%: SRV-27 の既知のノイズ
+  - トップ（index.html）明 390 の 0.004%（x33〜71・y255〜283）: 既知の一覧には無い。直した後の版を撮り直した n3 と a43 を比べると同じ場所が出て、直す前の撮り直し n1 と直した後の撮り直し n3 は一致した。撮るたびの違い（ノイズ）と判断した
+- ノイズのほかの違いは無い（止まる条件に当たらない）
+
+#### (c) サブエージェントのレビュー（1回目）
+
+docs/notes/self-review.md のとおり、目的・決定・`git diff origin/cloudflare...HEAD`（docs を除く）・コード規約を渡した。要修正は0件。
+
+| 指摘 | 扱い |
+|---|---|
+| 範囲は決定どおり（live.js・compare/・vs/・forecast/ に触れない。league.js は createSearch でなく initPlayers に置いた） | 問題なし |
+| setTimeout(0) と WebKit の reset の順、pagehide を使うことの妥当性、二重登録・スコープ、既存の pageshow との順 | 問題なし |
+| 提案: 打ってから 120ms 以内（title/・動画の一覧の描画待ち）に離れると、止まったタイマーが戻った後に再開し、reset の後・入れ直しの前に空の欄で描き直すことがありうる（一覧は絞らず欄に語）。直すなら入れ直しの後で clearTimeout して描き直す、直さないなら `簡略化:` で残す | 直さない（指示は要修正で止まり、提案は直さない）。報告の「判断が必要なこと」2 |
+| 提案: saikyo/players/ の pinned() を入れ直しの後で見る順を確かめる検査が無い（外から見える差はほぼ無い） | 直さない。報告の「判断が必要なこと」3 |
+| 提案（軽微）: stubMissing で、ページが要る要素が無くても初期化を通るので検査が少し弱まる。stub() の `const key = selector` は不要な別名 | 直さない。報告の「判断が必要なこと」3 |
+| 検査は直す前のコードで落ちる（レビュー側でも8本落ちを確かめた）、fake_dom の変更はほかの検査を壊さない（130 件通過）、コード規約、配信のキャッシュ | 問題なし |
+
+往復は1回。要修正が無いので、ここで止める（マージしない指示）。
+
+### 4. プレビュー
+
+- e5e27681fd の Workers Builds（check-runs の「Workers Builds: mj」）は completed／success。プレビューの URL は最終報告にだけ書く
+- 本番には反映していない（マージしない）
+
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1212-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1212-srv/docs/logs/CHAT-1212-SRV-43.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-srv
+- 確認用URL: プレビューあり（URL は最終報告）。見た目は変えていないので版の印は無い。iPhone で検索欄に打って別のページへ移り、戻ったときに欄に語が残っていればこの版
+- マージ: 未（平野さんの判断待ち。指示のとおりプレビューで止まった）
+- issue: #734（着手中・判断待ちのコメント）
+- 判断が必要なこと:
+  1. iPhone で見てほしいページと操作（どれも「打つ → 行や候補を開く → ブラウザの戻る」の後に、欄の語と一覧が合っているか。ひらがなで打つ・変換中のまま離れる、も1回ずつ）:
+     - pro/: 欄に「かつまた」と打つ → 表の勝又健志の行を開く → 戻る。絞り込み（性別など）を付けてから打っても同じ
+     - title/: 欄に選手の名前を打つ → 結果の選手を開く → 戻る
+     - log/: 欄に「新宿」と打つ → 店のカードを開く → 戻る
+     - wayhome/（帰り道）: 欄に「おがわ」と打つ → 動画のカードを開く → 戻る（exam/・mtsuku/・study/ も同じ JS）
+     - houou/players/: 選手を選ぶ → 成績の中のリンク（個別ページなど）を開く → 戻る（ouka/・jwrc/・wrcr/ の players/ も同じ JS）
+     - saikyo/players/: 選手を選ぶ → 成績の中のリンクを開く → 戻る。もう1つ、欄に途中の語（「か」など）を打ったまま、ナビで別のページへ移る → 戻る（語と候補のまま。欄を空にして離れたときは、最近見た選手が出る）
+     - calendar/: 欄に名前を打つ → ナビで別のページへ → 戻る
+     - 共通ナビの「AI に質問」: 質問して答えのリンクを開く → 戻る
+     - 対照: live/（変えていない。欄が戻ること）
+  2. レビューの提案（120ms の描画待ち）: 打ってから描画の待ち（title/・動画の一覧は 120ms、log/ は 200ms）の内に離れると、戻った後に空の欄で描き直し、一覧は絞らず欄に語、になりうる（pro/ の打つたびの絞り込みは待ちが無い）。案A: 今のままにして `簡略化:` のコメントを足す 案B: 入れ直しの後で待ちを止めて描き直す（live/ の形。見え方は変えない）。推奨は案A（打って 0.2 秒以内に別のページへ移る見込みは低い）
+  3. レビューの軽い提案2件（saikyo/players/ の pinned() の順の検査が無い、fake_dom.js の stub() の不要な別名と stubMissing で検査が弱まる点）: 直さずにおくか。推奨は直さない（外から見える差は無く、検査が見るのは欄の入れ直しだけ）
+- 未確認の項目: iOS の WebKit での実際の見え方（この環境に Playwright の WebKit が無く、Chromium は bfcache を使わないので、pagehide → 欄を消す処理の予約 → pageshow の順でまねて確かめた）。平野さんの iPhone で判断1 の操作を見れば済む。「AI に質問」は答えを Worker に問えないので、候補を出した状態でまねた
+- エラー: なし
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fe0d53a）: https://github.com/retroeater/mj-logs/tree/main/guide/2fe0d53a
+ガイド文書（この版を写した時点の最新、mj eaa5eff5）: https://github.com/retroeater/mj-logs/tree/main/guide/eaa5eff5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eaa5eff5.md

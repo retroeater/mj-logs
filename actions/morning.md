@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 00:01 JST（見た範囲: 2026-12-11 22:01 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-13 00:05 JST（見た範囲: 2026-12-11 22:05 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -9,8 +9,6 @@
 - 2026-12-12 07:52 regenerate-page.yml failure（workflow_dispatch・work/1211-prp-6）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48892915742
 - 2026-12-12 21:35 regenerate-page.yml failure（workflow_dispatch・work/1212-tsf）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48974890691
 - 2026-12-12 23:56 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48988397365
-- 2026-12-12 23:59 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/48988644894
-- 2026-12-12 23:59 regenerate-page.yml in_progress（workflow_dispatch・work/1212-sug） https://github.com/retroeater/mj/actions/runs/48988680277
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -28,15 +26,14 @@
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
 - CHAT-1212-LVP-121.md（着手 2026-12-12） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1212-LVP-121.md
-- CHAT-1212-SRV-43.md（着手 2026-12-12） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1212-SRV-43.md
-- CHAT-1212-TOP-73.md（着手 2026-12-12） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1212-TOP-73.md
 - CHAT-1212-WKP-64.md（着手 2026-12-12） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1212-WKP-64.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-- 前日（12/12）: 集計中
-- 12月の累計（12/1〜12/12）: 集計中（11/12日）
-- 前日の作業ブランチ: 集計中
+- 前日（12/12）: 248分（240分以上）
+- 12月の累計（12/1〜12/12）: 5,360分（含まれる 3,000分の 178%。75% を超えた）
+- 前日の作業ブランチの上位: work/1212-wkp-cycle 59分・work/1211-srv 12分・work/1212-fcs-pub 12分
+- 前日の作業ブランチのページの再生成（手動）の all: work/1211-srv 1回
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
