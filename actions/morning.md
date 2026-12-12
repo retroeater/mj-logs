@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-12 13:21 JST（見た範囲: 2026-12-11 11:21 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-12 13:24 JST（見た範囲: 2026-12-11 11:24 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -81,14 +81,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-11 01:23 JST @claudeai（投稿） https://x.com/claudeai/status/2131062331207569431
-  > Claude now has a changelog.
-  >
-  > See what's new across the Claude apps, Claude Code, and the Claude Platform in one place. Filter by product or launch stage, or subscribe by RSS.
-  >
-  > https://t.co/mszNoSTRMi https://t.co/Y8OzOIV4nS
-  - リンク: https://claude.com/changelog
-  - リンク: https://x.com/claudeai/status/2131062331207569431/photo/1
 - 2026-12-11 03:17 JST @claudeai（投稿） https://x.com/claudeai/status/2131090969177334183
   > Claude Duet is out of research preview.
   >
