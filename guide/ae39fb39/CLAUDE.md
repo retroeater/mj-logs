@@ -50,7 +50,7 @@
 - `.assetsignore` に開発用ファイルを列挙。公開対象を増やさない。新しいディレクトリ・ファイルは公開してよいか確認し、公開しないものは追加する（#133）
 - 外部の状態を待つ待機は上限15分（超えたら状態を書き「未確認の項目」に回して進む。自分のコマンドの実行は対象外）。共有の定数・関数を変えるときは参照を洗い出し、
   マージ前に全ページを再生成して差分を確かめる（docs/notes/github-actions.md「ワークフローを手動実行するとき」、docs/notes/static-generation.md「生成スクリプトの構成」）
-- ビルド・lint の自動化コマンドはなし（HTML/JS はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を`python3 -m unittest discover -s scripts/tests`で回す（CI は docs/notes/github-actions.md「共通の部品」）。
+- ビルド・lint の自動化コマンドはなし（描画・寸法などの見た目はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を`python3 -m unittest discover -s scripts/tests`、ページの JS の検査は`scripts/tests/js/`（DOM は依存なしの`fake_dom.js`）を`node --test scripts/tests/js/*.test.js`で回す（CI は docs/notes/github-actions.md「ワークフローの一覧」の check-assets.yml と「共通の部品」）。
   `workers/<名前>/test/`は check-assets（`workers/`を変えた作業ブランチのマージ前の手動実行）と毎朝の run-daily が回す（#713）
 
 ### 禁止事項（理由は参照先）
@@ -87,7 +87,7 @@
 
 受け取る側（Claude Code）:
 
-- **着手前の確認**: 同じ Chat-Ref のコミット／`XXX` の重複（最初の指示）／0章ゲート（実装を含む指示、#265・#336）／指示文の issue の state／洗い出させる対象と差分の範囲（止まる条件）の食い違いの5点。当たれば着手せず報告して止まる（細目は docs/notes/branch-operations.md「Chat-Ref の着手前の確認」）
+- **着手前の確認**: 同じ Chat-Ref のコミット／`XXX` の重複（最初の指示）／0章ゲート（実装を含む指示、#265・#336）／指示文の issue の state／洗い出させる対象と差分の範囲（止まる条件）の食い違い／「マージ: 承認済み（条件つき）」の範囲の6点。当たれば着手せず報告して止まる（細目は docs/notes/branch-operations.md「Chat-Ref の着手前の確認」）
 - **指示文に書かれた事実はチャット側が会話の記憶から書いたもので、誤っていることがある**（#319）。前提と実物が食い違ったら、指示に合わせて手を入れず、中断して報告する
 - **指示文の記述同士が食い違ったときは、個別の指定より前提・ルールの側を優先し、その旨を報告する**
 - **ガイド文（CLAUDE.md・handover.md・docs/notes/ のチャット側の文書）に規則を足す指示に「知見 → 選んだ層 → 理由」の表が無ければ、着手せず報告して止まる**（#492）
