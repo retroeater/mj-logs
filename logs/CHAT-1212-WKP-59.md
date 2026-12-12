@@ -110,6 +110,36 @@ CHAT-1211-WKP-58 は、レビューで要修正が1件（止めて抜けた URL 
 
 - この指示の差分に要修正が出なかったので、手順3の後半（取り込み・テスト・マージ）に進む
 
+### 取り込み・マージ（手順3の後半）
+
+- `git fetch origin cloudflare` → origin/cloudflare（fb05587b74）は HEAD の祖先（取り込みは不要。着手時の df434f7231 の後に cloudflare は進んでいない）
+- テスト: `python3 -m unittest discover -s scripts/tests` → `Ran 3206 tests` OK (skipped=1)（条件 (1)）
+- 条件 (2): この指示の差分に要修正なし（上のレビュー）
+- 条件 (3): `git diff --no-renames --name-only origin/cloudflare...HEAD` → docs/decisions/automation.md・docs/logs/CHAT-1211-WKP-56.md・docs/logs/CHAT-1211-WKP-57.md・docs/logs/CHAT-1211-WKP-58.md・docs/logs/CHAT-1212-WKP-59.md・docs/notes/github-actions.md・scripts/inspect_gsc_urls.py・scripts/tests/test_inspect_gsc_urls.py だけ（2点比較も同じ）
+- 決定を docs/decisions/automation.md に足した（35d52ba7ba。マージより前のコミット）
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1211-wkp-gsc:cloudflare` → `fb05587b74..35d52ba7ba`。mj-git-guard は止めなかった（d0800e8c11 の check-assets の success の後は docs/logs・docs/decisions のコミットだけ）
+- マージの後:
+  - 35d52ba7ba の Actions の実行は「本番ビルド失敗の検知」（check_run、skipped）4件だけで、check-assets は起動していない
+  - check-run: Workers Builds: mj・mj-ask・mj-pros-redirect・mj-scheduler とも completed / success。本番の見え方は確かめていない（check-run の成功だけでは本番反映を確認したことにならない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-wkp-gsc
+- ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-gsc/docs/logs/CHAT-1212-WKP-59.md
+- 比較URL: https://github.com/retroeater/mj/compare/fb05587b74...35d52ba7ba
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（fb05587b74..35d52ba7ba。CHAT-1211-WKP-56〜58 の URL 検査の並行化を含む）
+- issue: #564（完了のコメントに、レビューの提案3件を書いた）
+- 判断が必要なこと:
+  - レビューの提案3件（直していない。`## 経過`「レビュー（手順3）」の表）: 止まった回の「再試行: n回」は、止めた URL 自身と後ろの STOPPED の URL の分が `SystemExit` で足されず少なめに出る（差分の外・既存）／`簡略化:` のコメントの「時間切れ＋45秒」は目安で厳密な上限ではない／足した集計の検査は 0.05秒と 0.3秒の実時間の順序に頼る（Event で作れる）
+  - CHAT-1211-WKP-56 の報告の残りの3点（朝の報告の月次の遅れの閾値、範囲の外の古い所要の記述、手動で URL 検査を起動しない幅）は、前提のとおり 2027-01-01 の実測の後
+  - 指示文の冒頭の雛形の行の欠け: なし
+- 未確認の項目:
+  - 2027-01-01 の予約の実行（run-monthly のジョブ `inspect`、02:00 JST 起動）で、全件（1,900件）の所要（見込み約30分）・429 の回数（再試行の数）・結果の件数（`検査: n件`・飛ばした URL）。mj の Actions の実行の画面か mj-logs の morning.md で見る（CHAT-1211-WKP-56 の報告から引き継ぐ）
+  - 本番の見え方（check-run「Workers Builds: mj」は success。ページは変えていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
