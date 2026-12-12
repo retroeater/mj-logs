@@ -126,12 +126,11 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 - **マージの手順:** 作業ブランチから`git push origin <作業ブランチ>:cloudflare`とし、cloudflareはチェックアウトしない。
   **push直前に必ず再fetchし、`git merge-base --is-ancestor origin/cloudflare HEAD`で push 先が自分のHEADの祖先であることを確認すること**
   （他セッションのfetchで`origin/cloudflare`が進むため、取り込み時点を前提にすると他セッションのコミットを巻き戻す）
-- **cloudflare へ push する前に、検査の結果を見る。** 「公開対象の検査」（`check-assets.yml`、check-run の名前は `check`）は、`work/**` への push のうち、`docs/` の外、`docs/notes/**`、`docs/handover.md`、`docs/instruction-template.md` を変えた push で走る。
-  check-run は、走った push の先頭のコミットに付く。マージする差にこれらのパスがあれば、それを変えた最後の push の先頭のコミットで結果を見る。
-  - 失敗していればマージしない。
-  - 実行中なら、終わるまで待つ（待機の上限は CLAUDE.md のとおり）。
-  - 走っていない（差が `docs/logs`・`docs/decisions` だけ）ときは、`python3 -m unittest discover -s scripts/tests` を手元で流して、通ることを確かめる。
-  - cloudflare への push を検査の結果で止める仕組みは無い（#170）。
+- **cloudflare へ push する前に、作業ブランチで検査を1回手動実行し、success を待つ。** 「公開対象の検査」（`check-assets.yml`）は push では走らない（2026-12-12、CHAT-1212-WKP-60・#564 の Actions の使用量）。
+  作業ブランチを push してから（手動実行は GitHub 上のブランチの先頭で走る）`gh workflow run check-assets.yml --ref <作業ブランチ>` で起動し、`gh run list --workflow=check-assets.yml --branch <作業ブランチ>` で run を見て、終わるまで待つ（待機の上限は CLAUDE.md のとおり）。
+  - 失敗していればマージしない（原因を直して手動実行し直す）。
+  - success の無いコミットの cloudflare への push（`--dry-run` を含む）は hook が止める。検査の後に検査の要らない docs だけを足した・cloudflare を取り込んだだけの差と、
+    cloudflare との差が検査の要らない docs だけのとき（追いの push・マージしない指示のログ）は通す。判定と理由の文、通らない経路は docs/notes/skills.md「git の hook（mj-git-guard）」
 - **push の出力に出る範囲（`<前>..<後>` の形）をログの `## 経過` に書く**（下の「マージを戻すとき」で使う。前の SHA は push の出力にしか出ない）
 - **マージの後、マージの結果を書いた最終ログ（`## 報告`）を作業ブランチに push したら、同じ版を cloudflare へも追いの push で入れる**（docs/logs のみ。2026-12-06 の決定。
   docs/decisions への決定はマージより前のコミットに入れておく。承認の行が無いドキュメントのみの変更のマージも同じ）。
@@ -161,7 +160,8 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 2. 作業ブランチを用意し（docs/notes/cloud-sessions.md「作業ブランチの用意」）、
    `git diff --binary <後> <前> -- . ':(exclude)docs/logs/' | git apply --index` を当てる（作業ログは記録なので戻さない）。
    当たらなければ（その後のコミットが同じ行を変えている）止まって報告する
-3. コミットの件名は `revert: <戻すマージの内容>`、本文に範囲 `<前>..<後>` と理由を書き、通常の手順（上の「マージするとき」）で cloudflare へ push する
+3. コミットの件名は `revert: <戻すマージの内容>`、本文に範囲 `<前>..<後>` と理由を書き、通常の手順（上の「マージするとき」）で cloudflare へ push する。
+   戻しのコミットにも検査（`check-assets.yml`）の手動実行が要る（success が無ければ hook が止める）。検査が落ちて戻せないときは、上の「マージするとき」のとおりマージせずに報告する
 4. 生成スクリプト・ページの JS が戻れば、push で `regenerate-page.yml` が動いて生成物も作り直される。マージの後に `chore: regenerate` が乗っていたときは、
    戻した後に対象のページの生成物が戻った版のスクリプトの出力と一致するか（再生成のコミットか「変更なし」）を確かめる
 5. 戻したことと、戻しのコミットの SHA・範囲を issue にコメントする

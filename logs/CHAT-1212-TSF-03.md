@@ -46,6 +46,28 @@ CHAT-1212-TSF-02 で止めた work/1211-tsf（title/ の入口で、検索結果
 
 ## 経過
 
+### 着手前の確認・用意
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- Chat-Ref の重複: `CHAT-1212-TSF-03` のコミット・`docs/logs/CHAT-*-TSF-03.md` の履歴ともに0件。TSF の3本目（TSF-01 → TSF-02 → TSF-03）で、続きの本数の知らせ（4本目以降）には当たらない
+- 雛形の行: 「Chat-Ref」「マージ」「貼る時機」「共通手順」は1行にまとまって貼られていたが、すべてある（欠けなし）。issue #734 は open。決定の欄は平野さんの判断と読める
+- 作業ブランチ: `origin/work/1211-tsf`（c21877e13a）は未マージで、ローカルと一致。`origin/cloudflare` が祖先でなかったので `git merge --no-edit origin/cloudflare`（e79fc99b2a）で取り込んだ → 衝突なし（c860ffdf70）。取り込んだ117ファイルに `assets/title.js`・`scripts/tests/test_title_js.py`・`docs/notes/title-pages.md`・`docs/decisions/title.md`・`style.css` は無い
+
+### 手順1
+
+- CHAT-1212-TSF-02 の `## 報告`: 状態は「判断待ち」、判断が必要なことは「マージしてよいか」の1件だけ（iPhone 実機・bfcache は「未確認の項目」）。状態の末尾に ` / 続き: CHAT-1212-TSF-03` を足した
+- CHAT-1211-TSF-01 の状態は「判断待ち / 続き: CHAT-1212-TSF-02」（すでに TSF-02 に続いている）
+
+### 手順2（取り込んだ後の確かめ）
+
+- cloudflare との差分（`git diff --name-only origin/cloudflare...HEAD`）: `assets/title.js`・`scripts/tests/test_title_js.py`・`docs/notes/title-pages.md`・`docs/decisions/title.md`・`docs/logs/CHAT-1211-TSF-01.md`・`CHAT-1212-TSF-02.md`・`CHAT-1212-TSF-03.md` の7件。止まる条件の範囲内（CSS は変えていない）
+- テスト全件: `python3 -m unittest discover -s scripts/tests` → `Ran 3222 tests … OK (skipped=1)`
+- TSF-02 の版（c21877e13a の作業ツリー）と取り込んだ後（c860ffdf70 の上）を手元の `python3 -m http.server` で配り、TSF-01・02 と同じ Playwright のスクリプトで比べた
+  - 絞り込みなしの検索15語の結果（名前・決勝N回・大会リンク・状態の文）: `cmp` で一致
+  - 最近見た選手（5人を入れて、絞り込みなし・年2025・年2024・鳳凰戦・十段戦＋王位戦・年2023＋鳳凰戦）: `cmp` で一致（絞り込みなしは 高宮まり 2026年 / 多井隆晴 2021年 / 石川正明 2026年 / 西嶋ゆかり 2026年 / 前原雄大 2025年）
+  - 0件の案内（390px、?taikai=houou で「女流桜花」）の画面: 画素の差なし（`getbbox()` が `None`）
+  - 絞り込み × 検索・0件と解除・指の tap の確かめ: 「すべて OK」
+
 ## 報告
 
 - 状態: 対応中
@@ -62,12 +84,12 @@ CHAT-1212-TSF-02 で止めた work/1211-tsf（title/ の入口で、検索結果
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8d2b7712）: https://github.com/retroeater/mj-logs/tree/main/guide/8d2b7712
+ガイド文書（この版を写した時点の最新、mj f543d717）: https://github.com/retroeater/mj-logs/tree/main/guide/f543d717
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e79fc99b.md
