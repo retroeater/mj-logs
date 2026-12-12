@@ -55,15 +55,75 @@ CHAT-1212-SRV-43 は、直す範囲の決定が置き換わったため、平野
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無い。#734 は open。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている
+- work/1212-srv はリモートにあり、ローカルと同じ 2688df89b5。`merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので origin/cloudflare を merge（6d59b1c074、衝突なし）
+- ログを先に push（db8668cb44）。#734 に着手中のコメント
+
+### 1. SRV-43 の引き継ぎと戻し
+
+- docs/logs/CHAT-1212-SRV-43.md の `## 報告` の状態を「中断（範囲の決定が置き換わり、平野さんが止めた） / 続き: CHAT-1212-SRV-44」にした（`## 指示` 欄は変えていない。8f1d345478）
+- SRV-43 で入った変更（e5e27681fd。cloudflare との差分）: assets/calendar.js・league.js・log.js・pro.js・saikyo.js・title.js・top_ask.js、video_wayhome.js、scripts/tests/js/bfcache_restore.test.js（新規）・calendar.test.js・fake_dom.js。nav.js は変えていない
+- SUG の受け持ちの4つ（pro.js・league.js・saikyo.js・top_ask.js）を origin/cloudflare の版に戻し、bfcache_restore.test.js からその4ページの検査（と使わなくなった部品）を外した（b335dcc0f3）。SRV の4つ（title.js・log.js・video_wayhome.js・calendar.js）の変更は残した
+- 未マージの work/ ブランチの確かめ直し: 4つの JS を変えているのは work/1212-tsf の title.js だけ（tip bd44cde72d）。変えているのは readingKeys・searchRules・searchHits の当て方・検索結果を50人ずつ出す pending・showMore で、pageshow・読み込みの初期化（`filterInput.value = params.get(...)`・applyFilter()）には触れていない。同じファイルの別の箇所なので進めた。log.js・video_wayhome.js・calendar.js を変えている未マージのブランチは無い
+- SRV-42 の表（4つの読み込みの初期化と pageshow の有無）は実物と一致
+
+### 2. 直した内容
+
+- 直し方（SRV-43 のまま）: pagehide で欄の値を覚え、pageshow（persisted）で setTimeout(0) の後に、値が違えば入れ直す。calendar.js は既存の refresh() を入れ直しの後へ回した
+- 指示の例の「描き直す」はしていない: bfcache は一覧・開いた行を離れたときのまま残すので、欄を戻せば表示と合う。title/ で描き直すと（applyFilter()）開いた行が閉じ、見え方が変わる（指示の「実物に合わせて変えてよい」）
+- 打った後の描画待ち（title.js・video_wayhome.js は 120ms、log.js は INPUT_DELAY 200ms）の内に離れると、止まった待ちが戻った後に空の欄で描き直してから語が戻りうる（SRV-43 のレビューの提案）。3つに `簡略化:` のコメントで上限と次の一手（pagehide で待ちを流して描いておく）を残した
+- 検査: bfcache_restore.test.js（title.js・log.js・video_wayhome.js の「入れ直す」3本と「bfcache でない pageshow では触らない」3本）、calendar.test.js（「入れ直して候補のまま」1本）。どれも pagehide → pageshow(persisted) → 欄を空にする → 時計を進める、の順。fake_dom.js の window のイベントの記録・stubMissing は SRV-43 のまま
+- 直す前で落ちることの確かめ: 4つの JS を origin/cloudflare の版に替えて回すと、bfcache_restore.test.js の not ok 1・3・5 と calendar.test.js の not ok 27 の4本が落ちた（pass 28・fail 4）。戻した後は通る
+- `node --test scripts/tests/js/*.test.js`: 128 件すべて通過。`python3 -m unittest discover -s scripts/tests`: Ran 3239 tests、OK（skipped=1）
+- 再生成: 要らない（4つの JS は `<script src>` で読む別ファイル。SRV-43 の確かめ）
+
+### 3. 確かめ
+
+#### (a) 離れて戻る操作のまね（直す前 origin/cloudflare 129da9d04a／直した後 8f1d345478）
+
+SRV-43 と同じまね（Playwright の Chromium は bfcache を使わない。ページで操作 → pagehide(persisted) → 欄を空にする処理を setTimeout(0) で予約 → pageshow(persisted) → 600ms 後に欄の値と本文〈body の innerText のハッシュ〉を見る）。変換中は CDP の Input.imeSetComposition で未確定のまま離れた。390×844・モバイル。2つの版を手元の http.server で出した。
+
+| ページ | 操作 | 直す前（戻った後） | 直した後（戻った後） |
+|---|---|---|---|
+| title/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| title/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| title/（語は「勝又」） | 結果の行を開く | 欄「」・表示そのまま | 欄「勝又」・表示そのまま |
+| title/?year=（最初の値） | 絞り込み+文字 | 欄「」・表示そのまま | 欄「勝又」・表示そのまま |
+| log/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「らーめん」・表示そのまま |
+| log/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「しんじゅく」・表示そのまま |
+| log/?pref=東京都 | 絞り込み+文字 | 欄「」・表示そのまま | 欄「らーめん」・表示そのまま |
+| wayhome/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「おがわ」・表示そのまま |
+| wayhome/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「おがわ」・表示そのまま |
+| exam/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「しらとり」・表示そのまま |
+| mtsuku/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「うおたに」・表示そのまま |
+| study/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「あくつ」・表示そのまま |
+| calendar/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| calendar/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| calendar/ | 候補の行を開く(シート) | 欄「」・表示そのまま | 欄「勝又」・表示そのまま |
+| live/（対照。変えていない） | ひらがなで打つ | 欄「かつまた」・表示が変わる | 欄「かつまた」・表示が変わる |
+
+- 4つのページで、語は直す前はすべて空になり、直した後はすべて離れたときの値に戻った。表示（本文）は両方の版で離れたときのまま（title/ の開いた行も開いたまま）。ページのエラー0件
+- title/ の「結果の行を開く」は、ひらがなの「かつまた」では当たる行が無く（title/ の読みでの検索は未マージの TSF）、「勝又」で試した
+- 対照の live/: 両方の版で欄は戻る（live/ は URL から戻して描き直すので本文は変わる。変えていない）
+
+#### (c) cloudflare からの差分
+
+`git diff --name-only origin/cloudflare...HEAD -- . ':!docs'` は assets/calendar.js・assets/log.js・assets/title.js・video_wayhome.js・scripts/tests/js/bfcache_restore.test.js・calendar.test.js・fake_dom.js の7つ。pro.js・league.js・saikyo.js・top_ask.js・nav.js と live/ は入っていない
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 129da9d0）: https://github.com/retroeater/mj-logs/tree/main/guide/129da9d0
+ガイド文書（この版を写した時点の最新、mj 7b94e517）: https://github.com/retroeater/mj-logs/tree/main/guide/7b94e517
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d7adea02.md

@@ -68,15 +68,28 @@ CHAT-1212-TSF-06 で止めた work/1212-tsf（title/ の検索を読み・ロー
 - cloudflare に対する差分（`git diff --no-renames --name-only origin/cloudflare...HEAD`、docs/logs を除く）: assets/title.js・style.css（`.mj-saikyo-n-more` の3つの規則の選択子）・style.min.css・scripts/generate_title_pages.py・title/index.html（search_match.js の1行）・title/search.json・sitemap-title.xml（lastmod 2026-12-11 → 12-12、title/ の生成が書く値）・scripts/generate_ask_data.py（コメント）・scripts/tests/（test_title_js・test_title_years・test_ask_data）・docs/decisions/title.md・docs/notes/title-pages.md → 止まる条件の範囲の中
 - title/search.json の cloudflare との差: `t`・`m`・`a` と選手583人の先頭4つが同じで、298人に [読み, ローマ字] が付いただけ（cloudflare 側は全員4つ）
 
+### 手順3: マージ
+- 作業ブランチで check-assets.yml を手動実行（run 48989555948、836720484d）→ success
+- push の直前の再 fetch で origin/cloudflare が d7adea02df（docs/logs/CHAT-1212-LVP-121.md だけの追加）に進んでいたので `git merge --no-edit origin/cloudflare`（7b94e517e1、衝突なし）→ 作業ブランチへ push → 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1212-tsf:cloudflare` → `d7adea02df..7b94e517e1  work/1212-tsf -> cloudflare`
+- 本番の check-run「Workers Builds: mj」（7b94e517e1）: completed success
+- 本番の /title/?v=tsf07a（390×844、Chromium、UA に mj-internal）: 「ishikawa」で 石川正明・石川遼 の2人、「2」で50人と「もっと見る」（表示あり）
+- マージの push で動いた自動の処理（7b94e517e1）:
+  - 「ページの再生成」（run 48989709468、push）: success。対象 title_pages・ask_data・ask_data_ouka・ask_data_jwrc・ask_data_wrcr・top_page。title/search.json は 90,537 バイト（作業ブランチと同じ大きさ）で、結果は「変更なし」（コミットなし）
+  - 「サイトマップの lastmod の同期」（run 48989709475、push）: success（コミットなし。マージ後の origin/cloudflare は 7b94e517e1 のまま）
+  - 「本番ビルド失敗の検知」: skipped
+- #734 にマージしたことのコメント（https://github.com/retroeater/mj/issues/734#issuecomment-7653996367）
+- この最終ログは追いの push で cloudflare へも入れる（docs/logs だけ）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1212-tsf
-- ログ: https://github.com/retroeater/mj/blob/work/1212-tsf/docs/logs/CHAT-1213-TSF-07.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-tsf
-- 確認用URL: なし
-- マージ: 未
-- issue: #734
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TSF-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/d7adea02df...7b94e517e1
+- 確認用URL: なし（マージ済み。本番の /title/ で確かめた）
+- マージ: 済（7b94e517e1。範囲 d7adea02df..7b94e517e1）
+- issue: #734（マージしたことのコメント）、#628（名の読みで当たらないことのコメント）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -84,12 +97,12 @@ CHAT-1212-TSF-06 で止めた work/1212-tsf（title/ の検索を読み・ロー
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 129da9d0）: https://github.com/retroeater/mj-logs/tree/main/guide/129da9d0
+ガイド文書（この版を写した時点の最新、mj 7b94e517）: https://github.com/retroeater/mj-logs/tree/main/guide/7b94e517
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d7adea02.md
