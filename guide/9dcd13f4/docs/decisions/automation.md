@@ -1604,3 +1604,11 @@ CHAT-1123-RSC-36 の節で「別に決める」とした、Default のワーク�
 - CHAT-1212-WKP-63 で範囲の外として残した3か所（regenerate-page.yml のコメント・docs/handover.md の参照の行・update_abema_book.py の docstring）を直す。洗い出しで見つかった scripts/lib/pro_search.py の docstring も、コメントだけなので同じ指示で直した
 - この指示は、マージの条件 (1)〜(5)（テスト・about/ の差分が1文だけ・regenerate-page.yml がコメント1行だけ・差分の範囲・0cc8267955 とこの指示の差分に要修正が無い）をすべて満たせばマージしてよい
 - 作業中の回答: なし
+
+## 2026-12-13（CHAT-1213-WKP-67、#170）
+
+- #170（本番反映にゲートを設けるか）を閉じる。元の案（Workers Builds の Production branch を production に変え、人がマージする）は採らない
+- 止められない経路は受け入れる: Actions の bot の push、GitHub の画面・API・MCP からの更新、hook の判定に入らない書き方、cloudflare を取り込む前の作業ブランチ。Claude Code の Bash からの cloudflare への push は、mj-git-guard が check-assets の success の無いものを止める（CHAT-1211-WKP-54・CHAT-1212-WKP-60）
+- チャット側の説明（平野さんの決定ではない。決定の理由として示した得・損）: 元の案では、毎朝の運行などの bot の更新まで人の操作で出すことになり、今の運用と合わない。いちばん多い経路（Code のマージ）はもう止まる。損は、bot・画面からの経路が止められないままになること
+- チャット側の判断: 閉じた後に残る作業は無いので、別の issue は起票しない。規則は変えないので、マージの行は「ドキュメントのみ（規則を変えない）」とした。docs/handover.md と docs/notes/cloudflare.md の「#170 で検討中・保留」の記述を、今の状態に置き換えた
+- 作業中の回答: なし

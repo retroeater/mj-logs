@@ -74,17 +74,57 @@ Chat-Ref: CHAT-1213-TOP-77
 - 外す2行の箇所のほかの変え方も自分で試した: `count += 1`・`+ 1`・`- 1`・`count = step + 1`・`2 *`、`< count`・`<= count - 1`・`=== count`・`>= count`・`rowKeys.length <= count`・`<= count * 2`、`!next ||` を外す。8つ目を足した後は14件すべて落ちる（`!next ||` を外す変え方は8つ目を足す前は通った）
 - test_top_page.py: `test_dojo_more_adds_later_days` の `assertIn` 2行・`text = …`・理由のコメントを外し、DOM の検査の場所の1行のコメントに戻した。`laterDayKeys`・`nextDayKeys` の `run_js` は残した
 - `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: tests 129・pass 129・fail 0
+- check-assets の手動実行（run は 2147502979 の分。下のとおりマージしないので結果は使っていない）
+
+### レビューと止まる条件（ad12de46c1）
+
+- 新しい文脈のサブエージェント（対象 d9ff564974）: 外す2行が固めていた箇所に、足した後の top_days_info.test.js でも落ちない、本番の動きが変わる変え方が2行のどちらにも複数あると報告した。穴は2つ
+  - 3回目以降の押下を見ていない（既存の検査は次回より後が6日なので2回で尽きる。本番の面は 12-14〜12-29 の12日分を焼いていて3回以上押す場面がある）。例: `count += count < 4 ? Number(list.dataset.step) : 2`（2回目から2日ずつ）、`count = Math.min(count + Number(list.dataset.step), 7)`（7日で止まりボタンが残る）
+  - 押した後に1日だけ残る場合を見ていない（足した7つ目は押す前に1日だけ残る場合）。例: `… .length <= (count > 1 ? count + 1 : count)`（次回より後が5日で 1→4 のままボタンが消える）、`… <= count || count > 4`
+  - 足した3件そのものは正しく、偽の DOM の性質だけを見る所は無い。日数の面の件は本番には無い形で `!next` を守る（件名と中身は合っている）
+  - `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）、`node --test scripts/tests/js/*.test.js`: 129 pass
+- 自分でも `count += count < 4 ? … : 2` と `<= (count > 1 ? count + 1 : count)` の2つで top_days_info.test.js が通ることを確かめた
+- 止まる条件「差分のレビューで、外す2行が固めていた箇所に、足した後の top_days_info.test.js でも落ちない変え方が見つかった（2行を外さずに残し、報告に書く）」に当たった。2行（と `text = …`）を戻し、理由のコメントを今の穴に合わせて書いた（ad12de46c1）。足した3件は残した。全件 OK・JS 129 pass を確かめた
+- 冒頭の「マージ:」の行（止まる条件に1つでも当たればマージせずに止まる）のとおり、cloudflare へはマージしない。差がログと決定だけではない（scripts/tests/ を含む）ので、ログも cloudflare へ入れない
+- 手順3の残り（CHAT-1213-TOP-76 のログの「判断が必要なこと」を「2行は TOP-77 で外した」とする直し）は、事実と合わなくなるので行っていない
+- #756 にコメント 7661441760（止めたこと、残る2つの穴、2行を外すための案を項目 13 として）
+
+| 指摘 | 扱い |
+|---|---|
+| 3回目以降の押下と、押した後に1日だけ残る場合を見ていない（落ちない変え方） | 止まる条件のとおり2行を残した（ad12de46c1）。判断待ち |
+| 提案: 本番に近い件（step 3・次回より後12日で 1→4→7→10→12、8日で 1→4→7→8）を足せば2行を外せる | #756 の項目 13 に残した（この指示ではレビューの往復で直さない） |
+| コミットの件名が62字（目安50字、上限72字の内） | 意図どおり（上限の内） |
+
+## 報告
+
+- 状態: 判断待ち（止まる条件に当たった。マージしていない）
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/work/1213-top/docs/logs/CHAT-1213-TOP-77.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
+- 確認用URL: なし（検査だけの変更。配信されるファイルは変わらない）
+- マージ: 未（止まる条件「差分のレビューで、外す2行が固めていた箇所に、足した後の top_days_info.test.js でも落ちない変え方が見つかった」に当たったため。冒頭の「マージ:」の行のとおり）
+- 作業ブランチにあるもの:
+  - top_days_info.test.js に3件（data-step のとおりに日を足す・押す前に次回より後が1日だけのときもボタンを出す・日数の面では「もっと見る」を出さない）。足す前に通った `count += 3`・`<= count + 1` は足した後に落ちる
+  - test_top_page.py の `test_dojo_more_adds_later_days` の2行は残し、理由のコメントを今の穴（3回目以降の押下・押した後に1日だけ残る場合）に合わせた
+- issue: #756 にコメント 7661441760（止めたことと項目 13）。本文・状態・ラベルは変えていない
+- 判断が必要なこと:
+  - 作業ブランチの3件（と書き直した理由のコメント）を cloudflare へ入れてよいか（2行は残したまま。差分は scripts/tests/ の下だけ）
+  - 2行を外すなら、本番に近い件（step 3・次回より後12日で 1→4→7→10→12、8日で 1→4→7→8、押すたびに出ている日の数とボタンの状態を並べる）を足す続きの指示が要る（#756 の項目 13）
+  - CHAT-1213-TOP-76 のログの「判断が必要なこと」はまだ直していない（指示の文面の「2行は TOP-77 で外した」が事実と合わないため）
+  - 続きの指示の本数: #756 の検査の続きは CHAT-1213-TOP-75 → 76 → 77 の3本目（docs/notes/branch-operations.md「続きの指示の本数」の4本目には当たらない）
+- 未確認の項目: なし
+- エラー: なし
 
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 151152d4）: https://github.com/retroeater/mj-logs/tree/main/guide/151152d4
+ガイド文書（この版を写した時点の最新、mj 9dcd13f4）: https://github.com/retroeater/mj-logs/tree/main/guide/9dcd13f4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9dcd13f4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9dcd13f4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9dcd13f4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9dcd13f4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9dcd13f4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9dcd13f4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md

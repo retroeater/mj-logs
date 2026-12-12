@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 07:50 JST
+- 書き出した時刻: 2026-12-13 07:52 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 07:50 | check_run | cloudflare | skipped | #3508（49036663133） | 0分09秒 |
+| 2026-12-13 07:50 | check_run | cloudflare | skipped | #3507（49036644772） | 0分01秒 |
 | 2026-12-13 07:49 | check_run | cloudflare | skipped | #3506（49036526432） | 0分08秒 |
 | 2026-12-13 07:46 | check_run | cloudflare | skipped | #3505（49036207668） | 0分01秒 |
 | 2026-12-13 07:45 | check_run | cloudflare | skipped | #3504（49036177823） | 0分07秒 |
-| 2026-12-13 07:43 | check_run | cloudflare | skipped | #3503（49035970384） | 0分01秒 |
-| 2026-12-13 04:03 | check_run | cloudflare | skipped | #3502（49013737299） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -246,11 +246,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 07:49 | push | cloudflare | success | #1390（49036571492） | 0分43秒 |
 | 2026-12-13 01:49 | push | cloudflare | success | #1389（48999865390） | 0分53秒 |
 | 2026-12-13 00:44 | push | cloudflare | success | #1388（48993226741） | 0分47秒 |
 | 2026-12-13 00:38 | workflow_dispatch | work/1213-lvp | success | #1387（48992612129） | 0分48秒 |
 | 2026-12-13 00:09 | push | cloudflare | success | #1386（48989709468） | 1分24秒 |
-| 2026-12-12 23:59 | workflow_dispatch | work/1212-sug | success | #1385（48988680277） | 1分36秒 |
 
 ## regenerate-saikyo.yml
 
@@ -272,7 +272,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 07:49 | push | cloudflare | queued | #188（49036571464） |  |
+| 2026-12-13 07:49 | push | cloudflare | success | #188（49036571464） | 0分37秒 |
 | 2026-12-13 01:49 | push | cloudflare | success | #187（48999865372） | 0分37秒 |
 | 2026-12-13 00:44 | push | cloudflare | success | #186（48993226644） | 0分31秒 |
 | 2026-12-13 00:09 | push | cloudflare | success | #185（48989709475） | 0分42秒 |
