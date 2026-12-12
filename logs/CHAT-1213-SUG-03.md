@@ -193,18 +193,26 @@ CHAT-1212-SUG-02（共通の部品 assets/suggest.js と、league.js・saikyo/pl
 - 3つとも note の記事のサムネイルで、「記事」シートの行が前回の全ページの再生成（cloudflare の d83e61aa22、2026-12-11）の後に増えた分（シート由来）。suggest.js の script の行は SUG-02 の再生成で入っているので、新しい差は無い。見込みの内
 - 取り込み: その後 origin/cloudflare が進んだ（TOP-77・78、FCS-16 のログと tests）ので `git merge origin/cloudflare`（33436c00b4、衝突なし。入ったのは docs と scripts/tests/js/top_days_info.test.js・scripts/tests/test_top_page.py）。取り込んだ後も node 161件・python 全件（skip 1）通過
 
+
+### マージ
+
+- check-assets.yml を work/1212-sug で手動実行（run 49040018338、ff1326a4dd、success）
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1212-sug:cloudflare`: `5a09204de5..ff1326a4dd`
+- Workers Builds（ff1326a4dd）: success。本番の assets/pro.js に `mjSuggestAllow` が出たのを確かめた後、Chromium で本番の pro/・houou/players/・saikyo/players/ に「佐」を打ち、候補の行の id が `mj_suggest_1_0`・`mj_suggest_1_1` であることを確かめた（3ページとも）
+- #752 に状態のコメントを書いた（段1を終えたこと・残りの段・pro/ の重さの内訳と pro.js の表の側の直しの見込み〈PRP への知らせ〉・見送った提案）: https://github.com/retroeater/mj/issues/752#issuecomment-7661985731
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1212-sug
-- ログ: https://github.com/retroeater/mj/blob/work/1212-sug/docs/logs/CHAT-1213-SUG-03.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-SUG-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-sug
-- 確認用URL:
-- マージ:
-- issue: #752
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページは pro/・houou/players/・saikyo/players/。この版の印: pro/ で所属「東京」に絞ってから「佐」を打つと候補が3件（前は10件）
+- マージ: 済（ff1326a4dd。5a09204de5..ff1326a4dd）
+- issue: #752（開いたまま。段2〜4が残る）
+- 判断が必要なこと: なし（見送った提案3件と、pro/ の表の側〈pro.js〉の直しの見込みは #752 のコメントに移した）
+- 未確認の項目: pro/ の重さの内訳の「スクリプトの外」が再計算とレイアウトのどちらか（LoAF の欄に出ず、この測り方では分けられない。分けるなら DevTools のトレースで1字ぶんを見る。PRP が表を直すときに見る）
+- エラー: なし
 
 <!-- guide-links -->
 ---
