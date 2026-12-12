@@ -111,17 +111,44 @@
 
 - 0f091c700e はコメントだけの直し（JS の検査 126 件・Python の全件 OK を確かめた）なので、2回目のレビューはしていない
 - #756 にコメント 7655584497（済んだ項目 1・2・8・9 とコメントの 1、残る項目 3〜7・コメントの 2・3・レビューの提案 10・11）。issue は閉じていない
+- check-assets の手動実行（run 48997862510、head 7094830f69）: success
+- docs/decisions/top.md に「2026-12-13（CHAT-1213-TOP-75）」の節を足した
+
+### マージ
+
+- 再 fetch で origin/cloudflare が進んでいた（docs の LVP-124・PRP-179・RSC-51/52・TSF-10・WKP-67 の分。docs/notes・handover.md・instruction-template.md を含む）。取り込み（a100c61196、衝突なし）、Python の全件 OK（skipped=1）・JS の検査 126 pass、作業ブランチに push してから check-assets を手動実行（run 48998074846、head a100c61196、success）
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真、送る差分（`git diff --no-renames --name-only origin/cloudflare...HEAD`）は scripts/tests/ の下の5ファイルと docs/decisions/top.md・このログだけであることを確かめ、`git push origin work/1213-top:cloudflare`: 1b20b0a30c..a100c61196
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-75.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
+- 確認用URL: なし（検査だけの変更。配信されるファイルは変わらない）
+- マージ: 済（a100c61196。1b20b0a30c..a100c61196）
+- 直したもの:
+  - 項目 9: `scripts/tests/js/top_days_info.test.js`（新規5件）で、ⓘ（0人の開閉、1人以上で外す）と道場部ゲスト（今日と次回だけ・今日が0人なら次回から・3日ずつ・「次回 · 」は1日だけ・尽きたらボタンを消して足した最初の行へフォーカス・読み上げ・面を隠す）を fake_dom.js で検査。fake_dom.js の `replaceWith` が文字を受ける（`簡略化:` の印つき）
+  - 項目 8: test_top_page.py のソースの文字列の `assertIn` 2行を外した（外す前後で全件 OK）
+  - 項目 1・2、コメントの 1: 同じ URL の2行の警告、トップが記事の行の警告を出さないこと、srcset の無い写真の読み直しをしないこと
+  - 効きの確かめ: top.js の変異16件（レビューで28件）がすべて落ち、Python の変異2件は新しい検査で落ち元の検査で通った
+- issue: #756 の本文の項目 8 の括弧書きを直した。コメント 7655347955（着手）・7655584497（済んだ項目と残る項目。レビューの提案 10・11 を足した）。issue は開いたまま
+- 判断が必要なこと:
+  - 手順2 (b) の「押したあと、開いた最初の行にフォーカスが移り」は、実物（top.js と docs/notes/top-page.md「もっと見る」）では「全部出してボタンが消えたときだけ」。実物どおりに検査した（ボタンが残るうちは動かさない）。指示の文面の方に合わせるなら本体のコードの変更になる
+  - test_top_page.py の `test_dojo_more_adds_later_days`・`test_favorites_info_replaces_the_guide` にもソースの文字列の `assertIn` が残っている（項目 8 の外なので残した。#756 の項目 10）
+- 未確認の項目: なし
+- エラー: Python の変異の確かめで、戻した後も変異版の pyc が使われ全件の実行で1件落ちた（pyc を消して解消。経過に記載）。`git stash list` を混ぜたコマンドを mj-git-guard が止めた（実行されていない）
 
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1b20b0a3）: https://github.com/retroeater/mj-logs/tree/main/guide/1b20b0a3
+ガイド文書（この版を写した時点の最新、mj a100c611）: https://github.com/retroeater/mj-logs/tree/main/guide/a100c611
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
