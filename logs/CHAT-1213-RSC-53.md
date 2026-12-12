@@ -85,23 +85,103 @@ CHAT-1213-RSC-52 の試し（30人、当たりは平野良栄の1人だけ、1�
 - 1回目を 200人（range:1-200）で起動した（48999200527）が、所要が約40分で CLAUDE.md の待機の上限15分を超えるため、起動から 22 秒で自分で取り消した（HTTP 202、cancelled）。セットアップの途中で、Claude API の要求の前（出力は最後にまとめて出すため run の出力からは確かめられない。額は $0 の見込み）
 - 1回の人数を、起動から終わりまでが15分に収まる 70〜90人にした（1人 約8.5 秒 + 起動・Wikipedia 約1分）。額は1回 $2 未満
 
-### 回ごとの結果（途中）
+### 回ごとの結果
 
-| 回 | run | 範囲 | 人数 | 実額 | 所要 | 作品が返った人 | 作品 |
-|---|---|---|---|---|---|---|---|
-| 1 | 48999295249 | 1〜70 | 70 | $1.4160 | 10分55秒 | 1 | 1 |
-| 2 | 49000435901 | 71〜150 | 80 | $1.5401 | 11分39秒 | 0 | 0 |
-| 3 | 49001653493 | 151〜240 | 90 | $1.7762 | 12分38秒 | 1 | 1 |
+いずれも成功（conclusion success）。途中で止まった回・答えの無い人・submit 以外で終わった人は無い。利用の上限・クレジットのエラーは返らなかった。シートへの書き込みは無い（Sheets API は各回 get 系の3回だけ）。11回とも残りの並びの digest は 01785701b5d5 で一致（番号のずれは無い）。
+
+| 回 | run | 範囲 | 人数 | 実額 | 所要 | 作品が返った人 | 作品 | 同名の可能性の印 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 48999295249 | 1〜70 | 70 | $1.4160 | 10分55秒 | 1 | 1 | 1 |
+| 2 | 49000435901 | 71〜150 | 80 | $1.5401 | 11分39秒 | 0 | 0 | 0 |
+| 3 | 49001653493 | 151〜240 | 90 | $1.7762 | 12分38秒 | 1 | 1 | 0 |
+| 4 | 49003015969 | 241〜330 | 90 | $1.7015 | 12分41秒 | 1 | 1 | 0 |
+| 5 | 49004391920 | 331〜420 | 90 | $1.8623 | 12分57秒 | 2 | 5 | 3 |
+| 6 | 49005745331 | 421〜510 | 90 | $1.8767 | 13分32秒 | 3 | 5 | 0 |
+| 7 | 49007128899 | 511〜600 | 90 | $1.7665 | 12分38秒 | 2 | 4 | 1 |
+| 8 | 49008476761 | 601〜690 | 90 | $1.6782 | 12分36秒 | 2 | 4 | 2 |
+| 9 | 49009812916 | 691〜780 | 90 | $1.7847 | 12分49秒 | 0 | 0 | 0 |
+| 10 | 49011188032 | 781〜870 | 90 | $1.7301 | 12分43秒 | 1 | 1 | 1 |
+| 11 | 49012510398 | 871〜910 | 40 | $0.8135 | 8分08秒 | 2 | 4 | 4 |
+
+### 合計
+
+- 回した人: 910人（記事の無い 940人から RSC-52 の30人を除いた全員）
+- 実額: $17.9458（取り消した 48999200527 は要求の前で $0 の見込み）・1人あたり $0.0197・要求 910回・検索 1484回・取得 12回。上限 $25 には届いていない
+- 作品が1件以上返った人: 15人（1.6%）・作品 26件・「同名の可能性」の印 12件
+- RSC-52 の30人を合わせると: 940人中 16人・作品 27件・実額 $18.5866（RSC-52 の $0.6408 と1人の試し $0.0122 を足した）
+
+### 返った作品（ソートキー順・人の中は公開年の新しい順）
+
+- 回をまたいだ順は、残りの並び（ソートキー順）の番号のとおり。平野良栄（RSC-52 の結果）は残りの並びに入らないので、読み（ひらのりょうえい）で中村優花と山田蓮の間に置いた
+
+| 登録名 | 作品の題 | 公開年 | 出演の形 | 同名の可能性 | 出典 URL |
+|---|---|---|---|---|---|
+| 安藤翔 | 命 | 2002 | 柳丈陽 役 | ○ | https://moviewalker.jp/person/166390/ |
+| 加藤哲郎 | 新・仁義なき戦い/謀殺 | 2003 | 出演（役名は確認できず） |  | https://ja.wikipedia.org/wiki/%E5%8A%A0%E8%97%A4%E5%93%B2%E9%83%8E_(%E9%87%8E%E7%90%83) |
+| こうちゃん | カタシロReplica | 2024 | 患者 役 |  | https://ja.wikipedia.org/wiki/%E3%81%93%E3%81%86%E3%81%A1%E3%82%83%E3%82%93_(%E3%82%AF%E3%82%A4%E3%82%BA) |
+| 近藤廉 | 麻雀破壊神 むこうぶち傀 山師 | 2020 | 出演（役名は未確認） |  | https://www.amazon.co.jp/%E9%BA%BB%E9%9B%80%E7%A0%B4%E5%A3%8A%E7%A5%9E-%E3%82%80%E3%81%93%E3%81%86%E3%81%B6%E3%81%A1%E5%82%80-%E5%B1%B1%E5%B8%AB-%E9%87%91%E5%AD%90%E6%98%87/dp/B08BY2JL57 |
+| 近藤廉 | 麻雀破壊神 むこうぶち傀 相性 | 2020 | 出演（役名は未確認） | ○ | https://www.amazon.co.jp/%E9%BA%BB%E9%9B%80%E7%A0%B4%E5%A3%8A%E7%A5%9E-%E3%82%80%E3%81%93%E3%81%86%E3%81%B6%E3%81%A1%E5%82%80-%E7%9B%B8%E6%80%A7-%E9%87%91%E5%AD%90%E6%98%87/dp/B08DP6LNM4 |
+| 近藤廉 | ヒットマン |  | 出演（役名は未確認） |  | https://filmarks.com/people/265203 |
+| 近藤廉 | ヒットマン2 |  | 出演（役名は未確認） | ○ | https://filmarks.com/people/265203 |
+| 齋藤光 | 還ら去る君へ | 2025 | 出演（役名は未確認） | ○ | https://press.moviewalker.jp/person/385345 |
+| スカルリーパーA-Ji | サブイボマスク | 2016 | 本人役 |  | https://www.weblio.jp/content/%E3%82%B9%E3%82%AB%E3%83%AB%E3%83%AA%E3%83%BC%E3%83%91%E3%83%BCA-ji |
+| 鈴木大介 | 麻雀最強戦 the movie | 2022 | 出演（キャスト表記。ドキュメンタリー作品） |  | https://ja.wikipedia.org/wiki/%E9%88%B4%E6%9C%A8%E5%A4%A7%E4%BB%8B_(%E6%A3%8B%E5%A3%AB) |
+| 瀧原光 | ブラックアダム | 2022 | 声: 吹き替え（瀧原として記載） |  | https://ja.wikipedia.org/wiki/NORD_(%E3%82%A2%E3%82%A4%E3%83%89%E3%83%AB%E3%82%B0%E3%83%AB%E3%83%BC%E3%83%97) |
+| 瀧原光 | UMAMI |  | 出演（役名未確認） |  | https://nord-official.jp/biography |
+| 瀧原光 | 18歳、つむぎます |  | 出演（役名未確認） |  | https://nord-official.jp/biography |
+| 中嶋野乃 | ラフラフダイ | 2023 | カンナ 役 |  | https://press.moviewalker.jp/person/357702/ |
+| 中嶋野乃 | ホラーちゃんねる 都市伝説 | 2022 | 恵 役 |  | https://ja.wikipedia.org/wiki/%E4%B8%AD%E5%B6%8B%E9%87%8E%E4%B9%83 |
+| 中嶋野乃 | ホラーちゃんねる 樹海 | 2022 | 千歌 役 |  | https://press.moviewalker.jp/person/357702/ |
+| 中西栄二 | 武勇伝 | 2003 | 出演（役名は未確認） | ○ | https://moviewalker.jp/person/175301/ |
+| 中村毅 | ノーマーク爆牌党 | 2018 | 麻雀監修（クレジット上の役割。画面への出演は未確認） |  | https://eiga.com/person/214368/ |
+| 中村毅 | 咲 Saki 阿知賀編 episode of side-A | 2018 | 麻雀指導（クレジット上の役割。画面への出演は未確認） |  | https://eiga.com/person/214368/ |
+| 中村毅 | Departure | 2002 | 出演（役名は未確認） | ○ | https://eiga.com/person/214368/ |
+| 中村優花 | ギャルバサラ 戦国時代は圏外です | 2011 | 出演（役名は確認できず） | ○ | https://eiga.com/person/89042/ |
+| 平野良栄 ※RSC-52 の結果 | マインドアスリート 彼らが挑む実験ドキュメンタリー |  | 麻雀プロとして出演(本人出演のドキュメンタリー。チェス・eスポーツ・メモリースポーツの選手と共演) |  | https://www.icualumni.com/interview/guest083 |
+| 山田蓮 | 明ける夜に | 2023 | 出演の形は未確認(シネマトゥデイの「出演映画」欄に掲載。映画.comでは「制作主任」として表記) | ○ | https://www.cinematoday.jp/name/%E5%B1%B1%E7%94%B0%E8%93%AE |
+| 吉田彩乃 | 夢の在処 ひとびとのトリロジー | 2024 | 典子 役 | ○ | https://eiga.com/movie/101481/ |
+| 吉田彩乃 | 止まない晴れ | 2013 | 出演(役名は確認できず) | ○ | https://moviewalker.jp/person/268119/ |
+| るうこ | ウィーアーリトルゾンビーズ | 2019 | 出演（役名は掲載なし） | ○ | https://eiga.com/person/305865/movie/ |
+| るうこ | youth | 2017 | ヨーコ | ○ | https://eiga.com/person/305865/movie/ |
+
+### 記録とマージ（work/1213-rsc-log）
+
+- work/1213-rsc-log を origin/cloudflare（5aacb9a1b3）へ早送りし、このログを work/1213-rsc から写した
+- docs/decisions/pros.md の今の内容（CHAT-1213-RSC-51・52 の節: 30人で試してから全員を決める、約 $45 までの見込み）と、この指示の決定（全員を回す、合計の上限 $25）は矛盾しない。末尾に「## 2026-12-13（CHAT-1213-RSC-53、Wikipedia に記事の無い在籍の連盟プロ全員の出演映画を Web 検索で調べる、#388）」の節で決定2つを書いた
+- cloudflare へマージした（e64eef757a。衝突なし）
+- #388 にコメントした（issuecomment-7657925331）
+
+## 報告
+
+- 状態: 完了
+- ブランチ:
+  - work/1213-rsc: 種別 N の範囲の回し方（aacd4f19eb・ca0c5c0ace・f3c9b63e26）。マージしない。指示のとおり残した（平野さんが画面で消す）。
+  - work/1213-rsc-log: このログと決定。cloudflare へ入れた。
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-RSC-53.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-rsc
+- 確認用URL: なし（生成物・ページは変えていない）
+- マージ: ログと決定のみ（e64eef757a。work/1213-rsc-log から。work/1213-rsc のコードはマージしない）
+- issue: #388 に回した人数・当たりの人数・作品の数・実額をコメントした（https://github.com/retroeater/mj/issues/388#issuecomment-7657925331 ）。本文・状態・ラベルは変えていない
+- 判断が必要なこと:
+  1. 指示との違い: 1回の人数を「200人前後」ではなく 70〜90人にした（11回）。200人の回は約40分かかり、CLAUDE.md の待機の上限15分を超えるため。200人で起動した1回目（48999200527）は、起動から22秒で自分で取り消した（Claude API の要求の前。額は $0 の見込み）。
+  2. 表の27行（RSC-52 の平野良栄を含む）は絞る前のもの。見て分かる点:
+     - 加藤哲郎・鈴木大介・こうちゃん・瀧原光の出典は、Wikipedia の別の肩書きの人の記事やグループの記事（同じ人かは未確認）。加藤哲郎は「同名の可能性」の印が無い。
+     - 中村毅の2件は「麻雀監修」「麻雀指導」のクレジットで、画面への出演は未確認。
+     - 瀧原光のブラックアダムは声（吹き替え）で、CHAT-1211-RSC-45 の範囲（声だけの出演は入れない）の外。
+     - 公開年の無い作品が5件ある。
+  3. work/1213-rsc はマージせず残した。終わったので、平野さんが画面で消してよい。
+- 未確認の項目: 取り消した run 48999200527 が Claude API を呼んでいないこと（出力が最後にまとめて出る作りのため run の出力からは確かめられない。Console の使用額で見られる）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5aacb9a1）: https://github.com/retroeater/mj-logs/tree/main/guide/5aacb9a1
+ガイド文書（この版を写した時点の最新、mj 151152d4）: https://github.com/retroeater/mj-logs/tree/main/guide/151152d4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md

@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 02:21 JST
+- 書き出した時刻: 2026-12-13 04:02 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -285,13 +285,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 02:19 | workflow_dispatch | work/1213-rsc | in_progress | #157（49003015969） |  |
-| 2026-12-13 02:06 | workflow_dispatch | work/1213-rsc | success | #156（49001653493） | 12分38秒 |
-| 2026-12-13 01:54 | workflow_dispatch | work/1213-rsc | success | #155（49000435901） | 11分39秒 |
-| 2026-12-13 01:43 | workflow_dispatch | work/1213-rsc | success | #154（48999295249） | 10分55秒 |
-| 2026-12-13 01:42 | workflow_dispatch | work/1213-rsc | cancelled | #153（48999200527） | 0分38秒 |
-
-- #153 cancelled: ジョブ「research」 ステップ「実行」
+| 2026-12-13 03:51 | workflow_dispatch | work/1213-rsc | success | #164（49012510398） | 8分08秒 |
+| 2026-12-13 03:38 | workflow_dispatch | work/1213-rsc | success | #163（49011188032） | 12分43秒 |
+| 2026-12-13 03:25 | workflow_dispatch | work/1213-rsc | success | #162（49009812916） | 12分49秒 |
+| 2026-12-13 03:12 | workflow_dispatch | work/1213-rsc | success | #161（49008476761） | 12分36秒 |
+| 2026-12-13 02:59 | workflow_dispatch | work/1213-rsc | success | #160（49007128899） | 12分38秒 |
 
 ## run-daily.yml
 
@@ -300,11 +298,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 04:00 | workflow_dispatch | cloudflare | in_progress | #82（49013425858） |  |
 | 2026-12-12 10:28 | workflow_dispatch | work/1212-wkp-cycle | success | #81（48913005478） | 14分11秒 |
 | 2026-12-12 04:00 | workflow_dispatch | cloudflare | success | #80（48853494488） | 21分59秒 |
 | 2026-12-11 04:00 | workflow_dispatch | cloudflare | success | #79（48622955150） | 19分07秒 |
 | 2026-12-10 04:00 | workflow_dispatch | cloudflare | success | #78（48380662715） | 21分18秒 |
-| 2026-12-09 04:00 | workflow_dispatch | cloudflare | success | #77（48136908545） | 23分09秒 |
 
 ## run-monthly.yml
 
