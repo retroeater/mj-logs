@@ -80,15 +80,28 @@ CHAT-1213-RSC-52 の試し（30人、当たりは平野良栄の1人だけ、1�
   - 任意: 終わりの番号を丸めたときの一言、「1人ごと」の見出しに0件を省く旨 → どちらも入れた
 - dry-run 48998771282（f3c9b63e26）: 在籍 1098人・記事のある人 158人・記事の無い人 940人・試しを除いた残り 910人（digest 01785701b5d5）
 
+### 回し方の切り替え（200人 → 70〜90人）
+
+- 1回目を 200人（range:1-200）で起動した（48999200527）が、所要が約40分で CLAUDE.md の待機の上限15分を超えるため、起動から 22 秒で自分で取り消した（HTTP 202、cancelled）。セットアップの途中で、Claude API の要求の前（出力は最後にまとめて出すため run の出力からは確かめられない。額は $0 の見込み）
+- 1回の人数を、起動から終わりまでが15分に収まる 70〜90人にした（1人 約8.5 秒 + 起動・Wikipedia 約1分）。額は1回 $2 未満
+
+### 回ごとの結果（途中）
+
+| 回 | run | 範囲 | 人数 | 実額 | 所要 | 作品が返った人 | 作品 |
+|---|---|---|---|---|---|---|---|
+| 1 | 48999295249 | 1〜70 | 70 | $1.4160 | 10分55秒 | 1 | 1 |
+| 2 | 49000435901 | 71〜150 | 80 | $1.5401 | 11分39秒 | 0 | 0 |
+| 3 | 49001653493 | 151〜240 | 90 | $1.7762 | 12分38秒 | 1 | 1 |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a100c611）: https://github.com/retroeater/mj-logs/tree/main/guide/a100c611
+ガイド文書（この版を写した時点の最新、mj 5aacb9a1）: https://github.com/retroeater/mj-logs/tree/main/guide/5aacb9a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md

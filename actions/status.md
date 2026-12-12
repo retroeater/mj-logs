@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 01:58 JST
+- 書き出した時刻: 2026-12-13 02:21 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -285,11 +285,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 01:54 | workflow_dispatch | work/1213-rsc | in_progress | #155（49000435901） |  |
+| 2026-12-13 02:19 | workflow_dispatch | work/1213-rsc | in_progress | #157（49003015969） |  |
+| 2026-12-13 02:06 | workflow_dispatch | work/1213-rsc | success | #156（49001653493） | 12分38秒 |
+| 2026-12-13 01:54 | workflow_dispatch | work/1213-rsc | success | #155（49000435901） | 11分39秒 |
 | 2026-12-13 01:43 | workflow_dispatch | work/1213-rsc | success | #154（48999295249） | 10分55秒 |
 | 2026-12-13 01:42 | workflow_dispatch | work/1213-rsc | cancelled | #153（48999200527） | 0分38秒 |
-| 2026-12-13 01:38 | workflow_dispatch | work/1213-rsc | success | #152（48998771282） | 3分38秒 |
-| 2026-12-13 01:34 | workflow_dispatch | work/1213-rsc | success | #151（48998371517） | 3分37秒 |
 
 - #153 cancelled: ジョブ「research」 ステップ「実行」
 
