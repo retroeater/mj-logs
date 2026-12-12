@@ -137,24 +137,19 @@ WKP のチャット（2026-12-08〜12-13、CHAT-1208-WKP-42〜CHAT-1212-WKP-64�
 - 確認用URL: なし（docs のみ）
 - マージ: ログと決定のみ（文書の変更はしていない）
 - issue: #564（着手中 https://github.com/retroeater/mj/issues/564#issuecomment-7654424820 、判断待ち https://github.com/retroeater/mj/issues/564#issuecomment-7654478584 ）、#170（コメントしていない）
-- 判断が必要なこと:
-  - 前提の知見の1行目の事例と理由がログと食い違った（`## 経過`「前提と実物の食い違い」の表）。CHAT-1211-WKP-57・58 もレビューの対象を未レビューの差分に限っていた。4本続いた理由は、未レビューの直し・停止の判定の案の見直し・未レビューの差分そのものの要修正で、レビュー済みの部分への指摘ではない。CHAT-1212-WKP-59・60・64 は要修正が0件で、「レビュー済みの部分への指摘は提案」の書き方はどの回でも効いていない。次のどれにするか:
-    - (a) 規則は足す。理由と事例を実物に合わせて書き直す（例: 理由「レビュー済みの部分の指摘でマージを止めないため」、事例は 56〜59 でなく、59・60・64 の書き方の例として置く）。裏付けの事例は無いままになる
-    - (b) この知見は規則にしない（chat-routines.md に足さない）。振り返りの記録だけ実物に合わせて書く。56〜59 の知見は「未レビューの直しを残して止める」「推奨を出す前に役目を確かめる」の側で扱う
-    - (c) そのほか
-  - どれにする場合も、残りの部分（docs/decisions/operations.md の振り返りと約束の記録、#170 と #564 へのコメント）は同じ指示で進められる。材料は実物と突き合わせた範囲で前提と合う（#170: mj-git-guard.py と skills.md の表。（要確認）の3行と self-review.md「収束」: どれもあり、反対の決まりは無い）
+- 判断が必要なこと: なし（回答: (b)。CHAT-1213-WKP-66 で記録とコメントを済ませた）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d9f0ac7a）: https://github.com/retroeater/mj-logs/tree/main/guide/d9f0ac7a
+ガイド文書（この版を写した時点の最新、mj 946d6f8f）: https://github.com/retroeater/mj-logs/tree/main/guide/946d6f8f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md

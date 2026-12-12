@@ -50,15 +50,71 @@ CHAT-1213-WKP-65（判断待ち）の続き。前提の知見の1行目（続き
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし
+- 0. の確かめ: ログの `## 指示` 欄の末尾は、指示文の最後の行と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。指示文は前半（題・Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・片付け）が1行につながった形で貼られた。そのまま写した
+- 指示文の issue の state: #564・#170 とも open（WKP-65 の着手時に確かめた。この指示でも両方にコメントでき、閉じていない）
+- 続きの指示の本数: CHAT-1213-WKP-65 → 66 の2本目
+- 作業ブランチ: origin/work/1213-wkp は cloudflare にマージ済みで、ローカルの work/1213-wkp は origin/cloudflare の祖先 → `git merge --ff-only origin/cloudflare`（8e08a9fac7..d9f0ac7a81）。ログを先行 push（c05f5a3351）
+
+### 手順1
+
+- #564・#170: 他セッションの着手中コメントなし。#564 の最後は WKP-65 の判断待ちのコメントで、#170 の最後は 2026-09-13
+- #564 に着手中のコメントを書いた: https://github.com/retroeater/mj/issues/564#issuecomment-7655108796
+- CHAT-1213-WKP-65 のログの状態を「判断待ち / 続き: CHAT-1213-WKP-66」にして push した（2bf6dcf024。`## 指示` 欄は不変を確かめた）
+- docs/decisions/operations.md の WKP-65 の節（4525 行〜。決定・実施していない・作業中の回答の3行）を読んだ。この節の後には CHAT-1213-TOP-74 の節が続く
+- 未マージの work/ ブランチと cloudflare の差に docs/decisions/operations.md があるのは origin/work/1213-prp だけ。WKP-65 の節の直後（TOP-74 の節より前）に「2026-12-13（CHAT-1213-PRP-177）」の節を挿む追記で、WKP-65 の節そのものは変えていない（同じファイルの別の箇所なので止まらない）。同じ位置に書くと PRP の取り込みで衝突するので、この指示の節はファイルの末尾（TOP-74 の節の後）に新しい節として置いた（指示文の「すぐ後の新しい節（実物に合わせてよい）」の範囲）
+
+### 手順2
+
+- #170 の材料を実物で確かめた:
+  - mj-git-guard.py: `cloudflare_push_problem`。通す (a)(b)(c)、API で引けない・送るコミットが分からないと止める
+  - settings.json: `hooks.PreToolUse` が呼ぶ
+  - skills.md: 表の21・23行。「検査の success の判定の限界」の125・126行（MCP の `push_files`・REST の refs・画面・bot の push、`--all`・ワイルドカードの refspec）。110行（`sh -c`・`eval`・エイリアス）。61行（cloudflare を取り込むまで前の版の hook）
+  - branch-operations.md「マージするとき」: check-assets は push では走らない
+  - どれも材料と合う。材料に無い「API で結果を引けないときは止める」「push では起動しない」を事実として足した
+- #564 の材料の「済んだもの」を、mj の WKP-42〜64 のログの `## 報告` の状態・マージで確かめた。挙げた作業はマージ済みか、続きの指示でマージ済み（47〜50 は 51、54 は 60、56〜58 は 59、63 は 64）。55 はログが無い（欠番）
+  - 材料の外で見つけた点: CHAT-1211-WKP-52（調べの指示）は「状態: 判断待ち」で、続きの Chat-Ref が付いていない。案A・C1 などの回答は後の指示（53・54・61 など）で済んでいるとみられるが、このログの状態は直していない（範囲の外。記録の趣旨は変わらない）
+- コメントした:
+  - #170: https://github.com/retroeater/mj/issues/170#issuecomment-7655120678
+  - #564: https://github.com/retroeater/mj/issues/564#issuecomment-7655132629
+- docs/decisions/operations.md の末尾に「2026-12-13（CHAT-1213-WKP-66）」の節を足した。中身は決定、知見と層（1行目は実物に合わせた）、うまくいかなかったこと（申送りの前提の1件を足した）、前回の約束の結果、次の約束、チャット側の判断、コメントの URL。次の約束は (a)〜(d) と、前回の (a) を続ける分を (e) として並べた
+
+### 手順3
+
+- CHAT-1213-WKP-65 のログの「判断が必要なこと」を「なし（回答: (b)。CHAT-1213-WKP-66 で記録とコメントを済ませた）」にした（子の行は消した。`## 指示` 欄は不変）
+
+### マージ
+
+- 再 fetch・`git merge-base --is-ancestor origin/cloudflare HEAD` 真、差は docs/decisions/operations.md と docs/logs の2ファイルだけを確かめて push: cloudflare d9f0ac7a81..57ad65725e（検査の要らない docs だけなので hook は通した）
+- #564 に完了のコメントを書いた: https://github.com/retroeater/mj/issues/564#issuecomment-7655148894
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-WKP-66.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-wkp
+- 確認用URL: なし（docs のみ）
+- マージ: ログと決定のみ（cloudflare d9f0ac7a81..57ad65725e。docs/decisions/operations.md と docs/logs の CHAT-1213-WKP-65・66。この最終ログは docs/logs だけの追いの push）
+- issue: #564（着手中 https://github.com/retroeater/mj/issues/564#issuecomment-7655108796 、申送り https://github.com/retroeater/mj/issues/564#issuecomment-7655132629 、完了 https://github.com/retroeater/mj/issues/564#issuecomment-7655148894 ）、#170（https://github.com/retroeater/mj/issues/170#issuecomment-7655120678 ）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d9f0ac7a）: https://github.com/retroeater/mj-logs/tree/main/guide/d9f0ac7a
+ガイド文書（この版を写した時点の最新、mj 946d6f8f）: https://github.com/retroeater/mj-logs/tree/main/guide/946d6f8f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/946d6f8f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
