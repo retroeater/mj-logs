@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 01:41 JST（見た範囲: 2026-12-11 23:41 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-13 01:44 JST（見た範囲: 2026-12-11 23:44 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -13,7 +13,8 @@
 - 2026-12-13 00:50 research-candidates.yml failure（workflow_dispatch・work/1213-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48993853198
 - 2026-12-13 00:52 research-candidates.yml failure（workflow_dispatch・work/1213-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48994000526
 - 2026-12-13 01:33 research-candidates.yml failure（workflow_dispatch・work/1213-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48998291171
-- 2026-12-13 01:38 research-candidates.yml in_progress（workflow_dispatch・work/1213-rsc） https://github.com/retroeater/mj/actions/runs/48998771282
+- 2026-12-13 01:42 research-candidates.yml cancelled（workflow_dispatch・work/1213-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48999200527
+- 2026-12-13 01:43 research-candidates.yml in_progress（workflow_dispatch・work/1213-rsc） https://github.com/retroeater/mj/actions/runs/48999295249
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
