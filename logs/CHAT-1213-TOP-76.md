@@ -72,16 +72,35 @@
 - docs/logs/CHAT-1213-TOP-75.md の `## 報告` の「判断が必要なこと」を指示の文面に直した
 - #756 にコメント 7655844810（項目 10 が済んだこと。本文・状態・ラベルは変えていない）
 
+### レビュー（docs/notes/self-review.md）と、残した2行（c8f48da2f9）
+
+- 新しい文脈のサブエージェント（対象 676582e74a）: 要修正 0 件。外した行ごとに書き方の違う変え方を試し、次の2つが top_days_info.test.js をすり抜けた
+  - `count += Number(list.dataset.step)` → `count += 3`（検査の data-step が生成と同じ 3 なので、data-step を読まなくても通る）
+  - `… .length <= count` → `<= count + 1`（次回より後が1日だけ残るときにボタンを早く消す。この境界の場合が検査に無い）
+  - ⓘ の2行は、等価な書き換えのほかはすべて落ちた（条件の反転・return を外す・各関数を呼ばない・aria-expanded の値や属性名・`info.hidden` の変え方など）
+  - `!next ||` を外しても DOM の検査は通るが、data-days が next でない面（今日は何の日？）には「もっと見る」が無く、本番の動きは変わらない（記録のみ）
+- 自分でも2つの変え方で top_days_info.test.js が通ることを確かめた。止まる条件「外した行が固めていた箇所を変えても top_days_info.test.js が落ちないものがある（その行は外さずに残し、報告に書く）」に当たるので、道場部ゲストの2行を戻し、理由をコメントに書いた（c8f48da2f9）。全部ではないので止めずに進めた
+  - 戻した行で確かめると、`count += 3` は落ちる。`<= count + 1` は、戻した `assertIn` の文字列（`… <= count`）が部分文字列で当たるので落ちない（レビューの「外した assertIn なら落とせる」はこの1つについては当たらない）。それでも止まる条件の文面のとおり残した
+- c8f48da2f9 は戻しとコメントだけ（676582e74a の前と同じ行）なので、2回目のレビューはしていない
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: 126 pass・0 fail
+- docs/logs/CHAT-1213-TOP-75.md の回答 (2) に、ⓘ の2行だけを外し、道場部ゲストの2行は残したことを括弧で足した（指示の文面のままだと事実と合わないため）
+- #756 にコメント 7655913988（7655844810 の訂正。残した2行と理由、項目 12 として DOM の検査の足し方）
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: `count += 3`・`<= count + 1` が DOM の検査をすり抜ける | 道場部ゲストの2行を外さずに残した（c8f48da2f9。止まる条件のとおり）。DOM の検査を足す案は #756 の項目 12 |
+| 提案2: `!next ||` を外しても通るが本番の動きは変わらない | 意図どおり（記録のみ） |
+
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a100c611）: https://github.com/retroeater/mj-logs/tree/main/guide/a100c611
+ガイド文書（この版を写した時点の最新、mj 99ab5c19）: https://github.com/retroeater/mj-logs/tree/main/guide/99ab5c19
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a100c611/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
