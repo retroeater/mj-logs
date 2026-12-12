@@ -90,17 +90,43 @@
 |---|---|
 | 提案1: `count += 3`・`<= count + 1` が DOM の検査をすり抜ける | 道場部ゲストの2行を外さずに残した（c8f48da2f9。止まる条件のとおり）。DOM の検査を足す案は #756 の項目 12 |
 | 提案2: `!next ||` を外しても通るが本番の動きは変わらない | 意図どおり（記録のみ） |
+- check-assets の手動実行（run 49000104772、head 45847170ca）: success
+- docs/decisions/top.md に「2026-12-13（CHAT-1213-TOP-76）」の節を足した
+
+### マージ
+
+- 再 fetch で origin/cloudflare が進んでいた（カレンダーのページの直しと LVP-125 のログ。assets/calendar.*・calendar/index.html・scripts/generate_calendar_page.py・その検査を含む）。取り込み（3e63fbf2b0、衝突なし）、Python の全件 OK（skipped=1）・JS の検査 126 pass、作業ブランチに push してから check-assets を手動実行（run 49000342543、head 3e63fbf2b0、success）
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真、送る差分は scripts/tests/test_top_page.py と docs/decisions/top.md・TOP-75 と TOP-76 のログだけであることを確かめ、`git push origin work/1213-top:cloudflare`: 99ab5c1939..3e63fbf2b0
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-76.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
+- 確認用URL: なし（検査だけの変更。配信されるファイルは変わらない）
+- マージ: 済（3e63fbf2b0。99ab5c1939..3e63fbf2b0）
+- 直したもの:
+  - test_top_page.py: お気に入りの予定の ⓘ の `assertIn` 2行（分岐の並び・`aria-expanded` の行）を外し、否定の確かめだけが残るテストを `test_favorites_old_guide_is_gone` に改名した
+  - 道場部ゲストの「もっと見る」の `assertIn` 2行（`count += …`・`more.hidden = …`）は、一度外したあとレビューで top_days_info.test.js が落とさない変え方（`count += 3` に固定・`<= count + 1`）が見つかったので、止まる条件のとおり戻して残した（理由はコメントに書いた）
+  - docs/logs/CHAT-1213-TOP-75.md の「判断が必要なこと」を指示の文面に直し、(2) に「ⓘ の2行だけを外し、道場部ゲストの2行は残した」ことを括弧で足した
+- issue: #756 にコメント 7655844810（項目 10）と 7655913988（その訂正。残した2行と、外すための DOM の検査の足し方を項目 12 として）。本文・状態・ラベルは変えていない
+- 判断が必要なこと:
+  - 道場部ゲストの「もっと見る」の2行は残した（止まる条件の「落ちない変え方がある行は残す」に当たった）。外すには top_days_info.test.js に2つの場合（data-step を 1 にして1回で1日だけ足されること、次回より後が1日だけ残るときにボタンが出ること）を足す（#756 の項目 12）。なお `<= count + 1` は残した `assertIn` も部分文字列で当たるので落とさない
+  - TOP-75 のログの回答の文面に、指示に無い括弧書きを足した（指示の文面のままだと「残った検査を外した」が事実と合わないため）
+- 未確認の項目: なし
+- エラー: なし
 
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 99ab5c19）: https://github.com/retroeater/mj-logs/tree/main/guide/99ab5c19
+ガイド文書（この版を写した時点の最新、mj 5aacb9a1）: https://github.com/retroeater/mj-logs/tree/main/guide/5aacb9a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/99ab5c19/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md

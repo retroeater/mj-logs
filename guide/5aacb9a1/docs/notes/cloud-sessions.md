@@ -101,25 +101,29 @@ GitHub MCP の道具は無い（2026-12-09 に別の2つのセッションで実
 `api.github.com`、`pypi.org`
 
 環境に追加した許可ドメイン（2026-09-25、MD-14・MD-15 で通ることを確認）:
+2026-12-13 に get_environment の実物（環境「Claude-iPhone」の許可するホスト 23個）に合わせた（CHAT-1213-PRP-179）。
 
-- `docs.google.com`（スプレッドシートの gviz・htmlview。2026-10-21 からの生成は Sheets API〈`sheets.googleapis.com`〉で読むので使わない。`check-sheets-reader.yml` のログインなしの比べと、非公開にする前の確かめだけ）
+- `*.google.com`（実物の形。個別のホストからこの形に変えた日は未確認で、2026-11-15 の get_environment〈CHAT-1115-WBK-02 のログ〉には既にこの形）: `docs.google.com`（スプレッドシートの gviz・htmlview。2026-10-21 からの生成は Sheets API〈`sheets.googleapis.com`〉で読むので使わない。`check-sheets-reader.yml` のログインなしの比べと、非公開にする前の確かめだけ）・`calendar.google.com`（2026-09-28。放送対局の予定表の公開カレンダーを読むため、#448）を含む
 - `*.googleusercontent.com`（CSV エクスポートのリダイレクト先。2026-10-21 までのフィルタ検知 #432 が使っていた）
-- `www.ma-jan.or.jp`、`x.com`、`pbs.twimg.com`、`www.youtube.com`、`img.youtube.com`、`ryoei.pro`、`thumbnail.image.rakuten.co.jp`
+- `www.ma-jan.or.jp`、`x.com`、`pbs.twimg.com`、`*.youtube.com`（実物の形。`www.youtube.com`・`img.youtube.com` を含む。この形に変えた日は未確認で、2026-11-15 の get_environment には既にこの形）、`ryoei.pro`、`thumbnail.image.rakuten.co.jp`
   （`ron2.jp` は 2026-09-28 に外した。龍龍への依存の廃止で、生成・検査が接続しなくなったため）
 - `*.cloudflare.com`（2026-09-28。公式ドキュメント `developers.cloudflare.com` と公式ブログ `blog.cloudflare.com` を読むため。CW-11 で両方 200 を確認）
 - `*.workers.dev`（2026-09-28。本番の Worker と作業ブランチのプレビューの確認用。CW-14 で両方 200 を確認。URL はログに書かない）
-- `calendar.google.com`（2026-09-28。放送対局の予定表の公開カレンダーを読むため、#448）
 - `saikouisen.com`・`npm2001.com`・`rmu.jp`・`mu-mahjong.jp`（2026-10-05。最高位戦・協会・RMU・麻将連合の公式サイトの選手一覧・プロフィールを読むため、#500。4つとも 200 で読めた）
 - `www.gstatic.com`（2026-10-13。Google Charts の `loader.js`。旧方式のページをヘッドレス Chrome で確かめるため、#548・#141。旧方式のページは #582 で消したので、今は使わない。足したときに既存の一覧が置き換わり、平野さんが直した。SNM-13 で一覧の全部が届くことを確認）。
   `ssl.gstatic.com`（CategoryFilter のボタンの画像）は許可していない。ヘッドレス Chrome で読み込みの失敗がコンソールに出るが、表示の確かめには影響しない
 
 - `ekidata.jp`・`nlftp.mlit.go.jp`（2026-10-29。「ログ」の駅の一覧のオープンデータを比べて取るため、#367・#639。2つとも 200 で読めた。
   駅データ.jp はダウンロードに会員登録が要るので使わず、国土数値情報〈`nlftp.mlit.go.jp`〉の鉄道・行政区域を `scripts/build_station_list.py` が取る。docs/notes/log-stations.md）
+- `times.abema.tv`・`kinmaweb.jp`・`mahjong-saikyosen.com`（2026-10-31。Claude API の調べもの B・D の資料に ABEMA TIMES・キンマweb・最強戦の公式サイトを使うため〈B は最強戦の過去の順位、#630〉。docs/decisions/automation.md の CHAT-1031-RSC-02 の節「クラウドの環境のネットワークに … を許可した」）
+- `mahjong-saikyosen.jimdoweb.com`（2026-11-04。最強戦の旧公式〈2013年ごろ〉の結果一覧のページの作りを確かめるため、#469。平野さんが足す決定〈docs/decisions/automation.md の CHAT-1104-RSC-05 の節〉。2026-11-13 の CHAT-1113-RSC-15 のログに「ネットワークは許可済み」）
+- `image.p-c2-x.abema-tv.com`（足した日・用途は未確認。2026-10-11 の CHAT-1011-ABM-07 のログではプロキシに拒否され〈403〉、2026-11-15 の get_environment にはあった。このホストは最強戦の卓・対局のページの ABEMA のサムネイルの画像サーバ〈docs/notes/site-findings.md〉）
 - `web.archive.org`（2026-11-15。連盟公式サイトの昔のページを Wayback Machine で調べるため、#408・#684。Claude Code の update_environment は環境のサービスに拒否され、平野さんが設定の画面で足した。
   足した直後はプロキシの CONNECT は通る〈200〉が、TLS の途中で10秒後に切られて読めなかった〈`recentRelayFailures` は `ws_closed_mid_exchange`〉。
   2026-11-16 00:08 UTC のやり直しも3回とも同じで、2〜10秒で切られた。原因〈出口側か Internet Archive 側か〉は分かっていない。
   同じ日に平野さんの PC から送った CDX API の要求は 200 で返った〈4.3秒〉。読み方は docs/notes/research-candidates.md「Wayback Machine の連盟公式サイト」。
   2026-11-16 に許可するホストから外した〈平野さん。同じ日に get_environment で、環境「Claude-iPhone」の許可するホストに無いことを確かめた〉）
+- `note.com`（2026-12-12。連盟公式 note の robots.txt・RSS・記事ページを読むため、#741。CHAT-1212-PRP-172 で Claude Code の update_environment で足し、平野さんが承認の画面で認めた。2026-12-13 に get_environment で、環境「Claude-iPhone」の許可するホストにあることを確かめた）
 - 平野さんの PC のローカルのセッション（Wayback を読むときなど）は、終わるときにバックグラウンドの実行を残さない（残るとアプリの更新で確認が出る）
 
 未追加: `openapi.rakuten.co.jp`（楽天の取得は Actions の週次の `all` で動く。`docs/notes/books-covers.md`）。再生成は `jpml_titles` で確かめた（MD-15。旧表は #441 で廃止し、今は `regenerate.py` の対象に無い）。鍵の要るスクリプトはクラウドでは動かない（次節）。
