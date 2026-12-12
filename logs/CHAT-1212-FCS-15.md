@@ -86,16 +86,59 @@ CHAT-1212-FCS-14 の判断待ちへの答え。昇降級予測は、本番では
 
   FCS-14 の `## 経過`「指摘2」の表の「直した後」と同じ。見出しは5つとも 13px。昇降級予測はどの表も `<meta name="robots" content="noindex">` あり。houou/ のトップのカードは 個人成績・ランキング・順位変動 の3枚。`/sitemap-pages.xml`・`/llms.txt`・`/houou/` に「forecast」は0件
 - `docs/decisions/houou.md` に FCS-15 の節を足した（FCS-14 の節は work/1212-fcs-pub にだけあり cloudflare には無い。FCS-15 の節に「FCS-14 の navbar の決定を置き換える」と書いた）
+- cloudflare の取り込み（docs・テストだけ、衝突なし）の後に、テスト OK（skipped=1）。check-assets を再度手動実行し、run 48985831454 success（50d4c325da）
+- マージ: `git fetch` の後に `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1212-fcs-fix:cloudflare`（`00c23a732b..50d4c325da`）
+- 本番（https://ryoei.pro、Playwright、UA に mj-internal）: 1回目の計測は旧の幅だった（同じ SHA の Workers Builds の check-run はプレビューのビルドで、本番の反映はまだだった）。約1分後に本番の `style.min.css` に `mj-fc-head` が入ったのを確かめて測り直した
+  - 5つの表の列の幅（360px・1280px）はプレビューの表と同じ。見出しは13px
+  - 昇降級予測はどの表も noindex あり
+  - houou/ のトップのカードは players/・ranking/total/・race/ の3枚。`/sitemap-pages.xml`・`/llms.txt`・`/houou/` に「forecast」は0件
+
+### 手順2（work/1212-fcs-pub）
+
+- `git checkout work/1212-fcs-pub`（origin と同じ）。origin/cloudflare を取り込んだ（1776c5f056）。衝突は `docs/decisions/houou.md` の末尾だけ（FCS-14 の節と FCS-15 の節の追記どうし）。両方残し、FCS-14 を先に置いた。cherry-pick した直しは衝突せずに入った。`git diff origin/cloudflare HEAD -- style.css style.min.css assets/houou_forecast.js` は空（直しは pub と同じ中身）
+- CHAT-1212-FCS-14 のログの状態に「/ 続き: CHAT-1212-FCS-15」を足した（9e160faa46）
+- 直し:
+  - dcce383d98: 予測のページの `meta(..., canonical=True)`（自分自身を指す canonical。og:url と同じ `https://ryoei.pro/houou/forecast/`）。鳳凰戦のトップの description・説明の段落を「…リーグ推移・順位変動・昇降級予測をまとめています。」にした（鳳凰戦だけ。ouka/ は「…リーグ推移・順位変動をまとめています。」、jwrc/・wrcr/ は予選の文のまま）。テストを2つ足した
+  - 361ca3fea7: `docs/new-page-checklist.md` 段2 の「canonical は既定で出さない（#113）。出すときは `saikyo/`・`title/` と同じ形で og:url と同じ値にする」を、`docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」の基準（#560）を参照する形に直した。段2 の表の「×（既定どおり出さない）」は過去のページの記録なので触っていない
+  - 53b69885c8: `regenerate-page.yml`（`target_page=houou_pages`、run 48986484315 success）。差分は `houou/forecast/index.html`（canonical の1行）と `houou/index.html`（description・og:description・説明の段落の3行）だけ
+- テスト: OK（skipped=1）。直す前のコードに新しいテストだけを載せると2つ落ちる（レビューで確かめた）
+- check-assets: run 48986655285 success（53b69885c8）。Workers Builds success
+- レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。任意の指摘2点
+  - `docs/notes/cloudflare.md`「付けているページ」の列挙に forecast/ が無い。forecast/ は `?term=`・`?league=`・`?group=`・`?round=`・`?name=` を受ける。`?name=` は行の印と「選手の推移」の欄を開くだけで、title・ページの主題は変わらない（`ranking/<部門>/` の `?name=` と同じ側）。付けてよい判断だが、列挙か #560 に残すと後で追える（直していない。判断が必要なことへ）
+  - チェックリストの行の括弧書きは cloudflare.md の基準の要約で、食い違いは無い。参照だけに縮める余地はある（直していない）
+  - 範囲外: 「#113 で canonical は既定で出さない」の古い記述が `docs/notes/static-generation.md`・`docs/notes/title-pages.md`・`docs/notes/video-wayhome.md` などに残っている
+  - レビューの確かめ: 直す前後で ouka/・jwrc/・wrcr/ の `render_top` の出力が一致、houou だけ変わる。生成物の差はスクリプトの変更から期待される行だけ
+- プレビュー（work/1212-fcs-pub の別名 URL、UA に mj-internal）: `/houou/forecast/` に `<link rel="canonical" href="https://ryoei.pro/houou/forecast/">` と同じ値の og:url、robots の noindex は無い。`/houou/` の説明文が「…順位変動・昇降級予測をまとめています。」（description・og:description・説明の段落の3か所）、`href="forecast/"` のカードあり
+- マージしていない（指示のとおり）
+
+### 手順3（#758）
+
+- コメント 7653480454: 直しだけをマージした（`00c23a732b..50d4c325da`）こと・本番で確かめたこと・公開の変更が work/1212-fcs-pub に残ること（ブランチ名と変更の一覧）・期日 2026-12-31。URL は書いていない
+
+## 報告
+
+- 状態: 完了
+- 確認用URL: プレビューあり（URL は書かない）。本番に入れた直しは本番で確かめた。work/1212-fcs-pub はプレビューで canonical と説明文を確かめた（この版の目印: houou/ のトップの説明文の末尾が「…順位変動・昇降級予測をまとめています。」）
+- マージ: work/1212-fcs-fix → cloudflare（`00c23a732b..50d4c325da`）。work/1212-fcs-pub はマージしていない
+- 本番で確かめたこと: 5つの表の列の幅（360px・1280px）がプレビューの「直した後」と一致、確率の列の見出しは13px、昇降級予測は noindex のまま、houou/ のトップのカードは3枚のまま、sitemap-pages.xml・llms.txt・houou/ のトップに forecast/ への言及なし
+- work/1212-fcs-pub に残した変更（公開の変更、未マージ）: noindex を外す・トップの4枚目のカード（823849d1d4）、llms.txt・sitemap-pages.xml（aa0812ee36）、docs/notes（a8f1d39f55・d37b0fce5a）、テスト（ba99ae3628）、生成（8b128bd65a・53b69885c8）、canonical とトップの説明文（dcce383d98）、チェックリストの canonical の記述（361ca3fea7）、FCS-14 のログと決定
+- issue: #758（open。コメント 7653255960〈着手中〉・7653480454〈結果〉）
+- 判断が必要なこと:
+  - `docs/notes/cloudflare.md`「付けているページ」の列挙に houou/forecast/ を足すか（レビューの任意の指摘。forecast/ の `?name=` は行の印と選手の推移の欄を開くだけで、`ranking/<部門>/` と同じ側と判断して付けた。足すなら公開のマージと一緒に）
+  - 「#113 で canonical は既定で出さない」の古い記述が `docs/notes/static-generation.md`・`docs/notes/title-pages.md`・`docs/notes/video-wayhome.md` などに残っている（この指示の範囲外。直していない）
+  - 正式公開（work/1212-fcs-pub のマージ）の期日 2026-12-31。マージの前に cloudflare の取り込みと再生成が要る
+- 未確認の項目: 本番の iPhone の実機での見え方（直しは CSS・JS だけで、FCS-14 のプレビューでは平野さんの申告で OK。ここからは検証できない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 00c23a73）: https://github.com/retroeater/mj-logs/tree/main/guide/00c23a73
+ガイド文書（この版を写した時点の最新、mj 50d4c325）: https://github.com/retroeater/mj-logs/tree/main/guide/50d4c325
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
