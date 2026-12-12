@@ -80,7 +80,7 @@ CHAT-1212-TSF-04（判断待ち）の「判断が必要なこと」に答えを�
 - 「姓または名の頭」の実物合わせ: ローマ字は「姓 名」の空白がある（search.json で読みのある298人中293人。残り5人は「Porori」のような1語）。`mjSearch.keys` が「姓名」と「名姓」を空白なしで持つので、その頭からの一致が姓の頭・名の頭になる（「shiratorisho」「shoshiratori」のような姓名続きも当たる）。読みは名簿の「名前（かな）」の1つのセルで姓名の区切りが無い（`meibo.py`）ので、読み全体の頭（＝姓の頭）だけ。名の読みの頭（例「ゆうき」→ 小高佑貴〈おだかゆうき〉）では当たらなくなった（名のローマ字「yuki」では当たる）
 - title.js: `readingKeys(name, kana, romaji)` に名前を足して `mjSearch.keys(name, kana, romaji)`（名前はひらがなに寄せて入る）。`searchHits` の選手の照合を `rules.hit`（途中）から `startsWith`（頭）に替えた。今までの名前（title.js の normalize、ひらがなに寄せない）・期の部分一致はそのまま
 - scripts/generate_ask_data.py: title/search.json の行の形のコメントを「[名前, 写真, [[期, 順位], ...], 所属・期, 読み, ローマ字]」に直した（コメントだけ）
-- テスト（test_title_js.py）: 実データで「ishikawa」が 石川正明・石川遼 だけ（西川淳 は出ない）、「W」「リ」「ishikawa」で読み・ローマ字・ひらがなの名前の途中にだけ含み名前・期に当たらない人（`middle_only`。ishikawa 1人・W 27人・リ 39人）が1人も出ない、「W」で 渡辺史哉（姓の頭）・「リ」で 李佳（読みの頭）、「ろっきー」で ロッキー堀江（読みの無いカタカナの名前）、「masaaki」で 石川正明（名の頭）。期待値を組む Python 側も頭からに直し、語に「masaaki」「ぽろり」「w」「り」「し」を足した。fixture で「ざき」「shizaki」「e」が当たらない、「ぽろ」で ポロリ（読みなし）、「ろり」は当たらず「ロリ」は名前の部分一致で当たる
+- テスト（test_title_js.py）: 実データで「ishikawa」に 西川淳 が出ず 石川正明 が出る（レビューの後に、石川正明・石川遼 だけとの一致から名簿の増減で落ちない形に替えた）、「W」「リ」「ishikawa」で読み・ローマ字・ひらがなの名前の途中にだけ含み名前・期に当たらない人（`middle_only`。ishikawa 1人・W 27人・リ 39人）が1人も出ない、「W」で 渡辺史哉（姓の頭）・「リ」で 李佳（読みの頭）、「ろっきー」で ロッキー堀江（読みの無いカタカナの名前）、「masaaki」で 石川正明（名の頭）。期待値を組む Python 側も頭からに直し、語に「masaaki」「ぽろり」「w」「り」「し」を足した。fixture で「ざき」「shizaki」「e」が当たらない、「ぽろ」で ポロリ（読みなし）、「ろり」は当たらず「ロリ」は名前の部分一致で当たる
   - 対象を外すと落ちる: 頭からの一致を途中の一致に戻す（`k.includes`）→ `test_reading_fixture`・`test_readings_and_romaji` が FAIL。名前を引く語から外す（`keys('', …)`）→ `test_reading_fixture` が FAIL。戻して OK
   - 全件: `python3 -m unittest discover -s scripts/tests` → OK (skipped=1)
 - 漢字の名前・期・大会名・年で TSF-04 の版と比べる（node で TSF-04 の title.js〈b17c14ddf9〉と今の title.js の `searchHits` を、実データの大会名21・期の表記・年・選手名・選手名の漢字1字と2字続きの2,899語 × 絞り込み3通り〈なし・2025年・鳳凰戦〉= 8,697通りで比べた）: 違いは1語「なり」（ひらがなの選手名 なり）だけ。TSF-04 は読みの途中の「なり」で 宮成さく・曽篠春成 も出していた分が消えた（読みの照合を頭からにした分で、漢字の名前・期・大会名・年ではない）→ 止まらない
@@ -113,28 +113,51 @@ CHAT-1212-TSF-04（判断待ち）の「判断が必要なこと」に答えを�
 ### 読みの無い選手（#628 へ）
 - title/search.json の選手583人のうち、読み・ローマ字の無い選手は285人（名簿〈連盟員名簿の「公開」〉にいない、または「プロ」にいない選手。2026-12-12 の生成）。この選手は名前（漢字の部分一致・ひらがなに寄せた名前の頭）と期・大会名・年でだけ当たる。読みは #628 の名前かなの調べものに足してもらう（2026-12-12 の決定）
 
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+1回目（8dd7de350b）: 要修正なし。レビュー側の証跡: test_title_js 37件・全件 3237件 OK、前の版（b17c14ddf9）と今の版を期の表記366・大会名21・年54と、名前・期の表記・大会名のかな・英字を含まない部分文字列5,599語で比べて差0件（差が出たのはかなか英字を含む語だけ）、「masaaki」「masaakiishikawa」「ishikawamasa」で 石川正明、「jun」で 西川淳、変異7通りでテストが落ちる。
+
+| 指摘 | 扱い |
+|---|---|
+| 途中一致が残っていない・ローマ字の名の頭・漢字等の結果が変わらない・search_match.js の無いページ・空の読み・正規化の組 | 意図どおり（問題なしの確認） |
+| 読みに区切りが無く名の読みの頭（「しょう」で 白鳥翔）は当たらない（「sho」では当たる）。カタカナ名はカタカナなら途中でも、ひらがなは頭からだけ | 意図どおり（決定と前提どおり。「判断が必要なこと」に書いた） |
+| test_title_js.py の「ishikawa が 石川正明・石川遼 だけ」が名簿の増減で落ちる | 直した（7789aa9236。西川淳 が出ず 石川正明 が出る、に替えた） |
+| ロッキー堀江 の例は #628 で読みが付くと「読みの無い名前」を確かめなくなる | 直した（7789aa9236。「2026-12-12 時点で読みが無い」とコメント。同じ場合は fixture のポロリでも見ている） |
+| title-pages.md の「頭からだけ当てる（readingKeys）」・「名前（かな）の1つのセル」が実物と違う | 直した（7789aa9236。当てるのは searchHits、名簿は登録名のセルに漢字と読みを改行で区切る） |
+| title.js・generate_title_pages.py のコメント「照合は pro/ と同じ」が古い | 直した（7789aa9236。正規化と引く語が同じ、当て方は頭からで違う） |
+| 変えた行のコールバックの入れ子・コメントが長い | 見送り（任意の提案。動きと読みやすさに大きな差が無い） |
+
+2回目（7789aa9236 だけ）: 要修正なし。提案2件「読みが空白なしの出典が meibo.py ではなくデータ」「テストのコメントの例（沢崎誠・白鳥翔）は期の WRCリーグ で当たるので実物と合わない」と、ログの記述の直し → 直した（44ecdd5ea9。コメントと docs だけ。2回目の後の直しで、レビューは受けていない）。最後に `python3 -m unittest discover -s scripts/tests` → OK (skipped=1)。プレビューの別名 URL の title.js が作業ツリーと同じことを cmp で確かめた（7789aa9236 の Workers Builds。44ecdd5ea9 はテストと docs だけでビルドは走らない）
+- #628 にコメント（https://github.com/retroeater/mj/issues/628#issuecomment-7653046042）、#734 に判断待ちのコメント（https://github.com/retroeater/mj/issues/734#issuecomment-7653176772）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1212-tsf
 - ログ: https://github.com/retroeater/mj/blob/work/1212-tsf/docs/logs/CHAT-1212-TSF-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-tsf
-- 確認用URL: なし
-- マージ: 未
-- issue: #734
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページは /title/・/pro/。この版の印: /title/ で「ishikawa」と打つと 石川正明・石川遼 の2人だけ（西川淳 が出ない）
+- マージ: 未（指示どおりプレビューで止まる）
+- issue: #734、#628（読みの無い選手の人数のコメント）
+- 判断が必要なこと:
+  - マージするか（プレビューを iPhone で見てから）
+  - iPhone で見てほしい操作（プレビューの /title/）: ①「いしかわ」「ishikawa」「しらとり」と打って当たる（変換中の「いしか」でも当たる。「ishikawa」で 西川淳 が出ない）②「2」や「s」と打ち、一覧の下の「もっと見る」を押して続きが出て、押し切るとボタンが消える ③ 絞り込みで鳳凰戦にして「いし」（1人）、年 2025 で「し」（4人）、鳳凰戦・2010年で「しらとり」（0件の案内と「絞り込みを解除」）④「もっと見る」の後に足した行を押して期の一覧が開く ⑤「W」「リ」「し」で、名前・読み・ローマ字の途中にだけ含む人が出ない（「し」は12人、上限に届かずボタンなし）⑥「ろっきー」で ロッキー堀江（読みの無いカタカナの名前）、「masaaki」で 石川正明（名の頭）
+  - 読みには姓名の区切りが無い（名簿の登録名のセルの読みが1続き）ので、読みは姓の頭からだけ当たる。名の読み（例「ゆうき」→ 小高佑貴 などは TSF-04 の版の6人 → 0人、「しょう」→ 白鳥翔）では当たらない。名のローマ字（「yuki」「sho」）では当たる。名の読みの頭でも当てるには、読みの姓名の区切りが要る（ローマ字から割り出すのは長音の書き方が違い確かでない）
+  - pro/ との差（pro/ は直していない）: pro/ は名前（ひらがなに寄せる）・読み・ローマ字を途中でも当てる、語の空白を詰めて1語で見る、在籍者1,098人が対象。人数の表は `## 経過` の手順3
+  - カタカナの名前は、カタカナで打てば今までどおり途中でも当たり（「ロリ」で ポロリ）、ひらがなで打つと頭からだけ（「ろり」では出ない）
+  - 漢字の名前・期・大会名・年での結果は TSF-04 の版と同じ（8,697通りで差0件）。ひらがなの選手名「なり」を打つと、TSF-04 の版で読みの途中の一致で出ていた2人が消える（読みを頭からにした分）
+  - レビューの2回目の後に、テストのコメントと docs だけを直した（44ecdd5ea9。動きは変えていない。レビューは受けていない）
+- 未確認の項目: iPhone の実機での見え方・指の操作（Playwright の iPhone 13 の型では確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dd31f346）: https://github.com/retroeater/mj-logs/tree/main/guide/dd31f346
+ガイド文書（この版を写した時点の最新、mj c32c5fa3）: https://github.com/retroeater/mj-logs/tree/main/guide/c32c5fa3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md

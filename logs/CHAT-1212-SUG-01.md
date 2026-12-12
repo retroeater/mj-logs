@@ -309,6 +309,10 @@ async function run(browser, path, sel, word) {
 
 - 変えたファイルはこのログと docs/decisions/site-review.md だけ（止まる条件の「ログと docs/decisions のほか」は出ていない）。コードは変えていない
 - `## 指示` 欄は push 前に着手時のコミットの版と比べて変わっていないことを確かめた
+- cloudflare の取り込み: push 直前の fetch で origin/cloudflare が進んでいた（CHAT-1212-SRV-42 のログと決定）。`git merge origin/cloudflare` で docs/decisions/site-review.md が衝突（両方の末尾への追記）。両方を残し、日付の同じ節を SRV-42 → SUG-01 の順にした。SRV-42 の中身が #752 と重なるので `## 報告` の判断12 に足した
+- cloudflare へ入れた: 再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、差が docs/logs と docs/decisions だけなのを確かめて `git push origin work/1212-sug:cloudflare`（`2af1876ef6..333c85088a`）。この行は追いの push で入れる
+- #752 に判断待ちのコメント: https://github.com/retroeater/mj/issues/752#issuecomment-7653166677
+
 
 ## 報告
 
@@ -317,7 +321,7 @@ async function run(browser, path, sel, word) {
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1212-SUG-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-sug
 - 確認用URL: なし
-- マージ: ログと決定のみ（調べだけの指示。ログと docs/decisions/site-review.md を cloudflare へ入れる）
+- マージ: ログと決定のみ（333c85088a。調べだけの指示。ログと docs/decisions/site-review.md を cloudflare へ入れた。最終ログは追いの push）
 - issue: #752（着手中と判断待ちのコメント。本文・状態・ラベルは変えていない）。関係: #415・#614・#708（open。止まる条件には当たらないと判断。`## 経過`「同じ論点の issue」）
 - 判断が必要なこと:
   - 0. 棚卸しの要点（詳細は `## 経過` の表A・表B・(b) の今・重さの表）
@@ -374,6 +378,10 @@ async function run(browser, path, sel, word) {
     - 案B: 全部を移し終えた段4で入れる
     - 案C: 入れない（docs/notes/self-review.md の観点に書くだけ）
   - 11. 続きの指示の本数: この指示は #752 の最初の指示（SRV-33 で起票された issue の1本目）。数えると前の指示は無く、知らせは要らない
+  - 12. CHAT-1212-SRV-42（「戻る」で autocomplete="off" の欄が空になる件の調べ。この指示の最後の cloudflare の取り込みで見つけた）との重なり
+    - SRV-42 は直すページに、候補の部品を使う欄（league.js の houou 系の個人成績・pro/ トップ・saikyo/players・ナビの「AI に質問」）を含め、直し方を「pageshow〈persisted〉で setTimeout 0 に回し、表示の元の値を欄へ戻す」としている（SRV-42 の判断1・2）。saikyo/players の pageshow が WebKit の欄の空けより先に `pinned()` を見る件（SRV-42 の判断3）も、部品の pageshow と同じ所
+    - 案A（推奨）: SRV-42 の判断2 の案C を採る。候補の部品を使う欄は、部品の pageshow（persisted で setTimeout 0 に回し、ページが差す「欄に戻す値」を入れてから空欄の行を読み直す）で SUG-02・SUG-03 の中で直し、絞り込みの欄（title/・log/・動画の一覧・calendar/）は SRV が直す。理由: league.js・saikyo.js・top_ask.js の pageshow を SRV と SUG が同じ時期に別々に書くと、移す段で書き直しになる
+    - 案B: SRV が先に全部を直し、SUG は移すときにその形を部品へ写す（SRV-42 の判断2 の案A。部品の段が SRV の直しのマージを待つ）
 - 未確認の項目:
   - 見立て (a) は確かめていない（ヘッドレスでは実際の IME と指の操作が起こせない。SRV-34 の決定で確かめの観点にとどめた）。各段のプレビューで平野さんが iPhone で判断9 の①②を見れば確かめられる
   - 重さは各1回の計測で、ばらつきは測っていない。WebKit・実機は測っていない。初めの1字が重い内訳（索引の読み込みか描き直しか）、ナビの AI 検索（pro/ で開く）の「なつめ」が 125〜291ms の内訳は測っていない。段1の指示で、移す前に同じスクリプトを3回回して幅を取れば確かめられる
@@ -384,12 +392,12 @@ async function run(browser, path, sel, word) {
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2af1876e）: https://github.com/retroeater/mj-logs/tree/main/guide/2af1876e
+ガイド文書（この版を写した時点の最新、mj c32c5fa3）: https://github.com/retroeater/mj-logs/tree/main/guide/c32c5fa3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md

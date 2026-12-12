@@ -11,7 +11,8 @@
 ## 仕組み
 
 - 判定と書き込みは `scripts/sync_books_calendar.py`、実行は `.github/workflows/sync-books-calendar.yml`。
-  毎朝 `run-daily.yml` のジョブ `books` から書き込みまで行う（手動実行の既定は dry-run。`docs/notes/github-actions.md`「run-daily.yml」）
+  毎朝 `run-daily.yml` のジョブ `books` から書き込みまで行う（手動実行の既定は dry-run。`docs/notes/github-actions.md`「run-daily.yml」）。
+  同期が書く予定の一覧が前回の同期と同じ朝は、比べた後にカレンダーを読まずに終える（ハッシュだけを Actions のキャッシュに置く。手動の dry-run も前回の dry-run と同じ予定なら飛ぶ。カレンダーを手で直した・消したとき・同期のスクリプトを直したときは手動実行で `force` を付ける。2026-12 から、CHAT-1212-WKP-61。`docs/notes/github-actions.md`「ワークフローの一覧」）
 - **「表示」が N の行は載せない**（`lib/other_book.py` の `book_shown()`。pro/ の書籍の面・楽天の取得と同じ）
 - **載せるのは発売日が日まで入っている本だけ**（`YYYY-MM-DD`）。`YYYY-MM-XX`・`YYYY-XX-XX`・空は黙って載せない。
   それ以外の形・日付として存在しない値（`2026-02-30` など）・書名の空は警告に出して載せない
