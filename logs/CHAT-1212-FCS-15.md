@@ -1,0 +1,70 @@
+# CHAT-1212-FCS-15
+
+- 着手日時: 2026-12-12
+- 対象issue: #758（#376）
+- ブランチ: work/1212-fcs-fix（手順2 は work/1212-fcs-pub）
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：昇降級予測の指摘2点の直しだけを別のブランチでマージし、公開の変更は work/1212-fcs-pub に残して直しを足す（#758） Chat-Ref: CHAT-1212-FCS-15 マージ: 承認済み（チャットで）。対象は work/1212-fcs-fix（指摘2点の直しと docs）だけ。work/1212-fcs-pub はマージしない 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1212-fcs-fix の作成と push、未マージの work/1212-fcs-pub への push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。ログと直しは work/1212-fcs-fix を新しく作って使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）。手順2 では未マージの work/1212-fcs-pub を続けて使う（正式公開の変更を残すため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」） 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+CHAT-1212-FCS-14 の判断待ちへの答え。昇降級予測は、本番では「直接 URL を開けば見られるが、メニュー等からは見つからない」今の状態（noindex・どこからもリンクなし、CHAT-1211-FCS-12）のまま保つ。FCS-14 で作った変更のうち、指摘2点の直し（列の幅・古いコメント）だけを cloudflare に入れ、公開に関わる変更は work/1212-fcs-pub に残して、正式公開の時に向けた直しを足しておく。
+決定（2026-12-12、平野さん）
+
+* 今回は公開しない。昇降級予測は、本番で直接 URL を開けば見られるが、メニュー・トップ・サイトマップ等からは見つからない状態にとどめる
+* FCS-14 の変更のうち、指摘2点の直し（コミット b7907acc69・a83ec5660f・eb946a0471）だけをマージする。公開に関わる変更（noindex を外す・トップの4枚目のカード・サイトマップ・`llms.txt`・canonical・説明文）は work/1212-fcs-pub に残し、正式公開（期限 2026-12-31）のときにマージする
+* navbar は変えない（navbar の「鳳凰戦」は子項目の無い1つのリンクのため。入口は houou/ のトップの4枚目のカード。2026-12-12 の FCS-14 の決定「navbar の『鳳凰戦』のメニューの『順位変動』のすぐ下」を置き換える）
+* 昇降級予測のページに canonical として自分自身（`/houou/forecast/`）を付ける。`docs/notes/cloudflare.md` の基準（表示の切り替えだけのクエリなら自分自身）に合わせ、`docs/new-page-checklist.md` 段2 の「canonical は既定で出さない」の記述をそれに合わせて直す
+* houou/ のトップの4枚目のカードは名前「昇降級予測」・説明「リーグごとの昇級・降級の確率」・順位変動のすぐ下のまま（FCS-14 の仮置き73 を確定）。トップの説明文と description に「昇降級予測」を足す
+* 平野さんが iPhone の実機で FCS-14 のプレビューを確かめた（トップの4枚目のカードから予測が開く・A1 の決定戦と E3 の降級の列の幅・順位変動が変わらない。2026-12-12、OK）
+
+前提（チャット側。平野さんの決定ではない）
+
+* チャット側の判断: 直しだけを cloudflare に入れるため、origin/cloudflare から新しい work/1212-fcs-fix を作り、上の3つのコミットを cherry-pick する（work/1212-fcs-pub は公開の変更を含むのでマージしない）。後で work/1212-fcs-pub をマージするときは同じ変更が両方にあるが、取り込みで解ける見込み（要確認）
+* 3つのコミットのほかに直しに要る変更（生成物の作り直し・アセットの版の参照・テストなど）があれば、直しの範囲に限って足してよい（足したものを報告に書く）
+* 正式公開の時期は 12-31 までのどこかで平野さんが決める（カレンダー「ryoei.pro」の 12-31 に期限の予定あり）。この指示では正式公開の指示を出さない
+
+手順
+
+1. #758 に着手中のコメントを書く（本文・状態・ラベルは変えない）。CHAT-1212-FCS-14 のログの `## 報告` の状態の末尾に `/ 続き: CHAT-1212-FCS-15` を足す。origin/cloudflare から work/1212-fcs-fix を作り、b7907acc69・a83ec5660f・eb946a0471 を cherry-pick する。プレビューで、昇降級予測の列の幅が FCS-14 の `## 経過`「指摘2」の表の「直した後」と同じこと、昇降級予測に noindex があり、houou/ のトップのカードが3枚のままで、サイトマップ・`llms.txt` に昇降級予測が無いことを確かめる。docs/decisions/houou.md にこの指示の決定の節を足し、止まる条件に当たらなければ cloudflare にマージする。マージの後、本番で同じことを確かめる
+2. work/1212-fcs-pub に、canonical（自分自身）・houou/ のトップの説明文と description への「昇降級予測」の追加・`docs/new-page-checklist.md` の canonical の記述の直しを足し、直しのレビューを1回入れる。マージはしない。プレビューで canonical と説明文を確かめる
+3. #758 に、直しだけをマージしたこと・公開に関わる変更は work/1212-fcs-pub に残っていること（ブランチ名と、残っている変更の一覧）・正式公開の期限（12-31）をコメントする
+
+止まる条件
+
+* #758 が Open でない、または他のセッションの着手中のコメントがある
+* cherry-pick で衝突した（解かずに止まる。手順2・3 だけを進め、止まった理由を報告に書く）
+* work/1212-fcs-fix の cloudflare との差分に、3つのコミット（と前提に書いた直しに要る変更）と docs/（docs/decisions/・docs/logs/ を含む）のほかの変更がある
+* マージの前のプレビューか、マージの後の本番で、昇降級予測の noindex が無い・houou/ のトップのカードが4枚ある・サイトマップか `llms.txt` に昇降級予測がある（本番なら直ちに報告し、cloudflare を戻す変更はせずに止まる）
+* テストが通らない、または公開対象の検査（check）が失敗した（報告の check の結果を必ず書く）
+* 手順2 の直しのレビューが要修正（直さずに止まり、要修正の中身を報告に書く。手順1 のマージには影響させない）
+* 未マージの work/ ブランチが、変えるファイルの同じ行・関数・節を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+* 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+* docs/decisions/houou.md の追記先と矛盾していて、どちらが正か平野さんかチャット側の判断が要る（同じ趣旨の記述があるだけなら置き換え・拡張してよい）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（マージの SHA、本番で確かめた内容、work/1212-fcs-pub に残っている変更の一覧を書く）
+* マージは冒頭の「マージ:」の行のとおり（work/1212-fcs-fix だけ）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1212-FCS-15.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj c32c5fa3）: https://github.com/retroeater/mj-logs/tree/main/guide/c32c5fa3
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
