@@ -103,6 +103,96 @@ CHAT-1212-SUG-02（共通の部品 assets/suggest.js と、league.js・saikyo/pl
 
   前提の3本: work/1212-srv（322d43b83d）と work/1213-prp（3e77613089）は origin/cloudflare にマージ済み（未マージの一覧に無い）。work/1213-top は上の表のとおり
 
+- 直した（086897f7cd・51840931c9。docs は ef70978e28）:
+  - キャッシュの手当: league.js の createSearch と saikyo.js の個人成績は、`globalThis.mjSuggest` が無く node の `module` も無い（suggest.js を読まない古い HTML）ときは候補を出さず、欄に名前を入れるだけの代わりの物を返す（例外を出さない。`簡略化:` の注釈）
+  - レビューの提案3件: 押した指の `pointerId` を覚え、ほかの指の pointerup・pointercancel では押している印を解かない（suggest.js）。検査に pointerup を通し、450ms 後も開き直さないことを見る。検査の名前を pointercancel に合わせた
+  - pro/ の候補を絞り込みに合わせる: pro.js の initTop が root（`[data-pro="top"]`。league.js の `[data-houou="pro"]` と同じ要素）に `mjSuggestAllow(slug)` を置く（表の絞り込みの判定 `filterMatches`。検索欄の語は含めない。絞り込みが空ならすぐ真、★ の localStorage は ★ の切り口のときだけ読む）。league.js は pro の分岐で `allow` を渡し、候補を作るとき（10件で切る前）に絞る。pro.js の表の絞り込みの動き（apply・refilter）は変えていない。houou 系 players/・saikyo/players・forecast は `allow` を渡さない（絞り込みが無い）
+  - テスト: scripts/tests/js/suggest_pages.test.js（pro/ の判定あり・なし・0件、古い HTML の league.js・saikyo.js）と suggest.test.js の3件。直す前のコード（1c33074926 の版）で、新しい検査（suggest_pages の4件・suggest.test の pointerId の1件・pointerup を通すように変えた1件）のうち4件が落ちる（判定が無いときにすべて出す件と、pointerup を通した件は直す前も通る。後者はレビューの提案の確かめを足したもの）。直した後は node 161件・python 全件（skip 1）通過
+- 自己レビュー（1回目、差分 7363fe1b22..ef70978e28）: 要修正なし。レビュアーは node 158件・python 3243件の通過と、直す前の worktree で新しい4件が落ちることを確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 古い HTML への手当のコメントを `簡略化:` の形に | 直した（51840931c9） |
+| 提案: `mjSuggestAllow` が候補1人ごとに ★ の localStorage を読む（推測） | 直した（51840931c9。絞り込みが空ならすぐ真、★ は ★ の切り口のときだけ読む） |
+| 提案: pro.js の実物の判定（行の無い slug・★・apply の後の filter）は node の検査が無い | 見送り（initTop を仮の DOM で動かすのは重い。ヘッドレス Chromium の切り口ごとの確かめを下に残した。#752 のコメントに書く） |
+| 提案（推測）: 押した指の pointerup が届かなければ印が残る／2本目の指で一覧を押すと pressId が替わる | 見送り（document の capture で受けるので普通は届く。実害は小さい。#752 のコメントに書く） |
+
+- 自己レビュー（2回目、差分 51840931c9 だけ）: 要修正なし（空の切り口が filter に残る経路は無く、★ 以外では favs を見ないので結果は同じ）
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: league.js・saikyo.js の `簡略化:` のコメントを2行に分ける | 見送り（2回目の後にコードを直すとレビュー外になるため。#752 のコメントに書く） |
+
+### pro/ の絞り込みと候補（手元のサーバ・このブランチ、Chromium 390×844・hasTouch）
+
+切り口ごとに値の押しボタン（`.mj-pro-value`）を押してから欄に打つ。値は先頭の値（first）と、「佐藤」の行が持つ値（match）。数は「候補 / 表に残った行 / 表の外の候補」。合格は「表の外 0 かつ 候補 = min(10, 表の行)」。★ は localStorage に2人入れて押した。
+
+| 絞り込み | 佐 | なつめ | さとう |
+|---|---|---|---|
+| kana=あ | 0/0/0（0件の行） | 0/0/0（0件の行） | 0/0/0（0件の行） |
+| kana=さ | 10/17/0 | 0/0/0（0件の行） | 10/10/0 |
+| place=東京 | 3/3/0 | 2/2/0 | 2/2/0 |
+| place=中部 | 2/2/0 | 0/0/0（0件の行） | 1/1/0 |
+| joined=43 | 0/0/0（0件の行） | 0/0/0（0件の行） | 0/0/0（0件の行） |
+| joined=25 | 1/1/0 | 0/0/0（0件の行） | 1/1/0 |
+| league=鳳凰位 | 0/0/0（0件の行） | 0/0/0（0件の行） | 0/0/0（0件の行） |
+| ouka=桜花 | 0/0/0（0件の行） | 0/0/0（0件の行） | 0/0/0（0件の行） |
+| rank=九段 | 0/0/0（0件の行） | 0/0/0（0件の行） | 0/0/0（0件の行） |
+| rank=四段 | 2/2/0 | 0/0/0（0件の行） | 2/2/0 |
+| gender=男 | 10/16/0 | 0/0/0（0件の行） | 9/9/0 |
+| gender=女 | 1/1/0 | 2/2/0 | 1/1/0 |
+| hometown=東京 | 0/0/0（0件の行） | 1/1/0 | 0/0/0（0件の行） |
+| hometown=青森 | 2/2/0 | 0/0/0（0件の行） | 1/1/0 |
+| month=1 | 1/1/0 | 0/0/0（0件の行） | 0/0/0（0件の行） |
+| sns=x | 10/12/0 | 2/2/0 | 7/7/0 |
+| fav（★） | 1/1/0 | 0/0/0（0件の行） | 0/0/0（0件の行） |
+
+- league・ouka・month・sns の match は「佐藤」の行の値が見つからず first と同じ値になった（表は省いた）。すべて合格
+- 直す前（本番）の同じ確かめ: place=東京で「佐」10/3/9・「さとう」10/2/8、place=中部で「佐」10/2/8・「なつめ」2/0/2・「さとう」10/1/9（候補が表の外の選手を出す）
+
+### SUG-02 の操作の回し直し（プレビュー 086897f7cd 以降の版、pro/・houou/players/・saikyo/players/）
+
+ひらがな（なつめ・さとう・さ）・変換中の Enter と Esc・候補を指で押す・確定後に押す・消すボタン・最近見た選手の ✕・Esc の2段・Tab・↑ と aria・1件の Enter・戻る（bfcache・pageshow のまね・SRV-42 のまね・途中の語のまま離れた）・pro/ の絞り込みと候補（1098→17 行・候補10）: すべて SUG-02 の表と同じ結果（pageerror なし）
+
+### 重さ（同じ水準の判定）
+
+手元の http.server（移す前は origin/cloudflare の worktree〈suggest.js なし〉、移した後はこのブランチ 51840931c9）を交互に8回。Chromium 390×844・タッチ・CPU 6倍・欄に触れて 1.5秒後に1字・400ms の窓の 50ms 超の長いフレーム。写真は読む（外のホストは止める）。
+
+| ページ・字 | 前: フレームの最大（8回、中央値） | 後: フレームの最大（8回、中央値） | 前: 部品とページの JS（suggest.js・league.js・saikyo.js）の中央値 | 後: 同 | 判定 |
+|---|---|---|---|---|---|
+| pro/ 佐 | 234,206,204,168,213,193,201,182（202） | 171,215,181,191,186,213,211,179（188） | 15ms | 16ms | +1ms・-7%。同じ水準 |
+| pro/ な | 211,258,239,205,255,255,247,243（245） | 220,257,263,250,222,243,227,227（235） | 17ms | 18ms | +1ms・-4%。同じ水準 |
+| houou/players/ な | すべて 0（0） | すべて 0（0） | 0 | 0 | 同じ |
+| saikyo/players/ な | すべて 0（0） | すべて 0（0） | 0 | 0 | 同じ |
+
+写真を止めた8回: pro/ 佐 前 188・後 188ms、な 前 236・後 233ms（中央値）、スクリプト 16→18ms・15→18ms。houou/saikyo は前の1回に 57ms のほかすべて 0
+
+### pro/ の重さの内訳
+
+1. 長いフレームの中身（上の8回、写真を読む、移した後、中央値）:
+
+| 字 | フレームの最大 | 候補（suggest.js・league.js） | 表の絞り込み（pro.js） | スクリプトの外 | うち描画（renderStart から） | うち style・layout | 窓の中の写真の読み込み | 索引（search.json）の読み込み |
+|---|---|---|---|---|---|---|---|---|
+| 佐 | 188ms | 16ms | 26ms | 148ms | 4ms | 1ms | 12枚 | 15.5ms（欄に触れたとき、打つ前に済む） |
+| な | 235ms | 18ms | 27ms | 191ms | 19ms | 1ms | 54枚 | 17.5ms（同上） |
+
+   写真を止めても最大は同じ（佐 188・な 233ms）ので、写真の読み込みは長いフレームの主因ではない
+2. 片方ずつ止めた比較（6回、写真は止める、このブランチ）:
+
+| 字 | そのまま | 表の絞り込みなし（pro.js を読まない。表 1098行のまま） | 候補なし（suggest.js を読まない） | 両方なし |
+|---|---|---|---|---|
+| 佐 | 173〜208（中央 187） | 123〜151（135） | 160〜199（184） | すべて 0 |
+| な | 232〜259（241） | 136〜145（140） | 184〜228（217） | すべて 0 |
+
+- 読み: スクリプトはどちらも 20〜30ms ほどで、長いフレームの大半（150〜190ms）はスクリプトの外。表の絞り込みだけでも 184〜217ms、候補だけでも 135〜140ms、両方で 187〜241ms と足し算にならないので、1098行の表を持つページ全体の再計算・レイアウト（DOM を変えたフレームで1回）が主と見る。LoAF の style・layout の欄は 1ms ほどで内訳に出ず、どの段か（行の hidden の切り替えの再計算か、レイアウトか）はこの測り方では分けられない（推測）
+- 表の側（pro.js）の直しの見込み: 打つたびに 1098 行の hidden を書き換え、表がページの大部分を占めるので、候補の一覧を出すだけでも 135ms かかる。行の数を減らす・変わらない行に触れない・表の描画を閉じ込める（content-visibility など）が手になりうる（推測。pro.js の表は PRP の受け持ちなので直していない。#752 のコメントで知らせる）
+
+### 全ページの再生成
+
+- regenerate-page.yml を work/1212-sug で all で手動実行（run 49038708660、success。実行の先頭 51840931c9）。コミット dc71ca758f は3ファイル: data/note_thumbs.json（requested・found 41→52）・index.html（記事の行のサムネイル 11行）・pro/kochan.40/index.html（同1行）
+- 3つとも note の記事のサムネイルで、「記事」シートの行が前回の全ページの再生成（cloudflare の d83e61aa22、2026-12-11）の後に増えた分（シート由来）。suggest.js の script の行は SUG-02 の再生成で入っているので、新しい差は無い。見込みの内
+- 取り込み: その後 origin/cloudflare が進んだ（TOP-77・78、FCS-16 のログと tests）ので `git merge origin/cloudflare`（33436c00b4、衝突なし。入ったのは docs と scripts/tests/js/top_days_info.test.js・scripts/tests/test_top_page.py）。取り込んだ後も node 161件・python 全件（skip 1）通過
+
 ## 報告
 
 - 状態: 対応中
@@ -119,12 +209,12 @@ CHAT-1212-SUG-02（共通の部品 assets/suggest.js と、league.js・saikyo/pl
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5a09204d）: https://github.com/retroeater/mj-logs/tree/main/guide/5a09204d
+ガイド文書（この版を写した時点の最新、mj ff1326a4）: https://github.com/retroeater/mj-logs/tree/main/guide/ff1326a4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/335a729d.md

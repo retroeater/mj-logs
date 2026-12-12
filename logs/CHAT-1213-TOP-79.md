@@ -54,15 +54,46 @@ Chat-Ref: CHAT-1213-TOP-79
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。0章あり
+- 「マージ: 承認済み（条件つき）」の範囲: 差分は scripts/tests/ の下とログ・決定（2026-12-08 の例外）
+- 続きの指示の本数は5本目（TOP-75 → 76 → 77 → 78 → 79）。指示の決定に平野さんの「進める」と、前提にチャット側の回答があるので、ここに書くだけにした
+- 作業ブランチ: origin/work/1213-top・ローカル・origin/cloudflare がどれも 5a09204de5 で同じ（TOP-78 でマージ済み）。`git fetch --prune` のあとそのまま使った。ログ先行のコミット 829ce963f3 を push
+- #756: open。コメントは8件で、着手中のコメントは CHAT-1213-TOP-75 のもの（このセッション、完了済み）だけ。他セッションの着手中コメントは無い。コメント 7661441760 の項目 13 は前提のとおり（data-step 3、12日で 1→4→7→10→12・8日で 1→4→7→8）
+- 未マージの work/（`git branch -r --no-merged origin/cloudflare`）: work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1209-aic-fail・1212-fcs-pub・1212-sug。どれも top_days_info.test.js・test_top_page.py・fake_dom.js・assets/top.js を変えていない（三点の diff の名前で確かめた）
+- 外す対象: `test_dojo_more_adds_later_days` の `assertIn` 2行・`text = …`・理由のコメント（2行目）は前提のとおり。`laterDayKeys`・`nextDayKeys` の `run_js` は残す
+- 「次回より後が12日」の数え方: コメントの並び（1→4→7→10→12、1→4→7→8）は、次回を含めた今日より後のゲストのいる日の数（top.js の `laterDayKeys()` の長さ）で数えたときに合う（次回を除いて12日なら 1→4→7→10→13 になる）。並びのほうに合わせ、検査の件名は「次回を含めて12日」「次回を含めて8日」とした
+
+### 足す件（手順2、8cad6260cb）
+
+- top_days_info.test.js: 今日（11-03）と次回を含めて n 日（11-04 から1日ずつ）の面を作る `laterDays(n)` と、ボタンが消えるまで（10回まで）押して押す前と押すたびの [出ている次回以降の日の数, ボタンを隠したか] を1つの配列にする `pressAll()` を足し、2件を足した
+  - 次回を含めて12日: `[[1, false], [4, false], [7, false], [10, false], [12, true]]`
+  - 次回を含めて8日: `[[1, false], [4, false], [7, false], [8, true]]`
+- top.js を一時的に変えて top_days_info.test.js だけを回した（scratchpad の mut79.py。終わりに元のバイト列に戻し、`git status` で assets/ に差が無いことを確かめた。top.js はコミットしていない）
+
+| 変え方（top.js） | 足す前（8件） | 足した後（10件） |
+|---|---|---|
+| (a) `count += count < 4 ? Number(list.dataset.step) : 2` | 8 pass・0 fail（落ちない） | 2 fail（12日・8日） |
+| (b) `… .length <= (count > 1 ? count + 1 : count)` | 8 pass・0 fail（落ちない） | 1 fail（8日） |
+| `count += 3` | 1 fail（data-step 1 の件） | 1 fail（data-step 1 の件） |
+| `… .length <= count + 1` | 1 fail（1日だけ残る件） | 2 fail（1日だけ残る件・8日） |
+
+- ほかの変え方も足した後に回した（どれも1件以上落ちた）: `count = Math.min(count + Number(list.dataset.step), 7)`（2 fail）・`… <= count || count > 4`（2）・`count += 1`（3）・`+ step + 1`（4）・`+ step - 1`（4）・`count = step + 1`（3）・`count += 2 * step`（4）・`count *= step + 1`（2）・`< count`（1）・`<= count - 1`（1）・`=== count`（5）・`>= count`（6）・`rowKeys.length <= count`（3）・`<= count * 2`（4）・`!next ||` を外す（1）・`<= count || count >= 10`（1）・`count = Math.min(count + step, 10)`（1）
+- test_top_page.py: `assertIn` 2行・`text = …`・理由のコメントの2行目を外し、DOM の検査の場所の1行のコメントにした（`run_js` の4行は残した）
+- `python3 -B -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: tests 138・pass 138・fail 0
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5a09204d）: https://github.com/retroeater/mj-logs/tree/main/guide/5a09204d
+ガイド文書（この版を写した時点の最新、mj ff1326a4）: https://github.com/retroeater/mj-logs/tree/main/guide/ff1326a4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/335a729d.md
