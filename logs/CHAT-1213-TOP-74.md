@@ -90,16 +90,43 @@ TOP のチャット（2026-12-11〜13、CHAT-1211-TOP-63〜CHAT-1212-TOP-73）�
 - `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
 - レビュー: 差分は docs だけ（コード・生成物・ワークフロー・配信設定を変えていない）なので、docs/notes/self-review.md の対象外
 
+### マージ
+
+- check-assets の手動実行（run 48994119807、head b4a3bb8224）: success（「ガイド文書のサイズを確認」「共通の部品のテスト」とも success）
+- 再 fetch で origin/cloudflare が進んでいた（RSC-51・TSF-08 のログと決定だけ）。取り込み（19f39303e3、衝突なし。入った差は docs/logs と docs/decisions の4ファイル）、作業ブランチに push
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1213-top:cloudflare`: f2aa41604f..19f39303e3
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-74.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
+- 確認用URL: なし（docs だけの変更。CLAUDE.md は https://github.com/retroeater/mj/blob/cloudflare/CLAUDE.md の「判断・作業の原則」のテストの行）
+- マージ: 済（19f39303e3。f2aa41604f..19f39303e3）
+- 置き換えた CLAUDE.md の行:
+  - 前: 「ビルド・lint の自動化コマンドはなし（HTML/JS はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を`python3 -m unittest discover -s scripts/tests`で回す（CI は docs/notes/github-actions.md「共通の部品」）。」
+  - 後: 「ビルド・lint の自動化コマンドはなし（描画・寸法などの見た目はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を`python3 -m unittest discover -s scripts/tests`、ページの JS の検査は`scripts/tests/js/`（DOM は依存なしの`fake_dom.js`）を`node --test scripts/tests/js/*.test.js`で回す（CI は docs/notes/github-actions.md「ワークフローの一覧」の check-assets.yml と「共通の部品」）。」（後半の `workers/<名前>/test/` の文はそのまま）
+  - 回し方は実行して通った（tests 121・pass 121・fail 0）。CLAUDE.md は 21528 → 21744 bytes（警告域 25600 まで 3856）
+- ほかに直したもの: docs/notes/github-actions.md の check-assets.yml の行に、「共通の部品のテスト」の段が `scripts/tests/js/*.test.js` も回すこと（CLAUDE.md から参照する置き場が実物に合っていなかった）。docs/decisions/operations.md に「2026-12-13（CHAT-1213-TOP-74）」の節
+- 前提の確かめ: 検査のファイル7本と fake_dom.js、ガイド文に `fake_dom` が無いことは前提のとおり。要確認だった CI は check-assets.yml（手動実行、マージ前）の「共通の部品のテスト」の段だけで、run-daily は回さない
+- issue: なし
+- 判断が必要なこと:
+  - 未マージの work/1213-prp（CHAT-1213-PRP-177、判断待ち）も docs/decisions/operations.md の末尾に節を足している。あちらをマージするときに末尾の節の足し合わせの衝突になりうる（両方の節を残せば解ける。テストの行・同じ節ではないので止めなかった）
+  - #756 の項目 8 の文面に「jsdom を足さない 2026-12-11 の決定」が残っている（決定は CHAT-1212-TOP-73 で置き換え済み。この指示の範囲の外の issue 本文なので直していない）
+- 未確認の項目: なし
+- エラー: なし
+
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f2aa4160）: https://github.com/retroeater/mj-logs/tree/main/guide/f2aa4160
+ガイド文書（この版を写した時点の最新、mj d9f0ac7a）: https://github.com/retroeater/mj-logs/tree/main/guide/d9f0ac7a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
