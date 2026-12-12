@@ -108,6 +108,55 @@ CHAT-1212-SUG-01 の設計案（`## 報告`「判断が必要なこと」1〜12�
   - node 132件・python 3230件（skip 1）とも通る
 - 写さない検査の許可リスト: live.js・pro.js・top_ask.js・title.js・saikyo.js。saikyo.js は移した後は型に当たらない（saikyo/vs は候補をボタンで作る）が、
   指示どおり段3（saikyo/vs）まで残す
+- 再生成: regenerate-page.yml を work/1212-sug で手動実行（houou_pages ouka_pages jwrc_pages wrcr_pages pro_pages saikyo_pages、run 48988680277、success）。
+  コミット a3ef046072: 7ページ（houou/ouka/jwrc/wrcr の players・houou/forecast・pro/・saikyo/players）に suggest.js の script の1行。
+  ほかはスプレッドシート由来の差（pro の予定の .ics・plans.json・個別ページの予定と記事・サイトマップの lastmod）
+- Workers Builds（a3ef046072）: success（プレビューの URL はターミナルの最終報告にだけ書く）
+
+### 重さ（移す前後）
+
+1. 手順1 と同じ条件（3回ずつ）。移す前は本番（着手時）、移した後はプレビュー:
+
+| ページ | 文字 | 移す前（本番、3回） | 移した後（プレビュー、3回） |
+|---|---|---|---|
+| pro/ | 佐 | 231〜310ms | 219〜407ms |
+| pro/ | 2 | 206〜312ms | 214〜236ms |
+| pro/ | な/つ/め | 254〜277 / 90〜103 / 61〜74ms | 445〜595 / 118〜268 / 55〜101ms |
+| houou/players/ | 佐・2・なつめ | すべて 0 | 佐 0〜96・な 0〜100、ほか 0 |
+| saikyo/players/ | 佐・2・なつめ | すべて 0 | 佐 0〜56・な 60〜81、ほか 0 |
+
+   幅を超えたセルがある（pro/ の「佐」「な」「つ」、houou/saikyo の「佐」「な」）。移す前の幅は別の時刻・本番で測った3回なので、環境の差を分けるため次の2つを測った
+2. 同じ時刻に本番（移す前）とプレビュー（移した後）を交互に3回: pro/「佐」前 204〜234・後 283〜399ms、「な」前 324〜373・後 0〜570ms、houou/players の「な」前 0〜70・後 0〜82ms、saikyo/players の「な」前 0・後 0〜53ms
+3. 同じ手元のサーバ（python の http.server、移す前は origin/cloudflare の worktree、移した後はこのブランチ）で交互に:
+   - 3回: pro/「佐」前 180〜395・後 227〜248ms、「な」前 322〜343・後 256〜587ms。houou/saikyo の 50〜102ms は前後どちらにも出る
+   - 8回（pro/、打った最初の1文字の 50ms 超のフレームの最大）: 「佐」前 198〜366（中央値 252）・後 196〜390（231）ms、「な」前 230〜462（331）・後 257〜489（352）ms。
+     同じフレームのうち league.js（前）・suggest.js と league.js（後）のスクリプトの時間は「佐」中央値 23→22ms、「な」27→24ms
+   - 長いフレームの内訳（LoAF の scripts、pro/「な」3回）: 前 league.js 17〜21ms・pro.js の refilter 29〜35ms、後 suggest.js の render 16〜54ms・pro.js の refilter 29〜67ms（同じ回で両方が伸びる）。フレームの残り（200ms 以上）はスクリプトの外
+   - 読み: 部品と移した後の league.js のスクリプトの時間は移す前と同じ水準で、フレームの長さの差は回ごとのばらつきの中にある。ただし「移す前の3回の幅を超えた」の字面には当たるので `## 報告` の「判断が必要なこと」に書く
+
+### 動作の確かめ（プレビュー、Chromium・390×844・hasTouch・isMobile）
+
+操作は `page.tap`・`keyboard.insertText`・CDP の `Input.imeSetComposition`（compositionstart が起きる本物の変換）と、`isComposing` を立てた keydown の模擬。
+
+| 操作 | pro/ | houou/players/ | ouka・jwrc・wrcr/players/ | saikyo/players/ | houou/forecast/ |
+|---|---|---|---|---|---|
+| ひらがな（さ・なつめ・さとう） | 10・2・10件 | 10・2・3件 | 各 10件、なつめ 1〜2・さとう 1〜2件 | 10・0・4件（なつめ 0件は本番も同じ） | 10・2・3件 |
+| 変換中（imeSetComposition 中の isComposing の Enter・Esc） | 既定を止めない・選ばない・閉じない | 同 | 同 | 同 | 同 |
+| 候補の行を指で押す | 個別ページへ | 欄＝選手名・候補を閉じる | 同 | 同 | 候補を閉じ、欄は打った語のまま（本番も同じ。選んだ名前は forecast の面へ渡す） |
+| 変換を確定してから押す | 個別ページへ | 選べる | 選べる | 選べる | 上と同じ |
+| 候補を出したまま消すボタン | 空欄・フォーカスは欄（空欄の行なし） | 空欄・フォーカスは欄・空欄の行（鳳凰位）1件 | 同 | 同 | 空欄・フォーカスは欄 |
+| 最近見た選手の ✕ | 対象外 | 選んだ1件を消し、鳳凰位の1件に戻る・フォーカスは欄 | 同 | 同 | 対象外 |
+| Esc の2段 | 1回目は候補だけ閉じ欄は残る。2回目はブラウザの既定（type=search の欄を空にする） | 同 | 同 | 同 | 同 |
+| Tab | 候補を閉じて次へ | 同 | 同 | 同 | 同 |
+| ↑（選んでいない）と aria | 一番下・aria-activedescendant・aria-expanded=true | 同 | 同 | 同 | 同 |
+| 1件の Enter | 個別ページへ | 選ぶ | 選ぶ | 選ぶ | 選ぶ |
+| 戻る（SRV-42 のまね: 欄の空けを先に予約→pageshow persisted） | 欄＝?q= の語（佐）・候補は閉 | 欄＝表示中の選手名・候補は閉 | 同 | 同 | 欄は空（戻す値なし。本番と同じ） |
+| 戻る（途中の語のまま離れた・選手なし。SRV-42 の判断3） | 対象外 | 空欄・鳳凰位の行を開いておく | 同 | 同（最強位） | 対象外 |
+| pageerror | なし | なし | なし | なし | なし |
+
+- pro/ の絞り込みと候補: 「佐」で表 1098→17 行・候補10件
+- 本当の goBack は Chromium のヘッドレスでは bfcache に入らなかった（persisted=false。読み直しで ?q=・?name= から欄が入る）。bfcache の戻りは上のまねで見た。iOS の WebKit での見え方は平野さんに見てもらう
+- document の Esc の除外: 対象のページで検索欄からの Esc を document で受ける処理は無い（pro.js のシートの Esc は開いているときだけ、league.js の Esc はグラフの中）。変えていない
 
 ## 報告
 
@@ -125,12 +174,12 @@ CHAT-1212-SUG-01 の設計案（`## 報告`「判断が必要なこと」1〜12�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eaa5eff5）: https://github.com/retroeater/mj-logs/tree/main/guide/eaa5eff5
+ガイド文書（この版を写した時点の最新、mj 7b94e517）: https://github.com/retroeater/mj-logs/tree/main/guide/7b94e517
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eaa5eff5/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eaa5eff5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ff91c2c.md
