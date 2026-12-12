@@ -71,16 +71,82 @@ JS は各ページが `<script src>` で読む別ファイル（生成物に埋�
 ほかの JS を変えている未マージのブランチは無い。止まる条件（同じ関数）に当たらないので全部を対象に進める。
 SRV-42 の表（読み込みの初期化・pageshow の有無）を各 JS で読み直し、実物と一致した。
 
+### 2. 直した内容
+
+- 8つの JS（assets/pro.js・title.js・log.js・calendar.js・league.js〈initPlayers〉・saikyo.js〈個人成績〉・top_ask.js〈initAsk。共通ナビの「AI に質問」の欄は nav.js が作り top_ask.js が動かすので、動かす側に置いた〉、video_wayhome.js）に同じ形を足した:
+  pagehide で欄の値を覚え、pageshow（persisted）で setTimeout(0) の後に、値が違えば入れ直す。bfcache は DOM ごと残すので、一覧・候補・成績は離れたときの値の表示のまま。欄だけを戻せば合う（描き直しはしない。見え方を変えない）
+- live/ は URL から戻しているが、URL に語を書かないページ（title/・log/〈打つ間は書く〉・動画の一覧・calendar/・AI に質問）があるため、どのページも離れたときの欄の値から戻す形にそろえた（指示の「実物に合わせて変えてよい」）
+- calendar.js: 既存の pageshow の refresh() を setTimeout(0) の中、入れ直しの後へ移した（欄が空なら行を読み直す判定を、WebKit が消した後の空で誤らないため）
+- saikyo.js: 既存の pageshow の pinned() → showRecent() を setTimeout(0) の中、入れ直しの後へ移した（SRV-42 の判断3。途中の語を打ったまま戻ると語と候補のまま、空なら最近見た選手を描き直す）
+- title.js: 1回目は2つ目の DOMContentLoaded（絞り込みの画面）の pageshow の隣に置き、filterInput が見えずに検査で落ちた。1つ目の DOMContentLoaded の末尾へ移した
+- 検査: scripts/tests/js/bfcache_restore.test.js（pro.js・title.js・log.js・video_wayhome.js・league.js・saikyo.js・top_ask.js の7本と、bfcache でない pageshow では触らない7本）、calendar.test.js に1本。どれも pagehide → pageshow(persisted) → 欄を空にする → 時計を進める、で欄に語が戻るかを見る
+  - scripts/tests/js/fake_dom.js: window.addEventListener を記録して window.fire で呼べるようにし、見つからない要素の代わりに空の要素を返す stubMissing を足した（ページの部品を全部作らずに読み込みの初期化を通すため。既定は今までどおり null）
+  - calendar.test.js の既存の1本（bfcache から戻ったときに読み直す）は、読み直しが次のタスクになったので `await tick()` を足した
+- 直す前のコードで落ちることの確かめ: 7つの JS を 50d4c325da の版に替えて bfcache_restore.test.js を回すと「入れ直す」の7本が落ち（not ok 1・3・5・7・9・11・13）、7本が通る。calendar.js を替えると追加の1本が落ちる（not ok 21）
+- `node --test scripts/tests/js/*.test.js`: 130 件すべて通過。`python3 -m unittest discover -s scripts/tests`: 3234 件 OK（skipped=1）
+- 再生成: 要らない。8つの JS は各ページが `<script src>` で読む別ファイルで、生成物に埋め込みもクエリの版付けも無い（`_headers` に JS の長いキャッシュの指定も無い）
+- コミット e5e27681fd
+
+### 3. 確かめ
+
+#### (a) 離れて戻る操作のまね（直す前 50d4c325da／直した後 e5e27681fd）
+
+Playwright の Chromium は bfcache を使わない（about/ → pro/ → 戻る で pageshow の persisted が false）ので、SRV-42 と同じくまねた:
+ページで操作 → pagehide(persisted) を送る → 欄を空にする処理を setTimeout(0) で予約 → pageshow(persisted) を送る → 600ms 後に欄の値と本文（body の innerText のハッシュ）を見る。
+変換中は CDP の Input.imeSetComposition で未確定のまま離れた。候補を選んで別ページへ移る pro/・AI に質問は、移り先を 204 で返して留まらせた。390×844・モバイル。2つの版を手元の http.server で出した。
+
+| ページ | 操作 | 直す前（戻った後） | 直した後（戻った後） |
+|---|---|---|---|
+| pro/ | ひらがなで打つ | 欄「」・表示が変わる | 欄「せとくま」・表示が変わる |
+| pro/ | 変換中(未確定)のまま | 欄「」・表示が変わる | 欄「かつまた」・表示が変わる |
+| pro/ | 候補を選ぶ | 欄「」・表示そのまま | 欄「せとくまなおき」・表示そのまま |
+| pro/?gender=（最初の値） | 絞り込み+文字 | 欄「」・表示が変わる | 欄「かつ」・表示が変わる |
+| title/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| title/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| title/?year=（最初の値） | 絞り込み+文字 | 欄「」・表示そのまま | 欄「勝又」・表示そのまま |
+| log/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「らーめん」・表示そのまま |
+| log/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「しんじゅく」・表示そのまま |
+| log/ | 候補を選ぶ | 欄「」・表示そのまま | 欄「」・表示そのまま |
+| log/?pref=東京都 | 絞り込み+文字 | 欄「」・表示そのまま | 欄「らーめん」・表示そのまま |
+| wayhome/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「おがわ」・表示そのまま |
+| wayhome/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「おがわ」・表示そのまま |
+| exam/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「しらとり」・表示そのまま |
+| mtsuku/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「うおたに」・表示そのまま |
+| study/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「あくつ」・表示そのまま |
+| calendar/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| calendar/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| calendar/ | 候補を選ぶ | 欄「」・表示そのまま | 欄「勝又」・表示そのまま |
+| houou/players/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「せとくま」・表示そのまま |
+| houou/players/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「せとくま」・表示そのまま |
+| houou/players/ | 候補を選ぶ | 欄「」・表示そのまま | 欄「瀬戸熊直樹」・表示そのまま |
+| ouka/players/ | 候補を選ぶ | 欄「」・表示そのまま | 欄「わだ」・表示そのまま |
+| jwrc/players/ | 候補を選ぶ | 欄「」・表示そのまま | 欄「勝又健志」・表示そのまま |
+| wrcr/players/ | 候補を選ぶ | 欄「」・表示そのまま | 欄「勝又健志」・表示そのまま |
+| saikyo/players/ | ひらがなで打つ | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| saikyo/players/ | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「かつまた」・表示そのまま |
+| saikyo/players/ | 候補を選ぶ | 欄「」・表示そのまま | 欄「勝又健志」・表示そのまま |
+| saikyo/players/ | 途中の語(1字) | 欄「」・表示そのまま | 欄「か」・表示そのまま |
+| saikyo/players/ | 打たない | 欄「」・表示そのまま | 欄「」・表示そのまま |
+| about/（共通ナビの「AI に質問」） | ひらがなで打つ | 欄「」・表示そのまま | 欄「せとくま」・表示そのまま |
+| about/（共通ナビの「AI に質問」） | 変換中(未確定)のまま | 欄「」・表示そのまま | 欄「せとくま」・表示そのまま |
+| about/（共通ナビの「AI に質問」） | 候補を選ぶ | 欄「」・表示そのまま | 欄「せとくまなお」・表示そのまま |
+
+- 打った語・選んだ選手の名前は、直す前はすべて空になり、直した後はすべて離れたときの値に戻った。表示（本文）は両方の版で、離れたときのまま（pro/ を除く）
+- pro/ の「表示が変わる」は両方の版で同じ: 件数の文が「1,098名」→「1名」（打つ間は件数の読み上げを遅らせる F-13 の遅れが、待ちの間に追いついたもの。直しによらない）
+- log/ で候補を選ぶと、語はタグになって欄は空になる（直す前も直した後も空のまま。食い違いは起きない）
+- ouka/players/ の「わだ」は候補を選べず語のまま（語の選び方のため。欄の戻りは確かめられている）
+- saikyo/players/ の「打たない」: 直す前も直した後も欄は空のまま。最近見た選手の描き直しは入れ直しの後に回り、エラーなし
+- ページのエラー（pageerror）は両方の版で0件
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 50d4c325）: https://github.com/retroeater/mj-logs/tree/main/guide/50d4c325
+ガイド文書（この版を写した時点の最新、mj 2fe0d53a）: https://github.com/retroeater/mj-logs/tree/main/guide/2fe0d53a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md

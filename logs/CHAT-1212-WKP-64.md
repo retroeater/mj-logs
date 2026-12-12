@@ -57,6 +57,42 @@ CHAT-1212-WKP-63（最強戦の再生成を週1にする）は、自己レビュ
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。CHAT-1212-WKP-63 のログ: 状態 判断待ち・マージ 未（前提どおり）
+- work/1212-wkp-saikyo: ローカル＝リモート（55ce695389）、cloudflare に未マージ。origin/cloudflare（2fe0d53a1e）を衝突なしで取り込んだ（ceb5ab5cd3）
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #564: 他セッションの着手中コメントなし（直前は CHAT-1212-WKP-63 のもの）。着手コメントを書いた（issuecomment-7653607222）
+- CHAT-1212-WKP-63 のログの状態に「 / 続き: CHAT-1212-WKP-64」を足した（78eb9f1040。`## 指示`欄は不変を確かめた）
+
+### 手順1: about/ の状態と写し
+
+- about/ は未公開（#740 が open。`_redirects` に未公開の行がある）
+- 消す1文を写す検査・文書: なし（scripts/tests/test_about_page.py はこの文を見ていない。docs/ にも写しなし）
+- about/・generate_about_page.py・test_about_page.py・regenerate-page.yml・handover.md・update_abema_book.py を変える未マージの work/ ブランチ: なし
+- `regenerate.py --list` の名前は about_page（出力 about/）
+- .claude/rules/guide-docs.md を読んだ（「最終更新」は日付＋3行まで、handover に Chat-Ref を書かない）
+
+### 手順2: 直したもの（928f6de13a）
+
+- .github/workflows/regenerate-page.yml: 契機のコメント1行を「予約の起動は月曜だけと手動。2026-12-12 までは毎朝」に
+- docs/handover.md: 参照の行を「最強戦の再生成（#537。予約の起動は月曜だけ）」に。「最終更新」を 2026-12-12 にして1行足し、最古の1行を落とした（3行のまま。22106 bytes、警告域 25600 の外）
+- scripts/update_abema_book.py: docstring を「最強戦の再生成(…予約の起動は月曜だけ)の前に、毎朝動く」に
+- scripts/generate_about_page.py: 自動で作り直す周期の1文を消した。about/ を `python3 scripts/regenerate.py about_page` で再生成。差分はその `<p>` の1行だけ（条件(2)）
+- 洗い出しの追加分（コメントだけなので範囲に足した）: scripts/lib/pro_search.py の docstring「saikyo/ は毎朝作り直す」→「月曜の最強戦の再生成と sns の all でも作り直す」
+- 洗い出しで残った「毎朝」は、run-daily からの毎朝の呼び出し・ABEMA ブックの【2】の毎朝の更新・ほかのジョブ・経緯の記述で、どれも実物と合う。公開ページの文言は about/ のほかになし
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
+- node（upsert-issue・worker-tests・scripts/tests/js）: pass 140 / fail 0
+
+### レビュー
+
+- 0cc8267955 と 928f6de13a を新しい文脈のサブエージェントにレビューさせている（1回）
+
 <!-- guide-links -->
 ---
 

@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-12 23:52 JST
+- 書き出した時刻: 2026-12-12 23:55 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-12 23:53 | workflow_dispatch | work/1212-top-3 | success | #2674（48988094879） | 0分49秒 |
 | 2026-12-12 23:39 | workflow_dispatch | work/1212-fcs-pub | success | #2673（48986655285） | 1分05秒 |
 | 2026-12-12 23:30 | workflow_dispatch | work/1212-fcs-fix | success | #2672（48985831454） | 0分50秒 |
 | 2026-12-12 23:27 | workflow_dispatch | work/1212-fcs-fix | success | #2671（48985531889） | 1分11秒 |
 | 2026-12-12 23:27 | workflow_dispatch | work/1212-lvp4 | success | #2670（48985496319） | 1分04秒 |
-| 2026-12-12 23:26 | workflow_dispatch | work/1212-prp-2 | success | #2669（48985443801） | 0分53秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-12 23:54 | check_run | cloudflare | skipped | #3438（48988153021） | 0分09秒 |
+| 2026-12-12 23:52 | check_run | cloudflare | skipped | #3437（48987994836） | 0分09秒 |
+| 2026-12-12 23:52 | check_run | cloudflare | skipped | #3436（48987969463） | 0分01秒 |
 | 2026-12-12 23:51 | check_run | cloudflare | skipped | #3435（48987854792） | 0分00秒 |
 | 2026-12-12 23:50 | check_run | cloudflare | skipped | #3434（48987788003） | 0分08秒 |
-| 2026-12-12 23:49 | check_run | cloudflare | skipped | #3433（48987653529） | 0分10秒 |
-| 2026-12-12 23:47 | check_run | cloudflare | skipped | #3432（48987484804） | 0分01秒 |
-| 2026-12-12 23:41 | check_run | cloudflare | skipped | #3431（48986833766） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -246,7 +246,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 23:51 | workflow_dispatch | work/1212-top-3 | in_progress | #1382（48987900176） |  |
+| 2026-12-12 23:51 | workflow_dispatch | work/1212-top-3 | success | #1382（48987900176） | 1分15秒 |
 | 2026-12-12 23:37 | workflow_dispatch | work/1212-fcs-pub | success | #1381（48986484315） | 1分36秒 |
 | 2026-12-12 23:22 | workflow_dispatch | work/1212-top-3 | success | #1380（48985037894） | 2分03秒 |
 | 2026-12-12 23:22 | workflow_dispatch | work/1212-top-3 | success | #1379（48985035957） | 1分00秒 |
