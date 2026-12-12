@@ -86,8 +86,9 @@ Bash のコマンド文字列を `&&`・`||`・`;`・`|`・改行で区切り、
 | `push --mirror`・`push --prune` | push --mirror・--prune は使わない（リモートのブランチを消しうる） |
 | `commit`・`merge`・`commit-tree` のメッセージ（`-m`・`--message`〈`-am` 等のまとめ書きを含む。複数の `-m` は空行で結んで見る。値に `$(`・バッククォートがあれば同じコマンドのヒアドキュメントの本文も見る〉、`--trailer`、`-F -`〈ヒアドキュメント〉・`-F <ファイル>`・`--file`）に、閉じるキーワード（close・closes・closed・fix・fixes・fixed・resolve・resolves・resolved。大文字小文字を問わず、英数字に接しないとき）＋任意のコロン＋空白（無し・改行を含む）＋`#番号`・`owner/repo#番号`・`GH-番号`・github.com の issue／PR の URL（2026-11-09、#556） | コミットメッセージに閉じるキーワードの直後の #番号を書かない（cloudflare に入ると issue が閉じる。CLAUDE.md「コミットのルール」、#556） |
 | `commit` のメッセージ（上と同じ `-m`・`--message`・`--trailer`・`-F -`・`-F <ファイル>`・`--file`）に `Co-Authored-By:`・`Claude-Session:` の行（行の頭。大文字小文字を問わず、`=` も可）が無い（2026-12-11、#717。事例は件名「end」だけの ca7ba625e）。`Chat-Ref` は見ない（指示の有無が hook から分からない） | コミットメッセージの末尾にトレーラ（無い方の名前）の行が無い。次の行を足す（モデル名は実際に動いているもの）: `Co-Authored-By: <モデル名> <noreply@anthropic.com>`・`Claude-Session: https://claude.ai/code/session_<ID>`（無い方だけ）（CLAUDE.md「Chat-Ref」、#717） |
+| cloudflare への push（`--dry-run` を含む。refspec の行き先が cloudflare、行き先が `HEAD`・`@`・refspec 無しなら現在ブランチ）で、送るコミットに検査（`check-assets.yml`）の success が無い（2026-12-12、CHAT-1211-WKP-54・CHAT-1212-WKP-60、#564・#170）。通すのは、(c) origin/cloudflare との差がすべて検査の要らないパス（API を引かない）、(a) 送るコミットに success の実行がある、(b) 作業ブランチの success の実行のコミット S が祖先で、S から変わったパスのうち cloudflare と違うものと S で変えていたものがすべて検査の要らないパス（検査の後にログ・決定を足した、cloudflare を取り込んだだけ）。検査の要らないパスは `docs/` の下のうち `docs/handover.md`・`docs/instruction-template.md`・`docs/notes/`・`.html` を除いたもの。API は `gh api`（REST）で2回まで。API を引けない・送るコミットが分からない・S と cloudflare の merge-base が取れない（浅いクローン）ときも通さない | `cloudflare へ送るコミット <SHA> に検査（check-assets.yml）の success の実行が無い（そのコミットの実行: <実行が無い・failure・in_progress など>）。…直し方: gh workflow run check-assets.yml --ref <作業ブランチ> を1回実行し、success を待ってから push し直す（docs/notes/branch-operations.md「マージするとき」）`。API を引けないときは「GitHub の API で引けなかったため止めた（<エラー>）」。祖先の success が merge-base を取れずに使えなかったときは、直し方の前に `git fetch --unshallow origin` の後に push し直す案内を足す |
 
-それ以外（cloudflare への通常の push、`claude/*`・`work/*` への push〈force を含む〉、`branch -d`、`checkout -b` など）は出力なしで通す。
+それ以外（検査の success のある cloudflare への push、`claude/*`・`work/*` への push〈force を含む〉、`branch -d`、`checkout -b` など）は出力なしで通す。
 メッセージでは `(#556)`・`refs #556`・`issue #556`・`for #556`・`fix:` の接頭辞（後に `#番号` が無いもの）・`fixture #5`・`prefix #5`・Chat-Ref のトレーラを通す。
 
 hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「The enterprise guide to securing coding agents」の推奨）。Claude Code は既定では、終了コード 0・2 以外・タイムアウト・起動できない・出力が不正のとき
@@ -98,7 +99,7 @@ hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「T
   このセッションで、例外とタイムアウト（`timeout` を 2 秒にして試した）の両方が「blocking because onFailure is "block"」で止まることを実測した
 - hook が壊れると Bash がすべて止まる。直すときは Edit で `.claude/hooks/mj-git-guard.py` を書き換える（作業ツリーのファイルを毎回読むので、直せばすぐ通る）
 
-判定の試験は `scripts/tests/test_git_guard.py`（unittest。2026-09-30 の手の試験の39件を写し、削除の push と、閉じるキーワードの止める形・通す形〈#298・#538・#666 を閉じた実際の文を含む〉、トレーラの止める形・通す形〈#717〉、落ちたときの deny と `onFailure` を足した）。
+判定の試験は `scripts/tests/test_git_guard.py`（unittest。2026-09-30 の手の試験の39件を写し、削除の push と、閉じるキーワードの止める形・通す形〈#298・#538・#666 を閉じた実際の文を含む〉、トレーラの止める形・通す形〈#717〉、落ちたときの deny と `onFailure`、検査の success の判定〈一時リポジトリと偽の実行の一覧、CHAT-1211-WKP-54〉を足した）。
 
 - **hook・`.claude/` の settings の変更は、ほかのコードと同じ運用**（作業ブランチで書き換え、テストで確かめ、指示文の「マージ:」の行に従ってマージする。2026-11-01）。
   2026-09-30 時点では分類器が書き換えを拒否し、平野さんの手作業と PR でマージしていたが、2026-11-01 にセッションから書き換え・push できたため改めた。
@@ -121,6 +122,11 @@ hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「T
   `-m` の値にバッククォートがあると（単引用符の中でも）コマンド置換とみなし、ヒアドキュメントが無ければ中身を読めないとして見ずに通す。
   `-F -` は同じコマンドのヒアドキュメントの本文をすべて見るので、別のヒアドキュメント（ログの追記など）に2行があれば、メッセージに無くても通る。行の頭にあれば、末尾のトレーラの塊の外でも通す。
   値を取る短いオプション（`-C`・`-c`・`-t`・`-u`・`-S`・`-X`）をまとめ書きしたときは、その後ろを値とみなし `-m`・`-F` と読まない
+- 検査の success の判定の限界: 見るのは Bash の git の push だけで、git を使わない更新（GitHub MCP の `push_files`・REST の refs の更新・GitHub の画面）と Actions の bot の push は止めない。
+  `git push --all origin` と、ワイルドカードの refspec（`refs/heads/*:refs/heads/*`）は判定に入らない。
+  ヒアドキュメントの本文の行頭に `git push origin X:cloudflare` があると（改行で区切るため）判定され、検査の success の無いうちは止まる（行ごとに API を引く）。
+  判定は hook の作業ディレクトリのリポジトリで行い、`git -C <別の場所>`・`cd <別のクローン> &&` の先は見ない。origin/cloudflare は手元の追跡ブランチで、同じコマンドの前の `git fetch` は hook の後に動く（古ければ検査の要る側に倒れる）。
+  ほかのセッションの作業ブランチは、cloudflare を取り込むまで前の版の hook のまま
 - 判定の試験は `{"tool_input":{"command":"..."}}` を標準入力に渡して出力の `permissionDecision` を見る（出力が無ければ通過）
 - 落ちたときに止める仕組みの限界: `onFailure` は v2.1.295 より前の Claude Code・hook を読まない実行環境では効かない（そのときも入口の例外の受けは効くが、タイムアウトと起動の失敗は通る）。
   `.claude/settings.json` 自体が壊れる・`disableAllHooks` のときは hook が動かない。判定の誤り（落ちずに通す）は止められない
@@ -153,7 +159,7 @@ hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「T
   内部で `grilling` が実行された。skill はリポジトリ内の複写なので、再導入なしに効く
 - 同じセッションの途中で `.claude/skills/` や `.claude/settings.json` を変えると、次の手番から反映された（skill 一覧・hook とも）
 - 返答の言語: `.claude/settings.json` の `"language": "japanese"`（2026-12-08 に追加）。返答が英語になるのを減らす狙い。強制ではなく、値をモデルへの指示として渡すだけ。平野さんが「効いていない」「困る動きがある」と言ったら外す
-- `.claude/` は `.assetsignore` にあり配信されない。`.claude/` の変更を含む作業ブランチへの push では `check-assets.yml` が走る（`paths: '**'`）
+- `.claude/` は `.assetsignore` にあり配信されない。`.claude/` を変えたブランチも、マージの前に `check-assets.yml` の手動実行が要る（hook の「検査の要らないパス」に入らない）
 
 ## rules（.claude/rules/）
 

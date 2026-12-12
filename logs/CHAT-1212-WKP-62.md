@@ -95,20 +95,60 @@ CHAT-1212-WKP-60 で check-assets.yml の起動を手動実行だけにした。
 | docs/notes/branch-operations.md「マージするとき」129〜130行 | 手動実行の前に作業ブランチを push しておくことが書いていない | 直す（レビューの提案） |
 | docs/notes/branch-operations.md「マージを戻すとき」3 | 戻しのコミットにも検査の手動実行が要ることが書いていない | 直す（レビューの提案） |
 | .github/workflows/check-wayhome.yml 103行 | 「テストは作業ブランチへの push の check-assets.yml で回す」 | 直す（決定） |
+| docs/notes/skills.md「git の hook（mj-git-guard）」の deny の表の check-assets の行（手順2で見つけて足した） | hook の理由の文の説明。浅いクローンの案内を足したので合わせる | 直す |
 
 - 当たりの無かった所: .github/actions/、CLAUDE.md、docs/handover.md、docs/instruction-template.md、docs/logs/_template.md、.claude/rules/、.claude/settings.json（check_assets_scope・steps.scope・TEST_DOCS への参照なし）。ほかのワークフロー・スクリプトから check_assets_scope.py を使う所は無い（`scripts/run_tests_parallel.py` も参照しない）
 - 純増の段の比較元: 手動実行（workflow_dispatch）では `github.event.before` が空なので、今も merge-base を使っている。merge-base だけにしても手動実行の結果は変わらない
 - レビューの提案6件のうち「merge-base が取れないときの理由の文」は hook の本体（理由の文）を直す
 
+### 消したもの・直したもの（手順2、452148b5a2）
+
+- 消した:
+  - check-assets.yml: 段「テストを回すかを決める」（`id: scope`）、テストの3段（共通の部品のテスト・Python の依存をインストール・Python のテスト）の `if: ${{ steps.scope.outputs.tests == 'true' }}`、純増の段の `BEFORE: ${{ github.event.before }}`・`ZERO`・before の分岐・出力の「(before=…)」。純増の比較元は `git merge-base HEAD origin/cloudflare` だけ。チェックアウトの段のコメントと純増の段のコメントの before・「テストを回すかを決める」を直した。冒頭のコメントは今の形（手動実行・push では走らせない・hook）のままで before の記述は無かったので変えていない
+  - scripts/check_assets_scope.py（ファイルごと。`decide`・`changed_paths`・`test_reads`・`SHOW_PATHS`・`main`）
+  - scripts/tests/test_check_assets_scope.py: `TestReadsTest.test_paths`・`test_decide`、`ChangedPathsTest`（6件）、`CheckAssetsWorkflowTest.test_tests_follow_scope`、`TESTS_IF`・`git`・`commit` の補助。代わりに `test_tests_always_run`（check-assets.yml に `check_assets_scope`・`github.event.before` が無い、テストの3段に `if:` が無い）を足した。`test_checkout_is_blobless`・`FetchStepsTest` は残した
+- 移した（定数の移し先）: `TEST_DOCS`・`TEST_DOCS_SUFFIX` と「テストが ROOT から読む docs は TEST_DOCS に入っている」検査（`ROOT_DOCS` の正規表現を含む）を scripts/tests/test_git_guard.py へ。理由: 使うのが hook の `check_triggering` との突き合わせの検査（`test_テストの読むdocsは検査を求める`）と網羅の検査だけで、どちらもテストの中の値。hook の「検査を求めないパス」の定義（`check_triggering`）と同じファイルの隣で突き合わせられ、新しいファイル・層を作らない。スクリプトを定数だけで残す形は、本番のコードから使われない定数のためのファイルになるので選ばなかった。hook へ移す形は、hook の本体（判定のファイル）に判定で使わない定数を足すことになるので選ばなかった
+- レビューの提案6件:
+  1. docs/notes/self-review.md: 「作業ブランチへの push のテスト〈check-assets.yml〉は bot の再生成のコミットでは走らない」→「マージ前の check-assets.yml の手動実行は bot の再生成のコミットより前に済んでいることがある〈その後のコミットの push は hook が止め、手動実行のやり直しを求める〉」
+  2. docs/notes/github-actions.md の check-assets の行: 「手動実行では常に回す。…`scripts/check_assets_scope.py`…は、push で起動しなくなって使われない」→「毎回回す。push のときだけ差分で回すかを決めていた `scripts/check_assets_scope.py`〈CHAT-1211-WKP-47〉と段は消した、CHAT-1212-WKP-62」
+  3. hook の理由の文: 祖先の success が cloudflare との merge-base を取れずに使えなかったとき（`no_base`）だけ、「祖先のコミットの success は、cloudflare との merge-base が取れず（浅いクローンなど）使えなかった。`git fetch --unshallow origin` の後に push し直せば通ることがある。」を直し方の前に足す。判定（return の値が None か理由か）は変えていない。skills.md の表の理由の文の説明にも足した
+  4. docs/notes/branch-operations.md「マージを戻すとき」3: 「戻しのコミットにも検査（`check-assets.yml`）の手動実行が要る（success が無ければ hook が止める）。検査が落ちて戻せないときは、上の「マージするとき」のとおりマージせずに報告する」を足した（既にある「失敗していればマージしない」の当てはめで、新しい規則ではない）
+  5. hook の定数のコメント: `CHECK_DOCS` の「サイズを見る3文書」（実物は2件）→「サイズを見る handover.md・instruction-template.md」、「もとの check-assets.yml の on.push.paths と同じ」→「範囲は check-assets.yml を push で起動していたときの paths と同じ（CHAT-1212-WKP-60 で手動実行だけにした）」。`check_triggering` の docstring も同じ
+  6. docs/notes/branch-operations.md「マージするとき」: 「作業ブランチを push してから（手動実行は GitHub 上のブランチの先頭で走る）`gh workflow run …`」
+- check-wayhome.yml 103行: 「テストは作業ブランチへの push の check-assets.yml で回す」→「テストはマージ前の作業ブランチでの check-assets.yml の手動実行で回す」（コメントの1行だけ）
+
+### 確かめ（手順3）
+
+- `python3 -m unittest discover -s scripts/tests` → Ran 3216 tests OK (skipped=1)（取り込み前の 3223 件から、消した判定の検査 9 件を引き、足した2件〈移した網羅・test_tests_always_run〉を足した数）。node → pass 133・fail 0
+- 条件 (3): origin/cloudflare の版の scripts/tests/test_git_guard.py（判定の検査を変える前のもの）と check_assets_scope.py を scratchpad に置き、新しい hook に当てて流した → 41件 OK（settings.json を写した後。写す前の ERROR 1件は写しに settings.json が無いため）。変えた検査は理由の文を見る2か所だけ（`test_merge_baseが取れなければ…` に unshallow の案内がある、`test_failure_実行なし_実行中は止める` に無い）
+- 変更前のコードで新しい検査が落ちるか: origin/cloudflare の hook と check-assets.yml に新しい検査を当てると `test_merge_baseが取れなければ…`・`test_tests_always_run` の2件が FAIL
+- 変異（scratchpad の mutate62.py。1つずつ入れて戻す）8件すべて落ちた: hook の `check_triggering` から docs/notes/ を外す・.html を外す・`CHECK_DOCS` から handover.md を外す、`TEST_DOCS` から docs/notes/ を外す（網羅の検査）、浅いクローンの案内を常に出す、`no_base` を立てない、テストの段に `if:` を足す、純増の段に `BEFORE` を戻す
+- 取り残しの確かめ: `git grep -E 'check_assets_scope|steps\.scope|test_reads\b|SHOW_PATHS|テストを回すかを決める|on\.push\.paths|before・merge-base|作業ブランチへの push の check-assets|push のテスト〈check-assets'`（docs/logs・docs/decisions・handover-archive を除く）の当たりは、経緯として「消した」「移した」と書いた4か所と、check-assets.yml に無いことを見る検査の1か所だけ
+- 手動実行: `gh workflow run check-assets.yml --ref work/1212-wkp-scope` → https://github.com/retroeater/mj/actions/runs/48922776703 （head 452148b5a2、success。ジョブ check 38秒〈03:02:41〜03:03:19 UTC〉）。段: チェックアウト 8秒、共通の部品のテスト 1秒（tests 133・pass 133・fail 0）、Python の依存をインストール 2秒、Python のテスト 25秒（「Ran 3216 tests(discover は 3216 件)」OK）、Worker のテストは workers/ を変えていないので skipped。純増の段は「docs/notes/chat-side-operations.md: 比較元 8ae581e32 から変わっていない」（8ae581e32 は origin/cloudflare との merge-base）
+
+### 自己レビュー（新しい文脈のサブエージェント、1回）
+
+- 対象: `git diff origin/cloudflare...452148b5a2`（docs/logs を除く）。観点: 消した判定を参照する箇所が残っていないか・hook の判定が変わっていないか・文書と実物の食い違い・移した検査が対象を外すと落ちるか・ワークフローの形
+- レビュー側の証跡: 全テスト 3216件 OK（skipped=1）、`run_tests_parallel.py` も 3216件 OK、node 133 pass。origin/cloudflare の版の test_git_guard.py（と check_assets_scope.py）を新しい hook に当てて 39件 OK、新しい検査を旧 hook に当てると unshallow の文の1件だけ FAIL。変異8件（check_triggering から docs/notes/・handover.md・.html を外す、TEST_DOCS から docs/notes/・handover.md を外す、TEST_DOCS_SUFFIX を変える、テストの段に if を戻す、BEFORE を戻す）がすべて落ちる。`yaml.safe_load` で `on` は workflow_dispatch だけ・11段。workflow_dispatch の payload に before は無く、旧コードでも手動実行は merge-base の分岐だった。hook のコメントの「push で起動していたときの paths と同じ」を fb19b162a2 の on.push.paths と突き合わせて一致。`git diff --check` 出力なし
+- 結果: **要修正なし**。提案3件（docs/notes/self-review.md のとおり直さず #564 に移す）:
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: test_check_assets_scope.py は判定を消して名前と中身（ワークフローの形のテスト）が合わない。`test_check_assets_workflow.py` などへの改名 | 見送り（改名は新しいパスになり、マージの条件 (4) の範囲の外。#564 にコメント） |
+| 提案: 純増の段で比較元が取れないときに、merge-base が取れなかったのか API で読めなかったのかを出す（以前は `before=` を出していた） | 見送り（#564 にコメント） |
+| 提案: 理由の文の `no_base` は、祖先の success が複数あるうち1つでも merge-base を取れなければ立つ（文は「通ることがある」とぼかしているので誤りではない） | 見送り（#564 にコメント） |
+
+- 経過の記録: レビューの間、サブエージェントが確かめのために 452148b5a2 を detached で checkout していた。その間に作ったこのログの2コミット（def084bd0d〈実装と手動実行の記録〉・f2337295db〈決定と表の直し〉）は detached の HEAD に乗り、`git push origin work/1212-wkp-scope` はブランチの 452148b5a2 を送っただけで、2つはリモートに届いていなかった。レビューの記録のコミット（4019e43698）の後に気づき、2つのコミットの版の docs/logs/CHAT-1212-WKP-62.md・docs/decisions/automation.md の中身を作業ブランチに戻した（成果物 452148b5a2 は変わっていない）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj def87adf）: https://github.com/retroeater/mj-logs/tree/main/guide/def87adf
+ガイド文書（この版を写した時点の最新、mj 8d2b7712）: https://github.com/retroeater/mj-logs/tree/main/guide/8d2b7712
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md
