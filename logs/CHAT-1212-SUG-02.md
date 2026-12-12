@@ -156,6 +156,25 @@ CHAT-1212-SUG-01 の設計案（`## 報告`「判断が必要なこと」1〜12�
 
 - pro/ の絞り込みと候補: 「佐」で表 1098→17 行・候補10件
 - 本当の goBack は Chromium のヘッドレスでは bfcache に入らなかった（persisted=false。読み直しで ?q=・?name= から欄が入る）。bfcache の戻りは上のまねで見た。iOS の WebKit での見え方は平野さんに見てもらう
+- docs/notes: static-generation.md に「候補の部品(assets/suggest.js)」を足し、houou-top.md・pro-pages.md・saikyo-page-design.md から参照（0cbcebf086）
+- 決定: docs/decisions/site-review.md に SUG-02 の節、saikyo.md（HTH-09）・pros.md（PRP-69）に置き換えの注記（189976977b）
+
+### 自己レビュー（1回目、新しい文脈のサブエージェント。差分 origin/cloudflare...HEAD の assets・scripts・docs/notes）
+
+レビュアーの実行: node 132件・python 3232件（skip 1）とも通過。手元の http.server と Playwright で saikyo/players/ を動かした。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: マウスで候補の行を押したまま一覧の外で離すと pointerup・click が一覧に来ず、押している印が残って以後の描き直しが止まる（suggest.js の pointerup を一覧で受けていた） | 直した（6014c45a71。document の capture の pointerup・pointercancel で解く。テスト1件。手元の Chromium で、押したまま外へ動かして離す→「とう」で候補が「さとう」の結果になる） |
+| 要修正: 最近見た選手の「✕」の click は一覧の click に届かず、消えるのが 400ms 遅れる | 直した（6014c45a71。remove() で押している印を解いてすぐ描く。テスト1件。手元で ✕ の 60ms 後に次の行へ変わる） |
+| 提案: 空欄の行が0件のとき idleLabel(rows) が rows[0] を読んで例外 | 直した（6014c45a71。rows があるときだけ呼ぶ。テスト1件） |
+| 提案: 動きの違い（houou 系で選手表示中に欄を空にして離れ、戻ると最近見た選手が出る。空白だけを打つと最近見た選手が出る。閉じているときの ↑↓ で既定を止めない。行の id が mj_suggest_K_N に） | 意図どおり（判断1・6 の「欄にフォーカスがあるときに空欄の行を出す」は saikyo/players の今の形にそろう。id を読む JS・CSS・テストは無い）。`## 報告` に書く |
+| 提案: 写さない検査の許可リストの saikyo.js はもう型に当たらず、写しが戻っても落ちない。注釈の段の番号（段3→段4） | 注釈を直した（6014c45a71）。許可リストは指示どおり残す（各ファイルがまだ当たるかを確かめる行は、saikyo.js が当たらないので足すと落ちる） |
+| 提案: static-generation.md の「calendar・log は段2〜4で移す」は判断5 と違う | 直した（5b00abe69c） |
+| 提案（推測）: suggest.js を読まない古い HTML と新しい league.js・saikyo.js の組み合わせで require が ReferenceError になり初期化が止まる | 見送り（`## 報告` の「判断が必要なこと」に書く） |
+
+修正前の形で落ちるか: 直す前の suggest.js（189976977b）で、足した3件と、離すのを document で受ける形に変えた既存の1件が落ちる（node 4件 fail）。直した後は node 135件・python 全件（skip 1）通過
+
 - document の Esc の除外: 対象のページで検索欄からの Esc を document で受ける処理は無い（pro.js のシートの Esc は開いているときだけ、league.js の Esc はグラフの中）。変えていない
 
 ## 報告
