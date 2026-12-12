@@ -92,6 +92,12 @@ CHAT-1212-WKP-63（最強戦の再生成を週1にする）は、自己レビュ
 ### レビュー
 
 - 0cc8267955 と 928f6de13a を新しい文脈のサブエージェントにレビューさせている（1回）
+- 結論: 要修正なし。提案3件（マージは止めない。`## 報告`の「判断が必要なこと」に書く）
+  - scripts/lib/pro_search.py: 成績のページ・wayhome/ を「push と週次の all だけで作り直す」と書く同じ文が、sns の all（update-sns-book.yml の `target_page: all`）を漏らしている（「だけ」はこの指示より前からの記述）
+  - regenerate-page.yml:36: 末尾の「、2026-11-30」が何の日か読みにくい（呼び出しを始めた日）
+  - regenerate-saikyo.yml:7-8（範囲外・レビュー済みの部分）: 「毎朝の運行が呼び、saikyo_pages と pro_pages を再生成する」に月曜だけの添え書きが無い（3行目に月曜だけとある）
+- 証跡（レビュアーの実行）: 写し（git archive 928f6de13a）で about_page を再生成し、928f6de13a の about/index.html と一致。unittest 3236 件 OK（skipped=1）、node 140 件 pass。handover.md 22106 bytes（警告域 25600）
+- docs/decisions/automation.md に CHAT-1212-WKP-64 の節を足した
 
 <!-- guide-links -->
 ---

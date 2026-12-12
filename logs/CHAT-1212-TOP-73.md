@@ -46,6 +46,43 @@ CHAT-1212-TOP-72 の判断待ち（レビューの要修正）への回答を入
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた（貼られた指示文は改行の一部が失われた形だったので、そのまま写した）。同じ Chat-Ref のコミットは0件。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。#756 は open
+- 作業ブランチ: ローカルの work/1212-top-3 は origin/work/1212-top-3 と同じ（297adec736）。ログ先行のコミット a7c506a689 を push
+- TOP-72 のログの状態の末尾に ` / 続き: CHAT-1212-TOP-73` を足した（コミットして push）
+- 未マージの work/ との重なり（TOP-72 で変えたファイルと scripts/tests/js/・test_x_images.py）: work/1204-prp-nenpyo だけが generate_pro_pages.py を変えている。変えているのは年表の関数（`year_of`・`title_milestones`・`load_milestones` など）と `prepare()` の行で、`photo_html()` の docstring の行ではない（TOP-69 のときと同じ）。止まる条件の「同じ関数・行」には当たらないので進めた
+- origin/cloudflare を取り込んだ（97c8ae5ad0、衝突なし。32 コミット分）
+
+### 直し（手順2、81f0f5ebd6）
+
+- `scripts/tests/js/top_photo.test.js` を足した（`photo_srcset.test.js` と同じ形、fake_dom.js）。3つの検査:
+  - top.js の実行前に失敗した写真: 1x の失敗と srcset の無い写真は頭の1字の丸、2x だけの失敗は srcset を外して img のまま、読めた写真はそのまま
+  - 2x と 1x の両方の失敗: 実行前に 2x が失敗して srcset を外した後の 1x の失敗で丸になる（error の listener を先に付けたことを見る）。後から来た 2x の失敗で srcset を外し、続く 1x の失敗で丸になる。外れた写真への余分な error で重ねて差し替えない
+  - お気に入りの予定の写真: srcset の値、src より先に付けること、2x だけの失敗で srcset を外し、1x も失敗したら丸
+- fake_dom.js は変えず、検査側で手当てした: `window.localStorage` を置く（fake_dom の window は置いた値だけを返し、top.js は `window.localStorage` を読む）、見出しの ⓘ のボタンの `replaceWith` を差し替える（fake_dom の `replaceWith` は文字列を受けず、`plainFavoritesHeading()` が見出しの字に戻すところで止まる）、`document.createElement('img')` の `srcset` の代入を属性に写し、src より先かを控える（fake_dom は代入を属性に写さない）
+- test_top_page.py: TOP-72 で足した TopJsTest の2件（誤ったコメントと本文の文字列の検査、偽の img の `retryWithoutSrcset()`）を消し、使わなくなった `from lib import x_images` を外した。`srcset2x()` の値の検査は test_x_images.py の `LeagueJsSrcsetTest.test_top_js_same_as_python`（league.js・pro.js と同じ11件の URL）に移した
+- docstring: test_x_images.py の `test_pro_photo`（「top/ の誕生日などほかの系列には付けない」→ サイトのトップのほかの系列）、generate_pro_pages.py の `photo_html()`（読めなければ league.js〈サイトのトップは top.js〉が差し替える）
+- top.js の module.exports の `retryWithoutSrcset` は、消した検査だけが使っていた。本体のコードを変えない指示なので残した
+- 差分の範囲: `git diff 97c8ae5ad0 81f0f5ebd6 --stat` は scripts/tests/ の3ファイルと generate_pro_pages.py の docstring の1行だけ
+- 変異（scratchpad の mut73.py。top.js に1つずつ入れて top_photo.test.js と `LeagueJsSrcsetTest` を回し、戻す）: 7件すべて落ちた
+  - TOP-72 より前の top.js（origin/cloudflare の版）→ JS の3件と Python が落ちる（修正前のコードでは通らない）
+  - error の listener を後に付け、実行前に失敗した画像で return する（元の順）→ 2つ目
+  - `fallbackPhoto()` の `retryWithoutSrcset()` の呼び出しを外す → 3件
+  - `retryWithoutSrcset()` の src と同じ URL の判定を外す → 1つ目
+  - お気に入りの写真に srcset を付けない → 3つ目
+  - srcset を src の後に付ける → 3つ目
+  - `srcset2x()` が常に '' → 3つ目と Python
+- #756 にコメント 7653631298 で「ⓘ と道場部ゲストの『もっと見る』を fake_dom.js で検査する」を項目 9 として足した（fake_dom.js の手当てと、項目 8 も置き換えられることを添えた）
+- docs/decisions/top.md に TOP-73 の節を足し、2026-12-11（TOP-69）の「top.js の DOM の動きは検査で固めない」の行末に置き換えの印を付けた
+
+### 確かめ（手順3）
+
+- (a) `python3 -m unittest discover -s scripts/tests`: Ran 3237 tests、OK（skipped=1。OGP の字体の無い環境で飛ばす検査）。`workers/` 以外の JS の検査（check-assets.yml の段と同じ `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`）: tests 143、pass 143、fail 0
+- (b) top_page の再生成（run 48987900176、success、head 81f0f5ebd6）: ログは「index.html は変わりません」で、コミットは無かった（作業ブランチの index.html は TOP-72 の再生成 be6530a74c のまま）。`git diff --stat origin/cloudflare -- index.html top/` は index.html の +27/−27 だけで、` srcset="…"` を除くと origin/cloudflare の index.html と同じ（`diff` で差なし）。srcset の付いた行は27（写真は41）。毎朝の分の差は無かった
+
 <!-- guide-links -->
 ---
 
