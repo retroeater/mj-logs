@@ -84,6 +84,30 @@ Chat-Ref: CHAT-1213-TOP-79
 - ほかの変え方も足した後に回した（どれも1件以上落ちた）: `count = Math.min(count + Number(list.dataset.step), 7)`（2 fail）・`… <= count || count > 4`（2）・`count += 1`（3）・`+ step + 1`（4）・`+ step - 1`（4）・`count = step + 1`（3）・`count += 2 * step`（4）・`count *= step + 1`（2）・`< count`（1）・`<= count - 1`（1）・`=== count`（5）・`>= count`（6）・`rowKeys.length <= count`（3）・`<= count * 2`（4）・`!next ||` を外す（1）・`<= count || count >= 10`（1）・`count = Math.min(count + step, 10)`（1）
 - test_top_page.py: `assertIn` 2行・`text = …`・理由のコメントの2行目を外し、DOM の検査の場所の1行のコメントにした（`run_js` の4行は残した）
 - `python3 -B -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: tests 138・pass 138・fail 0
+- check-assets の手動実行: run 49040013087（head e75c27288f）が success（下の直しの前の分）
+
+### レビュー1回目と止まらない条件（手順3、cee07dcf63）
+
+- 新しい文脈のサブエージェント（対象 `git diff origin/cloudflare...HEAD -- scripts/`、HEAD e75c27288f）: 外した2行の箇所に、足した後の検査（JS 138 pass・Python OK）でも落ちない、本番の動きが変わる変え方を6つ挙げた。本番の面（index.html の道場部ゲスト、data-day は12種類、data-step 3）を偽の DOM に写して確かめている
+  - M5 `more.hidden = more.hidden || !next || … <= count`: 今の本番の面でボタンが一度も出ない。fixture のボタンが hidden で焼かれていない（本番は `data-top-more hidden`）ので通る
+  - M2 `… .length <= (count > 7 ? count + 1 : count)`: 次回を含めて11日の面で10日でボタンが消える
+  - M1 `count += count < 10 ? Number(list.dataset.step) : 2`・M3 `count += count >= 10 ? rowKeys.length : Number(list.dataset.step)`: 次回を含めて14日の面で5回目の足し方が変わる
+  - M6 `more.hidden = !next || new Set(rowKeys.filter(function (k) { return k > todayKey })).size <= count`: 年をまたぐ日が2日以上あると途中でボタンが消える
+  - M4 `… <= count || count > 10`: 外した2行でも捕まえない（差分の前からの穴）
+  - 足した2件の件名・中身・期待値は決定の動きと合う。最初の `[1, false]` が fixture の既定（ボタンが hidden でない）に頼っている（要修正）
+  - 提案（直さなくても動く）: 今日0人の面で最後まで押す件が無い
+  - 直し方の案: 案A（fixture のボタンを hidden で焼く）、案B（日数 0〜20 と今日のゲストの有無の表の検査と、年をまたぐ件を足す。上限より上の閾値は残る）
+- 自分でも mut79.py で6つを回し、top_days_info.test.js がどれも 10 pass・0 fail（落ちない）ことを確かめた
+- 止まる条件の「（止まらない）手順3で2行を外せなかったとき」に当たった。指示の手順3のとおり2行（と `text = …`）を戻し、理由のコメントを穴に合わせて書いた。M1〜M3・M5・M6 は戻した2行が捕まえる
+- 案A は fixture を生成の形（`dojo_panel()` のボタンは `data-top-more hidden`）に合わせる1か所の直しなので入れた（dojoPage() のボタンに `hidden: true`）。案B は指示の範囲（足す件は (i)(ii)）を超え、上限より上の閾値も残るので入れず、#756 に新しい項目として書く
+- 直した後: `python3 -B -m unittest discover -s scripts/tests` は OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は 138 pass。mut79.py で (a) 2 fail・(b) 1 fail・`count += 3` 1 fail・`<= count + 1` 2 fail・M5 5 fail
+
+| 指摘 | 扱い |
+|---|---|
+| 外した2行の箇所に落ちない変え方（M1〜M6） | 指示の手順3のとおり2行を残し、理由のコメントを書いた（cee07dcf63）。穴は #756 の新しい項目に書く |
+| 最初の `[1, false]` が fixture の既定に頼る（M5） | 直した（cee07dcf63。ボタンを hidden で焼く） |
+| 今日0人の面で最後まで押す件が無い（提案） | 見送り（#756 の新しい項目に案として書く） |
+| M4 は2行でも捕まえない | 意図どおり（差分の前からの穴。#756 の新しい項目に書く） |
 
 <!-- guide-links -->
 ---
