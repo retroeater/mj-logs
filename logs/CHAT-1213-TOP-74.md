@@ -60,15 +60,46 @@ TOP のチャット（2026-12-11〜13、CHAT-1211-TOP-63〜CHAT-1212-TOP-73）�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。0章あり。指示文に issue は無い
+- 作業ブランチ: work/1213-top はローカル・リモートとも無かったので `git checkout -b work/1213-top origin/cloudflare`（着手時 HEAD eaa5eff5e9）。ログ先行のコミット 46e7827f2a を push
+- 同じ論点の issue（REST の search/issues。`fake_dom`・`jsdom`・`scripts/tests/js`・「JS 検査 ガイド」、クローズ済みを含む）: 当たったのは #756（トップの検査の提案。項目 8 に「jsdom を足さない」の古い前提の記述がある）・#734・#492 など。ガイド文のテストの行を直す issue は無い。#734・#492・#756 の本文とコメントに「ブラウザで確かめる」「テストの行」の記述は無かった
+- 未マージの work/ との重なり: work/1213-prp（CHAT-1213-PRP-177、判断待ち）が CLAUDE.md と docs/decisions/operations.md を変えている。CLAUDE.md は「Chat-Ref」節の着手前の確認の行（テストの行ではない）、operations.md は末尾に別の節（2026-12-13 CHAT-1213-PRP-177）を足すもの。止まる条件の「同じ行・同じ節」には当たらないので進めた。どちらが先にマージしても、operations.md の末尾に節を足す同士の衝突になりうる（両方を残せば解ける）
+- 前提の確かめ（origin/cloudflare = eaa5eff5e9）:
+  - `scripts/tests/js/` に `fake_dom.js` と検査7本（calendar・ime_enter・live・live_status・log・photo_srcset・top_photo）がある。前提のとおり。`fake_dom.js` を require するのは ime_enter・photo_srcset・top_photo の3本
+  - `fake_dom` の語は CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md・.claude/rules/ のどこにも無い。前提のとおり
+  - CLAUDE.md のテストの行（53行目）は前提の文面のとおり
+  - 回し方と CI（前提では要確認）: CI で回すのは check-assets.yml の「共通の部品のテスト」の段だけ（`node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`。手動実行だけ、マージ前）。run-daily ほかのワークフローは `scripts/tests/js/` を回さない。docs/notes/github-actions.md の check-assets.yml の行は「共通の部品のテスト（`node --test`、#564）」とだけ書き、ページの JS の検査を回すことは書いていない（docs/notes/log-page.md の log.test.js の行にだけある）
+- CLAUDE.md の大きさ（作業ブランチの上、`wc -c`）: 着手時 21528 bytes。警告域 25600・上限 27648（check-assets.yml の値）との差は 4072・6120
+
+### 直し（手順2・3）
+
+- CLAUDE.md のテストの行を置き換えた（行は増やさない。出典の Chat-Ref は書かない）。後の大きさは 21744 bytes（+216。警告域まで 3856、上限まで 5904）
+  - 前: 「ビルド・lint の自動化コマンドはなし（HTML/JS はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を`python3 -m unittest discover -s scripts/tests`で回す（CI は docs/notes/github-actions.md「共通の部品」）。」
+  - 後: 「ビルド・lint の自動化コマンドはなし（描画・寸法などの見た目はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を`python3 -m unittest discover -s scripts/tests`、ページの JS の検査は`scripts/tests/js/`（DOM は依存なしの`fake_dom.js`）を`node --test scripts/tests/js/*.test.js`で回す（CI は docs/notes/github-actions.md「ワークフローの一覧」の check-assets.yml と「共通の部品」）。」
+  - 行の後半（`workers/<名前>/test/` の文）は変えていない
+  - 「見た目」の言い直しは fake_dom.js の冒頭の注記（描画・寸法・スクロールは素通りするので Playwright のページで見る）に合わせた
+- 書いた回し方を実行した: `node --test scripts/tests/js/*.test.js` は tests 121・pass 121・fail 0（Node v22.23.5）
+- docs/notes/github-actions.md「ワークフローの一覧」の check-assets.yml の行: 「最後に共通の部品のテスト（`node --test`、#564）」→「最後に共通の部品とページの JS のテスト（`node --test`。`scripts/tests/js/*.test.js` も回す。DOM は依存なしの `fake_dom.js`、#564・#639）」。CLAUDE.md から参照する置き場が実物に合っていなかったため（#639 は check-assets.yml の段のコメントにある番号）
+- 同じ古い記述の洗い出し（CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md。`ブラウザで確か|ブラウザでしか|jsdom|DOM の検査|検査で固めない|HTML/JS|JS の検査` など）: CLAUDE.md の53行目のほかは、docs/notes/birthday-calendar.md の「通知の設定はブラウザでしか確かめられない」（GitHub の通知の設定の話で、JS の検査とは別）だけ。直すものは無かった
+- 成果物のコミット afe714ff39（CLAUDE.md・docs/notes/github-actions.md）
+- docs/decisions/operations.md に「2026-12-13（CHAT-1213-TOP-74）」の節を足した（決定・直したもの・うまくいかなかったこと・前回の約束の結果・次の約束・知見の表。形は CHAT-1209-TOP-60 と CHAT-1212-RSC-48 の節に合わせた）
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
+- レビュー: 差分は docs だけ（コード・生成物・ワークフロー・配信設定を変えていない）なので、docs/notes/self-review.md の対象外
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 33f51708）: https://github.com/retroeater/mj-logs/tree/main/guide/33f51708
+ガイド文書（この版を写した時点の最新、mj f2aa4160）: https://github.com/retroeater/mj-logs/tree/main/guide/f2aa4160
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md

@@ -62,15 +62,96 @@ CHAT-1213-RSC-50 で、日本語版 Wikipedia に本人の記事がある158人�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0章: 「指示」欄の末尾が指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致した。
+- 同じ Chat-Ref のコミットは無かった。`RSC` は同じチャットの連番。
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+- 指示文は見出しの `##` が無い形で貼られていたが、そのまま写した。
+- ブランチの状態:
+  - work/1213-rsc はリモートに無かった（平野さんが削除済み）。
+  - work/1213-rsc-log はマージ済み。
+
+### 作業ブランチの用意と種別 M のコード
+- このコンテナのローカルに work/1213-rsc が残っていた（af3819d4c5）。種別 M のコードを含み、指示の a6e190e506 より1つ新しい（RSC-50 のログに表を足したコミット。コードは同じ）。
+  - 指示の a6e190e506 は、RSC-50 のログを書いた時点の最後のコミット。表を足すコミットはその後に入った。
+  - `git fetch origin a6e190e506` は使わずに、このローカルのブランチを使った。
+- そのブランチに origin/cloudflare を取り込んだ（24d3e259b5）。
+  - docs/logs/CHAT-1213-RSC-50.md が add/add で衝突した。cloudflare 側（work/1213-rsc-log で仕上げた最終の版）を採って解いた。work/1213-rsc 側の版は、その途中の版。
+  - 取り込んだ後の cloudflare との差は、research_candidates.py・research-candidates.yml・test_research_candidates.py の3ファイルだけ。
+- 未マージの work/ で research_candidates.py・research-candidates.yml を変えているのは origin/work/1115-rsc-autowrite だけ（RSC-50 で確かめたまま。新しいブランチは無い）。
+
+### 手順1 前提の確かめ
+- 費用の上限の仕組み: research_candidates.py の `Budget`（`--max-cost`、上限は `MAX_COST_LIMIT` = $5）がある。
+  - 要求の前に「ここまでの実額 ＋ 次の要求の最大の見込み」が上限を超えるなら、呼ばずに `StopCalls` で止まる。呼んだ後は usage で実額を足す。
+  - この試しは `--max-cost 3` で起動した。
+- モデルの既定: ワークフローの入力 model の既定は claude-haiku-5-5。検索・取得の回数の既定は 2（`SEARCH_MAX_USES`）。種別 G と同じ既定を使った。
+- 単価の目安: CHAT-1209-SNB-11 のログの記録では、区分1（1,051人）で $42.24、1人あたり約 $0.040。前提の $0.042 と大きくは違わない。
+- Claude API のキー: ワークフローは、どの種別でも `ANTHROPIC_API_KEY` に Secret `ANTHROPIC_API_KEY_ONEOFF` を渡している（前提のとおり）。
+
+### 種別 N のコード（work/1213-rsc。マージしない）
+- d323ec19cf で足した。
+- 記事の無い人の出し方: 種別 M の `wp_search` に `films=False` を足し、記事の見分けだけをして parse は引かない形にした。
+- 30人の選び方: 記事の無い人を名前で並べ替え、`random.Random(20261213).sample` で29人を選び、平野良栄を足す。
+- 調べ方: 1人1回の問い合わせ。種別 G と同じ `research()`・`Budget`・Web 検索と取得のツール（ryoei.pro を外す）を使う。
+  - 答えのツールは films の配列で、項目は title・year・role・maybe_other・source_url。
+  - system には次を書いた: 範囲（劇場公開と配信オリジナル。テレビ番組と対局の配信は入れない）、「<名前> 麻雀 プロ 出演 映画」の形の検索、同名の別人を返さない、迷うものは maybe_other を true にする。
+- ワークフロー: choice に N を足した。時間の上限を、H と同じく N も60分にした。
+- テスト: FilmTest を2本足した（選び方が並び順に依らず30人になる。films=False で parse を引かない）。`python3 -m unittest discover -s scripts/tests` は OK。
+- どのシートにも書かない（N の経路にシートの書き込みは無い）。
+
+### 手順2 平野良栄の1人での試し（止まる条件に当たった）
+- run 48993853198（d323ec19cf）: 要求の前に「Claude API のエラー(HTTP 400)」で止まった。実額は $0、要求は0回。
+  - 共通の `claude_error`（scripts/convert_x_posts.py）は、HTTP 400 の本文を出さない。
+  - 原因を見るため、この一度きりのブランチでだけ本文の先頭を出すようにした（0230dad831。マージしない）。
+- run 48994000526（0230dad831）: 同じく要求の前に止まった。実額は $0。応答の本文:
+  - `invalid_request_error`「You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.」
+- ryoei-pro-oneoff のワークスペースの利用の上限（前提では $80）に、今月はもう届いている。
+- 手順1の分岐「Claude API が Actions から届かない」に当たるとみて、止まった。ほかのキー・手段は試していない。30人の実行はしていない。
+- Wikipedia はこの試しでは引いていない（targets を指定すると Wikipedia を引かない形のため）。
+
+### 手順4 work/1213-rsc-log とマージ
+- work/1213-rsc-log はマージ済みだったので、`git merge --ff-only origin/cloudflare` で origin/cloudflare に合わせた（33f51708c9）。
+- このログを work/1213-rsc から写した。
+- docs/decisions/pros.md の末尾（CHAT-1213-RSC-50 の節の後）に「## 2026-12-13（CHAT-1213-RSC-51、…、#388）」の節を足し、決定の4点を書いた。今の内容との矛盾は無い。
+- #388 にはコメントしていない。試しを回していないので、書く人数・当たりの数・実額が無いため。
+- work/1213-rsc（最後のコミット b01c78cd07）は、マージも削除もしていない。種別 M・N のコードと、HTTP 400 の本文を出す一時の直しが入っている。
+- 新しい文脈のサブエージェントによる種別 N のレビューは、していない。Claude API の要求が1回も通らず、中断したため。続きの指示で実行するときに、レビューしてから回す。
+- cloudflare へ push した（33f51708c9..a4ce5b55cc）。差分はこのログと docs/decisions/pros.md だけ。
+
+## 報告
+
+- 状態: 中断
+- ブランチ:
+  - work/1213-rsc: 種別 N のコード。マージしない。指示のとおり残した（全員の実行の指示で使い続けるか、平野さんが画面で消す）。
+  - work/1213-rsc-log: このログと決定。cloudflare へ入れた。
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-RSC-51.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-rsc
+- 確認用URL: なし（生成物・ページは変えていない）
+- マージ: ログと決定のみ（a4ce5b55cc。work/1213-rsc-log から。work/1213-rsc のコードはマージしない）
+- issue: なし（#388 にはコメントしていない。試しを回していないため）
+- 判断が必要なこと:
+  1. Claude API のキー ryoei-pro-oneoff のワークスペースが、利用の上限に届いていた。応答は HTTP 400 で「You have reached your specified workspace API usage limits. You will regain access on 2027-01-01 at 00:00 UTC.」。
+     - 平野良栄の1人の試しも、要求の前に止まった。実額は $0。
+     - 進めるには、ワークスペースの上限を上げる・別のキーを使う・1月まで待つ、のどれかが要る。どれにするかを決めてほしい。
+     - 11月分のクレジットは 2026-12-17 に失効する（前提）。
+  2. マインドアスリート（Mind Games）が拾えるかは、まだ確かめられていない（1人の試しが動かなかったため）。
+- 未確認の項目:
+  - 記事の無い人の数（1,098 − 158 の見込みとの差）。Wikipedia を引く前に止まったため。
+  - 30人の当たりの数と実額。
+  - 種別 N の差分のレビュー（中断のため、していない）。
+- エラー: Claude API が HTTP 400（ワークスペースの利用の上限）を返した（run 48993853198・48994000526）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 33f51708）: https://github.com/retroeater/mj-logs/tree/main/guide/33f51708
+ガイド文書（この版を写した時点の最新、mj f2aa4160）: https://github.com/retroeater/mj-logs/tree/main/guide/f2aa4160
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
