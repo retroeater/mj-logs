@@ -68,16 +68,30 @@ CHAT-1212-TSF-02 で止めた work/1211-tsf（title/ の入口で、検索結果
   - 0件の案内（390px、?taikai=houou で「女流桜花」）の画面: 画素の差なし（`getbbox()` が `None`）
   - 絞り込み × 検索・0件と解除・指の tap の確かめ: 「すべて OK」
 
+### 手順3（マージ）
+
+- 検査の手動実行: 作業ブランチ（48f6655625）で `check-assets.yml` を workflow_dispatch で起動 → run 48963135366 が success
+- push 直前の再 fetch で `origin/cloudflare` が e79fc99b2a → 5f1299ccd5 に進んでいた（live/ の変更: `assets/live.js`・`docs/decisions/live.md`・LVP-117・118 のログ・`docs/notes/live-page-design.md`・`scripts/tests/js/live_status.test.js`。title/ と重ならない）。`git merge --no-edit origin/cloudflare` で取り込み → 衝突なし（f543d71776）。テスト全件をもう一度 → `OK (skipped=1)`
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真、cloudflare との差は上の7ファイルのまま。`git push origin work/1211-tsf:cloudflare` → **`5f1299ccd5..f543d71776  work/1211-tsf -> cloudflare`**（push は拒否されなかった）
+- 本番の check-run「Workers Builds: mj」（f543d71776）: completed / success
+- 自動の再生成: `regenerate-page.yml` は push では動かない作り（workflow_dispatch と workflow_call だけ）。f543d71776 の Actions の run は0件で、`chore: regenerate` のコミットも乗っていない（マージで生成物は変わっていない）
+- 本番の確かめ（Playwright、UA に `mj-internal`）:
+  - ビルドの success の直後の1回目は、`/assets/title.js?v=…` が古い版を返した（`cf-cache-status: HIT`、新しい関数の名前が0件）。数分後には作業ブランチの `assets/title.js` と `cmp` で一致し、クエリなしの `/assets/title.js` も新しい版を返した
+  - /title/?taikai=houou&v=tsf03x3 で「女流桜花」→ 状態の文「該当する選手はいません。絞り込みを外すと30人います」、そのすぐ下に「絞り込みを解除」（出ている）、結果0行、1行は「タイトル戦: 鳳凰戦」
+- #734 にマージしたことをコメントした（本文・状態・ラベルは変えていない）
+- 決定の記録の漏れ: この指示の決定（マージしてよい）を、マージより前のコミットで docs/decisions/title.md に入れ忘れた（docs/notes/branch-operations.md「マージするとき」）。マージの後の追いの push は docs/logs だけと決まっているので、決定の追記は作業ブランチ work/1211-tsf にだけ入れ、cloudflare へは入れていない（「判断が必要なこと」）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1211-tsf
-- ログ: https://github.com/retroeater/mj/blob/work/1211-tsf/docs/logs/CHAT-1212-TSF-03.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1212-TSF-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-tsf
-- 確認用URL: なし
-- マージ: 未
-- issue: #734
-- 判断が必要なこと: なし
+- 確認用URL: なし（マージ済み。本番の /title/?taikai=houou で確かめた）
+- マージ: 済（f543d71776。範囲 5f1299ccd5..f543d71776）
+- issue: #734（マージしたことのコメント）
+- 判断が必要なこと:
+  - この指示の決定（「work/1211-tsf を cloudflare へマージしてよい」）を、マージより前に docs/decisions/title.md へ入れ忘れた。追記は作業ブランチ work/1211-tsf にだけあり、cloudflare には入っていない（マージ後の追いの push は docs/logs だけ、という規則に従った）。「マージしない指示のログ」と同じ手順（docs/logs と docs/decisions だけを送る）で cloudflare へ入れてよいか。入れれば work/1211-tsf はマージ済みになる
 - 未確認の項目: なし
 - エラー: なし
 
