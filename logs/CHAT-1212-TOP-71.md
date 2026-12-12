@@ -49,15 +49,56 @@ Chat-Ref: CHAT-1212-TOP-71
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。指示文に対象の issue は無い
+- 作業ブランチ: work/1212-top-2 はローカルにもリモートにも無かったので `git checkout -b work/1212-top-2 origin/cloudflare`（79cda58bb0）。ログ先行のコミット 41920a0596 を push
+- 未マージの work/ で手順1の5ファイルを変えているものは無い（各ブランチで `git diff --name-only origin/cloudflare...<branch> -- <5ファイル>` が空）
+- 前提は実物どおり: 生成は `DOJO_NONE` と `dojo_panel()` の `<p class="mj-top-none" data-top-none>`（今日が焼く日に無ければ hidden なし）。`assets/top.js` の `setupDays()` が、今日の行が出ているかで `data-top-none` を出し入れしていた。誕生日の面の「今日の誕生日の選手はいません」は同じ `.mj-top-none`・`data-top-none` の部品で、`setupBirthdays()` が別に出し入れする。`setupDays()` を使う「今日は何の日？」（`onthisday_panel()`）は `data-top-none` を焼かないので、`setupDays()` の出し入れは道場部ゲストだけのものだった
+
+### 直し（手順2、993651b976）
+
+- 生成: `DOJO_NONE` の定数と `dojo_panel()` の1行を消した（`html = []` から始める）。docstring を「今日が0人の日は次回の小見出しから始める」に直した
+- JS: `setupDays()` の `data-top-none` の出し入れ（4行）を消し、関数の前のコメントを直した。`.mj-top-none` の CSS は誕生日の面とお気に入りの予定（`favoriteMessage()`）が使うので残した
+- 検査（test_top_page.py）: DojoTest の今日がいる日の検査に `data-top-none` が無いことを足し、`test_nobody_today_then_next` を `test_nobody_today_starts_with_next`（「いません」と `data-top-none` が無い、焼いた時点で出ている最初の行が `data-day-next` の「次回 · 11月8日（日）」）に置き換え、`test_dojo_none_keeps_the_birthday_none`（誕生日の今日が0人の日の render 全体で `data-top-none` は誕生日の1つだけ）を足した。今日も次回もいない日に面を隠すことは既存の `test_no_next` が押さえる
+- 変異（scratchpad の mut71.py。1つずつ入れて test_top_page.py を回し、戻す）: 5件すべて落ちた
+  - 修正前の1行を戻す → 3件落ちる（`test_today_and_next_under_their_labels`・`test_nobody_today_starts_with_next`・`test_dojo_none_keeps_the_birthday_none`）
+  - 1行を常に hidden で焼く → 同じ3件
+  - 今日の小見出しを常に出す → `test_nobody_today_starts_with_next`
+  - 誕生日の「いません」の1行を焼かない → 3件（`test_nobody_today_shows_the_none_line` ほか）
+  - 道場部ゲストの見出しを常に出す（面を隠さない） → `test_no_next`
+- docs/notes/top-page.md の道場部ゲストの節を直した。docs/decisions/top.md に TOP-71 の節を足し、2026-12-08（TOP-47）の「今日のゲストが0人の日は…1行の下に次回を出す」の行末に置き換えの印を付けた
+
+### 確かめ（手順3）
+
+- (a) `python3 -m unittest discover -s scripts/tests`: Ran 3207 tests、OK（skipped=1。OGP の字体の無い環境で飛ばす検査）
+- (b) top_page の再生成（run 48914046423、success、head 993651b976）→ 710360aeec を ff で取り込んだ。`git diff --stat origin/cloudflare -- index.html top/` は index.html の −1 行だけで、`<p class="mj-top-none" data-top-none>今日の道場部ゲストはいません</p>` の削除。毎朝の分の差は無かった
+- (c) 撮影（scratchpad の top69/shot71.js、390px × 明暗、ローカルの http.server）。2026-12-12（土）は今日のゲストがいない日なので、今日がいない日は作業ツリーの index.html をそのまま撮り、今日がいる日と誰もいない日はブラウザの時計（Playwright の `clock.setFixedTime`）を変えて撮った。明暗とも pageerror 0、同じ結果:
+  - 今日がいない日（2026-12-12）: 最初の行は「次回 · 12月14日（月）」、行1、面の中の `.mj-top-none` 0
+  - 今日がいる日（2026-12-14 10:00 JST）: 「今日 · 12月14日（月）」「次回 · 12月15日（火）」、行2
+  - 今日も次回もいない日（2027-01-20、焼いた予定の後）: 見出しと面が隠れる
+  - 誕生日の面の `data-top-none` はどれも1つ残る
+- (d) 新しい文脈のサブエージェント（general-purpose）に 993651b976 の差分を1回レビューさせた。結果は要修正0件。サブエージェントは test_top_page.py 123件 OK、修正前の scripts/ に新しい検査を当てると道場部ゲストの3本が落ちること、消した `DOJO_NONE`・`setupDays()` の処理の参照がトップの分として残っていないこと、残すべきもの（`.mj-top-none` の CSS・`setupBirthdays()`・`favoriteMessage()`・`BIRTHDAY_NONE`）が残っていることを確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: `test_dojo_none_keeps_the_birthday_none` は誕生日の1行を BirthdayTest と重ねて見ている。新しいのは render 全体で `data-top-none` が1つだけの点 | 意図どおり（決定の「誕生日の『いません』は残る」を道場部ゲストと同じ render で確かめるため） |
+| 提案: generate_top_page.py の `DOJO_TITLE` の上のコメント「今日の人と、その下に明日の人」は「次回」の決定より前の書き方 | 見送り（差分の外。レビューの後に直さない） |
+| マージ前の確かめ: JS だけが先に出ると、焼いた1行が出たままになる。作り直した index.html を同じマージに入れ、`data-top-none` が誕生日の1つだけになることを確かめる | 意図どおり（(b) の 710360aeec を同じマージに入れる。作り直した index.html の `data-top-none` は1件） |
+
+- 公開対象の検査: push では走らなくなっている（2026-12-12、CHAT-1212-WKP-60。docs/notes/branch-operations.md「マージするとき」）。REST の dispatches で作業ブランチに手動実行した（run 48914235657、head 710360aeec、success）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 35d52ba7）: https://github.com/retroeater/mj-logs/tree/main/guide/35d52ba7
+ガイド文書（この版を写した時点の最新、mj b0723ef8）: https://github.com/retroeater/mj-logs/tree/main/guide/b0723ef8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md
