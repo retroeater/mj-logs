@@ -82,16 +82,24 @@ CHAT-1212-TOP-72 の判断待ち（レビューの要修正）への回答を入
 
 - (a) `python3 -m unittest discover -s scripts/tests`: Ran 3237 tests、OK（skipped=1。OGP の字体の無い環境で飛ばす検査）。`workers/` 以外の JS の検査（check-assets.yml の段と同じ `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`）: tests 143、pass 143、fail 0
 - (b) top_page の再生成（run 48987900176、success、head 81f0f5ebd6）: ログは「index.html は変わりません」で、コミットは無かった（作業ブランチの index.html は TOP-72 の再生成 be6530a74c のまま）。`git diff --stat origin/cloudflare -- index.html top/` は index.html の +27/−27 だけで、` srcset="…"` を除くと origin/cloudflare の index.html と同じ（`diff` で差なし）。srcset の付いた行は27（写真は41）。毎朝の分の差は無かった
+- check-assets の手動実行（run 48988094879、head caff273d50）: success
+- (c) 新しい文脈のサブエージェントのレビュー（対象 81f0f5ebd6）: 要修正 0 件、提案 3 件。差分の範囲、修正前の top.js で3件とも落ちること、変異14件（12件は落ちる）、fake_dom.js の手当てがブラウザの動きと合うこと、日付の境界（JST の0時・閏日など6つの時刻）で 3/3 通ることを確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: top.js の写しで「srcset が無く currentSrc が src と違う」ときの偽を見るケースが抜けた（`hasAttribute` の判定を消す変異が通る）。ブラウザでは srcset が無ければ通常 currentSrc は src と同じで、実害はほぼ無い | 直さない（レビューの後に直さない）。#756 にコメント 7653707331 で残した |
+| 提案2: test_x_images.py の node の呼び出しが test_top_page.py の `run_js` とほぼ同じ | 直さない。今の形でも動く。#756 の同じコメント |
+| 提案3: test_x_images.py の docstring「サイトのトップ〈…〉のほかの系列」は「サイトのトップ以外の系列」の方が曖昧でない | 直さない。#756 の同じコメント |
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fe0d53a）: https://github.com/retroeater/mj-logs/tree/main/guide/2fe0d53a
+ガイド文書（この版を写した時点の最新、mj a30f82cf）: https://github.com/retroeater/mj-logs/tree/main/guide/a30f82cf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fe0d53a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a30f82cf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
