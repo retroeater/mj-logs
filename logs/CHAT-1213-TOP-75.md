@@ -96,17 +96,32 @@
 - (d) 項目 8 の `assertIn` を外す前と後で `python3 -m unittest discover -s scripts/tests`: どちらも OK（skipped=1）
 - `node --test scripts/tests/js/*.test.js`: tests 126・pass 126・fail 0。check-assets の段と同じ `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`: 151・151・0
 - 差分の範囲: `git diff --stat 3e77613089 07d8b29ead` は scripts/tests/ の下の5ファイルだけ（本体のコード・生成物は変えていない）
+- check-assets の手動実行（run 48997124089、head 93ec18114d）: success
+
+### レビュー（docs/notes/self-review.md）
+
+- 新しい文脈のサブエージェント（対象 07d8b29ead）: 要修正 0 件、提案 4 件。範囲（scripts/tests/ の下だけ、fake_dom.js は `replaceWith` だけ）、work/1212-srv・origin/cloudflare との `git merge-tree` が衝突なし、work/1212-srv をマージした木で JS の検査 133 件が通ること、JS の変異 28 件と Python の変異 2 件（直す前の版は通る）、4つの時刻帯で通ること、`replaceWith` の変更がブラウザの動きと合うことを確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: test_top_page.py の `test_dojo_more_adds_later_days`・`test_favorites_info_replaces_the_guide` にもソースの文字列の `assertIn` が残る | 見送り（項目 8 の外。#756 にコメント 7655584497 で項目 10 として残した） |
+| 提案2: `info.textContent` の確かめは偽の DOM の値を見ているだけ。`DOJO_STEP` などの写しは一致を確かめていない | 直した（0f091c700e。何を見ているかをコメントに書いた。焼く文言は FavoritesPanelTest が見る） |
+| 提案3: fake_dom.js の `replaceWith` の文字の扱いは分かって選んだ簡略化 | 直した（0f091c700e。CLAUDE.md「コード規約」の `簡略化:` の印に書き直した） |
+| 提案4: 偽の DOM の部品が生成の形と少し違う（「（使い方）」・`aria-hidden`・「もっと見る」の hidden） | 見送り（検査の強さに影響しない。#756 の同じコメントで項目 11） |
+
+- 0f091c700e はコメントだけの直し（JS の検査 126 件・Python の全件 OK を確かめた）なので、2回目のレビューはしていない
+- #756 にコメント 7655584497（済んだ項目 1・2・8・9 とコメントの 1、残る項目 3〜7・コメントの 2・3・レビューの提案 10・11）。issue は閉じていない
 
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ae39fb39）: https://github.com/retroeater/mj-logs/tree/main/guide/ae39fb39
+ガイド文書（この版を写した時点の最新、mj 1b20b0a3）: https://github.com/retroeater/mj-logs/tree/main/guide/1b20b0a3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1b20b0a3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
