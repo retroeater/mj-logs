@@ -52,6 +52,49 @@ CHAT-1211-WKP-58 は、レビューで要修正が1件（止めて抜けた URL 
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 貼る時機の前提: origin/work/1211-wkp-gsc の docs/logs/CHAT-1211-WKP-58.md の `## 報告` は「状態: 判断待ち」「マージ: 未（レビューで要修正が出たため）」。前提のとおり
+- 同じ Chat-Ref のコミット: なし
+- 作業ブランチ: ローカルの work/1211-wkp-gsc は origin/work/1211-wkp-gsc と同じ（15e6ebd166）。`git checkout work/1211-wkp-gsc`
+- #564: 他セッションの着手中コメントは無し（最後は CHAT-1212-WKP-60 の完了 7639209662）。着手中コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7639980509
+- CHAT-1211-WKP-58 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1212-WKP-59` を足した（7cf076ebc9。`## 指示` 欄が変わらないことを diff で確かめた）
+
+### origin/cloudflare の取り込み
+
+- `git merge origin/cloudflare`（CHAT-1212-WKP-60 の hook と check-assets の手動実行の手順をこのブランチにも入れるため、着手のすぐ後に取り込んだ）。docs/decisions/automation.md が衝突した（追記どうし: こちらの WKP-56〜58 の節と、cloudflare の WKP-54・WKP-60 の節が同じ末尾に足されていた）。両方を残して解いた（df434f7231）:
+
+```
+## 2026-12-11（CHAT-1211-WKP-58、#564）
+（…3行…）
+- 作業中の回答: なし
+
+## 2026-12-11（CHAT-1211-WKP-54、#564・#170）
+（…）
+## 2026-12-12（CHAT-1212-WKP-60、#564・#170）
+（…）
+- 作業中の回答: なし
+```
+
+- 解き方の注意: 両側の末尾の「- 作業中の回答: なし」が共通の行として衝突の外に出て、WKP-58 の節から抜けていたので戻した。`git diff --stat origin/cloudflare -- docs/decisions/automation.md` は追加20行・削除0行（WKP-56〜58 の節だけ）
+
+### 再試行の数え方の直し（手順2）
+
+- `inspect_one` の止めて抜ける2か所（待ちの前・待ちの後の判定）を `return None, STOPPED_REASON, attempt` から `max(attempt - 1, 0)` にした（`attempt` は送った呼び出しの数。再試行はそのうち最初の1回を除いた数）。コメント「止めて抜けるときの再試行は、送った呼び出し(attempt 回)のうち最初の1回を除いた数」
+- 前提のコメントの直し: 取り直しの待ちの `sleep` の上に `# 簡略化: 止めた後も、この取り直しの待ちと pacer.wait の中で寝ているスレッドは寝てから抜ける(終わるまでが最大「時間切れ＋45秒」延びる)。縮めるなら pacer.stopped.wait(秒) で待つ`。待ちの前の判定のコメントを「止めた後に番の待ち・429 の全体の待ちに入らない(取り直しの待ちは上で済んでいる)」にした
+- 足した検査（scripts/tests/test_inspect_gsc_urls.py `ParallelTest`）:
+  - `test_止めて抜けたURLの再試行は送った数`: 503 を返し続けるセッションで、(1) 1回目の取り直しの待ちの間に止める → 再試行 0・呼び出し 1、(2) 2回目の取り直しの待ちの間に止める → 再試行 1・呼び出し 2、(3) 全体の待ちの間に止める（待ちの後の判定で抜ける）→ 再試行 0・呼び出し 1
+  - `test_止まった回の再試行の集計は送った数と合う`: `inspect_all` で u0 が 503 の後の取り直しの待ち（0.3秒）の間に u1 が 403 で止める → 呼び出し u0・u1 各1回、`stats["retries"]` は 0（CHAT-1211-WKP-58 のレビューの再現と同じ形）
+- 確かめ:
+  - 直した後: `python3 -m unittest scripts/tests/test_inspect_gsc_urls.py` → 46件 OK。全体 `python3 -m unittest discover -s scripts/tests` → OK (skipped=1)
+  - 直す前のコード（取り込みの後の版）: 足した検査が4件 FAIL（集計1・送った数の3つの subTest）、ほかの44件は通る（書き出す行・飛ばした数・呼び出しの数を見る既存の検査は直す前後で同じ結果）
+  - 1か所ずつ戻す: 待ちの前だけ戻す → 3件 FAIL（集計・待ちの前の2つの subTest）／待ちの後だけ戻す → 1件 FAIL（待ちの後の subTest）／`max` を外して `attempt - 1` にする → 既存の3件が FAIL（1回も送らずに抜けたとき -1 になる）
+- コミット: d0800e8c11（scripts/inspect_gsc_urls.py 8行・scripts/tests/test_inspect_gsc_urls.py 40行）
+- マージ前の検査の手動実行（CHAT-1212-WKP-60 で変わった手順）を d0800e8c11 で起動した: https://github.com/retroeater/mj/actions/runs/48906265183
+
 <!-- guide-links -->
 ---
 
