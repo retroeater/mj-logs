@@ -80,7 +80,7 @@ title/ の入口で「W」などと打つと、検索結果の上に「WRCリー
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1213-TSF-09
 - ブランチ: work/1213-tsf
 - ログ: https://github.com/retroeater/mj/blob/work/1213-tsf/docs/logs/CHAT-1213-TSF-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-tsf
@@ -97,12 +97,12 @@ title/ の入口で「W」などと打つと、検索結果の上に「WRCリー
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 33f51708）: https://github.com/retroeater/mj-logs/tree/main/guide/33f51708
+ガイド文書（この版を写した時点の最新、mj 4dca7c9e）: https://github.com/retroeater/mj-logs/tree/main/guide/4dca7c9e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
