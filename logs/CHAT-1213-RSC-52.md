@@ -49,15 +49,77 @@ CHAT-1213-RSC-51 は、ワークスペース ryoei-pro-oneoff の利用の上限
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章ゲート: 指示文の最後の行（「この行が指示文の最後の行です。」）まで貼られていることを確かめた
+- 同じ Chat-Ref のコミット: なし。`RSC` は RSC-51 の続きで重複ではない
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の行がある（`##` の見出しではなく本文の行で貼られていた）
+- #388: open
+- work/1213-rsc: リモートに b01c78cd07 で残っていた（RSC-51 のまま）。origin/cloudflare を取り込み（a8eabc62ca）、RSC-51 のログの add/add の衝突は cloudflare 側（`--theirs`）で解いた
+- work/1213-rsc-log: リモートに f2aa41604f（cloudflare にマージ済み）。手順3で origin/cloudflare へ早送りしてから使う
+
+### 種別 N の差分の見直し
+
+- 新しい文脈のサブエージェントに種別 N の差分（scripts/research_candidates.py・ワークフロー・テスト）を見せた。要修正: なし
+- 任意の指摘: (1) 平野良栄が記事の無い人に入っていなければ 29人になる (2) 上限で人の途中で止まると1人あたりの額がずれる (3) 出力は最後にまとめて出すので、時間切れ・落ちたときは残らない (4) 声の出演の書き方、Mind Games がドキュメンタリーとして外れるおそれ (5) 全員の見込み額は出さない（1人あたり × 記事の無い人数で手で出す）
+- (4) の声の出演だけ、プロンプトに「声の出演は「声: 役名」と書く」を足した（e7641fd8b0、work/1213-rsc のみ）。ほかは今回の試しに影響しないので直さない
+
+### 平野良栄の1人（run 48995627000、e7641fd8b0）
+
+- 成功。要求 1回・検索 1回・$0.0122・作品 1件
+- 返った作品: 「マインドアスリート 彼らが挑む実験ドキュメンタリー」（公開年は空、出演の形「麻雀プロとして出演」、同名の可能性は空、出典 https://www.icualumni.com/interview/guest083 ）。Mind Games は見つかった
+
+### 30人（run 48995713349、e7641fd8b0、上限 $3）
+
+- 成功。利用の上限・クレジットのエラーは返らなかった。シートへの書き込みなし（Sheets API は get 系の3回だけ）
+- 在籍 1098人、本人の記事のある人 158人、記事の無い人 940人（1098 − 158 = 940 との差 0）
+- 選んだ人（種 20261213 で 29人 + 平野良栄）: 安田玲香、山屋洋平、安良岡真功、高村翔、柿添誠、高橋侑希、木戸僚之、沼山亮、西川茂樹、朝野叶、香月佑海、高村龍一、泉亮多、阿部龍之介、佐藤浩樹、三苫太矩也、山下敬介、堀祐大、小屋史、西村諒太、佐藤凌、中村健太郎、チャップマン、中村裕之、伊藤康介、菅野直、福原剛、麻生知花、高地真生、平野良栄
+- 作品が1件以上返った人: 30人中 1人（3%、平野良栄だけ）。作品 1件
+- 実額: $0.6408（要求 30回・検索 53回・取得 0回）。1人あたり $0.0214
+- この指示で使った額: $0.6530（1人の試し $0.0122 + 30人 $0.6408。平野良栄は2回調べた）
+- 記事の無い全員（940人）の見込み: $0.0214 × 940 ≒ $20.1（決定の「全員で約 $45 まで」の内）
+- 1人ごとの額は 1回の検索で $0.012 前後、2回で $0.024 前後。29人は作品 0件で、いずれも submit で終わった（tool_use）
+
+| 登録名 | 作品の題 | 公開年 | 出演の形 | 同名の可能性 | 出典 URL |
+|---|---|---|---|---|---|
+| 平野良栄 | マインドアスリート 彼らが挑む実験ドキュメンタリー |  | 麻雀プロとして出演(本人出演のドキュメンタリー。チェス・eスポーツ・メモリースポーツの選手と共演) |  | https://www.icualumni.com/interview/guest083 |
+
+### 記録とマージ（work/1213-rsc-log）
+
+- work/1213-rsc-log を origin/cloudflare（c56e2ec0e0）へ早送りし、このログを work/1213-rsc から写した
+- CHAT-1213-RSC-51 のログの `## 報告` の状態を「中断 / 続き: CHAT-1213-RSC-52」にした
+- docs/decisions/pros.md の末尾に「## 2026-12-13（CHAT-1213-RSC-52、出演映画の Web 検索の試し、#388）」の節で決定3つを書いた
+- cloudflare へマージした（293700fa61。push の前に origin/cloudflare を取り込んだ。衝突なし）
+- #388 にコメントした（issuecomment-7655403161）
+
+## 報告
+
+- 状態: 完了
+- ブランチ:
+  - work/1213-rsc: 種別 N のコード（声の出演のプロンプトの直し e7641fd8b0 を足した）。マージしない。指示のとおり残した。
+  - work/1213-rsc-log: このログ・CHAT-1213-RSC-51 のログの直し・決定。cloudflare へ入れた。
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-RSC-52.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-rsc
+- 確認用URL: なし（生成物・ページは変えていない）
+- マージ: ログと決定のみ（293700fa61。work/1213-rsc-log から。work/1213-rsc のコードはマージしない）
+- issue: #388 に試しの人数・当たりの数・実額をコメントした（https://github.com/retroeater/mj/issues/388#issuecomment-7655403161 ）。本文・状態・ラベルは変えていない
+- 判断が必要なこと:
+  1. 記事の無い全員（940人）を回すか。30人で当たりは1人（3%、平野良栄だけ）。見込みの額は $0.0214 × 940 ≒ $20.1。ただし当たった1人は種で選ばずに足した平野良栄で、無作為に選んだ29人の当たりは0人（全員でどれだけ返るかは、この試しからは見積もれない）。
+  2. work/1213-rsc はマージせず残した。全員を回す指示で使い続けるか、平野さんが画面で消す。
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4dca7c9e）: https://github.com/retroeater/mj-logs/tree/main/guide/4dca7c9e
+ガイド文書（この版を写した時点の最新、mj 0a086389）: https://github.com/retroeater/mj-logs/tree/main/guide/0a086389
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4dca7c9e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md

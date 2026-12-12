@@ -93,15 +93,40 @@
 - docs/notes/cloudflare.md 660行: 「（ゲートを設けるかどうかは#170で検討中、保留）」→「（ゲートは設けない。2026-12-13 に #170 で決定。Claude Code の cloudflare への push は、mj-git-guard が check-assets の success の無いものを止める。docs/notes/skills.md「git の hook（mj-git-guard）」）」
 - docs/decisions/automation.md の末尾に「2026-12-13（CHAT-1213-WKP-67、#170）」の節を足した
 
+### マージ
+
+- check-assets を作業ブランチで手動実行した（docs/handover.md・docs/notes/ は hook が検査を求める範囲）: run 48996438805（c56e2ec0e0）は success
+- 再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真で、差が docs/decisions/automation.md・docs/handover.md・docs/logs/CHAT-1213-WKP-67.md・docs/notes/cloudflare.md だけ（止まる条件の範囲）であることを確かめて push した: cloudflare 3e77613089..c56e2ec0e0
+- c56e2ec0e0 の check-runs は check（success）だけ。docs/** だけの push なので Workers Builds は走らない（docs/notes/cloudflare.md の Build watch paths）
+
+### 手順3
+
+- #170 に決定と記録先をコメントした: https://github.com/retroeater/mj/issues/170#issuecomment-7655390227
+- ラベル「状況: 保留」を外し（残りは「分野: インフラ」）、REST の PATCH（state=closed）で閉じた。state は closed
+- #564 に、「平野さんの決定がまだ無いもの」から #170 の扱いが外れたとコメントした: https://github.com/retroeater/mj/issues/564#issuecomment-7655392169
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-WKP-67.md
+- 比較URL: https://github.com/retroeater/mj/compare/3e77613089...c56e2ec0e0
+- 確認用URL: なし（docs のみ）
+- マージ: 済（cloudflare 3e77613089..c56e2ec0e0。この最終ログは docs/logs だけの追いの push）
+- issue: #170（閉じた。着手中 https://github.com/retroeater/mj/issues/170#issuecomment-7655353110 、決定 https://github.com/retroeater/mj/issues/170#issuecomment-7655390227 ）、#564（https://github.com/retroeater/mj/issues/564#issuecomment-7655392169 ）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3e776130）: https://github.com/retroeater/mj-logs/tree/main/guide/3e776130
+ガイド文書（この版を写した時点の最新、mj 0a086389）: https://github.com/retroeater/mj-logs/tree/main/guide/0a086389
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md

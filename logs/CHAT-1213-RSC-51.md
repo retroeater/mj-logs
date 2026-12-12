@@ -122,7 +122,7 @@ CHAT-1213-RSC-50 で、日本語版 Wikipedia に本人の記事がある158人�
 
 ## 報告
 
-- 状態: 中断
+- 状態: 中断 / 続き: CHAT-1213-RSC-52
 - ブランチ:
   - work/1213-rsc: 種別 N のコード。マージしない。指示のとおり残した（全員の実行の指示で使い続けるか、平野さんが画面で消す）。
   - work/1213-rsc-log: このログと決定。cloudflare へ入れた。
@@ -146,12 +146,12 @@ CHAT-1213-RSC-50 で、日本語版 Wikipedia に本人の記事がある158人�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f2aa4160）: https://github.com/retroeater/mj-logs/tree/main/guide/f2aa4160
+ガイド文書（この版を写した時点の最新、mj 0a086389）: https://github.com/retroeater/mj-logs/tree/main/guide/0a086389
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2aa4160/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0a086389/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
