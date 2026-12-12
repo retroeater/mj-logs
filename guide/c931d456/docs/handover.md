@@ -6,11 +6,11 @@
 **この文書は現状・ルール・次にやることだけを書く。** 実装記録は `docs/notes/`、issue単位の経緯は GitHub Issues、過去の履歴は
 `docs/notes/handover-archive-2026.md`。書き方・容量は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
 
-最終更新: 2026-12-12
+最終更新: 2026-12-13
 
+- **本番反映のゲートは設けないと決めた（#170 を閉じた。2章の本番反映の行を直した）**
 - **最強戦の再生成は予約の起動では月曜だけにした（#564。契機の参照の行を直した）**
 - **`gh-pages` ブランチを廃止した（2章の旧環境の行・4章の節を外した。ブランチの削除は平野さんの手作業）**
-- **6章の退役した `docs/new-site-design.md`・`docs/astro-migration-study.md` の行を外した（今も有効な決まりは `docs/notes/design.md` などへ移した）**
 
 ---
 
@@ -54,7 +54,7 @@ GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切�
 公開しないファイルは `.assetsignore`（CLAUDE.md「構成」「方針」、#133）。
 `_redirects`（先頭行は CLAUDE.md「禁止事項」）・`html_handling`・canonical の基準（#560）・`_headers`（CSP とキャッシュ制御、#92）は `docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」。
 
-**本番反映**は CLAUDE.md「構成」（ゲートは #170）。設定値・確認範囲は `docs/notes/cloudflare.md`「本番反映（デプロイ）の仕組み」、セッションからの到達は `docs/notes/cloud-sessions.md`「ネットワーク」（#328）。
+**本番反映**は CLAUDE.md「構成」（ゲートは設けない〈#170〉。Code の cloudflare への push は mj-git-guard が検査の success の無いものを止める、`docs/notes/skills.md`「git の hook（mj-git-guard）」）。設定値・確認範囲は `docs/notes/cloudflare.md`「本番反映（デプロイ）の仕組み」、セッションからの到達は `docs/notes/cloud-sessions.md`「ネットワーク」（#328）。
 
 ### ページ構成
 

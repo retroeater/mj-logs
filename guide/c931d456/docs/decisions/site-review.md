@@ -751,3 +751,31 @@ CHAT-1211-SRV-33 への答え: 判断の書き足し先の「判断7」はチャ
 - チャット側の前提（平野さんの決定ではない）: 最初の指示は調べと設計案だけにし、移す作業は平野さんの答えの後に分けて出す
 - 状態: 判断待ち（候補の部品の棚卸しと、まとめ方の設計案・差の解き方・移す順を出した。判断は CHAT-1212-SUG-01 のログの `## 報告`「判断が必要なこと」の 1〜10・12）
 - 作業中の回答: なし
+
+## 2026-12-12（CHAT-1212-SRV-43）
+
+- 決定（平野さん）: SRV-42 の判断1（直す範囲）は案A。起きるページをすべて直す（pro/・title/・log/・動画の一覧4つ〈video_wayhome.js〉・calendar/・houou 系の個人成績4つ〈league.js〉・saikyo/players/・共通ナビの「AI に質問」）。pro/compare/・saikyo/vs/・houou/forecast/ は直さない。欄の autocomplete="off" を外す案C は採らない
+- 決定（平野さん）: SRV-42 の判断2（直す系列）は案A。SRV が1本の指示で8つの JS をまとめて直し、各 JS に WebKit の動きをまねる node の検査を1本ずつ残す。各系列の受け持ちのファイルを変えてよい（CHAT-1211-SRV-37 と同じ扱い）
+- 決定（平野さん）: live/ は変えない（LVP の版が正）
+- チャット側の判断（平野さんの決定ではない）: SRV-42 の判断3（saikyo/players/ の pageshow が WebKit が欄を空にする前に pinned() を見る）は SRV-37 の直し漏れ。この直しで setTimeout(0) の後に回す
+- 実装の選択（Code）: live/ の URL から戻す形でなく、pagehide で覚えた欄の値を pageshow(persisted) の setTimeout(0) の後に入れ直す形にそろえた（URL に語を書かないページがあり、bfcache は一覧を離れたときのまま残すため）
+- 状態: 中断（範囲の決定が置き換わり、平野さんが止めた。続きは CHAT-1212-SRV-44）
+- 作業中の回答: なし
+
+## 2026-12-12（CHAT-1212-SRV-44）
+
+- 決定（平野さん）: SRV-42 の判断1（直す範囲）は案A のまま。pro/compare/・saikyo/vs/・houou/forecast/ は直さない。欄の autocomplete="off" を外す案C は採らない
+- 決定（平野さん）: SRV-42 の判断2（直す系列）は案C（2026-12-12 23:45、SUG のチャットで。23:37 に SRV のチャットで答えた案A〈CHAT-1212-SRV-43 の節〉は、これで置き換わる）。SRV は絞り込みだけの欄4つ（title/・log/・動画の一覧4つ〈video_wayhome.js〉・calendar/）を直す。候補の部品を使う欄（houou 系の個人成績〈league.js〉・pro/・saikyo/players/・共通ナビの「AI に質問」〈top_ask.js・nav.js〉）は SUG（#752）が部品にまとめる段（SUG-02・SUG-03）で直し、SRV-42 の判断3（saikyo/players/ の pinned()）も SUG-02 で扱う。理由: 同じ pageshow を2つの系列が別々に書くと、部品に移す段で書き直しになるため
+- 決定（平野さん）: SRV が直す4つの JS に、まねる方法の node の検査を1本ずつ残す。live/ は変えない
+- チャット側の判断（平野さんの決定ではない）: SRV-43 の作業ブランチの SUG の受け持ちの JS の変更は元に戻す（cloudflare と同じにする）
+- 実装の選択（Code）: 描き直さず、pagehide で覚えた欄の値を pageshow(persisted) の setTimeout(0) の後に入れ直す（bfcache は一覧・開いた行を残し、title/ で描き直すと開いた行が閉じるため）。打った後の描画待ちの内に離れたときの食い違いは `簡略化:` で残した
+- 状態: 判断待ち（プレビューで止まった。iPhone での確かめと、レビューの軽い提案3件の扱い）。続きは CHAT-1213-SRV-45
+- 作業中の回答: なし
+
+## 2026-12-13（CHAT-1213-SRV-45）
+
+- 決定（平野さん）: SRV-44 の判断1（iPhone での確かめ）は、プレビューを iPhone で見て問題なし（「OK」）
+- 決定（平野さん）: SRV-44 の判断2（レビューの軽い提案3件）は案A。マージの前に直す（fake_dom.js の stub() の使わない別名を消す、コメントの「assets/live.js と同じ」を次のタスクに回す点だけに絞る、「bfcache でない pageshow」の検査に、直す前でも通る理由と persisted の見分けを守る検査であることを書く）
+- 状態: 作業中（直してマージする）
+- 作業中の回答: なし
+
