@@ -107,7 +107,7 @@ CHAT-1212-SUG-01 の設計案（`## 報告`「判断が必要なこと」1〜12�
     （2か所とも）をそれぞれ外すと suggest.test.js が1件ずつ落ちる。写さない検査は移す前の league.js で落ちる
   - node 132件・python 3230件（skip 1）とも通る
 - 写さない検査の許可リスト: live.js・pro.js・top_ask.js・title.js・saikyo.js。saikyo.js は移した後は型に当たらない（saikyo/vs は候補をボタンで作る）が、
-  指示どおり段3（saikyo/vs）まで残す
+  指示どおり saikyo/vs を移す段（判断9 の段4）まで残す
 - 再生成: regenerate-page.yml を work/1212-sug で手動実行（houou_pages ouka_pages jwrc_pages wrcr_pages pro_pages saikyo_pages、run 48988680277、success）。
   コミット a3ef046072: 7ページ（houou/ouka/jwrc/wrcr の players・houou/forecast・pro/・saikyo/players）に suggest.js の script の1行。
   ほかはスプレッドシート由来の差（pro の予定の .ics・plans.json・個別ページの予定と記事・サイトマップの lastmod）
@@ -177,28 +177,50 @@ CHAT-1212-SUG-01 の設計案（`## 報告`「判断が必要なこと」1〜12�
 
 - document の Esc の除外: 対象のページで検索欄からの Esc を document で受ける処理は無い（pro.js のシートの Esc は開いているときだけ、league.js の Esc はグラフの中）。変えていない
 
+### 自己レビュー（2回目、新しい文脈のサブエージェント。差分 189976977b..5b00abe69c）
+
+レビュアーの実行: node 135件・python 3232件（skip 1）通過。直す前の suggest.js に新しいテストを当てて4件が落ちることを確かめた。結論は要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 「押している間は…押した行を選べる」の検査に pointerup を通し、400ms 後も開き直さないことを見る | 見送り（2回目の後にコードを直すとレビューを受けていない変更になるため。続きの指示で足す。`## 報告` に書く） |
+| 提案: 「押して離しても click が来なければ…」の検査の名前を pointercancel に合わせる | 見送り（同上） |
+| 提案（推測）: 別の指の pointercancel で、押している指の下の行が描き直されうる（pointerId を見ていない） | 見送り（同上。直さないなら `簡略化:` の注釈を残す案。`## 報告` に書く） |
+| 範囲外: ログの「段3（saikyo/vs）」は判断9 では段4 | 直した（このログ） |
+
+- 直した後のプレビュー（5b00abe69c の Workers Builds、success）に新しい suggest.js が出ていることを確かめ、押す・確定後に押す・✕・消すボタンの確かめを回し直した（結果は上の表と同じ）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1212-sug
 - ログ: https://github.com/retroeater/mj/blob/work/1212-sug/docs/logs/CHAT-1212-SUG-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-sug
-- 確認用URL:
-- マージ:
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページは pro/・houou/players/・ouka・jwrc・wrcr の players/・saikyo/players/・houou/forecast/。この版の印: 候補の行の id が `mj_suggest_1_0` の形（前は `houou_option_0`）
+- マージ: 未（平野さんの判断待ち。コードは cloudflare へ入れていない）
 - issue: #752
 - 判断が必要なこと:
+  - iPhone で見てもらうページ: houou/players/・saikyo/players/・pro/（プレビュー）。操作: ①かなを打ち変換しないまま候補の行を指で押す（1回で選べるか）②確定してから押す ③候補を出したまま欄の消すボタンを押す ④最近見た選手の ✕ を押す ⑤候補を選んで移った先から「戻る」（欄の値・最近見た選手・候補の枠）⑥変換中にキーボードを閉じる
+  - 重さの止まる条件の字面: 移す前の3回（本番・着手時）の幅を、移した後の3回（プレビュー）が超えたセルがある（pro/ の「佐」最大 407ms・「な」最大 595ms・「つ」最大 268ms、houou/players と saikyo/players の「佐」「な」で 50〜100ms）。同じ手元のサーバで交互に8回測ると分布は重なり（pro/「佐」中央値 252→231ms、「な」331→352ms）、部品と league.js のスクリプトの時間は同じ水準（中央値 23→22ms、27→24ms）。移したための増加ではないと読んで先へ進めた。止まるべきだったかを判断してほしい（詳細は `## 経過`「重さ（移す前後）」）
+  - 移して変わった動き（「変わらないもの」の外。判断1・2・6 の形にそろえた結果）: houou 系 players/ で欄を空にして離れ、戻ると最近見た選手を出す（saikyo/players は前から出していた）。空白だけを打つと最近見た選手を出す。1回目の Esc は候補だけ閉じ、欄の語は残る（前は Chromium の type=search の既定で欄も空になっていた）。候補が閉じているときの ↑↓ は欄の中のカーソルを動かす。行の id が `mj_suggest_N_i` に変わった（読む JS・CSS・テストは無い）。pinned（選手を選んでいない画面の最近見た選手）は Esc で閉じない（今の形のまま）
+  - houou/forecast/ は候補を押しても欄は打った語のまま、「戻る」で戻す値も無い（本番と同じ。直すなら forecast の側で決める）
+  - 古い HTML（suggest.js を読まない）と新しい league.js・saikyo.js がキャッシュで組み合わさると、検索欄の初期化で ReferenceError になる（レビューの提案、推測）。assets の JS は長いキャッシュを付けていないので短い間と見ている。手当（pro.js の古い HTML への前例の形）を入れるか
+  - 2回目のレビューの提案3件（検査に pointerup を通す・検査の名前・別の指の pointercancel）は直していない。次の段の指示で扱うか
+  - 写さない検査の許可リストの saikyo.js は、移した後は型に当たらない（saikyo/vs は候補をボタンで作る）。指示どおり残した
+  - マージの前に: 共有の関数（league.js の createSearch）を変えたので、マージ前に全ページの再生成（regenerate-page.yml の all）と差分の確かめが要る（今回は対象6つのページ名で再生成した）
 - 未確認の項目:
-- エラー:
+  - iOS の WebKit での見え方（bfcache の戻り・タッチの順序・変換中の操作）。この環境の Chromium では bfcache に入らず（persisted=false）、pageshow のまねで確かめた。平野さんが上の①〜⑥をプレビューで見る
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7b94e517）: https://github.com/retroeater/mj-logs/tree/main/guide/7b94e517
+ガイド文書（この版を写した時点の最新、mj 42ea2c62）: https://github.com/retroeater/mj-logs/tree/main/guide/42ea2c62
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ff91c2c.md
