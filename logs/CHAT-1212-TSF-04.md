@@ -53,6 +53,23 @@ CHAT-1211-SRV-32 の `## 報告` (b) の 9（title/ の検索は読みを持た�
 
 ## 経過
 
+### 着手前の確認
+- 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- CHAT-1212-TSF-03 のログ `## 報告` は「マージ: 済（f543d71776）」。`git merge-base --is-ancestor f543d71776 origin/cloudflare` は真 → work/1211-tsf はマージ済み
+- 同じ Chat-Ref のコミット・ログなし。TSF は既存の系列（この指示は4本目）。#734 は open
+- 0章ゲート（指示文の 0.）を満たす。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- work/1212-tsf は無かったので `git checkout -b work/1212-tsf origin/cloudflare`（8055509ea0）で作った
+- #734 に着手中のコメント（https://github.com/retroeater/mj/issues/734#issuecomment-7651635803）
+
+### 手順1: 今の作り
+- title/search.json の選手は `p:[[名前, 画像, [[期の番号, 順位]], 補足]]`（ほかに `t`・`m`・`a`）。583人・366期。作るのは `scripts/generate_title_pages.py` の `build_search_data`
+- pro/search.json の行は `[名前, 読み, ローマ字, "", 鳳凰位, 所属, 入会, 画像, slug]`。読みは名簿（`meibo.fetch_members()` の `kana`）、ローマ字は名簿の英字（`meibo.fetch_english_names()` の「姓 名」）。title/ の生成も名簿は読んでいる（`search_extras`）ので、同じ出どころで足せる → 前提どおり
+- title/search.json の `p` を読むのは title.js のほか `generate_pro_pages.py`（`title_wins`・`title_finals`）と `generate_ask_data.py`。どれも位置 0・2 だけを使うので、末尾に足しても影響しない
+- title.js の結果は `applyFilter` が毎回 `list.replaceChildren()` してから当たった全員を `buildPlayer` で作る（上限なし）。照合は title.js の `normalize`（NFKC・空白除去・小文字。カタカナ→ひらがなはしない）で、名前と期の表記だけに当てる
+- pro/ の照合は `assets/search_match.js`（mjSearch。ひらがな化・ローマ字の姓名逆順を含む）
+- 同じ働きの部品: 最強戦の「もっと見る」（`button.mj-saikyo-n-more`、`assets/saikyo.js` の `VS_MORE_TEXT`）。style.css の規則は `body.mj-saikyo-n-page` だけに掛かる
+- 未マージの work/ ブランチで、title.js・title/ の生成・title/ のテスト・search_match.js を変えているものは無い。style.css は work/1204-prp-nenpyo（年表の節の追加）と work/1212-fcs-pub（昇降級予測の節）が変えているが、`mj-saikyo-n-more` とは別の箇所 → 止まらない
+
 ## 報告
 
 - 状態: 対応中
