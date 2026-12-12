@@ -910,8 +910,8 @@ Worker はこの3つだけ（`workers/` は ask・scheduler）。Worker を足�
 **`mj-scheduler` が止まると**（2026-11-20 に `workers/scheduler/schedule.json` とワークフローの `schedule` で確かめた。Worker の動きは `docs/notes/scheduler-worker.md`「動き」）:
 
 - 予約実行の起動が全部止まり、サイトの毎日の更新が止まる。起動の表の行は3つ（run-daily 04:00・run-weekly 月曜 03:00・run-monthly 毎月1日 02:00、JST）で、
-  run-daily が呼ぶ13本（update-live-channel〈/live の取り込み〉・regenerate-page・regenerate-saikyo・fetch-x-posts・convert-x-posts・sync-dojo-calendar・sync-birthday-calendar・check-meibo・cleanup-branches など）、
-  run-weekly の2本（cleanup-logs・fetch-youtube）、run-monthly の3本（fetch-gsc・fetch-redirect-counts・convert-x-posts）が動かない
+  run-daily が呼ぶ14本（2026-12-12 の数。update-live-channel〈/live の取り込み〉・regenerate-page・regenerate-saikyo・fetch-x-posts・convert-x-posts・sync-dojo-calendar・sync-birthday-calendar・sync-books-calendar など）、
+  run-weekly の5本（cleanup-logs・fetch-youtube・check-meibo・check-saikyo-unregistered・cleanup-branches）、run-monthly の3本（fetch-gsc・fetch-redirect-counts・convert-x-posts）が動かない
 - 埋め合わせ（予定から 5〜40 分後の確かめ）・朝の確かめ（#506 への通知）・mj-logs の同期の起動（`dispatchSync()`）も止まる。#506 には何も書かれない
 - GitHub 側の `schedule` は mj-logs の `sync-from-mj.yml`（1日1回 18:41 UTC。GitHub の予約実行なので遅れる）だけ。mj のワークフローには保険が無い（月次の fetch-gsc・fetch-redirect-counts の `schedule` も 2026-12-01 に外した、#564）
 - `cloudflare` への push での再生成（`regenerate-page.yml` の push の契機）と Workers Builds はこの Worker を通らない

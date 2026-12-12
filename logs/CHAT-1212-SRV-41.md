@@ -54,15 +54,84 @@ CHAT-1212-SRV-39 のレビューで出た要修正2件と提案2件を直し、c
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。冒頭の雛形の行（Chat-Ref・マージ・作業ブランチ・片付け・貼る時機・共通手順）に欠けは無い。#734 は open
+- work/1211-srv はリモートにあり、ローカルと同じ 16111f7b29。origin/cloudflare dbe6623656 が祖先でなかったので merge した（docs/logs だけの3ファイル、衝突なし）。前提にあった WKP-64 の about/ の変更は、この時点の cloudflare に入っておらず、衝突は起きなかった
+- ログ先行の push は d1831a0b29。#734 に着手中のコメント（issuecomment-7652622062）
+- docs/logs/CHAT-1212-SRV-39.md の `## 報告` の状態の末尾に「 / 続き: CHAT-1212-SRV-41」を足した（`## 指示` は変えていない。差分は1行）
+
+### 1. 直したもの
+
+- c419d8aa14:
+  - 要修正1: scripts/tests/test_video_search.py の test_only_members のコメントを「名前が1語のローマ字は1回(姓名と名姓が同じなので1つにする)」にした
+  - 提案3: scripts/lib/wayhome.py の reading_words の `簡略化:` を「pro/ だけを作り直したとき(毎朝の update-live-channel.yml など)は番組の一覧を作り直さないので、新しく在籍した選手の読みは次の番組の一覧の作り直しまで入らない」にした
+  - 提案4: scripts/tests/test_study.py に test_card_has_member_readings を足した。`_members` を差し替えて一覧を作り、part3 のカードの data-info の末尾が「乙 こう KouIchiro IchiroKou」になることを見る。generate_study の reading_words を空にすると落ちることを確かめた（FAILED、failures=1）
+- 4f4b649559（docs だけ）: 要修正2。docs/notes/static-generation.md の `regenerate.py` の項の、ほかのページの生成物を読むページの列挙を「番組の各話と帰り道・Mつく・女流勉強会・プロテストの一覧」にした
+- `python3 -m unittest discover -s scripts/tests`: OK（skip 1）。scripts/tests/js の各ファイルを `node --test`: 全件成功
+- 生成物: 変わる変更は無い（docstring・テスト・docs だけ）。再生成はしていない
+- 決定の節は docs/decisions/site-review.md（de066145bd）
+
+### 2. レビュー（SRV-39 からの差分: c419d8aa14・4f4b649559）
+
+- レビューが実行したこと: unittest 3231件 OK（skip 1）。つなぎのテストを、reading_words を空にした形で流して落ちることを確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 問題なし: 要修正1・2（コメントと期待値・実装が合う。docs の列挙と RUN_LAST が合い、別コミット） | — |
+| 問題なし: 提案4（つなぎが外れると落ちる。setUpModule の差し替えと重ねても戻る） | — |
+| 問題なし: 生成物が変わる変更が無い・テスト全体 | — |
+| 提案: wayhome.py の `簡略化:` の「pro/ だけを作り直したとき」の「だけ」が厳密でない（update-live-channel.yml は pro/ のほかに5ページも作る）。直すかは任意 | 見送り（書き方だけの提案なので直さず #734 に移した、issuecomment-7652668790。つなぎのテストが女流勉強会の1本だけであることも同じコメントに書いた） |
+
+- 総合判定: 要修正なし
+
+### 3. マージ
+
+- 公開対象の検査（check-assets.yml）を work/1211-srv で手動実行: run 48981348997、de066145bd で success
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真（HEAD = origin/work/1211-srv = de066145bd）
+- `git push origin work/1211-srv:cloudflare`: `dbe6623656..de066145bd  work/1211-srv -> cloudflare`（2026-12-12 22:45 JST）
+- 範囲に入ったもの: CHAT-1211-SRV-37 の検索の直し（07aadf0913・再生成 edf3ad0c87）、CHAT-1212-SRV-39 の直し（a887bab7f4・再生成 4fc5f37464）、この指示の直し（c419d8aa14・4f4b649559）と、それぞれのログ・決定、取り込んだ cloudflare のマージコミット
+- 本番のビルド: de066145bd の check-run「Workers Builds: mj」は、作業ブランチのプレビューのときに success が出ていたが、cloudflare への push の後に本番の分が改めて走った（13:45:54Z に開始、その後 success）。最初の本番の確かめ（13:46 ごろ）ではまだ古い版だった
+
+### 4. 本番の確かめ（UA に mj-internal、Playwright 390×844・touch、外のホストは止める）
+
+| 確かめたこと | 結果 |
+|---|---|
+| https://ryoei.pro/saikyo/vs/ の左の欄に「かつまた」 | 候補1件「勝又健志 46人」 |
+| https://ryoei.pro/about/ の「記録の扱い」の「お気に入り（★）・最近見た選手など」 | 「……保存した内容はサーバーに送りません。ほかの端末には引き継がれません。最近見た選手は ✕、……」（1文あり） |
+| https://ryoei.pro/assets/saikyo.js | vsKeys を含む（SRV-37 の版） |
+| ページのエラー | なし |
+
+### 5. マージの後の自動再生成
+
+- regenerate-page.yml（run 48981497689、de066145bd）: 成功。対象は全ページ（about_page・saikyo_pages・log_pages・video_wayhome・mtsuku・study・exam ほか）。結果は「変更なし」（cloudflare にコミットは乗っていない）
+- Sheets API の 429 の待ちが6回あったが、ジョブは成功（飛ばしたページがあればジョブが失敗する）
+- 見込みの外の系統の差分、シート側の変更による差分: なし
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-srv
+- ログ: docs/logs/CHAT-1212-SRV-41.md
+- 比較URL: https://github.com/retroeater/mj/compare/dbe6623656...de066145bd
+- 確認用URL: https://ryoei.pro/saikyo/vs/
+- マージ: 済（2026-12-12 22:45 JST、dbe6623656..de066145bd。本番で saikyo/vs に「かつまた」と打って勝又健志が候補に出ること、/about/ の「記録の扱い」に「ほかの端末には引き継がれません。」が入っていることを確かめた。マージの後の自動再生成は変更なし）
+- issue: #734 にコメント（着手中 issuecomment-7652622062、レビューの提案の移し issuecomment-7652668790、完了）
+- 判断が必要なこと: なし（レビューの提案1件〈`簡略化:` の「だけ」の言い方〉と、つなぎのテストが女流勉強会の1本だけであることは #734 のコメントに移した）
+- 未確認の項目: iPhone の実機での本番の見え方（平野さんは SRV-37 のプレビューを iPhone で見て「よい」と答えた。本番は Playwright で確かめた）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dbe66236）: https://github.com/retroeater/mj-logs/tree/main/guide/dbe66236
+ガイド文書（この版を写した時点の最新、mj dd31f346）: https://github.com/retroeater/mj-logs/tree/main/guide/dd31f346
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbe66236/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbe66236/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbe66236/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbe66236/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbe66236/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbe66236/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dd31f346/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e79fc99b.md
