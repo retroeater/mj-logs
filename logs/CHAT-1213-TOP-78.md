@@ -48,15 +48,56 @@ CHAT-1213-TOP-77 が判断待ちで止めた作業ブランチ（`top_days_info.
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。0章あり
+- 続きの指示の本数は4本目（TOP-75 → 76 → 77 → 78）。指示の前提にチャット側の回答（止めた報告のマージだけで、新しい検査の作り込みを含まない。項目 13 は別に伺う）があるので、ここに書くだけにした
+- origin/work/1213-top は 106b553bd9 でローカルの HEAD と同じ。未マージ。ログ先行のコミット 373ff9cded を push
+- 差分（origin/cloudflare...origin/work/1213-top）: docs/decisions/top.md・docs/logs/CHAT-1213-TOP-77.md・scripts/tests/js/top_days_info.test.js・scripts/tests/test_top_page.py の4つで、前提のとおり（TOP-77 の `## 報告` も判断待ちで前提のとおり）
+- #756: open。最後のコメントは 7661441760（このセッションの TOP-77）。他セッションの着手中コメントは無い
+- `git merge --no-edit origin/cloudflare`（ea96b77831）: 衝突なし。入ったのは work/1212-srv などのマージ分（assets/calendar.*・calendar/index.html・scripts/tests/js/fake_dom.js ほか）
+- 取り込み後: `python3 -B -m unittest discover -s scripts/tests` は OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は tests 136・pass 136・fail 0
+- 取り込みで assets・scripts が変わったので ea96b77831 を push して check-assets を手動実行した
+- この指示は新しいコードの変更を含まない（TOP-77 でレビュー済みの差分のマージだけ）ので、新しい文脈のレビューは行っていない
+
+### ログの直し（手順2）
+
+- CHAT-1213-TOP-77 の `## 報告` の状態の末尾に「 / 続き: CHAT-1213-TOP-78」を足した
+- CHAT-1213-TOP-76 の `## 報告` の「判断が必要なこと」（2項目）を指示の文面の1行に直した
+- 両方とも `## 指示` 欄が変わっていないことを確かめた
+
+### マージ（手順3）
+
+- check-assets の手動実行: run 49037844649（head ea96b77831）が success
+- 再 fetch で origin/cloudflare に docs だけのコミット（c931d4566a、CHAT-1213-FCS-16 のログと docs/decisions/houou.md）が入っていたので `git merge --no-edit origin/cloudflare`（748829d2b1、衝突なし）。取り込み後も Python は OK（skipped=1）、JS は 136 pass。ea96b77831 からの差は docs/logs と docs/decisions だけ
+- `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1213-top:cloudflare`: c931d4566a..748829d2b1
+- #756 にコメント 7661670450（項目 12 の検査3件をマージしたこと、2行は残したこと、項目 13 は未着手であること）。本文・状態・ラベルは変えていない。open のまま
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-78.md
+- 比較URL: https://github.com/retroeater/mj/compare/c931d4566a...748829d2b1
+- 確認用URL: なし（検査だけの変更。配信されるファイルは変わらない）
+- マージ: 済（748829d2b1。c931d4566a..748829d2b1）。CHAT-1213-TOP-77 の top_days_info.test.js の3件と、test_top_page.py の残した2行の理由のコメントの書き直しを入れた
+- ログの直し: CHAT-1213-TOP-77 の状態に「 / 続き: CHAT-1213-TOP-78」を足し、CHAT-1213-TOP-76 の「判断が必要なこと」を指示の文面に直した
+- issue: #756 にコメント 7661670450。本文・状態・ラベルは変えていない（open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c931d456）: https://github.com/retroeater/mj-logs/tree/main/guide/c931d456
+ガイド文書（この版を写した時点の最新、mj 5a09204d）: https://github.com/retroeater/mj-logs/tree/main/guide/5a09204d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/335a729d.md

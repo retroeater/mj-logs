@@ -86,6 +86,22 @@ CHAT-1212-SUG-02（共通の部品 assets/suggest.js と、league.js・saikyo/pl
   両方を残し、SUG-02 → SRV-43 → SRV-44 → SRV-45 の順に並べた（同じ日付は Chat-Ref の番号の順）。衝突の印 0 件
 - 0. 指示欄の末尾は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
+- #752: Open。他のセッションの着手中のコメントなし（最後は TSF からの段3へのお願い）。着手中のコメントを書いた（https://github.com/retroeater/mj/issues/752#issuecomment-7661629416）
+- CHAT-1212-SUG-02 のログの状態に「/ 続き: CHAT-1213-SUG-03」を足した
+- 未マージの work/ ブランチと、この指示で変えるファイル（assets/suggest.js・league.js・saikyo.js・pro.js・league.js を読む生成スクリプト・scripts/tests/）の重なり（`git diff origin/cloudflare...<ブランチ>`）:
+
+| ブランチ | 最後のコミット | 重なるファイル | 扱い |
+|---|---|---|---|
+| work/1103-ryo5 | 2026-11-03 | scripts/tests/test_survey_ryoei_photos.py | 別のテスト。止まらない |
+| work/1115-rsc-autowrite | 2026-12-01 | scripts/tests/test_research_candidates.py | 同上 |
+| work/1130-prp-pre | 2026-11-30 | なし | — |
+| work/1204-prp-nenpyo | 2026-12-04 | assets/pro.js（893 行付近の1か所）・generate_pro_pages.py・test_pro_pages.py | pro.js の別の箇所。止まらない |
+| work/1209-aic-fail | 2026-12-09 | なし | — |
+| work/1212-fcs-pub | 2026-12-12 | generate_houou_pages.py（render_forecast の 1544 行付近ほか）・test_houou_forecast.py・test_houou_pages.py | createSearch・saikyo players ではない。render_forecast の suggest=True の行と隣り合うので、後でどちらかがマージされるときに衝突しうる |
+| work/1213-fcs | 2026-12-12 | なし | — |
+| work/1213-top（TOP-77） | 2026-12-12 | scripts/tests/js/top_days_info.test.js・test_top_page.py | 別のテスト。止まらない |
+
+  前提の3本: work/1212-srv（322d43b83d）と work/1213-prp（3e77613089）は origin/cloudflare にマージ済み（未マージの一覧に無い）。work/1213-top は上の表のとおり
 
 ## 報告
 
@@ -103,12 +119,12 @@ CHAT-1212-SUG-02（共通の部品 assets/suggest.js と、league.js・saikyo/pl
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c931d456）: https://github.com/retroeater/mj-logs/tree/main/guide/c931d456
+ガイド文書（この版を写した時点の最新、mj 5a09204d）: https://github.com/retroeater/mj-logs/tree/main/guide/5a09204d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/335a729d.md

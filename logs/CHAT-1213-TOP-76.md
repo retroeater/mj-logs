@@ -111,9 +111,7 @@
   - 道場部ゲストの「もっと見る」の `assertIn` 2行（`count += …`・`more.hidden = …`）は、一度外したあとレビューで top_days_info.test.js が落とさない変え方（`count += 3` に固定・`<= count + 1`）が見つかったので、止まる条件のとおり戻して残した（理由はコメントに書いた）
   - docs/logs/CHAT-1213-TOP-75.md の「判断が必要なこと」を指示の文面に直し、(2) に「ⓘ の2行だけを外し、道場部ゲストの2行は残した」ことを括弧で足した
 - issue: #756 にコメント 7655844810（項目 10）と 7655913988（その訂正。残した2行と、外すための DOM の検査の足し方を項目 12 として）。本文・状態・ラベルは変えていない
-- 判断が必要なこと:
-  - 道場部ゲストの「もっと見る」の2行は残した（止まる条件の「落ちない変え方がある行は残す」に当たった）。外すには top_days_info.test.js に2つの場合（data-step を 1 にして1回で1日だけ足されること、次回より後が1日だけ残るときにボタンが出ること）を足す（#756 の項目 12）。なお `<= count + 1` は残した `assertIn` も部分文字列で当たるので落とさない
-  - TOP-75 のログの回答の文面に、指示に無い括弧書きを足した（指示の文面のままだと「残った検査を外した」が事実と合わないため）
+- 判断が必要なこと: なし（回答: (1) 道場部ゲストの2行は残す。CHAT-1213-TOP-77 で DOM の検査3件を足したが、まだ落ちない変え方があるため。外すかは #756 の項目 13 として別に決める (2) TOP-75 のログの回答の括弧書きはそのままでよい）
 - 未確認の項目: なし
 - エラー: なし
 
@@ -121,12 +119,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5aacb9a1）: https://github.com/retroeater/mj-logs/tree/main/guide/5aacb9a1
+ガイド文書（この版を写した時点の最新、mj 5a09204d）: https://github.com/retroeater/mj-logs/tree/main/guide/5a09204d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5aacb9a1/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5a09204d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/335a729d.md
