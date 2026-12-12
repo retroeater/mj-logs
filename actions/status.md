@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 01:15 JST
+- 書き出した時刻: 2026-12-13 01:18 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 01:15 | workflow_dispatch | work/1213-wkp | success | #2685（48996438805） | 0分57秒 |
 | 2026-12-13 01:07 | workflow_dispatch | work/1213-prp | success | #2684（48995546059） | 0分53秒 |
 | 2026-12-13 01:01 | workflow_dispatch | work/1213-lvp2 | success | #2683（48994987891） | 1分10秒 |
 | 2026-12-13 00:53 | workflow_dispatch | work/1213-top | success | #2682（48994119807） | 0分59秒 |
 | 2026-12-13 00:42 | workflow_dispatch | work/1213-lvp | success | #2681（48993012004） | 0分57秒 |
-| 2026-12-13 00:40 | workflow_dispatch | work/1213-lvp | success | #2680（48992857880） | 1分09秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 01:15 | check_run | cloudflare | skipped | #3482（48996406715） | 0分01秒 |
 | 2026-12-13 01:14 | check_run | cloudflare | skipped | #3481（48996290296） | 0分01秒 |
 | 2026-12-13 01:09 | check_run | cloudflare | skipped | #3480（48995762250） | 0分01秒 |
 | 2026-12-13 01:09 | check_run | cloudflare | skipped | #3479（48995735219） | 0分01秒 |
 | 2026-12-13 01:07 | check_run | cloudflare | skipped | #3478（48995603706） | 0分01秒 |
-| 2026-12-13 01:05 | check_run | cloudflare | skipped | #3477（48995331595） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -285,7 +285,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 01:08 | workflow_dispatch | work/1213-rsc | in_progress | #149（48995713349） |  |
+| 2026-12-13 01:08 | workflow_dispatch | work/1213-rsc | success | #149（48995713349） | 6分44秒 |
 | 2026-12-13 01:08 | workflow_dispatch | work/1213-rsc | success | #148（48995627000） | 0分37秒 |
 | 2026-12-13 00:52 | workflow_dispatch | work/1213-rsc | failure | #147（48994000526） | 0分26秒 |
 | 2026-12-13 00:50 | workflow_dispatch | work/1213-rsc | failure | #146（48993853198） | 0分27秒 |
