@@ -1,0 +1,74 @@
+# CHAT-1213-TOP-74
+
+- 着手日時: 2026-12-13
+- 対象issue: なし
+- ブランチ: work/1213-top
+- 着手時HEAD: eaa5eff5e9
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：TOP のチャットの振り返りの申送り（CLAUDE.md のテストの行を実物に合わせ、振り返りを記録する）
+Chat-Ref: CHAT-1213-TOP-74
+マージ: 承認済み（チャットで）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1213-top の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1213-top を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+TOP のチャット（2026-12-11〜13、CHAT-1211-TOP-63〜CHAT-1212-TOP-73）の振り返りの申送り。JS の検査（`scripts/tests/js/`、依存なしの `fake_dom.js`）がガイド文に書かれておらず、Code とチャット側が「DOM の検査には新しい依存が要る」と誤った前提で決定を出した。CLAUDE.md のテストの行を実物に合わせ、振り返りを docs/decisions/operations.md に記録する。
+
+### 決定（2026-12-13、平野さん）
+- 振り返り（チャット側）と Fable 5.2 のレビューを受けて「申送り」を指示した。中身は次の2つ（00:41、案A）: (1) CLAUDE.md のテストの行を実物に合わせる (2) 振り返りの記録を docs/decisions/operations.md に残す
+- マージ: 下の「止まる条件」をすべて満たせば cloudflare へマージしてよい（00:42、案A）
+
+### 前提（チャット側。平野さんの決定ではない）
+- 未マージの work/ との重なり（チャット側が 2026-12-13 に見た結果。後で増えた分は手順1で確かめる）: `CLAUDE.md`・`docs/decisions/operations.md` を変えている未マージの work/ は無かった
+- チャット側が origin/cloudflare で見た事実: `scripts/tests/js/` に `fake_dom.js` と検査7本（`calendar.test.js`・`ime_enter.test.js`・`live.test.js`・`live_status.test.js`・`log.test.js`・`photo_srcset.test.js`・`top_photo.test.js`）がある。`fake_dom` の語は CLAUDE.md・docs/notes/・.claude/rules/ のどこにも無い。CLAUDE.md「判断・作業の原則」のテストの行は「ビルド・lint の自動化コマンドはなし（HTML/JS はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を…」のまま
+- JS の検査の回し方と、CI で回る所（check-assets・run-daily など）は要確認
+- チャット側の判断: 直すのは CLAUDE.md の今のテストの行（置き換え。行を増やさない。出典の Chat-Ref は書かない）。足す中身は「JS の検査は `scripts/tests/js/`、DOM は依存なしの `fake_dom.js` で確かめられる、回し方」の一句。回し方の細目が長くなるなら docs/notes/github-actions.md「共通の部品」など今ある置き場に書き、CLAUDE.md は参照にする。「HTML/JS はブラウザで確かめる」は、検査で確かめられない見た目の話として残すか、実物に合わせて言い直す
+
+| 知見 | 選んだ層 | 理由 |
+|---|---|---|
+| JS の検査（`scripts/tests/js/`、`fake_dom.js`）がガイド文に無く、「DOM の検査には jsdom（新しい依存）が要る」という誤った報告と決定が出た（CHAT-1211-TOP-68 → 2026-12-11 の決定 → CHAT-1212-TOP-72 のレビューで判明、指示が1本増えた） | ガイド文: CLAUDE.md「判断・作業の原則」のテストの行の置き換え | 古い記述の置き換えで、新しい規則ではない。「検査の手段があるか」を機械で確かめるテスト・hook は作れない。Code が検査を足すときに必ず読む行なので、ここに置く |
+| 未マージの work/ との重なりを、指示を書く前にチャット側が見て「前提」に書く約束を、11本中3本しか守れなかった（2回続けて） | 足さない（約束を続ける） | 規則は chat-side-operations.md「指示文の書き方・渡し方」に既にある。受け手側は手順1で確かめていて実害は出ていない。チャット側の手順（指示を書く前に確かめのコマンドを実行し、結果を「前提」の1行目に書く）で直す |
+| 実物を確かめずに選択肢を出した（既にある機能を新しい案として出した・Code の報告の「要る」をそのまま前提にした） | 足さない（約束にする） | 規則は chat-side-operations.md「平野さんの判断とマージの許可」に既にある（選択肢がコードの作りに依るときは文書で確かめ、無ければ要確認） |
+
+## 手順
+1. 同じ論点の open issue を検索し（クローズ済みも含めて確認）、あれば止まって報告する。`git branch -r --no-merged origin/cloudflare` で、CLAUDE.md のテストの行・docs/decisions/operations.md の末尾を変えている未マージの work/ が無いか確かめる。上の前提（検査のファイル・ガイド文に無いこと・回し方と CI）を実物で確かめ、食い違えば止まる。`.claude/rules/guide-docs.md` を読み、CLAUDE.md の今の大きさと上限・警告域との差を作業ブランチの上で測ってログに書く
+2. CLAUDE.md のテストの行を置き換える（上の前提のとおり）。書いた回し方は実際に実行し、通ることを確かめてログに書く。CLAUDE.md のほかの行・ほかのガイド文に同じ古い記述（JS は検査できない・ブラウザでしか確かめられない、の趣旨）が無いか洗い出し、あれば同じく直す（範囲は CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md）
+3. docs/decisions/operations.md に、この申送りの節を足す（書き方は docs/decisions/README.md と、同じファイルの直近の「振り返りの申送り」の節に合わせる）。中身: 上の決定、上の表、次の「うまくいかなかったこと」と「約束」。完了したら冒頭の「マージ:」の行のとおりマージする
+   - うまくいかなかったこと（チャット側の振り返りと Fable 5.2 のレビュー。平野さんが1件ずつ承認したものではない）: (i) Code の報告の「DOM の検査には jsdom が要る」を確かめずに選択肢の前提にし、決め直しになった (ii) 既にある機能（選手ごとのカレンダーの登録）を新しい案として出した (iii) 推奨と理由を付けずに候補を出した (iv) 未マージの work/ との重なりを見て前提に書いたのは CHAT-1211-TOP-63・64・68 の3本だけ (v) ガイドの版が進んでも instruction-template.md を読み直さず、0章の文を写さずに書いた指示がある（CHAT-1212-TOP-72） (vi) CHAT-1211-TOP-64 の範囲の洗い出しが漏れ、続きの指示が1本増えた (vii) 振り返りの1回目の報告は、会話の後半だけを見て、照らす約束の節を取り違え、issue の状態をログだけで書いた（レビューで訂正。issue は REST で確かめ直した）
+   - 前回の約束（CHAT-1209-TOP-60 の節）の結果: (a) 3本だけ守った (b) CHAT-1211-TOP-68 は一部見た、CHAT-1212-TOP-73 は見ていない (c) 該当する指示なし
+   - 次の TOP（またはこのチャットを継ぐ系列）の振り返りで確かめる約束: (a) 指示を書く前に、未マージの work/ との重なりを確かめるコマンドを実行し、結果を指示の「前提」の1行目に書いたか (b) 前のチャット・レビューの提案を指示に入れる前に、対象の関数・定数のコメントと docs/decisions を見たか (c) Code の報告の「〜が要る」「〜はできない」を選択肢の前提にする前に、リポジトリで代わりの手段を検索したか (d) ガイドの版が前に読んだ版と違うとき、指示を書く前に instruction-template.md を読み直したか
+
+## 止まる条件
+- 同じ論点の open issue がある
+- 「前提」が実物と食い違う（JS の検査の回し方が見つからない・実行して通らない、を含む）
+- CLAUDE.md のテストの行が、追記先の今の内容と矛盾していて、どちらが正か判断が要る（同じ趣旨の記述があるだけなら止めず、置き換え・拡張して報告に書く）
+- CLAUDE.md が上限を超える・警告域に入る（上限は上げない）
+- 未マージの work/ ブランチが CLAUDE.md のテストの行・docs/decisions/operations.md の同じ節を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+- 差分が CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/・docs/decisions/ の外に出る。範囲の外（スクリプト・hook・ワークフロー）の食い違いは直さずに報告か issue に書き、範囲の内の直しはマージしてよい
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（置き換えた行の前と後の文面を書く）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-TOP-74.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 33f51708）: https://github.com/retroeater/mj-logs/tree/main/guide/33f51708
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/33f51708/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
