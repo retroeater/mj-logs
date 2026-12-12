@@ -140,6 +140,26 @@ CHAT-1212-WKP-60 で check-assets.yml の起動を手動実行だけにした。
 
 - 経過の記録: レビューの間、サブエージェントが確かめのために 452148b5a2 を detached で checkout していた。その間に作ったこのログの2コミット（def084bd0d〈実装と手動実行の記録〉・f2337295db〈決定と表の直し〉）は detached の HEAD に乗り、`git push origin work/1212-wkp-scope` はブランチの 452148b5a2 を送っただけで、2つはリモートに届いていなかった。レビューの記録のコミット（4019e43698）の後に気づき、2つのコミットの版の docs/logs/CHAT-1212-WKP-62.md・docs/decisions/automation.md の中身を作業ブランチに戻した（成果物 452148b5a2 は変わっていない）
 
+### マージ
+
+- マージの条件: (1) テスト OK（Python 3216・node 133）、取り残しの grep は経緯の記述と無いことを見る検査だけ／(2) 手動実行 48922776703 が success でテストの3段が動いた／(3) origin/cloudflare の版の判定の検査が新しい hook で通る（こちら 41件・レビュー側 39件、どちらも OK）／(4) `git diff --no-renames --name-only origin/cloudflare...HEAD` は check-assets.yml・check-wayhome.yml・scripts/check_assets_scope.py（削除）・test_check_assets_scope.py・mj-git-guard.py・test_git_guard.py・docs/notes の4本（branch-operations・github-actions・self-review・skills。手順1の洗い出しの文書）・docs/logs・docs/decisions だけ／(5) 要修正なし
+- 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1212-wkp-scope:cloudflare`: 8ae581e320..8d2b771223。hook は通した（手動実行の success の 452148b5a2 が祖先で、その後はログと決定だけ）
+- マージの後: 8d2b771223 の check-run「Workers Builds: mj」success（本番の見え方はセッションからは確かめていない。ページは変えていない）。この SHA の Actions の実行は「本番ビルド失敗の検知」（check_run、skipped）だけで、check-assets は起動していない
+- #564 に完了のコメント（直していない提案3件を含む）: https://github.com/retroeater/mj/issues/564#issuecomment-7643095290
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1212-wkp-scope
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1212-WKP-62.md
+- 比較URL: https://github.com/retroeater/mj/compare/8ae581e320...8d2b771223
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（8ae581e320..8d2b771223）
+- issue: #564
+- 判断が必要なこと: なし（#564 に移した）
+- 未確認の項目: 本番の見え方（check-run「Workers Builds: mj」は success。ページは変えていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
