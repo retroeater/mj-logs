@@ -60,6 +60,62 @@ CHAT-1211-SRV-37 のレビューで出た要修正を直し、平野さんが iP
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。冒頭の雛形の行（Chat-Ref・マージ・作業ブランチ・片付け・貼る時機・共通手順）に欠けは無い。#734 は open
+- work/1211-srv はリモートにあり、ローカルと同じ 627180b68d。origin/cloudflare e79fc99b2a が祖先でなかったので merge した（衝突なし）
+- ログ先行の push は bff543de7c。#734 に着手中のコメント（issuecomment-7644335100）
+- docs/logs/CHAT-1211-SRV-37.md の `## 報告` の状態の末尾に「 / 続き: CHAT-1212-SRV-38」を足した（`## 指示` は変えていない。差分は1行）
+
+### 1. ブラウザへの保存とサーバーへの送りの洗い出し
+
+`localStorage`・`sessionStorage`・`document.cookie`・`indexedDB`・`caches.open`・`navigator.serviceWorker` を、リポジトリ全体の .js・.mjs・.html から grep した（assets/vendor・scripts/tests を除く）。保存のキーは `mj:` を grep して突き合わせた。
+
+| 保存先とキー | 中身 | 書くページ（JS） | サーバーへ送るか |
+|---|---|---|---|
+| localStorage `mj:favorites` | お気に入り（★）の選手の slug と名前 | pro/（assets/pro.js）。読むのは top・calendar・live・title | 送らない |
+| localStorage `mj:recent-players:pro`・`:houou`・`:ouka`・`:jwrc`・`:wrcr`・`:saikyo`・`:title` | 最近見た選手 | pro.js・league.js・saikyo.js・title.js | 送らない |
+| localStorage `mj:recent-players`（古いキー） | 最近見た選手 | league.js が `mj:recent-players:houou` へ移して消す | 送らない |
+| **localStorage `mj:ryoei-sound`** | **r/ の音のオン・オフ（真偽）** | **assets/ryoei/world.js** | 送らない |
+| localStorage `mj:favorites:probe` | 読み書きできるかの試し（書いてすぐ消す） | pro.js の usableStorage() | 送らない |
+| sessionStorage・Cookie・indexedDB・Service Worker | 使っていない（サイトの JS で該当なし） | — | — |
+
+サーバーへ送っているもの（保存した値ではない）:
+
+- AI 検索（assets/top_ask.js の askBody）: 質問の文と、ページの data 属性（contest・context・player・section）。保存した値（★・最近見た選手）は含めない。/about/ に既に書いてある
+- Cloudflare Web Analytics（scripts/lib/page.py が全ページに入れる beacon）: 閲覧の数など。/about/ に既に書いてある
+- ほかの fetch はサイトの JSON を読むだけ（GET）
+
+見つかったこと:
+
+- お気に入りと最近見た選手のほかに、r/ の音のオン・オフ（`mj:ryoei-sound`）を保存している → 止まる条件「ブラウザへの保存・サーバーへの送りが、お気に入りと最近見た選手のほかにある」に当たる
+- /about/ の「記録の扱い」には、同じ主題の段落が既にある（about/index.html、scripts/generate_about_page.py が作る）:
+  > **お気に入り（★）・最近見た選手など**: この端末のブラウザにだけ保存し、保存した内容はサーバーに送りません。最近見た選手は ✕、お気に入りは ★ をもう一度押すと消えます。ブラウザでこのサイトのデータを消すと、すべて消えます。
+
+  決定の文面の案（「ほかの端末には引き継がれず、ブラウザの閲覧データを消すと消えます」）と主旨が重なる。「など」に音の設定が含まれると読めるが、明記はしていない。足すと同じ内容を2か所に書くことになる（前提「段落を足す」と実物が食い違う）
+
+段落を入れずに止まった。要修正の直し・全ページの再生成・駅データ.jp の調べ・マージには進んでいない（手順1 の「前提の条件に当たれば止まる」のとおり）。
+
+## 報告
+
+- 状態: 中断（止まる条件に当たった: ブラウザへの保存に、お気に入りと最近見た選手のほかに r/ の音のオン・オフがある。/about/ には同じ主題の段落が既にある）
+- ブランチ: work/1211-srv
+- ログ: docs/logs/CHAT-1212-SRV-38.md
+- 比較URL: https://github.com/retroeater/mj/compare/627180b68d...work/1211-srv
+- 確認用URL: なし
+- マージ: 未（止まったため。SRV-37 の成果物も未マージのまま）
+- issue: #734 にコメント
+- 判断が必要なこと:
+  1. /about/ の段落の扱い。保存しているものの一覧は `## 経過` の 1 の表。「記録の扱い」には「お気に入り（★）・最近見た選手など: この端末のブラウザにだけ保存し、保存した内容はサーバーに送りません。……ブラウザでこのサイトのデータを消すと、すべて消えます。」が既にある。
+     - 案A: 既存の段落の文を直し、「ほかの端末には引き継がれない」と r/ の音の設定を足す（段落は増やさない。文面を平野さんに伺う）
+     - 案B: 既存の段落で足りるとして、何も足さない（TOP の伝言には「/about/ に既にある」と返す）
+     - 案C: 決定の文面の段落を別に足す（同じ主旨が2か所になる）
+  2. 再開の範囲。この指示の残り（要修正2件と提案4〜6の直し・全ページの再生成・駅データ.jp の調べ・確かめ・マージ）は手を付けていない。/about/ の扱いを決めた続きの指示で、まとめて再開する
+- 未確認の項目: なし（手順1 で止まった）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
