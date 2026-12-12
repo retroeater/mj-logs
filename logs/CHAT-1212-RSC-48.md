@@ -76,15 +76,56 @@ RSC のチャット（2026-12-09〜12-11。楽天 CD・楽天書籍・Wikidata �
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0章: 「指示」欄の末尾が指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致した。
+- 同じ Chat-Ref のコミットは無かった。`RSC` は同じチャットの連番。
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+- work/1212-rsc はリモートにもローカルにも無かったので、origin/cloudflare（79cda58bb0）から作った。
+- #388 は open（題・ラベル「状況: 待ち」「分野: UI/UX」・コメント2件は指示の前提のとおり）。ほかのセッションの着手中のコメントは無かった（2件とも 2026-10 の方針のコメント）。
+- 容量の上限: docs/decisions/README.md に上限の定めは無い。check-assets.yml も docs/decisions を見ていない（上限があるのはガイド4文書だけ、.claude/rules/guide-docs.md）。
+
+### 手順1 docs/decisions/operations.md
+- 末尾の数節と、「2026-12-11（CHAT-1211-CBL-08）」「2026-12-11（CHAT-1211-WRE-05）」の節を読んだ。どちらの見出しも、指示の書き方と同じだった。
+- 末尾（「2026-12-11（CHAT-1211-SRV-35）」の節の後）に「## 2026-12-12（CHAT-1212-RSC-48）」の節を足した。
+  - 形は WRE-05 の節と同じにした: 決定（平野さん）・直したもの・うまくいかなかったこと・前回の約束の結果・次の振り返りで確かめる約束・作業中の回答・表。
+  - 平野さんの決定と、チャット側の振り返り（承認ではない）は書き分けた。
+- 既にある記述との矛盾は無かった。
+- 表の (viii) の行の「選んだ層」は、記録の時点に合わせて「CHAT-1212-RSC-48 で #388 にコメントした」と書いた（指示の表では「この指示でコメントする」）。
+
+### 手順2 #388 へのコメント
+- https://github.com/retroeater/mj/issues/388#issuecomment-7641508187
+- 決まったこと: pros.md の RSC-43 の節の3行と、RSC-45 の節の映画の3行（範囲・同名の4作品・萩原聖人の映画の出どころ）を引用した。引用の各行が pros.md の行と一字一句同じことを `grep -xF` で確かめた。
+- 調べた結果の数: RSC-45 のログの「手順2 本番の run」から書いた。78件のうち、楽天で当たった作品は46件、TMDb の ID が分かった作品は45件、23〜78 で出演者に萩原聖人がいた項目は0件。
+- 未決・未確認の点: 指示の7点をそのまま書いた。
+- 本文・状態・ラベルは変えていない。末尾に `Chat-Ref:` の行を書いた。
+
+### マージ
+- origin/cloudflare を取り込んでから、`git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて cloudflare へ push した。差分はこのログと docs/decisions/operations.md だけ。
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1212-rsc（このログと docs/decisions/operations.md。cloudflare へ入れた）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1212-RSC-48.md
+- 比較URL: なし（cloudflare へ入れたため）
+- 確認用URL: なし（生成物・ページは変えていない）
+- マージ: ドキュメントのみ（このログと docs/decisions/operations.md の「2026-12-12（CHAT-1212-RSC-48）」の節）
+- issue: #388 にコメントした（https://github.com/retroeater/mj/issues/388#issuecomment-7641508187）。本文・状態・ラベルは変えていない
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b0723ef8）: https://github.com/retroeater/mj-logs/tree/main/guide/b0723ef8
+ガイド文書（この版を写した時点の最新、mj 8b1708b6）: https://github.com/retroeater/mj-logs/tree/main/guide/8b1708b6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md

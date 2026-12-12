@@ -116,16 +116,67 @@ Actions の使用量を減らす（#564。調査は CHAT-1211-WKP-52 のログ�
 
 - 前回の値は Actions のキャッシュ（`actions/cache`。sync-dojo-calendar.yml の「前回の状態」と同じ版・同じ形〈キーに run_id、restore-keys で直近を取り出す〉）に、ハッシュだけを置く。リポジトリにも配信にも置かないので (5) を満たす。キャッシュは `contents: read` のまま使え（sync-dojo-calendar の job と同じ）、権限・Secret・新しい action を足さない
 - ハッシュは「書籍」シートの読んだ値そのものではなく、同期が書く予定の一覧（`event_body` の結果。楽天のリンク〈data の書影の一覧と保存の期限〉・発売日・書名・カレンダーID を含む）を ISBN13 の順に並べたもの。シートの行の並びだけの差は同じハッシュ、予定に出る値の差（書名の空白を含む）は違うハッシュになる。同期に使わない列は読まない（今のまま）
+- 補足（書いた後に確かめた）: シートの値の前後の空白は読む段（`lib/sheets.py` の `_normalize()`）で除くので、前後の空白だけの差は同じハッシュ。書名の中の空白の差は予定に出るので違うハッシュ（検査 `test_予定に出る値の差は違う`）
+
+### 実装（8252a28528）
+
+- 週1の4本:
+  - SNS ブックの画像（check-image-links.yml のジョブ `sns_book`・`sns_book_issue`）: 毎日動くジョブ `check` に段「週1の日かを決める」を足し（`resolve-mode` の後）、出力 `weekly` を出す。予約の起動（`steps.mode.outputs.scheduled` が true）は `TZ=Asia/Tokyo date +%u` が 1（月曜）のときだけ true、手動実行は曜日に関係なく true。`sns_book` の `if:` に `needs.check.outputs.weekly != 'false'`（`check` が決める前に落ちた日は空なので動かす側）。`sns_book_issue` は今の `needs.sns_book.result == 'success'` のまま飛ぶ。動かない日は #352 の「SNS ブック」の節を前の回のまま残す（`check_issue` は自分の節だけを書き換える）。run-daily の中の並び（sns の後）は変えない。曜日のためのジョブは足していない
+  - 名簿（check-meibo）・登録漏れ（check-saikyo-unregistered）・ブランチの片付け（cleanup-branches）: run-daily のジョブ `meibo`・`unregistered`・`branches` を外し（`builds`・`workers` の needs からも外した）、run-weekly に同じ入力・権限・Secret で足した（月曜 03:00 JST）。曜日は Worker の表（run-weekly の行）が決める。並びの制約: 3本とも needs を持たず、run-daily で後に待つのは `builds`・`workers` だけ（cleanup-branches は cloudflare にコミットしない）。run-weekly ではほかの本と並行（`youtube` は `logs` の後のまま）
+- 書籍（sync-books-calendar.yml・scripts/sync_books_calendar.py）: `--check-state --state books-state.json` で、同期が書く予定の一覧（`event_body` の結果を ISBN13 の順）とカレンダー ID の SHA-256 を前回の値と比べ、同じなら終了コード 3。段「前回の同期と比べる」が 3 のときだけ `changed=false` にし、テスト・Google の認証・同期・実行サマリの段を飛ばす。0 と失敗（3 以外）は同期する側。同期の段は `--state` を付け、同期が終わった後（dry-run も）にハッシュだけを書く。前回の値は `actions/cache`（sync-dojo-calendar.yml と同じ SHA）のキー `books-state-<apply>-<run_id>-<run_attempt>`、restore-keys `books-state-<apply>-`。手動実行の入力 `force` で比べる段を飛ばす（予約の起動では見ない）。setup-python の `test: 'true'` を外し、テストは比べた後の段で回す
+- 最強戦の再生成: 入れていない（手順1の1点目）
+- 検査: scripts/tests/test_weekly_jobs.py（新規。週1の段を `date` だけ差し替えて動かす〈月 04:00・月 00:00 は真、日 23:59・火 00:00・木は偽、手動は真〉、run-daily から外した本が run-weekly にある、needs が今あるジョブだけを指す、sns_book の if、毎日のままの画像のジョブは weekly を見ない、github-actions.md の一覧の行が呼ぶ側と合う）、scripts/tests/test_books_calendar.py（ハッシュ: 行の並びだけは同じ・書名の中の空白・発売日・楽天のリンク・本の増減・カレンダーで違う、前回の値の無い・壊れた〈空・`{`・`[]`・`"x"`・別のキー〉・違うは偽、`--check-state` の終了コードと、同期の後に書くこと・比べるだけではカレンダーを読まず書かないこと）
+- 確かめ:
+  - `python3 -m unittest discover -s scripts/tests` → Ran 3219 tests OK (skipped=1)。node: `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js` → 133 pass、`node --test workers/*/test/*.test.mjs` → 376 pass
+  - 変更前（origin/cloudflare を git archive で展開し、足した2ファイルだけを置いた）: 足した検査が failures 5・errors 11 で落ちる
+  - 変異（scratchpad の mutate61.py。1つずつ入れて戻す）14件すべて落ちた: 手動の真を外す・TZ を UTC に・sns_book の if・出力 weekly・run-weekly の meibo・run-daily の needs に meibo を戻す・run-daily に branches を戻す・一覧の行を毎朝に戻す・ハッシュの並べ替え・ハッシュのカレンダー ID・壊れた値の AttributeError・`sys.exit(UNCHANGED_EXIT)`・同期の後の書き込み・比べるだけの `return`
+
+### 文書（手順3）
+
+- docs/notes/github-actions.md: 一覧の行（check-image-links・check-saikyo-unregistered・check-meibo・sync-books-calendar・cleanup-branches・run-daily・run-weekly）、「run-daily.yml」の並び、「run-weekly.yml・run-monthly.yml」に3本の節、「権限と Secret の渡し方」の表（3行を run-weekly へ）、手動実行の節（sns_book・cleanup-branches・check-meibo・check-saikyo-unregistered・sync-books-calendar）
+- ほかに週1・毎日に触れる記述を置き換えた: books-calendar.md・cloud-sessions.md（ブランチの削除は毎週月曜）・saikyo-page-design.md・scheduler-worker.md・sns-book.md・static-generation.md・video-mtsuku.md・cloudflare.md（「run-daily が呼ぶ13本」は今より前から実物〈17本〉と食い違っていた。14本と run-weekly の5本に直した）
+- run-daily.yml・run-weekly.yml・呼ばれる3本の冒頭のコメントも直した
+
+### 作業ブランチでの手動実行（手順4、`scheduled` なし）
+
+- run-weekly（8252a28528）: https://github.com/retroeater/mj/actions/runs/48913008669 → success。`meibo / meibo`・`meibo / ampai`・`meibo_issue`・`ampai_issue`・`unregistered / check`・`check_issue`・`branches / delete` が動き、どれも `dry_run: true`。`logs / cleanup` success、`youtube` は手動実行なので skipped。所要 約2分（01:28:23〜01:30:23）
+- run-daily（8252a28528）: https://github.com/retroeater/mj/actions/runs/48913005478 → success（01:28:18〜01:42:29）。`meibo`・`unregistered`・`branches` のジョブは無い。`images / check` のログ「SNS ブックの画像を確かめるか(週1): true」で `sns_book`・`sns_book_issue` が動いた（手動実行は曜日に関係なく動く）。`books / sync`: 「Cache not found for input keys: books-state-false-48913005478, books-state-false-」→「前回の同期と違う予定か、前回の値がありません。同期します」→ テスト 3219件 OK → 「追加 0件 / 更新 0件 / 削除 0件」→「Cache saved with key: books-state-false-48913005478」（前回の値なしで動く）。`saikyo / regenerate` は「変更なし」で作業ブランチにコミットしなかった
+- sync-books-calendar の単独（e030790f8a、`apply=false`）: https://github.com/retroeater/mj/actions/runs/48914225426 → success（25秒）。「Cache hit for restore-key: books-state-false-48913005478」→「前回の同期と同じ予定です。同期を飛ばします」→ テスト・Google に認証・同期・実行サマリは skipped →「Cache saved with key: books-state-false-48914225426-1」（前回と同じで飛ぶ。キーの形を変えた後も restore-keys で前の形のキーを取り出せた）
+- 予約の起動で sns_book が月曜以外に飛ぶことは、`scheduled` を付けないと起こせないので、検査（段を動かす test_weekly_jobs）で確かめ、実物は翌朝からの予約の起動で見る（未確認の項目）
+
+### 自己レビュー（docs/notes/self-review.md）
+
+- 1回目（新しい文脈のサブエージェント、origin/cloudflare...8252a28528）: 要修正なし、提案9件。レビュー側の証跡: 全テスト 3219件 OK、変更前で新しい2ファイルが failures 5・errors 11、変異（builds の needs に branches・sns_book の if を外す）で落ちる、比べる段を終了コード 0/3/1/2 で動かして `changed` が true/false/true/true、zizmor 1.33.1 `--offline` の新旧で新しい種類の指摘なし（増えたのは行を動かした分の self-repository だけ）
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: docs の古い「毎朝・run-daily」（github-actions.md の手動実行の節2か所・static-generation.md 3か所・video-mtsuku.md） | 直した（e030790f8a） |
+| 提案: issue に出る文言の「毎朝」（check_meibo.py・check_ampai.py の footer、check_image_links.py の ISSUE_INTRO、check_saikyo_unregistered.py の docstring） | 見送り（マージの条件 (4) の範囲の外のスクリプト。#564 にコメント） |
+| 提案: sync-books-calendar.yml の段のつながりに検査が無い | 直した（test_weekly_jobs.py の `BooksWorkflowTest`。比べる段を偽の python3 の終了コード 3・0・1・2 で動かす、後の段の if、キーの形、force の if。e030790f8a） |
+| 提案: TZ の変異が手元の TZ 次第で通る | 直した（検査の環境で `TZ='UTC'` に固定。e030790f8a） |
+| 提案: 手動の dry-run も前回と同じなら飛ぶことが文書に無い | 直した（github-actions.md・books-calendar.md に1行。e030790f8a） |
+| 提案: スクリプト（plan・write）を直しただけでは同期しない | 直した（`簡略化:` のコメントと文書に force を書いた。e030790f8a） |
+| 提案: 同じ run の再実行でキャッシュを保存しない | 直した（キーに `github.run_attempt`。e030790f8a） |
+| 提案: run-weekly の「youtube の前に済む」は needs で保証されない | 直した（「youtube とも独立」。e030790f8a） |
+| 提案: 月曜の起動が無かった週に sns_book が動かないことの `簡略化:` が無い | 直した（check-image-links.yml に1行。e030790f8a） |
+| 提案: docs/decisions がまだ無い | 意図どおり（完了の前のコミットで入れる） |
+
+- 直しの後の確かめ: 全テスト OK、変異の追加5件（終了コードの振り分け・同期の段の if・キーから apply・同期の `--state`・`TZ=Asia/Tokyo` を外す〈手元を TZ=Asia/Tokyo にして〉）がすべて落ちた（mutate61b.py）。最初の14件も落ちるまま
+- 2回目（8252a28528..e030790f8a だけ）: 要修正なし、提案1件。レビュー側の証跡: restore-keys の前方一致は新旧のキーで崩れない、比べる段を6通りに壊してすべて落ちる、`TZ=Asia/Tokyo` の環境でも誤って通らない、docs/notes 全体に古い記述の残りなし
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: キャッシュのキーの検査が前方一致だけで、キーの後ろ（run_id・run_attempt）を消しても・restore-keys に run_id を足しても落ちない | 見送り（2回目のレビューの後に直すとレビューを受けていない変更になるため。#564 にコメント） |
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 35d52ba7）: https://github.com/retroeater/mj-logs/tree/main/guide/35d52ba7
+ガイド文書（この版を写した時点の最新、mj 8b1708b6）: https://github.com/retroeater/mj-logs/tree/main/guide/8b1708b6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md

@@ -90,15 +90,33 @@ Chat-Ref: CHAT-1212-TOP-71
 
 - 公開対象の検査: push では走らなくなっている（2026-12-12、CHAT-1212-WKP-60。docs/notes/branch-operations.md「マージするとき」）。REST の dispatches で作業ブランチに手動実行した（run 48914235657、head 710360aeec、success）
 
+### マージ
+
+- 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1212-top-2:cloudflare`: `79cda58bb0..b0723ef8f0  work/1212-top-2 -> cloudflare`
+- 本番（curl、UA mj-internal、クエリ付き）: 3回目（約1分後）に index.html の「今日の道場部ゲストはいません」が0件、`data-top-none` が1件（誕生日の分）になり、`assets/top.js` も新しい版（setupDays の前のコメントの新しい文）が返った
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1212-top-2
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1212-TOP-71.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-top-2
+- 確認用URL: 本番 https://ryoei.pro/ で確認（index.html・assets/top.js）。この版の印: 道場部ゲストのいない日（2026-12-12 など）に、面が「次回 · 12月14日（月）」の小見出しから始まる
+- マージ: 済（b0723ef8f0。79cda58bb0..b0723ef8f0）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b0723ef8）: https://github.com/retroeater/mj-logs/tree/main/guide/b0723ef8
+ガイド文書（この版を写した時点の最新、mj 8b1708b6）: https://github.com/retroeater/mj-logs/tree/main/guide/8b1708b6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0723ef8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md
