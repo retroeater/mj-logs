@@ -118,6 +118,54 @@ CHAT-1212-WKP-61 の調べ（ログの `## 経過`「手順1の1点目」）で�
 ### 変更の後の運行の見込み
 
 - 最強戦の再生成（`saikyo / regenerate / regenerate`）の直近の予約の起動6回（12/7〜12/12 JST）の所要は 53〜72秒（課金は job ごとに分を切り上げて1〜2分）。月曜以外の6日に飛ぶので、週に 約9分（月に 約40分）減る。abema（約30秒、1分）は毎朝のまま。月曜の run-daily の所要は変わらない
+- check-assets（afa3ee86a8、マージの前の手動実行）: https://github.com/retroeater/mj/actions/runs/48926993554 → success
+
+### 自己レビュー（docs/notes/self-review.md、2回）
+
+- 1回目（新しい文脈のサブエージェント、origin/cloudflare...9b5ebf64e5）: **要修正あり**（ワークフローの動きの誤りは無し。記述と取り残し）。レビュー側の証跡: 全テスト 3218件 OK、node 133 pass、変更前に新しい検査を置いて FAILED (failures=1, errors=6)、写しを10通りに壊して test_weekly_jobs がすべて落ちる、「毎朝」に戻すと test_meibo・test_check_ampai が落ちる、ISSUE_INTRO を変えても節の読み取りは変わらない（古い導入文の本文を `merge_issue_body` に通して両方の節が残る）。組み合わせ（regenerate-saikyo の直接の手動・run-daily の手動・予約の起動）ごとの weekly と regenerate の動き、skipped の日の builds・workers・朝の報告・運行表は意図どおり
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 「ほかの朝は live・sns の再生成に任せる」が実物と合わない（update-live-channel の再生成に saikyo_pages は無く、update-sns-book の all は SNS ブックのページが変わった日だけ）。regenerate-saikyo.yml 4行・80行、github-actions.md 23行、saikyo-page-design.md 19行 | 直した（230363e671。2回目でさらに直した、下） |
+| 要修正: docs/notes/pro-pages.md 47行「最強戦の再生成（`regenerate-saikyo.yml`。毎朝と手動）」 | 直した（230363e671） |
+| 要修正: .github/workflows/regenerate-page.yml 36行「（毎朝と手動、2026-11-30）」 | **直していない**（差分の範囲〈止まる条件〉の外のワークフロー） |
+| 要修正: docs/handover.md 74行「最強戦の毎朝の再生成（#537）の契機は…」 | **直していない**（差分の範囲の外。ガイド4文書で .claude/rules/guide-docs.md の規則も掛かる） |
+| 要修正: scripts/update_abema_book.py 4行の docstring「毎朝の最強戦の再生成(regenerate-saikyo.yml)の前に動く」 | **直していない**（文言を直してよいスクリプト4本の外） |
+| 要修正（判断が必要）: 公開ページ about/ に「放送対局・タイトル戦・連盟プロ・最強戦などは毎朝4時ごろから」（scripts/generate_about_page.py 62行、about/index.html 41行） | **直していない**（範囲の外。生成スクリプトと公開ページの再生成が要る） |
+| 提案: github-actions.md の run-daily の行に、再生成が月曜だけになったことが無い | 直した（230363e671） |
+| 提案: 火曜以降に月曜の実行を Re-run すると abema が曜日を決め直し、再生成は動かない | 簡略化のコメントに足した（230363e671） |
+
+- 2回目（230363e671 の直しと全体）: **要修正あり**（1件）。レビュー側の証跡: 全テスト 3218件 OK、node 133 pass、`regenerate.py --list`、generate_saikyo_pages.py で今日の日付を使うのはサイトマップの新しい URL の lastmod だけ、update-live-channel の再生成の target_page・update-sns-book の再生成の条件・fetch-youtube の all を実物で確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 「saikyo/ はシートか ABEMA ブックの【2】が変わらなければ変わらない」は実物と合わない（【3】手動補正・名前の辞書・名簿・英語名・pro/ の検索索引の slug も読む）。主旨の「日付では変わらない」は正しい | 直した（0cc8267955。「saikyo/ は日付では変わらず、読む値〈シート・ABEMA ブックの【2】【3】・名前の辞書・名簿など〉が変わったときだけ変わる」）。**2回目のレビューの後の直しで、レビューを受けていない** |
+| 提案: Re-run の注記は abema を含めてやり直したときだけ当てはまる（Re-run failed jobs で regenerate だけなら abema の出力がそのまま使われる、GitHub の仕様による推定） | 直した（0cc8267955、「abema を含めてやり直した」） |
+| 提案: abema-book.md 28行の sns に「SNS ブックが変わった朝」の条件が無い | 直した（0cc8267955） |
+
+- 直した後の確かめ（0cc8267955）: `python3 -m unittest discover -s scripts/tests` → OK (skipped=1)
+
+### マージしない判断
+
+- マージの条件 (4)「自己レビューで、直していない要修正が残らない（2回目の後に直したら、マージせずに止まる）」を満たさない: 範囲の外の要修正4件（regenerate-page.yml・handover.md・update_abema_book.py・about/）が直せず残り、2回目の要修正を 0cc8267955 で直した（レビューを受けていない）。ほかの条件 (1)〜(3) は満たす（テスト・run-daily の差分は冒頭のコメントの1行だけ・手動実行 success）
+- 作業ブランチの成果物はそのまま残す（マージしない）。ログと決定は作業ブランチにあり、cloudflare とは成果物の差があるので、ログだけを cloudflare へ入れることはしない（docs/notes/branch-operations.md「マージするとき」の「差がログと決定だけ」に当たらない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1212-wkp-saikyo
+- ログ: https://github.com/retroeater/mj/blob/work/1212-wkp-saikyo/docs/logs/CHAT-1212-WKP-63.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-wkp-saikyo
+- 確認用URL: なし（ページは変えていない）
+- マージ: 未（マージの条件 (4) を満たさない。`## 経過`「マージしない判断」）
+- issue: #564
+- 判断が必要なこと:
+  - 自己レビューの要修正のうち、差分の範囲の外で直せなかった4件をどう扱うか。案: 続きの指示で範囲に足して直し、レビューを受けてマージする（直す文の案: regenerate-page.yml 36行「（月曜と手動。2026-12-12 までは毎朝、2026-11-30）」、docs/handover.md 74行「最強戦の再生成（#537。予約の起動は月曜だけ）」、update_abema_book.py 4行「最強戦の再生成(regenerate-saikyo.yml。予約の起動は月曜だけ)の前に毎朝動く」、about/ は generate_about_page.py 62行の「最強戦などは毎朝4時ごろから」から最強戦を外すか「最強戦は月曜」と分ける〈公開ページの文言なので平野さんの判断〉）
+  - 2回目のレビューの後の直し（0cc8267955。saikyo/ の変わり方の記述・Re-run の注記・abema-book.md の1語）が未レビュー。続きの指示でレビューを受ける
+  - 月曜も要らない案（`## 経過`「手順1の1点目」）: 月曜 03:00 の run-weekly の youtube の all が saikyo/ を作り直すので、最強戦の再生成を予約の起動から外し依頼のときだけにしても、【2】の反映が最大1週（または次の sns の all）遅れるだけ
+  - 未マージの origin/work/1115-rsc-autowrite は、速報から「最強戦」に書いた朝に同じ運行で saikyo/ を作り直すため saikyo を sokuho の後に置く。週1にすると月曜以外はその狙いを果たせない（その枝を進めるときに、その朝だけ再生成する形などを決める）
+- 未確認の項目: マージしていないので、予約の起動での確かめ（月曜以外に最強戦の再生成が飛ぶ・月曜に動く）はマージの後の初回の予約の起動で見る（マージした翌朝 04:00 JST の run-daily のジョブ `saikyo / regenerate` が skipped〈月曜以外〉、次の月曜 04:00 に動く）
+- エラー: なし
 
 <!-- guide-links -->
 ---
