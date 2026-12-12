@@ -94,16 +94,31 @@ CHAT-1211-WKP-58 は、レビューで要修正が1件（止めて抜けた URL 
   - 1か所ずつ戻す: 待ちの前だけ戻す → 3件 FAIL（集計・待ちの前の2つの subTest）／待ちの後だけ戻す → 1件 FAIL（待ちの後の subTest）／`max` を外して `attempt - 1` にする → 既存の3件が FAIL（1回も送らずに抜けたとき -1 になる）
 - コミット: d0800e8c11（scripts/inspect_gsc_urls.py 8行・scripts/tests/test_inspect_gsc_urls.py 40行）
 - マージ前の検査の手動実行（CHAT-1212-WKP-60 で変わった手順）を d0800e8c11 で起動した: https://github.com/retroeater/mj/actions/runs/48906265183
+- 手動実行の結果: completed / success（head d0800e8c11、ジョブ `check` 00:30:38〜00:31:31Z、`Ran 3206 tests(discover は 3206 件)`）
+
+### レビュー（手順3）
+
+- 対象: この指示の差分だけ（df434f7231..d0800e8c11 の scripts/inspect_gsc_urls.py・scripts/tests/test_inspect_gsc_urls.py）。新しい文脈のサブエージェント1回（docs/notes/self-review.md）。観点: 再試行の数え方・ほかの戻り値への影響・足した検査が対象を外すと落ちるか
+- レビュー側の証跡: `inspect_one` の抜け方（成功・403/404 などの失敗・取り直しの尽き・待ちの前の停止・待ちの後の停止）ごとに、戻す再試行の数が「送った呼び出し − 1」と合うことを読み合わせた。scratchpad に写して2か所を1つずつ戻す変異 → 足した検査が落ちる。足した2本を30回ずつ流して失敗0（無負荷・CPU 負荷の下の両方）。リポジトリには手を入れていない
+- 結果: 要修正なし・提案3件
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 止まった回は `SystemExit` で主ループを抜けるので、止めた URL 自身と、それより後ろの STOPPED の URL の再試行は `stats` に足されない（差分の外・既存）。止まった回の「再試行: n回」は少なめに出る | 見送り（差分の外。止まった回はジョブが失敗で終わり、集計は目安。#564 のコメントと報告に書いた） |
+| 提案: requests の時間切れは接続・読み取りの1回ごとなので、`簡略化:` のコメントの「時間切れ＋45秒」は厳密な上限ではなく目安 | 見送り（コメントはチャット側の判断の文のとおり。報告に書いた） |
+| 提案: `test_止まった回の再試行の集計は送った数と合う` は 0.05秒と 0.3秒の実時間の順序に頼る。Event で順序を作れる | 見送り（既存の ParallelTest と同じ作り。CHAT-1211-WKP-58 の「時間に頼る検査」と同じ扱い） |
+
+- この指示の差分に要修正が出なかったので、手順3の後半（取り込み・テスト・マージ）に進む
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3d701e32）: https://github.com/retroeater/mj-logs/tree/main/guide/3d701e32
+ガイド文書（この版を写した時点の最新、mj 35d52ba7）: https://github.com/retroeater/mj-logs/tree/main/guide/35d52ba7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
