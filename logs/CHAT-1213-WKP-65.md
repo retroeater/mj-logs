@@ -84,15 +84,77 @@ WKP のチャット（2026-12-08〜12-13、CHAT-1208-WKP-42〜CHAT-1212-WKP-64�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`WKP` は既存の識別子（この系列の続き）
+- 0. の確かめ: ログの `## 指示` 欄の末尾は、指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 指示文の issue の state: #170 open、#564 open
+- 実装を含まない（docs のみ）ので 0章ゲートは対象外。続きの指示ではない
+- 作業ブランチ: origin/work/1213-wkp・ローカルとも無し → `git checkout -b work/1213-wkp origin/cloudflare`（2006a55b58）。ログを先行 push（cfc4a2eac8）
+
+### 手順1
+
+- 同じ論点の issue（search/issues、「振り返り WKP」「続きの指示 レビュー 範囲」「レビュー 収束 続きの指示」）: #564・#298（closed）・#734・#716（closed）・#724（closed）・#654・#101（closed）。続きの指示のレビューの範囲を論点にする open issue は無し
+- #564: 他セッションの着手中コメントなし（最後は CHAT-1212-WKP-64 の完了）。着手中のコメントを書いた: https://github.com/retroeater/mj/issues/564#issuecomment-7654424820
+- 追記先の大きさ（作業ブランチの上、bytes）:
+  - docs/notes/chat-routines.md 43404（上限なし。冒頭に「この文書には容量の上限を置かない」）
+  - docs/decisions/operations.md 616602、docs/notes/handover-archive-2026.md 169732（どちらも check-assets.yml の対象外）
+  - 参考: docs/instruction-template.md 11837（警告域 12288 まで 451）、docs/notes/chat-side-operations.md 23599（警告域 25600）
+- 未マージの work/ ブランチ（10本）と cloudflare の差に、追記先の3ファイルは無い
+- （要確認）の行の突き合わせ（どれも前提のとおり）:
+  - chat-side-operations.md 112行「「直してからマージ」の指示には直しのレビューを入れ、…（未レビューの直しを入れない）」: ある。続きの指示のレビューの範囲とは別の場面で、反対の決まりではない
+  - chat-side-operations.md 130行「後の実行の結果（毎朝の実行・別の指示）を見込みに使う指示は、その結果が出てから作る。」: ある
+  - instruction-template.md 18行「仕組みを外す指示は、範囲をファイル名で並べず「外す仕組みを参照する箇所すべて（ワークフロー・部品・スクリプト・文書）」と書く」: ある
+  - self-review.md「収束」: 47行「続きの指示で差分だけのレビューを受けたとき、要修正が無ければマージへ進む。…」がある（受け手側。案の行と同じ向き）
+  - 記録先: docs/decisions/operations.md「2026-12-08（CHAT-1208-WKP-40・CHAT-1208-WKP-41）」は 3616 行。その後の節は日付順に続き、最後は「2026-12-12（CHAT-1212-LVP-120）」
+- #170 の材料: .claude/hooks/mj-git-guard.py（cloudflare_push_problem・check-assets の success の判定）と docs/notes/skills.md「git の hook（mj-git-guard）」の表（21行・23行・59〜61行）を読んだ。材料の「止まる」「止まらない」は実物と合う（コメントはまだ書いていない）
+
+### 前提と実物の食い違い（ここで止まった）
+
+知見と層の表の1行目（規則を足す行）の事例と理由を、ログで突き合わせた。
+
+| 前提の記述 | 実物（ログ） |
+|---|---|
+| 続きの指示を出すと、レビューのたびに新しい指摘が出て続きの指示が増えた（CHAT-1211-WKP-56 → 57 → 58 → CHAT-1212-WKP-59 の4本） | 本数は合う。止まった理由はそれぞれ違い、レビュー済みの部分への指摘で止まった回は無い。56 は2回目の自己レビューの後の直し（6925d6338d）が未レビューで判断待ち。57 は停止の判定を外すと止まるまでの時間が延びると分かって判断待ち（外す案はチャット側の推奨）。58 は、未レビューの差分そのもの（6925d6338d で入った `return None, STOPPED_REASON, attempt`）にレビューの要修正が出て止まった |
+| 対象を限らないと、レビューのたびに新しい指摘が出る（文面の案の理由の一句） | 57・58 の指示文は、すでにレビューの対象を未レビューの差分に限っていた。57 の手順3・58 の手順3は「未レビューの差分（6925d6338d の scripts/ の変更と、手順2の変更）を…レビューさせる」。58 の条件 (2) は「レビューで要修正が出ない（提案は直さずに報告に書く）」 |
+| 対象を限り、レビュー済みの部分への指摘は提案として扱う、と書いた WKP-59・60・64 は1本で閉じた | 1本で閉じたのは合う。ただし3本ともレビューの要修正は0件（59: 要修正なし・提案3件、60: 要修正なし・提案6件、64: 要修正なし・提案3件）で、「レビュー済みの部分への指摘は提案」の書き方は、どの回でもマージの可否を変えていない |
+
+この事例は、規則の理由（「対象を限らないと…続きの指示が増える」）の裏付けにならない。対象を限る書き方は 57・58 にもあって、それでも止まった。59・60・64 で効いたのは対象を限ったことではなく、要修正が出なかったことである。規則の文面と理由、archive に置く事例を実物に合わせて書き換えると、知見そのもの（この層に規則を足すか）を見直すことになる。CLAUDE.md「Chat-Ref」の「前提と実物が食い違ったら、指示に合わせて手を入れず、中断して報告する」（#319）に当たるので、文書の編集と #170・#564 への材料のコメントはしていない
+
+- docs/decisions/operations.md に、この指示の決定（平野さんの2行）と止めたことを書いた
+- #564 に判断待ちのコメントを書いた
+  - https://github.com/retroeater/mj/issues/564#issuecomment-7654478584
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1213-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-WKP-65.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-wkp
+- 確認用URL: なし（docs のみ）
+- マージ: ログと決定のみ（文書の変更はしていない）
+- issue: #564（着手中 https://github.com/retroeater/mj/issues/564#issuecomment-7654424820 、判断待ち https://github.com/retroeater/mj/issues/564#issuecomment-7654478584 ）、#170（コメントしていない）
+- 判断が必要なこと:
+  - 前提の知見の1行目の事例と理由がログと食い違った（`## 経過`「前提と実物の食い違い」の表）。CHAT-1211-WKP-57・58 もレビューの対象を未レビューの差分に限っていた。4本続いた理由は、未レビューの直し・停止の判定の案の見直し・未レビューの差分そのものの要修正で、レビュー済みの部分への指摘ではない。CHAT-1212-WKP-59・60・64 は要修正が0件で、「レビュー済みの部分への指摘は提案」の書き方はどの回でも効いていない。次のどれにするか:
+    - (a) 規則は足す。理由と事例を実物に合わせて書き直す（例: 理由「レビュー済みの部分の指摘でマージを止めないため」、事例は 56〜59 でなく、59・60・64 の書き方の例として置く）。裏付けの事例は無いままになる
+    - (b) この知見は規則にしない（chat-routines.md に足さない）。振り返りの記録だけ実物に合わせて書く。56〜59 の知見は「未レビューの直しを残して止める」「推奨を出す前に役目を確かめる」の側で扱う
+    - (c) そのほか
+  - どれにする場合も、残りの部分（docs/decisions/operations.md の振り返りと約束の記録、#170 と #564 へのコメント）は同じ指示で進められる。材料は実物と突き合わせた範囲で前提と合う（#170: mj-git-guard.py と skills.md の表。（要確認）の3行と self-review.md「収束」: どれもあり、反対の決まりは無い）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 42ea2c62）: https://github.com/retroeater/mj-logs/tree/main/guide/42ea2c62
+ガイド文書（この版を写した時点の最新、mj 8e08a9fa）: https://github.com/retroeater/mj-logs/tree/main/guide/8e08a9fa
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e08a9fa/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e08a9fa/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e08a9fa/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e08a9fa/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e08a9fa/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8e08a9fa/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ff91c2c.md
