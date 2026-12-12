@@ -137,15 +137,44 @@ Chat-Ref: CHAT-1212-FCS-14
 - 順位変動 `/houou/race/`（360・1280）: 行 16、はみ出しなし、エラー 0（見た目は変えていない）
 - navbar の ≡（360・1280）: 項目は上の「前提との食い違い」のとおりで、「鳳凰戦」を押すと houou/ のトップ（カード4枚）が開く
 
+### レビュー（新しい文脈のサブエージェント、1回）
+
+- A（指摘2点の直し、b7907acc69・a83ec5660f）: 要修正なし。見出しの字数 × 1rem の下限で、E3・A1 の列の幅が見出し 16px のころと一致（iframe での実測）。推移の表・最終の節・CSP・`style.min.css` の一致とも問題なし。任意: コメントの「× 16px」は式どおりなら「× 1rem」（同じ値なので直していない）。直しは取り消していない
+- B（公開）の要修正（docs と CSS のコメントだけ）→ 直した:
+  - `style.css` の予測の節の見出しのコメントが「未公開の段1」のまま → 「公開は #758」に（eb946a0471。`style.min.css` はコメントを含まないので変わらない）
+  - `docs/notes/houou-top.md` の「トップ」の節の「3項目」→ 4項目、「ほかの12ページ」→ 13ページ（d37b0fce5a）
+- B の要判断: 予測のページに canonical が無い。`docs/notes/cloudflare.md` の基準（2026-10-31）では「表示の切り替えだけのクエリなら自分自身を付ける」側に当たり（順位変動 `houou/race/` は付けている）、一方 `docs/new-page-checklist.md` 段2 は「canonical は既定で出さない（#113）」でガイド文どうしが食い違う。今回は付けていない（判断待ち）
+- B の任意（直していない）: `llms.txt` の「（第23期前期以降と進行中の期）」の「と進行中の期」は重なる／houou/ のトップの説明文・description に昇降級予測が無い（仮置き73）
+- ほかに問題なし: ほかの大会のトップは3枚のまま（ouka・jwrc・wrcr の生成物の差は無い）、テストは公開前の版で3件落ちる、サイトマップは parse でき lastmod は git から出した値と一致、生成のコミットは3ファイルだけ
+- 直した後: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）。公開対象の検査を HEAD（d37b0fce5a）で手動実行 run 48916045306 success。Workers Builds success
+- #758 にコメント（7641809811、確認用 URL は書いていない）
+
+## 報告
+
+- 状態: 判断待ち
+- 確認用URL: プレビューあり（ターミナルの最終報告の3行目）。見るところ: houou/ のトップ（4枚目のカード「昇降級予測」が順位変動のすぐ下）、そこから昇降級予測（`/houou/forecast/?term=43-2&league=C2&round=4` など）、順位変動 `/houou/race/`、≡ のメニュー。この版の目印: トップのカードが4枚
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
+- issue: #758（open。コメント 7641367844〈着手中〉・7641809811〈準備の結果〉）、#376（open のまま、触っていない）
+- 変更: noindex を外した・トップの4枚目のカード（823849d1d4）、`llms.txt`・サイトマップ（aa0812ee36）、テスト（ba99ae3628）、docs（a8f1d39f55・d37b0fce5a）、指摘2点の直し（b7907acc69、`style.min.css` は a83ec5660f）、CSS のコメント（eb946a0471）、生成（8b128bd65a）
+- 判断が必要なこと:
+  - navbar（前提との食い違い）: navbar の「鳳凰戦」は子項目の無い1つのリンク（`/houou/`）で、「順位変動」を含むメニューは navbar に無い。`navbar.js` は変えていない。今は ≡ →「鳳凰戦」→ トップの4枚目（順位変動のすぐ下）で予測に着く。決定の「navbar の『鳳凰戦』のメニューの『順位変動』のすぐ下」がトップのカードのことならこのままでよい。navbar の「鳳凰戦」に子項目（個人成績・ランキング・順位変動・昇降級予測など）を作る意味なら、全ページの navbar が変わる別の変更になる
+  - canonical: 予測のページに canonical を付けるか（`docs/notes/cloudflare.md` の基準では付ける側、`docs/new-page-checklist.md` 段2 は既定で出さない。ガイド文どうしの食い違い。`## 経過`「レビュー」）
+  - 仮置き73: トップの4枚目のカードの名前「昇降級予測」・説明文「リーグごとの昇級・降級の確率」・位置（順位変動のすぐ下の4枚目）。トップの説明文・description（「…ランキング・リーグ推移・順位変動をまとめています。」）には昇降級予測を足していない
+  - 指摘2の前後の幅（`## 経過`「指摘2」の表）: 102 表のうち 14 表が FCS-12 の前と違っていた（E3 の降級の列 44 → 38px、A1 の決定戦の列 60 → 51px）。直した後は 102 表すべて FCS-12 の前と同じ。例: 42 A1 第10節 360px で名前の列 128 → 137 → 128px、43-2 E3 1組 第3節 360px で 135 → 141 → 135px
+  - 平野さんに iPhone の実機で見てほしいこと: (1) ≡ のメニュー →「鳳凰戦」→ houou/ のトップで、カードが4枚・4枚目が「昇降級予測」で、押すと予測が開く (2) 予測の表で A1（第42期 A1 など）の「決定戦」の列と E3 の降級の列の幅（見出しは 13px のまま、列は前の広さ） (3) 順位変動のページが変わっていない
+  - 公開（マージ）の後の確かめ（段2「公開後の確かめ」: 本番の HTML・X と LINE のカード・Search Console の再送信・カレンダーの予定など）はマージの指示で行う
+- 未確認の項目: iPhone の実機での見え方（セッションから確かめられるのはプレビューの Chromium まで）。ヒラギノでの字の幅（FCS-11 から）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b4ebe8f8）: https://github.com/retroeater/mj-logs/tree/main/guide/b4ebe8f8
+ガイド文書（この版を写した時点の最新、mj def87adf）: https://github.com/retroeater/mj-logs/tree/main/guide/def87adf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md
