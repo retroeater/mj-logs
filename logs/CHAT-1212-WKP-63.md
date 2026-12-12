@@ -95,6 +95,30 @@ CHAT-1212-WKP-61 の調べ（ログの `## 経過`「手順1の1点目」）で�
   - scripts/actions_dashboard.py（運行表）: skipped のジョブは「–」で出す（WKP-61 で確かめた）
   - workers/scheduler/schedule.json は変えない（run-daily の行は毎日 04:00 のまま）
 
+### 実装（9b5ebf64e5）
+
+- 週1の形: regenerate-saikyo.yml の毎朝動くジョブ abema の最初の段に「週1の日かを決める」（`id: weekly`）を足し、出力 `weekly` を出す。check-image-links.yml のジョブ check と同じ形（`TZ=Asia/Tokyo date +%u` が `WEEKLY_DAY: '1'` のときか、予約の起動でないときに true）。予約の起動かは呼ぶ側 run-daily.yml が渡す `inputs.scheduled`（`SCHEDULED: ${{ inputs.scheduled == true }}`。regenerate-saikyo.yml の手動実行と run-daily.yml の手動実行では偽なので、曜日に関係なく true）。ジョブ regenerate の `if:` に `&& needs.abema.outputs.weekly != 'false'` を足した（abema が決める前に落ちた日は空で、動かす側）。abema・abema_notice は変えていない（毎朝のまま）。段を最初に置いたのは、チェックアウト・依存の段が落ちても曜日を決めるため
+- 共通の部品にしなかった理由: 既存の部品 .github/actions/resolve-mode の冒頭のコメントが「本ごとの判定(曜日・予約の起動で外す入力など)は出力 scheduled を使って各本に残す」と決めている。曜日の判定は5行で、2か所のまま。検査（test_weekly_jobs.py）は2か所の段を同じ場合で動かす
+- regenerate-saikyo.yml の冒頭のコメントと入力 `scheduled` の説明、run-daily.yml の冒頭のコメント（images の sns_book の行の次に1行）を直した。run-daily.yml のジョブ・needs・権限・Secret は変えていない
+- 文言の「毎朝」: check_meibo.py・check_ampai.py の footer「毎朝の実行の結果」→「毎週月曜の実行の結果」、check_ampai.py の docstring「check-meibo.yml の毎朝の実行(run-daily)」→「毎週月曜の実行(run-weekly)」、check_saikyo_unregistered.py の docstring「毎朝(run-daily)」→「毎週月曜(run-weekly)」、check_image_links.py の docstring「毎朝動かし」→「毎朝動かし(SNS ブックの画像は月曜だけ)」、`ISSUE_INTRO`「毎朝の画像リンク切れの検知の結果。」→「画像リンク切れの検知の結果(毎朝。SNS ブックの節は月曜だけ)。」（本文の節の読み取り `parse_sections` は節の目印のコメントで読み、ISSUE_INTRO に依らない）。文言を見る検査 test_check_ampai.py・test_meibo.py の footer を合わせた
+- 検査（test_weekly_jobs.py）: `WeeklyDayTest` を check-image-links.yml と regenerate-saikyo.yml の2か所の段で動かす（月 04:00・月 00:00 JST は真、日 23:59・火 00:00・木 04:00 JST は偽、手動は真）。`SaikyoWorkflowTest.test_再生成は週1の出力を見る`（abema の出力 weekly・段の id・`SCHEDULED: ${{ inputs.scheduled == true }}`、regenerate の if、run-daily の saikyo が scheduled を渡す）、`test_ABEMAブックの更新と知らせは週1の出力を見ない`（abema・abema_notice）
+- 確かめ:
+  - `python3 -m unittest discover -s scripts/tests` → OK (skipped=1)。node → pass 133・fail 0
+  - 変更前（origin/cloudflare を git archive で展開し、新しい test_weekly_jobs.py だけを置いた）: regenerate-saikyo.yml の段の6件が ERROR、`test_再生成は週1の出力を見る` が FAIL（「見ない」の検査は変更前も通る形）
+  - 変異（scratchpad の mutate63.py、手元の TZ を Asia/Tokyo にして流す）7件すべて落ちた: regenerate の if から weekly を外す、abema の出力 weekly を外す、手動も予約とみなす（SCHEDULED を 'true' に）、段の `TZ=Asia/Tokyo` を外す、曜日を火曜に、abema に週1の if を足す、run-daily が scheduled を渡さない
+- 文書（手順3）: docs/notes/github-actions.md（一覧の regenerate-saikyo の行、「run-daily.yml」の並びの項と手動実行の項、「ワークフローを手動実行するとき」に regenerate-saikyo の項〈シートを直した日は依頼で cloudflare の ref・regenerate ありで手動実行。知見 → 選んだ層 → 理由の表の1行〉）、saikyo-page-design.md（19行のシートの更新の項に同じ1行と参照、295行の「毎朝の再生成」）、abema-book.md（28行に abema は毎朝・再生成は月曜）、scheduler-worker.md（74行の表の説明）、ask-worker.md（363行の作り直しの時機）
+  - chat-routines.md には足していない: 置き場所の候補「ワークフローを直接動かすとき」は、チャット側が直接動かしてよいワークフローの一覧（本番に書き込むものは log/ の再生成と道場部ゲストの2つだけ、と決めた節）で、最強戦の再生成をそこに書くとチャット側の権限を広げることになり、この指示の決定の外。依頼は Code の指示を通す（同じ節の「ほかの実行は Code の指示を通す」のとおり）
+  - 「毎朝」の取り残しの確かめ: `grep -rn 毎朝 docs/notes | grep -i 'saikyo\|最強戦の再生成'` の残りは、run-daily が regenerate-saikyo.yml を呼ぶこと自体（毎朝のまま）、abema の【2】の作り直し（毎朝のまま）、ほかの本（画像の検知・live）の記述だけ
+
+### 作業ブランチでの手動実行（手順4）
+
+- regenerate-saikyo.yml（9b5ebf64e5、abema: dry_run・regenerate: true）: https://github.com/retroeater/mj/actions/runs/48926712994 → success。abema（34秒）のログ「最強戦のページを再生成するか(週1): true」「mode: dry_run」「新しい回: 無し」（手動なので土曜でも知らせない）、abema_notice は skipped、`regenerate / regenerate`（75秒）が動いて「変更なし」（作業ブランチにコミットなし。origin/work/1212-wkp-saikyo の先頭は 9b5ebf64e5 のまま）
+- 予約の起動で月曜以外に飛ぶことは、`scheduled` を付けないと起こせないので検査（段を偽の `date` で動かす `WeeklyDayTest`）で確かめた。実物は次の予約の起動で見る（未確認の項目）
+
+### 変更の後の運行の見込み
+
+- 最強戦の再生成（`saikyo / regenerate / regenerate`）の直近の予約の起動6回（12/7〜12/12 JST）の所要は 53〜72秒（課金は job ごとに分を切り上げて1〜2分）。月曜以外の6日に飛ぶので、週に 約9分（月に 約40分）減る。abema（約30秒、1分）は毎朝のまま。月曜の run-daily の所要は変わらない
+
 <!-- guide-links -->
 ---
 
