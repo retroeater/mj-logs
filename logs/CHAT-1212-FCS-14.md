@@ -151,7 +151,7 @@ Chat-Ref: CHAT-1212-FCS-14
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1212-FCS-15
 - 確認用URL: プレビューあり（ターミナルの最終報告の3行目）。見るところ: houou/ のトップ（4枚目のカード「昇降級予測」が順位変動のすぐ下）、そこから昇降級予測（`/houou/forecast/?term=43-2&league=C2&round=4` など）、順位変動 `/houou/race/`、≡ のメニュー。この版の目印: トップのカードが4枚
 - マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
 - issue: #758（open。コメント 7641367844〈着手中〉・7641809811〈準備の結果〉）、#376（open のまま、触っていない）
@@ -169,12 +169,12 @@ Chat-Ref: CHAT-1212-FCS-14
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj def87adf）: https://github.com/retroeater/mj-logs/tree/main/guide/def87adf
+ガイド文書（この版を写した時点の最新、mj 50d4c325）: https://github.com/retroeater/mj-logs/tree/main/guide/50d4c325
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/def87adf/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md

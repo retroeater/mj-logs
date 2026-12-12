@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-12 23:33 JST（見た範囲: 2026-12-11 21:33 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-12 23:39 JST（見た範囲: 2026-12-11 21:39 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -39,12 +39,6 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-11 11:37 JST https://x.com/cyber_forecast/status/2131216737865756848
-  > 【更新情報】
-  > 米国時間2026年12月10日、Microsoft Edgeの更新プログラムが公開されました。
-  > 本件更新（159.0.4402.55）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/rnSFlgax8X
-  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
 - 2026-12-11 15:07 JST https://x.com/cyber_forecast/status/2131269701229826498
   > 【事業者向け】2026年12月10日、Microsoft社から「IIS」の深刻な脆弱性（CVE-2026-105519）が公開されました。この脆弱性は実際に悪用されていることが確認されています。対象環境の管理者は影響の有無を確認の上、アップデートの適用など必要な対策をお願いします。
   > https://t.co/N1wdM0wLRb
