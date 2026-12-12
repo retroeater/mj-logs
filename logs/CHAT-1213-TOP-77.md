@@ -52,6 +52,30 @@ Chat-Ref: CHAT-1213-TOP-77
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。0章あり
+- 作業ブランチ: origin/work/1213-top（5aacb9a1b3）は origin/cloudflare の祖先（マージ済み）。ローカルも祖先なので `git merge --ff-only origin/cloudflare`（a95f89a980）。ログ先行のコミット e939b13137 を push
+- 「マージ: 承認済み（条件つき）」の範囲: 差分は scripts/tests/ の下とログ・決定（2つ目の例外）
+- #756: open。着手中のコメントは CHAT-1213-TOP-75 のもの（このセッション、完了済み）だけ。コメント 7655913988 の項目 12 は前提のとおり（data-step を 1 にして1回で1日、水曜で `11-06`・`11-10` の2日のときにボタンが出る）
+- 未マージの work/ との重なり（assets/top.js・test_top_page.py・top_days_info.test.js・docs/logs/CHAT-1213-TOP-76.md）: 無い
+- 外す対象: `test_dojo_more_adds_later_days` の `assertIn` 2行と、TOP-76 で足した理由のコメント（2行）・`text = …` は前提のとおり
+
+### 直し（手順2・3、d9ff564974）
+
+- 足す前に assets/top.js を一時的に変えて今の top_days_info.test.js を回した（scratchpad の mut77.py。top.js はコミットしていない）: (i) `count += Number(list.dataset.step)` → `count += 3`、(ii) `… .length <= count` → `<= count + 1` は、どちらも通った（足す前は落ちない）
+- top_days_info.test.js: `dojoPage()` に引数 `step`（data-step）と `range`（data-days）を足し、3件を足した
+  - 6つ目: data-step を 1 にした面で1回押すと1日（`11-10`）だけ足され、読み上げは「4件目を表示しました」、ボタンは残る（(i) の場合）
+  - 7つ目: 水曜（今日は0人）で `11-06`・`11-10` の2日のとき、「次回 · 11-06」から始まってボタンが出て、押すと `11-10` を足してボタンが消える（(ii) の場合）
+  - 8つ目: 日数の面（data-days="0"、今日は何の日？の形）では、「もっと見る」があっても出さない（`more.hidden = !next || …` の `!next` の場合。本番の今日は何の日？の面にはボタンが無く動きは変わらないが、外す行が固めていた箇所の変え方なので、止まる条件に当たらないように足した）
+- 足した後に同じ変え方で回すと、(i) は6つ目、(ii) は7つ目が落ちた
+- 外す2行の箇所のほかの変え方も自分で試した: `count += 1`・`+ 1`・`- 1`・`count = step + 1`・`2 *`、`< count`・`<= count - 1`・`=== count`・`>= count`・`rowKeys.length <= count`・`<= count * 2`、`!next ||` を外す。8つ目を足した後は14件すべて落ちる（`!next ||` を外す変え方は8つ目を足す前は通った）
+- test_top_page.py: `test_dojo_more_adds_later_days` の `assertIn` 2行・`text = …`・理由のコメントを外し、DOM の検査の場所の1行のコメントに戻した。`laterDayKeys`・`nextDayKeys` の `run_js` は残した
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: tests 129・pass 129・fail 0
+
+
 <!-- guide-links -->
 ---
 
