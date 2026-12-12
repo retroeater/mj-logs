@@ -56,15 +56,46 @@ CHAT-1212-FCS-14 の判断待ちへの答え。昇降級予測は、本番では
 
 ## 経過
 
+### 着手前の確認
+
+- 0章ゲート: 「指示」欄の末尾が指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: なし。`FCS` は続きの系列
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: `git fetch --prune origin` の後、`work/1212-fcs-fix` はローカル・リモートとも無いので `git checkout -b work/1212-fcs-fix origin/cloudflare`。ログを先に push（e7bff4e432）。`origin/work/1212-fcs-pub` はリモートにある（8906b26e1e、未マージ）
+- #758: open。最後のコメントは自分（FCS-14）で、他のセッションの着手中のコメントは無い。着手中のコメント（7653255960）
+- 未マージの work/ ブランチ（`style.css`・`style.min.css`・`assets/houou_forecast.js`・`scripts/generate_houou_pages.py`・`docs/new-page-checklist.md`）: work/1204-prp-nenpyo（`style.css` のプロのページの節）と work/1212-tsf（`style.css`・`style.min.css` の title/・saikyo の「もっと見る」の節）。どちらも予測の節とは別の箇所（止まらない）
+- CHAT-1212-FCS-14 のログは work/1212-fcs-pub にだけある（cloudflare に無い）ので、状態の「/ 続き: CHAT-1212-FCS-15」は手順2 で work/1212-fcs-pub に足す
+
+### 手順1（直しだけを work/1212-fcs-fix に）
+
+- `git cherry-pick b7907acc69 a83ec5660f eb946a0471`: 衝突なし（7b6ae9fe44・902f9e02c9・343235d99d）
+- 3つのコミットのほかに足したもの: なし（生成物・アセットの版の参照は要らない。CSS・JS だけの直しで、ページの HTML は変わらない）
+- cloudflare との差（`git diff --stat origin/cloudflare HEAD`）: `assets/houou_forecast.js`（+2 −1）・`style.css`（+9 −3）・`style.min.css`（+1）とログ・決定だけ
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）。`style.min.css` は `build_style_min.minify(style.css)` と一致
+- 公開対象の検査（check）: `check-assets.yml` を work/1212-fcs-fix で手動実行、run 48985531889 success（343235d99d）。Workers Builds success
+- レビュー: 3つのコミットは CHAT-1212-FCS-14 のレビュー（新しい文脈のサブエージェント）の A（直し）で見たものと同じ差分（cherry-pick で衝突なし）で、要修正なし。この指示では改めてレビューしていない
+- プレビュー（ブランチ名の別名 URL、Playwright、UA に mj-internal）:
+
+  | 表 | 360px（順位/名前/累計/昇級/降級） | 1280px |
+  |---|---|---|
+  | 43-2 E3 1組 第3節 | 32/135/64/53/44 | 32/175/64/53/44 |
+  | 43-1 E3 1組 第3節 | 32/144/64/44/44 | 32/184/64/44/44 |
+  | 42 A1 第3節 | 32/129/63/60/44 | 32/169/63/60/44 |
+  | 42 A1 第10節 | 32/128/64/60/44 | 32/168/64/60/44 |
+  | 43-2 C2 第4節 | 32/134/64/44/53 | 32/174/64/44/53 |
+
+  FCS-14 の `## 経過`「指摘2」の表の「直した後」と同じ。見出しは5つとも 13px。昇降級予測はどの表も `<meta name="robots" content="noindex">` あり。houou/ のトップのカードは 個人成績・ランキング・順位変動 の3枚。`/sitemap-pages.xml`・`/llms.txt`・`/houou/` に「forecast」は0件
+- `docs/decisions/houou.md` に FCS-15 の節を足した（FCS-14 の節は work/1212-fcs-pub にだけあり cloudflare には無い。FCS-15 の節に「FCS-14 の navbar の決定を置き換える」と書いた）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c32c5fa3）: https://github.com/retroeater/mj-logs/tree/main/guide/c32c5fa3
+ガイド文書（この版を写した時点の最新、mj 00c23a73）: https://github.com/retroeater/mj-logs/tree/main/guide/00c23a73
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c32c5fa3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00c23a73/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
