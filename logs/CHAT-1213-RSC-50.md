@@ -62,15 +62,76 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0章: 「指示」欄の末尾が指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致した。
+- 同じ Chat-Ref のコミットは無かった。`RSC` は同じチャットの連番。
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。指示文は見出しの `##` が無い形で貼られていたが、そのまま写した。
+- work/1213-rsc・work/1213-rsc-log はリモートにもローカルにも無かった。work/1213-rsc を origin/cloudflare（129da9d04a）から作った。
+
+### 手順1 前提の確かめ
+- Wikipedia: このコンテナからは、プロキシが ja.wikipedia.org を 403 で断った（Wikidata と同じ）。前提のとおり、Actions から引いた。
+- 未マージの work/ で research_candidates.py・research-candidates.yml を変えているのは origin/work/1115-rsc-autowrite だけだった。
+  - `git branch -r` に origin/work/1209-rsc も出たが、`git ls-remote` ではリモートに無かった（削除済みの古い追跡の参照）。
+- 種別 H〜L のコードの置き場所: work/1209-rsc は削除済みで、cloudflare には無い。
+  - このコンテナのローカルに work/1209-rsc（645899207e）が残っていたので、そこから差分を戻した。
+  - 分かれた点（5eef0c3de6）から今の cloudflare までに research_candidates.py が変わったのは1行（`SNS_PAGE_DIRS` から "books" を外した）だけで、戻した差分とは重ならなかった。
+  - `git diff 5eef0c3de6 work/1209-rsc -- <3ファイル> | git apply -3` で戻した（4107b563fc）。テストは OK だった。
+- 在籍の人数: 「プロ」シートの「表示」が Y の人は 1,098人だった（前提のとおり）。読み方は種別 J と同じ `pro_sheet.select`。並べ替えのために「ソートキー」も読んだ。
+- どのシートにも書いていない。Claude API も呼んでいない（種別 M の経路にどちらも無い）。
+
+### 手順2 コード（work/1213-rsc。マージしない）
+- 種別 M を足した: df8e138f0e、7398752907、4259350806。
+- 記事の特定: 登録名と「登録名 (雀士)」「登録名 (麻雀)」「登録名 (プロ雀士)」の4題を、50題ずつ `action=query&redirects=1&prop=categories|pageprops&cllimit=max` で引く。カテゴリの続き（continue）は引き切る。
+- 本人の記事: カテゴリに「麻雀」「雀士」「日本プロ麻雀連盟」のどれかがある記事。
+  - 曖昧さ回避（pageprops の disambiguation）と、語の無い記事（同名の別人）は数だけ数える。
+  - 指示の案から変えた点: リダイレクトを辿った先の記事は、カテゴリに「年生」か「存命人物」もあるときだけ本人とした。団体や番組の記事へのリダイレクトを本人とみないため（レビューの要修正2）。
+- 拾い方の案から変えた点: `action=parse&prop=wikitext` で wikitext を読み、節の見出しは wikitext の `== … ==` から自分で辿った（`sections` は使っていない）。
+  - 拾う行: 見出しか見出し代わりの行（「; 映画」「'''映画'''」）に「映画」がある節の箇条書き（`*`・`#`）。または、見出しに「出演」がある節で、行に「映画」がある箇条書き。
+  - 行から取るもの:
+    - 作品: 年ではない最初の `[[…]]` をリンク先と表示にする。仮リンクは題にする。リンクが無ければ『』の中、それも無ければ行の頭から「（」の前まで。
+    - 年: 行の最初の「NNNN年」。無ければ、上の「* 2008年」「; 2008年」の行の年。
+    - 役名: 最後のダッシュの後ろの「… 役」。
+    - 注記: 「声の出演」「（声）」「吹き替え」「ナレーション」「本人役」「特別出演」「友情出演」「カメオ」「配信」「Netflix」「Amazon」の有無。
+- 間と礼儀: 1要求ずつ直列で、間は 2秒（種別 J の `wd_request` の間をそのまま使った。指示の1秒より長い）。UA は `mj-internal research-candidates (https://github.com/retroeater/mj)`。maxlag=5 を付けた。
+  - 429・503 は Retry-After を待って3回まで。maxlag の応答（HTTP 200 の error）は5秒×回数を待って3回まで。query の接続の切れは同じ束を3回まで引き直す。
+- テスト: WikipediaTest を6本足した。`python3 -m unittest discover -s scripts/tests` は OK（3285件、skipped=1）。
+
+### 手順1 2人での試し（run 48989794632、df8e138f0e、成功）
+- 萩原聖人と平野良栄で、実際に API を引いた。
+- 結果: API 2回、エラー 0件。本人の記事と見た人は1人、同名の別人の記事は0件、曖昧さ回避は0件。映画の行は92行で、全部萩原聖人。
+- 萩原聖人: 記事「萩原聖人」の「出演 > 映画」の節から行が拾えた。「出演 > 吹き替え」「出演 > 配信ドラマ」の行のうち、「映画」を含むものも入った（絞らずに全部書く、の決定のとおり）。
+- 平野良栄: 記事が無かった（4題とも無い）。
+- 題にダッシュを含む行（「長崎-閃光の影で-」）とリンクの無い行で、役名と題の切り出しがずれていた。7398752907 で直した。
+
+### レビュー（新しい文脈のサブエージェント、1回）
+- 要修正の4点は、すべて 4259350806 で直した。
+  1. maxlag と一時的な失敗で全体が止まる。→ 引き直すようにした。
+  2. 団体などへのリダイレクトを本人とする。→ 人物のカテゴリを条件にした。
+  3. 「* [[2008年]]」を作品の行にしてしまう。→ 年だけの行として扱うようにした。
+  4. 仮リンクの題が空になる。→ 仮リンクを題にするようにした。
+- 任意の点:
+  - 直したもの: 年の文脈が次の見出し代わりの行まで残る点、`#` の箇条書きを拾わない点、「声」の部分一致。
+  - 残したもの:
+    - 作品の下の補足の行（「** 監督: 某」）も行に出る。
+    - 役名は「役」で終わる形しか取らない。
+    - 配給会社のリンクが先にあると作品を取り違える。
+    - 題に年を含む作品で年を取り違える。
+    - 「出演」の外の「映画化」の節も拾う。
+    - 表（wikitable）の出演作は拾わない。
+  - 残した理由: 表は人が見て絞るので、拾い過ぎは表で分かる。表の形の出演作は、指示の範囲（箇条書き）の外。
+- 全員の run は、レビューの前のコード（7398752907）で一度起動していた（48989974080）。直した後のコードで引き直すため、自分で取り消した（取り消しは HTTP 202）。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 129da9d0）: https://github.com/retroeater/mj-logs/tree/main/guide/129da9d0
+ガイド文書（この版を写した時点の最新、mj 7b94e517）: https://github.com/retroeater/mj-logs/tree/main/guide/7b94e517
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b94e517/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d7adea02.md

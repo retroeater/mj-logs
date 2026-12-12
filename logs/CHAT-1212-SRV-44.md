@@ -114,6 +114,53 @@ SRV-43 と同じまね（Playwright の Chromium は bfcache を使わない。�
 
 `git diff --name-only origin/cloudflare...HEAD -- . ':!docs'` は assets/calendar.js・assets/log.js・assets/title.js・video_wayhome.js・scripts/tests/js/bfcache_restore.test.js・calendar.test.js・fake_dom.js の7つ。pro.js・league.js・saikyo.js・top_ask.js・nav.js と live/ は入っていない
 
+#### (b) 代表13ページ×明暗×390/1280 の画面・計算済みスタイル
+
+SRV-27 の撮影の台本（s23.js・cmp.py）で、直す前（b44、129da9d04a）と直した後（a44、8f1d345478）を比べた。
+
+- 計算済みスタイル: 52 組すべての全要素で一致（変わったカスタムプロパティも0）。ページのエラー0件
+- 画素の違い（5枚）: live/ の4枚（390 は x16〜374・y207〜834 の 1.491%／1.193%＝SRV-27 の既知のノイズ。1280 暗は x456〜824・y207〜834 の 0.460%／0.375%＝番組の一覧の場所で、SRV-43 で同じ版を2回撮って比べても出た撮るたびの違い）と、pro/ayumu.shikata.39/ 暗 1280 全体の 0.001%（既知のノイズ）。live/ は変えていない
+- ノイズのほかの違いは無い
+
+#### (d) サブエージェントのレビュー（1回目）
+
+docs/notes/self-review.md のとおり、目的・決定・`git diff origin/cloudflare...HEAD`（docs を除く）・コード規約を渡した。要修正は0件。
+
+| 指摘 | 扱い |
+|---|---|
+| 範囲は決定どおり（SUG の受け持ちの JS・live/・compare/・vs/・forecast/ は差分に無い。video_wayhome.js を読むのは決定の4ページ） | 問題なし |
+| reset → 入れ直しの順、pagehide で覚える値、スコープ、既存の pageshow・タイマーとの関係、描き直さない選択と `簡略化:` | 問題なし |
+| 検査は直す前のコードで落ちる（レビュー側でも4本落ち・28本通過を確かめた）、fake_dom の変更はほかを壊さない、`await tick()` の追加、コード規約 | 問題なし |
+| 提案: fake_dom.js の stub() の `const key = selector` は使わない別名 | 直さない（指示は要修正で止まる。報告の「判断が必要なこと」2） |
+| 提案: コメントの「assets/live.js と同じ」は、次のタスクに回す点だけが同じ（live/ は描き直す） | 直さない（同上） |
+| 提案: 「bfcache でない pageshow」の検査は直す前でも通る（persisted の見分けを守る検査として妥当。説明のコメントを付けてもよい） | 直さない（同上） |
+
+往復は1回。要修正が無いので、ここで止める（マージしない指示）。
+
+### 4. プレビュー
+
+- 8f1d345478 の Workers Builds（check-runs の「Workers Builds: mj」）は completed／success（後の docs のみのコミットにはビルドが付いていない）。プレビューの URL は最終報告にだけ書く。本番には反映していない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1212-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1212-srv/docs/logs/CHAT-1212-SRV-44.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-srv
+- 確認用URL: プレビューあり（URL は最終報告）。見た目は変えていないので版の印は無い。iPhone で title/ などの欄に打って別のページへ移り、戻ったときに欄に語が残っていればこの版
+- マージ: 未（平野さんの判断待ち。指示のとおりプレビューで止まった）
+- issue: #734（着手中・判断待ちのコメント）
+- 判断が必要なこと:
+  1. iPhone で見てほしいページと操作（どれも「打つ → 行やカードを開く → ブラウザの戻る」の後に、欄の語と一覧が合っているか。ひらがなで打つ・変換中のまま離れる、も1回ずつ）:
+     - title/: 欄に選手の名前を打つ → 結果の選手を開く → 戻る。年の絞り込みを付けてから打っても同じ
+     - log/: 欄に「新宿」と打つ → 店のカードを開く → 戻る。都道府県などのタグを付けてから打っても同じ
+     - wayhome/（帰り道）: 欄に「おがわ」と打つ → 動画のカードを開く → 戻る（exam/・mtsuku/・study/ も同じ JS）
+     - calendar/: 欄に名前を打つ → ナビで別のページへ → 戻る
+     - 対照: live/（変えていない。欄が戻ること）
+  2. レビューの軽い提案3件（fake_dom.js の stub() の不要な別名、コメントの「assets/live.js と同じ」の範囲、「bfcache でない pageshow」の検査の説明）: 直さずにおくか、マージの前に直すか。推奨は、マージの指示で一緒に直す（どれも動きは変わらない）
+- 未確認の項目: iOS の WebKit での実際の見え方（この環境に Playwright の WebKit が無く、Chromium は bfcache を使わないので、pagehide → 欄を消す処理の予約 → pageshow の順でまねて確かめた）。平野さんの iPhone で判断1 の操作を見れば済む
+- エラー: なし
+
 
 <!-- guide-links -->
 ---
