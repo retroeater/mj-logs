@@ -51,7 +51,7 @@
 - 外部の状態を待つ待機は上限15分（超えたら状態を書き「未確認の項目」に回して進む。自分のコマンドの実行は対象外）。共有の定数・関数を変えるときは参照を洗い出し、
   マージ前に全ページを再生成して差分を確かめる（docs/notes/github-actions.md「ワークフローを手動実行するとき」、docs/notes/static-generation.md「生成スクリプトの構成」）
 - ビルド・lint の自動化コマンドはなし（HTML/JS はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を`python3 -m unittest discover -s scripts/tests`で回す（CI は docs/notes/github-actions.md「共通の部品」）。
-  `workers/<名前>/test/`は check-assets（`workers/`を変えた作業ブランチへの push）と毎朝の run-daily が回す（#713）
+  `workers/<名前>/test/`は check-assets（`workers/`を変えた作業ブランチのマージ前の手動実行）と毎朝の run-daily が回す（#713）
 
 ### 禁止事項（理由は参照先）
 - `CLOUDFLARE_API_TOKEN` をGitHub Secretに登録しない。到達できても `wrangler deploy` しない（二重デプロイ。docs/notes/cloudflare.md「本番反映（デプロイ）の仕組み」）
