@@ -100,7 +100,7 @@ CHAT-1211-SRV-37 のレビューで出た要修正を直し、平野さんが iP
 
 ## 報告
 
-- 状態: 中断（止まる条件に当たった: ブラウザへの保存に、お気に入りと最近見た選手のほかに r/ の音のオン・オフがある。/about/ には同じ主題の段落が既にある）
+- 状態: 中断（止まる条件に当たった: ブラウザへの保存に、お気に入りと最近見た選手のほかに r/ の音のオン・オフがある。/about/ には同じ主題の段落が既にある） / 続き: CHAT-1212-SRV-39
 - ブランチ: work/1211-srv
 - ログ: docs/logs/CHAT-1212-SRV-38.md
 - 比較URL: https://github.com/retroeater/mj/compare/627180b68d...work/1211-srv
@@ -119,12 +119,12 @@ CHAT-1211-SRV-37 のレビューで出た要修正を直し、平野さんが iP
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8d2b7712）: https://github.com/retroeater/mj-logs/tree/main/guide/8d2b7712
+ガイド文書（この版を写した時点の最新、mj f543d717）: https://github.com/retroeater/mj-logs/tree/main/guide/f543d717
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f543d717/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e79fc99b.md
