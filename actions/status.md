@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-12 22:47 JST
+- 書き出した時刻: 2026-12-12 22:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 22:46 | workflow_dispatch | work/1212-lvp3 | in_progress | #2666（48981533104） |  |
+| 2026-12-12 22:48 | workflow_dispatch | work/1212-lvp3 | success | #2667（48981774151） | 0分47秒 |
+| 2026-12-12 22:46 | workflow_dispatch | work/1212-lvp3 | success | #2666（48981533104） | 0分58秒 |
 | 2026-12-12 22:44 | workflow_dispatch | work/1211-srv | success | #2665（48981348997） | 1分07秒 |
 | 2026-12-12 19:26 | workflow_dispatch | work/1211-tsf | success | #2664（48963135366） | 1分00秒 |
 | 2026-12-12 19:24 | workflow_dispatch | work/1212-lvp2 | success | #2663（48962974398） | 0分55秒 |
-| 2026-12-12 12:46 | workflow_dispatch | work/1212-wkp-saikyo | success | #2662（48926993554） | 0分47秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-12 22:48 | check_run | cloudflare | skipped | #3412（48981782335） | 0分02秒 |
 | 2026-12-12 22:46 | check_run | cloudflare | skipped | #3411（48981545535） | 0分09秒 |
 | 2026-12-12 22:46 | check_run | cloudflare | skipped | #3410（48981544594） | 0分01秒 |
 | 2026-12-12 22:46 | check_run | cloudflare | skipped | #3409（48981543399） | 0分01秒 |
 | 2026-12-12 22:46 | check_run | cloudflare | skipped | #3408（48981543112） | 0分08秒 |
-| 2026-12-12 22:45 | check_run | cloudflare | skipped | #3407（48981430015） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -246,7 +246,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-12 22:45 | push | cloudflare | in_progress | #1378（48981497689） |  |
+| 2026-12-12 22:45 | push | cloudflare | success | #1378（48981497689） | 4分12秒 |
 | 2026-12-12 21:36 | workflow_dispatch | work/1212-tsf | success | #1377（48974992838） | 1分03秒 |
 | 2026-12-12 21:35 | workflow_dispatch | work/1212-tsf | failure | #1376（48974890691） | 0分48秒 |
 | 2026-12-12 21:33 | workflow_dispatch | work/1211-srv | success | #1375（48974716267） | 7分43秒 |
