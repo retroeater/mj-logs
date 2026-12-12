@@ -84,6 +84,39 @@ Actions の使用量を減らす（#564。調査は CHAT-1211-WKP-52 のログ�
 
 ## 経過
 
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep=CHAT-1212-WKP-61` は0件）。WKP は既存の識別子。CHAT-1211-WKP-55 のコミット・ログも無い（欠番）
+- 作業ブランチ: origin/work/1212-wkp-cycle・ローカルとも無かったので `git checkout -b work/1212-wkp-cycle origin/cloudflare`（79cda58bb0）
+- #564: open。直近の着手中コメントは CHAT-1212-WKP-59（完了のコメント済み）。他セッションの着手中は無い。着手中のコメントを書いた
+- 同じ論点の issue（`search/issues`、open・closed）: 「週1」「run-daily 週1」「regenerate-saikyo」「sync-books-calendar」「変更を検知」「cleanup-branches」などで探した。open で同じ論点のものは無い（#564 が親。#647〈全部を日次にする案A〉は closed。#659〈朝の報告の判定: 起動の表の変更前の日〉は Worker の表を変えないので当たらない）
+- 未マージの work/ ブランチ（ログと決定のほか）で変えるファイルに触るもの:
+  - origin/work/1115-rsc-autowrite（2026-12-01、CHAT-1115-RSC-31）: run-daily.yml の冒頭のコメントの sokuho の行と、ジョブ `saikyo` の `needs: [sns, sokuho]`・`sokuho` の `issues: write`。この指示で変える行（meibo・branches・unregistered・books の行、builds・workers の needs）とは別の行。止めずにここに書く（取り込むときに冒頭のコメントで隣り合う行の衝突が出うる）
+  - origin/work/1103-ryo5: docs/notes/github-actions.md の fetch-x-posts の行だけ（この指示で変える行と別）
+- 「前提」の実物（origin/cloudflare 79cda58bb0）: run-daily.yml は各本を `uses:` で呼ぶ・式に曜日の関数は無い／check-image-links.yml の sns_book は `needs: check`／regenerate-saikyo.yml は abema → regenerate（regenerate-page.yml）／sync-books-calendar.yml はジョブ sync の1本、run-daily の books は `contents: read`／.assetsignore に docs・scripts。どれも前提のとおり
+- 置き換える決定の節: docs/decisions/automation.md の「## 2026-11-02（CHAT-1102-WKP-09）」「## 2026-11-02（CHAT-1102-WKP-10）」（見出しは指示文のとおり）。cleanup-branches は WKP-09・10 の対象ではない（2026-10-15 から run-daily）
+- .claude/rules/workflows.md と docs/notes/github-actions.md「run-daily.yml」「run-weekly.yml・run-monthly.yml」「権限と Secret の渡し方」を読んだ
+
+### 手順1の1点目: 最強戦の再生成は日付で生成物が変わるか
+
+- 結果: **変わる**。regenerate-saikyo.yml のジョブ regenerate は `saikyo_pages pro_pages ask_data_schedule` を作り直す。`generate_pro_pages.py` の `prepare()` は今日（JST）で、今後の予定（放送対局・最強戦の卓・道場部。今日より前の予定を落とす）、CD の「発売前」、楽天の書影の保存の期限、記事の公開日の警告を決める（`load_plans`・`cd_table`・`load_covers`）。さらに pro_pages は「最強戦」シートのほかに放送のカレンダー・道場部のカレンダー・SNS ブック・書籍などを読むので、「最強戦」の値のハッシュでは生成物の変化を捉えられない（saikyo_pages 自身は、日付を使うのがサイトマップの新しい URL の lastmod だけ）
+- 12/1〜12/11 の予約の運行（run-daily の11回）で、ジョブ `saikyo / regenerate / regenerate` のログの「変更をコミット・push」は11回とも「変更なし」（コミット0回）。同じ運行の前の本（`live` の再生成〈毎朝 pro/・workers/ask/data-schedule.json を含む〉、`sns` の再生成〈12/5 を除く毎朝、all に近い範囲〉）が先に同じページを今日の日付で作り直しているため
+- 指示のとおり、最強戦の検知は入れずに外して進める（報告に案を書く）
+
+### 手順1の2点目: 朝の報告・運行表が週1・飛ばしを誤って出すか
+
+- 結果: **出さない作り**。直さない
+  - scripts/morning_report.py: 1節（失敗）は結論が success・skipped 以外だけ（`OK_CONCLUSIONS`）。2節（未実行）は cron か Worker の表の行を持つワークフロー（run-daily・run-weekly・run-monthly と cron の残る本）だけを見て、呼ばれる側の本（check-meibo など）は `not crons and not wf_rows` で飛ばす。呼ぶ関係（`daily_callers`）は Worker の表のワークフローの `uses:` から読むので、run-weekly へ移しても追随する
+  - 3節（所要時間）は run-daily の比（直近20回の中央値の3倍以上かつ＋5分以上）。月曜だけ sns_book（約5分）が動いても、run-daily の所要は約19〜23分（12/7〜12/11）で、中央値が5分ほど下がっても3倍に届かない。run-weekly は約4〜7分（11/15〜12/6）で、足す3本（各1〜2分）は logs と並行で、所要を決める youtube の後ろには並ばない
+  - scripts/actions_dashboard.py（運行表）: つながりはワークフローのファイルから起こす（`parse_workflow`）。skipped のジョブは「–」で出す
+  - workers/scheduler/schedule.json: run-daily（毎日 04:00）・run-weekly（月曜 03:00）・run-monthly の3行のまま。Worker の起動の表は変えない
+
+### 書籍の検知の置き場所（手順1で決めた形）
+
+- 前回の値は Actions のキャッシュ（`actions/cache`。sync-dojo-calendar.yml の「前回の状態」と同じ版・同じ形〈キーに run_id、restore-keys で直近を取り出す〉）に、ハッシュだけを置く。リポジトリにも配信にも置かないので (5) を満たす。キャッシュは `contents: read` のまま使え（sync-dojo-calendar の job と同じ）、権限・Secret・新しい action を足さない
+- ハッシュは「書籍」シートの読んだ値そのものではなく、同期が書く予定の一覧（`event_body` の結果。楽天のリンク〈data の書影の一覧と保存の期限〉・発売日・書名・カレンダーID を含む）を ISBN13 の順に並べたもの。シートの行の並びだけの差は同じハッシュ、予定に出る値の差（書名の空白を含む）は違うハッシュになる。同期に使わない列は読まない（今のまま）
+
 <!-- guide-links -->
 ---
 
