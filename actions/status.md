@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 01:24 JST
+- 書き出した時刻: 2026-12-13 01:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 01:25 | workflow_dispatch | work/1213-prp-hosts | success | #2688（48997410129） | 1分09秒 |
+| 2026-12-13 01:23 | workflow_dispatch | work/1213-tsf-okuri | success | #2687（48997269372） | 1分02秒 |
 | 2026-12-13 01:22 | workflow_dispatch | work/1213-top | success | #2686（48997124089） | 0分51秒 |
 | 2026-12-13 01:15 | workflow_dispatch | work/1213-wkp | success | #2685（48996438805） | 0分57秒 |
 | 2026-12-13 01:07 | workflow_dispatch | work/1213-prp | success | #2684（48995546059） | 0分53秒 |
-| 2026-12-13 01:01 | workflow_dispatch | work/1213-lvp2 | success | #2683（48994987891） | 1分10秒 |
-| 2026-12-13 00:53 | workflow_dispatch | work/1213-top | success | #2682（48994119807） | 0分59秒 |
 
 ## check-build-failure.yml
 

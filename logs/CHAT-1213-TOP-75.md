@@ -57,15 +57,56 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた（貼られた指示文は冒頭の雛形の行の改行が失われた形だったので、そのまま写した）。同じ Chat-Ref のコミットは0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。0章あり
+- 作業ブランチ: origin/work/1213-top（d9f0ac7a81）は origin/cloudflare の祖先（マージ済み）。ローカルの work/1213-top も祖先なので `git merge --ff-only origin/cloudflare`（3e77613089）。ログ先行のコミット 1371825833 を push
+- 「マージ: 承認済み（条件つき）」の範囲（CHAT-1213-PRP-177 で CLAUDE.md に足された6点目）: この指示の差分は scripts/tests/ の下（fake_dom.js を含む）とログ・決定で、docs/notes/branch-operations.md「「マージ: 承認済み（条件つき）」の範囲」の2つ目の例外に当たる。#756 の本文の直しは issue の編集でリポジトリの差分ではない
+- #756: open。コメントは2件（CHAT-1212-TOP-73 の項目 9 と提案3件。どちらもこのセッションの書いたもの）で、他セッションの着手中コメントは無い。着手中のコメント 7655347955 を書いた
+- 未マージの work/ との重なり（`git branch -r --no-merged origin/cloudflare` を、assets/top.js・scripts/tests/test_top_page.py・scripts/tests/js/・scripts/tests/test_pro_articles.py で見た）:
+  - work/1212-srv: scripts/tests/js/fake_dom.js（`stub()` の追加、`element()` の `querySelector`、`installPage()` の引数・`getElementById`・`querySelector`、`window` の `addEventListener`・`fire`。前提のとおり）・calendar.test.js・bfcache_restore.test.js。この指示が変える `replaceWith` には触れていない
+  - work/1212-sug: scripts/tests/js/suggest.test.js（新しいファイル。重ならない）
+  - assets/top.js・test_top_page.py・top_photo.test.js・test_pro_articles.py を変えている未マージのブランチは無い
+- 前提の照合:
+  - top.js の ⓘ（`setupFavoritesInfo()`・`plainFavoritesHeading()`）と道場部ゲスト（`setupDays()`・`nextDayKeys()`・`laterDayKeys()`・`dayLabelShown()`・`announce()`）を関数のコメントごと読み、docs/notes/top-page.md「お気に入りの予定」「道場部ゲスト」「もっと見る」と docs/decisions/top.md の該当の節と照らした。食い違いは無い
+  - 手順2 (b) の「押したあと、開いた最初の行にフォーカスが移り」は、実物（top.js と top-page.md「もっと見る」）では「全部出してボタンが消えたときだけ、開いた最初の行へ移す」。指示の読み方の幅の内と見て、実物どおり「ボタンが残るうちは動かさず、消えたら足した最初の行へ」を検査にした（前提の食い違いではないので止めていない）
+  - 項目 8 の対象は見込みのとおり `test_day_label_shown_for_today_next_or_later` の末尾の `assertIn` 2行（`const kind = …`・`const nextKey = …`）。同じクラスの `test_dojo_more_adds_later_days`（`count += …`・`more.hidden = …`）と `test_favorites_info_replaces_the_guide` にもソースの文字列の検査があるが、項目 8 の外なので残した
+  - #756 の本文の項目 8 の括弧書きは、見込みのとおり 2026-12-11 の決定を指していた。REST の PATCH で次に直した（ほかの項目の文面は変えていない）: 「（2026-12-11 の決定〈top.js の DOM の動きを検査で固めない。jsdom を足さない〉の代わりだった。その決定は 2026-12-12〈CHAT-1212-TOP-73〉に「fake_dom.js で検査してよい」に置き換わったので、CHAT-1213-TOP-75 で fake_dom.js の DOM の検査に置き換える）」
+
+### 直し（手順2・3、07d8b29ead）
+
+- `scripts/tests/js/fake_dom.js`: `replaceWith` が文字を受ける（`append` と同じく親の textContent に足す。子の並びの中の位置は持たない）。変えたのは `replaceWith` だけ
+- `scripts/tests/js/top_days_info.test.js`（新規、5件。`test.mock.timers` で Date を 2026-11-03・04 の JST 12:00 に固定）:
+  - (a) 0人: 見出しが出て面は出ない。ⓘ を押すと `aria-expanded` が true・説明の1行が出る（文言）、もう一度で false・隠れる。1人以上: 見出しの子が無くなり字「お気に入りの予定」だけ、`[data-top-fav-info]` と開く1行が無くなる
+  - (b) 道場部ゲスト（昨日・今日・次回2人・その後6日〈年をまたぐ〉）: 出るのは「今日 · 」と今日の行、「次回 · 」と次回の2行だけ。1回目の「もっと見る」で日付だけの小見出しの3日を足し、読み上げ「4〜6件目を表示しました」、ボタンは残りフォーカスは動かない。2回目で残り2日、読み上げ「7〜8件目を表示しました」、ボタンが消え、フォーカスは足した最初の行。「次回 · 」は1つだけ、昨日は出ない。今日が0人の日は「次回 · 」から始まり、次回より後が無ければボタンを出さない。今日だけの日、今日も次回もいない日（面と見出しを隠す）
+- `scripts/tests/test_top_page.py`: 項目 8 の `assertIn` 2行（と `text = …`）を外し、DOM の検査の場所を1行のコメントで書いた。`ArticlesTest.load()` に引数 `records` を足し、種別違い・未来の公開日・http・同じ URL の2行を入れて、記事の警告が出ないことを確かめる（項目 2）
+- `scripts/tests/test_pro_articles.py`: `test_same_url_once` で、同じ URL の2行の警告が1つ出ることを確かめる（項目 1）
+- `scripts/tests/js/top_photo.test.js`: ⓘ のボタンの `replaceWith() {}` の差し替え（fake_dom.js の直しで要らなくなった）を外し、srcset が無く currentSrc が空（src と違う）の写真が頭の1字の丸になる1件を足した（コメントの 1）
+- (c) 変異（scratchpad の mut75.py。assets/top.js に1つずつ入れて top_days_info.test.js と top_photo.test.js を回し、戻す。top.js はコミットしていない）: 16件すべて落ちた
+  - 「次回 · 」を次回より後の日にも出す（`dayLabelShown()` の 'later' を 'next'）→ 3つ目
+  - 次回を2番目の日にする（`nextKey` の `[0]` を `[1]`。項目 8 の nextKey の行）→ 3・4つ目
+  - 小見出しの種類の読み取りで data-day-next を見ない（項目 8 の kind の行）→ 3・4つ目
+  - 3日ずつを2日ずつ → 3つ目／ボタンを消す条件を `<` → 4つ目／ボタンが消えたときのフォーカスを外す → 3つ目／ボタンが残るときもフォーカスを移す → 3つ目／読み上げを外す → 3つ目／今日の日を出さない → 3つ目／出す行が無くても面を出す → 5つ目
+  - ⓘ の開閉を逆 → 1つ目／`aria-expanded` を書かない → 1つ目／0人で見出しを出さない → 1つ目／1人以上で ⓘ を外さない → 2つ目／1人以上で開く1行を残す → 2つ目
+  - `retryWithoutSrcset()` の `hasAttribute('srcset')` の判定を外す（コメントの 1）→ top_photo.test.js の1つ目
+- 手順3の Python の変異（generate_pro_pages.py の同じ URL の閾値を `> 2`、generate_top_page.py の `load_articles()` が記事の行の警告を出す〈`lambda w: None` を `warn`〉）: 新しい検査は両方で落ち、元の検査（HEAD の test_pro_articles.py・test_top_page.py）は両方で通った（穴だったこと）
+  - 1回目の確かめで、変異と戻しが同じ秒・同じ大きさだったため、変異版の `scripts/__pycache__/generate_pro_pages.*.pyc` が戻した後も使われ、全件の実行で `test_same_url_once` が落ちた。pyc を消して全件が通ることを確かめ、Python の変異は `python3 -B`・pyc を消してからやり直した（上の結果はやり直しの分）
+- (d) 項目 8 の `assertIn` を外す前と後で `python3 -m unittest discover -s scripts/tests`: どちらも OK（skipped=1）
+- `node --test scripts/tests/js/*.test.js`: tests 126・pass 126・fail 0。check-assets の段と同じ `node --test .github/actions/upsert-issue/test/*.test.js .github/actions/worker-tests/test/*.test.js scripts/tests/js/*.test.js`: 151・151・0
+- 差分の範囲: `git diff --stat 3e77613089 07d8b29ead` は scripts/tests/ の下の5ファイルだけ（本体のコード・生成物は変えていない）
+
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3e776130）: https://github.com/retroeater/mj-logs/tree/main/guide/3e776130
+ガイド文書（この版を写した時点の最新、mj ae39fb39）: https://github.com/retroeater/mj-logs/tree/main/guide/ae39fb39
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3e776130/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ae39fb39/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
