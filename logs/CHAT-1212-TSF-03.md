@@ -1,0 +1,73 @@
+# CHAT-1212-TSF-03
+
+- 着手日時: 2026-12-12
+- 対象issue: #734
+- ブランチ: work/1211-tsf
+- 着手時HEAD: c860ffdf70（c21877e13a に origin/cloudflare e79fc99b2a を取り込んだマージ）
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：title/ の絞り込みの直し（TSF-01・TSF-02、work/1211-tsf）を cloudflare へマージする Chat-Ref: CHAT-1212-TSF-03 マージ: 承認済み（チャットで） 作業ブランチ: クラウドセッションで実行する。未マージの work/1211-tsf を続けて使う（CHAT-1211-TSF-01・CHAT-1212-TSF-02 の判断待ちの続きのため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」） 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」） 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1211-tsf を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1211-tsf の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+CHAT-1212-TSF-02 で止めた work/1211-tsf（title/ の入口で、検索結果と最近見た選手に絞り込みを掛ける直し）を本番へ入れる。新しい変更は入れない。
+決定（2026-12-12、平野さん）
+
+* work/1211-tsf を cloudflare へマージしてよい（19:22）。その前に平野さんが iPhone の Safari で、TSF-02 の報告の操作①〜⑦に当たる確かめを済ませ、問題なしと答えた（19:15）
+
+前提（チャット側。平野さんの決定ではない）
+
+* チャット側が平野さんに示した、マージで変わるもの: title/ の入口の動き（title.js とその CSS。検索結果と最近見た選手への絞り込み、0件の案内とボタン、最近見た選手の年）・テスト・docs/decisions/title.md・docs/notes/title-pages.md。絞り込みなしのときの検索結果と最近見た選手は直す前と同じ
+* マージの push で regenerate-page.yml などの自動の再生成が動く場合、title/ 以外の生成物の差分はシートの変化によるもので、この変更とは無関係の見込み（（要確認）。動いたかと、変わった範囲を報告に書く）
+
+手順
+
+1. CHAT-1212-TSF-02 のログの `## 報告` を読み、状態が「判断待ち」で、判断が必要なことがマージの可否だけであることを確かめる（食い違えば止まる）。TSF-02 のログの状態の末尾に `/ 続き: CHAT-1212-TSF-03` を足す。CHAT-1211-TSF-01 のログの状態も、すでに TSF-02 に続いていることを確かめる。
+2. origin/cloudflare を取り込み、テスト全件と、絞り込みなしの検索結果・最近見た選手が TSF-02 の版と一致すること（TSF-01・02 で使った確かめ方）を、取り込んだ後でもう一度確かめる。差分が下の止まる条件の範囲に収まることを確かめる。
+3. CLAUDE.md「ブランチ運用」の手順で cloudflare へマージする。マージの後、本番の check-run「Workers Builds: mj」の成否と、本番の /title/?taikai=houou（`?v=<未使用の値>` を付ける）で「女流桜花」と打つと0件の案内が出ることを確かめる。自動の再生成が動いたら、その run と変わった範囲を報告に書く。#734 にマージしたことをコメントする（本文・状態・ラベルは変えない）。
+
+止まる条件
+
+* 手順1の前提が食い違う
+* 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+* 取り込んだ後、テストが1件でも通らない、または絞り込みなしの検索結果・最近見た選手が TSF-02 の版と1件でも違う
+* cloudflare に対する差分が、title/ の入口の動き（title.js・その CSS）・テスト・docs（docs/decisions/・docs/logs/ を含む）の外に出ている
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1212-TSF-03.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1211-tsf
+- ログ: https://github.com/retroeater/mj/blob/work/1211-tsf/docs/logs/CHAT-1212-TSF-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1211-tsf
+- 確認用URL: なし
+- マージ: 未
+- issue: #734
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 8d2b7712）: https://github.com/retroeater/mj-logs/tree/main/guide/8d2b7712
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8d2b7712/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e79fc99b.md
