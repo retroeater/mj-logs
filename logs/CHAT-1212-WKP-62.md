@@ -64,6 +64,42 @@ CHAT-1212-WKP-60 で check-assets.yml の起動を手動実行だけにした。
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 貼る時機の前提: origin/cloudflare（8ae581e320）の .github/workflows/check-assets.yml の `on:` は `workflow_dispatch:` だけ。前提のとおり
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep`）
+- 作業ブランチ: work/1212-wkp-scope はローカル・リモートとも無かったので `git checkout -b work/1212-wkp-scope origin/cloudflare`
+- issue: `search/issues` で「check_assets_scope」「check-assets push」「check-assets 手動」を検索。同じ論点の open issue は無い（#170〈ゲートの検討〉・#564 は別の論点・親）。#564 に他セッションの着手中コメントは無い（最後は CHAT-1212-WKP-61 の完了）。着手中コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7642874177
+- .claude/rules/workflows.md を読んだ（check-assets.yml を変えるので、マージ前に作業ブランチで手動実行する）
+- 未マージの work/ ブランチ: 変えるファイルに触れるのは origin/work/1103-ryo5 の docs/notes/github-actions.md だけ（fetch-x-posts.yml の行。この指示で変える check-assets.yml の行とは別の行）
+
+### 手順1: 消す対象を参照する箇所（洗い出し）
+
+`grep -rn -E 'check_assets_scope|steps\.scope|TEST_DOCS|test_reads|SHOW_PATHS|テストを回すかを決める|event\.before|BEFORE: |before・merge-base|on\.push'` を .github/（ワークフロー・actions）・scripts/・scripts/tests/・.claude/・CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md にかけた結果（関数名の一部に当たっただけのもの〈`test_reads_*` のテスト名など〉と、別のワークフローの `github.event.before`〈regenerate-page.yml・regenerate-sitemap.yml・sync_logs.py。push で起動する別の本〉は除いた）:
+
+| 箇所 | 中身 | 扱い |
+|---|---|---|
+| .github/workflows/check-assets.yml 44〜45行 | チェックアウトのコメント「比較元のコミット(before・merge-base)」「テストを回すかを決める」 | 直す |
+| 同 151〜183行 | 純増の段の `BEFORE: ${{ github.event.before }}`・ZERO・before の分岐・コメント・「before=」の出力 | merge-base だけにする |
+| 同 192〜198行 | 段「テストを回すかを決める」（`id: scope`、`check_assets_scope.py --event`） | 消す |
+| 同 202・208・213行 | テストの3段の `if: ${{ steps.scope.outputs.tests == 'true' }}` | 消す |
+| scripts/check_assets_scope.py | `decide`・`changed_paths`・`test_reads`・`SHOW_PATHS`・`main`・`TEST_DOCS`・`TEST_DOCS_SUFFIX` | 消す（定数は移す） |
+| scripts/tests/test_check_assets_scope.py | `TestReadsTest`（test_paths・test_decide・TEST_DOCS の網羅）・`ChangedPathsTest`・`CheckAssetsWorkflowTest.test_tests_follow_scope`・`TESTS_IF` | 判定の検査は消し、TEST_DOCS の網羅は移す |
+| scripts/tests/test_git_guard.py 18行・499〜509行 | `import check_assets_scope as scope`、`test_テストの読むdocsは検査を求める` の `scope.TEST_DOCS`・`scope.TEST_DOCS_SUFFIX` | 移し先に合わせる |
+| .claude/hooks/mj-git-guard.py 25・126行 | 定数・関数のコメント「サイズを見る3文書」「もとの on.push.paths と同じ」 | コメントを直す（レビューの提案） |
+| docs/notes/github-actions.md 28行（check-assets.yml の行） | 「push のときだけ差分で回すかを決める `scripts/check_assets_scope.py`〈CHAT-1211-WKP-47〉は、push で起動しなくなって使われない」 | 直す（レビューの提案） |
+| docs/notes/self-review.md 29行 | 「作業ブランチへの push のテスト〈check-assets.yml〉は bot の再生成のコミットでは走らない」 | 直す（レビューの提案） |
+| docs/notes/branch-operations.md「マージするとき」129〜130行 | 手動実行の前に作業ブランチを push しておくことが書いていない | 直す（レビューの提案） |
+| docs/notes/branch-operations.md「マージを戻すとき」3 | 戻しのコミットにも検査の手動実行が要ることが書いていない | 直す（レビューの提案） |
+| .github/workflows/check-wayhome.yml 103行 | 「テストは作業ブランチへの push の check-assets.yml で回す」 | 直す（決定） |
+
+- 当たりの無かった所: .github/actions/、CLAUDE.md、docs/handover.md、docs/instruction-template.md、docs/logs/_template.md、.claude/rules/、.claude/settings.json（check_assets_scope・steps.scope・TEST_DOCS への参照なし）。ほかのワークフロー・スクリプトから check_assets_scope.py を使う所は無い（`scripts/run_tests_parallel.py` も参照しない）
+- 純増の段の比較元: 手動実行（workflow_dispatch）では `github.event.before` が空なので、今も merge-base を使っている。merge-base だけにしても手動実行の結果は変わらない
+- レビューの提案6件のうち「merge-base が取れないときの理由の文」は hook の本体（理由の文）を直す
+
 <!-- guide-links -->
 ---
 
