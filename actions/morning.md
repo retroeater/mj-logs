@@ -1,19 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-12 13:30 JST（見た範囲: 2026-12-11 11:30 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: workflow_dispatch（main）
+- 書き出した時刻: 2026-12-12 18:55 JST（見た範囲: 2026-12-11 16:55 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: schedule（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-11 14:21 regenerate-page.yml failure（workflow_dispatch・work/1211-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48720038205
-- 2026-12-11 15:29 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48728753173
-- 2026-12-11 15:44 research-candidates.yml failure（workflow_dispatch・work/1209-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48730618833
-- 2026-12-11 16:18 regenerate-page.yml failure（workflow_dispatch・work/1211-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48735196899
-- 2026-12-11 16:34 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48737470072
-- 2026-12-11 16:40 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48738265003
-- 2026-12-11 16:41 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48738439803
-- 2026-12-11 16:47 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48739245587
 - 2026-12-11 16:59 regenerate-page.yml failure（push・work/1211-wkp-all） https://github.com/retroeater/mj/actions/runs/48740916808
 - 2026-12-11 17:16 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48743341259
 - 2026-12-11 17:18 check-assets.yml failure（push・work/1210-fcs）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/48743655978
@@ -81,59 +73,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-11 03:17 JST @claudeai（投稿） https://x.com/claudeai/status/2131090969177334183
-  > Claude Duet is out of research preview.
-  >
-  > It's a proactive agent for work that checks connected tools like your email and calendar and picks up tasks without waiting to be asked.
-  >
-  > Available in more than 150 countries for Pro, Max, Ultra, and Team plans, with no waitlist. https://t.co/1CfLNeXXvl
-  - リンク: https://x.com/claudeai/status/2131090969177334183/video/1
-- 2026-12-11 03:17 JST @claudeai（返信） https://x.com/claudeai/status/2131090972218196100
-  > We worked on making Claude Duet more proactive and thorough. Instead of sending you a list of steps, it completes more of them itself using its own computer, then hands the work back to you for review.
-  >
-  > You can take over its browser at any time to finish a step yourself. https://t.co/eWvpihVT9f
-  - リンク: https://x.com/claudeai/status/2131090972218196100/photo/1
-- 2026-12-11 03:17 JST @claudeai（返信） https://x.com/claudeai/status/2131090975585914994
-  > Claude Duet now asks about a third less often before starting email, calendar, and document-related work. You can also tell it once which steps it can take without asking.
-  >
-  > It's still designed to ask for your approval before higher-risk actions like payments and deletions. https://t.co/SCvqsFdNpy
-  - リンク: https://x.com/claudeai/status/2131090975585914994/photo/1
-- 2026-12-11 03:17 JST @claudeai（返信） https://x.com/claudeai/status/2131090978971033981
-  > Many early users enjoy having a separate app that's built for coordinating their work across Claude.
-  >
-  > You can start a project or Claude Code session from Claude Duet, and choose what it can read and act on.
-- 2026-12-11 03:17 JST @claudeai（返信） https://x.com/claudeai/status/2131090980371575010
-  > Claude Duet is on iOS, Android, Mac, and web. Enterprise plans can request private beta access through our sales team, and we're working to bring it to the EEA, the UK, and Switzerland next.
-  >
-  > Get the app: https://t.co/kNwzHHeqCg
-  > Read more: https://t.co/Y2v5T3fI9o
-  - リンク: https://claude.com/product/claude-duet
-  - リンク: https://claude.com/resources/articles/claude-duet-waitlist-lifted
-- 2026-12-11 03:23 JST @claudedevs（引用） https://x.com/claudedevs/status/2131092474659541373
-  > If you're trying Claude Duet today, it also works with Claude Code!
-  >
-  > It can start new sessions and message the ones already running, in the cloud or locally through Remote Control. Just tell it to hand a bug report over to Claude Code, or check how your refactor is going. https://t.co/5H2qJqbuit
-  - リンク: https://twitter.com/claudeai/status/2131090969177334183
-- 2026-12-11 04:51 JST @claudedevs（投稿） https://x.com/claudedevs/status/2131114528100237504
-  > We've had questions about how to set up Claude Approvals (in beta on Team and Enterprise plans).
-  >
-  > You can start with a policy file that sets which PRs Claude can approve and who signs off. Run it in observe mode to see what it would decide on real PRs before you enforce it. https://t.co/7zQueXaL7V
-  - リンク: https://x.com/ClaudeDevs/status/2131114528100237504/photo/1
-- 2026-12-11 04:51 JST @claudedevs（返信） https://x.com/claudedevs/status/2131114531279741384
-  > Next, add rules for specific parts of your codebase. Here, PRs need two people, and `payments/` needs someone from that team. Claude comments but can't approve.
-  >
-  > If you have a CODEOWNERS file, ask Claude Code to draft a policy from it.
-  > Setup: https://t.co/KrreHYfEuJ https://t.co/CGS1QVpvQE
-  - リンク: https://code.claude.com/docs/en/approvals-setup
-  - リンク: https://x.com/ClaudeDevs/status/2131114531279741384/photo/1
-- 2026-12-11 04:51 JST @claudedevs（返信） https://x.com/claudedevs/status/2131114535163658399
-  > You can also let Claude approve low-risk PRs by adding a classifier, a prompt that rates each PR's risk.
-  >
-  > Here, low-risk PRs that pass Code Review don't need a second person. Payments changes always need two people.
-  >
-  > How Anthropic uses it: https://t.co/Pef0sZqXXj https://t.co/AA1B9Q7vbA
-  - リンク: https://claude.dev/blog/our-prs-doubled-every-45-days/
-  - リンク: https://x.com/ClaudeDevs/status/2131114535163658399/photo/1
 - 2026-12-12 01:27 JST @claudedevs（投稿） https://x.com/claudedevs/status/2131425756920304017
   > We're rolling out a new way of sharing the data on the Claude status page. It's now based on the share of requests that succeed, rather than the incidents we post. You can see it on https://t.co/qyWQ7n1PUo https://t.co/uhYyJeuC0b
   - リンク: https://status.claude.com/
