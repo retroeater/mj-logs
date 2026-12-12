@@ -168,15 +168,51 @@ Actions の使用量を減らす（#564。調査は CHAT-1211-WKP-52 のログ�
 |---|---|
 | 提案: キャッシュのキーの検査が前方一致だけで、キーの後ろ（run_id・run_attempt）を消しても・restore-keys に run_id を足しても落ちない | 見送り（2回目のレビューの後に直すとレビューを受けていない変更になるため。#564 にコメント） |
 
+### 変更の後の運行の見込み（本ごと、課金の分）
+
+- 前提: 課金は job ごとに分を切り上げる。飛ばした（skipped）ジョブは課金されない。値は 12/1〜12/11 の run-daily の各ジョブの所要から
+- 名簿（meibo・ampai と issue の2本）・登録漏れ（check と issue）・ブランチの片付け: 3本で毎日 約8〜9分 → 月曜の run-weekly だけ（同じ約8〜9分）。週に 約50分 減る
+- SNS ブックの画像（sns_book と sns_book_issue）: 毎日 約6分 → 月曜だけ。週に 約36分 減る
+- 書籍（sync-books-calendar）: 毎日 約2分（テスト 約1分を含む）→ 予定が前回と同じ日は 約1分（キャッシュの取り出し・シートの読み・比べるだけ）。週に 約7分 減る
+- 最強戦の再生成: 変えない（外した）
+- 合計: 週に 約93分（月に 約400分）。月曜の run-weekly は 約8〜9分 増える（新しい分ではなく run-daily からの移動）。月曜の run-daily は sns_book の分だけ今日までと同じ
+
+### マージ
+
+- `origin/cloudflare` が進んでいた（TOP-71・RSC-48 の10コミット。触るファイルは重ならない）ので取り込んだ（704e66b55b、衝突なし）。取り込み後の全テスト 3223件 OK (skipped=1)
+- 取り込みで非文書の変更が入ったので check-assets を取り込み後の HEAD で手動実行: https://github.com/retroeater/mj/actions/runs/48914945992 → success（e030790f8a の手動実行 https://github.com/retroeater/mj/actions/runs/48914568742 も success、Ran 3222 tests）
+- 条件 (4): `git diff --no-renames --name-only origin/cloudflare...HEAD` は、ワークフロー7本・scripts/sync_books_calendar.py・検査2本・docs/notes 9本・docs/logs・docs/decisions だけ。条件 (3): run-daily の差は meibo・unregistered・branches のジョブ、builds・workers の needs、冒頭のコメントだけ。条件 (5): 前回の値は Actions のキャッシュ（リポジトリにも配信にも無い）、中身は `{"hash": ...}` だけ
+- 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1212-wkp-cycle:cloudflare`: 8b1708b612..704e66b55b
+- マージの後: 704e66b55b の check-runs は「Workers Builds: mj」success・「check」success。この SHA の Actions の run は手動の check-assets（workflow_dispatch）だけで、push での実行は無い。本番の見え方は確かめていない（ページは変えていない）
+- #564 に完了のコメント（外した最強戦の案・見送ったレビューの提案を含む）: https://github.com/retroeater/mj/issues/564#issuecomment-7641620549
+
+### 未確認の項目の確かめ（試した手段）
+
+- 予約の起動（`scheduled: true`）で月曜以外に sns_book が飛ぶこと・run-weekly で3本が `dry_run: false` で動くことは、手動実行では起こせない（`scheduled` を付けないと指示した）。代わりに段を偽の `date` で動かす検査（test_weekly_jobs.py の `WeeklyDayTest`）と、run-weekly の3本のジョブの入力が run-daily にあった時と同じこと（差分）で確かめた。実物は次の予約の起動で見る
+- 書籍の「前回と同じで飛ぶ」は作業ブランチのキャッシュ（`apply=false`）で確かめた。キャッシュはブランチごとなので、`cloudflare` の予約の起動（`apply=true`）では初回は「前回の値なし」で同期し、2回目から飛ぶ見込み
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1212-wkp-cycle
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1212-WKP-61.md
+- 比較URL: https://github.com/retroeater/mj/compare/8b1708b612...704e66b55b
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（8b1708b612..704e66b55b）
+- issue: #564
+- 判断が必要なこと: なし（#564 に移した）
+- 未確認の項目: 12/13（日）04:00 JST の run-daily（予約）で `images / sns_book` が skipped、`books / sync` が初回なので同期してキャッシュを保存すること。12/14（月）03:00 の run-weekly で meibo・unregistered・branches が `dry_run: false` で動くこと、04:00 の run-daily で sns_book が動き、`books / sync` の「前回の同期と比べる」が「同じ」で後の段が skipped になること（シートが変わっていなければ）。どれも Actions の run のジョブの conclusion を見れば済む（朝の報告か次のセッション）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8b1708b6）: https://github.com/retroeater/mj-logs/tree/main/guide/8b1708b6
+ガイド文書（この版を写した時点の最新、mj b4ebe8f8）: https://github.com/retroeater/mj-logs/tree/main/guide/b4ebe8f8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b1708b6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md
