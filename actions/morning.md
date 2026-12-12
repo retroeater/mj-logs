@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 00:43 JST（見た範囲: 2026-12-11 22:43 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-13 00:46 JST（見た範囲: 2026-12-11 22:46 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,7 +10,6 @@
 - 2026-12-12 21:35 regenerate-page.yml failure（workflow_dispatch・work/1212-tsf）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48974890691
 - 2026-12-12 23:56 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48988397365
 - 2026-12-13 00:12 research-candidates.yml cancelled（workflow_dispatch・work/1213-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48989974080
-- 2026-12-13 00:42 check-assets.yml in_progress（workflow_dispatch・work/1213-lvp） https://github.com/retroeater/mj/actions/runs/48993012004
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -28,6 +27,7 @@
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
 - CHAT-1213-LVP-122.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-LVP-122.md
+- CHAT-1213-PRP-177.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-PRP-177.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
