@@ -58,15 +58,94 @@ Chat-Ref: CHAT-1212-FCS-14
 
 ## 経過
 
+### 着手前の確認
+
+- 0章ゲート: 「指示」欄の末尾が指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: なし。`FCS` は続きの系列
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも `work/1212-fcs-pub` が無いので `git checkout -b work/1212-fcs-pub origin/cloudflare`。ログを先に push（e8dc7ad3c4）
+- #758・#376: どちらも open。最後のコメントは自分（FCS-13）で、他のセッションの着手中のコメントは無い。#758 に着手中のコメント（7641367844）
+- 未マージの work/ ブランチ（navbar.js・`sitemap*.xml`・`llms.txt`・`scripts/generate_houou_pages.py`・`style.css`・`assets/houou_forecast.js`・`houou/index.html`）: work/1204-prp-nenpyo が `style.css` を変えている（+47 行、プロのページの節）だけで、予測の節とは別の箇所（止まらない）
+- 段2「着手前」の check: `regenerate-page.yml` を作業ブランチの ref・`target_page=houou_pages`・`check=true` で手動実行、run 48913699550 success（生成が止まらない）。起動前の実行中の run は「毎朝の運行」（work/1212-wkp-cycle、ほかのセッション）と前から待ちの「候補の調べもの」だけ（check は書かない）
+
+### 前提との食い違い: navbar の「鳳凰戦」のメニュー
+
+- 決定「navbar の『鳳凰戦』のメニューでは『順位変動』のすぐ下に置く」の前提と実物が違う。navbar（`navbar.js` の `NAV_ITEMS`、≡ のシート）の「鳳凰戦」は子項目の無い1つのリンク（`/houou/`）で、「順位変動」を含むメニューは navbar には無い。プレビューの ≡ の項目（360px・1280px）: 連盟プロ・タイトル戦・鳳凰戦・女流桜花・WRC・WRC-R・最強戦・放送対局・帰り道・プロテスト・Mつく・カレンダー・ログ・辞書・牌効率・成績・成績詳細
+- 「順位変動」を含むメニューは houou/ のトップのカード（個人成績・ランキング・順位変動）だけで、決定の「4枚目のカード」はその「順位変動」のすぐ下になる
+- CLAUDE.md「Chat-Ref」の「前提と実物が食い違ったら、指示に合わせて手を入れない」に従い、`navbar.js` は変えていない（「鳳凰戦」に子項目を足すと、全ページの navbar の見え方が変わり、止まる条件「ほかのページの見た目が変わった」にも当たる）。ほかの変更はこの食い違いに関わらないので進めた。プレビューでは ≡ →「鳳凰戦」→ トップの4枚目（順位変動のすぐ下）で予測に着く
+
+### 手順2（段2の変更と指摘2点の直し）
+
+#### 指摘1（古いコメント）
+
+- `style.css` の予測の節で、padding だけの規則の上にあった「確率も累計と同じ大きさ(…FCS-11)」を消し、大きさを決める `td.mj-fc-prob` の規則のコメントへ移した（b7907acc69）
+
+#### 指摘2（名前の列の幅）
+
+- 測り方: 3つの版をローカルで配信し（FCS-12 の前 16c79b2fe0〈見出し 16px〉・今の cloudflare〈FCS-12 の版〉・直した版）、Chromium で表の見出しのマスの幅（getBoundingClientRect）を測った。表は 43-2・43-1・42-0・41-2 の全リーグ（組）の第3節（102 表）× 幅 360px・1280px
+- 原因: 列の幅は値と見出しの広い方で決まる。見出しが 13px になって、値の短い列（E3 の降級〈値が「-」や「<1%」だけ〉、A1 の「決定戦」の列）では見出しが列の幅を決めなくなり、列が狭く・名前の列が広くなった
+- 直し: 見出しの字は 13px のまま、確率の見出しのマスに下限 `min-width: calc(var(--mj-fc-head, 2) * 1rem + 12px)`（見出しの字数 × 16px ＋ 左右の余白 12px。全体が border-box）。字数は `assets/houou_forecast.js` が見出しの文字を入れたときに `--mj-fc-head` に入れる（A1 は「決定戦」の3、ほかは「昇級」の2。降級の見出しは既定の2）。`style.min.css` は別のコミット（a83ec5660f）
+- 結果: 102 表のうち、今の版で FCS-12 の前と幅が違ったのは 14 表で、直した版は 102 表すべて FCS-12 の前と同じ幅。違った表の例（列の幅 順位/名前/累計/昇級/降級、px）:
+
+  | 表 | 幅 | FCS-12 の前（見出し 16px） | 今（FCS-12） | 直した後 |
+  |---|---|---|---|---|
+  | 43-2 E3 1組 第3節 | 360 | 32/135/64/53/44 | 32/141/64/53/38 | 32/135/64/53/44 |
+  | 43-2 E3 1組 第3節 | 1280 | 32/175/64/53/44 | 32/181/64/53/38 | 32/175/64/53/44 |
+  | 43-1 E3 1組 第3節 | 360 | 32/144/64/44/44 | 32/150/64/44/38 | 32/144/64/44/44 |
+  | 43-1 E3 1組 第3節 | 1280 | 32/184/64/44/44 | 32/190/64/44/38 | 32/184/64/44/44 |
+  | 42 A1 第3節 | 360 | 32/129/63/60/44 | 32/138/63/51/44 | 32/129/63/60/44 |
+  | 42 A1 第3節 | 1280 | 32/169/63/60/44 | 32/178/63/51/44 | 32/169/63/60/44 |
+  | 42 A1 第10節 | 360 | 32/128/64/60/44 | 32/137/64/51/44 | 32/128/64/60/44 |
+  | 42 A1 第10節 | 1280 | 32/168/64/60/44 | 32/177/64/51/44 | 32/168/64/60/44 |
+  | 43-2 C2 第4節 | 360 | 32/134/64/44/53 | 32/134/64/44/53 | 32/134/64/44/53 |
+  | 43-2 C2 第4節 | 1280 | 32/174/64/44/53 | 32/174/64/44/53 | 32/174/64/44/53 |
+
+  ほかに違ったのは 43-2 E3 2組・43-1 E3 2組・41-2 E3 1組・2組（どれも降級の列 44 → 38 → 44）
+
+#### 公開（段2「変更」）
+
+- noindex を外した: `render_forecast` の `noindex=True` を外した（823849d1d4）。生成スクリプトの節の見出しのコメント・docstring の「未公開」を直した
+- houou/ のトップの4枚目のカード: `menu()` で鳳凰戦だけ「順位変動」のすぐ下に `("forecast/", "昇降級予測", "リーグごとの昇級・降級の確率")`（女流桜花・WRC・WRC-R のトップは3枚のまま。テストで確かめる）
+- サイトマップ: `sitemap-pages.xml` の `houou/race/` の次に `https://ryoei.pro/houou/forecast/` を足した。lastmod は `scripts/update_sitemap_lastmod.py --from-git` が変えず、再生成のワークフローが 2026-12-12 に書いた。`xml.etree.ElementTree` で parse した
+- `llms.txt`: 鳳凰戦の入口の行の「メニュー」に昇降級予測を足し、順位変動の次に昇降級予測の行を足した（aa0812ee36）
+- docs: `docs/notes/static-generation.md`「ページの一覧」の予測の説明（noindex・メニュー未掲載 → 公開）、`docs/notes/houou-race.md` の「未公開」、`docs/notes/houou-top.md` のトップのカードの数（3枚 → 4枚）（a8f1d39f55）。`docs/handover.md` には予測の「未公開」の記述は無かった
+- navbar: 上の「前提との食い違い」のとおり変えていない
+- title・description・h1・og: 予測のページは「昇降級予測 | 鳳凰戦 | 日本プロ麻雀連盟 | ryoei.pro」・og:image は鳳凰戦の画像・canonical は出さない（`?term=` などで中身が変わるため。個人成績と同じ）で、変えていない。houou/ のトップの説明文（「…ランキング・リーグ推移・順位変動をまとめています。」）にも昇降級予測は足していない（仮置き73）
+- テスト: 未公開を確かめていた2本（noindex がある・どこにも載っていない）を、公開の形（noindex が無い・`llms.txt` とサイトマップに URL・トップにカード）に置き換え、`test_houou_pages.py` に鳳凰戦は4枚目が予測・女流桜花には無いことを足した（ba99ae3628）。前の版では `llms.txt`・サイトマップ・トップのカードが無く落ちる形
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
+- 取り込み: cloudflare（CHAT-1212-TOP-71・WKP-61 など）を取り込んだ（衝突なし）
+
+#### 生成（作業ブランチの ref の `regenerate-page.yml`、`target_page=houou_pages`）
+
+- run 48915227536 success（起動前の実行中の run は前から待ちの「候補の調べもの」だけ）。生成のコミット 8b128bd65a の差分の行（すべて）:
+  - `houou/forecast/index.html`: `-<meta name="robots" content="noindex">`
+  - `houou/index.html`: `+` 4枚目のカード（`<a class="mj-houou-card" href="forecast/">…昇降級予測…リーグごとの昇級・降級の確率…`）
+  - `sitemap-pages.xml`: lastmod 2行（houou/ と houou/forecast/ が 2026-12-11 → 2026-12-12）
+- 決定と指摘の直しで説明できない行は無い。昇降級予測と houou/ のトップのほかのページの生成物は変わっていない
+
+#### 公開対象の検査（check）
+
+- `check-assets.yml` は手動実行だけになっていた（1bafd12177、CHAT-1212-WKP-60）。作業ブランチの ref で手動実行: run 48915424610 success（HEAD 8b128bd65a）
+- Workers Builds（8b128bd65a）: success
+
+### 手順3（プレビュー）
+
+ブランチ名の別名 URL のプレビュー（Playwright、UA に mj-internal、ライトとダーク）:
+
+- houou/ のトップ（360×800・375×812・1280×900・1920×1080）: カードが 個人成績・ランキング・順位変動・昇降級予測 の4枚で、予測は順位変動のすぐ下。カードの幅 328（360）・343（375）・368（1280・1920）px、高さ 64〜65px で4枚とも同じ形。横のはみ出しなし。ページのエラー 0。robots の meta なし
+- トップのカードから昇降級予測（360・1280）: `/houou/forecast/` が開き、robots の meta なし、canonical なし、title「昇降級予測 | 鳳凰戦 | 日本プロ麻雀連盟 | ryoei.pro」。見出しは5つとも 13px、列の幅 32/134/64/44/53（360）・32/174/64/44/53（1280）。横のはみ出しなし
+- 順位変動 `/houou/race/`（360・1280）: 行 16、はみ出しなし、エラー 0（見た目は変えていない）
+- navbar の ≡（360・1280）: 項目は上の「前提との食い違い」のとおりで、「鳳凰戦」を押すと houou/ のトップ（カード4枚）が開く
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 35d52ba7）: https://github.com/retroeater/mj-logs/tree/main/guide/35d52ba7
+ガイド文書（この版を写した時点の最新、mj b4ebe8f8）: https://github.com/retroeater/mj-logs/tree/main/guide/b4ebe8f8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b4ebe8f8/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b0723ef8.md
