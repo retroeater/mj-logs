@@ -70,6 +70,48 @@ CHAT-1211-SRV-32 の `## 報告` (b) の 9（title/ の検索は読みを持た�
 - 同じ働きの部品: 最強戦の「もっと見る」（`button.mj-saikyo-n-more`、`assets/saikyo.js` の `VS_MORE_TEXT`）。style.css の規則は `body.mj-saikyo-n-page` だけに掛かる
 - 未マージの work/ ブランチで、title.js・title/ の生成・title/ のテスト・search_match.js を変えているものは無い。style.css は work/1204-prp-nenpyo（年表の節の追加）と work/1212-fcs-pub（昇降級予測の節）が変えているが、`mj-saikyo-n-more` とは別の箇所 → 止まらない
 
+### 手順2: 直す
+- 生成（100cd55cce）: `search_readings()` が「プロ」にいて名簿にいる選手に [読み, ローマ字] を作り、`build_search_data()` が選手の行の末尾に足す（無い選手は今の4つのまま）。入口の検索結果の入れ物の後に `assets/search_match.js` を defer で読む（title.js は head の defer で先に動くが、使うのは DOMContentLoaded の後）。手元の生成は `SHEETS_READER_SA_KEY` が無く止まる（設計どおり）ので、regenerate-page.yml を work/1212-tsf で手動実行した
+  - 1回目は target_page=title で失敗（「生成スクリプトがありません: scripts/generate_title.py」。名前は `title_pages`）。2回目 target_page=title_pages で成功し、ae8d695a61（chore: regenerate title/）が入った
+  - 生成物の差分: title/search.json・title/index.html（search_match.js の1行）・sitemap-title.xml（lastmod 2026-12-11 → 12-12、生成の書く値）の3ファイル。search.json は `t`・`m`・`a` が同じ、選手583人の先頭4つが全員同じ、末尾に [読み, ローマ字] が付いたのが298人（残り285人は4つのまま。ローマ字の空は0人）。シートの変化による差は無い
+- 検索（20e1a9a4aa、assets/title.js）: 選手ごとに読み・ローマ字の引く語（`readingKeys`、pro/ と同じ `mjSearch.keys`）を持ち、`searchHits` は語ごとに「名前・読み・ローマ字」か「期」のどちらかに当たればよいとした（名前・期の照合は今のまま足すだけ。並びの `rank` は変えない）。search_match.js の無いページ（大会・期）では読みを使わない
+- 上限: `RESULTS_STEP = 50`。結果は50人ずつ作り、残りがあれば一覧の下に「もっと見る」（最強戦の対戦ページ saikyo/vs/ の同じ働きの部品 `.mj-saikyo-n-more` と文面 `VS_MORE_TEXT`「もっと見る」にそろえた）。押すと次の50人を足し、足した最初の行のボタンへフォーカスを移す（saikyo.js の `vsRevealMore` の後と同じ）。最近見た選手から開く選手が上限の先にいればそこまで出す（`nextPage`）。style.css の `.mj-saikyo-n-more` の3つの規則を `body:is(.mj-saikyo-n-page, .mj-title-n-page)` に広げ、`build_style_min.py` で style.min.css を作り直した
+- テスト（test_title_js.py）: `test_readings_and_romaji`（実データ。いしかわ・イシカワ・ishikawa・ishi・「2 いし」・しらとりしょう・shoshiratori が、Python で組んだ期待〈名前・読み・ローマ字・姓名逆・期〉と一致し、0件でない。名前だけでは ishi に当たる人がいない。taikai=houou との組み合わせ）、`test_reading_fixture`（読みの無い選手は名前・期で当たる、語ごとの組み合わせ）、`NextPageTest`（50人ずつ・端数・0件・開く行が上限の先）。test_title_years.py・test_ask_data.py は6つの行を読む側（generate_pro_pages・generate_ask_data は位置0・2だけ）を確かめる
+  - 対象を外すと落ちる: 読みの照合を外す（`return player.key.includes(w)` に戻す）→ `test_reading_fixture`・`test_readings_and_romaji` が FAIL。`nextPage` の「開く行まで」を外す → `test_open_row_is_shown` が FAIL。上限を外す（`[shown, total]`）→ `test_steps`・`test_open_row_is_shown` が FAIL。戻して OK
+  - 全件: `python3 -m unittest discover -s scripts/tests` → Ran 3228 tests、OK (skipped=1)（生成物のコミットの後に流した）
+  - 「いしざき」（指示文の例）は title/ では0人: 石崎洋 は search.json にいるが名簿にいない（読みが無い）。pro/ の検索でも0人
+
+### 手順3: 確かめる（手元 python3 -m http.server とプレビュー。プレビューは 20e1a9a4aa の Workers Builds、title.js と search.json がワーキングツリーと同じことを cmp で確かめた）
+撮った幅とページ: 390×844 の /title/（Chromium）と、iPhone 13 の端末の型（指）の /title/。saikyo/vs/ の「もっと見る」は 390 幅で本番とプレビューを撮って比べた。
+
+当たる人数（絞り込みなし。title/ は「もっと見る」を押し切った人数〈最初に出る人数〉。pro/ は在籍者1,098人の表の絞り込みの人数で、語の空白を詰めて1語で見る）:
+
+| 語 | 直す前 | 直した後 | pro/ |
+|---|---|---|---|
+| いしざき | 0 | 0 | 0 |
+| いしか（変換中の未確定） | — | 2 | 6 |
+| いしかわ | 0 | 2 | 6 |
+| イシカワ | 0 | 2 | 6 |
+| ishikawa | 0 | 3（西川淳 を含む。ローマ字 nishikawa の部分一致、pro/ と同じ規則） | 8 |
+| ishi | 0 | 22 | 79 |
+| shiratori sho | 0 | 1 | 1 |
+| ゆうき | 0 | 6 | 21 |
+| し（1文字） | 2 | 92（50） | 329 |
+| s（1文字） | 2 | 181（50） | 667 |
+| い（1文字） | 2 | 66（50） | 307 |
+| 石川 | 3 | 3 | 6 |
+| 2 | 519（全員） | 519（50） | 0 |
+
+絞り込みとの組み合わせ（直した後）: taikai=houou で「いし」1・「ishi」3・「し」11、year=2025 で「し」20・「ゆうき」0（「該当する選手はいません。絞り込みを外すと6人います」と「絞り込みを解除」）、taikai=houou&year=2010 で「しらとり」0（外すと1人）。直す前はどれも0（「し」の2人は鳳凰戦・2025年に当たらない）
+
+- 直す前の結果との比べ（snap.js、21語。手元の origin/cloudflare〈8055509ea0〉と作業ツリー）: 2・2025・石川・石・鳳凰・鳳凰 2025・第42期・十段・多井・zzz・王位 石・女流桜花・プロ・いしざき は名前・決勝N回・並び・大会リンク・状態の文が同じ（全件を出したとき）。いしかわ・ゆうき・イシカワ・ishikawa・ishi・し・shiratori sho は直す前の人が全員同じ順・同じ回数で残り、読み・ローマ字で当たる人だけが増えた（し: 前2 → 後92、追加90）。プレビューの結果は手元と同じ（JSON が一致）
+- 上限と「もっと見る」: 「2」で最初50人・ボタンあり → 押すと100人、フォーカスは51行目の行のボタン（Enter で開く）→ 押し切ると519人（10回）でボタンが消える。「20」と打ち直すと50人に戻り、空にすると消える。指（iPhone 13 の型、tap）: 「し」で50人 → タップで92人、ボタンが消える
+- 変換中: CDP の `Input.imeSetComposition` で未確定の「いしか」を入れると2人（石川正明・石川遼）、確定「いしかわ」でも2人
+- CPU 6倍・「2」と打ってから一覧が描かれるまで（入力の120msの待ちを含む、7回の中央値）: 直す前 本番 682ms・手元 688/647ms → 直した後 プレビュー 245ms・手元 255/276ms。上限の候補: 30人 230ms・50人 255〜276ms・100人 286ms（手元）。残りの多くは待ちと照合で、50より下げても縮みは小さいので50を仮置き
+- search.json の大きさ: 78,824 → 90,537 バイト（+11,713、+14.9%）
+- 最強戦の saikyo/vs/ の「もっと見る」: 本番とプレビューで計算済みのスタイル（block・358px・44px・白地・紺の字・角12px・16px）が同じ、撮った画像がバイト単位で同じ。title/ の「もっと見る」も同じ値で、フォーカスの枠は紺の 2px
+- 大会ページ（/title/houou/）・期ページ（/title/houou/42）: ページのエラー・4xx なし（search_match.js を読まないページ）
+
 ## 報告
 
 - 状態: 対応中
