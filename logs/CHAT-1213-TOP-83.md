@@ -98,6 +98,11 @@ Chat-Ref: CHAT-1213-TOP-83
 - 初めの回は unittest の名前の指定を誤り（`scripts.tests.test_top_page…` は読み込みで errors=1）、どの変え方も「落ちる」と出た。discover の `-k` に直し、変えない top.js で `Ran 1 test`・OK を確かめてから回し直した（上の表は回し直した結果）
 - 全ページの再生成の dry_run（`target_page: all`・`dry_run`・`compare_ref: origin/cloudflare`）と check-assets を手動実行した（結果は下）
 
+### 再生成と検査（手順3）
+
+- 全ページの再生成の dry_run: run 49055593168（head 05c7e69d43、`target_page: all`・`dry_run`・`compare_ref: origin/cloudflare`）が success。注釈は「compare: 差分なし」（ログ: 「dry_run: 再生成で変わったファイル（0 件）」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」、compare_ref の生成の終了コード 0。比べた側は実行の時点の origin/cloudflare ca5f55a9ed）。`== top_page ==` の段で「index.html は変わりません」「top/birthdays.json は変わりません」（道場部ゲストの行 12件・今日は何の日？の焼く日 8日）。pro/ の生成も同じ実行に含まれる
+- check-assets の手動実行: run 49055594971（head 05c7e69d43）が success
+
 <!-- guide-links -->
 ---
 
