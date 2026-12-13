@@ -100,18 +100,14 @@ CHAT-1213-TOP-87 のレビューで見つかった不具合（帯が sticky の�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1214-TOP-90
 - ブランチ: work/1213-top
 - ログ: https://github.com/retroeater/mj/blob/work/1213-top/docs/logs/CHAT-1213-TOP-88.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
 - 確認用URL: 作業ブランチのプレビュー（URL はターミナルの最終報告に書いた）。見るページ: /rh_results.html・/rh_results_detail.html・/wayhome/（番組の一覧）と各話・/live/houou/39/f.html・/saikyo/2026/20260816-s1-a.html・relative の代表 /pro/。この版で見えるはずの印: `/style.css` に「約 146px」を含むコメントがある／`/style.min.css` に `scroll-margin-top` がある／成績の2ページの帯が sticky（`<html>` に `--content-offset` のインラインが無い）／sticky のページで、送ってから ≡ を押して閉じてもページが動かない
 - マージ: 未（指示どおり判断待ち。作業ブランチに da341466e3・11a6bb3afa・1902c62181）
 - issue: #417（着手 7671336363、結果 7671984714。閉じていない。「状況: 保留」のまま）
-- 判断が必要なこと:
-  - マージの可否（チャット側がプレビューを見てから）。止まる条件には当たっていない。レビューは2回で、2回目の後にコードは変えていない
-  - 幅 346px 未満（例: 320px）では成績の表が横にはみ出し、横へ送ると帯が右端まで届かない（26px。本番の fixed では届く）。`left: 0` では直らず、直すには表の最小幅か body の幅を変えることになるので、`簡略化:` を残して直していない。このままでよいか
-  - 番組の一覧（/wayhome/）の絞り込みの固定バーも sticky で、送った状態で入力欄を押すとページが上へ動く（本番・スマホで 1500 → 1102。同じ原因と見られる）。「sticky の帯の動きのほか」に当たるので直していない。直すなら別の指示で
-  - 質問のボタンを押すとページの先頭へ戻る（質問欄が帯の直後＝ページの先頭に開くため。本番の fixed・relative でも同じ）。今回の不具合とは別なので直していない。sticky のページでは帯が付いてくるぶん目立つ。扱うなら別の issue で
+- 判断が必要なこと: なし（回答: (1) マージしてよい〈2026-12-14〉 (2) 320px の幅は想定しないので直さない〈2026-12-14〉）
 - 未確認の項目:
   - Firefox・Safari（iOS を含む）と実機のタッチ: Chromium（Playwright）でしか計っていない。直す前の不具合がそれらで起きるか、直しが効くかは、ここからは検証できない
   - 画面の高さ約 146px 未満で下へ少し送られる動きは、レビューの計測値（高さ 140 で +30px）。その高さは相手にしていない（`簡略化:`）
@@ -120,12 +116,12 @@ CHAT-1213-TOP-87 のレビューで見つかった不具合（帯が sticky の�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f980e949）: https://github.com/retroeater/mj-logs/tree/main/guide/f980e949
+ガイド文書（この版を写した時点の最新、mj 95dba7df）: https://github.com/retroeater/mj-logs/tree/main/guide/95dba7df
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b39c96c3.md

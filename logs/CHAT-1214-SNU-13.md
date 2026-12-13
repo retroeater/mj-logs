@@ -57,15 +57,100 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無い。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い。#568 は open
+- 作業ブランチ: work/1214-snu はローカルにもリモートにも無かったので `git checkout -b work/1214-snu origin/cloudflare`（b39c96c3a0）。ログを先に push（8810f0ac26）
+- #568 に他セッションの着手中コメントは無い（直近は SNU-09 の着手・完了）。着手コメントを残した（issuecomment-7682431355）
+- 未マージの `origin/work/*` で `_redirects`・docs/notes/redirects.md を変えているブランチは無い
+
+### 手順1: 前提・差分・テスト
+
+- 消す行は実物どおりあった: `_redirects` 1167〜1169行（コメント「# saikyo/ の 2026年度ファイナル 1st Stage の C卓・D卓の旧 URL（対局日の直しで移った）。期限つき: 大会終了後（2026-12-14 以降）に消す（CHAT-1213-SNU-09）」と転送2行）、docs/notes/redirects.md 74・75行（同じ転送元の2行）
+- 本番の前提（`?v=snu13a<時刻>`）: `20261213-s1-c`・`-d` は 301（`20261212-s1-c`・`-d` へ）、`20261212-s1-c`・`-d` は 200
+- 差分（コミット 95dba7df0e）:
+  - `_redirects`: 上の3行を消した（`/saikyo/2026  /saikyo/2026/  301` と `/saikyo_results.html  /saikyo/  301` の間）
+  - `docs/notes/redirects.md`「棚卸しの対象」: `/saikyo/2026/20261213-s1-c.html`・`-s1-d.html` の2行を消した
+  - `docs/decisions/saikyo.md`: 「2026-12-14（CHAT-1214-SNU-13）」の節を足した（削除すること、古い URL は 404、SNU-12 の節の表の C卓・D卓の行は 2026-12-14 から「なし」、マージの条件）。SNU-09・SNU-12 の節は過去の記録として直していない
+- テスト:
+  - `python3 -m unittest discover -s scripts/tests`: Ran 3281 tests、OK（skipped=1）
+  - `python3 -m unittest discover -s scripts/tests -p 'test_*redirects*.py'`: OK（`test_redirects_inventory.py`・`test_saikyo_redirects.py` を含む）
+  - `node --test scripts/tests/js/*.test.js`: pass 174・fail 0
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 直す指摘なし。消し残しは docs/decisions（過去の記録）と docs/gsc（過去の検査の記録）だけ。任意の指摘2件:
+
+  | 指摘 | 扱い |
+  |---|---|
+  | 決定の節の1つ目が「削除した」の完了形（README は決定の形で書く） | 直した（「削除する」に。95dba7df0e に入れた） |
+  | 決定の節に issue 番号が無い | 意図どおり（SNU-09 の節と揃えた） |
+
+### 手順2: マージと本番
+
+- check-assets.yml を作業ブランチで手動実行: run 49178171921（95dba7df0e）success
+- cloudflare へ push: 8f76e524cb..95dba7df0e。取り込みで衝突は無い
+- Workers Builds（95dba7df0e）: mj success（completed_at 23:24:08 UTC）。このコミットで動いた実行は「公開対象の検査」（success）だけで、再生成は動いていない
+- 最初の本番の確かめ（23:22:55・23:23:56 UTC）は 301 のままだった（ビルドの反映の前）。23:24:57 UTC から 404
+- 本番（`?v=snu13e<時刻>`、UA に mj-internal）:
+
+  | URL | 状態 |
+  |---|---|
+  | https://ryoei.pro/saikyo/2026/20261213-s1-c.html | 404 |
+  | https://ryoei.pro/saikyo/2026/20261213-s1-d.html | 404 |
+  | https://ryoei.pro/saikyo/2026/20261212-s1-c.html | 200 |
+  | https://ryoei.pro/saikyo/2026/20261212-s1-d.html | 200 |
+  | https://ryoei.pro/saikyo/2026/20261213.html | 200 |
+  | https://ryoei.pro/saikyo/2026/20261213-s1.html | 200 |
+  | https://ryoei.pro/saikyo/2026/20261213-2.html | 200 |
+  | https://ryoei.pro/saikyo/2026/ | 200 |
+
+- #568 に完了のコメント（issuecomment-7682538824）
+
+### 手順3: 2022年度の ABEMA のリンク（読むだけ）
+
+- 2026-12-14 04:00 JST 起動の run-daily（run 49150374550、success）: ジョブ「saikyo / abema」success（【2】733行〈卓 666・なし 67〉、【3】入力あり）、「saikyo / regenerate / regenerate」success。再生成のコミットは無い（ジョブのログ「変更なし」）。警告の動画URLの行は 2026年度のファイナル7卓だけで、2022年度の4卓の行は消えていた。「動画URLのある卓」639・「司会・実況・解説のある卓」625（前と同じ）
+- 本番に出たのはその前: 週次の運行（run 49144005653、2026-12-14 03:00 JST 起動、success）の全ページの再生成のコミット 55e99a4faf（2026-12-13 18:10 UTC）で、`saikyo/2022/20221210-s1-a`〜`-s1-d` のリンクが替わった。朝の run-daily の再生成は、それと同じ中身だったので「変更なし」
+- 指示文の訂正: 2022年度の4卓に付いていたのは 2026年度の 1st Stage のライブ枠 `slots/ARNd75STMgGpYP`（SNU-07・08 のログ）。指示文の `slots/ARNd8t5mACpDxs` は 2nd Stage・決勝の枠
+- 本番（`?v=snu13b<時刻>`）:
+
+  | ページ | 状態 | ABEMA のリンク |
+  |---|---|---|
+  | https://ryoei.pro/saikyo/2022/20221210-s1-a.html | 200 | `https://abema.tv/video/episode/68-34_s1_p49` |
+  | https://ryoei.pro/saikyo/2022/20221210-s1-b.html | 200 | `…/episode/68-34_s1_p50` |
+  | https://ryoei.pro/saikyo/2022/20221210-s1-c.html | 200 | `…/episode/68-34_s1_p51` |
+  | https://ryoei.pro/saikyo/2022/20221210-s1-d.html | 200 | `…/episode/68-34_s1_p52` |
+  | 2026年度 1st Stage `20261212-s1-a`〜`-s1-d`（4卓） | 200 | ライブ枠 `slots/ARNd75STMgGpYP` |
+  | 2026年度 2nd Stage `20261213-2-s1-a`・`-2-s1-b`（2卓） | 200 | ライブ枠 `slots/ARNd8t5mACpDxs` |
+  | 2026年度 決勝 `20261213-s1` | 200 | ライブ枠 `slots/ARNd8t5mACpDxs` |
+
+- 2022年度の4卓から 2026年度のライブ枠は消え、ABEMA の回（エピソード）のリンクになった。2026年度の7卓にはライブ枠のリンクが残っている
+
+## 報告
+
+- 状態: 完了（期限つきの転送2つを削除して本番で 404 を確かめた。2022年度の ABEMA のリンクの直しは本番に出ていた）
+- ブランチ: work/1214-snu
+- ログ: docs/logs/CHAT-1214-SNU-13.md
+- 比較URL: https://github.com/retroeater/mj/commit/95dba7df0e
+- 確認用URL:
+  - https://ryoei.pro/saikyo/2026/20261212-s1-c.html
+  - https://ryoei.pro/saikyo/2022/20221210-s1-a.html
+- マージ: cloudflare 95dba7df0e（「マージ: 承認済み」。条件3つが通った: 変わったのは `_redirects` の3行・転送の一覧の2行・決定の記録・ログだけ／テストがすべて通った／本番で古い2つが 404、`20261212-s1-c`・`-d` は 200）
+- issue: #568（着手と完了のコメント。open のまま〈常設の棚卸しの issue〉）
+- 判断が必要なこと:
+  - 2026年度のファイナルの7卓の ABEMA のリンクは、まだライブ枠（`slots/…`）のまま。ABEMA の回（エピソード）ができたら【1】への取り込みと【3】のライブ枠の行の削除が要る（毎朝のジョブ abema の新しい回の知らせの対象）
+  - 指示文の訂正: 2022年度に付いていたライブ枠は `ARNd75STMgGpYP`（1st Stage の枠）で、`ARNd8t5mACpDxs` ではない
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b39c96c3）: https://github.com/retroeater/mj-logs/tree/main/guide/b39c96c3
+ガイド文書（この版を写した時点の最新、mj 95dba7df）: https://github.com/retroeater/mj-logs/tree/main/guide/95dba7df
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b39c96c3.md
