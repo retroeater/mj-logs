@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 10:11 JST
+- 書き出した時刻: 2026-12-13 10:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 10:12 | workflow_dispatch | work/1213-lvp | success | #2712（49049800448） | 0分53秒 |
+| 2026-12-13 10:10 | workflow_dispatch | work/1213-lvp | success | #2711（49049654904） | 0分56秒 |
 | 2026-12-13 10:08 | workflow_dispatch | work/1213-srv | success | #2710（49049438246） | 0分59秒 |
 | 2026-12-13 09:58 | workflow_dispatch | work/1213-fcs-csv | success | #2709（49048537596） | 1分11秒 |
 | 2026-12-13 09:57 | workflow_dispatch | work/1213-lvp | success | #2708（49048431528） | 1分00秒 |
-| 2026-12-13 09:56 | workflow_dispatch | work/1213-lvp | success | #2707（49048330039） | 1分02秒 |
-| 2026-12-13 09:53 | workflow_dispatch | work/1213-fcs-csv | success | #2706（49048131523） | 0分52秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 10:13 | check_run | cloudflare | skipped | #3565（49049896479） | 0分01秒 |
+| 2026-12-13 10:11 | check_run | cloudflare | skipped | #3564（49049757452） | 0分10秒 |
+| 2026-12-13 10:11 | check_run | cloudflare | skipped | #3563（49049751045） | 0分01秒 |
+| 2026-12-13 10:10 | check_run | cloudflare | skipped | #3562（49049654119） | 0分01秒 |
 | 2026-12-13 10:03 | check_run | cloudflare | skipped | #3561（49048982212） | 0分01秒 |
-| 2026-12-13 09:58 | check_run | cloudflare | skipped | #3560（49048563649） | 0分01秒 |
-| 2026-12-13 09:58 | check_run | cloudflare | skipped | #3559（49048505809） | 0分01秒 |
-| 2026-12-13 09:57 | check_run | cloudflare | skipped | #3558（49048464237） | 0分10秒 |
-| 2026-12-13 09:56 | check_run | cloudflare | skipped | #3557（49048397079） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -239,17 +239,15 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 10:12 | workflow_dispatch | work/1213-fcs-csv | in_progress | #8（49049835896） |  |
+| 2026-12-13 10:10 | workflow_dispatch | work/1213-fcs-csv | success | #7（49049690904） | 0分49秒 |
 | 2026-12-13 09:58 | workflow_dispatch | work/1213-fcs-csv | failure | #6（49048497985） | 0分22秒 |
 | 2026-12-13 09:53 | workflow_dispatch | work/1213-fcs-csv | failure | #5（49048092396） | 0分21秒 |
 | 2026-12-13 09:46 | workflow_dispatch | work/1213-fcs-csv | failure | #4（49047448933） | 0分22秒 |
-| 2026-12-13 09:43 | workflow_dispatch | work/1213-fcs-csv | failure | #3（49047228960） | 0分22秒 |
-| 2026-12-13 09:42 | workflow_dispatch | work/1213-fcs-csv | failure | #2（49047120061） | 0分29秒 |
 
 - #6 failure: ジョブ「import」 ステップ「取り込む」
 - #5 failure: ジョブ「import」 ステップ「取り込む」
 - #4 failure: ジョブ「import」 ステップ「取り込む」
-- #3 failure: ジョブ「import」 ステップ「取り込む」
-- #2 failure: ジョブ「import」 ステップ「取り込む」
 
 ## mark-issue-events-trial.yml
 
