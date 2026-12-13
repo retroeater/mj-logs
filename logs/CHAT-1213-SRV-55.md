@@ -145,7 +145,30 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
   - 中身が同じ CSS 同士（消す前の min に別々の使わない規則を足した 2 つ）の差し替えでも、通算の表示の推移の面の左右の端（色の差 46 段まで）・ランキングの 1 列（3 段）・saikyo/vs/ の検索欄の縁（3 段）に、同じ場所の違いが出た
   - SRV-52 の形（ページを読み直し、style.min.css を route で前・後に差し替えて A → B → A）で 46 件を撮り直した: 39 件は A と B が同じ。違った 7 件を 3 回ずつ撮り直すと、どの状態も同じ 2 通りの描画が A にも B にも出た。
     B だけに出た描画が 2 件の状態に 1 回ずつあり、そのうち saikyo の選手のページ（dark-390）は 8 回ずつ撮り直して A にも同じ描画が出た（A 8 回中 1、B 8 回中 0）。もう 1 件（light-1280）は 8 回ずつで A・B とも同じ 1 通りだった
-  - 結論: 46 件は描画の揺れで、消した宣言による違いではない。既知のノイズの一覧に無い種類なので、「判断が必要なこと」に書いた
+  - 結論: 46 件は描画の揺れで、消した宣言による違いではない。既知のノイズの一覧に無い種類なので、一覧に足すかの判断を #734 に移した（issuecomment-7676640967）
+
+### マージ
+
+- check-assets（作業ブランチの手動実行、run 49138625326）: success。取り込みの前に origin/cloudflare（e24df93bd8、データの更新のみ。style.css の変更なし）を取り込み、unittest 3281 件 OK（skipped=1）・node --test 174 件 pass・style.min.css が作り直しの出力と一致を確かめた
+- `git push origin work/1213-srv:cloudflare`: e24df93bd8..b6d85423fd（2026-12-14 02:11 JST）
+- 本番の `https://ryoei.pro/style.min.css?<乱数>`（UA に mj-internal）の sha256 の先頭 3baee63b2be1e75c が作業ブランチのものと一致（02:12 JST）
+- issue のコメント: #734（次の回へ回す指摘 issuecomment-7676595795、マージ issuecomment-7676632721、ノイズの扱い issuecomment-7676640967）、#528（issuecomment-7676633152）。どちらも閉じていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-SRV-55.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-srv
+- 確認用URL: プレビューは見ていない（見た目は変わらない変更）。本番の style.min.css が作業ブランチのものと一致することを確かめた（sha256 の先頭 3baee63b2be1e75c）
+- マージ: 済（b6d85423fd。範囲 e24df93bd8..b6d85423fd、2026-12-14 02:11 JST）
+- issue: #734・#528（どちらも閉じていない。#734 に次の回へ回すもの〈2回目のレビューのコメントの要修正2件と提案、表の対象外の効かない宣言・変数・@keyframes、判定の誤りで残した 3746〉と、撮り比べのノイズの扱いを移した。次の回は race/ の土台〈`.mj-race-title` の 3187〜3191 ほか〉）
+- 判断が必要なこと: なし（#734 に移した）
+- 未確認の項目: なし
+- エラー: なし
+
+件数: 表 A（宣言 186 件）は消す 183・残す 3・確かめられない 0。表 B（規則 36 件）は残す 36。SRV-53 の追加分 4 件は残す（カスケードで勝つ）。
+撮り比べ: 型ごとの代表 56 ページ × 10 の条件（明暗 × 4 つの幅、触る端末、動きを減らす）× JS の状態で 2994 状態、並列なし。計算済みスタイルの違い 0 件。画素だけの違い 46 件は、全要素の計算値が同じで、中身が同じ CSS 同士でも出ることと、読み直しの撮り比べで前にも後にも同じ描画が出ることから、描画の揺れと判断した（`## 経過`「撮り比べ」）。
 
 ### 表 A（宣言、186 件＋SRV-53 の追加分 4 件）
 
@@ -388,12 +411,12 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e24df93b）: https://github.com/retroeater/mj-logs/tree/main/guide/e24df93b
+ガイド文書（この版を写した時点の最新、mj b6d85423）: https://github.com/retroeater/mj-logs/tree/main/guide/b6d85423
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e24df93b.md
