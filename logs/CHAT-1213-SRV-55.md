@@ -78,15 +78,269 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - 静的な裏付け: どの状態でも勝たなかった宣言は、勝った側の規則がいつも当たるか（セレクタが同じか、生成のコードから要素の親が決まっているか、@media が対象より広いか、詳細度か順で上か）と、
   対象の宣言の個別の性質の全部を勝った側が書いているかを確かめた
 
+### 結果
+
+- 表 A（186 件）: 消す 183・残す 3・確かめられない 0。SRV-53 の追加分 4 件は残す（カスケードで勝つ。下の「判断が必要なこと」）
+- 表 B（36 件）: 残す 36（どの規則も、当たる状態がある）
+- 解析で一度も当たらなかった表 B の 16 件は、JS がデータの条件で付けるクラスだったので、条件に当たる選手（入替戦に出た選手・期の抜けがある選手・下の段の選手・最上位まで上がった選手）と、
+  リーグの推移の再生を 0.2 秒ごとに見る追加の解析（28 ページ × 11 の条件）で 14 件が当たった。残る 2 件（4772・4776、帯を外した表の入替戦の帯）は、再生ボタンを押した処理の中で
+  表の `.bands` を外してから戻すまでの間だけ当たる。その瞬間の計算値を読んで、帯が入る動きの始まりの位置（translateX(∓102%)）を決めていることを確かめた
+- 消す候補から外したもの:
+  - 3746 `.mj-houou-player-photo` の `background`: 試験は外部の画像（pbs.twimg.com）を止めたので写真がいつも頭の1字の丸（`.is-initial`）になり、勝つ側の 5766 がいつも当たって見えた。写真が読み込めれば効く
+  - 4420 `.mj-houou-lg-svg` の `user-select: none`: Chromium では同じ規則の後ろの `-webkit-user-select` が別名として勝つが、Firefox は標準の名前を読む（指示文の「Chromium 以外だけに効く宣言」）
+- 静的な裏付けで、セレクタが同じ規則のほかに勝つ側があるもの（15 件）は、生成のコード（league.js・saikyo.js・league_race.js・houou_forecast.js・generate_houou_pages.py）で要素の親を確かめた。理由の列に書いた
+- 4273（動きを減らす設定の `.mj-houou-term` の `transition: none`）は、押した間は `:has()` の側の詳細度が上で勝つが、値は後ろの 6012 と同じ `none` なので計算値は変わらない
+- 消したことで、`@keyframes mj-houou-rise`（トップのカードの出る動き）と `@keyframes mj-houou-reveal`（推移の描き出し）をどの規則も使わなくなった。どちらも前から「基本の形」の節の
+  `animation: none` で効いていなかった。今回の表の対象ではないので消さずに残し、コメントに名残と書いた（次の回の候補）
+- コメント: 消した値を語っていた 7 か所を直した（トップのカード・X のアイコン・名前のカード・期の欄・リーグの欄とチップ・得点と順位の間・推移の描き出し）
+
+### 表 A（宣言、186 件＋SRV-53 の追加分 4 件）
+
+行番号は着手時（ffcf299bd1）の style.css。勝つ側の行番号も同じ。
+
+| 行 | セレクタ | 宣言 | 結果 | 理由 |
+|---|---|---|---|---|
+| 3505 | `:is(.mj-houou, .mj-houou-race) .mj-race-seg button` | `min-height: var(--mj-race-ctl)` | 消す | どの状態でも負ける。勝つ側 6770（.mj-race-seg は .mj-houou-race の中だけに作られる（league_race.js・houou_forecast.js）） |
+| 3525 | `.mj-houou-menu` | `display: grid` | 消す | どの状態でも負ける。勝つ側 5782（同じセレクタで後ろ） |
+| 3527 | `.mj-houou-menu` | `margin-top: 8px` | 消す | どの状態でも負ける。勝つ側 5782（同じセレクタで後ろ） |
+| 3533 | `.mj-houou .mj-houou-card` | `gap: 14px` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3534 | `.mj-houou .mj-houou-card` | `padding: 14px 16px` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3535 | `.mj-houou .mj-houou-card` | `border: 1px solid rgba(33, 37, 41, 0.12)` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3536 | `.mj-houou .mj-houou-card` | `border-radius: 16px` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3537 | `.mj-houou .mj-houou-card` | `background: #ffffff` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3538 | `.mj-houou .mj-houou-card` | `color: var(--mj-race-ink)` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3540 | `.mj-houou .mj-houou-card` | `box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px rgba(15, 23, 42, 0.10)` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3541 | `.mj-houou .mj-houou-card` | `transition: transform 0.12s, box-shadow 0.12s` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3542 | `.mj-houou .mj-houou-card` | `animation: mj-houou-rise 0.45s ease-out backwards` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3557 | `.mj-houou .mj-houou-card:hover` | `background: #f4f9fd` | 消す | どの状態でも負ける。勝つ側 5807（同じセレクタで後ろ） |
+| 3558 | `.mj-houou .mj-houou-card:hover` | `color: var(--mj-race-ink)` | 消す | どの状態でも負ける。勝つ側 5807（同じセレクタで後ろ） |
+| 3562 | `.mj-houou .mj-houou-card:active` | `transform: scale(0.98)` | 消す | どの状態でも負ける。勝つ側 5812（同じセレクタで後ろ） |
+| 3563 | `.mj-houou .mj-houou-card:active` | `box-shadow: 0 1px 2px rgba(15, 23, 42, 0.10)` | 消す | どの状態でも負ける。勝つ側 5812（同じセレクタで後ろ） |
+| 3568 | `.mj-houou-card-body` | `gap: 2px` | 消す | どの状態でも負ける。勝つ側 5818（同じセレクタで後ろ） |
+| 3572 | `.mj-houou-card-title` | `font-size: var(--mj-race-m)` | 消す | どの状態でも負ける。勝つ側 5824（同じセレクタで後ろ） |
+| 3573 | `.mj-houou-card-title` | `font-weight: 700` | 消す | どの状態でも負ける。勝つ側 5824（同じセレクタで後ろ） |
+| 3577 | `.mj-houou-card-text` | `color: var(--mj-race-muted)` | 消す | どの状態でも負ける。勝つ側 5829（同じセレクタで後ろ） |
+| 3578 | `.mj-houou-card-text` | `font-size: var(--mj-race-s)` | 消す | どの状態でも負ける。勝つ側 5829（同じセレクタで後ろ） |
+| 3583 | `.mj-houou .mj-houou-card` @media (prefers-reduced-motion: reduce) | `animation: none` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3584 | `.mj-houou .mj-houou-card` @media (prefers-reduced-motion: reduce) | `transition: none` | 消す | どの状態でも負ける。勝つ側 5790（同じセレクタで後ろ） |
+| 3636 | `.mj-houou-suggest` | `margin: 4px 0 0` | 消す | どの状態でも負ける。勝つ側 5869（同じセレクタで後ろ） |
+| 3637 | `.mj-houou-suggest` | `padding: 4px 0` | 消す | どの状態でも負ける。勝つ側 5869（同じセレクタで後ろ） |
+| 3638 | `.mj-houou-suggest` | `border: 1px solid var(--mj-race-line)` | 消す | どの状態でも負ける。勝つ側 5869（同じセレクタで後ろ） |
+| 3639 | `.mj-houou-suggest` | `border-radius: 8px` | 消す | どの状態でも負ける。勝つ側 5869（同じセレクタで後ろ） |
+| 3640 | `.mj-houou-suggest` | `background: var(--mj-race-panel)` | 消す | どの状態でも負ける。勝つ側 5869（同じセレクタで後ろ） |
+| 3642 | `.mj-houou-suggest` | `box-shadow: 0 4px 12px rgba(14, 17, 22, 0.08)` | 消す | どの状態でも負ける。勝つ側 5869（同じセレクタで後ろ） |
+| 3647 | `.mj-houou-suggest-item` | `align-items: baseline` | 消す | どの状態でも負ける。勝つ側 5879（同じセレクタで後ろ） |
+| 3651 | `.mj-houou-suggest-item` | `padding: 10px 12px` | 消す | どの状態でも負ける。勝つ側 5879（同じセレクタで後ろ） |
+| 3657 | `.mj-houou-suggest-item:hover, .mj-houou-suggest-item[aria-selected="true"]` | `background: #d6e9f8` | 消す | どの状態でも負ける。勝つ側 5890（同じセレクタで後ろ） |
+| 3661 | `.mj-houou-suggest-name` | `font-size: var(--mj-race-m)` | 消す | どの状態でも負ける。勝つ側 5900（同じセレクタで後ろ） |
+| 3693 | `.mj-houou-suggest-photo` | `background: var(--mj-race-soft)` | 消す | どの状態でも負ける。勝つ側 5904（同じセレクタで後ろ） |
+| 3704 | `.mj-houou-avatar` | `width: 28px` | 消す | どの状態でも負ける。勝つ側 6537, 6859（アイコンはランキングの表（.mj-houou-rank）と最強戦の対戦成績の行（.is-saikyo .mj-houou-div-row）だけに出る） |
+| 3705 | `.mj-houou-avatar` | `height: 28px` | 消す | どの状態でも負ける。勝つ側 6537, 6859（同上） |
+| 3708 | `.mj-houou-avatar` | `background: var(--mj-race-soft)` | 消す | どの状態でも負ける。勝つ側 6533（同じセレクタで後ろ） |
+| 3717 | `.mj-houou-player` | `display: grid` | 消す | どの状態でも負ける。勝つ側 5923（同じセレクタで後ろ） |
+| 3718 | `.mj-houou-player` | `justify-items: center` | 消す | どの状態でも負ける。勝つ側 5923（同じセレクタで後ろ） |
+| 3719 | `.mj-houou-player` | `gap: 8px` | 消す | どの状態でも負ける。勝つ側 5923（同じセレクタで後ろ） |
+| 3720 | `.mj-houou-player` | `margin-bottom: 10px` | 消す | どの状態でも負ける。勝つ側 5923（同じセレクタで後ろ） |
+| 3721 | `.mj-houou-player` | `padding: 18px 12px 16px` | 消す | どの状態でも負ける。勝つ側 5923（同じセレクタで後ろ） |
+| 3722 | `.mj-houou-player` | `border: 1px solid var(--mj-houou-border)` | 消す | どの状態でも負ける。勝つ側 5923（同じセレクタで後ろ） |
+| 3726 | `.mj-houou-player` | `text-align: center` | 消す | どの状態でも負ける。勝つ側 5923（同じセレクタで後ろ） |
+| 3741 | `.mj-houou-player-photo` | `width: clamp(72px, 22vw, 88px)` | 消す | どの状態でも負ける。勝つ側 5934（同じセレクタで後ろ） |
+| 3742 | `.mj-houou-player-photo` | `height: clamp(72px, 22vw, 88px)` | 消す | どの状態でも負ける。勝つ側 5934（同じセレクタで後ろ） |
+| 3743 | `.mj-houou-player-photo` | `border: 3px solid #ffffff` | 消す | どの状態でも負ける。勝つ側 5934（同じセレクタで後ろ） |
+| 3746 | `.mj-houou-player-photo` | `background: var(--mj-race-soft)` | 残す | 写真が読み込めたとき（.is-initial が付かない。試験は外部の画像を止めたので現れず、勝つ側の 5766 は .is-initial のときだけ） |
+| 3747 | `.mj-houou-player-photo` | `box-shadow: 0 2px 8px rgba(15, 23, 42, 0.2)` | 消す | どの状態でも負ける。勝つ側 5934（同じセレクタで後ろ） |
+| 3752 | `.mj-houou-name` | `font-size: clamp(1.5rem, 8vw, var(--mj-houou-l))` | 消す | どの状態でも負ける。勝つ側 5946（同じセレクタで後ろ） |
+| 3753 | `.mj-houou-name` | `font-weight: 800` | 消す | どの状態でも負ける。勝つ側 5946（同じセレクタで後ろ） |
+| 3754 | `.mj-houou-name` | `letter-spacing: 0.04em` | 消す | どの状態でも負ける。勝つ側 5946（同じセレクタで後ろ） |
+| 3765 | `.mj-houou-name-chip` | `font-size: 0.8125rem` | 消す | どの状態でも負ける。勝つ側 6114（同じセレクタで後ろ） |
+| 3767 | `.mj-houou-name-chip` | `vertical-align: 0.35em` | 消す | どの状態でも負ける。勝つ側 5952（同じセレクタで後ろ） |
+| 3775 | `.mj-houou-section-bar` | `margin: 0 0 8px` | 消す | どの状態でも負ける。勝つ側 5957（同じセレクタで後ろ） |
+| 3780 | `.mj-houou-section-bar.is-tabs .mj-houou-seg` | `display: flex` | 消す | どの状態でも負ける。勝つ側 5961（同じセレクタで後ろ） |
+| 3781 | `.mj-houou-section-bar.is-tabs .mj-houou-seg` | `flex: 1 1 auto` | 消す | どの状態でも負ける。勝つ側 5972（同じセレクタで後ろ） |
+| 3786 | `.mj-houou-section-bar.is-tabs .mj-houou-seg-btn` | `min-width: 0` | 消す | どの状態でも負ける。勝つ側 5992（同じセレクタで後ろ） |
+| 3790 | `.mj-houou-seg` | `display: inline-flex` | 消す | どの状態でも負ける。勝つ側 5961（同じセレクタで後ろ） |
+| 3791 | `.mj-houou-seg` | `padding: 3px` | 消す | どの状態でも負ける。勝つ側 5961（同じセレクタで後ろ） |
+| 3792 | `.mj-houou-seg` | `border-radius: 999px` | 消す | どの状態でも負ける。勝つ側 5961（同じセレクタで後ろ） |
+| 3793 | `.mj-houou-seg` | `background: rgba(33, 37, 41, 0.08)` | 消す | どの状態でも負ける。勝つ側 5961（同じセレクタで後ろ） |
+| 3797 | `.mj-houou-seg-btn` | `min-width: 56px` | 消す | どの状態でも負ける。勝つ側 5992（.mj-houou-seg-btn はいつも .mj-houou-section-bar.is-tabs の中（league.js・saikyo.js）） |
+| 3798 | `.mj-houou-seg-btn` | `min-height: 2.25rem` | 消す | どの状態でも負ける。勝つ側 5976（同じセレクタで後ろ） |
+| 3799 | `.mj-houou-seg-btn` | `padding: 0 14px` | 消す | どの状態でも負ける。勝つ側 5992（同上） |
+| 3801 | `.mj-houou-seg-btn` | `border-radius: 999px` | 消す | どの状態でも負ける。勝つ側 5976（同じセレクタで後ろ） |
+| 3803 | `.mj-houou-seg-btn` | `color: var(--mj-houou-label)` | 消す | どの状態でも負ける。勝つ側 5976（同じセレクタで後ろ） |
+| 3804 | `.mj-houou-seg-btn` | `font-weight: 700` | 消す | どの状態でも負ける。勝つ側 5976（同じセレクタで後ろ） |
+| 3808 | `.mj-houou-seg-btn[aria-pressed="true"]` | `background: #ffffff` | 消す | どの状態でも負ける。勝つ側 5997（.mj-houou-seg-btn はいつも .mj-houou-seg の中） |
+| 3809 | `.mj-houou-seg-btn[aria-pressed="true"]` | `color: var(--mj-houou-text)` | 消す | どの状態でも負ける。勝つ側 5997（同上） |
+| 3810 | `.mj-houou-seg-btn[aria-pressed="true"]` | `box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18)` | 消す | どの状態でも負ける。勝つ側 5997（同上） |
+| 3816 | `.mj-houou-terms` | `gap: 10px` | 消す | どの状態でも負ける。勝つ側 6005（同じセレクタで後ろ） |
+| 3823 | `.mj-houou-term` | `border: 1px solid var(--mj-houou-border)` | 消す | どの状態でも負ける。勝つ側 6012（同じセレクタで後ろ） |
+| 3824 | `.mj-houou-term` | `border-radius: var(--mj-houou-radius)` | 消す | どの状態でも負ける。勝つ側 6012（同じセレクタで後ろ） |
+| 3826 | `.mj-houou-term` | `box-shadow: var(--mj-houou-shadow)` | 消す | どの状態でも負ける。勝つ側 6012（同じセレクタで後ろ） |
+| 3828 | `.mj-houou-term` | `transition: transform 0.12s ease, box-shadow 0.12s ease` | 消す | どの状態でも負ける。勝つ側 6012（同じセレクタで後ろ） |
+| 3832 | `.mj-houou-term:has(.mj-houou-term-hit:active)` | `transform: scale(0.98)` | 消す | どの状態でも負ける。勝つ側 6023（同じセレクタで後ろ） |
+| 3833 | `.mj-houou-term:has(.mj-houou-term-hit:active)` | `box-shadow: var(--mj-houou-shadow-pressed)` | 消す | どの状態でも負ける。勝つ側 6023（同じセレクタで後ろ） |
+| 3837 | `.mj-houou-term.is-open` | `border-color: var(--mj-houou-text)` | 消す | どの状態でも負ける。勝つ側 6029（同じセレクタで後ろ） |
+| 3853 | `.mj-houou-term-hit:hover` | `background: rgba(214, 233, 248, 0.6)` | 消す | どの状態でも負ける。勝つ側 6033（同じセレクタで後ろ） |
+| 3857 | `.mj-houou-term-hit:focus-visible` | `outline: 2px solid var(--mj-houou-text)` | 消す | どの状態でも負ける。勝つ側 5724（.mj-houou-term-hit は .mj-houou の中の a か button（league.js）） |
+| 3858 | `.mj-houou-term-hit:focus-visible` | `outline-offset: -3px` | 消す | どの状態でも負ける。勝つ側 5724（同上） |
+| 3859 | `.mj-houou-term-hit:focus-visible` | `border-radius: var(--mj-houou-radius)` | 消す | どの状態でも負ける。勝つ側 6037（同じセレクタで後ろ） |
+| 3868 | `.mj-houou-term-bar` | `min-height: 3.75rem` | 消す | どの状態でも負ける。勝つ側 6042（同じセレクタで後ろ） |
+| 3877 | `.mj-houou-term-name` | `display: inline-flex` | 消す | どの状態でも負ける。勝つ側 6062（同じセレクタで後ろ） |
+| 3882 | `.mj-houou-term-name` | `font-size: 1.125rem` | 消す | どの状態でも負ける。勝つ側 6094（同じセレクタで後ろ） |
+| 3883 | `.mj-houou-term-name` | `font-weight: 800` | 消す | どの状態でも負ける。勝つ側 6094（同じセレクタで後ろ） |
+| 3889 | `.mj-houou-term-ki` | `min-width: calc(2ch + 3em)` | 消す | どの状態でも負ける。勝つ側 6068（同じセレクタで後ろ） |
+| 3897 | `.mj-houou-term-league` | `font-size: 0.8125rem` | 消す | どの状態でも負ける。勝つ側 6114（同じセレクタで後ろ） |
+| 3898 | `.mj-houou-term-league` | `text-align: center` | 消す | どの状態でも負ける。勝つ側 6114（同じセレクタで後ろ） |
+| 3905 | `.mj-houou-lgchip` | `border-radius: 4px` | 消す | どの状態でも負ける。勝つ側 6109（同じセレクタで後ろ） |
+| 3934 | `.mj-houou-term-toggle` | `margin-left: auto` | 消す | どの状態でも負ける。勝つ側 6083（同じセレクタで後ろ） |
+| 3935 | `.mj-houou-term-toggle` | `padding-left: 2px` | 消す | どの状態でも負ける。勝つ側 6083（同じセレクタで後ろ） |
+| 3936 | `.mj-houou-term-toggle` | `color: var(--mj-houou-label)` | 消す | どの状態でも負ける。勝つ側 6105（同じセレクタで後ろ） |
+| 3940 | `.mj-houou-term-chev` | `transition: transform 0.15s ease` | 消す | どの状態でも負ける。勝つ側 6101（同じセレクタで後ろ） |
+| 3961 | `.mj-houou-term-left, .mj-houou-term-after` | `display: flex` | 消す | どの状態でも負ける。勝つ側 6062（同じセレクタで後ろ） |
+| 3970 | `.mj-houou-term-right.is-empty :is(.mj-houou-rk, .mj-houou-term-chip)` | `display: none` | 消す | どの状態でも負ける。勝つ側 6089（同じセレクタで後ろ） |
+| 3980 | `.mj-houou-term-after .mj-houou-rk` | `margin-left: calc(0.45rem - 2px)` | 消す | どの状態でも負ける。勝つ側 6078（同じセレクタで後ろ） |
+| 3984 | `.mj-houou-term-after .mj-houou-term-chip` | `margin-left: 1rem` | 消す | どの状態でも負ける。勝つ側 6078（同じセレクタで後ろ） |
+| 3988 | `.mj-houou-term-total` | `width: 4.4em` | 消す | どの状態でも負ける。勝つ側 6074（同じセレクタで後ろ） |
+| 3989 | `.mj-houou-term-total` | `font-size: 1.125rem` | 消す | どの状態でも負ける。勝つ側 6094（同じセレクタで後ろ） |
+| 3990 | `.mj-houou-term-total` | `font-weight: 800` | 消す | どの状態でも負ける。勝つ側 6094（同じセレクタで後ろ） |
+| 3997 | `.mj-houou-term-chip` | `font-size: 0.8125rem` | 消す | どの状態でも負ける。勝つ側 6130（同じセレクタで後ろ） |
+| 4011 | `.mj-houou-rk` | `font-size: 1.0625rem` | 消す | どの状態でも負ける。勝つ側 6094（同じセレクタで後ろ） |
+| 4012 | `.mj-houou-rk` | `font-weight: 800` | 消す | どの状態でも負ける。勝つ側 6094（同じセレクタで後ろ） |
+| 4022 | `.mj-houou-chip` | `font-size: 0.8125rem` | 消す | どの状態でも負ける。勝つ側 6130（同じセレクタで後ろ） |
+| 4028 | `.mj-houou-chip.is-up` | `background: #c2410c` | 消す | どの状態でも負ける。勝つ側 6135（同じセレクタで後ろ） |
+| 4033 | `.mj-houou-chip.is-down` | `background: #1c6fc4` | 消す | どの状態でも負ける。勝つ側 6139（同じセレクタで後ろ） |
+| 4038 | `.mj-houou-chip.is-stay` | `background: #e9ecef` | 消す | どの状態でも負ける。勝つ側 6143（同じセレクタで後ろ） |
+| 4039 | `.mj-houou-chip.is-stay` | `color: #212529` | 消す | どの状態でも負ける。勝つ側 6143（同じセレクタで後ろ） |
+| 4045 | `.mj-houou-chip.is-final` | `color: #212529` | 消す | どの状態でも負ける。勝つ側 6159（同じセレクタで後ろ） |
+| 4103 | `.mj-houou-round-value` | `font-size: 1.125rem` | 消す | どの状態でも負ける。勝つ側 6124（同じセレクタで後ろ） |
+| 4104 | `.mj-houou-round-value` | `font-weight: 700` | 消す | どの状態でも負ける。勝つ側 6124（同じセレクタで後ろ） |
+| 4110 | `.mj-houou-chart` | `padding: 10px 8px 6px` | 消す | どの状態でも負ける。勝つ側 6174（.mj-houou-chart はいつも .mj-houou-trend と一緒に付く（league.js）） |
+| 4111 | `.mj-houou-chart` | `border: 1px solid var(--mj-houou-border)` | 消す | どの状態でも負ける。勝つ側 6164（同じセレクタで後ろ） |
+| 4112 | `.mj-houou-chart` | `border-radius: var(--mj-houou-radius)` | 消す | どの状態でも負ける。勝つ側 6164（同じセレクタで後ろ） |
+| 4113 | `.mj-houou-chart` | `background: var(--mj-houou-card-bg)` | 消す | どの状態でも負ける。勝つ側 6164（同じセレクタで後ろ） |
+| 4114 | `.mj-houou-chart` | `box-shadow: var(--mj-houou-shadow)` | 消す | どの状態でも負ける。勝つ側 6164（同じセレクタで後ろ） |
+| 4133 | `.mj-houou-candles .mj-houou-tick` | `font-size: 11px` | 消す | どの状態でも負ける。勝つ側 6212（同じセレクタで後ろ） |
+| 4147 | `.mj-houou-trend-plot` | `animation: mj-houou-reveal 0.8s ease-out` | 消す | どの状態でも負ける。勝つ側 6182（同じセレクタで後ろ） |
+| 4162 | `.mj-houou-trend-line` | `stroke: #212529` | 消す | どの状態でも負ける。勝つ側 6186（同じセレクタで後ろ） |
+| 4169 | `.mj-houou-trend-dot` | `fill: #212529` | 消す | どの状態でも負ける。勝つ側 6190（同じセレクタで後ろ） |
+| 4170 | `.mj-houou-trend-dot` | `stroke: #ffffff` | 消す | どの状態でも負ける。勝つ側 6190（同じセレクタで後ろ） |
+| 4195 | `.mj-houou-trend-label` | `fill: #212529` | 消す | どの状態でも負ける。勝つ側 6195（同じセレクタで後ろ） |
+| 4199 | `.mj-houou-trend-label` | `stroke: #ffffff` | 消す | どの状態でも負ける。勝つ側 6195（同じセレクタで後ろ） |
+| 4217 | `.mj-houou-trend-label.is-best` | `fill: #9a3412` | 消す | どの状態でも負ける。勝つ側 6200（同じセレクタで後ろ） |
+| 4221 | `.mj-houou-trend-label.is-worst` | `fill: #1d4ed8` | 消す | どの状態でも負ける。勝つ側 6204（同じセレクタで後ろ） |
+| 4225 | `.mj-houou-trend-guide` | `stroke: rgba(33, 37, 41, 0.45)` | 消す | どの状態でも負ける。勝つ側 6208（同じセレクタで後ろ） |
+| 4231 | `.mj-houou-trend-tip` | `position: absolute` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4233 | `.mj-houou-trend-tip` | `display: grid` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4234 | `.mj-houou-trend-tip` | `gap: 2px` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4235 | `.mj-houou-trend-tip` | `padding: 6px 12px` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4236 | `.mj-houou-trend-tip` | `line-height: 1.3` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4237 | `.mj-houou-trend-tip` | `border-radius: 10px` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4238 | `.mj-houou-trend-tip` | `background: #212529` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4239 | `.mj-houou-trend-tip` | `color: #ffffff` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4240 | `.mj-houou-trend-tip` | `font-size: var(--mj-race-s)` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4241 | `.mj-houou-trend-tip` | `font-weight: 700` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4242 | `.mj-houou-trend-tip` | `white-space: nowrap` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4265 | `.mj-houou-trend-plot` @media (prefers-reduced-motion: reduce) | `animation: none` | 消す | どの状態でも負ける。勝つ側 6182（同じセレクタで後ろ） |
+| 4273 | `.mj-houou-term, .mj-houou-term:has(.mj-houou-term-hit:active)` @media (prefers-reduced-motion: reduce) | `transition: none` | 消す | どの状態でも負ける。勝つ側 6012（押した間は :has() の側の詳細度が上で勝つが、値は 6012 と同じ none（計算値は変わらない）） |
+| 4286 | `.mj-houou-chiplink` | `border: 1px solid var(--mj-race-line)` | 消す | どの状態でも負ける。勝つ側 6298（同じセレクタで後ろ） |
+| 4287 | `.mj-houou-chiplink` | `background: var(--mj-race-panel)` | 消す | どの状態でも負ける。勝つ側 6298（同じセレクタで後ろ） |
+| 4288 | `.mj-houou-chiplink` | `color: var(--mj-race-ink)` | 消す | どの状態でも負ける。勝つ側 6298（同じセレクタで後ろ） |
+| 4289 | `.mj-houou-chiplink` | `font-weight: 700` | 消す | どの状態でも負ける。勝つ側 6298（同じセレクタで後ろ） |
+| 4294 | `.mj-houou-chiplink:hover` | `background: #d6e9f8` | 消す | どの状態でも負ける。勝つ側 6311（同じセレクタで後ろ） |
+| 4295 | `.mj-houou-chiplink:hover` | `color: var(--mj-race-ink)` | 消す | どの状態でも負ける。勝つ側 6311（同じセレクタで後ろ） |
+| 4299 | `.mj-houou-chiplink[aria-current="page"]` | `border-color: var(--mj-race-ink)` | 消す | どの状態でも負ける。勝つ側 6316（同じセレクタで後ろ） |
+| 4300 | `.mj-houou-chiplink[aria-current="page"]` | `background: var(--mj-race-ink)` | 消す | どの状態でも負ける。勝つ側 6316（同じセレクタで後ろ） |
+| 4301 | `.mj-houou-chiplink[aria-current="page"]` | `color: var(--mj-race-bg)` | 消す | どの状態でも負ける。勝つ側 6316（同じセレクタで後ろ） |
+| 4345 | `.mj-houou-rank-name` | `color: var(--mj-race-ink)` | 消す | どの状態でも負ける。勝つ側 6522（同じセレクタで後ろ） |
+| 4402 | `.mj-houou-lg-card` | `margin-top: 10px` | 消す | どの状態でも負ける。勝つ側 4640（.mj-houou-lg-card はリーグのタブ（.mj-houou-lg-tab）の中だけに作られる（league.js）） |
+| 4404 | `.mj-houou-lg-card` | `border-radius: 16px` | 消す | どの状態でも負ける。勝つ側 6164（同じセレクタで後ろ） |
+| 4405 | `.mj-houou-lg-card` | `background: var(--lg-bg)` | 消す | どの状態でも負ける。勝つ側 6164（同じセレクタで後ろ） |
+| 4407 | `.mj-houou-lg-card` | `box-shadow: 0 6px 20px rgba(15, 23, 42, 0.18)` | 消す | どの状態でも負ける。勝つ側 6164（同じセレクタで後ろ） |
+| 4420 | `.mj-houou-lg-svg` | `user-select: none` | 残す | Chromium 以外（Firefox は標準の名前 user-select を読む。Chromium では別名の -webkit-user-select が同じ規則の後ろで勝つ） |
+| 4494 | `.mj-houou-lg-label` | `fill: var(--lg-text)` | 消す | どの状態でも負ける。勝つ側 6262（同じセレクタで後ろ） |
+| 4495 | `.mj-houou-lg-label` | `font-size: 10px` | 消す | どの状態でも負ける。勝つ側 6262（同じセレクタで後ろ） |
+| 4520 | `.mj-houou-lg-gap-casing` | `stroke: #ffffff` | 消す | どの状態でも負ける。勝つ側 6252（同じセレクタで後ろ） |
+| 4544 | `.mj-houou-lg-casing` | `stroke: #ffffff` | 消す | どの状態でも負ける。勝つ側 6252（同じセレクタで後ろ） |
+| 4584 | `.mj-houou-lg-dot` | `fill: var(--lg-text)` | 消す | どの状態でも負ける。勝つ側 6257（同じセレクタで後ろ） |
+| 4585 | `.mj-houou-lg-dot` | `stroke: var(--lg-bg)` | 消す | どの状態でも負ける。勝つ側 6257（同じセレクタで後ろ） |
+| 4590 | `.mj-houou-lg-tip` | `position: absolute` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4592 | `.mj-houou-lg-tip` | `display: grid` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4593 | `.mj-houou-lg-tip` | `gap: 2px` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4594 | `.mj-houou-lg-tip` | `max-width: 260px` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4595 | `.mj-houou-lg-tip` | `padding: 6px 10px` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4596 | `.mj-houou-lg-tip` | `border-radius: 10px` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4597 | `.mj-houou-lg-tip` | `background: #ffffff` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4598 | `.mj-houou-lg-tip` | `color: #111827` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4599 | `.mj-houou-lg-tip` | `font-size: 0.8125rem` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4600 | `.mj-houou-lg-tip` | `font-weight: 700` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4601 | `.mj-houou-lg-tip` | `box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3)` | 消す | どの状態でも負ける。勝つ側 6218（同じセレクタで後ろ） |
+| 4622 | `.mj-houou-lg-replay` | `background: var(--lg-text)` | 消す | どの状態でも負ける。勝つ側 6268（同じセレクタで後ろ） |
+| 4623 | `.mj-houou-lg-replay` | `color: var(--lg-bg)` | 消す | どの状態でも負ける。勝つ側 3172（再生のボタンは選手のページ（.mj-race の入れ物）の中だけ） |
+| 4627 | `.mj-houou-lg-replay:active` | `transform: scale(0.92)` | 消す | どの状態でも負ける。勝つ側 6273（同じセレクタで後ろ） |
+| 4631 | `.mj-houou-lg-replay[hidden]` | `display: none` | 消す | どの状態でも負ける。勝つ側 379（[hidden] の規則が !important） |
+| 4635 | `.mj-houou-lg-replay svg` | `width: 26px` | 消す | どの状態でも負ける。勝つ側 6277（同じセレクタで後ろ） |
+| 4636 | `.mj-houou-lg-replay svg` | `height: 26px` | 消す | どの状態でも負ける。勝つ側 6277（同じセレクタで後ろ） |
+| 4648 | `.mj-houou-suggest-item.is-recent` | `padding-right: 0` | 残す | 効く状態: light-520 ouka/players/ search-recent |
+| 4658 | `.mj-houou-recent-badge` | `flex: 0 0 auto` | 消す | どの状態でも負ける。勝つ側 5916（同じセレクタで後ろ） |
+| 4660 | `.mj-houou-recent-badge` | `font-size: 0.6875rem` | 消す | どの状態でも負ける。勝つ側 5916（同じセレクタで後ろ） |
+| 4661 | `.mj-houou-recent-badge` | `font-weight: 700` | 消す | どの状態でも負ける。勝つ側 5916（同じセレクタで後ろ） |
+| 4722 | `.mj-houou-race .mj-race-chip` | `font-size: 0.6875rem` | 消す | どの状態でも負ける。勝つ側 6817（同じセレクタで後ろ） |
+| 4746 | `.mj-houou-race .mj-race-seg button:not(:disabled):not([aria-pressed="true"]):hover` @media (hover: hover) | `background: rgba(14, 17, 22, 0.08)` | 消す | どの状態でも負ける。勝つ側 6845（同じセレクタで後ろ） |
+| 4747 | `.mj-houou-race .mj-race-seg button:not(:disabled):not([aria-pressed="true"]):hover` @media (hover: hover) | `color: var(--mj-race-ink)` | 消す | どの状態でも負ける。勝つ側 6845（同じセレクタで後ろ） |
+| 4330 | `.mj-houou-rank td.mj-houou-rank-player` | `height: auto` | 残す | SRV-53 の追加分。カスケードでは勝つ（light-520 ouka/ranking/total-per-term/ の読み込み直後から）。見た目には効かない見込みだが、消すと計算済みスタイルが変わり撮り比べの止まる条件に当たるため残した（判断が必要なこと） |
+| 4331 | `.mj-houou-rank td.mj-houou-rank-player` | `min-height: var(--mj-race-row)` | 残す | SRV-53 の追加分。カスケードでは勝つ（light-520 ouka/ranking/total-per-term/ の読み込み直後から）。見た目には効かない見込みだが、消すと計算済みスタイルが変わり撮り比べの止まる条件に当たるため残した（判断が必要なこと） |
+| 4339 | `.mj-houou-rank-player` | `align-items: center` | 残す | SRV-53 の追加分。カスケードでは勝つ（light-520 ouka/ranking/total-per-term/ の読み込み直後から）。見た目には効かない見込みだが、消すと計算済みスタイルが変わり撮り比べの止まる条件に当たるため残した（判断が必要なこと） |
+| 4340 | `.mj-houou-rank-player` | `gap: 6px` | 残す | SRV-53 の追加分。カスケードでは勝つ（light-520 ouka/ranking/total-per-term/ の読み込み直後から）。見た目には効かない見込みだが、消すと計算済みスタイルが変わり撮り比べの止まる条件に当たるため残した（判断が必要なこと） |
+
+### 表 B（規則、36 件）
+
+| 行 | セレクタ | 宣言 | 結果 | 理由 |
+|---|---|---|---|---|
+| 3675 | `.mj-houou-suggest-empty` | （規則） | 残す | 当たる状態: light-520 ouka/players/ search-empty |
+| 4048 | `.mj-houou-chip.is-playoff, .mj-houou-chip.is-other` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手> load-early（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4055 | `.mj-houou-chip.is-mark` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手> load-early（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4063 | `.mj-houou-term-chip.has-mark` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手> load-early（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4070 | `.mj-houou-term-chip .mj-houou-chip.is-mark` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手> load-early（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4183 | `.mj-houou-trend-dot.is-pass` | （規則） | 残す | 当たる状態: dark-390 jwrc/players/ search-picked |
+| 4247 | `.mj-houou-trend-tip-line` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=total hover-0-0.15 |
+| 4253 | `.mj-houou-trend-tip .mj-houou-chip` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=total hover-0-0.15 |
+| 4258 | `.mj-houou-trend-tip .mj-houou-chip.is-mark` | （規則） | 残す | 当たる状態: dark-520 houou/players/?name=<選手>&view=total hover-0-0.15（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4452 | `.mj-houou-lg-peak.ink0` | （規則） | 残す | 当たる状態: dark-520 ouka/players/?name=<選手>&view=league dense-1200（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4453 | `.mj-houou-lg-peak.ink1` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-2150 |
+| 4454 | `.mj-houou-lg-peak.ink2` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-2150 |
+| 4455 | `.mj-houou-lg-peak.ink3` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-2150 |
+| 4456 | `.mj-houou-lg-peak.ink4` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-2150 |
+| 4457 | `.mj-houou-lg-peak.ink5` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-2150 |
+| 4458 | `.mj-houou-lg-peak.ink6` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-2150 |
+| 4459 | `.mj-houou-lg-peak.ink7` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-2150 |
+| 4460 | `.mj-houou-lg-peak.ink8` | （規則） | 残す | 当たる状態: dark-520 houou/players/?name=<選手>&view=league dense-1000（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4461 | `.mj-houou-lg-peak.ink9` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手>&view=league dense-1000（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4462 | `.mj-houou-lg-peak.ink10` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手>&view=league dense-1000（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4463 | `.mj-houou-lg-peak.ink11` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手>&view=league dense-1000（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4464 | `.mj-houou-lg-peak.ink12` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手>&view=league dense-1000（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4465 | `.mj-houou-lg-peak.ink13` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手>&view=league dense-1000（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4499 | `.mj-houou-lg-peak` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-2150 |
+| 4503 | `.mj-houou-lg-tick` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league replay-650 |
+| 4530 | `.mj-houou-lg-crown` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手>&view=league dense-800（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4537 | `.mj-houou-lg-face.is-absent` | （規則） | 残す | 当たる状態: light-390 houou/players/?name=<選手>&view=league dense-2200（追加の解析: 条件に当たる選手・再生を 0.2 秒ごと） |
+| 4606 | `.mj-houou-lg-tipline` | （規則） | 残す | 当たる状態: dark-390 houou/players/?name=<選手>&view=league hover-0-0.15 |
+| 4651 | `.mj-houou-recent-clock` | （規則） | 残す | 当たる状態: light-520 ouka/players/ search-recent |
+| 4664 | `.mj-houou-recent-remove` | （規則） | 残す | 当たる状態: light-520 ouka/players/ search-recent |
+| 4762 | `.mj-houou-race .mj-race-band.play-up` | （規則） | 残す | 当たる状態: light-390 ouka/race/ pressed-0 |
+| 4772 | `.mj-houou-race .mj-race-table:not(.bands) .mj-race-band.play-up` | （規則） | 残す | 効く状態: 再生ボタンを押した瞬間（reset() で表の .bands を外した直後、同じ処理の中で帯を戻すまで）。帯が横から入る動きの始まりの位置。ouka/race/ の第12期 B（play-up）・第20期 A（play-down）で、その瞬間の計算値が translateX(∓102%) であることを確かめた |
+| 4776 | `.mj-houou-race .mj-race-table:not(.bands) .mj-race-band.play-down` | （規則） | 残す | 効く状態: 再生ボタンを押した瞬間（reset() で表の .bands を外した直後、同じ処理の中で帯を戻すまで）。帯が横から入る動きの始まりの位置。ouka/race/ の第12期 B（play-up）・第20期 A（play-down）で、その瞬間の計算値が translateX(∓102%) であることを確かめた |
+| 4782 | `.mj-houou-race-error` | （規則） | 残す | 当たる状態: dark-390 ouka/race/#fail fetch-fail |
+| 4787 | `.mj-houou-race-error p` | （規則） | 残す | 当たる状態: dark-390 ouka/race/#fail fetch-fail |
+| 4793 | `.mj-houou-race .mj-houou-race-retry` | （規則） | 残す | 当たる状態: dark-390 ouka/race/#fail fetch-fail |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fd1556a）: https://github.com/retroeater/mj-logs/tree/main/guide/2fd1556a
+ガイド文書（この版を写した時点の最新、mj e24df93b）: https://github.com/retroeater/mj-logs/tree/main/guide/e24df93b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
