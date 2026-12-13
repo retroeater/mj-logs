@@ -117,7 +117,7 @@ Chat-Ref: CHAT-1213-SNU-05
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1213-SNU-06
 - ブランチ: work/1213-snu
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-SNU-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-snu
@@ -133,12 +133,12 @@ Chat-Ref: CHAT-1213-SNU-05
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 57c23693）: https://github.com/retroeater/mj-logs/tree/main/guide/57c23693
+ガイド文書（この版を写した時点の最新、mj 3683778d）: https://github.com/retroeater/mj-logs/tree/main/guide/3683778d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
