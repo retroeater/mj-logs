@@ -825,7 +825,7 @@ CHAT-1213-SRV-47・49・50 のレビューのたびに、同じ型の残り（�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-SRV-51.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-srv
 - 確認用URL: なし（調べるだけで、ページは変えていない）
-- マージ: ログと決定だけ（ドキュメントのみ）を cloudflare へ入れた（範囲は経過の末尾）
+- マージ: ログと決定だけ（ドキュメントのみ）を cloudflare へ入れた（df629745bb..500b5e52f6、2026-12-13 15:24 JST。この報告の版は追いの push で入れた）
 - issue: #734・#528（着手中・判断待ちのコメント。どちらも閉じていない）
 - 判断が必要なこと:
   1. 消す範囲。数は経過の「合計」「系統ごとの数」、全件は表A・表B。撮り比べの手間は、見本で当たったページ（規則ごとに最大5件を記録した分の和。下限）× 明暗 × 390/1280:
