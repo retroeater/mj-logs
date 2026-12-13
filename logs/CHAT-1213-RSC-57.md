@@ -309,21 +309,19 @@ CHAT-1213-RSC-56 の表B のうち、1人6件以上の49人（1375件）は件�
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（b57eb4fea3。work/1213-rsc-log から。取り込んだ origin/cloudflare〈56cd49b704〉との衝突なし）
 - issue: なし（指示のとおりコメントしない）
-- 判断が必要なこと:
-  1. 表C（18人・133件）・表D（6人・13件）のうち「書籍」シートに入れるものを選ぶ。表D の多くは同姓同名の別人と見られ（写真家の佐藤学、フィギュアスケートの高橋大輔など）、表C も麻雀らしいの印は0件（`## 経過`「本番」）
-  2. 表E（31人・1229件）は件数だけ。この先も見るかどうか
+- 判断が必要なこと: なし（回答: CHAT-1213-RSC-58 の決定の3点目。CHAT-1213-RSC-58 で記録した）
 - 未確認の項目: 表の本が本人の本か（同姓同名か）は確かめていない。出版社の判定は「マイナビ出版」の部分一致だけで、旧社名（毎日コミュニケーションズ）の本は表E の件数に入る
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ffcf299b）: https://github.com/retroeater/mj-logs/tree/main/guide/ffcf299b
+ガイド文書（この版を写した時点の最新、mj 9ad2e24b）: https://github.com/retroeater/mj-logs/tree/main/guide/9ad2e24b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
