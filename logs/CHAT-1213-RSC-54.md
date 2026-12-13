@@ -410,33 +410,19 @@ Chat-Ref: CHAT-1213-RSC-54
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（5c14b94bb5。work/1213-rsc-log から。work/1213-rsc のコードはマージしない）
 - issue: #388 に件数・推奨ごとの件数・実額をコメントした（https://github.com/retroeater/mj/issues/388#issuecomment-7662925657 ）。本文・状態・ラベルは変えていない
-- 判断が必要なこと:
-  1. 作業ブランチ: work/1213-rsc はリモートに無く、ローカルに残ったもの（origin/cloudflare の祖先でない）を、指示文の「ローカルに残っていれば使ってよい」に従って使い、push してリモートに作り直した。docs/notes/cloud-sessions.md「作業ブランチの用意」はこの状態では止まるとしているので、指示文の個別の指定を優先したことになる。
-  2. 指示文の案からの変更:
-     - 3作品の試しで #2（萩原聖人）が「不明」になった。俳優と麻雀プロが同じ人かを確かめられなかったため。このままだと萩原聖人の行がほぼ全部「要確認」になるので、プロンプトに「同名の俳優などは、プロフィールに連盟のプロとあれば同じ人」を足し、#1 から回し直した。
-     - 「声だけ」は人ごとに返させた。表の列は「はい」の人が全員声だけのとき はい にした。
-  3. 結果で目を通してほしいもの（推奨はモデルの答えから機械的に決めたもので、確かめていない）:
-     - 萩原聖人の行で N のもの:
-       - 「いいえ」: #98 キッズ・リターン、#101 一杯のかけそば
-       - 声だけ: #48 牙狼、#52 幸せの太鼓（語り）
-       - テレビ: #76 エンドロール（WOWOW のドラマ）
-     - 萩原聖人の行で要確認のもの:
-       - 本人か「不明」: #24、#69
-       - 公開の形が不明: #74 PETBOX
-     - 公開日がシートと違うもの: #1（シート 2023-01-13 → 調べた値 2023-04-15）、#15（2002-04-13 → 2001-12-08）、#30（2025-11-23 → 2025-11-28）、#58（1990-04-25 → 1995）、#95（2007 → 2006-12-09）。シートの公開日が空の15行は、どれも調べた値が返った。
-     - #107 加藤哲郎は、試しでは「はい」、全件の回では「不明」。答えが揺れる。
+- 判断が必要なこと: なし（回答: CHAT-1213-RSC-55 の決定の3点目。CHAT-1213-RSC-55 で記録した）
 - 未確認の項目: モデルが根拠にした Wikipedia などのページの中身（このセッションからは Wikipedia を読めない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5c14b94b）: https://github.com/retroeater/mj-logs/tree/main/guide/5c14b94b
+ガイド文書（この版を写した時点の最新、mj ac845b61）: https://github.com/retroeater/mj-logs/tree/main/guide/ac845b61
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5c14b94b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5c14b94b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5c14b94b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5c14b94b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5c14b94b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5c14b94b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
