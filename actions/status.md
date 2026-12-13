@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 10:43 JST
+- 書き出した時刻: 2026-12-13 10:45 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 10:42 | workflow_dispatch | work/1213-fcs-csv | in_progress | #2718（49052476312） |  |
+| 2026-12-13 10:42 | workflow_dispatch | work/1213-fcs-csv | success | #2718（49052476312） | 1分01秒 |
 | 2026-12-13 10:29 | workflow_dispatch | work/1213-top | success | #2717（49051341686） | 0分57秒 |
 | 2026-12-13 10:29 | workflow_dispatch | work/1213-lvp | success | #2716（49051308600） | 1分10秒 |
 | 2026-12-13 10:26 | workflow_dispatch | work/1213-lvp | success | #2715（49051051609） | 1分07秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 10:44 | check_run | cloudflare | skipped | #3590（49052685274） | 0分01秒 |
 | 2026-12-13 10:39 | check_run | cloudflare | skipped | #3589（49052265034） | 0分10秒 |
 | 2026-12-13 10:36 | check_run | cloudflare | skipped | #3588（49051972430） | 0分01秒 |
 | 2026-12-13 10:34 | check_run | cloudflare | skipped | #3587（49051833570） | 0分01秒 |
 | 2026-12-13 10:34 | check_run | cloudflare | skipped | #3586（49051830121） | 0分00秒 |
-| 2026-12-13 10:34 | check_run | cloudflare | skipped | #3585（49051826200） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -267,6 +267,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 10:44 | issues | cloudflare | success | #3（49052672460） | 0分17秒 |
+| 2026-12-13 10:44 | issues | cloudflare | success | #2（49052669892） | 0分21秒 |
 | 2026-12-13 10:13 | issues | cloudflare | success | #1（49049956665） | 0分19秒 |
 
 ## regenerate-page.yml
@@ -276,13 +278,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 10:42 | workflow_dispatch | work/1213-fcs-csv | in_progress | #1399（49052478256） |  |
+| 2026-12-13 10:43 | workflow_dispatch | work/1213-fcs-csv | in_progress | #1400（49052565141） |  |
+| 2026-12-13 10:42 | workflow_dispatch | work/1213-fcs-csv | success | #1399（49052478256） | 1分20秒 |
 | 2026-12-13 10:30 | push | cloudflare | success | #1398（49051444735） | 1分24秒 |
 | 2026-12-13 10:09 | push | cloudflare | success | #1397（49049587234） | 4分36秒 |
 | 2026-12-13 10:02 | workflow_dispatch | work/1213-sug | success | #1396（49048883150） | 2分08秒 |
-| 2026-12-13 09:59 | workflow_dispatch | work/1213-sug | failure | #1395（49048637945） | 1分51秒 |
-
-- #1395 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
 ## regenerate-saikyo.yml
 

@@ -114,7 +114,7 @@ CHAT-1213-FCS-17 の判断待ちへの答え。E1 2組の第1・2節の名前と
 
 ## 報告
 
-- 状態: 判断待ち（書き込み・再生成・プレビューの確かめまで。マージしていない）
+- 状態: 判断待ち（書き込み・再生成・プレビューの確かめまで。マージしていない） / 続き: CHAT-1213-FCS-19
 - 確認用URL: プレビューあり（URL は最終報告の3行目）。見るところ: 第43期後期の昇降級予測（`/houou/forecast/?league=E3&group=2&round=1` など）。この版の目印: 第43期後期の表で節の送りが第1節まで戻る（前は第4節だけ）
 - マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり）
 - issue: #376（open。本文・状態・ラベルは変えていない。コメント 7663365985〈着手中〉・7663592537〈結果〉）
@@ -142,12 +142,12 @@ CHAT-1213-FCS-17 の判断待ちへの答え。E1 2組の第1・2節の名前と
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a7bc10a1）: https://github.com/retroeater/mj-logs/tree/main/guide/a7bc10a1
+ガイド文書（この版を写した時点の最新、mj ac44a49d）: https://github.com/retroeater/mj-logs/tree/main/guide/ac44a49d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
