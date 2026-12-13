@@ -116,7 +116,7 @@ CHAT-1213-SNU-05 は、再生成のコミット 27d194d に最強戦のシート
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-SNU-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-snu
 - 確認用URL: なし（本番で確かめたページ: https://ryoei.pro/saikyo/2026/20261213.html https://ryoei.pro/saikyo/2026/20261214.html https://ryoei.pro/saikyo/2026/ https://ryoei.pro/pro/ayaka.matsuda.33/ https://ryoei.pro/pro/kenta.kuwada.35/ https://ryoei.pro/pro/masatoshi.sarukawa.17/ ）
-- マージ: 成果物なし（ログと決定だけを cloudflare へ入れる。SHA は下の追記）
+- マージ: 成果物なし（ログと決定だけを cloudflare へ入れた: 3683778）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: ブラウザでの見え方（本番の HTML と画像の HTTP 200 までは確かめた）
