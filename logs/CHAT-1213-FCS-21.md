@@ -61,16 +61,38 @@ CHAT-1213-FCS-20 の判断待ちへの答え。プレビューの確かめが済
 - cloudflare との差（docs を除く）: `assets/houou_forecast.js`・`scripts/houou_forecast_calc.js`（コメント）、`scripts/lib/houou_live.py`、テスト2ファイル、`houou/forecast/43-2.json`・`players.json`・`prob/43-2.json`。FCS-20 の報告のとおりで、説明できない行なし
 - 未マージの work/ ブランチとの重なり（この差のファイルに触れるもの）: work/1212-fcs-pub だけ。`scripts/tests/test_houou_forecast.py` は向こうが `PageTest` の `test_unpublished_and_index`・`test_not_linked`（419行・546行あたり）、こちらは `BuildUnitsTest.test_withdrawn`（110〜124行）で別の関数。docs/decisions/houou.md は別の節。止まらない
 - docs/decisions/houou.md: CHAT-1213-FCS-20 の節に、この指示の決定（マージしてよい）の1行を足した（指示のとおり追記）
+- マージ前の再 fetch で cloudflare が docs だけ進んでいた（832ced4c5f。docs/decisions/top.md・docs/logs/CHAT-1213-TOP-84.md）。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし）、再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- マージ: `git push origin work/1213-fcs-drop:cloudflare` → `832ced4c5f..f5d4ad45ef`
+- マージのビルド: f5d4ad45ef の Workers Builds: mj success。regenerate（push で起動、run 49072445231）success。対象は about_page・ask_data_saikyo・calendar_page・houou_pages ほか全ページで「変更なし」（自動再生成のコミットなし）
+- 本番の確かめ（Playwright、UA に mj-internal、1280px、ryoei.pro）:
+  - `/houou/forecast/?term=43-2&league=E3&group=2&round=1`: 200、順位の表 50名、途中棄権の段なし、昇級ボーダー予測 +56.9。確率の欄のハッシュは FCS-20 のプレビューと同じ
+  - 同 round=2: 200、50名、「残留（途中棄権）」の段なし、+55.2。確率の欄は FCS-20 のプレビュー・前の本番と同じ
+  - `/houou/forecast/?term=42-0&league=A1&round=10`: 200、順位の表 14名・帯（決定戦 +94.1・降級 ▲190.1）・「降級（途中棄権）」1行・確率の欄とも FCS-20 で見た本番と同じ
+  - 3つとも `<meta name="robots" content="noindex">` あり。houou/ のトップ: 200、カード3枚、昇降級予測へのリンク0件。ページのエラー0件
+- #376 に結果のコメント（7666866638）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-fcs-drop（CHAT-1213-FCS-20 の続き。指示のとおり）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-FCS-21.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-fcs-drop
+- 確認用URL: なし（本番で確かめた。第43期後期 E3 2組 の第1節・第2節は50名で途中棄権の段なし、第42期 A1 の第10節は変わらない、昇降級予測は noindex のまま、houou/ のトップのカードは3枚のままで昇降級予測へのリンク0件、ページのエラー0件）
+- マージ: 済（f5d4ad45ef、`832ced4c5f..f5d4ad45ef`）。マージ後の自動再生成は全ページで「変更なし」。取り込みで `houou/forecast/players.json`（生成物）だけが衝突し、cloudflare 側を採って再生成で解いた（双方の変更が残ることを確かめた。詳細は `## 経過`）。マージ前の確かめはテスト OK・公開対象の検査 success・houou_pages の dry_run で変わるファイル0件
+- issue: #376（open。本文・状態・ラベルは変えていない。コメント 7666758254〈着手中〉・7666866638〈結果〉）
+- 判断が必要なこと: なし
+- 未確認の項目: iPhone の実機での見え方（本番は Chromium の 1280px で確かめた。FCS-20 のプレビューで 360px も確かめ済み）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f5d4ad45）: https://github.com/retroeater/mj-logs/tree/main/guide/f5d4ad45
+ガイド文書（この版を写した時点の最新、mj 6e5f319f）: https://github.com/retroeater/mj-logs/tree/main/guide/6e5f319f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
