@@ -56,15 +56,37 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- `## 指示` の末尾の行は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。#734・#528 は open。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- ブランチ: work/1213-srv は SRV-54 でマージ済み。`git merge --ff-only origin/cloudflare` で ffcf299bd1 まで進めた
+- 着手中のコメント: #734（issuecomment-7671771424）・#528（issuecomment-7671771548）
+- 件数: SRV-51 の表の houou/ の節の「怪しい」を今の style.css に当てると、A（宣言）186 件・B（規則）36 件。SRV-51 の件数と同じ（ずれ 0）。行番号は 878ef43e2c からの対応表で今の行に読み替えた
+- SRV-53 の追加分: 4330 `height: auto`・4331 `min-height`（`.mj-houou-rank td.mj-houou-rank-player`）、4339 `align-items`・4340 `gap`（`.mj-houou-rank-player`）をこの系統の対象に足した。
+  race/ の土台（`.mj-race-title` の 3187〜3191）は次の回、`place-items: normal`（5734）・`display: table-cell`（6512）は「新サイトの基本の形」の節なので対象外
+- 未マージの作業ブランチで style.css を変えるもの: work/1204-prp-nenpyo（`.mj-pro-timeline` などを足す）、work/1213-sug（`.mj-houou-suggest-item.is-link`・`.mj-houou-suggest .mj-houou-suggest-link` を足し、`.mj-live-suggest .mj-log-suggest-kind` を変える）、
+  work/1213-top（ナビと表のページの規則）。どれも今回の対象の規則を変えない（止まる条件に当たらない）
+
+### 確かめ方
+
+- 解析（動的）: 対象のページ 118 件（`mj-houou`・`mj-houou-race` を持つ pro/ 以外の 87 件、pro/ の見本 13 件、players の `?name=` の表示 18 件）を、
+  明暗 × 幅 390/520/800/1280、触る端末（390、`hover: none`）、動きを減らす（1280）、印刷（1280）の 11 の条件で開き、状態ごとに各要素へ当たる規則をカスケードの順に並べて、各宣言（個別の性質の単位）が勝つかを数えた
+- 状態: 読み込みの直後と後、欄を全部開く、グラフの上をなぞる・押す、リーグの推移の再生の途中（0.15/0.65/2.15 秒）と後、切り替えのボタン（aria-pressed）を1つずつ押す、
+  順位変動の再生の途中（0.3/0.9/2/4 秒）、期・リーグを選ぶシートを開く、検索（入れる・矢印・該当なし・選ぶ・履歴）、順位変動のデータの読み込みの失敗。1342 の（条件・ページ）で 0 件のエラー
+- 静的な裏付け: どの状態でも勝たなかった宣言は、勝った側の規則がいつも当たるか（セレクタが同じか、生成のコードから要素の親が決まっているか、@media が対象より広いか、詳細度か順で上か）と、
+  対象の宣言の個別の性質の全部を勝った側が書いているかを確かめた
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ffcf299b）: https://github.com/retroeater/mj-logs/tree/main/guide/ffcf299b
+ガイド文書（この版を写した時点の最新、mj 2fd1556a）: https://github.com/retroeater/mj-logs/tree/main/guide/2fd1556a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
