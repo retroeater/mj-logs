@@ -141,6 +141,33 @@ Chat-Ref: CHAT-1213-TOP-83
 |---|---|
 | 足した行のコメントが、この面でも data-step で日を足すと読める（提案） | 見送り（#756 にコメント。2回目のレビューの後の直しになるため） |
 
+### マージ（手順3）
+
+- 再 fetch で origin/cloudflare（ca5f55a9ed）が HEAD の祖先でなかった。増えたのは docs/logs の2ファイル（CHAT-1213-SRV-50・SUG-05）だけ。`git merge --no-edit origin/cloudflare`（a19256c459、衝突なし）。取り込み後も `python3 -B -m unittest discover -s scripts/tests` は OK（skipped=1）、JS は 174 pass。b4bf330e5c（check-assets success）からの差は docs/logs と docs/decisions だけ
+- `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて `git push origin work/1213-top:cloudflare`: ca5f55a9ed..a19256c459。送った差分は assets/top.js・scripts/generate_pro_pages.py・scripts/generate_top_page.py・scripts/tests/js/top_days_info.test.js・scripts/tests/test_top_page.py・docs/decisions/top.md・docs/logs/CHAT-1213-TOP-83.md
+- push 検知の再生成: run 49056900986（head a19256c459）が success。ログの「対象:」に top_page・pro_pages などがあり、`== top_page ==` の段で「index.html は変わりません」。再生成のコミットは出ていない（fetch し直した origin/cloudflare の先頭は a19256c459 のまま）
+- #756 にコメント 7664458617（項目 3・4・7 を直したこと、項目 5 は直さないこと、残る項目とレビューの提案）。本文・状態・ラベルは変えていない（open のまま）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-83.md
+- 比較URL: https://github.com/retroeater/mj/compare/ca5f55a9ed...a19256c459
+- 確認用URL: なし（動きを変えない整理。全ページの再生成の dry_run は compare_ref: origin/cloudflare で差分なし、push 検知の再生成もコミットなし）
+- マージ: 済（a19256c459。ca5f55a9ed..a19256c459）
+- 直したもの:
+  - 項目 3（assets/top.js）: `nextDayKeys()` の `count` の既定値をやめた、`before` を `shownCount` にまとめた、「もっと見る」を隠す条件から `!next ||` を外した。検査は `nextDayKeys()` を `, 1` で呼び、残した `assertIn` 2行を新しい行に合わせて行の終わりまで比べる形にし、今日は何の日？の面はボタンを焼かない形の件にした。今日は何の日？の面がボタンを焼かないことを `test_panel_rows` に1行足して固めた（レビュー1回目の提案）
+  - 項目 4（scripts/generate_pro_pages.py）: 同じ URL の警告を「(サイトのトップは最初の行を使う)」にした
+  - 項目 7（scripts/generate_top_page.py）: `DAY_LABEL_KINDS` をやめて `day_label()` の条件式にし、日付だけの種類の名前を top.js と同じ `later` にした
+  - 項目 5: 直さない（2026-12-13 の決定。docs/decisions/top.md に書いた）
+- issue: #756 に着手中のコメント 7664204041 と、完了のコメント 7664458617。本文・状態・ラベルは変えていない（open のまま）
+- 判断が必要なこと:
+  - 残した `assertIn` 2行のうち `count += Number(list.dataset.step)` の行は今回変わっていないが、その文字列にも改行を足した（決定の「行が変われば書き直す」より広い）。行の末尾に条件を足す変え方を部分一致では落とせず、止まる条件「書き直した `assertIn` 2行が、対象の行を変えても落ちない」を2行とも満たすため。戻すなら1行
+  - 前提の「未マージの work/ との重なりは無い」は、work/1204-prp-nenpyo が scripts/generate_pro_pages.py を変えていた（年表の関数など。項目 4 の警告の行の `article_table()` とは別の箇所なので、止まる条件のとおり進めた）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
