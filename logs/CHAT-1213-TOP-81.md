@@ -146,28 +146,39 @@ scripts/tests/js/top_days_info.test.js に3件（4cd48439d5）:
 
 指示文は「2行を外せなかったときは状態を完了とし、理由と穴を『判断が必要なこと』に書く」とするが、docs/logs/_template.md は完了のログの「判断が必要なこと」を「なし」だけ（`なし（#NNN に移した）` も可）と決めている。規則の側に従い、理由と穴は #756 のコメントとこの `## 経過` に書いて「なし（#756 に移した）」とした。
 
+### マージ
+
+- check-assets.yml を作業ブランチで手動実行（1172aab175、run 49051341686）: success
+- push の前の再 fetch で origin/cloudflare が2回進んでいた（be5d69d7e2、ebd0e810bb。ほかのセッションのコードと生成物）。どちらも `git merge --no-edit origin/cloudflare` で取り込んだ（衝突なし。720f55fdef、67fd24662d）
+- 取り込んだ後（67fd24662d）: `python3 -m unittest discover -s scripts/tests` は OK (skipped=1、1回目の取り込みの後は Ran 3265 tests)。`node --test scripts/tests/js/*.test.js` は pass 166、fail 0
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` は真、`git diff --no-renames --name-only origin/cloudflare...HEAD` は docs/decisions/top.md・docs/logs/CHAT-1213-TOP-81.md・scripts/tests/js/top_days_info.test.js・scripts/tests/test_top_page.py。`git push origin work/1213-top:cloudflare` の範囲: ebd0e810bb..67fd24662d
+- #756 にコメント 7663694834（済んだこと・残ったこと・レビューの提案2件）。本文・状態・ラベルは変えていない
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-81.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
+- 確認用URL: なし（検査だけの変更。配信されるファイルは変わらない）
+- マージ: 済（67fd24662d。範囲は ebd0e810bb..67fd24662d）
+- 足したもの・残したもの:
+  - top_days_info.test.js に3件（0〜20 日 × 今日のゲストの有無の表・年をまたぐ件・今日0人の件）。指示文の変え方は足した後すべて落ちる（表は `## 経過`）
+  - `assertIn` 2行は外せなかった（残した）。レビューで、表が動かさない軸（昨日の行・1日に2人以上・年またぎ6日以上・1月の今日）でだけ足し方・消し方を変える変え方が DOM の検査を通ると分かったため。理由と 20 日の上限は `簡略化:` の1行にした。日付の条件は有限の検査で閉じられず、この基準のままでは外せない（#756 のコメント 7663694834）
+- issue: #756（コメントのみ。open のまま）
+- 判断が必要なこと: なし（#756 に移した）
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a7bc10a1）: https://github.com/retroeater/mj-logs/tree/main/guide/a7bc10a1
+ガイド文書（この版を写した時点の最新、mj ac44a49d）: https://github.com/retroeater/mj-logs/tree/main/guide/ac44a49d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md

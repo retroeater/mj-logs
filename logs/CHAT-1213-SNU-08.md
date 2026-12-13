@@ -61,15 +61,109 @@ CHAT-1213-SNU-07 の一覧の順1〜4（平野さんの手作業）が済んだ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無い。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い
+- 作業ブランチ work/1213-snu は origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare`（f0f064ebb2）。ログを先に push（83785a33f4）
+
+### 起動前の確かめ（シートを読み書きする実行）
+
+- 01:20 UTC: 別セッションの「候補の調べもの」（run 49050382583、work/1213-rsc）が実行中。01:29:20 に success で終わるまで待った（約9分）
+- 12/7 から queued の run 47899610594（候補の調べもの、cloudflare）はジョブが0件で、動いていない（SNU-05 と同じ判断）
+- **起動を誤った点**: 01:29 に、実行中の一覧を出すコマンドと起動を1つのコマンドで続けて流したため、同じ別セッションの次の「候補の調べもの」（run 49051279915、01:28:42 開始、work/1213-rsc）が実行中のまま起動した。指示の「読み書きする実行が無いことを見てから起動する」に反する
+  - 重なりの確かめ: 候補の調べものは候補のブック（`scripts/lib/candidates_book.py`）の候補タブへ追記するだけ。regenerate-saikyo.yml が書くのは ABEMA ブック【2】だけ（`scripts/update_abema_book.py`）。書く先は重ならない。読みは両方が行うが、この run の Sheets API の上限（429・403）の待ちは 0回だった
+  - 結果に影響は見えない（下の件数・警告は SNU-05 と同じ）
+
+### 手順1: 手動実行
+
+- run 49051344133（regenerate-saikyo.yml、workflow_dispatch、ref cloudflare、abema: update、regenerate: true）: success（01:29:28〜01:31:17 UTC）
+  - ジョブ: abema success、regenerate / regenerate success、abema_notice・wayhome_prev・wayhome_notice・houou_seat_issue は skipped
+  - コミット: ebd0e810bb（chore: regenerate saikyo/ pro/ …）。ジョブの中の 4490fc28d6 は cloudflare へ先に入った別のコミット（LVP-128 のログなど）に押し返され、rebase して ebd0e810bb で入った
+  - Workers Builds（ebd0e810bb）: mj success・mj-ask success（01:31:52 UTC）
+- SNU-05 の run（49042978674）との比較:
+
+  | 項目 | SNU-05（49042978674） | 今回（49051344133） |
+  |---|---|---|
+  | 【2】最強戦の行 | 732行（卓 665・なし 67） | 732行（卓 665・なし 67） |
+  | 【3】手動補正 | 入力あり（書いていない） | 入力あり（書いていない） |
+  | 動画URLのある卓 | 639 | 639 |
+  | 司会・実況・解説のある卓 | 625 | 625 |
+  | 警告（regenerate のジョブ） | 13行 | 13行（文面も同じ。「別名」3行、ABEMA の回の URL でない動画URL 10行〈2026年度ファイナル6卓・2022年度ファイナル 1st Stage 4卓〉） |
+  | Sheets API の上限の待ち | 0回 | 0回 |
+
+- 2022年度の 1st Stage の4卓の警告は残っている。【3】の 2022年度の行（SNU-07 の「気づいたこと」）は直っていない見込み（判断が必要なことへ）
+
+### 手順2: 再生成のコミット（ebd0e810bb、227ファイル）
+
+| 種類 | ファイル | 見込みとの比較 |
+|---|---|---|
+| できた | `saikyo/2026/20261212.html`・`20261212-s1-a`〜`-s1-d`（git は 20261214-s1-a・-b と 20261213-s1-c・-d からの改名と表示。中身の似たファイルの対応づけ） | 見込みどおり |
+| 消えた | `saikyo/2026/20261213-s1-c`・`-s1-d`、`20261214.html`・`-s1-a`・`-s1-b`（ジョブのログに「削除しました」5行） | 見込みどおり |
+| 中身が替わった | `saikyo/2026/20261213.html`・`-s1-a`・`-s1-b`（1st Stage → 2nd Stage） | 見込みどおり |
+| 変わった | `saikyo/2026/index.html`（年度の一覧・`#saikyo_anchor_map`） | 見込みどおり |
+| 変わった | ほかの卓・対局のページ 197件（2011〜2026年度。差分は「他の対局」のカードの月日〈2026年12月13日→12日、14日→13日〉と行き先〈`20261213-s1-c`→`20261212-s1-c` など〉だけ。2022年度は `20221210-s1-b` の1件で、これも「他の対局」だけ） | 見込みどおり（過去の卓のページの「他の対局」） |
+| 変わった | `saikyo/players/index.html`・`saikyo/vs/index.html`（注目の対戦カードが 2026-12-13・「12月13日」に）・ランキング6つ・`sitemap-saikyo.xml`（`20261214*` が外れ `20261212*` が入った） | 見込みどおり |
+| 変わった | `pro/plans.json`、2nd Stage の連盟の5人（松田彩花・清水香織・宮内こずえ・岡崎涼太・古橋崇志）の `pro/<slug>/index.html`・`plans.ics`（予定が 2026-12-13、行き先が `20261213-s1-a`・`-b`） | 見込みどおり |
+| 変わった | `workers/ask/data-schedule.json`（大会の予定2件と選手の予定5件が 2026-12-13 に） | 見込みどおり |
+
+- 見込みにあって変わらなかったもの: `sitemap-pro.xml`（pro/ の URL は同じで、lastmod も今日の日付のまま）、`saikyo/ask-players.json`・`pro/compare.json`（日付を持たない）。説明できない行は無い
+- 「記事」シートなどほかのシートの表示の変化は出ていない。`20261213-s2-*` などのまとまりは起きていない
+
+### 手順3: 本番（`?v=snu08<時刻>`、UA に mj-internal）
+
+| URL | 見た値 |
+|---|---|
+| https://ryoei.pro/saikyo/2026/20261212.html | 200。題「ファイナルトーナメント 1st Stage（2026年12月12日）」。ebd0e810bb とバイト単位で同じ |
+| https://ryoei.pro/saikyo/2026/20261212-s1-a.html | 200・同じ。清水香織 1位通過・近藤千雄 2位通過・醍醐大 3位敗退・下石戟 4位敗退。ABEMA のライブ枠 `slots/ARNd75STMgGpYP` |
+| https://ryoei.pro/saikyo/2026/20261212-s1-b.html | 200・同じ。ハナムラ 1位通過・日向藍子 2位通過・猿川真寿 3位敗退・菅原拓也 4位敗退。ライブ枠 同上 |
+| https://ryoei.pro/saikyo/2026/20261212-s1-c.html | 200・同じ。岡崎涼太 1位通過・古橋崇志 2位通過・小川光 3位敗退・朝倉康心 4位敗退。ライブ枠 同上 |
+| https://ryoei.pro/saikyo/2026/20261212-s1-d.html | 200・同じ。松田彩花 1位通過・宮内こずえ 2位通過・桑田憲汰 3位敗退・多井隆晴 4位敗退。ライブ枠 同上 |
+| https://ryoei.pro/saikyo/2026/20261213.html | 200・同じ。題「ファイナルトーナメント 2nd Stage（2026年12月13日）」 |
+| https://ryoei.pro/saikyo/2026/20261213-s1-a.html | 200・同じ。岡崎涼太・清水香織・日向藍子・宮内こずえ（順位なし）。ライブ枠 `slots/ARNd8t5mACpDxs` |
+| https://ryoei.pro/saikyo/2026/20261213-s1-b.html | 200・同じ。近藤千雄・ハナムラ・古橋崇志・松田彩花（順位なし）。ライブ枠 同上 |
+| https://ryoei.pro/saikyo/2026/20261213-s1-c.html・`-s1-d.html` | 404 |
+| https://ryoei.pro/saikyo/2026/20261214.html・`-s1-a.html`・`-s1-b.html` | 404 |
+| https://ryoei.pro/saikyo/2026/ | 200・同じ。2nd Stage「2026年12月13日」→ `20261213.html`、1st Stage「2026年12月12日」→ `20261212.html` |
+| https://ryoei.pro/pro/kaori.shimizu.13/ | 200・同じ。今後の予定「12月13日（日）」→ `/saikyo/2026/20261213-s1-a.html` |
+| カレンダー「mj_竹書房」の公開の iCal | 「ファイナル 1st Stage（麻雀最強戦2026）」終日 2026-12-12、「ファイナル 2nd Stage（麻雀最強戦2026）」終日 2026-12-13 |
+
+- 1st Stage の4卓の対局者・順位・通過／敗退は SNU-06 のログの表と同じ。ファイナルの6卓すべてに ABEMA のライブ枠のリンクが出ている
+
+## 報告
+
+- 状態: 完了（再生成を本番へ反映し、確かめが全部通った）
+- ブランチ: work/1213-snu
+- ログ: docs/logs/CHAT-1213-SNU-08.md
+- 比較URL: https://github.com/retroeater/mj/commit/ebd0e810bba3d6c06464c8838d2d154fe3f144d2 （ワークフローの再生成のコミット）
+- 確認用URL（平野さんが開いて見るページ）:
+  - https://ryoei.pro/saikyo/2026/
+  - https://ryoei.pro/saikyo/2026/20261212.html
+  - https://ryoei.pro/saikyo/2026/20261212-s1-c.html
+  - https://ryoei.pro/saikyo/2026/20261213.html
+  - https://ryoei.pro/saikyo/2026/20261213-s1-a.html
+  - https://ryoei.pro/pro/kaori.shimizu.13/
+- マージ: 生成物はワークフローが cloudflare へ直接コミット（ebd0e810bb、run 49051344133）。ログと決定は「マージ:」の行のとおり cloudflare へ入れた（83d8319998。この行の追いの push も同じ手順）
+- issue: なし
+- 判断が必要なこと:
+  - 起動の手順の誤り: 別セッションの「候補の調べもの」（run 49051279915、work/1213-rsc）が実行中のまま起動した（実行中の一覧の確かめと起動を1つのコマンドで流したため）。書く先は重ならず（候補のブックの候補タブ ／ ABEMA ブック【2】）、上限の待ちも0回で、結果に影響は見えない
+  - 【3】の 2022年度のファイナル 1st Stage の4卓に、2026年度のライブ枠の URL が付いたまま（警告が残り、本番の `saikyo/2022/20221210-s1-a`〜`-s1-d` にも出ている見込み）。直すかは平野さん
+  - 消えた `20261213-s1-c`・`-s1-d` の転送は別の指示（決定どおり。今は 404）
+- 未確認の項目:
+  - 別セッションの run 49051279915 の結論（この報告の時点で実行中）
+  - シートの中身は読んでいない（鍵が無い）。シートの直しが届いたことは生成物とジョブのログで確かめた
+- エラー: なし（ジョブの失敗・Workers Builds の失敗は無い）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a7bc10a1）: https://github.com/retroeater/mj-logs/tree/main/guide/a7bc10a1
+ガイド文書（この版を写した時点の最新、mj ac44a49d）: https://github.com/retroeater/mj-logs/tree/main/guide/ac44a49d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc10a1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
