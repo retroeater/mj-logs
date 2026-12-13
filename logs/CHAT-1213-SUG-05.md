@@ -69,15 +69,69 @@ CHAT-1213-SUG-04（houou 系の search.json の旧名の列、pro/compare とナ
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+- 「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 同じ Chat-Ref のコミットなし。#752 は open、他セッションの着手中のコメントなし。着手中のコメントを書いた
+- 未マージのブランチ（origin/cloudflare に対して）が触る箇所:
+
+| ブランチ | 触る箇所との重なり |
+|---|---|
+| work/1204-prp-nenpyo | pro.js の差は年表の部分で、initCompare の外 |
+| work/1212-fcs-pub | generate_houou_pages.py の差は search.json の部分の外 |
+| ほか（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1209-aic-fail・1213-rsc・1213-rsc-log・1213-snu・1213-srv） | suggest.js・pro.js・top_ask.js・nav.js・generate_houou_pages.py を変えていない |
+
+- origin/cloudflare の取り込み（539f336b48）: 取り込んだ範囲は suggest.js・pro.js・top_ask.js・nav.js・generate_houou_pages.py を変えていない。衝突は2件で、どちらも docs が解き方を決めているもの
+  - houou/forecast/players.json（生成物）: cloudflare 側を採り、all の再生成で作り直す（docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」）
+  - docs/decisions/site-review.md: 両方の節を残す（両立する追記）
+- 取り込み後のテスト: node 173 件 pass
+
+### 直し（41c3918a5c）
+- assets/pro.js の initCompare の `candidates`: 読み込んだ後に選んだ側の欄（`cards[k].input`）が隠れていたら、読み込めなかったときと同じく終わらない Promise を返す（部品は show・onShow を呼ばず、0件の文も出ない）
+- 検査を1本足した（scripts/tests/js/suggest_pages.test.js「pro/compare: ?a= で開き読み込みの前に a の欄へ打っても…」）。直す前の pro.js では状態の文の確かめで落ちる（`'該当する選手はいません' !== ''`）ことを確かめた
+- テスト: node 174 件 pass、python 全件 OK（skip 1）
+
+### レビュー（新しい文脈のサブエージェント、1回目）
+
+| 観点 | 結果 |
+|---|---|
+| 目的を満たすか | 満たす（`ready` の後段で欄が隠れてから `candidates` の then が動く） |
+| 「変更」の後に候補が出なくなるか | 出なくならない（hidden は呼ぶたびに見る。startEdit は hidden を外してから描く） |
+| 終わらない Promise の積み上がり | 読み込み前に打った回数分だけ。部品の turn で古い結果は捨てる |
+| 検査が直す対象を確かめているか | 確かめている（pro.js の直しだけを逆に当てて 11 pass / 1 fail） |
+| 要修正 | なし |
+
+- 提案（任意）2件は取り入れなかった（範囲を広げないため）: 「変更」の後に候補が出る確かめを検査に足す／`candidates` の上のブロックコメントと行コメントの重なりを寄せる
+- 往復は1回で終わり
+
+### 重さ（SUG-04 と同じ測り方、8回交互、中央値、ms）
+
+前 = origin/cloudflare、後 = 作業ブランチ。opts は回ごとの候補の行数。
+
+| ページ | 欄 | 入力 | スクリプト 前→後 | フレームの最大 前→後 | 判定 |
+|---|---|---|---|---|---|
+| pro/compare/ | 比べる選手 | 佐 | 34→34（±0） | 78→68（−13%） | 内 |
+| pro/compare/ | 比べる選手 | な | 36→35（−1） | 80→70（−13%） | 内 |
+| pro/ | ナビの AI 検索 | 佐 | 39→43（+4） | 147→149（+1.4%） | 内 |
+| pro/ | ナビの AI 検索 | なつめ | 38→39（+1） | 149→149（±0） | 内 |
+
+基準（スクリプトの増加 ≤5ms、フレームの最大の増加 ≤15%）の内。
+
+### 操作の確かめ（ヘッドレス Chromium、390×844・hasTouch、作業ツリー）
+- `?a=` で開き読み込みの前に a の欄へ「佐」（search.json の応答を2秒遅らせた）: OK。打った時点は欄、読み込み後は選んだ選手のカード。候補 0件・状態の文は空
+- SUG-04 と同じ操作（pro/compare/ 12項目、ナビ〈pro/・log/・houou/players/〉各10項目、houou/players/ の旧名）: SUG-04 と同じ結果。旧名は 22 語中 22 語で今の名前の候補が出る
+- ナビの「戻る」の欄の値は SUG-04 と同じく確かめられない（ヘッドレス Chromium は bfcache に入らず読み直す。node の検査と、SUG-04 の iPhone での確かめ⑥で見た）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9628bde1）: https://github.com/retroeater/mj-logs/tree/main/guide/9628bde1
+ガイド文書（この版を写した時点の最新、mj 46481be3）: https://github.com/retroeater/mj-logs/tree/main/guide/46481be3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
