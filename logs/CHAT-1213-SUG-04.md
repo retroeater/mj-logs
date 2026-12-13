@@ -75,15 +75,68 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 0. ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致した
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない（指示文は改行の一部が詰まった形で貼られたので、受け取ったままを写した）
+- 同じ Chat-Ref のコミットは無い。SUG は既存の識別子（最初の指示ではない）
+- 作業ブランチ: origin/work/1213-sug はローカル・リモートとも無かったので `git checkout -b work/1213-sug origin/cloudflare`（928bd9f0d4）
+- #752: Open。最後の着手中のコメントは CHAT-1213-PRP-180（調べだけ、結果のコメントあり・cloudflare にログがマージ済み）で、進行中のものは無い。着手中のコメントを書いた（issuecomment-7663073629）
+- 続きの本数: SUG-01（判断待ち）→ SUG-02（判断待ち）→ SUG-03（完了）→ SUG-04。SUG-03 は完了なので続きの列は SUG-03 で切れると読んだが、同じ #752 の段の続きとして数えれば4本目（「判断が必要なこと」に書く）
+
+#### 未マージの作業ブランチとこの指示で変えるファイル
+
+| ブランチ | 差のうち対象のファイル | 扱い |
+|---|---|---|
+| origin/work/1103-ryo5 | scripts/tests/test_survey_ryoei_photos.py | 触る箇所と重ならない |
+| origin/work/1115-rsc-autowrite | scripts/tests/test_research_candidates.py | 同上 |
+| origin/work/1130-prp-pre | なし（ログと決定だけ） | — |
+| origin/work/1204-prp-nenpyo | assets/pro.js・scripts/generate_pro_pages.py・scripts/tests/test_pro_pages.py | pro.js の差は年表の折りたたみ（基の 893 行）だけで、`initCompare`（基の 995 行から）の外。同じファイルの別の箇所なので止まらない |
+| origin/work/1209-aic-fail | なし（ログと決定だけ） | — |
+| origin/work/1212-fcs-pub | scripts/generate_houou_pages.py・test_houou_forecast.py・test_houou_pages.py | generate_houou_pages.py の差に search.json を書く部分（search_data・search_index）は無い（差の +/- 行を search で grep して0件）。別の箇所 |
+| origin/work/1213-fcs-csv | scripts/tests/test_houou_csv_import.py | 重ならない |
+| origin/work/1213-rsc | scripts/tests/test_research_candidates.py | 重ならない |
+| origin/work/1213-srv | なし（ログだけ、SRV-47 の着手） | — |
+| origin/work/1213-top | scripts/tests/js/top_days_info.test.js | 重ならない |
+
+前提の3本: work/1213-prp-perf と work/1212-srv はともに cloudflare へマージ済み（`--no-merged` に出ない）。work/1213-top は top.js とその検査だけで、この指示のファイルと重ならない。
+
+#### SUG-01 の表A・表B の行（3 pro/compare・4 ナビの AI 検索）と実物
+
+- 3: `initCompare` は pro.js:1063〜（表は 1053〜。行番号がずれただけ）。中身は表のとおり（1つの一覧 `pro_pick_list` を両側で使い回す・上限 20・focus で出す・0件は status の文・Esc はいつも「変更」を戻す・Enter だけ変換中の除外・`scrollIntoView`〈表に書かれていない〉）
+- 4: top_ask.js の候補は 498〜662 のまま（表のとおり。blur の 150ms 後・全キーで変換中の除外・`loadSearch` で search_match.js を動的に読む）。nav.js の欄は 320〜345、パネルの Esc（変換中の除外あり）は 365 のまま
+- 違い: 表に無かった `scrollIntoView`（pro/compare の ↑↓ で選んだ行を画面に入れる）。部品に設定 `scrollActive` を足して残した
+
+### 直して移した
+
+- houou 系の search.json: generate_houou_pages.py の `search_data()` に、pro/search.json の旧名（列 9）を足す `with_old_names()`・`load_old_names()` を足した（列の位置は league.js が読む 9。8 の slug は pro/ の索引だけが持つので空。旧名の無い人の行は変えない＝pro/search.json と同じ省き方）。テストは test_houou_pages.py の OldNamesTest（関数が無い元のコードでは落ちる）
+- 作業ブランチで regenerate-page.yml を houou_pages ouka_pages jwrc_pages wrcr_pages で実行（run 49047774074、success、c2cda75b6a）。差は houou/ouka/jwrc/wrcr の search.json と houou/forecast/players.json（同じ索引を絞ったもの）の5本だけ
+
+| ファイル | 行数（前→後） | 既存の列が同じ | 旧名の列が付いた行 | pro/search.json に旧名がありその大会に出た選手 |
+|---|---|---|---|---|
+| houou/search.json | 715→715 | はい | 21 | 21 |
+| ouka/search.json | 178→178 | はい | 4 | 4 |
+| jwrc/search.json | 324→324 | はい | 16 | 16 |
+| wrcr/search.json | 201→201 | はい | 14 | 14 |
+| houou/forecast/players.json | 712→712 | はい（terms も同じ） | 21 | 21 |
+
+- pro/compare: `initCompare` の候補（setActive・hideCandidates・showCandidates・欄のキー・focus/input/clear の listener）を消し、`mjSuggest.bind` を両側に1つずつ。部品は欄と一覧を1組でつなぐので、2人目の一覧（`pro_pick_list_b`）を JS で HTML の一覧の後ろに同じ形で作った（出るのはどちらか1つ）。照合（pickCandidates）・上限 20・最近見た選手と ★・反対側を除く・行の見た目・0件は status の文・見出し「最近見た選手・お気に入り」は今のまま（見出しと 0件の文は部品に足した `onShow` で合わせる）。「変更」を戻すのは、候補が閉じているときの Esc（`onEscape`）とカードの外へ移ったとき（カードの focusout は残した）。比較ページは suggest.js を pro.js より先に読む（generate_pro_pages.py の `head(..., suggest=True)`、pro/compare/index.html に1行）。古い HTML（キャッシュ）では候補を出さず例外も出さない（`簡略化:`）
+- ナビの AI 検索: top_ask.js の候補（hideList・render・setActive・キー・blur・nextActive・enterChoice）を消し、`mjSuggest.bind`。suggest.js は search_match.js と同じく要るときに読む（`loadSearch` を `loadGlobal(url, name)` にした。nav.js・top_ask.js のどちらが古くても動く）。`pickOnly` は渡さない（1件でも Enter は AI に送る）。選ばずに送ったら `submit` で候補を閉じる（前は Enter の keydown で閉じていた）。「戻る」は `pagehide` の欄の値を `restore` で戻す。nav.js はコメントだけ（パネルの Esc は欄の外のボタンでも閉じるので残す）
+- 部品（suggest.js）に足した設定: `onShow(行|null, idle)`・`scrollActive`。ほかのページの動きは変えない（渡さなければ何もしない）
+- 写さない検査の許可リストから pro.js・top_ask.js を外した
+- テスト: node 169 件・python 全件 OK（skip 1）。足した node の検査10件のうち、元のコード（origin/cloudflare の pro.js・top_ask.js・suggest.js）で落ちたのは3件（compare の Esc の2段・2人目の一覧・「戻る」）。ほかの3件は今の動きを保つ検査で、対象を外して落ちることを確かめた（submit で閉じるのを外す・`pickOnly` を足す・部品の Esc の stopPropagation を外す・`scrollActive` を外す）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3683778d）: https://github.com/retroeater/mj-logs/tree/main/guide/3683778d
+ガイド文書（この版を写した時点の最新、mj 320c5550）: https://github.com/retroeater/mj-logs/tree/main/guide/320c5550
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md

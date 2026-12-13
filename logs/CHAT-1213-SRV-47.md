@@ -58,15 +58,111 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾: 指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: `git log --all --grep=CHAT-1213-SRV-47` で0件（着手時）
+- 335a729d3d: `git merge-base --is-ancestor 335a729d3d origin/cloudflare` で入っている
+- issue: #734・#528 とも open。#271 は closed（読むだけ）
+- 冒頭の雛形の行: Chat-Ref・マージ・貼る時機・共通手順とも有り。欠けなし
+- 「マージ: 承認済み（条件つき）」: 該当なし（判断待ちで止まる指示）
+- 着手中コメント: #734・#528
+
+### 手順1: 対象の実物と重なり
+
+- #271 のコメント（SRV-29 の提案1〜3）と #528 の issuecomment-7570485306（提案1〜3）を読み、対象（`body:has(.mj-video-page) nav.mj-nav-band` の `rgba(18, 18, 18, .85)`、`.mj-nav-new` の `var(--mj-n-surface)`、テストの r/ のパス決め打ち、site-findings.md の Manifest の項目の中の theme-color、design.md の表と前の文、race/ の `#5a6170`・`#6a7180`）がすべて実物にあることを確かめた。食い違いなし
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で、style.css・test_theme_color.py・page.py・design.md・site-findings.md を変えているもの: origin/work/1204-prp-nenpyo が style.css の 5506 行付近（年表の規則）を変えているだけ。帯の規則・race/ の色とは別の箇所なので止まらずに進めた
+
+### 手順2: 直したもの
+
+- 提案1（帯の色をテストが確かめる）: scripts/tests/test_theme_color.py に `BandsUseThemeColor` を足した
+  - 番組の濃色の帯: `body:has(.mj-video-page) nav.mj-nav-band` の `background-color: rgba(r, g, b, a)` の rgb を16進にして `--mj-v-bg` の定義と比べ、地 `body:has(.mj-video-page)` が `var(--mj-v-bg)` で塗っていること、`THEME_COLORS["video"]` が `--mj-v-bg` と同じことを見る
+  - 新サイトの帯: `.mj-nav-new` が `background: var(--mj-n-surface);` であることを見る
+  - 直し方の選択: テストが直書きの rgba を読む形にした。直書きを変数に寄せる形は、半透明の値を変数から作るのに `color-mix` などが要り、帯の見た目（重なりの色）を変えうるため。見た目は変えない
+  - `THEME_COLORS` の注記（scripts/lib/page.py）と design.md の theme-color の行を「`--mj-v-bg` と同じ値の rgba の直書き〈`rgba(18, 18, 18, .85)`〉を、地 `--mj-v-bg` の上に重ねたもの」に直した
+- 提案2（r/ の見分け）: パスの決め打ちをやめ、`<div class="ryoei">` の有無で見分けるようにした。生成の実物は scripts/generate_ryoei_pages.py の `render()` が本文をこの div で包むのと同じ呼び出しで `theme="ryoei"` を渡している（`theme="ryoei"` を使う生成はこれだけ）ので、r/ のページが増えても同じ印が付く
+- 提案3（site-findings.md）: theme-color の記述を「見送った項目」の Manifest の項目から出し、その前の独立した箇条「theme-color は manifest と別に入れた」にした。Manifest の項目は「（theme-color は上の箇条のとおり別に入れた）」で参照だけ残した
+- #528 提案1: design.md の 4.5:1 の段を「ピル・ラベル（面の上でも）の字」にした
+- #528 提案3: 表の前の文の出典に 2026-12-10〈CHAT-1210-SRV-18〉段の読み方、2026-12-11〈CHAT-1211-SRV-37〉✕を 3:1 の段に、2026-12-13〈CHAT-1213-SRV-47〉race/ の測定を足した
+
+### テストが止めることの確かめ
+
+- style.css の帯を `rgba(20, 20, 20, .85)` にした: 直す前のテスト（cloudflare の test_theme_color.py）は OK のまま、直した後のテストは `test_video_band_is_v_bg_over_v_bg` が FAIL。直す前は帯の色の変更を止められなかったことと、直した後は止めることを確かめた
+- `.mj-nav-new` を `var(--mj-n-page)` にした: `test_new_band_is_n_surface` が FAIL
+- どちらも試した後に style.css を元に戻した（`cmp` で元の写しと一致、`git status` で style.css に差分なし）
+
+### race/ の2色の測定（#528 提案2）
+
+- 方法: `git archive HEAD` を scratchpad に展開し、ローカルのサーバ（127.0.0.1:8791）で配信して Chromium（Playwright）で開き、要素の計算値の色と、親をたどった実際の背景色からコントラスト比を出した。幅 390、明・暗（prefers-color-scheme）
+- 結論: `#5a6170`（`.mj-race.mj-houou-race`、style.css 4880 行）と `#6a7180`（`.mj-race`、3285 行）は、race/ ではどの要素にも表示されていない。後に書かれた同じ詳細度の `.mj-race:is(.mj-houou, .mj-houou-race)`（5906 行）が `--mj-race-muted: var(--mj-n-muted)` で上書きし、HTML の `.mj-race` はすべて `mj-houou` か `mj-houou-race` を持つ（JS は `.mj-race` を作らない）。実際に表示される色は明 #555555・暗 #aeaeb2
+- 代表のページ（houou/・houou/players/・pro/ の選手1件・saikyo/・ouka/・jwrc/・wrcr/・title/・calendar/）でも、2色はどの要素の字の色にも出ていない
+
+| ページ | 明暗 | 要素 | 字 | 背景 | 比 | 当たる段 | 満たすか |
+|---|---|---|---|---|---|---|---|
+| houou/race/・ouka/race/・jwrc/race/・wrcr/race/ | 明 | ナビの「順位変動」 | #555555 | #f2f2f7（地） | 6.68 | 4.5:1（地の上の字） | 満たす |
+| 同上 | 明 | `.mj-race-nd`（丸いボタン） | #555555 | #e9e9ee | 6.16 | 4.5:1（ピル・ラベル） | 満たす |
+| 同上 | 明 | `.mj-race-rk`（順位） | #555555 | #ffffff（面） | 7.46 | 7:1 | 満たす |
+| 同上 | 明 | `.mj-race-row small` | #555555 | #ffffff（面） | 7.46 | 7:1 | 満たす |
+| jwrc/race/・wrcr/race/ | 明 | 小さい字「第4節まで」 | #555555 | #ffffff（面） | 7.46 | 7:1 | 満たす |
+| houou/race/・ouka/race/・jwrc/race/・wrcr/race/ | 暗 | ナビの「順位変動」 | #aeaeb2 | #000000（地） | 9.50 | 4.5:1（地の上の字） | 満たす |
+| 同上 | 暗 | `.mj-race-nd` | #aeaeb2 | #1c1c1e | 7.69 | 4.5:1（ピル・ラベル） | 満たす |
+| 同上 | 暗 | `.mj-race-rk` | #aeaeb2 | #1c1c1e（面） | 7.69 | 7:1 | 満たす |
+| 同上 | 暗 | `.mj-race-row small` | #aeaeb2 | #1c1c1e（面） | 7.69 | 7:1 | 満たす |
+| jwrc/race/・wrcr/race/ | 暗 | 小さい字「第4節まで」 | #aeaeb2 | #1c1c1e（面） | 7.69 | 7:1 | 満たす |
+| （参考）`#5a6170`・`#6a7180` | 明・暗 | 表示されている要素なし | — | — | — | — | 測れない（上書きされている） |
+
+- 色は変えていない（足りない色が無いため）。再生成もしていない（生成物が変わる変更が無い。page.py はコメントだけ）
+- `#5a6170` は race/ の外でも `.mj-houou-players` の `--mj-houou-label`（style.css 3850 行）で使われている。`.mj-race.mj-houou-players` では 5918 行が上書きするが、それ以外（players/compare.html など）では表示されうる。指示の前提のとおり、ここは測らず直さず #528 にコメントする
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: Ran 3245 tests, OK (skipped=1)
+- `node --test scripts/tests/js/*.test.js`: pass 163, fail 0
+- コミット: 73cccdb7ea（テストと page.py の注記）、6302e5146f（design.md・site-findings.md）
+- Workers Builds（6302e5146f）: completed / success
+
+### 自己レビュー（サブエージェント、1回）
+
+観点: 決定のとおりか・テストが本当に止めるか・見た目を変えていないか・受け持ちの外の変更。レビュアーは帯の rgba・`.mj-nav-new`・`--mj-v-bg`・地の規則・`THEME_COLORS`・r/ の印を1つずつ壊してテストが落ちることを確かめ、元に戻したことを `cmp` と `git status` で確かめた。総合判定は要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| design.md の出典に挙げた decisions の `## 2026-12-13（CHAT-1213-SRV-47）` 節が HEAD に無い（提案） | 直した（この節のコミットで足した。手順2の予定どおり） |
+| テストの `rule()` は行頭の同じセレクタの規則1つだけを見るので、詳細度の高い別セレクタや `@media` の中の上書きは見逃す（提案。`簡略化:` の1行で足りる） | 見送り（決定が求める「値を変えたら止まる」は満たす。レビュー後にコードを変えると未レビューになるため、#734 にコメントで移した） |
+| 帯の rgba の透明度 `.85` は見ていない（提案、直さなくてよい） | 意図どおり（地が同じ色なので重なりの色は変わらない） |
+
+### コメント
+
+- #734: 判断待ち（issuecomment-7663175521。レビューの提案のうち見送った1件も書いた）
+- #528: 判断待ち（issuecomment-7663175662。race/ の測定の結論、効いていない宣言と `--mj-houou-label` の件）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1213-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1213-srv/docs/logs/CHAT-1213-SRV-47.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-srv
+- 確認用URL: プレビューあり（URL は最終報告）。見た目は変えていないので、見て確かめる箇所は無い
+- マージ: 未（指示のとおりプレビューで止まった）
+- issue: #734・#528（着手中・判断待ちのコメント）
+- 判断が必要なこと:
+  1. マージの可否。直したもの: (a) theme-color のテストが番組の濃色の帯の rgba と新サイトの帯 `.mj-nav-new` の色も確かめる（帯の色を変えると落ちることを確かめた）、(b) テストの r/ の見分けを `<div class="ryoei">` の有無に、(c) site-findings.md の theme-color の記述を「見送った項目」の外へ、(d) design.md の 4.5:1 の段に「（面の上でも）」、(e) design.md の表の前の文の出典を足した、(f) `THEME_COLORS` の注記と design.md の帯の言い回しを実物に合わせた。**race/ の色は変えていない**（2色とも上書きされて表示されておらず、表示される #555555・#aeaeb2 は当たる段を満たす。表は経過の「race/ の2色の測定」）。テスト・docs・コメントだけの変更で、生成物と style.css は変わらない。自己レビューは要修正なし
+  2. race/ の効いていない宣言（`.mj-race` の `--mj-race-muted: #6a7180`、`.mj-race.mj-houou-race` の `--mj-race-muted: #5a6170`）を消すかどうか。消しても見た目は変わらない見込み（消すなら race/ の撮り比べで確かめる）
+  3. `#5a6170` は race/ の外で `.mj-houou-players` の `--mj-houou-label` に使われ、`.mj-race` の外（players/compare.html など）では表示されうる。測っていない。測るかどうか（#528 にコメント済み）
+- 未確認の項目: race/ の外の `--mj-houou-label`（#5a6170）の表示とコントラスト（指示の前提のとおり測っていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3683778d）: https://github.com/retroeater/mj-logs/tree/main/guide/3683778d
+ガイド文書（この版を写した時点の最新、mj 320c5550）: https://github.com/retroeater/mj-logs/tree/main/guide/320c5550
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
