@@ -65,6 +65,46 @@ CHAT-1213-TOP-84 が止めた #756 の片付けを続け、#756 を閉じる。�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。0章あり
+- 作業ブランチ: origin/work/1213-top とローカルは 832ced4c5f で、origin/cloudflare（6e5f319fc6）の祖先。CHAT-1213-TOP-84 のログは cloudflare に入っている（前提のとおり）。`git merge --ff-only origin/cloudflare`（6e5f319fc6。入ったのは houou_forecast・houou_live など別の作業）。ログ先行のコミット 7268e7f726 を push
+- #756: open（コメント19件）。ラベルは「分野: UI/UX」「対象: index」で「状況:」ラベルは無い（前提のとおり）。着手中のコメントは TOP-84（このセッション、止めたコメントあり）まで、どれも後に完了・中断のコメントがある。着手中のコメント 7666967184 を書いた
+- 未マージの work/（`git branch -r --no-merged origin/cloudflare`）: work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1209-aic-fail・1212-fcs-pub・1213-srv・1213-sug。`git log --no-merges --name-only origin/cloudflare..<branch>` で、前提の6つのファイルを変えているものは無い（前提のとおり）
+- 直す項目は実物のとおり: 項目 6（assets/top.css 30〜34行目の `.mj-top-fav-info`、`margin: 14px 0 0`。14px の理由は top.css のコメント〈ⓘ は見出しより 8px はみ出し、フォーカスの枠がさらに 4px 外〉）、項目 11（`favoritesPage()` の ⓘ のボタンに `aria-hidden` と「（使い方）」が無い）、コメント 7653707331 の 2・3、TOP-84 の (a)〜(f)
+- #756 のほかの提案: コメント 7663849100（TOP-82）の「2行を外すなら検査の作り方を変える必要がある（例: top.js の数え方を純粋な関数に切り出す）。項目 3 を扱うときに一緒に考える」は、2行を残すことが確定した（TOP-82 の決定）ので外す前提が無く、項目 3 は TOP-83 で済んでいる。直す提案としては扱わなかった。ほかに直していない提案は見つからなかった（本文の項目 1〜8・コメントの 9〜14・7653707331 の 1〜3・TOP-81 と TOP-83 のレビューの提案を照らした）
+- ログの直し: CHAT-1213-TOP-83 の「判断が必要なこと」を「なし（回答: …）」に、CHAT-1213-TOP-84 の状態の末尾に「 / 続き: CHAT-1213-TOP-85」を足し、「判断が必要なこと」を「なし（回答: …）」にした。どちらも `## 指示` 欄が変わっていないことを確かめた（コミット 2つ目）
+
+### 直し（手順2、8bea663f49）
+
+- (d) scripts/generate_top_page.py の `day_label()`: kind が today・next・later 以外なら `ValueError`。属性の付け方は変えない
+- scripts/tests/test_top_page.py:
+  - 項目 6: `FavoritesPanelTest.test_info_line_starts_below_the_focus_ring`（top.css のコメントを除いて `.mj-top-fav-info { … }` を探し、`margin: 14px 0 0;` の行があること）
+  - (d): `DojoTest.test_day_label_rejects_unknown_kind`（空の文字列・`Today`・`date` で `ValueError`）
+  - コメントの 2: `top_js(expr)` を関数にして、`TopJsTest.run_js = staticmethod(top_js)`（呼ぶ側の `self.run_js(...)` はそのまま）
+  - (b): 「表は…を動かさず」に。(f): 「setupDays() はこの面では日を足さず、data-step も無いので焼くとボタンが消えない」に
+  - (c): 残した `assertIn` 2行を `"\n\t\t\tcount += Number(list.dataset.step)\n"`・`"\n\t\t\t\tmore.hidden = laterDayKeys(today, rowKeys).length <= count\n"` にした（top.js の字下げは足す行がタブ3つ、消す行がタブ4つ）
+- scripts/tests/test_x_images.py: `test_top_js_same_as_python` は `from test_top_page import top_js` で呼ぶ（test_pro_js の `js()` と同じ形）。使わなくなった `import subprocess` を外した。コメントの 3: docstring を「サイトのトップ以外の系列」に
+- scripts/tests/js/top_days_info.test.js: 項目 11: ⓘ の丸に `aria-hidden="true"`、見出しの字の後に `<span class="visually-hidden">（使い方）</span>`。(e): 日付だけの小見出しを `label(key, 'later')`（`if (kind !== 'later')` で属性を付けない）。(a): `MAX_LATER_DAYS` のコメントを「28 日からは laterDays() の日付を、32 日からは pressLabels() の10回も直す」に（`laterDays()` は 11-04 から数えるので 27 日で 11-30、`pressLabels()` の10回で数えられるのは 1+3×10=31 日まで）
+- `python3 -B -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: tests 174・pass 174・fail 0
+- 確かめる対象を外す・変えたときの結果（scratchpad の m85/mut85.py。対象のファイルを一時的に変え、「直す前」は検査のファイルを HEAD〈直す前〉のものに一時的に替えて回した。終わりにすべて元のバイト列に戻し、`git status` で差が無いことを確かめた）:
+
+| 変え方 | 直す前の検査 | 直した後の検査 |
+|---|---|---|
+| 項目 6: top.css の `.mj-top-fav-info` の規則を消す | 検査なし（0件） | 落ちる |
+| 項目 6: 余白を `12px 0 0` に | 検査なし（0件） | 落ちる |
+| (d): `day_label()` の例外を外す | 対象なし（例外が無い） | 落ちる |
+| コメントの 2: top.js の `srcset2x()` の ` 1x, ` を ` 1.5x, ` に | 落ちる | 落ちる（共通にした `top_js()` で） |
+| 項目 11: top.js の見出しに戻す字を `toggle.children[toggle.children.length - 1].textContent` に | 通る | 落ちる（1 fail） |
+| 項目 11: 見出しに戻す字を `toggle.textContent` に | 落ちる | 落ちる |
+| (c): 足す行の頭に `if (todayKey >= '02') ` | 通る | 落ちる |
+| (c): 消す行の頭に `if (todayKey >= '02') ` | 通る | 落ちる |
+| (e): top.js の日付だけの種類の名前 `'later'` を `'date'` に | 落ちる（8 fail） | 落ちる（8 fail） |
+
+- 全ページの再生成の dry_run（`target_page: all`・`dry_run`・`compare_ref: origin/cloudflare`）と check-assets を手動実行した（結果は下）
+
 <!-- guide-links -->
 ---
 
