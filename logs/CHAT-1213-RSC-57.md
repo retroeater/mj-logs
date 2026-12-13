@@ -59,15 +59,42 @@ CHAT-1213-RSC-56 の表B のうち、1人6件以上の49人（1375件）は件�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認とブランチの用意
+
+- Chat-Ref の重複: なし（`git log --all --grep CHAT-1213-RSC-57`）。0章ゲート: `## 指示` の末尾が指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #388: open。未マージの `work/` で research_candidates.py・research-candidates.yml を触るのは work/1115-rsc-autowrite だけ（除く対象）
+- work/1213-rsc-log: origin/cloudflare（f41e2de514）へ早送りした
+- work/1213-rsc-b: origin/cloudflare（f41e2de514）から `git branch --no-track` で作り、ローカルの work/1213-rsc の 41e9fa837e・013cc8da07 を cherry-pick（衝突なし、0c26768c27・9d9a6a2cdb）。ローカルの work/1213-rsc・work/1213-rsc-old には触っていない。origin/work/1213-rsc は無くなっていた（平野さんが画面で消したと見られる）
+
+### 種別 I に足したもの（work/1213-rsc-b、93ea56c03d・0e5bd4277b）
+
+- targets を登録名のカンマ区切りで渡したときだけ、出し方を表C・D・E に変える（`range:a-b` のときの表A・表B は前のまま）
+- 名簿（在籍から萩原聖人・鈴木大介を除いたもの）と照らし、合わない名前は「在籍に無いか除いた名前（引かない）」に書いて残りで進める（全部合わなければ止める）。対象はソートキー順に並べ直す
+- 麻雀らしい: 題・副題・シリーズ名・キャプション・出版社に指示文の11語のどれか（全角・半角は NFKC で揃えて見る）
+- 1人の一覧に出る本（除いた後）が10件以下なら表C に全件。11件以上なら、麻雀らしいか出版社が竹書房・マイナビ出版の本を表D、残りの件数を表E。近代麻雀の関係は題・シリーズの「麻雀」で拾う
+- 件数は除いた後の全件（RSC-56 の「麻雀以外」の件数ではない）で数える。49人のうち RSC-56 で麻雀の本があったのは沖ヒカル（1件。今は「書籍」シートにあり除く）だけなので、数え方の違いで分かれ目（10件）をまたぐ人は出ない
+- テスト: 全体 OK（skipped=1）。新しい検査は変える前のコード（9d9a6a2cdb）では落ちる（failures=2・errors=1）
+- 新しい文脈のサブエージェントのレビュー（1往復）: 要修正なし。任意のうち、文言（除いた人も「在籍に無い」と出る）・docstring・検査2本（全部合わなければ止まる・本の返らない人の名前を出さない）を入れた。残した任意: 「雀」の部分一致で「孔雀」なども印が付く（指示の語のとおり）、出版社はマイナビ出版の部分一致だけ（旧社名の毎日コミュニケーションズは拾わない）、表E に0件の人も出る
+
+### 2人の試し（沖ヒカル、佐藤学）
+
+- run 49104341638（0e5bd4277b）: 成功・楽天 5回・エラー 0件・8秒（run 全体は 37秒）。楽天は Actions から届いた
+- 「書籍」シートの ISBN13: 198件（20:32 ごろ。RSC-56 の 145件から増えた。指示文の「239行」は行の数で、ISBN13 の重なり・空を除いた数がこれ）
+- 沖ヒカル: 6件（RSC-56 と同じ）。RSC-56 で表A にあった「沖ヒカルの煩悩雑記」は今は「書籍」シートにあり除いた（シートにある 1件）。6件はどれも麻雀らしいの印なし（パチスロの本・DVD BOX）→ 表C
+- 佐藤学: 104件（RSC-56 と同じ）。表D 7件（どれも著者表記が「佐藤学（写真家）」の写真集。竹書房4件・ワニブックス2件・辰巳出版1件）、表E 97件
+- 返る形: 表C・表D は `登録名｜タイトル｜著者表記｜出版社｜発売日（楽天の表記）｜ISBN13｜共著｜麻雀らしい`、表E は `登録名｜件数`
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f41e2de5）: https://github.com/retroeater/mj-logs/tree/main/guide/f41e2de5
+ガイド文書（この版を写した時点の最新、mj 56cd49b7）: https://github.com/retroeater/mj-logs/tree/main/guide/56cd49b7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md

@@ -107,15 +107,36 @@ CHAT-1213-SRV-53 の再レビューで出た要修正3件と提案3つ（どれ�
 | 提案: houou/ の節の頭の「字は --mj-n-text」。候補の行で後の節が --mj-n-text にするのは行の中の灰色の字だけ | 見送り（#734 に移した） |
 | 問題なし: 3つのコメントは実物に合う（`.mj-race-title` を含む全 HTML で houou/ 系の子孫にあること、カード・チップのリンク・候補の行のホバーの上書きが同じ詳細度で後・@media の外にあることを確かめた）。コメントを落とすと style.css は 6c40090518 と一致、style.min.css は差なし | — |
 
+### 3. マージ
+
+- check-assets.yml を work/1213-srv で手動実行: run 49104130928、head 65021eaac6、success
+- 再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` が偽だった（origin/cloudflare に docs のみの 4 コミット〈CHAT-1213-LVP-135〉）。`git merge origin/cloudflare` で取り込み（衝突なし）、work/1213-srv を push して真を確かめた
+- `git push origin work/1213-srv:cloudflare`: 5e1e15c782..f9960834ba（2026-12-13 20:32 JST）。SRV-52 の削除（23a7a50ebb）、SRV-53・54 のコメントの直し（e28e9171ca・6c40090518・fb43334179・f4b81b2780）を含む
+- 本番の style.min.css（`https://ryoei.pro/style.min.css` にクエリを付けて取得、UA に mj-internal）の sha256 が作業ブランチの style.min.css と一致（先頭 51b1a96813014391、20:33 JST。3回目の取得で一致）
+- issue へのコメント: #734（issuecomment-7671428953）・#528（issuecomment-7671429110）。どちらも閉じていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-SRV-54.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-srv
+- 確認用URL: プレビューは見ていない（見た目は変わらない変更）。本番の style.min.css が作業ブランチのものと一致することを確かめた（sha256 の先頭 51b1a96813014391）
+- マージ: 済（f9960834ba。範囲 5e1e15c782..f9960834ba、2026-12-13 20:32 JST。SRV-52・53 の分を含む）
+- issue: #734・#528（どちらも閉じていない。#734 に自己レビューの提案2件を移した: issuecomment-7671386656）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5e1e15c7）: https://github.com/retroeater/mj-logs/tree/main/guide/5e1e15c7
+ガイド文書（この版を写した時点の最新、mj 56cd49b7）: https://github.com/retroeater/mj-logs/tree/main/guide/56cd49b7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/56cd49b7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
