@@ -89,16 +89,31 @@
 - 手順3: 第3版（calendar-promo-v3.mp4、b27e8bb42e で撮ったもの。後の 1d60b61013 はコメントだけ）を SendUserFile で送った。動画はコミットしない
 - 手順3（文書）: docs/notes/page-announcement.md「実例」の /calendar/ の行を第3版の内容に置き換えた（選手の名前・第3版で確定・「投稿は平野さん（未）」のまま。規則の行は変えていない）
 - 決定: docs/decisions/page-release.md に「2026-12-13（CHAT-1213-CAV-04）」の節を足し、CAV-02 の「見本の選手は白鳥翔」の行に置き換えの印を付けた
+- マージ前の検査: 作業ブランチの c94af02a2a で check-assets.yml を手動実行 → run 49117521709 success
+- マージ: 再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` が真、差は scripts/promo_video/calendar/ の2ファイル・docs/notes/page-announcement.md・docs/logs/CHAT-1213-CAV-04.md・docs/decisions/page-release.md だけを確かめて `git push origin work/1213-cav-furuhashi:cloudflare` → `2fd1556a6f..c94af02a2a`。/calendar/ のページ・assets・生成のスクリプトは変えていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-cav-furuhashi
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-CAV-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-cav-furuhashi
+- 確認用URL: なし（変えたのは scripts/promo_video/calendar/ と docs/ だけで、ページは変えていない。動画は SendUserFile で送った calendar-promo-v3.mp4）
+- マージ: 済（c94af02a2a）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fd1556a）: https://github.com/retroeater/mj-logs/tree/main/guide/2fd1556a
+ガイド文書（この版を写した時点の最新、mj e24df93b）: https://github.com/retroeater/mj-logs/tree/main/guide/e24df93b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
