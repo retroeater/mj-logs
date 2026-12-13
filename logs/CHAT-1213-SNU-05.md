@@ -56,15 +56,89 @@ Chat-Ref: CHAT-1213-SNU-05
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 2026-12-13 08:56 JST に着手。同じ Chat-Ref のコミット: なし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。0. 「指示」欄の末尾が指示文の最後の行と一致することを確かめた
+- 作業ブランチ: work/1213-snu はローカル・リモートとも無し → `git checkout -b work/1213-snu origin/cloudflare`（20e7812）
+- 入力の実物（`.github/workflows/regenerate-saikyo.yml` の workflow_dispatch）: `abema`（choice、既定 `update`）・`regenerate`（boolean、既定 true）。ジョブ `abema` は ABEMA ブックの【2】を書く（`scripts/update_abema_book.py`）、ジョブ `regenerate` は `regenerate-page.yml` を `saikyo_pages pro_pages ask_data_schedule` で呼び、シートを読む
+- 起動前の実行中・待ちの run: 「候補の調べもの」（research-candidates.yml、run 47899610594、cloudflare）が queued だけ。作成と最終更新が 2026-12-07T19:13Z のままでジョブが1つも無く、実行されていない（5日以上待ちのまま止まっている run）。読み書きは起きないと判断して起動した（この run には触っていない）
+- 今朝の毎朝の運行（run-daily、run 49013425858）は 2026-12-12T19:00Z〜19:12Z（04:00〜04:12 JST）に成功で終わっていた。平野さんの更新の時刻はここからは確かめられない。直前の pro/ を含む再生成は dc71ca7（2026-12-12T23:19Z）
+
+### 手順1: regenerate-saikyo.yml（cloudflare・abema update・regenerate true）
+
+- run 49042978674（2026-12-12T23:57:32Z〜）: 成功。手動実行は1回だけ
+- ジョブ: abema 成功（【2】最強戦 732 行〈卓 665・なし 67〉を書いた。【3】手動補正は入力あり・書いていない。新しい回: 土曜でないので確かめない／既にある回 68-38_s26_p47 は 200）・regenerate / regenerate 成功（23:58:06Z〜23:59:24Z）・abema_notice／regenerate / wayhome_prev／wayhome_notice／houou_seat_issue は skipped（条件外）
+- コミット: 27d194d（`chore: regenerate saikyo/ pro/ … workers/ask/data-schedule.json via GitHub Actions`、135 ファイル +2050 −1546）。飛ばしたページなし
+- Workers Builds（27d194d の check-run）: 「Workers Builds: mj」success（00:00:17Z）・「Workers Builds: mj-ask」success（00:00:19Z）
+
+### 手順2: 再生成のコミットで変わったファイル
+
+| ファイル | 件数 | 増減 | 何が変わったか |
+|---|---|---|---|
+| saikyo/2026/20261213-s1-a〜d.html | 4 | +258 −240 | 1st Stage の4卓の結果（順位・通過／敗退）と、各選手の「他の対局」に 2nd Stage の卓 |
+| saikyo/2026/20261213.html | 1 | +7 −7 | 1st Stage の対局のページの結果 |
+| saikyo/2026/20261214.html・20261214-s1-a.html・20261214-s1-b.html | 3（新規） | +484 | 2nd Stage（ベスト8 A卓・B卓）の対局と卓のページ |
+| saikyo/2026/index.html | 1 | +3 −2 | 2026年度の一覧に 2nd Stage |
+| saikyo/2011〜2026 の過去の卓のページ（上の 2026-12-13・14 を除く） | 101 | 各 +10 −10 前後（4件は +10 −1、1件は +20 −20） | 1st Stage・2nd Stage の出場者の「<選手>の他の対局（N件）」の件数と、2nd Stage の卓のカードが足され、古い順の1件が外れる |
+| saikyo/players/index.html・saikyo/vs/index.html・saikyo/ask-players.json | 3 | +7 −7 | 個人成績・対戦成績のデータ（出場回数・成績の配列） |
+| saikyo/ranking/（appearances・champion・final・games・pass-rate・streak） | 6 | +111 −145 | ランキング（出場回数・通過率など） |
+| sitemap-saikyo.xml | 1 | +124 −109 | 2nd Stage の3ページの追加と、変わったページの lastmod |
+| pro/<選手>/index.html・plans.ics（matsuda・shimizu・miyauchi・okazaki・furuhashi・kuwada・sarukawa） | 14 | — | 今後の予定: 通過の5人は 1st Stage（12-13）から 2nd Stage（12-14）の卓へ。敗退の桑田・猿川は予定が消え、猿川は「今後の予定」の面と説明文の「今後の予定・」が無くなった。桑田は「3回出場」→「4回出場」 |
+| pro/kei.takahashi.35/index.html・pro/kenji.katsumata.17/index.html | 2 | +6 | **想定外（下）**。note の記事 |
+| pro/plans.json・pro/compare.json | 2 | +2 −2 | 今後の予定のデータ・比べる面の出場回数（:3→:4） |
+| sitemap-pro.xml | 1 | +9 −9 | 変わった pro/ のページの lastmod |
+| workers/ask/data-schedule.json | 1 | +1 −1 | 質問欄の予定のデータ（12-13 の 1st Stage → 12-14 の 2nd Stage） |
+
+想定外の行（1st Stage の結果・2nd Stage の卓組とそれに伴う成績・ランキング・予定・サイトマップで説明できない）:
+
+| ページ | 足された行 |
+|---|---|
+| pro/kei.takahashi.35/index.html | 「記事」の面（新しく出た）と、記事 https://note.com/jpml/n/n2094a940d936 のカード |
+| pro/kenji.katsumata.17/index.html | 記事 https://note.com/jpml/n/n2094a940d936 のカード（既存の n1c519935b876 に加わった） |
+| pro/masatoshi.sarukawa.17/index.html | 「記事」の面（新しく出た）と、記事 https://note.com/jpml/n/nc31c5fd537bd のカード（同じページの予定の消えた分は説明できる） |
+
+- 出どころの見込み: pro/ は「記事」シート（R_その他のブック）の「表示」が Y の行を出す（`scripts/generate_pro_pages.py` の記事の面、#703。note の新着は `scripts/feed_note_articles.py` が「表示」を空で足し、平野さんが確かめて Y にする）。2つの記事の見出し画像は d83e61a（2026-12-11）から data/note_thumbs.json にあり、直前の pro/ の再生成 dc71ca7（12-12 23:19Z）には出ていない。その後の 40 分ほどの間に「記事」シートでこの行が表示になったと見られる（シートは読んでいないので確かめていない）
+- 指示の止まる条件「手順2で、説明できない種類の行がある」に当たるため、ここで止めた。コミットは戻していない。手順3（本番の確かめ）は行っていない
+
+生成物に出た値（コミット 27d194d の HTML から。本番では確かめていない）:
+
+| 卓 | 対局者（順位・通過／敗退） |
+|---|---|
+| 1st Stage ベスト16 A卓（20261213-s1-a） | 清水香織 1位通過・近藤千雄 2位通過・醍醐大 3位敗退・下石戟 4位敗退 |
+| 1st Stage ベスト16 B卓（20261213-s1-b） | ハナムラ 1位通過・日向藍子 2位通過・猿川真寿 3位敗退・菅原拓也 4位敗退 |
+| 1st Stage ベスト16 C卓（20261213-s1-c） | 岡崎涼太 1位通過・古橋崇志 2位通過・小川光 3位敗退・朝倉康心 4位敗退 |
+| 1st Stage ベスト16 D卓（20261213-s1-d） | 松田彩花 1位通過・宮内こずえ 2位通過・桑田憲汰 3位敗退・多井隆晴 4位敗退 |
+| 2nd Stage ベスト8 A卓（20261214-s1-a） | 岡崎涼太・清水香織・日向藍子・宮内こずえ |
+| 2nd Stage ベスト8 B卓（20261214-s1-b） | 近藤千雄・ハナムラ・古橋崇志・松田彩花 |
+
+- 2nd Stage の卓は生成物に出た（「表示」の確かめは要らなかった）。2nd Stage の出場者で「プロ」「連盟プロ以外」から引けない名前・SNS ブックに写真の無い名前は、止めたので確かめていない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1213-snu
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-SNU-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-snu
+- 確認用URL: なし（再生成は cloudflare 上のワークフローのコミット 27d194d。Workers Builds は mj・mj-ask とも成功）
+- マージ: 成果物なし（ログと決定だけを cloudflare へ入れた: 0010409。push 前に check-assets を作業ブランチで手動実行して success〈run 49043540375〉）
+- issue: なし
+- 判断が必要なこと:
+  - 再生成のコミット 27d194d に、最強戦シートの変更で説明できない行があった: pro/kei.takahashi.35・pro/kenji.katsumata.17・pro/masatoshi.sarukawa.17 に note の記事（n2094a940d936・nc31c5fd537bd）が足された（`## 経過`「手順2」の表）。「記事」シートで表示にした行なら、そのまま本番に出てよいか。コミットは戻していない（本番に出ている）
+  - 止まる条件に当たったため手順3（本番で 1st Stage の結果・2nd Stage の卓組・トップ・2026年度の一覧を確かめる）を行っていない。続きの指示で行うか
+- 未確認の項目: 2nd Stage の出場者で「プロ」「連盟プロ以外」から引けない名前・SNS ブックに写真の無い名前があるか／平野さんのシートの更新の時刻（今朝の毎朝の運行より後か）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ff1326a4）: https://github.com/retroeater/mj-logs/tree/main/guide/ff1326a4
+ガイド文書（この版を写した時点の最新、mj 57c23693）: https://github.com/retroeater/mj-logs/tree/main/guide/57c23693
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff1326a4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
