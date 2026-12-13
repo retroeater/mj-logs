@@ -396,6 +396,9 @@ Chat-Ref: CHAT-1213-RSC-54
 
   - 12/17 9:00 に失効する11月分のクレジットで、まず「映画」シートの127作品を Claude API の Web 検索で確かめる。（以下略、決定3つと「作業中の回答: なし」）
   ```
+- cloudflare へマージした（5c14b94bb5）
+- #388 にコメントした（issuecomment-7662925657）
+
 ## 報告
 
 - 状態: 完了
@@ -405,8 +408,8 @@ Chat-Ref: CHAT-1213-RSC-54
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-RSC-54.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-rsc
 - 確認用URL: なし（生成物・ページは変えていない）
-- マージ: （マージ後に書く）
-- issue: （コメント後に書く）
+- マージ: ログと決定のみ（5c14b94bb5。work/1213-rsc-log から。work/1213-rsc のコードはマージしない）
+- issue: #388 に件数・推奨ごとの件数・実額をコメントした（https://github.com/retroeater/mj/issues/388#issuecomment-7662925657 ）。本文・状態・ラベルは変えていない
 - 判断が必要なこと:
   1. 作業ブランチ: work/1213-rsc はリモートに無く、ローカルに残ったもの（origin/cloudflare の祖先でない）を、指示文の「ローカルに残っていれば使ってよい」に従って使い、push してリモートに作り直した。docs/notes/cloud-sessions.md「作業ブランチの用意」はこの状態では止まるとしているので、指示文の個別の指定を優先したことになる。
   2. 指示文の案からの変更:
