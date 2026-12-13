@@ -1,7 +1,7 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 03:46 JST（見た範囲: 2026-12-13 01:46 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: schedule（main）
+- 書き出した時刻: 2026-12-14 04:05 JST（見た範囲: 2026-12-13 02:05 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
@@ -13,6 +13,7 @@
 - 2026-12-13 09:58 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49048497985
 - 2026-12-13 09:59 regenerate-page.yml failure（workflow_dispatch・work/1213-sug）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/49048637945
 - 2026-12-13 11:07 regenerate-page.yml failure（workflow_dispatch・work/1213-fcs-drop）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/49054640309
+- 2026-12-14 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/49150374550
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -49,7 +50,7 @@
 
 - 【新】#741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/713
-- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/679
+- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-14） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/572
 - 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-01） https://github.com/retroeater/mj/issues/545
@@ -66,15 +67,6 @@
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
 - ページの最新のエントリ: 2026-12-11（読めた総数 318件）
-- 2026-12-10 プロジェクトタグ用 Admin API が利用可能になりました https://claude.com/ja/changelog/project-tags-admin-api-beta
-  - 分類: 段階 ベータ版／製品 Claude／機能 管理者コントロール／部門 IT および管理者／プラン Enterprise
-  > Claude Enterprise の組織は、ベータ版として自社システムからプロジェクトタグを設定できるようになりました。これにより、使用状況およびコストレポートを既存のコードでグループ化できます。
-- 2026-12-10 Claude Duet が研究プレビューを終了 https://claude.com/ja/changelog/claude-duet-out-of-research-preview
-  - 分類: 製品 Claude・Claude Duet／プラン Individual・Team
-  > Claude Duet は、メールやカレンダーなどの接続済みツールを確認し、指示を待たずにタスクを開始するプロアクティブなエージェントです。研究プレビューを終了しました。Pro、Max、Ultra、Team plan でご利用いただけます。
-- 2026-12-10 既存の Claude アカウントで artifact の招待を承認する https://claude.com/ja/changelog/accept-artifact-invites-existing-account
-  - 分類: 製品 Claude／機能 Artifacts／プラン Individual
-  > Claude で使用していないメールアドレスに送られた招待でも、既存の Claude アカウントで artifact の招待を承認できるようになりました。
 - 2026-12-11 Claude の稼働状況ページで、稼働率を成功したリクエストに基づいて測定するようになりました https://claude.com/ja/changelog/status-page-uptime-from-requests
   - 分類: 製品 Claude・Claude Platform・Claude Code
   > Claude の稼働状況ページに表示される稼働率は、成功したリクエストの割合から算出されるようになりました。稼働率は Claude API の各モデルクラス、claude.ai、Claude Code ごとに個別に表示されます。
