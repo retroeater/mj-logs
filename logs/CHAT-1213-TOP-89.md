@@ -65,6 +65,30 @@
 - 待つ前に確かめたこと（読むだけ）:
   - ID の置き方: 既存のスプレッドシートはどれも `scripts/lib/<名前>.py` の定数 `SPREADSHEET_ID`（Secret は鍵だけ）。書き込み先は `scripts/lib/sheets_write.py` の `WRITABLE` に足す形。同じ置き方（定数）にする
   - 未マージの work/ との重なり: `.github/workflows/run-daily.yml` と `scripts/lib/sheets_write.py` を変えているのは work/1115-rsc-autowrite だけ。そのブランチは `sheets_write.py` の `WRITABLE`（書き込み先の一覧）に1行足し、`check_writable()` の文言の末尾を変え、`append_rows()` に引数を足している。この指示でも `WRITABLE` に1行足し、`check_writable()` の文言に足し、`append_rows()` を呼ぶ（変えない）ことになる。追記どうしで両立するが、同じ一覧・同じ関数の同じ行なので、止まる条件「同じ行・関数を変えている」に当たる（判断が必要なこと）
+- 平野さんの回答（Code の画面、2026-12-13）: スプレッドシートの ID が貼られた。`scripts/lib/sheets_write.py` の `WRITABLE` と `check_writable()` の文言に足して進めてよいかを選択肢で伺い、「足して進める」の回答
+- 同じ指示文がもう一度貼られた（中身は同じ）。着手済みなのでやり直さず、URL 待ちのまま ID を待った
+- シートの確かめ（check-sheets-reader.yml を作業ブランチで手動実行、headers あり。run 49117693585、success）: ログインなしでは読めない・読み取り用のサービスアカウントで読める（期待どおり）。シートは「更新情報」の1つ、1行・7列（見出しだけ）、見出しは ID・日時・種類・題・URL・表示・更新者（2026-12-11 の決定と同じ）。書き込み用のサービスアカウントの共有は、下の書く実行が通ったことで確かめた
+- 作り方（選んだものと理由）:
+  - **置き場所**: チャット側の案は run-daily.yml に1段足す形。実物の run-daily.yml は「書く手動実行は各本の画面で行う（入力を scheduled 以外に設けない）」と決めていて、run-daily に直接足すと、作業ブランチで更新情報だけを書いて確かめる入口が作れない。**update-sns-book.yml に job を足した**（毎朝 run-daily の `sns` から動く。書き込みの鍵が同じという理由で note の新着の job `note` が既に同じワークフローにある。手動の mode に `updates` を足し、更新情報だけを動かせる）。run-daily.yml は変えていない。新しいワークフローのファイルは足していない
+  - **元の読み方**: トップの面と同じ（`scripts/generate_top_page.py` の `load_new_episodes()`・`load_books()`・`load_articles()` を呼ぶ。`generate_top_page.py` は変えていない）。記事は「記事」シートの「表示」が Y の行、番組は3番組の公開済みで各話のページのある回、書籍は在籍者の本
+  - **冪等**: 行の ID（記事は `a-` + URL の SHA-1 の先頭12桁、番組は `e-` + 動画ID、書籍は `b-` + ISBN13）がシートに無い行だけを末尾に追記する。既にある行は書き換えない
+  - **最初の1回**: 「今ある行を日時つきで種として書く」にした（日時の境を定数にする案は採らない。境の定数は、境より前の行を持たないので、後の段の RSS や「いつからあるか」に使えず、境の前後で扱いが分かれるため）。種の行の日時は元の日付（記事は公開日、番組は公開日時、書籍は発売日）。元の日付が今より後（未発売の本）だけ今の時刻。種にするのは、その種類の自動の行がまだ無いときと、一度に10件（`SEED_OVER`）を超えて見つけたとき（番組のシートが読めなかった翌日にまとめて見つかる分を新着にしないため）。ふだんの新着の日時は見つけた時刻（「表示」を後から Y にした記事も、見つけた朝の時刻）
+  - **JSON**: `top/updates.json`（トップの JSON の置き場所 `top/birthdays.json` と同じ場所・同じ形〈名前つきの配列の配列〉）。`{"updates": [[ID, 日時, 種類, 題, URL, 更新者], …]}`、「表示」が Y・日時が今以前・直近90日（`JSON_DAYS`。`簡略化:`）。push は依存を入れない job `updates_json`（#668 の形。check-image-links.yml の `gone_list` と同じ）
+  - **ID の置き方**: 既存のスプレッドシートと同じく `scripts/lib/updates_book.py` の定数（リポジトリは private。コミットのメッセージ・ログ・issue には書いていない）
+- 手動実行（update-sns-book.yml、作業ブランチ、mode: updates）:
+
+  | 回 | dry_run | run | シートの行（実行の前） | 足した行 | 種類ごと | 日時の範囲 |
+  | --- | --- | --- | --- | --- | --- | --- |
+  | 1 | あり | 49118411482 | 0 | （書かない）333 | 書籍 156・番組 120・記事 57（どれも種） | — |
+  | 2 | あり | 49118510470 | 0 | （書かない）333 | 同じ | 今日の日付になる行は書籍の1件（未発売の本）だけ |
+  | 3 | なし | 49118596531 | 0 | 333 | 書籍 156・番組 120・記事 57（どれも種） | 書籍 1978-12-01 〜 2026-12-13（今日の日付は1件）、番組 2016-08-08 〜 2026-12-03、記事 2025-01-13 〜 2026-12-04 |
+  | 4 | なし | 49118708516 | 333（自動 333） | 0 | — | — |
+
+  - 3回目で job `updates_json` が `top/updates.json`（18件: 番組 8・記事 7・書籍 3。直近7日は1件）を作業ブランチにコミットした（8fd3fdd385）。4回目は行が増えず、JSON も変わらずコミットなし
+  - 書いた行の題・URL はログに写していない。実行のログ・実行サマリにも件数と日時の範囲だけが出る
+- テスト: `scripts/tests/test_feed_updates.py`（17件: 種類ごとの読み取り・冪等・最初の1回・一度に多いとき・種類ごとの種・「表示」N と空・日時の読めない行・今より後・古い行・見出しが違うと止まる・書いてよい先）。`python3 -m unittest discover -s scripts/tests` Ran 3297、OK (skipped=1)。`node --test scripts/tests/js/*.test.js` 174 pass。commit-push の呼び出し元を固定する検査（test_push_credentials.py）に `update-sns-book.yml:updates_json` を足した。docs/notes に文書を足すと handover.md の表の行を求める検査（test_handover_notes_table.py）が落ちたので、表に1行足した（規則の追加ではない）
+- docs: docs/notes/updates-feed.md（シートの列・手で書く行の書き方・書き足し・JSON）を足し、github-actions.md（update-sns-book の行）・static-generation.md（トップの行）・live-channel-write.md（書き込みを許す先）に1か所ずつ足した
+- 未マージの work/ との重なり（確かめ直し）: `scripts/lib/sheets_write.py` は work/1115-rsc-autowrite と同じ箇所（平野さんの回答のとおり足した。そのブランチは cloudflare との間で既に `sheets_write.py` を含む6ファイルが衝突している）。`.github/workflows/update-sns-book.yml`・`scripts/check_sheets_reader.py`・`scripts/tests/test_push_credentials.py`・docs/handover.md を変えている未マージのブランチは無い。docs/notes/github-actions.md は work/1103-ryo5（別の行。cloudflare との間で既に衝突）、static-generation.md は work/1212-fcs-pub・work/1213-sug・work/1213-top（別の行。試しのマージで衝突なし）
 
 ## 報告
 
@@ -84,12 +108,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fd1556a）: https://github.com/retroeater/mj-logs/tree/main/guide/2fd1556a
+ガイド文書（この版を写した時点の最新、mj e24df93b）: https://github.com/retroeater/mj-logs/tree/main/guide/e24df93b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fd1556a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
