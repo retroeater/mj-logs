@@ -138,15 +138,44 @@ origin/cloudflare に対する生成物の差:
 - 再生成の後のテスト: node 174 件 pass、python 3278 件 OK（skip 1）
 - check-assets.yml（作業ブランチ、run 49054441756）: success（149e328668）
 
+### マージ
+- push の前の再 fetch で origin/cloudflare が進んでいた（ログ・決定・style.css・_redirects・data-saikyo.json）。触る箇所（suggest.js・pro.js・top_ask.js・nav.js・generate_houou_pages.py）は変わっていない。merge で取り込み、衝突なし（1ca5bad37d）。data-saikyo.json は cloudflare 側と同じになった
+- 取り込み後: node 174 件 pass、python 全件 OK（skip 1）、check-assets.yml（run 49054678676）success（1ca5bad37d）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` 真を確かめ、`git push origin work/1213-sug:cloudflare`（db6d8fbb8d..1ca5bad37d）
+- check-runs（1ca5bad37d）: Workers Builds: mj・mj-ask とも success
+
+### 本番の確かめ（ヘッドレス Chromium、390×844・hasTouch、UA に mj-internal）
+| ページ | 確かめ | 結果 |
+|---|---|---|
+| pro/compare/ | suggest.js の `<script>` と候補の行の id（「さとう」） | `<script>` あり。10行すべて `mj_suggest_<n>_<i>`（mj_suggest_1_0…） |
+| ナビの AI 検索（pro/ で開く） | 候補の行の id（「さとう」） | 10行すべて `mj_suggest_<n>_<i>`（mj_suggest_2_0…） |
+| houou/players/ | 旧名「今里之彦」 | 今の名前「今里邦彦」が候補に出る |
+
+### issue
+- #752 に状態のコメント（段2を終えたこと・残りは段3〈live/・title/〉と段4〈saikyo/vs・log/・calendar/ の消すボタン・許可リストを空に〉）: issuecomment-7664192954。閉じない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-sug
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-SUG-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-sug
+- 確認用URL: プレビューあり（URL は最終報告）。本番で pro/compare/・ナビの AI 検索（pro/）・houou/players/ を確かめた
+- マージ: 済（1ca5bad37d）
+- issue: #752（段2を終えた旨をコメント。閉じない）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj db6d8fbb）: https://github.com/retroeater/mj-logs/tree/main/guide/db6d8fbb
+ガイド文書（この版を写した時点の最新、mj 1ca5bad3）: https://github.com/retroeater/mj-logs/tree/main/guide/1ca5bad3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
