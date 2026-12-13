@@ -59,29 +59,101 @@
 - 着手前の確認: 同じ Chat-Ref のコミットなし。ACF は最初の指示でないため識別子の重複確認は対象外。新しいコンテナで、`git fetch --prune origin`・`git fetch --unshallow origin` のあと、work/1214-acf はローカル・リモートとも無く、origin/cloudflare（d33fa44ea0）から作成
 - 手順0: 指示欄の末尾は指示文の最後の行と一致
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
+- #357 に着手中のコメントを書いた（https://github.com/retroeater/mj/issues/357#issuecomment-7682369491 ）
+
+### 手順1: 通知の対象
+
+- `python3 scripts/cleanup_logs.py --dry-run --json`（d33fa44ea0。このコンテナの日付は 2026-12-13）: 削除の対象1件、通知43件（うち待っているだけ1件）
+- 通知の表に出るもの（pending 21件・violation 21件・unreadable 0件）は、前提の42件と名前まで同じ（差なし）
+- 待っているだけ（表に出ない）: CHAT-1205-PRP-79
+
+**① 判断待ち・中断 21件の列**（続きを辿った。末端はどれも「判断待ち」で、続きなし）
+
+| 系列 | 列（古い順） | 末端のログ | 末端の状態 |
+|---|---|---|---|
+| PRP | CHAT-1104-PRP-14 → PRP-18 → PRP-19 → PRP-20 → CHAT-1201-PRP-37 → PRP-38 → PRP-39 → PRP-41 → PRP-42 → PRP-43 → PRP-44 → CHAT-1202-PRP-45 → PRP-46（13件） | CHAT-1202-PRP-46 | 判断待ち |
+| PRP | CHAT-1130-PRP-21 → PRP-22（2件） | CHAT-1130-PRP-22 | 判断待ち |
+| PRP | CHAT-1203-PRP-47 → PRP-48（2件） | CHAT-1203-PRP-48 | 判断待ち |
+| PRP | CHAT-1203-PRP-49 → PRP-50（2件） | CHAT-1203-PRP-50 | 判断待ち |
+| PRP | CHAT-1204-PRP-72（1件） | CHAT-1204-PRP-72 | 判断待ち |
+| LVP | CHAT-1127-LVP-50（1件） | CHAT-1127-LVP-50 | 判断待ち |
+
+**② 完了なのに「判断が必要なこと」か「エラー」が「なし」でない 21件**（項目の名前だけ）
+
+| 系列 | ログ | 「なし」でない項目 |
+|---|---|---|
+| PRP | CHAT-1130-PRP-30 | 判断が必要なこと、未確認の項目 |
+| PCR | CHAT-1204-PCR-05 | 判断が必要なこと、未確認の項目 |
+| PRP | CHAT-1204-PRP-65 | 判断が必要なこと、未確認の項目 |
+| PRP | CHAT-1204-PRP-67 | 判断が必要なこと、未確認の項目 |
+| PRP | CHAT-1204-PRP-69 | 判断が必要なこと、未確認の項目 |
+| PRP | CHAT-1204-PRP-70 | 判断が必要なこと、未確認の項目、エラー |
+| PRP | CHAT-1204-PRP-73 | 判断が必要なこと、未確認の項目 |
+| PCR | CHAT-1205-PCR-06 | 判断が必要なこと、未確認の項目 |
+| PRP | CHAT-1205-PRP-74 | 判断が必要なこと、未確認の項目、エラー |
+| PRP | CHAT-1205-PRP-85 | 判断が必要なこと |
+| PRP | CHAT-1205-PRP-86 | 判断が必要なこと |
+| PRP | CHAT-1205-PRP-87 | 判断が必要なこと |
+| PRP | CHAT-1205-PRP-90 | 判断が必要なこと、未確認の項目 |
+| PRP | CHAT-1205-PRP-91 | 未確認の項目、エラー |
+| PRP | CHAT-1205-PRP-94 | 判断が必要なこと、未確認の項目 |
+| WKP | CHAT-1205-WKP-35 | 判断が必要なこと、未確認の項目 |
+| WKP | CHAT-1205-WKP-36 | 判断が必要なこと |
+| WKP | CHAT-1205-WKP-37 | 判断が必要なこと、未確認の項目 |
+| PRP | CHAT-1206-PRP-103 | 判断が必要なこと、未確認の項目 |
+| PRP | CHAT-1206-PRP-113 | 判断が必要なこと |
+| PRP | CHAT-1206-PRP-97 | 判断が必要なこと |
+
+### 手順2: 渡す先
+
+- #641（PRP）・#564（WKP）は open
+- PCR: CHAT-1204-PCR-05・CHAT-1205-PCR-06 の報告の issue は #668 で、closed。系列の最新のログ CHAT-1208-PCR-11 の報告の issue は「#619（閉じた）・#668（閉じた）」で、選べる open の issue が無い。**コメントせず、判断が必要なことに書いた**
+- LVP: CHAT-1127-LVP-50 の報告の issue は #362・#688 で、どちらも closed。系列の最新のログ CHAT-1213-LVP-136 の報告の issue は #475（open）なので、#475 に書いた
+- 同じ趣旨のコメント（#357 の 12/14 の通知を受けたもの）は、#641・#564・#475 の 2026-12-12 以降のコメントに無かった
+- 渡す先の他セッションの着手中コメント: #564 に WKP の系列の着手中（2026-12-12、CHAT-1213-WKP-65・66）がある。止まる条件ではないので、コメントを足すだけで進めた
+
+| 系列 | 件数 | 渡した先 | コメント |
+|---|---|---|---|
+| PRP | 36件（① 20・② 16） | #641 | https://github.com/retroeater/mj/issues/641#issuecomment-7682387378 |
+| WKP | 3件（②） | #564 | https://github.com/retroeater/mj/issues/564#issuecomment-7682387625 |
+| LVP | 1件（①） | #475 | https://github.com/retroeater/mj/issues/475#issuecomment-7682387792 |
+| PCR | 2件（②） | 渡していない | 選べる open の issue が無い |
+
+- コメントの直し方の文は、docs/notes/branch-operations.md「作業ログの寿命」と docs/instruction-template.md の「続きの指示」の項目の今の文面に合わせた（前提の文のとおり）
+- コメントは REST（`gh api repos/retroeater/mj/issues/<番号>/comments -F body=@<ファイル>`）で書いた。本文はファイルに Write で書き、シェルで展開していない
+
+### 手順3
+
+- #357 に渡した先をコメントした（https://github.com/retroeater/mj/issues/357#issuecomment-7682389655 ）
+- docs/decisions/operations.md に決定を足した
+
+### マージ
+
+- 変更はログと docs/decisions/operations.md だけ。push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1214-acf:cloudflare` → `d33fa44ea0..6080fe4114`
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 判断待ち
 - ブランチ: work/1214-acf
-- ログ: https://github.com/retroeater/mj/blob/work/1214-acf/docs/logs/CHAT-1214-ACF-57.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ACF-57.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-acf
 - 確認用URL: なし
-- マージ: 未
-- issue: #357
-- 判断が必要なこと: なし
+- マージ: 済（ログと決定のみ。d33fa44ea0..6080fe4114）
+- issue: #357（着手中・渡し先のコメント）・#641・#564・#475（担当の系列へ渡すコメント）
+- 判断が必要なこと:
+  - PCR の系列の2件（CHAT-1204-PCR-05・CHAT-1205-PCR-06、どちらも完了なのに「判断が必要なこと」が「なし」でない）は渡していない。ログの issue も系列の最新のログの issue（#619・#668）も閉じていて、選べる open の issue が無い。PCR の系列のチャットへ直接渡すか、ACF が状態を直してよいかを決める
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b6d85423）: https://github.com/retroeater/mj-logs/tree/main/guide/b6d85423
+ガイド文書（この版を写した時点の最新、mj b39c96c3）: https://github.com/retroeater/mj-logs/tree/main/guide/b39c96c3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6d85423/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/16bd1cb9.md
