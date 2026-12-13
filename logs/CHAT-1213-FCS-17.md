@@ -111,7 +111,7 @@
 
 ## 報告
 
-- 状態: 判断待ち（止まる条件に当たった。「鳳凰」シートには書いていない）
+- 状態: 判断待ち（止まる条件に当たった。「鳳凰」シートには書いていない） / 続き: CHAT-1213-FCS-18
 - 確認用URL: なし（書き込み・再生成をしていないので、昇降級予測のページは変わっていない）
 - マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり。差分にコードを含むので、ログと決定も cloudflare へ入れていない）
 - issue: #376（open。本文・状態・ラベルは変えていない。コメント 7662957377〈着手中〉・7663260554〈結果〉）
@@ -162,12 +162,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 320c5550）: https://github.com/retroeater/mj-logs/tree/main/guide/320c5550
+ガイド文書（この版を写した時点の最新、mj 6e79aa9f）: https://github.com/retroeater/mj-logs/tree/main/guide/6e79aa9f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md

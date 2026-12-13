@@ -127,16 +127,106 @@
 - 部品（suggest.js）に足した設定: `onShow(行|null, idle)`・`scrollActive`。ほかのページの動きは変えない（渡さなければ何もしない）
 - 写さない検査の許可リストから pro.js・top_ask.js を外した
 - テスト: node 169 件・python 全件 OK（skip 1）。足した node の検査10件のうち、元のコード（origin/cloudflare の pro.js・top_ask.js・suggest.js）で落ちたのは3件（compare の Esc の2段・2人目の一覧・「戻る」）。ほかの3件は今の動きを保つ検査で、対象を外して落ちることを確かめた（submit で閉じるのを外す・`pickOnly` を足す・部品の Esc の stopPropagation を外す・`scrollActive` を外す）
+- docs/notes: houou-top.md（search.json の列）・ask-worker.md（ナビの候補）・pro-pages.md（比較ページの入力欄）・static-generation.md「候補の部品」を直した（4be89af56c）。残りの候補の一覧から「top の質問」を外した（top_ask.js はナビの欄だけで、今回移した）
+
+### レビュー（docs/notes/self-review.md）
+
+1回目（7cdccfdbda まで、新しい文脈のサブエージェント）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: pro/compare で部品が閉じるたびに onShow(null) が状態の文を空にし、「選手のデータを読み込めませんでした」が消える（元は残った） | 直した（369e40b9cf。消すのは0件の文だけ。検査を1本足し、直す前の形で落ちることを確かめた） |
+| 要修正: pro.js の `簡略化:`（比較ページの DOM のつなぎは検査が無い）が、検査を足した後の事実と合わない | 直した（369e40b9cf。検査の無い残り〈欄の外での戻し・?a=&b= の描画〉に絞った） |
+| 提案: 読み込み前に触れた欄が読み込み後に隠れても候補が出うる（元は `!input.hidden` を見ていた） | 直した（369e40b9cf）。ただし2回目のレビューで要修正が出た（下） |
+| 提案: 値の入った欄へ戻ったとき、元は focus で照合の結果を出し直したが、部品は空欄のときだけ描く（次のキーまで出ない） | 意図どおり（部品の決まった形。league.js と同じ。ここに書いておく） |
+| 提案: `PRO_OLDS`・`load_old_names` は scripts/lib/pro_search.py に置くのが既存の形 | 見送り（変える範囲が generate_houou_pages.py までで、lib は範囲の外。#752 のコメントに移す） |
+| 提案: ↑↓ の preventDefault は候補が開いているときだけになった・suggest.js を読み終える前に送ると答えの上に候補を描く余地（元の ensure().then(render) にも同じ競合） | 意図どおり（部品の形・前からある競合） |
+
+2回目（369e40b9cf だけ）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 隠れた側に `[]` を返すと、部品が `onShow([], false)` を呼び「該当する選手はいません」が出る（?a= で開き、読み込みの前に a の欄へ打った場合。サブエージェントが node の探りの検査で再現） | 直さない（往復の上限を超えるため。直し方の案は「判断が必要なこと」） |
+| 提案: 隠れた側の手当に検査が無い | 上と一緒に扱う |
+
+### 重さ（手元のサーバ、移す前 = origin/cloudflare の worktree・後 = 作業ブランチを交互に8回、390×844・hasTouch・CPU 6倍遅く、写真は読む）
+
+| ページ | 打った文字 | フレームの最大の中央値（前→後） | スクリプトの時間の中央値（前→後） | 候補の数（8回とも） |
+|---|---|---|---|---|
+| pro/compare/ | 佐 | 61 → 61ms | 31 → 30ms | 17 |
+| pro/compare/ | な | 62 → 64ms（+3%） | 30 → 33ms（+3ms） | 20 |
+| ナビの AI 検索（pro/ で開く） | 佐 | 144 → 144ms | 38 → 39ms | 10 |
+| ナビの AI 検索（pro/ で開く） | なつめ | 138 → 140ms（+1%） | 35 → 36ms | 2 |
+
+判定（スクリプト +5ms 以下・フレームの最大 +15% 以下）はすべて内。手順1の「移す前」はこの交互の計測の前の側（移した後と同じ回で測った）。
+
+### ヘッドレス Chromium の操作（手元のサーバの作業ブランチ、390×844・hasTouch、外のホストは止めた）
+
+| ページ | 操作 | 結果 |
+|---|---|---|
+| pro/compare/ | ひらがな「なつめ」・「さとう」 | OK（2件・10件） |
+| pro/compare/ | 変換中の Enter・Esc（compositionstart と isComposing・keyCode 229） | OK（選ばない・閉じない） |
+| pro/compare/ | 指で候補の行（page.tap） | OK（1人目に入りカードに替わる。フォーカスは2人目の欄へ） |
+| pro/compare/ | 2人目の欄 | OK（2人目の一覧に出る。1人目の選手を除く。1人目の一覧は閉じたまま） |
+| pro/compare/ | 指で欄の消すボタン（page.tap） | OK（欄は空、フォーカスは欄のまま） |
+| pro/compare/ | Tab | OK（候補を閉じて次〈消すボタン〉へ） |
+| pro/compare/ | 1件の Enter | OK（選ぶ） |
+| pro/compare/ | Esc の2段（「変更」の途中） | OK（1回目は候補だけ閉じ、2回目で元の選手に戻る） |
+| pro/compare/ | 「変更」で候補を出して欄の外を押す | OK（候補を閉じ、元の選手に戻る） |
+| ナビ（pro/・log/・houou/players/） | ひらがな「なつめ」・「さとう」 | OK（pro/・houou/players/ は2件・10件。log/ は投稿のあるプロだけなので0件で、投稿者の名前の頭2字では1件） |
+| ナビ（3ページ） | 行の id | OK（`mj_suggest_<n>_0`） |
+| ナビ（3ページ） | 変換中の Enter・Esc | OK（送らない・候補も欄も閉じない） |
+| ナビ（3ページ） | Esc の2段 | OK（1回目は候補だけ、2回目で欄を閉じる） |
+| ナビ（3ページ） | Tab | OK（候補を閉じる） |
+| ナビ（3ページ） | 1件の Enter | OK（選ばず AI に送り〈POST /api/ask が1回〉、候補を閉じる） |
+| ナビ（3ページ） | 指で候補の行 | OK（pro/・houou/players/ は pro/ の個別ページへ、log/ は log/ の投稿者の絞り込みへ） |
+| ナビ（3ページ） | 「戻る」の欄の値 | 確かめられない（ヘッドレス Chromium は bfcache に入らず読み直した〈navigation type が back_forward で、欄は作られていない〉。戻す処理は node の検査〈pagehide → pageshow persisted〉で確かめ、iPhone の ⑥ で見る） |
+| houou/players/ | 旧名で引く | OK（houou/search.json の旧名 22語すべてで今の名前の候補が出る） |
+
+スクリプト: scratchpad の verify4.js（後で使わないので置き場所は scratchpad のまま）。
+
+### 生成の確かめ
+
+- regenerate-page.yml を作業ブランチで dry_run（pro_pages houou_pages ouka_pages jwrc_pages wrcr_pages、compare_ref=origin/cloudflare。run 49048883150、success）: 作業ブランチのコードで生成した結果とコミット済みのファイルの差は0件（手で足した pro/compare/index.html の `<script>` の行も生成と同じ）。比べる側も「差分なし」
+- 1回目の dry_run（run 49048637945）は compare_ref に `cloudflare` を渡して比べる側の worktree が作れず失敗した（生成の差は同じく0件）。`origin/cloudflare` でやり直した
+- プレビュー: Workers Builds は 369e40b9cf で success。pro/compare/ が 200 で suggest.js を読む
+
+### 写真の srcset の関数のまとめる案
+
+今の写し（行は 369e40b9cf）: `srcset2x` と `X_80` が pro.js:442〜448・league.js:31・180〜182・calendar.js:119・195〜197・top.js:198・202〜204 の4か所（前提の3か所に top.js が加わる）。2x が読めないときに srcset を外す処理は league.js:169〜176（`retryWithoutSrcset`）・pro.js:848〜849・calendar.js:224〜225・top.js:207〜213。saikyo.js:9〜25 は大きさ違い（1x が _200x200・src が _400x400）で、外した後に代わりの画像へ替える2段。規則の元は scripts/lib/x_images.py の `srcset_2x()`。
+
+- 置き場所: 新しい小さなファイル `assets/photo.js`（`globalThis.mjPhoto = { srcset2x, retryWithoutSrcset }`、node では module.exports）。search_match.js・suggest.js と同じ形で、使うページの JS より先に読む
+- calendar.js・top.js（pro.js・league.js を読まないページ）からの使い方: 生成の `<script>` の行に photo.js を足す（calendar/・トップ）。古い HTML（キャッシュ）への手当は SUG-03 と同じ形（無ければ srcset を付けないだけ）
+- saikyo.js は入れない（大きさと外した後の動きが違う。まとめるなら大きさを引数にするが、使い手が1つの抽象化になる）
+- 直す段: calendar.js を LVP と SRV（work/1212-srv）が変え終えた後。#752 の段4（saikyo/vs・log/・calendar/ の消すボタン）と同じ指示にすると calendar.js を一度で触れる。検査は scripts/tests/js/photo_srcset.test.js を photo.js に向ける
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1213-sug
+- ログ: https://github.com/retroeater/mj/blob/work/1213-sug/docs/logs/CHAT-1213-SUG-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-sug
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページは pro/compare/・pro/・log/・houou/players/（ナビの AI 検索）。この版の印: houou/players/ の「選手を探す」に旧名「今里之彦」と打つと、候補に今の名前「今里邦彦」が出る（前は0件）
+- マージ: 未（指示のとおり判断待ちで止まる。コードは cloudflare へ入れていない）
+- issue: #752（開いたまま。段3〜4が残る）
+- 判断が必要なこと:
+  1. iPhone でプレビューを見てもらうページと操作: pro/compare/ で ①かなを打ち、変換しないまま候補の行を指で押す ②確定してから押す ③「変更」を押して候補を出し、Esc の代わりに欄の外を押す（元の選手に戻るか）④候補を出したまま欄の消すボタンを押す。ナビの AI 検索（pro/ で開く）で ⑤かなを打ち、変換しないまま候補の行を押す ⑥質問して答えのリンクを開き、「戻る」（欄の値が残るか。ヘッドレス Chromium では確かめられなかった）⑦変換中にキーボードを閉じる。houou/players/ で ⑧旧名「今里之彦」（docs/notes/houou-top.md の名寄せの記録にある旧名）で今の名前の候補が出るか
+  2. 2回目のレビューの要修正（往復の上限を超えたので直していない）: pro/compare を `?a=` で開き、読み込みの前に a の欄へ打つと、読み込み後に a の欄が隠れ、状態の文に「該当する選手はいません」が出る（1回目のレビューの提案を取り入れた assets/pro.js の `candidates()` が、隠れた側に [] を返すため）。直し方の案: 隠れた側も読み込めなかったときと同じく、終わらない Promise を返して何も出さない（1行）。検査を1本足す。続きの指示で直してレビューを受けるかを決めてほしい
+  3. 移して変わった動き（決定のうち）: pro/compare は、値の入った欄へ戻ったとき、次のキーを打つまで候補が出ない（前は focus で出し直した。部品は空欄のときだけ描く、league.js と同じ）。↑↓ は候補が開いているときだけ欄のカーソルを止める。ナビは候補を閉じるのが blur の 150ms 後から、フォーカスが欄と一覧の外へ移ったときに変わった
+  4. 続きの本数: SUG-01 → SUG-02 → SUG-03（完了）→ SUG-04。#752 の段の続きとして数えると4本目（SUG-03 は完了で、判断待ちの続きではない）
+  5. 1回目のレビューの提案（`PRO_OLDS`・`load_old_names` を scripts/lib/pro_search.py へ）は、変える範囲の外なので見送った（#752 にコメントで移した）
+- 未確認の項目: ナビの「戻る」で欄の値が戻ること（実機の Safari の bfcache。ヘッドレス Chromium は bfcache に入らなかった。node の検査では pagehide → pageshow persisted で戻る）
+- エラー: なし（1回目の dry_run が compare_ref の書き方〈`cloudflare`〉で失敗し、`origin/cloudflare` でやり直して success。ログ・決定の一部をシェルの引用符付き heredoc で書いた〈`$`・バッククォートは展開されない形。中身は読み直した〉）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 320c5550）: https://github.com/retroeater/mj-logs/tree/main/guide/320c5550
+ガイド文書（この版を写した時点の最新、mj 6e79aa9f）: https://github.com/retroeater/mj-logs/tree/main/guide/6e79aa9f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md

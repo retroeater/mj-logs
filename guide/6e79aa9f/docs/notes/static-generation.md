@@ -411,6 +411,16 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 - 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。型A'のページ（rh_results・rh_results_detail）は共通の`table.js`（件数の読み上げ・固定ヘッダーの高さだけ。絞り込み欄・ページ送り・`data-*` の設定・画像の代替・`getSearchParam`、`TableConfig` のページ固有の検索欄UI・追加のJSの経路は使うページが無くなり 2026-12-06 に消した）を使う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
 - 鳳凰戦・女流桜花・WRC の旧ページの JS（型C の `leagues.js`、Google Charts 依存の `houou_results.js`・`ouka_results.js`・`wrc_results.js`・`league_ranking.js`、順位変動の `houou_race.js`）は #582 で消した（2026-10-19）。新しいページの JS は `assets/league.js`・`assets/league_race.js`
 
+#### 候補の部品(assets/suggest.js)
+
+検索欄の候補（WAI-ARIA の combobox〈リストの自動補完〉）の共通部品（#752、2026-12-12 の決定、docs/decisions/site-review.md）。
+使うページは suggest.js をページの JS より先に読み、`mjSuggest.bind({ input, list, clear, match, key, draw, onChoose, … })` で欄と一覧（ul）をつなぐ（差すものの一覧は suggest.js の bind の注釈）。
+
+- ページが決めるもの: 照合（`match`。`mjSearch` や saikyo の `playerKey` はページ側のまま）・行の中身（`draw`。CSS は `.mj-houou-suggest*` のまま）・選んだときの動き・空欄のときの行（`idle`。最近見た選手）と「✕」・開いておくか（`pinned`）・選ぶだけの欄か（`pickOnly`。候補が1件なら Enter で選び、送信はしない）・「戻る」で欄へ戻す値（`restore`）
+- 部品が決めるもの: ↑↓（選んでいないときの ↑ は一番下、端で回る）・Enter・Esc（候補が開いていれば1回目は候補だけ閉じ、閉じていれば `onEscape`）・Delete（空欄の行を消す）・変換中のキー（`isComposing` か keyCode 229）は何もしない・欄と一覧の外へフォーカスが移れば閉じる（Tab も）・欄にフォーカスがあるときだけ候補を描く・一覧を押している間は描き直しを持ち越し、同じキーの行は li を使い回す・aria（role・aria-expanded・aria-controls・aria-activedescendant・行の id `mj_suggest_<部品の番号>_<行>`）・消すボタン（mousedown で欄のフォーカスを外さない）・「戻る」（bfcache の pageshow で、少し後〈WebKit が欄を空にした後〉に `restore` の値を欄へ戻す。CHAT-1212-SRV-42）
+- 使っているページ: `assets/league.js` の `createSearch()`（pro/ のトップ・houou/ouka/jwrc/wrcr の個人成績・houou/forecast/）と saikyo/players/（`assets/saikyo.js`）。pro/ のトップは、表の絞り込みに当たる選手だけを候補に出す（`createSearch` の `allow`。判定は `assets/pro.js` が root〈`[data-pro="top"]`〉に置く `mjSuggestAllow(slug)`）。suggest.js を読まない古い HTML（キャッシュ）では、league.js・saikyo.js は例外を出さずに候補なしで動く（欄に名前を入れるだけ）。ほかの候補（live/・nav の質問・top の質問・title・pro/compare・saikyo/vs）は段2〜4で移す。log/ と calendar/ は移さず消すボタンの手当だけ足す（2026-12-12 の判断5・9）
+- 検査は `scripts/tests/js/suggest.test.js`。候補（`role="option"`・`aria-activedescendant`）を suggest.js の外へ写さないことは `scripts/tests/test_suggest_component.py`（許可リストは未移行のファイル。移したら消す）
+
 ### regenerate-page.yml
 
 `docs/notes/github-actions.md`「regenerate-page.yml」へ移した（#492）。

@@ -66,15 +66,133 @@ Chat-Ref: CHAT-1213-SNU-07
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref のコミットは無い。SNU は既存の系列（01〜06）の続き。issue の指定は無い
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。欠けは無い
+- 指示どおり、シート・カレンダー・コード・生成物は変えていない。ワークフローの手動実行（dry-run）も使っていない（0回）
+
+### 読めた所・読めなかった所
+
+- シート（「最強戦」・ABEMA ブック・候補タブ・予定表シート）: 読めない。このコンテナに `SHEETS_READER_SA_KEY` が無い（`generate_saikyo_pages.load_rows()` が「環境変数 SHEETS_READER_SA_KEY がありません」で止まる）。シートの中身は、27d194d の生成物と SNU-05 の run（49042978674）のジョブのログから分かる範囲で書いた
+- 公開カレンダー3つは、公開の iCal（`calendar.google.com/calendar/ical/<ID>/public/basic.ics`）を読んだ（読むだけ）
+  - 「mj_竹書房」（`scripts/generate_calendar_page.py` の `SAIKYO_CALENDAR_ID`）: 「ファイナル 1st Stage（麻雀最強戦2026）」が終日 2026-12-13、「ファイナル 2nd Stage（麻雀最強戦2026）」が終日 2026-12-14。どちらも1日ずれている
+  - 連盟の予定表（`scripts/lib/yotei.py` の `CALENDAR_ID`）: 12/10〜12/15 に最強戦の予定は無い（WRCリーグ・特別昇級リーグ・A2リーグ最終節などだけ）
+  - 「mj_放送対局」（`scripts/lib/live_calendar.py` の `CALENDAR_ID`）: 12/12〜12/15 に最強戦の予定は無い（九州プロリーグ・Focus M・A2リーグ最終節だけ）
+- dry-run は使わなかった。シートの値を読む dry-run は無く（abema: dry_run は【2】を書かずに当たる数を出すだけ）、この調査の問いに答えないため
+
+### 手順1: 元データ（シート・カレンダー）
+
+27d194d の生成物と SNU-05 の run のログから読んだ値:
+
+- 「最強戦」シート: 2026年度「ファイナルトーナメント」の行が2つの対局日に分かれて入っている
+  - 対局日 2026-12-13・1st Stage ベスト16・A〜D卓の16行（順位・結果入り）→ ページ `saikyo/2026/20261213.html`・`-s1-a`〜`-s1-d`
+  - 対局日 2026-12-14・2nd Stage ベスト8・A・B卓の8行（順位・結果なし）→ ページ `saikyo/2026/20261214.html`・`-s1-a`・`-s1-b`
+  - 2026年度でほかに対局日が 2026-12-12〜14 の対局は無い（`saikyo/2026/` に `20261212*` は無く、`20261213*`・`20261214*` は上の2対局だけ）。決勝（ファイナルの決勝卓）の行はまだ無い見込み（ページが無い）
+- ABEMA ブック
+  - 【1】元データ: 対局日の列が無い（読む列は年度・回のID・URL・題名・対局者など・出演の一覧、`scripts/lib/abema_book.py`）。直しは要らない
+  - 【2】最強戦: 機械が毎朝「最強戦」シートから作り直す（卓の鍵＝年度・対局日・対局・ステージ・卓）。シートを直せば次の作り直しで直る
+  - 【3】手動補正: SNU-05 の run のログに、2026年度ファイナルの6卓すべてに ABEMA のライブ枠の URL（`/channels/mahjong/slots/…`、1st Stage の4卓と 2nd Stage の2卓で別の枠）が付いた警告がある。【1】は回（エピソード）の一覧なので、ライブ枠の URL は【3】の行（平野さんの手入力）から来た見込み。その行の対局日は今の鍵（2026-12-13・2026-12-14）のはず。シートを読めないので未確認
+- 調べものの候補タブ（テキスト速報の行）: 照合は対局日を使わない（手順2）。行の「対象」に出る日付は記事の公開日（実際の日付）。直しは要らない。この日程の速報の行があるかはシートを読めないので未確認
+- 連盟の予定表シート: 予定表のカレンダーに最強戦の予定が無いので、シートにも無い見込み（シートは未確認）
+- 「mj_放送対局」: 最強戦の予定は無い（上）。直しは要らない
+- 「mj_竹書房」: 2予定とも1日ずれている（上）
+
+### 手順2: リポジトリ
+
+`git grep -l -E '2026121[234]|2026-12-1[234]|12月1[234]日|竹書房' -- . ':!docs/logs'` は 715 ファイルに当たった。ほかの大会・別件の日付（A2リーグ最終節・WRCリーグ・決定の見出しの日付など）が大半で、最強戦ファイナルの日程に関わる所は次のとおり。
+
+生成物（再生成で作り直される）:
+
+- `saikyo/2026/20261213.html`・`-s1-a`〜`-s1-d`（1st Stage、「12月13日」）、`saikyo/2026/20261214.html`・`-s1-a`・`-s1-b`（2nd Stage、「12月14日」）
+- `saikyo/2026/index.html`（年度ページの一覧と `#saikyo_anchor_map`）、`saikyo/players/index.html`・`saikyo/vs/index.html`（注目の対戦カード「2026-12-14 1組」）・ランキング6つ・`saikyo/ask-players.json`
+- 過去の卓のページの「<選手>の他の対局」のカード（27d194d で 101件が変わった。2nd Stage の卓へのリンクと月日）
+- `sitemap-saikyo.xml`（`20261214*` の3つが 27d194d で足された）
+- `pro/plans.json`・2nd Stage の連盟の選手（岡崎涼太・清水香織・宮内こずえ・古橋崇志・松田彩花）の `pro/<slug>/plans.ics` と個人ページの今後の予定（2026-12-14 の 2nd Stage を指す）・`sitemap-pro.xml`
+- `workers/ask/data-schedule.json`（質問欄の予定。最強戦の予定は `pro_pages` の予定から作る）
+
+生成物でないもの:
+
+- `scripts/generate_calendar_page.py`: 「mj_竹書房」の ID（`SAIKYO_CALENDAR_ID`）を /calendar/ の行に載せるだけ（読む・書く処理は無い。コメントに「リポジトリのほかの所では使っていない」）。予定を書くスクリプト・ワークフローは無い → **リポジトリからは書いていない（手入力のカレンダーの見込み）**。/calendar/ はカレンダーを埋め込んで出すので、カレンダーを直せばそのまま直る
+- `scripts/research_candidates.py`（D のテキスト速報）: 照合は「最強戦」シートの年度・対局名・卓の字で行い（`sheet_table()`）、対局日を使わない。`Sokuho.date` は記事の公開日で、候補タブの「対象」の文字（`sokuho_label()`）にだけ使う。題の形が通常の予選・決勝でない速報（ファイナルなど）は「見つからない」で書く（`parse_sokuho()` の `簡略化:`）
+- `scripts/`・`workers/`・`assets/`・`.github/`・`data/` に、最強戦ファイナルの日付を固定で持つ所は無い（当たったのは別件の日付: `.github/workflows/regenerate-*.yml` の「2026-12-12 の決定」、`assets/*.js` の決定の日付、`data/live_channel_raw.jsonl` の Focus M・A2リーグ など）
+- `scripts/tests/`: 当たりは別件の日付・例。直しは要らない
+- `docs/`（docs/logs を除く）: 最強戦ファイナルの日程を書いた所は無い。`docs/decisions/saikyo.md` の SNU-05・SNU-06 の節は日付を書いていない。`docs/gsc/`（`20261213.html`・`-s1-a`〜`-s1-d` の検索の記録）は過去の記録で、直さない
+- docs/logs（参考）: CHAT-1213-SNU-05・SNU-06 のログは 2nd Stage を `20261214*` と書いている。当時の記録なので直さない
+
+### 手順3: 日付を直して再生成したとき（コードを読んだ。実行していない）
+
+- 対局の単位: `build_matches()` は（年度・対局日・対局名）で行をまとめ、識別子は対局日の `YYYYMMDD`。卓は `<識別子>-s<ステージ番号>-<卓>`。ステージ番号は対局の中で振る（シートの出現順の逆）
+- 枝番: `assign_page_idents()` は同じ年度で同じ識別子の2つ目以降に `-2`… を付ける。直した後も 2026-12-12・2026-12-13 の対局は1つずつなので、枝番は付かない
+- できる・消える・入れ替わるページ（両方の日付を直したとき）:
+  - できる: `saikyo/2026/20261212.html`・`20261212-s1-a`〜`-s1-d`（1st Stage）
+  - 中身が入れ替わる: `saikyo/2026/20261213.html`・`20261213-s1-a`・`-s1-b`（1st Stage → 2nd Stage）
+  - 消える: `saikyo/2026/20261213-s1-c`・`-s1-d`、`saikyo/2026/20261214.html`・`-s1-a`・`-s1-b`
+- 消す処理: `remove_stale_sub_pages()`（`generate_saikyo_pages.py` の `main` の最後）が、その回に書かなかった `saikyo/<年度>/*.html` を消す。**再生成が要らないページを自分で消す**。手で消す手順は要らない
+- サイトマップ: `sitemap-saikyo.xml` は再生成で作り直され、消えたページは外れ、できたページが入る（lastmod は `update_sitemap_lastmod.py --from-git`）
+- `#saikyo_anchor_map`: 年度ページの生成（`anchor_map_json()`）で作り直す。今の識別子で作るので、古いアンカー（`20261214-s1-a` など）は載らなくなる。年度ページの古いアンカー付きの共有 URL は、入れ替わった `20261213-s1-a` などが 2nd Stage を指す
+- 転送: `_redirects` に saikyo/ の対局・卓のページの転送は無い（年度・ランキング・vs だけ）。再生成は転送を作らない。消えるページ（`20261214*` の3つ・`20261213-s1-c`・`-d`）は 404 になる。`20261213*.html` の残る3つは、同じ URL で中身が 2nd Stage に替わる（検索の記録〈docs/gsc〉では、1st Stage の `20261213.html` が「麻雀最強戦 2026 ファイナル」などで表示されていた）
+- 自動で直る所（再生成）: 年度ページ・`#saikyo_anchor_map`・個人成績・ランキング・対戦成績・過去の卓のページの「他の対局」・サイトマップ（saikyo_pages）、pro/ の今後の予定・`plans.json`・`plans.ics`・`sitemap-pro.xml`（pro_pages。saikyo/players/ のデータを読む）、質問欄の予定のデータ（ask_data_schedule）、ABEMA ブック【2】（abema ジョブ）
+- 自動で直らない所: 「最強戦」シートの対局日、ABEMA ブック【3】の該当行（あれば）、カレンダー「mj_竹書房」、消えるページへの転送（要るなら）
+- 再生成の時機: regenerate-saikyo.yml の予約の起動は月曜（JST）だけ。毎朝の run-daily から呼ばれ、ジョブ `abema`（【2】の作り直し）→ `regenerate`（saikyo_pages pro_pages ask_data_schedule の順）で動く。次の月曜は 2026-12-14 04:00 JST の起動。それより前にシートと【3】を直しておけば、手動実行なしで直る
+- 順を誤ると起こること:
+  - 2nd Stage の行だけを先に 2026-12-13 に直し、1st Stage が 2026-12-13 のまま再生成すると、両方が1つの対局（`20261213`）にまとまり、`20261213-s1-a`〜`-d`（1st）と `20261213-s2-a`・`-b`（2nd）ができる。後で 1st Stage を直すとまた URL が替わる（途中の URL が一度公開されて消える）
+  - 【3】を直さずに再生成すると、2026年度ファイナルの6卓の ABEMA のリンク（ライブ枠）が鍵の違いで静かに消える（警告も出なくなる）。ログの「動画URLのある卓」の数が減る
+  - 再生成より先に消えるページの転送を足すと、転送先（`20261212-s1-c` など）がまだ無い間は 404 へ送る
+  - pro_pages を saikyo_pages より先に回すと、古い saikyo/players/ のデータから予定を作る（regenerate-saikyo.yml の順なら起きない）
+
+### 気づいたこと（この指示の範囲外）
+
+- SNU-05 の run のログに、2022年度の「ファイナルトーナメント 1st Stage ベスト16」A〜D卓にも、2026年度の 1st Stage と同じ ABEMA のライブ枠の URL（`slots/ARNd75STMgGpYP`）が付いた警告がある。生成物でも `saikyo/2022/20221210-s1-a`〜`-s1-d` に同じ URL が出ている（origin/cloudflare で確かめた）。【3】の行の年度の誤り（2026 を 2022 と入れた）の見込み。シートを読めないので【3】の行は未確認
+
+## 報告
+
+- 状態: 完了（調査だけ。シート・カレンダー・コード・生成物は変えていない。dry-run は 0回）
+- ブランチ: work/1213-snu
+- ログ: docs/logs/CHAT-1213-SNU-07.md
+- 比較URL: なし（ログだけ）
+- 確認用URL: なし
+- マージ: ログと決定だけを cloudflare へ入れた（43b3558f6f。origin/cloudflare を取り込んだ後、ログ・決定だけの差で push。この行の追いの push も同じ手順）
+- issue: なし
+- 直す所の一覧（直す順。両方の日付を直した後の値）:
+
+  | 順 | 直す所 | 今の値 | 正しい値 | 誰が直すか |
+  |---|---|---|---|---|
+  | 1 | 「最強戦」シート 2026年度 ファイナルトーナメント 1st Stage ベスト16 A〜D卓の16行の対局日 | 2026-12-13 | 2026-12-12 | 平野さんの手作業（2より先か同時。2だけ先に直して再生成すると、1st・2nd が1つの対局にまとまり途中の URL ができる） |
+  | 2 | 「最強戦」シート 同 2nd Stage ベスト8 A・B卓の8行の対局日 | 2026-12-14 | 2026-12-13 | 平野さんの手作業 |
+  | 3 | ABEMA ブック【3】手動補正のファイナル6卓の行（ライブ枠の URL の行。あれば） | 対局日 2026-12-13（1st）・2026-12-14（2nd）の見込み | 2026-12-12・2026-12-13 | 平野さんの手作業（再生成より前。直さないと6卓の ABEMA のリンクが消える） |
+  | 4 | カレンダー「mj_竹書房」の2予定 | 1st Stage 12/13・2nd Stage 12/14（終日） | 12/12・12/13 | 平野さんの手作業（リポジトリからは書いていない。いつでもよい。/calendar/ は埋め込みなのでそのまま直る） |
+  | 5 | ABEMA ブック【2】 | 古い鍵（12-13・12-14） | 新しい鍵 | 再生成で自動（毎朝のジョブ abema） |
+  | 6 | saikyo/2026/ の対局・卓のページ | 20261213（1st、4卓）・20261214（2nd、2卓） | 20261212（1st、4卓）・20261213（2nd、2卓）。20261213-s1-c・-d と 20261214・-s1-a・-s1-b は消える。20261213・-s1-a・-s1-b は中身が 2nd Stage に替わる | 再生成で自動（古いページは `remove_stale_sub_pages()` が消す） |
+  | 7 | 年度ページ・`#saikyo_anchor_map`・個人成績・ランキング・対戦成績・過去の卓のページの「他の対局」・sitemap-saikyo.xml | 12月13日・12月14日、20261214 の URL | 12月12日・12月13日、新しい URL | 再生成で自動（saikyo_pages） |
+  | 8 | pro/ の今後の予定・plans.json・plans.ics（2nd Stage の連盟の5人）・sitemap-pro.xml、workers/ask/data-schedule.json | 2nd Stage が 2026-12-14 | 2026-12-13（その日を過ぎて再生成すれば予定から消える） | 再生成で自動（pro_pages → ask_data_schedule） |
+  | 9 | 消えるページの転送（20261214・-s1-a・-s1-b → 20261213 の同じ名前、20261213-s1-c・-d → 20261212-s1-c・-d） | 無い（404 になる） | 要るかは判断 | Code の直しの指示が要る（要るとき。6 の再生成の後） |
+  | 10 | 本番の確かめ（できた・消えたページ、ABEMA のリンク） | — | — | Code の確かめの指示（任意） |
+
+  - 再生成は、1〜3 を 2026-12-14 04:00 JST（月曜の予約の起動）より前に済ませれば手動実行なしで動く。後になるなら regenerate-saikyo.yml の手動実行（abema: update・regenerate あり）の指示が要る
+  - 直さなくてよい所: ABEMA ブック【1】（対局日の列が無い）、候補タブのテキスト速報の行（照合に対局日を使わない）、予定表のカレンダー・「mj_放送対局」（最強戦の予定が無い）、scripts/・workers/・assets/・.github/・data/・docs/（日付を固定で持つ所が無い）、過去のログ・docs/gsc（記録）
+- 判断が必要なこと:
+  - 消えるページ（5つ）に転送を足すか（順9）。`20261213.html`・`-s1-a`・`-s1-b` は同じ URL のまま中身が 2nd Stage に替わるので転送できない
+  - 気づいたこと（範囲外）: SNU-05 の run のログで、2022年度のファイナル 1st Stage の4卓にも 2026年度と同じ ABEMA のライブ枠の URL が付いている（本番の `saikyo/2022/20221210-s1-a`〜`-s1-d`）。【3】の年度の誤りの見込み（【3】の行は未確認）
+- 未確認の項目:
+  - シートの中身（「最強戦」・ABEMA ブック【1】【2】【3】・候補タブ・予定表シート）は読めていない（鍵が無い）。行の数と値は生成物と run のログからの推定
+  - 【3】にファイナルの行があるか、その対局日の値
+  - 候補タブにこの日程のテキスト速報の行があるか（あっても直しは要らない）
+  - 2026年度のファイナルの決勝卓の行がシートにあるか（ページが無いので、無い見込み）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ac845b61）: https://github.com/retroeater/mj-logs/tree/main/guide/ac845b61
+ガイド文書（この版を写した時点の最新、mj 6e79aa9f）: https://github.com/retroeater/mj-logs/tree/main/guide/6e79aa9f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
