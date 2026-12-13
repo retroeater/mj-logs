@@ -68,16 +68,41 @@ CHAT-1213-FCS-18 の判断待ちへの答え。「鳳凰」シートには第43�
 
   前回（FCS-18）挙げた work/1212-fcs-pub・work/1213-sug の `scripts/generate_houou_pages.py` は、この作業では変えていない
 - docs/decisions/houou.md に CHAT-1213-FCS-19 の節を足した。CHAT-1211-FCS-04 の節（途中で抜けた選手は最終結果に固定）は、指示の決定で置き換えると書いた（矛盾ではなく置き換え。FCS-04 の節の本文は変えていない）
+- マージの前の再 fetch で cloudflare が docs だけ進んでいた（eb470038e6。docs/decisions/dojo-guest.md・top.md・docs/logs の2ファイル）。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし）、再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- マージ: `git push origin work/1213-fcs-csv:cloudflare` → `eb470038e6..9628bde122`
+- マージのビルド: 9628bde122 の check-runs は Workers Builds の mj・mj-ask・mj-pros-redirect・mj-scheduler とも success。regenerate（push で起動、全ページ）success
+- マージ後の自動再生成: e62d7d1efe（github-actions[bot]）。変わったファイルは `workers/ask/data-saikyo.json` の1件だけ（all の dry_run の見積もりと同じ）。昇降級予測の生成物は変わらず。e62d7d1efe の Workers Builds: mj-ask success
+- 本番の確かめ（Playwright、UA に mj-internal、1280px、ryoei.pro）:
+  - houou/: 200。カード（`.mj-houou-card`）3枚。昇降級予測（forecast）へのリンク0件
+  - `/houou/forecast/?term=43-2&league=C2&round=1`〜`4`: どれも 200、表 50行、見出しは「第1節終了時点」〜「第4節終了時点」。節の送りのボタンは第1節で前が押せず、第4節で次が押せず、第2・3節は両方押せる
+  - 4節とも `<meta name="robots" content="noindex">` あり
+  - ページのエラー 0件（static.cloudflareinsights.com はセッションの通信の設定で届かない。ページの表示とは別）
+  - 本番の確かめは check-runs の成功とは別に、ページを開いて確かめた
+- #376 に結果のコメント（7663962940）
+- 自己レビュー: この指示で変えたのは docs（決定・ログ）と cloudflare の取り込みだけで、コード・生成物の新しい変更はない（FCS-17・18 のコードはそれぞれレビュー済み）ため、サブエージェントのレビューはしていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-fcs-csv（CHAT-1213-FCS-17・18 の続き。指示のとおり）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-FCS-19.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-fcs-csv
+- 確認用URL: なし（本番で確かめた。第43期後期 C2 の第1〜4節〈`/houou/forecast/?term=43-2&league=C2&round=1`〜`4`〉: どれも 200・表 50行・noindex のまま。houou/ のトップのカードは3枚、昇降級予測へのリンク0件、ページのエラー0件）
+- マージ: 済（9628bde122、`eb470038e6..9628bde122`）。マージ後の自動再生成 e62d7d1efe は `workers/ask/data-saikyo.json` の1件だけ（シートの変更分、all の dry_run の見積もりと同じ）。マージ前の確かめはテスト OK・公開対象の検査 success・houou_pages の dry_run で変わるファイル0件（詳細は `## 経過`）
+- issue: #376（open。本文・状態・ラベルは変えていない。コメント 7663800630〈着手中〉・7663962940〈結果〉）
+- 判断が必要なこと: なし（後の節にいない選手を前の節の表からも外す直しは、決定を docs/decisions/houou.md に記録し、#376 に書いた。過去の期にも当てるかを伺ってから次の指示で直す）
+- 未確認の項目: iPhone の実機での見え方（本番は Chromium の 1280px で確かめた。表示の中身は FCS-18 のプレビューで 360px も確かめ済み）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9628bde1）: https://github.com/retroeater/mj-logs/tree/main/guide/9628bde1
+ガイド文書（この版を写した時点の最新、mj 251b82b6）: https://github.com/retroeater/mj-logs/tree/main/guide/251b82b6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md

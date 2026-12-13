@@ -87,7 +87,7 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1213-RSC-56
 - ブランチ:
   - work/1213-rsc: 用意していない（下の判断1）。ローカルに古いもの（062abb6b47）が残ったまま。
   - work/1213-rsc-log: このログ・決定・CHAT-1213-RSC-54 のログの直し。cloudflare へ入れた。
@@ -96,24 +96,19 @@
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（c5d65dcdb7。work/1213-rsc-log から）
 - issue: なし（指示のとおりコメントしない）
-- 判断が必要なこと:
-  1. work/1213-rsc を origin/cloudflare から作り直せない。このコンテナのローカルに、RSC-54 の work/1213-rsc（062abb6b47、種別 O のコード。リモートには残っていない）がある。docs/notes/cloud-sessions.md「作業ブランチの用意」はこの状態では「捨てずに止まって報告する」としている。続けるには、次のどれかを決めてほしい:
-     - (a) ローカルの古いブランチの名前を変えて残し（`git branch -m work/1213-rsc work/1213-rsc-old`。push しない）、work/1213-rsc を origin/cloudflare から新しく作る
-     - (b) 作業ブランチの名前を変える（例: `work/1213-rsc-books`。origin/cloudflare から作る）
-     - (c) 新しいセッション（ローカルに古いブランチが無い）で、この指示を貼り直す
-     - 推奨は (a)。古いブランチ（種別 O のコードの唯一の写し）を消さずに残し、ブランチの名前は指示文のとおりにできる。
+- 判断が必要なこと: なし（回答: (a)。CHAT-1213-RSC-56 で記録した）
 - 未確認の項目: 手順1〜2（楽天の書籍検索での全員の調べ）は手を付けていない
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ac845b61）: https://github.com/retroeater/mj-logs/tree/main/guide/ac845b61
+ガイド文書（この版を写した時点の最新、mj 251b82b6）: https://github.com/retroeater/mj-logs/tree/main/guide/251b82b6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac845b61/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
