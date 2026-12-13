@@ -60,7 +60,26 @@
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット 0 件。#748 は open、着手中のコメントなし。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。work/1213-top2 はリモート・ローカルとも無く、`origin/cloudflare`（2fd1556a6f）から作った。#748 に着手コメント 7673081919
+- **URL 待ち**: スプレッドシート「R_更新情報」の ID を平野さんに求めた（Code の画面へ貼ってもらう）。貼られるまで実装に入らない
+- 待つ前に確かめたこと（読むだけ）:
+  - ID の置き方: 既存のスプレッドシートはどれも `scripts/lib/<名前>.py` の定数 `SPREADSHEET_ID`（Secret は鍵だけ）。書き込み先は `scripts/lib/sheets_write.py` の `WRITABLE` に足す形。同じ置き方（定数）にする
+  - 未マージの work/ との重なり: `.github/workflows/run-daily.yml` と `scripts/lib/sheets_write.py` を変えているのは work/1115-rsc-autowrite だけ。そのブランチは `sheets_write.py` の `WRITABLE`（書き込み先の一覧）に1行足し、`check_writable()` の文言の末尾を変え、`append_rows()` に引数を足している。この指示でも `WRITABLE` に1行足し、`check_writable()` の文言に足し、`append_rows()` を呼ぶ（変えない）ことになる。追記どうしで両立するが、同じ一覧・同じ関数の同じ行なので、止まる条件「同じ行・関数を変えている」に当たる（判断が必要なこと）
+
 ## 報告
+
+- 状態: 中断（URL 待ち）
+- ブランチ: work/1213-top2
+- ログ: https://github.com/retroeater/mj/blob/work/1213-top2/docs/logs/CHAT-1213-TOP-89.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top2
+- 確認用URL: なし
+- マージ: 未（ログだけ）
+- issue: #748（着手 7673081919）
+- 判断が必要なこと:
+  - スプレッドシート「R_更新情報」の ID を Code の画面へ貼ってほしい（ログ・issue には書かない）
+  - `scripts/lib/sheets_write.py` の書き込み先の一覧（`WRITABLE`）と `check_writable()` の文言は、未マージの work/1115-rsc-autowrite も同じ箇所に足している。この指示でも同じ箇所に1行ずつ足すことになる（追記どうしで両立する。先にマージした側に、後の側が取り込みで合わせる）。止まる条件の文言には当たるので、このまま進めてよいか
+- 未確認の項目: シートの列・共有・権限（ID が貼られてから確かめる）
+- エラー: なし
 
 <!-- guide-links -->
 ---
