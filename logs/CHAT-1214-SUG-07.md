@@ -56,15 +56,73 @@ CHAT-1213-SUG-06（live/ の検索と title/ の最近見た選手の部品へ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠け無し。同じ Chat-Ref のコミット・ログは無し
+- work/1213-sug はリモートにあり、ローカルと同じ（9119f99531）。`git merge-base --is-ancestor origin/cloudflare HEAD` は偽だったので merge で取り込んだ
+- #752: open。最後の着手中のコメントは SUG-06 のもの（このセッション）。着手中のコメントを書いた。#734: open
+- CHAT-1213-SUG-06 のログの状態に「/ 続き: CHAT-1214-SUG-07」を足した
+- 未マージのブランチと cloudflare の差に、対象の4ファイルが入っているか:
+
+| ブランチ | assets/suggest.js・live.js・title.js | style.css | 扱い |
+|---|---|---|---|
+| 1204-prp-nenpyo | 無し | あり（年表の規則） | style.css だけ。止まらない |
+| 1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1209-aic-fail・1212-fcs-pub・1213-top2 | 無し | 無し | 止まらない |
+| 前提の 1213-top・1213-srv・1213-cav-video | — | — | 3本ともマージ済み（未マージの一覧に無い） |
+
+### 取り込み
+
+- 1回目（252861e7e6）: 衝突は docs/decisions/site-review.md の末尾の追記どうしだけ。docs/notes/branch-operations.md の解き方のとおり両方の節を残し、cloudflare 側（SRV-51〜55）の後に SUG-06 の節を置いた。衝突の印は0（`git diff --check`・`<<<<<<<` の検索）。style.css・style.min.css は自動で合わさり、style.min.css を作り直しても差は無かった
+- 解いた後の並び: `## 2026-12-13（CHAT-1213-SRV-50）` → `SRV-51` → `SRV-52` → `SRV-53` → `SRV-54` → `SRV-55` → `## 2026-12-13（CHAT-1213-SUG-06）`
+- 2回目（8cd08678e3、下の再生成の後）: 衝突なし
+
+### テスト
+
+- 取り込みの後に2回: `node --test scripts/tests/js/*.test.js` 180 件 pass、`python3 -m unittest discover -s scripts/tests` 3281 件 OK（skipped 1）
+
+### 全ページの再生成（regenerate-page.yml、all、run 49180062364）
+
+- 結果は failure。失敗したのは「楽天の書影の取得失敗を報告」の段で、再生成とコミット（7f5e33fc55）は済んでいた。原因は「書籍」シートの見出しの重複（ISBN13 が2つ。CD の列のまとまりが書籍のシートの右に足されている形）で、scripts/fetch_rakuten_books.py が止まった
+- 差分（41 ファイル）: live/・title/ のページは変わらない（手で入れた行と生成が一致）。差はすべて書籍の節の削除だった
+  - pro/<slug>/index.html 37 件（書籍の節と、説明文の囲みが div から p へ。各 11〜49 行）
+  - index.html（トップの書籍の節、168 行）
+  - workers/ask/data-profile.json（37 人の books、1 行）
+  - sitemap-pro.xml（68 行）・sitemap-title.xml（lastmod 1 行）
+- 見込みの外かを確かめるため一度ブランチを戻した（d221fef046、再生成のコミットの revert）。その後、cloudflare にも別のセッションの再生成（a32faec5eb）で同じ差がすでに入っていたことが分かった（本番の選手のページとトップに書籍の節が無い）。7f5e33fc55 と origin/cloudflare の差は、上の対象では sitemap-title.xml の lastmod 1 行だけ
+- 判断: 前提の「再生成の時点のシートの変更による差は、ページ名と行数を書いて見込みの内」に当たり、このマージは書籍の状態を変えない（cloudflare に揃う）ので止まらない。origin/cloudflare を取り込み直し、cloudflare との差が SUG-06 の成果物とログ・決定（20 ファイル）だけであることを確かめた
+
+### マージ
+
+- 公開対象の検査（check-assets.yml、run 49180782324、e88fee1b8e）: success
+- push 直前に再 fetch して祖先を確かめ、`git push origin work/1213-sug:cloudflare`: `2a7e7ac3d3..e88fee1b8e`
+- check-run「Workers Builds: mj」: success
+- 本番（UA に mj-internal）: live/ で「ほうおう」と打つと候補の行の id が mj_suggest_1_0（タイトル戦）。title/ で「鳳凰」と打つと大会の行「タイトル戦 鳳凰戦 42期」（/title/houou/）。title/ の最近見た選手の行の id も mj_suggest_1_0
+- #752 に段3を終えた旨（残りは段4）、#734 に大会の行が本番に入った旨をコメントした（本文・状態・ラベルは変えていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-sug
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-SUG-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/2a7e7ac3d3...e88fee1b8e
+- 確認用URL: 本番で live/・title/ を確かめた
+- マージ: 済（e88fee1b8e）
+- issue: #752（段3を終えた旨をコメント。閉じない）、#734（大会の行が本番に入った旨をコメント）
+- 判断が必要なこと: 本番の選手のページ37件とトップから書籍の節が消えている（この指示の前、別のセッションの再生成 a32faec5eb で入った）。「書籍」シートの見出しが重複（ISBN13 が2つ。書籍の列の右に CD のまとまりがある形）で、楽天の書影の取得が止まり、書籍を読めないため。シートの見出しを直すか、生成が読む範囲を決める判断が要る（#729 の CD の作業との関係を確かめてほしい）
+- 未確認の項目: なし
+- エラー: 全ページの再生成（run 49180062364）は failure（楽天の書影の取得の失敗。再生成とコミットは済んだ）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7c5e565b）: https://github.com/retroeater/mj-logs/tree/main/guide/7c5e565b
+ガイド文書（この版を写した時点の最新、mj d7f7eb4c）: https://github.com/retroeater/mj-logs/tree/main/guide/d7f7eb4c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md

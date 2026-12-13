@@ -95,10 +95,9 @@
   こちらは`width: 100%`のみを指定し、列幅は`table-layout: auto`の自動計算に
   任せる(旧Google Charts版の`options.width: '100%'`と同じ見た目になる)
 - `table.js`のテーブル検出セレクタを`.mj-table[data-filter-param]`から
-  `.mj-table`に変更した。絞り込み欄を持たないページでも
-  `updateOffsets()`(`--content-offset`〈帯の高さ〉の設定。`--navbar-height` は 2026-12-11 にやめた)は必要で、
-  これが走らないとstickyヘッダーとbodyの`padding-top`が既定値のまま
-  固定されるため
+  `.mj-table`に変更した(絞り込み欄を持たないページでも件数の読み上げが要るため。
+  帯の高さを `--content-offset` に入れる `updateOffsets()` は、帯を fixed から sticky に替えた
+  2026-12-13 にやめた〈#417。見出し行の `top` は既定値の 48px〉)
 - **`fetch_sheet()`に`formatted: bool = False`を追加した。** シートは
   生の数値とは別に表示用文字列を持ち、表示形式(`#,##0.0`等)が反映されている
   (gviz の`f`、今は Sheets API の`FORMATTED_VALUE`)。旧Google Charts版の`Table`は
@@ -408,7 +407,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 ### ページ側のJS（table.js / video_wayhome.js）
 
-- 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。型A'のページ（rh_results・rh_results_detail）は共通の`table.js`（件数の読み上げ・固定ヘッダーの高さだけ。絞り込み欄・ページ送り・`data-*` の設定・画像の代替・`getSearchParam`、`TableConfig` のページ固有の検索欄UI・追加のJSの経路は使うページが無くなり 2026-12-06 に消した）を使う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
+- 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。型A'のページ（rh_results・rh_results_detail）は共通の`table.js`（件数の読み上げだけ。帯の高さの実測は帯を sticky に替えた 2026-12-13 に消した。絞り込み欄・ページ送り・`data-*` の設定・画像の代替・`getSearchParam`、`TableConfig` のページ固有の検索欄UI・追加のJSの経路は使うページが無くなり 2026-12-06 に消した）を使う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
 - 鳳凰戦・女流桜花・WRC の旧ページの JS（型C の `leagues.js`、Google Charts 依存の `houou_results.js`・`ouka_results.js`・`wrc_results.js`・`league_ranking.js`、順位変動の `houou_race.js`）は #582 で消した（2026-10-19）。新しいページの JS は `assets/league.js`・`assets/league_race.js`
 
 #### 候補の部品(assets/suggest.js)
@@ -416,9 +415,10 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 検索欄の候補（WAI-ARIA の combobox〈リストの自動補完〉）の共通部品（#752、2026-12-12 の決定、docs/decisions/site-review.md）。
 使うページは suggest.js をページの JS より先に読み、`mjSuggest.bind({ input, list, clear, match, key, draw, onChoose, … })` で欄と一覧（ul）をつなぐ（差すものの一覧は suggest.js の bind の注釈）。
 
-- ページが決めるもの: 照合（`match`。`mjSearch` や saikyo の `playerKey` はページ側のまま）・行の中身（`draw`。CSS は `.mj-houou-suggest*` のまま）・選んだときの動き・空欄のときの行（`idle`。最近見た選手）と「✕」・開いておくか（`pinned`）・選ぶだけの欄か（`pickOnly`。候補が1件なら Enter で選び、送信はしない）・「戻る」で欄へ戻す値（`restore`）
+- ページが決めるもの: 照合（`match`。`mjSearch` や saikyo の `playerKey` はページ側のまま）・行の中身（`draw`。CSS は `.mj-houou-suggest*` のまま）・選んだときの動き・空欄のときの行（`idle`。最近見た選手）と「✕」・開いておくか（`pinned`）・選ぶだけの欄か（`pickOnly`。候補が1件なら Enter で選び、送信はしない）・「戻る」で欄へ戻す値（`restore`）か、戻ったときは閉じるだけにするか（`closeOnBack`）
 - 部品が決めるもの: ↑↓（選んでいないときの ↑ は一番下、端で回る）・Enter・Esc（候補が開いていれば1回目は候補だけ閉じ、閉じていれば `onEscape`）・Delete（空欄の行を消す）・変換中のキー（`isComposing` か keyCode 229）は何もしない・欄と一覧の外へフォーカスが移れば閉じる（Tab も）・欄にフォーカスがあるときだけ候補を描く・一覧を押している間は描き直しを持ち越し、同じキーの行は li を使い回す・aria（role・aria-expanded・aria-controls・aria-activedescendant・行の id `mj_suggest_<部品の番号>_<行>`）・消すボタン（mousedown で欄のフォーカスを外さない）・「戻る」（bfcache の pageshow で、少し後〈WebKit が欄を空にした後〉に `restore` の値を欄へ戻す。CHAT-1212-SRV-42）
-- 使っているページ: `assets/league.js` の `createSearch()`（pro/ のトップ・houou/ouka/jwrc/wrcr の個人成績・houou/forecast/）と saikyo/players/（`assets/saikyo.js`）・pro/compare/（`assets/pro.js` の `initCompare()`。側ごとに一覧を1つ、`onShow` で見出しと0件の文、`scrollActive`）・ナビの AI 検索（`assets/top_ask.js`。suggest.js を要るときに読む）。pro/ のトップは、表の絞り込みに当たる選手だけを候補に出す（`createSearch` の `allow`。判定は `assets/pro.js` が root〈`[data-pro="top"]`〉に置く `mjSuggestAllow(slug)`）。suggest.js を読まない古い HTML（キャッシュ）では、league.js・saikyo.js・pro.js（比較ページ）は例外を出さずに候補なしで動く（欄に名前を入れるだけ。比較ページは `?a=&b=` の比較だけ）。ほかの候補は live/・title（段3）と saikyo/vs（段4）で移す（2026-12-12 の判断9）。log/ と calendar/ は移さず消すボタンの手当だけ足す（2026-12-12 の判断5・9）
+- 使っているページ: `assets/league.js` の `createSearch()`（pro/ のトップ・houou/ouka/jwrc/wrcr の個人成績・houou/forecast/）と saikyo/players/（`assets/saikyo.js`）・pro/compare/（`assets/pro.js` の `initCompare()`。側ごとに一覧を1つ、`onShow` で見出しと0件の文、`scrollActive`）・ナビの AI 検索（`assets/top_ask.js`。suggest.js を要るときに読む）・live/ のトップの検索欄（`assets/live.js` の `bindSuggest()`。索引を読み終えたら `refresh()` で ↑↓ の選択を保って描き直し、`closeOnBack`）・title/ の入口の最近見た選手（`assets/title.js`。`pinned`）。pro/ のトップは、表の絞り込みに当たる選手だけを候補に出す（`createSearch` の `allow`。判定は `assets/pro.js` が root〈`[data-pro="top"]`〉に置く `mjSuggestAllow(slug)`）。suggest.js を読まない古い HTML（キャッシュ）では、league.js・saikyo.js・pro.js（比較ページ）・live.js・title.js は例外を出さずに候補なしで動く（欄に名前を入れるだけ。比較ページは `?a=&b=` の比較だけ。live/ は全文検索だけ、title/ は最近見た選手と大会の行を出さない）。残りの saikyo/vs は段4で移す（2026-12-12 の判断9）。
+- 種類・名前・右端の数の1行（`mjSuggest.kindRow(node, 種類, 名前, 数)`。`.mj-log-suggest-kind`・`.mj-houou-suggest-name`・`.mj-log-suggest-count`）: live/ の候補の行（option）と title/ の入口の大会の行（リンク。`li.mj-houou-suggest-item.is-link > a.mj-houou-suggest-link`）が使う（2026-12-13 の決定、CHAT-1213-TSF-08・SUG-06）log/ と calendar/ は移さず消すボタンの手当だけ足す（2026-12-12 の判断5・9）
 - 検査は `scripts/tests/js/suggest.test.js`。候補（`role="option"`・`aria-activedescendant`）を suggest.js の外へ写さないことは `scripts/tests/test_suggest_component.py`（許可リストは未移行のファイル。移したら消す）
 
 ### regenerate-page.yml
