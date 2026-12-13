@@ -86,29 +86,26 @@ Chat-Ref: CHAT-1213-TOP-84
 
 ## 報告
 
-- 状態: 中断（止まる条件「前提に無い残りがある」に当たった。着手していない）
+- 状態: 中断（止まる条件「前提に無い残りがある」に当たった。着手していない） / 続き: CHAT-1213-TOP-85
 - ブランチ: work/1213-top
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-84.md
 - 比較URL: なし（成果物の変更なし。ログと決定だけ）
 - 確認用URL: なし
 - マージ: 成果物は無し。ログと決定だけを cloudflare へ入れる（差がログと決定だけのため）
 - issue: #756 に着手中のコメント 7666787973 と、止めたことのコメント 7666801738（前提に無い6件と判断待ち）。本文・状態・ラベルは変えていない（open のまま）
-- 判断が必要なこと:
-  - #756 に、前提に挙がっていない「直していない」レビューの提案が6件ある（`## 経過` の (a)〜(f)）。(a)(b)(c)(e)(f) は scripts/tests/ の下だけで直せる。(d)（`day_label()` が知らない kind を黙って受ける）は scripts/generate_top_page.py の変更が要る。それぞれ直すか、直さずに #756 を閉じるか
-  - 前提の4項目（項目 6・11、コメント 7653707331 の 2・3）は実物のとおりで、手を付けていない
-  - CHAT-1213-TOP-83 のログの「判断が必要なこと」への答えは、まだ書いていない（続きの指示で書く）
+- 判断が必要なこと: なし（回答: (1) 前提に無かった (a)〜(f) は CHAT-1213-TOP-85 で直す〈(d) を含む。2026-12-13 の平野さんの決定〉 (2) 前提の4項目も CHAT-1213-TOP-85 で直す (3) TOP-83 の答えは CHAT-1213-TOP-85 で書く）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 832ced4c）: https://github.com/retroeater/mj-logs/tree/main/guide/832ced4c
+ガイド文書（この版を写した時点の最新、mj 6e5f319f）: https://github.com/retroeater/mj-logs/tree/main/guide/6e5f319f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/832ced4c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/832ced4c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/832ced4c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/832ced4c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/832ced4c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/832ced4c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md

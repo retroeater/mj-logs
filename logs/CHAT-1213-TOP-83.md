@@ -162,21 +162,19 @@ Chat-Ref: CHAT-1213-TOP-83
   - 項目 7（scripts/generate_top_page.py）: `DAY_LABEL_KINDS` をやめて `day_label()` の条件式にし、日付だけの種類の名前を top.js と同じ `later` にした
   - 項目 5: 直さない（2026-12-13 の決定。docs/decisions/top.md に書いた）
 - issue: #756 に着手中のコメント 7664204041 と、完了のコメント 7664458617。本文・状態・ラベルは変えていない（open のまま）
-- 判断が必要なこと:
-  - 残した `assertIn` 2行のうち `count += Number(list.dataset.step)` の行は今回変わっていないが、その文字列にも改行を足した（決定の「行が変われば書き直す」より広い）。行の末尾に条件を足す変え方を部分一致では落とせず、止まる条件「書き直した `assertIn` 2行が、対象の行を変えても落ちない」を2行とも満たすため。戻すなら1行
-  - 前提の「未マージの work/ との重なりは無い」は、work/1204-prp-nenpyo が scripts/generate_pro_pages.py を変えていた（年表の関数など。項目 4 の警告の行の `article_table()` とは別の箇所なので、止まる条件のとおり進めた）
+- 判断が必要なこと: なし（回答: (1) 変わっていない行の文字列に改行を足したのは検査を強くする直しなのでそのままでよい (2) 重なりの見落としはチャット側の確かめ方〈REST の compare が300ファイルで切れる〉のため。影響は無い）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a19256c4）: https://github.com/retroeater/mj-logs/tree/main/guide/a19256c4
+ガイド文書（この版を写した時点の最新、mj 6e5f319f）: https://github.com/retroeater/mj-logs/tree/main/guide/6e5f319f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
