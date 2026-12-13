@@ -58,6 +58,46 @@ Chat-Ref: CHAT-1213-TOP-83
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手（手順1）
+
+- 指示欄の末尾が指示文の最後の行と一致することを確かめた。同じ Chat-Ref のコミットは0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順・作業ブランチ・作業ブランチの片付け）は揃っている。0章あり
+- 作業ブランチ: origin/work/1213-top（eb470038e6）は origin/cloudflare の祖先（TOP-82 でマージ済み）。ローカル（9751914acd）も祖先なので `git merge --ff-only origin/cloudflare`（1ca5bad37d）。ログ先行のコミット 3294077e24 を push
+- #756: open（コメント15件）。着手中のコメントは TOP-80〜82 の別のセッションのもので、どれも後に完了のコメントがある（TOP-82 は 7663849100）。いま着手中のものは無い。着手中のコメント 7664204041 を書いた
+- 未マージの work/（`git branch -r --no-merged origin/cloudflare`）: work/1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1209-aic-fail・1212-fcs-pub・1213-fcs-drop。前提の6つのファイルを変えているのは work/1204-prp-nenpyo の scripts/generate_pro_pages.py だけ（前提の「無い」と違う）。変えているのは年表の関数（`title_milestones()`・`saikyo_milestones()`・`load_milestones()`・`timeline_panel()` など）と定数・`Card`・`prepare()` の1行で、項目 4 の警告の行（`article_table()`。merge-base fcd2ce00d3 には無い）とは別の箇所。止まる条件の「同じファイルの別の箇所の変更では止まらず、ログに書く」に当たるので進めた
+- 対象の確かめ:
+  - 項目 3: `nextDayKeys()`（61行目）の既定値は前提のとおり。呼ぶのは `setupDays()`（いつも `count` を渡す）と test_top_page.py（`test_next_day_keys` の5か所が引数2つ）。`before` と `shownCount` も前提のとおり
+  - 項目 3 の `!next`: `setupDays()` を通る面は `[data-top-days]` の2つだけ（index.html の道場部ゲスト〈data-days="next"、ボタンあり〉と今日は何の日？〈data-days="0"〉）。今日は何の日？の面は生成（`onthisday_panel()`）が「もっと見る」を焼かず、index.html の面（335〜362行目）にも `data-top-more` は無い。誕生日の面は `[data-top-birthdays]` で `setupBirthdays()` を通り、この行を通らない。お気に入りの予定は `setupFavorites()` → `setupList()`。よって `more` がある面は `next` が真で、`!next` は本番では効かない（前提のとおり）。ただし top_days_info.test.js の最後の件（TOP-77 で足した、ボタンを焼いた今日は何の日？の形の面で「もっと見る」を出さない）は、本番に無い形で `!next` を固めている。`!next` を外すとこの件だけが落ちる（12 pass・1 fail を確かめた）
+  - 項目 4: 875行目（`article_table()`）の文言は前提のとおり。文言を見る検査は test_pro_articles.py の「同じURLの行が2行」「3行」の部分一致だけで、括弧の中は見ない
+  - 項目 7: `DAY_LABEL_KINDS`（505行目）は `day_label()` だけが使う。`day_label()` を呼ぶのは `dojo_panel()`（today・next・既定）と誕生日の面（既定）だけで、空の文字列を明示して渡す所は無い
+  - docs/notes/top-page.md「道場部ゲスト」と docs/decisions/top.md（2026-12-11・12-12・12-13〈TOP-82〉の節）とは食い違わない（どちらも `!next`・`DAY_LABEL_KINDS`・既定値には触れていない）
+
+### 直し（手順2、05c7e69d43）
+
+- assets/top.js: `nextDayKeys()` の既定値をやめた（`.slice(0, count)`）。`before` をやめ `let shownCount = render().length`。`more.hidden = laterDayKeys(today, rowKeys).length <= count`（`!next ||` を外した）
+- scripts/generate_top_page.py: `DAY_LABEL_KINDS` をやめ、`day_label()` を `kind="later"` を既定に `attrs = "" if kind == "later" else f" data-day-{kind}"` にした（日付だけの種類の名前を top.js の `dayLabelShown()` の `'later'` にそろえた。焼く属性は今と同じ: today → ` data-day-today`、next → ` data-day-next`、later → なし）
+- scripts/generate_pro_pages.py: 警告を「(サイトのトップは最初の行を使う)」にした
+- scripts/tests/test_top_page.py: `test_next_day_keys` の5か所に `, 1` を足した。残した `assertIn` 2行は新しい行に合わせ、行の終わり（改行）まで含めて比べる形にした（下の確かめで、行の末尾に条件を足す変え方が部分一致では通ったため。2行とも同じ形にした）
+- scripts/tests/js/top_days_info.test.js: 今日は何の日？の形の件は、生成と同じくボタンを焼かない面にして（`more.remove()`）、今日の分だけを出すことを見る形にした（件名から「「もっと見る」があっても出さない」を外した）
+- `python3 -B -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: tests 174・pass 174・fail 0
+- 書き直した `assertIn` の確かめ（scratchpad の mut83.py。top.js を一時的に変え、`test_dojo_more_adds_later_days` だけと top_days_info.test.js を回した。終わりに元のバイト列に戻し、`git status` で assets/ に差が無いことを確かめた）:
+
+| top.js の変え方 | 書き直した assertIn（改行まで） | top_days_info.test.js |
+|---|---|---|
+| 消す行を元の `!next || …` に戻す | 落ちる | 0 fail（本番と同じ動き） |
+| `… .length < count` | 落ちる | 2 fail |
+| `rowKeys.length <= count` | 落ちる | 4 fail |
+| `more.hidden = more.hidden || …` | 落ちる | 8 fail |
+| `… <= count + 1`（末尾に足す） | 落ちる（改行まで含める前は通った） | 5 fail |
+| `… <= count || count > 10`（末尾に足す） | 落ちる | 1 fail |
+| `count += Number(list.dataset.step) + 1` | 落ちる | 7 fail |
+| `count += Number(list.dataset.step) - (count > 10 ? 1 : 0)` | 落ちる | 1 fail |
+| `count += 3` | 落ちる | 1 fail |
+
+- 初めの回は unittest の名前の指定を誤り（`scripts.tests.test_top_page…` は読み込みで errors=1）、どの変え方も「落ちる」と出た。discover の `-k` に直し、変えない top.js で `Ran 1 test`・OK を確かめてから回し直した（上の表は回し直した結果）
+- 全ページの再生成の dry_run（`target_page: all`・`dry_run`・`compare_ref: origin/cloudflare`）と check-assets を手動実行した（結果は下）
+
 <!-- guide-links -->
 ---
 
