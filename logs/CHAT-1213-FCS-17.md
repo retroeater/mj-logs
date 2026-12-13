@@ -88,17 +88,86 @@
 - 止まる条件に当たったので、書き込み（apply）・昇降級予測の再生成・プレビューでの確かめ（手順3）はしていない
 - 公開対象の検査（check-assets）: run 49047531379 success（8b659ed4bc）
 
+### レビュー（新しい文脈のサブエージェント、2回）
+
+- 1回目（8b659ed4bc まで）: 要修正あり2件・任意2件
+  - 要修正1: CSV の行は取り込んだ日時が第4節より新しいので、`previous_members()`（(日時, 節) で比べる）が次の Ampai の取り込み（第5節）の「前の回」を第3節にしてしまう（抜けた選手の点が第3節の点・試合数が空になる）。→ (節, 日時) の順に比べるよう直した
+  - 要修正2: `build_units()` の点を埋める処理が 1〜asof の全節を埋め、Ampai だけの取り込みでも取り込みの無い節を選べるようにしてしまう（今の挙動が変わる）。→ 取り込みのある節だけ、節の数を超えない範囲にした
+  - 任意3: CSV の経路に「後の節で増えた名前」で止める条件が無い（入れ替わりの名前が両方登録名にあると、架空の途中棄権ができて降級の枠が増える）。→ 止めるようにした
+  - 任意4: 同じ節・表に同じ名前が2行あっても止めない。→ 止めるようにした
+  - 直した（b48e5c1168）。足した検査は直す前のコード（8b659ed4bc）で3件落ちることを確かめた。1回目で書き直した期待値（取り込みの無い第3節は埋めない）も直しに合わせた
+- 2回目（b48e5c1168）: 要修正なし。軽微3件（増えた名前の確かめに検査が無い・表が無い節の文言・`previous_members()` の docstring が古い）と前からある1件（end が 0 の場合。通常の経路では起きない）
+  - 軽微3件は直した（50abc6fc42。確かめを `name_problems()` に分けて検査を足した）。この直しは改めてレビューしていない（往復は2回まで）
+- テスト: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）。`node --test scripts/tests/js/*.test.js` pass 163・fail 0
+
+### dry 4回目・5回目
+
+- 4回目（run 49048092396、b48e5c1168）・5回目（run 49048497985、50abc6fc42）: どちらも止まった（書いていない）。止める理由は2つ: 「E1 2組: 第3節で第2節にいない名前があります(1名)」「登録名に無い名前が第4節の取り込み(1名)より多い(2名)」。節・表ごとの人数・順位の付け直し（51表）は3回目と同じ
+- 公開対象の検査（check-assets）: run 49048131523 success（b48e5c1168）、run 49048537596 success（50abc6fc42、最後のコミット）
+
+### #376
+
+- 止まった旨のコメント（7663260554）。URL は書いていない
+
 ## 報告
+
+- 状態: 判断待ち（止まる条件に当たった。「鳳凰」シートには書いていない）
+- 確認用URL: なし（書き込み・再生成をしていないので、昇降級予測のページは変わっていない）
+- マージ: 未（指示の「マージ: 判断待ちで止まる」のとおり。差分にコードを含むので、ログと決定も cloudflare へ入れていない）
+- issue: #376（open。本文・状態・ラベルは変えていない。コメント 7662957377〈着手中〉・7663260554〈結果〉）
+- 0章のタブの確かめ: 合う（タブ「鳳凰CSV」あり、見出し「節・グループ名・順位・名前・ポイント」〈右に空の見出しの列が21列〉、データ 1,674行、第1節 560・第2節 557・第3節 557）
+- 書き込んだ行の数: 0（書くなら 1,674行）
+- 節・表ごとの人数（CSV の第1・2・3節 → 第4節の取り込み）と第4節の枠:
+
+  | 表 | 第1節 | 第2節 | 第3節 | 第4節 | 枠（昇級・降級） |
+  |---|---|---|---|---|---|
+  | B1 | 16 | 16 | 16 | 16 | 2・6 |
+  | B2 | 21 | 21 | 21 | 21 | 4・6 |
+  | C1 | 39 | 39 | 39 | 39 | 5・10 |
+  | C2 | 48 | 48 | 48 | 48 | 8・12 |
+  | C3 | 50 | 50 | 50 | 50 | 10・13 |
+  | D1 1組 | 28 | 28 | 28 | 28 | 5・6 |
+  | D1 2組 | 28 | 28 | 28 | 28 | 5・6 |
+  | D2 1組 | 25 | 25 | 25 | 25 | 6・6 |
+  | D2 2組 | 24 | 24 | 24 | 24 | 6・6 |
+  | D3 1組 | 23 | 23 | 23 | 23 | 6・6 |
+  | D3 2組 | 24 | 24 | 24 | 24 | 6・6 |
+  | E1 1組 | 32 | 32 | 32 | 32 | 8・8 |
+  | E1 2組 | 32 | 32 | 32 | 32 | 8・8 |
+  | E2 1組 | 33 | 33 | 33 | 33 | 8・8 |
+  | E2 2組 | 32 | 32 | 32 | 32 | 8・8 |
+  | E3 1組 | 52 | 52 | 52 | 52 | 13・0 |
+  | E3 2組 | 53 | 50 | 50 | 50 | 13・0 |
+  | 計 | 560 | 557 | 557 | 557 | |
+
+- 止まった理由（登録名との照合）:
+
+  | | 登録名に無い名前 |
+  |---|---|
+  | 第4節の取り込み | 1名 |
+  | CSV（第1〜3節） | 2名（第4節の取り込みと同じ1名＋E1 2組の第1・2節の名前1名） |
+
+- 判断が必要なこと:
+  - **E1 2組の入れ替わり**: 第1・2節の名前（登録名に無い、3字）が第3節から別の名前（登録名にある、5字。第4節の取り込みと同じ）に替わっている。表記の違いではない（文字が違う）。同じ選手の改名（登録名の変更）か、別の選手（途中で入れ替わった選手）かを平野さんに確かめてほしい。同じ選手なら、CSV の第1・2節の名前を第3節以降の名前に直したシートで（または名前を読み替える指定を足して）もう一度 dry から行う。別の選手なら、第1・2節の選手を途中で抜けた選手として扱うか（E1 は降級の帯があるので、今のコードでは降級の人数が1つ増える）を決める必要がある
+  - **E3 2組の3名**: 第1節にいて第2節から CSV・第4節の取り込みにいない（3名とも登録名にある）。途中で抜けた選手として扱う（`build_units()` の直し。第1節まで、点は第1節のまま）。E3 は降級の帯が無いので結果は「残留」になり、枠は変わらない
+  - 仮置き1: CSV の順位は全51表で点がマイナスになる最初の選手から飛んでいる（同じ順位は無い）。順位の順に点が下がることを確かめて1〜人数に付け直す。第1〜3節の順位の値は帯（第4節の枠を当てる）にだけ効き、表示の並びは点で決まる
+  - 仮置き2: 第1〜3節の行の「試合数」は空（CSV に無い）。帯は第4節の枠をその節の順位に当てる（降級は下から数える）
+  - 仮置き3: 途中で抜けた選手の扱い（前提の「節ごとの人数の差と第4節の印から決める」）は、前の節にいて最後の取り込み（第4節）にいない選手を途中で抜けた選手にする形で `build_units()` に入れた。降級の帯がある表では、今のコードの形のとおり降級の人数に足し戻す（抜けた節の前の時点では、抜けた選手を含めた枠になり、抜けた後の時点では第4節の枠と同じになる。重ねては減らさない）
+  - 前提との違い: グループ名は「（n組）」ではなく「…E3リーグ2組」（括弧なし）だった。両方を読むようにした
+  - 次の Ampai の取り込み（第5節）への影響の直し: 「前の回」を節の大きい取り込みにした（レビュー1回目の指摘1）
+  - 未マージの work/1212-fcs-pub とは重ならない（この指示は `generate_houou_pages.py`・`test_houou_forecast.py` を変えていない）
+- 未確認の項目: 書き込み後の昇降級予測の見え方（第1〜4節が選べること・第1〜3節の帯と確率・E3 2組の抜けた選手の表示を 360px・1280px で。止まったので未実施）。平野さんに見てほしいページは、書き込みの後に 第43期後期 E3 2組 第1節・第2節、E1 2組 第2節・第3節、C2 第1節
+- エラー: なし（dry が止まったのは止める確かめの結果）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3683778d）: https://github.com/retroeater/mj-logs/tree/main/guide/3683778d
+ガイド文書（この版を写した時点の最新、mj 320c5550）: https://github.com/retroeater/mj-logs/tree/main/guide/320c5550
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3683778d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/320c5550/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
