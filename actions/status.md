@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 23:07 JST
+- 書き出した時刻: 2026-12-13 23:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 23:12 | workflow_dispatch | work/1213-top2 | in_progress | #2741（49119959907） |  |
 | 2026-12-13 23:05 | workflow_dispatch | work/1213-top2 | success | #2740（49119193012） | 0分52秒 |
 | 2026-12-13 22:48 | workflow_dispatch | work/1213-cav-furuhashi | success | #2739（49117521709） | 1分10秒 |
 | 2026-12-13 21:20 | workflow_dispatch | work/1213-cav-video | success | #2738（49108761952） | 1分03秒 |
 | 2026-12-13 21:13 | workflow_dispatch | work/1213-top | success | #2737（49108133835） | 1分00秒 |
-| 2026-12-13 20:51 | workflow_dispatch | work/1213-top | success | #2736（49106028842） | 1分00秒 |
 
 ## check-build-failure.yml
 
@@ -458,11 +458,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 23:12 | workflow_dispatch | work/1213-top2 | in_progress | #77（49119957926） |  |
 | 2026-12-13 23:00 | workflow_dispatch | work/1213-top2 | success | #76（49118708516） | 0分45秒 |
 | 2026-12-13 22:59 | workflow_dispatch | work/1213-top2 | success | #75（49118596531） | 0分48秒 |
 | 2026-12-13 22:58 | workflow_dispatch | work/1213-top2 | success | #74（49118510470） | 0分34秒 |
 | 2026-12-13 22:57 | workflow_dispatch | work/1213-top2 | success | #73（49118411482） | 0分31秒 |
-| 2026-12-12 12:33 | workflow_dispatch | work/1212-prp-2 | success | #72（48925804089） | 0分54秒 |
 
 ## dependabot-updates
 
