@@ -152,7 +152,7 @@ CHAT-1213-SNU-10 は、2026年度の決勝が 2nd Stage と同じ対局のステ
 
 ## 報告
 
-- 状態: 判断待ち（止まる条件「`20261212*` のページの中身が変わった」に、1st Stage の4卓の「他の対局」のカードの変化が文言どおり当たった。ほかの確かめ〈本番を含む〉は全部通った。再生成は本番に入っている〈e550c6e3ea〉。コミットは戻していない）
+- 状態: 判断待ち（止まる条件「`20261212*` のページの中身が変わった」に、1st Stage の4卓の「他の対局」のカードの変化が文言どおり当たった。ほかの確かめ〈本番を含む〉は全部通った。再生成は本番に入っている〈e550c6e3ea〉。コミットは戻していない） / 続き: CHAT-1213-SNU-12
 - ブランチ: work/1213-snu
 - ログ: docs/logs/CHAT-1213-SNU-11.md
 - 比較URL: https://github.com/retroeater/mj/commit/e550c6e3ea
@@ -177,12 +177,12 @@ CHAT-1213-SNU-10 は、2026年度の決勝が 2nd Stage と同じ対局のステ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 48fad100）: https://github.com/retroeater/mj-logs/tree/main/guide/48fad100
+ガイド文書（この版を写した時点の最新、mj f980e949）: https://github.com/retroeater/mj-logs/tree/main/guide/f980e949
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/48fad100/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/48fad100/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/48fad100/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/48fad100/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/48fad100/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/48fad100/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f980e949/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
