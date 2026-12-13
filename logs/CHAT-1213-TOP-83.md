@@ -127,15 +127,29 @@ Chat-Ref: CHAT-1213-TOP-83
 | D: `dojoPage()` の `label(key, '')` | 見送り（#756 にコメント。検査のコードだけ） |
 | `count += …` の `assertIn` にも改行を足した（決定より広い） | 意図どおり（止まる条件「書き直した `assertIn` 2行が、対象の行を変えても落ちない」を2行とも満たすため。報告の「判断が必要なこと」に書く） |
 
+### レビュー2回目（新しい差分 `git diff 393e4faf9f HEAD -- scripts/`、b4bf330e5c の1行）
+
+- 新しい文脈のサブエージェント: 要修正なし。提案1件
+  - 足した1行は今の生成で通り、`onthisday_panel()` に一時的に `more_button()` を足すと `test_panel_rows` だけが落ちる（124件中 failures=1）。393e4faf9f の test_top_page.py では同じ変え方で `OnThisDayTest` が通るので、捕まえるのは足した行だけ。`setupDays()` はボタンを `[data-top-more]` で探すので、確かめる文字列と合う
+  - 提案: コメントの「setupDays() はボタンがあれば data-step で足す」は、この面（data-days="0"）では日を足さない（行は `birthdayDays(today, 0, true)` で今日だけ）ので、「data-step を付ければボタンが働く」と読める。偽の DOM でボタンを焼いて押すと、data-step 無しでは行が増えずボタンが消えず、data-step="3" では行が増えずにボタンだけ消える
+  - コード規約: 反する所は無い
+  - `python3 -B -m unittest discover -s scripts/tests`: 3278件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js`: 174 pass。`git status --short` は0行
+- 提案は直さない（docs/notes/self-review.md「収束」: 2回目のレビューの後の直しはレビューを受けないため。動きに関わらないコメントの書き方）。#756 にコメントで移す
+- check-assets の手動実行: run 49056477672（head b4bf330e5c）が success
+
+| 指摘 | 扱い |
+|---|---|
+| 足した行のコメントが、この面でも data-step で日を足すと読める（提案） | 見送り（#756 にコメント。2回目のレビューの後の直しになるため） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ca5bad3）: https://github.com/retroeater/mj-logs/tree/main/guide/1ca5bad3
+ガイド文書（この版を写した時点の最新、mj a19256c4）: https://github.com/retroeater/mj-logs/tree/main/guide/a19256c4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md

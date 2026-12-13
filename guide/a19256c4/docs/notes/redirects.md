@@ -13,10 +13,10 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 |---|---|---|---|
 | www → apex（308、クエリを保つ） | Cloudflare の Redirect Rule「www to apex」 | `www.ryoei.pro` の全パス | #115、docs/notes/cloudflare.md「www→apexのRedirect Rule」 |
 | http → https | Always Use HTTPS | 全パス | docs/notes/cloudflare.md |
-| 末尾スラッシュを付ける 301 | `_redirects` | `/saikyo`・`/title`・`/live`・`/houou`・`/ouka`・`/jwrc`・`/wrcr`・`/wayhome`・`/mtsuku`・`/exam` と `/title/<大会>`（20行。`test_title_redirects.py` が検査）、`/saikyo/<年度>`（16行。`test_saikyo_redirects.py` が検査） | #455・#549 |
+| 末尾スラッシュを付ける 301 | `_redirects` | `/saikyo`・`/saikyo/vs`・`/saikyo/years`・`/saikyo/players`・`/title`・`/live`・`/log`・`/calendar`・`/about`・`/houou`・`/ouka`・`/jwrc`・`/wrcr`・`/pro`・`/r`・`/wayhome`・`/mtsuku`・`/study`・`/exam` と `/title/<大会>`（21行。`test_title_redirects.py` が検査）、`/saikyo/<年度>`（16行。`test_saikyo_redirects.py` が検査） | #455・#549 |
 | 連盟プロの個別ページ・比較ページの末尾スラッシュを付ける 301 | `_redirects` の `# pro: generated` 〜 `# pro: end`（`scripts/generate_pro_pages.py` の `redirects_content()` が書き、区画を1行目の直後に置く。プレースホルダー・`*` の行より後ろの静的な行は動的な規則に数えられ、動的の上限 100 を超えた残りが捨てられるため。1行の `/pro/:slug` の規則は `/pro/search.json` などにも当たるため使わない。実物の並びは `test_pro_pages.py` の `RedirectsTest` が検査） | `/pro/compare` と `/pro/<slug>` → 末尾に `/`（在籍者の数＋1行。退会・改名で slug が消えると行も消える。1,800行を超えたら Worker へ移す） | 2026-12-03 の決定（#641）。生成物なので行ごとに照らし合わせない |
 | `/live` の URL 変更の 301 | `_redirects` の `# live: generated` 〜 `# live: end`（`scripts/generate_live_pages.py` が書く） | 2026-10-14 時点で `/live/teiou/3/b16.html`・`/live/teiou/4/b16.html` → 同じ期の `f.html` | docs/notes/live-page-design.md「3-4」。生成物なので行ごとに照らし合わせない。当面は消さない |
-| 内部の書き換え（200） | `_redirects` | 28行（`/`、各ディレクトリの `index.html`、`/saikyo/<年度>/`〈16行〉、`/title/:slug/` など） | docs/notes/cloudflare.md「配信設定」。転送ではないので棚卸ししない |
+| 内部の書き換え（200） | `_redirects` | 48行（`/`、各ディレクトリの `index.html`、`/saikyo/<年度>/`〈16行〉、`/title/:slug/` など） | docs/notes/cloudflare.md「配信設定」。転送ではないので棚卸ししない |
 
 ダッシュボードのルール: Redirect Rules は「www to apex」1本（Order 1、Active、308。その後に `?match=` のルールが足された。下の「ダッシュボードの転送」）。Bulk Redirects のリストは 0（0 out of 5）。Rules の Overview のほかの種類（URL Rewrite・Configuration・Origin・Request/Response Header Transform・Cache・Cache Response・Custom Error・Compression・Trace）はいずれも 0。Page Rules の欄は Overview に無かった。
 2026-10-14 平野さんの画面で確認（申告値）。セッションからは検証できない。
@@ -71,6 +71,8 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 | `/saikyo/2024.html` | `/saikyo/2024/` | `_redirects` 301 | 2026-10-16（#549 の公開） | #549 | 未（初回 2027-01 上旬） |
 | `/saikyo/2025.html` | `/saikyo/2025/` | `_redirects` 301 | 2026-10-16（#549 の公開） | #549 | 未（初回 2027-01 上旬） |
 | `/saikyo/2026.html` | `/saikyo/2026/` | `_redirects` 301 | 2026-10-16（#549 の公開） | #549 | 未（初回 2027-01 上旬） |
+| `/saikyo/2026/20261213-s1-c.html` | `/saikyo/2026/20261212-s1-c.html` | `_redirects` 301（2026年度ファイナル 1st Stage C卓。対局日の直しで移った）。**期限つき: 大会終了後（2026-12-14 以降）に、この行と `_redirects` の行を一緒に消す**（2026-12-13 の決定、CHAT-1213-SNU-09） | 2026-12-13 | #568 | 棚卸しを待たずに消す（期限つき） |
+| `/saikyo/2026/20261213-s1-d.html` | `/saikyo/2026/20261212-s1-d.html` | `_redirects` 301（同じく D卓）。**期限つき: 大会終了後（2026-12-14 以降）に、この行と `_redirects` の行を一緒に消す**（2026-12-13 の決定、CHAT-1213-SNU-09） | 2026-12-13 | #568 | 棚卸しを待たずに消す（期限つき） |
 | `/jpml_pros.html` | `/pro/<slug>/`（`?name=` が在籍者の名前か「別名」の旧名）、ほかは `/pro/` | Worker `mj-pros-redirect`（ルート `ryoei.pro/jpml_pros.html*`、`workers/pros-redirect/`。クエリの違いはパスで1つに数える。`_redirects` には無く、`test_redirects_inventory.py` が Worker のルートと照合する） | 2026-12-05（P1〈`docs/notes/pros-redirect-worker.md`〉の日。同じ日に本番の 301 を確かめた） | #641・#159 | 未（判定できる日 2027-03-05。Worker の 301 が集計に出るかは P1 の翌月の月次〈2027-01-01〉で確かめる） |
 | `/top/` | `/` | `_redirects` 301（未公開の間の新トップ。完全一致なので `/top/birthdays.json` には当たらない） | 2026-12-09（公開のマージの日。マージの日がずれたら、マージの指示でその日付に直す） | #101 | 未（初回 2027-01 上旬） |
 | `/top` | `/` | `_redirects` 301（同上。`/top/` を経ない1段の転送） | 2026-12-09（同上） | #101 | 未（初回 2027-01 上旬） |
