@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 11:09 JST
+- 書き出した時刻: 2026-12-13 11:12 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 11:11 | workflow_dispatch | work/1213-fcs-drop | in_progress | #2723（49055039302） |  |
 | 2026-12-13 11:07 | workflow_dispatch | work/1213-sug | success | #2722（49054678676） | 0分57秒 |
 | 2026-12-13 11:04 | workflow_dispatch | work/1213-sug | success | #2721（49054441756） | 1分19秒 |
 | 2026-12-13 10:59 | workflow_dispatch | work/1213-srv | success | #2720（49054000812） | 1分14秒 |
 | 2026-12-13 10:54 | workflow_dispatch | work/1213-snu | success | #2719（49053520661） | 1分07秒 |
-| 2026-12-13 10:42 | workflow_dispatch | work/1213-fcs-csv | success | #2718（49052476312） | 1分01秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 11:09 | check_run | cloudflare | skipped | #3616（49054882506） | 0分10秒 |
+| 2026-12-13 11:09 | check_run | cloudflare | skipped | #3615（49054878312） | 0分01秒 |
 | 2026-12-13 11:08 | check_run | cloudflare | skipped | #3614（49054741327） | 0分01秒 |
 | 2026-12-13 11:07 | check_run | cloudflare | skipped | #3613（49054721171） | 0分01秒 |
 | 2026-12-13 11:02 | check_run | cloudflare | skipped | #3612（49054282785） | 0分01秒 |
-| 2026-12-13 11:02 | check_run | cloudflare | skipped | #3611（49054274859） | 0分11秒 |
-| 2026-12-13 11:02 | check_run | cloudflare | skipped | #3610（49054274398） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -278,11 +278,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 11:08 | push | cloudflare | queued | #1404（49054801097） |  |
+| 2026-12-13 11:09 | workflow_dispatch | work/1213-fcs-drop | success | #1405（49054829767） | 1分41秒 |
+| 2026-12-13 11:08 | push | cloudflare | success | #1404（49054801097） | 2分09秒 |
 | 2026-12-13 11:07 | workflow_dispatch | work/1213-fcs-drop | failure | #1403（49054640309） | 1分29秒 |
 | 2026-12-13 10:54 | workflow_dispatch | work/1213-sug | success | #1402（49053584779） | 8分07秒 |
 | 2026-12-13 10:48 | push | cloudflare | success | #1401（49053042150） | 3分50秒 |
-| 2026-12-13 10:43 | workflow_dispatch | work/1213-fcs-csv | success | #1400（49052565141） | 3分39秒 |
 
 - #1403 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
@@ -306,7 +306,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 11:08 | push | cloudflare | in_progress | #190（49054801920） |  |
+| 2026-12-13 11:08 | push | cloudflare | success | #190（49054801920） | 0分38秒 |
 | 2026-12-13 08:26 | push | cloudflare | success | #189（49040156407） | 0分37秒 |
 | 2026-12-13 07:49 | push | cloudflare | success | #188（49036571464） | 0分37秒 |
 | 2026-12-13 01:49 | push | cloudflare | success | #187（48999865372） | 0分37秒 |
