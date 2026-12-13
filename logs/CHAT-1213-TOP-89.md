@@ -89,20 +89,36 @@
 - テスト: `scripts/tests/test_feed_updates.py`（17件: 種類ごとの読み取り・冪等・最初の1回・一度に多いとき・種類ごとの種・「表示」N と空・日時の読めない行・今より後・古い行・見出しが違うと止まる・書いてよい先）。`python3 -m unittest discover -s scripts/tests` Ran 3297、OK (skipped=1)。`node --test scripts/tests/js/*.test.js` 174 pass。commit-push の呼び出し元を固定する検査（test_push_credentials.py）に `update-sns-book.yml:updates_json` を足した。docs/notes に文書を足すと handover.md の表の行を求める検査（test_handover_notes_table.py）が落ちたので、表に1行足した（規則の追加ではない）
 - docs: docs/notes/updates-feed.md（シートの列・手で書く行の書き方・書き足し・JSON）を足し、github-actions.md（update-sns-book の行）・static-generation.md（トップの行）・live-channel-write.md（書き込みを許す先）に1か所ずつ足した
 - 未マージの work/ との重なり（確かめ直し）: `scripts/lib/sheets_write.py` は work/1115-rsc-autowrite と同じ箇所（平野さんの回答のとおり足した。そのブランチは cloudflare との間で既に `sheets_write.py` を含む6ファイルが衝突している）。`.github/workflows/update-sns-book.yml`・`scripts/check_sheets_reader.py`・`scripts/tests/test_push_credentials.py`・docs/handover.md を変えている未マージのブランチは無い。docs/notes/github-actions.md は work/1103-ryo5（別の行。cloudflare との間で既に衝突）、static-generation.md は work/1212-fcs-pub・work/1213-sug・work/1213-top（別の行。試しのマージで衝突なし）
+- 差分のレビュー（新しい文脈のサブエージェント。docs/notes/self-review.md）:
+  - 1回目（対象: `git diff origin/cloudflare...HEAD` のログを除く13ファイル）: 要修正1件、提案いくつか。要修正は「『日時』に 20261220 のような数を打つと `parse_time()` が OverflowError で落ち、その1セルを直すまで毎朝止まる」。冪等・`generate_top_page.py` の関数の戻り値の形・書き込みの安全・既存の job の動く条件・権限と Secret・出力の受け渡しは問題なし。検査は21通りに壊して15を検出・6が素通り
+  - 直した（75125ebed1）: 数の日時は読めない値として扱う／JSON に同じ ID の行を2回出さない／検査を足した（手の行だけでは最初の1回が終わらない・dry-run で書かない・書く回は1回だけ追記して同じ回の JSON に入る・番組の時刻を日本時間で書く・追記の並び）／`SEED_OVER` に `簡略化:`／コメントと docs の食い違い（動かす job の場所・読む鍵・書く条件の文言・元を取り下げたときの扱い）。レビューが挙げた壊し方のうち4つで、足した検査が落ちることを確かめた
+  - 2回目（対象: 75125ebed1）: 要修正なし、軽い提案5件。その後コードは変えていない。docs の文言だけ直した（日時に数を打ったときの出方、手で書く ID は `m-` で始めない、重なった行を隠すときは両方を N に）。直していない提案: 6桁以下の数の日時（`202612` など）は遠い日付として読め警告が出ない（コードで範囲を限る案）、検査の関数の中の import、NaN（Sheets は返さない）
+- 直した版の確かめ: `python3 -m unittest discover -s scripts/tests` Ran 3302、OK (skipped=1)。`node --test scripts/tests/js/*.test.js` 174 pass。check-assets（75125ebed1、run 49119959907）success。update-sns-book.yml の手動実行（mode: updates、dry_run なし、run 49119957926）success: シートの行 333（自動 333）、足した行 0、JSON 18件（コミットなし）
+- #748 に進み具合をコメントした（7673885710。本文・状態は変えていない）。docs/decisions/top.md に節を足した
 
 ## 報告
 
-- 状態: 中断（URL 待ち）
+- 状態: 判断待ち
 - ブランチ: work/1213-top2
 - ログ: https://github.com/retroeater/mj/blob/work/1213-top2/docs/logs/CHAT-1213-TOP-89.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top2
-- 確認用URL: なし
-- マージ: 未（ログだけ）
-- issue: #748（着手 7673081919）
+- 確認用URL: なし（見た目の変更なし。見るのは手動実行の結果: update-sns-book.yml の run 49118596531〈333行を書いた回〉・49118708516 と 49119957926〈行が増えない回〉の job `updates` の実行サマリと、作業ブランチの `top/updates.json`。印: `{"updates":[…]}` が 18件で、各行は [ID, 日時, 種類, 題, URL, 更新者]）
+- マージ: 未（指示どおり判断待ち）
+- issue: #748（着手 7673081919、進み具合 7673885710。本文・状態は変えていない）
 - 判断が必要なこと:
-  - スプレッドシート「R_更新情報」の ID を Code の画面へ貼ってほしい（ログ・issue には書かない）
-  - `scripts/lib/sheets_write.py` の書き込み先の一覧（`WRITABLE`）と `check_writable()` の文言は、未マージの work/1115-rsc-autowrite も同じ箇所に足している。この指示でも同じ箇所に1行ずつ足すことになる（追記どうしで両立する。先にマージした側に、後の側が取り込みで合わせる）。止まる条件の文言には当たるので、このまま進めてよいか
-- 未確認の項目: シートの列・共有・権限（ID が貼られてから確かめる）
+  - マージの可否（チャット側が手動実行の結果を見てから）。止まる条件のうち「未マージの work/ と同じ行・関数」は、`scripts/lib/sheets_write.py` の `WRITABLE` と `check_writable()` の文言で当たり、平野さんの回答「足して進める」で進めた。ほかは当たっていない。レビューは2回で、2回目の後にコードは変えていない
+  - 「R_更新情報」には、作業ブランチの手動実行で種の 333行（書籍 156・番組 120・記事 57）を既に書いてある（指示の手順2）。マージしない場合も行は残る。マージすれば、次の朝から新しい行だけが足される
+  - 置き場所はチャット側の案（run-daily.yml に1段）と違い、update-sns-book.yml の job にした（run-daily.yml は「書く手動実行は各本の画面で行う」と決めていて、更新情報だけを書いて確かめる入口が作れないため。毎朝 run-daily の `sns` から動くのは同じ）。これでよいか
+  - `top/updates.json` は公開のディレクトリ `top/` に置いたので、マージすると `/top/updates.json` が公開される（中身は公開しているページ・記事・本の題と URL。トップはまだ読まない）。次の段まで公開しないなら `.assetsignore` に足す
+  - 毎朝、`top/updates.json` が変わる日（行が足された日・90日の窓から行が落ちた日）は bot の push が cloudflare に1つ増え、本番のビルドが1回増える
+  - 元を取り下げても（「記事」の「表示」を N に戻した・本を外した）、更新情報の行は自動では消えない（最長90日 JSON に出る。出したくなければ更新情報の行の「表示」も N にする。docs/notes/updates-feed.md に書いた）。自動で合わせるかは次の段で
+  - 種の後、一度に10件以下でまとめて見つかった分（最初の種の日に読めなかった元が戻ったとき・在籍者が増えてその人の既刊が入ったとき）は「見つけた時刻」で入り、新着になる（`簡略化:`）。11件以上は元の日付で入り、新着にならない
+  - スプレッドシートの ID は、既存のスプレッドシートと同じくコードの定数（`scripts/lib/updates_book.py`）に置いた（リポジトリは private。指示の「コミットに書かず」は、コミットのメッセージに書かないと読んだ。ログ・issue・コミットのメッセージには書いていない）
+  - 同じ指示文が2回貼られた（2回目はやり直さず、ID を待った）
+- 未確認の項目:
+  - 予約の起動（scheduled）からの経路と、`updates_json` の push が再生成の push と重なったときの押し直し（rebase）: 手動実行では通らない道。cloudflare に入って最初の朝が初回
+  - 本番での `/top/updates.json` の配信（未マージのため）
+  - シートの333行の中身は、件数と日時の範囲（実行のログ）だけを見た。画面では見ていない
 - エラー: なし
 
 <!-- guide-links -->
