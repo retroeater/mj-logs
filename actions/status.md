@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 10:48 JST
+- 書き出した時刻: 2026-12-13 10:51 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 10:44 | check_run | cloudflare | skipped | #3590（49052685274） | 0分01秒 |
-| 2026-12-13 10:39 | check_run | cloudflare | skipped | #3589（49052265034） | 0分10秒 |
-| 2026-12-13 10:36 | check_run | cloudflare | skipped | #3588（49051972430） | 0分01秒 |
-| 2026-12-13 10:34 | check_run | cloudflare | skipped | #3587（49051833570） | 0分01秒 |
-| 2026-12-13 10:34 | check_run | cloudflare | skipped | #3586（49051830121） | 0分00秒 |
+| 2026-12-13 10:50 | check_run | cloudflare | skipped | #3595（49053161143） | 0分01秒 |
+| 2026-12-13 10:49 | check_run | cloudflare | skipped | #3594（49053156753） | 0分02秒 |
+| 2026-12-13 10:49 | check_run | cloudflare | skipped | #3593（49053112755） | 0分01秒 |
+| 2026-12-13 10:49 | check_run | cloudflare | skipped | #3592（49053108935） | 0分09秒 |
+| 2026-12-13 10:49 | check_run | cloudflare | skipped | #3591（49053106653） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -278,11 +278,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 10:48 | push | cloudflare | in_progress | #1401（49053042150） |  |
 | 2026-12-13 10:43 | workflow_dispatch | work/1213-fcs-csv | success | #1400（49052565141） | 3分39秒 |
 | 2026-12-13 10:42 | workflow_dispatch | work/1213-fcs-csv | success | #1399（49052478256） | 1分20秒 |
 | 2026-12-13 10:30 | push | cloudflare | success | #1398（49051444735） | 1分24秒 |
 | 2026-12-13 10:09 | push | cloudflare | success | #1397（49049587234） | 4分36秒 |
-| 2026-12-13 10:02 | workflow_dispatch | work/1213-sug | success | #1396（49048883150） | 2分08秒 |
 
 ## regenerate-saikyo.yml
 
@@ -317,11 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 10:39 | workflow_dispatch | work/1213-rsc | in_progress | #175（49052240090） |  |
+| 2026-12-13 10:50 | workflow_dispatch | work/1213-rsc | in_progress | #176（49053210813） |  |
+| 2026-12-13 10:39 | workflow_dispatch | work/1213-rsc | success | #175（49052240090） | 10分43秒 |
 | 2026-12-13 10:28 | workflow_dispatch | work/1213-rsc | success | #174（49051279915） | 10分36秒 |
 | 2026-12-13 10:18 | workflow_dispatch | work/1213-rsc | success | #173（49050382583） | 9分53秒 |
 | 2026-12-13 10:17 | workflow_dispatch | work/1213-rsc | success | #172（49050281320） | 0分40秒 |
-| 2026-12-13 10:15 | workflow_dispatch | work/1213-rsc | success | #171（49050078801） | 0分29秒 |
 
 ## run-daily.yml
 

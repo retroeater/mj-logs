@@ -50,16 +50,34 @@ CHAT-1213-FCS-18 の判断待ちへの答え。「鳳凰」シートには第43�
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`FCS` の重複は最初の指示ではないので対象外。0章: 指示欄の末尾が指示文の最後の行と一致（push 後に確かめた）。#376 は open。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。「マージ: 承認済み」は条件なし
+- 作業ブランチ: リモートの work/1213-fcs-csv（f1dfd9a464、FCS-18 の最後）から続けた。`git merge-base --is-ancestor origin/cloudflare HEAD` は偽
+- 手順1: CHAT-1213-FCS-18 のログの `## 報告` の状態に「/ 続き: CHAT-1213-FCS-19」を足した。#376 に着手中のコメント（7663800630）
+- 取り込み: `git merge --no-edit origin/cloudflare`（83419a178d）→ c2bc6caedb。衝突なし
+- テスト: `python3 -m unittest discover -s scripts/tests` 3275件 OK（skipped=1）。`node --test scripts/tests/js/*.test.js` pass 166・fail 0
+- 公開対象の検査（check-assets.yml、手動実行）: run 49052476312 success（c2bc6caedb）
+- houou_pages の dry_run（regenerate-page.yml、手動実行）: run 49052478256 success。再生成で変わったファイル 0件（作業ブランチの昇降級予測の3つの json は今のシートからの生成と同じ。説明できない行なし）
+- マージ後の自動再生成の見積もり: `scripts/lib/houou_live.py` を変えるので、cloudflare への push で regenerate-page.yml が全ページを作り直す。all の dry_run（マージ前の1回）: run 49052565141 success。変わったファイル1件 `workers/ask/data-saikyo.json +1 -1`。生成元は `scripts/generate_ask_data_saikyo.py`（`generate_saikyo_pages`・`lib.check`・`lib.meibo` を読む。`houou_live` は読まない）で、cloudflare での最後の生成（a7bc10a15e、01:14 UTC）以後の最強戦のシートの変更と見られる。この作業の変更ではない（houou_pages の差分ではないので止まる条件に当てず、ここに書く）
+- 未マージの work/ ブランチとの重なり（`git branch -r --no-merged origin/cloudflare` のうち、この作業の変えるファイルに触れるもの）:
+
+  | ブランチ | ファイル | 向こうの変更 | この作業の変更 | 判断 |
+  |---|---|---|---|---|
+  | work/1115-rsc-autowrite | scripts/check_unused_names.py | `NAME_RESOLVERS` の67行目の後に3行 | 同じ辞書の69行目の後に1行（3行） | 別の行。止まらない |
+  | work/1212-fcs-pub | docs/decisions/houou.md | CHAT-1212-FCS-14 の節を足す | FCS-17・18・19 の節を末尾に足す | 別の節（末尾への追記どうしは branch-operations.md の解き方あり）。止まらない |
+  | work/1213-sug | houou/forecast/players.json | 21人の行に旧名の列を足す（生成スクリプトの変更による再生成） | `terms`（期の一覧）に3期を足す | 1行の生成物の別のキー。生成物どうしの衝突は取り込み後の再生成で解く決まり（branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」）。止まらない |
+
+  前回（FCS-18）挙げた work/1212-fcs-pub・work/1213-sug の `scripts/generate_houou_pages.py` は、この作業では変えていない
+- docs/decisions/houou.md に CHAT-1213-FCS-19 の節を足した。CHAT-1211-FCS-04 の節（途中で抜けた選手は最終結果に固定）は、指示の決定で置き換えると書いた（矛盾ではなく置き換え。FCS-04 の節の本文は変えていない）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ac44a49d）: https://github.com/retroeater/mj-logs/tree/main/guide/ac44a49d
+ガイド文書（この版を写した時点の最新、mj 9628bde1）: https://github.com/retroeater/mj-logs/tree/main/guide/9628bde1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
