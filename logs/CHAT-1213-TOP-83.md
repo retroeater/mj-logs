@@ -103,6 +103,30 @@ Chat-Ref: CHAT-1213-TOP-83
 - 全ページの再生成の dry_run: run 49055593168（head 05c7e69d43、`target_page: all`・`dry_run`・`compare_ref: origin/cloudflare`）が success。注釈は「compare: 差分なし」（ログ: 「dry_run: 再生成で変わったファイル（0 件）」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」、compare_ref の生成の終了コード 0。比べた側は実行の時点の origin/cloudflare ca5f55a9ed）。`== top_page ==` の段で「index.html は変わりません」「top/birthdays.json は変わりません」（道場部ゲストの行 12件・今日は何の日？の焼く日 8日）。pro/ の生成も同じ実行に含まれる
 - check-assets の手動実行: run 49055594971（head 05c7e69d43）が success
 
+### レビュー1回目（対象 05c7e69d43、`git diff origin/cloudflare...HEAD -- assets scripts`）
+
+- 新しい文脈のサブエージェント: 要修正なし。提案4点
+  - 動きを変えないこと: 旧と新の top.js を偽の DOM で、index.html の道場部ゲストの面（ボタンあり）と今日は何の日？の面（ボタンなし）の形のまま、2026-11-01〜2027-12-31 の毎日について「もっと見る」をボタンが消えるまで押し、行・小見出し・面と見出しの hidden、読み上げ、フォーカスを比べて 852件すべて一致（差は今日は何の日？の面に仮にボタンを足した形だけ）。旧と新の generate_top_page.py の `day_label()`（16通り）・`dojo_panel()`・誕生日の面（6通り×83日、996件）の出力もすべて一致
+  - `!next` を外したことに合わせた今日は何の日？の件の直しは妥当（旧の件は新しい top.js で落ち、直した件は旧の top.js でも通る）
+  - 書き直した `assertIn` 2行は top.js の各1行にだけ合い、行を変えると落ちる（末尾に足す・`<` にする・`+= 1`・`!next ||` を戻す・top.js を前のものに戻す）。末尾に足す2つと `!next ||` を戻す変え方は DOM の検査では落ちない
+  - 参照の残り（`nextDayKeys` の引数2つの呼び出し・`DAY_LABEL_KINDS`・`day_label(` に空の文字列・警告の括弧の中を見る検査や文書）は無い。コード規約に反する所は無い
+  - 提案A: 今日は何の日？の面が「もっと見る」を焼かないことを、どの検査も確かめていない（`onthisday_panel()` に `more_button()` を足しても test_top_page.py は通る。焼くと data-step が無く count が NaN になり、ボタンが消えない）。`OnThisDayTest.test_panel_rows` に `assertNotIn("data-top-more", html)` を足す案
+  - 提案B: `assertIn` は行の終わりは押さえたが行の頭は押さえていない（`if (todayKey >= '02') count += …` のような `{}` の無い if を頭に付ける変え方は assertIn も DOM の検査も通る。字下げを含めれば閉じる）
+  - 提案C: `day_label()` は知らない kind を黙って受けるようになった（前は `DAY_LABEL_KINDS[kind]` の KeyError。今の呼び出しはすべて固定の文字列で実害なし）
+  - 提案D: top_days_info.test.js の `dojoPage()` は日付だけの小見出しをまだ `label(key, '')` で作る（`'later'` にそろえられる。検査のコードだけ）
+  - 判断の候補として: `count += …` の行は今回変わっていないが、その `assertIn` にも改行を足した（決定の「行が変われば書き直す」より広い。強める向きの直し）
+  - `python3 -B -m unittest discover -s scripts/tests`: 3278件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js`: 174 pass。`git status --short` は0行
+- 提案A は `!next` を外したことで新たに頼るようになった前提なので入れた（b4bf330e5c、test_top_page.py の1行）。足す前に `onthisday_panel()` へ一時的に `more_button()` を足すと `test_panel_rows` が通り、足した後は落ちる（AssertionError: 'data-top-more' unexpectedly found）ことを確かめた（generate_top_page.py は写しから戻し、`git status` で差が無いことを確かめた）。全件 OK（skipped=1）・JS 174 pass。生成のコードは変えていないので、全ページの再生成の dry_run（05c7e69d43）はやり直していない
+- 提案B〜D は動きに関わらない書き方の提案なので直さず、#756 にコメントで移す
+
+| 指摘 | 扱い |
+|---|---|
+| A: 今日は何の日？の面がボタンを焼かないことを検査していない | 直した（b4bf330e5c） |
+| B: `assertIn` が行の頭を押さえていない | 見送り（#756 にコメント。`{}` の無い if はコード規約に反する形） |
+| C: `day_label()` が知らない kind を受ける | 見送り（#756 にコメント。呼び出しはすべて固定の文字列） |
+| D: `dojoPage()` の `label(key, '')` | 見送り（#756 にコメント。検査のコードだけ） |
+| `count += …` の `assertIn` にも改行を足した（決定より広い） | 意図どおり（止まる条件「書き直した `assertIn` 2行が、対象の行を変えても落ちない」を2行とも満たすため。報告の「判断が必要なこと」に書く） |
+
 <!-- guide-links -->
 ---
 
