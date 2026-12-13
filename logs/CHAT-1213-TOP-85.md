@@ -141,6 +141,35 @@ CHAT-1213-TOP-84 が止めた #756 の片付けを続け、#756 を閉じる。�
 
 - 直した後: `python3 -B -m unittest discover -s scripts/tests -p test_top_page.py` OK。差分は1行（コメントだけ）。check-assets を手動実行した（cd1fc9f21e）
 
+### マージと #756（手順3）
+
+- check-assets（cd1fc9f21e、run 49075346585）: success。マージ前に再 fetch し、未マージの work/（1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1209-aic-fail・1212-fcs-pub・1213-srv・1213-sug）が対象の6ファイルを変えていないことを確かめ直した（どれも「なし」）
+- `git merge-base --is-ancestor origin/cloudflare HEAD`: 真（origin/cloudflare は 6e5f319fc6 のまま）。`git diff --no-renames --name-only origin/cloudflare...HEAD` は docs/decisions/top.md・docs/logs（TOP-83・84・85）・scripts/generate_top_page.py（`day_label()` だけ）・scripts/tests の3ファイル
+- `git push origin work/1213-top:cloudflare`: 6e5f319fc6..2403d5fadb
+- push 検知の再生成（run 49075467735）: success。対象 top_page、「index.html は変わりません」「top/birthdays.json は変わりません」で、cloudflare にコミットは出ていない（先頭は 2403d5fadb のまま）。2403d5fadb の check-runs は「Workers Builds: mj」が success（本番の見え方は確かめていない。生成物は変わらない）
+- #756 に済んだ項目と直していない提案をまとめたコメント 7667276422 を書き、REST の PATCH で閉じた（closed・completed）。「状況:」ラベルは付いていない（ラベルは「分野: UI/UX」「対象: index」のまま）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-85.md
+- 比較URL: https://github.com/retroeater/mj/compare/6e5f319fc6...2403d5fadb
+- 確認用URL: なし（検査と `day_label()` の書き誤りの止め方だけで、生成物は変わらない。全ページの再生成の dry_run は compare_ref: origin/cloudflare で差分なし、push 検知の再生成もコミットなし）
+- マージ: 済（2403d5fadb。6e5f319fc6..2403d5fadb）
+- 直したもの:
+  - 項目 6: `.mj-top-fav-info` の規則（セレクタが1回だけ、余白の宣言は `margin: 14px 0 0;` の1つだけ）を確かめる検査と、生成した head が `assets/top.css` を読むことを確かめる1行を足した（後半2つはレビュー1回目の提案）
+  - 項目 11: 偽の DOM の ⓘ に `aria-hidden` と「（使い方）」を付けた
+  - コメント 7653707331 の 2: node の呼び出しを `test_top_page.top_js()` に共通化した。3: `test_pro_photo` の docstring を直した
+  - (a)(b)(f): コメントの文言を直した。(c): 残した `assertIn` 2行を行の頭（字下げ）から押さえる形にした。(e): 偽の DOM の日付だけの小見出しを `'later'` にした
+  - (d): `scripts/generate_top_page.py` の `day_label()` が知らない kind で `ValueError` を出す。検査を1本足した
+  - `簡略化:` のコメントを 2026-12-13 の決定（2行は残す）にそろえた（レビュー1・2回目の提案）
+  - TOP-83 の「判断が必要なこと」と TOP-84 の状態・「判断が必要なこと」に答えを書いた
+- issue: #756 に着手中のコメント 7666967184 と、締めのコメント 7667276422。閉じた（「状況:」ラベルは元から無い）
+- 判断が必要なこと: (1) 最後のコード側のコミット cd1fc9f21e（`簡略化:` のコメントの文言だけ）はレビューを受けていない（指示の止まる条件の例外でマージした） (2) 2回目のレビューの提案「項目 6 の検査でセレクタを数える `\.mj-top-fav-info\b` が `.mj-top-fav-info-x` のような別のクラスも数える（今は該当クラスが無く実害なし。足すと誤って落ちる側）」は、上限の後のコードの直しになるため直さず、#756 の締めのコメントに記録して閉じた。別の issue にするかはチャット側の判断
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
