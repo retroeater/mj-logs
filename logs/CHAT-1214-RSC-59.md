@@ -80,15 +80,34 @@
 - docs/decisions/automation.md の末尾に「## 2026-12-14（CHAT-1214-RSC-59、最強戦ファイナルの転記案、#676）」を足した。指示文は「RSC の節の末尾（CHAT-1116-RSC-34 の続き）」としているが、このファイルは日付の古い順の見出しの並び（docs/decisions/README.md）で、RSC だけの節は無い（CHAT-1123-RSC-35 も日付の位置にある）。README のとおり末尾にし、節の冒頭で CHAT-1123-RSC-35 の決定への答えと書いた。同じ趣旨の既存の記述の置き換えはしていない（RSC-34・RSC-35 の節はそれぞれの日の答えで、矛盾しない）
 - #676 の本文の「あわせて残っていること」2点は、閉じた後も残る作業として新しい issue に起票する（同じ主題の issue は search/issues で見つからなかった）
 
+### マージと issue
+
+- cloudflare へ早送りで入れた（53b6d48bda。取り込みの衝突なし）
+- #766 を起票（「最強戦: 速報の転記案の残り（決勝の候補と結果記事の1位の照合・深夜0時を過ぎた速報の日付）」、ラベル「分野: データ」「対象: saikyo」）
+- #676 にコメント（issuecomment-7682458638。確かめた run・7行の要約・決定2つ・記録した節・#766）し、閉じた（completed。「状況:」のラベルは元から無い）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-rsc（このログと docs/decisions/automation.md）。cloudflare へ入れた
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-RSC-59.md
+- 比較URL: なし（cloudflare へ入れ済み）
+- 確認用URL: なし（生成物・ページは変えていない）
+- マージ: ドキュメントのみ（53b6d48bda。このログの追いは docs/logs のみ）
+- issue: #676 にコメントして閉じた。#766 を起票（#676 の本文の「あわせて残っていること」2点）
+- 判断が必要なこと: なし（指示文の前提との違い2点は `## 経過`「run の確かめ」に書き、記録はログの値で書いた。決定の置き場所は README のとおりファイルの末尾にした）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b39c96c3）: https://github.com/retroeater/mj-logs/tree/main/guide/b39c96c3
+ガイド文書（この版を写した時点の最新、mj 8f76e524）: https://github.com/retroeater/mj-logs/tree/main/guide/8f76e524
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b39c96c3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f76e524/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f76e524/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f76e524/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f76e524/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f76e524/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8f76e524/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b39c96c3.md
