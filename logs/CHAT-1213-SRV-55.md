@@ -138,6 +138,15 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
     どちらがどちらの描き方になるかは `<style>` に入れた順で入れ替わった。`<style>` の差し替えの履歴で角の描き方が揺れるもので、消した宣言によらない
   - 2回目からは、画素だけ違う状態ではその場でページの全要素の計算値を A と B で比べ、同じなら「差し替えの描き方の揺れ」として記録するようにした
 
+- 2回目（全条件、並列なし）: 10 の条件で 2994 状態。計算済みスタイルの違い 0 件、エラー 0 件。画素だけの違いが 46 件（saikyo/2012/ の読み込み 10、saikyo/vs/ の検索欄 16、saikyo の選手のページの読み込み 7、
+  houou の選手の通算の表示〈入替戦に出た選手〉の読み込み・落ち着いた後・押した後 12、houou/ranking/round-high/ の読み込み 1）。46 件とも、その場でページの全要素の計算値を A と B で比べて同じだった。
+  A と A2 が違ったノイズの状態は 291 件（検索 126・順位変動の再生 60・リーグの推移の再生 32 など。動いていた要素だけを判定から外した）
+- 画素だけの 46 件の確かめ:
+  - 中身が同じ CSS 同士（消す前の min に別々の使わない規則を足した 2 つ）の差し替えでも、通算の表示の推移の面の左右の端（色の差 46 段まで）・ランキングの 1 列（3 段）・saikyo/vs/ の検索欄の縁（3 段）に、同じ場所の違いが出た
+  - SRV-52 の形（ページを読み直し、style.min.css を route で前・後に差し替えて A → B → A）で 46 件を撮り直した: 39 件は A と B が同じ。違った 7 件を 3 回ずつ撮り直すと、どの状態も同じ 2 通りの描画が A にも B にも出た。
+    B だけに出た描画が 2 件の状態に 1 回ずつあり、そのうち saikyo の選手のページ（dark-390）は 8 回ずつ撮り直して A にも同じ描画が出た（A 8 回中 1、B 8 回中 0）。もう 1 件（light-1280）は 8 回ずつで A・B とも同じ 1 通りだった
+  - 結論: 46 件は描画の揺れで、消した宣言による違いではない。既知のノイズの一覧に無い種類なので、「判断が必要なこと」に書いた
+
 ### 表 A（宣言、186 件＋SRV-53 の追加分 4 件）
 
 行番号は着手時（ffcf299bd1）の style.css。勝つ側の行番号も同じ。
@@ -387,4 +396,4 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e24df93b.md
