@@ -123,15 +123,30 @@ CHAT-1213-SUG-04（houou 系の search.json の旧名の列、pro/compare とナ
 - SUG-04 と同じ操作（pro/compare/ 12項目、ナビ〈pro/・log/・houou/players/〉各10項目、houou/players/ の旧名）: SUG-04 と同じ結果。旧名は 22 語中 22 語で今の名前の候補が出る
 - ナビの「戻る」の欄の値は SUG-04 と同じく確かめられない（ヘッドレス Chromium は bfcache に入らず読み直す。node の検査と、SUG-04 の iPhone での確かめ⑥で見た）
 
+### 全ページの再生成（regenerate-page.yml、all、run 49053584779、success、コミット 149e328668）
+origin/cloudflare に対する生成物の差:
+
+| ファイル | 差 | 見込み |
+|---|---|---|
+| houou/search.json・jwrc/search.json・ouka/search.json・wrcr/search.json・houou/forecast/players.json | 各1行（JSON 1行）。旧名の列が足された（行の長さ 8 → 8 と 10、既存の8列は全行で同じ） | 内（houou 系の旧名の列） |
+| pro/compare/index.html | 1行足した（suggest.js の `<script>`） | 内 |
+| workers/ask/data-saikyo.json | 1行（JSON 1行。asof の league と years の 2026）。シートの対局日の更新 | 内（シートの変更） |
+| index.html・data/note_thumbs.json | 10行・9行。note のサムネイル5件が取れて足された | 内（データの変更。note.com から取る値で、コードの変更によらない） |
+
+- 見込みのうち「ナビを読み込むページの suggest.js の `<script>` の行」は差に出ない。SUG-04 で suggest.js を top_ask.js の `loadGlobal` で要るときに読む形にしたため（SUG-04 のログ「経過」）。差が見込みより少ない側で、止まる条件に当たらない
+- 取り込みの衝突で cloudflare 側を採った houou/forecast/players.json は、この再生成で旧名の列が戻った
+- 再生成の後のテスト: node 174 件 pass、python 3278 件 OK（skip 1）
+- check-assets.yml（作業ブランチ、run 49054441756）: success（149e328668）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 46481be3）: https://github.com/retroeater/mj-logs/tree/main/guide/46481be3
+ガイド文書（この版を写した時点の最新、mj db6d8fbb）: https://github.com/retroeater/mj-logs/tree/main/guide/db6d8fbb
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db6d8fbb/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
