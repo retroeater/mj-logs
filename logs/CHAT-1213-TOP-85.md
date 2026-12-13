@@ -113,7 +113,7 @@ CHAT-1213-TOP-84 が止めた #756 の片付けを続け、#756 を閉じる。�
 |---|---|---|
 | P1（提案） | 項目 6 の検査は最初の `.mj-top-fav-info {` の規則の1行しか見ず、同じ規則に `margin-top: 0;` を足す・末尾に同じセレクタの上書きの規則を足す変え方が通る | 直した（セレクタが1回だけ・余白の宣言が margin の1つだけを足した） |
 | P2（提案） | generate_top_page.py の head の `assets/top.css` の `<link>` を消しても検査が通る（CSS の規則の検査の前提） | 直した（`RenderTest` に link の `assertIn` を1行。本体のコードは変えない） |
-| P3（提案） | `簡略化:` の行の末尾「外すなら表にその軸を足す(#756 の項目 14)」が TOP-82 の決定（外すなら検査の作り方を変える）と食い違う | 直した（「外すなら検査の作り方を変える(数え方を純粋な関数に切り出す等。2026-12-13 の決定、#756)」） |
+| P3（提案） | `簡略化:` の行の末尾「外すなら表にその軸を足す(#756 の項目 14)」が、docs/decisions/top.md「2026-12-13（CHAT-1213-TOP-82）」の記録（決定は「2行は残す」、同じ節のチャット側の前提は「外すなら検査の作り方を変える」）と食い違う | 直した（「外すなら検査の作り方を変える(数え方を純粋な関数に切り出す等。2026-12-13 の決定、#756)」） |
 | 参考 | (c) の2行は、前の行に `{}` の無い if を置く変え方では通る（コメントは「頭や末尾に足す変え方」だけを言っており合っている。JS の `{}` の規約にも反する形） | 直さない（提案ではない） |
 
 - レビューが確かめたこと（抜粋）: 旧版の generate_top_page.py と `day_label()`・`dojo_panel()`・`birthday_panel()` の出力 55 件が同じ。(a) の境目（27 日まで、28 日から `laterDays()`、32 日から `pressLabels()`）を実測。node の呼び出しの共通化で、node あり・なしのどちらでも結果が変わらない
@@ -127,17 +127,29 @@ CHAT-1213-TOP-84 が止めた #756 の片付けを続け、#756 を閉じる。�
 | generate_top_page.py の head の top.css の `<link>` を消す | 通る | 落ちる |
 
 - `python3 -B -m unittest discover -s scripts/tests`: Ran 3281、OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: tests 174・pass 174・fail 0。生成スクリプトは 8bea663f49 から変えていないので、再生成の dry_run は回し直していない。check-assets を手動実行した（5fc8ea7e50）
-- 2回目のレビュー（新しい差分 `git diff dc121d8639 HEAD -- scripts` だけ）を頼んだ
+- 2回目のレビュー（新しい差分 `git diff dc121d8639 HEAD -- scripts` だけ）を頼んだ。check-assets（5fc8ea7e50、run 49074706149）: success
+
+2回目（新しい文脈のサブエージェント。対象は `git diff dc121d8639 HEAD -- scripts`〈5fc8ea7e50〉）: 要修正なし。提案2件と、直さなくてよい既知の穴。
+
+- 確かめたこと（抜粋）: 変えないときは新旧とも通る（今の top.css と生成物で誤って落ちない）。規則に `margin-top: 0;`・`margin-block-start: 0;` を足す、末尾・`@media` の中・`.mj-top .mj-top-fav-info`・`p.x, .mj-top-fav-info` で上書きする、head の top.css の link を消す・href を変える、のどれも新は落ち旧は通る。CSS のコメントの中のセレクタ・`--mj-margin-x`・`scroll-margin-top` は新旧とも通る（正しい）。link を消した変え方で落ちるのは足した1行の検査だけ。unittest Ran 3281 OK（skipped=1）、node tests 174・fail 0
+
+| 指摘 | 中身 | 扱い |
+|---|---|---|
+| 提案1 | `簡略化:` のコメントで「2026-12-13 の決定」が「外すなら…」の側に掛かって読める（決定は「2行は残す」で、「外すなら検査の作り方を変える」はチャット側の前提、「純粋な関数に切り出す」は #756 のコメント 7663849100 の例） | 直した（cd1fc9f21e。出典を「残す」の側へ移した。コメントの文言だけの直しで、指示の止まる条件の例外〈上限の後の直しがコメント・docstring の文言だけならマージしてよい〉による。**この直しはレビューを受けていない**）。ログの P3 の書き方も同じずれを持っていたので直した |
+| 提案2 | セレクタを数える `\.mj-top-fav-info\b` は `.mj-top-fav-info-x` のような別のクラスも数える（今は該当クラスが無く実害なし。足すと誤って落ちる側に倒れる）。直すなら `(?![\w-])` | 直さない（上限の後のコードの直しになり、self-review.md「収束」でマージできなくなるため。#756 の締めのコメントに記録した） |
+| 既知の穴（記録のみ） | 大文字の `Margin-Top: 0;`・属性セレクタ `[class~="mj-top-fav-info"]`・style.css での詳細度の高い上書きは落ちない。RenderTest の link の検査はページ全体への `assertIn`（隣の `src="assets/top.js"` と同じ書き方） | 直さない |
+
+- 直した後: `python3 -B -m unittest discover -s scripts/tests -p test_top_page.py` OK。差分は1行（コメントだけ）。check-assets を手動実行した（cd1fc9f21e）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6e5f319f）: https://github.com/retroeater/mj-logs/tree/main/guide/6e5f319f
+ガイド文書（この版を写した時点の最新、mj 2403d5fa）: https://github.com/retroeater/mj-logs/tree/main/guide/2403d5fa
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e5f319f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
