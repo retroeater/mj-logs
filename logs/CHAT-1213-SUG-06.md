@@ -87,10 +87,118 @@ Chat-Ref: CHAT-1213-SUG-06
 
 ## 経過
 
-- 着手前の確かめ: 同じ Chat-Ref のコミット・ログは無い。#752・#734 は open。#752 に他セッションの着手中のコメントは無く、着手中のコメントを書いた。未マージの work/ ブランチに同じ箇所を変えるものは無い（詳細は仕上げで書く）
-- 成果物 aee4cef3e0（live/・title/ の候補を部品へ、大会の行）と docs/notes の直し e386cb10bf を push した
-- regenerate-page.yml の dry_run（live_pages title_pages、compare_ref=origin/cloudflare）: 成功。再生成で変わったファイル 0 件・比べた差 0 件（手で入れた HTML と生成が一致）
-- 進行中: 重さの計測（交互8回）・差分のレビュー。操作の確かめは計測の後
+### 着手前の確かめ
+
+- 同じ Chat-Ref のコミット・ログ: 無し。#752・#734: open。#752 に他セッションの着手中のコメントは無く、着手中のコメントを書いた
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠け無し
+- 作業ブランチ work/1213-sug を origin/cloudflare（60a04723db）へ進めてから着手
+- 未マージの work/ ブランチと対象ファイルの重なり:
+
+| ブランチ | 重なり | 扱い |
+|---|---|---|
+| 1204-prp-nenpyo | style.css（年表の規則だけ） | 箇所が別。止まらない |
+| 1103-ryo5・1115-rsc-autowrite・1212-fcs-pub・1213-fcs-drop | scripts/ の別のファイルだけ | 止まらない |
+| 1130-prp-pre・1209-aic-fail・1213-srv・1213-top | 無し | 止まらない |
+
+- SUG-01 の表A・表B との突き合わせ: live/ は表のとおり（行番号は 609〜781 にずれていた）。title/ の最近見た選手はフォーカスが無くても空欄なら出る（部品の pinned と同じ）。CHAT-1213-SRV-45 の pagehide/pageshow がある。変換中の Esc の除外は live/・title/ とも document の Esc に無かった
+
+### 実装（aee4cef3e0・aaa9272efc）
+
+- assets/suggest.js: `kindRow`（種類・名前・右端の数の1行）、`refresh()`（↑↓ の選択を保って描き直す）、`closeOnBack`（「戻る」で閉じるだけ）を足した。ほかのページは未指定なら以前と同じ動き
+- assets/live.js の bindSuggest: 自前の combobox（hideBox・show・setActive と input・keydown・blur・clear・pageshow の listener）を消し、部品に渡した。照合（suggestAll・suggestTaikai・suggestPeople）・件数（currentCounts）・choose・索引の読み込みはそのまま。変換中の Esc は document の Esc（欄を空にする）へ届けない。選ばずに Enter は候補を閉じて全文検索のまま
+- assets/title.js: 最近見た選手を部品へ（pinned・pickOnly・removable・restore）。stepActive・upFrom などの自前の部分を消した。大会の行は `mjSuggest.kindRow` で「タイトル戦・大会名・N期」のリンクにした（期の数は search.json の m の4つ目＝大会の番号で数える）。枠は `.mj-houou-suggest`
+- 生成スクリプト: live/ のトップと title/ に suggest.js の `<script>`、title/ の大会の枠のクラス。シートの鍵が手元に無いので、生成と同じ行を live/index.html・title/index.html に手で入れた
+- style.css: 種類の幅 5.5em を title/ の大会の行にも効かせ、`.mj-houou-suggest-item.is-link`・`.mj-houou-suggest .mj-houou-suggest-link` を足した。style.min.css を作り直した
+- 検査: live_status.test.js（非同期の描画に合わせて待ちを足し、変換中の Esc の検査を1本）、suggest_pages.test.js（title/ の5本: 大会の行・タイトル戦で絞る・最近見た選手・変換中の Esc・空にしたときの出す時機）、test_suggest_component.py の許可リストを saikyo.js だけに、test_title_js.py の StepActiveTest を消した（部品の step は suggest.test.js で確かめている）、test_css_override_scope.py の ALLOWED に新しい2つのセレクタを理由つきで足した
+- 足した検査は対象を外すと落ちることを7件で確かめた（live の変換中の Esc の止め／refresh の keep／closeOnBack／title.js を cloudflare のものに戻す〈3件落ちる〉／title の変換中の Esc の止め／大会の枠の hidden／idle の results.hidden）
+
+### テスト
+
+- `node --test scripts/tests/js/*.test.js`: 180 件 pass
+- `python3 -m unittest discover -s scripts/tests`: 3276 件 OK（skipped 1）
+
+### レビュー（新しい文脈のサブエージェント、2回）
+
+| 回 | 対象 | 要修正 | 扱い |
+|---|---|---|---|
+| 1 | aee4cef3e0 | title/ で打った欄を空にすると、検索結果を隠す 120ms 前に最近見た選手を結果の上へ差し込む（移す前は同時） | 直した（aaa9272efc。idle を結果を出している間は空に、検査を1本）。移す前の動きに戻す直しで、生成物・データは変えない |
+| 1 | 同 | 提案: live.js の索引に players が無いと refresh が回り続ける／簡略化の注記に次の一手が無い | 取り込んだ（aaa9272efc） |
+| 1 | 同 | 提案: 古い HTML では大会の行も出ない／`.mj-title-results-taikai a` の規則が使われなくなった／種類の幅と行の高さはブラウザで見る | 前者は簡略化の注記どおり受け入れ。CSS はクラス名を変えない範囲なので残した（キャッシュが入れ替わった後に消す候補）。見た目はヘッドレスで撮った |
+| 2 | aaa9272efc | なし | 提案2件（`|| []` の検査、applyFilter の並びに頼る旨の注記）は任意なので取り込まない |
+
+### 重さ（ヘッドレス Chromium、390×844・hasTouch、CPU 6倍遅く、移す前〈origin/cloudflare〉と後を交互に8回、中央値）
+
+- 1回目（aee4cef3e0）: title/ の「佐」「さとう」で 50ms 超のフレームが後だけ8回中4〜5回出て、基準を超えて見えた。50ms 前後のフレームが数える閾値をまたいだだけかを見るため、打った後のスクリプトの合計（CDP の ScriptDuration）も取る形で測り直した
+- 直しの後（aaa9272efc）:
+
+| ページ・語 | フレームの最大 前→後（ms） | 増加 | LoAF のスクリプト 前→後（ms） | 増加 | スクリプトの合計 前→後（ms） |
+|---|---|---|---|---|---|
+| live/ 佐 | 102→94 | −8% | 57→54 | −3 | 68.5→60.5 |
+| live/ さとう | 100→95 | −5% | 61→63 | +2 | 64.8→65.2 |
+| title/ 佐 | 51→26 | 減 | 16→8 | −8 | 20.6→18.6 |
+| title/ さとう | 51→54 | +6% | 12→15 | +3 | 17.1→16.5 |
+| title/ 鳳凰 | 137→130 | −5% | 31→29 | −2 | 33.6→30.4 |
+
+- 判定: スクリプトの増加 ≤5ms、フレームの最大の増加 ≤15% をすべて満たす。候補・結果の件数は前後で同じ
+
+### 操作の確かめ（ヘッドレス Chromium、390×844・hasTouch、手元のサーバの作業ツリー）
+
+| ページ | 操作 | 結果 | 見たもの |
+|---|---|---|---|
+| live/ | ひらがな「なつめ」 | OK | 2件 |
+| live/ | ひらがな「さとう」 | OK | 3件・行の id mj_suggest_1_0 |
+| live/ | 変換中の Enter | OK | 全文検索に移らず候補は出たまま |
+| live/ | 変換中の Esc | OK | 候補も欄の語もそのまま |
+| live/ | 「ほうおう」 | OK | タイトル戦の候補を人名より上 |
+| live/ | 指で候補の行を押す（page.tap） | OK | 右端 2件 / 一覧 2件 |
+| live/ | 選んで移った先から「戻る」 | OK | 候補は閉じたまま・一覧 2件・欄に語 |
+| live/ | 候補を出したまま消すボタン（page.tap） | OK | 欄は空・候補は閉じる |
+| live/ | Esc の2段 | OK | 1回目: 候補だけ閉じる / 2回目: 欄を空に |
+| live/ | Tab | OK | 候補を閉じて次へ |
+| live/ | 選ばずに Enter | OK | 候補を閉じ全文検索のまま |
+| live/ | ↓ で選んで Enter | OK | 右端 2件 / 一覧 2件 |
+| live/ | タイトル戦（鳳凰戦）で絞って「さとう」 | OK | 0件で候補を出さない（移す前と同じ） |
+| live/ | タイトル戦（鳳凰戦）で絞って「さ」 | OK | 3件・1件目の右端 4件 / 一覧 4件 |
+| title/ | 最近見た選手の行 | OK | 2件（フォーカスなしで出る） |
+| title/ | ✕ を指で（page.tap） | OK | 残り 1件・保存 1件 |
+| title/ | 最近見た選手1件の Enter | OK | 欄に名前・結果 1件・最近見た選手は閉じる |
+| title/ | 選んで移った先から「戻る」 | 前と同じ | 欄は空・最近見た選手が出る（移す前のページでも同じ。ヘッドレスの goBack は bfcache から戻らないため読み直しになる） |
+| title/ | 消すボタンを指で（page.tap） | OK | 欄は空・最近見た選手が出る |
+| title/ | 最近見た選手の行を指で（page.tap） | OK | 欄に名前・結果を出す |
+| title/ | ひらがな「なつめ」「さとう」 | OK | 結果 各1件・最近見た選手は閉じる |
+| title/ | 変換中の Esc・Enter | OK | 欄の語はそのまま・移らない |
+| title/ | Esc | OK | 欄を空にし最近見た選手に戻る |
+| title/ | Tab | OK | 最近見た選手は出したまま（pinned） |
+| title/ | 「鳳凰」の大会の行 | OK | タイトル戦 鳳凰戦 42期 |
+| title/ | 大会の行を指で（page.tap） | OK | /title/houou/ へ移る |
+| title/ | N期と大会ページ（鳳凰戦・十段戦・女流桜花） | OK | 42期/42・43期/43・20期/20 |
+| title/ | タイトル戦（鳳凰戦）で絞ってから「戦」 | OK | 鳳凰戦の行だけ |
+
+- JS のエラー: なし。撮った画像では live/ の候補は前後で同じ見た目、title/ の大会の行は live/ の行と同じ形
+
+### dry_run
+
+- regenerate-page.yml（live_pages title_pages、dry_run、compare_ref=origin/cloudflare）: 成功。再生成で変わったファイル 0 件・比べた差 0 件（手で入れた HTML と生成が一致）
+
+### 見込みとの違い
+
+- title/ の最近見た選手は開いておく行（pinned）なので、1回目の Esc で閉じない。これまでどおり document の Esc（欄を空にしてフォーカスを外す）に回る
+- live/ の「戻る」は closeOnBack で、これまでどおり候補を閉じる
+- 大会の行の枠は候補の枠 `.mj-houou-suggest`（CHAT-1213-TSF-08 のログの案）。下の選手の一覧とのすき間が狭いので iPhone で見てもらう
+- 空白だけの欄でフォーカスが無いとき、最近見た選手を出さなくなった（部品の pinned は欄の値が空かを見る。レビューで見つかった小さな違い）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1213-sug
+- ログ: https://github.com/retroeater/mj/blob/work/1213-sug/docs/logs/CHAT-1213-SUG-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-sug
+- 確認用URL: プレビューあり（URL は最終報告）
+- マージ: 未（判断待ち。指示のとおり止まる）
+- issue: #752（段3の状態をコメント。閉じない）、#734（title/ の大会の行を段3で作った旨をコメント）
+- 判断が必要なこと: iPhone のプレビューで次の①〜⑧を見てほしい。live/: ①かなを変換しないまま候補を指で押す ②タイトル戦で絞ってから打ち、件数が合うか ③候補を出したまま消すボタン ④選んで移った先から「戻る」。title/: ⑤最近見た選手の行と ✕ ⑥「鳳凰」を打ち、大会の行（タイトル戦・N期）を押して大会ページへ移るか ⑦タイトル戦で絞ってから大会名を打つ ⑧変換中にキーボードを閉じる。あわせて、大会の行の枠と下の選手の一覧のすき間（狭い）。レビュー1回目の要修正（最近見た選手を出す時機）は移す前の動きに戻す直しとして直した（止まる条件の「画面を変える直し」には当たらないと判断）
+- 未確認の項目: 実機（iPhone の Safari）での操作。title/ の「戻る」の bfcache での戻り（ヘッドレスでは確かめられず、移す前と同じ結果まで）
+- エラー: なし
 
 <!-- guide-links -->
 ---
