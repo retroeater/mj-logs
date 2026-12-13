@@ -58,15 +58,98 @@ Chat-Ref: CHAT-1213-SNU-09
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無い。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い。#568 は open
+- 作業ブランチ: work/1213-snu を `git merge --ff-only origin/cloudflare`（9628bde122）。ログを先に push（6a65cce849）
+- #568 に他セッションの着手中コメントは無い。着手コメントを残した（issuecomment-7663937113）
+- `_redirects` に `20261213-s1` の行は無い（同じ転送元の行なし）
+- 未マージの `origin/work/*` で `_redirects`・docs/notes/redirects.md を変えているブランチは無い（`git diff --name-only origin/cloudflare...<ブランチ> -- _redirects docs/notes/redirects.md` が全部空）
+
+### 手順1: 本番の前提（`?v=snu09<時刻>`、UA に mj-internal）
+
+| URL | 状態 |
+|---|---|
+| /saikyo/2026/20261212-s1-c.html | 200 |
+| /saikyo/2026/20261212-s1-d.html | 200 |
+| /saikyo/2026/20261213-s1-c.html | 404 |
+| /saikyo/2026/20261213-s1-d.html | 404 |
+
+- `_redirects` の saikyo/ の区画は年度ページの3行ずつ（`/saikyo/2026  /saikyo/2026/  301` が最後）。`:slug`・`*` の書き換えは1261行以降で、転送元に当たる規則は上に無い。`wrangler.jsonc` は `html_handling: "none"` なので、`.html` 付きの完全一致の転送元にした（既存の `/saikyo/2026.html` と同じ形）
+
+### 手順2: 差分（コミット 66bc904053）
+
+- `_redirects`（3行足した。`/saikyo/2026  /saikyo/2026/  301` の直後）:
+  - `# saikyo/ の 2026年度ファイナル 1st Stage の C卓・D卓の旧 URL（対局日の直しで移った）。期限つき: 大会終了後（2026-12-14 以降）に消す（CHAT-1213-SNU-09）`
+  - `/saikyo/2026/20261213-s1-c.html  /saikyo/2026/20261212-s1-c.html  301`
+  - `/saikyo/2026/20261213-s1-d.html  /saikyo/2026/20261212-s1-d.html  301`
+- `docs/notes/redirects.md`「棚卸しの対象」（2行足した。`/saikyo/2026.html` の行の直後）:
+  - `/saikyo/2026/20261213-s1-c.html` → `/saikyo/2026/20261212-s1-c.html`｜`_redirects` 301（2026年度ファイナル 1st Stage C卓。対局日の直しで移った）。**期限つき: 大会終了後（2026-12-14 以降）に、この行と `_redirects` の行を一緒に消す**（2026-12-13 の決定、CHAT-1213-SNU-09）｜2026-12-13｜#568｜棚卸しを待たずに消す（期限つき）
+  - `/saikyo/2026/20261213-s1-d.html` → `/saikyo/2026/20261212-s1-d.html`｜同じく D卓（同じ期限の書き方）｜2026-12-13｜#568｜棚卸しを待たずに消す（期限つき）
+- `docs/decisions/saikyo.md`: 「2026-12-13（CHAT-1213-SNU-09）」の節を足した（README の分野の一覧で、最強戦〈saikyo/〉は saikyo.md。cloudflare.md は Workers Builds・配信基盤の分野なので、こちらにした）
+- 301 にした。302 のほうがよい理由は実物に見当たらない（一覧・`test_redirects_inventory.py` は 301 の行を扱う）
+- 追記先との矛盾は無い（同じ趣旨の記述も無い）
+- テスト:
+  - `python3 -m unittest discover -s scripts/tests`: Ran 3275 tests、OK（skipped=1）
+  - `node --test scripts/tests/js/*.test.js`: pass 166・fail 0
+  - `python3 -m unittest discover -s scripts/tests -p 'test_*redirects*.py'`: Ran 14 tests、OK（`test_redirects_inventory.py`・`test_saikyo_redirects.py` を含む）
+  - 検査が新しい行を見ているかの確かめ: 一覧から C卓の行を一時的に外すと `test_every_redirect_is_listed` が FAIL（`['/saikyo/2026/20261213-s1-c.html'] != []`）。戻すと OK（`cmp` で元に戻ったことを確かめた）
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 直す指摘なし。軽微3件:
+
+  | 指摘 | 扱い |
+  |---|---|
+  | 一覧の「入れた日」2026-12-13 は本番に入った日（JST）。マージがずれたら直す | 意図どおり（2026-12-13 にマージした） |
+  | `_redirects` のコメントに issue 番号・検査のテストを書く既存の形に揃えるとよい（任意） | 見送り（期限つきで今日・明日に消す行。直すと再レビューの往復が要る） |
+  | 期限「2026-12-14 以降」は大会が 12-13 に終わる前提 | 意図どおり（指示の前提〈チャット側の読み〉どおり） |
+
+### 手順3: マージと本番
+
+- 起動の前に check-assets.yml を作業ブランチで手動実行: run 49053520661（66bc904053）success
+- cloudflare へ push しようとしたら、他セッションのログ・決定（docs/logs・docs/decisions のみ、4ファイル）が先に入っていたので取り込んで push: 251b82b610..147c8795a1。取り込みで衝突は無い
+- Workers Builds（147c8795a1）: mj success・mj-ask success。このコミットで動いた実行は「本番ビルド失敗の検知」3件（skipped）だけで、再生成（regenerate-page.yml）は動いていない（見込みどおり）
+- 本番（`?v=snu09m<時刻>`、UA に mj-internal）:
+
+  | URL | 状態 | Location |
+  |---|---|---|
+  | https://ryoei.pro/saikyo/2026/20261213-s1-c.html | 301 | `/saikyo/2026/20261212-s1-c.html`（クエリは付いたまま） |
+  | https://ryoei.pro/saikyo/2026/20261213-s1-d.html | 301 | `/saikyo/2026/20261212-s1-d.html`（同上） |
+  | https://ryoei.pro/saikyo/2026/20261212-s1-c.html | 200 | — |
+  | https://ryoei.pro/saikyo/2026/20261212-s1-d.html | 200 | — |
+  | https://ryoei.pro/saikyo/2026/20261213.html | 200 | — |
+  | https://ryoei.pro/saikyo/2026/20261213-s1-a.html | 200 | — |
+  | https://ryoei.pro/saikyo/2026/20261213-s1-b.html | 200 | — |
+  | https://ryoei.pro/saikyo/2026/ | 200 | — |
+
+- #568 に完了のコメント（issuecomment-7664009909）
+
+## 報告
+
+- 状態: 完了（マージし、本番で2つの転送を確かめた）
+- ブランチ: work/1213-snu
+- ログ: docs/logs/CHAT-1213-SNU-09.md
+- 比較URL: https://github.com/retroeater/mj/commit/66bc904053
+- 確認用URL:
+  - https://ryoei.pro/saikyo/2026/20261213-s1-c.html （→ 20261212-s1-c.html へ 301）
+  - https://ryoei.pro/saikyo/2026/20261213-s1-d.html （→ 20261212-s1-d.html へ 301）
+- マージ: cloudflare 147c8795a1（「マージ: 承認済み」。条件3つが通った: 変わったのは `_redirects`〈転送2行とコメント1行〉・転送の一覧・決定の記録・ログだけ／テストがすべて通った／本番で2つとも 301 で新しい URL へ）
+- issue: #568（着手と完了のコメント。open のまま〈常設の棚卸しの issue〉）
+- 判断が必要なこと:
+  - `_redirects` には転送の2行のほかにコメント1行を足した（既存の区画の書き方に合わせた）。決定の「`_redirects` の2行」の範囲として扱った
+  - 期限つきの削除（大会終了後）は別の指示。消すのは `_redirects` の3行（コメントを含む）と docs/notes/redirects.md の2行
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9628bde1）: https://github.com/retroeater/mj-logs/tree/main/guide/9628bde1
+ガイド文書（この版を写した時点の最新、mj 46481be3）: https://github.com/retroeater/mj-logs/tree/main/guide/46481be3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9628bde1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/46481be3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
