@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 10:13 JST
+- 書き出した時刻: 2026-12-13 10:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 10:13 | check_run | cloudflare | skipped | #3565（49049896479） | 0分01秒 |
-| 2026-12-13 10:11 | check_run | cloudflare | skipped | #3564（49049757452） | 0分10秒 |
-| 2026-12-13 10:11 | check_run | cloudflare | skipped | #3563（49049751045） | 0分01秒 |
-| 2026-12-13 10:10 | check_run | cloudflare | skipped | #3562（49049654119） | 0分01秒 |
-| 2026-12-13 10:03 | check_run | cloudflare | skipped | #3561（49048982212） | 0分01秒 |
+| 2026-12-13 10:15 | check_run | cloudflare | skipped | #3571（49050140549） | 0分01秒 |
+| 2026-12-13 10:15 | check_run | cloudflare | skipped | #3570（49050117183） | 0分01秒 |
+| 2026-12-13 10:15 | check_run | cloudflare | skipped | #3569（49050113627） | 0分01秒 |
+| 2026-12-13 10:15 | check_run | cloudflare | skipped | #3568（49050111156） | 0分00秒 |
+| 2026-12-13 10:15 | check_run | cloudflare | skipped | #3567（49050082283） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -260,6 +260,15 @@
 | 2026-12-13 09:51 | push | work/1213-lvp | success | #2（49047937936） | 0分24秒 |
 | 2026-12-13 09:50 | push | work/1213-lvp | success | #1（49047816028） | 0分35秒 |
 
+## mark-issue-events.yml
+
+- 名前: issue のクローズで予定を【済】にする
+- state: active
+
+| 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-13 10:13 | issues | cloudflare | success | #1（49049956665） | 0分19秒 |
+
 ## regenerate-page.yml
 
 - 名前: ページの再生成
@@ -267,7 +276,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-13 10:09 | push | cloudflare | in_progress | #1397（49049587234） |  |
+| 2026-12-13 10:09 | push | cloudflare | success | #1397（49049587234） | 4分36秒 |
 | 2026-12-13 10:02 | workflow_dispatch | work/1213-sug | success | #1396（49048883150） | 2分08秒 |
 | 2026-12-13 09:59 | workflow_dispatch | work/1213-sug | failure | #1395（49048637945） | 1分51秒 |
 | 2026-12-13 09:49 | workflow_dispatch | work/1213-sug | success | #1394（49047774074） | 1分26秒 |
@@ -308,11 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-13 10:15 | workflow_dispatch | work/1213-rsc | success | #171（49050078801） | 0分29秒 |
+| 2026-12-13 10:14 | workflow_dispatch | work/1213-rsc | success | #170（49050017083） | 0分27秒 |
 | 2026-12-13 09:21 | workflow_dispatch | work/1213-rsc | success | #169（49045236595） | 11分57秒 |
 | 2026-12-13 09:15 | workflow_dispatch | work/1213-rsc | success | #168（49044655046） | 5分57秒 |
 | 2026-12-13 09:14 | workflow_dispatch | work/1213-rsc | success | #167（49044511300） | 0分48秒 |
-| 2026-12-13 09:12 | workflow_dispatch | work/1213-rsc | success | #166（49044341379） | 1分00秒 |
-| 2026-12-13 09:09 | workflow_dispatch | work/1213-rsc | success | #165（49044086199） | 0分25秒 |
 
 ## run-daily.yml
 

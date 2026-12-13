@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 10:13 JST（見た範囲: 2026-12-12 08:13 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-13 10:16 JST（見た範囲: 2026-12-12 08:16 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -19,7 +19,6 @@
 - 2026-12-13 09:53 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49048092396
 - 2026-12-13 09:58 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49048497985
 - 2026-12-13 09:59 regenerate-page.yml failure（workflow_dispatch・work/1213-sug）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/49048637945
-- 2026-12-13 10:09 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/49049587234
 - 2026-12-13 10:12 import-houou-ampai.yml in_progress（workflow_dispatch・work/1213-fcs-csv） https://github.com/retroeater/mj/actions/runs/49049835896
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
@@ -32,7 +31,7 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-なし
+- 2026-12-13 10:13 mark-issue-events.yml success（issues・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/49049956665
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
