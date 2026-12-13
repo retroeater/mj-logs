@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 11:38 JST（見た範囲: 2026-12-12 09:38 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-13 14:32 JST（見た範囲: 2026-12-12 12:32 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -36,6 +36,7 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
+- CHAT-1213-FCS-21.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-FCS-21.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -68,19 +69,7 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-12 01:27 JST @claudedevs（投稿） https://x.com/claudedevs/status/2131425756920304017
-  > We're rolling out a new way of sharing the data on the Claude status page. It's now based on the share of requests that succeed, rather than the incidents we post. You can see it on https://t.co/qyWQ7n1PUo https://t.co/uhYyJeuC0b
-  - リンク: https://status.claude.com/
-  - リンク: https://x.com/ClaudeDevs/status/2131425756920304017/photo/1
-- 2026-12-12 01:27 JST @claudedevs（返信） https://x.com/claudedevs/status/2131425758921040021
-  > The old way of measuring uptime was to look at the start and end times of every incident, which meant it missed smaller failures. It also assumed that in a partial outage, the product was 30% unavailable, often an overestimate. All of that meant the page didn't truly match the user experience.
-- 2026-12-12 01:27 JST @claudedevs（返信） https://x.com/claudedevs/status/2131425760670064870
-  > We now take buckets of five minutes, and in them we divide the number of successful requests by the total. We then average the buckets. Server errors count as failures, including capacity errors (HTTP 529), whereas we leave out client errors (HTTP 4xx) from the total.
-- 2026-12-12 01:27 JST @claudedevs（返信） https://x.com/claudedevs/status/2131425761982861679
-  > We've also separated the uptime numbers into the Claude API, https://t.co/bX4ujCRPZK, and Claude Code, which you can see at https://t.co/rWS0FhSjlK. The data behind the page goes back up to 12 months and is public at https://t.co/NBwLy3FoVK
-  - リンク: https://claude.ai/login
-  - リンク: https://status.claude.com
-  - リンク: https://assets.claude.ai/statuspage/availability.json
+なし
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
