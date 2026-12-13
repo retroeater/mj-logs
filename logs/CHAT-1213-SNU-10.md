@@ -110,7 +110,7 @@
 
 ## 報告
 
-- 状態: 判断待ち（止まる条件「`saikyo/2026/` のページが増えた」に当たった。再生成は本番に入っている〈ecfe8ff5d8、Workers Builds success〉。コミットは戻していない）
+- 状態: 判断待ち（止まる条件「`saikyo/2026/` のページが増えた」に当たった。再生成は本番に入っている〈ecfe8ff5d8、Workers Builds success〉。コミットは戻していない） / 続き: CHAT-1213-SNU-11
 - ブランチ: work/1213-snu
 - ログ: docs/logs/CHAT-1213-SNU-10.md
 - 比較URL: https://github.com/retroeater/mj/commit/ecfe8ff5d8
@@ -133,12 +133,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f41e2de5）: https://github.com/retroeater/mj-logs/tree/main/guide/f41e2de5
+ガイド文書（この版を写した時点の最新、mj ffcf299b）: https://github.com/retroeater/mj-logs/tree/main/guide/ffcf299b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md

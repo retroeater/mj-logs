@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 20:58 JST（見た範囲: 2026-12-12 18:58 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-13 21:00 JST（見た範囲: 2026-12-12 19:00 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -20,7 +20,6 @@
 - 2026-12-13 09:58 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49048497985
 - 2026-12-13 09:59 regenerate-page.yml failure（workflow_dispatch・work/1213-sug）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/49048637945
 - 2026-12-13 11:07 regenerate-page.yml failure（workflow_dispatch・work/1213-fcs-drop）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/49054640309
-- 2026-12-13 20:57 regenerate-saikyo.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/49106576991
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -37,6 +36,8 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
+- CHAT-1213-SNU-11.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-SNU-11.md
+- CHAT-1213-SRV-55.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-SRV-55.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 

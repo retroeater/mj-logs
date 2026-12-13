@@ -51,6 +51,47 @@ CHAT-1213-TOP-87 のレビューで見つかった不具合（帯が sticky の�
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット 0 件。#417 は open（「状況: 保留」）、他セッションの着手中コメントなし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。`origin/cloudflare` を取り込んだ（衝突なし）。#417 に着手コメント 7671336363
+- 手順1: CHAT-1213-TOP-87 のログの `## 報告` を直した（状態に「/ 続き: CHAT-1213-TOP-88」、判断が必要なことを「なし（回答: 案 (a)…）」）
+- 再現（直す前。Playwright、PC 1280×800・スマホ 390×844、`scrollTo(0, 1500)` から。UA に `mj-internal`）:
+
+  | ページ | 帯 | ≡ を押す → Esc | Tab で質問 → ≡ → Shift+Tab でロゴ |
+  | --- | --- | --- | --- |
+  | 本番 /live/houou/39/f.html PC | sticky | 1500 → 1100 → 700 | 1100 → 700 → 300 |
+  | 同 スマホ | sticky | 1500 → 1078 → 656 | 1078 → 656 → 234 |
+  | 本番 /saikyo/2026/20260816-s1-a.html PC / スマホ | sticky | live と同じ値 | live と同じ値 |
+  | 本番 /wayhome/（番組の一覧）PC | sticky | 1500 → 1069 → 638 | 1069 → 638 → 207 |
+  | 同 スマホ | sticky | 1500 → 1047 → 594 | 1047 → 594 → 141 |
+  | 本番 /rh_results_detail.html PC / スマホ | fixed | 1500 → 1500 → 1500 | 動かない |
+  | ローカル（da341466e3）/rh_results_detail.html スマホ | sticky | 1500 → 1078 → 656 | 1078 → 656 |
+
+  番組の各話（/wayhome/0OPca1Bl5xk.html）は本文が短く、スマホで 61px しか送れない（61 → 0。同じ原因）。各話で 1500 まで送れるページは無いので、番組は一覧で計った
+- 原因（見立てどおり。切り分け）: 帯のボタンへ `focus()` するだけで動く（`#mj_nav_menu.focus()` で 1500 → 1078）。`assets/nav.js` を読ませずに ≡ を押しても動く（クリックのフォーカス）。Tab でも動く。`html` の `scroll-padding-top` を 0 にすると動かない。帯は `scroll-padding-top` の範囲（上端 48px。番組の一覧は帯 + 固定バーで 100px 前後）に重なって居るので、フォーカスの送りが帯の中の要素を「隠れている」と判定し、画面の中ほどへ出そうと送る。帯は sticky で付いてくるので、フォーカスのたびに半画面ずつ上がる
+- 直しの候補と選んだもの:
+
+  | 候補 | 計った結果（スマホ、1500 から） | 判断 |
+  | --- | --- | --- |
+  | A: `scroll-padding-top` をやめ、`:target`・`:focus` に `scroll-margin-top` | ≡ を押す 1500、Esc 1454、Tab 1454 → 1408（まだ動く） | 採らない。動きが残り、飛び先・Tab のフォーカスが隠れない仕組み（`scroll-padding-top`）を全系統で作り直すことになる |
+  | `assets/nav.js` の `focus({ preventScroll: true })` | nav.js を読ませなくても、クリックと Tab で動く | 採らない。nav.js が呼ぶ `focus()` より前に、ブラウザのフォーカスで動く |
+  | B2: 帯の中の要素に `scroll-margin-bottom: 100vh` | 動かない | 採らない。「領域が画面をまたぐと送らない」という実装の動きに頼る |
+  | **B: 帯の中の要素（a・button）の送りの判定の領域を、`scroll-margin-top`（負）と `scroll-margin-bottom`（正）で `scroll-padding-top` のいちばん大きい値ぶん下へずらす** | 動かない（48px だと番組の一覧〈100px〉で足りず、帯 + 固定バーの値にした） | **採る**。領域が `scroll-padding-top` の内側に収まり「見えている」になる。`scroll-padding-top` は変えないので、飛び先・表の見出し行・Tab のフォーカスが隠れない仕組みはそのまま。CSS の1規則で、sticky の帯にだけ付く（relative の帯の計算値は 0px のまま） |
+
+- 直し（11a6bb3afa）: `style.css` に `:is(body.mj-table-page, body:has(.mj-video-page)) nav.mj-nav-band :is(a, button)` の規則を足した（`style.min.css` を作り直した）。`assets/nav.js`・`navbar.js` は変えていない
+- 検査（どちらにしたか）: 動きは `scripts/tests/js/` の `fake_dom.js` では再現できない（送りの判定はブラウザのレイアウト）ので、**Playwright の計測の手順を docs/notes/design.md「共通ナビの帯の position」に書き**、規則の形（sticky にした系統と同じ範囲に付く・帯の中の要素の種類〈navbar.js が作る a・button〉を含む・上を縮めたぶん下を広げる・ずらす量が `scroll-padding-top` の最大と同じ）は `scripts/tests/test_navbar.py` の `test_sticky_band_buttons_do_not_scroll_the_page` に残した。直す前の `style.css`（da341466e3）で落ち、今のコードで通る
+- 直した後の計測（ローカルの wrangler dev と、作業ブランチのプレビュー。PC・スマホ）:
+  - /rh_results_detail.html・/wayhome/・/live/houou/39/f.html・/saikyo/2026/20260816-s1-a.html: ≡ を押す → Esc、Tab で質問 → ≡ → Shift+Tab でロゴ、のどれも 1500 のまま（両幅）。/wayhome/0OPca1Bl5xk.html のスマホも 61 のまま。/rh_results.html は本文が短く送れない（0 のまま）
+  - ページ内リンク: /rh_results_detail.html の `#rh_results_detail_table` は上端 48（帯の下端 48）、/wayhome/ の `#episodeTrack` は上端 109（帯の下端 48）。成績の2ページの `#main`・表の見出し行（上端 48）・行への送り・Tab のフォーカスは CHAT-1213-TOP-87 の計測と同じ値（帯の下に隠れた数 0。スマホの Shift+Tab で見出し行の下に 25px 入るのは直す前から）
+  - relative のページ（/・/pro/・/pro/1.html・/saikyo/・/live/・/resource_dictionary.html）: 帯の中の要素の `scroll-margin` の計算値は 0px/0px（sticky のページは -100px/100px、番組の一覧は実測値で -109px/109px）。≡・Tab・質問・飛び先の終わりの値は本番と同じ（Tab の1回目の値だけ、先頭へ滑らかに戻る途中を読んでいて回ごとに揺れる）
+  - 質問のボタンは、質問欄が帯の直後（ページの先頭）に開くので、押すとページの先頭へ戻る（本番の fixed の成績詳細・relative のページでも同じ。今回の不具合とは別で、直していない）
+- レビューの提案4件（CHAT-1213-TOP-87）:
+  1. 「固定」の古い記述: `scripts/generate_rh_results_detail.py`・`scripts/lib/page.py` のコメント、docs/notes の static-generation.md・video-wayhome.md・design.md・a11y-manual-check.md を今の形に直した。saikyo-page-design.md の「`position: fixed` にする」は設計時の経緯なので残し、「帯を fixed にするページは無くなった」の注記を足した
+  2. `test_band_is_never_fixed`: 帯のクラス（`.mj-nav-band`。`-logo` など子のクラスは除く）をセレクタに含む規則すべてを、手書きの CSS すべて（`git ls-files '*.css'` から `.min.css` と `assets/vendor/` を除く）から集める形にした。`.mj-nav-band.is-x`・`nav.mj-nav-band:not(.x)`・`.mj-nav-band, .foo`・`@media` の中・`assets/top.css` に `position: fixed` を足すと、どれも落ちる
+  3. 幅 346px 未満で帯が右端まで届かない件: 幅 320px で計ると、横へ送ったとき帯は left -26 / right 294（本番の fixed は 0 / 320）。`left: 0` を足しても変わらない（sticky は親の body〈幅 320px〉の箱を出られない）。直すには表の最小幅か body の幅を変えることになるので直さず、`style.css` に `簡略化:` を1行残した（判断が必要なこと）
+  4. `簡略化:` の条件を「帯が 48px を超えうる変更をしたら」に直した
+- テスト: `python3 -m unittest discover -s scripts/tests` Ran 3283、OK (skipped=1)。`node --test scripts/tests/js/*.test.js` 174 pass。check-assets（11a6bb3afa、run 49106028842）success。全ページの再生成の dry_run（run 49106030694、compare_ref: origin/cloudflare）success、「再生成で変わったファイル 117 件」「compare: 差分なし」（117 件は cloudflare でも同じに変わるデータの更新分。この差分で中身が変わるページは無い。HTML は帯を持たず、帯は navbar.js が差し込む）
+- 未マージの work/ ブランチとの重なり: 変えたファイルを触るのは work/1204-prp-nenpyo（style.css）・work/1212-fcs-pub（static-generation.md）・work/1213-sug（style.css・style.min.css・static-generation.md）。試しのマージ（`git merge-tree`）で、変えたファイルの衝突は prp-nenpyo の style.css の1か所（5267 行付近。cloudflare との間でも起きる既存の衝突で、今回の行・規則ではない）だけ。同じ行・規則を変えているブランチは無い（work/1213-srv はマージ済みになった）
+- プレビュー: 11a6bb3afa の check-run「Workers Builds: mj」success。別名の URL の `style.min.css` に今回の規則が出ている（URL はターミナルの最終報告にだけ書く）
+
 ## 報告
 
 - 状態:
@@ -67,12 +108,12 @@ CHAT-1213-TOP-87 のレビューで見つかった不具合（帯が sticky の�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5e1e15c7）: https://github.com/retroeater/mj-logs/tree/main/guide/5e1e15c7
+ガイド文書（この版を写した時点の最新、mj ffcf299b）: https://github.com/retroeater/mj-logs/tree/main/guide/ffcf299b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
