@@ -54,15 +54,39 @@ CHAT-1214-ACF-57 の「判断が必要なこと」（PCR の系列の2件は渡�
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
 - 手順1: CHAT-1214-ACF-57 のログの状態に「/ 続き: CHAT-1214-ACF-58」を足した
 
+### 手順2: 2件の「判断が必要なこと」
+
+- 未マージの work/ ブランチで2件のログを変えているものは無い
+- CHAT-1204-PCR-05: 状態は「完了」、「エラー」は「なし」。「判断が必要なこと: なし」の下は「条件の表（取り直したもの・使い回したもの）」の表だけ（マージの条件1〜8の成否と証跡）。判断を待つ論点は無い
+- CHAT-1205-PCR-06: 状態は「完了」、「エラー」は「なし」。「判断が必要なこと: なし」の下は、条件の表・手動実行の run の表・bare の4通りの表・分けた job の表・走査のテストの結果・「PCR-07 に回したもの」（docs/decisions/security.md に記録済みのものの説明）。どれも証跡と記録で、判断を待つ論点は無い
+- 2件とも前提のとおりだったので直した
+
+### 手順3: 直し（56d2cc9706）
+
+- 各ログの `## 報告`（ファイルの最後の一致）で、「- 判断が必要なこと: なし」の下の子の行を外し、`## 経過` の末尾（`## 報告` の直前）に見出し「### マージの条件の表（報告から移した、CHAT-1214-ACF-58）」を付けて置いた。文面は変えず、字下げだけ2つ外した（経過の本文の箇条にするため）
+- 「判断が必要なこと」は「なし」だけ。ほかの項目（「未確認の項目」を含む）と状態は変えていない。`## 指示` 欄が変わっていないことをスクリプトで確かめた
+
+### 手順4: dry-run と #357
+
+- 直す前と後（ファイルを直した直後、コミットの前）で比べた。違いは2件だけで、どちらも violation（「判断が必要なこと」「未確認の項目」）から、内容としては「完了」で消せる形に変わった。7日の範囲でも、全ログ（`--days 0`）でも、ほかのログの判定は同じ
+- コミットした後の dry-run（56d2cc9706）: 2件は通知から外れた（最後のコミットがこの直しなので、7日たつまでは候補に入らない。消えるのは7日後の週次の見込み）。通知は41件（うち待っているだけ1件）
+- その dry-run で、削除の対象に CHAT-1207-MCK-51 が増えた。最後のコミットが 2026-12-06T23:31:30Z で、2回の dry-run のあいだにちょうど7日を越えたため（状態は「完了」）。全ログ（`--days 0`）の比べでは、直す前も後も削除の対象で、今回の直しとは関係ない
+- #357 に直した2件をコメントした（https://github.com/retroeater/mj/issues/357#issuecomment-7682645319 ）
+- docs/decisions/operations.md に決定を足した
+
+### マージ
+
+- 変更は docs/logs（ACF-57・ACF-58・PCR-05・PCR-06）と docs/decisions/operations.md だけ。push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1214-acf:cloudflare` → `f0ca73f0cb..656f2d9de4`
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1214-acf
-- ログ: https://github.com/retroeater/mj/blob/work/1214-acf/docs/logs/CHAT-1214-ACF-58.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ACF-58.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-acf
 - 確認用URL: なし
-- マージ: 未
-- issue: #357
+- マージ: 済（ログと決定のみ。f0ca73f0cb..656f2d9de4）
+- issue: #357（直した2件のコメント）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -70,12 +94,12 @@ CHAT-1214-ACF-57 の「判断が必要なこと」（PCR の系列の2件は渡�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 95dba7df）: https://github.com/retroeater/mj-logs/tree/main/guide/95dba7df
+ガイド文書（この版を写した時点の最新、mj 7c5e565b）: https://github.com/retroeater/mj-logs/tree/main/guide/7c5e565b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b39c96c3.md

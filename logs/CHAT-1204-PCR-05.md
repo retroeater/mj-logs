@@ -89,6 +89,21 @@ CHAT-1204-PCR-04 の判断待ちへの平野さんの回答を入れ、origin/cl
 - `git push origin work/1204-pcr:cloudflare`: `03128b7e5..b169e6670`（fast-forward）
 - この後のコミットはこのログの追記だけ（docs/logs のみの追いの push）
 
+### マージの条件の表（報告から移した、CHAT-1214-ACF-58）
+
+- 条件の表（取り直したもの・使い回したもの）:
+
+  | 条件 | 成否 | 取り直し／使い回し | 証跡 |
+  |---|---|---|---|
+  | 1 テストが全部通る | ○ | 取り直し（4ba6cf090） | Python 2616件、node ask 243・pros-redirect 8・scheduler 47 |
+  | 2 2本の手動実行が success | ○ | update-live-channel は取り直し（取り込みで `generate_title_pages.py` が変わったため）。fetch-gsc は PCR-04 の run を使い回し（呼ぶものが変わっていない） | https://github.com/retroeater/mj/actions/runs/47288669116 （5934cb4ac）、https://github.com/retroeater/mj/actions/runs/47266563062 （PCR-04、1b7ae34d5） |
+  | 3 bare の4通り | ○ | 使い回し（PCR-04。push の段は PCR-04 の後に変わっていない） | PCR-04 のログ「bare の4通り」 |
+  | 4 zizmor が増えない | ○ | 使い回し（取り込みで `.github/` が変わっていない。PCR-04 の後の `.github/` の変更も無い） | origin/cloudflare 85 → 作業ブランチ 83（PCR-04） |
+  | 5 差分の範囲 | ○ | 取り直し | ログを除くと2本のワークフロー・`check_unused_names.py`・テスト2本・docs 2本。week3 は origin/cloudflare と差なし |
+  | 6 走査のテストが cloudflare で落ち、ブランチで通る（例外は3つ） | ○ | 取り直し | origin/cloudflare（03128b7e5）で 6 failures・2 errors、作業ブランチで8件 OK。例外は fetch-redirect-counts:fetch・fetch-youtube:fetch・regenerate-saikyo:abema |
+  | 7 振る舞いが変わらないことをテストで示す | ○ | 取り直し（条件1に含む） | PreviousFileTest |
+  | 8 レビューの指摘が残っていない | ○ | 取り直し（取り込みの差分と PCR-04 の後の変更） | 要修正なし、提案2つは直した（`## 経過` 3.） |
+
 ## 報告
 
 - 状態: 完了
@@ -99,19 +114,6 @@ CHAT-1204-PCR-04 の判断待ちへの平野さんの回答を入れ、origin/cl
 - マージ: 済み（`03128b7e5..b169e6670`。条件1〜8をすべて満たした）
 - issue: #668（直したもの・後の指示に回したもの・マージの SHA をコメントした。本文・状態・ラベルは変えていない）
 - 判断が必要なこと: なし
-  - 条件の表（取り直したもの・使い回したもの）:
-
-    | 条件 | 成否 | 取り直し／使い回し | 証跡 |
-    |---|---|---|---|
-    | 1 テストが全部通る | ○ | 取り直し（4ba6cf090） | Python 2616件、node ask 243・pros-redirect 8・scheduler 47 |
-    | 2 2本の手動実行が success | ○ | update-live-channel は取り直し（取り込みで `generate_title_pages.py` が変わったため）。fetch-gsc は PCR-04 の run を使い回し（呼ぶものが変わっていない） | https://github.com/retroeater/mj/actions/runs/47288669116 （5934cb4ac）、https://github.com/retroeater/mj/actions/runs/47266563062 （PCR-04、1b7ae34d5） |
-    | 3 bare の4通り | ○ | 使い回し（PCR-04。push の段は PCR-04 の後に変わっていない） | PCR-04 のログ「bare の4通り」 |
-    | 4 zizmor が増えない | ○ | 使い回し（取り込みで `.github/` が変わっていない。PCR-04 の後の `.github/` の変更も無い） | origin/cloudflare 85 → 作業ブランチ 83（PCR-04） |
-    | 5 差分の範囲 | ○ | 取り直し | ログを除くと2本のワークフロー・`check_unused_names.py`・テスト2本・docs 2本。week3 は origin/cloudflare と差なし |
-    | 6 走査のテストが cloudflare で落ち、ブランチで通る（例外は3つ） | ○ | 取り直し | origin/cloudflare（03128b7e5）で 6 failures・2 errors、作業ブランチで8件 OK。例外は fetch-redirect-counts:fetch・fetch-youtube:fetch・regenerate-saikyo:abema |
-    | 7 振る舞いが変わらないことをテストで示す | ○ | 取り直し（条件1に含む） | PreviousFileTest |
-    | 8 レビューの指摘が残っていない | ○ | 取り直し（取り込みの差分と PCR-04 の後の変更） | 要修正なし、提案2つは直した（`## 経過` 3.） |
-
 - 未確認の項目:
   - 分けた job が本番で初めて動くのは、翌朝の run-daily（update-live-channel の `unused_prev`）と 1/1 の run-monthly（fetch-gsc の `robots`）。チャット側が確かめる
   - unused_prev が「Set up job」で落ちた日（action の取得の失敗など）は continue-on-error が効かず regenerate・yotei が飛ぶ（PCR-04 から変わらず。実行して確かめてはいない）
@@ -120,12 +122,12 @@ CHAT-1204-PCR-04 の判断待ちへの平野さんの回答を入れ、origin/cl
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 51ce0bad）: https://github.com/retroeater/mj-logs/tree/main/guide/51ce0bad
+ガイド文書（この版を写した時点の最新、mj 7c5e565b）: https://github.com/retroeater/mj-logs/tree/main/guide/7c5e565b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/51ce0bad/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fa882bac.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b39c96c3.md

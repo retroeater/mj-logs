@@ -95,10 +95,9 @@
   こちらは`width: 100%`のみを指定し、列幅は`table-layout: auto`の自動計算に
   任せる(旧Google Charts版の`options.width: '100%'`と同じ見た目になる)
 - `table.js`のテーブル検出セレクタを`.mj-table[data-filter-param]`から
-  `.mj-table`に変更した。絞り込み欄を持たないページでも
-  `updateOffsets()`(`--content-offset`〈帯の高さ〉の設定。`--navbar-height` は 2026-12-11 にやめた)は必要で、
-  これが走らないとstickyヘッダーとbodyの`padding-top`が既定値のまま
-  固定されるため
+  `.mj-table`に変更した(絞り込み欄を持たないページでも件数の読み上げが要るため。
+  帯の高さを `--content-offset` に入れる `updateOffsets()` は、帯を fixed から sticky に替えた
+  2026-12-13 にやめた〈#417。見出し行の `top` は既定値の 48px〉)
 - **`fetch_sheet()`に`formatted: bool = False`を追加した。** シートは
   生の数値とは別に表示用文字列を持ち、表示形式(`#,##0.0`等)が反映されている
   (gviz の`f`、今は Sheets API の`FORMATTED_VALUE`)。旧Google Charts版の`Table`は
@@ -408,7 +407,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 ### ページ側のJS（table.js / video_wayhome.js）
 
-- 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。型A'のページ（rh_results・rh_results_detail）は共通の`table.js`（件数の読み上げ・固定ヘッダーの高さだけ。絞り込み欄・ページ送り・`data-*` の設定・画像の代替・`getSearchParam`、`TableConfig` のページ固有の検索欄UI・追加のJSの経路は使うページが無くなり 2026-12-06 に消した）を使う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
+- 生成後の絞り込み・並び替え・ページ送りはページ側の軽量JSに委譲する。型A'のページ（rh_results・rh_results_detail）は共通の`table.js`（件数の読み上げだけ。帯の高さの実測は帯を sticky に替えた 2026-12-13 に消した。絞り込み欄・ページ送り・`data-*` の設定・画像の代替・`getSearchParam`、`TableConfig` のページ固有の検索欄UI・追加のJSの経路は使うページが無くなり 2026-12-06 に消した）を使う。`video_wayhome.html`は`.mj-table`を持たないため`table.js`は読み込まず、専用の`video_wayhome.js`が絞り込み・画像フォールバック等を担う（#102第2段。共有ボタンは #530 で外した）
 - 鳳凰戦・女流桜花・WRC の旧ページの JS（型C の `leagues.js`、Google Charts 依存の `houou_results.js`・`ouka_results.js`・`wrc_results.js`・`league_ranking.js`、順位変動の `houou_race.js`）は #582 で消した（2026-10-19）。新しいページの JS は `assets/league.js`・`assets/league_race.js`
 
 #### 候補の部品(assets/suggest.js)
