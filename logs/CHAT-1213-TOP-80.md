@@ -82,28 +82,36 @@ CHAT-1213-TOP-79 が判断待ちで止めた作業ブランチを cloudflare へ
 - `node --test scripts/tests/js/*.test.js`: tests 163、pass 163、fail 0
 - CHAT-1213-TOP-79 のログの状態の末尾に ` / 続き: CHAT-1213-TOP-80` を足した。docs/decisions/top.md にこの指示の節を足した
 
+### マージ
+
+- check-assets.yml を作業ブランチで手動実行（beca3a0f01、run 49043677729）: success
+- push の直前の再 fetch で origin/cloudflare が 57c236934c へ進んでいた（docs/decisions/saikyo.md と docs/logs/CHAT-1213-SNU-05.md だけ）。`git merge --no-edit origin/cloudflare` で取り込み直した（衝突なし、5ab37ec900）
+- 取り込み直した後: `python3 -m unittest discover -s scripts/tests` は Ran 3243 tests、OK (skipped=1)。`node --test scripts/tests/js/*.test.js` は tests 163、pass 163、fail 0
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` は真。`git push origin work/1213-top:cloudflare` の範囲: 57c236934c..5ab37ec900
+- #756 にコメント（項目 13 の検査のマージ、項目 14 は未着手で残る）。本文・状態・ラベルは変えていない
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-80.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
+- 確認用URL: なし（検査だけの変更。配信されるファイルは変わらない）
+- マージ: 済（5ab37ec900。範囲は 57c236934c..5ab37ec900）
+- issue: #756（コメントのみ。open のまま。項目 14 は未着手で残る）
+- 判断が必要なこと: なし（#756 に移した）
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 57c23693）: https://github.com/retroeater/mj-logs/tree/main/guide/57c23693
+ガイド文書（この版を写した時点の最新、mj 5ab37ec9）: https://github.com/retroeater/mj-logs/tree/main/guide/5ab37ec9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c23693/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ab37ec9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ab37ec9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ab37ec9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ab37ec9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ab37ec9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ab37ec9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
