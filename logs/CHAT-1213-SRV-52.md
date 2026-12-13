@@ -59,15 +59,182 @@ CHAT-1213-SRV-51 の洗い出しのうち「確か」のものを一度に消し
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾はこの指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。#734・#528 は open。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。マージは「承認済み（チャットで）」（条件なし）
+- 作業ブランチ: work/1213-srv はマージ済みで origin/cloudflare の祖先だったため `git merge --ff-only origin/cloudflare` で進めて使った（878ef43e2c）
+- ログを先に push（6b90b95717）。着手中コメント: #734（issuecomment-7667665005）・#528（issuecomment-7667665113）
+- SRV-51 のログの「## 報告」の状態に「 / 続き: CHAT-1213-SRV-52」を足した（267d237773）
+
+### 1. 行の確かめと未マージのブランチ
+
+- style.css は SRV-51 の調べた時点から変わっていない（行番号はそのまま使える）。SRV-51 の解析の規則の一覧（rules.json）を今の style.css から作り直し、表A の「確か」99 宣言（43 規則）・表B の「確か」15 規則が、セレクタと宣言（性質・値）で実物にあることを確かめた（±0）
+- 未マージの work/ ブランチのうち style.css を変えるのは origin/work/1204-prp-nenpyo（5506 行あたりに規則を足す）と origin/work/1213-sug（3055 行あたりのセレクタの変更、6112 行あたりに規則を足す）。どちらもこの指示で消す規則・宣言とは重ならない（止まる条件に当たらない）。work/1213-sug が後で要素を足すと、今「当たらない」とした規則が当たるようになる可能性は、この指示の外
+
+### 2. 消したもの
+
+表A の 99 宣言のうち、規則に宣言が残る 87 宣言は宣言の行だけを消した。8 規則は宣言がすべて「確か」で、規則ごと消した（12 宣言）。表B の 15 規則は規則ごと消した。規則ごと消すときは、前の空行を一緒に消した（`@media (hover: hover)` の先頭の規則は後ろの空行）。`.mj-table td.mj-left` は、その規則だけを説くすぐ上のコメント（3行）も消した。合計 219 行。
+
+#### 表A: 宣言を消した（規則は残る）35 規則・87 宣言
+
+| 行（消す前） | セレクタ | 宣言 |
+|---|---|---|
+| 43 | `body` | `font-family: var(--bs-body-font-family);` |
+| 276 | `table` | `border-collapse: collapse;` |
+| 677 | `.mj-table tbody tr` | `contain-intrinsic-size: auto 56px;` |
+| 878 | `.mj-lead` | `max-width: 720px;` |
+| 1229 | `.mj-video-card-link` | `color: var(--mj-v-fg);` |
+| 1586 | `.mj-video-prevnext-link` | `color: var(--mj-v-fg);` |
+| 2056 | `.mj-saikyo-n-search` | `gap: 8px;` |
+| 2057 | `.mj-saikyo-n-search` | `padding: 0 16px;` |
+| 2058 | `.mj-saikyo-n-search` | `border-radius: 12px;` |
+| 2059 | `.mj-saikyo-n-search` | `background: var(--mj-n-surface);` |
+| 2065 | `.mj-saikyo-n-search:focus-within` | `outline-offset: 2px;` |
+| 2070 | `.mj-saikyo-n-search svg` | `width: 18px;` |
+| 2071 | `.mj-saikyo-n-search svg` | `height: 18px;` |
+| 3188 | `.mj-live-subheading` | `margin: 16px 0 8px;` |
+| 3284 | `.mj-race` | `--mj-race-ink: #0e1116;` |
+| 3285 | `.mj-race` | `--mj-race-panel: #ffffff;` |
+| 3286 | `.mj-race` | `--mj-race-bg: #ffffff;` |
+| 3287 | `.mj-race` | `--mj-race-line: rgba(14, 17, 22, 0.1);` |
+| 3288 | `.mj-race` | `--mj-race-soft: rgba(14, 17, 22, 0.06);` |
+| 3289 | `.mj-race` | `--mj-race-warm: #e8590c;` |
+| 3290 | `.mj-race` | `--mj-race-cool: #1c6fc4;` |
+| 3291 | `.mj-race` | `--mj-race-row: 34px;` |
+| 3292 | `.mj-race` | `--mj-race-ctl: 46px;` |
+| 3293 | `.mj-race` | `--mj-race-l: 26px;` |
+| 3294 | `.mj-race` | `--mj-race-m: 17px;` |
+| 3295 | `.mj-race` | `--mj-race-s: 13px;` |
+| 3299 | `.mj-race` | `padding: 10px 8px 28px;` |
+| 3314 | `.mj-race button:focus-visible, .mj-race a:focus-visible` | `outline-offset: 2px;` |
+| 3319 | `.mj-race-title` | `display: grid;` |
+| 3320 | `.mj-race-title` | `place-items: center;` |
+| 3325 | `.mj-race-title` | `background: var(--mj-race-panel);` |
+| 3326 | `.mj-race-title` | `font-size: clamp(20px, 6.6vw, var(--mj-race-l));` |
+| 3327 | `.mj-race-title` | `font-weight: 800;` |
+| 3328 | `.mj-race-title` | `letter-spacing: 0.04em;` |
+| 3335 | `.mj-race-stepper` | `grid-template-columns: var(--mj-race-ctl) 1fr var(--mj-race-ctl);` |
+| 3338 | `.mj-race-stepper` | `background: var(--mj-race-soft);` |
+| 3339 | `.mj-race-stepper` | `border-radius: 8px;` |
+| 3352 | `.mj-race-stepper output b` | `font-size: var(--mj-race-l);` |
+| 3353 | `.mj-race-stepper output b` | `font-weight: 800;` |
+| 3360 | `.mj-race-round` | `width: 42px;` |
+| 3361 | `.mj-race-round` | `height: 42px;` |
+| 3363 | `.mj-race-round` | `border-radius: 6px;` |
+| 3364 | `.mj-race-round` | `background: var(--mj-race-panel);` |
+| 3365 | `.mj-race-round` | `transition: transform 0.12s;` |
+| 3452 | `.mj-race-table` | `border: 1px solid var(--mj-race-line);` |
+| 3453 | `.mj-race-table` | `border-radius: 8px;` |
+| 3654 | `:is(.mj-houou, .mj-houou-race) .mj-race-title` | `min-height: var(--mj-race-ctl);` |
+| 3655 | `:is(.mj-houou, .mj-houou-race) .mj-race-title` | `font-size: clamp(1.25rem, 6.6vw, var(--mj-race-l));` |
+| 3669 | `body:has(.mj-houou) .mj-lead, body:has(.mj-houou-race) .mj-lead` | `padding-right: 8px;` |
+| 3670 | `body:has(.mj-houou) .mj-lead, body:has(.mj-houou-race) .mj-lead` | `padding-left: 8px;` |
+| 3750 | `.mj-houou-search` | `padding: 0 4px 0 10px;` |
+| 3751 | `.mj-houou-search` | `border: 1px solid var(--mj-race-line);` |
+| 3752 | `.mj-houou-search` | `border-radius: 8px;` |
+| 3753 | `.mj-houou-search` | `background: var(--mj-race-panel);` |
+| 3786 | `.mj-houou-search:focus-within` | `outline: 2px solid var(--mj-race-ink);` |
+| 3791 | `.mj-houou-clear` | `width: 32px;` |
+| 3792 | `.mj-houou-clear` | `height: 32px;` |
+| 3795 | `.mj-houou-clear` | `background: var(--mj-race-soft);` |
+| 3848 | `.mj-houou-players` | `--mj-houou-text: #212529;` |
+| 3849 | `.mj-houou-players` | `--mj-houou-border: rgba(33, 37, 41, 0.18);` |
+| 3850 | `.mj-houou-players` | `--mj-houou-card-bg: #ffffff;` |
+| 3851 | `.mj-houou-players` | `--mj-houou-shadow: 0 1px 2px rgba(15, 23, 42, 0.08), 0 6px 16px rgba(15, 23, 42, 0.10);` |
+| 3852 | `.mj-houou-players` | `--mj-houou-shadow-pressed: 0 1px 2px rgba(15, 23, 42, 0.10);` |
+| 3853 | `.mj-houou-players` | `--mj-houou-radius: 16px;` |
+| 4452 | `.mj-houou-chipnav` | `display: flex;` |
+| 4454 | `.mj-houou-chipnav` | `gap: 6px;` |
+| 4455 | `.mj-houou-chipnav` | `margin: 4px 0 2px;` |
+| 4461 | `.mj-houou-chiplink` | `min-height: 2.25rem;` |
+| 4462 | `.mj-houou-chiplink` | `padding: 0 12px;` |
+| 4464 | `.mj-houou-chiplink` | `border-radius: 999px;` |
+| 4467 | `.mj-houou-chiplink` | `font-size: var(--mj-race-s);` |
+| 4486 | `.mj-houou-asof` | `font-size: var(--mj-race-s);` |
+| 4494 | `.mj-houou-rank` | `border: 1px solid var(--mj-race-line);` |
+| 4495 | `.mj-houou-rank` | `border-radius: 8px;` |
+| 4499 | `.mj-houou-rank` | `font-size: var(--mj-race-s);` |
+| 4507 | `.mj-houou-rank td` | `height: var(--mj-race-row);` |
+| 4508 | `.mj-houou-rank td` | `padding: 0 6px;` |
+| 4533 | `.mj-houou-rank-player` | `display: flex;` |
+| 4541 | `.mj-houou-rank-name` | `font-size: var(--mj-race-m);` |
+| 4546 | `.mj-houou-rank-value` | `width: 1%;` |
+| 4547 | `.mj-houou-rank-value` | `font-size: var(--mj-race-m);` |
+| 4548 | `.mj-houou-rank-value` | `font-weight: 700;` |
+| 5197 | `.mj-pro-icons` | `margin: 2px 0 0 -11px;` |
+| 7560 | `.mj-log-geo` | `color: var(--mj-n-accent);` |
+| 7833 | `.mj-houou-forecast table` | `border-collapse: collapse;` |
+| 7834 | `.mj-houou-forecast table` | `background: var(--mj-n-surface);` |
+| 7850 | `.mj-houou-forecast td` | `border-bottom: 1px solid var(--mj-n-line);` |
+
+#### 表A: 宣言がすべて消えて規則ごと消した 8 規則・12 宣言
+
+| 行（消す前） | セレクタ | 宣言 |
+|---|---|---|
+| 287 | `th` | `text-align: inherit` |
+| 288 | `th` | `text-align: -webkit-match-parent` |
+| 446 | `summary` | `display: list-item` |
+| 447 | `summary` | `cursor: pointer` |
+| 3369 | `.mj-race-round:active` | `transform: scale(0.92)` |
+| 4523 | `.mj-houou-rank tbody tr:hover td` | `background: #d6e9f8` |
+| 4527 | `.mj-houou-rank-no` | `width: 2.4em` |
+| 4528 | `.mj-houou-rank-no` | `color: var(--mj-race-muted)` |
+| 4529 | `.mj-houou-rank-no` | `text-align: right` |
+| 4877 | `.mj-race.mj-houou-race` | `--mj-race-warm: #c2410c` |
+| 4948 | `.mj-houou-race .mj-race-round:not(:disabled):hover` | `background: #d6e9f8` |
+| 6531 | `.mj-houou-chiplink:focus-visible` | `outline-offset: -2px` |
+
+#### 表B: どのページにも当たらない 15 規則（規則ごと）
+
+| 行（消す前） | セレクタ | 宣言の数 |
+|---|---|---|
+| 54 | `hr` | 5 |
+| 128 | `abbr[title]` | 5 |
+| 170 | `blockquote` | 1 |
+| 201 | `sup` | 1 |
+| 228 | `pre` | 5 |
+| 236 | `pre code` | 3 |
+| 252 | `kbd` | 5 |
+| 260 | `kbd kbd` | 2 |
+| 365 | `textarea` | 1 |
+| 369 | `fieldset` | 4 |
+| 450 | `progress` | 1 |
+| 658 | `.mj-table td.mj-left` | 1 |
+| 2149 | `.mj-saikyo-n-hit-toggle` | 12 |
+| 2164 | `.mj-saikyo-n-hit-toggle .mj-saikyo-n-name` | 1 |
+| 2177 | `.mj-saikyo-n-hit-toggle[aria-expanded="true"] .mj-saikyo-n-toggle` | 1 |
+
+#### 直したコメント（style.css）
+
+| 場所 | 直す前 | 直した後 | 理由 |
+|---|---|---|---|
+| 先頭（Bootstrap から移した規則） | 「ページが当たる規則だけをここへ写した(2026-12-10)」のみ | 2026-12-13 に「確か」を消したこと、「怪しい」は残してあり当たらないものが混じりうることを足した | 判断2 の案A |
+| :root の変数の上 | 「下の規則と style.css が読むもの」 | `--bs-font-sans-serif`・`--bs-body-font-family`・`--bs-border-width` は読む宣言（`body` の font-family、`hr` の border-top）を消したため今は読まれない、と足した | 消した後に残る食い違い |
+| `.mj-table tbody tr` の上 | 「contain-intrinsic-size で…値は旧jpml_pros.html(行高56px)を基準にした既定値。…上書きすること」 | 未描画時の高さ（contain-intrinsic-size）は行高がページごとに違うので IDセレクタ側で指定する | 既定値の宣言を消した |
+| `.mj-saikyo-n-results` の上 | 「選手ごとの見出しの行(写真・名前 太字・卓の数・▾)と、その下の対局の面」 | 「検索の結果の面と、開閉の印(▾)」 | 見出しの行（`.mj-saikyo-n-hit-toggle`）の規則を消した |
+| `.mj-houou-players` の上 | 「既定は候補 P1…比較ページ(players/compare.html)は…差し替える…字とラベルの色は…」 | 「--mj-houou-* の値と字・ラベルの色は .mj-race.mj-houou-players が --mj-n-* で決める(ラベルは明 #555555・暗 #aeaeb2)」 | 6つの変数を消した。比較ページは d595fe90b3 などで既に無い |
+| `.mj-race.mj-houou-race` があった所（順位変動の houou/race/ 版の節の頭） | 「点検の指摘(R-01 の色〈--mj-race-warm〉、R-07…)」 | 「点検の指摘(R-07…、R-11 の hover)。R-01 の色(--mj-race-warm)は .mj-race:is(.mj-houou, .mj-houou-race) が決める」 | `--mj-race-warm: #c2410c` の規則を消した |
+
+- 消したセレクタ・値をほかのコメントが指していないかを grep で確かめた（`#d6e9f8` のホバーの記述は残る規則〈`.mj-table`・候補の行〉を指すので変えていない）
+- docs: docs/notes/perf-baseline.md の「静的に未使用と判定した規則」の `.mj-table td.mj-left` と `.mj-saikyo-n-hit-toggle` の3本に消した印、docs/notes/static-generation.md の `.mj-left` の記述を消した形に直した（成果物と別のコミット 10d2116b03）。docs/notes/houou-top.md の R-01 の表（#e8590c → #c2410c）は経緯の記録なので変えていない
+- style.min.css は `python3 scripts/build_style_min.py` で作り直した。成果物のコミット 23a7a50ebb（style.css −234 行・+15 行〈コメント〉）
+
+### 3. テスト
+
+- `python3 -m unittest discover -s scripts/tests`: 初回は test_doc_selectors が1件落ちた（perf-baseline.md の `.mj-left` に付けた「消した」の印を字下げした別の項目に書いたため、同じまとまりと読まれなかった）。印を同じ行に移して再実行し OK（3281 件、skip 1）。修正前のコード（印を付ける前）では `.mj-left` がコードにあったので通っていた
+- `node --test scripts/tests/js/*.test.js`: 174 件すべて pass
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 878ef43e）: https://github.com/retroeater/mj-logs/tree/main/guide/878ef43e
+ガイド文書（この版を写した時点の最新、mj fa457614）: https://github.com/retroeater/mj-logs/tree/main/guide/fa457614
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa457614/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa457614/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa457614/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa457614/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa457614/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa457614/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
