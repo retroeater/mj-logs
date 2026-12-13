@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 21:00 JST（見た範囲: 2026-12-12 19:00 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-13 21:03 JST（見た範囲: 2026-12-12 19:03 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -64,7 +64,7 @@
 - #545 帰り道の新しい回（最終更新 2026-12-01） https://github.com/retroeater/mj/issues/545
 - #506 予約実行の起動（最終更新 2026-12-01） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-11-03） https://github.com/retroeater/mj/issues/481
-- #475 /live の未登録の名前（最終更新 2026-11-26） https://github.com/retroeater/mj/issues/475
+- 【新】#475 /live の未登録の名前（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/475
 - #426 道場部ゲストの取り込み（最終更新 2026-11-30） https://github.com/retroeater/mj/issues/426
 - #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-07） https://github.com/retroeater/mj/issues/357
 
