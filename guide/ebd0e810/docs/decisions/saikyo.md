@@ -990,3 +990,20 @@ CHAT-1113-SKP-31 の判断待ちへの回答。
 
 - CHAT-1206-PRP-101 で決定の範囲外として残った、使い手の無い部品も消す（11:01）: `style.css` の `.mj-filter`・`.mj-pager` 系、`table.js` の画像の代わりの表示・`getSearchParam`、`scripts/lib/page.py` の `TableConfig` の `search_boxes_*`・`extra_script`・`content_before`。条件は PRP-101 と同じ
 - 作業中の回答: なし
+
+## 2026-12-13（CHAT-1213-SNU-05）
+
+- 最強戦「ファイナルトーナメント 1st Stage」の結果と、次戦「ファイナルトーナメント 2nd Stage」の卓組をシートに反映したので、再生成する
+- 作業中の回答: なし
+
+## 2026-12-13（CHAT-1213-SNU-06）
+
+CHAT-1213-SNU-05 の判断待ちへの回答。
+
+- pro/kei.takahashi.35・pro/kenji.katsumata.17・pro/masatoshi.sarukawa.17 に足された note の記事（n2094a940d936・nc31c5fd537bd）は、平野さんが「記事」シートで「表示」を Y にしたもの。そのまま本番に出してよい
+- 作業中の回答: なし
+
+## 2026-12-13（CHAT-1213-SNU-07）
+
+- 2026年度の最強戦ファイナルの日程は 12/13-14 ではなく 12/12-13 だった（1st Stage が 2026-12-12、2nd Stage が 2026-12-13）。直す前に、直しが要る所を洗い出す（平野さん）。洗い出しの結果は docs/logs/CHAT-1213-SNU-07.md の「報告」
+- 作業中の回答: なし
