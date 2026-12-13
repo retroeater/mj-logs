@@ -153,32 +153,26 @@ CHAT-1213-TOP-86 の判断待ちへの答えを実行する。(1) #254 は「済
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1213-TOP-88
 - ブランチ: work/1213-top
 - ログ: https://github.com/retroeater/mj/blob/work/1213-top/docs/logs/CHAT-1213-TOP-87.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
 - 確認用URL: プレビューなし（ローカルの wrangler dev で確かめた。成績・成績詳細。この版で見えるはずの印: 2ページの帯が sticky で、`<html>` に `--content-offset` のインラインが無い）
 - マージ: 未（平野さんの判断待ち。作業ブランチに da341466e3）
 - issue: #254（コメント 7668450027、閉じた）、#417（コメント 7668715046。閉じていない。「状況: 保留」のまま）
-- 判断が必要なこと:
-  - 成績・成績詳細の帯を sticky に替える直し（da341466e3）は、止まる条件の文言にはどれも当たらないが、マージしていない。差分のレビューで、sticky にすると「送った状態で帯の ≡（メニュー）を押す・閉じると、ページが半画面ぶん上へ動く」と分かり、再現したため（成績詳細、スマホ 390×844: scrollY 1500 → 押して 1078 → 閉じて 656。本番の fixed は 1500 のまま）
-  - 同じ動きは、本番の既存の sticky のページ（番組・live/ のまとめ単位・saikyo/ の卓の 1,800 ページ）に前からある（/live/houou/39/f.html で同じ値）。原因の見立ては `html` の `scroll-padding-top: 48px` と sticky の帯の組み合わせ（帯のボタンが上端 48px の範囲にあり、フォーカスが移ると送り直される）。CHAT-1213-TOP-86 の案の「リスク」には書けていなかった
-  - 案 (a)（推奨）: 帯のボタンへフォーカスが移ってもページが動かない直し（sticky の全ページが対象。`scroll-padding-top` の持ち方か `assets/nav.js` を変える。直し方は調べが要る）を先に入れ、そのうえでこの差分をマージする。理由: 既存の 1,800 ページの不具合も直り、2ページに不具合を入れずに済む
-  - 案 (b): このままマージし、動きは既存の sticky のページと同じものとして別の issue で直す（2ページは、直るまで ≡ を押すとページが動く）
-  - 案 (c): 2ページは fixed のままにして、この差分を取り下げる（方針の design.md への記述は「fixed は成績の2ページだけ」に書き直す）
-  - レビューの提案4件（「固定」の古い記述、足した検査の見落とし、幅 320px で表がはみ出すときの帯、`簡略化:` の文言）は直していない。(a)(b) のどちらでも、続きの指示で直す
+- 判断が必要なこと: なし（回答: 案 (a)。レビューの提案4件は CHAT-1213-TOP-88 で直す）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ce9e563a）: https://github.com/retroeater/mj-logs/tree/main/guide/ce9e563a
+ガイド文書（この版を写した時点の最新、mj ffcf299b）: https://github.com/retroeater/mj-logs/tree/main/guide/ffcf299b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce9e563a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce9e563a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce9e563a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce9e563a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce9e563a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ce9e563a/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ffcf299b/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
