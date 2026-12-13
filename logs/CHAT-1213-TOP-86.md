@@ -49,18 +49,79 @@ Chat-Ref: CHAT-1213-TOP-86
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: `git log --all --grep='CHAT-1213-TOP-86'` は0件。雛形の行の欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: リモートの work/1213-top はマージ済み、ローカルは origin/cloudflare の祖先。`git merge --ff-only origin/cloudflare`（878ef43e2c）
+- #254: open、コメント0件、「状況:」ラベルなし。#417: open、ラベル「状況: 保留」、最後のコメントは CHAT-1209-SRV-06（#734 の子、段11 に結び付け）。どちらも他セッションの着手中コメントは無い。着手コメント 7667634492（#254）・7667634608（#417）
+- 「新サイト送り」の廃止: docs/decisions/site-review.md の D3（「新サイト送り」の手続きを廃止する）と、#417 のコメント 7540448670（2026-12-09、新サイト送りを取り消した）で確かめた。前提と合う
+
+### 手順1: CHAT-1213-TOP-85 のログと #254
+
+- docs/logs/CHAT-1213-TOP-85.md の `## 報告` の「判断が必要なこと」を「なし（回答: …）」に直した（回答は指示文の前提のチャット側の判断 (1)(2)）
+- #254 は閉じなかった（残りがある）。本文の対応案・効果と今の実物を照らした結果:
+  - 済: `navbar.js` の `document.write` は無い（`grep -rn document.write` はコメント2か所〈navbar.js の 7・135 行〉と scripts/tests/test_navbar.py の、消えたことの確かめだけ）。帯は `document.currentScript.after(nav)` で差し込む。`data-search="off"` は全ページから消えている（docs/notes/static-generation.md「navbar.js と検索欄」）
+  - 残り: ナビは焼き込んでいない。`navbar.js` は今も `<body>` 直下の同期の `<script src>`（scripts/lib/page.py の 138・166 行）で、リポジトリの 3,798 の HTML（`grep -rl navbar.js --include=*.html`）が読む。パーサを止める点は変わらない。同期は意図どおり（navbar.js の冒頭のコメント: 後から差し込むと一瞬ナビの無い画面が出る）。「JS 1本減」も未達（`assets/nav.js` を後から読む）。`scripts/nav.json` は無く、項目の正は `navbar.js` の `NAV_ITEMS`
+  - #254 を扱った決定は docs/decisions・docs/notes に無い（`grep -rn '#254'` は0件）
+  - #254 にコメント 7667683468（済んだこと・残っていること・決めること）。状態・ラベルは変えていない
+
+### 手順2: #417 の計り直し
+
+本番（ryoei.pro）を Playwright（Chromium、UA に `mj-internal`）で計った。PC 1280×800、スマホ 390×844。ページを読んだ後に 600px（短いページは送れるだけ）送り、帯 `nav.mj-nav-band` の computed の position・高さ・送った後に画面に残るか、`html` の `scroll-padding-top`、`body` の `padding-top`、帯のほかの sticky の要素、帯に当たる position の規則（CSSOM で `nav.matches()`）を取った。40 ページ＋追加2ページ（live/ のまとめ単位・pro/ の個別）で、どれも 200（404 のページは 404）。帯の高さは全ページ・両方の幅で 48px。PC とスマホで position・残るかどうかの違いは無かった。
+
+| 系統 | 計ったページ | position | 送った後 | scroll-padding-top | body の padding-top | 帯のほかの sticky |
+|---|---|---|---|---|---|---|
+| トップ | / | relative | 出る | auto | 0 | なし |
+| pro/ | /pro/・/pro/ai.fujita.37/・/pro/compare/ | relative | 出る（比較は短くて送れない） | auto | 0 | 一覧の `th` が top: 0 |
+| houou/・ouka/・jwrc/・wrcr/ | /houou/・/houou/leagues/・/houou/players/・/houou/forecast/・/houou/ranking/total/・/ouka/・/jwrc/・/wrcr/ | relative | 出る（読んだ直後に短いページは送れない） | auto | 0 | なし |
+| saikyo/（トップ・年度・個人成績・ランキング・対戦成績） | /saikyo/・/saikyo/2026/・/saikyo/players/・/saikyo/ranking/final/・/saikyo/vs/ | relative | 出る | auto | 0 | なし |
+| saikyo/ の卓のページ | /saikyo/2026/20260816-s1-a.html | sticky | 残る | 48px | 0 | なし |
+| title/ | /title/・/title/houou/・/title/houou/39.html | relative | 出る | auto | 0 | なし |
+| live/（トップ・タイトル戦・期） | /live/・/live/houou/・/live/houou/39.html | relative | 出る（後ろ2つは短くて送れない） | auto | 0 | なし |
+| live/ のまとめ単位 | /live/houou/39/f.html | sticky | 残る | 48px | 0 | なし |
+| 番組の一覧 | /wayhome/・/exam/・/mtsuku/・/study/ | sticky | 残る | 109px（帯 48 ＋ 絞り込みバー） | 0 | `div.mj-filterbar` が top: 48px |
+| 番組の各話 | /wayhome/0OPca1Bl5xk.html・/exam/-PoeE0Bm2sE.html・/mtsuku/2FOsXsIqTAA.html | sticky | 残る | 48px | 0 | なし |
+| log/・calendar/ | /log/・/calendar/ | relative | 出る（calendar は短い） | auto | 0 | なし |
+| 牌効率・辞書 | /resource_efficiency.html・/resource_dictionary.html | relative | 出る（辞書は短い） | auto | 0 | なし |
+| 成績・成績詳細 | /rh_results.html・/rh_results_detail.html | fixed | 残る | 48px | 48px | `th` が top: 48px |
+| r/・about/ | /r/・/about/ | relative | 出る | auto | 0 | about/ の `th` が top: 0 |
+| 404 | /no-such-page-mj-internal | relative | 短くて送れない | auto | 0 | なし |
+
+position を決めている規則（style.css）:
+
+- relative: `.mj-nav-band { position: relative }`（既定。ほかの規則が当たらない）
+- sticky: `body:has(.mj-video-page) nav.mj-nav-band { position: sticky; top: 0; z-index: 1020 }`（#188・#216。暗い半透明の地）。`scroll-padding-top` は `html:has(.mj-video-page)`・`html:has(.mj-video-list)`・`html:has(.mj-saikyo-table-page)` が `--mj-nav-h`（video_wayhome.js・wayhome_episodes.js・assets/live.js・assets/saikyo.js が実測して入れる）で決める
+- fixed: `body.mj-table-page nav.mj-nav-band { position: fixed; z-index: 1030 }`。`body.mj-table-page { padding-top: var(--content-offset, 48px) }` と `html:has(.mj-table) { scroll-padding-top }`、`th` の `top: var(--content-offset, 48px)`（`--content-offset` は table.js が入れる）
+
+リポジトリの HTML の数（`grep -rl`）: `navbar.js` を読むのは 3,798。`class="mj-table-page` は2（成績・成績詳細）。`mj-video-page` は 1,800（live 971〈すべてまとめ単位の深さ〉・saikyo 665・mtsuku 62・wayhome 47・study 41・exam 14）。残りの 1,996 が relative。
+
+#417 の本文（2026-09-19）との違い: saikyo/（トップ・年度）・title/ は fixed → relative、live/ のトップ・タイトル戦・期は sticky → relative（新しい形のページに作り替わった）。fixed は jpml_pros・jpml_titles が無くなり2ページだけ。帯の高さは PC 80px・スマホ 56〜95px → どれも 48px。
+
+計るときに出たプロキシの拒否（static.cloudflareinsights.com ほか2つの外部ホスト）は計測の対象外（帯と CSS は ryoei.pro から読めている）。
+
+### 手順3: 案
+
+#417 にコメント 7667683592（計り直した結果と案 A・B・C、推奨 C）。本文・状態・ラベルは変えていない。案は `## 報告` の「判断が必要なこと」にも書いた。docs/decisions/top.md に「2026-12-13（CHAT-1213-TOP-86）」の節を足した。
+
+差分は docs/logs（このログと CHAT-1213-TOP-85.md）と docs/decisions/top.md だけ（コード・CSS・生成物は変えていないので、自己レビューの対象外）。計測のスクリプトはコミットしていない（scratchpad。一度きりの調べ）。
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
+- 状態: 判断待ち
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-86.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
+- 確認用URL: なし
+- マージ: ログと決定のみ（docs/logs の2ファイルと docs/decisions/top.md）
+- issue: #254（コメント 7667683468。閉じていない）、#417（コメント 7667683592。本文・状態・ラベルは変えていない）
 - 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+  - #254 は残りがあり、閉じていない。`document.write` はやめた（CHAT-1211-TOP-63〜65）が、ナビの焼き込みはしておらず、`navbar.js` は今も同期の script で全 3,798 ページのパーサを止める（ナビの無い画面を一瞬も出さないための今の形）。(a) 帯の HTML を `lib/page.py` で焼き込むところまで進めるか (b) `document.write` をやめたことで済みとして閉じるか
+  - #417 の今の状態: 帯の高さはどこも 48px。position は relative 1,996 ページ（新しい形のページ全部）・sticky 1,800 ページ（番組の一覧と各話、live/ のまとめ単位、saikyo/ の卓のページ）・fixed 2ページ（成績・成績詳細）
+  - #417 の案A: 全部 追随させない（relative）。sticky と fixed の規則と、帯の高さを入れる JS・余白を片付ける。1,802 ページでスマホの縦が 48px 広がるが、長いページでメニューへ戻るのに上まで送る必要が出る
+  - #417 の案B: 全部 sticky。relative の 1,996 ページで帯の地・z-index・帯の下に開く質問欄の位置・表の見出しの `top`・`scroll-padding-top` を直す。スマホの縦が 48px（844px の 5.7%）狭くなり、直しの漏れでフォーカスが帯の下に隠れる（#179 の再発）リスクがある
+  - #417 の案C（推奨）: fixed の2ページだけ sticky に替えて2通りにし、「追随させないのが基本。暗い地の動画のページだけ sticky」を docs/notes/design.md に書く。理由: JS で本文を下げる fixed は2ページだけで、やめれば fixed か sticky かの論点が消える。relative と sticky は系統と見た目で分かれていて混ざっていない。A・B は 1,800 ページ以上の動きを変えて得るものが「1通り」だけ（1通りにするなら、漏れが害にならない A のほうが B より安全）。成績の2ページを #734 の全体の直しで作り替える予定なら、そのときに relative にして C の直しは省ける
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---

@@ -166,19 +166,19 @@ CHAT-1213-TOP-84 が止めた #756 の片付けを続け、#756 を閉じる。�
   - `簡略化:` のコメントを 2026-12-13 の決定（2行は残す）にそろえた（レビュー1・2回目の提案）
   - TOP-83 の「判断が必要なこと」と TOP-84 の状態・「判断が必要なこと」に答えを書いた
 - issue: #756 に着手中のコメント 7666967184 と、締めのコメント 7667276422。閉じた（「状況:」ラベルは元から無い）
-- 判断が必要なこと: (1) 最後のコード側のコミット cd1fc9f21e（`簡略化:` のコメントの文言だけ）はレビューを受けていない（指示の止まる条件の例外でマージした） (2) 2回目のレビューの提案「項目 6 の検査でセレクタを数える `\.mj-top-fav-info\b` が `.mj-top-fav-info-x` のような別のクラスも数える（今は該当クラスが無く実害なし。足すと誤って落ちる側）」は、上限の後のコードの直しになるため直さず、#756 の締めのコメントに記録して閉じた。別の issue にするかはチャット側の判断
+- 判断が必要なこと: なし（回答: CHAT-1213-TOP-86 の前提のチャット側の判断。(1) レビューを受けていない最後のコミット cd1fc9f21e〈`簡略化:` のコメントの文言だけ〉は指示の例外どおりで、そのままでよい (2) 項目 6 の検査が似た名前のクラスも数える件は、足したときに誤って落ちる側〈気づける〉なので別の issue にしない）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2403d5fa）: https://github.com/retroeater/mj-logs/tree/main/guide/2403d5fa
+ガイド文書（この版を写した時点の最新、mj 878ef43e）: https://github.com/retroeater/mj-logs/tree/main/guide/878ef43e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2403d5fa/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
