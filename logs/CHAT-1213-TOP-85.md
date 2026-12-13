@@ -103,7 +103,31 @@ CHAT-1213-TOP-84 が止めた #756 の片付けを続け、#756 を閉じる。�
 | (c): 消す行の頭に `if (todayKey >= '02') ` | 通る | 落ちる |
 | (e): top.js の日付だけの種類の名前 `'later'` を `'date'` に | 落ちる（8 fail） | 落ちる（8 fail） |
 
-- 全ページの再生成の dry_run（`target_page: all`・`dry_run`・`compare_ref: origin/cloudflare`）と check-assets を手動実行した（結果は下）
+- 全ページの再生成の dry_run（`target_page: all`・`dry_run`・`compare_ref: origin/cloudflare`。8bea663f49、run 49073741565）: success。注釈は「compare: 差分なし」、ジョブのログは「index.html は変わりません」（トップの生成物も変わらない）。check-assets（8bea663f49、run 49073743141）: success
+
+### レビュー（docs/notes/self-review.md）
+
+1回目（新しい文脈のサブエージェント。対象は `git diff origin/cloudflare...HEAD -- scripts`〈8bea663f49〉。観点は目的どおりか・検査が落ちるか・文言・node の呼び出しの共通化・コード規約・#756 の残り）: 要修正なし。提案3件と参考1件。
+
+| 指摘 | 中身 | 扱い |
+|---|---|---|
+| P1（提案） | 項目 6 の検査は最初の `.mj-top-fav-info {` の規則の1行しか見ず、同じ規則に `margin-top: 0;` を足す・末尾に同じセレクタの上書きの規則を足す変え方が通る | 直した（セレクタが1回だけ・余白の宣言が margin の1つだけを足した） |
+| P2（提案） | generate_top_page.py の head の `assets/top.css` の `<link>` を消しても検査が通る（CSS の規則の検査の前提） | 直した（`RenderTest` に link の `assertIn` を1行。本体のコードは変えない） |
+| P3（提案） | `簡略化:` の行の末尾「外すなら表にその軸を足す(#756 の項目 14)」が TOP-82 の決定（外すなら検査の作り方を変える）と食い違う | 直した（「外すなら検査の作り方を変える(数え方を純粋な関数に切り出す等。2026-12-13 の決定、#756)」） |
+| 参考 | (c) の2行は、前の行に `{}` の無い if を置く変え方では通る（コメントは「頭や末尾に足す変え方」だけを言っており合っている。JS の `{}` の規約にも反する形） | 直さない（提案ではない） |
+
+- レビューが確かめたこと（抜粋）: 旧版の generate_top_page.py と `day_label()`・`dojo_panel()`・`birthday_panel()` の出力 55 件が同じ。(a) の境目（27 日まで、28 日から `laterDays()`、32 日から `pressLabels()`）を実測。node の呼び出しの共通化で、node あり・なしのどちらでも結果が変わらない
+- 直し（5fc8ea7e50）の確かめ（scratchpad の m85/mut85b.py。「直す前」は検査のファイルを dc121d8639 のものに一時的に替えた）:
+
+| 変え方 | 直す前の検査 | 直した後の検査 |
+|---|---|---|
+| top.css の規則に `margin-top: 0;` を足す | 通る | 落ちる |
+| top.css の規則に `margin-block-start:0;` を足す | 通る | 落ちる |
+| top.css の末尾に `.mj-top-fav-info { margin-top: 0; }` を足す | 通る | 落ちる |
+| generate_top_page.py の head の top.css の `<link>` を消す | 通る | 落ちる |
+
+- `python3 -B -m unittest discover -s scripts/tests`: Ran 3281、OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: tests 174・pass 174・fail 0。生成スクリプトは 8bea663f49 から変えていないので、再生成の dry_run は回し直していない。check-assets を手動実行した（5fc8ea7e50）
+- 2回目のレビュー（新しい差分 `git diff dc121d8639 HEAD -- scripts` だけ）を頼んだ
 
 <!-- guide-links -->
 ---
