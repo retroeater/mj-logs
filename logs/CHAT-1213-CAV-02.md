@@ -96,7 +96,7 @@ https://ryoei.pro/calendar/
   - setup.sh・build.sh は pro/ の名前を替えただけ（出力は calendar-promo-<曲調>.mp4）
   - compose.py: 字幕5つ。長さの上限を pro/ の60秒から型の15〜30秒に戻し、下限も確かめる。2行の字幕は使わないので外した
   - composition/index.html: 題の2行を替えた。説明の行「大会と選手の予定を、自分のカレンダーに」は19字で、pro/ の 56px だと 1080px の幅に余白が無いので 50px にした
-  - capture.mjs: 撮る前に plans.ics の撮る日以降の予定（0件なら止まる）、見出しと行・placeholder・Mリーグのシートの見出しと選択肢を確かめ、違えば止まる。枠は見出しと面をまとめて囲む。候補の行は style.css の mj-houou-rise（0.45秒）で現れるので、1フレームずつ時計を進めて撮る
+  - capture.mjs: 撮る前に plans.ics の撮る日以降の予定（0件なら止まる）、見出しと行・placeholder・Mリーグのシートの見出しと選択肢を確かめ、違えば止まる。枠は見出しと面をまとめて囲む。候補の行は style.css の mj-houou-rise（0.45秒）で現れるとみて、1フレームずつ時計を進めて撮った（誤り。下の自己レビュー1回目で外した）
 - 手順2（撮影と合成）: `bash scripts/promo_video/calendar/build.sh <scratchpad>/cal b`。撮影 2026-12-13T11:36:41Z（20:36 JST）。81枚の連番、描画 810フレーム
   - 出力: 27.0秒・1080×1920・30fps・H.264 High・yuv420p・AAC 48kHz 2ch・2.1MB。ebur128 の Integrated は -15.9 LUFS
   - 場面ごとの秒とテロップ（表から変えた秒は無い）:
@@ -115,6 +115,40 @@ https://ryoei.pro/calendar/
   - テロップが名指すものの映り（facts の seen）: 3つの見出し = groups の場面／シート「Mリーグ 試合日程」= pick・options／3つの選択肢 = options／候補の白鳥翔 = search／白鳥翔のシート = player。合成後の mp4 から 0・3・7・8.5・10・12・13.2・14.5・16.5・18.5・21・23.6・26.9 秒のコマを抜いて目で見た（題は最初のコマから出る、写真は白くない、締めは 23.7秒から現れる）
   - 「追加した予定は自動で更新」の場面で映るのは白鳥翔のシート（見出しと3つの選択肢）で、予定そのもの（plans.ics の中身）は画面に出ない。表のとおりにした
 - 手順3: mp4（calendar-promo-v1.mp4）を SendUserFile で送った。動画はコミットしない
+- 決定: docs/decisions/page-release.md に「2026-12-13（CHAT-1213-CAV-02）」の節を足した（commit c61d072d23）。指示文の「決定」の欄は平野さんの判断と読める行だけで、チャット側の前提は分けて書いた
+- 自己レビュー1回目（新しい文脈のサブエージェント。渡したもの: 目的・決定・`git diff origin/cloudflare...HEAD -- scripts/`・コード規約）: 要修正0件、提案5件
+
+| 指摘 | 扱い |
+|---|---|
+| /calendar/ の行・候補には動きが無い（style.css 5790行台の `.mj-houou .mj-houou-card { animation: none }` が mj-houou-rise を打ち消す）のに、`RISE_MS`・`play()` で動きを待っている（capture.mjs:33・:301）。上の経過の「候補の行は mj-houou-rise で現れる」も誤り | 直した（6cd920e908）。style.css で `animation: none` を確かめた |
+| plans.ics の HTTP の状態を見ていない（404・429 で「予定が0件」と誤った理由で止まる）（capture.mjs:221） | 直した（6cd920e908）。`ok()` が偽なら状態コードを添えて止まる |
+| 白鳥翔のシートの選択肢を集めるだけで比べていない（capture.mjs:314・316）、README の facts に無い | 直した（6cd920e908） |
+| JST のずれ `9 * 3600 * 1000` が数値のまま（capture.mjs:220） | 直した（6cd920e908、`JST_MS`） |
+| 待ちの説明に「白鳥翔のシート」を直に書いている（capture.mjs:308） | 直した（6cd920e908、`${PLAYER}のシート`） |
+
+- 直した後の検証: `node --check` 通過。`bash scripts/promo_video/calendar/build.sh <scratchpad>/cal b` で撮り直して合成（撮影 2026-12-13T11:44:53Z、67枚、27.0秒・1080×1920・30fps・H.264・AAC、場面の秒は初版と同じ、plans 3件・playerOptions 3つ・initialMax 0）。送った初版（d05117e633 で作った v1）と ffmpeg の psnr で比べると、810フレームのうち 35dB を下回るのは 16.1〜16.23秒の5フレーム（候補の白鳥翔に押す印を出す前の約0.17秒の待ちの違い）だけで、見た目は同じ。作り直した版は送っていない（送ったのは v1）
+- 自己レビュー2回目（新しい文脈のサブエージェント。渡したもの: `git diff d05117e633 HEAD -- scripts/` と1回目の提案5件の対応）: 要修正0件、5件とも直っている。提案1件
+
+| 指摘 | 扱い |
+|---|---|
+| capture.mjs:237 の `await advance(page, 800)` は、コメントを外したので何を待つのかが読めない（要るならコメント、要らないなら縮めるか消す） | 見送り（2回目の後にコードを変えるとレビューを経ない差分になるため。動画への影響は無い。報告の「判断が必要なこと」に書いた） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1213-cav-video
+- ログ: https://github.com/retroeater/mj/blob/work/1213-cav-video/docs/logs/CHAT-1213-CAV-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-cav-video
+- 確認用URL: なし（変えたのは scripts/promo_video/calendar/ と docs/ だけで、ページは変えていない。動画は SendUserFile で送った calendar-promo-v1.mp4）
+- マージ: 未（平野さんの判断待ち。制作のスクリプトは確定までマージしない）
+- issue: なし（#727・#728 は経緯の参照。コメントしていない）
+- 判断が必要なこと:
+  - 初版（27.0秒、場面の秒は表のとおり・表から変えた点なし、撮影 2026-12-13 20:36 JST）を見て、直すか確定かを決める。題の説明の行は19字なので 50px にした（pro/ は 56px）
+  - 「追加した予定は自動で更新」（19〜23.5秒）で映るのは白鳥翔のシート（見出し「白鳥翔」と3つの選択肢）で、予定そのものは画面に出ない（表のとおり）。このままでよいか
+  - 手順1の数: 未マージの work/ ブランチで calendar/・assets/calendar.js・assets/calendar.css・scripts/generate_calendar_page.py・scripts/promo_video/calendar/ を変えているものは0本
+  - 自己レビュー2回目の提案1件（capture.mjs の `advance(page, 800)` に理由のコメントが無い）は直していない。直すなら確定の指示で
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
