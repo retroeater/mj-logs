@@ -52,15 +52,70 @@ CHAT-1213-SRV-53 の再レビューで出た要修正3件と提案3つ（どれ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 着手前の確認
+
+- 「指示」欄の末尾はこの指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。#734・#528 は open。冒頭の雛形の行（Chat-Ref・マージ・作業ブランチ・貼る時機・共通手順）は揃っている（指示文は改行が詰まった形で貼られたので、そのまま写した）。マージは「承認済み（チャットで）」（条件なし）
+- work/1213-srv はリモートにあり、ローカルと同じ a67fd1f178。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽だった（origin/cloudflare に docs・saikyo/・pro/ の生成物などのコミット。style.css の変更は無し）ので、`git merge origin/cloudflare` で取り込んだ（cef4f67dfc、衝突なし）
+- ログを先に push（d503fb6492）。着手中コメント: #734（issuecomment-7671317985）・#528（issuecomment-7671318151）
+- SRV-53 のログの「## 報告」の状態に「 / 続き: CHAT-1213-SRV-54」を足した（185b43e91a）
+- 直す6つのコメントは、文で探してすべて実物にあった（style.css 3184・3478・3677・4325・5731・6509 行）
+
+### 1. 直したコメント
+
+決定の6つ（6c40090518）:
+
+| 場所 | 直す前 | 直した後 |
+|---|---|---|
+| houou/ の節の頭 | 検索の候補の行とチップのリンクのホバーは .mj-table と同じ #d6e9f8。 | ホバーの地・字の色は後の節の規則が --mj-n-* で決め直す。（下の 1回目のレビューの後にさらに直した） |
+| 土台の `.mj-race-title` の上 | 見出しの土台: 角丸の枠・折り返さない。寄せ・字の大きさ・高さは houou/ 版(…)が決める | 見出しの土台。.mj-race-title は今すべて houou/ 系の枠の中にあり、高さ・余白・枠・折り返し・寄せ・字の大きさは houou/ 版(…)が決め直す（同上） |
+| `.mj-houou-rank td.mj-houou-rank-player { height: auto; min-height }` の上 | 名前の欄は flex なので高さを固定にしない(字が大きいと名前が折り返す) | 名前の欄は高さを固定にしない(字が大きいと名前が折り返す)（同上） |
+| `place-items: normal` の行末 | 初期値と同じ。土台の中央寄せを外すためだったが、土台の place-items は 2026-12-13 に消したので今は効いていない | 外す相手が無い。土台の中央寄せ(place-items)を外すためだったが、2026-12-13 に土台から消した |
+| `.mj-houou-rank td.mj-houou-rank-player` の `display: table-cell` の行末 | （コメントなし） | td の既定と同じ。上の節の flex を外すためだったが、2026-12-13 にその flex を消した |
+| `.mj-houou-players` の上 | --mj-houou-* の字・ラベル・枠・面の色と影・角丸は .mj-race.mj-houou-players が決める(…)。字の大きさ(--mj-houou-l/m/s)は .mj-houou が決める | --mj-houou-* のうち色(字・ラベル・枠・面)と影・角丸は .mj-race.mj-houou-players が決める(色は --mj-n-*。ラベルは明 #555555・暗 #aeaeb2) |
+
+1回目のレビューの後（fb43334179・f4b81b2780）:
+
+| 場所 | 直した後 |
+|---|---|
+| `.mj-houou-rank td.mj-houou-rank-player` の上 | flex だったときの名残で、今は効いていない。表の欄に戻った今は、行の高さは隣の欄の height(表では最小の高さ)で決まり、名前が折り返せば伸びる。min-height は td に効かない |
+| 土台の `.mj-race-title` の上 | 見出しの土台。.mj-race-title は今すべて houou/ 系の枠の中にあり、高さ・余白・枠・折り返しは houou/ 版(…)が決め直し、寄せ・字の大きさも houou/ 版が決める |
+| houou/ の節の頭 | カード・チップのリンク・候補の行のホバーは後の節の規則が決め直す(地は none、候補の行だけ --mj-n-pressed。字は --mj-n-text)。 |
+
+- 1回目のレビューの後の houou/ の節の頭の直しは2回に分けた（fb43334179 で「地は多くが none」と書いた後、race/ のホバーは後の節で決め直さず変数の差し替えで色が変わる〈1回目のレビューの提案〉ので、f4b81b2780 で対象をカード・チップのリンク・候補の行に絞った）
+- style.min.css: それぞれの直しの後に `python3 scripts/build_style_min.py` で作り直し、`git diff --quiet a67fd1f178 -- style.min.css` で SRV-53 の版と同じことを確かめた（3回とも差なし）
+- テスト: 直しの後に `python3 -m unittest discover -s scripts/tests` OK（skip 1）、`node --test scripts/tests/js/*.test.js` 174 pass（1回目のレビューの前と後の2回とも）
+
+### 2. 差分のレビュー（新しい文脈の general-purpose のサブエージェント）
+
+1回目（`git diff a67fd1f178 HEAD -- style.css style.min.css`、HEAD は 6c40090518 の後）。結論は要修正あり（コメントだけで直る1件）。前提のチャット側の判断（要修正がコメントの食い違いだけなら、直して上限の内で再レビューしてよい）のとおり直した。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正（コメントだけ）: 「名前の欄は高さを固定にしない」は、規則が今も折り返しのために効いているように読める。flex が消えて普通の表の欄になり、行の高さは隣の欄の `.mj-houou-rank td { height: 56px }`（後の節。表の欄では最小の高さ）で決まり、折り返せば伸びる。min-height は td に効かない | 直した（fb43334179）。自分でも 6329 行の 56px を確かめた |
+| 提案: houou/ の節の頭のホバーは、--mj-n-* で決め直すのは地（多くが none、候補の行だけ --mj-n-pressed）と字（--mj-n-text）。race/ のホバー（`.mj-race-nd`・`a.mj-race-chip`）は後の節で決め直さず、変数の差し替えで色が変わる | 直した（fb43334179・f4b81b2780。対象をカード・チップのリンク・候補の行に絞った） |
+| 提案: 土台の `.mj-race-title` で「寄せ・字の大きさ」は土台が持たないので「決め直す」ではない | 直した（fb43334179） |
+| 提案（範囲外）: `.mj-houou-rank-player { align-items; gap }` は flex が無くなって効いていない | 決定の外（「怪しい」の洗い出しで扱う。SRV-53 の別件と同じもの） |
+| 問題なし: `place-items: normal`・`display: table-cell` の行末、`.mj-houou-players` の上。コメントを落とすと style.css は前の版と一致、style.min.css は差なし | — |
+
+2回目（1回目の後の差分だけ: `git diff 6c40090518 HEAD -- style.css style.min.css`。1回目の指摘は再報告させない）。結論は**要修正なし**（提案2件、どちらもコメントだけで直せる）。docs/notes/self-review.md「収束」の上限（2回）に達したので、前提のチャット側の判断のとおり、提案は直さずに #734 へ移した（issuecomment-7671386656）。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 名前の欄の上のコメント「今は効いていない」。cascade の上では `height: auto`（0,2,1）が後の `.mj-houou-rank td { height: 56px }`（0,1,1）に勝ち、名前の欄の計算上の高さは auto。見た目が変わらない意味では正しい | 見送り（#734 に移した） |
+| 提案: houou/ の節の頭の「字は --mj-n-text」。候補の行で後の節が --mj-n-text にするのは行の中の灰色の字だけ | 見送り（#734 に移した） |
+| 問題なし: 3つのコメントは実物に合う（`.mj-race-title` を含む全 HTML で houou/ 系の子孫にあること、カード・チップのリンク・候補の行のホバーの上書きが同じ詳細度で後・@media の外にあることを確かめた）。コメントを落とすと style.css は 6c40090518 と一致、style.min.css は差なし | — |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f41e2de5）: https://github.com/retroeater/mj-logs/tree/main/guide/f41e2de5
+ガイド文書（この版を写した時点の最新、mj 5e1e15c7）: https://github.com/retroeater/mj-logs/tree/main/guide/5e1e15c7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f41e2de5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5e1e15c7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
