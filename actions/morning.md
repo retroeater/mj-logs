@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-13 09:51 JST（見た範囲: 2026-12-12 07:51 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-13 09:53 JST（見た範囲: 2026-12-12 07:53 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-12 07:52 regenerate-page.yml failure（workflow_dispatch・work/1211-prp-6）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48892915742
 - 2026-12-12 21:35 regenerate-page.yml failure（workflow_dispatch・work/1212-tsf）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48974890691
 - 2026-12-12 23:56 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/48988397365
 - 2026-12-13 00:12 research-candidates.yml cancelled（workflow_dispatch・work/1213-rsc）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/48989974080
@@ -17,8 +16,7 @@
 - 2026-12-13 09:42 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49047120061
 - 2026-12-13 09:43 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49047228960
 - 2026-12-13 09:46 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49047448933
-- 2026-12-13 09:49 regenerate-page.yml in_progress（workflow_dispatch・work/1213-sug） https://github.com/retroeater/mj/actions/runs/49047774074
-- 2026-12-13 09:50 mark-issue-events-trial.yml in_progress（push・work/1213-lvp） https://github.com/retroeater/mj/actions/runs/49047816028
+- 2026-12-13 09:52 check-assets.yml in_progress（workflow_dispatch・work/1213-lvp） https://github.com/retroeater/mj/actions/runs/49048011451
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -36,6 +34,7 @@
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
 - CHAT-1213-LVP-127.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-LVP-127.md
+- CHAT-1213-PRP-181.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-PRP-181.md
 - CHAT-1213-SRV-47.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-SRV-47.md
 - CHAT-1213-SUG-04.md（着手 2026-12-13） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-SUG-04.md
 
