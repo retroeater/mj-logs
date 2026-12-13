@@ -8,7 +8,7 @@
 
 `jpml_titles.html` の移行(#7)で、型A(表とフィルターのみ)の残りページで
 使い回せる汎用クラスを style.css に用意した: `.mj-table`(表の見た目)、
-`.mj-pager`(ページ送りのUI)〔2026-12-06: 使うページが無くなり消した〕、`.mj-left`(列ごとの左寄せ)、`.mj-plain`
+`.mj-pager`(ページ送りのUI)〔2026-12-06: 使うページが無くなり消した〕、`.mj-left`(列ごとの左寄せ)〔2026-12-13: 使うページが無く消した〕、`.mj-plain`
 (リンクの下線を消す。`resource_logs.html`の移行で追加)。
 ページ固有の列幅・列固定・行高(`contain-intrinsic-size`)などはIDセレクタ
 側に残している。`.mj-sort`(ソート見出し用のbuttonスタイル)は
@@ -437,7 +437,7 @@ title/ では「タイトル戦」タブの大会の改名が「タイトル」�
 
 **ページが読むのは `style.min.css`（`style.css` からコメントと空白を落としたもの、#734）。`style.css` を直したら `python3 scripts/build_style_min.py` を回し、`style.min.css` も一緒にコミットする**（食い違いは `scripts/tests/test_style_min.py` が落とす）。書き直さずに `cloudflare` へマージすると、`scripts/tests` を回す定期実行（fetch-gsc・sync-dojo-calendar・update-live-channel）が落ち、本番は古い `style.min.css` を配る。取り込み・マージで `style.min.css` が衝突したときは docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」。
 
-型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）、`.mj-left`（列ごとの左寄せ）。`.mj-pager`（ページ送りUI）は 2026-12-06 に使うページが無くなり消した。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。2列の `.mj-table-2col`（画像列固定幅＋残り列の折り返し）は 2026-12-06（`saikyo_mens` の廃止、#442）、3列の `.mj-table-3col` は 2026-12-05 に、使うページが無くなり消した。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
+型A（表とフィルターのみ）の他ページへ展開するための共通クラスを `style.css` に用意している: `.mj-table`（表の見た目）、`.mj-table-auto`（画像列を持たない型A'向け、列幅は自動計算）。`.mj-pager`（ページ送りUI）は 2026-12-06 に使うページが無くなり消した。`.mj-plain`（リンクの下線を消す）は使うページが無くなり消した（#673）。`.mj-left`（列ごとの左寄せ）は 2026-12-13 に使うページが無く消した（CHAT-1213-SRV-52）。2列の `.mj-table-2col`（画像列固定幅＋残り列の折り返し）は 2026-12-06（`saikyo_mens` の廃止、#442）、3列の `.mj-table-3col` は 2026-12-05 に、使うページが無くなり消した。列幅・列固定・行高（`contain-intrinsic-size`）などページ固有の構造はIDセレクタ側に残す
 
 ### navbar.js と検索欄
 
