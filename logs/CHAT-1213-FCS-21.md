@@ -48,16 +48,29 @@ CHAT-1213-FCS-20 の判断待ちへの答え。プレビューの確かめが済
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`FCS` の重複は最初の指示ではないので対象外。0章: 指示欄の末尾が指示文の最後の行と一致（push 後に確かめた）。#376 は open、ほかのセッションの着手中のコメントなし（最後は CHAT-1213-FCS-20 の結果）。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。「マージ: 承認済み」は条件なし
+- 作業ブランチ: ローカル・リモートの work/1213-fcs-drop（c0bfd1a53f、FCS-20 の最後）を続けて使った。未マージ。`git merge-base --is-ancestor origin/cloudflare HEAD` は偽
+- 手順1: CHAT-1213-FCS-20 のログの `## 報告` の状態に「/ 続き: CHAT-1213-FCS-21」を足した。#376 に着手中のコメント（7666758254）
+- 取り込み: `git merge --no-edit origin/cloudflare`（60a04723db、29コミット。work/1213-sug〈CHAT-1213-SUG-04〉のマージを含む）で `houou/forecast/players.json` だけが衝突した（生成物。ほかの衝突なし）
+  - docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」のとおり、cloudflare 側を採り（`git checkout --theirs -- houou/forecast/players.json` → `git add`）、衝突の印0を確かめてマージをコミット（e5b76d8dac）
+  - 作業ブランチで houou_pages を再生成（regenerate-page.yml、手動実行、run 49072105404 success）→ d4962d48ec（github-actions[bot]、`players.json` の1ファイルだけ）
+  - 再生成の後の `players.json`: `players`（選手の行）は cloudflare と同じ（work/1213-sug の旧名の列のある21行が残る）。`terms` は3名だけが違い、どれも 43-2 E3 2組 の1件が消えた（この作業の変更）。採った側の中身だけが残っているのではなく、双方の変更が残っている
+- 取り込みの後のテスト: Python 3279件 OK（skipped=1）、JS pass 174・fail 0（e5b76d8dac。cloudflare 側で増えた検査を含む）
+- 公開対象の検査（check-assets.yml、手動実行）: run 49072281382 success（d4962d48ec）
+- houou_pages の dry_run（regenerate-page.yml、手動実行）: run 49072283032 success（d4962d48ec）。再生成で変わったファイル 0件
+- cloudflare との差（docs を除く）: `assets/houou_forecast.js`・`scripts/houou_forecast_calc.js`（コメント）、`scripts/lib/houou_live.py`、テスト2ファイル、`houou/forecast/43-2.json`・`players.json`・`prob/43-2.json`。FCS-20 の報告のとおりで、説明できない行なし
+- 未マージの work/ ブランチとの重なり（この差のファイルに触れるもの）: work/1212-fcs-pub だけ。`scripts/tests/test_houou_forecast.py` は向こうが `PageTest` の `test_unpublished_and_index`・`test_not_linked`（419行・546行あたり）、こちらは `BuildUnitsTest.test_withdrawn`（110〜124行）で別の関数。docs/decisions/houou.md は別の節。止まらない
+- docs/decisions/houou.md: CHAT-1213-FCS-20 の節に、この指示の決定（マージしてよい）の1行を足した（指示のとおり追記）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a19256c4）: https://github.com/retroeater/mj-logs/tree/main/guide/a19256c4
+ガイド文書（この版を写した時点の最新、mj f5d4ad45）: https://github.com/retroeater/mj-logs/tree/main/guide/f5d4ad45
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a19256c4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5d4ad45/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
