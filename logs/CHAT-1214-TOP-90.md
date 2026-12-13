@@ -49,17 +49,48 @@ CHAT-1213-TOP-88 が判断待ちで止めた作業ブランチ（da341466e3・11
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット 0 件。#417 は open（状況: 保留）、他セッションの着手中コメントなし。指示欄の末尾は指示文の末尾と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。#417 に着手コメント（7682546673）
+- 作業ブランチ: work/1213-top はローカル・リモートとも b1736e37f9。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし。style.css・style.min.css・docs/notes/static-generation.md は自動マージ）→ ff94e81092
+- 手順1（報告と差分の確かめ）: origin/cloudflare との差（ログ・決定を除く）は TOP-88 の報告どおり 11 ファイル（style.css・style.min.css・scripts/tests/test_navbar.py・scripts/lib/page.py・scripts/generate_rh_results_detail.py・table.js・docs/notes の5つ）。新しい変更は含まない
+  - TOP-87 のログ: 状態「判断待ち / 続き: CHAT-1213-TOP-88」・判断が必要なこと「なし（回答: …）」に既に直っていた（変えていない）
+  - TOP-88 のログ: 状態に `/ 続き: CHAT-1214-TOP-90` を足し、判断が必要なことを「なし（回答: (1) マージしてよい〈2026-12-14〉 (2) 320px の幅は想定しないので直さない〈2026-12-14〉）」にした（87955a22af）
+  - style.css の帯の `簡略化:` のコメントを、(2) の決定に合わせて1行直した（aefee20012。「320px の幅は想定しないので直さない(2026-12-14 の決定)」）。コメントの行だけで、`python3 scripts/build_style_min.py` の結果 style.min.css は変わらない。規則は変えていないので、サブエージェントのレビューは回していない（TOP-88 で2回済み）
+- 手順2（テスト）: 取り込み後に `python3 -m unittest discover -s scripts/tests` Ran 3283 OK (skipped=1)、`node --test scripts/tests/js/*.test.js` 174 pass。style.min.css は作り直して差分なし
+- マージ前の CI（87955a22af）: check-assets.yml の手動実行 run 49178769924 success。regenerate-page.yml（all・dry_run・compare_ref=origin/cloudflare）run 49178772098 success「変わったファイル 39 件・compare: 差分なし」
+- 手順3（マージ）: push 直前の再 fetch で cloudflare が進んでいた（祖先の確かめが偽）→ `git merge --no-edit origin/cloudflare`（docs だけ6ファイル、衝突なし）→ 7c5e565bea。作業ブランチへ push（87955a22af..7c5e565bea）。祖先の確かめ 真。送る分は docs/decisions 1・docs/logs 3・docs/notes 5・scripts 3・style.css・style.min.css・table.js
+  - `git push origin work/1213-top:cloudflare` → `bf21cdd843..7c5e565bea  work/1213-top -> cloudflare`
+  - 決定: docs/decisions/top.md に TOP-90 の節（87955a22af。マージより前）
+- #417: マージの報告コメント（7682676461）を書き、「状況: 保留」を外して閉じた（残りのラベル: 分野: UI/UX・対象: 全ページ）
+- 本番の確かめ（UA に mj-internal）:
+  - 7c5e565bea の check-run「Workers Builds: mj」completed / success
+  - `https://ryoei.pro/style.min.css` に `scroll-margin-top` が出た（マージの約1分後）
+  - Playwright（Chromium、PC 1280×800・スマホ 390×844）で本番を計った。/rh_results_detail.html・/live/houou/39/f.html・/wayhome/ は帯が sticky で、1500px 送ってから ≡ → Esc・Tab 3回とも scrollY 1500 のまま。飛び先は帯の下（#rh_results_detail_table top=48、#episodeTrack top=109）。/pro/（relative）は従来どおり帯のボタンへ移るとページ先頭へ戻る（今回の範囲の外）
+- マージの後、cloudflare が自動の再生成（a32faec5eb）で進んだので、作業ブランチへ取り込んだ（fast-forward）。追いの push はログだけ
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-TOP-90.md
+- 比較URL: https://github.com/retroeater/mj/compare/bf21cdd843...7c5e565bea
+- 確認用URL: 本番で確かめた（/rh_results_detail.html・/live/houou/39/f.html・/wayhome/・/pro/）。この版で見えるはずの印: `/style.min.css` に `scroll-margin-top` がある／成績の2ページの帯が sticky で、送ってから ≡ を押して閉じてもページが動かない
+- マージ: 済（`bf21cdd843..7c5e565bea`。TOP-88 の da341466e3・11a6bb3afa・1902c62181 と、コメント1行の aefee20012、ログ・決定の 87955a22af）。最終ログは docs/logs だけの追いの push で入れた
+- issue: #417 閉じた（着手 7682546673、報告 7682676461。「状況: 保留」を外した）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - Firefox・Safari（iOS を含む）と実機のタッチ: 本番も Chromium（Playwright）でしか計っていない。ここからは検証できない
+  - /rh_results.html と /saikyo/ のページは本番では計っていない（プレビューでは TOP-88 で計った。同じ CSS の規則）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 95dba7df）: https://github.com/retroeater/mj-logs/tree/main/guide/95dba7df
+ガイド文書（この版を写した時点の最新、mj 7c5e565b）: https://github.com/retroeater/mj-logs/tree/main/guide/7c5e565b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/95dba7df/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b39c96c3.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7c5e565b/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
