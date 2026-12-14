@@ -328,15 +328,37 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 3328 のコメント | `.mj-race-name small` | （コメント） | 直す | 「出場なし」は出さない（assets/league_race.js が出すのは「第n節まで」だけ）ので「「第n節まで」は、順位から外れた時に出す」にした |
 | 2026・2031 | `.mj-saikyo-n-hit-toggle:active・:focus-visible` | （セレクタ） | 消す | HTML・JS・生成スクリプトに無いクラス。生きているセレクタとの一覧から外した |
 
+### 撮り比べ
+
+- 消したあと（dfd66c3e5b）と消す前の style.min.css を、同じページの `<style>` に A→B→A と入れ替えて比べた（swapcmp57.js。100 ページ × 10 条件〈明暗 × 4 幅・hover:none の 390・reduce の 1280〉× JS の状態、順に回した）。7,700 状態、エラー 0
+- 計算値の違い（見本の 80 セレクタの要素）は、消した宣言の性質だけ: `.mj-houou-term-left`・`.mj-houou-term-after` の `min-width`（各 2,100 状態）、再生ボタン `.mj-race-play` の `left`・`transition-property`（870 状態）。ほかの性質・矩形の違いは 0
+- 画素だけ違ったのは 202 状態。ページの全要素の計算値を比べると、違う性質は消した宣言の性質（`align-items`・`display`・`flex-basis`・`flex-grow`）と消した変数だけで、矩形の違いは 0
+- 描画の揺れの確かめ: 効きが同じで文字列の違う CSS（消す前に効かない規則を 1 つ足したもの）と、変数を 1 つ足したもので、同じページを 3 回撮り比べた
+  - 152 状態は同じ場所・同じ大きさで出た（描画の揺れ）
+  - 50 状態（saikyo/vs/ の 2 人を選んだ状態・`?name=` の 2 人の組のカードの角丸のふち、wrcr/・jwrc/ の players/ のタブの 1〜2 画素、saikyo/2011/・2021/ の Tab 8 回の 1 画素）は、消したあとの CSS で撮り直すと出たり出なかったりし、効きが同じ CSS では 3 回とも出なかった。描画の揺れの条件（同じ CSS 同士の撮り直しでも出る）に当てはまらない
+  - この 50 状態で計算値が変わっていた宣言は 5 つ（`.mj-saikyo-n-more` の `display: block`・`.mj-saikyo-n-title-link` の `align-items: center`・`.mj-saikyo-n-vs-cards` の `align-items: stretch`・`.mj-saikyo-n-vs-seg` の `flex: 0 1 0`・`.mj-houou-section-bar.is-tabs .mj-houou-seg-btn` の `flex: 1 1 0`）。違いが出たり出なかったりするので 1 つずつには切り分けず、5 つとも戻して「残す」にした（401d9c6265。全件の表も直した）
+- 戻したあと: 画素の違いの出た 18 ページを 10 条件で撮り比べ直し（1,320 状態）、50 状態を出した 8 ページはもう 1 回（640 状態）。計算値の違いは 0、画素だけ違った状態はどれもページの全要素の計算値が同じで、効きが同じ CSS の撮り直しと同じ場所・同じ大きさ（saikyo/vs/ の Tab 20 回・入力の 1 画素など）だった（描画の揺れ）
+- 戻したことで変わるのはこの 5 つの宣言だけで、ほかのページではこの 5 つの性質の計算値の違いは出ていなかったので、100 ページ全体は回し直していない
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: 3,339 件 OK（skipped 1）。途中で `test_doc_selectors` が docs/notes/perf-baseline.md の `.mj-saikyo-n-hit-toggle` で落ち、「（消した）」を付けて直した（dfd66c3e5b）
+- `node --test scripts/tests/js/*.test.js`: 195 件 pass
+
+### origin/cloudflare の取り込み
+
+- work/1214-sug（CHAT-1214-SUG-08 ほか）が cloudflare にマージされていた（style.css に `.mj-saikyo-n-suggest-item` まわりの 20 行、assets/saikyo.js の候補を assets/suggest.js へ）。`git merge --no-edit origin/cloudflare` は衝突なし（7656075523）。作り直した style.min.css は取り込んだものと同じ
+- 取り込んだあとの木で、origin/cloudflare の style.min.css と取り込んだあとの style.min.css を撮り比べる（saikyo/vs/ の候補・画素の違いの出たページ・houou/・ouka/・wrcr/・jwrc/・title/ の 37 ページ × 10 条件）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 16e48e01）: https://github.com/retroeater/mj-logs/tree/main/guide/16e48e01
+ガイド文書（この版を写した時点の最新、mj c18b6fdb）: https://github.com/retroeater/mj-logs/tree/main/guide/c18b6fdb
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/784153b4.md
