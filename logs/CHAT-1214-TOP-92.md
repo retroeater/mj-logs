@@ -98,11 +98,7 @@
 - 確認用URL: なし（公開されるファイル・見た目の変更なし。見るのは手動実行の結果: update-sns-book.yml の run 49194962823〈dry-run〉・49195048108〈書く実行〉の job `updates` の実行サマリ。どちらもシート 333行・足した行 0件・JSON 7件）
 - マージ: 済（`fce96ddaa5..748edd47e6`。ab41cd22b3・3edf54778b と決定。bot の `top/updates.json` のコミットは revert して入れていない）。最終ログは docs/logs だけの追いの push で入れた
 - issue: #748（着手 7684973375、結果 7685159470。本文・状態は変えていない。open のまま）
-- 判断が必要なこと:
-  - 作業ブランチの手動実行で bot が書いた `top/updates.json`（Y の7件）は、指示の差分の範囲に無いのでマージに入れなかった。本番の `/top/updates.json` は次の毎朝の運行まで 18件（今は N の行を含む）のまま。トップはまだ読んでいないので害は無い見込み。早く替えたければ cloudflare で update-sns-book.yml を mode: updates で手動実行する
-  - いつも一番上に入れるので、種（一度に11件以上を見つけたとき・その種類の最初の1回）の行と、先の日時で手で書いた行があるときは、その分だけ新しい順が崩れる（`簡略化:`。入れる位置を日時から決める作りにはしていない）
-  - ID の無い手書きの行の JSON の ID（`m-<行番号>`）は、上に行が足されるたびに変わる（その日の JSON の差分にもなる）。次の段で ID を既読の判定や RSS に使うなら、手の行に ID を書く運用が前提になる
-  - `scripts/lib/sheets_write.py` の `WRITABLE` のコメント（更新情報は「追記するだけ」）が古くなった。共有のファイルで、この指示では変えないと決まっているので触っていない
+- 判断が必要なこと: なし（回答: (1) bot の `top/updates.json` をマージに入れなかったのはよい〈12/15 の朝の運行で7件に替わった〉 (2) 一番上に入れて順が崩れる `簡略化:` はそのままでよい〈崩れたら平野さんが手で並べ替える〉 (3) 手書きの行の JSON の ID が行番号で変わる件は、既読の判定を日時で行うので第2段では影響しない。RSS〈#275〉を作るときに手の行に ID を書く運用を決める (4) `scripts/lib/sheets_write.py` の古いコメントは、次にそのファイルを触る指示で直す）
 - 未確認の項目:
   - 実物のシートへの挿入（insertDimension と updateCells）: 手動実行の時点で新しい行が無く、動いていない。検査は API の代わり（FakeSheet）とレビューでの形の確かめまで。新しい行が出た最初の回が初回で、実行のログに「書いた後の読み直し: …前からの行は値・並びとも同じ」が出るかで確かめられる。要求が通らなければ job が失敗し、シートは変わらない（1回の要求のため）
   - 予約の起動（scheduled）からの経路は TOP-89 から未確認のまま（翌朝が初回）
@@ -112,12 +108,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 748edd47）: https://github.com/retroeater/mj-logs/tree/main/guide/748edd47
+ガイド文書（この版を写した時点の最新、mj a076c240）: https://github.com/retroeater/mj-logs/tree/main/guide/a076c240
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
