@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 12:02 JST
+- 書き出した時刻: 2026-12-14 12:08 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,13 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 12:06 | workflow_dispatch | work/1214-aic-follow3 | in_progress | #2756（49203002135） |  |
+| 2026-12-14 12:05 | workflow_dispatch | work/1214-rsc-typb | success | #2755（49202909628） | 1分19秒 |
 | 2026-12-14 11:37 | workflow_dispatch | work/1214-aic-route | success | #2754（49199734898） | 1分20秒 |
 | 2026-12-14 11:30 | workflow_dispatch | work/1214-itj | success | #2753（49198831168） | 1分00秒 |
 | 2026-12-14 11:26 | workflow_dispatch | work/1214-itj | success | #2752（49198455525） | 1分09秒 |
-| 2026-12-14 11:01 | workflow_dispatch | work/1214-top | success | #2751（49195533833） | 1分06秒 |
-| 2026-12-14 10:56 | workflow_dispatch | work/1214-aic-route | failure | #2750（49195059942） | 1分48秒 |
-
-- #2750 failure: ジョブ「check」 ステップ「Worker のテスト」
 
 ## check-build-failure.yml
 
@@ -50,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 12:07 | check_run | cloudflare | skipped | #3752（49203076408） | 0分10秒 |
+| 2026-12-14 12:05 | check_run | cloudflare | skipped | #3751（49202825534） | 0分01秒 |
 | 2026-12-14 12:01 | check_run | cloudflare | skipped | #3750（49202440621） | 0分07秒 |
 | 2026-12-14 11:40 | check_run | cloudflare | skipped | #3749（49200060695） | 0分01秒 |
 | 2026-12-14 11:40 | check_run | cloudflare | skipped | #3748（49200056143） | 0分01秒 |
-| 2026-12-14 11:39 | check_run | cloudflare | skipped | #3747（49199899422） | 0分11秒 |
-| 2026-12-14 11:38 | check_run | cloudflare | skipped | #3746（49199817059） | 0分01秒 |
 
 ## check-image-links.yml
 
