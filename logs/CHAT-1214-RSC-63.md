@@ -65,15 +65,71 @@ CHAT-1214-RSC-62（判断待ち）の続き。RSC-62 で止まった費用の条
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。0章ゲートは指示文の最後の行で確かめた。雛形の行に欠けは無かった。
+  - work/1214-rsc-typb はリモートにあった（069a0a46f1）。`merge-base --is-ancestor` が偽だったので、origin/cloudflare を merge で取り込んだ（3434a4fbf7）。docs/decisions/site-review.md は自動でマージされ、衝突は無かった。
+  - 戻す3ファイルは origin/cloudflare に無かった。2回目の文字の点検の open issue と、#682 への他のセッションの着手中のコメントは無かった。
+- RSC-62 のログの状態に「/ 続き: CHAT-1214-RSC-63」を足した（3ed3405c29）。
+- RSC-62 の版に次を足した（9008aac15d）:
+  - `GROUP_DEPTH` に `"pro": 1`（コメントに CHAT-1214-RSC-63）。
+  - 試験 `group_of("pro/abc/index.html") == "pro"`。"pro" が無い版では `pro/abc/index.html` が返り、失敗する（レビューで確かめた）。
+  - 1回目の Chat-Ref を書いた3か所と github-actions.md の行に「・63」。
+- 1a157a3 の版との差分（`git diff 1a157a3 -- <3ファイル>` の変わった行。Chat-Ref の行は「・63」を足す前に取った。足した後は `CHAT-1214-RSC-62・63`）:
+
+  ```
+  .github/workflows/oneoff-text-audit.yml
+  -# 公開ページの誤字・表記ゆれ・食い違いを Claude の Batch API で1回だけ点検する(CHAT-1113-TYP-01、scripts/oneoff_text_audit.py)。
+  +# 公開ページの誤字・表記ゆれ・食い違いを Claude の Batch API で1回だけ点検する(CHAT-1113-TYP-01、CHAT-1214-RSC-62、scripts/oneoff_text_audit.py)。
+  -          packages: anthropic==1.7.0 google-auth requests
+  +          packages: -r scripts/requirements-anthropic.txt
+  -          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  +          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_ONEOFF }}
+  scripts/oneoff_text_audit.py
+  -"""公開ページの文字の点検を Claude の Batch API で1回だけ行う、一度きりのスクリプト(CHAT-1113-TYP-01)。
+  +"""公開ページの文字の点検を Claude の Batch API で1回だけ行う、一度きりのスクリプト(CHAT-1113-TYP-01、CHAT-1214-RSC-62)。
+  -# USD / 100万トークン(入力, 出力)。Batch の料金(標準の半額)。pricing のページで 2026-11-13 に確認
+  +# USD / 100万トークン(入力, 出力)。Batch の料金(標準の半額)。https://platform.claude.com/docs/en/about-claude/pricing で 2026-12-14 に確認
+  -RUN_SINCE = "2026-11-13T00:00:00Z"  # この時刻以降に作った Batch があれば submit を止める(二重に送らない)
+  +RUN_SINCE = "2026-12-14T00:00:00Z"  # この時刻以降に作った Batch があれば submit を止める(二重に送らない)
+  -               "exam": 1, "mtsuku": 1, "wayhome": 1}
+  +               "exam": 1, "mtsuku": 1, "wayhome": 1,
+  +               "pro": 1}  # pro/ は 11/13 の後に公開。1ページ1要求にしないよう1組にまとめる(CHAT-1214-RSC-63)
+  scripts/tests/test_oneoff_text_audit.py
+  -"""oneoff_text_audit.py(CHAT-1113-TYP-01、一度きり)のテスト。Claude API・シートは呼ばない。
+  +"""oneoff_text_audit.py(CHAT-1113-TYP-01、CHAT-1214-RSC-62、一度きり)のテスト。Claude API・シートは呼ばない。
+  +        self.assertEqual(a.group_of("pro/abc/index.html"), "pro")
+  -        self.assertEqual(a.generator_for("https://ryoei.pro/jpml_pros.html"), "scripts/generate_jpml_pros.py")
+  +        self.assertEqual(a.generator_for("https://ryoei.pro/resource_dictionary.html"), "scripts/generate_resource_dictionary.py")
+  ```
+
+  - 項目ごとの選び方（期待値に resource_dictionary.html を選んだ理由、料金表の確認 URL）は RSC-62 のログのとおり。
+- テスト: `python3 -m unittest discover -s scripts/tests` は OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は pass 180・fail 0。
+- 手元の鍵なしの plan: 3,752ページ・要求 277・見込み $18.31・最大 $73.71。pro は 8要求・見込み $1.23・最大 $2.83。
+- 新しい文脈のサブエージェントのレビュー（2回目。1回目は RSC-62）:
+  - 問題なし:
+    - group_of・custom_id（277件すべて一意）。
+    - 試験が修正前の版で失敗すること。
+    - テスト 3344件。
+  - 要修正 1件（直していない）: pro/ では組のトップ（pro/index.html）が要求の先頭にならない。
+    - 並べ替えの鍵 `(not r.endswith("index.html"), r)` が、選手ページの `pro/<id>/index.html` にも当たる。そのため辞書順で最初の選手ページが「組の先頭」になり、8要求のすべてに入る。pro/index.html は1要求にだけ入る。
+    - 直すには並べ替えの鍵を変える必要があり、「前提」の項目の外の差分になる。入力が1ページ分ずつ重なるだけで、点検は動く。このため直さずに送る。
+    - 重なったページの指摘は、起票のときに1件にまとめる。
+  - 提案: pro/index.html を各要求に繰り返すと重い（約2.2万字）。上の扱いのため、今回は当たらない。
+- マージ前の確認（`git branch -r --no-merged origin/cloudflare`）: docs/notes/github-actions.md の表の行を変えるのは origin/work/1103-ryo5（`fetch-x-posts.yml` の行）だけで、`oneoff-text-audit.yml` の行とは重ならない。
+- 作業ブランチでの手動実行はしていない。新しいワークフローは既定ブランチに無いと dispatch が 404 になる（.claude/rules/workflows.md）。指示のとおり、cloudflare へマージしてから plan を実行する。
+- cloudflare への push の前に、hook が check-assets.yml の成功の実行を求めた。3ed3405c29 で check-assets.yml を作業ブランチに dispatch した（run 49202909628）。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 60901856）: https://github.com/retroeater/mj-logs/tree/main/guide/60901856
+ガイド文書（この版を写した時点の最新、mj 1bc7c9f4）: https://github.com/retroeater/mj-logs/tree/main/guide/1bc7c9f4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/60901856/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/60901856/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/60901856/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/60901856/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/60901856/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/60901856/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md

@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 12:08 JST
+- 書き出した時刻: 2026-12-14 12:11 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 12:06 | workflow_dispatch | work/1214-aic-follow3 | in_progress | #2756（49203002135） |  |
+| 2026-12-14 12:09 | workflow_dispatch | work/1214-aic-follow3 | in_progress | #2757（49203291757） |  |
+| 2026-12-14 12:06 | workflow_dispatch | work/1214-aic-follow3 | success | #2756（49203002135） | 1分43秒 |
 | 2026-12-14 12:05 | workflow_dispatch | work/1214-rsc-typb | success | #2755（49202909628） | 1分19秒 |
 | 2026-12-14 11:37 | workflow_dispatch | work/1214-aic-route | success | #2754（49199734898） | 1分20秒 |
 | 2026-12-14 11:30 | workflow_dispatch | work/1214-itj | success | #2753（49198831168） | 1分00秒 |
-| 2026-12-14 11:26 | workflow_dispatch | work/1214-itj | success | #2752（49198455525） | 1分09秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 12:10 | check_run | cloudflare | skipped | #3755（49203434204） | 0分01秒 |
+| 2026-12-14 12:08 | check_run | cloudflare | skipped | #3754（49203228405） | 0分01秒 |
+| 2026-12-14 12:08 | check_run | cloudflare | skipped | #3753（49203225625） | 0分10秒 |
 | 2026-12-14 12:07 | check_run | cloudflare | skipped | #3752（49203076408） | 0分10秒 |
 | 2026-12-14 12:05 | check_run | cloudflare | skipped | #3751（49202825534） | 0分01秒 |
-| 2026-12-14 12:01 | check_run | cloudflare | skipped | #3750（49202440621） | 0分07秒 |
-| 2026-12-14 11:40 | check_run | cloudflare | skipped | #3749（49200060695） | 0分01秒 |
-| 2026-12-14 11:40 | check_run | cloudflare | skipped | #3748（49200056143） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -272,6 +272,19 @@
 | 2026-12-13 20:27 | issues | cloudflare | success | #10（49103854384） | 0分24秒 |
 | 2026-12-13 16:53 | issues | cloudflare | success | #9（49084122121） | 0分17秒 |
 | 2026-12-13 16:53 | issues | cloudflare | success | #8（49084120903） | 0分21秒 |
+
+## oneoff-text-audit.yml
+
+- 名前: 文字の点検(一度きり)
+- state: active
+
+| 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-14 12:11 | workflow_dispatch | cloudflare | in_progress | #6（49203524893） |  |
+| 2026-12-14 12:09 | workflow_dispatch | cloudflare | success | #5（49203344500） | 1分18秒 |
+| 2026-12-14 12:08 | workflow_dispatch | cloudflare | success | #4（49203162760） | 1分07秒 |
+| 2026-11-13 12:16 | workflow_dispatch | cloudflare | success | #3（43357876112） | 2分26秒 |
+| 2026-11-13 12:15 | workflow_dispatch | cloudflare | success | #2（43357697072） | 1分06秒 |
 
 ## regenerate-page.yml
 
