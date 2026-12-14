@@ -157,15 +157,143 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
   - houou/players/ は、別の道具（読み込んでから CSS の文字列を差し替えて撮る）でも、同じ CSS 同士で 3 回とも違いが出た
   - 30 件は決定の「描画の揺れ」に当たるので、ノイズとした
 
+### マージ
+
+- check-assets（手動実行）: 0666d72e9a で success。cloudflare の取り込み（303a54965b）の後にもう一度実行し、success
+- 取り込みの衝突: docs/decisions/site-review.md の末尾の節だけ（両方の節を残し、cloudflare 側を先にした）。style.css は cloudflare 側で変わっていない
+- 取り込み後: unittest 3281 件 OK（skip 1）、node 180 件 pass、style.min.css を作り直して差なし
+- `git push origin work/1214-srv:cloudflare`: a2825d8fe9..303a54965b（2026-12-14 13:39 JST）
+- 本番の style.min.css（UA に mj-internal）: 13:40 JST に作業ブランチのものと sha256 が一致（先頭 211b401a2aaad6b4）
+- コメント: #734 issuecomment-7687811304（結果と次の回へ回すもの）、#528 issuecomment-7687811477。どちらも閉じていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-SRV-56.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-srv
+- 確認用URL: プレビューは見ていない（見た目は変わらない変更）。本番の style.min.css が作業ブランチのものと一致することを確かめた（sha256 の先頭 211b401a2aaad6b4）
+- マージ: 済（303a54965b。範囲 a2825d8fe9..303a54965b、2026-12-14 13:39 JST）
+- issue: #734・#528（どちらも閉じていない。#734 に結果と次の回へ回すものを書いた: 判断待ちの 12 件、判定の誤りで残した `.mj-race-chip.has-img` の color、`.mj-race-play.hide` の 3 宣言、今回の削除で相手を失った宣言・変数、`.mj-race-name small` のコメント。次の回は最強戦 saikyo/）
+- 判断が必要なこと: 持ち越しのうち、カスケードでは勝つが描画には効かない 12 件（使わない変数 `--mj-houou-l/m/s`・`--mj-houou-shadow-pressed`、`.mj-houou-menu` の `gap`、タブのボタンの `flex`、期の行の区画の `flex`・`align-items`・`min-width`、トップのカードの `animation-delay` 3）を消してよいか。消すと要素の計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たるので、今回は残した。「計算値は変わるが描画に効かないものは消してよい」とするなら、止まる条件の書き方も変わる
+- 未確認の項目: なし
+- エラー: なし
+
+件数: 確かめた 75 件。消す 55・残す 20・確かめられない 0。表A（宣言 52）は消す 51・残す 1。表B（規則 6）は残す 6（うち 1 は判定の誤り）。
+表E（土台の `.mj-race-title` の残り 1）は残す 1。表C（持ち越し 16）は消す 4（宣言 2・@keyframes 2。うち 1 は左右だけ消す書き換え）・残す 12（判断待ち）。style.css は 98 行減った。
+
+撮り比べ: 型ごとの代表 56 ページ × 10 の条件（明暗 × 4 つの幅、タッチ、動きを減らす）× JS の状態で、3334 状態を並列なしで撮った。
+- 計算済みスタイルの違いは 0 件
+- 画素だけの違い 30 件（saikyo/vs/ の検索欄の右端・houou/players/ の推移の図）は描画の揺れ。全要素の計算値が同じで、効きが同じで文字列だけ違う CSS 同士でも、同じ場所・同じ大きさで出た（`## 経過`「撮り比べ」）
+
+### 全件の表
+
+行番号は着手時（d7f7eb4c4b）の style.css。理由の中の行番号も同じ。
+
+#### 表A（SRV-51 の怪しい A、52 件）
+
+| 行 | セレクタ | 宣言 | 結果 | 理由（残すときは効く状態） |
+|---|---|---|---|---|
+| 3184 | `.mj-race button:focus-visible, .mj-race a:focus-visible` | `outline: 2px solid var(--mj-race-ink)` | 消す | どの状態でも 5447 行の `:is(.mj-houou, .mj-houou-race) button:focus-visible` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3190 | `.mj-race-title` | `height: var(--mj-race-ctl)` | 消す | どの状態でも 3502 行の `:is(.mj-houou, .mj-houou-race) .mj-race-title` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3191 | `.mj-race-title` | `margin: 0 0 4px` | 消す | どの状態でも 5455 行の `:is(.mj-houou, .mj-houou-race) .mj-race-title` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3192 | `.mj-race-title` | `border: 1px solid var(--mj-race-line)` | 消す | どの状態でも 5455 行の `:is(.mj-houou, .mj-houou-race) .mj-race-title` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3194 | `.mj-race-title` | `white-space: nowrap` | 消す | どの状態でも 5455 行の `:is(.mj-houou, .mj-houou-race) .mj-race-title` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3233 | `.mj-race-seg` | `margin-top: 4px` | 消す | どの状態でも 6504 行の `.mj-houou-race .mj-race-seg` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3235 | `.mj-race-seg` | `background: var(--mj-race-soft)` | 消す | どの状態でも 6504 行の `.mj-houou-race .mj-race-seg` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3236 | `.mj-race-seg` | `border-radius: 8px` | 消す | どの状態でも 6504 行の `.mj-houou-race .mj-race-seg` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3240 | `.mj-race .mj-race-seg button` | `height: var(--mj-race-ctl)` | 消す | どの状態でも 3506 行の `:is(.mj-houou, .mj-houou-race) .mj-race-seg button` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3242 | `.mj-race .mj-race-seg button` | `border-radius: 6px` | 消す | どの状態でも 6510 行の `.mj-houou-race .mj-race-seg button` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3244 | `.mj-race .mj-race-seg button` | `font-size: var(--mj-race-l)` | 消す | どの状態でも 6510 行の `.mj-houou-race .mj-race-seg button` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3245 | `.mj-race .mj-race-seg button` | `font-weight: 700` | 消す | どの状態でも 6510 行の `.mj-houou-race .mj-race-seg button` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3246 | `.mj-race .mj-race-seg button` | `color: var(--mj-race-muted)` | 消す | どの状態でも 6510 行の `.mj-houou-race .mj-race-seg button` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3247 | `.mj-race .mj-race-seg button` | `transition: transform 0.12s, background-color 0.15s, color 0.15s` | 消す | どの状態でも 6510 行の `.mj-houou-race .mj-race-seg button` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3251 | `.mj-race-seg button:active` | `transform: scale(0.95)` | 消す | どの状態でも 6520 行の `.mj-houou-race .mj-race-seg button:active` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3255 | `.mj-race .mj-race-seg button[aria-pressed="true"]` | `background: var(--mj-race-ink)` | 消す | どの状態でも 6524 行の `.mj-houou-race .mj-race-seg button[aria-pressed="true"]` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3256 | `.mj-race .mj-race-seg button[aria-pressed="true"]` | `color: var(--mj-race-bg)` | 消す | どの状態でも 6524 行の `.mj-houou-race .mj-race-seg button[aria-pressed="true"]` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3257 | `.mj-race .mj-race-seg button[aria-pressed="true"]` | `font-weight: 800` | 消す | どの状態でも 6524 行の `.mj-houou-race .mj-race-seg button[aria-pressed="true"]` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3277 | `.mj-race .mj-race-nd` | `height: 28px` | 消す | どの状態でも 4416 行の `.mj-houou-race .mj-race-nd` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3281 | `.mj-race .mj-race-nd` | `border-radius: 3px` | 消す | どの状態でも 6531 行の `.mj-houou-race .mj-race-nd` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3282 | `.mj-race .mj-race-nd` | `background: var(--mj-race-line)` | 消す | どの状態でも 6531 行の `.mj-houou-race .mj-race-nd` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3292 | `.mj-race-nd .fill` | `background: var(--mj-race-ink)` | 消す | どの状態でも 6536 行の `.mj-houou-race .mj-race-nd .fill` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3293 | `.mj-race-nd .fill` | `color: var(--mj-race-bg)` | 消す | どの状態でも 6536 行の `.mj-houou-race .mj-race-nd .fill` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3311 | `.mj-race-rk` | `width: 32px` | 消す | どの状態でも 4428 行の `.mj-houou-race .mj-race-rk` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3314 | `.mj-race-rk` | `line-height: var(--mj-race-row)` | 消す | どの状態でも 4428 行の `.mj-houou-race .mj-race-rk` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3325 | `.mj-race-row` | `left: 32px` | 消す | どの状態でも 4422 行の `.mj-houou-race .mj-race-row` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3330 | `.mj-race-row` | `grid-template-columns: 28px minmax(0, 1fr) auto` | 消す | どの状態でも 4422 行の `.mj-houou-race .mj-race-row` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3354 | `.mj-race-chip` | `width: 28px` | 消す | どの状態でも 4448 行の `.mj-houou-race .mj-race-chip` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3355 | `.mj-race-chip` | `height: 28px` | 消す | どの状態でも 4448 行の `.mj-houou-race .mj-race-chip` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3358 | `.mj-race-chip` | `color: #0b1526` | 消す | どの状態でも 6557 行の `.mj-houou-race .mj-race-chip`・6564 行の `.mj-houou-race .mj-race-chip.has-img` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3359 | `.mj-race-chip` | `font-size: 11px` | 消す | どの状態でも 6557 行の `.mj-houou-race .mj-race-chip` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3360 | `.mj-race-chip` | `font-weight: 700` | 消す | どの状態でも 6557 行の `.mj-houou-race .mj-race-chip` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3370 | `.mj-race-name` | `overflow: hidden` | 消す | どの状態でも 4436 行の `.mj-houou-race .mj-race-name` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3371 | `.mj-race-name` | `white-space: nowrap` | 消す | どの状態でも 4436 行の `.mj-houou-race .mj-race-name` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3372 | `.mj-race-name` | `text-overflow: ellipsis` | 消す | どの状態でも 4436 行の `.mj-houou-race .mj-race-name` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3373 | `.mj-race-name` | `font-size: var(--mj-race-m)` | 消す | どの状態でも 6547 行の `.mj-houou-race .mj-race-name` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3374 | `.mj-race-name` | `font-weight: 500` | 消す | どの状態でも 6547 行の `.mj-houou-race .mj-race-name` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3379 | `.mj-race-name small` | `display: none` | 残す | 効く: 名前に small（「第n節まで」）のある行で、その行が `.gone`（予想は `tr.is-out`）でない間。解析では wrcr/race/ の一時停止で当たった |
+| 3391 | `.mj-race-pt` | `min-width: 4.6em` | 消す | どの状態でも 4444 行の `.mj-houou-race .mj-race-pt` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3393 | `.mj-race-pt` | `font-size: var(--mj-race-m)` | 消す | どの状態でも 6552 行の `.mj-houou-race .mj-race-pt` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3394 | `.mj-race-pt` | `font-weight: 700` | 消す | どの状態でも 6552 行の `.mj-houou-race .mj-race-pt` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3407 | `.mj-race-band` | `font-size: var(--mj-race-m)` | 消す | どの状態でも 6568 行の `.mj-houou-race .mj-race-band` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3408 | `.mj-race-band` | `font-weight: 800` | 消す | どの状態でも 6568 行の `.mj-houou-race .mj-race-band` が勝つ（条件なし。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3439 | `.mj-race .mj-race-play` | `position: absolute` | 消す | どの状態でも 6371 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3445 | `.mj-race .mj-race-play` | `width: 92px` | 消す | どの状態でも 6371 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3446 | `.mj-race .mj-race-play` | `height: 92px` | 消す | どの状態でも 6371 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3447 | `.mj-race .mj-race-play` | `margin: -46px 0 0 -46px` | 消す | どの状態でも 6371 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3450 | `.mj-race .mj-race-play` | `background: color-mix(in srgb, var(--mj-race-ink) 58%, transparent)` | 消す | どの状態でも 6371 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3451 | `.mj-race .mj-race-play` | `color: var(--mj-race-bg)` | 消す | どの状態でも 6371 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3453 | `.mj-race .mj-race-play` | `backdrop-filter: blur(3px)` | 消す | どの状態でも 6371 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3454 | `.mj-race .mj-race-play` | `transition: opacity 0.25s, transform 0.25s` | 消す | どの状態でも 6371 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+| 3458 | `.mj-race-play:active` | `transform: scale(0.92)` | 消す | どの状態でも 6383 行の `.mj-houou-race .mj-houou-play-slot .mj-race-play:active` が勝つ（条件なし。再生ボタンは race/ の4ページとも題の行の .mj-houou-play-slot に入る〈league_race.js の playSlot〉。race/・予想の部品はすべて .mj-houou-race の中、題名はすべて .mj-houou か .mj-houou-race の中） |
+
+#### 表B（SRV-51 の怪しい B、6 件。規則ごと）
+
+| 行 | セレクタ | 宣言 | 結果 | 理由（残すときは効く状態） |
+|---|---|---|---|---|
+| 3345 | `.mj-race-row.rise` | （2 宣言） | 残す | 効く: 再生中に順位が上がった行（0.48 秒） |
+| 3365 | `.mj-race-chip.has-img` | （1 宣言） | 残す | 判定の誤り（レビューで判明）: 当たるが、どの状態でも 6557 行の `.mj-houou-race .mj-race-chip`（同じ詳細度で後ろ）と 6564 行の `.mj-houou-race .mj-race-chip.has-img` が勝ち、効かない。解析で「当たるか」だけを見て残した。宣言は今回は変えず、次の回で消す |
+| 3423 | `.mj-race-table:not(.bands) .mj-race-band.up` | （1 宣言） | 残す | 効く: 再生・もう一度見るを押した瞬間（reset() の後の offsetWidth で、帯のすべりこむ始点 translateX(-102%) が決まる。押して 0〜250ms で -375〜-26px を実測） |
+| 3427 | `.mj-race-table:not(.bands) .mj-race-band.down` | （1 宣言） | 残す | 効く: 同上（降級の帯の始点 translateX(102%)） |
+| 3432 | `.mj-race-table.snap, .mj-race-table.snap *` | （1 宣言） | 残す | 効く: もう一度見るを押した瞬間（reset の間の transition を止める） |
+| 3461 | `.mj-race-play.hide` | （3 宣言） | 残す | 描画・操作には効かない: 再生ボタンはいつも .mj-houou-play-slot の中にあり、`.hide` のときは 6397 行の `.mj-houou-play-slot .mj-race-play.hide`（visibility: hidden・opacity: 1・transform: none）が当たる。`opacity`・`transform` はいつも負け、`pointer-events: none` はカスケードでは勝つ（再生中）が visibility: hidden の要素は押せないので働かない。pointer-events は消すと計算値が変わるので今回は残す（3宣言とも次の回の候補） |
+
+#### 表E（SRV-53 の別件: 土台の .mj-race-title の残りの宣言）
+
+| 行 | セレクタ | 宣言 | 結果 | 理由（残すときは効く状態） |
+|---|---|---|---|---|
+| 3193 | `.mj-race-title` | `border-radius: 8px` | 残す | 効く: すべての .mj-race-title で勝つ（houou/ 版は角丸を決め直さない）。枠・地が無いので描画には出ないが、消すと計算済みスタイルの値が変わる |
+
+#### 表C（#734 から入れた持ち越し）
+
+| 行 | セレクタ | 宣言 | 結果 | 理由（残すときは効く状態） |
+|---|---|---|---|---|
+| 3679 | `.mj-houou-player-photo` | `background: var(--mj-race-soft)` | 消す | どの状態でも同じセレクタの後ろの 5674 行の規則（5678 `background: var(--mj-n-avatar)`、条件なし）が勝つ（SRV-55 の判定の誤りで残したもの） |
+| 3487 | `.mj-houou` | `--mj-houou-l: 1.875rem` | 残す | 使う所が無い変数（var() の参照が CSS・JS・HTML に無い）。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3488 | `.mj-houou` | `--mj-houou-m: 1.25rem` | 残す | 同上。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3489 | `.mj-houou` | `--mj-houou-s: 0.9375rem` | 残す | 同上。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 5435 | `.mj-race.mj-houou-players` | `--mj-houou-shadow-pressed: none` | 残す | 同上。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3528 | `.mj-houou-menu` | `gap: 10px` | 残す | 効かない: .mj-houou-menu はいつも display: block か none（段組なし。6 条件で実測）。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3706 | `.mj-houou-section-bar.is-tabs .mj-houou-seg-btn` | `flex: 1 1 0` | 残す | 効かない: 親（.mj-houou-seg）がいつも grid で、flex は効かない（6 条件で実測）。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3822 | `.mj-houou-term-left, .mj-houou-term-after` | `flex: 1 1 0` | 残す | 効かない: 要素がいつも display: contents（6 条件で実測）。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3823 | `.mj-houou-term-left, .mj-houou-term-after` | `align-items: center` | 残す | 同上。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3824 | `.mj-houou-term-left, .mj-houou-term-after` | `min-width: max-content` | 残す | 同上。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3747 | `.mj-houou-term-bar` | `padding: 8px clamp(6px, calc(6px + (100vw - 375px) * 0.2), 16px)` | 消す | 左右だけ消す（`padding-block: 8px` に書き換え）。左右は同じセレクタの後ろの 5784 行の `padding-inline`（条件なし）がいつも勝つ。上下は効くので残す |
+| 3537 | `.mj-houou .mj-houou-card:nth-child(2)` | `animation-delay: 0.06s` | 残す | 効かない: .mj-houou .mj-houou-card の animation が none（5513 行、6 条件で実測）。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3538 | `.mj-houou .mj-houou-card:nth-child(3)` | `animation-delay: 0.12s` | 残す | 同上。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3539 | `.mj-houou .mj-houou-card:nth-child(4)` | `animation-delay: 0.18s` | 残す | 同上。描画には効かないが、消すと計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。今回は消さず判断待ち |
+| 3541 | `@keyframes mj-houou-rise` | （規則ごと） | 消す | 参照が無い（animation の名前に使う所が CSS・JS に無い）。消しても計算値は変わらない |
+| 3966 | `@keyframes mj-houou-reveal` | （規則ごと） | 消す | 同上 |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a2825d8f）: https://github.com/retroeater/mj-logs/tree/main/guide/a2825d8f
+ガイド文書（この版を写した時点の最新、mj 303a5496）: https://github.com/retroeater/mj-logs/tree/main/guide/303a5496
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
