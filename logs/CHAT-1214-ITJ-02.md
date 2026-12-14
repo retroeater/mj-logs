@@ -62,6 +62,27 @@ CHAT-1214-ITJ-01 で入れた字体の表（`assets/search_match.js` の `VARIAN
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 手順0・着手前の確認（2026-12-14）
+
+- 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致した
+- 同じ Chat-Ref のコミットは無く、`ITJ` は CHAT-1214-ITJ-01 と同じチャット（続きの番号）。0章ゲートは指示文の手順0のとおり。#415 は open
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 「マージ: 承認済み（チャットで）」の条件は「止まる条件」のマージの条件（テスト・入力なしの出力の形・入力ありの出力の値・外すブック・差分の範囲）
+- 作業ブランチ work/1214-itj-scan を origin/cloudflare（9079356bbd）から作った。#415 に着手中のコメントを残した
+
+### 手順1・前提と呼ぶ側の確かめ
+
+- `.claude/rules/workflows.md` を読んだ（マージ前に作業ブランチで手動実行する。表の行は `scripts/tests/test_workflows_table.py` が確かめる）
+- 前提の今の作り: 指示文のとおりだった
+  - `check-sheets-reader.yml` は `workflow_dispatch` だけで、入力は `headers`（boolean、既定 false）だけ
+  - `check_book()` は179行。spreadsheets.get でタブの一覧を取り、タブごとに values.get（範囲はタブ名だけ）で全セルを読み、行数・列数だけを返す（`headers` のときだけ見出しと「表示」の件数）
+  - `scripts/lib/results.py` の `load_variants()`（58行）が `assets/search_match.js` の `VARIANTS` を読み、`normalize()` は NFKC・空白なし・小文字・カタカナをひらがな・`FOLD`（表全体、33字）でそろえる
+- `git grep check-sheets-reader` の呼ぶ側: ワークフロー自身・docs・`scripts/tests/test_check_sheets_reader.py` だけ。schedule・push・`workflow_call` は無い（手動だけ）
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で、対象のファイル（`check_sheets_reader.py`・`check-sheets-reader.yml`・`test_check_sheets_reader.py`・`github-actions.md`・`sheets-reader.md`）を変えているのは `origin/work/1103-ryo5` の `docs/notes/github-actions.md` だけ。変えているのは表の `fetch-x-posts.yml` の行で、`check-sheets-reader.yml` の行（44行）とは別の行（同じファイルの別の箇所なので止まらない、#277）
+- 差分の範囲の制約により、`scripts/lib/results.py` は変えない（そろえ方は `results.normalize()`・`results.FOLD` をそのまま使う）
+
 <!-- guide-links -->
 ---
 
