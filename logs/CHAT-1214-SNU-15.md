@@ -59,15 +59,74 @@ Chat-Ref: CHAT-1214-SNU-15
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0: 「指示」欄の末尾は指示文の最後の行と一致した
+- 着手前の確認: 同じ Chat-Ref のコミット無し。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。知見 → 層 → 理由の表あり
+- 手順1:
+  - issue の検索（`is:issue` で「最強戦 再生成 手動」「regenerate-saikyo 当日」「最強戦 当日 起動」、open・closed とも）: 同じ論点の issue は無い（当たったのは #564〈Actions の整理、広い主題〉・#572・#514 など別の論点）
+  - regenerate-saikyo.yml の `workflow_dispatch` の inputs（画面には description が欄の名前として出る）:
+    - `abema`: 「ABEMA ブックの【2】: update(書く) / dry_run(書かずに件数だけ) / check(読むだけ・編集者か)」、choice、既定 `update`
+    - `regenerate`: 「最強戦のページを再生成する」、boolean（チェックボックス）、既定 `true`（オン）
+    - ワークフローの名前（Actions の一覧に出る名前）は「最強戦の再生成」
+  - 未マージの work/ ブランチで docs/notes/github-actions.md を変えているのは origin/work/1103-ryo5・origin/work/1209-rsc の2本。どちらも regenerate-saikyo.yml の項（239行目）は変えていない（別の箇所）
+- 手順2: 追記先は docs/notes/github-actions.md「ワークフローを手動実行するとき」の regenerate-saikyo.yml の項（239行目）。同じ行の末尾に1文を足した（行は1行のまま）。決定は docs/decisions/automation.md（README の分野「自動化（GitHub Actions の予約実行とその起動）」）の末尾に節を足した
+  - 直した後の項（そのまま引用）:
+
+````markdown
+- `regenerate-saikyo.yml`: 最強戦の再生成は予約の起動では月曜だけなので、**「最強戦」シートを直した日は、依頼で cloudflare の ref・regenerate ありで手動実行する**（abema は既定の update。漏れても月曜の運行が最大7日で拾い、反映が遅れるだけ。2026-12-12 の決定、CHAT-1212-WKP-63）。手動実行は曜日に関係なく再生成する。大会の当日など同じ日に何度も入力するときは、平野さんが GitHub の画面（Actions → 最強戦の再生成 → Run workflow。Use workflow from は cloudflare、「ABEMA ブックの【2】: …」〈入力 abema〉は既定の update、「最強戦のページを再生成する」〈入力 regenerate〉は既定のオン）から自分で起動してよく、その日の最後に確かめの指示を1本だけ出す（できた・消えた・変わったページ、ABEMA のリンク、本番の表示。2026-12-14 の決定、CHAT-1214-SNU-15）
+````
+
+  - 足した節（そのまま引用）:
+
+````markdown
+## 2026-12-14（CHAT-1214-SNU-15）
+
+- 大会の当日に「最強戦」シートを何度も入力する日は、平野さんが GitHub の画面から regenerate-saikyo.yml を起動し、最後に確かめの指示を1本だけ出す形でよい。基本的に発生しない（ファイナルをリアルタイムで視聴していたらやることがある、くらい）。2026-12-12 の決定（CHAT-1212-WKP-63・64）は置き換えず、依頼で Code が手動実行する形に、平野さんが自分で起動する形を足す（docs/notes/github-actions.md「ワークフローを手動実行するとき」の regenerate-saikyo.yml の項）
+- この指示は、変わるのが docs/notes/github-actions.md の最強戦の再生成の項（1〜2行）と決定の記録だけで、テストがすべて通り、ガイド文書のサイズの警告が出なければ、完了報告のうえ cloudflare へマージしてよい
+- 作業中の回答: なし
+````
+
+  - この項を引いているほかの文書（`git grep -n -E '依頼で.{0,30}手動実行|regenerate-saikyo|最強戦の再生成'`。docs/notes・handover.md など）:
+
+| ファイル・行 | 中身 | 扱い |
+|---|---|---|
+| docs/notes/saikyo-page-design.md:19 | 「シートを直した日は依頼で手動実行する。…手順は docs/notes/github-actions.md「ワークフローを手動実行するとき」」 | 食い違わない（手順の参照先が今回の項。足したのは例外なので参照先に書けば足りる）。直さない |
+| docs/notes/abema-book.md:73・75 | 鍵の列を直した後に abema: update・regenerate ありで手動実行する | 食い違わない（誰が起動するかを書いていない）。直さない |
+| docs/notes/chat-routines.md:142 付近「データ更新後の生成」 | 生成物の止まる条件の書き方。「依頼で手動実行する」の記述は無い | 該当なし |
+| docs/handover.md:13・74 | 予約の起動は月曜だけ、契機の参照の行 | 食い違わない。直さない |
+| docs/notes/ask-worker.md:363、docs/notes/pro-pages.md:98、docs/notes/saikyo-page-design.md:295、docs/notes/cloudflare.md:914、docs/notes/scheduler-worker.md:74、docs/notes/github-actions.md:23・50・79・81 ほか | 契機・並びの説明 | 食い違わない。直さない |
+
+  - テスト: `python3 -m unittest discover -s scripts/tests` は 3302 件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は pass 180・fail 0
+  - ガイド文書のサイズ（check-assets.yml の段「ガイド文書のサイズを確認」をそのまま流した）: 警告なし（CLAUDE.md 21803・handover.md 21983・chat-side-operations.md 23458・instruction-template.md 12032・.claude/rules 合計 3409 bytes）
+  - 起動するときの注意についての見立て: 平野さんに「ほかの実行が動いていないこと」を求める必要は薄い。regenerate-saikyo.yml は全体に `concurrency: regenerate-saikyo`（`cancel-in-progress: false`）があり、続けて押しても1本ずつ動く（待ちは1本までで、3本目を押すと待っていた本が取り消されるが、後の本が最新のシートを読むので結果は同じ）。中で呼ぶ regenerate-page の再生成も `regenerate-page-<ref>` の組で1本ずつ。Sheets API の 429 の待ちは仕組みの側にある。ただし毎朝 04:00 JST の運行（run-daily）の最中に押すと、その分だけ終わりが遅くなる
+- マージ: hook の求めで check-assets.yml を work/1214-snu で手動実行（run 49185904822、9e82eef41f、success）。注釈に「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」が1件（今回の変更と関係ない既存のファイル。ジョブは success）。再 fetch して先祖を確かめ、002cc8c052..9e82eef41f で cloudflare へ push した
+
+## 報告
+
+- 状態: 完了（regenerate-saikyo.yml の項に、大会の当日は平野さんが GitHub の画面から起動してよいことを足し、決定を記録した）
+- ブランチ: work/1214-snu
+- ログ: docs/logs/CHAT-1214-SNU-15.md
+- 比較URL: https://github.com/retroeater/mj/compare/002cc8c052...9e82eef41f
+- 確認用URL: なし（docs のみ）
+- マージ: cloudflare 9e82eef41f（「マージ: 承認済み」。条件が通った: 変わったのは docs/notes/github-actions.md の1行・docs/decisions/automation.md の節・ログだけ／テストがすべて通った／ガイド文書のサイズの警告なし。check-assets は run 49185904822 で success）
+- issue: なし
+- 判断が必要なこと:
+  - 画面に出る入力欄（description が欄の名前になる）: Use workflow from（ブランチ。cloudflare を選ぶ）、「ABEMA ブックの【2】: update(書く) / dry_run(書かずに件数だけ) / check(読むだけ・編集者か)」〈入力 abema、選択、既定 update〉、「最強戦のページを再生成する」〈入力 regenerate、チェックボックス、既定オン〉。ワークフローの名前は「最強戦の再生成」。項の文は案の「abema: update・regenerate オン」を、画面に出る名前に直して書いた
+  - 起動するときの注意は足していない。見立て: 続けて押しても concurrency で1本ずつ動き、Sheets API の 429 の待ちは仕組みの側にあるので、「ほかの実行が動いていないこと」を求める必要は薄い（毎朝 04:00 JST の運行の最中だと終わりが遅くなるだけ）
+  - ほかの文書の参照（docs/notes/saikyo-page-design.md:19 の「依頼で手動実行する」など）は食い違わないと判断して直していない（一覧は経過）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 88a90376）: https://github.com/retroeater/mj-logs/tree/main/guide/88a90376
+ガイド文書（この版を写した時点の最新、mj 2ec72fce）: https://github.com/retroeater/mj-logs/tree/main/guide/2ec72fce
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/88a90376/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/88a90376/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/88a90376/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/88a90376/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/88a90376/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/88a90376/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
