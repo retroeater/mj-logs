@@ -76,7 +76,7 @@
 
 ## 報告
 
-- 状態: 判断待ち（カードの説明の直し・決定の記録・マージ・本番の確かめまで済み。似た言い回しの2か所を直すかを平野さんに伺う）
+- 状態: 判断待ち（カードの説明の直し・決定の記録・マージ・本番の確かめまで済み。似た言い回しの2か所を直すかを平野さんに伺う） / 続き: CHAT-1215-FCS-24
 - ブランチ: work/1215-fcs（指示のとおり）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-23.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs
