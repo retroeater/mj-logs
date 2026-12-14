@@ -62,6 +62,112 @@ CHAT-1214-RSC-61（判断待ち）の続き。RSC-61 で止まった2つの差�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。0章ゲートは指示文の最後の行で確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+  - #682 は閉じている。#682 への着手中のコメントは書かなかった。閉じた issue で、結果は新しい issue に書く指示のため。
+  - `search/issues`（文字の点検・is:issue・is:open）に、2回目の文字の点検の issue は無かった。
+  - 戻す3ファイルは origin/cloudflare に無かった（`git ls-tree` の出力が空）。
+- ログを単独でコミットして push した（07a2e01103）。
+- RSC-61 のログの `## 報告` の状態に「/ 続き: CHAT-1214-RSC-62」を足した（f2a360b39c）。
+- 戻して直した（479585900d）。1a157a3 の版との差分（`git diff 1a157a3 -- <3ファイル>`）の変わった行を下に引用する。「前提」の項目だけだった:
+
+  ```
+  .github/workflows/oneoff-text-audit.yml
+  -# 公開ページの誤字・表記ゆれ・食い違いを Claude の Batch API で1回だけ点検する(CHAT-1113-TYP-01、scripts/oneoff_text_audit.py)。
+  +# 公開ページの誤字・表記ゆれ・食い違いを Claude の Batch API で1回だけ点検する(CHAT-1113-TYP-01、CHAT-1214-RSC-62、scripts/oneoff_text_audit.py)。
+  -          packages: anthropic==1.7.0 google-auth requests
+  +          packages: -r scripts/requirements-anthropic.txt
+  -          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  +          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_ONEOFF }}
+  scripts/oneoff_text_audit.py
+  -"""公開ページの文字の点検を Claude の Batch API で1回だけ行う、一度きりのスクリプト(CHAT-1113-TYP-01)。
+  +"""公開ページの文字の点検を Claude の Batch API で1回だけ行う、一度きりのスクリプト(CHAT-1113-TYP-01、CHAT-1214-RSC-62)。
+  -# USD / 100万トークン(入力, 出力)。Batch の料金(標準の半額)。pricing のページで 2026-11-13 に確認
+  +# USD / 100万トークン(入力, 出力)。Batch の料金(標準の半額)。https://platform.claude.com/docs/en/about-claude/pricing で 2026-12-14 に確認
+  -RUN_SINCE = "2026-11-13T00:00:00Z"  # この時刻以降に作った Batch があれば submit を止める(二重に送らない)
+  +RUN_SINCE = "2026-12-14T00:00:00Z"  # この時刻以降に作った Batch があれば submit を止める(二重に送らない)
+  scripts/tests/test_oneoff_text_audit.py
+  -"""oneoff_text_audit.py(CHAT-1113-TYP-01、一度きり)のテスト。Claude API・シートは呼ばない。
+  +"""oneoff_text_audit.py(CHAT-1113-TYP-01、CHAT-1214-RSC-62、一度きり)のテスト。Claude API・シートは呼ばない。
+  -        self.assertEqual(a.generator_for("https://ryoei.pro/jpml_pros.html"), "scripts/generate_jpml_pros.py")
+  +        self.assertEqual(a.generator_for("https://ryoei.pro/resource_dictionary.html"), "scripts/generate_resource_dictionary.py")
+  ```
+
+  - `test_generator_for` の新しい期待値には `resource_dictionary.html` を選んだ。理由: 消えた `jpml_pros.html` と同じく直下の `.html` のページで、`OUTPUT_OVERRIDES` の `resource_dictionary`（`resource_dictionary.html dic/`）から引ける。生成スクリプト `scripts/generate_resource_dictionary.py` も実在する。
+  - pip: `scripts/requirements-anthropic.txt` に anthropic==1.7.0・google-auth==2.63.3・requests==2.34.2 がハッシュ付きで入っていた。research-candidates.yml と同じ1行で足り、新しい要件のファイルは作っていない。
+  - 料金表: https://platform.claude.com/docs/en/about-claude/pricing の「Batch processing」の表を 2026-12-14 に読んだ。値は Opus 5.5 が入力 $2・出力 $10、Sonnet 5.5 が $1・$5 で、`BATCH_PRICES` と同じだった。値は直さず、コメントの確認日と URL だけを替えた。
+  - 1回目の Chat-Ref を書いたのは3か所（docstring 2・ワークフローのコメント 1）で、それぞれに CHAT-1214-RSC-62 を足した。`MAX_COST_LIMIT = 100.0  # 指示の上限(CHAT-1113-TYP-01)` には足していない。$100 は1回目の指示の上限で、この指示の値ではないため。
+  - RSC-61 で戻しただけの版はマージしていないので、ここには RSC-61 の Chat-Ref は入れていない。
+- docs/notes/github-actions.md「ワークフローの一覧」の `oneoff-text-audit.yml` の行を 1a157a3 から戻した。`research-candidates.yml` の行の後に入れた。行の中の2か所をワークフローに合わせて直した: Secret の名前を `ANTHROPIC_API_KEY_ONEOFF` に、Chat-Ref に CHAT-1214-RSC-62 を足した。
+- テスト: `python3 -m unittest discover -s scripts/tests` は OK（skipped=1）。`node --test scripts/tests/js/*.test.js` は pass 180・fail 0。
+- マージ前の確認（`git branch -r --no-merged origin/cloudflare`）: docs/notes/github-actions.md を変えるのは origin/work/1103-ryo5 だけだった。変える行は `fetch-x-posts.yml` の行だけで、`oneoff-text-audit.yml` の行とその前後の行とは重ならない。
+- 新しい文脈のサブエージェントのレビュー（1回目）:
+  - 差分は「前提」の項目だけだった。
+  - 今のリポジトリとは食い違わない: setup-python・checkout・permissions・concurrency・Secret の渡し方・import（`regenerate`・`check_asset_limits`・`lib.names`・`lib.houou_race`）を確かめた。
+  - 要修正が1件あった: **pro/ が `GROUP_DEPTH` に無いため、1ページ1要求になる**。
+    - 11/13 の時点で pro/ は noindex で対象外だった。今は公開（#641）されていて 1,099ページある。
+    - `group_of()` は `GROUP_DEPTH` に無いディレクトリを1ページ1組にする。pro/ だけで 1,099要求になる。
+- 手元で鍵なしの plan を回した（`env -u ANTHROPIC_API_KEY -u SHEETS_READER_SA_KEY python3 scripts/oneoff_text_audit.py --mode plan`）。トークン数は文字数から見積もった値で、正は鍵のある plan の count_tokens。表を写す:
+
+  | 種類 | ページ数 | 取り出した文字数 | 要求の数 | 送る文字数 | 入力トークン | 見込み(出力 4,000/要求) | 最大(出力 24,000/要求) |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | calendar | 1 | 560 | 1 | 483 | 2,243 | $0.04 | $0.24 |
+  | exam | 14 | 6,602 | 1 | 7,401 | 9,161 | $0.06 | $0.26 |
+  | houou | 12 | 17,119 | 1 | 18,707 | 20,467 | $0.08 | $0.28 |
+  | (直下) | 5 | 48,748 | 5 | 49,802 | 58,602 | $0.32 | $1.32 |
+  | jwrc | 12 | 9,815 | 1 | 10,932 | 12,692 | $0.07 | $0.27 |
+  | live | 1,171 | 1,343,959 | 200 | 1,454,076 | 1,806,076 | $11.61 | $51.61 |
+  | log | 1 | 1,018 | 1 | 1,091 | 2,851 | $0.05 | $0.25 |
+  | mtsuku | 62 | 27,288 | 1 | 30,485 | 32,245 | $0.10 | $0.30 |
+  | ouka | 11 | 8,913 | 1 | 9,930 | 11,690 | $0.06 | $0.26 |
+  | pro | 1,099 | 409,787 | 1,099 | 439,246 | 2,373,486 | $48.71 | $268.51 |
+  | saikyo | 917 | 840,598 | 31 | 934,296 | 988,856 | $3.22 | $9.42 |
+  | title | 388 | 96,036 | 22 | 118,620 | 157,340 | $1.19 | $5.59 |
+  | wayhome | 47 | 21,211 | 1 | 23,484 | 25,244 | $0.09 | $0.29 |
+  | wrcr | 12 | 9,440 | 1 | 10,536 | 12,296 | $0.06 | $0.26 |
+  | (テンプレート) | 0 | 0 | 1 | 403 | 2,112 | $0.04 | $0.24 |
+  | (表記ゆれ) | 0 | 0 | 1 | 13,526 | 15,447 | $0.07 | $0.27 |
+  | 計 | 3,752 | 2,841,094 | 1,368 | | 5,530,808 | $65.78 | $339.38 |
+
+  - 参考（コミットしていない）: 手元で `GROUP_DEPTH["pro"] = 1` にして同じく回すと、pro は 8要求（見込み $1.23・最大 $2.83）になり、計は 277要求・見込み $18.31・最大 $73.71 だった。
+- 判断:
+  - 最大額は、入力の見積もりに関係なく「要求の数 × 出力 24,000（`MAX_TOKENS`）× $10/100万」を含む。今の版では出力の分だけで約 $328 になる。
+  - このため、鍵のある plan（count_tokens）で入力の値が変わっても、最大 $28 以下にも見込み $15 以下にもならない。
+  - pro/ を1組にまとめても（組の段数の変更は、指示では変えずに報告する扱い）見込み約 $18・最大約 $74 で、条件を満たさない。
+  - 1回目（11/13）も見込み $15.20・最大 $64.20 で、実額は $8.13 だった（CHAT-1113-TYP-02 のログ）。
+  - 止まる条件「plan の見込みが $15 を超える、または最大が $28 を超える（submit しない）」に当たることが、cloudflare で plan を回す前に決まった。
+- このため、cloudflare へのマージと plan の実行はしていない。理由:
+  - 結果が変わらない plan のために、使えないワークフローを本番の統合ブランチに入れない。
+  - count_tokens を約1,368回呼ぶと、429 が5回続いたときに止まる。
+- 戻したコード（479585900d）は作業ブランチ work/1214-rsc-typb に残してある。続きの指示で使える。
+- docs/notes/branch-operations.md「マージしない指示のログ」の「未マージのコードを残したまま判断待ちで終わる指示は入れない」に従い、ログと決定も cloudflare へは入れていない（作業ブランチにだけ push した）。
+- レビューの提案（直していない。許された変更の外。続きで直すかは判断）:
+  - `oneoff_text_audit.py` の「1ページだけで上限を超えるページ(jpml_pros.html など)」と、プロンプトの「当時:」の併記の説明は古い。併記は 2026-11-20 の決定でやめた。
+  - ワークフローのコメント「anthropic は research-candidates.yml と同じ版に固定する」は、今は要件のファイルを共有しているので文意が古い。
+  - docs/notes/security.md の (i)「外部の文章を Claude API に渡す経路」に、このワークフローは載っていない（一度きりのため）。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1214-rsc-typb
+- ログ: https://github.com/retroeater/mj/blob/work/1214-rsc-typb/docs/logs/CHAT-1214-RSC-62.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-rsc-typb
+- 確認用URL: なし（マージしていないため、プレビューで確かめるページは無い）
+- マージ: 未（plan の費用の条件を満たさないことが手元の見積もりで決まり、戻すマージをしなかった）
+- issue: #682（閉じたまま。コメントなし）。新しい issue は起票していない
+- 判断が必要なこと:
+  - 手元の見積もりでは、要求 1,368・見込み $65.78・最大 $339.38 だった。条件の見込み $15・最大 $28 を大きく超える。主な原因は、11/13 の後に公開された pro/（1,099ページ）が1ページ1要求になること。どう進めるか:
+    1. `GROUP_DEPTH` に `"pro": 1` を足す（要求 277・見込み約 $18・最大約 $74）。あわせて費用の条件を、1回目と同じ形（最大がスクリプトの上限 $100 以内）に替える。
+    2. 1の上で、モデルを Sonnet 5.5 にする（単価が半分。見込み約 $9・最大約 $37）。
+    3. 対象を絞る（例: pro/ と、11/13 の後に変わったページだけ）。スクリプトの対象の選び方を変える差分が要る。
+  - 最大の条件 $28 は、出力の上限（1要求 24,000）から決まる値で、どの案でも超える。実額は1回目で見込みの約半分だった。最大の条件を残すかどうか。
+- 未確認の項目:
+  - 鍵のある plan（count_tokens）の値。cloudflare で回していない。手元の値は1文字1トークンでの見積もり。
+  - ワークスペース ryoei-pro-oneoff の今月の使用額は確かめていない（Console は見られない）。
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

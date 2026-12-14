@@ -183,6 +183,28 @@
 - 取り込みの後のテスト: unittest OK (skipped=1)、node --test fail 0
 - cloudflare への push は mj-git-guard が止めた（取り込みのコミットに check-assets の success が無い）。check-assets を取り込みの後の先頭でもう1回手動実行した
 
+### マージと本番の確かめ
+
+- cloudflare が docs だけで2コミット進んでいた（86b760ce7f、CHAT-1214-AIC-128 のログ・決定）ので取り込み（衝突なし）、`git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめて push: `86b760ce7f..eee45ef0fd  work/1214-itj -> cloudflare`
+- check-runs（eee45ef0fd）: Workers Builds: mj success・Workers Builds: mj-ask success
+- push 検知の再生成: regenerate-page.yml run 49199079314 success（02:36 UTC。生成物の差は無く、コミットなし）
+- 本番（UA に mj-internal）: `/assets/search_match.js` に表と `fold`、`/assets/title.js` に `searchKey`、`/assets/saikyo.js` に `mjSearch.normalize`、`/saikyo/players/` は search_match.js → suggest.js → saikyo.js の順に読む
+- 本番の pro/（Playwright）: `mjSearch.VARIANTS` は33行、`normalize('中岛 髙橋')` は `中島高橋`。検索欄に「髙橋」→ 高橋慧・髙橋聡志・髙橋悟志・高橋大輔…、「岛」→ 島口椋多・島崎涼・嶋田卓也・嶋津雄介…が候補に出た
+- 平野さんの iPhone の確かめ用の語（今の索引で当たることを node で確かめた）: pro/ で「高橋」（髙橋聡志・髙橋悟志も出る）・「髙橋」（高橋慧なども出る）・「中嶋」（中島寿太郎なども出る）・「岛」（島・嶋の24人）。houou/players/ で「渡辺」（渡邉準也・渡邊悠も出る）。title/ で「嶋」（松島桃花・中島寿太郎なども出る）。saikyo/players/ で「岛」（飯嶋ひとみ・高島芽衣など）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-itj
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ITJ-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-itj
+- 確認用URL: プレビューは見ていない（マージの後に本番で確かめた。`## 経過`「マージと本番の確かめ」）。見た目は変えていない
+- マージ: 済（eee45ef0fd）
+- issue: #415（着手のコメントと、残りの論点〈saikyo/vs/ の続き・表に入れなかった字・出所をまたぐ1組・レビューの提案〉のコメント。閉じていない）
+- 判断が必要なこと: なし（#415 に移した）
+- 未確認の項目: 平野さんの iPhone での確かめ。ページと打つ語: https://ryoei.pro/pro/ で「高橋」「髙橋」「中嶋」「岛」、 https://ryoei.pro/houou/players/ で「渡辺」、 https://ryoei.pro/title/ で「嶋」、 https://ryoei.pro/saikyo/players/ で「岛」（字体の違う選手も候補・結果に出る。詳しくは `## 経過`）。saikyo/vs/ はまだそろわない（#415）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
