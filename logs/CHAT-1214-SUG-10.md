@@ -167,15 +167,36 @@ X の `_80x80` の写真に「`_80x80` 1x, `_200x200` 2x」の srcset を付け�
 - docs/decisions/site-review.md に SUG-10 の節を足した
 - 差分の外で見つけたもの（直していない。変える範囲の外）: scripts/lib/x_images.py の `srcset_2x()` の注釈「読めないときに srcset を外すのは assets/league.js(サイトのトップは assets/top.js の写し)」は今は assets/photo.js
 
+### 6. マージと本番の確かめ
+
+- check-assets.yml を work/1214-sug で手動実行（run 49279454378、head a8088e6415）: success
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。`git push origin work/1214-sug:cloudflare` の出力: `6d5a2878d7..a8088e6415  work/1214-sug -> cloudflare`
+- a8088e6415 の check-runs: Workers Builds: mj は success。push で起きた regenerate-page.yml（run 49279749136）は success で、新しいコミットは無かった（11:54:10Z）
+- 本番（UA に mj-internal）: https://ryoei.pro/assets/photo.js は 200、https://ryoei.pro/pro/ に photo.js の行が出た（11:52:17Z）。ヘッドレス Chromium（390×844・deviceScaleFactor 2）で、pro/ の表の写真は画面内 12件すべて srcset あり・読めた・200x200、トップの焼き込みの写真は2件すべて srcset あり・読めた・200x200。`window.mjPhoto` は object。JS のエラーなし
+- 手元のサーバ（8801・8804）と worktree wt_cf10 は片付けた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-sug
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-SUG-10.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-sug
+- 確認用URL: なし（マージ済みのため本番で確かめた。pro/ とトップの写真が 2x で出ている）
+- マージ: 済（a8088e6415。6d5a2878d7..a8088e6415）
+- issue: なし（指示文に指定なし。#752 の段4の「残したもの」で、#752 は閉じてある）
+- 判断が必要なこと: なし
+- 未確認の項目: なし（自己レビューの提案2件〈pro.js の焼き込んだ写真の読み直しの分岐の検査、生成の head() が photo.js を出すことの検査〉と、scripts/lib/x_images.py の古い注釈は直していない。`## 経過` の 4・5）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6d5a2878）: https://github.com/retroeater/mj-logs/tree/main/guide/6d5a2878
+ガイド文書（この版を写した時点の最新、mj a8088e64）: https://github.com/retroeater/mj-logs/tree/main/guide/a8088e64
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
