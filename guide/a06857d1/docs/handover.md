@@ -209,6 +209,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/pros-redirect-worker.md` | 旧 `jpml_pros.html` を pro/ へ 301 する Worker `mj-pros-redirect`（ルートだけで動く、#641） |
 | `docs/notes/ryoei-world.md` | 「良栄」のトップ `r/` の一覧と「記憶の中を歩く空間」（Three.js・音・場面の足し方、#657。公開は #656） |
 | `docs/notes/top-page.md` | サイトのトップ `index.html`（#101。2026-12-09 に `top/` から切り替え） |
+| `docs/notes/updates-feed.md` | 更新情報（「R_更新情報」への書き足し・手で書く行・`top/updates.json`、#748） |
 | `docs/notes/jwrc-top.md` | WRC リーグの新ページ `jwrc/` の houou/・ouka/ との違い（#594・#599） |
 | `docs/notes/wrcr-top.md` | WRC-R リーグの新ページ `wrcr/` の jwrc/ との違い（#366・#611） |
 | `docs/notes/league-pages-compare.md` | houou/・ouka/・jwrc/・wrcr/ の大会の差（意図した差と、公開でそろえる差）。大会の設定や共通の部品を変える前 |
