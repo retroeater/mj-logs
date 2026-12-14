@@ -149,6 +149,24 @@ X の `_80x80` の写真に「`_80x80` 1x, `_200x200` 2x」の srcset を付け�
 
 「前と後が同じ」は、各写真の srcset・src・currentSrc・naturalWidth の並びがすべて一致したもの。calendar/ の頭の1字の丸3件は写真の無い候補（前後とも同じ）。トップのお気に入りの予定は、pro/plans.json に予定があり誕生日の JSON に `_80x80` の写真のある在籍者を6人まで localStorage の mj:favorites に入れて出した。
 
+### 4. 自己レビュー（新しい文脈のサブエージェント、1回目。対象は 263045a2a1..8ba6c85e51 のコード・検査と ..0d39905620 のページ）
+
+要修正0件・提案3件。レビューは、4つの写しと photo.js の字の一致、TDZ（宣言より前に走るコードが無いこと）、名前の衝突、古い HTML、ページ 1158 件の行の並びと相対パス（使う側を読むのに photo.js が無いページ 0件）、検査を崩して落ちることを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: pro.js の焼き込んだ写真の forEach の読み直しの分岐を見る検査が無い（前から無い。今回その行を書き換えた） | 見送り（指摘の行は photo.js を呼ぶだけになり、photo.js の判定は検査がある。self-review.md「収束」のとおり書き方の提案は直さない。issue が無いのでここと報告に残す） |
+| 提案: 読む順の検査はコミットした HTML だけを見るので、生成スクリプトから photo.js の行を消しても再生成までは落ちない | 見送り（再生成した HTML で落ちる。同上） |
+| 提案: docs/notes の2ファイルが未コミット | 意図どおり（レビューの間に書いていたもの。cd9374dfaa で成果物と別にコミットした） |
+
+### 5. 全ページの再生成・docs
+
+- regenerate-page.yml を work/1214-sug で all・dry_run なしで手動実行（run 49277878676、2026-12-14T11:40:28Z に起動、11:48 ごろ success）。コミット e0a02a7da8 の差は sitemap-pages.xml・sitemap-pro.xml・sitemap-saikyo.xml の lastmod 1108 行だけ（すべて 2026-12-14 へ。`<script>` の行を足したページの lastmod を git から導いたもの）。HTML の差は0件（手で入れた photo.js の行と生成が一致）。シートの変更による差も無い。見込みの内
+- 再生成のコミットを取り込んだ後のテスト: node は pass 194・fail 0、python は OK（skipped=1）
+- docs/notes: static-generation.md に「写真の 2x(assets/photo.js)」の項を足し、top-page.md の JS の行に photo.js を足した（cd9374dfaa）
+- docs/decisions/site-review.md に SUG-10 の節を足した
+- 差分の外で見つけたもの（直していない。変える範囲の外）: scripts/lib/x_images.py の `srcset_2x()` の注釈「読めないときに srcset を外すのは assets/league.js(サイトのトップは assets/top.js の写し)」は今は assets/photo.js
+
 <!-- guide-links -->
 ---
 
