@@ -174,15 +174,54 @@ Chat-Ref: CHAT-1215-RSC-69
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。0章ゲートは指示文の最後の行で確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+  - #388 は open。他のセッションの着手中のコメントは無かった。着手中のコメントを書いた（issuecomment-7716780516）。
+  - work/1214-rsc-prof はリモートの 7fc890540f にあった（削除されていなかった）。work/1215-rsc はマージ済みだったので origin/cloudflare（91e0af19b0）まで fast-forward した。
+  - 未マージの work/ で `scripts/research_candidates.py` を変えているのは、origin/work/1115-rsc-autowrite（マージしないと決まっている。docs/decisions/automation.md）だけだった（work/1214-rsc-prof を除く）。
+  - 「対象の113行」の表は、RSC-68 の表（N を除く）から局・配信を RSC-68 の入力の表の値に戻して作り、貼られた表と突き合わせて入れた（#1・#6・#23・#31・#59・#116・#119 を目で比べた）。
+- 種別 T を work/1214-rsc-prof に足した（b304639d9b、直し ff8517cee4）。Wikidata の引き方は種別 J（9e15d5393f）の `wd_request`・`wd_search`・`wd_sparql` にならった（同じ UA `mj-internal research-candidates (https://github.com/retroeater/mj)`・要求の間 2秒・429 と 503 は Retry-After を待って3回まで引き直し、尽きたら止める）。
+  - 入力: このログの「## 対象の113行」の表（写しを work/1214-rsc-prof に置いた）。Claude API・TMDb の API・シートは使わない（テストで `claude_create`・`fetch_table` を呼ぶと落ちるようにした）。
+  - 同じ番組名（NFKC・空白を除いた形）の行は1回にまとめて引く。
+  - 引く名前は、次の順に引き、ラベルか別名がちょうど合う項目が出たところで止める。
+    1. 番組名。
+    2. 「」『』の中身。
+    3. 括弧書きと末尾の回の番号（「第3話」「#78」）を外した名前。外した残りが「ドラマ」「ABEMA」なら引かない。
+  - 検索は `wbsearchentities`（language=ja、20件）。当たった項目は SPARQL（50項目ずつ）で、種類・P4983（TMDb TV）・P4947（TMDb movie）・出演者（P161）とプレゼンター（P371）の日本語と mul の名前を読む。
+  - 確からしさは、指示の案のとおり。
+    - 出演者一致: 当たった項目の出演者かプレゼンターに本人がいる。先に見る。
+    - 題名一致: 当たった項目が1つ。
+    - 候補が複数: 当たった項目が2つ以上。
+    - 無し。
+    - 止めて引いていない行は「未調査」にする。
+  - 表の TMDb は「TV <ID>」「movie <ID>」（TV を先に見る）。候補が複数なら「QID: 値」を並べる。QID には種類（P31 の日本語）を添える。
+  - ワークフロー（作業ブランチだけ）: `kind` の選択肢に T を足した。T も timeout を60分にした。
+  - テスト: ShowTmdbTest を12本足した。`python3 -m unittest discover -s scripts/tests` は OK（skipped=1）。直しの検査4本は、直す前のコード（b304639d9b）では落ちることを確かめた。
+  - レビュー（新しい文脈のサブエージェント、2往復）:
+    - 1回目は要修正1件: 「TMDb の ID があった行」が、候補が複数で ID の無い行（「Q2: なし; Q3: なし」）も数えていた。facts で数えるように直した。
+    - 1回目の低の指摘から直したもの: 止めた後の行を「未調査」にする・接続エラーの理由を残す・出演者の名前を mul のラベルでも照らす・T の時間の上限を60分にする。
+    - 直していない低の指摘: 括弧の中身（回の題・コーナー名）が別の項目に当たると「題名一致」になる（表の「引いた名前」で見分ける）／「編」「第31回」など外しきれない題名／SPARQL の途中で止めたときに出演者一致が題名一致に落ちる／エラーの理由の改行。
+    - 2回目は要修正なし。
+- 3行の試し（run 49416001890、#5・#6・#114。23:07:21〜23:07:56 UTC、約35秒）:
+  - Actions から Wikidata に届いた。引いた回数は6（検索5・SPARQL 1）、エラー 0。
+  - 確からしさ: 題名一致 3。TMDb の ID は2行にあった。
+  - #5 不機嫌なジーン 第3話: 括弧なしの「不機嫌なジーン」で当たり、TV 54438・Q10868872（テレビ番組シリーズ）。
+  - #6 あいのり: TV 232498・Q987864（テレビ番組シリーズ）。
+  - #114: 「パチスロ常勝理論！」で当たり、Q11328940（テレビ番組）。TMDb の ID は無かった。
+  - 3行とも出演者は一致しなかった（Wikidata の項目に、本人が出演者として入っていない）。答えの形はこのままでよい。
+- 全行: `targets` 1-119（113行）を1回で回す。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 91e0af19）: https://github.com/retroeater/mj-logs/tree/main/guide/91e0af19
+ガイド文書（この版を写した時点の最新、mj 0f66ea64）: https://github.com/retroeater/mj-logs/tree/main/guide/0f66ea64
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
