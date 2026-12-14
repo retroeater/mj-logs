@@ -151,6 +151,31 @@
 - title/ のページは変わらない（入口は前から search_match.js を読む）。JS の版の印はページに無い（search_match.js の Cache-Control は `public, max-age=0, must-revalidate`、perf-baseline.md）
 - 見込みの外の行: なし
 
+### 自己レビュー（サブエージェント、2回）
+
+1回目（ff278ec1b5〜1d1acbb0e8 の差分。テスト 3309 OK・JS 180 pass を再現）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: test_saikyo_vs の `run_js` が常に mjSearch を置き、本番の saikyo/vs/ が通る写しの分岐を検査しなくなった | 直した（f656188955。`run_js(search=False)` と `test_player_key_without_search_match`） |
+| 要修正: title.js の入口の `normalize()` に足した fold をどのテストも見ていない（戻しても42件が通った） | 直した（f656188955。最上位の `searchKey()` に出して export、`test_variant_inside_name`。fold を外すとこの検査が落ちることを確かめた） |
+| 提案: title.js で search_match.js が無いと `searchRules().fold` が例外 | 直した（f656188955。無ければそろえない） |
+| 提案: saikyo/players の読み込みの順の検査が無い | 直した（f656188955。`test_search_variants.LoadOrderTest`） |
+| 提案: saikyo/vs/ はそろえないまま残る | 意図どおり（#277 の重なり）。続きの作業として #415 に移した |
+| 提案: 冨→富・凜→凛 は「狭い」の候補 | 範囲は平野さんの判断。#415 に移した |
+| 提案: results.py が assets/search_match.js に依存することをコメントに | 直した（f656188955） |
+| 軽微: saikyo.js の `簡略化:` が2行 | 直した（f656188955） |
+| 軽微: test_search_match.py の docstring | 直した（f656188955） |
+
+2回目（f656188955 の差分だけ。3312 OK・180 pass。戻すと足した検査が落ちることを写しで確かめた）: 要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 新しい `LoadOrderTest` は test_search_match.py の既存の `LoadOrderTest` に寄せられる | 見送り（書き方の提案。#415 に移した https://github.com/retroeater/mj/issues/415#issuecomment-7685541321 ） |
+| 軽微: test_search_match.py の docstring の1文の食い違い | 見送り（同上） |
+
+残りの論点（saikyo/vs/、表に入れなかった字、出所をまたぐ1組、レビューの提案）は #415 のコメントに移した。
+
 <!-- guide-links -->
 ---
 
