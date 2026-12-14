@@ -71,15 +71,41 @@ CHAT-1215-FCS-25 の判断待ちへの答え。結果の文書を docs/handover.
 - 文書の「問い2」の箇条の「データからは理由は分からない」などを、平野さんの説明（欠場）に置き換えた
 - 自己レビュー: マージする差は docs だけなので docs/notes/self-review.md の対象外。サブエージェントのレビューは行わず、自分で確かめた: σ の値を、スクリプトとは別の数え方（race の JSON から直接）でも 39.4960・欠場の件数 729（半期の0.0）・46（−150.0）と一致させた。Q2X の件数は FCS-25 と同じ（108,381）。文書の数（832件・60 → 57件・0.31 ポイント・714 = 526 + 187 + 1）は出力の表から足し合わせて確かめた
 
+### 2. マージ
+
+- スクリプト2本を消した後、`python3 -m unittest discover -s scripts/tests` は 3339 件 OK（skip 1）、`node --test scripts/tests/js/*.test.js` は pass 195・fail 0
+- 作業中に cloudflare が進んだので `git merge --no-edit origin/cloudflare` を2回行った（どちらも他の指示のログだけ。衝突なし）
+- check-assets を 7f30a057da で手動実行: run 49410344076 success（テスト・公開対象の検査とも）
+- push の直前に再 fetch し、cloudflare が docs/logs/CHAT-1215-RSC-68.md の1コミット進んでいたので取り込み、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、cloudflare との差が docs/decisions/houou.md・docs/handover.md（表の1行）・docs/logs/CHAT-1215-FCS-25.md・docs/logs/CHAT-1215-FCS-26.md・docs/notes/houou-forecast-eval.md だけであることを確かめて `git push origin work/1215-fcs-eval:cloudflare`（`fafe32dbee..1efdf5dd46`）。GitHub の cloudflare に文書があり、スクリプト2本が無いことを確かめた
+- #376 に結果のコメントを書いた（id 7716247004。本文・状態・ラベルは変えていない。#376 は閉じない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1215-fcs-eval（指示のとおり、FCS-25 から続けて使った）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-26.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs-eval
+- 確認用URL: なし（ページ・生成物は変えていない）
+- マージ: 済（`fafe32dbee..1efdf5dd46`）。マージ前: テスト OK（Python 3339・JS 195）、check-assets run 49410344076 success（テスト・公開対象の検査とも）。差は docs だけ（docs/decisions/houou.md・docs/handover.md の表の1行・FCS-25 と FCS-26 のログ・docs/notes/houou-forecast-eval.md）。分析のスクリプトは 4845de82a5 にあり、マージ前に消した
+- 欠場を除く前と後の σ: 公開の σ の母集団（半期）で 39.4960 → 39.5319（0.0 だけ除くと 39.7175、−150.0 だけ除くと 39.3113）。小数1桁に丸めると公開と同じ 39.5 なので、今の計算のままなら確率は変わらない。尖度は 0.486 → 0.371（最後の節まで打った選手では 0.110 → −0.008）
+- 当たり具合の差: 除いた σ を丸めずに 1,000,000回で計算し直すと、公開の確率との差は最大 0.06 ポイント。Brier スコアの差は 0.00001 以下、AUC は 0.0001 以下。ページの表示（整数の %）が変わるのは 832件（全 108,381件の 0.8%）。「<1%」で起きたのは 60 → 57件、「>99%」で起きなかったのは 2 → 2件
+- 0.0 の混ざり: 733件のうち約75件は、実際に打って 0.0 になった節と見込まれる（近くの値の件数からの見積もり。どれかは見分けられない）
+- issue: #376（open。コメント 7715749207〈着手中〉・7716247004〈結果〉）
+- 判断が必要なこと:
+  - σ の母集団から欠場を除くか（指示文の決定のとおり平野さんが決める。今の丸め〈小数1桁〉のままなら、除いても σ は 39.5 で確率は変わらない）
+  - どの数を外に出すか（CHAT-1215-FCS-25 からの持ち越し。推奨はチャット側）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2f8e1c5e）: https://github.com/retroeater/mj-logs/tree/main/guide/2f8e1c5e
+ガイド文書（この版を写した時点の最新、mj 91e0af19）: https://github.com/retroeater/mj-logs/tree/main/guide/91e0af19
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md

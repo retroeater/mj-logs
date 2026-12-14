@@ -203,6 +203,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/title-pages.md` | タイトル戦の新構成（`title/`、#222） |
 | `docs/notes/houou-race.md` | 順位変動（`houou/race/`・`ouka/race/`・`jwrc/race/` の土台、#507） |
 | `docs/notes/houou-top.md` | 鳳凰戦の新ページ `houou/` の仕様（トップ＋検索・ランキング・リーグ推移・順位変動、#518） |
+| `docs/notes/houou-forecast-eval.md` | 鳳凰戦の昇降級予測（Q2）の当たり具合と限界（Brier・較正・時点・層、1節の点の分布）。予測の精度を聞かれたとき・モデルを変える前 |
 | `docs/notes/log-page.md` | 「ログ」のページ `log/` の仕様（検索の候補とタグ・現在地から探す〈駅の点で〉・カテゴリの行・過去メシの外し方・帰属の表記、#639・#640。旧 `resource_logs.html` は 301） |
 | `docs/notes/ouka-top.md` | 女流桜花の新ページ `ouka/` の houou/ との違い（#519・#591） |
 | `docs/notes/pro-pages.md` | 連盟プロの新ページ `pro/`（トップ・選手の個別ページ、#219・#641） |
