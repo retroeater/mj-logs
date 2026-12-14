@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 19:34 JST
+- 書き出した時刻: 2026-12-14 19:37 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 19:36 | check_run | cloudflare | skipped | #3787（49266632532） | 0分01秒 |
+| 2026-12-14 19:33 | check_run | cloudflare | skipped | #3786（49266249123） | 0分00秒 |
+| 2026-12-14 19:33 | check_run | cloudflare | skipped | #3785（49266236031） | 0分01秒 |
 | 2026-12-14 19:20 | check_run | cloudflare | skipped | #3784（49263862971） | 0分01秒 |
 | 2026-12-14 19:14 | check_run | cloudflare | skipped | #3783（49262727438） | 0分10秒 |
-| 2026-12-14 19:03 | check_run | cloudflare | skipped | #3782（49260761675） | 0分10秒 |
-| 2026-12-14 18:58 | check_run | cloudflare | skipped | #3781（49259875547） | 0分00秒 |
-| 2026-12-14 18:53 | check_run | cloudflare | skipped | #3780（49259003323） | 0分02秒 |
 
 ## check-image-links.yml
 
@@ -267,11 +267,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 19:36 | issues | cloudflare | in_progress | #13（49266715378） |  |
 | 2026-12-14 08:34 | issues | cloudflare | success | #12（49179536139） | 0分29秒 |
 | 2026-12-14 08:19 | issues | cloudflare | success | #11（49178038361） | 0分25秒 |
 | 2026-12-13 20:27 | issues | cloudflare | success | #10（49103854384） | 0分24秒 |
 | 2026-12-13 16:53 | issues | cloudflare | success | #9（49084122121） | 0分17秒 |
-| 2026-12-13 16:53 | issues | cloudflare | success | #8（49084120903） | 0分21秒 |
 
 ## regenerate-page.yml
 
@@ -280,7 +280,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 19:32 | push | cloudflare | in_progress | #1434（49266033357） |  |
+| 2026-12-14 19:32 | push | cloudflare | success | #1434（49266033357） | 2分18秒 |
 | 2026-12-14 19:19 | workflow_dispatch | work/1214-sug | success | #1433（49263713025） | 7分36秒 |
 | 2026-12-14 14:31 | push | cloudflare | success | #1432（49220040508） | 1分07秒 |
 | 2026-12-14 11:32 | push | cloudflare | success | #1431（49199079314） | 4分18秒 |
@@ -319,11 +319,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 19:35 | workflow_dispatch | work/1214-rsc-prof | success | #192（49266461586） | 0分39秒 |
 | 2026-12-14 19:02 | workflow_dispatch | work/1214-rsc-prof | success | #191（49260659042） | 1分56秒 |
 | 2026-12-14 18:51 | workflow_dispatch | work/1214-rsc-prof | success | #190（49258669632） | 0分32秒 |
 | 2026-12-14 09:24 | workflow_dispatch | work/1214-rsc-o | success | #189（49184748546） | 0分54秒 |
 | 2026-12-14 09:19 | workflow_dispatch | work/1214-rsc-o | success | #188（49184191027） | 4分39秒 |
-| 2026-12-14 09:15 | workflow_dispatch | work/1214-rsc-o | success | #187（49183835889） | 3分01秒 |
 
 ## run-daily.yml
 
