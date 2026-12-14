@@ -59,15 +59,27 @@ CHAT-1215-FCS-25 の判断待ちへの答え。結果の文書を docs/handover.
 - CHAT-1215-FCS-25 のログの状態を「判断待ち / 続き: CHAT-1215-FCS-26」にした
 - docs/handover.md 6章の表の `houou-top.md` の行の後に、FCS-25 の案の行を足した。「最終更新」の行は変えていない（前例の 777a2107fa〈updates-feed.md の行を足した〉も表の1行だけ。指示文の止まる条件も「表の1行」）。`python3 -m unittest scripts.tests.test_handover_notes_table` は OK
 
+### 1. 欠場を除いた場合の計算
+
+- スクリプト: FCS-25 の `scripts/houou_forecast_eval.py` を c04e5f8443 から戻し、その関数を使う `scripts/houou_forecast_absent.py` を足した（4845de82a5。どちらもマージの前に消す）
+- 欠場の見分け: 増分を小数1桁に丸めて 0.0・−150.0 のもの。母集団は2つ: 公開の σ（`forecast_sigma` と同じ、打った最後の節までの全選手。半期 65,498件）と FCS-25 の問い2（最後の節まで打った選手だけ。半期 65,490件）。公開の σ の母集団の −150.0 は46件（問い2 の母集団より1件多い。途中で抜けた選手の分）
+- σ: 39.4960 → 0.0 だけ除く 39.7175・−150.0 だけ除く 39.3113・両方除く 39.5319。チャット側の見積もり（0.0 を除くと大きく、−150.0 を除くと小さく、合わせてほとんど変わらない）のとおり。ただし合わせた値は「39.4 前後」ではなく 39.53（+0.036）。小数1桁に丸めると公開と同じ 39.5 なので、公開の計算（丸めた σ を使う）のままなら確率は変わらない
+- 尖度は下がった（公開の σ の母集団 0.486 → 0.371、問い2 の母集団 0.110 → −0.008）。公開の σ の母集団の尖度が高いのは、途中で抜けた選手の −500.0（第24期前期 D2 の第4節）が入るため
+- 0.0 に混ざる見込み: ±0.1〜±1.0 の20値は1値あたり平均 74.7件（整数の値と整数でない値の件数の差は無い）。0.0 の733件のうち約75件は実際に打って 0.0 になった節と見込まれ、見分けられない
+- Q2X: 除いた σ を丸めずに（39.5319）、全445表・2012時点を 1,000,000回・種 20261210 で計算し直した（N を下げていない。4並列で 836.9秒）。公開の Q2 との差は Brier 0.00001 以下・AUC 0.0001 以下、確率の差は最大 0.06 ポイント。ページの表示（整数の %）が変わるのは 832件（0.8%）。「<1%」で起きたのは 60 → 57件、「>99%」で起きなかったのは 2 → 2件
+- 欠場した選手×表（半期 714）のうち、526 は後の節も打って最後の節まで、187 は最後の節で欠場、1 は後の節で途中で抜けた。通年は4
+- 文書の「問い2」の箇条の「データからは理由は分からない」などを、平野さんの説明（欠場）に置き換えた
+- 自己レビュー: マージする差は docs だけなので docs/notes/self-review.md の対象外。サブエージェントのレビューは行わず、自分で確かめた: σ の値を、スクリプトとは別の数え方（race の JSON から直接）でも 39.4960・欠場の件数 729（半期の0.0）・46（−150.0）と一致させた。Q2X の件数は FCS-25 と同じ（108,381）。文書の数（832件・60 → 57件・0.31 ポイント・714 = 526 + 187 + 1）は出力の表から足し合わせて確かめた
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a076c240）: https://github.com/retroeater/mj-logs/tree/main/guide/a076c240
+ガイド文書（この版を写した時点の最新、mj 2f8e1c5e）: https://github.com/retroeater/mj-logs/tree/main/guide/2f8e1c5e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2f8e1c5e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
