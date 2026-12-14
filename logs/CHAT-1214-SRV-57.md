@@ -349,6 +349,10 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 - work/1214-sug（CHAT-1214-SUG-08 ほか）が cloudflare にマージされていた（style.css に `.mj-saikyo-n-suggest-item` まわりの 20 行、assets/saikyo.js の候補を assets/suggest.js へ）。`git merge --no-edit origin/cloudflare` は衝突なし（7656075523）。作り直した style.min.css は取り込んだものと同じ
 - 取り込んだあとの木で、origin/cloudflare の style.min.css と取り込んだあとの style.min.css を撮り比べる（saikyo/vs/ の候補・画素の違いの出たページ・houou/・ouka/・wrcr/・jwrc/・title/ の 37 ページ × 10 条件）
+- 結果: 3340 状態、違い 1455、エラー 0。
+  - スタイルの違いが出たのは 1290 状態で、中身は消した宣言の計算値だけ（`.mj-houou-term-left`・`.mj-houou-term-after` の min-width 各 2100 件、`.mj-race-play` の left と transition-property 870 件）。取り込む前の撮り比べと同じ
+  - 画素だけの違い 165 のうち 164 は全要素の計算値・位置が同じ（fullSame）。残る 1 件（light-520 の houou/leagues/ search-recent）は位置の違い 0、計算値の違いは消した変数 `--mj-race-l` だけ。search-recent は別の条件（dark-390、light-1280）で描画の揺れとしても出ている
+  - 消した宣言のほかに見た目の変わるものは無かった
 
 ### 自己レビュー（1 回目）
 
@@ -365,12 +369,12 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c18b6fdb）: https://github.com/retroeater/mj-logs/tree/main/guide/c18b6fdb
+ガイド文書（この版を写した時点の最新、mj 7ceab8ca）: https://github.com/retroeater/mj-logs/tree/main/guide/7ceab8ca
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ceab8ca/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ceab8ca/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ceab8ca/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ceab8ca/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ceab8ca/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7ceab8ca/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/784153b4.md
