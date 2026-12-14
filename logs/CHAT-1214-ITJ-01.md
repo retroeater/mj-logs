@@ -61,15 +61,58 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-14）
+
+- Chat-Ref の重複: `git log --all -E --grep 'CHAT-[0-9]{4}-ITJ-'`・`docs/logs/CHAT-*-ITJ-*.md` の履歴ともに 0 件
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: すべてある。指示欄の末尾は指示文の最後の行と一致（手順0）
+- #415: open。コメント3件はどれも着手中ではない。着手中のコメントを残した（https://github.com/retroeater/mj/issues/415#issuecomment-7685013600 ）
+- 作業ブランチ: work/1214-itj はローカル・リモートとも無し → `git checkout -b work/1214-itj origin/cloudflare`（a06857d173）
+- 「マージ: 承認済み（チャットで）」は条件つき（承認済み（条件つき））の行ではないので、範囲の例外の確かめは当たらない
+
+### 今の照合（前提との突き合わせ）
+
+- `assets/search_match.js` の `normalize()`: NFKC → 空白の除去 → 小文字 → カタカナ（ァ〜ヶ）をひらがな。字体はそろえない（前提どおり）
+- `scripts/lib/results.py` の `normalize()`（53行）: 同じ4段。docstring は「assets/league.js の normalize() と同じ」（#705 で分ける前の名のまま）。字体はそろえない（前提どおり）
+- 前提の「自前で照合しているページの JS」は今は形が違う: `table.js` は17行で画像の差し替えだけ（照合なし）。`video_wayhome.js` は既に `search_match.js` の `normalize()` を使う
+
+### 選手名を照合している箇所（cloudflare a06857d173）
+
+| ファイル | 関数・行 | 照合のしかた | 選手名か | この指示で |
+|---|---|---|---|---|
+| assets/search_match.js | `normalize()` 9〜12行 | 正本 | ― | 表を足す |
+| scripts/lib/results.py | `normalize()` 53〜56行 | JS の写し | 読み（かな）の頭文字だけ | 表を足す |
+| scripts/generate_pro_pages.py | 1044行 `normalize(kana)[:1]` | results.normalize | 読み（かな） | 変えない（読みはかなで、表の字を含まない） |
+| assets/league.js | 78・244・255・310・313行 | mjSearch | 選手名（鳳凰戦・女流桜花・WRC・WRC-R・最強戦のランキング） | 変えない（mjSearch で自動で入る） |
+| assets/pro.js | 107・108行 | mjSearch | 選手名（pro/） | 同上 |
+| assets/live.js | 261・289・326・408〜410行 | mjSearch | 人名の候補・カードの全文 | 同上 |
+| assets/calendar.js | 116・147行 | mjSearch | 選手名 | 同上 |
+| assets/top_ask.js | 125・145行 | mjSearch（読み込みは loadGlobal） | 選手名 | 同上 |
+| video_wayhome.js | 23〜26行 | mjSearch があれば | 動画の全文（出演者を含む） | 同上 |
+| assets/title.js | 340〜347行（入口の `normalize()`）・215行（`searchRules()`） | 自前（NFKC・空白・小文字）＋読みは mjSearch | 選手名・期・大会名 | 自前の `normalize()` に表を通す |
+| assets/saikyo.js | 51〜53行 `normalize()`・761〜763行 `playerKey()` | 自前（mjSearch と同じ4段の写し） | 選手名（個人成績・対戦成績） | `playerKey()` を mjSearch に寄せる（個人成績だけ。下の重なり） |
+| assets/log.js | 28〜31行 `normalize()` | 自前 | 店名・駅・品書き・投稿者（2人: 谷岡育夫・平野良栄） | 変えない（投稿者は表の字を含まず、照合の大半は店名。選手名でない照合として範囲の外） |
+| scripts/research_candidates.py | 1285行（簡略化の注記） | NFKC | 引用文の名前 | 変えない（検索ではない調べ物のスクリプト） |
+
+### 未マージの work/ ブランチとの重なり
+
+`git branch -r --no-merged origin/cloudflare` のうち、この指示で触るファイルを変えているのは origin/work/1214-sug（CHAT-1214-SUG-08、判断待ち）だけ。
+
+- `assets/saikyo.js`: SUG-08 は対戦成績の候補（applySuggest → vsHits など）を変える。`normalize()`・`playerKey()` は変えていない → 別の箇所なので進める
+- `scripts/generate_saikyo_pages.py`: SUG-08 は `main()` の `vs_head` の行（対戦成績のページの `<script>`）を変える。対戦成績に `search_match.js` を読ませるには同じ行を変える → **saikyo/vs/ は重なる対象として外す**（#277）。個人成績の `players_head`（`write_menu()`）は SUG-08 が変えていないので進める
+- `scripts/tests/test_saikyo_vs.py`: SUG-08 は `JS_FUNCTIONS` の行と末尾のテストを変える。こちらは `JS_FUNCTIONS` の行を変えずに済ませる（`run_js()` と照合のテストだけ変える）
+- `assets/log.js`: SUG-08 が変えているが、この指示では変えない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a06857d1）: https://github.com/retroeater/mj-logs/tree/main/guide/a06857d1
+ガイド文書（この版を写した時点の最新、mj 748edd47）: https://github.com/retroeater/mj-logs/tree/main/guide/748edd47
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/748edd47/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
