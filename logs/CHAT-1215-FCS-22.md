@@ -86,6 +86,31 @@
   - ブラウザ（Playwright、360px・1280px）: houou/ のトップのカード4枚（個人成績・ランキング・順位変動・昇降級予測）、説明文と description に「昇降級予測」。昇降級予測の第43期後期 C2 第1節 48名、E3 2組 第1節・第4節 50名（途中棄権の行0）、canonical・og:url は自分自身、meta robots なし、x-robots-tag なし、節の送りは第1〜4節。横のはみ出し0、ページのエラー0
   - 質問欄のある大会のページの項目: 昇降級予測のページには質問欄が無いので対象外
   - 本番で確かめた結果は check-runs の成功とは別に、ページとヘッダを取得して確かめた
+- 自己レビュー（新しい文脈のサブエージェント、1回。対象はマージのコミット 655ebbf39c の衝突の解き方・生成物の houou/forecast/index.html・公開のテスト・docs/notes/cloudflare.md の追記）: 要修正なし。両側の変更が残っていること（cloudflare 側の `head()`・`page()` の `suggest`、旧名の関数、公開側の4枚目のカード・説明文・canonical）、生成物が生成の出力と一致すること、テストが公開の形を確かめていることを確かめた、との結果。任意の4件は、公開のマージが本番に出た後で、この指示は新しい変更を含めないため入れていない（次の指示の候補）:
+  1. `scripts/tests/test_houou_forecast.py` の `test_published_and_index` に、衝突で残した `suggest=True`（`assets/suggest.js` を `league.js` より前に読む）の検査が無い（個人成績のページも同じ）。`test_pro_compare.py` と同じ形で足すとよい
+  2. `docs/notes/cloudflare.md` の forecast/ の記述の「`?name=` は行の印と選手の推移の欄を開くだけ」は、`?league=` が無いときに選手のいるリーグの表を選ぶことを書いていない（同じページの切り替えなので canonical の判断は変わらない）
+  3. 同じ項目の件数「houou/ 11」は 2026-11-01 時点の数（forecast/ を足すと 12）。時点を書いた数なので誤りではない
+  4. `scripts/tests/test_houou_forecast.py` の docstring の「ページの形(noindex・…)」が古い言い回し
+- #758 に結果のコメント（7704026057）、#376 に公開のコメント（7704026788）。どちらも閉じていない
+- CHAT-1212-FCS-15 のログの `## 報告` の状態に「/ 続き: CHAT-1215-FCS-22」を足した（work/1212-fcs-pub の公開の変更を残した指示の続きのため）
+- 平野さんの作業（X・LINE のカード、Search Console、iPhone）は、指示では「判断が必要なこと」に書くとあるが、docs/logs/_template.md の「完了なら判断が必要なことは『なし』だけ」「未確認の項目は誰が何を見れば済むかを書く」に合わせて「未確認の項目」に書いた（指示の記述と雛形の規則の食い違いは規則の側を優先）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1212-fcs-pub（CHAT-1212-FCS-15 の続き。指示のとおり）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-22.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1212-fcs-pub
+- 確認用URL: なし（本番で確かめた。https://ryoei.pro/houou/forecast/ と https://ryoei.pro/houou/ ）
+- マージ: 済（c18b6fdbc5、`62b9d2207e..c18b6fdbc5`、2026-12-15 JST）。マージ後の自動再生成は「変更なし」。取り込みの衝突2つ（`generate_houou_pages.py` の `render_forecast()` の1文、`sitemap-pages.xml` の houou/ の lastmod）は両方の変更を残して解いた（`## 経過` に引用）。マージ前: houou_pages の check success、テスト OK（Python 3339・JS 195）、公開対象の検査 run 49319111684 success、プレビュー 360px・1280px、レビュー要修正なし
+- 本番で確かめたこと: Workers Builds（mj・mj-ask・mj-scheduler・mj-pros-redirect）success。昇降級予測は 200・meta robots なし・`x-robots-tag` なし・canonical は自分自身。houou/ のトップはカード4枚、説明文と description に「昇降級予測」。`sitemap-pages.xml`・`llms.txt` に URL。第43期後期 C2 第1節 48名、E3 2組 第1節・第4節 50名、第1〜4節を選べる。ページのエラー0（360px・1280px）
+- issue: #758（open。コメント 7703552210〈着手中〉・7704026057〈結果〉）、#376（open。コメント 7704026788〈公開〉）。どちらも閉じていない
+- 判断が必要なこと: なし
+- 未確認の項目（平野さんの作業。どれもここからは検証できない）:
+  - X と LINE のカード: X（https://x.com/compose/post ）と LINE の投稿画面に `https://ryoei.pro/houou/forecast/?x=<未使用の数字>` を貼り、画像と題（og:title）が出るかを見る。デプロイ直後の1〜2分は避ける。X で画像が出なければ `?x=` の数字を変えてもう一度（docs/notes/ogp.md）。houou/ のトップ（`https://ryoei.pro/houou/?x=<数字>`）も4枚目のカードが入ったので同じく
+  - Search Console（https://search.google.com/search-console ）: 「サイトマップ」で `https://ryoei.pro/sitemap.xml` を再送信し、「URL 検査」で `https://ryoei.pro/houou/forecast/` を調べて「インデックス登録をリクエスト」。1週間後の登録の確かめはチャット側が予定を作る
+  - iPhone の実機: https://ryoei.pro/houou/forecast/ と https://ryoei.pro/houou/ を開き、表・カード4枚の見え方を見る（Code は Chromium の 360px・1280px まで）
+- エラー: なし
 
 <!-- guide-links -->
 ---

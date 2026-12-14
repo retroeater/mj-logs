@@ -117,7 +117,7 @@ CHAT-1212-FCS-14 の判断待ちへの答え。昇降級予測は、本番では
 
 ## 報告
 
-- 状態: 完了
+- 状態: 完了 / 続き: CHAT-1215-FCS-22
 - 確認用URL: プレビューあり（URL は書かない）。本番に入れた直しは本番で確かめた。work/1212-fcs-pub はプレビューで canonical と説明文を確かめた（この版の目印: houou/ のトップの説明文の末尾が「…順位変動・昇降級予測をまとめています。」）
 - マージ: work/1212-fcs-fix → cloudflare（`00c23a732b..50d4c325da`）。work/1212-fcs-pub はマージしていない
 - 本番で確かめたこと: 5つの表の列の幅（360px・1280px）がプレビューの「直した後」と一致、確率の列の見出しは13px、昇降級予測は noindex のまま、houou/ のトップのカードは3枚のまま、sitemap-pages.xml・llms.txt・houou/ のトップに forecast/ への言及なし
@@ -133,12 +133,12 @@ CHAT-1212-FCS-14 の判断待ちへの答え。昇降級予測は、本番では
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 50d4c325）: https://github.com/retroeater/mj-logs/tree/main/guide/50d4c325
+ガイド文書（この版を写した時点の最新、mj c18b6fdb）: https://github.com/retroeater/mj-logs/tree/main/guide/c18b6fdb
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/50d4c325/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/62b9d220.md
