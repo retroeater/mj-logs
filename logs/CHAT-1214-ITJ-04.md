@@ -187,7 +187,7 @@ CHAT-1214-ITJ-03 で入れた字体の比べ直しで、見つからない名前
 - ログ: https://github.com/retroeater/mj/blob/work/1214-itj-fast/docs/logs/CHAT-1214-ITJ-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-itj-fast
 - 確認用URL: なし（Worker の照合の速さの直しで、答えは変えない。本番の質問欄には問いを送っていない）
-- マージ: 未（2回目の自己レビューの後にテストを直したため。docs/notes/self-review.md）。ほかのマージの条件は満たした:
+- マージ: 済（続きの指示 CHAT-1214-ITJ-05 で、平野さんの判断により bcf3947e98 をもう一度レビューせずに入れた。範囲 160970e314..df2cd37b14、`Workers Builds: mj-ask` success）。この指示の時点では、2回目の自己レビューの後にテストを直したため未マージだった（docs/notes/self-review.md）。ほかのマージの条件は満たした:
   - テスト: Worker 355本、Python OK（skipped=1）
   - 全面の比べ: 181,192組で、答えが変わった組は0
   - 1問の時間: 横断 944ms → 104ms、鳳凰戦 177ms → 33ms。ITJ-03 より前の 100ms・23ms の2倍以内
@@ -206,12 +206,12 @@ CHAT-1214-ITJ-03 で入れた字体の比べ直しで、見つからない名前
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj db5848b7）: https://github.com/retroeater/mj-logs/tree/main/guide/db5848b7
+ガイド文書（この版を写した時点の最新、mj 2ab1e73b）: https://github.com/retroeater/mj-logs/tree/main/guide/2ab1e73b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
