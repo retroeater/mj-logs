@@ -113,15 +113,35 @@ CHAT-1214-SUG-10（写真の srcset の関数を assets/photo.js にまとめた
 | 提案: photo_srcset.test.js の先頭のコメントに pro.js の分が無い | 見送り（同上） |
 | 提案: 足したメソッドの中の import をファイルの先頭へ | 見送り（同上。動作に影響しない） |
 
+### 4. マージ
+
+- docs/decisions/site-review.md に SUG-11 の節を足した（53a393ad19）
+- check-assets.yml を work/1214-sug で手動実行（run 49310741643、head 16e48e01d7）: success
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。`git push origin work/1214-sug:cloudflare` の出力: `dd83090e3d..16e48e01d7  work/1214-sug -> cloudflare`
+- 16e48e01d7 の check-runs（14:41:24Z）: Workers Builds: mj・regenerate・check・houou_seat_issue はすべて success。push で起きた再生成の新しいコミットは無い（ページの出力は変えていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-sug
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-SUG-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-sug
+- 確認用URL: なし（検査と注釈だけで、ページの見た目と動きは変えていない）
+- マージ: 済（16e48e01d7。dd83090e3d..16e48e01d7）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a8088e64）: https://github.com/retroeater/mj-logs/tree/main/guide/a8088e64
+ガイド文書（この版を写した時点の最新、mj 16e48e01）: https://github.com/retroeater/mj-logs/tree/main/guide/16e48e01
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8088e64/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
