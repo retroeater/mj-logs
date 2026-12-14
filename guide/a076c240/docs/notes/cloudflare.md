@@ -570,7 +570,7 @@ Billing → Subscriptions → Available に並んでいた7製品は、Zero Trus
   トップ階層の旧ページ `jpml_pros.html` は `?name=` の着地があったため付けなかった（2026-12-05 に退役し、Worker `mj-pros-redirect` が `/pro/` へ 301 にする、#645・`docs/notes/pros-redirect-worker.md`）
 - **基準では付ける側だが今は canonical を持たないページ:** トップ階層の `resource_dictionary.html`・`resource_efficiency.html`・`rh_results.html`・`rh_results_detail.html`（ページの JS〈`resource_dictionary.js`・`table.js`・`navbar.js`〉もページの中もクエリを読まない。2026-12-06 に確かめた、#560）
 - **付けているページ（2026-11-01 の生成の後で 2,763件: title/ 383・saikyo/ 889・houou/ 11・jwrc/ 11・wrcr/ 11・ouka/ 10・mtsuku/ 62・wayhome/ 44・exam/ 13・pro/ 1,099・noindex の books/ 190〈2026-12-09 に廃止〉・study/ 40）:** 表示の絞り込み・切り替えだけか、クエリを読まないページ。houou/・ouka/・jwrc/・wrcr/ のトップ・
-  `ranking/<部門>/`（`?name=` は表の行の印、`?division=` はその部門のページへ移すだけ）・`race/`（`?term=`・`?league=`）、
+  `ranking/<部門>/`（`?name=` は表の行の印、`?division=` はその部門のページへ移すだけ）・`race/`（`?term=`・`?league=`）・`forecast/`（`?term=`・`?league=`・`?group=`・`?round=` は表の切り替え、`?name=` は行の印と選手の推移の欄を開くだけ。2026-12-15 の公開から）、
   saikyo/ のトップ（`?q=` は個人成績へ移すだけ）・`ranking/`・`years/`・年度・対局・卓、title/ の大会・期（`?q=`・`?name=` の検索欄）、
   wayhome/・mtsuku/（一覧の `?name=` は絞り込み）・exam/ の一覧と各話、pro/ のトップ（`?kana=`・`?place=` などは表示の絞り込み）と個別ページ（クエリを読まない。#641）、サイトのトップ `index.html`（`/`。クエリを読まないので自分自身。#101、2026-12-09 の公開から）。noindex の study/・books/ の個別ページにも付いている
 - 値は `lib/page.py` の `PageMeta.canonical`（既定 `None`）で渡し、og:url と同じ、html_handling の影響を受けない正規の URL
