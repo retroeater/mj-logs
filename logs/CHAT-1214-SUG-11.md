@@ -102,6 +102,17 @@ CHAT-1214-SUG-10（写真の srcset の関数を assets/photo.js にまとめた
 - テスト: `node --test scripts/tests/js/*.test.js` は pass 195・fail 0、`python3 -m unittest discover -s scripts/tests` は OK（skipped=1）
 - HTML・JS・CSS の動くコードは変えていない（差は scripts/tests/ の2ファイルと x_images.py の注釈）。再生成の差分は出ない（生成の出力は変えていない）ので、全ページの再生成は回していない（指示の手順に無い）
 
+### 3. 自己レビュー（新しい文脈のサブエージェント、1回目。dd83090e3d..9535a81af3 の scripts）
+
+要修正0件・提案4件。レビューは、写しで全テスト（node 195・python 3338 OK）、単独・直列での実行、1 と 2 の変異（pro.js の `PHOTO` を null・forEach の対象を空・photo.js の行を league.js より後ろへ、なども）がすべて落ちること、出し口の取りこぼしが無いこと（photo.js を使う JS を出す生成は検査の5か所だけ。saikyo の players_head・vs_head は saikyo.js で対象外）、注釈が正しいことを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: pro.js の検査は photo.js を呼んだことを間接にしか見ない（読み直しを pro.js に書き写しても通る） | 見送り（league.js の既存の検査と同じ粒度で、「外すと落ちる」は満たす。self-review.md「収束」のとおり書き方の提案は直さない） |
+| 提案: test_calendar_and_top を subTest に分けていない | 見送り（同上。どちらかが落ちれば検査は落ちる） |
+| 提案: photo_srcset.test.js の先頭のコメントに pro.js の分が無い | 見送り（同上） |
+| 提案: 足したメソッドの中の import をファイルの先頭へ | 見送り（同上。動作に影響しない） |
+
 <!-- guide-links -->
 ---
 
