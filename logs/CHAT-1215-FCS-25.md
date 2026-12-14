@@ -625,6 +625,31 @@ Chat-Ref: CHAT-1215-FCS-25
 | 順位確率・Q0 を再標本のたびに当て直していない | 意図どおり（再標本は期を選び直して差の揺れを見るもので、当て直しは1期抜きで済んでいる。許せる簡略化との指摘） |
 | `--loo-cache` は回数・σ を確かめずに読む | 意図どおり（キャッシュは同じ実行で 1,000,000回・1期抜きの σ で作ったもの。上の「2」に記録） |
 
+### 7. マージ前の確かめで止まった
+
+- スクリプトを消した後（cloudflare との差は docs/decisions/houou.md・docs/logs/CHAT-1215-FCS-25.md・docs/notes/houou-forecast-eval.md の3ファイルだけ）、79d19fabbf で check-assets を手動実行した（run 49342833861）。結果は failure
+- 落ちたのは「Python のテスト」の `test_handover_notes_table.NotesTableTest.test_every_note_is_listed`（`AssertionError: Lists differ: ['houou-forecast-eval.md'] != []`、「handover.md 6章の表に開く場面を1行で足す」）。docs/notes/ の新しいファイルは、docs/handover.md 6章「関連文書」の表に1行要る（#492）
+- docs/handover.md は、指示文の止まる条件「変わるのが docs/（docs/decisions/・docs/logs/・`docs/notes/houou-forecast-eval.md`）のほかに及ぶ」に当たるので、足さずに止まった。cloudflare にはマージしていない
+- 足すならこの1行の案（6章の表、`houou-top.md` の行の後）: `| \`docs/notes/houou-forecast-eval.md\` | 鳳凰戦の昇降級予測（Q2）の当たり具合と限界（Brier・較正・時点・層、1節の点の分布）。予測の精度を聞かれたとき・モデルを変える前 |`。handover.md は今 21,983 バイト（上限 25,600）
+- #376 に判断待ちのコメントを書いた（id 7707201095。本文・状態・ラベルは変えていない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1215-fcs-eval（指示のとおり）
+- ログ: https://github.com/retroeater/mj/blob/work/1215-fcs-eval/docs/logs/CHAT-1215-FCS-25.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs-eval
+- 確認用URL: なし（ページ・生成物は変えていない）
+- マージ: 未（check-assets run 49342833861 の `test_handover_notes_table` が、新しい notes を docs/handover.md 6章の表に載せることを求めた。handover.md は止まる条件の範囲の外。テストのほかの項目と公開対象の検査は通った）。差は docs/decisions/houou.md・docs/logs/CHAT-1215-FCS-25.md・docs/notes/houou-forecast-eval.md の3ファイル。分析のスクリプトは c04e5f8443 にあり、次のコミットで消した
+- 問い1（順位だけの予測より精度が高いか）: 高かった。Brier スコアは、半期・通年のどの時点・どちら側・どの層でも Q2 がいちばん小さい。半期の第1〜4節で、Q2 の BSS（全員に枠の割合を付ける基準と比べた改善）は昇級 0.118 → 0.560・降級 0.096 → 0.546。順位だけの 0/1 は第1・2節で基準より悪く（BSS −0.50〜−0.21）、第4節で 0.32〜0.36。順位ごとの過去の割合（1期抜き）は 0.05〜0.45。期を単位にした再標本の95%の幅で、半期の Q2 との差は0をまたがない。50% を境にした的中率は第4節で順位0/1 0.893・Q2 0.896（昇級）と差が小さく、差は確率の付け方（対数損失 0.74 と 0.23）に出る
+- 問い2（1節の点は正規分布に近いか）: 近かった。71,398件の増分は平均 −0.76・中央値 −0.3、最頻の区間 0〜20（次が −20〜0）、標準偏差 39.37・歪度 0.02・尖度 0.11。±1σ・±2σ・±3σ に 68.3%・95.4%・99.7%（正規分布と同じ）。外れるのは、ちょうど0（733件）と −150.0（45件）の固まり。残り k 節の合計の標準偏差は σ√k の 1.01〜1.03 倍（半期）、前後の節の相関 0.013、層ごとの σ は 37.98〜40.05
+- issue: #376（open。コメント 7706127272〈着手中〉・7707201095〈判断待ち〉）
+- 判断が必要なこと:
+  - docs/handover.md 6章の表に、`docs/notes/houou-forecast-eval.md` の行を足してマージしてよいか（案は `## 経過`「7」。足さないなら、結果の置き場所を docs/notes/ の外に移す）
+  - どの数を外に出すか（指示文の目的のとおり平野さんが決める。推奨はチャット側）
+- 未確認の項目: なし
+- エラー: check-assets run 49342833861 の failure（上の「マージ」）
+
 <!-- guide-links -->
 ---
 
