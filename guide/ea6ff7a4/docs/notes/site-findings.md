@@ -245,7 +245,7 @@ Google Charts依存の6ページ（ブラウザ側で描画するため上のコ
   - 部分一致・小文字化だけ: jpml_pros の `?name=`、jpml_test・video_live・video_en・video_mtsuku・rh_paifu の `?name=`（`table.js` の `data-filter-param`）、`*_ranking` の `?name=`（Google Charts の StringFilter の初期値）
   - 完全一致: jpml_titles・resource_logs・saikyo_mens の `?name=`（`table.js` の `data-name-mode="exact"`）、`*_results` の `?name=`（シートへの問い合わせ）、`*_leagues` の `?name=`（JSON のキー）、saikyo/ 年度ページの `?match=`
 - リンク元の件数（おもなもの）: live/ の個別ページ → live/ トップ `?q=` 3,793、jpml_titles → jpml_pros `?name=` 1,103、jpml_pros → houou_leagues 716・houou_results 691・jpml_titles 422・video_live 319・ouka_results と ouka_leagues 各178・saikyo/ `?player=` 156。title/・saikyo/・live/ の間のリンクにパラメータ付きの URL は無い。sitemap*.xml・llms.txt にも無い
-- 完全一致で困る場面: 同姓同名は「プロ」1,100名・title/ 581人・saikyo/ 440人のどれにも無い。改名は「別名」タブ16行（title/ は吸収するが旧来の表は旧名のまま、#222）。表記ゆれは live/ に「高」6件・「髙」2件（部分一致でも寄らない、#415）
+- 完全一致で困る場面: 同姓同名は「プロ」1,100名・title/ 581人・saikyo/ 440人のどれにも無い。改名は「別名」タブ16行（title/ は吸収するが旧来の表は旧名のまま、#222）。表記ゆれは live/ に「高」6件・「髙」2件（部分一致でも寄らない、#415。2026-12-14 から検索は字体の表〈`assets/search_match.js`〉で寄せる。データの表記のゆれはシートで直す）
 - サイト独自の選手の固定 ID は無い（龍龍の ID は1,100名中844名だけ）。ID で指す案は #219 と一緒に決める
 
 **`video_wayhome`だけは2026-09-12（#162）に`?name=`の受け入れを廃止した。**
