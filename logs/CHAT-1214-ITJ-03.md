@@ -160,6 +160,14 @@ AI 検索で、字体の違う名前（「髙」「﨑」などの異体字、�
 
 - 取り込んだ後: `node --test workers/ask/test/*.test.mjs` 352本・`python3 -m unittest discover -s scripts/tests` OK（skipped=1）・`node --test scripts/tests/js/*.test.js` 180 pass
 
+### 全面の比べ（取り込み後、横断と拾い直しを加えて）
+
+- 1回目の比べに、`linkVariants()` で5大会を結んだ状態と、`namesIn()`・`crossName()`（横断の名前）の比べを加え、問いに頭3字とその字体違いを足した。手元で30分あまり
+- 名前 2,051個から作った問い 6,248。比べた組は計 118,712
+- 今当たっている答えが変わった組は 0（`resolveName()`・`nameCandidates()`・`recordNames()`・`memberMatches()`・`memberNamed()`・`namesIn()`・`crossName()` のどれも）
+- 見つからなかったものが当たるようになった組: 5大会の関数で 3,539、`namesIn()` で 527、`crossName()` で 731
+- 外の人が別の在籍者に決まる例: `variants.test.mjs` の7本目（実データの外の人の名前とその字体違い）で 0 件
+
 <!-- guide-links -->
 ---
 
