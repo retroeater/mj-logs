@@ -1,7 +1,7 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-15 03:49 JST（見た範囲: 2026-12-14 01:49 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: schedule（main）
+- 書き出した時刻: 2026-12-15 04:04 JST（見た範囲: 2026-12-14 02:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
@@ -11,6 +11,7 @@
 - 2026-12-14 10:21 check-assets.yml failure（workflow_dispatch・work/1214-aic-route）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/49191132085
 - 2026-12-14 10:56 check-assets.yml failure（workflow_dispatch・work/1214-aic-route）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/49195059942
 - 2026-12-15 02:03 check-assets.yml failure（workflow_dispatch・work/1215-fcs-eval）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/49342833861
+- 2026-12-15 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/49367127716
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -47,7 +48,7 @@
 
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/713
-- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-14） https://github.com/retroeater/mj/issues/679
+- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-15） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/572
 - 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-14） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-01） https://github.com/retroeater/mj/issues/545
@@ -59,14 +60,43 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-なし
+- 2026-12-15 01:29 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132513194094846332
+  > Auto-compact now starts in the background in local Claude Code sessions, so you wait a lot less.
+  >
+  > Claude writes the summary before your context fills up, so it's usually ready when you need it. This can use slightly more of your plan, and you can turn it off in /config. https://t.co/dSr6Hra8S0
+  - リンク: https://x.com/ClaudeDevs/status/2132513194094846332/photo/1
+- 2026-12-15 01:29 JST @claudedevs（返信） https://x.com/claudedevs/status/2132513196275884514
+  > You can still see the usual wait if one very large turn fills up the context.
+  >
+  > It's on by default for Pro, Max, Ultra and Team in the terminal and desktop app, but not in cloud sessions yet. On desktop, set precomputeCompactionEnabled to false in settings.json to turn it off.
+- 2026-12-15 02:52 JST @claudeai（投稿） https://x.com/claudeai/status/2132534213522149429
+  > Make your own Home Screen widgets with Claude.
+  >
+  > Describe what you want to see, like notes for your next meeting or a pickleball scoreboard, and Claude builds it. Widgets can pull from an app you connect and stay up to date.
+  >
+  > Now in beta on iOS and Android. https://t.co/4WcUa8cwRC
+  - リンク: https://x.com/claudeai/status/2132534213522149429/video/1
+- 2026-12-15 02:52 JST @claudeai（返信） https://x.com/claudeai/status/2132534216324006208
+  > On Android, you can also scroll through and type into the widgets you make with Claude. For example, scroll through your upcoming meetings, or type in your groceries and have them sorted by aisle. https://t.co/9TGiyy4JWA
+  - リンク: https://x.com/claudeai/status/2132534216324006208/video/1
+- 2026-12-15 02:52 JST @claudeai（返信） https://x.com/claudeai/status/2132534218920202273
+  > Widgets are in beta on Pro, Max, and Ultra plans, for iOS 26.4 or later and Android 12 or later.
+  >
+  > Update the Claude app and ask for a Home Screen widget to get started: https://t.co/mTkBzw4rqE
+  - リンク: https://claude.com/resources/articles/make-widgets
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
-- ページの最新のエントリ: 2026-12-11（読めた総数 318件）
-- 2026-12-11 Claude の稼働状況ページで、稼働率を成功したリクエストに基づいて測定するようになりました https://claude.com/ja/changelog/status-page-uptime-from-requests
-  - 分類: 製品 Claude・Claude Platform・Claude Code
-  > Claude の稼働状況ページに表示される稼働率は、成功したリクエストの割合から算出されるようになりました。稼働率は Claude API の各モデルクラス、claude.ai、Claude Code ごとに個別に表示されます。
-- 2026-12-11 Claude Cowork の Dispatch は提供を終了しました https://claude.com/ja/changelog/dispatch-is-now-retired
-  - 分類: 段階 非推奨／製品 Claude／使う場所 デスクトップ／プラン Individual・Team・Enterprise
-  > Claude Cowork の Dispatch は提供を終了しました。なお、Dispatch のデータは、一定期間、Claude デスクトップアプリから引き続き保存できます。
+- ページの最新のエントリ: 2026-12-14（読めた総数 326件）
+- 2026-12-12 今週のその他のリリース：12月7日〜11日 https://claude.com/ja/changelog/also-shipped-december-7-2026
+  - 分類: 製品 Claude
+  > 開発者は Claude Code で中断したところから作業を再開できるようになりました。また、管理者はサードパーティ（3P）環境の Claude Code と Claude Desktop 向けの新しい管理機能を利用できます。
+- 2026-12-13 VS Code のターミナルについて質問 https://claude.com/ja/changelog/vs-code-reads-terminal-and-tabs
+  - 分類: 製品 Claude Code／使う場所 IDE／部門 エンジニアリング
+  > VS Code で、ターミナルの出力をプロンプトにコピーしなくても、ビルドが失敗した理由を Claude に質問できるようになりました。
+- 2026-12-14 Model router now available in beta https://claude.com/ja/changelog/auto-model-router-beta
+  - 分類: 段階 ベータ版／製品 Claude／機能 管理者コントロール・使用量と請求／部門 IT および管理者
+  > Admins at eligible Claude Enterprise organizations can now turn on Auto, a model router in beta that picks the model and effort level for each new chat in the unified Claude experience.
+- 2026-12-14 Ask Claude for a Home Screen widget https://claude.com/ja/changelog/home-screen-widgets-from-claude
+  - 分類: 段階 ベータ版／製品 Claude／使う場所 モバイル／プラン Individual
+  > In the Claude app for iPhone, iPad, and Android, you can now ask Claude for a personal Home Screen widget, in beta on Pro, Max, and Ultra plans.
