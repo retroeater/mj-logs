@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-15 01:20 JST（見た範囲: 2026-12-13 23:20 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-15 01:23 JST（見た範囲: 2026-12-13 23:23 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,7 +29,6 @@
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
 - CHAT-1214-RSC-67.md（着手 2026-12-14） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-RSC-67.md
 - CHAT-1214-SRV-57.md（着手 2026-12-14） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-SRV-57.md
-- CHAT-1215-FCS-24.md（着手 2026-12-15（JST）） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1215-FCS-24.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 

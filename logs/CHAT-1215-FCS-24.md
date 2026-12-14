@@ -65,6 +65,26 @@ CHAT-1215-FCS-23 の判断待ちへの答え。昇降級予測のページの de
 - 公開対象の検査（check-assets.yml、手動実行）: run 49332322808 success（02b0587699）
 - 未マージの work/ ブランチで、変えるファイル（`scripts/generate_houou_pages.py`・`llms.txt`・`houou/forecast/index.html`・`sitemap-pages.xml`・`docs/decisions/houou.md`）に触れるもの: なし
 - 自己レビュー（新しい文脈のサブエージェント、1回。対象は cloudflare との差〈docs/logs を除く〉）: 要修正なし・任意なし。生成物の差は description・og:description の2行だけでスクリプトと一致（twitter:description は無く、本文の説明文・JSON-LD にも写らない）、`FORECAST_DESCRIPTION` の参照は1か所、古い文言は docs/logs のほかに無い、llms.txt は変えた部分のほか同じ、lastmod は 71e16f2c8d の JST の日付で規則どおり、との結果。参考として「予測した目安」の「予測」と「目安」が少し重なって読めるとあったが、「目安」は残す前提なのでそのまま
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1215-fcs-desc:cloudflare` → `51dda7773e..8e146cb75e`
+- マージのビルド: 8e146cb75e の Workers Builds: mj success。regenerate（push で起動、run 49332814702、全ページ）success、「変更なし」で自動再生成のコミットなし
+- 本番の確かめ（curl、UA に mj-internal）: https://ryoei.pro/houou/forecast/ の `<meta name="description">` と `<meta property="og:description">` が直した文。https://ryoei.pro/llms.txt の昇降級予測の行が直した文
+- #758 に結果のコメント（7705844033）。閉じていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-fcs-desc（指示のとおり）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-24.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs-desc
+- 確認用URL: なし（本番で確かめた。https://ryoei.pro/houou/forecast/ の description・og:description と https://ryoei.pro/llms.txt の行）
+- マージ: 済（8e146cb75e、`51dda7773e..8e146cb75e`）。マージ後の自動再生成は「変更なし」。マージ前: テスト OK（Python 3339・JS 195）、公開対象の検査 run 49332322808 success（02b0587699）、レビュー要修正なし
+- 直した後の2つの文（どちらもチャット側の案のまま）:
+  - description（og:description も同じ）: 「日本プロ麻雀連盟の鳳凰戦のリーグごとに、各節の終了時点からの昇降級確率を予測した目安です。」
+  - `llms.txt`: 「- [昇降級予測](https://ryoei.pro/houou/forecast/): 期・リーグ（組）・節ごとに、その時点の累計から残りの節をシミュレーションした各選手の昇降級確率と昇降級ボーダーの予測（第23期前期以降と進行中の期）。選手名で検索できる。」
+- issue: #758（open。コメント 7705568812〈着手中〉・7705844033〈結果〉）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
