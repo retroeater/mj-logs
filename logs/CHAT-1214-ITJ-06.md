@@ -143,15 +143,57 @@ CHAT-1214-ITJ-01 で、選手名の検索に字体をそろえる照合（`asset
 
 - 要修正は0なので、往復は1回で終えた。
 
+### マージ
+
+- check-assets を 29db7746df で手動実行した（run 49316195520、success）。
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1214-itj-vs:cloudflare` で入れた。
+  - 範囲は `57218f1937..29db7746df`（fast-forward）。
+- 29db7746df の check-run: `Workers Builds: mj`・`regenerate`・`sync`・`check` は success、ほかは skipped。
+- push を検知した再生成（run 49316550142、success）が b6ef153c09 を足した。今回の変更とは関係ない。
+  - 中身は、日付が JST の 2026-12-15 に変わったことによる作り直し。
+    - pro/ の今後の予定（過ぎた予定が消えた。`plans.json`・個別ページ・`.ics`）
+    - トップ
+    - サイトマップの lastmod
+    - `workers/ask/data-schedule.json` の `asof`
+  - saikyo/ は変わっていない。
+- 本番: `https://ryoei.pro/saikyo/vs/?v=itj06` の HTML（UA に mj-internal）が search_match.js を読むことを確かめた（マージから約1分後）。
+  - 画面での動き（打って候補が出るか）は確かめていない。平野さんが iPhone で確かめる。
+- #415 に、入れた範囲・入れたもの・移した提案2件をコメントした（issuecomment-7703469298）。
+- 作業ブランチは cloudflare（b6ef153c09）まで fast-forward で進め、このログと決定を docs だけの追いの push で入れる。
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-itj-vs
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ITJ-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/57218f1937...29db7746df
+- 確認用URL: https://ryoei.pro/saikyo/vs/?v=itj06
+  - 打つ語の例（データに「髙」の選手はいないので、「高」の選手を「髙」で打つ）:
+    - 「髙宮」「髙宮まり」→ 高宮まり（「高宮」と同じ候補になる）
+    - 「髙橋」→ 高橋慧・高橋侑希・高橋凌
+    - 「宮﨑和樹」→ 宮崎和樹
+  - 右の欄は、左に選んだ選手の同卓者だけで絞る。左の欄に打って確かめる
+- マージ: 済（範囲 57218f1937..29db7746df、fast-forward）
+- issue: #415
+  - 着手中のコメント: issuecomment-7703119528
+  - 結果と、移した提案2件: issuecomment-7703469298
+- 判断が必要なこと: なし
+  - 次の2つは、提案として #415 に移した。
+    - saikyo.js の「簡略化:」の行の、写しを残す理由の書き方
+    - search_match.js の2行目のコメント
+  - `playerKey()` の分岐は、指示の「前提」のとおり残した。年度・対局・卓のページ、トップ、年度一覧（910ページ）が search_match.js を読まないため。
+- 未確認の項目: 本番の画面で、字体の違う語を打って候補が出るか（HTML が search_match.js を読むことまでは確かめた）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 16e48e01）: https://github.com/retroeater/mj-logs/tree/main/guide/16e48e01
+ガイド文書（この版を写した時点の最新、mj 62b9d220）: https://github.com/retroeater/mj-logs/tree/main/guide/62b9d220
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b6ef153c.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/62b9d220.md

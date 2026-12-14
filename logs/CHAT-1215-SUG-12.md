@@ -65,15 +65,53 @@ SUG のチャット（2026-12-11〜14、CHAT-1212-SUG-01〜CHAT-1214-SUG-11。�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0. ログの「指示」欄の末尾は指示文の最後の行と一致した。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い。同じ Chat-Ref のコミット・SUG の重複は無い（続きの系列）
+- 1. issue の検索（REST の search/issues、is:issue、クローズ済みも含む。語は「実機 確かめ」「期待する形」「見える形」「正しいとき」「短い返事」「実機 依頼」「iPhone 確かめ 頼む」）: 同じ論点を主題にする issue は無かった（#186 はアクセシビリティの実機確認で別の論点。#752 は closed）
+- 1. ガイド文の検索（「正しいとき」「期待」「見える形」「実機」）:
+
+| 場所 | 記述 | 趣旨 |
+|---|---|---|
+| docs/notes/design.md「実機確認（スクショ）を頼むとき」 | ページごとに、画面に入れる要素・スクロールの位置・文字の大きさの段階を書く | 同じ趣旨（頼み方の補い。写す範囲の指定で、期待の形は書いていない） |
+| docs/instruction-template.md 16行目付近 | iPhone の実機の確かめは Code ではできないので、平野さんに見てもらうページと操作を報告に書かせる | 同じ趣旨（操作まで。今回の1行が「見える形」を足す） |
+| docs/notes/cloudflare.md 779行目付近 | スマホ幅の異常をエミュレーションだけで見つけたら、起票の前に平野さんの実機で確かめる | 別の場面（起票前の確かめ） |
+| docs/notes/chat-routines.md「平野さんの実機の結果が…食い違ったとき」 | 新しいタブで開き直してもらい、アドレスバーの写る画面写真をもらう | 同じ趣旨（隣に置いた） |
+| docs/notes/ask-worker.md 588行目 | 「期待する結果」（D1 の列の確かめ） | 無関係 |
+
+  反対の趣旨の記述は無かった。CLAUDE.md・handover.md・_template.md には当たりが無い
+- 2. 大きさ: check-assets.yml が上限・警告域を測るのは handover.md・CLAUDE.md・chat-side-operations.md・instruction-template.md・.claude/rules、純増の検知は chat-side-operations.md だけ。chat-routines.md は測られない。46,332 → 46,930 bytes（+598）
+- 2. 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で chat-routines.md・decisions/operations.md を変えているものは無い
+- 2. 1行を「平野さんの実機の結果がチャット側・Code の確かめと食い違ったとき」の直前に足した（新しい行。置き換えはしていない。案の文面に事例の括弧〈SUG-09〉を足した）
+- 3. docs/decisions/operations.md の末尾に「2026-12-15（CHAT-1215-SUG-12）」の節を足した
+- 成果物のコミット d33eb9dafc。cloudflare が ITJ-06 の5コミット分進んでいたので取り込んだ（衝突なし。変更ファイルは重ならない）
+- 自己レビュー: 変更は docs だけ（コード・生成物・ワークフロー・配信設定を変えていない）なので行っていない
+- 注: decisions の節はヒアドキュメント（引用符付き）で足した。CLAUDE.md は Write・Edit を求めるが、展開は起きていない（中身を目で確かめた）
+- マージ: check-assets を作業ブランチで手動実行（2376d1bcf0、success）。その後 cloudflare の docs だけの進み（ITJ-06 のログ・決定）を取り込み、祖先を確かめて e1d44c8743 を cloudflare へ push した。取り込みは計3回（ITJ-06 の成果・再生成・ログ）、衝突なし
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-sug
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-SUG-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-sug
+- 確認用URL: なし（docs だけ）
+- マージ: 済（e1d44c8743。d5315636f3..e1d44c8743）
+- issue: なし
+- 判断が必要なこと: なし。足した1行（docs/notes/chat-routines.md「指示の種類ごとの確かめ」）:
+  > 平野さんに実機・画面での確かめを頼む指示・依頼: 操作ごとに「正しいときに見える形」（直しの確かめなら「直す前に見える形」も）を、Code の報告の「判断が必要なこと」に書かせ、チャット側は依頼にそのまま写す。平野さんの短い返事（「OK」など）は、どの操作でどの形を見たかが分からなければ、決定に書く前に確かめる（操作だけを頼み、期待の形が分からないまま「違和感が無い」で OK が返り、確かめをやり直した。SUG-09）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 16e48e01）: https://github.com/retroeater/mj-logs/tree/main/guide/16e48e01
+ガイド文書（この版を写した時点の最新、mj 62b9d220）: https://github.com/retroeater/mj-logs/tree/main/guide/62b9d220
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b6ef153c.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/62b9d220.md
