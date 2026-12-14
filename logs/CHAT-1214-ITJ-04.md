@@ -159,6 +159,50 @@ CHAT-1214-ITJ-03 で入れた字体の比べ直しで、見つからない名前
 - 直した後: `node --test workers/ask/test/*.test.mjs` は355本すべて通った。
 - 2回目の後にコード（テスト）を直したので、docs/notes/self-review.md のとおりマージせずに判断待ちで止まる。2回目の要修正が残ったまま止まる場合（同じ文書の「2回で収まらなければ」）も、マージしない点は同じ。続きの指示で bcf3947e98 の差分だけをレビューできるよう、ここで直した。
 
+### 全面の比べ（今の cloudflare と直した後）
+
+- 比べた側:
+  - 変更前: db5848b700 の `workers/ask/src`。
+  - 変更後: c12fab2032 の `workers/ask/src`。この後の src の差分はコメントの行だけ。
+  - どちらも写しの `ask.mjs` の末尾にだけ `export { memberNamed, crossName };` を足した（ITJ-03 の比べと同じ）。
+- 問いは ITJ-03 と同じ形で作った。名前 2,051個（5大会の名前・別名・名簿）について、名前そのもの・頭2字・頭3字と、表の字を含むものはその字体を1か所差し替えた形。計 6,248。
+- 比べた関数と場面:
+  - 5大会ごと: `resolveName()`・`nameCandidates()`・`recordNames()`・`nameLead()`・`plainMatch()`。
+  - 5大会と名簿を結んだ状態（`linkRomaji()`・`linkVariants()`）で: `memberMatches()`・`memberNamed()`・`namesIn()`（問いは「〈名前〉の成績」）・`crossName()`。
+- 比べた組は計 181,192。答えが変わった組は 0（どの関数でも、変更前と後の答えの違いを全部数えた）。手元で約50分。
+- 比べ（`compare.mjs`）と計測（`bench.mjs`）のスクリプトは scratchpad に置いた使い捨て。`scripts/` に入れると、この指示の差分の範囲（`workers/ask/` ほか）を外れるため。作り方は、この節と手順1の計測の条件のとおり。
+- 続きの指示で要るのは、bcf3947e98 の差分（テストだけ）のレビューだけ。src は変わっていないので、比べと計測のやり直しは要らない。
+
+### 止まる
+
+- マージの条件のうち、テスト・全面の比べ（0）・1問の時間・差分の範囲（`workers/ask/`・`docs/notes/ask-worker.md`・`docs/logs/`・`docs/decisions/`）は満たした。
+- 2回目の自己レビューの後に、テストを直した（bcf3947e98）。docs/notes/self-review.md に従い、マージせずに判断待ちで止まる。
+- 未マージのコードがあるので、ログと決定は cloudflare へ入れない（docs/notes/branch-operations.md「マージしない指示のログ」）。
+- #415 に、時間の前後・比べの結果・移した提案・判断が必要なことをコメントした（issuecomment-7691178005）。
+
+## 報告
+
+- 状態: 判断待ち（直しは作業ブランチにあり、未マージ）
+- ブランチ: work/1214-itj-fast
+- ログ: https://github.com/retroeater/mj/blob/work/1214-itj-fast/docs/logs/CHAT-1214-ITJ-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-itj-fast
+- 確認用URL: なし（Worker の照合の速さの直しで、答えは変えない。本番の質問欄には問いを送っていない）
+- マージ: 未（2回目の自己レビューの後にテストを直したため。docs/notes/self-review.md）。ほかのマージの条件は満たした:
+  - テスト: Worker 355本、Python OK（skipped=1）
+  - 全面の比べ: 181,192組で、答えが変わった組は0
+  - 1問の時間: 横断 944ms → 104ms、鳳凰戦 177ms → 33ms。ITJ-03 より前の 100ms・23ms の2倍以内
+  - 差分の範囲: 指示の範囲内
+- issue: #415（着手中のコメント issuecomment-7690218028。結果・移した提案・判断が必要なことは issuecomment-7691178005）
+- 判断が必要なこと:
+  - 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか
+    - `page.test.mjs` で、照合の後にデータを書き換えていた1か所を、写し直したデータで行う形にした（2回目の要修正）
+    - `variants-index.test.mjs` に、数える仕組みが動いていることの確かめを1行足した（2回目の提案）
+    - src は変えていないので、全面の比べと計測はやり直さなくてよい
+  - マージするときに入る範囲は、db5848b700 から work/1214-itj-fast の先頭まで
+  - 1回目のレビューの提案3は #415 に移した
+- 未確認の項目: `Workers Builds: mj-ask` の check-run と本番での速さ（マージしていないため）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
