@@ -1,0 +1,65 @@
+# CHAT-1214-SRV-58
+
+- 着手日時: 2026-12-15
+- 対象issue: なし
+- ブランチ: work/1214-srv（マージ済みのローカルを origin/cloudflare へ fast-forward した）
+- 着手時HEAD: 5c040e8ddd（origin/cloudflare）
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：CHAT-1209-SRV-03 のログに `## 報告` の見出しを足す（docs/logs のみ）
+Chat-Ref: CHAT-1214-SRV-58
+マージ: ドキュメントのみ（ログ）なので cloudflare へ入れてよい
+作業ブランチ: クラウドセッションで実行する。work/1214-srv を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+貼る時機: CHAT-1214-SRV-57 の最終報告の後（同じ作業ブランチを使うため）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1214-srv を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1214-srv の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+
+docs/logs/CHAT-1209-SRV-03.md は作業が済んでいるのに `## 報告` の見出しの行が無く、毎朝の actions/morning.md の5節「未報告のログ」に出続けている。見出しを足して、未報告の一覧から外す。
+
+### 決定
+
+- 平野さんの決定は無い（朝のチャットからの伝言〈2026-12-14〉を受けた、記録の直し）
+
+### 前提（チャット側。平野さんの決定ではない）
+
+- mj-logs の写し（2026-12-14 に読んだ）では、`## 経過` の `### マージの後（本番の配信物）` の箇条書きの後に、空行を挟んで「- 状態: 完了」から「- エラー: なし」までの報告の10項目が続き、その前に `## 報告` の見出しが無い。CHAT-1209-MCK-52 のログにも同じ食い違いの記録がある
+- 見出しの位置: 「- 状態: 完了」の行の直前に `## 報告` と空行を入れる。報告の項目の中身・`## 指示`・`## 経過` の本文・末尾の guide-links は変えない
+- 判定は scripts/morning_report.py が「`## 報告` の節が無い」ログを挙げるもの（朝のチャットの伝言による。コードは読んでいない。要確認）。足した後に、このスクリプトの判定で CHAT-1209-SRV-03 が挙がらないことを確かめる
+- ほかのログに同じ食い違い（`## 報告` の見出しが無いのに報告の項目がある）があれば、直さずに件数とファイル名をログに書く（直すかは後で決める）
+
+## 手順
+
+1. 作業ブランチを用意する。docs/logs/CHAT-1209-SRV-03.md が前提のとおりかを確かめる。
+2. 見出しを足す。scripts/morning_report.py の判定（関数を呼ぶか、同じ条件）で、CHAT-1209-SRV-03 が未報告に挙がらないことを確かめる。ほかのログの同じ食い違いを数える。
+3. cloudflare へ入れる。
+
+## 止まる条件
+
+- 「指示」欄の末尾がこの指示文の末尾と一致しない
+- CHAT-1209-SRV-03 のログが前提と食い違う（報告の項目が無い、すでに `## 報告` がある など）
+- 見出しを足しても、morning_report.py の判定で未報告に挙がる（直さずに理由を書いて止まる）
+
+## 完了条件
+
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（判定の確かめの結果、ほかのログの同じ食い違いの件数とファイル名を含める）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-SRV-58.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj a076c240）: https://github.com/retroeater/mj-logs/tree/main/guide/a076c240
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/784153b4.md
