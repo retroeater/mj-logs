@@ -168,15 +168,37 @@ AI 検索で、字体の違う名前（「髙」「﨑」などの異体字、�
 - 見つからなかったものが当たるようになった組: 5大会の関数で 3,539、`namesIn()` で 527、`crossName()` で 731
 - 外の人が別の在籍者に決まる例: `variants.test.mjs` の7本目（実データの外の人の名前とその字体違い）で 0 件
 
+### マージ
+
+- マージの条件の確かめ: Worker のテスト 352本・Python のテスト OK（skipped=1）。今当たる答えが変わった組 0（上の全面の比べ。名字だけの問いの作り直しでも 0）。外の人が別の在籍者に決まる例 0。差分は11ファイルで、許された範囲（`workers/ask/`・`scripts/generate_ask_data_schedule.py`・`scripts/tests/`・`docs/notes/ask-worker.md`・`docs/decisions/`・`docs/logs/`）に収まる
+- check-assets を作業ブランチの 318a5bb709 で手動実行した（run 49219650220、success）
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1214-itj-ask:cloudflare` で入れた: `c08eba6a77..318a5bb709`（fast-forward）
+- 318a5bb709 の check-run: `Workers Builds: mj-ask`・`Workers Builds: mj`・`check`・`regenerate` が success、ほかは skipped。regenerate の追いのコミットは無い。本番の質問欄では確かめていない（指示のとおり問いを送らない）
+- 戻し方の食い違い: 指示文は `git revert -m 1 <マージのコミット>` で戻すとするが、このマージは fast-forward で、マージのコミットが無い。範囲には cloudflare を取り込んだマージのコミット 2b78a47e6a が入り、これに `-m 1` を当てると取り込んだ他の作業（AIC-131・SRV-56）を戻す。戻すときは docs/notes/branch-operations.md「マージを戻すとき」の手順（`git diff --binary 318a5bb709 c08eba6a77 -- . ':(exclude)docs/logs/' | git apply --index`）で範囲 `c08eba6a77..318a5bb709` を戻す
+- #415 に、入れたもの・週次で見る問いの形・2回目のレビューの提案6件をコメントした（issuecomment-7688731129）。#654 に週次で見る問いの形をコメントした（issuecomment-7688731330）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-itj-ask
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ITJ-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/c08eba6a77...318a5bb709
+- 確認用URL: なし（Worker の照合の変更。本番の質問欄には問いを送っていない）
+- マージ: 済（範囲 c08eba6a77..318a5bb709、fast-forward。マージのコミットは無く、末尾は 318a5bb709）
+- issue: #415（入れたもの・週次で見る問いの形・2回目のレビューの提案6件をコメント）、#654（週次で見る問いの形をコメント）
+- 判断が必要なこと: 戻し方。指示文の `git revert -m 1 <マージのコミット>` はこのマージに当てられない（fast-forward で、範囲に cloudflare を取り込んだマージ 2b78a47e6a が入る）。戻すときは docs/notes/branch-operations.md「マージを戻すとき」の手順で範囲 c08eba6a77..318a5bb709 を戻す。レビューの提案は #415 に移した
+- 未確認の項目: 本番の質問欄での答え（問いを送らない指示のため。12/21 の週次の確認で見る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 303a5496）: https://github.com/retroeater/mj-logs/tree/main/guide/303a5496
+ガイド文書（この版を写した時点の最新、mj db5848b7）: https://github.com/retroeater/mj-logs/tree/main/guide/db5848b7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
