@@ -74,15 +74,44 @@ CHAT-1215-FCS-26 の判断待ちへの答え。「この予測はどれくらい
 - 文面の言い回しの変更: 短い答えの「30% 前後」の後に帯の幅「（25〜35%）」を足し、割合の後に括弧で % を添えた（「約1割（11%）」「約5.5割（55%）」）。5.5割は「約○割」の形を保つための書き方。限界の一文は案のまま
 - 欠場を除いた場合の節の冒頭に、方針「除かない」（2026-12-15 の決定）を1文足した
 
+### 2. 検査とマージ
+
+- テスト: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）、`node --test scripts/tests/js/*.test.js` pass 195・fail 0
+- check-assets: 7e2fcd8f20 で run 49415232203 success
+- マージ直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。差は docs/decisions/houou.md・docs/logs/CHAT-1215-FCS-26.md・docs/logs/CHAT-1215-FCS-27.md・docs/notes/houou-forecast-eval.md の4つ（docs だけ）
+- `git push origin work/1215-fcs-ans:cloudflare` で `91e0af19b0..7e2fcd8f20`
+- #376 に要点をコメントした（id 7716895427。issue は閉じていない）
+- 作業ログの節の書き換えは無し（追記のみ）。サブエージェントのレビューは、コード・生成物・ワークフロー・配信設定を変えていない（docs のみ）ため行っていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-fcs-ans
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-27.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs-ans
+- 確認用URL: なし（ページ・生成物は変えていない）
+- マージ: 済（`91e0af19b0..7e2fcd8f20`）。マージ前: テスト OK（Python・JS 195）、check-assets run 49415232203 success。差は docs だけ（docs/decisions/houou.md・FCS-26 と FCS-27 のログ・docs/notes/houou-forecast-eval.md）
+- 埋めた短い答え（docs/notes/houou-forecast-eval.md「答え方」）:
+  「過去の期（第23期以降）で、たとえば昇級の確率が 30% 前後（25〜35%）と出た選手のうち、実際に昇級したのは 29% でした。全員に同じ確率を付けた場合と比べると、誤差は第1節の後で約1割（11%）、最終節の前で約5.5割（55%）減ります。選手の実力差や終盤の打ち方は入れていない単純なモデルなので、あくまで目安です。」
+- 限界の一文:
+  「<1% と出ても起きたことがあります（過去 60件。全 20,250件のうち）。」
+- 表: 5帯（約10%〜約90%、帯は「以上〜未満」）×（昇級・降級）×（全節・最終節の前）。半期を主の表にし、通年は件数が少なく 70% 前後で実際が 60% 台に下がるため別の表にした
+- 較正の照合: FCS-25 の表と一致（「<1%」の件数・起きた件数、第1節の BSS）。食い違いなし
+- 欠場: σ の母集団から除かない方針を、同じ文書の「欠場を除いた場合」と docs/decisions/houou.md に記録した
+- issue: #376（open。コメント 7716794050〈着手中〉・7716895427〈結果〉）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 91e0af19）: https://github.com/retroeater/mj-logs/tree/main/guide/91e0af19
+ガイド文書（この版を写した時点の最新、mj 0f66ea64）: https://github.com/retroeater/mj-logs/tree/main/guide/0f66ea64
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/91e0af19/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0f66ea64/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
