@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 19:31 JST
+- 書き出した時刻: 2026-12-14 19:34 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 19:29 | workflow_dispatch | work/1214-sug | in_progress | #2770（49265470549） |  |
+| 2026-12-14 19:29 | workflow_dispatch | work/1214-sug | success | #2770（49265470549） | 2分10秒 |
 | 2026-12-14 19:07 | workflow_dispatch | work/1214-rsc | success | #2769（49261512945） | 1分10秒 |
 | 2026-12-14 19:05 | workflow_dispatch | work/1214-rsc | success | #2768（49261225049） | 1分04秒 |
 | 2026-12-14 18:39 | workflow_dispatch | work/1214-itj-fast | success | #2767（49256508020） | 2分06秒 |
@@ -280,11 +280,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 19:32 | push | cloudflare | in_progress | #1434（49266033357） |  |
 | 2026-12-14 19:19 | workflow_dispatch | work/1214-sug | success | #1433（49263713025） | 7分36秒 |
 | 2026-12-14 14:31 | push | cloudflare | success | #1432（49220040508） | 1分07秒 |
 | 2026-12-14 11:32 | push | cloudflare | success | #1431（49199079314） | 4分18秒 |
 | 2026-12-14 11:08 | workflow_dispatch | work/1214-itj | success | #1430（49196313047） | 7分52秒 |
-| 2026-12-14 11:03 | push | cloudflare | success | #1429（49195831691） | 3分49秒 |
 
 ## regenerate-saikyo.yml
 
@@ -306,11 +306,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 19:32 | push | cloudflare | success | #195（49266033361） | 1分18秒 |
 | 2026-12-14 11:32 | push | cloudflare | success | #194（49199079332） | 0分30秒 |
 | 2026-12-14 10:56 | push | cloudflare | success | #193（49195047574） | 0分43秒 |
 | 2026-12-14 08:48 | push | cloudflare | success | #192（49180915243） | 0分33秒 |
 | 2026-12-13 21:21 | push | cloudflare | success | #191（49108931296） | 0分41秒 |
-| 2026-12-13 11:08 | push | cloudflare | success | #190（49054801920） | 0分38秒 |
 
 ## research-candidates.yml
 

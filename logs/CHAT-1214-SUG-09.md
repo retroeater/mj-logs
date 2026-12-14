@@ -179,6 +179,17 @@ CHAT-1214-SUG-08（saikyo/vs の部品への移行、log/・calendar/ の消す�
 
   中央値: 佐 max 0→0・sd 9.9→3.6、さとう max 0→0・sd 8.1→3.5。スクリプトは +5ms を超えて増えず、フレームの最大も増えない（同じ水準の内）。手元のサーバと worktree は片付けた。
 
+- 全ページの再生成: regenerate-page.yml を work/1214-sug で all・dry_run なしで手動実行（run 49263713025、2026-12-14T10:19:37Z に起動、10:27 ごろ success）。コミット fa1f24b5d8 の差は4ファイル・6行:
+  - rh_results_detail.html 3行: 共演者の名前の字体（北条 → 北條 が2行、高橋 → 髙橋 が1行）。シートの変更による差として見込みの内
+  - workers/ask/data.json 1行（JSON の1行）: players のキーが「髙橋健次」から「高橋健次」へ（名前の字体。シートの変更による差として見込みの内）
+  - sitemap-pages.xml 1行（rh_results_detail.html の lastmod）、sitemap-saikyo.xml 1行（saikyo/vs/ の lastmod。SUG-08 で手で入れた `<script>` の行のコミットから導いた日付）
+  - saikyo/vs のページの `<script>` の行: 差なし（SUG-08 で手で入れた行と生成が一致）
+  - 書籍の節: 差なし。取り込んだ cloudflare にすでに戻っていた（トップの `id="top_books"` は 4835d871a2〈2026-12-14T01:59:17Z の再生成〉、pro/ の個別ページは d2e298da48〈01:19:55Z〉。作業ツリーで index.html に「書籍」4か所、`pro/*/index.html` で「書籍」を含むのは37件）
+  - 見込みの外の差は無い
+- 再生成のコミットを取り込んだ後のテスト: node は pass 189・fail 0、python は OK（skipped=1）
+- docs/notes: saikyo-page-design.md「対戦成績」の1段目と static-generation.md「候補の部品」の saikyo/vs/ の行に、「戻る」で「変更」の途中なら元の選手のカードに戻すこと（`restore`）を足した
+- docs/decisions/site-review.md に SUG-09 の節を足した
+
 <!-- guide-links -->
 ---
 
