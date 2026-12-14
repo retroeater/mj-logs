@@ -1,0 +1,70 @@
+# CHAT-1214-ITJ-04
+
+- 着手日時: 2026-12-14
+- 対象issue: #415
+- ブランチ: work/1214-itj-fast
+- 着手時HEAD: db5848b700
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）
+Chat-Ref: CHAT-1214-ITJ-04
+マージ: 承認済み（チャットで）。ただし「止まる条件」のマージの条件を1つでも満たさなければマージせずに止まる（答えを変えない直しで、平野さんがこの条件でのマージを単独の問いで認めた。#372 の例外）。戻し方: 本番でおかしな答えが出たら、チャット側が docs/notes/branch-operations.md「マージを戻すとき」の手順で、この指示で入れた範囲を戻す指示を出す。報告の「マージ」の項に、入れた範囲（`<前>..<後>`）を書く
+貼る時機: いつでも（CHAT-1214-ITJ-03 は完了しマージ済み）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1214-itj-fast を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1214-itj-fast の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1214-itj-fast を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1214-ITJ-03 で入れた字体の比べ直しで、見つからない名前の問いのたびに名前の一覧を作り直し、手元の1問が 117ms から 957ms に遅くなった（#415 のコメント「2回目の自己レビューの提案」の1）。索引を一度だけ作って使い回す形にし、答えを変えずに時間を戻す。あわせて同じコメントの提案5（同じ人の表記が大会どうし・名簿と大会で違う件が0であること）をテストで止める。
+
+### 決定（2026-12-14、平野さん）
+- #415 の提案1（索引を一度だけ作る）と提案5（表記違いが0であることをテストで止める）を今直す。提案2・3・4・6 は #415 に記録したままにする（今のデータでは起きないか影響がない）
+- この指示のマージは「止まる条件」のマージの条件ですべて確かめられたら行う
+
+### 前提（チャット側。平野さんの決定ではない）
+- 今の作り（チャット側が cloudflare db5848b7 で読んだ。着手時に確かめ直し、食い違えば止まる）: `workers/ask/src/query.mjs` の `plainAnywhere()`（105行）が、5大会の名前と名簿をそろえた一覧を呼ばれるたびに作り、`resolveName()` の中（170行）から呼ばれる。ほかの比べ直しの経路（`memberNamed()`・`namesIn()`・`crossName()` など）にも同じ作り直しがあるかは要確認
+- 索引を持つ場所（data のオブジェクトに一度だけ作る、モジュールの WeakMap など）は実物に合わせて選んでよい。データが入れ替わったとき（要求ごとに読み直す作りなら、その単位）に古い索引を使わない作りにする
+- ITJ-03 の確かめ（mj-logs の logs/CHAT-1214-ITJ-03.md「全面の比べ」）: 名前 2,051個から作った問い 6,248・組 118,712 で、`resolveName()`・`nameCandidates()`・`recordNames()`・`memberMatches()`・`memberNamed()`・`namesIn()`・`crossName()` の答えを変更の前後で比べた（手元で30分あまり）。比べのスクリプトは残っていない見込みなので、同じ形で作り直してよい（後で使えるなら docs/notes/cloud-sessions.md「作業ファイルの置き場所」に置く）
+- 1問の時間 117ms・957ms は ITJ-03 の手元の計測（同じ問い・同じ手元の条件で測り直して比べる）
+- 書く前にチャット側が見た時点では、`workers/ask/src` を変える未マージの work/ ブランチは無かった
+
+## 手順
+1. #415 にこの指示の着手中のコメントを残す（本文・状態・ラベルは変えない）。「前提」の今の作りを確かめ、作り直しが起きている箇所を洗い出してログに書く。変更前に、見つからない名前の問い（字体の違う問い・表のどの字も含まない問い）の1問の時間を測る。
+2. 索引を一度だけ作って使い回す形に直す。テストを足す（索引を使い回しても答えが同じ／データが変わったら索引も作り直される／提案5: 実データで同じ人の表記が大会どうし・名簿と大会で違う件が0）。足したテストは、変更前のコードでは落ちることを確かめる（提案5のテストは、今のデータで通ることだけ確かめればよい）。`docs/notes/ask-worker.md` に関係する記述があれば実物に合わせて直す。
+3. ITJ-03 と同じ形の全面の比べ（ITJ-03 を入れた後の cloudflare と、この変更の後）と時間の測り直しを行い、CLAUDE.md の自己レビューの後、下の条件を満たせばマージし、`Workers Builds: mj-ask` の check-run を確かめる。#415 に結果（時間の前後と、比べで変わった組の数）をコメントする。
+
+## 止まる条件
+- 「前提」の今の作りが実物と違う
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` で確かめる）が、この指示で変える関数の同じ行・関数を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く、#277）
+- 直すのに、答えや照合の順を変える必要が出た（変えずに報告する）
+- マージの条件（1つでも外れたらマージせずに止まる）:
+  - `node --test workers/ask/test/*.test.mjs` と `python3 -m unittest discover -s scripts/tests` がすべて通る
+  - 全面の比べで、答えが変わった組が0
+  - 見つからない名前の問いの1問の時間が、手順1で測った今の値より下がり、ITJ-03 より前の水準（手元の同じ条件で測った値。117ms 前後）の2倍以内に収まる。収まらなければ、測った値を書いて止まる
+  - 差分の範囲が `workers/ask/`・`docs/notes/ask-worker.md`・`docs/decisions/`・`docs/logs/` に収まる
+- 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+- マージ後の check-run の失敗は、今回の変更によるものなら止まる。無関係なら原因を報告に書いて残りを進めてよい。`Workers Builds: mj-ask` の結果が15分で出なければ「未確認の項目」に回して完了にする
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（決定は docs/decisions の分野のファイルへ）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-ITJ-04.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj db5848b7）: https://github.com/retroeater/mj-logs/tree/main/guide/db5848b7
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
