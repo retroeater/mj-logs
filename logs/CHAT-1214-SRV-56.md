@@ -75,15 +75,39 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 - SRV-51 のログから、順位変動 race/ の土台の行を読み直した。怪しい A は 52 件、B は 6 件。今の style.css で全件の場所が見つかり、ずれは 0（止まる条件の ±5 に当たらない）
 
+### 確かめ方
+
+- 解析: SRV-55 の解析（規則ごとに、当たる要素で宣言がカスケードに勝つかを状態ごとに見る）を作業ブランチの `git archive` を手元のサーバで配って回した。
+  - ページは SRV-55 と同じ 146（houou/ 系・race 4・予想・pro/ の見本・最強戦など）。
+  - 条件は明暗 × 390/520/800/1280、タッチ（hover:none）の 390、動きを減らす、印刷の 11。
+  - 外部の画像を「1画素の画像を返す」に変え、チップの `has-img`・選手の写真が読めた状態を見た。
+  - 画像を断つ（`.is-initial`）状態は、race・予想・選手のページに絞った 2 本目で見た。
+- race ページで足した JS の状態:
+  - Tab での焦点（`:focus-visible`）。
+  - 表を押す・Esc での一時停止。
+  - 節のラベルで飛ぶ（2つ目・最後〈もう一度見る〉）。
+  - もう一度見る（`snap` の瞬間と、帯が `:not(.bands)` から入る途中）。
+  - 期の前後。
+  - シートを開いてリーグを選び「完了」。
+  - 読み込みの失敗。
+  - 再生中を 0.2 秒ごとに 10 秒（`rise`・`gone`・`.mj-race-play.hide`）。
+- カスケードでは勝つが効かない持ち越し（親が grid の子の `flex`、`display: contents` の要素の `flex`・`align-items`・`min-width`、`display: block` の `gap`、`animation: none` の `animation-delay`）は、6 つの条件で全ページの要素と親の計算値を見た。
+  - タブのボタンの親はいつも grid。
+  - `.mj-houou-term-left`・`.mj-houou-term-after` はいつも `display: contents`。
+  - `.mj-houou-menu` はいつも block か none で、段組なし。
+  - トップのカードの `animation-name` はいつも none。
+- 持ち越しのコメントの直し（2回目のレビューの要修正2件と提案）は先に入れた: 期の行の区画、紺の点・紺の線、「地の色」→「面の色」、アイコンの書き方、R-12 に `--mj-race-ctl`。
+- 撮り比べの「描画の揺れ」の決まりを docs/notes/design.md「更新のしかた」に足した（50af67caf3）。撮り比べの手順を書いた文書と、SRV-27 の既知のノイズを引いている docs の箇所は無かったので、決定のとおり design.md にした。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 000915cd）: https://github.com/retroeater/mj-logs/tree/main/guide/000915cd
+ガイド文書（この版を写した時点の最新、mj 2ec72fce）: https://github.com/retroeater/mj-logs/tree/main/guide/2ec72fce
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
