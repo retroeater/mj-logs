@@ -68,15 +68,69 @@ CHAT-1214-RSC-65（判断待ち）の続き。RSC-64・65 の目的のまま: �
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。0章ゲートは指示文の最後の行で確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+  - #388 は open で、他のセッションの着手中のコメントは無かった。着手中のコメントを書いた（issuecomment-7695650478）。
+  - work/1214-rsc-prof はリモートの 2f7800191d にあった。work/1214-rsc はマージ済みだったので origin/cloudflare まで fast-forward した。
+  - 未マージの work/ で `scripts/research_candidates.py`・`scripts/lib/candidates_book.py` を変えているのは origin/work/1115-rsc-autowrite（マージしないと決まっている。docs/decisions/automation.md）と work/1214-rsc-prof（このコード）だけだった。
+- コードの差分（work/1214-rsc-prof の 7936808508）:
+  - モデルと検索・取得の回数は、すでにワークフローの入力（`model`・`max_uses`）で変えられた。
+  - 足したのは2つ。
+    - 入力 `targets` に「誕生日」「出身地」を書くと、その項目だけを調べる。両方が空の人は、項目ごとに別の run で調べる。
+    - 候補タブに、どれかのモデルの行がある項目は調べ直さない。足さないと、モデルを上げた試しで RSC-65 の試しの10人を、また調べてしまう。
+  - テストを2本足した。`python3 -m unittest discover -s scripts/tests` は OK（skipped=1）。
+  - レビュー（新しい文脈のサブエージェント、差分だけ）の結論は問題なし。
+    - 修正前のコードに新しいテストを当てると落ちることを確かめた。
+    - 低の指摘（名前を指定した人が絞った項目に当たらないときの文言、同じ項目を重ねたときの表示）は、直さないことにした。
+- dry-run（run 49266461586、`targets` 誕生日）: 対象 27人・27件。実行サマリに名前が出ないことを確かめた。
+- 誕生日の全件（run 49266805366、claude-haiku-5-5・`max_uses` 2・`max_cost` 2。10:37:02〜10:40:50 UTC、約4分）:
+  - 結果: 27件。照合済み 0・未照合 1・見つからない 26。
+  - 実額: $0.6404。要求は27回、検索は52回、取得は17回。
+- 出身地の強めた試し（run 49267577791、claude-sonnet-5-5・`max_uses` 4・`max_cost` 3。10:41:26〜10:43:36 UTC、約2分）:
+  - 対象: RSC-65 の試しの10人を除いた、先頭の10人。実行時点で、候補タブの行を除いた出身地の対象は 395人・395件だった。
+  - 結果: 10件。照合済み 0・未照合 2・見つからない 8。
+  - 実額: $1.3501。要求は10回、検索は22回、取得は3回。
+  - 止まる条件「出身地の強めた試しの10人で「見つからない」のほかが3人未満」に当たった（2人）。出身地の残りは回していない。指示のとおり、状態は完了にする。
+- 実額の合計:
+  - この指示: $1.9905
+  - 出身地（RSC-65 の試しを含む）: $1.5756
+  - RSC-65 からの合計: $2.2160
+- 書いた先は候補タブだけ（37行）。
+- work/1214-rsc に origin/cloudflare を取り込んだ（他のセッションのコミットがあり、fast-forward できなかった）。衝突は無かった。
+- RSC-65 のログの状態の末尾に「/ 続き: CHAT-1214-RSC-66」を足した。
+- docs/notes/research-candidates.md の「種別」の表に Q の行を足した。
+- #388 に完了のコメントを書いた（issuecomment-7695936842、件数だけ）。
+- check-assets（bd4ec5341e）が success だったので、cloudflare にマージした（73ca956d2c..bd4ec5341e）。
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-rsc（ログ・決定・research-candidates.md）、work/1214-rsc-prof（種別 Q のコード。7936808508 まで push 済み。マージしない、削除しない）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-RSC-66.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-rsc
+- 確認用URL: なし
+- マージ: ログ・決定・docs/notes/research-candidates.md（73ca956d2c..bd4ec5341e、このあと最終ログを docs/logs のみで追いの push）
+- issue: #388（着手中と完了のコメント）
+- 判断が必要なこと:
+  - 誕生日は全件の27件を回した。照合済み 0・未照合 1・見つからない 26（$0.6404）。
+  - 出身地は、強めた試しの10人で照合済み 0・未照合 2・見つからない 8（$1.3501）。「見つからない」のほかが3人未満だったので、残りの約385人は回していない。
+  - 候補タブの Q の行のうち未照合は、RSC-65 からの合計で4件ある。採るかどうかと、採るときの入れ先（誕生日は名簿か「プロ」シートか）は、平野さんが候補タブを見て決める。
+  - 残りの出身地を、別の手段（連盟の公式のプロフィールを読むなど）で調べるかどうか。
+- 未確認の項目:
+  - 「見つからない」の理由は見ていない（候補タブの備考にある）。ログに名前を書かないため、実行サマリにも出していない。
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 88252c88）: https://github.com/retroeater/mj-logs/tree/main/guide/88252c88
+ガイド文書（この版を写した時点の最新、mj 6d5a2878）: https://github.com/retroeater/mj-logs/tree/main/guide/6d5a2878
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d5a2878/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
