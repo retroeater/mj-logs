@@ -104,6 +104,53 @@
 - `scripts/tests/test_saikyo_vs.py`: SUG-08 は `JS_FUNCTIONS` の行と末尾のテストを変える。こちらは `JS_FUNCTIONS` の行を変えずに済ませる（`run_js()` と照合のテストだけ変える）
 - `assets/log.js`: SUG-08 が変えているが、この指示では変えない
 
+### 表と実装（ff278ec1b5・77884cbf66）
+
+- 表の置き場所: `assets/search_match.js` の `VARIANTS`（`[字, 寄せる先, 印]`、33行）。`scripts/lib/results.py` は `load_variants()` で同じ配列を JSON として読む（JSON ファイルを別に置かず、ページの通信を増やさない形）。`mjSearch` に `VARIANTS`・`fold` を足した
+- 中身（データ〈下の 2,080 個〉に出る字と、決定の例の字）:
+  - 狭い（9）: 髙→高・﨑→崎・嵜→崎・邊→辺・邉→辺・齋→斎・齊→斉・濵→浜・濱→浜
+  - 旧字体・簡体字（24）: 嶋→島・嶌→島・澤→沢・櫻→桜・廣→広・會→会・榮→栄・壽→寿・將→将・條→条・眞→真・當→当・藏→蔵・瀧→滝・萬→万・證→証、简体の边→辺・齐→斉・斋→斎・泽→沢・岛→島・樱→桜・滨→浜・广→広
+  - 入れなかった字: データに出るが別の字として使われることのある冨（富）・凜（凛）・渕（淵）・龍（竜）・𠮷（データに無い）。決定の「など」の範囲の判断なので足していない
+- `normalize()`（JS・Python）: 今の4段の後に表で寄せる。寄せる先は表の字にしない（続けて寄せない）
+- `assets/title.js` の入口の `normalize()`: 表の `fold()` を通す（期・大会名にも掛かるが、両方をそろえるので当たりが増えるだけ）。読み・ローマ字の引く語は前から `mjSearch.keys` なので自動で入る
+- `assets/saikyo.js` の `playerKey()`: `mjSearch` があればその `normalize()`。個人成績（`players_head`）に `search_match.js` を足した。対戦成績（saikyo/vs/）は上の重なりで外し、`簡略化:` を残した
+- league.js・pro.js・live.js・calendar.js・top_ask.js・video_wayhome.js は `mjSearch.normalize()` を通るので変えていない
+
+### 別の2人が同じ表記になる組
+
+- 数え方: workers/ask の data*.json（5大会の players・people・別名）、data-profile.json の profiles・titles、data-schedule.json の members の名前 2,080 個
+- 出所ごと（1つの大会〈別名でつないだ同じ人は1人〉・profiles・titles・members・サイトの索引 houou/ouka/jwrc/wrcr/pro〈旧名は同じ人〉・title の search.json）: どれも **0 組**。テスト `scripts/tests/test_search_variants.py` の `NoCollisionTest`
+- 出所をまたいで1つにまとめると（別名でつながる名前を同じ人とし、ほかは名前ごとに別の人とみなす）1組: `髙橋健次`（data.json の鳳凰戦 17期 C2）と `高橋健次`（data-profile.json の titles、第9期新人王戦）。別名でつながっていないだけで同じ人と見られる（年代が合う）が、ここからは確かめられない。サイトの検索は索引ごとに引くので、この組は検索の結果を変えない（タイトル戦の索引には `高橋健次` だけ、鳳凰戦の索引〈houou/search.json〉には `髙橋健次` が無い）。出所をまたいで名前を引く Worker（次の指示）で効く
+- 字体をそろえない今の normalize() では、出所ごと・まとめても 0 組
+
+### 別名の行で表があれば要らなくなるもの
+
+- シート「別名」はこの環境から読めない（SHEETS_READER_SA_KEY が無い）。写し（workers/ask の data*.json の aliases・title/search.json の a・saikyo/players の saikyo_aliases、計 41 行）で数えた
+- 表の字を含む行は5。表で要らなくなるのは3（日髙志穂→日高志穂・松嶋桃花→松島桃花・髙橋信夫→高橋信夫）。残る2は江嵜晋之介→江崎しんのすけ（字体のほかも違う）・齋藤匡蔵→齊藤匡蔵（斎と斉は別の字）
+- CHAT-1214-AIC-124 の「12 行」はシートの全行で数えたもの（写しに出ない行を含む）と見られる。この指示では行を消していない
+
+### テスト
+
+- 自分の変更で落ちると分かっていた既存のテストを直した: `test_search_match.py`（まとめる前の照合の写しを基準にしていたので、基準の normalize() に同じ表を足した。直す前は houou・jwrc・wrcr・pro の索引で「中島」「渡邉」「高橋」など15語が違うと出た）、`test_saikyo_vs.py`（search_match.js の normalize() を正規表現で切り出していたのを require に。`run_js()` で mjSearch を先に置く。`JS_FUNCTIONS` の行は変えていない）、`test_title_js.py`（prepare() の写しと Python の norm() に表を足した）
+- 足したテスト `scripts/tests/test_search_variants.py`（7本）: 表の形／Python で両方向／JS と Python が同じ／JS の表と Python の表が同じ／`mjSearch.rank` と title.js の `readingKeys` で各字の両方向で引ける／出所ごとにぶつかる組が0（ワーカーのデータ・サイトの索引）
+- 修正前のコードで落ちることの確かめ: origin/cloudflare の作業ツリーに新しいテストだけを置くと 7本中5本がエラー（表が無い）。表だけを置いて寄せない形（`fold` を外した search_match.js・title.js・results.py）にすると `test_search_hits_both_ways`（`['髙<-高', '高<-髙', '﨑<-崎', …]`）と `test_python_folds_both_ways`（`'髙田一郎' != '高田一郎'`）が落ちる。ぶつかる組の2本は守りのテストで、修正前でも通る（`collisions()` が作った組〈髙橋A・高橋A〉を拾うことは別に確かめた）
+- 全体: `python3 -m unittest discover -s scripts/tests` → Ran 3309 tests, OK (skipped=1)。`node --test scripts/tests/js/*.test.js` → pass 180 fail 0（再生成のコミットを取り込んだ後にも同じ結果）
+
+### docs（77884cbf66）
+
+`search_match` と `#415` で docs を検索し、照合の記述を直した: docs/notes/design.md（#415 の行）・site-findings.md（表記ゆれの行）・pro-pages.md（照合の規則）・title-pages.md（入口の検索）・live-page-design.md（全文検索の正規化）。perf-baseline.md（計測の記録）・new-site-design.md（退役した文書）・ask-worker.md（Worker は次の指示）は変えていない
+
+### 全ページの再生成（regenerate-page.yml、all、run 49196313047、success、1d1acbb0e8）
+
+| 種類 | ファイル | 行 | 見込みか |
+|---|---|---|---|
+| 照合を寄せたページで search_match.js を読む行 | saikyo/players/index.html | +1 | 見込み |
+| 上の変更による lastmod | sitemap-saikyo.xml | 1 | 見込み（生成物の変化に伴う） |
+| 書籍の節（「書籍」シートの読み込み） | pro/ の37ページ・index.html（トップの書籍・今日は何の日の書籍の行）・workers/ask/data-profile.json（37人の books） | pro/ 434行・index.html 168行など | シートの変化で説明できる（CHAT-1214-SUG-07 の時点で書籍のシートの見出しが重複して読めず、本番の書籍の節が消えていた。今回の生成では読めて戻った） |
+
+- title/ のページは変わらない（入口は前から search_match.js を読む）。JS の版の印はページに無い（search_match.js の Cache-Control は `public, max-age=0, must-revalidate`、perf-baseline.md）
+- 見込みの外の行: なし
+
 <!-- guide-links -->
 ---
 
