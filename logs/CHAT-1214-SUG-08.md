@@ -103,15 +103,125 @@
 - 写さない検査（scripts/tests/test_suggest_component.py）の許可リストは `{"saikyo.js"}`。今の saikyo.js は役割 option も aria-activedescendant も書かない（saikyo/players は段1で部品へ移り、saikyo/vs はリンクの並び）ので、許可リストが無くても検査は通る形
 - 移す前の重さ（ヘッドレス Chromium、390×844・hasTouch、CPU 6倍遅く、8回の中央値。手元のサーバ）: saikyo/vs「佐」フレームの最大 0（50ms 超なし）・LoAF のスクリプト 0・スクリプトの合計 10.8ms・候補 8件。「さとう」0・0・7.8ms・4件
 
+### 実装（4888031322・1496194543）
+
+- assets/saikyo.js（対戦成績の節）:
+  - 候補を部品へ移した。pro/compare と同じく、一覧は側ごとに1つ（HTML の `#saikyo_vs_suggest` は左、右の `#saikyo_vs_suggest_right` は JS が作る）
+  - 行は `li[role=option]`（itemClass `.mj-saikyo-n-suggest-item`）。中身は今までどおり写真・名前・「N回」「N人」・›
+  - 選ぶと `location.href` で `?name=` へ移って読み直す。照合（vsKeys・playerKey）・並び（rank、同卓の多い順）・上限 8 は `vsHits()` にまとめた
+  - `pickOnly`（1件の Enter は選ぶ）。`onEscape` で `restoreCard`。変換を取り消す Esc は document の Esc（bindFilterKeys）へ届けない
+  - 「変更」の戻しはカードの focusout（移った先がそのカードかその側の一覧なら戻さない。判断6）にし、`vsLeavesField`・`endPress`・`partOf`・`choosing`・`clearing`・Tab で候補へ移る処理と Shift+Tab の処理・`applySuggest` の 120ms のタイマー（#708 の件）を消した
+  - 入力の前に出す同卓者は、部品が空欄の行を max で切らないので、ページ側で8人に切る（レビュー1回目の要修正、1496194543）
+- assets/log.js・assets/calendar.js: 消すボタンの mousedown で既定を止める（押す間に欄を離れない）
+- generate_saikyo_pages.py: 対戦成績のページで suggest.js を saikyo.js より先に読む。saikyo/vs/index.html には生成と同じ行を手で入れた（シートの鍵が手元に無い）
+- style.css: `.mj-saikyo-n-suggest-item`（字の色・押したときの地はリンクだったときの行のまま、↑↓ で選んだ行は houou/ の候補と同じ印）。style.min.css を作り直した
+- 写さない検査（test_suggest_component.py）: 許可リスト（`NOT_MIGRATED`）とその存在の検査を無くし、「役割 option・aria-activedescendant を書くのは suggest.js だけ」の1本にした。理由: 全ページが移り、空の許可リストを残すと何も確かめない定数と検査が残るため（コード規約の「後のため」の雛形を作らない）
+- 検査:
+  - suggest_pages.test.js に (5) saikyo/vs の6本（右の欄の同卓者と1件の Enter・Esc の2段・変換中の Esc・focusout の戻し・入力前の同卓者の上限・古い HTML）と (6) log/ の1本
+  - calendar.test.js に消すボタンの1本
+  - ime_enter.test.js の saikyo/vs を option と `location.assigned` で見る形に直した
+  - test_saikyo_vs.py の vsLeavesField の検査を消した（関数を消したため）
+- 足した検査が、対象を外すと落ちることを8件で確かめた:
+  - log の mousedown
+  - calendar の mousedown
+  - 変換中の Esc の止め（?name= で開くと document の Esc は右の欄に付くので、選手を選んでいない形の検査に分けた）
+  - focusout の戻し
+  - cloudflare の saikyo.js に戻す（3本落ちる）
+  - log.js に option を書く（写さない検査が落ちる）
+  - 入力前の上限の slice
+
+### テスト
+
+- `node --test scripts/tests/js/*.test.js`: 188 件 pass
+- `python3 -m unittest discover -s scripts/tests`: 3300 件 OK（skipped 1）
+
+### 重さ（移す前〈origin/cloudflare の worktree〉と後を交互に8回、中央値。CPU 6倍遅く）
+
+| 語 | フレームの最大 前→後（ms） | LoAF のスクリプト 前→後（ms） | スクリプトの合計 前→後（ms） | 候補 |
+|---|---|---|---|---|
+| 佐 | 0→0 | 0→0 | 11.5→3.7 | 8件・8件 |
+| さとう | 0→0 | 0→0 | 8.2→3.2 | 4件・4件 |
+
+- 判定: スクリプトの増加 ≤5ms、フレームの最大の増加 ≤15% を満たす（50ms 超のフレームは前後とも中央値で無し。後の「佐」で1回だけ 63ms）
+- 移す前と後で「なつめ」（0件の行）・「かつまた」・「さとう」・「佐」の件数と右端の数、`?name=` で右の欄に触れたときの同卓者（8件・右端）は同じ
+
+### 操作の確かめ（ヘッドレス Chromium、390×844・hasTouch、手元のサーバの作業ツリー）
+
+| ページ | 操作 | 結果 | 見たもの |
+|---|---|---|---|
+| saikyo/vs/ | ひらがな「なつめ」 | OK | 0件（「該当する選手はいません」。移す前と同じ） |
+| saikyo/vs/ | ひらがな「かつまた」 | OK | 1件 |
+| saikyo/vs/ | ひらがな「さとう」 | OK | 4件・行の id mj_suggest_1_0 |
+| saikyo/vs/ | 変換中の Enter | OK | 移らず候補は出たまま |
+| saikyo/vs/ | 変換中の Esc | OK | 候補も欄の語もそのまま |
+| saikyo/vs/ | Tab | OK | 候補を閉じて次へ（欄の消すボタン） |
+| saikyo/vs/ | 候補を出したまま消すボタン（page.tap） | OK | 欄は空・フォーカスは欄のまま・候補は閉じる |
+| saikyo/vs/ | ↑↓ と Enter | OK | 選んだ行で ?name= へ移って読み直す |
+| saikyo/vs/ | 選ばずに Enter（2件以上） | OK | 移らない（移す前は先頭を選んだ。判断3） |
+| saikyo/vs/ | 1件の Enter | OK | 選んで ?name= へ |
+| saikyo/vs/ | 右の欄に触れる（?name=A） | OK | 同卓者 8件（直す前は 49件）・右端「N回」 |
+| saikyo/vs/ | 指で候補の行を押す（page.tap） | OK | ?name=A,B へ移り勝敗を出す |
+| saikyo/vs/ | 「戻る」 | OK | 1人目のページ・候補は閉じたまま |
+| saikyo/vs/ | Esc の2段（「変更」の途中） | OK | 1回目: 候補だけ閉じる / 2回目: 元の選手に戻る |
+| saikyo/vs/ | 「変更」で候補を出して欄の外（題名）を押す | OK | 候補を閉じて元の選手に戻る |
+| saikyo/vs/ | 「変更」で候補の行を指で（page.tap） | OK | 選び直して ?name= へ |
+| log/ | 欄に打ってから消すボタンを指で（page.tap） | OK | 欄は空・フォーカスは欄のまま |
+| calendar/ | 欄に打ってから消すボタンを指で（page.tap） | OK | 欄は空・フォーカスは欄のまま |
+
+- JS のエラー: なし
+
+### dry_run
+
+- regenerate-page.yml（saikyo_pages、dry_run、compare_ref=origin/cloudflare、run 49189491203）: 成功。再生成で変わったファイル 0 件・比べた差 0 件（手で入れた `<script>` の行と生成が一致）
+
+### docs/notes（25b7490738）
+
+- saikyo-page-design.md の対戦成績の1段目（「変更」の戻し・キー・一覧の作り）と、static-generation.md の「候補の部品(assets/suggest.js)」（使っているページ・古い HTML・log/ と calendar/ の手当・許可リストを無くしたこと）を直した。static-generation.md の SUG-06 で行がつながっていた箇所（「…SUG-06）log/ と calendar/ は…」）も直した
+
+### レビュー（新しい文脈のサブエージェント）
+
+| 回 | 対象 | 要修正 | 扱い |
+|---|---|---|---|
+| 1 | 4888031322 | 入力の前の同卓者が8人で切れない（本番のデータで最大66行） | 直した（1496194543、検査を1本）。生成物・データは変えず、画面は移す前の8人に戻る |
+| 1 | 同 | 提案: 「戻る」でカードが「変更」の途中（検索欄）のまま残る（移す前は次にどこかを押すと戻った）／値のある欄に戻ったとき候補を出さない（部品は空欄のときだけ focus で描く）／候補がリンクでなくなり新しいタブで開けない | 直していない。前2つは決定に無い形を足すことになるので、判断が必要なことに書いた。3つ目は pro/compare と同じ形 |
+| 2 | 1496194543 | なし | 提案なし。直す前の idle に戻すと足した検査だけが落ちることを、レビュー側でも確かめた |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1214-sug
+- ログ: https://github.com/retroeater/mj/blob/work/1214-sug/docs/logs/CHAT-1214-SUG-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-sug
+- 確認用URL: プレビューあり（URL は最終報告）
+- マージ: 未（判断待ち。指示のとおり止まる）
+- issue: #752（段4の状態をコメント。閉じない）
+- 判断が必要なこと:
+  - iPhone のプレビューで次の①〜⑦を見てほしい。saikyo/vs/:
+    - ① かなを打ち、変換しないまま候補の行を指で押す
+    - ② 確定してから押す
+    - ③「変更」を押して候補を出し、欄の外を押す（元の選手に戻るか。余白・VS の印など、押してもフォーカスが移らない所も）
+    - ④ 候補を出したまま欄の消すボタンを押す（「変更」の途中でも、カードが元の選手に戻らず、キーボードが閉じないか）
+    - ⑤ 選んで移った先から「戻る」
+    - ⑥ 変換中にキーボードを閉じる
+  - log/ と calendar/:
+    - ⑦ 欄に打ってから消すボタンを押す（キーボードが閉じずに欄が空になるか）
+  - 移して変わった動き（決定どおり）: 候補が2件以上あるときに選ばずに Enter を押しても、先頭を選ばない（1件のときだけ選ぶ、判断3）。Tab は候補へ移らず、候補を閉じて次へ（判断4）。候補がリンクでなくなり、長押しで新しいタブに開けない（pro/compare と同じ形）
+  - レビューの提案で直していないもの（決定に無い形になるので判断を仰ぐ）:
+    - (a)「戻る」で戻ったとき、カードが「変更」の途中（検索欄）のまま残る。移す前は、次にどこかを押すと元の選手に戻った。pageshow で元の選手に戻す案がある
+    - (b) 値の入った欄にフォーカスを戻したとき（Tab で抜けて Shift+Tab で戻るなど）に候補を出さない。部品は空欄のときだけ focus で描く（ほかのページと同じ）
+  - 書籍の節: 着手時（2026-12-14）の本番では、トップと pro/ の個別ページ3件とも出ていない。シートを戻した後の再生成はまだ無い（最後は run 49181973333、2026-12-13T23:58:47Z）
+- 未確認の項目: 実機（iPhone の Safari）での操作。「欄の外を押す」で「変更」が戻るかは、Safari でフォーカスを受けない所を押したときに欄が blur するかによる（ヘッドレスでは題名を押して戻ることを確かめた）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2ec72fce）: https://github.com/retroeater/mj-logs/tree/main/guide/2ec72fce
+ガイド文書（この版を写した時点の最新、mj 70742b10）: https://github.com/retroeater/mj-logs/tree/main/guide/70742b10
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
