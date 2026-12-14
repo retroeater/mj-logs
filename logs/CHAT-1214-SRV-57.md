@@ -321,7 +321,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 4349・4351 | `.mj-houou-race .mj-race-name` | `overflow: visible / text-overflow: clip` | 消す | overflow・text-overflow を決める宣言がほかに無い（既定値と同じ）。全ての状態で計算値が変わらない |
 | 6433 | `.mj-houou-race .mj-race-seg button:active` | `transform: none` | 消す | 押したときに transform を付ける規則が無い（打ち消す相手が無い） |
 | 6296 | `.mj-houou-race .mj-houou-play-slot .mj-race-play:active` | `transform: none` | 消す | 同上 |
-| 6284・3384〜3386 | ``.mj-houou-race .mj-houou-play-slot .mj-race-play` と `.mj-race .mj-race-play`` | `position: static / left: 50% / top: 50% / z-index: 6` | 消す | position を absolute にする宣言がほかに無い（SRV-56 で消した）ので static のままで、left・top は効かない。外すと left・top・z-index の計算値だけ変わる |
+| 6284・3384〜3386 | ``.mj-houou-race .mj-houou-play-slot .mj-race-play` と `.mj-race .mj-race-play`` | `position: static / left: 50% / top: 50% / z-index: 6` | 消す | position を absolute にする宣言がほかに無い（SRV-56 で消した）ので static のままで、left・top は効かない。z-index は flex の子なので効くが、題の行に重なる要素が無い（自己レビューの指摘で理由を直した）。外すと left・top・z-index の計算値だけ変わる |
 | 3391・6290・6291 | ``.mj-race .mj-race-play` と `.mj-houou-race .mj-houou-play-slot .mj-race-play`` | `-webkit-backdrop-filter: blur(3px) / -webkit-backdrop-filter: none / backdrop-filter: none` | 消す | 3391 行のぼかしは 6290・6291 行が全てのブラウザで none に戻す。3 つとも消すと既定の none で、全ての状態で計算値が変わらない |
 | 6292 | `.mj-houou-race .mj-houou-play-slot .mj-race-play` | `transition: none` | 消す | transition を付ける規則が無い（外すと transition-property が既定の all に戻るが時間は 0） |
 | 3405・3407 | `@media (prefers-reduced-motion: reduce) の一覧` | `.mj-race .mj-race-seg button`・`.mj-race .mj-race-play`（transition: none） | 消す | この 2 つに transition を付ける規則が無い（一覧からセレクタを外した） |
@@ -349,6 +349,18 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 - work/1214-sug（CHAT-1214-SUG-08 ほか）が cloudflare にマージされていた（style.css に `.mj-saikyo-n-suggest-item` まわりの 20 行、assets/saikyo.js の候補を assets/suggest.js へ）。`git merge --no-edit origin/cloudflare` は衝突なし（7656075523）。作り直した style.min.css は取り込んだものと同じ
 - 取り込んだあとの木で、origin/cloudflare の style.min.css と取り込んだあとの style.min.css を撮り比べる（saikyo/vs/ の候補・画素の違いの出たページ・houou/・ouka/・wrcr/・jwrc/・title/ の 37 ページ × 10 条件）
+
+### 自己レビュー（1 回目）
+
+新しい文脈のサブエージェントに、指示文・`git diff origin/cloudflare...HEAD`（ログを除く）・コード規約を渡した。要修正 0、提案 4。
+
+| 指摘 | 扱い |
+|---|---|
+| 消した各宣言・コメント・docs の直し・style.min.css の一致（minify の出力と完全一致）・コード規約 | 問題なし（宣言ごとに HTML 831 件の body のクラス、JS のクラスの付け外し・setProperty、後の規則を確かめた） |
+| 提案1: 再生ボタンの `z-index` は flex の子なので効く（重なる相手が無いので見た目は同じ）。表の理由が不正確 | 直した（ログの全件の表の理由のみ） |
+| 提案2: padding を消したので `:root` の `--mj-saikyo-gutter`（style.css 1553 行）を読む所が無くなった。1546 行のコメント・docs/notes/saikyo-page-design.md 427 行も実物と合わない | 見送り（宣言は変えず、次の回へ。#734 にコメント） |
+| 提案3: docs/notes/design.md の「flex・grid でない要素の `min-width`」は誤読されやすい | 見送り（決定の文言どおり。言い換えは次の回の候補として #734 にコメント） |
+| 提案4: `.mj-houou .mj-houou-card` の `transition: none; animation: none`（5397〜5398 行）・5798 行の `animation: none` も打ち消す相手が無い。scripts/promo_video/saikyo/capture.mjs:123 が SRV-52 で消した `.mj-saikyo-n-hit-toggle` を探す | 見送り（範囲外。次の回の一覧に足して #734 にコメント） |
 
 <!-- guide-links -->
 ---
