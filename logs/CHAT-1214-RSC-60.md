@@ -195,15 +195,55 @@ Chat-Ref: CHAT-1214-RSC-60
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認とブランチの用意
+
+- Chat-Ref の重複: なし。0章ゲート: `## 指示` の末尾が指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし（指示文では行ごとに改行されている）
+- #388: open。未マージの `work/` で research_candidates.py・research-candidates.yml を触るのは work/1115-rsc-autowrite だけ（除く対象）
+- work/1214-rsc: CHAT-1214-RSC-59 でマージ済み（cloudflare の祖先）。origin/cloudflare（2a7e7ac3d3）へ早送りして使った（作り直しと同じ中身）
+- work/1214-rsc-o: origin/cloudflare から `git branch --no-track` で作り、このログの最初のコミット（1745036405）を取り込んだ（入力の3つの表をスクリプトがこのログの `## 指示` 欄から読むため。種別 O と同じ形）
+- 種別 O のコードはローカルの work/1213-rsc-old（062abb6b47）に残っていた。cherry-pick はせず（N・O など他の種別も一緒に入るため）、O の推奨の決め方・プロンプト・答えの形を写して新しい種別 P にした
+- 指示文の `gh workflow run` は、このセッションでは REST の `workflow_dispatch`（`gh api -X POST .../dispatches`）で代えた
+
+### 種別 P（work/1214-rsc-o、09eefff930・25b9938559・3084d0163a・e5e826d599）
+
+- targets は「A:1-32」「B:24,69」「C:2-13」の形（表の記号と番号）。表に無い番号は「表に無い番号（飛ばす）」に出す
+- A: 1冊1回。本人の本か（はい・いいえ・不明）・正式な書名・発売日・出版社・根拠・出典 URL（2件まで）
+- B: 1作品1回。答えの形・推奨（Y・N・要確認）の決め方は種別 O と同じ。検索・取得の回数は実行の入力 max_uses を 4（O の 2 の倍）にして回す
+- C: 1作品1回。「この作品の出演者の一覧に麻雀プロの〈登録名〉が含まれるか」を出演者の一覧の出典つきで答えさせる。TMDb の ID（「977871／1466115」は2つ、「796234／—」は1つ、空は引かない）は Wikidata の公式 SPARQL（`query.wikidata.org`、P4947）で引き、項目・日本語の題・公開日（P577）・出演者（P161 の日本語ラベル）に登録名がいるかを書く（UA に mj-internal。TMDb のサイトは読まない）
+- シートは読まず、どこにも書かない（main の先頭で P に抜け、認証・シートの処理の前に戻る）。モデル claude-haiku-5-5・キー ANTHROPIC_API_KEY_ONEOFF・Budget（1回の上限 --max-cost、$5 まで）は種別 N・O と同じ
+- Anthropic API の例外（利用の上限・クレジット不足など）でも、それまでの結果を出してから「途中で止めた」で止まる
+- テスト: 全体 OK（skipped=1）。新しい検査は変える前のコード（origin/cloudflare）では落ちる（errors=8）
+- 新しい文脈のサブエージェントのレビュー（2往復）:
+  - 1回目: 要修正なし。任意のうち、API の例外でも払った分の結果を出す・表C の出演者の列に TMDb の ID を付ける・名前を空白を除いて引き当てる・表に無い番号を出す、を入れた。表C の「RSC-54 との違い」の列は、スクリプトでなくこのログを書くときに RSC-54 のログと照らして足す
+  - 2回目: 要修正1（wikidata_fetch の 429 の引き直し・ID ごとのまとめに検査が無い）を直した（検査を足した）。任意のうち、既定の mock・届かなかったときの文言を直した。残した任意: 表に無い番号を出すかの判断が粗い、広く拾う except は traceback を消す
+
+### 試し（A・B・C から1件ずつ）
+
+| 試し | run | コミット | 対象 | 実額 | 要求・検索 | run 全体 |
+|---|---|---|---|---|---|---|
+| A | 49181663119 | 25b9938559 | A:31（東城りお 写真集） | $0.0227 | 1回・2回 | 36秒 |
+| B | 49181753900 | 25b9938559 | B:81（雀鬼くずれ、max_uses 4） | $0.0346 | 1回・3回 | 33秒 |
+| C | 49181836584 | 25b9938559 | C:37（今夜、世界からこの恋が消えても） | $0.0242 | 1回・2回 | 40秒 |
+| C 再 | 49182136004 | 3084d0163a | C:37（Wikidata を1回で引く形に直した後） | $0.0238 | 1回・2回 | 1分33秒 |
+
+- 試しの実額: $0.1053。どの回も利用の上限・クレジット不足のエラーは出なかった
+- 返る形（例）:
+  - A:31: 正式な書名「東城りお 1st写真集 Re:all【豪華版】」・本人の本か はい・発売日 2027-01-22（楽天と同じ）・出版社 ワニブックス・出典は版元と楽天のページ
+  - B:81: 荒正義・沢崎誠とも「不明〈闘牌指導。キャスト一覧に名前なし〉」・2003-02-15・劇場公開・推奨 要確認（RSC-54 と同じ）
+  - C:37: 萩原聖人「はい〈神谷幸彦（透の父）〉」、出典は出演者の一覧のページ（オリコン・ナタリー）
+- Wikidata: 1回目（ID ごとに1件ずつ引く形）は 977871 が引けた（Q117886591「今夜、世界からこの恋が消えても」・2022-07-29・出演者のラベルに萩原聖人なし）が、1466115 は「HTTP Error 429: Aggressively rate-limiting to 1 req / min - this rule was created during active wdqs outage」。1回の run の ID を全部まとめて1回で引き、429 なら61秒待って引き直す形に直したが、2回目（3084d0163a）も2回続けて 429 で届かなかった。Actions の IP はほかの利用者と共有のため、引き直しを5回までにした（e5e826d599）。届かなければ指示の分岐のとおり C の照らし合わせだけ飛ばして進める
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e88fee1b）: https://github.com/retroeater/mj-logs/tree/main/guide/e88fee1b
+ガイド文書（この版を写した時点の最新、mj 000915cd）: https://github.com/retroeater/mj-logs/tree/main/guide/000915cd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e88fee1b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e88fee1b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e88fee1b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e88fee1b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e88fee1b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e88fee1b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
