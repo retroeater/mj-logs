@@ -116,15 +116,39 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - 消した数: 宣言 53（規則ごと消えたもの 5 を含む）と `@keyframes` 2。style.css は 98 行減った。style.min.css を作り直した（f843cec296）
 - テスト: unittest 3281 件 OK（skip 1）、node 180 件 pass
 
+### レビュー（docs/notes/self-review.md、2 回）
+
+1 回目（差分全体。観点: 消すが本当にどの状態でも効かないか・残すの理由・コメント・受け持ちの外）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 表B 3365 `.mj-race-chip.has-img` の `color: transparent` は、どの状態でも 6557・6564 行（`.mj-houou-race .mj-race-chip`〈.has-img〉）が勝ち効かない。表B を「当たるか」で判定していた | 表の理由を「判定の誤り」に直した（宣言は変えず、#734 へ。次の回で消す）。解析の宣言ごとの勝ち負けでも勝たないことを確かめた |
+| 要修正: `.mj-houou-avatar` のコメントの「面の色」は `--mj-n-surface` を指す語で、アイコンの地（`--mj-n-avatar`）と合わない | 直した（9f5ed05bce、「地〈--mj-n-avatar〉」）。ほかに「面の色」にした所は `--mj-n-surface` で合っている（指摘のとおり） |
+| 提案: 3461 `.mj-race-play.hide` で効くのは `pointer-events` だけ | 表の理由を直した（2 回目の指摘でさらに直した） |
+| 提案: 3379 の効く状態が狭い | 表の理由を直した |
+| 提案: 今回の削除で、相手を失った宣言（初期値と同じ `height: auto` など）・動きを減らすの一覧の相手・参照の無い変数（`--mj-race-l`・`--mj-race-soft`）、残った `-webkit-backdrop-filter`・`left`・`top` ができた | 見送り（表の対象外。#734 へ。次の回の候補） |
+| 未了: 決定の節がまだ無い | 足した（下の決定のコミット） |
+
+2 回目（新しい差分だけ: 9f5ed05bce と表の直した 3 行）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 3461 の `pointer-events: none` も、ボタンが `visibility: hidden` なので働かない。行番号 6309 は消した後の番号（消す前は 6397） | 表の理由と行番号を直した（ログの表だけ。宣言は変えない。pointer-events はカスケードで勝つので、消すと計算値が変わる。3 宣言とも #734 へ） |
+| 要修正: 3379 の「出場なし」は small に入らない（入るのは「第n節まで」だけ） | 表の理由を直した |
+| 提案: 3379 の行番号をセレクタの行（3378）にそろえる | 見送り（表A はどの行も宣言の行で書いている） |
+| 提案: 3377 行の CSS コメントの「出場なし」が実物と合わない | 見送り（今回の範囲外。#734 へ） |
+
+2 回目の後に直したのはログの表だけで、コード・生成物は直していない。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eee45ef0）: https://github.com/retroeater/mj-logs/tree/main/guide/eee45ef0
+ガイド文書（この版を写した時点の最新、mj 66e02668）: https://github.com/retroeater/mj-logs/tree/main/guide/66e02668
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
