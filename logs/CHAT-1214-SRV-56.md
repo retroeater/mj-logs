@@ -59,15 +59,31 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示文の最後の行がログの `## 指示` の末尾と一致した
+- 同じ Chat-Ref のコミットは無い（`git log --all --grep=CHAT-1214-SRV-56` は着手ログのみ）。`SRV` は既存の系統の続き（最初の指示ではない）
+- #734・#528 は open
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている
+- 着手中のコメント: #734 issuecomment-7683014287、#528 issuecomment-7683014426
+- ブランチ work/1214-srv を origin/cloudflare（d7f7eb4c4b）から作った
+- 未マージで style.css を変えるブランチは work/1204-prp-nenpyo だけ。足すのは `.mj-pro-timeline`・`.mj-pro-dot`・`.mj-pro-tag` で、今回の対象と重ならない
+
+### 件数
+
+- SRV-51 のログから、順位変動 race/ の土台の行を読み直した。怪しい A は 52 件、B は 6 件。今の style.css で全件の場所が見つかり、ずれは 0（止まる条件の ±5 に当たらない）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d7f7eb4c）: https://github.com/retroeater/mj-logs/tree/main/guide/d7f7eb4c
+ガイド文書（この版を写した時点の最新、mj 000915cd）: https://github.com/retroeater/mj-logs/tree/main/guide/000915cd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md

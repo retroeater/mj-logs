@@ -54,17 +54,49 @@ CHAT-1213-TOP-89 が判断待ちで止めた作業ブランチ（「R_更新情�
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット 0 件。#748 は open、他セッションの着手中コメントなし（あるのは TOP-89 の着手と進み具合）。指示欄の末尾は指示文の末尾と一致。雛形の行の欠けなし。#748 に着手コメント（7683000938）
+- 作業ブランチ: work/1213-top2 はローカル・リモートとも 8170433555。`git merge --no-edit origin/cloudflare` で docs/decisions/top.md が衝突した（ログの先行 push より前。作業ブランチの用意として行った）
+  - 衝突は末尾への追記どうし（こちらは TOP-89 の節、cloudflare は TOP-87・TOP-88・TOP-90 の節）。両立するので両方を残し、番号順（87・88・89・90）に並べて解いた。節の中身はどちらも変えていない。解いた後の該当箇所（見出しの並び）:
+
+    ```
+    ## 2026-12-13（CHAT-1213-TOP-86）
+    ## 2026-12-13（CHAT-1213-TOP-87）
+    ## 2026-12-13（CHAT-1213-TOP-88）
+    ## 2026-12-13（CHAT-1213-TOP-89）
+    ## 2026-12-14（CHAT-1214-TOP-90）
+    ```
+  - docs/notes/static-generation.md は自動マージ。マージのコミット 2319190447。取り込みで `.github/workflows/` のファイルは変わっていない（`git diff --name-only HEAD^1 HEAD -- .github/workflows` が 0 件）ので、ワークフローの手動実行はやり直していない
+- 手順1: TOP-89 の `## 報告` は状態「判断待ち」・マージ「未」で、判断が必要なことは前提の (1)〜(9) と対応していた。origin/cloudflare との差（ログを除く）は 14 ファイル: update-sns-book.yml、docs/decisions/top.md、docs/handover.md、docs/notes の4つ、scripts/feed_updates.py・check_sheets_reader.py、scripts/lib の2つ、scripts/tests の2つ、top/updates.json。TOP-89 の報告どおりで、新しい変更は含まない
+  - TOP-89 のログ: 状態に `/ 続き: CHAT-1214-TOP-91` を足し、判断が必要なことを「なし（回答: (1)〜(9)）」にした。docs/decisions/top.md に TOP-91 の節を足した（4f7532bff5。マージより前）
+- 手順2: 取り込み後に `python3 -m unittest discover -s scripts/tests` Ran 3302 OK (skipped=1)、`node --test scripts/tests/js/*.test.js` 180 pass・fail 0。check-assets.yml の手動実行（4f7532bff5）run 49181833181 success。コードは変えていないので、サブエージェントのレビューは回していない（TOP-89 で2回済み）
+- 手順3: push 直前の再 fetch で祖先の確かめ 真。`git push origin work/1213-top2:cloudflare` → `d7f7eb4c4b..4f7532bff5  work/1213-top2 -> cloudflare`
+- 本番の確かめ（UA に mj-internal）: `https://ryoei.pro/top/updates.json` が 200・`application/json`。中身はリポジトリの `top/updates.json` と一致（18件: 番組 8・記事 7・書籍 3）。確かめた時点で 4f7532bff5 の check-run「Workers Builds: mj」は in_progress の表示だった（配信の中身で確かめた）
+- #748 にマージの報告コメント（7683053404）。本文・状態は変えていない
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1213-top2
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-TOP-91.md
+- 比較URL: https://github.com/retroeater/mj/compare/d7f7eb4c4b...4f7532bff5
+- 確認用URL: 本番で確かめた（/top/updates.json）。印: `{"updates":[…]}` が 18件で、各行は [ID, 日時, 種類, 題, URL, 更新者]。見た目の変更なし
+- マージ: 済（`d7f7eb4c4b..4f7532bff5`）。最終ログは docs/logs だけの追いの push で入れた
+- issue: #748（着手 7683000938、報告 7683053404。本文・状態は変えていない。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 予約の起動（scheduled）からの経路と、`updates_json` の push が再生成の push と重なったときの押し直し: 翌朝が初回。指示どおりこの指示では待たない（チャット側が確かめる）
+  - 4f7532bff5 の本番の Workers Builds の check-run の完了は見届けていない（/top/updates.json の配信は確かめた）
+- エラー: なし（取り込みで docs/decisions/top.md が衝突し、追記どうしとして解いた。経過に引用）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d7f7eb4c）: https://github.com/retroeater/mj-logs/tree/main/guide/d7f7eb4c
+ガイド文書（この版を写した時点の最新、mj 000915cd）: https://github.com/retroeater/mj-logs/tree/main/guide/000915cd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/000915cd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
