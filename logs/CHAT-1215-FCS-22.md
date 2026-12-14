@@ -76,6 +76,16 @@
   - 横のはみ出し0、ページのエラー0
   - `x-robots-tag: noindex` はプレビュー（workers.dev）にだけ付く。`_headers` の `https://:version.:subdomain.workers.dev/*` の規則で、ryoei.pro には付かない（本番の houou/race/ で付かないことを確かめた）
 - docs/decisions/houou.md に CHAT-1215-FCS-22 の節を足した。指示の手順3は「決定の節を足して（ログと一緒に push）」だが、docs/notes/branch-operations.md「マージするとき」の「docs/decisions への決定はマージより前のコミットに入れておく」（追いの push は docs/logs だけ）に合わせ、マージより前に入れた（指示の記述同士の食い違いはルールの側を優先）
+- マージの前の再 fetch で cloudflare が docs だけ進んでいた（62b9d2207e。docs/decisions/operations.md・docs/logs/CHAT-1215-SUG-12.md・docs/notes/chat-routines.md）。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし）、再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- マージ: `git push origin work/1212-fcs-pub:cloudflare` → `62b9d2207e..c18b6fdbc5`（2026-12-15 JST）
+- 公開後の確かめ（docs/new-page-checklist.md 段2「公開後の確かめ」のうち Code ができるもの）:
+  - Workers Builds の check-run（c18b6fdbc5）: mj・mj-ask・mj-scheduler・mj-pros-redirect とも success。regenerate（push で起動、run 49319655635、全ページ）success、「変更なし」で自動再生成のコミットなし。regenerate-sitemap run 49319655685 success
+  - 本番の HTML（`curl`、UA に mj-internal）: `https://ryoei.pro/houou/forecast/` は HTTP/2 200、`<meta name="robots">` なし、応答ヘッダの `x-robots-tag` なし、`<link rel="canonical" href="https://ryoei.pro/houou/forecast/">`。`https://ryoei.pro/houou/` は 200、canonical は自分自身、カードの題4つ
+  - 本番の `sitemap-pages.xml` に `https://ryoei.pro/houou/forecast/`（lastmod 2026-12-14）、`sitemap.xml` から `sitemap-pages.xml` を参照。本番の `llms.txt` に `https://ryoei.pro/houou/forecast/` の行
+  - navbar.js: 公開の中身の決定（navbar は変えない）のとおり対象外
+  - ブラウザ（Playwright、360px・1280px）: houou/ のトップのカード4枚（個人成績・ランキング・順位変動・昇降級予測）、説明文と description に「昇降級予測」。昇降級予測の第43期後期 C2 第1節 48名、E3 2組 第1節・第4節 50名（途中棄権の行0）、canonical・og:url は自分自身、meta robots なし、x-robots-tag なし、節の送りは第1〜4節。横のはみ出し0、ページのエラー0
+  - 質問欄のある大会のページの項目: 昇降級予測のページには質問欄が無いので対象外
+  - 本番で確かめた結果は check-runs の成功とは別に、ページとヘッダを取得して確かめた
 
 <!-- guide-links -->
 ---
