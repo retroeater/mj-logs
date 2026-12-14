@@ -58,15 +58,68 @@ AI 検索で、字体の違う名前（「髙」「﨑」などの異体字、�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 手順0・着手前の確認（2026-12-14）
+
+- 「指示」欄の末尾は指示文の最後の行と一致した。同じ Chat-Ref のコミットは無い（`ITJ` は ITJ-01・02 と同じチャットの続き）。#415 は open。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 作業ブランチ work/1214-itj-ask を origin/cloudflare（54379323c0）から作り、ログを先に push した。#415 に着手中のコメントを残した（issuecomment-7687480072）
+
+### 手順1・前提の確かめ
+
+- `workers/ask/src/query.mjs`: `normalize()` 69行（NFKC・空白の除去・小文字・カタカナをひらがな）、`matchNames()` 132行、`resolveName()` 153行、`nameCandidates()` 217行。照合の順（完全一致 → 別名 → 正規化して一致〈読みを含む〉→ ローマ字 → 部分一致〈頭の一致で絞る〉）は `docs/notes/ask-worker.md` の「名前:」の行と一致した
+- `ask.mjs` の `namesIn()`（1172行）・`memberMatches()`（1244行）・`memberNamed()`（1276行）・`crossName()`（1299行）・`asksPerson()`（1360行）も同じ `normalize()` を使う（今の行）。前提と食い違いなし
+- 未マージの work/ ブランチで `workers/ask/`・`assets/search_match.js`・`scripts/lib/results.py`・`generate_pro_pages.py`・`ask-worker.md` を変えるのは `origin/work/1204-prp-nenpyo`（`scripts/generate_pro_pages.py`）だけ。今回はこのファイルを変えないので重ならない
+- `results.load_variants()` で正本を読めることを確かめた（33行）
+
+### 手順2・実装
+
+- 写し: `scripts/generate_ask_data_schedule.py` の `build()` が `"variants": results.VARIANTS` を書く（毎朝の作り直しで写る。regenerate.py の出力の一覧に `workers/ask/data-schedule.json` が既にあるので、ワークフローの変更は要らない）
+  - 手元では予定（公開カレンダー）とシートを読む `load()` を鍵が無く回せないので、コミットした `data-schedule.json` には、同じ `build()` の返す `variants` だけを末尾のキーとして足した（ほかのキーの値と並びは変えていないことを、書く前に読んだ JSON と比べて確かめた）。次の毎朝の作り直しで全体が同じ形で作り直される
+- Worker: `query.mjs` に `useVariants()`・`foldNarrow()`・`foldWide()` を足し、`index.mjs` が `useVariants(schedule.variants)` を呼ぶ。`matchNames()` は今の当て方（`matchKeys()` に分けた）で見つからないときだけ、(1) 狭い字をそろえて同じ当て方、(2) それでも無ければ表全体でそろえて名前・読みの完全一致だけ。`ask.mjs` は `namesIn()`（見つからないときだけ、問いと名前を表全体でそろえて名前全体を拾う）・`memberMatches()`（`matchNames()` と同じ2段）・`memberNamed()`（完全一致だけ）と、名前の表記が同じかの比べ（`memberReply()` の `byName`・`currentName()`）を字体の表でそろえて比べる
+- `memberNamesIn()`（ページの選手を使うかの判断）はそろえない（`簡略化:` の印。持ち越しの一覧に書いた）
+- docs: `docs/notes/ask-worker.md` の「名前:」の行に比べ直しを書き、持ち越しの一覧に2項目（`memberNamesIn()` の残り、下の櫻井／桜井）を足した
+
+### テスト
+
+- `workers/ask/test/variants.test.mjs`（10本）: 写しの形／狭い字が完全一致と名字だけの部分一致で当たる／旧字体・簡体字は名前全体の完全一致だけ当たる（名字だけ・名前の一部は当てない）／通常の字体で当たる人がいれば字体違いの人を足さない／実データの名字だけの問い／実データの名前と字体違い／連盟の外の人の字体違い／データに無い名前の旧字体・簡体字が部分一致で別の人に当たらない／在籍者の名簿／横断の問いを偽の Claude で通す
+- Python: `scripts/tests/test_search_variants.py` に、写し（`data-schedule.json` の `variants`）が正本（`results.load_variants()`）と同じ検査、`test_ask_data_schedule.py` に `build()` が写しを書く検査
+- 結果: `node --test workers/ask/test/*.test.mjs` 348本すべて通過。`python3 -m unittest discover -s scripts/tests` OK（skipped=1）
+- 変更前のコードで（cloudflare 54379323c0 の `workers/ask/src` を scratchpad に写し、テストを当てた）:
+  - そのままでは `useVariants` が無く、ファイルごと落ちた（SyntaxError）
+  - 空の `useVariants` だけを足した写しでは、10本中5本が落ちた（狭い字・旧字体・簡体字・実データの名前と字体違い・在籍者の名簿・横断の問い）
+  - 通った5本は、写しの形と、今の答えを変えない・別の人に当てないことの検査（変更前の照合は字体をそろえないので、もとから満たす）
+- 不変の検査が誤りを捕まえるかを、AIC-124 の案を写しに当てて確かめた:
+  - 案1（`normalize()` に狭い表を足す）: 検査4・5（名字だけの問いで今1人に決まる問いが候補に変わる）が落ちた
+  - 案3（`normalize()` に表全体を足す）: 検査4・5・8（データに無い名前の旧字体・簡体字が部分一致で別の人に当たる）が落ちた
+  - 最初に書いた検査5・7は表を外した照合を基準にしていて、案1・案3 を捕まえなかった。実装に依らない基準（名前か読みがその語を含む人）に直し、データに無い名前の検査8を足した
+
+### 回帰の確かめ（手元の実行、実データ）
+
+- AIC-124 の「名字だけの問い（頭2字）」の形の作り直し: 5大会の名前の頭2字のうち、狭い字をそろえると別の頭と重なるものは 17。これを各大会に当てると、今当たる問いが 44件、うち今1人に決まるのが 22件
+  - 案1 では 27件の答えが変わり、うち 16件が1人から候補に変わった
+  - 今回の実装では変わったのは 0件
+  - 件数は AIC-124 の 38件・14件と違う。数え方（どの名前の頭を対象にするか）とデータの時点が違うため
+- 変更前と変更後の全面の比べ: 名前 2,051個（5大会の名前・別名・名簿）の名前そのもの・頭2字と、その字体を1か所差し替えた形を合わせた 4,159 の問いを当てた
+  - 比べた関数: `resolveName()`・`nameCandidates()`・`recordNames()`（5大会ごと）と `memberMatches()`・`memberNamed()`・`namesIn()`（問いは「〈名前〉の成績」）。組は計 74,862
+  - 今当たっている答えが変わった組は 0
+  - 見つからなかったものが当たるようになった組は 2,912
+- 横断の問い（偽の fetch と FakeD1 で `ask()` を通す）: 鳳凰戦に記録のある「高橋」の選手の名前を「髙」で書いた問い
+  - 変更前: 1回目の Claude を5回呼び、「…どれにも見つかりません」と答えた（unanswerable）
+  - 変更後: 3回の呼び出しで、その人の鳳凰戦・女流桜花の記録で答えた（answered）。冒頭に「「髙…」を高橋…として答えます」が出る
+- 櫻井良輔／桜井良輔（前提の要確認）: Worker のデータ（5大会・名簿）にあるのは鳳凰戦の「櫻井良輔」だけで、「桜井良輔」はどこにも無い
+  - 変更後は、問いに「桜井良輔」と書くと旧字体の完全一致で「櫻井良輔」の記録で答える（変更前は見つからない）。2人をまとめる経路に当たるので、止まらずにここと持ち越しの一覧に書いた
+  - 名字だけの「桜井」「櫻井」の候補は変わらない（それぞれ今の3人）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 54379323）: https://github.com/retroeater/mj-logs/tree/main/guide/54379323
+ガイド文書（この版を写した時点の最新、mj a2825d8f）: https://github.com/retroeater/mj-logs/tree/main/guide/a2825d8f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md

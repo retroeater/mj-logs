@@ -140,15 +140,32 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 2 回目の後に直したのはログの表だけで、コード・生成物は直していない。
 
+### 撮り比べ
+
+- 道具: SRV-55 と同じ入れ替え（同じページ・同じ JS の状態のまま style を消す前 A → 後 B → 前 A と入れ替える）。比べたのは、消した宣言の性質の計算値（69 の性質）と、変えた規則が当たる要素とその子孫の矩形、画面の画素
+  - 画素だけ違ったときは、全要素の全性質を比べた（fullSame）
+  - ページは型ごとの代表 56。race/ の 4 ページには、Tab の焦点・表を押して一時停止・節へ飛ぶ・もう一度見る（押して 100ms の帯のすべりこみの途中）・期の前へを足した
+  - 条件は明暗 × 390/520/800/1280、タッチの 390、動きを減らすの 1280 の 10。外部の画像は 1 画素の画像を返した。並列なしで撮った
+- 結果: 3334 状態。計算値の違いは 0。画素だけの違いが 30。A と A の違い（読み込みの間合い・検索欄のカーソルの点滅）は 334
+- 画素だけの 30 件はすべて全要素の計算値が同じ（fullSame）で、場所は 2 つだけ:
+  - saikyo/vs/ の検索欄の右端（縦 53px・幅 1〜4px、3〜12 画素、1〜3 段）
+  - houou/players/ の推移の図（6×10px ほど、9〜13 画素、最大 46 段）
+- 描画の揺れの条件を確かめた（4 条件 × 2 ページ）:
+  - 消す前後を撮り直すと 14 件が同じ場所に出た
+  - 効きが同じで文字列だけ違う CSS（消す前の CSS の後ろに使わない規則を 1 つ足したもの）との入れ替えでも 11 件が、同じ場所・同じ段数で出た
+  - 文字列がまったく同じ CSS の入れ替えでは 0 件だった（入れ直しても計算し直さないため、試験にならない）
+  - houou/players/ は、別の道具（読み込んでから CSS の文字列を差し替えて撮る）でも、同じ CSS 同士で 3 回とも違いが出た
+  - 30 件は決定の「描画の揺れ」に当たるので、ノイズとした
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 66e02668）: https://github.com/retroeater/mj-logs/tree/main/guide/66e02668
+ガイド文書（この版を写した時点の最新、mj a2825d8f）: https://github.com/retroeater/mj-logs/tree/main/guide/a2825d8f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/66e02668/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
