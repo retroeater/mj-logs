@@ -70,6 +70,33 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示文の最後の行がログの `## 指示` の末尾と一致した
+- 同じ Chat-Ref のコミットは無い（`git log --all --grep=CHAT-1215-SRV-59` は 0 件）。`SRV` は既存の系統の続き
+- #734・#528 は open。どちらにも他のセッションの着手中のコメントは無い
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている
+- 着手中のコメント: #734 issuecomment-7715716156、#528 issuecomment-7715716423
+- ブランチ: work/1215-srv はローカルにもリモートにも無かったので、`git checkout -b work/1215-srv origin/cloudflare` で作った（473cd5f71f）
+- 未マージで style.css を変えるブランチは work/1204-prp-nenpyo だけ（`.mj-pro-timeline` などを 47 行足すだけで、今回の対象の規則は変えない）。nav.js・navbar.js・top_ask.js・capture.mjs・design.md・saikyo-page-design.md を変える未マージのブランチは無い
+
+### 件数
+
+- SRV-51 のログの「共通ナビ」で「怪しい」の行は表B 36（表A 0）。見込みのとおり
+- 今の style.css で 36 規則とも見つかり、宣言の数も同じ（計 119 宣言、ずれ 0）。`.mj-houou-ask-message.is-closed` は 2 行（明と暗の @media）あり、SRV-51 の行番号の順で当てた
+- #734 から入れた分: `:active` の `transform: none` 4、reduce の並びの `.mj-race-round`、`.mj-houou .mj-houou-card` の `transition: none`・`animation: none`、`.mj-houou-trend-plot` の `animation: none`、`--mj-saikyo-gutter`、capture.mjs
+
+### 調べ方
+
+- 前の回（SRV-57）の解析（宣言ごとにカスケードで勝つ要素があるか）と、宣言を CSSOM から外して当たる要素と子孫の全性質の計算値・矩形・直下の文字の矩形を比べる確かめを、共通ナビの状態に広げた
+- ページ: ナビの形の系統ごとに 1 ページ以上（トップ・houou/・ouka/・jwrc/・wrcr/・pro/ と個別・log/・calendar/・about/・辞書・牌効率・良栄の成績 2・r/・saikyo/ の新旧と卓・vs/・title/ と回・live/ と回・wayhome/・exam/ と動画の回・mtsuku/・study/・404）と、#734 の分の houou/・ouka/・jwrc/・wrcr/ 系 15 ページの計 44 ページ。条件は 11（明暗 × 390・520・800・1280、hover:none の 390、reduce の 1280、print の 1280）
+- ナビの状態（assets/nav.js・navbar.js・top_ask.js を読んで洗い出した）: ≡ のシートを開く・Tab で中を回る・✕ にフォーカス・Esc で閉じる、AI 検索の欄を開く（top_ask.js を読む前と後）・打つ（候補）・注意書きを開く・送る（考え中）・答え（前置き・注・データの日付・出典のリンク・選手のカード 7 枚と「ほか N件」・押して開く・リンクとカードにフォーカス）・カード 2 枚の答え・答えられない・地域・長すぎ・使えない・上限（受付を止める）・閉じる、下までスクロールしてから開く
+- `/api/ask` は Worker の道なので、Playwright で答えを作って返した（選手のカードの名前は写真のある 2 人と仮の名前 5 つ）
+- メニューの行の出どころ（`.mj-nav-row-sub`）は、まとまりに子を持つ出どころが 2 つ以上あるときだけ作られ、今の NAV_ITEMS では作られない。about/ と live/ で項目の一覧をページの中で書き換えて（最強戦に子を 1 つ足す）作った
+- `:active` の 4 件は、対象の要素の上でマウスを押したまま撮り、外へ動かしてから離した。reduce の並びの `.mj-race-round` は、規則のセレクタの並びからそれだけを外して比べた
+
 <!-- guide-links -->
 ---
 
