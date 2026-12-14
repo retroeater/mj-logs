@@ -148,16 +148,55 @@ CHAT-1214-RSC-62（判断待ち）の続き。RSC-62 で止まった費用の条
 - 見込み $18.05 は $20 以下、最大 $73.45 は $100 以下で、条件を満たした。
 - submit を実行した（run 49203344500、`max_cost` 100、`expect_digest` e5c623c2f81bc509、success）。Batch は msgbatch_013otWsirgDjioHUfvXqnjze（要求 277件）。
 - collect を起動した（run 49203524893、`wait_minutes` 110）。
+- collect（run 49203524893）は success だった。Batch は数分で ended。
+- 回収の結果:
+  - 要求の結果は succeeded 277（errored・expired・canceled は 0）。失敗した要求は0件。
+  - usage は、入力 3,149,374 / キャッシュ書き込み 1,215 / キャッシュ読み取り 335,340 / 出力 496,050。
+  - **実額 $11.30**（見込み $18.05 の約6割）。
+- 指摘は166件。findings.csv の全行を読み、166行がすべて別の指摘だった（観点〜理由の8列が同じ行は無い）。件数:
+
+  | 観点 | 高 | 中 | 低 | 計 |
+  |---|---:|---:|---:|---:|
+  | 誤字 | 0 | 4 | 3 | 7 |
+  | 表記ゆれ | 3 | 5 | 5 | 13 |
+  | 食い違い | 4 | 91 | 51 | 146 |
+  | 計 | 7 | 100 | 59 | 166 |
+
+  - 置き場所: データ 165、不明 1。
+- 前回（#682）との突き合わせ:
+  - 照らしたもの:
+    - CHAT-1113-TYP-02 のログ（削除済み。a6024846e8^ から読んだ）の全件の表 102行。
+    - TYP-03 のログの仕分け（(1) 14・(2) 1・(3) 49・(4) 38）。
+    - docs/decisions/site-review.md の TYP-04・05 の回答。
+  - 前回の扱いは次のように置いた:
+    - (1) は「シートを直した」、(2) は「コードを直した」、(3) は「誤った指摘」。
+    - まとめ A は「シートを直した」、C は「直し不要」、D は「コードを直した」。
+    - No.4・5・64・65・68・100 は「シートを直した」。
+    - No.26・28・63・98・99・102 は「直し不要」（No.63 は「今のまま」）。
+    - No.25 は「別名」で対応。
+  - 機械で候補を出した。基準は、ページが重なるもの、または「他の対局」欄の項目が同じもの（「〜終わりの日」を除いて比べた。今は日付が範囲で出るため）。候補を一つずつ見て決めた。
+  - 前回と同じ 32件:
+    - 番号（今回→#682）: 1→15、2→1、3→2、5→42、6→57、12→28、16→78、20→30、21→35、22→38ほか、25→37、26→8、39→43、44→85、47→48、48→49、52→53、54→93ほか、63→85、69→55、79→42・92、80→60、87→94、90→62、91→96、93→63、107→101、109→15、119→60・54、133→45、164→99、166→102。
+    - どれも前回「誤った指摘」か「直し不要」で、issue の末尾の節にまとめた。
+  - 新しい指摘は 134件。
+    - 「他の対局」欄の期と日付の食い違いで、項目が前回と違うもの（例: 2024女流プロ麻雀日本シリーズ、第21期女流桜花 決定戦）は、型がまとめ B と同じでも新しい指摘に入れた。
+    - 今回は日付が範囲（〜）で出るようになり、範囲の年またぎ（例: 2024年3月20日〜2026年3月31日）の指摘が新しく出ている。
+- 起票: #767「ryoei.pro の文字の点検（2回目、2026-12）の結果」（ラベル `分野: データ`・`対象: 全ページ`）。
+  - 本文で #682 にリンクした。
+  - 166件の全件の表（番号・観点・URL・該当の文字・直す案・確からしさ・置き場所・理由・前回との対応）を載せた。
+  - 前回と同じ32件は末尾の節にまとめた。
+- 外した: 3ファイルと docs/notes/github-actions.md の一覧の行を外した（1be47de75a）。外す直前のコミットは b7401c855d。テストは OK（skipped=1）。
+- docs/decisions/site-review.md の末尾に、この指示の節（決定・結果・実額・#767・戻し方）を足した。
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 93a290ee）: https://github.com/retroeater/mj-logs/tree/main/guide/93a290ee
+ガイド文書（この版を写した時点の最新、mj ea6ff7a4）: https://github.com/retroeater/mj-logs/tree/main/guide/ea6ff7a4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea6ff7a4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea6ff7a4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea6ff7a4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea6ff7a4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea6ff7a4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea6ff7a4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
