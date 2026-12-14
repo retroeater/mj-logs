@@ -68,6 +68,28 @@
 - 自己レビュー（新しい文脈のサブエージェント、1回。対象は cloudflare との差〈docs/logs を除く〉）: 要修正なし。生成物の差がスクリプトの変更と一致し、sitemap の lastmod は houou/index.html を変えたコミット cfccb4a71f の JST の日付（2026-12-15 00:50）で正しい、ouka/・jwrc/・wrcr/ に forecast/ は無い、page-announcement.md の表は3列で壊れていない、との結果。任意の指摘:
   - `docs/notes/houou-top.md` の65行「3項目は1枚の面に行で並べる」が63行の「4項目」と食い違う（2026-12-12 の4枚目のカードから残っていた記述）: 数を外して「項目は1枚の面に行で並べる」にした（docs だけの別のコミット）
   - カードの説明の文言のテストが無い: 文字列1つの変更なので足していない
+- 2回目の check-assets: docs/notes の直し（houou-top.md の65行）が検査の後のコミットだったので、cloudflare への push を mj-git-guard が止めた（`検査の後に変えてよいのは docs/ のうち作業ログ・決定など検査の要らないパスだけ`）。check-assets を手動実行し直し: run 49327805494 success（231efbbe81）
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1215-fcs:cloudflare` → `784153b4ff..231efbbe81`
+- マージのビルド: 231efbbe81 の Workers Builds: mj success。regenerate（push で起動、run 49328110344、全ページ）success、「変更なし」で自動再生成のコミットなし
+- 本番の確かめ（Playwright・curl、UA に mj-internal）: https://ryoei.pro/houou/ は 200、4枚目のカードの説明は「リーグごとの昇降級確率の予測」（HTML に1件）。360px・1280px とも説明は1行（高さ 20px）、横のはみ出し0、ページのエラー0
+- #758 に結果のコメント（7705115324）。閉じていない
+
+## 報告
+
+- 状態: 判断待ち（カードの説明の直し・決定の記録・マージ・本番の確かめまで済み。似た言い回しの2か所を直すかを平野さんに伺う）
+- ブランチ: work/1215-fcs（指示のとおり）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-23.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs
+- 確認用URL: なし（本番で確かめた。https://ryoei.pro/houou/ の4枚目のカードの説明が「リーグごとの昇降級確率の予測」）
+- マージ: 済（231efbbe81、`784153b4ff..231efbbe81`）。マージ後の自動再生成は「変更なし」。マージ前: テスト OK（Python 3339・JS 195）、公開対象の検査 run 49327125160 success（cfccb4a71f）・run 49327805494 success（231efbbe81、最後のコミット）、プレビュー 360px・1280px、レビュー要修正なし
+- issue: #758（open。コメント 7704806025〈着手中〉・7705115324〈結果〉）
+- 判断が必要なこと:
+  - 似た言い回しの2か所を直すか（直していない）:
+    - `llms.txt` の昇降級予測の行「…その時点の累計から残りの節をシミュレーションした各選手の昇級・降級の確率と、昇級・降級のボーダーの予測…」
+    - 昇降級予測のページの description（`scripts/generate_houou_pages.py` の `FORECAST_DESCRIPTION`）「…ある節の終了時点から各選手が昇級・降級する確率を出す目安です。」
+  - 「リーグごとの昇級・降級の確率」そのものは、ほかには docs/decisions の過去の節（記録）だけ。設計メモ `docs/notes/houou-top.md` の63行（カードの説明の記述）と65行（「3項目」の古い数）は docs だけの別のコミットで直した
+- 未確認の項目: iPhone の実機での見え方（Chromium の 360px・1280px まで）。X の投稿の URL（投稿 2026-12-15 18:00 の予定）は、投稿の後に平野さんから受け取って別の指示で page-announcement.md に足す
+- エラー: なし
 
 <!-- guide-links -->
 ---
