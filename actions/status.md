@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 12:40 JST
+- 書き出した時刻: 2026-12-14 12:43 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -100,11 +100,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 12:37 | workflow_dispatch | work/1214-itj-scan | in_progress | #22（49206617637） |  |
+| 2026-12-14 12:40 | workflow_dispatch | work/1214-itj-scan | success | #23（49206911514） | 1分50秒 |
+| 2026-12-14 12:37 | workflow_dispatch | work/1214-itj-scan | success | #22（49206617637） | 2分11秒 |
 | 2026-12-13 22:50 | workflow_dispatch | work/1213-top2 | success | #21（49117693585） | 2分17秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #20（47939667772） | 0分43秒 |
 | 2026-12-06 11:23 | workflow_dispatch | work/1206-prp-table2 | success | #19（47597953960） | 1分48秒 |
-| 2026-12-06 09:23 | workflow_dispatch | work/1206-prp-hdr | success | #18（47587527389） | 2分05秒 |
 
 ## check-wayhome.yml
 
