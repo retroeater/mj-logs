@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-15 02:18 JST
+- 書き出した時刻: 2026-12-15 02:21 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 02:20 | workflow_dispatch | work/1214-rsc | in_progress | #2785（49346404371） |  |
 | 2026-12-15 02:14 | workflow_dispatch | work/1214-srv | success | #2784（49345158163） | 1分04秒 |
 | 2026-12-15 02:13 | workflow_dispatch | work/1214-srv | success | #2783（49344919711） | 1分11秒 |
 | 2026-12-15 02:03 | workflow_dispatch | work/1215-fcs-eval | failure | #2782（49342833861） | 1分07秒 |
 | 2026-12-15 01:15 | workflow_dispatch | work/1215-fcs-desc | success | #2781（49332322808） | 1分12秒 |
-| 2026-12-15 00:54 | workflow_dispatch | work/1215-fcs | success | #2780（49327805494） | 1分11秒 |
 
 - #2782 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -50,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 02:21 | check_run | cloudflare | in_progress | #3823（49346535659） |  |
 | 2026-12-15 02:16 | check_run | cloudflare | skipped | #3822（49345660212） | 0分10秒 |
 | 2026-12-15 02:16 | check_run | cloudflare | skipped | #3821（49345646468） | 0分01秒 |
 | 2026-12-15 02:15 | check_run | cloudflare | skipped | #3820（49345309030） | 0分11秒 |
 | 2026-12-15 02:04 | check_run | cloudflare | skipped | #3819（49343031905） | 0分09秒 |
-| 2026-12-15 01:59 | check_run | cloudflare | skipped | #3818（49341879095） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -321,7 +321,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-15 02:09 | workflow_dispatch | work/1214-rsc-prof | in_progress | #208（49344021455） |  |
+| 2026-12-15 02:09 | workflow_dispatch | work/1214-rsc-prof | success | #208（49344021455） | 9分25秒 |
 | 2026-12-15 01:58 | workflow_dispatch | work/1214-rsc-prof | success | #207（49341655234） | 10分31秒 |
 | 2026-12-15 01:47 | workflow_dispatch | work/1214-rsc-prof | success | #206（49339325801） | 10分35秒 |
 | 2026-12-15 01:35 | workflow_dispatch | work/1214-rsc-prof | success | #205（49336826108） | 10分57秒 |

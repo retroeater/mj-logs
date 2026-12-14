@@ -366,6 +366,33 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 提案3: docs/notes/design.md の「flex・grid でない要素の `min-width`」は誤読されやすい | 見送り（決定の文言どおり。言い換えは次の回の候補として #734 にコメント） |
 | 提案4: `.mj-houou .mj-houou-card` の `transition: none; animation: none`（5397〜5398 行）・5798 行の `animation: none` も打ち消す相手が無い。scripts/promo_video/saikyo/capture.mjs:123 が SRV-52 で消した `.mj-saikyo-n-hit-toggle` を探す | 見送り（範囲外。次の回の一覧に足して #734 にコメント） |
 
+### マージ
+
+- cloudflare が FCS-23・FCS-24（houou の文言、docs）で進んでいたので `git merge --no-edit origin/cloudflare` で取り込んだ（7ceab8cabf、衝突なし。style.css に変更なし、作り直した style.min.css は同じ）。unittest 3339 OK（skipped 1）、node --test 195 pass
+- check-assets（run 49345158163、7ceab8cabf）が success。再 fetch して祖先を確かめ、`git push origin work/1214-srv:cloudflare`（06ffe78000..7ceab8cabf、2026-12-15 02:15 JST）
+- 本番の style.min.css（`?r=` 付き、UA に mj-internal）の sha256 が作業ブランチのもの（e2a1ab85…）と一致した（02:16 JST）
+- コメント: #734 issuecomment-7707540705、#528 issuecomment-7707541062（どちらも閉じない）
+- 撮り比べ用に起こした http.server（8832・8833）は止めた
+
+## 報告
+
+- 状態: 完了（cloudflare へマージ済み、本番の style.min.css の一致を確認）
+- ブランチ: work/1214-srv
+- ログ: docs/logs/CHAT-1214-SRV-57.md
+- 比較URL: https://github.com/retroeater/mj/compare/db5848b700...7ceab8cabf
+- 確認用URL: https://ryoei.pro/saikyo/vs/ ・ https://ryoei.pro/houou/
+- マージ: 2026-12-15 02:15 JST に cloudflare へ（7ceab8cabf）。本番の style.min.css の sha256 一致を 02:16 JST に確かめた
+- issue: #734・#528 に結果をコメント（どちらも open のまま）
+- 判断が必要なこと: docs/notes/design.md の「flex・grid でない要素の min-width」は誤読されやすい（レビューの提案3）。言い換えるなら、ガイド文の規則の変更として #492 の表（知見 → 選んだ層 → 理由）付きの指示が要る
+- 未確認の項目: Chromium 以外のブラウザだけが読む宣言（`-webkit-mask`、placeholder の opacity、入力欄の font-size 16px など 4 件）は確かめられないので残した
+- エラー: なし
+
+結果の数は次のとおり。表A 8 件は消す 4・残す 3・確かめられない 1。表B 169 宣言は消す 4・残す 162・確かめられない 3。#734 から入れた分を含む表C 23 行は消す 21・残す 1・コメントを直す 1。消した宣言は計 29。全件の表は経過「分けた結果（全件）」。撮り比べで画素が変わった 5 宣言は消さずに残した（経過「撮り比べ」）。
+
+撮り比べは、消した後の 100 ページ × 10 条件（7700 状態）と、取り込んだ後の木の 37 ページ × 10 条件（3340 状態）で、どちらもエラー 0。スタイルの違いは消した宣言の計算値（min-width・left・transition-property）だけで、画素だけの違いはすべて全要素の計算値・位置が同じか描画の揺れだった。
+
+次の回に回すもの: 共通ナビの系統。範囲外で同じ性質の `:active` の `transform: none` 4 件と reduced-motion の並びの `.mj-race-round`、`.mj-houou .mj-houou-card` の `transition: none`・`animation: none` と同じ系統の `animation: none`。読まれなくなった `--mj-saikyo-gutter` とそれを指すコメント・docs/notes/saikyo-page-design.md。scripts/promo_video/saikyo/capture.mjs が消した `.mj-saikyo-n-hit-toggle` を指していること。いずれも #734 のコメントに書いた。
+
 <!-- guide-links -->
 ---
 
