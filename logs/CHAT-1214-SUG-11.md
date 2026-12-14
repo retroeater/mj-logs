@@ -56,6 +56,52 @@ CHAT-1214-SUG-10（写真の srcset の関数を assets/photo.js にまとめた
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 指示欄の末尾・雛形の行
+
+指示欄の最後の行は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。
+
+### 1. 着手前の確かめ
+
+- 同じ Chat-Ref のコミット: `git log --all --grep CHAT-1214-SUG-11` は0件
+- 作業ブランチ: work/1214-sug はマージ済み（HEAD は origin/cloudflare の祖先）。`git merge --ff-only origin/cloudflare` で dd83090e3d まで進めた
+- 未マージのブランチ（cloudflare との差のうち scripts/tests/・scripts/lib/x_images.py）:
+
+| ブランチ | 最後のコミット | 対象のファイルの差 | 扱い |
+|---|---|---|---|
+| work/1103-ryo5 | 2026-11-03 | scripts/tests/test_survey_ryoei_photos.py | 別のファイル |
+| work/1115-rsc-autowrite | 2026-12-01 | scripts/tests/test_research_candidates.py | 別のファイル |
+| work/1130-prp-pre | 2026-11-30 | なし | — |
+| work/1204-prp-nenpyo | 2026-12-04 | scripts/tests/test_pro_pages.py | 別のファイル |
+| work/1209-aic-fail | 2026-12-09 | なし | — |
+| work/1212-fcs-pub | 2026-12-12 | scripts/tests/test_houou_forecast.py・test_houou_pages.py | 別のファイル |
+| work/1214-rsc-prof | 2026-12-14 | scripts/tests/test_research_candidates.py | 別のファイル |
+| work/1214-srv | 2026-12-14 | なし | — |
+| work/1214-sug | 2026-12-14 | （このブランチ） | — |
+
+  この指示で変える photo_srcset.test.js・test_x_images.py・x_images.py に触れるブランチは無い。
+
+### 2. 直す（9535a81af3）
+
+- 1: scripts/tests/js/photo_srcset.test.js に「pro.js の読み込み前に失敗した焼き込みの写真」の検査を足した。league.js の同じ検査と同じ形（等倍の失敗・2x だけの失敗・読めた写真・srcset の無い写真を置いて pro.js を読む）。2x だけの失敗は同じ要素のまま srcset が外れ（photo.js を呼んで読み直す）、ほかは頭の1字の丸になることを見る
+- 2: scripts/tests/test_x_images.py に `GeneratorsLoadPhotoJsTest` を足した。houou・pro の head()（suggest の有無の両方）、generate_calendar_page.render()、generate_top_page.render()、generate_saikyo_pages.write_menu() のランキング6ページ（test_canonical.py と同じ一時ディレクトリの形）が、写真を使う JS（league.js・calendar.js・top.js）より前に photo.js の行を出すことを見る
+- 置き場所の理由: 新しいファイルは作らず、既存の検査に足した。1 は league.js の同じ検査と仮の写真の部品（bakedPhoto・run）が photo_srcset.test.js にあり、同じ形で書けるため。2 は、コミットした HTML の読む順の検査（`PhotoNotCopiedTest`）と並べると、HTML と生成の両方の確かめが1か所で読めるため（houou・pro・saikyo の生成は test_x_images.py がすでに import している）
+- 3: scripts/lib/x_images.py の srcset_2x() の注釈を「ページ側の同じ規則と、読めないときに srcset を外すのは assets/photo.js」にした
+- 対象を外すと落ちること（外して回し、元に戻した。`git status` で意図した3ファイルだけが変わっていることを確かめた）:
+
+| 外したもの | 結果 |
+|---|---|
+| pro.js の `PHOTO && PHOTO.retryWithoutSrcset(img)` を `false` に | node: fail 1 |
+| generate_houou_pages.py の head() の photo.js | python: failures=2 |
+| generate_pro_pages.py の head() の photo.js | python: failures=2 |
+| generate_saikyo_pages.py の ranking_head の photo.js の行 | python: failures=6 |
+| generate_calendar_page.py の photo.js の行 | python: failures=1 |
+| generate_top_page.py の photo.js の行 | python: failures=1 |
+
+- テスト: `node --test scripts/tests/js/*.test.js` は pass 195・fail 0、`python3 -m unittest discover -s scripts/tests` は OK（skipped=1）
+- HTML・JS・CSS の動くコードは変えていない（差は scripts/tests/ の2ファイルと x_images.py の注釈）。再生成の差分は出ない（生成の出力は変えていない）ので、全ページの再生成は回していない（指示の手順に無い）
+
 <!-- guide-links -->
 ---
 
