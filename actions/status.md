@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-15 00:03 JST
+- 書き出した時刻: 2026-12-15 00:08 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 00:05 | workflow_dispatch | work/1215-sug | success | #2777（49317103241） | 1分14秒 |
+| 2026-12-15 00:05 | workflow_dispatch | work/1215-sug | success | #2776（49317076172） | 1分02秒 |
 | 2026-12-15 00:01 | workflow_dispatch | work/1214-itj-vs | success | #2775（49316195520） | 1分13秒 |
 | 2026-12-14 23:35 | workflow_dispatch | work/1214-sug | success | #2774（49310741643） | 1分00秒 |
 | 2026-12-14 20:49 | workflow_dispatch | work/1214-sug | success | #2773（49279454378） | 1分12秒 |
-| 2026-12-14 19:45 | workflow_dispatch | work/1214-rsc | success | #2772（49268358356） | 1分06秒 |
-| 2026-12-14 19:44 | workflow_dispatch | work/1214-rsc | success | #2771（49268090034） | 1分07秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 00:07 | check_run | cloudflare | skipped | #3804（49317438407） | 0分07秒 |
+| 2026-12-15 00:06 | check_run | cloudflare | skipped | #3803（49317350736） | 0分01秒 |
+| 2026-12-15 00:06 | check_run | cloudflare | skipped | #3802（49317239092） | 0分09秒 |
+| 2026-12-15 00:04 | check_run | cloudflare | skipped | #3801（49316752141） | 0分01秒 |
 | 2026-12-15 00:00 | check_run | cloudflare | skipped | #3800（49316061481） | 0分07秒 |
-| 2026-12-14 23:57 | check_run | cloudflare | skipped | #3799（49315372765） | 0分08秒 |
-| 2026-12-14 23:57 | check_run | cloudflare | skipped | #3798（49315368440） | 0分08秒 |
-| 2026-12-14 23:54 | check_run | cloudflare | skipped | #3797（49314795925） | 0分08秒 |
-| 2026-12-14 23:52 | check_run | cloudflare | skipped | #3796（49314238622） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -280,11 +280,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 00:07 | workflow_dispatch | work/1212-fcs-pub | in_progress | #1440（49317603877） |  |
+| 2026-12-15 00:03 | push | cloudflare | success | #1439（49316550142） | 1分21秒 |
 | 2026-12-14 23:55 | workflow_dispatch | work/1214-itj-vs | success | #1438（49315020261） | 0分49秒 |
 | 2026-12-14 23:37 | push | cloudflare | success | #1437（49311108681） | 3分37秒 |
 | 2026-12-14 20:51 | push | cloudflare | success | #1436（49279749136） | 2分19秒 |
-| 2026-12-14 20:40 | workflow_dispatch | work/1214-sug | success | #1435（49277878676） | 7分35秒 |
-| 2026-12-14 19:32 | push | cloudflare | success | #1434（49266033357） | 2分18秒 |
 
 ## regenerate-saikyo.yml
 
@@ -306,11 +306,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 00:03 | push | cloudflare | success | #197（49316549851） | 0分36秒 |
 | 2026-12-14 20:51 | push | cloudflare | success | #196（49279749322） | 0分48秒 |
 | 2026-12-14 19:32 | push | cloudflare | success | #195（49266033361） | 1分18秒 |
 | 2026-12-14 11:32 | push | cloudflare | success | #194（49199079332） | 0分30秒 |
 | 2026-12-14 10:56 | push | cloudflare | success | #193（49195047574） | 0分43秒 |
-| 2026-12-14 08:48 | push | cloudflare | success | #192（49180915243） | 0分33秒 |
 
 ## research-candidates.yml
 
@@ -319,11 +319,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 23:59 | workflow_dispatch | work/1214-rsc-prof | in_progress | #196（49315825859） |  |
+| 2026-12-15 00:04 | workflow_dispatch | work/1214-rsc-prof | in_progress | #197（49316838744） |  |
+| 2026-12-14 23:59 | workflow_dispatch | work/1214-rsc-prof | success | #196（49315825859） | 3分59秒 |
 | 2026-12-14 23:56 | workflow_dispatch | work/1214-rsc-prof | success | #195（49315098720） | 0分29秒 |
 | 2026-12-14 19:41 | workflow_dispatch | work/1214-rsc-prof | success | #194（49267577791） | 2分10秒 |
 | 2026-12-14 19:37 | workflow_dispatch | work/1214-rsc-prof | success | #193（49266805366） | 3分48秒 |
-| 2026-12-14 19:35 | workflow_dispatch | work/1214-rsc-prof | success | #192（49266461586） | 0分39秒 |
 
 ## run-daily.yml
 

@@ -62,6 +62,39 @@ Chat-Ref: CHAT-1214-RSC-67
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。0章ゲートは指示文の最後の行で確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+  - #388 は open で、他のセッションの着手中のコメントは無かった。着手中のコメントを書いた（issuecomment-7703100327）。
+  - work/1214-rsc-prof はリモートの 7936808508 にあった。work/1214-rsc はマージ済みだったので origin/cloudflare まで fast-forward した。
+  - 未マージの work/ で `scripts/research_candidates.py` を変えているのは、origin/work/1115-rsc-autowrite（マージしないと決まっている。docs/decisions/automation.md）と work/1214-rsc-prof（このコード）だけだった。
+- 種別 N のコミット（f3c9b63e26）は取れた。
+  - 同じブランチの上には H〜N の種別があり、どれも未マージ。記号は使われていない R にした（A・B・C・D・G・H〜N・O・P・Q が使われている）。
+- 種別 R を work/1214-rsc-prof に足した（9f6c906f18・7a1e7f27b1）。作りは N の `run_films` にならった。
+  - 対象: 在籍の全員（「プロ」の表示が Y）。ソートキーの順に番号を振る。
+    - N と違い、Wikipedia の記事の有無で分けない（指示のとおり全員）。
+    - 入力 `targets` は `range:開始-終わり[:digest]`。digest は在籍の並びから作り、回の間で並びが変わると止まる。
+  - 問い方: 指示の案のとおり。答えは1件ごとに番組名・局または配信先・放送の年（日）・種類・出演の形・同名の可能性・出典の URL・引用文。
+    - 種類は、範囲の中（ドラマ・バラエティ・ドキュメンタリー・情報番組・クイズ・その他の番組）と範囲の外（麻雀の番組・動画サイト・ラジオ・CM・映画）から選ばせる。
+    - 範囲の外はコードで捨て、理由ごとに数える。局・配信先が YouTube などの番組も「動画サイト」として捨てる。
+  - 設定: claude-haiku-5-5・`max_uses` 2・ryoei.pro を `blocked_domains`・キー ANTHROPIC_API_KEY_ONEOFF（ワークフローの既定）。
+  - どのシートにも書かない。結果は実行サマリにだけ出す。番組が無かった人、捨てた番組だけの人、答えの無かった人は、番号だけで出す。
+  - ワークフロー（作業ブランチだけ）: `kind` の選択肢に R を足した。R のときだけ timeout を60分にした（N と同じ）。
+  - テスト: ShowTest を6本足した。`python3 -m unittest discover -s scripts/tests` は OK（skipped=1）。
+  - レビュー（新しい文脈のサブエージェント）の結論は問題なし。低の指摘への対応は次のとおり。
+    - 出典が局の公式の動画ページでも、番組を捨てないようにした。動画サイトの判定は局・配信先の欄だけで行う。
+    - 止めたときの検査を足した。
+    - 時間切れで結果が消える点は、run を90人に刻んで避ける。
+    - 番号から人が分かりうる点は、N と同じ上限として扱う。
+- dry-run（run 49315098720）: 在籍 1,098人（並びの digest 845ed8b545ff）。RSC-53 の940人より多い。
+- 試し（run 49315825859、`range:1-30:845ed8b545ff`・`max_cost` 1。14:59:44〜15:03:43 UTC、約4分）:
+  - 結果: 30人を調べ、番組のあった人は0人・番組 0件。
+  - 範囲の外として捨てた番組: 9件（麻雀の番組 7・動画サイト 2）。
+  - 実額: $0.5735（1人あたり $0.0191）。要求は30回、検索は48回、取得は0回。
+  - run は成功し、1人あたりは $0.05 以下だったので、全員を回すことにした。
+- 全員: 31〜1,098番を90人ずつ12回に分けて、順に回す（`max_cost` 3。同じ concurrency の group で1つずつしか動かない）。
+
 <!-- guide-links -->
 ---
 
@@ -73,4 +106,4 @@ Chat-Ref: CHAT-1214-RSC-67
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b6ef153c.md

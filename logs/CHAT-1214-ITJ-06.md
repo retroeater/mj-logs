@@ -101,6 +101,48 @@ CHAT-1214-ITJ-01 で、選手名の検索に字体をそろえる照合（`asset
 - 手元では再生成できない。シートを読む鍵 `SHEETS_READER_SA_KEY` がこの環境に無いため（`regenerate.py saikyo_pages` が止まった。途中の出力は戻した）。
   - 作業ブランチで `regenerate-page.yml` を対象 `saikyo_pages`（dry_run なし）で手動実行し、生成物をブランチにコミットさせる。
 
+### 再生成（90d52748f2）
+
+- 作業ブランチで `regenerate-page.yml` を対象 `saikyo_pages`（dry_run なし）で手動実行した（run 49315020261、success）。
+- ワークフローがコミットを足した（90d52748f2 `chore: regenerate saikyo/ via GitHub Actions`）。
+- 差分は `saikyo/vs/index.html` の +1行だけだった: `<script defer src="../../assets/search_match.js"></script>`（suggest.js の行の前）。
+  - 種類ごとの数: search_match.js を読む行 1、JS の版の印 0（HTML に版の印は無い）、シートの変化 0、想定外 0。
+- 再生成の後のテストはすべて通った。
+  - `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
+  - `node --test scripts/tests/js/*.test.js`: 195 pass
+- 差分の範囲（`git diff --name-only origin/cloudflare...HEAD`）は次の5ファイルで、指示の範囲に収まる。
+  - `assets/saikyo.js`
+  - `scripts/generate_saikyo_pages.py`
+  - `scripts/tests/test_saikyo_vs.py`
+  - `saikyo/vs/index.html`
+  - `docs/logs/CHAT-1214-ITJ-06.md`
+
+### 自己レビュー（1回目、新しい文脈のサブエージェント）
+
+渡したもの:
+
+- 指示文の目的と条件
+- `git diff origin/cloudflare...HEAD -- . ':!docs/logs'`（90d52748f2 まで）
+- CLAUDE.md「コード規約」
+- 観点（defer の読み込み順・ほかの書き出しの経路・名前の完全一致との食い違い・分岐を残した判断とコメント・テスト・CSP）
+
+サブエージェントの証跡:
+
+- テスト: Python 3339件 OK（skipped=1）、JS 195 pass。
+- 変更前の HTML で、足したテストが落ちることを確かめた。
+- 対戦成績の 462人を `mjSearch.normalize()` でそろえても、別の2人が同じ表記になる組は0（別人に当たる経路は無い）。
+- 表の字を含む名前は17人で、今回から新字体の語でも引ける。
+- 選んだ後の行き先（`?name=`）は、名前そのまま。
+- `playerKey()` を呼ぶ入口は、対戦成績と個人成績の印のハンドラだけ。
+- CSP は変えなくてよい（同じオリジン）。
+
+| 指摘 | 扱い |
+|---|---|
+| 1. 提案: 688行の「簡略化:」の、写しを残す理由がずれている。実際に写しが効くのは、キャッシュに残った古い saikyo/vs/ の HTML（search_match.js を読まない）が新しい saikyo.js を読む場面と、search_match.js の読み込みに失敗した場面。写しが無いと ReferenceError で対戦成績が動かない。残す判断自体は指示の条件どおり | 見送り（#415 に移す）。実装に影響しない書き方の提案なので、docs/notes/self-review.md のとおり直さない |
+| 2. 提案: `assets/search_match.js` の2行目のコメントが、使う側を「saikyo.js（個人成績）」とだけ書いている。対戦成績も使うようになった | 見送り（#415 に移す）。指示で search_match.js は変えないため |
+
+- 要修正は0なので、往復は1回で終えた。
+
 <!-- guide-links -->
 ---
 
@@ -112,4 +154,4 @@ CHAT-1214-ITJ-01 で、選手名の検索に字体をそろえる照合（`asset
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b6ef153c.md
