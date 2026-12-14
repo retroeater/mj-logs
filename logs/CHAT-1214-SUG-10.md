@@ -69,6 +69,86 @@ X の `_80x80` の写真に「`_80x80` 1x, `_200x200` 2x」の srcset を付け�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 0. 指示欄の末尾・雛形の行
+
+指示欄の最後の行は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。
+
+### 1. 着手前の確かめ
+
+- 同じ Chat-Ref のコミット: `git log --all --grep CHAT-1214-SUG-10` は0件
+- 作業ブランチ: work/1214-sug はマージ済み（ローカルの HEAD 73ca956d2c は origin/cloudflare の祖先）。cloud-sessions.md「作業ブランチの用意」のとおり `git merge --ff-only origin/cloudflare` で 6d5a2878d7 まで進めた
+- issue: 指示文に issue の指定は無い（#752 の段4の「残したもの」。#752 は閉じてある）。対象issue は「なし」とした
+- 未マージのブランチ（`git branch -r --no-merged origin/cloudflare`。cloudflare との差のうち assets/photo.js・pro.js・league.js・calendar.js・top.js・scripts/generate_*.py・scripts/lib/・scripts/tests/）:
+
+| ブランチ | 最後のコミット | 対象のファイルの差 | 扱い |
+|---|---|---|---|
+| work/1103-ryo5 | 2026-11-03 | scripts/tests/test_survey_ryoei_photos.py | 重ならない |
+| work/1115-rsc-autowrite | 2026-12-01 | scripts/lib/candidates_book.py・sheets_write.py・scripts/tests/test_research_candidates.py | 重ならない |
+| work/1130-prp-pre | 2026-11-30 | なし | — |
+| work/1204-prp-nenpyo | 2026-12-04 | assets/pro.js・scripts/generate_pro_pages.py・scripts/tests/test_pro_pages.py | pro.js の差は1か所（hunk `@@ -893,7 +893,8 @@`、写真の関数ではない。srcset・X_80 の行は差に無い）。同じファイルの別の箇所なので止まらない。generate_pro_pages.py の差が head() に当たるかはマージのときに出る（今回の変更は head() の2行） |
+| work/1209-aic-fail | 2026-12-09 | なし | — |
+| work/1212-fcs-pub | 2026-12-12 | scripts/generate_houou_pages.py・scripts/tests/test_houou_forecast.py・test_houou_pages.py | 生成の head() ではない箇所（重なりはマージのときに出る） |
+| work/1214-rsc-o | 2026-12-14 | scripts/tests/test_research_candidates.py | 重ならない |
+| work/1214-rsc-prof | 2026-12-14 | scripts/tests/test_research_candidates.py | 重ならない |
+| work/1214-srv | 2026-12-14 | なし | — |
+| work/1214-sug | 2026-12-14 | （このブランチ） | — |
+
+- 4つの写しの今の行（6d5a2878d7）と動き:
+
+| ファイル | `X_80`・`srcset2x` | 外す処理 | 大きさ | 外す条件 | 外した後 |
+|---|---|---|---|---|---|
+| assets/league.js | 31（IIFE の中）・180〜182 | 171〜176 `retryWithoutSrcset(img)`（imageFailed から） | 1x `_80x80`・2x `_200x200` | srcset があり `currentSrc !== src` | 真を返し、imageFailed は return（1x を読み直す）。偽なら頭の1字の丸・代わりの画像 |
+| assets/pro.js | 442・446〜448（トップレベル） | 848〜849（焼き込んだ写真の forEach の中に直書き） | 同じ | 同じ | return（1x を読み直す）。そうでなければ頭の1字の丸 |
+| assets/calendar.js | 119・195〜197（トップレベル） | 224〜225（photoEl の error に直書き） | 同じ | 同じ | return。そうでなければ頭の1字の丸 |
+| assets/top.js | 198・202〜204（トップレベル） | 209〜215 `retryWithoutSrcset(img)`（fallbackPhoto から） | 同じ | 同じ | 真なら return。偽なら頭の1字の丸 |
+
+  4つとも正規表現・値・外す条件・外した後の流れが同じ。違う写しは無い（指示文の行番号は pro.js が 441 行目からの注釈を含め、league.js の外す処理が 169〜176〈注釈を含む〉で、実物とほぼ一致）。
+
+### 2. まとめる
+
+- assets/photo.js を足した（IIFE。`globalThis.mjPhoto = { srcset2x, retryWithoutSrcset }`、node では `module.exports`。suggest.js と同じ形）。中身は4つの写しと同じ正規表現・値・条件
+- league.js: `X_80`・2つの関数を消し、IIFE の先頭（mjSearch の隣）で `const mjPhoto = globalThis.mjPhoto || (typeof module === 'object' ? require('./photo.js') : null)`。`srcset2x`・`retryWithoutSrcset` は photo.js を呼ぶ1行の関数にした（呼び出し元と module.exports はそのまま）。宣言を IIFE の先頭に置いたのは、宣言の前に走る「読み込み前に失敗した写真」の forEach が retryWithoutSrcset を呼ぶため（元の位置だと TDZ で例外）
+- pro.js・calendar.js・top.js（トップレベル）: `const PHOTO = typeof mjPhoto !== 'undefined' ? mjPhoto : (typeof require === 'function' ? require('./photo.js') : null)`（pro.js・calendar.js の `SEARCH` と同じ形）。srcset2x（top.js は retryWithoutSrcset も）は photo.js を呼ぶ1行の関数、pro.js・calendar.js の直書きの外す処理は `PHOTO && PHOTO.retryWithoutSrcset(img)` にした
+- 簡略化: photo.js を読まない古い HTML（キャッシュ）では srcset を付けず、焼き込んだ srcset の 2x が読めなくても外さずに頭の1字の丸にする（例外は出さない）。キャッシュが入れ替わるまでの間だけ。4ファイルのコメントに書いた
+- 生成: generate_houou_pages.py・generate_pro_pages.py の head()（`parts` に photo.js。search_match.js の次、suggest.js の前）、generate_saikyo_pages.py の ranking_head、generate_calendar_page.py（search_match.js の次）、generate_top_page.py（top.js の前）
+- ページ: シートの鍵が手元に無いので、生成と同じ行を HTML に手で入れた（league.js・calendar.js を読むページは search_match.js の行の直後、トップは top.js の行の直前）。1158件（league.js を読むページ 1156〈pro 1100・houou 14・ouka 12・jwrc 12・wrcr 12・saikyo/ranking 6〉・calendar/・index.html）。一致は全ページの再生成で確かめる
+- 検査:
+  - scripts/tests/js/photo_srcset.test.js: photo.js の srcset2x・retryWithoutSrcset の検査と、古い HTML（photo.js なし、ブラウザの読み方）で league.js・pro.js・calendar.js・top.js が例外を出さない検査を足した（league.js は 2x だけ失敗した写真が簡略化のとおり頭の1字の丸になることも見る）
+  - scripts/tests/test_x_images.py: league.js・pro.js・top.js の写しを Python の srcset_2x() と比べていた3本を、photo.js と比べる1本にした。retryWithoutSrcset の検査も photo.js に向けた。足したもの: 規則（`_80x80((?:`）を持つ JS が photo.js だけであること、league.js・calendar.js・top.js を読むページが photo.js をその前に読むこと（全 HTML）
+  - 対象を崩すと落ちること（崩して回し、元に戻した。cmp で一致を確かめた）:
+
+| 崩したもの | 結果 |
+|---|---|
+| league.js の photo.js が無いときの守りを外す | node: fail 1 |
+| photo.js の 2x を `_400x400` に | node: fail 2 / python: failures=2 |
+| photo.js の外す条件を消す | node: fail 2 / python: failures=1 |
+| top.js に X_80 の写しを戻す | python: failures=1 |
+| houou/players/index.html の photo.js の行を消す | python: failures=1 |
+
+- テスト（ページの行を入れた後）: `node --test scripts/tests/js/*.test.js` は pass 194・fail 0、`python3 -m unittest discover -s scripts/tests` は OK（skipped=1）
+- コミット: 8ba6c85e51（JS・生成・検査）、0d39905620（ページ 1158 件の `<script>` の行）
+
+### 3. 写真の出方（まとめる前と後）
+
+ヘッドレス Chromium（390×844・deviceScaleFactor 2・hasTouch・isMobile、UA に mj-internal）。前 = origin/cloudflare の worktree、後 = 作業ツリー（8ba6c85e51・0d39905620）を同じ手元のサーバで配った。写真（pbs.twimg.com）は読み、ほかの外のホストは止めた。「2x を 404」は route で `_200x200` の要求に 404 を返した。画面内の先頭の写真を、読み終えるまで待って比べた。
+
+| ページ | 確かめ | 写真の数(前/後) | srcset の付いた数(前/後) | srcset の値が同じ | 読まれた画像の大きさ(前) | 読まれた画像の大きさ(後) | 頭の1字の丸(前/後) | 前と後が同じ | JS のエラー(前/後) |
+|---|---|---|---|---|---|---|---|---|---|
+| pro/(表) | ふつう | 8/8 | 8/8 | はい | 200x200×8 | 200x200×8 | 0/0 | はい | 0/0 |
+| pro/(表) | 2x を 404 | 8/8 | 0/0 | はい | 80x80×8 | 80x80×8 | 0/0 | はい | 0/0 |
+| houou/players/(候補) | ふつう | 3/3 | 3/3 | はい | 200x200×3 | 200x200×3 | 0/0 | はい | 0/0 |
+| houou/players/(候補) | 2x を 404 | 3/3 | 0/0 | はい | 80x80×3 | 80x80×3 | 0/0 | はい | 0/0 |
+| calendar/(選手の予定の候補) | ふつう | 8/8 | 5/5 | はい | 200x200×5 | 200x200×5 | 3/3 | はい | 0/0 |
+| calendar/(選手の予定の候補) | 2x を 404 | 8/8 | 0/0 | はい | 80x80×5 | 80x80×5 | 3/3 | はい | 0/0 |
+| トップ(お気に入りの予定) | ふつう | 5/5 | 5/5 | はい | 200x200×5 | 200x200×5 | 0/0 | はい | 0/0 |
+| トップ(お気に入りの予定) | 2x を 404 | 5/5 | 0/0 | はい | 80x80×5 | 80x80×5 | 0/0 | はい | 0/0 |
+| トップ(焼き込みの写真: 道場部ゲスト・誕生日) | ふつう | 2/2 | 2/2 | はい | 200x200×2 | 200x200×2 | 0/0 | はい | 0/0 |
+| トップ(焼き込みの写真: 道場部ゲスト・誕生日) | 2x を 404 | 2/2 | 0/0 | はい | 80x80×2 | 80x80×2 | 0/0 | はい | 0/0 |
+
+「前と後が同じ」は、各写真の srcset・src・currentSrc・naturalWidth の並びがすべて一致したもの。calendar/ の頭の1字の丸3件は写真の無い候補（前後とも同じ）。トップのお気に入りの予定は、pro/plans.json に予定があり誕生日の JSON に `_80x80` の写真のある在籍者を6人まで localStorage の mj:favorites に入れて出した。
+
 <!-- guide-links -->
 ---
 
