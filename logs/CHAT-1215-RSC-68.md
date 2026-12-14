@@ -180,6 +180,36 @@ CHAT-1214-RSC-67 で集めた出演番組の候補119行（61人）は、モデ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。0章ゲートは指示文の最後の行で確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。`RSC` は RSC-67 の続き。
+  - #388 は open。他のセッションの着手中のコメントは無かった（過去の着手中はこのセッションの RSC-64〜67）。着手中のコメントを書いた（issuecomment-7715401585）。
+  - work/1214-rsc-prof はリモートの 7a1e7f27b1 にあった。work/1215-rsc は origin/cloudflare（5c040e8ddd）から作った。
+  - 未マージの work/ で `scripts/research_candidates.py` を変えているのは、origin/work/1115-rsc-autowrite（マージしないと決まっている。docs/decisions/automation.md）だけだった（work/1214-rsc-prof を除く）。
+  - 「対象の119行」の表は、RSC-67 の実行サマリの表から同じ変換（番号の振り直し・引用文の列を外す）で作り、貼られた表と突き合わせて入れた（#1・#31・#62・#119 などを目で比べた）。
+- 種別 S を work/1214-rsc-prof に足した（7fc890540f）。作りは RSC-54 の種別 O（fb7d5c6fcd）にならった。
+  - 記号は R の次の S にした。
+  - 入力: このログの「## 対象の119行」の表。Actions は work/1214-rsc-prof を checkout するので、このログの写しを同じブランチに置いた。シートは読まない・書かない。
+  - `targets` は表の番号（「1-3,80」の形）。`--apply` で空なら止まる。
+  - 1行1回の問い合わせ。返させるもの: 本人の出演（はい・いいえ・不明）・出演の形・番組の種類・局・配信（テレビ・配信オリジナル・YouTube 等の動画・ラジオ・不明）・放送年・根拠・出典 URL（2件まで表に出す）。「まず渡した出典の URL を開く」とプロンプトに書いた。
+    - 指示の案からの変更: 局・配信に「不明」を足した（推奨は要確認）。
+  - 推奨はコードで決める（指示の案のとおり）。N の条件（いいえ・麻雀の番組・動画やラジオ）を先に見る。遊技の番組は、N に当たらなければ要確認。答えが無ければ要確認。
+  - 重なり: 同じ名前で、NFKC と空白の除去の後の番組名が同じ行どうしに「重なり（#n と同じ）」を添える（全119行から作る）。
+  - 設定: claude-haiku-5-5・`max_uses` 2・ryoei.pro を `blocked_domains`・キー ANTHROPIC_API_KEY_ONEOFF（ワークフローの既定）。RSC-54 と同じ。
+  - ワークフロー（作業ブランチだけ）: `kind` の選択肢に S を足した。S も timeout を60分にした。
+  - テスト: ShowCheckTest を7本足した。`python3 -m unittest discover -s scripts/tests` は OK（3,363本、skipped=1）。新しい検査は、S の無い前のコードでは通らない（関数が無い）。
+  - レビュー（新しい文脈のサブエージェント、1往復）:
+    - 要修正 1件: テストと実行がこのログの実物を読むので、cloudflare でログが7日で消えると、テストが落ちる。work/1214-rsc-prof はマージしないので、実害なしとしてそのままにした。
+    - 低 3件: 範囲外の番号を黙って捨てる／API の例外で途中の結果が出ない（R と同じ形）／テストの弱いところ。一度きりの種別なので直していない。
+- 3行の試し（run 49405075018、#1・#2・#10。#10 は ○ のある行の先頭、#2 は「麻雀」の語のある行の先頭。上限 $1。22:08:16〜22:09:19 UTC、約1分）:
+  - 結果: 成功。$0.0626（1行あたり $0.0209）・要求 3回・検索 5回・取得 3回。推奨は Y 0・N 1・要確認 2。利用の上限・クレジットのエラーは無かった。
+  - #1: 不明・バラエティ・テレビ → 要確認（出典のページを開けず、検索でも出演を確かめられなかった）。
+  - #2: はい・麻雀の番組・テレビ・2012 → N（対局の企画だったため、麻雀の番組に分けた）。
+  - #10: 不明・バラエティ・テレビ・2024-08-04 → 要確認（オリコンの人物が麻雀のプロと同じ人かを確かめられなかった）。
+  - 答えの形はこのままでよい。根拠は2〜5文と長いので、ログの表では先頭の120字に切る（コードは変えない。切った根拠は「…」で終わる。全文は run のログにある）。
+- 残り: #3〜9・#11〜62（59行）と #63〜119（57行）の2回に分けて回す（上限は1回 $3）。
+
 <!-- guide-links -->
 ---
 
@@ -191,4 +221,4 @@ CHAT-1214-RSC-67 で集めた出演番組の候補119行（61人）は、モデ�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/784153b4.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
