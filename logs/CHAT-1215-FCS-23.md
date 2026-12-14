@@ -65,16 +65,19 @@
 - 未マージの work/ ブランチとの重なり: work/1214-srv が `docs/notes/houou-top.md` の182行（字の大きさの記述）を変えている。こちらは63行。別の箇所なので止まらない
 - プレビュー（Workers Builds: mj success、cfccb4a71f。Playwright、UA に mj-internal）: 360px・1280px とも houou/ は 200、カード4枚（個人成績・ランキング・順位変動・昇降級予測）で、4枚目の説明は「リーグごとの昇降級確率の予測」。説明の高さはどのカードも 20px（1行に収まる）、横のはみ出し0、ページのエラー0。360px のスクリーンショットで見た目を確かめた
 - 公開対象の検査（check-assets.yml、手動実行）: run 49327125160 success（cfccb4a71f）
+- 自己レビュー（新しい文脈のサブエージェント、1回。対象は cloudflare との差〈docs/logs を除く〉）: 要修正なし。生成物の差がスクリプトの変更と一致し、sitemap の lastmod は houou/index.html を変えたコミット cfccb4a71f の JST の日付（2026-12-15 00:50）で正しい、ouka/・jwrc/・wrcr/ に forecast/ は無い、page-announcement.md の表は3列で壊れていない、との結果。任意の指摘:
+  - `docs/notes/houou-top.md` の65行「3項目は1枚の面に行で並べる」が63行の「4項目」と食い違う（2026-12-12 の4枚目のカードから残っていた記述）: 数を外して「項目は1枚の面に行で並べる」にした（docs だけの別のコミット）
+  - カードの説明の文言のテストが無い: 文字列1つの変更なので足していない
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c18b6fdb）: https://github.com/retroeater/mj-logs/tree/main/guide/c18b6fdb
+ガイド文書（この版を写した時点の最新、mj 231efbbe）: https://github.com/retroeater/mj-logs/tree/main/guide/231efbbe
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/231efbbe/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/231efbbe/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/231efbbe/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/231efbbe/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/231efbbe/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/231efbbe/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/784153b4.md
