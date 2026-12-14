@@ -111,7 +111,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 ### 分けた結果（全件）
 
-件数: 表A 8（消す 5・残す 2・確かめられない 1）、表B 169 宣言（消す 7・残す 159・確かめられない 3）、表C 23 行（消す 22・コメントを直す 1）。行番号は着手時（db5848b700）の style.css
+件数: 表A 8（消す 4・残す 3・確かめられない 1）、表B 169 宣言（消す 4・残す 162・確かめられない 3）、表C 23 行（消す 21・残す 1・コメントを直す 1）。撮り比べのあと 5 つを消すから残すへ移した（経過「撮り比べ」）。行番号は着手時（db5848b700）の style.css
 
 #### 表A（SRV-51 の最強戦 saikyo/ の怪しい A、8 件）
 
@@ -124,7 +124,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 1848 | `.mj-saikyo-n-chev` | `-webkit-mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000…` | 確かめられない | Chromium では同じ規則の `mask` が同じ性質を上書きするので効かない。`-webkit-mask` だけを読む古い Safari（15.3 以前）などを確かめられないので残す |
 | 2090 | `.mj-saikyo-n-year-title a:focus-visible` | `outline: 2px solid var(--mj-n-navy)` | 残す | Tab で年度の題のリンクに移ったときの枠（saikyo/vs/?name=<選手>,<選手> の Tab 8 回、light-390） |
 | 2091 | `.mj-saikyo-n-year-title a:focus-visible` | `outline-offset: 2px` | 残す | 外すと outline-offset が変わる（描く。saikyo/vs/?name=<選手>,<選手> の kbd-tab8（light-390）） |
-| 2124 | `body:is(.mj-saikyo-n-page, .mj-title-n-page) .mj-saikyo-n-more` | `display: block` | 消す | button の幅が 100% で、block と inline-block で位置・大きさ・中の字の位置が変わらない（消した性質だけ計算値が変わる。描画に効かない宣言） |
+| 2124 | `body:is(.mj-saikyo-n-page, .mj-title-n-page) .mj-saikyo-n-more` | `display: block` | 残す | 外すと、効きが同じ CSS 同士の撮り直し（3 回）では出ない画素の違い（角丸のふち・1〜32 画素）が出たページで、この性質の計算値が変わる。違いは出たり出なかったりして、同じページで計算値が変わる 5 つの宣言のどれによるかは切り分けられないので、5 つとも戻した（撮り比べで消してから戻した。経過「撮り比べ」） |
 
 #### 表B（SRV-51 の最強戦 saikyo/ の怪しい B、51 規則。宣言ごとに 169 件）
 
@@ -178,7 +178,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 1811 | `.mj-saikyo-n-title` | `font-size: 1rem` | 残す | 外すと h2.mj-saikyo-n-title の位置・大きさが変わる（saikyo/2011/ の load-early（light-520）） |
 | 1812 | `.mj-saikyo-n-title` | `font-weight: 700` | 残す | 外すと h2.mj-saikyo-n-title のfont-weightが変わる（saikyo/2011/ の load-early（light-520）） |
 | 1816 | `.mj-saikyo-n-title-link` | `display: flex` | 残す | 外すと a.mj-saikyo-n-title-link の位置・大きさが変わる（saikyo/2011/ の load-early（light-520）） |
-| 1817 | `.mj-saikyo-n-title-link` | `align-items: center` | 消す | 中の 2 つの欄の高さがそろい（右の › は align-self: center）、center と既定の伸ばしで位置が変わらない（消した性質だけ計算値が変わる。描画に効かない宣言） |
+| 1817 | `.mj-saikyo-n-title-link` | `align-items: center` | 残す | 外すと、効きが同じ CSS 同士の撮り直し（3 回）では出ない画素の違い（角丸のふち・1〜32 画素）が出たページで、この性質の計算値が変わる。違いは出たり出なかったりして、同じページで計算値が変わる 5 つの宣言のどれによるかは切り分けられないので、5 つとも戻した（撮り比べで消してから戻した。経過「撮り比べ」） |
 | 1818 | `.mj-saikyo-n-title-link` | `gap: 0 8px` | 残す | 外すと a.mj-saikyo-n-title-link のcolumn-gapが変わる（saikyo/2011/ の load-early（light-520）） |
 | 1819 | `.mj-saikyo-n-title-link` | `min-height: 44px` | 残す | 外すと a.mj-saikyo-n-title-link のmin-block-sizeが変わる（saikyo/2011/ の load-early（light-520）） |
 | 1820 | `.mj-saikyo-n-title-link` | `padding: 12px 16px` | 残す | 外すと a.mj-saikyo-n-title-link の位置・大きさが変わる（saikyo/2011/ の load-early（light-520）） |
@@ -206,7 +206,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 2119 | `.mj-saikyo-n-pair` | `gap: 4px` | 残す | 外すと span.mj-saikyo-n-pair の位置・大きさが変わる（saikyo/vs/ の load-early（light-390）） |
 | 2141 | `.mj-saikyo-n-vs-cards` | `display: grid` | 残す | 外すと div.mj-saikyo-n-vs-cards の位置・大きさが変わる（saikyo/vs/ の load-early（light-390）） |
 | 2142 | `.mj-saikyo-n-vs-cards` | `grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr)` | 残す | 外すと div.mj-saikyo-n-vs-cards の位置・大きさが変わる（saikyo/vs/ の load-early（light-390）） |
-| 2143 | `.mj-saikyo-n-vs-cards` | `align-items: stretch` | 消す | grid の既定（normal）は伸ばし（stretch）と同じ（消した性質だけ計算値が変わる。描画に効かない宣言） |
+| 2143 | `.mj-saikyo-n-vs-cards` | `align-items: stretch` | 残す | 外すと、効きが同じ CSS 同士の撮り直し（3 回）では出ない画素の違い（角丸のふち・1〜32 画素）が出たページで、この性質の計算値が変わる。違いは出たり出なかったりして、同じページで計算値が変わる 5 つの宣言のどれによるかは切り分けられないので、5 つとも戻した（撮り比べで消してから戻した。経過「撮り比べ」） |
 | 2144 | `.mj-saikyo-n-vs-cards` | `gap: 8px` | 残す | 外すと div.mj-saikyo-n-vs-cards のcolumn-gapが変わる（saikyo/vs/ の load-early（light-390）） |
 | 2148 | `.mj-saikyo-n-vs-card` | `position: relative` | 残す | 外すと div.mj-saikyo-n-vs-card のbottomが変わる（saikyo/vs/ の load-early（light-390）） |
 | 2149 | `.mj-saikyo-n-vs-card` | `display: flex` | 残す | 外すと div.mj-saikyo-n-vs-card のdisplayが変わる（saikyo/vs/ の load-early（light-390）） |
@@ -287,7 +287,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 2306 | `.mj-saikyo-n-vs-bar` | `margin: 12px 0 8px` | 残す | 外すと div.mj-saikyo-n-vs-bar の位置・大きさが変わる（saikyo/vs/ の vs-both（light-390）） |
 | 2307 | `.mj-saikyo-n-vs-bar` | `overflow: hidden` | 残す | 外すと div.mj-saikyo-n-vs-bar のoverflow-blockが変わる（saikyo/vs/ の vs-both（light-390）） |
 | 2308 | `.mj-saikyo-n-vs-bar` | `border-radius: 6px` | 残す | 外すと div.mj-saikyo-n-vs-bar のborder-bottom-left-radiusが変わる（saikyo/vs/ の vs-both（light-390）） |
-| 2313 | `.mj-saikyo-n-vs-seg` | `flex: 0 1 0` | 消す | flex-grow は JS が要素に入れる。中身の無い span なので基準の大きさは 0 と auto で同じ（消した性質だけ計算値が変わる。描画に効かない宣言） |
+| 2313 | `.mj-saikyo-n-vs-seg` | `flex: 0 1 0` | 残す | 外すと、効きが同じ CSS 同士の撮り直し（3 回）では出ない画素の違い（角丸のふち・1〜32 画素）が出たページで、この性質の計算値が変わる。違いは出たり出なかったりして、同じページで計算値が変わる 5 つの宣言のどれによるかは切り分けられないので、5 つとも戻した（撮り比べで消してから戻した。経過「撮り比べ」） |
 | 2314 | `.mj-saikyo-n-vs-seg` | `min-width: 4px` | 残す | 外すと span.mj-saikyo-n-vs-seg.is-win のmin-inline-sizeが変わる（saikyo/vs/ の vs-both（light-390）） |
 | 2318 | `.mj-saikyo-n-vs-seg.is-win` | `background: var(--mj-n-navy)` | 残す | 外すと background-color が変わる（描く。saikyo/vs/ の vs-both（light-390）） |
 | 2322 | `.mj-saikyo-n-vs-seg.is-draw` | `background: var(--mj-n-avatar)` | 残す | 外すと background-color が変わる（描く。saikyo/vs/ の vs-both（light-390）） |
@@ -310,7 +310,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 5347 | `.mj-race.mj-houou-players` | `--mj-houou-shadow-pressed: none` | 消す | 読まれない変数（`var()` で読む所が CSS・JS・HTML に無い）。外すと変数そのものの計算値だけが変わる |
 | 3461 | `.mj-houou-menu` | `gap: 10px` | 消す | 後の `.mj-houou-menu`（5417 行）が display: block にするので効かない（外すと gap の計算値だけ変わる）。上の見出し「トップのメニュー」も消した |
 | 3470〜3472 | `.mj-houou .mj-houou-card:nth-child(2〜4)` | `animation-delay: 0.06s / 0.12s / 0.18s` | 消す | animation が無い（外すと animation-delay の計算値だけ変わる）。カードのコメントの「下の animation-delay はその名残…」も消した |
-| 3631 | `.mj-houou-section-bar.is-tabs .mj-houou-seg-btn` | `flex: 1 1 0` | 消す | 親の `.mj-houou-seg` は grid で、flex は効かない（外すと flex の計算値だけ変わる）。規則が空になったので上のコメントごと消した（タブの並びは「新サイトのデザインの基本の形」の節） |
+| 3631 | `.mj-houou-section-bar.is-tabs .mj-houou-seg-btn` | `flex: 1 1 0` | 残す | 外すと、効きが同じ CSS 同士の撮り直し（3 回）では出ない画素の違い（角丸のふち・1〜32 画素）が出たページで、この性質の計算値が変わる。違いは出たり出なかったりして、同じページで計算値が変わる 5 つの宣言のどれによるかは切り分けられないので、5 つとも戻した（撮り比べで消してから戻した。経過「撮り比べ」） |
 | 3745〜3747 | `.mj-houou-term-left, .mj-houou-term-after` | `flex: 1 1 0 / align-items: center / min-width: max-content` | 消す | 後の規則（5714 行）が display: contents にして箱を作らない（外すとこの 3 つの計算値だけ変わる）。white-space: nowrap は子へ継ぐので残す |
 | 3324 | `.mj-race-chip.has-img` | `color: transparent` | 消す | 後の `.mj-houou-race .mj-race-chip.has-img`（6476 行）が同じ値で勝つ。全ての状態で計算値が変わらない |
 | 3395〜3397 | `.mj-race-play.hide` | `opacity: 0 / transform: scale(1.25) / pointer-events: none` | 消す | 再生ボタンは 4 つの race/ のページとも `.mj-houou-play-slot` の中にあり、`visibility: hidden`（6310 行）で見えず押せない。6311・6312 行の打ち消しと組で消し、外すと pointer-events（子へ継ぐ）の計算値だけ変わる |
@@ -331,12 +331,12 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2ab1e73b）: https://github.com/retroeater/mj-logs/tree/main/guide/2ab1e73b
+ガイド文書（この版を写した時点の最新、mj 16e48e01）: https://github.com/retroeater/mj-logs/tree/main/guide/16e48e01
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/16e48e01/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
