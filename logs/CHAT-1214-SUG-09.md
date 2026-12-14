@@ -190,15 +190,40 @@ CHAT-1214-SUG-08（saikyo/vs の部品への移行、log/・calendar/ の消す�
 - docs/notes: saikyo-page-design.md「対戦成績」の1段目と static-generation.md「候補の部品」の saikyo/vs/ の行に、「戻る」で「変更」の途中なら元の選手のカードに戻すこと（`restore`）を足した
 - docs/decisions/site-review.md に SUG-09 の節を足した
 
+### 4. マージと本番の確かめ
+
+- check-assets.yml を work/1214-sug で手動実行（run 49265470549、head 88252c8846）: success
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。`git push origin work/1214-sug:cloudflare` の出力: `0a4de745e8..88252c8846  work/1214-sug -> cloudflare`
+- 88252c8846 の check-runs: Workers Builds: mj・mj-ask とも success。push で起きた regenerate-page.yml（run 49266033357）は success で、新しいコミットは無かった（10:35:50Z に確かめた）
+- 本番（UA に mj-internal）:
+  - https://ryoei.pro/assets/saikyo.js に今回の restore のコメントの行が出た（10:34:25Z）
+  - ヘッドレス Chromium（390×844・hasTouch）で https://ryoei.pro/saikyo/vs/ の左の欄に「さとう」: 候補4件、id は `mj_suggest_1_0`〜`mj_suggest_1_3`（`mj_suggest_` の形）。JS のエラーなし
+  - 書籍の節: https://ryoei.pro/ は「書籍」の見出し1・本の行（`class="mj-pro-book"`）156、https://ryoei.pro/pro/aki.nikaido.15/ は見出し1・本の行7
+  - check-runs の success と上の取得は、本番の配信の確かめで、ブラウザでの見え方（iPhone の Safari）は含まない
+- #752: 4つの段のまとめと、自己レビューの提案（足した検査の確かめ方）をコメントし（7695734081）、「状況: 待ち」のラベルを外して閉じた（2026-12-14T10:36:29Z）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-sug
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-SUG-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-sug
+- 確認用URL: なし（マージ済みのため本番で確かめた。saikyo/vs/ の候補の行の id が `mj_suggest_` の形、トップと pro/ の個別ページの書籍の節）
+- マージ: 済（88252c8846。0a4de745e8..88252c8846）
+- issue: #752（4つの段のまとめをコメントして閉じた。自己レビューの提案1件もコメントに移した）
+- 判断が必要なこと: なし
+- 未確認の項目: iPhone の Safari での「変更」の途中の「戻る」（bfcache）。ヘッドレスでは bfcache の戻りをまねて確かめた（Chromium では実際の bfcache は効かず読み直しになった）。平野さんが saikyo/vs/ を `?name=` で開き、「変更」を押して打ち、候補の行から別のページへ移って「戻る」で、元の選手のカードに戻り候補が出ていないことを見れば済む
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 955c830b）: https://github.com/retroeater/mj-logs/tree/main/guide/955c830b
+ガイド文書（この版を写した時点の最新、mj 88252c88）: https://github.com/retroeater/mj-logs/tree/main/guide/88252c88
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/88252c88/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
