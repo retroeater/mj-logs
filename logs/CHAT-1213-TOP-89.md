@@ -98,23 +98,14 @@
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1214-TOP-91
 - ブランチ: work/1213-top2
 - ログ: https://github.com/retroeater/mj/blob/work/1213-top2/docs/logs/CHAT-1213-TOP-89.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top2
 - 確認用URL: なし（見た目の変更なし。見るのは手動実行の結果: update-sns-book.yml の run 49118596531〈333行を書いた回〉・49118708516 と 49119957926〈行が増えない回〉の job `updates` の実行サマリと、作業ブランチの `top/updates.json`。印: `{"updates":[…]}` が 18件で、各行は [ID, 日時, 種類, 題, URL, 更新者]）
 - マージ: 未（指示どおり判断待ち）
 - issue: #748（着手 7673081919、進み具合 7673885710。本文・状態は変えていない）
-- 判断が必要なこと:
-  - マージの可否（チャット側が手動実行の結果を見てから）。止まる条件のうち「未マージの work/ と同じ行・関数」は、`scripts/lib/sheets_write.py` の `WRITABLE` と `check_writable()` の文言で当たり、平野さんの回答「足して進める」で進めた。ほかは当たっていない。レビューは2回で、2回目の後にコードは変えていない
-  - 「R_更新情報」には、作業ブランチの手動実行で種の 333行（書籍 156・番組 120・記事 57）を既に書いてある（指示の手順2）。マージしない場合も行は残る。マージすれば、次の朝から新しい行だけが足される
-  - 置き場所はチャット側の案（run-daily.yml に1段）と違い、update-sns-book.yml の job にした（run-daily.yml は「書く手動実行は各本の画面で行う」と決めていて、更新情報だけを書いて確かめる入口が作れないため。毎朝 run-daily の `sns` から動くのは同じ）。これでよいか
-  - `top/updates.json` は公開のディレクトリ `top/` に置いたので、マージすると `/top/updates.json` が公開される（中身は公開しているページ・記事・本の題と URL。トップはまだ読まない）。次の段まで公開しないなら `.assetsignore` に足す
-  - 毎朝、`top/updates.json` が変わる日（行が足された日・90日の窓から行が落ちた日）は bot の push が cloudflare に1つ増え、本番のビルドが1回増える
-  - 元を取り下げても（「記事」の「表示」を N に戻した・本を外した）、更新情報の行は自動では消えない（最長90日 JSON に出る。出したくなければ更新情報の行の「表示」も N にする。docs/notes/updates-feed.md に書いた）。自動で合わせるかは次の段で
-  - 種の後、一度に10件以下でまとめて見つかった分（最初の種の日に読めなかった元が戻ったとき・在籍者が増えてその人の既刊が入ったとき）は「見つけた時刻」で入り、新着になる（`簡略化:`）。11件以上は元の日付で入り、新着にならない
-  - スプレッドシートの ID は、既存のスプレッドシートと同じくコードの定数（`scripts/lib/updates_book.py`）に置いた（リポジトリは private。指示の「コミットに書かず」は、コミットのメッセージに書かないと読んだ。ログ・issue・コミットのメッセージには書いていない）
-  - 同じ指示文が2回貼られた（2回目はやり直さず、ID を待った）
+- 判断が必要なこと: なし（回答: (1) マージしてよい〈2026-12-14〉 (2) 種の 333 行はそのまま残す (3) 置き場所は update-sns-book.yml の job でよい (4) `/top/updates.json` は公開のままでよい (5) 行が足された日に本番のビルドが1回増えるのは受け入れる (6) 元を取り下げたときに行が自動で消えない件は次の段で扱う。それまでは行の「表示」を N にする (7) 10件以下は見つけた時刻・11件以上は元の日付の `簡略化:` はそのままでよい (8) スプレッドシートの ID をコードの定数に置くのは既存と同じ置き方でよい (9) 2回貼られた指示文をやり直さなかったのでよい）
 - 未確認の項目:
   - 予約の起動（scheduled）からの経路と、`updates_json` の push が再生成の push と重なったときの押し直し（rebase）: 手動実行では通らない道。cloudflare に入って最初の朝が初回
   - 本番での `/top/updates.json` の配信（未マージのため）
@@ -124,12 +115,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e24df93b）: https://github.com/retroeater/mj-logs/tree/main/guide/e24df93b
+ガイド文書（この版を写した時点の最新、mj d7f7eb4c）: https://github.com/retroeater/mj-logs/tree/main/guide/d7f7eb4c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e24df93b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7f7eb4c/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md

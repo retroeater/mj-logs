@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 08:56 JST
+- 書き出した時刻: 2026-12-14 09:00 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 08:57 | workflow_dispatch | work/1213-top2 | success | #2746（49181833181） | 1分08秒 |
 | 2026-12-14 08:46 | workflow_dispatch | work/1213-sug | success | #2745（49180782324） | 0分59秒 |
 | 2026-12-14 08:27 | workflow_dispatch | work/1213-top | success | #2744（49178769924） | 1分02秒 |
 | 2026-12-14 08:21 | workflow_dispatch | work/1214-snu | success | #2743（49178171921） | 0分50秒 |
 | 2026-12-14 02:09 | workflow_dispatch | work/1213-srv | success | #2742（49138625326） | 1分04秒 |
-| 2026-12-13 23:12 | workflow_dispatch | work/1213-top2 | success | #2741（49119959907） | 1分04秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 08:57 | check_run | cloudflare | skipped | #3708（49181805479） | 0分01秒 |
 | 2026-12-14 08:56 | check_run | cloudflare | skipped | #3707（49181737483） | 0分01秒 |
 | 2026-12-14 08:52 | check_run | cloudflare | skipped | #3706（49181349685） | 0分01秒 |
 | 2026-12-14 08:52 | check_run | cloudflare | skipped | #3705（49181346865） | 0分00秒 |
 | 2026-12-14 08:51 | check_run | cloudflare | skipped | #3704（49181306319） | 0分01秒 |
-| 2026-12-14 08:50 | check_run | cloudflare | skipped | #3703（49181106025） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -280,11 +280,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 08:58 | push | cloudflare | in_progress | #1420（49181973333） |  |
 | 2026-12-14 08:48 | push | cloudflare | success | #1419（49180915245） | 2分13秒 |
 | 2026-12-14 08:39 | workflow_dispatch | work/1213-sug | failure | #1418（49180062364） | 4分22秒 |
 | 2026-12-14 08:34 | push | cloudflare | success | #1417（49179513764） | 3分52秒 |
 | 2026-12-14 08:27 | workflow_dispatch | work/1213-top | success | #1416（49178772098） | 6分37秒 |
-| 2026-12-13 20:51 | workflow_dispatch | work/1213-top | success | #1415（49106030694） | 5分16秒 |
 
 - #1418 failure: ジョブ「regenerate」 ステップ「楽天の書影の取得失敗を報告」
 
@@ -321,11 +321,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-14 08:56 | workflow_dispatch | work/1214-rsc-o | in_progress | #182（49181753900） |  |
+| 2026-12-14 08:57 | workflow_dispatch | work/1214-rsc-o | success | #183（49181836584） | 0分40秒 |
+| 2026-12-14 08:56 | workflow_dispatch | work/1214-rsc-o | success | #182（49181753900） | 0分33秒 |
 | 2026-12-14 08:55 | workflow_dispatch | work/1214-rsc-o | success | #181（49181663119） | 0分36秒 |
 | 2026-12-13 21:06 | workflow_dispatch | work/1213-rsc-b | success | #180（49107509664） | 2分32秒 |
 | 2026-12-13 20:35 | workflow_dispatch | work/1213-rsc-b | success | #179（49104616541） | 2分01秒 |
-| 2026-12-13 20:33 | workflow_dispatch | work/1213-rsc-b | success | #178（49104436855） | 1分36秒 |
 
 ## run-daily.yml
 
