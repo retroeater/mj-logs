@@ -94,16 +94,70 @@ CHAT-1214-RSC-64（判断待ち）の続き。RSC-64 の目的のまま:
   - 誕生日が空 27名・出身地が空 405名・両方が空 18名・どれかが空 414名（空欄の項目は432件）。RSC-64 の生成物からの数えと同じ。対象は500人を超えない。
   - 値の形: 名簿の誕生日は 1,071件すべてが「99/99」の形（MM/DD）。「プロ」の出身地は 693件すべてが表（都・府・県を付けない形と「海外」）の値。
   - 候補タブは 4,740行で、見出しは一致した。
+- レビュー（新しい文脈のサブエージェント、2回）:
+  - 1回目は要修正。指摘は次のとおり。
+    - 出身地の照合が、姓・支部名・「東京都」の中の「京都」に当たる。
+    - 「連盟」は他の団体（将棋など）にも当たる。
+    - 誕生日は近くに「生」の語を求めたほうがよい。
+    - テストが `__main__` の後ろにある。
+    - ワークフローの説明に Q が無い。
+  - 1回目の指摘への直し（832035e389）:
+    - 出身地は、前後に漢字が続かない値で、前後12字の内に「出身」「生まれ」「出生」がある場合に照合済みにする。
+    - 誕生日は、前後12字の内に誕生日を示す語がある場合に照合済みにする。
+    - 出典の確かめは麻雀の語だけにした（備考は「出典に麻雀の語が無い」）。
+    - テストを足し、位置を直した。
+  - 2回目は要修正。指摘は次のとおり。
+    - 実行サマリ（private リポジトリの Actions）の対象と結果の表に、名前と値が出る。
+    - 「静岡県静岡市出身」「出身地静岡県」が落ちる。
+    - 誕生日の「生」は「生放送」「先生」にも当たる。
+  - 2回目の指摘への直し（2f7800191d）:
+    - Q では実行サマリに対象と結果の表を出さず、件数だけにした。止めたときの位置は「n件目」で書く。
+    - 都府県の後ろに市区町村が続く書き方と、「出身地静岡県」を通すようにした。
+    - 誕生日の語を「誕生」「生年」「生まれ」「日生」に絞った。
+  - 2回目の残り（直さない）: 名前の照合が姓だけでも通るのは、既存の種別と同じ上限（2026-11-04 の決定）。
+  - `python3 -m unittest discover -s scripts/tests` は OK（skipped=1）。
+- 試し（run 49260659042、work/1214-rsc-prof の 2f7800191d、success。10:02:40〜10:04:36 UTC、約2分）:
+  - 入力: kind Q・limit 10・max_cost 1・claude-haiku-5-5。対象の一覧の先頭から10人（このうち誕生日が空の人は0人で、10件すべてが出身地）。
+  - 実行時点の対象: 414人・空欄432件（候補タブに Q の行は無かった）。
+  - 結果: 10件。照合済み 0・未照合 1・見つからない 9。
+    - 誕生日: 対象 0・照合済み 0・未照合 0・見つからない 0。
+    - 出身地: 対象 10・照合済み 0・未照合 1・見つからない 9。
+  - 実額: $0.2255。要求は10回、検索は18回、取得は3回。
+  - 書いた先は候補タブだけ（10行）。
+- 止まる条件「試しの10人で「見つからない」のほかが3人未満」に当たった（1人）。全件は回さず、判断待ちにした。
+- 合計の実額は $0.2255（試しの1回だけ）。
+
+- #388 に判断待ちのコメントを書いた（issuecomment-7694853800、件数だけ）。
+- check-assets（run 49261225049、955c830b03）が success だったので、ログと決定を cloudflare にマージした（2ab1e73bf0..955c830b03）。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1214-rsc（ログと決定）、work/1214-rsc-prof（種別 Q のコード。2f7800191d まで push 済み。マージしない、削除しない）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-RSC-65.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-rsc
+- 確認用URL: なし
+- マージ: ログと決定のみ（2ab1e73bf0..955c830b03、このあと最終ログを docs/logs のみで追いの push）
+- issue: #388（着手中と判断待ちのコメント）
+- 判断が必要なこと:
+  - 試しの10人（対象の一覧の先頭。10件すべてが出身地）で「見つからない」のほかが1人だった（照合済み 0・未照合 1・見つからない 9、実額 $0.2255）。止まる条件に当たったため、全件（残り404人）は回していない。次のどれにするか:
+    1. 取り下げる。出身地が空の人は Web に載っていない見込みが高い。
+    2. 検索・取得の回数（今は2回）を増やす、またはモデルを上げて、もう10人で試す。費用は1人あたり数倍になる見込み。
+    3. 誕生日（27名）だけを試す（今回の10人に誕生日の対象はいなかった）。
+  - docs/notes/research-candidates.md の「種別」の表に Q の行は足していない（全件を回していないため。続きの指示で足す）
+- 未確認の項目:
+  - 見つからない9件の理由（検索で出てこなかったのか、取得の回数が足りなかったのか）は、候補タブの備考を見ていないので分からない。ログに名前を書かないため、実行サマリにも出していない
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2ab1e73b）: https://github.com/retroeater/mj-logs/tree/main/guide/2ab1e73b
+ガイド文書（この版を写した時点の最新、mj 955c830b）: https://github.com/retroeater/mj-logs/tree/main/guide/955c830b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ab1e73b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/955c830b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
