@@ -1,13 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 11:43 JST（見た範囲: 2026-12-13 09:43 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-14 11:47 JST（見た範囲: 2026-12-13 09:47 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-13 09:43 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49047228960
-- 2026-12-13 09:46 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49047448933
 - 2026-12-13 09:53 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49048092396
 - 2026-12-13 09:58 import-houou-ampai.yml failure（workflow_dispatch・work/1213-fcs-csv）ジョブ「import」 https://github.com/retroeater/mj/actions/runs/49048497985
 - 2026-12-13 09:59 regenerate-page.yml failure（workflow_dispatch・work/1213-sug）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/49048637945
@@ -32,7 +30,6 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1209-SRV-03.md（着手 2026-12-09） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-SRV-03.md
-- CHAT-1214-AIC-129.md（着手 2026-12-14 11:36 JST） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-AIC-129.md
 - CHAT-1214-SRV-56.md（着手 2026-12-14） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-SRV-56.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）

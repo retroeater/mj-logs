@@ -236,7 +236,7 @@ PR は SHA と版のコメントを書き換える。Dependabot security updates
 - `fetch-gsc.yml`（`scripts/fetch_gsc.py`、#269）: checkout と push 先は実行ブランチ。手動実行の既定はコミットしない（取得するだけ）。予約の起動（run-monthly、入力 `scheduled`）はコミットする。
   `--plan` を付けるとAPIを呼ばずに期間と出力先だけ出せる
   入力 task を inspect・inspect-monthly にすると、検索パフォーマンスの代わりに URL 検査（`scripts/inspect_gsc_urls.py`、#458。inspect-monthly は月次の選び方 `--monthly`、入力 `inspect_*`、`inspect_plan` で API を呼ばずに内訳だけ）を行う。`workflow_call` は入力 task（既定 export。run-monthly の `gsc` は渡さないので export、`inspect` は inspect-monthly で `inspect_*` は渡さず既定の 1,900件）のとおりで、export・inspect・inspect-monthly 以外の値は「URL 検査」で止まる
-- `regenerate-saikyo.yml`: 最強戦の再生成は予約の起動では月曜だけなので、**「最強戦」シートを直した日は、依頼で cloudflare の ref・regenerate ありで手動実行する**（abema は既定の update。漏れても月曜の運行が最大7日で拾い、反映が遅れるだけ。2026-12-12 の決定、CHAT-1212-WKP-63）。手動実行は曜日に関係なく再生成する
+- `regenerate-saikyo.yml`: 最強戦の再生成は予約の起動では月曜だけなので、**「最強戦」シートを直した日は、依頼で cloudflare の ref・regenerate ありで手動実行する**（abema は既定の update。漏れても月曜の運行が最大7日で拾い、反映が遅れるだけ。2026-12-12 の決定、CHAT-1212-WKP-63）。手動実行は曜日に関係なく再生成する。大会の当日など同じ日に何度も入力するときは、平野さんが GitHub の画面（Actions → 最強戦の再生成 → Run workflow。Use workflow from は cloudflare、「ABEMA ブックの【2】: …」〈入力 abema〉は既定の update、「最強戦のページを再生成する」〈入力 regenerate〉は既定のオン）から自分で起動してよく、その日の最後に確かめの指示を1本だけ出す（できた・消えた・変わったページ、ABEMA のリンク、本番の表示。2026-12-14 の決定、CHAT-1214-SNU-15）
 - `check-assets.yml` は Cloudflare へのアクセスを要しない検査専用
 - **待機は上限15分。** ワークフロー・check-run・ビルド・デプロイなど外部の状態を、sleep を挟んで繰り返し確かめる「待機」は、始めてから15分で打ち切る（until ループなど上限の無い待機は使わない）。打ち切ったらその時点の状態をログに書き、確かめられなかったことを「未確認の項目」に回して先へ進む。テスト・生成・取得など、自分のコマンドが処理を進めている「実行」はこの上限の対象ではない（進み具合が出力に出るようにする）
 
