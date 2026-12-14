@@ -57,15 +57,80 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。
+  - 0章ゲートは指示文の最後の行で確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+  - #682 は閉じている。#682 への着手中のコメントは書かなかった。閉じた issue で、結果は新しい issue に書く指示のため。
+  - `search/issues` の「文字の点検」に、開いた同じ主題の issue は無かった。
+  - 戻す3ファイルは origin/cloudflare に無く、1a157a3 にあった。
+- ログを単独でコミットして push した（8aff87d70a）。
+- 戻した: `git checkout 1a157a3 -- scripts/oneoff_text_audit.py scripts/tests/test_oneoff_text_audit.py .github/workflows/oneoff-text-audit.yml`。続けて「前提」の3点を直した。1a157a3 の版との差分（`git diff 1a157a3 -- <3ファイル>`、ステージした状態で取った）を下に引用する。差分はこの3点だけだった:
+
+  ```
+  .github/workflows/oneoff-text-audit.yml
+  -# 公開ページの誤字・表記ゆれ・食い違いを Claude の Batch API で1回だけ点検する(CHAT-1113-TYP-01、scripts/oneoff_text_audit.py)。
+  +# 公開ページの誤字・表記ゆれ・食い違いを Claude の Batch API で1回だけ点検する(CHAT-1113-TYP-01、CHAT-1214-RSC-61、scripts/oneoff_text_audit.py)。
+  -          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+  +          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY_ONEOFF }}
+  scripts/oneoff_text_audit.py
+  -"""公開ページの文字の点検を Claude の Batch API で1回だけ行う、一度きりのスクリプト(CHAT-1113-TYP-01)。
+  +"""公開ページの文字の点検を Claude の Batch API で1回だけ行う、一度きりのスクリプト(CHAT-1113-TYP-01、CHAT-1214-RSC-61)。
+  -RUN_SINCE = "2026-11-13T00:00:00Z"  # この時刻以降に作った Batch があれば submit を止める(二重に送らない)
+  +RUN_SINCE = "2026-12-14T00:00:00Z"  # この時刻以降に作った Batch があれば submit を止める(二重に送らない)
+  scripts/tests/test_oneoff_text_audit.py
+  -"""oneoff_text_audit.py(CHAT-1113-TYP-01、一度きり)のテスト。Claude API・シートは呼ばない。
+  +"""oneoff_text_audit.py(CHAT-1113-TYP-01、CHAT-1214-RSC-61、一度きり)のテスト。Claude API・シートは呼ばない。
+  ```
+
+  - `MAX_COST_LIMIT = 100.0  # 指示の上限(CHAT-1113-TYP-01)` のコメントには RSC-61 を足していない。$100 は1回目の指示の上限で、この指示の上限は $28 のため。足すと誤りになる。
+- docs/notes/github-actions.md「ワークフローの一覧」の `oneoff-text-audit.yml` の行も 1a157a3 から戻した。`research-candidates.yml` の行の後に入れた。行の中の2か所を、ワークフローに合わせて直した:
+  - Secret の名前を `ANTHROPIC_API_KEY_ONEOFF` にした。
+  - Chat-Ref に CHAT-1214-RSC-61 を足した。
+- テストを回した: `python3 -m unittest scripts.tests.test_oneoff_text_audit scripts.tests.test_workflows_table` と全体（3319件）。**2件が失敗した**:
+  1. `test_oneoff_text_audit.ResultTest.test_generator_for`: 期待値 `scripts/generate_jpml_pros.py` に対して、結果は空だった。
+     - 原因: `jpml_pros.html` とその生成スクリプトが 0b2305a4bc（chore: retire jpml_pros.html and its generator）で外され、`regenerate.OUTPUT_OVERRIDES` から無くなった。
+     - 前提の3点とは関係がない。1回目より後のリポジトリの変更で起きた。
+  2. `test_pip_require_hashes.RepositoryTest`: ワークフローの76行目 `packages: anthropic==1.7.0 google-auth requests` が、要件のファイルの外の指定として止められた。
+     - 原因: 2f712488d0（2026-12-07、pip の走査を広げた）から、pip はすべて要件のファイルとハッシュで入れる決まりになった。
+     - 直すには `packages: -r scripts/requirements-anthropic.txt` などに替える必要がある（research-candidates.yml は173行目でこの形）。google-auth・requests の要件のファイルも並べる。
+- どちらのテストを通すにも、1a157a3 の版から「前提」の3点のほかの差分が要る:
+  - 1件目は、テストの期待値か、テストに使う URL を今あるページに替える。
+  - 2件目は、ワークフローの pip の入れ方を替える。
+- 止まる条件「1a157a3 の版との差分が「前提」の3点のほかにも要る、またはテストが通らない」に当たった。**マージせず、plan・submit・collect も行わず、ここで止まる。**
+- 戻した3ファイルと github-actions.md の行は、コミットせず作業ツリーに置いたまま。コンテナと一緒に消える。続きの指示では、上の戻し方と3点の直しをやり直す。
+- マージ前の確認の分を先に確かめた。`git branch -r --no-merged origin/cloudflare` のうち、docs/notes/github-actions.md を変えるのは origin/work/1103-ryo5 だけだった。変える行は `fetch-x-posts.yml` の行だけで、`oneoff-text-audit.yml` の行とその前後の行とは重ならない。
+- 新しいページの組の段数（`GROUP_DEPTH`）は、plan まで進めなかったので見ていない。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1214-rsc-typ
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-RSC-61.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-rsc-typ
+- 確認用URL: なし
+- マージ: ログと決定のみ（止まる条件に当たり、戻す側のマージをしなかった）
+- issue: #682（閉じたまま。コメントなし）。新しい issue は起票していない
+- 判断が必要なこと:
+  - 止まる条件に当たった。テストを通すには、1a157a3 の版から「前提」の3点のほかに次の2つの差分が要る。足してよいか:
+    1. `test_generator_for` の期待値を、今ある生成ページの URL と生成スクリプトに替える。`jpml_pros.html` は 0b2305a4bc で外された。
+    2. ワークフローの pip の入れ方を、要件のファイルとハッシュの形（`-r scripts/requirements-anthropic.txt` ほか）に替える。2f712488d0 からの決まり。
+  - Secret `ANTHROPIC_API_KEY_ONEOFF` のワークスペース `ryoei-pro-oneoff` は、月の支出上限が $30 である。今月はほかの一度きりの作業（RSC-60 で $3.10）にも使っている。submit の最大 $28 を送る前に、上限を上げるかどうか。
+- 未確認の項目:
+  - 料金表（`PRICES`、2026-11-13 に確かめた値）が今も同じかは確かめていない。plan の前に確かめる。
+  - 新しいページの組（pro/・calendar/ など）の段数が足りるかは、plan で要求の数を見るまで分からない。
+- エラー: テスト2件の失敗（上の「判断が必要なこと」。原因はどちらも 1回目より後のリポジトリの変更）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a06857d1）: https://github.com/retroeater/mj-logs/tree/main/guide/a06857d1
+ガイド文書（この版を写した時点の最新、mj 2e686781）: https://github.com/retroeater/mj-logs/tree/main/guide/2e686781
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a06857d1/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e686781/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e686781/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e686781/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e686781/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e686781/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e686781/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
