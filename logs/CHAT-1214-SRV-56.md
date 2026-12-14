@@ -99,15 +99,32 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - 持ち越しのコメントの直し（2回目のレビューの要修正2件と提案）は先に入れた: 期の行の区画、紺の点・紺の線、「地の色」→「面の色」、アイコンの書き方、R-12 に `--mj-race-ctl`。
 - 撮り比べの「描画の揺れ」の決まりを docs/notes/design.md「更新のしかた」に足した（50af67caf3）。撮り比べの手順を書いた文書と、SRV-27 の既知のノイズを引いている docs の箇所は無かったので、決定のとおり design.md にした。
 
+### 結果（全件の表は `## 報告` の後ろ）
+
+- 解析は 2 本とも誤りなし（画像あり: 146 ページ・11 条件、画像なし: 53 ページ・11 条件。hover:none も通った）
+- 表A 52: 消す 51、残す 1（`.mj-race-name small` の `display: none`。wrcr/race/ で一時停止したときに勝つ）
+  - 消す 51 は、どの状態でも後ろの houou/ 版（`.mj-houou-race …`・`:is(.mj-houou, .mj-houou-race) …`）が勝つ。race/・予想の部品は 5 ページとも `.mj-houou-race` の中にあり、`.mj-race-title` は全 60 か所が `.mj-houou` か `.mj-houou-race` の中にある
+  - 再生ボタンは race/ の 4 ページとも題の行の `.mj-houou-play-slot` に入る（league_race.js の `playSlot`）ので、その中の規則がいつも勝つ
+  - `backdrop-filter`: 上書きする側も `-webkit-backdrop-filter`・`backdrop-filter` の両方を none にしているので、Chromium 以外でも負ける
+- 表B 6: すべて残す（`rise`・`has-img`・`snap`・`hide` は解析で当たった。`:not(.bands)` の 2 つは、再生を押した瞬間に `reset()` の後の `offsetWidth` で帯の始点が決まる。解析の待ち合わせでは捉えられないので、押して 0・100・250・700ms の帯の transform を実測した〈-375px → -134px → -26px → none〉）
+- 表E（土台の `.mj-race-title` の `border-radius`）: 残す。houou/ 版が角丸を決め直さず、すべての題名で勝つ（枠・地が無いので描画には出ない）
+- 表C（#734 の持ち越し）:
+  - 消す: `.mj-houou-player-photo` の地（3679）、`@keyframes` 2つ、`.mj-houou-term-bar` の左右の padding（`padding-block: 8px` に書き換え）
+  - 残す（判断待ち）12: 使わない変数 4（`--mj-houou-l/m/s`・`--mj-houou-shadow-pressed`）、`.mj-houou-menu` の `gap`、タブのボタンの `flex`、期の行の区画の `flex`・`align-items`・`min-width`、トップのカードの `animation-delay` 3
+  - この 12 は描画には効かない。ただしカスケードでは勝っているので、消すと要素の計算済みスタイルの値が変わり、撮り比べの止まる条件（計算済みスタイルの違い）に当たる。変数は `--mj-houou-m`・`--mj-houou-s` も参照が無いので一緒に挙げた
+- コメント: 土台の題名、再生ボタン（題の行に置く）、トップのカード（`@keyframes` を消した）を直し、term-bar の左右の余白と reveal の名残のコメントを消した
+- 消した数: 宣言 53（規則ごと消えたもの 5 を含む）と `@keyframes` 2。style.css は 98 行減った。style.min.css を作り直した（f843cec296）
+- テスト: unittest 3281 件 OK（skip 1）、node 180 件 pass
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2ec72fce）: https://github.com/retroeater/mj-logs/tree/main/guide/2ec72fce
+ガイド文書（この版を写した時点の最新、mj eee45ef0）: https://github.com/retroeater/mj-logs/tree/main/guide/eee45ef0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eee45ef0/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
