@@ -457,10 +457,10 @@ bootstrap.min.css は 232,065 バイト。
 - `body.mj-table-page nav.navbar .navbar-collapse.show`
 - `body:has(.mj-video-page) nav.navbar .navbar-collapse.show`
   - 上の2本は 2026-12-11 に解消（CHAT-1211-TOP-63・64）: 古いナビ向けの規則と一緒に消した
-- `.mj-saikyo-n-hit-toggle`
-- `.mj-saikyo-n-hit-toggle .mj-saikyo-n-name`
-- `.mj-saikyo-n-hit-toggle[aria-expanded="true"] .mj-saikyo-n-toggle`
-  - 上の3本は 2026-12-13 に消した（CHAT-1213-SRV-52）
+- `.mj-saikyo-n-hit-toggle`（消した）
+- `.mj-saikyo-n-hit-toggle .mj-saikyo-n-name`（消した）
+- `.mj-saikyo-n-hit-toggle[aria-expanded="true"] .mj-saikyo-n-toggle`（消した）
+  - 上の3本は 2026-12-13 に消した（CHAT-1213-SRV-52）。ほかの規則と一覧になっていた `:active`・`:focus-visible` は 2026-12-14 に外した（CHAT-1214-SRV-57）
 - `.mj-saikyo-n-vs-seg.is-draw`
 - `.mj-members-overlay`
 - `.mj-race-row.z-up,
