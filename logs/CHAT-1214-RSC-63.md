@@ -120,16 +120,44 @@ CHAT-1214-RSC-62（判断待ち）の続き。RSC-62 で止まった費用の条
 - マージ前の確認（`git branch -r --no-merged origin/cloudflare`）: docs/notes/github-actions.md の表の行を変えるのは origin/work/1103-ryo5（`fetch-x-posts.yml` の行）だけで、`oneoff-text-audit.yml` の行とは重ならない。
 - 作業ブランチでの手動実行はしていない。新しいワークフローは既定ブランチに無いと dispatch が 404 になる（.claude/rules/workflows.md）。指示のとおり、cloudflare へマージしてから plan を実行する。
 - cloudflare への push の前に、hook が check-assets.yml の成功の実行を求めた。3ed3405c29 で check-assets.yml を作業ブランチに dispatch した（run 49202909628）。
+- check-assets.yml（run 49202909628）は success だった。cloudflare へマージした（`60901856c2..1bc7c9f4d8  work/1214-rsc-typb -> cloudflare`）。
+- cloudflare で plan を実行した（run 49203162760、success）。要求の digest は e5c623c2f81bc509。鍵のある plan（count_tokens）の表:
+
+  | 種類 | ページ数 | 取り出した文字数 | 要求の数 | 送る文字数 | 入力トークン | 見込み(出力 4,000/要求) | 最大(出力 24,000/要求) |
+  |---|---:|---:|---:|---:|---:|---:|---:|
+  | calendar | 1 | 560 | 1 | 483 | 1,983 | $0.04 | $0.24 |
+  | exam | 14 | 6,602 | 1 | 7,401 | 8,354 | $0.06 | $0.26 |
+  | houou | 12 | 17,119 | 1 | 18,707 | 19,137 | $0.08 | $0.28 |
+  | (直下) | 5 | 48,748 | 5 | 49,802 | 57,141 | $0.31 | $1.31 |
+  | jwrc | 12 | 9,815 | 1 | 10,932 | 11,593 | $0.06 | $0.26 |
+  | live | 1,171 | 1,343,959 | 200 | 1,454,076 | 1,721,902 | $11.44 | $51.44 |
+  | log | 1 | 1,018 | 1 | 1,091 | 2,552 | $0.05 | $0.25 |
+  | mtsuku | 62 | 27,288 | 1 | 30,485 | 30,989 | $0.10 | $0.30 |
+  | ouka | 11 | 8,913 | 1 | 9,930 | 10,742 | $0.06 | $0.26 |
+  | pro | 1,099 | 409,787 | 8 | 443,276 | 444,332 | $1.21 | $2.81 |
+  | saikyo | 917 | 840,598 | 31 | 934,296 | 980,077 | $3.20 | $9.40 |
+  | title | 388 | 96,036 | 22 | 118,620 | 149,051 | $1.18 | $5.58 |
+  | wayhome | 47 | 21,211 | 1 | 23,484 | 23,815 | $0.09 | $0.29 |
+  | wrcr | 12 | 9,440 | 1 | 10,536 | 11,346 | $0.06 | $0.26 |
+  | (テンプレート) | 0 | 0 | 1 | 403 | 1,719 | $0.04 | $0.24 |
+  | (表記ゆれ) | 0 | 0 | 1 | 13,526 | 11,196 | $0.06 | $0.26 |
+  | 計 | 3,752 | 2,841,094 | 277 | | 3,485,929 | $18.05 | $73.45 |
+
+  - 表記ゆれの候補の組は 140。
+  - 「別名」の行のうち3行は使わなかった（変換後が「プロ」にも「連盟プロ以外」にも無い。警告に出た）。
+- 見込み $18.05 は $20 以下、最大 $73.45 は $100 以下で、条件を満たした。
+- submit を実行した（run 49203344500、`max_cost` 100、`expect_digest` e5c623c2f81bc509、success）。Batch は msgbatch_013otWsirgDjioHUfvXqnjze（要求 277件）。
+- collect を起動した（run 49203524893、`wait_minutes` 110）。
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1bc7c9f4）: https://github.com/retroeater/mj-logs/tree/main/guide/1bc7c9f4
+ガイド文書（この版を写した時点の最新、mj 93a290ee）: https://github.com/retroeater/mj-logs/tree/main/guide/93a290ee
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1bc7c9f4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/93a290ee/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
