@@ -89,6 +89,21 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - 今の style.css で全件の場所が見つかった。表B の宣言の数も SRV-51 と同じ（ずれ 0）
 - SRV-51 の表でセレクタが途中で切れていた 5 件は、前方一致と宣言の数で決めた
 
+### 規則の追記（描画に効かない宣言）
+
+- docs/notes/design.md「6. 更新のしかた」の描画の揺れの項の次に、描画に効かない宣言も消すことと、撮り比べで止まらない場合を足した（39c0487754）。`test_doc_selectors` は通った
+
+### work/1214-sug の作り
+
+- style.css は `.mj-saikyo-n-suggest-item` まわりの 4 規則を足すだけ。assets/saikyo.js では saikyo/vs/ の候補の行が `a.mj-saikyo-n-row.mj-saikyo-n-row-link` から、`li.mj-saikyo-n-suggest-item` の中の `div.mj-saikyo-n-row` に変わる
+- 消したあとに、このブランチの木でも saikyo/vs/ を消す前と後で撮り比べる
+
+### 調べ方
+
+- SRV-56 の解析（宣言ごとに、カスケードで勝つ要素が 1 つでもあるか）を、最強戦・title/・pro/compare/・live/ などと SRV-56 の houou/ 系の 100 ページに広げた（analyze57.js）。条件は 11（明暗 × 390・520・800・1280、hover:none の 390、reduce の 1280、印刷の 1280）、外部の画像は 1px の画像で返す
+- JS の状態: 年度・絞り込みのシートの開閉と Tab、「もっと見る」、Tab 8・20 回、saikyo/vs/ の左右の入力・↓・Enter・2 人を選んだ状態・選び直し・Escape、`?name=` の 1 人・2 人（勝ち負け・引き分けのある組）、title/ の `?q=`、pro/compare/ の入力、houou/ 系の SRV-56 の状態（開閉・グラフのホバー・タブ・再生・シート・検索）
+- `:hover`・`:active`・`:focus-visible` などの動的な疑似クラスは「当たりうる」として数える（勝つ宣言を多めに見る側）
+
 <!-- guide-links -->
 ---
 
