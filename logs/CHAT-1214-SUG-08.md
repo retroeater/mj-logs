@@ -76,6 +76,33 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠け無し。同じ Chat-Ref のコミット・ログは無し
+- work/1214-sug はローカル・リモートとも無かったので origin/cloudflare（1ededeeea1）から作った
+- #752: open。他のセッションの着手中のコメントは無い（最後は SUG-07 の結果のコメント）。着手中のコメントを書いた
+- 未マージのブランチと cloudflare の差に、この指示で変えるファイルが入っているか:
+
+| ブランチ | 対象のファイル | 扱い |
+|---|---|---|
+| 1103-ryo5 | scripts/（survey_ryoei_photos とその検査） | 別のファイル。止まらない |
+| 1115-rsc-autowrite・1214-rsc-o | scripts/（research_candidates など） | 別のファイル。止まらない |
+| 1204-prp-nenpyo | scripts/generate_pro_pages.py・test_pro_pages.py・style.css（年表） | 別の箇所。止まらない |
+| 1212-fcs-pub | scripts/（houou の生成と検査） | 別のファイル。止まらない |
+| 1214-srv | style.css | 別の箇所（saikyo/vs・log/・calendar/ の欄の規則ではない）。止まらない |
+| 1130-prp-pre・1209-aic-fail | 無し | 止まらない |
+| 前提の 1213-top | — | マージ済み（未マージの一覧に無い） |
+
+- 書籍の節（本番、UA に mj-internal）: トップ・pro/ の個別ページ3件とも書籍の節は出ていない（節も本も0）。cloudflare の最後の再生成は run 49181973333（push、2026-12-13T23:58:47Z、success）。シートを戻した後の再生成はまだ無い。直していない
+- SUG-01 の表A・表B との突き合わせ:
+  - saikyo/vs（表A・B の 6。指示文の「5」は表の番号では 6）: 作りは表のとおり。行番号は 325〜754 にずれた。候補は `ol#saikyo_vs_suggest` の `li > a.mj-saikyo-n-row.mj-saikyo-n-row-link`（href=?name=）、左右の欄が1つの一覧を共有。上限 8、照合は vsKeys（名前・読み・ローマ字・逆順、playerKey）、右は左の同卓者だけ（vsRightChoices）。input の 120ms 後に描く。Enter は先頭の候補を押す（変換中の Enter は除く）、Tab で先頭の候補へ、Shift+Tab で欄へ戻る。Esc は「変更」を戻す（restoreCard）と document の Esc（bindFilterKeys、読み込み時に見えている側の欄だけ）で欄を空にする。変換中の Esc の除外は無い。「変更」の戻しは vsLeavesField（choosing・clearing、pointerdown・pointercancel・keydown の endPress）。suggest.js は読んでいない
+  - log/（表の 8）: 消すボタン `#log_clear` の click で欄を空にして update・focus。押す間の手当は無い
+  - calendar/（表の 9）: 消すボタン `#cal_players_clear` の click で欄を空にして render・focus。押す間の手当は無い（LVP の後も同じ）
+- 写さない検査（scripts/tests/test_suggest_component.py）の許可リストは `{"saikyo.js"}`。今の saikyo.js は役割 option も aria-activedescendant も書かない（saikyo/players は段1で部品へ移り、saikyo/vs はリンクの並び）ので、許可リストが無くても検査は通る形
+- 移す前の重さ（ヘッドレス Chromium、390×844・hasTouch、CPU 6倍遅く、8回の中央値。手元のサーバ）: saikyo/vs「佐」フレームの最大 0（50ms 超なし）・LoAF のスクリプト 0・スクリプトの合計 10.8ms・候補 8件。「さとう」0・0・7.8ms・4件
+
 <!-- guide-links -->
 ---
 
