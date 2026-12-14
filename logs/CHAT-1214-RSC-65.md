@@ -63,6 +63,38 @@ CHAT-1214-RSC-64（判断待ち）の続き。RSC-64 の目的のまま:
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。0章ゲートは指示文の最後の行で確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+  - #388 は open で、他のセッションの着手中のコメントは無かった。着手中のコメントを書いた（issuecomment-7694363618）。
+  - work/1214-rsc はマージ済みだったので、origin/cloudflare まで fast-forward した。ローカルの work/1214-rsc-prof は origin/cloudflare の外のコミットが無かったので、fast-forward して使った。
+  - 未マージの work/ で `scripts/research_candidates.py`・`scripts/lib/candidates_book.py` を変えているのは origin/work/1115-rsc-autowrite だけだった（種別 D の関数・`parse_args`・見出し）。マージしないと決まっているブランチ（docs/decisions/automation.md）なので、止まる理由にしない。今回は `parse_args` を変えていない（`--kind` の選択肢は `KINDS` から出る）。
+- RSC-64 のログの状態に「/ 続き: CHAT-1214-RSC-65」を足した。
+- 種別の記号は Q にした（使われているのは A・B・C・D・G。P は work/1214-rsc-o だけ）。
+- 種別 Q を work/1214-rsc-prof に足した（1b83d86b3e）。作りは種別 G（1人を1回調べ、項目ごとに行を書く）にならった。
+  - 対象の読み方は `generate_pro_pages.load_roster()` と同じにした。
+    - 「プロ」は `sns.fetch_pros((登録名, 出身地), sort=True)` で読み、表示が Y の人をソートキーの順に取る。
+    - 名簿は `meibo.fetch_members()` で読む。
+    - 名簿と英字の姓名（`meibo.fetch_english_names()`）にいる人に絞る。
+  - 空の項目は、誕生日（名簿）と出身地（「プロ」）。1人1回の要求で、空の項目だけを聞く。
+  - 候補の値は、シートの形に直してから書く。形に直せない値は未照合にし、答えをそのまま候補の列に入れる。
+    - 誕生日は名簿と同じ「MM/DD」。年が書かれた候補は形が違うとして扱う。
+    - 出身地は「プロ」の短い書き方（都・府・県を付けない）。`generate_pro_pages` の `KEN`・`HOMETOWN_SUFFIX` の値に限る。
+  - 確度:
+    - 照合済み: 種別 A と同じ照合（`verify_source`。出典を web_fetch で取っていて、引用文がその本文にある）に加え、引用文に名前と値（誕生日は月と日、出身地はその名）があり、取得した本文に麻雀の語か「連盟」がある。
+    - 未照合: 上のどれかに合わないもの。理由を備考に書く。
+    - 見つからない: `found` が偽、または答えにその項目が無い。
+  - web_search・web_fetch は種別 A と同じ（`max_uses` 2、ryoei.pro を `blocked_domains`）。モデルは claude-haiku-5-5、キーは ANTHROPIC_API_KEY_ONEOFF（ワークフローの既定）。
+  - 書く先は候補タブだけ（`cb.TAB` への `append_rows`）。名簿・「プロ」シートは読むだけ。
+  - research-candidates.yml の `kind` の選択肢に Q を足した（作業ブランチだけ）。
+  - テスト: ProfileTest を足した（対象の選び方・数え上げに名前を出さないこと・値の形・引用文の月日・照合済み・未照合・見つからない・麻雀の語の無い出典・候補タブの行の除き方）。`python3 -m unittest discover -s scripts/tests` は OK（skipped=1）。`node --test scripts/tests/js/*.test.js` は pass 180・fail 0。
+- dry-run（run 49258669632、work/1214-rsc-prof、success）。シートから数え直した:
+  - 在籍者（名簿と英字の姓名にいる人）: 1,098名。
+  - 誕生日が空 27名・出身地が空 405名・両方が空 18名・どれかが空 414名（空欄の項目は432件）。RSC-64 の生成物からの数えと同じ。対象は500人を超えない。
+  - 値の形: 名簿の誕生日は 1,071件すべてが「99/99」の形（MM/DD）。「プロ」の出身地は 693件すべてが表（都・府・県を付けない形と「海外」）の値。
+  - 候補タブは 4,740行で、見出しは一致した。
+
 <!-- guide-links -->
 ---
 
