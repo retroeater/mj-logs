@@ -111,15 +111,33 @@ AI 検索で、字体の違う名前（「髙」「﨑」などの異体字、�
   - 変更後は、問いに「桜井良輔」と書くと旧字体の完全一致で「櫻井良輔」の記録で答える（変更前は見つからない）。2人をまとめる経路に当たるので、止まらずにここと持ち越しの一覧に書いた
   - 名字だけの「桜井」「櫻井」の候補は変わらない（それぞれ今の3人）
 
+### 自己レビュー（1回目、新しい文脈のサブエージェント）
+
+渡したもの: 指示文の目的・決定、`git diff origin/cloudflare...HEAD -- . ':!docs/logs'`（40998b30bc まで）、CLAUDE.md「コード規約」、観点（見つからないときだけか・旧字体の当て方・`useVariants()` の時機・写しの作り・security.md）。
+サブエージェントの証跡: テストは全部通った。偽の fetch と FakeD1 で、横断の問いを変更の前後で比べた。
+
+| 指摘 | 扱い |
+|---|---|
+| 1. 要修正: 横断の `crossName()` は大会ごとに「見つからない」を決めるので、ある大会で今1人に決まる名字の候補に、別の大会で比べ直した字体違いの人が加わる（今のデータで「山嵜」「川﨑」「高木翔」の3例が1人から候補2人に変わる） | 直した（5c1218a7c0）。比べ直すかを、5大会と在籍者の名簿のどこでも今の照合で当たらないかで決める（`linkVariants()`・`plainAnywhere()`） |
+| 2. 要修正: `namesIn()` の比べ直しが、問いの中の別の人の名前の一部に旧字体の一致で当たり、大会の選び方が変わる（「松島桃」→最強戦の連盟の外の人） | 直した（5c1218a7c0）。拾い直した箇所が、そろえない問いで索引の名前の一部なら捨てる |
+| 3. 要修正: `memberNamed()`・`sameName()`・`memberMatches()` の比べ直しが、5大会で当たる名前にも効く（今のデータでは0件。名簿の表記がずれると起こる） | 直した（5c1218a7c0）。5大会で今の照合で当たらないときだけ比べ直す（`inContestsPlain()`） |
+| 4. 提案: 比べ直して当たった名前の並び・頭の絞り込みを、そろえない語で見ている | `簡略化:` の印を `crossName()` に残した（今当たる答えに関わらない） |
+| 5. 提案: `memberMatches()` と `memberNamed()` の一致の範囲の食い違いで `currentName()` が名前なしを返しうる（今のデータで0件） | 3 の直しで、5大会で当たる名前ではどちらも比べ直さなくなった。残りは 2 回目のレビューで見る |
+| 6. 提案: 正本を直してもその場で写しが作り直されない | docs の「名前:」の行に、表を直したら `regenerate.py ask_data_schedule` で写し直すこと（食い違いはテストが止める）を書いた |
+| 7. 提案: 名前の無い問いで毎回索引全体をそろえ直す（約1ms） | 見送り（測った負担が小さい） |
+
+- 足した検査（`variants.test.mjs` の9〜12本目: 5大会を結んだときの比べ直し、実データの名字・名前の頭の横断、問いの中の名前の拾い直し、名簿だけ字体の違う人）を、直す前の実装（40998b30bc）に当てると4本とも落ち、直した後は通った
+- 直した後: `node --test workers/ask/test/*.test.mjs` 352本すべて通過、`python3 -m unittest discover -s scripts/tests` OK（skipped=1）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a2825d8f）: https://github.com/retroeater/mj-logs/tree/main/guide/a2825d8f
+ガイド文書（この版を写した時点の最新、mj 303a5496）: https://github.com/retroeater/mj-logs/tree/main/guide/303a5496
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a2825d8f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/303a5496/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
