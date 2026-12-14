@@ -418,15 +418,52 @@ CHAT-1214-ITJ-01 で入れた字体の表（`assets/search_match.js` の `VARIAN
 - 組7（高橋勇）: 「髙橋勇」14（鳳凰）に対し「高橋勇」1（良栄 H282）
 - 伏せた値（R_候補 / 鳳凰_連盟ニュース の E 列の11セル）は、空白を含むか20文字を超える値
 
+### 自己レビュー（1回目、新しい文脈のサブエージェント）
+
+渡したもの: 指示文の目的・決定・前提、`git diff origin/cloudflare...HEAD -- . ':!docs/logs'`、CLAUDE.md「コード規約」、観点（値の伏せ方・外すブック・行番号・入力が偽のときの出力・既存の形・security.md）。
+サブエージェントの証跡: 全テスト 3335本 OK。変更前の版（9079356bbd）を取り出し、全17冊の `BOOKS` で引数なし・`--headers` の新旧の `main()` の出力が完全に一致。外す3冊は `spreadsheet_id()`・gviz・htmlview・`check_book()` より前に判定。表の33字は NFKC で変わらない（`signature` と `normalize` が食い違わない）。ワークフローは `permissions`・env 渡し・SHA 固定・`persist-credentials: false` を保つ。要修正は0件。
+
+| 指摘 | 扱い |
+|---|---|
+| 1. github-actions.md・ワークフローの説明が「20文字以下の名前」と書くが、実装は名前かを見ず空白なし20文字以下の値を出す | 見送り（書き方の提案。#415 にコメントで移す） |
+| 2. 値に `\|` があると Markdown の表が崩れる（値は漏れない） | 見送り（#415 に移す。今回の出力に `\|` を含む値は無い） |
+| 3. 最多の表記に空白があると、空白の無い表記があっても組の名前が伏せられる | 見送り（#415 に移す） |
+| 4. セルの列挙に上限が無い（実行サマリーは1MiB。今回の最大は1表記102件） | 見送り（#415 に移す） |
+| 5. 列の文字の解析が `lib/sheets.py` の `_column_index()`（非公開名）と重なる | 意図どおり（scripts/lib を変えない前提のため） |
+| 6. `main()` 経由で「読まない」を確かめるのは AIボットだけ | 見送り（#415 に移す。判定は題の一致だけで、3つの題が `BOOKS` にあることはテストが確かめる） |
+
+往復は1回で収めた（コードは直していない）。
+
+### マージ
+
+- マージの条件: テストはすべて通った（3335本 OK・js 180 pass）。入力なしの出力の形は変更前と同じで、2回の実行でタブごとの行数は食い違わなかった。入力ありの出力に出たのは、題・タブ名・セルの位置・20文字以下の名前・件数だけで、外すブックは読まれていない。差分は許された範囲に収まった（`git diff --stat origin/cloudflare...HEAD`: ワークフロー・`check_sheets_reader.py`・テスト・github-actions.md・sheets-reader.md・decisions・logs の7ファイル）
+- check-assets を作業ブランチの 8f2dbe82cd で手動実行した（run 49207651272、success）
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1214-itj-scan:cloudflare` を実行した（9079356bbd..8f2dbe82cd、取り込みと衝突は無し）
+- マージ後の check-run: 8f2dbe82cd の「Check」は success。この差分は公開ページを変えない（`scripts/`・`.github/` は配信の対象外）ため、本番の見え方は確かめる対象が無い
+- #415 に組の数（7）、ログへのリンク、自己レビューの提案5件、完了の旨をコメントした（issuecomment-7686916155）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-itj-scan
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ITJ-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-itj-scan
+- 確認用URL: なし（公開ページを変えない。結果は手動実行の run 49206617637・49206911514 の実行サマリー）
+- マージ: 済（8f2dbe82cd）
+- issue: #415（組は7つ。一覧と提案5件をコメントに移した）
+- 判断が必要なこと: なし（#415 に移した）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9079356b）: https://github.com/retroeater/mj-logs/tree/main/guide/9079356b
+ガイド文書（この版を写した時点の最新、mj 54379323）: https://github.com/retroeater/mj-logs/tree/main/guide/54379323
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9079356b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9079356b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9079356b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9079356b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9079356b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9079356b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/54379323/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a06857d1.md
