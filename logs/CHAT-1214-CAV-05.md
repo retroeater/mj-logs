@@ -70,16 +70,31 @@ https://ryoei.pro/calendar/
 - #728 に着手中のコメントを書いた（https://github.com/retroeater/mj/issues/728#issuecomment-7693855231 ）
 - 手順2: 「投稿文の型」の pro/ の実例の後に /calendar/ の実例（日時・URL・予約投稿・入力したとおりの文・告知動画は第3版・チャット側の案から変わった点）を足し、「実例」の表の /calendar/ の行の「投稿は平野さん（未）」を「2026-12-14 18:00 に X へ予約投稿（URL）」に置き換えた。規則の行・「毎回確かめること」・「次に作る時に考える点」は変えていない
 - 決定: docs/decisions/page-release.md に「2026-12-14（CHAT-1214-CAV-05）」の節を足した。あわせて、CHAT-1213-CAV-02 の節の「投稿文（平野さんが投稿する）」の行（チャット側の案のまま）に、README.md の書き方どおり「→ 置き換え: 2026-12-14（CHAT-1214-CAV-05）」を付けた（実際の投稿文が違うため）
+- マージ: 最初の `git push origin work/1214-cav:cloudflare` は mj-git-guard の hook が止めた（docs/notes/page-announcement.md を含むので、そのコミットに check-assets の success が要る）。案内どおり check-assets.yml を作業ブランチで手動実行 → run 49254899967 success（56b001373d）。再 fetch で祖先の確かめが真、差は docs/notes/page-announcement.md・docs/decisions/page-release.md・docs/logs/CHAT-1214-CAV-05.md だけを確かめて push → `db5848b700..56b001373d`
+- 手順3（完了）: #728 に完了のコメントを書いた（https://github.com/retroeater/mj/issues/728#issuecomment-7693911253 ）。#728 は closed のまま
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1214-cav
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-CAV-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-cav
+- 確認用URL: なし
+- マージ: 済（56b001373d）
+- issue: #728（着手中と完了のコメント。closed のまま）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj db5848b7）: https://github.com/retroeater/mj-logs/tree/main/guide/db5848b7
+ガイド文書（この版を写した時点の最新、mj 0bc40ac3）: https://github.com/retroeater/mj-logs/tree/main/guide/0bc40ac3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md

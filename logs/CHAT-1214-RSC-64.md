@@ -59,15 +59,55 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認:
+  - 同じ Chat-Ref のコミットは無かった。0章ゲートは指示文の最後の行で確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無かった。
+  - #388 は open で、他のセッションの着手中のコメントは無かった。着手中のコメントを書いた（issuecomment-7693869315）。
+  - work/1214-rsc はマージ済みだったので、origin/cloudflare まで fast-forward して使った。
+  - 未マージの work/ で `scripts/research_candidates.py`・`scripts/lib/candidates_book.py` を変えているのは origin/work/1115-rsc-autowrite だけだった（種別 D の速報の関数・`parse_args`・見出し）。このブランチはマージしないと決まっている（docs/decisions/automation.md「RSC-31 の作業ブランチ work/1115-rsc-autowrite はマージしない」）。そのため止まる理由にしない。
+  - 種別 P のコード（work/1214-rsc-o、リモートには無い。ローカルの 09eefff930〜e5e826d599）と、cloudflare の種別 A・G の作りを読んだ。
+- **前提の食い違い（止まる）**: 指示文は「「プロ」シートの誕生日・出身地の空欄」とし、採用した値は平野さんが「プロ」シートに入れるとしている。しかし今のコードでは、誕生日は「プロ」シートに無い。
+  - `scripts/lib/meibo.py` の docstring:「連盟員名簿データ(公式の名簿シートの「公開」タブ)を読み…属性(性別・入会期・段位・誕生日)は「プロ」シートに写さず、ビルド時にここから読んで登録名(漢字)で「プロ」シートと結合する。…誕生日は月日のみ(年なし)」。
+  - `scripts/generate_pro_pages.py` の `COLUMNS`（「プロ」シートから読む列）は、登録名・SNS・出身地だけだった。誕生日は名簿から読む（#536）。
+  - `scripts/lib/pro_sheet.py` に誕生日の見出しの定数は無く、`HOMETOWN = "出身地"` はある。
+  - このため、誕生日の候補を「プロ」シートに入れる先が無い。名簿は公式の名簿シートで、「プロ」シートとは別のブック。止まる条件「docs/decisions・docs/notes の今の内容が上の決定と矛盾していて、どちらが正か判断が要る」と、CLAUDE.md「指示文に書かれた事実は…前提と実物が食い違ったら…中断して報告する」に当たる。コードを書く前に止まった（work/1214-rsc-prof はローカルに作っただけで、コミット・push はしていない）。
+- 判断の材料（名前は書かない。生成物 `workers/ask/data-profile.json`〈cloudflare の d2e298da48、2026-12-14 の再生成〉の在籍者 1,098名から数えた。シートは読んでいない）:
+  - 誕生日が空: 27名。出身地が空: 405名。両方が空: 18名。どれかが空: 414名（1,500名を超えない）。
+  - 値の形:
+    - 誕生日は名簿の「MM/DD」（年なし。`meibo.py` の docstring）。
+    - 出身地は「プロ」シートの短い書き方（「東京」「北海道」。都・府・県は表示のときにコードで付ける。`generate_pro_pages.py` の `HOMETOWN_SUFFIX`）。
+  - 見積もり（指示文の1人 $0.02〜0.03 から）: 出身地だけの405名で約 $8〜12、両方の414名で約 $8〜13。
+- 調べ・試し・全件の run は行っていない（Claude API は呼んでいない。実額 $0）。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1214-rsc（ログと決定）。work/1214-rsc-prof はローカルに作っただけで、push していない（コードを書く前に止まった）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-RSC-64.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-rsc
+- 確認用URL: なし
+- マージ: ログと決定のみ
+- issue: #388（着手中と判断待ちのコメント）
+- 判断が必要なこと:
+  - 誕生日は「プロ」シートに無く、公式の名簿シート（「公開」タブ、月日だけ）から読んでいる（`scripts/lib/meibo.py`）。誕生日が空の在籍者は27名。どうするか:
+    1. 出身地（405名が空）だけを調べる。誕生日は対象から外す。
+    2. 誕生日も調べて候補タブに書く。採用した値の入れ先（名簿は公式のシートで、平野さんが直せるか。または「プロ」シートに誕生日の列を足して名簿の空欄を補うか）を決める。
+    3. 取り下げる。
+  - 出身地は「プロ」シートの「出身地」列（短い書き方）で、指示文の前提どおりだった。
+- 未確認の項目:
+  - 空欄の人数は生成物（`workers/ask/data-profile.json`）から数えた。シートは直接読んでいない。dry-run（シートを読む）は、続きの指示で種別を足した後に行う。
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj db5848b7）: https://github.com/retroeater/mj-logs/tree/main/guide/db5848b7
+ガイド文書（この版を写した時点の最新、mj 0bc40ac3）: https://github.com/retroeater/mj-logs/tree/main/guide/0bc40ac3
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/db5848b7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0bc40ac3/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/db5848b7.md
