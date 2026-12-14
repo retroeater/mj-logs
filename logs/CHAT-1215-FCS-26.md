@@ -81,7 +81,7 @@ CHAT-1215-FCS-25 の判断待ちへの答え。結果の文書を docs/handover.
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1215-FCS-27
 - ブランチ: work/1215-fcs-eval（指示のとおり、FCS-25 から続けて使った）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-26.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs-eval
