@@ -45,6 +45,33 @@ ITJ-04 は、マージの条件（テスト・全面の比べで答えが変わ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 手順0・着手前の確認（2026-12-14）
+
+- 「指示」欄の末尾は、指示文の最後の行と一致した。
+- 同じ Chat-Ref のコミットは無い。`ITJ` は ITJ-01〜04 と同じチャットの続き。
+- #415 は open。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある。
+- 作業ブランチ work/1214-itj-fast は、ローカル・リモートとも先頭が 533489a3a4 で、前提と一致した。
+  - 未マージの作業を続ける指示なので、このブランチをそのまま使った。ログを先に push した。
+
+### 手順1・前提の確かめと取り込み
+
+- 前提との食い違いが1点ある。cloudflare が db5848b700 から 0bc40ac340 へ4コミット進んでいた。
+  - 進んだ分は CAV-05 のコミットで、変えたのは docs だけ（`docs/decisions/page-release.md`・`docs/logs/CHAT-1214-CAV-05.md`・`docs/notes/page-announcement.md`）。
+  - 指示の手順1のとおり取り込んだ（1416280963）。衝突は無い。
+- 取り込んだ後のテストはすべて通った。
+  - `node --test workers/ask/test/*.test.mjs`: 355本すべて通過。
+  - `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）。
+- 差分の範囲（`git diff --name-only origin/cloudflare...HEAD`）は次の7ファイルで、指示の範囲に収まる。
+  - `workers/ask/src/query.mjs`
+  - `workers/ask/test/page.test.mjs`
+  - `workers/ask/test/variants-index.test.mjs`
+  - `docs/notes/ask-worker.md`
+  - `docs/decisions/site-review.md`
+  - `docs/logs/CHAT-1214-ITJ-04.md`
+  - `docs/logs/CHAT-1214-ITJ-05.md`
+
 <!-- guide-links -->
 ---
 
