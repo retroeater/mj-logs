@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-15 02:12 JST
+- 書き出した時刻: 2026-12-15 02:15 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-15 02:14 | workflow_dispatch | work/1214-srv | in_progress | #2784（49345158163） |  |
+| 2026-12-15 02:13 | workflow_dispatch | work/1214-srv | success | #2783（49344919711） | 1分11秒 |
 | 2026-12-15 02:03 | workflow_dispatch | work/1215-fcs-eval | failure | #2782（49342833861） | 1分07秒 |
 | 2026-12-15 01:15 | workflow_dispatch | work/1215-fcs-desc | success | #2781（49332322808） | 1分12秒 |
 | 2026-12-15 00:54 | workflow_dispatch | work/1215-fcs | success | #2780（49327805494） | 1分11秒 |
-| 2026-12-15 00:51 | workflow_dispatch | work/1215-fcs | success | #2779（49327125160） | 1分05秒 |
-| 2026-12-15 00:14 | workflow_dispatch | work/1212-fcs-pub | success | #2778（49319111684） | 1分11秒 |
 
 - #2782 failure: ジョブ「check」 ステップ「Python のテスト」
 
