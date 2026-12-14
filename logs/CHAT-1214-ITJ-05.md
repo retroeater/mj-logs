@@ -71,6 +71,8 @@ ITJ-04 は、マージの条件（テスト・全面の比べで答えが変わ�
   - `docs/decisions/site-review.md`
   - `docs/logs/CHAT-1214-ITJ-04.md`
   - `docs/logs/CHAT-1214-ITJ-05.md`
+- マージの直前に再 fetch した。cloudflare がさらに RSC-64 の3コミット（docs だけ: `docs/decisions/pros.md`・`docs/logs/CHAT-1214-RSC-64.md`）進んでいて、`git merge-base --is-ancestor` が偽になった。そのため push せず、もう一度取り込んだ（ce975c8ba3）。衝突は無い。取り込んだ後のテストはまた全部通った（Worker 355本、Python OK〈skipped=1〉）
+- 1回目の取り込みの後の check-assets（0eeb4e5a32、run 49255829355）は success だった。先頭が変わったので、もう一度手動で実行する
 
 <!-- guide-links -->
 ---
