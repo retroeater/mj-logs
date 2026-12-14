@@ -51,16 +51,41 @@
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`FCS` の重複は最初の指示ではないので対象外。0章: 指示欄の末尾が指示文の最後の行と一致（push 後に確かめた）。#758 は open、ほかのセッションの着手中のコメントなし（最後は CHAT-1212-FCS-15 の結果）。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けていない。ただし貼られた指示文は、冒頭の雛形の行と見出し（目的・決定・前提・手順・止まる条件・完了条件）が改行と `##` を失った形だった。指示欄にはそのまま写した
+- 作業ブランチ: ローカル・リモートの work/1212-fcs-pub（53b69885c8、2026-12-12）。未マージ。ローカルとリモートが一致していたので `git checkout work/1212-fcs-pub`
+- 手順1: #758 に着手中のコメント（7703552210）。`regenerate-page.yml` を作業ブランチ・`check`・`target_page: houou_pages` で手動実行: run 49317603877 success（2f8d15127f、取り込み前）
+- 取り込み: `git merge --no-edit origin/cloudflare`（779コミット先）で2ファイルが衝突した。どちらも両方の変更が両立する衝突として両方を残して解いた（655ebbf39c）
+  - `scripts/generate_houou_pages.py` の `render_forecast()` の return の1文: こちらは `canonical=True` を足して `noindex=True` を外し、cloudflare 側（CHAT-1213-SUG-04）は `suggest=True` を足した。同じ1文の別の引数の変更なので、両方を残した。解いた後:
+
+    ```
+        return page(meta(title("昇降級予測"), description, "forecast/", h1, "昇降級予測", canonical=True), body, "../../", extra, has_lead=False,
+                    suggest=True)
+    ```
+  - `sitemap-pages.xml` の houou/ の `<lastmod>`（こちら 2026-12-12、cloudflare 2026-12-14）: lastmod は git の履歴から `update_sitemap_lastmod.py --from-git` が導くもので手で決めないため、cloudflare 側の 2026-12-14 を採った。こちらの houou/forecast/ の `<url>` は衝突せずに入っている。解いた後: `<loc>https://ryoei.pro/houou/</loc>` の次の行が `<lastmod>2026-12-14</lastmod>`
+  - 衝突の印0（`grep -c '^<<<<<<<\|^=======\|^>>>>>>>'`）、`git diff --check` の出力なし
+  - 生成物（houou/index.html・houou/forecast/index.html）は衝突しなかった
+- 取り込みの後のテスト: Python 3339件 OK（skipped=1）、JS pass 195・fail 0（655ebbf39c）
+- 作業ブランチで houou_pages を再生成（regenerate-page.yml、手動実行）: run 49318749558 success → 08564032c8（github-actions[bot]）。変わったのは `sitemap-pages.xml` の houou/forecast/ の lastmod（2026-12-12 → 2026-12-14）だけ。昇降級予測の json（cloudflare の FCS-21 の版。E3 2組 50名）と houou/ のページは今のシートからの生成と同じ
+- cloudflare との差（docs/logs を除く）: `houou/forecast/index.html`（canonical を足し、noindex を外す）・`houou/index.html`（4枚目のカード、説明文と description と og:description に「昇降級予測」）・`llms.txt`（houou/ の説明に「昇降級予測」、昇降級予測の行）・`sitemap-pages.xml`（houou/forecast/ の `<url>`）・`scripts/generate_houou_pages.py`・テスト2ファイル・docs（decisions・new-page-checklist・notes 4ファイル）。CHAT-1212-FCS-15 の報告の「work/1212-fcs-pub に残した変更」と、上の衝突の解決で説明できる。説明できない行なし。ほかのページは変わらない
+- `docs/notes/cloudflare.md`「付けているページ」の列挙に `forecast/`（`?term=`・`?league=`・`?group=`・`?round=` は表の切り替え、`?name=` は行の印と選手の推移の欄を開くだけ）を足した（63022be880）
+- 未マージの work/ ブランチとの重なり（差のファイルに触れるもの）: work/1214-srv だけ。`docs/notes/houou-top.md` の182行（字の大きさの記述）で、こちらは19・63・198行。別の箇所。止まらない
+- 公開対象の検査（check-assets.yml、手動実行）: run 49319111684 success（63022be880）
+- プレビュー（Workers Builds: mj success、08564032c8）。Playwright、UA に mj-internal、360px と 1280px:
+  - houou/: 200。カード4枚（個人成績・ランキング・順位変動・昇降級予測）、4枚目のリンクは `forecast/`。説明文と description に「昇降級予測」。canonical は `https://ryoei.pro/houou/`、meta の robots なし
+  - 昇降級予測（第43期後期 C2 第1節・E3 2組 第1節・第4節）: 200。canonical と og:url は `https://ryoei.pro/houou/forecast/`、meta の robots なし。C2 第1節 48名（昇級 +87.0・降級 ▲61.2）、E3 2組 第1節 50名・第4節 50名（途中棄権の行0）。節の送りは第1節で前が押せず、第4節で次が押せない
+  - 横のはみ出し0、ページのエラー0
+  - `x-robots-tag: noindex` はプレビュー（workers.dev）にだけ付く。`_headers` の `https://:version.:subdomain.workers.dev/*` の規則で、ryoei.pro には付かない（本番の houou/race/ で付かないことを確かめた）
+- docs/decisions/houou.md に CHAT-1215-FCS-22 の節を足した。指示の手順3は「決定の節を足して（ログと一緒に push）」だが、docs/notes/branch-operations.md「マージするとき」の「docs/decisions への決定はマージより前のコミットに入れておく」（追いの push は docs/logs だけ）に合わせ、マージより前に入れた（指示の記述同士の食い違いはルールの側を優先）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 62b9d220）: https://github.com/retroeater/mj-logs/tree/main/guide/62b9d220
+ガイド文書（この版を写した時点の最新、mj c18b6fdb）: https://github.com/retroeater/mj-logs/tree/main/guide/c18b6fdb
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/62b9d220/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c18b6fdb/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/62b9d220.md
