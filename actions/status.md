@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-14 10:03 JST
+- 書き出した時刻: 2026-12-14 10:06 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -280,11 +280,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-14 10:04 | workflow_dispatch | work/1214-prp | success | #1421（49189164216） | 1分17秒 |
 | 2026-12-14 08:58 | push | cloudflare | success | #1420（49181973333） | 4分04秒 |
 | 2026-12-14 08:48 | push | cloudflare | success | #1419（49180915245） | 2分13秒 |
 | 2026-12-14 08:39 | workflow_dispatch | work/1213-sug | failure | #1418（49180062364） | 4分22秒 |
 | 2026-12-14 08:34 | push | cloudflare | success | #1417（49179513764） | 3分52秒 |
-| 2026-12-14 08:27 | workflow_dispatch | work/1213-top | success | #1416（49178772098） | 6分37秒 |
 
 - #1418 failure: ジョブ「regenerate」 ステップ「楽天の書影の取得失敗を報告」
 

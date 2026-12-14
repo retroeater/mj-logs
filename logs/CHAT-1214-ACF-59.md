@@ -89,29 +89,59 @@ ACF のチャット（2026-11-16〜12-14。CHAT-1116-ACF-50〜CHAT-1214-ACF-58 �
 - 作業ブランチ: work/1214-acf はローカル・リモートとも origin/cloudflare の祖先（マージ済み）なので `git merge --ff-only origin/cloudflare` で 1ededeeea1 へ進めた
 - 手順0: 指示欄の末尾は指示文の最後の行と一致
 - 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
+- #357 に着手中のコメントを書いた（https://github.com/retroeater/mj/issues/357#issuecomment-7684106807 ）
+
+### 手順1: 事実の確かめと記録（c4e253b3b5）
+
+実物で確かめられる事実は、すべて記録する中身と一致した（食い違いは無かった）:
+
+| 事実 | 確かめた方法 | 結果 |
+|---|---|---|
+| #585・#631・#298・#352 は closed、#357・#422・#687 は open | REST | 一致（closed_at: #585 2026-11-16T02:07:46Z・#631 2026-11-30T00:43:20Z・#298 2026-12-02T03:44:33Z・#352 2026-11-10T19:13:54Z） |
+| #668 は 2026-12-08 に閉じた | REST | 一致（2026-12-08T00:15:59Z） |
+| 16bd1cb94d でフォルダ 19件・ファイル 380件 | `git show --name-only 16bd1cb94d` | 一致（`.md` 以外のパス 380件、`docs/logs/CHAT-…/` のフォルダ 19件。全体で 569 files changed） |
+| #357 の通知の件数（11/16 89・11/23 18・11/30 20・12/7 4・12/14 42）と削除の件数（11/23 100・11/30 49・12/7 92・12/14 189） | REST で #357 の bot のコメントの1行目 | 一致（コメントの時刻は前日 18:01 UTC。11/16 の回の削除は 178件） |
+| operations.md に CHAT-1116-ACF-51〜58 の名前がある | grep | 8つとも有り |
+
+- 記録した節は operations.md の末尾の「2026-12-14（CHAT-1214-ACF-59）」。形は「2026-11-16（CHAT-1116-ACF-49）」の節に合わせた
+- 指示文の約束の記号 (y)・(z) は、同じファイルの「2026-11-17（CHAT-1117-AIC-53）」の節（2520・2521行目）で別の約束に使われていた。`grep` で使われている記号を集め、次の空きの (bn)・(bo) にした（節の中にもその旨を書いた）
+- チャット側の申告で、ここから確かめられないもの（プロジェクトの控えの NWS-07 の答え、予約を入れた時機）は、節の中で「チャット側の申告」と書いた
+
+### 手順2: #357
+
+- 渡した 40件の今を dry-run（1ededeeea1 の上）で確かめた: 40件とも通知の対象のまま（直っていない）
+- #357 に、次の手の候補2つと 12/14 の渡し先の現状をコメントした（https://github.com/retroeater/mj/issues/357#issuecomment-7684132495 ）。候補は「入れるかは次の ACF のチャットが平野さんに伺う」と書いた
+
+### 手順3: ガイド文書
+
+- ガイド文書は変えていない。今回読んだ範囲（docs/decisions/operations.md・docs/decisions/README.md・docs/logs/_template.md）に、今回の知見と食い違う記述は見つからなかった
+
+### マージ
+
+- 変更はこのログと docs/decisions/operations.md だけ。push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1214-acf:cloudflare` → `1ededeeea1..bcfb2d9dd8`
 
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1214-acf
-- ログ: https://github.com/retroeater/mj/blob/work/1214-acf/docs/logs/CHAT-1214-ACF-59.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ACF-59.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1214-acf
 - 確認用URL: なし
-- マージ: 未
-- issue: #357
-- 判断が必要なこと: なし
+- マージ: 済（ログと決定のみ。1ededeeea1..bcfb2d9dd8）
+- issue: #357（着手中・候補と現状のコメント）
+- 判断が必要なこと: なし（約束の記号は (y)・(z) が使用済みのため (bn)・(bo) にした。経過の手順1）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2ec72fce）: https://github.com/retroeater/mj-logs/tree/main/guide/2ec72fce
+ガイド文書（この版を写した時点の最新、mj 70742b10）: https://github.com/retroeater/mj-logs/tree/main/guide/70742b10
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2ec72fce/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/70742b10/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2a7e7ac3.md
