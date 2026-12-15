@@ -23,6 +23,7 @@
 | [operations.md](operations.md) | 運用（チャット側と Claude Code のやり取り・指示文の書き方） |
 | [page-release.md](page-release.md) | 新しいページ・メニューの公開（未公開で入れる段と公開の段、#507 系） |
 | [pros.md](pros.md) | プロ一覧（jpml_pros.html） |
+| [quiz.md](quiz.md) | クイズ（今日の一問 /quiz/、#279 系） |
 | [publishing.md](publishing.md) | 配信の対象（`.assetsignore`・`assets-check.yml`、#133・#331） |
 | [ryoei.md](ryoei.md) | 良栄（r/・成績・成績詳細、#389） |
 | [saikyo.md](saikyo.md) | 最強戦（saikyo/、選手写真のリンク切れ #499 系） |

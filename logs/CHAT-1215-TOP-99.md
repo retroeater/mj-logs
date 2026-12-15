@@ -121,7 +121,32 @@ Chat-Ref: CHAT-1215-TOP-99
   - 人数「1,098」、「次へ」を Enter で押すと題（start_t2）にフォーカス、「たろう」で「23人が見つかりました（先頭の5人を出しています）」、1人目を押すと選択、ステップ3で ★ を押すと `mj:favorites` に `{"slug":"sotaro.iida.41","name":"飯田爽太郎"}`、ステップ5は Android の UA で android だけ・iPhone の UA で iphone だけ・PC で3つとも、「トップへ」と「とばす」が見える
   - コンソールのエラーは Cloudflare Web Analytics の読み込みの失敗だけ（このセッションのネットワークが static.cloudflareinsights.com を許していない。全ページ共通）
 - 既存のページの見た目: 本番とプレビューの写しをバイトで比べた（360px と 1280px、/about/・/calendar/・/pro/・/log/・/houou/・/resource_efficiency.html）。1280px の /pro/ 以外は一致。/pro/ は本番どうしでも一致・不一致が揺れ（3回中2回不一致）、プレビュー対本番も3回中2回一致したので、写真の読み込みの揺れと見る。`<body>` の class と帯の有無は全ページで同じ
-- 写し（`docs/logs/CHAT-1215-TOP-99/`）: 360px は `360-1`〜`360-5`（`360-3-on` は ★ を付けた後）・`360-iphone-5`、PC の幅は `pc-1`・`pc-2`・`pc-3-on`・`pc-4`・`pc-5`、1920×1080 は `1920-1`・`1920-2`・`1920-3-on`・`1920-4`・`1920-5`
+- 写し（`docs/logs/CHAT-1215-TOP-99/`。直しの前の c7fdbb787e の版。直しで変わったのはステップ5の手順の1行目の文だけ）: 360px は `360-1`〜`360-5`（`360-3-on` は ★ を付けた後）・`360-iphone-5`、PC の幅は `pc-1`・`pc-2`・`pc-3-on`・`pc-4`・`pc-5`、1920×1080 は `1920-1`・`1920-2`・`1920-3-on`・`1920-4`・`1920-5`
+
+### 差分の自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（c7fdbb787e までの差分）: 要修正1件・提案7件。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 「とばす」の検査が仮の DOM だけを見て、start/index.html を確かめていない | 直した（f119535388。index.html を読み、start.js が引く id・data-step・data-device・とばすの位置と行き先・noindex を確かめる。とばすを消す・ステップの中へ移す・行き先を変える・id を改名する、の4つで落ちることを確かめた） |
+| 提案: mj:favorites を書くのは pro/ だけ、という docs の記述が古くなる | top-page.md は直した（8d7749b8f0）。new-page-checklist.md・pro-pages.md は直した後に戻した（338b8a965c。未マージの work/1215-prp が同じ行・節を変えているため。1215-prp のマージの後に足す、#770 にコメント）。assets/top.js のコメントは公開中のファイルなので触らない（#770 にコメント） |
+| 提案: bfcache の効かないブラウザで /calendar/ から戻るとステップ1から | `簡略化:` の印を残した（f119535388） |
+| 提案: 索引を読めないとき行き止まり | 直した（f119535388。JS の無いときの案内〈連盟プロへのリンク〉に戻す。検査あり、外すと落ちる） |
+| 提案: JS が無いときステップ5の「下の『トップへ』」が無い | 直した（f119535388。1行目をトップへのリンクに） |
+| 提案: アプリ内ブラウザ・Samsung Internet・manifest の無いサイトの Chrome の文言 | 判断が必要なことに書いた（文言は平野さんのプレビューで決める） |
+| 提案: 候補の上限の分岐に検査が無い | 直した（f119535388。外すと落ちる） |
+| 参考: parseFavorites・toggleFavorite は pro.js の写し | 意図どおり（calendar.js・top.js と同じ形。pro.js はページ全体の初期化を持つ） |
+
+2回目（c7fdbb787e..HEAD）: 要修正なし（12件 pass、サブエージェントも外すと落ちることを写しで確かめた）。提案3件は、2回目の後に直すとレビューを受けていない直しになるので直さず、#770 にコメントで移した。
+
+| 指摘 | 扱い |
+|---|---|
+| 索引の形が変わり `indexPlayers()` が投げると `unavailable()` が呼ばれない | 見送り（#770 のコメント） |
+| 読めなかったときのステップ3で、「『戻る』で選べます」と「プロのページの ☆」が同時に出る | 見送り（#770 のコメント） |
+| HTML の検査は正規表現で読む（hidden の要素の中へ移しても通る） | 見送り（記録のみ、`簡略化:` あり。#770 のコメント） |
+
+- 直しの後のテスト: `node --test scripts/tests/js/*.test.js` 240件 pass・`python3 -m unittest discover -s scripts/tests` 3358件 OK（skipped 1）
 
 ## 報告
 
@@ -139,12 +164,12 @@ Chat-Ref: CHAT-1215-TOP-99
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1c1e936f）: https://github.com/retroeater/mj-logs/tree/main/guide/1c1e936f
+ガイド文書（この版を写した時点の最新、mj d6d18f65）: https://github.com/retroeater/mj-logs/tree/main/guide/d6d18f65
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md
