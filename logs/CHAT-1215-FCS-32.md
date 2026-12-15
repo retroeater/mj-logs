@@ -47,6 +47,27 @@ CHAT-1215-FCS-31 の判断待ちへの答え。平野さんが iPhone の実機�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: `git log --all --grep CHAT-1215-FCS-32` で該当なし
+- 0章ゲート: 指示文の最後の行が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、この「指示」欄の末尾と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1215-fcs-tap はリモートにあり、ローカルと同じ 7d1ae6e783。`merge-base --is-ancestor origin/cloudflare HEAD` は偽（後で merge で取り込む）
+- #758: Open。他セッションの着手中コメントなし（直近は自分の FCS-31 の結果 7724632697）。着手中コメント 7724926813
+
+### 1・2. 言い方の直しと取り込み
+
+- CHAT-1215-FCS-31 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1215-FCS-32」にした
+- 「古い iOS／古い WebKit」と「版は未確認」の洗い出し（docs/logs・assets/vendor・style.min.css を除く *.md・*.py・*.css・*.js）: style.css の pro/ の節（5064 行目付近）と昇降級予測の節、scripts/tests/test_pro_row_link.py・test_table_row_link.py の docstring、docs/notes/design.md「行全体のリンク（表）」。docs/notes/pro-pages.md は FCS-31 で design.md への参照に変えてあり該当なし。docs/decisions/pros.md の PRP-145 の節にも「古い」の書き方は無い
+- 上のすべてを「iOS の Safari(2026-12-15 に iPhone 12 mini・iOS 26.6.1 で再現。tr を基準にしない条件は分かっていない)」にそろえた（39cc47957e・368e9d0905）。実機で再現し直ったので、「と推定」「iOS の実機では確かめていない」「iOS の実機では未確認の推定」も外した（design.md は「どちらも基準をセルに移して iPhone の実機で直った」）
+- `test_table_row_link.py` の `簡略化:` の行に「括弧の中の結合子とカンマ・display: table-row と position が別の規則にある形」を足した（検査の中身は変えていない）
+- docs/decisions/houou.md の FCS-31 の節に FCS-32 の決定・訂正・チャット側の前提を足した
+- origin/cloudflare を merge で取り込んだ（衝突なし。入ったのは docs/decisions/site-review.md と docs/logs/CHAT-1215-ITJ-07.md）
+- cloudflare との差（`git diff --stat origin/cloudflare...HEAD`）: docs/decisions/houou.md・docs/logs の2本・docs/notes/design.md・docs/notes/pro-pages.md・scripts/tests の2本・style.css・style.min.css。style.min.css の差は FCS-31 の昇降級予測の 5 規則だけ（コメントの直しは min に出ない）。止まる条件の「ほかに及ぶ」には当たらない
+- 取り込み後のテスト: Python OK（skipped 1）、JS 228 件 pass。`build_style_min.py` で style.min.css に差が出ない
+
 <!-- guide-links -->
 ---
 

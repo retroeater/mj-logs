@@ -133,7 +133,7 @@ Chat-Ref: CHAT-1215-FCS-31
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1215-FCS-32
 - ブランチ: work/1215-fcs-tap
 - ログ: https://github.com/retroeater/mj/blob/work/1215-fcs-tap/docs/logs/CHAT-1215-FCS-31.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs-tap
