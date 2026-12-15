@@ -1,0 +1,67 @@
+# CHAT-1215-QIZ-04
+
+- 着手日時: 2026-12-16
+- 対象issue: #279
+- ブランチ: work/1215-qiz-build
+- 着手時HEAD: 2cc653efc1
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：今日の一問の出題の並び（2巡目）を直してマージする（#279、QIZ-03 の続き）
+Chat-Ref: CHAT-1215-QIZ-04
+マージ: 承認済み（チャットで。2026-12-15 の承認〈QIZ-01〜03 の範囲・決定12〉のまま、下の「止まる条件」に当たらなければマージしてよい。変わるのは未公開のページ〈noindex・メニュー未掲載〉と、それに要る追加だけ）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1215-qiz-build の push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。未マージの work/1215-qiz-build を続けて使う（QIZ-03 の実装をマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1215-QIZ-03（判断待ち）の続き。self-review の2回目に残った要修正（2巡目に入った後に期が増えると、数日前の期を先の日にまた出す）を案A で直し、マージする。
+
+### 決定（2026-12-16、平野さん）
+13. QIZ-03 の報告の案A で直す: その巡目で出した期に加えて、直近の決まった日数（例: 14日）に出した期も除き、巡目の並びの先頭から出す。today を2巡目の中に置いた検査を足す。2027-11-26 以降の先の日の出題は変わってよい。今日までの日の出題と日ごとのページは変えない
+- docs/decisions/quiz.md の決定1〜12 はそのまま
+
+### 前提（チャット側。平野さんの決定ではない）
+- QIZ-03 の報告のとおり、実装・check-assets.yml の手動実行（success）・#279 と #220 へのコメント・公開の issue #772 の起票は済んでいる（着手時にログと issue で確かめ、食い違えば止まる）
+- 除く日数（例の 14日）は、出題できる期の数（345）と比べて並びが組めなくならない値を選び、選んだ値と理由をログに書く
+- 通し番号の初日 `FIRST_DAY`（QIZ-03 の仮置き 2026-12-16）は「未公開で本番に入れた日（JST）」の意図。マージが 2026-12-17 以降（JST）になるなら、マージの日に合わせる（チャット側の仮置き。#772 で平野さんに伺う）
+- `docs/new-page-checklist.md`「localStorage の規約」の行の置き換えは、QIZ-03 のとおり PRP-184 のマージの後に回す（#772 の段2に記載済み）。この指示では触れない
+- QIZ-03 の報告の「決定12 の読み」（1行の配列・表の行の末尾に quiz を足すこと、`scripts/check_unused_names.py` の `NAME_RESOLVERS` への1行）は、決定12 の範囲に入る（チャット側の読み。平野さんに伝えた）
+
+## 手順
+1. CHAT-1215-QIZ-03 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1215-QIZ-04` を足す。決定13 を docs/decisions/quiz.md に足す。origin/cloudflare を取り込み、`git branch -r --no-merged origin/cloudflare` で重なりを見直す
+2. 直す: 決定13 のとおり `schedule()` を直し、today を2巡目の中（2027-11-26 以降）に置いた検査と、期が増えたときに直近の日数の中で同じ期が出ないことの検査を足す（足した検査は、直しを外すと落ちることを確かめる）。`test_unchanged_pool_gives_the_same_schedule` の後半は、決定13 に合わせて直す。今日までの日の出題と日ごとのページが変わらないことを、直す前後の生成物の比較で確かめる
+3. 確かめとマージ: テストを全部通し、self-review（docs/notes/self-review.md）を直しの差分と QIZ-03 の差分の両方に行う。cloudflare を取り込んだ後に再検証し（テスト・check-assets.yml の手動実行の success）、止まる条件に当たらなければマージする。マージ後に本番の未公開の URL を確かめる
+
+## 止まる条件
+- QIZ-03 の前提（実装・check-assets.yml の success・#279・#220・#772）がログ・issue と食い違う
+- テストのどれかが落ちる、作業ブランチでの check-assets.yml の手動実行が success にならない
+- 直しで、今日までの日の出題・日ごとのページ・quiz/ 以外の生成物に差分が出る（変更前の origin/cloudflare と比べて、決定とシートの変化で説明できる差分は除く。説明できない差分は全部ログに書いて止まる）
+- 決定12 の「quiz の行・新しいファイルを足すだけ」に収まらない変更が要る
+- self-review の要修正で、生成物・画面・データを変えるもの、または上限（self-review.md「収束」）を超えるもの
+- 未マージの work/ ブランチが、変えるファイルの同じ行・関数・節を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+- 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する。「判断が必要なこと」に、仮置きした点の一覧（QIZ-03 の報告の仮置きを含め、変えたものは変えた後の値で）と、平野さんに見てもらう本番の未公開の URL（/quiz/ と今日の日ごとのページ）と、操作ごとの「正しいときに見える形」（QIZ-03 の報告の形で、変わったものがあれば直して）を書く
+- マージは冒頭の「マージ:」の行のとおり。マージ後の本番の反映（Workers Builds の mj・mj-ask を含む）を確かめ、15分で本番が古いままなら判断待ちにせず「未確認の項目」に回して完了にする
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1215-QIZ-04.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 310e7726）: https://github.com/retroeater/mj-logs/tree/main/guide/310e7726
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md

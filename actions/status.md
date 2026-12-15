@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-16 08:12 JST
+- 書き出した時刻: 2026-12-16 08:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-16 08:09 | workflow_dispatch | work/1215-aic | in_progress | #2824（49670878689） |  |
+| 2026-12-16 08:09 | workflow_dispatch | work/1215-aic | success | #2824（49670878689） | 2分13秒 |
 | 2026-12-16 00:13 | workflow_dispatch | work/1215-qiz-build | success | #2823（49572957729） | 2分10秒 |
 | 2026-12-16 00:11 | workflow_dispatch | work/1215-rsc | success | #2822（49572636283） | 1分10秒 |
 | 2026-12-16 00:10 | workflow_dispatch | work/1215-rsc | success | #2821（49572263499） | 1分12秒 |
@@ -194,7 +194,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-16 08:09 | workflow_dispatch | work/1215-anl-404 | in_progress | #26（49670882317） |  |
+| 2026-12-16 08:09 | workflow_dispatch | work/1215-anl-404 | success | #26（49670882317） | 1分43秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #25（47939683933） | 1分16秒 |
 | 2026-12-07 08:51 | workflow_dispatch | work/1207-pcr | success | #24（47718642756） | 1分16秒 |
 | 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #23（47717376911） | 1分02秒 |
@@ -280,11 +280,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 08:12 | workflow_dispatch | work/1215-qiz-build | success | #1466（49671315743） | 0分51秒 |
 | 2026-12-16 00:12 | workflow_dispatch | work/1215-qiz-build | success | #1465（49572752286） | 0分44秒 |
 | 2026-12-16 00:01 | workflow_dispatch | work/1215-qiz-build | success | #1464（49570234857） | 0分59秒 |
 | 2026-12-15 23:54 | workflow_dispatch | work/1215-anl | success | #1463（49568770604） | 8分35秒 |
 | 2026-12-15 23:43 | push | cloudflare | success | #1462（49566381646） | 0分53秒 |
-| 2026-12-15 22:59 | push | cloudflare | success | #1461（49557222429） | 4分08秒 |
 
 ## regenerate-saikyo.yml
 

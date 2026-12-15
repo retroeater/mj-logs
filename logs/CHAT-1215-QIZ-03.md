@@ -145,7 +145,7 @@ CHAT-1215-QIZ-02（判断待ち）の続き。止まった2つの理由に答え
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1215-QIZ-04
 - ブランチ: work/1215-qiz-build
 - ログ: https://github.com/retroeater/mj/blob/work/1215-qiz-build/docs/logs/CHAT-1215-QIZ-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-qiz-build
@@ -189,4 +189,4 @@ CHAT-1215-QIZ-02（判断待ち）の続き。止まった2つの理由に答え
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fe14873.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md
