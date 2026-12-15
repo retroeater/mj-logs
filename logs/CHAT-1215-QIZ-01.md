@@ -65,15 +65,109 @@ Chat-Ref: CHAT-1215-QIZ-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-15）
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致した
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件（起動時の版で読んだ）
+- 識別子 QIZ: 全ブランチのコミット・`docs/logs/` の履歴とも0件。同じ Chat-Ref のコミットも0件
+- 作業ブランチ: origin/work/1215-qiz はリモート・ローカルとも無し → `git checkout -b work/1215-qiz origin/cloudflare`（着手時 HEAD 0dc2026）
+- #279: open・「状況: 保留」「分野: UI/UX」・本文の前提は #220・最後のコメントは CHAT-1209-SRV-06。前提どおり。他セッションの着手中コメントなし
+- #220: open・「状況: 保留」（ほかに「分野: パフォーマンス」「分野: 整理・保守」。2026-12-09 に親 #734 の子に登録済み）。前提どおり
+- 同じ論点の open issue: `search/issues` で「クイズ」「今日の一問」「quiz」を検索。open は #279 のほか #220・#282（UTM）で、同じ論点のものは無し
+- 未マージの work/（`git branch -r --no-merged origin/cloudflare`）: 1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1209-aic-fail・1215-fcs-close・1215-prp・1215-srv・1215-top。
+  変える予定のファイルと重なるのは work/1215-top の scripts/tests/test_top_page.py だけで、変更は RenderTest のフィード（#275）の3行。test_ask_section_from_the_page の dirs は変えていない（止まる条件に当たらない）
+- CLAUDE.md 21,803 バイト・handover.md 22,211 バイト（今回は触らない予定）
+
+### quiz/ の再生成の間隔（日ごとのページの日数の根拠）
+
+- `regenerate.py all` を呼ぶのは fetch-youtube.yml（run-weekly、毎週月曜 03:00 JST。取得の成否に関係なく動く）と update-sns-book.yml（SNS ブックでページが変わった日だけ）。ほかに cloudflare への `scripts/generate_*.py`・`scripts/lib/**`・`*.js` の push で `--changed` が動く
+- 毎朝の update-live-channel.yml の再生成は `live_pages title_pages pro_pages ryoei_pages top_page ask_data_schedule` の固定の並びで、新しいページは入らない（足すとワークフローの変更）
+- よって、ワークフローを変えなければ確かな間隔は1週間。日ごとのページは「過去7日＋今日＋先14日＝22日分」を案にした（週次が1回失敗しても先の分が切れない。30日以内）
+- 選手別の OGP 画像の字体（OGP_FONT）は regenerate-page.yml が target_page に all か pro_pages を含むときと push のときだけ取る。週次の all では取れるので、quiz の画像もそこで描ける
+
+### 出題できる期の数（手順1）
+
+このセッションにはシートの鍵が無いので、title/ の生成物 `title/search.json`（「タイトル」タブの表示 Y の行から作る。`m` が期、`p` が選手ごとの [期, 順位]）から数えた。
+出題できる期 = 1位がちょうど1人、2・3・4位がそれぞれ1人以上いて、2〜4位の人が3人以上。
+
+| 大会 | 出題できる期 | そろわない期 |
+|---|---|---|
+| 鳳凰戦 | 42 | 0 |
+| 十段戦 | 43 | 0 |
+| 王位戦 | 40 | 11 |
+| 麻雀マスターズ | 25 | 9 |
+| 麻雀グランプリMAX | 16 | 0 |
+| 女流桜花 | 20 | 0 |
+| プロクイーン | 24 | 0 |
+| 昇龍戦 | 2 | 0 |
+| 小島武夫杯帝王戦 | 5 | 0 |
+| WRCリーグ | 19 | 0 |
+| WRC-Rリーグ | 7 | 0 |
+| 新人王戦 | 38 | 1 |
+| 若獅子戦 | 12 | 0 |
+| 桜蕾戦 | 12 | 0 |
+| 鸞和戦 | 6 | 0 |
+| 鳳匠戦 | 1 | 0 |
+| 達人戦 | 3 | 0 |
+| 紅龍戦 | 4 | 0 |
+| 麻雀日本シリーズ | 11 | 0 |
+| 女流プロ麻雀日本シリーズ | 11 | 0 |
+| リーチ麻雀世界選手権 | 4 | 0 |
+| 計 | 345 | 21 |
+
+- そろわない期: 王位戦 第1〜8・19・25・26期（第26期は1位が2行で2位なし）、麻雀マスターズ 第1〜9期（1位だけ）、新人王戦 第10期（1位と3位だけ）
+- 345 は止まる条件の目安 100 を超え、365 に足りない → 実装では一巡した後に並びを変えて繰り返す形にする（指示の手順1のとおり）。大会の偏りは大きくない（最多は十段戦の43）
+- 実装の段ではシートの「タイトル」タブを直接読むので、数は再生成の時点のシートで変わりうる
+
+### 止まる条件に当たった: check-assets.yml の許可リスト
+
+- docs/new-page-checklist.md「作る段の確かめ」に「最上位に新しい項目を配信するときは `check-assets.yml` の許可リストも直す（#331）」とある。
+  `.github/workflows/check-assets.yml` の「公開対象の最上位を確認」の `allowed()` は最上位の項目を列挙しており（r・about・calendar などを1行ずつ）、`quiz` が無いと検査が失敗する
+- この検査はマージ前の作業ブランチでの手動実行が必須（docs/notes/branch-operations.md「マージするとき」。success の無いコミットの cloudflare への push は hook が止める）。よって quiz/ を足すには check-assets.yml の変更が要る
+- 決定8の例外は navbar.js・assets/nav.js・workers/ask/src/ask.mjs・docs/notes/ask-worker.md・テストの dirs の5つで、check-assets.yml は入っていない。「マージ:」の範囲にもワークフローは無い
+- 止まる条件「決定8の一覧への quiz の追加のほかに、既存のページ・共通の部品・ワークフローを変える必要が出る」に当たる。docs/notes/branch-operations.md「0章ゲート」の「作業の終わりに分かると、実装が判断待ちで残る」に従い、実装（コード・生成物）の前に止まった
+- 置き場所を quiz/ の外へ逃がす（_redirects の書き換えなど）のは共通の配信設定を変えることになり、決定4（`/quiz/`）とも合わないので採らない
+
+### 指示文の記述の食い違い
+
+- 「マージ:」の行の「下の決定6の共通の一覧への quiz の追加」は、決定の中身から決定8の誤記と読んだ（決定6は localStorage の記録）
+
+### 決定の記録
+
+- 決定1〜8を docs/decisions/quiz.md（新しい分野。README の表に1行足した）に書いた。実装が未マージであることを冒頭に書いた
+- docs/decisions/site-review.md の CHAT-1209-SRV-06 の #279 を含む行の末尾に「→ 置き換え」を付けた
+- docs/new-page-checklist.md「localStorage の規約」の行の置き換えは実装の一部なので今回は直していない（quiz.md に「規約の文の直しは実装のマージで行う」と書いた）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1215-qiz
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-QIZ-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-qiz
+- 確認用URL: なし
+- マージ: ログと決定のみ
+- issue: #279（止まった旨をコメント）、#220（コメントせず。依存を外したことの記録は実装の指示で行う）
+- 判断が必要なこと:
+  - 止まった理由: 最上位に quiz/ を足すと `.github/workflows/check-assets.yml` の `allowed()` に `quiz` の1行（とコメント1行）を足す必要があり、決定8の例外にも「マージ:」の範囲にも入っていない（止まる条件「ほかにワークフローを変える必要が出る」）。実装の前に止まったので、コード・生成物の変更は無い
+  - 続けるなら、続きの指示で次を例外に足してほしい: check-assets.yml の `allowed()` への `quiz) return 0 ;;` とコメント（「今日の一問（#279、未公開。公開は #NNN）」）の追加。マージ前に作業ブランチで check-assets.yml を手動実行して success を確かめる（ワークフローを変える作業の規則）
+  - 日ごとのページの日数の案: 過去7日＋今日＋先14日＝22日分。quiz/ を必ず作り直すのは週次の `all`（月曜 03:00 JST）だけのため（毎朝の再生成の並びに足すのはワークフローの変更になるので案にしない）。範囲から外れた過去の日のページは消え、共有されたその日の URL は 404 になる
+  - 出題できる期は 345（title/search.json から。そろわない期 21）。365 に足りないので一巡の後に並びを変えて繰り返す
+  - 指示文の「マージ:」の行の「決定6の共通の一覧」は決定8の誤記と読んだ
+- 未確認の項目: 出題できる期の数はシートを直接読んでいない（このセッションに鍵が無いので生成物 title/search.json から数えた）。実装の指示の段で、生成スクリプトがシートを読んだ数で確かめる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e4ec2537）: https://github.com/retroeater/mj-logs/tree/main/guide/e4ec2537
+ガイド文書（この版を写した時点の最新、mj 3fb30085）: https://github.com/retroeater/mj-logs/tree/main/guide/3fb30085
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7f1b1d0d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fb30085.md

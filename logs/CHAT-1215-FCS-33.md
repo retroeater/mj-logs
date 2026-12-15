@@ -115,16 +115,35 @@ docs/logs・docs/decisions を除き `#376`・`#758` を検索した。docs の�
 - 付け替えた docs: なし（「1」の「docs の #376・#758 を指す箇所」）
 - テスト: Python OK（skipped 1）、JS 228 件 pass。ブランチの差（`git diff --stat origin/cloudflare...HEAD`）は docs/decisions/houou.md と このログだけ
 - check-assets: run 49551928407 success（head de437f083e）
+- push 前の再 fetch で cloudflare が進んでいた（SRV-59・60 のマージ）。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし）、取り込み後の head 09049b7093 でテスト OK・check-assets run 49552397287 success
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真、cloudflare との差は docs/decisions/houou.md とこのログだけ。`git push origin work/1215-fcs-close:cloudflare`: `7f1b1d0dca..09049b7093`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-fcs-close
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-33.md
+- 比較URL: https://github.com/retroeater/mj/compare/7f1b1d0dca...09049b7093
+- 確認用URL: https://github.com/retroeater/mj/issues/769
+- マージ: 済み `7f1b1d0dca..09049b7093`（docs のみ: docs/decisions/houou.md・このログ）。check-assets run 49552397287 success、テスト OK（Python〈skipped 1〉・JS 228 件）
+- 起票した issue: #769「昇降級予測の運用（取り込み・確かめ・女流桜花の公開）」 https://github.com/retroeater/mj/issues/769 。移したもの: import-houou-ampai.yml の初めての手動実行（2027-01-14）と以後の取り込みの運用・Search Console のインデックス登録の確かめ（2026-12-22）・女流桜花の昇降級予測の公開（来期）・未確認の確かめ2件（Safari の IME の打ち直し、Firefox の `::after` の切れ方）・FCS-32 の小さな直し2件
+- canonical の古い記述の整理: #560 にコメント（7736633776）
+- 閉じた issue: #376（「状況: 保留」を外して closed。コメント 7736644096）・#758（closed。コメント 7736644405）
+- 付け替えた docs の場所: なし（docs が #376・#758 を指す箇所はどれも由来の記録で、残る作業の受け皿として指す箇所は無かった）
+- issue: #376・#758（closed）、#769（新規）、#560（コメント）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e4ec2537）: https://github.com/retroeater/mj-logs/tree/main/guide/e4ec2537
+ガイド文書（この版を写した時点の最新、mj 3fb30085）: https://github.com/retroeater/mj-logs/tree/main/guide/3fb30085
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7f1b1d0d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fb30085.md

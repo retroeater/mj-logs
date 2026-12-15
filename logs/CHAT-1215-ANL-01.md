@@ -1,0 +1,103 @@
+# CHAT-1215-ANL-01
+
+- 着手日時: 2026-12-15
+- 対象issue: #550
+- ブランチ: work/1215-anl
+- 着手時HEAD: 7f1b1d0d
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：自ドメインだけの軽い計測（#550 の土台）を作業ブランチで作り、平野さんの手作業の手順を出して止まる
+Chat-Ref: CHAT-1215-ANL-01
+マージ: 判断待ちで止まる
+作業ブランチ: クラウドセッションで実行する。work/1215-anl を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1215-anl の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+改善案（Duolingo の知見からの案）の効果を「変える前と後」で比べられるように、外部ドメインを足さずに自ドメインだけで数える最小の計測を作る。#550（今の本文は画面幅の検討と Cloudflare Pro の要否）の土台にする。この指示では作業ブランチで作ってテストを通し、本番で動かすための平野さんの手作業（D1・Worker の用意）の手順を出して止まる。
+
+### 決定（2026-12-15、平野さん）
+- 改善案17「自ドメインだけの軽い計測で、面ごとのクリックを数える（#550 の土台）」を採る
+- 数えるもの: トップの面ごとのクリック・画面幅の区分・★（お気に入り）の登録・カレンダー登録。AI 検索の送信は数え直さず、D1 `mj-ask` の既存の記録を使う
+- 再訪: 端末に前回の来訪日を持ち、区分（初回・7日以内・30日以内・それ以上）だけを送る。端末や個人を見分ける ID は持たない・送らない
+- 置き場所: AI 検索の Worker `mj-ask` とは別の Worker と別の D1 にする（D1 と Analytics Engine を比べ、保存の期間を自分で決められること・Worker から直接読めて新しい API トークンが要らないことから D1 を選んだ）
+- 保存: 1件ずつの記録は90日を過ぎたものを消し、日ごとの件数（面・区分ごと）は期限を決めずに残す
+- /about/ の「記録の扱い」の「アクセスの計測」の項に、下の文を足す（今の1文の後ろに続ける。計測を始めるのと同じマージで本番に入れる）:
+  「あわせてこのサイトの中で、どの欄・ボタンが押されたか（★の登録・カレンダーの登録を含む）、画面の幅のおおよその区分、前回の来訪からの日数の区分（初回・7日以内・30日以内・それ以上）を数えています。前回の来訪日はこの端末のブラウザにだけ保存し、サーバーへ送るのは区分だけです。記録には IP アドレスを書かず、個人を見分ける値も持ちません。1件ずつの記録は90日を過ぎたものを消し、日ごとの件数だけを残します。」
+- 見る場所: 日ごとの件数を週次の cron でブックに書き出し、#304（月次運用チェック）で前月と比べる（#304 への項目の追加は、書き出し先が決まった後に別に依頼する。この指示では #304 を変えない）
+- この指示のマージは判断待ちで止まる（マージは、平野さんの手作業の後にプレビューで送信と /about/ の文を確かめてから、別の指示で行う）
+
+### 前提（チャット側。平野さんの決定ではない）
+- #550 は Open・コメント0件（2026-12-15 にチャット側が REST で確かめた）。本文の作業の案は「論点1〜3の比較表 → 平野さんが選ぶ → design.md の最小の画面幅を見直す」。今回の計測は画面幅の区分を含むので、論点1（画面幅が分からない）への1つの答えになる
+- 既決との関係: 自前の計測（Analytics Engine）は #19 で見送り済み。理由は「本番の経路に Worker を挟む複雑さ」（docs/notes/cloudflare.md の該当の項、#550 本文）。今回はページを配る経路に入らず、ページから別の Worker へ送るだけなので、この理由には当たらないとチャット側は見ている。docs/decisions の #19 の記述を読み、置き換えに当たると判断したら記録に「#19 の見送りの理由には当たらない（経路に挟まない）」と書く（当たるかどうかで迷えば判断待ちに書く）
+- 既存の構成（2026-12-15 にチャット側が cloudflare ブランチで確かめた）: `workers/` の下は `ask`・`pros-redirect`・`scheduler`。`_headers` の CSP は `connect-src 'self' https://cloudflareinsights.com`（44行目）で、同じドメインへの送信は今の CSP のまま通る見込み。外部の `script-src` は `static.cloudflareinsights.com` だけ。新しい外部ドメインは足さない
+- `mj-ask` のルートは `ryoei.pro/api/*`（docs/notes/ask-worker.md「構成」）。新しい Worker を `/api/` の下の専用のパス（例: `/api/hit`）に置くときに、ルートの優先順で `mj-ask` より先に当たるかは（要確認）。Cloudflare の公式の文書で確かめ、確かめられなければ `/api/` の外のパスにする。どちらにしても `workers/ask/` は変えない
+- アカウントは Workers Paid（docs/notes/cloudflare.md、2026-10-21 から）。D1 の書き込みの含まれる量は月5,000万行、容量は 5 GB（Cloudflare の料金の文書、2026-12-15 にチャット側が確かめた）。今の来訪の規模では追加の費用は出ない見込み
+- チャット側の案（実物に合わせて変えてよい。変えたら理由を報告に書く）:
+  - 1件の記録の欄: 時刻・ページの系統・面またはイベントの名前・画面幅の区分・再訪の区分だけ。IP アドレス・UA・リファラの全文は保存しない
+  - 受け口の守り: `Origin` の確かめ（`mj-ask` と同じ考え方）・本文の大きさの上限・面やイベントの名前と区分の値は決めた一覧の中だけを受ける・1日の全体の件数の上限（超えたら捨てて 2xx を返す）。IP ごとの上限を設けるなら、`mj-ask` と同じく元に戻せない形の値を使い翌日以降に消す（/about/ の文の「IP アドレスを書かず」と食い違わない形にする）
+  - 送信: 同じドメインへ `navigator.sendBeacon`（無ければ `fetch` の `keepalive`）。送信の失敗はページの動きに影響させない
+  - 再訪の区分: 前回の来訪日を localStorage に持ち（読み書きは try/catch で包む）、区分の送信は1端末で1日1回。保存を消した端末・プライベートモードは「初回」に数わる（そのことを docs/notes の新しい文書に書く）
+  - 画面幅の区分: docs/notes/design.md「3. 文字・寸法」の最小の画面幅（375px）と、#550 の論点（375px 未満がどれくらいあるか）が読める区切りにする
+  - 「トップ」は今の本番のサイトのトップ（要確認）。新しいトップ top/（#101）は未公開で、未マージの work/ ブランチ（`work/1213-top`・`work/1213-top2` など）が触っている見込み。重なる箇所は下の止まる条件のとおり扱い、top/ には公開のときに同じ部品を付けられる形にしておく
+  - ★の登録とカレンダー登録の箇所は（要確認）。実物で探し、場所（ファイルと関数）を報告に書く
+  - 週次の cron は `workers/ask/src/weekly.mjs` と同じ形（集計・90日の削除・ブックへの書き出し）を手本にする。書き出し先（どのブックのどのタブか、新しく作るか）はチャット側では決めていない。案と、平野さんのシートの手作業が要るならその手順を「判断が必要なこと」に書く（シートの ID・URL は書かない。docs/notes/sheet-instructions.md）
+  - 使う skill は docs/notes/skills.md の当たるもの（cloudflare など、要確認）。使ったものを報告に書く
+
+## 手順
+1. 着手前の確かめと記録: #550 の本文・コメントを読み、上の前提と食い違えば止まる。同じ論点の issue を、クローズ済みとコメントの決定まで含めて検索する（検索語の例: 計測・アクセス解析・Analytics・クリック・再訪。#19・#32・#106・#262・#653 を含む）。`git branch -r --no-merged origin/cloudflare` で、変える予定のファイル（/about/ の元、トップ・★・カレンダー登録の箇所、`_headers`）を変えている未マージのブランチを見る。#550 に着手中のコメントを書き、上の「決定」と、#550 の範囲を「画面幅の検討」から「自ドメインの計測（画面幅の区分を含む）」へ広げることを書く（本文・状態・ラベルは変えない）。決定を docs/decisions の分野のファイルに記録する
+2. 作業ブランチで作る: 新しい Worker と D1 の表（schema）・送信の部品・/about/ の文・週次の cron（日ごとの集計・90日の削除・ブックへの書き出し）を作り、`workers/ask/test/` と同じ形のテスト（D1 の作り物・偽の fetch）を足して通す。仕組みの説明を docs/notes に新しい文書として書き、docs/handover.md 6章の関連文書の表に1行足す。生成物（/about/ など）が再生成で作られるなら、生成の元を直して作業ブランチで生成する
+3. 平野さんの手作業の手順を「判断が必要なこと」に書いて止まる: D1 の作成・schema の貼り付け・Worker の作成と Workers Builds の設定（Build watch paths を新しい Worker のフォルダだけにする等）・要る Secret と変数の全部・書き出し先のシートの用意を、docs/notes/ask-worker.md の B の手順と同じ形で、各手順にダッシュボードの画面の名前を添えて書く（画面の名前は公式の文書で確かめ、推測しない）。あわせて、手作業の後にプレビューで送信と /about/ の文を確かめる方法（プレビューのドメインから送ったときに `Origin` の確かめでどうなるかを含む）と、マージの指示に書くべき確かめを書く
+
+## 止まる条件
+- #550 が Closed、またはコメントに上の決定と食い違う決定がある
+- 同じ論点の open issue があり、主題が重なる
+- 新しい外部ドメイン（`script-src`・`connect-src` など）を足す必要が出た
+- `workers/ask/` を変えないと作れない（ルートの優先順を含む）
+- 未マージの work/ ブランチが〈/about/ の元・トップ・★・カレンダー登録の箇所・`_headers`〉の同じ行・関数・節を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く。対象が複数なら重なる対象だけ外して進め〈外したものと理由を報告に書く〉、全部が重なるときだけ止まる）
+- /about/ の今の「アクセスの計測」の項が上の決定の前提（1文だけ）と違い、足すと食い違う
+- テストが通らない（今回の変更で落ちると分かっているテストは直してよい）
+- 差分に入れてよいのは、新しい Worker のフォルダ・送信の部品と、それを読み込むページ・生成の元・/about/ の元と生成物・`scripts/tests/`・docs/notes の新しい文書・docs/handover.md・docs/decisions・docs/logs。これ以外を変える必要が出たら、変えずに理由を報告に書く
+- cloudflare への push はしない（マージは判断待ち）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+- マージは冒頭の「マージ:」の行のとおり（判断待ちで止まる。手順1の docs/decisions の記録も作業ブランチに置いたままでよい）
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1215-ANL-01.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+- 識別子 ANL: 全ブランチのコミット・docs/logs の履歴とも0件。同じ Chat-Ref のコミットも0件。CLAUDE.md は起動後に origin/cloudflare で変わっていない
+- 作業ブランチ: origin/work/1215-anl・ローカルとも無し → `git checkout -b work/1215-anl origin/cloudflare`
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠け無し
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1215-anl
+- ログ: https://github.com/retroeater/mj/blob/work/1215-anl/docs/logs/CHAT-1215-ANL-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-anl
+- 確認用URL: なし
+- マージ: 未（平野さんの判断待ち）
+- issue: #550
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 3fb30085）: https://github.com/retroeater/mj-logs/tree/main/guide/3fb30085
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fb30085.md
