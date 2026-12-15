@@ -69,6 +69,50 @@ CHAT-1215-QIZ-02（判断待ち）の続き。止まった2つの理由に答え
   **この行はこの指示では変えない**（止まる条件「同じ行」を避けるため。置き換えの中身は docs/decisions/quiz.md の決定6 にあり、規約の文の直しは PRP-184 のマージの後に回す。報告の「判断が必要なこと」）
 - docs/decisions/quiz.md に決定12 を足した
 
+### 実装（2026-12-15〜16）
+
+- 足したファイル: `scripts/generate_quiz_pages.py`・`assets/quiz.js`・`assets/quiz.css`・`scripts/tests/test_quiz_pages.py`（14件）・`scripts/tests/js/quiz.test.js`（13件）・`quiz/`（生成物）
+- 決定12 の「quiz の行を足すだけ」の変更（どれも start の行の後ろか一覧の末尾に足し、既存の要素・行の中身は変えていない）:
+  - `_redirects`: コメント1行と `/quiz  /quiz/  301`・`/quiz/  /quiz/index.html  200`（静的行。`/start/` の行の後）、`/quiz/:slug/  /quiz/:slug/index.html  200`（動的行の末尾。静的行が動的行より前の規則〈test_pro_pages〉に合わせた）
+  - `.github/workflows/check-assets.yml`: `quiz) return 0 ;;` とコメント1行
+  - `navbar.js`: `/quiz/` の分岐（`newNavCurrent = '今日の一問'`）と `NAV_RACE_PAGES` の末尾。メニュー（≡）の項目には足していない
+  - AI 検索の系統の一覧: `assets/nav.js` の `ASK_SECTION_DIRS`・`workers/ask/src/ask.mjs` の `SECTIONS`・`docs/notes/ask-worker.md` の表・`scripts/tests/test_top_page.py` の dirs の末尾に `quiz`（配列の末尾に要素を足すため行の文字は変わる。start の追加と同じ形）
+  - `scripts/regenerate.py`: `OUTPUT_OVERRIDES["quiz_pages"] = "quiz/"`、`SHARED_GENERATORS["quiz_pages"] = ("title_pages",)`
+  - `scripts/check_unused_names.py` の `NAME_RESOLVERS` に `generate_quiz_pages.load_pool` の1行（`build_aliases` を呼ぶ関数は表に載せる決まり。test_name_resolvers が2件落ちたので足した。利用先は generate_title_pages.prepare と同じ「タイトル」の名前）
+  - `scripts/tests/test_og_image.py`: quiz/ogp/ の画像はその日のページだけが指す検査
+  - docs: `docs/notes/static-generation.md`「ページの一覧」（列挙の末尾と表の行）、`docs/notes/ogp.md`（置き場所の例外 `quiz/ogp/` と表の行）
+- `docs/new-page-checklist.md`「localStorage の規約」の「クイズの自己最高点 #279」の行は変えていない（着手前の確認のとおり、work/1215-prp が同じ行を変えている。#772 の段2に置き換えを書いた）
+- テスト: `python3 -m unittest discover -s scripts/tests` → Ran 3373 tests, OK (skipped=1)。`node --test scripts/tests/js/*.test.js` → pass 253 / fail 0
+
+### 実データでの生成（2026-12-16 JST）
+
+- 成果物を push（ea63d25218）し、作業ブランチで regenerate-page.yml を手動実行（target_page: quiz_pages、run 49570234857）→ success。bot のコミット 8bc3267751「chore: regenerate quiz/ via GitHub Actions」は quiz/ の16ファイルだけ（日ごとのページ 15・days.json）。quiz/ 以外の生成物とサイトマップの差分なし
+- 出題できる期（シート）: **345** / 出題できない期 21（王位戦 第1〜8・19・25・26期、麻雀マスターズ 第1〜9期、新人王戦 第10期。名前のある1位がちょうど1人、2〜4位に1位と違う名前が3人以上、を満たさない期）。100 以上なので止まる条件に当たらない
+- days.json: 366日（2026-12-16〜2027-12-16）。日ごとのページ 15（2026-12-16〜30）。「決勝の結果を見る」のリンク先 366件はすべてリポジトリにある（`title/houou/11.html` など）
+- quiz_pages 単独の実行は字体を取らない（OGP_FONT）ので、画像は手元で描いた: Pillow 13.0.0・NotoSansJP-Bold.otf（sha256 確認済み）で `write_all(days, 2026-12-16, render=ogp_renderer)` → 「描いた 15枚」。ページの og:image が既定の画像から `quiz/ogp/<日付>-<ハッシュ8桁>.png` に変わった（9323afd1d4）
+- 容量（実測）: 画像 1枚 平均 18.5KB・最大 19.6KB、日ごとのページ 平均 3.2KB、days.json 69.5KB、/quiz/ 2.8KB。1日1組（最大の画像＋ページ）×365 = **約 8.3MB**（50MB 未満）
+
+### 画面の確かめ（Playwright、時計を 2026-12-16 09:00 JST に固定、http.server でリポジトリ直下を配信）
+
+- 幅: iPhone 13（390px）・1920×1080・1280×800。どれも横のはみ出しなし（scrollWidth = 画面幅）。コンソールのエラーは Cloudflare Insights の読み込み失敗（セッションの網で止まる）だけ
+- 答える前（/quiz/）: 見出し「今日の一問」、説明、カードに「#1 ・ 12月16日（水）」「第11期鳳凰戦の優勝者は？」と4択
+- 正解（8秒後に正解を押す）: 正解の選択肢が緑の枠、「🟩 正解（8秒）」、「決勝の結果を見る」、投稿文「ryoei.pro 今日の一問 #1 / 🟩 正解 8秒 · 今月 1日目 / https://ryoei.pro/quiz/2026-12-16/」、「X に投稿」「コピー」、カードの下に「12月に答えた日数: 1日」
+- 先の日（12-16 に /quiz/2026-12-17/）: 選択肢を出さず「この問題は 12月17日（木） に出ます。」
+- 不正解（時計を 12-17 21:00 に進め、/quiz/2026-12-17/ で3秒後に誤答）: 選んだ誤答が赤の枠と打ち消し線、正解が緑、「🟥 不正解（3秒）」「正解は 灘麻太郎」、投稿文「… #2 / 🟥 不正解 3秒 · 今月 2日目 / …」、「12月に答えた日数: 2日」、「今日の一問へ」のリンク
+- 答え済みで開き直し（/quiz/2026-12-16/）: 結果の面がそのまま出る（押し直せない）
+- **見つけた不具合**: 開き直した #1 の投稿文が「今月 2日目」になった（同じ月の答えた日をすべて数えていた）。その日までに答えた日の数（`dayInMonth`）に直した（6b9028ab13）。修正前の quiz.js で新しい検査が落ちる（pass 12 / fail 1）ことを確かめ、修正後は pass 13。撮り直して「今月 1日目」を確かめた
+
+### 重なりの見直し（2026-12-16 JST）
+
+- 未マージの work/ のうち、この指示で変えたファイルに触れるもの: work/1215-aic（`workers/ask/src/ask.mjs` の別の関数〈finish・logAsk など〉と `docs/notes/ask-worker.md` の別の節）、work/1115-rsc-autowrite（`scripts/check_unused_names.py` の `NAME_RESOLVERS` の research_candidates の行の後〈この指示は generate_title_pages の行の後〉）。どちらも同じ行・関数・節ではない
+- work/1215-prp は未マージのまま（docs/new-page-checklist.md の行は変えていない）
+
+### issue（2026-12-16 JST）
+
+- 公開の issue を検索（「今日の一問」「クイズ」「quiz」）→ 同じ主題の issue は #279 だけ。**#772「「今日の一問」/quiz/ を公開する」**を起票（状況: 待ち・分野: UI/UX。段2の写し、公開の条件「平野さんの実機での確かめ」、トップの入口〈決定4〉、通し番号の初日、「#279 を待つ」）
+- `#NNN` を #772 に置き換えた（check-assets.yml・_redirects・navbar.js・regenerate.py・generate_quiz_pages.py・static-generation.md）
+- #279 に作ったページの説明・#220 への依存を外したこと・公開は #772 をコメントし、「状況: 保留」を外した（残りは「分野: UI/UX」）。#220 に #279 が依存しなくなったことをコメント（状態・ラベルは変えていない）
+
 <!-- guide-links -->
 ---
 
@@ -80,4 +124,4 @@ CHAT-1215-QIZ-02（判断待ち）の続き。止まった2つの理由に答え
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fe14873.md
