@@ -84,6 +84,17 @@ Chat-Ref: CHAT-1215-RSC-70
 - コミット: 347879769d（種別 V）、1be1527bbd（レビューの指摘）
 - テスト: scripts/tests/js/ask_audit.test.js 11件。`node --test scripts/tests/js/*.test.js` 251件 OK、`python3 -m unittest discover -s scripts/tests` OK。新しいテストは修正前のコードで 4件落ちる
 - レビュー1回目（新しい文脈のサブエージェント）: 必須2（ask() が上限・URL の守りの例外を握って 503 を答えとして進む／100件で timeout 30分を超えうる）・任意6 → 1be1527bbd で直した（writeMany の実経路のテストは足していない）
+- レビュー2回目: 必須なし・任意3（25分の止め方の余裕・ネットワークの失敗は 503 の答えとして判定される・テストが prototype を書き換える）→ 直さない。100件は1回に収まる見込み（試しで1件約5秒）なので、時間の余裕は run を分けて補う
+
+### 試し（問い5件）
+
+- run 49569126184: dry-run（Google の認証は skipped、Node が動くことの確認。ワークフローの変更の手動実行を兼ねる）: success
+- run 49569407884（#1・23・61・76・99、判定 Sonnet 5.5）: success。$0.0348・1件 $0.0070・要求18回・27秒。判定は言い過ぎ 4・問題なし 1
+  - 言い過ぎ4件は判定の誤り（Code の見立て）: 選手の答えの最初の文（出場の数）と最後のタイトルの文（「第37期・第38期・第40期の鳳凰位です」）はプログラムが2回目の後に付け、その元（`titleSentence`・最強戦の `出場数`）は2回目の入力から外れている（ask.mjs の withTitle・playerInput）。判定に渡していなかったため「結果に無い」とされた
+  - 直し（89526f443f）: 1回目が読んだ name ごとに、決勝で1位の期と通算（最強戦の totals）を data*.json から引いて判定に渡す（`programFacts`）。**このコミットはレビュー2回の後の変更で、レビューを受けていない**（判定の入力を足しただけで、本番の答えの作り方は変えていない）
+- run 49569753075（同じ5件）: success。$0.0363・1件 $0.0073・要求18回・24秒。問題なし 5
+- 答えの形: 表 `#｜大会｜型｜問い｜状態｜答え（短く）｜判定｜理由｜費用｜要求（判定を含む）` と、問題なしの外の詳しい中身（型・引数・答え・2回目に渡した結果の頭）。1件あたり $0.0073 で上限 $0.15 を大きく下回る
+- 判定のモデルは Sonnet 5.5（Opus 5.5 の半額。試しで理由が具体的だったので変えない）
 
 <!-- guide-links -->
 ---
@@ -96,4 +107,4 @@ Chat-Ref: CHAT-1215-RSC-70
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fe14873.md
