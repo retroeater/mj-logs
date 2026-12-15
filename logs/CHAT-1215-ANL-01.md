@@ -161,17 +161,51 @@ Chat-Ref: CHAT-1215-ANL-01
 | 提案: 中クリックで新しいタブに開くリンクを数えない | 直した（0ec9bb672c。`auxclick` の中ボタンのリンクだけ。長押しのメニューは数えないと文書に書いた） |
 | 提案: JS を動かすクローラーが「初回」を水増しする | hit-worker.md に限界として書いた |
 
+### 自己レビュー（2回目、0ec9bb672c と再生成 dd9ebe637a）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: hit-worker.md の「手書きのページ（辞書・牌効率・良栄の成績など）は読まない」が誤り（どれも生成のページで、再生成で hit.js を読むようになった。読まないのは 404.html だけ） | 直した（docs のみ。この後のコミット） |
+| 0ec9bb672c の直し（auxclick・observability.logs・AUTOINCREMENT・jstHour・簡略化）、再生成（HTML 3798 ファイルは `<head>` に1行だけ、`../` の数はページの深さと一致、`workers/ask/` は不変）、sitemap の lastmod（規則どおり） | 指摘なし |
+
+往復は2回で収まった。2回目の後の直しは docs のみ（コード・生成物は直していない）。
+
+### 終わりに
+
+- #550 に判断待ちのコメントを書いた
+- docs/decisions/cloudflare.md の「2026-12-15（CHAT-1215-ANL-01）」は手順1で書いた（作業中の平野さんの回答はなし）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1215-anl
 - ログ: https://github.com/retroeater/mj/blob/work/1215-anl/docs/logs/CHAT-1215-ANL-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-anl
-- 確認用URL: なし
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページ: トップ（`/hit` への POST が1回出て、プレビューのサイトの Worker が 405）と /about/（決定の文）。この版で見える印: /about/ の「アクセスの計測」の項の末尾が「1件ずつの記録は90日を過ぎたものを消し、日ごとの件数だけを残します。」
 - マージ: 未（平野さんの判断待ち）
 - issue: #550
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 判断が必要なこと:
+  - **平野さんの手作業**（全文は docs/notes/hit-worker.md「平野さんの手作業（H1〜H5）」。画面の名前は Cloudflare の公式の文書と、mj-ask を作ったときの実際の画面〈申告値〉。違うところは両方を書いた）。H1〜H4 はマージの前、H5 はマージの後:
+    - H1: D1 SQL database → Create Database → 名前 `mj-hit` → Create。Database ID をチャットに伝える（マージの指示で `workers/hit/wrangler.jsonc` の `database_id` に書く。空のままではデプロイが失敗する）
+    - H2: D1 SQL database → `mj-hit` → Console に `workers/hit/schema.sql` を貼って Execute → Tables に `events`・`daily_counts`・`day_totals`
+    - H3: 書き出し先（案）: 専用のサービスアカウント `mj-hit`（Google Cloud Console の「IAM と管理」→「サービス アカウント」、JSON の鍵）と、新しいブック（名前の案「ryoei.pro_計測」、最初のシートに書く、サービスアカウントを編集者で共有、一般的なアクセスは制限付き）。ブックの ID をチャットに伝える（マージの指示で `HIT_SHEET_ID` に書く）。mj-ask のサービスアカウント・ブックを使い回す形にするかも決める
+    - H4: ryoei.pro → Security rules → カスタムルール `Block non-GET/HEAD methods` の式の末尾に ` and not (http.request.uri.path eq "/hit")` → Deploy。足した後の式をチャットに伝える（docs/notes/cloudflare.md の表を直す。この指示の差分の範囲の外なので直していない）。足さないと送信は Worker に届く前に 403
+    - H5（マージの後）: Workers & Pages → Create application → リポジトリから作る（`retroeater/mj`）。Project name `mj-hit`、Build command 空、Deploy command `npx wrangler deploy`、Root directory `/workers/hit`、API token `mj build token`、プレビューは OFF → Save and Deploy。Settings → Build → Build watch paths の Include を `workers/hit/**` だけにする。Settings → Variables and Secrets（mj-ask のときの画面は「Runtime variables and secrets」）→ Add → Secret `GOOGLE_SA_KEY` に H3 の JSON → Deploy。要る Secret はこの1つ、変数（`ALLOWED_ORIGIN`・`DAILY_LIMIT`・`HIT_SHEET_ID`）は `wrangler.jsonc` に書く
+  - **プレビューでの確かめ方**: work/ ブランチのプレビューのページも `/hit` へ送るが、ルートは本番の `ryoei.pro/hit` だけなので `mj-hit` には届かず、プレビューのサイトの Worker が 405 を返す（開発者ツールの Network で POST `/hit`〈本文は `{"name":"visit",…}`〉が出ることを見る。来訪は1日1回なので、2回目からはトップの面のリンク・pro/ の ☆・カレンダーのシートで見る）。
+    プレビューのドメインから本番の `https://ryoei.pro/hit` へ送ると `Origin` が合わず 403（`workers/hit/test/hit.test.mjs` で確かめた）。部品は同じドメインにしか送らないので、プレビューの来訪は本番に入らない。/about/ の文はプレビューの /about/ で見る
+  - **マージの指示に書くべき確かめ**: ① H1・H3 の ID を `wrangler.jsonc` に書く ② マージの前に origin/cloudflare を取り込み、`regenerate-page.yml` を `all` で作業ブランチに1回（work/1215-top・work/1215-prp が先にマージされていれば index.html・pro/ の生成物が衝突するので、生成し直して解く）③ check-assets.yml の手動実行が success（workers/ を変えたので Worker のテストも回る）④ H4 が済んでいる ⑤ マージの後に H5 → 本番で、Origin なしの POST `/hit` が本文なしの 403（WAF の「Attention Required!」でない）、`Origin: https://ryoei.pro` で一覧に無い名前が 400、GET が 405（どれも記録を書かない）⑥ 平野さんのブラウザでトップを開いた後、D1 の Console の `SELECT * FROM events ORDER BY id DESC LIMIT 5;` に行が出る ⑦ 本番の /about/ の文 ⑧ 最初の週次（マージの後の月曜 3:10 JST）の Workers Logs の `週次:` の行とブックの行
+  - **sitemap の lastmod**: 全ページの再生成で、各ページの `<head>` に1行足しただけでも、sitemap の8ファイルの lastmod（3696 URL）が 2026-12-15 に動いた（docs/notes/sitemap-lastmod.md の規則どおり。マージの日にまた全部が動く）。差分の範囲の列挙に sitemap は無いが、手で戻すと「sitemap を手で書き換えない」に反するので残した。受け入れてよいか
+  - **mj-ask の Workers Logs**: 自己レビューで、呼び出しのログ（invocation logs）が要求のヘッダを残し、`cf-connecting-ip`（IP）が残りうると分かった（公式の Workers Logs のページ。保存は最長7日）。mj-hit は切った。mj-ask も `observability.enabled: true` だけで同じ状態。/about/ の AI 検索の項「質問の記録には IP アドレスを書きません」は D1 の記録の話としては正しいが、ログに残る。`workers/ask/` は変えない指示なので直していない。切るかを決める（別の指示）
+  - **1日の上限と IP ごとの上限**: IP ごとの上限は設けなかった（チャット側の案では任意）。`Origin` は偽装できるので、1つの送り元が1日の上限（20000件）を埋めると、その日の正規の件数は捨てられる（ブックの `dropped` の行で気づく）。受け入れるか、mj-ask と同じ IP ごとの上限（元に戻せない値・翌日以降に消す）を足すか
+  - **差分の範囲の外で、直していないもの**: ① docs/new-page-checklist.md「localStorage の規約」の保存する項目の列挙に `mj:last-visit` を足すか（`mj:top-seen` も載っていない）② H4 の後の docs/notes/cloudflare.md の WAF の式の表
+  - **前提と実物の食い違い**（止まる条件ではない）: ① 今の本番のトップは `index.html`（#101 の `generate_top_page.py` が生成。2026-12-09 に切り替え済み）で、`top/` は JSON だけ。計測はこの `index.html` の面に付けた ② 最小の画面幅は 360px（2026-10-18 から）で、前提の 375px は古い。区分は 360・375 の両方で切った ③ `/api/hit` は公式の文書で優先順を確かめられず、`/hit` にした（WAF の例外はどちらでも要る）
+  - **#19 との関係**: 見送りの理由（本番の経路に Worker を挟み `run_worker_first` で `_headers`・`_redirects` が効かなくなる）には当たらないと Claude Code が判断し、docs/decisions/cloudflare.md に「Claude Code の判断」として書いた（平野さんの決定としては書いていない）
+  - **work/1215-prp の「カレンダーに追加」の帯**: 帯から開いたシートでの登録は `cal-*` に数えられるが、帯を押したこと自体は数えない（その部品は cloudflare にまだ無い）。帯の効果を測るなら、マージの後に名前を足す
+  - **週次の書き出しの見方**: ブックの行は「日付・ページの系統・名前・画面幅・再訪・件数」の生の値（`top-books`・`d7` など。意味は hit-worker.md「数えるもの」）。#304 で前月と比べる項目は、書き出し先が決まった後に別に依頼する（決定のとおり #304 は変えていない）
+- 未確認の項目:
+  - 呼び出しのログを切った（`invocation_logs: false`）ときに、週次の `console.log` の行が Workers Logs に残るか（公式のページに書かれていない）。マージの後の最初の週次の後に、平野さんが Workers Logs の `週次:` の行を見る
+  - 本番の受け口・ルート・WAF の例外の動き（H4・H5 の後でないと届かない）。上の「マージの指示に書くべき確かめ」の ⑤⑥ で見る
+  - 実機（iPhone の Safari など）での送信（Playwright の Chromium だけで確かめた）。プレビューで平野さんの端末の開発者ツールか、マージの後に D1 の行で見る
 - エラー: なし
 
 <!-- guide-links -->
