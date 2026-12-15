@@ -51,17 +51,53 @@ CHAT-1215-TOP-93 で作った、トップの「新着」の札と「お知らせ
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミット 0 件。work/1215-top はローカル・リモートとも 2f1815ef11。TOP-93 の報告のコミット（78a76ed350・59b0df4161・7af4d37e55・371bdfb3ad・b5926f6660）は作業ブランチにある。#748 は open、他セッションの着手中コメントなし。指示欄の末尾は指示文の末尾と一致。雛形の行の欠けなし。#748 に着手コメント（7719461304）
+- 手順1: CHAT-1215-TOP-93 のログの状態を「判断待ち / 続き: CHAT-1215-TOP-94」に直した（ほかの欄は変えていない）
+- 手順2:
+  - 未マージの work/ との重なり: `git branch -r --no-merged origin/cloudflare` の9本のうち、この作業ブランチの差分のファイル（assets/top.css・assets/top.js・index.html・scripts/generate_top_page.py・scripts/tests/test_top_page.py・scripts/tests/js/top_updates.test.js・docs/notes/top-page.md・docs/notes/updates-feed.md・docs/decisions/top.md）を変えているものは無い
+  - `git merge --no-edit origin/cloudflare`: 衝突なし（取り込んだのは docs だけ10ファイル）→ d11817bce2。コードは直していない
+  - テスト（取り込み後）: `python3 -m unittest discover -s scripts/tests` Ran 3340 OK (skipped=1)、`node --test scripts/tests/js/*.test.js` 212 pass・fail 0
+  - トップの再生成: ページ名は `top_page`。シートの鍵がここに無いので regenerate-page.yml を作業ブランチで動かした（run 49434970928）success。「index.html は変わりません」「top/birthdays.json は変わりません」で、bot のコミットは無い。cloudflare との index.html の差は、お知らせの枠の2行（`id="top_news"` の見出しと `data-top-news` の面）だけ
+  - check-assets.yml の手動実行（d11817bce2）run 49435184032 success
+- 手順3:
+  - push 直前の再 fetch で祖先の確かめ 真。送る分は assets/top.css・assets/top.js・index.html・scripts/generate_top_page.py・scripts/tests の2つ・docs/notes の2つ・docs/decisions/top.md・docs/logs の3つ
+  - `git push origin work/1215-top:cloudflare` → `c5a19a109d..d11817bce2  work/1215-top -> cloudflare`
+  - check-runs（d11817bce2）: 「Workers Builds: mj」completed / success、`check`・`regenerate`・`sync` も success
+  - 本番（UA に mj-internal）: `/` の HTML に `id="top_news"` が1つ、`/assets/top.js` に `mj:top-seen` がある。画面の見え方は確かめていない（指示どおりチャット側が見る）
+  - #748 にマージのコメント（7719744716）。閉じていない。本文・状態は変えていない
+- 決定: docs/decisions/top.md の TOP-94 の節は、マージより前に入れ忘れ、マージの後の追いの push（docs/logs と docs/decisions だけ）で入れた
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-TOP-94.md
+- 比較URL: https://github.com/retroeater/mj/compare/c5a19a109d...d11817bce2
+- 確認用URL: 本番（`/`）。この版で見えるはずの印: HTML に `id="top_news"` がある／記録の無い端末で、直近7日に足された書籍・番組・記事の行の頭に札「新着」／開き直すと札が消える。お知らせの面は、今の JSON では出ない
+- マージ: 済（`c5a19a109d..d11817bce2`）。最終ログと決定は docs だけの追いの push で入れた
+- issue: #748（着手 7719461304、マージの報告 7719744716。閉じていない。本文・状態は変えていない）
+- 判断が必要なこと:
+  - 未回答（TOP-93 から引き継ぎ）: 自動の行の「日時」は見つけた時刻で、「表示」を Y に替えた時刻ではない。見つけてから、Y に替えた後の JSON が本番に出るまでにトップを見た端末には、その行の札が出ない（毎日開く端末にはほぼ出ない）。運用で「日時」も直すか、仕組みで合わせるか
+  - 未回答（TOP-93 から引き継ぎ）: 札の色・大きさ（今は種類のチップと同じ形で地が紺、12px）
+  - 未回答（TOP-93 から引き継ぎ）: 札と題の読み上げが区切りなくつながる（書籍・記事の行）。読み上げ用の区切りを入れるか
+  - 未回答（TOP-93 から引き継ぎ）: 検査用の版の URL（一時のコミットの版）がいつまで残るかは、ここからは分からない
+  - 未回答（TOP-93 から引き継ぎ）: URL の無い行（楽天の商品ページの無い本）には札が付かない（`簡略化:`）
+  - 未回答（TOP-93 から引き継ぎ）: 手で書く行の種類を打ち間違えると（「記事 」など）、お知らせの面に出る
+  - この指示の「決定」節（docs/decisions/top.md）をマージより前のコミットに入れ忘れ、追いの push で入れた（中身は docs だけ）
+- 未確認の項目:
+  - 本番の画面の見え方（指示どおりチャット側が見る）。ここで見たのは check-run の成功と、本番の HTML・JS に今回の変更が出ていることまで
+  - Firefox・Safari・実機・スクリーンリーダー（TOP-93 から変わらず）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3cf94f3d）: https://github.com/retroeater/mj-logs/tree/main/guide/3cf94f3d
+ガイド文書（この版を写した時点の最新、mj 3043300c）: https://github.com/retroeater/mj-logs/tree/main/guide/3043300c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
