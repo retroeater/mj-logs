@@ -166,7 +166,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 6675 | `.mj-houou-ask-first` | `text-overflow: ellipsis` | 残す | 注意書きが欄の幅を超えるとき … で切る（折り返しの性質） |
 | 6679 | `.mj-houou-ask-info` | `display: inline-flex` | 残す | 変わる（rect）: dark-1280 / nav-ask-open-early |
 | 6680 | `.mj-houou-ask-info` | `flex: 0 0 auto` | 残す | 狭い幅で ⓘ が縮まない（縮みの性質） |
-| 6681 | `.mj-houou-ask-info` | `align-items: center` | 消す | 中は ⓘ の1字だけで、center と stretch で字の位置が同じ |
+| 6681 | `.mj-houou-ask-info` | `align-items: center` | 残す | AI 検索の欄に打った状態（候補を開く）で、外すと ⓘ の行と候補の枠の角の画素が変わる（撮り比べで見つけて戻した。計算値・矩形は同じ） |
 | 6682 | `.mj-houou-ask-info` | `justify-content: center` | 残す | 変わる（rect）: dark-1280 / nav-ask-open-early |
 | 6683 | `.mj-houou-ask-info` | `width: 20px` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-open-early |
 | 6684 | `.mj-houou-ask-info` | `color: var(--mj-n-accent)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-open-early |
@@ -235,7 +235,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 3937 | `.mj-houou-term, .mj-houou-term:has(.mj-houou-term-hit:active)` | `transform: none` | 対象外 | 効いていない（ほかに transform が無い）。次の回へ |
 | 3398 | `.mj-race-row, .mj-race-rk, .mj-race-band, .mj-race-table, .mj-race-round` | セレクタ `.mj-race-round` を外す（transition: none）` | 消す | `.mj-race-round` に transition が無い（動きを減らす条件で変わらない） |
 
-件数: 消す 15（表B 7・持ち越し 8）、残す 110、確かめられない 2、対象外 1（reduce の `.mj-houou-term` の `transform: none`。この回の対象の外で、効いていないので次の回へ回す）。
+件数: 消す 14（表B 6・持ち越し 8）、残す 111、確かめられない 2、対象外 1（reduce の `.mj-houou-term` の `transform: none`。この回の対象の外で、効いていないので次の回へ回す）。
 
 - 表B の `.mj-houou-ask-form` の `background` は、今は後の `.mj-nav-ask-panel .mj-houou-ask-form`（同じ値）に負けて一度も勝たない。重なる 2 つのうち後ろの規則（パネルの中の言い直し）を消し、部品の規則を残した
 - `.mj-nav-row-sub` の `font-weight: 400` は、子を足して作った行で効く（太字の行の中の下の段）。今の項目では作られないが、nav.js が作る形なので残した
