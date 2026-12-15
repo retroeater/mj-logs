@@ -33,11 +33,11 @@
 「各セクション」の導線の面は 2026-11-03 に消した（ナビゲーションは上の共通ナビに任せる、TOP-07）。「開催中・直近の大会」の面と一行の説明「日本プロ麻雀連盟の選手・大会・放送対局のデータ」も 2026-11-03 にやめた（TOP-11）。
 作らない面（2026-12-08 の決定で見送り・保留）: 今日の放送対局・進行中の期の現況・今日の選手（ランダム）・新入会のプロ・最強戦・ログ・連盟ニュース・タイトル保持者の一覧。右上の「はじめての方へ」の入口と「初めての方へ」のページは60秒のアニメーションを作ってから決め直す。
 
-題は「日本プロ麻雀連盟の選手と大会のデータ | ryoei.pro」、h1 は「ryoei.pro」、JSON-LD は `WebSite`（手書きのトップと同じ）。
+題は「日本プロ麻雀連盟の選手と大会のデータ | ryoei.pro」、h1 は「ryoei.pro」、JSON-LD は `WebSite`（手書きのトップと同じ）。`<head>` に更新情報のフィードの `<link rel="alternate" type="application/atom+xml" href="/feed.xml">` を置く（トップにだけ。2026-12-15 の決定、#275。docs/notes/updates-feed.md「フィード（`feed.xml`）」）。
 
 ## お気に入りの予定（2026-11-04 の決定）
 
-端末の「お気に入り」（pro/ の個別ページの ★、localStorage `mj:favorites`〈`[{slug, name}]`〉）の選手の今後の予定と誕生日を、日付の近い順に混ぜて1行1件で出す（`assets/top.js` の `favoriteRows()`）。お気に入りの中身は URL に載せない。
+端末の「お気に入り」（pro/ の個別ページと「はじめての方へ」`/start/` のステップ3〈#770〉の ★、localStorage `mj:favorites`〈`[{slug, name}]`〉）の選手の今後の予定と誕生日を、日付の近い順に混ぜて1行1件で出す（`assets/top.js` の `favoriteRows()`）。お気に入りの中身は URL に載せない。
 
 - 生成（`favorites_panel()`）は見出し `#top_favorites` と面 `[data-top-favorites]` の枠だけを hidden で焼き、`top/birthdays.json`（`birthday_index()`）を書く。中身は JS が描く
 - 予定: `pro/plans.json` のうち、お気に入りの slug で、日付が日本時間の今日以降の行（`assets/pro.js` の `isPastPlan()` と同じ基準。今日の行は時刻が過ぎても残る）。誕生日: `top/birthdays.json` から、今日から30日後（`FAVORITES_DAYS`、その日を含む）までに来る日。2/29 生まれは閏年の 2/29 だけ（`簡略化:`）

@@ -53,15 +53,41 @@ CHAT-1215-QIZ-03（判断待ち）の続き。self-review の2回目に残った
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-16 08:09 JST）
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行と一致した。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。同じ Chat-Ref のコミット: 0件。QIZ の識別子は同じチャットの続き
+- 作業ブランチ: origin/work/1215-qiz-build はある（2cc653efc1、ローカルと同じ）。`git merge-base --is-ancestor origin/cloudflare HEAD` は偽 → 下で merge
+- QIZ-03 の前提: ログの `## 報告` のとおり（実装・check-assets.yml の success〈run 49572957729、0a8e3d4371〉）。#279 open・「分野: UI/UX」（「状況: 保留」は外れている）・QIZ-03 のコメント3件あり、他セッションの着手中なし。#220 open・「状況: 保留」のまま。#772 open・「状況: 待ち」。食い違いなし。#279 に着手中のコメントを書いた
+- 通し番号の初日: 着手は 2026-12-16 JST。マージも同じ日なら `FIRST_DAY` 2026-12-16 のまま（前提の「マージの日に合わせる」に合う）
+
+### 手順1（2026-12-16）
+
+- QIZ-03 のログの状態に「 / 続き: CHAT-1215-QIZ-04」、docs/decisions/quiz.md に決定13 を足した
+- `git merge --no-edit origin/cloudflare`（f238d32506）→ 衝突なし
+- 重なり: 未マージの work/ のうち、この作業ブランチが変えたファイルに触れるのは QIZ-03 と同じ2本（work/1215-aic: ask.mjs・ask-worker.md の別の関数・節。`SECTIONS` の行・「最上位のフォルダ」の表の行は変えていない。work/1115-rsc-autowrite: check_unused_names.py の `NAME_RESOLVERS` の別の行）。新しく増えた work/1215-anl-404・work/1215-itj-close は触れない
+
+### 手順2: 直し（ef7beeeb82）
+
+- `schedule()`: 先の日は、その巡目で出した期と直近 `RECENT_DAYS` 日に出した期を除き、巡目の並びの先頭から出す。直近の期は `collections.deque(maxlen=min(RECENT_DAYS, len(pool) - 1))` に残した日も含めて積む。QIZ-03 の `簡略化:`（巡目の境で同じ期が続く）は、この直しで起きなくなったので消した
+- **除く日数 14 とその理由**: 日ごとのページの先の日数（`PAGE_DAYS` 14）と同じ2週間。出題できる期 345 より十分小さい。その巡目の i 日目に除く期は高々 max(i, 14) で、i ≤ 期の数 - 1 なので、出せる期は必ず残る（期が14以下のときは除く日数を 期の数 - 1 に抑える）
+- 検査: `test_no_repeat_within_recent_days`（期 30・345、期の一覧が変わらなくても巡目の境をまたいで15日の窓に同じ期がない）・`test_added_question_in_the_second_cycle`（期 345、today を 346〜361日目に置き、期を 1・5・30 足しても、今日までの日はそのまま・15日の窓に同じ期がない）。`test_unchanged_pool_gives_the_same_schedule` の後半は「一巡目は巡目の並びのまま」に直した
+- 直しを外すと落ちる: 直す前の generate_quiz_pages.py（`RECENT_DAYS` だけ足した版）で、足した2本が FAIL（`AssertionError: 14 != 15 : (345, 1, 332)`・`14 != 15 : (30, 16)`）
+- テスト: unittest Ran 3377 OK（skipped=1）、node pass 254 / fail 0（origin/cloudflare の取り込みの後）
+- 直す前後の比較（手元）: コミット済みの days.json から期 345 を組み直し、新しい schedule（前の days.json を残す、today=2026-12-16・17）→ 差は 2027-11-26・27・28 の3日だけ（2巡目の初め。決定13 の「2027-11-26 以降は変わってよい」）
+- 直す前後の比較（実データ）: 作業ブランチで regenerate-page.yml（quiz_pages、run 49671315743）→ success。「出題できる期: 345」「日ごとのページ 15（書き直した 0）」。bot のコミット 4101704bba は quiz/days.json だけで、差は 2027-11-26（gpmax/1 → gpmax/12）・27（gpmax/12 → pro-queen/14）・28（pro-queen/14 → gpmax/1）の3日。今日までの日・日ごとのページ・quiz/ 以外の生成物の差なし
+- origin/cloudflare との差のうち quiz/・docs/・scripts/・assets/ の外は `_redirects`・check-assets.yml・navbar.js・ask.mjs の4ファイル（QIZ-03 の決定12 の行だけ）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 310e7726）: https://github.com/retroeater/mj-logs/tree/main/guide/310e7726
+ガイド文書（この版を写した時点の最新、mj 851c734b）: https://github.com/retroeater/mj-logs/tree/main/guide/851c734b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md

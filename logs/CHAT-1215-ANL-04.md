@@ -52,19 +52,111 @@ Chat-Ref: CHAT-1215-ANL-04
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`XXX`（ANL）は同じ系列の新しい指示（作業ブランチは別の `work/1215-anl-404`）
+- 指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。「貼る時機」は「CHAT-1215-ANL-03 とは別のセッションに貼る」だが、ANL-03 と同じセッションに貼られた（ANL-03 は判断待ちで終えた後で、並行の作業は無い。作業ブランチは別にした）
+- 0. 「指示」欄の末尾の行は指示文の最後の行と一致
+- 作業ブランチ: `work/1215-anl-404` はローカル・リモートとも無く、`git checkout -b work/1215-anl-404 origin/cloudflare` で作った（f238d32506）。ログを先に push した（e56554701d）
+- 同じ論点の issue（REST の `search/issues`。題に「404」「壊れたリンク」「not found」「リンク切れ」、open の本文に「404」）: open は #257（画像のリンク切れの検知結果の反映）と #694（live/ の大会の URL の末尾「/」なしが 404 になるのを直すか決める）。どちらも「404 が出たパスを数える」主題ではない（止まらない）。#694 は下の結果と関係する
+- #568 の直近のコメント: 2026-12-13〜14 の最強戦の期限つき 301 の追加と削除（CHAT-1213-SNU-09・CHAT-1214-SNU-13）。この調べと重ならない
+- 未マージの work/ ブランチで `scripts/fetch_redirect_counts.py`・`.github/workflows/fetch-redirect-counts.yml` を変えているもの: なし
+- #550 に着手中のコメントを書いた
+
+### 試し方（Code の判断）
+
+- **別の小さなスクリプト `scripts/probe_404_paths.py` にした**（作業ブランチだけ、c50af3c3c7）。既存のスクリプトは「棚卸しの対象」の表の転送元に絞って月ごとの CSV と #568 のコメントを書く作りで、入力を足すと RDR の系列の持ち物を変えることになるため。
+  既存のスクリプトを import して、`SETTINGS_QUERY` の読み・`clamp_start`（保持期間に詰める）・`chunks`（`maxDuration` で分ける）・`BOT_UA_PATTERNS`/`EMPTY_UA_FILTER`（ボットらしい UA の除外）・`has_field`・`make_post`・`lookup_zone_id` をそのまま使った
+- 問い合わせ: `httpRequestsAdaptiveGroups` を `edgeResponseStatus: 404` で絞り、(1) `edgeResponseStatus` でまとめた全体の件数、(2) `clientRequestPath` でまとめた件数（`orderBy: [count_DESC]`、`limit` は `settings` の `maxPageSize`）。それぞれボットらしい UA を除いたものも（計4回＋`settings`）。期間は `settings` の `notOlderThan` いっぱい（今から過去へ）
+- 動かし方: 作業ブランチの `fetch-redirect-counts.yml` の「取得」の段のコマンドだけを試しのスクリプトに差し替え、`workflow_dispatch` の `dry_run: true` で起動した（コミットも #568 へのコメントもしない。`comment` の job も dry-run）
+- 外の API の呼び出し: 上の問い合わせと `settings` のほかに、`GET /zones?name=ryoei.pro`（ゾーンの ID を名前から引く）を1回呼んだ。リポジトリの変数 `CF_ZONE_ID` が空のため（2026-12-07 の run 47939683933 のログで `CF_ZONE_ID:` が空）。既存のスクリプトと同じ流れで、読むだけ。既存のスクリプトが呼ぶ `/user/tokens/verify` は呼んでいない
+
+### 結果（run 49670882317、success。fetch・comment の job とも success）
+
+- `settings`: `enabled` 真、`notOlderThan` 2,764,800 秒（32日）、`maxDuration` 2,764,800 秒（32日）、`maxPageSize` 10,000。**docs/notes/redirects.md「実測」の値（2026-10-15: 31日・30日）から変わっていた**（この指示の差分の範囲の外なので文書は直していない）
+- 期間: UTC 2026-11-13T23:21:10Z 〜 2026-12-15T23:11:10Z（32日弱）、1回で問い合わせ
+- 404 の件数: **全体 60,580 / ボット以外 40,950**（推定値。件数はすべて10の倍数で、抜き取りの間隔は10と見られる。40件以下の行は抜き取り4行以下で誤差が大きい）
+- パスの種類: **全体 3,141 / ボット以外 2,128**（`limit` 10,000 に当たっていない。全部取れている）
+- 権限: `CF_ANALYTICS_TOKEN` で `edgeResponseStatus` の絞り込みと `clientRequestPath` の次元が読めた（止まる条件に当たらない）
+- 伏せた行: なし（ログに出した上位300件×2 の中に、人の名前・メールアドレス・トークンらしい文字列を含むパスは無かった。`@`・`%40`・32字以上の英数字・非 ASCII で検索して0件）
+
+#### 上位30件（全体の件数の多い順）
+
+区分は、`_redirects` の規則（`*`・`:name` を正規表現にして照らす。先頭の `/  /index.html  200` は除く）・リポジトリにファイルがあるか（`<パス>` か `<パス>index.html`、末尾の `/` が無ければ `<パス>/index.html`）で付けた。
+
+| 順 | パス | 全体 | ボット以外 | 区分 |
+|---|---|---|---|---|
+| 1 | `/houou/players` | 2420 | 1080 | 今あるページの末尾の `/` なし（`/houou/players/` がある） |
+| 2 | `/apple-touch-icon-precomposed.png` | 850 | 850 | どれでもない |
+| 3 | `/jwrc/players` | 760 | 290 | 今あるページの末尾の `/` なし（`/jwrc/players/` がある） |
+| 4 | `/ouka/players` | 680 | 170 | 今あるページの末尾の `/` なし（`/ouka/players/` がある） |
+| 5 | `/wp-admin/index.php` | 640 | 620 | どれでもない |
+| 6 | `/wrcr/players` | 520 | 120 | 今あるページの末尾の `/` なし（`/wrcr/players/` がある） |
+| 7 | `/.well-known/traffic-advice` | 490 | 490 | どれでもない |
+| 8 | `/cdn-cgi/trace` | 220 | 0 | どれでもない |
+| 9 | `/wp-login.php` | 220 | 210 | どれでもない |
+| 10 | `/.aws/credentials` | 210 | 200 | どれでもない |
+| 11 | `/wp-content/admin.php` | 180 | 60 | どれでもない |
+| 12 | `/.env.aws` | 160 | 160 | どれでもない |
+| 13 | `/.well-known/assetlinks.json` | 160 | 160 | どれでもない |
+| 14 | `/apple-touch-icon-240x240-precomposed.png` | 160 | 160 | どれでもない |
+| 15 | `/jpml_logs.html` | 160 | 120 | どれでもない（旧ページ。5d51cd2eb1「removed unused pages」で消した） |
+| 16 | `/mysqldump.sql` | 160 | 160 | どれでもない |
+| 17 | `/wp-config` | 160 | 160 | どれでもない |
+| 18 | `/info.php` | 150 | 130 | どれでもない |
+| 19 | `/apple-touch-icon-240x240.png` | 140 | 140 | どれでもない |
+| 20 | `/application.config.php` | 140 | 140 | どれでもない |
+| 21 | `/parameters.yml` | 140 | 140 | どれでもない |
+| 22 | `/.env1` | 130 | 130 | どれでもない |
+| 23 | `/.travis.yml` | 130 | 120 | どれでもない |
+| 24 | `/service-account.json` | 130 | 50 | どれでもない |
+| 25 | `/Gemfile.lock` | 120 | 120 | どれでもない |
+| 26 | `/app/etc/env.php` | 120 | 120 | どれでもない |
+| 27 | `/claude_desktop_config.json` | 120 | 120 | どれでもない |
+| 28 | `/configuration.php` | 120 | 120 | どれでもない |
+| 29 | `/credentials` | 120 | 120 | どれでもない |
+| 30 | `/localhost.sql` | 120 | 120 | どれでもない |
+
+ボット以外の件数の多い順の上位30件も、ほぼ同じ顔ぶれ（上の表に無いのは `/.aws/config` 110・`/.gitlab-ci.yml` 110・`/api/session/properties` 110）。上位30件に `_redirects` の転送元に当たるものは無かった。
+
+#### 読み取れること
+
+- **サイトの側で直せそうなもの**: 上位の `/houou/players`・`/jwrc/players`・`/ouka/players`・`/wrcr/players`（末尾の `/` なし）で計 4,380件（ボット以外 1,660件）。`html_handling: "none"` のため末尾の `/` の無いディレクトリは 404 になる（docs/notes/cloudflare.md「配信設定」）。#694（live/ の同じ形）と同じ種類。リポジトリの HTML・JS には `/houou/players`（末尾の `/` なし）へのリンクは見当たらなかった（`grep`）。どこから来るかはこのデータセットでは見ていない（`clientRefererHost` などを足せば分かる見込み。この指示の問い合わせの外）
+- **古い URL**: `/jpml_logs.html`（160・ボット以外120、消した旧ページ）、`/houou_ampai_43h1.html`（40・30）、`/players`（110・30）など。上位300件には、live/ の大会のページの `live/` の抜けた形（`/masters/34/b8-b.html`・`/shouryu/2/b8-b.html` など。`/live/masters/34/b8-b.html` はある）も各40件前後出ていた
+- **端末・ブラウザが自分で取りに来るもの**: `/apple-touch-icon-precomposed.png`（850、iOS）・`/apple-touch-icon-240x240*.png`・`/.well-known/traffic-advice`（490、Chrome のプライベートな先読み）・`/.well-known/assetlinks.json`。ボット以外にそのまま残る
+- **それ以外の大半は脆弱性の探索**（`/wp-*`・`/.env*`・`/.aws/*`・`*.sql`・`*.php` など）。ボットらしい UA の除外では落ちない（ふつうのブラウザの UA を名乗る）。上位300件の区分の合計は「どれでもない」が全体 20,350・ボット以外 17,140、「今あるページの末尾の `/` なし」が 4,460・1,670
+
 ## 報告
 
-（作業中）
+- 状態: 判断待ち
+- ブランチ: work/1215-anl-404（試しのコードはこのブランチに残す。ログと決定は別のブランチ work/1215-anl-404-log から cloudflare へ入れた。下の「経過」の追記）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-ANL-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-anl-404
+- 確認用URL: なし（調べだけ）
+- マージ: ログと決定のみ
+- issue: #550・#568
+- 判断が必要なこと:
+  - **結果: 取れる。** `CF_ANALYTICS_TOKEN`（今の権限のまま）で、直近32日の 404 をパスごとに、全体とボット以外の両方で数えられた（全体 60,580 件・ボット以外 40,950 件、パスの種類 3,141・2,128。上限 10,000 種類に届かず全部取れた）。新しく計測を足す必要は無い
+  - **四半期の棚卸しで使う形（案）**:
+    - 案A（勧める）: `fetch-redirect-counts.yml` の月次の実行（毎月1日、`run-monthly.yml` から）で、同じスクリプトに「前月の 404 をパスごとに数える」問い合わせを足し、`docs/redirect-counts/<YYYY-MM>-404.csv`（列 `path`・`count`・`count_non_bot`）に書く。四半期は月ごとの CSV 3つを足す（今の転送の件数と同じやり方。保持は32日なので、月次で取れば四半期の分が貯まる。31日の月の始まりの数時間が欠けうるのも今と同じ）。トークン・データセット・置き場所・持ち主（RDR、#568）が同じで、新しいワークフローを足さない
+    - 案B: 別のスクリプトとワークフローにする（404 の持ち主を #550 側に分けたいとき。予約の起動の表に1行と、ワークフローの一覧の更新が要る）
+    - どちらでも、#568 のコメントには「サイトの側で直せそうな行」だけを出すのがよい（全体の7割近くが脆弱性の探索で、表がそれで埋まる）。区分は今回の試しと同じく `_redirects` の転送元・今あるページ（末尾の `/` なしを含む）・どれでもない、で付けられる。CSV に全部を書くか、上位 N 件（例 500）で切るかも決める（1か月で3千種類ほど）
+  - **見つかったもの（別に扱うか決める）**: `/houou/players`・`/jwrc/players`・`/ouka/players`・`/wrcr/players`（末尾の `/` なし）が上位で、32日で計 4,380件（ボット以外 1,660件）。#694（live/ の末尾「/」なし）と同じ種類なので、#694 に含めて 301 を足すか決める。ほかに `/jpml_logs.html`（消した旧ページ、160件）、`/apple-touch-icon-precomposed.png`（850件、置けば 404 が消える）
+  - **文書の値の古さ**: docs/notes/redirects.md「実測」の `settings` の値（`notOlderThan` 31日・`maxDuration` 30日）は、今回 32日・32日だった。直すのは差分の範囲の外なので直していない（RDR の系列か、案A を作る指示で直す）
+  - **作業ブランチの試しのコード**: work/1215-anl-404 に `scripts/probe_404_paths.py` と、`fetch-redirect-counts.yml` の「取得」の段の差し替え（c50af3c3c7）を残した。cloudflare には入れていない。案A を作るときに参考にするか、不要ならブランチの削除の可否を決める（Code は消さない）
+- 未確認の項目:
+  - `/houou/players` などの 404 がどこから来るか（リファラ）。このデータセットの `clientRefererHost` を足せば分かる見込み（今回は問い合わせを広げていない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 310e7726）: https://github.com/retroeater/mj-logs/tree/main/guide/310e7726
+ガイド文書（この版を写した時点の最新、mj 851c734b）: https://github.com/retroeater/mj-logs/tree/main/guide/851c734b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md
