@@ -62,15 +62,84 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 手順0・着手前の確認（2026-12-15）
+
+- 「指示」欄の末尾は、指示文の最後の行と一致した。
+- 同じ Chat-Ref のコミットは無い。`ITJ` は ITJ-01〜06 と同じチャットの続き。
+- #415 は open（ラベルは「分野: UI/UX」「対象: 全ページ」。「状況:」のラベルは無い）。
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある。
+- 作業ブランチ work/1215-itj を origin/cloudflare（d11817bce2）から作り、ログを先に push した。
+- #415 に着手中のコメントを残した（issuecomment-7719605597）。
+
+### 手順1・前提の確かめと走査
+
+- 直す2行は前提と一致した。
+  - `assets/saikyo.js` 688行の「簡略化:」
+  - `assets/search_match.js` 2行目の「assets/saikyo.js(個人成績)」
+- この2つのファイルを変える未マージの work/ ブランチは無い。
+- 起動の前に、スプレッドシートを読み書きする実行が無いことを確かめた。
+  - 実行中・待ちの実行は、`research-candidates.yml`（候補の調べもの、run 47899610594）の1件だけだった。
+  - この実行は 2026-12-07 から queued のままで、ジョブが1つも作られていない（動いていない）ので、実行中ではないと判断した。
+  - `check-sheets-reader.yml` は `spreadsheets.readonly` のスコープで読むだけ（`scripts/check_sheets_reader.py` の `SCOPES`）。
+- `check-sheets-reader.yml` を cloudflare で入力 `variants` を付けて手動実行した（run 49435998995、success、01:11 UTC）。
+- 走査の結果（実行サマリーの「字体違いの表記ゆれ」。組は4つ）:
+
+| 組 | 元の表記 | 出現数 | セル |
+|---|---|---|---|
+| 1: 日高志穂 | 日高志穂 | 9 | 成績 / 桜花: A635、A815／成績 / JWRC: A826／マスタ / タイトル: F960／選手 / 連盟プロ以外: A272／選手 / 別名: B33／SNS / 【1】元データ・【2】ID・【3】画像取得: B1371 |
+| | 日髙志穂 | 1 | 選手 / 別名: A33 |
+| 2: 松島桃花 | 松島桃花 | 31 | 成績 / 鳳凰・桜花・JWRC・WRCR、マスタ / タイトル ほか |
+| | 松嶋桃花 | 1 | 選手 / 別名: A36 |
+| 3: 桜井良輔 | 櫻井良輔 | 15 | 成績 / 鳳凰: A14064 ほか12／マスタ / タイトル: F2769／選手 / 連盟プロ以外: A534／SNS / 【1】元データ: B1733 |
+| | 桜井良輔 | 2 | SNS / 【2】ID: B1733／SNS / 【3】画像取得: B1733 |
+| 4: 高橋信夫 | 高橋信夫 | 39 | 成績 / 鳳凰: A1280 ほか、良栄: H42 ほか |
+| | 髙橋信夫 | 1 | 選手 / 別名: A21 |
+
+（ブックの名前は「R_タイトル戦_」「R_選手_」などを略した。セルは実行サマリーのとおり）
+
+- 表の字を含むセルのタブごとの数も、実行サマリーに出た（値は出ない。21タブ）。
+
+- 見込みとの突き合わせ:
+  - 組1・2・4（日高志穂・松島桃花・高橋信夫）は、見込みどおり「別名」タブの1行ずつ（A33・A36・A21）。決定で残す3行。
+  - ITJ-02 の組1（北条恵美）・組6（高橋健次）・組7（高橋勇）は消えた。見込みどおり。
+  - 「（伏せた値）」の行は出なかった。見込みより少ない。
+  - **見込みと違う**: 組3（桜井良輔）が残った。
+    - 「タイトル」F2769・「連盟プロ以外」A534・SNS の【1】元データ B1733 は「櫻井良輔」に直っている。
+    - SNS ブックの【2】ID と【3】画像取得の B1733 は、まだ「桜井良輔」のまま。
+    - docs/notes/sns-book.md によれば、【2】の名前の列と【3】は機械（`update_sns_book.py`、毎朝の run-daily の `sns`）が書く。
+    - 今朝の更新（run-daily 49367127716 の `sns / update`、2026-12-14 19:06 UTC＝12/15 04:06 JST、success）の後の走査でも、まだ残っていた。
+    - 平野さんがシートを直した時刻と、更新が名前の変わった行をどう扱うかは、ここからは分からない（シートを読む鍵が無い）。
+  - 指示の止まる条件のとおり、#415 は閉じない。コメントの直しは、条件を満たせばマージする。
+
+### 手順2・コメントの直しと再生成（38cf734c32）
+
+- `assets/saikyo.js` 688行の「簡略化:」を直した。
+  - 写しを残す理由: search_match.js が無いとき。キャッシュに残った古い saikyo/vs/ の HTML が新しい saikyo.js を読むときと、search_match.js の読み込みに失敗したとき。写しが無いと ReferenceError で動かない。
+  - 次の一手: 古い HTML がキャッシュから消えた後に、読めないときの扱いを決めて分岐と `normalize()` を消す。
+  - `簡略化:` の語は変えていない。
+- `assets/search_match.js` 2行目の「assets/saikyo.js(個人成績)」を「assets/saikyo.js(個人成績・対戦成績)」にした。
+- `git diff` で、JS のコメントでない行の変更は0。
+- 決定（「やらない」の5件と、直した2件）を `docs/decisions/site-review.md` に書いた。
+- テスト（手元）は、すべて通った。
+  - `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
+  - `node --test scripts/tests/js/*.test.js`: 212 pass
+- JS の版の印: 生成のページの script の参照に、版の印（`?v=` など）は無い。生成スクリプトは JS の中身から印を作らない（`hashlib` を使うのは別の用途）。
+  - `lib/results.py` が search_match.js から読むのは、字体の表（`VARIANTS`）だけ。
+- 再生成: 作業ブランチで `regenerate-page.yml` を、対象 `saikyo_pages ask_data_schedule`・dry_run で手動実行した（run 49436067184、success）。
+  - 「dry_run: 再生成で変わったファイル（0 件）」。差分の種類ごとの数は、版の印 0、シートの変化 0、想定外 0。
+  - この実行もシートを読む。走査（読むだけ）の実行中に起動した。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d11817bc）: https://github.com/retroeater/mj-logs/tree/main/guide/d11817bc
+ガイド文書（この版を写した時点の最新、mj 3043300c）: https://github.com/retroeater/mj-logs/tree/main/guide/3043300c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d11817bc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d11817bc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d11817bc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d11817bc/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d11817bc/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d11817bc/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md

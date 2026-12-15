@@ -73,15 +73,71 @@ CHAT-1215-FCS-28 の判断待ちへの答え。「選手を探す」の欄の文
 - テスト: `forecast_pick.test.js` に1本（選んだ後、1文字消しても絞り込みは残る → 空〈'' と空白だけ〉で解ける・表はそのまま・URL の name が消える・シートは全部）。`node --test scripts/tests/js/*.test.js` pass 209・fail 0。直す前（9422291057）の league.js・houou_forecast.js では not ok
 - docs/decisions/houou.md の FCS-28 の節に、この指示の決定を足した
 
+### 2. 差分のレビュー（新しい文脈のサブエージェント、1回。対象は 2e392fe575..a974e51e6d の assets・scripts〈6396b2d83b と af5339c7bf〉）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 選んだ選手の表を読む間に節の送り・組のボタン（`render()` だけを呼ぶ操作）を押し、その後に表が読めないと、選手のいない表で絞ったままになる（6396b2d83b で入った退行。決定とは食い違わない、FCS-28 の「選手のいない表でシートだけ絞らない」と食い違う） | 直した（`shownName` を `render()` から外し、表を読んで出したときと絞り込みを解いたときだけ覚える。検査1本） |
+| 提案: players.json を読む間に欄を空にすると、読み終えた後に空の欄のまま絞る（× でも起きた既存の競合） | 直した（`pick` の回数を数え、読み終えたときに新しい選択・空にしたのが来ていれば捨てる。検査1本） |
+| 提案: 空の判定を部品の `blank`（`!normalize(v)`）にそろえる | 見送り（チャット側の前提「空白だけを含む」に合わせて `trim()` のまま。`normalize` は空白のほかの文字も落とすため） |
+| 提案: テスト13の後半（組の無い URL）は、最新の表と指定の期の表が同じで区別できない | 意図どおり（直す前のコードで落ちることは確かめてある。組の無い URL が1組とみなされ、2組の選手なら最新の表へ移ることは見ている） |
+| 問題なし（確認のみ）: 表を読む間に欄を空にしたとき、絞り込みはその場で解け、表は頼んでいた表へ移る／× と input の二重・絞っていないときの空の input／IME（Safari の確定の入れ直しで一瞬空になる実装があれば解ける可能性。実機は未確認）／bfcache の戻る／ほかのページへの影響なし／`?name=` の照合 | ― |
+
+- この直し（下の 3.）はレビューの後の直しで、レビューを受けていない（指示は「要修正があれば直す」。止まる条件の「直しても解けない要修正・決定と食い違う要修正」には当たらない）
+- 新しい検査2本は直す前（a974e51e6d）の houou_forecast.js で2本とも not ok
+
+### 3. レビューの後の直しと取り込み
+
+- 直し: 0de9e9f260（`fix: keep the forecast filter in step during pending loads`）。`node --test scripts/tests/js/*.test.js` pass 211・fail 0
+- origin/cloudflare の取り込み: ancestor でなかったため `git merge --no-edit origin/cloudflare`（2418a2f5c6、衝突なし）。入ったのはトップページの変更（assets/top.css・assets/top.js・index.html・scripts/generate_top_page.py・そのテストと docs）で、この作業のファイルとは重ならない
+- 取り込み後: houou/forecast/index.html に `fcPlaces`・`fcDetail` は無い（0件）。origin/cloudflare との差は FCS-28 と同じファイル（assets/houou_forecast.js・assets/league.js・houou/forecast/index.html の2行・scripts/generate_houou_pages.py・scripts/tests/〈js の2つと test_houou_forecast.py〉・style.css・style.min.css）と docs（decisions・FCS-28/29 のログ・notes/cloudflare.md）。生成物の差は houou/forecast/index.html の2行だけ
+- テスト（2418a2f5c6）: `node --test scripts/tests/js/*.test.js` pass 228・fail 0（トップページのテストを含む）、`python3 -m unittest discover -s scripts/tests` OK（skipped=1）
+- check-assets: 2418a2f5c6 で run 49435732549 success
+- プレビュー（2418a2f5c6 のビルド success）。Playwright（UA に mj-internal）、360px・1280px で同じ結果、pageerror 0件:
+
+| 操作 | 結果 |
+|---|---|
+| 1. 「谷」→ 例の選手 | 欄は選手の名前、第43期後期 D1 1組（進行中・第4節終了時点）、表の中の名前の太さ 400、`#fcDetail`・`#fcPlaces` 無し、`.is-selected` 0件 |
+| 2. 題名のボタン | 見出し「<名前>の期・リーグ」、前期 後期／D／D1。「前の期」で第42期後期 D1 1組（A〜E は C・D） |
+| 3. 欄の × | 欄は空、表は第42期後期 D1 1組のまま、見出し「期・リーグを選ぶ」、URL の name 無し、シートは全部（A〜E・D1〜D3・1組 2組） |
+| 4. 最新の期にいない選手（最新は第42期 A1） | 第42期 A1 第12節終了時点（全13節）、シートは通期／A／A1 |
+| 5. 第43期後期 C2 の選手 | 第43期後期 C2（進行中・第4節終了時点）、シートは前期 後期／C／C2 |
+| 欄を空にする: 選んだ後に1文字消す | 絞り込みは残る（見出し・URL の name とも） |
+| 欄を空にする: 全部消す（全選択して Backspace） | 欄は空、表は第43期後期 D1 1組のまま、見出し「期・リーグを選ぶ」、URL の name 無し、シートは全部 |
+
+### 4. マージと本番
+
+- マージ直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。check-assets の後の差は docs/logs/CHAT-1215-FCS-29.md だけ
+- `git push origin work/1215-fcs-pick:cloudflare` で `d11817bce2..6e2d34085a`
+- 本番のビルド: 6e2d34085a の「Workers Builds: mj」（Preview URL の無い本番）completed success。本番の assets/houou_forecast.js・assets/league.js がこの直しを含むことを curl で確かめた
+- 本番（https://ryoei.pro/houou/forecast/ ）で 3. と同じ操作（1〜5 と欄を空にする操作）を 360px・1280px で行い、プレビューと同じ結果（全項目が期待どおり、pageerror 0件）
+- #758 に結果をコメントした（id 7719670974。issue は閉じていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-fcs-pick
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-29.md
+- 比較URL: https://github.com/retroeater/mj/compare/d11817bce2...6e2d34085a
+- 確認用URL: https://ryoei.pro/houou/forecast/
+- マージ: 済（`d11817bce2..6e2d34085a`。FCS-28 と FCS-29 の変更）。マージ前: テスト OK（JS 228・Python OK）、check-assets run 49435732549 success、生成物の差は houou/forecast/index.html の2行だけ。cloudflare の取り込みは衝突なし（2418a2f5c6）
+- 直したこと: 「選手を探す」の欄を × を使わずに全部消したとき（空白だけを含む）も、× と同じく絞り込みを解く（欄は空、シートは全部、URL の name を外す、表はそのまま）。消している途中は保つ
+- レビュー: 6396b2d83b と af5339c7bf の差分だけを1回。要修正1件（選んだ選手の表を読む間に節を送ってから読めないと、選手のいない表で絞ったまま。6396b2d83b の退行）と提案1件（players.json を読む間に欄を空にすると、読み終えた後に絞る）を直した（0de9e9f260、検査2本）。提案2件は見送り・意図どおり（ログの経過 2.）。決定と食い違う要修正・直せない要修正は無かった。レビューの後の直し（0de9e9f260）はレビューを受けていない（指示の「要修正があれば直す」のとおり）
+- 本番で確かめたこと: FCS-28 の操作1〜5（「谷」→ 例の選手で第43期後期 D1 1組・名前は太字にならない／シートの見出しと絞り込み・前の期／× で解除／最新の期にいない選手で第42期 A1／第43期後期 C2 の選手）と、欄を1文字消す（保つ）・全部消す（解く）を、360px・1280px で。すべて期待どおり
+- issue: #758（open。コメント 7719446042〈着手中〉・7719670974〈結果〉）
+- 判断が必要なこと: なし
+- 未確認の項目: Safari の実機での IME の確定（全選択してから IME で打ち直したとき、確定の入れ直しで欄が一瞬空になる実装なら絞り込みが解ける可能性がある。レビューの指摘。このセッションからは確かめられない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3cf94f3d）: https://github.com/retroeater/mj-logs/tree/main/guide/3cf94f3d
+ガイド文書（この版を写した時点の最新、mj 3043300c）: https://github.com/retroeater/mj-logs/tree/main/guide/3043300c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3cf94f3d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3043300c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
