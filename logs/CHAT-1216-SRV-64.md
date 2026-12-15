@@ -60,6 +60,73 @@ CHAT-1215-SRV-61 の判断待ち2件の答えを入れ、SRV-61 の削除（残�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミットは無かった（`git log --all --grep=CHAT-1216-SRV-64` は 0 件）
+- `## 指示` の末尾の行は、指示文の最後の行と一致している
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無い
+- #734・#528 は open
+- work/1215-srv はリモートにあり、ローカルの HEAD と同じ 6847850ccc
+- `git merge-base --is-ancestor origin/cloudflare HEAD` は偽だったので、origin/cloudflare（851c734b76）を merge で取り込んだ（5caa44f22c）
+- 衝突は docs/decisions/site-review.md の末尾の1か所で、節の追記どうしだった
+  - 両方を残し、cloudflare 側の節を先、この作業の節を後に並べた
+  - 解いた後の該当箇所は次のとおり（本文は略）
+  - `git diff origin/cloudflare -- docs/decisions/site-review.md` に削除の行は無い
+
+```
+## 2026-12-15（CHAT-1215-RSC-71、英語の下訳と対訳表の案、#226）
+- 決定（平野さん）: #408 は済みにしない。…
+…
+- 作業中の回答: なし
+
+## 2026-12-15（CHAT-1215-SRV-61）
+- 決定（平野さん）: SRV-51 の「怪しい」の残り…
+…
+```
+
+- 取り込みで style.css・style.min.css・test_css_override_scope.py・design.md・mj-lead.md は変わっていない（merge の変更一覧にこの 5 つは無い）
+- #734 に着手中を書いた
+- docs/logs/CHAT-1215-SRV-61.md の `## 報告` の状態を「判断待ち / 続き: CHAT-1216-SRV-64」にした（`## 指示` の欄が変わっていないことを確かめた）
+
+### 対象が実物にあるか
+
+- 変数4つの定義は style.css の 12・20・21・22 行
+  - `git grep -c "var(--<名前>"` で読み手を探した。当たったのは docs/logs/CHAT-1215-SRV-61.md の文だけで、CSS・JS・HTML・py には無い
+- `.mj-houou-scrim[hidden], .mj-houou-sheet[hidden] { display: none }` は style.css 6053〜6056 行にある
+  - 全体の `[hidden] { display: none!important }`（245 行）と同じことをしている
+  - 幕・シートの規則に `!important` の display は無い
+- ALLOWED の2項目は、test_css_override_scope.py の 57・59 行にある
+- 要修正4件（SRV-61 のレビューの表）はどれも、ログの記述どおりの文で見つかった
+  - style.css 6〜7 行
+  - style.css 1078〜1079 行
+  - docs/notes/design.md 153 行
+  - docs/notes/mj-lead.md 34 行
+
+### 直したもの（366ff212ea）
+
+- style.css
+  - `:root` の変数4つを消した
+  - `.mj-houou-scrim[hidden], .mj-houou-sheet[hidden]` の規則を消した
+  - 先頭のコメントを「同じ表の「怪しい」も1件ずつ確かめて消した(2026-12-15、CHAT-1215-SRV-61)」に直した
+  - scrollbar-gutter の理由の2行を消した。指していた全幅化の負の margin と、その説明が無くなったため
+  - 規則の無くなった「2人の選び方は…」のコメントを消した。SRV-61 のレビューの提案だが、消した規則を指すコメントなので直した
+- style.min.css を `python3 scripts/build_style_min.py` で作り直した
+- scripts/tests/test_css_override_scope.py の ALLOWED から2項目を外した
+- docs/notes/design.md の「`hidden` で消す要素」の行を決定のとおりに改めた
+  - 例は `:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]` だけにした
+  - 改めた後に style.css の `[hidden]` を含む規則を並べた。全体の `[hidden]`、`:not([hidden])` の2つ、trend-tip・lg-tip の `display: grid !important` だけで、指針と食い違う `[hidden]` 付きの `display: none` は残っていない
+- docs/notes/mj-lead.md の帰り道の行を「上限を付けない（…外す `max-width` が無いので `none` の宣言は 2026-12-15 に消した、CHAT-1215-SRV-61）」に直した
+- 4つのガイド文書は変えていない
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: Ran 3358 tests、OK（skipped=1）
+  - `test_allowed_still_needed` は ok
+  - 規則だけ消して ALLOWED を残すとこのテストが落ちることは、SRV-61 で確かめてある
+- `node --test scripts/tests/js/*.test.js`: pass 240・fail 0
+
 <!-- guide-links -->
 ---
 

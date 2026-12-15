@@ -79,15 +79,30 @@ CHAT-1215-QIZ-03（判断待ち）の続き。self-review の2回目に残った
 - 直す前後の比較（実データ）: 作業ブランチで regenerate-page.yml（quiz_pages、run 49671315743）→ success。「出題できる期: 345」「日ごとのページ 15（書き直した 0）」。bot のコミット 4101704bba は quiz/days.json だけで、差は 2027-11-26（gpmax/1 → gpmax/12）・27（gpmax/12 → pro-queen/14）・28（pro-queen/14 → gpmax/1）の3日。今日までの日・日ごとのページ・quiz/ 以外の生成物の差なし
 - origin/cloudflare との差のうち quiz/・docs/・scripts/・assets/ の外は `_redirects`・check-assets.yml・navbar.js・ask.mjs の4ファイル（QIZ-03 の決定12 の行だけ）
 
+### 手順3: self-review（新しい文脈のサブエージェント、ef7beeeb82 と origin/cloudflare...HEAD の両方）
+
+レビュアーの検証: unittest Ran 3377 OK（skipped=1）・node pass 254 / fail 0。直す前の版で足した2本が FAIL、`maxlen` の上限を外した版で既存の2本が StopIteration（上限も検査で押さえられている）。模擬 3000回（期の数 1〜345、増やす・減らす・全部入れ替える・変えない、前の日を3割抜く、today 0〜900日目）で例外 0・今日までの日は前の出題と同じ（`is`）・直近 min(14, 期の数-1) 日との重なり 0。4101704bba^ の days.json から組み直した期で today=2026-12-16 の出題が HEAD と一致。`_redirects` 1262行・動的 13行、未公開の印、XSS・CSP にも問題なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 2巡目の中で期が減る・入れ替わる場合と、前の days.json に欠けた日がある場合の検査が無い（模擬ではどちらも例外・重複なし） | 見送り（コードを変えない提案のため、self-review.md「収束」のとおり #279 にコメントで移した） |
+
+要修正なし → マージへ進む。
+
+### 再検証（origin/cloudflare の取り込みの後）
+
+- check-assets.yml の手動実行: 9f153e0727 で run 49671784686 → success
+- 画面（Playwright、QIZ-03 と同じ手順）: iPhone 13・1920×1080・1280×800 で答える前・正解・先の日・不正解・開き直しが QIZ-03 と同じ文言で出る。はみ出しなし、エラーは Cloudflare Insights の読み込みだけ
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 851c734b）: https://github.com/retroeater/mj-logs/tree/main/guide/851c734b
+ガイド文書（この版を写した時点の最新、mj 4b000ae4）: https://github.com/retroeater/mj-logs/tree/main/guide/4b000ae4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md
