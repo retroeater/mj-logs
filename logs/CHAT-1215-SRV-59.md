@@ -96,16 +96,160 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - `/api/ask` は Worker の道なので、Playwright で答えを作って返した（選手のカードの名前は写真のある 2 人と仮の名前 5 つ）
 - メニューの行の出どころ（`.mj-nav-row-sub`）は、まとまりに子を持つ出どころが 2 つ以上あるときだけ作られ、今の NAV_ITEMS では作られない。about/ と live/ で項目の一覧をページの中で書き換えて（最強戦に子を 1 つ足す）作った
 - `:active` の 4 件は、対象の要素の上でマウスを押したまま撮り、外へ動かしてから離した。reduce の並びの `.mj-race-round` は、規則のセレクタの並びからそれだけを外して比べた
+- 再生のボタン（`.mj-houou-lg-replay`）は houou/leagues/ に `?name=` を付けたときだけ出るので、houou/leagues/・ouka/leagues/ の `?name=` 付きの 2 ページを足して同じ 11 条件で確かめた
+- 実行: 11 条件 × 44 ページ（と追加の 2 ページ）で、誤り 0。撮った状態の名前は条件ごとに 48（読み込み・ナビ・押した状態・race の操作）
+
+### 結果
+
+宣言ごとの結果（表B 119 宣言と #734 の持ち越し 9 件）。行番号はこの指示の前の style.css。「変わる」は外したときに計算値・矩形が変わった性質で、その後ろは初めて変わった条件・ページ・状態。
+描く性質（背景・outline・opacity・font-weight など）と、折り返し・縮みの性質は、消した性質だけが変わっても残した（SRV-57 と同じ）。
+
+| 行 | セレクタ | 宣言 | 結果 | 理由（残すときは効く状態） |
+|---|---|---|---|---|
+| 6529 | `.mj-nav-band .mj-nav-band-ask[aria-expanded="true"]` | `border-radius: 50%` | 残す | 変わる（border-end-end-radius, border-end-start-radius, border-start-end-radius）: dark-1280 / nav-ask-open-early |
+| 6530 | `.mj-nav-band .mj-nav-band-ask[aria-expanded="true"]` | `background: var(--mj-n-pressed)` | 残す | 描く性質（background-color）: dark-1280 / nav-ask-open-early |
+| 6540 | `.mj-nav-sheet .mj-houou-sheet-done` | `min-width: 44px` | 残す | 変わる（rect, inline-size, min-inline-size）: dark-1280 / nav-menu |
+| 6541 | `.mj-nav-sheet .mj-houou-sheet-done` | `min-height: 44px` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-menu |
+| 6542 | `.mj-nav-sheet .mj-houou-sheet-done` | `padding: 0 4px` | 消す | 後の `.mj-nav-sheet .mj-nav-sheet-close`（同じ詳細度）の `padding: 0` に負ける |
+| 6543 | `.mj-nav-sheet .mj-houou-sheet-done` | `border: 0` | 残す | 変わる（border-block-end-color, border-block-end-style, border-block-end-width）: dark-1280 / nav-menu |
+| 6544 | `.mj-nav-sheet .mj-houou-sheet-done` | `background: none` | 残す | 描く性質（background-color）: dark-1280 / nav-menu |
+| 6545 | `.mj-nav-sheet .mj-houou-sheet-done` | `color: var(--mj-n-accent)` | 消す | 後の `.mj-nav-sheet .mj-nav-sheet-close` の `color` に負ける |
+| 6546 | `.mj-nav-sheet .mj-houou-sheet-done` | `font-size: 1rem` | 消す | 外しても計算値が同じ（親から 1rem を受け継ぐ） |
+| 6547 | `.mj-nav-sheet .mj-houou-sheet-done` | `font-weight: 700` | 残す | 変わる（font-weight）: dark-1280 / nav-menu |
+| 6552 | `.mj-nav-sheet .mj-nav-sheet-close` | `display: inline-flex` | 残す | 変わる（rect, display, min-block-size）: dark-1280 / nav-menu |
+| 6553 | `.mj-nav-sheet .mj-nav-sheet-close` | `align-items: center` | 残す | 変わる（rect）: dark-1280 / nav-menu |
+| 6554 | `.mj-nav-sheet .mj-nav-sheet-close` | `justify-content: center` | 残す | 変わる（rect）: dark-1280 / nav-menu |
+| 6555 | `.mj-nav-sheet .mj-nav-sheet-close` | `padding: 0` | 残す | 変わる（padding-inline-end, padding-inline-start）: dark-1280 / nav-menu |
+| 6556 | `.mj-nav-sheet .mj-nav-sheet-close` | `color: var(--mj-n-muted)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-menu |
+| 6592 | `.mj-nav-row[aria-current="true"]` | `color: var(--mj-n-accent)` | 残す | 変わる（border-block-end-color, border-bottom-color, border-inline-end-color）: dark-1280 /jwrc/ nav-menu |
+| 6593 | `.mj-nav-row[aria-current="true"]` | `font-weight: 700` | 残す | 変わる（font-weight）: dark-1280 /jwrc/ nav-menu |
+| 6597 | `.mj-nav-row-body` | `display: flex` | 残す | 変わる（rect, block-size, display）: dark-1280 / nav-menu |
+| 6598 | `.mj-nav-row-body` | `flex: 1 1 auto` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-menu |
+| 6599 | `.mj-nav-row-body` | `flex-direction: column` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-menu |
+| 6600 | `.mj-nav-row-body` | `min-width: 0` | 残す | 変わる（min-inline-size）: dark-1280 / nav-menu |
+| 6604 | `.mj-nav-row-sub` | `color: var(--mj-n-muted)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 /about/ nav-menu |
+| 6605 | `.mj-nav-row-sub` | `font-size: 0.8125rem` | 残す | 変わる（rect, block-size, height）: dark-1280 /about/ nav-menu |
+| 6606 | `.mj-nav-row-sub` | `font-weight: 400` | 残す | 下の段の行（今の項目では作られない。子を足して再現した状態で効く） |
+| 6613 | `.mj-houou-ask-form` | `display: flex` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
+| 6614 | `.mj-houou-ask-form` | `align-items: center` | 消す | 子（入力欄・送るボタン）がどちらも高さ 44px で、center と既定の stretch で位置が同じ |
+| 6615 | `.mj-houou-ask-form` | `gap: 8px` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-open-early |
+| 6616 | `.mj-houou-ask-form` | `padding: 4px 4px 4px 16px` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
+| 6617 | `.mj-houou-ask-form` | `border-radius: 12px` | 残す | 変わる（border-end-end-radius, border-end-start-radius, border-start-end-radius）: dark-1280 / nav-ask-open-early |
+| 6618 | `.mj-houou-ask-form` | `background: var(--mj-n-surface)` | 残す | 今は後の `.mj-nav-ask-panel .mj-houou-ask-form` に負けるが、そちらを消し、これが同じ値で勝つ |
+| 6622 | `.mj-houou-ask-form:focus-within` | `outline: 2px solid var(--mj-n-accent)` | 残す | 描く性質（outline-color, outline-style, outline-width）: dark-1280 / nav-ask-open-early |
+| 6623 | `.mj-houou-ask-form:focus-within` | `outline-offset: 2px` | 残す | 描く性質（outline-offset）: dark-1280 / nav-ask-open-early |
+| 6627 | `.mj-houou-ask-input` | `flex: 1 1 auto` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-open-early |
+| 6628 | `.mj-houou-ask-input` | `min-width: 0` | 残す | 変わる（min-inline-size）: dark-1280 / nav-ask-open-early |
+| 6629 | `.mj-houou-ask-input` | `min-height: 44px` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
+| 6630 | `.mj-houou-ask-input` | `padding: 0` | 残す | 変わる（padding-block-end, padding-block-start, padding-inline-end）: dark-1280 / nav-ask-open-early |
+| 6631 | `.mj-houou-ask-input` | `border: 0` | 残す | 変わる（border-block-end-color, border-block-end-style, border-block-end-width）: dark-1280 / nav-ask-open-early |
+| 6632 | `.mj-houou-ask-input` | `background: none` | 残す | 描く性質（background-color）: dark-1280 / nav-ask-open-early |
+| 6633 | `.mj-houou-ask-input` | `color: var(--mj-n-text)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-open-early |
+| 6634 | `.mj-houou-ask-input` | `font-size: 16px` | 確かめられない | iOS の入力時の拡大を止める値。Chromium では確かめられない |
+| 6638 | `.mj-houou-ask-input:focus` | `outline: none` | 残す | 描く性質（outline-color, outline-style, outline-width）: dark-1280 / nav-ask-open-early |
+| 6642 | `.mj-houou-ask-input::placeholder` | `color: var(--mj-n-muted)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-open-early |
+| 6643 | `.mj-houou-ask-input::placeholder` | `opacity: 1` | 確かめられない | Firefox の placeholder の既定の薄さを打ち消す値。Chromium では確かめられない |
+| 6647 | `.mj-houou-ask-submit:disabled` | `opacity: 0.5` | 残す | 描く性質（opacity）: dark-1280 / nav-ask-answered-thinking |
+| 6652 | `.mj-houou-ask-details` | `margin: 4px 0 0 4px` | 残す | 変わる（rect, inline-size, margin-block-start）: dark-1280 / nav-ask-open-early |
+| 6656 | `.mj-houou-ask-summary` | `display: flex` | 残す | 変わる（rect, display, min-block-size）: dark-1280 / nav-ask-open-early |
+| 6657 | `.mj-houou-ask-summary` | `align-items: center` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
+| 6658 | `.mj-houou-ask-summary` | `gap: 4px` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-open-early |
+| 6659 | `.mj-houou-ask-summary` | `min-height: 44px` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
+| 6660 | `.mj-houou-ask-summary` | `list-style: none` | 残す | 変わる（list-style-position, list-style-type）: dark-1280 / nav-ask-open-early |
+| 6661 | `.mj-houou-ask-summary` | `cursor: pointer` | 残す | 変わる（cursor）: dark-1280 / nav-ask-open-early |
+| 6669 | `.mj-houou-ask-first` | `flex: 1 1 auto` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-open-early |
+| 6670 | `.mj-houou-ask-first` | `min-width: 0` | 残す | 変わる（min-inline-size）: dark-1280 / nav-ask-open-early |
+| 6671 | `.mj-houou-ask-first` | `overflow: hidden` | 残す | 変わる（overflow-block, overflow-inline）: dark-1280 / nav-ask-open-early |
+| 6672 | `.mj-houou-ask-first` | `color: var(--mj-n-muted)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-open-early |
+| 6673 | `.mj-houou-ask-first` | `font-size: 0.8125rem` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
+| 6674 | `.mj-houou-ask-first` | `white-space: nowrap` | 残す | 注意書きが欄の幅を超えるとき1行に収める（折り返しの性質） |
+| 6675 | `.mj-houou-ask-first` | `text-overflow: ellipsis` | 残す | 注意書きが欄の幅を超えるとき … で切る（折り返しの性質） |
+| 6679 | `.mj-houou-ask-info` | `display: inline-flex` | 残す | 変わる（rect）: dark-1280 / nav-ask-open-early |
+| 6680 | `.mj-houou-ask-info` | `flex: 0 0 auto` | 残す | 狭い幅で ⓘ が縮まない（縮みの性質） |
+| 6681 | `.mj-houou-ask-info` | `align-items: center` | 消す | 中は ⓘ の1字だけで、center と stretch で字の位置が同じ |
+| 6682 | `.mj-houou-ask-info` | `justify-content: center` | 残す | 変わる（rect）: dark-1280 / nav-ask-open-early |
+| 6683 | `.mj-houou-ask-info` | `width: 20px` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-open-early |
+| 6684 | `.mj-houou-ask-info` | `color: var(--mj-n-accent)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-open-early |
+| 6685 | `.mj-houou-ask-info` | `font-size: 1rem` | 消す | 外しても計算値が同じ（親から 1rem を受け継ぐ） |
+| 6689 | `.mj-houou-ask-notices` | `margin: 0 4px 8px` | 残す | 変わる（rect, inline-size, margin-block-end）: dark-1280 / nav-ask-open-early |
+| 6690 | `.mj-houou-ask-notices` | `padding-left: 1.2em` | 残す | 変わる（padding-inline-start, rect, inline-size）: dark-1280 / nav-ask-open-early |
+| 6691 | `.mj-houou-ask-notices` | `color: var(--mj-n-muted)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-open-early |
+| 6692 | `.mj-houou-ask-notices` | `font-size: 0.8125rem` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
+| 6696 | `.mj-houou-ask-result` | `margin-top: 8px` | 残す | 変わる（margin-block-start）: dark-1280 / nav-ask-open-early |
+| 6697 | `.mj-houou-ask-result` | `padding: 12px 16px` | 残す | 変わる（padding-block-end, padding-block-start, padding-inline-end）: dark-1280 / nav-ask-open-early |
+| 6698 | `.mj-houou-ask-result` | `border-radius: 12px` | 残す | 変わる（border-end-end-radius, border-end-start-radius, border-start-end-radius）: dark-1280 / nav-ask-open-early |
+| 6699 | `.mj-houou-ask-result` | `background: var(--mj-n-surface)` | 残す | 描く性質（background-color）: dark-1280 / nav-ask-open-early |
+| 6703 | `.mj-houou-ask-result p` | `margin: 0 0 6px` | 残す | 変わる（margin-block-end）: dark-1280 / nav-ask-answered-thinking |
+| 6707 | `.mj-houou-ask-answer` | `white-space: pre-line` | 残す | 変わる（rect）: dark-1280 / nav-ask-answered |
+| 6713 | `.mj-houou-ask-lead, .mj-houou-ask-meta, .mj-houou-ask-notes` | `color: var(--mj-n-muted)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-answered |
+| 6714 | `.mj-houou-ask-lead, .mj-houou-ask-meta, .mj-houou-ask-notes` | `font-size: 0.8125rem` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-answered |
+| 6718 | `.mj-houou-ask-notes` | `margin: 0 0 6px` | 残す | 変わる（margin-block-end）: dark-1280 / nav-ask-answered |
+| 6719 | `.mj-houou-ask-notes` | `padding-left: 1.2em` | 残す | 変わる（padding-inline-start, rect, inline-size）: dark-1280 / nav-ask-answered |
+| 6723 | `.mj-houou-ask-message.is-closed` | `color: #842029` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: light-1280 / nav-ask-limit |
+| 6728 | `.mj-houou-menu.mj-houou-ask-players` | `margin-top: 8px` | 残す | 変わる（margin-block-start）: dark-1280 / nav-ask-open-early |
+| 6732 | `.mj-houou-ask-player .mj-houou-card-title` | `overflow-wrap: anywhere` | 残す | 長い選手名を折り返す（折り返しの性質） |
+| 6751 | `.mj-houou-ask-message.is-closed` | `color: #f1aeb5` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-limit |
+| 6758 | `.mj-nav-ask-panel` | `max-width: 400px` | 残す | 変わる（rect, inline-size, margin-inline-end）: dark-1280 / nav-ask-open-early |
+| 6759 | `.mj-nav-ask-panel` | `margin: 0 auto` | 残す | 変わる（rect, margin-inline-end, margin-inline-start）: dark-1280 / nav-ask-open-early |
+| 6760 | `.mj-nav-ask-panel` | `padding: 12px 16px 4px` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
+| 6761 | `.mj-nav-ask-panel` | `color: var(--mj-n-text)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: light-1280 /resource_efficiency.html nav-ask-open-early |
+| 6763 | `.mj-nav-ask-panel` | `--mj-race-muted: var(--mj-n-muted)` | 残す | 変わる（--mj-race-muted）: dark-1280 / nav-ask-open-early |
+| 6764 | `.mj-nav-ask-panel` | `--mj-race-s: 0.8125rem` | 残す | 変わる（--mj-race-s）: dark-1280 / nav-ask-open-early |
+| 6768 | `.mj-nav-ask-panel[hidden]` | `display: none` | 消す | 基本の `[hidden]{display:none!important}` が同じことをする |
+| 6772 | `.mj-nav-ask-panel .mj-houou-ask-form` | `background: var(--mj-n-surface)` | 消す | `.mj-houou-ask-form` の同じ値と重なる（フォームは共通ナビの欄の中だけ） |
+| 6776 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `display: inline-flex` | 残す | 変わる（rect, display, min-block-size）: dark-1280 / nav-ask-open-early |
+| 6777 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `flex: 0 0 auto` | 残す | 狭い幅で送るボタンが縮まない（縮みの性質） |
+| 6778 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `align-items: center` | 残す | 変わる（rect, bottom, inset-block-end）: dark-1280 / nav-ask-open-early |
+| 6779 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `justify-content: center` | 残す | 変わる（rect, inset-inline-end, inset-inline-start）: dark-1280 / nav-ask-open-early |
+| 6780 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `width: 44px` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-open-early |
+| 6781 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `height: 44px` | 残す | 変わる（rect, block-size, perspective-origin）: dark-1280 / nav-ask-open-early |
+| 6782 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `padding: 0` | 残す | 変わる（padding-block-end, padding-block-start, padding-inline-end）: dark-1280 / nav-ask-open-early |
+| 6783 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `border: 0` | 残す | 変わる（border-block-end-color, border-block-end-style, border-block-end-width）: dark-1280 / nav-ask-open-early |
+| 6784 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `border-radius: 50%` | 残す | 変わる（border-end-end-radius, border-end-start-radius, border-start-end-radius）: dark-1280 / nav-ask-open-early |
+| 6785 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `background: var(--mj-n-accent)` | 残す | 描く性質（background-color）: dark-1280 / nav-ask-open-early |
+| 6786 | `.mj-nav-ask-panel .mj-houou-ask-submit` | `color: var(--mj-n-on-accent)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-open-early |
+| 6790 | `.mj-nav-ask-panel .mj-houou-ask-players .mj-houou-card` | `display: flex` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-answered |
+| 6791 | `.mj-nav-ask-panel .mj-houou-ask-players .mj-houou-card` | `align-items: center` | 残す | 変わる（rect）: dark-1280 / nav-ask-answered |
+| 6792 | `.mj-nav-ask-panel .mj-houou-ask-players .mj-houou-card` | `gap: 12px` | 残す | 変わる（rect, grid-template-columns, inline-size）: dark-1280 / nav-ask-answered |
+| 6793 | `.mj-nav-ask-panel .mj-houou-ask-players .mj-houou-card` | `min-height: 44px` | 残す | 変わる（min-block-size）: dark-1280 / nav-ask-answered |
+| 6794 | `.mj-nav-ask-panel .mj-houou-ask-players .mj-houou-card` | `padding: 10px 16px` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-answered |
+| 6795 | `.mj-nav-ask-panel .mj-houou-ask-players .mj-houou-card` | `color: var(--mj-n-text)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 / nav-ask-answered |
+| 6796 | `.mj-nav-ask-panel .mj-houou-ask-players .mj-houou-card` | `text-decoration: none` | 残す | 変わる（text-decoration, -webkit-text-decorations-in-effect）: dark-1280 / nav-ask-answered |
+| 6801 | `.mj-nav-ask-panel .mj-houou-ask-meta a` | `color: var(--mj-n-accent)` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: dark-1280 /r/ nav-ask-answered |
+| 6806 | `.mj-nav-ask-panel .mj-houou-ask-player .mj-pro-plan-meta` | `margin-bottom: 2px` | 残す | 変わる（margin-block-end, rect）: dark-1280 / nav-ask-answered |
+| 6810 | `.mj-nav-ask-panel .mj-houou-ask-players .mj-houou-card + .mj-houou-card` | `border-top: 1px solid var(--mj-n-line)` | 残す | 変わる（rect, block-size, border-block-start-color）: dark-1280 / nav-ask-answered |
+| 6814 | `.mj-nav-ask-panel .mj-houou-card.mj-houou-ask-more` | `width: 100%` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-answered |
+| 6815 | `.mj-nav-ask-panel .mj-houou-card.mj-houou-ask-more` | `border: 0` | 残す | 変わる（rect, block-size, border-block-end-color）: dark-1280 / nav-ask-answered |
+| 6816 | `.mj-nav-ask-panel .mj-houou-card.mj-houou-ask-more` | `background: none` | 残す | 描く性質（background-color）: dark-1280 / nav-ask-answered |
+| 6817 | `.mj-nav-ask-panel .mj-houou-card.mj-houou-ask-more` | `color: var(--mj-n-accent)` | 残す | 変わる（border-block-end-color, border-bottom-color, border-inline-end-color）: dark-1280 / nav-ask-answered |
+| 6818 | `.mj-nav-ask-panel .mj-houou-card.mj-houou-ask-more` | `font: inherit` | 残す | 変わる（font-variant, font-feature-settings, font-variant-numeric）: dark-1280 / nav-ask-answered |
+| 6819 | `.mj-nav-ask-panel .mj-houou-card.mj-houou-ask-more` | `text-align: left` | 残す | 変わる（text-align）: dark-1280 / nav-ask-answered |
+| 6841 | `body:not(.mj-saikyo-n-page, .mj-live-n-page):has(.mj-video-page) .mj-nav-ask-panel .mj-houou-ask-message.is-closed, body:has(.ryoei) .mj-nav-ask-panel .mj-houou-ask-message.is-closed` | `color: #f1aeb5` | 残す | 変わる（border-block-end-color, border-block-start-color, border-bottom-color）: light-1280 /r/ nav-ask-limit |
+| 5412 | `.mj-houou .mj-houou-card:active` | `transform: none` | 消す | ほかに transform が無い（押した状態で変わらない） |
+| 5640 | `.mj-houou-term:has(.mj-houou-term-hit:active)` | `transform: none` | 消す | ほかに transform が無い（押した状態で変わらない） |
+| 5889 | `.mj-houou-lg-replay:active` | `transform: none` | 消す | ほかに transform が無い（押した状態で変わらない） |
+| 6366 | `.mj-houou-race .mj-race-round:active` | `transform: none` | 消す | ほかに transform が無い（押した状態で変わらない） |
+| 5397 | `.mj-houou .mj-houou-card` | `transition: none` | 消す | ほかに transition が無い（外すと transition-property が初期値 all になるだけで時間は 0s） |
+| 5398 | `.mj-houou .mj-houou-card` | `animation: none` | 消す | ほかに animation が無い |
+| 5798 | `.mj-houou-trend-plot` | `animation: none` | 消す | ほかに animation が無い |
+| 3937 | `.mj-houou-term, .mj-houou-term:has(.mj-houou-term-hit:active)` | `transform: none` | 対象外 | 効いていない（ほかに transform が無い）。次の回へ |
+| 3398 | `.mj-race-row, .mj-race-rk, .mj-race-band, .mj-race-table, .mj-race-round` | セレクタ `.mj-race-round` を外す（transition: none）` | 消す | `.mj-race-round` に transition が無い（動きを減らす条件で変わらない） |
+
+件数: 消す 16（表B 8・持ち越し 8）、残す 109、確かめられない 2、対象外 1（reduce の `.mj-houou-term` の `transform: none`。この回の対象の外で、効いていないので次の回へ回す）。
+
+- 表B の `.mj-houou-ask-form` の `background` は、今は後の `.mj-nav-ask-panel .mj-houou-ask-form`（同じ値）に負けて一度も勝たない。重なる 2 つのうち後ろの規則（パネルの中の言い直し）を消し、部品の規則を残した
+- `.mj-nav-row-sub` の `font-weight: 400` は、子を足して作った行で効く（太字の行の中の下の段）。今の項目では作られないが、nav.js が作る形なので残した
+- capture.mjs の `.mj-saikyo-n-hit-toggle` は直さなかった。最強戦の新しいページ（ec32f78769・10e3fa4f3e）で `.mj-saikyo-n-hit-toggle` も `#saikyo_player_filter` も無くなり、場面 2 の筋書き全体が今のページに当たらない。指し直す先を決められない（筋書きの作り直しが要る）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a076c240）: https://github.com/retroeater/mj-logs/tree/main/guide/a076c240
+ガイド文書（この版を写した時点の最新、mj abbb0ec1）: https://github.com/retroeater/mj-logs/tree/main/guide/abbb0ec1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a076c240/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
