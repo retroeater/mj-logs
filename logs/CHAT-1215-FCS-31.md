@@ -111,6 +111,55 @@ Chat-Ref: CHAT-1215-FCS-31
 - 見た目（表の要素のスクリーンショット、本番とプレビュー）: 360 は一致。1280 は表の左下の角の 1 画素だけが RGB 210→209（角の丸めのにじみ。本番どうしの撮り直しは一致）。行の高さ・角の丸め・横のはみ出しは変わらない
 - キーボード: Tab で名前のリンクに移ると、本番は `outline: none`（`::after` に付けた印）、プレビューはリンクに `solid 2px` の印
 
+### 4. 自己レビューと check
+
+- 1回目（新しい文脈のサブエージェント。対象 d905a67e43..39b4f51a33 の style.css・test_table_row_link.py・design.md・pro-pages.md。観点: 正しさ・検査・ドキュメント・コード規約）: 要修正なし、軽微 6 件
+  | 指摘 | 対応 |
+  |---|---|
+  | 検査のセレクタ解析の上限に `簡略化:` が無い | 足した（d97be0dd26） |
+  | コメント・docstring の参照名「行全体のリンク」が design.md の「行全体のリンク（表）」とずれる | 合わせた（d97be0dd26） |
+  | test_pro_row_link.py の docstring の手順の参照先が pro-pages.md のまま | design.md へ付け替えた（d97be0dd26） |
+  | 「古い iOS の Safari」は版を確かめていない | 自分が書いた style.css・test_table_row_link.py・design.md を「iOS の Safari（版は未確認）」にした（d97be0dd26・82a1508777） |
+  | 参照先の decisions の節がまだ無い | 90acebb23e で足し済み |
+  | `overflow: clip` の無いブラウザでは表が JS から横に送れるスクロールコンテナになる／行の下線 1px は押せなくなる／CSS 一覧の処理が test_navbar.py と重なる／`position: relative` を既存の `.mj-fc-name` の規則に足していない | 直さない（利用者の操作では送れず pro/ と同じ形・実害なし・共有には他のテストを変える必要・テストがセレクタに依存するため） |
+  - 確かめ方（レビュー担当の報告）: 新旧の style.min.css を差し替えて Playwright（Chromium）で表より上の全域を格子で `elementFromPoint`（新は 0 点、旧に `tr` static で 1036 点）、各行の左・中・右（43-2 B1・43-2 E3 2組・43-1 E3 2組で誤り 0）、明・暗のスクリーンショットの画素比較（一致）、Tab の印、リンクの無い行。WebKit・Firefox・iOS 実機は未確認
+- 2回目（対象 90acebb23e..82a1508777）: 要修正なし、軽微 4 件。往復の上限（2回）に達したため直さず、`## 報告` の「判断が必要なこと」に回す
+  - test_pro_row_link.py:3 と style.css の pro/ の節のコメント（5064 行目付近）に「古い iOS の Safari」が残り、昇降級予測・design.md の「（版は未確認）」と言い方が2通りになる
+  - `簡略化:` の1行に、`display: table-row` と `position` を別の規則に書いた形・括弧の中のカンマ（`tr:is(.a, .b)`）の見逃しが書かれていない
+  - 82a1508777 のコミットに本文が無い
+- テスト（82a1508777）: Python OK（skipped 1）、`test_*row_link.py` 5 件 OK
+- check-assets: run 49470875197 success（head 82a1508777）
+- #758 に結果のコメント（7724632697）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1215-fcs-tap
+- ログ: https://github.com/retroeater/mj/blob/work/1215-fcs-tap/docs/logs/CHAT-1215-FCS-31.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs-tap
+- 確認用URL: ターミナルの最終報告の3行目（プレビュー）
+- マージ: 未（指示のとおり判断待ちで止まる）。マージ前の確認: テスト OK（Python 3344 件〈skipped 1〉・JS 228 件）、check-assets run 49470875197 success（head 82a1508777）。CSS だけの変更のため生成物の作り直しは無い（ページは style.css を版なしで読む）
+- 原因: 昇降級予測の表で行全体のリンクの `::after` の基準を `tr`（`.mj-houou-forecast .mj-fc-table tr.has-link { position: relative }`）にしていた。本番で `tr` を static にすると、検索欄・選手を探す・回戦のボタン・ナビの点がすべて表の最後の行のリンクになり、押すとその選手の個別ページへ移る（指示文の症状を再現。CHAT-1209-PRP-145 と同じ作り）
+- 直した場所（サイト全体の洗い出しで見つかったのはこの 1 か所。pro/ は PRP-145 で直し済み）:
+  - `style.css`（と `style.min.css`）の昇降級予測の節: 基準を名前のセル `td.mj-fc-name` に移し、`a.mj-fc-who::after` を `inset: 0 -100vw` で左右へ伸ばし、表の外は `.mj-fc-table` の `overflow: hidden; overflow: clip` で切る。キーボードの印はリンク（写真と名前）に付ける
+- 形の比べ: PRP-145 の形を基にした。順位のセルが名前の左にあるため、pro/ の「右だけ」ではなく左右へ伸ばした。行に JS のクリック処理を付ける形（JS が動かないと押せない・中クリックや長押しのメニューが効かない）と各セルをリンクにする形（読み上げでリンクが列の数だけ重なる）は採らなかった
+- 検査: `scripts/tests/test_table_row_link.py`（公開する CSS で `tr`〈または `display: table-row`〉に `position` を付けた規則を落とす。昇降級予測の `::after` の基準が名前のセルであることも見る）。直す前の style.css で 2 件 FAIL、直した後に OK
+- 決まり: docs/notes/design.md「4. 部品」に「行全体のリンク（表）」（決まり・理由・直し方・確かめ方・検査の名前）。docs/notes/pro-pages.md の同じ内容の括弧書きはそこへの参照にした
+- プレビューでの確かめ（Playwright・Chromium、`tr` を static にした場合とそのまま、360・1280・iPhone 12 Mini）: 検索欄などの点は `INPUT` など、全 18 行の左・中・右は自分の行のリンク（リンクの無い 2 行はリンクに当たらない）、表の外はリンクでない、行の高さ 34px・横のはみ出しなし。見た目は 1280 の表の左下の角の 1 画素の差（RGB 210→209）だけ
+- 平野さんに見てほしい操作（iPhone の Safari、プレビュー）:
+  1. 3行目の URL（`/houou/forecast/?league=B1`、第43期後期 B1）を開き、上の「選手を探す」の欄を押す → キーボードが出てページに留まる（表の最後の行の選手の個別ページへ移らない）
+  2. 回戦のボタン・題名のボタン（期・リーグを選ぶ）を押す → それぞれの動きをし、個別ページへ移らない
+  3. 表の行の 順位の数字・名前・右端の数字 のあたりをそれぞれ押す → その行の選手の個別ページへ移る（戻って別の行でも）
+  4. 表の角が丸いまま、表を横に動かせない（ページが横にずれない）ことを見る
+  5. 同じことを 第43期後期 C2 の表（題名のボタンから選ぶ）でも見る
+- issue: #758（open。コメント 7724295190〈着手中〉・7724632697〈結果〉）
+- 判断が必要なこと:
+  - マージ（指示のとおり、平野さんが iPhone で確かめた後）
+  - 自己レビュー2回目の軽微な指摘（往復の上限のため直していない）: test_pro_row_link.py の docstring と style.css の pro/ の節のコメントに「古い iOS の Safari」が残り、昇降級予測・design.md の「（版は未確認）」と言い方が2通り／`簡略化:` の1行に「`display: table-row` と `position` が別の規則」「括弧の中のカンマ」の見逃しが書かれていない／82a1508777 のコミットに本文が無い。直すなら次の指示で
+  - 1317bdf166（fix）にこのログの経過が混ざった（ログは成果物と別のコミットにする決まりに反する）。push 済みのため履歴は書き換えていない
+- 未確認の項目: iOS の実機（Safari）での見え方と押した先（平野さんの確かめ待ち）。WebKit・Firefox で表の `overflow` が `::after` を切ること（Chromium だけで確かめた。pro/ も同じ前提で本番に出ている）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
