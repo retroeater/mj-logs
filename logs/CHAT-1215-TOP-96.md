@@ -131,7 +131,7 @@ run 49550318051 success。シート 333行（自動 333）・足す行 0件・�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1215-TOP-98
 - ブランチ: work/1215-top
 - ログ: https://github.com/retroeater/mj/blob/work/1215-top/docs/logs/CHAT-1215-TOP-96.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-top
@@ -139,14 +139,14 @@ run 49550318051 success。シート 333行（自動 333）・足す行 0件・�
 - マージ: 未（平野さんの判断待ち）
 - issue: #275（本文を書き直した。open のまま）
 - 判断が必要なこと:
-  - マージの可否。プレビューの /feed.xml は 200・`application/atom+xml; charset=utf-8`・項目7件（経過の表。すべて「表示」が Y の行）、トップの link rel は1つ
-  - URL の無い行は載せて、行き先をトップ（`https://ryoei.pro/`）にした。これでよいか（載せない形もある）
-  - ID の無い手書きの行はフィードに載せない（トップの「お知らせ」には出る）。フィードに流したい知らせには ID を書く運用になる。これでよいか
-  - サイトマップ・llms.txt・navbar・static-generation.md「ページの一覧」には載せていない（ページではない。入口はトップの link rel だけ）。これでよいか
-  - 本番の /feed.xml を検索結果に出さない指定（`X-Robots-Tag: noindex`。予定の .ics には付けている）は付けていない。付けるか
-  - レビュー2回目の要修正（ID の孤立サロゲートで落ちる。JSON の書き出しが先に落ちるので今回の経路には届かない）を直すか。直すなら1か所で、直した後は未レビューになる
-  - レビュー1回目の提案3件を直すか: job `updates_json` のコミットの件名（`chore: update top/updates.json …` のまま feed.xml も入る）／https の URL の空白・日本語をそのまま出す／フィードの updated は古い項目の題の直しでは変わらない
-  - フィードの題は「ryoei.pro の更新情報」、項目は題・リンク・日時・種類だけ（本文なし）にした。これでよいか
+  - マージの可否。プレビューの /feed.xml は 200・`application/atom+xml; charset=utf-8`・項目7件（経過の表。すべて「表示」が Y の行）、トップの link rel は1つ（回答: noindex を足したうえでマージする。CHAT-1215-TOP-98）
+  - URL の無い行は載せて、行き先をトップ（`https://ryoei.pro/`）にした。これでよいか（載せない形もある）（回答: 今のまま。載せて行き先をトップにする）
+  - ID の無い手書きの行はフィードに載せない（トップの「お知らせ」には出る）。フィードに流したい知らせには ID を書く運用になる。これでよいか（回答: 載せない。フィードに流したい知らせには ID を書く）
+  - サイトマップ・llms.txt・navbar・static-generation.md「ページの一覧」には載せていない（ページではない。入口はトップの link rel だけ）。これでよいか（回答: 載せない）
+  - 本番の /feed.xml を検索結果に出さない指定（`X-Robots-Tag: noindex`。予定の .ics には付けている）は付けていない。付けるか（回答: 付ける。CHAT-1215-TOP-98 で直す）
+  - レビュー2回目の要修正（ID の孤立サロゲートで落ちる。JSON の書き出しが先に落ちるので今回の経路には届かない）を直すか。直すなら1か所で、直した後は未レビューになる（回答: 直さない）
+  - レビュー1回目の提案3件を直すか: job `updates_json` のコミットの件名（`chore: update top/updates.json …` のまま feed.xml も入る）／https の URL の空白・日本語をそのまま出す／フィードの updated は古い項目の題の直しでは変わらない（回答: 3件とも直さない）
+  - フィードの題は「ryoei.pro の更新情報」、項目は題・リンク・日時・種類だけ（本文なし）にした。これでよいか（回答: 今のまま）
 - 未確認の項目:
   - job `updates_json` が feed.xml を push する流れは実走していない（dry run では動かない。この指示では本物のシートに書かない）。マージ後の最初の朝の運行で、feed.xml が変わった日にコミットされるかを、Code かチャット側が実行ログとコミットで確かめる
   - 本番の /feed.xml の Content-Type（プレビューでは確かめた。マージ後に本番で `curl -I` すれば済む）
@@ -156,12 +156,12 @@ run 49550318051 success。シート 333行（自動 333）・足す行 0件・�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e4ec2537）: https://github.com/retroeater/mj-logs/tree/main/guide/e4ec2537
+ガイド文書（この版を写した時点の最新、mj 3fb30085）: https://github.com/retroeater/mj-logs/tree/main/guide/3fb30085
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dc2bd9f7.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fb30085.md
