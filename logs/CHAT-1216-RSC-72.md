@@ -190,15 +190,69 @@ Chat-Ref: CHAT-1216-RSC-72
 - 1要求の最大の見込みは Opus・検索4回で $2.28。`--max-cost` $5 の1回では、実額が見込みより小さくても、残りが $2.28 を切ると止まる
 - テスト: scripts/tests/test_research_media.py（12件）。全体 3389件 OK（skip 1）、JS 254件 OK
 
+### レビュー（新しい文脈のサブエージェント、2回）
+
+- 1回目（08e3d61c81）: 必ず直す2件・直したほうがよい5件
+  - 必ず直す: (1) ワークフローの入力 model の既定 haiku のまま W が動く、(2) 例外の文・targets の波括弧が全角にならない
+  - 直したほうがよい: (3) TMDb のホストが接尾辞の一致、(4) 照合できない ID が確かなものと同じ形で表に出る、(5) 行の途中で上限に届くと払った分の結果を捨てるのに「の前」と出る・1行あたりが高く出る、(6) ワークフローの説明が W と合わない、(7) テストの不足
+  - 直した（c772b6f663）: モデルを `choices=(claude-opus-5-5,)` に固定。出力全体を最後に全角化。ホストは www.themoviedb.org・themoviedb.org の完全一致。照合できない ID は「（未照合）」と確からしさ「照合できず」。行の途中で止まったら「の途中。払った $… の結果は捨てた」、1行あたりは出した行で割る。説明に W を足した。
+    新しいテストは修正前のコードで6件落ち、修正後は14件通ることを確かめた
+- 2回目（c772b6f663）: 必ず直す1件（形の違う ID〈スラッグ付き・種別が空〉が未照合の印なしで出る）、直したほうがよい3件（件数の内訳が照合できない行もモデルの値で数える・入力 model の説明・emit の外の traceback）
+  - 直した（1cc826e5e2）: 照合の結果が空でなければ（形の違いも含め）未照合として表に出し、件数の内訳から外して「照合できず」に数える。入力 model の説明に「W は claude-opus-5-5 だけ」。追加のテストは修正前のコードで落ちることを確かめた
+  - 直していない: emit の外（クライアントの作成・表の組み立て）で例外が出たときの traceback は全角化を通らない（今の入力と strict の答えでは起きにくい）
+- テスト: test_research_media.py 14件、全体 3389件 OK（skip 1）
+
+### 試し（手順1）: run 49675770488（A1・B74・C3、`--max-cost` 5、2026-12-15T23:38:42Z〜23:40:05Z、約1分半）
+
+- **実額 $1.2205、1行あたり $0.4068。止まる条件「1行あたりが $0.4 を超えた」に当たったので、手順2（残りの実行）には進まない**
+- 内訳: 要求3回（3行とも1要求で答えた）・検索9・取得2・入力 270,111・出力 2,502。費用の大半は入力（$1.08。検索結果の本文が1行あたり約9万トークン入る）。検索は $0.09、出力は $0.05
+- 答えの形はとれた（3行とも submit で答え、答えなし 0）:
+
+| # | ISBN13 | 正式な書名 | 本人の本か | 発売日（調べた値） | 発売日（シートの値） | 出版社 | 根拠 | 出典 |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 9784828090351 | 若もの向きの麻雀入門書(ヤングレジャー) | はい |  | 1988-07 | ひばり書房 | 日本の古本屋で書名・著者（東幸一郎）・出版社がシートの値と合う。ISBN と発売日はどの資料でも確かめられず、著者が JPML の東幸一郎プロと同じ人物だという直接の根拠も無い（同名で題材が麻雀であることからの判断） | https://www.kosho.or.jp/products/list.php?mode=search&search_only_has_stock=1&search_word=%E6%9D%B1+%E5%B9%B8%E4%B8%80%E9%83%8E |
+
+| # | 題 | 登録名 | 本人の出演 | 推奨 | 根拠 | 出典 |
+|---|---|---|---|---|---|---|
+| 74 | PETBOX | 萩原聖人 | はい | Y | クランクインの萩原聖人（神奈川県出身の俳優、1971年8月21日生まれ。Apple TV では「プロ雀士」とも紹介）の出演映画一覧にオムニバス『PETBOX』（2006年劇場公開）があり、Amazon の DVD でも出演者に名がある。6本のうちどの作品に出ているかは確かめられていない | https://www.crank-in.net/person/3190/filmography |
+
+| # | 番組名 | 登録名 | 本人の出演（調べた行だけ） | 推奨 | TMDb の ID | TMDb のページの題 | 確からしさ | 根拠 | 出典 |
+|---|---|---|---|---|---|---|---|---|---|
+| 3 | エハラマサヒロのパチバラ7 | 安藤りな |  |  |  |  | 見つからない | 番組名とシリーズ名「パチバラ」で3回検索したが、Amazon・スカパー！・Apple TV・Wikipedia などしか出ず、themoviedb.org のページは見つからなかった。似た題の別の番組を当てないよう ID は空にした |  |
+
+- 見込み: この単価のまま残り85行を回すと約 $34.6、試しと合わせて約 $35.8 で、合計の上限 $20 を超える
+- 手順3のうち、research-candidates.md の「種別」の行・#388 の件数のコメントは、件数が無いので行っていない（#388 には中断の状態だけをコメントする）。決定は docs/decisions/pros.md に書いた
+
+### ログと決定を cloudflare へ
+
+- work/1216-rsc-72-log に origin/cloudflare を取り込み（衝突なし）、check-assets（247f0daaee、success）の後に cloudflare へ push（0f44813dc1..247f0daaee。差分は docs/decisions/pros.md と このログだけ）
+- #388 に判断待ちの状態をコメントした（7753621332）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1216-rsc-72（調べのコード。マージしない・削除しない）、work/1216-rsc-72-log（ログと決定）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-RSC-72.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1216-rsc-72
+- 確認用URL: なし
+- マージ: ログと決定のみ（調べのコードはマージしない）
+- issue: #388（中断の状態のコメントのみ。件数は無い）
+- 判断が必要なこと:
+  - 試しの1行あたりの実額が $0.4068 で、止まる条件（$0.4 超え）に当たった。残り85行を続けるか、続けるならどの形か。案: (a) 本人かを問う26行（表A 8・表B 6・表C の本人か 12）だけを今の形で回す（約 $10.6）、(b) `max_uses` を2に下げて入力を減らし全行を回す（単価は未計測）、(c) TMDb の71行は Sonnet で回す（コードは Opus に固定しているので変更が要る）、(d) ここでやめる。11月分のクレジットの失効は 2026-12-17 9:00 JST
+  - 指示文は「research_candidates.py に一度きりの種別を足す」だが、未マージの work/1215-rsc-en と同じ関数（`parse_args`・`main`）を変えないよう、止まる条件の「別の関数・ファイルに分ける」に従って scripts/research_media.py に分けた（種別の記号は W）
+  - 呼び出しは88回（指示文の97回と違う。表C の「本人か・TMDb」の9行は1回で両方を聞く）
+- 未確認の項目: 手順2の85行の結果（実行していない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cf5fc3b2）: https://github.com/retroeater/mj-logs/tree/main/guide/cf5fc3b2
+ガイド文書（この版を写した時点の最新、mj 247f0daa）: https://github.com/retroeater/mj-logs/tree/main/guide/247f0daa
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cf5fc3b2.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/247f0daa/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/247f0daa/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/247f0daa/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/247f0daa/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/247f0daa/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/247f0daa/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0f44813d.md
