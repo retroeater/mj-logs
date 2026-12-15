@@ -55,6 +55,54 @@ Chat-Ref: CHAT-1215-FCS-28
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 識別子: `git log --all --grep "CHAT-1215-FCS-28"` は0件
+- 作業ブランチ: `git fetch --prune` の後、origin/work/1215-fcs-pick・ローカルともに無かったため `git checkout -b work/1215-fcs-pick origin/cloudflare`（ログの先行 push 2b6217131b）
+- 0章（指示欄の末尾）: 指示欄の最後の行は指示文の最後の行と一致
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
+- #758: state は open。最後のコメントは CHAT-1215-FCS-24 の結果（このセッション）で、他セッションの着手中なし。着手中のコメントを書いた（id 7718592304。本文・状態・ラベルは変えていない）
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` の work/ の各ブランチで、`assets/houou_forecast.js`・`scripts/generate_houou_pages.py`・`style.css` の差を見た）: 変えているのは style.css だけの2本で、どちらも houou/ の昇降級予測の節ではない（止まらない）
+  - work/1204-prp-nenpyo: style.css の連盟プロの年表の規則（`.mj-pro-timeline`・`.mj-pro-dot` を足す、行5506付近）
+  - work/1215-srv: style.css の最強戦の余白の変数（`--mj-saikyo-gutter` を消す、行1544付近）
+
+### 1. 直したこと（d74eaa2df8）
+
+- `assets/league.js` の昇降級予測の分岐（`kind === 'forecast'`）だけ: 候補を選んだら欄に選んだ選手の名前を入れて（`box.show`）houou_forecast.js へ渡す。欄の × で空の名前を渡す（`onClear`）。「戻る」で戻ったときは URL の `name` を欄へ戻す（`restore`）。開いたときの `?name=` は houou_forecast.js が確かめてから `mj:forecast-shown` で欄へ戻す。ほかのページの分岐・`createSearch` は変えていない
+- `assets/houou_forecast.js`:
+  - 選んだら、players.json の terms のその選手の先頭（新しい期から並ぶ。進行中の期が先）の期・リーグ・組の表へ移る。節は0を渡して、その期の既定の節（`defaultRound`）
+  - 選手で絞っている間（`state.name`）は、期・リーグのシートの選択肢を `placesIndex(index, terms)` で選手のいる期・リーグ・組だけにする（期の送り・前期後期・A〜E・番号・組）。前期・後期と番号は、絞っている間はその期のどちらの前後にいても押せ、押すと近いほうへ移る（前後を押してそこに今のリーグが無ければ、その前後の選手のリーグへ）。組は選手のいる組だけ
+  - 絞っている間はシートの見出しを「<選手名>の期・リーグ」にする（仮置き）
+  - 欄の × で絞り込みを解く（表はそのまま、シートは全部に戻る、URL から `name` を外す）
+  - `?name=` で開いたとき: いる選手なら絞り込み、`term`・`league` が無ければ最新の期・リーグへ。いない名前は外す（URL からも消える）
+  - 消したもの: 期・リーグのチップの一覧（`showPlaces`）、選手の推移の欄（`renderDetail`）と結果のチップの関数（`chip`）・使わなくなった定数 `STAY_RESULT`、表の行の印（`is-selected`）
+- `scripts/generate_houou_pages.py` の `FORECAST_TEMPLATE` から `#fcPlaces`・`#fcDetail` の2つの section を消した。players.json の形は変えていない（terms は最新の期への移動とシートの絞り込みに使い続ける。推移の欄は race/prob の json を読んでいただけで、そのために生成していた json は無い）
+- `style.css`: 昇降級予測の節の `tr.is-selected`・`tr.is-now`（推移の欄の今の行）・`.mj-fc-detail*`・`.mj-fc-places*`・`.mj-fc-place`・`.mj-fc-close` の規則を消した（どれも `.mj-houou-forecast` の下だけ）。`style.min.css` を `scripts/build_style_min.py` で作り直した
+- テスト: `scripts/tests/js/forecast_pick.test.js`（7本。仮の DOM で league.js と houou_forecast.js を動かす: 選んだ後の欄の文字・最新の期への移動〈最新の期にいない選手・進行中の期の選手〉・推移の欄と行の印が無いこと・シートの絞り込み〈期の送り・前期を押してそこのリーグへ〉・× での解除・`?name=` で開いたとき〈期・リーグの指定の有無、いない名前〉）。`scripts/tests/js/fake_dom.js` に `appendChild`・`dispatchEvent`・`style.setProperty` を足した（ほかのテストは全部通る）。`test_houou_forecast.py` のページの検査を「`#fcPlaces`・`#fcDetail` が無い」に直した
+- 修正前のコードで新しいテストが落ちること: HEAD（修正前）の assets/*.js を scratchpad に写し、新しい fake_dom.js とテストで回すと 7本とも not ok
+- テスト: `node --test scripts/tests/js/*.test.js` pass 202・fail 0。`python3 -m unittest discover -s scripts/tests` は style.min.css の作り直し前に `test_style_min_is_up_to_date` の1件が落ち、作り直した後に流し直す（下）
+
+### 2. 作り直し
+
+- 実行中・待ちのワークフロー: 「候補の調べもの」（cloudflare、queued）の1件だけで、スプレッドシートを書く実行は無かった
+- regenerate-page.yml（`houou_pages`、work/1215-fcs-pick）run 49429405652: success。bot のコミット dba38eeb16 は `houou/forecast/index.html` の2行（`#fcPlaces`・`#fcDetail` の section）を消しただけ。ほかの生成物・ほかのページの差は無い
+- 作り直した後のテスト: `python3 -m unittest discover -s scripts/tests` OK（3339件、skipped=1）、`node --test scripts/tests/js/*.test.js` pass 202・fail 0
+
+### 3. プレビュー（dba38eeb16 のプレビューのビルド success）
+
+Playwright（UA に mj-internal）で、作業ブランチのプレビューを 360px と 1280px で見た。結果は 360px・1280px で同じ。選手の名前は書かない（「例の選手」は指示文の「谷」の例）
+
+| 場合 | 選んだ後の欄 | 移った表 | シート（絞った後） | 期を1つ戻す | × の後 |
+|---|---|---|---|---|---|
+| 「谷」→ 例の選手（いる期・リーグ42件） | 選手の名前 | 第43期後期 D1 1組（進行中、第4節終了時点） | 見出し「<名前>の期・リーグ」、前期・後期／D／D1、次の期は押せない | 第42期後期 D1 1組（A〜E は C・D） | 欄は空、表は第42期後期 D1 1組のまま、見出しは「期・リーグを選ぶ」、URL の name は消える |
+| 最新の期にいない選手（最新は第42期 A1、19件） | 選手の名前 | 第42期 A1 第12節終了時点（全13節） | 通期／A／A1 | 第41期 A1 | 同上（第41期 A1 のまま） |
+| 進行中の期 第43期後期 C2 の選手（6件） | 選手の名前 | 第43期後期 C2（進行中、第4節終了時点） | 前期・後期／C／C2 | 第42期後期 C2 | 同上 |
+
+- どの場合も `#fcDetail`・`#fcPlaces` は無く、`.is-selected` は0件、表の中のその選手の名前の太さは 400（ほかの行と同じ）。組の段は選手のいる組だけなので出ない
+- `?name=<例の選手>` で開くと、欄に名前、第43期後期 D1 1組、シートの見出しは「<名前>の期・リーグ」
+- URL: 選んだ後は `?league=D1&name=…`（最新の期は今の規約どおり `term` を付けない）、過去の期は `?term=42-0&league=A1&name=…`
+- houou/ のほかのページ: 順位変動（race/）・個人成績（players/）・トップを同じブラウザで開き、ページの例外（pageerror）は0件。コンソールのエラーは static.cloudflareinsights.com の読み込みの失敗（このセッションのプロキシが止める）だけで、どのページも同じ
+
 <!-- guide-links -->
 ---
 
