@@ -16,7 +16,7 @@
 | `<大会>/race/index.html` | 生成。選べる組み合わせ（期・前後・リーグ・組）と既定の表示（`pick_default()` がデータから選ぶ。下の「既定の表示」）を script の data 属性に焼き込む |
 | `<大会>/race/<期>-<1|2|0>.json` | 生成。1は前期、2は後期、0は通期。期を選んだときに読む（表ごとに分けると445ファイルになるため期ごと） |
 | `assets/league_race.js` | 選ぶ部品・数え上げ・並べ替え・帯。計算はしない |
-| `style.css`「順位変動の土台」 | 見た目。行の高さ `--mj-race-row` は JS も読む。houou/ の昇降級予測（`houou/forecast/`、未公開）の順位表も `.mj-race-chip`・`.mj-race-name`・`.mj-race-pt` と houou/ の上書きをそのまま使い、名前チップの色相の式を `assets/houou_forecast.js` に写している（`chipHue()`。CHAT-1211-FCS-05。予測の表のリンクは行全体で連盟プロのページだけ、CHAT-1211-FCS-07）ので、ここを変えるときは予測の表も見る。昇級より上・降級より下の行の色は付けない（JS は `z-up`・`z-down` を付けたまま。2026-12-11 の決定） |
+| `style.css`「順位変動の土台」 | 見た目。行の高さ `--mj-race-row` は JS も読む。houou/ の昇降級予測（`houou/forecast/`）の順位表も `.mj-race-chip`・`.mj-race-name`・`.mj-race-pt` と houou/ の上書きをそのまま使い、名前チップの色相の式を `assets/houou_forecast.js` に写している（`chipHue()`。CHAT-1211-FCS-05。予測の表のリンクは行全体で連盟プロのページだけ、CHAT-1211-FCS-07）ので、ここを変えるときは予測の表も見る。昇級より上・降級より下の行の色は付けない（JS は `z-up`・`z-down` を付けたまま。2026-12-11 の決定） |
 | `scripts/tests/test_houou_race.py` | 累計・帯・降級の枠・組の分け方・「表示」・画像と X の引き方のテスト |
 
 ## JSON の項目
