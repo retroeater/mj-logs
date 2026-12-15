@@ -261,15 +261,23 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 テスト（f167d2e358 の前、af6f3f22ed〜8714ef1fef の時点）: `python3 -m unittest discover -s scripts/tests` 3339 件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` pass 195 / fail 0。
 直しの後（f167d2e358）にも同じ 2 つを流し、3339 件 OK（skipped 1）・pass 195 / fail 0。
 
+### 撮り比べ
+
+- A は origin/cloudflare（473cd5f71f）の style.min.css、B は 8714ef1fef の style.min.css（`--mj-saikyo-gutter` と 16 件を消した後。`align-items` を戻す前）。同じページ・同じ JS の状態のまま `<style>` を A → B → A と差し替え、消した規則が当たる要素とその子孫の計算値・矩形と画面の画素を比べた（swapcmp。答えの遅れは 6 秒）
+- 46 ページ（調べ方の 44 と `?name=` 付きの leagues 2）× 10 条件（明暗 × 4 幅、touch 390、reduce 1280）。状態 14108、誤り 0
+- 計算値の違い: `.mj-houou-card`（a・button.mj-pro-cat・button.mj-cal-row・button.mj-pro-ics-copy）の `transition-property` が none → all（初期値）だけ。消した宣言の性質だけで、ほかの性質・矩形は同じ
+- 画素だけの違い 157 状態: ページの全要素の計算値を比べると、矩形の違いは 0。性質の違いは `align-items`（form と ⓘ の span。消した宣言の性質）と、カスタムプロパティの並びのずれ（`--mj-saikyo-gutter` が無くなった分、位置で比べると後ろがずれる。値は同じ）だけ
+- 違う画素の範囲: saikyo/2026/20261213.html の 2 か所（写真の列・帯の右上）は、効きが同じ CSS（A に使わない規則を 1 つ足したもの）の撮り直しでも同じ範囲に出たので、描画の揺れ。AI 検索の欄に打った状態（候補の一覧を開く）の 6×3 画素は、候補の枠の左下の角丸のふちで、撮り直しでは出なかった。切り分けを続ける
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj abbb0ec1）: https://github.com/retroeater/mj-logs/tree/main/guide/abbb0ec1
+ガイド文書（この版を写した時点の最新、mj dc2bd9f7）: https://github.com/retroeater/mj-logs/tree/main/guide/dc2bd9f7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
