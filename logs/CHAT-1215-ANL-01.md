@@ -75,6 +75,36 @@ Chat-Ref: CHAT-1215-ANL-01
 - 識別子 ANL: 全ブランチのコミット・docs/logs の履歴とも0件。同じ Chat-Ref のコミットも0件。CLAUDE.md は起動後に origin/cloudflare で変わっていない
 - 作業ブランチ: origin/work/1215-anl・ローカルとも無し → `git checkout -b work/1215-anl origin/cloudflare`
 - 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠け無し
+- 0. の確かめ: ログの「指示」欄の末尾は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+
+### 手順1（着手前の確かめ）
+
+- #550: Open、コメント0件（着手時）、更新 2026-10-12。本文の論点・作業の案は前提のとおり。食い違いなし
+- 同じ論点の issue の検索（REST の search/issues、クローズ済みを含む。語: 計測・アクセス解析・Analytics・クリック・再訪・ビーコン・D1）:
+  - #19（closed）: 自前の計測（Analytics Engine）の見送り。クローズのコメントの理由は「Analytics Engine を使うには Worker と `run_worker_first` が要り、その副作用で `_headers` の5行と `_redirects` の3行が効かなくなる。本番経路に Worker を挟む恒久的な複雑さに見合わない」。
+    docs/decisions には #19 の記録が無い（2026-09-09 のクローズで、docs/decisions の仕組み〈2026-09-30〉より前）。docs/notes/cloudflare.md に「#19で検討・見送り」の1行。
+    今回は送信の受け口のパス1つだけのルートで別の Worker を動かし、サイトの Worker `mj` と `run_worker_first` は変えないので、見送りの理由には当たらないと判断した（docs/decisions/cloudflare.md に「Claude Code の判断」として書いた）
+  - #32・#106・#653（closed）、#262・#304（open）: Web Analytics・デバイス比率・月次チェック。主題は重ならない
+  - #28（open、保留）: D1 の採用の検討。SDP データベース（選手が自分の情報を編集する仕組み）向けで、主題は重ならない
+  - #697（open）: pro/ の検索欄の語の記録。#230（open）: AI 検索での言及の計測。#282（open）: UTM の規約。いずれも主題は重ならない
+  - → 止まる条件（同じ論点の open issue で主題が重なる）に当たらない
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`、docs/logs・docs/decisions 以外を変えているもの）:
+  - work/1215-top: `index.html`・`scripts/generate_top_page.py` の `render()`（`<head>` に Atom のフィードの `<link>` を1行）・`_headers`（`/feed.xml` の型）。
+    計測はトップの `render()` も `_headers` も変えない形にした（送信の部品は共通の `<head>`〈`scripts/lib/page.py` の `HEAD_TEMPLATE`〉で読み、トップの面は部品がクリックを外から拾う）。`index.html` は生成物で、再生成で同じファイルの別の行が変わる（止まらない）
+  - work/1215-prp・work/1204-prp-nenpyo: `assets/pro.js`（★の `initFavorite()`・カレンダーの `setupIcs()` を含む）と pro/ の生成物。計測は `assets/pro.js` を変えない形（★・カレンダーのボタンのクリックを部品が拾う）にしたので、同じ関数は変えない。pro/ の生成物は再生成で同じファイルの別の行（`<head>`）が変わる（止まらない）
+  - /about/ の元（`scripts/generate_about_page.py`）・`assets/calendar.js` を変えているブランチは無い
+- /about/ の「アクセスの計測」の項は「Cloudflare Web Analytics でページの閲覧の数などを数えています。Cookie は使いません。」の1文（`scripts/generate_about_page.py` の `PRIVACY` の最後の項目）。決定の前提どおり
+- 前提との食い違い（止まる条件ではない。報告に書く）:
+  - 「トップ」: 今の本番のトップは `index.html` で、`scripts/generate_top_page.py`（#101 の新しいトップ）が生成する（2026-12-09 に top/ から切り替え済み。`regenerate.py` の `top_page`）。`top/` は JSON（`birthdays.json`・`updates.json`）だけ。前提の「新しいトップ top/ は未公開」は今の実物と違う。面は `index.html` の `<nav aria-labelledby="top_<面>">` の8つ（news・favorites・dojo・birthdays・books・episodes・articles・onthisday）
+  - 最小の画面幅: docs/notes/design.md「3. 文字・寸法」の「最小の画面幅」は 360px（2026-10-18 に 375px から下げた、#594）。前提の 375px は古い。区分は 360px と 375px の両方で切る
+- ★とカレンダー登録の箇所:
+  - ★の登録: `assets/pro.js` の `initFavorite()`（pro/ の個別ページの名前の面の `[data-fav-slug]` のボタン。押したときに `mj:favorites` に足す・外す）。ほかのページ（top.js・live.js・title.js・calendar.js）は読むだけ
+  - カレンダー登録: pro/ の個別ページの予定のシート（`assets/pro.js` の `setupIcs()`、`#pro_ics_sheet` の `.mj-pro-ics-menu` の「カレンダーのアプリ〈webcal〉」「Google カレンダー」「URL をコピー〈`[data-ics-copy]`〉」）と、calendar/ の各行のシート（`assets/calendar.js`、同じ部品）
+- #550 に着手中のコメント（決定と範囲を広げること）を書いた: https://github.com/retroeater/mj/issues/550#issuecomment-7736964421
+- ルートの優先順（Cloudflare の公式の Routes のページ、2026-12-15 に読んだ）: 「When more than one route pattern could match a request URL, the most specific route pattern wins.」とあるが、例は `example.com/hello/*` と `example.com/*`（ワイルドカードどうし）だけで、`ryoei.pro/api/hit`（ワイルドカードなし）と `ryoei.pro/api/*` の組は書かれていない。
+  確かめられなかったので、前提のとおり `/api/` の外のパス `/hit` にした（ルート `ryoei.pro/hit`）。ルートは同じホスト名の Custom Domain より優先される（同じページ「Routes can fetch() Custom Domains and take precedence if configured on the same hostname.」）。
+  同じページに「Route pattern matching considers the entire request URL, including the query parameter string.」とあり、ワイルドカードなしのルートはクエリ付きの URL に当たらない（部品はクエリを付けずに送る）
+- WAF: カスタムルール「Block non-GET/HEAD methods」（docs/notes/cloudflare.md）は `/api/ask`・`/api/ask/weekly`・`/cdn-cgi/` のほかの POST を遮断する。`/api/` の下に置いても例外は要る。`POST /hit` の例外を平野さんの手作業に入れる（ダッシュボードの設定で、差分には入らない）
 
 ## 報告
 
