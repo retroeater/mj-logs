@@ -172,15 +172,57 @@
 - 再 fetch したところ、cloudflare がまた進んでいた（TOP-94 の docs だけ: `docs/decisions/top.md`・`docs/logs/CHAT-1215-TOP-94.md`）。もう一度取り込んだ（220c605f9c、衝突なし）。
 - docs だけの取り込みなので、テストはやり直していない。check-assets だけを、もう一度手動で実行する。
 
+### マージ
+
+- check-assets を ce7fbca22f で手動実行した（run 49437390835、success）。
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1215-itj:cloudflare` で入れた。
+  - 範囲は `c83ed373ee..ce7fbca22f`（fast-forward）。
+- ce7fbca22f の check-run: `Workers Builds: mj`・`check` は success。
+- push を検知する再生成（`regenerate-page.yml`）は起動しなかった。
+  - push の対象パスは `scripts/generate_*.py`・`scripts/lib/**`・ルートの `*.js` で、`assets/` の JS は入らない。
+  - dry_run でも、変わったファイルは0件だった。
+- 本番: 2つのファイルが直した版になったことを、UA に mj-internal を付けて確かめた（マージから約1分後）。
+  - `https://ryoei.pro/assets/search_match.js` に「個人成績・対戦成績」がある。
+  - `https://ryoei.pro/assets/saikyo.js` に「読み込みに失敗したとき」がある。
+- #415 に、走査の結果・入れた範囲・移した提案をコメントした（issuecomment-7719855012）。
+  - 走査が見込みと違ったので、閉じていない。「状況:」のラベルは元から無い。
+
+## 報告
+
+- 状態: 判断待ち
+  - コメントの直しはマージ済み。
+  - 走査で「桜井良輔」が残ったので、#415 は閉じていない。
+- ブランチ: work/1215-itj
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-ITJ-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/c83ed373ee...ce7fbca22f
+- 確認用URL: なし（コメントだけの直し。本番の2つの JS が直した版になったことは確かめた）
+- マージ: 済（範囲 c83ed373ee..ce7fbca22f、fast-forward）
+- issue: #415（開いたまま）
+  - 着手中のコメント: issuecomment-7719605597
+  - 結果と、移した提案: issuecomment-7719855012
+- 判断が必要なこと:
+  - SNS ブックの【2】ID B1733 と【3】画像取得 B1733 に「桜井良輔」が残っている（走査 run 49435998995。ほかの組は、見込みどおり「別名」の3行だけ）。
+    - 【1】元データ B1733 と、「タイトル」・「連盟プロ以外」は直っている。
+    - 【2】の名前の列と【3】は、毎朝の `update_sns_book.py` が書く。12/15 04:06 JST の更新の後でも残っていた。
+    - 選べる道は2つ。どちらかの後に、走査をもう一度回して #415 を閉じる指示が要る。
+      - 平野さんがその2つのセルを手で直す
+      - 次の朝の更新の後に走査をもう一度回す
+  - decisions の「やらない」の理由について（自己レビューの提案5）。
+    - 「ITJ-04 のテストで気づける」が効くのは、ITJ-03 の提案2・4 だけ。
+    - 提案3・6 と ITJ-04 の提案3 は、「今は起きない・影響なし」だけで支えられている。
+    - 記録は指示文の決定のとおりに書いた。
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c83ed373）: https://github.com/retroeater/mj-logs/tree/main/guide/c83ed373
+ガイド文書（この版を写した時点の最新、mj abbb0ec1）: https://github.com/retroeater/mj-logs/tree/main/guide/abbb0ec1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c83ed373/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c83ed373/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c83ed373/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c83ed373/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c83ed373/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c83ed373/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
