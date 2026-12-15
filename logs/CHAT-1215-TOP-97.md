@@ -59,17 +59,56 @@ CHAT-1215-TOP-95 の成果物（Y に替えた自動の行の日時の書き直�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 0件。#748 は open、他セッションの着手中なし（最後は CHAT-1215-TOP-95 の2件）
+- work/1215-top はリモートにあり、先頭は CHAT-1215-TOP-95 の報告のコミット c6698e1048（手元と同じ）
+- 指示欄の末尾は指示文の末尾と一致。雛形の行の欠けなし
+
+### 手順1
+
+- CHAT-1215-TOP-95 のログの状態を「判断待ち / 続き: CHAT-1215-TOP-97」にし、「判断が必要なこと」の9項目の末尾に回答を書いた（0fe4aa2bcf。ほかの欄は変えていない）
+
+### 手順2
+
+- 未マージの work/ との重なり（この作業ブランチの差分の10ファイル）: origin/work/1103-ryo5 が docs/notes/github-actions.md の `fetch-x-posts.yml` の行を変えている。こちらは `update-sns-book.yml` の行で、別の行（止まる条件に当たらない）。ほかは無し
+- `git merge --no-edit origin/cloudflare`: 衝突なし（7ba6454afc。入ったのは style.css・style.min.css・検査2つ・docs）。コードは直していない
+- 取り込み後: `python3 -m unittest discover -s scripts/tests` Ran 3353 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` 228 pass
+- トップの再生成（regenerate-page.yml、target_page: top_page、作業ブランチ。ページ名は `regenerate.py --list` で確かめた）: run 49490336113 success、bot のコミットなし（index.html は変わらない）
+- check-assets.yml（作業ブランチ）: run 49490339823 success
+- `data/updates_shown.json` の公開: `.assetsignore` の6行目に `data`（公開の対象外）
+
+### 手順3
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1215-top:cloudflare`（`dc2bd9f7a4..290e310bb2`）
+- マージ後: Workers Builds の check-run は success。本番の /assets/top.js に札の区切りの定数（`NEW_PAUSE`）がある（UA に mj-internal）。本番の /data/updates_shown.json と、前からある /data/ のファイルはどちらも 404（公開されていない）。ブラウザでの見え方はここからは見ていない（プレビューで寸法が同じことは CHAT-1215-TOP-95 で確かめた）
+- #748 にマージのコメントを書いた（閉じていない）
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-TOP-97.md
+- 比較URL: https://github.com/retroeater/mj/compare/dc2bd9f7a4...290e310bb2
+- 確認用URL: 本番で確認（トップの /assets/top.js に札の読み上げの区切りの定数がある。見た目は前と同じ）
+- マージ: 済（290e310bb2。`dc2bd9f7a4..290e310bb2`）
+- issue: #748（open のまま。マージのコメントを書いた）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - マージ後の最初の朝の運行（2026-12-16 の04時台）の実行ログの「記録の初期値になる」の件数と data/updates_shown.json のコミット（チャット側が翌朝に確かめる。指示文の前提）
+  - 実際の「日時」の書き直しは、平野さんが自動の行を Y に替えた次の朝の実行ログ（「日時を書き直す行: 1件」「「日時」だけが替わり、ほかは同じ」）で確かめる
+  - 読み上げの区切りは実機の読み上げソフトでは聞いていない
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dc2bd9f7）: https://github.com/retroeater/mj-logs/tree/main/guide/dc2bd9f7
+ガイド文書（この版を写した時点の最新、mj 0dc2026c）: https://github.com/retroeater/mj-logs/tree/main/guide/0dc2026c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dc2bd9f7.md
