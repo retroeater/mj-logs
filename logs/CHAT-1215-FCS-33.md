@@ -113,6 +113,8 @@ docs/logs・docs/decisions を除き `#376`・`#758` を検索した。docs の�
 
 - docs/decisions/houou.md にこの指示の節を足した（決定・チャット側の前提・Code の判断）
 - 付け替えた docs: なし（「1」の「docs の #376・#758 を指す箇所」）
+- テスト: Python OK（skipped 1）、JS 228 件 pass。ブランチの差（`git diff --stat origin/cloudflare...HEAD`）は docs/decisions/houou.md と このログだけ
+- check-assets: run 49551928407 success（head de437f083e）
 
 <!-- guide-links -->
 ---
@@ -125,4 +127,4 @@ docs/logs・docs/decisions を除き `#376`・`#758` を検索した。docs の�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dc2bd9f7.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7f1b1d0d.md

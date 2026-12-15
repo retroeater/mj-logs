@@ -101,6 +101,31 @@ CHAT-1215-SRV-59 の判断待ち3件の答えを入れ、SRV-59 の削除（共�
 | 注記の括弧の中に `#saikyo_results` も足すと列挙が漏れない（提案） | 見送り（#734 へ） |
 | 決定は「場面2」、注記は「場面2〜」（提案。注記の方が実物に合う） | 意図どおり（場面3 も今のページに合わないため） |
 
+### マージ
+
+- check-assets を work/1215-srv（e4ec2537e3）で手動実行: run 49551559091 success
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1215-srv:cloudflare`（0dc2026c8f..e4ec2537e3、2026-12-15 22:31 JST）
+- e4ec2537e3 の check-runs: Workers Builds（mj・mj-ask・mj-scheduler・mj-pros-redirect）と check が success
+- 本番の style.min.css（UA `mj-internal-check`、`?r=` 付き）の sha256 が作業ブランチのもの（e8c5acf7…）と一致（22:32）
+- #734 issuecomment-7736698204、#528 issuecomment-7736698526（どちらも閉じない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-SRV-60.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-srv
+- 確認用URL: 見た目は変えない作業なので、この版で見える印は無い（共通ナビの ≡ と AI 検索の欄が今と同じに見える）。本番の style.min.css が作業ブランチのものと一致した
+- マージ: 済（e4ec2537e3、2026-12-15 22:31 JST）
+- issue: #734・#528（コメント。閉じない）、#768（起票: 最強戦の宣伝動画の撮影の場面2の作り直し）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+レビュー: 93d9311374 と 0a20290ff4 を 1 回レビューし、要修正なし。提案 2 件のうち 1 件（注記の括弧に `#saikyo_results` を足す）を #734 に移し、1 件（「場面2〜」の書き方）は意図どおりとした。
+#734 に移した・次の回（残りの系統をまとめた回）に回したもの: 効いていない `transition: none`・`transform: none`（reduce の `.mj-houou-term`、無条件の `.mj-houou-race .mj-race-round`・`.mj-houou-term`・`.mj-houou-race .mj-race-seg button`）、design.md の `gap` の例（段組み）、saikyo-page-design.md の変数を消した記録の重複、capture.mjs の注記の `#saikyo_results`。
+前提との違い: クラスがページから消えたのは最強戦のリニューアルで、SRV-57 は使われなくなった CSS を消した（#768 に両方を書いた）。取り込みの衝突は docs/decisions/site-review.md の追記どうしで、両方を残した。
+
 <!-- guide-links -->
 ---
 
@@ -112,4 +137,4 @@ CHAT-1215-SRV-59 の判断待ち3件の答えを入れ、SRV-59 の削除（共�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dc2bd9f7.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7f1b1d0d.md
