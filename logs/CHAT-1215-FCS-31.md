@@ -100,6 +100,16 @@ Chat-Ref: CHAT-1215-FCS-31
   - 最初の行の左・中・右の点はその行の選手のリンク。表の外の点は `DIV`
   - 行の高さ 34px のまま、scrollWidth = 画面の幅（360 / 1280 / 375）
   - iPhone 12 Mini で検索欄を押してもページ（/houou/forecast/）に留まる
+- コミットの混入: 1317bdf166（fix）に、先に `git add` していたこのログの経過が入った（ログは成果物と別のコミットにする決まりに反する）。push 済みのため履歴は書き換えず、ここに記録する
+- テスト: `python3 -m unittest discover -s scripts/tests` 3344 件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` 228 件 pass
+
+### 3. プレビューでの確かめ
+
+- 39b4f51a33 の Workers Builds: success（プレビューの URL はターミナルへの最終報告にだけ書く）。プレビューの style.css に `inset: 0 -100vw` がある
+- `/houou/forecast/?league=B1` で `tr` を static にしても、しなくても（360・1280・iPhone 12 Mini）: 検索欄 `INPUT`・シート `SPAN`・回戦のボタン `svg`・ナビ `NAV`、最初の行の左・中・右はその行のリンク、表の外は `DIV`、行の高さ 34px、scrollWidth = 画面の幅。iPhone 12 Mini で検索欄を押してもページに留まる
+- 全 18 行（うちリンクの無い行 2）の左・中・右の点（`tr` を static、360・1280）: 本番は 17 行が表の最後の行のリンクに当たる（リンクの無い行も含む）。プレビューは 0 行（各行は自分のリンク、リンクの無い行はリンクに当たらない）
+- 見た目（表の要素のスクリーンショット、本番とプレビュー）: 360 は一致。1280 は表の左下の角の 1 画素だけが RGB 210→209（角の丸めのにじみ。本番どうしの撮り直しは一致）。行の高さ・角の丸め・横のはみ出しは変わらない
+- キーボード: Tab で名前のリンクに移ると、本番は `outline: none`（`::after` に付けた印）、プレビューはリンクに `solid 2px` の印
 
 <!-- guide-links -->
 ---
