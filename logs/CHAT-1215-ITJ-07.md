@@ -187,6 +187,11 @@
 - #415 に、走査の結果・入れた範囲・移した提案をコメントした（issuecomment-7719855012）。
   - 走査が見込みと違ったので、閉じていない。「状況:」のラベルは元から無い。
 
+### 報告の後の回答
+
+- SNS ブックの【2】【3】B1733 は、手で直さずに次の朝の update-sns-book を待つ（平野さんの回答、2026-12-15）。
+- 走査をやり直して #415 を閉じるのは、別の指示で行う。
+
 ## 報告
 
 - 状態: 判断待ち
@@ -204,9 +209,7 @@
   - SNS ブックの【2】ID B1733 と【3】画像取得 B1733 に「桜井良輔」が残っている（走査 run 49435998995。ほかの組は、見込みどおり「別名」の3行だけ）。
     - 【1】元データ B1733 と、「タイトル」・「連盟プロ以外」は直っている。
     - 【2】の名前の列と【3】は、毎朝の `update_sns_book.py` が書く。12/15 04:06 JST の更新の後でも残っていた。
-    - 選べる道は2つ。どちらかの後に、走査をもう一度回して #415 を閉じる指示が要る。
-      - 平野さんがその2つのセルを手で直す
-      - 次の朝の更新の後に走査をもう一度回す
+    - 回答済み: 次の朝の更新を待つ。更新の後に走査をもう一度回して #415 を閉じるには、指示が要る。
   - decisions の「やらない」の理由について（自己レビューの提案5）。
     - 「ITJ-04 のテストで気づける」が効くのは、ITJ-03 の提案2・4 だけ。
     - 提案3・6 と ITJ-04 の提案3 は、「今は起きない・影響なし」だけで支えられている。
@@ -217,12 +220,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj abbb0ec1）: https://github.com/retroeater/mj-logs/tree/main/guide/abbb0ec1
+ガイド文書（この版を写した時点の最新、mj 5bf390d8）: https://github.com/retroeater/mj-logs/tree/main/guide/5bf390d8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
