@@ -238,6 +238,11 @@ Chat-Ref: CHAT-1215-RSC-70
 | 99 | 横断 | 難しい | 木原浩一の今日の予定 | 問題なし |
 | 100 | 横断 | 難しい | 女流プロで一番タイトルを獲ってるのは誰？ | 答えていない |
 
+### マージ
+
+- check-assets: 49572263499（96d177bf30）success
+- cloudflare へ 3fe148732b..96d177bf30（このログと docs/decisions/houou.md の2つだけ）。このあと最終ログを docs/logs のみで追いの push
+
 ## 報告
 
 - 状態: 完了
@@ -245,7 +250,7 @@ Chat-Ref: CHAT-1215-RSC-70
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-RSC-70.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-rsc
 - 確認用URL: なし
-- マージ: （マージの後に書く）
+- マージ: ログと docs/decisions/houou.md（3fe148732b..96d177bf30、このあと最終ログを docs/logs のみで追いの push）
 - issue: #773 を起票（「AI 検索: 答えの点検（2026-12）の結果」、表を写した）
 - 判断が必要なこと:
   - #773 の10件（答えていない 9件と問い24）を直すかどうか。直す先は 1回目（2大会をまたぐ問い・5大会の外の大会名・選手名と部門の問い）、2回目（リーグで絞った期数・通過回数）、プログラムの文（「今日」「今週」で予定を絞る・5大会の外のタイトル）。
@@ -262,12 +267,12 @@ Chat-Ref: CHAT-1215-RSC-70
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d6d18f65）: https://github.com/retroeater/mj-logs/tree/main/guide/d6d18f65
+ガイド文書（この版を写した時点の最新、mj 310e7726）: https://github.com/retroeater/mj-logs/tree/main/guide/310e7726
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/310e7726/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fe14873.md
