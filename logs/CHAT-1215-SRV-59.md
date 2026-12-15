@@ -291,7 +291,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1215-SRV-60
 - ブランチ: work/1215-srv
 - ログ: https://github.com/retroeater/mj/blob/work/1215-srv/docs/logs/CHAT-1215-SRV-59.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-srv

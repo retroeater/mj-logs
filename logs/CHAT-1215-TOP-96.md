@@ -58,6 +58,75 @@ Chat-Ref: CHAT-1215-TOP-96
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 0件。CHAT-1215-TOP-95 の成果物は cloudflare にある（CHAT-1215-TOP-97 でマージ済み。dfb86b8500 は origin/cloudflare の祖先）
+- work/1215-top はマージ済みで、手元は origin/cloudflare と同じ 0dc2026c8f → そのまま続けて使った
+- #275 は open、コメント0件（他セッションの着手中なし）。同じ目的の未マージの work/ ブランチは無い（コミットの件名に RSS・Atom・feed.xml を含むもの無し）。RSS の issue の検索（REST の search/issues）は `is:issue` を付けずに呼んで 422 になり、やり直していない（#275 は指示文が名指しした既存の issue で、新しく起票していないため）
+- 指示欄の末尾は指示文の末尾と一致。雛形の行の欠けなし
+- 決定と docs の食い違い: なし（docs/notes/updates-feed.md は「RSS（#275）は、まだ作っていない」「RSS の項目を見分ける値に使うなら ID を書く」で、今日の決定と合う）
+- 未マージの work/ との重なり: origin/work/1103-ryo5 が docs/notes/github-actions.md の `fetch-x-posts.yml` の行を変えている（こちらは `update-sns-book.yml` の行。別の行）。ほかは無し
+
+### 手順1
+
+- #275 に着手中のコメント。本文を今日の決定（元データ・置き場・link rel・件数・形式・生成の場所）に書き直した（関連の #226・#282 の行は残した。前の本文を置き換えた旨を末尾に書いた）
+
+### 手順2（作ったもの）
+
+| 項目 | 中身 |
+| --- | --- |
+| フィード | `scripts/feed_updates.py` の `feed_rows()`・`feed_xml()`。JSON と同じ読み取りの結果（`visible_rows()` に分けた。JSON の中身は前と同じ）から、ID のある行を新しい順に20件（`FEED_MAX`）。シートを二度読まない。新しい依存・新しいワークフローなし（XML は標準ライブラリの `xml.sax.saxutils`） |
+| 項目 | `title`=題、`id`=`tag:ryoei.pro,2026:updates/<ID>`、`updated`=日時、`category`=種類、`link`=URL。本文は持たない |
+| push | `update-sns-book.yml` の job `updates` の出力 `feed` → job `updates_json` が `top/updates.json` と一緒に `feed.xml` を push（どのブランチの書く実行でも） |
+| トップ | `scripts/generate_top_page.py` が `<head>` に `<link rel="alternate" type="application/atom+xml" title="ryoei.pro の更新情報" href="/feed.xml">`。index.html は作業ブランチの regenerate-page.yml（top_page、run 49550322322）で再生成（差分はこの1行だけ。b9defcc6be） |
+| 配信 | `_headers` に `/feed.xml` の `Content-Type: application/atom+xml; charset=utf-8`。`check-assets.yml` の最上位の許可リストに `feed.xml` |
+| 最初の feed.xml | 今の top/updates.json から手元で作ってコミットした（マージから最初の朝の運行までの間に link rel の先が 404 にならないように）。dry run の出力と sha256 が一致（6154ddf2…） |
+
+選んだこと（理由）:
+
+- **URL の無い行**: 載せる。行き先はトップ（`https://ryoei.pro/`）にした（Atom は本文の無い項目に link を求める。楽天の商品ページの無い本も知らせとして届く）。ルート相対の URL はサイトの絶対 URL に、https でない・`//` で始まる値はトップにする
+- **ID の無い手書きの行**: 載せない。JSON では ID を行番号から作っているが、上に行が足されるたびに変わり、フィードでは別の項目に見える（指示の「題や URL が変わっても同じ項目」に合わない）。実行のログに行番号を出す（警告にはしない。ID は空でよい決まりなので毎朝の警告にしない）
+- フィードの `updated` は一番新しい項目の日時（運行の時刻にすると毎朝コミットと本番反映が走る）。項目が0件のときは決まった日時
+- 標準出力には項目の ID・日時・種類だけ（題・URL は出さない。前からの決まり）
+- **サイトマップ・llms.txt・navbar・static-generation.md「ページの一覧」には載せていない**: ページ（HTML）ではなく、サイトマップは HTML のページの一覧、llms.txt は手書きのページ索引で、載せる決定が無い。入口はトップの link rel だけ（決定のとおり）。new-page-checklist.md の段1（noindex で未公開）は HTML のページの手順で、フィードには当てていない（link rel をトップに置く決定＝公開）
+
+### 確かめたこと
+
+- `python3 -m unittest discover -s scripts/tests`: Ran 3358 OK（skipped=1）。JS は変えていない
+- 対象を外すと検査が落ちるか（一時的に書き換えて都度戻した）: 20件で切らない・ID の無い行も載せる・N の行も出す・id を題から作る・要素をエスケープしない・制御文字を落とさない・行き先をそのまま・属性をエスケープしない・題を標準出力に出す・トップの link rel なし・XML に書けない文字の範囲を戻す・ID を符号化しない、の12通りすべてで落ちた
+- check-assets.yml（作業ブランチ、df6d4556a4）: run 49550643576 success（許可リストの変更を含む）
+
+### dry run（update-sns-book.yml、mode: updates・dry_run: true、作業ブランチ 414f978675。本物のシートには書いていない）
+
+run 49550318051 success。シート 333行（自動 333）・足す行 0件・書き直す行 0件・JSON 7件・フィード 7件・種類の警告なし・ID が無くて載せない行なし。
+
+`/feed.xml` の項目（全7件。ID・日時・種類は run のログ、題は同じ ID の top/updates.json〈公開〉から。どれも「表示」が Y の行で、Y でない行は0件）:
+
+| ID | 日時 | 種類 | 題 |
+| --- | --- | --- | --- |
+| b-9784847087141 | 2026-12-13 22:59:56 | 書籍 | 東城りお 1st写真集 『 Ｒｅ：ａｌｌ 』 |
+| b-9784801995758 | 2026-12-04 00:00:00 | 書籍 | 森羅万象 高宮まり1stフォトエッセイ |
+| a-fea287cfac57 | 2026-12-04 00:00:00 | 記事 | 【新刊紹介】森羅万象 高宮まり1stフォトエッセイ |
+| e-bHrWitW4nCo | 2026-12-03 15:51:10 | 番組 | 【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！ |
+| a-6d621f1a3975 | 2026-12-01 00:00:00 | 記事 | 【関東地区】2027年度（第43期後期）プロテスト受験生募集要項 |
+| e-bD_I1lc9uZE | 2026-11-22 21:32:38 | 番組 | 第7期WRC-Rリーグ 小川尚哉 |
+| a-83ef336d110c | 2026-11-20 00:00:00 | 記事 | 【プロの所作】第1回：迷ったら、ちょうど払う |
+
+- 20件に満たないのは、今 Y の行が7件だけのため
+- job `updates_json`（feed.xml の push）は dry run では動かない（未確認の項目）
+
+### プレビュー（Workers Builds、df6d4556a4 の版。UA に mj-internal）
+
+- `/feed.xml`: 200、`content-type: application/atom+xml; charset=utf-8`、中身は dry run の出力と同じ（sha256 一致）、XML として読めて項目7件。ブラウザ（Playwright）で開いても同じ型
+- トップ `/`: `<head>` に link rel が1つ。`/pro/`・`/live/`・`/saikyo/` には無い
+- プレビュー（workers.dev）では `x-robots-tag: noindex` が付く（前からあるホスト指定の規則。本番には付かない）
+- 本番の `/feed.xml` はまだ無い（マージしていない）
+
+### 差分のレビュー（新しい文脈のサブエージェント）
+
+- 1回目（df6d4556a4 まで）: 要修正1件 — 題に U+FFFE・U+FFFF が入るとフィード全体が XML として読めなくなる。→ db757c5f1b で XML 1.0 に書ける文字だけを残す形にした。提案から直したもの: 手で書いた ID の URI に書けない字を `%` の形に（自動の ID は変わらない）・属性の引用符と `//` で始まる URL の検査。コミット済みの feed.xml は直しの前後で同じ
+- 1回目の提案で直していないもの（判断が必要なこと）: job `updates_json` のコミットの件名が `chore: update top/updates.json via GitHub Actions` のまま feed.xml と記録も入る／https の URL に空白・日本語があってもそのまま出す（手書きの行だけ）／フィードの `updated` は古い項目の題の直しでは変わらない
+
 ## 報告
 
 <!-- guide-links -->
