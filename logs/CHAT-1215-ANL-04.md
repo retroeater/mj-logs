@@ -126,10 +126,31 @@ Chat-Ref: CHAT-1215-ANL-04
 - **端末・ブラウザが自分で取りに来るもの**: `/apple-touch-icon-precomposed.png`（850、iOS）・`/apple-touch-icon-240x240*.png`・`/.well-known/traffic-advice`（490、Chrome のプライベートな先読み）・`/.well-known/assetlinks.json`。ボット以外にそのまま残る
 - **それ以外の大半は脆弱性の探索**（`/wp-*`・`/.env*`・`/.aws/*`・`*.sql`・`*.php` など）。ボットらしい UA の除外では落ちない（ふつうのブラウザの UA を名乗る）。上位300件の区分の合計は「どれでもない」が全体 20,350・ボット以外 17,140、「今あるページの末尾の `/` なし」が 4,460・1,670
 
+- **読み方の注意**（下の自己レビューから）: パスの種類の数は抜き取りに入ったパスの数で、本当の種類はこれより多い（月ごとに比べる値ではない）。全体とボット以外は別の問い合わせで別に抜き取られるので、件数の少ない行ではボット以外の方が多いこともありうる。
+  ゾーン単位なので、Worker の経路（`ryoei.pro/api/*` の `mj-ask`・`ryoei.pro/jpml_pros.html*` の `pros-redirect`）が返す 404 も入る（上位300件の `/api/session/properties` 110件・`/api/` は `mj-ask` の経路）。作るときは区分に「Worker の経路」を足すか、`clientRequestHTTPHost` などで分ける
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目。対象は f238d32506..c50af3c3c7）
+
+証跡: レビュー側で偽の post を使って `query()`・`fetch()` を動かし（2つの窓の足し方を含む）、ボットの除外が既存の `counts_query` と一字一句同じこと、dry-run で「コミットしてpush」の段が飛ばされ comment の job も空のコメントで何も書かないこと（`upsert.js` の `addComment`）を確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 作業ブランチをそのまま cloudflare へ push すると、試しのスクリプトとワークフローの差し替えが入り、月次の転送の集計が動かなくなる | 意図どおり（初めからそうする予定）: ログと決定だけを origin/cloudflare から作った別のブランチ `work/1215-anl-404-log` に写して入れる。push の前に `git diff origin/cloudflare HEAD --stat` が docs/logs と docs/decisions だけであることを確かめる |
+| 提案: 抜き取りの間隔（`avg { sampleInterval }`）を出していない | 見送り（使い捨て。作るときは既存の `add_counts` と同じく出す。報告の案A に含める） |
+| 提案: パスごとの合計と全体の件数の照合を出す | 見送り（同上。今回は上限に当たっていないことを `len(groups) >= limit` で見た） |
+| 注意: 種類の数は抜き取りのもの・ボット以外が全体を超えうる・Worker の経路の 404 も入る | 上の「読み方の注意」に書いた |
+| 提案: `settings.enabled` を見ていない・ゾーン ID が空のときの扱いが無い・使わない `args` が残る | 見送り（使い捨て。今回は `enabled` 真で、ゾーンも引けた） |
+| 注意: Actions のログに上位のパスが出る | 意図どおり（retroeater/mj は private。REST の `visibility` で確かめた） |
+
+### ログと決定を cloudflare へ入れる
+
+- docs/notes/branch-operations.md「マージしない指示のログ」は「未マージのコードを残したまま判断待ちで終わる指示は入れない」としているが、この指示の試しのコードは cloudflare に入れない前提（続きの指示のマージで一緒に入ることが無い）で、指示文の「マージ:」もログを入れてよいとしている。
+  同じ節の「コードごと取り下げる指示」の手順（origin/cloudflare から作った `work/<識別子>-log` にログを写し、docs/decisions は節だけを cloudflare の版の末尾に足す）で入れた
+
 ## 報告
 
 - 状態: 判断待ち
-- ブランチ: work/1215-anl-404（試しのコードはこのブランチに残す。ログと決定は別のブランチ work/1215-anl-404-log から cloudflare へ入れた。下の「経過」の追記）
+- ブランチ: work/1215-anl-404（試しのコードはこのブランチに残す。ログと決定は origin/cloudflare から作った別のブランチ work/1215-anl-404-log に写して cloudflare へ入れる）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-ANL-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-anl-404
 - 確認用URL: なし（調べだけ）
@@ -138,7 +159,7 @@ Chat-Ref: CHAT-1215-ANL-04
 - 判断が必要なこと:
   - **結果: 取れる。** `CF_ANALYTICS_TOKEN`（今の権限のまま）で、直近32日の 404 をパスごとに、全体とボット以外の両方で数えられた（全体 60,580 件・ボット以外 40,950 件、パスの種類 3,141・2,128。上限 10,000 種類に届かず全部取れた）。新しく計測を足す必要は無い
   - **四半期の棚卸しで使う形（案）**:
-    - 案A（勧める）: `fetch-redirect-counts.yml` の月次の実行（毎月1日、`run-monthly.yml` から）で、同じスクリプトに「前月の 404 をパスごとに数える」問い合わせを足し、`docs/redirect-counts/<YYYY-MM>-404.csv`（列 `path`・`count`・`count_non_bot`）に書く。四半期は月ごとの CSV 3つを足す（今の転送の件数と同じやり方。保持は32日なので、月次で取れば四半期の分が貯まる。31日の月の始まりの数時間が欠けうるのも今と同じ）。トークン・データセット・置き場所・持ち主（RDR、#568）が同じで、新しいワークフローを足さない
+    - 案A（勧める）: `fetch-redirect-counts.yml` の月次の実行（毎月1日、`run-monthly.yml` から）で、同じスクリプトに「前月の 404 をパスごとに数える」問い合わせを足し、`docs/redirect-counts/<YYYY-MM>-404.csv`（列 `path`・`count`・`count_non_bot`）に書く。四半期は月ごとの CSV 3つを足す（今の転送の件数と同じやり方。保持は32日なので、月次で取れば四半期の分が貯まる。31日の月の始まりの数時間が欠けうるのも今と同じ）。トークン・データセット・置き場所・持ち主（RDR、#568）が同じで、新しいワークフローを足さない。抜き取りの間隔の平均と、Worker の経路（`/api/*` など）の行の区別も出す
     - 案B: 別のスクリプトとワークフローにする（404 の持ち主を #550 側に分けたいとき。予約の起動の表に1行と、ワークフローの一覧の更新が要る）
     - どちらでも、#568 のコメントには「サイトの側で直せそうな行」だけを出すのがよい（全体の7割近くが脆弱性の探索で、表がそれで埋まる）。区分は今回の試しと同じく `_redirects` の転送元・今あるページ（末尾の `/` なしを含む）・どれでもない、で付けられる。CSV に全部を書くか、上位 N 件（例 500）で切るかも決める（1か月で3千種類ほど）
   - **見つかったもの（別に扱うか決める）**: `/houou/players`・`/jwrc/players`・`/ouka/players`・`/wrcr/players`（末尾の `/` なし）が上位で、32日で計 4,380件（ボット以外 1,660件）。#694（live/ の末尾「/」なし）と同じ種類なので、#694 に含めて 301 を足すか決める。ほかに `/jpml_logs.html`（消した旧ページ、160件）、`/apple-touch-icon-precomposed.png`（850件、置けば 404 が消える）
@@ -151,12 +172,12 @@ Chat-Ref: CHAT-1215-ANL-04
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 851c734b）: https://github.com/retroeater/mj-logs/tree/main/guide/851c734b
+ガイド文書（この版を写した時点の最新、mj 4b000ae4）: https://github.com/retroeater/mj-logs/tree/main/guide/4b000ae4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/851c734b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md

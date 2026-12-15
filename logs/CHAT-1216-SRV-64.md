@@ -1,0 +1,74 @@
+# CHAT-1216-SRV-64
+
+- 着手日時: 2026-12-16
+- 対象issue: #734・#528
+- ブランチ: work/1215-srv（CHAT-1215-SRV-61 の続き。origin/cloudflare を merge で取り込んでから使った）
+- 着手時HEAD: 5caa44f22c（6847850ccc に origin/cloudflare 851c734b76 を取り込んだもの）
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：CHAT-1215-SRV-61 の続き（読まれなくなった変数4つと `[hidden]` の規則を消し、コメントと design.md の指針を直して、撮り比べと再レビューの後に cloudflare へマージする）
+Chat-Ref: CHAT-1216-SRV-64
+マージ: 承認済み（チャットで）
+作業ブランチ: クラウドセッションで実行する。未マージの work/1215-srv を続けて使う（CHAT-1215-SRV-61 の削除と、この指示の直しをマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1215-srv を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1215-srv の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+
+CHAT-1215-SRV-61 の判断待ち2件の答えを入れ、SRV-61 の削除（残りの10系統と持ち越し）と一緒に cloudflare へマージする。見た目は変えない。これで SRV-51 の「怪しい」540 件の系統ごとの確かめを終える。
+
+### 決定（2026-12-16、平野さん）
+
+- SRV-61 の判断1（読まれなくなった変数）: 案A。`:root` の `--bs-font-monospace`・`--bs-code-color`・`--bs-highlight-color`・`--bs-highlight-bg`（SRV-61 で `code, kbd, pre, samp`・`code`・`mark` の規則を消したため、どこからも読まれなくなった）を消す。SRV-61 のレビューの要修正4件（コメントの食い違い）も直す。再レビューと撮り比べの後にマージする
+- SRV-61 の判断2（design.md の `hidden` の指針）: 案A。docs/notes/design.md の「`hidden` で消す要素」の行を、「消すだけなら全体の `[hidden]{display:none !important}` に任せ、`[hidden]` 付きの `display: none` は書かない。出していない間も場所を空けるときだけ、`[hidden]` 付きで `display: … !important` を書く」に改める。例は今ある規則（`:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]`）だけにし、消した `.mj-video-card[hidden]` は外す
+- あわせて、同じ型で SRV-61 が外した `.mj-houou-scrim[hidden], .mj-houou-sheet[hidden]` の `display: none` を消し、scripts/tests/test_css_override_scope.py の ALLOWED からその項目を外す（テストの `test_allowed_still_needed` が通ることを確かめる）
+
+### 前提（チャット側。平野さんの決定ではない）
+
+- 要修正4件の中身の正は SRV-61 のログの `## 経過`（レビューの表）。行番号は動いていることがあるので、コメントの文で探す
+- design.md は4つのガイド文書（CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md）ではないので、承認済みのマージに含めてよい（4つのどれかを変える必要が出たら止まる）。規則の書き換えなので、#492 の表（知見 → 選んだ層 → 理由）を報告に付ける
+- 撮り比べ: SRV-61 で撮ったのは3文脈で、変数と `[hidden]` の規則をこの指示で消すので、最後の版（この指示の直しの後）で10文脈すべてを、並列なしで撮り直す（origin/cloudflare と HEAD を比べる。ダミーの撮り直しも含める）。止まる条件・既知のノイズ（描画の揺れの文言を含む）は SRV-55〜61 と同じ。決定の「描画に効かない宣言」を消したときの、その性質だけの計算値の違いは止まらない
+- レビューの扱いは SRV-60 と同じ: 要修正がコメント・文書の食い違いだけなら、直して docs/notes/self-review.md「収束」の上限の内で再レビューしてよい。上限に達した時点で残る指摘がコメント・文書の食い違いだけなら、直さずに #734 に移してマージしてよい（未レビューの直しは入れない）。宣言・規則の変更が要る指摘が出たら、直さずに止まる
+- #528: SRV-51 の「怪しい」の確かめはこの回で終わる。#528 の本文に残る別の未決の行（ナビ・色・見出し・部品、#270 から寄せた直書きの色と角丸）があるので、閉じない（2026-12-13 の決定）。#734 も閉じない
+- この指示のマージの後に、別の指示（CHAT-1215-SRV-63、ケーキと輪の調べ）が同じ作業ブランチ名で続く
+
+## 手順
+
+1. 未マージの work/1215-srv を用意する（「作業ブランチ」の行のとおり）。docs/logs/CHAT-1215-SRV-61.md の `## 報告` の状態の末尾に ` / 続き: CHAT-1216-SRV-64` を足す（`## 指示` の欄は変えない）。変数4つ・`[hidden]` の規則・ALLOWED の項目・要修正4件のコメント・design.md の行が実物にあることを確かめる。
+2. 決定のとおりに消し・直し、style.min.css を作り直す。`python3 -m unittest discover -s scripts/tests` と `node --test scripts/tests/js/*.test.js` を回す。10文脈の撮り比べを並列なしで行う。docs/decisions の分野のファイル（SRV-52〜61 の決定を書いたファイル）に、この指示の決定を `## 2026-12-16（CHAT-1216-SRV-64）` の節で書く。
+3. SRV-61 の HEAD からの差分をサブエージェントにレビューさせる（docs/notes/self-review.md。観点: 消した変数・規則が本当にどこからも読まれず効いていないか・要修正4件が直ったか・design.md の指針が決定のとおりで実物と食い違わないか・受け持ちの外の変更）。前提のとおりに扱う。マージできるときは、CLAUDE.md「ブランチ運用」の手順で cloudflare へマージし、本番の style.min.css が作業ブランチのものと一致することを確かめる。#734・#528 にコメントする（どちらも閉じない）。`## 報告` に、SRV-51 の「怪しい」540 件の行き先の総まとめ（SRV-55〜61・64 の合計。系統ごとの消した・残した・確かめられない数）と、まだ残る持ち越しがあればその一覧を書く。
+
+## 止まる条件
+
+- 「指示」欄の末尾がこの指示文の末尾と一致しない。work/1215-srv がリモートに無い。#734・#528 のどちらかが閉じている
+- 変数4つ・`[hidden]` の規則・ALLOWED の項目・要修正4件のコメントが SRV-61 のログと食い違う。変数4つのどれかがまだ読まれている
+- 4つのガイド文書のどれかを変える必要が出た
+- 撮り比べで、既知のノイズ（描画の揺れを含む）のほかに画素か計算済みスタイルの違いが出た。ただし決定の「描画に効かない宣言」を消したときの、その性質だけの計算値の違いは除く（マージせずに止まる）
+- テストが落ちた。レビューで、宣言・規則の変更が要る要修正が出た
+- 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（撮り比べの結果、レビューの結果、#492 の表、#734 に移した指摘があればその一覧、540 件の総まとめ、マージした日時〈JST〉を含める）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-SRV-64.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 4b000ae4）: https://github.com/retroeater/mj-logs/tree/main/guide/4b000ae4
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md
