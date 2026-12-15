@@ -1,0 +1,71 @@
+# CHAT-1215-FCS-31
+
+- 着手日時: 2026-12-15（JST）
+- 対象issue: #758
+- ブランチ: work/1215-fcs-tap
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：昇降級予測で検索欄を押すと選手の個別ページへ移る不具合（PRP-145 と同じ形）を直し、サイト全体で同じ作りを無くして再発を防ぐ。プレビューで止まる（#758）
+Chat-Ref: CHAT-1215-FCS-31
+マージ: 判断待ちで止まる
+貼る時機: いつでも（本番の不具合なので早めに）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1215-fcs-tap を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+平野さんの iPhone（Safari）の画面収録（2026-12-15 13:58、約17秒）で、本番の昇降級予測（第43期後期 B1 の表）の「選手を探す」の欄を押すと、キーボードが出ずに選手の個別ページ（江崎しんのすけ）へ移った。2026-12-09 に pro/ のトップで直した不具合（CHAT-1209-PRP-145。表の行全体のリンクの `::after` の基準を `tr` の `position: relative` にすると、`tr` を基準にしない iOS の WebKit で `::after` が最初の画面いっぱいに広がり、表の最後の行のリンクが上に重なる）と同じ形と見られる。昇降級予測を直し、サイトの他のページに残る同じ作りも直し、今後入らないように検査と docs を足す。
+決定（2026-12-15、平野さん）
+
+* 昇降級予測の不具合を直す
+* 今後このバグが入らないよう、最初から対応する（作り方の決まりと検査を入れる）
+
+前提（チャット側。平野さんの決定ではない）
+
+* 原因の見込み: 昇降級予測の行全体のリンク（2026-12-11 の決定「行全体を個別ページへのリンクにする」、FCS-07〜12）が、PRP-145 の前の pro/ と同じく `tr { position: relative }` を `::after` の基準にしている。江崎しんのすけは第43期後期 B1 の表の最後の行（要確認）。確かめ方は docs/notes/pro-pages.md「トップ」の手順（Playwright で表の `tr` に `position: static !important` を足し、`document.elementFromPoint` で検索欄の点が `INPUT` のままか）
+* 直し方は PRP-145 と同じ形（基準を表のセル〈`th` か `td`〉に移し、`::after` は行の右端まで、表の外は `overflow: hidden` と `clip` で切る）を案とする。もっと良い形（例: `::after` を使わず行の JS のクリックで移る、各セルをリンクにする）があれば、iOS の古い WebKit でも確かに効くこと・キーボードと読み上げで使えることを比べて報告に書き、案と違う形にしてよい
+* 再発の防止:
+   1. サイト全体（`style.css` と各ページの CSS・生成スクリプトの中の CSS）で、`tr`（と `display: table-row` の要素）を `position: relative` にして子の `position: absolute` の当たりを広げる作りを全部探し、同じ形に直す（直した場所の一覧を報告に書く。houou/・ouka/・title/・saikyo/・top/ など。docs/notes に「行全体」の記述があるページは特に）
+   2. 検査（`scripts/tests/`）を足す: CSS の中に `tr`（`tbody tr` などを含む）への `position: relative|absolute|sticky` と、行全体のリンクの `::after` の `inset: 0` を `tr` 基準で使う形があれば落とす。PRP-145 の `test_pro_row_link.py` を一般化してよい
+   3. docs/notes/design.md に「行全体のリンクは `tr` を基準にしない（理由・直し方・確かめ方）」を作り方の決まりとして足す（PRP-145 で pro-pages.md にだけ書いた内容を、サイト全体の決まりに上げる）
+* 本番の不具合だが、iOS の実機でしか確かめられないので、プレビューで止めて平野さんに iPhone で確かめてもらってからマージする
+
+手順
+
+1. #758 に着手中のコメントを書く（本文・状態・ラベルは変えない）。CHAT-1209-PRP-145 のログと docs/notes/pro-pages.md の記述を読み、昇降級予測の行全体のリンクの CSS を確かめ、上の確かめ方で症状を再現する（第43期後期 B1 の表の最後の行・押した点の要素を書く）。サイト全体で同じ作りを探して一覧にする
+2. 昇降級予測と一覧のページを直し、検査を足し、docs/notes/design.md に決まりを足す。直す前の CSS で検査が落ち、直した後に通ることを確かめる。上の確かめ方で、直したページの検索欄など（ページの上の部品）の点が `INPUT` などのままであることを確かめる
+3. 作業ブランチで作り直し、プレビューで昇降級予測と直したページを 360px と 1280px で確かめ、docs/decisions/houou.md（と、直したページの分野の decisions）に足して、判断待ちで止まる。平野さんが iPhone で確かめる手順（開く URL・押す場所・期待する結果）を報告に書く
+
+止まる条件
+
+* #758 が Open でない、または他のセッションの着手中のコメントがある
+* 上の確かめ方で症状が再現せず、原因が別にありそう（見たことを書いて止まる）
+* 直す場所が多く、各ページの見た目（行の高さ・角の丸め・横のはみ出し）が変わる（変わったページと変わり方を書いて止まる）
+* 生成物の差分に、上の直しで説明できない行が出た（想定外の行は全部ログに書く）
+* テストが通らない、または公開対象の検査（check）が失敗した（報告の check の結果を必ず書く）
+* 未マージの work/ ブランチが、変えるファイルの同じ行・関数・節を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+* 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（直した場所の一覧、検査の名前、iPhone での確かめの手順を書く）
+* マージは冒頭の「マージ:」の行のとおり（判断待ちで止まる）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1215-FCS-31.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj fdeaeeef）: https://github.com/retroeater/mj-logs/tree/main/guide/fdeaeeef
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
