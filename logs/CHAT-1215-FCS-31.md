@@ -57,15 +57,59 @@ Chat-Ref: CHAT-1215-FCS-31
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: `git log --all --grep CHAT-1215-FCS-31` で該当なし。FCS は既存の識別子（最初の指示ではない）
+- 0章ゲート: 指示文の最後の行が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で終わる
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #758: Open。他セッションの着手中コメントなし。着手中コメントを投稿した（7724295190）
+- 作業ブランチ: work/1215-fcs-tap（origin/cloudflare から）
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で変えるファイルに触れるもの:
+  - work/1204-prp-nenpyo: docs/notes/pro-pages.md（年表の行〈46行目付近〉と 130 行目付近）・style.css（年表 `.mj-pro-timeline` の追加）。こちらが変える pro-pages.md の「トップ」の行（28 行目）・`.mj-fc-*` とは別の箇所
+  - work/1215-srv: docs/notes/design.md（160 行目付近の色の節）・style.css / style.min.css（動きを止める規則の削除など）。`.mj-fc-*`・`has-link`・「行全体」には触れない
+  - 同じ行・節を変えるものはなし（止まる条件に当たらない）
+
+### 1. 再現と、同じ作りの洗い出し
+
+- 本番 `/houou/forecast/?league=B1`（第43期後期 B1）を Playwright で開き、`document.elementFromPoint` で 検索欄・選手を探す（シート）・回戦のボタン・ナビ の点を見た（360・1280・iPhone 12 Mini。UA に mj-internal、`bypassCSP`）
+  - そのまま（Chromium）: 検索欄の点は `INPUT`。行の点はその行のリンク。検索欄を押してもページに留まる
+  - 古い WebKit を模して `table tr { position: static !important }` を足すと: 検索欄・シート・回戦のボタン・ナビの点がすべて表の最後の行のリンク（`A.mj-fc-who`。表の最後の行の選手＝指示文の例の選手の個別ページ）。どの行の点も最後の行のリンクになり、表の外の点もリンク。iPhone 12 Mini で検索欄を押すと最後の行の選手の個別ページへ移った
+  - → 指示文の症状を再現。原因は `.mj-houou-forecast .mj-fc-table tr.has-link { position: relative }` を基準にした `a.mj-fc-who::after { inset: 0 }`（CHAT-1209-PRP-145 と同じ形）
+  - そのままの寸法: 行の高さ 34px、横のはみ出しなし（scrollWidth = 画面の幅）
+- サイト全体の洗い出し（`git ls-files` の CSS〈assets/vendor と style.min.css を除く〉の各規則、.py/.js/.html の `position`・`display: table-row`・JS の `style.position`）
+  - `tr`（または `display: table-row`）に `position` を付けている規則は 1 件だけ: `style.css` の `.mj-houou-forecast .mj-fc-table tr.has-link`（relative）
+  - pro/ は CHAT-1209-PRP-145 で直し済み（`th` 基準）。docs/notes の「行全体」の他のページ（最強戦・タイトル戦・トップ）は `tr` を基準にしない作り
+  - → 直す場所は 昇降級予測 1 か所
+
+### 2. 直しと検査・決まり
+
+- 形の比べ（指示文の前提の PRP-145 の形を基にした）
+  - 採用: 基準を名前のセル `td.mj-fc-name { position: relative }` に移し、`a.mj-fc-who::after { inset: 0 -100vw }` で左右へ伸ばし、表の外は `.mj-fc-table` の `overflow: hidden; overflow: clip` で切る。順位のセルが名前のセルの左にあるため、pro/ の「右だけ」（`inset: 0 auto 0 0; width: 100vw`）ではなく左右に伸ばした。キーボードの印は `::after` の左右が切れるため、リンクそのもの（写真と名前）に付けた
+  - 退けた形: 行に JS のクリック処理を付ける（JS が動かないと押せない・中クリックや長押しのメニューが効かない）、各セルをリンクにする（読み上げでリンクが列の数だけ重なる）
+- 直した場所: `style.css`（`.mj-houou-forecast` の節）と `style.min.css`（`python3 scripts/build_style_min.py` で作り直し）
+- 検査: `scripts/tests/test_table_row_link.py`（新規）
+  - `test_no_css_positions_table_rows`: 公開する CSS の全規則で、最後の複合セレクタが `tr`、または本体に `display: table-row` を持つ規則に `position`（relative / absolute / sticky / fixed）があれば落とす
+  - `test_detects_row_based_forms`: 上の判定が落とす形・通す形の例
+  - `ForecastRowLinkTest.test_after_is_based_on_the_name_cell`: 昇降級予測の `::after` の基準が名前のセルで、表が `overflow: hidden` → `clip` の順であること
+  - 直す前の style.css で 2 件 FAIL（`.mj-houou-forecast .mj-fc-table tr.has-link` を検出）、直した後に OK
+- 決まり: docs/notes/design.md「4. 部品」に「行全体のリンク（表）」の行を足した（決まり・理由〈古い iOS の Safari。PRP-145・FCS-31。iOS の実機での原因は推定〉・直し方・確かめ方・検査の名前）。docs/notes/pro-pages.md の「トップ」の行の長い括弧書きは同じ内容になるため design.md への参照に置き換えた
+- 確かめ（ローカルの配信、直した CSS）: `tr` を static にしても、しなくても、360・1280・iPhone 12 Mini で
+  - 検索欄 `INPUT.mj-houou-search-input`・シート `SPAN`・回戦のボタン `svg`・ナビ `NAV.mj-nav-new`（リンクでない）
+  - 最初の行の左・中・右の点はその行の選手のリンク。表の外の点は `DIV`
+  - 行の高さ 34px のまま、scrollWidth = 画面の幅（360 / 1280 / 375）
+  - iPhone 12 Mini で検索欄を押してもページ（/houou/forecast/）に留まる
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fdeaeeef）: https://github.com/retroeater/mj-logs/tree/main/guide/fdeaeeef
+ガイド文書（この版を写した時点の最新、mj 5bf390d8）: https://github.com/retroeater/mj-logs/tree/main/guide/5bf390d8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
