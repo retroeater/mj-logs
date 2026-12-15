@@ -127,15 +127,35 @@ CHAT-1215-SRV-61 の判断待ち2件の答えを入れ、SRV-61 の削除（残�
   - 規則だけ消して ALLOWED を残すとこのテストが落ちることは、SRV-61 で確かめてある
 - `node --test scripts/tests/js/*.test.js`: pass 240・fail 0
 
+### レビュー（2回目。1回目は SRV-61 のログ）
+
+- 渡したもの:
+  - `git diff 6847850ccc..HEAD -- style.css style.min.css scripts/tests docs/notes`（主に 366ff212ea）
+  - 目的・決定・観点
+  - 新しい文脈のサブエージェント（general-purpose）に渡した
+- サブエージェントが確かめたこと:
+  - 消した4変数の読み手が 0 件であること（`grep -rn` で CSS・JS・HTML・py・json を探した）
+  - 幕・シートに当たる `!important` の display が無いこと
+  - style.min.css を作り直すと一致すること（`cmp`）
+  - unittest が 3358 件 OK、node が pass 240 であること
+  - merge で入った変更が origin/cloudflare と同じであること
+- 宣言・規則の変更が要る指摘は無かった
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正（コメントだけ、軽微）: style.css 7 行の「同じ表の「怪しい」も1件ずつ確かめて消した」は、全部消したように読める（残す・確かめられないものがある）。案は「同じ表の「怪しい」も1件ずつ確かめ、効かないものを消した(2026-12-15〜16、CHAT-1215-SRV-55〜61・CHAT-1216-SRV-64)」 | 見送り。レビューは2回目で上限に達し、残る指摘はコメントだけなので、指示のとおり直さずに #734 に移した（未レビューの直しは入れない） |
+| 提案: `html:has(.mj-video-list, .mj-live) { scrollbar-gutter: stable }` に残す理由のコメントが無い | 見送り（#734 に移した） |
+| 気づき: 決定の外で、規則の無い「2人の選び方は…」のコメントを消した（SRV-61 のレビューの提案）。規則はそのまま | 意図どおり（ログの「直したもの」に記録済み。問題なしとの判断） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4b000ae4）: https://github.com/retroeater/mj-logs/tree/main/guide/4b000ae4
+ガイド文書（この版を写した時点の最新、mj cf5fc3b2）: https://github.com/retroeater/mj-logs/tree/main/guide/cf5fc3b2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md

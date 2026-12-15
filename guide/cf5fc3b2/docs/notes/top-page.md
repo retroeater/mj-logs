@@ -37,7 +37,7 @@
 
 ## お気に入りの予定（2026-11-04 の決定）
 
-端末の「お気に入り」（pro/ の個別ページの ★、localStorage `mj:favorites`〈`[{slug, name}]`〉）の選手の今後の予定と誕生日を、日付の近い順に混ぜて1行1件で出す（`assets/top.js` の `favoriteRows()`）。お気に入りの中身は URL に載せない。
+端末の「お気に入り」（pro/ の個別ページと「はじめての方へ」`/start/` のステップ3〈#770〉の ★、localStorage `mj:favorites`〈`[{slug, name}]`〉）の選手の今後の予定と誕生日を、日付の近い順に混ぜて1行1件で出す（`assets/top.js` の `favoriteRows()`）。お気に入りの中身は URL に載せない。
 
 - 生成（`favorites_panel()`）は見出し `#top_favorites` と面 `[data-top-favorites]` の枠だけを hidden で焼き、`top/birthdays.json`（`birthday_index()`）を書く。中身は JS が描く
 - 予定: `pro/plans.json` のうち、お気に入りの slug で、日付が日本時間の今日以降の行（`assets/pro.js` の `isPastPlan()` と同じ基準。今日の行は時刻が過ぎても残る）。誕生日: `top/birthdays.json` から、今日から30日後（`FAVORITES_DAYS`、その日を含む）までに来る日。2/29 生まれは閏年の 2/29 だけ（`簡略化:`）

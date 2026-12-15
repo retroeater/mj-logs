@@ -94,15 +94,64 @@ CHAT-1215-QIZ-03（判断待ち）の続き。self-review の2回目に残った
 - check-assets.yml の手動実行: 9f153e0727 で run 49671784686 → success
 - 画面（Playwright、QIZ-03 と同じ手順）: iPhone 13・1920×1080・1280×800 で答える前・正解・先の日・不正解・開き直しが QIZ-03 と同じ文言で出る。はみ出しなし、エラーは Cloudflare Insights の読み込みだけ
 
+### マージ（2026-12-16 JST）
+
+- 再 fetch で origin/cloudflare が進んでいた（4b000ae4c3。work/1215-aic〈ask.mjs の next〉ほか）→ `git merge --no-edit origin/cloudflare`（a088328cae）、衝突なし。`SECTIONS` の行は quiz を含むまま
+- 取り込みの後: unittest Ran 3377 OK（skipped=1）、node pass 254 / fail 0、workers/ask のテスト pass 367 / fail 0。check-assets.yml の手動実行 run 49672924312（a088328cae）→ success
+- 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1215-qiz-build:cloudflare`: **`4b000ae4c3..a088328cae`**
+- マージの日は 2026-12-16（JST）なので、`FIRST_DAY` 2026-12-16 のまま（前提の「未公開で本番に入れた日」に合う）
+
+### 本番の確かめ（2026-12-16 JST、UA に mj-internal）
+
+- check-runs（a088328cae）: 「Workers Builds: mj」success・「Workers Builds: mj-ask」success・regenerate success（ページの再生成。差が無くコミットなし）・サイトマップの lastmod の同期 success
+- 本番: `/quiz` → 301 `/quiz/`、`/quiz/` 200（2803 B）、`/quiz/2026-12-16/` 200（`<meta name="robots" content="noindex">`・og:title「今日の一問 #1」・og:image `quiz/ogp/2026-12-16-613ebc38.png`）、`/quiz/days.json` 200（366日、2026-12-16 は「第11期鳳凰戦の優勝者は？」、2027-11-26 は直した後の gpmax/12）、画像 200（18187 B）、`/assets/quiz.js` 200（`storageOf` あり）・`/assets/quiz.css` 200
+- 未公開の印: 本番の llms.txt・sitemap.xml・sitemap-pages.xml・トップに `/quiz/` なし。navbar.js は `/quiz/` の分岐（ページの判定）だけで、メニューの項目は無い
+- mj-ask: `/api/ask/status` 200（`{"status":"open",...}`）。本番の `assets/nav.js` の `ASK_SECTION_DIRS` に quiz がある。/quiz/ から質問したときに記録の `section` が `quiz` になるかは、Claude を呼ぶ問いを送っていないので確かめていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-qiz-build
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-QIZ-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/4b000ae4c3...a088328cae
+- 確認用URL: なし
+- マージ: 済み（`4b000ae4c3..a088328cae`。QIZ-03 の実装と決定13 の直し。check-assets.yml の手動実行は a088328cae で success）
+- issue: #279（着手中・レビューの提案の移し）、#772（公開の issue。変えていない）
+- 判断が必要なこと:
+  - 平野さんに見てもらう本番の未公開の URL: https://ryoei.pro/quiz/ と、今日の日ごとのページ https://ryoei.pro/quiz/2026-12-16/（日付は今日〈JST〉に替えて開く）
+  - 操作ごとの「正しいときに見える形」（QIZ-03 から変わっていない）:
+    - 答える前: 「#N ・ M月D日（曜）」「第N期〇〇の優勝者は？」と4択のボタン
+    - 正解: 押した選択肢が緑の枠。「🟩 正解（N秒）」と「決勝の結果を見る」、投稿文の3行（「ryoei.pro 今日の一問 #N」「🟩 正解 N秒 · 今月 N日目」「その日のページの URL」）が出る。ボタンは「X に投稿」「コピー」で、端末によって「共有」も出る
+    - 不正解: 押した選択肢が赤の枠と打ち消し線、正解が緑の枠。「🟥 不正解（N秒）」「正解は 〇〇」が出る。ほかは正解のときと同じ
+    - 答え済みで開き直す: 同じ結果の面がそのまま出て、押し直せない。投稿文の「N日目」はその日までに答えた日の数
+    - 先の日の日ごとのページ: 選択肢を出さず「この問題は M月D日（曜） に出ます。」
+    - 月の日数: カードの下に「M月に答えた日数: N日」（答えた日があるときだけ）
+  - 仮置き（平野さんの決定ではない。#772 で伺う）:
+    - 通し番号の初日 2026-12-16 を #1（`FIRST_DAY`。未公開で本番に入れた日。変えるなら残した日・ページ・画像の作り直しも一緒に決める〈#772〉）
+    - 出題: 名前のある1位がちょうど1人で、2〜4位に1位と違う名前が3人以上いる期（今は345期）。誤答は2〜4位の先頭3人
+    - 先の日の出題: その巡目で出した期と、直近14日に出した期を除く（決定13。除く日数の **14 はこの指示で選んだ値**。日ごとのページの先の日数と同じ2週間で、期の数 345 より十分小さい）
+    - 日ごとのページの日数: 初日〜再生成の日の先14日。出題の JSON は先365日
+    - 記録: キーは `mj:quiz-days`（`{日付: {ok, s, p}}`）で、上限は400日。/quiz/ に「この端末の記録を消す」ボタン（印があるときだけ出す）。localStorage が使えない端末では、その画面の中だけで結果を出す
+    - 投稿文: 上の3行の形。前の月の日ごとのページで答えたときは「M月 N日目」と書く（決定10 の「今月」を広げた解釈）
+    - OGP 画像: 白地に4行（「今日の一問 #N ・ M月D日（曜）」・期名・「の優勝者は？」・ryoei.pro）、32色の PNG（1枚 約18KB、1年で約8.3MB の見込み）。og:title は「今日の一問 #N」、`<title>` は「今日の一問 #N（M月D日（曜）） | プロ雀士クイズ | ryoei.pro」
+    - 文言・見た目:
+      - 見出しは「今日の一問」
+      - 説明は「プロ雀士クイズ。タイトル戦の優勝者を4択で答えます。1日1問、日本時間の0時に変わります。」
+      - 枠の色は、正解が緑 #1b7f3b、不正解が赤 #b42318
+      - 「決勝の結果を見る」のリンク先は title/ の期のページ
+  - `docs/new-page-checklist.md`「localStorage の規約」の「クイズの自己最高点 #279」はまだ置き換えていない（PRP-184 のマージの後。#772 の段2に記載）
+- 未確認の項目: /quiz/ から質問したときに mj-ask の記録の `section` が `quiz` になるか（Claude を呼ぶ問いを送っていない。Workers Builds の mj-ask は success、`/api/ask/status` は 200）。平野さんの実機での見え方（#772 の公開の条件）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4b000ae4）: https://github.com/retroeater/mj-logs/tree/main/guide/4b000ae4
+ガイド文書（この版を写した時点の最新、mj cf5fc3b2）: https://github.com/retroeater/mj-logs/tree/main/guide/cf5fc3b2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md
