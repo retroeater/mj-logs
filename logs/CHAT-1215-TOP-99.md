@@ -81,6 +81,48 @@ Chat-Ref: CHAT-1215-TOP-99
 - 起票: 作る issue #770（「はじめての方へ」/start/ を作る〈未公開〉）・公開の issue #771（段2 の写し・入口の2つ・時期は平野さんが決める・#770 を待つ）
 - #770 に着手中と #771 の番号をコメント。#746 に2つの番号と「入口の『?』の決め直しは案8 の採用で置き換えた」をコメント
 
+### 手順2: /start/ を作る（c7fdbb787e）
+
+- 作り: 手書きの `start/index.html` と同じフォルダの `start/start.js`・`start/start.css`（CLAUDE.md「構成」の手書きのページ。`style.css` は触らず、既存の公開中のページの CSS を変えない）。
+  手本は未公開で入れた about/（#739、4fc83dbfbb）の結線。about/ は生成のページだが、/start/ は指示文の判断どおり手書きにした（`lib/page.py` を通らないので、共通の head の変更は 404.html と同じく手で足す。static-generation.md に書いた）
+- 既存の部品: 照合は `assets/search_match.js`（pro/・calendar/ と同じ）、索引は `pro/search.json`（人数は `players` の数 = pro/ の「1,098名」と同じ値）、★ は `mj:favorites`（pro.js の parseFavorites・toggleFavorite と同じ規則の写し。pro.js はページ全体の初期化を持つので読み込まず、calendar.js と同じく必要な関数だけ持つ）
+- ステップ: JS が動くと1ステップずつ、動かなければ5つを縦に並べる（進み具合・戻る/次へは出さない）。
+  ステップ2は候補を5人まで（押すと選ぶ。aria-pressed）、3は選んだ人の ★（pro/ の個別ページの `.mj-pro-fav` と同じ見た目、付け外し）、
+  4は `/calendar/` へのボタン、5は端末の判定（iPhone・iPad〈Mac を名乗る iPadOS はタッチの点の数〉・Android・その他）で手順を出し分け、その他の端末は3つとも出す
+- ステップ5の手順の1行目を「下の『トップへ』でトップを開きます」にした: /start/ のままホーム画面に追加すると、ホーム画面から /start/ が開くため（判断が必要なことに書いた）
+- a11y: 題（h2）に読み上げ用の「n / 5」を入れ、切り替えでその題にフォーカスを移す。進み具合は `role="progressbar"`（aria-valuenow・aria-valuetext「n / 5」）、見える「n / 5」は aria-hidden。状態の文は `role="status"`
+- noindex（`<meta name="robots">`）・navbar のメニュー（NAV_ITEMS）・サイトマップ・llms.txt に載せず、既存のページからリンクしない（`git grep -n "/start/"` で新しいファイルと結線の行だけを確かめた）
+- 結線（about/ と同じ）: navbar.js の分岐（白地のナビ、印なし）と NAV_RACE_PAGES・`assets/nav.js` の ASK_SECTION_DIRS・`workers/ask/src/ask.mjs` の SECTIONS・`docs/notes/ask-worker.md` の表・`scripts/tests/test_top_page.py` の一覧・check-assets.yml の許可・`_redirects`（`/start` → `/start/` の 301 と index.html の 200）。
+  AI 検索の系統は、未公開の about/・r/ が入っているのに合わせて足した。`.assetsignore` は足すもの無し（start/ の3ファイルはすべて配信する）
+- docs/notes/static-generation.md「ページの一覧」に「noindex・メニュー未掲載、公開は #771」と書いた（「静的なページ」を 2 に）
+
+### 手順2: 検査（scripts/tests/js/start.test.js、10件）
+
+- 切り替え（開いた時は1だけ・次へ/戻るで切り替え・題へフォーカス・最後は「トップへ」）・とばす（どのステップでも出たまま、行き先は `/`、ステップの中に置かない）・人数と候補・★ の付け外し（前からある ★ を残す）・保存できない端末・索引を読めないとき・端末の判定・端末ごとの手順の出し分け・★ の読み取り
+- 外すと落ちることの確かめ（start.js を一時的に書き換えて回し、元に戻した。`cmp` で一致）:
+
+| 外したもの | 落ちたテスト |
+|---|---|
+| ステップを隠す行 | 1・2 |
+| 題へのフォーカス | 2 |
+| 「とばす」を最後で隠す | 3 |
+| ★ の保存（setItem） | 5 |
+| iPadOS の Mac 名乗りの判定 | 8 |
+
+### 手順3: 重なり・テスト・プレビュー
+
+- 未マージの work/ との重なり: 変えたファイル（navbar.js・assets/nav.js・workers/ask/src/ask.mjs・docs/notes/ask-worker.md・check-assets.yml・_redirects・docs/notes/static-generation.md・scripts/tests/test_top_page.py・docs/decisions/top.md・.assetsignore・_headers）を
+  `git diff --stat origin/cloudflare...<branch>` で全ブランチと比べ、重なり無し。
+  別の点: work/1215-anl（計測の hit.js）は `lib/page.py` と手書き以外の各ページに読み込みを足す形で、手書きの /start/ には入らない（404.html と同じ）。anl のマージの後に /start/ にも要るかは anl 側の判断（判断が必要なことに書いた）
+- テスト: `node --test scripts/tests/js/*.test.js` 238件 pass・`python3 -m unittest discover -s scripts/tests` 3358件 OK（skipped 1）・`node --test workers/ask/test/*.test.mjs` 355件 pass
+- check-assets.yml の手動実行（c7fdbb787e）: success（run 49563097483）
+- Workers Builds: mj（c7fdbb787e）: success。プレビューで Playwright（UA に mj-internal）:
+  - 360px（Android の UA）・360px（iPhone の UA、ステップ5）・1280×800・1920×1080 で、robots は noindex、共通ナビの帯あり、`mj-nav-race`（列の幅）付き、横のはみ出し無し
+  - 人数「1,098」、「次へ」を Enter で押すと題（start_t2）にフォーカス、「たろう」で「23人が見つかりました（先頭の5人を出しています）」、1人目を押すと選択、ステップ3で ★ を押すと `mj:favorites` に `{"slug":"sotaro.iida.41","name":"飯田爽太郎"}`、ステップ5は Android の UA で android だけ・iPhone の UA で iphone だけ・PC で3つとも、「トップへ」と「とばす」が見える
+  - コンソールのエラーは Cloudflare Web Analytics の読み込みの失敗だけ（このセッションのネットワークが static.cloudflareinsights.com を許していない。全ページ共通）
+- 既存のページの見た目: 本番とプレビューの写しをバイトで比べた（360px と 1280px、/about/・/calendar/・/pro/・/log/・/houou/・/resource_efficiency.html）。1280px の /pro/ 以外は一致。/pro/ は本番どうしでも一致・不一致が揺れ（3回中2回不一致）、プレビュー対本番も3回中2回一致したので、写真の読み込みの揺れと見る。`<body>` の class と帯の有無は全ページで同じ
+- 写し（`docs/logs/CHAT-1215-TOP-99/`）: 360px は `360-1`〜`360-5`（`360-3-on` は ★ を付けた後）・`360-iphone-5`、PC の幅は `pc-1`・`pc-2`・`pc-3-on`・`pc-4`・`pc-5`、1920×1080 は `1920-1`・`1920-2`・`1920-3-on`・`1920-4`・`1920-5`
+
 ## 報告
 
 - 状態: 対応中
@@ -97,12 +139,12 @@ Chat-Ref: CHAT-1215-TOP-99
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6d1809de）: https://github.com/retroeater/mj-logs/tree/main/guide/6d1809de
+ガイド文書（この版を写した時点の最新、mj 1c1e936f）: https://github.com/retroeater/mj-logs/tree/main/guide/1c1e936f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md

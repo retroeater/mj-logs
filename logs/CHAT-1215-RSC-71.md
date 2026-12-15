@@ -104,6 +104,11 @@ Chat-Ref: CHAT-1215-RSC-71
 - 対訳表の案（159語）: https://github.com/retroeater/mj/issues/226#issuecomment-7738248855
 - 2件で収まった（分ける必要なし）。シート・生成物・ページには書いていない
 
+### マージ
+
+- check-assets: 49563036171（37a90b9ded）・49563338164（28455fd779）・49563678316（fc2abab682）、どれも success。push の直前に cloudflare が2回進んだため、2回取り込んで確かめ直した（衝突なし）
+- cloudflare へ 8d5eeec8e0..fc2abab682（ログ・決定・docs/notes/research-candidates.md の3つだけ）。このあと最終ログを docs/logs のみで追いの push
+
 ## 報告
 
 - 状態: 完了
@@ -111,7 +116,7 @@ Chat-Ref: CHAT-1215-RSC-71
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-RSC-71.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-rsc-en-log
 - 確認用URL: なし
-- マージ: （マージの後に書く）
+- マージ: ログ・決定・docs/notes/research-candidates.md（8d5eeec8e0..fc2abab682、このあと最終ログを docs/logs のみで追いの push）
 - issue: #226（着手中のコメントと、結果のコメント2件。issuecomment-7738248471・issuecomment-7738248855。本文・state・ラベルは変えていない）
 - 判断が必要なこと:
   - 文言 68件・対訳表 159語の案を #226 に置いた。どの案を採るかは平野さんの判断（#226 の着手の時機は 2026-12-09 の決定のまま）。
@@ -126,12 +131,12 @@ Chat-Ref: CHAT-1215-RSC-71
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 567568b4）: https://github.com/retroeater/mj-logs/tree/main/guide/567568b4
+ガイド文書（この版を写した時点の最新、mj 1c1e936f）: https://github.com/retroeater/mj-logs/tree/main/guide/1c1e936f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1c1e936f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md
