@@ -267,17 +267,58 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - 46 ページ（調べ方の 44 と `?name=` 付きの leagues 2）× 10 条件（明暗 × 4 幅、touch 390、reduce 1280）。状態 14108、誤り 0
 - 計算値の違い: `.mj-houou-card`（a・button.mj-pro-cat・button.mj-cal-row・button.mj-pro-ics-copy）の `transition-property` が none → all（初期値）だけ。消した宣言の性質だけで、ほかの性質・矩形は同じ
 - 画素だけの違い 157 状態: ページの全要素の計算値を比べると、矩形の違いは 0。性質の違いは `align-items`（form と ⓘ の span。消した宣言の性質）と、カスタムプロパティの並びのずれ（`--mj-saikyo-gutter` が無くなった分、位置で比べると後ろがずれる。値は同じ）だけ
-- 違う画素の範囲: saikyo/2026/20261213.html の 2 か所（写真の列・帯の右上）は、効きが同じ CSS（A に使わない規則を 1 つ足したもの）の撮り直しでも同じ範囲に出たので、描画の揺れ。AI 検索の欄に打った状態（候補の一覧を開く）の 6×3 画素は、候補の枠の左下の角丸のふちで、撮り直しでは出なかった。切り分けを続ける
+- 違う画素の範囲: saikyo/2026/20261213.html の 2 か所（写真の列・帯の右上）は、効きが同じ CSS（A に使わない規則を 1 つ足したもの）の撮り直しでも同じ範囲に出たので、描画の揺れ。AI 検索の欄に打った状態（候補の一覧を開く）の 6×3 画素（候補の枠の左下の角丸のふち）と ⓘ の行は、撮り直しでは出なかった
+- 切り分け（jwrc/・404・houou/ の 3 ページ × 4 条件）: 最終の CSS（form の `align-items` を戻したもの）では出て、さらに `.mj-houou-ask-info` の `align-items` を戻すと出ない。効きが同じ CSS では出ない。→ ⓘ の `align-items` は画素に効くので戻した（93d9311374。表は「残す」に直した）
+- 戻した後の style.min.css（93d9311374）で、画素の違いが出た 32 ページを 10 条件で撮り直した（状態 10010、誤り 0）。計算値の違いは `.mj-houou-card` の `transition-property` だけ。画素の違いは、効きが同じ CSS の撮り直し（同じ 32 ページ × 10 条件）で同じ範囲に出るものを除くと 5 状態で、どれも ouka/players/?name=…&view=total の成績のグラフの線（SVG の曲線）のふち（3〜7 × 2〜7 画素）。ページの全要素の計算値と矩形は同じで、効きが同じ CSS の撮り直しでも同じページのグラフの線の別の点に同じ種類の違いが出るので、描画の揺れとした
+
+### 次の回の項目（残りの系統をまとめた回）
+
+- 効いていない `transition: none`・`transform: none`（自己レビューの指摘。この回の対象の外）: reduce の `.mj-houou-term, .mj-houou-term:has(.mj-houou-term-hit:active){transform:none}`、無条件の `.mj-houou-race .mj-race-round`・`.mj-houou-term`・`.mj-houou-race .mj-race-seg button` の `transition: none`
+- docs/notes/design.md の `gap` の例は、厳密には段組み（multicol）のコンテナにも効く（style.css に段組みは無い）
+- docs/notes/saikyo-page-design.md の `--mj-saikyo-gutter` を消した記録が 427 行と 487 行の 2 か所（487 行は参照にとどめる）
+- capture.mjs（最強戦の宣伝動画の撮影）の場面 2 の筋書きの作り直し（`.mj-saikyo-n-hit-toggle`・`#saikyo_player_filter` が無い）
+
+### design.md の書き方を直した件（#492 の表）
+
+| 知見 | 選んだ層 | 理由 |
+|---|---|---|
+| `min-width` は箱を作るふつうの要素（flex・grid の子でなくても）に効く。描画に効かない例として「flex・grid でない要素の `min-width`」と書くと、効く宣言を消す読み方になる | 文書（docs/notes/design.md「更新のしかた」の描画に効かない宣言の例） | 例の書き方の誤りで、決定（案A）の中身は変わらない。撮り比べで止まる条件が別にあり、テスト・hook で確かめる性質のものではない。4 つのガイド文書は変えない |
+
+### 状態
+
+- 2 回目の自己レビューの後に、撮り比べで見つけた画素の違い（止まる条件の「既知のノイズのほかに画素の違いが出た」に当たる）を直すため、ⓘ の `align-items` を戻した（93d9311374。origin/cloudflare と同じ宣言に戻す 1 行）。docs/notes/self-review.md「収束」のとおり、この直しはレビューを受けていないので、マージせずに判断待ちで止まる
+- http.server（8840）は止めた
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1215-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1215-srv/docs/logs/CHAT-1215-SRV-59.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-srv
+- 確認用URL: プレビューあり（URL は最終報告。Workers Builds は f9d37ff7a8 で success）。見た目は変えない作業なので、この版で見える印は無い（共通ナビの ≡ と AI 検索の欄が今と同じに見える）
+- マージ: 未（平野さんの判断待ち）
+- issue: #734・#528（どちらも閉じない。状態をコメントに書いた）
+- 判断が必要なこと:
+  - ⓘ（`.mj-houou-ask-info`）の `align-items: center` を戻した直し（93d9311374、origin/cloudflare と同じ宣言に戻す 1 行）が、2 回目の自己レビューの後でレビューを受けていない。撮り比べでは、戻した後の画素の違いは描画の揺れだけになった。マージしてよいか（続きの指示で差分だけのレビューを受けてからマージする）
+  - ouka/players/?name=…&view=total の成績のグラフの線のふち（3〜7 × 2〜7 画素、5 状態）を描画の揺れとした。効きが同じ CSS の撮り直しでは同じ状態・同じ点には出ず、同じページのグラフの線の別の点に出た。決まり（同じ CSS 同士の撮り直しでも出る画素の違い）の読み方として、これでよいか
+  - capture.mjs の `.mj-saikyo-n-hit-toggle` は直していない（最強戦の新しいページで場面 2 の筋書き全体が当たらず、指し直す先を決められない）。筋書きを作り直すか
+- 未確認の項目: なし
+- エラー: なし
+
+結果: 確かめた 128 件（表B 119 宣言・#734 の持ち越し 9 件）のうち、消す 14（表B 6・持ち越し 8）、残す 111、確かめられない 2（iOS の入力欄の `font-size: 16px`、placeholder の `opacity: 1`）、対象外 1（reduce の `.mj-houou-term` の `transform: none`、次の回へ）。ほかに `--mj-saikyo-gutter` を消した（読む所が無い）。表の全件は `## 経過`「結果」。
+#734 の持ち越し: `:active` の `transform: none` 4 件・reduce の並びの `.mj-race-round`・`.mj-houou .mj-houou-card` の `transition: none`・`animation: none`・`.mj-houou-trend-plot` の `animation: none` はすべて効いておらず消した。`--mj-saikyo-gutter` は消して saikyo-page-design.md を直した。capture.mjs は直していない（上）。
+撮り比べ: 46 ページ × 10 条件（状態 14108）と、戻した後の 32 ページ × 10 条件（状態 10010）。計算値の違いは消した `transition` の性質だけ。画素の違いは描画の揺れのほか、ⓘ の `align-items` を消した分だけで、戻した（`## 経過`「撮り比べ」）。テストは 3339 件 OK（skipped 1）、JS は pass 195。
+マージした日時: マージしていない。次の回の項目と #492 の表は `## 経過` に書いた。
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dc2bd9f7）: https://github.com/retroeater/mj-logs/tree/main/guide/dc2bd9f7
+ガイド文書（この版を写した時点の最新、mj 0dc2026c）: https://github.com/retroeater/mj-logs/tree/main/guide/0dc2026c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dc2bd9f7.md
