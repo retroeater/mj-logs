@@ -53,15 +53,76 @@ Chat-Ref: CHAT-1215-FCS-33
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: `git log --all --grep CHAT-1215-FCS-33` で該当なし
+- 0章ゲート: 指示文の最後の行が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、この「指示」欄の末尾と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1215-fcs-close は無かったので origin/cloudflare から作った
+- #376: Open（ラベル 状況: 保留・分野: データ・対象: houou_leagues・対象: ouka_leagues）。最後のコメントは FCS-27 の結果（7716895427）で、他セッションの着手中は無い
+- #758: Open（分野: UI/UX・対象: houou_leagues）。最後のコメントは FCS-32 の結果（7725135052）で、他セッションの着手中は無い
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で件名に FCS・昇降級・forecast を含むもの: この指示の work/1215-fcs-close だけ（work/1215-fcs-tap は FCS-32 でマージ済み）
+
+### 1. 残る作業の一覧
+
+読んだもの: #376（本文と 47 件のコメント）・#758（本文と 20 件のコメント）、CHAT-1211-FCS-12〜CHAT-1215-FCS-32 のログの `## 報告` の「判断が必要なこと」「未確認の項目」（FCS-04〜11 の分は後の指示で答えが出ている）。
+
+| # | 残る作業 | 出どころ | 移し先 |
+|---|---|---|---|
+| 1 | `import-houou-ampai.yml` を cloudflare で初めて手動実行して確かめる（第43期後期 第5節、2027-01-14 の予定）。以後の節・期の取り込みの運用。Ampai の名前は名寄せを通さない（今の登録名の前提。ずれたら CSV の経路の確かめや登録名の照合で分かる） | 指示文の前提1、#758 本文、FCS-13・FCS-18 | 新しい運用の issue |
+| 2 | Search Console で houou/forecast/ のインデックス登録を確かめる（2026-12-22 の予定） | 指示文の前提2、#758 本文の段2「公開後の確かめ」 | 新しい運用の issue |
+| 3 | 女流桜花の昇降級予測の公開（来期。A の決定戦の最終節の扱いが要る） | 指示文の前提3、#376 の題・ラベル（対象: ouka_leagues） | 新しい運用の issue |
+| 4 | 「canonical は既定で出さない（#113）」の古い記述の整理（static-generation.md・title-pages.md・video-wayhome.md・saikyo-page-design.md・site-findings.md など） | 指示文の前提4、FCS-15 の「判断が必要なこと」 | #560（canonical をページの種類ごとに見直す。開いている）へのコメント |
+| 5 | Safari の実機で、検索欄を全選択して IME で打ち直したときに絞り込みが解けないか（確定の入れ直しで欄が一瞬空になる実装なら解ける。未確認） | FCS-29 の「未確認の項目」 | 新しい運用の issue（確かめ） |
+| 6 | Firefox で表の `overflow` が行のリンクの `::after` を切ること（Chromium と iPhone の実機〈FCS-32〉では確かめ済み） | FCS-31 の「未確認の項目」 | 新しい運用の issue（確かめ） |
+| 7 | 行全体のリンクの言い方の小さな直し2件（test_table_row_link.py の docstring と design.md「行全体のリンク（表）」が pro/ も 2026-12-15 に再現したと読める／`簡略化:` の「結合子〈見逃す〉」に誤検出の例が抜ける） | FCS-32 で #758 に移した（7725135052） | 新しい運用の issue（小さな直し） |
+
+残りでないもの（確かめた）:
+
+- 評価の文書（docs/notes/houou-forecast-eval.md）は済み。外に出すのは聞かれたときだけ（決定済み）
+- #758 本文の「公開の前に直すかを決める項目」（FCS-12 のレビューの任意の指摘2つ）は FCS-14 で直し済み（style.css の該当のコメントは `td.mj-fc-prob` の規則の上にある）
+- FCS-15 の「cloudflare.md の canonical の列挙に forecast を足すか」は済み（docs/notes/cloudflare.md の canonical の節に `forecast/` がある）
+- FCS-16 の「卓一覧」の確かめは、第1〜3節を CSV から取り込んだ（FCS-17〜19）ので要らない
+- FCS-23 の X の投稿の URL は FCS-30 で記録済み。#758 の段2「公開後の確かめ」の質問欄は、昇降級予測に質問欄が無いので対象外（FCS-22）
+- FCS-13 の「昇降級予測だけの対象のラベルを作るか」は、この指示の前提（新しいラベルは作らない）で作らない
+
+移し先が決められないもの（平野さんの判断が要るもの）: なし
+
+### 同じ論点の issue（search/issues、クローズ済みを含む）
+
+- 「昇降級予測」: #758・#376 のほか、#587（open・保留。進行中の期の途中成績を houou/ のほかのページに出すかの検討。コメントで R_昇降級予測を出どころの候補に挙げている）・#735（closed。予測モデルの試し）。#587 は昇降級予測の運用とは別の論点（ほかのページに出すか）なので、新しい issue からは関連としてリンクするだけにする
+- 「import-houou-ampai」「インデックス 登録 forecast」: #376・#758 だけ
+- 「女流桜花 昇降級」: #369（open。昇降級のヒートマップ）・#712 など。女流桜花の予測の公開そのものの issue は無い
+- 「Ampai」: #221（Ampai 取得基盤）・#223（速報再生成）・#587 など。取り込みの運用（import-houou-ampai.yml）の issue は無い
+- 「canonical」: #560（open）が 4 の論点そのもの。指示文の前提のとおりそこへコメントする
+
+### docs の #376・#758 を指す箇所
+
+docs/logs・docs/decisions を除き `#376`・`#758` を検索した。docs の該当は docs/new-page-checklist.md（`term`・`group` の由来）・docs/notes/github-actions.md（import-houou-ampai.yml の由来）・docs/notes/houou-forecast-eval.md（対象のページ）・docs/notes/page-announcement.md（実例の表）・docs/notes/static-generation.md（ページの一覧）・docs/notes/houou-top.md（カードの由来）で、どれも由来の記録。残る作業の受け皿として指す箇所は無い（docs/handover.md にも無い）。コード（style.css・assets・scripts・ワークフロー）のコメントも由来だけで、この指示の範囲（docs だけ）の外。付け替える箇所なし
+
+### 2. 起票・移し・クローズ
+
+- 運用の issue を起票: #769「昇降級予測の運用（取り込み・確かめ・女流桜花の公開）」 https://github.com/retroeater/mj/issues/769 （ラベル 分野: データ・分野: UI/UX・対象: houou_leagues・対象: ouka_leagues。状況のラベルは付けていない）。本文に残る作業 1〜3・5〜7、経緯、#376・#758・#560・#587・#369 へのリンク、カレンダーの予定の日付（2026-12-22・2027-01-14）
+- 4 の受け皿: #560 にコメント（7736633776）。当たった docs は static-generation.md・title-pages.md・video-wayhome.md・saikyo-page-design.md・site-findings.md。docs/new-page-checklist.md の段2 は今の基準（cloudflare.md）への参照に直っていたので除いた。投稿の後、直し方の見込みを「チャット側の前提」と書いていたのを「Code の案」に直した（PATCH）
+- #376: 閉じる理由と移し先のコメント（7736644096）、「状況: 保留」のラベルを外して closed（completed）
+- #758: 閉じる理由と移し先のコメント（7736644405）、closed（completed）。状況のラベルは元から無い
+
+### 3. docs
+
+- docs/decisions/houou.md にこの指示の節を足した（決定・チャット側の前提・Code の判断）
+- 付け替えた docs: なし（「1」の「docs の #376・#758 を指す箇所」）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0dc2026c）: https://github.com/retroeater/mj-logs/tree/main/guide/0dc2026c
+ガイド文書（この版を写した時点の最新、mj e4ec2537）: https://github.com/retroeater/mj-logs/tree/main/guide/e4ec2537
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dc2bd9f7.md

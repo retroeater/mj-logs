@@ -126,18 +126,42 @@ run 49550318051 success。シート 333行（自動 333）・足す行 0件・�
 
 - 1回目（df6d4556a4 まで）: 要修正1件 — 題に U+FFFE・U+FFFF が入るとフィード全体が XML として読めなくなる。→ db757c5f1b で XML 1.0 に書ける文字だけを残す形にした。提案から直したもの: 手で書いた ID の URI に書けない字を `%` の形に（自動の ID は変わらない）・属性の引用符と `//` で始まる URL の検査。コミット済みの feed.xml は直しの前後で同じ
 - 1回目の提案で直していないもの（判断が必要なこと）: job `updates_json` のコミットの件名が `chore: update top/updates.json via GitHub Actions` のまま feed.xml と記録も入る／https の URL に空白・日本語があってもそのまま出す（手書きの行だけ）／フィードの `updated` は古い項目の題の直しでは変わらない
+- 2回目（db757c5f1b）: 要修正1件 — 「ID」に孤立サロゲート（壊れた文字）があると、ID を URI の形にする所で例外になり運行が落ちる。**直していない**（往復は2回まで。2回目の後に直すと未レビューになる）。同じ入力では、その前の top/updates.json の書き出しが同じ理由で先に落ちる（手元で確かめた: `json.dumps(ensure_ascii=False)` の結果を UTF-8 で書くと UnicodeEncodeError）ので、今回足した経路には届かない。直すなら `quote(xml_clean(r.id), …)` の1か所（判断が必要なこと）。提案: サロゲートを落とす検査が無い／手で書いた ID の `%` は `%25` になる（一意で安定。害なし）
+- レビューが確かめた事項: 全コードポイントで XML 1.0 に書ける文字の範囲と一致。自動の ID は符号化で変わらない。コミット済みの feed.xml は今のコードの出力と一致。Atom の必須要素・日時の形・link。JSON の中身は前と同じ。`_headers` の規則の形と順序。link rel は index.html だけ。文書はコードと合う
 
 ## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1215-top
+- ログ: https://github.com/retroeater/mj/blob/work/1215-top/docs/logs/CHAT-1215-TOP-96.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-top
+- 確認用URL: プレビューあり（URL は最終報告）。/feed.xml とトップ。この版で見えるはずの印: /feed.xml が開き、項目が7件（先頭の id が `tag:ryoei.pro,2026:updates/b-9784847087141`）。トップのソースの `<head>` に `application/atom+xml` の link が1つ
+- マージ: 未（平野さんの判断待ち）
+- issue: #275（本文を書き直した。open のまま）
+- 判断が必要なこと:
+  - マージの可否。プレビューの /feed.xml は 200・`application/atom+xml; charset=utf-8`・項目7件（経過の表。すべて「表示」が Y の行）、トップの link rel は1つ
+  - URL の無い行は載せて、行き先をトップ（`https://ryoei.pro/`）にした。これでよいか（載せない形もある）
+  - ID の無い手書きの行はフィードに載せない（トップの「お知らせ」には出る）。フィードに流したい知らせには ID を書く運用になる。これでよいか
+  - サイトマップ・llms.txt・navbar・static-generation.md「ページの一覧」には載せていない（ページではない。入口はトップの link rel だけ）。これでよいか
+  - 本番の /feed.xml を検索結果に出さない指定（`X-Robots-Tag: noindex`。予定の .ics には付けている）は付けていない。付けるか
+  - レビュー2回目の要修正（ID の孤立サロゲートで落ちる。JSON の書き出しが先に落ちるので今回の経路には届かない）を直すか。直すなら1か所で、直した後は未レビューになる
+  - レビュー1回目の提案3件を直すか: job `updates_json` のコミットの件名（`chore: update top/updates.json …` のまま feed.xml も入る）／https の URL の空白・日本語をそのまま出す／フィードの updated は古い項目の題の直しでは変わらない
+  - フィードの題は「ryoei.pro の更新情報」、項目は題・リンク・日時・種類だけ（本文なし）にした。これでよいか
+- 未確認の項目:
+  - job `updates_json` が feed.xml を push する流れは実走していない（dry run では動かない。この指示では本物のシートに書かない）。マージ後の最初の朝の運行で、feed.xml が変わった日にコミットされるかを、Code かチャット側が実行ログとコミットで確かめる
+  - 本番の /feed.xml の Content-Type（プレビューでは確かめた。マージ後に本番で `curl -I` すれば済む）
+  - 実際のフィードリーダーでの購読は試していない（XML として読めること・必須要素は確かめた）。平野さんがプレビューか本番の URL をリーダーに入れれば済む
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0dc2026c）: https://github.com/retroeater/mj-logs/tree/main/guide/0dc2026c
+ガイド文書（この版を写した時点の最新、mj e4ec2537）: https://github.com/retroeater/mj-logs/tree/main/guide/e4ec2537
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dc2bd9f7.md

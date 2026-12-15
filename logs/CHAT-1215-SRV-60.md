@@ -59,15 +59,57 @@ CHAT-1215-SRV-59 の判断待ち3件の答えを入れ、SRV-59 の削除（共�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示文の最後の行がログの `## 指示` の末尾と一致した
+- 同じ Chat-Ref のコミットは無い。work/1215-srv はリモートにある（790a65a7ac）。93d9311374 は work/1215-srv にある。#734・#528 は open
+- 雛形の行（Chat-Ref・マージ・作業ブランチ・作業ブランチの片付け・貼る時機・共通手順）は揃っている
+- 着手中のコメント: #734 issuecomment-7736498079、#528 issuecomment-7736498342
+- 前提の「指しているクラスが SRV-57 で消えた」: ページから消えたのは最強戦のリニューアル（ec32f78769・10e3fa4f3e）で、SRV-57（dfd66c3e5b）は使われなくなった CSS を消した。#768 の本文は両方を書いた
+
+### 取り込み
+
+- origin/cloudflare が進んでいた（style.css を含む 53 ファイル）ので `git merge --no-edit origin/cloudflare`（659d87fcf5）
+- 衝突は docs/decisions/site-review.md の末尾の追記どうし（ours: `## 2026-12-15（CHAT-1215-SRV-59）`、theirs: `## 2026-12-15（CHAT-1215-ITJ-07）`）だけで、両方の節を残した。解いた後の該当箇所:
+
+```
+- 状態: 判断待ち（ⓘ の `align-items` を戻したのが 2 回目のレビューの後で、レビューを受けていないためマージしていない）
+- 作業中の回答: なし
+
+## 2026-12-15（CHAT-1215-ITJ-07）
+
+- 決定（平野さん）: 「櫻井良輔」と「桜井良輔」は同じ人と扱う（…）
+```
+
+- style.css・style.min.css は自動で併合された。`python3 scripts/build_style_min.py` で作り直しても差分なし。origin/cloudflare との差分の行（`git diff origin/cloudflare -- style.css`・`style.min.css` の +/- の行）は、SRV-59 の差分（`git diff 473cd5f71f 790a65a7ac`）と同じだった。「style.min.css が SRV-59 の HEAD と変わった」は、cloudflare の分を除いて変わっていない、と読んだ
+
+### 直し
+
+- docs/notes/design.md「更新のしかた」の描画の揺れ（SRV-56 で足した箇所）を「中身が同じ CSS 同士を撮り直しても、同じ種類の描画〈同じ線・同じ図〉に出る画素の違い。同じ状態・同じ点に出なくてよい」に広げた。全要素の計算済みスタイルが同じことと、止まる条件は変えていない（0a20290ff4）
+- capture.mjs の場面2の前に注記を 1 行入れた（コメントだけ。`node --check` 通過）。場面3 の `#saikyo_results` も今のページに無いので「場面2〜」と書いた。capture.mjs は `.github/`・`workers/`・`scripts/` のどこからも呼ばれていない（手で撮るときだけ走る）
+- 同じ論点の issue の検索（`is:issue` で「最強戦 宣伝動画」「promo_video」「capture.mjs」「宣伝動画」）: #667（title/ の撮影）と #637（未使用 CSS の記録）が近いが別の論点なので、#768 を起票した
+- テスト: `python3 -m unittest discover -s scripts/tests` 3353 件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` pass 228 / fail 0（取り込みで件数が増えた）
+
+### 自己レビュー
+
+93d9311374 と 0a20290ff4 を新しい文脈のサブエージェントに渡した。要修正なし。戻した宣言は 473cd5f71f・origin/cloudflare と同じ位置・値、`test_style_min*` 12 件 OK、ⓘ の見た目に要る宣言で消えたものは無い（消えたのは計算値が同じ `font-size: 1rem` だけ）、design.md の文言は決定のとおり、注記はコメントだけで正確。
+
+| 指摘 | 扱い |
+|---|---|
+| 注記の括弧の中に `#saikyo_results` も足すと列挙が漏れない（提案） | 見送り（#734 へ） |
+| 決定は「場面2」、注記は「場面2〜」（提案。注記の方が実物に合う） | 意図どおり（場面3 も今のページに合わないため） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0dc2026c）: https://github.com/retroeater/mj-logs/tree/main/guide/0dc2026c
+ガイド文書（この版を写した時点の最新、mj e4ec2537）: https://github.com/retroeater/mj-logs/tree/main/guide/e4ec2537
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0dc2026c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4ec2537/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dc2bd9f7.md
