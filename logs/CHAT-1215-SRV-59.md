@@ -131,7 +131,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 6605 | `.mj-nav-row-sub` | `font-size: 0.8125rem` | 残す | 変わる（rect, block-size, height）: dark-1280 /about/ nav-menu |
 | 6606 | `.mj-nav-row-sub` | `font-weight: 400` | 残す | 下の段の行（今の項目では作られない。子を足して再現した状態で効く） |
 | 6613 | `.mj-houou-ask-form` | `display: flex` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
-| 6614 | `.mj-houou-ask-form` | `align-items: center` | 消す | 子（入力欄・送るボタン）がどちらも高さ 44px で、center と既定の stretch で位置が同じ |
+| 6614 | `.mj-houou-ask-form` | `align-items: center` | 残す | 字だけを拡大したとき（Firefox の文字だけのズームなど。約 185% から）入力欄が 44px を超え、送るボタンを上下の真ん中に置く。Chromium の既定では差が出ない（自己レビューの指摘で消した後に戻した） |
 | 6615 | `.mj-houou-ask-form` | `gap: 8px` | 残す | 変わる（rect, inline-size, perspective-origin）: dark-1280 / nav-ask-open-early |
 | 6616 | `.mj-houou-ask-form` | `padding: 4px 4px 4px 16px` | 残す | 変わる（rect, block-size, height）: dark-1280 / nav-ask-open-early |
 | 6617 | `.mj-houou-ask-form` | `border-radius: 12px` | 残す | 変わる（border-end-end-radius, border-end-start-radius, border-start-end-radius）: dark-1280 / nav-ask-open-early |
@@ -235,7 +235,7 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 | 3937 | `.mj-houou-term, .mj-houou-term:has(.mj-houou-term-hit:active)` | `transform: none` | 対象外 | 効いていない（ほかに transform が無い）。次の回へ |
 | 3398 | `.mj-race-row, .mj-race-rk, .mj-race-band, .mj-race-table, .mj-race-round` | セレクタ `.mj-race-round` を外す（transition: none）` | 消す | `.mj-race-round` に transition が無い（動きを減らす条件で変わらない） |
 
-件数: 消す 16（表B 8・持ち越し 8）、残す 109、確かめられない 2、対象外 1（reduce の `.mj-houou-term` の `transform: none`。この回の対象の外で、効いていないので次の回へ回す）。
+件数: 消す 15（表B 7・持ち越し 8）、残す 110、確かめられない 2、対象外 1（reduce の `.mj-houou-term` の `transform: none`。この回の対象の外で、効いていないので次の回へ回す）。
 
 - 表B の `.mj-houou-ask-form` の `background` は、今は後の `.mj-nav-ask-panel .mj-houou-ask-form`（同じ値）に負けて一度も勝たない。重なる 2 つのうち後ろの規則（パネルの中の言い直し）を消し、部品の規則を残した
 - `.mj-nav-row-sub` の `font-weight: 400` は、子を足して作った行で効く（太字の行の中の下の段）。今の項目では作られないが、nav.js が作る形なので残した
