@@ -59,6 +59,32 @@ Chat-Ref: CHAT-1215-RSC-70
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 無し
+- XXX の重複: RSC は既存の識別子の続き
+- 0章ゲート: `## 指示` の末尾が指示文の最後の行と一致
+- 冒頭の雛形の行: Chat-Ref・マージ・貼る時機・共通手順の欠けなし
+- issue: 指示に対象の issue は無い（結果で起票する）。同じ主題の issue は無い（`AI 検索 点検` の検索で #654〈週次の運用〉などだけ）
+- 未マージの `work/` で scripts/research_candidates.py を変えるもの: 1115-rsc-autowrite（マージしない決定済み）と 1215-rsc-en（RSC-71 の種別 U。parse_args・main を変える）。この指示では **research_candidates.py を変えず**、ワークフローの分岐から Node を直接呼ぶので、同じ関数は変えない（止まらない）
+- 決定との食い違い: 指示の前提の「ワークスペースの上限 $160・$200 へ引き上げを依頼中」は、RSC-71 で記録した決定（2026-12-15 22:53 の画面で上限 $200）で済んでいる。前提が古いだけで決定どうしの矛盾ではないので止まらない
+- work/1215-rsc はマージ済みだったので、ローカルの work/1215-rsc を origin/cloudflare まで fast-forward した
+
+### 作り（work/1215-rsc-ask、マージしない）
+
+- scripts/ask_audit.mjs: 本番の `workers/ask/src/ask.mjs` の `ask()` を、作り物の D1（`workers/ask/test/fake-d1.mjs` のメモリの sqlite。問いごとに新しく作る）と、`https://api.anthropic.com/v1/messages` だけを通す fetch で呼ぶ。deps は index.mjs と同じ組み方（data*.json を読む・`useVariants`）。要求の形は画面（assets/top_ask.js）と同じ `{question, contest: "all", context}`。モデル・effort・max_tokens・system は ask.mjs の callClaude のまま（本番と同じ Haiku 5.5）
+  - route（`/api/ask` の振り分け）は通さず ask() を直接呼ぶ。上限の数えと記録のコードは作り物の D1 に対してだけ動く。weekly.mjs（ブック）は読み込まない。Google の認証は V では飛ばし、SHEETS_READER_SA_KEY も渡さない
+  - 判定: 問い・最終の答え（lead・answer・notes）・記録の型と引数・2回目に渡した入力（`{question, result(s)}`）を別の Claude（入力 `model`）に渡し、誤り・言い過ぎ・答えていない・問題なしの1つと理由を json_schema で返させる
+  - 費用の上限は要求の前の見込みで止め、ask() が握る例外（上限・URL の守り）は返った後に投げ直す。所要25分で止めて表を出す（ジョブの timeout 30分の前）
+  - 出力の `{` `}` は全角にする（RSC-71 で、ジョブのログが Secret の行と同じ文字を伏せたため）
+- .github/workflows/research-candidates.yml: 種別 V を足し、V のときだけ `node scripts/ask_audit.mjs` を呼ぶ
+- scripts/ask_audit_questions.json: 問い100件（鳳凰戦 22・女流桜花 15・WRC 12・WRC-R 10・最強戦 15・横断 26。答えにくい問い 25件）。週次の書き出しの実際の問いはブックにあり、ブックに触れない決まりなので **0件**（使っていない）
+- コミット: 347879769d（種別 V）、1be1527bbd（レビューの指摘）
+- テスト: scripts/tests/js/ask_audit.test.js 11件。`node --test scripts/tests/js/*.test.js` 251件 OK、`python3 -m unittest discover -s scripts/tests` OK。新しいテストは修正前のコードで 4件落ちる
+- レビュー1回目（新しい文脈のサブエージェント）: 必須2（ask() が上限・URL の守りの例外を握って 503 を答えとして進む／100件で timeout 30分を超えうる）・任意6 → 1be1527bbd で直した（writeMany の実経路のテストは足していない）
+
 <!-- guide-links -->
 ---
 
