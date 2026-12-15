@@ -61,17 +61,42 @@ CHAT-1215-TOP-96 の RSS（/feed.xml）に検索結果に出さない指定を�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 0件。work/1215-top はリモートにあり、先頭は CHAT-1215-TOP-96 の報告のコミット b90cda88e0（手元と同じ）
+- #275 は open、他セッションの着手中なし（コメントは CHAT-1215-TOP-96 の2件）
+- 指示欄の末尾は指示文の末尾と一致。雛形の行の欠けなし
+
+### 手順1
+
+- CHAT-1215-TOP-96 のログの状態を「判断待ち / 続き: CHAT-1215-TOP-98」にし、「判断が必要なこと」の8項目の末尾に回答を書いた（6f7ebf69fa。ほかの欄は変えていない）
+
+### 手順2
+
+- 未マージの work/ との重なり（この作業ブランチの差分の14ファイルと docs/notes/cloudflare.md）: origin/work/1103-ryo5 が docs/notes/github-actions.md の `fetch-x-posts.yml` の行を変えている（こちらは `update-sns-book.yml` の行。別の行）。ほかは無し
+- `git merge --no-edit origin/cloudflare`: 衝突なし（d0fd2dc4bd。入ったのは style.css・style.min.css・scripts/promo_video/saikyo/capture.mjs・docs）。作業ブランチ側のファイルとは重ならない
+- noindex: `_headers` の `/feed.xml` の規則に `X-Robots-Tag: noindex` を1行足した（予定の .ics と同じ形）。docs/notes/updates-feed.md「フィード（`feed.xml`）」の配信の行に書き足した（24537f40c5）。docs/notes/cloudflare.md には `_headers` の個々の規則の説明が無いので足していない（.ics の noindex も pro-pages.md 側にある）。ほかのコードは直していない
+- `python3 -m unittest discover -s scripts/tests`: Ran 3358 OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: 228 pass
+- トップの再生成（regenerate-page.yml、target_page: top_page、作業ブランチ 24537f40c5）: run 49556789614 success、bot のコミットなし（index.html は変わらない）
+- check-assets.yml（作業ブランチ 24537f40c5）: run 49556794017 success
+- 差分のレビュー（新しい文脈のサブエージェント、1回。対象は noindex の直しと取り込みの結果）: 要修正なし。確かめた事項: `_headers` の書式と順序、本番では `/feed.xml` と `/*` だけが当たり値の二重・消失は起きない、取り込みで作業ブランチ側の変更に欠けなし（マージ後の差分は `_headers` と updates-feed.md だけ）。提案（直していない）: docs/notes/cloudflare.md に触れていない・`_headers` の2行を見る検査は無い（設定の1行）・マージ後に本番でヘッダーを確かめる（下で確かめた）
+
+### 手順3
+
+- プレビュー（Workers Builds、24537f40c5 の版。UA に mj-internal）: `/feed.xml` は 200、`content-type: application/atom+xml; charset=utf-8` と `x-robots-tag: noindex` の両方がある。中身は前の版と同じ（sha256 一致、項目7件）。トップの `<head>` の link rel は1つ
+- ただしプレビュー（workers.dev）は、前からあるホスト指定の規則でも noindex が付く。`/feed.xml` の規則が効いているかはプレビューでは見分けられないので、マージ後に本番で確かめた（下）
+
 ## 報告
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3fb30085）: https://github.com/retroeater/mj-logs/tree/main/guide/3fb30085
+ガイド文書（この版を写した時点の最新、mj 44b11c78）: https://github.com/retroeater/mj-logs/tree/main/guide/44b11c78
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fb30085.md
