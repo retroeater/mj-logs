@@ -63,9 +63,45 @@ CHAT-1215-ANL-01 の判断待ちに答え、決まった変更（★の有無の
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`XXX`（ANL）は CHAT-1215-ANL-01 の続きで、重複ではない
+- 指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 0. 「指示」欄の末尾の行は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- #550 の state: open
+- 作業ブランチ: origin/work/1215-anl はリモートにあり（09e5004453）、ローカルと同じ。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので `git merge --no-edit origin/cloudflare` で取り込んだ（dc5dc45d43、衝突なし）。取り込んだ index.html の `<head>` にも `assets/hit.js` の行が残っていることを確かめた
+- ログを先に push した（3f46508ce0）
+- #550 に、止めたことと決定を書いたコメント（判断待ち）を書いた。着手中のコメントは、コードに触れる前に止まったので別には書いていない
+
+### 止まる条件の確かめ
+
+- `workers/ask/` を変える必要: 着手前の時点では無い
+- お気に入りの保存の場所: `mj:favorites` に書くのは assets/pro.js（`writeFavorites`、pro/ の個別ページの ☆）だけ。assets/top.js・live.js・title.js・calendar.js は同じキーを読むだけ（`grep setItem`）。別の保存場所は無く、止まる条件に当たらない
+- /about/ の「お気に入り（★）・最近見た選手など」の項: scripts/generate_about_page.py の該当の文は「この端末のブラウザにだけ保存し、保存した内容はサーバーに送りません。ほかの端末には引き継がれません。」で、決定の「今」の文と一致
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）が〈scripts/generate_about_page.py・about/index.html・assets/hit.js・docs/new-page-checklist.md〉を変えているか: **origin/work/1215-prp（CHAT-1215-PRP-184、判断待ち）が docs/new-page-checklist.md「localStorage の規約」の「保存する項目」の行を変えている**（`mj:ics-prompted` の項目を、お気に入り #287 の後ろに足す）。この指示で `mj:last-visit` と `mj:top-seen` を足す先は同じ1行（項目を「/」で区切って1行に並べた箇条）なので、「同じ行を変えている」に当たる。ほかの3ファイルを変えている未マージのブランチは無い
+- 止まる条件に当たったので、手順1のうち記録（前のログの状態・決定の記録・#550 のコメント）だけを行い、手順2（実装・/about/・文書の直し・再生成）には手を付けずに止めた
+
+### 参考（止まる条件ではない）
+
+- work/1215-prp は assets/pro.js の `initFavorite` を変えているが、計測の部品（assets/hit.js の `clickName`）が見る `[data-fav-slug]`・`aria-pressed`・`[data-ics-copy]`・`.mj-pro-ics-menu` の付け方は変えていない（差分を grep）
+
 ## 報告
 
-（作業中）
+- 状態: 判断待ち
+- ブランチ: work/1215-anl
+- ログ: https://github.com/retroeater/mj/blob/work/1215-anl/docs/logs/CHAT-1215-ANL-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-anl
+- 確認用URL: なし（この指示では成果物を変えていない。作業ブランチの成果物は CHAT-1215-ANL-01 のまま）
+- マージ: 未（平野さんの判断待ち）
+- issue: #550
+- 判断が必要なこと:
+  - **止まる条件に当たった**: 未マージの work/1215-prp（CHAT-1215-PRP-184、判断待ち）が、docs/new-page-checklist.md「localStorage の規約」の「保存する項目」の行（`mj:ics-prompted` を足す）を変えている。この指示で `mj:last-visit`・`mj:top-seen` を足す先も同じ1行。★の有無の区分・/about/ の2か所・hit-worker.md の直し・再生成には手を付けていない（記録だけ済ませた）。続け方を決める:
+    - 案A: work/1215-prp を先にマージし、その後の続きの指示で cloudflare を取り込んでから、同じ行に2項目を足す（衝突しない）
+    - 案B: 同じ行の衝突を受け入れて今続ける（後でマージする側が、両方の項目を残して解く。追記どうしの衝突）
+    - 案C: docs/new-page-checklist.md だけを後回しにし、ほかの変更（★の区分・/about/・hit-worker.md・再生成）を続きの指示で先に入れる
+  - 手作業 H1〜H4 とマージの指示に書くべき確かめ（①〜⑧）は、手順3まで進まなかったので直していない（CHAT-1215-ANL-01 の「## 報告」のまま。H3 は決定のとおり専用のサービスアカウント `mj-hit` と新しいブックになる）
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
