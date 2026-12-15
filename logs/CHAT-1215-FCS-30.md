@@ -57,15 +57,44 @@ https://ryoei.pro/houou/forecast/
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 識別子: `git log --all --grep "CHAT-1215-FCS-30"` は0件
+- 作業ブランチ: `git fetch --prune` の後、origin/work/1215-fcs-post・ローカルともに無かったため `git checkout -b work/1215-fcs-post origin/cloudflare`（ログの先行 push df101ef56a）
+- 0章（指示欄の末尾）: 指示欄の最後の行は指示文の最後の行と一致
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
+- #758: state は open。最後のコメントは CHAT-1215-FCS-29 の結果（このセッション）で、他セッションの着手中なし。着手中のコメントを書いた（id 7723357277）
+- docs/notes/page-announcement.md の「実例」の表の昇降級予測の行: あり。内容（告知動画なし・文字の投稿とスクショ・理由・「投稿 2026-12-15 18:00 の予定」）は指示と食い違いなし
+- 表の書き方: ほかの行は投稿文を入れず「<日時> に X へ予約投稿（<URL> ）」の形なので、それに合わせて「2026-12-15 12:00 に X へ予約投稿（18:00 の予定から変えた。<URL> ）」にした（52a6c38feb）
+- docs/decisions/houou.md の FCS-23 の節に、投稿の日時・URL・添付・投稿文（平野さんの入力どおり、コードブロック）と、チャット側の前提を足した
+- テスト: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）、`node --test scripts/tests/js/*.test.js` pass 228・fail 0
+- check-assets: 52a6c38feb で run 49462514262 success
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真、差は docs/decisions/houou.md・docs/logs/CHAT-1215-FCS-30.md・docs/notes/page-announcement.md の3つだけ。`git push origin work/1215-fcs-post:cloudflare` で `abbb0ec10a..4fdd3c5928`
+- #758 に投稿の URL をコメントした（id 7723393435。issue は閉じていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-fcs-post
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-30.md
+- 比較URL: https://github.com/retroeater/mj/compare/abbb0ec10a...4fdd3c5928
+- 確認用URL: なし（docs のみ）
+- マージ: 済（`abbb0ec10a..4fdd3c5928`、docs のみ）。マージ前: テスト OK（Python・JS 228）、check-assets run 49462514262 success
+- 直したこと: docs/notes/page-announcement.md の「実例」の表の昇降級予測の行の「投稿 2026-12-15 18:00 の予定」を「2026-12-15 12:00 に X へ予約投稿（18:00 の予定から変えた。https://x.com/retroeater/status/2132672007808680067 ）」に置き換えた（ほかの行と同じく投稿文は表に入れない形）。docs/decisions/houou.md の CHAT-1215-FCS-23 の節に、投稿の日時・URL・添付のスクショ・投稿文（平野さんの入力どおり）を足した
+- issue: #758（open。コメント 7723357277〈着手中〉・7723393435〈投稿の URL〉）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj abbb0ec1）: https://github.com/retroeater/mj-logs/tree/main/guide/abbb0ec1
+ガイド文書（この版を写した時点の最新、mj fdeaeeef）: https://github.com/retroeater/mj-logs/tree/main/guide/fdeaeeef
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/abbb0ec1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fdeaeeef/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
