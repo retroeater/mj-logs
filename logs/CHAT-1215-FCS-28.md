@@ -138,7 +138,7 @@ Playwright（UA に mj-internal）で、作業ブランチのプレビューを 
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1215-FCS-29
 - ブランチ: work/1215-fcs-pick
 - ログ: https://github.com/retroeater/mj/blob/work/1215-fcs-pick/docs/logs/CHAT-1215-FCS-28.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-fcs-pick

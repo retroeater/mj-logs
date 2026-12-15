@@ -56,6 +56,23 @@ CHAT-1215-FCS-28 の判断待ちへの答え。「選手を探す」の欄の文
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 識別子: `git log --all --grep "CHAT-1215-FCS-29"` は0件
+- 作業ブランチ: `git fetch --prune` の後、origin/work/1215-fcs-pick はローカルと同じ 008ef8fc59（続けて使った。ログの先行 push 9422291057）
+- 0章（指示欄の末尾）: 指示欄の最後の行は指示文の最後の行と一致
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有り（欠けなし）
+- #758: state は open。最後のコメントは CHAT-1215-FCS-28 の結果（このセッション）で、他セッションの着手中なし。着手中のコメントを書いた（id 7719446042）
+- CHAT-1215-FCS-28 のログの状態を「判断待ち / 続き: CHAT-1215-FCS-29」にした（6932e26a6c）
+- 未マージの work/ ブランチ: 変えるファイル（assets/houou_forecast.js・assets/league.js・scripts/tests/js/forecast_pick.test.js・scripts/tests/js/fake_dom.js）を変えているブランチは無い
+
+### 1. 欄を空にしたときの解除（af5339c7bf）
+
+- `assets/league.js` の昇降級予測の分岐だけ: 欄の input で値が空（`trim()` で空。全角の空白を含む）になったら、× と同じく空の名前を渡す。共有の `assets/suggest.js` は変えていない
+- `assets/houou_forecast.js` の `pick('')`: 絞っていなければ何もしない（欄を空にするたびに来るため）
+- テスト: `forecast_pick.test.js` に1本（選んだ後、1文字消しても絞り込みは残る → 空〈'' と空白だけ〉で解ける・表はそのまま・URL の name が消える・シートは全部）。`node --test scripts/tests/js/*.test.js` pass 209・fail 0。直す前（9422291057）の league.js・houou_forecast.js では not ok
+- docs/decisions/houou.md の FCS-28 の節に、この指示の決定を足した
+
 <!-- guide-links -->
 ---
 
