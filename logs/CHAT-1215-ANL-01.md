@@ -106,6 +106,42 @@ Chat-Ref: CHAT-1215-ANL-01
   同じページに「Route pattern matching considers the entire request URL, including the query parameter string.」とあり、ワイルドカードなしのルートはクエリ付きの URL に当たらない（部品はクエリを付けずに送る）
 - WAF: カスタムルール「Block non-GET/HEAD methods」（docs/notes/cloudflare.md）は `/api/ask`・`/api/ask/weekly`・`/cdn-cgi/` のほかの POST を遮断する。`/api/` の下に置いても例外は要る。`POST /hit` の例外を平野さんの手作業に入れる（ダッシュボードの設定で、差分には入らない）
 
+### 手順2（作る）
+
+使った skill: `cloudflare`（D1・Cron Triggers の選び方の確かめ。製品は決定どおり D1）。公式の文書は web-fetch のサブエージェントで読んだ（Routes・Workers Builds の Configuration と Build watch paths・D1 の Get started・Secrets・WAF の custom rules の作成）。
+
+作ったもの（説明は docs/notes/hit-worker.md）:
+
+- `workers/hit/`（Worker `mj-hit`）: ルート `ryoei.pro/hit`、POST `/hit` の受け口（`src/hit.mjs`）、週次の cron（`src/weekly.mjs`、月曜 3:10 JST）、`schema.sql`（`events`・`daily_counts`・`day_totals`）、テスト（`test/hit.test.mjs`・`weekly.test.mjs`・`names.test.mjs`、D1 の作り物 `fake-d1.mjs` は `workers/ask/test/fake-d1.mjs` と同じ形）
+- `assets/hit.js`（送信の部品）と、それを全部の生成ページの `<head>` で読む1行（`scripts/lib/page.py` の `HEAD_TEMPLATE`）
+- /about/ の文（`scripts/generate_about_page.py` の `PRIVACY`。決定の文をそのまま、今の1文の後ろに続けた）と生成物 `about/index.html`（コンテナで `python3 scripts/regenerate.py about_page` が通った）
+- `scripts/tests/js/hit.test.js`、`docs/notes/hit-worker.md`、`docs/handover.md` 6章の表に1行
+
+チャット側の案から変えたこと（理由）:
+
+- 置き場所のパス: `/api/hit` ではなく `/hit`（上の手順1のルートの優先順。公式の文書で確かめられなかった）
+- IP ごとの上限は設けない（IP を元に戻せない形でも扱わない。荒らされても捨てるのは計測の値だけで、費用は1日の全体の上限〈20000件〉で止まる。/about/ の「IP アドレスを書かず」とも食い違わない）
+- 送信の部品を読むページ: トップ・pro/・calendar/ だけでなく全部の生成ページ（`HEAD_TEMPLATE`）。来訪と画面幅の区分を、入口のページに偏らず数えるため。トップの `render()`（work/1215-top が変えている）と `assets/pro.js`（work/1215-prp が変えている）を変えずに済む
+- ★・カレンダー・トップの面のクリックは、ページの JS を変えず、`assets/hit.js` が `document` の `click` を capture で拾う（部品の印: `[data-fav-slug]` の `aria-pressed`、`.mj-pro-ics-menu` の `a`〈`webcal:` かそれ以外〉と `[data-ics-copy]`、`<nav aria-labelledby="top_<面>">` の中の `a` と `[data-top-more]`）
+- 画面幅の区分: 最小の画面幅が 360px になっていたので、360px と 375px の両方で切った（`0-359`・`360-374`・`375-389`・`390-429`・`430-480`・`481-767`・`768-1199`・`1200-`）
+- 来訪のページの系統: `assets/nav.js` の `askSection()`（AI 検索の `section` と同じ値）を `load` の後に使う。Worker の一覧と nav.js の一覧のずれは `names.test.mjs` が落とす
+- 保存が使えない端末（localStorage の読み書きが例外）は来訪を送らない（読み込みのたびに「初回」と数えてしまうため）。自動の閲覧（`navigator.webdriver`）は送らない
+- 週次の再実行の入口（`mj-ask` の `/api/ask/weekly` と Actions のワークフロー）は作らない（新しいワークフローになるため。書き出しはブックの最後の日付より後の日を足すので、失敗した週は次の週の回が拾う）
+
+検証（実行したコマンドと結果）:
+
+- `node --test workers/hit/test/*.test.mjs`: 15件すべて pass
+- `node --test workers/*/test/*.test.mjs`（ask・pros-redirect・scheduler を含む）: 424件すべて pass
+- `node --test scripts/tests/js/*.test.js`: hit.test.js を足して pass（足した直後 234件 pass、名前の衝突の検査を足して hit.test.js は7件 pass）
+- `python3 -m unittest discover -s scripts/tests`: 3353件 OK（skipped 1）
+- ブラウザ（Playwright の Chromium、375px。ページはローカルのファイルを返し、`/hit` は横取りして記録。`navigator.webdriver` は偽にした。スクリプトは scratchpad の使い捨て）:
+  トップを開く → `visit`（section `top`・width `375-389`・visit `first`）、再読み込み → 送らない、書籍の「もっと見る」→ `top-books-more`、書籍の行 → `top-books`、
+  pro/ の個別ページの ☆ → `fav`、もう一度（外す）→ 送らない、カレンダーのシートの「URL をコピー」→ `cal-copy`、calendar/ の Google カレンダー → `cal-google`（section `calendar`）。
+  どれも POST・`content-type: text/plain`・`Origin` 付き。/about/ に決定の文が出る。ページのエラー 0件
+- 見つけて直した誤り: 最初の版は `assets/hit.js` の最上位に `const DAY_MS` などを置き、トップ・pro/・calendar/ で「Identifier 'DAY_MS' has already been declared」になって部品が動かなかった（ほかの classic script と名前がぶつかる）。全体を関数で包んで直し、
+  ほかの `assets/*.js` の最上位の名前を先に宣言してから読む検査（`hit.test.js` の最後）を足した。直す前の版でこの検査が落ちることを確かめた（not ok 7）
+- 全ページの再生成: `regenerate-page.yml` を work/1215-anl で `all`（dry_run なし）で起動した（run 49555263363）
+
 ## 報告
 
 - 状態: 対応中
