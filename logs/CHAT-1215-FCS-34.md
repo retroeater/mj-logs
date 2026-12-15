@@ -76,15 +76,64 @@ FCS のチャット（2026-12-11〜15、CHAT-1212-FCS-13〜CHAT-1215-FCS-33 の2
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: `git log --all --grep CHAT-1215-FCS-34` で該当なし
+- 0章ゲート: 指示文の最後の行が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、この「指示」欄の末尾と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- ガイド文に規則を足す指示の「知見 → 選んだ層 → 理由」の表: あり
+- 作業ブランチ: work/1215-fcs-retro は無かったので origin/cloudflare から作った
+- 対象の issue: 指示文に無し（着手中コメントの対象なし）
+- 未マージの work/ ブランチで docs/notes/chat-routines.md・docs/decisions/operations.md を変えているもの: なし
+
+### 1. 同じ論点の issue と追記先
+
+- search/issues（クローズ済みを含む）で「予約 文面」「send_later」「予約 カレンダー」「スケジュール済みタスク 文面」: 予約（send_later）の文面やカレンダーとの役割分担を扱う issue は無い（当たったのは道場部の同期の通知の文面 #503・予約実行の Worker #504・#505 など別の論点。send_later は #649〈closed〉の本文に出るだけ）
+- docs/notes/chat-routines.md「期日とカレンダー」を読んだ。予約の項（176〜179 行目）は「時機を待つものは予約を入れる」「届いたら最新のガイド・preferences・カレンダーの予定の説明を読み直す」「予約の文面は1行目に読み直しを書く」「時機を待つ指示文は前もって作らない」、180 行目は「期日の正はカレンダー」。足す1行（変わりうる値は文面でなくカレンダーの予定の説明に書く）は、届いたら予定の説明を読み直す決まりと期日の正はカレンダーの決まりに沿い、矛盾しない。同じ趣旨（文面を後から直せない・変わりうる値を文面に書かない）の記述は無い
+
+### 2. 足した行とほかのガイド文書
+
+- 置いた場所: docs/notes/chat-routines.md「期日とカレンダー」の「時機を待つものは、すべてそのチャットに届く予約（send_later）を入れる」の項の中、「**予約の文面は、1行目に…**」の行の直後（同じ項の続きの行）
+- 文面: 「**予約の文面は後から直せないことがある**（平野さんの PC で動く設定の予約は、文面の変更に PC 側の承認が要る。名前と時刻は直せる。2026-12-15、#376・#758 を #769 に移した後、2件の予約の文面に古い issue の番号が残った）。issue の番号など後で変わりうる値は文面に書かず、対応するカレンダーの予定の説明に書く。」（指示文の案に、事例の日付と出来事を括弧で足した。ほかの行と同じく事例を添える形）
+- ほかのガイド文書（CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md）で予約の文面を扱う記述: docs/notes/chat-side-operations.md の表の行「期日・カレンダー・確認の予約 → chat-routines.md『期日とカレンダー』」（参照だけ）、docs/notes/handover-archive-2026.md の 2026-12-01 の申送り（「予約の文面から始めた」。記録）。docs/logs/_template.md の「未確認の項目」の行は「時機を待つ確かめはチャット側が予約・カレンダーに移す」で、文面には触れない。食い違いは無く、直していない
+
+### 3. 振り返りの記録
+
+- docs/decisions/operations.md の末尾に「2026-12-15（CHAT-1215-FCS-34）」の節を足した（「2026-12-15（CHAT-1215-SUG-12）」の節と同じ形: 決定・直したもの〈知見の表〉・振り返りの記録・約束）
+- 約束の記号: operations.md で使われているのは (bo) まで（`(b[p-z])`・`(c?)` は 0 件）なので、(bp)「指示文の手順が雛形・チェックリストの手順と食い違わないかを送る前に読み合わせたか」・(bq)「指示が同じ日に5本を超える・主題が変わるときに、チャットを分ける提案をしたか」
+- 前回の約束の SUG の節の (c)・(e)・(f) は、節の中だけの記号なので「『2026-12-15（CHAT-1215-SUG-12）』の節の」と添えた
+- テスト: Python 3358 件 OK（skipped 1）、JS 228 件 pass
+- check-assets: run 49562763658 success（head fc23901ac8。文書の上限・警告域の検査を含む）
+- マージ: push 直前の再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1215-fcs-retro:cloudflare`: `6d1809dec7..fc23901ac8`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-fcs-retro
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-FCS-34.md
+- 比較URL: https://github.com/retroeater/mj/compare/6d1809dec7...fc23901ac8
+- 確認用URL: なし（docs のみ）
+- マージ: 済み `6d1809dec7..fc23901ac8`（docs のみ: docs/notes/chat-routines.md・docs/decisions/operations.md・このログ）。check-assets run 49562763658 success、テスト OK（Python 3358 件〈skipped 1〉・JS 228 件）
+- 足した1行: docs/notes/chat-routines.md「期日とカレンダー」の予約の項の中、「**予約の文面は、1行目に…**」の行の直後に「**予約の文面は後から直せないことがある**（平野さんの PC で動く設定の予約は、文面の変更に PC 側の承認が要る。名前と時刻は直せる。2026-12-15、#376・#758 を #769 に移した後、2件の予約の文面に古い issue の番号が残った）。issue の番号など後で変わりうる値は文面に書かず、対応するカレンダーの予定の説明に書く。」（同じ趣旨の記述は無く、置き換え・拡張はしていない）
+- 振り返りの記録: docs/decisions/operations.md の末尾「2026-12-15（CHAT-1215-FCS-34）」（決定・知見の表・振り返りの記録・約束）
+- 約束に付けた記号: (bp) 指示文の手順が雛形・チェックリストの手順と食い違わないかを送る前に読み合わせたか／(bq) 指示が同じ日に5本を超える・主題が変わるときに、チャットを分ける提案をしたか
+- ほかのガイド文書の同じ主題: chat-side-operations.md の参照の行と handover-archive-2026.md の記録だけで、食い違いなし（直していない）
+- issue: なし（同じ論点の issue は無い）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6d1809de）: https://github.com/retroeater/mj-logs/tree/main/guide/6d1809de
+ガイド文書（この版を写した時点の最新、mj 567568b4）: https://github.com/retroeater/mj-logs/tree/main/guide/567568b4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md

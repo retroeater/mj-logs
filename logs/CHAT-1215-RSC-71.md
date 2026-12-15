@@ -90,15 +90,48 @@ Chat-Ref: CHAT-1215-RSC-71
 - 答えの形: 表 `分類｜日本語｜英語の案1｜英語の案2｜推す案と理由`。案1はローマ字の固有名（Hououi など）、案2は括弧の説明付き（Hououi (JPML's top league title) など）、理由は日本語1文。推す案は9語が案2、「現〜」の2語が案1（Reigning）
 - 気づいた点: ローマ字の綴りに揺れがある（十段位 → Juudani など）。対訳表の案として出し、決めるのは平野さん
 
+### 本実行（残りの名前）
+
+- run 49561757388（文言・大会名・リーグ名・段位・支部・都道府県・成績の項目名・役職、上限 $5）: success
+- 実額 $0.6081・要求9回・入力 15,979・出力 27,209。文言 68件・語 148。答えなし 0。どの回も tool_use で終わった（max_tokens・refusal なし）
+- 名前ごと: 文言 $0.1369・大会名 $0.0982・リーグ名 $0.0702・段位 $0.0530・支部 $0.0496・都道府県 $0.0903・成績の項目名 $0.0688・役職 $0.0411
+- この指示の合計: **$0.6635**（試し $0.0554 と本実行。上限 $8 の内）
+- ジョブのログでは `{` `}` が `***` に伏せられていた（Secret のサービスアカウントの JSON の1行目・最終行と同じ文字のため、GitHub が伏せる）。穴の名前の一覧から `{` `}` `}{` に戻し、文言の日本語の列が入力の68件と一致し、`***` が残らないことを確かめてから投稿した（戻す処理は scratchpad の一時スクリプト。コードは変えていない）
+
+### #226 への投稿
+
+- 文言の下訳（68件）: https://github.com/retroeater/mj/issues/226#issuecomment-7738248471
+- 対訳表の案（159語）: https://github.com/retroeater/mj/issues/226#issuecomment-7738248855
+- 2件で収まった（分ける必要なし）。シート・生成物・ページには書いていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-rsc-en-log（ログ・決定・research-candidates.md）、work/1215-rsc-en（種別 U のコードと入力。21c1188076 まで push 済み。マージしない、削除しない）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-RSC-71.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-rsc-en-log
+- 確認用URL: なし
+- マージ: （マージの後に書く）
+- issue: #226（着手中のコメントと、結果のコメント2件。issuecomment-7738248471・issuecomment-7738248855。本文・state・ラベルは変えていない）
+- 判断が必要なこと:
+  - 文言 68件・対訳表 159語の案を #226 に置いた。どの案を採るかは平野さんの判断（#226 の着手の時機は 2026-12-09 の決定のまま）。
+  - ローマ字の綴りがそろっていない。同じ語でも分類や回によって形が違う（Hououi / Houou-i / Houou-sen、Joryu Ouka / Joryu Oka、Juudani / Judan-sen）。長音の書き方を一つに決める必要がある。
+  - モデルが推した案のうち、決めておきたいもの: 入会期を「Class {n}」とすること、日付を ISO 形（{y}-{m}-{d}）にすること、段位を「1-dan」とすること、支部を「Branch (Shibu)」・本部を「Headquarters (Honbu)」とすること、理事を「Board Member」とすること。
+  - 種別の文字 U は RSC-70 と重なりうる（RSC-70 は未着手だった）。RSC-70 で種別を足すなら、別の文字にする。
+  - 指示文の冒頭の雛形の行: 欠けなし。
+- 未確認の項目:
+  - 訳の正しさは見ていない（下訳の案として出しただけ）。タイトル・大会の説明の括弧の文（「JPML's top title」など）が事実として正しいかも確かめていない。
+- エラー: なし（ジョブのログで `{` `}` が伏せられた件は、経過に書いたとおり戻してから投稿した）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6d1809de）: https://github.com/retroeater/mj-logs/tree/main/guide/6d1809de
+ガイド文書（この版を写した時点の最新、mj 567568b4）: https://github.com/retroeater/mj-logs/tree/main/guide/567568b4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6d1809de/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/567568b4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md
