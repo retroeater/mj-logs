@@ -140,7 +140,26 @@ Chat-Ref: CHAT-1215-ANL-01
   どれも POST・`content-type: text/plain`・`Origin` 付き。/about/ に決定の文が出る。ページのエラー 0件
 - 見つけて直した誤り: 最初の版は `assets/hit.js` の最上位に `const DAY_MS` などを置き、トップ・pro/・calendar/ で「Identifier 'DAY_MS' has already been declared」になって部品が動かなかった（ほかの classic script と名前がぶつかる）。全体を関数で包んで直し、
   ほかの `assets/*.js` の最上位の名前を先に宣言してから読む検査（`hit.test.js` の最後）を足した。直す前の版でこの検査が落ちることを確かめた（not ok 7）
-- 全ページの再生成: `regenerate-page.yml` を work/1215-anl で `all`（dry_run なし）で起動した（run 49555263363）
+- 全ページの再生成: `regenerate-page.yml` を work/1215-anl で `all`（dry_run なし）で起動した（run 49555263363、success）。bot のコミット dd9ebe637a（`chore: regenerate … via GitHub Actions`）。
+  `origin/cloudflare...HEAD` で見ると、HTML 3799 ファイルは各ページの `<head>` に `assets/hit.js` の1行が増えただけ（about/ は文も）。シートの変化による差は出なかった（同じ日の朝の再生成と同じ中身）。
+  ほかに `sitemap-*.xml` の8ファイル（3696行）の lastmod が 2026-12-15 に動いた（docs/notes/sitemap-lastmod.md の規則〈各ページの中身を変えた最新のコミットの日〉のとおり。下の「判断が必要なこと」）。
+  bot のコミットと手元の直しのコミットがぶつかったので、`git fetch` のうえ `git merge --no-edit origin/work/1215-anl`（衝突なし）で取り込んで push した
+- 再生成の後に流し直した: `python3 -m unittest discover -s scripts/tests` 3353件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` 235件 pass、`node --test workers/*/test/*.test.mjs` 424件 pass
+- プレビュー（Workers Builds: mj の check-run は success。URL は最終報告にだけ書く）を Playwright（UA に mj-internal、`navigator.webdriver` は偽にした）で開いた: トップで `/hit` へ POST が1回出て、プレビューのサイトの Worker が 405 を返した（ルートは本番のホスト名だけなので `mj-hit` には届かない。想定どおり）。/about/ に決定の文が出る。
+  コンソールのエラーは `/hit` の 405 と、セッションのプロキシが通さない外部の画像・Web Analytics の読み込みだけ
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: Workers Logs の呼び出しのログが要求のヘッダ（`cf-connecting-ip`・UA）を残し、/about/ の「IP アドレスを書かず」と合わない（`workers/hit/wrangler.jsonc`） | 直した（0ec9bb672c）。公式の Workers Logs のページの形 `observability.logs: { enabled: true, invocation_logs: false }`。呼び出しのログを切ったときに console の行が残るかは公式のページに書かれていない（未確認の項目）。`mj-ask` も同じ設定（判断が必要なこと） |
+| 要修正: 「費用は1日の上限で止まる」が実装と違う（超えた後も読み1回・書き込み1行） | 直した（0ec9bb672c、hit-worker.md とコメント） |
+| 提案: 上限の判定の不正確さに `簡略化:` が無い | 直した（0ec9bb672c） |
+| 提案: 1日の上限を偽装した送信で埋められる | hit-worker.md に限界と防ぎ方を書き、判断が必要なことに挙げた |
+| 提案: D1 の書き込みの行数の見積もり（索引で約6行） | 直した（0ec9bb672c。AUTOINCREMENT を外し、文書の数を直した） |
+| 提案: 記録の時刻が秒まで残り、来訪とクリックをつなげられる | 直した（0ec9bb672c。時の単位に丸める `jstHour`） |
+| 提案: 中クリックで新しいタブに開くリンクを数えない | 直した（0ec9bb672c。`auxclick` の中ボタンのリンクだけ。長押しのメニューは数えないと文書に書いた） |
+| 提案: JS を動かすクローラーが「初回」を水増しする | hit-worker.md に限界として書いた |
 
 ## 報告
 
@@ -158,12 +177,12 @@ Chat-Ref: CHAT-1215-ANL-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3fb30085）: https://github.com/retroeater/mj-logs/tree/main/guide/3fb30085
+ガイド文書（この版を写した時点の最新、mj 44b11c78）: https://github.com/retroeater/mj-logs/tree/main/guide/44b11c78
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fb30085.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md

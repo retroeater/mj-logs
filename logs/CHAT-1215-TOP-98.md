@@ -85,8 +85,24 @@ CHAT-1215-TOP-96 の RSS（/feed.xml）に検索結果に出さない指定を�
 
 - プレビュー（Workers Builds、24537f40c5 の版。UA に mj-internal）: `/feed.xml` は 200、`content-type: application/atom+xml; charset=utf-8` と `x-robots-tag: noindex` の両方がある。中身は前の版と同じ（sha256 一致、項目7件）。トップの `<head>` の link rel は1つ
 - ただしプレビュー（workers.dev）は、前からあるホスト指定の規則でも noindex が付く。`/feed.xml` の規則が効いているかはプレビューでは見分けられないので、マージ後に本番で確かめた（下）
+- マージ: push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1215-top:cloudflare`（`3fb3008562..44b11c78c1`）
+- マージ後: Workers Builds の check-run は success。本番（UA に mj-internal）の `/feed.xml` は 200、`content-type: application/atom+xml; charset=utf-8` と `x-robots-tag: noindex` の両方がある（本番にはホスト指定の noindex は当たらないので、`/feed.xml` の規則が効いている）。中身はプレビューと同じ（sha256 一致）。本番のトップは `<head>` の link rel が1つで、`x-robots-tag` は付いていない
+- #275 にマージのコメントを書いた（閉じていない）
 
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-top
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-TOP-98.md
+- 比較URL: https://github.com/retroeater/mj/compare/3fb3008562...44b11c78c1
+- 確認用URL: 本番で確認（/feed.xml が開き、項目が7件。トップのソースの `<head>` に `application/atom+xml` の link が1つ）
+- マージ: 済（44b11c78c1。`3fb3008562..44b11c78c1`）
+- issue: #275（open のまま。マージのコメントを書いた。マージ後の最初の朝の運行で feed.xml のコミットを確かめてから閉じる）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - job `updates_json` が feed.xml を push する流れは実走していない。マージ後の最初の朝の運行（2026-12-16 の04時台）の実行ログ（「feed.xml: N件」）と、中身が変わった日の feed.xml のコミットを、チャット側か Code が確かめる（確かめたら #275 を閉じる）
+  - 実際のフィードリーダーでの購読は試していない。平野さんが https://ryoei.pro/feed.xml をリーダーに入れれば済む
+- エラー: なし
 
 <!-- guide-links -->
 ---
@@ -99,4 +115,4 @@ CHAT-1215-TOP-96 の RSS（/feed.xml）に検索結果に出さない指定を�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fb30085.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md

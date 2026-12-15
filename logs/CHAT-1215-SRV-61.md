@@ -71,15 +71,37 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示文の最後の行がログの `## 指示` の末尾と一致した。同じ Chat-Ref のコミットは無い。#734・#528 は open
+- 雛形の行（Chat-Ref・マージ・作業ブランチ・作業ブランチの片付け・貼る時機・共通手順）は揃っている
+- work/1215-srv は SRV-60 でマージ済みで、origin/cloudflare（3fb3008562）へ早送りした（衝突なし）
+- 着手中のコメント: #734 issuecomment-7737299942、#528 issuecomment-7737300224
+- 未マージで style.css を変えるブランチ: work/1204-prp-nenpyo（47 行を足すだけ）・work/1215-prp（`.mj-pro-ics-prompt` などを 25 行足すだけ）。どちらも対象の規則は変えない（足したマークアップが消す規則に当たらないかは、結果の後に確かめる）
+
+### 件数
+
+- SRV-51 の系統ごとの数で、この回の 10 系統は表A 怪しい 30・表B 怪しい 135（見込みと同じ）
+- 今の style.css（3fb3008562）で、表A 30 は全件見つかった。表B は 127 規則が見つかり、8 規則が無い
+  - 無い 8 規則は houou/forecast/ の `.mj-houou-forecast tr.is-selected .mj-race-name`・`tr.is-now`・`.mj-fc-detail-title`・`.mj-fc-detail-final`・`.mj-fc-places-title`・`.mj-fc-places-list`・`.mj-fc-place`・`.mj-fc-close`。CHAT-1215-FCS-28（d74eaa2df8、予想の詳細の面をやめた直し）で消えていた（SRV-52〜60 の外）
+  - 止まる条件の「±5 を超えるずれ」に字面で当たるので、平野さんに聞いた。回答: 続ける（8 規則は FCS-28 で消えたものとして書き、残りで進める）
+  - 表B の 3 規則（SRV-51 の 342・3009・3059 行）は、ログの表でセレクタが「…」で切られていたため最初は見つからず、前の方の一致で見つけた。3059 行の `.mj-live-suggest .mj-log-suggest-kind` は、その後に `.mj-title-results-taikai .mj-log-suggest-kind` と同じ規則にまとめられていたので、セレクタの並びからそれだけを外して確かめる
+  - 宣言の数: 表B 127 規則の宣言は SRV-51 で 359、今は 357。`.mj-houou-play-slot .mj-race-play.hide` が 3 → 1（SRV-57 の dfd66c3e5b で 2 つ消した）
+- 同じセレクタの規則が 2 つあるもの（`h4`・`legend`・`.mj-pro-fav[aria-pressed="true"]`・`.mj-houou-lg-tipline`・`.mj-houou-race .mj-houou-race-retry`・`.mj-log-more`）は、宣言の数と SRV-51 の行の順で当てた
+- 持ち越し（#734）: reduce の `.mj-houou-term` の `transform: none`、無条件の `.mj-houou-race .mj-race-round`・`.mj-houou-term`・`.mj-houou-race .mj-race-seg button` の `transition: none`、:root の `--bs-font-sans-serif`・`--bs-body-font-family`・`--bs-border-width`、`place-items: normal`、`display: table-cell` の 9 宣言と、文書・コメントの 3 件（design.md の `gap`、saikyo-page-design.md の重複、capture.mjs の注記）
+- 確かめる宣言は計 396（表A 30・表B 357・持ち越し 9）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3fb30085）: https://github.com/retroeater/mj-logs/tree/main/guide/3fb30085
+ガイド文書（この版を写した時点の最新、mj 44b11c78）: https://github.com/retroeater/mj-logs/tree/main/guide/44b11c78
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3fb30085/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3fb30085.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/44b11c78/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md
