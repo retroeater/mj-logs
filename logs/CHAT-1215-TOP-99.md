@@ -148,17 +148,36 @@ Chat-Ref: CHAT-1215-TOP-99
 
 - 直しの後のテスト: `node --test scripts/tests/js/*.test.js` 240件 pass・`python3 -m unittest discover -s scripts/tests` 3358件 OK（skipped 1）
 
+### マージと本番の確かめ
+
+- マージ前に 338b8a965c で check-assets.yml を手動実行: success（run 49565733508）。直しの版（8d7749b8f0）の Workers Builds: mj も success で、プレビューの /start/ が直した文（トップへのリンク）と `unavailable()` を返すことを curl で確かめた
+- 再 fetch で cloudflare が進んでいた（docs のみ、衝突なし）ので `git merge origin/cloudflare` で取り込み、祖先を確かめ直して push: `310d4996e6..d6d18f65be  work/1215-top -> cloudflare`
+- d6d18f65be の check-run: Workers Builds: mj success・Workers Builds: mj-ask success（SECTIONS に start を足したため）
+- 本番（curl、UA に mj-internal）: `/start/` 200・`<meta name="robots" content="noindex">` あり・`start.js`・`start.css` 200。`/start` は反映の直後に1回 404、すぐ後に 301 → `/start/`（about/・calendar/ と同じ）。
+  本番の navbar.js に `/start/` の分岐あり（最初はクエリ付きでもキャッシュの古い版が返った）。`sitemap.xml`・`sitemap-pages.xml`・`llms.txt` に start は無い
+- 本番（Playwright、360px・iPhone の UA）: robots noindex・帯あり・人数 1,098・「平野」で3人・ステップ5は iPhone の手順だけ・ページのエラーなし
+- #770 にマージの結果と判断待ちをコメントし、ラベルを「状況: 待ち」に替えた
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1215-top
-- ログ: https://github.com/retroeater/mj/blob/work/1215-top/docs/logs/CHAT-1215-TOP-99.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-TOP-99.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-top
-- 確認用URL: なし
-- マージ: 未
-- issue: なし
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページは /start/（ステップ1〜5）と、既存の /about/・/calendar/・/pro/・/log/・/houou/・/resource_efficiency.html。この版の印: ステップ5の手順の1行目が「トップを開きます（下の「トップへ」でも開けます）。」
+- マージ: 済（d6d18f65be）
+- issue: #770（作る、起票・判断待ち）・#771（公開、起票）・#746（コメント）
+- 判断が必要なこと:
+  - 本番の /start/ で、5ステップの文言を見てほしい（案のまま入れた。題: 連盟とは・推しを見つける・★を付ける・カレンダーに入れる・ホーム画面に置く。検索欄の例「例：たろう」、ステップ4のボタン「カレンダーに登録する」〈/calendar/ へ移る〉、★ の後の文「★を付けました。トップの「お気に入りの予定」に並びます」）
+  - ステップ5の端末ごとの手順の文（iPhone・iPad の Safari、Android の Chrome）を実機で見てほしい。iPhone の Safari の共有ボタンの位置（「…」の中にあるときの書き方）と、manifest の無いサイトでの Android の Chrome のダイアログの文言（「追加」か）は、ここから確かめていない
+  - ステップ5の手順の1行目を「トップを開きます」にした（/start/ のままホーム画面に追加すると、ホーム画面から /start/ が開くため）。この形でよいか
+  - レビューの提案: X・LINE などのアプリ内ブラウザ（ホーム画面に追加できない）と、Samsung Internet など Chrome 以外でも、それぞれ iPhone（Safari）・Android（Chrome）の手順が出る。「アプリの中で開いているときは Safari・Chrome で開き直す」の1文を足すか
+  - レビュー2回目の提案3件（索引の形が変わったときの取りこぼし・読めないときのステップ3の案内の食い違い・HTML の検査の作り）を公開の前に直すか（#770 のコメント）
+  - `mj:favorites` を書くのは pro/ だけと読める記述（docs/new-page-checklist.md「localStorage の規約」・docs/notes/pro-pages.md のお気に入りの節）は、未マージの work/1215-prp が同じ行・節を変えているので直していない。assets/top.js の `FAV_KEY` のコメント（公開中のファイル）も同じ。1215-prp のマージの後に直す指示が要る
+  - /start/ は手書きで `lib/page.py` を通らないので、未マージの work/1215-anl（計測の hit.js を共通の head に足す）がマージされても /start/ には入らない（404.html と同じ）。要るなら公開の前に足す
+  - 指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っていた
+- 未確認の項目:
+  - 実機（iPhone の Safari・Android の Chrome）でのホーム画面への追加の手順と、読み上げ（VoiceOver・TalkBack）での題へのフォーカスと「n / 5」。Playwright ではフォーカスの移動と属性までを確かめた。平野さんが #771 の公開の前に実機で見る
 - エラー: なし
 
 <!-- guide-links -->
