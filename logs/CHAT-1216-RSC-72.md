@@ -164,6 +164,32 @@ Chat-Ref: CHAT-1216-RSC-72
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-16）
+
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep=CHAT-1216-RSC-7`）。`RSC` の重複: 最初の指示ではない（同じチャットの連番）
+- 0章ゲート: 指示文の最後の行「この行が指示文の最後の行です。」まで `## 指示` に写した
+- 冒頭の雛形の行: Chat-Ref・マージ・貼る時機・共通手順 の欠けを確かめた（欠けなし）
+- issue: #388 は open。他セッションの着手中コメントなし。着手中コメントを残した
+- 未マージの `work/` ブランチで scripts/research_candidates.py を変えるもの: work/1115-rsc-autowrite（マージしないと決めたもの）と work/1215-rsc-en（CHAT-1215-RSC-71。`parse_args`・`main` とワークフローを変える）。
+  RSC-73・74 の `work/1216-*` はまだ無い
+- 決定同士の食い違い: なし
+
+### 種別の実装（work/1216-rsc-72、08e3d61c81）
+
+- **research_candidates.py には足さず、別のファイル scripts/research_media.py にした。** 指示文は「research_candidates.py に一度きりの種別を足す」だが、
+  種別を足すには `parse_args`・`main` を変えることになり、未マージの work/1215-rsc-en と同じ関数を変える（止まる条件）。
+  止まる条件の「別の関数・ファイルに分ける」に従い、research_candidates.py の関数（`research`・`Budget`・`web_tools`・`with_max_uses`・`submitted`・`tool_results`・`same_url`）を import して使う
+- 種別の記号は **W**（U は RSC-71、V は RSC-70 で使用。どちらも未マージのブランチ）。RSC-73・74 が同じ記号を選ぶと、ワークフローの選択肢が衝突しうる
+- 入力は scripts/media_recheck_input.json（指示文の表A〜C を写したもの。書籍の登録名は CHAT-1213-RSC-56 のログから。シートは読まない）
+- 道具: Web 検索・取得 各 `max_uses` 4、`blocked_domains` に ryoei.pro・maruzenjunkudo.co.jp・junkudo.co.jp。答えは表ごとの strict な submit_candidate
+- コードで確かめること: 出典の URL が検索・取得の結果にあるか。TMDb の ID が数字で、検索・取得の結果の URL の `themoviedb.org/{tv|movie}/<ID>` と一致するか（無ければ根拠の欄に書く）。推奨は はい→Y・いいえ→N・不明→要確認
+- ワークフロー: research-candidates.yml の選択肢に W を足し、W のときは Google の認証を飛ばし、SHEETS_READER_SA_KEY を渡さず、research_media.py を呼ぶ
+- **呼び出しは 88 回（指示文の「97回」と違う）**: 表C の「本人か・TMDb」の9行は1回で両方を聞くため（8 + 6 + 74）
+- 1要求の最大の見込みは Opus・検索4回で $2.28。`--max-cost` $5 の1回では、実額が見込みより小さくても、残りが $2.28 を切ると止まる
+- テスト: scripts/tests/test_research_media.py（12件）。全体 3389件 OK（skip 1）、JS 254件 OK
+
 <!-- guide-links -->
 ---
 
@@ -175,4 +201,4 @@ Chat-Ref: CHAT-1216-RSC-72
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cf5fc3b2.md
