@@ -60,17 +60,89 @@ CHAT-1215-TOP-93 の報告で判断待ちだった点を直す。Y に替えた�
 
 ## 経過
 
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: 0件。#748 は open、他セッションの着手中なし（最後は CHAT-1215-TOP-94 の2件）
+- CHAT-1215-TOP-94 のマージ（d11817bce2）は origin/cloudflare にある。work/1215-top はマージ済みで、ローカルは origin/cloudflare の祖先 → `git merge --ff-only origin/cloudflare`（5bf390d8c7）で続けて使った
+- 指示欄の末尾は指示文の末尾と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 決定と docs の食い違い: docs/notes/updates-feed.md の「決まった値に限らない」と top-page.md の「Y に替えるときに日時も直す」は、指示文がこの指示で書き換えると明記している箇所。ほかに食い違いなし
+- 未マージの work/ との重なり: 変えたファイルでは無し。`scripts/lib/sheets_write.py` を origin/work/1115-rsc-autowrite が変えているが、この指示では sheets_write.py を変えていない（`update_cells` を呼ぶだけ）
+
+### 作ったもの
+
+| 項目 | 中身 |
+| --- | --- |
+| 種類 | `scripts/lib/updates_book.py` に `KINDS`（記事・番組・書籍・ページ・成績）。前後の空白は `parse_rows()` が前から取っている（全角空白も。検査を足した）。「表示」が Y で5つに当たらない行（空も）は JSON に出さず、`::warning::` に行番号と値を出す（N の行は警告しない） |
+| 日時の書き直し | `scripts/feed_updates.py` の `turned_shown()`・`redate()`。今 Y・更新者が自動・ID があり、記録に無い行の「日時」のセルだけを運行の時刻に書く（`sheets_write.update_cells`）。行番号は書く直前に読み直し、書いた後にもう一度読んで照合する |
+| 記録 | `data/updates_shown.json`（`{"shown": [ID…]}`。`data` は `.assetsignore` 済みで公開されない。bot が JSON をコミットする先例のある置き場）。`top/updates.json` と同じ job `updates_json` が push する。新しい依存・新しいワークフローなし |
+| 札の読み上げ | `assets/top.js` の `newBadge()` が札の中の後ろに `visually-hidden` の「、」を持つ（「新着、題」と読む） |
+
+選んだこと（理由）:
+
+- 記録の意味は「前の回に Y だった自動の行の ID」（指示文の案「Y で出したことのある ID」から変えた）。決定の「N から Y に替わった行」の字のとおりで、記録が増え続けず、消した行も残らない。違いは、Y → N → Y と替えた行をもう一度書き直すこと（出し直した時刻になる）
+- 直近90日を過ぎて JSON から落ちた Y の行は、Y の間は記録に残るので書き直さない（検査あり）
+- 記録のファイルが無い回（最初の回）は、今 Y の行を初期値にして書き直さない。ファイルは置かず、cloudflare の最初の書く回が作る
+- 書き直した行は動かさない（`簡略化:`）。シートの新しい順から外れるが、JSON は日時で並べるのでトップには出方が変わらない。行を動かすと平野さんの手の直しと競合しうる（CHAT-1214-TOP-92 と同じ理由）
+- 書き直すのと記録を書くのは cloudflare の実行だけ（レビュー1回目の指摘で足した。下）
+
+### 確かめたこと
+
+- `python3 -m unittest discover -s scripts/tests`: Ran 3350 OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: 228 pass
+- 対象を外すと検査が落ちるか（一時的に書き換えて都度戻した）: 札の区切りなし・種類の検査なし・最初の回も書き直す・手の行も書き直す・記録を見ない・dry-run でも書き直す・dry-run でも記録を書く・警告なし・N の行も警告・`--no-redate` を見ない、の10通りすべてで落ちた
+- 札の見た目: ローカル（wrangler dev）のトップを Playwright で開き、区切りの有無で札・親・行の位置と寸法が同じ（札 36×20px、PC 1280px・スマホ 390px。横スクロールなし）
+
+### dry run（update-sns-book.yml、mode: updates・dry_run: true、作業ブランチ。本物のシートには書いていない）
+
+| run | 版 | シートの行 | 足す行 | 書き直す行 | 今 Y の自動の行 | JSON | 種類の警告 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 49475011717 | 9ac78dc669 | 333件（自動 333） | 0件 | 0件 | 7件（記録の初期値になる） | 7件 | なし |
+| 49475759417 | dfb86b8500 | 333件（自動 333） | 0件 | 0件 | 7件（記録の初期値になる） | 7件 | なし |
+
+- 今 Y の行は前提どおり7件で、どれも書き直す見込みにならなかった。5つに当たらない種類の行も無かった
+- ほかの警告は前からある名前の辞書の「別名」の3件（この指示と関係なし）
+- job `updates_json`（記録と JSON の push）は dry run では動かない。動かすには書く実行が要り、この指示では本物のシートに書かないので実行していない（未確認の項目）
+
+### 差分のレビュー（新しい文脈のサブエージェント、2回）
+
+- 1回目（9ac78dc669）: 要修正1件 — 記録はブランチごと、シートは1つ。作業ブランチの dry_run なしの実行が、そのブランチの古い記録で、出し済みの行の日時を書き直しうる。→ dfb86b8500 で、ワークフローが cloudflare のほかのブランチでは `--no-redate` を付ける（書き直さず記録も書かず、見込みだけを出す）形にした。提案から直したもの: 記録を読むのをシートに書く前へ（壊れた記録は書く前に止まる）・記録を書かない回は push のパスから外す（無いパスを `git add` に渡すと失敗する）・冒頭の説明と dry-run の文言・`簡略化:` を1行に・検査の追加（同じ回に足して書き直す、行の短い行と日付のセル、壊れた記録）・同じ ID の重複行の注記
+- 1回目の提案で直していないもの: `scripts/lib/sheets_write.py` のコメント（`update_cells` の「予定IDの記入だけに使う」、書いてよい先の「既にある行は書き換えない」）が合わなくなった（このファイルは変えていない。判断が必要なこと）
+- 2回目（dfb86b8500 と 9ac78dc669 を合わせて）: 要修正なし。1回目の指摘は解消。提案4件は直していない（2回目の後にコードを直すと未レビューになるため。判断が必要なこと）: (a) 書き直しの直前の読みと書いた後の読みの間（数秒）に別の行が Y に替えられると、その行は書き直されないまま記録に入る（照合の警告は出る）(b) 記録が無く書かない回（dry-run・作業ブランチ）でも「記録の初期値になる」と出る (c) ワークフローの job `updates` の上のコメントに「書き直しと記録は cloudflare だけ」が無い（段の中のコメントと docs にはある）(d) ログに出す書き直しの対象は1回目の読み、実際に書く対象は直前の読み直し（件数は後の行に出る）
+- レビューが確かめた事項: YAML は読める。run-daily からの呼び出しでは実行ブランチは cloudflare。push のパスの受け渡し。cloudflare の最初の回 → 2回目の流れ。文書3つはコードと合う。Actions 上の出力の受け渡しと実際のシートへの書き込みは、読みと単体の検査だけで見た（実走していない）
+
 ## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1215-top
+- ログ: https://github.com/retroeater/mj/blob/work/1215-top/docs/logs/CHAT-1215-TOP-95.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-top
+- 確認用URL: プレビューあり（URL は最終報告）。トップ。この版で見えるはずの印: 「新着」の札の中に、見えない読み上げ用の「、」がある（見た目は今の本番と同じ。札 36×20px）
+- マージ: 未（平野さんの判断待ち）
+- issue: #748（open のまま）
+- 判断が必要なこと:
+  - マージの可否。dry run の結果: シート 333行・足す行 0件・書き直す行 0件・今 Y の自動の行 7件（記録の初期値になる）・JSON 7件・種類の警告なし（今 Y の行は書き直す見込みにならなかった。5つに当たらない種類の行は無かった）
+  - 記録の意味を指示文の案から変えた: 「Y で出したことのある ID」ではなく「前の回に Y だった自動の行の ID」。Y → N → Y と替えた行は、もう一度書き直す（出し直した時刻になる）。これでよいか
+  - 書き直すのと記録を書くのは cloudflare の実行だけにした（作業ブランチの書く実行は見込みを出すだけ。レビューの指摘）。このため書き直しの実走はマージの後の朝の運行が初めてになる。これでよいか
+  - 最初の回の扱い: 記録のファイルは置いていない。マージ後の最初の書く回が、その時点で Y の自動の行を初期値にする。それまでに Y に替えた行は書き直されない（印を出したい行は、最初の回の後に Y に替える）。これでよいか
+  - 書き直した行はシートで動かさない（`簡略化:`。シートの新しい順から外れる。トップの並びには影響しない）。これでよいか
+  - 種類の警告は「表示」が Y の行だけに出す（N の行の打ち間違いは、Y に替えた朝に警告になり JSON に出ない）。これでよいか
+  - `scripts/lib/sheets_write.py` のコメント2か所（`update_cells` の「予定IDの記入だけに使う」、書いてよい先の「既にある行は書き換えない」）が実際と合わなくなった。このファイルは変えていない（origin/work/1115-rsc-autowrite も同じファイルを変えている）。直すならどの指示でか
+  - レビュー2回目の提案4件（経過の (a)〜(d)）を直すか。(a) は数秒の競合で、照合の警告は出る
+  - CHAT-1215-TOP-94 の未回答のうち「検査用の版の URL」は、この指示の決定に含まれていない（未回答のまま）
+- 未確認の項目:
+  - job `updates_json` が記録（data/updates_shown.json）を push する流れと、実際のシートの「日時」の書き直し（RAW で書いた文字列がそのまま読み戻るか）は実走していない（dry run では動かない。この指示では本物のシートに書かない）。マージ後の最初の朝の運行（04時台）の実行ログで、「記録の初期値になる」の件数と data/updates_shown.json のコミットを Code かチャット側が確かめる。書き直しは、その後に平野さんが自動の行を Y に替えた次の朝のログ（「日時を書き直す行: 1件」「「日時」だけが替わり、ほかは同じ」）で確かめる
+  - 読み上げの区切りは実機の読み上げソフトでは聞いていない（DOM と寸法だけを確かめた）。平野さんが VoiceOver などで「新着、題」と読むかを聞けば済む
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5bf390d8）: https://github.com/retroeater/mj-logs/tree/main/guide/5bf390d8
+ガイド文書（この版を写した時点の最新、mj dc2bd9f7）: https://github.com/retroeater/mj-logs/tree/main/guide/dc2bd9f7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5bf390d8/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc2bd9f7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/473cd5f7.md
