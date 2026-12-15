@@ -587,6 +587,110 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - aa146da875 342 行の規則を消した
 - テスト: `python3 -m unittest discover -s scripts/tests` OK（3353、skipped 1）、`node --test scripts/tests/js/*.test.js` pass 228・fail 0
 
+### 撮り比べ（途中で止めた）
+
+- 方法: swapcmp59.js（ページごとに `<style>` を 消す前 A → 消した後 B → A2 と差し替え、各回で全要素の計算済みスタイル・位置と画面を取る）。消す前は 3fb3008562 の style.min.css、消した後は aa146da875 の style.min.css。26 ページ（10 系統すべてと houou/・race/・ouka/race/ の持ち越し分）× 洗い出した JS の状態（共通ナビの質問欄・検索欄の各状態、開閉・押した状態・再生中など）。文脈は light/dark × 390・520・800・1280 と touch-390・reduce-1280 の 10 個を `xargs -P1` で1つずつ（並列なし）
+- 1 文脈に約 40 分かかり、レビューで止まる条件に当たった時点で 4 文脈目（dark-520）の途中だった。dark-520 は止めたので数えない。済んだのは 3 文脈
+
+| 文脈 | 状態の数 | 差（計算値か画素） | うち画素 | A と A2 の差（ノイズ） | エラー |
+|---|---|---|---|---|---|
+| light-390 | 848 | 206 | 13 | 161 | 0 |
+| dark-390 | 848 | 206 | 16 | 158 | 0 |
+| light-520 | 848 | 211 | 19 | 182 | 0 |
+
+- 計算値の差は 3 種類だけで、どれも消した宣言の性質だけ（決定の「描画に効かない宣言」）。位置（rect）の差は 0
+  - `--bs-*`・`--mj-n-*`・`--lg-*`・`--mj-race-*` など、消した読まれない変数（ほかの性質の差は 0 件）
+  - `.mj-houou-race .mj-race-round`・`.mj-race-seg button`・`.mj-houou-term` の `transition-property: none → all`（transition-duration は両方 0s のまま）
+  - `.mj-pro .mj-pro-vs` の `margin-top: 12px → 0px`（前の h1 の margin-bottom と相殺され、位置は同じ）
+- 画素の差 48 件は、どれも角丸・円の縁のアンチエイリアス（数〜68 画素、色の差の最大 59）: 質問欄の送るボタンの枠・考え中の印、検索の候補の枠、title/gpmax/12.html の回戦のラベルの角、pro/compare/ と houou/ranking/round-high/ のカードの角（1 画素・差 1）、houou/leagues/ の再生中のアバターの円の縁
+  - 同じ CSS の撮り直し（A と A2）でも、同じ種類の描画に差が出ている: pro/ の質問欄の枠（32,243 付近）、title/gpmax/12.html の回戦のラベルの角（light-520 の load、x=86 の同じ並び）、houou/leagues/ のアバターの円の縁（load などで 41〜48,165〜169）、pro/ の load のカードの角。決定の「描画の揺れ」に当たる
+- 済んだ 3 文脈では止まる条件に当たる差は無かった。残りの 7 文脈（dark-520・800・1280 の明暗・touch-390・reduce-1280）と、ダミーの撮り直しは撮っていない
+
+### レビュー（1回目）
+
+新しい文脈のサブエージェント（general-purpose）に、`git diff 3fb3008562..HEAD`（style.css・style.min.css・docs/notes・scripts/promo_video）と目的・決定・コード規約を渡した。
+サブエージェントが確かめたこと:
+- style.min.css を作り直して一致した
+- unittest は 3353 件 OK だった
+- 誤って消したもの（ある状態で効くもの）は無かった
+- 消した規則ごとに、JS・生成スクリプト・HTML を静的に確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正（宣言）: `:root` の `--bs-font-monospace`・`--bs-code-color`・`--bs-highlight-color`・`--bs-highlight-bg`（style.css 12・20〜22 行）は、今回消した `code, kbd, pre, samp`・`code`・`mark` の規則だけが読んでいたので、どこからも読まれなくなった。10 行目のコメント「下の規則と style.css が読むもの」とも食い違う | 確かめた（`git grep "var(--<名前>"` は 4 つとも 0 件、消す前の 3fb3008562 では 167・168・202・208 行だけが読んでいた）。宣言の変更が要る指摘なので、指示のとおり直さずに止まった（判断待ち） |
+| 要修正（コメント）: style.css 1078〜1079 行の scrollbar-gutter のコメントが、消えた「下記」の説明（全幅化の 100vw と横溢れ）を指す | 止まったので直していない（続きで扱う） |
+| 要修正（コメント）: style.css 6〜7 行「確かめきれなかったもの(同じ表の「怪しい」)は残してあり」が、土台の系統の確認が済んだ今の経緯と合わない | 同上 |
+| 要修正（文書）: docs/notes/design.md 153 行が、消した `.mj-video-card[hidden]` を出典に挙げる。同じ行の「`[hidden]` を付けたセレクタで `display` を書く」の指針も、今回の扱いと食い違う（指針を直すかは判断が要る） | 同上 |
+| 要修正（文書）: docs/notes/mj-lead.md 34 行「帰り道: 一覧は `body:has(.mj-video-list)` で `none`」の宣言は今回消えた | 同上 |
+| 提案: style.css 4909〜4910 行の「2人の選び方は…」は、規則が消えてコメントだけ残った | 同上 |
+| 提案: style.css 1172〜1177 行の `container-type` を残す理由（対象の外）を style.css にも書く | 同上（#734 の持ち越しに挙げる） |
+| 提案（今回より前から）: mj-lead.md 24 行・design.md 105 行の「既定 `max-width: 720px`」は SRV-52 で消えた。そのため `body.mj-table-page .mj-lead { max-width: none }`（style.css 645〜652 行）も外す相手が無いかもしれない | 対象の外。#734 に持ち越しの候補として挙げる |
+| 提案: scripts/promo_video/saikyo_renewal/capture.mjs 276 行の「対戦成績を見る」の a の注記が実物と合わない | 既知の持ち越し。#734 に挙げる |
+| 提案（対象の外）: `.mj-houou-term-chev { transition: none }`（style.css 5477〜5479 行）は SRV-55 以後、上書きする相手が無い | #734 に持ち越しの候補として挙げる |
+
+- 止まったので、撮り比べを止め、http.server（8841）も止めた。マージ・check-assets の手動実行はしていない
+- 後片付けとして node のテストを回した。`node --test scripts/tests/js/*.test.js` は pass 228・fail 0 だった（style の変更後）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1215-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1215-srv/docs/logs/CHAT-1215-SRV-61.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-srv
+- 確認用URL: なし（マージ前に止まったため、プレビューは見ていない）
+- マージ: 未（平野さんの判断待ち）
+- issue: #734（着手中。止まった旨と持ち越しをコメント）、#528（状況をコメント。閉じていない）
+- 判断が必要なこと:
+  - レビューで宣言の変更が要る指摘が出た。今回 `code, kbd, pre, samp`・`code`・`mark` の規則を消したので、`:root` の `--bs-font-monospace`・`--bs-code-color`・`--bs-highlight-color`・`--bs-highlight-bg` がどこからも読まれなくなった（決定の「どこからも読まれない変数」に当たる）。案A: 続きの指示でこの4変数を消し、コメントの食い違い（上の表の要修正4件）も直して、再レビュー（2回目）と撮り比べ（残りの7文脈とダミー。済んだ3文脈も撮り直すかは指示で）の後にマージする。案B: 4変数は残し（コメントを直すだけ）、今の消した分でマージする
+  - docs/notes/design.md 153 行の「`[hidden]` を付けたセレクタで `display` を書く」の指針を、今回 `[hidden]` の規則を「全体の `!important` と同じ」として消した扱いに合わせて直すか
+- 未確認の項目: 撮り比べの残りの7文脈（dark-520、light/dark-800、light/dark-1280、touch-390、reduce-1280）とダミーの撮り直し。続きの指示のマージ前に撮る
+- エラー: なし
+
+確かめた数（399 件）: 消す 121・残す 274・確かめられない 3・外した 1。
+- 表A 30 件: 消す 21・残す 7・確かめられない 1・外した 1
+- 表B 127 規則・360 宣言: 消す 91・残す 267・確かめられない 2。ほかに 8 規則は CHAT-1215-FCS-28 で消えていた
+- 持ち越し C 9 件: すべて消す
+
+系統ごと（消す／残す／確かめられない）は次のとおり。全件の表は `## 経過` の「結果（全件）」にある。
+
+| 系統 | 表A | 表B（宣言） |
+|---|---|---|
+| 共通の土台 | 6／0／0 | 38／0／0 |
+| 共通 | — | 12／1／0 |
+| 旧サイト | 0／1／0 | — |
+| 番組 | — | 6／69／2 |
+| title/ | 3／0／0 | 8／48／0 |
+| live/ | — | 0／5／0 |
+| pro/ | 3／2／1 | 9／63／0 |
+| 新サイトの基本の形 | 7／2／0（ほかに外した 1） | 6／18／0 |
+| log/ | 1／2／0 | 10／58／0 |
+| houou/forecast/ | 1／0／0 | 2／5／0 |
+
+SRV-51 の「怪しい」540 件（表A 276・表B 264 規則）の SRV-55〜61 の総括は次のとおり。表B は規則の数で、宣言の内訳が分かる回は括弧に書いた。
+
+| 回 | 系統 | 表A（消す／残す／確かめられない） | 表B |
+|---|---|---|---|
+| SRV-55 | houou/ | 186（183／3／0） | 36 規則: 残す 36 |
+| SRV-56 | race/ | 52（51／1／0） | 6 規則: 残す 6 |
+| SRV-57 | saikyo/ | 8（4／3／1） | 51 規則（169 宣言: 消す 4・残す 162・確かめられない 3） |
+| SRV-59 | 共通ナビ | — | 36 規則（119 宣言: 消す 6・残す 111・確かめられない 2） |
+| SRV-61 | 残りの 10 系統 | 30（21／7／1、外した 1） | 135 規則。うち 8 規則は FCS-28 で消えていた。127 規則（360 宣言: 消す 91・残す 267・確かめられない 2） |
+| 計 | | 276（259／14／2、外した 1） | 264 規則 |
+
+SRV-61 の消した分は、まだ未マージ（判断待ち）。
+
+残る持ち越し（#734 に書いた）:
+- `.mj-houou-scrim[hidden], .mj-houou-sheet[hidden]`（効いていないが、test_css_override_scope の ALLOWED に載る）
+- `body:has(.mj-video-list)` の `container-type`（読む規則が無くなった）
+- scripts/promo_video/saikyo_renewal/capture.mjs 276 行の古い注記
+- 確かめられない 3 件
+  - A737_7 `.mj-pro-table` の `overflow: hidden`（古いブラウザ向けの代わり）
+  - B172_3 iOS の 16px
+  - B173_1 placeholder の opacity
+- レビューの提案のうち対象の外の 2 件
+  - `body.mj-table-page .mj-lead { max-width: none }`
+  - `.mj-houou-term-chev { transition: none }`
+
 <!-- guide-links -->
 ---
 
