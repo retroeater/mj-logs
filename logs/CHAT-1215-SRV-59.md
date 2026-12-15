@@ -241,6 +241,26 @@ CHAT-1213-SRV-51 で「怪しい」とした宣言・規則（表A 276・表B 26
 - `.mj-nav-row-sub` の `font-weight: 400` は、子を足して作った行で効く（太字の行の中の下の段）。今の項目では作られないが、nav.js が作る形なので残した
 - capture.mjs の `.mj-saikyo-n-hit-toggle` は直さなかった。最強戦の新しいページ（ec32f78769・10e3fa4f3e）で `.mj-saikyo-n-hit-toggle` も `#saikyo_player_filter` も無くなり、場面 2 の筋書き全体が今のページに当たらない。指し直す先を決められない（筋書きの作り直しが要る）
 
+### 自己レビュー
+
+1 回目（新しい文脈のサブエージェント。`git diff origin/cloudflare...HEAD` の style.css・design.md・saikyo-page-design.md と結果の表を渡した）:
+
+| 指摘 | 扱い |
+|---|---|
+| `.mj-houou-ask-form` の `align-items: center`: 入力欄は `min-height` で、字だけの拡大（約 185% から）で 44px を超え、送るボタンの上下の位置が変わる（要修正） | 直した（f167d2e358。宣言を戻し、表を「残す」に直した） |
+| 無条件の `.mj-houou-race .mj-race-round`・`.mj-houou-term`・`.mj-houou-race .mj-race-seg button` の `transition: none` と reduce の `.mj-houou-term` の `transform: none` も効いていない（提案） | 見送り（次の回の項目として #734 へ） |
+| saikyo-page-design.md 487 行の 960px の記録に変数名が残る（提案） | 直した（f167d2e358。消したことを添えた） |
+| design.md の `gap` は段組みのコンテナにも効く（提案。style.css に段組みは無い） | 見送り（#734 へ） |
+
+2 回目（f167d2e358 の差分だけ）: 要修正なし。戻した宣言は origin/cloudflare と同じ位置・値、`test_style_min*` 12 件 OK、`build_style_min.py` の後も差分なし。
+
+| 指摘 | 扱い |
+|---|---|
+| saikyo-page-design.md の変数を消した記録が 427 行と 487 行の 2 か所（487 行は参照にとどめる方が規則に沿う。提案） | 見送り（#734 へ。2 回目の後の直しはレビューを受けないため） |
+
+テスト（f167d2e358 の前、af6f3f22ed〜8714ef1fef の時点）: `python3 -m unittest discover -s scripts/tests` 3339 件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` pass 195 / fail 0。
+直しの後（f167d2e358）にも同じ 2 つを流し、3339 件 OK（skipped 1）・pass 195 / fail 0。
+
 <!-- guide-links -->
 ---
 
