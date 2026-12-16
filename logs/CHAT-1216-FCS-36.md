@@ -82,6 +82,33 @@
   - 幅の見込み（レビュー担当の計算。ブラウザでは未確認）: 「第13節終了時点（全13節）」は約 210px で、送りボタン 44px×2 と合わせて 360px に収まる → マージ後に本番で確かめる
 - check-assets: run 49715895897 success（head 13ce193771）
 
+### 3. マージと本番の確かめ
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真（取り込みは要らなかった）。check-assets の head 13ce193771 から後の差はこのログだけ
+- `git push origin work/1216-fcs-paren:cloudflare`: `77fdde3fe0..00414a8a55`
+- 00414a8a55 の Workers Builds: mj は success（04:12:49Z）。本番の `assets/houou_forecast.js` に「（最終結果）」が出た
+- 本番（Playwright・Chromium、360px・1280px、`?v=` に未使用の値）の `#fcRound`:
+  - 第43期前期 B1: 「第4節終了時点（全5節）」、`round=5` で「第5節終了時点（最終結果）」
+  - 第42期 A1: 「第12節終了時点（全13節）」、`round=13` で「第13節終了時点（最終結果）」
+  - 第43期後期 C2（進行中）: 「第4節終了時点」（括弧なし）
+  - どれも高さ 26px（1行）、幅 111〜223px、`scrollWidth` = `clientWidth`、ページの横幅 = 画面の幅（はみ出しなし）。360px のスクリーンショットでも崩れなし
+- #769 に結果のコメント（7758966128）。レビューの軽微な指摘2件はそこへ移した。#769 の本文は変えていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1216-fcs-paren
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-FCS-36.md
+- 比較URL: https://github.com/retroeater/mj/compare/77fdde3fe0...00414a8a55
+- 確認用URL: https://ryoei.pro/houou/forecast/?term=42-0&league=A1&v=fcs36r
+- マージ: 済み `77fdde3fe0..00414a8a55`。マージ前の確認: テスト OK（Python〈skipped 1〉・JS 262 件）、check-assets run 49715895897 success（head 13ce193771）、新しい文脈のレビューで要修正なし、取り込みの衝突なし。Workers Builds: mj success
+- 直したこと: `assets/houou_forecast.js` の節の表示の括弧を全角（「（全N節）」「（最終結果）」）に。`scripts/tests/test_table_row_link.py` の docstring と docs/notes/design.md「行全体のリンク（表）」の再現の日付を pro/（2026-12-09）と昇降級予測（2026-12-15）に分けた。同じテストの `簡略化:` に `:has(> tr)`・`td:not(.x tr)` の誤検出を足した（検査の中身は変えていない）。docs/decisions/houou.md「2026-12-16（CHAT-1216-FCS-36）」
+- 本番で確かめたこと: 第43期前期 B1・第42期 A1 の途中の節が「第k節終了時点（全N節）」、最後の節が「第k節終了時点（最終結果）」。進行中の期（第43期後期 C2）は括弧なしのまま。360px・1280px とも1行で、はみ出しなし
+- issue: #769（open のまま。コメント 7758837023〈着手中〉・7758966128〈結果〉）
+- 判断が必要なこと: なし（#769 に移した）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
