@@ -1,13 +1,12 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-16 12:07 JST（見た範囲: 2026-12-15 10:07 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-16 12:10 JST（見た範囲: 2026-12-15 10:10 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-16 12:06 research-candidates.yml in_progress（workflow_dispatch・work/1216-rsc-74） https://github.com/retroeater/mj/actions/runs/49707235726
-- 2026-12-16 12:07 research-candidates.yml pending（workflow_dispatch・work/1216-rsc-74） https://github.com/retroeater/mj/actions/runs/49707262286
+- 2026-12-16 12:10 research-candidates.yml queued（workflow_dispatch・work/1216-rsc-74） https://github.com/retroeater/mj/actions/runs/49707737034
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -25,6 +24,7 @@
 
 - CHAT-1216-RSC-74.md（着手 2026-12-16） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-RSC-74.md
 - CHAT-1216-SRV-64.md（着手 2026-12-16） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-SRV-64.md
+- CHAT-1216-TOP-102.md（着手 2026-12-16） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-TOP-102.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
