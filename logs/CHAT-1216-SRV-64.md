@@ -187,15 +187,89 @@ CHAT-1215-SRV-61 の判断待ち2件の答えを入れ、SRV-61 の削除（残�
 - ダミーの撮り直し（使われない規則 `.mj-audit-unused2{color:blue}` を足しただけの CSS と比べる。light-1280・dark-390）: 状態 176・差 0・揺れ 7・エラー 0
 - 止まる条件に当たる差は無かった
 
+### マージ前の2回目の取り込み（bca3c803d4）
+
+- 撮り比べの後、`git merge-base --is-ancestor origin/cloudflare HEAD` が偽になっていた（cloudflare に FCS-37・FCS-38・TOP-104 などが入った）ので、origin/cloudflare（c607f2aea4）を merge で取り込んだ
+- 衝突は docs/decisions/site-review.md の末尾の1か所で、節の追記どうしだった
+  - 両方を残し、cloudflare 側の `## 2026-12-16（CHAT-1215-ITJ-08）` を先、この作業の SRV-61・SRV-64 の節を後に並べた
+  - `git diff origin/cloudflare -- docs/decisions/site-review.md` に削除の行は無い
+- style.css・style.min.css・design.md は自動で取り込めた
+  - style.min.css は `python3 scripts/build_style_min.py` で作り直したものと同じ
+  - cloudflare に対する style.css の差（消した・直した行）は、取り込みの前と同じ
+  - 入った規則（`.mj-houou-ask-next`・`.mj-houou-ask-next-chip`・`.mj-houou-ask-result:focus`・`.mj-fc-table thead th:nth-child(2)`）は、消した4変数を読まず、`[hidden]` の規則も足していない。消した宣言と同じ要素・性質に当たるものも無い
+  - このため撮り比べは撮り直していない（比べたのは自分の差だけで、その差は変わっていない）
+- テスト: unittest は Ran 3379・OK（skipped=1）、node は pass 268・fail 0
+
+### マージ
+
+- check-assets を work/1215-srv で手動実行した。bca3c803d4 で success（run 49744705177）
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめた
+- `git push origin work/1215-srv:cloudflare`（c607f2aea4..bca3c803d4）。2026-12-16 16:37 JST
+- 本番の style.min.css（UA に mj-internal を入れて取得）の sha256 は、作業ブランチの style.min.css と一致した（6534d0be…、16:38 JST）
+- #734（issuecomment-7763021964）と #528（issuecomment-7763022229）にコメントした。どちらも閉じていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1215-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-SRV-64.md
+- 比較URL: https://github.com/retroeater/mj/compare/c607f2aea4...bca3c803d4
+- 確認用URL: なし（見た目を変えない削除。本番の style.min.css の一致で確かめた）
+- マージ: 済み（2026-12-16 16:37 JST、bca3c803d4。本番の style.min.css の一致を 16:38 JST に確かめた）
+- issue: #734（マージと、#734 に移した指摘・残る持ち越しをコメント。閉じていない）、#528（540 件の行き先をコメント。閉じていない）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+撮り比べ: 10 文脈（light/dark × 390・520・800・1280、touch-390、reduce-1280）を並列なしで撮り直した。各文脈 848 状態（reduce-1280 は 845）、エラー 0。
+- 計算済みスタイルの差は、消した宣言の性質（読まれない変数、`transition-property`、位置の変わらない `margin-top`）だけだった
+- 画素の差は角丸・円の縁のアンチエイリアスだけで、同じ CSS どうしの撮り直しにも同じ種類の描き方の差が出る（描画の揺れ）
+- ダミーの撮り直しは差 0
+- 撮り比べの後に origin/cloudflare を取り込んだ。style.css の自分の差は変わらず、入った規則は消したものと重ならないので、撮り直していない（`## 経過`「マージ前の2回目の取り込み」）
+
+レビュー（2回目で上限）: 宣言・規則の変更が要る指摘は無い。コメントだけの指摘2件は直さずに #734 へ移した。
+
+#734 に移した指摘:
+- style.css 7 行の「同じ表の「怪しい」も1件ずつ確かめて消した」が、全部消したように読める
+- `html:has(.mj-video-list, .mj-live) { scrollbar-gutter: stable }` に、残す理由のコメントが無い
+
+#492 の表（design.md の指針の書き換え）:
+
+| 知見 | 選んだ層 | 理由 |
+|---|---|---|
+| `[hidden]` 付きの `display: none` は、全体の `[hidden]{display:none !important}` と同じことをしていて効かない。場所を空けるために `display: … !important` を書く形（trend-tip・lg-tip）だけが要る | docs/notes/design.md「`hidden` で消す要素」の行 | CSS の書き方の指針で、design.md がその置き場所。4 つのガイド文書に書くほど広い規則ではない。書いた後の実物は test_css_override_scope.py の ALLOWED で確かめる |
+
+SRV-51 の「怪しい」540 件（表A 276 件・表B 264 規則）の行き先（SRV-55〜61・64 の合計）:
+
+| 回 | 系統 | 表A（消す／残す／確かめられない） | 表B |
+|---|---|---|---|
+| SRV-55 | houou/ | 186（183／3／0） | 36 規則: 残す 36 |
+| SRV-56 | race/ | 52（51／1／0） | 6 規則: 残す 6 |
+| SRV-57 | saikyo/ | 8（4／3／1） | 51 規則（169 宣言: 消す 4・残す 162・確かめられない 3） |
+| SRV-59 | 共通ナビ | — | 36 規則（119 宣言: 消す 6・残す 111・確かめられない 2） |
+| SRV-61・64 | 残りの 10 系統 | 30（22／7／1）。SRV-61 で外した 1 件は SRV-64 で消した | 135 規則。うち 8 規則は FCS-28 で消えていた。127 規則（360 宣言: 消す 91・残す 267・確かめられない 2） |
+| 計 | | 276（260／14／2） | 264 規則 |
+
+- 表の外で、SRV-61 の持ち越し 9 件と、読まれなくなった `:root` の変数 4 つ（SRV-64）も消した
+- SRV-61・64 の 10 系統ごとの内訳は docs/logs/CHAT-1215-SRV-61.md の `## 報告` の表のとおり（新サイトの基本の形の表A は、外した 1 を消すに数えて 8／2／0）
+
+残る持ち越し（#734）:
+- `body:has(.mj-video-list)` の `container-type`（読む規則が無くなった）
+- scripts/promo_video/saikyo_renewal/capture.mjs 276 行の古い注記
+- 確かめられない 3 件: `.mj-pro-table` の `overflow: hidden`、iOS の 16px、placeholder の opacity
+- `body.mj-table-page .mj-lead { max-width: none }`
+- `.mj-houou-term-chev { transition: none }`
+- 上の「#734 に移した指摘」2 件
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c607f2ae）: https://github.com/retroeater/mj-logs/tree/main/guide/c607f2ae
+ガイド文書（この版を写した時点の最新、mj bca3c803）: https://github.com/retroeater/mj-logs/tree/main/guide/bca3c803
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bca3c803/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bca3c803/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bca3c803/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bca3c803/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bca3c803/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bca3c803/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
