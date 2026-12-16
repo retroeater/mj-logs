@@ -52,28 +52,82 @@ CHAT-1216-DUO-02（判断待ち）の差分を cloudflare へ入れる。あわ�
 
 ## 経過
 
+### 着手前の確認（2026-12-16 11:56 JST）
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- Chat-Ref の重複: `git log --all -E --grep 'CHAT-1216-DUO-03'` と `docs/logs/CHAT-*-DUO-03.md` の追加履歴はどちらも0件
+- 0章ゲート: 実装を含まない（docs のみ）ので対象外。issue の state: 対象の issue は無い
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の行はあるが、貼られた指示文では冒頭の行と見出し（目的・決定・前提・手順・止まる条件・完了条件）の `## ` が1行・素の行にまとまっていた（中身の欠けは無い。ログの指示欄は貼られたまま写した）
+- 「マージ:」は「承認済み（チャットで）」（条件つきではない）
+- 作業ブランチ: `origin/work/1216-duo`（a7452314e0）はあり、cloudflare に未マージ。続きの指示なので用意できる。ローカルは同じ版。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽 → `git merge --no-edit origin/cloudflare` で取り込み（66e3b47294）。衝突なし
+- 取り込んだ cloudflare 側の変更（7b4dc7c407 → 5d17391ec7）: docs/decisions/pros.md・docs/logs/CHAT-1216-RSC-73.md・docs/notes/research-candidates.md の3ファイル。DUO-02 が足した・移した箇所（chat-side-operations.md・chat-routines.md・cloudflare.md）には触れていない
+
+### 手順1: DUO-02 の確かめ
+
+- DUO-02 のログの「## 報告」の状態は「判断待ち」
+- `git diff --no-renames --name-only origin/cloudflare...origin/work/1216-duo`（取り込みの前）: docs/decisions/operations.md・docs/logs/CHAT-1216-DUO-02.md・docs/notes/chat-routines.md・docs/notes/chat-side-operations.md・docs/notes/cloudflare.md・docs/notes/handover-archive-2026.md。報告のとおり（docs/notes の4ファイルと docs/logs・docs/decisions）
+- DUO-02 の状態を「判断待ち / 続き: CHAT-1216-DUO-03」にした（e059a5b919）
+
+### 手順2: design.md の注記の直し（42431d21c5）
+
+- 前: 「（2026-10-14。`docs/notes/chat-side-operations.md`「確認用 URL」から移した）」
+- 後: 「（2026-10-14。`docs/notes/chat-side-operations.md` から移した。プレビューの開き方は `docs/notes/cloudflare.md`「work/ ブランチのプレビュー」）」（チャット側の案のまま）
+- 洗い出し: `grep -rn "確認用 URL」" CLAUDE.md docs/handover.md docs/notes/ docs/instruction-template.md docs/logs/_template.md .claude/` → handover-archive-2026.md の 601・827・905・993・1369 行だけ（過去の記録。直さない）。語を広げた `grep -rn "確認用 URL\|確認用URL" …`（archive を除く）→ branch-operations.md:97（一般の語「確認用URL」）、cloudflare.md:837・839（ログの「確認用URL」の印）、_template.md:17・80（ログの項目名）で、どれも消した節を指していない
+
+### 直しのレビュー（サブエージェント、1回目）
+
+渡したもの: 指示文の目的と決定、`git diff origin/cloudflare...HEAD -- docs/notes/`、観点（注記の行き先が実在する見出しか・規則の中身を変えていないか・「確認用 URL」を指す記述が残っていないか・目的との合致）。結果は要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案 (a): docs/decisions/operations.md 657・1298 行が chat-side-operations.md「確認用 URL」を規則の置き場所として参照したまま | 意図どおり（決定の記録は当時の時点の記述で、指示の範囲は CLAUDE.md・handover・docs/notes など。decisions/README.md も過去の項を直さない） |
+| 提案 (b): chat-routines.md の活用案の項の末尾「2026-12-16 の申送り〈DUO〉の節」が、archive の見出し「…出した例（DUO、2026-12-15〜16）」の語と日付にそろっていない | 見送り（〈DUO〉で見出しを引ける。規則の文書を変えると check-assets とレビューのやり直しが要り、指示の「規則は DUO-02 で足した分から増やさない」の趣旨から直しを最小にした。issue には移さない〈参照の語の揺れで、作業の残りではない〉） |
+
+確かめたこと（レビューの出力の要点）: design.md:176 の行き先は cloudflare.md:828 の見出し `### work/ ブランチのプレビュー（2026-09-18、…）`。cloudflare.md:839 に移した規則（#363 を含む）が残る。docs 以外の差分は無し
+
+### 手順3: check-assets（作業ブランチの手動実行）
+
+- run 49705942779（e059a5b919、取り込みの後）: success
+- CLAUDE.md 21,803・docs/handover.md 22,211・docs/notes/chat-side-operations.md 23,422（警告域 25,600／上限 27,648）、docs/instruction-template.md 12,032（警告域 12,288／上限 14,336）、.claude/rules/*.md の合計 3,409。警告・エラーなし
+- 純増の検知: 「比較元 5d17391ec の 23458 bytes → 23422 bytes」。警告なし
+- 決定: docs/decisions/operations.md「2026-12-16（CHAT-1216-DUO-03）」を足した（マージより前のコミット）
+
+### マージ
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、送る分が docs/notes の5ファイル（chat-routines.md・chat-side-operations.md・cloudflare.md・design.md・handover-archive-2026.md）と docs/decisions/operations.md・docs/logs の DUO-02・DUO-03 だけであることを確かめた
+- `git push origin work/1216-duo:cloudflare`: `5d17391ec5..a7655340b2  work/1216-duo -> cloudflare`
+- 変わったのは docs/ だけなので、本番のビルドと自動の再生成は動かない（Build watch paths の除外 `docs/**`）
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 状態: 完了
+- ブランチ: work/1216-duo
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-DUO-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1216-duo
+- 確認用URL: なし
+- マージ: 済（a7655340b2。5d17391ec5..a7655340b2。CHAT-1216-DUO-02 の差分と design.md の直しを含む）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+要点:
+
+- design.md「7. チャット側の決め方」の注記。前: 「（2026-10-14。`docs/notes/chat-side-operations.md`「確認用 URL」から移した）」 → 後: 「（2026-10-14。`docs/notes/chat-side-operations.md` から移した。プレビューの開き方は `docs/notes/cloudflare.md`「work/ ブランチのプレビュー」）」
+- 洗い出し: chat-side-operations.md「確認用 URL」を指す記述は、CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md・.claude/ では handover-archive-2026.md の過去の記録（601・827・905・993・1369 行）だけ。docs/decisions/operations.md の過去の節（657・1298 行など）にも残るが、当時の記録なので直していない
+- 取り込み後の chat-side-operations.md: 23,422 バイト（比較元 5d17391ec の 23,458 から純減）
+- check-assets（run 49705942779、e059a5b919）: success。4文書の上限・警告域と純増の検知に警告なし
+- 直しのレビュー: 1回、要修正なし。提案2件は意図どおり・見送り（`## 経過` の表）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2a7fce65）: https://github.com/retroeater/mj-logs/tree/main/guide/2a7fce65
+ガイド文書（この版を写した時点の最新、mj b0e71343）: https://github.com/retroeater/mj-logs/tree/main/guide/b0e71343
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0f44813d.md
