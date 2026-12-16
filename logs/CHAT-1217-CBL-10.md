@@ -153,6 +153,8 @@ Chat-Ref: CHAT-1217-CBL-10
 
 - 書き換えの確かめ（最終）: 12件の書き換え（上の10件と、印の日を `now` から取る・控えの日付の型の確かめを外す）がすべて落ちた
 - `origin/cloudflare` の取り込み（180a431648）: 衝突なし。入ったのは CHAT-1217-ITJ-11 の変更（scripts/check_sheets_reader.py ほか。こちらの変えるファイルとは別）。取り込み後に `python3 -m unittest discover -s scripts/tests` 3394件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` pass 268・fail 0。差分は scripts/fetch_claude_changelog.py・scripts/morning_report.py・そのテスト2つ・.github/workflows/fetch-cyber-forecast.yml・docs/notes/github-actions.md・docs/decisions/automation.md・docs/logs/CHAT-1217-CBL-10.md で範囲の内（控えのファイルは mj-logs の側で、mj には無い）
+- マージ: 最初の `git push origin work/1217-cbl:cloudflare` を hook が止めた（送るコミット 4c04d71df2 に check-assets.yml の success の実行が無い）。hook の示すとおり check-assets.yml を作業ブランチで1回手動実行し（run 49924340197、4c04d71df2、success）、直前に fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて push し直した: 278029ea6a..4c04d71df2。このログは docs/logs のみの追いの push で入れる
+- #757 にまとめのコメント（7788298092。漏れの確かめの2件・決定・実装の要点・控えの置き場所と最初の朝・ブログの調べの要点・2回目のレビューで見送った提案）。閉じていない（ラベル「状況: 待ち」のまま）
 
 ## 報告
 
@@ -161,8 +163,8 @@ Chat-Ref: CHAT-1217-CBL-10
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1217-CBL-10.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-cbl
 - 確認用URL: なし（サイトのページの変更なし）
-- マージ: 未（この後マージする）
-- issue: #757（着手中のコメント 7788121757、まとめのコメント C757_ID。閉じていない）
+- マージ: 済（278029ea6a..4c04d71df2）
+- issue: #757（着手中のコメント 7788121757、まとめのコメント 7788298092。閉じていない）
 - 印の文字: `【新】`（9節と同じ字。日付の前に付ける: `- 【新】2026-12-16 題 URL`）。11節の見本は `## 経過`「手順3 11節の見本」（1行目・エントリの行・分類・要約の行の形は変わらない）
 - 控えの置き場所と最初の実行: mj-logs の `actions/changelog-seen.json`（作った日と {エントリの URL: 初めて現れた日〈JST〉}。URL と日付だけ。mj-logs の同期の `morning_report.write()` が読み書きする）。全件を出したログを読んだ最初の書き出しで控えを作るだけで印は付けない。マージ後の最初の定期実行（2026-12-18 04:00 JST）で控えができ、`【新】` が付くのは 2026-12-19 の朝から
 - 足したテスト: test_morning_report.py の `ChangelogSeenTest` 9件（範囲の境目・控えの無い最初の実行・後から古い公開日で現れたエントリに印〈同じ日の2回目も同じ、次の日は付かない〉・取得日と書き出しの時刻の境目・取れなかった朝の翌朝・変更前の形のログ・控えの読み書き・壊れた控え・控えの値の形）。test_fetch_claude_changelog.py は範囲で絞る3件を「全件を出す」1件に置き換えた。印の処理を外すと落ちることを12件の書き換えで確かめた
@@ -179,12 +181,12 @@ Chat-Ref: CHAT-1217-CBL-10
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 278029ea）: https://github.com/retroeater/mj-logs/tree/main/guide/278029ea
+ガイド文書（この版を写した時点の最新、mj 96d6bcda）: https://github.com/retroeater/mj-logs/tree/main/guide/96d6bcda
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/73442110.md
