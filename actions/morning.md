@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-16 17:42 JST（見た範囲: 2026-12-15 15:42 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-17 00:37 JST（見た範囲: 2026-12-15 22:37 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,54 +29,18 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1216-PRP-185.md（着手 2026-12-16） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-PRP-185.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-- 前日（12/15）: 389分（240分以上）
-- 12月の累計（12/1〜12/15）: 6,611分（含まれる 3,000分の 220%。75% を超えた）
-- 前日の作業ブランチの上位: work/1214-rsc-prof 164分・work/1215-top 29分・work/1215-anl 21分
-- 前日の作業ブランチのページの再生成（手動）の all: work/1215-anl 2回・work/1215-top 1回
+- 前日（12/16）: 318分（240分以上）
+- 12月の累計（12/1〜12/16）: 6,929分（含まれる 3,000分の 230%。75% を超えた）
+- 前日の作業ブランチの上位: work/1216-rsc-74 147分・work/1216-rsc-72 22分・work/1215-qiz-build 16分
+- 前日の作業ブランチのページの再生成（手動）の all: なし
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-15 11:17 JST https://x.com/cyber_forecast/status/2132661211049410950
-  > 【更新情報】
-  > 米国時間2026年12月14日、Microsoft Edgeの更新プログラムが公開されました。
-  > 本件更新（159.0.4402.56）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/rnSFlgax8X
-  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
-- 2026-12-15 11:17 JST https://x.com/cyber_forecast/status/2132661267081113984
-  > 【更新情報】
-  > 米国時間2026年12月14日、AppleからiOSおよびiPadOSのセキュリティアップデートが公開されました（iOS 27.3 and iPadOS 27.3）。
-  > 忘れずにアップデートしてください。https://t.co/oS1WLIFJsd
-  - リンク: https://support.apple.com/en-us/150141
-- 2026-12-15 11:17 JST https://x.com/cyber_forecast/status/2132661325583274037
-  > 【更新情報】
-  > 米国時間2026年12月14日、AppleからiOSおよびiPadOSのセキュリティアップデートが公開されました（iOS 26.7.4 and iPadOS 26.7.4）。
-  > 忘れずにアップデートしてください。https://t.co/PwtzmFuoLk
-  - リンク: https://support.apple.com/en-us/150142
-- 2026-12-15 11:17 JST https://x.com/cyber_forecast/status/2132661376837722220
-  > 【更新情報】
-  > 米国時間2026年12月14日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Golden Gate27.3）。
-  > 忘れずにアップデートしてください。https://t.co/n1LNhtTf6C
-  - リンク: https://support.apple.com/en-us/150143
-- 2026-12-15 11:18 JST https://x.com/cyber_forecast/status/2132661427131601366
-  > 【更新情報】
-  > 米国時間2026年12月14日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Tahoe 26.7.4）。
-  > 忘れずにアップデートしてください。https://t.co/cln7N44q0f
-  - リンク: https://support.apple.com/en-us/150144
-- 2026-12-15 11:18 JST https://x.com/cyber_forecast/status/2132661480017494080
-  > 【更新情報】
-  > 米国時間2026年12月14日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Sequoia 15.8.4）。
-  > 忘れずにアップデートしてください。https://t.co/cHc5kZsuU2
-  - リンク: https://support.apple.com/en-us/150145
-- 2026-12-15 11:18 JST https://x.com/cyber_forecast/status/2132661549227737247
-  > 【更新情報】
-  > 米国時間2026年12月14日、Apple Safariの更新プログラムが公開されました。
-  > 本件更新（Safari27.3）には、セキュリティ修正が含まれています。忘れずにアップデートしてください。
-  > https://t.co/erUAlIOgoO
-  - リンク: https://support.apple.com/en-us/150149
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
@@ -98,29 +62,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-15 08:21 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132616929240309832
-  > Three weeks before launch, Claude Docs was a proof of concept on a single node. Six days after, people had created over 4.6M docs.
-  >
-  > Claude spent two weeks hammering our staging environment and fixing what broke.
-  >
-  > How we built it, and how to run your own: https://t.co/Aaw1hN436M
-  - リンク: https://claude.dev/blog/chaos-loop-claude-docs-launch/
-- 2026-12-15 09:34 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132635379463537078
-  > We're making it easier to build your own code review evals.
-  >
-  > /eval-builder in Claude Code turns your past pull requests into an eval. It runs /code-review on PRs with known bugs and shows you which bugs it caught and which it missed. https://t.co/pzH8MrkpWv
-  - リンク: https://x.com/ClaudeDevs/status/2132635379463537078/video/1
-- 2026-12-15 09:34 JST @claudedevs（返信） https://x.com/claudedevs/status/2132635381321416875
-  > Use it to test /code-review on your own code before you roll it out to your team.
-  >
-  > If the review misses a bug, add a rule to REVIEW.md and run the eval again to see if the rule helped.
-- 2026-12-15 09:34 JST @claudedevs（返信） https://x.com/claudedevs/status/2132635383141949778
-  > To start, run /eval-builder in your repo. Claude finds PRs that introduced a bug you later fixed and builds a test set.
-  >
-  > It can test Claude Approvals classifiers too.
-  >
-  > In public beta with a Claude subscription. Evals count toward your usage: https://t.co/trVuXhQpQB
-  - リンク: https://code.claude.com/docs/en/eval-builder
 - 2026-12-16 02:34 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132891939620225367
   > Claude Code can help you build evals and hill climb on them.
   >

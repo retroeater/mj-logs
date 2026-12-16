@@ -340,6 +340,32 @@
     "work/1215-top": 1
    },
    "regen_unknown": {}
+  },
+  "2026-12-16": {
+   "minutes": 318,
+   "runs": 144,
+   "branches": {
+    "work/1215-aic": 3,
+    "work/1215-anl-404": 3,
+    "work/1215-qiz-build": 16,
+    "work/1215-rsc": 4,
+    "work/1215-rsc-ask": 8,
+    "work/1215-srv": 4,
+    "work/1216-duo": 4,
+    "work/1216-fcs": 2,
+    "work/1216-fcs-namehead": 5,
+    "work/1216-fcs-paren": 2,
+    "work/1216-rsc-72": 22,
+    "work/1216-rsc-72-log": 7,
+    "work/1216-rsc-73": 15,
+    "work/1216-rsc-73-log": 3,
+    "work/1216-rsc-74": 147,
+    "work/1216-rsc-74-log": 6,
+    "work/1216-rsc-76-log": 3,
+    "work/1216-top": 10
+   },
+   "regen_all": {},
+   "regen_unknown": {}
   }
  },
  "pending": null
