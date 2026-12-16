@@ -455,6 +455,11 @@
 
 - docs/notes/research-candidates.md の「種別」の表に Y・Z の行を足し、docs/decisions/pros.md の「## 2026-12-16（CHAT-1216-RSC-72〜74、11月分の残りの使い道）」の節に RSC-74 の実装の選択・結果・状態を足した（全体の決定は RSC-72 が書いた行のとおりで、矛盾なし）
 
+### マージ
+
+- origin/cloudflare（TOP-103・FCS-36 の分が先に入っていた）を取り込み（衝突なし）、HEAD 1db8e65938 で check-assets（run 49725739141）success を確かめ、`git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて cloudflare へ push した（d0de29056f..1db8e65938。差分は このログ・docs/decisions/pros.md・docs/notes/research-candidates.md だけ）
+- #628 に完了のコメントを残した
+
 ## 報告
 
 - 状態: 完了
@@ -462,7 +467,7 @@
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-RSC-74.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1216-rsc-74
 - 確認用URL: なし
-- マージ: ログと決定のみ（調べのコードはマージしない）
+- マージ: ログと決定のみ（調べのコードはマージしない）。cloudflare へ d0de29056f..1db8e65938、この最終ログを追いの push で入れた
 - issue: #628（着手・完了のコメント）
 - 判断が必要なこと: (1) 名前かなの調べ直しは対象0人だった（候補タブの未照合の行は2人分で、2人とも採用済み）。今も名前かなが空の25人は「見つからない」の行だけがある。この25人を Opus 5.5 で調べ直すかどうか（指示に無いので行っていない。Y の対象の選び方を変えれば回せる。1人あたりの見込みは Opus・検索と取得 4回で $0.3〜0.5 程度、未計測）。(2) の別名の候補 20行（候補タブの種別 Z、すべて未照合）と (3) の表 324件は、採るかどうかを人が見る
 - 未確認の項目: 候補タブに書いた別名の行の中身（このセッションからは候補タブを読めず、件数は実行サマリの数）
@@ -471,12 +476,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d0de2905）: https://github.com/retroeater/mj-logs/tree/main/guide/d0de2905
+ガイド文書（この版を写した時点の最新、mj 1db8e659）: https://github.com/retroeater/mj-logs/tree/main/guide/1db8e659
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0de2905/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0de2905/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0de2905/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0de2905/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0de2905/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0de2905/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
