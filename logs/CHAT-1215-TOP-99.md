@@ -160,7 +160,7 @@ Chat-Ref: CHAT-1215-TOP-99
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1216-TOP-103
 - ブランチ: work/1215-top
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1215-TOP-99.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1215-top
@@ -168,13 +168,13 @@ Chat-Ref: CHAT-1215-TOP-99
 - マージ: 済（d6d18f65be）
 - issue: #770（作る、起票・判断待ち）・#771（公開、起票）・#746（コメント）
 - 判断が必要なこと:
-  - 本番の /start/ で、5ステップの文言を見てほしい（案のまま入れた。題: 連盟とは・推しを見つける・★を付ける・カレンダーに入れる・ホーム画面に置く。検索欄の例「例：たろう」、ステップ4のボタン「カレンダーに登録する」〈/calendar/ へ移る〉、★ の後の文「★を付けました。トップの「お気に入りの予定」に並びます」）
-  - ステップ5の端末ごとの手順の文（iPhone・iPad の Safari、Android の Chrome）を実機で見てほしい。iPhone の Safari の共有ボタンの位置（「…」の中にあるときの書き方）と、manifest の無いサイトでの Android の Chrome のダイアログの文言（「追加」か）は、ここから確かめていない
-  - ステップ5の手順の1行目を「トップを開きます」にした（/start/ のままホーム画面に追加すると、ホーム画面から /start/ が開くため）。この形でよいか
-  - レビューの提案: X・LINE などのアプリ内ブラウザ（ホーム画面に追加できない）と、Samsung Internet など Chrome 以外でも、それぞれ iPhone（Safari）・Android（Chrome）の手順が出る。「アプリの中で開いているときは Safari・Chrome で開き直す」の1文を足すか
-  - レビュー2回目の提案3件（索引の形が変わったときの取りこぼし・読めないときのステップ3の案内の食い違い・HTML の検査の作り）を公開の前に直すか（#770 のコメント）
-  - `mj:favorites` を書くのは pro/ だけと読める記述（docs/new-page-checklist.md「localStorage の規約」・docs/notes/pro-pages.md のお気に入りの節）は、未マージの work/1215-prp が同じ行・節を変えているので直していない。assets/top.js の `FAV_KEY` のコメント（公開中のファイル）も同じ。1215-prp のマージの後に直す指示が要る
-  - /start/ は手書きで `lib/page.py` を通らないので、未マージの work/1215-anl（計測の hit.js を共通の head に足す）がマージされても /start/ には入らない（404.html と同じ）。要るなら公開の前に足す
+  - 本番の /start/ で、5ステップの文言を見てほしい（案のまま入れた。題: 連盟とは・推しを見つける・★を付ける・カレンダーに入れる・ホーム画面に置く。検索欄の例「例：たろう」、ステップ4のボタン「カレンダーに登録する」〈/calendar/ へ移る〉、★ の後の文「★を付けました。トップの「お気に入りの予定」に並びます」）（回答: 「所属プロ」→「連盟プロ」、例「たろう」→「しらとり」、最後のボタン「トップへ」→「はじめる」。「とばす」は右上の「✕」に。ステップ4は /calendar/ へ移らず同じ登録のボタンを置く。ほかの指摘は CHAT-1216-TOP-103 の決定）
+  - ステップ5の端末ごとの手順の文（iPhone・iPad の Safari、Android の Chrome）を実機で見てほしい。iPhone の Safari の共有ボタンの位置（「…」の中にあるときの書き方）と、manifest の無いサイトでの Android の Chrome のダイアログの文言（「追加」か）は、ここから確かめていない（回答: 端末ごとの手順は辞書のページと同じ形のボタンで開く形にする。マージの後に平野さんが本番をスマホでもう一度確かめる）
+  - ステップ5の手順の1行目を「トップを開きます」にした（/start/ のままホーム画面に追加すると、ホーム画面から /start/ が開くため）。この形でよいか（回答: このまま）
+  - レビューの提案: X・LINE などのアプリ内ブラウザ（ホーム画面に追加できない）と、Samsung Internet など Chrome 以外でも、それぞれ iPhone（Safari）・Android（Chrome）の手順が出る。「アプリの中で開いているときは Safari・Chrome で開き直す」の1文を足すか（回答: 足す）
+  - レビュー2回目の提案3件（索引の形が変わったときの取りこぼし・読めないときのステップ3の案内の食い違い・HTML の検査の作り）を公開の前に直すか（#770 のコメント）（回答: 直す）
+  - `mj:favorites` を書くのは pro/ だけと読める記述（docs/new-page-checklist.md「localStorage の規約」・docs/notes/pro-pages.md のお気に入りの節）は、未マージの work/1215-prp が同じ行・節を変えているので直していない。assets/top.js の `FAV_KEY` のコメント（公開中のファイル）も同じ。1215-prp のマージの後に直す指示が要る（回答: work/1215-prp のマージの後に直す。CHAT-1216-TOP-103 では直さない）
+  - /start/ は手書きで `lib/page.py` を通らないので、未マージの work/1215-anl（計測の hit.js を共通の head に足す）がマージされても /start/ には入らない（404.html と同じ）。要るなら公開の前に足す（回答: 計測の部品は公開の #771 で扱う。CHAT-1216-TOP-103 では足さない）
   - 指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っていた
 - 未確認の項目:
   - 実機（iPhone の Safari・Android の Chrome）でのホーム画面への追加の手順と、読み上げ（VoiceOver・TalkBack）での題へのフォーカスと「n / 5」。Playwright ではフォーカスの移動と属性までを確かめた。平野さんが #771 の公開の前に実機で見る
@@ -183,12 +183,12 @@ Chat-Ref: CHAT-1215-TOP-99
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d6d18f65）: https://github.com/retroeater/mj-logs/tree/main/guide/d6d18f65
+ガイド文書（この版を写した時点の最新、mj 00414a8a）: https://github.com/retroeater/mj-logs/tree/main/guide/00414a8a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d6d18f65/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526bfa6e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
