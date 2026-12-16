@@ -5,7 +5,7 @@ OGP 画像・og:title を作る／変えるときに読む。#339（「帰り道
 
 ## 置き場所の決まり
 
-- ページ別の OGP 画像は `img/ogp/<区分>/` 以下に置く
+- ページ別の OGP 画像は `img/ogp/<区分>/` 以下に置く（例外は「今日の一問」の `quiz/ogp/`。regenerate-page.yml は出力のパスを `git add -A` し、まだ無いパスでは止まるため、ページと同じフォルダに置く。2026-12-15 の決定、docs/decisions/quiz.md）
   （本文は `docs/notes/static-generation.md`「メンテナンス用スクリプトの詳細」の `build_wayhome_ogp.py` の行と、
   `docs/notes/static-generation.md`「生成スクリプトの構成（lib/page.py）」）
 - 全ページ共通の画像（`PageMeta.og_image` の既定）は `img/ogp/site/index-white.png`（白地・黒字の「ryoei.pro」、余白を広くとる。告知動画の締めの画面のイメージ、#581）。
@@ -23,6 +23,7 @@ OGP 画像・og:title を作る／変えるときに読む。#339（「帰り道
 | 最強戦の卓（ABEMA） | ABEMA の回があればその回のサムネイル（ヒーローと同じ）、無ければ作品「麻雀最強戦」の画像 | website（ABEMA は埋め込みの URL を出していない） |
 | 最強戦の年度・対局 | 作品「麻雀最強戦」の画像 | website |
 | pro/ の個別ページ（`pro/<slug>/`） | 選手別の画像（白地に3行: 名前〈#212529、最大 170px、幅 1040px に入るまで 2px ずつ縮める〉／所属・期〈#495057、56px〉／ryoei.pro〈#868e96、44px〉。3行を上から 500px の範囲の縦の中央に置く〈下の約130px は X のカードの帯〉。`img/ogp/pro/<slug>-<意匠の版と行のハッシュ8桁>.png`、2026-12-11 の決定。2行目が幅に入らない選手は「連盟プロ」の画像のまま）。生成と名前の決め方は `docs/notes/pro-pages.md` の OGP の行 | website |
+| 「今日の一問」の日ごとのページ（`quiz/<YYYY-MM-DD>/`、#279。未公開） | その日の問題の画像（白地に4行: 「今日の一問 #N ・ M月D日（曜）」／期の名前〈最大 150px、幅 1040px に入るまで縮める〉／「の優勝者は？」／ryoei.pro。答えは出さない。`quiz/ogp/<日付>-<意匠の版と行のハッシュ8桁>.png`、32色で1枚 約18KB。消さない。2026-12-15 の決定、docs/decisions/quiz.md）。`/quiz/` は共通の画像 | website |
 | pro/ のトップと比較ページ・title/ の全ページ・houou/ の全ページと旧 `houou_*.html`・ouka/ の全ページ・jwrc/ の全ページ・wrcr/ の全ページ・saikyo/ のトップと vs/・years/・players/・ranking/ の各ページ | それぞれ「連盟プロ」「タイトル戦」「鳳凰戦」「女流桜花」「WRCリーグ」「WRC-Rリーグ」「麻雀最強戦」の1枚（`img/ogp/<pro・title・houou・ouka・jwrc・wrcr・saikyo>/index-white.png`）。共通画像と同じ白地・黒字で、区分名を大きく（幅に合わせ、上限 200px）、その下に「ryoei.pro」（48px）。`build_ogp_image.py --text <区分名> --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03` | website |
 | `log/`（メニュー「リソース」の下の「ログ」） | 「ログ」の1枚（`img/ogp/log/index-white.png`。上の区分の画像と同じ作り方: `build_ogp_image.py --text ログ --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03`）。下位メニューの下のページだが、2026-11-04 に平野さんが区分の画像にそろえると決めた（#640） | website |
 | live/ のトップ・大会・期（メニュー「番組」の下の「放送対局」） | 「放送対局」の1枚（`img/ogp/live/index-white.png`。上の区分の画像と同じ作り方: `build_ogp_image.py --text 放送対局 --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03`）。下位メニューの下のページだが、2026-11-04 に平野さんが log/ と同じ例外にすると決めた（#362。範囲で最新の動画のサムネイルにした B9 を置き換えた）。live/ の卓・対局は上の「動画1本のページ」 | website |
