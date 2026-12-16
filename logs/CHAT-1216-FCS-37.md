@@ -98,6 +98,87 @@
 
 - 直す前の本番と同じ 6 通り×明暗: すべて差 0px（写真の行・頭文字の行とも。42-0 A1 は頭文字の行が無い）、見出しの文字の左端は 360px で 88px・1280px で 528px、見出しの行の高さ 28.5px（変わらず）、ほかの見出しの文字の左端は直す前の本番と同じ値（例: 360px の C2 で 順位 19・累計 201.22・昇級 253.39・降級 302.31）。止まる条件に当たらない
 
+### マージと本番の測定
+
+- 再 fetch で origin/cloudflare が進んでいた（3ac70665cb。docs のみ: docs/decisions/pros.md・docs/logs/CHAT-1216-RSC-74.md・docs/notes/research-candidates.md）。`git merge --no-edit origin/cloudflare` で衝突なし（f163773adf）。新しい head で check-assets 49736462979 success
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1216-fcs-namehead:cloudflare`（`3ac70665cb..f163773adf`）
+- Workers Builds: mj（f163773adf）success。本番の style.min.css に `.mj-houou-forecast .mj-fc-table thead th:nth-child(2){padding-left:calc(4px + 1.75rem + 8px);text-align:left;}` がある
+- 本番の測定（直す前と同じ 6 通り×明暗）: すべて差 0px、見出しの文字の左端は 360px で 88px・1280px で 528px、見出しの行の高さ 28.5px、ほかの見出しの位置は直す前と同じ（プレビューと同じ値）
+
+### 4. ほかのページの一覧
+
+- 洗い出し: 生成物の HTML の `<th>` で語が「名前」「選手」「氏名」を含むもの → 「選手」41 ページ（houou 9・jwrc 9・ouka 8・saikyo 6・wrcr 9 の ranking/、雛形は scripts/generate_houou_pages.py 499 行ほか）、「名前」2 ページ（houou/forecast/・pro/）。JS で `<th>` を作るのは assets/pro.js の比較の行見出しだけ（名前の列ではない）。名前を並べる列として rh_results_detail.html の「対局者」を足した。対象外: pro/compare/（列の見出しが2人の名前そのもの）、about/ の行見出し「選手の写真」、名前の列の無い表
+- 本番（2026-12-16、マージ前に測定。ほかのページはこの指示で変えていない）で 360px・1280px を測った。差は見出しの文字のノードの左端 − 名前の文字のノードの左端。写真の行と頭文字の行を別に測った
+  - ランキング 41 表・pro/: すべて差 0px（写真・頭文字とも。wrcr/ranking/round-plus-streak/ は頭文字の行なし）。pro/ は見出しのボタンの padding-left 46px でそろえている（style.css「見出しの『名前』は画像の上ではなく名前の文字の頭にそろえる」）。初めの粗い測り方（th の Range の最初の矩形）ではボタンの箱の左端を拾って 46px ずれて見えたが、文字のノードで測り直して 0px
+  - rh_results_detail.html の「対局者」: 見出し・セルとも中央揃えでチップなし。名前のある 159 行で 360px は −0.16〜+6.5px、1280px は −111.11〜−52px（そろっていない）
+- 同じ主題の open の issue を検索（「見出し 左揃え」「名前 見出し」「見出し そろえる 表」）: 当たりなし（#529 は表のリンクの大きさなどの要件で別の主題）→ #774「表の「名前」の見出しを名前の文字列と左揃えにそろえる（全ページの一覧）」を起票（分野: UI/UX・対象: 全ページ）。一覧（44 表）は issue の本文
+- #769 に結果をコメントした（7761787825。レビューの軽微〈280〜約 292px で表が右の余白へ最大 13px はみ出す〉を残しとして書いた）
+
+### 一覧（44 表、#774 の本文と同じ）
+
+| ページ | 表 | 見出し | 揃え | 360px の差 | 1280px の差 | 判定 |
+|---|---|---|---|---|---|---|
+| https://ryoei.pro/houou/forecast/ | 順位表（`.mj-fc-table`） | 名前 | 左（名前の文字の頭。CHAT-1216-FCS-37 で直した） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○（直す前は 360px で 10.83〜14.38px、1280px で 30.83〜34.38px） |
+| https://ryoei.pro/houou/ranking/promotion-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/houou/ranking/round-high/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/houou/ranking/round-plus-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/houou/ranking/round-plus-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/houou/ranking/term-high/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/houou/ranking/term-plus-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/houou/ranking/term-plus-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/houou/ranking/total-per-term/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/houou/ranking/total/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/pass-count/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/pass-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/pass-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/round-high/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/round-plus-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/round-plus-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/term-high/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/total-per-term/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/jwrc/ranking/total/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/ouka/ranking/round-high/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/ouka/ranking/round-plus-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/ouka/ranking/round-plus-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/ouka/ranking/term-high/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/ouka/ranking/term-plus-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/ouka/ranking/term-plus-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/ouka/ranking/total-per-term/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/ouka/ranking/total/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/pro/ | 選手の一覧（`.mj-pro-table`） | 名前 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/saikyo/ranking/appearances/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/saikyo/ranking/champion/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/saikyo/ranking/final/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/saikyo/ranking/games/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/saikyo/ranking/pass-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/saikyo/ranking/streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/pass-count/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/pass-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/pass-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/round-high/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/round-plus-rate/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/round-plus-streak/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px | 写真 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/term-high/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/total-per-term/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/wrcr/ranking/total/ | ランキング（`.mj-houou-rank`） | 選手 | 左（名前の文字の頭） | 写真 0px・頭文字 0px | 写真 0px・頭文字 0px | ○ |
+| https://ryoei.pro/rh_results_detail.html | 成績詳細（`.mj-table`）の「対局者」の列 | 対局者 | 中央（見出し・セルとも。チップなし） | 名前のある 159 行で −0.16〜+6.5px | 同じ 159 行で −111.11〜−52px | ×（そろっていない。名前の長さで左端が変わる） |
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1216-fcs-namehead
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-FCS-37.md
+- 比較URL: https://github.com/retroeater/mj/compare/3ac70665cb...f163773adf
+- 確認用URL: https://ryoei.pro/houou/forecast/?term=42-0&league=A1&v=fcs37r
+- マージ: 済み `3ac70665cb..f163773adf`。マージ前の確認: テスト OK（Python 3379 件〈skipped 1〉・JS 267 件）、check-assets run 49736462979 success（head f163773adf）、新しい文脈のレビュー2回で要修正なし（1回目の軽微のうちセレクタを thead に絞る点は直した）、取り込みの衝突なし。Workers Builds: mj success
+- 直したこと: style.css の昇降級予測の節に `.mj-houou-forecast .mj-fc-table thead th:nth-child(2) { padding-left: calc(4px + 1.75rem + 8px); text-align: left; }`（style.min.css も）。テスト scripts/tests/test_forecast_name_head.py（直しを外すと落ちる）。docs/decisions/houou.md「2026-12-16（CHAT-1216-FCS-37）」。見出しは JS ではなく生成スクリプトの雛形にあり、クラスが無いので列の位置で選んだ（生成スクリプトは変えていない）
+- 測定（見出しの文字の左端 − 名前の文字の左端）: 直す前の本番は 360px で 10.83〜14.38px、1280px で 30.83〜34.38px。プレビュー（ff04b7264c）と本番（f163773adf）は第42期 A1・現行の C2・第43期前期 E3 2組、明暗、360px・1280px のすべてで 0px（写真の行・頭文字の行とも）。見出しの行の高さ 28.5px とほかの見出しの位置は変わらない
+- ほかのページの一覧: 44 表（上の「一覧」と #774）。そろっていないのは rh_results_detail.html の「対局者」の列だけ（見出し・セルとも中央揃え）。ランキング 41 表と pro/ は 0px
+- issue: #774 を起票（一覧）。#769（open のまま。コメント 7761455347〈着手中〉・7761787825〈結果〉）
+- 判断が必要なこと: なし（ほかのページを直すかは #774 に、280〜約 292px のはみ出しは #769 に移した）
+- 未確認の項目: 幅 280〜約 309px でのはみ出しは、レビュー担当の 280px の実測と計算による見込みだけ（#769）。実機の iPhone では見ていない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
