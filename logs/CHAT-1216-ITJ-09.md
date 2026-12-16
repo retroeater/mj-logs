@@ -424,17 +424,50 @@ Chat-Ref: CHAT-1216-ITJ-09
 
 - `python3 -m unittest discover -s scripts/tests`: 3386 本、OK（skipped=1、114f145e05）。
 
+### マージと #415
+
+- 前のログの状態に「/ 続き」を足した。
+  - ITJ-07 に「/ 続き: CHAT-1215-ITJ-08」（ITJ-08 で足し忘れていた）
+  - ITJ-08 に「/ 続き: CHAT-1216-ITJ-09」
+- マージの条件の確かめ:
+  - `python3 -m unittest discover -s scripts/tests`: すべて通った（3386 本、skipped=1）。
+  - 入力なしの手動実行: 出力の形も終了コード（0）も、変更前と同じ（タブごとの行数の食い違いは0）。
+  - `variants` ありの手動実行: 走査の対象のブック・タブをすべて読めた。
+  - 差分の範囲は次の8ファイルで、許された範囲に収まる。
+    - `scripts/check_sheets_reader.py`・`scripts/tests/test_check_sheets_reader.py`
+    - `docs/notes/github-actions.md`・`docs/notes/sheets-reader.md`
+    - `docs/decisions/site-review.md`
+    - `docs/logs/` の3つ（ITJ-07・08・09）
+- check-assets を作業ブランチの先頭 1306d51b57 で手動実行した（run 49892949427、success）。
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1216-itj:cloudflare` で入れた。範囲は `0dea176a25..1306d51b57`（fast-forward）。
+- 1306d51b57 の check-run: `Workers Builds: mj`・`check` は success。「本番ビルド失敗の検知」は skipped。
+  - 変えたスクリプトは公開対象の外（`scripts/` は `.assetsignore`）で、push を検知する再生成の対象パスにも入らない。本番のページは変わらない。
+- #415 に締めのコメントを書いた（issuecomment-7784195762）。
+  - 書いたこと: 入れた Chat-Ref の一覧 ITJ-01〜09、残した別名の3行、R_候補を外した理由、「やらない」の理由へのリンク、2回目のレビューの提案5件。
+  - 「状況:」のラベルは元から無い。そのまま閉じた（state=closed、completed）。
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1216-itj
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-ITJ-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/0dea176a25...1306d51b57
+- 確認用URL: なし（変えたのは公開しないスクリプトと docs だけ。確かめはワークフローの手動実行で行った）
+- マージ: 済（範囲 0dea176a25..1306d51b57、fast-forward）
+- issue: #415（閉じた。締めのコメントは issuecomment-7784195762。2回目の自己レビューの提案5件は、このコメントに移した）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ff6a684e）: https://github.com/retroeater/mj-logs/tree/main/guide/ff6a684e
+ガイド文書（この版を写した時点の最新、mj 73442110）: https://github.com/retroeater/mj-logs/tree/main/guide/73442110
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0dea176a.md
