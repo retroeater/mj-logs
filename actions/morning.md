@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-16 13:25 JST（見た範囲: 2026-12-15 11:25 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-16 13:31 JST（見た範囲: 2026-12-15 11:31 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -93,15 +93,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-15 01:29 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132513194094846332
-  > Auto-compact now starts in the background in local Claude Code sessions, so you wait a lot less.
-  >
-  > Claude writes the summary before your context fills up, so it's usually ready when you need it. This can use slightly more of your plan, and you can turn it off in /config. https://t.co/dSr6Hra8S0
-  - リンク: https://x.com/ClaudeDevs/status/2132513194094846332/photo/1
-- 2026-12-15 01:29 JST @claudedevs（返信） https://x.com/claudedevs/status/2132513196275884514
-  > You can still see the usual wait if one very large turn fills up the context.
-  >
-  > It's on by default for Pro, Max, Ultra and Team in the terminal and desktop app, but not in cloud sessions yet. On desktop, set precomputeCompactionEnabled to false in settings.json to turn it off.
 - 2026-12-15 02:52 JST @claudeai（投稿） https://x.com/claudeai/status/2132534213522149429
   > Make your own Home Screen widgets with Claude.
   >
