@@ -1,0 +1,67 @@
+# CHAT-1216-FCS-35
+
+- 着手日時: 2026-12-16（JST）
+- 対象issue: #769
+- ブランチ: work/1216-fcs
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：昇降級予測の「途中で抜けた選手」の降級の人数の食い違い（RSC-73 の No.20）を調べ、説明文の点検への平野さんの決定を記録する Chat-Ref: CHAT-1216-FCS-35 マージ: ドキュメントのみ（規則を変えない）なので cloudflare へ入れてよい〈調査のログと決定の記録〉 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。work/1216-fcs を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない） 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+CHAT-1216-RSC-73 の説明文の点検（#769 のコメント https://github.com/retroeater/mj/issues/769#issuecomment-7756823377 ）の No.20 について調べる。表の下では結果が空の途中棄権の選手も「降級（途中棄権）」にまとめているのに、降級の人数から引くのは result が「降級」の選手だけになっている。この食い違いが実際の表で確率・ボーダーを変えているかを確かめる。コードは変えない。あわせて、点検の他の項目への平野さんの決定を記録する。
+決定（2026-12-16、平野さん）
+
+* No.4・5（「選手の実力差は入れていない」「<1% でも逆になることがある」などの断りの一文）: 足さない。2026-12-11 の決定（docs/decisions/houou.md の CHAT-1211-FCS-10 の節）のまま
+* No.17（帯に「（中央値）」を足す）: 足さない。帯の形は CHAT-1211-FCS-10 のまま
+* No.3（説明文の期の範囲「第23期前期〜第43期前期」に進行中の期が入らない）: このままにする。範囲は「確率の計算に使った基礎データ（σ）の期」で、進行中の期を含まないという理解で正しければ直さない
+* No.20: Code に調べだけをさせる（この指示）
+
+前提（チャット側。平野さんの決定ではない）
+
+* チャット側が cloudflare で読んだこと（行番号は読んだ時点のもの。食い違えば実物に従い、ログに書く）:
+   * scripts/generate_houou_pages.py の `forecast_sigma`（1392行あたり）は、順位変動のデータ（site.periods）の半期の表（キーが -1・-2）だけから σ を計算し、進行中の期を入れない。`render_forecast` の説明文の範囲（1562行あたり）も同じ半期の期のキーから `term_range` で作る。よって No.3 の平野さんの理解は正しいとチャット側は判断した
+   * assets/houou_forecast.js の `positions`（84行あたり）の `outDown` は result が「降級」の選手だけを数え、`downCount` を減らす。表の下（616行あたり）は `result || DOWN_RESULT` で、result が空の選手も「降級（途中棄権）」にまとめる
+* 確かめていないこと（要確認）: 生成時の確率（scripts/houou_forecast_calc.js）が `positions` と同じ数え方をしているか。過去の期・進行中の期のデータに「途中で抜けた（end が全節数より小さい）のに result が『降級』でない選手」がいるか
+* 2026-12-13 の決定（docs/decisions/houou.md）により、進行中の期は後の節の順位表にいない選手を前の節からも消すので、進行中の期では該当が出ない見込み（要確認）
+* No.11（節の途中でも「終了時点」と出る）は、2027-01-14 の第5節の取り込みの指示で扱う。No.12（括弧の半角）は、この調べの結果を見てから平野さんに伺う。どちらもこの指示では扱わない
+* 調べの手段は、リポジトリにあるデータ（houou/forecast/ の json、順位変動のデータ）を読む使い捨てのスクリプトでよい。スクリプトはコミットしない（ログに要旨を書く）
+
+手順
+
+1. 上の「前提」の読み取り（`forecast_sigma`・`render_forecast` の範囲・`positions` の `outDown`・表の下の `outResults`）を cloudflare の実物で確かめる。houou_forecast_calc.js が降級の人数をどう数えるか（`positions` を使うか、別の数え方か）も読んで書く。食い違えば、その内容をログに書いて止まる
+2. 過去の期と進行中の期のすべての表（期・リーグ・組）について、途中で抜けた選手（end が全節数より小さい選手）を洗い出し、result の値ごとに数える。result が「降級」でない選手（空・「残留」・その他）がいる表を全件、表で書く。列は「期・リーグ（組）・全節数・抜けた節・result の値・その表の降級の枠・`downCount`（その選手を数えない今の値）・その選手を降級に数えたときの値」。選手の氏名は書かない（抜けた理由に触れるため）
+3. 手順2で該当があれば、その表の各時点（抜けた節より後の節）で、今の確率と予測ボーダー（prob の json の値）と、その選手を降級に数えたときの値とがどれだけ違うかを確かめる。全時点を計算し直すのが重いなら、違いの出る時点の数と1つの代表の時点の値だけでよい（どちらにしたかを書く）。該当が0件なら手順3は飛ばす
+4. #769 に、着手中のコメントと結果のコメントを書く（本文・状態・ラベルは変えない）。結果のコメントには、手順2の件数と手順3の違い、それを踏まえた直し方の案（表示を result に合わせるか、人数の数え方を表示に合わせるか、直さないか）を、得・損を添えて書く。直しはしない
+5. 上の「決定（2026-12-16、平野さん）」を docs/decisions/houou.md の FCS の節に「2026-12-16（CHAT-1216-FCS-35）」として記録する。RSC-73 の点検のコメントへのリンクと、No.3 の理解が正しかったこと（手順1で確かめた内容）を添える。CHAT-1211-FCS-10 の決定は置き換えない（変えなかったことの記録）
+
+止まる条件
+
+* 手順1の読み取りが実物と食い違い、調べの前提が成り立たない（ログに書いて止まる）
+* 同じ論点（途中棄権の降級の人数）を扱う open の issue か、#769 に他セッションの着手中コメントがある
+* docs/decisions/houou.md の記録先の節の今の内容が、上の決定と矛盾している（同じ趣旨の記述があるだけなら止めず、置き換え・拡張してよい。処理を報告に書く）
+* 差分が docs/（ログ・docs/decisions/houou.md）の外に及ぶ（コード・生成物・データを変える必要が出たら、変えずに止まる）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり（ドキュメントのみの変更は、完了したら行が無くてもマージしてよい）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-FCS-35.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 00156293）: https://github.com/retroeater/mj-logs/tree/main/guide/00156293
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
