@@ -95,15 +95,40 @@ CHAT-1216-RSC-73 の説明文の点検（#769 のコメント https://github.com
 - 計算し直しは要らなかった（違いの出る時点が無いため。全時点を確かめた扱い）
 - 結論: No.20 の食い違い（result が空の途中で抜けた選手を、表示は降級にまとめ、人数からは引かない）は、今のデータでは1表も起きていない。食い違いが起きる条件は「途中で抜けた選手の result が空」で、過去の期のデータには無く、進行中の期は `end` を持たない
 
+### 4・5. コメントと決定の記録
+
+- #769 に結果のコメント（7758561941）: 件数・違い（0）・直し方の案3つ（A 直さない／B 表示を result に合わせる／C 人数の数え方を表示に合わせる）の得・損と、Code の見立て（今は A で足りる。気になるなら、途中で抜けた選手の result が空なら生成で警告する検査を別の指示で足す）。本文・状態・ラベルは変えていない
+- docs/decisions/houou.md の末尾に「2026-12-16（CHAT-1216-FCS-35）」の節を足した（決定4項目・No.3 の確かめ・No.20 の調べの結果・チャット側の前提）。記録先の CHAT-1211-FCS-10 の節は、断りの一文は要らない・帯は「昇級ボーダー予測 +81.4」の形・説明文の期の範囲はデータから入れる、で今回の決定と矛盾しない。置き換えていない
+- 差分: docs/logs/CHAT-1216-FCS-35.md・docs/decisions/houou.md だけ
+- テスト: Python OK（skipped 1）。check-assets: run 49713723214 success（head d31d2d1949）
+- マージ: push 直前の再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1216-fcs:cloudflare`: `0015629398..d31d2d1949`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1216-fcs
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-FCS-35.md
+- 比較URL: https://github.com/retroeater/mj/compare/0015629398...d31d2d1949
+- 確認用URL: https://github.com/retroeater/mj/issues/769#issuecomment-7758561941
+- マージ: 済み `0015629398..d31d2d1949`（docs のみ: docs/decisions/houou.md・このログ）。check-assets run 49713723214 success、テスト OK
+- 読み取りの確かめ: 前提の5点（`forecast_sigma`・`render_forecast` の範囲・`positions` の `outDown`・表の下の `outResults`）は実物と一致。`houou_forecast_calc.js` は `fc.positions()` を使い、降級の人数の数え方は表と同じ。No.3 の平野さんの理解は正しい
+- No.20 の調べ: 462 表のうち途中で抜けた選手は 3 人（降級 2・残留 1・空 0）。result が「降級」でないのは 24-1 D2 の 1 人（残留。降級の枠なし、`downCount` は今も降級に数えても 0、外れるのは確率を出さない最後の節だけ）。確率・ボーダーが変わる表・時点は 0。進行中の期の選手は `end` を持たず該当しない
+- 直し方の案: #769 のコメント 7758561941（A 直さない／B 表示を result に合わせる／C 人数の数え方を表示に合わせる。Code の見立ては A、気になるなら生成で警告する検査を別の指示で）
+- 決定の記録: docs/decisions/houou.md「2026-12-16（CHAT-1216-FCS-35）」（No.3・4・5・17・20。CHAT-1211-FCS-10 は置き換えていない）
+- issue: #769（open のまま。コメント 7758533898〈着手中〉・7758561941〈結果〉）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 00156293）: https://github.com/retroeater/mj-logs/tree/main/guide/00156293
+ガイド文書（この版を写した時点の最新、mj 77fdde3f）: https://github.com/retroeater/mj-logs/tree/main/guide/77fdde3f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00156293/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
