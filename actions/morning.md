@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-16 14:25 JST（見た範囲: 2026-12-15 12:25 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-16 15:26 JST（見た範囲: 2026-12-15 13:26 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -22,6 +22,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1216-FCS-37.md（着手 2026-12-16（JST）） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-FCS-37.md
 - CHAT-1216-SRV-64.md（着手 2026-12-16） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-SRV-64.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
@@ -91,21 +92,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-15 02:52 JST @claudeai（投稿） https://x.com/claudeai/status/2132534213522149429
-  > Make your own Home Screen widgets with Claude.
-  >
-  > Describe what you want to see, like notes for your next meeting or a pickleball scoreboard, and Claude builds it. Widgets can pull from an app you connect and stay up to date.
-  >
-  > Now in beta on iOS and Android. https://t.co/4WcUa8cwRC
-  - リンク: https://x.com/claudeai/status/2132534213522149429/video/1
-- 2026-12-15 02:52 JST @claudeai（返信） https://x.com/claudeai/status/2132534216324006208
-  > On Android, you can also scroll through and type into the widgets you make with Claude. For example, scroll through your upcoming meetings, or type in your groceries and have them sorted by aisle. https://t.co/9TGiyy4JWA
-  - リンク: https://x.com/claudeai/status/2132534216324006208/video/1
-- 2026-12-15 02:52 JST @claudeai（返信） https://x.com/claudeai/status/2132534218920202273
-  > Widgets are in beta on Pro, Max, and Ultra plans, for iOS 26.4 or later and Android 12 or later.
-  >
-  > Update the Claude app and ask for a Home Screen widget to get started: https://t.co/mTkBzw4rqE
-  - リンク: https://claude.com/resources/articles/make-widgets
 - 2026-12-15 08:21 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132616929240309832
   > Three weeks before launch, Claude Docs was a proof of concept on a single node. Six days after, people had created over 4.6M docs.
   >
