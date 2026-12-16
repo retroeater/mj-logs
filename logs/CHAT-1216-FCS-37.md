@@ -82,16 +82,31 @@
 - テスト scripts/tests/test_forecast_name_head.py を足した: 見出しの padding-left が名前のセルの padding-left＋チップの列＋gap の和になっていることと text-align: left、雛形の表の2列目の見出しが「名前」であること。style.css を直す前に戻すと1件落ち、直すと通ることを確かめた
 - テスト: Python 3379 件 OK（skipped 1）、JS 267 件 pass
 - コミット 44baa1fffa
+- docs/decisions/houou.md の末尾に「2026-12-16（CHAT-1216-FCS-37）」の節を足した（fd147ce216）
+
+### 自己レビューと check
+
+- 1回目（新しい文脈のサブエージェント、対象 baa21555bf..44baa1fffa。観点: セレクタがほかの表・行に当たらないか、style.min.css、狭い幅、テストの妥当性、コメント）: 要修正なし、軽微 2 件
+  - セレクタを `thead` に絞るとよい（いまは tbody に th が無く当たらないが、予防として）→ 直した（ff04b7264c。セレクタを `.mj-houou-forecast .mj-fc-table thead th:nth-child(2)` にし、テストも合わせた）
+  - 画面の幅 280〜約 292px（確率の見出しが「決定戦」の部は約 309px までの見込み。計算による推定）で、名前の列が見出しの幅（約 67px）より縮まなくなり、表が右の余白へ最大 13px はみ出す（横スクロールは出ない。レビュー担当の実測は 280px）。320px 以上には影響なし → 直さない（止まる条件は 360・1280 の測定で、この指示の範囲の外。#769 に移す）
+  - 確かめ方（レビュー担当の報告）: 雛形 1377 行・houou/forecast/index.html 65 行・assets/houou_forecast.js の行の組み立て（td だけ）を読んだ。`build_style_min.py` を走らせて差なし。テストは直しを外す・td の値を変えると落ちる。320・360・390・768px で見出しと名前の文字の左端が一致
+- 2回目（対象 fd147ce216..ff04b7264c）: 要修正なし。軽微 1 件（thead に絞る変更は今の表示を変えない予防の変更で、効き目はテストだけが確かめる。直す必要なし）。新しいセレクタが当たるのは「名前」1つ（ページの th は5つ）、詳細度 (0,3,2) が `.mj-houou-forecast th` に勝つ、min の作り直しで差なし、規則を消す・thead なしに戻す・8px を変えるとテストが落ちる、手元の 360・1280px で 47 行すべて差 0
+- テスト: Python 3379 件 OK（skipped 1）、JS 267 件 pass
+- check-assets: 49735425935（fd147ce216）・49736123698（ff04b7264c）とも success。Workers Builds: mj（ff04b7264c）success
+
+### 3. プレビューの測定（ff04b7264c）
+
+- 直す前の本番と同じ 6 通り×明暗: すべて差 0px（写真の行・頭文字の行とも。42-0 A1 は頭文字の行が無い）、見出しの文字の左端は 360px で 88px・1280px で 528px、見出しの行の高さ 28.5px（変わらず）、ほかの見出しの文字の左端は直す前の本番と同じ値（例: 360px の C2 で 順位 19・累計 201.22・昇級 253.39・降級 302.31）。止まる条件に当たらない
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1db8e659）: https://github.com/retroeater/mj-logs/tree/main/guide/1db8e659
+ガイド文書（この版を写した時点の最新、mj f163773a）: https://github.com/retroeater/mj-logs/tree/main/guide/f163773a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f163773a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f163773a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f163773a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f163773a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f163773a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f163773a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
