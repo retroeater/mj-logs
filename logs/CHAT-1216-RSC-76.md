@@ -50,15 +50,63 @@ CHAT-1216-RSC-74 の (1)（名前かなが空の25人を Opus 5.5 で調べ直�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-16 17:20 JST ごろ）
+
+- 同じ Chat-Ref のコミット: なし。0章: 「指示」欄の末尾は指示文の最後の行と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: そろっている
+- #628: open。ほかのセッションの着手中のコメント: なし。着手中のコメントを残した
+- work/1216-rsc-74: リモートにあり未マージ（b5648af3a9。指示のとおり）。コードは変えずに使った
+- work/1216-rsc-76-log を origin/cloudflare（ac9e1c073a）から作った
+
+### 手順1
+
+- RSC-74 のログの `## 報告` の状態を「完了 / 続き: CHAT-1216-RSC-76」にした
+
+### 手順2（種別 Y、targets「全員」、claude-opus-5-5・4回、work/1216-rsc-74 b5648af3a9）
+
+- dry-run（run 49753199455・番号 251）: 「全員」の対象は claude-opus-5-5 の行が無い19人（RSC-74 で調べた6人を除いた残り。並びは RSC-74 と同じ）
+
+| run | 番号 | 上限 | 人数 | 照合済み | 未照合 | 見つからない | 実額 | 所要 | 止まった理由 |
+|---|---|---|---|---|---|---|---|---|---|
+| 49753335967 | 252 | $5 | 6 | 3 | 1 | 2 | $3.3965 | 2分28秒 | 上限に届く見込み（次の1人の最大の見込み $2.28） |
+| 49753812240 | 253 | $5 | 5 | 0 | 2 | 3 | $3.4195 | 2分20秒 | 同 |
+| 49754294377 | 254 | $5 | 5 | 0 | 1 | 4 | $2.7710 | 2分06秒 | 同 |
+| 49754693310 | 255 | $4.41（$14 − 累計） | 3 | 0 | 1 | 2 | $1.8602 | 1分26秒 | 終わり |
+
+- 合計: 19人（照合済み 3・未照合 5・見つからない 11）・実額 **$11.4472**（上限 $14 の内）。回せなかった人: 0人
+- RSC-74 の6人（未照合 2・見つからない 4）と合わせ、名前かなが空の25人は 照合済み 3・未照合 7・見つからない 15
+- 止まった人には候補タブに書いていない（次の要求の前に上限の見込みで止めるため、その人の費用は0）。次の run の「全員」はその人から始まり、並びの順のまま飛ばしていない
+- run の終了コード 1 の回（252〜254）は、上限の見込みで途中で止めたときの設計どおりの値。Anthropic API の例外は出なかった
+- 書いたのは候補タブ（種別 A の新しい行）だけ。候補の値（名前と読み）は件数だけをここに書く
+
+### 手順3
+
+- origin/cloudflare を取り込み（衝突なし）、docs/decisions/pros.md の「## 2026-12-16（CHAT-1216-RSC-72〜74、11月分の残りの使い道）」に、RSC-74 の判断待ちへの回答と RSC-76 の結果を足し、状態の行を直した。今の内容との矛盾はなかった
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1216-rsc-74（調べのコード。マージしない・削除しない）、work/1216-rsc-76-log（ログと決定）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-RSC-76.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1216-rsc-74
+- 確認用URL: なし
+- マージ: ログと決定のみ（調べのコードはマージしない）。origin/cloudflare を取り込み（衝突なし）、check-assets（run 49755092300）の成功の後、cloudflare へ dfa9853c97..e38d5f5fd1。この最終ログを追いの push で入れた
+- issue: #628（着手のコメント、件数のコメント issuecomment-7764343625）
+- 判断が必要なこと: 候補タブに書いた種別 A の行（この指示で照合済み 3・未照合 5・見つからない 11）を採るかどうかを人が見る。照合済みの3行も、出典の中身は人が確かめていない
+- 未確認の項目: 候補タブに書いた行の中身（件数は実行サマリの数）。11月分のクレジット・組織の上限の残り（Console は見ていない。この指示の実額は $11.4472）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ac9e1c07）: https://github.com/retroeater/mj-logs/tree/main/guide/ac9e1c07
+ガイド文書（この版を写した時点の最新、mj e38d5f5f）: https://github.com/retroeater/mj-logs/tree/main/guide/e38d5f5f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac9e1c07/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac9e1c07/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac9e1c07/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac9e1c07/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac9e1c07/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac9e1c07/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e38d5f5f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e38d5f5f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e38d5f5f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e38d5f5f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e38d5f5f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e38d5f5f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
