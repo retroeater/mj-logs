@@ -36,10 +36,6 @@
 - **ログは `## 報告` だけで足りる。** 全体を貼ってもらうのは「報告だけでは判断できない」と明示して頼んだときに限る
 - ログの「指示」欄の末尾が、送った指示文の末尾と一致しているかを確かめる
 
-### 確認用 URL
-
-**プレビュー URL はログに無く、最終報告の「確認用:」の行にだけある**（非公開扱い）。チャット側はブランチ名の別名 URL（`docs/notes/cloudflare.md`「work/ ブランチのプレビュー」、#363）を自分で開く。別名は古い版を返すことがあるので `?v=<作業ブランチの HEAD の SHA>` を付け、ログの「確認用URL」の印が出ていることを確かめる。
-
 ## セッション識別子の確認
 
 - 識別子の形は CLAUDE.md「Chat-Ref」
@@ -64,6 +60,7 @@
 | PC で Claude for Chrome を使う | `docs/notes/chrome-reading.md`（先に読む） |
 | 平野さんが「レビュー」「振り返り」「申送り」と言った | `docs/notes/chat-routines.md` の同名の節 |
 | 最初の指示・マージ・クローズ・複数の指示にまたがる作業・起票や方針や文書整理・インフラ・他のセッションが変えている領域・計測・試運転・本番へ書き込むワークフローの試し・データ更新後の生成・同じ値の洗い直し・見た目の直し・見込みの確かめ・check-run の失敗で止める・長い待機 | `docs/notes/chat-routines.md`「指示の種類ごとの確かめ」 |
+| 記事・外の事例から改善案・活用案を平野さんに出す（指示文を作らない相談も） | `docs/notes/chat-routines.md`「指示の種類ごとの確かめ」の活用案の項、docs/decisions の検索（下の「平野さんの判断とマージの許可」） |
 | マージ・ブランチ操作を含む指示 | CLAUDE.md「ブランチ運用」（**必ず読む**、#313） |
 | ワークフローを変える指示、Actions の実行結果・失敗通知 | `docs/notes/github-actions.md`「チャット側」 |
 | ガイド4文書を直す・ワークフローを変える指示 | mj-logs の `guide/<SHA>/.claude/rules/` の当たる rule（一覧は `docs/notes/skills.md`「rules（.claude/rules/）」） |
@@ -76,6 +73,7 @@
 | 外部サービスの設定を頼む・外部 API を使う実装 | `docs/notes/chat-routines.md`「外部サービスの設定を頼むとき」 |
 | ほかのチャットへの共有、共有文を受け取った | `docs/notes/chat-routines.md`「ほかのセッションへの共有」 |
 | Code に環境に依存する操作（`gh`・ネットワーク・ブランチの削除など）をさせる | `docs/notes/cloud-sessions.md` |
+| プレビューを開く（最終報告の「確認用:」） | `docs/notes/cloudflare.md`「work/ ブランチのプレビュー」 |
 | Code が分類器に拒否されて止まった | `docs/notes/cloud-sessions.md`「作業ブランチの用意」 |
 
 ### 書く前に実物で確かめる

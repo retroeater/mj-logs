@@ -470,6 +470,7 @@
 - 続き（run 49735470377、上限 $3.46 = $6 − 試しの額）: 3人・$1.5243・所要 1分45秒。次の1人の最大の見込み（$2.28）が上限の残りを超えたため、4人目の前で止まった（その人には書いていない）
 - (1) の結果: 6人を調べ、照合済み 0・未照合 2・見つからない 4。実額 $4.0597。残り19人は調べていない（1人あたり約 $0.85 で、全員には約 $16 が要り、(1) の上限 $6 を超える）
 - この指示の合計の実額: $29.7022（(1) $4.0597・(2)(3) $25.6425。上限 $34 の内）
+- 回答の後の分を c7b3aef5bc..26fa0ec5eb で cloudflare へ入れた（check-assets run 49735875940 success）。#628 に結果のコメントを残した
 
 ## 報告
 
@@ -487,12 +488,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1db8e659）: https://github.com/retroeater/mj-logs/tree/main/guide/1db8e659
+ガイド文書（この版を写した時点の最新、mj 26fa0ec5）: https://github.com/retroeater/mj-logs/tree/main/guide/26fa0ec5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1db8e659/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/26fa0ec5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/26fa0ec5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/26fa0ec5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/26fa0ec5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/26fa0ec5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/26fa0ec5/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
