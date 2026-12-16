@@ -147,15 +147,55 @@ CHAT-1215-SRV-61 の判断待ち2件の答えを入れ、SRV-61 の削除（残�
 | 提案: `html:has(.mj-video-list, .mj-live) { scrollbar-gutter: stable }` に残す理由のコメントが無い | 見送り（#734 に移した） |
 | 気づき: 決定の外で、規則の無い「2人の選び方は…」のコメントを消した（SRV-61 のレビューの提案）。規則はそのまま | 意図どおり（ログの「直したもの」に記録済み。問題なしとの判断） |
 
+### 撮り比べ（10文脈・並列なし）
+
+- 方法: SRV-61 と同じ swapcmp59.js（1つのページ・状態で `<style>` を 消す前 A → 消した後 B → A2 と差し替え、各回で計算済みスタイル・位置と画面を取る）
+  - 消す前は origin/cloudflare（851c734b76）の style.min.css、消した後は HEAD（366ff212ea の後）の style.min.css
+  - 対象は SRV-61 と同じ 26 ページ。見る要素の選択子に `.mj-houou-scrim`・`.mj-houou-sheet` を足した
+  - 文脈は light/dark × 390・520・800・1280、touch-390、reduce-1280 の 10 個。`xargs -P1` で1つずつ撮った
+  - 途中でコンテナが2回再起動した。済んだ文脈は残し、撮りかけの文脈は最初から撮り直した
+- 結果（状態数・差・うち画素の差・A と A2 の揺れ・エラー）
+
+| 文脈 | 状態 | 差 | 画素 | 揺れ | エラー |
+|---|---|---|---|---|---|
+| light-390 | 848 | 206 | 15 | 146 | 0 |
+| dark-390 | 848 | 205 | 14 | 146 | 0 |
+| light-520 | 848 | 212 | 23 | 170 | 0 |
+| dark-520 | 848 | 210 | 18 | 169 | 0 |
+| light-800 | 848 | 200 | 9 | 169 | 0 |
+| dark-800 | 848 | 199 | 9 | 171 | 0 |
+| light-1280 | 848 | 200 | 10 | 163 | 0 |
+| dark-1280 | 848 | 199 | 8 | 166 | 0 |
+| touch-390 | 848 | 209 | 18 | 147 | 0 |
+| reduce-1280 | 845 | 196 | 5 | 163 | 0 |
+
+- reduce-1280 の状態が3つ少ないのは、動きを減らす設定でページの JS が再生の途中などの状態を作らないため（assets/league.js・league_race.js の `prefers-reduced-motion` の分岐）。A と B は同じ状態で比べるので、比べ方には効かない
+- 計算済みスタイルの差はすべて、消した宣言の性質だけだった（SRV-61 と同じ型）
+  - 全要素の比べ直しで、読まれない変数（`--bs-*` など。この指示で消した4つを含む）だけが違う
+  - `.mj-houou-race .mj-race-round`・`.mj-race-seg button`・`.mj-houou-term` の `transition-property: none → all`（`transition-duration` は 0s のまま）
+  - `.mj-pro .mj-pro-vs` の `margin-top: 12px → 0px`（位置・大きさは変わらない。h1 の margin と重なって潰れる）
+  - これら以外の性質の違いは 0 件（解析の `nonvar` が空）
+- 画素の差はすべて、角丸・円の縁の描き方（アンチエイリアス）だった
+  - SRV-61 で見た箇所: 質問欄の送るボタンの枠、待ちの回転の印、候補の枠、gpmax のラベルの角、pro/compare・round-high のカードの角、leagues の再生中の顔の円
+  - 新しく出た箇所は切り出して目で見た。どれも円・角丸の縁で、色の差は最大 1〜9
+    - about/・resource_dictionary.html の nav-ask-few（候補の顔の円の縁、最大 1）
+    - dark-520 about/ の質問欄（送るボタンと枠の角丸、最大 5）
+    - dark-800 pro/compare の nav-ask-typed（顔の円と枠の角、最大 1）
+    - dark-800 leagues の replay-done（顔の円の縁、最大 9）
+    - light-1280 leagues の search-arrow（顔の円の縁、最大 1）
+  - 同じ CSS どうし（A と A2）の揺れにも、同じ種類の描き方の差が出ている（質問欄の枠、gpmax のラベル、leagues の顔の円の縁、pro/ のカードの角）。描画の揺れとして扱った
+- ダミーの撮り直し（使われない規則 `.mj-audit-unused2{color:blue}` を足しただけの CSS と比べる。light-1280・dark-390）: 状態 176・差 0・揺れ 7・エラー 0
+- 止まる条件に当たる差は無かった
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cf5fc3b2）: https://github.com/retroeater/mj-logs/tree/main/guide/cf5fc3b2
+ガイド文書（この版を写した時点の最新、mj c607f2ae）: https://github.com/retroeater/mj-logs/tree/main/guide/c607f2ae
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf5fc3b2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
