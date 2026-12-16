@@ -45,15 +45,57 @@ CHAT-1216-FCS-37 の一覧（#774）で、表の「名前」の見出しが名�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: `git log --all --grep CHAT-1216-FCS-38` で該当なし
+- 0章ゲート: 指示文の最後の行が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、この「指示」欄の末尾と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1216-fcs-close774 は無かったので origin/cloudflare から作った
+- #774: Open、コメントなし（他セッションの着手中は無い）。着手中のコメントを書いた（7762686942）
+- 未マージの work/ ブランチの確かめ: この指示はページ・機能を作らない（決定の記録と issue のクローズ）ので対象外
+
+### 1. 作り直しの issue の検索
+
+- search/issues（open の issue）で「rh_results」「rh_results_detail」「良栄の成績」「成績詳細」「良栄 作り直し」: rh_results の作り直しを扱う issue は無い（前提のとおり）
+  - 当たりのうち近いもの: #657（r/ を一人称の空間に作り直す。rh_results は扱わない）、#656（r/ の公開。本文に「置き換える旧ページ: なし（rh_results.html・rh_results_detail.html の URL は今のまま）」）、#593（rh_results_detail の計測のずれの調べ）、#283・#528（横断の規則）
+  - docs/decisions/ryoei.md の見出しにある #389 は今は別の主題（「ポートフォリオ『校正』」）で open
+- 作り直しの issue は起票しない（指示のとおり）。ほかの issue へのコメントもしない
+
+### 2. 記録
+
+- 記録先: docs/decisions/ryoei.md（見出し「決定: 良栄（r/・成績・成績詳細）」。2026-12-09〈CHAT-1209-RYO-17〉の Q2「良栄の成績は r/ と一緒に保留にし、r/ を再開するときに `/r/` の下へ作り直す」がある）
+- 矛盾の確かめ: ryoei.md・design-renewal.md・site-review.md・operations.md の rh_results の記述に、「対局者」の列や見出しの揃えを決めたものは無い。上の Q2 とは矛盾しない（作り直しの時機に合わせる）→ 止まる条件に当たらない
+- 末尾に「2026-12-16（CHAT-1216-FCS-38）」の節を足した（このログと別のコミット）
+
+### 3. #774
+
+- 決定・記録先・作り直しの issue が無かったことをコメントし（7762692365）、閉じた（PATCH state=closed）。「状況:」のラベルは付いていなかった
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1216-fcs-close774
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1216-FCS-38.md
+- 比較URL: https://github.com/retroeater/mj/compare/b86ef657e2...033f695e04
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済み（ドキュメントのみ）`b86ef657e2..033f695e04`（docs/decisions/ryoei.md とこのログ）。この行を書いた追いのログは docs/logs のみの push で入れた
+- 記録: docs/decisions/ryoei.md「2026-12-16（CHAT-1216-FCS-38）」（「対局者」の列は今は直さず、`/r/` の下へ作り直すときに名前の列の見出しとセルを名前の文字列と左揃えにする）
+- issue: #774 を閉じた（コメント 7762686942〈着手中〉・7762692365〈決定と記録先〉）。rh_results の作り直しを扱う open の issue は無く、ほかの issue へのコメントはしていない
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 32212e85）: https://github.com/retroeater/mj-logs/tree/main/guide/32212e85
+ガイド文書（この版を写した時点の最新、mj c607f2ae）: https://github.com/retroeater/mj-logs/tree/main/guide/c607f2ae
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/32212e85/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/32212e85/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/32212e85/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/32212e85/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/32212e85/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/32212e85/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c607f2ae/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
