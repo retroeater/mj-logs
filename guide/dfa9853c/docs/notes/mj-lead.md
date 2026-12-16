@@ -31,7 +31,7 @@
 | 表のページ（`rh_results`・`rh_results_detail`、幅100%） | `body.mj-table-page` | `none` |
 | 牌効率 | `body:has(.mj-bar-chart-desktop)` | `--mj-bar-chart-desktop-width`（1200px）。480px以下は `--mj-bar-chart-mobile-width`（360px） |
 
-- 帰り道: 一覧（`video_wayhome`）は `body:has(.mj-video-list)` で `none`（上のカードの並びと同じ左右の余白、2026-10-13）。
+- 帰り道: 一覧（`video_wayhome`）は上限を付けない（上のカードの並びと同じ左右の余白、2026-10-13。外す `max-width` が無いので `none` の宣言は 2026-12-15 に消した、CHAT-1215-SRV-61）。
   各話（`wayhome/`）は説明文を出さない（ヒーローの紹介文と同じ文のため、2026-10-13）。詳細は `docs/notes/video-wayhome.md`
 - 採らなかった案: 表と説明文を `width: fit-content` のラッパーで包む方式。
   `.mj-table-auto` の表が内容幅まで縮む（rh_results で 1440→284px）
