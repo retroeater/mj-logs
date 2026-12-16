@@ -53,6 +53,48 @@ CHAT-1216-RSC-73 の説明文の点検（#769 のコメント https://github.com
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: `git log --all --grep CHAT-1216-FCS-35` で該当なし
+- 0章ゲート: 指示文の最後の行が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、この「指示」欄の末尾と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1216-fcs は無かったので origin/cloudflare から作った
+- #769: Open。RSC-73 の着手中（7756220147）の後に完了のコメント（7756837928）があり、他セッションの着手中は無い。着手中のコメントを書いた（7758533898）
+- 同じ論点の open の issue（search/issues「途中棄権」「途中で抜けた」「降級 人数」）: 途中棄権の降級の人数を扱う issue は無い（当たったのは #769 自身と、別の論点の #712・#767・#773 など）
+
+### 1. 読み取りの確かめ（cloudflare 077da1d964 の親 = origin/cloudflare）
+
+- `scripts/generate_houou_pages.py` `forecast_sigma`（1392 行）: 順位変動のデータ（`site.periods`）の、キーが `-0` で終わらない表（半期）だけの増分から σ を出す。docstring にも「進行中の期（R_昇降級予測の「鳳凰」）は入れない」。σ を使う `forecast_prob_files`（1550 行）も `forecast_sigma(site.periods)`
+- `render_forecast`（1560 行）: 説明文の範囲は `term_range({…for k in periods if not k.endswith("-0")})`（1562 行）で、`periods` は `site.periods`（1577 行 `render_forecast(site.periods, site.live)`）。進行中の期（`site.live`）は範囲に入らない
+- → No.3 の平野さんの理解（範囲は σ の基礎データの期で、進行中の期を含まない）は正しい。前提と一致
+- `assets/houou_forecast.js` `positions`（77 行〜）: `outDown` は `out` のうち `result === DOWN_RESULT`（'降級'）の選手だけを数え（84 行）、`downCount` = `max(down.count − outDown, 0)`（88 行）。前提と一致（行番号は 84 行で一致）
+- 表の下（616 行）: `outResults` は `ev.out` の `result || DOWN_RESULT` で、result が空の選手も「降級」の見出し（「降級（途中棄権）」）にまとめる。前提と一致
+- `scripts/houou_forecast_calc.js`: `assets/houou_forecast.js` を `require` し（12 行）、第k節の確率は `fc.positions(unit, round)` の `active`・`upCount`・`downCount` で `simulate` する（168〜171 行。コメント「ブラウザの表と同じ並び・人数は fc.positions()」）。降級の人数の数え方は表と同じ（別の数え方は無い）
+- `isOut`（29 行）: `typeof player.end === 'number' && player.end < round`。抜けた選手は「end より後の節」で外れる
+
+### 2. 途中で抜けた選手の洗い出し
+
+- 使い捨てのスクリプト（node。`assets/houou_forecast.js` を require して、ページと同じデータ〈過去の期 `houou/race/<期>.json`、進行中の期 `houou/forecast/<期>.json`〉の全表に `positions` を当てた。コミットしない）
+- 対象: 462 表（過去の期 61 ファイル＋進行中の期 `43-2` の 17 表）
+- end が全節数より小さい選手: 3 人（result「降級」2・「残留」1。空は 0）
+  - 降級: 28-2 D2（全5節、第4節まで）・42-0 A1（全13節、第8節まで）。表示（「降級（途中棄権）」）と人数の扱い（降級の枠から1を引く）が合っている
+  - 進行中の期（43-2）の選手は全員 `end` を持たない（557 人とも None、result は空）。`isOut` は常に偽で、該当は出ない（2026-12-13 の決定で、後の節にいない選手は前の節からも消している）
+- result が「降級」でない途中で抜けた選手がいる表（全件）:
+
+| 期 | リーグ（組） | 全節数 | 抜けた節 | result の値 | その表の降級の枠 | `downCount`（今の値） | その選手を降級に数えたときの値 |
+|---|---|---|---|---|---|---|---|
+| 第24期前期（24-1） | D2 | 5 | 第4節まで打ち、第5節で抜けた | 残留 | なし（0） | 0 | 0 |
+
+- この選手の表の下の見出しは「残留（途中棄権）」（result があるので `result || DOWN_RESULT` は「残留」）。表示と人数の扱いは合っている
+
+### 3. 確率・ボーダーへの違い
+
+- 該当は 24-1 D2 の 1 表。この選手が外れるのは第5節（最後の節）だけで、確率を出す節は第1〜4節（`houou/forecast/prob/24-1.json` の該当の表の `r` のキーが 1〜4）。違いの出る時点は 0。降級の枠も無く、降級に数えても `downCount` は 0 のまま（`max(0 − 1, 0)`）
+- 計算し直しは要らなかった（違いの出る時点が無いため。全時点を確かめた扱い）
+- 結論: No.20 の食い違い（result が空の途中で抜けた選手を、表示は降級にまとめ、人数からは引かない）は、今のデータでは1表も起きていない。食い違いが起きる条件は「途中で抜けた選手の result が空」で、過去の期のデータには無く、進行中の期は `end` を持たない
+
 <!-- guide-links -->
 ---
 
