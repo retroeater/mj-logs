@@ -51,6 +51,32 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-16）
+
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep=CHAT-1216-RSC-73`）。`RSC` の重複: 最初の指示ではない
+- 0章ゲート: 指示文の最後の行「この行が指示文の最後の行です。」まで `## 指示` に写した。貼られた指示文は冒頭の雛形の行が1行につながっていたので、そのまま写した
+- 冒頭の雛形の行: Chat-Ref・マージ・貼る時機・共通手順 はある（欠けなし）
+- issue: #767・#769 は open。他セッションの着手中コメントなし。着手中コメントを残した（#767 7756219867、#769 7756220147）
+- 未マージの `work/` ブランチで scripts/research_candidates.py を変えるもの: work/1115-rsc-autowrite（マージしないと決めたもの）と work/1215-rsc-en（CHAT-1215-RSC-71。`parse_args`・`main` とワークフロー）。
+  work/1216-rsc-72（CHAT-1216-RSC-72）は research_candidates.py を変えず、別のファイル（scripts/research_media.py、種別 W）。work/1216-rsc-74 はまだ無い
+- 決定同士の食い違い: なし。docs/decisions/pros.md の「## 2026-12-16（CHAT-1216-RSC-72〜74、11月分の残りの使い道）」は RSC-72 が作った（cloudflare にある）
+
+### 種別の実装（work/1216-rsc-73、1d27a753dd）
+
+- **research_candidates.py には足さず、別のファイル scripts/research_review.py にした**（指示文の「同じ置き方の別のスクリプト」。research_candidates.py に種別を足すと、未マージの work/1215-rsc-en と同じ `parse_args`・`main` を変えるため）。種別の記号は **X**（U・V・W は未マージのブランチで使用）
+- (1) 仕分け
+  - 入力 scripts/review_767_input.json: #767 の本文の表（新しい指摘134件・前回と同じ32件、計166件）を `--prepare` で読み、指摘ごとに、リポジトリの生成 HTML から指摘の文字のあたりの見えている文字（700字まで）と、近い動画 ID（2つまで）、ページの h1、生成スクリプトを足した。166件とも指摘の文字がページで見つかった
+  - 例 scripts/review_767_example.md: docs/decisions/site-review.md の CHAT-1113-TYP-03〜07 の節と、#682 の仕分け・回答のコメント4件
+  - 実行時に、14タブ（放送対局【3】【2】・タイトル・良栄・最強戦・ABEMA【2】【3】・プロ・連盟プロ以外・別名・書籍・記事・プロテスト・Mつく）を読み取り専用の鍵（SHEETS_READER_SA_KEY、readonly のスコープ）で読み、動画 ID（5点）・日付・3字以上の語（1点）で2点以上の行を、指摘ごとに6行まで候補として渡す（無関係な行もあると伝える）
+  - 同じページの指摘をまとめて1要求（8件まで）。166件で40要求
+  - 「他の対局」欄の期と日付の食い違いは「判断が要る」にし、理由の頭に「まとめ: 他の対局の日付」と書かせる（1つの論点として数える）
+- (2) 説明文の点検: houou/forecast/index.html（埋め込みの JSON は省く）・assets/houou_forecast.js・scripts/houou_forecast_calc.js・generate_houou_pages.py の昇降級予測の節・docs/notes/houou-forecast-eval.md を1要求で渡す（約11万字）
+- 費用の見込み: 1要求の最大（入力は字数、出力は上限のトークン）で上限を超えるなら呼ばずに止める。ワークフローの30分の手前（24分）で止める
+- ワークフロー: research-candidates.yml の選択肢に X を足し、X のときは書き込み用の Google 認証を飛ばし、research_review.py を呼ぶ（targets が「forecast」なら (2)）
+- テスト: scripts/tests/test_research_review.py（15件）。全体 OK（skip 1）、JS 254件 OK
+
 <!-- guide-links -->
 ---
 
