@@ -49,6 +49,39 @@
 * ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1216-FCS-37.md?v=<SHA> だけ）で書く
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: `git log --all --grep CHAT-1216-FCS-37` で該当なし（このログの着手前）
+- 0章ゲート: 指示文の最後の行が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、この「指示」欄の末尾と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1216-fcs-namehead は無かったので origin/cloudflare から作った
+- #769: Open。他セッションの着手中は無い。着手中のコメントを書いた（7761455347）
+- 未マージの work/ ブランチ: style.css の昇降級予測の節の同じ規則（`.mj-houou-forecast th`・`.mj-fc-name`・`.mj-fc-who`）と assets/houou_forecast.js の見出しを作る箇所を変えるものは無い（止まる条件に当たらない）
+  - work/1204-prp-nenpyo・work/1215-prp: style.css を変えるが昇降級予測の節の外
+  - work/1215-srv: 昇降級予測の節の `.mj-houou-forecast .mj-fc-live[hidden]`（別の規則）
+
+### 1・2. 直し
+
+- 見出しの出どころ: 「名前」の `<th scope="col">名前</th>` は assets/houou_forecast.js ではなく生成スクリプト scripts/generate_houou_pages.py の雛形（`FORECAST_TEMPLATE`）にあり、クラスが無い（前提の「JS で確かめる」と違う。JS は表の行だけを作る）。クラスを付けるには生成スクリプトと生成物を変えることになり、許された差分の範囲（CSS の節・JS の見出し）の外なので、CSS だけで2列目を選んだ
+- 本番（直す前）の測定（Playwright、UA に mj-internal、bypassCSP。差は「見出しの文字の左端 − 名前の文字の左端」）: 第42期 A1・現行の C2・第43期前期 E3 の2組、明・暗の配色
+
+  | 幅 | 表 | 写真の行の差 | 頭文字の行の差 | 見出しの行の高さ |
+  |---|---|---|---|---|
+  | 360 | 42-0 A1 | 10.83px | （頭文字の行なし） | 28.5px |
+  | 360 | C2 | 14.14px | 14.14px | 28.5px |
+  | 360 | 43-1 E3 2組 | 14.38px | 14.38px | 28.5px |
+  | 1280 | 42-0 A1 | 30.83px | （頭文字の行なし） | 28.5px |
+  | 1280 | C2 | 34.14px | 34.14px | 28.5px |
+  | 1280 | 43-1 E3 2組 | 34.38px | 34.38px | 28.5px |
+
+  名前の文字の左端はセルの左から 4px + 1.75rem + 8px（= 40px）の見込みどおりで、写真の行と頭文字の行で同じ
+- style.css: 名前のセルの規則の後に `.mj-houou-forecast .mj-fc-table th:nth-child(2) { padding-left: calc(4px + 1.75rem + 8px); text-align: left; }` を足し、style.min.css を作り直した
+- 手元（`python3 -m http.server` で配信）の測定: 上の 6 通り×明暗のすべてで差 0px、見出しの行の高さ 28.5px（変わらず）、ほかの見出し（順位・累計・昇級／決定戦・降級）の文字の左端は直す前と同じ値
+- テスト scripts/tests/test_forecast_name_head.py を足した: 見出しの padding-left が名前のセルの padding-left＋チップの列＋gap の和になっていることと text-align: left、雛形の表の2列目の見出しが「名前」であること。style.css を直す前に戻すと1件落ち、直すと通ることを確かめた
+- テスト: Python 3379 件 OK（skipped 1）、JS 267 件 pass
+- コミット 44baa1fffa
 
 <!-- guide-links -->
 ---

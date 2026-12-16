@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-16 15:29 JST
+- 書き出した時刻: 2026-12-16 15:32 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 15:30 | workflow_dispatch | work/1216-fcs-namehead | success | #2841（49735425935） | 1分12秒 |
 | 2026-12-16 14:23 | workflow_dispatch | work/1216-rsc-74-log | success | #2840（49725986146） | 0分57秒 |
 | 2026-12-16 14:21 | workflow_dispatch | work/1216-rsc-74-log | success | #2839（49725739141） | 1分07秒 |
 | 2026-12-16 13:52 | workflow_dispatch | work/1216-top | success | #2838（49721736077） | 1分12秒 |
 | 2026-12-16 13:09 | workflow_dispatch | work/1216-fcs-paren | success | #2837（49715895897） | 1分12秒 |
-| 2026-12-16 12:53 | workflow_dispatch | work/1216-fcs | success | #2836（49713723214） | 1分06秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-16 15:31 | check_run | cloudflare | skipped | #3954（49735529020） | 0分02秒 |
+| 2026-12-16 15:29 | check_run | cloudflare | skipped | #3953（49735268079） | 0分01秒 |
 | 2026-12-16 15:26 | check_run | cloudflare | skipped | #3952（49734896244） | 0分11秒 |
 | 2026-12-16 14:23 | check_run | cloudflare | skipped | #3951（49726037070） | 0分01秒 |
 | 2026-12-16 14:22 | check_run | cloudflare | skipped | #3950（49725907436） | 0分01秒 |
-| 2026-12-16 13:55 | check_run | cloudflare | skipped | #3949（49722103792） | 0分01秒 |
-| 2026-12-16 13:53 | check_run | cloudflare | skipped | #3948（49721830069） | 0分06秒 |
 
 ## check-image-links.yml
 
@@ -319,11 +319,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-16 15:28 | workflow_dispatch | work/1216-rsc-74 | in_progress | #242（49735119288） |  |
+| 2026-12-16 15:30 | workflow_dispatch | work/1216-rsc-74 | failure | #243（49735470377） | 1分45秒 |
+| 2026-12-16 15:28 | workflow_dispatch | work/1216-rsc-74 | success | #242（49735119288） | 1分46秒 |
 | 2026-12-16 15:25 | workflow_dispatch | work/1216-rsc-74 | success | #241（49734748416） | 0分34秒 |
 | 2026-12-16 14:16 | workflow_dispatch | work/1216-rsc-74 | success | #240（49725105312） | 1分21秒 |
 | 2026-12-16 14:04 | workflow_dispatch | work/1216-rsc-74 | success | #239（49723349197） | 9分39秒 |
-| 2026-12-16 13:54 | workflow_dispatch | work/1216-rsc-74 | success | #238（49722013320） | 9分33秒 |
+
+- #243 failure: ジョブ「research」 ステップ「実行」
 
 ## run-daily.yml
 
