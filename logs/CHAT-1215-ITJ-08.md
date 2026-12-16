@@ -125,7 +125,7 @@ CHAT-1215-ITJ-07 の走査で、SNS ブックの「【2】ID」B1733 と「【3�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1216-ITJ-09
   - 走査で「桜井良輔」が残ったので、#415 は閉じていない（止まる条件）。
   - decisions の理由の書き直しは済んだ。ログと決定は cloudflare に入れる（docs のみ）。
 - ブランチ: work/1215-itj-close
@@ -154,12 +154,12 @@ CHAT-1215-ITJ-07 の走査で、SNS ブックの「【2】ID」B1733 と「【3�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4b000ae4）: https://github.com/retroeater/mj-logs/tree/main/guide/4b000ae4
+ガイド文書（この版を写した時点の最新、mj ff6a684e）: https://github.com/retroeater/mj-logs/tree/main/guide/ff6a684e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4b000ae4/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f238d325.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff6a684e/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0dea176a.md
