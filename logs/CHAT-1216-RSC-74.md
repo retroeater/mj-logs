@@ -57,15 +57,40 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-16 11:40 JST ごろ）
+
+- 同じ Chat-Ref のコミット: なし。0章: 「指示」欄の末尾は指示文の最後の行と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: そろっている
+- #628: open。ほかのセッションの着手中のコメント: なし。着手中のコメントを残した
+- 未マージのブランチで `scripts/research_candidates.py` を変えているのは work/1115-rsc-autowrite（`scripts/lib/candidates_book.py` も）と work/1215-rsc-en。同じ関数に触れないよう、2つの種別は新しい `scripts/research_names.py` に分け、research_candidates.py の関数を import して使った（どちらのファイルも変えていない）
+
+### 種別の追加（work/1216-rsc-74）
+
+- 使われている種別は A〜G・Q〜X（V は work/1215-rsc-ask、W・X は RSC-72・73）。次の英大文字の Y・Z を使った
+  - Y: 名前かなの未照合の調べ直し。対象は、候補タブの種別 A の対象キーのうち未照合の行があり、照合済みの行・状態の入った行（採用・却下・保留ほか、空でないもの）・claude-opus-5-5 の行のどれも無いもので、今も名前かなが空の人（A の対象の一覧）に限る。書く行は種別 A（備考の先頭に「CHAT-1216-RSC-74 の調べ直し」）。モデル claude-opus-5-5・検索と取得 4回はスクリプトで固定
+  - Z: 在籍のプロ（「プロ」の表示 Y、ソートキーの順に番号。RSC-67 の R と同じ `range:開始-終わり[:digest]`）を claude-haiku-5-5・検索と取得 2回・ryoei.pro を `blocked_domains` で1人1回調べる。(2) 別名は今の名前と「別名」タブの変換前・変換後にある名前を捨て、候補タブに種別 Z の行で書く（対象キーは今の名前、候補の列が別名）。実行サマリ（公開の Actions のログ）には件数だけを出し、名前を出さない。(3) タイトルは実行サマリの表に1人ごとに出す。日本プロ麻雀連盟主催と、連盟のシートにある最強戦（「最強戦」シートの決勝の通過と「タイトル」タブの最強戦の1位の年。年の分からない最強戦は勝ちがある人なら捨てる）を捨てる
+  - ワークフロー: Y・Z のときは `scripts/research_names.py` を呼ぶ分岐（Google の認証は候補タブを書くので通す）
+- テスト: scripts/tests/test_research_names.py（19件。候補タブ〈cb.TAB〉の外に書かないこと、別名が出力に出ないことを含む）。全体 `python3 -m unittest discover -s scripts/tests` OK、`node --test scripts/tests/js/*.test.js` 254件 pass。直しで足した4件は直す前のコードで落ちることを確かめた
+- レビュー1回目（新しい文脈のサブエージェント）: 中3・低5。直したもの: タイトルの表を最後にまとめて出していた（打ち切りで消える）→ 1人ごとに出す／タイトルの欄に別名が書かれると実行サマリに漏れる → その人の別名の候補を含む行は捨てる／年の無い最強戦が捨てられない／Y の結果の表の見出し／1人の最大の実額。直さなかったもの: Opus の1要求の最大の見込み（$2.28）で1回の run が数人で止まる（仕様として受け入れ）、未照合と見つからないの両方がある対象も Y の対象にする（未照合の候補が残るので意図どおり）
+- 名前の辞書の検査（test_name_resolvers）が `NameBook.resolve` を呼ぶ関数を表と照らすため、「タイトル」タブの名前は resolve を使わず「別名」の変換前→変換後で直した（`簡略化:` のコメント）
+
+### dry-run（run 49707235726・49707485590・49707262286）
+
+- (1) Y: A の対象の一覧（今も名前かなが空）25人。候補タブの種別 A の行は31行で、確度と状態は 未照合・採用 2／照合済み・採用 2／見つからない・空 26（Haiku 21・Sonnet 5）／見つからない・却下 1。未照合の行がある対象は2人で、2人とも状態が「採用」（名前かなが入り、今は対象の一覧にいない）。**調べ直しの対象は0人**
+  - 指示の前提「未照合のまま残る行」が今の候補タブに無い。対象を広げる（見つからないの25人を Opus で調べ直すなど）のは指示に無いので行わず、(1) は回さない（費用 $0・書いた行 0）。「判断が必要なこと」に書いた
+- (2)(3) Z: 在籍 1,098人（並びの digest 845ed8b545ff）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2a7fce65）: https://github.com/retroeater/mj-logs/tree/main/guide/2a7fce65
+ガイド文書（この版を写した時点の最新、mj b0e71343）: https://github.com/retroeater/mj-logs/tree/main/guide/b0e71343
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2a7fce65/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b0e71343/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0f44813d.md
