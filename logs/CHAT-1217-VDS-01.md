@@ -82,6 +82,80 @@ Chat-Ref: CHAT-1217-VDS-01
   - 前提との違い: 帰り道・Mつくの各話の og:title の段は番組名でなく短い名前（`SERIES_SHORT`、「| 帰り道 |」「| Mつく |」）。女流勉強会・プロテストには短い名前が無いので、og:title の段は番組名（「| 女流勉強会 |」「| プロテスト |」）にする。og:title は今の形（講師・出演者を付けない）に段を足すだけにする（「段を足す」の決定どおり。`<title>` と og:title の中身の違いは変えない）
   - プロテストの検索欄の読み上げ（aria-label）は今「出演者の名前で絞り込み」。ほかの番組も placeholder「〜で検索」・aria-label「〜で絞り込み」の組なので、「合わせる」は placeholder を「出演者の名前で検索」にして語をそろえることと読み、aria-label は変えない
 
+### 実装（05e1302dd2）
+
+- 変えたもの:
+  - `scripts/lib/exam.py`・`scripts/lib/study.py`: `SERIES_NAME_EN` を消した。各話の `episode_page_title`・`episode_og_title` を「〈見出し〉（`<title>` は講師・出演者も） | 〈番組名〉 | ryoei.pro」にした（女流勉強会は `episode.name`〈「女流勉強会 part73」〉から `episode.title`〈「part73」〉へ）。docstring・コメントの「<title> はシリーズ名つき」の記述を直した
+  - `scripts/generate_exam.py`・`scripts/generate_study.py`: h1 の英語名の span を外した。description の書き出しを「YouTubeチャンネル「日本プロ麻雀連盟」の…」に。プロテストは `HERO_DESC` と placeholder「出演者の名前で検索」も
+  - `scripts/lib/wayhome.py`・`scripts/lib/mtsuku.py`: `list_page_title` を「〈番組名〉 | 番組 | ryoei.pro」に。`SERIES_SHORT` は各話の og:title とトップのチップ（generate_top_page.py）で使い続けるので残した
+  - `style.css`: `.mj-study-en, .mj-exam-en` の規則を消し、`python3 scripts/build_style_min.py` で `style.min.css` を書き直した（参照は `git grep` でほかに無い）
+  - docs/notes/video-exam.md・video-study.md の英語名・題の形・検索欄の記述を直した（video-wayhome.md・video-mtsuku.md には一覧の題の形の記述が無かった）
+  - テスト: test_exam.py（`test_list_page_texts` を足し、各話の `<title>`・og:title を直した）、test_study.py（英語名の検査を「無い」に、`test_description` を足し、各話の題を直した）、test_mtsuku.py（`test_page_title`）、test_wayhome_url.py（`test_list_title`）
+- 変える関数の参照: `list_page_title`・`episode_page_title`・`episode_og_title` の呼び出しは、それぞれの番組の generate_*.py の `META`・`PageMeta` だけ（`git grep`）。全ページの再生成は要らないと判断した
+- 足した検査が変更前のコードで落ちること: origin/cloudflare の worktree にテストの4ファイルだけを写して `python3 -m unittest discover -s scripts/tests -p "test_[emsw]*.py"` → 815件中 9件 FAIL（test_exam 4・test_mtsuku 1・test_study 3・test_wayhome_url 1。すべて今回足した・直した検査）
+- 最初の全体のテストで `test_doc_selectors` が落ちた（docs/notes の `.mj-exam-en`・`.mj-study-en`）。docs/notes を直して通った
+
+### 再生成（2c18e23816）
+
+- 手元の `python3 scripts/regenerate.py ...` はシートの鍵（`SHEETS_READER_SA_KEY`）が無く6ページとも飛ばした（出力は戻った）。`regenerate-page.yml` を作業ブランチで手動実行した（REST の dispatches、`target_page=exam exam_episodes study study_episodes video_wayhome mtsuku`）。run 49923215507: success。bot のコミット 2c18e23816
+- 生成物の差（`git diff 05e1302dd2..2c18e23816`）: 60ファイル、すべて M（消えたファイル・増えたファイルは無い）。exam/ 14（一覧＋各話13）、study/ 41（一覧＋各話40）、wayhome/index.html、mtsuku/index.html、sitemap-exam.xml・sitemap-mtsuku.xml・sitemap-wayhome.xml
+- 変わった行の種類（追加・削除の行の先頭のタグで数えた）: `<title>` 55・og:title 55（一覧2＋各話53）、meta description 2・og:description 2・`<p class="mj-lead">` 2（一覧の末尾の説明文。description と同じ文を使う）・h1 2・ヒーローの説明文 1・検索欄 1・lastmod 16（exam 14・mtsuku 1・wayhome 1）。カード・リンク・日付・サムネイル・本数の行は変わっていない
+- 再生成の後に `python3 -m unittest discover -s scripts/tests` → 3390件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` → pass 268・fail 0
+
+### 変更前と変更後（4つの一覧と、各番組の最新の各話）
+
+| ページ | 項目 | 変更前 | 変更後 |
+|---|---|---|---|
+| /exam/ | `<title>` | プロテスト \| 番組 \| ryoei.pro | （変わらない） |
+| /exam/ | og:title | プロテスト \| 番組 \| ryoei.pro | （変わらない） |
+| /exam/ | description | 日本プロ麻雀連盟のYouTubeチャンネルのプロテストの動画13本を、最新の動画から出演者の名前で検索できます。 | YouTubeチャンネル「日本プロ麻雀連盟」のプロテストの動画13本を、最新の動画から出演者の名前で検索できます。 |
+| /exam/ | h1 | プロテスト Pro Test | プロテスト |
+| /study/ | `<title>` | 女流勉強会 \| 番組 \| ryoei.pro | （変わらない） |
+| /study/ | og:title | 女流勉強会 \| 番組 \| ryoei.pro | （変わらない） |
+| /study/ | description | 日本プロ麻雀連盟のYouTubeチャンネルの「女流勉強会」の動画40本を、最新話から講師の名前で検索できます。 | YouTubeチャンネル「日本プロ麻雀連盟」の「女流勉強会」の動画40本を、最新話から講師の名前で検索できます。 |
+| /study/ | h1 | 女流勉強会 Lady’s Mahjong Workshop | 女流勉強会 |
+| /wayhome/ | `<title>` | 帰り道ついていってイイっすか \| 帰り道 \| ryoei.pro | 帰り道ついていってイイっすか \| 番組 \| ryoei.pro |
+| /wayhome/ | og:title | 帰り道ついていってイイっすか \| 帰り道 \| ryoei.pro | 帰り道ついていってイイっすか \| 番組 \| ryoei.pro |
+| /wayhome/ | description | YouTubeチャンネル「日本プロ麻雀連盟」の企画「帰り道ついていってイイっすか」。タイトル戦を終えた選手への密着インタビュー動画46本を、最新話から選手名・タイトル戦名で検索できます。 | （変わらない） |
+| /wayhome/ | h1 | 帰り道ついていってイイっすか | （変わらない） |
+| /mtsuku/ | `<title>` | Mリーグチームを作ろう！ \| Mつく \| ryoei.pro | Mリーグチームを作ろう！ \| 番組 \| ryoei.pro |
+| /mtsuku/ | og:title | Mリーグチームを作ろう！ \| Mつく \| ryoei.pro | Mリーグチームを作ろう！ \| 番組 \| ryoei.pro |
+| /mtsuku/ | description | YouTubeチャンネル「麻雀遊戯王」の企画「Mリーグチームを作ろう！」の動画61本を、最新話から選手名・チーム名で検索できます。 | （変わらない） |
+| /mtsuku/ | h1 | Mリーグチームを作ろう！ | （変わらない） |
+| exam/bHrWitW4nCo.html | `<title>` | 【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！ 白鳥翔・部谷幸則 \| ryoei.pro | 【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！ 白鳥翔・部谷幸則 \| プロテスト \| ryoei.pro |
+| exam/bHrWitW4nCo.html | og:title | 【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！ \| ryoei.pro | 【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！ \| プロテスト \| ryoei.pro |
+| exam/bHrWitW4nCo.html | description | 日本プロ麻雀連盟のプロテストの動画「【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！」。白鳥翔プロ・部谷幸則プロが出演しています。 | （変わらない） |
+| exam/bHrWitW4nCo.html | h1 | 【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！ | （変わらない） |
+| study/rrBlY_X4lFA.html | `<title>` | 女流勉強会 part73 阿久津翔太・藤島健二郎・三浦智博 \| ryoei.pro | part73 阿久津翔太・藤島健二郎・三浦智博 \| 女流勉強会 \| ryoei.pro |
+| study/rrBlY_X4lFA.html | og:title | 女流勉強会 part73 \| ryoei.pro | part73 \| 女流勉強会 \| ryoei.pro |
+| study/rrBlY_X4lFA.html | description | 日本プロ麻雀連盟の「女流勉強会」。阿久津翔太プロ・藤島健二郎プロ・三浦智博プロが講師を務めた回です。 | （変わらない） |
+| study/rrBlY_X4lFA.html | h1 | part73 | （変わらない） |
+| wayhome/bD_I1lc9uZE.html | `<title>` | 第7期WRC-Rリーグ 小川尚哉 \| 帰り道ついていってイイっすか \| ryoei.pro | （変わらない） |
+| wayhome/bD_I1lc9uZE.html | og:title | 第7期WRC-Rリーグ 小川尚哉 \| 帰り道 \| ryoei.pro | （変わらない） |
+| wayhome/bD_I1lc9uZE.html | description | 日本プロ麻雀連盟「帰り道ついていってイイっすか」。第7期WRC-Rリーグを終えた小川尚哉への密着インタビュー動画です。 | （変わらない） |
+| wayhome/bD_I1lc9uZE.html | h1 | 第7期WRC-Rリーグ 小川尚哉 | （変わらない） |
+| mtsuku/ZeFtFG2ov_Q.html | `<title>` | 「どこでも行けます。」 和泉由希子 \| Mリーグチームを作ろう！ \| ryoei.pro | （変わらない） |
+| mtsuku/ZeFtFG2ov_Q.html | og:title | 「どこでも行けます。」 和泉由希子 \| Mつく \| ryoei.pro | （変わらない） |
+| mtsuku/ZeFtFG2ov_Q.html | description | YouTubeチャンネル「麻雀遊戯王」の企画「Mリーグチームを作ろう！」。和泉由希子プロの第2回です。 | （変わらない） |
+| mtsuku/ZeFtFG2ov_Q.html | h1 | 和泉由希子 | （変わらない） |
+
+- og:description は4つの一覧・4本の各話とも meta description と同じ文（変更の前後とも）。プロテストの一覧の検索欄は placeholder「選手名で検索」→「出演者の名前で検索」（aria-label「出演者の名前で絞り込み」はそのまま）、ヒーローの説明文は「…インタビューの動画。出演者の名前で振り返れます。」→「…インタビューの動画。最新の動画から出演者の名前で振り返れます。」
+- 抜き出しは scratchpad の使い捨てのスクリプト（`<title>`・og:title・description・og:description・最初の h1 を正規表現で読む）。変更前は origin/cloudflare（73442110）の生成物
+
+### 自己レビュー（1回目、general-purpose のサブエージェント。目的・決定・差分・コード規約を渡した）
+
+要修正は0件。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: `scripts/lib/study.py` の docstring「<title>・og:title は回の部分の後ろに「\| 女流勉強会 \|」の段を置く」は、`<title>` では間に講師が入る | 意図どおり（段の位置を言う文。`<title>` の講師は `episode_page_title` の docstring と video-study.md に書いてある） |
+| 提案: `scripts/lib/mtsuku.py` の `SERIES_SHORT` のコメントにトップのチップでの使用が無い | 意図どおり（前のコメントにも無かった。この指示の範囲外） |
+| 提案: 「番組」が4つの `list_page_title()` に直書き | 意図どおり（exam・study の既存の形に合わせた） |
+| 補足: 一覧の末尾の `<p class="mj-lead">` も description と同じ文に変わる | 意図どおり（帰り道・Mつくと同じ作り。上の「再生成」に書いた） |
+| 気づき: レビュー中に docs/decisions の未コミットの変更が現れた | 意図どおり（決定の記録をこのセッションで書いていた） |
+
+- issue: #778 を起票した（番組の一覧の og:image を番組ごとの専用の画像にそろえる。「状況: 保留」。検索 `search/issues` で og:image・OGP と番組・一覧・Mつく・女流勉強会・プロテストの組み合わせ8通りを見て、同じ主題は無かった。近いのは #339〈帰り道の OGP、closed〉）
+
 <!-- guide-links -->
 ---
 
