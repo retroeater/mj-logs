@@ -104,7 +104,7 @@ WCAG 2 のコントラスト比で、段ごとに下限を決める（`docs/deci
 | 表の文字 | 13px、`line-height:1.25`、セル `padding:4px`、見出しは中央揃え・太字 | `.mj-table` | `style.css` の `.mj-table`・`.mj-table thead th, .mj-table td`・`.mj-table thead th` |
 | 説明文 `.mj-lead` | 13px、`line-height:1.7`、`padding:12px 4px 18px`、既定 `max-width:720px`。表・グラフのページでは表／SVG の幅に揃える | 全ページ | `style.css` の `.mj-lead`・`body:has(.mj-bar-chart-desktop) .mj-lead`・`body:has(.mj-bar-chart-mobile) .mj-lead`、#158・#312 |
 | 行の高さ | 56px。`contain-intrinsic-size:auto 56px`（旧 `jpml_pros` の行の高さ） | 型A | `.mj-table tbody tr` |
-| 画像の寸法 | 選手アイコン 48px、サムネイル 160×90、`img.thumbnails` 120px、`img.avatar` 80px | 型A | `style.css` の `img.links`・`img.thumbnails`・`img.avatar`・`img.twitter` |
+| 画像の寸法 | 選手アイコン 48px、サムネイル 160×90 | 型A | 旧サイトの寸法。`style.css` の `img.links`・`img.thumbnails`・`img.avatar`・`img.twitter` は当たる要素が無く、2026-12-15 に消した（CHAT-1215-SRV-61） |
 | グラフの幅 | デスクトップ 1200px、モバイル 360px | 型C・D | `style.css` の `body:has(.mj-bar-chart-desktop)` |
 | 本文の列 | 最大幅 960px・左右 16px。新サイトの形のページ（houou/ を基本にしたページ）は幅 400px の中央寄せで、`scripts/tests/test_new_site_column.py` が確かめる（例外の一覧もそこ、#669） | 最強戦・放送対局の卓のページ（`.mj-saikyo` の既定。`saikyo/`・`live/` の一覧と `title/` は 2026-11-05 に 400px の中央寄せへ移した〈title/ は CHAT-1105-TTL-12〉。動画を見せる濃色のページ〈番組・放送対局と最強戦の卓のページ〉と r/ は意図した例外） | `style.css` の `:root`（`--mj-saikyo-max-w`）・`body:is(.mj-saikyo-n-page, .mj-live-n-page, .mj-title-n-page)` |
 | タップ領域 | 最小 44×44px（`min-height:44px`）。共通ナビの帯のロゴ・ボタンは「共通ナビ（新しい形）」（古い黒地のナビのロゴ・ハンバーガー・虫眼鏡の規則は 2026-12-11 に消した、CHAT-1211-TOP-64） | 絞り込み欄・ページ送り・動画ボタン・共有ボタン | #524（2026-10-11）。他は従来の値 `style.css` の `.mj-video-hero-player`・`.mj-video-player-link:focus-visible`・`.mj-video-hero-meta` |
@@ -150,7 +150,7 @@ WCAG 2 のコントラスト比で、段ごとに下限を決める（`docs/deci
 | 選ぶボタンを兼ねる題名 | 題名（28px 太字）そのものを「第43期前期 B1 ▾」の選ぶボタンにし、▾ だけ紺。ページ名はパンくずに任せ、h1 は読み上げにだけ残す。押すと下からシート | houou/ のみ（順位変動） | 同上の `.mj-houou-race .mj-houou-picker`、2026-10-14 の DSN-10 |
 | 他ページの h1 | 画面には出さず `visually-hidden`（#53 の意図的な判断） |  | `docs/notes/a11y-manual-check.md`「E. 横断確認」 |
 | 検索欄の消すボタン | 自前の「×」（`.mj-houou-clear`: 44×44px・地なし・字は `--mj-n-muted`、`aria-label="入力を消す"`）を欄の右端に置き、文字のある間だけ出す。押すと欄を空にして検索前の表示に戻し、欄へフォーカスを戻す。ブラウザが `type="search"` に付ける「×」は全端末で消す（iPhone の Safari では出ないため）。枠を入れ物が持つ欄（`.mj-houou-search`・`.mj-saikyo-n-search`）は枠の中に並べ（右の余白 4px）、枠を入力欄が持つ欄（帰り道など・対戦成績）は入力欄の右端に重ねる | houou/ ほかの選手ページ・pro/・log/・title/・live/・wayhome/・mtsuku/・study/・exam/・saikyo/vs/ | `style.css` の `.mj-houou-clear` と `::-webkit-search-cancel-button` の規則、#706 |
-| `hidden` で消す要素 | Bootstrap Reboot の `[hidden]` は `display: none !important`。**出していない間も場所を空ける要素には `hidden` を使わず**、クラスか `aria-hidden`＋`visibility` で切り替える。やむを得ず `hidden` を使うときは `[hidden]` を付けたセレクタで `display` を書く（場所を空けるなら `!important` で上書きする） | 全ページ | `style.css` の `.mj-video-card[hidden]`（クラスの `display` に負けずに消す）、`:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]`（`display: grid !important` で場所を空ける）（2026-10-14 の振り返りの決定） |
+| `hidden` で消す要素 | Bootstrap Reboot から移した全体の `[hidden]` は `display: none !important`。**消すだけなら全体の `[hidden]{display:none !important}` に任せ、`[hidden]` 付きの `display: none` は書かない**。出していない間も場所を空けるときだけ、`[hidden]` 付きで `display: … !important` を書く | 全ページ | `style.css` の `:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]`（`display: grid !important` で場所を空ける）（2026-10-14 の振り返りの決定。消すだけの `[hidden]` の規則を書かない形は 2026-12-16 の決定、CHAT-1216-SRV-64） |
 
 ## 5. 未決・食い違い
 
@@ -161,7 +161,7 @@ WCAG 2 のコントラスト比で、段ごとに下限を決める（`docs/deci
 - 値を決めたら、該当の表に値・適用範囲・出典（`style.css` の節か決定の記録）を足す。未決から決定済みへ移すときは、`docs/decisions/` に決定を書いてから足す
 - 行番号を書き換えるのは `style.css` の節が動いたときだけ。出典はコメントの文言か issue 番号を主にする
 - 見た目を変えない `style.css` の整理（#734）で消す前と後を撮り比べるときは、次の違いをノイズとして扱い、ほかの画素か計算済みスタイルの違いが出たらマージせずに止まる: CHAT-1211-SRV-27 のログの既知のノイズ、houou/players/ の検索欄のカーソル、SVG の乱数の id、**描画の揺れ**（全要素の計算済みスタイルが前と後で同じで、中身が同じ CSS 同士を撮り直しても、同じ種類の描画〈同じ線・同じ図〉に出る画素の違い。同じ状態・同じ点に出なくてよい。角丸や図の縁の色の段がずれる。2026-12-14 の決定、2026-12-15 に広げた。#734）
-- 同じ整理では、カスケードで勝っても描画に効かない宣言（その要素では何も変えない指定。読まれない変数、箱を作らない要素〈`display: contents`〉の `flex`・`align-items`・`min-width`、flex・grid のコンテナでない要素の `gap`・`align-items`、親が flex でない要素の `flex`、`animation` の無い要素の `animation-delay` など。`min-width` は箱を作るふつうの要素には効くので、この扱いにしない）も消す。撮り比べで、消した宣言の性質だけ計算済みスタイルが変わり、ほかの性質の計算済みスタイルは同じで、画素の違いが描画の揺れの範囲内なら止まらない（2026-12-14 の決定、CHAT-1214-SRV-57、#734）
+- 同じ整理では、カスケードで勝っても描画に効かない宣言（その要素では何も変えない指定。読まれない変数、箱を作らない要素〈`display: contents`〉の `flex`・`align-items`・`min-width`、flex・grid・段組み（multicol）のコンテナでない要素の `gap`・`align-items`、親が flex でない要素の `flex`、`animation` の無い要素の `animation-delay` など。`min-width` は箱を作るふつうの要素には効くので、この扱いにしない）も消す。撮り比べで、消した宣言の性質だけ計算済みスタイルが変わり、ほかの性質の計算済みスタイルは同じで、画素の違いが描画の揺れの範囲内なら止まらない（2026-12-14 の決定、CHAT-1214-SRV-57、#734）
 - docs/notes/ に書いた `.mj-` のセレクタ名は、コード（CSS・生成スクリプト・JS）に実在するかを `scripts/tests/test_doc_selectors.py` が見る（#718）。消した名前を経緯として残すときは、その段落に印（消した・旧・以前・廃止・置き換え など）を書く。節ごと外すなら、節の書き出しに「…の記録。」と書く
 
 ## 7. チャット側の決め方

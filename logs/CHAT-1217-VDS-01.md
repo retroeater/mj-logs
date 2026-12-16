@@ -156,15 +156,36 @@ Chat-Ref: CHAT-1217-VDS-01
 
 - issue: #778 を起票した（番組の一覧の og:image を番組ごとの専用の画像にそろえる。「状況: 保留」。検索 `search/issues` で og:image・OGP と番組・一覧・Mつく・女流勉強会・プロテストの組み合わせ8通りを見て、同じ主題は無かった。近いのは #339〈帰り道の OGP、closed〉）
 
+### マージ
+
+- check-assets.yml を作業ブランチで手動実行: run 49924472849、24d8663fd6 で success
+- push の直前の再 fetch で origin/cloudflare が進んでいた（CBL-10・ITJ-11 のコミット。変えたファイルとの重なりは無い）。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし）、テストを流し直した（3390件 OK・skipped 1、node fail 0）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1217-vds:cloudflare` → `96d6bcda0b..ef57ee715d`
+- ef57ee715d の check-runs: Workers Builds: mj は success。cloudflare での regenerate はこの時点で in_progress（本番の表示はこのセッションからは確かめていない）
+- #576 にコメント 7788341574（女流勉強会の英語名・題・説明文の書き出しを変えたこと、「講師の名前等」は公開の指示に残したこと）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1217-vds
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1217-VDS-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-vds
+- 確認用URL: 本番に入れた（プレビューは見ていない）。この版で見える印: /exam/ の大見出しが「プロテスト」だけ（「Pro Test」が無い）、/wayhome/ のタブの題が「帰り道ついていってイイっすか | 番組 | ryoei.pro」
+- マージ: 済（96d6bcda0b..ef57ee715d）
+- issue: #778（起票。番組の一覧の og:image を番組ごとの専用の画像にそろえる、状況: 保留）、#576（コメント 7788341574）
+- 判断が必要なこと: なし
+- 未確認の項目: 本番の表示（Workers Builds の check-run は success。ブラウザでの見え方はこのセッションから確かめられない。平野さんが /exam/・/wayhome/ のタブの題と大見出しを見れば済む）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 278029ea）: https://github.com/retroeater/mj-logs/tree/main/guide/278029ea
+ガイド文書（この版を写した時点の最新、mj 6f51a5e9）: https://github.com/retroeater/mj-logs/tree/main/guide/6f51a5e9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/73442110.md
