@@ -63,15 +63,34 @@ Chat-Ref: CHAT-1217-VDS-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-16）
+
+- 0: このログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref・識別子 VDS: `git log --all -E --grep 'CHAT-[0-9]{4}-VDS-'` と `docs/logs/CHAT-*-VDS-*.md` の追加履歴ともに0件（`git fetch --unshallow` の後）
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行がそろう
+- 作業ブランチ: work/1217-vds はローカル・リモートとも無く、`git checkout -b work/1217-vds origin/cloudflare`（73442110）で作った
+- CLAUDE.md: HEAD と origin/cloudflare が同じで、起動時に読み込んだものが最新
+- issue #576: open。最後のコメントは JBK-16 のマージの報告で、他セッションの着手中は無い → 女流勉強会の分も進める
+- 「マージ: 承認済み（条件つき）」の範囲: 変える範囲（生成スクリプト・`scripts/lib/`・`style.css`・生成物）は branch-operations.md の例外（pro/ の中だけの文言・見た目、`scripts/tests/` とコメントだけ）のどちらにも当たらない。規則では着手せず止まる場合なので、着手前に平野さんに質問した。回答「承認済みとして進める」（2026-12-16、このセッション）。この回答を決定に記録する
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）と変えるファイルの重なり（`git diff --stat origin/cloudflare...<branch> -- <ファイル>`）:
+  - work/1215-anl: exam/・study/・wayhome/・mtsuku/ の全ページの `<head>` に `<script defer src="../assets/hit.js"></script>` を1行足す（生成物）。題・説明文・h1 の行とは別の箇所なので止まらない
+  - work/1204-prp-nenpyo（`style.css` 5506 行付近の `.mj-pro-timeline`）・work/1215-prp（`style.css` 4755 行付近と `style.min.css`）: `.mj-study-en, .mj-exam-en`（1212 行）とは別の規則
+  - そのほか（1103-ryo5・1115-rsc-autowrite・1215-rsc-en・1216-rsc-72/73/74・1217-itj-nits）は `scripts/tests/` の別のファイルだけ
+- 前提の場所: 英語名（`SERIES_NAME_EN`・h1 の span・CSS・test_study.py）、一覧の題（wayhome.py・mtsuku.py の `list_page_title`）、各話の題（study.py・exam.py の `episode_page_title`・`episode_og_title`）、説明文（generate_exam.py・generate_study.py の `META.description`、`HERO_DESC`、`build_filterbar_html` の引数）は前提どおり
+  - 前提との違い: 帰り道・Mつくの各話の og:title の段は番組名でなく短い名前（`SERIES_SHORT`、「| 帰り道 |」「| Mつく |」）。女流勉強会・プロテストには短い名前が無いので、og:title の段は番組名（「| 女流勉強会 |」「| プロテスト |」）にする。og:title は今の形（講師・出演者を付けない）に段を足すだけにする（「段を足す」の決定どおり。`<title>` と og:title の中身の違いは変えない）
+  - プロテストの検索欄の読み上げ（aria-label）は今「出演者の名前で絞り込み」。ほかの番組も placeholder「〜で検索」・aria-label「〜で絞り込み」の組なので、「合わせる」は placeholder を「出演者の名前で検索」にして語をそろえることと読み、aria-label は変えない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 73442110）: https://github.com/retroeater/mj-logs/tree/main/guide/73442110
+ガイド文書（この版を写した時点の最新、mj 278029ea）: https://github.com/retroeater/mj-logs/tree/main/guide/278029ea
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/73442110.md

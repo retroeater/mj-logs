@@ -115,17 +115,45 @@ CHAT-1216-ITJ-09 の2回目の自己レビューで出て、閉じた #415 の�
 
 - サブエージェントは、docstring・docs の記述と実装（`get_with_retry()`・`unread`・except の分岐・終了コード）の一致、差分が動きを変えないこと、足したテストが読み直さないこと（2回。読み直せば6回）を確かめ、テスト33本を回して OK だった。
 
+### マージと #777
+
+- マージの条件の確かめ:
+  - `python3 -m unittest discover -s scripts/tests`: すべて通った（skipped=1）。
+  - 入力なしの手動実行の出力: 変更前と1字も違わない（タブごとの行数の食い違いは0）。
+  - 差分の範囲は次の5ファイルで、許された範囲に収まる。`check_sheets_reader.py` の差分は、コメント・docstring・出力の文の括弧だけ。
+    - `scripts/check_sheets_reader.py`
+    - `scripts/tests/test_check_sheets_reader.py`
+    - `docs/notes/sheets-reader.md`
+    - `docs/decisions/site-review.md`
+    - `docs/logs/CHAT-1217-ITJ-11.md`
+- check-assets を先頭の c47798be7b で手動実行した（run 49922151966、success）。
+- 再 fetch して is-ancestor を確かめ、`git push origin work/1217-itj-nits:cloudflare` で入れた。範囲は `734421100e..c47798be7b`（fast-forward）。
+- c47798be7b の check-run: `Workers Builds: mj`・`check` は success。ほかは skipped。
+  - 変えたのは公開対象の外（`scripts/` は `.assetsignore`）と docs だけなので、本番のページは変わらない。
+- #777 に結果をコメントした（issuecomment-7788050863）。「状況:」のラベルは無く、そのまま閉じた（closed、completed）。
+
 ## 報告
+
+- 状態: 完了
+- ブランチ: work/1217-itj-nits
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1217-ITJ-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/734421100e...c47798be7b
+- 確認用URL: なし（変えたのは公開しないスクリプトと docs だけ。確かめはワークフローの手動実行で行った）
+- マージ: 済（範囲 734421100e..c47798be7b、fast-forward）
+- issue: #777（起票して閉じた）。#415 にはリンクの1行だけをコメントした（閉じたまま）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 73442110）: https://github.com/retroeater/mj-logs/tree/main/guide/73442110
+ガイド文書（この版を写した時点の最新、mj 278029ea）: https://github.com/retroeater/mj-logs/tree/main/guide/278029ea
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/73442110.md

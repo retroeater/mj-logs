@@ -68,6 +68,50 @@ Chat-Ref: CHAT-1217-ANL-05
 
 ## 経過
 
+
+### 1. 着手前の確認（2026-12-17）
+
+- 0章: 指示欄の末尾が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- Chat-Ref の重複: `git log --all --grep=CHAT-1217-ANL-05` は0件。`ANL` は CHAT-1215-ANL-01〜04 の系列の続き（最初の指示ではない）
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行がある（欠けなし）
+- issue の state: #550・#304 は open
+- 同じ主題の open の issue（`search/issues`、語: 計測・チェックリスト・効果・月次・アクセス解析・analytics）: 開いているのは #230・#262・#304・#422・#550・#555。同じ主題は無い。#555（Cloudflare の読み取り専用トークンで #304 を自動化）はトークンの方針で関わるので報告に書く
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）: /about/ の元（`scripts/generate_about_page.py`）・`assets/hit.js`・`run-monthly.yml` を変えるものは無い。
+  docs/notes/github-actions.md を変えるのは work/1103-ryo5 だけで、表の `fetch-x-posts.yml` の行（今回の行と別）。docs/new-page-checklist.md の同じ行（保存の一覧）は work/1215-prp も変える（2026-12-15 の決定どおり両方を残して進める）
+- /about/ の今の「アクセスの計測」の項は CHAT-1215-ANL-03 の報告の形と同じ
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので `origin/cloudflare` を merge で取り込んだ（fad9f1d949、rebase なし）。衝突と解き方:
+  - docs/decisions/cloudflare.md（追記どうし）: 両方を残し、ANL-01 → ANL-02 → ANL-04 の順にした。diff3 で共通の「作業中の回答: なし」の行が ANL-04 側へ寄ったので、ANL-02 の節の末尾に戻した。解いた後の境目:
+    「- docs/new-page-checklist.md の同じ行を work/1215-prp も変えている点（ANL-02 が止まった点）は案B: …（2026-12-15、CHAT-1215-ANL-03 の指示文）／- 作業中の回答: なし／（空行）／## 2026-12-15（CHAT-1215-ANL-04）」
+  - 生成物（index.html・sitemap-live/-pages/-pro/-saikyo/-title.xml・workers/ask/data-schedule.json）: docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」のとおり cloudflare 側を取り、後の全ページの再生成で揃える（この時点で index.html は `assets/hit.js` を読まない）
+  - 取り込みで /quiz/（系統 `quiz`）が入った。`names.test.mjs` が `assets/nav.js` と比べて落ちたので、`workers/hit/src/hit.mjs` の `SECTIONS` に `start`・`quiz` を足した（`start` は /start/ を数える決定のため）
+- CHAT-1215-ANL-03 のログの状態に「 / 続き: CHAT-1217-ANL-05」を足し、決定を docs/decisions/cloudflare.md「2026-12-17（CHAT-1217-ANL-05）」に記録して、置き換えた前の行に「（置き換え 2026-12-16／12-17）」を付けた（fb8607946c）
+- #550 に着手中のコメント（決定の要約つき）を書いた
+
+### 2. Worker・送る側・表・/about/・文書（97ad55f442）
+
+- `workers/hit/`: `src/weekly.mjs`・`test/weekly.test.mjs` を消し、`wrangler.jsonc` から cron と `HIT_SHEET_ID` を外した（Secret も持たない）。`schema.sql` は `daily_counts`（主キーに `home` を足した）と `day_totals` の2つだけ。
+  `src/hit.mjs` は `events` への書き込みと時刻の丸めを外し、名前 `top-open`・区分 `home`（`yes`・`no`、`visit` だけが持つ）を足した。`visit` 以外が再訪・★・ホームの区分を持てば 400
+- `assets/hit.js`: 来訪に `home`（`display-mode: standalone` か `navigator.standalone`）を足した。トップを開いたときに `top-open` を1端末1日1回送る（localStorage `mj:last-top` に日本時間の日付だけ。書けなければ送らない）。
+  UA が空か、クローラーの語（`scripts/fetch_redirect_counts.py` の `BOT_UA_PATTERNS` と同じ24語、大文字小文字を区別）を含む端末は送らない（UA は送らない）
+- テスト: Worker 14件（表が2つだけ・★/ホームの別の行・`top-open` の行・400 の場合・上限）、`names.test.mjs` に `HOMES` と送る側の区分、`TOP_OPEN`、クローラーの語と `BOT_UA_PATTERNS` の一致を足した。`scripts/tests/js/hit.test.js` に `sendTopOpen`・`isCrawler`・`homeBucket`
+- /about/: `scripts/generate_about_page.py` の「アクセスの計測」の項を決定の文に置き換え、`about/index.html` を手元で再生成して文を確かめた（1文目と2文目の間の改行は今の形のまま）
+- docs/new-page-checklist.md: 保存の一覧に `mj:last-top` を足し、段2の着手前の「公開の効果を後で測るなら…」の行を「効果を何で見るかを公開の issue に書く: 自ドメインの計測に名前を足すか（足し方は「名前の足し方」）、足さないならその理由…」に置き換えた（同じ趣旨の行の拡張。Search Console の部分は残した）
+
+### 3. 月次の集計（6e46bdf63a）
+
+- `scripts/fetch_hit_counts.py`: D1 の API の query で前月（JST の暦日）の `daily_counts` と `day_totals.dropped` を読み、`docs/hit-counts/<YYYY-MM>.csv` に書き、#304 へのコメントの本文を作る。月の関数は `scripts/fetch_redirect_counts.py` から import した（そのファイルは変えていない）。
+  `--plan` は API を呼ばず対象の月だけ出す。前月の CSV があれば前月との差を出す
+- `scripts/tests/test_fetch_hit_counts.py`（18件）: D1 の応答は作り物（Cloudflare の API の文書の形: `result[0].results`）。月の境・API のエラー・文の失敗・行の並び・CSV の往復・割合（★あり/なし・ホーム・幅・面 ÷ トップを開いた数）・前月との差・要求の URL と本文と Bearer・環境変数が無いとき
+- `.github/workflows/fetch-hit-counts.yml`: `fetch-redirect-counts.yml` と同じ形（`resolve-mode`・`ENABLED: 'false'`・`dry_run` 既定真・`month`・`commit-push` の `retry: rebase`・依存を入れない job `comment` が `upsert-issue` で #304 にコメント）。
+  変数 `CF_ACCOUNT_ID`・`HIT_D1_ID` が無く `ENABLED` が `'true'` でなければ、API を呼ばず `--plan` だけ（D1 を作る前の 2027-01-01 の予約の起動を失敗にしないため）。手元で bash の手順を変数なし・`MONTH` ありで動かし、notice と対象の月が出ること、変数ありで Secret が空なら止まることを確かめた
+- トークン: Secret `HIT_D1_TOKEN`（D1 Read だけ）を読む形にした。Cloudflare の文書（Account API tokens の作り方・権限の一覧・D1 の query、2026-12-17 に読んだ）で、D1 の query は「D1 Read」で呼べること、Account API Token の範囲の選択肢に D1 のデータベースが無いこと（D1 Read はアカウントのすべての D1、質問欄の `mj-ask` を含む、を読めるとみられる）を確かめた。
+  そのため、ほかの本（転送の件数・Web Analytics）と共有の `CF_ANALYTICS_TOKEN` に足す案より、この本だけに渡す別のトークンを推した（判断は平野さん）
+- `run-monthly.yml`: ジョブ `hits`（`needs: redirects`・`!cancelled()`・contents: write・issues: write・`dry_run: ${{ !inputs.scheduled }}`・Secret は `HIT_D1_TOKEN` だけ）と冒頭の説明
+- docs/notes/github-actions.md: ワークフローの一覧の行（`test_workflows_table.py`）、run-monthly の行と節、権限と Secret の表、`retry: rebase` の本、`test: 'true'` の本
+- `scripts/tests/test_push_credentials.py`: `commit-push` を使う job の台帳に `fetch-hit-counts.yml:fetch` を足した（新しい本で落ちると分かっていたテスト）
+- docs/notes/hit-worker.md: 受け口だけの形・`top-open`・`home`・クローラーの除外・`mj:last-top`・「初回、または保存が消えた端末」の説明・「名前の足し方」・「月次の集計」・費用の見直し（1件およそ4行）・手作業（H1・H2・H4・H5〈Secret なし〉・H6〈トークンと変数〉。H3 は不要）に書き直した
+- テスト: `python3 scripts/run_tests_parallel.py` 3404件 OK、`node --test scripts/tests/js/*.test.js` 279件 OK、`.github/actions` の2つ 25件 OK、`workers/*/test`（ask 367・hit 14・pros-redirect 7・scheduler 47）OK
+
 ## 報告
 
 （作業中）
@@ -75,12 +119,12 @@ Chat-Ref: CHAT-1217-ANL-05
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 73442110）: https://github.com/retroeater/mj-logs/tree/main/guide/73442110
+ガイド文書（この版を写した時点の最新、mj 278029ea）: https://github.com/retroeater/mj-logs/tree/main/guide/278029ea
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/73442110/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/278029ea/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/73442110.md
