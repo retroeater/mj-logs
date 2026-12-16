@@ -50,15 +50,47 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: `git log --all --grep CHAT-1216-FCS-36` で該当なし
+- 0章ゲート: 指示文の最後の行が「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、この「指示」欄の末尾と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: work/1216-fcs-paren は無かったので origin/cloudflare から作った
+- #769: Open。最後のコメントは FCS-35 の結果（7758561941）で、他セッションの着手中は無い。着手中のコメントを書いた（7758837023）
+- 未マージの work/ ブランチと変えるファイルの重なり: work/1215-srv が docs/notes/design.md を変えている（104 行目「画像の寸法」・150 行目「`hidden` で消す要素」・161 行目付近の行）。この指示が変えるのは 148 行目「行全体のリンク（表）」で、別の行（止まる条件に当たらない）。assets/houou_forecast.js・scripts/tests/test_table_row_link.py を変えるブランチは無い
+
+### 1・2. 直し
+
+- 同じ表記の洗い出し（docs を除く *.js・*.py・*.html で「節終了時点」）: `assets/houou_forecast.js` 647 行（前提のとおり）と `scripts/tests/js/forecast_pick.test.js` 144 行（進行中の期の「第2節終了時点」。括弧なしで変わらない）だけ。生成スクリプト・生成物には無い
+- `assets/houou_forecast.js` 647 行: `'(最終結果)'`・`'(全' + unit.rounds + '節)'` を `'（最終結果）'`・`'（全' + unit.rounds + '節）'` にした
+- `scripts/tests/test_table_row_link.py`:
+  - docstring: 「iOS の Safari(pro/ のトップは 2026-12-09 に iPhone 12 mini・iPhone 12 で〈版の記録なし〉、昇降級予測は 2026-12-15 に iPhone 12 mini・iOS 26.6.1 で再現。tr を絶対配置の基準にしない条件は分かっていない)」
+  - `簡略化:`: 「括弧の中の結合子〈主に見逃す。`:has(> tr)`・`td:not(.x tr)` のように主語が tr でないのに落とすこともある〉とカンマ〈誤って落とす〉」。`positioned_rows('.x:has(> tr){position:relative} .t td:not(.x tr){position:relative}')` が2つとも返す（落とす）ことを確かめた
+- docs/notes/design.md 148 行「行全体のリンク（表）」の理由: 「iOS の Safari（pro/ のトップは 2026-12-09 に iPhone 12 mini・iPhone 12 で〈版の記録なし〉、昇降級予測は 2026-12-15 に iPhone 12 mini・iOS 26.6.1 で再現。`tr` を絶対配置の基準にしない条件は分かっていない）」
+- ページは `houou_forecast.js` を版なしで読む（`houou/forecast/index.html` の参照に `?v=` が無い）ので、生成物の作り直しは要らない
+- docs/decisions/houou.md の「2026-12-16（CHAT-1216-FCS-35）」の節の後（ファイルの末尾）に「2026-12-16（CHAT-1216-FCS-36）」の節を足した
+- テスト: Python OK（skipped 1）、JS 262 件 pass
+
+### 自己レビューと check
+
+- 新しい文脈のサブエージェント（対象 bb5e87dc0d..04a00de42c。観点: 同じ文字列を組み立てる・比べる・期待する箇所〈生成スクリプト・テスト・docs・workers〉、日付と端末が記録と合うか、`簡略化:` と `positioned_rows` の実際の動き、テスト）: 要修正なし、軽微 2 件（どちらもこの指示の差分の範囲の外の記述に関わるので直さず、#769 に移す）
+  - 報告者の iPhone 12 での再現は利用者の画面収録で、撮った日の記録が無い。「2026-12-09 に…iPhone 12 で」は厳密には「12-09 までに」
+  - style.css の pro/ の節のコメントと scripts/tests/test_pro_row_link.py の docstring は、pro/ の再現を「2026-12-09 に iPhone 12 mini で」と書き、iPhone 12 と「版の記録なし」が無い（誤りではなく省略。この指示で変えてよいファイルの外）
+  - 確かめ方（レビュー担当の報告）: `節終了時点|fcRound|（最終結果）|(全N` を grep（当たりは空の `<output id="fcRound">`・進行中の期の期待値・decisions の記録だけ、workers/ は0件）。同じ JS のほかの括弧（「ボーダー（最終）」「（途中棄権）」）はもともと全角。`positioned_rows` に5つの入力を渡して記述どおり。テスト Python 3377 件 OK（skipped 1）・JS 262 件
+  - 幅の見込み（レビュー担当の計算。ブラウザでは未確認）: 「第13節終了時点（全13節）」は約 210px で、送りボタン 44px×2 と合わせて 360px に収まる → マージ後に本番で確かめる
+- check-assets: run 49715895897 success（head 13ce193771）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 77fdde3f）: https://github.com/retroeater/mj-logs/tree/main/guide/77fdde3f
+ガイド文書（この版を写した時点の最新、mj 00414a8a）: https://github.com/retroeater/mj-logs/tree/main/guide/00414a8a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77fdde3f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/00414a8a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00156293.md
