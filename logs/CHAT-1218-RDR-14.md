@@ -50,6 +50,30 @@ CHAT-1217-RDR-12 がマージ前の検査（check-assets.yml、run 50029590269�
 
 ## 経過
 
+
+### 着手前の確認（2026-12-18 01:34 JST）
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし（指示文は改行が詰まった形で貼られたので、ログにもそのまま写した）
+- Chat-Ref の重複: `git log --all --grep="CHAT-1218-RDR-14"` は0件。RDR-13 のコミットも無い（チャット側の欠番と見られる）
+- CLAUDE.md: `git fetch --prune origin` の後、`git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
+- 作業ブランチ: `origin/work/1217-rdr` とローカルとも 65121c0113（RDR-12 の報告の時点）、未マージ。続けて使った
+- 続きの本数: RDR-11 → 12 → 14 の3本目（止まる数ではない）
+- #568: open。着手中のコメント https://github.com/retroeater/mj/issues/568#issuecomment-7812960743 （変更の前に書いた）
+- 未マージの work/ ブランチで `.github/workflows/check-assets.yml` を変えているもの: なし（各ブランチとの `git diff origin/cloudflare...<branch> -- .github/workflows/check-assets.yml` が空）
+
+### 直し・取り込み・検査
+
+- `check-assets.yml` 88行目（行のずれは無かった）の `allowed()` の並びに `apple-touch-icon-precomposed.png` を足した（ea81801044）:
+  `_headers|_redirects|apple-touch-icon.png|apple-touch-icon-precomposed.png|favicon.ico|llms.txt|robots.txt) return 0 ;;`
+- docs/notes/redirects.md の `/jpml_logs.html` の「入れた日」を 2026-12-18（マージの日、JST）に直した（判定できる日は 2027-03-18、「初回 2027-04 上旬」のまま）
+- `git merge --no-edit origin/cloudflare`（4b2fc33ddb。衝突なし。足されたのは CHAT-1217-BPR-01・EKS-02 のログと docs/decisions/operations.md・site-review.md）
+- `python3 -m unittest discover -s scripts/tests`: 3,438本 OK（skipped 1）
+- check-assets.yml の手動実行: run 50102766702（work/1217-rdr、HEAD 4b2fc33ddb）**success**
+- RDR-12 の報告（65121c0113）から増えた差分（`git diff 65121c0113 HEAD`、docs/logs を除く）: `check-assets.yml` の1語・redirects.md の「入れた日」・docs/decisions（cloudflare.md は RDR-14 の決定、operations.md・site-review.md は cloudflare の取り込みの分で cloudflare にすでにある）。決定の条件の範囲の内
+- CHAT-1217-RDR-12 のログの状態を「判断待ち / 続き: CHAT-1218-RDR-14」にし、docs/decisions/cloudflare.md に RDR-14 の決定を足した（マージより前のコミット）
+- 自己レビュー（新しい文脈のサブエージェント、1回。対象は ea81801044）: 指摘なし。証跡（レビュー側）: 足した名前はグロブ文字を含まない固定名で、ほかの項目を新たに許さない。`_headers` の `/apple-touch-icon-precomposed.png` は `/apple-touch-icon.png` と同じ Cache-Control。`.assetsignore` に当たる行は無く、ファイルは追跡され `cmp` で `apple-touch-icon.png` と同一。run 50102766702 は success・head 4b2fc33ddb（ea81801044 を含む）。許可リストを別に持つ場所（テスト・docs の一覧）は `git grep apple-touch-icon` で見つからなかった。注意: 「入れた日」はマージが JST の 12-18 のうちに済む前提
+
 ## 報告
 
 - 状態: 対応中
@@ -66,12 +90,12 @@ CHAT-1217-RDR-12 がマージ前の検査（check-assets.yml、run 50029590269�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ca25335d）: https://github.com/retroeater/mj-logs/tree/main/guide/ca25335d
+ガイド文書（この版を写した時点の最新、mj bb0764e5）: https://github.com/retroeater/mj-logs/tree/main/guide/bb0764e5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ca25335d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb0764e5.md
