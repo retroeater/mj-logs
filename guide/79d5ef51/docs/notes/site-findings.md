@@ -90,6 +90,8 @@ Google Charts依存の6ページ（ブラウザ側で描画するため上のコ
   /apple-touch-icon.png をフォールバックで取得する**（jpml_pros.html
   から追加して実測）。現在 <link rel="apple-touch-icon"> は index.html
   にしか無いが、実害は無い
+- **`/apple-touch-icon-precomposed.png` も直下に置く（中身は `apple-touch-icon.png` と同じ。転送にはしない）。**
+  iOS が探しに来て、CHAT-1215-ANL-04 で32日に850件の 404 になっていた（2026-12-17、CHAT-1217-RDR-11）。`-240x240` の付いた名前は置かない
 - アイコン名は各ページの title 先頭から取られる（上記の例では
   「プロ」）。jpml_pros.html はこの名前を
   `<meta name="apple-mobile-web-app-title" content="連盟プロ">` で
