@@ -82,6 +82,41 @@ CHAT-1215-ANL-04 の調べ（404 をパスごとに数えられる）を受け�
 
 ## 経過
 
+### 着手前の確認（2026-12-17）
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `git log --all --grep="CHAT-1217-RDR-11"` は0件。RDR は既存の系列（RDR-01〜10）で、この指示は最初の指示ではない
+- CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件（起動時の版で読んだ）
+- 作業ブランチ: `origin/work/1217-rdr`・ローカルとも無し → `git checkout -b work/1217-rdr origin/cloudflare`（a4b2878d）
+- #568: open。最後のコメントは CHAT-1214-SNU-13 の完了報告で、他セッションの着手中は無い
+- 同じ論点の open issue: 「404」「jpml_logs」「apple-touch-icon」「precomposed」で検索。404 のパス別の集計・`/jpml_logs.html` を主題にした issue は無い。#202（apple-touch-icon を全ページへ展開するか）は最後の更新が 2026-10-08 で着手中のコメントは無い。#550（ANL）は CHAT-1217-ANL-05 が判断待ちで止まっている（work/1215-anl。`fetch_hit_counts.py`・`fetch-hit-counts.yml`・`run-monthly.yml` を変えるが、この指示の対象のファイルは変えていない）
+- 未マージの work/ ブランチ（13本）で、対象のファイル（`scripts/fetch_redirect_counts.py`・`fetch-redirect-counts.yml`・`_redirects`・`_headers`・docs/notes/redirects.md・site-findings.md・テスト）を変えているのは `work/1215-anl-404` だけ（除外の対象）
+- 前提の事実: `apple-touch-icon.png`（180×180・RGB）と `_headers` の `/apple-touch-icon.png` の `max-age=86400` の行、`/apple-touch-icon-precomposed.png` が無いこと、`_redirects` の `/log  /log/  301`・`/log/  /log/index.html  200` は実物と一致。`settings` の値は下の基準の run で 32日・32日と一致
+- 参考: `work/1215-anl-404` の `scripts/probe_404_paths.py` と c50af3c3c7（「取得」の段を試しのスクリプトに差し替え）を読んだ。問い合わせの形（`edgeResponseStatus: 404`・`orderBy: [count_DESC]`・`limit` は `maxPageSize`）とボットの除外の作りを引き継いだ
+
+### 足す前のコードの dry-run（基準）
+
+run 49976577875（work/1217-rdr、HEAD 6411802982 = cloudflare と同じコード、`dry_run: true`・`month: 2026-11`）。success。
+
+- `settings`: `{"enabled": true, "notOlderThan": 2764800, "maxDuration": 2764800, "maxPageSize": 10000}`
+- 集計の範囲: UTC 2026-11-15T04:44:32Z 〜 2026-11-30T15:00:00Z（保持期間のため 2026-10-31T15:00:00Z から詰めた）、1回
+- fetch の job の checkout の段: 8秒（04:33:24〜04:33:32）
+
+### 実装
+
+- `scripts/fetch_redirect_counts.py`: ボットの除外の条件を `bot_filter_clause()` に切り出し（転送の問い合わせの文字列は変わらない）、404 の問い合わせ `not_found_query()`・`fetch_not_found()`、区分 `classify()`、CSV `write_not_found_csv()`、コメントの節 `not_found_text()`、失敗の1行 `not_found_failure_text()`、まとめ `not_found_section()`（例外を受けて1行の節を返す）を足した。`main()` は転送のコメントの後ろに 404 の節を足すだけで、転送の取得・CSV は前のまま先に行う
+- 区分の (c) 過去にあったページは、毎回 `git log --no-renames --diff-filter=D --name-only -- '*.html'` で読む（一覧のファイルは持たない。手元で約1秒、776件）。浅いクローン（`git rev-parse --is-shallow-repository`）なら判定せず、コメントにその旨を出す
+- 今あるページは `git ls-files -- '*.html'` に当たる HTML。`.assetsignore` の最上位の名前（docs・scripts・workers など）の下は今あるページ・過去にあったページにしない（上限と次の一手を `unpublished_roots()` の docstring に `簡略化:` で書いた）
+- ワークフロー: fetch の job の checkout に `fetch-depth: 0` を足した。`filter: blob:none`（check-assets.yml の形）は使わない: commit-push の `pull --rebase` が資格情報の無いまま（`persist-credentials: false`）中身を取りに行く恐れがあるため
+- テスト（`scripts/tests/test_fetch_redirect_counts.py` に11本）: 区分の付け方・履歴が無いとき・実物の Worker のルートと `_redirects`・窓の足し方と上限の検出・CSV の列と上限の印・コメントの行の絞りと順・上位30行の切り・404 の失敗で転送の CSV とコメントが書かれること（`main()` を偽の API で回す）
+- 外すと落ちるかの確かめ（10通り、すべて FAILED になり、戻して OK）: try/except を外す・公開しないフォルダの除外を外す・過去のページを外す・末尾 `/` なしの区別を外す・200 を転送元に入れる・CSV の列名を変える・上限の印を外す・出す区分の絞りを外す・Worker の区分を外す・`main()` で 404 の節を足さない
+- `python3 -m unittest discover -s scripts/tests`: 3435本 OK（skipped 1）
+- `_redirects` に `/jpml_logs.html  /log/  301`（`/resource_logs.html` の次）、docs/notes/redirects.md「棚卸しの対象」に同じ行（入れた日 2026-12-17〈仮〉、issue #568）。`test_redirects_inventory.py` は通り、一覧の行を消すと落ちることを確かめた
+- `apple-touch-icon-precomposed.png`（`apple-touch-icon.png` の写し、`cmp` で同一）と `_headers` の同じ Cache-Control の行、site-findings.md に1行
+- docs/notes/redirects.md: 「流入の測り方」に「404 のパスごとの件数」の節、「実測」に 2026-12-16 の値の節（2026-10-15 の節は残し、今の値への参照を足した）
+- コミット: 404 の集計（ワークフロー・スクリプト・テスト・redirects.md）と、301・アイコン（`_redirects`・`_headers`・アイコン・site-findings.md）の2つ。`/jpml_logs.html` の一覧の行は redirects.md と一緒に1つ目のコミットに入った
+
 ## 報告
 
 - 状態: 対応中
