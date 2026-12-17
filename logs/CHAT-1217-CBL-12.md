@@ -52,6 +52,10 @@ CHAT-1217-CBL-11（claude.dev のブログを run-daily で RSS から取り、m
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
 ## 経過
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`CBL` は同じチャットの続き。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致。0章ゲートは「決定（平野さん）」にマージの承認がある（docs/decisions/automation.md の「2026-12-17（CHAT-1217-CBL-11、#757）」の節に記録済みを確かめた）。「マージ: 承認済み（チャットで）」で、条件つきの承認ではない
+- 作業ブランチ: origin/work/1217-cbl（99c7d409b5）とローカルが同じ。origin/cloudflare は HEAD の祖先
+- 手順1: cee881e244 の後のコミットは 99c7d409b5（CBL-11 の最後のログ。docs/logs のみ）だけで、知らないコミットは無い。#757 は open（状況: 待ち・分野: 自動化）、コメントは4件ともこのセッションのもの（7788121757・7788298092・7789236315・7790212477）で、ほかのセッションの着手中は無い。CBL-11 のログの状態に ` / 続き: CHAT-1217-CBL-12` を足した（「指示」欄は変わっていないことを diff で確かめた）
+- 手順1 未マージの work/ ブランチ（`git fetch origin` の後）: 変えるファイルに触れるのは origin/work/1103-ryo5（github-actions.md の fetch-x-posts の行）・origin/work/1115-rsc-autowrite（automation.md の別の節）・origin/work/1215-anl（github-actions.md の fetch-hit-counts・run-monthly の行）で、CBL-11 のときと同じ。同じ関数・同じ節は無い
 
 ## 報告
 

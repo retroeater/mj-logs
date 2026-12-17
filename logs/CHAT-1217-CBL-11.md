@@ -130,7 +130,7 @@ Chat-Ref: CHAT-1217-CBL-11
 
 ## 報告
 
-- 状態: 判断待ち（自己レビュー2回目の後の直し cee881e244 が未レビューのため、マージしていない）
+- 状態: 判断待ち（自己レビュー2回目の後の直し cee881e244 が未レビューのため、マージしていない） / 続き: CHAT-1217-CBL-12
 - ブランチ: work/1217-cbl
 - ログ: https://github.com/retroeater/mj/blob/work/1217-cbl/docs/logs/CHAT-1217-CBL-11.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-cbl
