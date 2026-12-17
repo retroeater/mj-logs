@@ -56,15 +56,48 @@ Cloudflare のブログ記事「OIDC の Workers binding」（https://blog.cloud
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: CLAUDE.md は origin/cloudflare と差なし。`CHAT-*-OWB-*` のコミット・ログは全ブランチで0件（重複なし）。#601 は open（ラベル「分野: セキュリティ」、コメント11件）。指示はドキュメントのみ（実装なし）なので0章ゲートは対象外。「マージ:」は条件つきの承認ではない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: なし
+- 手順0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 作業ブランチ: origin/work/1217-owb は無かったので `git checkout -b work/1217-owb origin/cloudflare`（着手時 HEAD ef96a6d）
+- #601 の既存コメントに他セッションの着手中は無い。着手中のコメントを書いた（issuecomment-7792025406）
+- 同じ論点の issue: REST の search/issues（`is:issue` で federated・OIDC・oidc_tokens・federated_credentials・Workers binding）は0件。関係する #430（open、Actions の鍵の Workload Identity Federation）は Actions 側だけが対象で、Workers の OIDC とは別。食い違いなし
+- 手順1（`workers/` の洗い出し）: Worker は3つ
+  - `mj-ask`（workers/ask）: `env.` で読む Secret は `ANTHROPIC_API_KEY`（ask.mjs）・`GOOGLE_SA_KEY`（weekly.mjs、シートへの書き出し）・`IP_HASH_SALT`・`ASK_WEEKLY_TOKEN`。Anthropic・Google の長期の鍵は前の2つ
+  - `mj-scheduler`（workers/scheduler）: Secret は `GITHUB_TOKEN`（GitHub の PAT。Anthropic・Google ではない）
+  - `mj-pros-redirect`（workers/pros-redirect）: `env.` の参照なし
+  - 前提の「`mj-ask` の2つ」と一致。食い違いなし
+  - 参考（この指示では直さない）: #601 の 2026-10-18 の表の `mj-ask` の Secret に `ASK_WEEKLY_TOKEN`（2026-11-16 登録、docs/notes/ask-worker.md）が無い。台帳の更新は次の棚卸しで
+- 手順2: 追記先は docs/decisions/security.md（E の節と同じファイル）。OIDC・federated の既存の記述は docs/decisions・docs/notes に無く、矛盾なし。末尾に「2026-12-17（CHAT-1217-OWB-01、#601）」の節を足した。指示文の「決定（平野さん）」の2行を決定として写し、再検討の条件は「チャット側の案。平野さんが案として「よい」とした」、置き換えの候補は「事実。決定ではない」と分けて書いた
+- 未マージの work/ ブランチで docs/decisions/security.md を変えているものは無い（`git branch -r --no-merged origin/cloudflare` の各ブランチの三点の diff）
+- 手順3: #601 にコメントを足した（issuecomment-7792033794。記事の URL・候補の Secret の名前・条件3つ・未確認の点4つ・E とは別の項目であること）
+- マージ: `git push origin work/1217-owb:cloudflare`（push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、送る分は docs/decisions/security.md と このログだけ）。範囲 ef96a6dc69..26e5ca1d2e。docs だけなので Workers Builds は走らない
+- #601 に完了のコメントを書いた（issuecomment-7792044374）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1217-owb
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1217-OWB-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-owb
+- 確認用URL: なし
+- マージ: 済（26e5ca1）
+- issue: #601（コメント3件: 着手中・棚卸しの項目の追加・完了）
+- 判断が必要なこと: なし
+- 未確認の項目: 記事の原文の4点（Anthropic 側で作るもの・Google 側の Sheets API の可否と scope・Cron Trigger からの利用・料金）は #601 のコメントに未確認として書いた。次の四半期の棚卸しで確かめる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ef96a6dc）: https://github.com/retroeater/mj-logs/tree/main/guide/ef96a6dc
+ガイド文書（この版を写した時点の最新、mj a4b2878d）: https://github.com/retroeater/mj-logs/tree/main/guide/a4b2878d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ef96a6dc.md

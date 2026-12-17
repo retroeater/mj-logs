@@ -382,3 +382,15 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
   - 朝の報告（mj-logs の `actions/morning.md`）の9節には常設 issue の題をこのまま出す（番号とリンクだけにする案は採らない）。`docs/notes/security.md` の (f) を今の形に合わせ、常設 issue の題に人の名前・非公開の情報を入れないことを書く
   - 9節の行の形は WKP-44 で Code が選んだ形（URL を行の末尾に置く。ほかの節と同じ）のままにする（`[#番号 題](URL)` に戻さない）
 - 作業中の回答: なし
+
+## 2026-12-17（CHAT-1217-OWB-01、#601）
+
+- Cloudflare Workers の `federated_credentials`・`oidc_tokens` の binding（open beta。Cloudflare のブログ記事 https://blog.cloudflare.com/oidc-workers-bindings ）は、今は採らない（見送り）
+- #601 の次の四半期の棚卸しで判断する項目に、条件付きで足す
+- 再検討の条件（チャット側の案。平野さんが案として「よい」とした）: 次の3つをすべて満たしたとき
+  - この機能が GA になった
+  - `wrangler.jsonc` だけで binding を宣言できる（記事の設定例はすべて `cloudflare.config.ts`）
+  - Anthropic 側でワークスペース（`mj-ask` が使うもの）の月の支出上限がそのまま効く
+- 置き換えの候補（事実。決定ではない）: Worker `mj-ask` の Secret `ANTHROPIC_API_KEY`・`GOOGLE_SA_KEY`（`workers/` の3つの Worker の設定とコードで、Anthropic・Google の長期の鍵はこの2つだけ）
+- GitHub Actions 側の鍵はこの機能の対象外。2026-11-30（CHAT-1130-SCG-01）の E とは別の項目で、E は置き換えない
+- 作業中の回答: なし
