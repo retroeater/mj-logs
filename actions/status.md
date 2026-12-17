@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-17 13:59 JST
+- 書き出した時刻: 2026-12-17 19:18 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-17 19:16 | workflow_dispatch | work/1217-rdr | failure | #2859（50029590269） | 0分24秒 |
 | 2026-12-17 10:34 | workflow_dispatch | work/1217-cbl | success | #2858（49951790788） | 1分15秒 |
 | 2026-12-17 07:47 | workflow_dispatch | work/1217-vds | success | #2857（49924472849） | 1分18秒 |
 | 2026-12-17 07:46 | workflow_dispatch | work/1217-cbl | success | #2856（49924340197） | 1分12秒 |
 | 2026-12-17 07:34 | workflow_dispatch | work/1217-itj-nits | success | #2855（49922151966） | 1分13秒 |
-| 2026-12-17 05:07 | workflow_dispatch | work/1216-itj | success | #2854（49892949427） | 1分11秒 |
+
+- #2859 failure: ジョブ「check」 ステップ「公開対象の最上位を確認」
 
 ## check-build-failure.yml
 
