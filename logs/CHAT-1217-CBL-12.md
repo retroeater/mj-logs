@@ -72,29 +72,32 @@ CHAT-1217-CBL-11（claude.dev のブログを run-daily で RSS から取り、m
 - 手順3 差分の範囲（`git diff --no-renames --name-only origin/cloudflare...HEAD`）: `.github/workflows/fetch-cyber-forecast.yml`・`docs/decisions/automation.md`・`docs/logs/CHAT-1217-CBL-10.md`・`docs/logs/CHAT-1217-CBL-11.md`・`docs/logs/CHAT-1217-CBL-12.md`・`docs/notes/cloud-sessions.md`・`docs/notes/github-actions.md`・`scripts/fetch_claude_blog.py`・`scripts/morning_report.py`・`scripts/tests/test_fetch_claude_blog.py`・`scripts/tests/test_morning_report.py`。すべて範囲の内（控えのファイルは mj-logs の側に同期が作るので、このリポジトリの差分には無い）
 - 手順3 1〜11節: CBL-11 と同じ比べ（`/tmp/claude-0/s/485701656020/scratchpad/cmp11.py`）を今の HEAD でやり直し、origin/cloudflare の `morning_report.write` と12節より前（1,803字）が一致。見出しは 11 → 12
 - 手順3 docs/decisions/automation.md: CBL-11 の節にチャット側の判断（分類は出さない）を1行足し、CBL-12 の節（決定）を足した
+- 手順3 check-assets.yml を HEAD（cee2b10295）で手動実行: run 49951790788 は success
+- 手順3 マージ: push の直前に `git fetch origin cloudflare` と `git merge-base --is-ancestor origin/cloudflare HEAD`（真）を確かめ、`git push origin work/1217-cbl:cloudflare` で 6f51a5e959..cee2b10295。cee2b10295 の check-runs は check が success、Workers Builds: mj は push の30秒後に in_progress（変わったのは scripts・ワークフロー・docs で、公開のページは変わらない。本番の見え方は確かめていない）
+- 手順3 #757 にコメント 7791850264（マージしたこと・12節が出始める朝・【新】が付き始める朝・分類は出さないこと・直さずに移した提案2件）。#757 は閉じていない
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1217-cbl
-- ログ: https://github.com/retroeater/mj/blob/work/1217-cbl/docs/logs/CHAT-1217-CBL-12.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-cbl
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1217-CBL-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/6f51a5e959...cee2b10295
 - 確認用URL: なし
-- マージ: 未
-- issue: #757
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（cloudflare 6f51a5e959..cee2b10295。check-assets run 49951790788 success の後）
+- issue: #757（open のまま。コメント 7791850264）
+- 判断が必要なこと: なし（レビューの結果: cee881e244 の差分に要修正なし。直したものなし。書き方の提案2件〈`has_doctype` の `return False` の重複、`read()` の docstring の UTF-8 の確かめの役目の書き方〉は直さず #757 のコメントへ移した。12節は 2026-12-18（金）04:00 JST の run-daily の朝から出て、その朝に控え `actions/blog-seen.json` を作る。`【新】` は 2026-12-19（土）の朝から。skill と「OHA 朝の報告」の指示文の直しはチャット側）
+- 未確認の項目: 本番の毎朝の実行での12節（初回は 2026-12-18 の朝）。Workers Builds の結果（push の30秒後は in_progress。公開のページは変わらない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6f51a5e9）: https://github.com/retroeater/mj-logs/tree/main/guide/6f51a5e9
+ガイド文書（この版を写した時点の最新、mj ef96a6dc）: https://github.com/retroeater/mj-logs/tree/main/guide/ef96a6dc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ef96a6dc/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/73442110.md
