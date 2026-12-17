@@ -118,6 +118,26 @@ CHAT-1217-VDS-01 で一覧の説明文を「YouTubeチャンネル「〈チャ�
 | 提案（既存）: `long_description_messages()` は自動の文が120字を超えても「「紹介文（補正用）」が…」と出す | 見送り（既存の動き。帰り道の最長は87字で当たらない） |
 | 細かい点（既存）: video-wayhome.md「2か所で同じ文」は og:description を含めると3か所 | 見送り（この指示で直した行の外の既存の記述） |
 
+### マージ
+
+- check-assets.yml を作業ブランチで手動実行: run 50108192378、77bc829eaf で success
+- push の直前の再 fetch で origin/cloudflare が進んでいた（EKS-03・TOP-105 のコミット。変えたファイルとの重なりは無い）。`git merge --no-edit origin/cloudflare`（衝突なし）、テストを流し直した（OK・skipped 1、node fail 0）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1218-vds:cloudflare` → `8abb8eec5e..cbe241b182`
+- cbe241b182 の check-runs: Workers Builds: mj は success。cloudflare での regenerate はこの時点で in_progress（本番の表示はこのセッションからは確かめていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-vds
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-VDS-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-vds
+- 確認用URL: 本番に入れた（プレビューは見ていない）。この版で見える印: 帰り道の各話（例 /wayhome/bD_I1lc9uZE.html）のヒーローの紹介文が「YouTubeチャンネル「日本プロ麻雀連盟」の企画「帰り道ついていってイイっすか」。」で始まる
+- マージ: 済（8abb8eec5e..cbe241b182）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: 本番の表示（Workers Builds の check-run は success。ブラウザでの見え方はこのセッションから確かめられない。平野さんが帰り道・プロテストの各話のヒーローの紹介文を見れば済む）。帰り道の「紹介文（補正用）」は今は手で書いた回が無く、生成物では確かめる対象が無かった（既存のテストで確かめている）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -129,4 +149,4 @@ CHAT-1217-VDS-01 で一覧の説明文を「YouTubeチャンネル「〈チャ�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cbe241b1.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2c212c7a.md
