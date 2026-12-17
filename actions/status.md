@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 02:12 JST
+- 書き出した時刻: 2026-12-18 02:15 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 02:14 | workflow_dispatch | work/1217-lvp | in_progress | #2870（50111106424） |  |
 | 2026-12-18 02:08 | workflow_dispatch | work/1218-qiz | success | #2869（50109791103） | 0分58秒 |
 | 2026-12-18 02:05 | workflow_dispatch | work/1218-qiz | success | #2868（50109136473） | 1分08秒 |
 | 2026-12-18 02:00 | workflow_dispatch | work/1218-vds | success | #2867（50108192378） | 1分12秒 |
 | 2026-12-18 02:00 | workflow_dispatch | work/1218-eks | success | #2866（50108010458） | 1分07秒 |
-| 2026-12-18 01:57 | workflow_dispatch | work/1218-qiz | success | #2865（50107530042） | 1分13秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 02:13 | check_run | cloudflare | skipped | #4027（50110945484） | 0分01秒 |
 | 2026-12-18 02:11 | check_run | cloudflare | skipped | #4026（50110508068） | 0分01秒 |
 | 2026-12-18 02:10 | check_run | cloudflare | skipped | #4025（50110396044） | 0分01秒 |
 | 2026-12-18 02:10 | check_run | cloudflare | skipped | #4024（50110328569） | 0分02秒 |
 | 2026-12-18 02:10 | check_run | cloudflare | skipped | #4023（50110291429） | 0分01秒 |
-| 2026-12-18 02:10 | check_run | cloudflare | skipped | #4022（50110254794） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -195,11 +195,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 02:12 | workflow_dispatch | work/1217-rdr | in_progress | #38（50110678624） |  |
+| 2026-12-18 02:12 | workflow_dispatch | work/1217-rdr | success | #37（50110665287） | 2分20秒 |
 | 2026-12-18 02:07 | workflow_dispatch | cloudflare | success | #36（50109728950） | 3分46秒 |
 | 2026-12-18 02:07 | workflow_dispatch | work/1217-rdr | cancelled | #35（50109715055） | 0分13秒 |
 | 2026-12-18 02:07 | workflow_dispatch | work/1217-rdr | success | #34（50109700368） | 1分56秒 |
-| 2026-12-18 02:01 | workflow_dispatch | work/1217-rdr | success | #33（50108427010） | 2分07秒 |
-| 2026-12-18 01:58 | workflow_dispatch | work/1217-rdr | success | #32（50107730779） | 2分30秒 |
 
 ## fetch-x-posts.yml
 
