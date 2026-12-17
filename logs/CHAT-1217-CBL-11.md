@@ -102,18 +102,57 @@ Chat-Ref: CHAT-1217-CBL-11
 
 - 手順3 1〜11節の前後の比べ（`/tmp/claude-0/s/485701656020/scratchpad/cmp11.py`）: 同じ入力（7節に投稿1件・10節なし・11節にエントリ1件〈【新】付き〉・ブログ24件）で origin/cloudflare の `morning_report.write` と変更後のものを回し、morning.md の12節より前（1,803字）が一致。差は12節の追加と控え `actions/blog-seen.json` の書き込みだけ。見出しの数は 11 → 12
 - 手順3 作業ブランチでの手動実行: fetch-cyber-forecast.yml の dry-run（run 49937586061、head 48e41b3335）は success。ステップ「実行」「Claude の changelog の取得」「Claude の公式ブログの取得」がすべて success で、ブログは「dry-run: フィードを読まない」と `CLAUDE_BLOG_RESULT` の dry_run の行を出した。X API を呼ぶ手動実行はしていない（Actions から RSS を独自の UA で読めることは CBL-10 の run 49922290778 で確かめ済み）
+- 手順3 自己レビュー（docs/notes/self-review.md。新しい文脈のサブエージェントに、目的・決定と `git diff origin/cloudflare...HEAD -- scripts .github`、docs の差分、CLAUDE.md「コード規約」を渡した）
+  - 1回目（対象 48e41b3335 まで）:
+
+    | 指摘 | 扱い |
+    |---|---|
+    | 要修正: DOCTYPE を文字列で探す検査は、BOM の無い UTF-16（ASCII の字だけなら UTF-8 としても読める）で抜けられ、実体が展開される（fetch_claude_blog.py の `read`） | 直した（a9a864d883）。expat の DOCTYPE の通知で見つける `has_doctype` に替えた。修正前のコードでは同じ入力の題が `EVIL` に展開され、修正後は「フィードに DOCTYPE がある」で止まることを確かめた |
+    | 提案: `.upper()` の文字列検索は、記事の本文（CDATA）の `<!DOCTYPE html>` でもフィード全体を落とす | 直した（a9a864d883。上と同じ直しで解消。CDATA の本文のテストを足した。小文字の `<!doctype` は XML の DOCTYPE でなく、読み取りの失敗になる） |
+    | 提案: `get()` が `cc.get` のほぼ写し | 意図どおり（`cc.get` に引数を足すと changelog の側のコードとテストに手が入るため、ブログの側に写した。違いは取りに行く先と UA だけ） |
+    | 提案: 時間帯の無い pubDate が、実行する機械の時間帯で解釈される | 直した（a9a864d883。時間帯なしと `-0000` は GMT とみなす。TZ を Asia/Tokyo にしたテストを足した） |
+    | 提案: 12節の失敗のテストが、控えを書くのは組み立てに成功したときだけ、という順序を見ていない | 直した（a9a864d883。控えを書き換えてから例外を出す build を `seen_section` に渡すテストを足した。`try/finally` で必ず書く形に変えると落ちる） |
+    | 提案: 要約に HTML が逃がした形で入っていれば、そのまま出る | 意図どおり（実物の24件の要約に `<`・`&lt;`・`&amp;` は無い。changelog も同じ扱い） |
+    | 補足: ジョブの timeout 5分を3つのステップで分け合う | 意図どおり（ブログは待ち時間30秒・応答4MiBの上限で、run 49937586061 の3ステップは13秒で終わった） |
+
+  - 2回目（a9a864d883 の差分だけ）: 1回目の直しは3つとも効いている（DOCTYPE は UTF-8・UTF-16 の BOM の有無・内部と外部のサブセット・前の空白やコメントで見つかり、実体を展開する前に止まる。TZ はテストの後に戻る）。
+
+    | 指摘 | 扱い |
+    |---|---|
+    | 要修正: 符号化の宣言が未知（`encoding="foo"`）か複数バイト（`Shift_JIS` など）だと、expat は LookupError・ValueError を出し、`has_doctype` と `read` から漏れて結果の行が出ない（修正前の `ET.fromstring` も同じで、退行ではない） | 直した（cee881e244。どちらも「フィードを XML として読めない」にする。テストを2本足し、片方ずつ外すとどちらも落ちる）。**2回目の後の直しなので自己レビューを受けていない。マージしない** |
+    | 提案: `has_doctype` の `found` のリストは無くせる | 直した（cee881e244。同じ関数を直すので合わせた） |
+    | 提案: UTF-8 の確かめを残す理由が docstring に無い | 直した（cee881e244。1行足した） |
+
+- 手順3 直しの後: `python3 -m unittest discover -s scripts/tests` は 3427本 OK（skipped=1）。実物の RSS は 24件・最新 2026-12-16 のまま読めた（00:15:35 UTC）
+- 作業の途中（自己レビューの後）で、セッションの作業プロセスが再起動し、同じ指示文（CHAT-1217-CBL-11）がもう一度貼られた。内容は「指示」欄と同じなので、やり直さずに続けた
+- 手順4 止めた: docs/notes/self-review.md「収束」の「2回目のレビューの後にコード・生成物を直したら、その直しはレビューを受けていないので、マージせずに『判断が必要なこと』に書く」に当たるので、origin/cloudflare の取り込み（新しいコミットは無く、作業ブランチは origin/cloudflare を祖先に持つ）の後、cloudflare へは push していない。check-assets.yml も回していない
+- 手順4 #757 にコメント 7790212477（決定・12節の見本・控えの置き場所・マージ後の動きの見込み・止めた理由・前提との差）。#757 は閉じていない。差がログと決定だけではないので、このログと決定は cloudflare へ入れていない（作業ブランチにだけ push）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち（自己レビュー2回目の後の直し cee881e244 が未レビューのため、マージしていない）
 - ブランチ: work/1217-cbl
 - ログ: https://github.com/retroeater/mj/blob/work/1217-cbl/docs/logs/CHAT-1217-CBL-11.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-cbl
 - 確認用URL: なし
-- マージ: 未
-- issue: #757
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 未（止めた理由は「判断が必要なこと」の1つ目）
+- issue: #757（open のまま。コメント: 着手中 7789236315、判断待ち 7790212477）
+- 判断が必要なこと:
+  - マージ: 自己レビューの2回目の要修正（符号化の宣言が未知・複数バイトのフィードで例外が漏れる）を cee881e244 で直した（2ファイル・10行）。この直しは自己レビューを受けていないので、続きの指示で「cee881e244 の差分だけのレビュー → 要修正が無ければマージ」を出してほしい。それ以外の実装（92b230a2b0・a9a864d883）と docs（48e41b3335）は2回のレビューを経ている
+  - 12節の見本（実物の RSS、2026-12-17 00:02 UTC。控えから最新の記事と 2026-11-24 の記事を抜いた場合）:
+    ```
+    - フィードの最新の記事: 2026-12-16（読めた総数 24件）
+    - 【新】2026-11-24 A practical guide to shipping with Claude Code https://claude.dev/blog/the-work-after-you-open-a-pr/
+      > After you open a pull request, hand the follow up to Claude Code using /ship. Here's how to dial in your preferences to stay in flow.
+    - 【新】2026-12-16 Rethinking Claude Code best practices https://claude.dev/blog/rethinking-claude-code-best-practices/
+      > Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+    ```
+  - 控えの置き場所と最初の実行: mj-logs の `actions/blog-seen.json`（11節の `changelog-seen.json` と別のファイル、同じ形）。控えの無い最初の朝は控えを作るだけで印を付けない。取れなかった朝は控えを変えず、次に取れた朝に印が付く
+  - 12節が出る朝と `【新】` が始まる朝: マージした翌朝の 04:00 JST の run-daily から12節が出て、その朝に控えを作る。`【新】` はその次の朝から（マージが 2026-12-17 中なら、12節は 12-18 の朝から、`【新】` は 12-19 の朝から）
+  - 足したテスト: `scripts/tests/test_fetch_claude_blog.py` 13本（RSS の読み取り・読めないフィード16通り・GMT の日・本文の `<!DOCTYPE html>`・取得の上限と転送・main・ワークフローのステップ）と、`scripts/tests/test_morning_report.py` の `BlogTest` 15本（12節の見出し・形・`【新】` の初回と2回目・控えの無い最初の実行・取れなかった朝の翌朝・控えが別のファイル・壊れた控え・取得の失敗がほかの節に響かない／逆も・控えを書く時機）。処理を外す変異は30通りすべて落ちた
+  - 朝の報告の skill（9節を12節を読む形にする）はチャット側の作業（指示文のとおり、ここでは触れていない）
+  - 前提との差: 指示文の前提「RSS は分類なし」に対し、実物の RSS の item には `category`（Agents・Engineering・Playbooks・Skills・Tutorials）がある（CBL-10 のログの表の書き落とし）。12節には出していない。分類を出すかはチャット側の判断
+- 未確認の項目: マージ後の本番の毎朝の実行での12節（マージしていないため）。Actions の実行環境の Python・expat の版での DOCTYPE の検出（テストは作業ブランチの手動実行ではなく、セッションの Python 3.13.18 で回した）
 - エラー: なし
 
 <!-- guide-links -->
