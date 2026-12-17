@@ -132,7 +132,7 @@ CHAT-1218-QIZ-05 でマージした /quiz/ を、平野さんが iPhone の Chro
 | WAF | 不明 | ここから X の IP での見え方は確かめられない。同じゾーンの /houou/ ではカードが出ている |
 
 - /quiz/ の中に、壊れていると言える原因は見つからなかった。画像の形の違いは確かめられない推測で、直すと画像の作り（QIZ-05 の仮置きの OGP の形）を変えることになるので変えなかった
-- 原因の最有力は X の側（/quiz/ の外だが、直すのに robots.txt・WAF・_headers・既存ページ・共通部品・ワークフローの変更は要らない）。止まる条件の「直すのに〜の変更が要る」には当たらないので、1 の修正はマージへ進める
+- 原因の最有力は X の側（/quiz/ の外だが、直すのに robots.txt・WAF・_headers・既存ページ・共通部品・ワークフローの変更は要らない）。止まる条件の「直すのに〜の変更が要る」には当たらない（1 の修正のマージを止める理由にはならない。マージしなかった理由は下の self-review（2回目））
 - 平野さんがもう一度 `?x=<使っていない数字>` を付けて X で確かめ、それでも画像が出なければ、次の手は RGB の PNG に描き直す（生成スクリプトの量子化を外し OGP_VERSION を上げる。1枚 約45KB）。判断が必要なことに書く
 
 ### self-review（1回目）
@@ -166,15 +166,53 @@ CHAT-1218-QIZ-05 でマージした /quiz/ を、平野さんが iPhone の Chro
 | 拡大率を掛けない | 1件 |
 | `!box.hidden` の条件を外す／候補を選んだ後の keep() を外す | 0件（答え終えたときは blur でも後始末が走るので重ねた守り。ヒントが開いて欄が動く場面は模型で位置が動かないので検査なし） |
 
+### self-review（2回目）
+
+新しい文脈のサブエージェントに、1回目の後の差分（f4ab8b19c0）だけを渡した。要修正1件・提案3件。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 拡大率の補正（`vv.height * vv.scale`）は、innerHeight が拡大で変わらない Android の前提。iOS は innerHeight も拡大で縮むので、補正すると拡大中のキーボードを見落とす（H=664・kb=336 で拡大 1.5 なら 115、2 なら 4。どちらも 120 未満） | 直した（f885a71012）。補正を戻し、Android の拡大中の誤認を `簡略化:` に書いた（次の一手は基準を `documentElement.clientHeight` にして両方の実機で確かめる）。検査は iOS の拡大中の値（innerHeight 443・見える高さ 219 → 224）に替えた |
+| テストの `t.after` で window を戻す処理は効いていない（fake_dom.js がテストごとに window を作り直す） | 直した（f885a71012）。外して、作り直されることをコメント1行で書いた |
+| 模型の `addEventListener: (t, f)` の `t` が TestContext の `t` を隠す | 直した（f885a71012）。`type` に |
+| 欄を同じセレクタで2回引いている（play） | 見送り（変更を最小にする） |
+
+- 2回目のレビューの後にコードを直したので、docs/notes/self-review.md「収束」のとおりマージせずに判断待ちで止める（止まる条件「self-review の要修正で出力・画面が変わる」にも当たる）。f885a71012 は続きの指示でレビューを受ける
+- 直した後の確かめ: `node --test scripts/tests/js/*.test.js` 276 pass / 0 fail。check-assets.yml の手動実行（f885a71012、run 50118291384）completed / success。作業ブランチのプレビュー（Workers Builds: mj、f885a71012 で success）で `assets/quiz.js` が新しい版（`documentElement.clientHeight` の行あり）、`/quiz/2026-12-18/` が 200
+- 壊して落ちるか: 拡大率の行は無くなったので、iOS の拡大中の値の検査は「補正を足すと落ちる」（足すと 443 - 219×1.5 = 114.5 で 120 未満になり 0。壊して1件落ちることを確かめ、元へ戻した）
+- #279 に判断待ちのコメントを書いた（issuecomment-7815260707）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1218-qiz-fix
+- ログ: https://github.com/retroeater/mj/blob/work/1218-qiz-fix/docs/logs/CHAT-1218-QIZ-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-qiz-fix
+- 確認用URL: プレビューあり（URL は最終報告）。/quiz/2026-12-18/ を確認した。この版の印: assets/quiz.js に `documentElement.clientHeight` の語がある（コメント）
+- マージ: 未（2回目の self-review の要修正を直した f885a71012 がレビューを受けていないため。check-assets.yml の手動実行は f885a71012 で success）
+- issue: #279（着手中・判断待ちのコメント）
+- 判断が必要なこと:
+  - マージ: f885a71012（2回目のレビューの要修正の直し。拡大率の補正を戻した）のレビューを受けてマージしてよいか。続きの指示で差分だけをレビューし、要修正が無ければマージする形を想定
+  - 1 の直し: キーボードが出ている間（見える高さが 120px 以上縮んだとき）だけ、名前の欄を見える範囲の上へ送り、候補の一覧を見える高さに収める。答え終えたら欄からフォーカスを外す。PC は変わらない
+  - 2 の原因の見立て: /quiz/ の中に壊れていると言える原因は見つからず、コードは変えていない。最有力は X の側の1回目の取得・キャッシュ（/houou/ に同じ症状を「時間が解決する」と判断した前例。確からしさは中くらい）。/quiz/ の中で公開済みのページと違うのは、画像がパレット（32色）の PNG であることだけ（4択の頃の画像も同じ。quiz の画像が X のカードに出た実績は確かめていない）。下の手順で出なければ、次の手は RGB の PNG に描き直すこと（OGP_VERSION を上げる。1枚 約45KB。QIZ-05 の仮置きの「OGP の形」に当たるので、平野さんの判断で）
+  - 平野さんにもう一度見てもらう URL: マージ前はプレビュー（最終報告の3行目）の /quiz/ と /quiz/2026-12-18/。マージ後は本番の https://ryoei.pro/quiz/ と https://ryoei.pro/quiz/2026-12-18/ （日付は今日〈JST〉に替える）
+  - スマホでの「正しいときに見える形」:
+    - 欄にフォーカスしたとき: キーボードが出ると、名前の欄が画面の上端の近く（キーボードの上の見える範囲の一番上）へ移る。ヒントは上へ隠れてよい
+    - 打ったとき: 欄のすぐ下に候補が出て、キーボードの上の見える範囲に収まる。候補が多いと一覧の中を指で送れる。欄は動かない
+    - 候補を選ぶとき: 指で押した候補が1回の答えになる（外れなら 🟥 の札が増え、次のヒントが開く）。欄は上端の近くのままで、キーボードは出たまま次を打てる。変換中の Enter で答えにならない。当てた・5回外したら、キーボードが閉じて結果が見える
+  - X のカードの確かめ方（投稿しない）: X の投稿の画面に `https://ryoei.pro/quiz/2026-12-18/?x=<今まで使っていない数字>` を貼り、数秒待つとカードが出る。画像まで出るかを見て、投稿せずに閉じる（下書きも捨てる）。クエリを付けるのは、X が同じ URL の前の結果を覚えているため（docs/notes/ogp.md「X のカード」）
+- 未確認の項目: 平野さんの iPhone の実機での見え方（上の3場面。visualViewport の offsetTop の実際の値は模した画面でしか確かめていない）。X のカードの画像（平野さんが上の手順で見る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d0cd1577）: https://github.com/retroeater/mj-logs/tree/main/guide/d0cd1577
+ガイド文書（この版を写した時点の最新、mj 797c710c）: https://github.com/retroeater/mj-logs/tree/main/guide/797c710c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
