@@ -2835,7 +2835,7 @@ RSC 系列（2026-11-13〜12-01。CHAT-1115-RSC-30〜CHAT-1201-RSC-37 と、11/1
   - 事実として残る点
     - 転記案（D）: 全日本プロ選手権（11/15、3本）・全国アマチュア最強位決定戦（11/22、5本）とも通常の形で読めた。形は足さず、照合もゆるめない（RSC-34・RSC-35）。ファイナル（12/12〜13）は 12/14 に決める。#676 は Open（2026-12-01、REST）
     - 「最強戦」のシートは平野さんが手で保つ（RSC-33）。#686 は Closed。work/1115-rsc-autowrite は未マージのまま残す
-    - Claude API のキー: 候補の調べもの・一度きりの作業は `ANTHROPIC_API_KEY_ONEOFF`（`ryoei-pro-oneoff`、上限 $30）、Default（`mj-dojo-guest`）は上限 $5（RSC-36・RSC-37）
+    - Claude API のキー: 候補の調べもの・一度きりの作業は `ANTHROPIC_API_KEY_ONEOFF`（`ryoei-pro-oneoff`、上限 $30）（2026-12 は $200。12/31 に決め直す、CHAT-1217-RSC-77）、Default（`mj-dojo-guest`）は上限 $5（RSC-36・RSC-37）
     - 11/13（UTC）の使用 $120.78 の内訳は CHAT-1123-RSC-35 のログ（https://github.com/retroeater/mj/blob/14aa881cbadc1ce9a3546fd25594fc1d26327f2e/docs/logs/CHAT-1123-RSC-35.md ）。主な3つは候補の調べもの $65.39・連盟ニュースの読み取り $47.25・文字の点検 $8.13
     - このチャットの指示の API の費用は RSC-36 の試しの $0.0148 だけ
     - #630・#628 は Open（期日なし）
@@ -4959,4 +4959,13 @@ FCS のチャット（2026-12-11〜15、CHAT-1212-FCS-13〜CHAT-1215-FCS-33 の2
 - CHAT-1216-DUO-02 の差分（docs/notes の4ファイル）を、docs/notes/design.md の注記の直しを加えたうえで cloudflare へマージしてよい（マージの可否を単独で伺った答え「マージ」）（2026-12-16、平野さん）
 - Code がチャット側の案から変えた2点は DUO-02 の報告の形のままでよい: 「場面ごとに読む文書」の表は既存の行に足さず別の行にする／純増の打ち消しは chat-side-operations.md の「確認用 URL」の節を docs/notes/cloudflare.md「work/ ブランチのプレビュー」へ移し、表に「プレビューを開く」の行を足す（2026-12-16、平野さん）
 - チャット側の前提（平野さんの決定ではない）: design.md「7. チャット側の決め方」の注記は「確認用 URL」の見出しを指さない形にする。handover-archive-2026.md の過去の記録は直さない
+- 作業中の回答: なし
+
+## 2026-12-17（CHAT-1217-BPR-01）
+
+記事「Rethinking Claude Code best practices」（claude.dev/blog、2026-12-16）の策を入れる前の診断。
+
+- 記事のベストプラクティスは可能な限り採り入れる方向で進める（2026-12-17、平野さん）
+- 進め方は案A（新しい系列で「診断だけ」の指示を1本出し、実測の結果を見てから実装の指示を作る）。先に順に実装する案B は採らない（2026-12-17、平野さん）
+- チャット側の前提（平野さんの決定ではない）: 候補は8件（Stop hook でテスト・`/doctor prompt-audit`・`permissions.deny` を mj-git-guard の2枚目の壁に・verify の skill・差分テストを先に・自己レビューに nit の上限・繰り返す指摘をテストに・許可ホストの棚卸し）と、調べてから決める3件（`cloudflare` の ruleset・`.claude/hooks/**`・settings への Edit の deny・クラウドで deny が読まれるか）。採否は未決定で、この指示の実測を見て平野さんが決める
 - 作業中の回答: なし

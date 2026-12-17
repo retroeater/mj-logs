@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 01:58 JST
+- 書き出した時刻: 2026-12-18 02:02 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 01:57 | workflow_dispatch | work/1218-qiz | queued | #2865（50107530042） |  |
+| 2026-12-18 02:00 | workflow_dispatch | work/1218-vds | in_progress | #2867（50108192378） |  |
+| 2026-12-18 02:00 | workflow_dispatch | work/1218-eks | success | #2866（50108010458） | 1分07秒 |
+| 2026-12-18 01:57 | workflow_dispatch | work/1218-qiz | success | #2865（50107530042） | 1分13秒 |
 | 2026-12-18 01:53 | workflow_dispatch | work/1218-top | success | #2864（50106551723） | 1分00秒 |
 | 2026-12-18 01:39 | workflow_dispatch | work/1217-rsc | success | #2863（50103699444） | 1分12秒 |
-| 2026-12-18 01:37 | workflow_dispatch | work/1217-rsc | success | #2862（50103349816） | 1分18秒 |
-| 2026-12-18 01:36 | workflow_dispatch | work/1217-rsc | success | #2861（50103056293） | 1分04秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 02:01 | check_run | cloudflare | skipped | #4012（50108281560） | 0分09秒 |
+| 2026-12-18 02:00 | check_run | cloudflare | skipped | #4011（50108146045） | 0分01秒 |
+| 2026-12-18 02:00 | check_run | cloudflare | skipped | #4010（50108130984） | 0分01秒 |
+| 2026-12-18 01:58 | check_run | cloudflare | skipped | #4009（50107666517） | 0分07秒 |
 | 2026-12-18 01:57 | check_run | cloudflare | skipped | #4008（50107393793） | 0分01秒 |
-| 2026-12-18 01:56 | check_run | cloudflare | skipped | #4007（50107259060） | 0分08秒 |
-| 2026-12-18 01:53 | check_run | cloudflare | skipped | #4006（50106694850） | 0分07秒 |
-| 2026-12-18 01:47 | check_run | cloudflare | skipped | #4005（50105374821） | 0分01秒 |
-| 2026-12-18 01:42 | check_run | cloudflare | skipped | #4004（50104347478） | 0分02秒 |
 
 ## check-image-links.yml
 
@@ -195,11 +195,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 02:01 | workflow_dispatch | work/1217-rdr | queued | #33（50108427010） |  |
+| 2026-12-18 01:58 | workflow_dispatch | work/1217-rdr | success | #32（50107730779） | 2分30秒 |
 | 2026-12-18 01:54 | workflow_dispatch | work/1217-rdr | success | #31（50106908306） | 2分32秒 |
 | 2026-12-17 13:55 | workflow_dispatch | work/1217-rdr | success | #30（49979450977） | 2分09秒 |
 | 2026-12-17 13:41 | workflow_dispatch | work/1217-rdr | success | #29（49977669822） | 1分48秒 |
-| 2026-12-17 13:38 | workflow_dispatch | work/1217-rdr | success | #28（49977284642） | 1分44秒 |
-| 2026-12-17 13:33 | workflow_dispatch | work/1217-rdr | success | #27（49976577875） | 1分40秒 |
 
 ## fetch-x-posts.yml
 
