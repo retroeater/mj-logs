@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-17 19:11 JST（見た範囲: 2026-12-16 17:11 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-17 19:15 JST（見た範囲: 2026-12-16 17:15 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -78,12 +78,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-16 07:13 JST @claudeai（引用） https://x.com/claudeai/status/2132962348159676551
-  > Salesforce in Claude is now generally available, with new skills for Marketing, Revenue Cloud, and B2B Commerce alongside Sales.
-  >
-  > Available on Team and Enterprise plans.  https://t.co/LEt0hkp1kU https://t.co/pqYAq9IwAi
-  - リンク: https://claude.ai/plugins/id/a8c81f06-e5b9-4327-a57a-11c5fdf89b47%40anthropic-plugin-directory?via=directory
-  - リンク: https://twitter.com/claudeai/status/2099876514330206578
 - 2026-12-17 01:47 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133242571098869865
   > Plugins can now offer Claude as a sign up option.
   >
