@@ -366,6 +366,22 @@
    },
    "regen_all": {},
    "regen_unknown": {}
+  },
+  "2026-12-17": {
+   "minutes": 107,
+   "runs": 53,
+   "branches": {
+    "work/1215-anl": 8,
+    "work/1216-itj": 11,
+    "work/1217-cbl": 8,
+    "work/1217-itj-nits": 5,
+    "work/1217-rdr": 13,
+    "work/1217-vds": 4
+   },
+   "regen_all": {
+    "work/1215-anl": 1
+   },
+   "regen_unknown": {}
   }
  },
  "pending": null

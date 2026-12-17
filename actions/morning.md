@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-17 19:44 JST（見た範囲: 2026-12-16 17:44 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-18 01:36 JST（見た範囲: 2026-12-16 23:36 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,6 +10,7 @@
 - 2026-12-17 07:35 regenerate-page.yml failure（workflow_dispatch・work/1215-anl）ジョブ「regenerate」：生成に失敗したページを飛ばしました: houou_pages, jwrc_pages, ouka_pages, wrcr_pages, pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/49922327970
 - 2026-12-17 07:49 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」：生成に失敗したページを飛ばしました: houou_pages, jwrc_pages, ouka_pages, wrcr_pages, pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/49924953425
 - 2026-12-17 19:16 check-assets.yml failure（workflow_dispatch・work/1217-rdr）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/50029590269
+- 2026-12-18 01:35 check-assets.yml in_progress（workflow_dispatch・work/1217-rdr） https://github.com/retroeater/mj/actions/runs/50102766702
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -29,31 +30,14 @@
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-- 前日（12/16）: 318分（240分以上）
-- 12月の累計（12/1〜12/16）: 6,929分（含まれる 3,000分の 230%。75% を超えた）
-- 前日の作業ブランチの上位: work/1216-rsc-74 147分・work/1216-rsc-72 22分・work/1215-qiz-build 16分
-- 前日の作業ブランチのページの再生成（手動）の all: なし
+- 前日（12/17）: 107分
+- 12月の累計（12/1〜12/17）: 7,036分（含まれる 3,000分の 234%。75% を超えた）
+- 前日の作業ブランチの上位: work/1217-rdr 13分・work/1216-itj 11分・work/1215-anl 8分
+- 前日の作業ブランチのページの再生成（手動）の all: work/1215-anl 1回
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-16 11:08 JST https://x.com/cyber_forecast/status/2133021538769416250
-  > 【更新情報】
-  > 米国時間2026年12月15日、デスクトップ向けChromeの更新情報が公開されました。
-  > 本件更新(Windows/Mac:159.0.8154.107/.108、Linux:159.0.8154.107)にはセキュリティ修正が含まれています。配信されましたら忘れずにアップデートしてください。
-  > https://t.co/ijQOReoIZ1
-  - リンク: https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_0515809033.html
-- 2026-12-16 11:09 JST https://x.com/cyber_forecast/status/2133021586399936716
-  > 【更新情報】
-  > 米国時間2026年12月15日、Android向けChromeの更新プログラムが公開されました。
-  > 本件更新(159.0.8154.107)には、セキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/YVjjv072jO
-  - リンク: https://chromereleases.googleblog.com/2026/12/chrome-for-android-update_01932218289.html
-- 2026-12-16 11:09 JST https://x.com/cyber_forecast/status/2133021627021729951
-  > 【更新情報】
-  > 米国時間2026年12月15日、Firefoxの更新プログラムが公開されました。
-  > 本件更新（162.0.1）には、セキュリティ修正が含まれています。忘れずにアップデートしてください。
-  > https://t.co/VlCPHi7PD5
-  - リンク: https://www.firefox.com/en-US/firefox/162.0.1/releasenotes/
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
@@ -66,7 +50,7 @@
 - 【新】#691 /live の掲載の保留（最終更新 2026-12-17） https://github.com/retroeater/mj/issues/691
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-17） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/572
-- 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-17） https://github.com/retroeater/mj/issues/568
+- 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-18） https://github.com/retroeater/mj/issues/568
 - 【新】#545 帰り道の新しい回（最終更新 2026-12-17） https://github.com/retroeater/mj/issues/545
 - 【新】#506 予約実行の起動（最終更新 2026-12-17） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-11-03） https://github.com/retroeater/mj/issues/481
