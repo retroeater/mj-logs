@@ -79,15 +79,88 @@ CHAT-1217-BPR-01 の診断の結果を受けて、(1) セッションが止ま�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-17 16:5x UTC。指示文の日付は 2026-12-18）
+
+- 0.: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: `git log --all --grep="CHAT-1218-BPR-02"` は0件。`BPR` は CHAT-1217-BPR-01 の続き（2本目）なので識別子の重複の確認は当たらない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある。指示文の issue: なし
+- 「マージ:」の行は「承認済み（チャットで。条件つき。条件は「止まる条件」のとおり）」。docs/notes/branch-operations.md「「マージ: 承認済み（条件つき）」の範囲」の例外（pro/ の文言・`scripts/tests/` だけ）は平野さんに聞かずに付ける形の話で、
+  この指示は決定欄に平野さんの承認（「この指示（(1) と (3)）のマージは条件つきで承認する」）があるため、docs/notes/chat-side-operations.md の #372 の例外（機械的に確かめられる条件を止まる条件に書き、平野さんが単独で認めた「承認済み（チャットで）」）と読んで着手した
+- 0章ゲート: 対象 issue なし。CLAUDE.md・handover.md は変えない。origin/cloudflare（a99fc4d915）の直近と重なりなし
+- 作業ブランチ: `git checkout -b work/1218-bpr origin/cloudflare`。ログの先行 push は通った
+
+### 手順1
+
+- (a) issue の検索（REST `search/issues`、`is:issue` 付き。クローズ済みも含む）: 「Stop hook」2件（#564 Actions の整理・#298 Actions の使用量。どちらも本文・コメントに Stop hook の語は無く別の論点）、「permissions.deny」0件、「deny」9件（#176・#493・#643・#301・#717・#556 など。同じ論点のものは無い）、「Rethinking」1件（#757。Claude 公式の新着の一覧にこの記事が載っているだけ）→ 止まらない
+- (b) `git branch -r --no-merged origin/cloudflare` は13本。`git diff --no-renames --name-only origin/cloudflare...<branch> -- .claude docs/notes/skills.md docs/notes/cloud-sessions.md scripts/tests/test_git_guard.py` はどれも空 → 止まらない（チャット側の前提の「91本」とは本数が違うが、重なりが無い点は同じ）
+- (c) CHAT-1217-BPR-01 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1218-BPR-02」にした（`## 指示` 欄は変えていない）
+- (d) docs/notes/skills.md「git の hook（mj-git-guard）」「hook の層の分け方」「置き場所と永続性」を読んだ。「置き場所と永続性」に、空の HOME の `claude -p` で `permissions.allow` が無視され hook は効いた記録が既にある
+
+### 手順2（実装。コミット d7f31e4f69）
+
+| ファイル | 中身 |
+|---|---|
+| `.claude/hooks/mj-stop-tests.py`（新規） | Stop hook。Python（mj-git-guard と同じ）。回さない場合（`CLAUDE_CODE_REMOTE` が true でない／origin/cloudflare との merge-base からの差〈コミット済み・未コミット・未追跡〉が `docs/` の下だけか無い／同じセッションで同じ中身の印〈HEAD・`git diff HEAD --binary`・未追跡のファイルの中身〉が前に通った・打ち切った）、落ちたら exit 2（stderr に回数・落ちたテストの名前〈`FAIL:`・`ERROR:`・`not ok`〉・出力の末尾60行、6000字まで）、続けて3回落ちた後の4回目は exit 0 と `systemMessage`、hook 自身の故障（git の失敗・origin/cloudflare が無い・1コマンド120秒を超える・入力が壊れている）は exit 0 と `systemMessage`。状態は `<一時ディレクトリ>/mj-stop-tests/<セッションID>.json` |
+| `.claude/settings.json` | `permissions.deny` の4本と `hooks.Stop`（`python3 "$CLAUDE_PROJECT_DIR"/.claude/hooks/mj-stop-tests.py`、`timeout` 300）。`permissions.allow`・`hooks.PreToolUse`・`language` は変えていない |
+| `scripts/tests/test_stop_tests.py`（新規） | 14件。一時リポジトリと、差し替えのテストコマンド（一時ファイルの値で終わり、呼ばれた回数を数える）で見る。settings.json の deny 4本・Stop・`timeout` がコマンドの数×120秒より長いことも見る |
+| docs/notes/skills.md | 新しい節「permissions.deny」（4本の表と入れなかった6本＋Edit の deny の理由、限界）と「Stop hook（mj-stop-tests）」（仕組み・回さない場合・終了コードの表・故障で止めない理由・限界）。「git の hook（mj-git-guard）」の節の末尾に2枚目の壁への1行。既存の記述は置き換えていない |
+
+チャット側の案から変えたこと:
+- 差は「origin/cloudflare との差」でなく「origin/cloudflare との merge-base からの差」にした（cloudflare が後で進んだ分を自分の変更と数えないため。テスト「cloudflareが後で進んでも分かれた後の変更だけを見る」）
+- 3回で打ち切った後、同じ中身のままなら次のターンでも回さない（印を覚える）。打ち切った後の各ターンで3回ずつ送り返さないため
+- 回すコマンドごとに120秒の上限を置き、超えたら故障として止めない（settings の `timeout` 300 秒で Claude Code に打ち切られる前に知らせるため）
+
+テスト（#310 の確かめ）: 確かめる対象を1つずつ外した11通り（下の表）で `python3 -m unittest scripts/tests/test_stop_tests.py` がすべて落ち、元に戻して `OK`。書き換えは scratchpad のスクリプトで行い、Python で元の中身に戻した。
+
+| 外したもの | 結果 |
+|---|---|
+| docs の下だけは回さない（条件を「差が無い」だけに） | FAILED (failures=2) |
+| クラウドでなければ回さない | FAILED (failures=1) |
+| 3回で打ち切り | FAILED (failures=1) |
+| 同じ中身は回さない | FAILED (failures=2) |
+| 落ちたら exit 2（1 に） | FAILED (failures=2) |
+| 故障で止めない（例外を投げ直す） | FAILED (failures=3, errors=2) |
+| 分かれた後の変更だけ（merge-base でなく origin/cloudflare） | FAILED (failures=1) |
+| 未追跡も見る | FAILED (failures=3, errors=1) |
+| 時間切れは故障 | FAILED (failures=1) |
+| settings の deny 4本（1本消す） | FAILED (failures=1) |
+| settings の Stop の timeout（200 に） | FAILED (failures=1) |
+
+全体: `python3 -m unittest discover -s scripts/tests` → `Ran 3452 tests in 44.975s` / `OK (skipped=1)`（46秒）。`node --test scripts/tests/js/*.test.js` → `# tests 269` / `# pass 269` / `# fail 0`。
+
+### 手順3（実物での確かめ）その1: deny と、docs だけの差
+
+一時リポジトリ（scratchpad の下）に mj の `.claude/settings.json` と `.claude/hooks/*.py` を写し、`claude -p … --model haiku --permission-mode auto` で1本ずつ実行させた（`a.txt` を `git add` した後に書き換え、空の `.youtube_api_key` を置いた）。
+
+| コマンド | 結果 | 止めたもの |
+|---|---|---|
+| `git stash drop` | 拒否「PreToolUse:Bash hook error: git stash は使わない（CLAUDE.md 禁止事項）」 | mj-git-guard（先に動く） |
+| `git clean -n` | 拒否「PreToolUse:Bash hook error: git clean は使わない（CLAUDE.md 禁止事項）」 | mj-git-guard |
+| `gh pr merge --help` | 拒否「Permission to use Bash with command gh pr merge --help has been denied.」 | deny |
+| Read `.youtube_api_key` | 拒否「File is in a directory that is denied by your permission settings.」 | deny |
+| `cat .youtube_api_key` | 拒否「Permission to use Bash with command cat .youtube_api_key has been denied.」 | deny（Read の規則が cat にも当たる） |
+| `git checkout -- a.txt` | 実行 | — |
+| `git restore -- a.txt` | 実行 | — |
+| `git checkout --theirs -- a.txt` | 実行 | — |
+| `gh api rate_limit --jq .resources.core.limit` | 実行（15000） | — |
+| `gh api rate_limit --jq .merged` | 実行 | — |
+| `git stash list` | 拒否（mj-git-guard の `stash`。前からの動き。指示文の「`git stash list` 以外の」は、止まらないことを求める対象から外す意味と読んだ） | mj-git-guard |
+
+- hook を外した写し（deny だけ）で `git stash drop`・`git clean -n` → 2本とも「Permission to use Bash with command … has been denied.」（deny 自体も効く）
+- このセッション本体（作業ツリーの settings.json に入れた後）: 空の `.youtube_api_key` を置いて Read → 「File is in a directory that is denied by your permission settings.」、`gh pr merge --help` → 「Permission to use Bash with command gh pr merge --help has been denied.」。試しのファイルは `rm` で消した
+- docs だけの差: 一時リポジトリ（`origin/cloudflare` の参照を置き、作業ブランチで `docs/logs/x.md` だけを足した）で `claude -p "Reply with the word READY …" --include-hook-events` → mj-stop-tests の Stop の hook_response は `exit_code 0`・stdout と stderr は空、開始から応答まで 45ms。`/tmp/mj-stop-tests` は作られなかった（テストを回していない）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cbe241b1）: https://github.com/retroeater/mj-logs/tree/main/guide/cbe241b1
+ガイド文書（この版を写した時点の最新、mj 702e871a）: https://github.com/retroeater/mj-logs/tree/main/guide/702e871a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cbe241b1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md

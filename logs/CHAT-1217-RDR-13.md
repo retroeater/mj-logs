@@ -69,6 +69,215 @@ CHAT-1217-RDR-11 の試し（ics・RSS の取得を同じデータで数えら�
 
 ## 経過
 
+### 着手前の確認（2026-12-18 01:52 JST）
+
+- `git fetch --prune`。起動時の CLAUDE.md と origin/cloudflare の CLAUDE.md に差なし
+- Chat-Ref: `CHAT-1217-RDR-13` を含むコミットは無い（`git log --all --grep`）。`RDR` は既存の識別子（RDR-11・12・14 に続く）
+- 貼る時機の前提: origin/cloudflare の `scripts/fetch_redirect_counts.py` に `def not_found_section` がある（RDR-11・12 の 404 の集計が入っている）→ 満たす
+- 作業ブランチ: work/1217-rdr は cloudflare にマージ済み（RDR-14）。`git merge --ff-only origin/cloudflare` で f6ef715e に合わせた（Already up to date）
+- issue: #304・#568 とも open。#304 の最後のコメントは 2026-12-09、着手中のコメントなし。#568 の最後のコメントはこのセッションの RDR-14 のもの
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で対象のファイルに触れるもの:
+  - work/1103-ryo5: docs/notes/github-actions.md の fetch-x-posts の行（別の行）
+  - work/1215-anl: docs/notes/github-actions.md の fetch-hit-counts・run-monthly の行（別の行）
+  - work/1215-anl-404: `.github/workflows/fetch-redirect-counts.yml` の「取得」の段の `python3 scripts/fetch_redirect_counts.py ...` の行。この指示では、その行を変えず `args=(...)` の行に足した（別の行）
+  - 同じ関数・同じ行・同じ節を変えるものは無い → 止まらない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 手順0: ログの「指示」欄の末尾が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致することを確かめた
+- ログを先に push（94cd543260）。#304・#568 に着手中のコメント（#304 issuecomment-7813583149、#568 issuecomment-7813583624）
+
+### 足す前の dry-run（基準）
+
+- run 50106908306（work/1217-rdr の 94cd543260。コードは cloudflare の f6ef715e と同じ、ログだけ違う）、`dry_run: true`・`month: 2026-11`、success
+- 集計の範囲: UTC 2026-11-15T17:06:27Z 〜 2026-11-30T15:00:00Z（保持期間 32日のため、月の始まりから詰めた。2026-11 は月の後半だけになっている）
+- 404: パスの種類 1693、全体 27040 / ボット以外 20050
+
+### 実装（03296892d9）
+
+- `scripts/fetch_redirect_counts.py`
+  - ics・RSS: `FEED_TARGETS`（`clientRequestPath_like: "/pro/%/plans.ics"`、`clientRequestPath: "/feed.xml"`）ごとに、`userAgent`・`edgeResponseStatus`・`clientRequestScheme` でまとめた件数を窓ごとに取る（`fetch_feeds`）。UA は `ua_kind` で種類にしてから足す（生の UA は CSV にもコメントにも出さない）。ボットの除外はしない（全体の件数）
+  - UA の種類（`UA_KINDS`、上から順に含む文字列で当てる）: Google カレンダー `Google-Calendar`／Apple のカレンダー `dataaccessd`・`CalendarAgent`／集約サービス `OshiFeed`・`Feedly`・`Inoreader`・`Feedbin`・`NewsBlur`／ブラウザ `Mozilla/` で始まる／その他。`簡略化:` の印あり
+  - CSV `docs/redirect-counts/<YYYY-MM>-feeds.csv`（列 `target`・`ua_kind`・`status`・`scheme`・`count`）
+  - #304 の本文（`feed_text`）: 対象ごとに全体の件数と UA の種類 × 状態コードの表、http で来た件数（うち 301）、人数ではない旨の1行、抜き取りの間隔、上限に届いたときの注記。0件の対象は「取得なし（0件）」
+  - 失敗の隔離（`feed_section`）: 例外は1行の本文にし、feeds の CSV は書かない。`main()` で 404 の節の後に呼び、`--feed-comment-out` に書く
+  - 404 の区分 `CAT_PAGE_NO_HTML`「今あるページ（`.html` なし）」: 末尾が `/` でも `.html` でもないパスで `<パス>.html` がリポジトリにあり、`.assetsignore` の最上位のフォルダの下でないもの。`SHOWN_CATEGORIES`（直せる見込みのある行）に入れた。コメントの「区分:」の行にも足した
+- `scripts/tests/test_fetch_redirect_counts.py`: `FeedUaKindTest`（種類の当て方と順序）、`FeedCountTest`（窓の合算・表・http の行・0件の対象・CSV に生の UA が無い・上限の注記・ics・RSS の失敗で転送と 404 の CSV とコメントが書かれる）、既存の区分のテストと 404 の節のテストに `.html` なしの行を足した
+- `.github/workflows/fetch-redirect-counts.yml`: `FEED_ISSUE: '304'`、fetch の出力 `feed-comment`（gzip+base64、#568 と同じ渡し方）、`args=(...)` に `--feed-comment-out`、job comment に「#304 にコメント」の段（#568 の段と同じ形の upsert-issue。権限は job comment の既存の `contents: read`・`issues: write` のまま。新しい job・権限は足していない）
+- `python3 -B -m unittest discover -s scripts/tests`: 3442 件 OK（skipped 1）
+
+### 足したテストが対象を外すと落ちることの確認
+
+`scripts/fetch_redirect_counts.py` を1か所ずつ書き換えてテストを回し、元に戻した（`cmp` で一致を確認）。1回目は `.pyc` の取り違えとみられる結果の混ざりがあったため、`python3 -B`・`PYTHONDONTWRITEBYTECODE=1` でやり直した。やり直しの結果:
+
+| 外したもの | 落ちたテスト |
+|---|---|
+| `.html` なしの分岐 | NotFoundClassifyTest.test_categories、NotFoundCommentTest.test_shows_fixable_rows_and_totals |
+| `.html` なしの公開の判定 | test_categories（`/docs/secret`） |
+| 表示する区分を `[:4]` に戻す | test_shows_fixable_rows_and_totals |
+| ブラウザを先に見る | FeedUaKindTest.test_kinds |
+| 人数ではない旨の1行 | FeedCountTest.test_counts_table_and_csv |
+| 失敗の隔離（except を別の例外に） | FeedCountTest.test_failure_keeps_redirect_and_not_found |
+| 上限の検出 | FeedCountTest.test_limit_is_reported |
+| 窓の合算 | test_counts_table_and_csv |
+| http の行 | test_counts_table_and_csv |
+| CSV に生の UA を混ぜる | test_counts_table_and_csv、test_limit_is_reported |
+
+### dry-run（足した後、month 2026-11）
+
+- run 50107730779（03296892d9）、`dry_run: true`・`month: 2026-11`、fetch・comment とも success。comment の job は `[dry-run] #568 にコメントする`・`[dry-run] #304 にコメントする` を出した（書いていない）
+- 集計の範囲: UTC 2026-11-15T17:10:35Z 〜 2026-11-30T15:00:00Z（基準の run と始まりが4分ずれる）
+- 基準との比較:
+  - 転送の「状態コードごとの件数」「同（ボットらしい UA を除く）」の行: md5 が一致（8dcd7e8d…）。301 の件数は同じ
+  - 404: パスの種類 1693、全体 27040 / ボット以外 20050。基準と同じ
+  - 区分ごとの合計: `.html` なしの区分が 0 行・0件のため、ほかの区分は基準と同じ（区分の移動なし）
+- ics・RSS の件数: `{}`（0件）。`/pro/*/plans.ics` の公開は 2026-12-02（e24a3ec83a「feat: publish a subscribable plans.ics per pro/ player」）、`/feed.xml` は 2026-12-15 のため、11月の範囲に取得は無い。#304 の見本は両方「取得なし」になる
+
+#### #304 へのコメントの見本（全文、month 2026-11、run 50107730779）
+
+````markdown
+## ics・RSS の取得回数（2026-11）
+
+集計の範囲: UTC 2026-11-15T17:10:35Z 〜 2026-11-30T15:00:00Z（保持期間のため月の始まり 2026-10-31T15:00:00Z から詰めた）
+
+件数は登録の人数ではなく、取りに来ている先が残っているかを表す（サーバーがまとめて取りに来るものがあり、1件が何人分かは分からない）。
+
+### `/pro/*/plans.ics`（全選手の合計）
+
+取得なし（0件）
+
+### `/feed.xml`
+
+取得なし（0件）
+
+- UA の種類: Google カレンダーは `Google-Calendar`、Apple のカレンダーは `dataaccessd`・`CalendarAgent`、集約サービスは `OshiFeed`・`Feedly`・`Inoreader`・`Feedbin`・`NewsBlur` を含むもの、ブラウザは `Mozilla/` で始まるもの（この順に見る）。どれでもないものはその他
+- ボットらしい UA も含めた全体の件数
+- 全行は `docs/redirect-counts/2026-11-feeds.csv`
+- 件数は抜き取りから推した推定値
+
+
+---
+_[実行ログ](https://github.com/retroeater/mj/actions/runs/50107730779)_
+````
+
+#### #568 のコメントの 404 の節（全文、month 2026-11、run 50107730779）
+
+````markdown
+### 404 のパス
+
+404 の件数: 全体 27040 / ボットらしい UA を除く 20050（パスの種類 1693）
+
+直せる見込みのある区分の行（ボットらしい UA を除く件数の多い順、上位 30 行）:
+
+| パス | 区分 | 404 の件数 | ボットらしい UA を除く |
+|---|---|---|---|
+| `/houou/players` | 今あるページ（末尾の `/` なし） | 1410 | 770 |
+| `/ouka/players` | 今あるページ（末尾の `/` なし） | 260 | 80 |
+| `/jpml_logs.html` | `_redirects` の転送元 | 80 | 60 |
+| `/jwrc/players` | 今あるページ（末尾の `/` なし） | 40 | 40 |
+| `/houou_ampai_43h1.html` | 過去にあったページ | 40 | 30 |
+| `/live/houou` | 今あるページ（末尾の `/` なし） | 20 | 20 |
+| `/video_en.html` | 過去にあったページ | 30 | 10 |
+| `/houou/ranking/term-plus-rate` | 今あるページ（末尾の `/` なし） | 20 | 10 |
+| `/about` | `_redirects` の転送元 | 10 | 10 |
+| `/houou/ranking/total` | 今あるページ（末尾の `/` なし） | 10 | 10 |
+| `/ouka_league_by_class.html` | 過去にあったページ | 10 | 10 |
+| `/rh_paifu.html` | 過去にあったページ | 10 | 10 |
+| `/wrotl_players.html` | 過去にあったページ | 10 | 10 |
+| `/jwrc/ranking/round-plus-rate` | 今あるページ（末尾の `/` なし） | 20 | 0 |
+| `/live/nihon-series` | 今あるページ（末尾の `/` なし） | 20 | 0 |
+| `/saikyo/ranking/pass-rate` | 今あるページ（末尾の `/` なし） | 20 | 0 |
+| `/tokusho_results.html` | 過去にあったページ | 20 | 0 |
+| `/houou/ranking/round-plus-rate` | 今あるページ（末尾の `/` なし） | 10 | 0 |
+| `/houou/ranking/total-per-term` | 今あるページ（末尾の `/` なし） | 10 | 0 |
+| `/houou_league_by_class.html` | 過去にあったページ | 10 | 0 |
+| `/jpml_pro.html` | 過去にあったページ | 10 | 0 |
+| `/judan_38.html` | 過去にあったページ | 10 | 0 |
+| `/jwrc/ranking/round-high` | 今あるページ（末尾の `/` なし） | 10 | 0 |
+| `/live/champions-league/` | `_redirects` の転送元 | 10 | 0 |
+| `/live/kouryu` | 今あるページ（末尾の `/` なし） | 10 | 0 |
+| `/live/shinjinou` | 今あるページ（末尾の `/` なし） | 10 | 0 |
+| `/live/tatsujin` | 今あるページ（末尾の `/` なし） | 10 | 0 |
+| `/live/teiou/2/b16.html` | 今あるページ | 10 | 0 |
+| `/live/teiou/5/f.html` | 今あるページ | 10 | 0 |
+| `/live/wakajishi` | 今あるページ（末尾の `/` なし） | 10 | 0 |
+
+区分ごとの合計:
+
+| 区分 | パスの種類 | 404 の件数 | ボットらしい UA を除く |
+|---|---|---|---|
+| `_redirects` の転送元 | 3 | 100 | 70 |
+| 今あるページ | 2 | 20 | 0 |
+| 今あるページ（末尾の `/` なし） | 21 | 1940 | 930 |
+| 今あるページ（`.html` なし） | 0 | 0 | 0 |
+| 過去にあったページ | 10 | 160 | 70 |
+| Worker の経路 | 7 | 180 | 180 |
+| 端末が自分で取りに来るもの | 28 | 830 | 780 |
+| どれでもない | 1622 | 23810 | 18020 |
+
+- 直せる見込みのある区分の残り 6 行は CSV で見る
+- 区分: Worker の経路は `/api/*`・`/jpml_pros.html*`（`workers/*/wrangler.jsonc`）、端末が自分で取りに来るものは `/apple-touch-icon*`・`/.well-known/*`・`/favicon*`、今あるページ（`.html` なし）は `<パス>.html` があるもの、過去にあったページは git の履歴で消えた HTML。区分は集計の月当時でなく、実行時のリポジトリで付ける（月の途中で直したものも転送元・今あるページに入る）
+- 全パスは `docs/redirect-counts/2026-11-404.csv`
+- 件数は抜き取りから推した推定値（この月の 404 の抜き取りの間隔の平均: 約 12.0 件に1件）
+````
+
+#### `.html` なしの区分
+
+- 2026-11（集計の範囲は上のとおり月の後半だけ）: 0 行・0件（ボット以外 0件）
+
+### dry-run（足した後、month 2026-12。表の中身と scheme の分かれを見るため、指示の 2026-11 に加えて行った）
+
+- run 50108427010（03296892d9）、`dry_run: true`・`month: 2026-12`、fetch・comment とも success。範囲は UTC 2026-11-30T15:00:00Z 〜 2026-12-31T15:00:00Z（実際は実行時点の 2026-12-18 までのデータ）
+- この run で 404 の問い合わせ（ボットを除かない側）が `HTTP 409: error code: 1001` で失敗し、#568 の本文の 404 の節は「取れなかった」の1行になった。転送の CSV・コメントと ics・RSS は書かれた（失敗の隔離が実物で働いた）。同じ問い合わせは 2026-11 の run 2回では通っており、一時的な失敗とみる（もう一度は試していない）
+
+#### #304 へのコメントの見本（全文、month 2026-12、run 50108427010）
+
+````markdown
+## ics・RSS の取得回数（2026-12）
+
+集計の範囲: UTC 2026-11-30T15:00:00Z 〜 2026-12-31T15:00:00Z
+
+件数は登録の人数ではなく、取りに来ている先が残っているかを表す（サーバーがまとめて取りに来るものがあり、1件が何人分かは分からない）。
+
+### `/pro/*/plans.ics`（全選手の合計）
+
+全体 6447 件
+
+| UA の種類 | 件数 | 200 | 301 | 304 |
+|---|---|---|---|---|
+| Google カレンダー | 1297 | 646 | 651 | 0 |
+| Apple のカレンダー | 1286 | 1286 | 0 | 0 |
+| 集約サービス | 2674 | 2674 | 0 | 0 |
+| ブラウザ | 1187 | 1185 | 0 | 2 |
+| その他 | 3 | 3 | 0 | 0 |
+
+http で来たもの 651 件（うち 301 が 651 件）
+
+### `/feed.xml`
+
+全体 12 件
+
+| UA の種類 | 件数 | 200 | 404 |
+|---|---|---|---|
+| ブラウザ | 7 | 5 | 2 |
+| その他 | 5 | 3 | 2 |
+
+- UA の種類: Google カレンダーは `Google-Calendar`、Apple のカレンダーは `dataaccessd`・`CalendarAgent`、集約サービスは `OshiFeed`・`Feedly`・`Inoreader`・`Feedbin`・`NewsBlur` を含むもの、ブラウザは `Mozilla/` で始まるもの（この順に見る）。どれでもないものはその他
+- ボットらしい UA も含めた全体の件数
+- 全行は `docs/redirect-counts/2026-12-feeds.csv`
+- 件数は抜き取りから推した推定値（この月の抜き取りの間隔の平均: 約 1.0 件に1件）
+````
+
+#### Google カレンダーの 301 の `clientRequestScheme` の分かれ（2026-12、run 50108427010）
+
+- `/pro/*/plans.ics` の Google カレンダー: 301 は 651件すべて `http`、200 は 646件すべて `https`
+- RDR-11 の未確認の項目（Google カレンダーの ics の 301 は http→https か）は、http→https の転送と読める（Google カレンダーが http の URL で登録されたものを取りに来ている）
+- 出力の行: `ics・RSS の件数: {"/feed.xml その他 200 https": 3, "/feed.xml その他 404 https": 2, "/feed.xml ブラウザ 200 https": 5, "/feed.xml ブラウザ 404 https": 2, "/pro/*/plans.ics Apple のカレンダー 200 https": 1286, "/pro/*/plans.ics Google カレンダー 200 https": 646, "/pro/*/plans.ics Google カレンダー 301 http": 651, "/pro/*/plans.ics その他 200 https": 3, "/pro/*/plans.ics ブラウザ 200 https": 1185, "/pro/*/plans.ics ブラウザ 304 https": 2, "/pro/*/plans.ics 集約サービス 200 https": 2674}`
+- UA の表に出るのは種類の名前だけで、人の名前・メールアドレス・トークンらしい文字列は入らない（生の UA は出さない作り）
+
+### docs（125a00403e）
+
+- docs/notes/redirects.md「流入の測り方」: 「ics・RSS の取得回数（CHAT-1217-RDR-13）」の節を足し、「404 のパスごとの件数」の区分の一覧と #568 のコメントの説明に `.html` なしを足した
+- docs/notes/github-actions.md「ワークフローの一覧」の `fetch-redirect-counts.yml` の行に、feeds の CSV と #304 へのコメントを足した（中身は redirects.md を参照）
+
 ## 報告
 
 - 状態: 対応中
@@ -85,12 +294,12 @@ CHAT-1217-RDR-11 の試し（ics・RSS の取得を同じデータで数えら�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bb0764e5）: https://github.com/retroeater/mj-logs/tree/main/guide/bb0764e5
+ガイド文書（この版を写した時点の最新、mj 702e871a）: https://github.com/retroeater/mj-logs/tree/main/guide/702e871a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f6ef715e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md

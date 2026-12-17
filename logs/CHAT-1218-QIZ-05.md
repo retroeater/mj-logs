@@ -146,15 +146,54 @@
 - work/1215-anl: quiz/index.html と日ごとのページ（2026-12-16〜31）の head に hit.js の行を足す。この指示の差分は同じファイルの別の行（body の中身・head の search_match.js・suggest.js の行）。止まる条件の「同じファイルの別の箇所」なので記録だけ。anl を後でマージすると、その時点の生成で quiz/ のページの head が合わさる見込み（判断が必要なことに書く）
 - work/1115-rsc-autowrite（2026-12-01 から止まっている）: scripts/check_unused_names.py の NAME_RESOLVERS に行を足す。この指示が消した quiz の行とは別の行（近いが重ならない）。記録だけ
 
+### 自己レビュー（docs/notes/self-review.md）
+
+1回目（新しい文脈のサブエージェントに `origin/cloudflare...HEAD` を渡す）: 要修正なし、提案3件。
+
+| 指摘 | 扱い |
+|---|---|
+| 焼き込む JSON を自前の `replace("</", …)` で書いていて、共通関数 `lib.page.script_json` を使っていない（generate_quiz_pages.py の card_html） | 直した（3d401ca54c。今のデータに `<` が無く、生成物は変わらない） |
+| 残した過去の日の答えの人が退会・改名すると、候補に出ず当てられない（今は起きていない） | `簡略化:` のコメントで上限と次の一手を残した（3d401ca54c） |
+| RUN_LAST で pro/ の後にあることの検査が無い（r/ にはある） | 直した（3d401ca54c、RunOrderTest） |
+| （判断に回す）①〜④に誕生月が入る人が 594 人。⑤の誕生日が日だけを足す | 決定18 のとおり。判断が必要なことに書く |
+| （判断に回す）獲得タイトルの文言（「獲得タイトル: 鳳凰戦」）と、鳳凰位の人の「鳳凰戦: 鳳凰位」 | 仮置きの文言として判断が必要なことに書く |
+
+1回目でサブエージェントが確かめたこと（要点）: quiz/ の生成物はコードから同じものができる（diff 0）。実データの 851 人の全員で⑤は誕生日、①〜④は弱い順。除く値は所属・段位の1つずつ。ヒントに空の値・名前と2字以上重なる値は無い。players.json は在籍者 1098 人と一致。
+
+2回目（3d401ca54c だけ）: 指摘なし。直す前と後のコードで生成物の差は0。test_quiz_pages 26件 OK。
+
+直した後の検証:
+
+| コマンド | 結果 |
+|---|---|
+| `python3 -m unittest discover -s scripts/tests` | 3446 件 OK（skipped 1） |
+| 生成をもう一度 | 書き直した 0、quiz/ の差分なし |
+| check-assets.yml 手動実行（3d401ca54c） | completed / success（run 50109136473） |
+
+### issue
+
+- #279 に作り直しのコメント（issuecomment-7813956367）
+- #772 に公開の時に決めること（計測の名前・日ごとのページの末尾のスラッシュ無しの 301・連続来訪日数の見直し）のコメント（issuecomment-7813956683）
+
+### マージ前の取り込み
+
+- 1回目（a99fc4d915 まで）: 衝突なし。quiz/ の作り直しで差分なし
+- 2回目（2c212c7a67 まで。毎朝の `chore: regenerate` が古い生成スクリプトで quiz/ を作り直していた）: 生成物の quiz/days.json と quiz/2027-01-01/index.html だけが衝突。docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」のとおり cloudflare 側を採ってから、取り込んだ後のスクリプトで作り直して解いた（0c622e5739）
+  - 衝突の印は0。採った側（4択の型）の中身は残っていない（days.json は `format: 2`、2027-01-01 のページは `quiz_entry` を持つ新しい型）
+  - 双方の変更が残っている: こちらの作り直しに加え、cloudflare 側の pro/ の更新で在籍者が 1098 → 1097 人、正解にできる人が 851 → 850 人になり、days.json の 2027-01-15 以降の 215 日の出題が変わった。2027-01-14 までの日（今日と日ごとのページのある日を含む）は変わらない
+  - cloudflare 側が描いた 4択の 2027-01-01 の画像（quiz/ogp/2027-01-01-47b68abb.png）は消さずに残る（どのページも指さない）
+- 取り込んだ後: `python3 -m unittest discover -s scripts/tests` 3446 件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` 272 pass、check-assets.yml 手動実行（0c622e5739）completed / success（run 50109791103）
+- work/1215-anl はまだ未マージ（`git merge-base --is-ancestor origin/work/1215-anl origin/cloudflare` が偽）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cbe241b1）: https://github.com/retroeater/mj-logs/tree/main/guide/cbe241b1
+ガイド文書（この版を写した時点の最新、mj 702e871a）: https://github.com/retroeater/mj-logs/tree/main/guide/702e871a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cbe241b1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
