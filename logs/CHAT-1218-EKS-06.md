@@ -73,15 +73,103 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.（指示欄の末尾）: このログの `## 指示` の最後の行は指示文の最後の行と一致
+- 起動時の CLAUDE.md: origin/cloudflare（b078a3b08f）と同じ
+- 同じ Chat-Ref のコミット・ログ: 0 件
+- 雛形の行: 欠けなし。貼る時機「CHAT-1218-EKS-05 の完了または判断待ちの後」は満たす
+- 「マージ:」の行は EKS-04・05 と同じ形（「承認済み（条件つき）」の形ではない）
+- 続きの指示の本数: EKS-04 → EKS-05 → EKS-06 の3本目。4本目以降に当たらない
+- issue: #782・#783 とも open。コメントは EKS-05 の着手中と止めた旨の2件ずつで、他のセッションの着手中は無い
+- 「チャット側が実物で見たこと」と EKS-04 の「食い違ったもの」: 新しい食い違いは無い
+- 未マージの work/ ブランチ（11本）: work/1204-prp-nenpyo と work/1215-prp が `style.css`・`scripts/generate_pro_pages.py` を変えるが、足し引きの行に `.mj-pro-table`・`.mj-video-player`・`render_top` は無い（同じファイルの別の箇所。止まらない）。`scripts/lib/wayhome.py`・`video_wayhome.js`・`wayhome_episodes.js` を変えるブランチは無い。work/1130-prp-pre・work/1209-aic-fail・work/1218-eks はログと決定だけ
+- ブランチ: origin/work/1218-eks はマージ済み、ローカルは origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare` で進めた
+- 手順1: EKS-05 のログの状態に ` / 続き: CHAT-1218-EKS-06` を足し（a00af25ce5）、#783・#782 に着手中のコメントを書いた（EKS-05 のコメントの後）
+
+### 合否の条件を今のデータで満たせるか
+
+- A1 の測るページ: 見出しの写真のあるページは、帰り道の一覧 1（連盟プロのページへのリンク）、帰り道の各話 43（すべて連盟プロのページへのリンク。X へのリンクは 0）、Mつくの一覧 1（連盟プロ）、Mつくの各話 59（連盟プロ 34・X 25）。A1 の書き直した測るページはそろう
+- **A1 と A2 が両立しないページがある（止まった理由）**: 写真が読めるとき（直す前。外の画像に 1×1 の PNG を返す）でも、帰り道の各話の一部では、見出しの丸が名前の最終行の次の行に回っている（丸の上下の中心と名前の最終行の上下の中心の差が 31〜33px。丸は次の行の左端）。見出しは `h1` を `display: inline` にして、その後ろに写真のリンク（inline-block）を続ける形で、名前の行が埋まると写真のリンクだけが次の行へ折り返す
+  - 全 104 ページを測った数（直す前、写真が読めるとき）:
+
+    | 幅 | 字体 | 丸が名前と別の行のページ | 型 | 差 |
+    |---|---|---|---|---|
+    | 360 | 既定 | 10 | すべて帰り道の各話 | 31px |
+    | 360 | IPA P ゴシック | 12 | すべて帰り道の各話 | 33px |
+    | 360 | WenQuanYi Zen Hei | 11 | すべて帰り道の各話 | 31px |
+    | 390 | 既定 | 8 | すべて帰り道の各話 | 31px |
+    | 390 | IPA P ゴシック | 9 | すべて帰り道の各話 | 33px |
+    | 390 | WenQuanYi Zen Hei | 9 | すべて帰り道の各話 | 31px |
+
+  - 既定の字体で別の行に回るページ（動画 ID）: 360px は 0R4-myf-D2g・8w7SW0XgX64・E_R3Kj0cuno・GjzVKdJ5jSM・PPtNFoOwtyc・UtxpVoWy2GY・WDRBtJJME7I・WztsfHBisUM・lrIjJzddSGQ・yVTZqwKpLBY、390px は 0OPca1Bl5xk・9drvti0iySM・FrZWVou_Z6g・S4m-_ZTP52I・fQnv5PivP30・m8OoOeMOWNc・scmXoh6zpKY・vVin6qbFY8s
+  - #783 の直し（写真が読めないとき丸に差し替える）は、A2 で写真が読めるときの見え方を変えないので、差し替えた丸も写真と同じ場所（次の行）に出る。これらのページでは、直した後も A1（同じ行、差 4px 以内）を満たせない。満たすには写真が読めるときの折り返しも変えることになり、A2（直す前と 0px の差）と止まる条件「番組のページのほかの見た目を変える必要が出た」に当たる
+  - A1 の測るページを折り返さないページから選べば A1 は通るが、測るページを選んで条件を通すことになるので、選ばずに止めた
+- ほかの条件: A2・A3・B1〜B3・C1〜C3 は、今のデータで満たせないと分かるものは無い。B2 は直す前で、どの幅・字体でも表のはみ出し・切れが 0（下の表）。列ごとの幅を固定しても、測った一番広い値で決めれば満たせる見込み
+
+### 直す前の値（実装の前に取った分）
+
+測り方: 直す前の作業ツリー（git worktree、a00af25ce5）を手元のサーバ（python3 -m http.server）で配り、Playwright の Chromium で測った。写真が読める状態は外の画像に 1×1 の PNG を返し、読めない状態は pbs.twimg の画像にすぐ 404 を返した。ほかの外への要求は止めた。UA に mj-internal を含めた。スクリプトは scratchpad（eks6/hero.js・wrap.js・protable.js）で、コンテナと一緒に消える。
+
+- A1（直す前は通らないこと）: 写真に 404 を返すと、丸は名前の最終行から 209〜499px 上へ離れる（測ったページ: 帰り道の一覧・各話 0OPca1Bl5xk・0R4-myf-D2g、Mつくの一覧・各話 2FOsXsIqTAA〈連盟プロ〉・3AAAF5661G8〈X〉・6NNrwkwSY4o〈X〉）
+
+  | ページ | 360px の差 | 390px の差 |
+  |---|---|---|
+  | wayhome/index.html | -466.77 | -466.77 |
+  | wayhome/0OPca1Bl5xk.html | -434.58 | 30.69（写真が読めるときから次の行） |
+  | wayhome/0R4-myf-D2g.html | 30.69（写真が読めるときから次の行） | -466.77 |
+  | mtsuku/index.html | -498.95 | -498.95 |
+  | mtsuku/2FOsXsIqTAA.html | -466.77 | -466.77 |
+  | mtsuku/3AAAF5661G8.html | -241.45 | -241.45 |
+  | mtsuku/6NNrwkwSY4o.html | -209.27 | -209.27 |
+
+- A2 の比べる相手（写真が読めるとき）: 上の7ページとも丸は 28×28px、リンクは 36×44px（左右の余白を含む）。丸の上下の中心と名前の最終行の中心の差は -1.14px（同じ行のとき）。矩形の全値（名前の行・見出し・丸・リンク）は scratchpad の before_360_ok.json・before_390_ok.json
+- A3 の比べる相手: リンクのアクセシブルな名前は、連盟プロへのリンクが `alt` の文言、X へのリンクが `alt` の文言の後ろに「（新しいタブで開く）」（Playwright の ariaSnapshot で確かめた。名前を含むのでここには写さない）
+- B2 の比べる相手（全件 1,097 行の表示。列の見出しの幅 px。名前・所属・入会期・鳳凰・桜花の順）:
+
+  | 幅 | 字体 | 列の幅 | はみ出し・切れ |
+  |---|---|---|---|
+  | 360 | 既定・IPA P ゴシック・WenQuanYi Zen Hei | 149.63・45・42・49.19・42.19（3つとも同じ） | 0 |
+  | 390 | 既定 | 175.69・45.98・42.92・50.27・43.14 | 0 |
+  | 390 | IPA P ゴシック | 169.94・47.44・44.27・51.84・44.52 | 0 |
+  | 390 | WenQuanYi Zen Hei | 174.16・46.38・43.28・50.69・43.5 | 0 |
+  | 1280 | 既定 | 180.61・47.27・44.11・51.67・44.34 | 0 |
+  | 1280 | IPA P ゴシック | 174.69・48.77・45.5・53.3・45.75 | 0 |
+  | 1280 | WenQuanYi Zen Hei | 179.03・47.66・44.48・52.09・44.73 | 0 |
+
+  名前の列のセルは、行のリンクの `::after`（幅 100vw、表の overflow で切る作り）で中身が横に広いので、切れの数え方から外した。いちばん長い名前は 11 字
+- B1（直す前は通らないこと）は測っていない（止まったため）。EKS-01 の表1 で、確定・入力を消す・シートで「東京」「すべて」で見出しが横に 2〜20px 動くことは測ってある
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-EKS-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
+- 確認用URL: なし
+- マージ: ログと決定のみ（実装をしていない。cloudflare へ b078a3b08f..b112021f4a、この最終ログは追いの push）
+- issue: #783・#782（着手中のコメントと、止めた旨のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - 止まった理由: 合否の条件 A1（写真に 404 を返したとき丸が名前と同じ行、差 4px 以内）と A2（写真が読めるときの矩形が直す前と 0px の差）が、帰り道の各話の一部（360px で 10 ページ、390px で 8 ページ。字体で 8〜12）で両立しない。これらのページでは写真が読めるときから丸が名前の次の行に回っていて（差 31〜33px）、差し替えた丸も同じ場所に出るため（詳細と動画 ID は `## 経過`）
+  - A1 の満たせる形の案（この順で勧める）:
+    - (1) A1 を「写真に 404 を返したとき、差し替えた丸の矩形が写真が読めるときの丸の矩形と 0px の差」に書き直し、測るページを見出しの写真のある全 104 ページ（360px・390px）にする。#783 の症状（写真が読めないと丸が離れる）を全ページで直接確かめられ、折り返しの有無に依らない。写真が読めるときから丸が次の行に回る件は、別の issue として残す（起票するかは平野さんの判断）
+    - (2) A1 はそのままで、測るページを「写真が読めるときに丸が名前と同じ行にあるページ」に限ると書き足す。折り返すページは (1) と同じく別に扱う
+    - (3) 折り返しも同じ指示で直す（名前の最後の語と写真のリンクを折り返さない形にする）。写真が読めるときの見え方が 8〜12 ページで変わるので、A2 を「折り返していたページ以外は 0px の差」に書き直す必要がある
+  - ほかの条件（A2・A3・B1〜B3・C1〜C3）は、今のデータで満たせないと分かるものは無い
+- 未確認の項目: B1 の直す前の値（止まったため測っていない。EKS-01 の表1 に同じ操作の値がある）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 797c710c）: https://github.com/retroeater/mj-logs/tree/main/guide/797c710c
+ガイド文書（この版を写した時点の最新、mj 3c2abb53）: https://github.com/retroeater/mj-logs/tree/main/guide/3c2abb53
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c2abb53/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c2abb53/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c2abb53/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c2abb53/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c2abb53/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3c2abb53/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
