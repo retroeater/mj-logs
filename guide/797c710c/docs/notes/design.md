@@ -119,6 +119,11 @@ WCAG 2 のコントラスト比で、段ごとに下限を決める（`docs/deci
 | 文字の拡大 | ルートの文字の大きさ 150%・200% で部品が「次の行に回る」のは崩れとみなさない。切れ・重なり・はみ出しは崩れ | 全ページ | HOU-13〜26 の振り返り（2026-10-12）、`docs/decisions/site-review.md` |
 | 余白の下限 | 1行に収めたとき、幅の広い字体で右に 2px 以上残す（右の余白を何 px 足すと2行になるかで測る） | 1行に収める部品 | HOU-13〜26 の振り返り（2026-10-12）、`docs/decisions/site-review.md` |
 | 部品の状態ごとの高さ | 開閉・選択・触れたときの情報の有無・再生の前後の各状態で部品の高さを測り、出していない状態でも場所が空いていること（切れ・つぶれ・ずれが無いこと）を確かめる。1つの状態だけを撮る確かめでは、出していない状態でつぶれても気づかない。一覧の行で状態（リンク・› の有り無し、写真の有り無し）が混ざるときは、状態ごとに右端などの位置も測って比べる（全ページを測る） | 状態で中身が変わる部品・状態の混ざる一覧の行 | `style.css` の `:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]` の `display: grid !important`（2026-10-14 の振り返りの決定） |
+| 後から描く面 | 候補・検索の結果・JSON を読んだ後に描く面は、高さを先に取るか、本文の上に重ねて出す（遅れて入って下を押し下げない） | JS が描く面 | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |
+| 絞り込みのシートの高さ | 面を替えても上端が動かない高さにする（替えるたびに押す場所が動かないように） | 下から出るシート | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |
+| 状態と枠の太さ | 選んだ状態・hover・focus で枠の太さを変えない。色か、外側の線（outline・box-shadow）で示す（太さが変わると周りが動く） | 押せる・選べる部品 | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |
+| 中身が替わる表の列の幅 | 絞り込み・並べ替えで中身が替わる表は、列の幅を中身で決めない（替わるたびに列が横に動く） | 絞り込み・並べ替え・検索のある表 | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |
+| 名前の長さ | 連盟プロ以外も出す部品は、名前を折り返せる形にする。連盟プロだけの部品は連盟プロの名前で確かめれば足りる。名前の最悪値は値として持たず、連盟プロと連盟プロ以外で分けても持たない（名前の長さで崩れた部品が無かったため） | 名前を出す部品 | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |
 
 ## 4. 部品
 
@@ -149,7 +154,7 @@ WCAG 2 のコントラスト比で、段ごとに下限を決める（`docs/deci
 | 格子の選ぶ部品 | 選ぶものが1行に入らないときは、横スクロールにせず格子で全部を並べる（ランキングの9部門は3段×3列）。形は選ぶ部品と同じ（溝の中で選んだ1つが白く浮く、押せる高さ 44px、字 15px） | houou/ のみ（ランキングの部門） | `style.css` の当てはめの節の `.mj-houou-chipnav`、2026-10-14 の DSN-10 |
 | 選ぶボタンを兼ねる題名 | 題名（28px 太字）そのものを「第43期前期 B1 ▾」の選ぶボタンにし、▾ だけ紺。ページ名はパンくずに任せ、h1 は読み上げにだけ残す。押すと下からシート | houou/ のみ（順位変動） | 同上の `.mj-houou-race .mj-houou-picker`、2026-10-14 の DSN-10 |
 | 他ページの h1 | 画面には出さず `visually-hidden`（#53 の意図的な判断） |  | `docs/notes/a11y-manual-check.md`「E. 横断確認」 |
-| 検索欄の消すボタン | 自前の「×」（`.mj-houou-clear`: 44×44px・地なし・字は `--mj-n-muted`、`aria-label="入力を消す"`）を欄の右端に置き、文字のある間だけ出す。押すと欄を空にして検索前の表示に戻し、欄へフォーカスを戻す。ブラウザが `type="search"` に付ける「×」は全端末で消す（iPhone の Safari では出ないため）。枠を入れ物が持つ欄（`.mj-houou-search`・`.mj-saikyo-n-search`）は枠の中に並べ（右の余白 4px）、枠を入力欄が持つ欄（帰り道など・対戦成績）は入力欄の右端に重ねる | houou/ ほかの選手ページ・pro/・log/・title/・live/・wayhome/・mtsuku/・study/・exam/・saikyo/vs/ | `style.css` の `.mj-houou-clear` と `::-webkit-search-cancel-button` の規則、#706 |
+| 検索欄の消すボタン | 自前の「×」（`.mj-houou-clear`: 44×44px・地なし・字は `--mj-n-muted`、`aria-label="入力を消す"`）を欄の右端に置き、文字のある間だけ出す。出していない間も場所を取っておき、出入りで欄の幅を変えない（2026-12-18 に足した決まり。今ある欄は直していない）。押すと欄を空にして検索前の表示に戻し、欄へフォーカスを戻す。ブラウザが `type="search"` に付ける「×」は全端末で消す（iPhone の Safari では出ないため）。枠を入れ物が持つ欄（`.mj-houou-search`・`.mj-saikyo-n-search`）は枠の中に並べ（右の余白 4px）、枠を入力欄が持つ欄（帰り道など・対戦成績）は入力欄の右端に重ねる | houou/ ほかの選手ページ・pro/・log/・title/・live/・wayhome/・mtsuku/・study/・exam/・saikyo/vs/ | `style.css` の `.mj-houou-clear` と `::-webkit-search-cancel-button` の規則、#706、`docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |
 | `hidden` で消す要素 | Bootstrap Reboot から移した全体の `[hidden]` は `display: none !important`。**消すだけなら全体の `[hidden]{display:none !important}` に任せ、`[hidden]` 付きの `display: none` は書かない**。出していない間も場所を空けるときだけ、`[hidden]` 付きで `display: … !important` を書く | 全ページ | `style.css` の `:is(.mj-houou-trend-tip, .mj-houou-lg-tip)[hidden]`（`display: grid !important` で場所を空ける）（2026-10-14 の振り返りの決定。消すだけの `[hidden]` の規則を書かない形は 2026-12-16 の決定、CHAT-1216-SRV-64） |
 
 ## 5. 未決・食い違い

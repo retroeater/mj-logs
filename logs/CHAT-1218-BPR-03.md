@@ -126,15 +126,83 @@ CHAT-1218-BPR-02 は、2回目の自己レビューの後の直し（コミッ�
 
 戻した後: `Ran 23 tests` / `OK`（3回続けて OK）。全体: `python3 -m unittest discover -s scripts/tests` → `Ran 3473 tests in 49.761s` / `OK (skipped=1)`、`node --test scripts/tests/js/*.test.js` → `# tests 272` / `# pass 272` / `# fail 0`。
 
+### 手順3: 確かめ
+
+Stop hook（このセッション。時刻はセッションの記録の transcript の timestamp と `stop_hook_summary`、mj-stop-tests は「command hook 1」）:
+
+| 場面 | ターンの終わり（UTC） | hook の結果 | かかった時間 | 動き |
+|---|---|---|---|---|
+| テストがすべて通る（a0fac5a6cc の hook。中身が変わったので回した。レビューのサブエージェントが並んで動いていた） | 17:41:56.69 | exit 0、状態ファイルに `{"passed": "9b28e132…"}` | `durationMs` 53205（17:42:56.12 まで 59.4秒） | 止まった（次のターンは check-assets を待つ背景のコマンドの通知で始まった） |
+
+ターンの終わりに足される時間は90秒以内。「落ちれば exit 2」「3回で打ち切り」「docs/ だけでは回らない」「故障で止め続けない」「入れ子の git リポジトリがあっても回る」「本物の index を変えない」は `scripts/tests/test_stop_tests.py` の各テスト（上の表と CHAT-1218-BPR-02 の表で、外すと落ちることを確かめた）。落ちたときの exit 2 の実物は CHAT-1218-BPR-02 で確かめた。
+
+check-assets の手動実行:
+
+| 実行 | コミット | 結果 |
+|---|---|---|
+| run 50116729424（17:39 UTC） | a0fac5a6cc（最後のコードのコミット。後はログだけ） | success（17:42:04） |
+
+### レビュー（続きの指示での1回。新しい文脈のサブエージェント、`git diff c6869383fa HEAD -- .claude/hooks/mj-stop-tests.py scripts/tests/test_stop_tests.py docs/notes/skills.md`）
+
+要修正 0件、提案 4件。指示どおり提案は直さず `## 報告` の「判断が必要なこと」に書いた。
+
+| 指摘 | 区分 | 扱い |
+|---|---|---|
+| 30件で切るテストに境界の穴: `names[:REPORT_MAX_NAMES - 1]` にしても、`>` を `>=` にしても通る（29件目の確かめを `report` 全体にかけていて出力の末尾に同じ行が出る。ちょうど30件の場合が無い） | 提案 | 直していない（判断が必要なことへ） |
+| `"`・タブ・改行を含む名前の入れ子は `ls-files` が C 形式で引用し、末尾が `/` でないので外れず、今も故障の通知（exit 0）になる。`-z` にすれば直る | 提案 | 直していない（判断が必要なことへ） |
+| skills.md の所要時間「46〜51秒」は、BPR-02 のログでは通った1回目が 44秒（`durationMs` 44052）なので「44〜51秒」 | 提案 | 直していない（判断が必要なことへ） |
+| `CLAUDE_PROJECT_DIR` がリポジトリの最上位でないと、最上位の入れ子で故障になる（直す前も同じ。実際は最上位） | 提案（任意） | 直していない（判断が必要なことへ） |
+
+レビュー側の証跡（要点）: git 2.43.0 で素の `add -A` は入れ子 `sub/` で rc=128、`add -A -- :/ ':(exclude,literal)sub/'` は rc=0。空白・glob の文字・非 ASCII の名前、追跡していないディレクトリの中、.gitignore で無視、コミットのある入れ子、サブモジュールの各場面で exit 0 でテストが回り、`docs/` の下だけの入れ子は回さない。足したテストは対象を外すと落ちる（7通り）。`test_stop_tests.py` を15回続けて・6本並べて3回ずつ回してすべて OK。git の呼び出しは6回、timeout 330 > 300。全体 `Ran 3473 tests in 48.739s` / `OK (skipped=1)`。
+
+### マージ
+
+- 2回目の取り込み: マージの前の再 fetch で origin/cloudflare が 0497213627 に進んでいた → `git merge --no-edit origin/cloudflare`。docs/decisions/operations.md で同じ形の衝突（末尾への追記どうし: こちらの「## 2026-12-18（CHAT-1218-BPR-03）」と cloudflare の「## 2026-12-18（CHAT-1218-TOP-107）」）。両方を残して解いた（merge 30bf396fd8、`git diff origin/cloudflare -- docs/decisions/operations.md` に削除の行 0）。解いた後の該当箇所:
+
+```
+- チャット側の前提（平野さんの決定ではない）: このレビューは続きの指示での1回で、…
+- 作業中の回答: なし
+
+## 2026-12-18（CHAT-1218-TOP-107）
+
+TOP のチャット（2026-12-13〜18、…）
+…
+- 作業中の回答: なし
+```
+
+- 取り込んだ後: `python3 -m unittest discover -s scripts/tests` → `OK (skipped=1)`、node `# pass 272` / `# fail 0`。取り込んだ差は cloudflare の分だけなので check-assets は a0fac5a6cc の success のまま（docs/notes/branch-operations.md「マージするとき」の「cloudflare を取り込んだだけの差」）
+- 差分の範囲: `git diff --no-renames --name-only origin/cloudflare...HEAD` は `.claude/hooks/mj-stop-tests.py`・`.claude/settings.json`・`docs/decisions/operations.md`・`docs/logs/CHAT-1217-BPR-01.md`・`docs/logs/CHAT-1218-BPR-02.md`・`docs/logs/CHAT-1218-BPR-03.md`・`docs/notes/skills.md`・`scripts/tests/test_stop_tests.py` だけ
+- 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1218-bpr:cloudflare` → `0497213627..30bf396fd8  work/1218-bpr -> cloudflare`
+- check-runs（30bf396fd8、push の約45秒後）: `Workers Builds: mj` completed success、`mj-pros-redirect`・`mj-ask` in_progress。本番の見え方は確かめていない（`.claude/`・`scripts/` は `.assetsignore` で配信されない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-bpr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-BPR-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/0497213627...30bf396fd8
+- 確認用URL: なし
+- マージ: 済み（`0497213627..30bf396fd8`。CHAT-1218-BPR-02 の Stop hook・deny 4本・テスト・文書と、この指示の直しを合わせて入れた）
+- issue: なし
+- 判断が必要なこと:
+  - レビューの提案4件（直していない。採るかは平野さん）: (1) 30件で切るテストの境界の穴（29件目の確かめを並べた名前の部分だけにかける・ちょうど30件で「ほか」が出ないことを足す）、(2) `"`・タブ・改行を含む名前の入れ子は `ls-files` が引用して外れず、今も故障の通知になる（`ls-files -z` で直る。直さないなら `簡略化:` を残す）、(3) docs/notes/skills.md の所要時間「46〜51秒」は BPR-02 の実測では「44〜51秒」、(4) `CLAUDE_PROJECT_DIR` がリポジトリの最上位でないと最上位の入れ子で故障になる（前から同じ。実際は最上位）
+  - 「マージ:」の行の読み: CHAT-1218-BPR-02 と同じく #372 の例外と読んだ（docs/notes/branch-operations.md「「マージ: 承認済み（条件つき）」の範囲」の例外には当たらない）
+  - ほかの系列のセッションへの効き始め: 各セッションの作業ブランチが cloudflare（30bf396fd8 以降）を取り込んだ・そこから作った時点から、`.claude/settings.json` の読み直し（起動時と作業ツリーの書き換えの次の手番）で効く
+  - 不具合のときの外し方: `.claude/settings.json` の `hooks.Stop` の1か所を消す（deny は `permissions.deny` の4行）。作業ツリーを Edit すれば次の手番から効く
+- 未確認の項目:
+  - claude.ai の Projects のスレッドや複数リポジトリのセッションで hook・deny が読まれるか（docs/notes/skills.md の「限り」。実測していない）
+  - 30bf396fd8 の check-runs のうち `mj-pros-redirect`・`mj-ask` は記録の時点で in_progress
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d0cd1577）: https://github.com/retroeater/mj-logs/tree/main/guide/d0cd1577
+ガイド文書（この版を写した時点の最新、mj 797c710c）: https://github.com/retroeater/mj-logs/tree/main/guide/797c710c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/797c710c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
