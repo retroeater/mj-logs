@@ -1,16 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-17 14:11 JST（見た範囲: 2026-12-16 12:11 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-17 19:11 JST（見た範囲: 2026-12-16 17:11 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-16 15:30 research-candidates.yml failure（workflow_dispatch・work/1216-rsc-74）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/49735470377
-- 2026-12-16 16:30 research-candidates.yml failure（workflow_dispatch・work/1216-rsc-72）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/49744370359
-- 2026-12-16 16:37 research-candidates.yml failure（workflow_dispatch・work/1216-rsc-72）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/49745437568
-- 2026-12-16 16:40 research-candidates.yml failure（workflow_dispatch・work/1216-rsc-72）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/49745871547
-- 2026-12-16 16:45 research-candidates.yml failure（workflow_dispatch・work/1216-rsc-72）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/49746611386
 - 2026-12-16 17:26 research-candidates.yml failure（workflow_dispatch・work/1216-rsc-74）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/49753335967
 - 2026-12-16 17:29 research-candidates.yml failure（workflow_dispatch・work/1216-rsc-74）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/49753812240
 - 2026-12-16 17:32 research-candidates.yml failure（workflow_dispatch・work/1216-rsc-74）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/49754294377
@@ -32,7 +27,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1217-EKS-02.md（着手 2026-12-17） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1217-EKS-02.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -83,48 +78,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-16 02:34 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132891939620225367
-  > Claude Code can help you build evals and hill climb on them.
-  >
-  > Learn how both techniques work and how to fix five common problems. https://t.co/kHvhEMMbAY
-  - リンク: https://x.com/ClaudeDevs/status/2132891939620225367/video/1
-- 2026-12-16 02:34 JST @claudedevs（返信） https://x.com/claudedevs/status/2132891940001849471
-  > If your app uses the Claude API, start with /claude-api build-eval in Claude Code, then run /claude-api hillclimb.
-  >
-  > Read the article: https://t.co/PgKFC2DWth
-  - リンク: https://claude.dev/blog/automating-eval-design-and-hillclimbing/
-- 2026-12-16 03:00 JST @claudedevs（引用） https://x.com/claudedevs/status/2132898547737796963
-  > we got a legendary pebble named Brenda 🥹 what did everyone else get? https://t.co/ZDrVoBO2gr
-  - リンク: https://twitter.com/alistaiir/status/2132898005913346269
-- 2026-12-16 03:51 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132911536733602047
-  > Broadcast mode is now in beta in the Claude desktop app.
-  >
-  > It hides sensitive details on screen, like emails, IPs, billing, recent logins, and API keys, including ones pasted into chat. It may not catch everything.
-  >
-  > Turn it on in Settings under Desktop app. https://t.co/eXxRl0ufsW
-  - リンク: https://x.com/ClaudeDevs/status/2132911536733602047/video/1
-- 2026-12-16 04:07 JST @claudeai（投稿） https://x.com/claudeai/status/2132915468659052919
-  > Access to Claude Science is moving into Claude, so researchers can do their scientific work alongside their other projects and tools. The core features are staying the same, including running jobs on your own clusters, iterative analysis, and reproducible results.
-  >
-  > Access to the standalone app ends tomorrow for Pro, Max, Ultra, and Team plans (January 8 for Enterprise). You can bring your projects, chats, files, and project memory into Claude at any time, even after that.
-  >
-  > Learn more: https://t.co/fMjcCZwzQE
-  - リンク: https://claude.com/resources/articles/claude-science-easier-to-use-and-share
-- 2026-12-16 05:21 JST @claudeai（引用） https://x.com/claudeai/status/2132933995763511721
-  > Max users can now claim a Claude username and profile in supported regions. Share the artifacts you make and see what others are building. https://t.co/nDcNC3aH1Q
-  - リンク: https://twitter.com/claudeai/status/2130738235211129256
-- 2026-12-16 06:31 JST @claudedevs（投稿） https://x.com/claudedevs/status/2132951643415367772
-  > You can now have a voice conversation with Claude Code!
-  >
-  > Press the sound wave button and talk through what you want to build or change. Claude answers out loud and passes it to your session.
-  >
-  > In beta for Pro, Max, Ultra, and Team plans, on desktop and web. https://t.co/iy4NADAg7E
-  - リンク: https://x.com/ClaudeDevs/status/2132951643415367772/video/1
-- 2026-12-16 06:31 JST @claudedevs（返信） https://x.com/claudedevs/status/2132951645374091364
-  > This works in the latest Claude desktop app and on https://t.co/scIJefCE5h in Chrome, Safari, Edge, and Opera. It's not available in the terminal, VS Code, or the mobile apps yet.
-  >
-  > You still approve permission prompts and plans on screen.
-  - リンク: https://claude.ai/code
 - 2026-12-16 07:13 JST @claudeai（引用） https://x.com/claudeai/status/2132962348159676551
   > Salesforce in Claude is now generally available, with new skills for Marketing, Revenue Cloud, and B2B Commerce alongside Sales.
   >
