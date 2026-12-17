@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 01:48 JST
+- 書き出した時刻: 2026-12-18 01:54 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,13 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 01:53 | workflow_dispatch | work/1218-top | success | #2864（50106551723） | 1分00秒 |
 | 2026-12-18 01:39 | workflow_dispatch | work/1217-rsc | success | #2863（50103699444） | 1分12秒 |
 | 2026-12-18 01:37 | workflow_dispatch | work/1217-rsc | success | #2862（50103349816） | 1分18秒 |
 | 2026-12-18 01:36 | workflow_dispatch | work/1217-rsc | success | #2861（50103056293） | 1分04秒 |
 | 2026-12-18 01:35 | workflow_dispatch | work/1217-rdr | success | #2860（50102766702） | 1分07秒 |
-| 2026-12-17 19:16 | workflow_dispatch | work/1217-rdr | failure | #2859（50029590269） | 0分24秒 |
-
-- #2859 failure: ジョブ「check」 ステップ「公開対象の最上位を確認」
 
 ## check-build-failure.yml
 
@@ -50,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 01:53 | check_run | cloudflare | skipped | #4006（50106694850） | 0分07秒 |
 | 2026-12-18 01:47 | check_run | cloudflare | skipped | #4005（50105374821） | 0分01秒 |
 | 2026-12-18 01:42 | check_run | cloudflare | skipped | #4004（50104347478） | 0分02秒 |
 | 2026-12-18 01:42 | check_run | cloudflare | skipped | #4003（50104301664） | 0分00秒 |
 | 2026-12-18 01:40 | check_run | cloudflare | skipped | #4002（50103922732） | 0分09秒 |
-| 2026-12-18 01:38 | check_run | cloudflare | skipped | #4001（50103586737） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -283,11 +281,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 01:54 | workflow_dispatch | work/1218-vds | queued | #1471（50106866302） |  |
 | 2026-12-17 07:49 | push | cloudflare | failure | #1470（49924953425） | 3分38秒 |
 | 2026-12-17 07:40 | workflow_dispatch | work/1217-vds | success | #1469（49923215507） | 1分36秒 |
 | 2026-12-17 07:35 | workflow_dispatch | work/1215-anl | failure | #1468（49922327970） | 7分09秒 |
 | 2026-12-16 08:23 | push | cloudflare | success | #1467（49673269252） | 0分49秒 |
-| 2026-12-16 08:12 | workflow_dispatch | work/1215-qiz-build | success | #1466（49671315743） | 0分51秒 |
 
 - #1470 failure: ジョブ「regenerate」 ステップ「飛ばしたページを報告」
 - #1468 failure: ジョブ「regenerate」 ステップ「飛ばしたページを報告」
