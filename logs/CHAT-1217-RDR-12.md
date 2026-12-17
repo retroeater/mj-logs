@@ -61,18 +61,62 @@ CHAT-1217-RDR-11 の成果物（404 のパス別の件数の月次集計、`/jpm
 
 ## 経過
 
+
+### 着手前の確認（2026-12-17 19時台 JST）
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `git log --all --grep="CHAT-1217-RDR-12"` は0件（RDR は既存の系列）
+- CLAUDE.md: `git fetch --prune origin` の後、`git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
+- 作業ブランチ: `origin/work/1217-rdr`（91940da2df）はあり未マージ。ローカルも同じ SHA。未マージの作業を続ける指示なのでそのまま使った。`origin/cloudflare` は祖先でなかった（a4b2878d84..cd3c23a270、CHAT-1217-EKS-01 のログと決定だけ）
+- #568: open。最後のコメントは RDR-11 の判断待ちの報告（このセッション）
+- 続きの本数: RDR-11 → RDR-12 の2本目（止まる数ではない）
+- 未マージの work/ ブランチ: 対象のファイルを変えているのは `work/1103-ryo5`（docs/notes/github-actions.md の `fetch-x-posts.yml` の行）と `work/1215-anl`（github-actions.md の `fetch-hit-counts.yml` の行を足し、`run-monthly.yml` の行と共通の部品の節を変える）と除外の `work/1215-anl-404`。どれも `fetch-redirect-counts.yml` の行・同じ関数・同じ節ではない（止まる条件に当たらない）
+- 着手中のコメント: https://github.com/retroeater/mj/issues/568#issuecomment-7802600714 （コードと文書を触る前に書いた）
+
+### 直し
+
+- `git merge --no-edit origin/cloudflare`（0ce0581ec1。衝突なし。足されたのは docs/logs/CHAT-1217-EKS-01.md と docs/decisions/site-review.md）
+- docs/notes/redirects.md「棚卸しの対象」の `/jpml_logs.html` の「入れた日」を `2026-12-17`（マージの日。`TZ=Asia/Tokyo date` で 2026-12-17 19:14）に直した
+- docs/notes/github-actions.md「ワークフローの一覧」の `fetch-redirect-counts.yml` の行に、404 の CSV と #568 のコメントの 404 の節（中身と区分は redirects.md「404 のパスごとの件数」への参照）と全履歴の checkout を足した（10014d8557、レビューの提案で 2 箇所の重複を参照に縮めた）
+- `python3 -m unittest scripts/tests/test_fetch_redirect_counts.py scripts/tests/test_redirects_inventory.py scripts/tests/test_workflows_table.py`: OK。取り込みの後の全体（`python3 -m unittest discover -s scripts/tests`）: OK（skipped 1）
+- マージする差分（`git diff --no-renames --name-only origin/cloudflare...HEAD`）: `fetch-redirect-counts.yml`・`_headers`・`_redirects`・`apple-touch-icon-precomposed.png`・docs/decisions/cloudflare.md・docs/logs（ANL-04・RDR-11・RDR-12）・docs/notes（github-actions.md・redirects.md・site-findings.md）・`scripts/fetch_redirect_counts.py`・`scripts/tests/test_fetch_redirect_counts.py`。範囲の内
+- CHAT-1217-RDR-11 のログの状態を「判断待ち / 続き: CHAT-1217-RDR-12」にし、docs/decisions/cloudflare.md に RDR-12 の決定を足した（マージより前のコミット）
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目。対象は aa3ee38c84 と 0ce0581ec1..10014d8557）
+
+証跡（レビュー側）: 3つのテストのファイルで 38本 OK。`git archive HEAD scripts` の写しで `truncated = truncated or nb_truncated` を `pass` にすると `test_bot_only_query_hitting_limit_is_reported` が落ち、戻すと通った。写しには `_redirects`・docs・git の履歴が無く、このテストが実物に頼らなくなったことも確かめた。テストの中で例外を出させても、差し替えた `classify_context` が try/finally で戻ることを確かめた（restored: True）。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: github-actions.md の表の行の「上位30行と区分ごとの合計」「区分に git の履歴を使うため」が redirects.md と重なる（30 は定数 `NOT_FOUND_TOP`） | 直した（表の行は redirects.md への参照にし、checkout の深さだけ残した。文書だけなので2回目のレビューはしていない） |
+| 注意: 「入れた日」2026-12-17 は、cloudflare への push が JST の同じ日のうちに済む前提 | 意図どおり（マージの push の時刻を下に書く） |
+
+
+### マージ前の検査（check-assets.yml の手動実行）で止まった
+
+- run 50029590269（work/1217-rdr、HEAD eacf8bb13e）: **failure**。失敗した段は「公開対象の最上位を確認」1つ
+- ログ: `許可リストに無い最上位の項目が配信対象として検出されました: apple-touch-icon-precomposed.png。非公開にするなら .assetsignore へ、公開してよいなら .github/workflows/check-assets.yml の allowed へ追加してください(#133・#331)。`
+- 原因: RDR-11 でサイトの直下に `apple-touch-icon-precomposed.png` を置いたが、`.github/workflows/check-assets.yml` の `allowed()`（88行目 `_headers|_redirects|apple-touch-icon.png|favicon.ico|llms.txt|robots.txt) return 0 ;;`）に足していなかった。RDR-11 では check-assets を回しておらず、気づかなかった（CLAUDE.md「判断・作業の原則」の `.assetsignore` の行〈新しいファイルは公開してよいか確かめる〉の取りこぼし）
+- 直し方の案: 88行目に `apple-touch-icon-precomposed.png` を足す（公開してよいファイル。決定「今のアイコンと同じ画像をサイトの直下に置く」のとおり）。ただし `.github/workflows/check-assets.yml` はこの指示のマージしてよい差分の範囲（止まる条件）の外なので、直さずに止まった。直すならワークフローの変更になり、作業ブランチで check-assets を手動実行し直して success を確かめてからマージする
+- マージはしていない（cloudflare への push はしていない。success の無いコミットの push は hook も止める）。docs/notes/redirects.md の `/jpml_logs.html` の「入れた日」は 2026-12-17 に直したままなので、マージが翌日以降になればその日に直す
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1217-rdr
 - ログ: https://github.com/retroeater/mj/blob/work/1217-rdr/docs/logs/CHAT-1217-RDR-12.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-rdr
-- 確認用URL:
-- マージ:
+- 確認用URL: なし（マージしていない。本番の確かめは未実施）
+- マージ: 未（マージ前の検査 check-assets.yml が failure。直すにはこの指示の差分の範囲の外のファイルを変える必要がある）
 - issue: #568
 - 判断が必要なこと:
+  - **`.github/workflows/check-assets.yml` の許可リストに `apple-touch-icon-precomposed.png` を足してよいか**: マージ前の検査（run 50029590269）が「許可リストに無い最上位の項目」で failure。原因は RDR-11 で直下に置いたアイコンを `allowed()` に足していなかったこと（Code の取りこぼし）。直しは88行目に1語足すだけだが、`check-assets.yml` はこの指示の差分の範囲の外（止まる条件）。足してよければ、続きの指示で足し、作業ブランチで check-assets を手動実行し直して success の後にマージする（そのとき「入れた日」をマージの日に直す。差分の範囲に `check-assets.yml` を入れる）
+  - RDR-11 から持ち越した、この指示で決めないもの（ics・RSS の数を作るか、`.html` を省いたパスの区分、末尾の `/` なしの 404 の扱い）は RDR-11 の報告のまま
 - 未確認の項目:
+  - 本番の `/jpml_logs.html` の 301 と `/apple-touch-icon-precomposed.png` の 200（マージの後に確かめる）
 - エラー:
+  - check-assets.yml の手動実行（run 50029590269）が failure（「公開対象の最上位を確認」で `apple-touch-icon-precomposed.png` が許可リストに無い）。マージせずに止めた
 
 <!-- guide-links -->
 ---
