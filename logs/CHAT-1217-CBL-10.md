@@ -158,7 +158,7 @@ Chat-Ref: CHAT-1217-CBL-10
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1217-CBL-11
 - ブランチ: work/1217-cbl
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1217-CBL-10.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-cbl
@@ -181,12 +181,12 @@ Chat-Ref: CHAT-1217-CBL-10
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 96d6bcda）: https://github.com/retroeater/mj-logs/tree/main/guide/96d6bcda
+ガイド文書（この版を写した時点の最新、mj 6f51a5e9）: https://github.com/retroeater/mj-logs/tree/main/guide/6f51a5e9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6bcda/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/73442110.md

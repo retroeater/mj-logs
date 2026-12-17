@@ -64,6 +64,44 @@ Chat-Ref: CHAT-1217-CBL-11
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。`CBL` は同じチャットの続き。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致。cloudflare に CHAT-1217-CBL-10 のマージ 4c04d71df2 が入っている（`git merge-base --is-ancestor 4c04d71df2 origin/cloudflare` が真）。0章ゲートは「決定（平野さん）」に実装の承認がある。「マージ: 承認済み（チャットで）」で、条件つきの承認ではない
 - 作業ブランチ: origin/work/1217-cbl はマージ済み（cloudflare の祖先）、ローカルの work/1217-cbl も origin/cloudflare の祖先なので、`git merge --ff-only origin/cloudflare` で 6f51a5e959 に進めた（CLAUDE.md の変更なし）
+- 手順1: CHAT-1217-CBL-10 のログの状態を「判断待ち / 続き: CHAT-1217-CBL-11」に直した（「指示」欄は変えていないことを diff で確かめた）。#757 は open（状況: 待ち・分野: 自動化）、コメントはこのセッションの 7788121757・7788298092 だけで、ほかのセッションの着手中は無い。着手中のコメント 7789236315 を残した
+- 手順1 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）: origin/work/1103-ryo5（github-actions.md の fetch-x-posts の行）・origin/work/1115-rsc-autowrite（decisions の別の節）・origin/work/1215-anl（github-actions.md の fetch-hit-counts・run-monthly の行）。同じ関数・節を変えるものは無い
+- 前提との差（止まらない）: 指示文の前提「RSS は要約あり・分類なし」に対し、実物の RSS の各 item には `category`（Agents 4・Engineering 8・Playbooks 10・Skills 1・Tutorials 1、2026-12-17 00:0x UTC）・`guid`・`dc:creator`（著者）もある。CBL-10 のログの表が `category` を書き落としていた。作りの条件の行の形（公開日・題・URL と要約）には響かないので、分類は出さずに進めた（「判断が必要なこと」に書く）
+- 手順2 実装（92b230a2b0）:
+  - `scripts/fetch_claude_blog.py`（新規）: `https://claude.dev/rss.xml` を読み、全記事を印 `CLAUDE_BLOG_ENTRY`（公開日〈`pubDate` の GMT の日〉・題・URL・要約〈300字まで〉）と結果の行 `CLAUDE_BLOG_RESULT`（changelog と同じ項目、`count` は `total` と同じ）で出す。取りに行く先・転送に従わない・応答 4MiB・待ち時間 30秒・`Unreadable` は `fetch_claude_changelog.py` の定数とクラスを使い、独自の UA `mj-fetch-claude-blog` を送る。著者・分類は出さない
+  - XML は標準の `xml.etree.ElementTree` で読む（新しい依存を足さない）。書き込み前のセキュリティの hook が defusedxml を勧めたが、足さずに、UTF-8 として読めないフィードと DOCTYPE のあるフィード（実体の宣言の入口）を読まない形にした。実物のフィードには DOCTYPE・実体の参照・CDATA が無い
+  - 記事の URL が https の claude.dev でない・空白を含む、日付を読めない、題が空、rss/channel が無い、記事が0件のときは推測で拾わず失敗にする
+  - `scripts/morning_report.py`: 12節「Claude の公式ブログ」を足した。`changelog_section` に印の組と1行目の名前の引数を足し、`blog_section` はそれを呼ぶだけ。控えの読み書き（`load_seen`・`save_seen`）にファイルの引数を足し、11節・12節とも `seen_section` で読む→組み立て→変わったら書く。12節は別の try で、例外は「取得できず（12節を組み立てられなかった: 例外の名前）」にしてほかの節を書く。控えは `actions/blog-seen.json`（11節と同じ形）
+  - `.github/workflows/fetch-cyber-forecast.yml`: changelog の後に「Claude の公式ブログの取得」のステップ（`if: ${{ !cancelled() }}`、`APPLY` で `--apply`）。先頭の説明と dry_run の入力の説明に「ブログの RSS も読まない」を足した
+  - 既存のテストのうち、11節を「最後の節」としていた2本（`test_heading_is_last_and_names_accounts`・`ChangelogTest.test_heading_is_last`）は、見出しの位置だけを直した（見出しの文は変えていない。後者は `test_heading_is_eleventh` に改名）
+- 手順2 足したテスト:
+  - `scripts/tests/test_fetch_claude_blog.py`（12本）: RSS の読み取り（実物と同じ形の2件・GMT の日・改行と要約の切り詰め・読めない13通り〈DOCTYPE 2・UTF-16・壊れた XML・rss でない根2・記事なし・URL 3・日付2・題が空〉）、取得（UA と待ち時間・claude.dev 以外を取りに行かない・転送に従わない・大きすぎる・HTTP 403・時間切れ・HTTP 203）、main（dry-run は取りに行かない・全記事と count・失敗は error と終了コード1・著者を出さない）、ワークフローのステップ（`!cancelled()`・`APPLY`・changelog の後）
+  - `scripts/tests/test_morning_report.py` の `BlogTest`（14本）: 12節が12番目で最後・render に無いとき「取得できず」・古い順と1行目と要約（分類の行なし）・範囲に無ければ「なし」・取得の失敗・`【新】` の初回（印なしで控えを作る）と2回目（新しい記事と古い公開日の記事に印）・取れなかった朝の翌朝に印・write で控えが changelog と別のファイル・write の最初の実行（控えを作り印なし）・壊れた控えを上書きせず11節は書く・ブログの失敗で7・10・11節がそのまま・ほかの失敗で12節がそのまま・12節の組み立ての例外でほかの節を書き控えを作らない・11節の控えが壊れても12節を書く
+- 手順2 処理を外すと落ちるか（変異の検査。`/tmp/claude-0/s/485701656020/scratchpad/mutate11.py`、全テストを回す）: 25通りすべて落ちた（12節を render に渡さない・控えを書かない・印の組を changelog のものにする・1行目の名前・控えのファイルを同じにする・控えを渡さない・12節を11節の try に入れる・12節の見出しを消す・DOCTYPE の検査を外す／大文字小文字・UTF-8 の検査・記事の URL の host／空白・取りに行く先の host・転送に従う・記事0件・rss の根・題が空・GMT にしない・要約を切らない・UA を送らない・count を0にする・dry-run で取りに行く・ワークフローの `!cancelled()`・`--apply` を渡さない）。初めは rss の根の検査を外しても通った（根が rss 以外でも channel が無ければ同じ失敗になるため）ので、根だけが違うフィードの検査を足した
+- 手順2 変更前のコードで落ちるか: origin/cloudflare の scripts に新しいテストを置いて回すと、test_morning_report は failures=2・errors=13、test_fetch_claude_blog は import の error で落ちた
+- 手順2 docs（48e41b3335）: docs/notes/github-actions.md の fetch-cyber-forecast.yml の行と morning.md の「12. Claude の公式ブログ」の項、docs/notes/cloud-sessions.md「環境に追加した許可ドメイン」に `claude.dev`
+- 手順3 テスト: `python3 -m unittest discover -s scripts/tests` は 3424本 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は pass 268・fail 0
+- 手順3 実物の RSS（2026-12-17 00:02:40 UTC、`python3 scripts/fetch_claude_blog.py --apply`）: 終了コード0、24件・最新 2026-12-16、`count` 24。出力に著者（dc:creator）は無い
+- 手順3 12節の見本（上の実物の出力をジョブのログの形にして `blog_section`・`render` に通した。2つ目は控えから最新の記事と 2026-11-24 の記事を抜いたもの）:
+
+```
+== 控えの無い最初の朝
+- フィードの最新の記事: 2026-12-16（読めた総数 24件）
+- 2026-12-16 Rethinking Claude Code best practices https://claude.dev/blog/rethinking-claude-code-best-practices/
+  > Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+控え: created 2026-12-17 / seen 24 件
+== 最新の記事と 2026-11-24 の記事が控えに無い朝（render の12節）
+## 12. Claude の公式ブログ（https://claude.dev/rss.xml の RSS。公開日が取得日〈JST〉の3日前以降の記事を古い順に。行頭の【新】は取得日に初めて現れた記事〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はフィードの最新の記事の日付と読めた総数。「なし」は対象の記事なし、「取得できず」は取れなかった日）
+
+- フィードの最新の記事: 2026-12-16（読めた総数 24件）
+- 【新】2026-11-24 A practical guide to shipping with Claude Code https://claude.dev/blog/the-work-after-you-open-a-pr/
+  > After you open a pull request, hand the follow up to Claude Code using /ship. Here's how to dial in your preferences to stay in flow.
+- 【新】2026-12-16 Rethinking Claude Code best practices https://claude.dev/blog/rethinking-claude-code-best-practices/
+  > Our best practices moved from the prompt to your setup. Here’s how to set up long-running sessions that are more secure, stay on task, and end up with code that passes your checks.
+```
+
+- 手順3 1〜11節の前後の比べ（`/tmp/claude-0/s/485701656020/scratchpad/cmp11.py`）: 同じ入力（7節に投稿1件・10節なし・11節にエントリ1件〈【新】付き〉・ブログ24件）で origin/cloudflare の `morning_report.write` と変更後のものを回し、morning.md の12節より前（1,803字）が一致。差は12節の追加と控え `actions/blog-seen.json` の書き込みだけ。見出しの数は 11 → 12
+- 手順3 作業ブランチでの手動実行: fetch-cyber-forecast.yml の dry-run（run 49937586061、head 48e41b3335）は success。ステップ「実行」「Claude の changelog の取得」「Claude の公式ブログの取得」がすべて success で、ブログは「dry-run: フィードを読まない」と `CLAUDE_BLOG_RESULT` の dry_run の行を出した。X API を呼ぶ手動実行はしていない（Actions から RSS を独自の UA で読めることは CBL-10 の run 49922290778 で確かめ済み）
 
 ## 報告
 
