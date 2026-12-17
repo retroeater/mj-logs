@@ -1,0 +1,80 @@
+# CHAT-1217-CBL-12
+
+- 着手日時: 2026-12-17
+- 対象issue: #757
+- ブランチ: work/1217-cbl
+- 着手時HEAD: 99c7d409b5
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：CHAT-1217-CBL-11 の直し cee881e244 だけをレビューし、要修正が無ければブログの12節を cloudflare へマージする
+Chat-Ref: CHAT-1217-CBL-12
+マージ: 承認済み（チャットで）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1217-cbl を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1217-cbl の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。未マージの work/1217-cbl を続けて使う（CHAT-1217-CBL-11 の実装と直し cee881e244 があるため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1217-CBL-11（claude.dev のブログを run-daily で RSS から取り、morning.md に12節を足す）は、自己レビュー2回目の要修正を直したコミット cee881e244 がまだレビューを受けていないため、マージせずに判断待ちで止まった。cee881e244 の差分だけをレビューし、要修正が無ければ cloudflare へマージする。issue は #757。
+
+### 決定（2026-12-17、平野さん）
+- ブログを run-daily で RSS から取り morning.md に節を足す実装は、止まる条件に当たらなければ cloudflare へマージしてよい（docs/decisions に CHAT-1217-CBL-11 の節として記録済みのはず。要確認）。この承認は CBL-11 の実装と、その範囲の内の直し cee881e244 に対するもの
+
+### 前提（チャット側。平野さんの決定ではない）
+- CHAT-1217-CBL-11 のログ（`## 報告`）: 状態は判断待ち。実装 92b230a2b0・a9a864d883 と docs 48e41b3335 は自己レビューを2回経た。cee881e244 は「符号化の宣言が未知・複数バイトのフィードで例外が漏れる」を直したもの（2ファイル・10行）
+- チャット側の判断: RSS の item にある `category`（分類）は、12節には出さない（今のまま）。朝の報告は記事の題と要約から関係の有無を判断できるため。足すかは、朝の報告で必要が出てから別に決める
+- チャット側の判断: 12節の見本（CBL-11 のログ）の形でよい
+- skill（ohayo-morning-report）の9節を12節に読み替える直しと、スケジュール済みタスク「OHA 朝の報告」の指示文からブログの URL を外すのはチャット側（マージの後）
+
+## 手順
+1. CHAT-1217-CBL-11 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1217-CBL-12` を足す。#757 にほかのセッションの着手中のコメントが無いかを確かめる。work/1217-cbl の HEAD が cee881e244 か、その後にコミットがあれば何かを確かめ、食い違えば止まる。
+2. レビュー: cee881e244 の差分だけを、CBL-11 と同じやり方の自己レビューにかける。要修正が出たら、直してもう一度その直しの差分だけをレビューする（直しは2回まで。3回目が要るなら止まる）。直したときは、足したテストが直しを外すと落ちることを確かめる。
+3. マージ: `origin/cloudflare` を取り込み、テストをすべて通し直し、差分が CBL-11 の指示文の範囲（ブログの取得のスクリプト・`scripts/morning_report.py`・それらのテスト・`.github/workflows/fetch-cyber-forecast.yml`・控えのファイル・docs/notes/github-actions.md・docs/notes/cloud-sessions.md・docs/decisions/・docs/logs/）の内であることを確かめて cloudflare へマージする。docs/decisions の CBL-11 の節に、チャット側の判断（分類は出さない）を1行足す。#757 にコメントを書く（マージしたこと・12節が出始める朝・【新】が付き始める朝）。#757 は閉じない。
+
+## 止まる条件
+- #757 にほかのセッションの着手中のコメントがある、#757 が閉じている
+- work/1217-cbl が無い、HEAD に cee881e244 の後の知らないコミットがある
+- 自己レビューの要修正が、直し2回で無くならない
+- テストが1つでも通らない
+- 差分が上の範囲の外に出る、1〜11節の形が変わっている
+- 未マージの work/ ブランチが、変えるファイルの同じ関数・同じ節を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+- 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（レビューの結果と直したもの、12節が出始める朝と【新】が付き始める朝、#757 のコメントの ID）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1217-CBL-12.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1217-cbl
+- ログ: https://github.com/retroeater/mj/blob/work/1217-cbl/docs/logs/CHAT-1217-CBL-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-cbl
+- 確認用URL: なし
+- マージ: 未
+- issue: #757
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 6f51a5e9）: https://github.com/retroeater/mj-logs/tree/main/guide/6f51a5e9
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6f51a5e9/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/73442110.md
