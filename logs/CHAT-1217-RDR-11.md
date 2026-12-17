@@ -1,0 +1,109 @@
+# CHAT-1217-RDR-11
+
+- 着手日時: 2026-12-17
+- 対象issue: #568
+- ブランチ: work/1217-rdr
+- 着手時HEAD: a4b2878d
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：404 のパス別の件数を月次の転送の集計に足し、旧ページ1つの 301 とアイコンを足し、ics・RSS の取得を1回だけ試して数える
+Chat-Ref: CHAT-1217-RDR-11
+マージ: 判断待ちで止まる
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1217-rdr の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1217-rdr を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1215-ANL-04 の調べ（404 をパスごとに数えられる）を受けて、404 のパス別の件数を月次の転送の集計（`fetch-redirect-counts.yml`、#568）に足す。あわせて、そこで見つかった旧ページ1つに 301 を足し、iOS が探しに来るアイコンを置き、ics・RSS の取得回数を同じデータで数えられるかを1回だけ試す。
+
+### 決定（2026-12-17、平野さん）
+- 404 のパス別の件数は、今ある転送の月次の集計に足す（`scripts/fetch_redirect_counts.py`・`.github/workflows/fetch-redirect-counts.yml`。別のスクリプト・ワークフローは作らない）
+- 404 の CSV には、毎月すべてのパスを書く（上位で切らない）
+- #568 の月次のコメントには、直せる見込みのある区分の行だけを出し、残りは区分ごとの合計1行にまとめる
+- ics（`/pro/*/plans.ics`）と RSS（`/feed.xml`）の取得回数は、まず1回だけ試してから、作るか・どこ（#568 か #304）に出すかを決める（この指示では試すだけ）
+- `/jpml_logs.html` に `/log/` への 301 を足す
+- `/apple-touch-icon-precomposed.png` は、今のアイコンと同じ画像をサイトの直下に置く（転送にはしない）
+- CHAT-1215-ANL-04 の試しのコードが残る作業ブランチ `work/1215-anl-404` は、この指示で参考にし、この指示のマージの後に消してよい
+- この指示のマージは判断待ちで止まる（dry-run のコメントの見本を見てから決める）
+- 以前からの決定（docs/decisions/cloudflare.md「2026-12-15（CHAT-1215-ANL-04）」）: 404 は Cloudflare の側のデータで数え、新しく計測を足さない。クエリ文字列は扱わない（パスだけ）
+
+### 前提（チャット側。平野さんの決定ではない）
+- 背景: ANL（#550）のチャットから、ANL-04 の結果と ics・RSS の案が RDR に渡された（ANL では `fetch_redirect_counts.py`・`fetch-redirect-counts.yml` を変えていない）。ANL-04 の報告は https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1215-ANL-04.md の「## 報告」と「### 結果」
+- チャット側の判断（失敗が広がらないように）: 404 の取得が失敗しても、転送の CSV とコメントはこれまでどおり書く。404 の失敗はコメントに1行で出す
+- #568 のコメントの区分（チャット側の案。実物に合わせて変えてよい）:
+  - 出す区分: (a) `_redirects` の転送元、(b) 今あるページ（末尾の `/` が無いもの〈`<パス>/index.html` がある〉を含む）、(c) 過去にあったページ（git の履歴に一度でもあったパス）。行が多い月は件数〈ボット以外〉の多い順に上位 30 行で切る
+  - 合計1行にまとめる区分: Worker の経路（`ryoei.pro/api/*` の `mj-ask`、`ryoei.pro/jpml_pros.html*` の `pros-redirect`。経路は各 `workers/*/wrangler.jsonc` で確かめる）、端末が自分で取りに来るもの（`/apple-touch-icon*`・`/.well-known/*`・`/favicon*` など）、どれでもない
+  - (c) の作り方（毎回 git の履歴を読む・一覧のファイルを持つ など）は Code が選ぶ。ワークフローの checkout の深さを変えるなら、所要時間の増え方をログに書く
+- ANL-04 の実測（2026-12-16、run 49670882317）: `settings` は `notOlderThan`・`maxDuration` とも 2,764,800 秒（32日）。docs/notes/redirects.md「実測」は 2026-10-15 の 31日・30日のまま（要確認。直すのはこの指示）
+- ANL-04 で、抜き取りの間隔の平均（`avg { sampleInterval }`）を出すこと、Worker の経路の行を分けることが、作るときの課題として挙がっている
+- アイコン: リポジトリの直下に `apple-touch-icon.png`（180×180、RGB の不透明版。docs/notes/site-findings.md「favicon・apple-touch-icon の扱い」）があり、`_headers` に `/apple-touch-icon.png` の `max-age=86400` の行がある（チャット側が cloudflare の a4b2878 で確かめた）。`/apple-touch-icon-precomposed.png` は無い。`-240x240` の付いた名前は置かない（チャット側の案）
+- `/jpml_logs.html` は 5d51cd2eb1「removed unused pages」で消した旧ページ（ANL-04 の報告）。`_redirects` には今 `/log  /log/  301` と `/log/  /log/index.html  200` の行がある（a4b2878 で確かめた）
+- ics・RSS の数の読み方（チャット側の見込み。未確認）: Google カレンダーや Feedly などは自分のサーバーがまとめて取りに来るので、回数は登録の人数でなく「登録が残っているか」を表す。Apple のカレンダーは端末ごとに来る。今のボットを除く条件（`BOT_UA_PATTERNS`）がこうした取得を落とすかは確かめていない。`/feed.xml` が本番で公開済みかも要確認
+
+## 手順
+1. **404 のパス別の件数を月次の集計に足す。**
+   - 着手前に、`work/1215-anl-404` の `scripts/probe_404_paths.py` と、同じブランチの `fetch-redirect-counts.yml` の差し替え（c50af3c3c7）を読む（cloudflare には入れない。参考にするだけ）
+   - `fetch_redirect_counts.py` に、前月（JST）の 404 を `clientRequestPath` ごとに数える問い合わせを足し（全体とボット以外。期間の詰め・分け方・ボットの除外は今の転送の集計と同じ）、`docs/redirect-counts/<YYYY-MM>-404.csv`（列 `path`・`count`・`count_non_bot`、全パス）に書く。種類が `maxPageSize` に届いたら、CSV とコメントにその旨を出す
+   - #568 のコメントに、上の「前提」の区分で 404 の節を足す（抜き取りの間隔の平均も出す）。四半期は月ごとの CSV 3つを足して見る形のまま
+   - テストを足す（区分の付け方・404 の失敗で転送の分が止まらないこと・CSV の列）。足したテストは、確かめる対象を外すと落ちることを確かめる
+   - docs/notes/redirects.md の「流入の測り方」に 404 の節を足し、「実測」に 2026-12-16 の値（32日・32日、run 49670882317）を足す（古い値は日付つきで残す）
+   - 作業ブランチで `fetch-redirect-counts.yml` を `workflow_dispatch` の `dry_run: true`・`month: 2026-11` で手動実行する（2026-11 は保持期間で一部が欠ける。範囲はコメントに出るとおり）。ログの `## 経過` に、dry-run が出した #568 のコメントの文面（404 の節を含む全文）、404 の CSV の行数、区分ごとの件数の合計を書く。CSV の全行はログに書かない
+2. **旧ページの 301 とアイコン。**
+   - `_redirects` に `/jpml_logs.html  /log/  301` を足し、docs/notes/redirects.md の「棚卸しの対象」の表に同じ行を足す（「入れた日」は仮に今日の日付で書き、マージの指示でマージの日に直す。issue は #568）。`scripts/tests/test_redirects_inventory.py` が通ることを確かめる
+   - `apple-touch-icon.png` と同じ中身の `apple-touch-icon-precomposed.png` を直下に置き、`_headers` に `/apple-touch-icon.png` と同じ Cache-Control の行を足す。docs/notes/site-findings.md の「favicon・apple-touch-icon の扱い」に1行足す（置いた理由: ANL-04 で32日に850件の 404）
+3. **ics・RSS の取得を1回だけ試す（コードは残さない）。**
+   - 手順1と同じデータセットで、直近32日の `/pro/*/plans.ics`（全選手をまとめた合計。選手ごとには分けない）と `/feed.xml` の件数を、状態コードと User-Agent ごとに、全体とボット以外の両方で数える。試し方は ANL-04 と同じく作業ブランチで一時的に段を差し替えてよいが、試しの後に戻し、試しのスクリプト・差し替えをこの指示の差分に残さない
+   - ログの `## 経過` に、UA ごとの件数の表（上位20行程度、UA の文字列そのままでよいが、メールアドレスやトークンらしい文字列が入っていれば伏せる）と、Google カレンダー・Apple のカレンダー・フィードリーダーらしい UA がボット以外に残るか落ちるかを書く。`/feed.xml` が本番で 200 を返しているかも書く
+   - 報告の「判断が必要なこと」に、作るか・出し先（#568 か #304）・ボットを除く条件を変えるか、の判断材料を書く
+
+あわせて:
+- #568 に着手中のコメントを書く（本文・状態・ラベルは変えない）
+- CHAT-1215-ANL-04 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1217-RDR-11` を足す（mj の docs/logs/CHAT-1215-ANL-04.md。cloudflare に入っている版を直す）
+- `work/1215-anl-404` は消さない（マージの後に平野さんが消す）
+
+## 止まる条件
+- 前提に書いた事実（`apple-touch-icon.png` の有無・`_redirects` の `/log` の行・`settings` の値）が実物と食い違う
+- 同じ論点（404 のパス別の集計、`/jpml_logs.html`、apple-touch-icon）の open issue があり、他のセッションが着手中のコメントを書いている
+- 未マージの work/ ブランチが `scripts/fetch_redirect_counts.py`・`.github/workflows/fetch-redirect-counts.yml`・`_redirects`・`_headers`・docs/notes/redirects.md の同じ関数・同じ行・同じ節を変えている（`work/1215-anl-404` は除く。同じファイルの別の箇所の変更では止まらず、ログに書く。`git branch -r --no-merged origin/cloudflare` で確かめる）
+- dry-run の手動実行が失敗し、1回の直しで通らない（コメントの見本が出ないまま報告しない）
+- 404 の問い合わせを足したことで、転送の件数（2026-11 の 301 の行）が足す前と変わる（同じ月を足す前のコードでも dry-run して比べる。外の API の数なので、食い違ったら同じ実行をもう1回行い、それでも食い違えば止まる）
+- 差分が次の外に出る: `scripts/fetch_redirect_counts.py`、`scripts/tests/` の下、`.github/workflows/fetch-redirect-counts.yml`、`_redirects`、`_headers`、`apple-touch-icon-precomposed.png`、docs/notes/redirects.md、docs/notes/site-findings.md、docs/logs/、docs/decisions/
+- ics・RSS の試しで、UA ごとの表に人の名前・メールアドレス・トークンらしい文字列が多く、伏せると表が読めなくなる（表を書かずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+- マージは冒頭の「マージ:」の行のとおり（判断待ちで止まる。ログと決定の記録だけを cloudflare に入れるかは docs/notes/branch-operations.md に従う）
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1217-RDR-11.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+## 報告
+
+- 状態: 対応中
+- ブランチ: work/1217-rdr
+- ログ: https://github.com/retroeater/mj/blob/work/1217-rdr/docs/logs/CHAT-1217-RDR-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-rdr
+- 確認用URL:
+- マージ:
+- issue: #568
+- 判断が必要なこと:
+- 未確認の項目:
+- エラー:
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj a4b2878d）: https://github.com/retroeater/mj-logs/tree/main/guide/a4b2878d
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a4b2878d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a4b2878d.md
