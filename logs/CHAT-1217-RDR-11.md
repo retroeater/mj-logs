@@ -249,6 +249,49 @@ dry-run が出した #568 のコメントの文面（全文）:
 - 件数は抜き取りから推した推定値（この月の 404 の抜き取りの間隔の平均: 約 12.0 件に1件）
 ````
 
+
+### ics・RSS の取得の試し（手順3）
+
+- 試し方: `scripts/probe_feed_ics.py`（`fetch_redirect_counts.py` の settings の読み・期間の詰め・`bot_filter_clause()` をそのまま使い、`clientRequestPath_like: "/pro/%/plans.ics"` と `clientRequestPath: "/feed.xml"` を `edgeResponseStatus`・`userAgent` でまとめる）を足し、「取得」の段をそれに差し替えたコミット 7ef53f6562 を push して、run 49977669822（`dry_run: true`）で回した。その後 48e503017f で戻した（`git diff origin/cloudflare...HEAD` に試しのスクリプト・段の差し替えは無い）
+  - 戻すとき `git revert` に `-q` を付けて失敗し、続けた `git commit --amend` が試しのコミットの件名を書き換えた（ローカルだけ。push は non-fast-forward で拒否された）。中身が同じことを `git diff HEAD origin/work/1217-rdr`（差分なし）で確かめ、`git reset --soft origin/work/1217-rdr` でリモートの試しのコミットに戻してから `git revert --no-commit` で戻し直した
+- 期間: UTC 2026-11-15T04:52:55Z 〜 2026-12-17T04:42:55Z（32日、1回）。上限 10,000 種類には届いていない
+- **`/pro/*/plans.ics`（1,098 選手の合計。選手ごとには分けていない）**: 全体 6,110件（200: 5,450・301: 660、UA 27種類）／ボット以外 6,080件（200: 5,420・301: 660、UA 25種類）。ボットらしい UA の除外で落ちたのは `mj-internal` を含む2種類（30件）だけ
+- **`/feed.xml`**: 全体・ボット以外とも0件。本番は 200（`curl -A "mj-internal …" https://ryoei.pro/feed.xml` → `200 application/atom+xml; charset=utf-8`、2026-12-17）。`feed.xml` が cloudflare に入ったのは 2026-12-15（414f978675、マージ d0fd2dc4bd）で、32日のうち公開は約2日。抜き取りの間隔が約10〜12件に1件なので、数件の取得は0と出うる（直前の自分の `curl` 1件も出ていない）
+- 伏せた文字列: なし（`@` を含む UA は0件。人の名前・トークンらしい文字列も無かった）
+
+ics の UA ごとの件数（全体の上位。「除外」はボットらしい UA の除外で落ちるか）:
+
+| 件数 | 状態 | User-Agent | 除外 |
+|---|---|---|---|
+| 2620 | 200 | `OshiFeed/0.1 (server)` | 残る |
+| 660 | 301 | `Google-Calendar-Importer` | 残る |
+| 550 | 200 | `Google-Calendar-Importer` | 残る |
+| 500 | 200 | `iOS/27.2.1 (24B156) dataaccessd/1.0` | 残る |
+| 370 | 200 | `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Mobile Safari/537.36` | 残る |
+| 280 | 200 | `Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/132.0.0.0 Safari/537.36` | 残る |
+| 270 | 200 | `Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/133.0.0.0 Mobile Safari/537.36` | 残る |
+| 230 | 200 | `iOS/26.6.1 (23G83) dataaccessd/1.0` | 残る |
+| 170 | 200 | `iOS/26.4.2 (23E261) dataaccessd/1.0` | 残る |
+| 60 | 200 | `Mozilla/5.0 (Windows NT 10.0; Win64; x64) … Chrome/133.0.0.0 Safari/537.36` | 残る |
+| 60 | 200 | `iOS/27.0.1 (24A446) dataaccessd/1.0` | 残る |
+| 50 | 200 | `Mozilla/5.0 (Windows NT 10.0; Win64; x64) … Chrome/132.0.0.0 Safari/537.36 Edg/132.0.0.0` | 残る |
+| 40 | 200 | `Mozilla/5.0 (Linux; Android 10; K) … Chrome/126.0.0.0 Mobile Safari/537.36` | 残る |
+| 40 | 200 | `Mozilla/5.0 (Windows NT 10.0; Win64; x64) … Chrome/133.0.0.0 Safari/537.36 Edg/133.0.0.0` | 残る |
+| 30 | 200 | `Mozilla/5.0 (Linux; Android 10; K) … Chrome/132.0.0.0 Safari/537.36` | 残る |
+| 30 | 200 | `Mozilla/5.0 (Linux; Android 10; K) … Chrome/133.0.0.0 Safari/537.36` | 残る |
+| 20 | 200 | `Mozilla/5.0 (Linux; Android 10; K) … Chrome/123.0.0.0 Mobile Safari/537.36` | 残る |
+| 20 | 200 | `Mozilla/5.0 (iPhone; CPU iPhone OS 13_2_3 like Mac OS X) … Version/13.0.3 Mobile/15E148 Safari/604.1` | 残る |
+| 20 | 200 | `Mozilla/5.0 (iPhone; CPU iPhone OS 15_0 like Mac OS X) … Version/26.6 Mobile/15E148 Safari/604.1 mj-internal` | 落ちる |
+| 10 | 200 | `iOS/26.6.2 (23G90) dataaccessd/1.0` ほか10件ずつの9種類（ブラウザ）・`mj-internal-check`（落ちる） | — |
+
+読み取れること:
+
+- **Google カレンダー**（`Google-Calendar-Importer`）: ボット以外に残る。200 が550件・301 が660件。301 は `.ics` の転送の規則が無いので、`http://`（`webcal://` から作られた URL）で登録され、Always Use HTTPS が https へ送っている見込み（未確認。`clientRequestScheme` で分ければ確かめられる）。Google のサーバーがまとめて取りに来るので、件数は登録の数でなく取りに来る頻度
+- **Apple のカレンダー**（`iOS/<版> (<ビルド>) dataaccessd/1.0`）: ボット以外に残る。OS の版・ビルドの違いで5種類・計970件。端末ごとに来るので、版の種類は端末の数の下限の目安にしかならない（同じ版の端末は1行にまとまる）
+- **フィードリーダー・集約サービスらしいもの**: `OshiFeed/0.1 (server)` が最多（2,620件、ics の4割強）。ボット以外に残る。名前からは推し活の予定を集めるサービスのサーバーと見られる（未確認）。`/feed.xml` を読むフィードリーダーは、この期間には0件（公開から約2日）
+- **ブラウザの UA**（Chrome・Edge・Safari など計約1,300件）: ics のリンクを押してダウンロード・カレンダーに取り込んだ回と見られる。人の操作か、ブラウザを名乗る取得かはこのデータでは分けられない
+- 今の `BOT_UA_PATTERNS` でボット以外から落ちるのは自分たちの `mj-internal` だけで、カレンダー・集約サービスの取得はすべて「ボット以外」に残る
+
 ## 報告
 
 - 状態: 対応中
