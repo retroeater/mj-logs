@@ -24,6 +24,7 @@
 - ページとメニューの名前は、同じメニューの既存の項目と並べて、紛らわしくないかを確かめてから決める（houou_race は公開の翌日に「リーグ別成績推移」から「順位変動」へ改めた。隣が「リーグ推移」）
 - title・meta description・h1・og:title・og:description・og:image を決める。og:title は X のカードの帯に出るので短くし、`<title>` は検索用に正式名を残す（分けるときは `PageMeta.og_title`。`docs/notes/ogp.md`）
 - 1行に収める部品は、`docs/notes/design.md`「3. 文字・寸法」の最小の画面幅（360px）・字体の見込み・余白の下限で確かめる
+- 操作や読み込みの後に場所が動かないか（後から描く面・絞り込みのシートの高さ・状態と枠の太さ・中身が替わる表の列の幅・検索欄の消すボタン）と、名前の長さを、`docs/notes/design.md`「3. 文字・寸法」「4. 部品」の同じ名前の行で確かめる
 - 見え方は、スマホの幅と PC の幅に加えて、高さのある PC 画面（1920×1080）でも確かめる（houou_race の再生ボタンは、画面の高さが約980px を超える PC でだけ、表を切り替えた直後に表の外へはみ出した。#508）
 - 規約（下の3つ）に合わせる。新しい URL パラメータは表に足してから作る
 - 大会のページを横展開する（`generate_houou_pages.py` の `Contest` を足す・変える）ときは `docs/notes/league-pages-compare.md` を読み、差を表に足す（表の列に全大会があるかは `scripts/tests/test_league_pages_compare.py` が確かめる）

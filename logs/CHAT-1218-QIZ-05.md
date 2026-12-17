@@ -98,15 +98,63 @@
 - 2つ以上の値を持つ種類（獲得タイトル・役職）は、30% 以下の値のうち最も弱い（持つ人が多い）ものを使う（仮置き。強い値は名前に近すぎる）。獲得タイトルは「第N期」「第N回」と年を外した大会名
 - 直近の除外の日数は 60 日（正解にできる 851 人の 10% 未満、2か月）。巡目の中で既に除かれるので、効くのは巡目の変わり目だけ。人数が増減しても 2 か月は同じ人が出ない
 
+### 作る（ステップ2）
+
+- 生成スクリプト（scripts/generate_quiz_pages.py）を作り直した。シートを読まず、pro/ の生成物（data-profile.json・compare.json・search.json）だけを読む。regenerate.py の `RUN_LAST` の末尾に `quiz_pages` を足し、pro/ の後に作る。title/ の生成を借りなくなったので、`SHARED_GENERATORS["quiz_pages"]` の行（QIZ-03 で足した quiz の行）と、check_unused_names.py の `generate_quiz_pages.load_pool` の行（同じく quiz の行。関数が無くなった）を消した
+- days.json は型の印 `format: 2` を持つ。型の違う前の値（4択）は残さないので、今日（2026-12-18）までの3日も新しい型で作り直した（指示文の「過去の日のページは新しい形で作り直してよい」）。日ごとのページ（2026-12-16〜31）は消さずに書き直し、2027-01-01 のページを足した。4択の頃の OGP 画像 16 枚は消さずに残る（どのページも指さない）
+- 候補の索引 quiz/players.json（在籍者 1098 人。名前・読み・ローマ字・slug・旧名）を新しく作る。候補の行は名前と読みだけ（写真・所属・入会期はヒントになるので出さない）
+- ページの JS（assets/quiz.js）: 名前の欄は assets/suggest.js（pro/・houou/ と同じ部品。変換中の Enter・押している間・「戻る」）、照合は assets/search_match.js（名前・読み・ローマ字・旧名の部分一致、カタカナはひらがなに）。候補を選ぶと1回の答え。既に答えた選手は候補に出さない。記録は `mj:quiz-days` を `{日付: {g: [[slug, 名前]…], k: 当てたヒントの数（外し切ったら 0）}}` に広げた。4択の頃の印（`{ok, s, p}`）は読まない
+- 大きさ: days.json 80KB（368日）、players.json 84KB、日ごとの OGP 画像 1枚 約17KB
+
+検証（実行したコマンドと出力の要点）:
+
+| コマンド | 結果 |
+|---|---|
+| `OGP_FONT=… python3 scripts/generate_quiz_pages.py` | 在籍者 1098 / 正解にできる選手 851。days.json 368日、日ごとのページ 17、OGP 画像 17枚。quiz/ の外の差分なし（`git status`） |
+| `python3 -m unittest discover -s scripts/tests` | 3445 件 OK（skipped 1） |
+| `node --test scripts/tests/js/*.test.js` | 271 pass / 0 fail |
+| `cd workers/ask && node --test test/*.test.mjs` | 367 pass / 0 fail |
+| check-assets.yml 手動実行（work/1218-qiz、f8bd64e56e） | completed / success（run 50107530042） |
+| origin/cloudflare（a99fc4d915）を取り込み、生成をもう一度 | 衝突なし。quiz/ の差分なし（書き直した 0） |
+
+テストが壊したコードで落ちることの確かめ（直した後に元へ戻した）:
+
+| 壊し方 | 落ちたテスト |
+|---|---|
+| MAX_SHARE を 1.0 に | HintTest の30%の検査 |
+| ①〜④を強い順に並べる | RealDataTest の弱い順の検査 |
+| ①〜④に弱い4つを選ぶ | HintTest 2件 |
+| 誕生日の無い人も正解にする | HintTest・RealDataTest |
+| JS: 4回外したら終わりにする | 1件 |
+| JS: 開くヒントを答えた回数と同じにする | 6件 |
+| JS: 答えた選手を候補から外さない | 2件 |
+| JS: 5マスの外し切りを ⬛ にする | 2件 |
+| JS: 4択の頃の印も読む | 2件 |
+
+画面（Playwright、ローカルの `python3 -m http.server`、時刻は 2026-12-18 9:00 JST。iPhone 13・1920×1080・1280×800）:
+
+- 答える前: ヒント①だけ開く（①「段位: 五段」）。ほかは点線の枠に「？」。名前の欄と「あと 5回答えられます」
+- 途中で外れた（2回外し、3回目を打ちかけ）: ヒント③まで開く。外した2人は🟥と取り消し線の札。欄に「すず」で候補10行（名前と読み）
+- 当てた（読みで3回目）: ヒント⑤まで開き、欄が消える。「正解！ 🟥🟥🟩⬛⬛ ヒント3つで正解」「今日の選手は ○○（pro/ のページへのリンク）」、投稿文、X に投稿・コピー。「12月に答えた日数: 1日」
+- 5回外れた（前の日のページ 12-17）: 5つとも開き、札が🟥5つ。「残念、5回とも外れ」と答え。投稿文「🟥🟥🟥🟥🟥 · 今月 1日目」。月の日数 2日
+- 答え済みで開き直した（/quiz/）: 結果をそのまま出し、欄は出ない。投稿文は「今月 2日目」（12-17 を後で答えたので、その日までの数）
+- 先の日（12-19）: ヒントは全部「？」、「この問題は 12月19日（土） に出ます。」
+- 横のはみ出しなし（scrollWidth = innerWidth）。コンソールのエラーは static.cloudflareinsights.com の読み込みの失敗だけ（このセッションのネットワークの制限）
+
+### 未マージのブランチとの重なり（マージ前の確かめ）
+
+- work/1215-anl: quiz/index.html と日ごとのページ（2026-12-16〜31）の head に hit.js の行を足す。この指示の差分は同じファイルの別の行（body の中身・head の search_match.js・suggest.js の行）。止まる条件の「同じファイルの別の箇所」なので記録だけ。anl を後でマージすると、その時点の生成で quiz/ のページの head が合わさる見込み（判断が必要なことに書く）
+- work/1115-rsc-autowrite（2026-12-01 から止まっている）: scripts/check_unused_names.py の NAME_RESOLVERS に行を足す。この指示が消した quiz の行とは別の行（近いが重ならない）。記録だけ
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bb0764e5）: https://github.com/retroeater/mj-logs/tree/main/guide/bb0764e5
+ガイド文書（この版を写した時点の最新、mj cbe241b1）: https://github.com/retroeater/mj-logs/tree/main/guide/cbe241b1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f6ef715e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cbe241b1.md

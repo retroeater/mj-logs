@@ -56,15 +56,77 @@ CHAT-1217-VDS-01 で一覧の説明文を「YouTubeチャンネル「〈チャ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-17）
+
+- 0: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref: `git log --all --grep "CHAT-1218-VDS-02"`・ログの追加履歴とも0件。識別子 VDS はこのセッションの2本目（VDS-01 の続き）なので `XXX` の重複は見ない
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行がそろう
+- 続きの本数: 前の指示は CHAT-1217-VDS-01（完了）。この指示は2本目
+- CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
+- 作業ブランチ: work/1218-vds はローカル・リモートとも無く、`git checkout -b work/1218-vds origin/cloudflare`（48e41b3335）
+- 「マージ: 承認済み（条件つき）」の範囲: 変える範囲（`scripts/lib/`・生成物）は branch-operations.md の例外の外。着手前に平野さんに質問し、回答「承認済みとして進める」（2026-12-17、このセッション）
+- 前提の場所: `auto_description()` は3つとも前提どおり。`CHANNEL_NAME` は study.py・exam.py にあり、wayhome.py には無い（文の中に「日本プロ麻雀連盟」を直書き）。wayhome.py に同じ値の `CHANNEL_NAME` を足して使う（出力は決定の文と同じ。上の質問で平野さんに伝えた）
+- 未マージの work/ ブランチ: 変えるファイル（3つの lib・wayhome/・study/・exam/・docs/notes/video-*.md）に触れるのは work/1215-anl だけで、各ページの `<head>` に hit.js の `<script>` を1行足すもの。紹介文の行とは別の箇所なので止まらない
+- 紹介文の読み手（`git grep`）: `exam.auto_description`・`study.auto_description` は各 lib の `build_episodes()`、`wayhome.auto_description` は `episode_descriptions()` だけが呼ぶ。生成で使うのは各話のヒーローの文と `PageMeta.description`（meta description・og:description）。一覧の生成（generate_video_wayhome.py・generate_study.py・generate_exam.py）は各話の紹介文を使わない。各話の構造化データ（BreadcrumbList だけ）に紹介文は入らない
+
+### 実装（b7b6f53c93）
+
+- `scripts/lib/wayhome.py`: `CHANNEL_NAME = "日本プロ麻雀連盟"` を足し、`auto_description()` の書き出しを「YouTubeチャンネル「{CHANNEL_NAME}」の企画「{SERIES_NAME}」。」に
+- `scripts/lib/study.py`: 「YouTubeチャンネル「{CHANNEL_NAME}」の「{SERIES_NAME}」。」、`scripts/lib/exam.py`: 「YouTubeチャンネル「{CHANNEL_NAME}」のプロテストの動画「{title}」。」
+- テスト: test_wayhome_links.py（`test_auto_without_episode_no`）・test_study.py・test_exam.py（`test_description`）の期待の文を直した。「紹介文（補正用）」の回はその文のまま、の検査は既存の `test_override`・`test_override_used_in_three_places`（変えていない）
+- docs/notes/video-wayhome.md・video-study.md・video-exam.md の紹介文の形を直した
+- テスト: `python3 -m unittest discover -s scripts/tests` → OK（skipped 1）、`node --test scripts/tests/js/*.test.js` → fail 0
+- 直した検査が変更前のコードで落ちること: origin/cloudflare の worktree にテストの3ファイルを写して `-p "test_[esw]*.py"` → 3件 FAIL（test_exam・test_study の `test_description`、test_wayhome_links の `test_auto_without_episode_no`）
+- 再生成: 手元はシートの鍵が無いので（VDS-01 と同じ）、`regenerate-page.yml` を作業ブランチで手動実行（`target_page=wayhome_episodes study_episodes exam_episodes`）
+- run 50106866302: success。bot のコミット 9056226ecc
+
+### 生成物の確かめ（9056226ecc）
+
+- `git diff --name-status b7b6f53c93..9056226ecc`: 101ファイル、すべて M（増えた・消えたファイルは無い。wayhome/ は 47 ファイルで前後同じ）。wayhome 46・study 40・exam 13（各話。一覧は変わらない）、sitemap-wayhome.xml・sitemap-exam.xml
+- 変わった行の種類（追加・削除の行の先頭のタグで数えた）: meta description 99・og:description 99・`<p class="mj-video-hero-desc">` 99・lastmod 59（wayhome 46・exam 13）。ほかの行の差は無い
+- 各話の紹介文を変更前（origin/cloudflare 48e41b3335 の生成物の写し）と1本ずつ比べた（scratchpad の使い捨てのスクリプト）: 3か所（meta・og・ヒーロー）は前後とも同じ文。変更後は「変更前の文の書き出しを決定の形に置き換えただけ」と全99本で一致（食い違い0）
+- 「紹介文（補正用）」: 変更前の帰り道の各話46本は、すべて自動の文の書き出し（「日本プロ麻雀連盟「帰り道ついていってイイっすか」。」）で始まり、手で書いた文の回は0本だった（変わった回はすべて自動の文）。シートはこのセッションから読めないので、列の値そのものは見ていない。手で書いた回がその文のままであることは既存のテスト `test_override`・`test_override_used_in_three_places` が確かめている
+- 再生成の後のテスト: `python3 -m unittest discover -s scripts/tests` → OK（skipped 1）、node → fail 0
+
+### 変更前と変更後（最新の各話の meta description、各番組の最長の字数）
+
+| ページ | 変更前 | 変更後 |
+|---|---|---|
+| wayhome/bD_I1lc9uZE.html | 日本プロ麻雀連盟「帰り道ついていってイイっすか」。第7期WRC-Rリーグを終えた小川尚哉への密着インタビュー動画です。 | YouTubeチャンネル「日本プロ麻雀連盟」の企画「帰り道ついていってイイっすか」。第7期WRC-Rリーグを終えた小川尚哉への密着インタビュー動画です。 |
+| study/rrBlY_X4lFA.html | 日本プロ麻雀連盟の「女流勉強会」。阿久津翔太プロ・藤島健二郎プロ・三浦智博プロが講師を務めた回です。 | YouTubeチャンネル「日本プロ麻雀連盟」の「女流勉強会」。阿久津翔太プロ・藤島健二郎プロ・三浦智博プロが講師を務めた回です。 |
+| exam/bHrWitW4nCo.html | 日本プロ麻雀連盟のプロテストの動画「【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！」。白鳥翔プロ・部谷幸則プロが出演しています。 | YouTubeチャンネル「日本プロ麻雀連盟」のプロテストの動画「【2027年度後期プロテスト応募受付中！】Mリーガー白鳥翔プロにプロテストのことを聞きました！」。白鳥翔プロ・部谷幸則プロが出演しています。 |
+
+| 番組 | 各話の本数 | 最長（変更前） | 最長（変更後） | その回（同じ字数の回が複数あればその1つ） |
+|---|---|---|---|---|
+| 帰り道 | 46 | 70字 | 87字 | wayhome/kf3RaFtz8o8.html |
+| 女流勉強会 | 40 | 50字 | 64字 | study/tahEI_Q93n4.html |
+| プロテスト | 13 | 88字 | 102字 | exam/bHrWitW4nCo.html |
+
+- 字数は Python の `len()`（HTML の実体参照を戻した後）。どれも 120字（`wayhome.DESCRIPTION_MAX_CHARS`）以下。書き出しは帰り道 +17字・女流勉強会 +14字・プロテスト +14字（チャット側の見積もり「約9字」より長いが、上限には収まる）
+
+### 自己レビュー（1回目、general-purpose のサブエージェント。目的・決定・差分・コード規約を渡した）
+
+要修正は0件。レビュー側でも生成物を変更前の写しと突き合わせ（不一致0）、テスト（3438件 OK・skipped 1、node fail 0）と、lib だけ変更前に戻すと直した3件が落ちることを確かめていた。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 帰り道の46回はすべて自動の文で、「補正用の文が変わらない」は生成物では確かめる対象が無い。ログにそう書く | 意図どおり（上の「生成物の確かめ」に書いた） |
+| 提案: generate_video_wayhome.py の一覧の description は「日本プロ麻雀連盟」「帰り道ついていってイイっすか」を直書き。`wayhome.CHANNEL_NAME`・`SERIES_NAME` に寄せられる | 見送り（一覧はこの指示の範囲外。出力は変わらない） |
+| 提案: 「約9字」の見積もりと実際（+17字・+14字）の違いをログに | 意図どおり（上の表の下に書いた） |
+| 提案（既存）: `long_description_messages()` は自動の文が120字を超えても「「紹介文（補正用）」が…」と出す | 見送り（既存の動き。帰り道の最長は87字で当たらない） |
+| 細かい点（既存）: video-wayhome.md「2か所で同じ文」は og:description を含めると3か所 | 見送り（この指示で直した行の外の既存の記述） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bb0764e5）: https://github.com/retroeater/mj-logs/tree/main/guide/bb0764e5
+ガイド文書（この版を写した時点の最新、mj cbe241b1）: https://github.com/retroeater/mj-logs/tree/main/guide/cbe241b1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f6ef715e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cbe241b1.md

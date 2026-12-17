@@ -507,7 +507,7 @@ CHAT-1217-EKS-01 で中断した手順2（現実にある最悪のデータで�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1218-EKS-03
 - ブランチ: work/1217-eks
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1217-EKS-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-eks
@@ -582,12 +582,12 @@ CHAT-1217-EKS-01 で中断した手順2（現実にある最悪のデータで�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ca25335d）: https://github.com/retroeater/mj-logs/tree/main/guide/ca25335d
+ガイド文書（この版を写した時点の最新、mj cbe241b1）: https://github.com/retroeater/mj-logs/tree/main/guide/cbe241b1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca25335d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cd3c23a2.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cbe241b1.md

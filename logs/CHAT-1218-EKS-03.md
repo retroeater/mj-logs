@@ -1,7 +1,7 @@
 # CHAT-1218-EKS-03
 
 - 着手日時: 2026-12-18
-- 対象issue: #734（コメント）、起票・コメントは手順2で決める
+- 対象issue: #734（コメント）、#779・#780・#781・#782・#783（起票）
 - ブランチ: work/1218-eks
 - 着手時HEAD: f6ef715
 
@@ -80,15 +80,94 @@ CHAT-1217-EKS-01・02（emilkowalski/skills の観点での点検）の結果を
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 起動時の CLAUDE.md: origin/cloudflare と同じ（古くない）
+- 同じ Chat-Ref のコミット: 0 件。`EKS` は EKS-01・02 と同じチャットの続き（最初の指示ではない）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 0章ゲート: 実装を含まない（docs と issue だけ）ので対象外
+- issue の state: #734・#529・#411・#593・#262 は open
+- 「マージ: 承認済み（チャットで）」: 条件つきではない
+- 着手中のコメント: #734 の最後の着手中は「着手中: CHAT-1215-SRV-61」。SRV-61 は CHAT-1216-SRV-64 に続いて cloudflare へ入った（#734 の 2026-12-16 のコメント）ので古い着手中。中身も未使用の CSS 宣言の整理で、D6 の材料とは別の箇所。止まらない。#529・#411 に着手中は無い
+- この指示では #734 にはコメント1件と決められているので、着手中のコメントは書いていない（コードを触らない指示。issue の状態・ラベルも変えていない）
+- 未マージの `work/` ブランチ（13本）のうち docs/notes/design.md・docs/new-page-checklist.md を変えるもの: origin/work/1215-anl（new-page-checklist.md の localStorage の規約の行）と origin/work/1215-prp（同じく段2 の着手前の行）。どちらも「作る段の確かめ」の行ではなく、同じ行は変えていない。止まらない
+- check-assets の文書の上限: 対象は CLAUDE.md・handover・chat-side-operations・instruction-template・rules だけで、design.md・new-page-checklist.md は対象外
+- ブランチ: `git fetch --prune` の後、origin/cloudflare（f6ef715）から work/1218-eks を作った。`git fetch --unshallow` は「complete repository」で不要だった
+
+### 手順1: docs に観点を足す
+
+- 追記先との矛盾の確かめ:
+  - design.md「3. 文字・寸法」の「部品の状態ごとの高さ」の行は、状態で高さを変えない決まり。新しい「状態と枠の太さ」と同じ向きで矛盾しない
+  - design.md「4. 部品」の「検索欄の消すボタン」の行は「文字のある間だけ出す」。場所を取っておくことと両立するので、新しい行にせず、この行を広げた（同じ内容を2か所に書かないため）。docs/decisions/design-renewal.md の TRP-04（自前の ✕ にそろえる）も場所の予約は決めていない
+  - 名前の長さの行は、EKS-02 の決定（最悪値を値として持たない）をそのまま書いた
+- 足した行: `## 報告` に略さず書いた
+- `python3 -m unittest discover -s scripts/tests -p test_doc_selectors.py`（docs/notes の `.mj-` のセレクタがコードにあるか）: OK（3 tests）。足した行に新しいセレクタは無い
+- コミット d1f850048f（docs/notes/design.md・docs/new-page-checklist.md・docs/decisions/site-review.md）を work/1218-eks に push
+
+### 手順2: issue (a)〜(e)
+
+- 同じ目的の issue の検索（REST の search/issues、`is:issue`、クローズ済みを含む）。語: 候補 押し下げ／候補 本文／layout-shift／CLS／シート 高さ／シート 上端／列の幅／table-layout／写真 名前 離れる／ヒーロー 写真
+  - 初回は `is:issue` を付けずに 422 になり、付けて直した
+  - 関係するもの: #752（closed、候補の部品を1つに）、#381（closed、最強戦の 390px の CLS）、#593（open、rh_results_detail）、#262（open、CWV の月次）、#708（saikyo/vs のタイマー）、#528（不足・不整合）、#529、#411
+  - #529 の本文を読んだ: G3-08 は JS を遅らせると全行が出てから 100 行へ縮む件で、(a) の候補・結果の遅れた差し込みとは別。G3-04 はヒーロー（黒い地 375×640）・動画のサムネイルに `data-fallback` が無い件で、(e) の選手の丸い写真（`img.mj-video-player-photo`）が名前から離れる件とは要素と症状が違う
+  - #411 は差し替えの処理があるページでの取りこぼしで、差し替えが無い番組のページの (e) とは別
+  - 同じ目的の open の issue は無かったので、5件とも起票した（コメントで足したものは無い）
+- 本文: EKS-01 の `## 報告`「直す候補」1〜4、EKS-02 の `## 経過`「崩れの中身」1 と `## 報告`「直す候補」1 を引用。表は EKS-01 の `## 経過` の表1（「操作ごと」「読み込みの layout-shift」）から行をそのまま抜き出した（スクリプトで、ページと「原因の見立て」の語で選んだ）。「動いた要素」の列の中の文字（「…」）は人の名前が入りうるので省いた。個別ページの行（URL に名前を含む）は入れていない
+- ラベルは同じ分野の既存の issue（#381「分野: パフォーマンス」「分野: UI/UX」、#708「分野: UI/UX」「対象: saikyo」、#411「分野: UI/UX」）に合わせ、対象のページのラベルを足した。houou/ 系のページには合う対象のラベルが無いので付けていない
+- 各本文に「計測は手元のサーバ（python3 -m http.server）と Chromium（Playwright）。実機（iPhone の Safari）は未確認」と、末尾に `Chat-Ref: CHAT-1218-EKS-03` とフッタを入れた
+
+### 手順3: #734 へのコメントと EKS-02 のログ
+
+- #734 にコメント1件（2026-12-17T16:58:33Z、UTC）。EKS-01 の `## 報告` の表3 の c・d・e・f・i と「D5 に照らした候補」の行をそのまま引用し、静的なテストは D6 を実装する指示のときに足す決定、起票した #779〜#783、起票しないもの（200% だけの崩れ、✕ の幅・quiz/ の枠 2px）を書いた
+- docs/logs/CHAT-1217-EKS-02.md の `## 報告`（ファイルの最後の一致）の「状態: 判断待ち」の末尾に ` / 続き: CHAT-1218-EKS-03` を足した。`## 指示` 欄は変えていない
+
+### マージ
+
+- 再 fetch で origin/cloudflare が a99fc4d915 へ進んでいたので `git merge --no-edit origin/cloudflare` で取り込んだ（衝突なし）。差は docs/decisions/site-review.md・docs/logs の2件・docs/new-page-checklist.md・docs/notes/design.md だけ
+- 最初の cloudflare への push は git の hook が止めた（そのコミットに check-assets の success の実行が無い）。`gh workflow run check-assets.yml --ref work/1218-eks` を実行し、run 50108010458（29b73655b9）が success
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめて `git push origin work/1218-eks:cloudflare`（a99fc4d915..29b73655b9）。この最終ログは docs/logs だけの追いの push
+- 変えたのは docs だけなので、サブエージェントの差分のレビューは対象外（CLAUDE.md「判断・作業の原則」）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-EKS-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
+- 確認用URL: なし
+- マージ: 済（29b73655b9。cloudflare へ a99fc4d915..29b73655b9。この最終ログは追いの push）
+- issue: 起票5件と #734 へのコメント1件（同じ目的の open の issue は無かったので、コメントで足したものは無い）
+  - #779 検索の候補・結果が遅れて本文の流れに差し込まれ、下が押し下がる（分野: UI/UX、分野: パフォーマンス、対象: pro・live・saikyo・resource_calendar・resource_logs）
+  - #780 読み込みのずれ（houou/forecast/・トップ・houou/race/）（分野: UI/UX、分野: パフォーマンス、対象: index）
+  - #781 絞り込みのシートの上端が面を替えるたびに動く（pro/・title/・live/）（分野: UI/UX、対象: pro・title・live）
+  - #782 pro/ の表の列の幅が絞り込み・検索で横に動く（分野: UI/UX、対象: pro）
+  - #783 番組の見出しで X の写真が読めないとき、丸い写真が名前から離れる（分野: UI/UX、対象: video_mtsuku・video_wayhome）
+  - #734 全体の直し（包括レビュー 2026-12-09 の後）（コメント: D6 の材料。表3 の c・d・e・f・i と D5 に照らした候補 8 件、静的なテストは D6 を実装する指示のときに足す決定、起票した5件）
+- 足した行（docs/notes/design.md「3. 文字・寸法」、「部品の状態ごとの高さ」の行の後ろ）:
+  - `| 後から描く面 | 候補・検索の結果・JSON を読んだ後に描く面は、高さを先に取るか、本文の上に重ねて出す（遅れて入って下を押し下げない） | JS が描く面 | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |`
+  - `| 絞り込みのシートの高さ | 面を替えても上端が動かない高さにする（替えるたびに押す場所が動かないように） | 下から出るシート | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |`
+  - `| 状態と枠の太さ | 選んだ状態・hover・focus で枠の太さを変えない。色か、外側の線（outline・box-shadow）で示す（太さが変わると周りが動く） | 押せる・選べる部品 | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |`
+  - `| 中身が替わる表の列の幅 | 絞り込み・並べ替えで中身が替わる表は、列の幅を中身で決めない（替わるたびに列が横に動く） | 絞り込み・並べ替え・検索のある表 | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |`
+  - `| 名前の長さ | 連盟プロ以外も出す部品は、名前を折り返せる形にする。連盟プロだけの部品は連盟プロの名前で確かめれば足りる。名前の最悪値は値として持たず、連盟プロと連盟プロ以外で分けても持たない（名前の長さで崩れた部品が無かったため） | 名前を出す部品 | `docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03） |`
+- 広げた行（docs/notes/design.md「4. 部品」の「検索欄の消すボタン」）: 「文字のある間だけ出す。」の後ろに「出していない間も場所を取っておき、出入りで欄の幅を変えない（2026-12-18 に足した決まり。今ある欄は直していない）。」、出典の「#706」の後ろに「、`docs/decisions/site-review.md` 2026-12-18（CHAT-1218-EKS-03）」
+- 足した行（docs/new-page-checklist.md「作る段の確かめ」、「1行に収める部品は…」の行の後ろ）:
+  - `- 操作や読み込みの後に場所が動かないか（後から描く面・絞り込みのシートの高さ・状態と枠の太さ・中身が替わる表の列の幅・検索欄の消すボタン）と、名前の長さを、`docs/notes/design.md`「3. 文字・寸法」「4. 部品」の同じ名前の行で確かめる`
+- 決定: docs/decisions/site-review.md に「## 2026-12-18（CHAT-1218-EKS-03）」の節（決定4行と「作業中の回答: なし」）
+- 判断が必要なこと: なし
+- 未確認の項目: 実機（iPhone の Safari）での見え方。起票した5件は手元のサーバと Chromium の計測だけ。直す指示のときに実機で確かめる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bb0764e5）: https://github.com/retroeater/mj-logs/tree/main/guide/bb0764e5
+ガイド文書（この版を写した時点の最新、mj cbe241b1）: https://github.com/retroeater/mj-logs/tree/main/guide/cbe241b1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f6ef715e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cbe241b1/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cbe241b1.md
