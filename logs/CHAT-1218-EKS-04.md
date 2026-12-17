@@ -109,7 +109,7 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1218-EKS-05
 - ブランチ: work/1218-eks
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-EKS-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
@@ -130,12 +130,12 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 79d5ef51）: https://github.com/retroeater/mj-logs/tree/main/guide/79d5ef51
+ガイド文書（この版を写した時点の最新、mj f34c4edf）: https://github.com/retroeater/mj-logs/tree/main/guide/f34c4edf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/79d5ef51/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/79d5ef51/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/79d5ef51/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/79d5ef51/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/79d5ef51/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/79d5ef51/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
