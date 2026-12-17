@@ -445,32 +445,59 @@ get_environment: `network.type: limited`、`allow_package_managers: true`、`all
 - スクリプト・ワークフローの参照が無く、文書の記録だけのもの: `ekidata.jp`・`*.googleusercontent.com`・`www.gstatic.com`・`mu-mahjong.jp`・`npm2001.com`・`rmu.jp`・`saikouisen.com`（と、URL を応答から受け取る `thumbnail.image.rakuten.co.jp`、確かめ用の `*.workers.dev`）
 - get_environment の `other_cloud_environments` に「Default」（`env_01VHFttVxi1vmYtbf6jpzk7x`）がある。docs/notes/cloud-sessions.md「始め方」は「アカウントにある環境はこれ1つ。「Default」ではない」と書く
 
-### 片付け（10:26 UTC 時点）
+### 2(b) の続き: このセッション本体での `hooks.Stop`（10:27〜10:28 UTC）
 
-- 作業ツリーの `.claude/settings.json` は Edit で元に戻し、`git status --short` は空。試し用のリポジトリ・スクリプトは scratchpad の下だけ（mj の外）
+- 作業ツリーの `.claude/settings.json` の `hooks` に `Stop` を Edit で足した（コミットしない）。中身は scratchpad の `live-stop.sh`: 呼ばれた時刻を記録し、目印のファイルが無ければ作って stderr に「mj-stop-probe-live: …」を書き exit 2、あれば exit 0。テストは回さない
+- 呼ばれなかったときの再開のため、裏で `sleep 150` を置いてターンを終えた
+- 結果: ターンの終わりで hook が呼ばれ（記録 `10:28:12 remote=true`）、会話に「Stop hook feedback: [command hook 1]: mj-stop-probe-live: the Stop hook in the working-tree settings ran (1st call, exit 2). …」が入ってターンが続いた。
+  再起動なしで、作業ツリーに足した Stop hook が本体でも読まれて効いた
+- 同じとき、環境側の Stop hook の文「[command hook 2]: There are uncommitted changes in the repository. Please commit and push these changes to the remote branch.」も入った。
+  未コミットの変更は試しの hook そのもの（指示でコミットしないもの）なので、コミットせずに Edit で元に戻した。Stop hook を mj に入れると、この環境側の hook と並んで動く
+
+### 片付け（10:28 UTC 時点）
+
+- 作業ツリーの `.claude/settings.json` は2回とも Edit で元に戻し、`git status --short`・`git diff --stat` は空。試し用のリポジトリ・スクリプトは scratchpad の下だけ（mj の外）
+- `claude -p` の試しの費用: `/doctor prompt-audit` が 2.18 USD。ほかは haiku の短い実行（1回 0.1 USD 前後）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1217-bpr
-- ログ: https://github.com/retroeater/mj/blob/work/1217-bpr/docs/logs/CHAT-1217-BPR-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1217-BPR-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-bpr
 - 確認用URL: なし
-- マージ: 未
+- マージ: ログと決定のみ
 - issue: なし
-- 判断が必要なこと: （作業の最後に書く）
-- 未確認の項目: （作業の最後に書く）
+- 判断が必要なこと:
+  - 候補ごとの「実測の結果／入れられるか／入れるときの注意」（採否は平野さん）:
+    - (1) Stop hook でテストを回す: 本体のセッションでも `claude -p` でも Stop hook は動き、exit 2 で続行・0 で停止・3回の打ち切りも効いた。1 と 127 は `onFailure: block` でも続行しない。テストは Python 約49秒・JS 約1.8秒（skip 1本は字体、鍵による skip・失敗は0）／入れられる／ターンを終えるたびに約50秒かかる。記事の形のように `CLAUDE_CODE_REMOTE` でクラウドだけにし、失敗を exit 2 に直す。環境側の Stop hook（未コミットの変更があれば commit と push を求める）と並んで動く。hook は10分で打ち切られる
+    - (2) `/doctor prompt-audit`: 会話からは打てないが、`claude -p "/doctor prompt-audit" --permission-mode plan` で実行でき、指摘9件（CLAUDE.md の太字44か所、`賞賛・相槌は不要`、`.claude/rules/workflows.md` が消えたログ `CHAT-0918-HT-06` を出典に挙げる、など）が出た。181秒・2.18 USD／入れられる（読むだけ）／CLAUDE.md の太字は CHAT-1209-UHB-02 で見送った B1 と重なる。直すならガイド文に規則を足す指示と同じ扱い。平野さんが画面で打つなら、このリポジトリのセッションで `/doctor prompt-audit` と `/context` を入力する
+    - (3) `permissions.deny` を mj-git-guard の2枚目の壁にする: deny は本体でも `claude -p` でも効き、分類器より先に止まった（判定の待ち 約0.5秒が無い）。作業ツリーを書き換えると再起動なしで効く／入れられる／記事の9本のうち `Bash(git checkout -- *)`・`Bash(git restore *)` は docs/notes/branch-operations.md「未コミットの変更を戻すとき」の例（`git checkout -- saikyo/ title/`・`git restore -- <パス>`）を止める。`Bash(gh api *merge*)` は読むだけの `--jq .merged` も止める。`Bash(git * --hard*)` は reset 以外にも当たる。`Read(/.env)` の代わりは `.youtube_api_key`。つないだコマンドは一部が当たると全体が止まる
+    - (4) verify の skill: 実測していない（記事では組み込みの `/verify` が設定なしで動く。この指示では打っていない）／入れられる見込み／mj は静的 HTML で、見た目の確かめはブラウザ（Playwright は入っている）。中身は実装の指示で決める
+    - (5) 差分テストを先に書かせる: 実測の対象外／入れられる（指示文の書き方の規則）／ガイド文に規則を足す指示になり「知見 → 選んだ層 → 理由」の表が要る（#492）
+    - (6) 自己レビューに nit の上限: 実測の対象外／入れられる（docs/notes/self-review.md）／記事の nit の上限は Code Review の REVIEW.md の話で、既定ブランチの保護が前提。mj の自己レビューは往復2回の上限が既にある
+    - (7) 繰り返す指摘をテストにする: 実測の対象外／入れられる／記事のプロンプトは `gh pr` を使い「クラウドでは動かない」と書く。mj は PR を使わないので、材料はログの「判断が必要なこと」や #176 のコメントになる
+    - (8) 環境の許可ホストの棚卸し: 24件のうち、スクリプト・ワークフローの参照が無く文書の記録だけのものが7件（`ekidata.jp`・`*.googleusercontent.com`・`www.gstatic.com`・`mu-mahjong.jp`・`npm2001.com`・`rmu.jp`・`saikouisen.com`）／外せる（update_environment で、平野さんの承認の画面が出る）／#500 の調べものを続けるなら4つの団体の公式サイトは残す。表は `## 経過` の 3(g)
+    - 調べてから: `cloudflare` の ruleset（check-assets を必須に）: rulesets は `[]`、保護は 404「Branch not protected」。repo は private。プランの制約の文言は出なかったが、作れるかは確かめていない／入れられるかは未確認／bot の push（2026-11-17 以降 343件）とログだけの push は check-assets の実行が無いので、除外を設けないと止まる。check-assets は手動実行だけ。記事の「PR 必須」は mj の流れ（PR なしの push）と合わない
+    - 調べてから: `.claude/hooks/**`・`.claude/settings*.json` への Edit の deny: deny の Edit 規則は効く（空ファイルで実測）／入れられる／docs/notes/skills.md「git の hook（mj-git-guard）」の「hook・settings の変更はほかのコードと同じ運用（セッションが書き換える）」と食い違う。入れると hook の直しは平野さんの手作業か、規則を外す手順が要る
+    - 調べてから: クラウドセッションで deny が読まれるか: 読まれる（本体で作業ツリーに足した規則が即座に効いた）／—／記事の「読まない」は Projects の thread（と複数リポジトリのセッション）の話
+  - 記事の記述の食い違い: チャット側の要約「クラウドの thread は deny rule と hook を読まない」は、原文では Projects のクラウドの thread のこと。1リポジトリのクラウドセッション（mj の今の形）は読む（`## 経過` の 1.）
+  - docs/notes/cloud-sessions.md「始め方」の2点（この指示は docs/logs と docs/decisions しか変えないので直していない）: 「アカウントにある環境はこれ1つ」→ get_environment には「Default」もある／「許可ルールは…読み込まれないのか適用されないのかは未確定」→ `claude -p` では「workspace has not been trusted」で allow が読み捨てられると出た（本体では未確認）
+- 未確認の項目:
+  - 本体のセッション（Claude アプリの会話）で、repo の `permissions.allow` が信頼されていないため読み捨てられているか（`claude -p` では出た。本体では許可の効きを分類器の判定と区別できず、確かめられなかった）
+  - `cloudflare` に ruleset・ブランチ保護を作れるか（GitHub のプラン。作成はこの指示の外。平野さんが GitHub の画面の Settings → Rules で見れば分かる）
+  - 組み込みの `/verify` の動き（この指示では打っていない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cd3c23a2）: https://github.com/retroeater/mj-logs/tree/main/guide/cd3c23a2
+ガイド文書（この版を写した時点の最新、mj 9fd63ac4）: https://github.com/retroeater/mj-logs/tree/main/guide/9fd63ac4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd3c23a2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd3c23a2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd3c23a2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd3c23a2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd3c23a2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd3c23a2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fd63ac4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fd63ac4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fd63ac4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fd63ac4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fd63ac4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9fd63ac4/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/cd3c23a2.md
