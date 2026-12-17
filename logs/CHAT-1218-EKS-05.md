@@ -71,15 +71,60 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.（指示欄の末尾）: このログの `## 指示` の最後の行は指示文の最後の行と一致
+- 起動時の CLAUDE.md: origin/cloudflare（f34c4edf08）と同じ
+- 同じ Chat-Ref のコミット・ログ: 0 件
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。貼る時機「CHAT-1218-EKS-04 の完了または判断待ちの後」は満たす（EKS-04 は判断待ち）
+- 「マージ:」の行は EKS-04 と同じ形で、「承認済み（条件つき）」の形ではないと読んだ
+- 続きの指示の本数: EKS-04 → EKS-05 の2本目（EKS-04 は新しい指示）。数える対象の4本目以降に当たらない
+- issue の state: #782・#783 とも open、コメント 0 件（他のセッションの着手中は無い）
+- 「チャット側が実物で見たこと」と EKS-04 の「食い違ったもの」: どちらも EKS-04 で確かめた実物のとおり（各話のページは `wayhome_episodes.js`、一覧は `video_wayhome.js`。X へのリンクは「（新しいタブで開く）」を持つ）。新しい食い違いは無い
+- 未マージの work/ ブランチ（13本）: work/1204-prp-nenpyo と work/1215-prp が `style.css`・`scripts/generate_pro_pages.py`・`assets/pro.js` を変えるが、足し引きの行に `.mj-pro-table`・`.mj-video-player` は無く、generate_pro_pages.py でも `render_top()`・`mj-pro-table` の行は変えていない（同じファイルの別の箇所。止まらない）。`scripts/lib/wayhome.py`・`video_wayhome.js`・`wayhome_episodes.js` を変えるブランチは無い。work/1130-prp-pre・work/1209-aic-fail・work/1218-qiz-fix・work/1218-eks はログと決定だけ
+- ブランチ: origin/work/1218-eks はマージ済み、ローカルは origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare` で進めた
+- 手順1の前半として、EKS-04 のログの状態に ` / 続き: CHAT-1218-EKS-05` を足し（90b52bf3e9）、#783・#782 に着手中のコメントを書いた
+
+### 0章ゲートの「今のデータでは満たせないマージの条件」に当たった
+
+- 合否の条件 A1 は「番組の4つの型（帰り道の一覧・各話、Mつくの一覧・各話。型ごとに写真のあるページを2枚以上）」で測ると決めている
+- 見出しの写真（`img.mj-video-player-photo`）のあるページは wayhome/ 44 ファイル・mtsuku/ 60 ファイル。一覧の型は `scripts/generate_video_wayhome.py`（出力は wayhome/index.html の1つ）と `scripts/generate_mtsuku.py`（mtsuku/index.html の1つ）が出す1ページずつで、「帰り道の一覧」「Mつくの一覧」の型には写真のあるページが1枚しかない
+- docs/notes/branch-operations.md「0章ゲート」の最後の項目（指示文のマージの条件に、今のデータでは満たせないと着手前に分かるものが無いか。あれば実装の前に止まる）に当たるので、直す前の計測と実装に入らずに止めた。条件を自分で読み替えてマージすると、条件の外でマージすることになるため
+- ほかの合否の条件（A2・A3・B1〜B3・C1〜C3）は、今のデータで満たせないと分かるものは見つけていない
+
+### 次の指示のために確かめたこと（止まる理由ではない）
+
+- 再生成: このセッションには Sheets の鍵（`SHEETS_READER_SA_KEY`）が無い（EKS-01 と同じ）。手順3の「番組のページと pro/ の一覧を再生成し」は、作業ブランチで `regenerate-page.yml` を対象ページを指定して手動実行する形になる（docs/notes/github-actions.md「ワークフローを手動実行するとき」。実行ブランチへコミットされる）
+- 見出しの丸の色: 濃色のページは `--mj-n-avatar` が `#48484a`、`--mj-n-text` が `#f5f5f5`（`style.css` の番組の濃色のページの規則）。title/ などの `is-initial`（地 `--mj-n-avatar`・字 `--mj-n-text`）と同じ名前を読めば、地と字の比は 8.37:1（WCAG 2 の式で2色から計算。画面では測っていない）で、design.md「コントラストの基準」の 4.5:1 を満たす
+- 見出しの写真のリンクは `display: inline-block` で `vertical-align: -0.12em`。中の `img` は `display: block` なので、今はリンクの下端が基準になる。差し替えた `span` に字が入ると、リンクの基準が字の基準線に移って丸が上下に動きうる（A1 にかかる）。実装のときに測って、基準を `img` と同じにする形を選ぶ
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-EKS-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
+- 確認用URL: なし
+- マージ: ログと決定のみ（実装をしていない。cloudflare を取り込んだうえで cloudflare へ 99532a5e96..383a0c9eca、この最終ログは追いの push）
+- issue: #783・#782（着手中のコメントと、止めた旨のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - 止まった理由: 合否の条件 A1 の「型ごとに写真のあるページを2枚以上」は、一覧の2つの型（帰り道の一覧 wayhome/index.html、Mつくの一覧 mtsuku/index.html）では満たせない。どちらの型も写真のあるページは1枚しかない（docs/notes/branch-operations.md「0章ゲート」の最後の項目。詳細は `## 経過`）
+  - 案（この順で勧める）: (1) A1 を「各話の型は写真のあるページを2枚以上（連盟プロのページへのリンクと X へのリンクを1枚ずつ含む）、一覧の型はその1枚」に書き直して、同じ直しを出し直す。(2) 一覧の型を A1 から外し、各話の型だけで測る（一覧は A2・A3 だけで見る）
+  - この指示の「決定」の2行は EKS-04 と同じなので、docs/decisions には「EKS-04 と同じ」とだけ書いた
+- 未確認の項目: なし（直す前の計測は行っていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f34c4edf）: https://github.com/retroeater/mj-logs/tree/main/guide/f34c4edf
+ガイド文書（この版を写した時点の最新、mj 87c8bded）: https://github.com/retroeater/mj-logs/tree/main/guide/87c8bded
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md

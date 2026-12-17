@@ -52,15 +52,98 @@ CHAT-1218-QIZ-05 でマージした /quiz/ を、平野さんが iPhone の Chro
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 同じ Chat-Ref のコミットなし。#279 は open、ほかのセッションの着手中コメントなし。#279 に着手中のコメントを残した
+- 0章ゲート: 前の指示（QIZ-05）の続きの修正で、決定21（2026-12-18、平野さん）が指示文にある
+- CHAT-1218-QIZ-05 のログの報告の状態に「 / 続き: CHAT-1218-QIZ-06」を足した（docs/logs のみの別コミット）
+- 未マージの work/ ブランチで quiz/・assets/quiz.*・scripts/generate_quiz_pages.py に触れるのは work/1215-anl だけ（QIZ-05 のときと同じ。日ごとのページの head に hit.js の行を足す）。この指示の差分（assets/quiz.js・assets/quiz.css・テスト）とは別のファイル・別の行なので記録だけ
+- 作業ブランチ work/1218-qiz-fix を origin/cloudflare（f34c4edf08）から作った
+
+### 1: 名前の欄がキーボードに隠れる
+
+再現（Playwright、ローカルの `python3 -m http.server`。iPhone 13〈390×664〉で、visualViewport の高さを 336px 縮めてキーボードを模した。見える範囲は上から 0〜328px）:
+
+| 場面 | 修正前 | 修正後 |
+|---|---|---|
+| 欄にフォーカス | 欄は 589〜633px、scrollY 0（ページが短くて送れない）。欄が見えない | 欄 8〜52px、scrollY 581。見える |
+| 1文字打った | 同上。候補も見えない | 欄 8〜52px、一覧 60〜320px、先頭の候補 61〜105px。見える |
+| 候補が出た | 同上 | 同上（一覧は見える高さに収まり、中を送れる） |
+| 候補を選んだ（外れ） | — | 欄 8〜52px のまま、フォーカスも残る。🟥の札と次のヒントが開く |
+| 当てた | — | 足した下の余白を外す（body の padding-bottom ''）。答えは 358px（scrollY 279） |
+| PC 1920×1080（キーボードなし） | 欄 565〜609px | 変わらない（欄 565〜609px、一覧 617〜1059px、scrollY 0。当てた後も余白なし） |
+
+直し方（assets/quiz.js の keepInView、assets/quiz.css に1行）:
+
+- キーボードは「見える高さ（visualViewport.height）が innerHeight より 120px 以上縮んだ」で見分ける（ブラウザの帯の出入りより大きい値）。縮んでいなければ何もしない（PC は変わらない）
+- 欄にフォーカスがありキーボードが出ている間は、body の下に画面1つ分の余白を足して、欄を見える範囲の上（8px）へ送る。smooth で送ると途中で測り直してずれるので `behavior: 'instant'`（style.css の `scroll-behavior: smooth` の上書き）
+- 候補の一覧の高さを、見える範囲の下端までに収める（最低 3 行、132px）。収めたときは一覧の中を送る（`overflow-y: auto`）
+- 欄から外れる・キーボードが閉じる・答えが出て欄が隠れると、余白と高さを外す
+- 候補の選び方（suggest.js。変換中の Enter・押している間・「戻る」）は変えていない。キーボードの出ている間に候補を押して選べることを上の表の「候補を選んだ」で確かめた
+- 簡略化: iPhone の実機の値（visualViewport の offsetTop の動き）は模した画面でしか確かめていない。コードに `簡略化:` を残した
+- 打っている間はヒントが見える範囲の上へ外れる（欄と候補を優先する。指示文の案のとおり）
+
+テストを足した（scripts/tests/js/quiz.test.js、3件）: キーボードの見分けと一覧の高さの計算、キーボードが出たときの送り先・余白・一覧の高さ・打っても送り直さないこと・外れたら戻ること、PC で何もしないこと。
+
+テストが修正を外したコードで落ちることの確かめ（壊した後に元へ戻した）:
+
+| 壊し方 | 落ちたテスト |
+|---|---|
+| キーボードの高さを常に 0 にする（修正前と同じ動き） | 1件（キーボードが出ると…） |
+| body の余白を足さない | 1件 |
+| 一覧の高さを収めない | 1件 |
+
+### 2: X のカードの画像が出ない
+
+本番に `Twitterbot/1.0 mj-internal`（と mj-internal なし）の UA で要求して比べた:
+
+| 項目 | /quiz/2026-12-18/ | 公開済みのページ（/houou/・/wayhome/・/pro/ の選手） | 違い |
+|---|---|---|---|
+| og:image | https://ryoei.pro/quiz/ogp/2026-12-18-ccd3a5c0.png | /img/ogp/ の下の PNG | 置き場所だけ |
+| og:image:width / height / alt | 1200 / 630 / あり | 同じ | なし |
+| twitter:card | summary_large_image | 同じ | なし |
+| twitter:image | なし（og:image を使う） | なし | なし |
+| robots meta | noindex | なし | あり（未公開の印。X は robots.txt を見て、noindex のメタではカードを止めない） |
+| ページの応答 | 200 text/html | 200 | なし |
+| 画像の応答 | 200 image/png、16,858 bytes | 200 image/png、約 27〜32KB | なし |
+| 画像の形 | PNG 8-bit colormap（32色のパレット） | PNG 8-bit/color RGB | あり |
+| 画像の Cache-Control | `public, max-age=0, must-revalidate`（既定） | `/img/*` は `_headers` で `max-age=31536000, immutable` | あり（_headers、/quiz/ の外） |
+| robots.txt | `User-agent: *` / `Allow: /` | 同じ | なし |
+| Twitterbot の UA での要求 | ページ・画像とも 200 | 200 | なし |
+| WAF | X の IP からの見え方はここから確かめられない | 同じ | 不明 |
+
+時刻:
+
+- 2026-12-18 のページが今の画像（ccd3a5c0）を指したのは QIZ-05 のマージ（702e871a85）から。Workers Builds の完了は 2026-12-17 17:10 UTC（check-runs）。平野さんが X で見たのは 02:23 JST（17:23 UTC）なので、そのとき画像は本番にあった（13分前）
+- 前の型（4択）の画像 2026-12-18-9301ffe4.png も残っていて、本番で 200
+
+見立て:
+
+| 候補 | 見立て | 根拠 |
+|---|---|---|
+| X の1回目の取得・キャッシュ | 最もありそう | 同じ症状（枠だけで画像なし）が /houou/ で1回目に出て、時間で解決した（docs/decisions/houou.md、docs/notes/ogp.md「X のカード」）。head・応答に壊れた所が無い |
+| 画像の形（パレットの PNG） | 低い・未検証 | 出ている公開済みの画像は RGB で、ここだけ違う。X の画像の条件（PNG・5MB 未満・300×157 以上）は満たす |
+| Cache-Control の違い | 低い | 既定の値でも 200 で取れる。直すには _headers（/quiz/ の外）が要る |
+| robots.txt・noindex | なし | robots.txt は全許可。noindex のメタはカードを止めない |
+| head の書き方 | なし | 公開済みのページと同じ組み |
+| WAF | 不明 | ここから X の IP での見え方は確かめられない。同じゾーンの /houou/ ではカードが出ている |
+
+- /quiz/ の中に、壊れていると言える原因は見つからなかった。画像の形の違いは確かめられない推測で、直すと画像の作り（QIZ-05 の仮置きの OGP の形）を変えることになるので変えなかった
+- 原因の最有力は X の側（/quiz/ の外だが、直すのに robots.txt・WAF・_headers・既存ページ・共通部品・ワークフローの変更は要らない）。止まる条件の「直すのに〜の変更が要る」には当たらないので、1 の修正をマージに進めた
+- 平野さんがもう一度 `?x=<使っていない数字>` を付けて X で確かめ、それでも画像が出なければ、次の手は RGB の PNG に描き直す（生成スクリプトの量子化を外し OGP_VERSION を上げる。1枚 約45KB）。判断が必要なことに書く
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f34c4edf）: https://github.com/retroeater/mj-logs/tree/main/guide/f34c4edf
+ガイド文書（この版を写した時点の最新、mj 87c8bded）: https://github.com/retroeater/mj-logs/tree/main/guide/87c8bded
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f34c4edf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
