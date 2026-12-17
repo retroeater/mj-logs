@@ -174,18 +174,64 @@ CHAT-1217-BPR-01 の診断の結果を受けて、(1) セッションが止ま�
 |---|---|---|---|---|
 | テストがすべて通る（直す前の hook。状態の印が sha256 の64桁） | 17:07:09.31 | exit 0、状態ファイルに `{"passed": …}` | `durationMs` 44052（44秒） | 止まった（次のターンはサブエージェントの通知で始まった） |
 | わざと落ちるテスト `scripts/tests/test_zz_stop_probe.py` を未コミットで置いた（c6869383fa の上） | 17:13:24.58 | exit 2、「Stop hook feedback: mj-stop-tests: テストが落ちた（1/3 回目）…」と落ちたテスト名・出力の末尾が返り、続行した。状態ファイル `{"failures": 1}` | 17:14:14.19 まで 49.6秒 | 続行した。試しのファイルは `rm` で消した |
+| 試しを消した後、テストがすべて通る（c6869383fa の hook。落ちた回数1が残った状態から） | 17:15:24.73 | exit 0、状態ファイルに `{"passed": "a378c8c5…"}`（木の SHA の40桁） | `durationMs` 46772（17:16:16.12 まで 51.4秒） | 止まった（次のターンは2回目のレビューの通知で始まった） |
 
-どちらもターンの終わりに足される時間は90秒以内。
+どれもターンの終わりに足される時間は90秒以内。
+
+### check-assets の手動実行
+
+| 実行 | コミット | 結果 |
+|---|---|---|
+| run 50111307868（17:15 UTC） | 354611cd41 | success |
+| run 50112097983（17:18 UTC） | c923715e26（2回目の直しの後） | success |
+
+### 自己レビュー 2回目（c6869383fa の差分だけ）
+
+| 指摘 | 区分 | 扱い |
+|---|---|---|
+| 一時の index を `shutil.copyfile` で写すと更新時刻が「今」になり、index と同じ秒に書き換えたファイル（同じ長さ）を git が読み直さず、印が変わらない。同じ印で前に通っていればテストを回さずに終わる（まれ） | 要修正 | `shutil.copy2`（更新時刻も写す）にした。コミット c923715e26 |
+| 作業ツリーにコミットの無い入れ子の git リポジトリがあると `git add -A` が 128 で終わり、その間は毎回 hook の故障（exit 0 で終われるが、テストが回らない）。今回の直しで入った | 提案 | 直していない（判断が必要なことへ） |
+| 本物の index を変えないことをテストが確かめていない（手では確かめた） | 提案 | 直していない（判断が必要なことへ） |
+| 落ちたテストの名前を30件で切る分岐（`…ほか N 件`）に検査が無い | 提案 | 直していない（判断が必要なことへ） |
+| `GIT_CALLS = 6` は手で数えた値で、git の呼び出しを足してもテストが落ちない | 提案 | 直していない（判断が必要なことへ） |
+| `簡略化:` コメント（docs/notes/・docs/handover.md・docs/ の .html）と skills.md・mj-git-guard の範囲（`docs/instruction-template.md` も入る）の書き方が揃っていない／「入力を読めなければ unknown」は JSON の解析の失敗だけ | 提案 | 後者だけ、hook の docstring と skills.md を「入力（stdin）を JSON として読めなければ」に直した（c923715e26）。前者は直していない |
+
+問題なしとされた点: 本物の index とロック、linked worktree・サブディレクトリからの呼び出し、時間（約9,900ファイルで印 0.02〜0.03秒、stat が古くても 0.6〜1.0秒）、無視されるファイル、打ち切りの後の扱い（exit 2 は連続3回まで）、timeout の勘定（300秒 < 330秒）。新しいテストファイルを直す前の hook（c6869383fa~1）で回すと、直したところのテストが落ちることもレビュー側で確かめた。
+
+直しの確かめ（#310）: 新しいテスト `test_indexと同じ時刻に書き換えた中身も見分ける`（`core.trustctime=false`、b.py を index より古い時刻で add → 同じ長さに書き換えて、b.py と index の更新時刻を add 時の値に揃える）は、`copyfile` に戻すと `FAILED (failures=1)`、`copy2` で `OK`（3回続けて OK）。全体: `Ran 3457 tests in 46.286s` / `OK (skipped=1)`、node `# pass 269` / `# fail 0`。
+
+docs/notes/self-review.md「2回目のレビューの後にコード・生成物を直したら、その直しはレビューを受けていないので、マージせずに … 判断待ちで止まる」と、指示文のマージの条件「自己レビューの要修正が0件（直して上限内で0件になった場合を含む）」に当たるため、マージしない。docs/notes/branch-operations.md「マージしない指示のログ」の「未マージのコードを残したまま判断待ちで終わる指示は入れない」により、ログと決定も cloudflare へ入れない（work/1218-bpr に残る）。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1218-bpr
+- ログ: https://github.com/retroeater/mj/blob/work/1218-bpr/docs/logs/CHAT-1218-BPR-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-bpr
+- 確認用URL: なし
+- マージ: しない（2回目の自己レビューの要修正を直し、その直しがレビューを受けていないため。マージの条件「自己レビューの要修正が0件」に当たる）。ログと決定も cloudflare へ入れていない（未マージのコードを残す判断待ちのため）
+- issue: なし
+- 判断が必要なこと:
+  - 2回目の自己レビューの後の直し（c923715e26: 一時の index を `shutil.copy2` で写す、そのテスト1本、docstring と skills.md の1語）のレビューとマージ。続きの指示で差分（`git diff c6869383fa c923715e26`）だけのレビューを受け、要修正が無ければマージに進める見込み。その時点で check-assets（c923715e26 で success）・テストは通っている
+  - 2回目のレビューの提案5件（直していない。採るかは平野さん）: (a) コミットの無い入れ子の git リポジトリが作業ツリーにあると `git add -A` が 128 で終わり、その間 hook が毎回故障の通知になる（exit 0 で終われるがテストが回らない。今回の印の作り方で入った）、(b) 本物の index を変えないことのテスト、(c) 落ちたテストの名前を30件で切る分岐のテスト、(d) `GIT_CALLS = 6` を数えて確かめるテスト、(e) `簡略化:` コメントと skills.md・mj-git-guard の docs の範囲の書き方を揃える
+  - 1回目のレビューの判断1件: `docs/` の下だけの差ではテストを回さないため、テストが読む docs（ガイド文の検査など）の変更は Stop hook では拾わない。指示どおりにして `簡略化:` で残した（マージ前の check-assets が拾う）
+  - 指示文の解釈: 「git stash list 以外の…は止めない」は、`git stash list` を止まらないことを求める対象から外す意味と読んだ（mj-git-guard が前から止める）
+  - ほかのセッションへの効き方: hook と deny は各セッションの作業ブランチが `cloudflare` を取り込んだ（または `cloudflare` から作った）時点から効く。settings.json はセッションの起動時と作業ツリーの書き換えで読み直される
+  - 戻し方: `.claude/settings.json` の `hooks.Stop` の1か所を消せば Stop hook は止まる（deny は `permissions.deny` の4行）
+- 未確認の項目:
+  - claude.ai の Projects のスレッドや複数リポジトリのセッションで hook・deny が読まれるか（docs/notes/skills.md の「限り」に書いた。実測していない）
+  - ローカル（CLAUDE_CODE_REMOTE なし）での動きは、テストで「回さない」ことだけを確かめた
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 702e871a）: https://github.com/retroeater/mj-logs/tree/main/guide/702e871a
+ガイド文書（この版を写した時点の最新、mj 93928977）: https://github.com/retroeater/mj-logs/tree/main/guide/93928977
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/702e871a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/93928977/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/93928977/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/93928977/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/93928977/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/93928977/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/93928977/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
