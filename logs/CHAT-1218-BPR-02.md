@@ -152,6 +152,31 @@ CHAT-1217-BPR-01 の診断の結果を受けて、(1) セッションが止ま�
 - このセッション本体（作業ツリーの settings.json に入れた後）: 空の `.youtube_api_key` を置いて Read → 「File is in a directory that is denied by your permission settings.」、`gh pr merge --help` → 「Permission to use Bash with command gh pr merge --help has been denied.」。試しのファイルは `rm` で消した
 - docs だけの差: 一時リポジトリ（`origin/cloudflare` の参照を置き、作業ブランチで `docs/logs/x.md` だけを足した）で `claude -p "Reply with the word READY …" --include-hook-events` → mj-stop-tests の Stop の hook_response は `exit_code 0`・stdout と stderr は空、開始から応答まで 45ms。`/tmp/mj-stop-tests` は作られなかった（テストを回していない）
 
+### 自己レビュー 1回目（新しい文脈のサブエージェント、d7f31e4f69 の差分）
+
+| 指摘 | 区分 | 扱い |
+|---|---|---|
+| 印（差の指紋）がコミットで変わり、環境の Stop hook（未コミットならコミットを促す）と組んで、コミットのたびにテストを回し直す・落ちた回数が戻る | 要修正 | 印を一時 index（本物の index を写し `git add -A` → `git write-tree`）の木の SHA にした。落ちた回数は通るまで持ち越す（コミットで戻らない）。mj で 0.03秒、本物の index は変わらない |
+| 出力を末尾だけ残すと、長い出力で落ちたテスト名が消える | 要修正 | 落ちたテスト名（`FAIL:`・`ERROR:`・`not ok`）を先に抜き出し、出力の末尾は別に切る |
+| 壊れた入力を「故障」として扱うと書いた docs・テストが、実装（session を unknown にして続ける）と食い違う | 要修正 | docs を実装に合わせ、テストを2本に分けた |
+| テスト名の言い回し／落ちたテストと故障が同時なら exit 2／timeout に git の時間を含める／docs にログの場所を書く | 提案 | 採った（`GIT_CALLS`=6 × 10秒 + 2 × 120秒 = 300秒 < `timeout` 330） |
+| `docs/` の下だけの差を回さないと、テストが読む docs（例: ガイド文の検査）の変更を見逃す | 判断 | 指示どおり回さないままにし、`簡略化:` のコメントで上限と次の一手を残した（マージ前の check-assets が拾う） |
+
+直したコミット: c6869383fa（`.claude/hooks/mj-stop-tests.py`・`.claude/settings.json` の timeout 300→330・`scripts/tests/test_stop_tests.py`・`docs/notes/skills.md`）。
+
+確かめ（#310）: 外す対象を17通りにして再実行し、すべて FAILED、戻して `OK`。全体は `OK (skipped=1)`・node `# pass 269` / `# fail 0`。
+
+### 手順3 その2: このセッションでの Stop hook
+
+時刻はセッションの記録（transcript の timestamp と `stop_hook_summary`）から取った。mj-stop-tests は「command hook 1」。
+
+| 場面 | ターンの終わり（UTC） | hook の結果 | かかった時間 | 動き |
+|---|---|---|---|---|
+| テストがすべて通る（直す前の hook。状態の印が sha256 の64桁） | 17:07:09.31 | exit 0、状態ファイルに `{"passed": …}` | `durationMs` 44052（44秒） | 止まった（次のターンはサブエージェントの通知で始まった） |
+| わざと落ちるテスト `scripts/tests/test_zz_stop_probe.py` を未コミットで置いた（c6869383fa の上） | 17:13:24.58 | exit 2、「Stop hook feedback: mj-stop-tests: テストが落ちた（1/3 回目）…」と落ちたテスト名・出力の末尾が返り、続行した。状態ファイル `{"failures": 1}` | 17:14:14.19 まで 49.6秒 | 続行した。試しのファイルは `rm` で消した |
+
+どちらもターンの終わりに足される時間は90秒以内。
+
 <!-- guide-links -->
 ---
 
