@@ -106,7 +106,7 @@ CHAT-1218-QIZ-05 でマージした /quiz/ を、平野さんが iPhone の Chro
 | og:image:width / height / alt | 1200 / 630 / あり | 同じ | なし |
 | twitter:card | summary_large_image | 同じ | なし |
 | twitter:image | なし（og:image を使う） | なし | なし |
-| robots meta | noindex | なし | あり（未公開の印。X は robots.txt を見て、noindex のメタではカードを止めない） |
+| robots meta | noindex | なし | あり（未公開の印。X のクローラは robots.txt に従う。noindex のメタでカードが止まるかは出典・実測なし。結論には効かない） |
 | ページの応答 | 200 text/html | 200 | なし |
 | 画像の応答 | 200 image/png、16,858 bytes | 200 image/png、約 27〜32KB | なし |
 | 画像の形 | PNG 8-bit colormap（32色のパレット） | PNG 8-bit/color RGB | あり |
@@ -117,14 +117,14 @@ CHAT-1218-QIZ-05 でマージした /quiz/ を、平野さんが iPhone の Chro
 
 時刻:
 
-- 2026-12-18 のページが今の画像（ccd3a5c0）を指したのは QIZ-05 のマージ（702e871a85）から。Workers Builds の完了は 2026-12-17 17:10 UTC（check-runs）。平野さんが X で見たのは 02:23 JST（17:23 UTC）なので、そのとき画像は本番にあった（13分前）
-- 前の型（4択）の画像 2026-12-18-9301ffe4.png も残っていて、本番で 200
+- 2026-12-18 のページが今の画像（ccd3a5c0）を指したのは QIZ-05 のマージ（702e871a85）から。Workers Builds の完了は check-runs の上では 2026-12-17 17:10 UTC。平野さんが X で見たのは 02:23 JST（17:23 UTC）で、check-runs の上ではその13分前に反映済み（本番の反映の時刻そのものは確かめていない。X が取りに来た時刻も平野さんが見た時刻と同じとは限らない）
+- 前の型（4択）の画像 2026-12-18-9301ffe4.png も残っていて、本番で 200。これもパレット（8-bit colormap）の PNG。img/ の下の PNG にパレットのものは無い。quiz の画像が X のカードに出たことがあるかは確かめていない（出た実績があればパレットの仮説は消える）
 
 見立て:
 
 | 候補 | 見立て | 根拠 |
 |---|---|---|
-| X の1回目の取得・キャッシュ | 最もありそう | 同じ症状（枠だけで画像なし）が /houou/ で1回目に出て、時間で解決した（docs/decisions/houou.md、docs/notes/ogp.md「X のカード」）。head・応答に壊れた所が無い |
+| X の1回目の取得・キャッシュ | 最もありそう（確からしさは中くらい） | 同じ症状（枠だけで画像なし）が /houou/ で1回目に出て、「X 側の問題で、時間が解決すると考える」と判断した前例がある（docs/decisions/houou.md。解決を見届けた記録ではない）。docs/notes/ogp.md「X のカード」も、すぐには出ないことがあると書く。head・応答に壊れた所が無い |
 | 画像の形（パレットの PNG） | 低い・未検証 | 出ている公開済みの画像は RGB で、ここだけ違う。X の画像の条件（PNG・5MB 未満・300×157 以上）は満たす |
 | Cache-Control の違い | 低い | 既定の値でも 200 で取れる。直すには _headers（/quiz/ の外）が要る |
 | robots.txt・noindex | なし | robots.txt は全許可。noindex のメタはカードを止めない |
@@ -132,18 +132,49 @@ CHAT-1218-QIZ-05 でマージした /quiz/ を、平野さんが iPhone の Chro
 | WAF | 不明 | ここから X の IP での見え方は確かめられない。同じゾーンの /houou/ ではカードが出ている |
 
 - /quiz/ の中に、壊れていると言える原因は見つからなかった。画像の形の違いは確かめられない推測で、直すと画像の作り（QIZ-05 の仮置きの OGP の形）を変えることになるので変えなかった
-- 原因の最有力は X の側（/quiz/ の外だが、直すのに robots.txt・WAF・_headers・既存ページ・共通部品・ワークフローの変更は要らない）。止まる条件の「直すのに〜の変更が要る」には当たらないので、1 の修正をマージに進めた
+- 原因の最有力は X の側（/quiz/ の外だが、直すのに robots.txt・WAF・_headers・既存ページ・共通部品・ワークフローの変更は要らない）。止まる条件の「直すのに〜の変更が要る」には当たらないので、1 の修正はマージへ進める
 - 平野さんがもう一度 `?x=<使っていない数字>` を付けて X で確かめ、それでも画像が出なければ、次の手は RGB の PNG に描き直す（生成スクリプトの量子化を外し OGP_VERSION を上げる。1枚 約45KB）。判断が必要なことに書く
+
+### self-review（1回目）
+
+新しい文脈のサブエージェントに、指示の目的・決定21・差分（assets/quiz.js・assets/quiz.css・quiz.test.js・docs）・コード規約・経過を渡した。要修正なし、提案7件。
+
+| 指摘 | 扱い |
+|---|---|
+| テストの模型が隠れた一覧の位置を返すので、候補が出たときに測り直す経路（onShow）と、答え終えたときの後始末を外しても落ちない（quiz.test.js） | 直した（f4ab8b19c0）。隠れている間は位置 0 を返す模型にし、一覧の高さは候補が出た後に確かめる。キーボードが出たまま当てる1本を足した |
+| 答え終えて欄を隠してもフォーカスが残り、iPhone でキーボードが結果を隠すおそれ（修正前からある挙動、quiz.js の render） | 直した（f4ab8b19c0）。欄を隠すときに blur する |
+| visualViewport の scroll を聞いていない（iOS が見える範囲を動かすと一覧の高さが古いまま。次に打てば直る） | 見送り。コードの `簡略化:` の上限の内。実機でずれが出たら、scroll では一覧の高さだけを測り直す（送らない） |
+| ピンチで拡大していると、縮みをキーボードと見なす（PC のトラックパッドでも） | 直した（f4ab8b19c0）。見える高さに拡大率を掛けて比べる。検査を足した |
+| `scrollActive: true` で、PC でも ↑↓ で選んだ行が画面の外ならページが送られる | 意図どおり（pro/・houou/ の名前の欄と同じ動き）。PC の確かめ（1920×1080）に矢印キーの場面は無い |
+| onChoose の後の keep() のコメント「札が増えて欄が下がった」が配置と合わない（札は欄の下） | 直した（f4ab8b19c0）。「ヒントが開いて欄が動いた」 |
+| テストが window を書き換えたまま戻さない | 直した（f4ab8b19c0）。`t.after` で戻す |
+| ログの見立ての言い過ぎ（/houou/ は解決を見届けた記録ではない・反映の時刻は check-runs の上だけ・パレットは 4択の画像も同じ・noindex の根拠なし） | 直した（このログ） |
+
+直した後の確かめ:
+
+| コマンド | 結果 |
+|---|---|
+| `node --test scripts/tests/js/*.test.js` | 276 pass / 0 fail |
+| Playwright（kb.js、iPhone 13 でキーボードを模す・1920×1080） | 上の表と同じ数値（sp: 欄 8〜52px・一覧 60〜320px・先頭の候補 61〜105px、選んだ後もフォーカスが残る。当てた後は余白なし。PC は変わらない） |
+
+壊して落ちるかの確かめ（壊した後に元へ戻した）:
+
+| 壊し方 | 落ちたテスト |
+|---|---|
+| 候補が出たときの測り直し（onShow の keep）を外す | 1件 |
+| 答え終えたときの blur を外す | 1件 |
+| 拡大率を掛けない | 1件 |
+| `!box.hidden` の条件を外す／候補を選んだ後の keep() を外す | 0件（答え終えたときは blur でも後始末が走るので重ねた守り。ヒントが開いて欄が動く場面は模型で位置が動かないので検査なし） |
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 87c8bded）: https://github.com/retroeater/mj-logs/tree/main/guide/87c8bded
+ガイド文書（この版を写した時点の最新、mj d0cd1577）: https://github.com/retroeater/mj-logs/tree/main/guide/d0cd1577
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
