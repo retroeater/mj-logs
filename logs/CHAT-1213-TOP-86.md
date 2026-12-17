@@ -107,7 +107,7 @@ position を決めている規則（style.css）:
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1213-TOP-87
 - ブランチ: work/1213-top
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-TOP-86.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1213-top
@@ -115,23 +115,23 @@ position を決めている規則（style.css）:
 - マージ: ログと決定のみ（docs/logs の2ファイルと docs/decisions/top.md）
 - issue: #254（コメント 7667683468。閉じていない）、#417（コメント 7667683592。本文・状態・ラベルは変えていない）
 - 判断が必要なこと:
-  - #254 は残りがあり、閉じていない。`document.write` はやめた（CHAT-1211-TOP-63〜65）が、ナビの焼き込みはしておらず、`navbar.js` は今も同期の script で全 3,798 ページのパーサを止める（ナビの無い画面を一瞬も出さないための今の形）。(a) 帯の HTML を `lib/page.py` で焼き込むところまで進めるか (b) `document.write` をやめたことで済みとして閉じるか
-  - #417 の今の状態: 帯の高さはどこも 48px。position は relative 1,996 ページ（新しい形のページ全部）・sticky 1,800 ページ（番組の一覧と各話、live/ のまとめ単位、saikyo/ の卓のページ）・fixed 2ページ（成績・成績詳細）
-  - #417 の案A: 全部 追随させない（relative）。sticky と fixed の規則と、帯の高さを入れる JS・余白を片付ける。1,802 ページでスマホの縦が 48px 広がるが、長いページでメニューへ戻るのに上まで送る必要が出る
-  - #417 の案B: 全部 sticky。relative の 1,996 ページで帯の地・z-index・帯の下に開く質問欄の位置・表の見出しの `top`・`scroll-padding-top` を直す。スマホの縦が 48px（844px の 5.7%）狭くなり、直しの漏れでフォーカスが帯の下に隠れる（#179 の再発）リスクがある
-  - #417 の案C（推奨）: fixed の2ページだけ sticky に替えて2通りにし、「追随させないのが基本。暗い地の動画のページだけ sticky」を docs/notes/design.md に書く。理由: JS で本文を下げる fixed は2ページだけで、やめれば fixed か sticky かの論点が消える。relative と sticky は系統と見た目で分かれていて混ざっていない。A・B は 1,800 ページ以上の動きを変えて得るものが「1通り」だけ（1通りにするなら、漏れが害にならない A のほうが B より安全）。成績の2ページを #734 の全体の直しで作り替える予定なら、そのときに relative にして C の直しは省ける
+  - #254 は残りがあり、閉じていない。`document.write` はやめた（CHAT-1211-TOP-63〜65）が、ナビの焼き込みはしておらず、`navbar.js` は今も同期の script で全 3,798 ページのパーサを止める（ナビの無い画面を一瞬も出さないための今の形）。(a) 帯の HTML を `lib/page.py` で焼き込むところまで進めるか (b) `document.write` をやめたことで済みとして閉じるか（回答: (b)。#254 は済みとして閉じる。navbar.js は同期の script のまま〈CHAT-1213-TOP-87〉）
+  - #417 の今の状態: 帯の高さはどこも 48px。position は relative 1,996 ページ（新しい形のページ全部）・sticky 1,800 ページ（番組の一覧と各話、live/ のまとめ単位、saikyo/ の卓のページ）・fixed 2ページ（成績・成績詳細）（回答: 案C〈CHAT-1213-TOP-87〉）
+  - #417 の案A: 全部 追随させない（relative）。sticky と fixed の規則と、帯の高さを入れる JS・余白を片付ける。1,802 ページでスマホの縦が 48px 広がるが、長いページでメニューへ戻るのに上まで送る必要が出る（回答: 採らない。案C〈CHAT-1213-TOP-87〉）
+  - #417 の案B: 全部 sticky。relative の 1,996 ページで帯の地・z-index・帯の下に開く質問欄の位置・表の見出しの `top`・`scroll-padding-top` を直す。スマホの縦が 48px（844px の 5.7%）狭くなり、直しの漏れでフォーカスが帯の下に隠れる（#179 の再発）リスクがある（回答: 採らない。案C〈CHAT-1213-TOP-87〉）
+  - #417 の案C（推奨）: fixed の2ページだけ sticky に替えて2通りにし、「追随させないのが基本。暗い地の動画のページだけ sticky」を docs/notes/design.md に書く。理由: JS で本文を下げる fixed は2ページだけで、やめれば fixed か sticky かの論点が消える。relative と sticky は系統と見た目で分かれていて混ざっていない。A・B は 1,800 ページ以上の動きを変えて得るものが「1通り」だけ（1通りにするなら、漏れが害にならない A のほうが B より安全）。成績の2ページを #734 の全体の直しで作り替える予定なら、そのときに relative にして C の直しは省ける（回答: 案C を採る〈CHAT-1213-TOP-87〉）
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 878ef43e）: https://github.com/retroeater/mj-logs/tree/main/guide/878ef43e
+ガイド文書（この版を写した時点の最新、mj d0cd1577）: https://github.com/retroeater/mj-logs/tree/main/guide/d0cd1577
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/878ef43e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md

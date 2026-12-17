@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 02:42 JST
+- 書き出した時刻: 2026-12-18 02:46 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 02:42 | check_run | cloudflare | skipped | #4049（50116912905） | 0分01秒 |
-| 2026-12-18 02:41 | check_run | cloudflare | skipped | #4048（50116793998） | 0分06秒 |
-| 2026-12-18 02:40 | check_run | cloudflare | skipped | #4047（50116523806） | 0分01秒 |
-| 2026-12-18 02:40 | check_run | cloudflare | skipped | #4046（50116513861） | 0分02秒 |
-| 2026-12-18 02:40 | check_run | cloudflare | skipped | #4045（50116513191） | 0分01秒 |
+| 2026-12-18 02:45 | check_run | cloudflare | skipped | #4056（50117651019） | 0分08秒 |
+| 2026-12-18 02:44 | check_run | cloudflare | skipped | #4055（50117512559） | 0分07秒 |
+| 2026-12-18 02:44 | check_run | cloudflare | skipped | #4054（50117505236） | 0分09秒 |
+| 2026-12-18 02:44 | check_run | cloudflare | skipped | #4053（50117395541） | 0分01秒 |
+| 2026-12-18 02:42 | check_run | cloudflare | skipped | #4052（50117035807） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -268,11 +268,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 02:43 | issues | cloudflare | success | #20（50117186152） | 0分20秒 |
 | 2026-12-18 02:18 | issues | cloudflare | success | #19（50112017803） | 0分27秒 |
 | 2026-12-17 07:37 | issues | cloudflare | success | #18（49922670359） | 0分34秒 |
 | 2026-12-17 05:10 | issues | cloudflare | success | #17（49893483061） | 0分26秒 |
 | 2026-12-16 16:24 | issues | cloudflare | success | #16（49743481713） | 0分21秒 |
-| 2026-12-15 22:31 | issues | cloudflare | success | #15（49551710774） | 0分33秒 |
 
 ## regenerate-page.yml
 
@@ -281,7 +281,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 02:41 | push | cloudflare | in_progress | #1477（50116891294） |  |
+| 2026-12-18 02:41 | push | cloudflare | success | #1477（50116891294） | 1分26秒 |
 | 2026-12-18 02:09 | workflow_dispatch | work/1217-lvp | success | #1476（50110132998） | 1分21秒 |
 | 2026-12-18 02:09 | push | cloudflare | success | #1475（50110082876） | 0分58秒 |
 | 2026-12-18 02:08 | workflow_dispatch | work/1217-lvp | failure | #1474（50109904543） | 0分50秒 |

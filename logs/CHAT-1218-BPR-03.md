@@ -69,15 +69,72 @@ CHAT-1218-BPR-02 は、2回目の自己レビューの後の直し（コミッ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-17 17:3x UTC。指示文の日付は 2026-12-18）
+
+- 0.: このログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref のコミット: `git log --all --grep='CHAT-1218-BPR-03'` は0件。`BPR` は CHAT-1217-BPR-01 からの続き（3本目。4本目以降ではない）ので識別子の重複の確認は当たらない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある。指示文の issue: なし
+- 「マージ:」の行は「承認済み（チャットで。条件つき…）」。CHAT-1218-BPR-02 と同じく、決定欄に平野さんの承認（「この指示のマージは条件つきで承認する（案A）」）があるため、docs/notes/chat-side-operations.md の #372 の例外と読んで着手した（docs/notes/branch-operations.md「「マージ: 承認済み（条件つき）」の範囲」の例外〈pro/・`scripts/tests/` だけ〉には当たらない）
+- 前提: work/1218-bpr はリモートにあり（ae9ed7c7fe）、c923715e26 を含む。hook・テストのファイル名は前提どおり
+- 0章ゲート・未マージのブランチ: `git branch -r --no-merged origin/cloudflare` は work/1218-bpr を除いて11本。各ブランチの `git diff --no-renames --name-only origin/cloudflare...<branch> -- .claude scripts/tests/test_stop_tests.py docs/notes/skills.md` はどれも空 → 止まらない
+- 取り込み: `git merge-base --is-ancestor origin/cloudflare HEAD` が偽（origin/cloudflare は 383a0c9eca）→ `git merge --no-edit origin/cloudflare`。docs/decisions/operations.md で衝突（末尾への追記どうし: こちらの「## 2026-12-18（CHAT-1218-BPR-02）」と cloudflare の「## 2026-12-18（CHAT-1218-VDS-03）」。共通の末尾の行「- 作業中の回答: なし」を git が衝突の外に出した）。両方を残して解いた（merge 03215ad609）。解いた後の該当箇所:
+
+```
+- (2)・(5)・(6)・(7) と (4)・(8) は別の指示で行う（2026-12-18、平野さん）
+- 作業中の回答: なし
+
+## 2026-12-18（CHAT-1218-VDS-03）
+
+「番組の平仄」のチャット（…）
+…
+    - (bz) 続きの指示を書く前に、前の指示の docs/decisions の「作業中の回答」も読んだか…
+- 作業中の回答: なし
+```
+
+  `git diff origin/cloudflare -- docs/decisions/operations.md` に削除の行は無い（0行）
+
+### 手順1
+
+- CHAT-1218-BPR-02 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1218-BPR-03」にした（`## 指示` 欄は変えていない）
+- 未マージのブランチの確かめは上のとおり（重なり無し）
+
+### 手順2（コミット a0fac5a6cc）
+
+| 項目 | 直し |
+|---|---|
+| (a) 入れ子の git リポジトリ | `untracked()` を `judge` で1回だけ呼び、`changed_paths` と `fingerprint` に渡す（git の呼び出しは6回のまま）。`fingerprint` は `ls-files --others` に `<dir>/` と出る未追跡の入れ子を `:(exclude,literal)<dir>/` で外して `git add -A -- :/ …` する。入れ子の中の変更では印が変わらない（skills.md に書いた）。テストを回すかどうか（`<dir>/` が docs/ の外か）は今までどおり |
+| (b) 本物の index | テスト `test_本物のindexを変えない`: 一部だけ stage（b.py を v2 で add → v3 に書き換え）・未追跡 c.py の状態で hook を呼び、index のバイト列と更新時刻、`git status --porcelain`、`git diff --cached --name-only` が前後で同じ。git status は index を書き直すことがあるので、前は status を先に、後はバイト列を先に取る |
+| (c) 30件で切る | テスト `test_落ちたテストの名前は決めた件数で切る`: `REPORT_MAX_NAMES + 5` 件の `FAIL:` で、30件目まで載り31件目は載らず「…ほか 5 件」 |
+| (d) GIT_CALLS | テスト `test_gitの呼び出しはGIT_CALLS回まで`: `hook.git` を数える wrap で、テストまで回る1回の判定の呼び出しが `GIT_CALLS` 以下 |
+| (e) 範囲の書き方 | コードの `簡略化:` と skills.md を「mj-git-guard.py の check_triggering が真になる docs（docs/notes/・docs/handover.md・docs/instruction-template.md・docs/ の .html）」に揃えた |
+
+ほか: skills.md の「同じ中身」を「本物の index を更新時刻ごと写した…本物の index は変えない」に拡張、所要時間を BPR-02 の実測（46〜51秒）に置き換えた。
+
+確かめ（#310）: 対象を1つずつ外して `python3 -m unittest scripts/tests/test_stop_tests.py`（書き換えは scratchpad の mutate3.py、終わったら元の中身に戻した）。
+
+| 外したもの | 結果 | 落ちたテスト |
+|---|---|---|
+| 入れ子を外さない（`add -A` のまま） | FAILED (failures=1) | test_コミットの無い入れ子のgitリポジトリがあっても回す |
+| 本物の index に add する（`GIT_INDEX_FILE` を渡さない） | FAILED (failures=1) | test_本物のindexを変えない |
+| 名前を30件で切らない | FAILED (failures=1) | test_落ちたテストの名前は決めた件数で切る |
+| 「ほか N 件」を書かない | FAILED (failures=1) | test_落ちたテストの名前は決めた件数で切る |
+| `GIT_CALLS` を 5 に | FAILED (failures=1) | test_gitの呼び出しはGIT_CALLS回まで |
+| git の呼び出しを1回足す | FAILED (failures=1) | test_gitの呼び出しはGIT_CALLS回まで |
+| index の更新時刻を写さない（`copyfile`、c923715e26 の直し） | FAILED (failures=1) | test_indexと同じ時刻に書き換えた中身も見分ける |
+
+戻した後: `Ran 23 tests` / `OK`（3回続けて OK）。全体: `python3 -m unittest discover -s scripts/tests` → `Ran 3473 tests in 49.761s` / `OK (skipped=1)`、`node --test scripts/tests/js/*.test.js` → `# tests 272` / `# pass 272` / `# fail 0`。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 87c8bded）: https://github.com/retroeater/mj-logs/tree/main/guide/87c8bded
+ガイド文書（この版を写した時点の最新、mj d0cd1577）: https://github.com/retroeater/mj-logs/tree/main/guide/d0cd1577
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/87c8bded/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0cd1577/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
