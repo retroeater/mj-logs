@@ -58,6 +58,30 @@ Chat-Ref: CHAT-1217-EKS-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-17）
+
+- 0 章: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 起動時の CLAUDE.md: `git log --oneline HEAD..origin/cloudflare -- CLAUDE.md` は0件（古くない）
+- 同じ Chat-Ref のコミット・識別子 EKS: `git log --all -E --grep 'CHAT-[0-9]{4}-EKS-'` と `docs/logs/CHAT-*-EKS-*.md` の追加の履歴はどちらも0件
+- 作業ブランチ: `origin/work/1217-eks` もローカルも無かったので `git checkout -b work/1217-eks origin/cloudflare`（a4b2878）
+- 未マージの work/ ブランチ（14本）の件名・差分のファイルを見た。操作の後のずれ・最悪のデータ・動きの棚卸しの点検を目的とするものは無い
+- issue の検索（REST の search/issues、`is:issue`、クローズ済みを含む。語: レイアウトシフト・CLS・最悪・transition・アニメーション・ずれ・reduced-motion・hover・はみ出し・長い名前）: 同じ目的の open issue は無い。近いもの: #593（rh_results_detail の 1100px の表の行のずれ、open）・#529（表のリンクの大きさ・画像失敗・並べ替えの表示ほか、open）・#381（closed）・#74（prefers-reduced-motion、closed）・#734・#528（open）
+- 指示文の issue の state: #381 closed・#734 open・#528 open・#186 open（指示文の記述と一致。経緯の参照なので止まる対象ではない）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 「チャット側が実物で見たこと」の照合（a4b2878）: すべて一致
+  - docs/notes/perf-baseline.md「スクリプトの全文」の m6_lab.js は `if (!e.hadRecentInput)` のときだけ CLS に足す
+  - style.css に `scrollbar-gutter: stable`（1件）・`-webkit-tap-highlight-color: transparent`（2件）・`touch-action: manipulation`（1件）・`max-height: 85dvh`（1件）。`transition` を含む行は 12 行
+  - docs/decisions/site-review.md の D5・D6 は指示文のとおり
+
+### 手順2: 生成に使うデータを読めない（止まる条件）
+
+- 生成と同じ経路は `scripts/lib/sheets.py`（Sheets API。鍵は環境変数 `SHEETS_READER_SA_KEY`）。このセッションの環境変数に無い
+- 同じ経路で1回だけ試した（`sheets.fetch_sheet(pro_sheet.SPREADSHEET_ID, pro_sheet.SHEET_NAME, ...)`）: `SheetsReadError 環境変数 SHEETS_READER_SA_KEY がありません(シートは sheets-reader の鍵で読む。Claude Code の環境には置かないので、確かめはワークフローで行う。docs/notes/sheets-reader.md)`
+- 指示文の止まる条件「生成に使うデータを読めない（別の手段を試さず、済んだ項目までを報告して止まる）」に当たる。生成物の JSON・HTML から拾うなどの別の手段は試していない。手順2は行っていない
+- 手順3（静的な棚卸し）は、手順2に当たる前に新しい文脈のサブエージェントに並行して始めていた（データを読まない・ファイルを変えない）。手順1（Playwright）は動いている。この2つは済ませて報告する
+
 <!-- guide-links -->
 ---
 
