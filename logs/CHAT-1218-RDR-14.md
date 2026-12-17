@@ -74,18 +74,39 @@ CHAT-1217-RDR-12 がマージ前の検査（check-assets.yml、run 50029590269�
 - CHAT-1217-RDR-12 のログの状態を「判断待ち / 続き: CHAT-1218-RDR-14」にし、docs/decisions/cloudflare.md に RDR-14 の決定を足した（マージより前のコミット）
 - 自己レビュー（新しい文脈のサブエージェント、1回。対象は ea81801044）: 指摘なし。証跡（レビュー側）: 足した名前はグロブ文字を含まない固定名で、ほかの項目を新たに許さない。`_headers` の `/apple-touch-icon-precomposed.png` は `/apple-touch-icon.png` と同じ Cache-Control。`.assetsignore` に当たる行は無く、ファイルは追跡され `cmp` で `apple-touch-icon.png` と同一。run 50102766702 は success・head 4b2fc33ddb（ea81801044 を含む）。許可リストを別に持つ場所（テスト・docs の一覧）は `git grep apple-touch-icon` で見つからなかった。注意: 「入れた日」はマージが JST の 12-18 のうちに済む前提
 
+
+### マージ
+
+- push の直前に再 fetch したところ cloudflare が進んでいた（CHAT-1217-RSC-77 のログと docs/decisions）。`git merge --no-edit origin/cloudflare`（bb0764e509、衝突なし、docs だけ）で取り込み、再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1217-rdr:cloudflare` → `07dd53c8fb..bb0764e509  work/1217-rdr -> cloudflare`（2026-12-18 01:37 JST。「入れた日」2026-12-18 と合う）
+- マージした差分（`git diff --no-renames --name-only origin/cloudflare...HEAD`、push の前）: `check-assets.yml`・`fetch-redirect-counts.yml`・`_headers`・`_redirects`・`apple-touch-icon-precomposed.png`・docs/decisions/cloudflare.md・docs/logs（ANL-04・RDR-11・RDR-12・RDR-14）・docs/notes（github-actions.md・redirects.md・site-findings.md）・`scripts/fetch_redirect_counts.py`・`scripts/tests/test_fetch_redirect_counts.py`
+- check-runs（bb0764e509）: Workers Builds の mj・mj-ask・mj-scheduler・mj-pros-redirect とも success
+- push で動く自動処理が生成物を変えたか: マージの後 `origin/cloudflare` は bb0764e509 のまま（`git log bb0764e509..origin/cloudflare` が空、01:41 JST 時点）。ページの生成物の変更は無い
+
+### 本番の確かめ（UA `mj-internal (CHAT-1218-RDR-14)`）
+
+- 01:38・01:39 JST はどちらも 404（反映前）。01:40 JST から:
+  - `curl -I https://ryoei.pro/jpml_logs.html` → `HTTP/2 301`・`location: /log/`（転送先の `/log/` は 200）
+  - `curl -I https://ryoei.pro/apple-touch-icon-precomposed.png` → `HTTP/2 200`・`content-type: image/png`・`cache-control: public, max-age=86400`
+- check-runs の成功だけでなく、本番の応答で確かめた
+
+### 記録
+
+- #568 にマージのコメント（https://github.com/retroeater/mj/issues/568#issuecomment-7813128821 ）と、RDR-11 から持ち越した3つの論点（ics・RSS を作るか／`.html` を省いたパスの区分／末尾の `/` なしの 404）を移したコメント（https://github.com/retroeater/mj/issues/568#issuecomment-7813134971 ）を書いた。持ち越しの論点はこの指示では決めない（指示文の前提のとおり）ので、#568 に移して残した
+- CHAT-1217-RDR-12 のログの状態の末尾に「/ 続き: CHAT-1218-RDR-14」を足した（マージより前のコミット）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1217-rdr
-- ログ: https://github.com/retroeater/mj/blob/work/1217-rdr/docs/logs/CHAT-1218-RDR-14.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-RDR-14.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1217-rdr
-- 確認用URL:
-- マージ:
+- 確認用URL: なし（本番の応答で確かめた。見た目は変えていない）
+- マージ: 済（bb0764e509）
 - issue: #568
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 判断が必要なこと: なし（#568 に移した）
+- 未確認の項目: 404 の集計の初回の予約実行は 2027-01-01 02:00 JST（`run-monthly.yml`）。そこで `docs/redirect-counts/2026-12-404.csv` のコミットと #568 のコメントの「404 のパス」の節が出るかを、run-monthly の run と #568 で見る
+- エラー: なし
 
 <!-- guide-links -->
 ---
@@ -98,4 +119,4 @@ CHAT-1217-RDR-12 がマージ前の検査（check-assets.yml、run 50029590269�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bb0764e5/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb0764e5.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f6ef715e.md
