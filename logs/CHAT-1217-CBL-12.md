@@ -56,6 +56,22 @@ CHAT-1217-CBL-11（claude.dev のブログを run-daily で RSS から取り、m
 - 作業ブランチ: origin/work/1217-cbl（99c7d409b5）とローカルが同じ。origin/cloudflare は HEAD の祖先
 - 手順1: cee881e244 の後のコミットは 99c7d409b5（CBL-11 の最後のログ。docs/logs のみ）だけで、知らないコミットは無い。#757 は open（状況: 待ち・分野: 自動化）、コメントは4件ともこのセッションのもの（7788121757・7788298092・7789236315・7790212477）で、ほかのセッションの着手中は無い。CBL-11 のログの状態に ` / 続き: CHAT-1217-CBL-12` を足した（「指示」欄は変わっていないことを diff で確かめた）
 - 手順1 未マージの work/ ブランチ（`git fetch origin` の後）: 変えるファイルに触れるのは origin/work/1103-ryo5（github-actions.md の fetch-x-posts の行）・origin/work/1115-rsc-autowrite（automation.md の別の節）・origin/work/1215-anl（github-actions.md の fetch-hit-counts・run-monthly の行）で、CBL-11 のときと同じ。同じ関数・同じ節は無い
+- 手順2 自己レビュー（docs/notes/self-review.md。新しい文脈のサブエージェントに、背景・`git show cee881e244 -- scripts` の差分・観点〈直しの正しさ・`has_doctype` の整理で DOCTYPE の見つけ方が変わらないか・広く捕まえて本当の誤りを隠さないか・テストが直しを外すと落ちるか・規約〉を渡した）。要修正なし:
+
+  | 指摘 | 扱い |
+  |---|---|
+  | 直しの正しさ: 未知・複数バイト・テキストでない codec（base64・zlib・uu）・`undefined` の宣言は、どれも「フィードを XML として読めない」になり、main は status error と終了コード1。`encodings.aliases` の全名と特殊な名前を DOCTYPE の有無で回し、漏れた例外0件・DOCTYPE ありで読めたもの0件 | 問題なし |
+  | `has_doctype` の整理: 前の形（`found` に印を付けてから例外）と今の形を無作為の20万件の入力で比べ、結果の違い0件 | 問題なし |
+  | LookupError（KeyError・IndexError を含む）を広く捕まえる: try の中はそれぞれ1呼び出しで、プロジェクトのコードは1行の `stop` だけ。隠れても「読めない」の安全側 | 問題なし（意図どおり） |
+  | 足したテスト2本: `has_doctype` 側・`read` 側のどちらを片方だけ外しても落ちる | 問題なし |
+  | 提案: `has_doctype` の `return False` が except と try の後の両方にある | 直さない（書き方だけの提案。docs/notes/self-review.md「収束」の「実装に影響しない書き方の提案は直さず、issue にコメントで移す」により #757 のコメントへ移す） |
+  | 提案: docstring に足した1行は、UTF-8 の確かめに「UTF-8 以外のフィードを受け付けない」役目もあることを書いていない | 直さない（同上。#757 のコメントへ移す） |
+
+- 手順3 取り込み: `git fetch origin cloudflare` の後も origin/cloudflare は HEAD の祖先で、取り込むコミットは無い（衝突なし）
+- 手順3 テスト: `python3 -m unittest discover -s scripts/tests` は OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は pass 268・fail 0
+- 手順3 差分の範囲（`git diff --no-renames --name-only origin/cloudflare...HEAD`）: `.github/workflows/fetch-cyber-forecast.yml`・`docs/decisions/automation.md`・`docs/logs/CHAT-1217-CBL-10.md`・`docs/logs/CHAT-1217-CBL-11.md`・`docs/logs/CHAT-1217-CBL-12.md`・`docs/notes/cloud-sessions.md`・`docs/notes/github-actions.md`・`scripts/fetch_claude_blog.py`・`scripts/morning_report.py`・`scripts/tests/test_fetch_claude_blog.py`・`scripts/tests/test_morning_report.py`。すべて範囲の内（控えのファイルは mj-logs の側に同期が作るので、このリポジトリの差分には無い）
+- 手順3 1〜11節: CBL-11 と同じ比べ（`/tmp/claude-0/s/485701656020/scratchpad/cmp11.py`）を今の HEAD でやり直し、origin/cloudflare の `morning_report.write` と12節より前（1,803字）が一致。見出しは 11 → 12
+- 手順3 docs/decisions/automation.md: CBL-11 の節にチャット側の判断（分類は出さない）を1行足し、CBL-12 の節（決定）を足した
 
 ## 報告
 
