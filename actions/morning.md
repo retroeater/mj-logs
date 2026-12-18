@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 14:15 JST（見た範囲: 2026-12-17 12:15 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-18 15:14 JST（見た範囲: 2026-12-17 13:14 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -71,22 +71,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-17 02:59 JST @claudedevs（引用） https://x.com/claudedevs/status/2133260745257234890
-  > OpenTelemetry tracing is now generally available on the Claude Platform, including Claude Platform on AWS and Claude Models on Google Cloud (Anthropic Managed).
-  >
-  > Send traces from the Messages API, Claude Managed Agents, and Claude Code to monitoring tools you already use and love.
-  >
-  > Docs: https://t.co/5hcJjBj7Je
-  - リンク: https://platform.claude.com/docs/en/manage-claude/opentelemetry
-- 2026-12-17 02:59 JST @claudedevs（返信） https://x.com/claudedevs/status/2133260746968723818
-  > New since beta:
-  > - Trace tool use into your MCP servers
-  > - Track token usage and errors
-  > - See which requests in a batch failed
-  > - Connect to more tools, with 20+ setup guides now available
-  >
-  > Blog: https://t.co/xKXwbVFrX8
-  - リンク: https://claude.com/resources/articles/agent-observability-on-the-claude-platform
 - 2026-12-17 04:00 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133275978743087178
   > The Anthropic Rust SDK is now in public beta 🦀
   >
