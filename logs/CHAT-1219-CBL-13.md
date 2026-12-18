@@ -110,18 +110,20 @@ Chat-Ref: CHAT-1219-CBL-13
 - 手順3 取り込み: `git fetch origin cloudflare` で 6721673886 まで進んでいたので `git merge --no-edit origin/cloudflare`（8f18743e43）。入ったのは CHAT-1218/1219-EKS の assets・style・docs・JS のテストで、このブランチの変えたファイルと重ならず、衝突なし
 - 手順3 取り込みの後: `python3 -m unittest discover -s scripts/tests` は OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は pass 323・fail 0。差分（`git diff --no-renames --name-only origin/cloudflare...HEAD`）は `.github/workflows/fetch-cyber-forecast.yml`・`docs/decisions/automation.md`・`docs/logs/CHAT-1219-CBL-13.md`・`scripts/fetch_claude_blog.py`・`scripts/morning_report.py`・`scripts/tests/test_fetch_claude_changelog.py`・`scripts/tests/test_morning_report.py` で範囲の内
 - 手順3 check-assets.yml を HEAD（8f18743e43）で手動実行: run 50413337248 は success
+- 手順3 マージ: push の直前に `git fetch origin cloudflare` と `git merge-base --is-ancestor origin/cloudflare HEAD`（真）を確かめ、`git push origin work/1219-cbl:cloudflare` で 6721673886..01f53152b7
+- 手順3 #757: 閉じるコメント 7856716279（7件の直しの要点・マージのコミット・12-19 の朝に【新】が初めて正しく付いたことはチャット側の確かめ）を書き、「状況: 待ち」を外して閉じた（state closed・completed）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1219-cbl
-- ログ: https://github.com/retroeater/mj/blob/work/1219-cbl/docs/logs/CHAT-1219-CBL-13.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-cbl
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-CBL-13.md
+- 比較URL: https://github.com/retroeater/mj/compare/6721673886...01f53152b7
 - 確認用URL: なし
-- マージ: 未
-- issue: #757
-- 判断が必要なこと: なし
-- 未確認の項目: なし
+- マージ: 済（cloudflare 6721673886..01f53152b7。check-assets run 50413337248 success の後）
+- issue: #757（閉じた。閉じるコメント 7856716279、「状況: 待ち」を外した）
+- 判断が必要なこと: なし（7件の直し方: 1 ワークフローの表示名を「国家サイバー統括室の X と Claude 公式（X・changelog・ブログ）の取得」に。2 `result_error` に行の呼び名の引数を足し、11節は「エントリ」、12節は「記事」、7節・10節は「投稿」のまま。3 U+2028 を `\u2028` のエスケープにして `\u2029` を足した。4 テストの `Response` に `read()` の中で投げる `error` を足し、IncompleteRead をそこから投げる〈`HTTPException` を外すと落ちる〉。5 `import http.client` を名前の順に。6 `has_doctype` の `return False` を1つに。7 `read()` の docstring に UTF-8 の確かめの役目〈UTF-8 以外のフィードを受け付けない〉を書いた。前後の見本の比べは、6通りの入力の7・10・11・12節で、違いが11節・12節の「ログの…の行を読めなかった」の2行だけ〈`## 経過`「手順2 前後の見本」〉。自己レビューの提案から: 表示名は Actions の画面のほかに mj-logs の `status.md` の「名前:」の行でも変わる〈壊れるものは無い〉）
+- 未確認の項目: 次の毎朝の実行（run-daily）の Actions の画面での新しい表示名（作業ブランチの手動実行 run 50412333344 では新しい名前で出た）
 - エラー: なし
 
 <!-- guide-links -->
