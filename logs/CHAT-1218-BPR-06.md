@@ -69,15 +69,113 @@ CHAT-1218-BPR-05 の自己レビューの提案7件のうち6件を直す。変�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: `git log --all --grep='CHAT-1218-BPR-06'` は0件。`BPR` は CHAT-1217-BPR-01 からの系列
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある。指示文の issue: なし
+- 「マージ:」の行: BPR-02〜05 と同じく、決定欄に平野さんの承認があるため #372 の例外と読んだ（変更はドキュメント・skill の文・コメントだけでもある）
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも `work/1218-bpr-fix` は無い → `git checkout -b work/1218-bpr-fix origin/cloudflare`（7e27517c92）
+
+### 手順1
+
+- `git branch -r --no-merged origin/cloudflare`（10本）の各ブランチの `git diff --no-renames --name-only origin/cloudflare...<branch> -- .claude/skills/verifier-mj .claude/hooks/mj-stop-tests.py docs/notes/skills.md docs/notes/github-actions.md docs/decisions/operations.md`: `origin/work/1103-ryo5`・`origin/work/1215-anl` が docs/notes/github-actions.md を変えている（この指示は読むだけで変えない）。ほかは空 → 止まらない
+- 前提の照合: CHAT-1218-BPR-05 のログの `## 報告` の提案 1〜7 の番号と文は指示文の前提と合う。`.claude/hooks/mj-stop-tests.py` の `簡略化:` は23行目と176行目の2か所で、7 は176行目（「root がリポジトリの最上位でないと」）
+- 1 の入力名: `.github/workflows/regenerate-page.yml` の `workflow_dispatch` の入力に `dry_run`（「変わったファイルの名前と行数だけを実行サマリに出す」）と `compare_ref`（「dry_run のとき、このブランチ・コミットのコードでも同じ対象を続けて生成し、生成物の違うファイルの名前と行数を出す(新旧の比べ、#557。値は出さない)」）がある。docs/notes/github-actions.md「regenerate-page.yml」は結果を注釈で返すと書き、値の例に `compare_ref: origin/cloudflare` を挙げる → 案のまま書ける
+- `/writing-for-agents` を読んだ（pointer の先頭の語、no-op の削除、正は1か所）
+
+### 手順2（コミット 4451b7cac4）
+
+| 提案 | 直したところ |
+|---|---|
+| 1 | SKILL.md「生成物」: 「`dry_run` と `compare_ref: origin/cloudflare` で手動実行し、新旧で中身の違うファイルの名前と行数を注釈で見る（中身は出ない）。変えるつもりの無いファイルが出ていないことを確かめる」 |
+| 2 | SKILL.md の1の冒頭: `git diff --name-only $(git merge-base origin/cloudflare HEAD)`（コミット済みと未コミット）と `git ls-files --others --exclude-standard`（未追跡）。未コミットの3ファイルと未追跡の `docs/zz_probe.tmp` を置いて回し、前者が4件（コミット済み1・未コミット3）、後者が `docs/zz_probe.tmp` を返した。古い `git diff --name-only origin/cloudflare...HEAD` はコミット済みの1件だけ |
+| 3 | SKILL.md: 入力の部品の行を「手順の正の項に挙げた操作をプレビューで行い、iPhone の実機の分は報告に書く」に（操作の列挙は docs/instruction-template.md だけに）。「組み込みの `/verify` からもこの skill が読まれる。」を削った（その事実は docs/notes/skills.md「入れている skill」にある）。description の先頭「ryoei.pro（mj）で」を削った |
+| 4 | docs/notes/skills.md「コンテキストの負荷」: 「どれも `/context` の表示の概算で、日本語の description は実際にはこれより多いことがある〈verifier-mj の description は71文字〉」を足した |
+| 6 | SKILL.md「ページの見た目」: 「生成物が変わる変更（生成スクリプト・その部品）は、先に生成物を作業ブランチにコミットしてから開く」 |
+| 7 | hook の176行目の `簡略化:` のコメントに「未追跡のパスが root からの相対になって docs/ の判定もずれ」を足した |
+
+### 手順3（確かめ）
+
+- hook の差分（`git diff origin/cloudflare...HEAD -- .claude/hooks/mj-stop-tests.py` の変わった行）:
+
+```
+-        # 簡略化: root がリポジトリの最上位でないと、テストを root から回して落ちたと誤って止め（exit 2）、root の外の未追跡の入れ子でも add -A が故障になる。要れば rev-parse --show-toplevel を root にする
++        # 簡略化: root がリポジトリの最上位でないと、テストを root から回して落ちたと誤って止め（exit 2）、未追跡のパスが root からの相対になって docs/ の判定もずれ、root の外の未追跡の入れ子でも add -A が故障になる。要れば rev-parse --show-toplevel を root にする
+```
+
+  変わった行は2行とも `#` で始まるコメントの行
+- `python3 -m unittest discover -s scripts/tests` → `Ran 3481 tests in 43.893s` / `OK (skipped=1)`。`node --test scripts/tests/js/*.test.js` → tests 276・pass 276・fail 0
+- check-assets を 4451b7cac4 で手動実行（run 50203072051）→ success
+- skill の呼び出し: 変える前（Skill ツールで `verifier-mj`）→ 読み込まれた。変えた後（同じ）→ 新しい本文で読み込まれ、Skill ツールの一覧の description も新しい文になった。`claude -p "/context" --permission-mode plan` の Skills の内訳は前後とも `verifier-mj | Project | ~30`（Skills の合計 7.4k も同じ）
+- 直した skill をこの指示の差分に使った: 1の2つのコマンドは `.claude/hooks/mj-stop-tests.py`・`.claude/skills/verifier-mj/SKILL.md`・`docs/logs/CHAT-1218-BPR-06.md`・`docs/notes/skills.md`、未追跡0件。`.assetsignore` に `docs`・`.claude` があり配信されないので「ページの見た目」「入力の部品」「生成物」「Worker」の行には当たらない。当たるのは「本番（マージの後）」の行だけで、check-runs を見る（マージの節に書く）
+
+### マージ
+
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` → 真（取り込み不要、衝突なし）
+- 差分の範囲（`git diff --name-only origin/cloudflare...HEAD`）: `.claude/hooks/mj-stop-tests.py`（コメントの行だけ）・`.claude/skills/verifier-mj/SKILL.md`・`docs/decisions/operations.md`・`docs/logs/CHAT-1218-BPR-06.md`・`docs/notes/skills.md`。`.claude/settings.json`・`scripts/`・CLAUDE.md・docs/handover.md・docs/instruction-template.md・docs/notes/chat-side-operations.md は変えていない（`git diff --quiet` で確かめた）
+- `git push origin work/1218-bpr-fix:cloudflare` → `7e27517c92..455d15f211`
+- マージ後の check-runs（455d15f211、verifier-mj の「本番」の行）: `Workers Builds: mj` success（01:43:27Z）。ほかは skipped。変えたファイルはどれも配信されないため、本番の中身との比べは対象なし
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-bpr-fix
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-BPR-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/7e27517c92...455d15f211
+- 確認用URL: なし
+- マージ: 済み（`7e27517c92..455d15f211`）
+- issue: なし
+- 判断が必要なこと:
+  - 「マージ:」の行の読み: BPR-02〜05 と同じく、決定欄に平野さんの承認があるので #372 の例外と読んだ
+  - 提案 4 の数字: description を71文字に縮めた後も `/context` の表示は `verifier-mj ~30` のままで、表示が実際のトークン数を表していないことの裏付けになった。実際の数は数えていない（数える手段がこのセッションに無い）
+  - 直した後の SKILL.md の全文（4つの逆引用符で囲んだ中がファイルのまま）:
+
+````
+---
+name: verifier-mj
+description: 変えたページの見た目・動き・生成物・Worker を実物で確かめる入口。テストの後、報告の前に、変えたものの種類から確かめ方の文書の節を選ぶ。
+---
+
+変えたものを、テストとは別に実物で確かめる。手順の正は下に挙げる文書の節で、ここは入口だけを持つ。
+
+## 1. 変えたものから確かめ方を選ぶ
+
+`git diff --name-only $(git merge-base origin/cloudflare HEAD)`（コミット済みと未コミット）と `git ls-files --others --exclude-standard`（未追跡）を合わせて見て、当たる行をすべて行う。
+
+| 変えたもの | 確かめ方 | 手順の正 |
+|---|---|---|
+| ページの見た目（手書きの HTML・CSS・ページの JS、生成のページ） | 作業ブランチを push し、プレビューを headless Chrome（Playwright）で開いて、変えた箇所を PC と狭い幅で撮る。生成物が変わる変更（生成スクリプト・その部品）は、先に生成物を作業ブランチにコミットしてから開く（しないとプレビューは本番と同じ中身）。共通のクラスを変えたら、それを使う全ページを撮る | docs/notes/cloudflare.md「work/ ブランチのプレビュー」、docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」、docs/notes/cloud-sessions.md「ローカル確認の代わりにプレビュー」、docs/notes/design.md、docs/notes/self-review.md「渡すもの」 |
+| 入力の部品（検索欄・候補・絞り込み） | 手順の正の項に挙げた操作をプレビューで行い、iPhone の実機の分は報告に書く | docs/instruction-template.md の入力の部品の項 |
+| 生成物（`scripts/generate_*.py` とその部品・共有の定数） | 対象ページを指定した `regenerate-page.yml` を `dry_run` と `compare_ref: origin/cloudflare` で手動実行し、新旧で中身の違うファイルの名前と行数を注釈で見る（中身は出ない）。変えるつもりの無いファイルが出ていないことを確かめる。共有の部品なら、マージ前に all を1回 | docs/notes/github-actions.md「regenerate-page.yml」「ワークフローを手動実行するとき」、docs/notes/static-generation.md「生成スクリプトの構成」 |
+| Worker（`workers/<名前>/`） | `workers/<名前>/test/` を回し、マージ前に作業ブランチで `check-assets.yml` を手動実行する | CLAUDE.md「判断・作業の原則」のテストの行 |
+| 本番（マージの後） | check-runs の成否と、本番が新しい版を返すか（生成物・`assets/` を取得して手元と比べる）。まとめて要求するときは UA に `mj-internal` を含める | docs/notes/cloudflare.md「ビルド成否と本番の確認範囲（check-runs）」 |
+
+## 2. 証跡を残す
+
+実行したコマンドと出力の要点（件数・成否・HTTP の状態・撮った画像の場所）をログの `## 経過` に書く（docs/notes/self-review.md「検証の証跡」）。
+撮った画像は作業ブランチの `docs/logs/<Chat-Ref>/` に置いてよい。
+
+プレビューの URL は非公開として扱い、ターミナルへの最終報告の「確認用:」の行にだけ書く（CLAUDE.md「作業ログ」）。
+プレビューに届かず確かめられなかったものは、「未確認の項目」に書く。
+
+完了: 1 の表で当たった行の確かめがすべて、成否つきで `## 経過` にある。
+````
+
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7d71ef4d）: https://github.com/retroeater/mj-logs/tree/main/guide/7d71ef4d
+ガイド文書（この版を写した時点の最新、mj a5ecf70f）: https://github.com/retroeater/mj-logs/tree/main/guide/a5ecf70f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c30ee263.md
