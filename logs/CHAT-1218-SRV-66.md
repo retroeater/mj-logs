@@ -95,15 +95,57 @@ CHAT-1218-SRV-65 で作り、判断待ちで止めたケーキと輪の土台（
 - 決定4の行き先も同じスクリプトで押し直した: #1・#9・#12・#23 とも `/pro/<slug>/#pro_plans`、見出しが画面の上端
 - 既知のノイズ（Cloudflare Web Analytics・note の画像）はコンテナのネットワークの制限で両方とも落ち、差には出ていない
 
+### マージ前の検査
+
+- check-assets.yml を work/1218-srv（bea6a533f2）で手動実行: run 50320279666 success
+- push の直前の再 fetch で origin/cloudflare が2回進んでいた（QIZ-06・07・RSC-78 のマージとログ）。そのたびに `git merge --no-edit origin/cloudflare` で取り込んだ。衝突なし（docs/decisions/pros.md は LVP-140 の節が SRV-65 の節の前に入り、自動で両方残った）
+  - 1回目の取り込み（7f083b84d2）は assets/quiz.js などのコードを含むので、テストを流し直した: `python3 -m unittest discover -s scripts/tests` Ran 3511 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` 302件 pass・fail 0
+  - 2回目（4796cd329b）は docs/logs/CHAT-1218-RSC-78.md の1行だけ
+
+### マージ
+
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめて `git push origin work/1218-srv:cloudflare`
+- push の範囲: `247b8f7ee0..4796cd329b  work/1218-srv -> cloudflare`
+
+### 本番の確かめ
+
+- 4796cd329b の check-run「Workers Builds: mj」: completed success
+- `https://ryoei.pro/assets/marks.js` に今回の版の印（`SUGGEST_KEY_PREFIX`）があることを確かめた
+- `https://ryoei.pro/pro/marks.json`: 200・application/json。中身はマージで入った版（work/1218-srv の bot のコミット 9c392f62d2 で作った 2026-12-18 の版）と1バイトも違わない（`cmp`）。毎朝の再生成の前なので、明日の朝から作り直される
+- Chromium（390px、UA に mj-internal）で本番のトップと /pro/ を開いた:
+
+| ページ | 読んだもの | `.mj-mark` | ページの JS のエラー |
+|---|---|---|---|
+| / | 200 /assets/marks.js・200 /pro/marks.json・200 /assets/marks.css | 1（輪。誕生日の面の今日の放送対局の選手） | なし |
+| /pro/ | 同じ3本が 200 | 17（ケーキ・輪） | なし |
+
+- コンソールのエラーはトップ4件・/pro/ 1件あったが、すべてコンテナのネットワークの制限で落ちた外部の要求（Cloudflare Web Analytics・note の画像）。それを除いて0件
+- #775 に結果をコメント: issuecomment-7844162442
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-SRV-66.md
+- 比較URL: https://github.com/retroeater/mj/compare/247b8f7ee0...4796cd329b
+- 確認用URL: 本番（ryoei.pro）。この版で見えるはずの印: 今日（12/18）が誕生日の在籍者（/pro/ の表の赤木クロなど）の写真の右上のケーキと、今日の放送対局の在籍者（トップの誕生日の面の高野宏治）の写真の朱の輪
+- マージ: した（247b8f7ee0..4796cd329b、2026-12-18。check-assets run 50320279666 success の後）
+- issue: #775（着手 issuecomment-7843940639、結果 issuecomment-7844162442。open のまま: slug の手がかりを足す箇所が次の指示で残る）
+- 判断が必要なこと: なし（次の指示で扱うもの: slug の手がかりを足す箇所、`scripts/tests/js/fake_dom.js` の `textContent` のテストの穴、トップの誕生日の面をなくす伝言に `NO_CAKE` を添えること）
+- 未確認の項目:
+  - 明日の朝の再生成で `pro/marks.json` が作り直されること（マージ後の初回の朝は 2026-12-19）
+  - iPhone の実機での本番の見え方（Chromium だけで確かめた。プレビューは平野さんが iPhone で見ている）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d1989469）: https://github.com/retroeater/mj-logs/tree/main/guide/d1989469
+ガイド文書（この版を写した時点の最新、mj 4796cd32）: https://github.com/retroeater/mj-logs/tree/main/guide/4796cd32
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ba24dac1.md
