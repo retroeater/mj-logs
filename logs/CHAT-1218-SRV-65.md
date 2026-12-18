@@ -179,6 +179,131 @@ CHAT-1215-SRV-63 の判断が必要なこと（#775 issuecomment-7764277844、�
 
 - レビュー中に見つけた候補の key の前置きの不具合は、自分で先に見つけて直していた（b81ee28421）
 
+### 自己レビュー（2回目、b81ee28421..4c5d7f4a16 の差分だけ）
+
+| 指摘 | 扱い |
+|---|---|
+| 頭の1字の丸だけのリンクの直しを確かめるテストが無い。fake_dom.js の `textContent` が子孫の字を合わせないので、旧の判定でも新の判定でも区別できない（要修正） | 見送り（下の「判断が必要なこと」）。コードの動きはプレビューで実測した（上の「包む前後の寸法」の最後の項）。fake_dom.js は全ページの JS のテストの共通の部品で、`textContent` を子孫まで合わせると他のテスト（297件）の前提が変わるため、2回目の後に直さず次の指示に回す |
+| aria-label の無いリンクを使い回して写真を描き直すと、見えない文字が2つになる（検討） | 意図どおり（使い回す実装は今のコードに無い〈レビューも同じ結論〉。aria-label の側の守りは残す） |
+| 包みに見えない文字を入れる形（個別ページの名前の面）では「、」の位置が前になる（検討・軽微） | 意図どおり（名前は別の見出しの要素で、続けて読まれない） |
+| `a:has(> .mj-mark > img:first-child)` の当たり過ぎ（確認） | 問題なし（レビューの結論） |
+| 提案3件（`catch {`、注記2か所の言い回し） | 見送り（2回目の後にコードを変えないため。次の指示で直すなら一緒に） |
+
+- テスト（最後のコードのコミット 4c5d7f4a16 の状態）: `python3 -m unittest discover -s scripts/tests` 3494件 OK（skipped 1。4c5d7f4a16 は marks.css だけの変更で、Python のテストの対象外）、`node --test scripts/tests/js/*.test.js` 298件 pass
+
+### 受け持ちの外のファイルの差分（全文。PRP・TOP の伝言の確かめ用）
+
+`git diff origin/cloudflare...HEAD -- scripts/generate_pro_pages.py navbar.js`（基点 e299f9757f）:
+
+```diff
+diff --git a/navbar.js b/navbar.js
+index 25b14f6237..b080f608c7 100644
+--- a/navbar.js
++++ b/navbar.js
+@@ -141,6 +141,10 @@ function mjNavBand(current) {
+ 	var script = document.createElement('script')
+ 	script.src = '/assets/nav.js'
+ 	document.head.append(script)
++	// 丸い写真のケーキと輪(#775)
++	var marks = document.createElement('script')
++	marks.src = '/assets/marks.js'
++	document.head.append(marks)
+ }
+ 
+ // NAV_ITEMS に今いる項目の印を付けた一覧(window.mjNavItems の形: {label, href, target, current} と {label, children, current})。
+diff --git a/scripts/generate_pro_pages.py b/scripts/generate_pro_pages.py
+index f3d9bc92fc..36420c7a95 100644
+--- a/scripts/generate_pro_pages.py
++++ b/scripts/generate_pro_pages.py
+@@ -132,6 +132,10 @@ CLEAR_LABEL = "絞り込みを解除"  # 絞り込みの1行の「✕ 解除」
+ NONE_TEXT = "該当する選手はいません"  # 絞り込みで0人のときだけ見える文(live/・title/ と同じ、#412。PRP-21 の L4)
+ FAV_EMPTY = "お気に入りの選手はまだいません。選手のページの ☆ で追加できます"  # 「個別ページ」をやめた(2026-11-30 の決定 T7)
+ PLANS_FILE = "plans.json"  # 全在籍者の今後の予定(新しいトップ〈#101〉のお気に入りの予定が読む。2026-11-03 の決定)
++MARKS_FILE = "marks.json"  # 丸い写真のケーキと輪の元(assets/marks.js が全ページで読む。#775、2026-12-18 の決定 5)
++# 誕生日は昨日から3日後まで、放送対局・最強戦の卓は今日と明日。読む側が端末の時計の日本時間の今日で引くので、生成の後に0時をまたいでも、
++# 生成が止まった翌日も今日のキーがある
++MARKS_BIRTHDAY_DAYS, MARKS_LIVE_DAYS = range(-1, 4), range(0, 2)
+ SEARCH_FILE = "search.json"  # 選手を探す部品の索引
+ COMPARE_PLACEHOLDER = "選手名"  # 比較ページの左右の入力欄の薄い文字(2026-12-04 の決定)
+ COMPARE_SIDES = (("a", "1人目の選手を選ぶ（選手名で検索）"), ("b", "2人目の選手を選ぶ（選手名で検索）"))  # ?a=・?b= の側と読み上げの名前
+@@ -1825,6 +1829,24 @@ def plans_json(site):
+     return json.dumps({"plans": rows}, ensure_ascii=False, separators=(",", ":")) + "\n"
+ 
+ 
++def marks_json(site, today):
++    """pro/marks.json: {"birthdays": {"MM-DD": [slug]}, "live": {"YYYY-MM-DD": [slug]}}(#775)。キーは MARKS_* の日の全部(空でも置く)。
++    live は放送対局(対局者・実況・解説)と最強戦の卓。道場部ゲストは入れない(2026-12-18 の決定 3)。
++    簡略化: 2/29 生まれは閏年の 2/29 にだけ入る(サイトのトップの誕生日の面と同じ。平年に寄せるならここ)"""
++    days = [today + datetime.timedelta(days=d) for d in MARKS_BIRTHDAY_DAYS]
++    birthdays = {d.strftime("%m-%d"): [] for d in days}
++    live = {(today + datetime.timedelta(days=d)).isoformat(): set() for d in MARKS_LIVE_DAYS}
++    for pro in site.pros:
++        _label, key = birthday_parts(pro.birthday)
++        if key in birthdays:
++            birthdays[key].append(pro.slug)
++        for plan in site.plans.get(pro.name, []):
++            if plan.kind in (KIND_LIVE, KIND_SAIKYO) and plan.date in live:
++                live[plan.date].add(pro.slug)
++    data = {"birthdays": {k: sorted(v) for k, v in birthdays.items()}, "live": {k: sorted(v) for k, v in live.items()}}
++    return json.dumps(data, separators=(",", ":")) + "\n"
++
++
+ def ics_text(text):
+     """TEXT の値のエスケープ(RFC 5545 3.3.11)"""
+     return text.replace("\\", "\\\\").replace(";", "\\;").replace(",", "\\,").replace("\r\n", "\\n").replace("\n", "\\n")
+@@ -2064,7 +2086,8 @@ def remove_stale(slugs):
+ 
+ 
+ def main():
+-    site = prepare()
++    today = datetime.datetime.now(JST).date()
++    site = prepare(today=today)
+     started = time.time()
+     drawn, kept, removed_images, skipped = draw_ogp(ogp_images(site), ogp_renderer(houou_pages.race_page.print_warning))
+     print(f"選手別の OGP 画像: 描いた {drawn}枚・描き直さなかった {kept}枚・消した {removed_images}枚・描かなかった {skipped}枚"
+@@ -2072,6 +2095,7 @@ def main():
+     write(OUTPUT_DIR / "index.html", render_top(site))
+     write(OUTPUT_DIR / SEARCH_FILE, search_index(site))
+     write(OUTPUT_DIR / PLANS_FILE, plans_json(site))
++    write(OUTPUT_DIR / MARKS_FILE, marks_json(site, today))
+     write(OUTPUT_DIR / COMPARE_FILE, compare_json(site))
+     write(OUTPUT_DIR / COMPARE_DIR / "index.html", render_compare(site))
+     for pro in site.pros:
+@@ -2099,6 +2123,7 @@ def run_check():
+         result.attempt("AI 検索のプロフィール", ask_profiles, site)
+         result.attempt("_redirects の区画", redirects_content, site, live_pages.REDIRECTS_PATH.read_text(encoding="utf-8"))
+         result.attempt("今後の予定の JSON", plans_json, site)
++        result.attempt("ケーキと輪の JSON", marks_json, site, datetime.datetime.now(JST).date())
+         result.attempt("比較ページ", render_compare, site)
+         result.attempt("比較ページの JSON", compare_json, site)
+         for pro in site.pros:
+```
+
+### cloudflare との差（報告の時点）
+
+- origin/cloudflare は着手後に進んだ（WRT-07 のマージ〈navbar.js の 404 の分岐・assets/nav.js の1行〉と毎朝の再生成など）。`git merge-tree` で衝突なし。マージする指示で取り込む
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1218-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1218-srv/docs/logs/CHAT-1218-SRV-65.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-srv
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページ: wayhome/・saikyo/players/・houou/players/・pro/・pro/<slug>/・pro/compare/・トップ（誕生日の面・AI 検索）。この版で見えるはずの印: 今日（12/18）が誕生日の在籍者（pro/ の表の赤木クロなど）の写真の右上のケーキ、今日の放送対局の在籍者（トップの誕生日の面の高野宏治など）の写真の朱の輪
+- マージ: しない（指示の「判断待ちで止まる」。決定の記録も先に入れていない）
+- issue: #775（着手コメント issuecomment-7836174058。open のまま）
+- 判断が必要なこと:
+  1. マージの可否。受け持ちの外の `scripts/generate_pro_pages.py`（PRP）と `navbar.js`（TOP）の差分の全文は `## 経過`「受け持ちの外のファイルの差分」。マージすると毎朝の pro/ の再生成で pro/marks.json が日ごとに変わり、全ページが marks.js（と印のある日は marks.css）を読む
+  2. 誕生日の日数。指示文の「昨日〜3日後の4日分」は日数が合わない（昨日〜3日後は5日）。5日分（昨日・今日・1〜3日後）のキーを書いた（どちらの読みも含む）。4日にするなら昨日か3日後のどちらを外すか
+  3. 2回目のレビューの要修正（テストの穴）を見送った。頭の1字の丸だけのリンクの行き先の判定を node のテストで押さえるには、共通の部品 `scripts/tests/js/fake_dom.js` の `textContent` を子孫の字まで合わせる形に変える必要がある（他のテストへの影響を見る）。動きはプレビューで実測済み。次の指示で直すか
+  4. 撮影で印を出すため、marks.json と AI 検索の答えを Playwright の route で差し替えた（今日の実データでは #1・#9・#12・#23 の選手に印が無い）。実データだけで見えるのは #21・#26 など
+  5. お気に入りの誕生日の行（#29）は `/pro/<slug>/` へのリンクなので、今の時点でケーキが付く（決定9の向き。行の形は次の指示で見る）
+- 未確認の項目:
+  - 本番での見え方（マージしていない）
+  - #18・#24・#27・#28 は撮っていない（指示の「少なくとも」の範囲外。slug の手がかりは同じ形なので付く見込みだが、実物では見ていない）
+  - 実機（iOS Safari など）での見え方。撮影は Chromium だけ
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
