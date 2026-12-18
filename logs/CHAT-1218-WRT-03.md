@@ -53,6 +53,70 @@ WRC 第20期の通過ボーダーが29位に変わったので、平野さんが
 
 ## 経過
 
+### 着手前の確認
+
+- 0.: このログの「指示」欄の末尾は、指示文の最後の行と一致
+- Chat-Ref の重複: `CHAT-1218-WRT-03` のコミット 0件
+- 作業ブランチ: `work/1218-wrt-3` はローカル・リモートとも無かったため `git checkout -b work/1218-wrt-3 origin/cloudflare`（起点 5fa1068631。WRT-02 のログと決定は cloudflare に入っている）
+- #365: Open。最後の着手中コメントはこのセッションの WRT-01 のもの（WRT-02 で結果を書いた）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある。「マージ:」は「承認済み（チャットで。…）」で「承認済み（条件つき）」ではない。コード・ワークフローは変えない
+- 続きの本数: WRT-01 → WRT-02 → WRT-03 の3本目（4本目以降ではない）
+- 対象ページは WRT-02 の「手順1」と同じ `jwrc_pages ask_data_jwrc pro_pages`
+
+### 手順1: check と dry_run
+
+- 実行中の run（起動の前、REST の `actions/runs?status=…` で in_progress・queued・waiting・pending・requested）: queued の 47899610594（候補の調べもの、2026-12-07、ジョブ 0件）だけ。シートを読み書きする実行は動いていない
+- check（work/1218-wrt-3）: run 50239915840（https://github.com/retroeater/mj/actions/runs/50239915840 ）success、注釈「check: 止まるページなし」
+  - jwrc_pages: 「JWRC」シート 1770行（**表示 Y: 1770行**。見込みどおり）。選手 370名（WRT-02 と同じ）。通過率の表示対象が 53件 → 52件（49〜52位が 0.429）。通過回数・連続通過回数の表示対象は WRT-02 と同じ
+  - 警告 10件は WRT-02 と同じ顔ぶれ（「別名」の3件×2ページ〈安斎広昭・古後雅敏・斎藤等〉、「書籍」13タイトル、Pillow なし、/live の「【3】手動補正」の非公開 12件・未確認 48件）。楊旭暉・エドウィン・南ていかに関わる警告は無い
+- dry_run（cloudflare）: run 50240145896（https://github.com/retroeater/mj/actions/runs/50240145896 ）success。変わったファイル **18件**（全件）:
+
+```
+jwrc/ask-players.json +1 -1
+jwrc/race/20-0.json +1 -1
+jwrc/ranking/pass-rate/index.html +12 -13
+jwrc/results/南ていか.json +1 -1
+jwrc/results/古本和宏.json +1 -1
+jwrc/results/土井悟.json +1 -1
+jwrc/results/大和.json +1 -1
+jwrc/results/大鹿糠文也.json +1 -1
+jwrc/results/小林正和.json +1 -1
+jwrc/results/岡田茂.json +1 -1
+jwrc/results/新谷翔平.json +1 -1
+jwrc/results/早川林香.json +1 -1
+jwrc/results/柴田航平.json +1 -1
+jwrc/results/砂子直信.json +1 -1
+jwrc/results/福光聖雄.json +1 -1
+jwrc/results/阿部謙一.json +1 -1
+jwrc/search.json +1 -1
+workers/ask/data-jwrc.json +1 -1
+```
+
+- 分類: **(i) 18件すべて**（jwrc/ 17件と data-jwrc.json）。**(ii) 0件**（pro/ の南ていかのページは変わらない。pro/ の WRC のカードは「N期出場」だけで、通過は出さないため）。**(iii) 0件**
+- JWRC タブの第20期が見込みと合うかは、シートを Code の環境から読めないので（WRT-01 のログ）、check の行数（1770）と dry_run の変わったファイルで見て、行ごとの照らし合わせは手順2の生成物で行った（食い違えば revert する手順）
+
+### 手順2: 本番の再生成と照合
+
+- 起動の直前の実行中の run: queued の 47899610594 だけ
+- run 50240372932（https://github.com/retroeater/mj/actions/runs/50240372932 ）: success。再生成のコミット **e3878451f9**。変更は 18件で、dry_run の一覧とパスが完全に一致（サイトマップは変わらない。jwrc/ の lastmod は WRT-02 で 2026-12-18 になっている）
+- 照合（`jwrc/race/20-0.json` を WRT-02 の後〈5fa1068631〉の版と比べた）:
+  - 93人、**「通過」29・「敗退」64**。1〜29位が「通過」、30〜93位が「敗退」。29位 八木ヒカル 通過、**30位 南ていか 敗退**
+  - WRT-02 の後との違いは **30位 南ていかの `result`（通過 → 敗退）の1か所と、表の通過ライン `up.count` 30 → 29 だけ**。ほかの92行は全キー（名前・写真・x・cum・end・slug・result）が同じ
+- ほかのファイル:
+  - `jwrc/results/南ていか.json`: 第20期の行 `[20, 0, "予選", 30, "敗退", 75.8, …]`、最高到達 `予選通過（20期・18期・16期）` → `予選通過（18期・16期）`
+  - `workers/ask/data-jwrc.json`: 違いは南ていかの第20期の「結果」（通過 → 敗退）と、ランキング「通過率」の entries だけ
+  - ほかの13人の results・`jwrc/ranking/pass-rate/`: 通過率のランキングで南ていかが外れたことによる順位の変化（自己レビューで確かめた。下）
+- 楊旭暉・エドウィン（「連盟プロ以外」への登録）: 生成物は変わらない。順位変動の第20期の表には前と同じく名前だけで載り（写真・x・slug なし、結果 敗退）、個人成績・pro/ のページは無い（在籍者だけを載せる既存の形）。check の選手数も 370名で変わらない
+- 本番の反映: コミット e3878451f9 の check-run は `Workers Builds: mj` success（2026-12-18T06:31:39Z）・`Workers Builds: mj-ask` success（06:31:41Z）。本番（UA に `mj-internal`、`?v=` に未使用の値）で:
+  - `jwrc/race/20-0.json` HTTP 200、生成物とバイト単位で同じ。`jwrc/results/南ていか.json` の第20期は `[20, 0, "予選", 30, "敗退", 75.8, [-2, 87.3, -50, -6.9, 47.4]]`
+  - Playwright（Chromium）で描いた順位変動 `jwrc/race/`（題「第20期」）: 「通過ライン」の帯（`mj-race-band up`）は縦位置 1184px で、29位 八木ヒカル（1157px）と30位 南ていか（1225px）の間。読み上げ用の「n位、通過ライン」は 1〜29位
+  - 個人成績 `jwrc/players/?name=南ていか`: 期別の先頭が「20期 +75.8 30位 敗退」、名前の面は「最高到達 予選通過（18期・16期）」「出場 6期（通過2回）」
+  - 確かめたのは本番の HTML・JSON と、このセッションのブラウザでの描画まで
+
+### 手順3: 記録
+
+- docs/decisions/operations.md に「2026-12-18（CHAT-1218-WRT-03）」を足し、CHAT-1218-WRT-01 の節の「1〜30位を『通過』」の行に「→ 置き換え: 2026-12-18（CHAT-1218-WRT-03）」を付けた
+
 ## 報告
 
 - 状態: 対応中
