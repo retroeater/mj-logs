@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 04:18 JST（見た範囲: 2026-12-18 02:18 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-19 08:05 JST（見た範囲: 2026-12-18 06:05 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -27,6 +27,7 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1219-MVK-01.md（着手 2026-12-19） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1219-MVK-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -37,9 +38,6 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-17 18:28 JST https://x.com/cyber_forecast/status/2133494584080744557
-  > 【事業者向け】国家サイバー統括室は、年末年始におけるセキュリティに関する注意喚起を情報処理推進機構と連名で発出しました。長期休暇期間においても引き続き警戒いただくとともに、セキュリティ対策や脆弱性への対応等について、今一度確認いただくようお願いいたします。 https://t.co/cCXZCf5lnk
-  - リンク: https://www.cyber.go.jp/pdf/press/261217_nenmatsunenshi.pdf
 - 2026-12-17 23:32 JST https://x.com/cyber_forecast/status/2133570931343999067
   > 【事業者向け】2026年12月17日23時過ぎ（日本時間）、PHPにおいて、深刻度「重大」を含む複数の脆弱性情報及び修正パッチが公開されました。対象環境の管理者は、影響の有無を確認の上、アップデートの適用など必要な対策をお願いします。
   > https://t.co/XbnNZSViUl
@@ -102,7 +100,7 @@
 - 【新】#691 /live の掲載の保留（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/691
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/572
-- 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-18） https://github.com/retroeater/mj/issues/568
+- #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-18） https://github.com/retroeater/mj/issues/568
 - 【新】#545 帰り道の新しい回（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/545
 - #506 予約実行の起動（最終更新 2026-12-17） https://github.com/retroeater/mj/issues/506
 - 【新】#481 予定表の変化（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/481
