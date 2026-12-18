@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 01:14 JST
+- 書き出した時刻: 2026-12-19 01:18 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-19 01:13 | workflow_dispatch | work/1219-qiz | in_progress | #2926（50335333161） |  |
+| 2026-12-19 01:17 | workflow_dispatch | work/1215-prp | in_progress | #2927（50336147246） |  |
+| 2026-12-19 01:13 | workflow_dispatch | work/1219-qiz | success | #2926（50335333161） | 1分27秒 |
 | 2026-12-19 01:07 | workflow_dispatch | work/1219-qiz | success | #2925（50334181233） | 1分27秒 |
 | 2026-12-19 01:03 | workflow_dispatch | work/1218-top | success | #2924（50333571367） | 1分11秒 |
 | 2026-12-19 01:02 | workflow_dispatch | work/1219-rsc-79-log | success | #2923（50333229370） | 1分24秒 |
-| 2026-12-19 01:00 | workflow_dispatch | work/1219-rsc-79-log | success | #2922（50332847303） | 1分20秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 01:15 | check_run | cloudflare | skipped | #4218（50335846296） | 0分10秒 |
+| 2026-12-19 01:15 | check_run | cloudflare | skipped | #4217（50335828524） | 0分08秒 |
+| 2026-12-19 01:14 | check_run | cloudflare | skipped | #4216（50335598324） | 0分01秒 |
+| 2026-12-19 01:14 | check_run | cloudflare | skipped | #4215（50335584190） | 0分02秒 |
 | 2026-12-19 01:12 | check_run | cloudflare | skipped | #4214（50335298697） | 0分09秒 |
-| 2026-12-19 01:12 | check_run | cloudflare | skipped | #4213（50335284553） | 0分09秒 |
-| 2026-12-19 01:12 | check_run | cloudflare | skipped | #4212（50335211132） | 0分01秒 |
-| 2026-12-19 01:09 | check_run | cloudflare | skipped | #4211（50334592439） | 0分01秒 |
-| 2026-12-19 01:08 | check_run | cloudflare | skipped | #4210（50334427290） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -288,7 +288,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-19 01:13 | workflow_dispatch | work/1215-prp | in_progress | #1512（50335390417） |  |
+| 2026-12-19 01:13 | workflow_dispatch | work/1215-prp | success | #1512（50335390417） | 1分27秒 |
 | 2026-12-19 00:47 | push | cloudflare | success | #1511（50330560767） | 3分56秒 |
 | 2026-12-19 00:17 | workflow_dispatch | work/1215-anl | success | #1510（50324683449） | 8分48秒 |
 | 2026-12-19 00:08 | workflow_dispatch | work/1215-anl | success | #1509（50323024887） | 8分03秒 |
