@@ -74,15 +74,57 @@ Chat-Ref: CHAT-1219-RSC-79
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-19 00:40 JST ごろ）
+
+- 同じ Chat-Ref のコミット: なし。0章: 「指示」欄の末尾は指示文の最後の行と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: そろっている。貼る時機: CHAT-1218-RSC-78 は完了済み
+- #767: open。ほかのセッションの着手中のコメント: なし（RSC-73・LVP-142 のものは完了済み）。着手中のコメントを残した
+- work/1219-rsc-79・work/1219-rsc-79-log はリモートに無かったので、どちらも origin/cloudflare（e341c477d0）から作った
+
+### 手順1
+
+- #767 の CHAT-1216-RSC-73 の仕分けのコメント（issuecomment-7756822745）の表で「判断が要る」は80件、「まとめ: 他の対局の日付」は54件（80件にすべて含まれる）。残りは 4・8・9・10・11・18・19・41・88・96・98・99・100・102・103・108・110・112・113・115・139・159・160・162・163・165 の26件で、決定の26件と一致した
+
+### 手順2（work/1219-rsc-79）
+
+- scripts/oneoff_rsc79_check.py（種別 **I**。候補タブの今の種別と重ならないことを書く前に確かめる）: 「放送対局」ブックの【2】【3】の行を読んで問いに入れ、claude-sonnet-5-5・Web 検索と取得 各4回・ryoei.pro を外して1問1回で調べ、候補タブに未照合の行で書く（対象キーと備考の先頭は「#767 No.41」「#767 No.8〜10」）。種別 I か備考が「#767 No.」で始まる行が既にあれば呼ばずに止まる。上限は `--max-cost` $3 まで。research-candidates.yml の入力 kind に I を足した
+- **前提との食い違い**: 指示の【2】の行1165・8453・8448 は、dry-run（run 50331791437・番号 258）でそれぞれ「Focus M season12」「FocusM Season7 #137」「女流プロカレンダー2023撮影」の行だった（【2】は毎日作り直されるため、行番号がずれたとみられる）。【3】の行3494・3101・3102 は指示どおりの動画（DyRW6XgedyA・KESz35efAFg・-258_6-EHN0）だった。【2】は【3】の行と同じ動画 ID（No.41）と題名の語「世界リーチ麻雀選手権」（No.8〜10、12行まで）で探すように直した。読むだけで、ほかは指示どおり
+- テスト: scripts/tests/test_oneoff_rsc79_check.py 10件（書くのは候補タブの2行だけ、dry-run は呼ばず書かない、既にある行・見出しの違い・予算で止まる、1行目の後に止まっても1行は残り要約に出る、書き込みの例外でも要約を出す、【2】の探し方）。全体の unittest OK。足した検査（書き込みの例外の要約）は直す前のコードで落ちることを確かめた
+- レビュー（新しい文脈のサブエージェント、1回）: 止めるべき欠陥なし。直したもの: StopCalls 以外の例外で要約が失われる → try/finally で必ず出す。日付のセルが数値で入るおそれ → dry-run で文字で入っていることを確かめた。直さなかったもの: 1行を400字で切る（dry-run で対局者の列まで入っていることを確かめた）
+- コミット: 9593844aad・d190f87aef・1947d75ef6
+- dry-run（run 50332296726・番号 259）: No.41 は【2】行1232（DyRW6XgedyA、第４期紅龍戦~決勝~、対局者 阿久津翔太・滝沢和典・伊達朱里紗・佐々木寿人）と【3】行3494。No.8〜10 は【2】の12行（決勝の2本は対局者に「バレンタイン」、ベスト16・ベスト8は「バレンティン」）と【3】行3101・3102
+- 本番（run 50332466129・番号 260、所要 57秒）: 2行を候補タブに書いた。実額 **$0.1883**（要求 2回・検索 3・取得 0）。Anthropic API の例外なし
+  - **#767 No.41**（$0.0569）: 正しい。第4期紅龍戦決勝（2026-05-22）の対局者は阿久津翔太・滝沢和典・伊達朱里紗・佐々木寿人の4人（阿久津は3位）。出典 https://mj-news.com/organizations/jpml-koryusen4/
+  - **#767 No.8〜10**（$0.1314）: 「バレンティン」が妥当。日本プロ麻雀連盟の公式 X が COURTOIS,Valentin を「バレンティンさん」と書いている。主催 WRC の日本語の表記は見つからなかった。出典 https://x.com/JPML0306/status/1563820364618014720
+
+### 手順3
+
+- docs/decisions/site-review.md の文字の点検の2回目（#767）の節「## 2026-12-14（CHAT-1214-RSC-63）」の末尾に、26件の答え・実装の選択・結果を足した。今の内容との矛盾: なし（docs/decisions/live.md の LVP-142・LVP-143 は「まとめ」の54件とページの見出しの日付の決定で、26件とは重ならない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1219-rsc-79（調べのコード。マージしない・削除しない）、work/1219-rsc-79-log（ログと決定）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-RSC-79.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-rsc-79
+- 確認用URL: なし
+- マージ: ログと決定のみ（調べのコードはマージしない）。check-assets（run 50332847303）の成功の後、cloudflare へ eb30465daf..34a315086d。この最終ログを追いの push で入れた
+- issue: #767（着手のコメント、結果のコメント issuecomment-7845841406）
+- 判断が必要なこと: 候補タブの種別 I の2行を採るかどうか（No.41 は今のままで正しいという答え、No.8〜10 は「バレンティン」に寄せる答え。寄せるなら決勝の行を【3】で直すか「別名」に足すかを選ぶ）。指示の【2】の行番号が今の【2】と合わなかった（動画 ID で探して進めた。【3】の行番号は合っていた）
+- 未確認の項目: 出典のページの中身（このセッションからは開いていない。引用はモデルの答えのまま）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 147635f4）: https://github.com/retroeater/mj-logs/tree/main/guide/147635f4
+ガイド文書（この版を写した時点の最新、mj 34a31508）: https://github.com/retroeater/mj-logs/tree/main/guide/34a31508
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/147635f4.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/34a31508/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/34a31508/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/34a31508/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/34a31508/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/34a31508/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/34a31508/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eb30465d.md

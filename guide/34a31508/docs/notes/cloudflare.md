@@ -126,7 +126,7 @@ Speed → Recommendations（Site Recommendations）の一覧と、それぞれ�
 
 | 項目 | 状態 | 判断理由 |
 |---|---|---|
-| Web Analytics (RUM) | 有効 | #32 で GA4 から移行済み |
+| Web Analytics (RUM) | 有効 | #32 で GA4 から移行済み。Cookie・localStorage を使わない（出典: Cloudflare の公式ページ https://www.cloudflare.com/web-analytics/ 「Cloudflare Web Analytics does not use any client-side state, such as cookies or localStorage, to collect usage metrics.」。本番で Cookie が付かないことは CHAT-1209-SRV-12 で確かめた。2026-12-19 の決定、CHAT-1219-SRV-67） |
 | Speed Brain | **無効** | 有効化して実測した結果、prefetch が拒否された（#119）。Off に戻した |
 | Polish / WebP | 無効 | #71 のとおり。Workers 静的アセットにオリジンがなく効果がない。加えて `<img>` をエッジで書き換えるため #9 と競合する |
 | Image Transformations | 未購入 | Cloudflare Images の別課金。自前画像は11枚178KB、選手画像1,985枚は外部7ドメインにあり対象外 |
@@ -372,13 +372,14 @@ ryoei.pro の WAF のカスタムルール（Security rules）。GET・HEAD 以�
 | 項目 | 値 |
 |---|---|
 | Rule name | `Block non-GET/HEAD methods` |
-| 式（2026-11-16 以降） | `(not http.request.method in {"GET" "HEAD"}) and (not starts_with(http.request.uri.path, "/cdn-cgi/")) and not (http.request.uri.path eq "/api/ask") and not (http.request.uri.path eq "/api/ask/weekly")` |
+| 式（2026-12-18 以降） | `(not http.request.method in {"GET" "HEAD"}) and (not starts_with(http.request.uri.path, "/cdn-cgi/")) and not (http.request.uri.path eq "/api/ask") and not (http.request.uri.path eq "/api/ask/weekly") and not (http.request.uri.path eq "/hit")` |
 | アクション | Block（遮断のページ「Attention Required! \| Cloudflare」、HTTP 403） |
 
 - `/cdn-cgi/` を外すのは Web Analytics のビーコン（POST、#110）のため
 - 末尾の `and not (http.request.uri.path eq "/api/ask")` は、データ・コンシェルジュ（#542）の質問の POST を通すために 2026-10-11 に平野さんが足した。足す前は Worker `mj-ask` に届く前に 403 になっていた（CHAT-1011-AIC-03 で発見。Security Events では直近24時間で POST 123件を遮断していた）。経緯は `docs/notes/ask-worker.md`
 - POST を受けるパスを増やすときは、この式に例外を足す必要がある（足さないと Worker に届かない）
 - 末尾の `and not (http.request.uri.path eq "/api/ask/weekly")` は、質問欄の週次の書き出しの再実行の入口（#654、`docs/notes/ask-worker.md`「週次の cron」）の POST を通すために 2026-11-16 に平野さんが足した（申告値）。足す前は 403（「Attention Required! \| Cloudflare」）で Worker に届かず、足した後は Worker の応答（404）になった（どちらも 2026-11-16 に実測）
+- 末尾の `and not (http.request.uri.path eq "/hit")` は、自ドメインの計測の受け口（Worker `mj-hit`、#550、`docs/notes/hit-worker.md`「H4」）の POST を通すために 2026-12-18 に平野さんが足した（式はチャット側がスクリーンショットで確かめた。Deploy を押したことは平野さんの申告）。Worker（H5）の前なので、通った後の応答はまだ実測していない
 
 ### 公開期間の露出評価（#299、2026-09-14）
 
@@ -694,18 +695,19 @@ Workers & Pages → `mj` → Settings → Builds:
 
 ### APIトークンの棚卸し（2026-09-12、2026-11-19 に更新）
 
-今あるトークン（2026-11-19、平野さんの画面の申告値。セッションからは検証できない）:
+今あるトークン（2026-11-19、平野さんの画面の申告値。`mj Actions 計測の集計（読み取り専用）` は 2026-12-18 に足した。セッションからは検証できない）:
 
 | トークン | 種類 | 権限 | 用途・置き場所 |
 |---|---|---|---|
 | `mj build token` | User API Token | Workers Builds が自動発行したもの | Workers Builds の本番反映・プレビュー（`mj`・`mj-ask`・`mj-scheduler`・`mj-pros-redirect`）。GitHub の Secret には置かない |
 | `mj-builds-read` | User API Token（2026-10 末に作成） | Account.Workers Builds Configuration（読み取り。下の「ビルド成否と本番の確認範囲」の Workers CI Read と同じ系統） | GitHub の Secret `CF_BUILDS_TOKEN` の元とみられる（`check-build-failure.yml`、#634） |
 | `mj Actions 転送件数の集計（読み取り専用）` | Account API Token（2026-10 に作成。2026-11-20 の画面で「Created 1mo ago」） | ゾーン ryoei.pro の Analytics Read と、アカウントの Account Analytics Read（後者は 2026-12-01 に足した。#653 の Web Analytics の訪問数を読むため。申告値。ゾーン側が残っていることは 2026-12-07 の `fetch-redirect-counts.yml` の dry-run でゾーンの問い合わせが通ったことで確かめた）。2026-11-20 の画面の一覧の表示は「Analytics Read」だった | GitHub の Secret `CF_ANALYTICS_TOKEN`（`fetch-redirect-counts.yml`。単体と `run-monthly.yml` のジョブ `redirects`。2026-12-01 から `run-weekly.yml` のジョブ `webanalytics` も）の元とみられる。名前と「Analytics Read」の表示は 2026-11-20 の Account API tokens の画面（平野さんの申告値。Account API Token はこの1本だけ） |
+| `mj Actions 計測の集計（読み取り専用）` | Account API Token（2026-12-18 に作成。期限なし・IP の制限なし） | アカウントの D1 Read の1行だけ。範囲は Entire Account（作るときの画面で、範囲の選択肢はアカウントの単位で、D1 のデータベースごとには絞れなかった。そのため質問欄の D1 `mj-ask` も読める） | GitHub の Secret `HIT_D1_TOKEN`（`fetch-hit-counts.yml`。単体と `run-monthly.yml` のジョブ `hits`。#550、`docs/notes/hit-worker.md`「H6」）。ほかの本と共有の `CF_ANALYTICS_TOKEN` に足さず別にしたのは、D1 Read を絞れないため。作ったことと権限・範囲は 2026-12-18 にチャット側がスクリーンショットで確かめた（一覧で Active）。読めることは同じ日の作業ブランチの run-monthly の手動実行（`hits / fetch` で D1 の API が 401・403 にならなかった）で確かめた |
 
 - **`mj build token`**: 平野さんのアカウント（`<平野さんのメールアドレス>`）に紐づく（Workers Builds が自動発行するため Account Token は選べない）。**このユーザーのアカウントが使えなくなると本番反映が止まる。****権限は手で絞らず触らないこと**（次のビルドが壊れうる）。リポジトリを接続し直すと同名トークンが増えるので、古いものは削除する。4本→1本に整理した経緯は `docs/notes/handover-archive-2026.md`。2026-10-06 も1本（申告値。期限なし）。`mj-scheduler` は同じ `mj build token` を使い、接続でトークンは増えなかった。`mj-pros-redirect`（2026-12-05）も同じで、API Tokens は `mj-builds-read` と `mj build token (Workers Builds)` の2本のまま（申告値、E12）。作るときに出た「artifacts_read・artifacts_write が足りない」という注意でもトークンは触っていない
 - **`mj-builds-read` は消さない**（2026-11-19 の平野さんの決定、`docs/decisions/cloudflare.md`）。消すと `check-build-failure.yml` が本番かプレビューかを確かめられず「確かめられないときは知らせる」側になり、プレビューの失敗でも通知が来る（#634 の前の誤報に戻る）
 - `mj-builds-read` を `CF_BUILDS_TOKEN` とみる根拠（Secret の元のトークン名は GitHub から読めないため推定）: 画面の「最終使用 約15日前」（申告値）と、`check-build-failure.yml` が Cloudflare のビルドの API を最後に呼んだ実行（2026-11-03 16:37 UTC。10/13〜11/19 で API を呼んだのは 11/3 の5回だけ。失敗の check-run のときだけ呼ぶ）が合う。作成「約22日前」も #634 のクローズ（2026-10-27）の頃
-- `mj Actions 転送件数の集計（読み取り専用）` を `CF_ANALYTICS_TOKEN` とみる根拠（同じく推定）: Account API Token がこの1本だけで、名前・権限が `fetch-redirect-counts.yml` の用途と合う。画面の「Last used 6d ago」（2026-11-20 08:27 JST、申告値）と、`CF_ANALYTICS_TOKEN` で Cloudflare を問い合わせた最後の実行（2026-11-13 03:13 UTC の `run-monthly.yml` のジョブ `redirects / fetch`。作業ブランチの試験。11/14 以降の実行は無い）が合う。その実行の `/user/tokens/verify` は 401 で、Account API Token なら通らないこと（`scripts/fetch_redirect_counts.py` のコメント）とも合う
+- `mj Actions 転送件数の集計（読み取り専用）` を `CF_ANALYTICS_TOKEN` とみる根拠（同じく推定）: 2026-11-20 の時点で Account API Token がこの1本だけで、名前・権限が `fetch-redirect-counts.yml` の用途と合う。画面の「Last used 6d ago」（2026-11-20 08:27 JST、申告値）と、`CF_ANALYTICS_TOKEN` で Cloudflare を問い合わせた最後の実行（2026-11-13 03:13 UTC の `run-monthly.yml` のジョブ `redirects / fetch`。作業ブランチの試験。11/14 以降の実行は無い）が合う。その実行の `/user/tokens/verify` は 401 で、Account API Token なら通らないこと（`scripts/fetch_redirect_counts.py` のコメント）とも合う
 
 ### ビルド成否と本番の確認範囲（check-runs）
 
@@ -913,7 +915,7 @@ Worker はこの3つだけ（`workers/` は ask・scheduler）。Worker を足�
 
 - 予約実行の起動が全部止まり、サイトの毎日の更新が止まる。起動の表の行は3つ（run-daily 04:00・run-weekly 月曜 03:00・run-monthly 毎月1日 02:00、JST）で、
   run-daily が呼ぶ14本（2026-12-12 の数。update-live-channel〈/live の取り込み〉・regenerate-page・regenerate-saikyo・fetch-x-posts・convert-x-posts・sync-dojo-calendar・sync-birthday-calendar・sync-books-calendar など）、
-  run-weekly の5本（cleanup-logs・fetch-youtube・check-meibo・check-saikyo-unregistered・cleanup-branches）、run-monthly の3本（fetch-gsc・fetch-redirect-counts・convert-x-posts）が動かない
+  run-weekly の5本（cleanup-logs・fetch-youtube・check-meibo・check-saikyo-unregistered・cleanup-branches）、run-monthly の4本（fetch-gsc・fetch-redirect-counts・fetch-hit-counts・convert-x-posts）が動かない
 - 埋め合わせ（予定から 5〜40 分後の確かめ）・朝の確かめ（#506 への通知）・mj-logs の同期の起動（`dispatchSync()`）も止まる。#506 には何も書かれない
 - GitHub 側の `schedule` は mj-logs の `sync-from-mj.yml`（1日1回 18:41 UTC。GitHub の予約実行なので遅れる）だけ。mj のワークフローには保険が無い（月次の fetch-gsc・fetch-redirect-counts の `schedule` も 2026-12-01 に外した、#564）
 - `cloudflare` への push での再生成（`regenerate-page.yml` の push の契機）と Workers Builds はこの Worker を通らない
