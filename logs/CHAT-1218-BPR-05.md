@@ -71,15 +71,87 @@ Chat-Ref: CHAT-1218-BPR-05
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-18 00:2x UTC）
+
+- 0.: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: `git log --all --grep='CHAT-1218-BPR-05'` は0件。`BPR` は CHAT-1217-BPR-01 からの系列で、識別子の重複の確認は当たらない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある。指示文の issue: なし
+- 「マージ:」の行: BPR-02〜04 と同じく、決定欄に平野さんの承認（「この指示のマージは条件つきで承認する（案A）」）があるため #372 の例外と読んだ
+- ガイド文書に規則を足す指示の「知見 → 選んだ層 → 理由」の表: ある
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも `work/1218-bpr-verify` は無い → `git checkout -b work/1218-bpr-verify origin/cloudflare`（bd8028fc85）
+
+### 手順1
+
+- (a) issue の検索（REST `search/issues`、`is:issue`。クローズ済みも含む）: 「verify」8件（#475・#601・#450・#648・#404・#90・#124・#91。どれも別の主題）、「許可ホスト」8件（#684・#304・#408・#131・#598・#440・#333・#641。別の主題）、「allowed hosts」0件、「skill 確かめ」8件（#757・#301・#564・#493・#749・#743・#716・#689。#493 は分類器と許可ルールの件で別の主題）→ 止まらない
+- (b) `git branch -r --no-merged origin/cloudflare` の各ブランチの `git diff --no-renames --name-only origin/cloudflare...<branch> -- .claude scripts/tests/test_stop_tests.py docs/notes/skills.md docs/notes/cloud-sessions.md` はどれも空 → 止まらない
+- (c) 30bf396fd8 の check-runs: `Workers Builds: mj` success（17:49:45Z）、`Workers Builds: mj-pros-redirect` success（17:49:50Z）、`Workers Builds: mj-ask` success（17:49:46Z）。ほかは `patrol`・`notify` の skipped が10件 → 止まらない
+- (d) docs/notes/skills.md「入れている skill」「出典・ライセンス・取得時の版」「更新するとき」「Stop hook（mj-stop-tests）」「コンテキストの負荷」、docs/notes/cloud-sessions.md「ネットワーク」「ローカル確認の代わりにプレビュー」、docs/notes/cloudflare.md「work/ ブランチのプレビュー」を読んだ
+- 前提の3件: CHAT-1217-BPR-01 のログ 3(g) の「スクリプト・ワークフローの参照が無く、文書の記録だけのもの」7件から他団体の4件を除くと `ekidata.jp`・`*.googleusercontent.com`・`www.gstatic.com` で、指示文と一致
+
+### 手順2（コミット c28accd641）
+
+Stop hook の直し:
+
+- (2) 先にテスト `test_引用される名前の入れ子のgitリポジトリがあっても回す`（`q"x`・`tab\tx`・`nl\nx` の名前の入れ子 git リポジトリ3つ）を足し、直す前のコードで `FAILED (failures=1)`（hook が `{"systemMessage": "mj-stop-tests（hook の不具合）…"}` を出した）を確かめてから、`untracked()` を `git ls-files -z --others --exclude-standard` を `\0` で分ける形に直した（`core.quotePath=false` は要らなくなったので外した）
+- (1) `test_落ちたテストの名前は決めた件数で切る` の29件目の確かめを並べた名前の部分（`出力の末尾:` より前）にかけ、ちょうど `REPORT_MAX_NAMES` 件で「ほか」が出ないことを足した
+- (3) docs/notes/skills.md の所要時間を「46〜51秒」→「44〜51秒」
+- (4) `main()` の `root = …` の前に `簡略化:` のコメント1行（root が最上位でないと最上位側の入れ子を外せず故障になる。要れば `rev-parse --show-toplevel` を root にする）
+
+確かめ（#310）: hook を1か所ずつ書き換えて `python3 -m unittest scripts/tests/test_stop_tests.py`（scratchpad の mutate5.py。終わったら元に戻した）:
+
+| 外したもの | 結果 | 落ちたテスト |
+|---|---|---|
+| 29件しか並べない（`names[:REPORT_MAX_NAMES - 1]`） | FAILED (failures=1) | test_落ちたテストの名前は決めた件数で切る |
+| ちょうど30件でも「ほか」を書く（`>` を `>=`） | FAILED (failures=1) | test_落ちたテストの名前は決めた件数で切る |
+| `-z` を使わない（引用のまま `splitlines()`） | FAILED (failures=1) | test_引用される名前の入れ子のgitリポジトリがあっても回す |
+
+戻した後: `Ran 25 tests` / `OK`。全体: `python3 -m unittest discover -s scripts/tests` → `OK (skipped=1)`、`node --test scripts/tests/js/*.test.js` → `# pass 272` / `# fail 0`。
+
+verify の skill:
+
+- 組み込みの `/verify` の確かめ（置く前）: 一時ディレクトリで `claude -p … --output-format stream-json --verbose` の init に、slash command・skill とも `verify` がある（Claude Code 2.1.352）。git でないディレクトリで `claude -p "/verify" --model haiku --permission-mode plan` を打つと「Verdict: BLOCKED. There's nothing to verify yet.」と返し、手順として「look for a `verifier-*` or `run-*` skill; build and launch the app; drive it to where the changed code runs; probe the edges around it; report with captured output as evidence.」を挙げた
+- 名前の重なりの実測（一時リポジトリ。skill の本文は「この skill が動いたら MJPROBE-<名前> とだけ返す」）: `.claude/skills/verify/` を置くと `/verify` は `MJPROBE-verify` を返した（組み込みが上書きされる）。`.claude/skills/verifier-mj/` を置くと `/verify` は `MJPROBE-verifier-mj` を返した（組み込みの `/verify` が `verifier-*` の skill を読んで使う）
+- → 名前を `verifier-mj` にした（`.claude/skills/verifier-mj/SKILL.md`）。組み込みの `/verify`（変更を実物で動かす手順）を残したまま、mj の確かめ方の入口を足せるため
+- description が毎セッション読み込まれる分: mj で `claude -p "/context" --permission-mode plan` の Skills の内訳で `verifier-mj | Project | ~30`。ほかの project の skill は cloudflare ~100・domain-modeling ~60・grilling ~60・writing-for-agents ~40。skill を一時的に外した回と Skills の合計（7.4k）は同じ（丸め）
+- docs/notes/skills.md: 「入れている skill」の表に行を足し、冒頭の「すべて…複写して置く」を「すべて…置く（取得したものは複写…）」に拡張し、名前を `verify` にしない理由と実測を1項目足した。「出典・ライセンス・取得時の版」の表に「mj で作成」の行、「更新するとき」に「mj で作成した skill は、リポジトリで直接直す」、「コンテキストの負荷」を5本・約290トークン（内訳つき）に置き換えた
+
+### 手順3（許可ホスト、コミット 9102c0fae8）
+
+前の get_environment（環境「Claude-iPhone」、`limited`・`allow_package_managers: true`・`allow_mcp_servers: true`、24件）:
+
+`times.abema.tv`・`image.p-c2-x.abema-tv.com`・`*.cloudflare.com`・`ekidata.jp`・`*.google.com`・`*.googleusercontent.com`・`www.gstatic.com`・`mahjong-saikyosen.jimdoweb.com`・`kinmaweb.jp`・`www.ma-jan.or.jp`・`mahjong-saikyosen.com`・`nlftp.mlit.go.jp`・`mu-mahjong.jp`・`npm2001.com`・`thumbnail.image.rakuten.co.jp`・`rmu.jp`・`ryoei.pro`・`saikouisen.com`・`pbs.twimg.com`・`x.com`・`*.workers.dev`・`*.youtube.com`・`note.com`・`claude.dev`
+
+- update_environment（`remove_allowed_hosts`: `ekidata.jp`・`*.googleusercontent.com`・`www.gstatic.com`）→ 平野さんが承認の画面で認め、`updated: true`
+- 後の get_environment（21件）: `times.abema.tv`・`image.p-c2-x.abema-tv.com`・`*.cloudflare.com`・`*.google.com`・`mahjong-saikyosen.jimdoweb.com`・`kinmaweb.jp`・`www.ma-jan.or.jp`・`mahjong-saikyosen.com`・`nlftp.mlit.go.jp`・`mu-mahjong.jp`・`npm2001.com`・`thumbnail.image.rakuten.co.jp`・`rmu.jp`・`ryoei.pro`・`saikouisen.com`・`pbs.twimg.com`・`x.com`・`*.workers.dev`・`*.youtube.com`・`note.com`・`claude.dev`。`allow_package_managers`・`allow_mcp_servers` は true のまま
+- 比べ（Python）: 前の差 − 後 = `*.googleusercontent.com`・`ekidata.jp`・`www.gstatic.com`、後にだけあるもの0件、前の並びから3件を除いた並びが後と一致 → 3件だけが減り、残りは同じ
+- 外した後の `curl https://www.gstatic.com/` → プロキシが `CONNECT tunnel failed, response 403`（「this session's network settings don't allow this host」）。外したとおり
+- docs/notes/cloud-sessions.md「ネットワーク」の3件の項に、外した日・理由（スクリプト・ワークフローの参照が無い。記事の「外へ出るものを絞る」、決定は docs/decisions/operations.md の CHAT-1218-BPR-02 の節）・手順（update_environment と承認の画面）・前後の比べを書いた
+
+### verifier-mj をこの指示の差分に使った結果
+
+- Skill ツールで `verifier-mj` を呼んだ（読み込まれた）。`git diff --name-only origin/cloudflare...HEAD` は `.claude/hooks/mj-stop-tests.py`・`.claude/skills/verifier-mj/SKILL.md`・`docs/logs/CHAT-1218-BPR-05.md`・`docs/notes/cloud-sessions.md`・`docs/notes/skills.md`・`scripts/tests/test_stop_tests.py` で、表の「ページの見た目」「入力の部品」「生成物」「Worker」の行には当たらない（`.claude/`・`scripts/` は `.assetsignore` で配信されない）。「本番（マージの後）」の行は check-runs を見る（マージの節に書く）
+- mj のクローンで `claude -p "/verify" --model haiku --permission-mode plan --max-turns 6`（0.17 USD）: 組み込みの `/verify` が差分を読み、「この verify のスキルは「verifier-*」を探す仕様なので、この名前は拾われます。ただし、この差分は `.claude/hooks/` の下と docs だけなので、描画が必要なページはありません。実行面は Stop hook の CLI と skill の呼び出しの 2 つです」と、hook を一時リポジトリで CLI として動かす計画を返した（plan モードなので実行はしない）
+- その計画の要の1つを実行した: 一時リポジトリ（`origin/cloudflare` の参照・`scripts/b.py` の未追跡・`q"x`・`tab\tx`・`nl\nx` の入れ子3つ）で hook を `echo '{"session_id":…}' | CLAUDE_CODE_REMOTE=true CLAUDE_PROJECT_DIR=<一時リポジトリ> python3 <hook>`:
+  - 直す前（`git show origin/cloudflare:.claude/hooks/mj-stop-tests.py`）: rc=0、0.06秒、`{"systemMessage": "mj-stop-tests（hook の不具合）でテストを回せなかったので止めずに終える: HookFault: git add の終了コード 128: error: 'nl\nx/' does not have a commit c…`
+  - 直した後: rc=0、0.19秒、出力なし。状態ファイルに `{"passed": "184d823a…"}`（一時リポジトリのテストを回して通った）
+
+### check-assets の手動実行
+
+| 実行 | コミット | 結果 |
+|---|---|---|
+| run 50192906725 | c28accd641（最後のコードのコミット。後は docs だけ） | success |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bd8028fc）: https://github.com/retroeater/mj-logs/tree/main/guide/bd8028fc
+ガイド文書（この版を写した時点の最新、mj 1823df74）: https://github.com/retroeater/mj-logs/tree/main/guide/1823df74
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8400ea4d.md

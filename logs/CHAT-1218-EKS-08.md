@@ -98,6 +98,21 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
   - B2: 1280px 既定の列の幅 180.61・47.27・44.11・51.67・44.34 など。切れ 0
 - 満たせない条件の見込み: 無し（EKS-07 で A1・A2・B1・B2 を直す前のページへの注入で満たせると確かめた。A3 は書き直しにより直す前の値と同じであればよい）
 
+### 手順2・3: 実装
+
+- #783（5518dfd0f9）:
+  - `scripts/lib/wayhome.py` の `build_player_links_html()`: 2つの `img` に `data-initial="{名前の頭の1字}"`（ほかの生成と同じ `name[:1]`）
+  - `video_wayhome.js`・`wayhome_episodes.js`: 画像の受け手（DOMContentLoaded の中）に `replaceWithInitial()` を足した。`data-initial` のある写真は `span`（img のクラス＋`is-initial`、`data-initial`、`role="img"`、`aria-label`＝alt）に置き換える。受け手を置いた直後に `img[data-initial]` の `complete && naturalWidth === 0` を拾う。拾い直しは `data-initial` の写真だけにした（`data-fallback` の画像〈各話のサムネイル〉まで拾うと、ほかの画像の振る舞いが変わるため）。2つの JS を読む exam/・study/ のページには `data-initial` が無いので変わらない
+  - `style.css`: `.mj-video-player-photo.is-initial`（EKS-07 の注入の試作と同じ値。字は `::before` に重ねる）。色は濃色のページのトークン（地 `--mj-n-avatar` #48484a、字 `--mj-n-text` #f5f5f5。コントラスト 8.37:1、基準 4.5:1）
+  - 検査: `scripts/tests/test_wayhome_player_links.py` の `test_initial_for_broken_photo`、`scripts/tests/js/video_player_photo.test.js`（2つの JS × 実行前に失敗・実行後に失敗の4件）。直す前のコードで JS 4件（「expected SPAN, actual IMG」）・Python 1件が落ちることを確かめた
+- #782（bb61418ba4）:
+  - `style.css` の `.mj-pro-table` に `table-layout: fixed`、`thead th:nth-child(2〜5)` に幅 3.5em・3.3em・3.9em・3.35em（EKS-07 の試作と同じ）。生成スクリプトとマークアップは変えない
+  - 検査: `scripts/tests/test_pro_pages.py` の `TopTableWidthTest`。直す前の CSS で落ちることを確かめた
+- `python3 scripts/build_style_min.py` で style.min.css を作り直した
+- テスト: `python3 -m unittest discover -s scripts/tests` 3479件 OK（skip 1）、`node --test scripts/tests/js/*.test.js` 276件 pass
+- コミットの作り直し: 最初に作った #783 のコミットは、style.css から #782 の分を外すときの添字の誤りで style.css の一部が壊れていた（最終の状態は正しかった）。push の前に `git reset --soft HEAD~2` で2つのコミットを取り消し、作り直した（#783 のコミットの style.css は追加だけ、削除行 0 を確かめた）
+- 再生成: `regenerate-page.yml` を target_page=all・dry_run・compare_ref=cloudflare で実行（run 50193597813）
+
 <!-- guide-links -->
 ---
 
