@@ -113,6 +113,71 @@ CHAT-1215-SRV-63 の判断が必要なこと（#775 issuecomment-7764277844、�
 ### プレビューの用意
 
 - 作業ブランチで `regenerate-page.yml` を target_page=pro_pages で手動実行（run 50267640920）。pro/marks.json をブランチに作るため（鍵が要るのでこのコンテナでは生成できない）
+  - 結果: success。bot のコミット 9c392f62d2（pro/marks.json 新規・pro/rio.tojo.29/index.html・sitemap-pro.xml）
+  - 生成された marks.json: birthdays は 12-17〜12-21 の5キー（12-18 は5人）、live は 2026-12-18（12人）・2026-12-19（7人）
+- プレビューはコミットごとの Workers Builds（check-run「Workers Builds: mj」success）。URL はログに書かない（ターミナルの報告だけ）
+
+### プレビューで見つけて直したこと
+
+- 比較ページ・AI 検索の候補（#25・#32）に印が付かなかった。`assets/suggest.js` の `show()` が `data-suggest-key` の前に `idle:`・`match:` を付けるため。前置きを外して直した（b81ee28421）。直す前のコードで新しいテストが2件落ちることを確かめた（`not ok 3`・`not ok 10`、pass 9 / fail 2）
+
+### 撮影（390px、明・暗）
+
+- `marks.json` は route で差し替えた（実データに検証用の slug を足す: 誕生日 sho.shiratori.23・chifumi.yamawaki.29・arisa.ai.42・ryosuke.aida.35、輪 sho.shiratori.23・chifumi.yamawaki.29・yuki.aizawa.38・ryosuke.aida.35・koji.takano.36）。今日の実データだけでは #1・#9・#12・#23 の選手に印が無いため。#31 の AI 検索の答えも `/api/ask` を route で検証用の答え（選手3人のカード）に差し替えた
+- 画像: `docs/logs/CHAT-1218-SRV-65/<番号>-<light|dark>.jpg`（#1・#9・#12・#21・#23・#25・#26・#31・#32。2倍で撮って半分に縮めた）
+- 付いた印（Playwright で `.mj-mark` を数えた。明・暗とも同じ）:
+
+| 番号 | 印 | 行き先・読み上げ |
+|---|---|---|
+| #1 wayhome/ | 輪＋ケーキ | 写真のリンクが `/pro/chifumi.yamawaki.29/#pro_plans`。見えない文字「、今日が誕生日、今日 放送対局に出演」 |
+| #9 saikyo/players/ | 輪＋ケーキ | `/pro/sho.shiratori.23/#pro_plans`。aria-label「白鳥翔の連盟プロのページ、今日が誕生日、今日 放送対局に出演」 |
+| #12 houou/players/ | 輪＋ケーキ | #9 と同じ |
+| #21 pro/ の表 | 22枚（実データの誕生日・輪＋検証用） | 行のリンクは変えない（`arisa.ai.42/` など） |
+| #23 pro/sho.shiratori.23/ | 輪＋ケーキ | 写真が `<a href="#pro_plans">`、文字「今後の予定、今日が誕生日、今日 放送対局に出演」 |
+| #25 比較の候補 | 輪＋ケーキ（`is-tight`） | 候補の末尾に見えない文字 |
+| #26 トップの誕生日の面 | 輪だけ（koji.takano.36・tomohiro.miura.28。ケーキなし） | 行き先は変えない |
+| #31 AI 検索の答えのカード | 輪（＋ケーキ） | 行き先は変えない |
+| #32 AI 検索の候補 | 輪＋ケーキ（`is-tight`） | 候補の末尾に見えない文字 |
+
+- ページの JS のエラー（pageerror）: 全ページ0件。共通ナビの帯（`.mj-nav-band`）: 全ページ1件
+
+### 押したときの行き先（決定4、プレビューで押した）
+
+| 場所 | 押した後の URL | `#pro_plans` の見出しの位置 |
+|---|---|---|
+| #1 wayhome/ の写真 | /pro/chifumi.yamawaki.29/#pro_plans | 画面の上端（top 0） |
+| #9 saikyo/players/ の写真 | /pro/sho.shiratori.23/#pro_plans | top 0 |
+| #12 houou/players/ の写真 | /pro/sho.shiratori.23/#pro_plans | top 0 |
+| #23 pro/sho.shiratori.23/ の写真 | /pro/sho.shiratori.23/#pro_plans | top 0 |
+
+### 印の無いページの撮り比べ（本番 ryoei.pro〈marks.js なし〉とプレビュー〈実データの marks.json〉）
+
+- 390px・全体の撮影。8ページ（/houou/・/houou/players/?name=白鳥翔・/saikyo/players/?name=白鳥翔〈写真48枚〉・/pro/sho.shiratori.23/・/pro/compare/・/title/・/wayhome/・/saikyo/）。どれも今日の印の選手がいないページ
+- 結果: 8ページとも画像の寸法が同じで、画素の差なし（`ImageChops.difference(...).getbbox()` が None）。プレビュー側は marks.js と marks.css を読んでいて（今日の印が実データにあるため）、`.mj-mark` は0
+- 既知のノイズ（Cloudflare Web Analytics・note の画像の取得の失敗）はこのコンテナのネットワークの制限で両方とも同じに落ちた。差には出ていない
+
+### 包む前後の寸法（レビューの指摘4・6をプレビューで実測）
+
+- 直す前: #1 の写真が 4px 下がり（y 412→416）、リンクが 44→48px に伸び、リンクに下線の指定（text-decoration-line: underline）が付いていた
+- marks.css に `.mj-video-player-link > .mj-mark { display: flex }` と `a:has(> .mj-mark > img:first-child) { text-decoration: none }` を足した（4c5d7f4a16）
+- 直した後（本番の印なし / プレビューの印あり）: #1 写真 [168,412,28,28]・リンク [168,404,36,44]・下線なしで一致。#9・#12 は写真・リンクとも [32,207,72,72] で一致。#21 の行（ryosuke.aida.35）は写真 [24,338,40,40]・行 [24,338,164,40] で一致
+- 写真が読めず頭の1字の丸に差し替わった houou/players/ でも、輪の日の行き先は `/pro/sho.shiratori.23/#pro_plans`、aria-label は「白鳥翔の連盟プロのページ、今日 放送対局に出演」（指摘1の直しの実測。画像の要求を route で落とした）
+
+### 自己レビュー（1回目、HEAD b81ee28421 の差分）
+
+| 指摘 | 扱い |
+|---|---|
+| 写真だけのリンクの判定が `link.textContent` で、頭の1字の丸（字を持つ）だけのリンクの行き先が替わらない（marks.js、要修正） | 直した（78040ee5f9。包みの外に字が無ければ写真だけとみなす。上の実測） |
+| aria-label への追記の二重を防いでいない（検討） | 直した（78040ee5f9。末尾が同じなら足さない。テストを足した） |
+| 見えない文字が名前と区切りなしで続く（検討） | 直した（78040ee5f9。先頭に「、」） |
+| 番組の写真を包むと行の箱で写真が下がるおそれ（検討、目視で要確認） | 直した（4c5d7f4a16。実測で 4px 下がっていた） |
+| 壊れた href で `new URL` が例外を投げ、MutationObserver の登録まで止まる（検討） | 直した（78040ee5f9。try で '' を返す。テストを足した） |
+| `a:has(> img)` の下線を消す規則が包んだ写真に当たらない（検討） | 直した（4c5d7f4a16） |
+| 提案: 暗い配色の範囲が style.css と2か所にある旨の注記 | 直した（78040ee5f9、marks.css の注記） |
+| 提案: 番組の暗い配色の条件を style.css に揃える | 直した（78040ee5f9） |
+| 提案: `is-tight` の条件が calendar.js の行にも当たり得る | 意図どおり（今は slug が取れず印が付かない。印を付ける場所を足す次の指示で見る） |
+
+- レビュー中に見つけた候補の key の前置きの不具合は、自分で先に見つけて直していた（b81ee28421）
 
 <!-- guide-links -->
 ---
