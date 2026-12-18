@@ -76,6 +76,31 @@ Chat-Ref: CHAT-1218-EKS-09
 - トップの元は共通ナビではなく assets/top.js 自身。約3083ms に、h2#top_favorites（お気に入り0人の案内の見出し、+52px）と、各面の「もっと見る」ボタン（約44〜45px）を表示する。道場部 194→241、誕生日 83→127、本 263→310、番組 312→359、記事 306→353（各 nav の高さ）。`index.html` の「もっと見る」5つは `hidden` で焼かれ、JS が件数・日付から外す
 - 読み込み後の表: forecast「第43期後期 B1」18行・行 34px・表 640.5px、race「第43期前期 B1」16行＋帯2本・行 34px・表 612px（両幅同じ）
 
+### JS・JSON が無いときの今の見え方（直す前、390px）
+- JS 無し: forecast は見出しの行だけの表（29px）と説明文、race は節の列（中身なし 14px）と説明文、トップは「もっと見る」とお気に入りの見出しが無い
+- JSON が読めない: forecast は「読み込めませんでした…」と見出しの行だけの表、race は表の枠に「データを読み込めませんでした」とやり直しのボタン（135px）、トップは読み込めた場合と同じ（JSON を読むのはお知らせ・お気に入り1人以上のときの面だけ）
+- JS のファイルだけ読めない: JS 無しと同じ形（forecast・race・トップとも）
+
+### 直し方（面ごと）
+- race（`#raceTable`・`#raceNodes`）: 高さを先に取る。生成（`race_reserve()`）が鳳凰戦の枠に `data-reserve` と既定の表の行数（選手＋帯。`bandList()` と同じ数え方）を `--mj-rows` に焼き、style.css が `@media (scripting: enabled)` のときだけ表の min-height（行数×`--mj-race-row`）と節の列の min-height（2.25rem＋14px）を取る。取り置きの間は表の高さの transition を止め、league_race.js が最初に描いた後（と読めなかったとき）に外す。理由: 表の行数は生成の時点で決まり、上に重ねる場所が無い
+- forecast（`#fcTable`・`#fcStatus`）: 表は高さを先に取る（生成 `forecast_rows()` が既定の表の行数を焼き、表の padding-bottom で取る）。「読み込み中…」は取り置いた面の上に重ねる（absolute）。理由: 表は race と同じ。状態の1行は読み込みの間だけ出るので、流れに入れずに重ねる
+- トップ（「もっと見る」5つ・お気に入りの見出し）: 生成の日の状態で焼く（高さを先に取るのと同じ効き目で、空きでなく本物の部品が出る）。「もっと見る」は top.js と同じ規則（件数・`laterDayKeys()`・`birthdayKeys()`）を生成でも使い、top.js が日本時間の今日で出し直す。お気に入りの見出しは0人の端末の見え方で見せて焼き、localStorage が使えない・予定が読めないときは top.js が隠す。理由: 出すかどうかは生成の時点でほぼ決まる（日付が変わる日・★の有無だけ JS が直す）
+- 鳳凰戦以外の順位変動（ouka/・jwrc/・wrcr/）は変えない（`race_reserve()` は鳳凰戦だけ。league_race.js の外す処理は `data-reserve` が無ければ何もしない）
+- JS が動かないとき: `@media (scripting: enabled)` の外では取らない。トップの焼いたボタン・見出しは `@media (scripting: none)` で隠す。JS のファイルが読めずに `data-reserve` が残れば、CSS アニメーションで10秒後に取り置きを外し、トップはボタン・見出しを畳む
+
+### 生成物を写した形での確かめ（ローカル、コミット前）
+生成はスプレッドシートを読むのでローカルでは回せない。3ページの HTML に生成と同じ属性を手で写して（forecast・race は `--mj-rows:18`。forecast は `forecast_rows()` を 43-2.json で回した値）測り、測った後で元に戻した（生成物は regenerate-page.yml で作る）。
+- CLS（1回）: forecast 390 0.4544→0.0019・1280 0.0961→0.0004、race 390 0.1252→0・1280 0.0248→0、トップ 390 0.1716→0.003・1280 0.0358→0.0003
+- 読み込み後の main の矩形（深さ3まで）と scrollHeight: 3ページ×2幅とも直す前と一致（差 0件）
+- JS 無し・JSON が読めない: 3ページとも直す前と同じ矩形。JS のファイルだけ読めない: 10秒までは取り置き（forecast 641px・race 612px＋節 50px）、トップは焼いたボタンと見出しが出る。11秒後は3ページとも直す前と同じ矩形
+- 読み込み中の見た目: forecast は見出しの行の下の面に「読み込み中…」（y 304、表の上端 260）、race は空の面
+
+### 検査
+- 足した検査: scripts/tests/js/race_reserve.test.js（新規）、forecast_pick.test.js・top_days_info.test.js に各2〜3本、test_top_page.py の LoadShiftTest、test_houou_forecast.py の test_reserve_rows、test_houou_pages.py の RaceReserveTest。直した3本（焼く状態が変わった: 道場部・記事の「もっと見る」、お気に入りの見出し）
+- 直す前のコード（a5ecf70f24 の作業ツリーに検査だけ写した）で: JS 7本 not ok、Python 失敗10・エラー3（足した・直した検査がすべて落ちる）
+- 直した後: `python3 -m unittest discover -s scripts/tests` 3488件 OK（skip 1）、`node --test scripts/tests/js/*.test.js` 283件 pass
+- fake_dom.js に `style.removeProperty` を足した（league_race.js が使う）
+
 <!-- guide-links -->
 ---
 
