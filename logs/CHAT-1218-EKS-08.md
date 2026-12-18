@@ -156,15 +156,69 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
   - テスト: unittest OK（skip 1）、node 276 pass
 - 2回目のレビューに 462c4040a6 の差分だけを渡した
 
+### 自己レビュー（2回目、462c4040a6 の差分だけ）
+
+要修正なし（about/ に当たらない・`data-pro="top"` は生成物では pro/index.html だけ・詳細度の競合なし・検査は前の版で落ちる・テストは通る、を確かめたとの報告）。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: 検査の `data-pro="top"` は、`mj-pro` クラスと同じ要素にあることまで開始タグの並びで確かめる方が CSS の前提に合う | 見送り（#782 にコメントで移す）。2回目のレビューの後にコードを直すとレビューを受けていない直しになるため（docs/notes/self-review.md「収束」） |
+| 提案2: about/ を見るループは `.mj-pro-table` で始まるセレクタだけを見るので、`.mj-pro .mj-pro-table { table-layout: … }` のような規則を見逃す。「`mj-pro-table` を含み table-layout か nth-child を持つセレクタは `[data-pro="top"]` を含む」の形にすると漏れが無い | 見送り（同上、#782 にコメントで移す） |
+| 提案3（任意）: about/ の生成物に `data-pro="top"` が無いことを1行足す | 見送り（同上、#782 にコメントで移す） |
+
+### プレビューでの確かめ（verifier-mj の「ページの見た目」の行）
+
+取り込みで入った skill（`.claude/skills/verifier-mj`）が、ページの見た目を変えたときプレビューで撮ることを求めているので、462c4040a6 の Workers Builds のプレビュー（版ごとの URL。check-run の success を確かめた。URL は非公開なのでログには書かない）を Playwright（UA に mj-internal）で開いた。道具は scratchpad の eks8/preview.js、画像は eks8/shots/（12枚）。
+
+- 写真に 404 を返したとき（pbs.twimg にだけ 404）: wayhome の一覧・wayhome の各話 0OPca1Bl5xk（連盟プロへのリンク）・mtsuku の各話 3AAAF5661G8（X へのリンク）で、丸は span.is-initial、`::before` の字は名前の頭の1字、地 rgb(72,72,74)。丸の矩形は 390px で 28×28px・リンク 36×44px、1280px で 48×48px・リンク 56×64px
+- 同じ mtsuku の各話で写真を読ませたときと 404 のときの丸・リンクの矩形は、390・1280px とも一致（目で見ても名前の右の同じ位置に丸）
+- pro/ の一覧: table-layout fixed、列の幅 390px 175.38・45.5・42.89・50.69・43.55、1280px 185.38・45.5・42.89・50.69・43.55（手元の計測と同じ）
+- about/ のクレジットの表: table-layout auto、列の幅 390px 98.14・80.52・179.34、1280px 104.09・84.56・179.34（直す前の手元の値と同じ）
+
+### マージの前
+
+- `git fetch` の後、origin/cloudflare（c30ee263c2）が作業ブランチの祖先でなかった（hook・skill・テスト・docs の変更）。`git merge --no-edit origin/cloudflare` で取り込んだ（435f581913、衝突なし）。取り込んだ後に unittest OK（skip 1）、node 276 pass
+- check-assets.yml: 1c49c186a5 で run 50199385558 success。取り込んだ後の HEAD でも回す
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-EKS-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/1823df749f...work/1218-eks
+- 確認用URL: ターミナルの最終報告には書かない（プレビューは `## 経過`「プレビューでの確かめ」で Code が見た）。本番で見てもらうページと操作は下の「未確認の項目」
+- マージ: （マージの後に書く）
+- issue: #783・#782 に着手中のコメントと結果のコメント（本文・状態・ラベルは変えていない。閉じていない）。#785 を起票（丸が名前の次の行に回る件と、押せる幅が 44px に足りない件）
+- 判断が必要なこと: なし
+  - 合否の条件の値（詳細は `## 経過`）:
+    - A1: 写真に 404 を返したとき、差し替えた丸の矩形と写真が読めるときの丸の矩形の差が 0px のページ 104/104（360・390px × すぐの404・遅れた404、IPA P ゴシックの 390px も）。直す前は 0/104（差 206.9〜311.66px）
+    - A2: 写真が読めるときの名前の行・丸・リンクの矩形の差、直す前と最大 0px（104 ページ × 360・390px）
+    - A3: リンクのアクセシブルな名前が直す前と一致 104/104（「（新しいタブで開く）」を含むもの 25、直す前も 25）、リンクの矩形 36×44px で直す前との差 0px
+    - B1: 390・1280px × 3字体、確定・消す・0件・シートで値・「すべて」・並べ替えの全 60 操作で見出しの x と幅の変化 0px（直す前は最大 43.89px）。1件の表示も全件と同じ幅
+    - B2: 360・390・1280px × 3字体ではみ出し 0・切れ 0（1,097 行、最長の名前 11 字）、見出しの文字の左右の余り 3.44px 以上。列の幅は名前のほか 45.5・42.89・50.69・43.55px（直す前の 390px 既定 45.98・42.92・50.27・43.14）
+    - B3: overflow clip・角 12px・下へ送った後の見出しの上端 0px、直す前と同じ
+    - C1: unittest OK（skip 1）・node 276 pass。足した検査（Python 2・JS 4）は直す前のコードで落ちる
+    - C2: 1回目の要修正1件（about/ のクレジットの表にも列の幅が当たる）を直し、2回目は要修正なし。2回目の提案3件は #782 にコメントで移した
+    - C3: 生成物の差分は番組のページ 104 件の見出しの img に `data-initial` が足されただけ（104/104 を機械で確かめた）。ほかはサイトマップ2件の lastmod（変わったページ 61 URL だけ、ワークフローが導いたもの）。pro/ の一覧のマークアップは変えていない（直しは CSS だけ）。シートの変化による差分は 0 件
+  - 指示の扱いで書いておくこと: about/ のクレジットの表が pro/ の表と同じクラス（`.mj-pro-table`）を使っていて、指示文の前提には無かった。規則を pro/ の一覧だけに絞り、about/ は直す前と同じ（全セルの矩形が一致）にした
+  - 指示文が作業の途中で再び届いた（ワーカーの再起動の後。同じ EKS-08 の全文）。着手済みのものと同じなので、そのまま続けた
+- 未確認の項目:
+  - 実機（iPhone の Safari）で見てもらうページと操作:
+    - https://ryoei.pro/pro/ : 検索欄に名前を入れて確定する・消す、絞り込みのシートで所属を選ぶ・「すべて」に戻す、見出しで並べ替える。どの操作でも列の見出し（名前・所属・入会期・鳳凰・桜花）が横に動かないこと。所属・入会期・チップが切れないこと。下へ送って見出しが上に残ること
+    - https://ryoei.pro/wayhome/0OPca1Bl5xk.html と https://ryoei.pro/mtsuku/3AAAF5661G8.html : 写真が読めるときの見出し（名前の右の丸い写真）が前と同じこと。写真が読めないときの丸は、機内モードなどで写真だけ読めない状態を作るのが難しいので、Code の計測（上の A1）で代える
+    - https://ryoei.pro/about/ : クレジットの表が前と同じこと
+  - マージの後の本番の確かめは「マージ」の行に書く
+- エラー: なし（途中の誤り: 最初の #783 のコミットの style.css が壊れていたのを push の前に作り直した。compare_ref の指定の誤りで dry_run の比べの段が失敗した。どちらも `## 経過`）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c30ee263）: https://github.com/retroeater/mj-logs/tree/main/guide/c30ee263
+ガイド文書（この版を写した時点の最新、mj f5e467ea）: https://github.com/retroeater/mj-logs/tree/main/guide/f5e467ea
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c30ee263.md
