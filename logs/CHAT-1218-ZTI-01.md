@@ -74,18 +74,60 @@
 - 「在籍の人数」は、積み上げ棒と同じ元（`leagues_data()` の pending、「鳳凰」シートのその期の通期の行。プロの在籍の有無で絞らない）の人数と読んだ。`standings()` も在籍の有無で絞らずに全選手の行で数えているため
 
 
-## 報告
+### 検査と修正
 
-- 状態: 対応中
+- 先に `scripts/tests/test_houou_pages.py` に `test_standings_counts_pending_spanning_leagues` を足した（`pending_counts()` が鳳凰位を除いた A1・A2 の人数を作ること、`standings()` がその期の前期だけ上のリーグと全体の人数に数えること、ほかの期は変わらないこと）
+- 直す前のコードで: `python3 -m unittest discover -s scripts/tests -p test_houou_pages.py` → Ran 91, FAILED (errors=1)（足した検査だけ。`AttributeError: module 'generate_houou_pages' has no attribute 'pending_counts'`）
+- 修正（326d6f0）: `scripts/lib/results.py` の `standings()` に引数 `pending`（{(期, 前後): {リーグ: 人数}}）を足し、行の無いリーグの人数を上のリーグの人数と全体の人数にだけ数える（行があれば行を使う）。
+  `scripts/generate_houou_pages.py` に `pending_counts()` を足し、`leagues_data()` の pending（積み上げ棒と同じ元）から鳳凰位を除いた人数を、期の表示名で成績の行の (期, 前後) に対応させて作る（`current_leagues()` と同じ突き合わせ）。`outputs()` の `standings()` の呼び出しに渡す
+- 直した後: 同じ検査 → Ran 200（test_houou*.py）OK
+
+### 生成物の比べ
+
+- この環境にはシートの鍵（SHEETS_READER_SA_KEY）が無く、手元の `regenerate.py houou_pages` は直す前・直した後とも鍵が無いと止まった。比べは `regenerate-page.yml` の手動実行で行った
+- 1回目（run 50197802317）: `compare_ref=cloudflare` が checkout の中で解決できず（`fatal: invalid reference: cloudflare`）、比べの段が失敗。生成物は書かない dry_run なので影響なし
+- 2回目（run 50198456200、作業ブランチ、target `houou_pages ouka_pages jwrc_pages wrcr_pages ask_data`、dry_run、`compare_ref=origin/cloudflare`）: 成功。
+  直した後のコードの生成で変わったファイル 535件（全部 `houou/results/*.json`、各 +1 -1）。同じ run で直す前（origin/cloudflare）のコードでも生成し、両方で変わったファイル 535件のうち中身の違うもの 535件。
+  → 同じシートを読んだ新旧のコードの差は `houou/results/` の 535件だけ。直す前のコードの生成はコミット済みの生成物（052d0448f6、2026-12-17）と一致した（シートの変化による差は無い）。女流桜花・WRC・WRC-R・質問欄のデータは変わらない
+- 3回目（run 50199027261、作業ブランチ、target `houou_pages`、dry_run なし）: 成功。生成物を作業ブランチにコミット（552569a `chore: regenerate houou/ via GitHub Actions`、535 files changed, 535 insertions, 535 deletions、全部 `houou/results/`）
+- origin/cloudflare と HEAD の `houou/results/*.json` を JSON で比べた（scratchpad のスクリプト）:
+
+| 変わった所 | 件数 |
+|---|---|
+| 変わったファイル | 535 |
+| 43期前期の行の「全体の順位」+32・「その期の全体の人数」+32 | 535行 |
+| ほかの値（ほかの列・ほかの期の行・name・img など） | 0 |
+| 変わらなかったファイル 179件のうち 43期前期の行を持つもの | 0 |
+
+- 43期の在籍の人数（`houou/players/leagues.json` の 43前 の counts、鳳凰位を除く）: A1 16・A2 16（計32）。鳳凰位 1。増え方 +32 はすべての行で一致
+- 石立岳大さんの 43期前期の行: 直す前 `[43, 1, "B2", 1, "昇級", 167.1, [...], 1, 21, 17, 542]` → 直した後 `[..., 1, 21, 49, 574]`。A1・A2・B1 の人数＋1 = 16+16+16+1 = 49 と一致
+- 生成物のコミットの後: `python3 -m unittest discover -s scripts/tests` → Ran 3479, OK (skipped=1)。`node --test scripts/tests/js/*.test.js` → pass 272, fail 0
+- 全ページの再生成（`all`）はしていない: 変えた `standings()` の参照は `generate_houou_pages.py` の1か所だけで、足した引数は省略できる（ほかのスクリプトの呼び方は変わらない）。依存するページ（pro_pages・ask_data・top_page）は全体の順位・人数を読まない（`ask_roster()`・`generate_ask_data.league_rows()` を確かめた）
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目）
+
+要修正なし（テスト 3479件 OK をサブエージェント側でも確かめた）。
+
+| 指摘 | 扱い |
+|---|---|
+| 後期に順位が1件でも入ると `leagues_data()` の pending から 43期が消え、43期前期・後期の「全体」に A1・A2 が入らなくなる（generate_houou_pages.py の `(ki, "後") not in in_range`）。期の終わりまでの間に食い違いが戻りうる | 意図どおり（決定の範囲は「後期がまだ無い最新の前期」）。後期のあいだの扱いは「判断が必要なこと」に書いた |
+| 検査の足りない分岐: 同じ期に A1 の行と pending の両方があるとき、`pending_counts()` の `period is None` | 見送り（pending の期の通期の行は「表示」N で成績に無いため、今の生成では両方は起きない。行を優先する形は `len(...) or` と `if not members` で揃えた） |
+| pending は {名前: 段} なので同名の行が潰れ、積み上げ棒（行の数）と厳密には一致しない | 意図どおり（実データで 43前 の counts の A1 16・A2 16・鳳凰位 1 と pending 33名が一致） |
+| `LEAGUE_ORDER[t]` を2回引いている | 見送り（書き方の提案） |
+| docstring「上と全体の人数」を「上のリーグの人数と全体の人数」に | 見送り（書き方の提案） |
+
+## 報告
+- 状態: 判断待ち
 - ブランチ: work/1218-zti
-- ログ: https://github.com/retroeater/mj/blob/work/1218-zti/docs/logs/CHAT-1218-ZTI-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-ZTI-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-zti
-- 確認用URL:
-- マージ:
+- 確認用URL: 見ていない（決定のとおりプレビューを見ずにマージ）。この版で見えるはずの印: 石立岳大さんの 43期前期の吹き出しが「全体 49位/574人」
+- マージ: MERGE_PLACEHOLDER
 - issue: なし
 - 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+  - 後期のあいだの扱い: 43期後期の行に「鳳凰」シートで順位が1件でも入ると（成績の「表示」が Y になる前でも）、`leagues_data()` は 43期を後期まで数える期にし、pending（進行中の A1・A2）から外す。その時点から A1・A2 の通期の行が「表示」Y になるまで、43期前期・後期の「全体」には A1・A2 が入らず、積み上げ棒と食い違う。後期の行に順位が入るのが通期の行の「表示」Y と同時なら起きない。どちらの運用か、起きるなら後期のあいだも数えるかの判断
+- 未確認の項目: 本番の表示（cloudflare への push の後の Workers Builds と吹き出しの表示）は見ていない。平野さんが個人成績の「リーグ」のタブで石立岳大さんの 43期前期の吹き出しを見れば済む
+- エラー: なし
 
 <!-- guide-links -->
 ---

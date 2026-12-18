@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 10:16 JST
+- 書き出した時刻: 2026-12-18 10:19 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 10:15 | workflow_dispatch | work/1218-zti | in_progress | #2887（50199553835） |  |
+| 2026-12-18 10:15 | workflow_dispatch | work/1218-zti | success | #2887（50199553835） | 1分22秒 |
 | 2026-12-18 10:14 | workflow_dispatch | work/1218-eks | success | #2886（50199385558） | 1分11秒 |
 | 2026-12-18 09:44 | workflow_dispatch | work/1218-rdr | success | #2885（50195101014） | 1分25秒 |
 | 2026-12-18 09:36 | workflow_dispatch | work/1218-bpr-verify | success | #2884（50193859590） | 1分05秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 10:17 | check_run | cloudflare | skipped | #4082（50199902971） | 0分01秒 |
 | 2026-12-18 10:14 | check_run | cloudflare | skipped | #4081（50199398691） | 0分01秒 |
 | 2026-12-18 10:03 | check_run | cloudflare | skipped | #4080（50197884060） | 0分01秒 |
 | 2026-12-18 09:40 | check_run | cloudflare | skipped | #4079（50194533249） | 0分09秒 |
 | 2026-12-18 09:37 | check_run | cloudflare | skipped | #4078（50193958900） | 0分10秒 |
-| 2026-12-18 09:35 | check_run | cloudflare | skipped | #4077（50193710206） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -281,14 +281,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 10:17 | push | cloudflare | in_progress | #1483（50199816694） |  |
 | 2026-12-18 10:11 | workflow_dispatch | work/1218-zti | success | #1482（50199027261） | 1分37秒 |
 | 2026-12-18 10:07 | workflow_dispatch | work/1218-zti | success | #1481（50198456200） | 3分29秒 |
 | 2026-12-18 10:03 | workflow_dispatch | work/1218-zti | failure | #1480（50197802317） | 1分54秒 |
 | 2026-12-18 09:41 | workflow_dispatch | work/1218-eks | success | #1479（50194579818） | 2分07秒 |
-| 2026-12-18 09:34 | workflow_dispatch | work/1218-eks | failure | #1478（50193597813） | 3分20秒 |
 
 - #1480 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
-- #1478 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
 ## regenerate-saikyo.yml
 
