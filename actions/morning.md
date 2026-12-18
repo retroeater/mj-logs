@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 13:47 JST（見た範囲: 2026-12-17 11:47 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-18 13:49 JST（見た範囲: 2026-12-17 11:49 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -11,7 +11,7 @@
 - 2026-12-18 02:08 regenerate-page.yml failure（workflow_dispatch・work/1217-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50109904543
 - 2026-12-18 09:34 regenerate-page.yml failure（workflow_dispatch・work/1218-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50193597813
 - 2026-12-18 10:03 regenerate-page.yml failure（workflow_dispatch・work/1218-zti）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50197802317
-- 2026-12-18 13:46 fetch-youtube.yml queued（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/50227133560
+- 2026-12-18 13:46 fetch-youtube.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/50227133560
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -72,17 +72,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-17 01:47 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133242571098869865
-  > Plugins can now offer Claude as a sign up option.
-  >
-  > If you're building plugins, add support to turn more in-chat suggestions into new users. https://t.co/qIhLuJ0rr4
-  - リンク: https://x.com/ClaudeDevs/status/2133242571098869865/photo/1
-- 2026-12-17 01:47 JST @claudedevs（返信） https://x.com/claudedevs/status/2133242574492008643
-  > Available today in beta for supported plugins on Free, Pro, Max, Ultra and Team plans.
-  >
-  > To add support or learn more: https://t.co/30QKlgvl7G https://t.co/2qwAJ3dgaA
-  - リンク: https://claude.com/resources/articles/connect-plugins-with-claude-account
-  - リンク: https://x.com/ClaudeDevs/status/2133242574492008643/photo/1
 - 2026-12-17 02:14 JST @claudeai（投稿） https://x.com/claudeai/status/2133249367868092649
   > Claude for Outlook is now generally available, joining Claude for Excel, PowerPoint, and Word on all paid plans.
   >

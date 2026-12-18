@@ -50,7 +50,36 @@
 
 ## 経過
 
-（作業中）
+### 着手前の確認
+
+- 指示0: ログの「指示」欄の末尾の行が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref のコミット: 全ブランチに無し。`WHN` は連番05なので識別子の重複は見ない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠け無し（指示文は改行が詰まった形で貼られたので、そのまま写した）
+- #545: open。最新の知らせは 2026-12-16T19:07:47Z の github-actions[bot] のコメント（下に引用）で、指示文の1回と一致
+- 作業ブランチ: `origin/work/1218-whn` はローカル・リモートとも無し → `git checkout -b work/1218-whn origin/cloudflare`（d38d03b）
+- #545 に着手中のコメント: https://github.com/retroeater/mj/issues/545#issuecomment-7830452340
+
+> 帰り道の取り込み（2026-12-17 の毎朝の確かめ）
+> ### 新しい回 1件
+> `75tPZb88shs	山脇千文美	第2期昇龍戦`
+> - `75tPZb88shs` 2026-12-16「《第２期昇龍戦 山脇千文美 編》帰り道ついていってイイっすか」
+> `<!-- wayhome-state: {"missing_json": [], "new": ["75tPZb88shs"], "non_pro": [], "unavailable": []} -->`
+
+### スプレッドシートを読み書きする実行
+
+- `fetch-youtube.yml`・`regenerate-page.yml` が使う鍵は `SHEETS_READER_SA_KEY`（読むだけ）。書くのは YouTube の情報の JSON とページのコミットだけ
+- 起動前の実行中・待ちの run: in_progress は0件。queued は `research-candidates.yml`（候補の調べもの、cloudflare、2026-12-07T19:13Z 作成、run 47899610594）の1件だけで、11日間待ちのまま動いていない（候補タブを live-channel-writer で読み書きするが、帰り道の動画のブックではない）。起動の妨げにならないと見た
+
+### 手順1: regenerate-page.yml の check（作業ブランチ）
+
+run: https://github.com/retroeater/mj/actions/runs/50226919317 （ref `work/1218-whn`、`target_page: video_wayhome wayhome_episodes`・`check: true`）→ success。`##[notice]check: 止まるページなし`
+
+- 止まる理由: 0件
+- 警告（3件、全部）:
+  - video_wayhome: youtube_meta.json に無い動画を外して生成します(...): 75tPZb88shs(第2期昇龍戦 山脇千文美)
+  - wayhome_episodes: 同じ警告（75tPZb88shs）
+  - wayhome_episodes: 「プロ」シートに該当する選手がいないため、Xの写真を出しません: タマシュ・エルドス（既知。docs/decisions/pros.md・automation.md で今のまま出すと決めた回）
+- 帰り道シートにこの回の行が読めている（JSON に無い回の警告に `75tPZb88shs(第2期昇龍戦 山脇千文美)` が出る。名前・タイトルとも知らせの1行と一致）。検査は 46回
 
 ## 報告
 
