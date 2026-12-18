@@ -215,6 +215,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/jpml-top.md` | JPMLリーグの成績ページ `jpml/` の jwrc/ との違い（未公開、#787・#788） |
 | `docs/notes/league-pages-compare.md` | houou/・ouka/・jwrc/・wrcr/ の大会の差（意図した差と、公開でそろえる差）。大会の設定や共通の部品を変える前 |
 | `docs/notes/ask-worker.md` | データ・コンシェルジュの Worker（`mj-ask`、#542） |
+| `docs/notes/hit-worker.md` | 自ドメインの計測（Worker `mj-hit`・送信の部品 `assets/hit.js`、#550）と平野さんの手作業 |
 | `docs/notes/live-page-design.md` | 放送対局ページ（`live/`、#346）。掲載範囲の拡大は「3-5」 |
 | `docs/notes/birthday-calendar.md` | 誕生日カレンダーの同期（#379） |
 | `docs/notes/yotei-sheet.md` | 連盟の予定表の取り込みと放送対局の公開カレンダーへの同期（#448） |

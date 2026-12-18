@@ -141,15 +141,46 @@ CHAT-1218-QIZ-07 の後、平野さんが本番の未公開のページ（#4、2
 - プレビュー（別名 URL、UA に mj-internal）で同じ16場面を回し、ローカルと同じ結果（写真は CSP の下で 200px が読めた）
 - #279 に完了のコメント（2回目の提案2件を含む）
 
+### マージ
+
+- cloudflare が2回進んでいたので取り込んだ（1回目: 上流の差は top_ask・style.css の応答の「次の問い」など、quiz と重ならない。衝突なし。取り込み後に Python OK・JS 319 pass、check-assets を 216227d245 で手動実行して success。2回目: 上流の差は docs/logs だけ）
+- 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` OK → `git push origin work/1219-qiz:cloudflare`: `88197b9954..6d941f938d`
+
+### 本番の確認
+
+- Workers Builds（6d941f938d）: success。約1分後に https://ryoei.pro/quiz/2026-12-19/ が共有のアイコン（`id="quiz_copy"`）を含み、/assets/quiz.js が新しい1行目（「今日の一問」）を返した
+- 本番で同じ16場面（390×844・1920×1080、ライト・ダーク、当てた・5回外れた・写真の無い選手・navigator.share が無い）を Playwright（UA に mj-internal）で回した: ローカル・プレビューと同じ結果（当てたときだけ一言、カードの href /pro/ryosei.ota.40/、写真 200px が読めた／写真なしは「太」の丸、1行目「今日の一問 #4」、共有あり → X と共有、共有なし → X とコピー〈押すと「コピーしました」〉）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1219-qiz
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-QIZ-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/88197b9954...6d941f938d
+- 確認用URL: なし（マージ済み。本番で確認した。この版の印: 答えた後に「今日の選手」の下に写真・名前・読みのカード、その下に丸いアイコンのボタン）
+- マージ: 済み（`88197b9954..6d941f938d`。check-assets.yml の手動実行は 216227d245 で success。その後の差は cloudflare の docs/logs の取り込みだけ）
+- issue: #279（着手中・完了と self-review 2回目の提案2件を移したコメント）
+- 判断が必要なこと:
+  - もう一度見てもらう本番の未公開の URL: https://ryoei.pro/quiz/ と https://ryoei.pro/quiz/2026-12-19/ （日付は今日〈JST〉に替える）
+  - スマホでの「正しいときに見える形」:
+    - 当てたとき: 緑の「正解！ …ヒントNつで正解」、その下に小見出し「今日の選手」と、写真（丸）・名前・読みのカード。カードのどこを押しても選手の個別ページへ。その下に投稿文（1行目「今日の一問 #N」）と丸いアイコンのボタン
+    - 5回外れたとき: 一言は出ない。🟥 の札5つの下に、すぐ「今日の選手」とカード・投稿文・アイコン
+    - 共有のボタン: iPhone（Safari）では X と共有（箱に上向きの矢印）の2つで、コピーは出ない。共有を押すと iOS の共有の画面が開く。共有の無いブラウザでは共有の代わりにコピー（四角が2枚重なった形）が出て、押すと横に「コピーしました」
+    - X に投稿したときのカード: X のアイコンで開く投稿の画面に「今日の一問 #N」・マス・日ごとのページの URL が入り、カードはその日の今日の一問（og:title「今日の一問 #N」、ヒント①の画像）になる。1行目がリンクにならない
+  - Code が決めた仮置き: 写真は 200×200 を 72px の丸で出す（pro/ の名前の面と同じ）／カードの上に小見出し「今日の選手」／コピーした後はアイコンの横に「コピーしました」（失敗は「コピーできませんでした」）の文字を出し、消さない／アイコンは 44px の丸で溝の色の地と線（ダークで丸が見えるように線を足した）
+  - 写真の無い選手は 46日（全369日のうち）で、頭の1字の丸になる。投稿文の地がダークでは面と同じに見える（前からの見た目で、変えていない）
+- 未確認の項目: 平野さんの iPhone の実機での見え方（上の4つ）と、X に投稿したときのカード（平野さんが X の投稿の画面で見る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1adc08ee）: https://github.com/retroeater/mj-logs/tree/main/guide/1adc08ee
+ガイド文書（この版を写した時点の最新、mj f14565db）: https://github.com/retroeater/mj-logs/tree/main/guide/f14565db
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eb30465d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f14565db/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f14565db/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f14565db/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f14565db/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f14565db/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f14565db/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6d941f93.md
