@@ -178,7 +178,17 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 ### マージの前
 
 - `git fetch` の後、origin/cloudflare（c30ee263c2）が作業ブランチの祖先でなかった（hook・skill・テスト・docs の変更）。`git merge --no-edit origin/cloudflare` で取り込んだ（435f581913、衝突なし）。取り込んだ後に unittest OK（skip 1）、node 276 pass
-- check-assets.yml: 1c49c186a5 で run 50199385558 success。取り込んだ後の HEAD でも回す
+- check-assets.yml: 1c49c186a5 で run 50199385558 success。取り込んだ後の c36a9882df で run 50200119049 success
+
+### マージ
+
+- push の直前の再 fetch で origin/cloudflare（f5e467ea20、鳳凰戦の直し `scripts/generate_houou_pages.py`・`scripts/lib/results.py`・テストと houou/ の再生成、540 ファイル）がまた先へ進んでいた。今回のファイルとの重なりは無い。`git merge --no-edit origin/cloudflare` で取り込んだ（7d71ef4d37、衝突なし）。unittest OK（skip 1）・node 276 pass、check-assets.yml run 50200481110 success
+- 再 fetch で `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1218-eks:cloudflare`: f5e467ea20..7d71ef4d37
+- #783・#782 に結果のコメント（783#issuecomment-7826803855、782#issuecomment-7826804083）。2回目のレビューの提案3件は #782 のコメントに、1回目の提案1は #783 のコメントに移した
+- マージの後（docs/notes/cloudflare.md「ビルド成否と本番の確認範囲（check-runs）」）:
+  - 7d71ef4d37 の check-run: Workers Builds: mj success、regenerate success、sync success、check success
+  - 自動の再生成（ページの再生成、run 50200723941、push）success。追加のコミットは無い（シートの変化の反映も無かった）
+  - 本番の取得（UA に mj-internal、`?v=7d71ef4d37`）: style.min.css・video_wayhome.js・wayhome_episodes.js の SHA-256 が手元と一致。https://ryoei.pro/wayhome/0OPca1Bl5xk.html と https://ryoei.pro/mtsuku/3AAAF5661G8.html の見出しの img に data-initial がある。本番の見え方（実機）は平野さんに見てもらう（「未確認の項目」）
 
 ## 報告
 
@@ -187,7 +197,7 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-EKS-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/1823df749f...work/1218-eks
 - 確認用URL: ターミナルの最終報告には書かない（プレビューは `## 経過`「プレビューでの確かめ」で Code が見た）。本番で見てもらうページと操作は下の「未確認の項目」
-- マージ: （マージの後に書く）
+- マージ: 済み（cloudflare へ f5e467ea20..7d71ef4d37。push の前に cloudflare を2回取り込んだ〈衝突なし〉。この最終ログは docs/logs のみの追いの push）。マージの後の check-run（Workers Builds: mj・regenerate・sync・check）はすべて success、自動の再生成（run 50200723941）も success で追加のコミットなし。本番の style.min.css と2つの JS は手元と一致
 - issue: #783・#782 に着手中のコメントと結果のコメント（本文・状態・ラベルは変えていない。閉じていない）。#785 を起票（丸が名前の次の行に回る件と、押せる幅が 44px に足りない件）
 - 判断が必要なこと: なし
   - 合否の条件の値（詳細は `## 経過`）:
@@ -207,18 +217,17 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
     - https://ryoei.pro/pro/ : 検索欄に名前を入れて確定する・消す、絞り込みのシートで所属を選ぶ・「すべて」に戻す、見出しで並べ替える。どの操作でも列の見出し（名前・所属・入会期・鳳凰・桜花）が横に動かないこと。所属・入会期・チップが切れないこと。下へ送って見出しが上に残ること
     - https://ryoei.pro/wayhome/0OPca1Bl5xk.html と https://ryoei.pro/mtsuku/3AAAF5661G8.html : 写真が読めるときの見出し（名前の右の丸い写真）が前と同じこと。写真が読めないときの丸は、機内モードなどで写真だけ読めない状態を作るのが難しいので、Code の計測（上の A1）で代える
     - https://ryoei.pro/about/ : クレジットの表が前と同じこと
-  - マージの後の本番の確かめは「マージ」の行に書く
 - エラー: なし（途中の誤り: 最初の #783 のコミットの style.css が壊れていたのを push の前に作り直した。compare_ref の指定の誤りで dry_run の比べの段が失敗した。どちらも `## 経過`）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f5e467ea）: https://github.com/retroeater/mj-logs/tree/main/guide/f5e467ea
+ガイド文書（この版を写した時点の最新、mj 7d71ef4d）: https://github.com/retroeater/mj-logs/tree/main/guide/7d71ef4d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7d71ef4d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c30ee263.md
