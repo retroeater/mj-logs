@@ -394,3 +394,8 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - 置き換えの候補（事実。決定ではない）: Worker `mj-ask` の Secret `ANTHROPIC_API_KEY`・`GOOGLE_SA_KEY`（`workers/` の3つの Worker の設定とコードで、Anthropic・Google の長期の鍵はこの2つだけ）
 - GitHub Actions 側の鍵はこの機能の対象外。2026-11-30（CHAT-1130-SCG-01）の E とは別の項目で、E は置き換えない
 - 作業中の回答: なし
+
+## 2026-12-18（CHAT-1218-PCR-12）
+
+- check-assets の run に毎回付く failure の注釈「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」（検査の見本のファイル名）を消す直しを、SEC（PCR）の系列で出す
+- 作業中の回答: なし

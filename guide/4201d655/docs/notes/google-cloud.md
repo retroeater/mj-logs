@@ -48,7 +48,12 @@ Standard（無料の既定の階層）の REST の上限。2026-12-18 に Google
 | Calendar API | 10,000 要求 | 600 要求 | 記載なし |
 | Drive API | 1,000,000 クォータ単位 | 325,000 クォータ単位 | 1プロジェクトの下り 1 TiB（まだ適用されていない） |
 
-- 1日の呼び出しの見込み（コードとワークフローから数えたもの。実測ではない、CHAT-1218-GWS-01）: Calendar はふだんの日で読み 15〜20回前後・書き 0〜数十回、Drive は 2〜数回
+- 2026-12-18 に平野さんが画面（https://console.cloud.google.com/workspace-api の「概要」「ダッシュボード」）で確かめた値（CHAT-1218-GWS-03。セッションからは見られない）:
+  - 現在のティアは Standard。Sheets・Calendar・Drive の3つの API は同じ1つのプロジェクトに載り、プロジェクトは Workspace の組織（ryoei.net）の下にある
+  - ダッシュボード（30日）: Calendar API・Drive API とも予測される影響は「低」（影響が大きい・中程度のエンドポイント 0、小さいもの 2）。プロジェクト・ユーザーの割り当て使用量 0%、プロジェクトのスロットリング 0。Drive の下り 3.01 MiB / 1 TiB（0%）
+  - 概要の過去30日のリクエスト: Sheets API 77,353・Calendar API 1,373・Drive API 429（グラフの凡例で1日 Sheets 871・Calendar 15・Drive 4）。Sheets は 2026-12-06 ごろに1日 約9,000 のピーク（グラフの読み取りで、正確な値ではない）
+- 1日の呼び出しの見込み（コードとワークフローから数えたもの。実測ではない、CHAT-1218-GWS-01）: Calendar はふだんの日で読み 15〜20回前後・書き 0〜数十回、Drive は 2〜数回。上の画面の1日あたりと同じ桁
+- 内部使用の例外は申告せず、Scaled ティアにも登録しない（2026-12-18 の決定。理由は docs/decisions/automation.md「2026-12-18（CHAT-1218-GWS-03）」）
 - Sheets API の REST は、階層（Standard・Scaled）の対象に挙がっていない（2026-12-18 の時点。REST の階層の対象は Gmail・Calendar・Drive だけ）
 - 2027-02-01（Workspace AI ツール追加条項の発効）・2027-04-01（Standard の上限の適用と Scaled の課金）の変更と、その判断は #786
 
