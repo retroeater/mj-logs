@@ -99,6 +99,12 @@ Google が Workspace の API に「AI ツールの追加条項」と「割り当
 - #786 を起票（ラベル「分野: 自動化」。期日のある外部の変更への対応の #538・#539 と同じ付け方。「状況:」のラベルは付けていない）
 - 本文の表は下の `## 報告` の表を短くしたもの
 
+### cloudflare へ入れる（ログと決定のみ）
+
+- 送る分は `docs/logs/CHAT-1218-GWS-01.md`・`docs/decisions/automation.md` だけ（`git diff --no-renames --name-only origin/cloudflare...HEAD`）。再 fetch 後に `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1218-gws:cloudflare` の範囲: `bf85b0a23a..ea7c91ca36`
+- この節を足した最終ログを、同じ手順の追いの push で cloudflare へ入れる
+
 ### 指示文の読み方で選んだこと
 
 - 「サービスアカウントのメールアドレス・…・鍵の名前以外の値は、ログにも issue にも書かない」は、止まる条件（アドレス・ID は伏せる）と合わせて「アドレス・ID は書かない、鍵（Secret）の名前は書いてよい」と読んだ。Secret の名前は docs/notes/github-actions.md「権限と Secret の渡し方」に既に出ている。アドレス・プロジェクトの ID・シートの ID・カレンダーの ID は書いていない（伏せる必要のあった箇所は無い）
