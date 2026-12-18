@@ -23,6 +23,7 @@ OGP 画像・og:title を作る／変えるときに読む。#339（「帰り道
 | 最強戦の卓（ABEMA） | ABEMA の回があればその回のサムネイル（ヒーローと同じ）、無ければ作品「麻雀最強戦」の画像 | website（ABEMA は埋め込みの URL を出していない） |
 | 最強戦の年度・対局 | 作品「麻雀最強戦」の画像 | website |
 | pro/ の個別ページ（`pro/<slug>/`） | 選手別の画像（白地に3行: 名前〈#212529、最大 170px、幅 1040px に入るまで 2px ずつ縮める〉／所属・期〈#495057、56px〉／ryoei.pro〈#868e96、44px〉。3行を上から 500px の範囲の縦の中央に置く〈下の約130px は X のカードの帯〉。`img/ogp/pro/<slug>-<意匠の版と行のハッシュ8桁>.png`、2026-12-11 の決定。2行目が幅に入らない選手は「連盟プロ」の画像のまま）。生成と名前の決め方は `docs/notes/pro-pages.md` の OGP の行 | website |
+| 推しの1年の共有用のページ（`pro/<slug>/2026/`、#776。sitemap に載せず noindex） | その選手のカードの画像（`pro/<slug>/2026/card-<図柄の版・名前・数のハッシュ8桁>.png`、2026-12-18 の決定）。描き方は `docs/notes/pro-pages.md`「推しの1年（2026年のまとめ）」 | website |
 | 「今日の一問」の日ごとのページ（`quiz/<YYYY-MM-DD>/`、#279。未公開） | その日の問題の画像（白地に4行: 「今日の一問 #N ・ M月D日（曜）」／「今日の選手は誰？」／「ヒント① 〇〇」〈最大 72px、幅 1040px に入るまで縮める〉／ryoei.pro。答えは出さない。`quiz/ogp/<日付>-<意匠の版と行のハッシュ8桁>.png`、32色で1枚 約17KB。消さない〈4択の頃の画像も残る〉。2026-12-15 の決定、docs/decisions/quiz.md）。`/quiz/` は共通の画像 | website |
 | pro/ のトップと比較ページ・title/ の全ページ・houou/ の全ページと旧 `houou_*.html`・ouka/ の全ページ・jwrc/ の全ページ・wrcr/ の全ページ・jpml/ の全ページ（未公開、#787）・saikyo/ のトップと vs/・years/・players/・ranking/ の各ページ | それぞれ「連盟プロ」「タイトル戦」「鳳凰戦」「女流桜花」「WRCリーグ」「WRC-Rリーグ」「JPMLリーグ」「麻雀最強戦」の1枚（`img/ogp/<pro・title・houou・ouka・jwrc・wrcr・jpml・saikyo>/index-white.png`）。共通画像と同じ白地・黒字で、区分名を大きく（幅に合わせ、上限 200px）、その下に「ryoei.pro」（48px）。`build_ogp_image.py --text <区分名> --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03` | website |
 | `log/`（メニュー「リソース」の下の「ログ」） | 「ログ」の1枚（`img/ogp/log/index-white.png`。上の区分の画像と同じ作り方: `build_ogp_image.py --text ログ --footer ryoei.pro --color '#212529' --bg '#ffffff' --max-size 200 --tracking -0.03`）。下位メニューの下のページだが、2026-11-04 に平野さんが区分の画像にそろえると決めた（#640） | website |
@@ -33,7 +34,7 @@ OGP 画像・og:title を作る／変えるときに読む。#339（「帰り道
 
 - 全ページに og:locale `ja_JP`（#267）。生成のページは `lib/page.py` の `HEAD_TEMPLATE` ほか各生成のテンプレート、手書きのページは head に直接書く
 - 規則は「埋め込みできる動画のページ（YouTube）は video.other ＋ og:video、それ以外は website」
-- 許した og:image の形（文字ベースの画像の一覧・サムネイル・合成画像・連盟プロの個別ページの選手別の画像〈その選手のページだけ〉）は `scripts/tests/test_og_image.py` が全ページで確かめる。区分の画像を足すときは平野さんの決定を取り、テストの許可の一覧も直す
+- 許した og:image の形（文字ベースの画像の一覧・サムネイル・合成画像・連盟プロの個別ページの選手別の画像〈その選手のページだけ〉・推しの1年のカード〈そのページだけ〉）は `scripts/tests/test_og_image.py` が全ページで確かめる。区分の画像を足すときは平野さんの決定を取り、テストの許可の一覧も直す
 - 区分ごとの画像などの選択肢を出す前に、その区分がメニューでそれ自体がページか（`navbar.js`）を確かめる（下位メニューしか無いグループには画像を作らないため）
 - 見本はチャット側でも同じ `build_ogp_image.py` で作れる（字体は `OGP_FONT` で差し替える。チャットのサンドボックスでは `/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc`）。字体のファイルが Code と違い文字によっては差が出るので、見本の用途に限る
 - 残りの作業の行き先（#581 を 2026-10-18 に閉じた）: live/ のトップ・大会・期の og:image は #362（最新話のサムネイルにした B9 を、2026-11-04 に文字の画像「放送対局」に置き換えた）、ouka/ の「女流桜花」の OGP 画像（2026-10-17 の決定）は #591、女流勉強会の og:title・og:image の確かめは #576 のチェックリスト
