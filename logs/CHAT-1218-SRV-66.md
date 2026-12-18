@@ -60,15 +60,50 @@ CHAT-1218-SRV-65 で作り、判断待ちで止めたケーキと輪の土台（
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾: 指示文の最後の行と一致
+- Chat-Ref の重複: CHAT-1218-SRV-66 のコミットなし
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #775: open。コメントは SRV-63 の調べ（7764277844）と SRV-65 の着手（7836174058、自分）だけ。他セッションの着手中コメントなし
+- 着手コメント: issuecomment-7843940639（本文は Write で書いたファイルから）
+- work/1218-srv: リモートにあり、HEAD は SRV-65 の報告のコミット 4189ebe421 のまま（報告の後のコミットなし）
+
+### cloudflare の取り込み
+
+- `git merge --no-edit origin/cloudflare`: 38コミット分。衝突なし（マージコミット f9bf1142a1）
+- 受け持ちの外の差分（`git diff origin/cloudflare...HEAD -- scripts/generate_pro_pages.py navbar.js`）: 足した行・消した行は SRV-65 のログ「受け持ちの外のファイルの差分」と同じ（`diff` で一致を確かめた）。違いは navbar.js の hunk の位置だけ（`@@ -141,6 +141,10 @@` → `@@ -143,6 +143,10 @@`。WRT-07 のマージで上に2行増えたため）
+- テスト（取り込んだ後）: `python3 -m unittest discover -s scripts/tests` OK（skipped 1）、`node --test scripts/tests/js/*.test.js` 298件 pass・fail 0
+- SRV-65 のログの報告の状態を「判断待ち / 続き: CHAT-1218-SRV-66」へ。決定を docs/decisions/pros.md の SRV-65 の節の後に記録（コミット 29084bf950、ドキュメントのみ）
+
+### 印の無いページの撮り比べ（取り込んだ後のプレビュー f9bf1142a1 と本番）
+
+- SRV-65 と同じスクリプト・同じ8ページ（390px・全体）。プレビューの版は取り込んだ jpml/ が 200 を返すことで確かめた
+- 結果: 8ページとも寸法が同じで画素の差なし（getbbox が None）。プレビュー側は marks.js を読み、`.mj-mark` は0
+
+| ページ | 写真の数（本番/プレビュー） | 寸法 | 差 |
+|---|---|---|---|
+| /houou/ | 0/0 | 390×844 | なし |
+| /houou/players/?name=白鳥翔 | 1/1 | 390×1844 | なし |
+| /saikyo/players/?name=白鳥翔 | 48/48 | 390×2562 | なし |
+| /pro/sho.shiratori.23/ | 1/1 | 390×2667 | なし |
+| /pro/compare/ | 0/0 | 390×844 | なし |
+| /title/ | 0/0 | 390×2395 | なし |
+| /wayhome/ | 1/1 | 390×14926 | なし |
+| /saikyo/ | 0/0 | 390×844 | なし |
+
+- 決定4の行き先も同じスクリプトで押し直した: #1・#9・#12・#23 とも `/pro/<slug>/#pro_plans`、見出しが画面の上端
+- 既知のノイズ（Cloudflare Web Analytics・note の画像）はコンテナのネットワークの制限で両方とも落ち、差には出ていない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b57abb1a）: https://github.com/retroeater/mj-logs/tree/main/guide/b57abb1a
+ガイド文書（この版を写した時点の最新、mj d1989469）: https://github.com/retroeater/mj-logs/tree/main/guide/d1989469
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md

@@ -137,15 +137,59 @@ CHAT-1218-QIZ-06（判断待ち）の続き。平野さんが iPhone でプレ�
 - どちらも、今の応答に /quiz/ の不具合は無い。B なら原因は投稿文の文言（QIZ-02 の決定と QIZ-05 の仮置き）で、この指示では変えない（前提「QIZ-05 の仮置きは変えない」）。直し方の案は報告の「判断が必要なこと」に書く
 - 見分け方（平野さんの X の投稿の画面で、投稿しない）: ① `https://ryoei.pro/quiz/2026-12-18/` だけを貼る → 今日の一問のカードなら A は外れ（覚えは古くない）。② `ryoei.pro 今日の一問 #3` の行と `https://ryoei.pro/quiz/2026-12-18/?x=<未使用>` を2行で貼る → トップのカードになれば B
 
+### 全体の self-review（手順5）
+
+新しい文脈のサブエージェントに、目的・決定22・23・差分（210ec4009e・0b372ceba1）・コード規約を渡した。要修正なし、提案3件。レビュー側で Playwright（390×844・PC・ダークモード）、並びを戻した写しで並びの検査が落ちること、生成し直して quiz/ と `diff -r` で一致することを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| テストの写し（quiz.test.js の dayPage）の並びが古いまま（欄がヒントの後）。JS は id で引くので挙動には響かない | 見送り（#279 にコメントで移した。docs/notes/self-review.md「収束」: 続きの指示のレビューで要修正が無ければ、書き方の提案は直さずに issue へ移す） |
+| 答える前（札が0件）はカードの下の余白が 32px（ヒントの margin-bottom 16px とカードの padding 16px）で、上の 16px と揃わない。案: `.mj-quiz-hints` の margin を 0 に | 見送り（#279 にコメントで移した。見た目を変えるので、平野さんの判断で） |
+| quiz.css の一覧の規則の上のコメントが overflow-y の話だけで、重ね方（position）に触れていない | 見送り（#279 にコメントで移した） |
+
+- 問題なしとされた点: 一覧の幅・角丸・影・ダークモード、z-index、ナビが sticky でないこと、選んだ後の keep() を外しても欄が動かないこと（choose → close → onShow → keep が先に走る）、/quiz/ と日ごとのページの並びが同じこと、quiz/ の外に生成物の差分が無いこと
+- 一覧が開いている間は「あと N回」とヒント①が一覧の下に隠れ、10行ではカードの下端を越えて「今日の一問へ」のリンクにも重なる（決定22 の「重なってよい」の範囲）
+- check-assets.yml の手動実行（0b372ceba1、run 50319040624）: completed / success
+
+### マージと本番の確かめ
+
+- マージ前に再 fetch し、origin/cloudflare（b57abb1a65、docs のみの2コミット）を取り込んだ（衝突なし）。`git merge-base --is-ancestor origin/cloudflare HEAD` が真、cloudflare との差は quiz/・assets/quiz.*・scripts（生成とテスト）・docs だけ
+- `git push origin work/1218-qiz-fix:cloudflare`: `b57abb1a65..fe45425370`
+- check-runs（fe45425370）: Workers Builds: mj・mj-ask とも success
+- 本番（UA に mj-internal）: `/assets/quiz.js` に今回の `簡略化:` の行がある。`/quiz/2026-12-18/` の並びが 問い（44行）→ 欄（45行）→ ヒント（50行）。`/assets/quiz.css` に `position: absolute` がある
+- 本番で Playwright（kb2 の写し、iPhone 13 でキーボードを模す・1920×1080）: ローカルと同じ数値（sp: 欄 8〜52px・ヒント① 97〜143px・一覧 60〜320px・先頭の候補 61〜105px、選んだ後もヒント①が見える、当てた後はフォーカスが外れ余白なし。pc: 欄 288〜332px、ヒント① 377〜423px、送りなし）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-qiz-fix
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-QIZ-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/b57abb1a65...fe45425370
+- 確認用URL: なし（マージ済み。本番で確認した）
+- マージ: 済み（`b57abb1a65..fe45425370`。QIZ-06 の直しを含む。check-assets.yml の手動実行は 0b372ceba1 で success。その後の差はログと cloudflare の docs の取り込みだけ）
+- issue: #279（着手中・直した点と self-review の提案3件を移したコメント）
+- 判断が必要なこと:
+  - X のカードの確かめ（表は `## 経過`「X のカードの確かめ」）: 今の本番は、Twitterbot・通常の UA とも、/quiz/2026-12-18/（クエリ無し・付き）と /quiz/2026-12-25/ に 200 で今日の一問の中身（og:title「今日の一問 #N」、その日の画像）を返す。直していない
+  - 見立て: 平野さんが見たカードの題はトップの og:title と同じ。A「X が前の結果を覚えている」と、B「投稿文の1行目の『ryoei.pro』を X がリンクにして、トップのカードを作った」の2つがありうる（どちらとも決められない）。見分け方（X の投稿の画面で、投稿しない）: ① `https://ryoei.pro/quiz/2026-12-18/` だけを貼って今日の一問のカードが出れば A は外れ。② `ryoei.pro 今日の一問 #3` と `https://ryoei.pro/quiz/2026-12-18/?x=<使っていない数字>` を2行で貼ってトップのカードになれば B。B なら、投稿文の1行目から「ryoei.pro」を外す（例「今日の一問 #3」。URL にドメインが出る）のが直し方の案。投稿文の形は QIZ-02 の決定と QIZ-05 の仮置きなので、変えるかは平野さんの判断
+  - もう一度見てもらう本番の未公開の URL: https://ryoei.pro/quiz/ と https://ryoei.pro/quiz/2026-12-18/ （日付は今日〈JST〉に替える）
+  - スマホでの「正しいときに見える形」:
+    - 欄にフォーカスしたとき: キーボードが出ると、名前の欄が見える範囲の上端の近くへ移り、すぐ下に「あと N回答えられます」とヒント①（とその下のヒント）が見える。「今日の選手は誰？」は上へ隠れてよい
+    - 打ったとき: 欄のすぐ下に候補の一覧が出て、ヒントの上に重なる。一覧はキーボードの上に収まり、多ければ中を指で送れる。欄は動かない
+    - 候補を選ぶとき: 押した候補が1回の答えになり、一覧が消えてヒントが見える（外れなら次のヒントが開き、ヒントの下に 🟥 の札が増える）。欄は上端の近くのまま、キーボードも出たままで次を打てる。変換中の Enter では答えにならない
+    - 当てた／5回外れたとき: 欄が消えてキーボードが閉じ、ヒント5つと結果（「正解！ …」または「残念、5回とも外れ」、「今日の選手は ○○」、投稿文、X に投稿・コピー）が見える
+  - self-review の提案3件（テストの写しの並び・答える前のカードの下の余白 32px・CSS のコメント）は直さずに #279 に移した。余白は見た目が変わるので、直すかは平野さんの判断
+- 未確認の項目: 平野さんの iPhone の実機での見え方（上の4場面）。X のカードの見分け（上の①②。平野さんが X の投稿の画面で見る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b57abb1a）: https://github.com/retroeater/mj-logs/tree/main/guide/b57abb1a
+ガイド文書（この版を写した時点の最新、mj d1989469）: https://github.com/retroeater/mj-logs/tree/main/guide/d1989469
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md

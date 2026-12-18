@@ -58,15 +58,56 @@ CHAT-1216-RSC-74 の (3)（連盟の外の団体・大会のタイトル）の�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-18 23:20 JST ごろ）
+
+- 同じ Chat-Ref のコミット: なし。0章: 「指示」欄の末尾は指示文の最後の行と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: そろっている
+- 対象の issue: 指示に無い。work/1218-rsc-78・work/1218-rsc-78-log はリモートに無かったので、どちらも origin/cloudflare（b74fb7af68）から作った。work/1216-rsc-74 はリモートに無い（指示のとおり）
+
+### 手順1
+
+- docs/logs/CHAT-1216-RSC-74.md の「結果（手順3）」の (3) の表: 324行・130人・同名の可能性の印 ○ 17行。列は `# | 名前 | 団体・大会 | タイトル | 期・年 | 出典URL | 同名の可能性`（前提の列と同じ。「団体・大会」「期・年」はそれぞれ1列）。どの行も7列で、セルの中に `|` は無い
+- 候補タブの書き込みの部品: scripts/lib/candidates_book.py の定数（見出し12列）と sheets_write.append_rows（WRITABLE で候補タブ以外を拒む）。research_candidates.py の `header_state`・`CONF_UNVERIFIED` を使った
+- 種別の文字: **H**。候補タブの今の種別と重ならないことは、書く前にスクリプトが確かめる（H の行があれば止まる）。docs/notes/research-candidates.md の種別の表（A〜G・Q〜Z）とも重ならない。ただし A〜Z はどれも過去の記録のどこかで使われており、H は楽天 CD 検索（CHAT-1209-RSC-39〜41、候補タブには書かなかった）でも使った
+
+### 手順2（work/1218-rsc-78）
+
+- scripts/oneoff_rsc78_titles.py: ログの表を読み、1行を候補タブの1行（種別 H・対象キーと対象＝名前・候補＝「団体・大会／タイトル／期・年」〈空の項目は入れない〉・確度＝未照合・出典URL・引用文＝空・調べた日時＝2026-12-16・モデル＝claude-haiku-5-5〈RSC-74 の (3) を調べたモデル〉・費用＝空〈RSC-74 の実額に入っている〉・状態＝空・備考＝「CHAT-1216-RSC-74 の (3)」〈○ なら「・同名の可能性」〉）にする。表が324行でない・見出しが違う・種別 H か同じ備考の行がある、のどれかなら書かずに止まる。1回の追記で書き、読み直して備考の行の数を数える
+- research-candidates.yml の入力 kind に H を足し、H はこのスクリプトだけを回す（dry_run なら `--apply` を付けない）
+- テスト: scripts/tests/test_oneoff_rsc78_titles.py 12件（候補タブの外に書かないこと＝追記先が候補タブの1回だけ、止まる条件、列の割り当て、dry-run で書かない、読み直しが合わないと失敗）。全体の unittest OK、`node --test` 286件 pass
+- レビュー（新しい文脈のサブエージェント、1回）: 正しさの不具合なし。直したもの: 期・年が空の行で候補の末尾が「／」で終わる → 空の項目を入れない／表の行数が違うとき・読み直しが合わないときの検査を足した。直さなかったもの: 文字 H の過去の使い道（上に書いた）。追記の 5xx の再試行で二重に書く余地（そのときは読み直しの数が324を超え、終了コード 1 で知らせる。今回は起きなかった）
+- コミット: 630d143254・688cb314f8
+- dry-run（run 50319417827・番号 256）: 候補タブ 4,832行・見出し一致・種別 H と同じ備考の行なし。書く行 324
+- 本番（run 50319558657・番号 257、所要 51秒）: **書いた行 324**、書いた後に読み直した備考「CHAT-1216-RSC-74 の (3)」の行 324。種別 **H**。Claude API の呼び出し 0（費用 $0）。1回だけ回した
+
+### 手順3
+
+- docs/decisions/pros.md の「## 2026-12-16（CHAT-1216-RSC-72〜74、11月分の残りの使い道）」に決定・実装の選択・結果を足し、状態の行を直した。今の内容との矛盾はなかった
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-rsc-78（書き込みのコード。マージしない・削除しない）、work/1218-rsc-78-log（ログと決定）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-RSC-78.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-rsc-78
+- 確認用URL: なし
+- マージ: ログと決定のみ（書き込みのコードはマージしない）
+- issue: なし
+- 判断が必要なこと: 候補タブの種別 H の324行を採るかどうかと、使い道（ページに出すか、どのシートに入れるか）。表は答えをそのまま写しており、優勝でないもの（敗者復活戦・勝ち抜けなど）や同名の別人の可能性（17行に印）が混ざる。種別の文字 H は記録の上で楽天 CD 検索（RSC-39〜41）と同じ字（候補タブには無い）
+- 未確認の項目: 候補タブの見た目（このセッションからは読み直しの件数だけを確かめた）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b74fb7af）: https://github.com/retroeater/mj-logs/tree/main/guide/b74fb7af
+ガイド文書（この版を写した時点の最新、mj d1989469）: https://github.com/retroeater/mj-logs/tree/main/guide/d1989469
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md
