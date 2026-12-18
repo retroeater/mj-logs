@@ -56,18 +56,87 @@ CHAT-1218-GWS-01 の洗い出しで、docs/notes/google-cloud.md「コードが�
 
 ## 経過
 
+### 着手前の確認（2026-12-18）
+
+- 0. 指示欄の末尾は指示文の最後の行と一致。CHAT-1218-GWS-01 のログの `## 報告` の状態は「完了」（origin/cloudflare の版）で、`git merge-base --is-ancestor origin/work/1218-gws origin/cloudflare` は真
+- 同じ Chat-Ref（CHAT-1218-GWS-02）のコミット・ログは無い。GWS の最初の指示ではないので識別子の重複の確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 作業ブランチ: `work/1218-gws` はリモートにあってマージ済み、ローカルは origin/cloudflare の祖先なので `git checkout work/1218-gws`（既に上にいた）と `git merge --ff-only origin/cloudflare`（Already up to date）。着手時 HEAD e910c5adc1
+- 未マージの `work/` ブランチで docs/notes/google-cloud.md を変えているものは無い（`git diff --stat origin/cloudflare...<branch> -- docs/notes/google-cloud.md` が全ブランチで空）
+
+### 手順1: 食い違いの確かめ直し
+
+- GWS-01 の後に scripts・workers の変更は無い（`git diff e910c5adc1 origin/cloudflare -- scripts workers` が空）
+- gcal を使うのは fetch_yotei・generate_pro_pages・mark_issue_events・sync_books_calendar・sync_dojo_calendar・sync_live_calendar の6本（`grep -l 'gcal\.' scripts/*.py`）。generate_pro_pages は `calendar_session`（533）・`load_dojo_items`（540、547 で `gcal.list_events(calendar_session(key), …)`）
+- check_sheets_reader.py は `API_BASE`（62）で Sheets API を直接呼ぶ（ADC、354）
+- inspect_gsc_urls.py は `INSPECT_URL`（43）で `searchconsole.googleapis.com/v1/urlInspection/index:inspect` を呼ぶ。表の「webmasters v3」とは版の違う同じ Search Console API なので、行の API 名に「URL 検査は searchconsole v1」を足した
+- ほかの抜け: `scripts/research_candidates.py` が YouTube Data API を呼ぶ（`AccountCheck.youtube`、784〜。`youtube_get` は `fetch_youtube_channels`〈`fyc`、45 で import〉の channels.list の URL を使う）のに YouTube の行に無かったので足した
+- もう呼んでいないファイル（古い記述）は無い。gviz の語が出る lib の部品はコメントだけで、Sheets の API を呼ぶ箇所は表の4つ（sheets.py・sheets_write.py・check_sheets_reader.py・weekly.mjs）
+- Drive の行は一致
+
+### 手順2: 直し方
+
+- 表は形を保ち、行の「呼ぶ所」を広げた。鍵・Secret の名前は書いていない（generate_pro_pages は「シートの読み取りに使う鍵」とだけ書いた）
+- Calendar・Drive の上限は、Places の割り当ての節と同じ形の表で新しい節「割り当て（Calendar API・Drive API）」に置いた（Places の節の後、「無料の枠と単価（Places）」の前）。Places の節の「ほかの API の割り当ての値は記録していない」の行は、Sheets・Search Console・YouTube Data に絞り、新しい節を指す形に置き換えた（矛盾ではなく同じ趣旨の記述の拡張）
+- 値は GWS-01 のログの (e) の Standard の行から引いた。Scaled の1日の無料枠は指示の対象（Standard）の外なので写していない
+- 条文の解釈は書いていない
+- 文書のコミット: 1fe219abea。#786 にコメントした（本文・状態・ラベルは変えていない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1218-gws
-- ログ: https://github.com/retroeater/mj/blob/work/1218-gws/docs/logs/CHAT-1218-GWS-02.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-GWS-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-gws
 - 確認用URL: なし
-- マージ: 未
-- issue: #786
+- マージ: 済（ドキュメントのみ。マージの範囲は `## 経過`）
+- issue: #786（コメント）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
+
+### 直した表（直す前、e910c5adc1）
+
+> | API | 呼ぶ所 |
+> |---|---|
+> | Google Sheets API (v4) | `scripts/lib/sheets.py`（読み取り）・`scripts/lib/sheets_write.py`（書き込み）・質問欄の Worker の週次の書き出し（`workers/ask/src/weekly.mjs`） |
+> | Google Drive API (v3) | `scripts/fetch_x_posts.py`（編集できるかの確かめ）・`scripts/lib/ryoei_book.py` |
+> | Google Calendar API (v3) | `scripts/lib/gcal.py`・`scripts/sync_birthday_calendar.py` |
+> | Search Console API (webmasters v3) | `scripts/fetch_gsc.py` |
+> | YouTube Data API (v3) | `scripts/fetch_youtube_channels.py`・`scripts/fetch_youtube_meta.py`・`scripts/fetch_live_channel_raw.py` |
+> | Places API (New) | `scripts/convert_x_posts.py`（Text Search の place_id だけ〈項目 `places.id`〉、Place Details の `businessStatus` だけ〈mode closed、#664〉） |
+
+Places の割り当ての節の最後の行（直す前）:
+
+> - ほかの API（Sheets・Drive・Calendar・Search Console・YouTube Data）の割り当ての値は記録していない。Sheets API の1分あたりの読み取りの上限の 429 は #662 で対策して閉じた（docs/notes/sheets-reader.md「段取りと今の状態」5.。再発したら新しい issue）
+
+### 直した表（直した後）
+
+> | API | 呼ぶ所 |
+> |---|---|
+> | Google Sheets API (v4) | `scripts/lib/sheets.py`（読み取り）・`scripts/lib/sheets_write.py`（書き込み）・`scripts/check_sheets_reader.py`（読み取りの確かめ。lib/sheets.py を通さず直接呼ぶ）・質問欄の Worker の週次の書き出し（`workers/ask/src/weekly.mjs`） |
+> | Google Drive API (v3) | `scripts/fetch_x_posts.py`（編集できるかの確かめ）・`scripts/lib/ryoei_book.py` |
+> | Google Calendar API (v3) | `scripts/lib/gcal.py`（呼ぶのは `scripts/fetch_yotei.py`・`scripts/sync_live_calendar.py`・`scripts/sync_dojo_calendar.py`・`scripts/sync_books_calendar.py`・`scripts/mark_issue_events.py`・`scripts/generate_pro_pages.py`）・`scripts/sync_birthday_calendar.py`（gcal を使わない）。`generate_pro_pages.py` は、シートの読み取りに使う鍵で道場部ゲストの公開カレンダーを読む（`calendar_session`、calendar.readonly） |
+> | Search Console API (webmasters v3・URL 検査は searchconsole v1) | `scripts/fetch_gsc.py`・`scripts/inspect_gsc_urls.py`（URL 検査、`urlInspection.index.inspect`） |
+> | YouTube Data API (v3) | `scripts/fetch_youtube_channels.py`・`scripts/fetch_youtube_meta.py`・`scripts/fetch_live_channel_raw.py`・`scripts/research_candidates.py`（kind G のチャンネルの確かめ。URL は fetch_youtube_channels.py のもの） |
+> | Places API (New) | `scripts/convert_x_posts.py`（Text Search の place_id だけ〈項目 `places.id`〉、Place Details の `businessStatus` だけ〈mode closed、#664〉） |
+
+### 足した節と置き換えた行（直した後）
+
+> - ほかの API（Sheets・Search Console・YouTube Data）の割り当ての値は記録していない（Calendar・Drive は下の「割り当て（Calendar API・Drive API）」）。Sheets API の1分あたりの読み取りの上限の 429 は #662 で対策して閉じた（docs/notes/sheets-reader.md「段取りと今の状態」5.。再発したら新しい issue）
+
+> ## 割り当て（Calendar API・Drive API）
+
+> Standard（無料の既定の階層）の REST の上限。2026-12-18 に Google の原文で確かめた（CHAT-1218-GWS-01）。出典: https://developers.google.com/workspace/calendar/api/guides/quotas ・ https://developers.google.com/workspace/drive/api/guides/quotas （どちらも最終更新 2026-12-12 UTC）・ https://developers.google.com/workspace/guides/quota-usage-tiers?hl=ja （2026-12-09 UTC）。
+
+> | API | 1分・1プロジェクト | 1分・1ユーザー・1プロジェクト | 1日 |
+> |---|---|---|---|
+> | Calendar API | 10,000 要求 | 600 要求 | 記載なし |
+> | Drive API | 1,000,000 クォータ単位 | 325,000 クォータ単位 | 1プロジェクトの下り 1 TiB（まだ適用されていない） |
+
+> - 1日の呼び出しの見込み（コードとワークフローから数えたもの。実測ではない、CHAT-1218-GWS-01）: Calendar はふだんの日で読み 15〜20回前後・書き 0〜数十回、Drive は 2〜数回
+> - Sheets API の REST は、階層（Standard・Scaled）の対象に挙がっていない（2026-12-18 の時点。REST の階層の対象は Gmail・Calendar・Drive だけ）
+> - 2027-02-01（Workspace AI ツール追加条項の発効）・2027-04-01（Standard の上限の適用と Scaled の課金）の変更と、その判断は #786
 
 <!-- guide-links -->
 ---
