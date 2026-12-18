@@ -194,15 +194,97 @@ Chat-Ref: CHAT-1218-EKS-11
 - 2fa5c4dd84 fix: 検索の候補を本文の上に重ねて出し、下を押し下げない（#779）
 - style.min.css は `python3 scripts/build_style_min.py` で作り直し、#781 と #779 のハンクをそれぞれのコミットに分けた
 
+### プレビュー
+
+- 9e8c8d7f94（作業ブランチの先頭）の check-run「Workers Builds: mj」（cloudflare-workers-and-pages）が completed・success（2026-12-18T15:30:39Z）。summary にプレビューの URL（版の URL と work-1218-eks の別名）が出た（URL は最終報告にだけ書く）
+- 版の URL で assets/suggest.js に `mj-suggest-float`、style.min.css に新しい規則6行、assets/pro.js に `sheet.scrollTop = 0` が載っていること、houou/players/ が 200 を返すことを curl（UA に mj-internal）で確かめた
+
+### レビュー（1回目、新しい文脈のサブエージェント、b57abb1a65..9e8c8d7f94 の docs を除く差分）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 3ページのシートの Tab の閉じ込め（pro.js・live.js・title.js の trapSheet）。出していない面を visibility:hidden で残したので、そのボタンが items に入り、最後の行から Tab でシートの外へ出る・「閉じる」の Shift+Tab が効かない | 直した（052aaee56f）。filter に `!el.closest('[hidden]')`。Playwright で3ページとも Tab がシートの中で回り（カテゴリの面・値の面とも）、「閉じる」の Shift+Tab は直す前（b57abb1a65）と同じ先（カテゴリの面は最後の行、値の面は「‹ 戻る」）に移ることを確かめた。検査は SheetFacetHeightTest に足した（文字列の確かめ） |
+| 確かめてほしい: place() のたびに一覧の送りが 0 に戻る（resize・refresh） | 直した（e9d94194fe）。送りを持ち越し、並びを入れ替えたときだけ先頭へ。suggest.test.js の float の検査に足し、HEAD の suggest.js で落ちる（0 !== 250）ことを確かめた。pro/compare/ で 250px 送ってから画面の高さを変えても 250 のまま |
+| 確かめてほしい: pinned のページ（houou/players/ など）で、語を残したまま候補を閉じると欄の下に 62〜68px の空き（spacer）が残る | 意図どおり（下を動かさないための形。欄を空にするか選手を選ぶと消える）。見た目が変わるので、プレビューで見てもらう項目に入れた |
+| 確かめてほしい: シートの下の空き（1280px で title/ はカテゴリの面の中身 134px に対し 678px、live/ は 269px に対し 490px。360px・200% で title/ は中身 206px に対し送れる高さ 970px） | 報告に書いた（見た目の判断は平野さん） |
+| 確かめてほしい: 360×1400・200% で、シートが 85dvh に届かないときだけ上端が 4px 動く（558↔554。見出しの段の「‹ 戻る」の有無の高さの差。面の高さの差ではない） | 報告に書いた（レビューの実測。100% の 390・1280 は 0px） |
+| 範囲: calendar/ を外した理由、ouka・jwrc・wrcr の players/ が変わること、saikyo/players/（未公開）は float でなく今も約 370px 押し下げる、確定で描き直す型で選んだもの | 報告と上の節に書いた |
+| ガイド文: docs/notes/static-generation.md「候補の部品」に float・head が無い | 直した（e8b4f1eb6d、docs のみの別のコミット） |
+| 実機で見る項目: iOS で押せない場所を押したときに欄のフォーカスが外れて候補が閉じるか、下限 160px がキーボードの下に隠れないか、visualViewport の scroll を拾っていない | 未確認の項目に書いた（セッションから iOS の実機は見られない） |
+| 提案: test_pro_pages.py の空行が3行 | 直した（052aaee56f） |
+| 提案: Tab の閉じ込めを JS の検査で確かめる | 見送り（文字列の検査と Playwright の確かめにした。trapSheet は3ページにあり export されていない。#781 のコメントに移した） |
+| 提案: place() の `stay` を `pinnedPage` のような名前に | 見送り（#779 のコメントに移した） |
+
+- 直した後: `python3 -m unittest discover -s scripts/tests` 3506 件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` 290 件 pass
+
+### レビュー（2回目、9e8c8d7f94..e9d94194fe の差分だけ）
+
+要修正なし。レビューは、直しの行を1つずつ外すと検査が落ちることを、使い捨ての worktree で確かめた。Playwright でも見た（3ページの Tab、live/ の resize で送りを持ち越すこと）。
+
+| 指摘 | 扱い |
+|---|---|
+| 確かめてほしい: 打ち足しても候補の並びが変わらないときは、前は送りが 0 に戻ったが、今は保つ（選んだ行は外れる） | 意図どおり（並びが変わらなければ一覧に触れない、という li の使い回しの方針と同じ） |
+| 提案: trap の filter の行末のコメントを前の行へ | 見送り（#781 のコメントに移した） |
+| 提案: trap の検査を fake_dom の JS の検査に | 見送り（#781 のコメントに移した。1回目と同じ提案） |
+
+- 2回目の後にコード・生成物は直していない（e8b4f1eb6d は docs のみ）
+
+### push とプレビュー（2回目）
+
+- e8b4f1eb6d まで push。check-run「Workers Builds: mj」が completed・success（2026-12-18T15:53:17Z）。版の URL の assets/suggest.js・assets/live.js に、2回目の直し（送りの持ち越し・`closest('[hidden]')`）が載っていることを curl で確かめた
+
+### コメント
+
+- #779（issuecomment-7845658466）・#781（issuecomment-7845658762）に、結果・プレビューで見るページと操作・直さなかった提案を書いた（本文・状態・ラベルは変えていない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/work/1218-eks/docs/logs/CHAT-1218-EKS-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
+- 確認用URL: プレビューあり（URL は最終報告）。見たページは houou/players/・pro/・pro/compare/・live/・title/。この版の印: houou/players/ で「さとう」と打つと、候補の一覧が説明文の上に重なって出て、下の説明文が動かない
+- マージ: 未（平野さんの判断待ち）
+- issue: #780（閉じた）、#779・#781（結果をコメント。open のまま）
+- 判断が必要なこと:
+  - マージの可否。プレビューで見てほしいページと操作は次のとおり。
+    - houou/players/: 「さとう」と打つ → 確定する → 欄の外を押す → 欄を空にする。語を残して閉じると、欄の下に 62〜68px の空きが残る。下を動かさないための形。
+    - pro/: 打って候補を出す → 確定して表を絞る → ✕ で消す。
+    - pro/compare/: 1人目の欄に触れる（最近見た選手と見出しが重なって出る）→ 打って選ぶ → 2人目も選ぶ。
+    - saikyo/vs/・live/・houou/forecast/: 打つ → 確定する → 候補を選ぶ。
+    - pro/・live/・title/ の「絞り込み」: 面を行き来する。値の少ない面の下の空きの大きさを見る。
+  - 空きの大きさ（390px）:
+    - pro/ はお気に入り・性別・SNS で 450px。
+    - live/ はお気に入り・公開・配信・ステージで 362px。
+    - title/ はお気に入りで 550px。
+    - 1280px でも、title/ はカテゴリの一覧の中身 134px に対してシートが 678px。
+  - 直し方とその理由（詳細は `## 経過`）:
+    - #779: 候補を本文の上に重ねる形（共通部品の opt-in の float）。
+    - 確定で表・一覧の行が絞られる型（pro/・live/）: 高さを保つ形は採らなかった。絞った後に数万 px の空きが残るため。行が入れ替わる分の LS は残る（pro/ 390px で 0.6488、live/ 390px で 0.7146）。上端は動かない。
+    - #781: シートの高さをいちばん高い面にそろえた。上限の 85dvh いっぱいにすると、全部の面で空きが増えるため。
+  - 外したページ: calendar/。候補の部品を使っていない。閉じる操作の無い結果のボタンを重ねると、閉じられなくなる。閉じ方を足すと振る舞いが変わる。
+  - 変わるページ: ouka/・jwrc/・wrcr/ の players/。houou/players/ と同じ作りで、測ると本文の動きは 0px。
+  - 残る目安の外れ:
+    - シートの題が横に 166〜179px 動く（「‹ 戻る」が出るため）。
+    - 360px・200% で題の上下が 2px 違う。
+    - 200% でシートが 85dvh に届かないとき、上端が 4px 動く（レビューの実測）。
+    - log/ は直していない（指示どおり。値は `## 経過`）。
+- 未確認の項目:
+  - iPhone の Safari で次を見る（プレビューを見るときに平野さんが確かめる。セッションから実機は見られない）。
+    - キーボードを出したときの一覧の高さ（下限 160px がキーボードの下に隠れないか）。
+    - 下の部品を押したときに候補が閉じるか。
+  - visualViewport の scroll（ピンチで拡大して動かす）は拾っていない。
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1539745f）: https://github.com/retroeater/mj-logs/tree/main/guide/1539745f
+ガイド文書（この版を写した時点の最新、mj 87cba5b5）: https://github.com/retroeater/mj-logs/tree/main/guide/87cba5b5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1539745f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/87cba5b5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/87cba5b5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/87cba5b5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/87cba5b5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/87cba5b5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/87cba5b5/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/87cba5b5.md
