@@ -60,15 +60,66 @@ CHAT-1205-PCR-06 で abema の知らせを job `abema_notice` に分けた後、
 
 ## 経過
 
+### 着手前の確認
+
+- 0. の確認: ログの「指示」欄の末尾は指示文の最後の行と一致。
+- Chat-Ref: `CHAT-1219-PCR-15` のコミットは全ブランチに無し。PCR は既存の系列。
+- 起動時の CLAUDE.md: 前の作業ブランチから origin/cloudflare までに CLAUDE.md の変更は無し。
+- 作業ブランチ: work/1219-pcr はローカル・リモートとも無し → `git checkout -b work/1219-pcr origin/cloudflare`（ceb16e2728）。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。指示文の「決定」の見出しの日付が `YYYY-MM-DD` のまま（中身は「なし」なので扱いは変わらない）。
+- 指示文の issue: #572 は open（下）。
+
+### 手順1: #572 と run 50366576478
+
+- #572（REST）: state open、コメント6件、ラベル「分野: 自動化」「対象: saikyo」「種類: 常設」。最後のコメントは 2026-12-04T19:14:37Z の github-actions[bot] の新しい回の知らせ（3件、p45 ほか）。前提と一致。
+- #572 の着手中のコメント: 2026-10-23T09:49:06Z に「着手中」（CHAT-1023-SKV-04）があるが、同じ日 10:37:23Z に同じ作業のマージの報告（CHAT-1023-SKV-06）があり完了済み。ほかのセッションの進行中の着手ではない。
+- run 50366576478: 「[scheduled] 毎朝の運行」、event workflow_dispatch、cloudflare（f14565dba7）、created 2026-12-18T19:00:25Z（12-19 04:00 JST）、conclusion success。
+  - jobs: `saikyo / abema`（155389483962）success、`saikyo / regenerate`（155390035664）skipped、`saikyo / abema_notice`（155390035944）skipped。前提と一致。
+- job `saikyo / abema` のログ（REST の jobs/155389483962/logs）の確かめの段（`SCHEDULED: true`、19:12 UTC = 土曜 04:12 JST なので「土曜でない」の早期終了は通らず、`update_abema_book.py --detect` が動いた）:
+
+```
+2026-12-18T19:12:42.3052963Z - 新しい回の確かめ: 既にある回 68-38_s26_p57 200(ある)
+2026-12-18T19:12:42.3054391Z   - 68-38_s26_p58: 404(無い)
+2026-12-18T19:12:42.3055334Z   - 68-38_s26_p59: 404(無い)
+2026-12-18T19:12:42.3056221Z   - 68-38_s26_p60: 404(無い)
+2026-12-18T19:12:42.3057075Z   - 68-38_s26_p61: 404(無い)
+2026-12-18T19:12:42.3057984Z   - 68-38_s26_p62: 404(無い)
+2026-12-18T19:12:42.3058978Z   - 68-38_s26_p63: 404(無い)
+2026-12-18T19:12:42.3059823Z - 新しい回: 無し
+2026-12-18T19:12:42.3559451Z ##[notice]新しい回: 無し（既にある回 68-38_s26_p57 200、p58 404・p59 404・p60 404・p61 404・p62 404・p63 404）
+```
+
+- 出力 `notice` は、`SCHEDULED` が true で `$RUNNER_TEMP/abema_new.md` が空でないときだけ `$GITHUB_OUTPUT` に書かれる（同じ段のスクリプト）。`abema_new.md` は `scripts/update_abema_book.py` の `run_detect` が「新しい回があったとき・確かめられなかったとき」だけ書く。今回は「新しい回: 無し」なので `notice` は空。
+  `abema_notice` の条件は `.github/workflows/regenerate-saikyo.yml` の `if: ${{ !cancelled() && needs.abema.outputs.notice != '' }}` で、skipped と整合。出力の値そのものは REST で読めないため、ログとスクリプトの条件からの判定。
+- 新しい回があったのに skipped、には当たらない。
+
+### 手順2: #572 へのコメント
+
+- 1件書いた: https://github.com/retroeater/mj/issues/572#issuecomment-7856299803 （2026-12-18T23:29:29Z）
+  - (a) 12-19 の run 50366576478 では新しい回が無く `abema_notice` は skipped（上のログの行を引用）
+  - (b) 未確認の2点（指示文の 1・2 のとおり）
+  - (c) 毎週は繰り越さず、PCR の系列では追うのを終える（docs/decisions/operations.md「2026-12-18（CHAT-1218-PCR-13）」の節を添えた）
+  - (d) 次に新しい回が出た土曜の run で 1 が、【2】が失敗した日の run で 2 が分かる
+  - 本文はファイルに書いて `gh api -F body=@<file>` で送った。#572 の本文・state（open）・ラベルは変えていない（書いた後に REST で確かめた）。
+- 書く前の下書きで「`notice` は新しい回があるときだけ書かれる」としていたのを、`run_detect` の実物（確かめられなかったときも書く）に合わせて直してから送った。
+
+### 手順3
+
+- docs/decisions/operations.md には足さない。決定は無く（指示文の「決定」は「なし」）、経過はこのログと #572 のコメントに残っているため。未マージの work/ ブランチで同じ節を変えているものは無し（`git branch -r --no-merged origin/cloudflare` の各ブランチの operations.md の差分に `CHAT-1218-PCR-13` が出ない）。
+
+### cloudflare へ入れる
+
+- push 直前に再 fetch、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、送る分は `docs/logs/CHAT-1219-PCR-15.md` だけ。`git push origin work/1219-pcr:cloudflare`: `ceb16e2728..c2632725f5`。この行を足した版も同じ手順で入れる。
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1219-pcr
-- ログ: https://github.com/retroeater/mj/blob/work/1219-pcr/docs/logs/CHAT-1219-PCR-15.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-PCR-15.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-pcr
 - 確認用URL: なし
-- マージ: 未
-- issue: #572
+- マージ: ログと決定のみ（docs/logs のみ）
+- issue: #572（コメント1件。開いたまま）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
