@@ -101,6 +101,39 @@ Chat-Ref: CHAT-1218-EKS-09
 - 直した後: `python3 -m unittest discover -s scripts/tests` 3488件 OK（skip 1）、`node --test scripts/tests/js/*.test.js` 283件 pass
 - fake_dom.js に `style.removeProperty` を足した（league_race.js が使う）
 
+### 再生成
+- regenerate-page.yml（target_page=`houou_pages top_page`）を dry_run・compare_ref=`origin/cloudflare` で実行（run 50214810414、success）: 変わったファイル3件（houou/forecast/index.html +1 -1、houou/race/index.html +1 -1、index.html +7 -7）。新旧のコードの比べも同じ3件だけ。3ページのほかの差分は無い
+- 本実行（run 50215258614、success）→ c3a2c9796a「chore: regenerate houou/ index.html top/ via GitHub Actions」: 上の3ページと sitemap-pages.xml（houou/race/・houou/forecast/ の lastmod が 2026-12-18 に。update_sitemap_lastmod の導出）。焼かれた値: forecast・race とも `data-reserve style="--mj-rows:18"`、トップは枠の `data-reserve`・お気に入りの見出し（hidden を外す）・「もっと見る」5つ（hidden を外す。12-18 の top.js の出し分けと同じ）
+
+### 直した後の計測（c3a2c9796a、同じ条件、3回ずつ。hadRecentInput 真はすべて 0〜0.0016）
+| ページ | 幅 | 直す前（3回） | 直した後（3回） | 残るずれ |
+|---|---|---|---|---|
+| forecast | 390 | 0.4544・0.4544・0.4544 | 0.0019・0.0019・0.0019 | 約2600ms、表の見出しの行の各列が横に動く（列の幅が中身で決まる。y は動かない） |
+| forecast | 1280 | 0.0961・0.0961・0.0948 | 0.0004・0.0004・0.0004 | 同じ |
+| race | 390 | 0.1252・0.1252・0.1252 | 0・0・0 | なし |
+| race | 1280 | 0.0248・0.0248・0.0248 | 0・0・0 | なし（再生ボタンの矢印の svg が横に 40px 動く記録が値 0 で出る回がある） |
+| トップ | 390 | 0.1716・0.1752・0.1716 | 0.003・0.003・0.003 | 約3000ms 0.0014: 字の行（日の小見出し・本・番組・記事の行）が 1px ずつ伸びる。top.js を止めても出る（出し分けとは別）。約3150ms 0.0016: お知らせの JSON を読んだ後に「新着」の札が本の題の頭に入り、題の字が横に動く |
+| トップ | 1280 | 0.0358・0.0366・0.0358 | 0.0003・0.0003・0.0006 | 同じ型 |
+
+- 読み込み後の main の矩形（深さ3まで）と scrollHeight: 3ページ×2幅とも直す前と一致（差 0件。forecast 1030・race 913・トップ 2208）
+- JS 無し・JSON が読めない・JS のファイルだけ読めない（11秒後）: 3ページとも直す前と同じ矩形（差 0行）
+
+### 行数がデータで変わる面の最小・最大
+- 決め方: 生成が既定の表（forecast: いちばん新しい期の最初の表、race: `pick_default()`）の行数を焼く。forecast は選手＋昇級・降級の帯＋途中棄権の見出し、race は選手＋帯（昇級・入替戦の上下・降級）。1行の高さは `--mj-race-row`（34px）
+- forecast を URL（?term・?league）で最小・最大の表に開いたとき（取り置きは既定の18行のまま）:
+  | 表 | 行 | 幅 | 直す前 | 直した後 |
+  |---|---|---|---|---|
+  | 42-0 A1（13人） | 少ない | 390 / 1280 | 0 / 0.0968 | 0 / 0.0007 |
+  | 43-1 C3（53人） | 多い | 390 / 1280 | 0.6461 / 0.2089 | 0.0019 / 0.0004 |
+  | 43-2 E3 1組（52人） | 多い | 390 / 1280 | 0.6458 / 0.2088 | 0.0019 / 0.0004 |
+  取り置きの18行（641px）で表の下の説明文がすでに画面の外にあるため、表が伸び縮みしても画面の中のずれにならない（高さ 900px までの画面で）
+- race は URL で表を選べない。既定の表を最小（40-0 A1、15行）・最大（43-1 C3、55行）に替えた写し（data-default と --mj-rows を生成と同じ数え方で書き換え、測った後で戻した）: 両幅とも CLS 0、描いた表の高さ 510px・1870px が取り置き（行数×34px）と一致
+
+### プレビュー
+- c3a2c9796a の check-run「Workers Builds: mj」completed・success（2026-12-18T03:13:28Z。プレビューのビルド。URL はログに書かない）。bded46e692 には check-run なし（後の c3a2c9796a のビルドに含まれる）
+- プレビューの `/`・`/houou/race/`・`/houou/forecast/`・`/style.min.css`・`/assets/top.css` が 200。race の枠に `data-reserve style="--mj-rows:18"` が配信されている
+- headless Chromium で 1280px と 390px（deviceScaleFactor 2）を撮った（verifier-mj）: 3ページとも読み込み後に `[data-reserve]` 0件、scrollHeight はトップ 2208・race 913・forecast 1030（ローカルの直す前と同じ）。見た目: トップはお気に入りの見出し（ⓘ）・道場部ゲストと誕生日の「もっと見る」、race は節の列と16行＋帯2本、forecast は 第43期後期 B1 の表（18行）。崩れは無い
+
 <!-- guide-links -->
 ---
 
