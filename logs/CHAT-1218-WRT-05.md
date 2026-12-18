@@ -68,6 +68,32 @@ CHAT-1218-WRT-02 の WRC 第20期の反映で、`workers/ask/test/tie.test.mjs` 
 
 - docs/decisions/aio.md に「2026-12-18（CHAT-1218-WRT-05）」の節を足した（マージより前のコミット）
 
+### check-assets（手順2）
+
+- 50255726646（work/1218-wrt-5、43a485041a）: success。workers/ の変更は `workers/ask/test/tie.test.mjs` だけと判定し、Worker のテストを回した: 421件 pass・fail 0（「問われた順位(rank)の同率は4大会で tie になる…」も ✔）。ほかに JS 311件・unittest 3,489件が通った
+- cherry-pick の前の origin/cloudflare で同じテストが落ちることは、上の「cherry-pick」の手元の確かめ（fail 1）
+
+### マージ（手順3）
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` は真。送る差は `docs/decisions/aio.md`・`docs/logs/CHAT-1218-WRT-05.md`・`workers/ask/test/tie.test.mjs` の3ファイル
+- `git push origin work/1218-wrt-5:cloudflare`: `0b9d0385d1..7168198dfb`
+- check-runs（7168198dfb）: 「Workers Builds: mj-ask」success。patrol・notify は skipped。「Workers Builds: mj」は付かない（本番のトリガーの watch paths が `workers/**` を除くため。docs/notes/cloudflare.md）。テストのファイルだけなので Worker と配信の挙動は変わらない
+- #787 にテストの直しを単独で入れた旨をコメントした（本文・状態・ラベルは変えていない）
+- work/1218-wrt-4 は判断待ちのまま。同じ変更が cloudflare に入ったので、後でマージするときは同じ内容の変更として衝突せずに取り込める見込み
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-wrt-5
+- ログ: https://github.com/retroeater/mj/blob/work/1218-wrt-5/docs/logs/CHAT-1218-WRT-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/0b9d0385d1...7168198dfb
+- 確認用URL: なし（テストのファイルだけで、見た目は変わらない）
+- マージ: 済み（0b9d0385d1..7168198dfb。check-assets 50255726646 success、Workers Builds: mj-ask success）
+- issue: #787（コメントだけ）
+- 判断が必要なこと: なし
+- 未確認の項目: 2026-12-19 04:00 JST の run-daily のテストの結果（この時点では未実施）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
