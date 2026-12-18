@@ -1650,3 +1650,15 @@ CHAT-1123-RSC-36 の節で「別に決める」とした、Default のワーク�
 
 - CHAT-1217-CBL-11 の実装（ブログを run-daily で RSS から取り morning.md に12節を足す）と、その範囲の内の直し cee881e244（自己レビュー2回目の後の直し）は、cee881e244 の差分だけのレビューで要修正が無くなり、指示文 CHAT-1217-CBL-12 の「止まる条件」に当たらなければ cloudflare へマージしてよい（2026-12-17、平野さん）
 - 作業中の回答: なし
+
+## 2026-12-18（CHAT-1218-NJS-01）
+
+- Node.js 22 の EOL（2027-04-30）の1か月前（2027-03-30）に、クラウドセッションの Node を 24 へ切り替えるかを検討する（予定はカレンダー「ryoei.pro」）
+- 今は Node のバージョンを上げない（Node.js 26 の JSON.parse の脆弱性 CVE-2026-143945 の告知を受けて、チャット側の推奨のとおり）
+- 作業中の回答: なし
+
+## 2026-12-18（CHAT-1218-NJS-02）
+
+- 判定（チャット側の判断。平野さんの決定ではない）: ryoei.pro は CVE-2026-143945（Node.js 26.0.0 以上 26.15.1 未満）の対象外。Node.js を動かすのは Actions のランナー（ubuntu-26.04、v24.22.3。2026-12-17 の run-daily）・クラウドセッション（v22.23.5）・scripts/promo_video/ の capture.mjs 12本（セッションの /opt/node22 の Playwright）だけで、Workers（workers/ の3本と直下）は workerd。Node の版を固定する記述（setup-node・`.nvmrc`・`.node-version`・`package.json`）は無い
+- CHAT-1218-NJS-01 の前提の「capture.mjs 13本」はチャット側の数え違い（12本。grep の13行のうち1行は title/setup.sh のコメント）
+- 作業中の回答: なし

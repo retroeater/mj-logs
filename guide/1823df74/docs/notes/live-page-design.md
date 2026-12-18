@@ -239,7 +239,7 @@ YouTube から取り出した無加工のデータを、手で補正した内容
 （判断 LV-05 で LV-04 4-(5) の案を採用。タイトル戦は LP-09 で `/live/<タイトル戦>.html` から改めた）
 
 - 動画IDではなく、タイトル戦・期・まとめ単位から作る（LV-04 の指示）
-- **タイトル戦は `/live/<タイトル戦>/`（ファイルは `live/<タイトル戦>/index.html`）**。title/ と同じ形にそろえた（判断 LP-09、2026-09-19）。`html_handling: "none"` のため、`_redirects` の `/live/:slug/  /live/:slug/index.html  200` の1行で解決する。プレースホルダを含む動的ルールのため、ファイルの末尾に置く（docs/notes/title-pages.md「URL の解決」）。`/live/<タイトル戦>`（末尾の `/` なし）は title/ と同じく 404
+- **タイトル戦は `/live/<タイトル戦>/`（ファイルは `live/<タイトル戦>/index.html`）**。title/ と同じ形にそろえた（判断 LP-09、2026-09-19）。`html_handling: "none"` のため、`_redirects` の `/live/:slug/  /live/:slug/index.html  200` の1行で解決する。プレースホルダを含む動的ルールのため、ファイルの末尾に置く（docs/notes/title-pages.md「URL の解決」）。`/live/<タイトル戦>`（末尾の `/` なし）は `/live/<タイトル戦>/` へ 301（`generate_live_pages.py` が `# live: generated` の節に大会ごとに書く。#694、2026-12-17。それまでは 404）
 - 旧 URL `/live/<タイトル戦>.html` からの転送は付けない（公開前のため、判断 LP-09）。`data/live_pages.json` のキーを新しい URL に書き換えて、3-4 の 301 を作らせなかった（LV-12 と同じ扱い）
 - 内部リンクは `index.html` を付けずディレクトリの形（`../`・`./`）にする（判断 LP-09。title/ と同じ）
 - 期をディレクトリにしないのは、LV-04 4-(5) の案のまま（期・個別は `.html`）
