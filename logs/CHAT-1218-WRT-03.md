@@ -105,7 +105,7 @@ workers/ask/data-jwrc.json +1 -1
 - ほかのファイル:
   - `jwrc/results/南ていか.json`: 第20期の行 `[20, 0, "予選", 30, "敗退", 75.8, …]`、最高到達 `予選通過（20期・18期・16期）` → `予選通過（18期・16期）`
   - `workers/ask/data-jwrc.json`: 違いは南ていかの第20期の「結果」（通過 → 敗退）と、ランキング「通過率」の entries だけ
-  - ほかの13人の results・`jwrc/ranking/pass-rate/`: 通過率のランキングで南ていかが外れたことによる順位の変化（自己レビューで確かめた。下）
+  - ほかの12人の results・`jwrc/ranking/pass-rate/`: 通過率のランキングで南ていかが外れたことによる順位の変化（自己レビューで確かめた。下）
 - 楊旭暉・エドウィン（「連盟プロ以外」への登録）: 生成物は変わらない。順位変動の第20期の表には前と同じく名前だけで載り（写真・x・slug なし、結果 敗退）、個人成績・pro/ のページは無い（在籍者だけを載せる既存の形）。check の選手数も 370名で変わらない
 - 本番の反映: コミット e3878451f9 の check-run は `Workers Builds: mj` success（2026-12-18T06:31:39Z）・`Workers Builds: mj-ask` success（06:31:41Z）。本番（UA に `mj-internal`、`?v=` に未使用の値）で:
   - `jwrc/race/20-0.json` HTTP 200、生成物とバイト単位で同じ。`jwrc/results/南ていか.json` の第20期は `[20, 0, "予選", 30, "敗退", 75.8, [-2, 87.3, -50, -6.9, 47.4]]`
@@ -113,32 +113,48 @@ workers/ask/data-jwrc.json +1 -1
   - 個人成績 `jwrc/players/?name=南ていか`: 期別の先頭が「20期 +75.8 30位 敗退」、名前の面は「最高到達 予選通過（18期・16期）」「出場 6期（通過2回）」
   - 確かめたのは本番の HTML・JSON と、このセッションのブラウザでの描画まで
 
+### 差分の自己レビュー（docs/notes/self-review.md）
+
+新しい文脈のサブエージェント（general-purpose）に、目的・決定・見込みとコミット e3878451f9 を渡した（往復1回）。結果は**指摘なし**。18件の変更はどれも南ていかの第20期の「結果」の変更で説明がつく:
+
+- `jwrc/race/20-0.json`: `up.count` 30 → 29 と南ていかの `result` だけ
+- `jwrc/results/南ていか.json`: 第20期の行・best・通過回数 3 → 2・通過率 0.500（26位）→ 0.333（50位までの表から外れて順位 null）。連続通過「1期」は変わらない（16・18・20期は続いていない）
+- `jwrc/ranking/pass-rate/`: 南ていかの行が消え、0.500 の同点が16人 → 15人。大和〜早川林香の12人の順位が1つずつ上がる（値は同じ）。ほかの12人の results は通過率の順位（`divisions.items[4][1]`）だけで、顔ぶれは表で上がった12人と一致
+- `jwrc/search.json`・`ask-players.json`・`workers/ask/data-jwrc.json`: 南ていかの行と通過率のランキング（53件 → 52件）だけ。通過回数（下限5回）・連続通過（下限3期）のランキングには前から南ていかがいない
+- 生成物の形（キーの集合・1行の JSON・HTML の行の形）は変わらない
+- 楊旭暉・エドウィン: 出力は変わらず、それで正しい。在籍者かは「プロ」のシートで決まり（`load_profiles`）、「連盟プロ以外」は X の画像と ID を引くところだけで効く（`lib/houou_race.profiles_for`）。2人の登録に X の値は無いとみられ、画像・ID は空のまま
+
+| 指摘 | 扱い |
+|---|---|
+| 参考: 指示文の見込み「(ii) pro/ の南ていかのページ」は出ない。pro/ の WRC のカードは出場期数だけで、通過を載せない（`seasons_of`） | 上の「手順1」の分類に同じ理由を書いた。止まる条件（(iii)）には当たらない |
+
 ### 手順3: 記録
 
 - docs/decisions/operations.md に「2026-12-18（CHAT-1218-WRT-03）」を足し、CHAT-1218-WRT-01 の節の「1〜30位を『通過』」の行に「→ 置き換え: 2026-12-18（CHAT-1218-WRT-03）」を付けた
+- #365 に結果をコメント: https://github.com/retroeater/mj/issues/365#issuecomment-7832461761 （本文・状態・ラベルは変えていない）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1218-wrt-3
-- ログ: https://github.com/retroeater/mj/blob/work/1218-wrt-3/docs/logs/CHAT-1218-WRT-03.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-WRT-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-wrt-3
-- 確認用URL: なし
-- マージ:
-- issue: #365
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 確認用URL: なし（本番で確かめた。再生成は cloudflare の ref のワークフローで、プレビューは使っていない）
+- マージ: ログと決定のみ（本番の再生成は cloudflare の ref の regenerate-page.yml がコミット e3878451f9 で入れた。作業ブランチの変更は docs/logs・docs/decisions だけ）
+- issue: #365（結果のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5fa10686）: https://github.com/retroeater/mj-logs/tree/main/guide/5fa10686
+ガイド文書（この版を写した時点の最新、mj 19abde6d）: https://github.com/retroeater/mj-logs/tree/main/guide/19abde6d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5fa10686.md
