@@ -76,15 +76,85 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.（指示欄の末尾）: このログの `## 指示` の最後の行は指示文の最後の行と一致
+- 起動時の CLAUDE.md: origin/cloudflare（c35b840888）と同じ
+- 同じ Chat-Ref のコミット・ログ: 0 件
+- 雛形の行: 欠けなし。貼る時機「CHAT-1218-EKS-06 の完了または判断待ちの後」は満たす
+- 「マージ:」の行は EKS-04〜06 と同じ形（「承認済み（条件つき）」の形ではない）
+- 続きの指示の本数: EKS-04 → EKS-05 → EKS-06 → EKS-07 の4本目（`## 報告` の「判断が必要なこと」に書いた）
+- 指示文の「決定」の欄: 3行とも平野さんの判断と読める（3行目に「2026-12-18 09時、平野さん」）
+- issue: #782・#783 とも open。コメントは EKS-05・06 の着手中と止めた旨の4件ずつで、他のセッションの着手中は無い
+- 「チャット側が実物で見たこと」と EKS-04 の「食い違ったもの」: 新しい食い違いは無い
+- 未マージの work/ ブランチ（11本）: work/1204-prp-nenpyo と work/1215-prp が `style.css`（1215-prp は `style.min.css` も）・`scripts/generate_pro_pages.py` を変えるが、足し引きの行に `.mj-pro-table`・`.mj-video-player`・`render_top`・`build_player_links` は無い（同じファイルの別の箇所。止まらない）。`scripts/lib/wayhome.py`・`video_wayhome.js`・`wayhome_episodes.js` を変えるブランチは無い。work/1130-prp-pre・work/1209-aic-fail・work/1218-bpr-docs・work/1218-eks はログと決定だけ
+- ブランチ: origin/work/1218-eks はマージ済み、ローカルは origin/cloudflare の祖先だったので `git merge --ff-only origin/cloudflare` で進めた
+- 手順1: EKS-06 のログの状態に ` / 続き: CHAT-1218-EKS-07` を足し（5c91586bac）、#783・#782 に着手中のコメントを書いた
+
+### 合否の条件を今のデータで満たせるか
+
+- **A3 と A2 が両立しない（止まった理由）**: 見出しの写真のリンク（`a.mj-video-player-link`）の矩形は、直す前に全 104 ページ・360px・390px とも **36×44px**（写真 28px と右の余白 8px、上下の余白 8px ずつ）。A3 の「リンクの矩形が 44×44px 以上」は、直す前から幅で 8px 足りない
+  - 作りは意図したもの: `style.css` の `.mj-video-player-link` の前のコメントに「タップ領域は名前の側(左)には広げず、上下と右に8px広げる(負のマージンで行の高さは変えない)」とある。docs/notes/design.md「タップ領域」は最小 44×44px で、この部品はそれに届いていない
+  - 幅を 44px にすると写真が読めるときのリンクの矩形が変わり、A2（直す前と 0px の差）と、止まる条件「番組のページのほかの見た目を変える必要が出た」に当たる。リンクの外に押せる範囲を足す形（擬似要素など）では、A3 が測るリンクの矩形は 36×44px のまま
+- ほかの条件は満たせる見込みで、実装の前に、直す前のページへ CSS と要素を注入して確かめた（コミットしていない。スクリプトは scratchpad の eks6/proto.js・b1_proto.js・protable_proto.js）:
+  - A1: 写真の `img` を `span.mj-video-player-photo.is-initial`（`role="img"`・`aria-label` は `alt` の文言）に置き換え、字の大きさを `0.5em`・幅と高さを `2em`（写真の `1em` と同じ大きさ）にし、名前の頭の1字を `::before` で重ねる形で、丸とリンクの矩形が写真のときと 0px の差（4ページ×360・390px）。字を中に置く形（`display: flex` と文字）は、リンクの基準線が字の基準線に移って 3.828px 下がった（`overflow: hidden` を足しても同じ）
+  - A3 の名前: 上の形で、リンクのアクセシブルな名前は直す前と同じ（X へのリンクは「（新しいタブで開く）」を含む。Playwright の ariaSnapshot）
+  - 丸の色: 地 `--mj-n-avatar`（濃色のページは `#48484a`）・字 `--mj-n-text`（`#f5f5f5`）で 8.37:1（計算値）
+  - B1・B2: `.mj-pro-table` に `table-layout: fixed` と、2〜5列目の見出しの幅（3.5em・3.3em・3.9em・3.35em。字の大きさ 13px で 45.5・42.89・50.69・43.55px）を注入すると、390px・1280px の全操作で見出しの x と幅の変化が 0px、360・390・1280px × 3字体ではみ出し・切れが 0
+  - C3: 見出しの `img` に `data-initial` を足すだけで、pro/ は CSS だけの直しになる見込み（pro/ の一覧のマークアップは変えない）
+
+### 直す前の値
+
+測り方: 直す前の作業ツリー（git worktree、5c91586bac）を手元のサーバ（python3 -m http.server）で配り、Playwright の Chromium で測った。写真が読める状態は外の画像に 1×1 の PNG を返し、読めない状態は pbs.twimg の画像にすぐ 404 を返した。ほかの外への要求は止めた。UA に mj-internal を含めた。スクリプトと全値は scratchpad（eks6/heroall.js・b1.js・protable.js、b7_*.json）で、コンテナと一緒に消える。
+
+- A1（直す前は通らない）: 見出しの写真のあるページは今も 104（帰り道 44・Mつく 60）。写真に 404 を返すと、丸の矩形が写真が読めるときと 0px の差のページは 0。差の最大は 360px で 208.12〜291.86px、390px で 206.9〜311.66px（全 104 ページ）
+- A2 の比べる相手（写真が読めるとき）: 全 104 ページ・360px・390px で、丸は 28×28px、リンクは 36×44px。ページごとの名前の行・丸・リンクの矩形は b7_360_ok.json・b7_390_ok.json
+- A3 の比べる相手: リンクのアクセシブルな名前は、連盟プロへのリンク 79 が `alt` の文言、X へのリンク 25 が `alt` の文言と「（新しいタブで開く）」（EKS-04 の数と同じ）
+- B1（直す前は通らない）: 操作ごとの列の見出しの x と幅の変化の最大（前の操作の後との差。px）
+
+  | 操作 | 表示の行 | 390px | 1280px |
+  |---|---|---|---|
+  | 検索の確定「さとう」 | 10 | 19.05 | 19.59 |
+  | 入力を消す | 1,097 | 19.05 | 19.59 |
+  | 検索の確定（0件） | 0 | 42.67 | 43.89 |
+  | 入力を消す | 1,097 | 42.67 | 43.89 |
+  | 絞り込みのシートで「東京」 | 584 | 14.53 | 14.96 |
+  | 「すべて」に戻す | 1,097 | 14.53 | 14.96 |
+  | 並べ替え: 所属・入会期・名前 | 1,097 | 0 | 0 |
+
+- B2 の比べる相手（全件 1,097 行。列の見出しの幅 px。名前・所属・入会期・鳳凰・桜花）: EKS-06 と同じ値（360px は3字体とも 149.63・45・42・49.19・42.19、390px 既定 175.69・45.98・42.92・50.27・43.14、1280px 既定 180.61・47.27・44.11・51.67・44.34。字体ごとの全値は EKS-06 のログ）。はみ出し・切れはどの幅・字体でも 0
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-EKS-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
+- 確認用URL: なし
+- マージ: （ログと決定を cloudflare へ入れた後に書く）
+- issue: #783・#782（着手中のコメントと、止めた旨のコメント。本文・状態・ラベルは変えていない）。折り返しの件の起票は手順3なので、していない
+- 判断が必要なこと:
+  - 止まった理由: 合否の条件 A3 の「リンクの矩形が 44×44px 以上」は、見出しの写真のリンクが直す前から全 104 ページで 36×44px（名前の側には押せる範囲を広げない作り）なので満たせない。幅を広げると写真が読めるときの見た目が変わり、A2 と両立しない（詳細は `## 経過`）
+  - A3 の満たせる形の案（この順で勧める）:
+    - (1) A3 を「差し替えた後、リンクのアクセシブルな名前が直す前と同じ（X へのリンクの「（新しいタブで開く）」を含む）で、リンクの矩形が直す前と同じ（36×44px）」に書き直す。押せる幅が 44px に足りない件は、写真が名前の次の行に回る件と同じ新しい issue に足す（見出しの写真のリンクの見た目の直しとしてまとめる）
+    - (2) (1) と同じだが、押せる幅の件は別の issue にする
+    - (3) この指示で押せる幅も 44px にする。写真が読めるときの見た目が 104 ページで変わるので、A2 の「リンクの矩形は 0px の差」を外す必要がある
+  - ほかの条件（A1・A2・B1〜B3・C1〜C3）は、直す前のページへの注入で満たせることを確かめた（`## 経過`）
+  - 続きの指示の本数: この指示は同じ論点の4本目（CHAT-1218-EKS-04 → CHAT-1218-EKS-05 → CHAT-1218-EKS-06 → CHAT-1218-EKS-07）。4本とも、指示文の合否の条件・前提が実物に合わず、実装の前に止まった
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7137126c）: https://github.com/retroeater/mj-logs/tree/main/guide/7137126c
+ガイド文書（この版を写した時点の最新、mj 8400ea4d）: https://github.com/retroeater/mj-logs/tree/main/guide/8400ea4d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8400ea4d.md
