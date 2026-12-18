@@ -62,15 +62,147 @@ Chat-Ref: CHAT-1218-EKS-11
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 0章: ログの「指示」欄の末尾が指示文の最後の行と一致（4adba0b1be）
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep CHAT-1218-EKS-11` が0件）。`EKS` は EKS-01 からの続きで、重複の確かめは最初の指示で済み
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有る
+- 作業ブランチ: work/1218-eks は EKS-10 でマージ済みだったので、`git merge --ff-only origin/cloudflare` で b57abb1a65 へ進めて使った
+- issue: #779・#781 は open・コメント0件（他のセッションの着手中なし）。#780 は open・コメント3件。#785 は open・コメント0件（この指示では触らない）
+- 前提の既決: docs/decisions/live.md の「その上に候補を重ねて出す」の行、docs/notes/design.md「3. 文字・寸法」の「後から描く面」の2つの形と「絞り込みのシートは、面を替えても上端が動かない高さにする」、docs/decisions/site-review.md「2026-12-18（CHAT-1218-EKS-04）」の順番は、どれも実物と一致
+- 未マージのブランチとの重なり（`git branch -r --no-merged origin/cloudflare`）: work/1204-prp-nenpyo・work/1215-prp が assets/pro.js と style.css を変えている。変えている箇所は個別ページのカレンダーに追加（pro.js の 893〜1116 行目あたり）と style.css の別の節で、この指示の箇所（pro.js の showFacet・compare の bind、style.css のシートと候補の規則）と同じ箇所ではない。止まらずに進めた
+
+### #780 を閉じた
+
+- #780 に決定の1行目（iPhone の Safari で問題なし。見たページは houou/forecast/・houou/race/・トップ）をコメントして閉じた（issuecomment-7843950245、state_reason=completed）。「状況:」ラベルは無し。本文・コメントに残る作業は無し
+- #779（issuecomment-7843951001）・#781（issuecomment-7843951306）に着手中のコメントを書いた
+
+### 測り方
+
+- EKS-01 の道具（ページの中で要素の矩形と layout-shift を記録する Playwright のスクリプト）を写して使った。Chromium・390px と 1280px・キャッシュなし・回線を絞る。forecast の前の節・次の節の操作は除いた
+- 直す前: b57abb1a65 の worktree を手元の http.server で配信。直した後: 作業ツリーを別のポートで配信
+- 表の「本文」は重ねる面（シート・候補の一覧）の外でいちばん動いた要素の上下の量、「面」は面の中で動いた要素の量。LS は layout-shift の値の合計（入力なし・入力あり〈入力の 500ms 以内〉）
+- 生成物は変えていない（CSS と JS だけ。手元の再生成は Sheets の鍵が無く走らない）
+
+### 候補の部品の作り（ページごと）
+
+| ページ | 作り | 開いておく空欄の行（pinned） | この指示 |
+|---|---|---|---|
+| pro/・houou/players/・ouka/players/・jwrc/players/・wrcr/players/・houou/forecast/ | 共通の assets/suggest.js（league.js の createSearch） | houou 系の選手一覧と forecast は有り（最近見た選手・タイトル保持者など。選手を選ぶ前） | float を指定 |
+| pro/compare/ | assets/suggest.js（pro.js の compare。2つの欄で一覧を共用、見出し #pro_pick_note） | なし（空欄の行は欄に触れたとき） | float と head（見出しも重ねる） |
+| saikyo/vs/ | assets/suggest.js（saikyo.js の対戦成績） | なし | float を指定 |
+| live/ | assets/suggest.js（live.js） | なし | float を指定 |
+| title/ | assets/suggest.js（最近見た選手の行だけ）と、ページ独自の結果の並び | 有り | 変えない（#779 の対象外） |
+| saikyo/players/（未公開）・quiz/・ナビの質問欄（top_ask.js） | assets/suggest.js | ― | 変えない（対象外） |
+| calendar/ | ページ独自（suggest.js を使わない）。「選手の予定」の行は結果のボタン（押すとシートを開く） | ― | 外した（下の「外したページ」） |
+| log/ | ページ独自（「現在地から探す」の結果の差し込み） | ― | 直さない（指示どおり。値だけ下に書く） |
+
+### 直し方（#779）
+
+- 共通の部品 assets/suggest.js に opt-in の `float` を足した。指定したページだけ、一覧を流れの中で測り、`mj-suggest-float`（position:absolute）を付けて測り直し、ずれた分を top・left に入れて流れの中と同じ場所・幅に重ねる。高さの上限は画面（visualViewport）の下端 − 一覧の上端 − 8px（下限 160px）で、はみ出す分は一覧の中で送る（overscroll-behavior:contain）
+- 開いておく空欄の行（pinned）は今までどおり流れの中に出し、その高さを覚えておく。打って重ねる間は、一覧の後ろに同じ高さの空き（aria-hidden の div）を置いて下の本文を動かさない。欄を空にすると空欄の行が流れに戻り、空きを消す
+- pro/compare/ は一覧の上の見出し（「最近見た選手・お気に入り」）も一緒に重ねる（`head`）。見出しは地を敷いて下の字を隠す
+- 画面の大きさ（向き・キーボードの出入り）が変わったら場所と高さを合わせ直す。重ねているときは ↑↓ で選んだ行を一覧の中で見えるところへ送る
+- キー・aria・変換中の扱い・閉じ方（外を押す・Esc・focusout）は部品の既存のまま。押せる大きさ（行の CSS）は変えていない
+- 「確定」で結果を描き直す型の扱い: houou/players/・saikyo/vs/・pro/compare/ は、確定で変わるのは候補の一覧だけ（重ねた一覧の中で行が減る）なので、本文は動かない。pro/ と live/ の確定は、打った語で本文の表・一覧の行そのものが絞られる（検索の結果）。上端は動かないが、行が入れ替わる分の LS は残る。「描き直す範囲の高さを保つ」形は、絞った後に行の数だけ大きな空きが残る（pro/ は 1,097名 → 10名で数万 px）ので採らなかった
+- `簡略化:` の注記: 開いている間に欄より上の高さが変わると一覧が欄から離れる。合わせ直すのは画面の大きさが変わったとき（resize）だけ
+
+### 直し方（#781）
+
+- 面を持つシート（`.mj-pro-sheet:has(> .mj-pro-cats)`）だけ grid にし、カテゴリの一覧と値の面を同じ升目（grid-area 2/1）に重ねた。出していない面は `display` を残して `visibility:hidden`（場所だけ取り、見えず、読み上げ・Tab からも外れる）。シートの高さはいちばん高い面にそろう（上限 85dvh は既存のまま）
+- 面を替えたら、シートの送りを先頭へ戻す（pro.js・live.js・title.js の showFacet に `sheet.scrollTop = 0`）。前の面で送った分を持ち越すと、360px・200% で題が隠れたため
+- 予定の追加のシート（`.mj-pro-sheet` で面を持たない）は `:has` で外れるので変わらない
+- 「いちばん高い面に合わせる」を選んだ理由: 上限いっぱい（85dvh）にすると、390px では面がいちばん高い面より大きくなり、全部の面で空きが増える。いちばん高い面に合わせれば、いちばん高い面では空きが0
+
+### 直す前と後（#779、ページ×幅×操作）
+
+本文の動き（px）/ LS（入力なし・入力あり）。「→」の左が直す前、右が直した後。
+
+| ページ | 幅 | 操作 | 直す前 | 直した後 |
+|---|---|---|---|---|
+| pro/ | 390 | 変換中「さ」 | 表 +459 / 0.3993・0.6156 | 0 / 0・0.6156 |
+| pro/ | 390 | 確定「さとう」 | 0 / 0.174・0 | 0 / 0.6488・0（表の行が絞られて入れ替わる。上端は動かない） |
+| pro/ | 390 | 入力を消す | 表 −459 / 0・0.7341 | 表の上端 0（行が戻る）/ 0・0.6499 |
+| pro/ | 1280 | 変換中・確定・消す | 表 +459・0・−459 / 0.0837・0.1987、0.069・0、0・0.2335 | 0・0・0（上端）/ 0・0.1987、0.2027・0、0・0.203 |
+| houou/forecast/ | 390 | 変換中・確定・消す | 表 +459・−315・−144 / 0.3454・0、0.1786・0、0・0.1084 | 0・0・0 / すべて 0 |
+| houou/forecast/ | 1280 | 変換中・確定・消す | 表 +459・−315・−144 / 0.0733・0、0.039・0、0・0.023 | 0・0・0 / すべて 0 |
+| houou/players/ | 390 | 変換中・確定・消す | 説明 +384・−315・−68 / 0・0.1281、0.1052・0、0・0.018 | 0・0・0 / すべて 0 |
+| houou/players/ | 1280 | 変換中・確定・消す | 説明 +384・−315・−68 / 0・0.0248、0.0203・0、0・0.0035 | 0・0・0 / すべて 0 |
+| ouka/players/ | 390・1280 | 変換中・確定・消す | 説明 +384・−405・+22 / 390: 0・0.1044、0.1103・0、0・0.0036 | 0・0・0 / すべて 0 |
+| jwrc/players/・wrcr/players/ | 390・1280 | 変換中・確定・消す | 説明 +384・−360・−23 / 390: 0・0.1044、0.098・0、0・0.004 | 0・0・0 / すべて 0 |
+| pro/compare/ | 390 | 変換中「さ」・確定・1人目を選ぶ | 説明 +909・0・−279 / 0・0.1149、0.0858・0、0・0.076 | 0・0・0 / すべて 0 |
+| pro/compare/ | 390 | 変換中「た」・確定・2人目を選ぶ | +909・0・−459 / 0・0.1149、0.0518・0、0・0.0103 | 0・0・+405（比較の表が出る。頼んだ動き）/ 0・0、0・0、0・0.1102 |
+| pro/compare/ | 1280 | 同じ6操作 | +909・0・−279・+909・0・−459 | 0・0・0・0・0・+405（比較の表） |
+| saikyo/vs/ | 390 | 変換中・確定 | 欄の下 +465・−342 / 0・0.3222、0.195・0 | 0・0 / 0・0、0・0 |
+| saikyo/vs/ | 1280 | 変換中・確定 | +465・−342 / 0・0.0689、0.0427・0 | 0・0 / 0・0、0・0 |
+| saikyo/vs/ | 390 | 右の欄を押す（左で選んで移った先のページ） | 0 / 0.0791・0.0979 | 0 / 0.0791・0（読み込みのずれ。対象外） |
+| live/ | 390 | 変換中「さ」 | 0 / 0.3879・0（一覧の section +450） | 0 / 0・0 |
+| live/ | 390 | 確定「さとう」 | 一覧 −308 / 0.7824・0 | 一覧の行 −561 / 0.7146・0（行が絞られて入れ替わる。一覧の上端は動かない） |
+| live/ | 390 | 入力を消す | 一覧 +683 / 0・0.1224 | 行が戻る +825 / 0・0 |
+| live/ | 1280 | 変換中・確定・消す | 0・−308・+683 / 0.0814・0、0.231・0、0・0.0292 | 0・行 −561・行 +825 / 0・0、0.2244・0、0・0.0033 |
+| calendar/ | 390・1280 | 変換中「さ」 | 説明 +545 / 0.0742・0（390） | 同じ（外した） |
+| title/ | 390・1280 | 変換中・確定・消す | 0・0・+2005（390） | 同じ（対象外。結果の並びはページ独自） |
+
+- 測れなかった操作（直す前も後も同じ）: pro/compare/ の「入力を消す」（2人目を選ぶと欄が隠れ、fill が届かない）、saikyo/vs/ の「候補の1件目を選ぶ」「右の候補の1件目」（選ぶとページを移る）
+- log/（直さない。値だけ）: 390 の「現在地から探す」の後の「利用条件を開く」で結果の差し込み LS 0.3341（入力なし）、1280 で 0.0979。「変換中」「入力を消す」で説明が ±630px（1280）動く。直す前と後で同じ
+- houou/players/ の 390 の「変換中」で、はじめ本文が 1px 動いた（空欄の行の高さを offsetHeight〈整数に丸める〉で覚えたため）。getBoundingClientRect().height に替えて測り直し、0px になった
+
+### 直す前と後（#781、シート）
+
+面を替えたときのシートの上端と題（h2）の y の変化。390・1280 とも、直した後は 0px。
+
+| ページ | 直す前の上端の動き | そろえた高さ（390） | 下の空き（390、面ごと） |
+|---|---|---|---|
+| pro/ | 125〜450px（所属で 350px） | 578px | お気に入り・性別・SNS 450、段位・女流桜花 400、よみ・所属・鳳凰戦・誕生月 350、入会期 50、出身地・カテゴリの一覧 0 |
+| live/ | 最大 362px（年で 125px） | 490px | お気に入り・公開・配信・ステージ 362、年 262、カテゴリの一覧 137、タイトル戦 0 |
+| title/ | 最大 550px（タイトル戦で 272px） | 678px | お気に入り 550、カテゴリの一覧 460、タイトル戦 188、年 0 |
+
+- 残るもの: 題の x が 166〜179px 動く（値の面では左に「‹ 戻る」が出て題が右へ寄る。既存の形のまま）
+- 360px・200% では全部の面が上限 85dvh（717px）に届くので、上端は直す前から一定。直した後、題の y はカテゴリの一覧 187・値の面 189 で 2px 違う（面の中の余白の差）。短い面ではシートを送ると空きまで送れる（出していない面の高さを含むため）
+
+### 360px・文字 200%（#779 の6ページ）
+
+- 360px（100%・200%）で、直した後は6ページとも候補の一覧の下端が画面の下端の内側（200% は 792/800 で、一覧の中で送る）。欄の外を押す・Esc で閉じる
+- 直す前の 200% は、一覧が画面の下へ最大 2523px はみ出していた（流れの中に伸びるため）
+- 200% の横のはみ出し（pro/ 381px・houou/forecast/ 492px の幅のページ）は直す前と同じ（この指示の外）
+- 撮影: houou/players/ と pro/compare/ の重ねた一覧、pro/ の性別の面・live/ のカテゴリの一覧のシートを撮って見た。重なり・字の欠けは無し
+
+### 外したページ
+
+- calendar/: 候補の部品（suggest.js）を使わず、「選手の予定」の行は結果のボタン（押すと予定のシートを開く）。今は閉じる操作（Esc・外を押す）が無く、本文の上に重ねると下の予定の行を隠したまま閉じられない。重ねるには閉じ方を新しく足すことになり、振る舞いが変わる（止まる条件）。直す前と同じ +545px が残る
+
+### 変わるページ（同じ部品を使うもの）
+
+- float を指定した部品を使うのは、pro/・houou/players/・ouka/players/・jwrc/players/・wrcr/players/・houou/forecast/（league.js の createSearch）、pro/compare/、saikyo/vs/、live/。どれも #779 の対象か同じ型のページ（ouka・jwrc・wrcr の選手一覧は houou/players/ と同じ作り）
+- float を指定しないページ（title/・saikyo/players/・quiz/・ナビの質問欄）は変わらない（部品の検査で、指定しないと class も style も付かず resize も受けないことを確かめた）
+- シートの規則は `.mj-pro-sheet` のうち面を持つもの（pro/・live/・title/）だけに当たる
+
+### 検査
+
+- scripts/tests/js/suggest.test.js: 重ねたときの class・top・left・width・max-height（下限 160px と resize の合わせ直し）・見出しも重ねること・閉じると流れに戻すこと、float を指定しないと重ねないこと、pinned の空欄の行は流れの中で高さを覚え、打つと同じ高さの空きを置き、Esc でも残し、欄を空にすると消すこと（3本）
+- scripts/tests/js/suggest_pages.test.js: pro/・pro/compare/（一覧と見出し）・saikyo/vs/ は重ね、title/ の最近見た選手と大会の行は重ねないこと
+- scripts/tests/js/live_status.test.js: live/ の候補を重ねること。仮の要素に classList・style・getBoundingClientRect を足した（無いと部品が重ねるときに例外を出し、既存の23本が落ちた）
+- scripts/tests/test_pro_pages.py の SheetFacetHeightTest: 面を持つシートの grid・同じ升目・出していない面の visibility:hidden、面を持たないシートに grid が当たらないこと、3ページの showFacet が送りを戻すこと
+- 直す前のコード（b57abb1a65 の worktree）に新しい検査だけを写して回し、落ちることを確かめた: suggest.test.js の float の2本（「指定しないと重ねない」は前でも通る）、suggest_pages の1本、live_status の1本、SheetFacetHeightTest（KeyError）。写したファイルは `git show HEAD:<path>` で戻した
+- `python3 -m unittest discover -s scripts/tests`: 3506 件 OK（skipped 1）。`node --test scripts/tests/js/*.test.js`: 290 件 pass・fail 0
+
+### コミット
+
+- e1223a96e5 fix: 絞り込みのシートの上端を面の切り替えで動かさない（#781）
+- 2fa5c4dd84 fix: 検索の候補を本文の上に重ねて出し、下を押し下げない（#779）
+- style.min.css は `python3 scripts/build_style_min.py` で作り直し、#781 と #779 のハンクをそれぞれのコミットに分けた
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b57abb1a）: https://github.com/retroeater/mj-logs/tree/main/guide/b57abb1a
+ガイド文書（この版を写した時点の最新、mj 1539745f）: https://github.com/retroeater/mj-logs/tree/main/guide/1539745f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1539745f.md
