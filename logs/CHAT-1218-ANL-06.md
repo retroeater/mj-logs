@@ -161,19 +161,55 @@ CHAT-1215-ANL-01〜03・CHAT-1217-ANL-05 で作った自ドメインの計測（
 
 2回目の後の直しは docs/notes/hit-worker.md の文だけ（コード・生成物は変えていない）。docs/notes/self-review.md「収束」の判断待ちは、2回目の後にコード・生成物を直したときなので、レビューを重ねずに進めた
 
+### 7. マージと本番の確かめ
+
+- 2回目の自己レビューの直し（docs/notes/hit-worker.md）の後、push しようとした `git push origin work/1215-anl:cloudflare` を mj-git-guard が止めた（0b2fe63893 に check-assets の success が無い。docs/notes/ の直しは検査の要るパス）。check-assets を手動実行し直した: run 50327525146 success（0b2fe63893）
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1215-anl:cloudflare` の出力: `1539745f0d..0b2fe63893  work/1215-anl -> cloudflare`
+- check-run（0b2fe63893）: `Workers Builds: mj`・`mj-ask`・`mj-pros-redirect`・`mj-scheduler` が success（`mj-hit` は H5 の前なので無い）
+- 本番（UA `mj-internal anl06-check`、URL に未使用の `?v=` を付けた）: マージの約3分後の1回目で、トップが `assets/hit.js` を読む（1件）、`/assets/hit.js` が 200、/about/ に「ホーム画面から開いたかどうかを数えています」がある。
+  /about/ の「アクセスの計測」「お気に入り（★）・最近見た選手など」の項は、手元の about/index.html（決定の文と一致を確かめた版）と同じ
+- #550 に判断待ち（マージ済み・次は H5）のコメント。CHAT-1217-ANL-05 のログの状態に「 / 続き: CHAT-1218-ANL-06」を足した（マージに含めた）
+
 ## 報告
 
-（作業中。続きの結果で書き直す）
+- 状態: 判断待ち
+- ブランチ: work/1215-anl（指示どおり。`origin/cloudflare` を2回 merge で取り込んだ、fdaf40f537・40ec99e6de）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-ANL-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/1539745f0d...0b2fe63893
+- 確認用URL: なし（決定のとおりプレビューを見る前にマージし、本番で確かめた。トップが `assets/hit.js` を読み、/about/ に「ホーム画面から開いたかどうかを数えています」の文がある）
+- マージ: 済（`1539745f0d..0b2fe63893`）
+- issue: #550（着手・止まった・判断待ちのコメント。本文・状態・ラベルは変えていない）、#555（月次の集計が入ったことのコメント）
+- 判断が必要なこと:
+  1. 平野さんの次の手作業 H5（Worker `mj-hit` を作る。docs/notes/hit-worker.md「H5」）:
+     - Workers & Pages https://dash.cloudflare.com/?to=/:account/workers-and-pages → **Create application** → リポジトリから作る（**Import a repository** の **Get started**）→ `retroeater/mj`
+     - 設定: Project name **`mj-hit`**（違うとビルドが失敗する）、Build command 空、Deploy command `npx wrangler deploy`（既定のまま）、Root directory `/workers/hit`（「Advanced settings」の「Path」）、API token は既存の `mj build token`、プレビュー（Enable Preview Builds）が出ていれば OFF
+     - **Save and Deploy**。正しく済んだとき: Deployments → View build history のビルドが成功で、ルート `ryoei.pro/hit` と D1 のバインディング `DB`（`mj-hit`）が出る
+     - Settings → Build → **Build watch paths** の Include を `workers/hit/**` の1つだけにする（既定の `*` を消す）。正しく済んだとき: Include が `workers/hit/**` だけ。あわせてサイトの Worker `mj` の Exclude に `workers/**` があることを見る
+     - Secret・変数の登録は要らない
+  2. H5 の後に Code が行う確かめ（次の指示の材料）:
+     - 受け口の3つの要求（記録を書かない）: `Origin` なしの POST `/hit` → 本文なしの 403（WAF の「Attention Required!」でない）、`Origin: https://ryoei.pro` で一覧に無い名前 → 400、GET `/hit` → 405
+     - 本番の送信: 平野さんがブラウザでトップを開き、開発者ツールの Network で `/hit` の 204 を見る。D1 の Console で `SELECT * FROM daily_counts ORDER BY day DESC LIMIT 20;` に `visit`・`top-open` の行が出る
+     - `fetch-hit-counts.yml` の dry-run の手動実行（H6 の6）: `cloudflare` で「自ドメインの計測の集計」を dry_run のまま起動し、実行サマリに対象の月・行の数・コメントの本文が出る。行が出る月（H5 の翌月）を待ってから `ENABLED` を `'true'` にする指示を出す
+     - check-run に `Workers Builds: mj-hit` が出るか（H5 の後の `workers/hit/` の変更で）
+  3. docs/notes/cloudflare.md の支出の上限の節の Worker の表に `mj-pros-redirect` が無い（以前から）。H5 で `mj-hit` もずれるので、H5 の後の指示で `mj-hit` と合わせて直す案（今回は範囲の外として直していない。自己レビューの提案）
+  4. 指示の「`regenerate-page.yml` を1回動かし」と違い、2回動かした（1回目の後に cloudflare が進み、2回目の取り込みで生成物が衝突したため。衝突を解く規則〈取り込んだ後のスクリプトで生成し直す〉を優先した。どちらも success・飛ばしたページなし）
+  5. 取り込みで cloudflare の `assets/nav.js` に系統 `jpml`（未公開の JPML のリーグのページ）が入っていたので、受け口の `SECTIONS` に `jpml` を足した（names.test.mjs が検知。範囲の内の `workers/hit/` の直し）
+  6. /start/ の1行は、2026-12-16 の決定と指示のとおり足していない（#771 の公開の側で足す）
+- 未確認の項目:
+  1. 本番の受け口と送信（H5 の後。上の判断の2）
+  2. D1 Read のトークンで行のある月を読めるか（2026-12-18 の手動実行は「行の数: 0」で、API は通った。行が出るのは H5 の後）
+  3. 予約の起動: 2027-01-01 02:00 JST の run-monthly のジョブ `hits`（`ENABLED: 'false'` なので dry-run。変数と Secret があるので D1 の API を呼び、2026-12 の行〈H5 の後の分〉を数える）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1539745f）: https://github.com/retroeater/mj-logs/tree/main/guide/1539745f
+ガイド文書（この版を写した時点の最新、mj 0b2fe638）: https://github.com/retroeater/mj-logs/tree/main/guide/0b2fe638
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1539745f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0b2fe638.md
