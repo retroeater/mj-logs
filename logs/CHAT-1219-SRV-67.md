@@ -113,6 +113,11 @@ Chat-Ref: CHAT-1219-SRV-67
 - 見え方（模擬。ブラウザのタブと iPhone のホーム画面は撮影の道具の外なので、絵を明暗の地に置いて作った）: `icon-raw`（原寸を8倍）・`icon-tab-light`・`icon-tab-dark`・`icon-home-light`・`icon-home-dark`
 - 地との比（コントラスト比）: 紺 #001e62 は白いタブの地に 15.42、暗いタブの地（#35363a）に 1.28、黒に 1.36、iPhone の暗い壁紙（#141418 で計算）に 1.19。暗い地では丸の輪郭が溶け、白い「R」だけが浮く
 
+### マージ
+
+- docs/notes/cloudflare.md を含むため check-assets.yml を手動実行（run 50328410456 success、820115402b）。その後 cloudflare の取り込み（1920a34173）だけを足して push
+- push の範囲: `99001e6c17..1920a34173  work/1219-srv -> cloudflare`
+
 ### self-review.md に足すなら入れる1行の案（この指示では足していない）
 
 - 「観点」の箇条に: 「入力欄の1字ごとの描き直しを変えたときは、CPU を6倍遅くした 390px の画面で描き直しが 200ms 以下か測り、数をログに書く（P4、2026-12-19 の決定）」
@@ -155,12 +160,12 @@ Chat-Ref: CHAT-1219-SRV-67
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0b2fe638）: https://github.com/retroeater/mj-logs/tree/main/guide/0b2fe638
+ガイド文書（この版を写した時点の最新、mj 9b74503e）: https://github.com/retroeater/mj-logs/tree/main/guide/9b74503e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b2fe638/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0b2fe638.md

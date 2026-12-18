@@ -53,3 +53,8 @@ grill の決定（未実装。実装は次の指示）:
 
 - AI 検索のテスト `workers/ask/test/tie.test.mjs` の直し（CHAT-1218-WRT-04 のコミット 6aa821b16e。WRC 第20期の反映で崩れた実データの期待を直す）を、jpml/（#787）とは別に単独で cloudflare へマージしてよい
 - 作業中の回答: なし
+
+## 2026-12-19（CHAT-1219-SRV-67）
+
+- 決定（平野さん）: AI 検索の Worker（mj-ask）は、Workers Logs の呼び出しごとの記録（invocation logs）だけを止め、自前の console のログは残す（`observability.logs.invocation_logs: false`、案A）。`workers/ask/` は AIC の受け持ちなので、チャット側が AIC へ伝言で頼む。ほかの6件と一緒の記録は docs/decisions/site-review.md の同じ日付の節
+- 作業中の回答: なし

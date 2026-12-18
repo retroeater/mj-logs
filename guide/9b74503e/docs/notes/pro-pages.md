@@ -100,6 +100,13 @@
 - `{"plans": [{slug, name, date, kind, role, title, href}, …]}`。`date` は日本時間の `YYYY-MM-DD`（最強戦・道場部）か `YYYY-MM-DDTHH:MM`（放送）、`kind` は 放送・最強戦・道場部、`role` は放送の実況・解説のときだけ（対局者は空）、`href` は行き先（放送は YouTube、最強戦は saikyo/ の卓、道場部は連盟サイト）。日付の近い順
 - 過ぎた行は読む側が日本時間の今日で隠す（`assets/pro.js` の `setupPlans()` と同じ基準）
 
+## 丸い写真のケーキと輪（`pro/marks.json`・`assets/marks.js`、#775）
+
+- `marks_json()` が pro/ の生成で毎回書く: `{"birthdays": {"MM-DD": [slug]}, "live": {"YYYY-MM-DD": [slug]}}`。誕生日は昨日から3日後まで、放送対局（対局者・実況・解説）と最強戦の卓は今日と明日（読む側が端末の日本時間の今日で引くので、生成の後に0時をまたいでも、生成が止まった翌日もキーがある）。道場部ゲストは入れない。2/29 生まれは閏年だけ（`簡略化:`）
+- `assets/marks.js` は navbar.js が `assets/nav.js` と同じ形で全ページに読む。今日の印があるときだけ `assets/marks.css` を読み、写真のクラス（`.mj-video-player-photo`・`.mj-saikyo-n-avatar`・`.mj-houou-suggest-photo`・`.mj-houou-avatar`・`.mj-houou-player-photo`）を `.mj-mark` で包む。slug は行の `data-slug`・`/pro/<slug>/` へのリンク・候補の `data-suggest-key`・個別ページの名前の面の順に見る。後から足した写真・頭の1字の丸への差し替えは MutationObserver で拾う
+- 付けないところ: 28px のチップ（`.mj-pro-recent-link`）。ケーキだけ付けないところ: トップの誕生日の面（`[data-top-birthdays]`）。写真だけのリンクは輪の日に `/pro/<slug>/#pro_plans` へ、個別ページの名前の面の写真は輪の日に同じページの「今後の予定」へのリンクになる（2026-12-18 の決定 4）
+- 検査は `scripts/tests/test_marks.py`（JSON）と `scripts/tests/js/marks.test.js`（付け方）
+
 ## マージの可否（2026-12-05、平野さんの決定）
 
 pro/ の中だけの文言・見た目の直しは、チャット側がマージの可否を毎回聞かずに「承認済み（条件つき）」としてよい。そのかわり止まる条件に「決定に無い形を選ぶ必要が出たら、マージせずに止まる」を必ず入れる（docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」から移した）。
@@ -152,7 +159,7 @@ pro/ の中だけの文言・見た目の直しは、チャット側がマージ
 ## データと生成
 
 - `scripts/generate_pro_pages.py`。在籍者（「プロ」の「表示」が Y）・読み・英字・所属・入会期・誕生日はシートから（`lib/sns.fetch_pros()`・`lib/meibo.py`。所属の正式な書き方は「所属」シート）。大会ごとの値は各ページの生成物から読む（houou/・ouka/・jwrc/・wrcr/ の `ask-players.json`、`saikyo/ask-players.json`、`title/search.json`。説明文のリーグの期は houou/・ouka/ の `players/` と `results/<名前>.json` も）。放送対局の対局と役は `generate_live_pages.load()`（シートを読む）。そのため `regenerate.py` は `pro_pages` をそれらのページの後に作る（`RUN_LAST`。pro/ の生成物を読むページはさらに後。輪になる組は `scripts/tests/test_regenerate.py`、#722）
-- 出力は `pro/`（`index.html`・`search.json`・`plans.json`・`compare.json`・`compare/index.html`・`<slug>/index.html`・`<slug>/plans.ics`）。在籍者でなくなった選手のディレクトリは消す。AI 検索のプロフィールと書籍・獲得タイトル `workers/ask/data-profile.json`（`ask_profiles()`、個別ページと同じ値。docs/notes/ask-worker.md「人そのものを聞く問いの段落」「獲得タイトルを聞く問い」）も書く
+- 出力は `pro/`（`index.html`・`search.json`・`plans.json`・`marks.json`・`compare.json`・`compare/index.html`・`<slug>/index.html`・`<slug>/plans.ics`）。在籍者でなくなった選手のディレクトリは消す。AI 検索のプロフィールと書籍・獲得タイトル `workers/ask/data-profile.json`（`ask_profiles()`、個別ページと同じ値。docs/notes/ask-worker.md「人そのものを聞く問いの段落」「獲得タイトルを聞く問い」）も書く
 - 検査は `scripts/tests/test_pro_compare.py`（比較ページの値と JSON の形・noindex と canonical なし・入口・saikyo/vs/ のカードの入力欄・`?a=&b=` の読み書き・表の行と行き先〈所属・入会・段位はトップの絞り込み〉・強調と役職の行が無いこと・選ぶ欄の候補）、`scripts/tests/test_search_match.py`（照合の規則をまとめる前と後の結果が同じこと）、`scripts/tests/test_pro_teams.py`（M リーグのチームの読み取り〈見出し・シートが無い・隠れた行〉・照合〈別名・在籍者だけ・2行・空〉・名前の面の1行の位置）、`scripts/tests/test_pro_books.py`（書籍の面の照合〈「・」・「別名」・在籍者だけ・どこにもいない著者の警告〉・並び・行き先・表紙とクレジット・期限・たたみ方）、`scripts/tests/test_pro_ics.py`（予定の .ics の折り返し・エスケープ・終日・役割の括弧・終わりの時刻・UID の安定・構文〈CRLF・BEGIN/END の対〉・入口〈全員・右上のアイコンの属性と並び・シートの行・コピーのボタンと入力欄と案内〉。写す処理 `copyText()` は `scripts/tests/test_pro_js.py`）、`scripts/tests/test_pro_favorites.py`（お気に入りと最近見た選手の読み書き・予定の JSON・☆ とトップのカテゴリ・最近見た選手の器・トップに「きょう」が無いこと）、`scripts/tests/test_pro_filter.py`（シートのカテゴリの一覧と値〈段位・性別の並び〉、検索欄の語の照合とシートとの重ね掛け、絞り込みの組み合わせ・URL の読み書き・1行の文言・件数の丸の数え方と読み上げ・検索欄の段の並び）、`scripts/tests/test_pro_broken_images.py`（写真のリンク切れ: 「無い」のステータス・急増の判定・一覧の書き方〈7日ごと・保留〉・一覧が無い・壊れている・古いとき・画像なしへの置き換え・検知と生成の URL の一致）と `scripts/tests/test_pro_pages.py`（役職のシートの読み取り〈値のまま・在籍者だけ〉と名前の面の1行・`_redirects` の pro の区画〈置き場所・ページのパスだけ・上限・実物の並び〉・年表が出ないこと・公開のメタ〈noindex なし・canonical が自分自身・サイトマップ〉・題の形・質問欄なし・説明文・転送の表・索引の位置・slug の規則・チップのリンク先・成績の行〈「順位を見る」なし〉・説明文のリーグ〈期と前期・後期〉・獲得タイトルの並び・放送対局の役の分け方と件数・行を Page から作ること・今後の予定の照合と並びと件数）
 - コンテナには鍵が無いので、生成・検査は `regenerate-page.yml` を作業ブランチで手動実行する（target_page `pro_pages`）
 - トップの質問欄は pro/ の作業で外した（ほかのページの中の質問欄も 2026-11-04 にやめ、入口は共通ナビの AI 検索のアイコン。docs/notes/design.md「共通ナビ（新しい形）」）。
