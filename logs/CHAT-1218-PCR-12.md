@@ -59,6 +59,45 @@ check-assets の run に毎回、failure の注釈「鍵の形（AKIA）を含�
 
 ## 経過
 
+### 着手前の確認
+
+- 0. の確認: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致。
+- Chat-Ref: `CHAT-1218-PCR-12` のコミットは全ブランチに無し。PCR は既存の系列（最後は CHAT-1208-PCR-11）で、最初の指示ではないため識別子の重複確認は対象外。
+- 起動時の CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件（着手時 HEAD = origin/cloudflare d4f995f45d）。
+- 作業ブランチ: work/1218-pcr はローカル・リモートとも無し → `git checkout -b work/1218-pcr origin/cloudflare`。
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。
+- 「マージ: 承認済み（条件つき）」: 範囲は「差分が scripts/tests/ の下とコメントの行だけ」の例外（docs/notes/branch-operations.md「「マージ: 承認済み（条件つき）」の範囲」）に当たる。
+- 指示文の issue: なし（state の確認の対象なし）。
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` の各ブランチ）で、`scripts/tests/test_sync_all_logs.py`・`scripts/sync_guides.py`・`scripts/sync_all_logs.py` を変えているものは無し。
+
+### 手順1: 前提の確かめ
+
+- run 50224245029（公開対象の検査、head は work/1218-bpr-ruleset の ed3f6be8、conclusion success）の job 154898827832 の annotations は1件:
+  failure「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」（path `.github`、line 43）。前提と一致。
+- `scripts/tests/test_sync_all_logs.py`: 見本 `docs/notes/leak.md` は `SecretScanTest.test_log_and_guide_with_key_are_not_copied` が置く（265 行目）。
+  `sync()` は `contextlib.redirect_stdout`、`script()` は `sync_logs.py` 以外を `self.real_script`（= `sync_all_logs.script`）に渡す。
+- `sync_all_logs.script()` は `subprocess.run([...], capture_output=capture)` で、`sync_ref()` は `sync_guides.py copy` を `capture=False` で呼ぶ → 子プロセスの標準出力はテストのプロセスのファイル記述子 1 をそのまま使い、`redirect_stdout` を素通りする。
+- `sync_guides.py` 68 行目の `print(f'::error::鍵の形（{kind}）を含むため mj-logs へ写さない: {path}')` が出どころ。ログの側（CHAT-0101-KEY-01.md・WRK-01.md）は `copy_logs()` が同じプロセスで `sync_guides.secret_kinds` を呼ぶので、`redirect_stdout` で受けられている。
+- 再現: 直す前のコードで `python3 -m unittest scripts.tests.test_sync_all_logs.SecretScanTest.test_log_and_guide_with_key_are_not_copied` の端末出力の先頭に `::error::鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md` が出る（ほかに `guide:`・`chat-ids:`・`link:` の行も漏れていた）。
+- 前提はすべて実物と一致。原因は子プロセスの出力で、直す場所は scripts/tests/ の中。
+- 同じ論点の issue（REST の search/issues、`is:issue`、クローズ済みを含む）: 「leak.md」「鍵の形」「注釈 check-assets」「test_sync_all_logs」「annotation」「SECRET_SCAN」で検索 → 同じ論点のものは「なし」（当たったのは #601・#726・#731 など主題の違うもの）。
+
+### 手順2: 検査と直し（d1724b60d1）
+
+- 検査: `test_log_and_guide_with_key_are_not_copied` で `self.sync()` を新しい `fd_output()`（ファイル記述子 1・2 を一時ファイルへ向け、終わった後に StringIO で返す）で包み、
+  (a) `assertNotIn('::error::鍵の形', leaked.read())`、(b) `assertIn('::error::鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md', out)` を足した。
+- 直す前のコードで:
+  - (a) が落ちる: `AssertionError: '::error::鍵の形' unexpectedly found in '::error::鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md\nguide: CLAUDE.md\n…'`
+  - (a) を外して (b) だけでも落ちる: `'…docs/notes/leak.md' not found in 'copy: docs/logs/CHAT-0101-CCC-01.md\n::error::…CHAT-0101-KEY-01.md\n::error::…CHAT-0101-WRK-01.md\n'`
+- 直し: テストの `script()` で、`sync_logs.py` 以外は `self.real_script(..., capture=True)` で常に受け、呼び手が `capture=False` のときは受けた文字列を `print` してこのプロセスの stdout（= `redirect_stdout` の先）へ渡す。本番の `sync_guides.py`・`sync_all_logs.py`・ワークフローは変えていない。
+  - 副作用: 子プロセスの標準エラーも受けて捨てる（成功時は従来どおり出力なし、失敗時は `StepError` の終了コードだけが残る）。
+- 直した後:
+  - `python3 -m unittest discover -s scripts/tests`: 3489 件 OK（skipped=1）。出力中の `::error::鍵の形` は0件。
+  - `python3 scripts/run_tests_parallel.py`（check-assets と同じ）: 3489 件 OK。出力中の `::` の行は0件。
+  - `node --test scripts/tests/js/*.test.js`: pass 286・fail 0。
+- 対象を外すと落ちるか: `scripts/sync_guides.py` の `print(f'::error::…')` の行を一時的に `pass` にすると (b) が落ちる（`'…docs/notes/leak.md' not found in 'guide: CLAUDE.md\n…'`）。外した変更は戻した（`git status` は test のみ）。
+- 参考（変えていない）: 手元の discover の出力に `::error::「R_昇降級予測」のブックが未設定です(lib/houou_live.py の SPREADSHEET_ID)` が2行出る。run_tests_parallel.py の出力には出ず、run 50224245029 の annotations にも無い。この指示の対象外。
+
 ## 報告
 
 - 状態: 対応中

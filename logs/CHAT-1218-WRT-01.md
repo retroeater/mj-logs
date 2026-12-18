@@ -240,7 +240,7 @@ WRC リーグ第20期の最終成績が公式に出たので、平野さんが�
 
 ## 報告
 
-- 状態: 判断待ち（TSV 93行と照合の表は済み。止まる条件には当たらない。ブックに貼るのと「表示」を Y にするのは平野さん）
+- 状態: 判断待ち（TSV 93行と照合の表は済み。止まる条件には当たらない。ブックに貼るのと「表示」を Y にするのは平野さん） / 続き: CHAT-1218-WRT-02
 - ブランチ: work/1218-wrt
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-WRT-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-wrt
@@ -260,12 +260,12 @@ WRC リーグ第20期の最終成績が公式に出たので、平野さんが�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d38d03bd）: https://github.com/retroeater/mj-logs/tree/main/guide/d38d03bd
+ガイド文書（この版を写した時点の最新、mj eff74071）: https://github.com/retroeater/mj-logs/tree/main/guide/eff74071
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b66514d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eff74071.md
