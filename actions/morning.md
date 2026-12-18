@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 09:38 JST（見た範囲: 2026-12-17 07:38 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-18 09:44 JST（見た範囲: 2026-12-17 07:44 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-17 07:35 regenerate-page.yml failure（workflow_dispatch・work/1215-anl）ジョブ「regenerate」：生成に失敗したページを飛ばしました: houou_pages, jwrc_pages, ouka_pages, wrcr_pages, pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/49922327970
 - 2026-12-17 07:49 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」：生成に失敗したページを飛ばしました: houou_pages, jwrc_pages, ouka_pages, wrcr_pages, pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/49924953425
 - 2026-12-17 19:16 check-assets.yml failure（workflow_dispatch・work/1217-rdr）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/50029590269
 - 2026-12-18 02:07 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1217-rdr） https://github.com/retroeater/mj/actions/runs/50109715055
