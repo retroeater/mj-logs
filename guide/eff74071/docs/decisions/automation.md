@@ -1662,3 +1662,13 @@ CHAT-1123-RSC-36 の節で「別に決める」とした、Default のワーク�
 - 判定（チャット側の判断。平野さんの決定ではない）: ryoei.pro は CVE-2026-143945（Node.js 26.0.0 以上 26.15.1 未満）の対象外。Node.js を動かすのは Actions のランナー（ubuntu-26.04、v24.22.3。2026-12-17 の run-daily）・クラウドセッション（v22.23.5）・scripts/promo_video/ の capture.mjs 12本（セッションの /opt/node22 の Playwright）だけで、Workers（workers/ の3本と直下）は workerd。Node の版を固定する記述（setup-node・`.nvmrc`・`.node-version`・`package.json`）は無い
 - CHAT-1218-NJS-01 の前提の「capture.mjs 13本」はチャット側の数え違い（12本。grep の13行のうち1行は title/setup.sh のコメント）
 - 作業中の回答: なし
+
+## 2026-12-18（CHAT-1218-GWS-01）
+
+- Google Workspace の AI ツール追加条項・割り当ての階層（2027-02-01 発効・2027-04-01 適用）への対応は、次の3つを issue の起票（#786）とカレンダー登録にまとめて進める: (1) Google Cloud の Workspace のダッシュボードで Calendar・Drive の使用量を見る（平野さんの手作業） (2) Claude API を挟むジョブが追加条項の MCP の義務に当たるかを、条文の原文で確かめる (3) 期日（2027-02-01・2027-04-01、確かめは 2027-01 中）をカレンダー「ryoei.pro」に入れる（登録はチャット側）
+- 作業中の回答: なし
+
+## 2026-12-18（CHAT-1218-GWS-02）
+
+- docs/notes/google-cloud.md「コードが呼ぶ API」の表の直しは、2027-01-12 の再確認を待たずに今行う（#786）
+- 作業中の回答: なし

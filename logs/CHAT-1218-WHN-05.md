@@ -81,15 +81,81 @@ run: https://github.com/retroeater/mj/actions/runs/50226919317 （ref `work/1218
   - wayhome_episodes: 「プロ」シートに該当する選手がいないため、Xの写真を出しません: タマシュ・エルドス（既知。docs/decisions/pros.md・automation.md で今のまま出すと決めた回）
 - 帰り道シートにこの回の行が読めている（JSON に無い回の警告に `75tPZb88shs(第2期昇龍戦 山脇千文美)` が出る。名前・タイトルとも知らせの1行と一致）。検査は 46回
 
+### 手順2: fetch-youtube.yml（cloudflare、手動、`scheduled` なし）
+
+run: https://github.com/retroeater/mj/actions/runs/50227133560 （2026-12-18T04:46:14Z 起動、04:54 ごろ終了）→ success
+
+| ジョブ | 結果 |
+|---|---|
+| fetch | success（チャンネル 78件・帰り道 47件〈前回 46件〉を取得。maxres サムネイル 47件/なし 0件） |
+| regenerate / wayhome_prev | success |
+| regenerate / regenerate | success（`all` の 32ページを全部生成。飛ばしたページなし〈skipped の報告なし、ジョブ success〉。`video_wayhome`・`wayhome_episodes`・`title_pages` を含む） |
+| regenerate / houou_seat_issue | success |
+| regenerate / wayhome_notice | skipped（「JSON に無い回 0件・見られなくなった回 0件 / 知らせる: False」） |
+| report | skipped（取得の失敗なし） |
+
+- `75tPZb88shs` の情報は返った（`publishedAt: 2026-12-16T14:52:23Z`、サムネイルあり）。再実行はしていない
+- 再生成の注釈は警告1件（タマシュ・エルドスの写真を出さない。既知）。ほかの警告（「別名」の3行・/live の手動補正・ABEMA の URL・書籍シート）は帰り道と無関係の既存のもの
+
+コミット（d38d03b..d4f995f、cloudflare）:
+
+| SHA | 件名 |
+|---|---|
+| 3b1224f | chore: fetch YouTube channel and wayhome data via GitHub Actions（`data/youtube_meta.json` +この回・件数 46→47、`data/youtube_channels.json` のチャンネル題1件） |
+| d4f995f | chore: regenerate about/ … top/ quiz/ via GitHub Actions（9ファイル、+90 −15） |
+
+d4f995f の変わったファイル（種類別）:
+
+| 種類 | ファイル | 中身 |
+|---|---|---|
+| 帰り道の一覧 | wayhome/index.html | 最新話が山脇千文美・第2期昇龍戦（2026-12-16）に、og:image が index-20261216.jpg に、全46回→全47回・総再生時間、カード1枚追加、説明文・JSON-LD |
+| 各話 | wayhome/75tPZb88shs.html | 新規（60行） |
+| 各話 | wayhome/bD_I1lc9uZE.html | 「最新話」の印を外し、次のエピソードにこの回（2行） |
+| OGP 画像 | img/ogp/wayhome/index-20261216.jpg | 新規（171,677 バイト） |
+| OGP 画像 | img/ogp/wayhome/index-20261122.jpg | 削除 |
+| title/ の期のページ | title/shouryu/2.html | 節「帰り道」を追加（この回） |
+| サイトマップ | sitemap-wayhome.xml | この回の URL を追加 |
+| サイトマップ | sitemap-title.xml | title/shouryu/2.html の lastmod 2026-12-11→2026-12-18 |
+| ほか | index.html（サイトのトップ） | 番組の新着の先頭にこの回、`sAx65O6q8x4` を hidden に、`0OPca1Bl5xk` を外す |
+
+- 見込みとの照合: すべて見込みどおり。見込みに無い帰り道の差分（この回と前の最新話以外の各話の変化）は無い。帰り道以外のページの差分はトップの新着だけ（シートの変化による他ページの差分なし）
+- 指示文の見込みの `top/index.html`（新着の番組）は、実物ではサイトのトップ `index.html`（`top_page` が書く）に出た。`top/` の下のファイルは変わっていない
+
+### 手順3: 本番の確かめ
+
+Workers Builds: d4f995f の check-run「Workers Builds: mj」は success（2026-12-18T04:54:59Z）。その後の本番を UA `mj-internal` 付き・`?v=whn05a1797569714` で取得（2026-12-18 05:0x UTC）:
+
+| URL | HTTP | 中身 |
+|---|---|---|
+| https://ryoei.pro/wayhome/75tPZb88shs.html | 200 | origin/cloudflare の生成物とバイト一致。`<title>第2期昇龍戦 山脇千文美 \| 帰り道ついていってイイっすか \| ryoei.pro` |
+| https://ryoei.pro/wayhome/ | 200 | 生成物とバイト一致。最新話が「山脇千文美」「2026年12月16日公開・第2期昇龍戦」、og:image が index-20261216.jpg |
+| https://ryoei.pro/img/ogp/wayhome/index-20261216.jpg | 200 | image/jpeg、171,677 バイト（リポジトリと同じ大きさ） |
+| https://ryoei.pro/title/shouryu/2.html | 200 | 生成物とバイト一致。節「帰り道」の先頭が `../../wayhome/75tPZb88shs.html` |
+| （参考）https://ryoei.pro/img/ogp/wayhome/index-20261122.jpg | 404 | 消した古い画像 |
+
+- #545 の新しいコメント（帰り道の知らせ）: 2026-12-17 以降は自分の着手中のコメントだけで、知らせは無い（手動の再生成の wayhome_notice は「知らせる: False」で skipped）
+- #545 に完了のコメント: https://github.com/retroeater/mj/issues/545#issuecomment-7830657204 （本文・状態・ラベルは変えていない）
+
+### そのほか
+
+- 自分でコード・生成物・ワークフローを変えていない（生成物のコミットはワークフローによる）ので、サブエージェントのレビューは行っていない
+- docs/decisions/wayhome.md に指示文の決定を1節足した
+
+### cloudflare へ入れる（ログと決定のみ）
+
+- 報告のコミット a666b22 の後、origin/cloudflare が祖先でなかった（d4f995f の生成物のコミットがあった）ので `git merge origin/cloudflare`（衝突なし）→ 65989ee を作業ブランチへ push
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真、送る分は `docs/decisions/wayhome.md`・`docs/logs/CHAT-1218-WHN-05.md` だけ（決定の削除行 0）を確かめて `git push origin work/1218-whn:cloudflare` → `d4f995f45d..65989eeb7b  work/1218-whn -> cloudflare`
+- この節を足したログを追いの push で cloudflare へ入れる
+
 ## 報告
 
-- 状態: 作業中
+- 状態: 完了
 - ブランチ: work/1218-whn
-- ログ: https://github.com/retroeater/mj/blob/work/1218-whn/docs/logs/CHAT-1218-WHN-05.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-WHN-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-whn
-- 確認用URL: なし
-- マージ: 未
-- issue: #545
+- 確認用URL: なし（本番を確かめた: /wayhome/・/wayhome/75tPZb88shs.html・/img/ogp/wayhome/index-20261216.jpg・/title/shouryu/2.html）
+- マージ: ログと決定のみ（ページと data は fetch-youtube.yml の実行が cloudflare へ直接コミットした 3b1224f・d4f995f）
+- issue: #545（着手中・完了のコメント。開いたまま）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -97,12 +163,12 @@ run: https://github.com/retroeater/mj/actions/runs/50226919317 （ref `work/1218
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d38d03bd）: https://github.com/retroeater/mj-logs/tree/main/guide/d38d03bd
+ガイド文書（この版を写した時点の最新、mj eff74071）: https://github.com/retroeater/mj-logs/tree/main/guide/eff74071
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d38d03bd/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d38d03bd.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eff74071.md
