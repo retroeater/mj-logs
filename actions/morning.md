@@ -1,13 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 04:06 JST（見た範囲: 2026-12-18 02:06 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-19 04:09 JST（見た範囲: 2026-12-18 02:09 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-18 02:07 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1217-rdr） https://github.com/retroeater/mj/actions/runs/50109715055
-- 2026-12-18 02:08 regenerate-page.yml failure（workflow_dispatch・work/1217-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50109904543
 - 2026-12-18 09:34 regenerate-page.yml failure（workflow_dispatch・work/1218-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50193597813
 - 2026-12-18 10:03 regenerate-page.yml failure（workflow_dispatch・work/1218-zti）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50197802317
 - 2026-12-18 16:33 check-assets.yml failure（workflow_dispatch・work/1218-wrt-4）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/50249115270
@@ -106,7 +104,7 @@
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/572
 - 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-18） https://github.com/retroeater/mj/issues/568
-- 【新】#545 帰り道の新しい回（最終更新 2026-12-18） https://github.com/retroeater/mj/issues/545
+- 【新】#545 帰り道の新しい回（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/545
 - #506 予約実行の起動（最終更新 2026-12-17） https://github.com/retroeater/mj/issues/506
 - 【新】#481 予定表の変化（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/481
 - #475 /live の未登録の名前（最終更新 2026-12-14） https://github.com/retroeater/mj/issues/475
