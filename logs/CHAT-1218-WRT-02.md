@@ -77,6 +77,303 @@ CHAT-1218-WRT-01 の TSV を平野さんが「JWRC」タブに貼ったので、
 
 - queued が1件だけ: 47899610594「候補の調べもの」（research-candidates.yml、2026-12-07 に起動、ジョブ 0件のまま。一度も始まっていない）。シートを読み書きする実行は動いていないので起動した
 
+### 手順1: check（work/1218-wrt-2・`check`・`target_page`=`jwrc_pages ask_data_jwrc pro_pages`）
+
+- run 50228693272（https://github.com/retroeater/mj/actions/runs/50228693272 ）: success、注釈「check: 止まるページなし」
+- jwrc_pages: 通る。「JWRC」シート 1770行取得（**表示 Y: 1770行**。第19期までの 1,677行〈CHAT-1015-MCK-13 の行数〉＋93。`JWRC.rows` 1,000〜4,000 の中）。順位変動「期: 20 / 表: 20」。進行中の期だけの在籍者 0名
+- ask_data_jwrc: 通る。pro_pages: 通る（pro/ 1097枚）
+- 警告（10件。どれも第20期の行・12人の名前に触れない）:
+  - jwrc_pages・ask_data_jwrc: 「別名」の行を使いません（変換後が「プロ」にも「連盟プロ以外」にもありません）: 安斎広昭 → 安斉広昭／古後雅敏 → こごまさとし／斎藤等 → 斉藤等（各3件）
+  - pro_pages: 「書籍」シートの行を使いません（ISBN13・タイトル・発売日のどれかが無い）: 13 タイトル
+  - pro_pages: Pillow が無いため選手別の OGP 画像を描きません（check では字体と Pillow の段が動かないため）
+  - ask_data_jwrc: /live: 公開しなかった「【3】手動補正」の行 12件（第15期プロクイーン決定戦の回戦の動画で対局者が5名）
+  - ask_data_jwrc: /live: 未確認 48件（「【3】手動補正」の掲載が空欄の行）
+
+### 手順2: dry_run（cloudflare・`dry_run: true`・同じ対象）
+
+- run 50228880208（https://github.com/retroeater/mj/actions/runs/50228880208 ）: success。変わったファイル **271件**（実行サマリの `git diff --no-renames --numstat` の一覧）
+- 分類:
+  - **(i) jwrc/ と WRC の質問データ: 178件** — jwrc/ の 177件（トップ・players・race・ランキング9部門・search.json・ask-players.json・新しい `jwrc/race/20-0.json`、jwrc/results の 163件〈既存 152件は +1 -1、新しいファイル 11件〉）と `workers/ask/data-jwrc.json`
+  - **(ii) pro/ の第20期に出た人のページと索引: 92件** — 個別ページ 91件と `pro/compare.json`。91件の題の名前（別名を通した今の名前）はすべて第20期の93人の中。93人のうち変わらなかったのは楊旭暉・エドウィンの2人（pro/ の名簿に無い）。行数は 80件が +1 -1（WRCリーグのカードの「N期出場」の1行）、11件が +1 -0（WRCリーグのカードが増えた。田中光太・今里邦彦・成田理良・阿部龍之介・越野沙耶佳・小松心音・中村泰詩・内山藤次朗・田辺ゆい・中馬雄志・堀部雄太 で、jwrc/results の新しいファイル 11件と同じ顔ぶれ）。`compare.json` は1行の JSON で +1 -1。中身は「個別ページにある値だけ」（`generate_pro_pages.compare_values()`）で、ほかの在籍者の個別ページは変わっていない
+  - **(iii) それ以外: 0件**（書籍・記事・放送対局などで第20期に出ていない人のページ・ほかの大会の差分は無い。サイトマップは dry_run では作らない）
+- 止まる条件（(iii) が1件でもある）に当たらない
+
+全件（パス・追加行・削除行）:
+
+```
+jwrc/ask-players.json +1 -1
+jwrc/index.html +3 -3
+jwrc/players/index.html +5 -5
+jwrc/race/index.html +4 -4
+jwrc/ranking/pass-count/index.html +36 -32
+jwrc/ranking/pass-rate/index.html +43 -41
+jwrc/ranking/pass-streak/index.html +26 -25
+jwrc/ranking/round-high/index.html +27 -27
+jwrc/ranking/round-plus-rate/index.html +48 -50
+jwrc/ranking/round-plus-streak/index.html +36 -34
+jwrc/ranking/term-high/index.html +38 -38
+jwrc/ranking/total-per-term/index.html +46 -46
+jwrc/ranking/total/index.html +52 -52
+jwrc/results/かしのなぎ.json +1 -1
+jwrc/results/こうちゃん.json +1 -1
+jwrc/results/チャップマン.json +1 -1
+jwrc/results/ポロリ.json +1 -1
+jwrc/results/一井慎也.json +1 -1
+jwrc/results/三浦智博.json +1 -1
+jwrc/results/上田直樹.json +1 -1
+jwrc/results/中島寿太郎.json +1 -1
+jwrc/results/中川竜平.json +1 -1
+jwrc/results/中村慎吾.json +1 -1
+jwrc/results/中村毅.json +1 -1
+jwrc/results/井出一寛.json +1 -1
+jwrc/results/仁科優太.json +1 -1
+jwrc/results/仲田加南.json +1 -1
+jwrc/results/伊東宏倫.json +1 -1
+jwrc/results/伊藤俊介.json +1 -1
+jwrc/results/伊賀則夫.json +1 -1
+jwrc/results/伊達朱里紗.json +1 -1
+jwrc/results/佐藤浩樹.json +1 -1
+jwrc/results/光岡舞織.json +1 -1
+jwrc/results/児玉佳宏.json +1 -1
+jwrc/results/八木ヒカル.json +1 -1
+jwrc/results/冨田久志.json +1 -1
+jwrc/results/別府要.json +1 -1
+jwrc/results/南ていか.json +1 -1
+jwrc/results/原佑典.json +1 -1
+jwrc/results/古本和宏.json +1 -1
+jwrc/results/古橋崇志.json +1 -1
+jwrc/results/吉澤彰真.json +1 -1
+jwrc/results/吉田光太.json +1 -1
+jwrc/results/吉野敦志.json +1 -1
+jwrc/results/吾妻さおり.json +1 -1
+jwrc/results/和田直樹.json +1 -1
+jwrc/results/土井悟.json +1 -1
+jwrc/results/増田隆一.json +1 -1
+jwrc/results/夏目一花.json +1 -1
+jwrc/results/大久保隼人.json +1 -1
+jwrc/results/大和.json +1 -1
+jwrc/results/大川佳弥乃.json +1 -1
+jwrc/results/大枝史.json +1 -1
+jwrc/results/大野雄輝.json +1 -1
+jwrc/results/大鹿糠文也.json +1 -1
+jwrc/results/天音まこと.json +1 -1
+jwrc/results/太田優介.json +1 -1
+jwrc/results/奈良圭純.json +1 -1
+jwrc/results/客野直.json +1 -1
+jwrc/results/宮田雅也.json +1 -1
+jwrc/results/小川尚哉.json +1 -1
+jwrc/results/小松武蔵.json +1 -1
+jwrc/results/小林大地.json +1 -1
+jwrc/results/小林正和.json +1 -1
+jwrc/results/小笠原奈央.json +1 -1
+jwrc/results/小車祥.json +1 -1
+jwrc/results/小高佑貴.json +1 -1
+jwrc/results/山井弘.json +1 -1
+jwrc/results/山田学武.json +1 -1
+jwrc/results/山田浩之.json +1 -1
+jwrc/results/山脇千文美.json +1 -1
+jwrc/results/岡崎涼太.json +1 -1
+jwrc/results/岡田啓佑.json +1 -1
+jwrc/results/岡田紗佳.json +1 -1
+jwrc/results/岡田茂.json +1 -1
+jwrc/results/岡田裕太.json +1 -1
+jwrc/results/島崎涼.json +1 -1
+jwrc/results/平野良栄.json +1 -1
+jwrc/results/手塚紗掬.json +1 -1
+jwrc/results/新谷翔平.json +1 -1
+jwrc/results/早川林香.json +1 -1
+jwrc/results/曽根彩加.json +1 -1
+jwrc/results/朝比奈ゆり.json +1 -1
+jwrc/results/木下遥.json +1 -1
+jwrc/results/木原翼.json +1 -1
+jwrc/results/木暮智貴.json +1 -1
+jwrc/results/木本大介.json +1 -1
+jwrc/results/末続ヒロトシ.json +1 -1
+jwrc/results/本田朋広.json +1 -1
+jwrc/results/東谷達矢.json +1 -1
+jwrc/results/松井亮太.json +1 -1
+jwrc/results/松岡昭彦.json +1 -1
+jwrc/results/松島桃花.json +1 -1
+jwrc/results/松崎良文.json +1 -1
+jwrc/results/林源.json +1 -1
+jwrc/results/柴田航平.json +1 -1
+jwrc/results/桶本篤史.json +1 -1
+jwrc/results/森下剛任.json +1 -1
+jwrc/results/椎名健太.json +1 -1
+jwrc/results/横山毅.json +1 -1
+jwrc/results/橘来奈.json +1 -1
+jwrc/results/櫛田利太.json +1 -1
+jwrc/results/武田裕希.json +1 -1
+jwrc/results/江崎しんのすけ.json +1 -1
+jwrc/results/浅岡勇矢.json +1 -1
+jwrc/results/浜野太陽.json +1 -1
+jwrc/results/浦野修平.json +1 -1
+jwrc/results/清水智之.json +1 -1
+jwrc/results/渡辺史哉.json +1 -1
+jwrc/results/渡辺英梧.json +1 -1
+jwrc/results/渡邉浩史郎.json +1 -1
+jwrc/results/澤谷諒.json +1 -1
+jwrc/results/瀧澤光太郎.json +1 -1
+jwrc/results/瀬下勝也.json +1 -1
+jwrc/results/猪鼻拓哉.json +1 -1
+jwrc/results/猿渡輝也.json +1 -1
+jwrc/results/田中史孝.json +1 -1
+jwrc/results/田中祐.json +1 -1
+jwrc/results/町田志織.json +1 -1
+jwrc/results/真鍋明広.json +1 -1
+jwrc/results/矢崎航之介.json +1 -1
+jwrc/results/石森隆雄.json +1 -1
+jwrc/results/石橋和也.json +1 -1
+jwrc/results/石立岳大.json +1 -1
+jwrc/results/砂子直信.json +1 -1
+jwrc/results/神森天心.json +1 -1
+jwrc/results/福光聖雄.json +1 -1
+jwrc/results/福島佑一.json +1 -1
+jwrc/results/秋谷恒輔.json +1 -1
+jwrc/results/立田祥平.json +1 -1
+jwrc/results/船木伸一.json +1 -1
+jwrc/results/荒井伶太.json +1 -1
+jwrc/results/菅原千瑛.json +1 -1
+jwrc/results/菊原真人.json +1 -1
+jwrc/results/蒼山秀佑.json +1 -1
+jwrc/results/藤井すみれ.json +1 -1
+jwrc/results/藤原隆弘.json +1 -1
+jwrc/results/藤島健二郎.json +1 -1
+jwrc/results/藤本哲也.json +1 -1
+jwrc/results/藤本鉄也.json +1 -1
+jwrc/results/西島一彦.json +1 -1
+jwrc/results/越川清一.json +1 -1
+jwrc/results/越野智紀.json +1 -1
+jwrc/results/辻本一樹.json +1 -1
+jwrc/results/野方祐介.json +1 -1
+jwrc/results/鈴木宏明.json +1 -1
+jwrc/results/鈴木誠.json +1 -1
+jwrc/results/長谷川夏音.json +1 -1
+jwrc/results/関本幸樹.json +1 -1
+jwrc/results/阿久津翔太.json +1 -1
+jwrc/results/阿部謙一.json +1 -1
+jwrc/results/青木いちな.json +1 -1
+jwrc/results/須浦正裕.json +1 -1
+jwrc/results/香野蘭.json +1 -1
+jwrc/results/高柳寛哉.json +1 -1
+jwrc/results/高橋大輔.json +1 -1
+jwrc/results/高橋尚也.json +1 -1
+jwrc/results/高橋慧.json +1 -1
+jwrc/results/魚谷侑未.json +1 -1
+jwrc/results/鮎川卓.json +1 -1
+jwrc/results/麻生知花.json +1 -1
+jwrc/results/黒木真生.json +1 -1
+jwrc/results/黒田良.json +1 -1
+jwrc/results/齋藤太一.json +1 -1
+jwrc/results/齋藤豪.json +1 -1
+jwrc/search.json +1 -1
+pro/akihiko.matsuoka.20/index.html +1 -1
+pro/akihiro.manabe.18/index.html +1 -1
+pro/atsushi.okemoto.25/index.html +1 -1
+pro/ayaka.sone.40/index.html +1 -1
+pro/chapman.42/index.html +1 -1
+pro/chika.aso.39/index.html +1 -1
+pro/compare.json +1 -1
+pro/daichi.kobayashi.34/index.html +1 -1
+pro/daisuke.takahashi.37/index.html +1 -1
+pro/eigo.watanabe.37/index.html +1 -1
+pro/fumiya.watanabe.37/index.html +1 -1
+pro/gen.rin.38/index.html +1 -1
+pro/go.saito.28/index.html +1 -1
+pro/haruka.kinoshita.38/index.html +1 -1
+pro/hayato.okubo.40/index.html +1 -1
+pro/hikaru.yagi.39/index.html +1 -1
+pro/hiroe.sugawara.28/index.html +1 -1
+pro/hironori.ito.20/index.html +1 -1
+pro/hirotoshi.suetsugu.22/index.html +1 -1
+pro/ichika.natsume.38/index.html +1 -1
+pro/ichina.aoki.41/index.html +1 -1
+pro/itsuki.tsujimoto.36/index.html +1 -1
+pro/kaname.beppu.39/index.html +1 -1
+pro/kanon.hasegawa.39/index.html +1 -1
+pro/kayano.okawa.40/index.html +1 -1
+pro/kazunori.ide.12/index.html +1 -1
+pro/kazuya.ishibashi.21/index.html +1 -1
+pro/kei.takahashi.35/index.html +1 -1
+pro/keisuke.okada.38/index.html +1 -1
+pro/kenichi.abe.28/index.html +1 -1
+pro/kenjiro.fujishima.17/index.html +1 -1
+pro/kenta.shiina.38/index.html +1 -1
+pro/kochan.40/index.html +1 -1
+pro/kohei.shibata.34/index.html +1 -1
+pro/koshiro.watanabe.35/index.html +1 -1
+pro/kosuke.akiya.40/index.html +1 -1
+pro/kota.tanaka.42/index.html +1 -0
+pro/kota.yoshida.39/index.html +1 -1
+pro/kotaro.takizawa.37/index.html +1 -1
+pro/kunihiko.imazato.42/index.html +1 -0
+pro/makoto.tenne.20/index.html +1 -1
+pro/manabu.yamada.29/index.html +1 -1
+pro/masakazu.kobayashi.31/index.html +1 -1
+pro/masao.fukumitsu.25/index.html +1 -1
+pro/masao.kuroki.13/index.html +1 -1
+pro/masaya.miyata.37/index.html +1 -1
+pro/momoka.matsushima.38/index.html +1 -1
+pro/nagi.kashino.40/index.html +1 -1
+pro/naoki.kyakuno.23/index.html +1 -1
+pro/naoki.wada.40/index.html +1 -1
+pro/naoya.ogawa.22/index.html +1 -1
+pro/naoya.takahashi.41/index.html +1 -1
+pro/porori.37/index.html +1 -1
+pro/rana.tachibana.41/index.html +1 -1
+pro/ryo.kuroda.35/index.html +1 -1
+pro/ryo.narita.33/index.html +1 -0
+pro/ryoei.hirano.30/index.html +1 -1
+pro/ryota.matsui.39/index.html +1 -1
+pro/ryunosuke.abe.41/index.html +1 -0
+pro/sakiku.tezuka.28/index.html +1 -1
+pro/sayaka.koshino.42/index.html +1 -0
+pro/shinnosuke.ezaki.36/index.html +1 -1
+pro/shion.komatsu.42/index.html +1 -0
+pro/shiori.machida.36/index.html +1 -1
+pro/sho.oguruma.25/index.html +1 -1
+pro/shohei.shintani.24/index.html +1 -1
+pro/shohei.tatta.35/index.html +1 -1
+pro/shoma.yoshizawa.41/index.html +1 -1
+pro/shunsuke.ito.37/index.html +1 -1
+pro/tadanobu.sunago.38/index.html +1 -1
+pro/taichi.saito.41/index.html +1 -1
+pro/taishi.nakamura.42/index.html +1 -0
+pro/taiyo.hamano.34/index.html +1 -1
+pro/takao.ishimori.32/index.html +1 -1
+pro/takehiro.ishidate.23/index.html +1 -1
+pro/takuya.ibana.36/index.html +1 -1
+pro/teika.minami.40/index.html +1 -1
+pro/tenshin.kamimori.38/index.html +1 -1
+pro/tetsuya.fujimoto.10/index.html +1 -1
+pro/tetsuya.fujimoto.21/index.html +1 -1
+pro/tojiro.uchiyama.42/index.html +1 -0
+pro/tsuyoshi.nakamura.19/index.html +1 -1
+pro/yui.tanabe.42/index.html +1 -0
+pro/yuichi.fukushima.29/index.html +1 -1
+pro/yuki.ono.37/index.html +1 -1
+pro/yuki.takeda.21/index.html +1 -1
+pro/yuri.asahina.40/index.html +1 -1
+pro/yushi.chuma.42/index.html +1 -0
+pro/yuta.horibe.41/index.html +1 -0
+pro/yuta.nishina.37/index.html +1 -1
+pro/yuumi.uotani.25/index.html +1 -1
+pro/yuya.asaoka.41/index.html +1 -1
+workers/ask/data-jwrc.json +1 -1
+jwrc/race/20-0.json (新しいファイル)
+jwrc/results/中村泰詩.json (新しいファイル)
+jwrc/results/中馬雄志.json (新しいファイル)
+jwrc/results/今里邦彦.json (新しいファイル)
+jwrc/results/内山藤次朗.json (新しいファイル)
+jwrc/results/堀部雄太.json (新しいファイル)
+jwrc/results/小松心音.json (新しいファイル)
+jwrc/results/成田理良.json (新しいファイル)
+jwrc/results/田中光太.json (新しいファイル)
+jwrc/results/田辺ゆい.json (新しいファイル)
+jwrc/results/越野沙耶佳.json (新しいファイル)
+jwrc/results/阿部龍之介.json (新しいファイル)
+```
+
 ## 報告
 
 - 状態: 対応中
@@ -93,12 +390,12 @@ CHAT-1218-WRT-01 の TSV を平野さんが「JWRC」タブに貼ったので、
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eff74071）: https://github.com/retroeater/mj-logs/tree/main/guide/eff74071
+ガイド文書（この版を写した時点の最新、mj e596c8f2）: https://github.com/retroeater/mj-logs/tree/main/guide/e596c8f2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eff74071.md
