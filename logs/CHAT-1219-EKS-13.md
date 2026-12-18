@@ -54,15 +54,89 @@ CHAT-1219-EKS-12 は、承認の前提（語を残して候補を閉じたとき
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 0章: ログの「指示」欄の末尾が指示文の最後の行と一致（0db82ab2e2）
+- 同じ Chat-Ref のコミット: なし。CHAT-1219-EKS-12 のログ: 作業ブランチにある。#779・#781 は open（他のセッションの着手中のコメントなし）
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行とも有る
+- 作業ブランチの状態: origin/work/1218-eks はローカルと同じ 7aea49a9a4。5ecaf6471e（#781 の取り下げ）の後のコミットは docs だけ（`git diff --stat 5ecaf6471e HEAD -- . ':(exclude)docs'` が空）。cloudflare との差のうちコードは #779 の10ファイル（244 行足し・4 行消し）で、EKS-12 の報告と同じ。cloudflare に対して behind 14・ahead 14
+- #779（issuecomment-7856383186）・#781（issuecomment-7856383379）に着手中のコメントを書いた
+- CHAT-1219-EKS-12 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1219-EKS-13」にした
+
+### 取り込み（e6e1bb7879、3aff4be1e8）
+
+- `git merge --no-edit origin/cloudflare` は衝突なし（e6e1bb7879）。cloudflare 側で入った変更のうち、#779 に関わるファイル（assets/suggest.js・league.js・pro.js・live.js・saikyo.js、style.css・style.min.css、#779 のテスト4つ）に変わったものは無い。scripts/tests/ では test_saikyo_pages.py に検査が1本足された（153eefd79f、最強戦の表の写真の srcset に原寸を 3x で足す。#779 と別の件）。ほかは生成物・docs・live/ の新しい対局のページなど
+- cloudflare との差のコードは取り込みの前と同じ（10 ファイル、244 行足し・4 行消し）。衝突を解いておらず、#779 のファイルに cloudflare 側の変更も入っていないので、レビューは受けていない（指示の手順1のとおり要らない）
+- マージの直前の再 fetch で cloudflare がまた進んでいた（bac4868728。CHAT-1219-TOP-110 のログ2件だけ）。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし。3aff4be1e8）、作業ブランチへ push してから確かめ直した
+
+### テストと計測
+
+- `python3 -m unittest discover -s scripts/tests`: 3554 件 OK（skipped 1）。`node --test scripts/tests/js/*.test.js`: 323 件 pass・fail 0
+- シート: origin/cloudflare（548713343d）の worktree と作業ツリーを手元の http.server で配信して比べた。測り方は EKS-12 と同じ道具で、pro/・live/・title/ の面ごとの矩形と、閉じた後の状態を記録した。390px（14576 バイト）・1280px（15051 バイト）とも、2つの版の記録は1バイトも違わない
+- #779（代表3ページ、390px。EKS-12 と同じ道具・操作）:
+
+| ページ | 操作 | EKS-12 | 今回 |
+|---|---|---|---|
+| houou/players/ | 変換中・確定・消す | 本文 0・0・0 / LS 0 | 本文 0・0・0 / LS 0 |
+| pro/ | 変換中・確定・消す | 本文 0・0・0（上端）/ LS 0・0.6156、0.6488・0、0・0.6499 | 同じ |
+| live/ | 変換中 | 0 / LS 0 | 0 / LS 0 |
+| live/ | 確定「さとう」 | 一覧の行 −561 / LS 0.7146 | 本文 0 / LS 0.5851 |
+| live/ | 入力を消す | 一覧 +825（行が戻る）/ LS 0 | 一覧 +805（行が戻る）/ LS 0 |
+
+- live/ の確定・消すの値が EKS-12 と違うのは、取り込みで live/ の対局のページ（live/jwrc-r/8/ など）が増え、一覧の行が変わったため。悪くはなっていない（LS は下がった）
+
+### マージ
+
+- cloudflare へ push する前に、作業ブランチの先頭 d2a92aec91 で check-assets.yml を手動実行した（run 50412001734）。job「check」は success
+- 決定（docs/decisions/site-review.md「2026-12-19（CHAT-1219-EKS-13）」）は、マージより前のコミット（d2a92aec91）に入れた
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1218-eks:cloudflare` を実行した。push の出力は `bac4868728..3aff4be1e8  work/1218-eks -> cloudflare`
+- マージで cloudflare に入った差のうち docs 以外は、#779 の10ファイル（`git diff --stat bac4868728 3aff4be1e8 -- . ':(exclude)docs'`）
+
+### check-run・再生成・本番
+
+- 3aff4be1e8 の check-run: Workers Builds の mj・mj-ask・mj-scheduler・mj-hit・mj-pros-redirect がすべて completed・success（2026-12-18T23:42 UTC）。「本番ビルド失敗の検知」の run は skipped
+- 自動の再生成（regenerate-page.yml）は起動していない。起動するのは `scripts/generate_*.py`・`scripts/lib/**`・ルートの `*.js` が変わったときだけで、今回のマージは `assets/` の JS と CSS とテストだけなので、起動しないのが正しい（直近の run は 50341374477、a134aa4a6f の push で success）
+- 本番（ryoei.pro、UA に mj-internal）と作業ツリーの sha256 を比べた。assets/suggest.js・league.js・pro.js・live.js・saikyo.js・style.css・style.min.css、対象の7ページ（houou/players/・pro/・pro/compare/・live/・saikyo/vs/・houou/forecast/・ouka/players/、どれも 200）がすべて同じ
+- 本番の houou/players/ を Playwright（390px）で開き、「さ」と打った: 候補の一覧に `mj-suggest-float` が付き（10行、max-height 645px）、説明文（.mj-lead）の上端は 287px のまま
+
+### issue
+
+- #781: 取り下げた理由と、EKS-11 で測った空きの大きさをコメントした（issuecomment-7856579178）。閉じた（state_reason=completed）。「状況:」ラベルは無し
+- #779: 次の内容をコメントした（issuecomment-7856579929）。閉じていない
+  - マージしたこと、直した後の値
+  - 残るもの: 空きは最大 274px。確定で絞られる型は行が入れ替わる。calendar/ は外した。ouka・jwrc・wrcr の players/ も同じ形に変わる。iPhone の Safari では見ていない
+  - 実機で見てもらうページと操作
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-EKS-13.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
+- 確認用URL: なし（マージ済みで本番で確かめた。本番の houou/players/ で打つと、候補が説明文の上に重なって出る）
+- マージ: 済（bac4868728..3aff4be1e8）
+- issue: #781（閉じた）、#779（結果をコメント。iPhone で見た後に平野さんが閉じる）、#780（EKS-11 で閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - iPhone の Safari で、本番の次のページを見る（平野さんが #779 を閉じる前に見る）
+    - houou/players/: 欄に触れる → 「さとう」と打つ → 候補を送る → 欄の外を押す → 欄を空にする
+    - pro/: 打つ → 確定して表を絞る → ✕ で消す
+    - pro/compare/: 1人目の欄に触れる → 打って選ぶ → 2人目も選ぶ
+    - live/・saikyo/vs/・houou/forecast/: 打つ → 候補を選ぶ
+  - どのページでも、キーボードを出したまま候補の一番下まで送れるか（下限 160px がキーボードの下に隠れないか）と、下の部品を押すと候補が閉じるかを見る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bac48687）: https://github.com/retroeater/mj-logs/tree/main/guide/bac48687
+ガイド文書（この版を写した時点の最新、mj 67216738）: https://github.com/retroeater/mj-logs/tree/main/guide/67216738
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bac48687.md

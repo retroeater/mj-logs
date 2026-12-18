@@ -67,6 +67,38 @@ Chat-Ref: CHAT-1219-CBL-13
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
 ## 経過
+- 着手前の確認: 同じ Chat-Ref のコミットなし。`CBL` は同じチャットの続き。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし。手順0: 「指示」欄の末尾は指示文の最後の行と一致。0章ゲートは「決定（平野さん）」に直しとマージの承認がある。「マージ: 承認済み（チャットで）」で、条件つきの承認ではない
+- 作業ブランチ: `git fetch --prune origin` の後、work/1219-cbl はローカル・リモートとも無いので `git checkout -b work/1219-cbl origin/cloudflare`（bac4868728）。ログの push は `git push -u origin work/1219-cbl`
+- 手順1 #757: open（状況: 待ち・分野: 自動化）。コメント5件はすべてこのセッションのもので、ほかのセッションの着手中は無い。着手中のコメント 7856419609 を書いた
+- 手順1 提案の実物: #757 の本文「2. CHAT-1211-CBL-07 の自己レビューで見送った提案」の5件（#749 のコメント 7609432767 と同じ）と、CHAT-1217-CBL-12 のコメント 7791850264「直さずに移した提案」の2件で、指示文の7件と一致した。7件の外の新しい提案は無い
+- 手順1 名前の参照: `git grep` で「国家サイバー統括室と Claude 公式の X の投稿の取得」は `fetch-cyber-forecast.yml` の `name:` と過去のログ（docs/logs/CHAT-1210-CBL-02.md・CHAT-1211-CBL-06.md）だけ。`workflow_run` を使うワークフローは無い（regenerate-saikyo.yml のコメントに過去の話があるだけ）。run-daily.yml はファイルのパス（`uses: ./.github/workflows/fetch-cyber-forecast.yml`）で呼び、scripts・テストもファイル名で引く。docs/notes に表示名は無い
+- 手順1 未マージの work/ ブランチ: 変えるファイルに触れるのは origin/work/1103-ryo5（github-actions.md の fetch-x-posts の行）・origin/work/1115-rsc-autowrite（automation.md の別の節）で、同じ関数・同じ節は無い（どちらも docs で、今回は docs/notes を変えない）
+- 手順2 直し（2d13553bf6）:
+  1. `.github/workflows/fetch-cyber-forecast.yml` の `name:` を「国家サイバー統括室の X と Claude 公式（X・changelog・ブログ）の取得」にした
+  2. `scripts/morning_report.py`: `result_error` に行の呼び名の引数 `item`（既定「投稿」）を足し、`changelog_lines`・`changelog_section` に `item`（既定「エントリ」）を足して渡す。`blog_section` は「記事」を渡す。7節・10節の呼び出しは変えていない
+  3. `scripts/tests/test_fetch_claude_changelog.py` の `test_newlines_and_control_chars_become_spaces`: 見えない U+2028 を `\u2028` に書き直し、`\u2029終わり` を足した（期待は「題 2行目 続き 終わり」）
+  4. 同じファイルの `Response` に `error`（`read()` の中で投げる）を足し、IncompleteRead をそこから投げる。ブログのテストはこの `Response` を import して使うが、引数の既定は変わらない
+  5. 同じファイルの `import http.client` を `import datetime` と `import io` の間へ（標準ライブラリの名前の順）
+  6. `scripts/fetch_claude_blog.py` の `has_doctype`: except の本文を `pass` にして、`return False` を try の後の1つにした
+  7. 同じファイルの `read()` の docstring: 「UTF-8 の確かめは、UTF-8 以外のフィード(BOM 付きの UTF-16 など。DOCTYPE が無ければ expat は読める)を受け付けないため」
+  - 既存のテストのうち、11節の件数の食い違いの期待（`ChangelogTest.test_unreadable`）を「エントリ」に直し、`BlogTest.test_unreadable` に12節の件数の食い違い（「記事」）を足した
+- 手順2 テスト: `python3 -m unittest discover -s scripts/tests` は 3554本 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は pass 319・fail 0
+- 手順2 直しを外すと落ちるか（`/tmp/claude-0/s/485701656020/scratchpad/mutate13.py`）: 6通りすべて落ちた（changelog の `get` の except から `http.client.HTTPException` を外す〈4 のテストが except の検査として落ちる〉・`CONTROL` から U+2029 を外す・U+2028 を外す・理由の文を「投稿」に戻す・12節に「記事」を渡さない・`changelog_lines` が `item` を渡さない）
+- 手順2 前後の見本（`/tmp/claude-0/s/485701656020/scratchpad/cmp13.py`。テストと同じ形の見本の入力で、ok・件数の食い違い・error・dry_run・古い結果・結果の行なしの6通りの7・10・11・12節を origin/cloudflare のコードと変更後のコードで作り、diff）: 違いは次の2行だけ
+
+```
+37c37
+< - 取得できず（ログの投稿の行を読めなかった: 1/2件）
+---
+> - 取得できず（ログのエントリの行を読めなかった: 1/2件）
+41c41
+< - 取得できず（ログの投稿の行を読めなかった: 1/3件）
+---
+> - 取得できず（ログの記事の行を読めなかった: 1/3件）
+```
+
+  （37行目は11節、41行目は12節。7節・10節の「ログの投稿の行を読めなかった」と、ほかの5通りの全節は同じ）
+- 手順2 作業ブランチでの手動実行（`.claude/rules/workflows.md`）: fetch-cyber-forecast.yml の dry-run（run 50412333344、head 2d13553bf6）は success。表示名は新しい名前で出て、「実行」「Claude の changelog の取得」「Claude の公式ブログの取得」がすべて success
 
 ## 報告
 
@@ -84,12 +116,12 @@ Chat-Ref: CHAT-1219-CBL-13
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bac48687）: https://github.com/retroeater/mj-logs/tree/main/guide/bac48687
+ガイド文書（この版を写した時点の最新、mj 67216738）: https://github.com/retroeater/mj-logs/tree/main/guide/67216738
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bac48687/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bac48687.md
