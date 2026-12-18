@@ -93,7 +93,7 @@ CHAT-1216-RSC-74 の (3)（連盟の外の団体・大会のタイトル）の�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-RSC-78.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-rsc-78
 - 確認用URL: なし
-- マージ: ログと決定のみ（書き込みのコードはマージしない）
+- マージ: ログと決定のみ（書き込みのコードはマージしない）。check-assets（run 50320143581、ac91a22207）の成功の後、push の直前に cloudflare が別の指示のログ1件（CHAT-1218-QIZ-07）だけ進んでいたので取り込み（衝突なし）、cloudflare へ d19894690e..1cf54a296c。この最終ログを追いの push で入れた
 - issue: なし
 - 判断が必要なこと: 候補タブの種別 H の324行を採るかどうかと、使い道（ページに出すか、どのシートに入れるか）。表は答えをそのまま写しており、優勝でないもの（敗者復活戦・勝ち抜けなど）や同名の別人の可能性（17行に印）が混ざる。種別の文字 H は記録の上で楽天 CD 検索（RSC-39〜41）と同じ字（候補タブには無い）
 - 未確認の項目: 候補タブの見た目（このセッションからは読み直しの件数だけを確かめた）
@@ -102,12 +102,12 @@ CHAT-1216-RSC-74 の (3)（連盟の外の団体・大会のタイトル）の�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d1989469）: https://github.com/retroeater/mj-logs/tree/main/guide/d1989469
+ガイド文書（この版を写した時点の最新、mj 4796cd32）: https://github.com/retroeater/mj-logs/tree/main/guide/4796cd32
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d1989469/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4796cd32/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md
