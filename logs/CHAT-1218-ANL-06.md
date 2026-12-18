@@ -119,6 +119,48 @@ CHAT-1215-ANL-01〜03・CHAT-1217-ANL-05 で作った自ドメインの計測（
 - #555 に、月次の集計が入ること（有効にするのは別の指示）をコメントした。本文・状態・ラベルは変えていない
 - `regenerate-page.yml` を work/1215-anl で `target_page=all` で起動（run 50323024887）
 
+### 4. 全ページの再生成と2回目の取り込み
+
+- run 50323024887（8e39062370、`all`）: success。飛ばしたページは無し（ジョブのログに「飛ばしたページ」「の生成に失敗」が無い）。warning は「「プロ」シートに該当する選手がいないため、Xの写真を出しません」の1件（写真を出さないだけの既存の警告）。bot のコミット 511ff43f02 を早送りで取り込んだ
+- その間に cloudflare が 59 コミット進んだ（ほかのセッションのマージと cloudflare の再生成）。merge で取り込んだ（40ec99e6de）。衝突は生成物だけ: `quiz/2027-01-02/index.html`（add/add。cloudflare 側でクイズの答えの欄の位置が変わった生成と、こちらの `hit.js` の行）と `sitemap-pro.xml`（lastmod）。
+  docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」のとおり cloudflare 側を採り、取り込んだ後のスクリプトで生成し直した。指示の「1回動かし」と食い違うが、衝突を解く規則（生成し直す）を優先した
+- run 50324683449（40ec99e6de、`all`）: success。飛ばしたページは無し。warning は上と同じ1件。bot のコミット e600bf1c0a を早送りで取り込み、`origin/cloudflare` の子孫（behind 0）
+- 再生成の後のテスト（手元）: `python3 scripts/run_tests_parallel.py` 3531件 OK、`node --test`（scripts/tests/js と .github/actions の2つ）338件 OK、`workers/*/test`（ask 367・hit 14・pros-redirect 7・scheduler 47）OK
+- check-assets.yml を work/1215-anl（d5ede8c143）で手動実行: run 50326682508 success（Python 3531件・JS 338件・Workers 435件、`workers/` の変更として workers/hit の7ファイルを拾った）
+
+### 5. 決定の条件の確かめ（マージの前）
+
+1. テストと check-assets: 上のとおり、すべて通り、check-assets の手動実行は success
+2. 再生成の差分（`git diff origin/cloudflare...HEAD`、docs・scripts・workers・.github・assets を除く生成物）を `git diff -U0` の行ごとに分けた:
+   - `assets/hit.js` を読む1行の追加: 3,819 行（3,819 ファイル、1ファイル1行）
+   - /about/: 4 行（about/index.html の「お気に入り」の項と「アクセスの計測」の項の差し替え。下の3）
+   - sitemap の更新日（`<lastmod>`）: 6,174 行（7 ファイル）
+   - シートの変化によるもの: 0 行（cloudflare が直前に同じシートで再生成していたため）
+   - ほか: 0 行
+   飛ばされたページの種類は無い（上の4）
+3. /about/: 「アクセスの計測」の項の本文（305字）が「2026-12-17（CHAT-1217-ANL-05）」の決定の文と一致（HTML の実体参照を戻して文字列で比べた）。「お気に入り（★）・最近見た選手など」の項は、cloudflare の今の文のうち「2026-12-15（CHAT-1215-ANL-02）」で決めた1文だけを決定の文に置き換えた形と一致
+4. 月次の運行の手動実行: run 50315461760 は success（上の1）
+- `assets/hit.js` を読まない生成のページ: 404.html・start/・docs・scripts・workers・assets/vendor を除く 3,821 ファイルのうち 0 件（jpml/ も読む）
+
+### 6. 自己レビュー（新しい文脈のサブエージェント）
+
+1回目（この指示で変えた workers/hit・scripts/fetch_hit_counts.py・docs/notes/cloudflare.md・docs/notes/hit-worker.md と、取り込みの衝突の解き方）。レビュー側でも、`jpml` を抜くと names.test.mjs が落ちること、`wrangler.jsonc` の `database_id` が手動実行のジョブ `hits / fetch` の変数と一致すること、衝突の解き方で両側の追加行が欠けていないこと、ID が `workers/hit/wrangler.jsonc` のほか（docs・ログ・コミットのメッセージ）に無いことを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: hit-worker.md 冒頭が、まだしていないマージを「マージした」と完了形で書いている | 直した（0b42fed486。「cloudflare へのマージは CHAT-1218-ANL-06（結果は同じ指示のログ）」に） |
+| 提案: 「H6 は済んだ」と書くが、H6 の6（マージの後の `cloudflare` での手動実行）が残る | 直した（0b42fed486。「H6 の1〜5は済み、6 はマージの後」に） |
+| 提案（以前から）: docs/notes/cloudflare.md の支出の上限の節の Worker の表に `mj-pros-redirect` が無く、H5 で `mj-hit` もずれる | 見送り（報告の「判断が必要なこと」に、H5 の指示で `mj-hit` と合わせて直す案として書いた） |
+
+2回目（0b42fed486 だけ）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 冒頭の「マージは CHAT-1218-ANL-06（2026-12-18）」は、マージが日本時間で 12-19 になるので日付がずれ、「同じ日に済み」も 12-19 と読める | 直した（マージの括弧から日付を外し、「H1・H2・H4 と H6 の1〜5は 2026-12-18 に済み」に） |
+| 提案: 104行目の「H6 はいつでもよい」が、H6 の6（マージの後）と食い違う | 直した（「H6 の1〜5はいつでもよく、6 はマージの後。どちらも `ENABLED` を `'true'` にする前に要る」に） |
+
+2回目の後の直しは docs/notes/hit-worker.md の文だけ（コード・生成物は変えていない）。docs/notes/self-review.md「収束」の判断待ちは、2回目の後にコード・生成物を直したときなので、レビューを重ねずに進めた
+
 ## 報告
 
 （作業中。続きの結果で書き直す）
