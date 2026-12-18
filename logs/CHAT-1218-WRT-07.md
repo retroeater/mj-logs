@@ -1,0 +1,61 @@
+# CHAT-1218-WRT-07
+
+- 着手日時: 2026-12-18
+- 対象issue: #787（作る）
+- ブランチ: work/1218-wrt-4（CHAT-1218-WRT-04・06 の続き）
+- 着手時HEAD: d8fdabeded
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：未公開の jpml/（work/1218-wrt-4）を cloudflare へマージし、残りの判断を記録する（#787） Chat-Ref: CHAT-1218-WRT-07 マージ: 承認済み（チャットで。下の「止まる条件」に1つでも当たればマージせずに止まる） 貼る時機: いつでも 共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。 作業ブランチ: クラウドセッションで実行する。未マージの work/1218-wrt-4 を続けて使う（CHAT-1218-WRT-04・06 の続きのため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」） 作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+CHAT-1218-WRT-06 の「判断が必要なこと」への答えを記録し、未公開の jpml/ を cloudflare へマージする。公開は #788（2月）。
+決定（2026-12-18、平野さん）
+
+* 通過の2部門の「全員を載せる」は今の作り（上限で切ると0件になるときだけ同点の群れを全員出し、1件以上残るときは50位・55人で切る）のままでよい。`whole_ties` は公開の後も残す（期間で外す作りではないため、外す時機は決めない）。通過者は1期あたりせいぜい32人なので、今のままで問題ない
+* 規定なしの1行が 375px・1280px で2行に折り返すのは、このままでよい（共通の CSS も文も変えない）
+* jpml/（work/1218-wrt-4）を未公開のまま cloudflare へマージしてよい。条件は下の止まる条件
+
+前提（チャット側。平野さんの決定ではない）
+
+* CHAT-1218-WRT-06 の時点で、ほかの大会（houou/・ouka/・jwrc/・wrcr/）の再生成の差分は0（50259823273）、check-assets は success（50260538821）
+* マージ後の cloudflare への push で、`regenerate-page.yml` が生成スクリプトの変更を検知して再生成を走らせる見込み（要確認）。見込みの差分は jpml/ の新しいファイルだけで、ほかの大会の生成物は変わらない。シートの更新など別の理由でほかの大会に差分が出たときは、その一覧と理由を書く（docs/notes/chat-routines.md「生成物を含む変更の止まる条件」）
+
+手順
+
+1. CHAT-1218-WRT-06 のログの `## 報告` の状態の末尾に `/ 続き: CHAT-1218-WRT-07` を足す。上の決定を docs/decisions の分野のファイルに「2026-12-18（CHAT-1218-WRT-07）」として記録し、CHAT-1218-WRT-06 の仮置き（通過の2部門の範囲・折り返し）を確定に直す（docs/notes/jpml-top.md も）。
+2. origin/cloudflare を取り込み、`regenerate-page.yml` を作業ブランチの ref・`dry_run`・`compare_ref: origin/cloudflare` で、ほかの大会のページを対象に手動実行して差分0を確かめる。作業ブランチで check-assets.yml を手動実行して success を確かめる。
+3. 止まる条件に当たらなければ cloudflare へマージする（docs/notes/branch-operations.md「マージするとき」）。check-runs の success、マージ後の自動の再生成のコミット（あれば）の変更ファイルの一覧、本番の jpml/（`?v=<未使用の値>` 付き）が noindex で空の状態のトップを出し、navbar・サイトマップ・`llms.txt` に出ていないことを確かめてログに書く。#787 に結果をコメントする（本文・状態・ラベルは変えない。#787 を閉じるかは「判断が必要なこと」に書く）。
+
+止まる条件
+
+* 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+* 手順2で、ほかの大会の生成物に差分が出た（マージしない）
+* 手順2の check-assets が failure（マージしない）
+* マージ後の自動の再生成で、jpml/ とサイトマップの lastmod 以外のファイルが変わった（一覧と理由を書いて止まる。シートの更新など jpml/ と無関係な理由と説明できれば revert は要らない）
+* 本番の jpml/ が noindex でない、または navbar・サイトマップ・`llms.txt` に出ている（公開の段の作業が混ざったため。止まって報告する）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-WRT-07.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj e299f975）: https://github.com/retroeater/mj-logs/tree/main/guide/e299f975
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e299f975.md
