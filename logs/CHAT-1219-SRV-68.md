@@ -62,15 +62,64 @@ Chat-Ref: CHAT-1219-SRV-68
 
 ## 経過
 
+- 着手前の確認: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット無し。#734 は open で、他セッションの着手中のコメント無し。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け無し
+- ログを c792539684 で先に push。#734 に着手のコメント（issuecomment-7845254187）
+- 未マージの work/ との重なり: style.css を変える work/1204-prp-nenpyo・work/1215-prp・work/1218-top の差分に、今回の行（名前の欄・houou/ の節の頭・`.mj-houou-term-right`）は無い。calendar.js・wayhome.py・test_theme_color.py を変える未マージのブランチは無い
+- 直した（5b29f905a6）:
+  1. `assets/calendar.js`: 「描き直すかは refresh() が決める」
+  2. `scripts/tests/test_theme_color.py` の `rule()`: `簡略化:` の1行（行頭の同じセレクタの規則1つだけを見るので、詳細度の高い別のセレクタや @media の中の上書きは見逃す。次の一手は Playwright で計算後の値を読む）。判定は変えていない
+  3. `style.css` 名前の欄（`.mj-houou-rank td.mj-houou-rank-player`）の上: 「今は効いていない」を、消しても見た目が変わらない理由が分かる言い方に
+  4. `style.css` houou/ の節の頭: 字の色の記述を後の節の規則に合わせた
+  7. `scripts/lib/wayhome.py` の `簡略化:`: 「pro/ だけ」を、update-live-channel.yml が pro/ のほかに live/・title/・r/・トップ・質問欄の予定を作るが番組の一覧は作らない、に
+  8. （3811 の分）`.mj-houou-term-right` の上: 箱を作らないのは包みだけで、得点は幅 4.2em の欄として残る、に
+- 外した:
+  - 5（style.css 7行目）: `/*!` のコメントの中で、style.min.css に残る（直すと style.min.css が変わった）。止まる条件に当たるので戻して外した（style.min.css は変わっていない）
+  - 6（scrollbar-gutter の理由）: 元の理由（#190 の画面幅いっぱいの帯の 100vw の保険）は SRV-64 で帯と理由のコメントを消したので今は当たらない。git log・決定に今の理由は見つからなかった
+  - 8 のうち 3644 の「地の色」→「面の色」: 今の該当のコメント（style.css 3361行あたり）は「地〈--mj-n-avatar〉」で、「地の色」の語は無い。--mj-n-avatar は面の色ではないので、提案が今の実物と合わない
+- 検証: `python3 -m unittest discover -s scripts/tests` 3531 件 OK（skip 1）、`node --test scripts/tests/js/*.test.js` pass 313・fail 0（直した後と、レビューの直しの後の2回）。`python3 scripts/build_style_min.py` で style.min.css に差は無い（2回とも cmp で一致）
+- 差分（docs を除く）: 4ファイル、9行増・7行減。コメントと docstring の行だけ
+
+### レビュー（docs/notes/self-review.md）
+
+対象: `git diff origin/cloudflare...HEAD -- . ':!docs'`。観点: コメント・docstring の行だけか、直したコメントが今の実物（後の節の規則、league.js の行の組み立て、ワークフローの target_page）と合うか。
+
+| 回 | 指摘 | 扱い |
+|---|---|---|
+| 1 | wayhome.py:183 の「ryoei/」は実在しない（target_page `ryoei_pages` は r/） | 直した（f10d7a1f60） |
+| 1 | style.css:3228 で、カード・チップのホバーの字が --mj-n-text なこと（5203・5709行）が書かれなくなった。候補の行は hover と ↑↓ の両方 | 直した（書き分け、「hover・↑↓で選んだ行」） |
+| 1 | style.css:3786 の理由「height: auto は初期値と同じ」はカスケードと合わない（消すと後の節の `.mj-houou-rank td { height: 56px }` が効く。見た目が変わらない結論は正しい） | 直した（理由を「56px が効くが隣の欄も 56px」に） |
+| 2 | 要修正なし。書き方の提案1件（3786〜3788 の「行の高さ」の重なりを詰める。直さなくても誤解は招かない） | 直さない（任意。上限の2回を使い切った） |
+
+- 指摘はどれもコメントの食い違いで、宣言・コードの変更が要るものは無い（止まる条件に当たらない）
+- check-assets（作業ブランチ、f10d7a1f60）: run 50330155602 success
+- マージ: 再fetch して `merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1219-srv-notes:cloudflare`（9b74503e59..1e3a264b98）
+- #734 に結果のコメント（issuecomment-7845489239。直した一覧と外した一覧）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1219-srv-notes
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-SRV-68.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-notes
+- 確認用URL: なし（コメントとテストの docstring だけ。配信物の style.min.css は変わらない）
+- マージ: 承認済み（条件つき）の範囲（コメントと scripts/tests/ の行だけ）で cloudflare へ入れた（9b74503e59..1e3a264b98）
+- issue: #734（着手 issuecomment-7845254187、結果 issuecomment-7845489239。本文・状態・ラベルは変えていない）
+- 判断が必要なこと（推奨は先頭）:
+  1. 外した5（style.css 7行目の `/*!` のコメント）: style.min.css に残るコメントなので、直すと配信物が変わる。A（推奨）: 次に style.css の宣言を変える指示で一緒に直す（style.min.css の書き直しを伴う指示として承認を取る） B: 今の言い方のまま閉じる
+  2. 外した6（scrollbar-gutter の理由）: 元の理由（#190 の 100vw の保険）が SRV-64 で無くなった。A（推奨）: 規則が今も要るかを見た目で確かめる指示を別に出す（要らなければ消す。宣言の変更になる） B: 理由が見つからないまま残す
+  3. 外した8の「地の色」→「面の色」: 今の実物と合わないので記録のまま閉じてよいか（推奨: 閉じる）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9b74503e）: https://github.com/retroeater/mj-logs/tree/main/guide/9b74503e
+ガイド文書（この版を写した時点の最新、mj 147635f4）: https://github.com/retroeater/mj-logs/tree/main/guide/147635f4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9b74503e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0b2fe638.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/147635f4/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/147635f4.md
