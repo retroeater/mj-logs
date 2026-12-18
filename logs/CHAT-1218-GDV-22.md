@@ -91,15 +91,89 @@ GDV のチャットの振り返り（対象は CHAT-1208-GDV-11〜16 と CHAT-12
 - 起動時の CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
 - 作業ブランチ: work/1218-gdv-handoff はローカル・リモートとも無し。`git checkout -b work/1218-gdv-handoff origin/cloudflare`
 
+### 手順1: issue・着手中
+
+- 同じ論点の issue: `search/issues` で「決定の欄」「判断が必要なこと 未確認の項目」「決定 欄 事実」「振り返り GDV」を検索（クローズ済みを含む）。同じ論点（受け手の「決定」の欄の確かめの書く先）の issue は無し。近い #357（自動削除の条件外のログ）・#631（closed、自動削除率）は別の論点
+- #492: 最後のコメントは GDV-20 のマージの結果（このセッション）。ほかのセッションの着手中は無し。着手中のコメントを書いた（https://github.com/retroeater/mj/issues/492#issuecomment-7842801209 。本文・状態・ラベルは変えていない）
+
+### 手順2: 読んだ規則・削除の判定・洗い出し・直し
+
+- docs/notes/branch-operations.md「指示文の「決定」の欄（止まらない）」（45行目）の今の文は前提のとおり（「…止まらずにその行を `## 報告` の「判断が必要なこと」に書く。docs/decisions へは…」）。矛盾は無し
+- docs/logs/_template.md の書き方（`## 報告` の各項目の表）:
+  - 13行目「状態」: 「**「完了」は、平野さんの判断待ちも、移していない論点も無いときだけ**（残るなら「判断待ち」。未確認の項目が残るだけなら完了）」
+  - 20行目「判断が必要なこと」: 「状態が完了なら「なし」だけ（`なし（#NNN に移した）` も可）。判断待ちのときだけ箇条書き」
+  - 21行目「未確認の項目」: 「完了でも書いてよい（自動の削除は中身を見ない、#631。時機を待つ確かめはチャット側が予約・カレンダーに移す）。無ければ「なし」。…」
+  - 直した後の規則（「未確認の項目」に書き、これだけで判断待ちにしない）は、13行目（未確認の項目が残るだけなら完了）・20行目（完了なら「なし」だけ）・21行目（完了でも書いてよい）のどれとも食い違わない。21行目の太字（「次の機会に確かめる」と書く前に試す）は、時機を待つ確かめの書き方で、分けた行の記録には当たらない
+- `scripts/cleanup_logs.py` が「未確認の項目」の中身で削除の可否を変えないこと:
+  - 5行目（docstring）「「## 報告」の状態が完了で、判断が必要なこと・エラーが「なし」のもの(未確認の項目は中身を見ない。項目が欠けていれば対象外、#631)」
+  - 49〜51行目 `REQUIRED_ITEMS = ["判断が必要なこと", "未確認の項目", "エラー"]`・`# 完了のログで、すべて「なし」でなければ削除しない項目(未確認の項目は外した、#631)`・`MUST_BE_NONE = ["判断が必要なこと", "エラー"]`
+  - 198行目 `if head == STATUS_DONE and not missing and not any(k in MUST_BE_NONE for k in not_none):` → 削除してよい。「未確認の項目」は `REQUIRED_ITEMS` にあり、無ければ `missing`（対象外）になるが、中身（「なし」か、子の行があるか）は `MUST_BE_NONE` に入らないので削除の可否を変えない（`not_none` に入っても通知の表に出るだけ）
+- 同じ趣旨の記述の洗い出し（範囲: CLAUDE.md・docs/handover.md・docs/notes・docs/instruction-template.md・docs/logs/_template.md）:
+  - `git grep -n -e "平野さんの判断と読めない" -e "「決定」の欄" -e "決定（平野さん）」の欄"`: docs/notes/branch-operations.md 43・45行目（この節）、docs/instruction-template.md 45行目（「前提」の欄の「チャット側の判断」の説明。書く側の欄の書き方で、受け手の書く先には触れない）、docs/notes/handover-archive-2026.md 1436行目（続きの指示が6本続いた事例。この規則とは別）
+  - `git grep -n -e "判断と読めない" -e "「決定」欄" -e "決定の欄" -e "平野さんの決定」の欄"`: branch-operations.md 45行目と、docs/notes/chat-side-operations.md 94行目「**「平野さんの決定」の欄には、実際に判断をもらった内容だけを書く。**」（書く側の規則。前提のとおり変えない）
+  - 受け手の書く先を書いている箇所は branch-operations.md 45行目だけ。ほかは直していない
+- 直した後の文（コミット 9b2d2b50c3、作業ブランチの 45行目）:
+
+  > 指示文の「決定（平野さん）」の欄に、平野さんの判断と読めない行（「Code が選んだ形を採る」「チャット側が確かめた」「見込み」など、事実・見立て・Code の選択）があれば、止まらずに、その行と分けた理由を `## 報告` の「未確認の項目」に書く（これだけを理由に状態を判断待ちにしない。チャット側が報告で読んで、次の指示から直す）。docs/decisions へは平野さんの判断と読める行だけを決定として写し、残りは「チャット側の前提」と分けて書く（誤った「決定」が docs に残る前に気づくため。docs/notes/chat-side-operations.md の「平野さんの決定」の欄の規則の受け手側の確かめ）。
+
+  直す前は「…止まらずにその行を `## 報告` の「判断が必要なこと」に書く。docs/decisions へは…」。`git diff`:
+
+  ```diff
+  -…事実・見立て・Code の選択）があれば、止まらずにその行を `## 報告` の「判断が必要なこと」に書く。docs/decisions へは…
+  +…事実・見立て・Code の選択）があれば、止まらずに、その行と分けた理由を `## 報告` の「未確認の項目」に書く（これだけを理由に状態を判断待ちにしない。チャット側が報告で読んで、次の指示から直す）。docs/decisions へは…
+  ```
+
+  （行の前後の変えていない部分は「…」と略した。docs/decisions への写し方の文・括弧の理由は変えていない）
+- docs/notes/handover-archive-2026.md: 事例は docs/decisions/operations.md の振り返りの節に書いたので、archive には足していない
+
+### 手順3: 決定・push・check-assets・テスト
+
+- docs/decisions/operations.md の末尾に「## 2026-12-18（CHAT-1218-GDV-22）」の節を足した（形は「2026-12-08（CHAT-1208-GDV-11）」の節にならい、決定・直したもの〈入れた文面〉・うまくいかなかったこと (i)〜(viii)・前回の約束の結果・次の約束 (a)〜(e)・事実として残る点・作業中の回答）。節に書いた事実のうち、#301・#492 が open であることは REST で、CHAT-1208-GDV-15・16、CHAT-1218-GDV-18〜21 のログが origin/cloudflare で「状態: 完了」であることは `git show` で、雛形の実測 1,957 バイト（12,284 → 10,327）は CHAT-1218-GDV-17 のログで確かめた
+- 未マージの work/ ブランチで docs/notes/branch-operations.md・docs/decisions/operations.md・docs/logs/_template.md・docs/notes/handover-archive-2026.md を変えているものは無し
+- 作業ブランチへ push（70b2a732ab..38643a930e）
+- check-assets.yml を work/1218-gdv-handoff（38643a930e）で手動実行: run 50312305596 は success。出力の行:
+
+  ```
+  CLAUDE.md: 21667 bytes (警告域 25600 / 上限 27648)
+  docs/handover.md: 22189 bytes (警告域 25600 / 上限 27648)
+  docs/notes/chat-side-operations.md: 22177 bytes (警告域 25600 / 上限 27648)
+  docs/instruction-template.md: 10595 bytes (警告域 12288 / 上限 14336)
+  .claude/rules/*.md の合計: 3364 bytes (警告域 8192 / 上限 10240)
+  docs/notes/chat-side-operations.md: 比較元 772383888 から変わっていない
+  ℹ tests 311
+  ℹ fail 0
+  Ran 3505 tests(discover は 3505 件)
+  OK
+  ```
+
+  `::warning::` は出ていない。docs/handover.md の 22,189 は、ほかの系列のマージ（0fcd8101cc「docs: list jpml-top.md in the handover notes table」）で origin/cloudflare の時点で増えていたもので、この指示は変えていない
+- 手元: `python3 -m unittest discover -s scripts/tests` は OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は 286件 fail 0
+- 自己レビューのサブエージェント: 変えたのは docs だけなので対象外（docs/notes/self-review.md「対象」）
+
+| マージの条件 | 結果 |
+| --- | --- |
+| 差分が docs/notes/branch-operations.md・docs/notes/handover-archive-2026.md・docs/decisions/・docs/logs/ だけ | 満たす（`git diff --name-only origin/cloudflare...HEAD` は docs/decisions/operations.md・docs/logs/CHAT-1218-GDV-22.md・docs/notes/branch-operations.md） |
+| 変えた規則が該当の節の「書く先」と「状態の扱い」だけ | 満たす（上の diff。docs/decisions への写し方・ほかの規則は変えていない） |
+| docs/logs/_template.md の「未確認の項目」「判断が必要なこと」の書き方と食い違わない | 満たす（上の13・20・21行目との照合） |
+| 作業ブランチの check-assets とテストが成功 | 満たす（run 50312305596 success） |
+
+- 指示文の「決定」の欄の3行は、どれも平野さんの判断（申送りの指示・案 B の選択・マージの承認）と読める
+
+### マージ
+
+- push の直前に `git fetch origin` し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめて `git push origin work/1218-gdv-handoff:cloudflare`。出力の範囲: `772383888e..d931b574f8`（権限判定での拒否なし）。変わったのは docs/ だけで、本番のビルドは走らない
+- #492 に結果をコメントした（https://github.com/retroeater/mj/issues/492#issuecomment-7842885230 。閉じていない）
+- この最終ログは作業ブランチへ push した後、同じ版を cloudflare へ追いの push で入れる（docs/logs のみ）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1218-gdv-handoff
-- ログ: https://github.com/retroeater/mj/blob/work/1218-gdv-handoff/docs/logs/CHAT-1218-GDV-22.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-GDV-22.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-gdv-handoff
 - 確認用URL: なし
-- マージ: 未
-- issue: #492
+- マージ: 済（d931b574f8。`772383888e..d931b574f8`。fast-forward）
+- issue: #492（結果をコメントした。閉じていない）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -107,12 +181,12 @@ GDV のチャットの振り返り（対象は CHAT-1208-GDV-11〜16 と CHAT-12
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 77238388）: https://github.com/retroeater/mj-logs/tree/main/guide/77238388
+ガイド文書（この版を写した時点の最新、mj b74fb7af）: https://github.com/retroeater/mj-logs/tree/main/guide/b74fb7af
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e299f975.md
