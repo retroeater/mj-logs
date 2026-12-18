@@ -44,15 +44,59 @@ CHAT-1218-WRT-07 で止まった残りの手順（本番の jpml/ の確かめ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.: 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致した
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `CHAT-1218-WRT-08` のコミットは0件。`WRT` は同じチャットの続き
+- 0章ゲート: 実装を含まない（確かめ・記録・issue を閉じる）
+- #787 は open（閉じる対象）
+- CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
+- 作業ブランチ: work/1218-wrt-8 はローカル・リモートとも無く、origin/cloudflare（81fe50f8d6）から作った
+
+### 記録（手順1）
+
+- CHAT-1218-WRT-07 のログの `## 報告` の状態に ` / 続き: CHAT-1218-WRT-08` を足した（`## 指示` 欄が変わっていないことを diff で確かめた）
+- docs/decisions/houou.md に「2026-12-18（CHAT-1218-WRT-08）」の節を足した
+
+### 本番の確かめ（手順2。UA に mj-internal、`?v=wrt08<時刻>`）
+
+- `https://ryoei.pro/jpml/`: 200。`<meta name="robots" content="noindex">`。本文は `<p class="mj-houou-note">成績は第1期の終了後に載せます。</p>`。`players/`・`ranking/`・`race/` への項目は0件（「成績は…」が3件あるのは description・og:description と本文）
+- `https://ryoei.pro/jpml`: 301 で `/jpml/`
+- navbar.js（本番）: `jpml` を含む行は、`/jpml/` を開いたときの印の分岐（`newNavCurrent = 'JPMLリーグ'`）と帯の幅の一覧 `NAV_RACE_PAGES` だけ。メニューの項目（`/jpml/` への href）は無い
+- サイトマップ: `sitemap.xml` に載る8ファイル（pages・wayhome・saikyo・title・live・mtsuku・exam・pro）を取得し、`jpml` を含むのは sitemap-pages.xml の1行だけで、それはコメントの `jpml_pros.html`（旧ページの説明）。`/jpml/` の `<loc>` は無い
+- `llms.txt`: 200。`jpml`・「JPMLリーグ」は0件
+- 止まる条件（noindex でない・載っている・開けない・空の状態でない）には当たらない
+
+### issue（手順3）
+
+- #788 の本文に「公開のときにすること（2026-12-18、平野さん、CHAT-1218-WRT-06）」の節（暫定の作りを外す・AI 検索を足す・pro/ の欄を足す〈分けてよい〉）と、「変更」のチェックリストの対応する3項目があることを確かめた（足すものなし。本文は変えていない）
+- #787 に結果と、残りの作業は #788 にある旨をコメントし、閉じた（completed）。「状況:」ラベルは付いていなかった（ラベルは「分野: データ」だけ）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-wrt-8
+- ログ: https://github.com/retroeater/mj/blob/work/1218-wrt-8/docs/logs/CHAT-1218-WRT-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-wrt-8
+- 確認用URL: https://ryoei.pro/jpml/ （noindex・「成績は第1期の終了後に載せます。」）
+- マージ: 済み（ドキュメントのみ。ログと決定。`81fe50f8d6..c05e6eab2a`）
+- issue: #787（コメントして閉じた）・#788（本文を確かめた。変更なし）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6abf9083）: https://github.com/retroeater/mj-logs/tree/main/guide/6abf9083
+ガイド文書（この版を写した時点の最新、mj 77238388）: https://github.com/retroeater/mj-logs/tree/main/guide/77238388
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77238388/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e299f975.md
