@@ -115,15 +115,41 @@ CHAT-1218-QIZ-07 の後、平野さんが本番の未公開のページ（#4、2
 - コピーした後: アイコンの横に「コピーしました」（失敗は「コピーできませんでした」）を文字で出す（role=status）。消さない
 - 共有のアイコン: 44px の丸、溝の色の地と線
 
+### 自己レビュー
+
+1回目（新しい文脈のサブエージェント、`git diff origin/cloudflare...HEAD`）: 要修正なし。サブエージェントの実行: Python 3552 OK・JS 315 pass、days.json の再現（今作り直すとコミット済みと一致）、`git grep` で変更前の文言・キー（`残念、5回`・`SITE_LABEL`・`ryoei.pro 今日の一問`・`birthday_month`）の読む側が残っていないこと、推しの1年が使う quiz.css のクラスの規則が不変なこと。
+
+| 指摘 | 扱い |
+|---|---|
+| 生成側の共有アイコンの id・aria-label・title を確かめる検査が無い（test_quiz_pages.py） | 直した（ce2c48b285、`test_share_icons`。aria-label を変えると落ちることを確かめた） |
+| bindShare の `if (!share)` と playerCard の `if (entry.kana)` が未検査（quiz.js） | 直した（ce2c48b285、JS の検査2本。各分岐を外すと1件ずつ落ちる） |
+| `簡略化:` の文に次の一手が無い（quiz.js bindShare） | 直した（ce2c48b285） |
+| play() の上のコメントが古い（kana・img が無い） | 直した（ce2c48b285） |
+| SHARE_ICON が line_icon の外枠を文字列で写している | 意図どおり（lib/icons.py に足すと共通部品の変更になる） |
+| テストの dayPage の並びの入れ替えは決定と無関係 | 意図どおり（QIZ-07 のレビューの提案1。指示文で同じ箇所なら直してよいとされた） |
+
+2回目（ce2c48b285 だけ）: 要修正なし。サブエージェントが足した検査それぞれについて直しを外すと落ちることを確かめた（Python 3553 OK・JS 317 pass）。
+
+| 指摘 | 扱い |
+|---|---|
+| 古い HTML の検査が分岐を捕まえるのは fake_dom の click が例外を投げるため。showMonth の結果も見るとよい | 見送り（2回目の後にコードを直さない。#279 にコメントで移した） |
+| `簡略化:` の「HTML の版を上げる」は版の仕組みが無く読み取りにくい | 見送り（同上、#279） |
+
+### マージ前
+
+- check-assets（手動実行、ce2c48b285）: success。Workers Builds（9940c44c71）: success
+- プレビュー（別名 URL、UA に mj-internal）で同じ16場面を回し、ローカルと同じ結果（写真は CSP の下で 200px が読めた）
+- #279 に完了のコメント（2回目の提案2件を含む）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 284a2b11）: https://github.com/retroeater/mj-logs/tree/main/guide/284a2b11
+ガイド文書（この版を写した時点の最新、mj 1adc08ee）: https://github.com/retroeater/mj-logs/tree/main/guide/1adc08ee
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1adc08ee/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eb30465d.md
