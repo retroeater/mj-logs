@@ -126,7 +126,7 @@ Speed → Recommendations（Site Recommendations）の一覧と、それぞれ�
 
 | 項目 | 状態 | 判断理由 |
 |---|---|---|
-| Web Analytics (RUM) | 有効 | #32 で GA4 から移行済み |
+| Web Analytics (RUM) | 有効 | #32 で GA4 から移行済み。Cookie・localStorage を使わない（出典: Cloudflare の公式ページ https://www.cloudflare.com/web-analytics/ 「Cloudflare Web Analytics does not use any client-side state, such as cookies or localStorage, to collect usage metrics.」。本番で Cookie が付かないことは CHAT-1209-SRV-12 で確かめた。2026-12-19 の決定、CHAT-1219-SRV-67） |
 | Speed Brain | **無効** | 有効化して実測した結果、prefetch が拒否された（#119）。Off に戻した |
 | Polish / WebP | 無効 | #71 のとおり。Workers 静的アセットにオリジンがなく効果がない。加えて `<img>` をエッジで書き換えるため #9 と競合する |
 | Image Transformations | 未購入 | Cloudflare Images の別課金。自前画像は11枚178KB、選手画像1,985枚は外部7ドメインにあり対象外 |
