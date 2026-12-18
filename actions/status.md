@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 09:32 JST
+- 書き出した時刻: 2026-12-18 09:35 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 09:30 | workflow_dispatch | work/1218-bpr-verify | in_progress | #2883（50192906725） |  |
+| 2026-12-18 09:30 | workflow_dispatch | work/1218-bpr-verify | success | #2883（50192906725） | 1分27秒 |
 | 2026-12-18 09:05 | workflow_dispatch | work/1218-bpr-docs | success | #2882（50189067215） | 1分25秒 |
 | 2026-12-18 08:41 | workflow_dispatch | work/1218-lvp | success | #2881（50185433361） | 1分13秒 |
 | 2026-12-18 02:48 | workflow_dispatch | work/1218-qiz-fix | success | #2880（50118291384） | 1分12秒 |
@@ -281,11 +281,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 09:34 | workflow_dispatch | work/1218-eks | in_progress | #1478（50193597813） |  |
 | 2026-12-18 02:41 | push | cloudflare | success | #1477（50116891294） | 1分26秒 |
 | 2026-12-18 02:09 | workflow_dispatch | work/1217-lvp | success | #1476（50110132998） | 1分21秒 |
 | 2026-12-18 02:09 | push | cloudflare | success | #1475（50110082876） | 0分58秒 |
 | 2026-12-18 02:08 | workflow_dispatch | work/1217-lvp | failure | #1474（50109904543） | 0分50秒 |
-| 2026-12-18 02:06 | workflow_dispatch | work/1217-lvp | success | #1473（50109548769） | 1分11秒 |
 
 - #1474 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
