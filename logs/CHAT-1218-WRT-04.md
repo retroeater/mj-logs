@@ -95,7 +95,7 @@
 - 毎朝の run-daily が回すテストで、12/18 04:00 JST の回（50132789019）は反映の前で success。**次の回（12/19 04:00 JST）で落ちる見込み**
 - 期待を「同率の3位（客野直・山脇千文美の2人）」に直した（別のコミット。cloudflare へは、この作業ブランチのマージか単独のマージで入る）
 
-### 実装の後の直し（コミット 0fcd8101cc・8705d47501・6c52804d6b・38a45e3e4b）
+### 実装の後の直し（コミット 0fcd8101cc・8705d47501・6c52804d6b・38a45e3e4b・428f691b15・9b48aa5868）
 
 - `docs/handover.md` 6章の表に `jpml-top.md` の行（test_handover_notes_table が落ちたため。0fcd8101cc）
 - 0件の部門の1行に › が付いた → `tbody tr:not([data-href])` で消した（8705d47501）。押した色も付けない（38a45e3e4b）
@@ -108,7 +108,9 @@
 - 50248515749（houou/ouka/jwrc/wrcr/jpml、dry_run、compare_ref: origin/cloudflare）: success。dry_run の変わったファイル 0件（本物のシートでの jpml/index.html はコミット済みのものと同じ）。比べの側は差分0だが、cloudflare に jpml_pages が無いため比べの生成の終了コードが1
 - 50249112694（houou/ouka/jwrc/wrcr だけ、dry_run、compare_ref: origin/cloudflare）: success。変わったファイル 0件、比べの終了コード 0、「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」「compare: 差分なし」
 - 配信の上限（50248515749 の出力）: _redirects 静的 1,336/2,000、動的 15/100
-- check-assets: 50249115270（8705d47501）は failure（handover の表。0fcd8101cc で直した）。最後のコードのコミットでの実行は下
+- check-assets: 50249115270（8705d47501）は failure（handover の表。0fcd8101cc で直した）。50250056421（38a45e3e4b）は success。**50250682063（9b48aa5868、最後のコードのコミット 428f691b15 を含む）は success**
+- 50250704676（houou/ouka/jwrc/wrcr、dry_run、compare_ref: origin/cloudflare、9b48aa5868。term_range と0件の検査の直しの後）: success。変わったファイル 0件、比べの終了コード 0、中身の違うもの 0件
+- 手元: unittest 3,502件 OK、JS 286件 pass、workers/ask 367件 pass
 
 ### 自己レビュー（docs/notes/self-review.md）
 
@@ -128,11 +130,23 @@
 
 確かめたもの（1回目のレビューの証跡）: 行0の `run_check`（戻り値0）と `main`（書くのは jpml/index.html だけ）、`render_empty_top()` とコミット済みの jpml/index.html の一致、コミット済みの全 `mj-houou-rank`（41ファイル）に data-href の無い tbody の行が無いこと、test_jpml_pages の各検査が修正前のコードで落ちること（test_no_rows_stops_other_contests は修正前の振る舞いを守る検査なので通る）
 
-2回目: 下に書く
+2回目（新しい文脈のサブエージェント。対象は 8705d47501〜38a45e3e4b の差分〈0件の行の CSS・term_range・handover の表・0件の検査〉。観点: ほかの大会の出力・term_range の全呼び出し元の表記・CSS がほかの表に効かないか・検査の抜け）:
+
+| 指摘 | 扱い |
+|---|---|
+| 1. 0件の行を押すと右端の欄（`::after`）だけ押した色になる | 直した（428f691b15） |
+| 2. jpml-top.md・league-pages-compare.md が「部門が0件でも止めない」のまま | 直した（9b48aa5868、docs だけの別のコミット） |
+| 3. 0件の検査の条件を変えたのに検査が無い | 判定を `ranking_count_wrong()` に出し、test_empty_ranking_stops_only_without_candidates を足した（428f691b15）。38a45e3e4b より前の条件では落ちることを確かめた |
+| 4. 第1期は通過者の値が全員同じで、55人を超えると通過回数・通過率が0件になり止まる（jwrc/・wrcr/ の各期の通過者は32〜35人） | jpml-top.md「行が入ったときに確かめること」に足した（9b48aa5868）。「判断が必要なこと」 |
+| 5. test_page_config の引数が「第1期〜第1期」のまま | 直した（428f691b15） |
+
+確かめたもの（2回目のレビューの証跡）: term_range の5つの呼び出し元で、今の生成物の表記はすべて両端が違う期（変わらない）、前期・後期のある鳳凰戦で (43, 前) だけなら「第43期前期」・前後期なら「第43期前期〜第43期後期」、リポジトリの HTML 3,832件で `.mj-houou-rank` の tbody に data-href の無い行は0件、unittest 3,501件・JS 286件が通る
+
+往復は2回で終える。
 
 ### プレビュー（Workers Builds の別名。URL は最終報告にだけ書く）
 
-- 38a45e3e4b の版: Workers Builds: mj は success。`/jpml/` 200・noindex・「成績は第1期の終了後に載せます。」、`/jpml` は 301 で `/jpml/`、`/jpml/ranking/` は 301 で `ranking/total/`、style.min.css に0件の行の規則がある
+- 38a45e3e4b・9b48aa5868 の版: Workers Builds: mj は success。`/jpml/` 200・noindex・「成績は第1期の終了後に載せます。」、`/jpml` は 301 で `/jpml/`、`/jpml/ranking/` は 301 で `ranking/total/`、style.min.css に0件の行の規則がある（9b48aa5868 で `::after` の規則も）
 - 8705d47501 の版で Playwright（375・1280・1920）: JS のエラーなし、robots=noindex、帯（mj-nav-race）あり
 - 空の状態の画面: `docs/logs/CHAT-1218-WRT-04/empty-top-375.png`・`empty-top-1280.png`
 
@@ -151,16 +165,28 @@
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち（実装とプレビューでの確認まで。マージはプレビューを見てから決める）
 - ブランチ: work/1218-wrt-4
 - ログ: https://github.com/retroeater/mj/blob/work/1218-wrt-4/docs/logs/CHAT-1218-WRT-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-wrt-4
-- 確認用URL:
-- マージ:
-- issue:
+- 確認用URL: プレビューあり（URL は最終報告にだけ書く）。見える印は jpml/ の「成績は第1期の終了後に載せます。」と noindex。仮のデータの画面は経過「仮のデータ」（ログに置いたのは名前の出ない1枚）
+- マージ: 未（平野さんの判断待ち）。ほかの大会は再生成の差分0（50250704676）、check-assets は success（50250682063）
+- issue: #787（作る。判断待ちのコメントを書いた）・#788（公開。2月）
 - 判断が必要なこと:
+  - 仮置きの文言: 空のトップ「成績は第1期の終了後に載せます。」、規定なしの ⓘ「規定なし（出場5期以上の選手がいないため、全員が対象です）」（実際は 0 以下・.500 未満などの載せる下限は残るので「全員」は不正確）・表の下「※規定なし（…）」、0件の部門「該当する選手はいません」
+  - 規定なしを ⓘ を開くまで見せない表示でよいか（ⓘ を開かないと規定なしと分からない）
+  - 第1期の通過回数・通過率は通過者が全員同じ値（仮のデータでは31人が 1.000）で部門として意味が薄い。通過者が55人を超えると同点の群れで切れて0件になり、生成が止まる（jwrc/・wrcr/ は各期32〜35人）。第1期だけ部門を隠すかなど
+  - 連続通過は第2期まで「該当する選手はいません」。個人成績の部門別は「1期」で順位なし。最高到達は決勝の行が入るまで「予選通過（1期）」
+  - `rows` の下限0と `first_term`: 行が入った後も first_term のあいだは、シートの読み違いで0行になると止まらずトップだけ空に戻る（`簡略化:` のコメント）。first_term を外し下限を上げる時機（#788 のときか、第2期の後か）
+  - AI 検索の大会の文脈とデータ（`data-jpml.json`・Worker の大会・注記の検査）は足していない（行が0のため）。#788 で足すか
+  - pro/ の個別ページの大会の欄に JPMLリーグを出すか（今は出ない）
+  - `workers/ask/test/tie.test.mjs` の直し（6aa821b16e）は cloudflare で落ちている検査の直し。この作業ブランチのマージを待つと、12/19 04:00 JST の run-daily で落ちる。単独で cloudflare に入れるか
+  - 公開の期日（2月）のカレンダー「ryoei.pro」への登録はチャット側
 - 未確認の項目:
-- エラー:
+  - 本物の成績の行での生成（シートが空のため。仮のデータは WRC-R 第1期を流したもの）
+  - 「結果」の語・途中敗退の「合計」の書き方が jwrc/ と同じか（jpml-top.md「行が入ったときに確かめること」）
+  - プレビューの仮のデータの画面（仮のデータはコミットしないため、ローカルの http.server で撮った。プレビューで確かめたのは空の状態だけ）
+- エラー: check-assets 50249115270（8705d47501）が failure（handover.md 6章の表に jpml-top.md が無かった。0fcd8101cc で直し、以降は success）。tie.test.mjs が cloudflare でも落ちていた（WRT-02 の第20期の反映による。6aa821b16e で直した）
 
 <!-- guide-links -->
 ---
