@@ -122,27 +122,26 @@
 - 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1218-zti:cloudflare` → `c30ee263c2..3e392294df`（fast-forward。マージコミットは無い）
 
 ## 報告
-- 状態: 判断待ち
+- 状態: 完了 / 続き: CHAT-1218-ZTI-02
 - ブランチ: work/1218-zti
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-ZTI-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-zti
 - 確認用URL: 見ていない（決定のとおりプレビューを見ずにマージ）。この版で見えるはずの印: 石立岳大さんの 43期前期の吹き出しが「全体 49位/574人」
 - マージ: 済（3e392294df、fast-forward）
 - issue: なし
-- 判断が必要なこと:
-  - 後期のあいだの扱い: 43期後期の行に「鳳凰」シートで順位が1件でも入ると（成績の「表示」が Y になる前でも）、`leagues_data()` は 43期を後期まで数える期にし、pending（進行中の A1・A2）から外す。その時点から A1・A2 の通期の行が「表示」Y になるまで、43期前期・後期の「全体」には A1・A2 が入らず、積み上げ棒と食い違う。後期の行に順位が入るのが通期の行の「表示」Y と同時なら起きない。どちらの運用か、起きるなら後期のあいだも数えるかの判断
+- 判断が必要なこと: なし（回答: 2026-12-18 平野さん。43期後期の B 以下の順位の入力と A1・A2 の行の「表示」Y は同じ時期なので、後期のあいだの扱いは直さない）
 - 未確認の項目: 本番の表示（cloudflare への push の後の Workers Builds と吹き出しの表示）は見ていない。平野さんが個人成績の「リーグ」のタブで石立岳大さんの 43期前期の吹き出しを見れば済む
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f5e467ea）: https://github.com/retroeater/mj-logs/tree/main/guide/f5e467ea
+ガイド文書（この版を写した時点の最新、mj bf85b0a2）: https://github.com/retroeater/mj-logs/tree/main/guide/bf85b0a2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5e467ea/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c30ee263.md

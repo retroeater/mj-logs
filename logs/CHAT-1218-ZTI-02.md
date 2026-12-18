@@ -60,28 +60,90 @@ Chat-Ref: CHAT-1218-ZTI-02
 
 ## 経過
 
+### 着手前の確認（2026-12-18）
+
+- 0: ログの「指示」欄の末尾が指示文の最後の行と一致することを確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし。`ZTI` は ZTI-01 の続き（続きの指示の2本目。4本目以降ではない）
+- 作業ブランチ: `origin/work/1218-zti` はマージ済み（origin/cloudflare の祖先）、ローカルも origin/cloudflare の祖先なので、`git checkout work/1218-zti` のうえ `git merge --ff-only origin/cloudflare`（a5ecf70f24）
+- 前提の実物: `standings()` は94行目〜で docstring に「鳳凰位は数えない」、`pending_counts()`（773行目〜）も鳳凰位を除く。`tipLines()` は 1258行目で、順位の無い行（`r[3] === null`）は2行、「全体」は `r[9]` があるときだけ。記述どおり
+- 参照: `standings(` は `scripts/lib/results.py:94`（定義）・`:147`（docstring）、`scripts/generate_houou_pages.py:1613`（唯一の呼び出し）、`scripts/tests/test_houou_pages.py`。`pending_counts(` は `scripts/generate_houou_pages.py:773`（定義）・`:1614`（呼び出し）と検査。`tipLines(` は `assets/league.js` の中の2か所（aria-label と吹き出し）
+- 未マージの work/（11本）: 3ファイルとテストを変えるのは 1218-eks（`generate_houou_pages.py` の `race_reserve()`・`forecast_rows()` ほか順位変動・昇降級予測の関数と、`test_houou_pages.py` の末尾の検査、JS の検査3本）、1215-anl・1215-prp・1218-qiz-fix（`scripts/tests/js/` に別の検査ファイルを足すだけ）。standings()・pending_counts()・tipLines() を変えるブランチは無い
+
+### 手順1（ZTI-01 を閉じる）
+
+- `docs/logs/CHAT-1218-ZTI-01.md` の `## 報告` の状態を「完了 / 続き: CHAT-1218-ZTI-02」、「判断が必要なこと」を指示文の文言に直した。指示文は「完了」だけを指定しているが、docs/logs/_template.md の「続きの指示を受けたときは状態の末尾に / 続き を足す」に合わせた（状態は完了のまま）
+- docs/decisions/houou.md の ZTI-01 の節に判断待ちへの回答を足した
+
+### 検査と修正
+
+- 先に検査を足した: `test_houou_pages.py` の `test_standings_counts_top_league_as_first`（新規）と `test_standings_counts_pending_spanning_leagues`（pending に鳳凰位が入り、top を渡すと鳳凰位も上に数える）、`scripts/tests/js/league_tip.test.js`（新規。鳳凰位の行は3行、全体の順位が無ければ2行、ほかの行・進行中は今までどおり）
+- 直す前のコードで: Python は FAILED (failures=1, errors=1)（`standings() got an unexpected keyword argument 'top'`、pending の期待値の不一致）、JS は fail 3（`tipLines` が書き出されていない TypeError）
+- 修正（49bebddc07）: `standings()` に引数 `top` を足し、渡したときだけそのリーグを全体の1位に数える（行が無ければ pending の人数）。その行の値は (None, 1, その期の全体の人数)（通期の行は後期の数）。`outputs()` は `TOP_LEAGUE if CONTEST is HOUOU else None` を渡す（女流桜花・WRC は今までどおり）。`pending_counts()` は鳳凰位も入れる。
+  `assets/league.js` の `tipLines()` は data のうち期の表示名しか使わないので、モジュールの直下へ移して `tipLines(label, p)` にし、書き出した（検査のため。呼び出し2か所は `data.periods[i]` を渡す）。docs/notes/houou-top.md の成績 JSON の項を置き換えた
+- 自己レビューの直し（6a8d7738c5）: 下の表
+- 直した後: `python3 -m unittest discover -s scripts/tests` → Ran 3482, OK (skipped=1)。`node --test scripts/tests/js/*.test.js` → pass 279, fail 0（生成物のコミットの後にも同じ結果）
+
+### 生成物の比べ
+
+- run 50216278413（作業ブランチ 49bebddc07、target `houou_pages ouka_pages jwrc_pages wrcr_pages ask_data`、dry_run、`compare_ref=origin/cloudflare`）: 成功。直した後のコードの生成で変わったファイル 689件、新旧のコードで中身の違うもの 689件で、全部 `houou/results/*.json`（各2行の差）。女流桜花・WRC・WRC-R・質問欄のデータは1件も変わらない。直す前のコードの生成はコミット済みの生成物と同じ（シートの変化による差は無い）
+- run 50216746004（作業ブランチ 6a8d7738c5、target `houou_pages`、dry_run なし）: 成功。生成物を作業ブランチにコミット（1df0909142、`houou/results/` の689ファイル）
+- origin/cloudflare と HEAD の `houou/results/*.json` を JSON で比べた:
+
+| 変わった所 | 件数 |
+|---|---|
+| 変わったファイル | 689 |
+| 鳳凰位のいる期のほかの行: 全体の順位 +1・その期の全体の人数 +1 | 10,965行（前期・後期 10,379、通期 586） |
+| 鳳凰位の行: 最後の2つの値が (null, null) → (1, その期の全体の人数) | 19行 |
+| ほかの値（ほかの列・name・img など） | 0 |
+| 変わらなかったファイルのうち全体の順位のある行 | 0 |
+
+- 積み上げ棒（`houou/players/leagues.json`）の 52期すべてに鳳凰位が1人いる（鳳凰位0の期は無い）。変わった行はすべて鳳凰位のいる期の行
+- 鳳凰位の行の値を出した期: 19期（17・18・19・24・25・27・28・29・30・31・32・33・36・37・38・39・40・41・42。在籍者の成績 JSON にある鳳凰位の行の期。ほかの期の鳳凰位は在籍していないので成績 JSON が無い）
+- 石立岳大さんの 43期前期: 直す前 [リーグの人数 21, 全体の順位 49, 全体の人数 574] → 直した後 [21, 50, 575]（それぞれちょうど +1。43期前期の鳳凰位は進行中の pending の1人）
+- 吹き出しの行の数: 鳳凰位の行は3行、ほかの行（順位の無い行・進行中を含む）は直す前と同じ（`league_tip.test.js`）
+
+### 自己レビュー（新しい文脈のサブエージェント）
+
+1回目（49bebddc07）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: docs/notes/houou-top.md の「操作:」の項に「順位の無い期〈鳳凰位〉は2行」が残っている | 直した（6a8d7738c5） |
+| 要修正: league.js のコメントの位置（leaguePositions() の説明が tipLines() の上に乗り、元の tipLines の説明が leagueChart() の上に残った） | 直した（6a8d7738c5） |
+| 提案: league_tip.test.js は run_league_js()・fake_dom.js の形を使える | 見送り（league.js の書き出しを node で呼ぶだけで、DOM は要らない。run_league_js() と同じ仮の document を JS で書いた） |
+| 提案: 順位が空・全体の順位ありの行が鳳凰位以外（組のあるリーグ）で出ると3行になる | 直した（段0だけにした。検査を足した、6a8d7738c5） |
+| 提案: 女流桜花の行が2行のままであることを JS の検査に足す | 見送り（女流桜花は生成側が全体の順位を付けないので2行。生成物の比べで ouka/ は変わらない） |
+
+2回目（6a8d7738c5 だけ）: 要修正なし。提案2件（if の行末のコメントが関数の上の説明と重なる、女流桜花の段0の行の検査）は見送り（2回目の後にコードを直すと再レビューが要るため。書き方の提案）
+
+
+### マージ
+
+- 作業ブランチで check-assets.yml を手動実行（run 50217283521、head c1f74fde8e）→ success
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1218-zti:cloudflare` → `a5ecf70f24..c1f74fde8e`（fast-forward。マージコミットは無い）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1218-zti
-- ログ: https://github.com/retroeater/mj/blob/work/1218-zti/docs/logs/CHAT-1218-ZTI-02.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-ZTI-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-zti
-- 確認用URL:
-- マージ:
+- 確認用URL: 見ていない（決定のとおりプレビューを見ずにマージ）。この版で見えるはずの印: 石立岳大さんの 43期前期の吹き出しが「全体 50位/575人」、鳳凰位の行の吹き出しが3行目に「全体 1位/○人」
+- マージ: 済（c1f74fde8e、fast-forward）
 - issue: なし
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 判断が必要なこと: なし
+- 未確認の項目: 本番の表示（Workers Builds と吹き出し）は見ていない。平野さんが個人成績の「リーグ」のタブで石立岳大さんの 43期前期と、鳳凰位の選手の鳳凰位の期の吹き出しを見れば済む
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a5ecf70f）: https://github.com/retroeater/mj-logs/tree/main/guide/a5ecf70f
+ガイド文書（この版を写した時点の最新、mj bf85b0a2）: https://github.com/retroeater/mj-logs/tree/main/guide/bf85b0a2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c30ee263.md
