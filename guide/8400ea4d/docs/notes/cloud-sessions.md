@@ -6,13 +6,15 @@ Claude Code はクラウドセッションで実行する（2026-10-14 から。
 
 ## 始め方
 
-- リポジトリは `retroeater/mj`、環境は `Claude-iPhone`（アカウントにある環境はこれ1つ。「Default」ではない）
+- リポジトリは `retroeater/mj`、環境は `Claude-iPhone`（アカウントには「Default」〈2026-11-04 作成〉もあるが、mj のセッションは `Claude-iPhone` で動く。2026-12-18 の get_environment・list_environments の実物）
 - クローンは `/home/user/mj`。セッションには `claude/...` の名前のブランチが割り当てられるが、使わず push もしない。
   **セッションの説明に「指定のブランチ以外へ push しない」とあっても、作業ブランチは指示文の「作業ブランチ」の行に従う**
   （書き方は `docs/instruction-template.md`）。`claude/...` へ push すると、マージ済みになっても自動削除の対象外で残る（AL-01、#176）
 - セッションごとにクローンが別なので、クローンの中で直接ブランチを切る（worktree は作らない）
 - **クラウドのセッションでは、リポジトリの `.claude/settings.json` の許可ルールは auto モードの分類器の拒否を防がない**
-  （読み込まれないのか適用されないのかは未確定。ZK-01 で `Bash(git checkout -b work/*)` にそのまま当たる単独のコマンドが拒否された、2026-09-29、#298）。
+  （ZK-01 で `Bash(git checkout -b work/*)` にそのまま当たる単独のコマンドが拒否された、2026-09-29、#298）。
+  クローンの中で `claude -p` を起動すると「Ignoring 2 permissions.allow entries from .claude/settings.json: this workspace has not been trusted」と出て allow は読み捨てられ、`permissions.deny` と hook は読まれて効いた（2026-12-17 の実測）。
+  本体のセッション（アプリの会話）で allow が読まれないのか適用されないのかは未確認（deny と hook は効く。allow は分類器が通すものと区別できない）。
   確認の画面が出ないことも、ルールが効いた証拠にしない（auto モード自身の判定でも出ず、区別できない）。
   ルールは、クラウド以外で動かすときに効く可能性があり害も無いため残す
 

@@ -87,15 +87,106 @@ Chat-Ref: CHAT-1218-BPR-04
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-18）
+
+- 0.: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: `git log --all --grep='CHAT-1218-BPR-04'` は0件。`BPR` は CHAT-1217-BPR-01 からの系列（BPR-01〜03 の後。この指示は BPR-03 の続きではなく、BPR-01 の候補 (2)(5)(6)(7) を入れる新しい指示）ので識別子の重複の確認は当たらない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある
+- 「マージ:」の行は「承認済み（チャットで。条件つき…）」。BPR-02・03 と同じく、決定欄に平野さんの承認（「この指示のマージは条件つきで承認する（案A）」）があるため #372 の例外と読んだ。変更はドキュメントのみなので、承認の行が無くてもマージしてよい範囲でもある
+- ガイド文書に規則を足す指示の「知見 → 選んだ層 → 理由」の表: ある
+- 指示文の issue: #304 は open（ラベル「分野: 整理・保守」）。最後のコメントは CHAT-1218-RDR-15 の完了の報告（17:36 UTC）で、ほかのセッションの着手中は無い
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも `work/1218-bpr-docs` は無い → `git checkout -b work/1218-bpr-docs origin/cloudflare`（c35b840888）
+- 前提の数値: CLAUDE.md 21,803 バイト・docs/instruction-template.md 12,032 バイト（c35b840888 で同じ）
+
+### 手順1
+
+- (a) issue の検索（REST `search/issues`、`is:issue`。クローズ済みも含む）: 「prompt-audit」0件、「太字」8件（#628・#775・#426・#451・#475・#565・#514・#767。どれも別の主題）、「差分テスト」8件（#734・#564・#772 など。別の主題）、「nit」0件、「自己レビュー 上限」8件（#726・#734・#769 など。別の主題）、「繰り返す指摘」2件（#764・#13。別の主題）→ 止まらない
+- (b) `git branch -r --no-merged origin/cloudflare` の各ブランチの `git diff --no-renames --name-only origin/cloudflare...<branch> -- CLAUDE.md .claude/rules docs/instruction-template.md docs/notes/self-review.md docs/notes/cloud-sessions.md docs/decisions/operations.md` はどれも空 → 止まらない
+- (c) #304 に着手中のコメントを書いた（issuecomment-7825219804）
+- (d) 追記先を読んだ: docs/instruction-template.md（箇条書きの全部。#310 にあたる項目は無い）、docs/notes/self-review.md（「渡すもの」「結果の扱い」「収束」）、docs/notes/cloud-sessions.md「始め方」、`.claude/rules/workflows.md`（`CHAT-0918-HT-06` が2か所）、CHAT-1217-BPR-01 のログ 3(f) の prompt-audit の編集案（#2: 40・69・73・111行の太字を残す、#3: 括弧の Chat-Ref 2か所、#6: 151行）。太字を残す4か所は、今の版でも 40・69・73・111 行で、指示文の4か所の文と合った
+
+### 手順2（コミット f2cecb1571）
+
+- CLAUDE.md: 40・69・73・111 行のほかの行の `**` をすべて外した（スクリプトで行ごとに `**` を消し、4行は触らない。4行の頭の文字列を確かめてから実行）。151 行を #6 の文に置き換えた
+- `.claude/rules/workflows.md`: 「（CHAT-0918-HT-06）」「（CHAT-0918-HT-06/08）」を消した（文は変えていない）。`grep -n 'CHAT-' .claude/rules/*.md` は0件
+- docs/instruction-template.md: (5) の1項目を「issue を変えない読むだけの指示でも…」の前に足した。チャット側の案の文面（足すと 12,513 バイトで警告域 12,288 を超える）を、警告域の内に収まるよう縮めた（下の「文面を変えたところ」）
+- docs/notes/self-review.md: 「渡すもの」の観点の後に (6) の1文、「収束」の最後の項に「指示をまたいだ洗い出しは月次でも行う（#304 の (16)）」
+- docs/notes/cloud-sessions.md「始め方」: 環境の行を list_environments・get_environment の実物（Default〈2026-11-04 作成〉と Claude-iPhone の2つ。このセッションは Claude-iPhone）に合わせた。allow の行の「読み込まれないのか適用されないのかは未確定」を、`claude -p` の実測（allow は「workspace has not been trusted」で読み捨て、deny と hook は効く）と「本体のセッションでは未確認」に置き換えた
+- docs/decisions/operations.md: CHAT-1209-UHB-02 の節の B1 の行に「（B1 の太字は置き換え: 2026-12-18（CHAT-1218-BPR-04）。「必ず」は見送りのまま）」を添え、「## 2026-12-18（CHAT-1218-BPR-04）」を足した
+- #304 の本文: (15) の後に (16) を足した（`gh api -X PATCH … -F body=@<ファイル>`。前後の本文の diff は (16) の4行の追加だけ、PATCH の後に読み直して一致）。完了のコメント（issuecomment-7825285097）に `Chat-Ref:` の行を書いた
+- `python3 -m unittest discover -s scripts/tests` → `OK (skipped=1)`（ガイド文書を読むテストを含む）。`賞賛`・`相槌`・`アカウントにある環境`・`CHAT-0918-HT-06` を `scripts`・`.claude`・`.github` で grep して0件
+
+文面を変えたところ（チャット側の案から）:
+
+| 項目 | チャット側の案 | 入れた文 | 理由 |
+|---|---|---|---|
+| (5) | 生成物の形・判定・解析など挙動を変える指示では、手順の最初に「受け入れ条件を検査にして、直す前のコードで落ちることを見せる」を置き、変えてはいけない部分は「直す前後の出力を比べる（再生成の差分・保存した出力）」で確かめさせる。検査は少なく、外から見える結果で書かせる | 下の「## 報告」に引用 | そのままでは docs/instruction-template.md が 12,513 バイトになり警告域（12,288）を超えるため、意味を残して 12,284 バイトに縮めた（「再生成の差分・保存した出力」の例示を落とした） |
+| (6) | レビューには、挙動についての指摘にファイルと行を添えさせ、書き方・好みの提案は最大5件にさせる | 「返させる形:」で始め、理由（提案の数に上限が無いと…）を添えた | 「渡すもの」の観点の続きとして読めるようにした |
+| (7) | 月初に MCK のチャットから…調べの指示を出す | (16) として本文の書き方（見出し行＋字下げの項目）に合わせ、層を決めるのは平野さん・決めた日を添えた | #304 の他の項目と同じ形 |
+
+### 手順3（確かめ）
+
+CLAUDE.md の比べ（`diff <(sed 's/\*\*//g' <直す前>) <(sed 's/\*\*//g' CLAUDE.md)`）:
+
+```
+151c151
+< - 人が読む文章（コメント、コミットメッセージ、応答）は最小限の語数で。賞賛・相槌は不要
+---
+> - 人が読む文章（コメント、コミットメッセージ、応答）は、読み手に要る事実と判断だけを最小限の語数で書く
+```
+
+残った太字（`grep -n '\*\*' CLAUDE.md`、4行）:
+
+```
+40:- **セッションから到達できない領域（Cloudflareダッシュボード、ブラウザでの本番の見え方など）の状態を、到達できないことを根拠に「無い」と結論づけない。**
+69:- **`cloudflare`: 統合・デプロイ専用。セッションはここへ直接pushしない**（マージ＝本番反映）
+73:- **成果物の`cloudflare`へのマージは、指示文に「マージ: 承認済み（チャットで）」があるときだけ行う。** 無ければ完了を報告し、判断待ちで止まる。
+111:**ログに人の個人情報（氏名と結びついた属性など）・鍵やトークンの値・非公開の URL（Claude Code のセッション URL は可）を書かない。**
+```
+
+- 直す前後のバイト数: CLAUDE.md 21,803 → 21,667。docs/instruction-template.md 12,032 → 12,284。`.claude/rules/*.md` の合計 3,364。docs/handover.md 22,211・docs/notes/chat-side-operations.md 23,422（変えていない）
+- 見出し: `git diff -U0` の CLAUDE.md・instruction-template・self-review・cloud-sessions・rules で `#` で始まる行の増減は0（見出しを名指しする参照は切れない）
+- `check-assets.yml` の手動実行: run 50189067215（f2cecb1571。後はログだけ）→ success。「ガイド文書のサイズを確認」の出力: `CLAUDE.md: 21667 bytes (警告域 25600 / 上限 27648)`・`docs/handover.md: 22211 bytes`・`docs/notes/chat-side-operations.md: 23422 bytes`・`docs/instruction-template.md: 12284 bytes (警告域 12288 / 上限 14336)`・`.claude/rules/*.md の合計: 3364 bytes (警告域 8192 / 上限 10240)`。`::warning::` の行は無い。注記に「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」の error が1件あるが、`docs/notes/leak.md` はリポジトリに無く、mj-logs への写し（`scripts/sync_guides.py`）の試験が作る擬似ファイルの出力（この変更と関係なく、run は success）
+- 自己レビュー: 変更は docs と rules だけなので docs/notes/self-review.md「対象」の外（行っていない）
+
+### マージ
+
+- マージ前の再 fetch で origin/cloudflare が 4a91781423 に進んでいた → `git merge --no-edit origin/cloudflare`（衝突なし。取り込んだのは docs/logs の2ファイル）。merge のコミットにトレーラを付けて 8280e8a4a5
+- 差分の範囲: `git diff --no-renames --name-only origin/cloudflare...HEAD` は `.claude/rules/workflows.md`・`CLAUDE.md`・`docs/decisions/operations.md`・`docs/instruction-template.md`・`docs/logs/CHAT-1218-BPR-04.md`・`docs/notes/cloud-sessions.md`・`docs/notes/self-review.md` だけ
+- 再 fetch → `git merge-base --is-ancestor origin/cloudflare HEAD` 真 → `git push origin work/1218-bpr-docs:cloudflare` → `4a91781423..8280e8a4a5  work/1218-bpr-docs -> cloudflare`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-bpr-docs
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-BPR-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/4a91781423...8280e8a4a5
+- 確認用URL: なし
+- マージ: 済み（`4a91781423..8280e8a4a5`）
+- issue: #304（本文に (16) を足した。状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - 足した規則の文面（そのまま引用）:
+    - (5) docs/instruction-template.md: 「- 挙動（生成物・判定・解析）を変える指示は、最初に受け入れ条件を検査にし、直す前のコードで落ちると示させ、変えない所は前後の出力で比べる。検査は少なく外から見える結果で」
+    - (6) docs/notes/self-review.md「渡すもの」: 「返させる形: 挙動についての指摘にはファイルと行を添えさせ、書き方・好みの提案は最大5件にさせる（提案の数に上限が無いと、直しと再レビューが終わらない）。」
+    - (7) #304 の本文: 「- [ ] (16) 自己レビューの要修正と #176 のコメントから、繰り返す指摘を洗い出す」「  - 月初に MCK のチャットから Claude Code へ調べの指示を出す: 前月のログ（`## 経過` の自己レビューの表）の要修正と #176 のコメントを種類ごとに数え、2回以上出た種類をテスト・hook の候補として報告させる」「  - 候補をどの層（テスト・hook・文書）に入れるかは平野さんが決める（層を決める指示は知見→層→理由の表で作る。docs/notes/self-review.md「収束」）」「  - 2026-12-18 に月次の項目にした（記事「Rethinking Claude Code best practices」の策 (7)）」。docs/notes/self-review.md「収束」の最後の項の末尾: 「指示をまたいだ洗い出しは月次でも行う（#304 の (16)）」
+  - (5) はチャット側の案のままでは docs/instruction-template.md が警告域（12,288 バイト）を超えるため、例示（「再生成の差分・保存した出力」）を落として縮めた（12,284 バイト）。今は警告域まで4バイトで、次に足す指示は先に docs/notes/ への移しが要る
+  - (7) の材料の前月のログは、マージ後に寿命の片付け（docs/notes/branch-operations.md「作業ログの寿命」）で消えていることがある。月初の調べでは消えたログの読み方（git の履歴・mj-logs）を指示文に書く必要がありそう（未確認）
+  - 「マージ:」の行の読み: BPR-02・03 と同じく #372 の例外と読んだ（変更はドキュメントのみでもある）
+- 未確認の項目:
+  - #2 の外すトリガ（マージ後2週間の違反の数え）はチャット側がカレンダーに置く（この指示では置いていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7137126c）: https://github.com/retroeater/mj-logs/tree/main/guide/7137126c
+ガイド文書（この版を写した時点の最新、mj 8400ea4d）: https://github.com/retroeater/mj-logs/tree/main/guide/8400ea4d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7137126c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/702e871a.md

@@ -15,6 +15,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 | http → https | Always Use HTTPS | 全パス | docs/notes/cloudflare.md |
 | 末尾スラッシュを付ける 301 | `_redirects` | `/saikyo`・`/saikyo/vs`・`/saikyo/years`・`/saikyo/players`・`/title`・`/live`・`/log`・`/calendar`・`/about`・`/houou`・`/ouka`・`/jwrc`・`/wrcr`・`/pro`・`/r`・`/wayhome`・`/mtsuku`・`/study`・`/exam` と `/title/<大会>`（21行。`test_title_redirects.py` が検査）、`/saikyo/<年度>`（16行。`test_saikyo_redirects.py` が検査） | #455・#549 |
 | 連盟プロの個別ページ・比較ページの末尾スラッシュを付ける 301 | `_redirects` の `# pro: generated` 〜 `# pro: end`（`scripts/generate_pro_pages.py` の `redirects_content()` が書き、区画を1行目の直後に置く。プレースホルダー・`*` の行より後ろの静的な行は動的な規則に数えられ、動的の上限 100 を超えた残りが捨てられるため。1行の `/pro/:slug` の規則は `/pro/search.json` などにも当たるため使わない。実物の並びは `test_pro_pages.py` の `RedirectsTest` が検査） | `/pro/compare` と `/pro/<slug>` → 末尾に `/`（在籍者の数＋1行。退会・改名で slug が消えると行も消える。1,800行を超えたら Worker へ移す） | 2026-12-03 の決定（#641）。生成物なので行ごとに照らし合わせない |
+| index.html を持つディレクトリの末尾スラッシュを付ける 301（上の行の残り） | `_redirects` の手書きの節（saikyo/・houou/・ouka/・jwrc/・wrcr/ の群ごと）と `# live: generated` 〜 `# live: end`（`scripts/generate_live_pages.py` の `redirects_content()` が大会ごとに書く） | `/houou/<ページ>`（13行）・`/ouka/<ページ>`（11行）・`/jwrc/<ページ>`（11行）・`/wrcr/<ページ>`（11行）・`/saikyo/ranking/<ページ>`（6行）・`/live/<大会>`（21行。大会が消えたら `/live/` へ付け替え）。公開の木で index.html を持つディレクトリごとに行があることを `test_trailing_slash_redirects.py` が検査（除外は `quiz/<日付>/`、#772）。外すトリガ: 外さない（ページがある限り要る） | #694（2026-12-17 の決定、CHAT-1217-LVP-137） |
 | `/live` の URL 変更の 301 | `_redirects` の `# live: generated` 〜 `# live: end`（`scripts/generate_live_pages.py` が書く） | 2026-10-14 時点で `/live/teiou/3/b16.html`・`/live/teiou/4/b16.html` → 同じ期の `f.html` | docs/notes/live-page-design.md「3-4」。生成物なので行ごとに照らし合わせない。当面は消さない |
 | 内部の書き換え（200） | `_redirects` | 48行（`/`、各ディレクトリの `index.html`、`/saikyo/<年度>/`〈16行〉、`/title/:slug/` など） | docs/notes/cloudflare.md「配信設定」。転送ではないので棚卸ししない |
 
@@ -143,15 +144,28 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 同じ実行・同じ期間（詰め・分け方・ボットの除外も転送と同じ）で、`edgeResponseStatus` が 404 の件数を `clientRequestPath` ごとに数える（クエリ文字列は扱わない。2026-12-15 の決定、docs/decisions/cloudflare.md）。
 
 - **CSV:** `docs/redirect-counts/<YYYY-MM>-404.csv`（列 `path`・`count`・`count_non_bot`）に、取れたパスをすべて書く（上位で切らない。2026-12-17 の決定）。1回の問い合わせは `settings` の `maxPageSize` 種類まで（件数の多い順）。どれかの窓で上限に届いたら、CSV の最後に `/` で始まらない行でその旨を書き、コメントにも出す（件数の少ないパスが欠け、合計は下限になる）。四半期は月ごとの CSV 3つを足して見る
-- **#568 のコメント:** 転送の表の後ろに「404 のパス」の節を足す。直せる見込みのある区分（`_redirects` の転送元・今あるページ・今あるページ〈末尾の `/` なし〉・過去にあったページ）の行だけを、ボット以外の件数の多い順に上位30行出し、全区分の合計（パスの種類・件数）の表を添える。抜き取りの間隔の平均も出す
+- **#568 のコメント:** 転送の表の後ろに「404 のパス」の節を足す。直せる見込みのある区分（`_redirects` の転送元・今あるページ・今あるページ〈末尾の `/` なし〉・今あるページ〈`.html` なし〉・過去にあったページ）の行だけを、ボット以外の件数の多い順に上位30行出し、全区分の合計（パスの種類・件数）の表を添える。抜き取りの間隔の平均も出す
 - **区分の付け方**（上から順に当てる。`scripts/fetch_redirect_counts.py` の `classify`。集計の月当時でなく実行時のリポジトリで付けるので、月の途中で直したものは転送元・今あるページに入る）:
   - Worker の経路: `workers/*/wrangler.jsonc` の `ryoei.pro` のルート（`/api/*` の `mj-ask`、`/jpml_pros.html*` の `mj-pros-redirect`）。ゾーン単位のデータセットなので Worker が返す 404 も入る
   - `_redirects` の転送元: 301 などの転送の行（`*`・`:name` を含む。200 の書き換えは除く）
+  - 今あるページ（`.html` なし）: 末尾が `/` でも `.html` でもないパスで、`<パス>.html` がリポジトリにある（`html_handling` が `none` のため `.html` を補わない。CHAT-1217-RDR-13）。`.assetsignore` の最上位のフォルダの下は除く
   - 今あるページ: パスに当たる HTML（末尾が `/` なら `index.html`、`.html` ならそのもの、どちらでもなければ `<パス>/index.html`〈末尾の `/` なしの区分〉）がリポジトリにある。`.assetsignore` の最上位のフォルダの下は除く
   - 過去にあったページ: 同じ HTML が git の履歴で消されたことがある（`git log --full-history --diff-filter=D`。ワークフローは `fetch-depth: 0` で全履歴を取る。浅いクローンでは判定せず、コメントにその旨を出す）
   - 端末が自分で取りに来るもの: `/apple-touch-icon*`・`/.well-known/*`・`/favicon*`
   - どれでもない: 残り（大半は脆弱性の探索。ボットらしい UA の除外では落ちない）
 - **失敗しても転送の分は止めない:** 404 の取得・区分けで例外が出たら、転送の CSV とコメントはそのまま書き、コメントの 404 の節を「取れなかった」の1行にする（404 の CSV は書かない）
+
+### ics・RSS の取得回数（CHAT-1217-RDR-13）
+
+同じ実行・同じ期間で、`/pro/*/plans.ics`（`clientRequestPath_like: "/pro/%/plans.ics"`、全選手の合計。選手ごとには分けない）と `/feed.xml` の件数を、UA の種類・`edgeResponseStatus`・`clientRequestScheme` ごとに数え、常設 issue #304 にコメントする（2026-12-17 の決定）。
+
+- **件数の意味:** 登録の人数ではなく「取りに来ている先が残っているか」。サーバーがまとめて取りに来るもの（集約サービス・Google カレンダー）があり、1件が何人分かは分からない。コメントにも1行で書く
+- **ボット:** 除かない（全体の件数で見る。ボットらしい UA の条件は転送・404 と同じものを変えない）
+- **UA の種類**（上から順に、UA に含む文字列で当てる。`UA_KINDS`）: Google カレンダー（`Google-Calendar`）・Apple のカレンダー（`dataaccessd`・`CalendarAgent`）・集約サービス（`OshiFeed`・`Feedly`・`Inoreader`・`Feedbin`・`NewsBlur`）・ボットらしい UA（`BOT_UA_PATTERNS` の文字列を含む。`Mozilla/` で始まるクローラーと `mj-internal` の巡回をブラウザから分ける。除きはしない）・ブラウザ（`Mozilla/` で始まる）・その他（空の UA など）。顔ぶれは CHAT-1217-RDR-11 の試しから決めた。「その他」が増えたら足す
+- **CSV:** `docs/redirect-counts/<YYYY-MM>-feeds.csv`（列 `target`・`ua_kind`・`status`・`scheme`・`count`）。UA の生の文字列は書かない（種類だけ）
+- **#304 のコメント:** 対象ごとに全体の件数と UA の種類 × 状態コードの表。`http` で来たものがあれば件数（うち 301）を1行添える。抜き取りの間隔の平均も出す。0件の対象は「取得なし」
+- **上限:** 1回の問い合わせは `maxPageSize` 種類まで（件数の多い順）。どれかの窓で届いたら、コメントに「件数は下限」と出す（CSV には書かない）
+- **失敗しても転送・404 の分は止めない:** 例外が出たら #304 へのコメントを「取れなかった」の1行にし、feeds の CSV は書かない。ワークフローの #304 の段は #568 の段が失敗しても走る（`if: ${{ !cancelled() }}`）
 
 ### 実測（2026-12-16、作業ブランチ work/1215-anl-404 での手動実行、CHAT-1215-ANL-04）
 
