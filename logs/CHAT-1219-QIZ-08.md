@@ -69,15 +69,61 @@ CHAT-1218-QIZ-07 の後、平野さんが本番の未公開のページ（#4、2
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: CHAT-1219-QIZ-08 のコミットなし。QIZ は既存の続き（最初の指示ではない）
+- 0章: ログの指示欄の末尾が指示文の最後の行と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #279: open。他セッションの着手中コメントなし（直前は自分の QIZ-07 の完了コメント）。着手中コメントを書いた
+- 未マージの work/ ブランチ: docs/notes/static-generation.md を触るのは work/1218-eks だけで、別の節（quiz の行ではない）。quiz/・generate_quiz_pages.py・assets/quiz.* を触るものはなし
+- 前提: 在籍者 1097人、誕生月を入れた今の正解にできる選手 850人、誕生月を外すと 596人、そのうち写真あり 529人（チャット側の数と一致）
+
+### 実装（008a2df4bb）
+
+- 決定24: `HINT_KINDS` から誕生月を外した。正解にできる選手 596人（±20 の範囲）
+- 決定25・26: 結果の面は「当てたときだけ一言」→「今日の選手」→選手のカード→投稿文→共有のアイコン。カードは `a.mj-quiz-player`（href は /pro/<slug>/）の中に写真（pro/ の `.mj-houou-player-photo` を写した 72px の丸）と名前（`.mj-pro-name`）・読み（`.mj-pro-sub`）。写真が無い・読み込みに失敗したときは頭の1字の丸（`is-initial`）に差し替える
+- 読み・写真は `days.json` の各日に `kana`・`img` で持たせた（答えた後に開き直した日も players.json を読まずに出せるため）。写真は個別ページの名前の面と同じ 200×200。過去の日（残す日）も出題・ヒントは変えずに読み・写真だけ今の値で埋める（`with_faces`）
+- 決定27: アイコンは生成時に HTML へ焼いた（X は `lib/sns_icons.py`、コピーは `lib/icons.py` の copy、共有は箱と矢印の新しい SVG）。JS は navigator.share が関数なら共有、無ければコピーを出す。各ボタンに aria-label と title（「X に投稿」「共有」「コピー」）
+- 決定28: 投稿文の1行目を「今日の一問 #N」にした
+- `assets/quiz.css` は pro/ の「推しの1年」のページ（scripts/pro_year_card.py）も読み、`.mj-quiz-share`・`.mj-quiz-btn` を使っている。この2つの規則は変えず、新しい部品は別のクラス（`.mj-quiz-icon` など）で足した。旧 `.mj-quiz-verdict.is-miss` だけ消した（使うのは quiz.js だけ）
+- QIZ-07 のレビューの提案1（テストの dayPage の並びが実物と違う）は同じ箇所を触ったので直した（答えの欄をヒントの前へ）
+
+### 生成物
+
+- 再生成（OGP_FONT あり）: 在籍者 1097 / 正解にできる選手 596。days.json 369日（2026-12-16〜2027-12-19）、日ごとのページ 18、/quiz/ も共有のアイコンを焼くため変わった
+- days.json の比較（前の版と）: 再生成の日（2026-12-19 JST）までの4日は出題・ヒントが同じ（読み・写真だけ足した）。今日の #4 の「誕生月: 7月」は残る。明日以降の 365日はすべて選び直し、誕生月は0件。写真の無い日は 46日（全日に読みあり）
+- OGP 画像: 明日以降の14日分を新しく描いた（行が変わるため名前も変わる）。前の画像は消さない（決定11）ので quiz/ogp/ は 35 → 49枚
+- quiz/ の外の生成物の差: なし
+
+### 検査
+
+- 決定ごとに直しを外すと落ちることを確かめた: 1行目を「ryoei.pro 今日の一問」に戻す → JS 3件落ちる／外れの一言を戻す → 1件／カードの href を変える → 2件／コピーを常に出す → 1件／HINT_KINDS に誕生月を戻す → Python 1件（明日以降の日に誕生月が無いことの検査は、再生成の前のデータでも落ちた）
+- 全テスト: `python3 -m unittest discover -s scripts/tests` OK（3552、skipped 1）、`node --test scripts/tests/js/*.test.js` 315 pass、workers/ask 367 pass
+
+### 画面（Playwright、ローカル）
+
+- 390×844 と 1920×1080、ライトとダーク、当てた・5回外れた・写真の無い選手（days.json の今日の img を空にした）・navigator.share が無い、の16枚を撮って見た
+- 16枚とも: 当てたときだけ一言、5回外れは一言なし、カードの href は /pro/ryosei.ota.40/、写真ありは 200px の画像が読めた、写真なしは「太」の丸、投稿文の1行目は「今日の一問 #4」、共有ありは X と共有（押すと navigator.share が1回呼ばれる）、共有なしは X とコピー（押すと「コピーしました」）
+- ダークでは溝の色（`--mj-n-groove`）が面と同じ #1c1c1e でアイコンの丸が見えなかったので、`.mj-quiz-icon` に `--mj-n-line` の線を足した。投稿文の地もダークでは面と同じに見えるが、前からの見た目なので変えていない
+
+### Code が決めた仮置き
+
+- 写真: 200×200 の画像を 72px の丸で出す（pro/ の名前の面と同じ）
+- 小見出し「今日の選手」をカードの上に置いた
+- コピーした後: アイコンの横に「コピーしました」（失敗は「コピーできませんでした」）を文字で出す（role=status）。消さない
+- 共有のアイコン: 44px の丸、溝の色の地と線
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eb30465d）: https://github.com/retroeater/mj-logs/tree/main/guide/eb30465d
+ガイド文書（この版を写した時点の最新、mj 284a2b11）: https://github.com/retroeater/mj-logs/tree/main/guide/284a2b11
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb30465d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb30465d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb30465d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb30465d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb30465d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb30465d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/284a2b11/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eb30465d.md
