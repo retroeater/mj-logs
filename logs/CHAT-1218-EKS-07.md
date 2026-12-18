@@ -133,7 +133,7 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-EKS-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
 - 確認用URL: なし
-- マージ: （ログと決定を cloudflare へ入れた後に書く）
+- マージ: ログと決定のみ（実装をしていない。cloudflare を取り込んだうえで cloudflare へ 8400ea4dce..add00e1c02、この最終ログは追いの push）
 - issue: #783・#782（着手中のコメントと、止めた旨のコメント。本文・状態・ラベルは変えていない）。折り返しの件の起票は手順3なので、していない
 - 判断が必要なこと:
   - 止まった理由: 合否の条件 A3 の「リンクの矩形が 44×44px 以上」は、見出しの写真のリンクが直す前から全 104 ページで 36×44px（名前の側には押せる範囲を広げない作り）なので満たせない。幅を広げると写真が読めるときの見た目が変わり、A2 と両立しない（詳細は `## 経過`）
@@ -149,12 +149,12 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8400ea4d）: https://github.com/retroeater/mj-logs/tree/main/guide/8400ea4d
+ガイド文書（この版を写した時点の最新、mj bd8028fc）: https://github.com/retroeater/mj-logs/tree/main/guide/bd8028fc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8400ea4d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bd8028fc/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8400ea4d.md
