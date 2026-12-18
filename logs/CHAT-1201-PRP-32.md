@@ -152,12 +152,12 @@ pro/ の公開（#641）の前に入れる変更を、pro/ を未公開（noinde
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bec6c0d1）: https://github.com/retroeater/mj-logs/tree/main/guide/bec6c0d1
+ガイド文書（この版を写した時点の最新、mj 1539745f）: https://github.com/retroeater/mj-logs/tree/main/guide/1539745f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec6c0d1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec6c0d1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec6c0d1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec6c0d1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec6c0d1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bec6c0d1/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bec6c0d1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1539745f.md

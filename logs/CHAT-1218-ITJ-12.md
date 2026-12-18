@@ -149,7 +149,7 @@ ITJ のチャット（2026-12-14〜12-18、CHAT-1214-ITJ-01〜CHAT-1217-ITJ-11�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
   - 3か所のうち2か所を訂正した。振り返りの節を operations.md に足した。#789 を立てた。ログと決定は cloudflare に入れた。
 - ブランチ: work/1218-itj
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-ITJ-12.md
@@ -157,10 +157,7 @@ ITJ のチャット（2026-12-14〜12-18、CHAT-1214-ITJ-01〜CHAT-1217-ITJ-11�
 - 確認用URL: なし（docs のみ）
 - マージ: ログと決定のみ（docs/decisions と docs/logs だけ）
 - issue: #789（立てた。開いたまま）
-- 判断が必要なこと:
-  - site-review.md の ITJ-08 の節の1行目（「決定（平野さん、2026-12-15）: SNS ブックの残り2セル…は手で直さず、毎朝の更新で【1】から写るのを待つ」）は、訂正していない。
-    - 前提には「平野さんの返答は無い」とあるが、平野さんは 2026-12-15 に、Code のセッションで同じ答え（「Wait for next update」）を返している。記録は ITJ-07 の節の「報告の後の回答」にある。
-    - このまま「決定（平野さん）」でよいか、チャット側の記録と突き合わせてほしい。operations.md の (v) には「Code の注」で同じことを書いた。
+- 判断が必要なこと: なし（回答: ITJ-08 の節の1行目は「決定（平野さん）」のままでよい。CHAT-1218-ITJ-13）
 - 未確認の項目:
   - SNS ブックの【1】の「櫻井良輔」の行が 1733 から 1750 に動いた理由。`source_rows()` の並び（シート・名前かな・名前）のどれが効いたかは、シートを見ないと分からない。結論（ITJ-07 の報告の誤りではない）には影響しない。
 - エラー: なし
@@ -168,12 +165,12 @@ ITJ のチャット（2026-12-14〜12-18、CHAT-1214-ITJ-01〜CHAT-1217-ITJ-11�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b57abb1a）: https://github.com/retroeater/mj-logs/tree/main/guide/b57abb1a
+ガイド文書（この版を写した時点の最新、mj 1539745f）: https://github.com/retroeater/mj-logs/tree/main/guide/1539745f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1539745f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1539745f.md
