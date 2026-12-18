@@ -54,6 +54,28 @@ Chat-Ref: CHAT-1218-EKS-09
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 同じ Chat-Ref のコミット・ログ: 0件。#780: open、着手中のコメント無し → 着手中を書いた（issuecomment-7828285558）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠け: 無し
+- 未マージの `work/` との重なり（generate_houou_pages.py・generate_top_page.py・scripts/lib/houou_race.py・assets/houou_forecast.js・league_race.js・top.js・navbar.js・style.css ほか）: work/1204-prp-nenpyo と work/1215-prp が style.css を変えている（houou の規則 5506行目付近・`.mj-pro-ics-prompt` 4755行目付近）だけ。直す箇所と照らし合わせる
+
+### 直す前の計測（a5ecf70f24、ローカルの http.server）
+条件: 390px（844、isMobile・hasTouch）と 1280px（900）。CDP でキャッシュ無効・latency 150ms・下り 1.6Mbps・上り 750Kbps・CPU 4倍遅く。cloudflareinsights だけ止める。load の5秒後まで layout-shift を足す。hadRecentInput 真はすべて 0。
+
+| ページ | 幅 | CLS（3回） | 主なずれ |
+|---|---|---|---|
+| forecast | 390 | 0.4544・0.4544・0.4544 | 約2600ms 0.4474: table#fcTable が 29→584px に伸び、下の説明文（div.mj-fc-about）が押し出される。約1772ms 0.0069: p#fcStatus「読み込み中…」（20px＋余白）が出て表の見出し・説明が 27〜28px 下がる |
+| forecast | 1280 | 0.0961・0.0961・0.0948 | 同じ型 |
+| race | 390 | 0.1252・0.1252・0.1252 | 約2528ms 0.1213: #raceNodes 14→50px、#racePlaySlot 0→44px、#raceTable 0→544px（その後 transition で 612px）。p.mj-lead が y 190→770。以後 transition の小さいずれ（0.0011 など） |
+| race | 1280 | 0.0248・0.0248・0.0248 | 同じ型 |
+| トップ | 390 | 0.1716・0.1752・0.1716 | 約3000ms 0.17（下記） |
+| トップ | 1280 | 0.0358・0.0366・0.0358 | 同じ型 |
+
+- トップの元は共通ナビではなく assets/top.js 自身。約3083ms に、h2#top_favorites（お気に入り0人の案内の見出し、+52px）と、各面の「もっと見る」ボタン（約44〜45px）を表示する。道場部 194→241、誕生日 83→127、本 263→310、番組 312→359、記事 306→353（各 nav の高さ）。`index.html` の「もっと見る」5つは `hidden` で焼かれ、JS が件数・日付から外す
+- 読み込み後の表: forecast「第43期後期 B1」18行・行 34px・表 640.5px、race「第43期前期 B1」16行＋帯2本・行 34px・表 612px（両幅同じ）
+
 <!-- guide-links -->
 ---
 
