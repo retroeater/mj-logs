@@ -138,6 +138,16 @@ hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「T
 同梱の git-guardrails-claude-code（mattpocock/skills の `skills/misc/`）は `git push` をすべて止め、ログ先行 push もできなくなるため使わない。
 
 2枚目の壁として `.claude/settings.json` の `permissions.deny` を置く（下の「permissions.deny」）。
+`cloudflare` の force push と削除は、GitHub 側の ruleset も止める（下の「cloudflare の ruleset（GitHub 側）」）。
+
+## cloudflare の ruleset（GitHub 側）
+
+ruleset `protect-cloudflare` が、経路を問わず（Bash の git のほか、GitHub MCP・REST・画面、mj-git-guard が素通りさせる `sh -c` などの形も）`cloudflare` の force push と削除を止める。
+
+- 対象は `refs/heads/cloudflare` だけ（exclude なし）。規則は `non_fast_forward`（force push の禁止）と `deletion`（ブランチの削除の禁止）の2つ。例外（Bypass list）は置かない。enforcement は active
+- 2026-12-18 に平野さんが GitHub の画面で作った（決定は docs/decisions/operations.md の「2026-12-18（CHAT-1218-BPR-07）」）。変えるときは平野さんが画面（Settings → Rules → Rulesets）で行う。
+  Code は REST の GET（`repos/retroeater/mj/rulesets`、`repos/retroeater/mj/rulesets/<id>`、`repos/retroeater/mj/rules/branches/cloudflare`）で読むだけ
+- 限界: 通常の push（マージ・bot の `chore: regenerate`・ログの追いの push）は止めない。検査の成功は必須にしていない（マージ前の check-assets の success は mj-git-guard が見る。見るのは Bash の git の push だけ）
 
 ## permissions.deny
 

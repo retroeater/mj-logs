@@ -55,6 +55,20 @@
 
 ## 経過
 
+### 着手前の確認
+
+- 0.: 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致した
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `CHAT-1218-WRT-04` のコミットは0件。`WRT` は同じチャットの続き（01〜03 はこのセッションで実施）
+- 0章ゲート: 指示文に決定（2026-12-18、平野さん）の節があり、実装はその決定の範囲
+- 作業ブランチ: work/1218-wrt-4 を origin/cloudflare（8b47d0c77a）から作った
+- 同じ論点の issue（`search/issues`、JPMLリーグ・jpml の語。クローズ済みを含む）:
+  - open で同じ論点のものは無い。#615（open）は「連続通過」の数え方の論点で、JPMLリーグを例に挙げるだけ（別の論点）
+  - #488・#497 は closed
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` の件名とログ）: 同じ目的のものは無い。
+  work/1217-prp が `_redirects`（選手の年カードの行）と `scripts/tests/test_trailing_slash_redirects.py` を変えているが、jpml/ で足す行とは別の箇所（止まらない）
+- 実行中の run: 47899610594（候補の調べもの）が 2026-12-07 から queued のまま（ジョブ0件）。この指示とは関係しない
+
 ## 報告
 
 - 状態: 対応中
@@ -71,12 +85,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 19abde6d）: https://github.com/retroeater/mj-logs/tree/main/guide/19abde6d
+ガイド文書（この版を写した時点の最新、mj 3efe8b54）: https://github.com/retroeater/mj-logs/tree/main/guide/3efe8b54
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/19abde6d.md

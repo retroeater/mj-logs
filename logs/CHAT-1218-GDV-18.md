@@ -65,15 +65,87 @@ CHAT-1218-GDV-17（文書レビュー。雛形と chat-side-operations.md の場
 - 起動時の CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
 - 作業ブランチ: ローカルの work/1218-gdv は origin/work/1218-gdv と同じ 6ef9d090c6。リモートにあり未マージで、未マージの作業を続ける指示なのでそのまま使う
 
+
+### 手順1: 前のログ・着手中・取り込み
+
+- docs/logs/CHAT-1218-GDV-17.md の `## 報告` の状態を「判断待ち / 続き: CHAT-1218-GDV-18」にした（`## 報告` はファイルの最後の一致を相手にし、`## 指示` 欄が変わっていないことを文字列の一致で確かめた）
+- #492: 最後のコメントは GDV-17 の判断待ち（このセッション）。ほかのセッションの着手中は無し。着手中のコメントを書いた（https://github.com/retroeater/mj/issues/492#issuecomment-7833213002 。本文・状態・ラベルは変えていない）
+- origin/cloudflare（8b47d0c77a）を `git merge --no-edit origin/cloudflare` で取り込んだ（1da8721d98。衝突なし、自動で解けた）。取り込んだ10コミットは SNU-16・WRT-03 のログと決定、jwrc/・saikyo/・pro/ ほかの再生成
+  - GDV-17 が変えたファイルと重なったのは docs/decisions/operations.md だけ（cloudflare 側は BPR-08・WRT-03 などの節を末尾に足し、作業ブランチ側は GDV-17 の節を末尾に足した）。git が衝突なしでまとめ、GDV-17 の節は BPR-08 の節の後ろ（5225行目）に入った。4文書・chat-routines.md・handover-archive-2026.md は重ならない
+  - 取り込みの後の `wc -c`: CLAUDE.md 21,667 / docs/handover.md 22,066 / docs/notes/chat-side-operations.md 22,177 / docs/instruction-template.md 10,327（GDV-17 の後と同じ）
+
+### 手順2: SKILL.md の直し
+
+- `docs/notes/skills.md`「入れている skill」「更新するとき」: verifier-mj は mj で作った skill で、「mj で作成した skill は、リポジトリで直接直す」。配り直し・同期の手順は要らない（平野さんの手作業も無い）。「置き場所と永続性」のとおり、リポジトリの `.claude/skills/` は次のセッションに残る
+- 直す前の行（前提と一致）: 15行目 `| 入力の部品（検索欄・候補・絞り込み） | 手順の正の項に挙げた操作をプレビューで行い、iPhone の実機の分は報告に書く | docs/instruction-template.md の入力の部品の項 |`。ほかの行は雛形の項を指していない
+- 移した先: docs/notes/chat-routines.md の「## 指示の種類ごとの確かめ」（76行目）の中の147行目「  - 入力の部品（検索欄・候補・絞り込み）を作る・変える指示の確かめ方には…」
+- コミット af1fb4150e の `git diff`:
+
+  ```diff
+  -| 入力の部品（検索欄・候補・絞り込み） | 手順の正の項に挙げた操作をプレビューで行い、iPhone の実機の分は報告に書く | docs/instruction-template.md の入力の部品の項 |
+  +| 入力の部品（検索欄・候補・絞り込み） | 手順の正の項に挙げた操作をプレビューで行い、iPhone の実機の分は報告に書く | docs/notes/chat-routines.md「指示の種類ごとの確かめ」の入力の部品の項 |
+  ```
+
+- `git grep -n 'instruction-template.md の' -- .claude scripts .github`: 0件（終了コード1）。`git grep -n 'instruction-template' -- .claude scripts .github` で出るのは mj-git-guard.py・mj-stop-tests.py（文書のサイズ・検査の判定）、rules/guide-docs.md（読み込むパス・上限）、check-assets.yml（サイズ）、sync_guides.py とそのテスト（写す対象）で、どれも文書全体を指し、移した項は指していない
+
+#### 自己レビュー（docs/notes/self-review.md）
+
+新しい文脈の general-purpose のサブエージェントに、目的・決定・`git show af1fb4150e -- .claude/skills/verifier-mj/SKILL.md`・CLAUDE.md「コード規約」の要点を渡した（自分の結論は渡していない）。観点: 移した先に項があり確かめ方の欄と噛み合うか、表のほかの行の書き方と合うか、移した5項を指す参照が `.claude`・`scripts`・`.github` に残っていないか、差分が1行だけか。結果は「要修正なし」、提案なし（1回で収束）。
+
+| 指摘 | 扱い |
+| --- | --- |
+| 要修正なし。移した先の147行目の項は移す前の雛形16行目と同じ文（末尾の「移した」の添え書きだけが違う）で、SKILL.md の確かめ方の欄と合う。書き方は表のほかの行（パス＋「節名」）と同じ形 | — |
+| 参考（範囲の外）: docs/notes/handover-archive-2026.md 1469行目に「規則は docs/instruction-template.md の入力の部品の行の一句（CHAT-1213-TSF-10）」が残る | 意図どおり（過去の事例の記録で、その時点の場所を書いたもの。archive は作業の前提にしない文書で、直さない） |
+
+### 手順3: push・check-assets・テスト
+
+- 作業ブランチへ push（6f1e123bc5..af1fb4150e）
+- check-assets.yml を work/1218-gdv（af1fb4150e、cloudflare を取り込んだ後）で手動実行: run 50246267686 は success。出力の行:
+
+  ```
+  CLAUDE.md: 21667 bytes (警告域 25600 / 上限 27648)
+  docs/handover.md: 22066 bytes (警告域 25600 / 上限 27648)
+  docs/notes/chat-side-operations.md: 22177 bytes (警告域 25600 / 上限 27648)
+  docs/instruction-template.md: 10327 bytes (警告域 12288 / 上限 14336)
+  .claude/rules/*.md の合計: 3364 bytes (警告域 8192 / 上限 10240)
+  docs/notes/chat-side-operations.md: 比較元 8b47d0c77 の 23391 bytes → 22177 bytes(警告は 23552 bytes 超で純増のとき)
+  ℹ tests 311
+  ℹ fail 0
+  Ran 3489 tests(discover は 3489 件)
+  OK
+  ```
+
+  `::warning::` は出ていない
+- 手元: `python3 -m unittest discover -s scripts/tests` 3489件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` 286件 pass・fail 0
+
+#### マージの条件
+
+| 条件 | 結果 |
+| --- | --- |
+| 新しく変えるのが SKILL.md の参照先の1行だけ（docs/decisions/・docs/logs/ を除く） | 満たす。GDV-17 の後の新しいコミットのうち docs/logs・docs/decisions の外は af1fb4150e の1行だけ（`1 file changed, 1 insertion(+), 1 deletion(-)`）。取り込みのマージコミットは cloudflare 側の変更だけ |
+| 取り込んだ後も雛形と chat-side-operations.md が警告域を下回り、純増の検知に当たらない | 満たす（10,327 < 12,288、22,177 < 25,600、22,177 < 23,391 で純増なし） |
+| 取り込んだ後の check-assets とテスト（Python・JS）が成功 | 満たす（run 50246267686 success、上の出力） |
+| 取り込みの衝突が両立するものだけ | 満たす（衝突なし。docs/decisions/operations.md の末尾の追記どうしは git が自動でまとめた） |
+| サブエージェントのレビューで直すべき指摘が残っていない | 満たす（要修正なし） |
+
+- 決定（docs/decisions/operations.md の CHAT-1218-GDV-18 の節）はマージより前のコミットに入れた
+
+### マージ
+
+- push の直前に `git fetch origin` し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真（cloudflare は 8b47d0c77a のまま）を確かめて `git push origin work/1218-gdv:cloudflare`。出力の範囲: `8b47d0c77a..9166fdbb3e`（権限判定での拒否なし）
+- 9166fdbb3e の check-runs: `Workers Builds: mj` success・`Workers Builds: mj-ask` success・notify と patrol は skipped。今回の変更（docs/・`.claude/`）はどちらも配信の対象外（`.assetsignore`）で、本番の見え方は変わらない。check-runs の成功は本番の反映の確認ではない（docs/notes/cloudflare.md「ビルド成否と本番の確認範囲（check-runs）」）
+- #492 に結果（4文書の前後のサイズと移した先）をコメントした（https://github.com/retroeater/mj/issues/492#issuecomment-7833290231 。閉じていない）
+- この最終ログは作業ブランチへ push した後、同じ版を cloudflare へ追いの push で入れる（docs/logs のみ）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1218-gdv
-- ログ: https://github.com/retroeater/mj/blob/work/1218-gdv/docs/logs/CHAT-1218-GDV-18.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-GDV-18.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-gdv
 - 確認用URL: なし
-- マージ: 未
-- issue: #492
+- マージ: 済（9166fdbb3e。`8b47d0c77a..9166fdbb3e`。fast-forward）
+- issue: #492（結果をコメントした。閉じていない）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
@@ -81,12 +153,12 @@ CHAT-1218-GDV-17（文書レビュー。雛形と chat-side-operations.md の場
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 19abde6d）: https://github.com/retroeater/mj-logs/tree/main/guide/19abde6d
+ガイド文書（この版を写した時点の最新、mj 3efe8b54）: https://github.com/retroeater/mj-logs/tree/main/guide/3efe8b54
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/19abde6d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/19abde6d.md
