@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 01:55 JST（見た範囲: 2026-12-17 23:55 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-19 02:02 JST（見た範囲: 2026-12-18 00:02 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,7 +29,6 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
-- CHAT-1219-EKS-12.md（着手 2026-12-19） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1219-EKS-12.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -40,10 +39,6 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-17 14:01 JST https://x.com/cyber_forecast/status/2133427221301961125
-  > 【事業者向け】12月17日23時（日本時間）にPHPがセキュリティリリースを予定しております。本脆弱性の影響を受けるのは一般的ではない構成に限定される等の内容が告知されています。以下のリンクを確認のうえ、必要に応じて修正パッチを適用できるよう準備をお願いいたします
-  > https://t.co/h1VJujyZTd
-  - リンク: https://www.php.net/
 - 2026-12-17 18:28 JST https://x.com/cyber_forecast/status/2133494584080744557
   > 【事業者向け】国家サイバー統括室は、年末年始におけるセキュリティに関する注意喚起を情報処理推進機構と連名で発出しました。長期休暇期間においても引き続き警戒いただくとともに、セキュリティ対策や脆弱性への対応等について、今一度確認いただくようお願いいたします。 https://t.co/cCXZCf5lnk
   - リンク: https://www.cyber.go.jp/pdf/press/261217_nenmatsunenshi.pdf
