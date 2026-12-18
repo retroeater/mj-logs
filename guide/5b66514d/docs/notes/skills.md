@@ -5,7 +5,7 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 
 ## 入れている skill
 
-すべてリポジトリの `.claude/skills/<skill名>/` に複写して置く（mj の skill は plugin で入れない。下の「plugin の扱い」）。
+すべてリポジトリの `.claude/skills/<skill名>/` に置く（取得したものは複写。mj の skill は plugin で入れない。下の「plugin の扱い」）。
 
 | skill | 呼び出し | モデルが自動で使うか | 出典 |
 |---|---|---|---|
@@ -15,12 +15,15 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 | domain-modeling | `/domain-modeling` | 使う | mattpocock/skills |
 | writing-for-agents | `/writing-for-agents` | 使う（CLAUDE.md・skill の編集で発火し得る） | mattpocock/skills |
 | cloudflare | `/cloudflare` | 使う | cloudflare/skills |
+| verifier-mj | `/verifier-mj`、組み込みの `/verify` からも読まれる | 使う（見た目・動き・生成物・Worker を変えた指示の確かめ） | mj で作成 |
 
 - `grill-me` は「Skill ツールで `grilling` を呼ぶ」、`grill-with-docs` は「`grilling` と `domain-modeling` を呼ぶ」だけの skill。
   接頭辞なしの名前で呼ぶので、複写した名前のまま通る
 - `domain-modeling`・`grill-with-docs` は `CONTEXT.md` と `docs/adr/` を作る前提で書かれている。mj ではまだ作っていない
 - `cloudflare` は同じリポジトリの別の skill（`wrangler`・`workers-best-practices`・`nextjs-on-cloudflare` など）を名前やリンクで挙げるが、
   複写していない。SKILL.md 自身が「別の skill が無ければ公式ドキュメントを使う」としている（`../nextjs-on-cloudflare/SKILL.md` へのリンクは切れる）
+- `verifier-mj` は確かめ方の文書の節への入口だけを持つ（手順の正は各文書）。名前を `verify` にしないのは、組み込みの `/verify`（Claude Code 2.1.352。変更を実物で動かして確かめる skill で、`verifier-*`・`run-*` の skill を探して使う）を上書きするため。
+  2026-12-18 に一時リポジトリで確かめた: `.claude/skills/verify/` を置くと `/verify` はその skill だけを動かし、`.claude/skills/verifier-mj/` なら組み込みの `/verify` がそれを読んで使った（CHAT-1218-BPR-05）
 
 ## 出典・ライセンス・取得時の版
 
@@ -28,6 +31,7 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 |---|---|---|
 | https://github.com/mattpocock/skills （公式マーケットプレイスの `mattpocock-skills` 1.2.3） | MIT | c55ee46073ed923f86ce59a5eb3b6d895095d1b7 |
 | https://github.com/cloudflare/skills （公式マーケットプレイスの `cloudflare` 1.0.0） | Apache-2.0 | b052c32bab7dd493513260228a36c88294f343f1 |
+| mj で作成（`verifier-mj`） | このリポジトリと同じ | — |
 
 - どちらも複写・改変・再配布を許す。条件（MIT は著作権表示と許諾文、Apache-2.0 はライセンス文の同梱と変更の明示）を満たすため、
   各 skill のディレクトリに取得元の `LICENSE` を置いた。cloudflare/skills に `NOTICE` は無い
@@ -35,7 +39,7 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 
 ## 更新するとき
 
-自動では更新しない。必要になったら手で入れ直し、上の表の sha を書き換える。
+自動では更新しない。必要になったら手で入れ直し、上の表の sha を書き換える（mj で作成した skill は、リポジトリで直接直す）。
 
 1. 一時的に plugin として取得する（`~/.claude` はセッションごとに消えるので user スコープでよい）:
    `claude plugin marketplace add anthropics/claude-plugins-official` のうえ `claude plugin install mattpocock-skills@claude-plugins-official`（cloudflare も同様）
@@ -134,6 +138,16 @@ hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「T
 同梱の git-guardrails-claude-code（mattpocock/skills の `skills/misc/`）は `git push` をすべて止め、ログ先行 push もできなくなるため使わない。
 
 2枚目の壁として `.claude/settings.json` の `permissions.deny` を置く（下の「permissions.deny」）。
+`cloudflare` の force push と削除は、GitHub 側の ruleset も止める（下の「cloudflare の ruleset（GitHub 側）」）。
+
+## cloudflare の ruleset（GitHub 側）
+
+ruleset `protect-cloudflare` が、経路を問わず（Bash の git のほか、GitHub MCP・REST・画面、mj-git-guard が素通りさせる `sh -c` などの形も）`cloudflare` の force push と削除を止める。
+
+- 対象は `refs/heads/cloudflare` だけ（exclude なし）。規則は `non_fast_forward`（force push の禁止）と `deletion`（ブランチの削除の禁止）の2つ。例外（Bypass list）は置かない。enforcement は active
+- 2026-12-18 に平野さんが GitHub の画面で作った（決定は docs/decisions/operations.md の「2026-12-18（CHAT-1218-BPR-07）」）。変えるときは平野さんが画面（Settings → Rules → Rulesets）で行う。
+  Code は REST の GET（`repos/retroeater/mj/rulesets`、`repos/retroeater/mj/rulesets/<id>`、`repos/retroeater/mj/rules/branches/cloudflare`）で読むだけ
+- 限界: 通常の push（マージ・bot の `chore: regenerate`・ログの追いの push）は止めない。検査の成功は必須にしていない（マージ前の check-assets の success は mj-git-guard が見る。見るのは Bash の git の push だけ）
 
 ## permissions.deny
 
@@ -186,7 +200,7 @@ deny に当たる呼び出しは auto モードの分類器より先に止まり
 - 故障で止めない理由: Stop では `onFailure: block` が効かず（終了コード 1・127 は続行しない。CHAT-1217-BPR-01）、故障で止め続けると全系列のセッションが終われなくなる。
   mj-git-guard（落ちたときは通さない）とは逆の倒し方
 - 回数と印は一時ディレクトリの `mj-stop-tests/<セッションID>.json`（セッションごと。コンテナが変われば消える）。入力（stdin）を JSON として読めなければセッション ID を unknown として続ける
-- 所要時間: テストを回すと、ターンの終わりに約50秒が足される（2026-12-17 のクラウドセッションで、ターンを終えてから hook が終わるまで 46〜51秒〈通った2回・落ちた1回〉。CHAT-1218-BPR-02）
+- 所要時間: テストを回すと、ターンの終わりに約50秒が足される（2026-12-17 のクラウドセッションで、ターンを終えてから hook が終わるまで 44〜51秒〈通った2回・落ちた1回〉。CHAT-1218-BPR-02）
 - 判定の試験は `scripts/tests/test_stop_tests.py`（本物のテスト一式は回さず、回すコマンドを差し替える）
 
 限界:
@@ -268,6 +282,6 @@ Chrome の Modern Web Guidance（https://developer.chrome.com/docs/modern-web-gu
 ## コンテキストの負荷
 
 モデルが自動で使う skill の description は毎セッション読み込まれる（`disable-model-invocation: true` のものは除く）。
-今の4本（grilling・domain-modeling・writing-for-agents・cloudflare）で合わせて約300トークン（plugin の `claude plugin details` の見積もりから）。
+今の5本（grilling・domain-modeling・writing-for-agents・cloudflare・verifier-mj）で合わせて約290トークン（どれも `/context` の表示の概算で、日本語の description は実際にはこれより多いことがある〈verifier-mj の description は71文字〉。2026-12-18 の `claude -p "/context"` の Skills の内訳: cloudflare ~100・domain-modeling ~60・grilling ~60・writing-for-agents ~40・verifier-mj ~30。verifier-mj を足して約30増えた。Skills の合計 7.4k は組み込みとアカウントの skill を含み、表示の丸めで足す前と同じ）。
 本文は呼ばれたときだけ読まれる（`cloudflare` は約8,700トークン、`writing-for-agents` は約3,700トークン）。
 アカウントの plugin の skill・slash command・agent の description も毎セッション読み込まれる（2026-11-03 は plugin 2件で skill 1本〈`disable-model-invocation: true`〉・agent 8本、どちらも claude-security。security-guidance は hook だけ）。

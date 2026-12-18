@@ -63,15 +63,70 @@ Chat-Ref: CHAT-1218-BPR-07
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.: このログの「指示」欄の末尾は指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: `git log --all --grep='CHAT-1218-BPR-07'` は0件。`BPR` は CHAT-1217-BPR-01 からの系列
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある。指示文の issue: なし
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも `work/1218-bpr-ruleset` は無い → `git checkout -b work/1218-bpr-ruleset origin/cloudflare`（8416fd20b2）
+- `git branch -r --no-merged origin/cloudflare` の各ブランチの `git diff --no-renames --name-only origin/cloudflare...<branch> -- docs/notes/skills.md docs/notes/branch-operations.md docs/decisions/operations.md` はどれも空 → 止まらない
+
+### 手順1（REST の GET。作成・変更・削除はしていない）
+
+| 読んだもの | 結果 |
+|---|---|
+| `gh api repos/retroeater/mj/rulesets` | 1件: id 29874540、name `protect-cloudflare`、target `branch`、source_type `Repository`、enforcement `active`、created_at・updated_at 2026-12-18T04:20:05Z |
+| `gh api repos/retroeater/mj/rulesets/29874540` | conditions.ref_name: include `["refs/heads/cloudflare"]`・exclude `[]`。rules: `deletion`・`non_fast_forward` の2つ。`bypass_actors: []`、`current_user_can_bypass: "never"` |
+| `gh api repos/retroeater/mj/rules/branches/cloudflare` | `deletion`・`non_fast_forward` の2つ（どちらも ruleset_id 29874540） |
+
+前提（1件・名前・target・active・対象は cloudflare だけで exclude なし・規則2つ・例外なし）とすべて一致 → 止まらない。作った時刻 04:20:05Z は 13:20 JST
+
+### 手順2（コミット ed3f6be824）
+
+- 同じ趣旨の記述を探した: `grep -rn -iE "ruleset|ブランチの保護|branch protection|force.?push|強制 ?push|non.fast.forward|--force"`（docs/notes・.claude/rules・docs/decisions/operations.md・CLAUDE.md・docs/handover.md）と「保護」。当たったのは docs/notes/skills.md「git の hook（mj-git-guard）」の deny の表の force push・削除の行、docs/notes/branch-operations.md「マージを戻すとき」の末尾の行。「ブランチの保護は無い」の趣旨の記述は無かった
+- 置いた場所: docs/notes/skills.md に節「cloudflare の ruleset（GitHub 側）」を「git の hook（mj-git-guard）」の直後（「permissions.deny」の前）に足した（名前・対象・2つの規則・例外なし・作った日と人・変えるときの画面の場所・Code は GET だけ・限界）。「git の hook（mj-git-guard）」の末尾の「2枚目の壁」の行の後に、その節を指す1行を足した
+- 置き換え: docs/notes/branch-operations.md「マージを戻すとき」の末尾「cloudflare への force push は mj-git-guard が止める（…）ので」→「mj-git-guard（Bash の git）と GitHub の ruleset（経路を問わない）が止める（…「git の hook（mj-git-guard）」「cloudflare の ruleset（GitHub 側）」）ので」。同「ブランチを削除するとき」のリモートの項に「`cloudflare` の削除は GitHub の ruleset も経路を問わず止める」を足した
+- 変えなかった記述: docs/notes/cloud-sessions.md「ブランチの削除」の「消す push は mj-git-guard が止める」と CLAUDE.md「ブランチ運用」の同じ趣旨の行は、どのブランチでも当たる hook の説明で誤りではない（CLAUDE.md は変えない指示）
+- docs/decisions/operations.md: CHAT-1218-BPR-02 の節の「保留: `cloudflare` ブランチの ruleset…」の行末に「→ 決定: 2026-12-18（CHAT-1218-BPR-07）」を添え、「2026-12-18（CHAT-1218-BPR-07）」の節を足した
+
+### 手順3
+
+- check-assets を ed3f6be824 で手動実行（run 50224245029）→ success。サイズの行: CLAUDE.md 21667・docs/handover.md 22211・docs/notes/chat-side-operations.md 23391・docs/instruction-template.md 12284（警告域 12288）・`.claude/rules/*.md` の合計 3364 bytes。どれも警告域の内で、`::warning::` は出ていない
+- 注釈に「failure: 鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」が1件ある。前の指示の run 50203072051（CHAT-1218-BPR-06）にも同じ注釈があり、この差分の前からのもの（ジョブは success）
+
+### マージ
+
+- 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` → 真（取り込み不要、衝突なし）。差分は `docs/decisions/operations.md`・`docs/logs/CHAT-1218-BPR-07.md`・`docs/notes/branch-operations.md`・`docs/notes/skills.md` だけ
+- `git push origin work/1218-bpr-ruleset:cloudflare` → `8416fd20b2..448edd040d`（fast-forward の通常の push。ruleset の拒否は出なかった）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-bpr-ruleset
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-BPR-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/8416fd20b2...448edd040d
+- 確認用URL: なし
+- マージ: 済み（`8416fd20b2..448edd040d`）。ruleset を作った後も、マージの push（通常の push）は通った
+- issue: なし
+- 判断が必要なこと:
+  - 置いた場所: 設定の記録は docs/notes/skills.md の新しい節「cloudflare の ruleset（GitHub 側）」（「git の hook（mj-git-guard）」の直後）。置き換えは docs/notes/branch-operations.md「マージを戻すとき」の末尾の行（force push を止めるのは hook と ruleset の両方）と「ブランチを削除するとき」のリモートの項（`cloudflare` の削除は ruleset も止める）。「ブランチの保護は無い」の趣旨の記述は無かった
+  - CLAUDE.md「ブランチ運用」と docs/notes/cloud-sessions.md「ブランチの削除」の「消す push は mj-git-guard が止める」は、どのブランチにも当たる hook の説明で誤りではないので変えていない
+  - check-assets の注釈に「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」の failure が1件ある。この差分の前の run（CHAT-1218-BPR-06）にも出ていて、ジョブは success
+- 未確認の項目:
+  - ruleset が force push・削除を実際に拒否するかは試していない（試すと cloudflare への force push・削除を送ることになるため）。読んだのは REST の GET の設定だけ
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8416fd20）: https://github.com/retroeater/mj-logs/tree/main/guide/8416fd20
+ガイド文書（この版を写した時点の最新、mj 5b66514d）: https://github.com/retroeater/mj-logs/tree/main/guide/5b66514d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b66514d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b66514d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b66514d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b66514d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b66514d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b66514d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bf85b0a2.md
