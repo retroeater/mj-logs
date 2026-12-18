@@ -47,15 +47,41 @@ CHAT-1218-WRT-06 の「判断が必要なこと」への答えを記録し、未
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.: 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致した
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `CHAT-1218-WRT-07` のコミットは0件。`WRT` は同じチャットの続き
+- 0章ゲート: 指示文に決定（2026-12-18、平野さん）の節があり、作業はその範囲（記録とマージ）
+- 「マージ: 承認済み」の範囲: jpml/（work/1218-wrt-4）を未公開のまま。止まる条件に当たらないとき
+- #787 は open
+- CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
+- 作業ブランチ: work/1218-wrt-4 はリモートにあり未マージ。ローカルは origin/work/1218-wrt-4 と同じ（d8fdabeded）
+
+### 記録（手順1）
+
+- CHAT-1218-WRT-06 のログの `## 報告` の状態に `/ 続き: CHAT-1218-WRT-07` を足した（`## 指示` 欄が変わっていないことを diff で確かめた）
+- docs/decisions/houou.md に「2026-12-18（CHAT-1218-WRT-07）」の節を足した
+- docs/notes/jpml-top.md: 通過の2部門の範囲（0件になるときだけ全員、1件以上残るときは50位・55人で切る、`whole_ties` は公開の後も残す）と、規定なしの1行の折り返しはそのままでよいことを、確定として書いた
+
+### 取り込みと確かめ（手順2）
+
+- `git merge --no-edit origin/cloudflare` → 24388ffcb1。衝突なし（cloudflare 側の差は docs/logs と docs/instruction-template.md などの docs だけ）
+- 50265355283（regenerate-page、houou/ouka/jwrc/wrcr、dry_run、compare_ref: origin/cloudflare、24388ffcb1）: success。変わったファイル 0件、比べの終了コード 0、「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」「compare: 差分なし」
+- 50265358279（check-assets、24388ffcb1）: success
+- 前提の「マージ後の push で regenerate-page.yml が再生成を走らせる見込み」は実物と違う: regenerate-page.yml の起動は `workflow_dispatch` と `workflow_call` だけで、push では走らない。push で走るのは regenerate-sitemap.yml（cloudflare への `**.html` の push。`update_sitemap_lastmod.py --from-git` はサイトマップにある URL の lastmod だけを直し、jpml/ はサイトマップに無いので足さない）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e299f975）: https://github.com/retroeater/mj-logs/tree/main/guide/e299f975
+ガイド文書（この版を写した時点の最新、mj 6abf9083）: https://github.com/retroeater/mj-logs/tree/main/guide/6abf9083
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e299f975.md
