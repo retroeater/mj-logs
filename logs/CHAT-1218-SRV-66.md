@@ -1,0 +1,74 @@
+# CHAT-1218-SRV-66
+
+- 着手日時: 2026-12-18
+- 対象issue: #775
+- ブランチ: work/1218-srv（CHAT-1218-SRV-65 の続き）
+- 着手時HEAD: 4189ebe421（SRV-65 の報告のコミット）
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：ケーキと輪の土台（CHAT-1218-SRV-65）を cloudflare へマージする（#775）
+Chat-Ref: CHAT-1218-SRV-66
+マージ: 承認済み（チャットで）
+貼る時機: いつでも
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。未マージの work/1218-srv を続けて使う（CHAT-1218-SRV-65 の変更をそのままマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+CHAT-1218-SRV-65 で作り、判断待ちで止めたケーキと輪の土台（`pro/marks.json`・`assets/marks.js`・見た目・`navbar.js` の読み込み・決定の記録）を、新しい変更を足さずに cloudflare へマージする。
+決定（2026-12-18、平野さん）
+
+* SRV-65 のプレビューを iPhone で明暗とも見て、見た目に問題なし。マージしてよい（判断が必要なこと 1 への回答）
+* 受け持ちの外のファイルの確認（CHAT-1209-SRV-13 と同じ形）: PRP のチャットが `scripts/generate_pro_pages.py` の差分を「入れてよい（直す点なし）」、TOP のチャットが `navbar.js` の差分を「入れてよい（直す点なし）」と返した（平野さん経由の伝言、2026-12-18）
+
+前提（チャット側。平野さんの決定ではない）
+
+* チャット側の判断（SRV-65 の判断が必要なこと 2・3・4・5 への答え）:
+   * 2: 誕生日のキーは、Code が書いた5日分（昨日〜3日後）のままにする。指示文の「昨日〜3日後の4日分」はチャット側の書き誤り。5日分は 2026-12-18 の決定5「誕生日の前後4日分」のどちらの読みも含み、増える量も小さいため
+   * 3: テストの穴（頭の1字の丸だけのリンクの行き先の判定、`scripts/tests/js/fake_dom.js` の `textContent`）は、この指示では直さず、次の指示（slug の手がかりを足す指示）で直す
+   * 4・5: 返事は要らない（撮影でデータを差し替えたこと、お気に入りの誕生日の行に今の時点でケーキが付くことは了承）
+* PRP の返事の要点: `prepare(today=today)` は元から `today` を受ける形で食い違わない。`pro/marks.json` が毎朝変わるのは `pro/plans.json` と同じで問題ない。sitemap の lastmod は html だけを相手にする。PRP の未マージのブランチ（work/1215-prp・work/1217-prp・work/1204-prp-nenpyo）とは同じ箇所が重ならない。同姓同名は今は0組
+* TOP の返事の要点: `mjNavBand()` は `navbar.js` の最上位で条件なしに呼ばれ、`navbar.js` を読むページはすべて通る。TOP に未マージのブランチは無い。work/1218-srv は返事の時点で cloudflare より31コミット遅れていたので、取り込んでから確かめること
+* TOP の任意の提案（この指示では扱わない）: (a) `/pro/marks.json` の要求が全ページで1本増える件は、.json の既定の配信（`max-age=0, must-revalidate`・ETag で 304）を SRV-63 で確かめ済みなのでこのままとする (b) トップの誕生日の面をなくすときに `assets/marks.js` の `NO_CAKE`（`[data-top-birthdays]`）を外す件は、面をなくす伝言に添える
+
+手順
+
+1. #775 が open か、他セッションの着手中コメントが無いかを確かめ、#775 に着手のコメントを書く（本文・状態・ラベルは変えない）。work/1218-srv の HEAD が SRV-65 の報告の後に変わっていないか（SRV-65 の報告の後のコミットがログだけか）を確かめる。origin/cloudflare を取り込み、テスト（Python と node）をすべて流す。CHAT-1218-SRV-65 のログの `## 報告` の状態の末尾に `/ 続き: CHAT-1218-SRV-66` を足す
+2. 取り込んだ後に、印の無いページの撮り比べを SRV-65 と同じページ・同じ方法でやり直す（本番 ryoei.pro とプレビュー）。上の「決定」と「チャット側の判断」2・3 を docs/decisions/pros.md の SRV-65 の節の後に記録する（ドキュメントのみ）
+3. cloudflare へマージし、本番で `https://ryoei.pro/pro/marks.json` が返ること（初回は毎朝の再生成の前なら、マージで入った版か 404 かを書く）と、任意の1ページで `assets/marks.js` が読まれ、コンソールにエラーが無いことを確かめる。本番の反映が15分たっても確かめられなければ、判断待ちにせず「未確認の項目」に書いて完了にする。#775 に結果をコメントする
+
+止まる条件
+
+* #775 が閉じている、他セッションの着手中コメントがある
+* work/1218-srv に、SRV-65 の報告の後にログのほかのコミットがある
+* 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+* 取り込んだ後に、テストが1件でも通らない
+* 取り込んだ後の撮り比べで、既知のノイズ（CHAT-1213-SRV-55 などのログのとおり）のほかの違いが出た
+* `scripts/generate_pro_pages.py`・`navbar.js` の差分が、PRP・TOP に見てもらった差分（SRV-65 のログ `## 経過`「受け持ちの外のファイルの差分」）から変わった（取り込みによる行番号のずれだけは除く）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり（止まる条件に当たったらマージしない）
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-SRV-66.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj b57abb1a）: https://github.com/retroeater/mj-logs/tree/main/guide/b57abb1a
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md
