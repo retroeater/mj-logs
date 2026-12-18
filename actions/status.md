@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 16:46 JST
+- 書き出した時刻: 2026-12-18 16:49 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 16:45 | workflow_dispatch | work/1218-wrt-4 | in_progress | #2903（50250682063） |  |
+| 2026-12-18 16:45 | workflow_dispatch | work/1218-wrt-4 | success | #2903（50250682063） | 2分13秒 |
 | 2026-12-18 16:40 | workflow_dispatch | work/1218-wrt-4 | success | #2902（50250056421） | 2分16秒 |
 | 2026-12-18 16:33 | workflow_dispatch | work/1218-wrt-4 | failure | #2901（50249115270） | 1分17秒 |
 | 2026-12-18 16:13 | workflow_dispatch | work/1218-gdv | success | #2900（50246267686） | 1分25秒 |
@@ -50,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 16:45 | check_run | cloudflare | skipped | #4125（50250806435） | 0分01秒 |
 | 2026-12-18 16:41 | check_run | cloudflare | skipped | #4124（50250164047） | 0分01秒 |
 | 2026-12-18 16:36 | check_run | cloudflare | skipped | #4123（50249533793） | 0分08秒 |
 | 2026-12-18 16:32 | check_run | cloudflare | skipped | #4122（50248956689） | 0分01秒 |
 | 2026-12-18 16:29 | check_run | cloudflare | skipped | #4121（50248581716） | 0分09秒 |
-| 2026-12-18 16:16 | check_run | cloudflare | skipped | #4120（50246720573） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -283,7 +283,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 16:45 | workflow_dispatch | work/1218-wrt-4 | in_progress | #1501（50250704676） |  |
+| 2026-12-18 16:45 | workflow_dispatch | work/1218-wrt-4 | success | #1501（50250704676） | 3分15秒 |
 | 2026-12-18 16:33 | workflow_dispatch | work/1218-wrt-4 | success | #1500（50249112694） | 2分34秒 |
 | 2026-12-18 16:29 | workflow_dispatch | work/1218-wrt-4 | success | #1499（50248515749） | 2分40秒 |
 | 2026-12-18 16:29 | workflow_dispatch | work/1218-wrt-4 | success | #1498（50248506864） | 0分58秒 |
