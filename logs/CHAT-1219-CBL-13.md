@@ -99,6 +99,17 @@ Chat-Ref: CHAT-1219-CBL-13
 
   （37行目は11節、41行目は12節。7節・10節の「ログの投稿の行を読めなかった」と、ほかの5通りの全節は同じ）
 - 手順2 作業ブランチでの手動実行（`.claude/rules/workflows.md`）: fetch-cyber-forecast.yml の dry-run（run 50412333344、head 2d13553bf6）は success。表示名は新しい名前で出て、「実行」「Claude の changelog の取得」「Claude の公式ブログの取得」がすべて success
+- 手順2 自己レビュー（docs/notes/self-review.md。新しい文脈のサブエージェントに、目的・決定と `git diff origin/cloudflare...HEAD -- scripts .github`、CLAUDE.md「コード規約」を渡した）。1回目で要修正なし:
+
+  | 指摘 | 扱い |
+  |---|---|
+  | 7件とも直っている（1: 名前を引くワークフロー・スクリプト・テスト・docs なし。2: `result_error` の呼び出し3か所のうち7節・10節は既定の「投稿」のまま。古いコードに新しいテストを当てて落ちるのは「投稿」が「エントリ」「記事」になる2件だけ。3: U+2028・U+2029 を片方ずつ外すとどちらでも落ちる。4: `HTTPException` を外すと IncompleteRead の subTest が落ち、ブログのテストも壊れない。5〜7: 動きは変わらず、docstring の中身も正しい） | 問題なし |
+  | 提案: `changelog_section` の docstring が新しい引数 `item` に触れていない | 意図どおり（`latest` も同じ docstring には書かず、`changelog_lines` の docstring に両方を書いている形に合わせた） |
+  | 提案: 名前を変えると、Actions の画面のほかに mj-logs の `status.md` の「名前:」の行（`scripts/actions_status.py` が `wf.get('name')` を出す）も変わる | 報告に書いた（status.md の見出しはファイルのパスなので壊れるものは無い。morning.md はワークフローの名前を出さない） |
+
+- 手順3 取り込み: `git fetch origin cloudflare` で 6721673886 まで進んでいたので `git merge --no-edit origin/cloudflare`（8f18743e43）。入ったのは CHAT-1218/1219-EKS の assets・style・docs・JS のテストで、このブランチの変えたファイルと重ならず、衝突なし
+- 手順3 取り込みの後: `python3 -m unittest discover -s scripts/tests` は OK（skipped=1）、`node --test scripts/tests/js/*.test.js` は pass 323・fail 0。差分（`git diff --no-renames --name-only origin/cloudflare...HEAD`）は `.github/workflows/fetch-cyber-forecast.yml`・`docs/decisions/automation.md`・`docs/logs/CHAT-1219-CBL-13.md`・`scripts/fetch_claude_blog.py`・`scripts/morning_report.py`・`scripts/tests/test_fetch_claude_changelog.py`・`scripts/tests/test_morning_report.py` で範囲の内
+- 手順3 check-assets.yml を HEAD（8f18743e43）で手動実行: run 50413337248 は success
 
 ## 報告
 
@@ -116,12 +127,12 @@ Chat-Ref: CHAT-1219-CBL-13
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 67216738）: https://github.com/retroeater/mj-logs/tree/main/guide/67216738
+ガイド文書（この版を写した時点の最新、mj 01f53152）: https://github.com/retroeater/mj-logs/tree/main/guide/01f53152
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/67216738/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bac48687.md
