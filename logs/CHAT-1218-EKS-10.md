@@ -51,15 +51,52 @@ CHAT-1218-EKS-09（#780 読み込みのときのずれの直し。判断待ち�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep`）
+- CHAT-1218-EKS-09 のログ: 作業ブランチにある
+- #780・#782・#783: いずれも open。「状況:」ラベルは無い（#780 は「分野: パフォーマンス」「分野: UI/UX」「対象: index」、#782 は「分野: UI/UX」「対象: pro」、#783 は「分野: UI/UX」「対象: video_wayhome」「対象: video_mtsuku」）
+- 指示欄の末尾: 指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチの変更（`git diff --stat origin/cloudflare...HEAD`、取り込み前）: 22 ファイル＋このログ。EKS-09 の報告のファイルと同じで、報告に無いコード・生成物の変更は無い
+- ahead 10・behind 9（チャット側の前提と同じ）
+
+### 取り込み（3784f1e6eb）
+- EKS-09 のログの `## 報告` の状態に ` / 続き: CHAT-1218-EKS-10` を足した（`## 指示` 欄は変えていない）
+- `git merge origin/cloudflare`（e910c5adc1 まで）: 衝突なし
+- cloudflare 側の9コミット（CHAT-1218-ZTI-02 の鳳凰戦の全体の順位で鳳凰位を1位に数える直し、CHAT-1218-GWS-01 のログ）で変わったもの: `assets/league.js`、`scripts/generate_houou_pages.py`（`pending_counts()` と `outputs()` の `results.standings()` の呼び出し）、`scripts/lib/results.py`、`scripts/tests/js/league_tip.test.js`、`scripts/tests/test_houou_pages.py`、houou/players・houou/results の JSON、docs
+- 3ページの生成物（houou/forecast/index.html・houou/race/index.html・index.html）・`style.css`・`style.min.css`・EKS-09 で変えた JS（houou_forecast.js・league_race.js・top.js・top.css）・`generate_top_page.py` には cloudflare 側の変更は入っていない。`generate_houou_pages.py` は同じファイルだが、変わったのは成績の JSON の全体の順位の部分で、EKS-09 の `forecast_rows()`・`race_reserve()` とその呼び出しには触れていない
+- 手元の再生成は sheets-reader の鍵が無いので走らない（`SHEETS_READER_SA_KEY` が無い。EKS-09 と同じ）。マージの後の自動の再生成で確かめる
+
+### 取り込んだ後のテスト
+- `python3 -m unittest discover -s scripts/tests`: Ran 3489 tests、OK（skipped=1）
+- `node --test scripts/tests/js/*.test.js`: tests 286、pass 286、fail 0
+
+### 取り込んだ後の CLS と矩形（EKS-09 と同じ条件、各1回）
+手元の http.server で、取り込んだ後の作業ブランチ（3784f1e6eb）と取り込み前の cloudflare（e910c5adc1、別の worktree）を並べて測った。道具は EKS-09 の ls.js・cmp.js。2つの版の同じページ・幅は同時に測った（CPU は4倍遅くしたうえで分け合う）。トップの note の画像（assets.st-note.com）はこのセッションのネットワークで拒否され、両方の版で同じく読めない。
+
+| ページ | 幅 | 取り込み後の CLS（入力なし） | cloudflare（e910c5adc1） | EKS-09 の直した後 | 読み込み後の矩形の差（cloudflare と） |
+|---|---|---|---|---|---|
+| houou/forecast/ | 390 | 0.0019 | 0.4474 | 0.0019 | 0（46 個、scrollHeight 1030 = 1030） |
+| houou/forecast/ | 1280 | 0.0004 | 0.0948 | 0.0004 | 0（46 個） |
+| houou/race/ | 390 | 0 | 0.1252 | 0 | 0（123 個、scrollHeight 913 = 913） |
+| houou/race/ | 1280 | 0 | 0.0248 | 0 | 0（123 個） |
+| トップ | 390 | 0.0016 | 0.1752 | 0.003 | 0（95 個、scrollHeight 2208 = 2208） |
+| トップ | 1280 | 0.0003 | 0.0358 | 0.0003〜0.0006 | 0（95 個） |
+
+- 入力ありの CLS: 取り込み後は race 390 の 0.0001 のほかは 0。cloudflare 側は forecast 390 で 0.0069、race 390 で 0.0001
+- 止まる条件（0.1 を超える・矩形が違う）には当たらない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ea7c91ca）: https://github.com/retroeater/mj-logs/tree/main/guide/ea7c91ca
+ガイド文書（この版を写した時点の最新、mj e408cd56）: https://github.com/retroeater/mj-logs/tree/main/guide/e408cd56
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea7c91ca/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea7c91ca/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea7c91ca/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea7c91ca/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea7c91ca/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ea7c91ca/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bf85b0a2.md
