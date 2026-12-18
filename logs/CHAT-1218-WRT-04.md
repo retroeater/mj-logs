@@ -1,7 +1,7 @@
 # CHAT-1218-WRT-04
 
 - 着手日時: 2026-12-18
-- 対象issue: （起票する）
+- 対象issue: #787（作る）・#788（公開）
 - ブランチ: work/1218-wrt-4
 - 着手時HEAD: 8b47d0c77a
 
@@ -68,6 +68,32 @@
 - 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare` の件名とログ）: 同じ目的のものは無い。
   work/1217-prp が `_redirects`（選手の年カードの行）と `scripts/tests/test_trailing_slash_redirects.py` を変えているが、jpml/ で足す行とは別の箇所（止まらない）
 - 実行中の run: 47899610594（候補の調べもの）が 2026-12-07 から queued のまま（ジョブ0件）。この指示とは関係しない
+
+### issue の起票
+
+- #787「JPMLリーグの成績ページ jpml/ を未公開で作る」（作る issue。着手中のコメントに公開の issue の番号を書いた）
+- #788「JPMLリーグの成績ページ jpml/ を公開する」（公開の issue。本文に公開の決定〈時期・メニューの位置〉と段2のチェックリスト）
+
+### 実装（コミット 42df0ace03）
+
+- `generate_houou_pages.py`:
+  - 大会の設定 `JPML`（sheet「JPML」・dir jpml・noindex・`rows` 0〜2,000・部門は `PASS_DIVISIONS`・`final_titles` は「JPMLリーグ」・`result_index` は公式の「JPMLリーグ」のページ〈https://www.ma-jan.or.jp/title-fight/jpml.html 、題が「JPMLリーグ - 日本プロ麻雀連盟」であることを確かめた〉・`result_urls` は空〈第1期の成績表が出たら足す〉）
+  - 項目 `waive_floor`（規定に届く在籍者が0人の部門だけ外す。`waived_floors()`。ランキングの集計・ⓘ の1行・個人成績の部門別・AI 検索のデータの注記に効く）
+  - 項目 `first_term`（行が0ならトップだけを空の状態で出す・ランキングの部門が0件でも止めない〈「該当する選手はいません」の1行〉・「タイトル」タブに決勝の行が無くても止めない）
+  - ほかの大会は両方とも偽で、出力の分岐はどれも偽のときに今までと同じ
+- `lib/ranking.py` の `CONTESTS["JPML"]`（WRC と同じ規定）、`scripts/generate_jpml_pages.py`、`regenerate.py` の `jpml_pages`
+- `_redirects`（wrcr/ と同じ行）、`check-assets.yml` の許可リスト、`navbar.js` の分岐（白地のナビ・帯の幅。メニューの項目は足さない）、AI 検索の系統（`ASK_SECTION_DIRS`・`SECTIONS`・ask-worker.md の表）、`style.css` の `.is-jpml`（期の欄の幅）
+- OGP 画像 `img/ogp/jpml/index-white.png`（`build_ogp_image.py`。同じ字体で `img/ogp/wrcr/` の `--check` が一致することを先に確かめた）
+- 文書: `docs/notes/jpml-top.md`（新規）・league-pages-compare.md の列と項目の行・static-generation.md「ページの一覧」・redirects.md・ogp.md
+- テスト: `scripts/tests/test_jpml_pages.py`（11件）。`test_race_stopped.py` は行の無い jpml/ を飛ばす
+- `jpml/index.html` はローカルで `load_rows` を空にして書いた（シートが空のときと同じ道筋）。本物のシートでの生成はワークフローで確かめる
+- AI 検索の大会の文脈とデータ（`data-jpml.json`・Worker の大会）は足していない（行が0で、答えるデータが無いため。仮置き。「判断が必要なこと」）
+
+### 今回と無関係に落ちていたテスト（コミット 6aa821b16e、別のコミット）
+
+- `workers/ask/test/tie.test.mjs` の「問われた順位の同率」が origin/cloudflare でも落ちる（`git worktree` で確かめた）。原因は CHAT-1218-WRT-02 の第20期の反映（0c9f7b455d）で、WRC の通過回数の並びが「石立11・客野／山脇／末続10」から「末続／石立11・客野／山脇10」に変わり、実データを読む「同率の2位（3人）」の期待が崩れた
+- 毎朝の run-daily が回すテストで、12/18 04:00 JST の回（50132789019）は反映の前で success。**次の回（12/19 04:00 JST）で落ちる見込み**
+- 期待を「同率の3位（客野直・山脇千文美の2人）」に直した（別のコミット。cloudflare へは、この作業ブランチのマージか単独のマージで入る）
 
 ## 報告
 
