@@ -73,15 +73,56 @@ CHAT-1215-SRV-63 の判断が必要なこと（#775 issuecomment-7764277844、�
 
 ## 経過
 
+### 着手前の確認
+
+- 着手時HEAD: e299f9757f（origin/cloudflare。ヘッダの「未記入」はこの行で埋める）
+- Chat-Ref の重複: 同じ Chat-Ref のコミットなし。`SRV` は SRV-52 からの続きで重複なし
+- #775: open。コメントは SRV-63 の自分のもの1件だけ（他セッションの着手中コメントなし）。同じ主題の open の issue は検索で #775 のほかに無し
+- 着手コメント: issuecomment-7836174058（本文をシェルの heredoc〈引用符付き EOF、展開なし〉で作った。Write で書く規則から外れたので記す）
+- 0章ゲート: CLAUDE.md 21803B・handover.md 22211B（警告域 25600 未満）。cloudflare の直近のコミットは docs のみ
+- 未マージの work/ ブランチで同じファイルに触れるもの（同じ関数・節ではないので止まらない）:
+  - work/1204-prp-nenpyo: generate_pro_pages.py の年表の関数群（marks_json・main・run_check は触れていない）
+  - work/1215-prp: generate_pro_pages.py の定数（別の行）・close_button・head
+  - work/1218-wrt-4: navbar.js の 404 の分岐（mjNavBand の外）と style.css
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+
+### 決定の記録（コミット 455de01143）
+
+- docs/decisions/pros.md に 2026-12-18 の節（答え1〜9、トップの誕生日の面を外す決定、#393 のチャット側の案）。site-review.md に 2026-12-11 の決定2件（minify・Bootstrap を外し切る）
+- CHAT-1215-SRV-63 の報告の状態を「判断待ち / 続き: CHAT-1218-SRV-65」へ
+
+### 実装（コミット 50fb0da0b9）
+
+- `scripts/generate_pro_pages.py`: `marks_json()` と定数 `MARKS_FILE`・`MARKS_BIRTHDAY_DAYS`・`MARKS_LIVE_DAYS`。`main()` が `pro/marks.json` を書き、`run_check()` も通す。誕生日は昨日〜3日後、輪は今日と明日（読む側が端末の日本時間の今日で引くため、生成と表示の日がずれても今日のキーがある）
+  - 指示文の「昨日〜3日後の4日分」は日数が合わない（昨日〜3日後は5日）。5日分のキーを書いた（どちらの読みも含む）。下の「判断が必要なこと」
+- `assets/marks.js`（新規）: 今日の印が1件でもあるときだけ `assets/marks.css` を読み、読み終えてから写真を包む（読む前に包むと読み上げの文字とケーキの線画が一瞬そのまま見えるため）。印の無い日は JSON 1本を読むだけで DOM も CSS も変えない
+  - slug は 行の `data-slug` → `/pro/<slug>/` へのリンク → 候補の `data-suggest-key`（slug の形のときだけ）→ 個別ページの名前の面（`.mj-pro-face`、パスの slug）の順
+  - 決定4: 輪の日、名前の文字が無い（写真だけの）リンクは `/pro/<slug>/#pro_plans` へ。#23 は写真を `<a href="#pro_plans">` で包む（`#pro_plans` があるときだけ）
+  - 読み上げ: リンクが aria-label を持てばその末尾に「、今日が誕生日」など、無ければリンク・候補の末尾に見えない文字を足す
+  - 決定8: `.mj-pro-recent-link`（28px のチップ）は付けない。32px の候補（行の中でない `.mj-houou-suggest-photo`）は `is-tight` でケーキを内側へ（はみ出し 3px）
+  - トップの誕生日の面（`[data-top-birthdays]`）はケーキを付けない（輪は付く）
+  - 頭の1字の丸への差し替え（`img.replaceWith`）は包みの中で起き、丸が最初の子になるので輪は残る。後から足した写真は MutationObserver で付ける
+- `assets/marks.css`（新規）: style.css に置かなかったのは、印の無い日・ページの CSS を1バイトも変えないため（撮り比べの差を印のある写真だけにする）。暗い配色の範囲は style.css の `--mj-n-*` が暗くなる範囲と同じ。番組のページは常に暗い
+- `navbar.js`: `mjNavBand()` の nav.js の後に `assets/marks.js` を同じ形で足す（3行と注記1行）。帯の描画と nav.js の読み込みの順は変えない
+- テスト: `scripts/tests/test_marks.py`（5件）、`scripts/tests/js/marks.test.js`（11件）、`scripts/tests/test_navbar.py` の読み込み先の期待を2か所直した
+- お気に入りの誕生日の行（#29）は `/pro/<slug>/` へのリンクなので今の時点でケーキが付く（決定9の向きと同じ。行の形は次の指示で見る）
+- docs/notes/pro-pages.md に「丸い写真のケーキと輪」の節と出力の一覧の `marks.json`
+- テスト: `python3 -m unittest discover -s scripts/tests` 3494件 OK（skipped 1）、`node --test scripts/tests/js/*.test.js` 297件 pass
+- 公開: `assets/` は既存の公開ディレクトリ（check-assets の許可リストの追加は要らない）。`pro/marks.json` は pro/ の中
+
+### プレビューの用意
+
+- 作業ブランチで `regenerate-page.yml` を target_page=pro_pages で手動実行（run 50267640920）。pro/marks.json をブランチに作るため（鍵が要るのでこのコンテナでは生成できない）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e299f975）: https://github.com/retroeater/mj-logs/tree/main/guide/e299f975
+ガイド文書（この版を写した時点の最新、mj 6abf9083）: https://github.com/retroeater/mj-logs/tree/main/guide/6abf9083
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e299f975/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6abf9083/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e299f975.md
