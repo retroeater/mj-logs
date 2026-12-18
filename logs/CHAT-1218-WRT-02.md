@@ -374,6 +374,33 @@ jwrc/results/越野沙耶佳.json (新しいファイル)
 jwrc/results/阿部龍之介.json (新しいファイル)
 ```
 
+### 手順3: 本番の再生成（cloudflare・`dry_run: false`・同じ対象）
+
+- 起動の直前にも実行中の run を見た（queued の 47899610594〈候補の調べもの、ジョブ 0件〉だけ）
+- run 50229237366（https://github.com/retroeater/mj/actions/runs/50229237366 ）: success。再生成のコミット **0c9f7b455d**（「chore: regenerate jwrc/ pro/ …」。題の対象の並びは regenerate.py が触りうるパスで、実際の変更は下のとおり）
+- コミットの変更 **273件** = dry_run の271件（パスの一覧を突き合わせて完全に一致）＋ `sitemap-pages.xml`（jwrc/ の12 URL の lastmod が 2026-12-14 → 2026-12-18）・`sitemap-pro.xml`（pro/ の88 URL の lastmod だけ。lastmod 以外の行の変更 0。91ページのうち3ページは前から 2026-12-18 だったとみられる）。どれも (i)・(ii) に入り、(iii) は 0件
+- 照合（生成物 `jwrc/race/20-0.json`〈第20期の全93人。results は在籍者だけなので、全員が載る順位変動のデータで照らした〉と CHAT-1218-WRT-01 の「(a)」「(c)」の表）:
+
+| 見る値 | WRT-01 の表 | 生成物 | |
+|---|---|---|---|
+| 人数 | 93 | 93 | 一致 |
+| 1位 | 町田志織 276.5 | 町田志織 276.5 | 一致 |
+| 最下位 | 93位 小川尚哉 ▲164.8（第1節のみ） | 小川尚哉 -164.8（end 1） | 一致 |
+| 「結果」 | 通過 30・敗退 63 | 通過 30・敗退 63 | 一致 |
+| 合計の和（全員） | 1,637.1 | 1,637.1 | 一致 |
+| 合計の和（第5節まで出た人） | 84人・3,207.0 | 84人・3,207.0 | 一致 |
+| 第1〜5節の人数・和 | 93・▲80.7／92・324.5／89・529.4／86・222.1／84・641.8 | 同じ | 一致 |
+
+- 行ごとにも、並び・名前・合計・出た節の数・「結果」が WRT-01 の TSV と 93行すべて一致（違い 0）。revert は要らない
+- 本番の反映: コミット 0c9f7b455d の check-run は `Workers Builds: mj` success（2026-12-18T05:05:31Z）・`Workers Builds: mj-ask` success（05:05:30Z）。本番（UA に `mj-internal`、`?v=` に未使用の値）で:
+  - `jwrc/race/20-0.json` HTTP 200、中身は生成物とバイト単位で同じ。`jwrc/results/町田志織.json` HTTP 200、第20期の行 `[20, 0, "予選", 1, "通過", 276.5, [112.6, 100.1, -17.8, 46.8, 34.8]]`
+  - Playwright（Chromium）で描いた画面: 順位変動 `jwrc/race/` の題が「第20期」で、第1〜5節の列と順位が出る。個人成績 `jwrc/players/?name=町田志織` の期別の先頭が「20期 +276.5 1位 通過」、名前の面は「最高到達 予選通過 5回（20期・16期・15期 等）」「出場 10期（通過5回）」、ページの説明は「（第1期〜第20期）」
+  - 確かめたのは本番の HTML・JSON と、このセッションのブラウザでの描画まで
+- 12人の名前（WRT-01 の「(b)」）: check・再生成とも、名前に関わる警告・止まりは無い。jwrc/results に新しく出来たのは 11人（12人のうち楊旭暉・エドウィンを除く10人と、別名の先の今里邦彦）。楊旭暉・エドウィンは pro/ の名簿に無く（在籍者だけを載せる既存の形）、個人成績・pro/ のページは無い。順位変動の第20期の表には載る
+- #365 に結果をコメント: https://github.com/retroeater/mj/issues/365#issuecomment-7830881131 （本文・状態・ラベルは変えていない）
+- 決定を docs/decisions/operations.md の「2026-12-18（CHAT-1218-WRT-02）」に足した
+- cloudflare へ入れる前に `git merge origin/cloudflare`（再生成のコミットなど。衝突なし）
+
 ## 報告
 
 - 状態: 対応中
@@ -390,12 +417,12 @@ jwrc/results/阿部龍之介.json (新しいファイル)
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e596c8f2）: https://github.com/retroeater/mj-logs/tree/main/guide/e596c8f2
+ガイド文書（この版を写した時点の最新、mj b126717d）: https://github.com/retroeater/mj-logs/tree/main/guide/b126717d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e596c8f2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eff74071.md

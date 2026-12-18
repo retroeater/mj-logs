@@ -115,14 +115,22 @@ check-assets の run に毎回、failure の注釈「鍵の形（AKIA）を含�
   check-runs の annotations は0件（`annotations_count` 0）。leak.md の failure の注釈は出ず、ほかの新しい注釈・失敗も無し。
 - 差分の範囲: `git diff --no-renames --name-only origin/cloudflare...HEAD` は `scripts/tests/test_sync_all_logs.py` とログ（と決定）だけ。scripts/tests/ の外のコードは変えていない。
 
+### マージ
+
+- `git merge origin/cloudflare`（0c9f7b455d、bot の再生成のみ。衝突なし）で取り込み、作業ブランチへ push（283ecbcb62..b126717db7）。
+- push 直前に再 fetch、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git diff --no-renames --name-only origin/cloudflare...HEAD` は `docs/decisions/security.md`・`docs/logs/CHAT-1218-PCR-12.md`・`scripts/tests/test_sync_all_logs.py` だけ。
+- `git push origin work/1218-pcr:cloudflare`: `0c9f7b455d..b126717db7  work/1218-pcr -> cloudflare`。
+- マージの後の cloudflare の check-assets の手動実行: run 50229697782（head b126717db7）success、job 154916551733 の annotations は0件（`annotations_count` 0）。leak.md の注釈は出ていない。
+- scripts/ は配信の対象外（`.assetsignore`）で、ページの見た目・配信は変わらない。プレビュー・本番の確かめは対象外。
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1218-pcr
-- ログ: https://github.com/retroeater/mj/blob/work/1218-pcr/docs/logs/CHAT-1218-PCR-12.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-PCR-12.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-pcr
-- 確認用URL: なし
-- マージ: 未
+- 確認用URL: なし（scripts/tests/ のテストだけの変更で、配信されるファイルは変えていない）
+- マージ: 済（b126717db7）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし
