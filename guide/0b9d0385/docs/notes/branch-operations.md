@@ -81,7 +81,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 
 クラウドセッションではブランチを削除しない（docs/notes/cloud-sessions.md「ブランチの削除」）。
 
-- リモート: 消す push（`--delete`・`-d`・`:<ブランチ>`）は mj-git-guard が止める（docs/notes/skills.md「git の hook（mj-git-guard）」）。
+- リモート: 消す push（`--delete`・`-d`・`:<ブランチ>`）は mj-git-guard が止める（docs/notes/skills.md「git の hook（mj-git-guard）」）。`cloudflare` の削除は GitHub の ruleset も経路を問わず止める（同「cloudflare の ruleset（GitHub 側）」）。
   マージ済みの `work/*` は `cleanup-branches.yml`（`scripts/delete_merged_branches.py`）が消す。マージ済みの判定（完全な履歴で `origin/cloudflare` の祖先か）・
   未マージを残すこと・削除したブランチ名と先頭 SHA の記録はこのスクリプトが行う（docs/notes/github-actions.md の一覧の `cleanup-branches.yml` の行）
 - ローカル: 消さなくてよい（コンテナとともに消える）。`git branch -D` は mj-git-guard が止める
@@ -173,7 +173,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
    戻した後に対象のページの生成物が戻った版のスクリプトの出力と一致するか（再生成のコミットか「変更なし」）を確かめる
 5. 戻したことと、戻しのコミットの SHA・範囲を issue にコメントする
 
-cloudflare への force push は mj-git-guard が止める（docs/notes/skills.md「git の hook」）ので、履歴を書き換えて戻すことはしない。
+cloudflare への force push は mj-git-guard（Bash の git）と GitHub の ruleset（経路を問わない）が止める（docs/notes/skills.md「git の hook（mj-git-guard）」「cloudflare の ruleset（GitHub 側）」）ので、履歴を書き換えて戻すことはしない。
 
 ## 文章をコマンドに渡すとき（CLAUDE.md「コミットのルール」から移した）
 
