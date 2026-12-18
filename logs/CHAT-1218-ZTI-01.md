@@ -55,6 +55,25 @@
 
 ## 経過
 
+### 着手前の確認（2026-12-18）
+
+- 0: ログの「指示」欄の末尾が指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致することを確かめた
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- `ZTI` の重複: `git log --all -E --grep 'CHAT-[0-9]{4}-ZTI-'` と `docs/logs/CHAT-*-ZTI-*.md` の追加の履歴とも0件
+- 作業ブランチ: `work/1218-zti` はローカル・リモートとも無く、`git checkout -b work/1218-zti origin/cloudflare`（c30ee26）で作った
+- issue の検索（REST `search/issues`、is:issue、クローズ済み含む。「全体の順位」「全体 順位」「通期 進行中」「standings」「全体 人数」「鳳凰 全体」）:
+  同じ論点（最新の前期の全体の順位・人数に進行中の A1・A2 を数える）の issue は無い。近いもの: #595（open、進行中の期で通期を印で判断する。論点が別）、#541（closed、A1・A2 の前後を通期に直す）。指示文に対象 issue は無いので着手中のコメントは書かない
+- `standings(` の参照（`grep -rn "standings(" scripts`）:
+  - `scripts/lib/results.py:94` 定義
+  - `scripts/lib/results.py:143` `player_data()` の docstring
+  - `scripts/generate_houou_pages.py:1600` `outputs()` の `player_files()`（鳳凰戦・女流桜花・WRC の生成が共通で通る唯一の呼び出し）
+  - `scripts/tests/test_houou_pages.py:199`・`:760` 検査
+- 前提の実物: `standings()` は94行目〜、`leagues_data()` は714行目〜、呼び出しは1600行目。記述どおり（通期の行の無い期の A1・A2 は `units` に無く 0人として数える。`pending` は後期がまだ無い最新の前期の通期のリーグの選手 {名前: 段}、鳳凰位も段0で入る）
+- 未マージの work/（`git branch -r --no-merged origin/cloudflare`、11本: 1103-ryo5・1115-rsc-autowrite・1130-prp-pre・1204-prp-nenpyo・1209-aic-fail・1215-anl・1215-prp・1217-prp・1218-eks・1218-qiz-fix・1218-zti〈自分〉）:
+  `scripts/lib/results.py`・`scripts/generate_houou_pages.py`・`scripts/tests/test_houou_pages.py` を変えるブランチは無い（各ブランチとの `git diff --stat origin/cloudflare...<branch> -- <3ファイル>` が空）
+- 「在籍の人数」は、積み上げ棒と同じ元（`leagues_data()` の pending、「鳳凰」シートのその期の通期の行。プロの在籍の有無で絞らない）の人数と読んだ。`standings()` も在籍の有無で絞らずに全選手の行で数えているため
+
+
 ## 報告
 
 - 状態: 対応中
