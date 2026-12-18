@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 16:49 JST（見た範囲: 2026-12-17 14:49 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-18 17:21 JST（見た範囲: 2026-12-17 15:21 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -12,6 +12,7 @@
 - 2026-12-18 09:34 regenerate-page.yml failure（workflow_dispatch・work/1218-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50193597813
 - 2026-12-18 10:03 regenerate-page.yml failure（workflow_dispatch・work/1218-zti）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50197802317
 - 2026-12-18 16:33 check-assets.yml failure（workflow_dispatch・work/1218-wrt-4）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/50249115270
+- 2026-12-18 17:19 check-assets.yml in_progress（workflow_dispatch・work/1218-wrt-5） https://github.com/retroeater/mj/actions/runs/50255726646
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -29,6 +30,7 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1218-WRT-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-WRT-05.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -72,18 +74,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-17 05:12 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133294172589232285
-  > Our engineers who migrated the Messages API from Python to Rust barely knew the language.
-  >
-  > @arvin and @bharat discuss how the team gave Claude a goal, the logs, and telemetry to check its work.
-  >
-  > Watch the full conversation: https://t.co/lLP1mbSlBd https://t.co/FqOA4dGWJR
-  - リンク: https://www.youtube.com/watch?v=fTWF6Z_CdyA
-  - リンク: https://x.com/ClaudeDevs/status/2133294172589232285/video/1
-- 2026-12-17 05:12 JST @claudedevs（返信） https://x.com/claudedevs/status/2133294174309073168
-  > We also published this blog post detailing our approach to the Rust migration:
-  > https://t.co/RUy2ULUxGm
-  - リンク: https://www.anthropic.com/research/migrating-api-to-rust
 - 2026-12-17 05:32 JST @claudeai（投稿） https://x.com/claudeai/status/2133299265791316265
   > Radical Health gives cancer patients anywhere in the US an expert opinion on what their treatment would look like with the world’s top oncologists, plus 24/7 nursing support.
   >
