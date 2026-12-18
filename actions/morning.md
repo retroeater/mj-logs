@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 15:33 JST（見た範囲: 2026-12-17 13:33 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-18 16:03 JST（見た範囲: 2026-12-17 14:03 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -11,6 +11,7 @@
 - 2026-12-18 02:08 regenerate-page.yml failure（workflow_dispatch・work/1217-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50109904543
 - 2026-12-18 09:34 regenerate-page.yml failure（workflow_dispatch・work/1218-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50193597813
 - 2026-12-18 10:03 regenerate-page.yml failure（workflow_dispatch・work/1218-zti）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50197802317
+- 2026-12-18 16:01 regenerate-saikyo.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/50244608991
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -28,6 +29,7 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1218-SNU-16.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-SNU-16.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -71,19 +73,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-17 04:00 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133275978743087178
-  > The Anthropic Rust SDK is now in public beta 🦀
-  >
-  >  Use the full Messages API and Claude Managed Agents from Rust.
-  >
-  >  To install: `cargo add anthropic` https://t.co/0GuA79p2fb
-  - リンク: https://x.com/ClaudeDevs/status/2133275978743087178/video/1
-- 2026-12-17 04:00 JST @claudedevs（返信） https://x.com/claudedevs/status/2133275979447750746
-  > Share your feedback with us on GitHub: https://t.co/VmDTjX6X2Q
-  >
-  > Read more in the docs: https://t.co/XdZYEQ6eYr
-  - リンク: https://github.com/anthropics/anthropic-sdk-rust
-  - リンク: https://platform.claude.com/docs/en/cli-sdks-libraries/sdks/rust
 - 2026-12-17 05:12 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133294172589232285
   > Our engineers who migrated the Messages API from Python to Rust barely knew the language.
   >
