@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 14:06 JST
+- 書き出した時刻: 2026-12-18 14:09 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 14:04 | workflow_dispatch | work/1218-pcr | in_progress | #2897（50229434227） |  |
+| 2026-12-18 14:06 | workflow_dispatch | cloudflare | success | #2898（50229697782） | 1分18秒 |
+| 2026-12-18 14:04 | workflow_dispatch | work/1218-pcr | success | #2897（50229434227） | 1分00秒 |
 | 2026-12-18 14:01 | workflow_dispatch | work/1218-gws | success | #2896（50229004083） | 1分04秒 |
 | 2026-12-18 14:00 | workflow_dispatch | work/1218-bpr-handover | success | #2895（50228930438） | 1分04秒 |
 | 2026-12-18 13:23 | workflow_dispatch | work/1218-bpr-ruleset | success | #2894（50224245029） | 1分03秒 |
-| 2026-12-18 13:16 | workflow_dispatch | work/1218-gws | success | #2893（50223424527） | 1分28秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-18 14:00 | check_run | cloudflare | skipped | #4104（50228858474） | 0分01秒 |
-| 2026-12-18 14:00 | check_run | cloudflare | skipped | #4103（50228830174） | 0分01秒 |
-| 2026-12-18 13:57 | check_run | cloudflare | skipped | #4102（50228466942） | 0分01秒 |
-| 2026-12-18 13:56 | check_run | cloudflare | skipped | #4101（50228437451） | 0分01秒 |
-| 2026-12-18 13:19 | check_run | cloudflare | skipped | #4100（50223767481） | 0分11秒 |
+| 2026-12-18 14:07 | check_run | cloudflare | skipped | #4109（50229812867） | 0分01秒 |
+| 2026-12-18 14:07 | check_run | cloudflare | skipped | #4108（50229807886） | 0分00秒 |
+| 2026-12-18 14:07 | check_run | cloudflare | skipped | #4107（50229780965） | 0分01秒 |
+| 2026-12-18 14:07 | check_run | cloudflare | skipped | #4106（50229775991） | 0分10秒 |
+| 2026-12-18 14:05 | check_run | cloudflare | skipped | #4105（50229521020） | 0分01秒 |
 
 ## check-image-links.yml
 

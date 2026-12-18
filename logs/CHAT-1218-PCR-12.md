@@ -98,6 +98,23 @@ check-assets の run に毎回、failure の注釈「鍵の形（AKIA）を含�
 - 対象を外すと落ちるか: `scripts/sync_guides.py` の `print(f'::error::…')` の行を一時的に `pass` にすると (b) が落ちる（`'…docs/notes/leak.md' not found in 'guide: CLAUDE.md\n…'`）。外した変更は戻した（`git status` は test のみ）。
 - 参考（変えていない）: 手元の discover の出力に `::error::「R_昇降級予測」のブックが未設定です(lib/houou_live.py の SPREADSHEET_ID)` が2行出る。run_tests_parallel.py の出力には出ず、run 50224245029 の annotations にも無い。この指示の対象外。
 
+### 手順3: レビューと作業ブランチの check-assets
+
+- サブエージェントのレビュー（docs/notes/self-review.md。新しい文脈の general-purpose に目的・決定・`git diff origin/cloudflare...HEAD -- scripts/`・コード規約を渡した）
+  - 1回目（d1724b60d1）: 要修正なし。サブエージェント側でも、直す前の写しで (a) が落ちること、`sync_guides.py` の print を外すと (b) が落ちること、`run_tests_parallel.py` 3489 件 OK・`::error` 0件、`fd_output()` の中で例外が出ても fd 1・2 が戻り dup した fd が残らないことを実測。提案3件。
+  - 2回目（283ecbcb62、1回目の後の差分だけ）: 要修正なし・提案なし。`LC_ALL=C LANG=C` でも同じテストが OK。参考として「`-X utf8=0` で ASCII を強制すると本番の `sync_all_logs.script` の `text=True` の読みで落ちる（直す前の基点でも落ちる）」との記述あり。通常の環境と C ロケールでは起きないため扱わない。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: テストの `script()` が子の stderr も受けて捨てる（落ちたときの traceback が出なくなる）ことをコメントに書く（test_sync_all_logs.py 89行） | 直した（283ecbcb62） |
+| 提案2: `fd_output()` の一時ファイルに `encoding='utf-8'` を明示する（32行） | 直した（283ecbcb62） |
+| 提案3: `fd_output()` は with の中で例外が出ると受けた出力を捨てる | 意図どおり（例外のときは leaked を読まない。実害なし） |
+
+- 283ecbcb62 で `python3 scripts/run_tests_parallel.py` 3489 件 OK、`python3 -m unittest scripts.tests.test_sync_all_logs` 16 件 OK。
+- 作業ブランチの check-assets の手動実行: run 50229434227（head 283ecbcb62）は success、job 154915702822（check）success。
+  check-runs の annotations は0件（`annotations_count` 0）。leak.md の failure の注釈は出ず、ほかの新しい注釈・失敗も無し。
+- 差分の範囲: `git diff --no-renames --name-only origin/cloudflare...HEAD` は `scripts/tests/test_sync_all_logs.py` とログ（と決定）だけ。scripts/tests/ の外のコードは変えていない。
+
 ## 報告
 
 - 状態: 対応中
@@ -114,12 +131,12 @@ check-assets の run に毎回、failure の注釈「鍵の形（AKIA）を含�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eff74071）: https://github.com/retroeater/mj-logs/tree/main/guide/eff74071
+ガイド文書（この版を写した時点の最新、mj b126717d）: https://github.com/retroeater/mj-logs/tree/main/guide/b126717d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eff74071/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eff74071.md
