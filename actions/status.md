@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 15:25 JST
+- 書き出した時刻: 2026-12-18 15:28 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -281,11 +281,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-18 15:27 | workflow_dispatch | cloudflare | queued | #1496（50240145896） |  |
+| 2026-12-18 15:25 | workflow_dispatch | work/1218-wrt-3 | success | #1495（50239915840） | 1分23秒 |
 | 2026-12-18 14:03 | workflow_dispatch | cloudflare | success | #1494（50229237366） | 1分35秒 |
 | 2026-12-18 14:00 | workflow_dispatch | cloudflare | success | #1493（50228880208） | 1分15秒 |
 | 2026-12-18 13:59 | workflow_dispatch | work/1218-wrt-2 | success | #1492（50228693272） | 1分08秒 |
-| 2026-12-18 13:44 | workflow_dispatch | work/1218-whn | success | #1491（50226919317） | 1分00秒 |
-| 2026-12-18 13:14 | push | cloudflare | success | #1490（50223136865） | 2分35秒 |
 
 ## regenerate-saikyo.yml
 
