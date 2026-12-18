@@ -88,15 +88,60 @@ CHAT-1218-EKS-09（#780 読み込みのときのずれの直し。判断待ち�
 - 入力ありの CLS: 取り込み後は race 390 の 0.0001 のほかは 0。cloudflare 側は forecast 390 で 0.0069、race 390 で 0.0001
 - 止まる条件（0.1 を超える・矩形が違う）には当たらない
 
+### マージ
+- ログと決定（docs/decisions/site-review.md の EKS-10 の節）を e408cd562d で作業ブランチへ push
+- 公開対象の検査（check-assets.yml）を作業ブランチで手動実行: run 50222926888、e408cd562d、success
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1218-eks:cloudflare`。push の出力の範囲: `e910c5adc1..e408cd562d  work/1218-eks -> cloudflare`
+
+### マージの後
+- e408cd562d の check-run: 「Workers Builds: mj」completed・success（summary にプレビューの URL が無い本番のもの）。ほかに regenerate・check・sync・houou_seat_issue が success、ほかは skipped
+- 自動の再生成（regenerate-page.yml）: run 50223136865、success。対象は17ページ（about_page・houou_pages・top_page など）、「変更をコミット・push」の手順は「変更なし」で、再生成のコミットは出ていない（cloudflare の先頭は e408cd562d のまま）
+- 本番（2026-12-18 04:17 UTC、UA に mj-internal）: /・/houou/forecast/・/houou/race/ と assets/top.js・top.css・league_race.js・houou_forecast.js、style.min.css を取り、作業ブランチの同じファイルとバイト単位で一致（いずれも 200）
+- #780 にマージの結果のコメント（issuecomment-7829990071）。閉じていない。本文・ラベルは変えていない
+
+### #782・#783
+- 本文とコメントを読んだ
+  - #782: EKS-08 の結果のコメントに、レビューの提案3件（検査の確かめを強める形）と「列の幅の好みの直しは、マージの後に本番で見てから別の指示で行う予定」がある。提案3件は、今の検査（`TopTableWidthTest`）が直しを外すと落ち、about/ に当たらないことを今の規則の書き方で確かめているので、症状に残る作業ではないと判断し、別の issue は要らないとした。好みの直しは、平野さんの申告が「問題なし」なので直す点は無いものとした（変えたい点が出たら別の issue）
+  - #783: 残るもの（名前の次の行に回る・押せる幅）は #785（open）で扱う。レビューの提案（丸の CSS の書き方）は測って差が 0px なので変えない。残る作業なし
+- 「状況:」ラベル: どちらにも無い
+- 実機の確かめの結果をコメントしてから閉じた: #782（issuecomment-7829993516）、#783（issuecomment-7829994155）。state_reason は completed
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/work/1218-eks/docs/logs/CHAT-1218-EKS-10.md
+- 比較URL: https://github.com/retroeater/mj/compare/e910c5adc1...e408cd562d
+- 確認用URL: なし（本番で確かめた。プレビューは見ていない）
+- マージ: した（承認済み）。範囲 e910c5adc1..e408cd562d（EKS-09 の直し、取り込み 3784f1e6eb、EKS-09・EKS-10 のログと決定）。この報告のログは docs/logs のみの追いの push で cloudflare に入れる
+  - 取り込みで入った cloudflare 側の変更（9コミット）: 鳳凰戦の全体の順位で鳳凰位を1位に数える直し（CHAT-1218-ZTI-02: assets/league.js、scripts/generate_houou_pages.py の `pending_counts()` と `results.standings()` の呼び出し、scripts/lib/results.py、テスト、houou/ の成績の JSON）と docs。衝突なし。3ページの生成物・style.css・style.min.css・EKS-09 で変えた JS と top.css・generate_top_page.py には入っていない。generate_houou_pages.py は同じファイルだが EKS-09 の `forecast_rows()`・`race_reserve()` とは別の箇所。マージの後の自動の再生成で3ページは変わらなかった
+  - 取り込んだ後のテスト: unittest 3489 件 OK（skipped 1）、node 286 件 pass
+  - 取り込んだ後の CLS（入力なし、各1回。括弧は取り込み前の cloudflare）: forecast 390 0.0019（0.4474）・1280 0.0004（0.0948）、race 390 0（0.1252）・1280 0（0.0248）、トップ 390 0.0016（0.1752）・1280 0.0003（0.0358）。EKS-09 の直した後と同じ水準。読み込み後の矩形は取り込み前の cloudflare と 3ページ×2幅とも差 0
+  - check-run（e408cd562d）: 本番の「Workers Builds: mj」success。自動の再生成 run 50223136865 success（変更なし、再生成のコミットは無し）
+  - 本番: 3ページと JS・CSS・style.min.css が作業ブランチの版とバイト単位で一致（04:17 UTC）
+- issue:
+  - #780: マージの結果・直した後の値・範囲の外として残るもの・実機で見てもらうページをコメント。閉じていない（本文・ラベルは変えていない）
+  - #782: 閉じた。レビューの提案3件は検査を強める形で症状に残る作業ではないので、別の issue は要らないと判断。列の幅の好みの直しは平野さんの「問題なし」で直す点なしとした
+  - #783: 閉じた。残るものは #785 で扱う
+- 判断が必要なこと:
+  - #782 の「列の幅の好みの直し」（EKS-08 の決定で、マージの後に本番で見てから別の指示で行う予定だったもの）は、iPhone の「問題なし」で直す点なしと読んで閉じた。変えたい点があれば別の issue で
+  - レビュー: この指示ではコードを書き換えていない（取り込みは衝突なし、EKS-09 の差分は EKS-09 でレビュー済み）ので、サブエージェントのレビューは受けていない。EKS-09 のレビューを受けていないコメントだけの直し（b398af720b）もそのままマージした（平野さんが聞いたうえで承認）
+- 未確認の項目:
+  - 実機（iPhone の Safari）で見てもらう本番のページと操作（#780 を閉じる前）:
+    - https://ryoei.pro/houou/forecast/ : 開いてすぐ、表とその下の段落が後から下へ動かないこと。読み込みの後の表が前と同じに見えること
+    - https://ryoei.pro/houou/race/ : 開いてすぐ、表とその下が下へ動かないこと。最後の節まで並んで表示されること
+    - https://ryoei.pro/ : 開いてすぐ、お気に入り・誕生日・道場部・書籍などの面が下へずれないこと。「もっと見る」が前と同じ所に出て押せること（★を付けていない状態と付けた状態の両方）
+- エラー: なし（手元で `regenerate.py --changed` を走らせ、鍵が無く鳳凰戦などが止まった。作業ツリーは変わっていない）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e408cd56）: https://github.com/retroeater/mj-logs/tree/main/guide/e408cd56
+ガイド文書（この版を写した時点の最新、mj 8416fd20）: https://github.com/retroeater/mj-logs/tree/main/guide/8416fd20
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e408cd56/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8416fd20/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bf85b0a2.md

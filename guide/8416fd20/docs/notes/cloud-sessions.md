@@ -106,16 +106,16 @@ GitHub MCP の道具は無い（2026-12-09 に別の2つのセッションで実
 2026-12-13 に get_environment の実物（環境「Claude-iPhone」の許可するホスト 23個）に合わせた（CHAT-1213-PRP-179）。
 
 - `*.google.com`（実物の形。個別のホストからこの形に変えた日は未確認で、2026-11-15 の get_environment〈CHAT-1115-WBK-02 のログ〉には既にこの形）: `docs.google.com`（スプレッドシートの gviz・htmlview。2026-10-21 からの生成は Sheets API〈`sheets.googleapis.com`〉で読むので使わない。`check-sheets-reader.yml` のログインなしの比べと、非公開にする前の確かめだけ）・`calendar.google.com`（2026-09-28。放送対局の予定表の公開カレンダーを読むため、#448）を含む
-- `*.googleusercontent.com`（CSV エクスポートのリダイレクト先。2026-10-21 までのフィルタ検知 #432 が使っていた）
+- `*.googleusercontent.com`（CSV エクスポートのリダイレクト先。2026-10-21 までのフィルタ検知 #432 が使っていた。2026-12-18 に外した: スクリプト・ワークフローの参照が無いため〈記事「Rethinking Claude Code best practices」の「外へ出るものを絞る」。決定は docs/decisions/operations.md の CHAT-1218-BPR-02 の節〉。Claude Code の update_environment で外し、平野さんが承認の画面で認めた。前後の get_environment で、この3件〈下の `www.gstatic.com`・`ekidata.jp` と合わせて〉だけが減り、残り21件は同じ）
 - `www.ma-jan.or.jp`、`x.com`、`pbs.twimg.com`、`*.youtube.com`（実物の形。`www.youtube.com`・`img.youtube.com` を含む。この形に変えた日は未確認で、2026-11-15 の get_environment には既にこの形）、`ryoei.pro`、`thumbnail.image.rakuten.co.jp`
   （`ron2.jp` は 2026-09-28 に外した。龍龍への依存の廃止で、生成・検査が接続しなくなったため）
 - `*.cloudflare.com`（2026-09-28。公式ドキュメント `developers.cloudflare.com` と公式ブログ `blog.cloudflare.com` を読むため。CW-11 で両方 200 を確認）
 - `*.workers.dev`（2026-09-28。本番の Worker と作業ブランチのプレビューの確認用。CW-14 で両方 200 を確認。URL はログに書かない）
 - `saikouisen.com`・`npm2001.com`・`rmu.jp`・`mu-mahjong.jp`（2026-10-05。最高位戦・協会・RMU・麻将連合の公式サイトの選手一覧・プロフィールを読むため、#500。4つとも 200 で読めた）
-- `www.gstatic.com`（2026-10-13。Google Charts の `loader.js`。旧方式のページをヘッドレス Chrome で確かめるため、#548・#141。旧方式のページは #582 で消したので、今は使わない。足したときに既存の一覧が置き換わり、平野さんが直した。SNM-13 で一覧の全部が届くことを確認）。
+- `www.gstatic.com`（2026-10-13。Google Charts の `loader.js`。旧方式のページをヘッドレス Chrome で確かめるため、#548・#141。旧方式のページは #582 で消したので、今は使わない。足したときに既存の一覧が置き換わり、平野さんが直した。SNM-13 で一覧の全部が届くことを確認。2026-12-18 に外した〈理由と手順は上の `*.googleusercontent.com` と同じ〉）。
   `ssl.gstatic.com`（CategoryFilter のボタンの画像）は許可していない。ヘッドレス Chrome で読み込みの失敗がコンソールに出るが、表示の確かめには影響しない
 
-- `ekidata.jp`・`nlftp.mlit.go.jp`（2026-10-29。「ログ」の駅の一覧のオープンデータを比べて取るため、#367・#639。2つとも 200 で読めた。
+- `ekidata.jp`・`nlftp.mlit.go.jp`（2026-10-29。「ログ」の駅の一覧のオープンデータを比べて取るため、#367・#639。2つとも 200 で読めた。`ekidata.jp` は 2026-12-18 に外した〈使っていないため。理由と手順は上の `*.googleusercontent.com` と同じ〉。
   駅データ.jp はダウンロードに会員登録が要るので使わず、国土数値情報〈`nlftp.mlit.go.jp`〉の鉄道・行政区域を `scripts/build_station_list.py` が取る。docs/notes/log-stations.md）
 - `times.abema.tv`・`kinmaweb.jp`・`mahjong-saikyosen.com`（2026-10-31。Claude API の調べもの B・D の資料に ABEMA TIMES・キンマweb・最強戦の公式サイトを使うため〈B は最強戦の過去の順位、#630〉。docs/decisions/automation.md の CHAT-1031-RSC-02 の節「クラウドの環境のネットワークに … を許可した」）
 - `mahjong-saikyosen.jimdoweb.com`（2026-11-04。最強戦の旧公式〈2013年ごろ〉の結果一覧のページの作りを確かめるため、#469。平野さんが足す決定〈docs/decisions/automation.md の CHAT-1104-RSC-05 の節〉。2026-11-13 の CHAT-1113-RSC-15 のログに「ネットワークは許可済み」）
