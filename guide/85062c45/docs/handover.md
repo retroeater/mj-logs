@@ -6,11 +6,11 @@
 **この文書は現状・ルール・次にやることだけを書く。** 実装記録は `docs/notes/`、issue単位の経緯は GitHub Issues、過去の履歴は
 `docs/notes/handover-archive-2026.md`。書き方・容量は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
 
-最終更新: 2026-12-13
+最終更新: 2026-12-18
 
-- **閉じた #390 の行を5章の表から外した（本番での自動更新・削除の権限の確かめは #765 へ）**
-- **本番反映のゲートは設けないと決めた（#170 を閉じた。2章の本番反映の行を直した）**
-- **最強戦の再生成は予約の起動では月曜だけにした（#564。契機の参照の行を直した）**
+- **閉じた #490 の行を5章の表から外し、#490・#619 を「残り」とする括弧を直した**
+- **2章の「プラン」の行に Workers Paid（月 $5）を足した**
+- **6章の表に `houou-forecast-eval.md` を足した（2026-12-14）**
 
 ---
 
@@ -49,7 +49,7 @@ GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切�
 | ドメイン | `ryoei.pro` / `www.ryoei.pro`。DNS・レジストラともCloudflare |
 | 旧環境 | GitHub Pages。**無効化済み**（#84） |
 | ビルド | **なし**。静的ファイルをそのまま配信する |
-| プラン | **Cloudflare Pro**（2026年9月9日〜）。$25/月 |
+| プラン | **Cloudflare Pro**（ryoei.pro のゾーン、2026年9月9日〜）。$25/月。アカウントは Workers Paid（月 $5、2026-10-21〜。`docs/notes/cloudflare.md`「ビルド時間の見積もり」） |
 
 公開しないファイルは `.assetsignore`（CLAUDE.md「構成」「方針」、#133）。
 `_redirects`（先頭行は CLAUDE.md「禁止事項」）・`html_handling`・canonical の基準（#560）・`_headers`（CSP とキャッシュ制御、#92）は `docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」。
@@ -150,8 +150,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | #550 | アクセス解析の導入の検討（利用者の画面幅・Cloudflare Pro の要否） | `docs/notes/design.md` の最小の画面幅（360px、2026-10-18）を見直す材料。外部ドメインへの依存（4章）に注意 |
 | #186 | アクセシビリティの実機での通し確認 | 静的レビュー（#178〜#185）の残り。チェックリストは `docs/notes/a11y-manual-check.md`。**Lighthouse のスコアを到達点として扱わない**（根拠は #186） |
 | #408 | タイトル戦の対局日を確定させる | `YYYY-XX-XX` の大半は決勝ライブが無く【2】【3】から直せない（外の資料が要る）。書式は `docs/notes/title-pages.md`「日付列の書式」 |
-| #490 | /live 層2の残りの規則と掲載範囲 | 残り（U1〜U4・複数卓・達人戦／昇龍戦／鳳匠戦など）と件数は #490 の本文 |
-| #475 | /live の未登録の名前 | 常設（増減の日だけコメント。`docs/notes/live-channel-write.md`「7. 毎日の取り込み」）。実在の人は「連盟プロ以外」、誤記は「別名」に `訂正` で平野さんが登録し、読み違いは層2の規則で直す（#490） |
+| #475 | /live の未登録の名前 | 常設（増減の日だけコメント。`docs/notes/live-channel-write.md`「7. 毎日の取り込み」）。実在の人は「連盟プロ以外」、誤記は「別名」に `訂正` で平野さんが登録し、読み違いは層2の規則で直す |
 | — | データがそろえば作れる機能 | 次は #388・#389（上の「待ち」）。#365 の入力の分担は `docs/decisions/operations.md` |
 
 ---
@@ -215,7 +214,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/wrcr-top.md` | WRC-R リーグの新ページ `wrcr/` の jwrc/ との違い（#366・#611） |
 | `docs/notes/league-pages-compare.md` | houou/・ouka/・jwrc/・wrcr/ の大会の差（意図した差と、公開でそろえる差）。大会の設定や共通の部品を変える前 |
 | `docs/notes/ask-worker.md` | データ・コンシェルジュの Worker（`mj-ask`、#542） |
-| `docs/notes/live-page-design.md` | 放送対局ページ（`live/`、#346）。掲載範囲の拡大は「3-5」（残りは #490） |
+| `docs/notes/live-page-design.md` | 放送対局ページ（`live/`、#346）。掲載範囲の拡大は「3-5」 |
 | `docs/notes/birthday-calendar.md` | 誕生日カレンダーの同期（#379） |
 | `docs/notes/yotei-sheet.md` | 連盟の予定表の取り込みと放送対局の公開カレンダーへの同期（#448） |
 | `docs/notes/live-channel-write.md` | /live の3層（【1】【2】【3】）の書き込み・毎日の取り込み・平野さんの入力の手順（#438）。チャット側が /live の指示を書く前 |
@@ -226,6 +225,6 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/books-covers.md` | 楽天ブックスの書影とリンク（pro/・top/ の書籍・CD の面）の仕組み・規約・保存期限 |
 | `docs/notes/decisions-2026-09-13-review.md` | #219〜#289 の重複・統合の判断 |
 | `docs/notes/handover-archive-2026.md` | 過去の事故・経緯（作業の前提にはしない） |
-| `docs/notes/security.md` | セキュリティ点検の観点・道具・手順（結果は #598〈closed〉、残りは #619） |
+| `docs/notes/security.md` | セキュリティ点検の観点・道具・手順（結果は #598・#619〈ともに closed〉） |
 | `docs/notes/sheets-reader.md` | スプレッドシートを非公開にするための読み取り用サービスアカウントの用意（#557） |
 | `docs/notes/sheet-instructions.md` | チャット側がスプレッドシートを読み書きする指示・平野さんにシートの手作業を頼む場面 |
