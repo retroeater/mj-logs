@@ -43,15 +43,40 @@ CHAT-1218-WRT-02 の WRC 第20期の反映で、`workers/ask/test/tie.test.mjs` 
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.: 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致した
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- Chat-Ref の重複: `CHAT-1218-WRT-05` のコミットは0件。`WRT` は同じチャットの続き（01〜04 はこのセッションで実施）
+- 0章ゲート: 指示文に決定（2026-12-18、平野さん）の節があり、作業はその範囲（テストの直し1件のマージ）
+- #787 の state: open（コメントだけ足す）
+- 「マージ: 承認済み」の範囲: テストの直し1件だけ。cloudflare に入る差は tie.test.mjs とログ・決定だけ
+- CLAUDE.md: `git log HEAD..origin/cloudflare -- CLAUDE.md` は0件
+- 作業ブランチ: work/1218-wrt-5 はローカル・リモートとも無く、origin/cloudflare（0b9d0385d1）から作った
+
+### cherry-pick（手順1）
+
+- `git cherry-pick 6aa821b16e` は衝突なし → 43a485041a
+- 6aa821b16e が変えるファイルは `workers/ask/test/tie.test.mjs` だけ（2行足し・1行消し）。`git diff --stat origin/cloudflare HEAD`（docs/logs を除く）も同じ1ファイル
+- 手元の確かめ（直しが効いている証拠）:
+  - origin/cloudflare（0b9d0385d1）の worktree で `node --test test/tie.test.mjs`: pass 7・fail 1（「問われた順位(rank)の同率は4大会で tie になる: 同率の2位・同率の無い2位・1位の同率(実データ、2026-10-19)」）
+  - 作業ブランチ（43a485041a）: tie.test.mjs は pass 8・fail 0、`workers/ask` の全体は pass 367・fail 0
+
+### 決定の記録
+
+- docs/decisions/aio.md に「2026-12-18（CHAT-1218-WRT-05）」の節を足した（マージより前のコミット）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0b9d0385）: https://github.com/retroeater/mj-logs/tree/main/guide/0b9d0385
+ガイド文書（この版を写した時点の最新、mj 7168198d）: https://github.com/retroeater/mj-logs/tree/main/guide/7168198d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9d0385/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9d0385/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9d0385/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9d0385/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9d0385/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9d0385/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7168198d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7168198d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7168198d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7168198d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7168198d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7168198d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/19abde6d.md
