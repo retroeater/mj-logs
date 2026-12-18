@@ -401,28 +401,37 @@ jwrc/results/阿部龍之介.json (新しいファイル)
 - 決定を docs/decisions/operations.md の「2026-12-18（CHAT-1218-WRT-02）」に足した
 - cloudflare へ入れる前に `git merge origin/cloudflare`（再生成のコミットなど。衝突なし）
 
+### 差分の自己レビュー（docs/notes/self-review.md）
+
+新しい文脈のサブエージェント（general-purpose）に、目的・決定・見込みの値とコミット 0c9f7b455d を渡した（往復1回）。結果は**挙動の指摘なし**。見た範囲: 変わった273件の内訳、results の既存の行（第1〜19期の行は不変、第20期に出ていない72人は `divisions.items` の順位だけ）、第20期に出た91人の行と race の一致、ランキング9ページ（表のほかは「第19期終了時点」→「第20期終了時点」だけ）、トップ・選手一覧（「第1期〜第20期」「324名」→「335名」）、data-jwrc.json（`asof.league` が「第20期終了時点」、第20期 93行・和 1,637.1）、JSON のキーと行の長さが前と同じ（読む側の対応は要らない）。
+
+| 指摘 | 扱い |
+|---|---|
+| 参考1: JWRC に初めて出た名前は13人（results の新規11と楊旭暉・エドウィン）で、前提の「既存に無い名前が12人」と数が違う | 食い違いではない。WRT-01 の「(b)」の12人には今里邦彦が入っていない（旧名の今里之彦で既存の期にいる）。results の新規11は「(b)」の10人＋今里邦彦（今回在籍者として当たった）なので、10＋1＋2＝13 |
+| 参考2: data-jwrc.json の合計に浮動小数の誤差の行がある（例: 中馬雄志 137.79999999999998） | 前からの形（既存の行にもある）で、この指示の範囲の外。直さない |
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1218-wrt-2
-- ログ: https://github.com/retroeater/mj/blob/work/1218-wrt-2/docs/logs/CHAT-1218-WRT-02.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-WRT-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-wrt-2
-- 確認用URL: なし
-- マージ:
-- issue: #365
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 確認用URL: なし（本番で確かめた。再生成は cloudflare の ref のワークフローで、プレビューは使っていない）
+- マージ: ログと決定のみ（本番の再生成は cloudflare の ref の regenerate-page.yml がコミット 0c9f7b455d で入れた。作業ブランチの変更は docs/logs・docs/decisions だけ）
+- issue: #365（結果のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b126717d）: https://github.com/retroeater/mj-logs/tree/main/guide/b126717d
+ガイド文書（この版を写した時点の最新、mj 5fa10686）: https://github.com/retroeater/mj-logs/tree/main/guide/5fa10686
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b126717d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5fa10686/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eff74071.md

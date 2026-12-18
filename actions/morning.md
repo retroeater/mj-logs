@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-18 14:09 JST（見た範囲: 2026-12-17 12:09 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-18 14:15 JST（見た範囲: 2026-12-17 12:15 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -71,14 +71,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-17 02:14 JST @claudeai（投稿） https://x.com/claudeai/status/2133249367868092649
-  > Claude for Outlook is now generally available, joining Claude for Excel, PowerPoint, and Word on all paid plans.
-  >
-  > We've also added new redlining capabilities in Word, and faster deck building in PowerPoint.
-  >
-  > Read more: https://t.co/999PMASk8V https://t.co/ImLAd00tmA
-  - リンク: https://claude.com/resources/articles/claude-for-microsoft-365-enterprise
-  - リンク: https://x.com/claudeai/status/2133249367868092649/video/1
 - 2026-12-17 02:59 JST @claudedevs（引用） https://x.com/claudedevs/status/2133260745257234890
   > OpenTelemetry tracing is now generally available on the Claude Platform, including Claude Platform on AWS and Claude Models on Google Cloud (Anthropic Managed).
   >
