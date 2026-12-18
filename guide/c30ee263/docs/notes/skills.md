@@ -5,7 +5,7 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 
 ## 入れている skill
 
-すべてリポジトリの `.claude/skills/<skill名>/` に複写して置く（mj の skill は plugin で入れない。下の「plugin の扱い」）。
+すべてリポジトリの `.claude/skills/<skill名>/` に置く（取得したものは複写。mj の skill は plugin で入れない。下の「plugin の扱い」）。
 
 | skill | 呼び出し | モデルが自動で使うか | 出典 |
 |---|---|---|---|
@@ -15,12 +15,15 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 | domain-modeling | `/domain-modeling` | 使う | mattpocock/skills |
 | writing-for-agents | `/writing-for-agents` | 使う（CLAUDE.md・skill の編集で発火し得る） | mattpocock/skills |
 | cloudflare | `/cloudflare` | 使う | cloudflare/skills |
+| verifier-mj | `/verifier-mj`、組み込みの `/verify` からも読まれる | 使う（見た目・動き・生成物・Worker を変えた指示の確かめ） | mj で作成 |
 
 - `grill-me` は「Skill ツールで `grilling` を呼ぶ」、`grill-with-docs` は「`grilling` と `domain-modeling` を呼ぶ」だけの skill。
   接頭辞なしの名前で呼ぶので、複写した名前のまま通る
 - `domain-modeling`・`grill-with-docs` は `CONTEXT.md` と `docs/adr/` を作る前提で書かれている。mj ではまだ作っていない
 - `cloudflare` は同じリポジトリの別の skill（`wrangler`・`workers-best-practices`・`nextjs-on-cloudflare` など）を名前やリンクで挙げるが、
   複写していない。SKILL.md 自身が「別の skill が無ければ公式ドキュメントを使う」としている（`../nextjs-on-cloudflare/SKILL.md` へのリンクは切れる）
+- `verifier-mj` は確かめ方の文書の節への入口だけを持つ（手順の正は各文書）。名前を `verify` にしないのは、組み込みの `/verify`（Claude Code 2.1.352。変更を実物で動かして確かめる skill で、`verifier-*`・`run-*` の skill を探して使う）を上書きするため。
+  2026-12-18 に一時リポジトリで確かめた: `.claude/skills/verify/` を置くと `/verify` はその skill だけを動かし、`.claude/skills/verifier-mj/` なら組み込みの `/verify` がそれを読んで使った（CHAT-1218-BPR-05）
 
 ## 出典・ライセンス・取得時の版
 
@@ -28,6 +31,7 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 |---|---|---|
 | https://github.com/mattpocock/skills （公式マーケットプレイスの `mattpocock-skills` 1.2.3） | MIT | c55ee46073ed923f86ce59a5eb3b6d895095d1b7 |
 | https://github.com/cloudflare/skills （公式マーケットプレイスの `cloudflare` 1.0.0） | Apache-2.0 | b052c32bab7dd493513260228a36c88294f343f1 |
+| mj で作成（`verifier-mj`） | このリポジトリと同じ | — |
 
 - どちらも複写・改変・再配布を許す。条件（MIT は著作権表示と許諾文、Apache-2.0 はライセンス文の同梱と変更の明示）を満たすため、
   各 skill のディレクトリに取得元の `LICENSE` を置いた。cloudflare/skills に `NOTICE` は無い
@@ -35,7 +39,7 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 
 ## 更新するとき
 
-自動では更新しない。必要になったら手で入れ直し、上の表の sha を書き換える。
+自動では更新しない。必要になったら手で入れ直し、上の表の sha を書き換える（mj で作成した skill は、リポジトリで直接直す）。
 
 1. 一時的に plugin として取得する（`~/.claude` はセッションごとに消えるので user スコープでよい）:
    `claude plugin marketplace add anthropics/claude-plugins-official` のうえ `claude plugin install mattpocock-skills@claude-plugins-official`（cloudflare も同様）
@@ -133,6 +137,70 @@ hook 自身が落ちたときは通さない（2026-11-30 の決定。記事「T
 
 同梱の git-guardrails-claude-code（mattpocock/skills の `skills/misc/`）は `git push` をすべて止め、ログ先行 push もできなくなるため使わない。
 
+2枚目の壁として `.claude/settings.json` の `permissions.deny` を置く（下の「permissions.deny」）。
+
+## permissions.deny
+
+`.claude/settings.json` の `permissions.deny`（2026-12-18、CHAT-1218-BPR-02。記事「Rethinking Claude Code best practices」〈claude.dev/blog、2026-12-16〉の9本から選んだ）。
+deny に当たる呼び出しは auto モードの分類器より先に止まり、分類器は呼ばれない（CHAT-1217-BPR-01 の実測。拒否の文言は「Permission to use Bash with command … has been denied.」）。
+クラウドセッションでも読まれ、作業ツリーの settings.json を書き換えると再起動なしで効く。`permissions.allow` と違い、ワークスペースが未信頼でも読まれる。
+
+| deny | 役割 |
+|---|---|
+| `Bash(git stash drop *)` | mj-git-guard（`stash` すべて）の2枚目の壁 |
+| `Bash(git clean *)` | mj-git-guard（`clean`）の2枚目の壁。引数なしの `git clean` にも当たる |
+| `Bash(gh pr merge *)` | mj-git-guard に無いもの。mj は PR を使わない（`git push origin <作業ブランチ>:cloudflare` でマージする） |
+| `Read(/.youtube_api_key)` | mj-git-guard に無いもの（hook は Bash だけ）。鍵の入る無視ファイル（`.gitignore`、#192）。Read の規則は `cat` などがファイルを名指ししたときにも当たる |
+
+入れなかったもの:
+
+| 記事の deny | 理由 |
+|---|---|
+| `Bash(git restore *)`・`Bash(git checkout -- *)` | docs/notes/branch-operations.md「未コミットの変更を戻すとき」の例（`git restore -- <パス>`・`git checkout -- saikyo/ title/`）を止める |
+| `Bash(gh api *merge*)` | 文字列に merge があれば読むだけの要求（`--jq .merged` など）も止める |
+| `Bash(git * --hard*)` | reset 以外のサブコマンドにも当たる。`reset --hard` は mj-git-guard が止める |
+| `Read(/.env)`・`Read(/.env.local)` | mj に `.env` は無い |
+| テスト・hook・settings への Edit の deny | hook・settings の変更はほかのコードと同じ運用で、セッションが書き換える（2026-11-01。下の「置き場所と永続性」）。入れると直しが平野さんの手作業になる |
+
+限界: Bash の規則はコマンドの文字列だけを見る（`sh -c '…'`・変数展開・スクリプトの中は当たらない）。`&&`・`;` でつないだコマンドは、一部が当たると全体が止まる。
+判定の試験は `scripts/tests/test_stop_tests.py`（4本が settings.json にあること）。
+
+## Stop hook（mj-stop-tests）
+
+`.claude/settings.json` の `hooks.Stop` が `.claude/hooks/mj-stop-tests.py` を呼ぶ（2026-12-18、CHAT-1218-BPR-02。`$CLAUDE_PROJECT_DIR` の作業ツリーのファイル。`timeout` 330 秒）。
+クラウドセッションがターンを終えようとするたびに、`python3 -m unittest discover -s scripts/tests` と `node --test scripts/tests/js/*.test.js` を回す（CLAUDE.md「判断・作業の原則」のテストの行と同じ。`workers/` のテストは check-assets が回す）。
+
+回さずに終える（出力なし、終了コード 0）:
+
+- `CLAUDE_CODE_REMOTE` が `true` でない（ローカルの実行。hook はサンドボックスの外で動くため）
+- origin/cloudflare から分かれた後の変更（コミット済み・未コミット・未追跡。改名は両側）が `docs/` の下だけか、無い（ログと決定だけの作業）。
+  mj-git-guard の `check_triggering` が真になる docs（docs/notes/・docs/handover.md・docs/instruction-template.md・docs/ の .html。テストが読むもの）だけの直しでも回さない（マージ前の check-assets が回す。コードの `簡略化:` の印）
+- 同じ中身（作業ツリーの中身の tree の SHA。本物の index を更新時刻ごと写した一時の index に `add -A` して作る。本物の index は変えない。コミットしただけでは変わらない）で、同じセッションの前の回に通った、または打ち切った。
+  未追跡の入れ子の git リポジトリ（`ls-files --others` に `<dir>/` と出るもの）は印から外す（コミットの無い入れ子は `add -A` が 128 で落ちるため。入れ子の中の変更では印が変わらない。CHAT-1218-BPR-03）
+
+終了コード:
+
+| 場合 | 終了コード | Claude Code の動き |
+|---|---|---|
+| 通った | 0 | 止まる |
+| 落ちた | 2 | 止まらず、stderr（落ちたテストの名前〈30件まで〉と出力の末尾〈60行・3000字まで〉、回せなかったコマンド）を受けて続ける |
+| 同じセッションで続けて3回落ちた後（通るまで） | 0 と `systemMessage` | 止まる（「3 回続けて落ちた」と知らせる。中身を変えて落ちても送り返さない。落ちたまま報告・マージしない） |
+| hook 自身の故障（origin/cloudflare が無い・git が失敗〈1回10秒まで〉・落ちたテストが無く、回せなかったコマンドがある〈1コマンド120秒で終わらない・起動できない〉） | 0 と `systemMessage` | 止まる（「hook の不具合」と知らせる。テストは手で回す） |
+
+- 故障で止めない理由: Stop では `onFailure: block` が効かず（終了コード 1・127 は続行しない。CHAT-1217-BPR-01）、故障で止め続けると全系列のセッションが終われなくなる。
+  mj-git-guard（落ちたときは通さない）とは逆の倒し方
+- 回数と印は一時ディレクトリの `mj-stop-tests/<セッションID>.json`（セッションごと。コンテナが変われば消える）。入力（stdin）を JSON として読めなければセッション ID を unknown として続ける
+- 所要時間: テストを回すと、ターンの終わりに約50秒が足される（2026-12-17 のクラウドセッションで、ターンを終えてから hook が終わるまで 44〜51秒〈通った2回・落ちた1回〉。CHAT-1218-BPR-02）
+- 判定の試験は `scripts/tests/test_stop_tests.py`（本物のテスト一式は回さず、回すコマンドを差し替える）
+
+限界:
+
+- hook は既定で10分、ここでは `timeout` 330 秒で打ち切られ、打ち切られると Claude は止まる（git 6回×10秒とテスト2コマンド×120秒の合計より長く取る。`scripts/tests/test_stop_tests.py` が見る）
+- 環境側の Stop hook（未コミットの変更があれば commit と push を求める）と並んで動く
+- hook を読まない実行環境（Projects のクラウドの thread、複数リポジトリのセッション〈記事の表〉）では効かない。読むかどうかの確かめは CHAT-1217-BPR-01
+- 3回で打ち切るので、落ちたテストが残ったまま終わりうる。マージの前のテストと check-assets は省かない
+- 不具合で終われなくなったら、`.claude/settings.json` の `hooks.Stop` を外す（作業ツリーを Edit すれば次の手番から効く）
+
 ## hook の層の分け方
 
 - **止める**規則はリポジトリの hook（mj-git-guard と同じ Python・テスト付き）かテスト・CI に置く。**注意を出す**規則は hookify に置く
@@ -204,6 +272,6 @@ Chrome の Modern Web Guidance（https://developer.chrome.com/docs/modern-web-gu
 ## コンテキストの負荷
 
 モデルが自動で使う skill の description は毎セッション読み込まれる（`disable-model-invocation: true` のものは除く）。
-今の4本（grilling・domain-modeling・writing-for-agents・cloudflare）で合わせて約300トークン（plugin の `claude plugin details` の見積もりから）。
+今の5本（grilling・domain-modeling・writing-for-agents・cloudflare・verifier-mj）で合わせて約290トークン（2026-12-18 の `claude -p "/context"` の Skills の内訳: cloudflare ~100・domain-modeling ~60・grilling ~60・writing-for-agents ~40・verifier-mj ~30。verifier-mj を足して約30増えた。Skills の合計 7.4k は組み込みとアカウントの skill を含み、表示の丸めで足す前と同じ）。
 本文は呼ばれたときだけ読まれる（`cloudflare` は約8,700トークン、`writing-for-agents` は約3,700トークン）。
 アカウントの plugin の skill・slash command・agent の description も毎セッション読み込まれる（2026-11-03 は plugin 2件で skill 1本〈`disable-model-invocation: true`〉・agent 8本、どちらも claude-security。security-guidance は hook だけ）。

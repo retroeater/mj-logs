@@ -84,28 +84,161 @@ RDR のチャット（2026-12-17〜18、CHAT-1217-RDR-11〜CHAT-1218-RDR-15。40
 
 ## 経過
 
+### 着手前の確認（2026-12-18 JST）
+
+- `git fetch --prune origin`。起動時の CLAUDE.md と origin/cloudflare の CLAUDE.md に差があった（f2cecb1571「docs: cut CLAUDE.md bold to four rules and add review/test-first notes」）。差を読み、太字を外した変更と言い回し1か所（「人が読む文章…は、読み手に要る事実と判断だけを最小限の語数で書く」）で、規則の中身は変わっていないことを確かめた
+- Chat-Ref: `CHAT-1218-RDR-16` を含むコミットは無い。`RDR` は既存の識別子
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。「マージ: 承認済み（チャットで）」
+- 規則を足す指示の「知見 → 選んだ層 → 理由」の表: ある
+- 作業ブランチ: `work/1218-rdr` はローカルにもリモートにも無い → `git checkout -b work/1218-rdr origin/cloudflare`（f6c50fb08d）
+- 手順0: ログの「指示」欄の末尾が指示文の最後の行と一致することを確かめた。ログを先に push（3f216c605d）
+- 対象の issue は無い（指示文に issue の作業が無い）ので、着手中のコメントは書いていない
+
+### 1. 同じ論点の issue の検索
+
+REST の `search/issues`（`repo:retroeater/mj is:issue`、クローズ済みを含む）で次の語を検索した:
+
+- 「重なり 未マージ」「伝言 宛先」「伝言 ログ」「ほかのセッションへの共有」「重なり work」「チャット側 伝言」
+- 題で: `in:title 伝言`・`重なり`・`未マージ`・`申送り`
+
+同じ論点の issue は無い。題に「伝言」を含むのは #654（AI 検索〈mj-ask〉の運用。TOP 系列への伝言の受け皿で、伝言の前に読む手順の論点ではない）だけ。
+
+### 未マージの work/ ブランチ
+
+`git branch -r --no-merged origin/cloudflare` の各ブランチで、`docs/notes/chat-side-operations.md`・`docs/notes/chat-routines.md`・`docs/decisions/operations.md` を変えているものは無い（`git diff --name-only origin/cloudflare...<branch>`）。
+
+### 2. 外した一句と足した行
+
+#### docs/notes/chat-side-operations.md「指示文の書き方・渡し方」の作業ブランチの項（「前提」の文面の案のとおり）
+
+前:
+
+```
+- **作業ブランチ名は書く**（文面は `docs/instruction-template.md`「作業ブランチ」の行。既存も）。**書き始める前に** REST で未マージの work/ と
+  変えるファイルの重なりを見る。指示文では名指しせず `git branch -r --no-merged origin/cloudflare` で確かめさせる（後で増えた分も拾う）
+```
+
+後:
+
+```
+- **作業ブランチ名は書く**（文面は `docs/instruction-template.md`「作業ブランチ」の行。既存も）。未マージの work/ と変えるファイルの重なりは、
+  指示文では名指しせず `git branch -r --no-merged origin/cloudflare` で Code に確かめさせる（後で増えた分も拾う）
+```
+
+- 「書き始める前に REST で…重なりを見る」を外した。残した文は、主語（重なり）と確かめる者（Code）が分かるように整えた
+- バイト数: 23,422 → 23,391（31 バイト減。純増なし）
+
+#### docs/notes/chat-routines.md「指示の種類ごとの確かめ」の「複数のチャットが同じ仕組みを変えているとき」の項（同じ趣旨の記述。手順2の「ほかの所」）
+
+範囲（CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md）を `no-merged`・「重なり」で検索した。チャット側が書く前に未マージのブランチの差を見る記述が、もう1か所あった。
+
+前:
+
+```
+  **複数のチャットが同じ仕組みを変えているときは、見込みを平野さんに伝える前と指示を書く前に、もう一方のチャットの最新のログを読む**（触るかを推測で言わない。`git branch -r --no-merged origin/cloudflare` の各ブランチと cloudflare の差に変えるファイルがあるか、変える関数・定数の呼び出し元〈別のページの生成を含む〉を見る。調べの指示〈起票・洗い出し〉にはこの3点を手順に書く）
+```
+
+後:
+
+```
+  **複数のチャットが同じ仕組みを変えているときは、見込みを平野さんに伝える前と指示を書く前に、もう一方のチャットの最新のログを読む**（触るかを推測で言わない。変える関数・定数の呼び出し元〈別のページの生成を含む〉も見る。調べの指示〈起票・洗い出し〉には、この2点と `git branch -r --no-merged origin/cloudflare` の各ブランチと cloudflare の差に変えるファイルがあるかの3点を手順に書く。未マージの work/ との重なりはチャット側では見ない）
+```
+
+- 残したもの:
+  - チャット側がもう一方のログと呼び出し元を見ること
+  - 調べの指示で Code に確かめさせる3点
+- 外したもの: チャット側がブランチの差を見ること
+
+範囲の中で、外さなかった記述:
+
+- CLAUDE.md「issueの着手ルール」（起票・ページ・機能を作る指示で、Code が着手の前に未マージの work/ を確かめる）。Code の確かめ
+- docs/notes/branch-operations.md「0章ゲート」の「触る予定のファイルを、未マージの work/ ブランチが変更していないか」。Code の確かめ
+- docs/instruction-template.md の止まる条件の「未マージの work/ ブランチとの重なり」の行。Code の確かめで、指示のとおり変えない
+- docs/notes/chat-routines.md「指示の種類ごとの確かめ」の「本番で外の取得…を含む再生成を動かす指示: 同じ取得を直す未マージの work/ ブランチが無いかを先に見て、あれば『貼る時機』をそのマージの後にする」
+  - 外さなかった理由: 重なりで止めるための確かめではなく、貼る時機を決めるための確かめだから。目的が違う
+  - Code の止まる条件は変えるファイルの重なりを見るので、再生成の指示では拾えない
+- docs/notes/handover-archive-2026.md の過去の事例。事例の記録なので変えない
+
+#### docs/notes/chat-routines.md「ほかのセッションへの共有」（足した行。「前提」の文面の案のとおり）
+
+前: なし（「宛先は相手の『チャット』にする」の行の次に足した）
+
+後:
+
+```
+- **伝言・ほかの系列への助言は、書くより先に行う最初の手順として、宛先の系列の最新のログ（mj-logs の `logs/`）と、触れる issue の state（REST）を読む**（閉じた issue・済んだ作業に宛てた伝言を出さないため）
+```
+
+chat-routines.md は check-assets.yml の上限・純増の検査の対象外（検査の対象は CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md。`.github/workflows/check-assets.yml` の「ガイド文書のサイズを確認」の段で確かめた）。
+
+### 3. docs/decisions/operations.md
+
+- 末尾に「2026-12-18（CHAT-1218-RDR-16）」の節を足した。中身は次のとおり
+  - 決定
+  - 直したもの
+  - 知見の表の要約
+  - 振り返りの記録
+  - 前回の約束の結果
+  - 次の約束
+  - 予約の残り
+- 次の約束の記号は (cf)・(cg)・(ch)・(ci) にした。operations.md で使われている2文字の記号は (aa)〜(ce)
+- 置き換えの印（docs/decisions/README.md「書き方」のとおり、前の決定を消さずに「→ 置き換え: 2026-12-18（CHAT-1218-RDR-16）」を付けた）:
+  - 「2026-12-13（CHAT-1213-TOP-74）」の約束 (a) の直後。1行に (a)〜(d) が並ぶため、行末でなく (a) の文の直後に括弧で付けた
+  - 「2026-12-18（CHAT-1218-TOP-107）」の約束 (ca) の行末
+  - 「2026-12-18（CHAT-1218-LVP-141）」の約束 (g) の直後
+    - 指示文が名指ししていない約束で、Code の判断で付けた
+    - 付けた理由: (g) は「ファイルを変える指示は、短くても未マージの work/ との重なりを見てから書いたか」で、問15 がやめる約束と同じ趣旨
+    - 新しい節の決定の行にもその旨を書いた
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
+- コミット 07bd289e55（docs のみ）
+
+### check-assets.yml の手動実行（作業ブランチ）
+
+- run 50195101014（head 07bd289e55）success
+- ガイド文書のサイズ:
+  - CLAUDE.md 21,667（警告域 25,600 / 上限 27,648）
+  - docs/handover.md 22,211（同）
+  - docs/notes/chat-side-operations.md 23,391（同）
+  - docs/instruction-template.md 12,284（警告域 12,288 / 上限 14,336）
+  - `.claude/rules/*.md` の合計 3,364（警告域 8,192 / 上限 10,240）
+  - 警告・失敗なし
+- 純増の検査: 「docs/notes/chat-side-operations.md: 比較元 f6c50fb08 の 23422 bytes → 23391 bytes」で、警告なし
+- ログ中の `##[error]鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md` の1行は、テスト（mj-logs へ写す処理の検査）の出力。run は success
+
+### マージ
+
+- `origin/cloudflare` が進んでいたため `git merge --no-edit origin/cloudflare` で取り込んだ（衝突なし。取り込んだのは docs/logs/CHAT-1218-BPR-05.md だけ）
+- 取り込んだ後の `git diff --stat origin/cloudflare HEAD` は次の4ファイル
+  - docs/decisions/operations.md: 置き換えの印の3行の書き換えと、節の追記
+  - docs/logs/CHAT-1218-RDR-16.md
+  - docs/notes/chat-routines.md
+  - docs/notes/chat-side-operations.md
+- push 直前に `git fetch origin cloudflare` → `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1218-rdr:cloudflare`: `1df5d752e8..d01eef87e0  work/1218-rdr -> cloudflare`
+- docs/ だけの変更なので Workers Builds は走らない
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1218-rdr
-- ログ: https://github.com/retroeater/mj/blob/work/1218-rdr/docs/logs/CHAT-1218-RDR-16.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-RDR-16.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-rdr
-- 確認用URL:
-- マージ:
+- 確認用URL: なし（docs のみ）
+- マージ: 済（d01eef87e0。範囲 1df5d752e8..d01eef87e0）
 - issue: なし
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f6c50fb0）: https://github.com/retroeater/mj-logs/tree/main/guide/f6c50fb0
+ガイド文書（この版を写した時点の最新、mj c30ee263）: https://github.com/retroeater/mj-logs/tree/main/guide/c30ee263
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6c50fb0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6c50fb0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6c50fb0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6c50fb0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6c50fb0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f6c50fb0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8400ea4d.md
