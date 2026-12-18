@@ -306,7 +306,7 @@ Secret（ダッシュボードで登録。デプロイでは消えない）: `AN
 | ページ | `section` |
 |---|---|
 | トップ（`/`。同じページを返す `/index.html` も） | `top` |
-| 最上位のフォルダの下のページ（`/houou/`・`/ouka/`・`/jwrc/`・`/wrcr/`・`/saikyo/`・`/log/`・`/title/`・`/live/`・`/pro/`・`/calendar/`・`/exam/`・`/mtsuku/`・`/r/`・`/study/`・`/wayhome/`・`/about/`〈#739〉・`/start/`〈#770〉・`/quiz/`〈#279〉） | フォルダの名前（`houou` など） |
+| 最上位のフォルダの下のページ（`/houou/`・`/ouka/`・`/jwrc/`・`/wrcr/`・`/jpml/`〈#787、未公開。大会の文脈 `context` は無い〉・`/saikyo/`・`/log/`・`/title/`・`/live/`・`/pro/`・`/calendar/`・`/exam/`・`/mtsuku/`・`/r/`・`/study/`・`/wayhome/`・`/about/`〈#739〉・`/start/`〈#770〉・`/quiz/`〈#279〉） | フォルダの名前（`houou` など） |
 | 辞書（最上位の `/resource_dictionary.html`。`dic/` のフォルダは JSON だけ） | `dic` |
 | フォルダを持たないほかの最上位のページ（`/resource_efficiency.html`〈牌効率〉・`/rh_results.html`〈良栄の成績〉・`/rh_results_detail.html`〈成績詳細〉・404） | 送らない（記録は NULL） |
 

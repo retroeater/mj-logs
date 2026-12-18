@@ -88,17 +88,92 @@ ITJ のチャット（2026-12-14〜12-18、CHAT-1214-ITJ-01〜CHAT-1217-ITJ-11�
 
 ## 経過
 
+### 手順0・着手前の確認（2026-12-18）
+
+- 同じ Chat-Ref のコミット・ログ・ブランチは無い。ITJ は最初の指示ではない。
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている（行の間に空行がある形。CHAT-1218-GDV-20 の雛形）。
+- 実装を含まない（docs/decisions と docs/logs だけ）ので、0章ゲートは当たらない。
+- ガイド文に規則を足す指示ではない（「知見 → 選んだ層 → 理由」の表はある）。
+- 「指示」欄の末尾は、指示文の最後の行と一致した。
+- work/1218-itj を origin/cloudflare（b74fb7af68）から切り、ログを先に push した（3b398d7d13）。
+
+### 手順1・issue の検索と起票（#789）
+
+- 同じ論点の issue を REST の `search/issues` で探した（閉じたものを含む）。
+  - 検索の語: `success 失敗 ワークフロー`・`終了コード`・`洗い出し success`・`exit code`・`失敗 注釈 終了`
+  - 近いものはあったが、同じ論点（一部が失敗しても success で終わるものの洗い出し）の issue は無かった。
+    - #564: GitHub Actions の整理
+    - #699: fetch_live_channel_raw.py が 5xx を再試行しない
+    - #330: fetch_youtube_channels.py の失敗時の挙動、closed
+    - #533: regenerate.py の1ページの失敗で全体が止まる、closed
+    - #635: 再生成の dry_run で失敗通知を出さない、closed
+- #789「一部が失敗しても success で終わるワークフロー・スクリプトの洗い出し」を立てた（開いたまま）。
+  - ラベルは、同じ種類の #564 に合わせて「分野: 自動化」「分野: 整理・保守」。
+  - 本文に書いたこと:
+    - ITJ-07 の事例（check-sheets-reader、ITJ-09 で `--variants` だけ直した）
+    - 洗い出す範囲（`.github/workflows/` と、そこから呼ぶ `scripts/` で、失敗を表や注釈に書くだけで終了コード0を返すもの。意図して success にしているものは理由と一緒に載せる）
+    - 決めること（失敗で終わらせるか、通知にするか、今のままか）
+
+### 手順2・site-review.md の3か所
+
+| 箇所 | 前提との突き合わせ | 扱い |
+|---|---|---|
+| 「## 2026-12-16（CHAT-1215-ITJ-08）」の1行目「決定（平野さん、2026-12-15）: SNS ブックの残り2セル…は手で直さず、毎朝の更新で【1】から写るのを待つ」 | **前提と違う。** 前提には「平野さんの返答は無く、チャット側が選んだ」とある。しかし平野さんは 2026-12-15、ITJ-07 の後に Code のセッションで同じ答え（ボタンの「Wait for next update」）を返している。記録もある（site-review.md の ITJ-07 の節の「報告の後の回答」、CHAT-1215-ITJ-07 のログの「報告の後の回答」〈1306d51b57 の版〉） | 直していない（止まる条件のとおり。判断が必要なことに書いた） |
+| 同じ節の2行目「決定（平野さん、2026-12-15）: ITJ-07 で書いた「やらない」の理由は、提案ごとに分けて書き直す」 | 前提と一致。ITJ-07 の報告（判断が必要なことの2つ目）に、平野さんの回答は Code のセッションには無かった | 「チャット側の判断（平野さんの決定ではない。CHAT-1218-ITJ-12 で訂正）」に直した |
+| 「## 2026-12-15（CHAT-1215-ITJ-07）」の「やらない」のうち「ITJ-04 の1回目の自己レビューの提案3」 | 前提と食い違わない。ITJ-07 の指示文の「決定（2026-12-14〜15、平野さん）」の欄に、この1件が入っていた。平野さんがチャットで選んだ範囲は、ここからは確かめられない | 小項目の末尾に「（この1件はチャット側の判断。平野さんの決定ではない。CHAT-1218-ITJ-12 で訂正）」を足した |
+
+- 書き方は `docs/decisions/README.md`「書き方」に合わせた。前の記述は消さず、ラベルと注記だけを変えた。
+
+#### B1733 と B1895 の違い
+
+- ITJ-07 の走査（run 49435998995）のログを読み直した。
+  - 「桜井良輔」の行: 【2】ID B1733・【3】画像取得 B1733
+  - 同じ組の「櫻井良輔」の行: 【1】元データ B1733
+  - つまり、その時点では【1】【2】【3】が同じ行（1733）にあった。
+- ITJ-08 の走査（run 49670396043）:
+  - 「櫻井良輔」は【1】【2】【3】の B1750
+  - 「桜井良輔」は【2】【3】の B1895
+  - 12/15 と 12/16 の「sns / update」の出力では、【2】は 1899 行から 1900 行になり、「一覧に無い」は 6 から 7 になった。
+- `sns_book.merge_ids()` は、【2】の行を名前で引いて【1】の順に並べ直す。【1】に無い名前の行は、末尾に「一覧に無い」として回す。そのため、「櫻井良輔」が新しい行として足され、「桜井良輔」が末尾に回った。
+- 結論: ITJ-07 の報告の誤りではなく、12/16 の更新で行の位置が変わった。
+- 【1】が 1733 から 1750 に動いた理由は未確認。`source_rows()` の並びは シート > 名前かな > 名前（かなが空の行は名前の順で後ろ）で、このどれが効いたかはシートを読まないと分からない。
+- ITJ-08 の節に、この結果を1行足した。
+
+### 手順3・operations.md の節
+
+- 「## 2026-12-18（CHAT-1218-ITJ-12）」を末尾に足した。形は「## 2026-12-18（CHAT-1218-PCR-13）」にそろえた。
+  - 決定、チャット側の判断と知見の表、振り返りの記録（チャット側の報告と Fable 5.2 のレビューの写しで、1件ずつ承認したものではない旨）、約束 (a)〜(d)、予約の残り、#789
+- 「記録する内容」の (v)（3か所を訂正）と、実際に訂正したのは2か所であることが食い違う。止めずに、(v) の下に「Code の注」を1行足して、訂正していない1か所と理由を書いた。
+- docs/decisions は、容量を検査する4文書（`check-assets.yml` が測るのは CLAUDE.md・handover.md・chat-side-operations.md・instruction-template.md）に入らない。測らなかった（参考: operations.md 757,187 バイト、site-review.md 155,503 バイト）。
+- 未マージの work/ ブランチで site-review.md を変えているのは work/1218-srv だけ（+6行）。ITJ の節には触れていない（止まらない、#277）。
+
 ## 報告
+
+- 状態: 判断待ち
+  - 3か所のうち2か所を訂正した。振り返りの節を operations.md に足した。#789 を立てた。ログと決定は cloudflare に入れた。
+- ブランチ: work/1218-itj
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1218-ITJ-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-itj
+- 確認用URL: なし（docs のみ）
+- マージ: ログと決定のみ（docs/decisions と docs/logs だけ）
+- issue: #789（立てた。開いたまま）
+- 判断が必要なこと:
+  - site-review.md の ITJ-08 の節の1行目（「決定（平野さん、2026-12-15）: SNS ブックの残り2セル…は手で直さず、毎朝の更新で【1】から写るのを待つ」）は、訂正していない。
+    - 前提には「平野さんの返答は無い」とあるが、平野さんは 2026-12-15 に、Code のセッションで同じ答え（「Wait for next update」）を返している。記録は ITJ-07 の節の「報告の後の回答」にある。
+    - このまま「決定（平野さん）」でよいか、チャット側の記録と突き合わせてほしい。operations.md の (v) には「Code の注」で同じことを書いた。
+- 未確認の項目:
+  - SNS ブックの【1】の「櫻井良輔」の行が 1733 から 1750 に動いた理由。`source_rows()` の並び（シート・名前かな・名前）のどれが効いたかは、シートを見ないと分からない。結論（ITJ-07 の報告の誤りではない）には影響しない。
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b74fb7af）: https://github.com/retroeater/mj-logs/tree/main/guide/b74fb7af
+ガイド文書（この版を写した時点の最新、mj b57abb1a）: https://github.com/retroeater/mj-logs/tree/main/guide/b57abb1a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b74fb7af/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b57abb1a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b74fb7af.md
