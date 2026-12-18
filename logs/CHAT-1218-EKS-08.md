@@ -113,15 +113,38 @@ EKS-01・02 の点検で起票した5件のうち、既にある形に合わせ�
 - コミットの作り直し: 最初に作った #783 のコミットは、style.css から #782 の分を外すときの添字の誤りで style.css の一部が壊れていた（最終の状態は正しかった）。push の前に `git reset --soft HEAD~2` で2つのコミットを取り消し、作り直した（#783 のコミットの style.css は追加だけ、削除行 0 を確かめた）
 - 再生成: `regenerate-page.yml` を target_page=all・dry_run・compare_ref=cloudflare で実行（run 50193597813）
 
+### 再生成と生成物の差分（C3）
+
+- run 50193597813（all・dry_run）: 「dry_run: 再生成で変わったファイル（104 件）」= mtsuku 60・wayhome 44、どれも +1 -1。pro/ を含むほかのページは 0 件。比べの段は compare_ref に `cloudflare` と渡したため `fatal: invalid reference: cloudflare`（exit 128）で失敗した（ワークフローの中では `origin/cloudflare` と渡す要がある）。変わるファイルがこの 104 件だけだったので、比べはやり直さなかった
+- run 50194579818（video_wayhome wayhome_episodes mtsuku mtsuku_episodes pro_pages、本実行）: success。コミット 0d7082a98d（106 ファイル）
+  - 番組のページ 104 件（mtsuku 60・wayhome 44。連盟プロへのリンク 79・X へのリンク 25）: 全件、変わった行は1行で、新しい行から ` data-initial="…"` を除くと古い行と一致し、値は alt の名前の頭の1字（スクリプトで 104/104 を確かめた）
+  - サイトマップ 2 件: `sitemap-mtsuku.xml` の lastmod 60 件、`sitemap-wayhome.xml` の lastmod 1 件（wayhome の一覧）が 2026-12-18 に。変わった URL はすべて上の 104 件のページで、URL の増減は無い（ワークフローの `update_sitemap_lastmod.py --from-git` がページの変化から導いたもの）
+  - pro/ の一覧は変わらない（直しは CSS だけ）。シートの変化による差分は 0 件
+- 指示文が再び届いた（ワーカーの再起動の後、同じ EKS-08 の全文）。内容は着手済みのものと同じなので、そのまま続けた
+
+### 合否の条件の計測（直した後 0d7082a98d と、直す前 5c91586bac の worktree）
+
+手元のサーバ（作業ツリー 8790・直す前 8791）と Playwright の Chromium。外の画像は 1×1 の PNG、404 の状態は pbs.twimg にだけ 404（「404」はすぐ返す＝JS の実行前に失敗、「遅れた404」は 1.5 秒後＝実行後に失敗）。道具は scratchpad の eks8/heroall.js（EKS-07 のものに `::before` の字を足した）・b2b3.js・thcut.js と eks6/b1.js。
+
+- A1（全 104 ページ、文字の大きさ 100%）: 差し替えた丸の矩形と写真が読めるときの丸の矩形の差が 0px のページ: 360px 404 104/104・遅れた404 104/104、390px 404 104/104・遅れた404 104/104（最大 0）。幅の広い字体（IPA P ゴシック、390px、404）でも 104/104。直す前は 0/104（差 206.9〜311.66px）
+- A2（写真が読めるとき、直す前と直した後）: 名前の行の矩形・丸・リンクの差の最大 0px（360・390px、104 ページ）
+- A3: 差し替えた後のリンクのアクセシブルな名前（ariaSnapshot の link の行）が直す前と一致 104/104（360・390px × 404・遅れた404）。「（新しいタブで開く）」を含むもの 25（直す前も 25）。丸の名前（role="img" の名前）も直す前の img の alt と 104/104 一致。リンクの矩形はすべて 36×44px で直す前との差 0px。ariaSnapshot では丸の下に `::before` の字（例: 頭の1字）が img の子の文字として出るが、リンクと丸の名前は変わらない（role="img" の子は名前に入らない）
+- 丸の色: 字 rgb(245,245,245)、地 rgb(72,72,74)（全ページ）。`aria-hidden` は付かない
+- B1（390・1280px × 既定・IPA P ゴシック・WenQuanYi）: 確定「さとう」（10行）・消す・0件・消す・シートで「東京」（584行）・「すべて」・並べ替え3つの各操作の前後の th の x と幅の変化の最大 0px（全組み合わせ）。直す前は確定 19.05/19.59px など
+- B2（360・390・1280px × 3字体、1,097 行、最長の名前 11 字）: 表の左右 [16,344]・[16,374]・[456,824]、文書の横幅は画面幅と同じ（はみ出し 0）、名前・リーグのチップ・数字のセルの切れ 0。見出しの文字の左右の余り 3.44px 以上（直す前の 360px は 3px）、見出しの切れ 0。列の幅（360/390/1280px、どの字体でも）: 名前 145.38/175.38/185.38、所属 45.5、入会期 42.89、鳳凰 50.69、桜花 43.55（直す前の 390px 既定 175.69・45.98・42.92・50.27・43.14、1280px 既定 180.61・47.27・44.11・51.67・44.34）
+- 1件の表示（最長の名前で検索を確定、1行）: 見出しの x と幅が全件の表示と同じ（全 9 組）。直す前は違った
+- B3: 直す前・直した後とも `overflow-x/y: clip`、角 12px、下へ 3000px 送った後の見出しの上端 0px（全 9 組で同じ）
+- C1: 再生成の後に `python3 -m unittest discover -s scripts/tests` OK（skip 1）、`node --test scripts/tests/js/*.test.js` 276 pass。足した検査は直す前のコードで落ちる（上の実装の節）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1823df74）: https://github.com/retroeater/mj-logs/tree/main/guide/1823df74
+ガイド文書（この版を写した時点の最新、mj c30ee263）: https://github.com/retroeater/mj-logs/tree/main/guide/c30ee263
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1823df74/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8400ea4d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c30ee263/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c30ee263.md
