@@ -165,7 +165,7 @@
 
 ## 報告
 
-- 状態: 判断待ち（実装とプレビューでの確認まで。マージはプレビューを見てから決める）
+- 状態: 判断待ち（実装とプレビューでの確認まで。マージはプレビューを見てから決める） / 続き: CHAT-1218-WRT-06
 - ブランチ: work/1218-wrt-4
 - ログ: https://github.com/retroeater/mj/blob/work/1218-wrt-4/docs/logs/CHAT-1218-WRT-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-wrt-4
@@ -191,12 +191,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3efe8b54）: https://github.com/retroeater/mj-logs/tree/main/guide/3efe8b54
+ガイド文書（この版を写した時点の最新、mj 4201d655）: https://github.com/retroeater/mj-logs/tree/main/guide/4201d655
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3efe8b54/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4201d655/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4201d655/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4201d655/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4201d655/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4201d655/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4201d655/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/19abde6d.md
