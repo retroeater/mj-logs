@@ -71,7 +71,45 @@ CHAT-1218-WRT-06 の「判断が必要なこと」への答えを記録し、未
 - `git merge --no-edit origin/cloudflare` → 24388ffcb1。衝突なし（cloudflare 側の差は docs/logs と docs/instruction-template.md などの docs だけ）
 - 50265355283（regenerate-page、houou/ouka/jwrc/wrcr、dry_run、compare_ref: origin/cloudflare、24388ffcb1）: success。変わったファイル 0件、比べの終了コード 0、「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」「compare: 差分なし」
 - 50265358279（check-assets、24388ffcb1）: success
-- 前提の「マージ後の push で regenerate-page.yml が再生成を走らせる見込み」は実物と違う: regenerate-page.yml の起動は `workflow_dispatch` と `workflow_call` だけで、push では走らない。push で走るのは regenerate-sitemap.yml（cloudflare への `**.html` の push。`update_sitemap_lastmod.py --from-git` はサイトマップにある URL の lastmod だけを直し、jpml/ はサイトマップに無いので足さない）
+- （訂正）この行の前の版（1d2a1ab616）に「regenerate-page.yml は push では走らない」と書いたのは誤り。`on:` を途中までしか読んでいなかった。regenerate-page.yml は cloudflare への push（生成スクリプト・ページの JS などの paths）でも走る。push で走るのは regenerate-page.yml と regenerate-sitemap.yml の2つ（下の「マージ」）
+
+### マージ（手順3）
+
+- push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` は真
+- `git push origin work/1218-wrt-4:cloudflare`: `e299f9757f..1d2a1ab616`
+- check-runs（1d2a1ab616）: Workers Builds の mj・mj-ask・mj-pros-redirect・mj-scheduler は success。patrol・notify・wayhome_prev は skipped
+- push で走ったワークフロー:
+  - 50266018833（regenerate-sitemap.yml、サイトマップの lastmod の同期）: success。「regenerate-page.yml も起動するpushのため、lastmod の更新はあちらに任せる」でコミットなし
+  - 50266018742（regenerate-page.yml、push）: success。push の範囲の差分（取り込みで入った style.css・JS などを含む）から対象を全ページ（33）と判定し、**7ce7d987cf**（chore: regenerate …）をコミットした
+
+### 止まった理由（マージ後の自動の再生成）
+
+7ce7d987cf の変更ファイルは2つで、jpml/ は変わっていない（コミット済みの空のトップと同じ）:
+
+| ファイル | 変わった中身 | 理由 |
+|---|---|---|
+| `pro/rio.tojo.29/index.html` | YouTube のチャンネルの URL（構造化データの `sameAs` と SNS のリンクの2か所）が `UCsgR5eKmBY7-Maj1dosZCiA` から `UCIZ1O39QaSc7HhXMV2iZDJA` に変わった | jpml/ と無関係。このマージのコードの差（scripts/ の下は generate_houou_pages.py・generate_jpml_pages.py・generate_ask_data.py・lib/ranking.py・regenerate.py とテスト）に pro/ の生成を変えるものは無く、pro/ の前の再生成（ad939834c0、2026-12-15 の毎日の取り込み）の後に正本のシートの値が変わったものと見られる（シートは直接見ていない） |
+| `sitemap-pro.xml` | 上のページの lastmod が 2026-12-16 から 2026-12-18 | 上のページが変わったため（`--from-git`） |
+
+止まる条件「マージ後の自動の再生成で、jpml/ とサイトマップの lastmod 以外のファイルが変わった」に当たるので、ここで止まった。jpml/ と無関係な理由（シートの値の変化）と説明できるので revert はしていない。本番の jpml/ の確かめ（noindex・空の状態・navbar／サイトマップ／`llms.txt` に出ていないこと）は止まったため行っていない
+
+## 報告
+
+- 状態: 判断待ち（マージ済み。マージ後の自動の再生成に jpml/ と無関係な差分〈pro/ の1ページの YouTube の URL とその lastmod〉が出たため、止まる条件で止まった。revert はしていない）
+- ブランチ: work/1218-wrt-4
+- ログ: https://github.com/retroeater/mj/blob/work/1218-wrt-4/docs/logs/CHAT-1218-WRT-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/e299f9757f...1d2a1ab616
+- 確認用URL: なし（本番の jpml/ の確かめは止まったため行っていない）
+- マージ: 済み（e299f9757f..1d2a1ab616。ほかの大会の比べ 50265355283 は差分0、check-assets 50265358279 は success、Workers Builds は4つとも success）。自動の再生成のコミット 7ce7d987cf
+- issue: #787（止まった旨をコメント）
+- 判断が必要なこと:
+  - 7ce7d987cf の `pro/rio.tojo.29/index.html`（YouTube の URL が `UCsgR5eKmBY7-Maj1dosZCiA` から `UCIZ1O39QaSc7HhXMV2iZDJA`）と `sitemap-pro.xml` の lastmod: シートの値の変化として受け入れてよいか（このまま残すか）
+  - 残りの手順（本番の jpml/ が noindex で空の状態のトップを出し、navbar・サイトマップ・`llms.txt` に出ていないことの確かめと、#787 への結果のコメント）を続けるか
+  - #787 を閉じるか（未公開の jpml/ は cloudflare に入った。公開は #788）
+- 未確認の項目:
+  - 本番の jpml/（noindex・空の状態・navbar／サイトマップ／`llms.txt` に出ていないこと）
+  - pro/rio.tojo.29 の YouTube の URL が正本のシートの値と同じか（シートは見ていない）
+- エラー: マージ前のログ（1d2a1ab616 に入った版）に「regenerate-page.yml は push では走らない」と誤って書いた（経過で訂正した）
 
 <!-- guide-links -->
 ---
