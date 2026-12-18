@@ -134,15 +134,76 @@ Chat-Ref: CHAT-1218-EKS-09
 - プレビューの `/`・`/houou/race/`・`/houou/forecast/`・`/style.min.css`・`/assets/top.css` が 200。race の枠に `data-reserve style="--mj-rows:18"` が配信されている
 - headless Chromium で 1280px と 390px（deviceScaleFactor 2）を撮った（verifier-mj）: 3ページとも読み込み後に `[data-reserve]` 0件、scrollHeight はトップ 2208・race 913・forecast 1030（ローカルの直す前と同じ）。見た目: トップはお気に入りの見出し（ⓘ）・道場部ゲストと誕生日の「もっと見る」、race は節の列と16行＋帯2本、forecast は 第43期後期 B1 の表（18行）。崩れは無い
 
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+1回目（`git diff origin/cloudflare...HEAD`、docs/logs を除く）: 要修正 0件、確認したい4件、提案3件。レビュー側でも unittest 3488 OK・node 283 pass、直す前の assets で足した JS の検査7件だけが落ちること、実データで JS の関数を使って数えた行数が18（forecast・race）で焼いた値と一致することを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認1: トップで JSON の後に描く面が残る（★1人以上の予定の面・お知らせの面）。localStorage が使えない・★1人以上で plans.json が読めない端末では焼いた見出しが一度出てから隠れる（新しい上向きのずれ） | 意図どおり（範囲の外として `## 報告` と #780 に書いた。計測は★0人の端末） |
+| 確認2: 1行を `--mj-race-row`（34px）とみなす前提に `簡略化:` が無い（style.css・race_reserve()・forecast_rows()） | 直した（9c0967cef6。style.css の取り置きの規則の注記に `簡略化:` を足した） |
+| 確認3: `scripting` に対応しないブラウザ（Safari 16 以前・Chrome 119 以前）では取り置かず、トップは JS 無しで押しても開かないボタンが出る | 意図どおり（`## 報告` と #780 に書いた） |
+| 確認4: JS・JSON が10秒を超えると取り置きを外してから描く。forecast を ?term などで開くと既定の表の行数で取り置く | 意図どおり（最小・最大の表で測った値を `## 経過` に書いた。`## 報告` と #780 にも） |
+| 提案1: forecast の行数を Python と JS で同じ入力で数えて比べる検査が無い | 見送り（#780 にコメントで移した） |
+| 提案2: 節の列の取り置き `calc(2.25rem + 14px)` を元の規則の値と結ぶ。「読み込み中…」の余白のコメントが見出しの高さと合わない | 前半は見送り（#780）。後半は直した（9c0967cef6、コメント） |
+| 提案3: top.css「畳む」と style.css「外す」の語をそろえる | 見送り（#780） |
+
+2回目（9c0967cef6 だけ）: 要修正1件（注記の「その分だけ伸びる」は race に合わない。race は measureRow() で全部の行がいちばん高い行にそろうので行の数の分伸びる）、提案1件（「約29px」は既定の字の大きさのとき）。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: race の伸び方の文言 | 直した（b398af720b、コメントだけ。2回目のレビューの後の直しなのでレビューを受けていない → `## 報告` の「判断が必要なこと」） |
+| 提案: 「既定の字の大きさで約29px」 | 直した（b398af720b、コメントだけ） |
+
+- 2つの直しは style.css のコメントだけ。style.min.css は変わらない（`build_style_min.py` の後 `git status` で style.css だけ、test_style_min OK）
+- #780 に結果のコメント（issuecomment-7829201588）。直さない提案3件もそこへ移した
+
+## 報告
+
+- 状態: 判断待ち（マージの可否。指示文の「マージ: 判断待ちで止まる」のとおり）
+- ブランチ: work/1218-eks
+- ログ: https://github.com/retroeater/mj/blob/work/1218-eks/docs/logs/CHAT-1218-EKS-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1218-eks
+- 確認用URL: ターミナルの最終報告には書かない（プレビューは `## 経過`「プレビュー」で Code が見た）。実機で見てもらうページは下の「未確認の項目」
+- マージ: していない（判断待ち）。未マージのコードが残るので、ログと決定も cloudflare に入れていない（docs/notes/branch-operations.md「マージするとき」）
+- issue: #780 に着手中のコメントと結果のコメント（本文・状態・ラベルは変えていない。閉じていない）
+- 判断が必要なこと:
+  - マージしてよいか（直した後の CLS は3ページ×2幅とも直す前より小さく 0.1 以下。下の表）
+  - 2回目のレビューの後に style.css のコメントだけを直した（b398af720b。動き・生成物・style.min.css は変わらない）。この直しはレビューを受けていない
+  - 3ページ×2幅の CLS（hadRecentInput 偽、3回ずつ）と動いた要素:
+
+    | ページ | 幅 | 直す前 | 直した後 | 直す前に動いた要素と量 → 直した後に残るもの |
+    |---|---|---|---|---|
+    | forecast | 390 | 0.4544 ×3 | 0.0019 ×3 | 表 29→584px で説明文が押し出される（0.4474）・「読み込み中…」で表が 27〜28px 下がる（0.0069）→ 見出しの行の列が横に動く（y は動かない） |
+    | forecast | 1280 | 0.0961・0.0961・0.0948 | 0.0004 ×3 | 同じ型 |
+    | race | 390 | 0.1252 ×3 | 0 ×3 | 節の列 14→50px・表 0→544→612px で説明文が y 190→770（0.1213）→ なし |
+    | race | 1280 | 0.0248 ×3 | 0 ×3 | 同じ型 → なし |
+    | トップ | 390 | 0.1716・0.1752・0.1716 | 0.003 ×3 | お気に入りの見出し（+52px）と「もっと見る」5つ（各 44〜47px）が約3000ms に出る → 字の行が 1px ずつ伸びる 0.0014（top.js を止めても出る）・「新着」の札が題の頭に入る 0.0016 |
+    | トップ | 1280 | 0.0358・0.0366・0.0358 | 0.0003・0.0003・0.0006 | 同じ型 |
+
+  - 面ごとの直し方と理由: race の表・節の列と forecast の表は高さを先に取る（行数は生成の時点で決まり、上に重ねる場所が無い。生成が既定の表の行数を `--mj-rows` に焼き、`@media (scripting: enabled)` のときだけ取る）。forecast の「読み込み中…」は取り置いた面の上に重ねる（読み込みの間だけの1行なので流れに入れない）。トップの「もっと見る」5つとお気に入りの見出しは生成の日の状態で焼く（出すかどうかは生成の時点でほぼ決まり、空きでなく本物の部品が出る。top.js が今日・★で出し直す）
+  - 行数がデータで変わる面: forecast を URL で最小（42-0 A1）・最大（43-1 C3、43-2 E3 1組）の表に開いても 0.0019 以下（直す前は最大 0.6461）。race は既定の表を最小（15行）・最大（55行）に替えた写しで CLS 0、描いた表の高さが取り置きと一致
+  - トップの元: 共通ナビではなく assets/top.js（お気に入りの見出しと「もっと見る」を約3000ms に表示していた）
+  - JS・JSON が無いときの見え方: JS 無し・JSON が読めないは3ページとも直す前と同じ（矩形の差 0）。JS のファイルだけ読めないときは10秒まで取り置き（forecast・race）か焼いたボタンと見出し（トップ）が出て、10秒で直す前と同じ形に戻る
+  - 読み込み後の矩形の差: 3ページ×2幅とも 0（main の深さ3までの全部品と scrollHeight。forecast 1030・race 913・トップ 2208px）
+  - 範囲の外として残るもの: ★1人以上の端末の予定の面とお知らせの面（JSON の後に出て押し下げる、前と同じ）、localStorage が使えない・★1人以上で予定が読めない端末で焼いた見出しが一度出て隠れる（新しく出るずれ）、`scripting` に対応しないブラウザ（Safari 16 以前・Chrome 119 以前）は取り置かない、読み込みが10秒を超えると前と同じずれ、既定の表の名前が折り返すと race は行の数の分伸びる（`簡略化:`）
+  - 鳳凰戦以外の順位変動（ouka/・jwrc/・wrcr/）は変えていない（生成物の差分なし）
+- 未確認の項目:
+  - 実機（iPhone の Safari）で見てもらうページ（マージの後に本番で）:
+    - https://ryoei.pro/ : 開いたときにお気に入りの予定の見出しと各面の「もっと見る」が後から出て下が動かないこと
+    - https://ryoei.pro/houou/race/ : 開いたときに表が出るまでの間に下の説明文が動かないこと
+    - https://ryoei.pro/houou/forecast/ : 開いたときに表が出るまでの間に下の説明文が動かないこと。「読み込み中…」が表の見出しの下に重なって出ること（回線が遅いときだけ見える）
+  - 本番での反映（マージしていない）
+- エラー: なし（途中の誤り: テストで期のキーを誤って書き（"43-1x"）直した。`## 経過` には書いていない小さなもの）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a5ecf70f）: https://github.com/retroeater/mj-logs/tree/main/guide/a5ecf70f
+ガイド文書（この版を写した時点の最新、mj bf85b0a2）: https://github.com/retroeater/mj-logs/tree/main/guide/bf85b0a2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a5ecf70f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bf85b0a2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c30ee263.md
