@@ -1,7 +1,7 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 23:40 JST（見た範囲: 2026-12-18 21:40 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: workflow_dispatch（main）
+- 書き出した時刻: 2026-12-20 03:45 JST（見た範囲: 2026-12-19 01:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: schedule（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
@@ -15,8 +15,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-18 23:56 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 8分19秒（直近20回の中央値 2分45秒） https://github.com/retroeater/mj/actions/runs/50320747349
-- 2026-12-18 23:57 regenerate-page.yml success（push・cloudflare）所要 8分31秒（直近20回の中央値 2分45秒） https://github.com/retroeater/mj/actions/runs/50320922976
+なし
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
@@ -29,10 +28,9 @@
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-- 前日（12/18）: 333分（240分以上）
-- 12月の累計（12/1〜12/18）: 7,369分（含まれる 3,000分の 245%。75% を超えた）
-- 前日の作業ブランチの上位: work/1218-wrt-4 35分・work/1217-rdr 23分・work/1218-eks 22分
-- 前日の作業ブランチのページの再生成（手動）の all: work/1218-eks 1回
+- 前日（12/19）: 集計中
+- 12月の累計（12/1〜12/19）: 集計中（18/19日）
+- 前日の作業ブランチ: 集計中
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
