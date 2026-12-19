@@ -90,15 +90,64 @@ Chat-Ref: CHAT-1219-QIZ-09
 - _redirects の上限（Cloudflare の文書 developers.cloudflare.com/workers/static-assets/redirects/ と /workers/platform/limits/、2026-12-19 に読んだ）: 静的 2,000・動的 100（合わせて 2,100）・1行 1,000字。今の _redirects は静的 1,336・動的 17・最長 70字。scripts/check_asset_limits.py も同じ上限で数える
 - 同じ文書: 「Redirects are always followed, regardless of whether or not an asset matches the incoming request」。`/quiz/:slug  /quiz/:slug/  301` は `/quiz/index.html` にも当たる（→ `/quiz/index.html/`）。200 の書き換えの行き先は読み直さない（「Only the first redirect in your file will apply」）ので `/quiz/` の 200 は壊れない。`/quiz/index.html` は静的な行 `/quiz/index.html  /quiz/  301` を先に置いて受ける。ogp/・data/ の中のファイルは2段なので動的な行に当たらない
 
+### 実装（809bdebefa・aafc150844・96a7224383）
+
+- 公開の切り替え: `scripts/generate_quiz_pages.py` の `LAUNCH_DAY`（None）1か所。`FIRST_DAY = LAUNCH_DAY or TRIAL_FIRST_DAY`。`first` の違う前の days.json は残さない。`prune()` が初日より前の日のページ・画像と、先の日のどのページも指さない画像を消す。noindex は `published()` で出し分け
+- 4択の頃の OGP 画像 17枚を消した。生成の `prune()` が QIZ-05 の頃の先の日の画像 14枚（どのページも指さない）も消した
+- days.json: 置き場所を移したほかは値が origin/cloudflare と同じ（`git show origin/cloudflare:quiz/days.json | cmp - <新しい置き場所>` が一致）
+- トップ: `quiz_panel()`（見出しと面は hidden）。`assets/top.js` が quiz の生成の top.json を読み、`open` が真で今日の出題があるときだけカード1枚を出す。トップの生成はシートを読むので regenerate-page.yml（`target_page=top_page`、run 50497387542、success）で作り直した。index.html の origin/cloudflare との差分は hidden の2行だけ
+- 計測: `quiz-<hit|miss>-prev-<yes|no>` の4つと、トップの面 `top-quiz`。`assets/quiz.js` が今日の問いを答え終えて保存できたときだけ `mj:quiz-answered`（detail は {hit, prev}）を出し、`assets/hit.js` が名前・系統・幅だけを送る
+- /about/: 2か所（生成物の本文で決定の文と一字一句同じことをテストが比べる）。about/index.html の差分はその2か所だけ
+- 余白: `.mj-quiz-hints` の margin を 0
+- `_redirects`: `/quiz/index.html  /quiz/  301`（静的）と `/quiz/:slug  /quiz/:slug/  301`（動的）。check_asset_limits: 静的 1,337/2,000・動的 18/100
+- docs/notes/redirects.md: test_redirects_inventory が `/quiz/index.html` の行を求めたので「別名」に行を足した（ほかの規則のために置いた転送として。節の説明文も1文直した）
+- 生成のほかのページ: 変えた生成スクリプトは quiz・top・about の3つで、共有の部品（scripts/lib/）は変えていない。全ページの再生成はしていない
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: 3,605件 OK（skipped 1）
+- `node --test scripts/tests/js/*.test.js`: 347 pass / 0 fail
+- workers/hit: 16 pass（トップの再生成の前は TOP_FACES と index.html の比べで1件落ちていた。再生成の後に通過）。workers/ask: 367 pass
+- 直しを外すと落ちるか（一時的に1か所ずつ戻して該当のテストを回した。すべて FAILS）: prune の初日より前の画像・ページ、top.json の未公開の日、noindex の出し分け、JSON の置き場所、トップの hidden、top.js の open の判定、hit.js の名前、quiz.js の今日の日の判定、about の全角括弧、quiz.css の余白。`/quiz/:slug` の行を消すと test_trailing_slash_redirects が落ちる
+
+### 画面（Playwright、時計 2026-12-19 09:00 JST、390×844 と 1920×1080、ライトとダーク）
+
+- /quiz/ 答える前・当てた・5回外れた: カードの下端と最後の要素の間が 16px（12枚すべて）。noindex あり
+- トップ（今の生成）: 「今日の一問」の見出しと面は hidden のまま（お気に入りの予定の次が道場部ゲスト）
+- トップ（公開日 2026-12-19 を仮に入れた生成を scratchpad に書き、top.json を差し替えて表示）: 答える前「#1 今日の選手は誰？ / ヒント① 段位: 二段」、答えた後（端末の記録 k=2）「#1 / 🟥🟩⬛⬛⬛」。カードの高さ 64px、押すと /quiz/。お気に入りの予定の下・道場部ゲストの上
+
+### プレビューで見つけた不具合と直し（5c1755a30f・4f20cac303）
+
+- 作業ブランチのプレビュー（Workers Builds の別名。URL はログに書かない、UA に mj-internal）で、`/quiz/2026-12-18` → 301 で `/quiz/2026-12-18/`、`/quiz/index.html` → 301 で `/quiz/`、`/quiz` → 301、`/quiz/`・`/quiz/2026-12-18/`・`/quiz/ogp/<画像>`・`/` → 200 だったが、`/quiz/data/days.json`・`players.json`・`top.json` が 404
+- 原因: `.assetsignore` の `data` の行（gitignore の書き方で、/ の無い名前は深さを問わず当たる）が quiz/data/ を配信から外していた
+- 直し: 置き場所を `quiz/json/` に変えた（`DATA_SUBDIR = "json"`）。`test_json_under_data` に「置き場所のフォルダの名前が .assetsignore の項目と重ならない」を足した（`data` に戻すと落ち、`json` で通る）。トップは regenerate-page.yml（run 50498719321、success）で作り直し、index.html の origin/cloudflare との差分は hidden の2行だけ（`data-src="/quiz/json/top.json"`）
+- days.json は置き場所のほかは origin/cloudflare と同じ（cmp 一致）
+- 気づいたこと（範囲の外、直していない）: `scripts/check_asset_limits.py` の `is_ignored()` は .assetsignore の項目を最上位のパスとしてしか見ないので、深い所の `data` などを配信ファイルに数える（配信の実物と食い違う）
+
+### self-review（1回目、差分 origin/cloudflare...96a7224383）
+
+要修正なし。確認5件・提案3件。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認1: `/quiz/` の 200 の書き換えが `/quiz/index.html` の 301 に当たり直さないか、静的と動的の行が書いた順に評価されるかは実物で未確認 | プレビューで確かめた（上の節。/quiz/ は 200、/quiz/index.html は 301）。その過程で JSON の 404 を見つけて直した |
+| 確認2: 2つのタブで今日の問いを答え終えると知らせが2回出る（assets/quiz.js の announceAnswered） | 意図どおり（まれ）。`簡略化:` のコメントを1行足した（5c1755a30f） |
+| 確認3: 決定35 で、答えた後のヒントと札の間が 16px から 12px（札の上の余白）になる | 意図どおり（決定35「札や結果が出たときの間隔は、それぞれの上の余白で取る」） |
+| 確認4: トップのカードは top.json を読んでから差し込むので、公開後は下の面が押し下げられる | 仮置きとして報告の「判断が必要なこと」に書く |
+| 確認5: check-assets の手動実行 | 実行した（96a7224383 で success。直しの後にもう一度回す） |
+| 提案: quiz/ が無いときの prune の FileNotFoundError | 見送り（issue にコメントで移す） |
+| 提案: LaunchTest で json/・ogp/ が prune の後も残ることを確かめる | 直した（5c1755a30f） |
+| 提案: hit-worker.md の quiz-* の説明（今日の日ごとのページで答えたときも送る） | 直した（5c1755a30f） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6cbd18f2）: https://github.com/retroeater/mj-logs/tree/main/guide/6cbd18f2
+ガイド文書（この版を写した時点の最新、mj e4c289e0）: https://github.com/retroeater/mj-logs/tree/main/guide/e4c289e0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4c289e0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4c289e0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4c289e0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4c289e0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4c289e0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e4c289e0/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md
