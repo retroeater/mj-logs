@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 11:45 JST（見た範囲: 2026-12-18 09:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-19 18:30 JST（見た範囲: 2026-12-18 16:30 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-18 10:03 regenerate-page.yml failure（workflow_dispatch・work/1218-zti）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50197802317
 - 2026-12-18 16:33 check-assets.yml failure（workflow_dispatch・work/1218-wrt-4）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/50249115270
 - 2026-12-19 09:29 check-sheets-reader.yml failure（workflow_dispatch・work/1219-wkp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/50418415534
 
@@ -21,12 +20,13 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-18 14:06 check-assets.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/50229697782
+なし
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1219-SRV-70.md（着手 2026-12-19） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1219-SRV-70.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
@@ -105,48 +105,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-18 02:23 JST @claudeai（リポスト） https://x.com/claudeai/status/2133614049317257431
-  > RT @AnthropicAI: We’ve worked with Claude to produce tens of thousands of candidate discoveries in molecular biology.
-  >
-  > We’re now sharing th…
-- 2026-12-18 03:03 JST @claudeai（投稿） https://x.com/claudeai/status/2133624240683589660
-  > You can now talk rather than type in almost any app on your computer with quick write.
-  >
-  > Hold a shortcut and speak, or ask Claude to draft a reply for you.
-  >
-  > Turn it on in the Claude desktop app. In beta on Free, Pro, Max, and Ultra. https://t.co/Lu0I632kfY
-  - リンク: https://x.com/claudeai/status/2133624240683589660/video/1
-- 2026-12-18 03:03 JST @claudeai（返信） https://x.com/claudeai/status/2133624242889687348
-  > Claude can now translate out loud between you and someone who speaks another language when you share your phone.
-  >
-  > Live translation is in beta on iPhone and Android, for Pro, Max, and Ultra plans. https://t.co/SJyKvIUwhK
-  - リンク: https://x.com/claudeai/status/2133624242889687348/photo/1
-- 2026-12-18 03:03 JST @claudeai（返信） https://x.com/claudeai/status/2133624245741580689
-  > You can also dictate to Claude in 60 languages and use voice mode in 50, including Arabic, Tagalog, Tamil, Thai, Urdu, and more.
-  >
-  > Available on all plans. Languages other than English are in beta.
-  >
-  > Read more: https://t.co/uSnHqQ7a97
-  - リンク: https://claude.com/resources/articles/talk-instead-of-type
-- 2026-12-18 04:07 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133640119160598638
-  > The Claude Code team uses artifacts to test hypotheses, settle design decisions, track live KPIs, and run a review queue that updates itself.
-  >
-  > We wrote up examples, and how we decide which artifacts to keep:
-  >
-  > https://t.co/He32hFS4xi
-  - リンク: https://claude.com/resources/articles/how-the-claude-code-team-uses-artifacts
-- 2026-12-18 04:07 JST @claudeai（投稿） https://x.com/claudeai/status/2133640163351777650
-  > Companies building products on the Claude Platform can now offer their eligible customers zero data retention (ZDR) with Enterprise Frontier Safeguards, available today in public beta.
-  >
-  > Read more: https://t.co/O0o1v1Z88H
-  - リンク: https://claude.com/resources/articles/offer-zero-data-retention-with-enterprise-frontier-safeguards
-- 2026-12-18 05:13 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133656801111679125
-  > Claude Code on desktop can now answer your messages while it's still working.
-  >
-  > Ask how it's going or add a request, and Claude replies quickly without interrupting the task.
-  >
-  > Rolling out now, make sure to update the app. https://t.co/XxuaRN7kf3
-  - リンク: https://x.com/ClaudeDevs/status/2133656801111679125/video/1
 - 2026-12-18 06:36 JST @claudedevs（投稿） https://x.com/claudedevs/status/2133677663692947473
   > As the models get better and sessions run much longer, the way we work with them in Claude Code changes too.
   >
