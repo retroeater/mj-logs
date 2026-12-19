@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 18:42 JST
+- 書き出した時刻: 2026-12-19 18:45 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 18:44 | check_run | cloudflare | in_progress | #4281（50472334465） |  |
+| 2026-12-19 18:42 | check_run | cloudflare | skipped | #4280（50472098603） | 0分08秒 |
+| 2026-12-19 18:42 | check_run | cloudflare | skipped | #4279（50472095440） | 0分01秒 |
 | 2026-12-19 18:38 | check_run | cloudflare | skipped | #4278（50471767369） | 0分01秒 |
 | 2026-12-19 18:38 | check_run | cloudflare | skipped | #4277（50471737673） | 0分10秒 |
-| 2026-12-19 18:36 | check_run | cloudflare | skipped | #4276（50471544047） | 0分01秒 |
-| 2026-12-19 18:35 | check_run | cloudflare | skipped | #4275（50471519904） | 0分01秒 |
-| 2026-12-19 11:41 | check_run | cloudflare | skipped | #4274（50433113996） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -290,11 +290,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-19 18:41 | push | cloudflare | in_progress | #1519（50472016521） |  |
+| 2026-12-19 18:44 | workflow_dispatch | work/1219-srv-img | in_progress | #1520（50472338335） |  |
+| 2026-12-19 18:41 | push | cloudflare | success | #1519（50472016521） | 1分01秒 |
 | 2026-12-19 18:37 | workflow_dispatch | work/1219-top | success | #1518（50471681173） | 1分08秒 |
 | 2026-12-19 10:24 | push | cloudflare | success | #1517（50424979391） | 1分00秒 |
 | 2026-12-19 09:41 | push | cloudflare | success | #1516（50419850195） | 4分02秒 |
-| 2026-12-19 09:29 | workflow_dispatch | work/1219-wkp | success | #1515（50418413332） | 5分46秒 |
 
 ## regenerate-saikyo.yml
 
