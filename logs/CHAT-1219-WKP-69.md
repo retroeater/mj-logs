@@ -92,6 +92,53 @@ CHAT-1219-WKP-68（判断待ち）の続き。#789 の一覧（WKP-68 の `## �
   - ほかに重なりなし。外すのは番号1・24 だけ
 - .claude/rules/workflows.md を読んだ（手動実行・workflow_dispatch の無いもの・表の行）
 
+### 実装（番号は WKP-68 の表）
+
+コミットは番号ごと（ログと別）。どれも「直す前のコードでテストが落ち、直した後に通る」を、直したファイルの差分を一時に戻して確かめた（`git apply -R` → テスト → `git apply`）。
+
+| 番号 | 直したもの | コミット | 直す前 → 直した後 |
+|---|---|---|---|
+| 15 | check_sheets_reader.py: 入力なしでも 429・5xx を2回まで読み直し、読めないものが残れば 1（CHAT-1216-ITJ-09 の決定を置き換え） | 26a0acc38b | 新しいコードに古いテストで3件失敗（古いテストが古い動きを書いていた）→ テストを直して 34件 OK |
+| 19・18 | collect_saikyo_images.py `--resolve-test`: トークンなし・解決できないとき 1。18 は理由のコメント | c2ee70ce78 | 1件失敗 → OK |
+| 23 | convert_x_posts.py resolve: 表は出したまま、解決しない URL が1件でもあれば 1 | 9240859239 | 1件失敗 → OK |
+| 29・28 | fetch_note_thumbs.py: 「記事」シートを読めないとき 1（既存の段「note の見出し画像の取得失敗を報告」が拾う）。`sys.exit(main())` に。28 は理由のコメント | 14fde0c9ce | 1件失敗 → OK |
+| 27 | fetch_redirect_counts.py: ボットを除く問い合わせが失敗したら #568 のコメントに「- ボットを除く集計は取れなかった（問い合わせが失敗した。理由は run のログ）」。前は「availableFields に userAgent が無い」と別の理由を書いていた | 9bed2ff3a2 | 1件失敗 → OK |
+| 32 | check_sns_book_images.py が data/youtube_channels.json の missing_channel_ids を読み、常設 issue「画像リンク切れの検知結果」（#352、型S。今は閉じていて、件数が出れば開き直す）の「SNS ブック」の節に出して件数に数える。fetch-youtube.yml（書かない入力が無い）は変えない | c348616f3e | 失敗1・エラー1 → OK |
+| 59〜64・66・67・70・68 | lib/houou_race.py に `read_warning(warn)`（warn が print_warning で GITHUB_ACTIONS=true のときだけ `::warning::` の行にする。--check の Check.warn・テストの warn・feed_updates.py の warn はそのまま）。pro/ の役職・チーム・書籍・CD・記事・道場部ゲスト、トップの番組・添えの面で使う。70 は generate_log_pages.py の「閉業」シートが無いときに警告（wayhome.warn と同じ形）。68 は title_events が読めない期ページ（無い・空）を1行の警告にまとめる（今の生成物では 366期のうち0件） | 07cb9e982b | 4ファイルで失敗・エラー → OK |
+| 35・47・55・56 | 理由のコメント1行ずつ | 0706401540 | （コメントのみ） |
+| 2・3・6・7・8 | sync-yotei.yml・update-live-channel.yml の notice ジョブ: 知らせの段に id を付け、どれも試してから最後の段「issue への知らせの失敗を報告」で `::error::` を出して 1 | 01396ce8de | 下の検査 |
+| tee | update-live-channel.yml「層1 追記のみであることを確かめてコミット」に `set -o pipefail`（同じ段の `git diff \| awk` の判定は変わらない） | 01396ce8de | 下の検査 |
+
+検査2つ（scripts/tests/test_workflow_failures.py、5af6d8babb）:
+
+- continue-on-error の段は id を持ち、同じ job の後ろか outputs で `steps.<id>.outcome` を見る。見ない段は理由つきで許す一覧（番号1 の pro_ogp・4 の前回の一覧・5 の使われていない登録）。一覧の段が消えたら落ちる
+- run の `| tee` の前に `set -o pipefail`（`shell: bash` の段は除く）
+- 直す前のワークフロー（01396ce8de の前）での結果は、2件の失敗:
+
+```
+- ['sync-yotei.yml 予定表の変化をissueに知らせる: continue-on-error の段に id が無い',
+-  'sync-yotei.yml カレンダーの作成が止まった所をissueに残す: continue-on-error の段に id が無い',
+-  'update-live-channel.yml 層2 未登録の名前をissueに知らせる: continue-on-error の段に id が無い',
+-  'update-live-channel.yml 層3 掲載の保留を常設issueに書く: steps.pending.outcome をどこでも見ない',
+-  'update-live-channel.yml 層3 今日の保留をコメントする: continue-on-error の段に id が無い']
+- ['update-live-channel.yml 層1 追記のみであることを確かめてコミット: `| tee` の前に set -o pipefail '
+-  'が無い']
+```
+
+- 直した後: 5件 OK
+
+テストの出力の `::error::`（0545f4717f）:
+
+- `GITHUB_ACTIONS=true python3 -m unittest discover -s scripts/tests` の出力の `::error::` は、直す前は2行（test_houou_forecast.py の test_book_not_set が import_houou_ampai.py の「R_昇降級予測」の行を出す）→ 直した後0行
+- WKP-68 で挙げた test_sync_all_logs.py の「鍵の形（AKIA）」は、12-18 の d1724b60d1（別の指示）で既に出力を受ける形になっていて、今は出ない
+- node のテスト（check-assets と同じ3つの場所）の出力の `::error::` は0行
+
+文書（1f95b7ddf0、成果物と別のコミット）: github-actions.md の check-sheets-reader の行、sheets-reader.md、saikyo-page-design.md（--resolve-test）、log-page.md（resolve・「閉業」シート）、sns-book.md（応答に無いチャンネル）、pro-pages.md（注釈）、top-page.md（期ページの警告）
+
+テスト: `python3 -m unittest discover -s scripts/tests` 3,571件 OK（skipped 1）、`node --test` 348件 OK（直した後、レビューの前）
+
+未マージのブランチとの重なり（実際に変えたファイルで取り直した）: work/1204-prp-nenpyo（generate_pro_pages.py・test_pro_pages.py・pro-pages.md）・work/1103-ryo5（github-actions.md）の衝突は、origin/cloudflare との `git merge-tree` でも同じファイルに出る（このブランチが足した衝突ではない）。work/1215-prp・work/1219-lgs とは衝突なし
+
 ## 報告
 
 - 状態: 対応中
