@@ -99,6 +99,35 @@ log/ の検索欄で1字打つたびの描き直しが、P4 の基準（CPU を6
 - `docs/notes/log-page.md`「結果」: 「20店ずつ」→「10店ずつ」、店の中の投稿の出し方と content-visibility と理由
 - 生成物（log/index.html・log/search.json）は変えていない（`git diff --stat origin/cloudflare` に出ない）
 
+### 見た目と動きの確かめで見つけて直したもの（ee01efbe0c）
+
+ローカル（`python3 -m http.server`、直した後の log.js・style.min.css）を Playwright の Chromium で開いた。
+
+- 開く行: 面の左右の端（16〜374px）まで広がり、面の下端に付く（差 0）。高さ 56px、字は本文の色（明 rgb(29,29,31)・暗 rgb(245,245,247)）、上の線は `--mj-n-line`。押すと 3件 → 32件、`aria-expanded="true"`、⌄ が上向き（`matrix(-1,0,0,-1,0,0)`）。もう一度押すと 3件に戻る。明暗とも同じ
+- フォーカスの枠: log/ では `:is(.mj-houou, .mj-houou-race) button:focus-visible`（外側 2px）が title/ の `-2px` に勝ち、content-visibility の描画の切り取りで枠の下と左右が消えていた → `.mj-log-shop .mj-title-result-toggle:focus-visible { outline-offset: -2px }` を足した（撮り直して4辺が見えることを確かめた）
+- 「もっと見る」: 押すと全部の店を作り直していたため、上の店が content-visibility の見込みの高さ（320px）に戻り、フォーカスを移した11店目が画面の外へずれた（「ら」で押した後 2.5秒で、11店目の上端が画面の上 -762px。直す前の版は 675px のまま動かない）→ 足す店だけを作ってボタンの前に置く形にした（`focusFrom` は要らなくなり消した）。直した後は 675 → 496px で画面の中に残る。「2」（28店）で2回押して 20店 → 28店、ボタンが消え、フォーカスは足した最初の店、`log_posts_*` の id は重複なし
+- `?shop=`（カテゴリのカード）: 1店のときも先頭3件と「ほか N件」になる（決定の「店ごとに3件まで」のとおり）
+
+### 自己レビュー（1回目、新しい文脈のサブエージェント、ee01efbe0c）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `contain-intrinsic-size: auto 320px` は幅にもかかり、384px 未満の画面で店の面が 352px になって横にはみ出す（320px で scrollWidth 368、375px で面が結果の幅より 9px 広い。390px は正常） | 直した（be245cec9a。`contain-intrinsic-height: auto 320px`。320・360・375・390・768・1280px で scrollWidth が画面の幅と同じ、面の幅 288・328・343・358・368・368px） |
+| 要修正: docs/notes/log-page.md の「仮置きの一覧」の「結果は20店ずつ」が古い | 直した（be245cec9a。「結果」の項を指す形） |
+| 提案: 開いた投稿はボタンの上（同じ `ul` の末尾）に足される。title/ は開いた中身がボタンの下。開いた後に Tab・読み上げで先へ進むと次の店へ行く | 意図どおり（開閉の行を面の下端に置き、押した指の位置にボタンを残すため）。ただし読み上げの順の差なので「判断が必要なこと」に書いた |
+| 提案: `?shop=` の1店の画面にも3件までがかかる。告知動画の `scripts/promo_video/log/capture.mjs` は撮り直すと「ほか N件」の行が映る（今のデータの先頭3件で確かめは通る） | 決定のとおり（店ごとに3件まで）。`?shop=` だけ全件にするかは「判断が必要なこと」に書いた。動画のスクリプトは範囲の外なので触らない |
+| 提案: フォーカスの枠のコメントに、log/ では houou の規則に負けるので上書きが要るという理由を書く | 直した（be245cec9a） |
+
+### 自己レビュー（2回目、be245cec9a の差分だけ）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: Chromium は `content-visibility: auto` の要素の `contain-intrinsic-width` を `auto none` として扱い、一度描いた店は画面の外の間、最後に描いた幅を見込みに使う。結果の並び（列の幅を指定しない grid）が押し広げられ、幅を狭めると面がはみ出す（1280→320 で scrollWidth 384、844→390 で面が右の余白に 10px 食い込む。iPhone を横から縦に回したときの形）。コメントの「幅は見込まない」も不正確 | 直した（1879fc49cd。`.mj-log-shop { min-width: 0 }` とコメント）。レビューの再現のスクリプトを直した後の版で回し、1280→320・844→390・414→375・390→320 のどれも scrollWidth が画面の幅と同じ、面の幅は 288・358・343・288px。最初の読み込みも 320〜1280px で同じく収まる。**この直しはレビューの往復（2回）の後なので、レビューを受けていない**（docs/notes/self-review.md「収束」。「判断が必要なこと」に書いた） |
+| 確かめの要約: 最初の読み込みのはみ出しは be245cec9a で直った（直す前は 360px 以下で scrollWidth 368）。`.mj-log-shop` を使うのは assets/log.js だけ（live/ は `.mj-log-card`）。log-page.md の参照は正しい。フォーカスの枠のコメントは正しい（枠の色は title/ の紺でなく `.mj-houou` のアクセント色） | — |
+| WebKit: 手元に WebKit の実行ファイルが無く確かめていない。レビューの知識では、Safari 18 で `content-visibility`、17 で `contain-intrinsic-*` が入り、効かない版では描画を後に回さないだけで崩れない（確かめていない） | 未確認の項目に書いた |
+
+1回目の確かめて問題が無かったもの（レビューの返答の要約）: 打つたびに作るノードが減る形・開く部品が title/ の `buildPlayer()` と同じクラスと aria・高さ 56px・開閉の繰り返し・「もっと見る」を最後まで（22回・222店、id の重複なし、語を変えると 10店に戻る）・足した規則が `.mj-log-shop` の中に限られること・`test_style_min.py` 12件 OK・log.test.js 25件 OK・ページ内検索と Tab の移動の対象から外れないこと（`auto`）
+
 ## 報告
 
 - 状態: 対応中
@@ -115,12 +144,12 @@ log/ の検索欄で1字打つたびの描き直しが、P4 の基準（CPU を6
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 01f53152）: https://github.com/retroeater/mj-logs/tree/main/guide/01f53152
+ガイド文書（この版を写した時点の最新、mj 2765e9c8）: https://github.com/retroeater/mj-logs/tree/main/guide/2765e9c8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bac48687.md
