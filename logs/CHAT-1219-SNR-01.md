@@ -128,6 +128,25 @@ docs/decisions/ の検索（「SNS」「ランキング」「フォロワー」�
   - YouTube: 83人、チャンネルは78（2人で1つのチャンネルが5つ）。`data/youtube_channels.json` の `channel_count_requested` 78 と合う
   - どれか1つ: 863人、3つとも: 37人
 
+### 手順2: X（2026-12-19 に確かめた）
+
+最初は docs.x.com・developer.x.com がセッションの許可の一覧に無く、WebFetch（`getaddrinfo ENOTFOUND`）・curl（proxy の `connect_rejected`、HTTP 403）とも届かなかった。x.com の `/en/developer-terms` は JS で描くページで本文が HTML に無い。環境に docs.x.com・developer.x.com・www.help-note.com を足す変更を update_environment で出し、平野さんが承認のカードで許可した（環境「Claude-iPhone」）。以降は docs.x.com の各ページの原文の Markdown（URL の末尾に `.md`。docs.x.com/llms.txt の案内）を curl で読んだ。X API は呼んでいない。
+
+- (a) user lookup（https://docs.x.com/x-api/users/get-user-by-username 、https://docs.x.com/x-api/users/lookup/introduction ）: `user.fields` に `public_metrics`・`created_at` を指定できる。OpenAPI の `UserPublicMetrics` の項目（必須は先頭の4つ）: `followers_count`・`following_count`・`post_count`（"Number of Posts (including Reposts) created by this User."）・`listed_count`、任意（nullable）で `like_count`・`media_count`。ただし同じ文書の応答の例（lookup の introduction・data dictionary の reference）は `tweet_count` の名前で返している。実装では両方の名前を受けるか、最初の1回で実物の名前を確かめる。`created_at` は "Creation time of this User."、`format: date-time`（例 `"2013-12-14T04:35:55.000Z"`）。ほかに `subscriber_count`・`verified_followers_count` の項目もある
+- (b) 複数人: `GET /2/users/by?usernames=…`（https://docs.x.com/x-api/users/get-users-by-usernames 、`maxItems: 100`、username は `^[A-Za-z0-9_]{1,20}$`）と `GET /2/users?ids=…`（100件まで）がある。課金は返ったリソースごと: https://docs.x.com/x-api/getting-started/pricing 「Credit consumption details」に "All prices are per resource fetched (reads) or per request (writes/actions)."、「Read operations」に "Charged per resource returned in the response."。まとめて呼んでも1人分ずつかかる。「Deduplication」: "All resources are deduplicated within a 24-hour UTC day window."（同じ日〈UTC〉に同じユーザーを取り直しても重ねてかからない。"soft guarantee"）
+- (c) 単価は公開されている（同じページ「Read operations」の表）: **User: Read $0.010 per resource**（Posts: Read $0.005、Following/Followers: Read $0.010）。注記 "Prices are subject to change. Current rates are always available in the Developer Console and on the developer.x.com pricing page." 今の単価は https://console.x.com で見られる。コードの注記（1件 $0.010）と合う
+- (d) 規約（原文は英語、要点）:
+  - Developer Agreement（https://docs.x.com/developer-terms/agreement ）I.12: "X Content" は Posts と "X end user profile information, and any other data and information made available to you through the X API … and any copies and derivative works thereof"。フォロワー数などの公開指標も派生の値（増加数・1日あたり投稿数）も X Content に入る
+  - 同 II.A: 使ってよいのは "Use the X API to integrate X Content into your Services or conduct analysis of the X Content, as explicitly approved by X" と "Copy a reasonable amount of and display the X Content on and through your Services"。順位の表としての公開ページへの掲載を名指しで禁じる条文は無い
+  - 同 IV.B Removals／Developer Policy（https://docs.x.com/developer-terms/policy ）「Content compliance」: "If you store X Content offline, you must keep it up to date with the current state of that content on X. Specifically, you must delete or modify any content you have if it is deleted or modified on X."（24時間以内、要請があれば）。アカウントが消えた・非公開（protected）になった人の値は消す。**月1回の値を履歴として持ち続けることが「最新の状態に保つ」に当たるかは、条文からは決まらない**（過去の時点の値は「その時点の値」と示すとしても、更新されたら古い値を消せという読み方がありうる）
+  - Developer Policy「Public display of Posts」: "If you don't use X for Websites to display content, then you must use the X API to retrieve the most current version available for display."（Posts の節だが X Content 一般に読める書き方）。月1回の値を「x月x日時点」と出す形がこれに当たるかは条文からは決まらない
+  - Developer Policy「Set yourself up for success」: "Your use case description is binding on you … You must notify us of any substantive modification to your use case and receive approval before you may begin using X Content for that new purpose." 今のアプリの用途（写真の取得）に「連盟プロのフォロワー数などを月1回取ってランキングとして公開する」を足すには、Developer Console で用途の説明を直して承認を受ける必要がある
+  - 同 / Agreement III.L・M「Self-Serve Use」: Pay-Per-Use は "hobbyists, commercial prototyping, … supporting applications with a limited number of end-users" 向けで、超えるなら Enterprise
+  - Developer Policy「X performance benchmarking」・Restricted uses（https://docs.x.com/developer-terms/restricted-use-cases ）「Measuring the X service」: 禁止は X 全体の集計（"aggregate X user metrics, such as the total number of active users"、"total number of Posts per day"）。個々のアカウントの値の順位はこれに当たらないと読める。同「Surveillance, privacy, and user protection」は "investigating or tracking X users" を禁じ、"Individual profiling" も挙げる。月ごとに特定の人の集まりの値を記録する形がこれに当たらないことは、用途の説明（宣伝のための公開の指標の表示）で示す必要がある
+  - Developer Policy「Content redistribution」: 第三者への配布（データセット・API）は ID だけ。ページに表として出すのは配布ではないが、`data/` の JSON を公開すると配布に当たりうる（設計案 (a)）
+  - 表示: Developer Guidelines（https://docs.x.com/developer-guidelines ）「Displaying X content」"Attribution: Use proper X branding. Follow Brand Guidelines."。Display requirements（https://docs.x.com/developer-terms/display-requirements ）は Posts の表示の要件で、ユーザーの指標の表の要件は無い。Agreement III.F（X Marks）: X のロゴを自分のサービス名などに使わない
+- (e) レート制限（https://docs.x.com/x-api/fundamentals/rate-limits 「Users lookup」）: `GET /2/users/by`・`GET /2/users/by/username/:username`・`GET /2/users` はアプリ単位 300/15min、ユーザー単位 900/15min。連盟プロの X 858人は `/2/users/by` で9回に収まる
+
 <!-- guide-links -->
 ---
 
