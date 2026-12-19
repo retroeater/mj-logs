@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 23:37 JST（見た範囲: 2026-12-18 21:37 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-19 23:40 JST（見た範囲: 2026-12-18 21:40 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -36,46 +36,6 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-18 11:38 JST https://x.com/cyber_forecast/status/2133753633770758351
-  > 【更新情報】
-  > 米国時間2026年12月17日、Microsoft Edgeの更新プログラムが公開されました。
-  > 本件更新（159.0.4402.70）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/rnSFlgax8X
-  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
-- 2026-12-18 11:38 JST https://x.com/cyber_forecast/status/2133753685666869722
-  > 【更新情報】
-  > 米国時間2026年12月17日、GoogleからChromeOSのセキュリティアップデート情報が公開されました（バージョン名:150.0.7871.323）。
-  > 更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/MQ28NOM7Ov
-  - リンク: https://chromereleases.googleblog.com/2026/12/long-term-support-channel-update-for.html
-- 2026-12-18 11:38 JST https://x.com/cyber_forecast/status/2133753716406927691
-  > 【更新情報】
-  > 米国時間2026年12月17日、Android向けChromeの更新プログラムが公開されました。
-  > 本件更新(159.0.8154.112)には、セキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/2TILcsrmz3
-  - リンク: https://chromereleases.googleblog.com/2026/12/chrome-for-android-update_01616861603.html
-- 2026-12-18 11:38 JST https://x.com/cyber_forecast/status/2133753815291830501
-  > 【更新情報】
-  > 米国時間2026年12月17日、デスクトップ向けChromeの更新情報が公開されました。
-  > 本件更新(Windows/Mac:159.0.8154.112/.113、Linux:159.0.8154.112)にはセキュリティ修正が含まれています。配信されましたら忘れずにアップデートしてください。
-  > https://t.co/I1xAMzNrUq
-  - リンク: https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-desktop_01147941507.html
-- 2026-12-18 11:39 JST（リポスト） https://x.com/cyber_forecast/status/2133753885017972853
-  > RT @IPAjp: 「2026年度 年末年始におけるセキュリティ対策について」を公開⚠️
-  > 国内の企業・組織の皆さまが年末年始の長期休暇を迎えるにあたり、長期休暇期間中に必要となる情報セキュリティ対策をご案内します。
-  >
-  > 詳細はこちら👇
-  > https://t.co/NZ7HjKrS…
-- 2026-12-18 11:39 JST（リポスト） https://x.com/cyber_forecast/status/2133753937610359082
-  > RT @kinki_bt: 【報道資料】
-  > 「サイバーセキュリティセミナーin滋賀」を開催
-  >
-  > 🔐 サイバー攻撃への備えはできていますか？
-  > セキュリティ対策や、SCS評価制度、サイバーセキュリティお助け隊サービスを解説！
-  > ぜひご参加ください📢
-  >
-  > 📅 2027年1月26日（火）
-  > 📍コ…
 - 2026-12-18 16:54 JST（リポスト） https://x.com/cyber_forecast/status/2133833297444966578
   > RT @gov_online: 📱SNSの投稿から個人が特定されることも⚠️
   >
