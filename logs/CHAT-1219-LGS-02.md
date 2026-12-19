@@ -114,15 +114,14 @@ CHAT-1219-LGS-01 の判断待ちに答える。レビューを受けていない
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1219-lgs
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-LGS-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-lgs
 - 確認用URL: プレビューあり（URL は最終報告）。本番 ryoei.pro/log/ で確かめた。印: 「新」と打つと最初の店「一条流がんこ総本家分家」の面の下端に「ほか 29件 ⌄」
 - マージ: 済（02ff436df1..6cbd18f234、6cbd18f234）
 - issue: #734（着手 issuecomment-7868263051、結果と提案の移し issuecomment-7868418171。本文・状態・ラベルは変えていない）
-- 判断が必要なこと:
-  - 続きの指示の本数: この指示は同じ論点（log/ の打つたびの描き直し、P4）の4本目（CHAT-1219-LGS-02 ← CHAT-1219-LGS-01 ← CHAT-1219-SRV-69 ← CHAT-1219-SRV-67・68）。進め方の見直しの要否（docs/notes/branch-operations.md「続きの指示の本数」の知らせ。作業は終わっており、残る作業は無い）
+- 判断が必要なこと: なし（回答: 進め方は見直さない。CHAT-1220-LGS-03 の前提のとおり）
 - 未確認の項目:
   - 実機・WebKit での描き直しの時間は測っていない（平野さんの iPhone のプレビューの目視では問題なし〈申告値〉）
 - エラー: なし
@@ -130,12 +129,12 @@ CHAT-1219-LGS-01 の判断待ちに答える。レビューを受けていない
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6cbd18f2）: https://github.com/retroeater/mj-logs/tree/main/guide/6cbd18f2
+ガイド文書（この版を写した時点の最新、mj 78bbcf17）: https://github.com/retroeater/mj-logs/tree/main/guide/78bbcf17
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/78bbcf17/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/78bbcf17/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/78bbcf17/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/78bbcf17/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/78bbcf17/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/78bbcf17/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1b4b4fe5.md
