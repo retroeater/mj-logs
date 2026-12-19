@@ -106,6 +106,53 @@ Chat-Ref: CHAT-1219-SRV-70
 - タイトル戦（title/）: `generate_title_pages.py`（`AVATAR_PATH` を消し `photo_card_html(person, band, href, alt)`、年の一覧の data-avatar-fallback を外した）、`assets/title.js`（`initialMark()`、`photo()` は写真が無ければ頭の1字。`handleImageError`・`initialMark` を書き出した）。生成物 title/index.html 1
 - 成績詳細（rh_results_detail）: `generate_rh_results_detail.py` の X のアイコン。生成物 1
 
+### 差分のレビュー（サブエージェント、docs/notes/self-review.md）
+1回目（`git diff origin/cloudflare...HEAD`、生成物は代表の数ファイル）。証跡: テスト 3569 件 OK・node fail 0、生成物に avatar.svg・125_arr_hoso・twitter.svg・data-avatar を読むものは0件、署名を変えた関数と消した定数の参照元はすべて直っている、`--mj-n-avatar`・`--mj-n-text` と `container-type` は頭の1字が出るページすべてで当たる
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 動画の4番組のサムネイルの代わり（透明の GIF）の下に地が無く、カードと同じ色の空いた箱になる（決定は「枠の灰色の地を見せる」） | 直した（aaa5149790）。`:is(.mj-video-card-img, .mj-video-prevnext-img)[src^="data:"]` に `--mj-n-avatar` の地（pro/ のサムネイルと同じく替えた後だけ）。テスト1本（test_wayhome_prevnext） |
+| 要修正: generate_mtsuku_episodes.py・generate_study_episodes.py で、消した定数の上のコメントが残っている | 直した（aaa5149790） |
+| 確認: docs/notes/video-wayhome.md の #215・#192 の節の 125_arr_hoso の記述 | 経緯の節なので残し、「2026-12-19 から透明な GIF」を添えた（5060a4f0e8） |
+| 確認: wayhome_episodes.js の四角いカードの `::before`・title.js の `photo()` の写真なし・saikyo.js の `initialMark(label)` の直接の検査が無い | 意図どおり。`::before` と写真なしのカードは撮り比べで見た（exam・Mつく・title/ の入口）。saikyo.js の分岐は title.js と同じ形で、title.js 側を検査した。対象を外すと落ちることはこのログの「テスト」のとおり |
+| 提案: 透明な GIF の data URI が3か所（wayhome・live・log） | 見送り。live・log は受け持ちの外で、test_live_pages・test_pro_pages が同じ値を突き合わせている |
+| 提案: title.js の `c[3].slice(0, 1)` はサロゲートペアを半分で切る | 見送り。title.js の既存の箇所（485・592 行）も slice で、揃えるなら別件 |
+| 提案: saikyo.js と title.js の `initialMark()` に「両方を揃える」の一言 | 見送り（書き方の提案） |
+| 提案: live.js の冒頭のコメントに頭の1字の役を足す | 直した（aaa5149790） |
+| 提案: rh の `X_BOX, X_PATH` に説明のコメント | 意図どおり。関数の中のコメント（「絵は pro/ の個別ページと同じ X の形」）に書いた |
+
+2回目（`git diff 231b5b8fdc..HEAD`）: 要修正なし。証跡: `.mj-video-card-img`・`.mj-video-prevnext-img` を使う6種のページ（wayhome・mtsuku・study・exam・live・saikyo）すべてで `--mj-n-avatar` が定義される、live/ の個別ページの既存の規則と値・特異度が同じで見た目は変わらない、style.min.css は作り直しても同じ、test_style_min・test_wayhome_prevnext は通る
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: テストの空行の数（メソッドの前2行・クラスの前1行） | 見送り。2回目の後に直すとレビューを受けない直しになるため |
+| 提案: style.css のコメント「pro/・top/ と同じ形」は「pro/ と同じ形」が正確 | 見送り（同じ理由）。top/ は pro/ の規則のコメントにある記述（docs/notes/top-page.md にもある） |
+| 提案: テストを assertRegex にする | 見送り（同じ理由） |
+
+- 2回目の報告にある「wayhome_episodes.js が無い」はレビューの読み違い（リポジトリの直下にある。各話のページが読む）
+
+### プレビュー
+- 最後のコード（aaa5149790）の Workers Builds: mj は success。プレビュー（URL は最終報告）で、画像の要求を落とした wayhome/ の一覧と各話のサムネイルの src が透明な GIF に替わり、背景が rgb(72, 72, 74)（`--mj-n-avatar` の #48484a）になることを確かめた（Playwright で getComputedStyle）
+- この版で見える印: 帰り道の一覧で、読めないサムネイルが灰色の枠になる（前は 125_arr_hoso の絵）。成績詳細の X のアイコンがリンクの色の X の形
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1219-srv-img
+- ログ: https://github.com/retroeater/mj/blob/work/1219-srv-img/docs/logs/CHAT-1219-SRV-70.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-img
+- 確認用URL: プレビューあり（URL は最終報告）。確認したページ: live の卓・最強戦の卓・title/ の入口・鳳凰戦のリーグのタブ・Mつく／女流勉強会／プロテストの各話・帰り道の一覧と各話・Mつくの一覧・成績詳細。この版の印: 帰り道の一覧で読めないサムネイルが灰色の枠、成績詳細の X のアイコンがリンクの色の X の形
+- マージ: 未（指示どおり判断待ちで止まる）
+- issue: #734
+- 判断が必要なこと:
+  - マージしてよいか。受け持ちの外のファイルと差分の要点は `## 経過`「受け持ちの外のファイルと差分の要点（伝言用）」（動画の系列・LVP・SNU・PRP・タイトル戦・成績詳細）
+  - 四角いカードの頭の1字の形: 決定は「頭の1字の丸」だが、四角いカード（live・最強戦・タイトル戦・動画の各話）は丸にせず、カードの四角い枠いっぱいに灰色の地と大きな字（カードの幅の 40%）にした。カードは名前の帯・役の帯を重ねる四角の部品で、丸を中に置くと帯との間に余白ができるため。丸にするなら CSS だけで変えられる（docs/logs/CHAT-1219-SRV-70/ の *-card-*.jpg が今の形）
+  - 成績詳細の X のアイコンの色: `currentColor` にしたのでリンクの色（青）になった（前の img は字の色の黒・白）。字の色にそろえるなら CSS を1つ足す（rh-x-icon-*.jpg）
+  - CHAT-1219-SRV-69（work/1219-srv-docs、判断待ち）の P4 の行をマージしてよいかの問いは、まだ答えをもらっていない
+- 未確認の項目:
+  - check-assets.yml の手動実行はしていない（マージしないため。マージの指示を受けたら、作業ブランチに origin/cloudflare を取り込んでから実行する。今は origin/cloudflare より後ろ）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
