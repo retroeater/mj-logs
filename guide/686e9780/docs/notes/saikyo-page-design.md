@@ -686,7 +686,7 @@ python3 scripts/collect_saikyo_images.py --resolve-test 104307  # 1件だけ解�
   通知はissue経由のGitHubの通知で、メールを直接送る仕組みは無い。issueがopenのまま本文だけ更新された場合は通知が来ないことがある。
   1回の所要は約1分（2026-10-11、315種類のURLで65秒）。動作確認は `workflow_dispatch` の入力 `saikyo_limit`。
   入力 `saikyo_resolve_test` にX IDを1つ入れると、`resolve()` を1回だけ呼んで診断（HTTP の状態・errors の種類と detail・得た URL と2サイズの到達）を出す
-  （検知も issue の書き換えもせず、ジョブ `check` も動かない。X API の確かめ用。#514）
+  （検知も issue の書き換えもせず、ジョブ `check` も動かない。X API の確かめ用。#514）。トークンが無い・解決できないときは失敗で終わる（#789）
 
 - X 公式 API の user lookup（`GET https://api.x.com/2/users/by/username/<X ID>?user.fields=profile_image_url`、#514）は、SNS ブックの毎日の更新が使う
   （`collect_saikyo_images.py` の `fetch_user()`・`classify_response()` を共有）。返る `profile_image_url` は `_normal.jpg` の形で、`_400x400` に置き換え、

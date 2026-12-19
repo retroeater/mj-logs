@@ -69,16 +69,32 @@ SRV-69 の「判断が必要なこと」への回答:
 - 決定を docs/decisions/site-review.md の SRV-69 の節の後に `## 2026-12-19（CHAT-1219-SRV-72）` として記録（af8dace42a）
 - 指示文の前提との食い違い（情報）: 「SRV-70 は scrollbar-gutter の理由のコメントを含まない」とあるが、コメントは CHAT-1219-SRV-73 で足してある（87a7e3e507、work/1219-srv-img、未マージ）。style.css はこの指示では変えない。#734 にコメント 7867558528
 - cloudflare との差分は docs/ の下だけ: docs/decisions/saikyo.md・site-review.md、docs/logs の SRV-67・68・69（画像1点を含む）・72、docs/notes/self-review.md。docs のみなので check-assets は要らない
+- マージ: 最初の cloudflare への push は hook が止めた（bfa1158b3f に check-assets の success が無い。docs/notes/self-review.md が検査の要らないパスに当たらないため）。hook の示す手順どおり作業ブランチで check-assets を手動実行（run 50491097767、success）し、再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめて push した。範囲 4455781aee..bfa1158b3f
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1219-srv-docs
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-SRV-72.md
+- 比較URL: https://github.com/retroeater/mj/compare/4455781aee...bfa1158b3f
+- 確認用URL: なし（docs のみ）
+- マージ: 済（4455781aee..bfa1158b3f。SRV-69 の決定の記録・self-review.md の P4 の1行・SRV-67〜69 のログ・SRV-72 の決定）
+- issue: #734（着手 issuecomment-7867536898、scrollbar-gutter の持ち越し issuecomment-7867558528、結果は最後にコメント）
+- 判断が必要なこと:
+  1. 情報: 指示文の前提（SRV-70 は scrollbar-gutter の理由のコメントを含まない）と食い違い、コメントは CHAT-1219-SRV-73 で足してある（87a7e3e507、work/1219-srv-img、未マージ）。work/1219-srv-img のマージで済む
+  2. 情報: docs/notes/self-review.md を含む docs の差分でも、マージの hook が check-assets を求めた（指示文は「docs のみなので要らない」前提）。手順どおり回して success
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4455781a）: https://github.com/retroeater/mj-logs/tree/main/guide/4455781a
+ガイド文書（この版を写した時点の最新、mj 686e9780）: https://github.com/retroeater/mj-logs/tree/main/guide/686e9780
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md
