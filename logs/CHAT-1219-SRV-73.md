@@ -56,6 +56,51 @@ SRV-70 の「判断が必要なこと」への回答:
 
 ## 経過
 
+### 着手前の確認
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無かった。#734 は open で、最新の着手中は SRV-70（このセッション、判断待ちで止めた後）。他セッションの着手中は無い。#734 に着手のコメントを書いた
+- work/1219-srv-img の HEAD は 2e11bb2552（SRV-70 の報告のコミット）のままで、報告の後のコミットは無かった
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い
+- CHAT-1219-SRV-70 のログの状態を「判断待ち / 続き: CHAT-1219-SRV-73」にした（95223fb2b2。`## 指示` の欄が変わっていないことを確かめた）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が偽だったので `git merge --no-edit origin/cloudflare` で取り込んだ（992a9bec67、衝突なし。入ったのは TOP-113・WKP-70 のコードとログ・決定）
+
+### 直したこと（87a7e3e507）
+- style.css の成績詳細の表の規則の並びに `#rh_results_detail_table td > a > svg { color: var(--bs-body-color) }` を足した。`--bs-body-color` は明るい配色で :root の #212529、暗い配色で `body.mj-nav-only-page` の `--mj-n-text`（navbar.js がこのページに付ける）。セレクタはこの表の ID に絞った（このページの svg は対局の列の X の 300 個だけ）
+- `html:has(.mj-video-list, .mj-live) { scrollbar-gutter: stable }` の上に理由のコメント「絞り込みでスクロールバーが出入りしても横にずれないように(2026-12-19 の決定、CHAT-1219-SRV-69 の判断3)」を足した
+- `python3 scripts/build_style_min.py` で style.min.css を作り直した
+- テスト: test_rh_results_detail に `test_x_icon_uses_text_color` を足した。規則のセレクタを img に変えた版で落ちることを確かめ、元に戻した（`FAILED (failures=1)`）
+- `python3 -m unittest discover -s scripts/tests` は 3571 件 OK（skipped=1）。`node --test scripts/tests/js/*.test.js` は pass 328・fail 0
+
+### 撮り比べ
+- 成績詳細（画像あり、390px・1280px × 明暗）: 前は SRV-70 のプレビュー、後はこの版のプレビュー（同じ別名、URL は最終報告）。違いは4つとも X のアイコンの列だけ（1280: x 663〜782、390: x 167〜195）。アイコンは明るい配色で黒、暗い配色で白（字と同じ）。docs/logs/CHAT-1219-SRV-73/rh-x-icon-light-1280.jpg・rh-x-icon-dark-1280.jpg（左が前、右が後）
+- 直していないページ（SRV-70 と同じページ・同じ方法: 本番を前、プレビューを後、画像の要求を落とす）: /・title/houou/1.html・houou/players/ は 4 文脈とも同じ画素。pro/ は light-390 と dark-1280 で行の丸の列（x 25〜63、465〜502、y 4105〜4191）だけ違い、SRV-70 で本番同士でも出た読めない写真の差し替えの時機のずれと同じ場所・同じ種類（既知のノイズ）
+- 参考: SRV-70 の後の撮影と比べると、動画の4番組のページはサムネイルの地（aaa5149790、SRV-70 のレビューで足した）の分だけ違う。live の卓の 390px は下の動画のカードが撮影の時点で替わっていたかどうか（遅延読み込みの時機）、最強戦の卓は撮影ごとに全体の高さが揃わないことがあった（読み込みの途中で撮った）。撮り直すと同じ画素の文脈もあり、この指示の変更（成績詳細の CSS とコメント）とは関係しない
+
+### 差分のレビュー（サブエージェント、docs/notes/self-review.md）
+1回目（`git diff HEAD~1 HEAD`、87a7e3e507）。証跡: 明暗の `--bs-body-color` の定義と継承を追い、td に色の規則が無くアイコンは隣の字と同じ色になる、このページの svg 300 個はすべて対局の列の X、ほかのページには当たらない、style.min.css は作り直しても同じ、test_rh_results_detail 8 件が通る
+
+| 指摘 | 扱い |
+|---|---|
+| 確認: ホバーしてもアイコンの色が変わらない（svg を `--bs-body-color` に固定するため。アイコンには下線も無い） | 判断に回した（`## 報告`）。決定「字の色にそろえる」の範囲かどうかは平野さんが決める |
+| 確認: テストは宣言の有無だけで、明暗で実際に字の色になるかは見ていない | 意図どおり。撮り比べで明暗とも確かめた |
+| 提案: テストを minify の結果で確かめる形に | 見送り（書き方の提案） |
+| 提案: style.css の場所を既存の定数で組み立てる | 見送り（同じファイルのほかのテストの形に合わせた） |
+| 提案: コメントの「約300個」は古くなる | 見送り（決定の文面に合わせた） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1219-srv-img（CHAT-1219-SRV-70 の続き）
+- ログ: https://github.com/retroeater/mj/blob/work/1219-srv-img/docs/logs/CHAT-1219-SRV-73.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-img
+- 確認用URL: プレビューあり（URL は最終報告）。確認したページ: 成績詳細（明暗）、/・pro/・title/houou/1.html・houou/players/。この版の印: 成績詳細の X のアイコンが字の色（明るい配色で黒、暗い配色で白）
+- マージ: 未（指示どおり判断待ちで止まる。受け持ちの各チャットの確認の後に別の指示で）
+- issue: #734
+- 判断が必要なこと:
+  - 成績詳細の X のアイコンは、字の色にしたのでホバーしても色が変わらない（下線も無いので、指を乗せても見た目は変わらずカーソルの形だけが変わる）。このままでよいか。ホバーで変えるなら `:hover` の規則を1つ足す
+- 未確認の項目:
+  - check-assets.yml の手動実行はしていない（マージしないため。マージの指示を受けたら、作業ブランチに origin/cloudflare を取り込んでから実行する）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
