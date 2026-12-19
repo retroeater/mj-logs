@@ -73,15 +73,32 @@ Chat-Ref: CHAT-1219-QIZ-09
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- Chat-Ref の重複: CHAT-1219-QIZ-09 のコミット・work/1219-qiz-pre なし。QIZ は既存の続き
+- 0章: ログの指示欄の末尾が指示文の最後の行と一致
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #279・#772: どちらも open。ほかのセッションの着手中コメントなし（直前は自分の QIZ-08 の完了コメント・QIZ-05 のコメント）。両方に着手中コメントを書いた
+- 手順1の前提（origin/cloudflare 06a865247d）: generate_quiz_pages.py の `FIRST_DAY`（2026-12-16）・`NOINDEX_TAG`、quiz/days.json・quiz/players.json、_redirects の quiz の区画と `/quiz/:slug/  /quiz/:slug/index.html  200`、assets/hit.js・workers/hit/・docs/notes/hit-worker.md「名前の足し方」、about/ の「アクセスの計測」の文の「（★の登録・カレンダーの登録を含む）、」（scripts/generate_about_page.py）、トップの「お気に入りの予定」（top_favorites）・「道場部ゲスト」（top_dojo）の面: すべてある
+- 計測が本番で動いているか（docs/notes/hit-worker.md「プレビューと本番での確かめ」の記録を書かない要求。UA に mj-internal）: トップに `<script defer src="assets/hit.js">`、/assets/hit.js 200、`Origin` なしの POST /hit → 403（本文 0 バイト）、`Origin: https://ryoei.pro` で一覧に無い名前 → 400、GET → 405（`allow: POST`）。動いている
+- 未マージの work/ ブランチとの重なり（変えるファイルと quiz/）:
+  - work/1219-srv-icon: 生成物の `<head>` のアイコンの行（about/index.html・index.html・quiz/ の各ページ）。こちらが変えるのは quiz の noindex の行・本文・トップの本文で、同じ行ではない。ログに書いて進める
+  - work/1204-prp-nenpyo・work/1219-lgs・work/1219-srv-img: style.css。こちらは style.css を変えない
+- 4択の頃の OGP 画像: 17枚（9323afd1d4 の15枚・0dea176a25 の 2026-12-31・2c212c7a67 の 2027-01-01。中身を開いて4択の意匠〈「…の優勝者は？」〉と確かめた）。チャット側の数と同じ。ほかに QIZ-05 の頃の先の日の画像 14枚（QIZ-08 の選び直しで、どのページも指さなくなった）がある
+- _redirects の上限（Cloudflare の文書 developers.cloudflare.com/workers/static-assets/redirects/ と /workers/platform/limits/、2026-12-19 に読んだ）: 静的 2,000・動的 100（合わせて 2,100）・1行 1,000字。今の _redirects は静的 1,336・動的 17・最長 70字。scripts/check_asset_limits.py も同じ上限で数える
+- 同じ文書: 「Redirects are always followed, regardless of whether or not an asset matches the incoming request」。`/quiz/:slug  /quiz/:slug/  301` は `/quiz/index.html` にも当たる（→ `/quiz/index.html/`）。200 の書き換えの行き先は読み直さない（「Only the first redirect in your file will apply」）ので `/quiz/` の 200 は壊れない。`/quiz/index.html` は静的な行 `/quiz/index.html  /quiz/  301` を先に置いて受ける。ogp/・data/ の中のファイルは2段なので動的な行に当たらない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a0595dcc）: https://github.com/retroeater/mj-logs/tree/main/guide/a0595dcc
+ガイド文書（この版を写した時点の最新、mj 6cbd18f2）: https://github.com/retroeater/mj-logs/tree/main/guide/6cbd18f2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6cbd18f2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md
