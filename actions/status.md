@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-19 20:59 JST
+- 書き出した時刻: 2026-12-19 21:03 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 20:59 | workflow_dispatch | work/1219-snr | success | #2938（50484616934） | 1分22秒 |
 | 2026-12-19 20:52 | workflow_dispatch | work/1219-snr | success | #2937（50484030475） | 1分29秒 |
 | 2026-12-19 18:39 | workflow_dispatch | work/1219-top | success | #2936（50471863285） | 1分04秒 |
 | 2026-12-19 18:38 | workflow_dispatch | work/1219-wkp | success | #2935（50471763430） | 1分52秒 |
 | 2026-12-19 10:19 | workflow_dispatch | work/1219-top | success | #2934（50424472989） | 2分15秒 |
-| 2026-12-19 09:29 | workflow_dispatch | work/1219-wkp | success | #2933（50418403685） | 1分32秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-19 21:01 | check_run | cloudflare | skipped | #4297（50484812142） | 0分01秒 |
+| 2026-12-19 21:00 | check_run | cloudflare | skipped | #4296（50484685945） | 0分09秒 |
 | 2026-12-19 20:51 | check_run | cloudflare | skipped | #4295（50483936632） | 0分01秒 |
 | 2026-12-19 20:49 | check_run | cloudflare | skipped | #4294（50483702046） | 0分00秒 |
 | 2026-12-19 20:42 | check_run | cloudflare | skipped | #4293（50483106578） | 0分02秒 |
-| 2026-12-19 20:01 | check_run | cloudflare | skipped | #4292（50479327756） | 0分00秒 |
-| 2026-12-19 20:01 | check_run | cloudflare | skipped | #4291（50479262692） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -290,7 +290,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-19 20:59 | workflow_dispatch | work/1219-snr | queued | #1523（50484618488） |  |
+| 2026-12-19 20:59 | workflow_dispatch | work/1219-snr | in_progress | #1523（50484618488） |  |
 | 2026-12-19 20:52 | workflow_dispatch | work/1219-snr | failure | #1522（50484028846） | 4分41秒 |
 | 2026-12-19 20:48 | workflow_dispatch | work/1219-srv-icon | success | #1521（50483627089） | 10分15秒 |
 | 2026-12-19 18:44 | workflow_dispatch | work/1219-srv-img | success | #1520（50472338335） | 3分20秒 |
@@ -473,7 +473,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-19 20:59 | workflow_dispatch | work/1219-snr | in_progress | #85（50484615533） |  |
+| 2026-12-19 20:59 | workflow_dispatch | work/1219-snr | success | #85（50484615533） | 0分43秒 |
 | 2026-12-19 20:51 | workflow_dispatch | work/1219-snr | success | #84（50483864843） | 1分13秒 |
 | 2026-12-19 20:51 | workflow_dispatch | work/1219-snr | success | #83（50483858319） | 0分41秒 |
 | 2026-12-15 22:23 | workflow_dispatch | work/1215-top | success | #82（49550318051） | 0分31秒 |
