@@ -139,6 +139,64 @@ Chat-Ref: CHAT-1219-QIZ-09
 | 提案: LaunchTest で json/・ogp/ が prune の後も残ることを確かめる | 直した（5c1755a30f） |
 | 提案: hit-worker.md の quiz-* の説明（今日の日ごとのページで答えたときも送る） | 直した（5c1755a30f） |
 
+### self-review（2回目、差分 96a7224383..4f20cac303）
+
+要修正1件・確認（ほかに問題のない旨の確認を除き）3件・提案2件。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `_redirects` 1216行のコメントが「JSON は quiz/data/ に置く」のまま（挙動には関係しない） | 直した（90995413c0）。2回目の後の直しなので、マージせずに判断待ちで止める（self-review.md「収束」） |
+| 確認: LaunchTest に足した「json/・ogp/ が残る」の assert は、write() がフォルダを作り直すので何も確かめていない | 外した（90995413c0） |
+| 確認: hit-worker.md の「1端末1日1回」と、quiz.js の `簡略化:`（2つのタブで2回）が食い違う | hit-worker.md に2つのタブの場合を書き足した（90995413c0） |
+| 確認: check_asset_limits.py の `is_ignored()` は深い所の `data` を配信するファイルに数える（範囲の外） | 見送り（#279 にコメントで移した） |
+| 提案: .assetsignore の読み取りは `fetch_redirect_counts.unpublished_roots()` を使える | 見送り（#279 にコメントで移した） |
+| 提案: quiz.js の `簡略化:` の「2つのタブ」を「例:」に | 見送り（#279 にコメントで移した） |
+
+### 2回目の後
+
+- 90995413c0 の後: `python3 -m unittest discover -s scripts/tests` OK（skipped 1）、`node --test scripts/tests/js/*.test.js` 347 pass、check_asset_limits の _redirects は静的 1,337・動的 18
+- プレビュー（4f20cac303 の Workers Builds: mj が success）: `/quiz/json/days.json`・`players.json`・`top.json` → 200（top.json は `{"open":false,"days":[]}`）、`/quiz/data/days.json` → 404、`/quiz/2026-12-18` → 301 で `/quiz/2026-12-18/`、`/quiz/index.html` → 301 で `/quiz/`、`/quiz/` → 200、トップの HTML に `data-src="/quiz/json/top.json" hidden` の面
+- check-assets.yml の手動実行: 96a7224383（run 50497939435）・4f20cac303（run 50498953983）は success・90995413c0（run 50499345853）は success
+- issue: #772 に公開の日の手順と効果の測り方（issuecomment-7868857430）、#279 に入れたものと見送った提案（issuecomment-7868857570）。どちらも判断待ちのコメント
+- マージしていないので、本番の確かめ（/quiz/・トップの節が出ないこと・`/quiz/2026-12-18` の 301）はしていない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1219-qiz-pre
+- ログ: https://github.com/retroeater/mj/blob/work/1219-qiz-pre/docs/logs/CHAT-1219-QIZ-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-qiz-pre
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページ: /quiz/・/quiz/2026-12-18（301）・/quiz/index.html（301）・/quiz/json/*.json・トップ。この版で見えるはずの印は、トップの HTML の `data-src="/quiz/json/top.json"` で、画面は変わらない（hidden）
+- マージ: 未（平野さんの判断待ち）
+- issue: #279・#772（判断待ちのコメント）
+- 判断が必要なこと:
+  - **マージ**: 2回目のレビューの要修正（`_redirects` のコメント1行）を直した 90995413c0 は、レビューを受けていない。このため、マージせずに止めた。直しは、コメント1行・効いていなかった assert 1行の削除・hit-worker.md の1文で、生成物・画面・データは変えていない。続きの指示で、この差分（`git diff 4f20cac303..90995413c0`）のレビューとマージをお願いしたい
+  - **公開の日の指示で変える箇所**:
+    - `scripts/generate_quiz_pages.py` 58行 `LAUNCH_DAY = None` → `datetime.date(年, 月, 日)`
+    - 未公開を確かめているテスト: `scripts/tests/test_quiz_pages.py` の `UnpublishedTest`（`test_json_under_data` の `assertIsNone(g.LAUNCH_DAY)` と `TRIAL_FIRST_DAY`、`test_top_json_is_closed`、navbar・リンクの検査）と、`PageTest` の noindex の検査
+  - **公開の日の手順**（正は docs/notes/static-generation.md「今日の一問の公開の切り替え」）:
+    1. `LAUNCH_DAY` を書く（日本時間のその日に生成する）
+    2. `OGP_FONT=… python3 scripts/regenerate.py quiz_pages` を実行する（top_page の再生成は要らない）
+    3. テストを公開の形に直す
+    4. navbar・サイトマップ・`llms.txt`・トップのお知らせに1回・「ページの一覧」の「未公開」の記述・#304 の公開日
+    5. 効果は、月次の CSV の `quiz-<hit|miss>-prev-<yes|no>` と `top-quiz` で見る
+  - **トップのカードの画面写真で見た形**（公開日 2026-12-19 を仮に入れた生成、390×844 と 1920×1080、ライトとダーク）:
+    - 見出し「今日の一問」がお気に入りの予定の下・道場部ゲストの上に出て、白（ダークでは濃い灰）の角丸のカードが1枚。右端に ›。高さ 64px で、押すと /quiz/
+    - 答える前は、1行目「#1 今日の選手は誰？」、2行目（小さい灰色の字）「ヒント① 段位: 二段」
+    - 答えた後は、1行目「#1」、2行目に答えのマス「🟥🟩⬛⬛⬛」
+    - 今の生成（未公開）では、見出しも面も出ない
+  - **Code が決めた仮置き**:
+    - JSON の置き場所の名前は `quiz/json/`。`data` は `.assetsignore` に当たるので使えない
+    - トップのカードの元は、quiz の生成が書く `quiz/json/top.json`（`open` と今日〜先14日の `{d, n, h1}`）。トップの生成を quiz の生成に依存させないため（`regenerate.py` の SHARED_GENERATORS を変えずに済む）
+    - カードの文は決定31のとおりで、2行目は「ヒント① <ヒント①の文>」とした
+    - トップの面の計測の名前は `top-quiz`
+    - 計測の名前は `quiz-<hit|miss>-prev-<yes|no>` の4つ
+    - `/quiz/index.html` を `/quiz/` へ 301 で送る行を足した（`/quiz/:slug` の動的な行に当てないため。docs/notes/redirects.md の「別名」に載せた）
+  - **公開後の表示のずれ**: トップのカードは top.json を読んでから差し込むので、公開後は下の面が少し押し下げられる（#780 で避けてきた動き。お気に入りの予定には同じ型の前例がある）。公開の指示で扱うか、受け入れるかを決めてほしい
+  - **月次のコメント**: `scripts/fetch_hit_counts.py` の `summarize` には quiz-* を足していない（範囲の外。CSV には入る）。月次のコメントに出すかを決めてほしい
+- 未確認の項目: 本番の確かめ（/quiz/ が noindex で動くこと、トップの節が出ないこと、`/quiz/2026-12-18` の 301）はマージの後
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
