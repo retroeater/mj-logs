@@ -93,6 +93,40 @@ Chat-Ref: CHAT-1219-SNR-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。SNR は SNR-01 の続き（最初の指示ではない）。0章ゲート: 指示文に「決定（平野さん）」の節あり。#792 は open。洗い出させる対象・差分の範囲・条件つきの承認: 食い違いなし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- ログ（ヘッダと `## 指示`）を最初に単独で push（58396e8426）。#792 に着手中のコメント
+- 手順1の記録: SNR-01 のログの状態を「判断待ち / 続き: CHAT-1219-SNR-02」に、docs/decisions/sns.md に SNR-01 の判断4件と月1回の取得の前提を足した（ef98f2ffd7）。#792 に平野さんの4件の回答と作るものをコメント
+
+### 前提の確かめ（origin/cloudflare 6fe9b078f5）
+
+- `update-sns-book.yml` の job `update` の if（`inputs.scheduled || (inputs.mode != 'note' && inputs.mode != 'updates')`）、run-daily の `sns` が `update-sns-book.yml` を `workflow_call` で mode・dry_run を渡して呼ぶこと、`workers/scheduler/schedule.json` が run-daily.yml だけを起動すること（catchup.test.mjs の update-sns-book の行は見本）、`collect_saikyo_images.fetch_user`、`sheets_write.WRITABLE`、run-monthly.yml の有無: 指示文の前提と一致
+- `.claude/rules/workflows.md` を読んだ。`git log -- .github/workflows/update-sns-book.yml`: 既存のファイルへの mode の追加で、初回だけ手順が違う点は無い（`workflow_dispatch` あり、`--ref` の手動実行ができる）
+- 未マージの work/ ブランチ: `work/1115-rsc-autowrite` が `scripts/lib/sheets_write.py` の `WRITABLE` の付近・`check_writable`・`append_rows` を変えている（同じ箇所）。docs/decisions/automation.md に「RSC-31 の作業ブランチ work/1115-rsc-autowrite はマージしない（ブランチは消さない）」とあり、docs/decisions/top.md に平野さんの「未マージの work/1115-rsc-autowrite と同じ箇所だが、足して進める」の先例があるため、止まる条件の「未マージ」に当たらない（マージされないブランチ）と判断して進めた。`work/1103-ryo5` は docs/notes/github-actions.md の fetch-x-posts の行だけで、別の箇所
+- SNS ブックの新しいタブの名前: `【5】X数値`（既存の【1】〜【4】の並び）
+
+### 実装（c9ab7198a0）
+
+- `scripts/fetch_x_metrics.py`（新規）: 対象は `sns.fetch_pros((名前, X の ID), required=(X の ID,))`（「プロ」の「表示」が Y で【2】に X の ID がある人）。同じ ID は最初の人だけ。`GET /2/users/by` を100人ずつ、`user.fields=created_at,protected,public_metrics`。対象 × $0.010 が `MAX_COST`（$12）を超えたら呼ばずに止める（入力では上げられない）。5xx・接続の失敗は `net_retry.RETRIES`・`WAIT_SECONDS` で送り直し、それ以外（認証・クレジット切れ・レート制限を含む）は以降を呼ばない
+- 途中で止まったときの扱い: 取れた分も書かない（`簡略化:` のコメント。同じ UTC の日の取り直しは X の重複の除外で重ねてかからない〈soft guarantee〉。人数が上限に近づいたら続きから取る形を考える）。全員そろった回だけ書くので、【5】の「最新」と「前回」が別の日の値で混ざらない
+- 【5】の形: 名前・X・状態・取得日・フォロワー数・フォロー数・投稿数・開設日・前回の5列。前回は同じ名前で同じ ID の前の「最新」（前の取得日が今日なら前の「前回」のまま。同じ日に2回書いても前回が今日の値で消えない）。非公開・凍結・アカウントなし・応答に無い・ID の形が不正の人は値を空にして状態に理由を書く。対象から外れた人の行は消える
+- dry-run（既定）: X API を呼ばず、シートは読むだけ。対象の人数・呼ぶ ID / 不正な ID の数・リクエストの数・費用の見積もり・【5】の有無・前回の値のある人数を出す（名前・ID は出さない）
+- `update-sns-book.yml`: mode の選択肢に `metrics`。job `metrics`（`!inputs.scheduled && inputs.mode == 'metrics'`、contents: read）を足し、job `update`・`note`・`updates` は mode=metrics で動かない if にした（`regenerate` は `needs: update` で動かない。`note_notice`・`updates_json` も `needs` で飛ぶ）。`X_BEARER_TOKEN` は dry_run でないときだけ渡す。予約の起動（`inputs.scheduled`）では job `metrics` は動かず、ほかの job の条件は変わらない
+- `scripts/lib/sns_book.py` に `TAB_X_METRICS`、`scripts/lib/sheets_write.py` の `WRITABLE` に【5】を足した
+- 検査: `scripts/tests/test_fetch_x_metrics.py`（29件。対象・費用・上限・分類・再試行・止めた後に呼ばない・100人ずつ・応答の読み取り・日本時間・前回の回し方・dry-run で呼ばず名前を出さない・止まったら書かない）と `test_sns_book.py` の書いてよいタブに【5】を足した
+- 外すと落ちるかの確かめ: 上限・重複の除外・同じ日の前回・ID 変更・再試行・非公開・tweet_count・日本時間・不正な ID・dry-run・バッチの切り上げ・凍結の13か所を1つずつ外して、すべて落ちた。「止める状態なら送り直さない」の条件を外しても通ったのは、`is_retryable` が 5xx と接続の失敗だけを送り直すため重なっていたからで、重なった条件を消した。`WRITABLE` から【5】を外すと `test_sns_book`・`test_fetch_x_metrics` が落ちる
+- `python3 -m unittest discover -s scripts/tests`: 3593件 OK（skipped=1）
+- docs/notes/sns-book.md に「X の数値」の節・タブの表の【5】・手動実行の `metrics` を、docs/notes/github-actions.md の `update-sns-book.yml` の行に mode metrics を足した
+
+### 手動実行（作業ブランチ）
+
+- `gh api -X POST .../update-sns-book.yml/dispatches`（ref work/1219-snr、c9ab7198a0）で2本起動
+- mode metrics・dry_run true（run 50483858319）: success。job は `metrics` だけ success、`update`・`note`・`updates`・`note_notice`・`updates_json`・`regenerate` は skipped。job の env の `X_BEARER_TOKEN` は空。出力: 対象 858人 / 呼ぶ ID 858件・形が不正 0件 / リクエスト 9回 / 費用の見積もり $8.58（上限 $12.00）/ 【5】X数値は無い・前回の値のある人 0人 / 「dry-run: X API の呼び出し 0回。シートにも書かない」。858人は止まる条件の 700〜1,000 の内。ログに api.x.com への要求の行は無い（dry-run の道筋はトークンも `call` も使わない）
+- mode check・dry_run true（run 50483864843）: success。job `update`・`note`・`updates` が success、`metrics` は skipped（mode=metrics を足しても check の動きは変わらない）
+
 <!-- guide-links -->
 ---
 
