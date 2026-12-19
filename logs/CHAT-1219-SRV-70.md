@@ -137,7 +137,7 @@ Chat-Ref: CHAT-1219-SRV-70
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1219-SRV-73
 - ブランチ: work/1219-srv-img
 - ログ: https://github.com/retroeater/mj/blob/work/1219-srv-img/docs/logs/CHAT-1219-SRV-70.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-img
