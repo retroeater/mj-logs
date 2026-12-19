@@ -31,6 +31,8 @@ cloudflare へのマージは CHAT-1218-ANL-06（結果は同じ指示のログ�
 | `top-<面>-more` | 同じ面の「もっと見る」（`[data-top-more]`）を押したとき |
 | `fav` | pro/ の個別ページの ☆ を押して★にしたとき（押す前の `aria-pressed` が `false`。外すときは数えない） |
 | `cal-app`・`cal-google`・`cal-copy` | カレンダーのシート（pro/ の個別ページの予定・calendar/ の各行。`.mj-pro-ics-menu`）の「カレンダーのアプリ」（`webcal:`）・「Google カレンダー」・「URL をコピー」（`[data-ics-copy]`）を押したとき |
+| `cal-prompt` | pro/ の個別ページで ☆ を足した直後の帯（`.mj-pro-ics-prompt-open`、CHAT-1215-PRP-184）を押したとき（帯の ✕ は数えない、2026-12-19 の決定） |
+| `cal-prompt-app`・`cal-prompt-google`・`cal-prompt-copy` | 帯から開いたシートで上の3つを押したとき（`cal-*` には入れない。登録の合計は両方の和。帯から開いたかは、シートを開くボタン〈`aria-haspopup="dialog"`〉を押したときに `assets/hit.js` の `sheetFromPrompt()` が決める） |
 
 - ページの JS（`assets/top.js`・`pro.js`・`calendar.js`）は変えず、`assets/hit.js` が `document` の `click` を capture で先に拾う（★の押す前の状態を読むため）。面・ボタンの部品の印（上の属性・class）を変えると数えなくなる
 - ページの系統は `assets/nav.js` の `askSection()`（AI 検索の `section` と同じ値）。`navbar.js` が読む `nav.js` を読み終えた後（`load`）に決める。読めなければ空
