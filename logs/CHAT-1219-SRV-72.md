@@ -59,6 +59,17 @@ SRV-69 の「判断が必要なこと」への回答:
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。work/1219-srv-docs の HEAD は 7dedc6da31。SRV-69 の報告の後のコミットはログのみ（1行）。#734 は open で、他セッションの着手中コメントなし。着手コメント 7867536898
+- 雛形の行: 欠けなし
+- origin/cloudflare の取り込み（1b36abb91b）で末尾の追記どうしの衝突が2件。両方を残して解いた:
+  - docs/decisions/site-review.md: SRV-69 の節と cloudflare の `## 2026-12-19（CHAT-1219-EKS-12）`・`## 2026-12-19（CHAT-1219-EKS-13）`。並びは EKS-12 → EKS-13 → `## 2026-12-19（CHAT-1219-SRV-69）`
+  - docs/decisions/saikyo.md: SRV-69 の節と cloudflare の SNU-19 の節（#754）。並びは SNU-19 → SRV-69
+- self-review.md の差分は SRV-69 のログに引いたもの（「共通のクラスを変えたら…」の後の1行）と同じ
+- CHAT-1219-SRV-69 のログの `## 報告` の状態に「 / 続き: CHAT-1219-SRV-72」を足した（`## 指示` 欄は変えていない）
+- 決定を docs/decisions/site-review.md の SRV-69 の節の後に `## 2026-12-19（CHAT-1219-SRV-72）` として記録（af8dace42a）
+- 指示文の前提との食い違い（情報）: 「SRV-70 は scrollbar-gutter の理由のコメントを含まない」とあるが、コメントは CHAT-1219-SRV-73 で足してある（87a7e3e507、work/1219-srv-img、未マージ）。style.css はこの指示では変えない。#734 にコメント 7867558528
+- cloudflare との差分は docs/ の下だけ: docs/decisions/saikyo.md・site-review.md、docs/logs の SRV-67・68・69（画像1点を含む）・72、docs/notes/self-review.md。docs のみなので check-assets は要らない
+
 <!-- guide-links -->
 ---
 
