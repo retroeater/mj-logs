@@ -59,15 +59,75 @@ Chat-Ref: CHAT-1219-EKS-14
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0章: ログの「指示」欄の末尾は指示文の最後の行（「この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし。`EKS` は既存の識別子の続き
+- 作業ブランチ: work/1219-eks はローカル・リモートとも無かったので、origin/cloudflare（686e97802a）から作った
+- ヘッダと `## 指示` だけのログを 552c29a422 で push
+
+### #779
+- open・コメント6件で前提と一致。本文・コメントに残る作業は無かった（コメントは着手中・結果・止まった旨・マージの報告。EKS-13 の「残るもの」は認められたもので数えない）
+- 実機の確かめの結果（決定）をコメントして閉じた（issuecomment-7868251119、closed/completed）。ラベルは分野・対象だけで「状況:」は無し
+
+### #785
+- open・コメント0件で前提と一致。他のセッションの着手中のコメントは無し
+- 着手中のコメントを書いた（issuecomment-7868251490）
+- 測り方の出どころ: docs/logs/CHAT-1218-EKS-06.md・CHAT-1218-EKS-08.md は残っている
+
+### 未マージのブランチと変えるファイルの重なり
+`git branch -r --no-merged origin/cloudflare` は13本。変えるファイル（`scripts/lib/wayhome.py`・`video_wayhome.js`・`wayhome_episodes.js`・`style.css`）との重なり:
+
+| ブランチ | 重なるファイル | 該当の箇所 |
+|---|---|---|
+| origin/work/1204-prp-nenpyo | style.css | `.mj-video-player-*` には触れていない（別の箇所） |
+| origin/work/1215-prp | style.css | 同上 |
+| origin/work/1219-lgs | style.css | 同上 |
+| origin/work/1219-srv-img（CHAT-1219-SRV-70・73、判断待ち） | wayhome.py・video_wayhome.js・wayhome_episodes.js・style.css | 下のとおり。止まる条件に当たる |
+
+work/1219-srv-img の差分（`git diff origin/cloudflare...origin/work/1219-srv-img`、先端 9cef3bddbc）:
+- `scripts/lib/wayhome.py` の `build_player_links_html()`: 写真の `<img>` を新しい `player_photo_html()` に移し、写真が無い人（SNS ブックがまだ取っていない人）を `/img/avatar.svg` の `<img>` から `<span class="mj-video-player-photo is-initial" data-initial=… role="img" aria-label=…>` に替えている。`AVATAR_URL` を消している（2026-12-19 の `img/avatar.svg` の決定〈CHAT-1219-SRV-69 の節〉の実装）
+- `video_wayhome.js`・`wayhome_episodes.js` の写真の受け手: `error` の受け手の後半を `useFallback()` に切り出し、受け手を置く前に壊れた画像を拾うループを `img[data-initial]` だけから `img[data-initial], img[data-fallback]` に広げている（`replaceWithInitial()` 自体は変えていない）
+- `style.css`: `.mj-video-player-*` の規則は変えていない（別の箇所）
+- 番組のページ（wayhome/・mtsuku/）の生成物も110ファイル変えている
+
+止まる条件「未マージの work/ ブランチが `build_player_links_html()`、写真の受け手を変えている」に当たる。#785 の (1) は名前の最後の字と丸を離さない形にするので、見出しの写真の部品（`build_player_links_html()` の出力か、その前の名前の組み立て）を変える見込みが高く、同じ行で衝突する。また、指示の「写真が読めないときの丸も同じ位置・同じ押せる範囲」は、SRV-70 で写真が無い人の形が `<img>` から `<span>` に変わるので、どちらの形を相手に測るかがマージの順で変わる。
+
+ここで止めた。直す前の計測・コードの変更はしていない（手順1の計測は未実施）。#785 に、重なりと進め方の案をコメントした（issuecomment-7868287647）。
+
+### 決定の記録
+- docs/decisions/site-review.md に「2026-12-19（CHAT-1219-EKS-14）」の節を足した
+
+## 報告
+
+- 状態: 判断待ち（止まる条件に当たり、#785 の実装の前で止めた。#779 は閉じた）
+- ブランチ: work/1219-eks
+- ログ: https://github.com/retroeater/mj/blob/work/1219-eks/docs/logs/CHAT-1219-EKS-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-eks
+- 確認用URL: なし（コードを変えていない）
+- マージ: 未（指示どおり。差はログと決定だけ）
+- issue: #779（決定をコメントして閉じた）、#785（着手中と、止めた旨をコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - 未マージの work/1219-srv-img（CHAT-1219-SRV-70・73、判断待ち）が `build_player_links_html()` と、video_wayhome.js・wayhome_episodes.js の写真の受け手を変えている（`## 経過`「未マージのブランチと変えるファイルの重なり」）。#785 をどう進めるか:
+    - A（推奨）: work/1219-srv-img を先にマージしてから、#785 を cloudflare の上で直す。写真が無い人も読めない人も同じ `span.is-initial` になった後なので、「読めるとき・読めないときで差 0px」の検査を1つの形で書ける
+    - B: #785 を work/1219-srv-img の先端から分けたブランチで直す（SRV-70 のマージを待たずに進められるが、SRV-70 の判断の結果で作り直すことがある）
+    - C: 今の cloudflare の上で直し、後からマージする側が `build_player_links_html()` の衝突を解く
+  - #785 を直すと style.css の宣言を変えるので、決定の「次に style.css の宣言を変える指示で一緒に直す」2件（7行目の `/*!` のコメント〈CHAT-1219-SRV-69 の節〉、`scrollbar-gutter` の理由のコメント〈CHAT-1219-SRV-72 の節〉）を #785 の指示に入れるか。SRV-70 も style.css を変えているので、そちらで入るかもしれない
+- 未確認の項目:
+  - #785 の直す前の計測（手順1の後半）。進め方が決まった後の指示で、その時点の cloudflare で測る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 686e9780）: https://github.com/retroeater/mj-logs/tree/main/guide/686e9780
+ガイド文書（この版を写した時点の最新、mj a0595dcc）: https://github.com/retroeater/mj-logs/tree/main/guide/a0595dcc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md
