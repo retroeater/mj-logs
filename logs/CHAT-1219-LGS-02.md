@@ -82,6 +82,19 @@ CHAT-1219-LGS-01 の判断待ちに答える。レビューを受けていない
 - `python3 scripts/check_asset_limits.py`: OK
 - `git diff --stat origin/cloudflare`: assets/log.js・style.css・style.min.css・scripts/tests/js/log.test.js・docs/notes/log-page.md・docs/decisions/operations.md・docs/logs の2つだけ。生成物（log/index.html・log/search.json ほか）は出ない
 
+### 1879fc49cd の差分のレビュー（新しい文脈のサブエージェント）
+
+結果: **要修正なし**。証跡（返答の要約）: ローカルの `python3 -m http.server` を Playwright の Chromium で開き（外への要求は止めた）、`min-width: auto !important` を差し込んだ状態で直す前を再現（1280→320 で scrollWidth 384）。直した後は 320〜1280px の8通りの最初の読み込みと、1280→320・844×390→390×844・768×1024→360×740 の狭め（狭めた直後・途中・最後までスクロール）のどれも scrollWidth が画面の幅と同じ。開く行の左端と幅は面と同じ、押すと 32件・`aria-expanded="true"` ではみ出しなし。`.mj-log-shop` を出すのは assets/log.js だけ。`test_style_min.py` 12件 OK。長い語は面の中で切れる形になるが、search.json の店名・駅名の切れない英数字は最長 17字（約 160px）で、320px の画面の中身の幅 256px に収まる
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: style.css のコメント「(どちらも無いと、…はみ出す)」は「どちらが欠けても」の方が正確（高さだけの見込みが無いと最初の読み込みで、`min-width: 0` が無いと狭めたときにはみ出す） | 見送り（実装に影響しない書き方。docs/notes/self-review.md「収束」のとおり直さず #734 にコメントで移した） |
+| 提案: `.mj-log-shop-name` に `overflow-wrap: anywhere`（長い英字の店名への備え。今のデータでは要らない） | 見送り（同上、#734 に移した） |
+
+### マージの前の検査
+
+- check-assets.yml を作業ブランチで手動実行: run 50495378480（head e96a3ea001）、success
+
 ### 決定の記録
 
 - docs/decisions/operations.md の LGS-01 の節の直後に「2026-12-19（CHAT-1219-LGS-02）」の節を足した。指示文は「LGS-01 が足した節」に記録とするが、docs/decisions/README.md の「1つの指示の決定を1つの見出しにまとめる」に合わせて見出しを分けた（同じ log/ の決定が並ぶ位置）

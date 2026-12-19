@@ -56,15 +56,57 @@ SRV-71 の「判断が必要なこと」への回答:
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。「指示」欄の末尾は指示文の最後の行と一致。work/1219-srv-icon の HEAD は 55615431f7（SRV-71 の最後のログ・決定のコミット）で、報告の後のコミットなし。#734 は open、他セッションの着手中コメントなし。着手コメント 7868111009
+- 雛形の行: 欠けなし
+- SRV-71 のログの `## 報告` の状態に「 / 続き: CHAT-1219-SRV-74」を足した（5a3ca8a381。`## 指示` 欄は変えていない）
+- origin/cloudflare の取り込み（82df491e31）: 衝突なし
+- `sizes` の値: `32x32` にした。出典: Evil Martians「How to Favicon in 2024」（2023年の改訂で ICO の `sizes="any"` を `sizes="32x32"` に直した。`any` や `sizes` 無しでは Chrome が SVG より ICO を選ぶため）。この記事は記憶からの引用で、このセッションからは取得できず確かめていない。`16x16 32x32 48x48` は、Chrome が欲しい大きさ（16px・2倍の画面で 32px）にちょうど合う ICO を選ぶおそれがあり、SVG を選ばせる狙いに反する見込み（推測）なので採らなかった。headless の Chromium はアイコンを取りに行かないので、選ばれ方はここでは確かめられない
+- 共通部品: `scripts/lib/page.py` の `HEAD_TEMPLATE` の ICO の行に `sizes="32x32"`（118f84d28b）。ほかにアイコンの宣言を出す生成スクリプト・JS・workers/ は無い（レビューでも確認）
+- 全ページの再生成: regenerate-page.yml を all で手動実行（run 50494256916、success → 76065ddaf5）。差分は HTML 3,821 枚で、各1行の `-<link rel="icon" href="…favicon.ico">` → `+…favicon.ico" sizes="32x32">` だけ。HTML 以外の生成物（データ・サイトマップ）の差分は無く、毎朝のデータの変化で除いたものは無い（比べる相手は 118f84d28b）
+- 再生成の対象外の 606 枚（404.html・start/・pro/ の推しの1年 604 枚。SRV-71 の 606 枚と同じ）に同じ属性を足した（37519e8d56）
+- origin/cloudflare...HEAD の HTML の差分（href を伏せて数えた）: `+<link rel="icon" href=X type="image/svg+xml">` 4,427、`+<link rel="icon" href=X sizes="32x32">` 4,427、`-<link rel="icon" href=X>` 4,427。SRV-71 の SVG の宣言の1行とこの指示の `sizes` の1属性だけ
+- テスト: `scripts/tests/test_site_icon.py` の正規表現と template の検査に `sizes="32x32"` を足した。外すと落ちることを確かめた（template から外す → test_template_puts_svg_before_ico が落ちる。404.html・pro/index.html から外す → test_every_page_declares_svg_icon が落ちる。戻して OK）。全体: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）、`node --test scripts/tests/js/*.test.js` pass 323 / fail 0
+- docs/notes/site-findings.md の SVG のアイコンの項に、ICO の行に `sizes="32x32"` を付ける理由を1文足した（e3c1afc625）
+- プレビュー: トップの head が `favicon.svg`（type 付き）→ `favicon.ico" sizes="32x32"` の順、`/favicon.svg` は 200・image/svg+xml
+- 決定を docs/decisions/site-review.md の SRV-71 の節の後に `## 2026-12-19（CHAT-1219-SRV-74）` として記録
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目。対象 82df491e31..e3c1afc625、観点: 宣言の漏れ・HTML の差分・テストの効き・sizes の値・副作用）
+
+| 指摘 | 扱い |
+|---|---|
+| 必須の直しなし。HTML の差分は 4,427 行の置き換えだけで、宣言を出す箇所の漏れなし（scripts/promo_video の composition は公開外） | なし |
+| テストは「組がページのどこかに1つあるか」なので、sizes の無い ICO の行が2本目にあっても通る（今そのページは無い） | 見送り（今の全ページで行は1本。厳密にするなら ICO の出現数と一致数を比べる） |
+| `32x32` は Evil Martians の推奨と合う（記憶で確度は中）。`16x16 32x32 48x48` は ICO が選ばれやすくなるおそれ（推測）。Safari のタブの SVG 対応は確信なし | 実機での確かめに回す（報告の手順） |
+| `_headers` で `/favicon.ico` は1日のキャッシュの指定、`/favicon.svg` は個別の指定なし（SRV-71 からの話） | 判断が必要なことに情報として挙げる |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1219-srv-icon
+- ログ: https://github.com/retroeater/mj/blob/work/1219-srv-icon/docs/logs/CHAT-1219-SRV-74.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-icon
+- 確認用URL: プレビューあり（URL は最終報告）。確認したもの: トップの head のアイコンの2行（SVG → ICO に `sizes="32x32"`）と `/favicon.svg` の配信。この版の印: トップの head の ICO の行に `sizes="32x32"` がある
+- マージ: 未（指示どおり判断待ちで止まる）
+- issue: #734（着手 issuecomment-7868111009、結果は最後にコメント）
+- 判断が必要なこと:
+  - マージしてよいか（平野さんの実機での確かめの後に別の指示で。HTML の差分は全 4,427 枚で SVG の宣言の1行と ICO の行の `sizes="32x32"` だけ）。実機での確かめの手順（プレビューのトップで）:
+    1. PC の Chrome と Firefox で OS を暗い配色にし、プレビューのトップを開く（前に開いたことがあれば、アイコンのキャッシュが残るので別のプロファイルかシークレットの窓で）。タブのアイコンが淡い青の丸に紺の R なら SVG が使われている。紺の丸に淡い青の縁なら ICO。明るい配色に戻すと、SVG なら紺の丸に白の R（細い淡い青の縁）に変わる
+    2. iPhone の Safari で暗い配色にしてプレビューのトップを開き、タブ（タブの一覧）のアイコンの丸に縁が見えるか、または淡い青の丸に紺の R か。ホーム画面のアイコン（apple-touch-icon）は変えていないので見なくてよい
+  - 情報: `_headers` は `/favicon.ico` に1日のキャッシュを指定しているが、`/favicon.svg` には個別の指定が無い（既定の扱い）。差し替えたときの残り方を ICO とそろえるかは別の判断
+- 未確認の項目:
+  - ブラウザが実際に SVG を選ぶか（headless の Chromium はアイコンを取りに行かない。上の実機での確かめで見る）
+  - `sizes` の値の出典（Evil Martians の記事）は記憶からで、このセッションからは取得できず確かめていない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 686e9780）: https://github.com/retroeater/mj-logs/tree/main/guide/686e9780
+ガイド文書（この版を写した時点の最新、mj a0595dcc）: https://github.com/retroeater/mj-logs/tree/main/guide/a0595dcc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/686e9780/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0595dcc/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md

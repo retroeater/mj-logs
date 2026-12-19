@@ -100,6 +100,10 @@ work/1219-srv-img の差分（`git diff origin/cloudflare...origin/work/1219-srv
 ### 決定の記録
 - docs/decisions/site-review.md に「2026-12-19（CHAT-1219-EKS-14）」の節を足した
 
+### ログと決定を cloudflare へ
+- 差はログと決定だけなので、マージしない指示のログの手順で入れた。最初の確かめで origin/cloudflare が他のセッションの push で進んでいたため、`git merge origin/cloudflare` で取り込み（衝突なし）、作業ブランチへ push してから確かめ直した
+- push の範囲: 06a865247d..a0595dcc05（work/1219-eks -> cloudflare）。この版のログは追いの push で入れる
+
 ## 報告
 
 - 状態: 判断待ち（止まる条件に当たり、#785 の実装の前で止めた。#779 は閉じた）
@@ -107,7 +111,7 @@ work/1219-srv-img の差分（`git diff origin/cloudflare...origin/work/1219-srv
 - ログ: https://github.com/retroeater/mj/blob/work/1219-eks/docs/logs/CHAT-1219-EKS-14.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-eks
 - 確認用URL: なし（コードを変えていない）
-- マージ: 未（指示どおり。差はログと決定だけ）
+- マージ: 未（指示どおり。コードの変更は無く、ログと決定だけを cloudflare へ入れた: 06a865247d..a0595dcc05 と追いの push）
 - issue: #779（決定をコメントして閉じた）、#785（着手中と、止めた旨をコメント。本文・状態・ラベルは変えていない）
 - 判断が必要なこと:
   - 未マージの work/1219-srv-img（CHAT-1219-SRV-70・73、判断待ち）が `build_player_links_html()` と、video_wayhome.js・wayhome_episodes.js の写真の受け手を変えている（`## 経過`「未マージのブランチと変えるファイルの重なり」）。#785 をどう進めるか:
