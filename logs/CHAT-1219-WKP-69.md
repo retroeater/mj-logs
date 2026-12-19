@@ -139,28 +139,83 @@ CHAT-1219-WKP-68（判断待ち）の続き。#789 の一覧（WKP-68 の `## �
 
 未マージのブランチとの重なり（実際に変えたファイルで取り直した）: work/1204-prp-nenpyo（generate_pro_pages.py・test_pro_pages.py・pro-pages.md）・work/1103-ryo5（github-actions.md）の衝突は、origin/cloudflare との `git merge-tree` でも同じファイルに出る（このブランチが足した衝突ではない）。work/1215-prp・work/1219-lgs とは衝突なし
 
+### 自己レビュー（docs/notes/self-review.md、新しい文脈のサブエージェント、2回）
+
+1回目（`git diff origin/cloudflare...c790293b01`、docs/logs を除く。目的・決定・コード規約を渡した。レビュー側でも unittest 3,571件 OK・`GITHUB_ACTIONS=true` で出力の `::error::`・`::warning::` 0行・node 323件 pass を確かめた）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: check-image-links.yml の job saikyo「実行サマリに表示」に `if:` が無く、19 で `--resolve-test` が 1 を返すと診断がサマリに出ない | 直した（`if: ${{ !cancelled() }}`、0f5e764f0d） |
+| 要修正: 新しい「issue への知らせの失敗を報告」の段が `run:` に `${{ steps.*.outcome }}` を直接書く（#132 の規則。値は固定の4語で注入の害は無い） | 直した（`env:` で受ける、0f5e764f0d） |
+| 要修正: 検査が `steps.<id>.conclusion` も「見ている」と数える（continue-on-error の段の conclusion は常に success） | 直した（outcome だけ。conclusion で落ちる検査を足した、ac9b66871a） |
+| 確認: 共有の lib を変えたので全ページの再生成で差分0を確かめる | 確かめた（下の手動実行: regenerate-page の all・dry_run で変わったファイル 0件） |
+| 確認: generate_log_pages.py の「閉業」の警告は --check でも `::warning::` | 意図どおり（regenerate.py の find_warnings は `::warning::` も警告として拾う。注釈が1つ増えるだけ） |
+| 確認: 書籍・記事のシートが読めない日は pro_pages と top_page で同じ注釈が2つずつ出る | 意図どおり（トップは pro/ の読み込みをそのまま使う作り。前から「警告: 」の行も2つ出ていた） |
+| 提案: read_warning の呼び出しを関数の頭で1回に | 見送り（呼ぶ側の warn は他の行にも使うので、包むのは読めない警告の行だけにした） |
+| 提案: 「閉業」の警告は wayhome.warn か read_warning を使う | 見送り（log/ は lib/houou_race・lib/wayhome を読み込まない。同じ形の1行にした） |
+| 提案: 応答に無いチャンネルだけの日の節の最後の行 | 見送り（節の先頭に件数つきで出る） |
+| 提案: step_name・1行の run の読み方の簡略化を残す | 直した（docstring に `簡略化:`） |
+| 提案: テストのファイル末尾の空行 | 直した |
+
+2回目（1回目の後の差分 `git diff c790293b01..HEAD`、docs を除く、3つの直しだけ）: 要修正なし（unittest 3,571件 OK）。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認: サマリの段は summary.txt ができる前の段（checkout など）の失敗でも動き、`cat` が失敗してサマリが閉じない | 意図どおり（job はもとから失敗している日。2回目の後に直すとレビューを受けない直しになるので変えない） |
+| 確認: テストの末尾の空行のハンクは3件と関係しない | 1回目の提案5を直したもの |
+| 提案: conclusion の検査を件数でなく文言で比べる | 見送り（同上の理由） |
+
+直しのコミット: 0f5e764f0d（fix: keep resolve-test summary and pass outcomes through env）・ac9b66871a（test: count only outcome for continue-on-error steps）
+
+### 手動実行（作業ブランチ、HEAD ac9b66871a、すべて書かない入力）
+
+| ワークフロー | 入力 | run | 結果 |
+|---|---|---|---|
+| check-assets.yml | なし | https://github.com/retroeater/mj/actions/runs/50418403685 | success（unittest・node のテストを含む） |
+| update-live-channel.yml（変えた） | apply なし | https://github.com/retroeater/mj/actions/runs/50418406115 | success。notice の5段: 知らせ3つ success、「issue への知らせの失敗を報告」skipped。呼ばれた yotei / notice も同じ。regenerate は skipped（apply なし） |
+| sync-yotei.yml（変えた） | apply・calendar_apply なし | https://github.com/retroeater/mj/actions/runs/50418408696 | success。notice: 知らせ2つ success、報告の段 skipped |
+| check-image-links.yml（変えた） | dry_run | https://github.com/retroeater/mj/actions/runs/50418411191 | success。sns_book: 「確認: 1385種類(1408件) / 失敗: 0件」「YouTube Data API の応答に無いチャンネル: 0件」 |
+| regenerate-page.yml（共有の lib を変えたため） | target_page all・dry_run | https://github.com/retroeater/mj/actions/runs/50418413332 | success。「dry_run: 再生成で変わったファイル（0 件）」。注釈は既存の「「プロ」シートに該当する選手がいないため…」の warning 1件だけ（読めないシートは無く、新しい注釈は出ない） |
+| check-sheets-reader.yml（変えていない。15 の確かめ） | なし | https://github.com/retroeater/mj/actions/runs/50418415534 | failure（15 の決定どおり）: 「## 読めなかったブック・タブ」に R_検証_sheets-reader（sheets-reader の spreadsheets.get が HTTP 404 NOT_FOUND）。12月の実行でも毎回 404 だったもの。下の「判断が必要なこと」 |
+
+### マージの条件
+
+1. unittest: 3,571件 OK（skipped 1。ローカルと check-assets の run）
+2. 変えたワークフロー（update-live-channel・sync-yotei・check-image-links）の手動実行: すべて success（再実行なし）
+3. レビュー: 2回目で要修正なし。直していない要修正は残らない
+4. 差分の範囲: 番号 2・3・6・7・8・15・18・19・23・27・28・29・32・35・47・55・56・59〜64・66〜68・70、検査2つ、テストの出力、文書、docs/logs・docs/decisions だけ（check-image-links.yml のサマリの段は 19 の直しに伴うもの）
+5. origin/cloudflare の取り込み: push の直前に fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真（cloudflare は進んでおらず、取り込みも衝突も無い）
+
+
+### マージ
+
+- `git fetch` の直後に `git merge-base --is-ancestor origin/cloudflare HEAD` が真で、`git push origin work/1219-wkp:cloudflare` → `90274812f9..c63f06636a`
+- #789 にコメント: https://github.com/retroeater/mj/issues/789#issuecomment-7857618062 （閉じない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
 - ブランチ: work/1219-wkp
-- ログ: https://github.com/retroeater/mj/blob/work/1219-wkp/docs/logs/CHAT-1219-WKP-69.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-wkp
-- 確認用URL:
-- マージ:
-- issue: #789
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-WKP-69.md
+- 比較URL: https://github.com/retroeater/mj/compare/90274812f9...c63f06636a
+- 確認用URL: なし（ページの見た目を変えない作業。全ページの再生成〈dry_run〉で変わったファイル 0件）
+- マージ: 済み（cloudflare、90274812f9..c63f06636a）。条件1 unittest 3,571件 OK／条件2 変えたワークフローの手動実行 update-live-channel https://github.com/retroeater/mj/actions/runs/50418406115 ・sync-yotei https://github.com/retroeater/mj/actions/runs/50418408696 ・check-image-links https://github.com/retroeater/mj/actions/runs/50418411191 すべて success（ほかに check-assets https://github.com/retroeater/mj/actions/runs/50418403685 success、regenerate-page all・dry_run https://github.com/retroeater/mj/actions/runs/50418413332 success）／条件3 2回目のレビューで要修正なし／条件4 決定の番号・検査・テストの出力・文書・docs/logs・docs/decisions の範囲だけ／条件5 cloudflare は進んでおらず衝突なし
+- issue: #789（コメント https://github.com/retroeater/mj/issues/789#issuecomment-7857618062 。閉じない）
 - 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+  - check-sheets-reader は 15 の直しで、入力なしでも読めないブックがあれば失敗で終わる。R_検証_sheets-reader（`check_sheets_reader.VERIFY_ONLY_SPREADSHEET_ID`）が sheets-reader で HTTP 404 で、12月の実行でも毎回同じ（https://github.com/retroeater/mj/actions/runs/50418415534 は failure）。検証用のブックを作り直して ID を直すか、BOOKS から外すか
+  - 1（regenerate-page の選手別 OGP の字体・Pillow の continue-on-error）・24（fetch-x-posts.yml）は未マージの変更と重なるため直していない（決定どおり、別の指示）
+- 未確認の項目: 新しい「issue への知らせの失敗を報告」の段（sync-yotei・update-live-channel）と注釈の警告が、実際に失敗・読めない日に出ることは、run では起きていない（知らせ・シートの読み取りがすべて成功した）。段の形はテスト（test_workflow_failures.py）と、失敗の分岐の単体テストで確かめた
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 01f53152）: https://github.com/retroeater/mj-logs/tree/main/guide/01f53152
+ガイド文書（この版を写した時点の最新、mj 2765e9c8）: https://github.com/retroeater/mj-logs/tree/main/guide/2765e9c8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/01f53152/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2765e9c8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bac48687.md

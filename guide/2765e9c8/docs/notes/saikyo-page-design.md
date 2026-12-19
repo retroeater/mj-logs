@@ -686,7 +686,7 @@ python3 scripts/collect_saikyo_images.py --resolve-test 104307  # 1件だけ解�
   通知はissue経由のGitHubの通知で、メールを直接送る仕組みは無い。issueがopenのまま本文だけ更新された場合は通知が来ないことがある。
   1回の所要は約1分（2026-10-11、315種類のURLで65秒）。動作確認は `workflow_dispatch` の入力 `saikyo_limit`。
   入力 `saikyo_resolve_test` にX IDを1つ入れると、`resolve()` を1回だけ呼んで診断（HTTP の状態・errors の種類と detail・得た URL と2サイズの到達）を出す
-  （検知も issue の書き換えもせず、ジョブ `check` も動かない。X API の確かめ用。#514）
+  （検知も issue の書き換えもせず、ジョブ `check` も動かない。X API の確かめ用。#514）。トークンが無い・解決できないときは失敗で終わる（#789）
 
 - X 公式 API の user lookup（`GET https://api.x.com/2/users/by/username/<X ID>?user.fields=profile_image_url`、#514）は、SNS ブックの毎日の更新が使う
   （`collect_saikyo_images.py` の `fetch_user()`・`classify_response()` を共有）。返る `profile_image_url` は `_normal.jpg` の形で、`_400x400` に置き換え、
@@ -717,6 +717,10 @@ python3 scripts/collect_saikyo_images.py --resolve-test 104307  # 1件だけ解�
 
 J列が `_400x400` のURLのとき、同じ画像の `_200x200` を srcset の 1x、
 `_400x400` を 2x として出す。カードの表示は最大228pxで、DPR1なら200pxで足りる。
+卓のページの写真（`build_player_html()`。出場者と司会・実況・解説）は、原寸（末尾の大きさを外した URL）を 3x として足す
+（`X_ORIGINAL_SUFFIX`。倍率3 の画面は 492px 要るが `_400x400` が最大のため。#754 の案1、2026-12-19、CHAT-1219-SNU-19）。
+原寸が 400 を超えるかは生成時に確かめず、X の写真の全員に足す（確かめると出力が通信で揺れる、#359。原寸が 400 の人は同じ大きさを
+平均で約1.25倍のバイト数で取る）。原寸が取れなければ下の1段目で `_400x400` に戻る。毎朝の検知（`collect_saikyo_images.py`）は原寸を見ない
 
 - 生成時に `_200x200` の到達を確認し、取れたものだけ srcset に出す
   （`small_x_images()`。2026-09-16 は231件中230件）。取れなければ `src` の `_400x400` だけになる
