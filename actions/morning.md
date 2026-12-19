@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-20 04:21 JST（見た範囲: 2026-12-19 02:21 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-20 08:34 JST（見た範囲: 2026-12-19 06:34 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -35,12 +35,7 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-18 16:54 JST（リポスト） https://x.com/cyber_forecast/status/2133833297444966578
-  > RT @gov_online: 📱SNSの投稿から個人が特定されることも⚠️
-  >
-  > SNSに投稿するとき、どれくらい個人情報を意識していますか？
-  >
-  > 「これくらいなら大丈夫」と思っていても、ほかの情報と組み合わせることで、個人が特定されるおそれがあります。… https://t.co…
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
@@ -54,9 +49,9 @@
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-20） https://github.com/retroeater/mj/issues/679
 - 【新】#572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-18） https://github.com/retroeater/mj/issues/568
-- 【新】#545 帰り道の新しい回（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/545
+- #545 帰り道の新しい回（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/545
 - #506 予約実行の起動（最終更新 2026-12-17） https://github.com/retroeater/mj/issues/506
-- 【新】#481 予定表の変化（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/481
+- #481 予定表の変化（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/481
 - 【新】#475 /live の未登録の名前（最終更新 2026-12-20） https://github.com/retroeater/mj/issues/475
 - #426 道場部ゲストの取り込み（最終更新 2026-11-30） https://github.com/retroeater/mj/issues/426
 - #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-14） https://github.com/retroeater/mj/issues/357
