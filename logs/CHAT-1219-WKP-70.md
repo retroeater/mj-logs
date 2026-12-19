@@ -85,16 +85,59 @@ CHAT-1219-WKP-69（判断待ち）の続き。WKP-69 の直し（#789 の番号1
 - テスト: `python3 -m unittest discover -s scripts/tests -p test_check_sheets_reader.py` OK、全体 `python3 -m unittest discover -s scripts/tests` OK（skipped 1）
 - 7837bf9559（文書、成果物と別のコミット）: github-actions.md の2か所、sheets-reader.md の2か所（126行は外した経緯の1行に置き換え）
 
+### 自己レビュー（新しい文脈のサブエージェント、1回）
+
+目的・決定・差分（`git diff origin/cloudflare...30a4a2b312`、docs/logs を除く）・コード規約を渡した。要修正なし（レビュー側でも unittest OK、skipped 1）。レビュー側で `describe_error` に新しい見本の ID と前の実在の ID を入れて、どちらも `<ID>` に伏せられることを確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認: sheets-reader.md 70行の「確かめは検証用の非公開のブックで行う、下の「段取りと今の状態」の1」の参照先に、もうこのブックの確かめは無い | 意図どおり（2026-10 の手順6の経緯の文。外した経緯は同じ節の箇条書きに書いた） |
+| 提案: 126行の「ドライブのブック本体はこの直しでは触っていない」を縮める | 見送り（本体を消すかは平野さんに任せる、の前提を notes でも分かるようにした） |
+| 提案: ERROR_BOOK_ID のコメントに「BOOK_ID の形に合う」を添える | 見送り（任意の提案） |
+
+### 手動実行（作業ブランチ、HEAD 30a4a2b312）
+
+| ワークフロー | 入力 | run | 結果 |
+|---|---|---|---|
+| check-sheets-reader.yml | なし | https://github.com/retroeater/mj/actions/runs/50471761844 | success。表は16冊（前の17冊から R_検証_sheets-reader を除く）で、sheets-reader の spreadsheets.get はすべて「成功」、「読めなかったブック・タブ」の節は無い |
+| check-assets.yml | なし | https://github.com/retroeater/mj/actions/runs/50471763430 | success |
+
+### マージの条件
+
+1. unittest: OK（skipped 1。ローカル・check-assets の run）
+2. check-sheets-reader.yml（入力なし）: success（再実行なし。読めないブックなし）
+3. レビュー: 要修正なし
+4. 差分の範囲: scripts/check_sheets_reader.py・scripts/tests/test_check_sheets_reader.py・docs/notes/github-actions.md と docs/notes/sheets-reader.md のこのブックの記述・docs/logs/・docs/decisions/ だけ
+5. origin/cloudflare の取り込み: 衝突なし（push の前の fetch で cloudflare が CHAT-1219-TOP-113 の6コミット進んでいたので `git merge --no-edit origin/cloudflare`。衝突は無く、取り込んだ後も unittest OK）
+
+### マージ
+
+- `git merge --no-edit origin/cloudflare`（7afe90ad23 を取り込み、衝突なし）→ unittest OK → 作業ブランチへ push → 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` が真 → `git push origin work/1219-wkp:cloudflare` → `7afe90ad23..dd979351a0`
+- #789 にコメント: https://github.com/retroeater/mj/issues/789#issuecomment-7864887775 （閉じない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1219-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-WKP-70.md
+- 比較URL: https://github.com/retroeater/mj/compare/7afe90ad23...dd979351a0
+- 確認用URL: なし（ページの見た目・生成物を変えない作業）
+- マージ: 済み（cloudflare、7afe90ad23..dd979351a0）。条件1 unittest OK（skipped 1）／条件2 check-sheets-reader（入力なし）https://github.com/retroeater/mj/actions/runs/50471761844 success（16冊とも読めた）／条件3 レビューで要修正なし／条件4 差分は check_sheets_reader.py・そのテスト・docs/notes の2ファイルのこのブックの記述・docs/logs・docs/decisions だけ／条件5 cloudflare の取り込みで衝突なし
+- issue: #789（コメント https://github.com/retroeater/mj/issues/789#issuecomment-7864887775 。番号1・24 が残るので閉じない）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ed6a6b6）: https://github.com/retroeater/mj-logs/tree/main/guide/1ed6a6b6
+ガイド文書（この版を写した時点の最新、mj 57c0de6c）: https://github.com/retroeater/mj-logs/tree/main/guide/57c0de6c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md

@@ -27,7 +27,7 @@ cloudflare へのマージは CHAT-1218-ANL-06（結果は同じ指示のログ�
 |---|---|
 | `visit` | 1端末で1日（日本時間）1回。その日に初めて開いた生成ページの `load` で送る。再訪・★の有無・ホーム画面から開いたかの区分を付ける |
 | `top-open` | トップ（`index.html`）を開いたとき。1端末で1日1回（2026-12-16 の決定。面のクリックの分母） |
-| `top-<面>` | トップの面（`<nav aria-labelledby="top_<面>">`: news・favorites・dojo・birthdays・books・episodes・articles・onthisday）の中のリンクを押したとき（中ボタンで新しいタブに開いたときも。長押しのメニューから開いたときは数えない） |
+| `top-<面>` | トップの面（`<nav aria-labelledby="top_<面>">`: news・favorites・dojo・books・episodes・articles・onthisday。誕生日の面〈birthdays〉は 2026-12-19 にやめ、数えた件数は D1 に残る）の中のリンクを押したとき（中ボタンで新しいタブに開いたときも。長押しのメニューから開いたときは数えない） |
 | `top-<面>-more` | 同じ面の「もっと見る」（`[data-top-more]`）を押したとき |
 | `fav` | pro/ の個別ページの ☆ を押して★にしたとき（押す前の `aria-pressed` が `false`。外すときは数えない） |
 | `cal-app`・`cal-google`・`cal-copy` | カレンダーのシート（pro/ の個別ページの予定・calendar/ の各行。`.mj-pro-ics-menu`）の「カレンダーのアプリ」（`webcal:`）・「Google カレンダー」・「URL をコピー」（`[data-ics-copy]`）を押したとき |
