@@ -58,15 +58,63 @@ Chat-Ref: CHAT-1219-SRV-70
 
 ## 経過
 
+### 着手前の確認
+- 同じ Chat-Ref のコミットは無かった。#734 は open。同じ論点の open issue は無く（検索で #257・#451 が出たが別の論点）、最新の着手中コメントは LGS-01（log/ の作業で別の論点）。#734 に着手のコメントを書いた
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い
+- 未マージの work/1204-prp-nenpyo・work/1215-prp・work/1219-lgs は style.css を変えているが、変えている箇所（5506・4563・6830 行付近の塊）は twitter の規則・7行目・足す規則と重ならない。生成スクリプト・JS の同じ関数を変えている未マージのブランチは無い。外した対象なし
+
+### 直したこと（4e19fcdc5b）
+1. 動画のサムネイルの代わり: `scripts/lib/wayhome.py` に `THUMB_FALLBACK`（透明な 1×1 の GIF。live/ の `THUMB_FALLBACK`・log/ の `BLANK_IMAGE` と同じ値）を置き、4番組の一覧（generate_video_wayhome・mtsuku・study・exam）と各話（generate_*_episodes）が使う。`img/125_arr_hoso.png` を消した
+2. 人型をやめて名前の頭の1字:
+   - 動画の各話のカード（Mつく・女流勉強会・プロテスト）: `wayhome.card_photo_html()` を足した。写真が無い人は `<span class="mj-saikyo-photo is-initial" role="img" aria-label="<alt>">頭の1字</span>`、ある人は `data-initial` 付きの img。見出しの丸は `wayhome.player_photo_html()`（写真が無い人は丸の span、`data-initial` から CSS が字を出す）
+   - live/（`build_player_card`）・最強戦（`build_player_html`・未対局の行・`image_url()` は既定のアイコンを空に）・タイトル戦（`photo_card_html`）も同じ形。JS（live.js・saikyo.js・title.js）は写真が読めないとき `data-initial` から頭の1字の span に替え、カード（alt に名前）は role="img"・aria-label、行の丸（alt が空）は aria-hidden
+   - `data-avatar`・`data-avatar-fallback` をやめた（houou・title・saikyo の焼き込みと、読む JS）
+   - 四角いカードの頭の1字: style.css に `:is(.mj-saikyo-photo, .mj-title-holder-photo).is-initial`（地 `--mj-n-avatar`・字 `--mj-n-text`・字の大きさ 40cqi）と `[data-initial]::before`（JS が替えた後）を足した。形は四角いカードのまま（角丸の四角に字）。丸にはしていない（下の「判断」）
+   - リーグの図の顔（league.js）: SVG の中なので span の部品は使えない。写真の下に `<g class="mj-houou-lg-initial">`（半径 13 の丸と頭の1字の text）を敷き、写真が無いときは image を置かず、読めないときは image を外して下の丸を見せる。理由: 図の中の顔は輪（ring）と同じ中心の丸なので、行の `.is-initial` と同じ色の丸を SVG で描くのが最も近い。読めない写真を差し替える処理（JS で要素を作り直す）より、敷いておいて外すほうが分岐が少ない
+3. 成績詳細の X: `generate_rh_results_detail.py` が `SNS_ICONS["X"]` のインラインの SVG（16px、`fill="currentColor"`、role="img"・aria-label「<対局> X」）を出す。style.css の `img[src$="twitter.svg"]` の invert の規則を消した
+4. 各話・一覧の取りこぼし: wayhome_episodes.js・video_wayhome.js の受け手を置いた直後の拾い上げを `img[data-initial], img[data-fallback]` にし、読み込み済みで壊れている data-fallback の画像も代わりに替える（`useFallback()` に分けた）。2つのファイルは同じ関数を持つ決まり（コメント）なので両方を直した
+5. style.css 7行目の `/*!` のコメントを「同じ表の「怪しい」も1件ずつ確かめ、効かないものを消した(2026-12-15〜16、CHAT-1215-SRV-55〜61・CHAT-1216-SRV-64)」に直し、`python3 scripts/build_style_min.py` で style.min.css を作り直した
+
+### テスト
+- 足した・直したテスト: Python（test_live_pages・test_saikyo_pages・test_x_images・test_mtsuku・test_study・test_exam・test_wayhome_player_links・test_rh_results_detail・test_player_parts〈四角いカード・人型の無いこと・リーグの図の顔〉）、node（`live_photo.test.js`・`title_photo.test.js` を新設、`video_player_photo.test.js` に実行前に失敗したサムネイルの1件）
+- 対象を外すと落ちるか: 対象を1件ずつ外した版でテストを流し、元に戻した（作業用のスクリプト。ファイルは毎回書き戻した）。11件すべて落ちた（live.js の aria-label・title.js の aria-label・wayhome_episodes.js と video_wayhome.js の拾い上げのセレクタ・rh の SVG・wayhome.py のカードと見出しの丸・league.js の頭の1字・live／最強戦／タイトル戦の data-initial）
+- 再生成の後: `python3 -m unittest discover -s scripts/tests` は 3569 件 OK（skipped=1）。`node --test scripts/tests/js/*.test.js` は pass 328・fail 0（再生成の前。JS は再生成で変わらない）
+- 再生成の前は test_player_parts の生成物を読む2件（四角いカード・人型の無いこと）が落ちていた（古い生成物を読むため。再生成の後に通った）
+- 途中で、テストの実行と一緒に `git stash list` を書いたコマンドを mj-git-guard が止めた（コマンドごと実行されなかった）。その中のテストの追加が入っていなかったのを、対象を外す確かめで気づいて足し直した
+
+### 再生成
+- regenerate-page.yml を work/1219-srv-img で手動実行（対象: live_pages saikyo_pages title_pages houou_pages jwrc_pages ouka_pages wrcr_pages mtsuku mtsuku_episodes study study_episodes exam exam_episodes video_wayhome wayhome_episodes rh_results_detail）。run 50472338335 は success、コミット d25e61881e（1818 ファイル、+5175/−5175）
+- 生成物の差分の行は、avatar・is-initial・data-initial・125_arr_hoso・透明 GIF・twitter.svg・SVG のほかに、`data-avatar`／`data-avatar-fallback` を外した行だけ（houou・jwrc・ouka・wrcr の players、saikyo_vs_view、title の年の一覧）。サイトマップは lastmod だけ
+- 再生成の後、`*.html`・`*.json` に avatar.svg・125_arr_hoso・twitter.svg を読むものは0件。`img/avatar.svg`・`img/twitter.svg` を消した（a36197beef）
+- docs/notes の部品の決まり（design.md「選手の部品」）と各系列の設計メモの「代わりの絵（img/avatar.svg）」を頭の1字に直した（16a2264588）。日付つきの経緯の節（video-wayhome.md の #215・#192 の節、static-generation.md の saikyo_mens、handover-archive）は当時の記述なので変えていない
+
+### 撮り比べ
+- 前: 本番（https://ryoei.pro）。後: プレビュー（work/ の別名。URL は最終報告）。390px・1280px × 明暗。外の画像の要求を落として代わりが出る状態にした（前は代わりの画像〈人型・125_arr_hoso〉の要求も落ちるので、壊れた画像の印と alt が出る）
+- 直したページ（live の卓・最強戦の卓・プロテスト／Mつく／女流勉強会の各話・帰り道の一覧と各話・Mつくの一覧・title/ の入口・成績詳細）: カードは頭の1字、サムネイルは空の枠、見出しの丸は頭の1字。代表を docs/logs/CHAT-1219-SRV-70/ に置いた（左が前、右が後）
+  - exam-card-dark-1280.jpg・live-card-light-390.jpg・saikyo-card-light-1280.jpg・title-card-dark-1280.jpg（四角いカード）
+  - wayhome-thumb-light-1280.jpg（一覧のサムネイル）
+  - houou-chart-face-1280.jpg（鳳凰戦の白鳥翔のリーグのタブ。左: 本番・写真なし、中: 後・写真なし〈「白」の丸〉、右: 後・写真あり）
+  - rh-x-icon-light-1280.jpg・rh-x-icon-dark-1280.jpg（成績詳細の X。画像を落とさずに撮った。前は img の黒白、後は SVG でリンクの色）
+- 直していないページ（/・pro/・title/houou/1.html・houou/players/）: /・title/houou/1.html・houou/players/ は前後で同じ画素。pro/ は行の丸の列（x 465〜503 など）だけ違った。本番同士を2回撮っても同じ列が違う（読めない写真を頭の1字に替える時機が撮影ごとにずれる）ので、既知の種類のノイズと判断した
+- 成績詳細は画像を落とすと前が alt の文字で行が伸びる（高さ 13129 → 8002）ため、画像ありで撮り直した。高さは前後とも 8002 で、違いは X のアイコンの列（x 663〜782）だけ
+
+### 受け持ちの外のファイルと差分の要点（伝言用）
+- 動画の系列（wayhome・mtsuku・study・exam）: `scripts/lib/wayhome.py`（`THUMB_FALLBACK`・`player_photo_html()`・`card_photo_html()` を足し `AVATAR_URL` を消した）、`generate_video_wayhome/mtsuku/study/exam(_episodes).py`（代わりの画像を `wayhome.THUMB_FALLBACK` に、各話のカードを `card_photo_html()` に）、`wayhome_episodes.js`・`video_wayhome.js`（実行前に失敗した data-fallback の画像も拾う）。生成物 wayhome/ 48・mtsuku/ 62・study/ 41・exam/ 14
+- LVP（live/）: `generate_live_pages.py` の `build_player_card(name, olds, photos, book, slugs, role="")`（引数 prefix を外した）・`staff_cards(page, photos, book, slugs)`。写真が無い人は頭の1字の span、ある人は data-initial。`assets/live.js` に `replaceWithInitial()`（書き出しも）と実行前に失敗した写真の拾い上げ。生成物 live/ 973
+- SNU（最強戦）: `generate_saikyo_pages.py`（`AVATAR_FALLBACK`・`SUB_AVATAR_FALLBACK` を消し、`image_url()` は既定のアイコンを空に、`build_player_html(player, unplayed, role="", slug="")`、未対局の行の印は span、`saikyo_vs_view` の data-avatar-fallback を外した）、`assets/saikyo.js`（`initialMark()` に名前の引数、avatarFallback を外した）。生成物 saikyo/ 667
+- PRP（個人成績のリーグ）: `generate_houou_pages.py`（`data-avatar` を外した）、`assets/league.js`（`renderPlayer`・`createLeagueView` の引数から fallback を外し、図の顔に頭の1字の丸）。生成物 houou・jwrc・ouka・wrcr の players/index.html 各1
+- タイトル戦（title/）: `generate_title_pages.py`（`AVATAR_PATH` を消し `photo_card_html(person, band, href, alt)`、年の一覧の data-avatar-fallback を外した）、`assets/title.js`（`initialMark()`、`photo()` は写真が無ければ頭の1字。`handleImageError`・`initialMark` を書き出した）。生成物 title/index.html 1
+- 成績詳細（rh_results_detail）: `generate_rh_results_detail.py` の X のアイコン。生成物 1
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ed6a6b6）: https://github.com/retroeater/mj-logs/tree/main/guide/1ed6a6b6
+ガイド文書（この版を写した時点の最新、mj 57c0de6c）: https://github.com/retroeater/mj-logs/tree/main/guide/57c0de6c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ed6a6b6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md
