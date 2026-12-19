@@ -75,6 +75,23 @@ CHAT-1219-WKP-68（判断待ち）の続き。#789 の一覧（WKP-68 の `## �
 
 ## 経過
 
+### 着手前の確認
+
+- 貼られた文の先頭の「document:」の1行は貼り付けの包みとみなし、`## 指示` には入れなかった（指示文は「【Claude作成】…」から）
+- 0章: このログの「指示」欄の末尾は指示文の最後の行と一致
+- Chat-Ref: `git log --all --grep=CHAT-1219-WKP-69` は0件。WKP は既存の系列
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。「マージ:」は「承認済み（チャットで）。ただし下の『マージの条件』をすべて満たすときだけ」で、「承認済み（条件つき）」の例外の範囲の規則の対象ではない（範囲は指示文の「マージの条件」4で決まる）と読んだ
+- #789: open。コメントはこのセッションの WKP-68 の2件だけ（他セッションの着手中なし）。着手中: https://github.com/retroeater/mj/issues/789#issuecomment-7856816236
+- 続きの本数: WKP-68 → WKP-69 の2本目（4本目以降ではない）
+- 作業ブランチ: origin/work/1219-wkp は cloudflare にマージ済み、ローカルは origin/cloudflare の祖先 → `git checkout`（既に上）のうえ `git merge --ff-only origin/cloudflare`（90274812f9）
+- 0章ゲート: CLAUDE.md 21,667 bytes・docs/handover.md 22,336 bytes（この指示では触らない）。#789 の最近の更新はこのセッションのものだけ
+- 未マージのブランチとの重なり（`git diff --stat origin/cloudflare...<branch> -- <変えるファイル>`）:
+  - origin/work/1204-prp-nenpyo・origin/work/1215-prp が scripts/generate_pro_pages.py を変える。変える関数は年表（title_milestones・safe_milestones など）・prepare の print の1行・close_button・render_player で、この指示で触る load_posts・load_teams・load_books・load_cds・load_articles・load_plans の警告の行とは別の箇所（止まらない。番号1 の ogp_renderer は指示どおり外す）
+  - origin/work/1103-ryo5・1115-rsc-autowrite・1218-rsc-78・1219-rsc-79・1215-prp が scripts/tests/ に別のファイルを足す（この指示で足す・変えるテストのファイルとは別）。1115-rsc-autowrite の scripts/lib/sheets_write.py はこの指示では触らない
+  - origin/work/1103-ryo5 が .github/workflows/fetch-x-posts.yml を変える（番号24。指示どおり外す）
+  - ほかに重なりなし。外すのは番号1・24 だけ
+- .claude/rules/workflows.md を読んだ（手動実行・workflow_dispatch の無いもの・表の行）
+
 ## 報告
 
 - 状態: 対応中
