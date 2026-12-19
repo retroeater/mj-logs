@@ -126,16 +126,89 @@ Chat-Ref: CHAT-1219-SNR-02
 - `gh api -X POST .../update-sns-book.yml/dispatches`（ref work/1219-snr、c9ab7198a0）で2本起動
 - mode metrics・dry_run true（run 50483858319）: success。job は `metrics` だけ success、`update`・`note`・`updates`・`note_notice`・`updates_json`・`regenerate` は skipped。job の env の `X_BEARER_TOKEN` は空。出力: 対象 858人 / 呼ぶ ID 858件・形が不正 0件 / リクエスト 9回 / 費用の見積もり $8.58（上限 $12.00）/ 【5】X数値は無い・前回の値のある人 0人 / 「dry-run: X API の呼び出し 0回。シートにも書かない」。858人は止まる条件の 700〜1,000 の内。ログに api.x.com への要求の行は無い（dry-run の道筋はトークンも `call` も使わない）
 - mode check・dry_run true（run 50483864843）: success。job `update`・`note`・`updates` が success、`metrics` は skipped（mode=metrics を足しても check の動きは変わらない）
+- 全ページの再生成: セッションにシートの鍵が無く `python3 scripts/regenerate.py all` を手元で回せないため、`regenerate-page.yml` を作業ブランチで target_page all・dry_run true（コミットしない）で実行した（run 50484028846、c9ab7198a0）。段「対象ページを再生成」success、「飛ばしたページを報告」skipped、出力「## dry_run: 再生成で変わったファイル（0 件）」。run が failure なのは、私が compare_ref に `cloudflare` と渡し、比べの段の `git worktree add` が「fatal: invalid reference: cloudflare」で止まったため（入力の誤り。生成と差の数は済んでいた）。直しの後の HEAD で compare_ref `origin/cloudflare` にして実行し直す
+- check-assets.yml（run 50484030475、c9ab7198a0）: success
+
+### 自己レビュー 1回目（新しい文脈のサブエージェント、差分 `git diff origin/cloudflare...HEAD`）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 上限超えのテスト（`test_over_cap_stops_before_sheets`）が、内側の patch に隠れて何も確かめず、トークンの無い環境では「トークンが無い」で通る。`check_cost` を外しても通った | 直した（c30c29e76c。トークンを入れ、文言に「上限」・`authorized_session`・`read_tab`・`fetch_all` が呼ばれないことを確かめる。`check_cost` を外すと落ちることを確かめた） |
+| 確認: 別の日に取り直すと前の「最新」が「前回」になり、月初めの基準が消える | 決定（2組だけ）どおり。docs/notes/sns-book.md に注意を書いた（c30c29e76c） |
+| 確認: 1件だけ呼んで通るかの確かめの入口が無い（`--apply` は全員を呼ぶ） | この指示の範囲外。`## 報告` の「判断が必要なこと」に書く |
+| 確認: job `metrics` の `timeout-minutes: 10` が最悪の所要（約110秒 × 9回 ≒ 16分）より短い | 直した（20分、c30c29e76c） |
+| 確認: `HANDLE_RE` が `{1,20}` で、既存の `sns_book.ID_FORMS`・`fetch_x_posts.HANDLE_RE`（`{1,15}`）とずれる。16字以上が混ざると1回分が 400 で全体が止まりうる | 直した（`sns_book.ID_FORMS[SNS_X]` を `fullmatch` で使う。16字の ID を不正に数える検査を足した、c30c29e76c） |
+| 提案: `classify` が `fetch_x_posts.classify` と同じ | 直した（import して使う、c30c29e76c） |
+| 提案: 失敗したときに実行サマリへ出ない | 見送り（止まった理由は job のログに出る。job `update` と形をそろえるのは書く実行を足すときに #792 で扱う） |
+| 提案: `previous_rows` が見出し違いで前回を黙って捨てる | 直した（`簡略化:` の印、c30c29e76c） |
+| 提案: job の if の組み合わせのテスト | 見送り（作業ブランチの手動実行で metrics / check の両方の job の動き〈skipped・success〉を確かめた。#792 に残す） |
+
+### 直しの後の確かめ（c30c29e76c）
+
+- `python3 -m unittest discover -s scripts/tests`: 3593件 OK（skipped=1）。直した上限超えのテストは `check_cost` を外すと落ち、16字の ID の検査は `HANDLE_RE` を `match` か `{1,20}` に戻すと落ちる（scratchpad で差し替えて確かめ、元に戻したことを `cmp` で確かめた）
+- update-sns-book.yml mode metrics・dry_run true（run 50484615533）: success。job は `metrics` だけ success、ほかは skipped。`X_BEARER_TOKEN` は空。対象 858人・呼ぶ ID 858件・不正 0件・リクエスト 9回・$8.58・「X API の呼び出し 0回」。mode check は c9ab7198a0 の run 50483864843 で確かめた（その後の直しは job `metrics` の時間の上限とスクリプト・テスト・docs だけで、check の道筋に関わらない）
+- check-assets.yml（run 50484616934）: success
+- regenerate-page.yml target_page all・dry_run true・compare_ref origin/cloudflare（run 50484618488）: success。「## dry_run: 再生成で変わったファイル（0 件）」「compare_ref（origin/cloudflare）のコードでの生成の終了コード 0」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」
+
+### 自己レビュー 2回目（新しい文脈のサブエージェント、1回目の後の差分 `git diff c9ab7198a0 c30c29e76c` だけ）
+
+要修正なし（import の循環・読み込み時の副作用なし、`fullmatch` への置き換え漏れなし、差し替えで直したテストが落ちることを確かめた、20分の上限は最悪の約16.6分に収まる）。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認: `urlopen` の timeout は通信1回ごとの待ちで要求全体の上限ではない。16分の見積もりはその前提 | 意図どおり（20分の上限で打ち切られても何も書かない。実害は小さい） |
+| 提案: 上限超えのテストで `read_tab` に戻り値を付けると、失敗がエラーでなく失敗として出る | 見送り（落ちることは変わらない。2回目の後にコードを直すとレビューを受けない直しになる。#792 に残す） |
+
+### マージの条件
+
+指示文の3条件: (1) テスト全件 OK (2) 作業ブランチの dry-run の手動実行が success で X API の呼び出し 0回（トークンは空、出力の「0回」） (3) 生成物の差 0件。止まる条件（対象 700〜1,000 の外・範囲外の変更・未マージの同じ箇所〈上の判断〉・衝突）には当たらない。push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+
+### YouTube Data API の呼び出し箇所（コードは変えない）
+
+| スクリプト | エンドポイント | part | ワークフロー | 頻度 |
+|---|---|---|---|---|
+| `scripts/fetch_youtube_channels.py` | channels.list（id で最大50件ずつ） | snippet | `fetch-youtube.yml`（run-weekly の `youtube`） | 週1（月曜 03:00 JST の run-weekly。手動の run-weekly では飛ぶ） |
+| `scripts/fetch_youtube_meta.py` | videos.list | snippet,contentDetails | `fetch-youtube.yml`（同上） | 週1（同上） |
+| `scripts/fetch_live_channel_raw.py --mode new` | playlistItems.list（UU・UUMO の再生リストを最後まで）→ videos.list（新しい動画と待ちの動画） | contentDetails → snippet,contentDetails,liveStreamingDetails,status | `update-live-channel.yml`（run-daily の `live`） | 毎日（04:00 JST の run-daily。`SCHEDULE_ENABLED` が true でない日は動かない） |
+| `scripts/fetch_live_channel_raw.py --mode verify` | videos.list（層1の全動画） | snippet,contentDetails,liveStreamingDetails,status | `update-live-channel.yml` | 週1（予約の起動は水曜〈JST〉だけ、手動は入力 verify） |
+| `scripts/fetch_live_channel_raw.py --mode backfill` | videos.list | 同上 | `update-live-channel.yml` の手動の入力 backfill | 手動だけ（1回きり、#450） |
+| `scripts/research_candidates.py`（`youtube_get`、種別 G） | channels.list（id か forHandle） | snippet | `research-candidates.yml` の手動の kind G（run-daily の `sokuho` は kind D でキーを渡さない） | 手動だけ |
+
+`workers/` に YouTube Data API の呼び出しは無い（`grep` で `googleapis.com/youtube`・`youtube/v3` を探した。テストを除く）。
+
+### マージ
+
+- push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1219-snr:cloudflare`: 6fe9b078f5..99aabf35fd（mj-git-guard の検査〈check-assets の success〉を通った）
+- マージの後に自動で動く範囲: なし。job `metrics` は手動の mode metrics だけで動き、毎朝の run-daily の `sns` は今までどおり mode update（予約）/ check（手動）で、job `update`・`note`・`updates`・`regenerate` の条件も今までと同じ。X API を呼ぶのは、cloudflare で手動の mode metrics を dry_run なしで起動したときだけ
+- 99aabf35fd の check-runs: Workers Builds（mj・mj-hit）は in_progress だった（ページは変えていない。本番の見え方は確かめていない）
+- #792 に判断待ちのコメント（7866763303）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1219-snr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1219-SNR-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-snr
+- 確認用URL: なし（ページは変えていない。生成物の差 0件）
+- マージ: 済（99aabf35fd。6fe9b078f5..99aabf35fd）
+- issue: #792
+- 判断が必要なこと:
+  - dry_run=false の初回の実行（対象 858人、見積もり $8.58、上限 $12）をいつ行うか。この指示では行っていない
+  - 月1回の起動を run-monthly.yml に組み込むか（今は手動の mode metrics だけ）
+  - 1件だけ呼んで確かめる入口が無い（`--apply` は全員を呼ぶ）。初回の前に件数を絞る入口を足すか、初回をそのまま確かめにするか（自己レビュー1回目の指摘）
+  - 未マージの `work/1115-rsc-autowrite` が `scripts/lib/sheets_write.py` の `WRITABLE` の付近と同じ箇所を変えているが、docs/decisions/automation.md の「マージしない」と docs/decisions/top.md の先例から止まらずに進めた。この読み方でよいか
+- 未確認の項目: 99aabf35fd の Workers Builds の結果と本番の見え方（ページは変えていないので見え方は変わらない見込み）。X API の実際の応答の形（`post_count`・`tweet_count`、errors の `value`）は初回の dry_run なしの実行で確かめる
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 57c0de6c）: https://github.com/retroeater/mj-logs/tree/main/guide/57c0de6c
+ガイド文書（この版を写した時点の最新、mj 4455781a）: https://github.com/retroeater/mj-logs/tree/main/guide/4455781a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md

@@ -62,15 +62,102 @@ Chat-Ref: CHAT-1219-SRV-71
 
 ## 経過
 
+### 着手前の確認
+- 同じ Chat-Ref のコミットは無かった。work/1219-srv-icon はリモートにもローカルにも無く、origin/cloudflare（6fe9b078f5）から作った
+- #734 は open。最新のコメントは SRV-73 の判断待ち（このセッション）で、他セッションの着手中は無い。favicon の open issue は #202（apple-touch-icon・apple-mobile-web-app-title を全ページへ広げるか）だけで、丸の輪郭と SVG のアイコンとは別の論点。#734 に着手のコメントを書いた
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い
+- `git branch -r --no-merged origin/cloudflare` の work/ のうち、`scripts/lib/page.py`・`favicon.ico`・`apple-touch-icon*.png` を変えているものは無かった
+
+### Alfa Slab One のライセンス
+- google/fonts の `ofl/alfaslabone/OFL.txt` と `METADATA.pb`（raw.githubusercontent.com）: SIL Open Font License 1.1（`license: "OFL"`、Copyright 2016 The Alfa Slab One Project Authors、Reserved Font Name "Alfa Slab"）
+- OFL が縛るのは「Font Software」（フォントのファイルとその改変）の配布。フォントで描いた字の形を画像・ロゴに使うこと（字の輪郭をパスにした SVG を含む）は、フォントのファイルを配らないので OFL の条件（同梱・改名など）に当たらない。字の形をパスにして埋め込んでよい
+- 表示（クレジット）は OFL では求められない（ライセンスの文の同梱はフォントのファイルを配るときの条件）。`/about/` のクレジットに足すかは任意で、この指示では足していない（下の「判断」）
+- 道具として使ったフォントのファイル（AlfaSlabOne-Regular.ttf、sha256 28664afa…）はスクラッチの置き場所に置き、リポジトリには入れていない
+
+### 作ったもの（e721f54bb1）
+- `favicon.ico`: 今の ICO の各大きさ（16・32・48）を読み、丸の外周（半径 s/2 から内へ幅 w）に #dbe4f5 の縁を重ねた。1画素を 8×8 に分けて覆う割合で混ぜ、字と丸の中の画素は変えていない。幅は 16px が 1px、32px が 1.5px、48px が 2px（16px でも縁と字の間に紺が 2px 残り、字も丸も潰れない〈図〉ので 16px も外さなかった）。各大きさは PNG の形で入れた（前は BMP の形で 15,406 バイト、今は 4,219 バイト）
+- `favicon.svg`（722 バイト）: viewBox 180。明るい配色は紺の丸（r 85）に #dbe4f5 の縁（stroke 10、外周が 90）と白の字、暗い配色は丸を #dbe4f5（縁も同じ色）にして字を紺に入れ替える（SVG の中の `<style>` の `@media (prefers-color-scheme:dark)`）。字は Alfa Slab One の「R」（cmap の format 4・glyf の単純な字。輪郭2本）を標準ライブラリだけの読み取りでパスにし、幅を `apple-touch-icon.png` の白の幅（x 37〜142、106）に合わせ中央に置いた。180px で `apple-touch-icon.png` と字の重なり（中心から半径 78 の内側の白の IoU）は 0.958
+- `scripts/lib/page.py` の `HEAD_TEMPLATE`: `<link rel="icon" href="{asset_prefix}favicon.svg" type="image/svg+xml">` を ICO の行の前に足した
+- `apple-touch-icon.png`・`apple-touch-icon-precomposed.png` は変えていない（地が正方形）
+- `_headers` は変えていない。`favicon.svg` は既定のキャッシュ（毎回確かめ直し）なので、差し替えても古い絵が残らない
+
+### 色と比（WCAG の比、`scripts/tests/test_site_icon.py` が同じ式で確かめる）
+
+| 部分 | 色 | #ffffff | #35363a | #000000 | #141418 |
+|---|---|---|---|---|---|
+| ICO・SVG（明るい配色）の丸 | #001e62 | 15.42 | 1.28 | 1.36 | 1.19 |
+| ICO・SVG（明るい配色）の縁 | #dbe4f5 | 1.28 | 9.44 | 16.43 | 14.37 |
+| SVG（暗い配色）の丸 | #dbe4f5 | 1.28 | 9.44 | 16.43 | 14.37 |
+
+- 輪郭の比: 明るい地では紺の丸が 15.42、暗い地では縁（ICO・明るい配色の SVG）と明るい丸（暗い配色の SVG）が 9.44〜16.43。どの地でも 3:1 以上の境目がある
+- 字と丸: 白の字と紺の丸 15.42、紺の字と明るい丸 12.06
+- 見本の値（#dbe4f5）のまま比を満たしたので、色は変えていない
+- 限り: 暗い配色の SVG を明るい地（#ffffff・#dee1e6）に置くと、丸と地の比は 1.28・1.03 で丸の輪郭は溶ける（字は残る）。OS が暗い配色でブラウザのタブが明るいときに起こりうる（図の右の上2段）
+
+### 宣言と再生成
+- regenerate-page.yml を all で手動実行（run 50483627089、success。コミット 46236c3165、3,829 ファイル）。HTML の追加の行は SVG の宣言の4種（`../../../`・`../../`・`../`・なし、計 3,821 行）だけで、消えた行は無い。HTML 以外はサイトマップの8ファイル（lastmod の日付だけ、2026-12-18 → 2026-12-19）。毎朝のデータの変化は入らなかった（比べた相手: 作業ブランチを作った origin/cloudflare 6fe9b078f5）
+- 再生成の対象外で宣言の無かった HTML（606 枚）に、同じ行を機械的に足した（9939eae6ba）: 手書きの `404.html`（`/favicon.svg`）・`start/index.html`（`../favicon.svg`）と、手で動かす生成の「推しの1年」`pro/<slug>/2026/index.html`（604 枚。`scripts/pro_year_card.py` は `render_content()` を使うので、次に動かせば同じ行が付く）。追加は各ファイル1行
+- 宣言の書き方は今の6種（`../../../`・`../../`・`../`・なし・`/`・テンプレートの `{asset_prefix}`）を残し、それぞれの前に同じ置き場所の SVG を置いた
+
+### テスト
+- `scripts/tests/test_site_icon.py` を足した（6件）: ICO の大きさ、ICO の外周の縁と暗い地・中の紺と明るい地の比、SVG の明暗の色の入れ替えと比、SVG が外を読まないこと、テンプレートの宣言の順、ICO を宣言する全ページに SVG の宣言があること。ICO の中の PNG は標準ライブラリ（zlib）で読む（PIL はテストの依存に入れない）。比の式は test_pro_year_card の `contrast()` を使う
+- 対象を外すと落ちるか: SVG の暗い配色の丸を紺に → 落ちた、SVG の縁を紺に → 落ちた、ICO を origin/cloudflare のものに戻す → 落ちた（2件）、テンプレートの SVG の行を消す → 落ちた。どれも元に戻した。全ページの宣言の検査は、再生成の前に 404.html などで落ちていた
+- `python3 -m unittest discover -s scripts/tests` は 3570 件 OK（skipped=1）。`node --test scripts/tests/js/*.test.js` は pass 323・fail 0
+
+### 見え方
+- 模擬（docs/logs/CHAT-1219-SRV-71/）:
+  - `ico-before-after-x3.png`: 左が前、右が後の ICO（16・32・48 を3倍）を、上から #ffffff・#dee1e6（Chrome の明るいタブ）・#35363a（Chrome の暗いタブ）・#000000・#141418 の地に置いたもの
+  - `svg-light-dark.png`: SVG を Chromium で明るい配色（左）と暗い配色（右）で 16・32・48・180px に描いたもの。地は同じ5色
+- タブのアイコンの撮影: ヘッドレスの Chromium はアイコンを取りに行かない（ローカルのページを開いて要求を見たが、favicon の要求は出なかった）ので、タブは撮れなかった
+- プレビュー（URL は最終報告）: `/favicon.svg` は 200・image/svg+xml・722 バイト、`/favicon.ico` は 200・4,219 バイト。トップの head に SVG と ICO の2行。CSP は `img-src 'self' data: https:` で、アイコンの読み込みを妨げない
+
+### 差分のレビュー（サブエージェント、docs/notes/self-review.md）
+1回目（`git diff origin/cloudflare...HEAD`、生成物は追加の行の集計と代表）。証跡: HTML 4,427 枚で増えた行は SVG の宣言の1行だけ・消えた行0、favicon.ico を持つ公開の HTML はすべて直前に同じ置き場所の SVG、サイトマップは lastmod の 2,868 行だけ、古い ICO と画素で比べて変わったのは外周の帯だけで字の画素の変化は0、SVG に外部参照が無い、同じ CSP で配った SVG を `<img>` で描いて明暗が入れ替わる、自前の PNG の解読（filter 0〜4・Paeth）は正しい、全テスト 3,570 件 OK
+
+| 指摘 | 扱い |
+|---|---|
+| 確認: 宣言の順とブラウザの選び方。ICO に `sizes` が無いと Chrome が SVG より ICO を選ぶ報告がある（Evil Martians「How to Favicon」）。Firefox は後ろの宣言を使う動きが知られる。Safari の SVG の対応は未確認 | 判断に回した（`## 報告`）。決定は「今の書き方を残し SVG の行を前に置く」なので、ICO に `sizes` を足すなどは直していない。ICO にも縁があるので、どちらが選ばれても丸の輪郭は溶けない |
+| 確認: SVG の `prefers-color-scheme` はブラウザ・OS の配色を見て、タブの帯の色そのものは見ない | 報告に書いた。明るい側の絵にも縁があるので、明るい配色で暗いテーマのタブでも輪郭は出る |
+| 確認: `/favicon.svg` を直接開くと、`/*` の CSP（`style-src-elem 'self'`）で中の `<style>` が止まり絵が見えない（アイコンとしては影響なし） | 意図どおり。直接開く人のための `_headers` の例外は足さない |
+| 提案: テンプレートの検査の正規表現の置き換えが効いておらず、SVG の置き場所を縛っていない | 直した（b6682c4712）。2行をそのまま `assertIn` で確かめる |
+| 提案: ICO の縁を上端だけでなく左端でも見る | 直した（b6682c4712） |
+| 提案: `_headers` の1日キャッシュに `/favicon.svg` を並べる | 見送り。既定（毎回確かめ直し）で古い絵が残らない |
+
+2回目（`git diff 5ad61f3992..b6682c4712`）: 要修正・確認なし。証跡: テンプレートの2行を入れ替える・SVG の置き場所を `/` にする、ICO の左端の真ん中を紺・透明・#505050 にする、のどれでも落ちる（前の版は左端を変えても落ちなかった）。6件 OK
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 縁の検査の docstring を「上端と左端の真ん中」に | 見送り。2回目の後に直すとレビューを受けない直しになるため |
+| 提案: 期待の2行と `SVG_LINK` を1つの定数に | 見送り（同じ理由） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1219-srv-icon
+- ログ: https://github.com/retroeater/mj/blob/work/1219-srv-icon/docs/logs/CHAT-1219-SRV-71.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-icon
+- 確認用URL: プレビューあり（URL は最終報告）。確認したもの: `/favicon.svg`・`/favicon.ico` の配信とトップの head。この版の印: タブのアイコンの紺の丸に淡い青の縁が付く（ICO）。暗い配色で SVG が使われると、淡い青の丸に紺の R
+- マージ: 未（指示どおり判断待ちで止まる）
+- issue: #734（#202 は apple-touch-icon の宣言の論点で別）
+- 判断が必要なこと:
+  - マージしてよいか（HTML の差分は全 4,427 枚で SVG の宣言の1行だけ。再生成の 3,821 枚と、再生成の対象外の 606 枚〈404.html・start/・推しの1年 604 枚〉に手で足した分）
+  - ブラウザがどちらのアイコンを使うか: 今の書き方（ICO の宣言に `sizes` が無く、ICO が後ろ）では、Chrome が SVG より ICO を選ぶことがあるという報告があり、Firefox も後ろの宣言を使うことがある。その場合タブは縁つきの ICO になり、明暗の入れ替え（案B）は出ない。丸の輪郭はどちらでも溶けない。SVG を確実に使わせるなら、ICO の行に `sizes="32x32"` を足す（今の6種の書き方に1属性。全ページの再生成が要る）。iPhone の Safari のタブは ICO（または apple-touch-icon）を使う
+  - `/about/` のクレジットに Alfa Slab One（SIL OFL 1.1）を載せるか。OFL はフォントのファイルを配らない使い方に表示を求めないので、載せなくてよい。載せるなら1行
+  - 平野さんの実機での確かめ（タブ・ホーム画面は撮影の道具の外のため）: (1) PC の Chrome と Firefox で、OS を暗い配色にしてプレビューのトップを開き、タブのアイコンが淡い青の丸に紺の R（SVG）か、紺の丸に淡い青の縁（ICO）か。明るい配色でも同じ。(2) iPhone の Safari で暗い配色にしてプレビューのトップを開き、タブ（タブの一覧）のアイコンの丸に縁が見えるか。ホーム画面のアイコン（apple-touch-icon）は変えていないので見なくてよい
+- 未確認の項目:
+  - タブに出るアイコン（SVG か ICO か）は実機のブラウザで見ていない（ヘッドレスの Chromium はアイコンを取りに行かない）。上の「判断が必要なこと」の実機の確かめで分かる
+  - check-assets.yml の手動実行はしていない（マージしないため）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 57c0de6c）: https://github.com/retroeater/mj-logs/tree/main/guide/57c0de6c
+ガイド文書（この版を写した時点の最新、mj 4455781a）: https://github.com/retroeater/mj-logs/tree/main/guide/4455781a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4455781a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md
