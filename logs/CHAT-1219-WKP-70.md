@@ -61,6 +61,31 @@ CHAT-1219-WKP-69（判断待ち）の続き。WKP-69 の直し（#789 の番号1
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 貼られた文の先頭の「document:」の1行は貼り付けの包みとみなし、`## 指示` には入れなかった
+- 0章: このログの「指示」欄の末尾は指示文の最後の行と一致
+- Chat-Ref: `git log --all --grep=CHAT-1219-WKP-70` は0件
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 作業ブランチ: work/1219-wkp（2765e9c8a9）は origin/cloudflare の祖先 → `git merge --ff-only origin/cloudflare`（1ed6a6b699）
+- #789: open。他セッションの着手中コメントなし（コメントは WKP-68・69 の4件だけ）
+- 手順の順の誤り: #789 の着手中コメント（https://github.com/retroeater/mj/issues/789#issuecomment-7864763901 ）と WKP-69 の「続き」の追記を、コードの直し（a8f75b7240）・文書の直し（7837bf9559）の push の後に行った（CLAUDE.md「issueの着手ルール」は、コードを触る前のコメント）。コメントの前に他セッションの着手中が無いことは確かめてあった
+- grep の数え直し（origin/cloudflare、`git grep -E "R_検証|VERIFY_ONLY" -- . ':!docs/logs'`）: scripts/check_sheets_reader.py 4件（31行のコメント・33行の定数・59行の BOOKS・80行の VARIANTS_SKIPPED）、scripts/tests/test_check_sheets_reader.py 3件（106・107・115行）、docs/decisions/security.md 1件（140行、変えない）。指示文の数と一致
+  - 名前で当たらないもの: check_sheets_reader.py 78行のコメント「検証用と「孤立牌」は」、テストの 84行（エラーの文の見本にこのブックの ID）・111行の docstring「検証用は非公開」・313行の `len(VARIANTS_SKIPPED) == 4`
+- ほかのスクリプト・ワークフローが使っているか: ブックの ID（1FdoY34…）と定数名の `git grep` は check_sheets_reader.py とそのテストだけ（ワークフローには無い）。止まらない
+- 未マージのブランチとの重なり: scripts/check_sheets_reader.py・scripts/tests/test_check_sheets_reader.py を変えるブランチは無い。docs/notes/github-actions.md は origin/work/1103-ryo5 が変えるが、WKP-69 のときと同じく cloudflare との間の既存の衝突（この行と別）
+- docs/notes/ の記述: github-actions.md 45行（期待の「検証用のブックは読めない」、--variants で読まない「検証用」）、sheets-reader.md 112行（VARIANTS_SKIPPED の列挙）・126行（「検証用のブックは専用フォルダの外で非公開」）。件数（「n冊」「nブック」）でこのブックを含む記述は無い（sheets-reader.md 70行の「残りの14冊」は 2026-10 の共有の段の本番のブックの数で、検証用を含まない。85行の「5冊」も同じ段の話）。handover.md・CLAUDE.md に当たりなし
+
+### 直し
+
+- a8f75b7240: check_sheets_reader.py から 31〜33行（コメントと定数）・BOOKS の行・VARIANTS_SKIPPED の名前を外し、78行のコメントを「「孤立牌」は選手名のブックでない」に。テストは test_reads_constants の2行と test_expectations の1行を消し、docstring を「名簿は公開のまま」、`len(VARIANTS_SKIPPED)` を 3 に。エラーの文の見本の ID を実在しない `ERROR_BOOK_ID = "1" + "x" * 43` にした（`redact()` の `[A-Za-z0-9_-]{40,}` に当たるので検査の意味は変わらない）
+- 直した後の `git grep -nE "R_検証|VERIFY_ONLY|1FdoY34" -- . ':!docs/logs' ':!docs/decisions'` は0件
+- テスト: `python3 -m unittest discover -s scripts/tests -p test_check_sheets_reader.py` OK、全体 `python3 -m unittest discover -s scripts/tests` OK（skipped 1）
+- 7837bf9559（文書、成果物と別のコミット）: github-actions.md の2か所、sheets-reader.md の2か所（126行は外した経緯の1行に置き換え）
+
+
 <!-- guide-links -->
 ---
 
