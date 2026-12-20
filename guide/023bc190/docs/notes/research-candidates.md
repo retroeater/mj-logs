@@ -164,7 +164,23 @@ API を使わず、最強戦の旧公式サイト（mahjong-saikyosen.jimdoweb.c
 - 単価は pricing（2026-10-29）: Haiku 5.5 入力 $0.10・出力 $0.50（プロンプト10万トークン超は $0.50・$2.50）、Sonnet 5.5 $2・$10、Opus 5.5 $4・$20（キャッシュ読み取りは 0.05倍。https://platform.claude.com/docs/en/about-claude/pricing 、2026-11-13 に確かめた。Opus 5.5 にプロンプトの長さによる単価の違いは無い）。Web 検索 1回 $0.01、Web 取得は追加料金なし
 - 呼ぶ前に「使った額＋次の要求の最大の見込み」が上限を超えるなら呼ばずに止める（終了コード 1）。見込みは、1要求目が入力 12万（入力 `max_uses` を変えたときは、サーバー側の繰り返しが毎回それまでの結果を読み直すので回数の2乗に比例させる。4回なら 48万、Opus 5.5 で1要求 約 $2.28）・出力 16,000（Opus 5.5 は thinking を止められないので、2026-11-13 に 6,000 から上げた） トークン・検索 `max_uses` 回（既定 2）。2要求目からは、前の要求の入力の合計（サーバー側の繰り返しの分を含む）＋16,000＋1,000（催促の文）に、1要求目と同じ入力・検索の見込みを足したもの。呼んだ後は `usage` で実額を足す
 - 途中で止めた対象は候補タブに書かない（費用は実額に入り、実行サマリに対象名が出る）
+- 対象は `WORKERS`（4）本の並行で調べる（`research_all()`。待ちの大半が Web 検索の応答で、Actions の分を減らすため、CHAT-1220-WKP-73・#564）。呼んでいて返していない対象は、返す順の先頭から `WORKERS` 件まで。照合・X API・YouTube Data API・候補タブへの書き込みは今までどおり対象の順に1件ずつ行う。並行の要求の見込みは呼ぶ前に取り置き、「使った額＋取り置き＋次の見込み」が上限を超えるときは、動いている要求の決着を待って見直す（止めるのは「使った額＋次の見込み」で超えるときだけ）。見込みが実額以上という前提で上限は超えない。実額の合計＋1要求の見込みが上限に届かない回は、書く行・順番・件数が順に調べたときと同じ。届く回は、後ろの対象の実額が先に入るため、順に調べると止まらない回でも手前の対象で止まり、書く行が減る（0件もある。2026-12-20 の決定。CHAT-1220-WKP-72 の模擬の Haiku 10人で1本 10件・4本 7件と同じ型）。Claude API が止めるエラー（429 など）を返した対象の後ろは呼ばず、手前の対象は書いてから止める。止めたとき（X API・YouTube Data API で止めたときを含む）、後ろで調べていた対象（最大 `WORKERS`−1 件）の費用は実額に入るが、行は書かない
 - 上限は入力 `max_cost`（既定 $1、定数 `MAX_COST_LIMIT` $5 を超えられない）。キーは Secret `ANTHROPIC_API_KEY_ONEOFF`（専用のワークスペース `ryoei-pro-oneoff` のキー `mj-oneoff`、月の支出上限 $30・$20 でメール通知。2026-11-23 から。道場部ゲスト・X 投稿の変換の `ANTHROPIC_API_KEY`〈Default のワークスペース〉とは分けた、CHAT-1123-RSC-36）
+
+### 単発のスクリプトから並行で回す
+
+research() を自前のループで回す単発のスクリプトも、`research_all()` で回すと並行になる（本数は第3引数、既定 `WORKERS`）。`call` は `halted` を research() に渡す。`contextlib.closing` で囲むと、途中で抜けたときに動いている対象の続きの要求も止める。費用の上限・429 の扱いは main と同じ
+
+```python
+budget = rc.Budget(args.max_cost, MAX_USES)
+call = lambda q, halted: rc.research(create, MODEL, SYSTEM, q, budget, TOOLS, halted)
+with contextlib.closing(rc.research_all(questions, call)) as runs:
+    for q, done, error in runs:
+        if error:  # StopCalls（上限・429 など）。この q は途中で止め、後ろは返さない
+            print(f"止めた: {error}")
+            break
+        blocks, cost, stop = done
+```
 
 ## 動かし方
 

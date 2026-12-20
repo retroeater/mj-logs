@@ -2,7 +2,7 @@
 
 改善案の効果を「変える前と後」で比べるための、自ドメインだけの軽い計測。外部ドメインは足さない（CSP は今の `connect-src 'self'` のまま）。
 決定は `docs/decisions/cloudflare.md`「2026-12-15（CHAT-1215-ANL-01）」「2026-12-15（CHAT-1215-ANL-02）」「2026-12-17（CHAT-1217-ANL-05）」。AI 検索の送信は数えない（D1 `mj-ask` の記録を使う、`docs/notes/ask-worker.md`）。
-cloudflare へのマージは CHAT-1218-ANL-06（結果は同じ指示のログ）。H1・H2・H4 と H6 の1〜5は 2026-12-18 に済み、マージの後に Worker を作る H5・H6 の6（`cloudflare` での手動実行）・月次の集計の有効化（`ENABLED`）が残る（下の「平野さんの手作業」）。
+cloudflare へのマージは CHAT-1218-ANL-06（結果は同じ指示のログ）。平野さんの手作業は H5（2026-12-19）・H6 の6（2026-12-20）まで済み、本番では 2026-12-20 から数えている（下の「平野さんの手作業」「プレビューと本番での確かめ」）。残りは月次の集計の有効化（`ENABLED`）と施策の公開日の一覧（下の「残りの予定」）。
 
 ## 構成
 
@@ -27,8 +27,9 @@ cloudflare へのマージは CHAT-1218-ANL-06（結果は同じ指示のログ�
 |---|---|
 | `visit` | 1端末で1日（日本時間）1回。その日に初めて開いた生成ページの `load` で送る。再訪・★の有無・ホーム画面から開いたかの区分を付ける |
 | `top-open` | トップ（`index.html`）を開いたとき。1端末で1日1回（2026-12-16 の決定。面のクリックの分母） |
-| `top-<面>` | トップの面（`<nav aria-labelledby="top_<面>">`: news・favorites・dojo・books・episodes・articles・onthisday。誕生日の面〈birthdays〉は 2026-12-19 にやめ、数えた件数は D1 に残る）の中のリンクを押したとき（中ボタンで新しいタブに開いたときも。長押しのメニューから開いたときは数えない） |
+| `top-<面>` | トップの面（`<nav aria-labelledby="top_<面>">`: news・favorites・quiz・dojo・books・episodes・articles・onthisday。誕生日の面〈birthdays〉は 2026-12-19 にやめ、数えた件数は D1 に残る）の中のリンクを押したとき（中ボタンで新しいタブに開いたときも。長押しのメニューから開いたときは数えない） |
 | `top-<面>-more` | 同じ面の「もっと見る」（`[data-top-more]`）を押したとき |
+| `quiz-hit-prev-yes`・`quiz-hit-prev-no`・`quiz-miss-prev-yes`・`quiz-miss-prev-no` | 今日の問いを答え終えたとき（/quiz/ か今日の日ごとのページで）（当てた・5回とも外れた）。`prev` は前の日（日本時間）の問いも答え終えていたか（localStorage `mj:quiz-days` を読むだけ）。答え終えた後は答えられないので1端末1日1回（2つのタブで同じ日を答え終えると2回。`assets/quiz.js` の `簡略化:`）。どの選手か・何個目のヒントで当てたかは送らない（2026-12-19 の決定32）。`assets/quiz.js` が保存に書けたときだけ `document` に `mj:quiz-answered`〈`detail` は `{hit, prev}`〉を出し、`assets/hit.js` が受けて送る。過去の日のページで答えたときは送らない |
 | `fav` | pro/ の個別ページの ☆ を押して★にしたとき（押す前の `aria-pressed` が `false`。外すときは数えない） |
 | `cal-app`・`cal-google`・`cal-copy` | カレンダーのシート（pro/ の個別ページの予定・calendar/ の各行。`.mj-pro-ics-menu`）の「カレンダーのアプリ」（`webcal:`）・「Google カレンダー」・「URL をコピー」（`[data-ics-copy]`）を押したとき |
 | `cal-prompt` | pro/ の個別ページで ☆ を足した直後の帯（`.mj-pro-ics-prompt-open`、CHAT-1215-PRP-184）を押したとき（帯の ✕ は数えない、2026-12-19 の決定） |
@@ -82,11 +83,23 @@ Worker（`workers/hit/`）と送信の部品は別々にデプロイされる（
 前月分（JST の暦日）の `daily_counts` と `day_totals.dropped` を `docs/hit-counts/<YYYY-MM>.csv`（列: day・section・name・width・visit・star・home・n。捨てた件数は name が `dropped` の行。公開しない〈`.assetsignore` の `docs`〉）にコミットし、
 常設 issue #304（月次運用チェック）にコメントする（2026-12-16 の決定。#304 の本文・項目・ラベルは変えない）。Worker は集計しない。
 
-- コメントの数字（前の月の CSV があれば前月との差つき）: 来訪の数・**7日以内の再訪の割合**（主な指標）・初回、または保存が消えた端末の割合・★の有無ごとの7日以内の再訪の割合・ホーム画面から開いた割合・トップを開いた数・★の登録・カレンダー登録の3つ・上限で捨てた件数・画面幅の分布（`0-359`・`360-374` で 375px 未満を読む）・トップの面ごとの「押した数 ÷ トップを開いた数」
+- コメントの数字（前の月の CSV があれば前月との差つき）: 来訪の数・**7日以内の再訪の割合**（主な指標）・初回、または保存が消えた端末の割合・★の有無ごとの7日以内の再訪の割合・ホーム画面から開いた割合・トップを開いた数・★の登録・カレンダー登録の3つ・今日の一問（答えた数・当てた割合・前の日も答えた割合〈どちらも答えた数のうち〉・トップのカードを押した `top-quiz`、2026-12-20 の決定38）・上限で捨てた件数・画面幅の分布（`0-359`・`360-374` で 375px 未満を読む）・トップの面ごとの「押した数 ÷ トップを開いた数」
 - 来訪の数は Web Analytics の訪問と同じではない（1端末1日1回・自動の閲覧・クローラーらしい UA・保存の使えない端末を除く）
 - 有効化: ファイル冒頭の `ENABLED` が `'true'` でないあいだは予約実行も dry-run。リポジトリの変数 `CF_ACCOUNT_ID`・`HIT_D1_ID` が無ければ API を呼ばず、対象の月だけ出す（Secret も確かめない。D1・トークンを作る前の予約の起動を失敗にしない）。
   H6 の後、`cloudflare` での手動実行（dry-run）で API が通ることを確かめてから `'true'` にする
-- 新しいワークフローは既定のブランチに入るまで手動実行できない（`.claude/rules/workflows.md`）。マージの後に `cloudflare` で手動実行する
+- 新しいワークフローは既定のブランチに入るまで手動実行できない（`.claude/rules/workflows.md`）。`cloudflare` での手動実行（dry-run）は 2026-12-20 に通った（H6 の6）
+- 毎月のコメントは、#304 の (17) で、付いたか・`dropped` が 0 か・7日以内の再訪の割合を見る（2026-12-20 の決定。当たれば ANL の系列へ伝言）
+
+### 残りの予定
+
+決定は `docs/decisions/cloudflare.md`「2026-12-20（CHAT-1220-ANL-08）」（実装はまだ）。
+
+1. 2026-12-27 ごろ: `cloudflare` で `month=2026-12`・dry_run のまま手動実行し、行のある月を読めることを確かめる
+2. その後の ANL の指示（年内）: `ENABLED` を `'true'` にする。施策の公開日の一覧を実装する（`scripts/fetch_hit_counts.py` の定数〈公開日・施策の名前・関係する計測の名前〉と `comment_text()`、docs/new-page-checklist.md「効果を何で見るか」の行に公開日をここへ足す旨を書き添える）。以後、施策を公開する指示でこの定数に1行足す
+3. 2027-01-01 02:00（JST）の run-monthly: 最初のコメント（2026-12 分。Worker ができた 2026-12-19 からの一部の月）
+
+- 未確認（1 の手動実行で分かる見込み）: D1 Read のトークンで行のある月を読めるか／2026-12-21 以降も記録が続いているか
+- #550 を閉じる時機は未決定（チャット側の案は、最初の月次のコメントが出た後に閉じ、以後は #304 で見る）
 
 ## 費用と量
 
@@ -97,13 +110,15 @@ Worker（`workers/hit/`）と送信の部品は別々にデプロイされる（
 
 - work/ ブランチのプレビュー（`*.workers.dev`）のページも `/hit` へ送るが、ルートは `ryoei.pro/hit` だけなので `mj-hit` には届かない（プレビューのサイトの Worker が答える。送ったことはブラウザの開発者ツールの Network で見る）。
   プレビューのドメインから本番の `https://ryoei.pro/hit` へ送ると `Origin` が合わず 403（`hit.test.mjs` で確かめる）。部品は同じドメインにしか送らないので、プレビューの来訪が本番の記録に入ることはない
-- 本番の受け口は、記録を書かない要求で確かめる: `Origin` なしの POST → 403（WAF の遮断のページ「Attention Required!」ではなく本文なしの 403）、`Origin: https://ryoei.pro` で一覧に無い名前 → 400、GET → 405
+- 本番の受け口は、記録を書かない要求で確かめる: `Origin` なしの POST → 403（WAF の遮断のページ「Attention Required!」ではなく本文なしの 403）、`Origin: https://ryoei.pro` で一覧に無い名前 → 400、GET → 405。
+  2026-12-20 に3つとも見込みどおり（どれも本文なし。CHAT-1220-ANL-07 のログ）
 - 記録は D1 の Console で `SELECT * FROM daily_counts ORDER BY day DESC LIMIT 20;`・`SELECT * FROM day_totals ORDER BY day DESC LIMIT 5;`
+- 数え始め: 2026-12-20 に平野さんが Console で上の1つ目を実行し、2026-12-20 の行が20行出た（チャット側が結果を見た。セッションからは検証できない）。`section` は `top`・`title`・`wayhome`、`name` は `visit` と `top-*`（`top-open` など）、`visit` は `first`・`d7`、`star`・`home` は `no`（`top-*` の行は `visit`・`star`・`home` が空）
 
 ## 平野さんの手作業（H1・H2・H4〜H6）
 
 画面の名前は Cloudflare の公式の文書（D1 の Get started・Workers Builds・WAF の custom rules は 2026-12-15、Account API tokens の作り方・権限の一覧・D1 の query は 2026-12-17 に取得）と、`mj-ask` を作ったときの実際の画面（`docs/notes/ask-worker.md`「B1〜B4 の実際の結果」、申告値）から。両方が違うときは両方を書いた。
-**H1・H2・H4 と H6 の1〜5は 2026-12-18 に済んだ**（チャット側がスクリーンショットで確かめた。H4 の Deploy を押したことは平野さんの申告）。H1・H2・H4 はマージの前、H5 はマージの後（Workers Builds の最初のビルドは本番のブランチ `cloudflare` を読むので、`workers/hit/` が入る前に作るとビルドが失敗する）。H6 の1〜5はいつでもよく、6 はマージの後（新しいワークフローは既定のブランチに入るまで手動実行できない）。どちらも `ENABLED` を `'true'` にする前に要る。
+**H1〜H6 は済んだ**: H1・H2・H4 と H6 の1〜5は 2026-12-18（チャット側がスクリーンショットで確かめた。H4 の Deploy を押したことは平野さんの申告）、H5 は 2026-12-19（チャット側がスクリーンショットと REST で確かめた）、H6 の6は 2026-12-20（CHAT-1220-ANL-07）。順序は、H1・H2・H4 はマージの前、H5 はマージの後（Workers Builds の最初のビルドは本番のブランチ `cloudflare` を読むので、`workers/hit/` が入る前に作るとビルドが失敗する）。H6 の1〜5はいつでもよく、6 はマージの後（新しいワークフローは既定のブランチに入るまで手動実行できない）。どちらも `ENABLED` を `'true'` にする前に要った。
 H3（書き出し先のブックとサービスアカウント）は、ブックへの書き出しをやめたので要らない（2026-12-16 の決定）。
 
 ### H1: D1 を作る
@@ -125,9 +140,9 @@ H3（書き出し先のブックとサービスアカウント）は、ブック
 2. 「Edit expression」で式の末尾に ` and not (http.request.uri.path eq "/hit")` を足す（今の式は `docs/notes/cloudflare.md`「カスタムルール「Block non-GET/HEAD methods」」）→ **Deploy**（「Save」と出ていればそれ）
 3. 正しく済んだとき: ルールの一覧で `Block non-GET/HEAD methods` が有効のまま、式に `"/hit"` が入っている。足した後の式の全体（スクリーンショット）をチャットに伝える（マージの指示で cloudflare.md の表を直す）
 
-マージの前に足しても害は無い（`/hit` は今は静的なサイトの Worker が答えるだけ）。足さないと、ページからの送信は Worker に届く前に 403 になる。
+マージの前に足しても害は無かった（`mj-hit` を作る前の `/hit` は静的なサイトの Worker が答えるだけ）。足さないと、ページからの送信は Worker に届く前に 403 になる。
 
-### H5: Worker を作る（マージの後）
+### H5: Worker を作る（マージの後。2026-12-19 に済み）
 
 1. Workers & Pages https://dash.cloudflare.com/?to=/:account/workers-and-pages → **Create application** → リポジトリから作る（公式の文書は「Select **Artifacts**, **GitHub**, or **GitLab**」。`mj-ask` のときの画面は **Import a repository** の **Get started**）→ `retroeater/mj` を選ぶ
 2. 設定（`mj-ask` と同じ形）:
@@ -139,7 +154,15 @@ H3（書き出し先のブックとサービスアカウント）は、ブック
 4. Settings → Build → **Build watch paths** の Include を `workers/hit/**` の1つだけにする（既定の `*` を消す）。サイトの Worker `mj` の Exclude に `workers/**` があることも見る
 5. Secret・変数の登録は要らない（`wrangler.jsonc` の vars だけ）。上の「プレビューと本番での確かめ」の3つの要求で受け口を確かめる
 
-### H6: 月次の集計のトークンと変数（1〜5は 2026-12-18 に済み。別のトークンの案で作った。6 はマージの後）
+実際の結果（2026-12-19〜20。チャット側がスクリーンショットと REST で見た）:
+
+- 作るときの画面: Project name `mj-hit`、Build command 空、Deploy command `npx wrangler deploy`、Path `/workers/hit`、API token は既存の `mj build token`、Enable Preview builds は OFF、Protect with Cloudflare Access は OFF
+- 「`mj build token` に artifacts_read・artifacts_write が無い」の注意書きが出たが、トークンは触らずに Deploy した。ビルドは通った（2026-12-20 の cloudflare のコミットの check-run `Workers Builds: mj-hit` が success）
+- Settings（2026-12-20 の画面）: Production branch `cloudflare`、Build watch paths の Include は `workers/hit/**` の1つだけ、Exclude は `node_modules/**, .git/`。画面に「Unsaved changes」が出ていて、Save を押したかは画面では未確認。
+  check-runs では保存された見込み: 2026-12-20 03:02（UTC）までは `workers/hit/` を変えないコミットにも `Workers Builds: mj-hit` が出ていたが、04:25（UTC）に push された同じく変えないコミット（`Workers Builds: mj` は出た）には出ていない
+- 受け口の3つの要求は 2026-12-20 に見込みどおり（上の「プレビューと本番での確かめ」）
+
+### H6: 月次の集計のトークンと変数（1〜5は 2026-12-18、6 は 2026-12-20 に済み。別のトークンの案で作った）
 
 D1 の API は、アカウントの権限 **D1 Read**（読み取りだけ）のトークンで呼べる。D1 Read はアカウントのすべての D1（質問欄の `mj-ask` を含む）を読める（2026-12-18 にトークンを作ったときの画面で、範囲の選択肢はアカウントの単位で、D1 のデータベースごとには絞れなかった）。
 そのため、ほかの本（転送の件数・Web Analytics の訪問数）と共有の `CF_ANALYTICS_TOKEN` には足さず、この本だけに渡す別のトークンにした（作ったトークンは `docs/notes/cloudflare.md`「APIトークンの棚卸し」の表。`fetch-hit-counts.yml` は Secret `HIT_D1_TOKEN` を読む）。`CLOUDFLARE_API_TOKEN` は使わない。
@@ -150,6 +173,7 @@ D1 の API は、アカウントの権限 **D1 Read**（読み取りだけ）の
 4. GitHub の Secrets https://github.com/retroeater/mj/settings/secrets/actions → **New repository secret** → Name **`HIT_D1_TOKEN`**、Secret に 3 の値 → **Add secret**。正しく済んだとき: 一覧に `HIT_D1_TOKEN` が出る（値は見えない）
 5. 同じ画面の **Variables** タブ https://github.com/retroeater/mj/settings/variables/actions → **New repository variable** を2回: **`CF_ACCOUNT_ID`**（ダッシュボードのアカウントの Account ID。Workers & Pages の画面の右に出る）と **`HIT_D1_ID`**（H1 の Database ID）。
    正しく済んだとき: 一覧に2つが出る。値は作業ログ・文書に書かない（秘密ではなく、ワークフローの実行のログには出る）
-6. マージの後、`cloudflare` で「自ドメインの計測の集計」を手動実行（dry_run の印を付けたまま）。正しく済んだとき: 実行サマリに「対象の月」「行の数」とコメントの本文が出る（401・403 ならトークンの権限、`変数が無い` の notice なら 5 を見る）。これを見て `ENABLED` を `'true'` にする指示を出す
+6. マージの後、`cloudflare` で「自ドメインの計測の集計」を手動実行（dry_run の印を付けたまま）。正しく済んだとき: 実行サマリに「対象の月」「行の数」とコメントの本文が出る（401・403 ならトークンの権限、`変数が無い` の notice なら 5 を見る）。これを見て `ENABLED` を `'true'` にする指示を出す。
+   2026-12-20 の結果（CHAT-1220-ANL-07、run 50583643043、成功）: 対象の月 2026-11・行の数 0（Worker を作る前の月）。401・403・`変数が無い` の notice は無し。コメントの本文は数字が 0 か「—」（dry-run なので #304 には書いていない）。`ENABLED` は `'false'` のまま
 
-2026-12-18 の作業ブランチの run-monthly の手動実行（`scheduled` なし）で、ジョブ `hits / fetch` が D1 の API を呼んで「行の数: 0」を出した（401・403 は無し。Worker の前なので行は無い）。6 はマージの後に `cloudflare` で行う。
+2026-12-18 の作業ブランチの run-monthly の手動実行（`scheduled` なし）で、ジョブ `hits / fetch` が D1 の API を呼んで「行の数: 0」を出した（401・403 は無し。Worker の前なので行は無い）。

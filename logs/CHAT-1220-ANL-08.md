@@ -81,19 +81,66 @@ Chat-Ref: CHAT-1220-ANL-08
 
 ## 経過
 
+### 着手前の確認（2026-12-20）
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行と一致
+- Chat-Ref: 同じ Chat-Ref のコミット・ログなし／`ANL` は既存の系列の続き／実装を含まない指示／#550 は Open／洗い出させる対象と範囲の食い違いなし／「マージ:」はドキュメントのみの許可
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている
+- 作業ブランチ: リモートの work/1220-anl（bbddff26b0）は cloudflare に入っていて、`git merge-base --is-ancestor origin/cloudflare HEAD` は偽だったので、`origin/cloudflare`（147e89e108）を merge で取り込んだ（fast-forward、衝突なし）
+- CHAT-1220-ANL-07 は cloudflare に入っている（a4442e64f9・f447cdbdd6・bbddff26b0）
+
+### 手順1: 確かめ
+
+- #550: Open。最後のコメントはこのセッションの CHAT-1220-ANL-07（2026-12-20T05:08Z）。ほかのセッションの着手中コメントなし
+- 未マージの work/ ブランチに、手順2の4つの文書を変えるものは無い
+- 追記先を読んだ:
+  - docs/decisions/operations.md: 末尾は MCK-53 の節。振り返りの形は ITJ-12（決定・チャット側の判断・振り返りの記録〈うまくいかなかったこと・前回の約束・次の約束〉・残り・作業中の回答）と SNU-21
+  - docs/decisions/cloudflare.md: ANL の節は 2026-12-18（CHAT-1218-ANL-06）まで。ANL-07 の節は無い（決定なし）
+  - docs/notes/cloud-sessions.md「GitHub の操作（gh は REST だけ）」: 「GraphQL を使うコマンドは HTTP 403」の文と REST の項目の箇条書き。リポジトリの変数（`actions/variables`）の行は無い
+  - docs/notes/hit-worker.md: 冒頭の状態の行に「残るのは月次の集計の有効化（`ENABLED`）だけ」。予定・未確認・#550 を閉じる時機の記述は無い
+- 前提・決定と矛盾する記述は無かった（docs/decisions/pros.md の 2026-12-17「施策の公開は計測が本番に入った後」は1つ目の決定と同じ趣旨）
+
+### 手順2: 文書に残す（b66806517a）
+
+- docs/decisions/cloudflare.md: 新しい節「2026-12-20（CHAT-1220-ANL-08）」に決定4行（2026-12-17 の決定は記録が3日遅れたことを書いた。どれも未実装と書いた）と、#550 を閉じる時機の「未決定」
+- docs/decisions/operations.md: 新しい節「2026-12-20（CHAT-1220-ANL-08）」に振り返りを ITJ-12 と同じ形で記録（チャット側の報告であること・同じモデルのレビューであること・約束はチャット側の案であることを書いた）
+- docs/notes/cloud-sessions.md「GitHub の操作（gh は REST だけ）」: ジョブのログの行の次に、リポジトリの変数が HTTP 403 で読めないことの事実の1行（プロキシの文言と CHAT-1218-ANL-06）
+- docs/notes/hit-worker.md: 冒頭の「残るのは…だけ」を置き換え、「月次の集計」の末尾に「残りの予定」（3段の予定・未確認の2点・#550 を閉じる時機が未決定）を足した
+- テスト: `python3 -m unittest discover -s scripts/tests` は 3619 件 OK（skipped 1）
+- 範囲の外（ガイド文の規則・コード・ワークフロー・生成物）は変えていない
+
+### 手順3: 記録
+
+- #550 にコメント（本文・状態・ラベルは変えていない）
+- check-assets を work/1220-anl で手動実行: run 50615056057（b66806517a）success
+- マージ: 再 fetch で cloudflare は 147e89e108 のまま。`git merge-base --is-ancestor` を確かめて `git push origin work/1220-anl:cloudflare`（`147e89e108..2b04f0a89e`）
+
 ## 報告
 
-（作業中）
+- 状態: 完了
+- ブランチ: work/1220-anl（指示どおり続けて使った。`origin/cloudflare` を fast-forward で取り込んだ）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-ANL-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/147e89e108...2b04f0a89e
+- 確認用URL: なし（文書だけ）
+- マージ: 済（`147e89e108..2b04f0a89e`。check-assets run 50615056057 success の後、`git merge-base --is-ancestor` を確かめて push）
+- issue: #550（申送りと残りの予定のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  1. #550 をいつ閉じるか（未決定として記録した。チャット側の案は、最初の月次のコメント〈2027-01-01〉が出た後に閉じ、以後は #304 で見る）
+- 未確認の項目:
+  1. D1 Read のトークンで行のある月を読めるか（2026-12-27 ごろの `month=2026-12` の手動実行で分かる見込み）
+  2. 2026-12-21 以降も記録が続いているか（同じ）
+  3. Build watch paths の Save（CHAT-1220-ANL-07 から。check-runs では保存された見込み）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 147e89e1）: https://github.com/retroeater/mj-logs/tree/main/guide/147e89e1
+ガイド文書（この版を写した時点の最新、mj 023bc190）: https://github.com/retroeater/mj-logs/tree/main/guide/023bc190
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bbddff26.md
