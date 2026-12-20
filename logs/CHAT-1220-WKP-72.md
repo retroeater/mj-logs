@@ -173,7 +173,7 @@ CHAT-1219-WKP-71（判断待ち）の続き。WKP-71 の案の表のうち、平
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1220-WKP-73
 - ブランチ: work/1220-wkp
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-WKP-72.md
 - 比較URL: https://github.com/retroeater/mj/compare/4a79c47485...92b7320cce
