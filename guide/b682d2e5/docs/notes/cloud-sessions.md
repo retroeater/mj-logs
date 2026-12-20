@@ -82,6 +82,7 @@ GitHub MCP の道具は無い（2026-12-09 に別の2つのセッションで実
 - ワークフローの起動: `gh api -X POST repos/retroeater/mj/actions/workflows/<ファイル>/dispatches -f ref=<ブランチ> -f 'inputs[<名前>]=<値>'`。
   起動できるのは既定ブランチにあるワークフローだけ（docs/notes/github-actions.md「ワークフローを変更したとき」）。Claude Code の自動の権限判定で拒まれることがある（`run-daily.yml` で起きた）
 - ジョブのログ（`gh api repos/retroeater/mj/actions/jobs/<job_id>/logs`）は**ジョブの完了後に読む**。実行中は HTTP 404 になる
+- リポジトリの変数（`gh api repos/retroeater/mj/actions/variables/<名前>`、一覧の `actions/variables` も）は読めない: HTTP 403「Access to this GitHub Actions path is not permitted through this proxy.」（セッションのプロキシが返す。2026-12-18、CHAT-1218-ANL-06）
 - **複数の issue の本文・題・ラベルをまとめて書き換えるときは、1件ごとに書き換える直前に `updated_at` を取り直し、取得時と違えばその issue は書き換えずに飛ばして報告する。**
   10〜15件ごとに「済」の番号をログに追記して push する。本文・題の部分置換とラベルの付け外しは REST（`PATCH /issues/{n}`・`/labels`）で通る（#304 の月次の棚卸しにも当てはまる。`/labels` の付け外しは未確認、2026-12-09、#738）
 - 触れるリポジトリはセッションの sources（`retroeater/mj`）だけ。mj-logs は sources に無いので既定では書き込みが拒否される（写すのは mj-logs の `sync-from-mj.yml`）。書くときは `add_repo`（owner `retroeater`、repo `mj-logs`、access `push`）で接続する
