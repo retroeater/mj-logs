@@ -124,6 +124,42 @@ Chat-Ref: CHAT-1221-EKS-15
 - テスト: unittest 3629 件（初回は `style.min.css` の作り直し忘れで1件落ち、`scripts/build_style_min.py` で作り直して通過）、node 354 件 pass
 - コミット d958137fb0（生成・CSS・検査・docs/notes/video-wayhome.md）
 
+### 再生成
+- `regenerate-page.yml` を work/1221-eks で手動実行した
+  - 1回目（run 50648309534、target_page=wayhome_episodes、dry_run、compare_ref=cloudflare）: 変わるファイル 47 件（wayhome の各話、各 +1 -1）を出した後、比べの段で `fatal: invalid reference: cloudflare` で失敗。compare_ref に `origin/` を付けなかった自分の指定の誤り。比べは下の本実行の差分で代えた
+  - 2回目（run 50648493929、target_page=wayhome_episodes）: success。1f683c7601「chore: regenerate wayhome/ via GitHub Actions」（48 ファイル）
+- 差分: wayhome の各話 47 ファイルが各1行。47 行とも、`<span class="mj-video-hero-event">…</span>` を外すと直す前の行と同じ（シートの変化による差は無し）。ほかに `sitemap-wayhome.xml` の lastmod 47 件（2026-12-19→2026-12-21。ワークフローの `update_sitemap_lastmod.py --from-git` が書く、帰り道のページの分）。番組のページのほかの種類の差分は無し
+- Mつく・一覧（帰り道 wayhome/index.html・Mつく mtsuku/index.html）は生成を変えていないので作り直していない（CSS だけが効く）
+- 再生成のコミットの後でテストを流し直した: unittest OK（skipped 1）、node pass 354・fail 0
+
+### 直した後の計測（1f683c7601、直す前と同じ条件）
+
+| 幅 | 字体 | 丸が別の行（前→後） | リンク（前→後） | 名前との間（前→後） |
+|---|---|---|---|---|
+| 360 | 既定 | 11 → 0 | 36×44 → 44×44 | 8px（同じ行の 94 ページ）→ 8px（105 ページ） |
+| 360 | IPA P ゴシック | 13 → 0 | 36×44 → 44×44 | 8px → 8px |
+| 360 | WenQuanYi Zen Hei | 12 → 0 | 36×44 → 44×44 | 8px → 8px |
+| 390 | 既定 | 8 → 0 | 36×44 → 44×44 | 8px → 8px |
+| 390 | IPA P ゴシック | 9 → 0 | 36×44 → 44×44 | 8px → 8px |
+| 390 | WenQuanYi Zen Hei | 9 → 0 | 36×44 → 44×44 | 8px → 8px |
+
+- 丸は全ページ 28×28px のまま。リンクは丸の左端から右へ 44px（左の余白 0・右 16px・上下 8px）
+- 他の押せる部品との重なり 0、最も近い距離は直す前と同じ 2.75〜5.75px（上の段の番組名のリンク）。右のはみ出し 0（右に広げた 16px はヒーローの左右の余白〈360px で 18px〉の中に収まる）
+- 写真が読めないとき（404、360 は3字体・390 は既定）: 全ページが頭の1字の丸に替わり、丸・リンクの矩形は写真が読めるときと差 0px
+- 写真が無い人のページ（生成で頭の1字の丸）: 今のデータには無い（105 ページとも写真あり）。404 の計測が同じ形（`span.mj-video-player-photo.is-initial`）を測っている
+- 見出しの行数（見出しの高さ）が変わったページ: 100% では全幅・全字体で 0。行の分け方が変わったページ（字の行の中身が変わった数）: 360・既定 34、360・IPA P 36、360・WenQuanYi 35、390・既定 24、390・IPA P 25、390・WenQuanYi 24。すべて帰り道の各話で、「タイトル戦名 名前の一部 / 名前の残り」か「タイトル戦名 名前 / 丸」が「タイトル戦名 / 名前 丸」になった（行数は同じ）。360・既定と 390・既定の一覧は下のとおり
+  - 360・既定: 0OPca1Bl5xk・0R4-myf-D2g・6WAPjcxT78A・6yiTh0oGwjo・75tPZb88shs・8w7SW0XgX64・9drvti0iySM・AvqcVlrwU4g・E_R3Kj0cuno・FrZWVou_Z6g・GjzVKdJ5jSM・NzbQhNLRS-c・OoK3O2BCm8M・PPtNFoOwtyc・RVXat9zRycQ・S4m-_ZTP52I・T286EG9Kv-4・UtxpVoWy2GY・WDRBtJJME7I・WztsfHBisUM・bD_I1lc9uZE・d8N1SwtQtZU・dxkS1JZW-U0・fQnv5PivP30・lPYh4hrZe50・lrIjJzddSGQ・m8OoOeMOWNc・neHYj-A9Z7c・sAx65O6q8x4・scmXoh6zpKY・tXbbwFA-bjg・uzYFufi6liQ・vVin6qbFY8s・yVTZqwKpLBY
+  - 390・既定: 0OPca1Bl5xk・2Bn3SktouP4・6WAPjcxT78A・6yiTh0oGwjo・9drvti0iySM・AvqcVlrwU4g・FrZWVou_Z6g・NzbQhNLRS-c・OoK3O2BCm8M・RVXat9zRycQ・S4m-_ZTP52I・T286EG9Kv-4・bD_I1lc9uZE・d8N1SwtQtZU・dxkS1JZW-U0・fQnv5PivP30・lPYh4hrZe50・m8OoOeMOWNc・neHYj-A9Z7c・sAx65O6q8x4・scmXoh6zpKY・tXbbwFA-bjg・uzYFufi6liQ・vVin6qbFY8s
+  - 行の分け方の変わらないページで丸の位置が動いたのは最大 0.02px（span の境の小数の差）
+  - 名前の行の頭に空きは出ない（0R4-myf-D2g の 360px で、名前の最初の字の左端がヒーローの内側の左端と同じ 18px）
+- 選手名と丸のまとまりが1行に入らない幅・名前: 100% の 360・390 では無し
+- 文字 200%（既定。360 は IPA P・WenQuanYi も）: はみ出し 0、丸が名前に重なるページ 0（同じ行のページは全部 8px の間）
+  - 丸が別の行（既定）: 360 は 26 → 25、390 は 11 → 3（直した後の 360 は IPA P・WenQuanYi も 25。直す前の 200% は既定だけ測った）。残るのは、名前と丸が1行に入らないページ（5字の名前など。丸だけが名前の下の行に回る。直す前と同じ回り方）と Mつく・一覧の名前だけの見出し
+  - 見出しの行数が増えたページ: 360・既定で5（2Bn3SktouP4・76OsWTSSnso・T286EG9Kv-4・d8N1SwtQtZU・neHYj-A9Z7c。名前を途中で折らないので1行増え、見出しの下の部品が 64.39px 下がる）。390 では 0
+- Playwright の WebKit が無いので、Safari での折り方は測っていない（未確認）
+- 印（assets/marks.css）: 写真を包む `.mj-mark` は写真の大きさの箱で、リンクの余白の外。右の余白を広げても印の位置は変わらない（コードで確かめた。印のある日の実物は見ていない）
+- Workers Builds: d958137fb0・1f683c7601 とも「Workers Builds: mj」success。1f683c7601 のプレビュー（版ごとの URL）で wayhome/0R4-myf-D2g.html に `mj-video-hero-event`、style.min.css に新しい余白があることを確かめた
+
 <!-- guide-links -->
 ---
 
