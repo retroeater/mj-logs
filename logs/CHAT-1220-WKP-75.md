@@ -148,6 +148,8 @@ CHAT-1220-WKP-74（判断待ち）の続き。check-assets のうち Worker の�
 ### マージ
 
 - origin/cloudflare は 6a1e34d036 へ進んでいた（CHAT-1220-MCK-53 の docs だけ: docs/decisions/operations.md・docs/logs/CHAT-1220-MCK-53.md・docs/notes/hit-worker.md）。この差分と重なるファイルは無い。取り込んでから cloudflare へ push する
+- cloudflare へ push した（`6a1e34d036..bc23e85050`）。push の直前に取り直して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめた
+- #564 に結果を書いた: https://github.com/retroeater/mj/issues/564#issuecomment-7881394210
 
 ## 報告
 
@@ -184,7 +186,7 @@ CHAT-1220-WKP-74（判断待ち）の続き。check-assets のうち Worker の�
   - （コメントを直した後の4回目）https://github.com/retroeater/mj/actions/runs/50587265991: ジョブ 76秒・Worker のテスト 24秒
 - #564 のコメント:
   - 着手中: https://github.com/retroeater/mj/issues/564#issuecomment-7881130319
-  - 結果: （マージの後に書く）
+  - 結果: https://github.com/retroeater/mj/issues/564#issuecomment-7881394210
 - 判断が必要なこと:
   - 60秒以下にそろっていない。速いランナーでも76秒で、課金は2分。
     - 残りの内訳はチェックアウト 約11秒・Python のテスト 約29秒・Worker のテスト 約24秒。
