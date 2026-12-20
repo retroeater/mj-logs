@@ -132,15 +132,60 @@ CHAT-1219-QIZ-09（判断待ち）の続き。平野さんが報告の「判断�
 | 確認5: マージまでに cloudflare の定期の再生成が走ると、次の日のページが古い置き場所で書かれる | マージの直前の取り込みで `/quiz/players.json`・`/quiz/days.json` を指す所が無いことを grep で確かめる（下の「マージ」） |
 | 提案: `test_quiz_open_reads_only_open` の最後の行は実物のファイルに依存する | 見送り（公開の日に直す箇所として手順4に書いてある） |
 
+### マージと本番
+
+- マージの前に確かめたこと:
+  - `git fetch` の後、origin/cloudflare（620a1e5eba）は HEAD の祖先
+  - quiz/・index.html・assets・scripts に `/quiz/players.json`・`/quiz/days.json`・`/quiz/top.json`・`/quiz/data/` を指す所は0件
+  - origin/cloudflare との差分のファイルのうち docs・quiz/・テストの外にあるもの: `_redirects`・about/index.html・assets/hit.js・quiz.css・quiz.js・top.css・top.js・index.html・fetch_hit_counts.py・generate_about_page.py・generate_quiz_pages.py・generate_top_page.py・workers/hit/。どれも「マージ:」の行の範囲
+- check-assets.yml: c6b3bccb4a（run 50557013105）で success。その後に docs/notes を変えたので、最初の push は mj-git-guard（HEAD の check-assets の成功が無い）に止められた。b7c82f976a で回し直して（run 50557566160）success
+- マージ: `git push origin work/1219-qiz-pre:cloudflare`（620a1e5eba..b7c82f976a）。Workers Builds: mj は success
+- 本番（UA に mj-internal）:
+  - `/quiz/` は 200 で noindex あり
+  - `/quiz/2026-12-18` → 301 で `/quiz/2026-12-18/`
+  - `/quiz/index.html` → 301 で `/quiz/`
+  - `/quiz/json/top.json`・`days.json` は 200（top.json は `{"open":false,"days":[]}`）
+  - トップの HTML に hidden の節があり、Playwright（390×844・1920×1080）で見ると `#top_quiz`・`[data-top-quiz]` は display:none、カード0枚。Playwright は navigator.webdriver なので計測は送らない
+- issue: #772 に完了と公開の日の手順（issuecomment-7877275114）、#279 に完了と見送った指摘（issuecomment-7877275256）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1219-qiz-pre
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-QIZ-10.md
+- 比較URL: https://github.com/retroeater/mj/compare/620a1e5eba...b7c82f976a
+- 確認用URL: なし（マージ済み。本番で確かめた。この版の印: トップの HTML の `data-src="/quiz/json/top.json"` の hidden の面。画面は変わらない）
+- マージ: 済み（`620a1e5eba..b7c82f976a`。check-assets.yml は b7c82f976a で success）
+- issue: #279・#772（完了のコメント）
+- 判断が必要なこと:
+  - **公開の日の指示で変える箇所**:
+    - `scripts/generate_quiz_pages.py` 58行 `LAUNCH_DAY = None` → `datetime.date(年, 月, 日)`
+    - 未公開を確かめているテスト: `scripts/tests/test_quiz_pages.py` の `UnpublishedTest`（`test_json_under_data` の `assertIsNone(g.LAUNCH_DAY)` と `TRIAL_FIRST_DAY`、`test_top_json_is_closed`、navbar・リンクの検査）、`PageTest` の noindex の検査、`scripts/tests/test_top_page.py` の `test_quiz_open_reads_only_open` の最後の行（`assertFalse(g.quiz_open())`）
+  - **直した後の公開の日の手順**（正は docs/notes/static-generation.md「今日の一問の公開の切り替え」）:
+    1. `LAUNCH_DAY` に公開の日を書く（日本時間のその日に生成する）
+    2. `OGP_FONT=… python3 scripts/regenerate.py quiz_pages` を実行する。`quiz/json/top.json` の `open` が真になる
+    3. 2 を作業ブランチに push してから、regenerate-page.yml を作業ブランチの ref・`target_page: top_page` で手動実行する。トップの生成が見出しとカード1枚の枠を焼く（quiz の生成の後に行う）
+    4. 未公開を確かめているテストを公開の形に直す
+    5. 段2の項目: navbar・サイトマップ・`llms.txt`・トップのお知らせに1回・「ページの一覧」の「noindex・メニュー未掲載」・#304 の公開日
+    6. 効果は、月次で #304 に付く計測のコメントの今日の一問の4行（答えた数・当てた割合・前の日も答えた割合・`top-quiz`）と CSV で見る
+    - 公開を取り消すとき（`LAUNCH_DAY` を None に戻す）も、quiz の生成の後にトップを作り直す
+  - **公開の生成で見たトップの枠の形**（公開日 2026-12-19 を仮に入れた生成、390×844 と 1920×1080、ライトとダーク）:
+    - 読み込みの前: 見出し「今日の一問」と、空の白い（ダークでは濃い灰の）角丸のカード1枚。右端に ›、高さ 64px
+    - 読み込みの後: 同じカードに、答える前は「#1 今日の選手は誰？」と小さい灰色の字の「ヒント① 段位: 二段」、答えた後は「#1」と「🟥🟩⬛⬛⬛」が入る
+    - 道場部ゲストの見出しは前後とも 288px で動かない（CLS は 0.0000 / 0.0001。0.0001 は今のトップでも出る別の分）
+    - JSON が読めないときは枠ごと隠れて、下が詰まる
+- 未確認の項目: iOS の実機で、答えのマスの行（Apple Color Emoji）がカードの高さを変えないか（Linux の Chrome でしか測っていない。公開の後に平野さんの実機で）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9e3993e3）: https://github.com/retroeater/mj-logs/tree/main/guide/9e3993e3
+ガイド文書（この版を写した時点の最新、mj e198a000）: https://github.com/retroeater/mj-logs/tree/main/guide/e198a000
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e3993e3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e3993e3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e3993e3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e3993e3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e3993e3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9e3993e3/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/620a1e5e.md
