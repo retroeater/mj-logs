@@ -112,6 +112,9 @@ SRV のチャットから、CHAT-1219-SRV-70・73（作業ブランチ work/1219
 ### 片付け
 - 一時の worktree（work/1219-srv-img・取り込みの試し・origin/cloudflare）は消した。work/1219-srv-img・cloudflare のコード・生成物には手を入れていない。ワークフローは動かしていない
 
+### マージ
+- ログ（と画像9枚）だけの差を確かめ（`git diff --no-renames --name-only origin/cloudflare HEAD` がすべて docs/logs の下、`git merge-base --is-ancestor origin/cloudflare HEAD` が真）、`git push origin work/1220-vtr:cloudflare` で入れた。push の範囲は `e198a0004c..da5a96921b`（fast-forward）。この最終ログは同じ手順の追いの push で入れる
+
 ## 報告
 
 ### 返事の材料（SRV へ）: 動画（帰り道・Mつく・女流勉強会・プロテスト）
@@ -133,7 +136,7 @@ SRV のチャットから、CHAT-1219-SRV-70・73（作業ブランチ work/1219
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-VTR-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1220-vtr
 - 確認用URL: なし（調査だけ）
-- マージ: 済（ログのみ）
+- マージ: 済（da5a96921b。ログのみ。fast-forward）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: 本物の 404 での見え方と Chromium 以外のブラウザでの見え方（動画・タイトル戦とも）。SRV がプレビューで確かめるときに、手元の abort と同じ見え方かを見れば済む
