@@ -61,15 +61,53 @@ CHAT-1219-SRV-70 で作り、SRV-73 で続けて判断待ちにした、画像3�
 
 ## 経過
 
+- 着手前の確認: 同じ Chat-Ref のコミットなし。「指示」欄の末尾は指示文の最後の行と一致。work/1219-srv-img の HEAD は 9cef3bddbc（SRV-73 の最後のログ・決定のコミット）で、報告の後のコミットなし。#734 は open。最後の着手中コメントは CHAT-1219-LGS-02 で、その完了のコメント（マージ済み）が後にあるので着手中ではない。着手コメント 7889331644
+- 雛形の行: 欠けなし（「作業ブランチの片付け」の行もあり）
+- SRV-73 のログの `## 報告` の状態に「 / 続き: CHAT-1220-SRV-75」を足した（`## 指示` 欄は変えていない）
+- origin/cloudflare の取り込み（034e264a57。前回の取り込み 992a9bec67 から cloudflare に 167 コミット）。衝突は指示文の見込みどおりの11件:
+  - docs/decisions/site-review.md: 末尾の節の足し合い（作業ブランチの SRV-70・SRV-73 と cloudflare の SRV-72・EKS-14）。両方を残し、cloudflare 側の節を先に並べた: `## 2026-12-19（CHAT-1219-SRV-69）` → `## 2026-12-19（CHAT-1219-SRV-72）` → `## 2026-12-19（CHAT-1219-EKS-14）` → `## 2026-12-19（CHAT-1219-SRV-70）` → `## 2026-12-19（CHAT-1219-SRV-73）`。衝突の印は0（`git diff --cached --check`・`<<<<<<<` の検索）
+  - live/ の生成物9（masters/33/b8-a・f、ourai/10/b16-d、ourai/2/b16-d・b8-b、ourai/3/b16-d・b8-b・f、ourai/9/b16-b）と sitemap-live.xml: cloudflare 側を採ってから作り直した（下）
+- 自動で併合された style.css・style.min.css: `build_style_min.py` で書き直しても同じ
+- 受け持ちの外のファイルの差分: 取り込みの前後で `git diff origin/cloudflare...HEAD` の手書きのファイル（生成物と docs を除く 38 ファイル）の一覧と、足した・消した行の並びが同じ（行番号のずれだけ）。各系列に見てもらった差分から変わっていない
+- cloudflare 側の生成物の変更: saikyo/・wayhome/・mtsuku/・study/・exam/ は0件なので、saikyo_pages と動画の4番組は作り直していない。title/ は3件あったが、指示のとおり作り直していない
+- live_pages の作り直し: regenerate-page.yml を live_pages で手動実行（run 50643809223、success → db8d353a5a）。変わったのは衝突した9ページと live/tatsujin/4/f.html（各4行）と sitemap-live.xml。origin/cloudflare との差は、写真の `data-fallback="…img/avatar.svg"` が `data-initial="…"` に、写真の無い人の img が頭の1字の span に替わったものだけ（cloudflare 側の変更は残っている）。sitemap-live.xml は lastmod の 609 行だけで、SRV-70 の作り直しで live/ の全ページが 2026-12-19 に変わったことから導いたもの。生成物・JS・データに img/avatar.svg・125_arr_hoso・img/twitter.svg を読むものは0（残るのは JS の経緯のコメント4か所）
+- RYO の条件: `git diff --name-only origin/cloudflare...origin/work/1103-ryo5` に `generate_rh_results_detail.py`・`img/twitter.svg` は0件
+- テスト: `python3 -m unittest discover -s scripts/tests` 3626 件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` 354 件 pass・fail 0。check-assets.yml を手動実行（run 50644183511、db8d353a5a、success）
+- 直していないページの撮り比べ（SRV-70 と同じ方法。前: 本番、後: プレビュー〈URL は最終報告〉。390px・1280px × 明暗、外の画像の要求を落とした）: /・pro/・title/houou/1.html・houou/players/・quiz/・log/ の 24 枚すべて前後で同じ画素（今回は pro/ の既知のノイズも出なかった）
+- 新しいコードの変更は無い（取り込みの衝突の解き方は docs と生成物の作り直しだけ）ので、差分のレビューは SRV-70・73 のもの（2回）のまま
+- 決定を docs/decisions/site-review.md の SRV-73 の節の後に `## 2026-12-20（CHAT-1220-SRV-75）` として記録
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1219-srv-img:cloudflare`。範囲 023bc1904d..4dc65ef9b5（check-assets は db8d353a5a で success、その後はログと決定のコミットだけ）
+- 本番の確かめ（反映は push から約1分。1280px・外の画像の要求を落として撮った。UA に mj-internal）:
+  - 帰り道の一覧（/wayhome/）: エピソードのカード 47 枚すべてのサムネイルが透明の GIF に替わり、地は `--mj-n-avatar` の灰色（rgb(72, 72, 74)）の枠
+  - live の卓（/live/ourai/3/f.html）: 写真の無い人は頭の1字（藤・廣・桜・花・大・藤・和）、壊れた画像の印は0
+  - 成績詳細（/rh_results_detail.html）: X のアイコン 300 個が SVG で、色は本文の字の色と同じ（rgb(33, 37, 41)）。`img/twitter.svg` を読むものは0
+  - `/img/avatar.svg` は 404（消した画像が配信されていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1219-srv-img
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-SRV-75.md
+- 比較URL: https://github.com/retroeater/mj/compare/023bc1904d...4dc65ef9b5
+- 確認用URL: プレビューあり（URL は最終報告）。確認したもの: 直していないページの撮り比べの「後」と live の卓の頭の1字。この版の印: live の卓で写真の無い人が頭の1字
+- マージ: 済（023bc1904d..4dc65ef9b5。画像3点の置き換え〈SRV-70〉・成績詳細の X のアイコンの色と scrollbar-gutter の理由のコメント〈SRV-73〉・live の作り直し・ログと決定）
+- issue: #734（着手 issuecomment-7889331644、結果は最後にコメント）
+- 判断が必要なこと:
+  1. 情報: 返事で出た直す点（docs/notes/video-study.md・title-pages.md の「代わりの絵（アバター）」の記述、`scripts/tests/js/suggest_pages.test.js` の `dataset: { avatarFallback: '' }`）は、指示のとおりこの指示では直していない（次の SRV の指示で）
+  2. 情報: decisions の衝突は cloudflare 側の節（SRV-72・EKS-14）を先に、作業ブランチの節（SRV-70・SRV-73）を後に並べた。Chat-Ref の番号の順ではない（SRV-72 が SRV-70・73 の間に来ない）
+- 未確認の項目:
+  - 本番の見え方は Chromium の 1280px・明るい配色だけ（390px・暗い配色・iPhone は SRV-70・73 のプレビューで見たもの）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 023bc190）: https://github.com/retroeater/mj-logs/tree/main/guide/023bc190
+ガイド文書（この版を写した時点の最新、mj bfba9e42）: https://github.com/retroeater/mj-logs/tree/main/guide/bfba9e42
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/023bc190.md
