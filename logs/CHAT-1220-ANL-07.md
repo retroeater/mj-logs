@@ -95,19 +95,73 @@ Worker `mj-hit`（H5）ができて本番で数え始めたので、受け口の
   - コメントの本文: 数字はすべて 0 か「—」。QIZ の系列が足した行（`cal-prompt` 系・今日の一問・`top-quiz`）と `cal-prompt` の注記も出ている
   - ジョブ `comment` は dry-run（`UPSERT_DRY_RUN: true`、「[dry-run] #304 にコメントする:」）で、#304 には書いていない
 
+### 手順2: 文書の直し（a4442e64f9）
+
+- docs/notes/hit-worker.md:
+  - 冒頭の状態の行（「マージの後に Worker を作る H5・H6 の6…が残る」→ H5・H6 の6まで済み、残りは `ENABLED` だけ）
+  - 「月次の集計」の「マージの後に `cloudflare` で手動実行する」→ 2026-12-20 に通った
+  - 「プレビューと本番での確かめ」に3つの要求の結果と数え始め（前提の 2026-12-20 の Console の結果。チャット側が見たもので、セッションからは検証できない）を足した
+  - 「平野さんの手作業」の済んだ日（H5 2026-12-19・H6 の6 2026-12-20）、H4 の「今は静的なサイトの Worker が答えるだけ」を過去の形に
+  - H5 の見出しに済んだ日を足し、実際の結果（作るときの画面・artifacts の注意書き・Settings の画面・Build watch paths の Save 未確認と check-runs からの見込み）を足した
+  - H6 の見出しと6に結果（run 50583643043）を書き、末尾の「6 はマージの後に行う」を消した
+- Build watch paths の Save は check-runs で確かめた: 0b9b905316（03:02 UTC の push、`workers/hit/` の変更なし）には `Workers Builds: mj-hit` が success で出たが、33c60b3725（04:25 UTC の push、同じく変更なし。`Workers Builds: mj` は出た）には出ていない。保存された見込みとして書き、画面での確認は未確認のまま
+- docs/notes/cloudflare.md:
+  - WAF の `/hit` の例外の行の「Worker（H5）の前なので、通った後の応答はまだ実測していない」→ 2026-12-20 に Worker の応答を確かめた
+  - Workers Builds の節の Worker の一覧に `mj-hit` の項を足した（`mj-pros-redirect` の項と同じ形）
+  - トークンの棚卸しの `mj build token` の行と注記に `mj-hit` を足した（トークンの本数は確かめていないと書いた）
+  - 「ryoei.pro で上限に達したとき」の表に `mj-pros-redirect`・`mj-hit` の行（各 `wrangler.jsonc` のルート、cron なし）を足し、「Worker はこの3つだけ」を5つに直した
+- docs 全体の検索（`mj-hit`・`workers/hit`・`#550`・`hit-worker`。docs/logs・docs/decisions を除く）: 上の2ファイルのほか（handover.md の文書の表と #550 の行、github-actions.md の `fetch-hit-counts.yml`・run-monthly の行、new-page-checklist.md、static-generation.md、ask-worker.md）に H5 の前の状態の記述は無かった
+- 範囲の外（コード・ワークフロー・生成物）を変える必要は出なかった
+
+### 手順3: 記録と片付け
+
+- check-assets を work/1220-anl で手動実行: run 50584285266（a4442e64f9）success
+- #550 にコメント（本文・状態・ラベルは変えていない）
+- CHAT-1218-ANL-06 のログの状態に「/ 続き: CHAT-1220-ANL-07」を足した
+- 決定の記録: この指示の決定は「なし」、作業中の平野さんの回答も無いので、docs/decisions には足していない
+- 案の材料:
+  - `workers/scheduler/schedule.json` の run-monthly は毎月1日 02:00（JST）。2027-01-01 の起動の対象の月は 2026-12
+  - `fetch-hit-counts.yml` の `ENABLED` は `'false'`。手動実行の入力に `month` がある
+  - `scripts/fetch_hit_counts.py` の `comment_text()` は QIZ-10（7fcd861c26、cloudflare に入っている）が今日の一問の行を足した関数。未マージの work/ ブランチに `scripts/fetch_hit_counts.py`・その検査を変えるものは無い
+  - 「各施策の公開日を並べる（2026-12-17 の決定）」は docs/decisions の中で見つからなかった（近いのは docs/decisions/pros.md の 2026-12-17「施策の公開は計測が本番に入った後」）
+
 ## 報告
 
-（作業中）
+- 状態: 完了
+- ブランチ: work/1220-anl（指示どおり）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-ANL-07.md
+- 比較URL: （マージの後に書く）
+- 確認用URL: なし（文書だけ）
+- マージ: （これから）
+- issue: #550（結果のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  1. `ENABLED` を `'true'` にする時期の案:
+     - 行のある最初の月は 2026-12（Worker は 2026-12-19 に作り、2026-12-20 の行がある）。その月を対象にする予約の起動は 2027-01-01 02:00（JST）の run-monthly（ジョブ `hits`）
+     - 案A（勧める）: 12月の末（例 2026-12-27 ごろ）に `cloudflare` で `month=2026-12`・dry_run のまま手動実行し、行のある月が読めて数字が出ることを確かめてから、2026-12-31 までの指示で `'true'` にする。最初の CSV とコメントは 2027-01-01 の 2026-12 分（19日・20日からの一部の月）
+     - 案B: 2027-01-01 の予約の起動は dry-run のまま見て、その後に `'true'` にする。最初のコメントは 2027-02-01 の 2027-01 分（まるひと月）。2026-12 分は、必要なら手動実行（`month=2026-12`、dry_run を外す）で書く
+     - どちらでも、2026-12 は一部の月なので、2027-01 のコメントの前月との差は割合だけを見る（件数の差は大きく出る）
+  2. 月次のコメントに各施策の公開日を並べる変更の案（実装していない）:
+     - 変える所: `scripts/fetch_hit_counts.py` に施策の一覧の定数（公開日・施策・関係する名前の組。例 `★の直後の帯`・`cal-prompt`、`今日の一問`・`quiz-*`・`top-quiz`）を足し、`comment_text()` の末尾（注記の前）に「公開した施策（前月・今月に公開したもの）」の節を足す。検査は `scripts/tests/test_fetch_hit_counts.py` に1本（対象の月で絞る分岐）
+     - 一覧の更新は、施策を公開する指示で1行足す（docs/new-page-checklist.md の「効果を何で見るか」の行にその旨を足す。ガイド文の変更なので、その指示に「知見 → 選んだ層 → 理由」の表が要る）
+     - 別の形: 公開日を手書きの CSV（例 `docs/hit-counts/releases.csv`）に置き、スクリプトが読む。定数の方が変更が1ファイルで済む
+     - QIZ-10 との重なり: QIZ-10 の変更（7fcd861c26）は同じ `comment_text()` を変えたが cloudflare に入っていて、未マージの work/ ブランチで `scripts/fetch_hit_counts.py` を変えるものは無い。今後、計測の名前を足す系列（QIZ・PRP など）が同じ関数の行を足すので、節は関数の末尾に置いて衝突を小さくする
+     - 「2026-12-17 の決定」は docs/decisions の中で見つからなかった。決定の記録に足すか、チャット側で確かめてほしい
+  3. Build watch paths の Save を押したか（画面では未確認）。check-runs では保存された見込み（2026-12-20 04:25 UTC 以降、`workers/hit/` を変えないコミットに `Workers Builds: mj-hit` が出ていない）。Settings の画面で Include が `workers/hit/**` だけで「Unsaved changes」が出ていないことを見てほしい
+- 未確認の項目:
+  1. Build watch paths の Save（上の判断の3）
+  2. D1 Read のトークンで行のある月を読めるか（今日の dry-run は 2026-11 で行が 0。判断の1の案Aの手動実行で確かめる）
+  3. 本番の送信が 2026-12-21 以降も続いて記録されているか（Console の結果は 2026-12-20 の1回だけで、チャット側が見たもの）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fda591de）: https://github.com/retroeater/mj-logs/tree/main/guide/fda591de
+ガイド文書（この版を写した時点の最新、mj 02a4dfe9）: https://github.com/retroeater/mj-logs/tree/main/guide/02a4dfe9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fda591de.md
