@@ -68,6 +68,33 @@ Worker `mj-hit`（H5）ができて本番で数え始めたので、受け口の
 
 ## 経過
 
+### 着手前の確認（2026-12-20）
+
+- 0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致
+- Chat-Ref の6点: 同じ Chat-Ref のコミットなし／`ANL` は既存の系列の続き（重複でない）／実装を含まない指示（0章ゲートの対象外）／#550 は Open／洗い出させる対象と範囲の食い違いなし／「マージ:」はドキュメントのみの許可（条件つきの承認ではない）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はそろっている
+- 作業ブランチ: `work/1220-anl` を `origin/cloudflare`（fda591de56）から作った
+
+### 手順1: 本番の確かめ
+
+- #550: Open。最後のコメントはこのセッションの CHAT-1218-ANL-06 の2件（2026-12-18）。ほかのセッションの着手中コメントなし
+- 前提: `workers/hit/` は cloudflare にある。cloudflare のコミット 0b9b905316・43485ec394・6ee486479f の check-run `Workers Builds: mj-hit` は success
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）に docs/notes/hit-worker.md・docs/notes/cloudflare.md を変えるものはない
+- 受け口の3つの要求（UA に `mj-internal` を含めた。記録を書かない要求だけ）:
+
+  | 要求 | ステータス | 本文 | ヘッダ（主なもの） |
+  |---|---|---|---|
+  | `Origin` なしの POST `/hit` | 403 | なし（0 バイト。WAF の「Attention Required!」のページではない） | `cache-control: no-store`・`x-content-type-options: nosniff` |
+  | `Origin: https://ryoei.pro` で一覧に無い名前（`anl07-not-a-name`）の POST | 400 | なし（0 バイト） | `cache-control: no-store`・`x-content-type-options: nosniff` |
+  | GET `/hit` | 405 | なし（0 バイト） | `allow: POST`・`cache-control: no-store`・`x-content-type-options: nosniff` |
+
+  3つとも見込みどおり
+- `fetch-hit-counts.yml`（自ドメインの計測の集計）を `cloudflare` で dry_run のまま手動実行: run 50583643043（head fda591de56、workflow_dispatch）。ジョブ `fetch`・`comment` とも success
+  - 実行サマリ: `ENABLED: false`・resolve-mode の apply: false。変数が無いときの notice は出ていない（API を呼んだ）。401・403 なし
+  - 対象の月: 2026-11（day が 2026-11-01 以上 2026-12-01 未満）。行の数: 0（Worker は 2026-12-19 に作ったので前月の行は無い。見込みどおり）
+  - コメントの本文: 数字はすべて 0 か「—」。QIZ の系列が足した行（`cal-prompt` 系・今日の一問・`top-quiz`）と `cal-prompt` の注記も出ている
+  - ジョブ `comment` は dry-run（`UPSERT_DRY_RUN: true`、「[dry-run] #304 にコメントする:」）で、#304 には書いていない
+
 ## 報告
 
 （作業中）
