@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 03:12 JST（見た範囲: 2026-12-20 01:12 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-21 03:30 JST（見た範囲: 2026-12-20 01:30 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -9,7 +9,7 @@
 - 2026-12-21 00:35 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」：生成に失敗したページを飛ばしました: mtsuku, mtsuku_episodes（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50644696178
 - 2026-12-21 00:57 regenerate-page.yml failure（workflow_dispatch・work/1221-srv）ジョブ「regenerate」：生成に失敗したページを飛ばしました: mtsuku, mtsuku_episodes（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50647074094
 - 2026-12-21 01:09 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50648309534
-- 2026-12-21 03:00 run-weekly.yml in_progress（workflow_dispatch・cloudflare）ジョブ「youtube / regenerate / regenerate」：生成に失敗したページを飛ばしました: mtsuku, mtsuku_episodes（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50660191347
+- 2026-12-21 03:00 run-weekly.yml failure（workflow_dispatch・cloudflare）ジョブ「youtube / regenerate / regenerate」：生成に失敗したページを飛ばしました: mtsuku, mtsuku_episodes（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50660191347
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -17,7 +17,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-なし
+- 2026-12-21 03:00 run-weekly.yml failure（workflow_dispatch・cloudflare）所要 12分01秒（直近20回の中央値 10分14秒） https://github.com/retroeater/mj/actions/runs/50660191347
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
