@@ -142,7 +142,7 @@ REST（runs の `created` で 12/12〜19 JST、ジョブと段の started_at・c
 
 ## 報告
 
-- 状態: 判断待ち（直した分はマージ済み。60秒以下にはそろっていない）
+- 状態: 判断待ち（直した分はマージ済み。60秒以下にはそろっていない） / 続き: CHAT-1220-WKP-75
 - ブランチ: work/1220-wkp
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-WKP-74.md
 - 比較URL: https://github.com/retroeater/mj/compare/0b9b905316...33c60b3725
@@ -166,12 +166,12 @@ REST（runs の `created` で 12/12〜19 JST、ジョブと段の started_at・c
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fda591de）: https://github.com/retroeater/mj-logs/tree/main/guide/fda591de
+ガイド文書（この版を写した時点の最新、mj bbddff26）: https://github.com/retroeater/mj-logs/tree/main/guide/bbddff26
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e198a000.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fda591de.md
