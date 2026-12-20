@@ -67,6 +67,7 @@ Chat-Ref: CHAT-1221-MEQ-01
 - 閉じた: PATCH state=closed・state_reason=completed → state=closed（2026-12-20T22:32:56Z）。「状況:」ラベルは元から無し
 - 決定: docs/decisions/security.md に 2026-12-21（CHAT-1221-MEQ-01）を足した
 - 変更はログと決定だけ（コード・文書・シートは変えていない）なので、検査の手動実行とサブエージェントのレビューは対象外
+- cloudflare への push: `8668940987..34e96cd99c  work/1221-meq -> cloudflare`（push 直前に再 fetch、`merge-base --is-ancestor origin/cloudflare HEAD` は真、差は docs/logs と docs/decisions だけ）。この行の追いの push は docs/logs のみ
 
 ## 報告
 
@@ -84,12 +85,12 @@ Chat-Ref: CHAT-1221-MEQ-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 86689409）: https://github.com/retroeater/mj-logs/tree/main/guide/86689409
+ガイド文書（この版を写した時点の最新、mj 2e6591c0）: https://github.com/retroeater/mj-logs/tree/main/guide/2e6591c0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/86689409.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e6591c0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e6591c0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e6591c0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e6591c0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e6591c0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2e6591c0/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md
