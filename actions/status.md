@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-20 10:03 JST
+- 書き出した時刻: 2026-12-20 11:59 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 11:58 | workflow_dispatch | work/1220-wkp | in_progress | #2952（50573073515） |  |
 | 2026-12-20 09:50 | workflow_dispatch | work/1220-wkp | success | #2951（50561569741） | 1分49秒 |
 | 2026-12-20 09:08 | workflow_dispatch | work/1219-qiz-pre | success | #2950（50557566160） | 2分18秒 |
 | 2026-12-20 09:02 | workflow_dispatch | work/1219-qiz-pre | success | #2949（50557013105） | 2分21秒 |
 | 2026-12-20 08:42 | workflow_dispatch | work/1219-aic | success | #2948（50555146618） | 2分05秒 |
-| 2026-12-19 23:32 | workflow_dispatch | work/1219-qiz-pre | success | #2947（50499345853） | 2分12秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 11:58 | check_run | cloudflare | skipped | #4358（50573106310） | 0分01秒 |
 | 2026-12-20 09:59 | check_run | cloudflare | skipped | #4357（50562367653） | 0分01秒 |
 | 2026-12-20 09:58 | check_run | cloudflare | skipped | #4356（50562269606） | 0分01秒 |
 | 2026-12-20 09:58 | check_run | cloudflare | skipped | #4355（50562266500） | 0分08秒 |
 | 2026-12-20 09:53 | check_run | cloudflare | skipped | #4354（50561785711） | 0分01秒 |
-| 2026-12-20 09:52 | check_run | cloudflare | skipped | #4353（50561736444） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -329,11 +329,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 11:58 | workflow_dispatch | work/1220-wkp | success | #262（50573064663） | 0分44秒 |
 | 2026-12-20 09:43 | workflow_dispatch | work/1220-wkp | success | #261（50560877845） | 0分45秒 |
 | 2026-12-19 00:58 | workflow_dispatch | work/1219-rsc-79 | success | #260（50332466129） | 0分57秒 |
 | 2026-12-19 00:57 | workflow_dispatch | work/1219-rsc-79 | success | #259（50332296726） | 0分39秒 |
 | 2026-12-19 00:54 | workflow_dispatch | work/1219-rsc-79 | success | #258（50331791437） | 0分40秒 |
-| 2026-12-18 23:49 | workflow_dispatch | work/1218-rsc-78 | success | #257（50319558657） | 0分51秒 |
 
 ## run-daily.yml
 
