@@ -109,15 +109,69 @@ REST（runs の `created` で 12/12〜19 JST、ジョブと段の started_at・c
 - 測りの run（作業ブランチ、9ab9db2718）: https://github.com/retroeater/mj/actions/runs/50578373757 success、ジョブ 52秒（チェックアウト 12・node 5・依存 3・Python 29秒。「4 プロセスで回す(CPU 2)」「プロセス1〜4: 25.7・25.2・26.5・25.3秒」「28.4秒」）
 - 案C（node のテストを Python のテストと同時に回す、52fb5d707a）を試した: https://github.com/retroeater/mj/actions/runs/50578859098 success だが、ジョブ 59秒（依存 5・まとめた段 37秒。Python 36.6秒）で、入れる前より遅い（手元の CPU 2 では約4秒縮んだが、ランナーでは CPU を取り合う）。取り消した（a32cac4665。check-assets.yml・test_check_assets_scope.py・docs の記述は cloudflare と同じに戻した）
 
+### レビュー（docs/notes/self-review.md、新しい文脈のサブエージェント）
+
+1回目（差分 `origin/cloudflare...52fb5d707a`。途中で案C を取り消したので、案A・B に絞ってもらった）:
+
+| 指摘 | 扱い |
+|---|---|
+| 必須: なし（resolve() は実際の _redirects の 3,795 本の道で新旧が同じ。理屈の上でも同じ。4プロセスで共有のファイル・ポート・本体の git の書き込みは無い） | — |
+| 提案: 転送元にバックスラッシュの直後の `:` がある行だけ、新旧の当て方が違う（_redirects にバックスラッシュは無い） | docstring に1行添えた（c941c555c7） |
+| 提案: test_inspect_gsc_urls.py の sleep の差で順を決めるテスト（505〜560行付近）・Barrier の timeout は、4プロセスで CPU の取り合いが増えると余裕を越える見込みがわずかに上がる | 直さない（数 ms の遅れでは越えない）。CI で落ちたらまずここを見る、と記録する |
+| 提案: WORKERS のコメントの値が手元の測り | CI の値（段 47.4秒 → 28.4秒、run 50573073515 → 50578373757）を併記した |
+
+往復は1回（1回目の後の変更はコメントだけ）
+
+### 作業ブランチでの3回（c941c555c7）
+
+| run | 結果 | ジョブ | チェックアウト | node | 依存 | Python のテスト（段／run_tests_parallel の出力） |
+|---|---|---|---|---|---|---|
+| https://github.com/retroeater/mj/actions/runs/50580316297 | success | 48秒 | 10 | 4 | 2 | 28秒／27.9秒（プロセス 23.3・23.1・24.3・25.7秒） |
+| https://github.com/retroeater/mj/actions/runs/50580322553 | success | 52秒 | 11 | 5 | 4 | 28秒／28.2秒 |
+| https://github.com/retroeater/mj/actions/runs/50580328669 | success | 75秒 | 10 | 5 | 5 | 50秒／49.7秒（プロセス 41.4・44.8・42.4・46.7秒） |
+
+- 3回目は4つのプロセスがそろって約1.8倍遅い（特定のテストではない。ランナーのイメージは3回とも ubuntu-26.04 20261214.36.1）。ランナーの速さの違いと見る（12/11 に分かっていた所要のばらつき）
+- テストの件数: Python 3,619（discover と一致）・JS 374（3回とも `ℹ tests 374`）。workers は変えていないので回らない（手元で 446、直す前と同じ）
+- 減る分の見込み: 12/12〜18 の 277回に、Python のテストの段の縮み（同じ速さのランナーで 47.4 → 28.2秒、約0.6倍）を当てはめると、60秒以下が 112回 → 248回（90%）、課金が 455分 → 307分（週 148分・1日 約21分・1月 約 $3.9）。遅いランナーに当たった回と Worker のテストが回る回（12%）は2分のまま。見込みで、実測ではない
+
+### マージ
+
+- cloudflare へ `0b9b905316..33c60b3725`（push 直前に再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめた。cloudflare は進んでおらず取り込みは要らなかった）
+- #564 に結果: https://github.com/retroeater/mj/issues/564#issuecomment-7880436598
+
+
+## 報告
+
+- 状態: 判断待ち（直した分はマージ済み。60秒以下にはそろっていない）
+- ブランチ: work/1220-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-WKP-74.md
+- 比較URL: https://github.com/retroeater/mj/compare/0b9b905316...33c60b3725
+- 確認用URL: なし（ページの見た目・生成物を変えない作業）
+- マージ: 済み（cloudflare、0b9b905316..33c60b3725）
+  - 条件1: `python3 -m unittest discover -s scripts/tests` 3,619件 OK（skipped 1）
+  - 条件2: 作業ブランチの check-assets 3回とも success（50580316297・50580322553・50580328669）
+  - 条件3: テストの件数は Python 3,619 → 3,619・JS 374 → 374・workers 446 → 446（workers は変えていない。手元で数えた）
+  - 条件4: レビュー1回で必須なし。提案2件はコメントを直し、1件は記録だけにした
+  - 条件5: 差分は check-assets.yml（コメント1行）・scripts/run_tests_parallel.py・scripts/tests/test_run_tests_parallel.py（docstring）・scripts/tests/test_trailing_slash_redirects.py・docs/notes/github-actions.md・docs/logs・docs/decisions だけ（test_trailing_slash_redirects.py は check-assets が回すテストの照合の作りで、検査の内容は同じ。「それが呼ぶスクリプト・テストの実行のしかた」と読んだ）
+  - 条件6: origin/cloudflare は作業ブランチの祖先のまま（取り込みが要らず、衝突なし）
+- 直す前の所要の分布: 12/12〜18 277回（手動 265・push 12、455分）。12/12〜19 308回で中央値 63秒・p90 95秒・60秒超 62%。超えた分の大半は Python のテスト（中央値 38秒、CPU 2 で2つのプロセスが約10秒ずれる）。Worker のテストが回る回（12%）は全部2分
+- 直した後の3回: https://github.com/retroeater/mj/actions/runs/50580316297 48秒・https://github.com/retroeater/mj/actions/runs/50580322553 52秒・https://github.com/retroeater/mj/actions/runs/50580328669 75秒（3回目は4プロセスがそろって約1.8倍遅いランナー）
+- issue: #564（着手中 https://github.com/retroeater/mj/issues/564#issuecomment-7879756843 ・結果 https://github.com/retroeater/mj/issues/564#issuecomment-7880436598 ）
+- 判断が必要なこと:
+  - 60秒以下にそろっていない: 3回中2回は60秒以下で、遅いランナーに当たった回（75秒）は超えた。見込みは60秒以下が 40% → 90%、課金 1日 約21分・1月 約 $3.9 減（12/12〜18 の回に縮みを当てはめた見込み）。残りの案: (a) workers/ask/test/variants.test.mjs（16.6秒）などの Worker のテストを速くする（Worker のテストが回る回だけ効く。workers/ を変えるのでこの指示の範囲外にした）、(b) node・git を起動する Python のテスト（test_git_guard・test_top_page・test_stop_tests・test_title_js、各 4〜7秒）の起動を減らす（遅いランナーの分に効く。テストごとに作りを変える）。どちらを入れるか、このままにするか
+  - 案C（node のテストを Python のテストと同時に回す）は、ランナーで遅くなった（52秒 → 59秒）ので入れていない
+- 未確認の項目: 減る分は見込みで、マージ後の check-assets の回数・所要での確かめはしていない。CPU 2 で4プロセスにしたことで、時間にきわどいテスト（test_inspect_gsc_urls.py の sleep の差で順を決めるもの）が落ちる見込みがわずかに上がる（レビューの提案。落ちたらまずここを見る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0b9b9053）: https://github.com/retroeater/mj-logs/tree/main/guide/0b9b9053
+ガイド文書（この版を写した時点の最新、mj fda591de）: https://github.com/retroeater/mj-logs/tree/main/guide/fda591de
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9b9053/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9b9053/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9b9053/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9b9053/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9b9053/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0b9b9053/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fda591de/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e198a000.md
