@@ -122,15 +122,92 @@ CHAT-1220-WKP-74（判断待ち）の続き。check-assets のうち Worker の�
   - 課金: 3回とも2分。直す前は37回のうち20回が3分だったので、Worker のテストが回る回の3分が2分になる見込み
 - 60秒以下にならない理由: ジョブの残りはチェックアウト 12〜17秒・Python のテスト 28〜49秒・Worker のテスト 25〜45秒で、Python と Worker の両方が直列に回る。Worker のテストの残りの重さは本体（src）の `normalize`・`latestTerm`・`knownNames` で、src を変えない範囲では縮められない（止まる条件「範囲を減らすか src を変えるほかに縮める手が無い」に当たるので、ここで止めて「判断が必要なこと」に書く）
 
+### レビュー（1回目、新しい文脈のサブエージェント。対象 c0f40e21ba の差分〈action.yml・github-actions.md・variants.test.mjs〉）
+
+- 観点: (a) 新しい `hitsOf`・`narrowFold` が古いものと同じ結果を返すか (b) ファイルを同時に回して結果が変わる・不安定になることはないか、report.js が落ちたテストを拾えるか (c) `$(nproc)` がランナーで正しく動くか (d) 文書が正確か (e) CLAUDE.md「コード規約」
+- 結果: 直さないといけない点なし。レビュー側も別に確かめた。
+  - 同値: 5大会 × 30,525 の問い、944字、わざと崩した名簿で違い 0
+  - 同時に回す本数: 1・2・4本で446件すべて通り、テスト名の集合は同じ
+  - report.js: 4本同時に回した TAP から落ちたテスト24件を正しく拾った
+  - ランナー: check-assets・run-daily とも ubuntu-latest（CPU 2）、Node v24.24.0。既定の本数は「CPU の数 − 1」で、コメントの説明は正しい
+- 細かい提案と扱い:
+
+| # | 提案 | 扱い |
+|---|---|---|
+| 1 | action.yml のコメントの「約40秒 → 約26秒」は手元の taskset の値で、ランナーの値（32.7〜45.0秒）と取り違えられる | 直した。「手元の CPU 2 で」と書いた（68afb85d25。コメントだけの変更なので、check-assets を1回回し直した〈下〉） |
+| 2 | variants.test.mjs の既存の `簡略化:` のコメント「広げるなら名前の索引を問いごとに作り直さない形にしてから」は、テスト側では満たされたので書き直すべき | 直さない。広げたときに遅くなるのは問いごとに呼ぶ本体の `result`（src の照らし）でもあり、テスト側だけで条件が満たされたとは言えない。自分が書いていない行のため触らない（コード規約） |
+| 3 | テスト側の WeakMap のコメントに「書き換えるなら写し直したデータで引く」まで書く | 直さない（データを書き換えるテストは今は無い。変更行を増やさない） |
+
+- 2回目のレビュー: しない（直さないといけない点が無く、直したのはコメントの一語だけのため）
+
+### レビューの提案1を直した後の手動実行（68afb85d25、4回目）
+
+- https://github.com/retroeater/mj/actions/runs/50587265991: 成功。ジョブ 76秒（チェックアウト 11・共通の部品 5・Python の依存 2・Python のテスト 29・Worker のテスト 24〈duration_ms 23,839〉）。`ℹ tests 446`・`ℹ tests 374`・`Ran 3619 tests` を確かめた
+- 速いランナーに当たった回。Worker ÷ Python は 0.83（直す前の中央値 1.22）。上の見込み（Worker 約25秒・ジョブ約75秒）どおりで、課金は2分（60秒を16秒超える）
+
+### マージ
+
+- origin/cloudflare は 6a1e34d036 へ進んでいた（CHAT-1220-MCK-53 の docs だけ: docs/decisions/operations.md・docs/logs/CHAT-1220-MCK-53.md・docs/notes/hit-worker.md）。この差分と重なるファイルは無い。取り込んでから cloudflare へ push する
+
+## 報告
+
+- 状態: 判断待ち（直した分はマージ済み。60秒以下にはそろっていない）
+- 結果:
+  - Worker のテストの段を約25〜30%短くした。直したのは2つ。
+    - ファイルを CPU の数だけ同時に回す（CPU 2 のランナーでは1本ずつ回っていた）
+    - variants.test.mjs のテスト側の照らしを大会ごとに1回だけ作る
+  - 同じジョブの「Worker ÷ Python」は、直す前の中央値 1.22 → 直した後 0.83〜0.92
+  - ジョブは 76〜120秒。直す前は 65〜158秒、中央値 122秒で、37回のうち20回が3分の課金だった
+  - 件数は変わっていない。src・wrangler の設定は変えていない
+- マージの条件:
+  1. unittest と Worker のテスト: 通る（Python 3,619 OK・workers 446 pass・JS 374 pass）
+  2. テストの件数: workers 446（ask 376・hit 16・pros-redirect 7・scheduler 47）・Python 3,619・JS 374。直す前と同じ
+  3. 差分の範囲: .github/actions/worker-tests/action.yml・workers/ask/test/variants.test.mjs・docs/notes/github-actions.md・docs/logs/・docs/decisions/ だけ（src・wrangler の設定は変えていない）
+  4. Worker のテストが回る手動実行: c0f40e21ba で3回成功。コメントだけ直した 68afb85d25 でも1回成功
+  5. レビュー（1回）: 直さないといけない点なし。提案3つのうち1つを直した（`## 経過`「レビュー」の表）
+  6. origin/cloudflare の取り込み: 衝突なし（進んでいたのは CHAT-1220-MCK-53 の docs だけ）
+- 直す前の重いもの（手元、1ファイルずつ）:
+
+| ファイル | 秒 | 主な理由 |
+|---|---|---|
+| ask/test/variants.test.mjs | 16.6 | テスト側の照らしが問いごとに名前と読みを正規化し直していた |
+| ask/test/direct.test.mjs | 6.2 | 本体の normalize・foldBy |
+| ask/test/members.test.mjs | 3.2 | 本体の normalize |
+| ask/test/count.test.mjs | 3.0 | 本体の latestTerm・knownNames |
+| ask/test/player.test.mjs | 2.9 | 本体の latestTerm・knownNames |
+| 段全体（CPU 2） | 39.8 | ファイルを1本ずつ回していた（既定の本数が CPU の数 − 1） |
+
+- 直した後の手動実行（Worker のテストが回った回）:
+  - https://github.com/retroeater/mj/actions/runs/50586719246: ジョブ 111秒・Worker のテスト 39秒
+  - https://github.com/retroeater/mj/actions/runs/50586724952: ジョブ 114秒・Worker のテスト 33秒
+  - https://github.com/retroeater/mj/actions/runs/50586730613: ジョブ 120秒・Worker のテスト 45秒
+  - （コメントを直した後の4回目）https://github.com/retroeater/mj/actions/runs/50587265991: ジョブ 76秒・Worker のテスト 24秒
+- #564 のコメント:
+  - 着手中: https://github.com/retroeater/mj/issues/564#issuecomment-7881130319
+  - 結果: （マージの後に書く）
+- 判断が必要なこと:
+  - 60秒以下にそろっていない。速いランナーでも76秒で、課金は2分。
+    - 残りの内訳はチェックアウト 約11秒・Python のテスト 約29秒・Worker のテスト 約24秒。
+    - Worker のテストの残りの重さは本体（src）の normalize・latestTerm・knownNames。src を変えない範囲では、これ以上縮める手が見つからない。
+    - 残りの案:
+      - (1) 本体で normalize・latestTerm・knownNames の結果を覚えておく（src を変える。ask の挙動は変えない形で、テストは約10秒短くなる見込み）
+      - (2) 60秒の目標を、Worker のテストが回る回だけ「2分の課金に収める」に改める
+      - (3) このままにする
+      - Worker のテストを別のジョブに分ける案は、課金が 1分 + 1分 で変わらない。1プロセスで回す案（`--test-isolation=none`）は、モジュールの状態がファイルをまたいで残り、確かめの条件が変わる。どちらも入れない
+  - 指示文の冒頭の雛形の行: 欠けなし
+- 未確認の項目:
+  - 節約は見込み（Worker のテストが回る回の3分が2分になる）。直した後の4回はすべて2分だったが、遅いランナーでも2分に収まり続けるかは回数を重ねないと分からない
+- 決定: docs/decisions/automation.md「2026-12-20（CHAT-1220-WKP-75、#564）」に足した
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6a1e34d0）: https://github.com/retroeater/mj-logs/tree/main/guide/6a1e34d0
+ガイド文書（この版を写した時点の最新、mj bc23e850）: https://github.com/retroeater/mj-logs/tree/main/guide/bc23e850
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bbddff26.md
