@@ -399,3 +399,8 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 
 - check-assets の run に毎回付く failure の注釈「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」（検査の見本のファイル名）を消す直しを、SEC（PCR）の系列で出す
 - 作業中の回答: なし
+
+## 2026-12-21（CHAT-1221-MEQ-01）
+
+- #791（CVE-2026-143945 の ryoei.pro への影響の確かめ）に Cloudflare Radar の Zero Wire の記載（Workers の実行環境の V8 は Cloudflare が修正済み）を書いて閉じてよい（2026-12-21 の朝のチャットで了承）
+- 作業中の回答: なし
