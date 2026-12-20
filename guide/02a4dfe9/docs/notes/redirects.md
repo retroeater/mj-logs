@@ -15,7 +15,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 | http → https | Always Use HTTPS | 全パス | docs/notes/cloudflare.md |
 | 末尾スラッシュを付ける 301 | `_redirects` | `/saikyo`・`/saikyo/vs`・`/saikyo/years`・`/saikyo/players`・`/title`・`/live`・`/log`・`/calendar`・`/about`・`/houou`・`/ouka`・`/jwrc`・`/wrcr`・`/jpml`・`/pro`・`/r`・`/wayhome`・`/mtsuku`・`/study`・`/exam` と `/title/<大会>`（21行。`test_title_redirects.py` が検査）、`/saikyo/<年度>`（16行。`test_saikyo_redirects.py` が検査） | #455・#549 |
 | 連盟プロの個別ページ・比較ページの末尾スラッシュを付ける 301 | `_redirects` の `# pro: generated` 〜 `# pro: end`（`scripts/generate_pro_pages.py` の `redirects_content()` が書き、区画を1行目の直後に置く。プレースホルダー・`*` の行より後ろの静的な行は動的な規則に数えられ、動的の上限 100 を超えた残りが捨てられるため。1行の `/pro/:slug` の規則は `/pro/search.json` などにも当たるため使わない。実物の並びは `test_pro_pages.py` の `RedirectsTest` が検査） | `/pro/compare` と `/pro/<slug>` → 末尾に `/`（在籍者の数＋1行。退会・改名で slug が消えると行も消える。1,800行を超えたら Worker へ移す） | 2026-12-03 の決定（#641）。生成物なので行ごとに照らし合わせない |
-| index.html を持つディレクトリの末尾スラッシュを付ける 301（上の行の残り） | `_redirects` の手書きの節（saikyo/・houou/・ouka/・jwrc/・wrcr/・jpml/ の群ごと）と `# live: generated` 〜 `# live: end`（`scripts/generate_live_pages.py` の `redirects_content()` が大会ごとに書く） | `/houou/<ページ>`（13行）・`/ouka/<ページ>`（11行）・`/jwrc/<ページ>`（11行）・`/wrcr/<ページ>`（11行）・`/jpml/<ページ>`（11行。成績の行が入るまでページはトップだけ）・`/saikyo/ranking/<ページ>`（6行）・`/live/<大会>`（21行。大会が消えたら `/live/` へ付け替え）。公開の木で index.html を持つディレクトリごとに行があることを `test_trailing_slash_redirects.py` が検査（除外は `quiz/<日付>/`、#772）。外すトリガ: 外さない（ページがある限り要る） | #694（2026-12-17 の決定、CHAT-1217-LVP-137） |
+| index.html を持つディレクトリの末尾スラッシュを付ける 301（上の行の残り） | `_redirects` の手書きの節（saikyo/・houou/・ouka/・jwrc/・wrcr/・jpml/ の群ごと）と `# live: generated` 〜 `# live: end`（`scripts/generate_live_pages.py` の `redirects_content()` が大会ごとに書く） | `/houou/<ページ>`（13行）・`/ouka/<ページ>`（11行）・`/jwrc/<ページ>`（11行）・`/wrcr/<ページ>`（11行）・`/jpml/<ページ>`（11行。成績の行が入るまでページはトップだけ）・`/saikyo/ranking/<ページ>`（6行）・`/live/<大会>`（21行。大会が消えたら `/live/` へ付け替え）。公開の木で index.html を持つディレクトリごとに転送されることを `test_trailing_slash_redirects.py` が検査（`quiz/<日付>/` は1行の `/quiz/:slug` が受ける。2026-12-19 の決定34）。外すトリガ: 外さない（ページがある限り要る） | #694（2026-12-17 の決定、CHAT-1217-LVP-137） |
 | `/live` の URL 変更の 301 | `_redirects` の `# live: generated` 〜 `# live: end`（`scripts/generate_live_pages.py` が書く） | 2026-10-14 時点で `/live/teiou/3/b16.html`・`/live/teiou/4/b16.html` → 同じ期の `f.html` | docs/notes/live-page-design.md「3-4」。生成物なので行ごとに照らし合わせない。当面は消さない |
 | 内部の書き換え（200） | `_redirects` | 48行（`/`、各ディレクトリの `index.html`、`/saikyo/<年度>/`〈16行〉、`/title/:slug/` など） | docs/notes/cloudflare.md「配信設定」。転送ではないので棚卸ししない |
 
@@ -82,10 +82,11 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 
 ## 別名（流入に関係なく残す）
 
-サイトのリンク（navbar など）が今も使っている転送。リンクを差し替えるまでは棚卸しの対象にしない。
+サイトのリンク（navbar など）が今も使っている転送と、ほかの規則のために置いた転送。リンクを差し替えるまで・その規則がある間は棚卸しの対象にしない。
 
 | 転送元 | 転送先 | 仕組み | 入れた日 | issue | 最後の棚卸し |
 |---|---|---|---|---|---|
+| `/quiz/index.html` | `/quiz/` | `_redirects` 301。後ろの `/quiz/:slug  /quiz/:slug/  301`（日ごとのページの末尾スラッシュ）はファイルがあっても当たるため、その前の静的な行で受ける（2026-12-19 の決定34）。`/quiz/:slug` の行がある間は残す | 2026-12-19 | #772・#279 | 対象外 |
 
 ## JS の移動（エッジで数えられない）
 

@@ -27,10 +27,13 @@ cloudflare へのマージは CHAT-1218-ANL-06（結果は同じ指示のログ�
 |---|---|
 | `visit` | 1端末で1日（日本時間）1回。その日に初めて開いた生成ページの `load` で送る。再訪・★の有無・ホーム画面から開いたかの区分を付ける |
 | `top-open` | トップ（`index.html`）を開いたとき。1端末で1日1回（2026-12-16 の決定。面のクリックの分母） |
-| `top-<面>` | トップの面（`<nav aria-labelledby="top_<面>">`: news・favorites・dojo・books・episodes・articles・onthisday。誕生日の面〈birthdays〉は 2026-12-19 にやめ、数えた件数は D1 に残る）の中のリンクを押したとき（中ボタンで新しいタブに開いたときも。長押しのメニューから開いたときは数えない） |
+| `top-<面>` | トップの面（`<nav aria-labelledby="top_<面>">`: news・favorites・quiz・dojo・books・episodes・articles・onthisday。誕生日の面〈birthdays〉は 2026-12-19 にやめ、数えた件数は D1 に残る）の中のリンクを押したとき（中ボタンで新しいタブに開いたときも。長押しのメニューから開いたときは数えない） |
 | `top-<面>-more` | 同じ面の「もっと見る」（`[data-top-more]`）を押したとき |
+| `quiz-hit-prev-yes`・`quiz-hit-prev-no`・`quiz-miss-prev-yes`・`quiz-miss-prev-no` | 今日の問いを答え終えたとき（/quiz/ か今日の日ごとのページで）（当てた・5回とも外れた）。`prev` は前の日（日本時間）の問いも答え終えていたか（localStorage `mj:quiz-days` を読むだけ）。答え終えた後は答えられないので1端末1日1回（2つのタブで同じ日を答え終えると2回。`assets/quiz.js` の `簡略化:`）。どの選手か・何個目のヒントで当てたかは送らない（2026-12-19 の決定32）。`assets/quiz.js` が保存に書けたときだけ `document` に `mj:quiz-answered`〈`detail` は `{hit, prev}`〉を出し、`assets/hit.js` が受けて送る。過去の日のページで答えたときは送らない |
 | `fav` | pro/ の個別ページの ☆ を押して★にしたとき（押す前の `aria-pressed` が `false`。外すときは数えない） |
 | `cal-app`・`cal-google`・`cal-copy` | カレンダーのシート（pro/ の個別ページの予定・calendar/ の各行。`.mj-pro-ics-menu`）の「カレンダーのアプリ」（`webcal:`）・「Google カレンダー」・「URL をコピー」（`[data-ics-copy]`）を押したとき |
+| `cal-prompt` | pro/ の個別ページで ☆ を足した直後の帯（`.mj-pro-ics-prompt-open`、CHAT-1215-PRP-184）を押したとき（帯の ✕ は数えない、2026-12-19 の決定） |
+| `cal-prompt-app`・`cal-prompt-google`・`cal-prompt-copy` | 帯から開いたシートで上の3つを押したとき（`cal-*` には入れない。登録の合計は両方の和。帯から開いたかは、シートを開くボタン〈`aria-haspopup="dialog"`〉を押したときに `assets/hit.js` の `sheetFromPrompt()` が決める） |
 
 - ページの JS（`assets/top.js`・`pro.js`・`calendar.js`）は変えず、`assets/hit.js` が `document` の `click` を capture で先に拾う（★の押す前の状態を読むため）。面・ボタンの部品の印（上の属性・class）を変えると数えなくなる
 - ページの系統は `assets/nav.js` の `askSection()`（AI 検索の `section` と同じ値）。`navbar.js` が読む `nav.js` を読み終えた後（`load`）に決める。読めなければ空
@@ -80,7 +83,7 @@ Worker（`workers/hit/`）と送信の部品は別々にデプロイされる（
 前月分（JST の暦日）の `daily_counts` と `day_totals.dropped` を `docs/hit-counts/<YYYY-MM>.csv`（列: day・section・name・width・visit・star・home・n。捨てた件数は name が `dropped` の行。公開しない〈`.assetsignore` の `docs`〉）にコミットし、
 常設 issue #304（月次運用チェック）にコメントする（2026-12-16 の決定。#304 の本文・項目・ラベルは変えない）。Worker は集計しない。
 
-- コメントの数字（前の月の CSV があれば前月との差つき）: 来訪の数・**7日以内の再訪の割合**（主な指標）・初回、または保存が消えた端末の割合・★の有無ごとの7日以内の再訪の割合・ホーム画面から開いた割合・トップを開いた数・★の登録・カレンダー登録の3つ・上限で捨てた件数・画面幅の分布（`0-359`・`360-374` で 375px 未満を読む）・トップの面ごとの「押した数 ÷ トップを開いた数」
+- コメントの数字（前の月の CSV があれば前月との差つき）: 来訪の数・**7日以内の再訪の割合**（主な指標）・初回、または保存が消えた端末の割合・★の有無ごとの7日以内の再訪の割合・ホーム画面から開いた割合・トップを開いた数・★の登録・カレンダー登録の3つ・今日の一問（答えた数・当てた割合・前の日も答えた割合〈どちらも答えた数のうち〉・トップのカードを押した `top-quiz`、2026-12-20 の決定38）・上限で捨てた件数・画面幅の分布（`0-359`・`360-374` で 375px 未満を読む）・トップの面ごとの「押した数 ÷ トップを開いた数」
 - 来訪の数は Web Analytics の訪問と同じではない（1端末1日1回・自動の閲覧・クローラーらしい UA・保存の使えない端末を除く）
 - 有効化: ファイル冒頭の `ENABLED` が `'true'` でないあいだは予約実行も dry-run。リポジトリの変数 `CF_ACCOUNT_ID`・`HIT_D1_ID` が無ければ API を呼ばず、対象の月だけ出す（Secret も確かめない。D1・トークンを作る前の予約の起動を失敗にしない）。
   H6 の後、`cloudflare` での手動実行（dry-run）で API が通ることを確かめてから `'true'` にする
