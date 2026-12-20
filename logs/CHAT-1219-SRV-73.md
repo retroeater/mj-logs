@@ -88,7 +88,7 @@ SRV-70 の「判断が必要なこと」への回答:
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1220-SRV-75
 - ブランチ: work/1219-srv-img（CHAT-1219-SRV-70 の続き）
 - ログ: https://github.com/retroeater/mj/blob/work/1219-srv-img/docs/logs/CHAT-1219-SRV-73.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-img
@@ -104,12 +104,12 @@ SRV-70 の「判断が必要なこと」への回答:
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 57c0de6c）: https://github.com/retroeater/mj-logs/tree/main/guide/57c0de6c
+ガイド文書（この版を写した時点の最新、mj 023bc190）: https://github.com/retroeater/mj-logs/tree/main/guide/023bc190
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/57c0de6c/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ab9338f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/023bc190/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/023bc190.md
