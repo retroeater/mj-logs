@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 01:24 JST
+- 書き出した時刻: 2026-12-21 01:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -292,7 +292,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 01:10 | workflow_dispatch | work/1221-eks | queued | #1540（50648493929） |  |
+| 2026-12-21 01:10 | workflow_dispatch | work/1221-eks | in_progress | #1540（50648493929） |  |
 | 2026-12-21 01:09 | workflow_dispatch | work/1221-eks | failure | #1539（50648309534） | 1分08秒 |
 | 2026-12-21 01:02 | workflow_dispatch | work/1221-prp | success | #1538（50647543310） | 1分49秒 |
 | 2026-12-21 00:57 | workflow_dispatch | work/1221-srv | failure | #1537（50647074094） | 4分55秒 |
@@ -520,5 +520,5 @@
 | 2026-09-07 06:47 | dynamic | gh-pages | success | #472（34062103490） | 0分38秒 |
 | 2026-09-07 06:31 | dynamic | gh-pages | success | #471（34061305750） | 0分42秒 |
 | 2026-09-07 06:02 | dynamic | gh-pages | success | #470（34059796634） | 0分42秒 |
-| 2026-09-03 12:38 | dynamic | gh-pages | success | #469（33712062711） | 0分41秒 |
+| 2026-09-03 12:38 | dynamic | gh-pages | success | #469（33712062711） | 156287分14秒 |
 | 2026-08-22 19:30 | dynamic | gh-pages | success | #468（32567785982） | 169905分28秒 |
