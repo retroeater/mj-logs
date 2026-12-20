@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-20 15:44 JST（見た範囲: 2026-12-19 13:44 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-20 19:44 JST（見た範囲: 2026-12-19 17:44 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -57,58 +57,7 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-19 04:26 JST @claudedevs（投稿） https://x.com/claudedevs/status/2134007389573517371
-  > Self-hosted Claude Managed Agents lets you run autonomous agents in your own cloud or on-prem:
-  >
-  > - Session history stays on your infra
-  > - Tools run in your sandboxes
-  > - Model calls go to the Claude API or your cloud provider
-  >
-  > Watch the Agents Forum talks: https://t.co/g7CRq0lmyu
-  - リンク: https://www.youtube.com/playlist?list=PLG2nl3g6Nmxw
-- 2026-12-19 04:26 JST @claudedevs（返信） https://x.com/claudedevs/status/2134007390915776638
-  > The keynote covers how to build agents that own a job end to end, like the one that fixes our broken builds.
-  >
-  > You can watch the live security deep dive demo showing how to control what your agents can access.
-- 2026-12-19 04:26 JST @claudedevs（返信） https://x.com/claudedevs/status/2134007392220352717
-  > Self-hosted Managed Agents is in private beta for eligible orgs. Reach out to your Anthropic account team to request access.
-  >
-  > Docs: https://t.co/V2BdBiVyJ8
-  - リンク: https://platform.claude.com/docs/en/managed-agents/self-hosted
-- 2026-12-19 05:34 JST @claudedevs（投稿） https://x.com/claudedevs/status/2134024457635373324
-  > We’ve been shipping lots of updates to Claude Code Projects over the past few weeks!
-  >
-  > Here are some of our favorites: https://t.co/0r7PIgcCTa
-  - リンク: https://x.com/ClaudeDevs/status/2134024457635373324/video/1
-- 2026-12-19 05:34 JST @claudedevs（返信） https://x.com/claudedevs/status/2134024459103388134
-  > Auto mode in Projects now blocks less often than in early December, while still checking for risky steps.
-  >
-  > When a thread needs your permission, you can approve it right in the coordinator.
-  >
-  > We have more to do here. Please send /feedback when Claude asks and shouldn’t. https://t.co/Dcg4JmajBn
-  - リンク: https://x.com/ClaudeDevs/status/2134024459103388134/video/1
-- 2026-12-19 05:34 JST @claudedevs（返信） https://x.com/claudedevs/status/2134024460596638018
-  > You can now talk to your projects!
-  >
-  > Start a call and ask for anything you’d type. Claude does the work while you keep talking and tells you what came back. https://t.co/00VOh8PhGE
-  - リンク: https://x.com/ClaudeDevs/status/2134024460596638018/video/1
-- 2026-12-19 05:34 JST @claudedevs（返信） https://x.com/claudedevs/status/2134024462140101030
-  > Projects now have 5x the storage on Max, Ultra, Team, and Enterprise, up from 10 GB to 50 GB each.
-  >
-  > We’ve also made threads running on your computer more reliable. https://t.co/EHqkeaHzJS
-  - リンク: https://x.com/ClaudeDevs/status/2134024462140101030/video/1
-- 2026-12-19 05:34 JST @claudedevs（返信） https://x.com/claudedevs/status/2134024463645888513
-  > Notifications now tell you which thread they’re from and what it’s asking.
-  >
-  > You can also get around with keyboard shortcuts and open a project from your iPhone home screen.
-  >
-  > Please keep sending us your ideas about how Projects can work even better for you! https://t.co/Co4bJsYBpC
-  - リンク: https://x.com/ClaudeDevs/status/2134024463645888513/video/1
-- 2026-12-19 07:23 JST @claudedevs（投稿） https://x.com/claudedevs/status/2134051927558324657
-  > If you’re building a few features in parallel, reviewing it all yourself gets slow. It helps to have Claude review its own changes and fix what it finds before you take a look.
-  >
-  > Here’s how Amy, an engineer at @DecagonAI, does this with a skill that runs for up to three rounds: https://t.co/6OdUp2zMMO
-  - リンク: https://x.com/ClaudeDevs/status/2134051927558324657/video/1
+なし
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。行頭の【新】は取得日に初めて現れたエントリ〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
