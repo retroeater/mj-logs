@@ -69,6 +69,68 @@ CHAT-1219-WKP-71（判断待ち）の続き。WKP-71 の案の表のうち、平
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep=CHAT-1220-WKP-72`）。work/1220-wkp はリモートに無く、origin/cloudflare（e198a0004c）から作った。`WKP` は既存の系列
+- 0章: 指示欄の末尾が指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 「マージ: 承認済み（条件つき）」の範囲: マージの条件1〜5
+- #564: 他セッションの着手中コメントなし（最後は CHAT-1219-WKP-71 の要約）。着手中のコメント https://github.com/retroeater/mj/issues/564#issuecomment-7877531040
+- ログを先に push（ee74dca5a4）。CHAT-1219-WKP-71 のログの状態を「判断待ち / 続き: CHAT-1220-WKP-72」にして push（613623d94a）
+- .claude/rules/workflows.md を読んだ（変えたワークフローは作業ブランチで手動実行する）
+
+### 未マージのブランチとの重なり
+
+- `.github/workflows/research-candidates.yml`: work/1218-rsc-78・work/1219-rsc-79 が種別 H・I の分岐を足している（指示文の前提どおり）。この指示ではこのファイルを変えていないので、止まる条件に当たらない
+- `scripts/research_candidates.py`・`scripts/tests/test_research_candidates.py`: **work/1115-rsc-autowrite**（2026-11-15、最後のコミットは 2026-12-01 の「docs: mark CHAT-1115-RSC-31 as done」）も変えている（指示文の前提に無い）。このブランチを後でマージすると、main の対象のループ（今回 `research_all()` に替えた所）で衝突するおそれがある。止まる条件（yml の行・段）には当たらないので進めた
+- `regenerate-page.yml`・`docs/notes/branch-operations.md`・`docs/notes/books-covers.md`・`docs/notes/research-candidates.md` を変えている未マージのブランチ: なし（`git diff --name-only origin/cloudflare...<各ブランチ>` で見た）
+
+### 案1: research_candidates.py の並行化（e1075c2d71）
+
+- 実物との違い（前提「減る分は WKP-71 の案の表のとおり」）: 12/12〜18 の調べもの 650分の大半は、RSC の作業ブランチで足した一度きりの種別（research_names.py・research_media.py・research_candidates.py に足した種別など）で、それぞれが `research()`・`Budget` を import して**自分のループで1件ずつ**回していた（CHAT-1216-RSC-74 のログ「research_candidates.py の関数を import して使った」）。今回並行にしたのは research_candidates.py の `main()` のループ（A・B・C・G）と、新しい `research_all()` を使うスクリプトだけ。一度きりの種別を別のスクリプトに分けるときも `research_all()` で回せば並行になると docs/notes/research-candidates.md に書いた。1月の減る分（WKP-71 の約55〜60分/日）は、1月の調べものがこの2つの形で回るときだけ出る
+- 作り:
+  - `WORKERS = 4`。理由: 待ちの大半が Web 検索の応答。Claude API の上限は組織単位で、Start tier の Haiku 5.5 で 4,000 RPM・2,000,000 ITPM（CHAT-1211-WKP-52 で確かめた値）。1要求 最大 約12万トークン（`EST_MAX_INPUT_TOKENS`）・約30秒なので、4本で 1分 約100万トークン・約8要求で、上限の内。Sonnet・Opus の上限は確かめていない（下の「判断が必要なこと」）
+  - 並行にしたのは `research()`（Claude API の呼び出し）だけ。照合（`verify_*`）・`sns_rows()`（X API・YouTube Data API の `AccountCheck`）・候補タブへの `append_rows` は、main のスレッドで対象の順に1件ずつのまま。X・YouTube の呼び方・429 と `YOUTUBE_STOP_ERRORS` の扱い・`check.stopped` で止める位置は変わらない
+  - Claude API の止めるエラー（`claude_create` が 401・403・429・5xx〈SDK の取り直しの後〉・接続の失敗を `StopCalls` にする）の扱いは各並行の中で同じ。止めた対象の位置を共有し、それより後ろの対象は次の要求を呼ばない。手前の対象は最後まで調べて書き、止めた対象とその後ろは書かない（順に調べたときと同じく「手前までを書いて止める」）
+  - `Budget`: lock と取り置き（`reserved`）を足した。`check()` は「使った額＋取り置き＋次の見込み」で上限を見て、見込みを取り置いて返す。`add()`・`release()` で戻す。1本のときは取り置きが常に0なので、前と同じ判定
+  - 呼ぶ側が抜けたとき（X・YouTube で止めた、例外）は、`contextlib.closing` で generator を閉じ、動いている対象の続きの要求を止め、まだ始まっていない対象を取り消す
+  - 簡略化（`research_all()` の docstring）: 費用の上限に届くときは、順に調べたときより手前の対象で止まることがある（上限は超えない）。X・YouTube で止めたとき、並行で先に調べ終えていた対象の Claude の費用は実額に入るが行は書かない
+- 検査（scripts/tests/test_research_candidates.py の `ParallelTest`、API とシートはモック）:
+  - `test_rows_and_order_match_one_worker`: 8人を、後ろほど早く返す create で回し、WORKERS=4 と WORKERS=1 で、書いた行（調べた時刻の列を除く）・終了コード・実行サマリの「## 結果」以降が同じ。同時の要求が 2〜4本だったこと
+  - `test_stop_writes_only_the_targets_before_it`: 3人目で 429 の StopCalls → 1本のときと同じく2人だけ書き、終了コード1、止めた対象名が出る。止めた後に始まる対象（5人目以降）は呼ばない
+  - `test_budget_reserves_parallel_estimates`: 取り置き2本で3本目が止まり、戻すと0に戻る
+  - `test_leaving_early_halts_running_targets`: 呼ぶ側が先に閉じると、動いている対象の halted() が真になる
+  - 既存の `RetryWithMoreTest.test_estimate_uses_the_search_count` の `Recorder.check` を、`check()` の戻り値（取り置き）に合わせて `return 0.0` にした
+  - 直す前のコード（`git archive HEAD` を一時の場所に展開し、新しいテストだけを写して実行）で新しい4件が落ちる（ERROR 3・FAIL 1。`WORKERS`・`research_all`・取り置きが無い）ことを確かめた
+
+### 案5: 作業ブランチの all で楽天の書影を取らない（c354499b3a）
+
+- 見分けは CHAT-1211-WKP-47 の形（`github.ref == 'refs/heads/cloudflare'`）に合わせ、「楽天の書影を取得」の `if:` の末尾の `(inputs.dry_run != true || github.ref == 'refs/heads/cloudflare')` を `github.ref == 'refs/heads/cloudflare'` にした。note の見出し画像の取得は変えていない（決定は楽天だけ）
+- 条件の読み合わせ:
+
+| 起動 | event | github.ref | 前 | 後 |
+|---|---|---|---|---|
+| 作業ブランチの手動 all（コミットする） | workflow_dispatch | refs/heads/work/… | 動く | 動かない |
+| 作業ブランチの手動 all（dry_run） | workflow_dispatch | refs/heads/work/… | 動かない | 動かない |
+| cloudflare の手動 all（dry_run を含む） | workflow_dispatch | refs/heads/cloudflare | 動く | 動く |
+| 月曜の run-weekly → fetch-youtube → regenerate-page（wayhome=true、workflow_call） | workflow_call の中は呼ぶ側の workflow_dispatch | refs/heads/cloudflare（呼ぶ側） | 動く | 動く |
+| 毎朝の run-daily から呼ぶ再生成（update-sns-book など。wayhome なし・workflow_ref が呼ぶ側） | — | — | 動かない | 動かない |
+| cloudflare への push | push | — | 動かない | 動かない |
+
+- 後ろの段「楽天の書影の取得失敗を報告」は `steps.fetch_rakuten.outcome == 'failure'` を見るので、skipped では動かない（作業ブランチの dry_run で前から同じ）
+- 検査: scripts/tests/test_check_assets_scope.py の `FetchStepsTest` に `test_rakuten_runs_only_on_cloudflare`（条件が ` && github.ref == 'refs/heads/cloudflare'` で終わり、ほかに `||` が無い）を足し、楽天の段の dry_run の検査を note の段だけにした。直す前の条件では新しい検査が落ちる（末尾が `(inputs.dry_run != true || …)`）
+- 簡略化（ワークフローのコメント）: 楽天の取得のスクリプトを変えた作業ブランチでは取得を確かめられない（マージ後の cloudflare の手動の all か月曜の all で初めて動く）。docs/notes/books-covers.md・github-actions.md にも同じことを書いた。docs/notes/pro-pages.md の note の行の「楽天の取り直しと同じ」を外した（条件が違うようになったため）
+
+### 案2: 検査の要らない差だけなら check-assets を回さない（1c61ad65ab）
+
+- docs/notes/branch-operations.md「マージするとき」の「cloudflare へ push する前に、作業ブランチで検査を1回手動実行し」の行に「ただし、送るコミットと origin/cloudflare の差が検査の要らないパスだけのときは手動実行しない」を足した。範囲は docs/notes/skills.md「git の hook（mj-git-guard）」の (c) を参照にした（同じ一覧を2か所に書かない）。hook は変えていない
+- この文書は Code 側の docs/notes（チャット側の文書ではない）なので、CLAUDE.md の「知見 → 選んだ層 → 理由」の表の規則（#492）には当たらない（WKP-71 の案の表の「手間」に「表が要る」と書いたのは誤り）
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: Ran 3613 tests、OK（skipped=1）
+
 <!-- guide-links -->
 ---
 
