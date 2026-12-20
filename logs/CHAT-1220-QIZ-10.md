@@ -74,6 +74,45 @@ CHAT-1219-QIZ-09（判断待ち）の続き。平野さんが報告の「判断�
 - origin/cloudflare の取り込み（50コミット先行）: 衝突なしで merge（55f554a604）。cloudflare の定期の再生成が前の生成スクリプトで quiz/days.json を更新し quiz/2027-01-03/ を足していた。days.json の更新は git の名前の変更の検出で quiz/json/days.json に入った。2027-01-03 のページは候補の索引を `/quiz/players.json`（前の置き場所）で指していたので、この枝の生成で作り直した（2e8045b9bd）。作り直した後の quiz/json/days.json は `git show origin/cloudflare:quiz/days.json` と cmp で一致
 - 未マージの work/ ブランチとの重なり（変えるファイル: generate_top_page.py・top.js・top.css・fetch_hit_counts.py と各テスト・index.html・docs）: work/1219-srv-icon が index.html の `<head>` のアイコンの行を変える（こちらは今日の一問の節の行だけで、別の行）。work/1215-anl・work/1215-anl-404-log は cloudflare にマージ済みで、fetch_hit_counts.py を変えている未マージの枝は無い
 
+### 決定36: QIZ-09 の残りの直しのレビュー（`4f20cac303..90995413c0`、新しい文脈のサブエージェント）
+
+要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| `_redirects` 1216行はコメントの行だけの変更で、規則の数（静的 1,337・動的 18）は変わらない。`quiz/data` の参照は docs/logs の外に0件 | 確かめただけ（直しなし） |
+| test_quiz_pages の assert を消しても、失われる検査は無い（ogp/ は直前の行が守る） | 確かめただけ（直しなし） |
+| hit-worker.md の「2つのタブで2回」は quiz.js・hit.js の動きと一致 | 確かめただけ（直しなし） |
+| 確認（差分の外）: `assets/hit.js` 10〜11行の先頭コメントが「1端末1日1回」のまま | 見送り。この指示の範囲の外（計測の送る側）なので、#279 にコメントで移す |
+| 提案: 消した assert の意図は、write_all の前に json/ にファイルを置いて残るかを見れば確かめられる | 見送り（#279 にコメントで移す） |
+
+### 決定37・38 の実装（7fcd861c26・c6b3bccb4a）
+
+- 決定37:
+  - トップの生成に `quiz_open()` を足した。`quiz/json/top.json` の `open` だけを読み、読めない・形が違うときは公開していないとみなす。`render(..., quiz)` で `quiz_panel(shown)` に渡す
+  - 公開していれば、見出しと `<a class="mj-houou-card" href="/quiz/">` を1枚、見せて焼く。中の2行は `&nbsp;` で1行分の高さを取る
+  - 公開していなければ前と同じ（hidden・カードなし）
+  - top.js の `setupQuiz` は焼いた枠に字を入れるだけになった。枠が無い・出す中身が無い・JSON が読めないときは、見出しと面を隠す
+  - top.css: カードの2行を1行に収める（nowrap・ellipsis）。#780 の「JS が動かない・top.js が読めないときは畳む」の規則に、`#top_quiz`・`[data-top-quiz]` を足した
+- 決定38: `fetch_hit_counts.py` に `QUIZ_ANSWERS`（受け口と同じ4つの名前）・`TOP_QUIZ`・`quiz_summary()` を足した。`summarize` の戻り値に `quiz`（答えた数・当てた割合・前の日も答えた割合・`top-quiz`）を足し、`comment_text` の表に4行を足した。表に出すには `comment_text` も直す必要があった（summarize は数字を作るだけ）
+- 未公開の生成: regenerate-page.yml（`target_page=top_page`、run 50556792141、success）はコミットを作らなかった（index.html が前と同じ）。index.html と origin/cloudflare の差分は QIZ-09 の hidden の2行だけ
+- 日ごとの順: regenerate.py の `RUN_LAST` では top_page が quiz_pages の前にある。トップが読むのは公開の日から変わらない `open` だけなので、公開の日に「quiz の生成 → トップの生成」の順で作れば、2日目からは順は効かない（docs の手順3に書いた。regenerate.py は範囲の外なので変えていない）
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped 1）
+- `node --test scripts/tests/js/*.test.js`: 349 pass。workers/hit: 16 pass
+- 直しを外すと落ちるか（1か所ずつ一時的に戻して該当のテストを回した。すべて FAILS）: 枠の `&nbsp;`、`shown` の分かれ、`open` を `is True` で読むこと、top.css の nowrap、`data-reserve` で畳む規則、top.js が出す中身の無いとき・JSON が読めないときに隠すこと、`quiz_summary` の当てた割合、`summarize` の `quiz`
+
+### 画面（決定37、Playwright、時計 2026-12-19 09:00 JST、390×844 と 1920×1080、ライトとダーク）
+
+- 公開の形のトップ: コミット済みの index.html の今日の一問の節を `quiz_panel(True)` の出力に替えた。top.json は、公開日を仮に入れた生成のものを1秒遅らせて返した
+- 「道場部ゲスト」の見出しの位置: 読み込み直後（中身が入る前）も2.3秒後（入った後）も 288px（4つの組み合わせすべて）。カードの高さは前後とも 64px
+- CLS: 390×844 は 0.0000、1920×1080 は 0.0001。0.0001 は未公開の今のトップでも同じ値が出る（文字のノード。今日の一問とは関係ない）
+- 読み込みの前: 見出し「今日の一問」と、空の白い（ダークでは濃い灰の）角丸のカード（右端に ›）
+- 読み込みの後: 答える前は「#1 今日の選手は誰？ / ヒント① 段位: 二段」、答えた後（端末の記録 k=2）は「#1 / 🟥🟩⬛⬛⬛」
+- JSON が 404 のとき: 枠ごと隠れて、道場部ゲストが 288px から 175px へ上がる（決定どおり空の枠を残さない。このときは CLS が 0.0963 / 0.0095）
+
 <!-- guide-links -->
 ---
 
