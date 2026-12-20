@@ -1,13 +1,13 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 00:56 JST（見た範囲: 2026-12-19 22:56 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-21 00:59 JST（見た範囲: 2026-12-19 22:59 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-21 00:35 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」：生成に失敗したページを飛ばしました: mtsuku, mtsuku_episodes（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50644696178
-- 2026-12-21 00:41 regenerate-page.yml in_progress（workflow_dispatch・work/1221-prp） https://github.com/retroeater/mj/actions/runs/50645345695
+- 2026-12-21 00:57 regenerate-page.yml in_progress（workflow_dispatch・work/1221-srv） https://github.com/retroeater/mj/actions/runs/50647074094
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -25,6 +25,7 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1221-EKS-15.md（着手 2026-12-20） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-EKS-15.md
 - CHAT-1221-PRP-195.md（着手 2026-12-20） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-PRP-195.md
 - CHAT-1221-SRV-76.md（着手 2026-12-21） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-SRV-76.md
 
