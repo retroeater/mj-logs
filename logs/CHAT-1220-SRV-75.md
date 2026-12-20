@@ -85,7 +85,7 @@ CHAT-1219-SRV-70 で作り、SRV-73 で続けて判断待ちにした、画像3�
 
 ## 報告
 
-- 状態: 完了
+- 状態: 完了 / 続き: CHAT-1221-SRV-76
 - ブランチ: work/1219-srv-img
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-SRV-75.md
 - 比較URL: https://github.com/retroeater/mj/compare/023bc1904d...4dc65ef9b5
@@ -110,4 +110,4 @@ CHAT-1219-SRV-70 で作り、SRV-73 で続けて判断待ちにした、画像3�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/023bc190.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/62ae7ba7.md
