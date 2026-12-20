@@ -70,6 +70,11 @@ gh-pages ブランチは 2026-12-10 に平野さんが削除した。git の hoo
 - マージ: 再fetchして `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1210-srv:cloudflare` で 0d674e5b95..368e5fa58d
 - マージの後（368e5fa58d の check-runs）: Workers Builds: mj は success、check（公開対象の検査）は success、patrol・notify は skipped。再生成のコミットは出ていない（368e5fa58d の後の cloudflare のコミットは0件）。hook・テスト・文書は公開対象の外なので、本番の見え方は確かめていない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - gh-pages を「今あるブランチ」として書いた記述が、範囲の外に残っている（docs/notes/cloudflare.md の「現在の `cloudflare` / `gh-pages` の先頭には無い」など）。ほかは経緯の記録（docs/new-site-design.md・docs/notes/handover-archive-2026.md・docs/notes/site-findings.md）。直すかは別の指示で
+
 ## 報告
 
 - 状態: 完了
@@ -79,20 +84,19 @@ gh-pages ブランチは 2026-12-10 に平野さんが削除した。git の hoo
 - 確認用URL: なし（hook・テスト・文書のみ）
 - マージ: 済み（368e5fa58d。このログは docs/logs のみの追いの push で入れる）
 - issue: なし
-- 判断が必要なこと:
-  - gh-pages を「今あるブランチ」として書いた記述が、範囲の外に残っている（docs/notes/cloudflare.md の「現在の `cloudflare` / `gh-pages` の先頭には無い」など）。ほかは経緯の記録（docs/new-site-design.md・docs/notes/handover-archive-2026.md・docs/notes/site-findings.md）。直すかは別の指示で
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 77e3198b）: https://github.com/retroeater/mj-logs/tree/main/guide/77e3198b
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

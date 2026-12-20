@@ -97,6 +97,13 @@ CHAT-1209-BKS-10 の「判断が必要なこと」に答え、books/ の廃止�
 - 本番の確かめ: コメントと文書だけの変更なので、ページの HTML は変わらない（全ページの dry-run 比較で差分なし）。`/img/ogp.png` は消していないので 404 の確かめは無い
 - #692 に結果をコメントした（issuecomment-7539939767）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. docs/notes/video-wayhome.md:411〜413 に「既定は全ページ共通の`img/ogp.png`」が残っている（2026-09-12 の作業記録の節の中の当時の事実）。表に無いファイルなので直していない。「当時」の注を付けるかどうか
+  2. 範囲外: docs/notes/ogp.md:13 の「文字ベースの画像は4種類と未公開の ouka/ の1枚」が、同じファイルの後段より古い
+  3. 未マージの work/1205-top が static-generation.md:255 を変えたまま残っている（前提のとおり直した。片付けは TOP の系列）
+
 ## 報告
 
 - 状態: 完了（ページの一覧の books/ の項目と、img/ogp.png を共通の画像としていた古いコメント・記述5か所を直し、cloudflare にマージした。/img/ogp.png は promo_video が使うので残した）
@@ -106,22 +113,19 @@ CHAT-1209-BKS-10 の「判断が必要なこと」に答え、books/ の廃止�
 - 確認用URL: なし
 - マージ: 済（0291e01445）
 - issue: #692（着手中と結果をコメント。開けたまま）
-- 判断が必要なこと:
-  1. docs/notes/video-wayhome.md:411〜413 に「既定は全ページ共通の`img/ogp.png`」が残っている（2026-09-12 の作業記録の節の中の当時の事実）。表に無いファイルなので直していない。「当時」の注を付けるかどうか
-  2. 範囲外: docs/notes/ogp.md:13 の「文字ベースの画像は4種類と未公開の ouka/ の1枚」が、同じファイルの後段より古い
-  3. 未マージの work/1205-top が static-generation.md:255 を変えたまま残っている（前提のとおり直した。片付けは TOP の系列）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 09b276aa）: https://github.com/retroeater/mj-logs/tree/main/guide/09b276aa
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/09b276aa/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0272c5f1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

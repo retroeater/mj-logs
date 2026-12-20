@@ -111,6 +111,11 @@ CHAT-1130-PRP-27 で、最強戦の再生成に続けて pro/ も作り直すよ
 - cloudflare の push で動いた実行: Workers Builds: mj success（765db9682）・「本番ビルド失敗の検知」skipped（失敗が無いため）。`regenerate-page.yml` は push の paths（`scripts/generate_*.py` など）に当たらないので動いていない。`workers/ask/` は変わっていないので mj-ask のビルドは動いていない
 - #641（issuecomment-7274761100）・#298（issuecomment-7274761413）にコメント。#298 には、前と後の所要時間・30日の見積もり（53分 → 61分、+8分は PRP-27 の分で、PRP-30 では増えない）・Sheets API の回数・mj-ask のビルドが増える条件を書いた
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - `regenerate-page.yml` の冒頭のコメントの workflow_call の呼び出し元に、最強戦の再生成が書かれていない（PRP-27 の前から。この指示で変えてよいファイルの外なので触っていない。直すなら別の指示で）
+
 ## 報告
 
 - 状態: 完了（マージ済み）
@@ -120,8 +125,7 @@ CHAT-1130-PRP-27 で、最強戦の再生成に続けて pro/ も作り直すよ
 - 確認用URL: なし（ワークフローの変更で、ページの見た目は変わらない）
 - マージ: 済（765db9682。止まる条件に1つも当たらなかった）
 - issue: #641・#298（どちらにもコメント。閉じない）
-- 判断が必要なこと:
-  - `regenerate-page.yml` の冒頭のコメントの workflow_call の呼び出し元に、最強戦の再生成が書かれていない（PRP-27 の前から。この指示で変えてよいファイルの外なので触っていない。直すなら別の指示で）
+- 判断が必要なこと: なし
 - 未確認の項目:
   - 毎朝の run-daily の中での所要時間（手動実行の3回で見積もった。明日の朝の `saikyo / regenerate / regenerate` で確かめられる）
   - 予定のデータに差分が出た日の mj-ask のビルド（今日は新しい卓が無く差分0件で、ビルドは動いていない）
@@ -130,12 +134,12 @@ CHAT-1130-PRP-27 で、最強戦の再生成に続けて pro/ も作り直すよ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 765db968）: https://github.com/retroeater/mj-logs/tree/main/guide/765db968
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/765db968/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d5676a12.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

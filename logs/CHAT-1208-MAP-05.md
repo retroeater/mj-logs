@@ -172,6 +172,10 @@ Chat-Ref: CHAT-1208-MAP-05
 - cloudflare へマージした: `git push origin work/1208-map-uikit:cloudflare`（push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が通った）で `25ade94630..b7cd8ee75d`
 - 取り込んだ後の origin/cloudflare との差は docs/decisions/operations.md（+5行）と docs/logs/CHAT-1208-MAP-05.md だけ。自己レビュー（新しい文脈のサブエージェント）は、コード・生成物・ワークフロー・配信設定を変えていないので行っていない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと: #725 の採否（A: 押したときだけ／B1: `?shop=` を開いたら／B2: 結果の全店／C: 見送る）。比較の表は #725 のコメントとログ「手順3: 採る形の案の比較」。前提との食い違い（止まらずに進めたもの）: 案6 の Google のジャンルは部品の中の表示だけで、#665 の代わりになるのは「見るだけ」の用途に限る（前提の書き方どおり）／CSP は Google の例のどちらにも `'unsafe-eval'` が要る（前提は「要るか」を問うていた）／ブラウザ用の鍵はサーバー側と別のプロジェクトに分けるのが Google の推奨（前提は「鍵を分ける見込み」）。いずれも A・B を採るなら CLAUDE.md の「外部ドメインへの依存を増やさない」とぶつかる
+
 ## 報告
 
 - 状態: 完了
@@ -181,19 +185,19 @@ Chat-Ref: CHAT-1208-MAP-05
 - 確認用URL: なし（ページは変えていない）
 - マージ: 済（`25ade94630..b7cd8ee75d`。ドキュメントのみ〈docs/decisions・docs/logs〉の変更。最終ログは docs/logs のみの追いの push で入れる）
 - issue: #725（着手中と、調べの材料・比較の表をコメント。本文・状態・ラベルは変えていない）
-- 判断が必要なこと: #725 の採否（A: 押したときだけ／B1: `?shop=` を開いたら／B2: 結果の全店／C: 見送る）。比較の表は #725 のコメントとログ「手順3: 採る形の案の比較」。前提との食い違い（止まらずに進めたもの）: 案6 の Google のジャンルは部品の中の表示だけで、#665 の代わりになるのは「見るだけ」の用途に限る（前提の書き方どおり）／CSP は Google の例のどちらにも `'unsafe-eval'` が要る（前提は「要るか」を問うていた）／ブラウザ用の鍵はサーバー側と別のプロジェクトに分けるのが Google の推奨（前提は「鍵を分ける見込み」）。いずれも A・B を採るなら CLAUDE.md の「外部ドメインへの依存を増やさない」とぶつかる
+- 判断が必要なこと: なし
 - 未確認の項目: 部品の文言とジャンルが `language=ja` で日本語になるか／部品を作り直したときの数え方と、失敗した読み込みの課金／鍵の API の制限に Places UI Kit を入れる必要があるか・Maps JavaScript API を無効のままで動くか／CSP の最小の組と `'unsafe-eval'` を外せるか／`_headers` で同じヘッダの節が2つ当たるときの扱い／スクリプトの大きさ・要求の数（いずれもブラウザ用の鍵が無いので確かめられない）。読めなかった公式のページ: places-ui-kit/usage-and-billing・places-ui-kit/policies（404）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 96d6367f）: https://github.com/retroeater/mj-logs/tree/main/guide/96d6367f
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/96d6367f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

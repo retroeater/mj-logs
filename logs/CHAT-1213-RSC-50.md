@@ -277,6 +277,12 @@
 - cloudflare へ push した（7ff91c2cf7..196d40a6d9）。差分はこのログ・CHAT-1212-RSC-49 のログ・docs/decisions/pros.md だけ。
 - #388 にコメントした（https://github.com/retroeater/mj/issues/388#issuecomment-7654362430）。表の件数と調べ方だけを書き、表はこのログを指した。本文・状態・ラベルは変えていない。
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. work/1213-rsc は、結果をこのログに書き終えたので消してよい状態。リモートのブランチの削除は、平野さんが GitHub の画面で行う（指示のとおり。最後のコミットは a6e190e506）。
+  2. 表には、範囲の外とみられる行が残っている。テレビドラマ・吹き替え・配信ドラマの節の行と、制作会社・監督のリンクを作品と取り違えた宮内こずえの2行（経過の「目に付いた点」）。絞りはチャット側と平野さんが行う。
+
 ## 報告
 
 - 状態: 完了
@@ -288,9 +294,7 @@
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（196d40a6d9。work/1213-rsc-log から。work/1213-rsc のコードはマージしない）
 - issue: #388 にコメントした（https://github.com/retroeater/mj/issues/388#issuecomment-7654362430）。本文・状態・ラベルは変えていない
-- 判断が必要なこと:
-  1. work/1213-rsc は、結果をこのログに書き終えたので消してよい状態。リモートのブランチの削除は、平野さんが GitHub の画面で行う（指示のとおり。最後のコミットは a6e190e506）。
-  2. 表には、範囲の外とみられる行が残っている。テレビドラマ・吹き替え・配信ドラマの節の行と、制作会社・監督のリンクを作品と取り違えた宮内こずえの2行（経過の「目に付いた点」）。絞りはチャット側と平野さんが行う。
+- 判断が必要なこと: なし
 - 未確認の項目:
   - 表の形（wikitable）で出演作を書いている記事の数（拾っていない）。
   - 記事の無い在籍のプロの出演映画（別の指示）。
@@ -299,12 +303,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 42ea2c62）: https://github.com/retroeater/mj-logs/tree/main/guide/42ea2c62
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/42ea2c62/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ff91c2c.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

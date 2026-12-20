@@ -148,6 +148,12 @@ Chat-Ref: CHAT-1213-SNU-07
 
 - SNU-05 の run のログに、2022年度の「ファイナルトーナメント 1st Stage ベスト16」A〜D卓にも、2026年度の 1st Stage と同じ ABEMA のライブ枠の URL（`slots/ARNd75STMgGpYP`）が付いた警告がある。生成物でも `saikyo/2022/20221210-s1-a`〜`-s1-d` に同じ URL が出ている（origin/cloudflare で確かめた）。【3】の行の年度の誤り（2026 を 2022 と入れた）の見込み。シートを読めないので【3】の行は未確認
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 消えるページ（5つ）に転送を足すか（順9）。`20261213.html`・`-s1-a`・`-s1-b` は同じ URL のまま中身が 2nd Stage に替わるので転送できない
+  - 気づいたこと（範囲外）: SNU-05 の run のログで、2022年度のファイナル 1st Stage の4卓にも 2026年度と同じ ABEMA のライブ枠の URL が付いている（本番の `saikyo/2022/20221210-s1-a`〜`-s1-d`）。【3】の年度の誤りの見込み（【3】の行は未確認）
+
 ## 報告
 
 - 状態: 完了（調査だけ。シート・カレンダー・コード・生成物は変えていない。dry-run は 0回）
@@ -174,9 +180,7 @@ Chat-Ref: CHAT-1213-SNU-07
 
   - 再生成は、1〜3 を 2026-12-14 04:00 JST（月曜の予約の起動）より前に済ませれば手動実行なしで動く。後になるなら regenerate-saikyo.yml の手動実行（abema: update・regenerate あり）の指示が要る
   - 直さなくてよい所: ABEMA ブック【1】（対局日の列が無い）、候補タブのテキスト速報の行（照合に対局日を使わない）、予定表のカレンダー・「mj_放送対局」（最強戦の予定が無い）、scripts/・workers/・assets/・.github/・data/・docs/（日付を固定で持つ所が無い）、過去のログ・docs/gsc（記録）
-- 判断が必要なこと:
-  - 消えるページ（5つ）に転送を足すか（順9）。`20261213.html`・`-s1-a`・`-s1-b` は同じ URL のまま中身が 2nd Stage に替わるので転送できない
-  - 気づいたこと（範囲外）: SNU-05 の run のログで、2022年度のファイナル 1st Stage の4卓にも 2026年度と同じ ABEMA のライブ枠の URL が付いている（本番の `saikyo/2022/20221210-s1-a`〜`-s1-d`）。【3】の年度の誤りの見込み（【3】の行は未確認）
+- 判断が必要なこと: なし
 - 未確認の項目:
   - シートの中身（「最強戦」・ABEMA ブック【1】【2】【3】・候補タブ・予定表シート）は読めていない（鍵が無い）。行の数と値は生成物と run のログからの推定
   - 【3】にファイナルの行があるか、その対局日の値
@@ -187,12 +191,12 @@ Chat-Ref: CHAT-1213-SNU-07
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6e79aa9f）: https://github.com/retroeater/mj-logs/tree/main/guide/6e79aa9f
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e79aa9f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

@@ -79,6 +79,12 @@ CHAT-1207-FLT-01（3ページの共通ナビを新しい形に）と CHAT-1207-F
 - 本番の確かめ（headless Chromium、UA に mj-internal、360px）: 3ページとも帯（`.mj-nav-band`）にロゴ「R」・AI 検索・≡ があり、明るい配色で帯・本文とも白、暗い配色で帯 rgb(28,28,30)・本文 rgb(0,0,0)
 - #719 に本番の SHA をコメントした
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - #719 を閉じるか（本番の3ページの確認の後）
+  - docs/notes/design.md「共通ナビ（新しい形）」の行は work/1205-top も直しており、そちらを後からマージするときに衝突する（両方の変更は両立する）
+
 ## 報告
 
 - 状態: 完了（cloudflare へマージ済み、b8cefea0a）
@@ -88,21 +94,19 @@ CHAT-1207-FLT-01（3ページの共通ナビを新しい形に）と CHAT-1207-F
 - 確認用URL: https://ryoei.pro/rh_results.html（ほかに /resource_efficiency.html・/rh_results_detail.html）
 - マージ: 済（b8cefea0a。FLT-01 と FLT-04 の変更）
 - issue: #719（open。本番の SHA をコメントした。閉じるかは平野さんの確認の後）
-- 判断が必要なこと:
-  - #719 を閉じるか（本番の3ページの確認の後）
-  - docs/notes/design.md「共通ナビ（新しい形）」の行は work/1205-top も直しており、そちらを後からマージするときに衝突する（両方の変更は両立する）
+- 判断が必要なこと: なし
 - 未確認の項目: 実機のブラウザでの本番の見え方（headless Chromium で本番の HTML と計算後の色を見ただけ）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9c1a0110）: https://github.com/retroeater/mj-logs/tree/main/guide/9c1a0110
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c1a0110/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

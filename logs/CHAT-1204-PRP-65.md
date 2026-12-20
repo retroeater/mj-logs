@@ -63,6 +63,13 @@ CHAT-1204-PRP-64 が止まった2点を片付けて、PRP-60〜64 の分（pro/ 
 - レビュー: 今回の変更は cloudflare の版のサイトマップを写すだけ（コード・生成スクリプトの変更なし）なので、サブエージェントのレビューは行っていない
 - 決定の記録: docs/decisions/pros.md に 2026-12-04（CHAT-1204-PRP-65）の節を足した。docs/logs/CHAT-1204-PRP-64.md の状態の末尾に ` / 続き: CHAT-1204-PRP-65` を足した
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - マージの後の作り直し（37b5c69cb）で、サイトマップ4つの `<lastmod>` 405件が再び 2026-12-03 になった。ワークフローが導いた値で、今の cloudflare の正の値。揺れの issue を起票するときの材料にしてほしい（この指示では起票していない）
+  - 取り込んだ後の最新のコミット（3a03d4561）は docs だけの差なのでプレビューのビルドが無く、「最新のコミットのビルドが success」の条件は、配信の中身が同じ 16704d61a のビルドの success で満たすと判断してマージした
+  - 雛形の行の欠け: なし
+
 ## 報告
 
 - 状態: 完了
@@ -72,22 +79,19 @@ CHAT-1204-PRP-64 が止まった2点を片付けて、PRP-60〜64 の分（pro/ 
 - 確認用URL: 本番 https://ryoei.pro/pro/（noindex・未公開）
 - マージ: 済（3a03d4561。PRP-60〜65 の分。マージの後の作り直し 37b5c69cb）
 - issue: #641
-- 判断が必要なこと:
-  - マージの後の作り直し（37b5c69cb）で、サイトマップ4つの `<lastmod>` 405件が再び 2026-12-03 になった。ワークフローが導いた値で、今の cloudflare の正の値。揺れの issue を起票するときの材料にしてほしい（この指示では起票していない）
-  - 取り込んだ後の最新のコミット（3a03d4561）は docs だけの差なのでプレビューのビルドが無く、「最新のコミットのビルドが success」の条件は、配信の中身が同じ 16704d61a のビルドの success で満たすと判断してマージした
-  - 雛形の行の欠け: なし
+- 判断が必要なこと: なし
 - 未確認の項目: ブラウザ・iPhone の実機での本番の見え方（HTML の中身だけ確かめた）。22ba65f28 のビルドの failure の原因（再現せず）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c324432d）: https://github.com/retroeater/mj-logs/tree/main/guide/c324432d
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c324432d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3a03d456.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

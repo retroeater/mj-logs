@@ -122,6 +122,13 @@ CHAT-1211-WKP-58 は、レビューで要修正が1件（止めて抜けた URL 
   - 35d52ba7ba の Actions の実行は「本番ビルド失敗の検知」（check_run、skipped）4件だけで、check-assets は起動していない
   - check-run: Workers Builds: mj・mj-ask・mj-pros-redirect・mj-scheduler とも completed / success。本番の見え方は確かめていない（check-run の成功だけでは本番反映を確認したことにならない）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - レビューの提案3件（直していない。`## 経過`「レビュー（手順3）」の表）: 止まった回の「再試行: n回」は、止めた URL 自身と後ろの STOPPED の URL の分が `SystemExit` で足されず少なめに出る（差分の外・既存）／`簡略化:` のコメントの「時間切れ＋45秒」は目安で厳密な上限ではない／足した集計の検査は 0.05秒と 0.3秒の実時間の順序に頼る（Event で作れる）
+  - CHAT-1211-WKP-56 の報告の残りの3点（朝の報告の月次の遅れの閾値、範囲の外の古い所要の記述、手動で URL 検査を起動しない幅）は、前提のとおり 2027-01-01 の実測の後
+  - 指示文の冒頭の雛形の行の欠け: なし
+
 ## 報告
 
 - 状態: 完了
@@ -131,10 +138,7 @@ CHAT-1211-WKP-58 は、レビューで要修正が1件（止めて抜けた URL 
 - 確認用URL: なし（ページは変えていない）
 - マージ: 済（fb05587b74..35d52ba7ba。CHAT-1211-WKP-56〜58 の URL 検査の並行化を含む）
 - issue: #564（完了のコメントに、レビューの提案3件を書いた）
-- 判断が必要なこと:
-  - レビューの提案3件（直していない。`## 経過`「レビュー（手順3）」の表）: 止まった回の「再試行: n回」は、止めた URL 自身と後ろの STOPPED の URL の分が `SystemExit` で足されず少なめに出る（差分の外・既存）／`簡略化:` のコメントの「時間切れ＋45秒」は目安で厳密な上限ではない／足した集計の検査は 0.05秒と 0.3秒の実時間の順序に頼る（Event で作れる）
-  - CHAT-1211-WKP-56 の報告の残りの3点（朝の報告の月次の遅れの閾値、範囲の外の古い所要の記述、手動で URL 検査を起動しない幅）は、前提のとおり 2027-01-01 の実測の後
-  - 指示文の冒頭の雛形の行の欠け: なし
+- 判断が必要なこと: なし
 - 未確認の項目:
   - 2027-01-01 の予約の実行（run-monthly のジョブ `inspect`、02:00 JST 起動）で、全件（1,900件）の所要（見込み約30分）・429 の回数（再試行の数）・結果の件数（`検査: n件`・飛ばした URL）。mj の Actions の実行の画面か mj-logs の morning.md で見る（CHAT-1211-WKP-56 の報告から引き継ぐ）
   - 本番の見え方（check-run「Workers Builds: mj」は success。ページは変えていない）
@@ -143,12 +147,12 @@ CHAT-1211-WKP-58 は、レビューで要修正が1件（止めて抜けた URL 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 35d52ba7）: https://github.com/retroeater/mj-logs/tree/main/guide/35d52ba7
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/35d52ba7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

@@ -71,6 +71,13 @@ CHAT-1209-SRV-17 の「段に当てはまらない色」2件に平野さんが�
 - マージ: 再fetchして `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1209-srv:cloudflare` で bb70698f0a..a602995f3e
 - マージの後の自動処理（a602995f3e の check-runs）: Workers Builds: mj・Workers Builds: mj-ask は success（前提の「動かない見込み」と違い、ビルドは動いた。公開対象のファイルは変わっていない）。github-actions の check（公開対象の検査）は success、patrol・notify は skipped。再生成のコミット（`chore: regenerate ...`）は出ていない（a602995f3e の後の cloudflare のコミットは0件）。本番の見え方は確かめていない（ドキュメントのみの変更）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 自己レビューの提案3件（#528 にコメント）。特に race/ の灰色の字 `--mj-race-muted`（`#5a6170`、ラベルではない）は、面の上なら 7:1 の段に足りない見込み。確かめるかは別の指示で
+  - gh-pages ブランチの削除（平野さんの手作業。削除の後に hook の判定を外す指示を出す、SRV-17 の決定）
+  - Workers Builds は、ドキュメントのみのマージでも動いた（SRV-15 では動かなかった）。どちらも成功で害は無い
+
 ## 報告
 
 - 状態: 完了
@@ -80,22 +87,19 @@ CHAT-1209-SRV-17 の「段に当てはまらない色」2件に平野さんが�
 - 確認用URL: なし（ドキュメントのみ）
 - マージ: 済み（a602995f3e。CHAT-1209-SRV-16・17 と SRV-18 の直しが入った。このログは docs/logs のみの追いの push で入れる）
 - issue: #528 に自己レビューの提案3件をコメント（https://github.com/retroeater/mj/issues/528#issuecomment-7570485306 ）
-- 判断が必要なこと:
-  - 自己レビューの提案3件（#528 にコメント）。特に race/ の灰色の字 `--mj-race-muted`（`#5a6170`、ラベルではない）は、面の上なら 7:1 の段に足りない見込み。確かめるかは別の指示で
-  - gh-pages ブランチの削除（平野さんの手作業。削除の後に hook の判定を外す指示を出す、SRV-17 の決定）
-  - Workers Builds は、ドキュメントのみのマージでも動いた（SRV-15 では動かなかった）。どちらも成功で害は無い
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a602995f）: https://github.com/retroeater/mj-logs/tree/main/guide/a602995f
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a602995f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

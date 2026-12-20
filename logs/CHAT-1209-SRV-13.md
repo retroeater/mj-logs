@@ -94,15 +94,8 @@ CHAT-1209-SRV-12 は、差分が指示の範囲の外（`navbar.js`・`assets/na
 - 本番（UA に mj-internal）: `https://ryoei.pro/about/` → 200、noindex の meta あり、リポジトリの about/index.html とバイトで一致。`/about` → 301 で `/about/`。`sitemap.xml`・`llms.txt` に about なし。本番の `navbar.js` に about があるのは `/about/` の分岐の1行だけ（メニューの href なし）。サイトマップの8つの子のサイトマップにも about なし。Playwright（360px）で本番の `/about/` を開き、新しい形の帯（`nav.mj-nav-band`）・`body.mj-nav-race`・メニューの項目（`window.mjNavItems`）に about が無いことを確かめた
 - #739: マージと本番の確かめをコメントし、「状況: 対応中」を外して閉じた（completed）。#740: 本番の URL と「平野さんの文面の確かめ待ち」、レビューの提案（テストのコメントに `./about/`）をコメントした
 
-## 報告
+### 報告から移した項目（CHAT-1221-ACF-61）
 
-- 状態: 完了
-- ブランチ: work/1209-srv
-- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-SRV-13.md
-- 比較URL: https://github.com/retroeater/mj/compare/4141406669...cdcc4cc8e6
-- 確認用URL: https://ryoei.pro/about/ （未公開・noindex）
-- マージ: 済み（cdcc4cc8e6。`Workers Builds: mj`・`Workers Builds: mj-ask` とも success）
-- issue: #739（閉じた）、#740（本番の URL と文面の確かめ待ちをコメント）
 - 判断が必要なこと:
   - Workers Logs: mj-ask は `observability.enabled: true`。console には質問の文・答えの本文を書いていない（トークン数・理由の語・失敗の理由・週次の要約だけ）。ただし observability を有効にすると、呼び出しごとの要求の情報（URL・ヘッダ・接続元の情報など）が Workers Logs に残りうる。何が残るかと保存の日数はリポジトリの記録に無い（未確認）。/about/ の「質問の記録には IP アドレスを書きません」は質問の記録（D1・週次の書き出し）の範囲の文
   - 平野さんに確かめてほしい文（SRV-12 から引き継ぎ）: 運営者の書き方（「日本プロ麻雀連盟所属のプロ雀士・平野良栄が個人で運営」）／データの出典の「各団体・大会の公式の発表、放送、公開されている記録」（指示の案の「連盟の」を、最強戦・Mリーグの予定もあるので直した）と「毎朝4時ごろから、すべてのページは毎週月曜」／連絡先 X の @retroeater／記録の扱いの4段落（AI 検索・端末の保存・ログの現在地・アクセスの計測）／クレジットの表の11行
@@ -114,18 +107,29 @@ CHAT-1209-SRV-12 は、差分が指示の範囲の外（`navbar.js`・`assets/na
   - docs/notes/mj-lead.md に description の120字の決まりは見つからなかった（SRV-12 から引き継ぎ。120字以内にはした）
   - 包括レビューの J1・J2 の中身はリポジトリに無い（SRV-12 から引き継ぎ。#740 には番号だけ書いた）
   - work/1205-top（新トップの公開の古いブランチ）が `_redirects`・`check-assets.yml`・static-generation.md「ページの一覧」を変えたまま未マージで残っている（SRV-12 から引き継ぎ。作り直しで不要になったもので、触っていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1209-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1209-SRV-13.md
+- 比較URL: https://github.com/retroeater/mj/compare/4141406669...cdcc4cc8e6
+- 確認用URL: https://ryoei.pro/about/ （未公開・noindex）
+- マージ: 済み（cdcc4cc8e6。`Workers Builds: mj`・`Workers Builds: mj-ask` とも success）
+- issue: #739（閉じた）、#740（本番の URL と文面の確かめ待ちをコメント）
+- 判断が必要なこと: なし
 - 未確認の項目: Workers Logs に残る内容と保存の日数。Cloudflare Web Analytics が Cookie を使わないことの公式の文書（本番で Cookie が付かないことだけ確かめた、SRV-12）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 29631557）: https://github.com/retroeater/mj-logs/tree/main/guide/29631557
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/29631557/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

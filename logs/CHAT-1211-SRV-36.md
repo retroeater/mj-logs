@@ -133,6 +133,11 @@ live/（「さくら」）・houou/players/（「かつまた」）・pro/（「
 - 本番: https://ryoei.pro/style.min.css に候補の枠（`border:1px solid var(--mj-n-accent)`・影）と選んだ行の字の規則が入っている。https://ryoei.pro/live/ を Playwright（390、UA に mj-internal）で開き「さくら」と打つと、候補5件の枠の計算済みスタイルが 明 `1px solid rgb(20, 69, 155)`・暗 `1px solid rgb(138, 180, 248)`、影 `rgba(0, 0, 0, 0.16) 0px 6px 16px 0px`
 - #734 に候補の見た目を直したことをコメントした（issuecomment-7620877386）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 最近見た選手の行の消すボタン「✕」（`.mj-houou-recent-remove`、houou/ 系・title/）は、選んだ行でも灰色のまま（押したときの地の上で 明 6.33:1・暗 6.30:1・r/ 5.95:1）。案A: 字として 7:1 に含め、選んだ行で本文の色に上げる（後の SRV の指示）。案B: 操作の印（図形）として 3:1 で足りるとし、このままにする
+
 ## 報告
 
 - 状態: 完了
@@ -142,20 +147,19 @@ live/（「さくら」）・houou/players/（「かつまた」）・pro/（「
 - 確認用URL: https://ryoei.pro/live/
 - マージ: 済（2026-12-11 21:45 JST、ed39588765。本番の /live/ で候補の枠に枠線と影が付くことを明暗で確かめた）
 - issue: #734 にコメント（issuecomment-7620877386。レビューの提案2件も移した）
-- 判断が必要なこと:
-  1. 最近見た選手の行の消すボタン「✕」（`.mj-houou-recent-remove`、houou/ 系・title/）は、選んだ行でも灰色のまま（押したときの地の上で 明 6.33:1・暗 6.30:1・r/ 5.95:1）。案A: 字として 7:1 に含め、選んだ行で本文の色に上げる（後の SRV の指示）。案B: 操作の印（図形）として 3:1 で足りるとし、このままにする
+- 判断が必要なこと: なし
 - 未確認の項目: iPhone の実機での本番の見え方（平野さんはプレビューを iPhone で見て「よい」と答えた。本番は Playwright で確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed395887）: https://github.com/retroeater/mj-logs/tree/main/guide/ed395887
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed395887/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

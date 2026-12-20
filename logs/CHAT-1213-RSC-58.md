@@ -1323,6 +1323,11 @@ CHAT-1213-RSC-57 で件数だけにした、11件以上の31人の本（表E、1
 | 吉田幸雄 | ニュ-モシスチスカリニ肺炎 | 吉田幸雄 | 南山堂 | 1981年07月 | 9784525176112 |  |  |
 | 吉田幸雄 | 病院管理大系（1） | 吉田幸雄 | 医学書院 | 1972年06月 | 9784260268011 |  |  |
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 表F（31人・1242件）から本人の本を拾う（チャット側が目を通す、と指示文の目的にある）。人ごとの件数は RSC-57 と同じ
+
 ## 報告
 
 - 状態: 完了
@@ -1334,20 +1339,19 @@ CHAT-1213-RSC-57 で件数だけにした、11件以上の31人の本（表E、1
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（57152a6138。work/1213-rsc-log から。取り込んだ origin/cloudflare〈48fad10034〉との衝突なし）
 - issue: なし（指示のとおりコメントしない）
-- 判断が必要なこと:
-  1. 表F（31人・1242件）から本人の本を拾う（チャット側が目を通す、と指示文の目的にある）。人ごとの件数は RSC-57 と同じ
+- 判断が必要なこと: なし
 - 未確認の項目: 表の本が本人の本か（同姓同名か）は確かめていない
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9ad2e24b）: https://github.com/retroeater/mj-logs/tree/main/guide/9ad2e24b
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9ad2e24b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f41e2de5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

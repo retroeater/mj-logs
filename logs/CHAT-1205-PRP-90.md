@@ -70,6 +70,10 @@ pro/ の公開（#641、2026-12-05、公開の SHA 295f0b6c5）の本文「公�
 - #641 の本文: 1・2・3・5・6 のチェックボックスだけを `[x]` にした（変えた行は5行。PATCH の後に読み直して、書いた本文と一致することを確かめた）。証跡はコメント1件に項目ごとの行で書いた（#641 issuecomment-7439131080。Search Console・X・LINE は決定の文を引用）。#641 は閉じていない
 - docs/decisions/pros.md に平野さんの手作業の結果を足した
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと: 済みにしていない #641 の4項目。(1) 平野さんの実機（navbar から開けて崩れていない）。(2) 親の issue: 特定できなかった（候補 #296 は #219 の新サイト送りを取り消し済み、sub-issue の親は無し）。作る issue #219 には公開の日に SHA のコメントがある。親が無いなら、この項目を済みにしてよいか。(3) X の告知と告知動画。(4) E8（数週間後）
+
 ## 報告
 - 状態: 完了
 - ブランチ: work/1205-prp-641
@@ -78,19 +82,19 @@ pro/ の公開（#641、2026-12-05、公開の SHA 295f0b6c5）の本文「公�
 - 確認用URL: なし
 - マージ: 済（ドキュメントのみ。docs/logs・docs/decisions）
 - issue: #641 の「公開後の確かめ」5項目を済みにしてコメントした（開いたまま）。#560 にきっかけのコメントを書いた
-- 判断が必要なこと: 済みにしていない #641 の4項目。(1) 平野さんの実機（navbar から開けて崩れていない）。(2) 親の issue: 特定できなかった（候補 #296 は #219 の新サイト送りを取り消し済み、sub-issue の親は無し）。作る issue #219 には公開の日に SHA のコメントがある。親が無いなら、この項目を済みにしてよいか。(3) X の告知と告知動画。(4) E8（数週間後）
+- 判断が必要なこと: なし
 - 未確認の項目: ブラウザでの本番の見え方（本番の HTML までは確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9c2d5be7）: https://github.com/retroeater/mj-logs/tree/main/guide/9c2d5be7
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9c2d5be7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

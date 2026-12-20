@@ -72,6 +72,10 @@ CHAT-1211-RSC-45 の判断待ち（1 run 47899610594 を取り消せなかった
   - `## 指示` と `## 経過` は変えていない（diff で確認）。
 - docs/logs/CHAT-1211-RSC-46.md の `## 報告` の状態を「中断 / 続き: CHAT-1211-RSC-47」にした。
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- エラー: run 47899610594 の REST の削除が HTTP 403「Could not delete the workflow run」（run は残っている）
+
 ## 報告
 
 - 状態: 完了
@@ -83,17 +87,17 @@ CHAT-1211-RSC-45 の判断待ち（1 run 47899610594 を取り消せなかった
 - issue: なし（指示文に issue の指定なし）
 - 判断が必要なこと: なし（run 47899610594 は REST の削除が HTTP 403 で、決定のとおり GitHub 側の不具合とみて置いた）
 - 未確認の項目: run 47899610594 が削除できない理由（GitHub 側。ここからは確かめられない）
-- エラー: run 47899610594 の REST の削除が HTTP 403「Could not delete the workflow run」（run は残っている）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 32375965）: https://github.com/retroeater/mj-logs/tree/main/guide/32375965
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/32375965/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c6f543a3.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

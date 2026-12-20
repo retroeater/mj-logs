@@ -113,6 +113,13 @@ CHAT-1212-WKP-63（最強戦の再生成を週1にする）は、自己レビュ
 - 本番の about/（UA に mj-internal を含めて取得）: 200。「ページは自動で作り直しています」は0件、段落は「発表から反映まで、時間がかかることがあります。」だけ。反映を待たずに初回で確かめられた
 - #564 に完了のコメントを書いた（issuecomment-7653866453）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - レビューの提案3件（マージは止めていない）: (a) scripts/lib/pro_search.py の docstring で、成績のページ・wayhome/ を「push と週次の all だけで作り直す」と書いているが、sns の all でも作り直す（「だけ」はこの指示より前からの記述）。(b) regenerate-page.yml 36行の末尾「、2026-11-30」が何の日か読みにくい（案「（予約の起動は月曜だけと手動。2026-11-30 から。2026-12-12 までは毎朝）」）。(c) regenerate-saikyo.yml 7〜8行「毎朝の運行が呼び、saikyo_pages と pro_pages を再生成する」に月曜だけの添え書きが無い（範囲外・レビュー済みの部分）
+  - CHAT-1212-WKP-63 から引き継ぎ: 未マージの origin/work/1115-rsc-autowrite は、速報から「最強戦」に書いた朝に saikyo/ を作り直す狙いで saikyo を sokuho の後に置く。週1にした今は月曜以外その狙いを果たせない（その枝を進めるときに形を決める）
+  - マージ直後に、別セッションのマージと重なって push 起動の「ページの再生成」が1回 failure になった（`## 経過`「マージの後」）。後続の再生成で解消済み。朝の報告に failure として出る可能性がある
+
 ## 報告
 
 - 状態: 完了
@@ -122,10 +129,7 @@ CHAT-1212-WKP-63（最強戦の再生成を週1にする）は、自己レビュ
 - 確認用URL: https://ryoei.pro/about/ （未公開〈#740〉。2段落目が「発表から反映まで、時間がかかることがあります。」だけで、周期の1文が無い）
 - マージ: 済（cloudflare 2fe0d53a1e..a30f82cf5e。CHAT-1212-WKP-63 の成果物を含む）
 - issue: #564（open のまま）、#740（about/ の公開。変えていない）
-- 判断が必要なこと:
-  - レビューの提案3件（マージは止めていない）: (a) scripts/lib/pro_search.py の docstring で、成績のページ・wayhome/ を「push と週次の all だけで作り直す」と書いているが、sns の all でも作り直す（「だけ」はこの指示より前からの記述）。(b) regenerate-page.yml 36行の末尾「、2026-11-30」が何の日か読みにくい（案「（予約の起動は月曜だけと手動。2026-11-30 から。2026-12-12 までは毎朝）」）。(c) regenerate-saikyo.yml 7〜8行「毎朝の運行が呼び、saikyo_pages と pro_pages を再生成する」に月曜だけの添え書きが無い（範囲外・レビュー済みの部分）
-  - CHAT-1212-WKP-63 から引き継ぎ: 未マージの origin/work/1115-rsc-autowrite は、速報から「最強戦」に書いた朝に saikyo/ を作り直す狙いで saikyo を sokuho の後に置く。週1にした今は月曜以外その狙いを果たせない（その枝を進めるときに形を決める）
-  - マージ直後に、別セッションのマージと重なって push 起動の「ページの再生成」が1回 failure になった（`## 経過`「マージの後」）。後続の再生成で解消済み。朝の報告に failure として出る可能性がある
+- 判断が必要なこと: なし
 - 未確認の項目:
   - 予約の起動での動き: 12/13（日）04:00 JST の run-daily でジョブ `saikyo / regenerate` が skipped になること、12/14（月）04:00 JST に動くこと（ジョブ abema は両日とも動く）
   - 本番の about/ は取得した HTML で確かめた。ブラウザでの見え方は確かめていない
@@ -134,12 +138,12 @@ CHAT-1212-WKP-63（最強戦の再生成を週1にする）は、自己レビュ
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 129da9d0）: https://github.com/retroeater/mj-logs/tree/main/guide/129da9d0
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/129da9d0/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/129da9d0.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

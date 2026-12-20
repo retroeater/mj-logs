@@ -95,6 +95,13 @@ CHAT-1207-FLT-03 で作った放送対局（live/）の絞り込みに、プレ�
 - 本番の確かめ（headless Chromium、UA に mj-internal、360px）: /live/ の例文は「選手名・タイトル戦等で検索」、絞り込みのアイコン（`#live_picker`）が出る。/live/judan/ の h1 は「十段戦」で ▾・ボタンなし。本番の HTML を読んだ確かめで、実機のブラウザでの見え方は見ていない
 - #721 に本番の SHA をコメントした
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - #721 を閉じるか（本番の /live/ の確認の後）
+  - 指示文は例文を「タイトル戦（CHAT-1207-FLT-05）と同じ」としていたが、FLT-05 は前提の食い違いで中断しており、title/ の例文はまだ「選手名・タイトル戦・期・年で検索」。live/ だけが先に新しい文言になっている。title/ の例文を直す指示は FLT-05 の出し直しで
+  - live/ と title/ の pro/ の部品の借り方を1つの形にまとめる指示（決定のとおり、title/ が入った後）
+
 ## 報告
 
 - 状態: 完了（cloudflare へマージ済み、808b719a3）
@@ -104,22 +111,19 @@ CHAT-1207-FLT-03 で作った放送対局（live/）の絞り込みに、プレ�
 - 確認用URL: https://ryoei.pro/live/
 - マージ: 済（808b719a3。FLT-03 の絞り込みと FLT-06 の例文・注記）
 - issue: #721（open。本番の SHA をコメントした。閉じるかは平野さんの確認の後）
-- 判断が必要なこと:
-  - #721 を閉じるか（本番の /live/ の確認の後）
-  - 指示文は例文を「タイトル戦（CHAT-1207-FLT-05）と同じ」としていたが、FLT-05 は前提の食い違いで中断しており、title/ の例文はまだ「選手名・タイトル戦・期・年で検索」。live/ だけが先に新しい文言になっている。title/ の例文を直す指示は FLT-05 の出し直しで
-  - live/ と title/ の pro/ の部品の借り方を1つの形にまとめる指示（決定のとおり、title/ が入った後）
+- 判断が必要なこと: なし
 - 未確認の項目: 実機のブラウザでの本番の見え方（headless Chromium で本番の HTML と描画を見ただけ）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 808b719a）: https://github.com/retroeater/mj-logs/tree/main/guide/808b719a
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808b719a/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

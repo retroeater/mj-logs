@@ -131,6 +131,13 @@ CHAT-1213-SNU-07 の一覧の順1〜4（平野さんの手作業）が済んだ�
 
 - 1st Stage の4卓の対局者・順位・通過／敗退は SNU-06 のログの表と同じ。ファイナルの6卓すべてに ABEMA のライブ枠のリンクが出ている
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 起動の手順の誤り: 別セッションの「候補の調べもの」（run 49051279915、work/1213-rsc）が実行中のまま起動した（実行中の一覧の確かめと起動を1つのコマンドで流したため）。書く先は重ならず（候補のブックの候補タブ ／ ABEMA ブック【2】）、上限の待ちも0回で、結果に影響は見えない
+  - 【3】の 2022年度のファイナル 1st Stage の4卓に、2026年度のライブ枠の URL が付いたまま（警告が残り、本番の `saikyo/2022/20221210-s1-a`〜`-s1-d` にも出ている見込み）。直すかは平野さん
+  - 消えた `20261213-s1-c`・`-s1-d` の転送は別の指示（決定どおり。今は 404）
+
 ## 報告
 
 - 状態: 完了（再生成を本番へ反映し、確かめが全部通った）
@@ -146,10 +153,7 @@ CHAT-1213-SNU-07 の一覧の順1〜4（平野さんの手作業）が済んだ�
   - https://ryoei.pro/pro/kaori.shimizu.13/
 - マージ: 生成物はワークフローが cloudflare へ直接コミット（ebd0e810bb、run 49051344133）。ログと決定は「マージ:」の行のとおり cloudflare へ入れた（83d8319998。この行の追いの push も同じ手順）
 - issue: なし
-- 判断が必要なこと:
-  - 起動の手順の誤り: 別セッションの「候補の調べもの」（run 49051279915、work/1213-rsc）が実行中のまま起動した（実行中の一覧の確かめと起動を1つのコマンドで流したため）。書く先は重ならず（候補のブックの候補タブ ／ ABEMA ブック【2】）、上限の待ちも0回で、結果に影響は見えない
-  - 【3】の 2022年度のファイナル 1st Stage の4卓に、2026年度のライブ枠の URL が付いたまま（警告が残り、本番の `saikyo/2022/20221210-s1-a`〜`-s1-d` にも出ている見込み）。直すかは平野さん
-  - 消えた `20261213-s1-c`・`-s1-d` の転送は別の指示（決定どおり。今は 404）
+- 判断が必要なこと: なし
 - 未確認の項目:
   - 別セッションの run 49051279915 の結論（この報告の時点で実行中）
   - シートの中身は読んでいない（鍵が無い）。シートの直しが届いたことは生成物とジョブのログで確かめた
@@ -158,12 +162,12 @@ CHAT-1213-SNU-07 の一覧の順1〜4（平野さんの手作業）が済んだ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ac44a49d）: https://github.com/retroeater/mj-logs/tree/main/guide/ac44a49d
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac44a49d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

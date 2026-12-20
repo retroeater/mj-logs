@@ -133,15 +133,8 @@ LVP の一覧との食い違い（止まらず書く）:
 - 直し方は、どのページも「pageshow（persisted）で、WebKit が欄を空にした後（setTimeout 0）に、表示の元にしている値を欄へ戻す」で揃う。値の出どころだけが違う（URL・変数・表示中の選手）
 - #752（候補の部品を1つにまとめる）との関係: houou 系・pro/・最強戦の欄は league.js の createSearch や同じ形の部品を使うので、まとめる部品に「戻ったときに欄を入れ直す」を持たせれば一度に直る。動画の一覧・title/・log/・calendar/ は候補の部品ではなく絞り込みの欄なので、#752 には入らない
 
-## 報告
+### 報告から移した項目（CHAT-1221-ACF-61）
 
-- 状態: 完了
-- ブランチ: work/1212-srv
-- ログ: docs/logs/CHAT-1212-SRV-42.md
-- 比較URL: なし（ログと決定だけ）
-- 確認用URL: なし
-- マージ: 済（ログと決定だけ。cloudflare への追いの push で入れる）
-- issue: #734 にコメント（着手中 issuecomment-7653013351）
 - 判断が必要なこと:
   1. 直すページの範囲。前提の見立てと違い、URL に語を残さないページも、bfcache が DOM ごと残すので食い違う（`## 経過` の 2〜4）。
      - 案A（推奨）: 起きるページをすべて直す。pro/・title/・log/・動画の一覧4つ（video_wayhome.js の1か所）・calendar/・houou 系の個人成績4つ（league.js の1か所）・saikyo/players/・共通ナビの「AI に質問」。直さないのは pro/compare/・saikyo/vs/・houou/forecast/（欄の値が表示を決めない）
@@ -162,18 +155,29 @@ LVP の一覧との食い違い（止まらず書く）:
      - calendar/: 欄に名前を打つ → ナビで別のページへ → 戻る
      - 共通ナビの「AI に質問」: 質問して答えのリンクを開く → 戻る
      - 対照: live/（直してある。欄が戻ること）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1212-srv
+- ログ: docs/logs/CHAT-1212-SRV-42.md
+- 比較URL: なし（ログと決定だけ）
+- 確認用URL: なし
+- マージ: 済（ログと決定だけ。cloudflare への追いの push で入れる）
+- issue: #734 にコメント（着手中 issuecomment-7653013351）
+- 判断が必要なこと: なし
 - 未確認の項目: iOS の WebKit での実際の見え方（この環境に Playwright の WebKit が無い。Chromium でまねて確かめた）。「AI に質問」は Worker に問えないので、まねる確かめもしていない
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2af1876e）: https://github.com/retroeater/mj-logs/tree/main/guide/2af1876e
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/2af1876e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dd31f346.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

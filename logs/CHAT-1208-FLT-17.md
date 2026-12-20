@@ -124,6 +124,13 @@ docs/decisions/automation.md に足した（マージより前のコミット）
 
 - #722（閉じたまま）に着手とマージをコメントした
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 雛形の行の欠け: なし
+  2. 自己レビューの提案で見送ったもの（任意）: `regenerate.py` の「--changed では pro/ を作り直さない」の `簡略化:` に、r/・番組のページも同じ形になったことを足すか（毎朝 pro/ と一緒に作るので実害は小さい）
+  3. 未マージの work/1205-top は docs/notes/static-generation.md の連盟プロの行（このマージで「最後に作る」を直した行）を変えているので、あちらのマージで衝突しうる（docs だけ）
+
 ## 報告
 
 - 状態: 完了（cloudflare へマージした。e33465bae、Workers Builds: mj success）
@@ -133,22 +140,19 @@ docs/decisions/automation.md に足した（マージより前のコミット）
 - 確認用URL: なし（生成物が変わらない変更のため）
 - マージ: 済み（e33465bae。FLT-15〜17 の変更をまとめて）
 - issue: #722（閉じたまま。着手とマージをコメント）
-- 判断が必要なこと:
-  1. 雛形の行の欠け: なし
-  2. 自己レビューの提案で見送ったもの（任意）: `regenerate.py` の「--changed では pro/ を作り直さない」の `簡略化:` に、r/・番組のページも同じ形になったことを足すか（毎朝 pro/ と一緒に作るので実害は小さい）
-  3. 未マージの work/1205-top は docs/notes/static-generation.md の連盟プロの行（このマージで「最後に作る」を直した行）を変えているので、あちらのマージで衝突しうる（docs だけ）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし（手順のずれ: 着手のログをシェルの引用符付きヒアドキュメントで書いた。中身は展開されていない）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e33465ba）: https://github.com/retroeater/mj-logs/tree/main/guide/e33465ba
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e33465ba/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/00e55663.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

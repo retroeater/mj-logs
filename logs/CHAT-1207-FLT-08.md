@@ -92,6 +92,13 @@ CHAT-1207-FLT-05 の中断（区切りの前提の食い違い）への回答。
 - 本番の確かめ（headless Chromium、UA に mj-internal、360px）: /title/ の例文は「選手名・タイトル戦等で検索」、絞り込みのアイコン（`#title_picker`）が見える。本番の HTML と描画を見た確かめで、実機のブラウザでの見え方は見ていない
 - #720 に本番の SHA をコメントした
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - #720 を閉じるか（本番の /title/ の確認の後）
+  - title/ と live/ の両方が本番に入ったので、pro/ の部品の規則を1つの形にまとめる指示（14:24 の決定。style.css の `.mj-title …` と `.mj-live-n-filter …` に中身がほぼ同じ規則が2組ある）
+  - 既存の漏れ（`SHARED_GENERATORS` の title_pages・live_pages に saikyo_pages が無い。#720・#721 にコメント済み）を直すか
+
 ## 報告
 
 - 状態: 完了（cloudflare へマージ済み、ed1d68f91）
@@ -101,22 +108,19 @@ CHAT-1207-FLT-05 の中断（区切りの前提の食い違い）への回答。
 - 確認用URL: https://ryoei.pro/title/
 - マージ: 済（ed1d68f91。FLT-02 の入口の絞り込みと FLT-08 の例文）
 - issue: #720（open。本番の SHA をコメントした。閉じるかは平野さんの確認の後）
-- 判断が必要なこと:
-  - #720 を閉じるか（本番の /title/ の確認の後）
-  - title/ と live/ の両方が本番に入ったので、pro/ の部品の規則を1つの形にまとめる指示（14:24 の決定。style.css の `.mj-title …` と `.mj-live-n-filter …` に中身がほぼ同じ規則が2組ある）
-  - 既存の漏れ（`SHARED_GENERATORS` の title_pages・live_pages に saikyo_pages が無い。#720・#721 にコメント済み）を直すか
+- 判断が必要なこと: なし
 - 未確認の項目: 実機のブラウザでの本番の見え方（headless Chromium で本番の HTML と描画を見ただけ）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed1d68f9）: https://github.com/retroeater/mj-logs/tree/main/guide/ed1d68f9
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed1d68f9/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

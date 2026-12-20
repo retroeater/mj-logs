@@ -161,15 +161,8 @@ Chat-Ref: CHAT-1210-SRV-21
 - 順の理由: ①は1行消すだけで、戻すのも1行。②は見た目が全ページで変わりうる（戻すのは①より大きい）。③は②の後なら `style.css` が1本にまとまっていて、作り直しの対象がはっきりする。④は D9 で「Bootstrap を外す段に同梱」なので最後に置く（iPhone の確かめが要り、平野さんの手が入る）。
 - ①と②を1本にまとめれば再生成は1回減る。分ければ、壊れたときに JS と CSS のどちらかが分かる（Q2）。
 
-## 報告
+### 報告から移した項目（CHAT-1221-ACF-61）
 
-- 状態: 完了
-- ブランチ: work/1210-srv
-- ログ: docs/logs/CHAT-1210-SRV-21.md
-- 比較URL: なし（ログと決定のみ）
-- 確認用URL: なし
-- マージ: ログと決定を cloudflare へ入れた（下の push）
-- issue: なし（#734・#271 にはコメントしていない）
 - 判断が必要なこと:
   - **Q1 `theme-color` の色の選び方**: (A) 帯の地の色に合わせる（新サイト 明 `#ffffff`／暗 `#1c1c1e`、番組 `#1e1e1e`、r/ `#15130f`） (B) ページの地の色に合わせる（新サイト 明 `#f2f2f7`／暗 `#000000`、番組 `#121212`）。推奨は A。帯がいちばん上にあり、ブラウザの上の帯とつながって見える
   - **Q2 JS と CSS を外す本を分けるか**: (A) 分ける（①→②） (B) 1本にする。推奨は A。JS を外しても見た目は変わらない見込みだが、壊れたときに原因を分けられる。再生成が1回増える
@@ -192,6 +185,17 @@ Chat-Ref: CHAT-1210-SRV-21
     - `table.js` の `.bs.collapse` のリスナーは相手が無く、使われていない。
     - 帯の `<nav>` に `navbar`・`navbar-expand-lg` のクラスが残っている。
   - handover.md 4章に受け持ちの表は無い（前提の「あれば」）。受け持ちは docs/notes/ask-worker.md の1行（画面は TOP・Worker は AIC）から分かる範囲だけ書いた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1210-srv
+- ログ: docs/logs/CHAT-1210-SRV-21.md
+- 比較URL: なし（ログと決定のみ）
+- 確認用URL: なし
+- マージ: ログと決定を cloudflare へ入れた（下の push）
+- issue: なし（#734・#271 にはコメントしていない）
+- 判断が必要なこと: なし
 - 未確認の項目:
   - 受け持ちの表（handover.md に無い）。
   - スクリーンショットは手元の配信で撮った。外部の画像を止めたので、選手の写真は写っていない。
@@ -200,12 +204,12 @@ Chat-Ref: CHAT-1210-SRV-21
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5ee88598）: https://github.com/retroeater/mj-logs/tree/main/guide/5ee88598
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5ee88598/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7cac5f53.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

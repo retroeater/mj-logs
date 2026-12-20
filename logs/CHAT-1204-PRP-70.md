@@ -138,6 +138,17 @@ pro/ の公開の前に入れると決めていた残りのうち、比較ペー
   - マージの後の「ページの再生成」「サイトマップの lastmod の同期」は success でコミットは増えていない。本番の `Workers Builds: mj` は success（本番ビルド失敗の検知は skipped）
   - 本番: pro/・pro/<slug>/・pro/compare/ は noindex のまま。本番の比較ページの h1 が「選手比較」、個別ページの Google カレンダーのリンクが `render?cid=webcal%3A%2F%2F…`、本番の pro.js が新しい版であることを確かめた（ブラウザでの見え方は本番では見ていない）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - F-24: 退会・英字の変更で slug が変わったとき、旧 `pro/<旧slug>/plans.ics` を転送の表に載せるか（今は 404。仕様に一言足しただけ）
+  - F-26: `check_unused_names.py` の説明に利用先（役職・書籍・道場部）を足す件は、未マージの work/1115-rsc-autowrite（判断待ち）が同じファイルを変えているので触っていない。そのブランチの扱いが決まった後に入れるか
+  - F-23: 書籍の表紙の `<img>` に width・height を付けない（箱の大きさが決まっていてずれない。付けると縦横比の違う表紙が歪む）でよいか
+  - 指示文の所見の範囲（F-1〜F-29）の外の F-30・F-33・F-34・F-35・F-36（区分は第1弾など。直っていない）を直すか。F-33 は公開中のトップの `assets/top_ask.js` を変えることになる
+  - 放送の予定で、日付・時刻・題・行き先が同じで役割だけ違う2件が来たときに、どの役割を残すか（今は先の1つ。今のデータでは0件）
+
+- エラー: #641 への着手中のコメントを出し忘れた（完了のコメントのみ）
+
 ## 報告
 
 - 状態: 完了
@@ -147,24 +158,19 @@ pro/ の公開の前に入れると決めていた残りのうち、比較ペー
 - 確認用URL: なし
 - マージ: 済（783c5ec9e）
 - issue: #641
-- 判断が必要なこと:
-  - F-24: 退会・英字の変更で slug が変わったとき、旧 `pro/<旧slug>/plans.ics` を転送の表に載せるか（今は 404。仕様に一言足しただけ）
-  - F-26: `check_unused_names.py` の説明に利用先（役職・書籍・道場部）を足す件は、未マージの work/1115-rsc-autowrite（判断待ち）が同じファイルを変えているので触っていない。そのブランチの扱いが決まった後に入れるか
-  - F-23: 書籍の表紙の `<img>` に width・height を付けない（箱の大きさが決まっていてずれない。付けると縦横比の違う表紙が歪む）でよいか
-  - 指示文の所見の範囲（F-1〜F-29）の外の F-30・F-33・F-34・F-35・F-36（区分は第1弾など。直っていない）を直すか。F-33 は公開中のトップの `assets/top_ask.js` を変えることになる
-  - 放送の予定で、日付・時刻・題・行き先が同じで役割だけ違う2件が来たときに、どの役割を残すか（今は先の1つ。今のデータでは0件）
+- 判断が必要なこと: なし
 - 未確認の項目: Google カレンダーの `cid=` のリンクの PC での動き（平野さんの申告値のみ。ここからは検証できない）。読み上げソフトでの件数・コピーの読み上げ（F-13・F-21）。本番のブラウザでの見え方
-- エラー: #641 への着手中のコメントを出し忘れた（完了のコメントのみ）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 783c5ec9）: https://github.com/retroeater/mj-logs/tree/main/guide/783c5ec9
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/783c5ec9/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/23d19364.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

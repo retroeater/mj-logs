@@ -95,6 +95,11 @@ CHAT-1208-AIC-89・92 で 404 のページの共通ナビを新しい形にし�
 - マージの条件: (1) 差分は style.css（当の規則と、その節の2つのコメント）・404.html（コメントだけ）・docs/notes/design.md・docs/logs・docs/decisions だけ (2) テストと check-assets の `check`（688fdcccc4）success (3) 手順2 の表で6通りとも本番と同じ
 - 再 fetch の後 `git merge-base --is-ancestor origin/cloudflare HEAD` 成功、`git push origin work/1208-aic-css:cloudflare`（ca790802bb..59e9299932）。`Workers Builds: mj` success（11:00:55Z）。本番の style.css（`?v=59e9299932`）に当の規則が無いことを確かめた（`grep -c` 0）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - style.css の同じ節の頭のコメント「.mj-nav-new〈navbar.js が houou/ だけに付ける〉」が古い（今は log/・pro/・top/・title/・404 など、白地のナビのページすべてに付く）。この指示の範囲の外なので直していない。直すなら小さな指示1本（自己レビューの提案）
+
 ## 報告
 
 - 状態: 完了
@@ -104,20 +109,19 @@ CHAT-1208-AIC-89・92 で 404 のページの共通ナビを新しい形にし�
 - 確認用URL: プレビューあり（URL は最終報告）。/404.html・無いパス・/pro/ の下の無いパスを明暗で本番と比べ、色はすべて同じ（`## 経過`「手順2」の表）
 - マージ: 済（59e9299932）。`Workers Builds: mj` success、本番の style.css から規則が消えたことを確かめた
 - issue: なし
-- 判断が必要なこと:
-  - style.css の同じ節の頭のコメント「.mj-nav-new〈navbar.js が houou/ だけに付ける〉」が古い（今は log/・pro/・top/・title/・404 など、白地のナビのページすべてに付く）。この指示の範囲の外なので直していない。直すなら小さな指示1本（自己レビューの提案）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 59e92999）: https://github.com/retroeater/mj-logs/tree/main/guide/59e92999
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/59e92999/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

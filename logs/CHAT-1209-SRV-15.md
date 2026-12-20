@@ -62,6 +62,12 @@ CHAT-1209-SRV-14 で判断待ちにした規則の追記（docs/new-page-checkli
 - マージ: 再fetchして `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1209-srv:cloudflare` で dbf0b2c29f..ee03f378dd
 - マージの後の自動処理: 約10分の間、ee03f378dd に check-runs は0件、Actions の実行も0件（Workers Builds のビルドは出ていない。ページの再生成も動いていない）。公開対象のファイルは変わっていないので、本番の見え方は確かめていない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 指示文の「chat-routines.md の1行の直しと3行の追記」は実物では「1行の直しと2行の追記」（4件のうち1件は既存の行の直し）。site-review.md の SRV-15 の節は実物の数で書いた
+  - 知見3の行を docs/notes/chat-side-operations.md へ寄せるかは、指示どおり扱っていない
+
 ## 報告
 
 - 状態: 完了
@@ -71,21 +77,19 @@ CHAT-1209-SRV-14 で判断待ちにした規則の追記（docs/new-page-checkli
 - 確認用URL: なし（ドキュメントのみ）
 - マージ: 済み（ee03f378dd。このログは docs/logs のみの追いの push で入れる）
 - issue: なし
-- 判断が必要なこと:
-  - 指示文の「chat-routines.md の1行の直しと3行の追記」は実物では「1行の直しと2行の追記」（4件のうち1件は既存の行の直し）。site-review.md の SRV-15 の節は実物の数で書いた
-  - 知見3の行を docs/notes/chat-side-operations.md へ寄せるかは、指示どおり扱っていない
+- 判断が必要なこと: なし
 - 未確認の項目: Workers Builds のビルドが ee03f378dd で出なかった理由（docs のみの変更で抑えられた見込み。ここからは検証できない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4047670f）: https://github.com/retroeater/mj-logs/tree/main/guide/4047670f
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4047670f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d1387058.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

@@ -67,6 +67,10 @@
 - #665 に、案6 を見送ったことと #725 への参照を1行コメントした（本文・状態〈open〉・ラベル〈状況: 保留〉は変えていない）: https://github.com/retroeater/mj/issues/665#issuecomment-7499981311
 - 自己レビュー（新しい文脈のサブエージェント）は、コード・生成物・ワークフロー・配信設定を変えていないので行っていない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと: CHAT-1207-MAP-01 の案5・案6 の行に付けた印「→ 見送り:」は、docs/decisions/README.md の書き方（「→ 置き換え」「→ 取り下げ: …」）に無い語。判断の結論を示す語として選んだ（「→ 済:」の前例はある）。README に足すかはチャット側の判断
+
 ## 報告
 
 - 状態: 完了
@@ -76,19 +80,19 @@
 - 確認用URL: なし（ページは変えていない）
 - マージ: 済（`e864339254..7505e340ee`。ドキュメントのみ〈docs/decisions・docs/logs〉の変更。最終ログは docs/logs のみの追いの push で入れる）
 - issue: #725（着手中・結果のコメント、closed〈not planned〉）、#665（1行コメント。open・保留のまま）
-- 判断が必要なこと: CHAT-1207-MAP-01 の案5・案6 の行に付けた印「→ 見送り:」は、docs/decisions/README.md の書き方（「→ 置き換え」「→ 取り下げ: …」）に無い語。判断の結論を示す語として選んだ（「→ 済:」の前例はある）。README に足すかはチャット側の判断
+- 判断が必要なこと: なし
 - 未確認の項目: なし（CHAT-1208-MAP-05 の未確認の項目は、採らないので確かめない〈指示の前提〉）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7505e340）: https://github.com/retroeater/mj-logs/tree/main/guide/7505e340
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7505e340/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/7ee18d97.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

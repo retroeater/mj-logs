@@ -75,6 +75,12 @@ CHAT-1204-PRP-66 のプレビューへの平野さんの回答を入れ、PRP-66
 
 - 決定の記録: docs/decisions/pros.md と saikyo.md に 2026-12-04（CHAT-1204-PRP-67）の節。docs/notes/pro-pages.md・saikyo-page-design.md を直した。docs/logs/CHAT-1204-PRP-66.md の状態の末尾に ` / 続き: CHAT-1204-PRP-67` を足した
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - リーグの行（鳳凰戦・女流桜花）の「多い方」の太字は、チップがもともと太字なので見分けられない（前から docs に「チップの上では見えない」とある仮置き。この指示では変えていない）
+  - 雛形の行の欠け: なし
+
 ## 報告
 
 - 状態: 完了
@@ -84,21 +90,19 @@ CHAT-1204-PRP-66 のプレビューへの平野さんの回答を入れ、PRP-66
 - 確認用URL: 本番 https://ryoei.pro/saikyo/vs/ ・ https://ryoei.pro/pro/compare/（pro/ は noindex・未公開）
 - マージ: 済（8c09e3ae3。PRP-66・67 の分。マージの後の作り直しは差なし）
 - issue: #641
-- 判断が必要なこと:
-  - リーグの行（鳳凰戦・女流桜花）の「多い方」の太字は、チップがもともと太字なので見分けられない（前から docs に「チップの上では見えない」とある仮置き。この指示では変えていない）
-  - 雛形の行の欠け: なし
+- 判断が必要なこと: なし
 - 未確認の項目: ブラウザ・iPhone の実機での本番の見え方（HTML と配信ファイルの中身だけ確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 66d85d4a）: https://github.com/retroeater/mj-logs/tree/main/guide/66d85d4a
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/66d85d4a/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3a03d456.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

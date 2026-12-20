@@ -84,6 +84,13 @@ CHAT-1205-PRP-86 で洗い出した、もうどこからも使われていない
   - 本番（UA mj-internal、13:04 UTC）: `/assets/share.js`・`/img/x.png`・`/img/note.svg`・`/img/youtube.svg`・`/img/box-arrow-up-right.svg`・`/img/download.svg` はすべて 404（比べに残した `/img/avatar.svg` は 200）。`/style.css` に `.mj-share-btn-round {`・`googlechart` は0件。ブラウザでの見え方は確かめていない（使われていない規則だけを消したので見た目は変わらない見込み）
 - #530: 消したもの・マージの SHA・決定の3項目の結末を書いたコメントを付けて閉じた（`gh api -X PATCH`。「状況:」ラベルは無かった）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 次の指示（CHAT-1205-PRP-88）の対象は PRP-86 の表 #29〜#32（pro_stats.fetch_sources の要らない読み込み・ワークフローのコメント・check-assets の許可の一覧・promo_video/houou_race）。この指示では触っていない
+  2. docs/notes/design.md の表の `style.css:NNN` の行番号は前から古く、この削除でさらにずれた（自己レビューの指摘2）。直すか、行番号の参照をやめるか
+  3. #28 `fetch_x_posts.STATUS_RE` は決定どおり残した（work/1103-ryo5 の扱い待ち）
+
 ## 報告
 - 状態: 完了
 - ブランチ: work/1205-prp-clean
@@ -92,22 +99,19 @@ CHAT-1205-PRP-86 で洗い出した、もうどこからも使われていない
 - 確認用URL: なし
 - マージ: 済（cloudflare a85fe38fc。承認済み〈チャットで、21:47〉。止まる条件には当たらなかった）
 - issue: #530 を閉じた
-- 判断が必要なこと:
-  1. 次の指示（CHAT-1205-PRP-88）の対象は PRP-86 の表 #29〜#32（pro_stats.fetch_sources の要らない読み込み・ワークフローのコメント・check-assets の許可の一覧・promo_video/houou_race）。この指示では触っていない
-  2. docs/notes/design.md の表の `style.css:NNN` の行番号は前から古く、この削除でさらにずれた（自己レビューの指摘2）。直すか、行番号の参照をやめるか
-  3. #28 `fetch_x_posts.STATUS_RE` は決定どおり残した（work/1103-ryo5 の扱い待ち）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0ce10934）: https://github.com/retroeater/mj-logs/tree/main/guide/0ce10934
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0ce10934/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

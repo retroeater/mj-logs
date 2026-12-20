@@ -134,6 +134,13 @@ origin/cloudflare（0039877faf、48コミット）を merge。衝突は2つで�
 - #429: 廃止の理由とマージの SHA をコメントし（issuecomment-7539193529）、「状況: 保留」のラベルを外して not planned で閉じた
 - #692: 消したもの・移したもの・確かめたこと・マージの SHA・12/9 の books の件数・別に扱うことをコメントした（issuecomment-7539194388）。開けたまま
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 指示の「top/ の書籍の面」は、取り込みで入った TOP-38 の切り替えにより生成物の `index.html` に移っていた。同じ面を `/` で確かめ、止めずに進めた
+  2. 取り込みの衝突で handover の「最終更新」が4行になったので、いちばん古い行（「5章の表の issue の状態を確かめ、済んだことの記述を外した」）を外した（3行以内の規則による）
+  3. 指示の前提のとおり、後の指示に残したもの: static-generation.md の「ページの一覧」の冒頭の books/ の項目と cloudflare.md の books/ の行（TOP-38 はマージ済みになった）、generate_saikyo_pages.py・generate_video_wayhome.py の img/ogp.png の古いコメント、同期の「更新 1件」の中身
+
 ## 報告
 
 - 状態: 完了（books/ の廃止を cloudflare にマージし、本番で 404 と pro/・トップの面が今までどおりであることを確かめた）
@@ -143,22 +150,19 @@ origin/cloudflare（0039877faf、48コミット）を merge。衝突は2つで�
 - 確認用URL: なし
 - マージ: 済（34d02ec9fd）
 - issue: #429（not planned で閉じた）、#692（結果をコメント。開けたまま）
-- 判断が必要なこと:
-  1. 指示の「top/ の書籍の面」は、取り込みで入った TOP-38 の切り替えにより生成物の `index.html` に移っていた。同じ面を `/` で確かめ、止めずに進めた
-  2. 取り込みの衝突で handover の「最終更新」が4行になったので、いちばん古い行（「5章の表の issue の状態を確かめ、済んだことの記述を外した」）を外した（3行以内の規則による）
-  3. 指示の前提のとおり、後の指示に残したもの: static-generation.md の「ページの一覧」の冒頭の books/ の項目と cloudflare.md の books/ の行（TOP-38 はマージ済みになった）、generate_saikyo_pages.py・generate_video_wayhome.py の img/ogp.png の古いコメント、同期の「更新 1件」の中身
+- 判断が必要なこと: なし
 - 未確認の項目: houou の変更（AIC-102〜104）を取り込んだ後の全ページの dry-run 比較はやり直していない（今回の差分とは重ならない。テストは取り込みの後に通した）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4f8e20da）: https://github.com/retroeater/mj-logs/tree/main/guide/4f8e20da
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4f8e20da/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/79a03355.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

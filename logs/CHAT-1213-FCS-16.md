@@ -90,29 +90,33 @@ Chat-Ref: CHAT-1213-FCS-16
 
 - 結論を引用したコメント（7661623016）。URL は書いていない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 結論: **取れない**（成績のページから）。今の取り込みが読む Ampai の成績のページには、その時点の合計ポイント・試合数・順位と今の帯しか無く、節ごとの点の列・過去の節の時点の表の切り替え・枠の履歴・途中で抜けた選手の節はどれも無い（`## 経過`「手順2」の (1)〜(4)）。決定のとおり、第1〜3節の取り込みはしない形になる
+  - 補足（未確認）: ページのタブの「卓一覧」（第k節n卓）に卓ごとの点が出ていれば、累計と順位だけは足し合わせて組み立てられる見込みがある。その時点の枠と途中で抜けた選手は分からず、同点の順位もこちらで決めることになる。確かめるなら、卓一覧のページを読む指示（コードを変えるか、1回取りに行く手段を決める）が要る
+  - 平野さんの認識（順位変動に第43期後期が入れば第1〜3節も埋まる）は今のコードと合う（`lib/houou_live.py` `build_units()` 153行、`generate_houou_pages.py` `load_live()` 1404行・`forecast_prob_files()` 1527行、`scripts/houou_forecast_calc.js` `calcRounds()` 183行）。切り替わるのは順位変動の「鳳凰」シートに `43-2` の行が入って作り直したときで、期の途中で一部の節だけを入れてもその時点で取り込みの表は使われなくなる。A1・A2 は通期（`43-0`）の行が入ったとき
+  - 指示文とガイド文の食い違い: 止まる条件「変わるのがログ（docs/logs/）のほかに及ぶ」と、CLAUDE.md「作業ログ」の「指示の完了時に決定節を `docs/decisions/<分野>.md` に足す」。CLAUDE.md の側に従い、`docs/decisions/houou.md` に FCS-16 の節を足した（ドキュメントのみ。コード・データは変えていない）
+
 ## 報告
 
 - 状態: 完了
 - 確認用URL: なし（ログと決定だけ）
 - マージ: ログと決定だけを cloudflare へ入れる（下の追いの push）
 - issue: #376（open のまま。本文・状態・ラベルは変えていない。コメント 7661578284〈着手中〉・7661623016〈結論〉）
-- 判断が必要なこと:
-  - 結論: **取れない**（成績のページから）。今の取り込みが読む Ampai の成績のページには、その時点の合計ポイント・試合数・順位と今の帯しか無く、節ごとの点の列・過去の節の時点の表の切り替え・枠の履歴・途中で抜けた選手の節はどれも無い（`## 経過`「手順2」の (1)〜(4)）。決定のとおり、第1〜3節の取り込みはしない形になる
-  - 補足（未確認）: ページのタブの「卓一覧」（第k節n卓）に卓ごとの点が出ていれば、累計と順位だけは足し合わせて組み立てられる見込みがある。その時点の枠と途中で抜けた選手は分からず、同点の順位もこちらで決めることになる。確かめるなら、卓一覧のページを読む指示（コードを変えるか、1回取りに行く手段を決める）が要る
-  - 平野さんの認識（順位変動に第43期後期が入れば第1〜3節も埋まる）は今のコードと合う（`lib/houou_live.py` `build_units()` 153行、`generate_houou_pages.py` `load_live()` 1404行・`forecast_prob_files()` 1527行、`scripts/houou_forecast_calc.js` `calcRounds()` 183行）。切り替わるのは順位変動の「鳳凰」シートに `43-2` の行が入って作り直したときで、期の途中で一部の節だけを入れてもその時点で取り込みの表は使われなくなる。A1・A2 は通期（`43-0`）の行が入ったとき
-  - 指示文とガイド文の食い違い: 止まる条件「変わるのがログ（docs/logs/）のほかに及ぶ」と、CLAUDE.md「作業ログ」の「指示の完了時に決定節を `docs/decisions/<分野>.md` に足す」。CLAUDE.md の側に従い、`docs/decisions/houou.md` に FCS-16 の節を足した（ドキュメントのみ。コード・データは変えていない）
+- 判断が必要なこと: なし
 - 未確認の項目: 卓一覧のページの中身（卓ごとの点が公開されているか）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c931d456）: https://github.com/retroeater/mj-logs/tree/main/guide/c931d456
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c931d456/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/335a729d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

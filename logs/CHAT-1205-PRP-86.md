@@ -126,6 +126,15 @@ Chat-Ref: CHAT-1205-PRP-86
 | 50 | ワークフロー | 29本すべて | — | 手動だけの3本（ask-weekly・check-sheets-reader・security-check）は先頭のコメントで手動だけと決めている。ほかは run-daily・weekly・monthly・push・ほかのワークフローから呼ばれる。`run:` の中のパスはすべて実在、`target_page` の値はすべて `--list` にある | 残す | 使っている（コメントの古さは 30・31） |
 | 51 | 配信設定 | `.assetsignore` の `.youtube_api_key`・`_headers` の `/pro/:slug/plans.ics` | — | 前者は鍵のファイルを誤って公開しない予防、後者は pro/ の1,098件に当たる | 残す | 意図して置いている |
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 表（`## 経過`「表」）は51行。「消す」26行（1〜26）、「要判断」6行（27〜32）、ほかは残す・凍結
+  2. 「消す」のうち、既に決まっているもの: 1（final_counts、2026-12-05）・2〜4（共有ボタンの共通部品、#530。#362 は closed なので条件を満たした）・17（#637 の S15 の残り）。ほかは使い手が無いという根拠だけなので、まとめて消してよいか
+  3. 「消す（外の参照）」の画像5つ（x.png・note.svg・youtube.svg・box-arrow-up-right.svg・download.svg）と assets/share.js: サイトの中の参照は0だが、配信しているので外からの直リンクは切れうる。消してよいか
+  4. 要判断: 27 `actions_dashboard.edges()`（テストだけ）・28 `fetch_x_posts.STATUS_RE`（work/1103-ryo5 が使う）・29 `pro_stats.fetch_sources()` の要らない4タブの読み込み（毎朝の check_ampai）・30 ワークフローのコメント2か所（work/1203-prp-yt が `target_page: jpml_pros` を指したまま）・31 check-assets.yml の旧ディレクトリ・ファイルの許可・32 promo_video/houou_race（撮る先のページが無い）
+  5. PRP-84 の訂正: 表の 5〜9（img/x.png・note.svg・youtube.svg・.mj-blank-line・pro_sheet.UPDATED）は PRP-84 で消すべきだった jpml_pros 専用の取りこぼし。PRP-84 のログの「lib/sns_icons が使う」は誤り（`## 経過` の訂正）
+
 ## 報告
 - 状態: 完了（消す・要判断の項目は平野さんの判断待ち）
 - ブランチ: work/1205-prp-audit
@@ -134,24 +143,19 @@ Chat-Ref: CHAT-1205-PRP-86
 - 確認用URL: なし
 - マージ: 済（docs/logs・docs/decisions のみ。指示の「マージ:」の行のとおり）
 - issue: #135 を閉じた（閉じる理由のコメント、「状況: 待ち」ラベルを外した）
-- 判断が必要なこと:
-  1. 表（`## 経過`「表」）は51行。「消す」26行（1〜26）、「要判断」6行（27〜32）、ほかは残す・凍結
-  2. 「消す」のうち、既に決まっているもの: 1（final_counts、2026-12-05）・2〜4（共有ボタンの共通部品、#530。#362 は closed なので条件を満たした）・17（#637 の S15 の残り）。ほかは使い手が無いという根拠だけなので、まとめて消してよいか
-  3. 「消す（外の参照）」の画像5つ（x.png・note.svg・youtube.svg・box-arrow-up-right.svg・download.svg）と assets/share.js: サイトの中の参照は0だが、配信しているので外からの直リンクは切れうる。消してよいか
-  4. 要判断: 27 `actions_dashboard.edges()`（テストだけ）・28 `fetch_x_posts.STATUS_RE`（work/1103-ryo5 が使う）・29 `pro_stats.fetch_sources()` の要らない4タブの読み込み（毎朝の check_ampai）・30 ワークフローのコメント2か所（work/1203-prp-yt が `target_page: jpml_pros` を指したまま）・31 check-assets.yml の旧ディレクトリ・ファイルの許可・32 promo_video/houou_race（撮る先のページが無い）
-  5. PRP-84 の訂正: 表の 5〜9（img/x.png・note.svg・youtube.svg・.mj-blank-line・pro_sheet.UPDATED）は PRP-84 で消すべきだった jpml_pros 専用の取りこぼし。PRP-84 のログの「lib/sns_icons が使う」は誤り（`## 経過` の訂正）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6e8a876b）: https://github.com/retroeater/mj-logs/tree/main/guide/6e8a876b
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6e8a876b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

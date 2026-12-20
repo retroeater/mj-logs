@@ -92,6 +92,12 @@
 
 - #692 に結果をコメントした
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 「更新 1件」の原因は一度きり: 12/9 の初回は取得日 12-06 の楽天データ（リンク70冊）で書いた。その後、PRP-133 の取り直し（777e0f8ccd）で secret trip（9784775606186）にリンクが付き、説明欄が「空 → 楽天の URL」になる差が出た。12/10 の「更新 38件」も同じ種類で、PRP-135 の取り直し（7da0f658d1、リンク 70 → 108冊）による 108 − 70 = 38冊の説明欄の書き足し。12/10 の書き込みの後の dry-run は更新 0。直す必要は無い見込み
+  2. 今後も更新が出る場面: 楽天データのリンクが変わったとき（週次と手動の `all` の取り直しで、新しい本が見つかる・URL が変わる）。取得日だけ進む30日ごとの書き直しでは更新は出ない。取り直しが89日以上止まると、期限切れで108冊すべての説明欄を空にする更新が一度に出る見込み（コードを読んだ推定）。それぞれ正しい振る舞いとみなしてよいか
+
 ## 報告
 
 - 状態: 完了（調べだけ。12/10 の books は追加 0 / 更新 38 / 削除 0 / 警告 0 を書き込み、今の dry-run は 0 / 0 / 0 / 0。毎日の書き直しにはなっていない）
@@ -101,21 +107,19 @@
 - 確認用URL: なし
 - マージ: ログと決定だけを cloudflare へ入れた
 - issue: #692（着手中と結果をコメント。開けたまま）
-- 判断が必要なこと:
-  1. 「更新 1件」の原因は一度きり: 12/9 の初回は取得日 12-06 の楽天データ（リンク70冊）で書いた。その後、PRP-133 の取り直し（777e0f8ccd）で secret trip（9784775606186）にリンクが付き、説明欄が「空 → 楽天の URL」になる差が出た。12/10 の「更新 38件」も同じ種類で、PRP-135 の取り直し（7da0f658d1、リンク 70 → 108冊）による 108 − 70 = 38冊の説明欄の書き足し。12/10 の書き込みの後の dry-run は更新 0。直す必要は無い見込み
-  2. 今後も更新が出る場面: 楽天データのリンクが変わったとき（週次と手動の `all` の取り直しで、新しい本が見つかる・URL が変わる）。取得日だけ進む30日ごとの書き直しでは更新は出ない。取り直しが89日以上止まると、期限切れで108冊すべての説明欄を空にする更新が一度に出る見込み（コードを読んだ推定）。それぞれ正しい振る舞いとみなしてよいか
+- 判断が必要なこと: なし
 - 未確認の項目: 12/10 の更新38件の書名（サマリに先頭3件しか出ない）。シートの行ごとの中身の比べ（読み取りを足さないとできないので、件数の一致で代えた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 61ce39a3）: https://github.com/retroeater/mj-logs/tree/main/guide/61ce39a3
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/61ce39a3/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b324a3a6.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

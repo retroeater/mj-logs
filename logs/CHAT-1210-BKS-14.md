@@ -114,6 +114,12 @@ Chat-Ref: CHAT-1210-BKS-14
 - 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1210-bks:cloudflare`（635f0eaa50..6667d7a338）。差分は docs/notes/chat-side-operations.md・docs/notes/handover-archive-2026.md・docs/decisions/operations.md・docs/logs/ だけ
 - マージした時点の chat-side-operations.md は 23548 バイト
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 足した一句は、案の文面のままだと純増の検知のしきい値を 62 バイト超えるため詰めた。直す前は「外の通信（HEAD・API）で動く数は、同じ実行をもう1回行い、それでも外れたら止まる、の形にする」、直した後は「外の通信（HEAD・API）で動く数は、同じ実行をもう1回行い、それでも外れたら止まる形に、外部のデータに依る件数は0件でなく変更前の `origin/cloudflare` との一致で書く」。「シート」「同期の dry-run」の例は事例（archive）の側にしかない。例を行に戻すなら、同じ量を docs/notes/ へ移す整理が要る
+  2. 容量は 23454 → 23548 バイト（警告域 25600 まで 2052、上限 27648 まで 4100、純増の検知のしきい値 23552 まで 4）。次に足すと純増の検知が警告する
+
 ## 報告
 
 - 状態: 完了（chat-side-operations.md「止まる条件と検証の指定」の3つめの行を拡張し、事例を handover-archive-2026.md に置いた。同期の件数を status.md に出す件を #742 に起票した）
@@ -123,21 +129,19 @@ Chat-Ref: CHAT-1210-BKS-14
 - 確認用URL: なし
 - マージ: 済（6667d7a338）
 - issue: #742「同期のジョブの件数（追加・更新・削除・警告）を mj-logs の actions/status.md に出す」（起票）
-- 判断が必要なこと:
-  1. 足した一句は、案の文面のままだと純増の検知のしきい値を 62 バイト超えるため詰めた。直す前は「外の通信（HEAD・API）で動く数は、同じ実行をもう1回行い、それでも外れたら止まる、の形にする」、直した後は「外の通信（HEAD・API）で動く数は、同じ実行をもう1回行い、それでも外れたら止まる形に、外部のデータに依る件数は0件でなく変更前の `origin/cloudflare` との一致で書く」。「シート」「同期の dry-run」の例は事例（archive）の側にしかない。例を行に戻すなら、同じ量を docs/notes/ へ移す整理が要る
-  2. 容量は 23454 → 23548 バイト（警告域 25600 まで 2052、上限 27648 まで 4100、純増の検知のしきい値 23552 まで 4）。次に足すと純増の検知が警告する
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7cac5f53）: https://github.com/retroeater/mj-logs/tree/main/guide/7cac5f53
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7cac5f53/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

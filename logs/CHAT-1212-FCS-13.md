@@ -84,6 +84,14 @@ Chat-Ref: CHAT-1212-FCS-13
 - cloudflare が1コミット（docs/logs のみ、CHAT-1212-TOP-70）進んでいたので取り込んだ（衝突なし）
 - push の直前に再 fetch し、祖先の確かめが真、送る分は `docs/decisions/houou.md` と `docs/logs/CHAT-1212-FCS-13.md` だけ。push の出力: `ab93899bea..5f8d26bc69  work/1212-fcs -> cloudflare`
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 指示文の食い違い: 手順2 の「段2 の手順を指す。書き写さない」と、目的が沿うよう求める docs/new-page-checklist.md 段1 の「本文は段2のチェックリストを写し」が食い違った。ルールの側（段1）を優先して段2 を #758 に写した（`## 経過`「手順2」）
+  - ラベル: 昇降級予測だけの「対象:」のラベルは無いので付けていない。作るかは判断待ち（今は「分野: UI/UX」「対象: houou_leagues」）
+  - #758 のメニュー（navbar）の位置と、公開が #376 の取り込みの確かめを待つかは「未定（平野さんが決める）」と書いた
+  - #376 を閉じる時期: `import-houou-ampai.yml` の cloudflare での初回の手動実行と確かめの後に伺う
+
 ## 報告
 
 - 状態: 完了
@@ -91,23 +99,19 @@ Chat-Ref: CHAT-1212-FCS-13
 - マージ: 済み（ドキュメントのみ。docs/logs と docs/decisions を cloudflare へ入れる）
 - issue: 起票 #758「昇降級予測（houou/forecast/）を公開する」 https://github.com/retroeater/mj/issues/758 （open）。#376 は open のまま（コメント 7637862769〈着手中〉・7637878721〈公開の段を移したことと残る作業〉）
 - 変更: #758 の起票、#376 へのコメント、`docs/decisions/houou.md` に FCS-13 の節
-- 判断が必要なこと:
-  - 指示文の食い違い: 手順2 の「段2 の手順を指す。書き写さない」と、目的が沿うよう求める docs/new-page-checklist.md 段1 の「本文は段2のチェックリストを写し」が食い違った。ルールの側（段1）を優先して段2 を #758 に写した（`## 経過`「手順2」）
-  - ラベル: 昇降級予測だけの「対象:」のラベルは無いので付けていない。作るかは判断待ち（今は「分野: UI/UX」「対象: houou_leagues」）
-  - #758 のメニュー（navbar）の位置と、公開が #376 の取り込みの確かめを待つかは「未定（平野さんが決める）」と書いた
-  - #376 を閉じる時期: `import-houou-ampai.yml` の cloudflare での初回の手動実行と確かめの後に伺う
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 295ab2e5）: https://github.com/retroeater/mj-logs/tree/main/guide/295ab2e5
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/295ab2e5/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

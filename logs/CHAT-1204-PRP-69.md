@@ -109,6 +109,13 @@ pro/ の公開の前に入れると決めていた残りのうち、3つを入�
   - マージの後の「ページの再生成」「サイトマップの lastmod の同期」は success で、コミットは増えていない。本番の `Workers Builds: mj` は success（本番ビルド失敗の検知は skipped）
   - 本番: pro/・pro/<slug>/・pro/compare/ は noindex のまま。本番の pro/compare/ の HTML が新しい部品（`mj-saikyo-n-vs-card`）で、本番の pro.js が 686ccf2de の版であることを確かめた（ブラウザでの見え方は本番では見ていない）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 比較ページの「変更」のボタンは、saikyo/vs/ の部品に含まれるのでそろえて残した（決定では「外してよい」）。外すなら別の指示で
+  - pro.js が league.js の照合（`mjSearch`）に頼るようになった。今はすべてのページが league.js を先に読む。共通のファイルに分けると公開中のページの `<script>` が増えるので分けていない
+  - `docs/new-page-checklist.md`「localStorage の規約」は、使っているキーがすべて載っていたので変えていない
+
 ## 報告
 
 - 状態: 完了
@@ -118,22 +125,19 @@ pro/ の公開の前に入れると決めていた残りのうち、3つを入�
 - 確認用URL: なし
 - マージ: 済（686ccf2de）
 - issue: #641・#695
-- 判断が必要なこと:
-  - 比較ページの「変更」のボタンは、saikyo/vs/ の部品に含まれるのでそろえて残した（決定では「外してよい」）。外すなら別の指示で
-  - pro.js が league.js の照合（`mjSearch`）に頼るようになった。今はすべてのページが league.js を先に読む。共通のファイルに分けると公開中のページの `<script>` が増えるので分けていない
-  - `docs/new-page-checklist.md`「localStorage の規約」は、使っているキーがすべて載っていたので変えていない
+- 判断が必要なこと: なし
 - 未確認の項目: ✕ の直しの iPhone・Safari・Firefox の実機での動き（Chromium で Safari の動きをまねて確かめただけ）。本番のブラウザでの見え方
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 686ccf2d）: https://github.com/retroeater/mj-logs/tree/main/guide/686ccf2d
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/686ccf2d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/3a03d456.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

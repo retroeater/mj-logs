@@ -60,6 +60,10 @@ CHAT-1205-PRP-84 で作った旧「連盟プロ」`jpml_pros.html` の退役（#
   - 本番（UA mj-internal、09:20 UTC）: `/jpml_pros.html` → 301 `https://ryoei.pro/pro/`、`/jpml_pros.html?name=白鳥翔` → 301 `https://ryoei.pro/pro/sho.shiratori.23/`。あわせて `/style.css` に `pros_table` 0件、`/jpml_pros.js` は 404（新しい版が配信されている）。ブラウザでの見え方は確かめていない（見た目は変えていない）
 - 手順3: #645・#596・#547・#237 に PRP-84 の案の文＋マージの SHA のコメントを付けて閉じた（completed）。#645 の「状況: 待ち」ラベルを外した（ほかの3件は「状況:」ラベル無し）。`gh issue close` はこの環境では使えない（porcelain が拒否される）ため、`gh api -X PATCH repos/retroeater/mj/issues/<n> -f state=closed` で閉じた。#135 は閉じず、着手中のコメントを「中断」の旨（件数0・CSP に外す行が無い・判断待ち）に書き換えた（「状況: 待ち」ラベルは残したまま）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと: PRP-84 の「判断が必要なこと」の 4（work/1205-top と重なる文書5か所）・5（残した項目: `final_counts()`・`pro_stats.fetch_sources()` の読む範囲・ワークフローのコメント2か所・`fetch_youtube_channels.py`）と #135 を閉じるか（指示どおりこの指示では扱っていない）
+
 ## 報告
 - 状態: 完了
 - ブランチ: work/1205-prp-retire
@@ -68,19 +72,19 @@ CHAT-1205-PRP-84 で作った旧「連盟プロ」`jpml_pros.html` の退役（#
 - 確認用URL: なし
 - マージ: 済（cloudflare ad0daefcc。承認済み〈チャットで、2026-12-05 18:14〉）
 - issue: #645・#596・#547・#237 を閉じた。#135 は開いたまま（中断のコメント）
-- 判断が必要なこと: PRP-84 の「判断が必要なこと」の 4（work/1205-top と重なる文書5か所）・5（残した項目: `final_counts()`・`pro_stats.fetch_sources()` の読む範囲・ワークフローのコメント2か所・`fetch_youtube_channels.py`）と #135 を閉じるか（指示どおりこの指示では扱っていない）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 31aad417）: https://github.com/retroeater/mj-logs/tree/main/guide/31aad417
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/31aad417/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

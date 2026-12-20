@@ -205,6 +205,10 @@ Chat-Ref: CHAT-1211-RSC-44
 - work/1211-rsc-log は RSC-43 で cloudflare へマージ済み（origin/cloudflare の祖先）。ローカルのブランチを消さずに `git merge --ff-only origin/cloudflare` で早送りし、origin/cloudflare と同じ所から始めて、このログを work/1209-rsc から写した
 - 差分を見直した: origin/cloudflare との差はこのログだけ。docs/decisions は変えていない。コミットメッセージに閉じるキーワードは無い
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- エラー: 国立国会図書館の OpenSearch が 429 を返し続け、50冊のうち14冊で止まった（上の判断が必要なこと 1）
+
 ## 報告
 
 - 状態: 完了
@@ -218,17 +222,17 @@ Chat-Ref: CHAT-1211-RSC-44
 - 未確認の項目:
   - 国立国会図書館の 429 の上限（何秒に1回なら通るか）。応答の Retry-After の値はログに出していない
   - 「候補の調べもの」の run 47899610594（cloudflare、jobs の無いまま queued）は触っていない
-- エラー: 国立国会図書館の OpenSearch が 429 を返し続け、50冊のうち14冊で止まった（上の判断が必要なこと 1）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a340be93）: https://github.com/retroeater/mj-logs/tree/main/guide/a340be93
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a340be93/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4c5b8a07.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

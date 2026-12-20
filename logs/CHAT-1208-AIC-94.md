@@ -115,6 +115,13 @@ AI 検索で今の鳳凰位などを聞くと、選手の答えの最初の文�
 
 - 外れなし。revert しない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 対象は4人（鳳凰戦: 土田浩翔・白鳥翔・阿部孝則、女流桜花: 清水香織）。前提にあった白鳥翔の「第43期」の行はデータにまだ無く、今の文は「第42期は鳳凰位として迎え」。土田浩翔・阿部孝則は迎えた期の行で記録が終わっている人（今の鳳凰位ではない）で、判定に当たるので同じ文になる
+  - 文は `seatAnswer()` に合わせて「リーグ戦」、女流桜花は「女流桜花として迎え」にした（チャット側の例は「リーグ」「桜花」）
+  - データの側: 阿部孝則は第19・20・21期の鳳凰位だが、迎えた期の行は第22期だけ（第20・21期の行が無い）。答えは「第22期は鳳凰位として迎え…リーグ戦に出た最後の第19期は…」になる。成績のシートを直すかは平野さんの判断
+
 ## 報告
 
 - 状態: 完了
@@ -124,22 +131,19 @@ AI 検索で今の鳳凰位などを聞くと、選手の答えの最初の文�
 - 確認用URL: なし（Worker の変更。本番に6問を送って確かめた。`## 経過`「本番の確かめ」）
 - マージ: 済（1ea3081bda）。`Workers Builds: mj-ask` success。「白鳥翔について知りたい」の鳳凰戦の最初の文は決定の形、固定の5問は前と同じ事実
 - issue: なし
-- 判断が必要なこと:
-  - 対象は4人（鳳凰戦: 土田浩翔・白鳥翔・阿部孝則、女流桜花: 清水香織）。前提にあった白鳥翔の「第43期」の行はデータにまだ無く、今の文は「第42期は鳳凰位として迎え」。土田浩翔・阿部孝則は迎えた期の行で記録が終わっている人（今の鳳凰位ではない）で、判定に当たるので同じ文になる
-  - 文は `seatAnswer()` に合わせて「リーグ戦」、女流桜花は「女流桜花として迎え」にした（チャット側の例は「リーグ」「桜花」）
-  - データの側: 阿部孝則は第19・20・21期の鳳凰位だが、迎えた期の行は第22期だけ（第20・21期の行が無い）。答えは「第22期は鳳凰位として迎え…リーグ戦に出た最後の第19期は…」になる。成績のシートを直すかは平野さんの判断
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ea3081b）: https://github.com/retroeater/mj-logs/tree/main/guide/1ea3081b
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ea3081b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

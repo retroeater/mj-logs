@@ -110,6 +110,10 @@ CHAT-1208-AIC-93 で入れた log/ の答えでは、年を言わない月の問
 
 - 外れなし。revert しない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- エラー: 本番に送る問いの組み立ての誤り（上の未確認の項目）
+
 ## 報告
 
 - 状態: 完了
@@ -121,17 +125,17 @@ CHAT-1208-AIC-93 で入れた log/ の答えでは、年を言わない月の問
 - issue: #726 に直さなかった提案（「先月」で lead が言っていない月を引く）をコメントした（https://github.com/retroeater/mj/issues/726#issuecomment-7515406997 ）。#726 は open のまま
 - 判断が必要なこと: なし（仮置き2つは決定として記録した）
 - 未確認の項目: 固定の5問目「白鳥翔の第40期の成績は？」を本番に送っていない（送る問いを AIC-94 の並びから写し違え、代わりに「白鳥翔について知りたい」を送った。割り当ての7問を使い切った）。この指示の差分は5大会の流れ（期で絞った player を含む）に触れておらず、テストでは変わらないことを確かめている。本番で確かめるなら翌日に1問
-- エラー: 本番に送る問いの組み立ての誤り（上の未確認の項目）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 15422099）: https://github.com/retroeater/mj-logs/tree/main/guide/15422099
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/15422099/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

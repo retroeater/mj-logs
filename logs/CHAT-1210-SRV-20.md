@@ -69,6 +69,17 @@ Chat-Ref: CHAT-1210-SRV-20
 
 - 決定（master を消す案A）は、CLAUDE.md「作業ログ」の決まりにより docs/decisions/site-review.md に記録した（指示文の止まる条件「ログのほかのファイルを変える必要が出た」とは、ログと決定を一緒に入れる決まりの側を優先した）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 前提の (1)〜(4) の結果:
+    - (1) 既定のブランチでない: 満たす（既定は `cloudflare`）
+    - (2) master にあって cloudflare に無いコミットが0件: 満たす（`ahead_by: 0`。master の唯一のコミット「Initial commit」〈2020-04-06〉は cloudflare の祖先）
+    - (3) 保護の規則が無い: 満たす（branch protection なし・ruleset なし）
+    - (4) ワークフロー・hook・スクリプト・ガイド文書が今のブランチとしての master を指していない: 満たす（0件。当たったのはホスト名 `master.ma-jan.or.jp` の1件だけ）
+  - 結論: 消してよい（平野さんの手作業。GitHub のブランチ一覧で master を削除）
+  - docs/decisions/site-review.md に決定を足した。指示文の止まる条件「ログのほかのファイルを変える必要が出た」に字面では当たるが、CLAUDE.md の「指示の完了時に決定を docs/decisions に足す」「マージしない指示もログと決定を入れる」の決まりを優先した
+
 ## 報告
 
 - 状態: 完了
@@ -78,26 +89,19 @@ Chat-Ref: CHAT-1210-SRV-20
 - 確認用URL: なし
 - マージ: ログと決定を cloudflare へ入れた（下の push）。master ブランチは消していない
 - issue: なし
-- 判断が必要なこと:
-  - 前提の (1)〜(4) の結果:
-    - (1) 既定のブランチでない: 満たす（既定は `cloudflare`）
-    - (2) master にあって cloudflare に無いコミットが0件: 満たす（`ahead_by: 0`。master の唯一のコミット「Initial commit」〈2020-04-06〉は cloudflare の祖先）
-    - (3) 保護の規則が無い: 満たす（branch protection なし・ruleset なし）
-    - (4) ワークフロー・hook・スクリプト・ガイド文書が今のブランチとしての master を指していない: 満たす（0件。当たったのはホスト名 `master.ma-jan.or.jp` の1件だけ）
-  - 結論: 消してよい（平野さんの手作業。GitHub のブランチ一覧で master を削除）
-  - docs/decisions/site-review.md に決定を足した。指示文の止まる条件「ログのほかのファイルを変える必要が出た」に字面では当たるが、CLAUDE.md の「指示の完了時に決定を docs/decisions に足す」「マージしない指示もログと決定を入れる」の決まりを優先した
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 77e3198b）: https://github.com/retroeater/mj-logs/tree/main/guide/77e3198b
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77e3198b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bb70698f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

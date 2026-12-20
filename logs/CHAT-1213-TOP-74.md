@@ -96,6 +96,12 @@ TOP のチャット（2026-12-11〜13、CHAT-1211-TOP-63〜CHAT-1212-TOP-73）�
 - 再 fetch で origin/cloudflare が進んでいた（RSC-51・TSF-08 のログと決定だけ）。取り込み（19f39303e3、衝突なし。入った差は docs/logs と docs/decisions の4ファイル）、作業ブランチに push
 - 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめ、`git push origin work/1213-top:cloudflare`: f2aa41604f..19f39303e3
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 未マージの work/1213-prp（CHAT-1213-PRP-177、判断待ち）も docs/decisions/operations.md の末尾に節を足している。あちらをマージするときに末尾の節の足し合わせの衝突になりうる（両方の節を残せば解ける。テストの行・同じ節ではないので止めなかった）
+  - #756 の項目 8 の文面に「jsdom を足さない 2026-12-11 の決定」が残っている（決定は CHAT-1212-TOP-73 で置き換え済み。この指示の範囲の外の issue 本文なので直していない）
+
 ## 報告
 
 - 状態: 完了
@@ -111,9 +117,7 @@ TOP のチャット（2026-12-11〜13、CHAT-1211-TOP-63〜CHAT-1212-TOP-73）�
 - ほかに直したもの: docs/notes/github-actions.md の check-assets.yml の行に、「共通の部品のテスト」の段が `scripts/tests/js/*.test.js` も回すこと（CLAUDE.md から参照する置き場が実物に合っていなかった）。docs/decisions/operations.md に「2026-12-13（CHAT-1213-TOP-74）」の節
 - 前提の確かめ: 検査のファイル7本と fake_dom.js、ガイド文に `fake_dom` が無いことは前提のとおり。要確認だった CI は check-assets.yml（手動実行、マージ前）の「共通の部品のテスト」の段だけで、run-daily は回さない
 - issue: なし
-- 判断が必要なこと:
-  - 未マージの work/1213-prp（CHAT-1213-PRP-177、判断待ち）も docs/decisions/operations.md の末尾に節を足している。あちらをマージするときに末尾の節の足し合わせの衝突になりうる（両方の節を残せば解ける。テストの行・同じ節ではないので止めなかった）
-  - #756 の項目 8 の文面に「jsdom を足さない 2026-12-11 の決定」が残っている（決定は CHAT-1212-TOP-73 で置き換え済み。この指示の範囲の外の issue 本文なので直していない）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
@@ -121,12 +125,12 @@ TOP のチャット（2026-12-11〜13、CHAT-1211-TOP-63〜CHAT-1212-TOP-73）�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d9f0ac7a）: https://github.com/retroeater/mj-logs/tree/main/guide/d9f0ac7a
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9f0ac7a/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

@@ -135,6 +135,10 @@ docs/decisions/title.md に足した
 
 - #720 に本番の SHA（403ccfa81）・まとめた形・比較の結果・平野さんの確認（iPhone の本番で問題なし、2026-12-07）・残しておくこと（`mj-title-cat` が JS だけの class になった件）と `Chat-Ref: CHAT-1207-FLT-11` をコメントし、閉じた（completed）。「状況:」ラベルは無かった。`gh issue close` はこの環境では使えない（gh の porcelain は拒否される）ので、同じ操作の REST（`PATCH /repos/retroeater/mj/issues/720`、`state=closed`）で閉じた
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと: テスト `test_handover_notes_table`（CHAT-1207-AIC-84 で足された `docs/notes/sheet-instructions.md` が handover.md 6章の表に無い）が cloudflare 074bfdbfb 以降で失敗している。本作業と無関係なので直していない。title/ の `mj-title-cat` が JS だけの class になった件は #720 のコメントに残した（直すかは別の指示）
+
 ## 報告
 
 - 状態: 完了（CSS の規則を1つの形にまとめて cloudflare へマージ、本番の Workers Builds: mj success。#720 を閉じた）
@@ -144,19 +148,19 @@ docs/decisions/title.md に足した
 - 確認用URL: なし（見た目を変えない書き換えのため、プレビューで止めず画素の比較で確かめた）
 - マージ: 済（403ccfa81）。選んだ形: title/ の形（pro/ の節の規則の対象を広げる）にそろえ、pro/ の節の規則を `:is(.mj-pro, .mj-title, .mj-live-n-filter)` に広げ、title/・live/ だけの規則を `:is(.mj-title, .mj-live-n-filter) …` の1組にし、live/ の `.mj-pro` の包みを外した。理由: title/ は本文の根が `.mj-title` で包みを足すと pro/ のほかの規則も当たるため、包みの形にはそろえられない。新しい class 名は作っていない
 - issue: #720（closed、completed）
-- 判断が必要なこと: テスト `test_handover_notes_table`（CHAT-1207-AIC-84 で足された `docs/notes/sheet-instructions.md` が handover.md 6章の表に無い）が cloudflare 074bfdbfb 以降で失敗している。本作業と無関係なので直していない。title/ の `mj-title-cat` が JS だけの class になった件は #720 のコメントに残した（直すかは別の指示）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cd26e34e）: https://github.com/retroeater/mj-logs/tree/main/guide/cd26e34e
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd26e34e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd26e34e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd26e34e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd26e34e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd26e34e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd26e34e/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9961f55d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

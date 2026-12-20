@@ -116,6 +116,12 @@ CHAT-1213-SRV-49 で見つかった同じ型の残り（効いていない `--mj
 - 本番の確かめ: `https://ryoei.pro/style.min.css` を UA `mj-internal` で1回取得し、HTTP 200、作業ブランチの style.min.css と同じ中身（`cmp` で一致）、消した3つの宣言が無いことを確かめた
 - コメント: #734（issuecomment-7664200486）・#528（issuecomment-7664200638）。#528 は同じ型の残りが見つかったので閉じていない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. #528 を閉じなかった。自己レビューで、同じ型（後の規則に上書きされて効いていない宣言）の残りが見つかったため。指示の前提は「残りが無ければ閉じてよい」
+  2. その残りを消すか: (a) `.mj-race.mj-houou-race` の `--mj-race-warm: #c2410c`（後の `.mj-race:is(.mj-houou, .mj-houou-race)` が同じ #c2410c の `var(--mj-n-up)` で上書き）と、それを指す直したばかりのコメント「R-01 の色〈--mj-race-warm〉」、(b) `.mj-houou-players` に残る6つの変数（`--mj-houou-text` ほか。`.mj-race.mj-houou-players` がすべて定め直す）と、上のコメントの「比較ページ(players/compare.html)」（いまリポジトリに無いページ）。消しても見た目は変わらない見込み
+
 ## 報告
 
 - 状態: 完了
@@ -125,21 +131,19 @@ CHAT-1213-SRV-49 で見つかった同じ型の残り（効いていない `--mj
 - 確認用URL: なし（本番に反映済み。本番の style.min.css が作業ブランチのものと一致することを確かめた。見た目の変更は無い）
 - マージ: 済（db6d8fbb8d。範囲 46481be3bc..db6d8fbb8d、2026-12-13 11:02 JST）。撮り比べは players/ の5ページ（23 画面）× 明暗 × 390/1280 で、画素の差は検索欄のノイズ（直す前どうしでも出る）だけ、計算済みスタイルの差は SVG の乱数の id だけ
 - issue: #734・#528（着手中・マージのコメント。どちらも閉じていない）
-- 判断が必要なこと:
-  1. #528 を閉じなかった。自己レビューで、同じ型（後の規則に上書きされて効いていない宣言）の残りが見つかったため。指示の前提は「残りが無ければ閉じてよい」
-  2. その残りを消すか: (a) `.mj-race.mj-houou-race` の `--mj-race-warm: #c2410c`（後の `.mj-race:is(.mj-houou, .mj-houou-race)` が同じ #c2410c の `var(--mj-n-up)` で上書き）と、それを指す直したばかりのコメント「R-01 の色〈--mj-race-warm〉」、(b) `.mj-houou-players` に残る6つの変数（`--mj-houou-text` ほか。`.mj-race.mj-houou-players` がすべて定め直す）と、上のコメントの「比較ページ(players/compare.html)」（いまリポジトリに無いページ）。消しても見た目は変わらない見込み
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ca5bad3）: https://github.com/retroeater/mj-logs/tree/main/guide/1ca5bad3
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ca5bad3/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

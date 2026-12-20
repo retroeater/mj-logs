@@ -83,6 +83,12 @@ Chat-Ref: CHAT-1204-PRP-73
 - マージの後: 「ページの再生成」run 47357864062・「サイトマップの lastmod の同期」run 47357864018 とも success（cloudflare に追加のコミットなし）。本番の `Workers Builds: mj`（278d410db）は success。本番の pro/taeko.nakano.30・ryo.ishikawa.34・yuumi.uotani.25 の HTML は noindex があり、年表（`pro_timeline`・「年表」）は0件
 - #641 にコメント（年表を外したことと #712）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 手順1 の「origin/work/1204-prp を消す」は、CLAUDE.md の「リモートのブランチは削除しない」と mj-git-guard に当たるため、消さずに force push（lease つき）で origin/cloudflare の上に付け替えた。結果は同じだが、指示文とやり方が違う
+  2. 「ログ先行 push」と手順1 の順が両立しない（先にログを push すると手順1 の確かめが崩れる）ため、ログのコミットをローカルで先に作り、付け替えの push で最初に push した
+
 ## 報告
 - 状態: 完了
 - ブランチ: work/1204-prp（PRP-72 の見本1の形は work/1204-prp-nenpyo に残す）
@@ -91,21 +97,19 @@ Chat-Ref: CHAT-1204-PRP-73
 - 確認用URL: なし
 - マージ: 済（278d410db）
 - issue: #641、#712（新規: 年表を公開の後に作る）
-- 判断が必要なこと:
-  1. 手順1 の「origin/work/1204-prp を消す」は、CLAUDE.md の「リモートのブランチは削除しない」と mj-git-guard に当たるため、消さずに force push（lease つき）で origin/cloudflare の上に付け替えた。結果は同じだが、指示文とやり方が違う
-  2. 「ログ先行 push」と手順1 の順が両立しない（先にログを push すると手順1 の確かめが崩れる）ため、ログのコミットをローカルで先に作り、付け替えの push で最初に push した
+- 判断が必要なこと: なし
 - 未確認の項目: ブラウザでの本番の見え方は確認していない（本番の HTML で確かめた。pro/ は未公開）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 278d410d）: https://github.com/retroeater/mj-logs/tree/main/guide/278d410d
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/278d410d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/23d19364.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

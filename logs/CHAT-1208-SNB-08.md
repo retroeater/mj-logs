@@ -139,6 +139,10 @@ CHAT-1208-SNB-07（#724）の判断待ちへの回答。Mつくは最強戦と�
 - マージしていない。2026-12-09 04:10 JST の SNS ブックの更新はマージ前の版（SNB-07 の版）で動くので、Sheets API が戻っていれば Mつくにだけ出ている人の X の空欄に「-」が入る。この指示では【2】を直さない（指示のとおり）。その朝の人数と名前は、続きの指示でその実行の出力から #724 に書く（このセッションは待たない）
 - #724 に状態のコメントを書き、ラベルを「状況: 待ち」に戻した: https://github.com/retroeater/mj/issues/724#issuecomment-7513937152
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- エラー: 作業ブランチの dry-run 2本が Google Sheets API の読み取りのタイムアウト（`ReadTimeoutError ... sheets.googleapis.com ... read timeout=60`）で失敗し、失敗したジョブの1回の再実行も同じく失敗した（run 48037311919・48037316014、attempt 1・2）
+
 ## 報告
 
 - 状態: 完了
@@ -154,17 +158,17 @@ CHAT-1208-SNB-07（#724）の判断待ちへの回答。Mつくは最強戦と�
   - マージ: 2026-12-09 04:10 JST の前にはできていない（その朝の更新はマージ前の版で動く）
 - 判断が必要なこと: なし（回答: CHAT-1208-SNB-10）
 - 未確認の項目: 作業ブランチの dry-run の件数（マージの条件3・4）。2026-12-09 04:10 JST の SNS ブックの更新で入る「-」の数
-- エラー: 作業ブランチの dry-run 2本が Google Sheets API の読み取りのタイムアウト（`ReadTimeoutError ... sheets.googleapis.com ... read timeout=60`）で失敗し、失敗したジョブの1回の再実行も同じく失敗した（run 48037311919・48037316014、attempt 1・2）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 30b39054）: https://github.com/retroeater/mj-logs/tree/main/guide/30b39054
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/30b39054/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

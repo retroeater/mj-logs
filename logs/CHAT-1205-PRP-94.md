@@ -127,6 +127,10 @@ Chat-Ref: CHAT-1205-PRP-94
 - 消すときの順番の注意: #1・#2・#3 はどのコードも読まないので、どの順でも生成は止まらない（`check_sheets_reader.py` はブック単位でタブ名を持たない）。#4 はコードの直しが先。#7・#8 は消しても生成は止まらない（読む列の位置〈A〜H、A・B・E〉を変えないこと。列を消すと右の列が詰まり、列の文字で読む `generate_saikyo_mens`・`generate_resource_efficiency` の値がずれる）。#9 の列も、名前で読むタブ（成績・マスタ・その他）は消しても止まらないが、見出しの必須の列を消すと止まる
 - コードのコメントの古い記述（今回は直さない。docs ではないため）: `sync-yotei.yml` の「gviz で読む」、`lib/sheets_write.py`・`lib/other_book.py`・`lib/video_book.py` の gviz・「リンクを知っている全員」の記述、`generate_houou_pages.py` の定数の無いコメント「『プロ』の読み…」
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと: `## 経過`「手順2」の表。消す候補3件（#1 R_タイトル戦_成績のタブ「対局」、#2 R_タイトル戦_マスタのタブ「リーグ」、#3 R_選手「プロ」の「出身地」の列〈見出しの確かめが要る〉）。要判断7件（#4 「鳳凰」「桜花」の「リーグキー」の列、#5 「所属」の「英語」の列、#6 予定表のタブ「【3】予定ID列の記録」、#7 mj_saikyo_mens の「2026-1」「2025」と「選手」の読まない列、#8 孤立牌の比較の「詳細」と「シート1」の読まない列、#9 見出しの分からない列〈15列ほど〉、#10 「最強戦」「良栄」の「表示」が Y でない行）。順番の注意: #4 は先にコード（`lib/pro_stats.py` の必須の見出し）を直さないと check-meibo と生成が止まる。#7・#8 は列の文字で読むので、読む列より左の列を消すと値がずれる。#1〜#3 はどの順でも止まらない。指示文の前提「役職の出典は控えとして残す〈決定〉」は、docs/decisions の文は「画面に出さない」だけで「残す」の文が無い（残すに分類した）
+
 ## 報告
 - 状態: 完了
 - ブランチ: work/1206-prp-sheets
@@ -135,19 +139,19 @@ Chat-Ref: CHAT-1205-PRP-94
 - 確認用URL: なし
 - マージ: 済（ドキュメントのみ。docs/logs・docs/decisions）
 - issue: なし（スプレッドシートは変えていない）
-- 判断が必要なこと: `## 経過`「手順2」の表。消す候補3件（#1 R_タイトル戦_成績のタブ「対局」、#2 R_タイトル戦_マスタのタブ「リーグ」、#3 R_選手「プロ」の「出身地」の列〈見出しの確かめが要る〉）。要判断7件（#4 「鳳凰」「桜花」の「リーグキー」の列、#5 「所属」の「英語」の列、#6 予定表のタブ「【3】予定ID列の記録」、#7 mj_saikyo_mens の「2026-1」「2025」と「選手」の読まない列、#8 孤立牌の比較の「詳細」と「シート1」の読まない列、#9 見出しの分からない列〈15列ほど〉、#10 「最強戦」「良栄」の「表示」が Y でない行）。順番の注意: #4 は先にコード（`lib/pro_stats.py` の必須の見出し）を直さないと check-meibo と生成が止まる。#7・#8 は列の文字で読むので、読む列より左の列を消すと値がずれる。#1〜#3 はどの順でも止まらない。指示文の前提「役職の出典は控えとして残す〈決定〉」は、docs/decisions の文は「画面に出さない」だけで「残す」の文が無い（残すに分類した）
+- 判断が必要なこと: なし
 - 未確認の項目: 列の見出しの名前と、行の条件ごとの件数（既存の読み取りの手段は見出し・値を出さない。取るにはスクリプトかワークフローの変更が要る）。R_良栄（BOOKS に無い）の実物のタブ
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4c187965）: https://github.com/retroeater/mj-logs/tree/main/guide/4c187965
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c187965/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/846f456d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

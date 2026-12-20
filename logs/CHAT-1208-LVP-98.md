@@ -153,6 +153,14 @@
 - #728: 本文の「このページで決めてあること」を直した（月表示のリンクは `month_url()` で祝日と7つを重ねる／行は7つで mj_書籍を足す項目は済み／残りの確かめ: mj_書籍の予定が同期の後に iCal と月表示に出るか）。末尾に Chat-Ref の行を足した。「状況: 待ち」のまま
 - `docs/notes/static-generation.md`「ページの一覧」の calendar/ の行は今の形と合っていたので直していない。前置きの文には calendar/ を足していない（work/1205-top が同じ行を変える）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 止まる条件の「未マージの work/ ブランチが同じ行・節を変えている」: work/1205-top が `docs/notes/static-generation.md`「ページの一覧」（同じ節の top/ の行と前置きの文）を変えている。calendar/ の行は別の行で、`git merge-tree` で work/1205-top の衝突はこのブランチの有無で変わらない（10ファイル、calendar/ の行は衝突の外）ことを確かめ、指示文の前提がこの重なりを書いていることから当たらないと読んでマージした。この読みでよいか
+  - 指示文の前提「再生成は `calendar/` だけで差分は出ない見込み」と実物の違い: `scripts/lib/icons.py` を含むので、マージの push の再生成は全30ページを選んだ（変わったのはシートの変更の `top/index.html` だけ）。マージの前に dry_run でコードによる差が無いことを確かめた
+  - 作業ブランチの先端 433ee740e9 に check-run「regenerate」の failure が付いている。dry_run の1回目で compare_ref に `cloudflare` と書いて参照が解けなかったもの（この指示の変更によるものではない。2回目は success）
+  - 文書のずれ（直していない。#727 にも書いた）: `docs/notes/redirects.md`「常設」の表（末尾スラッシュの 301 の列挙と「28行」）、`docs/notes/static-generation.md`「ページの一覧」の前置きの文に calendar/ が無い（work/1205-top のマージの後に足したい）
+
 ## 報告
 
 - 状態: 完了
@@ -162,11 +170,7 @@
 - 確認用URL: 本番 https://ryoei.pro/calendar/（未公開・noindex・メニュー未掲載）。シートの見出しが行の名前だけ（例「【連盟】道場部ゲスト」）
 - マージ: 済み（`5eecf1f372..ff2c7ab648`）。マージの条件の表は `## 経過`「マージの条件」（すべて通った）。自動再生成は30ページを生成し、c0cc5f8c5c で変わったのは `top/index.html` だけ（シートの変更。`calendar/` は差分なし）
 - issue: #727（マージの SHA・本番の確かめ・残りをコメントし、「状況: 待ち」を外して閉じた）、#728（本文の「このページで決めてあること」を更新。行は7つで mj_書籍の項目は済み、残りの確かめを追記。「状況: 待ち」のまま）
-- 判断が必要なこと:
-  - 止まる条件の「未マージの work/ ブランチが同じ行・節を変えている」: work/1205-top が `docs/notes/static-generation.md`「ページの一覧」（同じ節の top/ の行と前置きの文）を変えている。calendar/ の行は別の行で、`git merge-tree` で work/1205-top の衝突はこのブランチの有無で変わらない（10ファイル、calendar/ の行は衝突の外）ことを確かめ、指示文の前提がこの重なりを書いていることから当たらないと読んでマージした。この読みでよいか
-  - 指示文の前提「再生成は `calendar/` だけで差分は出ない見込み」と実物の違い: `scripts/lib/icons.py` を含むので、マージの push の再生成は全30ページを選んだ（変わったのはシートの変更の `top/index.html` だけ）。マージの前に dry_run でコードによる差が無いことを確かめた
-  - 作業ブランチの先端 433ee740e9 に check-run「regenerate」の failure が付いている。dry_run の1回目で compare_ref に `cloudflare` と書いて参照が解けなかったもの（この指示の変更によるものではない。2回目は success）
-  - 文書のずれ（直していない。#727 にも書いた）: `docs/notes/redirects.md`「常設」の表（末尾スラッシュの 301 の列挙と「28行」）、`docs/notes/static-generation.md`「ページの一覧」の前置きの文に calendar/ が無い（work/1205-top のマージの後に足したい）
+- 判断が必要なこと: なし
 - 未確認の項目:
   - mj_書籍の予定が、同期の後に iCal と月表示に出るか（2026-12-08 の時点で 0件。#728 に書いた）
   - 本番を実機で見た見え方（headless Chrome で確かめたのはプレビュー。本番は HTML が同じバイト列であることまで）
@@ -175,12 +179,12 @@
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ff2c7ab6）: https://github.com/retroeater/mj-logs/tree/main/guide/ff2c7ab6
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ff2c7ab6/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

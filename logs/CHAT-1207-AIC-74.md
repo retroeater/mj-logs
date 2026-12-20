@@ -155,6 +155,12 @@ AIC-73 の再現のスクリプト（1回目は各大会 player {name}、2回目
 - revert はしていない
 - #654 に結果と、2回目のレビューで見送った提案2件をコメントした: https://github.com/retroeater/mj/issues/654#issuecomment-7469922146
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - (b) の決定「5大会の名前を合わせて」を、並べて答える大会が2つ以上のときに、その大会の名前を合わせる形で入れた。問いの大会名で1つの大会に絞った問い（トップで「土田の鳳凰戦の成績」）と大会のページで1つの大会だけで答える問いは、今までどおりその大会で決める（5大会で決めると、その大会に記録の無い人が候補に入り、名字だけで1人に決まる問いが変わるため。マージの条件を優先した）。その1つの大会の経路では、記録の無い人（名前の索引にだけある人）が今までどおり候補に残りうる。こちらも直すなら別の指示で
+  - どれかの大会で完全一致する名前は、今までどおり大会ごとに引く（フルネームの答えを変えないため）。別の大会で部分一致の別の人に当たる混ざりが今のデータで5つの名前に残る（中村慎→中村慎吾・瞳→童瞳・近藤誠→近藤誠一・おかもと・たかし。コードに `簡略化:` で残した）
+
 ## 報告
 
 - 状態: 完了
@@ -164,21 +170,19 @@ AIC-73 の再現のスクリプト（1回目は各大会 player {name}、2回目
 - 確認用URL: なし（Worker はプレビューを持たない。本番の2問を経過に書いた）
 - マージ: 済（cloudflare c104b62f67。`Workers Builds: mj-ask` success。この報告は docs/logs だけの追いの push）
 - issue: #654 に着手中と結果（見送った提案2件を含む）をコメントした
-- 判断が必要なこと:
-  - (b) の決定「5大会の名前を合わせて」を、並べて答える大会が2つ以上のときに、その大会の名前を合わせる形で入れた。問いの大会名で1つの大会に絞った問い（トップで「土田の鳳凰戦の成績」）と大会のページで1つの大会だけで答える問いは、今までどおりその大会で決める（5大会で決めると、その大会に記録の無い人が候補に入り、名字だけで1人に決まる問いが変わるため。マージの条件を優先した）。その1つの大会の経路では、記録の無い人（名前の索引にだけある人）が今までどおり候補に残りうる。こちらも直すなら別の指示で
-  - どれかの大会で完全一致する名前は、今までどおり大会ごとに引く（フルネームの答えを変えないため）。別の大会で部分一致の別の人に当たる混ざりが今のデータで5つの名前に残る（中村慎→中村慎吾・瞳→童瞳・近藤誠→近藤誠一・おかもと・たかし。コードに `簡略化:` で残した）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c104b62f）: https://github.com/retroeater/mj-logs/tree/main/guide/c104b62f
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c104b62f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

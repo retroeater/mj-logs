@@ -111,6 +111,12 @@ ec01773f8 の差分。要修正なし・提案2件・範囲外の気づき2件�
 - マージの後の check-run（437d652fb）: Workers Builds: mj success、check-assets の check success、check-build-failure の notify・patrol は skipped。失敗はなし（regenerate-page.yml は push では動かないワークフローの変更なので、再生成は起動しない）
 - #564 へのコメント: https://github.com/retroeater/mj/issues/564#issuecomment-7433322602 。状態（open）・ラベル（分野: 自動化・分野: 整理・保守）・本文の長さは前後で変わらない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - regenerate-page.yml を dry_run・all・compare_ref で動かすと、ジョブが約18分37秒で `timeout-minutes: 20` に近い。楽天の取得が約14分（108冊）かかり、段のコメント「175冊でおよそ4分」と合わない（自己レビューの範囲外の気づき。この指示では直していない）
+  - docs/notes/github-actions.md「regenerate-page.yml」の楽天の取得の説明（57行目）の「読む列は ISBN13・タイトルだけ」が、実物（`FETCH_HEADERS` は ISBN13 と「表示」、2026-12-04 の決定）と合わない（差分の範囲の外なので直していない）
+
 ## 報告
 
 - 状態: 完了
@@ -120,21 +126,19 @@ ec01773f8 の差分。要修正なし・提案2件・範囲外の気づき2件�
 - 確認用URL: なし
 - マージ: 済（cloudflare 437d652fb。マージの後の check-run に失敗なし）
 - issue: #564（コメント https://github.com/retroeater/mj/issues/564#issuecomment-7433322602 ）
-- 判断が必要なこと:
-  - regenerate-page.yml を dry_run・all・compare_ref で動かすと、ジョブが約18分37秒で `timeout-minutes: 20` に近い。楽天の取得が約14分（108冊）かかり、段のコメント「175冊でおよそ4分」と合わない（自己レビューの範囲外の気づき。この指示では直していない）
-  - docs/notes/github-actions.md「regenerate-page.yml」の楽天の取得の説明（57行目）の「読む列は ISBN13・タイトルだけ」が、実物（`FETCH_HEADERS` は ISBN13 と「表示」、2026-12-04 の決定）と合わない（差分の範囲の外なので直していない）
+- 判断が必要なこと: なし
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 437d652f）: https://github.com/retroeater/mj-logs/tree/main/guide/437d652f
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/437d652f/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

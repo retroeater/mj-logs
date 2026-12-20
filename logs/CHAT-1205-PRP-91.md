@@ -84,6 +84,10 @@ Chat-Ref: CHAT-1205-PRP-91
 | 2回目: regenerate-page.yml 84行の「429 の待ち」がどの 429 か曖昧 | 見送り（2回目の後にワークフローを変えないため。次の行が Sheets API の 429 と書いている） |
 - マージ: 再 fetch して祖先を確かめ、`git push origin work/1205-prp-rakuten:cloudflare`（9c2d5be75..c5ddeedfb、14:14 UTC＝23:14 JST）。push 検知の Actions の実行は無し（「ページの再生成」の対象のパスを変えていない）。check-runs（c5ddeedfb）: Workers Builds: mj success（14:15:20Z）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- エラー: ca7ba625e を件名「end」・トレーラ無しで push した（打ち間違い。履歴は書き換えていない）
+
 ## 報告
 - 状態: 完了（12/7 03:00 JST の週次の前に cloudflare へ入れた）
 - ブランチ: work/1205-prp-rakuten
@@ -94,17 +98,17 @@ Chat-Ref: CHAT-1205-PRP-91
 - issue: なし
 - 判断が必要なこと: なし（楽天の公式の上限はこのセッションから読めず未確認。元の間隔は下げていない）
 - 未確認の項目: 楽天の公式の上限が今も「1秒1回以下」か（webservice.rakuten.co.jp がネットワークで遮られる）。段が上限の10分に当たったときの実際の動き。429 が出た回で間隔が戻ること（今回の実行では 429 が0回。テストでだけ確かめた）。12/7 の週次の結果
-- エラー: ca7ba625e を件名「end」・トレーラ無しで push した（打ち間違い。履歴は書き換えていない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj c5ddeedf）: https://github.com/retroeater/mj-logs/tree/main/guide/c5ddeedf
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/c5ddeedf/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

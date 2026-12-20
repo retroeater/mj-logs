@@ -161,6 +161,13 @@ log/（飲食店のログ）の問いに、AI 検索（Worker `mj-ask`）が log
 - `remaining` は 9 → 5（この指示で8問を送った）
 - 外れなし。revert しない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - 仮置き1（店名が2店以上に当たるとき）: 「「X」に当たる店はN軒あります。」と、店ごとに「店名（駅） N件（最新 日付）」を投稿の多い順に10軒まで並べる。出典は店名がみな同じなら `/log/?store=<店名>`（同じ名前の店がすべて出る）、名前の一部で違う名前の店に当たれば `/log/?tag=<語>`（注「リンク先のログには、メニュー・駅などに語を含む投稿も出ます。」）。1軒だけ当たれば `/log/?shop=<鍵>` で、その店の新しい投稿5件
+  - 仮置き2（月の問いの出典）: 件数と店は月で数え、出典は年のログ `/log/?year=YYYY`（log/ に月の絞り込みは無い）。注「リンク先のログはYYYY年のすべての投稿です（月では絞れません）。」
+  - 年を言わない月の問い（「3月の投稿は？」）は、1回目が year を入れなければ「答えられません」になる。「年が無ければ今年」とするかは未決（#726 のコメント）
+
 ## 報告
 
 - 状態: 完了
@@ -170,22 +177,19 @@ log/（飲食店のログ）の問いに、AI 検索（Worker `mj-ask`）が log
 - 確認用URL: なし（Worker の変更で、画面は変えていない。本番に8問を送って確かめた。`## 経過`「本番の確かめ」）
 - マージ: 済（cf1d56188c）。`Workers Builds: mj-ask` success。本番の固定の5問は前と同じ事実、ログの3問はデータと一致
 - issue: #726 にレビューの提案（直さなかったもの）をコメントした（https://github.com/retroeater/mj/issues/726#issuecomment-7512747498 ）。#726 は open のまま（画面〈`assets/nav.js` から `context: "log"` を送る〉は TOP の系列の後の指示）
-- 判断が必要なこと:
-  - 仮置き1（店名が2店以上に当たるとき）: 「「X」に当たる店はN軒あります。」と、店ごとに「店名（駅） N件（最新 日付）」を投稿の多い順に10軒まで並べる。出典は店名がみな同じなら `/log/?store=<店名>`（同じ名前の店がすべて出る）、名前の一部で違う名前の店に当たれば `/log/?tag=<語>`（注「リンク先のログには、メニュー・駅などに語を含む投稿も出ます。」）。1軒だけ当たれば `/log/?shop=<鍵>` で、その店の新しい投稿5件
-  - 仮置き2（月の問いの出典）: 件数と店は月で数え、出典は年のログ `/log/?year=YYYY`（log/ に月の絞り込みは無い）。注「リンク先のログはYYYY年のすべての投稿です（月では絞れません）。」
-  - 年を言わない月の問い（「3月の投稿は？」）は、1回目が year を入れなければ「答えられません」になる。「年が無ければ今年」とするかは未決（#726 のコメント）
+- 判断が必要なこと: なし
 - 未確認の項目: log/ の画面から送る問い（画面の変更が入るまで来訪者の問いはログの答えに流れない）。週次の書き出しでの `all:log:<型>` の行の見え方（weekly.mjs は型を解析しないことはコードとレビューで確かめた。実際の書き出しはまだ）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cf1d5618）: https://github.com/retroeater/mj-logs/tree/main/guide/cf1d5618
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/cf1d5618/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fee69778.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

@@ -411,6 +411,12 @@ CHAT-1213-RSC-55 は、ローカルに古い work/1213-rsc が残っていたた
 | 吉田直 | 48 |
 | 吉田幸雄 | 26 |
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 表A（44件・13人）のうち「書籍」シートに入れるものを選ぶ。麻雀の印は本文の語だけで付けたので、東城りおの写真集が表A に入り、荒正義の「鉄火場のシン（4）」など麻雀の漫画が表B に入っている（`## 経過`「本番」）
+  2. 表B（1581件）は名前の一致だけで残しており、多くは同姓同名の別人と見られる。全件を見るか、表A だけで終えるか
+
 ## 報告
 
 - 状態: 完了
@@ -423,21 +429,19 @@ CHAT-1213-RSC-55 は、ローカルに古い work/1213-rsc が残っていたた
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（89dc12c42a。work/1213-rsc-log から。取り込んだ origin/cloudflare〈e62d7d1efe〉との衝突なし）
 - issue: なし（指示のとおり #388 にはコメントしない）
-- 判断が必要なこと:
-  1. 表A（44件・13人）のうち「書籍」シートに入れるものを選ぶ。麻雀の印は本文の語だけで付けたので、東城りおの写真集が表A に入り、荒正義の「鉄火場のシン（4）」など麻雀の漫画が表B に入っている（`## 経過`「本番」）
-  2. 表B（1581件）は名前の一致だけで残しており、多くは同姓同名の別人と見られる。全件を見るか、表A だけで終えるか
+- 判断が必要なこと: なし
 - 未確認の項目: 表の本が本人の本か（同姓同名か）は確かめていない。10ページで切った2人（通しの 515人目・1022人目）は 300件より後ろを見ていない
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 251b82b6）: https://github.com/retroeater/mj-logs/tree/main/guide/251b82b6
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/251b82b6/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/20e7812b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

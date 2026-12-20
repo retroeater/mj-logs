@@ -241,6 +241,13 @@ origin/cloudflare のワークフローに当てた結果（2本のテストと�
 - 直前に fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて `git push origin work/1207-pcr:cloudflare` → `f8610f34ef..66816859c4`
 - #668 にコメントした（issuecomment-7467745255。本文・状態・ラベルは変えていない）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  - レビューの提案のうち見送った4件（#668 のコメントに書いた）: 書く job が dry_run を依存の job の出力から受ける／前回の知らせを読んでから書くまでの間が数分延びた（check-wayhome・regenerate-page）／走査のテストは依存の後の checkout・setup-python を数えない（段の並びを見る判定が要る）／check-image-links.yml の「約 53KB」は sns_book の見積もり
+  - zizmor の抑止された分（auditor の観点）は 93 → 114 に増えた（名前の無い job・コメントの無い権限の行など。job を分けた数の分）。条件4は PCR-06 と同じく抑止を除いた件数（82 → 82）で判断した
+  - 既存の job 間の受け渡し（check-image-links の `gone`、fetch-gsc の robots、regenerate-saikyo の abema_notice、run-daily の workers_notice、update-live-channel の unused_prev）は gzip していない。環境変数1つの上限 128KB は、今の大きさでは遠い
+
 ## 報告
 
 - 状態: 完了
@@ -250,10 +257,7 @@ origin/cloudflare のワークフローに当てた結果（2本のテストと�
 - 確認用URL: なし（ワークフローの変更。本番で初めて動くのは翌朝 04:00 の run-daily と、2027-01-01 の run-monthly〈fetch-redirect-counts〉）
 - マージ: 済（f8610f34e..66816859c、マージの SHA 66816859c）
 - issue: #668（直したものとマージの SHA をコメントした。open のまま）
-- 判断が必要なこと:
-  - レビューの提案のうち見送った4件（#668 のコメントに書いた）: 書く job が dry_run を依存の job の出力から受ける／前回の知らせを読んでから書くまでの間が数分延びた（check-wayhome・regenerate-page）／走査のテストは依存の後の checkout・setup-python を数えない（段の並びを見る判定が要る）／check-image-links.yml の「約 53KB」は sns_book の見積もり
-  - zizmor の抑止された分（auditor の観点）は 93 → 114 に増えた（名前の無い job・コメントの無い権限の行など。job を分けた数の分）。条件4は PCR-06 と同じく抑止を除いた件数（82 → 82）で判断した
-  - 既存の job 間の受け渡し（check-image-links の `gone`、fetch-gsc の robots、regenerate-saikyo の abema_notice、run-daily の workers_notice、update-live-channel の unused_prev）は gzip していない。環境変数1つの上限 128KB は、今の大きさでは遠い
+- 判断が必要なこと: なし
 - 未確認の項目:
   - 分けた job が本番で実際に書く回（翌朝 04:00 の run-daily のうち、書く条件を満たした日。fetch-redirect-counts は 2027-01-01）。手動実行は書かない形だけ
   - regenerate-page の wayhome_prev・wayhome_notice は手動実行で動かせない（dry_run では帰り道の段が動かない）。エミュレータだけで確かめた。初めて動くのは run-daily の regenerate-page（wayhome あり）か、週次の all
@@ -309,12 +313,12 @@ zizmor（抑止を除く件数）: origin/cloudflare 82（https://github.com/ret
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a3916575）: https://github.com/retroeater/mj-logs/tree/main/guide/a3916575
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a3916575/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f268ac46.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

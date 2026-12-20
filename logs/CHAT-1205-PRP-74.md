@@ -132,14 +132,8 @@ Chat-Ref: CHAT-1205-PRP-74
 - #641: 完了のコメント、本文「公開の日・その後にやること」の該当の行に「済み」
 - #159・#23・#245・#22・#416・#420・#596・#547・#237・#135 は触っていない
 
-## 報告
-- 状態: 完了
-- ブランチ: work/1205-prp
-- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-74.md
-- 比較URL: https://github.com/retroeater/mj/compare/396592043...295f0b6c5
-- 確認用URL: なし（プレビューの URL はターミナルの報告だけ）
-- マージ: 済み（cloudflare 295f0b6c5 が公開の SHA。マージの後の作り直し 42326b946）
-- issue: #641（完了のコメント・本文に済み）。閉じた: #13・#24・#82・#405・#644・#195・#173・#219。題を直した: #238
+### 報告から移した項目（CHAT-1221-ACF-61）
+
 - 判断が必要なこと:
   1. P1（平野さんの手作業、`docs/notes/pros-redirect-worker.md`「P1」）: Workers & Pages → Create application → Import a repository → retroeater/mj。
      プロジェクト名 `mj-pros-redirect`、Build command 空、Deploy command `npx wrangler deploy`、Root directory `/workers/pros-redirect`、
@@ -150,18 +144,30 @@ Chat-Ref: CHAT-1205-PRP-74
   2. #139: 写真が pro/ とほかのページで同じ出どころ（SNS ブック）だったため、決定の条件どおり題を直さずに閉じる候補として報告する（閉じるかは平野さん）
   3. 指示文は比較ページも「noindex が無く canonical がある」としていたが、比較ページは #276 の決定で noindex のまま・canonical なしにした（前提・決定の側を優先）
   4. 指示文の冒頭の雛形の行の欠けはなし
-- 未確認の項目: ブラウザでの本番の見え方（本番の HTML と Playwright の着地までは確かめた）。P1 の転送（P1 の前のため）
+
 - エラー: #641 の着手のコメントを、作業を始めた後に残した（コメント 7415462328）
+
+## 報告
+- 状態: 完了
+- ブランチ: work/1205-prp
+- ログ: https://github.com/retroeater/mj/blob/work/1205-prp/docs/logs/CHAT-1205-PRP-74.md
+- 比較URL: https://github.com/retroeater/mj/compare/396592043...295f0b6c5
+- 確認用URL: なし（プレビューの URL はターミナルの報告だけ）
+- マージ: 済み（cloudflare 295f0b6c5 が公開の SHA。マージの後の作り直し 42326b946）
+- issue: #641（完了のコメント・本文に済み）。閉じた: #13・#24・#82・#405・#644・#195・#173・#219。題を直した: #238
+- 判断が必要なこと: なし
+- 未確認の項目: ブラウザでの本番の見え方（本番の HTML と Playwright の着地までは確かめた）。P1 の転送（P1 の前のため）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 295f0b6c）: https://github.com/retroeater/mj-logs/tree/main/guide/295f0b6c
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/295f0b6c/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/27265f15.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

@@ -98,6 +98,10 @@ CHAT-1205-WKP-33・34 で作った Worker のテストの CI（check-assets は�
 - コメント: #564 https://github.com/retroeater/mj/issues/564#issuecomment-7432829641 、#713 https://github.com/retroeater/mj/issues/713#issuecomment-7432829951 （cloudflare に入ったこと、初めての予約の起動は 2026-12-06 04:00 JST の run-daily）。どちらも状態・ラベル・本文の長さは前後で変わらない
 - run-daily のジョブ `workers` の予約の起動での動きは、2026-12-06 04:00 JST の run-daily まで確かめられない
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと: check-assets の判定の対象に workers/ の外のファイル（assets/top_ask.js・*/results/*.json）を足すか（指示のとおりこの指示では扱わず、マージの後にチャットで伺う。今は `簡略化:` のコメントを残してある）
+
 ## 報告
 
 - 状態: 完了
@@ -107,19 +111,19 @@ CHAT-1205-WKP-33・34 で作った Worker のテストの CI（check-assets は�
 - 確認用URL: なし
 - マージ: 済（cloudflare 13623fcef。マージの後の check-run はすべて success）
 - issue: #564（コメント https://github.com/retroeater/mj/issues/564#issuecomment-7432829641 ）・#713（コメント https://github.com/retroeater/mj/issues/713#issuecomment-7432829951 ）
-- 判断が必要なこと: check-assets の判定の対象に workers/ の外のファイル（assets/top_ask.js・*/results/*.json）を足すか（指示のとおりこの指示では扱わず、マージの後にチャットで伺う。今は `簡略化:` のコメントを残してある）
+- 判断が必要なこと: なし
 - 未確認の項目: run-daily のジョブ `workers`・`workers_notice` の予約の起動での動き（初回は 2026-12-06 04:00 JST）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b202462d）: https://github.com/retroeater/mj-logs/tree/main/guide/b202462d
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b202462d/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/420dd030.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

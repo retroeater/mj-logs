@@ -137,15 +137,8 @@ CHAT-1211-WKP-54 の洗い出しの一覧のうち、push での起動に依る�
   - 3d701e32a8 の Actions の実行（`actions/runs?head_sha=`）は「本番ビルド失敗の検知」（check_run、skipped）だけ。check-assets は起動していない
   - check-run「Workers Builds: mj」は completed・success（check-run の成功で、本番の見え方はセッションからは確かめていない）
 
-## 報告
+### 報告から移した項目（CHAT-1221-ACF-61）
 
-- 状態: 完了
-- ブランチ: work/1211-wkp-gate
-- ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-gate/docs/logs/CHAT-1212-WKP-60.md
-- 比較URL: https://github.com/retroeater/mj/compare/6aea7994c2...3d701e32a8
-- 確認用URL: なし（ページは変えていない）
-- マージ: 済（6aea7994c2..3d701e32a8。CHAT-1211-WKP-54 の hook と検査を含む）
-- issue: #564（完了のコメントに、レビューの提案6件を移した）
 - 判断が必要なこと:
   - 使われなくなった push 向けの段・スクリプト（マージした後の実物）と消す案（別の指示で消す決定のとおり、消していない）:
     - check-assets.yml の段「chat-side-operations.md の純増を確認」の `BEFORE: ${{ github.event.before }}` と、before を比較元にする分岐（全部 0 の判定を含む）→ merge-base だけにする
@@ -156,6 +149,17 @@ CHAT-1211-WKP-54 の洗い出しの一覧のうち、push での起動に依る�
     - 範囲の外で直していない: .github/workflows/check-wayhome.yml 103行目のコメント「テストは作業ブランチへの push の check-assets.yml で回す」
   - ほかのセッションでマージが止まったときの戻し方: hook が止めた理由の文のとおり、作業ブランチを push してから `gh workflow run check-assets.yml --ref <作業ブランチ>` を1回実行し、success を待って push し直す。浅いクローンで merge-base が取れずに止まるときは、`git fetch --unshallow origin` の後にやり直す（docs/notes/cloud-sessions.md「作業ブランチの用意」の最初の手順）。API を引けない・判定の誤りで止まり続けるときは、hook を戻す: docs/notes/branch-operations.md「マージを戻すとき」の手順で、このマージの範囲 6aea7994c2..3d701e32a8 のうち .claude/hooks/mj-git-guard.py と scripts/tests/test_git_guard.py を戻す（hook は作業ツリーのファイルを毎回読むので、戻した版を取り込んだ作業ブランチで効かなくなる）。ただし戻しの push にも hook がかかるので、戻しのコミットで手動実行が要る（検査が cloudflare 側の要因で落ちて戻しも止まるときは、平野さんに判断を伺う）。check-assets.yml の `on:` に push を戻すと、push のたびの起動に戻る
   - レビューの提案6件（`## 経過`「自己レビュー」の表。#564 にコメントした）: self-review.md の古い記述、github-actions.md の「使われない」、merge-base が取れないときの理由の文、revert にも手動実行が要ることの記述、hook の定数のコメント、手動実行の前に push しておくことの記述
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1211-wkp-gate
+- ログ: https://github.com/retroeater/mj/blob/work/1211-wkp-gate/docs/logs/CHAT-1212-WKP-60.md
+- 比較URL: https://github.com/retroeater/mj/compare/6aea7994c2...3d701e32a8
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（6aea7994c2..3d701e32a8。CHAT-1211-WKP-54 の hook と検査を含む）
+- issue: #564（完了のコメントに、レビューの提案6件を移した）
+- 判断が必要なこと: なし
 - 未確認の項目:
   - 本番の見え方（check-run「Workers Builds: mj」は success。ページは変えていない）
   - ほかのセッションの作業ブランチが cloudflare を取り込んだ後、hook の判定で誤って止まる・通る例が無いか（このセッションの流れでは、止まる側・通る側とも意図どおりだった）
@@ -164,12 +168,12 @@ CHAT-1211-WKP-54 の洗い出しの一覧のうち、push での起動に依る�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3d701e32）: https://github.com/retroeater/mj-logs/tree/main/guide/3d701e32
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/3d701e32/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/295ab2e5.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md

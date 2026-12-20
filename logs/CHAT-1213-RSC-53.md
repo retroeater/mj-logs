@@ -151,6 +151,17 @@ CHAT-1213-RSC-52 の試し（30人、当たりは平野良栄の1人だけ、1�
 - cloudflare へマージした（e64eef757a。衝突なし）
 - #388 にコメントした（issuecomment-7657925331）
 
+### 報告から移した項目（CHAT-1221-ACF-61）
+
+- 判断が必要なこと:
+  1. 指示との違い: 1回の人数を「200人前後」ではなく 70〜90人にした（11回）。200人の回は約40分かかり、CLAUDE.md の待機の上限15分を超えるため。200人で起動した1回目（48999200527）は、起動から22秒で自分で取り消した（Claude API の要求の前。額は $0 の見込み）。
+  2. 表の27行（RSC-52 の平野良栄を含む）は絞る前のもの。見て分かる点:
+     - 加藤哲郎・鈴木大介・こうちゃん・瀧原光の出典は、Wikipedia の別の肩書きの人の記事やグループの記事（同じ人かは未確認）。加藤哲郎は「同名の可能性」の印が無い。
+     - 中村毅の2件は「麻雀監修」「麻雀指導」のクレジットで、画面への出演は未確認。
+     - 瀧原光のブラックアダムは声（吹き替え）で、CHAT-1211-RSC-45 の範囲（声だけの出演は入れない）の外。
+     - 公開年の無い作品が5件ある。
+  3. work/1213-rsc はマージせず残した。終わったので、平野さんが画面で消してよい。
+
 ## 報告
 
 - 状態: 完了
@@ -162,26 +173,19 @@ CHAT-1213-RSC-52 の試し（30人、当たりは平野良栄の1人だけ、1�
 - 確認用URL: なし（生成物・ページは変えていない）
 - マージ: ログと決定のみ（e64eef757a。work/1213-rsc-log から。work/1213-rsc のコードはマージしない）
 - issue: #388 に回した人数・当たりの人数・作品の数・実額をコメントした（https://github.com/retroeater/mj/issues/388#issuecomment-7657925331 ）。本文・状態・ラベルは変えていない
-- 判断が必要なこと:
-  1. 指示との違い: 1回の人数を「200人前後」ではなく 70〜90人にした（11回）。200人の回は約40分かかり、CLAUDE.md の待機の上限15分を超えるため。200人で起動した1回目（48999200527）は、起動から22秒で自分で取り消した（Claude API の要求の前。額は $0 の見込み）。
-  2. 表の27行（RSC-52 の平野良栄を含む）は絞る前のもの。見て分かる点:
-     - 加藤哲郎・鈴木大介・こうちゃん・瀧原光の出典は、Wikipedia の別の肩書きの人の記事やグループの記事（同じ人かは未確認）。加藤哲郎は「同名の可能性」の印が無い。
-     - 中村毅の2件は「麻雀監修」「麻雀指導」のクレジットで、画面への出演は未確認。
-     - 瀧原光のブラックアダムは声（吹き替え）で、CHAT-1211-RSC-45 の範囲（声だけの出演は入れない）の外。
-     - 公開年の無い作品が5件ある。
-  3. work/1213-rsc はマージせず残した。終わったので、平野さんが画面で消してよい。
+- 判断が必要なこと: なし
 - 未確認の項目: 取り消した run 48999200527 が Claude API を呼んでいないこと（出力が最後にまとめて出る作りのため run の出力からは確かめられない。Console の使用額で見られる）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 151152d4）: https://github.com/retroeater/mj-logs/tree/main/guide/151152d4
+ガイド文書（この版を写した時点の最新、mj ac3ea45f）: https://github.com/retroeater/mj-logs/tree/main/guide/ac3ea45f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/151152d4/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8e08a9fa.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ac3ea45f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e6591c0.md
