@@ -165,15 +165,42 @@ CHAT-1219-WKP-71（判断待ち）の続き。WKP-71 の案の表のうち、平
 - WKP-71 の値で、案2 約19分/日・案3 約11〜17分/日（WKP-73）・案5 約5〜6分/日 → 計 約35〜42分/日。12/12〜18 のペース（322分/日）から 約280〜287分/日 → 1月 約 $34〜36 で、**月 $30 に約 $4〜6 届かない**（上限に届くのは 1/28〜1/29 ごろ）
 - 調べもの（research-candidates の手動実行、12/12〜18 は 約93分/日）が1月に無ければ、約188〜195分/日 → 約 $19〜21 で収まる
 
+### マージ・コメント
+
+- origin/cloudflare が他セッションの docs（CHAT-1220-VTR-01 のログと画像）で3コミット進んでいたので取り込んだ（衝突なし）。再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1220-wkp:cloudflare` で `4a79c47485..92b7320cce`（hook は check-assets の success〈669a61e544〉の後の docs・取り込みだけの差として通した）
+- #564 にコメント: https://github.com/retroeater/mj/issues/564#issuecomment-7877868829
+- この範囲を書いたログは docs/logs だけの追いの push で入れる
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1220-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-WKP-72.md
+- 比較URL: https://github.com/retroeater/mj/compare/4a79c47485...92b7320cce
+- 確認用URL: なし（ページの見た目・生成物を変えない作業。regenerate-page の dry_run は生成物をコミットしない）
+- マージ: 済み（cloudflare、4a79c47485..92b7320cce。案2・5 だけ。案1 は外した）
+  - 条件1: `python3 -m unittest discover -s scripts/tests` 3609件 OK（skipped 1）
+  - 条件2: 変えたワークフロー regenerate-page を作業ブランチで all・dry_run https://github.com/retroeater/mj/actions/runs/50561567667 success（楽天の段 skipped）。research-candidates は変えていない（案1 の確かめに回した dry_run https://github.com/retroeater/mj/actions/runs/50560877845 も success）
+  - 条件3: 1回目の要修正（案1 の上限の回の件数）は案1 を外して解消、提案の1件を直した。2回目は要修正なし（提案2件は直した）
+  - 条件4: 差分は regenerate-page.yml・test_check_assets_scope.py・docs/notes の4ファイル（branch-operations・books-covers・github-actions・pro-pages）・docs/logs・docs/decisions だけ
+  - 条件5: origin/cloudflare の取り込み（docs のみ3コミット）で衝突なし
+- issue: #564（着手中 https://github.com/retroeater/mj/issues/564#issuecomment-7877531040 ・結果 https://github.com/retroeater/mj/issues/564#issuecomment-7877868829 ）
+- 判断が必要なこと:
+  - 案1（research_candidates.py の並行化）をどうするか。並行にすると、費用の上限に届く回で書く件数が順に調べたときより減り（模擬で Haiku 10人 10件 → 7件）、先に調べ終えた後ろの対象の費用が無駄になる。既定の設定（Haiku・limit 5・$1）では差が出なかった。案: (a) 上限の差を受け入れて入れる（止まる回だけ件数が減る。上限は超えない）、(b) 並行の本数を上限と1要求の見込みから絞る（例 `cap ÷ 見込み` 本まで。それでも差は残りうる）、(c) 上限に近づいたら順に1本ずつに切り替える（近づく前の分は差が出ない。作りが増える）、(d) 入れない。どれでも、12/12〜18 の調べもの 650分の大半は RSC の作業ブランチの一度きりのスクリプト（research_names.py など、`research()` を自分のループで回す）だったので、research_candidates.py の `main()` だけを並行にしても減らない。一度きりのスクリプトも同じ並行の関数を使う形にするかも合わせて決める。Sonnet・Opus で4本にしたときの Claude API の上限（429）は確かめていない
+  - 1月の見込みが月 $30 を超える: 案1 を除くと 案2・3・5 で 約35〜42分/日 → 1月 約 $34〜36（1/28〜1/29 ごろに上限）。調べものを1月に回さなければ 約 $19〜21 で収まる。1月の調べものの量を決めるか、案1 の扱いと合わせて判断が要る
+  - 前提に無かった未マージのブランチ work/1115-rsc-autowrite（2026-11-15、research_candidates.py の main のループを変えている）は、案1 を入れ直すときに衝突しうる。このブランチを残すか
+- 未確認の項目: 案5 は作業ブランチのコミットする all を回して確かめていない（書き込みがあるため。条件の読み合わせとテスト）。次に作業ブランチで all（dry_run を外した回）を回す指示の run で、段「楽天の書影を取得」が skipped なら確かめられる。cloudflare の月曜の all（2026-12-21 の run-weekly）で、同じ段が skipped でなく動いた（success）ことを見れば、cloudflare 側が今までどおり動くことも確かめられる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e198a000）: https://github.com/retroeater/mj-logs/tree/main/guide/e198a000
+ガイド文書（この版を写した時点の最新、mj 6ee48647）: https://github.com/retroeater/mj-logs/tree/main/guide/6ee48647
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e198a000/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ee48647/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ee48647/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ee48647/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ee48647/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ee48647/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6ee48647/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e198a000.md
