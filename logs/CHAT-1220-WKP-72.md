@@ -129,7 +129,41 @@ CHAT-1219-WKP-71（判断待ち）の続き。WKP-71 の案の表のうち、平
 
 ### テスト
 
-- `python3 -m unittest discover -s scripts/tests`: Ran 3613 tests、OK（skipped=1）
+- `python3 -m unittest discover -s scripts/tests`: 案1 を入れた時点で Ran 3613 tests、OK（skipped=1）。案1 を外した後（669a61e544）で Ran 3609 tests、OK（skipped=1）
+
+### レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（差分 `origin/cloudflare...1c61ad65ab`。ParallelTest を5回続けて回して安定、模擬のスクリプトで WORKERS=1 と 4 を比べた）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 案1。費用の上限が効く回では、後ろの対象の取り置きのせいで手前の対象が止まり、書く件数が順に調べたときより減る（模擬: 上限 $1・1要求 入力2万・出力2千・検索2回で、Haiku 10人 → 1本 10件・4本 7件、Sonnet 5人 → 1本 2件・4本 1件）。並行で先に調べ終えた後ろの対象の費用は実額に入るが行を書かないので、次の実行で二重にかかる。docs の「件数は同じ」とも食い違う。既定（Haiku・limit 5・$1）では差は出なかった | 指示の止まる条件「並行にすると、結果が今と変わる」に当たるので、**案1 だけを外した**（revert 4a612409a3。research_candidates.py・そのテスト・docs/notes/research-candidates.md は origin/cloudflare と同じ）。直し方は「判断が必要なこと」 |
+| 提案: StopCalls 以外の例外でほかの対象が止まらない | 案1 を外したので対象外 |
+| 提案: WORKERS の根拠が Haiku の ITPM だけ（Sonnet・Opus の上限は未確認）。X・YouTube の呼び出しの間隔が詰まる | 案1 を外したので対象外（「判断が必要なこと」の案1 の行に書いた） |
+| 提案: テストの強さ（期待する行の直書き・research() の halted の分岐・上限の回の比較） | 案1 を外したので対象外 |
+| 案5: 要修正なし（作業ブランチでは dry_run を問わず動かない、cloudflare の手動 all と run-weekly 経由〈Worker が ref=cloudflare で起動、workflow_call の github.ref は呼ぶ側〉で動く、skipped で後ろの段は壊れない） | — |
+| 提案: branch-operations.md の新しい文の「hook が success を求めずに通す」が下の既存の小項目と重なる | 直した（669a61e544。下の小項目への参照にした） |
+| 提案: research-candidates.md の「一度きりの種別も research_all() で」は後のための記述 | 案1 を外したので消えた |
+| 書き方: `def call` の前の空行 | 案1 を外したので対象外 |
+| security.md「点検の観点」: なし（permissions・Secret・`run:` の `${{ }}` は変えていない） | — |
+
+2回目（差分 `1c61ad65ab..669a61e544`）: 要修正なし。revert は完全（3ファイルの差分0、`research_all|WORKERS|並行` の消し漏れなし）。文書の参照先は合っている。テスト 3609件 OK。提案2件:
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: decisions の「案1 を入れる」だけでは入ったと読まれる。結果の1行を添える | 直した（決定の節に「結果（Code）: 案1 は外した…」の1行） |
+| 提案: 報告・#564 の見込みは案1 を除いた値にする | 直した（下の「見込み」と `## 報告`） |
+
+### 作業ブランチでの手動実行
+
+- research-candidates（このワークフローは変えていない。案1 の dry-run の確かめとして、案1 を外す前の 44c6cf12d1 で）: kind A・dry_run https://github.com/retroeater/mj/actions/runs/50560877845 success。案1 を外したので、マージの条件2の対象ではない
+- regenerate-page（変えたワークフロー）: target_page all・dry_run https://github.com/retroeater/mj/actions/runs/50561567667 success（669a61e544）。ジョブ regenerate の段: 楽天の書影を取得 skipped・note の見出し画像を取得 skipped・対象ページを再生成 success・取得失敗の報告の2段 skipped、houou_seat_issue success。作業ブランチのコミットする all は書き込みがあるので回していない（条件の読み合わせとテストで確かめた）
+- check-assets: https://github.com/retroeater/mj/actions/runs/50561569741 success（669a61e544。cloudflare への push の hook のため）
+
+### 見込み（案1 を除く）
+
+- WKP-71 の値で、案2 約19分/日・案3 約11〜17分/日（WKP-73）・案5 約5〜6分/日 → 計 約35〜42分/日。12/12〜18 のペース（322分/日）から 約280〜287分/日 → 1月 約 $34〜36 で、**月 $30 に約 $4〜6 届かない**（上限に届くのは 1/28〜1/29 ごろ）
+- 調べもの（research-candidates の手動実行、12/12〜18 は 約93分/日）が1月に無ければ、約188〜195分/日 → 約 $19〜21 で収まる
 
 <!-- guide-links -->
 ---
