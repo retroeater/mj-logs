@@ -52,15 +52,53 @@ CHAT-1220-WKP-75（判断待ち）の続き。平野さんの回答を記録し�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 手順0・1
+
+- 「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。同じ Chat-Ref のコミット: なし。#564 は open
+- 作業ブランチ work/1220-wkp は origin/cloudflare（d3d8d39ca0）と同じ先頭から始めた
+- #564 の他セッションの着手中コメント: なし。着手中: https://github.com/retroeater/mj/issues/564#issuecomment-7882022777
+- CHAT-1220-WKP-75 のログの状態に「/ 続き: CHAT-1220-WKP-76」を足した
+- `git grep -n "60秒" -- docs ':!docs/logs'` の当たり: 21件。check-assets の目標に関わるのは docs/decisions/automation.md の5件だけ
+  - 1454・1463・1464・1481行: CHAT-1211〜1212 の「1回を60秒未満」の節
+  - 1751行: WKP-74 の節の「60秒以下にそろえる」
+  - 残りの16件は告知動画の長さ・タイムアウトなど、別の話
+- 指示文の前提「docs/notes/github-actions.md の check-assets の説明に60秒の目標がある見込み」は外れた。docs/notes 全体を「目標」「1分に」「課金1分」でも探したが、check-assets の目標を書いた所は無い（WKP-74・75 で docs/notes に足したのは、部品の同時に回す本数の説明と、検査の要らないパスでは手動実行しない旨だけ）。前提は「見込み（要確認）」と書かれていたので、止めずに進めた
+
+### 手順2
+
+- docs/decisions/automation.md に「2026-12-20（CHAT-1220-WKP-76、#564）」の節を足した（決定2つ・作業中の回答なし）。過去の節（上の5件）は経緯の記録なので変えていない
+- docs/notes で直す所: なし（上のとおり、目標を書いた所が無い）
+- WKP-75 のログの `## 報告` の「判断が必要なこと」を「なし（回答: 目標を改めて終える。CHAT-1220-WKP-76 で記録した）」に直した（残りの案の箇条は消した。中身は `## 経過` の「手順3」と本節の決定に残る）。WKP-75 のログの「指示」欄は、最初のコミット（a44ff959f2）と同じことを確かめた
+
+### 手順3
+
+- 送る差分は docs/logs・docs/decisions だけ。検査の要らないパスなので check-assets は手動実行しない（docs/notes/branch-operations.md「マージするとき」）
+- cloudflare へ push した（`d3d8d39ca0..f6c82bea7c`）。push の直前に取り直して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめた。送った差分は docs/decisions/automation.md・docs/logs/CHAT-1220-WKP-75.md・docs/logs/CHAT-1220-WKP-76.md だけ
+- #564 に結果を書いた: https://github.com/retroeater/mj/issues/564#issuecomment-7882033303
+
+## 報告
+
+- 状態: 完了
+- 結果: check-assets の目標を改めた決定（Worker のテストが回る回だけ「2分の課金に収める」、src の覚えておく案は入れない）を docs/decisions/automation.md に記録した。CHAT-1220-WKP-75 の判断待ちを閉じた（「判断が必要なこと」をなしにした）。コード・ワークフロー・docs/notes は変えていない
+- 「60秒」の当たり: 21件。check-assets の目標に関わるのは docs/decisions/automation.md の5件だけ（1454・1463・1464・1481・1751行。経緯の記録なので変えていない）。docs/notes には無かった（指示文の見込みは外れた）
+- #564 のコメント:
+  - 着手中: https://github.com/retroeater/mj/issues/564#issuecomment-7882022777
+  - 結果: https://github.com/retroeater/mj/issues/564#issuecomment-7882033303
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- 決定: docs/decisions/automation.md「2026-12-20（CHAT-1220-WKP-76、#564）」に足した
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bc23e850）: https://github.com/retroeater/mj-logs/tree/main/guide/bc23e850
+ガイド文書（この版を写した時点の最新、mj 147e89e1）: https://github.com/retroeater/mj-logs/tree/main/guide/147e89e1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bbddff26.md

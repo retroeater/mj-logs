@@ -153,7 +153,7 @@ CHAT-1220-WKP-74（判断待ち）の続き。check-assets のうち Worker の�
 
 ## 報告
 
-- 状態: 判断待ち（直した分はマージ済み。60秒以下にはそろっていない）
+- 状態: 判断待ち（直した分はマージ済み。60秒以下にはそろっていない） / 続き: CHAT-1220-WKP-76
 - 結果:
   - Worker のテストの段を約25〜30%短くした。直したのは2つ。
     - ファイルを CPU の数だけ同時に回す（CPU 2 のランナーでは1本ずつ回っていた）
@@ -187,16 +187,7 @@ CHAT-1220-WKP-74（判断待ち）の続き。check-assets のうち Worker の�
 - #564 のコメント:
   - 着手中: https://github.com/retroeater/mj/issues/564#issuecomment-7881130319
   - 結果: https://github.com/retroeater/mj/issues/564#issuecomment-7881394210
-- 判断が必要なこと:
-  - 60秒以下にそろっていない。速いランナーでも76秒で、課金は2分。
-    - 残りの内訳はチェックアウト 約11秒・Python のテスト 約29秒・Worker のテスト 約24秒。
-    - Worker のテストの残りの重さは本体（src）の normalize・latestTerm・knownNames。src を変えない範囲では、これ以上縮める手が見つからない。
-    - 残りの案:
-      - (1) 本体で normalize・latestTerm・knownNames の結果を覚えておく（src を変える。ask の挙動は変えない形で、テストは約10秒短くなる見込み）
-      - (2) 60秒の目標を、Worker のテストが回る回だけ「2分の課金に収める」に改める
-      - (3) このままにする
-      - Worker のテストを別のジョブに分ける案は、課金が 1分 + 1分 で変わらない。1プロセスで回す案（`--test-isolation=none`）は、モジュールの状態がファイルをまたいで残り、確かめの条件が変わる。どちらも入れない
-  - 指示文の冒頭の雛形の行: 欠けなし
+- 判断が必要なこと: なし（回答: 目標を改めて終える。CHAT-1220-WKP-76 で記録した）
 - 未確認の項目:
   - 節約は見込み（Worker のテストが回る回の3分が2分になる）。直した後の4回はすべて2分だったが、遅いランナーでも2分に収まり続けるかは回数を重ねないと分からない
 - 決定: docs/decisions/automation.md「2026-12-20（CHAT-1220-WKP-75、#564）」に足した
@@ -204,12 +195,12 @@ CHAT-1220-WKP-74（判断待ち）の続き。check-assets のうち Worker の�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bc23e850）: https://github.com/retroeater/mj-logs/tree/main/guide/bc23e850
+ガイド文書（この版を写した時点の最新、mj 147e89e1）: https://github.com/retroeater/mj-logs/tree/main/guide/147e89e1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bc23e850/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/147e89e1/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bbddff26.md
