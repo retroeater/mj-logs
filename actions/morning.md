@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-20 12:31 JST（見た範囲: 2026-12-19 10:31 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-20 12:36 JST（見た範囲: 2026-12-19 10:36 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -58,9 +58,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-19 00:34 JST @claudeai（投稿） https://x.com/claudeai/status/2133949120301912506
-  > EINDER is Boris Acket’s ongoing series about the pull between control and surrender. For this edition, Boris used Claude Code to build a 3D simulation, so he could sketch how the fabric might move before it was ever hung. https://t.co/69VvARK85O
-  - リンク: https://x.com/claudeai/status/2133949120301912506/video/1
 - 2026-12-19 04:26 JST @claudedevs（投稿） https://x.com/claudedevs/status/2134007389573517371
   > Self-hosted Claude Managed Agents lets you run autonomous agents in your own cloud or on-prem:
   >
