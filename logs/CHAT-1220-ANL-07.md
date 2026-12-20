@@ -124,15 +124,16 @@ Worker `mj-hit`（H5）ができて本番で数え始めたので、受け口の
   - `fetch-hit-counts.yml` の `ENABLED` は `'false'`。手動実行の入力に `month` がある
   - `scripts/fetch_hit_counts.py` の `comment_text()` は QIZ-10（7fcd861c26、cloudflare に入っている）が今日の一問の行を足した関数。未マージの work/ ブランチに `scripts/fetch_hit_counts.py`・その検査を変えるものは無い
   - 「各施策の公開日を並べる（2026-12-17 の決定）」は docs/decisions の中で見つからなかった（近いのは docs/decisions/pros.md の 2026-12-17「施策の公開は計測が本番に入った後」）
+- マージ: 再 fetch で cloudflare が 02a4dfe9df に進んでいた（CHAT-1220-SNU-21 の文書とログ。hit-worker.md・cloudflare.md は変えていない）ので merge で取り込み（4a4bf1e929、衝突なし）、check-assets run 50584600618 success の後、`git merge-base --is-ancestor` を確かめて `git push origin work/1220-anl:cloudflare`（`02a4dfe9df..4a4bf1e929`）
 
 ## 報告
 
 - 状態: 完了
 - ブランチ: work/1220-anl（指示どおり）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-ANL-07.md
-- 比較URL: （マージの後に書く）
+- 比較URL: https://github.com/retroeater/mj/compare/02a4dfe9df...4a4bf1e929
 - 確認用URL: なし（文書だけ）
-- マージ: （これから）
+- マージ: 済（`02a4dfe9df..4a4bf1e929`。push の前に `origin/cloudflare`〈SNU-21 の文書〉を merge で取り込み、check-assets run 50584600618〈4a4bf1e929〉success を確かめた）
 - issue: #550（結果のコメント。本文・状態・ラベルは変えていない）
 - 判断が必要なこと:
   1. `ENABLED` を `'true'` にする時期の案:
@@ -156,12 +157,12 @@ Worker `mj-hit`（H5）ができて本番で数え始めたので、受け口の
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 02a4dfe9）: https://github.com/retroeater/mj-logs/tree/main/guide/02a4dfe9
+ガイド文書（この版を写した時点の最新、mj bbddff26）: https://github.com/retroeater/mj-logs/tree/main/guide/bbddff26
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/02a4dfe9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fda591de.md
