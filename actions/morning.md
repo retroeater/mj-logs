@@ -1,12 +1,12 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-20 19:44 JST（見た範囲: 2026-12-19 17:44 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-21 00:27 JST（見た範囲: 2026-12-19 22:27 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-19 20:52 regenerate-page.yml failure（workflow_dispatch・work/1219-snr）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50484028846
+- 2026-12-21 00:27 regenerate-page.yml queued（workflow_dispatch・work/1219-srv-img） https://github.com/retroeater/mj/actions/runs/50643809223
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -24,13 +24,14 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1220-SRV-75.md（着手 2026-12-20） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1220-SRV-75.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-- 前日（12/19）: 264分（240分以上）
-- 12月の累計（12/1〜12/19）: 7,633分（含まれる 3,000分の 254%。75% を超えた）
-- 前日の作業ブランチの上位: work/1219-wkp 48分・work/1215-anl 25分・work/1219-srv-icon 22分
-- 前日の作業ブランチのページの再生成（手動）の all: work/1215-anl 2回・work/1219-snr 2回・work/1219-srv-icon 2回・work/1219-wkp 1回
+- 前日（12/20）: 98分
+- 12月の累計（12/1〜12/20）: 7,731分（含まれる 3,000分の 257%。75% を超えた）
+- 前日の作業ブランチの上位: work/1220-wkp 25分・work/1219-qiz-pre 7分・work/1220-anl 6分
+- 前日の作業ブランチのページの再生成（手動）の all: work/1220-wkp 1回
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 

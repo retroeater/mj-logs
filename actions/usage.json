@@ -459,6 +459,22 @@
     "work/1219-wkp": 1
    },
    "regen_unknown": {}
+  },
+  "2026-12-20": {
+   "minutes": 98,
+   "runs": 63,
+   "branches": {
+    "work/1219-aic": 2,
+    "work/1219-qiz-pre": 7,
+    "work/1220-anl": 6,
+    "work/1220-mck": 2,
+    "work/1220-snu": 2,
+    "work/1220-wkp": 25
+   },
+   "regen_all": {
+    "work/1220-wkp": 1
+   },
+   "regen_unknown": {}
   }
  },
  "pending": null
