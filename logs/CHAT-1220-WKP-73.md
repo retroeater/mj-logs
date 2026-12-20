@@ -66,6 +66,21 @@ CHAT-1220-WKP-72（判断待ち）の続き。WKP-72 で外した案1 を、平�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 手順1（着手前の確認と洗い出し）
+
+- 冒頭の雛形の行: 欠けなし
+- 同じ Chat-Ref のコミット: なし。`WKP` の重複: 既存の続きの指示（最初の指示ではない）
+- #564 の他セッションの着手中コメント: なし。着手中: https://github.com/retroeater/mj/issues/564#issuecomment-7879018879
+- CHAT-1220-WKP-72 の状態に「続き: CHAT-1220-WKP-73」を足した（6f3c5aeef8）
+- 指示文の「--cap」は、実物では `--max-cost`（意味は同じ。実物の名前で書く）
+- 未マージの `work/` ブランチのうち research_candidates.py とそのテストを変えるもの: work/1115-rsc-autowrite だけ。
+  変えている箇所は `parse_args`・`run_sokuho`・`sokuho_label`・`sokuho_rows`・import 付近で、main の調べるループと `Budget` には触れていない（衝突の見込みは小さい）
+- 単発のスクリプト（RSC のブランチで research() を自前のループで回すもの、読むだけ）: リモートに残るブランチでは 1本
+  - scripts/oneoff_rsc79_check.py（work/1219-rsc-79。決まった問い4件を `rc.Budget(args.max_cost, MAX_USES)` で順に `rc.research(...)`、StopCalls で抜ける）
+  - 12/12〜18 の大口（research_names.py・research_media.py・research_review.py）は、置かれていたブランチ（work/1214-rsc-prof・1216-rsc-72・1216-rsc-73・1216-rsc-74）がリモートに無く、手元にもオブジェクトが無いため読めない
+
 <!-- guide-links -->
 ---
 
