@@ -100,6 +100,15 @@ REST（runs の `created` で 12/12〜19 JST、ジョブと段の started_at・c
 - 条件5の「テストの実行のしかた」に、test_trailing_slash_redirects.py の照合の作り（検査する内容は同じ）を含めた。変える前と後で、全ディレクトリの道・末尾 / 付き・index.html 付き・各行の転送元と動的な行の当て方・git の追跡ファイル 3,000本、計 10,646 本の道で `resolve()` の結果が同じことを確かめた
 - 直す前のテストの件数: Python 3,619（discover）・JS 374（共通の部品とページの JS）・workers 446
 
+### 手順3（直す・CI での測り）
+
+- 案A・B を直した（9ab9db2718）
+  - scripts/tests/test_trailing_slash_redirects.py: `source_pattern()`（`functools.lru_cache`）で行ごとの正規表現を1回だけ組み立て、`:名前`・`*` の無い行は文字列の一致で当てる。`resolve(rules, path)` の形は同じ（test_quiz_pages.py も使う）。手元で 14.7秒 → 0.36秒
+  - scripts/run_tests_parallel.py: `WORKERS` 2 → 4。check-assets.yml のコメント・docs/notes/github-actions.md の2か所・test_run_tests_parallel.py の docstring の「2つのプロセス」を直した
+  - 手元の CPU 2（`taskset -c 0,1`、git worktree の直す前の版と比べた）: 直す前 52.7・47.5秒 → A の後 35.2・33.1秒 → A・B の後 28.4・29.6・28.6秒
+- 測りの run（作業ブランチ、9ab9db2718）: https://github.com/retroeater/mj/actions/runs/50578373757 success、ジョブ 52秒（チェックアウト 12・node 5・依存 3・Python 29秒。「4 プロセスで回す(CPU 2)」「プロセス1〜4: 25.7・25.2・26.5・25.3秒」「28.4秒」）
+- 案C（node のテストを Python のテストと同時に回す、52fb5d707a）を試した: https://github.com/retroeater/mj/actions/runs/50578859098 success だが、ジョブ 59秒（依存 5・まとめた段 37秒。Python 36.6秒）で、入れる前より遅い（手元の CPU 2 では約4秒縮んだが、ランナーでは CPU を取り合う）。取り消した（a32cac4665。check-assets.yml・test_check_assets_scope.py・docs の記述は cloudflare と同じに戻した）
+
 <!-- guide-links -->
 ---
 
