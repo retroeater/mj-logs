@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-20 09:01 JST
+- 書き出した時刻: 2026-12-20 09:04 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 09:02 | workflow_dispatch | work/1219-qiz-pre | in_progress | #2949（50557013105） |  |
 | 2026-12-20 08:42 | workflow_dispatch | work/1219-aic | success | #2948（50555146618） | 2分05秒 |
 | 2026-12-19 23:32 | workflow_dispatch | work/1219-qiz-pre | success | #2947（50499345853） | 2分12秒 |
 | 2026-12-19 23:28 | workflow_dispatch | work/1219-qiz-pre | success | #2946（50498953983） | 2分48秒 |
 | 2026-12-19 23:18 | workflow_dispatch | work/1219-qiz-pre | success | #2945（50497939435） | 2分46秒 |
-| 2026-12-19 22:57 | workflow_dispatch | work/1219-lgs | success | #2944（50495873644） | 1分20秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-20 09:01 | check_run | cloudflare | skipped | #4346（50556900152） | 0分01秒 |
 | 2026-12-20 08:53 | check_run | cloudflare | skipped | #4345（50556158148） | 0分07秒 |
 | 2026-12-20 08:51 | check_run | cloudflare | skipped | #4344（50556009342） | 0分01秒 |
 | 2026-12-20 08:48 | check_run | cloudflare | skipped | #4343（50555702513） | 0分09秒 |
 | 2026-12-20 08:48 | check_run | cloudflare | skipped | #4342（50555701728） | 0分01秒 |
-| 2026-12-20 08:48 | check_run | cloudflare | skipped | #4341（50555700989） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -290,7 +290,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-20 09:00 | workflow_dispatch | work/1219-qiz-pre | in_progress | #1530（50556792141） |  |
+| 2026-12-20 09:00 | workflow_dispatch | work/1219-qiz-pre | success | #1530（50556792141） | 1分09秒 |
 | 2026-12-19 23:25 | workflow_dispatch | work/1219-qiz-pre | success | #1529（50498719321） | 1分13秒 |
 | 2026-12-19 23:12 | workflow_dispatch | work/1219-qiz-pre | success | #1528（50497387542） | 0分58秒 |
 | 2026-12-19 22:52 | push | cloudflare | success | #1527（50495427389） | 2分51秒 |
