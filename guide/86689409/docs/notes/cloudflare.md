@@ -379,7 +379,7 @@ ryoei.pro の WAF のカスタムルール（Security rules）。GET・HEAD 以�
 - 末尾の `and not (http.request.uri.path eq "/api/ask")` は、データ・コンシェルジュ（#542）の質問の POST を通すために 2026-10-11 に平野さんが足した。足す前は Worker `mj-ask` に届く前に 403 になっていた（CHAT-1011-AIC-03 で発見。Security Events では直近24時間で POST 123件を遮断していた）。経緯は `docs/notes/ask-worker.md`
 - POST を受けるパスを増やすときは、この式に例外を足す必要がある（足さないと Worker に届かない）
 - 末尾の `and not (http.request.uri.path eq "/api/ask/weekly")` は、質問欄の週次の書き出しの再実行の入口（#654、`docs/notes/ask-worker.md`「週次の cron」）の POST を通すために 2026-11-16 に平野さんが足した（申告値）。足す前は 403（「Attention Required! \| Cloudflare」）で Worker に届かず、足した後は Worker の応答（404）になった（どちらも 2026-11-16 に実測）
-- 末尾の `and not (http.request.uri.path eq "/hit")` は、自ドメインの計測の受け口（Worker `mj-hit`、#550、`docs/notes/hit-worker.md`「H4」）の POST を通すために 2026-12-18 に平野さんが足した（式はチャット側がスクリーンショットで確かめた。Deploy を押したことは平野さんの申告）。Worker（H5）の前なので、通った後の応答はまだ実測していない
+- 末尾の `and not (http.request.uri.path eq "/hit")` は、自ドメインの計測の受け口（Worker `mj-hit`、#550、`docs/notes/hit-worker.md`「H4」）の POST を通すために 2026-12-18 に平野さんが足した（式はチャット側がスクリーンショットで確かめた。Deploy を押したことは平野さんの申告）。Worker（H5、2026-12-19）を作った後の 2026-12-20 に、`Origin` なしの POST `/hit` が遮断のページではなく Worker の応答（本文なしの 403）になることを確かめた（CHAT-1220-ANL-07）
 
 ### 公開期間の露出評価（#299、2026-09-14）
 
@@ -667,6 +667,7 @@ Workers & Pages → `mj` → Settings → Builds:
 
 - **2つ目の Worker `mj-scheduler`**（#504）: 予約実行を起動する Worker。コードは `workers/scheduler/`（`.assetsignore` で配信から外す）。2026-10-05 の夜に、同じリポジトリを Path `/workers/scheduler` で Workers Builds につないだ。check-run は「Workers Builds: mj-scheduler」。設定値（申告値）と watch paths の未確認の点は `docs/notes/scheduler-worker.md`
 - **`jpml_pros.html` の 301 の Worker `mj-pros-redirect`**（#641）: ルート `ryoei.pro/jpml_pros.html*` だけで動く別の Worker（mj-ask の `ryoei.pro/api/*` と同じ形）。コードは `workers/pros-redirect/`。サイトの `mj` に `main` を足すと静的アセットに当たらない要求すべてで Worker が動くため、別にした（#641 の 2026-11-01 の調べ）。Workers Builds のプロジェクト `mj-pros-redirect` は 2026-12-05 に平野さんが作った（P1。設定〈Root directory `/workers/pros-redirect`・Build watch paths の Include `workers/pros-redirect/**`・Preview builds OFF・API token `mj build token`〉・作るときの artifacts の権限の注意を触らなかったこと・Workers Observability を有効にしていないことは `docs/notes/pros-redirect-worker.md`「P1 の結果」）
+- **自ドメインの計測の Worker `mj-hit`**（#550）: ルート `ryoei.pro/hit` だけで動く別の Worker。コードは `workers/hit/`、記録は D1 `mj-hit`。Workers Builds のプロジェクト `mj-hit` は 2026-12-19 に平野さんが作った（H5。設定〈Path `/workers/hit`・Build watch paths の Include `workers/hit/**`〈Save は画面では未確認〉・Preview builds OFF・API token `mj build token`〉・artifacts の権限の注意を触らなかったことは `docs/notes/hit-worker.md`「H5」）
 - Cron Triggers: `mj` は静的アセットだけなので持てない（画面の表示「Triggers cannot be added to a Worker that only has static assets.」）。アカウントの Cron Triggers は `mj-scheduler`・`mj-ask` の2本（Workers Paid で 250 本まで。2026-10-21 までの Free は5本）
 
 ### Chrome からダッシュボードの API を読む（#304 の (9) の照合）
@@ -699,12 +700,12 @@ Workers & Pages → `mj` → Settings → Builds:
 
 | トークン | 種類 | 権限 | 用途・置き場所 |
 |---|---|---|---|
-| `mj build token` | User API Token | Workers Builds が自動発行したもの | Workers Builds の本番反映・プレビュー（`mj`・`mj-ask`・`mj-scheduler`・`mj-pros-redirect`）。GitHub の Secret には置かない |
+| `mj build token` | User API Token | Workers Builds が自動発行したもの | Workers Builds の本番反映・プレビュー（`mj`・`mj-ask`・`mj-scheduler`・`mj-pros-redirect`・`mj-hit`）。GitHub の Secret には置かない |
 | `mj-builds-read` | User API Token（2026-10 末に作成） | Account.Workers Builds Configuration（読み取り。下の「ビルド成否と本番の確認範囲」の Workers CI Read と同じ系統） | GitHub の Secret `CF_BUILDS_TOKEN` の元とみられる（`check-build-failure.yml`、#634） |
 | `mj Actions 転送件数の集計（読み取り専用）` | Account API Token（2026-10 に作成。2026-11-20 の画面で「Created 1mo ago」） | ゾーン ryoei.pro の Analytics Read と、アカウントの Account Analytics Read（後者は 2026-12-01 に足した。#653 の Web Analytics の訪問数を読むため。申告値。ゾーン側が残っていることは 2026-12-07 の `fetch-redirect-counts.yml` の dry-run でゾーンの問い合わせが通ったことで確かめた）。2026-11-20 の画面の一覧の表示は「Analytics Read」だった | GitHub の Secret `CF_ANALYTICS_TOKEN`（`fetch-redirect-counts.yml`。単体と `run-monthly.yml` のジョブ `redirects`。2026-12-01 から `run-weekly.yml` のジョブ `webanalytics` も）の元とみられる。名前と「Analytics Read」の表示は 2026-11-20 の Account API tokens の画面（平野さんの申告値。Account API Token はこの1本だけ） |
 | `mj Actions 計測の集計（読み取り専用）` | Account API Token（2026-12-18 に作成。期限なし・IP の制限なし） | アカウントの D1 Read の1行だけ。範囲は Entire Account（作るときの画面で、範囲の選択肢はアカウントの単位で、D1 のデータベースごとには絞れなかった。そのため質問欄の D1 `mj-ask` も読める） | GitHub の Secret `HIT_D1_TOKEN`（`fetch-hit-counts.yml`。単体と `run-monthly.yml` のジョブ `hits`。#550、`docs/notes/hit-worker.md`「H6」）。ほかの本と共有の `CF_ANALYTICS_TOKEN` に足さず別にしたのは、D1 Read を絞れないため。作ったことと権限・範囲は 2026-12-18 にチャット側がスクリーンショットで確かめた（一覧で Active）。読めることは同じ日の作業ブランチの run-monthly の手動実行（`hits / fetch` で D1 の API が 401・403 にならなかった）で確かめた |
 
-- **`mj build token`**: 平野さんのアカウント（`<平野さんのメールアドレス>`）に紐づく（Workers Builds が自動発行するため Account Token は選べない）。**このユーザーのアカウントが使えなくなると本番反映が止まる。****権限は手で絞らず触らないこと**（次のビルドが壊れうる）。リポジトリを接続し直すと同名トークンが増えるので、古いものは削除する。4本→1本に整理した経緯は `docs/notes/handover-archive-2026.md`。2026-10-06 も1本（申告値。期限なし）。`mj-scheduler` は同じ `mj build token` を使い、接続でトークンは増えなかった。`mj-pros-redirect`（2026-12-05）も同じで、API Tokens は `mj-builds-read` と `mj build token (Workers Builds)` の2本のまま（申告値、E12）。作るときに出た「artifacts_read・artifacts_write が足りない」という注意でもトークンは触っていない
+- **`mj build token`**: 平野さんのアカウント（`<平野さんのメールアドレス>`）に紐づく（Workers Builds が自動発行するため Account Token は選べない）。**このユーザーのアカウントが使えなくなると本番反映が止まる。****権限は手で絞らず触らないこと**（次のビルドが壊れうる）。リポジトリを接続し直すと同名トークンが増えるので、古いものは削除する。4本→1本に整理した経緯は `docs/notes/handover-archive-2026.md`。2026-10-06 も1本（申告値。期限なし）。`mj-scheduler` は同じ `mj build token` を使い、接続でトークンは増えなかった。`mj-pros-redirect`（2026-12-05）も同じで、API Tokens は `mj-builds-read` と `mj build token (Workers Builds)` の2本のまま（申告値、E12）。作るときに出た「artifacts_read・artifacts_write が足りない」という注意でもトークンは触っていない。`mj-hit`（2026-12-19）も同じ注意が出て、トークンは触らずにビルドが通った（トークンの本数は確かめていない）
 - **`mj-builds-read` は消さない**（2026-11-19 の平野さんの決定、`docs/decisions/cloudflare.md`）。消すと `check-build-failure.yml` が本番かプレビューかを確かめられず「確かめられないときは知らせる」側になり、プレビューの失敗でも通知が来る（#634 の前の誤報に戻る）
 - `mj-builds-read` を `CF_BUILDS_TOKEN` とみる根拠（Secret の元のトークン名は GitHub から読めないため推定）: 画面の「最終使用 約15日前」（申告値）と、`check-build-failure.yml` が Cloudflare のビルドの API を最後に呼んだ実行（2026-11-03 16:37 UTC。10/13〜11/19 で API を呼んだのは 11/3 の5回だけ。失敗の check-run のときだけ呼ぶ）が合う。作成「約22日前」も #634 のクローズ（2026-10-27）の頃
 - `mj Actions 転送件数の集計（読み取り専用）` を `CF_ANALYTICS_TOKEN` とみる根拠（同じく推定）: 2026-11-20 の時点で Account API Token がこの1本だけで、名前・権限が `fetch-redirect-counts.yml` の用途と合う。画面の「Last used 6d ago」（2026-11-20 08:27 JST、申告値）と、`CF_ANALYTICS_TOKEN` で Cloudflare を問い合わせた最後の実行（2026-11-13 03:13 UTC の `run-monthly.yml` のジョブ `redirects / fetch`。作業ブランチの試験。11/14 以降の実行は無い）が合う。その実行の `/user/tokens/verify` は 401 で、Account API Token なら通らないこと（`scripts/fetch_redirect_counts.py` のコメント）とも合う
@@ -901,15 +902,17 @@ Durable Objects の行は触らない（使っていない）。上限到達の�
 - 止まるまで時間差があり、請求が $20 で止まる保証は無い
 - 再開: 上限を上げるか Block usage を切ると数分で再開する。何もしなければ次の請求期間の始めに自動で解ける（2026-11 の期間は Nov 9 – Dec 8）
 
-**ryoei.pro で上限に達したとき**（wrangler の設定から。2026-11-19 に Code が確かめた）:
+**ryoei.pro で上限に達したとき**（wrangler の設定から。2026-11-19 に Code が確かめ、`mj-pros-redirect`・`mj-hit` の行は 2026-12-20 に足した）:
 
 | 対象 | 動き | 根拠 |
 |---|---|---|
 | `mj`（サイトのページ） | 見られるまま | `wrangler.jsonc` に `main`・`run_worker_first` が無く、静的アセットだけ（Worker のコードが動かない） |
 | `mj-ask`（`/api/ask`・`/api/ask/status`・`/api/ask/weekly` と週次の cron） | 止まる | `workers/ask/wrangler.jsonc` のルート `ryoei.pro/api/*` と cron `0 18 * * 1` |
 | `mj-scheduler`（予約実行の起動、毎分の cron） | 止まる | `workers/scheduler/wrangler.jsonc` の cron `* * * * *`。下の「`mj-scheduler` が止まると」 |
+| `mj-pros-redirect`（旧 `jpml_pros.html` から `/pro/` への 301） | 止まる（旧 URL は 301 にならず error 1103） | `workers/pros-redirect/wrangler.jsonc` のルート `ryoei.pro/jpml_pros.html*`（cron なし） |
+| `mj-hit`（自ドメインの計測の受け口 `/hit`） | 止まる（その間の来訪は数えない） | `workers/hit/wrangler.jsonc` のルート `ryoei.pro/hit`（cron なし） |
 
-Worker はこの3つだけ（`workers/` は ask・scheduler）。Worker を足すとき（例: `jpml_pros.html` の 301 の Worker、#641）は止まる側に入る。
+Worker はこの5つだけ（`workers/` は ask・scheduler・pros-redirect・hit）。Worker を足すときは止まる側に入る（この表に行を足す）。
 
 **`mj-scheduler` が止まると**（2026-11-20 に `workers/scheduler/schedule.json` とワークフローの `schedule` で確かめた。Worker の動きは `docs/notes/scheduler-worker.md`「動き」）:
 

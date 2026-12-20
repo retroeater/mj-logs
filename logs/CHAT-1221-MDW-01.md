@@ -69,28 +69,43 @@ Chat-Ref: CHAT-1221-MDW-01
 
 ## 経過
 
+- 0章: 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 着手前の確認: 同じ Chat-Ref のコミット・`MDW` の重複なし（`git log --all`）。work/1221-mdw はローカル・リモートとも無く、origin/cloudflare（c89eaa0f30）から作った
+- 手順1: #754 は open、コメント5件。着手中は CHAT-1219-SNU-17・SRV-69・SNU-19 の3件で、SNU-17・SNU-19 は同じ issue に結果のコメントがあり、SRV-69 はログが完了（判断は SRV-72 で記録済み）。他セッションの進行中の着手は無い。
+  `search/issues`（「Mつく 飛ばし」「mtsuku_episodes」「X画像URL」「Mつく 写真」）と直近7日のコメントに、この3つの run・Mつくが止まる件を書いたものは無い（#564・#357 の 12-14 以降のコメントも見た）。#754 の題・中身（案2 で【3】の X画像URL を消した件）はこの件に関係するので、#754 に追記した
+- 手順2（run のジョブのログを `actions/jobs/<id>/logs` で取って読んだ）
+  - 3つの run の regenerate ジョブ（156272515312・156280081820・156321904320〈週次の youtube / regenerate / regenerate〉）は、どれも `mtsuku.prepare()` の ValueError で mtsuku と mtsuku_episodes を飛ばした。理由は「X ID … の写真の URL が SNS ブックに無いか既定のアイコン」の1人分だけ（3つとも同じ1人）。#754 で X画像URL を消した2人のうちの1人。ほかのページは生成された
+  - 毎朝の運行 50666648885 の sns / update（156343246084）が、2人とも X API で取り直した（「X API を呼んだ件数: 2」、2人とも「(なし) → …(解決)」）。続く sns / regenerate / regenerate（156343523841）で mtsuku（index.html）と mtsuku_episodes（61件）が生成された。mtsuku/ に差分は出ていない（mtsuku/ の最後の変更は 2026-12-19）
+  - 取り直した2つの URL は、62ae7ba76f の前の生成物（saikyo/・mtsuku/）にあった URL と一致した（`git grep`）。62ae7ba76f（00:37 JST の再生成）で saikyo/ の 619 ファイルが2人の写真を頭の1字に替え、c89eaa0f30（04:11 JST）で戻った。`git diff --stat 62ae7ba76f^ c89eaa0f30 -- saikyo mtsuku` は空。つまり2人とも、取り直しで写真は替わらなかった
+  - 写真の URL が空の人の扱い（コードを読んだ範囲）: Mつく（`scripts/lib/mtsuku.py` の `prepare()`）・帰り道（`wayhome.check_player_photos()`）・プロテスト（`scripts/lib/exam.py`）・女流勉強会の出演者（`scripts/lib/study.py` の staff）は止める。女流勉強会の生徒は代わりの絵、saikyo/ は頭の1字で止めない。止めないのは `sns.is_x_pending()` が真の人（【3】に行が無い・X ID が【2】と違う・X状態が `X_PENDING_STATES`）だけ
+- 手順3: #754 にコメントした（issuecomment-7895784348）。事実・結果・頼むこと2つ・「返事はこの issue に」・`Chat-Ref:` 行。名前は書かず「#754 の2人のうちの1人」と件数で書いた
+- 前提との違い: 見立て（2人の分が空のままで止まっている）は、3つの run の時点ではそのとおり（止めた1人は #754 の2人のうちの1人）。ただし 2026-12-21 の毎朝の運行で取り直し済みで、今は止まっていない。止まる条件に当たる食い違いではないので進めた
+- 決定: 指示文の決定節の2件は既存の記録（operations.md「2026-10-15」系の節と「2026-12-20（CHAT-1220-SNU-21）」、saikyo.md「2026-12-20（CHAT-1220-SNU-21、#754）」）の再掲なので、operations.md に再掲の節だけを足した（CHAT-1220-MGO-01 と同じ形）
+- コード・文書・シート・ワークフローは変えていない。サブエージェントのレビューは、コード等の変更が無いので行わない
+- cloudflare への push: 1回目の確かめで origin/cloudflare が進んでいた（CHAT-1221-TOP-114 のログ）ので `git merge origin/cloudflare` で取り込み（衝突なし）、再 fetch・祖先の確かめ（真）・差が docs/logs と docs/decisions だけ（docs/decisions に削除の行なし）を確かめて push。範囲は `05a6269d6d..a04f1c5da9`。検査の要らないパスだけなので check-assets は手動実行していない
+
 ## 報告
 
-- 状態:
-- ブランチ:
-- ログ:
-- 比較URL:
-- 確認用URL:
-- マージ:
-- issue:
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 状態: 完了
+- ブランチ: work/1221-mdw
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-MDW-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-mdw
+- 確認用URL: なし
+- マージ: ログと決定のみ
+- issue: #754（直しようのない画像の粗さの代替を検討する）にコメントした
+- 判断が必要なこと: なし（#754 に移した）
+- 未確認の項目: Mつくの本番の見え方（run のログと生成物の差分で確かめた範囲だけ）。「X状態を未取得の扱いにすれば止まらない」はコードを読んだだけで、実行では確かめていない（SNU の系列が #754 で扱う）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bfba9e42）: https://github.com/retroeater/mj-logs/tree/main/guide/bfba9e42
+ガイド文書（この版を写した時点の最新、mj 86689409）: https://github.com/retroeater/mj-logs/tree/main/guide/86689409
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bfba9e42/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/86689409/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c89eaa0f.md
