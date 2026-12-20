@@ -66,6 +66,64 @@ Chat-Ref: CHAT-1221-EKS-15
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0章: 「指示」欄の末尾は指示文の最後の行と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし。作業ブランチ work/1221-eks はローカル・リモートとも無く、origin/cloudflare（62ae7ba76f。前提の SHA と同じ）から作った
+- ヘッダと `## 指示` だけのログを b3bc491d21 で push
+- CHAT-1219-EKS-14 の `## 報告` の状態に「 / 続き: CHAT-1221-EKS-15」を足した（64df3f96fd）
+
+### 前提の確かめ
+- #785: open、コメント2件（EKS-14 の着手中・止めた旨）。他のセッションの着手中のコメントは無し。着手中のコメントを書いた（issuecomment-7889840914）
+- `build_player_links_html()` は写真の部分を `player_photo_html()` に分けた形、写真が無い人は生成で `span.mj-video-player-photo.is-initial`、検査の2ファイルあり、`.mj-video-player-link` の padding・margin、`h1` の `display: inline`・右 8px、style.css 1〜8行目の `/*!` のコメントの文（前提の「7行目」はコメントの中の7行目の文）、`scrollbar-gutter` の前の理由のコメント: いずれも前提どおり
+- **食い違い（止まらずに進めた）**: 前提の「`git branch -r --no-merged origin/cloudflare` は0件」は、実物では10本。ログと決定だけのもの（1130-prp-pre・1209-aic-fail・1221-srv・この作業ブランチ）を除くと6本で、どれも対象の規則・関数（`build_player_links_html()`・`player_photo_html()`・写真の受け手・`.mj-video-player-*`・`.mj-video-hero-title`）を変えていない。前提のこの行は「重なるブランチが無い」ことの根拠で、手順1で重なりを確かめ直すよう指示されているため、事実の違いとして書いて進めた
+
+  | ブランチ | ログ以外の変更 | 対象との重なり |
+  |---|---|---|
+  | work/1103-ryo5 | ワークフロー・scripts 4件 | なし |
+  | work/1115-rsc-autowrite | ワークフロー・scripts 7件 | なし |
+  | work/1204-prp-nenpyo | pro/ の生成・style.css ほか 774件 | style.css の別の箇所（`.mj-video-*` に触れない） |
+  | work/1218-rsc-78・work/1219-rsc-79 | ワークフロー・scripts 3件ずつ | なし |
+  | work/1219-srv-icon | favicon・`scripts/lib/page.py`・生成物 4440件（wayhome/・mtsuku/ を含む） | 生成物の `<head>` のアイコンの行だけ（見出しに触れない）。この作業の再生成と同じファイルの別の行 |
+  | work/1221-prp | scripts 2件 | なし |
+
+- Playwright の WebKit: 入っていない（`/opt/pw-browsers/webkit-2359` が無い）。入れない（新しい依存）ので WebKit では測らない
+
+### 直す前の計測（cloudflare 62ae7ba76f、手元のサーバ・Chromium、外の画像は 1×1 の PNG）
+- 対象: 見出しの写真のあるページは 105（wayhome/ 45・mtsuku/ 60。#785 の本文の 104 より1つ多い。増えたのは wayhome/75tPZb88shs.html）
+- 測ったもの（scratchpad/eks15/measure.js）: 見出しの字ごとの行、丸と名前の最終行の上下の中心の差、丸とリンクの矩形、名前の最後の字と丸の間、ヒーローの中の他の押せる部品との距離と重なり、右のはみ出し
+
+  | 幅 | 字体 | 丸が別の行のページ | 差 |
+  |---|---|---|---|
+  | 360 | 既定 | 11 | 31.05px |
+  | 360 | IPA P ゴシック | 13 | 32.55px |
+  | 360 | WenQuanYi Zen Hei | 12 | 31.05px |
+  | 390 | 既定 | 8 | 31.05px |
+  | 390 | IPA P ゴシック | 9 | 32.55px |
+  | 390 | WenQuanYi Zen Hei | 9 | 31.05px |
+
+  - 360・既定: wayhome の 0R4-myf-D2g・75tPZb88shs・8w7SW0XgX64・E_R3Kj0cuno・GjzVKdJ5jSM・PPtNFoOwtyc・UtxpVoWy2GY・WDRBtJJME7I・WztsfHBisUM・lrIjJzddSGQ・yVTZqwKpLBY
+  - 360・IPA P: 上の11に OkKAh8yP8Uk・Yjp_PKHvldw。360・WenQuanYi: 上の11から PPtNFoOwtyc を除き OkKAh8yP8Uk・Yjp_PKHvldw を足す
+  - 390・既定: 0OPca1Bl5xk・9drvti0iySM・FrZWVou_Z6g・S4m-_ZTP52I・fQnv5PivP30・m8OoOeMOWNc・scmXoh6zpKY・vVin6qbFY8s。390・IPA P と WenQuanYi は、それに lPYh4hrZe50
+  - すべて帰り道の各話。#785 の本文（EKS-06）の値と比べ、360・既定〜WenQuanYi が1ずつ多いのは 75tPZb88shs の分
+- リンク: 全ページ 36×44px（丸 28×28px＋右 8px・上下 8px）。名前の最後の字と丸の間: 同じ行の全ページで 8px。他の押せる部品との重なり 0、最も近い距離 2.75〜5.75px（上の段の番組名のリンク）。はみ出し 0
+- 写真が読めないとき（pbs.twimg.com の写真に 404。360・390、既定）: 全ページが `span.is-initial` に替わり、丸・リンクの矩形と別の行のページは写真のときと同じ
+- 文字 200%（ルートの font-size 200%、既定）: 丸が別の行のページは 360 で 26（帰り道 11・Mつく 15）、390 で 11。はみ出し 0。リンクは 64×72px
+
+### 直し方の選択
+- (1) 試した形（直す前のページに CSS を当てて測った）:
+  - 見出しの親に `word-break: keep-all` だけ: 名前と丸の間はなお折れる（360・既定で 11 のまま）。「第16期麻雀グランプリMAX」が「…グランプリM / AX」と折れる。採らない
+  - 見出しと写真の共通の親（`.mj-video-hero-title`）を `nowrap`、`h1` を `normal`、名前を `nowrap` の span: 100% では全ページで同じ行。200% で名前と丸の幅が行より広い9ページが 10〜12.63px はみ出す。採らない
+  - 共通の親を `nowrap`、`h1` を `normal`＋`keep-all`＋`overflow-wrap: anywhere`、タイトル戦名だけを `word-break: normal` の span（`.mj-video-hero-event`）に分ける: 100% では全ページ・3字体で同じ行。200% でもはみ出し 0。名前と丸が1行に入らないときだけ丸が次の行に回る。Mつく・一覧（名前だけの見出し）は 200% でも直す前と同じ折り方（名前の最後の1字だけの行を作らない）。**これを採った**
+- 名前を包む span ではなくタイトル戦名を包む span にしたのは、名前だけの見出し（Mつくの各話・両方の一覧）の生成を変えずに済み（変える生成は `generate_wayhome_episodes.py` だけ）、200% で名前の1字だけの行を作らないため
+- CSS は `.mj-video-hero-title:has(> .mj-video-player-link)` に限った（写真のリンクの無い見出し〈女流勉強会・プロテスト・最強戦・放送対局の各ページ〉の折り方を変えない）
+- (2) 名前の側へ広げない理由: docs/decisions/wayhome.md「2026-10-10（CHAT-1010-WHS-07）」の「名前と画像の間は 8px にし、押せる範囲が名前の字にかからないようにする」。docs/notes/video-wayhome.md と style.css のコメントは決まりだけで理由は無かった。今も写真のあるとき名前はリンクでないが、決定の趣旨（名前の字を押して写真のリンクへ飛ばない）は今も当たると判断し、左には広げず右を 8px→16px にした（margin も -16px にし、行の中で占める幅は 28px のまま変えない）
+- 検査: `scripts/tests/test_player_parts.py` の `VideoPlayerLinkTest`（押せる範囲が字の大きさの下限 28px で 44×44px・左の余白 0・マージンが余白の負、名前と丸をまとめる宣言）、`scripts/tests/test_wayhome_links.py` の見出しの文字列3件の期待値を span つきに直し、タイトル戦名の無い回の1件を足した。直す前のコード（62ae7ba76f の style.css と生成）で5件が落ちることを確かめた（タイトル戦名の無い回の1件は直す前でも通る守りの検査）
+- テスト: unittest 3629 件（初回は `style.min.css` の作り直し忘れで1件落ち、`scripts/build_style_min.py` で作り直して通過）、node 354 件 pass
+- コミット d958137fb0（生成・CSS・検査・docs/notes/video-wayhome.md）
+
 <!-- guide-links -->
 ---
 
