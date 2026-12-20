@@ -62,6 +62,95 @@ Chat-Ref: CHAT-1221-SRV-76
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾と指示文の最後の行: 一致。同じ Chat-Ref のコミット: 無し。SRV の重複: 続きの指示なので該当しない。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #775・#734: open。他セッションの着手中: 無し。同じ主題の open の issue: #775 だけ
+- 未マージの `work/` ブランチとの重なり: work/1204-prp-nenpyo が docs/notes/pro-pages.md の別の行を触るだけ（対象すべてに重なるものは無い）
+- 着手コメント: #775 7889692978、#734 7889693124
+
+### 変えたこと
+
+- 5863b1f309（docs）: docs/notes/video-study.md・title-pages.md の、写真の代わりの記述を今の形（名前の頭の1字）に直した
+- 6acca7e981（コード）:
+  - `scripts/lib/pro_search.py`: `cached_slugs()`（`load_slugs()` を1回だけ読む）と `slug_attr(name)`（` data-slug="…"` か空）
+  - 最強戦 `generate_saikyo_pages.py`: 行の写真・頭の1字に data-slug、対戦成績のデータの7列目に slug、ランキングの tr に data-slug
+  - タイトル戦 `generate_title_pages.py`: 行の写真・頭の1字に data-slug（名前の分からない人には付けない）、search.json に `s`（名前 → slug）
+  - リーグ `generate_houou_pages.py`: ランキングの tr に data-slug、`with_old_names` で索引の添字8に slug（旧名は添字9）
+  - JS: saikyo.js・title.js は頭の1字への差し替えで slug を引き継ぐ。saikyo.js（vs のカード・個人成績）、title.js（結果のボタン・最近見た選手）、league.js（候補の li）、calendar.js（行のボタン）、top.js（お気に入りのカード）に dataset.slug
+  - marks.js: `NO_CAKE` を `.mj-saikyo-n-pair`（決定8）に。`[data-top-birthdays]` は消した。写真だけのリンクの判定は、リンクの字が包みの中の字（頭の1字）だけのときに限る
+  - marks.css・pro-pages.md: コメントと記述を直した
+  - fake_dom.js: textContent を本物と同じく子孫の字を含む形に（`簡略化:` のコメントつき）。それで落ちた3件のテストは本物の DOM の値に合わせた
+  - テスト: marks・title_photo・suggest_pages・calendar の js テスト、`scripts/tests/test_marks_slugs.py` を足した。test_title_years の1件は実物の pro/search.json に依存していたので mock にした
+- fe270bc4b8: regenerate all（run 50647074094）。630 ファイル（title 351・saikyo 236・houou 11・wrcr 10・jwrc 10・ouka 9・サイトマップの lastmod）
+  - run は失敗で終わった。Mつくの2ページ（mtsuku・mtsuku_episodes）だけが、SNS ブックに写真の URL の無い人がいるデータの誤りで飛ばされた。この変更とは関係ない（cloudflare 側の run 50644696178 も同じく失敗）
+  - HTML の差分は ` data-slug` の追加（3,197 行）と vs のデータの7列目だけ（462人中158人に slug）。houou・jwrc・ouka・wrcr の search.json と houou/forecast/players.json は添字8の追加だけ。title/search.json は `s` の追加だけ（583人中298人）
+- 4e2940f14f（レビューの指摘）: saikyo.js の頭の1字への差し替えで slug を引き継ぐ検査（`scripts/tests/js/saikyo_photo.test.js`）。league.js の slug のコメントを今の索引に合わせた
+- 5051fc5521（docs、レビューの指摘）: docs/notes/houou-top.md の索引の1件の説明に slug の列を書いた
+
+### 検査
+
+- node: 359 件すべて通過。Python: 3632 件 OK（skipped 1）
+- 修正前で落ちるか（scratchpad の mut76.py）: 足した検査の対象14か所（fake_dom の textContent・NO_CAKE・title の引き継ぎ・title の最近見た選手・league の li・saikyo vs・calendar・saikyo の行の写真・title の行・houou のランキング・saikyo のランキング・索引の slug・title の `s`・vs のデータの slug）を1つずつ外すと、それぞれの検査が落ちた。saikyo.js の引き継ぎも外すと saikyo_photo.test.js が落ちた
+
+### プレビューでの確かめ（fe270bc4b8 の版）
+
+- marks.json を見つけた slug に差し替えて（Playwright の route）、対象 #2〜8・10・11・13・14・17・19・20・29・30 の各ページで、ケーキと輪が写真と頭の1字（画像を止めた場合）に付くことを見た。saikyo/vs のペアは輪だけでケーキ 0（決定8）
+- トップのお気に入りは今日の実データ（marks.json そのまま）で、誕生日の行にケーキ、放送の予定の行に輪
+- 撮った画像（390px）: `docs/logs/CHAT-1221-SRV-76/` の vs-pairs-light-390・players-suggest-dark-390・year-rows-dark-noimg-390・top-favorites-light-390
+- #20（title/ の最近見た選手）は localStorage に3人を入れて撮った。個別ページのある2人にだけ付き（多井隆晴は連盟の個別ページが無いので付かない）、画像を止めた頭の1字にも付いた
+
+### 印の無いページの撮り比べ
+
+- 本番とプレビューを、marks.json を両方とも空にして比べた: /、/pro/、/saikyo/2025/、/saikyo/years/、/saikyo/vs/、/houou/ranking/total/、/title/houou/、/calendar/ × 390・1280 × 明暗 の32枚。すべて画素が同じ
+
+### レビュー（新しい文脈のサブエージェント、1往復目。対象 `git diff 5863b1f309 6acca7e981`、生成物 fe270bc4b8 の抜き取り）
+
+| 指摘 | 扱い |
+|---|---|
+| should-fix: saikyo/vs のペアの行で、読み上げが1本のリンクに2回足され、誰のことか分からない | 決定8は見た目だけを決めているので直さず「判断が必要なこと」に |
+| should-fix: league.js のコメント・houou-top.md の「slug は pro/ の索引だけ」が古い | 直した（4e2940f14f・5051fc5521） |
+| nit: saikyo.js の頭の1字への差し替えの slug の引き継ぎに検査が無い | 足した（4e2940f14f。外すと落ちることも確かめた） |
+| nit: ランキングの行と saikyo/vs の結果の行では、読み上げが名前の前に読まれる | 壊れてはいないので直さず「判断が必要なこと」に |
+| nit: 名前だけで slug を引くので、同じ名前の別人（他団体・退会者）に付く余地がある | 既にある使い方（#644 の add_pro_slugs、title の行き先）と同じ前提なので受け入れる。「判断が必要なこと」に |
+| nit: `catch {` は assets/*.js でこのファイルだけ | ES2019 で今のブラウザに問題がないので、そのまま |
+| nit: mock していない Python のテストは実物の pro/search.json で結果が変わりえる | 完全一致で比べる1件は mock にした。ほかは含むかで当てているのでそのまま |
+| none: 引き継ぎの残り方・写真だけのリンクの判定・索引の添字8を読む側・fake_dom・規約 | 問題なし |
+
+2往復目は行っていない（直しは検査1本とコメント・docs だけで、コードの動きを変えていないため）。
+
+### 受け持ちの外のファイルの差分の要点
+
+- 最強戦（SNU）: generate_saikyo_pages.py（行の写真・頭の1字の data-slug、対戦成績のデータの7列目、ランキングの tr）、assets/saikyo.js（差し替えで slug を引き継ぐ、vs のカード・個人成績の写真の slug）、生成の saikyo/ 236 ファイル
+- リーグ（PRP）: generate_houou_pages.py（ランキングの tr、索引の添字8の slug）、assets/league.js（候補の li の slug、コメント）、生成の houou・jwrc・ouka・wrcr のランキング・search.json・forecast/players.json、docs/notes/houou-top.md
+- タイトル戦: generate_title_pages.py（行の slug、search.json の `s`）、assets/title.js（差し替えの引き継ぎ、結果のボタン・最近見た選手の slug）、生成の title/ 351 ファイル
+- トップ（TOP）: assets/top.js（お気に入りのカードの `card.dataset.slug` 1行）
+- カレンダー: assets/calendar.js（行のボタンの slug）
+- 共通: scripts/lib/pro_search.py（`cached_slugs`・`slug_attr`）、scripts/tests/js/fake_dom.js（textContent）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1221-srv
+- ログ: https://github.com/retroeater/mj/blob/work/1221-srv/docs/logs/CHAT-1221-SRV-76.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-srv
+- 確認用URL: プレビューあり（URL は最終報告）。確かめたページは `## 経過` の「プレビューでの確かめ」。この版で見えるはずの印: saikyo/vs/ のペアの写真に輪が付き、ケーキは付かない
+- マージ: 未（平野さんの判断待ち）
+- issue: #775・#734
+- 判断が必要なこと:
+  - マージの承認。受け持ちの外の差分（`## 経過` の「受け持ちの外のファイルの差分の要点」）を各受け持ちが見てから
+  - トップのお気に入り: 決定7の読み方で全部の行に data-slug を付けたので、今日放送に出る選手の別の日の予定の行（例: 12/23）にも輪が、誕生日の選手の全部の行にケーキが付く。誕生日の行と今日の行だけに絞るか
+  - saikyo/vs のペア: 隠した読み上げの字が写真ごとに行のリンクの末尾に足されるので、2人とも当たると2回読まれ、どちらの選手のことか分からない。リンクに読み上げの名前を付けるか、ペアは読み上げを足さないか
+  - ランキングの行と saikyo/vs の結果の行では、読み上げの字が名前の前に読まれる（写真が名前のリンクの外にあるため）。このままでよいか
+  - slug は今の名前だけで引くので、同じ名前の別人（最強戦の他団体の選手、title の古い期の人、ランキングの退会者）にも付きうる（既にある #644 の add_pro_slugs と同じ前提）。このままでよいか
+  - 四角いカード（`.mj-saikyo-photo` など）は調べ1の範囲の外だったので、頭の1字に替わったときに印は付かない
+  - 決定は docs/decisions/pros.md の SRV-66 の節の後ろ（SRV-65 の続きの後）に、日付の順で置いた
+- 未確認の項目:
+  - 本番での見え方（マージ前のため）。マージ後に、印の付く日のページで平野さんか次のセッションが確かめる
+  - 実機（iPhone・Android）での見え方。プレビューの Playwright だけで確かめた
+  - Mつくの2ページの作り直し（SNS ブックのデータの誤りで飛ばされた。この変更は Mつくのページに触れない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
