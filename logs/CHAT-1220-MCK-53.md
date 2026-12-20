@@ -94,7 +94,7 @@ PATCH の前に本文を読み直し、読んだときから変わっていな�
 
 - docs/decisions/operations.md に「2026-12-20（CHAT-1220-MCK-53）」を足した（#304 の月次の決定はこれまで operations.md に置いている。主な指標は cloudflare.md の ANL-01・02 の再掲として書いた）
 - docs/notes/hit-worker.md「月次の集計」の箇条の最後に1行足した（df55aec524）: 「毎月のコメントは、#304 の (17) で、付いたか・`dropped` が 0 か・7日以内の再訪の割合を見る（2026-12-20 の決定。当たれば ANL の系列へ伝言）」
-- マージ: 差分のファイルは docs/logs/CHAT-1220-MCK-53.md・docs/decisions/operations.md・docs/notes/hit-worker.md だけ（ドキュメントのみ）。再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1220-mck:cloudflare` で入れる
+- マージ: 差分のファイルは docs/logs/CHAT-1220-MCK-53.md・docs/decisions/operations.md・docs/notes/hit-worker.md だけ（ドキュメントのみ）。再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1220-mck:cloudflare` で入れた（bbddff26b0..348d85152c、fast-forward）。最初の push は git の hook に止められた（docs/notes を変えたコミットに check-assets.yml の success が無い）。作業ブランチで check-assets.yml を手動実行し（run 50586674975、348d85152c、success）、push し直した
 
 ## 報告
 
@@ -103,7 +103,7 @@ PATCH の前に本文を読み直し、読んだときから変わっていな�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-MCK-53.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1220-mck
 - 確認用URL: なし
-- マージ: 済（MERGE_SHA。cloudflare へ fast-forward）
+- マージ: 済（348d85152c。cloudflare へ fast-forward）
 - issue: #304（本文に (17) を足し、コメント https://github.com/retroeater/mj/issues/304#issuecomment-7881245985 ）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -112,12 +112,12 @@ PATCH の前に本文を読み直し、読んだときから変わっていな�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bbddff26）: https://github.com/retroeater/mj-logs/tree/main/guide/bbddff26
+ガイド文書（この版を写した時点の最新、mj 6a1e34d0）: https://github.com/retroeater/mj-logs/tree/main/guide/6a1e34d0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbddff26/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6a1e34d0/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/bbddff26.md

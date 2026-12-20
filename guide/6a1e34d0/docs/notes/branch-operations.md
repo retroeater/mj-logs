@@ -134,6 +134,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
   **push直前に必ず再fetchし、`git merge-base --is-ancestor origin/cloudflare HEAD`で push 先が自分のHEADの祖先であることを確認すること**
   （他セッションのfetchで`origin/cloudflare`が進むため、取り込み時点を前提にすると他セッションのコミットを巻き戻す）
 - **cloudflare へ push する前に、作業ブランチで検査を1回手動実行し、success を待つ。** 「公開対象の検査」（`check-assets.yml`）は push では走らない（2026-12-12、CHAT-1212-WKP-60・#564 の Actions の使用量）。
+  **ただし、送るコミットと origin/cloudflare の差が検査の要らないパス（ログ・決定など。範囲は docs/notes/skills.md「git の hook（mj-git-guard）」の (c)）だけのときは手動実行しない**（hook が通す。下の2つ目の小項目。12/12〜18 の手動実行 265回のうち 76回・131分がこれに当たった、CHAT-1219-WKP-71・CHAT-1220-WKP-72）。
   作業ブランチを push してから（手動実行は GitHub 上のブランチの先頭で走る）`gh workflow run check-assets.yml --ref <作業ブランチ>` で起動し、`gh run list --workflow=check-assets.yml --branch <作業ブランチ>` で run を見て、終わるまで待つ（待機の上限は CLAUDE.md のとおり）。
   - 失敗していればマージしない（原因を直して手動実行し直す）。
   - success の無いコミットの cloudflare への push（`--dry-run` を含む）は hook が止める。検査の後に検査の要らない docs だけを足した・cloudflare を取り込んだだけの差と、
