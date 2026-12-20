@@ -52,6 +52,63 @@
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾が指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致することを確かめた
+- 同じ Chat-Ref のコミット: `git log --all --grep=CHAT-1220-MCK-53` は0件。`XXX`（MCK）は既存のため重複確認の対象外。0章ゲートは実装を含まないため対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし（指示文は改行が詰まった1段落で貼られているが、4行とも含まれる）
+- 作業ブランチ: work/1220-mck はリモートに無かったので origin/cloudflare（bbddff26b）から作った
+- 未マージの work/ ブランチで docs/notes/hit-worker.md・docs/decisions/operations.md を変えているものは無い
+- コード・生成物・ワークフローを変えない指示なので、サブエージェントのレビューは対象外
+
+### 1. #304 の本文と照らし合わせ
+
+- #304 は Open。2026-12-10 以降の着手中のコメントは CHAT-1217-RDR-13・CHAT-1218-RDR-15・CHAT-1218-BPR-04 の3件で、どれも後に完了・判断待ちのコメントが付いている（今の着手中は無い）
+- 本文「毎月の手作業」の項目の番号: (1)〜(16)（(16) 自己レビューの要修正と #176 のコメントから繰り返す指摘を洗い出す、で終わり、その後が「### 運用」。止まる条件に当たらない）
+- 自ドメインの計測・#550・mj-hit を見る記述は本文に無い（「#550」「自ドメイン」「hit」で探して0件）。矛盾は無い
+- docs/notes/hit-worker.md「月次の集計」と `scripts/fetch_hit_counts.py` の `comment_text()` の名前は前提と合う:
+  - コメントの見出し: `## 自ドメインの計測（#550）{label}`（label は YYYY-MM）
+  - 捨てた件数の行: 「上限で捨てた件数（`dropped`）」
+  - 主な指標の行: 「**7日以内の再訪の割合**（主な指標）」
+  - 「初回、または保存が消えた端末の割合」の行と、末尾の Safari の注記がある
+  - notice の文: 「リポジトリの変数 CF_ACCOUNT_ID・HIT_D1_ID が無いので、API を呼ばずに対象の月だけ出す(ENABLED が 'true' でないあいだ)」（`fetch-hit-counts.yml`。ENABLED が 'true' でなく、変数のどちらかが空のときだけ出る）。本文では「リポジトリの変数 CF_ACCOUNT_ID・HIT_D1_ID が無い」の notice と実物の言い方で書いた
+- 前提の「要確認」: `fetch-hit-counts.yml` の `ENABLED` は今 `'false'`（64行）。docs/decisions/cloudflare.md に CHAT-1215-ANL-01・02・04、CHAT-1217-ANL-05、CHAT-1218-ANL-06 の節がある。ANL-01 の節に「主な指標は『7日以内の再訪』1つ」「IP ごとの上限は設けない。`dropped` の行が出た月があれば対策を決め直す」があり、決定と合う
+
+### 2. 足した (17)
+
+PATCH の前に本文を読み直し、読んだときから変わっていないことを確かめた。PATCH の後に読み直し、手元で作った本文と一致し、(17) が1か所にあることを確かめた。足した (17) の全文（(16) の後、「### 運用」の前）:
+
+> - [ ] (17) 自ドメインの計測（#550）のコメントを見る
+>   - 毎月1日に `run-monthly.yml` のジョブ `hits`（`fetch-hit-counts.yml`）が、この issue に「## 自ドメインの計測（#550）YYYY-MM」のコメントを付ける。見るのは次の3点だけで、件数や割合の良し悪しは判断しない
+>   - (a) その月のコメントが付いたか。付いていない・ジョブ `hits` が失敗した・「リポジトリの変数 CF_ACCOUNT_ID・HIT_D1_ID が無い」の notice が出た月は、ANL の系列のチャットへ伝言で知らせる（Worker mj-hit・`fetch-hit-counts.yml`・`scripts/fetch_hit_counts.py` は ANL の持ち物なので、MCK では変えない）
+>   - (b) 表の「上限で捨てた件数（`dropped`）」が 0 か。0 でなければ ANL の系列へ知らせる（IP ごとの上限を設けるかを決め直す。2026-12-15 の決定）
+>   - (c) 主な指標「**7日以内の再訪の割合**」を、その月の「YYYY-MM 実施」のコメントに写す
+>   - 読むときの注意: 2027-01 の回（2026-12 分）は 12/19 からの一部の月なので、前月との差は見ず割合だけを見る。「初回、または保存が消えた端末」は Safari の保存の消去で多めに出る。数字の意味の正は docs/notes/hit-worker.md「月次の集計」
+>   - 2026-12-20 に月次の項目にした（初回は 2027-01 の回で、2026-12 分を見る）
+
+- #304 へのコメント: https://github.com/retroeater/mj/issues/304#issuecomment-7881245985
+
+### 3. 決定の記録・hit-worker.md
+
+- docs/decisions/operations.md に「2026-12-20（CHAT-1220-MCK-53）」を足した（#304 の月次の決定はこれまで operations.md に置いている。主な指標は cloudflare.md の ANL-01・02 の再掲として書いた）
+- docs/notes/hit-worker.md「月次の集計」の箇条の最後に1行足した（df55aec524）: 「毎月のコメントは、#304 の (17) で、付いたか・`dropped` が 0 か・7日以内の再訪の割合を見る（2026-12-20 の決定。当たれば ANL の系列へ伝言）」
+- マージ: 差分のファイルは docs/logs/CHAT-1220-MCK-53.md・docs/decisions/operations.md・docs/notes/hit-worker.md だけ（ドキュメントのみ）。再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめ、`git push origin work/1220-mck:cloudflare` で入れる
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1220-mck
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1220-MCK-53.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1220-mck
+- 確認用URL: なし
+- マージ: 済（MERGE_SHA。cloudflare へ fast-forward）
+- issue: #304（本文に (17) を足し、コメント https://github.com/retroeater/mj/issues/304#issuecomment-7881245985 ）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
