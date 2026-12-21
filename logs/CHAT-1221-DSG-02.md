@@ -116,15 +116,60 @@ Chat-Ref: CHAT-1221-DSG-02
 - `node --test scripts/tests/js/*.test.js`: pass 354, fail 0
 - 再生成の対象: `regenerate.pages_for_changes(<変えたファイル>, known_pages())` は 33ページ中0ページ。マージの後の自動再生成で変わるページは無い
 
+### 差分の自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（`git diff origin/cloudflare...HEAD -- . ':!docs/logs'`、852aa03d3e の時点）: 要修正0件、確認4件、提案3件。レビュー側も全テスト（3643件 OK）と、実ファイルに同名のクラスを足したときの検出（メモリ上）を確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認1: `@property` と `@x.setter`、`@overload` の並びを重複と数える（`python_duplicates`） | 直した（d0186dd369。`setter`・`getter`・`deleter`・`overload` の付いた定義を数えない。試験1本を足した） |
+| 確認2: JS は字下げの無い宣言だけで、全体を IIFE・DOMContentLoaded で包んだ9本（`assets/league.js` ほか）は1件も見ない | 直した（d0186dd369。`簡略化:` の印にそのことを書き足した。見る範囲は決定の「依存なしでできる範囲」のまま） |
+| 確認3: JS のコメント・テンプレートリテラルの中の `function` も数える | 直した（d0186dd369。`簡略化:` の印に書き足した。今は該当なし） |
+| 確認4: 作業ツリーで消した追跡中のファイルを読みに行って ERROR になる（`tracked_files`） | 直した（d0186dd369。`scripts/check_asset_limits.py` の `published_files` と同じく `-z` と `is_file()` で絞る） |
+| 提案1: `-z` と `split("\0")` にそろえる | 直した（確認4と同じコミット） |
+| 提案2: 節の見出し「permissions.deny」を「permissions」に変える | 意図どおり（指示文が記録先をこの節と決めている。見出しを変えると参照元も直すことになる） |
+| 提案3: `js_duplicates` に docstring | 直した（d0186dd369） |
+
+d0186dd369 で、足した試験の期待値 `[("g", [12, 14])]` が落ち、`[("g", [11, 13])]` に直した。試験の文字列の行を数え直すと `def g` は11行目と13行目で、最初の値は私の数え違い（実装の出力を写したのではない。2回目のレビューも数え直して同じ値を得た）。
+直した後も、未追跡の `scripts/zz_dup_probe.py`（同じクラスに `test_a` を2つ）と `zz_probe.js`（`function dupB` を2つ）を置くと2本とも FAIL し、消すと OK（7件）。全テスト OK (skipped=1)。
+
+2回目（`git show d0186dd369` だけ）: 要修正0件、確認2件、提案3件。レビュー側は直す前の版に新しい試験の文字列を渡して落ちること（`[('C.x', [3, 5]), ('f', [7, 9, 10]), ('g', [11, 13])]`）も確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認1: 同じ名前の setter が2つ続く本物の重複は取りこぼす | 意図どおり（印の付いた定義を数えないという直しの範囲どおり。`@property` 本体の2つ・overload の後の実装の2つは今も落とす。リポジトリに setter の使用は無い） |
+| 確認2: デコレータを名前の末尾だけで見る（素の `@setter`・`@obj.overload` も外れる） | 意図どおり（誤検知は増えず、取りこぼしが少し広がるだけ。リポジトリに当たる例は無い） |
+| 提案1〜3: getter・deleter の例を足す、試験名、`簡略化:` の文の長さ | 見送り（2回目の後にコードを直すとレビューを受けていない差分になるため直さない。動きに影響しない） |
+
+### マージ
+
+- 検査（check-assets.yml）: 852aa03d3e の後の 222529653e で run 50705904611 success、直した後の d0186dd369 で run 50706310580 success。その後のコミットはログと決定だけ
+- push 直前に `git fetch origin cloudflare` のうえ `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1221-dsg-guard:cloudflare` → `c60c300d13..057036ebc5  work/1221-dsg-guard -> cloudflare`
+- 057036ebc5 の check-runs は「Workers Builds: mj」が in_progress（push の30秒後）。`.claude/`・`scripts/tests/`・`docs/` だけなので表示は変わらない。本番への反映はここからは確かめていない
+
+## 報告
+
+- 状態: 完了（(A) 入れた: `permissions.disableBypassPermissionsMode: "disable"`。公式は code.claude.com/docs の settings-reference「Settings index」と permissions「Permission modes」。実測は `claude -p` の init の `permissionMode` が、`--dangerously-skip-permissions`・`--permission-mode bypassPermissions` とも足す前 bypassPermissions → 足した後 default。auto・mj-git-guard・deny は変わらず。(B) 対象は Python 343ファイル・JS 126ファイル、重複は0件）
+- ブランチ: work/1221-dsg-guard
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-DSG-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg-guard
+- 確認用URL: なし（`.claude/`・`scripts/tests/`・docs だけで、見た目を変えない）
+- マージ: 済（057036ebc5。fast-forward）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dfd494fd）: https://github.com/retroeater/mj-logs/tree/main/guide/dfd494fd
+ガイド文書（この版を写した時点の最新、mj a37663df）: https://github.com/retroeater/mj-logs/tree/main/guide/a37663df
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c60c300d.md

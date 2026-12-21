@@ -399,3 +399,15 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 
 - check-assets の run に毎回付く failure の注釈「鍵の形（AKIA）を含むため mj-logs へ写さない: docs/notes/leak.md」（検査の見本のファイル名）を消す直しを、SEC（PCR）の系列で出す
 - 作業中の回答: なし
+
+## 2026-12-21（CHAT-1221-MEQ-01）
+
+- #791（CVE-2026-143945 の ryoei.pro への影響の確かめ）に Cloudflare Radar の Zero Wire の記載（Workers の実行環境の V8 は Cloudflare が修正済み）を書いて閉じてよい（2026-12-21 の朝のチャットで了承）
+- 作業中の回答: なし
+
+## 2026-12-21（CHAT-1221-DSG-02）
+
+- `.claude/settings.json` に、確認をすべて省くモード（bypassPermissions）を無効にする設定を足す。公式ドキュメントでキーの名前と値を確かめ、クラウドセッションで効くことを実測できたときだけ入れる（DS-930 から。入れた: `permissions.disableBypassPermissionsMode: "disable"`、`docs/notes/skills.md`「permissions.deny」）
+- 同名の定義の重複を見つける検査を1本足す。重複が見つかったら、直さずに一覧を報告して止まる（`scripts/tests/test_duplicate_definitions.py`）
+- 止まる条件に当たらなければ、この指示の変更を cloudflare へマージしてよい
+- 作業中の回答: なし
