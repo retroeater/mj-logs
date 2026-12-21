@@ -126,6 +126,32 @@ Chat-Ref: CHAT-1221-SNR-10
 - ページの生成物 run https://github.com/retroeater/mj/actions/runs/50783619856 （regenerate-page、all・dry_run・compare_ref origin/cloudflare）: job regenerate success。「再生成で変わったファイル（0 件）」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」 → 条件 (4) を満たす
 - check-assets run https://github.com/retroeater/mj/actions/runs/50783623522 （9a9d61f7aa）: success → 条件 (1) は手元のテストと合わせて満たす
 
+### 自己レビュー（docs/notes/self-review.md）
+
+1回目（新しい文脈のサブエージェント、`git diff origin/cloudflare...HEAD -- scripts docs/notes`、9a9d61f7aa）: 要修正なし。レビュアーの検証: `python3 -m unittest discover -s scripts/tests` 3713件 OK（skipped 1）、写しでの変異7件（`HEADER_20261221_ID` を読まない・entities を `str`・TEXTS を書かない・`NOT_FOUND` で除かない・無い列の既定・media_count を `count` に通さない・None の分岐）がすべて落ちる、作業ブランチの run のログから【5】に SNR-08 の見出しが一度も書かれていないこと、【5】を読むのは `fetch_x_metrics.py` だけ（`git grep TAB_X_METRICS`）。
+
+| 指摘 | 扱い |
+|---|---|
+| 意図1: 試しで返った `name`（表示名）の置き場が無い（`TEXTS`） | 直した（f8aa1d96c8。`TEXTS` の先頭に「表示名」。決定「(1) で返った項目をすべて足す」に当たる） |
+| 意図2: `location`・`withheld` は断られていないので、ほかの人には返る見込み | 意図どおり（決定は「(1) で返った項目」。足すと条件 (2)「足した項目がすべて読める」を1人の試しで確かめられない。#792 にコメントで移した） |
+| 意図3: SNR-08 の見出しを読まないのは手順の文言と違う | 意図どおり（SNR-08 の見出しは【5】に書かれていない。上の「実装」に書いた。報告にも書く） |
+| 提案1: 見出しの定数のコメントと `previous_rows` の docstring の書き漏れ（メディア数・文・印） | 直した（f8aa1d96c8） |
+| 提案2: module docstring に文・印は最新だけと書く | 直した（f8aa1d96c8） |
+| 提案3: 「断られた項目など」の detail に ID が入りうる | 見送り（`--limit` は1〜数人の試しで使い、登録名と X の ID は公開の情報として扱う 2026-12-21 の決定がある。今の出力は title・detail だけ） |
+| 提案4: sns-book.md に `media_count` も nullable と書く | 直した（f8aa1d96c8） |
+| 提案5: sns-book.md の冒頭の1文が長い | 見送り（書き方の好み） |
+
+- `name` を足した版の1人だけの取得はしていない（手順は「もう一度 `limit` 1 で1回だけ」）。`name` は既定で返る項目で、足した版の run 50783603981 の「ユーザーの項目」に `name` があった（user.fields に書いても返るものは同じ）。条件 (2) はこの run で満たすと判断した
+- f8aa1d96c8 の後: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）
+
+2回目（新しい文脈のサブエージェント、`git diff 9a9d61f7aa f8aa1d96c8 -- scripts docs/notes`）: 要修正なし。レビュアーの検証: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）、`fetch_x_metrics.py` だけを 9a9d61f7aa に戻した写しで新しいテストが5件落ちる、run 50783603981 の「ユーザーの項目」に `name` がある、`previous_rows` は見出しの文字列で引くので「名前」と「表示名」を取り違えない。
+
+| 指摘 | 扱い |
+|---|---|
+| 意図: 条件 (2) を `name` を足す前の版（9a9d61f7aa）の run で満たすとした判断を、報告で平野さんに見えるようにするか | 報告の「未確認の項目」に書いた（(3) の dry-run・(4) の生成物も 9a9d61f7aa で確かめた。`TEXTS` の変更は対象の人数にもページにも関わらない） |
+| 提案1: `TEXTS` のコメントに、`name` は既定で返る項目だと添える | 見送り（2回目の後にコードを直すとレビューを受けない版になる。decisions には書いた） |
+| 提案2: テストの `user()` に `name` を足し実物の形に近づける | 見送り（同じ理由。今のテストで `name` の読み取りは `test_texts` が確かめる） |
+
 <!-- guide-links -->
 ---
 
