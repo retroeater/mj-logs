@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 17:20 JST
+- 書き出した時刻: 2026-12-21 17:23 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 17:21 | workflow_dispatch | work/1221-snr-xcols | in_progress | #2997（50759227499） |  |
 | 2026-12-21 17:14 | workflow_dispatch | work/1221-lvp | success | #2996（50758122686） | 1分04秒 |
 | 2026-12-21 17:05 | workflow_dispatch | work/1221-aic-next | success | #2995（50756794502） | 1分53秒 |
 | 2026-12-21 16:43 | workflow_dispatch | work/1221-dsg-retro | success | #2994（50753695408） | 1分23秒 |
 | 2026-12-21 13:54 | workflow_dispatch | work/1221-dsg-run3 | success | #2993（50731289251） | 1分23秒 |
-| 2026-12-21 13:53 | workflow_dispatch | work/1221-aic-lead | success | #2992（50731259644） | 2分10秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 17:21 | check_run | cloudflare | skipped | #4469（50759314456） | 0分06秒 |
 | 2026-12-21 17:17 | check_run | cloudflare | skipped | #4468（50758590538） | 0分07秒 |
 | 2026-12-21 17:14 | check_run | cloudflare | skipped | #4467（50758214379） | 0分01秒 |
 | 2026-12-21 17:06 | check_run | cloudflare | skipped | #4466（50756950274） | 0分01秒 |
 | 2026-12-21 16:51 | check_run | cloudflare | skipped | #4465（50754793503） | 0分01秒 |
-| 2026-12-21 16:47 | check_run | cloudflare | skipped | #4464（50754247463） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 17:21 | workflow_dispatch | work/1221-snr-xcols | in_progress | #1560（50759224417） |  |
 | 2026-12-21 17:14 | workflow_dispatch | work/1221-lvp | success | #1559（50758126732） | 4分37秒 |
 | 2026-12-21 16:38 | workflow_dispatch | work/1221-lvp | success | #1558（50753006777） | 3分45秒 |
 | 2026-12-21 11:33 | push | cloudflare | success | #1557（50715077142） | 4分13秒 |
 | 2026-12-21 11:26 | workflow_dispatch | work/1221-snr | success | #1556（50714307103） | 5分55秒 |
-| 2026-12-21 11:18 | workflow_dispatch | work/1221-snr | success | #1555（50713379686） | 5分24秒 |
 
 ## regenerate-saikyo.yml
 
@@ -475,11 +475,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 17:21 | workflow_dispatch | work/1221-snr-xcols | success | #102（50759220966） | 0分37秒 |
 | 2026-12-21 17:17 | workflow_dispatch | work/1221-snr-xcols | success | #101（50758675634） | 0分36秒 |
 | 2026-12-21 17:16 | workflow_dispatch | work/1221-snr-xcols | success | #100（50758504631） | 0分45秒 |
 | 2026-12-21 11:07 | workflow_dispatch | work/1221-snr | success | #99（50711988948） | 0分38秒 |
 | 2026-12-21 11:06 | workflow_dispatch | work/1221-snr | success | #98（50711896830） | 0分42秒 |
-| 2026-12-21 10:56 | workflow_dispatch | work/1221-snr | success | #97（50710756944） | 0分38秒 |
 
 ## dependabot-updates
 
