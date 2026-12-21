@@ -88,6 +88,51 @@ Chat-Ref: CHAT-1221-SNR-05
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0. このログの「## 指示」欄の末尾は「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 同じ Chat-Ref（CHAT-1221-SNR-05）のコミット: 無し。`SNR` は CHAT-1219-SNR-01 からの続き（最初の指示ではないので重複の確認は対象外）
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 指示文の issue #792: open。#792 に他セッションの着手中のコメントは無い（直近は CHAT-1221-SNR-04 の完了のコメント）
+- 0章ゲート:
+  - #792 の本文・コメントと指示の範囲の食い違い: なし（SNR-04 の完了のコメントで次の指示に回した4件は、この指示の範囲の `run-monthly.yml`・`test_run_monthly.py` の直し。手を入れるかは実装の節に書く）
+  - CLAUDE.md 21,827 バイト・docs/handover.md 22,336 バイト（この指示では触らない）
+  - 未マージの work/ ブランチで、触る予定のファイル（`scripts/fetch_x_metrics.py`・`scripts/lib/sns_book.py`・`update-sns-book.yml`・`run-monthly.yml`・`scripts/tests/test_fetch_x_metrics.py`・`test_sns_book.py`・`test_run_monthly.py`・`docs/notes/sns-book.md`・`docs/decisions/sns.md`）を変えているもの: なし
+  - マージの条件のうち、今のデータで満たせないと着手前に分かるもの: なし（書き換えの道筋は X API を呼ぶ実行でしか通らないので、手動実行では「書かない」ことと人数の出力を確かめ、書き換えは検査で確かめる）
+- 作業ブランチ: origin/work/1221-snr は cloudflare にマージ済み、ローカルの work/1221-snr は origin/cloudflare の祖先 → `git merge --ff-only origin/cloudflare`（5322ebf7d5..ae246f70ec）
+- 続きの指示の本数: SNR-02 → SNR-03 → SNR-04 は判断待ちの続き。SNR-04 は完了で、この指示はその「判断待ち」の続きではなく、初回の結果（13人）を受けた新しい作業なので数えない
+- 指示文の「決定」の欄の「初回の取得で取得できなかった 13人は平野さんが個別に確認し、SNS ブックを直した…」は、平野さんの判断と読めない（行ったことの事実）ので、docs/decisions/sns.md では決定と分けて書いた（`## 報告` の「未確認の項目」にも書く）
+
+### 手順1: 記録
+
+- docs/decisions/sns.md に「2026-12-21（CHAT-1221-SNR-05、…）」の節、docs/decisions/operations.md に「ログに書いてよい」の参照の節を足した
+- #792 に着手中のコメントと決定の要点を書いた（https://github.com/retroeater/mj/issues/792#issuecomment-7898834173 ）
+
+### 手順1: 「実物で確かめたこと」を origin/cloudflare（ae246f70ec）で確かめる
+
+| 前提 | 実物 | 一致 |
+|---|---|---|
+| `scripts/lib/sns_book.py` の冒頭: 【2】の SNS の列は平野さんの入力。機械が書くのは「状態」と、R_候補 で採用した ID・「-」を空欄に書く場合だけ（`fill_adopted`・`fill_none`） | 冒頭の説明の「【2】ID」の行のとおり。`IDS_MACHINE = (シート, 名前, 名前かな, 状態)`。`check_inputs_kept` が入力の変化を止める（空欄から採用した ID・「-」だけ許す） | 一致 |
+| `parse_batch()` は `username`・`protected`・`public_metrics`・`created_at` を読み、`id` は読まない。`errors` は `error_state()` で凍結・アカウントなしに分ける | そのとおり（`error_state` は detail・title の `suspended` → 凍結、`not find`・`not found` → アカウントなし、ほかは「取得できない(種類)」） | 一致 |
+| `fetch_all()` は1回でも止まれば `StopCalls` を投げ、取れた分を返さない | そのとおり（`main()` は `StopCalls` で何も書かずに終わる） | 一致 |
+| SNR-04 で run-monthly から mode `metrics` を呼ぶ形になった（初回の予約の実行は 2027-01-01 02:00 JST） | `run-monthly.yml` の job `xmetrics`（`dry_run: ${{ !inputs.scheduled }}`） | 一致 |
+| 【3】画像取得の「X数値ID」（`sns_book.X_NUMERIC_ID`）は X API で取ったことのある行にしか入っていない | `update_sns_book.py` の `x_cell`: 写真を X API で取ったときだけ `id` を入れ、前の画像が届いて残した行は前の値のまま（init で写した行は空。`update_sns_book.py` の「X数値ID が空。init で写した値」のコメント）。取得が「アカウントなし」になると数値 ID を空にする | 一致 |
+
+### 手順1: 数値 ID で引くエンドポイント（X の公式文書。X API は呼んでいない）
+
+docs.x.com の各ページの原文の Markdown（URL の末尾に `.md`）を curl で読んだ。
+
+- エンドポイント: `GET /2/users`（"Get Users by IDs"、operationId `getUsersByIds`。https://docs.x.com/x-api/users/get-users-by-ids ）。チャット側の見込みのとおり
+  - `ids`: 必須、`minItems: 1`・`maxItems: 100`、カンマ区切り（`explode: false`・`style: form`）。`UserId` は `^[0-9]{1,19}$` の文字列
+  - `user.fields` は `/2/users/by` と同じ `UserFieldsParameter`（`created_at`・`protected`・`public_metrics` を指定できる）
+  - 認証: `security` に `BearerToken` がある（今のアプリの Bearer トークンで呼べる。`/2/users/by` と同じ）
+  - 応答: `GetUsersByIdsResponse` は `data`（`User` の配列）・`errors`（`Problem` の配列）・`includes`。`Problem` の種類に `ResourceNotFoundProblem`（`type` が `https://api.x.com/2/problems/resource-not-found`、`value`・`resource_id`・`resource_type`・`parameter`・`detail`・`title`）・`UserSuspendedProblem`（`.../user-suspended`）・`UserDeactivatedProblem`（`.../user-deactivated`）がある。`/2/users/by`（https://docs.x.com/x-api/users/get-users-by-usernames ）も同じ `Problem` の一覧（resource-not-found・user-suspended を含む）なので、`error_state()` の分け方はそのまま使え、`value`（`resource_id`）が数値 ID になる
+- 課金（https://docs.x.com/x-api/getting-started/pricing ）: "All prices are per resource fetched (reads)"、Read operations は "Charged per resource returned in the response."、**User: Read $0.010 per resource**。エンドポイントの別は無く、`/2/users` も返ったユーザー1人 $0.010。「Deduplication」: "All resources are deduplicated within a 24-hour UTC day window."（"soft guarantee"）。アカウント名で引いて「アカウントなし」だった人は返っていないので、同じ人を数値 ID で引いても重ねてはかからない
+- レート制限（https://docs.x.com/x-api/fundamentals/rate-limits 「Users lookup」）: `GET /2/users` はアプリ単位 300/15min・ユーザー単位 900/15min（`/2/users/by` と同じ）
+- 料金の区分: 今のアプリは従量課金（Pay Per Use）で、`/2/users/by` と同じ User: Read。使えないと分かる記述は無い
+
 <!-- guide-links -->
 ---
 
