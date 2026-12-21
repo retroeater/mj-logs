@@ -105,6 +105,30 @@ Chat-Ref: CHAT-1222-SNR-15
   4. sync の run_date（【5】の取得日の最大）の形は確かめていない。【5】の取得日を手で `2026/12/21` にすると、同じ月の行が前の回に入る
   5. 取得日の範囲（`2026-13-45` など）は見ていない
 
+### 6. マージ
+
+- origin/cloudflare（a9a4199aa6 まで。workers/ask とログ）を取り込んだ（b78439ccef、衝突なし）。取り込んだ後も `python3 -m unittest discover -s scripts/tests` OK（skipped=1）。未マージの work/ ブランチで `scripts/fetch_x_metrics.py` を変えるものは無い（取り込みの前にもう一度見た）
+- check-assets run https://github.com/retroeater/mj/actions/runs/50859600720 （b78439ccef）: success。`merge-base --is-ancestor` 真を確かめてから `git push origin work/1222-snr:cloudflare`（a9a4199aa6..b78439ccef）。2027-02-01 02:00 JST より前 → 条件 (4)
+- check-runs: 「Workers Builds: mj」「Workers Builds: mj-ask」success・check success（本番の見え方は確かめていない。ページは変えていない）
+- この指示ではシートに書く実行も X API を呼ぶ実行もしていない（作業ブランチの dry-run 2回と生成物の比べだけ）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1222-snr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SNR-15.md
+- 比較URL: https://github.com/retroeater/mj/compare/6d4bd28dac...b78439ccef
+- 確認用URL: なし（ページは変えていない。この差分による生成物の差は 0）
+- マージ: 済（b78439ccef）
+- issue: #792
+- 判断が必要なこと:
+  - 【6】の見出しが違うときに止める文は、1行目の値をそのまま出す（SNR-13 から）。見出しの行まで含めて並べ替えると、人の名前・数値 ID・数が実行のログ（と、止まった報告を書けば公開ログ）に出る。見出しも取得日と同じく形だけを出すように直すか
+  - 取得日の形の出し方: 数字だけの値は N の数で字数が分かり、英字と数字の混じる ID は数字の位置が分かる（値・名前・ID そのものは出ない）。全角の数字の日付は `NNNN-NN-NN` と出て正しい形と見分けにくい。このままでよいか（直すなら、長い数字の続きを1つにまとめる・全角の数字を別の字にする）
+  - sync の run_date（【5】の取得日の最大）の形と、取得日の範囲（`2026-13-45` など）は確かめていない。確かめを足すか
+- 未確認の項目:
+  - 月で比べる判定は、実物では同じ月に2回書いた後の翌月に初めて効く（1/1 の月次には効かない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
