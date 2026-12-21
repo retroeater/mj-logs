@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 22:06 JST
+- 書き出した時刻: 2026-12-21 22:09 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 22:09 | workflow_dispatch | work/1221-snr-history | queued | #3012（50807722045） |  |
 | 2026-12-21 21:51 | workflow_dispatch | work/1221-snr-history | success | #3011（50804641867） | 1分08秒 |
 | 2026-12-21 21:50 | workflow_dispatch | work/1221-aic-titles | success | #3010（50804412940） | 1分46秒 |
 | 2026-12-21 21:26 | workflow_dispatch | work/1221-aic-titles | success | #3009（50800315504） | 2分07秒 |
 | 2026-12-21 21:15 | workflow_dispatch | work/1221-aic-titles | success | #3008（50798461575） | 1分39秒 |
-| 2026-12-21 20:07 | workflow_dispatch | work/1221-aic-sched | success | #3007（50786994766） | 2分00秒 |
 
 ## check-build-failure.yml
 
@@ -475,11 +475,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 22:09 | workflow_dispatch | work/1221-snr-history | in_progress | #109（50807718146） |  |
 | 2026-12-21 21:51 | workflow_dispatch | work/1221-snr-history | success | #108（50804637698） | 1分01秒 |
 | 2026-12-21 21:51 | workflow_dispatch | work/1221-snr-history | success | #107（50804613743） | 0分38秒 |
 | 2026-12-21 20:05 | workflow_dispatch | cloudflare | success | #106（50786632833） | 0分57秒 |
 | 2026-12-21 19:47 | workflow_dispatch | work/1221-snr-xcols | success | #105（50783616083） | 1分08秒 |
-| 2026-12-21 19:46 | workflow_dispatch | work/1221-snr-xcols | success | #104（50783603981） | 0分37秒 |
 
 ## dependabot-updates
 
