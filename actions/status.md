@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 11:00 JST
+- 書き出した時刻: 2026-12-21 11:04 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 11:01 | workflow_dispatch | work/1221-snr | success | #2985（50711309717） | 1分23秒 |
 | 2026-12-21 10:58 | workflow_dispatch | work/1221-snu-rec | success | #2984（50711007250） | 1分13秒 |
 | 2026-12-21 10:50 | workflow_dispatch | work/1221-snr | success | #2983（50710080093） | 1分24秒 |
 | 2026-12-21 10:32 | workflow_dispatch | work/1221-dsg | success | #2982（50708136175） | 1分20秒 |
 | 2026-12-21 10:29 | workflow_dispatch | work/1221-aic-logs | success | #2981（50707811235） | 1分43秒 |
-| 2026-12-21 10:25 | workflow_dispatch | work/1221-snr | success | #2980（50707392392） | 1分18秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 11:02 | check_run | cloudflare | skipped | #4427（50711511092） | 0分11秒 |
+| 2026-12-21 11:01 | check_run | cloudflare | skipped | #4426（50711379442） | 0分01秒 |
 | 2026-12-21 10:50 | check_run | cloudflare | skipped | #4425（50710123090） | 0分08秒 |
 | 2026-12-21 10:44 | check_run | cloudflare | skipped | #4424（50709428204） | 0分01秒 |
 | 2026-12-21 10:41 | check_run | cloudflare | skipped | #4423（50709149599） | 0分01秒 |
-| 2026-12-21 10:41 | check_run | cloudflare | skipped | #4422（50709148392） | 0分01秒 |
-| 2026-12-21 10:36 | check_run | cloudflare | skipped | #4421（50708642553） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 11:02 | workflow_dispatch | work/1221-srv | success | #1552（50711433544） | 1分32秒 |
+| 2026-12-21 11:01 | workflow_dispatch | work/1221-snr | queued | #1551（50711314596） |  |
 | 2026-12-21 10:50 | workflow_dispatch | work/1221-snr | success | #1550（50710085222） | 6分46秒 |
 | 2026-12-21 10:14 | workflow_dispatch | work/1221-snr | success | #1549（50706092153） | 7分36秒 |
 | 2026-12-21 10:03 | workflow_dispatch | work/1221-snr | success | #1548（50704921695） | 6分49秒 |
-| 2026-12-21 09:01 | workflow_dispatch | work/1221-top | success | #1547（50698099287） | 1分21秒 |
-| 2026-12-21 09:00 | workflow_dispatch | work/1221-srv | success | #1546（50697945240） | 2分24秒 |
 
 ## regenerate-saikyo.yml
 
@@ -360,11 +360,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 11:01 | workflow_dispatch | work/1221-snr | in_progress | #15（50711312064） |  |
 | 2026-12-21 10:50 | workflow_dispatch | work/1221-snr | success | #14（50710082788） | 4分34秒 |
 | 2026-12-21 10:03 | workflow_dispatch | work/1221-snr | success | #13（50704917399） | 3分51秒 |
 | 2026-12-18 23:27 | workflow_dispatch | work/1215-anl | success | #12（50315461760） | 3分17秒 |
 | 2026-12-01 02:00 | workflow_dispatch | cloudflare | success | #11（46468363464） | 6分34秒 |
-| 2026-11-13 12:12 | workflow_dispatch | work/1113-lgv-daily | success | #10（43357435157） | 0分58秒 |
 
 ## run-weekly.yml
 
@@ -373,11 +373,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 11:02 | workflow_dispatch | work/1221-wac | success | #27（50711514051） | 0分37秒 |
+| 2026-12-21 11:01 | workflow_dispatch | cloudflare | success | #26（50711329263） | 2分12秒 |
 | 2026-12-21 03:00 | workflow_dispatch | cloudflare | failure | #25（50660191347） | 12分01秒 |
 | 2026-12-14 03:00 | workflow_dispatch | cloudflare | success | #24（49144005653） | 10分14秒 |
 | 2026-12-12 10:28 | workflow_dispatch | work/1212-wkp-cycle | success | #23（48913008669） | 2分04秒 |
-| 2026-12-07 03:00 | workflow_dispatch | cloudflare | success | #22（47682527571） | 6分50秒 |
-| 2026-12-01 11:29 | workflow_dispatch | work/1201-mck-wa | success | #21（46561418545） | 0分34秒 |
 
 - #25 failure: ジョブ「youtube / regenerate / regenerate」 ステップ「飛ばしたページを報告」
 
