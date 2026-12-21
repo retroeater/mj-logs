@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 19:44 JST
+- 書き出した時刻: 2026-12-21 19:48 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 19:47 | workflow_dispatch | work/1221-snr-xcols | in_progress | #3001（50783623522） |  |
+| 2026-12-21 19:44 | workflow_dispatch | work/1221-bts-rec | success | #3000（50783138914） | 1分17秒 |
 | 2026-12-21 18:53 | workflow_dispatch | work/1221-aic-sched | success | #2999（50774429949） | 2分12秒 |
 | 2026-12-21 18:49 | workflow_dispatch | work/1221-aic-sched | success | #2998（50773723126） | 1分53秒 |
 | 2026-12-21 17:21 | workflow_dispatch | work/1221-snr-xcols | success | #2997（50759227499） | 1分25秒 |
-| 2026-12-21 17:14 | workflow_dispatch | work/1221-lvp | success | #2996（50758122686） | 1分04秒 |
-| 2026-12-21 17:05 | workflow_dispatch | work/1221-aic-next | success | #2995（50756794502） | 1分53秒 |
 
 ## check-build-failure.yml
 
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 19:47 | workflow_dispatch | work/1221-snr-xcols | in_progress | #1562（50783619856） |  |
 | 2026-12-21 17:22 | push | cloudflare | success | #1561（50759469391） | 4分53秒 |
 | 2026-12-21 17:21 | workflow_dispatch | work/1221-snr-xcols | success | #1560（50759224417） | 7分38秒 |
 | 2026-12-21 17:14 | workflow_dispatch | work/1221-lvp | success | #1559（50758126732） | 4分37秒 |
 | 2026-12-21 16:38 | workflow_dispatch | work/1221-lvp | success | #1558（50753006777） | 3分45秒 |
-| 2026-12-21 11:33 | push | cloudflare | success | #1557（50715077142） | 4分13秒 |
 
 ## regenerate-saikyo.yml
 
@@ -475,11 +475,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 19:47 | workflow_dispatch | work/1221-snr-xcols | success | #105（50783616083） | 1分08秒 |
+| 2026-12-21 19:46 | workflow_dispatch | work/1221-snr-xcols | success | #104（50783603981） | 0分37秒 |
 | 2026-12-21 19:40 | workflow_dispatch | work/1221-snr-xcols | success | #103（50782480450） | 0分53秒 |
 | 2026-12-21 17:21 | workflow_dispatch | work/1221-snr-xcols | success | #102（50759220966） | 0分37秒 |
 | 2026-12-21 17:17 | workflow_dispatch | work/1221-snr-xcols | success | #101（50758675634） | 0分36秒 |
-| 2026-12-21 17:16 | workflow_dispatch | work/1221-snr-xcols | success | #100（50758504631） | 0分45秒 |
-| 2026-12-21 11:07 | workflow_dispatch | work/1221-snr | success | #99（50711988948） | 0分38秒 |
 
 ## dependabot-updates
 
