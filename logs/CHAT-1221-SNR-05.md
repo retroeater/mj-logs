@@ -212,15 +212,86 @@ docs.x.com の各ページの原文の Markdown（URL の末尾に `.md`）を c
 - SNS ブック: dry-run の道筋は【2】【5】に書く前に戻る（検査 `test_dry_run_counts_numeric_ids_and_writes_nothing` で `update_cells`・`clear_and_write` を呼ぶと落ちる形にして確かめた）。mode check の「編集者か」はブックの名前を同じ名前で書き直して確かめる既存の動き（値は変えない。docs/notes/sns-book.md の `check` の行）
 - 2027-01-01 の最初の実行で数値 ID で引き直せるのは、【3】に X数値ID がある 67人だけ（【5】に数値 ID が入るのはこの回から）。2月からは前の月に取れた全員が対象になる
 
+### 自己レビュー 1回目（新しい文脈のサブエージェント、`git diff origin/cloudflare...HEAD`、d58167bb6b）
+
+要修正（軽微）1件・確認7件・提案3件。条件の境界・大文字小文字・2026-12-21 の見出しからの前回・dry-run・ワークフローの権限（run-daily の `sns` と run-monthly の `xmetrics` は contents: write・issues: write を持つ）は条件どおりとの評。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 【2】を書き換えた後に【5】の書き込みや読み直しで止まると、「旧 → 新」の一覧がどこにも残らない | 直した（65c29e2083。【2】を書いた直後に一覧を出し、読み直しで止めるときは書いたセルを文に入れる） |
+| 確認: 読み直しが値だけで、行の名前を見ていない（読んでから書くまでに並べ替わると別の人の行に書いても通る） | 直した（65c29e2083。名前の列も比べて止める。検査 `test_other_person_on_written_row_stops`） |
+| 確認: 「数値 ID が前と違う(書かない)」から抜ける手段が無い（本人が作り直したアカウントでも毎月知らせ続ける） | 直した（65c29e2083。issue の本文と docs に「【5】のその人の X数値ID を今の番号に書き換えると翌月から値を書く」を書いた。仕組みを足すかは #792 に残す） |
+| 確認: 書き換えを見送った人の【5】の状態が「取得済み(アカウント名の変更)」のまま | 直した（65c29e2083。「取得済み」「非公開」に戻す） |
+| 確認: 新しい名前がほかの人の【2】の X と重なっても書き換える | 直した（65c29e2083。`RENAME_TAKEN` で見送る） |
+| 確認: 引き直しの費用で止まったときの文が「X API を呼ばずに止めた」（アカウント名での取得は呼んだ後） | 直した（65c29e2083。「数値 ID では呼ばずに止めた(アカウント名での取得の分は呼んだ…)」） |
+| 確認: `scripts/lib/sheets_write.py` の `update_cells` の docstring が「予定表の【3】の予定IDの記入だけに使う」のまま | 見送り（この指示の範囲の外のファイル。#792 に残す） |
+| 確認: アカウント名で別のアカウントが返った人は数値 ID で引き直さない（前の持ち主の新しい名前を取りこぼしうる） | 意図どおり（指示文の条件のとおり。改善の候補として #792 に残す） |
+| 提案: `HEADER_20261221` を HEADER から作らず文字列で持つ | 直した（65c29e2083） |
+| 提案: `RENAME_NO_ROW`・`RENAME_NOT_LISTED` は既存の `SKIP_NO_NAME`・`SKIP_NOT_LISTED` と同じ文言 | 直した（65c29e2083。既存の定数を使う） |
+| 提案: `second_pass` と `rename_cells` の ID の形の確かめの重なりに一言 | 見送り（両方とも安全側に倒すだけで、挙動は変わらない） |
+
+直しの検査が対象を外すと落ちること（scratchpad の mutate2.py）: 名前の列の比べ・`RENAME_TAKEN`・見送った人の状態の戻し・一覧を【2】の直後に出すこと・引き直しの費用の文の5とおりがすべて FAILED。テスト 3689件 OK（skipped=1）
+
+### 自己レビュー 2回目（1回目の後の差分 `git diff d58167bb6b 65c29e2083`）
+
+要修正なし（1回目の直しはどれも意図どおり、テスト 3689件 OK との評）。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認: 【2】を書いた後に【5】の書き込みで止まると job `metrics` が失敗し、`metrics_notice` が動かない（一覧はログにだけ残る）。docs に1句足すとよい | docs だけ直した（3d72c2bb78、docs/notes/sns-book.md の「知らせ」） |
+| 確認: 名前が違って止まったとき、書いた先の行の元の値は文に出ない（戻すにはシートの変更履歴が要る） | 意図どおり（止まること自体が正しく、起きるのは読んでから書くまでに並べ替わったときだけ。#792 に残す） |
+| 提案: `write_renames` の `wrong = [...]` の行が長い・内側の `def at` の前後の空行 | 見送り（2回目の後のコードの直しはレビューを受けない直しになる。#792 に残す） |
+| 提案: 見送った人の状態の戻しの非公開の側の検査 | 見送り（同上） |
+| 提案: `HEADER_20261221` の名前・X・状態も文字列にそろえる | 見送り（同上。検査が文字列で固定している） |
+| 提案: `check_cost` の引数名 `stopped` | 見送り（同上） |
+
+2回目の後に入れた直しは docs/notes/sns-book.md の1句だけ（3d72c2bb78）。コード・ワークフロー・テストは2回目にレビューを受けた 65c29e2083 と同じ
+
+### 直しの後の手動実行（65c29e2083）
+
+| run | ワークフロー | 入力 | 結果 |
+|---|---|---|---|
+| 50711309717 | check-assets.yml | — | success |
+| 50711312064 | run-monthly.yml | scheduled なし | success。`xmetrics / metrics` success（`X_BEARER_TOKEN` 空、出力は d58167bb6b と同じ: 対象 857人・【5】あり・前回の値のある人 858人・数値 ID を持つ人 67人／持たない人 790人・「X API の呼び出し 0回。シート(【2】ID・【5】X数値)にも書かない」）。`metrics_notice` ほか xmetrics の job は skipped、gsc・inspect skipped、closed・closed-issue・redirects・hits success |
+| 50711896830 | update-sns-book.yml | mode metrics・dry_run 真 | success。metrics だけ success（トークン空・呼び出し 0回）、ほかの job と metrics_notice は skipped |
+| 50711988948 | update-sns-book.yml | mode check・dry_run 真 | success。update・note・updates success、metrics・metrics_notice・note_notice・regenerate・updates_json skipped |
+
+- regenerate-page.yml の run 50711314596（65c29e2083）は 17分 queued のまま job が始まらず、取り消しも 409（"Cannot cancel a workflow run that has not been queued yet."）だったので、3d72c2bb78 で起動し直した（run 50713379686）: success。「両方の生成で変わったファイル 70 件のうち、中身の違うもの 2 件」（houou/forecast/players.json・houou/search.json、2行ずつ）。origin/cloudflare がこの間に進み（`scripts/lib/pro_search.py` などほかのセッションの変更）、作業ブランチに無い生成のコードで比べていたため。この指示の差分は生成のコードに触れていない（`sns_book.py` は定数と関数を足しただけで、既存の関数は変えていない）。cloudflare を取り込んでから比べ直す
+
+### cloudflare の取り込み
+
+- `git merge --no-edit origin/cloudflare`（単独で実行）: docs/decisions/operations.md で衝突。両方とも末尾への節の追記（CHAT-1221-WAC-02 の節と、この指示の節）で両立するので、両方を残して解いた（44a0807364）。解いた後:
+
+```
+## 2026-12-21（CHAT-1221-WAC-02、#653・#304）
+
+- run-weekly の `webanalytics` の 0件の誤報（…）は、WAC-01 の案1で直す: …（未実装）
+- マージは条件つきで承認（…）。ただし条件つきの承認を使える例外の外（本体のスクリプトとワークフロー）なので、Code は着手前に止まった
+- 作業中の回答: なし
+
+## 2026-12-21（CHAT-1221-SNR-05、#792）
+
+- プロの登録名と SNS のアカウントは公開情報なので、ログに書いてよい（docs/decisions/sns.md の同じ日の節）
+- 作業中の回答: なし
+```
+
+- docs/notes/sns-book.md は cloudflare 側の変更（毎日の更新の 3 の X画像URL の行、CHAT-1221-SNU-22）と別の箇所で、自動で合わさった
+- 取り込み後のテスト: `python3 -m unittest discover -s scripts/tests` OK（skipped=1）、`node --test scripts/tests/js/*.test.js` pass 363・fail 0
+- 44a0807364 で check-assets.yml（run 50714304798）: success。regenerate-page.yml（run 50714307103、target_page all・dry_run 真・compare_ref origin/cloudflare）: success。「再生成で変わったファイル（0 件）」「compare_ref（origin/cloudflare）のコードでの生成の終了コード 0」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」「compare: 差分なし」（決定の条件 (3)）
+
+### マージの条件
+
+決定の3条件: (1) テスト全件 OK (2) 作業ブランチの書かない道筋の手動実行（run-monthly 50711312064、update-sns-book metrics 50711896830・check 50711988948）がどれも success で、X API の呼び出し 0回（トークン空）、SNS ブックの【2】【5】に書かない（dry-run の分岐が書く前に戻る。check は読むだけ） (3) 生成物の差 0件（run 50714307103）。止まる条件（前提の食い違い・【5】の 2026-12-21 の値を引き継げない形・エンドポイントが使えない・scheduled 真／dry_run 偽の実行が要る・毎日の更新の想定外の動き・範囲の外の変更・未マージの同じ箇所・両立しない衝突）には当たらない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4cdcad98）: https://github.com/retroeater/mj-logs/tree/main/guide/4cdcad98
+ガイド文書（この版を写した時点の最新、mj d9c18246）: https://github.com/retroeater/mj-logs/tree/main/guide/d9c18246
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/619e9013.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

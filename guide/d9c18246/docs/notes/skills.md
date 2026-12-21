@@ -175,6 +175,12 @@ deny に当たる呼び出しは auto モードの分類器より先に止まり
 限界: Bash の規則はコマンドの文字列だけを見る（`sh -c '…'`・変数展開・スクリプトの中は当たらない）。`&&`・`;` でつないだコマンドは、一部が当たると全体が止まる。
 判定の試験は `scripts/tests/test_stop_tests.py`（4本が settings.json にあること）。
 
+同じ `permissions` に `"disableBypassPermissionsMode": "disable"`（2026-12-21、CHAT-1221-DSG-02。出典: デジタル庁「AI 駆動開発実践ガイドブック」〈DS-930〉2.3.1・2.3.2）。確認をすべて省くモード（bypassPermissions）に入らせない。
+公式の記述は code.claude.com/docs の settings-reference「Settings index」（`permissions.disableBypassPermissionsMode`、置ける場所は Any file）と permissions「Permission modes」（値は `"disable"`）。
+実測（2026-12-21、Claude Code 2.1.353、クラウドセッションのクローンで `claude -p … --output-format stream-json --verbose` の init の `permissionMode`）: 足す前は `--dangerously-skip-permissions`・`--permission-mode bypassPermissions` とも `bypassPermissions`、足した後はどちらも `default`。
+ワークスペースが未信頼（`permissions.allow` を読まない状態）でも効いた。`--permission-mode auto` は足した後も `auto`、mj-git-guard と deny も変わらず止めた。
+限界: 作業ツリーの settings.json を消す・書き換えれば外れる（managed settings ではないため）。試験は `scripts/tests/test_stop_tests.py`（キーがあること）。
+
 ## Stop hook（mj-stop-tests）
 
 `.claude/settings.json` の `hooks.Stop` が `.claude/hooks/mj-stop-tests.py` を呼ぶ（2026-12-18、CHAT-1218-BPR-02。`$CLAUDE_PROJECT_DIR` の作業ツリーのファイル。`timeout` 330 秒）。
