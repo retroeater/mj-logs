@@ -1255,6 +1255,14 @@ availableFields: ["avg_sampleInterval", "count", "dimensions_action", "dimension
 | ratelimit | managed_challenge | `43444` `Fast Servers (Pty) Ltd` | レート制限 R1 | 1 |
 | firewallCustom | block | `24186` `RailTel Corporation of India Ltd` | カスタム C1 | 1 |
 
+
+### ログと決定を cloudflare へ入れる
+
+- 試しのコード（`scripts/probe_bot_traffic.py`）とワークフローの差し替えは work/1221-bts にだけ残し、docs/notes/branch-operations.md「マージしない指示のログ」の「コードごと取り下げる指示」の手順（CHAT-1215-ANL-04 と同じ）で入れた: origin/cloudflare から `work/1221-bts-log` を作り、ログは `git show work/1221-bts:docs/logs/CHAT-1221-BTS-01.md` で写し、docs/decisions/cloudflare.md はこの指示の節だけを cloudflare の版の末尾に足した（`git diff origin/cloudflare -- docs/decisions/` に削除の行は0）
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git diff --no-renames --name-only origin/cloudflare...HEAD` が `docs/decisions/cloudflare.md`・`docs/logs/CHAT-1221-BTS-01.md` だけであることを確かめた
+- push の範囲: `23f38eb3fd..b179dd8e9d  work/1221-bts-log -> cloudflare`
+- #91 に結果のコメント（「## 報告」の要約の段落を引用）を書いた: https://github.com/retroeater/mj/issues/91#issuecomment-7906662477 （本文・状態〈closed〉・ラベルは変えていない）
+- 元の作業ブランチ work/1221-bts は試しのコードを持つため cloudflare にマージされず、`git branch -r --no-merged origin/cloudflare` に残る（Code は消さない。消すかは平野さんの判断）
 ## 報告
 
 要約: 2026-12-17（UTC）の「自動化された通信 65%」は、自動化された通信が増えたのではなく、人の通信が減って割合が上がったもの。Cloudflare の判定（`botManagementDecision`、Pro でも GraphQL で値が返った）で数えると、12/17 は 22,383件のうち `verified_bot`・`likely_automated`・`automated` が計 14,606件（65.3%、メールの 65.0% と一致）で、比べる日（12/10〜16・12/18〜20）の1日平均は 48.7%。件数は4区分とも減り、`likely_human` が 22,981 → 7,729（−66%）と最も減った（国内のモバイル・固定の ISP、JP 23,283 → 8,480）。12/17 に増えたのは AI・SNS のクローラー（OAI-SearchBot +652・GPTBot +560・meta-externalagent 計 +1,300 前後・MJ12bot +235 など。ASN は Microsoft +1,055）で、合わせて約 +3,000件。自分たちの取得（UA に `mj-internal`）は 12/17 が 108件で平常（1日平均 1,055）より少ない。実害の兆しは見当たらない: 403 は 34・429 は 9 で期間の最少（429 の山は 12/12・12/15・12/20、Managed Rules の block の山は 12/18）、Workers の起動は `mj-ask` 17・`mj-scheduler` 約1,440（毎日一定）でエラー0、特定のパスへの集中は `/saikyo/vs/` +436 など数百件。人の通信が 12/17 に減った理由はこのデータでは分からない（5xx・404 は増えておらず、サイトが落ちた形ではない）。
