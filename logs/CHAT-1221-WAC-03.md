@@ -59,15 +59,119 @@ Chat-Ref: CHAT-1221-WAC-03
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: 「指示」欄の最後の行が指示文の最後の行と一致することを確かめた
+- 同じ Chat-Ref: `git log --all -E --grep 'CHAT-1221-WAC-03'` と `docs/logs/CHAT-*-WAC-03*.md` の追加の履歴はどちらも0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）はすべてある
+- 続きの指示の本数: WAC-01 → WAC-02 → WAC-03 の3本目（4本目以降ではないので「未確認の項目」には書かない）
+- 「マージ:」の行は「承認済み（チャットで）」で、docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」の #372 の例外（機械的に確かめられる条件で、平野さんがほかの問いと分けて認めた）を挙げている。実物の文書にその例外があることを確かめた
+- 作業ブランチ: `origin/work/1221-wac` は cloudflare にマージ済み、ローカルの `work/1221-wac` は `origin/cloudflare` の祖先なので `git merge --ff-only origin/cloudflare` で進めた（9d3df94b97）
+- 未マージの work/ ブランチで `scripts/check_web_analytics.py`・`scripts/tests/test_check_web_analytics.py`・`.github/workflows/run-weekly.yml` を変えているものは無し
+- 同じ論点の issue: `search/issues` で「webanalytics 問い合わせ直し」「Web Analytics 誤報」を引き、出たのは #304 だけ。#304 の最新のコメントは WAC-01 の着手中と結果（他セッションの着手中は無し）
+
+### 手順1
+
+- WAC-01 のログの状態を「判断待ち / 続き: CHAT-1221-WAC-02」、WAC-02 のログの状態を「判断待ち / 続き: CHAT-1221-WAC-03」にした（d57656bc2a。どちらもファイルの最後の「- 状態:」の行だけを変えた）
+- #304 に着手中のコメントを書いた（本文・状態・ラベルは変えていない）
+- 実物との照合: 3ファイルは WAC-01 の最後のコミット（fa8bc688b8）から変わっていない（`git diff --quiet fa8bc688b8 HEAD -- <3ファイル>`）。WAC-01 で読んだとおり、`VISITS_QUERY` は `requestHost: $host`・`limit: 1`・次元なし、`visits_of` は行が無ければ 0、ジョブの `timeout-minutes` は 10。WAC-01 の報告の記述と食い違いは無い
+
+### 手順2: 直し（bf66ebfaf4。レビュー後の docstring の直しは d41e91ff58）
+
+- `scripts/check_web_analytics.py`:
+  - `RETRY_WAIT_SECONDS = 300` を足した。1回目が0件なら、待って1回だけ問い合わせ直す。コメントの判定（`should_comment`）は2回目の値で行う
+  - 2回目の時間窓は1回目と同じにした。同じデータを比べるため（取り直すと5分ぶん新しいデータが混ざり、一時的な空の答えかどうかの比べにならない）と、#304 のコメントの文に出す時間窓を1つにそろえるため
+  - 手動実行でも予約の起動と同じく待つ（道筋を1つにする。手動実行で0件になるのは止まったか空の答えのときだけで、そのとき2回目の数が分かる方が調べに役立つ）
+  - `visits_of` を `rows_and_visits`（行数と訪問数）に、`fetch_visits` を `query_visits` に改めた。参照はこのスクリプトの中だけ（`git grep` で確かめた）。`scripts/fetch_redirect_counts.py` の共有の関数は変えていない
+  - 出力: 1回目「…の訪問: N（答えの行: R）」、0件のとき「0件のため 5分待って同じ時間窓を問い合わせ直す」「問い合わせ直し（2回目）の訪問: N（答えの行: R）」、2回目があれば「1回目は0件・2回目は N 件。一時的な空の答えとみて #304 にはコメントしない」。ジョブの `tee` で実行サマリにも出る。トークン・アカウントの ID は出さない
+  - #304 のコメントの文に「（5分おいて同じ時間窓を2回問い合わせ、2回とも0件だった）」の1行を足した
+- `.github/workflows/run-weekly.yml`: ジョブ `webanalytics` の `timeout-minutes` を 10 → 15（待ち5分と、各60秒の HTTP 3回・用意の分）。ほかの行は変えていない
+- `scripts/tests/test_check_web_analytics.py`: `FakePost` に答えの列（呼ばれるたびに順に返す）を渡せるようにし、`run_once` に作り物の sleep（`FakeSleep`。0件のテストが本当に300秒眠らないため）を渡すようにした。既存のテストの期待値は変えていない。足したテスト:
+  - `test_zero_then_visits_does_not_comment`（1回目0件・2回目あり → コメントしない、待ちは300秒1回、2回とも同じ変数）
+  - `test_zero_twice_scheduled_writes_comment`（2回とも0件 → コメントする）
+  - `test_positive_does_not_retry`（1回目あり → 問い合わせ直さない）
+  - `test_prints_rows_and_visits_of_both_answers`（行数と訪問数を両方出す、アカウントの ID を出さない）
+  - `test_retry_failure_raises_without_comment`（2回目の API の失敗 → 例外、コメントの本文を書かない。1回目の失敗は既存のテスト）
+- テスト: `python3 -m unittest discover -s scripts/tests` → `Ran 3700 tests`・`OK (skipped=1)`（直しの後と、レビュー後の直しの後の2回）
+- 直しを外すと落ちるか: 元の版（origin/cloudflare）のスクリプトに、使わない `sleep` 引数だけを足した写しで新しいテストを流すと、`test_zero_then_visits_does_not_comment`・`test_zero_twice_scheduled_writes_comment`・`test_prints_rows_and_visits_of_both_answers`・`test_retry_failure_raises_without_comment` の4件が落ちた（`FAILED (failures=4)`）。`test_positive_does_not_retry` は元の版がもともと問い合わせ直さないので通る。逆向きの誤り（`if visits == 0:` を `if True:` にして常に問い合わせ直す写し）では、このテストだけが落ちた（`FAILED (failures=1)`）
+
+### 手順3: 作業ブランチでの手動実行
+
+run-weekly を `--ref work/1221-wac` で手動実行（`scheduled` なし、bf66ebfaf4、2026-12-21T03:24:56Z）。
+
+| run | ジョブ | 結果 |
+|---|---|---|
+| 50720993798 | webanalytics | success |
+| 50720993798 | logs / cleanup | success |
+| 50720993798 | meibo / meibo | success |
+| 50720993798 | meibo / meibo_issue | success |
+| 50720993798 | meibo / ampai | success |
+| 50720993798 | meibo / ampai_issue | success |
+| 50720993798 | unregistered / check | success |
+| 50720993798 | unregistered / check_issue | success |
+| 50720993798 | branches / delete | success |
+| 50720993798 | youtube | skipped（手動実行では飛ばす作り） |
+
+`webanalytics` のログ: 「ryoei.pro の直近7日（2026-12-14T03:25:16Z〜2026-12-21T03:25:16Z UTC）の訪問: 7815（答えの行: 1）」「[dry-run] #304 に足すコメントが無い」。0件でないので問い合わせ直しの道筋は通っていない（その道筋はテストで確かめた）。
+レビュー後の直し（d41e91ff58・df13386664）は docstring と docs だけで動きは変えていないので、手動実行はやり直していない。
+
+- docs/notes/github-actions.md の `run-weekly` の `webanalytics` の項に「0件なら待って問い合わせ直す（CHAT-1221-WAC-03…）」を足した
+- 公開対象の検査（check-assets.yml）を df13386664 で手動実行: run 50721514606 success
+
+### 差分のレビュー（docs/notes/self-review.md）
+
+1回目（bf66ebfaf4 の差分）: 挙動の指摘なし。書き方の提案2件。
+
+| 指摘 | 扱い |
+|---|---|
+| 「答えの行」は常に 0 か 1（`limit: 1`・次元なし）なので、0 が空の答えと分かるようにする（`query_visits`） | 直した（d41e91ff58 の docstring と df13386664 の docs の括弧書き） |
+| docstring の使い方の行が「0件なら」のまま（「2回とも0件なら」でない、10–11行） | 直した（同じコミット） |
+
+2回目（bf66ebfaf4..df13386664 の差分だけ）: 挙動・事実の食い違いの指摘なし。書き方の提案3件。2回目の後にコードを直すとレビューを受けていない直しになる（「収束」）ので、どれも直さず #653 にコメントで移した（https://github.com/retroeater/mj/issues/653#issuecomment-7900641677 ）。
+
+| 指摘 | 扱い |
+|---|---|
+| `--scheduled` の help が「0件なら」のまま（120行） | 見送り（#653 に移した） |
+| 「1（訪問 0 の行を含む）」の読み違えやすさ（83行・docs） | 見送り（#653 に移した） |
+| 行数が 1 を超えない理由に `limit: 1` も書く（83行） | 見送り（#653 に移した） |
+
+### 決定の記録
+
+- 指示文の「決定」の2行を docs/decisions/operations.md に足した（WAC-02 の節の続き）
+
+### マージ
+
+- 再 fetch で cloudflare が進んでいたので `git merge origin/cloudflare`（衝突なし。入ったのは他セッションのログと決定だけ）、作業ブランチへ push してから祖先を確かめ直した
+- `git push origin work/1221-wac:cloudflare` の範囲: `446176518c..add85d7bdc`
+- #304 に結果のコメントを書いた: https://github.com/retroeater/mj/issues/304#issuecomment-7900667992 （本文・状態・ラベルは変えていない）
+- この最終ログは追いの push で cloudflare へ入れる
+
+## 報告
+
+- 状態: 完了
+- 結果: run-weekly の `webanalytics` は、1回目の答えが0件なら5分待って同じ時間窓を1回だけ問い合わせ直し、2回とも0件で予約の起動のときだけ #304 にコメントするようになった（2026-12-20 の誤報は、Cloudflare 側の一時的な空の答えによるもの〈CHAT-1221-WAC-01〉）。1回目が0件で2回目に数があれば、#304 には書かず「1回目は0件・2回目は N 件」をジョブのログと実行サマリに出す。どちらの回も答えの行数（0 は空の答え）と訪問数を出すので、次に空の答えが来たら中身が分かる。job の `timeout-minutes` は 10 → 15。作業ブランチの手動実行（run 50720993798）で `webanalytics` は success、直近7日の訪問 7815（答えの行: 1）。最初の予約の起動は 2026-12-28 03:00 JST（2026-12-27 18:00 UTC）の run-weekly
+- ブランチ: work/1221-wac
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-WAC-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-wac
+- 確認用URL: なし（scripts とワークフローだけの変更で、ページは変えていない）
+- マージ: 済（add85d7bdc）
+- issue: #304（着手中と結果のコメント。本文・状態・ラベルは変えていない）、#653（2回目のレビューの書き方の提案を移した）
+- 判断が必要なこと: なし（#653 に移した）
+- 未確認の項目:
+  - 問い合わせ直しの道筋（1回目が0件）が本番で通ること（テストでは確かめた。手動実行では数があったので通っていない。次に0件が出た回の run-weekly の `webanalytics` のログで、1回目・2回目の行数と訪問数が出ているかを見れば済む）
+  - 初回の予約の起動: 2026-12-28 03:00 JST の run-weekly で `webanalytics` が success になり、数を出すこと
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d9c18246）: https://github.com/retroeater/mj-logs/tree/main/guide/d9c18246
+ガイド文書（この版を写した時点の最新、mj f5ba62d5）: https://github.com/retroeater/mj-logs/tree/main/guide/f5ba62d5
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md
