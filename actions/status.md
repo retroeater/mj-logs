@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 03:15 JST
+- 書き出した時刻: 2026-12-22 03:18 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -292,7 +292,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | in_progress | #1574（50866167553） |  |
+| 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | success | #1574（50866167553） | 7分10秒 |
 | 2026-12-22 02:24 | workflow_dispatch | cloudflare | success | #1573（50857468927） | 12分35秒 |
 | 2026-12-22 02:24 | workflow_dispatch | work/1222-snr | success | #1572（50857464005） | 6分27秒 |
 | 2026-12-22 01:52 | push | cloudflare | success | #1571（50851101051） | 4分26秒 |
@@ -475,11 +475,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 03:18 | workflow_dispatch | work/1222-snr-check | success | #120（50867589710） | 0分35秒 |
 | 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | success | #119（50866005196） | 0分34秒 |
 | 2026-12-22 03:09 | workflow_dispatch | work/1222-snr-check | success | #118（50865835821） | 0分44秒 |
 | 2026-12-22 02:22 | workflow_dispatch | work/1222-snr | success | #117（50857067746） | 1分12秒 |
 | 2026-12-22 02:22 | workflow_dispatch | work/1222-snr | success | #116（50857047304） | 0分45秒 |
-| 2026-12-22 01:22 | workflow_dispatch | work/1221-snr-fix | success | #115（50845029007） | 1分13秒 |
 
 ## dependabot-updates
 
