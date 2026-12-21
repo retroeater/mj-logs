@@ -114,6 +114,15 @@ CHAT-1221-SNR-13 で入れた【6】X数値の履歴の仕組みを、平野さ�
   2. 月次で【2】の X が手で別のアカウントに直され、新しい ID の取得が一時の失敗だったとき、前のアカウントの行は1か月残る（新しい数値 ID が分からないので別のアカウントと分からない。翌月も取れなければ消える）
 - 提案（直さない）: 取得日の形（YYYY-MM-DD）を `check_history` で確かめる（手で `2027/01/01` や日付の型にされると、一時の失敗が続く間その人の行が消えない）・sync のテストでも同じ月の別の日の行がある場面にする
 
+### 7. ページの生成物の確かめとマージの前の確かめ
+
+- 1回目の比べ run https://github.com/retroeater/mj/actions/runs/50845474764 （997b427f0d、all・dry_run・compare_ref origin/cloudflare）: 「再生成で変わったファイル（34 件）」「中身の違うもの 17 件」（index.html・pro/ の各ページなど3行ずつ）。作業ブランチの元 d30565add1 より後に cloudflare に入った生成の変更（ICO の sizes など、118f84d28b・37519e8d56）が作業ブランチに無かったため
+- origin/cloudflare（74027c1572 まで）を取り込んだ（443a2ee8a8、衝突なし）。取り込んだ後も `python3 -m unittest discover -s scripts/tests` OK（skipped=1）、`node --test scripts/tests/js/*.test.js` pass 363・fail 0
+- 2回目の比べ run https://github.com/retroeater/mj/actions/runs/50847131834 （443a2ee8a8）: 「再生成で変わったファイル（33 件）」「中身の違うもの 2 件」: `quiz/2027-01-05/index.html (4 行)`・`quiz/ogp/2027-01-05-fac16167.png (片方にだけある)`。run の途中で日本時間の日付が 12-22 になり、「今日の一問」の先14日に 2027-01-05 が入った日のページと画像
+- 確かめ（この差分なしの版）run https://github.com/retroeater/mj/actions/runs/50848574442 （ref cloudflare 74027c1572、同じ入力）: 「再生成で変わったファイル（33 件）」「中身の違うもの 2 件」で、同じ2件（`quiz/2027-01-05/index.html (4 行)`・`quiz/ogp/2027-01-05-fac16167.png (片方にだけある)`）。この差分を含まない cloudflare どうしの比べでも出るので、比べ方による差（新しい日のページの画像を compare_ref の側で描かない）で、この差分によるものではない → 条件 (3)（この差分で生成物に差が出ない）を満たすと判断した
+- check-assets run https://github.com/retroeater/mj/actions/runs/50847135483 （443a2ee8a8）: success
+- 未マージの work/ ブランチで `scripts/fetch_x_metrics.py`・`scripts/lib/sheets_write.py` を変えるものは無い（取り込みの後にもう一度見る）
+
 <!-- guide-links -->
 ---
 
