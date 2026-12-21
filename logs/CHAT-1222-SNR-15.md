@@ -57,6 +57,25 @@ Chat-Ref: CHAT-1222-SNR-15
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 1. 確かめ
+
+- 指示欄の末尾の行が指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット・ブランチは無かった。#792 は open（REST）。他セッションの着手中コメントは無い（最後は SNR-14 の判断待ちのコメント）
+- 前提の形は実物（cloudflare 6d4bd28dac）にあった: `scripts/fetch_x_metrics.py` の `temporary()`・`history_pending()`、`update_history()` の前の回 `previous = max((d for d in dates if d[:7] < run_date[:7]), default="")`（月で比べる）と、その人の最も新しい行の比べ `latest[name] >= previous`（日で比べる）
+- 未マージの work/ ブランチで、cloudflare との差に `scripts/fetch_x_metrics.py` を含むものは無い。work/1221-snr-agg はリモートに無い
+- SNR-14 のログの状態に `/ 続き: CHAT-1222-SNR-15` を足した
+
+### 2. 実装（551a6c6336）
+
+- `update_history()`: その人の最も新しい行も月で比べる（`latest[name][:7] >= previous[:7]`。1行の直し）。同じ月に2回書いた後の翌月も、前の月に1回でも取れていれば残す
+- `check_history()`: 名前のある行の取得日が `YYYY-MM-DD` の文字（`DATE_RE`）でなければ止める。出力は行数と形（`date_shape()`: 数字を N にした文字・「数」〈日付の型のセルは UNFORMATTED で通し番号の数になる〉・「真偽」・「空」）だけで、値は出さない。月次・dry-run・sync とも【6】を読んだ直後（X API の前）に止まる
+- `docs/notes/sns-book.md`「履歴」: 月で比べること、取得日の形の確かめ
+- テスト（`scripts/tests/test_fetch_x_metrics.py`）: `HistoryTest` に同じ月に2回書いた後の翌月（1月に1回でも取れていれば残す・1月に1回も取れていなければ消す）・形の崩れた取得日で止まる（行数と形、値を出さない、名前の無い行は見ない）。`SyncTest` に同じ月の別の日の行がある場面（11/03・11/28・12/05、11/03 だけ取れた人を残す）
+- 確かめる対象を外すと落ちるか（scratchpad の写しで9件）: 人の行を日で比べる・`>=` を `>`・前の回を日で比べる・形の確かめを外す・`fullmatch` を `match`・数の扱いを外す・真偽の扱いを外す・名前の無い行も見る・形を値のまま出す。すべて落ちた
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: pass 363・fail 0
+
 <!-- guide-links -->
 ---
 

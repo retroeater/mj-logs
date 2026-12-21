@@ -131,7 +131,7 @@ CHAT-1221-SNR-13 で入れた【6】X数値の履歴の仕組みを、平野さ�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1222-SNR-15
 - ブランチ: work/1221-snr-fix
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SNR-14.md
 - 比較URL: https://github.com/retroeater/mj/compare/d30565add1...aab46a8344
@@ -158,4 +158,4 @@ CHAT-1221-SNR-13 で入れた【6】X数値の履歴の仕組みを、平野さ�
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/chat-side-operations.md
 - docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/cloudflare.md
 - docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d30565ad.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6d4bd28d.md
