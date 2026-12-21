@@ -120,6 +120,26 @@ Chat-Ref: CHAT-1221-DSG-01
 - `node --test scripts/tests/js/*.test.js`: pass 354, fail 0
 - 自己レビューのサブエージェント: docs のみの指示のため対象外（`docs/notes/self-review.md`「対象」）
 
+### マージ前の検査（check-assets.yml）
+
+- `docs/notes/` は検査の要らないパスに入らない（docs/notes/skills.md「git の hook（mj-git-guard）」の (c)）ため、作業ブランチを push（`8f90468a72..3d81f1151c`）して `gh workflow run check-assets.yml --ref work/1221-dsg` で起動した（run 50700440966、head 3d81f1151c、作成 00:22:48Z）
+- 00:38:50Z（16分後）まで `status: queued`・ジョブ0件のまま。concurrency の指定は無い。同じ時点で queued の run はほかに「候補の調べもの」（cloudflare、2026-12-07 作成）だけで、in_progress は0件。直前の run（「SNS ブックの更新」00:05Z）は success、「本番ビルド失敗の検知」（00:09Z）は skipped
+- 待機の上限（15分）を超えたので、マージせずに止めた。検査の success が無いので cloudflare へは push していない（成果物が未マージのため、ログの追いの push もしない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1221-dsg
+- ログ: https://github.com/retroeater/mj/blob/work/1221-dsg/docs/logs/CHAT-1221-DSG-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg
+- 確認用URL: なし
+- マージ: 未（マージ前の検査の run が queued のまま）
+- issue: なし
+- 判断が必要なこと:
+  - マージ前の検査（check-assets.yml の run 50700440966、work/1221-dsg の 3d81f1151c）が起動から16分 queued のままで、マージしていない。続きの指示で、その run（または作業ブランチの先頭での手動実行のやり直し）の success を確かめてから cloudflare へマージする。編集とテストは済み（経過のとおり）
+- 未確認の項目:
+  - run 50700440966 が queued のままの原因（GitHub 側の遅れか）。続きの指示のセッションが `gh api repos/retroeater/mj/actions/runs/50700440966` の status・conclusion を見る
+- エラー: なし
 
 <!-- guide-links -->
 ---
