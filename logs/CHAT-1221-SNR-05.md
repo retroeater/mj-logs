@@ -283,6 +283,35 @@ docs.x.com の各ページの原文の Markdown（URL の末尾に `.md`）を c
 
 決定の3条件: (1) テスト全件 OK (2) 作業ブランチの書かない道筋の手動実行（run-monthly 50711312064、update-sns-book metrics 50711896830・check 50711988948）がどれも success で、X API の呼び出し 0回（トークン空）、SNS ブックの【2】【5】に書かない（dry-run の分岐が書く前に戻る。check は読むだけ） (3) 生成物の差 0件（run 50714307103）。止まる条件（前提の食い違い・【5】の 2026-12-21 の値を引き継げない形・エンドポイントが使えない・scheduled 真／dry_run 偽の実行が要る・毎日の更新の想定外の動き・範囲の外の変更・未マージの同じ箇所・両立しない衝突）には当たらない
 
+### マージ
+
+- push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` が真（origin/cloudflare e504ce1092）。44a0807364 の後は docs/logs だけ。`git push origin work/1221-snr:cloudflare` を単独で実行: e504ce1092..d9c18246ab
+- push 後の処理（d9c18246ab）: Workers Builds: mj success。regenerate-page.yml の push の起動（run 50715077142、`scripts/lib/sns_book.py` の変更で起動）: success、再生成のコミットなし（生成物の差なし）。本番ビルド失敗の検知（patrol・notify）・wayhome_prev は skipped
+
+### 2027-01-01 の最初の実行で確かめること
+
+2027-01-01（金）02:00 JST に Worker の scheduler が run-monthly.yml を scheduled 真で起動する（schedule.json は変えていない）。
+
+- `xmetrics / metrics` が success か（`metrics_notice` は書き換えか数値 ID が前と違う人が1人以上いたときだけ動く）
+- 実行サマリの「数値 ID を持つ人」（今は 67人。【3】に X数値ID がある人）と「数値 ID で引き直す人」の数、費用の合計（見積もり $8.57 + 引き直し）
+- 書き換えた人の一覧（登録名と旧 → 新）と、【2】の X がその名前になったこと。翌朝（04:00 台）の毎日の更新で写真が取り直され、全ページが再生成されること
+- 【5】X数値の見出しに「X数値ID」の列が入り、数値 ID が入った人数（返った人の全員）
+- 【5】の「前回」の列（前回の取得日・前回のフォロワー数など）に 2026-12-21 の値が入り、「最新」が 2027-01-01 の値になること
+- 状態ごとの件数（2026-12-21 は 取得済み 845・凍結 3・アカウントなし 6・非公開 4。2026-12-21 に平野さんが直した人の分が変わる）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1221-snr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SNR-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snr
+- 確認用URL: なし（ページは変えていない。生成物の差 0件）
+- マージ: 済（d9c18246ab。e504ce1092..d9c18246ab）
+- issue: #792（知らせの書き先は、新しく作る常設 issue「X のアカウント名の変更」。最初の書き換えの月に job `metrics_notice` が作る）
+- 判断が必要なこと: なし（#792 に移した: `sheets_write.update_cells` の docstring が古い〈範囲の外のファイル〉、アカウント名で別のアカウントが返った人を数値 ID で引き直さないこと、「数値 ID が前と違う」から抜ける仕組み、自己レビュー2回目の書き方の提案4件）
+- 未確認の項目: 書き換えの道筋（X API を呼ぶ実行）と知らせの job `metrics_notice` は、作業ブランチでは通していない（検査だけ。2027-01-01 の最初の実行で確かめる。確かめることは `## 経過`「2027-01-01 の最初の実行で確かめること」）。2027-01-01 に数値 ID で引き直せるのは【3】に X数値ID がある 67人だけ（全員が対象になるのは2月から）。実際の引き落とし額は Developer Console でしか見られない。指示文の「決定」の欄の「初回の取得で取得できなかった 13人は平野さんが個別に確認し、SNS ブックを直した…」は平野さんの判断と読めない（行ったことの事実）ので、docs/decisions/sns.md では決定と分けて書いた
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
