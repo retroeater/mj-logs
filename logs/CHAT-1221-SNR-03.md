@@ -155,6 +155,55 @@ Chat-Ref: CHAT-1221-SNR-03
 
 決定の3条件: (1) テスト全件 OK（3634件） (2) 作業ブランチで1人だけの取得が成功（run 50697153065） (3) 生成物の差 0件（run 50696718525）。止まる条件（前提の食い違い・認証/クレジット/レート制限/アプリの停止・範囲外の変更・未マージの同じ箇所・衝突）には当たらない
 
+### マージ
+
+- push の前に `git fetch origin cloudflare` で cloudflare が進んでいた（別の指示の PRP-195・196・ACF-62 と再生成のコミット）。触るファイルの重なりは無く（`git diff --name-only HEAD...origin/cloudflare` に `fetch_x_metrics`・`update-sns-book`・`sns-book.md`・`github-actions.md`・`decisions/sns`・SNR のログは無い）、`git merge --no-edit origin/cloudflare` は衝突なし。取り込んだ後に `python3 -m unittest discover -s scripts/tests` が OK（skipped=1）
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1221-snr:cloudflare`: e1e72e0f5a..dfd494fdd4（mj-git-guard の検査〈96fb2cdb60 の check-assets の success〉を通った）
+- 本番に入ったこと: dfd494fdd4 の check-runs「Workers Builds: mj」が completed success（ページは変えていないので、本番の見え方は変わらない見込み。見え方は確かめていない）。その後の cloudflare（dd8ab41118 など別の指示のマージ）も dfd494fdd4 を含む
+- マージの後に自動で動いた範囲: Workers Builds のビルドだけ。`regenerate-page.yml` の push の起動の対象のパス（`scripts/generate_*.py` など）に当たらず、dfd494fdd4 の workflow の run は無い（`actions/runs?head_sha=` で見た）。`regenerate-sitemap.yml` は `**.html` で当たらない。毎朝の run-daily の `sns` は今までどおり（job `metrics` は手動の mode metrics だけ）
+- 同じ時間に cloudflare で別の手動の「SNS ブックの更新」（run 50697715903、e1e72e0f5a、job `update`・`note`・`updates`・`regenerate`。`metrics` は skipped）が動いていた。concurrency の組 `update-sns-book`（`cancel-in-progress: false`、待ちは1本）なので、終わるのを待ってから1本ずつ起動した
+
+### 初回の全件の取得（cloudflare）
+
+| run | コミット | 入力 | 結果 |
+|---|---|---|---|
+| 50697994306 | dd8ab41118 | dry_run 真（全件の前の人数の確かめ） | success。トークンは空。対象 858人（800〜900 の内）・呼ぶ ID 858件・不正 0件・9回・$8.58・【5】は無い・「X API の呼び出し 0回」 |
+| 50698347695 | 7d0ebe919d | **dry_run 偽・limit なし（全件。この指示で1回だけ）** | success（00:03:54〜00:05:15 UTC）。トークンあり。job は `metrics` だけ。「【5】X数値に 858行を書いた(アカウントなし 6・凍結 3・取得済み 845・非公開 4)」。再試行・止めた行は無い |
+| 50698562904 | 7d0ebe919d | dry_run 真（読み返し） | success。トークンは空。「【5】X数値: あり / 前回の値のある人: 858人」「X API の呼び出し 0回」 |
+
+- 対象の人数: 858人。呼んだ回数: 9回（100人ずつ。再試行の出力なし）
+- 費用: 見積もり $8.58（呼んだ858人 × $0.010）。課金は返ったユーザー1人ごとなので、返った人数（`data` に入る取得済み 845 + 非公開 4 = 849人）では $8.49 の見込み（凍結・アカウントなしの9人は `errors` に入り、返らない）。実際の引き落としは Developer Console でしか見られず、ここからは確かめていない
+- 状態ごとの件数: 取得済み 845・凍結 3・アカウントなし 6・非公開 4・ID の形が不正 0・応答に無い 0（取得済みは対象の 98.5%。9割を超える）
+- 【5】X数値の行数と見出し: データ 858行。見出しは13列（名前・X・状態・取得日・フォロワー数・フォロー数・投稿数・開設日・前回の取得日・前回のフォロワー数・前回のフォロー数・前回の投稿数・前回の開設日）。読み返しは書いたスクリプトの読み取り（`read_tab` → `sheets_write.get_values`、UNFORMATTED_VALUE。見出しが `HEADER` と一致したときだけ行を数える `previous_rows`）で 858人を数えた。ページの生成はまだ【5】を読まないので、生成の読み取りの道（sheets-reader）では読み返していない（読むコードが無く、範囲外を変えることになるため）
+- 初回なので前回の組は全員空。次の取得（別の日）で今回の値が前回へ回る
+
+### 次の指示で月次へつなぐ案（コードは変えていない）
+
+- 足す場所: `run-monthly.yml` に job（例 `xmetrics`）を足し、`update-sns-book.yml` を `workflow_call` で mode `metrics`・`dry_run: ${{ !inputs.scheduled }}`・`scheduled` を渡して呼ぶ。`secrets` に `LIVE_SHEETS_SA_KEY`・`SHEETS_READER_SA_KEY`・`X_BEARER_TOKEN`。前の本と関係なく動かす（`closed` と同じ並び）
+- そのために `update-sns-book.yml` 側も直す: job `metrics` の if は今 `!inputs.scheduled` なので予約の起動で動かない。run-daily は mode `update` / `check` しか渡さないので、`inputs.mode == 'metrics'` だけの条件にし、`workflow_call` の mode の説明に metrics を足す。job `update`・`note`・`updates` の if の `inputs.scheduled ||` は、mode が metrics のときに外す（今のままだと run-monthly からの予約の起動で update も動く）。`workflow_call` には `limit` を足さない
+- 起動の日: 毎月1日 02:00 JST（`workers/scheduler/schedule.json` の run-monthly の行のまま。UTC では前日 17:00 なので、X の重複の除外の「同じ UTC の日」は前月の最終日にあたる）。run-daily の `sns`（04:00 JST〜）と concurrency の組が同じなので、重なれば1本ずつ動く
+- 失敗時の知らせ: run-monthly の失敗は Worker の朝の確かめ（#506）が run-monthly の1行で知らせる。止まった理由（認証・クレジット切れ・レート制限・上限超え）は job のログに出るので、実行サマリにも出すなら `if: always()` の段を足す（SNR-02 の見送りの提案）。費用は毎月約 $8.5 で、残高の減りは Console で見る
+- 最初の月は書く実行の前に、作業ブランチで run-monthly の手動実行（書かない道筋）を確かめる
+
+### 最終ログの追いの push
+
+- 報告のコミットの後に cloudflare が進んでいたので取り込もうとしたとき、取り込みと cloudflare への push を1つのコマンドにつないだため、mj-git-guard が取り込む前のコミット（c5360d19bc）を見て「検査の success が無い」と止めた（何も実行されていない）。取り込み（`git merge --no-edit origin/cloudflare`、衝突なし。cloudflare との差は docs/logs/CHAT-1221-SNR-03.md だけ）と push を別のコマンドに分けて通した（7d0ebe919d..6f1ca68b6b）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1221-snr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SNR-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snr
+- 確認用URL: なし（ページは変えていない。生成物の差 0件）
+- マージ: 済（dfd494fdd4。e1e72e0f5a..dfd494fdd4）
+- issue: #792
+- 判断が必要なこと:
+  - 初回の結果（858人、取得済み 845・凍結 3・アカウントなし 6・非公開 4）を見て、月次へのつなぎ込みの指示に進むか（案は `## 経過`「次の指示で月次へつなぐ案」。`update-sns-book.yml` の job の if も直す必要がある）
+- 未確認の項目: 実際の引き落とし額（返った849人なら $8.49 の見込み）と残高は Developer Console でしか見られない（平野さんが Console の使用量で見る）。本番の見え方（ページは変えていない）
+- エラー: なし
+
+
 <!-- guide-links -->
 ---
 
