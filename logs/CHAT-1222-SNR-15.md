@@ -1,0 +1,71 @@
+# CHAT-1222-SNR-15
+
+- 着手日時: 2026-12-22
+- 対象issue: #792
+- ブランチ: work/1222-snr
+- 着手時HEAD: 6d4bd28dac
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：X の数値の履歴【6】の「翌月も取れなければ消す」を月で比べる形に直し、取得日の形を確かめる（CHAT-1221-SNR-14 の続き。X API は呼ばず、シートにも書かない）
+Chat-Ref: CHAT-1222-SNR-15
+マージ: 承認済み（チャットで。条件は「止まる条件」）
+貼る時機: いつでも（CHAT-1221-SNR-14 の判断待ちの後。SNR-14 と同じセッションでよい。2027-02-01 02:00 JST の月次より前にマージが済む必要がある）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1222-snr の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1222-snr を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+【6】X数値の履歴で、一時の取得の失敗の人を「翌月も取れなければ消す」判定を、同じ月に2回書いた場合も決定どおりに動く形にする。あわせて、日付の形の崩れで誤って比べないようにする。
+決定（2026-12-22、平野さん。CHAT-1221-SNR-14 の判断待ちへの回答）
+
+* 同じ月に2回書いた（例: 1/1 の月次と 1/2 のやり直し）後の翌月に一時の失敗の人は、前の月に1回でも取れていれば残す。前の回と、その人の行の両方を月で比べる形に直す
+* 月次で【2】の X を手で別のアカウントに直し、新しい ID の取得が一時の失敗だった人の前のアカウントの行は、今のまま1か月残す（翌月も取れなければ消える）
+* SNR-14 の2回目の自己レビューの提案2つ（【6】の取得日が `YYYY-MM-DD` の形でなければ止める・sync のテストに同じ月の別の日の場面を足す）を入れる
+* この指示のマージは、次の4つをすべて満たすことを条件に承認する: (1) テストがすべて通る（同じ月に2回書いた後の翌月の場面・形の崩れた取得日で止まる場面。確かめる対象を外すと落ちることも確かめる） (2) 作業ブランチの dry-run（X API を呼ばず、シートに書かない）が成功し、対象が 800〜900人の内、消す予定が 0人 (3) この差分による生成物の差が 0（SNR-14 の経過「7.」と同じ読み方。この差分を含まない cloudflare どうしでも出る差は数えない） (4) 2027-02-01 02:00 JST の月次より前にマージが済む
+
+前提（チャット側。平野さんの決定ではない）
+
+* 今の形は SNR-14 のログの経過（`temporary()`・`history_pending()`・前の回を「今回より前の月の最も新しい取得日」とする直し）と、報告の「判断が必要なこと」の1つ目（前の回は月で決めるが、その人の最も新しい行は日で比べる）にある。マージは aab46a8344。実物と食い違えば止まる
+* SNR-14 の報告では、直しは1行とテスト1本の見込み
+* 1/1 の月次には効かない（同じ月の2回目の書き込みがまだ無い）。2/1 の月次までに入ればよい
+
+手順
+
+1. SNR-14 のログの `## 報告` の状態の末尾に `/ 続き: CHAT-1222-SNR-15` を足す。#792 の state を REST で引く。上の「前提」の形を実物で確かめる。`git branch -r --no-merged origin/cloudflare` の各ブランチと cloudflare の差に `scripts/fetch_x_metrics.py` があるかを見る（CHAT-1221-SNR-12 の work/1221-snr-agg はマージしない集計なので、ログに書くだけでよい）
+2. 決定の直しを入れ、テストを足す。`docs/notes/sns-book.md` の「履歴」の記述が変わるなら直す。自己レビューは docs/notes/self-review.md のとおり
+3. 作業ブランチで `update-sns-book.yml` を mode `metrics`・`dry_run` 真で1回、mode `metrics`・sync 真・`dry_run` 真で1回実行し、X API を呼ばない・シートに書かない・対象が 800〜900人の内・消す予定が 0人を確かめる。生成物の差を確かめる。条件をすべて満たしたらマージし、#792 にログの `## 経過` を指してコメントする
+
+スプレッドシートを読み書きする実行（ほかのセッションの分を含む）が無いことを見てから起動する。読み書きするかどうかは Code がワークフローとスクリプトで確かめる
+止まる条件
+
+* 前提の形が実物と食い違う
+* 未マージの work/ ブランチ（work/1221-snr-agg を除く）が `scripts/fetch_x_metrics.py` の同じ関数を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+* 【6】の今の取得日に `YYYY-MM-DD` の形でない値がある（直さずに止まり、行の数と値の形だけ報告する）
+* マージの条件（決定の (1)〜(4)）を1つでも満たさない（マージせずに止まる）
+* dry-run の実行が X API を呼ぶ道筋に入る、またはシートに書く（呼ぶ前・書く前に止まる）
+* 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+* マージは冒頭の「マージ:」の行のとおり
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SNR-15.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj aab46a83）: https://github.com/retroeater/mj-logs/tree/main/guide/aab46a83
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6d4bd28d.md
