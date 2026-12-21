@@ -57,15 +57,63 @@ research-candidates.yml（候補の調べもの）の run 47899610594 が 2026-1
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾: 「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 同じ Chat-Ref: `git log --all --oneline --grep "CHAT-1221-DSG-05"` は0件。`DSG` はこのセッションの5本目の指示なので、識別子の重複の確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。続きの指示の本数: DSG-04 の続きで2本目（指示文のとおり）。指示文の issue: 対象なし
+- 作業ブランチ: `origin/work/1221-dsg-run2`・ローカルとも無し → `git checkout -b work/1221-dsg-run2 origin/cloudflare`（着手時 HEAD fa8bc688b8）
+
+### 手順1（02:07Z ごろ）
+
+- DSG-04 のログの状態を「判断待ち / 続き: CHAT-1221-DSG-05」にした
+- run 47899610594: status queued、conclusion null、event workflow_dispatch、head_branch cloudflare、created_at・updated_at とも 2026-12-07T19:13:05Z、run_attempt 1、actor retroeater、ジョブ0件。前提と一致
+- `…/workflows/research-candidates.yml/runs?per_page=100&created=2026-12-07T15:00:00Z..2026-12-09T00:00:00Z`: total 42（completed/success 41、queued/null 1）。前提と一致。同じワークフローで queued のまま残るのはこの1本だけ
+- リポジトリ全体で終わっていない run（`…/actions/runs?status=<s>`）:
+
+| status | run |
+|---|---|
+| queued | 50711314596「ページの再生成」work/1221-snr（2026-12-21T02:01:15Z 作成。別のセッションの新しい run）、47899610594（この run） |
+| in_progress | 50711988948「SNS ブックの更新」work/1221-snr（2026-12-21T02:07:06Z） |
+| waiting・pending・requested | 0件 |
+
+  前提の「queued のまま残るのはこの1本だけ」は同じワークフローの行の中の記述で、別のワークフローの起動から数分の run は当たらないと読み、止めなかった。ほかの run は取り消していない
+
+### 手順2: 取り消し
+
+- 02:07:32Z `gh api -X POST repos/retroeater/mj/actions/runs/47899610594/cancel` → `HTTP/1.1 409 Conflict`、本文「Cannot cancel a workflow run that has not been queued yet.」（2回とも同じ）。15秒後も status queued・conclusion null・updated_at 2026-12-07T19:13:05Z
+- 前提の案どおり `gh api -X POST repos/retroeater/mj/actions/runs/47899610594/force-cancel` → 409、本文は同じ「Cannot cancel a workflow run that has not been queued yet.」。20秒後も status queued・conclusion null・updated_at 2026-12-07T19:13:05Z
+- 権限の拒否（403）ではなく、GitHub 側がこの run を「まだキューに入っていない」と扱って取り消しを受け付けない。止まる条件「force-cancel でも status が変わらない（別の手段を試さずに止まる）」に当たるので止めた。run の削除（`DELETE …/actions/runs/<id>`）などほかの手段は試していない
+- 手順3（起動した指示の探索）と DSG-04 のログの完了への直しは行っていない
+- 決定: この指示の「決定」は CHAT-1221-DSG-04 と同じで、docs/decisions/automation.md の CHAT-1221-DSG-04 の節にあるため、新しい節は足していない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1221-dsg-run2
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-DSG-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg-run2
+- 確認用URL: なし
+- マージ: ログと決定のみ（このログと DSG-04 のログの状態の直しを cloudflare へ入れる）
+- issue: なし
+- 判断が必要なこと:
+  - run 47899610594 は cancel・force-cancel のどちらにも 409「Cannot cancel a workflow run that has not been queued yet.」が返り、取り消せない（前後とも status queued・conclusion null・ジョブ0件）。止まる条件に当たるので止めた。放っておく（GitHub 側では「まだキューに入っていない」扱いで、2週間動いていない）か、run の削除（`DELETE repos/retroeater/mj/actions/runs/47899610594`）を試すかを決めてほしい
+  - ほかに終わっていない run: queued 50711314596「ページの再生成」（work/1221-snr、02:01Z）、in_progress 50711988948「SNS ブックの更新」（work/1221-snr、02:07Z）。どちらも別のセッションの新しい run で、取り消していない
+- 未確認の項目:
+  - この run を含む一連の run を起動した指示とやり残しの有無（手順3は止まる条件で行っていない）。queued のままの原因（GitHub 側の扱いの見込み）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eea34e83）: https://github.com/retroeater/mj-logs/tree/main/guide/eea34e83
+ガイド文書（この版を写した時点の最新、mj dbd69b47）: https://github.com/retroeater/mj-logs/tree/main/guide/dbd69b47
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

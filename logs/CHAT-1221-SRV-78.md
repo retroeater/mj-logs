@@ -62,15 +62,66 @@ CHAT-1221-SRV-76・77 で直したケーキと輪の残り（残りの箇所の 
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾と指示文の最後の行: 一致。同じ Chat-Ref のコミット: 無し。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- #775・#734・#754: どれも open。他セッションの着手中コメント: 無し
+- work/1221-srv: リモートにあり、SRV-77 の報告（e76a6ea98f）の後のコミットは無し
+- #754 には SNU の結果のコメント（「案2 の結果」、CHAT-1221-SNU-22・SNU-24）が付いている
+- 着手コメント: #775 7899158921、#734 7899159085、#754 7899159259。SRV-77 のログの状態に `/ 続き: CHAT-1221-SRV-78` を足した（60088612d4）
+
+### 取り込み（a938c3b129）
+
+- 衝突は scripts/generate_houou_pages.py の `search_data()` の1文と、生成物の houou/forecast/players.json・houou/search.json・ouka/search.json（指示文の見込みどおり）
+- `search_data()` は指示文のとおり両方を残して解いた。解いた後の行:
+
+```python
+    def search_data():
+        return with_old_names(results.search_index(site.active_players, profiles, dict(finalist_last(site), **upcoming_last(site.upcoming, site.players)),
+                                                   last_label=search_label()), load_old_names(), pro_search.load_slugs())
+```
+
+- 生成物の3ファイルは cloudflare 側を採り、houou_pages・jwrc_pages・ouka_pages・wrcr_pages を作り直して上書きした（run 50711433544、90b0d04ee5、58ファイル）
+- saikyo/・title/: 取り込んだ後の cloudflare 側と比べた。`data-slug`・`data-name` と、vs のデータの7列目・title/search.json の `s` を除くと、587ファイルとも同じだった。作り直さなかった
+- その後 cloudflare に docs だけのコミット（SNU-24 のログなど）が入ったので、もう一度取り込んだ（7aa788e705、衝突なし）
+
+### 取り込みの後の差分の確かめ
+
+- スクリプト・JS・CSS・テスト・docs の差は、SRV-76・77 の「受け持ちの外のファイルの差分の要点」に挙げたものと、この指示の決定の記録だけ（`git diff origin/cloudflare...HEAD`）。サイトマップの差は lastmod だけ
+- houou・jwrc・ouka・wrcr の HTML は、`data-slug` を除くと cloudflare と同じ。search.json と forecast/players.json は添字8の slug が増えた
+- ただし、それとは別に、houou の race/*.json・ask-players.json・results の1ファイル・search.json・forecast/players.json に、4人の X の ID の書き換え（シートの SNS ブックの値）と、1人の写真の URL が空になった差があった。これがこの変更によるものでないことを、次のように確かめた
+  - cloudflare（eea34e8315）で同じ4ページを dry_run で作り直した（run 50711694398、コミットしない）
+  - 変わったファイルは57件だった。この57件は、ブランチの差のうち slug の追加だけのファイル（ランキングの HTML と jwrc・ouka・wrcr の search.json）を除いたものと、同じ集まりだった
+  - つまり、これは cloudflare でも次の作り直しで入るシートの変更で、止まる条件の「説明できない変更」には当たらないと判断した
+
+### 検査
+
+- node: 363 件すべて通過。Python: 3632 件 OK（skipped 1）
+- check-assets（run 50712049439）: 成功
+- 決定は docs/decisions/site-review.md に新しい節で書いた。指示文では「#775 の節」としていたが、site-review.md に #775 の節は無かった（#775 のこれまでの決定は docs/decisions/pros.md にある）。そこで節を新しく作り、pros.md を指す1行を置いた
+
+### 大きさ（バイト）
+
+| ファイル | マージ前（cloudflare） | マージ後 | 差 |
+|---|---:|---:|---:|
+| houou/search.json | 107,649 | 121,157 | +13,508 |
+| jwrc/search.json | 54,300 | 60,681 | +6,381 |
+| ouka/search.json | 28,190 | 31,412 | +3,222 |
+| wrcr/search.json | 33,037 | 36,809 | +3,772 |
+| houou/forecast/players.json | 294,366 | 307,812 | +13,446 |
+| title/search.json | 90,537 | 100,725 | +10,188 |
+
+houou/search.json と forecast/players.json の差には、上のシートの変更の数十バイトも含まれる。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eea34e83）: https://github.com/retroeater/mj-logs/tree/main/guide/eea34e83
+ガイド文書（この版を写した時点の最新、mj dbd69b47）: https://github.com/retroeater/mj-logs/tree/main/guide/dbd69b47
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md
