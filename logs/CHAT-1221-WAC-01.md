@@ -157,7 +157,7 @@ bot の別（requestHost=ryoei.pro）: 12-13 の回の時間窓 bot=0 24130・bo
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1221-WAC-02
 - 結果: 12-20 の 0件の知らせは誤報。原因は Cloudflare 側の一時的なデータの欠け・遅れとみられる（仮説 (b)）。同じトークン・同じアカウント・同じ問い合わせ（`requestHost: "ryoei.pro"`）で、12-20 の回とまったく同じ時間窓（2026-12-13T18:00:47Z〜2026-12-20T18:00:47Z UTC）を 2026-12-21 に問い合わせ直すと 7966 が返り、日別でもどの日も欠けていない。(a) requestHost の変化と (c) トークン・アカウントの変化は否定（本番の行の requestHost は `ryoei.pro`、siteTag は1種）。当時の答えの本文はスクリプトが出していないため、欠けの形と続いた時間は確かめられない。2026-12-21 の手動実行（cloudflare、run 50711329263）は直近7日の訪問 7833 で、平野さんのスクリーンショット（2026-12-21、ボットを除く Last 7 days）の Visits 7.86k とほぼ同じ。前の週の 24120 がダッシュボードの値より大きいのはボットではなく（bot=1 は 20）、12-08・12-09 の2日に計 18500 の訪問の山があったため
 - ブランチ: work/1221-wac
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-WAC-01.md
@@ -180,12 +180,12 @@ bot の別（requestHost=ryoei.pro）: 12-13 の回の時間窓 bot=0 24130・bo
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj eea34e83）: https://github.com/retroeater/mj-logs/tree/main/guide/eea34e83
+ガイド文書（この版を写した時点の最新、mj d9c18246）: https://github.com/retroeater/mj-logs/tree/main/guide/d9c18246
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eea34e83/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

@@ -68,7 +68,7 @@ Chat-Ref: CHAT-1221-WAC-02
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1221-WAC-03
 - 結果: 着手前の確認で止まった（コードは変えていない）。指示の「マージ:」の行が「承認済み（条件つき）」だが、変える範囲が本体のスクリプト（`scripts/check_web_analytics.py`）とワークフロー（`.github/workflows/run-weekly.yml` の `timeout-minutes`）で、条件つきの承認を使える2つの例外（pro/ の中だけの文言・見た目、`scripts/tests/` とコメントの行だけ）の外にある
 - ブランチ: work/1221-wac
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-WAC-02.md
@@ -85,12 +85,12 @@ Chat-Ref: CHAT-1221-WAC-02
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e504ce10）: https://github.com/retroeater/mj-logs/tree/main/guide/e504ce10
+ガイド文書（この版を写した時点の最新、mj d9c18246）: https://github.com/retroeater/mj-logs/tree/main/guide/d9c18246
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d9c18246/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md
