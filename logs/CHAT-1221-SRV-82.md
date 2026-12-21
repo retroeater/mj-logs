@@ -122,7 +122,7 @@ HTML 以外:
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1222-SRV-83
 - ブランチ: work/1219-srv-icon
 - ログ: https://github.com/retroeater/mj/blob/work/1219-srv-icon/docs/logs/CHAT-1221-SRV-82.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-icon
