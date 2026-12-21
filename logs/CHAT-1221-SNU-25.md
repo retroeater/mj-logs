@@ -165,7 +165,7 @@ Chat-Ref: CHAT-1221-SNU-25
 - ログ: https://github.com/retroeater/mj/blob/work/1221-snu-chk/docs/logs/CHAT-1221-SNU-25.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snu-chk
 - 確認用URL: なし（調査だけ）
-- マージ: ログのみ（cloudflare へ入れた後に SHA を書く）
+- マージ: ログのみ（4bf67ba4e1。fast-forward）
 - issue: なし（コメントしていない）
 - 判断が必要なこと:
   - (2) は前提と逆で、2人の写真も消えていた（cloudflare の上で 12-21 00:37〜04:11、約3時間半。#1534 の全ページの再生成 62ae7ba76f → run-daily #90 の c89eaa0f30）
@@ -183,12 +183,12 @@ Chat-Ref: CHAT-1221-SNU-25
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed5dec7d）: https://github.com/retroeater/mj-logs/tree/main/guide/ed5dec7d
+ガイド文書（この版を写した時点の最新、mj e504ce10）: https://github.com/retroeater/mj-logs/tree/main/guide/e504ce10
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e504ce10/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md
