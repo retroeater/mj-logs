@@ -177,15 +177,45 @@ update-sns-book の concurrency の組で待ちが取り消されないよう、
 
 決定の3条件: (1) テスト全件 OK (2) 作業ブランチの run-monthly の手動実行（run 50704917399）が success で X API 0回（トークン空・「呼び出し 0回」） (3) 生成物の差: この指示のコードと cloudflare のコードの比べで 0件（run 50706092153）。毎日の道筋（mode check の手動実行、式の比べで update・check とも）の job の動きは変わらない。止まる条件（前提の食い違い・範囲外の変更・未マージの同じ箇所・衝突・scheduled 真／dry_run 偽の実行が要る）には当たらない
 
+### マージ
+
+- 再 fetch で origin/cloudflare が a37663df2e に進んでいた（CHAT-1221-DSG-02 の5コミット。`.claude/settings.json`・`docs/`・`scripts/tests/test_duplicate_definitions.py`・`test_stop_tests.py` で、この指示のファイルと重ならない）。`git merge --no-edit origin/cloudflare` を単独で実行（衝突なし、8740a589fe）
+- 取り込み後のテスト: `python3 -m unittest discover -s scripts/tests` 3653件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` pass 354・fail 0
+- check-assets.yml を 8740a589fe で手動実行（run 50707392392）: success
+- push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1221-snr:cloudflare` を単独で実行: a37663df2e..8740a589fe
+- push 後の処理（8740a589fe の check-runs）: Workers Builds: mj success、check success、本番ビルド失敗の検知（patrol・notify）skipped。regenerate-page の push の起動の対象（生成スクリプト・データ）は変えていないので起動なし
+
+### 次の予約の起動
+
+2027-01-01（金）02:00 JST（Worker の scheduler が run-monthly.yml を scheduled 真で起動。schedule.json は変えていない）。その実行で確かめること:
+
+- run-monthly の `xmetrics / metrics` が success（失敗は翌朝 04:00 台の Worker の確かめで知らせる）
+- ログの状態ごとの件数（2026-12-21 は取得済み 845・凍結 3・アカウントなし 6・非公開 4。対象は今 857人なので合計が変わる）と、呼び出しの回数・費用の見込み（約 $8.6、上限 $12）
+- 【5】X数値の「前回」の列（前回の取得日・前回のフォロワー数など）に 2026-12-21 の値が入り、「最新」の列が 2027-01-01 の値になる
+- 実際の引き落とし額は Developer Console でしか見られない（平野さんが見る）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1221-snr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SNR-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snr
+- 確認用URL: なし（ページは変えていない。生成物の差 0件）
+- マージ: 済（8740a589fe。a37663df2e..8740a589fe）
+- issue: #792
+- 判断が必要なこと: なし（#792 に移した: run-monthly.yml の流し直しのコメントの言い過ぎ〈同じ日の流し直しでは前回は消えない〉、自己レビューで見送った提案3件）
+- 未確認の項目: 初回の予約の実行は 2027-01-01（金）02:00 JST。そこで xmetrics の成否・状態ごとの件数・【5】の「前回」の列に 2026-12-21 の値が入ることを確かめる（`## 経過`「次の予約の起動」）。実際の引き落とし額は Developer Console でしか見られない。凍結・アカウントなし・非公開の13人は平野さんの確認（この指示の範囲外）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a37663df）: https://github.com/retroeater/mj-logs/tree/main/guide/a37663df
+ガイド文書（この版を写した時点の最新、mj 5322ebf7）: https://github.com/retroeater/mj-logs/tree/main/guide/5322ebf7
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a37663df/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c60c300d.md
