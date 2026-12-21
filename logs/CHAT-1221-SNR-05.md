@@ -133,15 +133,94 @@ docs.x.com の各ページの原文の Markdown（URL の末尾に `.md`）を c
 - レート制限（https://docs.x.com/x-api/fundamentals/rate-limits 「Users lookup」）: `GET /2/users` はアプリ単位 300/15min・ユーザー単位 900/15min（`/2/users/by` と同じ）
 - 料金の区分: 今のアプリは従量課金（Pay Per Use）で、`/2/users/by` と同じ User: Read。使えないと分かる記述は無い
 
+### 手順1: 【2】の X を機械が書き換えることで影響を受ける処理
+
+| 処理 | 書き換えた翌朝の毎日の更新（`update-sns-book.yml` の `update`、`scripts/update_sns_book.py`）での動き |
+|---|---|
+| 【2】の並べ替えと入力の確かめ（`merge_ids`・`check_inputs_kept`） | その朝に読んだ【2】どうしを比べるので、前の月の書き換えは入力の変化に数えない。月次の書き換えと毎日の更新が重なっても、毎日の更新は書く直前に読み直して違えば書かない（`write_checked`）。月次の側は書く直前に読んだ【2】で、X が旧の ID のままの行だけを1セルずつ書く（`sheets_write.update_cells`。書いた後に読み直して確かめる） |
+| R_候補 の写し（`fill_adopted`） | 空欄にしか写さない。書き換えた欄は入力済みなので「入力済み(別の値・「-」)」として写さない |
+| 「-」（`fill_none`） | 空欄にしか入れない。書き換えるのは X が旧の ID の（空欄でも「-」でもない）欄だけなので触れない |
+| 写真の取得（`update_images` → `x_cell`） | 【3】の X（取ったときの ID）と【2】の X が違うので、前の画像を使わずに X API（users/by/username）で写真を取り直す（1人1回。1日の上限 `API_CALL_LIMIT` 30回の内）。返った `id` を【3】の X数値ID に入れる |
+| ページの再生成（`page_values_changed`） | 【3】の X の列が変わるので、その朝に全ページを再生成する（job `regenerate`）。ページの X のリンクと写真が新しい名前になる |
+| G の候補探し（`research_candidates.py` の `load_sns_people`） | 【2】の空欄を探す。書き換えた欄は入力済みなので対象にならない |
+| ページの生成（`lib/sns.lookup`） | 【2】の X を読むので、書き換えの後の生成から新しい名前のリンクになる（写真は翌朝の取り直しまで【3】の前の画像のまま。【3】の X が【2】と違う間は `is_x_pending` が真で、写真の欠けで生成を止めない側〈2026-10-15 の決定〉） |
+
+書き換えは「プロ」の行で、その名前の行が1行だけ・状態が「一覧に無い」でなく・X が旧の ID のままのときだけ（`sns_book.rename_cells`）。別の人の行・「-」・空欄・連盟プロ以外の行は書き換えない（検査 `RenameCellsTest`）。止まる条件の「想定外の動き」には当たらない。
+
+### 実装（d58167bb6b）
+
+- 数値 ID の置き場: 【5】X数値に列「X数値ID」を足した（見出しは 名前・X・X数値ID・状態・…）。月次の応答の `id` を全員分持つ（追加の費用なし）。前の【5】に数値 ID の無い人は【3】画像取得の X数値ID を使う（`known_ids`）。どちらも、そのときの X の ID が今の【2】と同じときだけ使う（大文字小文字は区別しない）
+- 【5】の前回: `previous_rows()` は今の見出しと 2026-12-21 の見出し（`HEADER_20261221`、X数値ID の列が無い）の両方を読む。前回の組は、前の行の X が今の【2】と同じか、数値 ID が同じ行から取る（書き換えた人は旧の ID で前の行に当たる）
+- 照らし方（`first_pass`・`second_pass`）:
+
+| アカウント名での取得 | 持っている数値 ID（そのときの X ＝今の【2】） | 動き | 状態 |
+|---|---|---|---|
+| 成功・同じ数値 ID | あり | 値を書く | 取得済み・非公開 |
+| 成功・違う数値 ID | あり | 値を書かず、前の数値 ID を持ち続け、知らせる | 数値 ID が前と違う(書かない) |
+| 成功 | なし、または【2】を平野さんが変えた | 新しい数値 ID をそのまま受け入れる | 取得済み・非公開 |
+| アカウントなし | あり | 数値 ID で引き直す（下） | — |
+| アカウントなし・凍結・応答に無い | なし、または【2】を平野さんが変えた | 引き直さない | 今までどおり |
+| 凍結 | あり | 引き直さず、数値 ID を持ち続ける | 凍結 |
+
+| 数値 ID での引き直し | 動き | 状態 |
+|---|---|---|
+| 成功・別の名前（X の形） | 【2】の X を新しい名前に書き換え、知らせる。非公開でも書き換える（ID は消さない） | 取得済み(アカウント名の変更)・非公開(アカウント名の変更) |
+| 成功・同じ名前（大文字小文字を除く）・形の不正な名前 | 書き換えない | 取得済み・非公開 |
+| 凍結・アカウントなし・応答に無い | 書き換えず、数値 ID を持ち続ける（翌月も引き直す） | その状態 |
+
+- 費用: アカウント名での取得の後、引き直す人数 × $0.010 を見積もり（全員分）に足して `MAX_COST` で確かめてから呼ぶ。引き直しは `GET /2/users`（`ids`、1回100人まで）。止まれば何も書かない（今までと同じ）
+- 書き込みの順: 【2】の書き換え（読み直して確かめる）→【5】。【2】を書き換えなかった人（読んだ後に X が変わった・「プロ」の行でない など）は理由を出し、【5】の X は旧の ID のまま（翌月も引き直す）
+- 知らせ: 実行サマリに、書き換えた人（登録名と旧 → 新）・書き換えなかった人と理由・数値 ID が前と違う人を出す。1人以上いれば `--out-dir` の issue.md・comment.md に本文を書き、`GITHUB_OUTPUT` の notify を立てる。新しい job `metrics_notice`（`needs: metrics`、issues: write）が `.github/actions/upsert-issue` の notice で常設 issue「X のアカウント名の変更」にコメントする（無ければ作る）。書き先は、同じワークフローの note の新着記事（job `note_notice`、常設 issue に月ごとのコメント）と同じ形にした（#792 は SNS ページの作業の issue で、仕上がれば閉じるため）。数値 ID が前と違う人も、平野さんが確かめる要るものなので同じコメントに入れた
+- dry-run: X API を呼ばず【2】【5】に書かない。数値 ID を持つ人・持たない人の数と、引き直しの最大の人数・費用を出す（名前は出さない）
+- `scripts/lib/sns_book.py`: 冒頭の説明の【2】の行に、機械が入力済みの ID を書き換える場合（月1回のアカウント名の変更）を足し、`rename_cells` と理由の定数を足した
+- `run-monthly.yml`: xmetrics のコメントを直した（issues: write は metrics_notice が使う、contents: write は regenerate・updates_json が求める。SNR-04 から持ち越した「Re-run all jobs」の注意の言い過ぎを「別の日〈JST〉に流し直すと前回の値が入れ替わる」に直した）。権限・入力は変えていない
+- run-daily の `sns` の job は contents: write・issues: write を持つので、呼ばれる側に足した metrics_notice（issues: write）の権限は足りる
+- docs: docs/notes/sns-book.md（【2】の機械が書く例外・mode metrics・「X の数値」の【5】の形・状態・アカウント名の変更の節・dry-run）、docs/notes/github-actions.md（update-sns-book の行と run-monthly の xmetrics の節）
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests`: 3686件 OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: pass 354・fail 0
+- 足した検査: `test_fetch_x_metrics.py`（`RenameTest` 14本・`WriteRenamesTest` 3本・`MainTest` の dry-run の数値 ID の人数と書かないこと・書き換えと知らせ・引き直しの無い回・引き直しの費用の上限・引き直しで止まったら書かない、`BuildRowsTest` の 2026-12-21 の見出しの行が前回に入ること・数値 ID が同じなら前回を引き継ぐこと、`FetchTest` の数値 ID の応答・URL）、`test_sns_book.py`（`RenameCellsTest` 3本）、`test_run_monthly.py`（`metrics_notice` の needs・条件・権限）
+- 確かめる対象を外すと落ちること（scratchpad の mutate.py で1つずつ書き換えて3つのテストのファイルを流し、元に戻した）: 次の15とおりがすべて FAILED
+
+| 外したもの | 結果 |
+|---|---|
+| 数値 ID が前と違うときに書かない（`first_pass` の条件を偽に） | FAILED |
+| 引き直しを「そのときの X ＝今の【2】」に限る（数値 ID があれば引き直す形に） | FAILED |
+| 凍結は引き直さない（凍結も引き直す形に） | FAILED |
+| 同じ名前なら書き換えない | FAILED |
+| 2026-12-21 の見出しを読む | FAILED |
+| 引き直しの費用を上限で確かめる | FAILED |
+| 数値 ID が同じなら前回を引き継ぐ | FAILED |
+| dry-run で【2】に書かない（dry-run の分岐で `update_cells` を呼ぶ形に） | FAILED |
+| 知らせを書く（`write_notice` の呼び出しを消す） | FAILED |
+| `rename_cells` の「X が旧の ID のまま」「プロの行」「一覧に無い」「1行だけ」 | 4つとも FAILED |
+| `metrics_notice` の条件を消す | FAILED |
+| job `metrics` に issues: write を足す | FAILED |
+
+### 作業ブランチの手動実行（d58167bb6b）
+
+| run | ワークフロー | 入力 | 結果 |
+|---|---|---|---|
+| 50710080093 | check-assets.yml | — | success |
+| 50710082788 | run-monthly.yml | scheduled なし | success。`xmetrics / metrics` success（`X_BEARER_TOKEN` 空・`dry_run: true`。対象 857人・呼ぶ ID 857件・9回・$8.57、【5】あり・前回の値のある人 858人〈2026-12-21 の見出しの行を読めた〉、数値 ID を持つ人 67人・持たない人 790人〈引き直しは最大 67人・$0.67〉、「X API の呼び出し 0回。シート(【2】ID・【5】X数値)にも書かない」）。`xmetrics` の update・note・updates・updates_json・note_notice・regenerate・metrics_notice は skipped。gsc・inspect skipped、closed・closed-issue・redirects・hits success |
+| 50710655169 | update-sns-book.yml | mode metrics・dry_run 真 | success。metrics だけ success（出力は上と同じ）、ほかの job と metrics_notice は skipped |
+| 50710756944 | update-sns-book.yml | mode check・dry_run 真 | success。update・note・updates success、metrics・metrics_notice・note_notice・regenerate・updates_json skipped。update の出力はタブ・見出し・行数（【5】X数値のタブがある）だけ |
+| 50710085222 | regenerate-page.yml | target_page all・dry_run 真・compare_ref origin/cloudflare | success。「再生成で変わったファイル（70 件）」「compare_ref（origin/cloudflare）のコードでの生成の終了コード 0」「両方の生成で変わったファイル 70 件のうち、中身の違うもの 0 件」（この指示のコードと cloudflare のコードで生成物が同じ。70件はどちらのコードでも出る、コミット済みの生成物とシートの今の値の差） |
+
+- X API: どの実行もトークンが空で、metrics の出力は「呼び出し 0回」。check は X API を呼ばない（`run_check`）
+- SNS ブック: dry-run の道筋は【2】【5】に書く前に戻る（検査 `test_dry_run_counts_numeric_ids_and_writes_nothing` で `update_cells`・`clear_and_write` を呼ぶと落ちる形にして確かめた）。mode check の「編集者か」はブックの名前を同じ名前で書き直して確かめる既存の動き（値は変えない。docs/notes/sns-book.md の `check` の行）
+- 2027-01-01 の最初の実行で数値 ID で引き直せるのは、【3】に X数値ID がある 67人だけ（【5】に数値 ID が入るのはこの回から）。2月からは前の月に取れた全員が対象になる
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 97b7eca0）: https://github.com/retroeater/mj-logs/tree/main/guide/97b7eca0
+ガイド文書（この版を写した時点の最新、mj 4cdcad98）: https://github.com/retroeater/mj-logs/tree/main/guide/4cdcad98
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/619e9013.md

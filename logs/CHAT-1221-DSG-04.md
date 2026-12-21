@@ -55,15 +55,47 @@ research-candidates.yml（候補の調べもの）の run 47899610594 が 2026-1
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾: 「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 同じ Chat-Ref: `git log --all --oneline --grep "CHAT-1221-DSG-04"` は0件。`DSG` はこのセッションの4本目の指示なので、識別子の重複の確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。指示文の issue: 対象なし
+- 作業ブランチ: `origin/work/1221-dsg-run`・ローカルとも無し → `git checkout -b work/1221-dsg-run origin/cloudflare`（着手時 HEAD 438c42f88f）
+
+### 手順1: run の状態と前提の照合（2026-12-21 02:0x Z ごろ）
+
+- `gh api repos/retroeater/mj/actions/runs/47899610594`: name「候補の調べもの」、path `.github/workflows/research-candidates.yml`、event workflow_dispatch、head_branch cloudflare（head_sha 2b5f989cba）、created_at・updated_at とも 2026-12-07T19:13:05Z、status queued、conclusion null、run_attempt 1、actor retroeater。`…/jobs` と `…/attempts/1/jobs` の total_count は 0。ここまでは前提と一致
+- concurrency: `group: research-candidates`・`cancel-in-progress: false`（research-candidates.yml の153〜155行）。前提と一致
+- 2026-12-16 以降の workflow_dispatch の run（`…/workflows/research-candidates.yml/runs?event=workflow_dispatch&created=>=2026-12-16` の直近8本）はすべて completed・success。前提と一致
+- **食い違い**: 前提の「同じワークフローの 2026-12-07T15:00Z〜2026-12-09 の run はこの1本だけ」に対し、`…/workflows/research-candidates.yml/runs?per_page=100&created=2026-12-07T15:00:00Z..2026-12-09T23:59:59Z` の total_count は 46。この run の直前は 47898027715（19:04:16Z、success）、直後は 47933551793（22:23:34Z、success）で、15:51Z〜19:04Z と 22:23Z〜翌 01:41Z に約9〜10分おきの run が続いている。12-09 には failure が2本（48200712809・48201072495）、その後 success が2本。queued のまま残るのは 47899610594 の1本だけ
+- 止まる条件「『前提』が実物と食い違う」に当たるので、取り消し（手順2）と起動した指示の探索（手順3）は行わず止めた。run は queued のまま（取り消していない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1221-dsg-run
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-DSG-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg-run
+- 確認用URL: なし
+- マージ: ログと決定のみ（このログだけを cloudflare へ入れる）
+- issue: なし
+- 判断が必要なこと:
+  - 前提の「同じワークフローの 2026-12-07T15:00Z〜2026-12-09 の run はこの1本だけ」が実物と違う（その期間の run は46本。47899610594 の前後も約9〜10分おきに success が続く。queued のまま残るのは 47899610594 の1本だけ）。止まる条件に当たるので、run は取り消していない（status queued・conclusion null・ジョブ0件のまま）。この前提を直したうえで取り消してよいか、続きの指示で決めてほしい
+- 未確認の項目:
+  - 取り消しの前後の status・conclusion（取り消していない）、ほかに残る run の一覧、起動した指示とやり残しの有無（手順2・3は行っていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 97b7eca0）: https://github.com/retroeater/mj-logs/tree/main/guide/97b7eca0
+ガイド文書（この版を写した時点の最新、mj 4cdcad98）: https://github.com/retroeater/mj-logs/tree/main/guide/4cdcad98
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4cdcad98/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/619e9013.md
