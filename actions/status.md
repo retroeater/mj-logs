@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 03:18 JST
+- 書き出した時刻: 2026-12-22 03:22 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 03:20 | workflow_dispatch | work/1222-snr-check | in_progress | #3029（50867994798） |  |
 | 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | success | #3028（50866171432） | 1分07秒 |
 | 2026-12-22 02:36 | workflow_dispatch | work/1222-snr | success | #3027（50859600720） | 1分17秒 |
 | 2026-12-22 02:23 | workflow_dispatch | work/1222-aic | success | #3026（50857224437） | 1分58秒 |
 | 2026-12-22 02:22 | workflow_dispatch | work/1222-snr | success | #3025（50857072095） | 1分30秒 |
-| 2026-12-22 02:18 | workflow_dispatch | work/1222-aic | success | #3024（50856322682） | 1分42秒 |
 
 ## check-build-failure.yml
 
@@ -475,11 +475,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 03:18 | workflow_dispatch | work/1222-snr-check | success | #121（50867718299） | 0分37秒 |
 | 2026-12-22 03:18 | workflow_dispatch | work/1222-snr-check | success | #120（50867589710） | 0分35秒 |
 | 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | success | #119（50866005196） | 0分34秒 |
 | 2026-12-22 03:09 | workflow_dispatch | work/1222-snr-check | success | #118（50865835821） | 0分44秒 |
 | 2026-12-22 02:22 | workflow_dispatch | work/1222-snr | success | #117（50857067746） | 1分12秒 |
-| 2026-12-22 02:22 | workflow_dispatch | work/1222-snr | success | #116（50857047304） | 0分45秒 |
 
 ## dependabot-updates
 
