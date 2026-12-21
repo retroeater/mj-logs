@@ -1267,16 +1267,14 @@ availableFields: ["avg_sampleInterval", "count", "dimensions_action", "dimension
 
 要約: 2026-12-17（UTC）の「自動化された通信 65%」は、自動化された通信が増えたのではなく、人の通信が減って割合が上がったもの。Cloudflare の判定（`botManagementDecision`、Pro でも GraphQL で値が返った）で数えると、12/17 は 22,383件のうち `verified_bot`・`likely_automated`・`automated` が計 14,606件（65.3%、メールの 65.0% と一致）で、比べる日（12/10〜16・12/18〜20）の1日平均は 48.7%。件数は4区分とも減り、`likely_human` が 22,981 → 7,729（−66%）と最も減った（国内のモバイル・固定の ISP、JP 23,283 → 8,480）。12/17 に増えたのは AI・SNS のクローラー（OAI-SearchBot +652・GPTBot +560・meta-externalagent 計 +1,300 前後・MJ12bot +235 など。ASN は Microsoft +1,055）で、合わせて約 +3,000件。自分たちの取得（UA に `mj-internal`）は 12/17 が 108件で平常（1日平均 1,055）より少ない。実害の兆しは見当たらない: 403 は 34・429 は 9 で期間の最少（429 の山は 12/12・12/15・12/20、Managed Rules の block の山は 12/18）、Workers の起動は `mj-ask` 17・`mj-scheduler` 約1,440（毎日一定）でエラー0、特定のパスへの集中は `/saikyo/vs/` +436 など数百件。人の通信が 12/17 に減った理由はこのデータでは分からない（5xx・404 は増えておらず、サイトが落ちた形ではない）。
 
-- 状態: 判断待ち / 続き: CHAT-1221-BTS-02
+- 状態: 完了
 - ブランチ: work/1221-bts（試しのコードとワークフローの差し替えはこのブランチだけ）。ログと決定は origin/cloudflare から作った work/1221-bts-log に写して cloudflare へ入れた
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-BTS-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-bts
 - 確認用URL: なし
 - マージ: ログと決定のみ（試しのコードは cloudflare に入れない。work/1221-bts-log 経由）
 - issue: #91（着手中・結果のコメント。本文・状態・ラベルは変えていない）。関係: #554（403 の比べる日の送信元は材料になる）
-- 判断が必要なこと:
-  - 10月の判断（設定を変えない、Super Bot Fight Mode は #91 の却下のまま）を続けるか。Code の見立て: 見直す材料は見当たらない（割合の上昇は人の通信の減りによるもので、#91 の「再検討する条件」の実害〈帯域・Workers 課金・データ転載〉に当たる数字は出ていない）
-  - docs/notes/redirects.md「流入の測り方」の「Pro では bot score を使えない（「likely automated」は Pro では不可…）」が実測（`botManagementDecision` が `likely_human`・`likely_automated`・`automated` などを返す）と食い違う。直す指示を出すか、issue に移すか（この指示の差分は docs/logs だけなので直していない）
+- 判断が必要なこと: なし（回答: CHAT-1221-BTS-02 で記録）
 - 未確認の項目:
   - 12/17 に人の通信が減った理由（12/16〜17 に、ふだんの山を作る大会・放送・X の投稿などが無かったか）。Code からは確かめられない。チャット側が平野さんに伺う
   - メールの「平常（直近30日）42.0%」は再現していない（この指示の比べる日は10日で 48.7%）。30日で数える問い合わせはしていない
@@ -1286,12 +1284,12 @@ availableFields: ["avg_sampleInterval", "count", "dimensions_action", "dimension
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b179dd8e）: https://github.com/retroeater/mj-logs/tree/main/guide/b179dd8e
+ガイド文書（この版を写した時点の最新、mj 09638234）: https://github.com/retroeater/mj-logs/tree/main/guide/09638234
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/559e40eb.md

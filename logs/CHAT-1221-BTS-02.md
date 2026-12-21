@@ -59,28 +59,65 @@ CHAT-1221-BTS-01 の「判断が必要なこと」2件への平野さんの回�
 
 ## 経過
 
+### 着手前の確認
+
+- 0. 「指示」欄の末尾の行は、指示文の最後の行と一致
+- 同じ Chat-Ref のコミット: なし。`BTS` は CHAT-1221-BTS-01 の続き（最初の指示ではないので重複の確認の対象外）
+- 指示文の冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: `work/1221-bts-rec` はローカル・リモートとも無く、`git checkout -b work/1221-bts-rec origin/cloudflare` で作った（着手時の HEAD f8b5755998）。ログを先に push した（63af49b52d）
+- 指示文の issue の state: #91 は closed。記録だけの指示（docs と issue へのコメント。コード・生成物・ワークフロー・配信設定を変えない）なので、docs/notes/branch-operations.md「指示文の issue の state」の例外で進めた
+- 「マージ: 承認済み（条件つき）」の範囲: docs/notes/branch-operations.md の2つの例外（pro/ の中だけの文言・見た目、`scripts/tests/` とコメントだけ）のどちらにも当たらない。ただし差分は docs だけで、CLAUDE.md「ブランチ運用」の「ドキュメントのみの変更は承認の行が無くてもマージしてよい」に当たるため、承認の行によらずマージできるとして止まらずに進めた（「未確認の項目」に書いた）
+- 0章ゲート: 実装を含まないので対象外と読んだ
+- 前提との照合（食い違いなし）:
+  - docs/decisions/cloudflare.md の「## 2026-12-21（CHAT-1221-BTS-01、#91）」の節に「未決定: 2026-10-12（CHAT-1012-BOT-01）の「設定は変えない」を続けるか（この指示の報告で平野さんに伺う）」の行があった
+  - docs/notes/redirects.md「流入の測り方」（130行〜）の「ボット:」の行（138行）は「Pro では bot score を使えない（「likely automated」は Pro では不可、Bot Analytics は Business 以上。公式「Bots — Pro」「Bot Analytics」）。代わりに …」だった（同じファイルの 165行の「ボット:」は「ics・RSS の取得回数」の節で、対象外）
+  - 前提の数字を CHAT-1221-BTS-01 の「日ごとの件数」の表で確かめた: 12/10〜14 の全体は 45,402・39,663・49,798・45,335・39,270（平均 43,894）。12/15 は 91,800（約2.09倍）、12/17 は 22,491（約0.51倍）。「時間ごとの件数」の 12/17 の24時間はどれも0でない（最少 487）。前提の文面のとおり
+- #91 の直近のコメントは CHAT-1221-BTS-01 の結果のコメント（2026-12-21T08:47:43Z）
+- 未マージの work/ ブランチで docs/notes/redirects.md・docs/decisions/cloudflare.md を変えているもの: `origin/work/1221-bts`（docs/decisions/cloudflare.md に CHAT-1221-BTS-01 の節を足したもの。指示文で対象外。同じ内容は cloudflare に入っている）だけ
+
+### 変えたこと（fdeb39f25d までの2コミット）
+
+- docs/decisions/cloudflare.md の CHAT-1221-BTS-01 の節: 「未決定」の行を、決定（続ける）・結論（前提の文面の案のとおり）・redirects.md を直す決定の3行に置き換えた（3行足して1行消した）
+- docs/notes/redirects.md の 138行: 「Pro では bot score を使えない（「likely automated」は Pro では不可、Bot Analytics は Business 以上。公式「Bots — Pro」「Bot Analytics」）。代わりに」を「Pro でも GraphQL の `botManagementDecision` は値を返す（2026-12-21 の実測で `verified_bot`・`likely_human`・`likely_automated`・`automated`・`other`。CHAT-1221-BTS-01。ダッシュボードの Bot Analytics は Business 以上〈公式「Bot Analytics」〉）。転送の集計では使っておらず、`botManagementDecision` に切り替えるかは RDR の系列（#568）で判断する。今は」に置き換えた。行のそれより後ろ（除く UA の一覧を含む）は変えていない（置き換えの前後で「代わりに」「今は」より後ろが一字一句同じことを `diff` で確かめた）。Bot Analytics が Business 以上という記述は bot score の主張と別なので残した
+- docs/logs/CHAT-1221-BTS-01.md の `## 報告` の状態に「 / 続き: CHAT-1221-BTS-02」を足した（別のコミット）
+- #91 に、CHAT-1221-BTS-01 のログの `## 報告` の要約の段落と今日の決定を引用してコメントした: https://github.com/retroeater/mj/issues/91#issuecomment-7909487333 （本文・状態〈closed〉・ラベル〈分野: セキュリティ〉は変えていない）
+
+### マージ前の確かめ
+
+- `git diff --numstat origin/cloudflare...HEAD`: docs/decisions/cloudflare.md 3/1・docs/notes/redirects.md 1/1・docs/logs/CHAT-1221-BTS-01.md 1/1・docs/logs/CHAT-1221-BTS-02.md（ログ）だけ
+- 公開対象の検査（check-assets.yml）の手動実行: run 50783138914、success（docs/notes/ を変えたので省けない）。ログに `##[warning]` は0件。chat-side-operations.md は「比較元 f8b575599 から変わっていない」で、純増の警告は出ていない
+- 自己レビュー（サブエージェント）は、docs だけの指示なので行わない（docs/notes/self-review.md「対象」）
+
+### マージ
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真、`git diff --no-renames --name-only origin/cloudflare...HEAD` が docs/decisions/cloudflare.md・docs/logs/CHAT-1221-BTS-01.md・docs/logs/CHAT-1221-BTS-02.md・docs/notes/redirects.md だけであることを確かめた
+- push の範囲: `f8b5755998..718d0e9e0a  work/1221-bts-rec -> cloudflare`
+- マージの後、CHAT-1221-BTS-01 のログの状態を「完了」に、「判断が必要なこと」を「なし（回答: CHAT-1221-BTS-02 で記録）」にした（子の行は消した。内容は CHAT-1221-BTS-01 の経過と docs/decisions に残る）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1221-bts-rec
-- ログ: https://github.com/retroeater/mj/blob/work/1221-bts-rec/docs/logs/CHAT-1221-BTS-02.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-BTS-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-bts-rec
 - 確認用URL: なし
-- マージ: 未
-- issue: #91
-- 判断が必要なこと:
+- マージ: 済（718d0e9e0a。fast-forward）
+- issue: #91（結論のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
 - 未確認の項目:
-- エラー:
+  - 「マージ: 承認済み（条件つき）」は docs/notes/branch-operations.md の条件つきの例外（pro/ の文言・見た目、`scripts/tests/` とコメント）のどちらにも当たらなかった。差分が docs だけで、承認の行が無くてもマージしてよい変更だったため止まらずに進めた。ドキュメントだけの指示の「マージ:」の行は「ドキュメントのみ（規則を変えない）なので cloudflare へ入れてよい」（docs/notes/chat-side-operations.md の 2026-12-08 の例外）が合う
+  - work/1221-bts（CHAT-1221-BTS-01 の試しのコード）は cloudflare にマージされないため、`git branch -r --no-merged origin/cloudflare` に残り、cleanup-branches.yml は消さない。消すかは平野さんの判断（Code は消さない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b179dd8e）: https://github.com/retroeater/mj-logs/tree/main/guide/b179dd8e
+ガイド文書（この版を写した時点の最新、mj 09638234）: https://github.com/retroeater/mj-logs/tree/main/guide/09638234
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/559e40eb.md
