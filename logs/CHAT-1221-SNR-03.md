@@ -84,15 +84,86 @@ Chat-Ref: CHAT-1221-SNR-03
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。SNR は SNR-02 の続き。0章ゲート: 「決定（2026-12-21、平野さん）」の節あり。#792 は open（状況: 待ち）。洗い出させる対象・差分の範囲・条件つきの承認: 食い違いなし。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 手順0: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 作業ブランチ: `git fetch --prune origin` の後、ローカル・リモートとも work/1221-snr が無いため `git checkout -b work/1221-snr origin/cloudflare`（0fc3f95ff1）。ログを単独で push（b2c1638027）
+- セッションの時計は 2026-12-20 23:40 UTC（2026-12-21 08:40 JST）で、指示文の日付（JST）と合う
+
+### 手順1: 記録（c25b610198）
+
+- SNR-02 のログの `## 報告` の状態に「/ 続き: CHAT-1221-SNR-03」を足した（ファイルの最後の「- 状態:」の行）
+- docs/decisions/sns.md: 2026-12-19 の X の決定の行末に「→ 置き換え: 2026-12-21（CHAT-1221-SNR-03）」、新しい節「2026-12-21（CHAT-1221-SNR-03、X の数値の初回の取得）」に決定5件・作業中の回答・チャット側の前提
+- #792 に着手中・決定の置き換え・ページの設計のための控えのコメント（7896901557）
+
+### 手順2: 前提の確かめ（origin/cloudflare 0fc3f95ff1）
+
+- 0b68f718 は origin/cloudflare の祖先で、その後 `scripts/fetch_x_metrics.py`・`update-sns-book.yml`・`run-monthly.yml` に変更なし。定数 `BATCH_SIZE = 100`・`COST_PER_USER = 0.010`・`MAX_COST = 12.0`・`USER_FIELDS = "created_at,protected,public_metrics"`、job `metrics` の if・トークンの渡し方・`timeout-minutes: 20`、`run-monthly.yml` に update-sns-book の呼び出しなし: 前提と一致
+- `.claude/rules/workflows.md` を読んだ。既存のワークフローへの入力の追加で、`--ref` の手動実行ができる
+- 未マージの work/ ブランチで `update-sns-book.yml`・`scripts/fetch_x_metrics.py`・その検査・docs/notes/sns-book.md を変えているもの: なし（`git branch -r --no-merged origin/cloudflare` の各 work/ を `git diff --name-only origin/cloudflare...<branch>` で見た）
+
+### 実装（1f54bf6d85、96fb2cdb60）
+
+- `scripts/fetch_x_metrics.py`: `--limit`（`limit_arg` で 1〜`BATCH_SIZE`、1回のリクエストに収める）。`limit_targets` が呼べる ID の人（形が不正な人を除く）の先頭 N 人を取り、`plan` で回数・費用を出す。費用の上限の確かめ（`check_cost`）はシートを読む前・呼ぶ前に働く（limit でも同じ）。`--apply --limit` は `fetch_batch` を1回だけ呼び、`describe_shape` が返ったユーザーの数・errors の数と種類（`type` の末尾か `title`）・`public_metrics` の項目名・投稿数の項目（`post_count`・`tweet_count`）と読めた人数・`created_at`・`protected` の有無・状態ごとの件数・費用（返ったユーザー × 単価）を出して、`build_rows`・`write_tab` の前に終わる（【5】には書かない）。名前・ID は出さない
+- `update-sns-book.yml`: 手動の入力 `limit`（文字列、既定は空）。job `metrics` の env `LIMIT` で受け、空でなければ `--limit "$LIMIT"`（`run:` に式を直接展開しない）。`workflow_call` には入力を足していない（run-daily からは空で、job `metrics` も動かない）。job の if は変えていない
+- 検査: `LimitTest`（8件。先頭の切り方と形が不正な ID を数えない・1回と $0.01・範囲外の値を受けない・応答の形の行と名前/ID を出さない・投稿数が読めない応答・limit の書く実行で `fetch_batch` を1回だけ呼び `fetch_all`・`write_tab`・`clear_and_write`・`add_sheet` を呼ばない・limit の dry-run は呼ばない・limit でも上限が先に働く・止まる応答で書かない）
+- 外すと落ちるかの確かめ（scratchpad で1か所ずつ差し替え、元に戻したことを `cmp` で確かめた）: limit の道筋を外して全件の取得と書き込みへ流す・形が不正な ID を除かない・先頭 N 人で切らない・費用を絞る前の人数で出す・limit の範囲の確かめ・形の行の費用・投稿数を読めた人の数・limit のときだけ上限を飛ばす、の8つすべて落ちた
+- `python3 -m unittest discover -s scripts/tests`: 3634件 OK（skipped=1）。96fb2cdb60 の後も OK
+- docs/notes/sns-book.md の「X の数値」に `limit` の行、docs/notes/github-actions.md の `update-sns-book.yml` の行に入力 limit を足した
+
+### 作業ブランチの手動実行（update-sns-book.yml、mode metrics）
+
+| run | コミット | 入力 | 結果 |
+|---|---|---|---|
+| 50696708623 | 1f54bf6d85 | dry_run 真・limit なし | success。job は `metrics` だけ、トークンは空。対象 858人・呼ぶ ID 858件・不正 0件・9回・$8.58・【5】は無い・「X API の呼び出し 0回」 |
+| 50696714422 | 1f54bf6d85 | dry_run 真・limit 1（指示文に無い追加の1本。呼ばない） | success。トークンは空。呼ぶ ID 1件・1回・$0.01・「X API の呼び出し 0回」 |
+| 50697153065 | 96fb2cdb60 | **dry_run 偽・limit 1（X API を1人分呼んだ。この指示で1回だけ）** | success。トークンあり。返ったユーザー 1人・errors 0件。public_metrics の項目: followers_count・following_count・like_count・listed_count・media_count・tweet_count。投稿数の項目: post_count 0人 / tweet_count 1人 / 読めた人 1/1人。created_at 1/1人・protected 1/1人。状態ごと: 取得済み 1。費用: 1人 × $0.010 = $0.01。「limit: 【5】X数値には書かなかった」 |
+
+- 応答の形は `scripts/fetch_x_metrics.py` の読み方に合う: 投稿数は `tweet_count`（`post_count` が無いときに読む側）で読めた。`created_at`・`protected` もある。errors の形はこの1人では出ていない
+- 1人だけの取得で認証の失敗・クレジット切れ・レート制限・アプリの停止は返らなかった
+- 【5】が作られていないことの読み直し: 1人だけの取得の後に dry_run 真・limit なしを実行（run 50697294462、96fb2cdb60）。success、「【5】X数値: 無い(書く実行で作る) / 前回の値のある人: 0人」、対象 858人・9回・$8.58・「X API の呼び出し 0回」、トークンは空
+- 全ページの再生成: `regenerate-page.yml` を target_page all・dry_run 真・compare_ref origin/cloudflare で実行（run 50696718525、1f54bf6d85）。success、「## dry_run: 再生成で変わったファイル（0 件）」「compare_ref（origin/cloudflare）のコードでの生成の終了コード 0」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」。その後の 96fb2cdb60 はテストのファイルだけ
+- check-assets.yml: 1f54bf6d85（run 50696716538）・96fb2cdb60（run 50697128439）とも success
+
+### 自己レビュー 1回目（新しい文脈のサブエージェント、`git diff origin/cloudflare...HEAD`、1f54bf6d85）
+
+要修正なし（limit で書かない・切り方・費用・名前と ID を出さない・止まる応答・入力の env 渡し・workflow_call で空・limit なしの流れが変わらないことを確かめ、差し替えで検査が落ちることも確かめた）。
+
+| 指摘 | 扱い |
+|---|---|
+| 確認: 先頭の1人が凍結・アカウントなしだと返ったユーザーが0人になり、投稿数の項目を判断できない | 実行の結果は返ったユーザー 1人で、判断できた（取り直しは要らなかった） |
+| 確認: 呼べる ID が0人だと空の usernames で呼ぶ | 意図どおり（実データは 858人。起きれば 400 で止まり、書かない） |
+| 提案: errors の種類の取り出しを `error_labels` で数える | 見送り（`error_labels` は errors が無いとき応答全体の title を足すので、数え方が変わる） |
+| 提案: limit のとき全体の不正な ID の数も出す | 見送り（limit なしの dry-run で全体の数が出る） |
+| 提案: limit のときも上限が先に働くことの検査 | 直した（96fb2cdb60。外側の patch が内側に隠れない形にし、limit のときだけ上限を飛ばすと落ちることを確かめた） |
+| 提案: 見本に実在の人の名前 | 直した（LimitTest の見本を甲乙丙に、96fb2cdb60） |
+| 提案: `if args.limit` の2回の分け方 | 見送り（挙動は正しい。書き方の好み） |
+
+### 自己レビュー 2回目（1回目の後の差分 `git diff 1f54bf6d85 96fb2cdb60`、テストのファイルだけ）
+
+要修正なし（limit のときだけ上限を飛ばす・上限の確かめを read_tab の後や fetch_batch の直前へ移す、のどれでも足したテストが赤になる。名前を替えても名前を出す変更で落ちる）。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 足したテストで `read_tab` に戻り値を付けると、失敗がエラーでなく失敗として出る | 見送り（赤になることは変わらない。2回目の後の直しはレビューを受けないため） |
+| 提案: 範囲外で前からある `MainTest` の見本にも実在の人の名前と ID がある（c9ab7198a0 から） | 見送り（この指示の差分の外。#792 に残す） |
+
+### マージの条件
+
+決定の3条件: (1) テスト全件 OK（3634件） (2) 作業ブランチで1人だけの取得が成功（run 50697153065） (3) 生成物の差 0件（run 50696718525）。止まる条件（前提の食い違い・認証/クレジット/レート制限/アプリの停止・範囲外の変更・未マージの同じ箇所・衝突）には当たらない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0fc3f95f）: https://github.com/retroeater/mj-logs/tree/main/guide/0fc3f95f
+ガイド文書（この版を写した時点の最新、mj dfd494fd）: https://github.com/retroeater/mj-logs/tree/main/guide/dfd494fd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0fc3f95f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0fc3f95f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0fc3f95f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0fc3f95f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0fc3f95f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0fc3f95f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dfd494fd/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0fc3f95f.md

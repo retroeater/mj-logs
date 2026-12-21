@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 08:58 JST
+- 書き出した時刻: 2026-12-21 09:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 08:57 | check_run | cloudflare | skipped | #4392（50697687116） | 0分01秒 |
-| 2026-12-21 08:53 | check_run | cloudflare | skipped | #4391（50697291995） | 0分01秒 |
-| 2026-12-21 08:52 | check_run | cloudflare | skipped | #4390（50697207734） | 0分01秒 |
-| 2026-12-21 08:52 | check_run | cloudflare | skipped | #4389（50697198216） | 0分01秒 |
-| 2026-12-21 08:52 | check_run | cloudflare | skipped | #4388（50697191061） | 0分09秒 |
+| 2026-12-21 09:00 | check_run | cloudflare | skipped | #4398（50698002172） | 0分07秒 |
+| 2026-12-21 09:00 | check_run | cloudflare | skipped | #4397（50697999157） | 0分01秒 |
+| 2026-12-21 08:59 | check_run | cloudflare | skipped | #4396（50697897504） | 0分01秒 |
+| 2026-12-21 08:59 | check_run | cloudflare | skipped | #4395（50697890955） | 0分01秒 |
+| 2026-12-21 08:58 | check_run | cloudflare | skipped | #4394（50697775426） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 09:00 | workflow_dispatch | work/1221-srv | in_progress | #1546（50697945240） |  |
 | 2026-12-21 08:54 | workflow_dispatch | work/1221-srv | success | #1545（50697347587） | 1分15秒 |
 | 2026-12-21 08:52 | workflow_dispatch | work/1221-srv | failure | #1544（50697225357） | 0分53秒 |
 | 2026-12-21 08:51 | push | cloudflare | failure | #1543（50697149288） | 6分12秒 |
 | 2026-12-21 08:48 | workflow_dispatch | work/1221-prp | success | #1542（50696778871） | 1分48秒 |
-| 2026-12-21 08:47 | workflow_dispatch | work/1221-snr | success | #1541（50696718525） | 9分31秒 |
 
 - #1544 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
 - #1543 failure: ジョブ「regenerate」 ステップ「飛ばしたページを報告」
@@ -478,11 +478,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 09:00 | workflow_dispatch | cloudflare | pending | #91（50697994306） |  |
 | 2026-12-21 08:57 | workflow_dispatch | cloudflare | in_progress | #90（50697715903） |  |
 | 2026-12-21 08:53 | workflow_dispatch | work/1221-snr | success | #89（50697294462） | 0分35秒 |
 | 2026-12-21 08:51 | workflow_dispatch | work/1221-snr | success | #88（50697153065） | 0分36秒 |
 | 2026-12-21 08:47 | workflow_dispatch | work/1221-snr | success | #87（50696714422） | 1分14秒 |
-| 2026-12-21 08:47 | workflow_dispatch | work/1221-snr | success | #86（50696708623） | 0分35秒 |
 
 ## dependabot-updates
 
