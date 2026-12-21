@@ -120,7 +120,7 @@ CHAT-1221-SRV-79 は、Chromium では再現せず判断待ちで止まった。
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1221-SRV-81
 - ブランチ: work/1221-srv-mark2
 - ログ: https://github.com/retroeater/mj/blob/work/1221-srv-mark2/docs/logs/CHAT-1221-SRV-80.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-srv-mark2
