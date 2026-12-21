@@ -123,15 +123,39 @@ CHAT-1221-SNR-13 で入れた【6】X数値の履歴の仕組みを、平野さ�
 - check-assets run https://github.com/retroeater/mj/actions/runs/50847135483 （443a2ee8a8）: success
 - 未マージの work/ ブランチで `scripts/fetch_x_metrics.py`・`scripts/lib/sheets_write.py` を変えるものは無い（取り込みの後にもう一度見る）
 
+### 8. マージ
+
+- `git push origin work/1221-snr-fix:cloudflare`（74027c1572..aab46a8344）。push の前に aab46a8344 で check-assets run https://github.com/retroeater/mj/actions/runs/50850699194 success・`merge-base --is-ancestor` 真。2027-01-01 02:00 JST より前 → 条件 (4)
+- check-runs: 「Workers Builds: mj」「mj-ask」「mj-hit」「mj-pros-redirect」success・check success。「mj-scheduler」は確かめた時点で実行中（本番の見え方は確かめていない。ページは変えていない）
+- この指示ではシートに書く実行も X API を呼ぶ実行もしていない（作業ブランチの dry-run 4回と、生成物の比べ3回だけ）。1/1 の月次（run-monthly）が直した版で動く
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1221-snr-fix
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SNR-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/d30565add1...aab46a8344
+- 確認用URL: なし（ページは変えていない。この差分による生成物の差は 0）
+- マージ: 済（aab46a8344）
+- issue: #792
+- 判断が必要なこと:
+  - 同じ月に2回書いた（例: 1/1 の月次と 1/2 のやり直し）後の翌月（2/1）に一時の失敗の人は、後の回（1/2）で取れていなければ、前の回（1/1）で取れていても消える（前の回は月で決め、その人の最新の行は日で比べるため）。1/1 の月次には効かない。月で比べる形に直すか（直すなら1行とテスト1本。2回目のレビューの後なのでこの指示では直していない）
+  - 月次で【2】の X を手で別のアカウントに直し、新しい ID の取得が一時の失敗だった人の前のアカウントの行は、1か月残る（新しい数値 ID が分からないため。翌月も取れなければ消える）。この扱いでよいか
+  - 2回目のレビューの提案（取得日の形〈YYYY-MM-DD〉を確かめて止める・sync のテストに同じ月の別の日の場面を足す）を次の指示で入れるか
+- 未確認の項目:
+  - ページの生成物の比べで、この差分を含まない cloudflare どうしでも出る2件（`quiz/2027-01-05/index.html`・`quiz/ogp/2027-01-05-fac16167.png`、新しい日のページの画像を compare_ref の側で描かない）があった。条件 (3) は「この差分による差が 0」と読んで満たすと判断した（経過「7.」）
+  - 一時の失敗の残し方・上限の止まり方は、実物では 1/1 の月次で初めて動く（作業ブランチでは dry-run だけ）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d7da4817）: https://github.com/retroeater/mj-logs/tree/main/guide/d7da4817
+ガイド文書（この版を写した時点の最新、mj aab46a83）: https://github.com/retroeater/mj-logs/tree/main/guide/aab46a83
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d30565ad.md
