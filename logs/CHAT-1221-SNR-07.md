@@ -166,12 +166,19 @@ docs/notes/sns-book.md「X の数値」（置き場所は指示のとおりこ�
 ### 手順3: issue のコメント（2026-12-21）
 
 - #794: 英文の下書きはチャットの中にしか無く保存していない、再開するときは監査のフォームを読み直して作り直す。https://github.com/retroeater/mj/issues/794#issuecomment-7901935021
-- #792: 申送りの要約（足した文書の場所、2027-01-01 の最初の実行で確かめることは CHAT-1221-SNR-05 のログの経過の同じ名前の節、`first_pass()` のテスト、ページの形〈URL・pro/ からの入口・載せるランキングの組み合わせ・足切り・載りたくない人を外す扱い・公開の時期〉は未決定で新しいチャットで詰める）。マージの後に書く
+- #792: 申送りの要約（足した文書の場所、2027-01-01 の最初の実行で確かめることは CHAT-1221-SNR-05 のログの経過の同じ名前の節、`first_pass()` のテスト、ページの形〈URL・pro/ からの入口・載せるランキングの組み合わせ・足切り・載りたくない人を外す扱い・公開の時期〉は未決定で新しいチャットで詰める）。マージの後に書いた: https://github.com/retroeater/mj/issues/792#issuecomment-7902018273
 - issue の本文・状態・ラベルは変えていない
 
 ### 手順3: 決定（2026-12-21、d274c13d95）
 
 - docs/decisions/operations.md に「2026-12-21（CHAT-1221-SNR-07、#792）」の節を足した（形は直近の申送りの節「2026-12-20（CHAT-1220-ANL-08）」に合わせた）。決定2つ、うまくいかなかったこと (i)〜(iii)、足した規則の場所、事実として残る点、作業中の回答: なし
+
+
+### マージ（2026-12-21）
+
+- 差は docs/decisions/operations.md・docs/logs/CHAT-1221-SNR-07.md・docs/notes/chat-routines.md・docs/notes/handover-archive-2026.md・docs/notes/sns-book.md だけ（`git diff --name-only origin/cloudflare...HEAD`）
+- 最初の祖先の確かめは偽（ほかのセッションの push、4db35cb684）。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし、661a473602）、作業ブランチへ push して確かめ直し、真
+- 最初の `git push origin work/1221-snr:cloudflare` は mj-git-guard が止めた（docs/notes は検査の要るパスで、661a473602 に check-assets の success が無い）。hook の案内のとおり作業ブランチで check-assets.yml を手動実行（run 50731181260、661a473602、success）し、再 fetch して祖先を確かめ直してから push: 4db35cb684..661a473602。この追いの push はログだけ
 
 ## 報告
 
@@ -180,7 +187,7 @@ docs/notes/sns-book.md「X の数値」（置き場所は指示のとおりこ�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SNR-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snr
 - 確認用URL: なし
-- マージ: 未（この後に入れる）
+- マージ: 済（661a473602、cloudflare 4db35cb684..661a473602。ドキュメントのみ）
 - issue: #792（着手中・申送りの要約のコメント）・#794（下書きを保存していないことのコメント）
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -189,12 +196,12 @@ docs/notes/sns-book.md「X の数値」（置き場所は指示のとおりこ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4db35cb6）: https://github.com/retroeater/mj-logs/tree/main/guide/4db35cb6
+ガイド文書（この版を写した時点の最新、mj a24c8017）: https://github.com/retroeater/mj-logs/tree/main/guide/a24c8017
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

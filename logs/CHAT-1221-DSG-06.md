@@ -79,27 +79,46 @@ research-candidates.yml（候補の調べもの）の run 47899610594 は 2026-1
 - `git log --all --since=2026-12-07T10:00:00Z --until=2026-12-08T06:00:00Z -- docs/logs` で触れたログ76本の最後の版を `research-candidates`・`47899610594`・「候補の調べもの」で引き、CHAT-1208-SNB-01〜03 が当たった
 - 起動した指示: **CHAT-1208-SNB-02**（「種別 G の直しの残りを直してマージし、連盟プロ以外（区分2）の663人を Haiku 5.5 で回す」）。そのログ（最後の版 f4d6fb04d5）の経過に「12回目の run 47899610594（19:13 UTC 起動、limit 50）は、15分たっても queued のままでジョブが作られなかった」「取り消しは HTTP 409 … で効かなかった」「後で動き出せば、残りの43人を調べて書く」。入力は kind G・targets「区分2」・model claude-haiku-5-5・max_cost 5・max_uses 3・limit 50（同じログの「入力」の行。REST からは読めない）
 - やり残し: 無い。続きの **CHAT-1208-SNB-03**（最後の版 9aecb13cae、状態 完了）が決定「区分2の残りの人は、止まっている run 47899610594 を待たず、新しく回す」のとおり run 47933551793（43人、success）で区分2を調べ終え、「区分2 に調べる人が残っていないので、後で動いても Claude API は呼ばない（対象0人で終わる）」と書いている。後から動いても「候補」シートへの追記と費用は出ない見込み
-- docs/decisions: `git grep -n 47899610594 -- docs/decisions` は CHAT-1221-DSG-04 の節だけ（SNB の決定は docs/decisions/sns.md などにあり、この run の番号は書いていない）
+- docs/decisions: `git grep -n 47899610594 -- docs/decisions` の当たりは5か所。automation.md の「2026-12-08（CHAT-1208-SNB-03、#724）」（区分2の残りは run を待たず新しく回す）、pros.md の「2026-12-11（CHAT-1211-RSC-45、…）」（この run は取り消す、平野さん）、operations.md の CHAT-1212-RSC-48 の表の行「run 47899610594（queued・jobs 0件）は取り消しが 409、削除が 403 で消せない | 足さない | GitHub 側の1件だけの不具合。CHAT-1211-RSC-45〜47 のログに残っている」と、同じ operations.md の別の振り返りの行（2026-12-18 に、この run の件を「2026-12-11 に決定・試行・記録まで済んでいた」と気づいた例）、automation.md の CHAT-1221-DSG-04・06 の節
+  - 最初にこの項目を「CHAT-1221-DSG-04 の節だけ」と書いたのは、grep を流す前に書いた誤り。04:5xZ に流して直した
+- **この run は 2026-12-11 にも同じ順で扱われていた**: CHAT-1211-RSC-45（cancel が 409「Cannot cancel a workflow run that has not been queued yet.」）→ CHAT-1211-RSC-46（平野さんが GitHub の画面で削除し「Workflow run deleted successfully.」と出たが、REST では 200 で残っていた）→ CHAT-1211-RSC-47（REST の DELETE を許可。失敗したら GitHub 側の不具合とみて置く）。今回の DSG-04〜06 の cancel・force-cancel・DELETE はその繰り返しになった。DSG-06 の決定で採らなかった案C（画面で消す）も、RSC-46 で試して残っている
 
 ### 記録
 
-- `docs/notes/github-actions.md`「ワークフローを手動実行するとき」に事実を1項目足した（c5491d920e。規則は足していない）:
-
-> - ジョブが作られないまま queued で残った run がある（`research-candidates.yml` の run 47899610594、2026-12-07 起動）。REST の cancel・force-cancel は 409「Cannot cancel a workflow run that has not been queued yet.」、DELETE は 403「Could not delete the workflow run」で、どれでも消せなかった（2026-12-21、CHAT-1221-DSG-05・06）。concurrency の組が同じ後の run は動いた
-
+- `docs/notes/github-actions.md`「ワークフローを手動実行するとき」に、cancel・force-cancel が 409・DELETE が 403 だった事実を1項目足した（c5491d920e）が、上の operations.md の CHAT-1212-RSC-48 の表が同じ事実を「足さない」と決めていたので、取り消した（e633bf17ec。`git revert --no-commit` の後に `git commit -F -`）。指示文の前提は「合う節が無ければ足さず、報告に書くだけでよい」としているので、記録の決定に合わせて足さない側を取った。docs/notes は cloudflare と同じ（`git diff origin/cloudflare -- docs/notes` が空）
+- check-assets.yml を c5491d920e を含む 5341c2acdd で起動した（run 50731289251）。取り消した後の cloudflare との差はログと決定だけなので、マージ前の検査は要らない（docs/notes/skills.md「git の hook（mj-git-guard）」の (c)）
 - `python3 -m unittest discover -s scripts/tests`: OK (skipped=1)
 - DSG-04・DSG-05 のログの `## 報告` を、状態「完了 / 続き: <次>」、判断が必要なこと「なし（回答: 案A。CHAT-1221-DSG-06 で削除を試した）」、未確認の項目「なし（起動した指示とやり残しは CHAT-1221-DSG-06 で確かめた）」に直し、経過に続きの1節を足した（指示欄は変えていない）
 - 決定を docs/decisions/automation.md「2026-12-21（CHAT-1221-DSG-06）」に足した
 
+### cloudflare へ入れる
+
+- 再 fetch で cloudflare が ec2219b6a0..7413461e68 に進んでいて、`git merge origin/cloudflare` で取り込んだ（衝突なし、f85df7a403）
+- 1回目は取り込みのコミットと cloudflare への push を1つのコマンドに並べ、mj-git-guard が「cloudflare へ送るコミット 492872c104 に検査（check-assets.yml）の success の実行が無い」で止めた（hook はコマンドを実行する前に、取り込む前の HEAD で判定する。何も実行されていない）。コミットと push を別のコマンドに分けて進めた
+- `git diff --name-only origin/cloudflare HEAD` は docs/decisions/automation.md と DSG-04・05・06 のログだけ → `git push origin work/1221-dsg-run3:cloudflare` → `7413461e68..f85df7a403`
+
+## 報告
+
+- 状態: 完了（DELETE は GitHub が 403「Could not delete the workflow run」を返し、決定のとおり run は queued のまま残した。起動したのは CHAT-1208-SNB-02 の12回目〈kind G・区分2・limit 50〉で、残りの43人は CHAT-1208-SNB-03 の run 47933551793 で調べ終えており、やり残しは無い〈後で動いても対象0人〉。この run は 2026-12-11 の CHAT-1211-RSC-45〜47 でも cancel 409・画面での削除・DELETE 403 まで済ませ、GitHub 側の不具合として置くと決めていた〈docs/decisions/operations.md の CHAT-1212-RSC-48 の表〉。その表の「足さない」に合わせ、docs/notes への追記はしなかった）
+- ブランチ: work/1221-dsg-run3
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-DSG-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg-run3
+- 確認用URL: なし
+- マージ: ログと決定のみ（docs/notes への追記は戻したので、cloudflare へ入るのはログと決定だけ）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4db35cb6）: https://github.com/retroeater/mj-logs/tree/main/guide/4db35cb6
+ガイド文書（この版を写した時点の最新、mj a24c8017）: https://github.com/retroeater/mj-logs/tree/main/guide/a24c8017
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a24c8017/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md
