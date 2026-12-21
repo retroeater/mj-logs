@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 12:24 JST
+- 書き出した時刻: 2026-12-21 12:26 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 12:25 | check_run | cloudflare | skipped | #4448（50721076591） | 0分01秒 |
 | 2026-12-21 12:22 | check_run | cloudflare | skipped | #4447（50720695713） | 0分01秒 |
 | 2026-12-21 11:34 | check_run | cloudflare | skipped | #4446（50715190491） | 0分01秒 |
 | 2026-12-21 11:27 | check_run | cloudflare | skipped | #4445（50714383815） | 0分08秒 |
 | 2026-12-21 11:20 | check_run | cloudflare | skipped | #4444（50713585858） | 0分01秒 |
-| 2026-12-21 11:20 | check_run | cloudflare | skipped | #4443（50713554752） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -373,11 +373,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 12:24 | workflow_dispatch | work/1221-wac | in_progress | #28（50720993798） |  |
 | 2026-12-21 11:02 | workflow_dispatch | work/1221-wac | success | #27（50711514051） | 0分37秒 |
 | 2026-12-21 11:01 | workflow_dispatch | cloudflare | success | #26（50711329263） | 2分12秒 |
 | 2026-12-21 03:00 | workflow_dispatch | cloudflare | failure | #25（50660191347） | 12分01秒 |
 | 2026-12-14 03:00 | workflow_dispatch | cloudflare | success | #24（49144005653） | 10分14秒 |
-| 2026-12-12 10:28 | workflow_dispatch | work/1212-wkp-cycle | success | #23（48913008669） | 2分04秒 |
 
 - #25 failure: ジョブ「youtube / regenerate / regenerate」 ステップ「飛ばしたページを報告」
 

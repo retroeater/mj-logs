@@ -219,6 +219,7 @@ Claude の呼び出しの設定（公式の文書と claude-api skill で確か�
 - thinking も `max_tokens` に数えるので、2回とも `max_tokens` は 2048。本文は `content` の `text` ブロックだけを読む（先頭に `thinking` ブロックが来る）
 - `stop_reason` が `end_turn` でなければ失敗として扱う。Haiku 5.5 の拒否にはサーバー側の代わりのモデルは無い
 - 費用の実測用に、1回ごとの `input_tokens`・`output_tokens` だけを Workers Logs に書く（質問文は書かない、grill Q12）
+- Workers Logs は自前の console の行（トークン数・`playerTextDropped`・`internalWords`・失敗の理由・週次の `週次:` の行）だけを残す。呼び出しごとの記録（invocation logs）は `wrangler.jsonc` の `observability.logs.invocation_logs: false` で止めている（2026-12-21、CHAT-1221-AIC-140）。要求のヘッダ（`cf-connecting-ip` などの IP を含む）が最長7日残り、/about/ の「質問の記録には IP アドレスを書きません」と食い違う余地があるため（mj-hit と同じ形、docs/notes/hit-worker.md）。質問は POST の本文で送り（`assets/top_ask.js`・`assets/nav.js` の `/api/ask`、クエリなし）、URL には入らない
 
 GET `/api/ask/status`: `{"status": "open", "remaining": n, "max": 200}` か `{"status": "limit", "scope": …, "resetAt": …}`。質問欄は開いた時点で上限なら受付を止める。
 
@@ -520,7 +521,7 @@ Claude が文にしている事実（2回目。指示は `answerSystem()`・`ANS
 
 ### 次の週次の確認（2026-12-14）で見ること
 
-1. player の答えに続ける文が残っているか（落としすぎ。Workers Logs の `playerTextDropped`）。2026-12-03 14:43 JST（AIC-61 のマージ）以降の件数と理由の内訳は、Code からは読めない（セッションに Cloudflare の鍵が無い）ので、平野さんがダッシュボードで見る（Workers & Pages → `mj-ask` → Observability → Events を `playerTextDropped` で検索。理由は配列の語、大会は `contest`）
+1. player の答えに続ける文が残っているか（落としすぎ。Workers Logs の `playerTextDropped`。console の行で、invocation logs を止めた後も残す〈上の「Worker（mj-ask）」〉）。2026-12-03 14:43 JST（AIC-61 のマージ）以降の件数と理由の内訳は、Code からは読めない（セッションに Cloudflare の鍵が無い）ので、平野さんがダッシュボードで見る（Workers & Pages → `mj-ask` → Observability → Events を `playerTextDropped` で検索。理由は配列の語、大会は `contest`）
 2. 上の持ち越しの一覧 (c)
 
 直す候補（2026-12-07 の確認で見つかったもの。原因と直し方の案は CHAT-1207-AIC-73 で調べた）: なし（N1・N2・(b) は CHAT-1207-AIC-74、N3〈タイトルが0回の人に「答えられません」〉は CHAT-1207-AIC-76 で直した）

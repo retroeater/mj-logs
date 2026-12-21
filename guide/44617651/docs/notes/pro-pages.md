@@ -104,8 +104,8 @@
 ## 丸い写真のケーキと輪（`pro/marks.json`・`assets/marks.js`、#775）
 
 - `marks_json()` が pro/ の生成で毎回書く: `{"birthdays": {"MM-DD": [slug]}, "live": {"YYYY-MM-DD": [slug]}}`。誕生日は昨日から3日後まで、放送対局（対局者・実況・解説）と最強戦の卓は今日と明日（読む側が端末の日本時間の今日で引くので、生成の後に0時をまたいでも、生成が止まった翌日もキーがある）。道場部ゲストは入れない。2/29 生まれは閏年だけ（`簡略化:`）
-- `assets/marks.js` は navbar.js が `assets/nav.js` と同じ形で全ページに読む。今日の印があるときだけ `assets/marks.css` を読み、写真のクラス（`.mj-video-player-photo`・`.mj-saikyo-n-avatar`・`.mj-houou-suggest-photo`・`.mj-houou-avatar`・`.mj-houou-player-photo`）を `.mj-mark` で包む。slug は行の `data-slug`・`/pro/<slug>/` へのリンク・候補の `data-suggest-key`・個別ページの名前の面の順に見る。後から足した写真・頭の1字の丸への差し替えは MutationObserver で拾う
-- 付けないところ: 28px のチップ（`.mj-pro-recent-link`）。ケーキだけ付けないところ: トップの誕生日の面（`[data-top-birthdays]`）。写真だけのリンクは輪の日に `/pro/<slug>/#pro_plans` へ、個別ページの名前の面の写真は輪の日に同じページの「今後の予定」へのリンクになる（2026-12-18 の決定 4）
+- `assets/marks.js` は navbar.js が `assets/nav.js` と同じ形で全ページに読む。今日の印があるときだけ `assets/marks.css` を読み、写真のクラス（`.mj-video-player-photo`・`.mj-saikyo-n-avatar`・`.mj-houou-suggest-photo`・`.mj-houou-avatar`・`.mj-houou-player-photo`）を `.mj-mark` で包む。slug は写真・行の `data-slug`・`/pro/<slug>/` へのリンク・候補の `data-suggest-key`・個別ページの名前の面の順に見る。リンクの無い行・行き先が個別ページでない行は、生成（`scripts/lib/pro_search.slug_attr()`）と各ページの JS が写真か行に `data-slug` を付ける（2026-12-15 の決定7。写真に付けたものは、読めない写真を頭の1字に替えるときに引き継ぐ）。後から足した写真・頭の1字の丸への差し替えは MutationObserver で拾う
+- 付けないところ: 28px のチップ（`.mj-pro-recent-link`）。ケーキだけ付けないところ: saikyo/vs/ のペアの写真（`.mj-saikyo-n-pair`、決定 8。1つのリンクに写真が2枚なので、生成が写真に `data-name` を付け、読み上げを「名前、今日 放送対局に出演」にする）。行の `data-mark` は付ける印を限る（`birthday` はケーキだけ、`live` は輪だけ、空はどちらも付けない。サイトのトップのお気に入り: 今日の誕生日の行はケーキ、今日の放送・最強戦の行は輪、ほかの行は空。`assets/top.js` の `favoriteMark()`、CHAT-1221-SRV-77）。印が付くのは在籍者だけ（marks.json も slug の索引 `pro/search.json` も在籍者だけから作る。同じ名前の別人に付きうるのは受け入れる、2026-12-21 の決定）。写真だけのリンクは輪の日に `/pro/<slug>/#pro_plans` へ、個別ページの名前の面の写真は輪の日に同じページの「今後の予定」へのリンクになる（2026-12-18 の決定 4）
 - 検査は `scripts/tests/test_marks.py`（JSON）と `scripts/tests/js/marks.test.js`（付け方）
 
 ## マージの可否（2026-12-05、平野さんの決定）
