@@ -70,15 +70,71 @@ Chat-Ref: CHAT-1221-SNR-10
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（手順0・1）
+
+- 指示欄の末尾の行が指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep=CHAT-1221-SNR-10`）。`SNR` は既存の識別子の続き
+- #792: open。着手中のコメント https://github.com/retroeater/mj/issues/792#issuecomment-7909366641
+- work/1221-snr-xcols: リモートと同じ a0073f2cf2（aee7b689db の後は SNR-08 のログのコミットだけ）。SNR-08 の報告と食い違いなし。`origin/cloudflare` を merge で取り込んだ（23 コミット、衝突なし、この作業のファイルに触れるものなし）→ 122874332c
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で `scripts/fetch_x_metrics.py`・そのテスト・`docs/notes/sns-book.md`・`scripts/lib/sheets_write.py` を変えるもの: なし
+- SNR-08 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1221-SNR-10` を足した（c8021fbabf）
+- `profile_image_url` は `scripts/update_sns_book.py`（写真の取得）と `scripts/collect_saikyo_images.py` が使うので足さない（前提の「要確認」の答え: 重なる）
+
+### 1人だけの試し（手順2の1つ目）
+
+- 一時のコミット 3211332977 で `USER_FIELDS` に試す項目を全部付け、`describe_shape` に「ユーザーの項目」と「断られた項目など」（errors のうち `resource-not-found` 以外の title・detail）の行を足した
+- run https://github.com/retroeater/mj/actions/runs/50782480450 （mode metrics・dry_run 偽・limit 1）: success。要求全体は 200（400 にならず）。費用 $0.01、【5】には書かない
+- 出力（名前・ID は出ない）: 「返ったユーザー: 1人 / errors: 3件(not-authorized-for-field 3)」「状態ごと: 取得済み 1」
+
+| 項目 | 結果 |
+|---|---|
+| `verified`・`verified_type`・`is_identity_verified`・`description`・`entities`・`url`・`profile_banner_url` | 返った |
+| `subscriber_count` | 断られた: Field Authorization Error / Sorry, you are not authorized to access 'subscriber_count' on the user. |
+| `subscription_type` | 断られた: Field Authorization Error / Sorry, you are not authorized to access 'subscription_type' on the user. |
+| `parody` | 断られた: Field Authorization Error / Sorry, you are not authorized to access 'parody' on the user. |
+| `location`・`withheld` | 断られず、この1人の応答に無かった（値が無い人には返らない項目。足さない。下の「判断」） |
+| `public_metrics` | followers_count・following_count・like_count・listed_count・media_count・tweet_count |
+
+### 実装（手順2の2つ目、9a9d61f7aa）
+
+- `scripts/fetch_x_metrics.py`
+  - `TEXTS`（列の名前, user.fields の名前）: 認証済み・認証の種類・本人確認済み・自己紹介・プロフィールのURL・entities・バナー画像のURL。`USER_FIELDS` は `created_at,protected,public_metrics` と `TEXTS` の項目（一時の試しの項目を置き換えた）
+  - `VALUES` にメディア数（`media_count`）を足し7つ。`EXTRA_VALUES` はリスト数・いいね数・メディア数
+  - `HEADER` = 名前・X・X数値ID・状態・最新（取得日と7つ）・前回（同じ組）・`TEXTS` の列（最新だけ。27列）
+  - `Got` に `texts`。`parse_batch` が `text_value`（dict・list は JSON の文字列、無い・null は空、真偽値・文字列はそのまま）で読む
+  - `build_rows`: 値を書かない行（非公開・凍結・アカウントなし・応答に無い・ID の形が不正など）は状態より後ろを全部空（文・印も消える。2026-12-19 の決定のまま）。取得済みの行は最新・前回・文・印
+  - `describe_shape`: 「読めた人」にメディア数、「文・印の項目のある人」の行
+- 前回として読む見出し: 今の【5】の見出しは 2026-12-21 の初回の見出し（`HEADER_20261221`、X数値ID の列が無い。SNR-05 の後に書く実行が無かった。下の dry-run で数値 ID を持つ人が【3】の分の 67人だけなのが裏付け）。cloudflare の版の見出しは `HEADER_20261221_ID`。どちらも `previous_rows` が読む（既存。無い列は空）。**SNR-08 の版の見出し（aee7b689db、6つの値）は【5】に一度も書かれていない**（SNR-08 は書く実行をしていない）ので、読む見出しの定数は足さない（実装が使わない「後のため」の定数を作らない）。新しい `HEADER` の行は次の月から前回として読む（テスト `test_three_values_are_written_and_carried`）
+- 文の項目と【5】の行: `sheets_write.clear_and_write` は valueInputOption RAW で書くので、`=` で始まる文も式にならず、改行はセルの中に残る（行は崩れない）。自己紹介は X の上限 160 字、entities の JSON もセルの上限 50000 字より十分小さい（簡略化の印は要らない範囲）。`_ensure_grid` が列数（27）に合わせて広げる
+- テスト（`scripts/tests/test_fetch_x_metrics.py`）: 既存の15件は列の並びの変更（メディア数・文・印の列）で落ちたので、期待値の列の位置と見出しの文字列を新しい形に合わせた（期待する値は変えていない。前回の切り出しを `[PREV:TEXT]` にし、全体の行の期待に文・印の空を足した）。足したもの: `test_listed_like_and_media_counts`（3つの値）、`test_texts`（真偽値・改行を含む文・entities の JSON・無い/null は空・非公開は None）、`test_texts_are_written_in_latest_only`（最新だけ・非公開は消す・前回の列が無い）、`test_describe_shape_three_values`、`test_describe_shape_texts_and_refused`（名前・値を出さない）、`test_call_urls` は `user.fields` の全体と断られた4項目が無いこと
+- 確かめる対象を外すと落ちるか（scratchpad の写しで、7件すべて落ちた）: entities を `str` にする → 1件、null を "null" にする → 2件、文・印を書かない → 1件、media_count を listed_count で読む → 1件、bool を数として通す → 1件、断られた行の判定を外す → 1件、`parody` を TEXTS に足す → 4件
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: pass 363・fail 0
+- `docs/notes/sns-book.md`「X の数値」: メディア数・文・印の項目・断られた項目・location/withheld・profile_image_url を頼まない理由・7つの値・`limit` の出力を直した（同じコミット）
+
+### 足した版の確かめ（手順2の3つ目）
+
+- 1人だけの取得 run https://github.com/retroeater/mj/actions/runs/50783603981 （9a9d61f7aa、limit 1、$0.01）: success
+  - 「返ったユーザー: 1人 / errors: 0件」（断られた項目なし）
+  - 「読めた人(取得済みのうち): リスト数 1/1人・いいね数 1/1人・メディア数 1/1人」
+  - 「文・印の項目のある人: verified 1/1人・verified_type 1/1人・is_identity_verified 1/1人・description 1/1人・url 1/1人・entities 1/1人・profile_banner_url 1/1人」
+  - 「状態ごと: 取得済み 1」「limit: 【5】X数値には書かなかった」
+  - → マージの条件 (2) を満たす
+- dry-run run https://github.com/retroeater/mj/actions/runs/50783616083 （limit なし）: success。「対象: 857人」「呼ぶ ID: 857件 / 形が不正で呼ばない ID: 0件」「リクエストの数: 9回 / 費用の見積もり: $8.57（上限 $12.00）」「【5】X数値: あり / 前回の値のある人: 858人」（今の見出しの行を前回として読めている）「数値 ID を持つ人: 67人 / 持たない人: 790人（引き直しは最大 67人・$0.67）」「dry-run: X API の呼び出し 0回」 → 条件 (3) を満たす
+- ページの生成物 run https://github.com/retroeater/mj/actions/runs/50783619856 （regenerate-page、all・dry_run・compare_ref origin/cloudflare）: job regenerate success。「再生成で変わったファイル（0 件）」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」 → 条件 (4) を満たす
+- check-assets run https://github.com/retroeater/mj/actions/runs/50783623522 （9a9d61f7aa）: success → 条件 (1) は手元のテストと合わせて満たす
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b179dd8e）: https://github.com/retroeater/mj-logs/tree/main/guide/b179dd8e
+ガイド文書（この版を写した時点の最新、mj 09638234）: https://github.com/retroeater/mj-logs/tree/main/guide/09638234
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b179dd8e/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/559e40eb.md
