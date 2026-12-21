@@ -152,15 +152,53 @@ Chat-Ref: CHAT-1221-SNR-10
 | 提案1: `TEXTS` のコメントに、`name` は既定で返る項目だと添える | 見送り（2回目の後にコードを直すとレビューを受けない版になる。decisions には書いた） |
 | 提案2: テストの `user()` に `name` を足し実物の形に近づける | 見送り（同じ理由。今のテストで `name` の読み取りは `test_texts` が確かめる） |
 
+### マージ
+
+- マージ前に `origin/cloudflare` が進んでいた（0963823411、CHAT-1221-BTS-02 の docs のみ5コミット）。merge で取り込んだ（衝突なし）→ 1100c794ff
+- check-assets run https://github.com/retroeater/mj/actions/runs/50785998140 （1100c794ff）: success
+- push 直前に再 fetch し `git merge-base --is-ancestor origin/cloudflare HEAD` が真。`git push origin work/1221-snr-xcols:cloudflare`: 0963823411..1100c794ff
+- 1100c794ff の check-runs: 「Workers Builds: mj」success・「Workers Builds: mj-ask」success・check success（ほかは skipped）。この変更は Actions で動くスクリプトで、ページの再生成の push の run は起きない（`scripts/fetch_x_metrics.py` は生成の入力でない。上の regenerate の比較でも差分 0）
+
+### 全件の取り直し（手順3）
+
+- run https://github.com/retroeater/mj/actions/runs/50786632833 （cloudflare 1100c794ff、mode metrics・dry_run 偽・limit なし、1回だけ）: success（job metrics success）
+- 出力: 「対象: 857人」「呼ぶ ID: 857件 / 形が不正で呼ばない ID: 0件」「リクエストの数: 9回 / 費用の見積もり: $8.57（上限 $12.00）」「【5】X数値: あり / 前回の値のある人: 858人」「数値 ID を持つ人: 67人 / 持たない人: 790人」「数値 ID で引き直す人: 0人($0.00、見積もりとの合計 $8.57)」「【5】X数値に 857行を書いた(取得済み 853・非公開 4)」
+- 状態ごとの件数: 取得済み 853・非公開 4（凍結・アカウントなし・応答に無い・ID の形が不正・取得できない・数値 ID が前と違う は 0）。取得済みは対象の 99.5%（9割を超える）
+- 数値 ID で引き直した人数: 0人（「アカウントなし」が0人のため）。アカウント名を書き換えた人: なし
+- 知らせの job（`metrics_notice`）: skipped（書き換えた人・書き換えなかった人・数値 ID が前と違う人が0人で `notify=false`）
+- 費用: 返ったユーザー 857人 × $0.010 = 約 $8.57（実際の請求額は X の画面でしか見られない。ここからは検証できない）
+- 前回: 今日（JST 2026-12-21）の取り直しなので、前の「前回」（空）のまま。1/1 の月次で今日の値が「前回」になる
+- 【5】の見出しは新しい `HEADER`（28列）になったはず（書いた行数 857 + 見出し。シートの中身はセッションから読めない）
+
+**書けなかったもの（前提との食い違い）:** 手順3の「取得済み以外は名前の一覧つき」「数の項目ごとに上位20人（名前・X の ID・値）の表・0 の人数・中央値・最大値、フォロワー数の上位50位との重なりの人数。印の項目は値ごとの人数。文の項目は値のある人数」は、人ごとの値が要る。スクリプトの出力は件数だけで、セッションは【5】を読めない（Sheets の鍵が無い。CHAT-1221-SNR-09 で止まったのと同じ）。非公開の4人の名前も出力に無い。値は【5】に書かれているので、読み方が決まれば後から出せる。取り直しは再実行しない
+- #792 にコメント https://github.com/retroeater/mj/issues/792#issuecomment-7910042901 （取り直しの節を指す。`location`・`withheld` の論点を移した）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1221-snr-xcols
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SNR-10.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snr-xcols
+- 確認用URL: なし（ページは変えていない。生成物の差分 0）
+- マージ: 済（1100c794ff）
+- issue: #792
+- 判断が必要なこと:
+  - 手順3の上位20人の表（数の項目ごと）・0 の人数・中央値・最大値・フォロワー数の上位50位との重なり、印の値ごとの人数、文の値のある人数、非公開の4人の名前は書けなかった。人ごとの値が要るが、スクリプトの出力は件数だけで、セッションは【5】を読めない。CHAT-1221-SNR-09 の (a) 作業ブランチだけの一回きりの集計を dry-run で出す (b) 集計の出力をテストつきでマージする (c) 平野さんが【5】を画面で見る、のどれで読むかの判断待ち（値は【5】に書かれている。取り直しはしない）
+- 未確認の項目:
+  - マージの条件 (2) は、`name`（表示名）を足す前の版 9a9d61f7aa の1人だけの取得（run 50783603981。足した項目はすべて読めた。`name` も「ユーザーの項目」にあった）で満たすと判断した。`name` を足した版 f8aa1d96c8 では取得していない（手順の「1回だけ」のため）。全件の取り直しの run は `errors` の件数を出さないので、`name` が断られていないことは【5】の「表示名」の列に値があるかで確かめる（平野さんが【5】を開いたとき、または上の判断のとき）
+  - 【5】の見出しが28列の新しい形になったこと、自己紹介などの文が改行を含んでも1行に収まっていること（セッションから【5】を読めない。上と同じ機会に）
+  - 実際の請求額（X の画面だけで見られる。見積もりは $8.57）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 09638234）: https://github.com/retroeater/mj-logs/tree/main/guide/09638234
+ガイド文書（この版を写した時点の最新、mj 1100c794）: https://github.com/retroeater/mj-logs/tree/main/guide/1100c794
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/09638234/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1100c794/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1100c794/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1100c794/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1100c794/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1100c794/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1100c794/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/559e40eb.md
