@@ -113,15 +113,46 @@ CHAT-1221-SRV-76・77 で直したケーキと輪の残り（残りの箇所の 
 
 houou/search.json と forecast/players.json の差には、上のシートの変更の数十バイトも含まれる。
 
+### マージ
+
+- 1回目の push の前に、cloudflare に別の系列のコミット（DSG-05・WAC-01 のログ、Web Analytics の一時的な確かめを足して戻したもの）が入っていた。祖先の確かめが偽になったので、もう一度取り込んだ（衝突なし）
+- 再 fetch して祖先の確かめが真であることを確かめ、`git push origin work/1221-srv:cloudflare`: 0fc0533763..dbd69b475b
+
+### マージの後
+
+- マージの後の再生成（run 50712319392）は成功した。生成に失敗したページは無く、飛ばされたページも無い。コミットは 543aee704a（15ファイル。この日のデータの差）
+- #754: SNU の結果のコメント（「案2 の結果」）があることを確かめた。閉じる理由をコメントし（7899313993）、ラベル「状況: 保留」を外して閉じた
+- 本番の確かめ（UA に mj-internal）
+  - pro/marks.json の今日（2026-12-21）のキー: 誕生日 7人、放送 12人。印の付く日
+  - assets/top.js の新しい版（`favoriteMark`）が本番から返ることを確かめた
+  - トップのお気に入り（今日の実データの誕生日2人と放送2人を ★ にした）: 今日の誕生日の2行にケーキ、今日の放送の2行に輪が付いた。12月23日の放送の行（今日も放送のある選手）には付かない
+  - saikyo/vs/ のペア: ペアの写真の `data-name` は29か所。今日の印は「もっと見る」で隠れた行の1か所（輪だけ、ケーキ 0）で、読み上げは「、井出康平、今日 放送対局に出演」。最初に見える5行には今日の印は無い
+  - 撮った画像: `docs/logs/CHAT-1221-SRV-78/` の top-favorites-prod-light-390・top-favorites-prod-dark-390・vs-pairs-prod-light-390
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1221-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SRV-78.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-srv
+- 確認用URL: 本番で確かめた（トップのお気に入りと saikyo/vs/。`## 経過` の「マージの後」）
+- マージ: 済（0fc0533763..dbd69b475b）
+- issue: #775（ケーキと輪の残りが本番に入った。開いたまま）・#734（開いたまま）・#754（閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実機（iPhone・Android）での見え方と読み上げ。Playwright で確かめただけ
+  - title-pages.md に search.json の `s` の説明を足すこと（VTR の提案）は、指示文のとおり次の SRV の指示で行う
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dbd69b47）: https://github.com/retroeater/mj-logs/tree/main/guide/dbd69b47
+ガイド文書（この版を写した時点の最新、mj ed5dec7d）: https://github.com/retroeater/mj-logs/tree/main/guide/ed5dec7d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

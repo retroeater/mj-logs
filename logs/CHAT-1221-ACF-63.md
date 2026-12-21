@@ -53,15 +53,72 @@ Chat-Ref: CHAT-1221-ACF-63
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0: 「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: すべてある
+- 同じ Chat-Ref: `git log --all --grep="CHAT-1221-ACF-63"` は0件。ACF は既存の系列なので `XXX` の重複の確認は対象外
+- 0章ゲート: 実装を含まない（読むだけと issue のコメント、docs/logs・docs/decisions）
+- issue の state: #475 open
+- 作業ブランチ: `work/1221-acf-475` はローカル・リモートとも無かったので `git checkout -b work/1221-acf-475 origin/cloudflare`（着手時 HEAD 0fc0533763）
+- #475 の他セッションの着手中: 無い（直近は bot の通知と CHAT-1220-MGO-01 のフォロー）。着手中のコメントを書いた（https://github.com/retroeater/mj/issues/475#issuecomment-7899324165 ）
+
+### 手順1: 元の行と「プロ」
+
+- 層1 `data/live_channel_raw.jsonl`（origin/cloudflare、最終の更新 aa064a030d = run 50666648885 の追記）の動画ごとの最新の行（14,623本）を、正規表現 `三浦智博[\s\u3000]+浜野太陽` で題・概要欄から探した。当たりは2本:
+
+| 動画ID | 題 | 公開日時（UTC） | 概要欄の行（repr） |
+|---|---|---|---|
+| mkHRH8-S3G8 | 麻雀日本シリーズ2026決勝戦 | 2026-12-20T06:38:14Z | `'解説：三浦智博 浜野太陽'` |
+| ZAW1JX8G5jA | 【メンバー限定】麻雀日本シリーズ2026決勝戦 | 2026-11-30T07:27:51Z | `'解説：三浦智博\u3000浜野太陽'` |
+
+- URL: https://www.youtube.com/watch?v=mkHRH8-S3G8 （層1の `限定` は N。配信は 2026-12-20T04:58:10Z〜06:32:18Z）
+- 両方とも 2026-12-01（3f9ebd3e63）の配信予定の行の解説は `解説：齋藤豪` で、2026-12-20 の取り直し（run 50666648885 の job「live / update」のログ「配信予定・配信中の取り直し: 81本、うち内容が変わって追記 2行」）で今の行になった
+- `extract_players_and_staff()` を手元で動かした結果: mkHRH8-S3G8 は解説 `三浦智博 浜野太陽`（1人）、ZAW1JX8G5jA は `三浦智博、浜野太陽`（2人）。通知の「1行」は前者
+- 「プロ」: `generate_live_pages.load_name_book()` を手元で呼ぶと `SHEETS_READER_SA_KEY` が無いので読めない（docs/notes/sheets-reader.md のとおり）。代わりに、「プロ」シートの在籍者から作る pro/ の個別ページで確かめた: `pro/tomohiro.miura.28/index.html` の title「三浦智博 | 連盟プロ | …」、`pro/taiyo.hamano.34/index.html` の title「浜野太陽 | 連盟プロ | …」。同じ日の対照の動画（2人に分かれる方）は未登録の名前に出ていない。止まる条件（どちらかが「プロ」に無い）には当たらないと判断した（シートそのものを読んだのではない）
+
+### 手順2: 区切りと規則、同じ形のほかの行
+
+- 区切り: mkHRH8-S3G8 は半角空白（U+0020）だけ。ZAW1JX8G5jA は全角空白（U+3000）
+- 規則: `scripts/lib/live_extract.py` の `extract_players_and_staff()` が `CAST_RE` で「解説：」の後ろを行末まで取り、`STAFF_SPLIT_RE = re.compile(r"[・\u3000]")` で分ける。半角空白は区切りでない。実況・解説の行は NFKC をかけない（vs の行だけ `N()`）
+- 同じ形: 層1の最新の行の全動画で `extract_players_and_staff()` の実況・解説を「、」で分け、半角空白を含む名前を数えた: 5件。空白で分けた全部が pro/ の個別ページの名前（title から取った 1,098人）なのは1件（mkHRH8-S3G8 だけ）。ほかの4件: `内藤正樹 解説：山井弘`（2本、元の行 `実況：内藤正樹 解説：山井弘　佐々木寿人`）・`太田寛子 他`・`松田彩花 他`
+
+### 手順3: コメント
+
+- #475 に、手順1・2の事実と直し方の案 (a)(b) を「LVP の系列へ。直しはそちらで決める」と書いてコメントした（https://github.com/retroeater/mj/issues/475#issuecomment-7899363433 ）。エドウィン（799行）は前提のとおり重ねて依頼していない
+- コード・シートは変えていない
+- 決定を docs/decisions/live.md の末尾「2026-12-21（CHAT-1221-ACF-63、#475）」に足した
+
+### マージ
+
+- 送る分は docs/logs と docs/decisions だけ（検査の要らないパスなので check-assets の手動実行はしない）
+- push 直前の確かめで origin/cloudflare が2回進んでいた（他セッションのマージと再生成）。2回とも `git merge --no-edit origin/cloudflare` で取り込み（衝突なし）、作業ブランチへ push してから確かめ直した。3回目に `git merge-base --is-ancestor origin/cloudflare HEAD` が真
+- `git push origin work/1221-acf-475:cloudflare` の範囲: `543aee704a..cdf75ce1f7`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1221-acf-475
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-ACF-63.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-acf-475
+- 確認用URL: なし
+- マージ: 済（cdf75ce1f7。docs/logs と docs/decisions だけ）
+- issue: #475（着手中と事実・案のコメント）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dbd69b47）: https://github.com/retroeater/mj-logs/tree/main/guide/dbd69b47
+ガイド文書（この版を写した時点の最新、mj ed5dec7d）: https://github.com/retroeater/mj-logs/tree/main/guide/ed5dec7d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed5dec7d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

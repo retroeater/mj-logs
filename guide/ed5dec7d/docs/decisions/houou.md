@@ -2589,3 +2589,13 @@ AI 検索（データ・コンシェルジュ、#654）を pro/ の個別ペー�
 - 結果: 鳳凰戦 567人・女流桜花 124人の右端が進行中の期とリーグになり、「進行中の期に在籍し、最後の成績の行がそれより前の期」の選手と一致した。差分がマージの条件の範囲（大会ごとに索引1つ、results.py と検査）を外れたので（houou/forecast/players.json と generate_houou_pages.py）、マージせずに止めた
 - 状態: 判断待ち
 - 作業中の回答: なし
+
+## 2026-12-21（CHAT-1221-AIC-140）
+
+データ・コンシェルジュ（#654）。mj-ask の Workers Logs の呼び出しごとの記録（invocation logs）だけを止める。
+
+- `workers/ask/wrangler.jsonc` の Workers Logs のうち、invocation logs だけを止め、console のログは残す（2026-12-19、SRV のチャットで案A。採らなかった案: 今のままにして /about/ に「Cloudflare の記録に最長7日残る」と書く案B、Workers Logs を丸ごと止める案C）
+- 止める時機は 12/21 の週次の確認の後（`playerTextDropped` を見終えてから）。週次の確認は CHAT-1221-AIC-139 で済んだ
+- テストと check-assets が通れば、判断待ちで止めずにマージまで進める（2026-12-21）
+- Code の判断: 形は mj-hit（`"logs": { "enabled": true, "invocation_logs": false }`）と同じ。Cloudflare の文書「Workers Logs」の `logs.invocation_logs` と合う
+- 作業中の回答: なし
