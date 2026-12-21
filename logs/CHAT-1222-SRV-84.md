@@ -62,16 +62,111 @@ Chat-Ref: CHAT-1222-SRV-84
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。#734 は open、他セッションの着手中コメントなし（最後は SRV-83 の結果）。指示欄の末尾は指示文の最後の行と一致。雛形の行は揃っている。未マージの work/ で `404.html`・`assets/suggest.js`・`docs/notes/title-pages.md` を変えているもの、件名に 404 を含むものは無い
+- 手順1: #734 に着手のコメント（7920484259）
+
+### 今の 404.html と配信
+
+- `404.html` は手書き・再生成の対象外。head は SRV-83 のアイコンの2行と `/style.min.css`、Web Analytics のビーコン。本文は `.mj-margin-text` に見出しと2行の案内と「トップへ戻る」。body の `.mj-404` を style.css の色の規則と navbar.js が見る
+- 配信: `wrangler.jsonc` の `html_handling: "none"`・`not_found_handling: "404-page"`。どの深さの URL でも、そのパスのまま 404 で 404.html を返す
+- CSP（`_headers`）: `script-src 'self' https://static.cloudflareinsights.com`、`connect-src 'self' https://cloudflareinsights.com`。インラインの script は動かないので、手書きのページの決まりどおり同名の `404.js`（根に置く。check-assets は最上位の `*.js` を許す）にした。同じオリジンへの fetch・HEAD は `connect-src 'self'` で通る。`_headers` の変更は要らない
+
+候補の元に使える索引（どれも作り直しで毎朝書かれる生成物。新しいデータは作らない）:
+
+| 索引 | 大きさ（圧縮前） | 中身 | 使い道 |
+|---|---:|---|---|
+| `pro/search.json` | 176,787 B | `players`: 名前・読み・ローマ字・…・期・写真・slug（添字8） | 選手の候補（使う） |
+| `title/search.json` | 100,832 B | `t` 大会（名前・URL）、`m` 回（名前・URL・年・…）、`p`・`a`・`s` | 大会と回の候補（使う） |
+| `houou/search.json` | 121,157 B | 鳳凰戦の選手（slug を含む） | pro/ と重なるので使わない |
+| `jwrc/`・`ouka/`・`wrcr/search.json` | 60,681・31,412・36,809 B | 各リーグの選手 | 同上 |
+| `log/search.json` | 899,921 B | 店・駅 | 大きく、404 の当たりに関係しないので使わない |
+
+URL の形（CHAT-1215-ANL-04 のログの上位30件と、今の転送を見て分けた）:
+
+| 形 | ANL-04 の上位での例 | 今の扱い |
+|---|---|---|
+| 有るディレクトリの末尾の `/` なし | `/houou/players`・`/jwrc/players`・`/ouka/players`・`/wrcr/players` | その後に `_redirects` で 301 になった（本番で確かめた。`/calendar`・`/title/houou` なども 301）。404 のページに来ないので、末尾に `/` を付ける形は作らなかった（1回目の実装では作ったが、レビューの後に外した） |
+| 消した旧ページ（`*.html`） | `/jpml_logs.html` | 301（`_redirects`、2026-12-18）。来ない |
+| 選手の個別ページの違い（`/pro/<何か>/`） | 上位には無い（ボットが大半のため）。打ち間違い・古い slug・日本語の名前を想定 | pro/search.json から3人まで |
+| 大会・回の違い（`/title/<大会>/<何か>`） | 同上。回の番号の違い・大会名の打ち間違いを想定 | title/search.json から回2つと大会 |
+| ほか（拡張子の無い末尾・2段以上） | `.html` の付け忘れ、`/live/…` の深い URL の違い | `<パス>.html` → 上の階層の順に HEAD で確かめ、有る最初の1つ |
+| ボットの探り・端末が取りに来るもの | `/wp-admin/index.php`・`/.env`・`/.aws/credentials`・`/apple-touch-icon-*.png` | 1段で拡張子のあるものは何も読まずに出さない。2段以上（`/wp-admin/index.php`）は HEAD で確かめて無いので出さない |
+
+### 作り（8b237808a2 → cd84644385・db68cc1883）
+
+- `404.html`: 案内の下に「もしかして:」の枠（`<div id="mj-404-maybe" hidden>`、中は空の `<ul>`）、「よく使う入口:」の4つ（連盟プロ `/pro/`・タイトル戦 `/title/`・放送対局 `/live/`・カレンダー `/calendar/`。navbar.js の共通ナビと同じ語と行き先）、`</main>` の後に `<script src="/404.js">`。style.css は変えていない（素の一覧）
+- `404.js`: `location.pathname` の形を分け（`classify`）、候補を集めて（`candidates`）、あれば枠に並べて出す（`render`。textContent と href で入れる）。候補が無ければ枠は隠したまま。URL は区切ったパスから根の `/` で組み立て直す
+  - 選手: slug の英字の編集距離2以内（90〜70点）、姓名の語がすべて一致（80）、ローマ字の姓名と距離2以内（70）、名前・読みの一致（100）・部分一致（60）、名字だけ（40）。強い当たり（60以上）があれば弱い当たりは混ぜず、3人まで。理由: 打ち間違いの候補は少ないほうが選びやすく、名字だけの当たりは多すぎるため（名字だけのときは索引の順で先頭の3人。`簡略化:` のコメントに書いた）
+  - 大会: 大会の slug が一致すればそれ、無ければ4字以上で距離2以内の大会。回は URL の番号に近い順に2つ、その後に大会のページ。理由: 回の番号違い（まだ無い期など）が多いと見て、近い回と一覧の入口を出す
+  - 近く: 拡張子の無い末尾は `<パス>.html`、次に上の階層を深い順に3つまで（根は入口4つと重なるので出さない）を HEAD で確かめ、最初に有った1つ（多くて4回、当たったら止める）
+- 読むデータ: 1つの URL で多くて pro/search.json の 176,787 B（上限 300KB の内）。索引を2つ読む形は無い。当たりの無い形では何も読まない
+- `assets/suggest.js` は変えていない（使ってもいない。候補の並びは素の一覧で足りた）
+- docs: docs/notes/title-pages.md の search.json の鍵の行に `s`（名前 → slug）を足した。docs/notes/redirects.md に「404 のページ（CHAT-1222-SRV-84）」の節を足した（形・候補・読むもの・検査）
+- 本物の索引で確かめた例: `hisato.sasaki.23`・`hisato-sasaki`・`sasaki.hisato.22`・`ささきひさと` → 佐々木寿人（22期）だけ、`佐々木`・`sasaki` → 佐々木の3人、`tarou.yamada`・`aaa` → なし、`/title/houou/44.html` → 第42期・第41期・鳳凰戦、`/title/mastres/` → 麻雀マスターズ。選手1,097人の照合は 12ms 以内
+
+### テスト
+
+- `scripts/tests/js/not_found.test.js`（12件）: 形の分け方、上の階層、近く（`.html` → 上の階層の順・当たったら止める・多くて4回・無ければ出さない）、`//` で始まるパスから外の URL を作らない、表示の decode、選手（打ち間違い・逆順・`.html` 付き・日本語・当たらない語）、大会（回・打ち間違い・短い語・当たらない語）、当たりの無い形では何も読まない、描画（候補が無ければ隠したまま・リンクの字と行き先）、404.html の枠と入口
+- 直しを外すと落ちる: 404.js を消す・404.html を戻すと落ちる。`//` の直しを戻す変異と、大会名の長さの下限を外す変異で、それぞれの検査が落ちる（戻すと通る）
+- `python3 -m unittest discover -s scripts/tests` OK（skip 1）、`node --test scripts/tests/js/*.test.js` 375件 pass
+
+### レビュー（新しい文脈のサブエージェント、2往復）
+
+| 往復 | 指摘 | 扱い |
+|---|---|---|
+| 1 | must-fix: なし | — |
+| 1 | should-fix: `//evil.com/x` のようなパスで、`path + '/'` が外のオリジンへの HEAD と href になる（今は CSP と CORS で止まる） | 区切ったパスから組み立て直し、検査を足した（cd84644385） |
+| 1 | should-fix: HEAD の空振りが、ANL の 404 の件数（ボット以外）に混ざる | 直さず、docs に書いて判断待ちにした（下の「判断が必要なこと」） |
+| 1 | should-fix: `.html` の無いパスで `<パス>.html` を候補にしない | `<パス>.html` を先に確かめる形にした（cd84644385） |
+| 1 | should-fix: docs の「HEAD 1回」と表の例（今は 301）が実物と違う | 表を直した（cd84644385） |
+| 1 | should-fix: 短い大会名（`/title/ou/`）がどれかに距離2以内で当たる | 4字以上だけ編集距離で当てる（cd84644385） |
+| 1 | should-fix: テストが本物の確かめ・描画を通らない | 本物の `firstExisting`（回数・止めること）と `render`（fake_dom）を検査した（cd84644385） |
+| 1 | nit: 表示がパスのまま・名字だけの候補・pro の `.html` 付き・日本語の大会名・`%2e%2e`・索引の形が違うときの拒否 | 表示の decode、`.html` を落とす、`簡略化:` のコメント、最後の `.catch` を足した。日本語の大会名・`%2e%2e` は直していない（害なし） |
+| 2 | must-fix・should-fix: なし。末尾の `/` を補う形を外しても、`index.html` のあるディレクトリはすべて `_redirects` で 301 になる（漏れ0件） | — |
+| 2 | nit: redirects.md の「検査:」の行が古い、`io.exists` を外して渡している | 直した（db68cc1883） |
+| 2 | nit: 日本語の大会名、`%2e%2e`、末尾が `x.` のパスで `x..html` を確かめる | 直していない（害なし） |
+
+### プレビューでの確かめ（cd84644385 の版。db68cc1883 は関数の渡し方と docs だけ）
+
+Chromium（390px・1280px × 明暗、24枚）と WebKitGTK 2.52（390px の明、6枚）で同じ結果。画像は scratchpad にだけ置いた（選手の名前が写るため、リポジトリには入れない）。コンソールの誤りは、ページ自身の 404 と、HEAD の空振りの 404 と、Web Analytics のビーコン（この環境から届かない）だけ。
+
+| 形 | 開いた URL | 「もしかして」 |
+|---|---|---|
+| 選手 | `/pro/hisato.sasaki.23/` | 佐々木寿人（22期） |
+| 大会 | `/title/houou/44.html` | 第42期鳳凰戦・第41期鳳凰戦・鳳凰戦 |
+| `.html` の付け忘れ | `/resource_dictionary` | `/resource_dictionary.html` |
+| 上の階層 | `/live/judan/99/zz.html` | `/live/judan/` |
+| 出ない（2段・無い） | `/wp-admin/index.php` | 枠を出さない |
+| 出ない（1段・拡張子） | `/.env` | 枠を出さない（何も読まない） |
+
+- 入口4つと「トップへ戻る」はどの URL でも出る。明暗とも文字とリンクの色は今の 404 のページの規則のまま
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1222-srv-404
+- ログ: https://github.com/retroeater/mj/blob/work/1222-srv-404/docs/logs/CHAT-1222-SRV-84.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-srv-404
+- 確認用URL: プレビューあり（URL は最終報告）。開いて見る URL（プレビューのホストの後ろに付ける）: `/pro/hisato.sasaki.23/`（選手）・`/title/houou/44.html`（大会）・`/resource_dictionary`（`.html` の付け忘れ）・`/live/judan/99/zz.html`（上の階層）・`/wp-admin/index.php`（出ない）・`/.env`（出ない）。この版で見えるはずの印: 404 のページに「よく使う入口:」の4つ（連盟プロ・タイトル戦・放送対局・カレンダー）が出る
+- マージ: 未（平野さんの判断待ち）
+- issue: #734
+- 判断が必要なこと:
+  - マージしてよいか（iPhone の Safari で上の URL を開いて見た後に）
+  - 「もしかして」の HEAD の空振り（上の階層などを確かめて無かったもの）は、Cloudflare の 404 の件数（P4、RDR の月次の CSV）に、ブラウザの UA の 404（ボット以外）として入る。404 のページを開いた1回あたり多くて4件。決定の「404 のページには計測を足さない」には触れないが、P4 の数を少し膨らませる。(a) このままにし、数えるときに HEAD を除く（`clientRequestHTTPMethodName`。RDR・ANL の受け持ち）、(b) 上の階層の確かめをやめる（候補は選手・大会だけになる）、のどちらにするか。Code は (a) を勧める（候補の役に立つ分が大きく、除くのは集計の側の1条件）
+  - 「近く」の候補は、行き先のページの名前を読まずにパス（`/live/judan/` など）で出している（名前を読むと、ページ本体を GET して重くなるため）。このままでよいか
+- 未確認の項目:
+  - iPhone の Safari での見え方（WebKitGTK では確かめた）。平野さんがプレビューで上の URL を開けば済む
+  - 本番の 404 で Web Analytics のビーコンと 404.js が並んで動くこと（この環境からビーコンのホストに届かないため。CSP の `script-src` には両方入っている）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj aab46a83）: https://github.com/retroeater/mj-logs/tree/main/guide/aab46a83
+ガイド文書（この版を写した時点の最新、mj a9a4199a）: https://github.com/retroeater/mj-logs/tree/main/guide/a9a4199a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9a4199a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9a4199a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9a4199a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9a4199a/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9a4199a/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a9a4199a/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6d4bd28d.md
