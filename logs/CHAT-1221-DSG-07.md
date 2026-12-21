@@ -104,6 +104,7 @@ DSG 系列（2026-12-21、CHAT-1221-DSG-01〜06。デジタル庁「AI 駆動開
 - operations.md の末尾に「2026-12-21（CHAT-1221-DSG-07）」の節を足した（+29行）。前提の文面のまま、上の2つの括弧（run 50700440966 の内訳、42本の期間の終わり）と、決定の行の下に「2行を足さなかった」旨の1行を足した
 - `python3 -m unittest discover -s scripts/tests`: OK (skipped=1)
 - check-assets.yml（ガイド文書の大きさの検査を含む）: `gh workflow run check-assets.yml --ref work/1221-dsg-retro` → run 50753695408、d5b234dcaa で success（07:43:50Z〜07:45:13Z）
+- cloudflare へ: 再 fetch のうえ `git merge-base --is-ancestor origin/cloudflare HEAD` が真、差は docs/decisions/operations.md とこのログだけ → `git push origin work/1221-dsg-retro:cloudflare` → `133bf5f267..e7093ead95`
 
 ## 報告
 
@@ -112,7 +113,7 @@ DSG 系列（2026-12-21、CHAT-1221-DSG-01〜06。デジタル庁「AI 駆動開
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-DSG-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg-retro
 - 確認用URL: なし
-- マージ: 済（docs/decisions/operations.md の「2026-12-21（CHAT-1221-DSG-07）」の節とこのログ。前提の文面のまま、run 50700440966 の内訳〈ジョブの開始まで41分48秒〉と「42本」の期間の終わり〈DSG-04 のログの46本との違い〉を括弧で添えた）
+- マージ: 済（e7093ead95。docs/decisions/operations.md の「2026-12-21（CHAT-1221-DSG-07）」の節とこのログ。前提の文面のまま、run 50700440966 の内訳〈ジョブの開始まで41分48秒〉と「42本」の期間の終わり〈DSG-04 のログの46本との違い〉を括弧で添えた）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし（チャット側だけが知る事実〈報告の文面、mj-logs の grep の30本、PDF の読んでいないページ〉は、前提の文面のまま記録した。経過の手順1の最後の項）
@@ -121,12 +122,12 @@ DSG 系列（2026-12-21、CHAT-1221-DSG-01〜06。デジタル庁「AI 駆動開
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1ab5dc56）: https://github.com/retroeater/mj-logs/tree/main/guide/1ab5dc56
+ガイド文書（この版を写した時点の最新、mj 85eca8e8）: https://github.com/retroeater/mj-logs/tree/main/guide/85eca8e8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ab5dc56/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ab5dc56/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ab5dc56/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ab5dc56/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ab5dc56/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1ab5dc56/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/85eca8e8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/85eca8e8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/85eca8e8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/85eca8e8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/85eca8e8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/85eca8e8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md
