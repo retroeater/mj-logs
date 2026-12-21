@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 10:54 JST
+- 書き出した時刻: 2026-12-21 10:57 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -292,7 +292,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 10:50 | workflow_dispatch | work/1221-snr | in_progress | #1550（50710085222） |  |
+| 2026-12-21 10:50 | workflow_dispatch | work/1221-snr | success | #1550（50710085222） | 6分46秒 |
 | 2026-12-21 10:14 | workflow_dispatch | work/1221-snr | success | #1549（50706092153） | 7分36秒 |
 | 2026-12-21 10:03 | workflow_dispatch | work/1221-snr | success | #1548（50704921695） | 6分49秒 |
 | 2026-12-21 09:01 | workflow_dispatch | work/1221-top | success | #1547（50698099287） | 1分21秒 |
@@ -360,7 +360,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 10:50 | workflow_dispatch | work/1221-snr | in_progress | #14（50710082788） |  |
+| 2026-12-21 10:50 | workflow_dispatch | work/1221-snr | success | #14（50710082788） | 4分34秒 |
 | 2026-12-21 10:03 | workflow_dispatch | work/1221-snr | success | #13（50704917399） | 3分51秒 |
 | 2026-12-18 23:27 | workflow_dispatch | work/1215-anl | success | #12（50315461760） | 3分17秒 |
 | 2026-12-01 02:00 | workflow_dispatch | cloudflare | success | #11（46468363464） | 6分34秒 |
@@ -475,11 +475,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 10:56 | workflow_dispatch | work/1221-snr | success | #97（50710756944） | 0分38秒 |
+| 2026-12-21 10:55 | workflow_dispatch | work/1221-snr | success | #96（50710655169） | 0分37秒 |
 | 2026-12-21 10:08 | workflow_dispatch | work/1221-snr | success | #95（50705506284） | 0分45秒 |
 | 2026-12-21 10:08 | workflow_dispatch | work/1221-snr | success | #94（50705411190） | 0分37秒 |
 | 2026-12-21 09:05 | workflow_dispatch | cloudflare | success | #93（50698562904） | 0分37秒 |
-| 2026-12-21 09:03 | workflow_dispatch | cloudflare | success | #92（50698347695） | 0分52秒 |
-| 2026-12-21 09:00 | workflow_dispatch | cloudflare | success | #91（50697994306） | 2分43秒 |
 
 ## dependabot-updates
 
