@@ -63,15 +63,70 @@ Chat-Ref: CHAT-1221-SNR-13
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 1. 確かめ
+
+- 指示欄の末尾の行が指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット: なし（`git log --all --grep=CHAT-1221-SNR-13`）。`SNR` は既存の識別子の続き
+- #792: open。最後のコメントは SNR-11 の判断待ち（このセッション）。ほかのセッションの着手中は無い。着手中のコメント https://github.com/retroeater/mj/issues/792#issuecomment-7912224353
+- work/1221-snr-history: リモート・ローカルともに無かったので `git checkout -b work/1221-snr-history origin/cloudflare`（b6b86a3bad）
+- SNR-11 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1221-SNR-13」にした（7f10b4df81）
+- 前提のコードの形: cloudflare の `scripts/fetch_x_metrics.py` に `HEADER`（28列）・`previous_rows()`・`build_rows()`・`targets()` がある（SNR-10 のマージ 1100c794ff の形のまま）。食い違いなし
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で `scripts/fetch_x_metrics.py`・`docs/notes/sns-book.md`・`scripts/lib/sheets_write.py`・`scripts/lib/sns_book.py` を変えるもの: なし。work/1221-snr-agg はリモートにまだ無い（着手時）
+- 毎日の更新が X の「アカウントなし」「凍結」を見つけているか（`scripts/update_sns_book.py`・`scripts/collect_saikyo_images.py`、変えていない）: 毎日の更新が X API を呼ぶのは、【2】の X が変わった・新しい行と、前の写真がどれかの大きさで HEAD で取れない行・別の X ID と同じ写真の行だけ（1回30件まで）。呼んで errors が `resource-not-found` か detail に suspended・not found があると、【3】の X状態を「アカウントなし」にして写真の URL と X数値ID を空にする（`x_api.GONE_STATUS`、凍結も同じ文言で分けない）。**写真が届いている間は呼ばないので、消えた・凍結に気づくのは写真が切れた後。非公開（protected）は見つけない。** 月次の `fetch_x_metrics.py` は【3】の X状態を読まない（X数値ID だけ）
+
+### 2. 置き場所の決め方（平野さんの手作業は要らない）
+
+- 「ランキングに載せない」は【2】ID の列にした（docs/notes/sns-book.md「タブ」: 【2】の機械の列のほかは平野さんの入力。列を足すだけで入力を増やせる形）。見出しは、無ければ毎日の更新が右端に足す（`sns_book.IDS_APPENDED`。`ids_header()` が既定の見出しの足りない列を右に足すのと同じ道筋。値は書かず、`check_inputs_kept` が平野さんの値を守る）。SNS の列ではないので `sns_columns()` から除き、【3】【4】に列を作らない。マージの翌朝（12/22 04:10 の毎日の更新）に見出しが入る見込み。それまでは列が無く、印の人は 0人として読む（`lib/sns.no_ranking()`）
+- 履歴は新しいタブ【6】X数値の履歴にした（【5】の列に足すと、保存の期間の上限が無いので列が増え続ける）。書く実行が無ければ作る（`sheets_write.add_sheet`。`WRITABLE` に足した）
+- `docs/notes/sheet-instructions.md` はチャット側の頼み方の文書で、置き場所の決まりは無かった。決まりは sns-book.md「タブ」「ブック」に従った
+
+### 3. 実装（a1007d22d1）
+
+- `scripts/fetch_x_metrics.py`
+  - 【6】の列 `HISTORY_HEADER` = 取得日・名前・X数値ID・フォロワー数・フォロー数・投稿数・リスト数・いいね数・メディア数（開設日は変わらないので持たない）
+  - `history_entries(rows, handles=None)`: 【5】の行から、値を書く状態（取得済み・取得済み(アカウント名の変更)、`VALUE_STATES`）で取得日のある人の行を作る。`handles` を渡すと【5】の X が今の【2】と違う人を除く（sync だけ）
+  - `update_history(values, entries)`: entries に無い人の行（値を書かない状態・対象外・印）と、X数値ID が今回と違う行をすべて消す。同じ人の同じ取得日の行は置き換える（重ねない）。見出しが違えば止める（`check_history`。main は X API を呼ぶ前に確かめる）
+  - main: `sns.no_ranking()` の人を対象から外す（人数を値ごとに出す。名前は出さない）。【6】の有無・行数・人数を出す。書く実行は【5】を書いた後に【6】を書く（【2】→【5】→【6】の順。【6】で失敗すると、その月の履歴は無く、消すべき行も残る。job は失敗する）
+  - `sync()`（`--sync`、`--limit` とは一緒に使えない）: X API を呼ぶ関数に入らない（トークンも見ない）。【5】の見出しが今の `HEADER` でなければ止める。【5】の対象の人の行だけ残し、減ったときだけ【5】を書き直す。最新を【6】に写す
+- `scripts/lib/sns_book.py`: `TAB_X_HISTORY`・`COL_NO_RANKING`・`IDS_APPENDED`、`ids_header()` が右端に足す、`sns_columns()` から除く。`scripts/lib/sheets_write.py`: `WRITABLE` に【6】。`scripts/lib/sns.py`: `no_ranking()`
+- `.github/workflows/update-sns-book.yml`: workflow_dispatch の入力 `sync`（boolean、既定 false）。job metrics は `sync` なら `--sync` を付け、トークンを渡さない（`!inputs.dry_run && !inputs.sync && secrets.X_BEARER_TOKEN`）。workflow_call（run-monthly）には入力が無く、`inputs.sync` は空なので今までと同じ
+- テスト: `scripts/tests/test_fetch_x_metrics.py` に `HistoryTest`（見出し・写す状態・X の違い・初回・過去の月を残す・消す〈値の無い人・別のアカウント〉・同じ日の置き換えと2回の写し・見出しが違えば止める・書いてよい先）・`MarksAndHistoryMainTest`（印の人を呼ばない・書く実行で【6】から印と非公開の人が消える）・`SyncTest`（dry-run は書かない・写しと【5】からの削除・消す人がいなければ【5】を書かない・古い見出しで止める・limit と一緒は不可。X API の関数は呼ぶと落ちる形）。main を通す既存のテストは `HistoryStub`（印と【6】を空にする）を足した。`test_sns_book.py`: 見出しの期待に右端の列を足した（仕様の変更）、`test_no_ranking_column_is_input_but_not_sns`。`test_sns.py`: `NoRankingTest`。`test_run_monthly.py`: トークンの式の期待を `!inputs.sync` 入りにし、`--sync` の行を足した（仕様の変更）
+- 確かめる対象を外すと落ちるか（scratchpad の写しで13件。すべて落ちた）: 値の無い人を消さない → 3件、別アカウントの行を消さない → 1件、同じ日を置き換えない → 1件、状態で絞らない → 1件（最初は落ちず、取得日と値の残った凍結の行をテストに足して落ちるようにした）、X の違いを見ない → 3件、印の人を対象から外さない → 4件、sync で【5】を書き直さない → 1件、月次で【6】を書かない → 1件、見出しの確かめを外す → 1件、sync で対象外の行を残す → 2件、`sns_columns` から除かない → 2件、`ids_header` が足さない → 1件、空の印を数える → 1件
+- `python3 -m unittest discover -s scripts/tests`: 3731件 OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: pass 363・fail 0
+- `docs/notes/sns-book.md`: 「ブック」の書いてよい先、「タブ」の【2】の機械の例外と【6】の行、「手動実行」の metrics、「X の数値」の【5】の3組目の文と dry-run と「履歴」（消す決まり・印・本人の求めの手順・sync）
+
+### 4. 作業ブランチでの確かめ
+
+- 起動の前に、シートを読み書きする実行が無いことを見た（in_progress は「本番ビルド失敗の検知」と別のブランチの「公開対象の検査」だけ。queued は 12-07 からの「候補の調べもの」1件）
+- dry-run run https://github.com/retroeater/mj/actions/runs/50804613743 （a1007d22d1、mode metrics・dry_run 真）: success。「対象: 857人」「ランキングに載せない(対象から外す): 0人」「呼ぶ ID: 857件」「【5】X数値: あり / 前回の値のある人: 857人」「数値 ID を持つ人: 857人」「【6】X数値の履歴: 無い(書く実行で作る) / 0行・0人」「dry-run: X API の呼び出し 0回。シート(【2】ID・【5】X数値・【6】X数値の履歴)にも書かない」
+- sync の dry-run run https://github.com/retroeater/mj/actions/runs/50804637698 （sync 真・dry_run 真）: success。「sync: X API の呼び出し 0回。【5】X数値から消す行(対象から外れた人): 0行」「履歴に写さない人: 4人(非公開 4)」「【6】X数値の履歴: 足す 853行・同じ取得日の置き換え 0行・消す 0行(0人)→ 853行」「dry-run: シート(【5】X数値・【6】X数値の履歴)に書かない」 → 条件 (2) を満たす（書く予定の履歴の行数 853 は【5】の取得済み 853 と同じ）
+- check-assets run https://github.com/retroeater/mj/actions/runs/50804641867 （a1007d22d1）: success
+- ページの生成物 run https://github.com/retroeater/mj/actions/runs/50804978316 （regenerate-page、all・dry_run・compare_ref origin/cloudflare、sync の dry-run の後に起動）: job regenerate success。「再生成で変わったファイル（11 件）」「両方の生成で変わったファイル 11 件のうち、中身の違うもの 0 件」（11件は cloudflare の版で生成しても同じに変わる。シートのデータが進んだ分で、この差分によるものではない） → 条件 (3) を満たす
+
+### 5. 自己レビュー（1回目）と直し（90906f1f0f）
+
+- 1回目（新しい文脈のサブエージェント。対象 b6b86a3bad..a1007d22d1 の scripts・workflow・docs/notes、観点は docs/notes/self-review.md）の指摘と扱い:
+  - 直した（必須）: ① 【5】が空のときの sync や、取得の失敗が多い月次で【6】がまとめて消える → 1回で消す人が上限（20人か、【6】にいた人の1割の多い方）を超えたら【5】【6】に書く前に止める（`check_removal`。月次は X API を呼んだ後・【5】を書く前）。sync は【5】に値の行が無ければ止める。② 「ランキングに載せない」がチェックボックスだと、外した False も「False」という印として数える → False は印にしない。③ 【6】の見出しが違うとき、X API を呼ぶ前に止まることの main を通すテストが無い → 足した
+  - 直した（意図の確かめから）: 【6】を `clear_and_write`（消してから全部書く）で書くと、途中で止まったとき履歴が消えたままになる → 消す行（置き換える行を含む）だけを `delete_rows` で消してから `append_rows` で足す。足す前に止まって欠けるのは今回の行と置き換えた行だけで、【5】に残るので sync で写し直せる。足してから消す順にしないのは、足した行で消す行の番号がずれうるため
+  - docs に書いた: 【6】を書く途中で止まったら sync で写し直す・期間では消さない・印は文字で書く（チェックボックスにしない）・印の値は実行のログに出るので人が分かる語を書かない・改名した人は新しい名前の行に印を付け直す
+  - 直した（提案）: `NoRankingTest` を `if __name__` の前へ移した。`sheets_write.py` の書いてよい先のコメントと `NotWritableError` の文に【6】を足した。`sync()` で【5】を書き直すかを変数にした
+  - 直さない（提案）: `update_history` の列の位置を定数にする（`HISTORY_HEADER` の並びに固定で、関数の中だけで使う）
+  - 平野さんの判断へ回す: 一時の取得の失敗（応答に無い・取得できない）でもその月に履歴が消える（決定「月1回の取得で気づけばよい」の範囲で、消える側にずらした）。印の人の写真は毎日の更新（【3】）で今までどおり取る（印は X の数値の取得・保存・ランキングの話で、写真は対象外と読んだ）
+- テスト（足した・変えた）: `HistoryTest` に消す行の番号・上限（`test_removal_limit`）・消してから足し丸ごと書き直さない（`test_write_deletes_then_appends_without_clear`）、`MarksAndHistoryMainTest` に見出しが違えば X API の前に止まる・消す人が多ければ【5】も書かない、`SyncTest` に【5】が空なら止まる・消す人が多ければ dry-run でも止まる。`NoRankingTest` に False・True
+- 確かめる対象を外すと落ちるか（scratchpad の写しで14件。すべて落ちた）: 上限の `>` を `>=`・割合を 0.2・月次の上限の確かめを外す・sync の上限の確かめを外す・上限の確かめを【5】を書いた後へ・空の【5】の確かめを外す・False を印に数える・足してから消す順・見出しを足さない・置き換える行を消さない・消す人の行を消さない・いた人を数えない・main の見出しの確かめを外す・行の番号を1つずらす
+- `python3 -m unittest discover -s scripts/tests`: 3736件 OK（skipped=1）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b221798f）: https://github.com/retroeater/mj-logs/tree/main/guide/b221798f
+ガイド文書（この版を写した時点の最新、mj 35747fdf）: https://github.com/retroeater/mj-logs/tree/main/guide/35747fdf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b221798f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b221798f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b221798f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b221798f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b221798f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b221798f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b221798f.md

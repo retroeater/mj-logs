@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 22:09 JST
+- 書き出した時刻: 2026-12-21 22:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 22:09 | workflow_dispatch | work/1221-snr-history | queued | #3012（50807722045） |  |
+| 2026-12-21 22:09 | workflow_dispatch | work/1221-snr-history | success | #3012（50807722045） | 1分20秒 |
 | 2026-12-21 21:51 | workflow_dispatch | work/1221-snr-history | success | #3011（50804641867） | 1分08秒 |
 | 2026-12-21 21:50 | workflow_dispatch | work/1221-aic-titles | success | #3010（50804412940） | 1分46秒 |
 | 2026-12-21 21:26 | workflow_dispatch | work/1221-aic-titles | success | #3009（50800315504） | 2分07秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 22:09 | check_run | cloudflare | skipped | #4499（50807842083） | 0分11秒 |
+| 2026-12-21 22:09 | check_run | cloudflare | skipped | #4498（50807802845） | 0分01秒 |
 | 2026-12-21 22:04 | check_run | cloudflare | skipped | #4497（50806897861） | 0分07秒 |
 | 2026-12-21 21:58 | check_run | cloudflare | skipped | #4496（50805824005） | 0分01秒 |
 | 2026-12-21 21:54 | check_run | cloudflare | skipped | #4495（50805117732） | 0分08秒 |
-| 2026-12-21 21:51 | check_run | cloudflare | skipped | #4494（50804670792） | 0分01秒 |
-| 2026-12-21 21:51 | check_run | cloudflare | skipped | #4493（50804566307） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -475,7 +475,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 22:09 | workflow_dispatch | work/1221-snr-history | in_progress | #109（50807718146） |  |
+| 2026-12-21 22:09 | workflow_dispatch | work/1221-snr-history | success | #109（50807718146） | 0分40秒 |
 | 2026-12-21 21:51 | workflow_dispatch | work/1221-snr-history | success | #108（50804637698） | 1分01秒 |
 | 2026-12-21 21:51 | workflow_dispatch | work/1221-snr-history | success | #107（50804613743） | 0分38秒 |
 | 2026-12-21 20:05 | workflow_dispatch | cloudflare | success | #106（50786632833） | 0分57秒 |
