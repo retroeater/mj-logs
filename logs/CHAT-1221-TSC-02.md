@@ -50,6 +50,57 @@ CHAT-1221-TSC-01 の判断待ちに答え、同じログの `## 経過`「起票
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0章: ログの「指示」欄の末尾は指示文の最後の行と一致する
+- 同じ Chat-Ref: `git log --all --grep CHAT-1221-TSC-02` 0件。識別子 TSC の重複確認は最初の指示（TSC-01）で済み
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 指示文の issue の state: #687 は open（コメントだけ。本文・状態・ラベルは変えない）
+- 作業ブランチ: `origin/work/1221-tsc` は TSC-01 の最後の push で cloudflare の祖先（マージ済み）。ローカルの `work/1221-tsc` も cloudflare の祖先なので、`git merge --ff-only origin/cloudflare`（Already up to date。HEAD b6b86a3bad）
+- 続きの指示の本数: TSC-01 → TSC-02 の2本目（4本目以降ではない）
+- 「決定」の欄: 1行とも平野さんの判断と読める
+
+### 手順1
+
+- TSC-01 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1221-TSC-02」にした（`## 報告` の中の1行だけ。`## 指示` 欄は変えていない）
+- REST の `search/issues`（`repo:retroeater/mj is:issue is:open created:>=2026-12-21 <語>`。語は TSC-01 の手順1と同じ13語）: どれも0件。新しい open issue の一覧（作成の降順10件）でも、2026-12-21 に立ったのは #795・#794（選手「SNS」ページ）と #793 だけで、同じ論点ではない → 止まる条件に当たらない
+
+### 手順2
+
+- TSC-01 の「起票する本文の案」から、前提のとおり直した:
+  - 見出しを戻した（`####` → `##`、`#####` → `###`）
+  - 「平野さんの方向」の最後の行を、旧表 `jpml_titles.html` に載せていた形に直した
+  - 「平野さんの方向」の末尾に「docs/decisions への記録は、この issue で確定したときに行う（2026-12-21、平野さん）」を足した
+  - 「今の仕組み」の「『以前は載せていた』のは旧表…」の行を消した
+  - 「区分・状態・自動掲載を読む箇所」に TSC-01 の手順2の表5つ（コード〈区分・状態〉・コード〈自動掲載〉・間接の依存・テスト・docs）を全件写した（表の行数は見出し行を含めログと本文の両方で48行）。「行番号は cloudflare b221798f の時点（2026-12-21）」を添えた
+  - 論点の「ask の『5大会の外のタイトル戦』」に「（未マージの work/1221-aic-titles）」を足した（本文の案を書いた時点で未マージのブランチの機能だったため）
+  - 末尾の Chat-Ref を「CHAT-1221-TSC-01・CHAT-1221-TSC-02」にした
+- 起票: #796「タイトル戦（title/）の掲載対象を広げる・掲載を表示 Y/N で決める形に変える」、ラベル「分野: データ」「対象: title」（作成の応答で両方付いたことを確かめた）。シートの ID・URL は書いていない
+
+### 手順3
+
+- #687 にコメント: https://github.com/retroeater/mj/issues/687#issuecomment-7912523566
+- #687 は open のまま、ラベル（分野: データ・対象: live）も変えていない（コメントの後に REST で確かめた）
+
+### 変えていないもの
+
+- コード・シート・docs/notes・docs/decisions は変えていない（決定のとおり docs/decisions/title.md に足していない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1221-tsc
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-TSC-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-tsc
+- 確認用URL: なし
+- マージ: ログと決定のみ（ログだけ。docs/decisions は決定のとおり変えていない）
+- issue: #796（起票）、#687（コメント https://github.com/retroeater/mj/issues/687#issuecomment-7912523566 ）
+- 判断が必要なこと: なし（#796 に移した）
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
