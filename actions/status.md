@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 16:40 JST
+- 書き出した時刻: 2026-12-21 16:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -292,7 +292,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 16:38 | workflow_dispatch | work/1221-lvp | in_progress | #1558（50753006777） |  |
+| 2026-12-21 16:38 | workflow_dispatch | work/1221-lvp | success | #1558（50753006777） | 3分45秒 |
 | 2026-12-21 11:33 | push | cloudflare | success | #1557（50715077142） | 4分13秒 |
 | 2026-12-21 11:26 | workflow_dispatch | work/1221-snr | success | #1556（50714307103） | 5分55秒 |
 | 2026-12-21 11:18 | workflow_dispatch | work/1221-snr | success | #1555（50713379686） | 5分24秒 |
@@ -462,7 +462,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 16:38 | workflow_dispatch | work/1221-lvp | in_progress | #139（50753010462） |  |
+| 2026-12-21 16:38 | workflow_dispatch | work/1221-lvp | success | #139（50753010462） | 5分13秒 |
 | 2026-12-19 09:29 | workflow_dispatch | work/1219-wkp | success | #138（50418406115） | 6分09秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #137（47939712118） | 6分22秒 |
 | 2026-12-07 08:51 | workflow_dispatch | work/1207-pcr | success | #136（47718651966） | 3分33秒 |
