@@ -114,7 +114,7 @@ Chat-Ref: CHAT-1222-SNR-15
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1222-SNR-16
 - ブランチ: work/1222-snr
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SNR-15.md
 - 比較URL: https://github.com/retroeater/mj/compare/6d4bd28dac...b78439ccef

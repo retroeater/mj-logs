@@ -60,6 +60,48 @@ Chat-Ref: CHAT-1222-SNR-16
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 1. 着手前の確認
+
+- Chat-Ref の重複: `git log origin/cloudflare --grep=CHAT-1222-SNR-16` は0件。`SNR` は既存の系列の続き（最初の指示ではない）
+- 0章: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば、…この行が指示文の最後の行です。」）と一致
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順はすべてある
+- 指示文の中の `## 目的` などの見出しは貼られたまま残した。ログの節は `## 指示` より後ろの `## 経過`・最後の `## 報告` を相手にする（`_template.md`）。「指示」欄が変わっていないかは、最初のログのコミット c153628ed5 の `## 指示` から `## 経過` の前までと比べる
+- 作業ブランチ: `origin/work/1222-snr-check` もローカルも無かったので `git checkout -b work/1222-snr-check origin/cloudflare`（着手時の cloudflare は 152d5b5984）
+- #792: open（「状況: 待ち」）
+- 前提の形（b78439ccef 以降の cloudflare の `scripts/fetch_x_metrics.py`）: `check_history` は見出しが違うと `実際: {header}`（1行目の値をそのまま）を出し、名前のある行の取得日を `date_shape` で見る。`date_shape` は区切りの `- / . :` と空白を残し、20字まで。SNR-15 の報告の「判断が必要なこと」の3点と同じ。sync の `run_date` は【5】の取得日の最大をそのまま使い、形を見ていない（`2026/12/21` は `-` < `/` なので `"2026-12" < "2026/12"` が真になり、同じ月の行が前の回に入る）。食い違いは無い
+- 未マージの work/ ブランチと cloudflare の差（`git diff --name-only origin/cloudflare...<branch> -- scripts/fetch_x_metrics.py`）: work/1103-ryo5・1130-prp-pre・1204-prp-nenpyo・1209-aic-fail・1221-eks・1221-prp・1221-top・1222-srv-404 のどれにも無い。work/1221-snr-agg（CHAT-1221-SNR-12、マージしない集計）はリモートに無い
+- ほかの止まる文: 【5】の見出しの止める文（sync）は値を出さない。`write_renames` の読み直しの止める文は名前と旧→新の X の ID を出すが、通常の出力（`notice_lines`）と同じで、プロの登録名と SNS のアカウントは公開情報（2026-12-21 の決定）なので変えていない。X の数値を出す止める文はほかに無い
+
+### 2. 直し（0e92c4d02a）
+
+- `check_history`: 見出しが違うときは `実際の形:` として1行目の各セルを、`HISTORY_HEADER` の語ならそのまま、ほかは `value_shape`（取得日と同じ形の出し方）で出す。1行目が空なら「空の行」。想定も `・` でつないで出す
+- `value_shape`: これまでの `date_shape` の形の部分（数字は N・区切りと空白はそのまま・ほかは「文」・20字まで・「数」「真偽」「空」）。出し方は変えていない（決定の3つ目）
+- `date_shape`: `YYYY-MM-DD` の形で `datetime.date.fromisoformat` が通れば空、通らなければ「実在しない日付」、形が違えば `value_shape`
+- `check_dates(tab, dates)`: 取得日の並びを見て止める（止める文は「取得日が YYYY-MM-DD の実在する日付でない行が n行あるため止めた(形: …)」）。【6】（`check_history`）と sync の【5】で使う
+- sync: 対象の人の【5】の行で取得日が空でないものを `check_dates` で見てから `run_date` を決める（`update_history`・`check_removal`・dry-run の戻りより前。書く前・dry-run でも止まる）。空の取得日は値を書かない状態の行（`build_rows` が空にする）なので見ない
+- 月次（sync でない書く実行）の【5】の取得日は見ていない: 月次の `run_date` は今日の日付で、【5】の取得日は月の比べに使わない（`build_rows` の「前回」の組の選び方で今日と同じかを見るだけ）。決定の「【5】の取得日」は sync の run_date の元として読んだ
+- `docs/notes/sns-book.md`「履歴」: 見出しの止める文の出力・実在しない日付・sync の【5】の取得日の確かめ・削除の求めの手順の止まったときの直し先を直した
+- テスト（`scripts/tests/test_fetch_x_metrics.py`）:
+  - `test_person_row_in_header_shows_shapes_only`: 見出しの行に人の行（取得日・名前・13桁の数値 ID・数・小数・真偽・空）が来た場面で、形だけが出て値が出ない。列を入れ替えた見出しは語のまま。空の1行目は「空の行」
+  - `test_impossible_dates_stop`: `2026-13-45`・`2026-02-30`・`2026-00-10`・`2027-02-29` は「実在しない日付」、`2028-02-29` は通す。`check_history`・`update_history` が止まり、値は出ない
+  - `SyncTest.test_malformed_metrics_dates_stop_before_writing`: 【5】の取得日が `2026/12/21`・`2026-13-45`・数（日付の型）のとき、dry-run でも書く実行でも止まり、【6】に書かない。値は出ない
+  - 既存の2本は止める文の語（「形でない」→「実在する日付でない」）だけ直した
+- 結果: `python3 -m unittest discover -s scripts/tests` は 3767件 OK（skipped=1）。`node --test scripts/tests/js/*.test.js` は pass 363・fail 0
+- 修正前のコードで: cloudflare の `fetch_x_metrics.py` に新しいテストを当てると5件が落ちる（新しい3本と、語を直した既存の2本）
+- 変異（scratchpad の mut16.py。1つずつ入れてテストを回す）: 9件すべてで落ちた
+  1. 見出しの止める文に `header`（値）を出す
+  2. 見出しの語も形にする
+  3. 見出しの語を形にせず全部そのまま出す
+  4. 「空の行」を外す
+  5. `fromisoformat` の確かめを外す
+  6. sync の【5】の `check_dates` を外す
+  7. sync の【5】の `check_dates` に何も渡さない
+  8. 【6】の `check_dates` を外す
+  9. 実在しない日付を空（通す）にする
+  - 初めは10件目に「`date_shape` で文字でない値を空の文字として扱う」を入れたが、数・真偽の値は文字にしても `YYYY-MM-DD` の形に合わないので同じ動き（落ちない）だった。その分岐を外し `sb.text(value)` だけにした
+
 <!-- guide-links -->
 ---
 
