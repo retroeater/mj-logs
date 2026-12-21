@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 14:00 JST（見た範囲: 2026-12-20 12:00 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-21 16:26 JST（見た範囲: 2026-12-20 14:26 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,12 +23,13 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-20 14:00 fetch-hit-counts.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/50583643043
+なし
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1221-LVP-144.md（着手 2026-12-21） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-LVP-144.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
