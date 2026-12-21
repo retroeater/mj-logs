@@ -89,31 +89,32 @@ research-candidates.yml（候補の調べもの）の run 47899610594 が 2026-1
 - 手順3（起動した指示の探索）と DSG-04 のログの完了への直しは行っていない
 - 決定: この指示の「決定」は CHAT-1221-DSG-04 と同じで、docs/decisions/automation.md の CHAT-1221-DSG-04 の節にあるため、新しい節は足していない
 
+### 続き（CHAT-1221-DSG-06）
+
+- 決定（案A）のとおり run 47899610594 の削除を試し、GitHub が 403「Could not delete the workflow run」を返したので残して終えた（queued のまま）。この run は CHAT-1208-SNB-02 の12回目（kind G・区分2・limit 50）で、残りの43人は CHAT-1208-SNB-03 の run 47933551793 で調べ終えている。やり残しは無い。経過は docs/logs/CHAT-1221-DSG-06.md
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了 / 続き: CHAT-1221-DSG-06
 - ブランチ: work/1221-dsg-run2
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-DSG-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg-run2
 - 確認用URL: なし
 - マージ: ログと決定のみ（このログと DSG-04 のログの状態の直しを cloudflare へ入れる）
 - issue: なし
-- 判断が必要なこと:
-  - run 47899610594 は cancel・force-cancel のどちらにも 409「Cannot cancel a workflow run that has not been queued yet.」が返り、取り消せない（前後とも status queued・conclusion null・ジョブ0件）。止まる条件に当たるので止めた。放っておく（GitHub 側では「まだキューに入っていない」扱いで、2週間動いていない）か、run の削除（`DELETE repos/retroeater/mj/actions/runs/47899610594`）を試すかを決めてほしい
-  - ほかに終わっていない run: queued 50711314596「ページの再生成」（work/1221-snr、02:01Z）、in_progress 50711988948「SNS ブックの更新」（work/1221-snr、02:07Z）。どちらも別のセッションの新しい run で、取り消していない
-- 未確認の項目:
-  - この run を含む一連の run を起動した指示とやり残しの有無（手順3は止まる条件で行っていない）。queued のままの原因（GitHub 側の扱いの見込み）
+- 判断が必要なこと: なし（回答: 案A。CHAT-1221-DSG-06 で削除を試した）
+- 未確認の項目: なし（起動した指示とやり残しは CHAT-1221-DSG-06 で確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dbd69b47）: https://github.com/retroeater/mj-logs/tree/main/guide/dbd69b47
+ガイド文書（この版を写した時点の最新、mj 4db35cb6）: https://github.com/retroeater/mj-logs/tree/main/guide/4db35cb6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

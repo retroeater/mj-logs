@@ -54,15 +54,52 @@ research-candidates.yml（候補の調べもの）の run 47899610594 は 2026-1
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾: 「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 同じ Chat-Ref: `git log --all --oneline --grep "CHAT-1221-DSG-06"` は0件。`DSG` はこのセッションの6本目の指示なので、識別子の重複の確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。続きの指示の本数: DSG-04 の続きで3本目（指示文のとおり）。指示文の issue: 対象なし
+- 作業ブランチ: `origin/work/1221-dsg-run3`・ローカルとも無し → `git checkout -b work/1221-dsg-run3 origin/cloudflare`（着手時 HEAD ec2219b6a0）
+
+### 手順1（04:50Z）
+
+- DSG-05 のログの状態を「判断待ち / 続き: CHAT-1221-DSG-06」にした
+- run 47899610594: status queued、conclusion null、updated_at 2026-12-07T19:13:05Z、ジョブ0件
+
+### 手順2: 削除
+
+- 04:50:46Z、1つのコマンドの中で `gh api -X DELETE repos/retroeater/mj/actions/runs/47899610594` を2回続けて送った（1回目はステータス行だけを出し、2回目は本文を取るつもりで出力を捨てていた。書き方の誤りで、同じ要求の重複）。1回目は `HTTP/1.1 403 Forbidden`。5秒後の `gh api repos/retroeater/mj/actions/runs/47899610594` は `HTTP/1.1 200 OK` で、queued の一覧（`…/actions/runs?status=queued`）に 47899610594 が残っていた（total 1。in_progress は0件）
+- セッション側の拒否か GitHub 側の拒否かを見分けて本文を報告に書くため、同じ DELETE を `-i` で1回だけ送り直した: `HTTP/1.1 403 Forbidden`、応答ヘッダに `X-Accepted-Github-Permissions: actions=write`・`X-Github-Api-Version-Selected: 2022-11-28`・`Github-Authentication-Token-Expiration`、本文 `{"message":"Could not delete the workflow run","documentation_url":"https://docs.github.com/rest/actions/workflow-runs#delete-a-workflow-run","status":"403"}`。GitHub の API の応答で、セッションの権限判定（ツールの拒否・プロキシの拒否）ではない。同じトークンで workflow_dispatch（actions: write）と cancel（409 まで届く）が通っているので、GitHub がこの run の状態を理由に断ったと読んだ（GitHub の側の理由は確かめられない）
+- 決定（案A）のとおり、別の手段（画面での削除・ほかの API）は試さず、run を残して手順3へ進んだ。run は status queued・conclusion null のまま
+
+### 手順3: 起動した指示とやり残し
+
+- `git log --all --since=2026-12-07T10:00:00Z --until=2026-12-08T06:00:00Z -- docs/logs` で触れたログ76本の最後の版を `research-candidates`・`47899610594`・「候補の調べもの」で引き、CHAT-1208-SNB-01〜03 が当たった
+- 起動した指示: **CHAT-1208-SNB-02**（「種別 G の直しの残りを直してマージし、連盟プロ以外（区分2）の663人を Haiku 5.5 で回す」）。そのログ（最後の版 f4d6fb04d5）の経過に「12回目の run 47899610594（19:13 UTC 起動、limit 50）は、15分たっても queued のままでジョブが作られなかった」「取り消しは HTTP 409 … で効かなかった」「後で動き出せば、残りの43人を調べて書く」。入力は kind G・targets「区分2」・model claude-haiku-5-5・max_cost 5・max_uses 3・limit 50（同じログの「入力」の行。REST からは読めない）
+- やり残し: 無い。続きの **CHAT-1208-SNB-03**（最後の版 9aecb13cae、状態 完了）が決定「区分2の残りの人は、止まっている run 47899610594 を待たず、新しく回す」のとおり run 47933551793（43人、success）で区分2を調べ終え、「区分2 に調べる人が残っていないので、後で動いても Claude API は呼ばない（対象0人で終わる）」と書いている。後から動いても「候補」シートへの追記と費用は出ない見込み
+- docs/decisions: `git grep -n 47899610594 -- docs/decisions` は CHAT-1221-DSG-04 の節だけ（SNB の決定は docs/decisions/sns.md などにあり、この run の番号は書いていない）
+
+### 記録
+
+- `docs/notes/github-actions.md`「ワークフローを手動実行するとき」に事実を1項目足した（c5491d920e。規則は足していない）:
+
+> - ジョブが作られないまま queued で残った run がある（`research-candidates.yml` の run 47899610594、2026-12-07 起動）。REST の cancel・force-cancel は 409「Cannot cancel a workflow run that has not been queued yet.」、DELETE は 403「Could not delete the workflow run」で、どれでも消せなかった（2026-12-21、CHAT-1221-DSG-05・06）。concurrency の組が同じ後の run は動いた
+
+- `python3 -m unittest discover -s scripts/tests`: OK (skipped=1)
+- DSG-04・DSG-05 のログの `## 報告` を、状態「完了 / 続き: <次>」、判断が必要なこと「なし（回答: 案A。CHAT-1221-DSG-06 で削除を試した）」、未確認の項目「なし（起動した指示とやり残しは CHAT-1221-DSG-06 で確かめた）」に直し、経過に続きの1節を足した（指示欄は変えていない）
+- 決定を docs/decisions/automation.md「2026-12-21（CHAT-1221-DSG-06）」に足した
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ec2219b6）: https://github.com/retroeater/mj-logs/tree/main/guide/ec2219b6
+ガイド文書（この版を写した時点の最新、mj 4db35cb6）: https://github.com/retroeater/mj-logs/tree/main/guide/4db35cb6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec2219b6/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec2219b6/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec2219b6/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec2219b6/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec2219b6/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/ec2219b6/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

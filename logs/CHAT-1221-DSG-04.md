@@ -72,30 +72,32 @@ research-candidates.yml（候補の調べもの）の run 47899610594 が 2026-1
 - **食い違い**: 前提の「同じワークフローの 2026-12-07T15:00Z〜2026-12-09 の run はこの1本だけ」に対し、`…/workflows/research-candidates.yml/runs?per_page=100&created=2026-12-07T15:00:00Z..2026-12-09T23:59:59Z` の total_count は 46。この run の直前は 47898027715（19:04:16Z、success）、直後は 47933551793（22:23:34Z、success）で、15:51Z〜19:04Z と 22:23Z〜翌 01:41Z に約9〜10分おきの run が続いている。12-09 には failure が2本（48200712809・48201072495）、その後 success が2本。queued のまま残るのは 47899610594 の1本だけ
 - 止まる条件「『前提』が実物と食い違う」に当たるので、取り消し（手順2）と起動した指示の探索（手順3）は行わず止めた。run は queued のまま（取り消していない）
 
+### 続き（CHAT-1221-DSG-06）
+
+- 決定（案A）のとおり run 47899610594 の削除を試し、GitHub が 403「Could not delete the workflow run」を返したので残して終えた（queued のまま）。この run は CHAT-1208-SNB-02 の12回目（kind G・区分2・limit 50）で、残りの43人は CHAT-1208-SNB-03 の run 47933551793 で調べ終えている。やり残しは無い。経過は docs/logs/CHAT-1221-DSG-06.md
+
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1221-DSG-05
+- 状態: 完了 / 続き: CHAT-1221-DSG-05
 - ブランチ: work/1221-dsg-run
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-DSG-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg-run
 - 確認用URL: なし
 - マージ: ログと決定のみ（このログだけを cloudflare へ入れる）
 - issue: なし
-- 判断が必要なこと:
-  - 前提の「同じワークフローの 2026-12-07T15:00Z〜2026-12-09 の run はこの1本だけ」が実物と違う（その期間の run は46本。47899610594 の前後も約9〜10分おきに success が続く。queued のまま残るのは 47899610594 の1本だけ）。止まる条件に当たるので、run は取り消していない（status queued・conclusion null・ジョブ0件のまま）。この前提を直したうえで取り消してよいか、続きの指示で決めてほしい
-- 未確認の項目:
-  - 取り消しの前後の status・conclusion（取り消していない）、ほかに残る run の一覧、起動した指示とやり残しの有無（手順2・3は行っていない）
+- 判断が必要なこと: なし（回答: 案A。CHAT-1221-DSG-06 で削除を試した）
+- 未確認の項目: なし（起動した指示とやり残しは CHAT-1221-DSG-06 で確かめた）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dbd69b47）: https://github.com/retroeater/mj-logs/tree/main/guide/dbd69b47
+ガイド文書（この版を写した時点の最新、mj 4db35cb6）: https://github.com/retroeater/mj-logs/tree/main/guide/4db35cb6
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/dbd69b47/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4db35cb6/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md
