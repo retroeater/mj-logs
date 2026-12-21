@@ -83,7 +83,9 @@ Google Charts依存の6ページ（ブラウザ側で描画するため上のコ
 （180×180・RGB）に差し替えた。円の輪郭はiOSの角丸マスクが代わりを果たす。
 
 - **favicon.ico は透過のままでよい。** ブラウザのタブは透過を正しく扱う
-  ため、丸く表示されるのが正しい挙動。変更していない
+  ため、丸く表示されるのが正しい挙動。2026-12-19 に、暗いタブで紺の丸の輪郭が溶けるため外周に明るい縁（#dbe4f5、16px は 1px・32px は 1.5px・48px は 2px）を足した（字と丸の中は変えない。CHAT-1219-SRV-71）
+- **SVG のアイコン（`/favicon.svg`）を ICO の前に宣言する**（2026-12-19、CHAT-1219-SRV-71）。字は Alfa Slab One（SIL OFL 1.1）の「R」をパスにしたもの（フォントは配信しない）。
+  中の `prefers-color-scheme` で、暗い配色では明るい丸（#dbe4f5）に紺の字へ入れ替える。宣言は `scripts/lib/page.py` の `HEAD_TEMPLATE` と、再生成の対象外のページ（404.html・start/・推しの1年）に手で置いた。ICO の行には `sizes="32x32"` を付ける（無いと Chrome が SVG より ICO を選ぶ。CHAT-1219-SRV-74）。検査は `scripts/tests/test_site_icon.py`
 - **すでにホーム画面に追加済みのアイコンは差し替わらない。** 追加時点の
   画像が端末に焼き付くため、検証は削除→再追加で行う
 - **link タグの無い下層ページからでも、iOSはルートの
@@ -114,8 +116,6 @@ Google Charts依存の6ページ（ブラウザ側で描画するため上のコ
 
 **見送った項目**:
 
-- SVG favicon の追加。favicon.ico は15.4KBで、SVGなら数百バイトかつ
-  全解像度に対応できるが、Rのベクター原本が必要
 - Web App Manifest。PWA化を却下済みのため見送り。Androidもmanifestが
   なければ apple-touch-icon を拾うため、アイコン品質の面では不要
   （theme-color は上の箇条のとおり別に入れた）
