@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 02:45 JST（見た範囲: 2026-12-21 00:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-22 03:05 JST（見た範囲: 2026-12-21 01:05 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-21 00:57 regenerate-page.yml failure（workflow_dispatch・work/1221-srv）ジョブ「regenerate」：生成に失敗したページを飛ばしました: mtsuku, mtsuku_episodes（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50647074094
 - 2026-12-21 01:09 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50648309534
 - 2026-12-21 03:00 run-weekly.yml failure（workflow_dispatch・cloudflare）ジョブ「youtube / regenerate / regenerate」：生成に失敗したページを飛ばしました: mtsuku, mtsuku_episodes（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50660191347
 - 2026-12-21 08:51 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」：生成に失敗したページを飛ばしました: wayhome_episodes, mtsuku, mtsuku_episodes, exam, exam_episodes（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50697149288
@@ -19,7 +18,8 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-09-07 21:10 check-image-links.yml success（workflow_dispatch・cloudflare）所要 151522分17秒（直近20回の中央値 3分12秒） https://github.com/retroeater/mj/actions/runs/34120434179
+- 2026-09-07 21:10 check-image-links.yml success（workflow_dispatch・cloudflare）所要 151522分17秒（直近20回の中央値 5分30秒） https://github.com/retroeater/mj/actions/runs/34120434179
+- 2026-09-07 21:39 check-image-links.yml success（workflow_dispatch・cloudflare）所要 151510分20秒（直近20回の中央値 5分30秒） https://github.com/retroeater/mj/actions/runs/34123040103
 - 2026-12-21 03:00 run-weekly.yml failure（workflow_dispatch・cloudflare）所要 12分01秒（直近20回の中央値 10分14秒） https://github.com/retroeater/mj/actions/runs/50660191347
 - 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分57秒） https://github.com/retroeater/mj/actions/runs/50848574442
 - 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分57秒） https://github.com/retroeater/mj/actions/runs/50857468927
@@ -32,6 +32,7 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1222-SNR-16.md（着手 2026-12-22） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SNR-16.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
