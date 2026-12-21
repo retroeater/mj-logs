@@ -93,15 +93,27 @@ Chat-Ref: CHAT-1222-SNR-15
 - 確かめる対象を外すと落ちるか: 前の8件に、全角の数字を N にしない・区切り以外の文字を残す・「文」をまとめない・字数で切らない・空の扱いを外す を足した13件。すべて落ちた
 - `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
 
+### 5. ページの生成物の確かめと自己レビュー（2回目）
+
+- ページの生成物の比べ run https://github.com/retroeater/mj/actions/runs/50857464005 （eefad47919、all・dry_run・compare_ref origin/cloudflare）: success。「再生成で変わったファイル（0 件）」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」 → 条件 (3) を満たす。その後のコードの変更（471a8e10db）は `scripts/fetch_x_metrics.py` の `date_shape` だけで、生成のスクリプトは `fetch_x_metrics` を読み込まない（`grep` で参照はコメントだけ）ので、結果は変わらない。同じ入力で ref cloudflare の比べ（run 50857468927）も起動したが、差が 0 だったので使っていない
+- 2回目（新しい文脈のサブエージェント。対象 551a6c6336..471a8e10db の scripts・docs/notes）: 必須なし。1回目の直しは外すと落ちること（別に10件の変異）を確かめた
+- docs のみ直した: 形の出し方を実装のとおりに（区切りと空白はそのまま・20字まで）、前後の空白は除いて見ること、本人の求めの手順で【6】の見出しや取得日の形で止まったら直してから流すこと
+- 平野さんの判断へ回す（コードは変えていない。2回目の後にコードを変えるとレビューを経ない版になるため）:
+  1. 数字だけの値（電話番号・数値 ID が取得日の欄に貼られた）は N の数で字数が分かり、英字と数字の混じる ID は数字の位置が分かる（`文NNNN` など）。値・名前・ID そのものは出ない
+  2. 【6】の見出しが違うときに止める文は、1行目の値をそのまま出す（`実際: [...]`。SNR-13 から）。見出しの行まで含めて並べ替えると、人の名前・数値 ID・値が実行のログに出る
+  3. 全角の数字の日付（`２０２６-１２-２１`）は止まるが、形は `NNNN-NN-NN` と出て、正しい形と見分けにくい
+  4. sync の run_date（【5】の取得日の最大）の形は確かめていない。【5】の取得日を手で `2026/12/21` にすると、同じ月の行が前の回に入る
+  5. 取得日の範囲（`2026-13-45` など）は見ていない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f2e7c300）: https://github.com/retroeater/mj-logs/tree/main/guide/f2e7c300
+ガイド文書（この版を写した時点の最新、mj b78439cc）: https://github.com/retroeater/mj-logs/tree/main/guide/b78439cc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6d4bd28d.md
