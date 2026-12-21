@@ -60,15 +60,36 @@ CHAT-1221-SNR-13 で入れた【6】X数値の履歴の仕組みを、平野さ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 1. 確かめ
+
+- 指示欄の末尾の行が指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 同じ Chat-Ref のコミット・ログ・ブランチは無かった。`SNR` は最初の指示でない。#792 は open（REST）。他セッションの着手中コメントは無い（最後は SNR-13 の判断待ちのコメント）
+- 前提の名前は実物（cloudflare d30565add1）にあった: `scripts/fetch_x_metrics.py` の `HISTORY_HEADER`・`sync()`・`update_history()`・`check_removal()`・`write_history()`、月次の書く順（`write_renames` → `check_removal` → `write_tab` → `write_history`）、`scripts/lib/sheets_write.py` の `delete_rows`、テストの `HistoryTest`・`MarksAndHistoryMainTest`
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`）で、cloudflare との差に `scripts/fetch_x_metrics.py`・`scripts/lib/sheets_write.py`・`docs/notes/sns-book.md` を含むものは無い。work/1221-snr-agg はリモートに無かった（CHAT-1221-SNR-12 のブランチは push されていない）
+- SNR-13 のログの状態に `/ 続き: CHAT-1221-SNR-14` を足した（61d39c4026）
+
+### 2. 実装（bb769621f3）
+
+- 一時の取得の失敗: `temporary()`（`応答に無い` と `取得できない(…)`。`取得できない` は定数 `UNAVAILABLE` にした）。`history_pending()` が【5】の行から一時の失敗の人を集める（sync では X が今の【2】と違う人を除く）。`update_history(values, entries, pending, run_date)` は、pending の人の行を、前の回（【6】の run_date より前の最も新しい取得日）の行があれば消さずに残し（数「残す人」）、無ければ消す。前の回が無い（【6】に今回より前の日が無い）ときは残す。【6】の列や別のシートは足していない（止まる条件に当たらない）。run_date は月次は今日、sync は【5】の対象の行の取得日の最大。前の回を【6】に残る取得日から推すことは `簡略化:` に書いた（前の回が全員の失敗だった月は猶予が延びる）
+- 上限の確かめ: (a) `check_removal_before_calls()` を【6】を読んだ直後（X API の前、dry-run・sync・limit でも）に置き、【6】にいて対象にいない人（対象から外れた・印の人）の数で見る (b) 月次は X API の後、`write_renames`（【2】）より前に、`renames` で組んだ下書きの【5】の行から【6】の更新を決めて全体で見る。【2】を書き換えなかった人は状態が 取得済み(アカウント名の変更)→取得済み・非公開(アカウント名の変更)→非公開 になるだけで、写すか・写す値は変わらないので、下書きの更新をそのまま書く。超えたら「シートのどれにも書かずに止めた」
+- 提案の5つ: 【6】の1行目が空なら止める（`check_history` を `if values and ...` に）・`write_history` が消す直前に読み直して `table_mismatches` が空でなければ止める・`delete_rows` の docstring に【6】・X API の前の上限（上の (a)）・置き換え・足すを人数で数える
+- 出力の履歴の行に「一時の失敗で残す n人」を足した
+- `docs/notes/sns-book.md`「履歴」: 消す決まり（一時の失敗は翌月まで）・上限を2回見ること・入口が無いこと・小分けの sync・読み直し・印の効く範囲（写真は取る。止めるなら X を「-」）・印は「Y」などの文字
+- テスト（`scripts/tests/test_fetch_x_metrics.py`）: `HistoryTest` に一時の失敗を1か月残す・前の回も取れなければ消す・同じ日のやり直し・前の回が無いとき・`temporary`/`history_pending`・人数で数える・1行目が空・X API の前の上限・読み直しで変わっていれば消さず足さない。`MarksAndHistoryMainTest` に対象外が多ければ X API を呼ばない（dry-run と書く実行）・取得の後に多ければ【2】も書かない・月次で一時の失敗を残す・2回続けば消す。`SyncTest` に一時の失敗の残し方と、月次の後の sync でも前の回が変わらないこと。既存の「【5】で止まっても一覧が出る」テストは、`build_rows` が2回呼ばれるようになったので2回目で落とす形に直した
+- 確かめる対象を外すと落ちるか（scratchpad の写しで18件）: 一時の失敗を残さない・前の回を見ない・`>=` を `>`・前の回を今回の日を含めて取る・`取得できない` を一時に数えない・`応答に無い` を一時に数えない・月次で pending を渡さない・月次の run_date を空・sync で pending を渡さない・sync の run_date を大きく・pending の X の確かめを外す・上限の確かめを【2】の後へ・X API の前の確かめを外す・1行目が空を通す・読み直しを外す・行数で数える・対象外の数を 0・残す人を数えない。最初は「月次の run_date を空」「sync の run_date を大きく」の2件が落ちず、2回続いた人を消す月次のテストと、月次の後の sync のテストを足して18件すべて落ちた
+- `python3 -m unittest discover -s scripts/tests`: 3748件 OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: pass 363・fail 0
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d30565ad）: https://github.com/retroeater/mj-logs/tree/main/guide/d30565ad
+ガイド文書（この版を写した時点の最新、mj d7da4817）: https://github.com/retroeater/mj-logs/tree/main/guide/d7da4817
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d30565ad.md

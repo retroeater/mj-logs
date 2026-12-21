@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 01:04 JST
+- 書き出した時刻: 2026-12-22 01:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 01:12 | workflow_dispatch | work/1221-snr-fix | in_progress | #3020（50843096628） |  |
 | 2026-12-22 01:00 | workflow_dispatch | work/1219-srv-icon | success | #3019（50840532233） | 1分31秒 |
 | 2026-12-22 00:08 | workflow_dispatch | work/1219-srv-icon | failure | #3018（50830274223） | 0分27秒 |
 | 2026-12-21 23:53 | workflow_dispatch | work/1221-aic-review | success | #3017（50827234254） | 1分33秒 |
 | 2026-12-21 22:29 | workflow_dispatch | work/1221-snr-history | success | #3016（50811318254） | 1分19秒 |
-| 2026-12-21 22:25 | workflow_dispatch | work/1221-snr-history | success | #3015（50810780162） | 1分07秒 |
 
 - #3018 failure: ジョブ「check」 ステップ「公開対象の最上位を確認」
 
@@ -50,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 01:12 | check_run | cloudflare | skipped | #4517（50843103721） | 0分01秒 |
 | 2026-12-22 01:03 | check_run | cloudflare | skipped | #4516（50841149069） | 0分01秒 |
 | 2026-12-22 01:02 | check_run | cloudflare | skipped | #4515（50841117812） | 0分01秒 |
 | 2026-12-22 01:02 | check_run | cloudflare | skipped | #4514（50841117670） | 0分01秒 |
 | 2026-12-22 01:02 | check_run | cloudflare | skipped | #4513（50841111459） | 0分01秒 |
-| 2026-12-22 01:02 | check_run | cloudflare | skipped | #4512（50841106267） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -477,11 +477,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 01:12 | workflow_dispatch | work/1221-snr-fix | in_progress | #113（50843092911） |  |
+| 2026-12-22 01:12 | workflow_dispatch | work/1221-snr-fix | success | #112（50843070082） | 0分39秒 |
 | 2026-12-21 22:37 | workflow_dispatch | cloudflare | success | #111（50812842318） | 0分34秒 |
 | 2026-12-21 22:35 | workflow_dispatch | cloudflare | success | #110（50812532284） | 0分37秒 |
 | 2026-12-21 22:09 | workflow_dispatch | work/1221-snr-history | success | #109（50807718146） | 0分40秒 |
-| 2026-12-21 21:51 | workflow_dispatch | work/1221-snr-history | success | #108（50804637698） | 1分01秒 |
-| 2026-12-21 21:51 | workflow_dispatch | work/1221-snr-history | success | #107（50804613743） | 0分38秒 |
 
 ## dependabot-updates
 
