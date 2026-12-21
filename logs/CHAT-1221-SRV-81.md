@@ -59,16 +59,36 @@ CHAT-1221-SRV-80 の直し（`assets/marks.css` の `.mj-mark-cake svg` に `pos
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。#775 は open、他セッションの着手中コメントなし（最後は SRV-80 の判断待ち）。指示欄の末尾は指示文の最後の行と一致。雛形の行は揃っている。work/1221-srv-mark2 のリモートの先頭は SRV-80 の報告のコミット dc72f8b60d で、その後のコミットは無い
+- 手順1: #775 に着手のコメント（7913413689）。CHAT-1221-SRV-80 のログの状態に ` / 続き: CHAT-1221-SRV-81` を足した
+- 手順2: origin/cloudflare（c44fd1f4ce まで）を merge で取り込んだ。衝突なし。取り込みの後の cloudflare との差分は、`assets/marks.css`（`.mj-mark-cake svg` の規則に2行とコメント）・`scripts/tests/test_marks.py`・docs/decisions/pros.md・docs/logs（SRV-79・80・81）だけ
+- テスト: `python3 -m unittest discover -s scripts/tests` 3714件 OK（skip 1）、`node --test scripts/tests/js/*.test.js` 363件 pass。check-assets（run 50810036925、64383d41f4）success
+- 決定と原因は docs/decisions/pros.md の「CHAT-1221-SRV-81」の節に書いた（原因は SRV-80 の節にもある）。docs/notes/pro-pages.md は変えていない（原因は marks.css の規則のコメントにある）
+- 手順3: push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて、`git push origin work/1221-srv-mark2:cloudflare`（c44fd1f4ce..64383d41f4）
+- 本番: 2分ほどで https://ryoei.pro/assets/marks.css に `inset: 0` が入った。64383d41f4 の check-runs は Workers Builds: mj・mj-ask とも success
+- #775: 閉じる理由のコメント（7913517969）を書き、「状況: 待ち」のラベルを外して REST の PATCH で閉じた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1221-srv-mark2
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SRV-81.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-srv-mark2
+- 確認用URL: なし（本番の assets/marks.css で直しを確かめた。iPhone の Safari での見え方は平野さんがプレビューで確かめた）
+- マージ: 済（64383d41f4）
+- issue: #775（閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目: 実機の読み上げ（VoiceOver・TalkBack）は未確認のまま #775 を閉じた（起票しない。チャット側の判断）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 35747fdf）: https://github.com/retroeater/mj-logs/tree/main/guide/35747fdf
+ガイド文書（この版を写した時点の最新、mj 8058764e）: https://github.com/retroeater/mj-logs/tree/main/guide/8058764e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b221798f.md

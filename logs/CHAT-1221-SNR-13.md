@@ -128,15 +128,24 @@ Chat-Ref: CHAT-1221-SNR-13
   4. 20人を超える人に一度に印を付けたとき・【2】の X を一度に多く直したときは、上限を変えない限り通らない（小分けで sync すれば通る）
 - 提案（直さない。必要なら次の指示で）: 【6】の1行目が空なら止める、【6】を消す直前に読み直す、`delete_rows` の docstring に【6】を足す、月次でも X API の前に対象から外れた人の数で上限を見る、「足す」を人数で数える
 
+### 7. マージの前の確かめ
+
+- sync の dry-run run https://github.com/retroeater/mj/actions/runs/50807718146 （60de1a62c1、直しの後。起動の前にシートを読み書きする実行が無いことを見た〈queued は 12-07 からの「候補の調べもの」1件だけ〉）: success。「対象: 857人」「ランキングに載せない(対象から外す): 0人」「【6】X数値の履歴: 無い(書く実行で作る) / 0行・0人」「sync: X API の呼び出し 0回。【5】X数値から消す行(対象から外れた人): 0行」「履歴に写さない人: 4人(非公開 4)」「【6】X数値の履歴: 足す 853行・同じ取得日の置き換え 0行・消す 0行(0人)→ 853行」「dry-run: シート(【5】X数値・【6】X数値の履歴)に書かない」 → 条件 (2)
+- origin/cloudflare（c44fd1f4ce まで。workers/ask とログだけ）を取り込んだ（22ab946f86、衝突なし）。取り込んだ後も `python3 -m unittest discover -s scripts/tests` OK（skipped=1）、`node --test scripts/tests/js/*.test.js` pass 363・fail 0 → 条件 (1)
+- 未マージの work/ ブランチ（work/1221-snr-agg を除く）で `scripts/fetch_x_metrics.py` の HEADER・`previous_rows`・`build_rows`・`targets` を変えるものは無い
+- check-assets run https://github.com/retroeater/mj/actions/runs/50809122620 （22ab946f86）: success
+- ページの生成物 run https://github.com/retroeater/mj/actions/runs/50809126798 （regenerate-page、22ab946f86、all・dry_run・compare_ref origin/cloudflare）: success。「再生成で変わったファイル（11 件）」「両方の生成で変わったファイル 11 件のうち、中身の違うもの 0 件」 → 条件 (3)
+- push の直前の再 fetch で cloudflare が進んでいた（assets/marks.css・scripts/tests/test_marks.py とログ）ので、もう一度取り込んで check-assets を回し直した
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 35747fdf）: https://github.com/retroeater/mj-logs/tree/main/guide/35747fdf
+ガイド文書（この版を写した時点の最新、mj 8058764e）: https://github.com/retroeater/mj-logs/tree/main/guide/8058764e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/35747fdf/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/8058764e/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b221798f.md
