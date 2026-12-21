@@ -130,19 +130,28 @@ Chat-Ref: CHAT-1222-SNR-16
 - その後の 388155a7ac はコメントとテストだけの変更。生成のスクリプトで `fetch_x_metrics` を読み込むものは無い（`grep -rln fetch_x_metrics scripts` は本体と `lib/sns_book.py`・`lib/sheets_write.py` のコメントだけ）
 - 50866171432（check-assets.yml、fe2e99b7ad）: success。マージする HEAD でもやり直す（下の「6.」）
 
+### 6. マージ
+
+- 公開対象の検査: 50867994798（check-assets.yml、eb24b0ec61。マージする HEAD）success
+- push の直前に `git fetch origin cloudflare` し、`origin/cloudflare`（152d5b5984）が HEAD の祖先であることを確かめた。2026-12-22 03:21 JST（月次の 2027-02-01 02:00 JST より前）
+- `git push origin work/1222-snr-check:cloudflare`: 152d5b5984..eb24b0ec61
+- eb24b0ec61 の check-runs: Workers Builds: mj success・check success（patrol・notify は skipped）。本番の見え方はこのセッションからは確かめていない（ページは変えていない）
+- マージの条件: (1) テスト 3768件 OK（skipped=1）・node 363 pass、変異 10件すべて落ちる (2) dry-run 2つが success・対象 857人・消す予定 0人・X API 0回・シートに書かない (3) 生成物の差 0件 (4) 2027-02-01 02:00 JST より前、のすべてを満たした
+
 ## 報告
 
 - 状態: 判断待ち
 - ブランチ: work/1222-snr-check
-- ログ: https://github.com/retroeater/mj/blob/work/1222-snr-check/docs/logs/CHAT-1222-SNR-16.md
-- 比較URL: https://github.com/retroeater/mj/compare/152d5b5984...work/1222-snr-check
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SNR-16.md
+- 比較URL: https://github.com/retroeater/mj/compare/152d5b5984...eb24b0ec61
 - 確認用URL: なし（ページは変えていない。この差分による生成物の差は 0）
-- マージ: 未（マージの前の確かめ中）
+- マージ: 済（eb24b0ec61）
 - issue: #792
 - 判断が必要なこと:
   - 未来の日付（`2099-01-01` など）は形も実在も正しいので止まらない。【5】にあれば sync の run_date が、【6】にあればその人の最も新しい行がずれ、一時の失敗の人が消えずに残りうる。今日より後の取得日でも止めるか
   - sync の「履歴に写さない人」の内訳は【5】の状態の欄の値をそのまま出す（SNR-13 から）。【5】は機械が書き見出しも確かめるのでほぼ起きないが、手で行をずらすと名前や数が実行のログに出うる。決まった状態のほかは形だけを出すようにそろえるか
-- 未確認の項目: なし
+- 未確認の項目:
+  - 本番の見え方（ページは変えていないので見ていない）。check-runs の Workers Builds: mj は success
 - エラー: なし
 
 <!-- guide-links -->
