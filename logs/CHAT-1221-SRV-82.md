@@ -61,16 +61,91 @@ CHAT-1219-SRV-71・74 のサイトのアイコン（`favicon.ico` に縁を足�
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。#734 は open、他セッションの着手中コメントなし（最後は CHAT-1221-SRV-78 の結果）。指示欄の末尾は指示文の最後の行と一致。雛形の行は揃っている。work/1219-srv-icon のリモートの先頭は SRV-74 の報告のコミット f86a78f2dc で、その後のコミットは無い
+- 手順1: #734 に着手のコメント（7916147836）。CHAT-1219-SRV-74 のログの状態に ` / 続き: CHAT-1221-SRV-82` を足した（80ef94ed8c）
+- 未マージの work/ で `scripts/lib/page.py`・`favicon.ico`・`favicon.svg`・`404.html`・`start/index.html` を変えているもの: origin/work/1221-top の `start/index.html` だけ（page.py・favicon.*・404.html を変えている work/ は無い）
+
+### 取り込み（a4ca91044a）
+
+- origin/cloudflare を merge で取り込んだ。衝突は6件で、HTML の衝突は無かった（生成された HTML は自動で合わさった）
+  - サイトマップ5枚（sitemap-live・pages・pro・saikyo・title。どれも生成スクリプトが書き出すもの）: lastmod の衝突。docs/notes/branch-operations.md のとおり cloudflare 側を採り（`git checkout --theirs`）、再生成で上書きした
+  - docs/decisions/site-review.md: 両側が末尾に節を足しただけの衝突。両方の節を残し、日付と Chat-Ref の番号の順に並べた。並べた順: 2026-12-19（CHAT-1219-EKS-14）→ 12-19（SRV-70）→ 12-19（SRV-71）→ 12-19（SRV-73）→ 12-19（SRV-74）→ 12-20（SRV-75）→ 12-21（SRV-78）。節の中身は変えていない。衝突の印は0
+
+解いた後の該当箇所（作業ブランチの側の2節。cloudflare 側の節はそのまま）:
+
+```
+## 2026-12-19（CHAT-1219-SRV-71）
+（決定2行と「作業中の回答: なし」。中身は変えていない）
+
+## 2026-12-19（CHAT-1219-SRV-73）  ← cloudflare 側の節が SRV-71 と SRV-74 の間に入る
+...
+## 2026-12-19（CHAT-1219-SRV-74）
+（決定3行と「作業中の回答: なし」。中身は変えていない）
+```
+
+### 全ページの再生成（a1f1ad267f）
+
+- 作業ブランチで regenerate-page.yml を all で手動実行（run 50827235302、success → a1f1ad267f）。「生成に失敗したページを飛ばしました」は無い
+- 再生成の対象外の HTML（404.html・start/・pro/ の推しの1年）は、取り込みで作業ブランチの行が残っていたので、足し直しは要らなかった（下の数で確かめた）
+
+### origin/cloudflare...HEAD の差分
+
+HTML（href を伏せて数えた。SRV-74 と同じ形）:
+
+| 行 | 数 |
+|---|---:|
+| `-<link rel="icon" href=X>` | 4,432 |
+| `+<link rel="icon" href=X type="image/svg+xml">` | 4,432 |
+| `+<link rel="icon" href=X sizes="32x32">` | 4,432 |
+| ほかの行 | 4（1枚） |
+
+- 差分のある HTML は 4,432 枚（SRV-74 の 4,427 から、ページが増えた分）
+- ほかの行の4行は `live/nihon-series/2026.html` の「決勝結果」の節（`<section>`・見出し・行の一覧・`</section>` の +4 −0）。毎朝のデータの変化
+- cloudflare で同じ再生成を dry_run で動かした（run 50828283463、all、success）。変わったファイル 34 件の中に `live/nihon-series/2026.html +4 -0` が同じ行数で入っている。ほかの 33 件（index.html・pro/ の予定の 13 人の index.html と plans.ics・pro/marks.json・pro/plans.json・quiz/ の新しい日・workers/ask/data-schedule.json）は、dry_run が日本時間の日付が変わった後（2026-12-22 00:07 JST）に動いたため、日で変わるもの。作業ブランチの再生成（12-21 23:54 JST）には無い。マージの後の cloudflare の再生成で入る
+- 宣言を持つ HTML の全数で確かめた: 4,432 枚がすべて SVG の宣言と `sizes="32x32"` 付きの ICO の行を持つ。`sizes` の無い ICO の行は 0 枚（宣言を持たない HTML は 12 枚で、もとから無い）
+
+HTML 以外:
+
+- `favicon.ico`・`favicon.svg`・`scripts/lib/page.py`（`HEAD_TEMPLATE` の2行）・`scripts/tests/test_site_icon.py`・docs（docs/notes/site-findings.md・docs/decisions/site-review.md・ログ）
+- サイトマップ5枚の lastmod 1,298 件。どれも cloudflare の値から 2026-12-19（アイコンの行を変えた作業ブランチのコミットの日。`update_sitemap_lastmod.py --from-git` の導出）へ進んだもの（戻ったものは 0、lastmod のほかの行の変更は無い）。手元で `--from-git` を流しても変わらない
+- データ（JSON など）の生成物の差分は無い
+
+### テスト
+
+- `python3 -m unittest discover -s scripts/tests` OK（skip 1）、`node --test scripts/tests/js/*.test.js` 363件 pass
+
+### check-assets（止まった）
+
+- check-assets を作業ブランチで手動実行（run 50830274223、d7db253b6f）: failure。エラーは「許可リストに無い最上位の項目が配信対象として検出されました: favicon.svg。非公開にするなら .assetsignore へ、公開してよいなら .github/workflows/check-assets.yml の allowed へ追加してください(#133・#331)」
+- 原因: SRV-71 で足した `favicon.svg` が、`.github/workflows/check-assets.yml` の最上位の許可リスト（`_headers|_redirects|apple-touch-icon.png|…|favicon.ico|llms.txt|robots.txt`）に無い。SRV-71・74 はマージしない指示で、check-assets を流していなかった（SRV-71 のログ「check-assets.yml の手動実行はしていない」）
+- 止まる条件「check-assets が通らない」に当たるので、ワークフローは変えず、cloudflare へマージせずに止めた
+- 直す案（判断待ち）: check-assets.yml の上の行の `favicon.ico` の後に `favicon.svg` を足す（全ページが宣言して配る公開のファイルなので、.assetsignore ではなく allowed）。`.github/workflows/` の変更なので、足した後に作業ブランチで check-assets を手動実行して通ることを確かめてからマージする（.claude/rules/workflows.md）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1219-srv-icon
+- ログ: https://github.com/retroeater/mj/blob/work/1219-srv-icon/docs/logs/CHAT-1221-SRV-82.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-icon
+- 確認用URL: なし（この指示ではプレビューを見ていない。見た目は SRV-74 の版から変えていない）
+- マージ: 未（平野さんの判断待ち）
+- issue: #734
+- 判断が必要なこと:
+  - check-assets が `favicon.svg` を許可リストに無い配信対象として落とした。`.github/workflows/check-assets.yml` の最上位の許可リストに `favicon.svg` を1語足し、作業ブランチで check-assets を流して通ればマージしてよいか（ワークフローの変更なので、この指示の範囲では行っていない）
+  - 取り込み（衝突は decisions とサイトマップの lastmod だけ）・全ページの再生成・HTML の差分の確かめ（4,432 枚がすべて宣言の2行だけ）・テストは済んでいる。続きの指示では、許可リストの1語、check-assets、マージ、本番の確かめ、#734 のコメントが残る
+- 未確認の項目:
+  - 本番のトップの head の2行、`/favicon.svg`（200・image/svg+xml）、`/favicon.ico` の差し替え（マージしていないため）
+  - origin/work/1221-top（TOP の系列）が `start/index.html` を変えている。このブランチがマージされた後に work/1221-top が cloudflare を取り込むときは、`start/index.html` の head のアイコンの宣言の2行（`favicon.svg` の行と `sizes="32x32"` 付きの ICO の行）を残す一手間が要る
+- エラー: check-assets の失敗（上の「判断が必要なこと」の1つ目）
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 450d1467）: https://github.com/retroeater/mj-logs/tree/main/guide/450d1467
+ガイド文書（この版を写した時点の最新、mj d30565ad）: https://github.com/retroeater/mj-logs/tree/main/guide/d30565ad
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/450d1467/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/450d1467/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/450d1467/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/450d1467/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/450d1467/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/450d1467/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/b221798f.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d30565ad.md
