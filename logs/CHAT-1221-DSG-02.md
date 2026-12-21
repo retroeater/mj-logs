@@ -63,6 +63,59 @@ Chat-Ref: CHAT-1221-DSG-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾: 「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」で、指示文の最後の行と一致
+- 同じ Chat-Ref: `git log --all --oneline --grep "CHAT-1221-DSG-02"` は0件。`DSG` はこのセッションの2本目の指示（1本目は CHAT-1221-DSG-01）なので、識別子の重複の確認は対象外
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 0章ゲート: 指示文に0章（ログの指示欄の末尾の確認）があり、上で済ませた。指示文の issue: 着手・クローズの対象は無い
+- 作業ブランチ: `origin/work/1221-dsg-guard`・ローカルとも無し → `git checkout -b work/1221-dsg-guard origin/cloudflare`（着手時 HEAD c60c300d13）
+- 参考: CHAT-1221-DSG-01 のマージ前の検査（run 50700440966）は、この指示の着手時もまだ queued だった
+
+### 手順1: 同じ論点の issue・前提の照合
+
+- `search/issues`（`repo:retroeater/mj is:issue`、open・closed とも）で「bypassPermissions」「disableBypassPermissionsMode」（0件）、「重複定義」「重複 定義」「lint」「同名」「上書き テスト」を本文込み、「重複」「permission」「権限」「モード」「検査」を題で引いた。題で当たったのは #256（data-info 属性）・#784（テストの中の処理の繰り返し）・#178（HTML の id）・#526・#493（auto モードの分類器）・#565・#458・#756・#669・#551 で、bypassPermissions の無効化・重複定義の検査を主題にするものは無い。#292（規約の機械判定）にも重複定義の項目は無い（HTML の重複 id だけ）
+- `.claude/settings.json` の `permissions` は allow 2本・deny 4本でキーは無い。`scripts/tests/test_stop_tests.py` の `test_settingsのStopとdeny` が Stop の hook と deny の4本を検査。`docs/notes/skills.md`「permissions.deny」「git の hook（mj-git-guard）」も前提のとおり。docs と .claude・scripts にキーの記述は無い（`grep -rn disableBypassPermissionsMode`）。前提と食い違いなし
+- 未マージの `work/` ブランチで `.claude/settings.json`・`scripts/tests/test_stop_tests.py`・`docs/notes/skills.md` を変えているものは無い（`git diff --no-renames --name-only origin/cloudflare...<ブランチ> -- <3ファイル>` が全件空）
+
+### 手順2: (B) 重複定義の検査（a4eff3292a）
+
+- `scripts/tests/test_duplicate_definitions.py` を足した。Python: `git ls-files --cached --others --exclude-standard -- scripts/*.py workers/*.py .claude/*.py`（コミット前の新しいファイルも見る）の343ファイルを `ast` で読み、モジュールの直下とクラスの直下（入れ子のクラスも）の同名の `def`・`async def`・`class` を数える。if・try の中と関数の中は見ない（分岐の形を数えない）
+- JS: `*.js`・`*.mjs`（`assets/vendor/` を除く）の126ファイルで、字下げの無い `function`・`async function`・`export (default) function` の宣言の同名を数える。字下げした宣言は683件あり、同名は `assets/title.js` の `el`・`load`、`assets/top.js` の `render` の3組だったが、どれも別の関数の中の宣言で重複ではない（字下げだけでは同じ範囲か分からない）ため、見ない形にして `簡略化:` の印を残した
+- 重複の件数: Python 0件・JS 0件（チャット側の当たりと同じ）。`@x.setter`・`@overload`・`singledispatch` の使用は無い（`git grep`）ので、意図した再定義の除外は入れていない
+- 検出器そのものの試験4本（同じクラスの同名のテスト、モジュール直下の関数とクラス、分岐・入れ子・別のクラスは数えない、JS は行頭だけ）
+- 落ちることの確かめ（入れた重複はコミットしていない）: `test_stop_tests.py` の `test_settingsのStopとdeny` を2つにし、`start/start.js` に `function dupA() {}` を2行足し、未追跡の `scripts/zz_dup_probe.py` に `def zz` を2つ置くと、`RealCommandsAndSettings.test_settingsのStopとdeny 行 [336, 339]`・`scripts/zz_dup_probe.py: zz 行 [1, 2]`・`start/start.js: dupA 行 [308, 309]` で2本とも FAIL。戻すと OK、`git status` は新しい試験のファイルだけ
+
+### 手順3: (A) bypassPermissions を無効にする設定（852aa03d3e）
+
+- 公式ドキュメント（web-fetch のサブエージェントで読んだ）: code.claude.com/docs/en/settings-reference「Settings index」の行「`permissions.disableBypassPermissionsMode` | Prevent anyone from entering bypassPermissions mode | Permission settings | Any file」、code.claude.com/docs/en/permissions「Permission modes」の「set `permissions.disableBypassPermissionsMode` or `permissions.disableAutoMode` to `"disable"`. These are most useful in managed settings where they can't be overridden.」。キー・値・置き場所はチャット側の案と同じ
+- 実測（Claude Code 2.1.353、クローンの中で `claude -p "OKとだけ答える" <指定> --max-turns 1 --output-format stream-json --verbose`、init の `permissionMode` を読む）:
+
+| 指定 | 足す前 | 足した後 |
+|---|---|---|
+| `--dangerously-skip-permissions` | bypassPermissions | default |
+| `--permission-mode bypassPermissions` | bypassPermissions | default |
+| `--permission-mode auto` | （測っていない） | auto |
+
+- どの実行も「Ignoring 2 permissions.allow entries from .claude/settings.json: this workspace has not been trusted」が出た。未信頼のワークスペースでも、このキーは効いた
+- 今のセッションの動き: 足した後に `git stash list`・`git clean -n` は mj-git-guard が止めた（「git stash は使わない」「git clean は使わない」）。hook に無い deny の `gh pr merge --help` は「Permission to use Bash with command gh pr merge --help has been denied.」で止まった。auto モードは上の表のとおり。Stop hook の設定は変えていない
+- 試験: `test_settingsのStopとdeny` に `disableBypassPermissionsMode` が `"disable"` であることを足した。キーの無い cloudflare の settings.json に戻すと `KeyError: 'disableBypassPermissionsMode'` で ERROR、戻すと OK
+- 記録: `docs/notes/skills.md`「permissions.deny」の節の末尾に足した:
+
+> 同じ `permissions` に `"disableBypassPermissionsMode": "disable"`（2026-12-21、CHAT-1221-DSG-02。出典: デジタル庁「AI 駆動開発実践ガイドブック」〈DS-930〉2.3.1・2.3.2）。確認をすべて省くモード（bypassPermissions）に入らせない。
+> 公式の記述は code.claude.com/docs の settings-reference「Settings index」（`permissions.disableBypassPermissionsMode`、置ける場所は Any file）と permissions「Permission modes」（値は `"disable"`）。
+> 実測（2026-12-21、Claude Code 2.1.353、クラウドセッションのクローンで `claude -p … --output-format stream-json --verbose` の init の `permissionMode`）: 足す前は `--dangerously-skip-permissions`・`--permission-mode bypassPermissions` とも `bypassPermissions`、足した後はどちらも `default`。
+> ワークスペースが未信頼（`permissions.allow` を読まない状態）でも効いた。`--permission-mode auto` は足した後も `auto`、mj-git-guard と deny も変わらず止めた。
+> 限界: 作業ツリーの settings.json を消す・書き換えれば外れる（managed settings ではないため）。試験は `scripts/tests/test_stop_tests.py`（キーがあること）。
+
+### テスト・再生成
+
+- `python3 -m unittest discover -s scripts/tests`: Ran 3643 tests, OK (skipped=1)（足した6本を含む）
+- `node --test scripts/tests/js/*.test.js`: pass 354, fail 0
+- 再生成の対象: `regenerate.pages_for_changes(<変えたファイル>, known_pages())` は 33ページ中0ページ。マージの後の自動再生成で変わるページは無い
+
 <!-- guide-links -->
 ---
 
