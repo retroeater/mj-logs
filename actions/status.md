@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-21 10:07 JST
+- 書き出した時刻: 2026-12-21 10:10 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 10:07 | check_run | cloudflare | skipped | #4404（50705335382） | 0分01秒 |
 | 2026-12-21 10:04 | check_run | cloudflare | skipped | #4403（50705012727） | 0分01秒 |
 | 2026-12-21 09:53 | check_run | cloudflare | skipped | #4402（50703846908） | 0分01秒 |
 | 2026-12-21 09:09 | check_run | cloudflare | skipped | #4401（50698992660） | 0分09秒 |
 | 2026-12-21 09:09 | check_run | cloudflare | skipped | #4400（50698940990） | 0分01秒 |
-| 2026-12-21 09:00 | check_run | cloudflare | skipped | #4399（50698035736） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -292,7 +292,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 10:03 | workflow_dispatch | work/1221-snr | in_progress | #1548（50704921695） |  |
+| 2026-12-21 10:03 | workflow_dispatch | work/1221-snr | queued | #1548（50704921695） |  |
 | 2026-12-21 09:01 | workflow_dispatch | work/1221-top | success | #1547（50698099287） | 1分21秒 |
 | 2026-12-21 09:00 | workflow_dispatch | work/1221-srv | success | #1546（50697945240） | 2分24秒 |
 | 2026-12-21 08:54 | workflow_dispatch | work/1221-srv | success | #1545（50697347587） | 1分15秒 |
@@ -362,7 +362,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-21 10:03 | workflow_dispatch | work/1221-snr | in_progress | #13（50704917399） |  |
+| 2026-12-21 10:03 | workflow_dispatch | work/1221-snr | success | #13（50704917399） | 3分51秒 |
 | 2026-12-18 23:27 | workflow_dispatch | work/1215-anl | success | #12（50315461760） | 3分17秒 |
 | 2026-12-01 02:00 | workflow_dispatch | cloudflare | success | #11（46468363464） | 6分34秒 |
 | 2026-11-13 12:12 | workflow_dispatch | work/1113-lgv-daily | success | #10（43357435157） | 0分58秒 |
@@ -477,11 +477,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-21 10:08 | workflow_dispatch | work/1221-snr | success | #95（50705506284） | 0分45秒 |
+| 2026-12-21 10:08 | workflow_dispatch | work/1221-snr | success | #94（50705411190） | 0分37秒 |
 | 2026-12-21 09:05 | workflow_dispatch | cloudflare | success | #93（50698562904） | 0分37秒 |
 | 2026-12-21 09:03 | workflow_dispatch | cloudflare | success | #92（50698347695） | 0分52秒 |
 | 2026-12-21 09:00 | workflow_dispatch | cloudflare | success | #91（50697994306） | 2分43秒 |
-| 2026-12-21 08:57 | workflow_dispatch | cloudflare | success | #90（50697715903） | 4分46秒 |
-| 2026-12-21 08:53 | workflow_dispatch | work/1221-snr | success | #89（50697294462） | 0分35秒 |
 
 ## dependabot-updates
 
