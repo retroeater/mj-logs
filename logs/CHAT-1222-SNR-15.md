@@ -76,15 +76,32 @@ Chat-Ref: CHAT-1222-SNR-15
 - 確かめる対象を外すと落ちるか（scratchpad の写しで9件）: 人の行を日で比べる・`>=` を `>`・前の回を日で比べる・形の確かめを外す・`fullmatch` を `match`・数の扱いを外す・真偽の扱いを外す・名前の無い行も見る・形を値のまま出す。すべて落ちた
 - `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）。`node --test scripts/tests/js/*.test.js`: pass 363・fail 0
 
+### 3. 作業ブランチでの確かめ（eefad47919）
+
+- 起動の前に、シートを読み書きする実行が無いことを見た（in_progress なし。queued は 12-07 からの「候補の調べもの」1件だけ）
+- dry-run run https://github.com/retroeater/mj/actions/runs/50857047304 （mode metrics・dry_run 真）: success。`X_BEARER_TOKEN` は空。「対象: 857人」「ランキングに載せない(対象から外す): 0人」「【6】X数値の履歴: あり / 853行・853人」（取得日の形の確かめを通った: 853行とも YYYY-MM-DD → 止まる条件に当たらない）「【6】X数値の履歴にいて対象にいない人(取得の前に分かる消す人): 0人(上限 86人)」「dry-run: X API の呼び出し 0回。シート(【2】ID・【5】X数値・【6】X数値の履歴)にも書かない」
+- sync の dry-run run https://github.com/retroeater/mj/actions/runs/50857067746 （sync 真・dry_run 真）: success。`X_BEARER_TOKEN` は空。「sync: X API の呼び出し 0回。【5】X数値から消す行(対象から外れた人): 0行」「履歴に写さない人: 4人(非公開 4)」「【6】X数値の履歴: 足す 0人・同じ取得日の置き換え 853人・消す 0行(0人)・一時の失敗で残す 0人 → 853行」「dry-run: シート(【5】X数値・【6】X数値の履歴)に書かない」 → 条件 (2)（800〜900人の内、消す予定 0人）を満たす
+- check-assets run https://github.com/retroeater/mj/actions/runs/50857072095 （eefad47919）: success
+
+### 4. 自己レビュー（1回目）と直し（471a8e10db）
+
+- 1回目（新しい文脈のサブエージェント。対象 6d4bd28dac..551a6c6336 の scripts・docs/notes）の指摘と扱い:
+  - 直した（必須）: 形の崩れた取得日の「形」が ASCII の数字だけを N にしていたので、列がずれて名前や X の ID が取得日の欄に入ると、それがそのまま止める文に出た（止まればログを通って公開の mj-logs に写る）→ `date_shape()` を1字ずつにし、数字（全角も含む `isdigit`）は N、区切り（`-/.: `）はそのまま、ほかの文字の続きは「文」1字にまとめ、20字（`SHAPE_MAX`）で切る。名前・ID・長い値が出ないことのテストを足した
+  - 意図の確かめ（今のままにした）: 名前があって取得日が空の行でも止まる（決定の「YYYY-MM-DD の形でなければ止める」のとおり。機械は空の取得日を書かない）。`--limit` でも取得日の形で止まる（見出しの確かめと同じ扱い）→ docs に「空の欄」「`limit` でも」を書いた
+  - 直した（提案）: `check_history` の docstring に取得日の確かめを足した。main を通して、取得日の崩れで X API・【2】・【5】・【6】の前に止まることのテストを足した。docs の括弧の掛かり方を直した（見出しの理由は見出しの側へ）
+- 1回目で確かめて問題が無かった点（レビューの結果）: 12/21 → 1/1 → 1/2 → 2/1 → 2/2 → 3/1 の続けての当てで決定どおり（2/1・2/2 は残し、3/1 で消す）、run_date・previous が空のとき、月次の後の sync、`check_history` が名前の無い行・空の行・見出しだけ・空のシートで止まらないこと、止まる位置（【6】を読んだ直後、X API・トークンより前）
+- 確かめる対象を外すと落ちるか: 前の8件に、全角の数字を N にしない・区切り以外の文字を残す・「文」をまとめない・字数で切らない・空の扱いを外す を足した13件。すべて落ちた
+- `python3 -m unittest discover -s scripts/tests`: OK（skipped=1）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj aab46a83）: https://github.com/retroeater/mj-logs/tree/main/guide/aab46a83
+ガイド文書（この版を写した時点の最新、mj f2e7c300）: https://github.com/retroeater/mj-logs/tree/main/guide/f2e7c300
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/aab46a83/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f2e7c300/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6d4bd28d.md
