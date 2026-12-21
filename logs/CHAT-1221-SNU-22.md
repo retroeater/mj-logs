@@ -62,15 +62,91 @@ Chat-Ref: CHAT-1221-SNU-22
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 「指示」欄の末尾は、指示文の最後の行と一致している
+- Chat-Ref の重複なし。作業ブランチ work/1221-snu を origin/cloudflare（8740a589fe）から切った
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）に欠けは無い
+- #754 は open
+  - 最後の2件のコメント: CHAT-1221-MDW-01 の朝の報告のフォロー（mtsuku の生成の失敗）と、CHAT-1221-ACF-6x の #793 の案内
+  - 他セッションの着手中コメントは無い
+
+### 手順1: 2026-12-21 の実行（REST とジョブのログ）
+
+| run | 番号 | 時刻（JST） | ブランチ | 入力 | 結論 | 中身 |
+|---|---|---|---|---|---|---|
+| run-daily 50666648885 | #90 | 04:00 | cloudflare | （予約） | success | sns / update は `mode: update / dry_run: false`。X API 2 件: 小山剛志・馬場裕一とも「(なし) → 前と同じ URL（解決）」 |
+| update-sns-book 50697715903 | #90 | 08:57 | cloudflare | `mode: update / dry_run: false` | success | X API 24 件（上限 30）。24 人とも「(なし) → URL（解決）」。「ページが使う値（ID・画像URL）が変わった人: 24」。ジョブ regenerate（target_page: all）が走り、7d0ebe919d をコミットした |
+| update-sns-book 50697994306 | #91 | 09:00 | cloudflare | metrics（ジョブ update は skipped） | success | X の数値だけ |
+| update-sns-book 50698347695 | #92 | 09:03 | cloudflare | metrics（同上） | success | 同上 |
+| update-sns-book 50698562904 | #93 | 09:05 | cloudflare | metrics（同上） | success | 同上 |
+
+- 24 人の取り直した URL を CHAT-1219-SNU-18 の C の表の URL（scratchpad の写し）と照らすと、24 件とも表の 3〜26 番の URL と同じ。表の 1・2 番（小山剛志・馬場裕一）は run-daily #90 の側で、これも同じ URL
+- 同じ日に work/1221-snr から update-sns-book が6回（#86〜#89・#94・#95）動いている。どれも作業ブランチで、別の系列（SNR）の実行
+
+### 前提との食い違い1: 手動の更新の run
+- 前提は「手動の update-sns-book は #91（09:00）・#92（09:03）・#93（09:05）の3回」で、どれが mode: update かは要確認だった
+- 実物では、24 人を取り直した更新は #90（08:57）。#91〜#93 は3回とも `mode: metrics` で、SNS ブックの【3】には触れていない
+- 結果（24 人とも同じ URL・解決・上限で取れなかった人は 0）は前提どおり
+
+### 前提との食い違い2: 全ページの再生成が走り、生成物が2回変わった
+- 前提は「URL が変わらないので、全ページの再生成も起きない見込み（要確認）」
+- 実物では、24 人のセルが空だった 08:56〜08:57 ごろに、別の理由の全ページの再生成が【3】を読んでいた
+  - その再生成は regenerate-page 50697149288（#1543）。きっかけは CHAT-1221-PRP-196 の docs のコミット（b682d2e5cc）の push
+  - 08:57:29 に e1e72e0f5a をコミットした（470 ファイル。wayhome_episodes・mtsuku・mtsuku_episodes・exam・exam_episodes は生成に失敗して飛ばし、結論は failure）
+  - このコミットで、24 人の写真が消えて頭の1字になった
+- その後、update-sns-book #90 のジョブ regenerate が 09:02:01 に 7d0ebe919d をコミットし、写真を戻した（470 ファイル）
+- 最強戦のページで数えた値:
+
+| コミット | 白鳥翔の画像（KxOxm68t）の出現 | 頭の1字のカード | 小山剛志（UkkGpB_5） | 馬場裕一（bJUDBvz5） |
+|---|---|---|---|---|
+| e1e72e0f5a の前 | 265 | 458 | 2364 | 384 |
+| e1e72e0f5a | 0 | 548 | 2364 | 384 |
+| 7d0ebe919d | 265 | 458 | 2364 | 384 |
+
+- `git diff e1e72e0f5a^ 7d0ebe919d -- saikyo/ live/ title/` は差なし。差し引きでは生成物は元に戻っている
+- 本番では、約4分半（cloudflare の上で 08:57:29〜09:02:01。配信の反映の遅れは見ていない）、24 人の写真が頭の1字になっていた見込み。本番のページは、この間に見ていない
+- 小山剛志・馬場裕一の2人は、12-20 にセルを消してから run-daily #90 で取り直すまで、生成物の写真は変わっていない（上の表の値）
+
+### 止めた所
+- 止まる条件「手順1で、run の結論・入力が『前提』と食い違う、または 2026-12-21 の【3】の値の変更で全ページの再生成が走り生成物が変わっていた（どちらも報告して止まる）」の両方に当たった
+- 止めたもの: docs/decisions/saikyo.md の結果の記録、docs/notes/sns-book.md の行の置き換え、#754 へのコメント、テスト
+- CLAUDE.md「作業ログ」の決まりで、指示文の「決定」2つだけを docs/decisions/saikyo.md の末尾の節に入れた。結果の記録は未了と書いた。この節は、続きの指示で結果を足す先になる
+
+### 決定
+- 指示文の決定（平野さん、2026-12-21）2つを docs/decisions/saikyo.md の「2026-12-21（CHAT-1221-SNU-22、#754）」の節に入れた
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1221-snu
+- ログ: https://github.com/retroeater/mj/blob/work/1221-snu/docs/logs/CHAT-1221-SNU-22.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snu
+- 確認用URL: なし
+- マージ: ログと決定のみ（e2f23c23bb。fast-forward）
+- issue: #754（コメントしていない）
+- 判断が必要なこと:
+  - 止まる条件の2つに当たった。続けてよいか
+    - 手動の更新は #91〜#93 ではなく #90（08:57、update・dry_run なし）。#91〜#93 は mode: metrics。結果（24 人とも同じ URL・解決・上限で取れなかった人は 0）は前提どおり
+    - 全ページの再生成が2回走り、生成物が2回変わった。セルが空の間に、別の系列の push（CHAT-1221-PRP-196）の再生成 e1e72e0f5a が 24 人の写真を頭の1字にした。#90 の再生成 7d0ebe919d が戻した。差し引きは差なし。本番では約4分半、24 人の写真が頭の1字だった見込み
+  - 続けるなら、続きの指示で次を行う
+    - 記録の文面を、run の番号を #90 に直したものにする
+    - 「セルを消してから取り直すまでの間に、ほかの再生成が走ると、その間は写真の無い形が本番に出る」を sns-book.md の行に添えるか、を決める
+    - そのうえで、記録・#754 へのコメント・テスト・マージを行う
+- 未確認の項目:
+  - 写真が頭の1字だった間の本番の見え方と、配信の反映の時刻（見ていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5322ebf7）: https://github.com/retroeater/mj-logs/tree/main/guide/5322ebf7
+ガイド文書（この版を写した時点の最新、mj 619e9013）: https://github.com/retroeater/mj-logs/tree/main/guide/619e9013
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5322ebf7/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c60c300d.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/619e9013.md
