@@ -61,16 +61,60 @@ CHAT-1221-SRV-82 は、check-assets が新しい `favicon.svg` を「許可リ�
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。#734 は open、他セッションの着手中コメントなし（最後は SRV-82 の判断待ち）。指示欄の末尾は指示文の最後の行と一致。雛形の行は揃っている。work/1219-srv-icon の SRV-82 の報告の後のコミットはログだけ（7d79512d4b、報告の確認用URL の行の直し）。check-assets.yml を変えている未マージの work/ は無い
+- 手順1: #734 に着手のコメント（7918133904）。CHAT-1221-SRV-82 のログの状態に ` / 続き: CHAT-1222-SRV-83` を足した
+
+### 許可リスト（740f0798b7）
+
+- 許可リストの行は `favicon.ico` を含む1行だった（前提のとおり）。`favicon.ico` の後に `favicon.svg` を足した。同じ許可リストの写しはリポジトリのほかの場所に無い
+
+```
+              # サイトのトップ index.html が読む誕生日の JSON(top/birthdays.json、#101。2026-12-09 に index.html へ切り替え)
+              top) return 0 ;;
+              _headers|_redirects|apple-touch-icon.png|apple-touch-icon-precomposed.png|favicon.ico|favicon.svg|llms.txt|robots.txt) return 0 ;;
+              # 更新情報のフィード(Atom、#275。scripts/feed_updates.py が書く)
+              feed.xml) return 0 ;;
+```
+
+- 決定は docs/decisions/site-review.md の SRV-74 の節の後に「2026-12-22（CHAT-1222-SRV-83）」として記録した（同じコミットに SRV-82 のログの状態の直しも入れた。ログを成果物と別のコミットにする決まりから外れた）
+
+### 取り込みと確かめ
+
+- origin/cloudflare を merge で取り込んだ（d7da481701）。衝突なし。入ったのは docs（AIC-154 のログ・decisions/operations.md・notes 3つ）だけ
+- origin/cloudflare との差分: SRV-82 の範囲（HTML 4,432 枚の宣言の2行・`favicon.ico`・`favicon.svg`・`page.py` の `HEAD_TEMPLATE`・`test_site_icon.py`・docs・サイトマップの lastmod 1,298 件）と、許可リストの1語だけ。HTML のほかの行は `live/nihon-series/2026.html` の「決勝結果」の4行（SRV-82 で cloudflare の dry_run と同じことを確かめた毎朝のデータの変化）
+- テスト: `python3 -m unittest discover -s scripts/tests` OK（skip 1）、`node --test scripts/tests/js/*.test.js` 363件 pass
+- check-assets を作業ブランチで手動実行（run 50840532233、d7da481701）: success
+
+### マージと本番
+
+- push の直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真であることを確かめて、`git push origin work/1219-srv-icon:cloudflare`（d30565add1..d7da481701）
+- d7da481701 の Workers Builds（mj・mj-ask・mj-hit・mj-pros-redirect・mj-scheduler）は success。サイトマップの lastmod の同期（run 50840948321）も success
+- 本番のトップ（2分ほどで反映）の head: `<link rel="icon" href="favicon.svg" type="image/svg+xml">` と `<link rel="icon" href="favicon.ico" sizes="32x32">`
+- `/favicon.svg`: 200・image/svg+xml で、中身はリポジトリと同じ。反映の直後の1回目は `?r=` 付きで 404 だった。数分後には `?r=` の有無にかかわらず 200（反映の途中の一時的なものとみなした）
+- `/favicon.ico`: 200・image/vnd.microsoft.icon・4,219 バイトで、リポジトリの縁を足した版と同じ
+- マージの push で regenerate-page.yml は起動しなかった（`scripts/lib/page.py` を変えたが、この push の差分は 4,400 ファイルを超える。GitHub の paths の絞り込みは差分の最初の 300 ファイルしか見ないため、と見られる）。生成物は作業ブランチで作り直して入れてあり、本番の中身に欠けは無いので、手動では動かしていない。次の毎朝の再生成は通常どおり動く
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1219-srv-icon
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SRV-83.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1219-srv-icon
+- 確認用URL: なし（本番で確かめた。トップの head の2行、/favicon.svg、/favicon.ico）
+- マージ: 済（d7da481701）
+- issue: #734（閉じない）
+- 判断が必要なこと: なし
+- 未確認の項目: work/1221-top（TOP の系列）が `start/index.html` を変えている。work/1221-top が cloudflare を取り込むときは、`start/index.html` の head のアイコンの宣言の2行（`favicon.svg` の行と `sizes="32x32"` 付きの ICO の行）を残す一手間が要る
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d30565ad）: https://github.com/retroeater/mj-logs/tree/main/guide/d30565ad
+ガイド文書（この版を写した時点の最新、mj d7da4817）: https://github.com/retroeater/mj-logs/tree/main/guide/d7da4817
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d30565ad/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7da4817/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d30565ad.md
