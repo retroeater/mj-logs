@@ -87,15 +87,50 @@ CHAT-1221-SNU-25 の調査の結果を受けて、(1) docs/notes/sns-book.md の
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（止まった）
+
+- 0章: 「指示」欄の末尾はこの指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref のコミット・ログ: なし。`SNU` は最初の指示ではない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。貼る時機は「いつでも」で食い違いなし
+- 指示文の issue の state: **#754 は closed**（2026-12-21 02:09 UTC〈11:09 JST〉に閉じられた。コメント 7899313993「閉じます（平野さんの決定、2026-12-21。記録は docs/decisions/site-review.md の CHAT-1221-SRV-78 の節）」）
+  - 指示文は #754 にコメントする（手順2）。docs/notes/branch-operations.md「指示文の issue の state」では、閉じた issue は着手せず止まる。例外は記録だけの指示（docs/logs・docs/decisions・issue へのコメントと題の直しだけ）だが、この指示は docs/notes/sns-book.md を変えるので例外に当たらない
+  - 指示文の振り返りの「issue を閉じるかは SRV の系列と平野さん」も、閉じた後の今と合わない（閉じたのは SRV-78）
+- ここで止めた。SNU-25 のログの続きの追記・sns-book.md・saikyo.md の 2026-12-21 の節・operations.md・#754 へのコメントは、どれも行っていない
+- 止まる前に見ておいた点（再開するとき使える）:
+  - #754 に他セッションの着手中のコメント: 最後の着手中は CHAT-1221-SRV-78（02:00）で、その後に閉じるコメントがある。いま着手中のものは無い
+  - 未マージの work/ ブランチで sns-book.md・saikyo.md・operations.md を変えているもの: なし
+  - check-image-links.yml の入力 `saikyo_resolve_test`: ある。説明は「最強戦ジョブでX IDを1つだけ X API で解決して診断を出す(…空でなければ検知もissueの書き換えもしない)」で、ジョブ check は `if: inputs.saikyo_resolve_test == ''` で飛ばし、診断は `collect_saikyo_images.py --resolve-test` の出力を実行サマリに出すだけ。SNU-25 の説明と合う
+
+### 決定
+
+- 指示文の決定（a）を docs/decisions/saikyo.md の「2026-12-21（CHAT-1221-SNU-26、#754）」の節に足した（sns-book.md はまだ直していないことも書いた）。マージの可否の行は、この指示のマージへの許可なので足していない
+
+## 報告
+
+- 状態: 中断（着手前の確認で止まった）
+- ブランチ: work/1221-snu-ho
+- ログ: https://github.com/retroeater/mj/blob/work/1221-snu-ho/docs/logs/CHAT-1221-SNU-26.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snu-ho
+- 確認用URL: なし（ログと決定だけ）
+- マージ: ログと決定のみ（4491c843ca。origin/cloudflare を取り込んだマージコミットを push）
+- issue: #754 は closed（02:09 UTC、SRV-78 の後に平野さんの決定で閉じた）。コメントしていない
+- 判断が必要なこと:
+  - #754 が閉じているので、閉じた issue への訂正のコメントと sns-book.md の直しを含むこの指示は着手しなかった。進め方を決めてほしい: (1) 訂正のコメントを閉じた #754 に足してよいと指示文に書いて出し直す、(2) コメントは足さず、docs（sns-book.md・saikyo.md・operations.md）だけで出し直す、(3) docs/notes の直しを別の指示に分け、この指示を記録だけ（docs/decisions・ログ・閉じた issue へのコメント）にして出し直す
+  - 振り返りの「issue を閉じるかは SRV の系列と平野さん」は、閉じた後の今と合わないので直してほしい
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f5ba62d5）: https://github.com/retroeater/mj-logs/tree/main/guide/f5ba62d5
+ガイド文書（この版を写した時点の最新、mj 77aa6dad）: https://github.com/retroeater/mj-logs/tree/main/guide/77aa6dad
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md

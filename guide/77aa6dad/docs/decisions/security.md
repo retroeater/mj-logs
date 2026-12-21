@@ -405,6 +405,14 @@ Cloudflare の Security Overview の提案（security.txt など）の見送り�
 - #791（CVE-2026-143945 の ryoei.pro への影響の確かめ）に Cloudflare Radar の Zero Wire の記載（Workers の実行環境の V8 は Cloudflare が修正済み）を書いて閉じてよい（2026-12-21 の朝のチャットで了承）
 - 作業中の回答: なし
 
+## 2026-12-21（CHAT-1221-DSG-01）
+
+- 鍵（API キー・トークン・サービスアカウントの鍵）の漏えいと、エージェントの意図しない操作（本番の更新・外部への送信・ファイルの削除など）が起きたときの初動を docs の1か所にまとめる。順は「止める → ログやセッションを消さない → 消すだけでなく失効して再発行 → 記録」（DS-930 から。置き場所は `docs/notes/security.md`「鍵が漏れた・意図しない操作が起きたとき」）
+- 差分の自己レビューの観点に「テストを通すために期待値を変えない。変えたら理由を報告する。期待値は実装の出力から取らない」を足す（`docs/notes/self-review.md`「渡すもの」）
+- DS-930 の候補のうち「同じ方針で2回失敗したら3回目を試さず止まる」規則は取り入れない（近い決まりが既にあるため）
+- 止まる条件に当たらなければ、この指示の変更（docs だけ）を cloudflare へマージしてよい
+- 作業中の回答: なし
+
 ## 2026-12-21（CHAT-1221-DSG-02）
 
 - `.claude/settings.json` に、確認をすべて省くモード（bypassPermissions）を無効にする設定を足す。公式ドキュメントでキーの名前と値を確かめ、クラウドセッションで効くことを実測できたときだけ入れる（DS-930 から。入れた: `permissions.disableBypassPermissionsMode: "disable"`、`docs/notes/skills.md`「permissions.deny」）

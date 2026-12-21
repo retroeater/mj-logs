@@ -16,7 +16,7 @@
   - `sitemap-title.xml`（全ページ。公開〈#413〉から `sitemap.xml` が参照する）
   - `title/search.json`（全ページの検索のデータ、#364）
   - `title/years.json`（入口の絞り込みの「年」のデータ、#277）
-- `render_content()` 方式。画像の読み込み失敗は `assets/title.js` が `data-fallback`（アバター）へ差し替える
+- `render_content()` 方式。選手の写真の読み込み失敗は `assets/title.js` が名前の頭の1字（`data-initial`。2026-12-19 までは `data-fallback` の `img/avatar.svg` の人型、CHAT-1219-SRV-70）へ、ほかの画像は `data-fallback` へ差し替える
 - CSS は `style.css` の「タイトル戦(title/、#222)」節。クラスは `.mj-title*` と `body.mj-title-n-page` に閉じる（本文の列・説明文・パンくずの行は最強戦の節の 400px の中央寄せの規則、CHAT-1105-TTL-12）
 - 公開（#413、2026-09-28）: noindex を外し、`sitemap.xml` から `sitemap-title.xml` を参照する。navbar の「連盟 > タイトル」は `/title/` へ差し替えた（項目名は 2026-10-01 に「タイトル戦」へ改めた。入口の見出し・パンくず・og:title と揃える）。`llms.txt` に入口を載せた
   - canonical を出す（サイトの既定〈#113、出さない〉の例外。`saikyo/` と同じ形）。入口・大会ページ・期ページとも、スラッシュ付きの正規の URL（`https://ryoei.pro/title/`・`/title/<slug>/`・`/title/<slug>/<期>.html`）で、og:url と同じ値（`page_meta()`）

@@ -60,15 +60,77 @@ Chat-Ref: CHAT-1221-SNR-06
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-21）
+
+- 同じ Chat-Ref のコミット: なし。`XXX`（SNR）は続きの指示で重複ではない
+- 作業ブランチ: origin/work/1221-snr は cloudflare にマージ済みで、手元はその祖先だったので `git merge --ff-only origin/cloudflare`（446176518c）。セッションに割り当てられた claude/… のブランチは使っていない
+- 冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 0章: ログの「指示」欄の末尾は指示文の最後の行（「不明な点があれば…この行が指示文の最後の行です。」）と一致。なお、貼られた文の先頭にあった貼り付けのラベル「document:」は指示文の一部でないとみなし、「指示」欄に写していない
+- 前提: #792 は open、題「選手「SNS」ページ（X・YouTube・note のランキングと新着）を作る」、ラベル「状況: 待ち」「分野: 自動化」「分野: データ」（REST）。docs/decisions/sns.md に SNR-01〜SNR-05 の5節。どちらも指示文の前提と一致
+- #792 の最後のコメントは CHAT-1221-SNR-05 の完了（このセッション）。他セッションの着手中コメントなし
+- 変えるのは docs/logs と docs/decisions だけで済む見込み（コード・ワークフロー・生成物・ガイド文書の規則は変えない）
+
+### 手順2: 同じ目的の issue の確かめ（2026-12-21）
+
+- REST の `search/issues`（`repo:retroeater/mj is:issue`、クローズ済みを含む）。最初は `is:issue` を付けずに 422（「is:issue か is:pull-request が要る」）になり、付けて引き直した。検索語: 「YouTube SNS」「note SNS」「YouTube 新着」「note 新着」「監査」「YouTube ランキング」「note 新規開設」「選手 SNS」「YouTube 登録者」「Compliance Audit」
+- 同じ目的（選手の YouTube または note の新着・ランキング）の open issue は #792 のほかに無い（止まらない）
+- 関係する issue: #741（連盟公式 note の新着、常設）・#748（更新情報）・#724（SNS ブックの空欄、closed）・#641（pro/ の公開）・#699（YouTube の 500）・#601（認証情報）・#740（about/）・#275（フィード、closed）
+- #741・#740・#275 の本文を読んだ重なり:
+  - #741: 連盟公式 note（jpml）の新着を run-daily → `update-sns-book.yml` の job `note` が「記事」シートへ書く。選手の note の RSS を同じ job・同じ `disallowed()` に乗せる設計案 (d) と重なる → #795 に書いた
+  - #740: about/ は、YouTube の利用規約・Google のプライバシーポリシーへのリンク・「YouTube API Services を使う」旨を置く案（SNR-01 の設計案 (e)）の置き場。監査の申請に要るプライバシーポリシーの置き場と重なる → #794 に書いた
+  - #275: サイト自身の Atom フィード（/feed.xml）。note の RSS を読む側とは重ならない → #795 に「重ならない」と書いた
+
+### 手順3: 起票（2026-12-21）
+
+- ラベルの一覧（REST）に「状況: 保留」（意図的に後回しにしている）がある。2件とも「状況: 保留」と、#792 と同じ「分野: 自動化」「分野: データ」を付けた。「対象:」は SNS ページに当たるものが無いので付けていない（SNR-01 と同じ）
+- #794「選手「SNS」ページに YouTube を足す（新着・ランキング、監査の申請）」: 決定（持ち越したもの: SNR-01・SNR-02 の YouTube の分と今回の持ち越し）／調べたこと（SNR-01 の YouTube の調べと設計案 (c)、SNR-02 の「YouTube Data API の呼び出し箇所」の表、監査の申請フォームの必須の項目〈チャット側が 2026-12-19 に読んだ、写しの取得日 2026-12-16〉、YouTube API Services のプライバシーポリシーのページが無いこと、英文の下書きは平野さんの手元）／重なり（#740）／再開するときに最初に決めること（監査を申請するか・新着だけを出すか・今の値の表を出すか・X との並べ方）
+- #795「選手「SNS」ページに note を足す（新規開設・新着記事）」: 決定（SNR-01 の note の分と今回の持ち越し）／調べたこと（205人、robots.txt、フォロワー数・スキ数は取らない、RSS 25件で開設日なし、ID を初めて見た日で代える、設計案 (d)）／重なり（#741・#275・#748）／再開するときに最初に決めること（「新規開設」の日の取り方・頻度・出す場所）
+- 本文の末尾に `Chat-Ref: CHAT-1221-SNR-06`
+
+### 手順4: #792 を X だけに直した（2026-12-21）
+
+- 書き換える前の本文は手元に保存してから直した（消した YouTube・note の決定と調べは #794・#795 に写した）
+- 題: 「選手「SNS」ページ（X・YouTube・note のランキングと新着）を作る」→「選手「SNS」ページ（X のランキング）を作る」
+- 本文: X の決定（2026-12-19〜21）・X の調べ・進み（SNR-02〜05）・次に決めること（ページの作り）・関係（#794・#795 を足した）に直した。YouTube・note の決定は #794・#795 へ持ち越した旨を1行。PATCH の後に取り直した本文が送った本文と一致
+- ラベルは変えていない（「状況: 待ち」のまま。指示に変える指定が無いため）
+- コメント（分けた先の番号、末尾に `Chat-Ref: CHAT-1221-SNR-06`）: https://github.com/retroeater/mj/issues/792#issuecomment-7900734577
+
+### 手順1: 決定の記録（2026-12-21）
+
+- 起票した番号を書くため、手順3・4の後に書いた
+- docs/decisions/sns.md に「2026-12-21（CHAT-1221-SNR-06、範囲を X だけにし YouTube・note を分ける）」の節を足した。決定・持ち越しの参照（SNR-01・SNR-02 の節の該当の行を名指し、#794・#795）・作業中の回答（なし）・チャット側の前提（持ち越しの間は監査を申請しない、など）。元の節は書き換えていない
+- 変えたのは docs/logs と docs/decisions だけなので、サブエージェントのレビューの対象外
+
+### マージ（2026-12-21）
+
+- 差は docs/decisions/sns.md と docs/logs/CHAT-1221-SNR-06.md だけ（`git diff --name-only origin/cloudflare...HEAD`）
+- 最初の祖先の確かめは偽（ほかのセッションの push があった、db94029475）。`git merge --no-edit origin/cloudflare` で取り込み（衝突なし、9ad23d100e）、作業ブランチへ push して再 fetch し、真
+- `git push origin work/1221-snr:cloudflare`: db94029475..9ad23d100e。この追いの push はログだけ
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1221-snr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-SNR-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-snr
+- 確認用URL: なし
+- マージ: 済（9ad23d100e、cloudflare db94029475..9ad23d100e。ドキュメントのみ）
+- issue: #792（題と本文を X だけに直した）・#794（YouTube、起票）・#795（note、起票）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f5ba62d5）: https://github.com/retroeater/mj-logs/tree/main/guide/f5ba62d5
+ガイド文書（この版を写した時点の最新、mj 77aa6dad）: https://github.com/retroeater/mj-logs/tree/main/guide/77aa6dad
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f5ba62d5/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/77aa6dad/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/eea34e83.md
