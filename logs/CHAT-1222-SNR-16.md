@@ -102,15 +102,58 @@ Chat-Ref: CHAT-1222-SNR-16
   9. 実在しない日付を空（通す）にする
   - 初めは10件目に「`date_shape` で文字でない値を空の文字として扱う」を入れたが、数・真偽の値は文字にしても `YYYY-MM-DD` の形に合わないので同じ動き（落ちない）だった。その分岐を外し `sb.text(value)` だけにした
 
+### 3. 自己レビュー（docs/notes/self-review.md。新しい文脈のサブエージェント、2回）
+
+- 1回目（対象 0e92c4d02a）: 必ず直すものはなし。直すとよいもの4つ:
+  1. sync で対象外の人の行の取得日を見ないことを確かめるテストが無い（`latest` を `rows` にしても落ちない）→ `test_untargeted_metrics_dates_are_not_checked` を足した（388155a7ac。変異 `latest`→`rows` で落ちることを確かめた）
+  2. `DATE_RE`・`SHAPE_MAX` のコメントが【6】の取得日だけのまま → 今の使い方（【5】・見出し）に直した（388155a7ac）
+  3. sync の止まる場面のテストで `write_tab` を呼ばないことを確かめていない → 直していない。sync の `write_tab` は書く実行で `check_removal` の後にしか呼ばれず、確かめる位置を書く実行の中へ動かす変異はテストが落とす（レビューが確かめた）
+  4. （既存の箇所）sync の「履歴に写さない人」の内訳は【5】の状態の欄の値をそのまま出す。【5】は機械が書き、見出しも確かめるのでほぼ起きないが、手で行がずれると名前や数が出うる → 直していない。判断が必要なことに回した
+- 境界の確かめ（レビュー）: `0000-01-01`・`2026-02-29` は「実在しない日付」、`2024-02-29`・前後の空白・全角空白・改行付きは通る、全角の数字は `NNNN-NN-NN`、`20261221` など `fromisoformat` の受ける別の形は `DATE_RE` が先に弾く（`research_candidates.py` の `check_date` と同じ組み方）。月次で【5】の取得日を見ない読み方は妥当（【5】の取得日は `build_rows` の前回の組の選び方だけに使い、【6】の行と月の比べは今日の日付）
+- 2回目（対象 152d5b5984..388155a7ac）: 必ず直すものはなし。直すとよいもの1つ: 未来の日付（`2099-01-01`）は形も実在も正しいので通り、sync の run_date や【6】の最も新しい行がずれる → 決定の範囲（実在する日付か）の外なので直していない。判断が必要なことに回した
+- 2回目の後にコードは変えていない（この後のコミットはログと決定だけ）
+
+### 4. dry-run（作業ブランチ、update-sns-book.yml）
+
+- 起動の前に、進行中・待ちの実行は 47899610594（「候補の調べもの」、12-07 から待ちのまま）だけだった。ワークフローは dry_run 真のとき X_BEARER_TOKEN を空で渡し（ログで `X_BEARER_TOKEN: ` が空）、スクリプトは `--apply` が無ければ書かない
+- fe2e99b7ad（コードは 0e92c4d02a と同じ）:
+  - 50865835821（metrics・dry_run）: success。対象 857人・ランキングに載せない 0人・【6】853行・853人（取得日の形と実在の確かめを通った）・取得の前に分かる消す人 0人（上限 86人）・X API 0回・シートに書かない
+  - 50866005196（metrics・sync・dry_run）: success。【5】の取得日の確かめを通った・【5】から消す行 0行・写さない人 4人（非公開 4）・足す 0人・置き換え 853人・消す 0行（0人）・残す 0人 → 853行・シートに書かない
+- 388155a7ac（コードの最後のコミット）でやり直した:
+  - 50867589710（metrics・dry_run）: success。上と同じ数（対象 857人・【6】853行・853人・消す人 0人・X API 0回）
+  - 50867718299（metrics・sync・dry_run）: success。上と同じ数（消す 0行〈0人〉・置き換え 853人 → 853行・シートに書かない）
+- 止まる条件の「【5】【6】の今の取得日に形の崩れた値か実在しない日付がある」には当たらなかった（【6】853行・【5】の対象の人の空でない取得日のすべてが確かめを通った）
+
+### 5. 生成物の差・公開対象の検査
+
+- 50866167553（regenerate-page.yml、target_page all・dry_run・compare_ref origin/cloudflare、fe2e99b7ad。そのときの cloudflare は 152d5b5984 で作業ブランチの祖先）: 「再生成で変わったファイル（0 件）」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」。差が0なので cloudflare どうしの対照の実行は要らなかった
+- その後の 388155a7ac はコメントとテストだけの変更。生成のスクリプトで `fetch_x_metrics` を読み込むものは無い（`grep -rln fetch_x_metrics scripts` は本体と `lib/sns_book.py`・`lib/sheets_write.py` のコメントだけ）
+- 50866171432（check-assets.yml、fe2e99b7ad）: success。マージする HEAD でもやり直す（下の「6.」）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1222-snr-check
+- ログ: https://github.com/retroeater/mj/blob/work/1222-snr-check/docs/logs/CHAT-1222-SNR-16.md
+- 比較URL: https://github.com/retroeater/mj/compare/152d5b5984...work/1222-snr-check
+- 確認用URL: なし（ページは変えていない。この差分による生成物の差は 0）
+- マージ: 未（マージの前の確かめ中）
+- issue: #792
+- 判断が必要なこと:
+  - 未来の日付（`2099-01-01` など）は形も実在も正しいので止まらない。【5】にあれば sync の run_date が、【6】にあればその人の最も新しい行がずれ、一時の失敗の人が消えずに残りうる。今日より後の取得日でも止めるか
+  - sync の「履歴に写さない人」の内訳は【5】の状態の欄の値をそのまま出す（SNR-13 から）。【5】は機械が書き見出しも確かめるのでほぼ起きないが、手で行をずらすと名前や数が実行のログに出うる。決まった状態のほかは形だけを出すようにそろえるか
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b78439cc）: https://github.com/retroeater/mj-logs/tree/main/guide/b78439cc
+ガイド文書（この版を写した時点の最新、mj eb24b0ec）: https://github.com/retroeater/mj-logs/tree/main/guide/eb24b0ec
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b78439cc/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb24b0ec/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb24b0ec/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb24b0ec/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb24b0ec/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb24b0ec/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/eb24b0ec/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/6d4bd28d.md
