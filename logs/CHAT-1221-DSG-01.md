@@ -126,30 +126,34 @@ Chat-Ref: CHAT-1221-DSG-01
 - 00:38:50Z（16分後）まで `status: queued`・ジョブ0件のまま。concurrency の指定は無い。同じ時点で queued の run はほかに「候補の調べもの」（cloudflare、2026-12-07 作成）だけで、in_progress は0件。直前の run（「SNS ブックの更新」00:05Z）は success、「本番ビルド失敗の検知」（00:09Z）は skipped
 - 待機の上限（15分）を超えたので、マージせずに止めた。検査の success が無いので cloudflare へは push していない（成果物が未マージのため、ログの追いの push もしない）
 
+### 続き（CHAT-1221-DSG-03）
+
+- 止まった後の run 50700440966 は 2026-12-21T01:05:39Z に completed・success になっていた（作成から42分51秒。queued が長かった原因は確かめていない）
+- CHAT-1221-DSG-03 で、cloudflare を取り込んだ先頭 c25ef7fd3d で検査をやり直し（run 50708136175、約1分20秒で success）、cloudflare へマージした（`ae246f70ec..97b7eca0a5`）。経過は docs/logs/CHAT-1221-DSG-03.md
+
+
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1221-DSG-03
+- 状態: 完了 / 続き: CHAT-1221-DSG-03
 - ブランチ: work/1221-dsg
-- ログ: https://github.com/retroeater/mj/blob/work/1221-dsg/docs/logs/CHAT-1221-DSG-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1221-DSG-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-dsg
 - 確認用URL: なし
-- マージ: 未（マージ前の検査の run が queued のまま）
+- マージ: 済（97b7eca0a5。CHAT-1221-DSG-03 でマージした）
 - issue: なし
-- 判断が必要なこと:
-  - マージ前の検査（check-assets.yml の run 50700440966、work/1221-dsg の 3d81f1151c）が起動から16分 queued のままで、マージしていない。続きの指示で、その run（または作業ブランチの先頭での手動実行のやり直し）の success を確かめてから cloudflare へマージする。編集とテストは済み（経過のとおり）
-- 未確認の項目:
-  - run 50700440966 が queued のままの原因（GitHub 側の遅れか）。続きの指示のセッションが `gh api repos/retroeater/mj/actions/runs/50700440966` の status・conclusion を見る
+- 判断が必要なこと: なし（回答: 検査をやり直してマージした）
+- 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 619e9013）: https://github.com/retroeater/mj-logs/tree/main/guide/619e9013
+ガイド文書（この版を写した時点の最新、mj 97b7eca0）: https://github.com/retroeater/mj-logs/tree/main/guide/97b7eca0
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/619e9013/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/97b7eca0/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/619e9013.md
