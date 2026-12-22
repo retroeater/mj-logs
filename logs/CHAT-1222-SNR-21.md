@@ -192,15 +192,52 @@ Chat-Ref: CHAT-1222-SNR-21
   - 後のコミットはコメントと docs だけ
   - 生成のスクリプトで `fetch_x_metrics` を読むものは無い（`grep -rln fetch_x_metrics scripts` は本体と `lib/sns_book.py`・`lib/sheets_write.py` のコメントだけ）
 
+### 7. マージ
+
+- マージの条件（すべて満たした）
+  1. テスト 3788件 OK（skipped=1）・node 375 pass。変異 14通りすべて落ちる（経過「3.」）
+  2. 作業ブランチの dry-run 2本が success。対象 857人（800〜900人の内）、消す予定 0人（50966415305・50966542670）
+  3. 1人だけの試しで「最新のポストの日時 1/1人」（50967639386）
+  4. 生成物の差 0件（50966373953）
+  5. マージは 2026-12-22 04:0x UTC で、2027-01-01 02:00 JST より前
+- 公開対象の検査: 50967880771（823fa98a7f）success
+  - その後に cloudflare が docs だけ進んだ（36b931982f、私の変更したファイルと重ならない）ので `git merge --no-edit origin/cloudflare` で取り込んだ
+  - 取り込んだ HEAD fa8bf19043 で検査をやり直し、50968163122 が success。fetch_x_metrics の検査 139件 OK
+- 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真なのを確かめ、`git push origin work/1222-snr-postdate:cloudflare`（36b931982f..fa8bf19043）
+- マージの後: cloudflare の ref で mode metrics・dry_run 真（50968423967、fa8bf19043）が success。対象 857人、【5】の前回の値のある人 857人、【6】853行・853人（書く実行で見出しを移行する）、消す人 0人、X API 0回
+- #792 にコメントした（7936508497。issue は閉じていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-snr-postdate
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SNR-21.md
+- 比較URL: https://github.com/retroeater/mj/compare/b30219c908...fa8bf19043
+- 確認用URL: なし（ページは変えていない。生成物の差 0件）
+- マージ: 済み（cloudflare に fa8bf19043）。マージ後の cloudflare の dry-run 50968423967 は success
+- issue: #792（コメント 7936508497。閉じていない）
+- 判断が必要なこと:
+  - `scripts/lib/sheets_write.py` の `update_cells` の docstring が「予定表の【3】の予定IDの記入だけに使う」のまま。前から【2】の書き換えに使い、今回【6】の見出しにも使う。直すか（自己レビューの指摘。差分の外なので直していない）
+- 未確認の項目:
+  - 1/1 の月次（2027-01-01 02:00 JST）で確かめること:
+    - 見出しの移行: 【6】の見出しが10列（末尾に「最新のポストの日時」）になり、今ある 853行は変わらない。【5】の見出しが新しい形（30列）になる
+    - 日時の入った人数: 実行のログの「最新のポストの日時の入った人: n/m人」
+    - 前回の列: 【5】の「前回の取得日」〜「前回のメディア数」に 2026-12-21 の値が入る（「前回の最新のポストの日時」は空でよい）
+    - B-1 に追加の費用が無いか: Developer Console の 1/1 の「Post」の費用（平野さんが見る。カレンダーに登録済み）
+    - 1/1 の月次が成功したら、前の見出しを受ける暫定の分岐（`HEADER_BEFORE_LAST_POST`・`HISTORY_HEADER_BEFORE_LAST_POST`）を外す指示が要る
+  - 続きの指示の本数: SNR-08 から7本目（docs/notes/branch-operations.md「続きの指示の本数」。前提で回答済み）
+  - 1人の試しの実額（見込み $0.01）は Developer Console でしか見られない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 36b93198）: https://github.com/retroeater/mj-logs/tree/main/guide/36b93198
+ガイド文書（この版を写した時点の最新、mj fa8bf190）: https://github.com/retroeater/mj-logs/tree/main/guide/fa8bf190
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
