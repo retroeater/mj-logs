@@ -133,7 +133,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 `docs/redirect-counts/<YYYY-MM>.csv`（列 `path`・`status`・`count`・`count_non_bot`。公開しない、`.assetsignore` の `docs`）にコミットし、#568 に前月分と直近3か月の合計の表をコメントする。
 ファイル冒頭の `ENABLED` が `'true'` でないあいだは予約実行も dry-run。手動実行は入力 `dry_run`（既定は真）と `month`（YYYY-MM、空なら前月）。
 
-- **データセット: GraphQL Analytics API の `httpRequestsAdaptiveGroups`（ゾーン単位）。** `clientRequestPath_in` で転送元に絞り、`clientRequestPath`・`edgeResponseStatus` でまとめた `count`。CSV には出た状態コードをすべて書き、#568 のコメントは 301 の件数
+- **データセット: GraphQL Analytics API の `httpRequestsAdaptiveGroups`（ゾーン単位）。** `clientRequestPath_in` で転送元に絞り（HEAD は除く。下の「404 のパスごとの件数」）、`clientRequestPath`・`edgeResponseStatus` でまとめた `count`。CSV には出た状態コードをすべて書き、#568 のコメントは 301 の件数
 - **期間:** Adaptive のデータセットは「どのプランでも少なくとも31日」保持する（公式「GraphQL Analytics API — Limits」）。スクリプトは毎回 `settings` の `notOlderThan`・`maxDuration` を読み、月の始まりが保持期間より古ければ取れる所まで詰め（コメントに範囲を書く）、`maxDuration` ごとに分けて問い合わせる。31日の月は、1日 02:00 JST の実行で月の始まりの数時間が保持期間の外になりうる。90日は一度に取らず、月ごとの集計3つを足す
 - **ボット:** Pro でも GraphQL の `botManagementDecision` は値を返す（2026-12-21 の実測で `verified_bot`・`likely_human`・`likely_automated`・`automated`・`other`。CHAT-1221-BTS-01。ダッシュボードの Bot Analytics は Business 以上〈公式「Bot Analytics」〉）。転送の集計では使っておらず、`botManagementDecision` に切り替えるかは RDR の系列（#568）で判断する。今は `availableFields` に `userAgent` があれば、`userAgent_notlike` で除いた件数を `count_non_bot` に書く。除くのは `bot`・`crawl`・`spider`・`slurp`（先頭が大文字のものも）と、道具・自分たちの目印の UA（`curl`・`python-requests`・`Python-urllib`・`Go-http-client`・`HeadlessChrome`・`Playwright`・`node-fetch`・`axios`・`mj-internal`・`Wget`・`python-httpx`・`aiohttp`・`okhttp`・`Java/`・`libwww-perl`・`Scrapy`）を含む User-Agent（並びは `BOT_UA_PATTERNS`）と、空の User-Agent（`userAgent_neq: ""`）。道具の UA と空の UA を除くのは 2026-11 分から。`2026-10.csv` 以前の `count_non_bot` には自分たちの curl などが入っており、直近3か月の合計にも 2026-12 分まで混ざる。`like` が大文字・小文字を区別するかは公式に書かれていないため、区別する前提で書く。条件の数の上限も公式に無い。`userAgent` が無ければ空にし、総数で判断する（総数が0ならボット以外も0）
 - **旧 URL への 429 は調べない:** 2026-10 分で `houou_leagues`・`houou_results`・`ouka_leagues`・`ouka_results` に 429 が出ており、どれも「ボット以外」に残るが、出どころは調べない（削除の基準と #568 の表は 301 だけを数え、429 は Rate limiting が止めているため。2026-11-01 の決定）
@@ -145,6 +145,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 
 同じ実行・同じ期間（詰め・分け方・ボットの除外も転送と同じ）で、`edgeResponseStatus` が 404 の件数を `clientRequestPath` ごとに数える（クエリ文字列は扱わない。2026-12-15 の決定、docs/decisions/cloudflare.md）。
 
+- **HEAD は除く:** 全体・ボット以外の問い合わせに `clientRequestHTTPMethodName_neq: "HEAD"` を入れる（転送の件数の問い合わせも同じ。404 のページが候補を HEAD で確かめるため、下の「404 のページ」。2026-12 分から、CHAT-1222-RDR-17）
 - **CSV:** `docs/redirect-counts/<YYYY-MM>-404.csv`（列 `path`・`count`・`count_non_bot`）に、取れたパスをすべて書く（上位で切らない。2026-12-17 の決定）。1回の問い合わせは `settings` の `maxPageSize` 種類まで（件数の多い順）。どれかの窓で上限に届いたら、CSV の最後に `/` で始まらない行でその旨を書き、コメントにも出す（件数の少ないパスが欠け、合計は下限になる）。四半期は月ごとの CSV 3つを足して見る
 - **#568 のコメント:** 転送の表の後ろに「404 のパス」の節を足す。直せる見込みのある区分（`_redirects` の転送元・今あるページ・今あるページ〈末尾の `/` なし〉・今あるページ〈`.html` なし〉・過去にあったページ）の行だけを、ボット以外の件数の多い順に上位30行出し、全区分の合計（パスの種類・件数）の表を添える。抜き取りの間隔の平均も出す
 - **区分の付け方**（上から順に当てる。`scripts/fetch_redirect_counts.py` の `classify`。集計の月当時でなく実行時のリポジトリで付けるので、月の途中で直したものは転送元・今あるページに入る）:
@@ -173,7 +174,7 @@ ryoei.pro のすべての転送の一覧と、四半期ごとの棚卸しの手�
 
 - 有るディレクトリの末尾の `/` なし（ANL-04 の上位の `/houou/players` など）は `_redirects` が 301 にするので、404 のページには来ない
 - URL は `location.pathname` をそのまま使わず、区切ったパスから根の `/` で組み立て直す（`//` で始まるパスを外のオリジンへの URL にしない）
-- **HEAD の空振りは 404 として数えられる:** 上の階層などを HEAD で確かめて無かった分は、上の「404 のパスごとの件数」に、ブラウザの UA の 404（ボット以外）として入る（1回の 404 で多くて4件）。数えるときに HEAD を除く（`clientRequestHTTPMethodName`。数える側の RDR・ANL へはチャット側から伝える。2026-12-22 の決定、CHAT-1222-SRV-85）
+- **HEAD は数えない:** 上の階層などを HEAD で確かめて無かった分（1回の 404 で多くて4件）と、`<パス>.html` を HEAD で確かめて `_redirects` の転送元に当たった 301 は、上の「404 のパスごとの件数」と転送の件数のどちらにも入れない（`scripts/fetch_redirect_counts.py` が `clientRequestHTTPMethodName` が `HEAD` の要求を全体・ボット以外とも除く。2026-12 分から。2026-12-22 の決定、CHAT-1222-SRV-85・CHAT-1222-RDR-17）
 - 検査: `scripts/tests/js/not_found.test.js`（形ごとに候補が出ること・出ないこと、当たりの無い形では何も読まないこと、HEAD は多くて4回で当たったら止めること、`//` で始まるパスから外の URL を作らないこと、表示の decode、候補が無ければ枠を隠したままにすること、404.html の枠と入口）
 
 ### ics・RSS の取得回数（CHAT-1217-RDR-13）

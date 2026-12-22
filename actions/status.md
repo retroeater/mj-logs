@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 13:01 JST
+- 書き出した時刻: 2026-12-22 13:04 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 13:00 | workflow_dispatch | work/1222-snr-postdate | in_progress | #3045（50968163122） |  |
+| 2026-12-22 13:00 | workflow_dispatch | work/1222-snr-postdate | success | #3045（50968163122） | 1分13秒 |
 | 2026-12-22 12:59 | workflow_dispatch | work/1222-snr-postdate | success | #3044（50967880771） | 1分24秒 |
 | 2026-12-22 12:54 | workflow_dispatch | work/1222-srv-bootstrap | success | #3043（50967299432） | 1分27秒 |
 | 2026-12-22 12:54 | workflow_dispatch | work/1222-srv-bootstrap | success | #3042（50967221433） | 1分14秒 |
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 13:03 | check_run | cloudflare | skipped | #4568（50968536730） | 0分09秒 |
+| 2026-12-22 13:01 | check_run | cloudflare | skipped | #4567（50968298874） | 0分02秒 |
 | 2026-12-22 12:57 | check_run | cloudflare | skipped | #4566（50967712488） | 0分01秒 |
 | 2026-12-22 12:57 | check_run | cloudflare | skipped | #4565（50967696885） | 0分01秒 |
 | 2026-12-22 12:54 | check_run | cloudflare | skipped | #4564（50967293717） | 0分01秒 |
-| 2026-12-22 12:54 | check_run | cloudflare | skipped | #4563（50967190747） | 0分10秒 |
-| 2026-12-22 12:48 | check_run | cloudflare | skipped | #4562（50966391013） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -472,11 +472,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 13:02 | workflow_dispatch | cloudflare | success | #130（50968423967） | 0分35秒 |
 | 2026-12-22 12:57 | workflow_dispatch | work/1222-snr-postdate | success | #129（50967639386） | 0分38秒 |
 | 2026-12-22 12:49 | workflow_dispatch | work/1222-snr-postdate | success | #128（50966542670） | 0分54秒 |
 | 2026-12-22 12:48 | workflow_dispatch | work/1222-snr-postdate | success | #127（50966415305） | 0分51秒 |
 | 2026-12-22 11:45 | workflow_dispatch | work/1222-snr-lastpost | success | #126（50956796966） | 0分34秒 |
-| 2026-12-22 11:43 | workflow_dispatch | work/1222-snr-lastpost | success | #125（50956640997） | 0分51秒 |
 
 ## dependabot-updates
 

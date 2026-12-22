@@ -19,7 +19,7 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 
 - `grill-me` は「Skill ツールで `grilling` を呼ぶ」、`grill-with-docs` は「`grilling` と `domain-modeling` を呼ぶ」だけの skill。
   接頭辞なしの名前で呼ぶので、複写した名前のまま通る
-- `domain-modeling`・`grill-with-docs` は `CONTEXT.md` と `docs/adr/` を作る前提で書かれている。mj ではまだ作っていない
+- `domain-modeling`（`grill-with-docs` からも呼ばれる）は `CONTEXT.md` と `docs/adr/` を作る前提で書かれているが、mj では作らない。用語は `docs/notes/glossary.md`、決定は `docs/decisions/<分野>.md` に書くよう、SKILL.md に一段落を足した（下の「変更点」）
 - `cloudflare` は同じリポジトリの別の skill（`wrangler`・`workers-best-practices`・`nextjs-on-cloudflare` など）を名前やリンクで挙げるが、
   複写していない。SKILL.md 自身が「別の skill が無ければ公式ドキュメントを使う」としている（`../nextjs-on-cloudflare/SKILL.md` へのリンクは切れる）
 - `verifier-mj` は確かめ方の文書の節への入口だけを持つ（手順の正は各文書）。名前を `verify` にしないのは、組み込みの `/verify`（Claude Code 2.1.352。変更を実物で動かして確かめる skill で、`verifier-*`・`run-*` の skill を探して使う）を上書きするため。
@@ -35,7 +35,9 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 
 - どちらも複写・改変・再配布を許す。条件（MIT は著作権表示と許諾文、Apache-2.0 はライセンス文の同梱と変更の明示）を満たすため、
   各 skill のディレクトリに取得元の `LICENSE` を置いた。cloudflare/skills に `NOTICE` は無い
-- 変更点: 各 skill の `agents/openai.yaml`（Claude Code では使わない別ツール向けの設定）を除いた。ほかは取得時のまま
+- 変更点: 各 skill の `agents/openai.yaml`（Claude Code では使わない別ツール向けの設定）を除いた。SKILL.md は次の2つだけを直し、ほかは取得時のまま
+  - `domain-modeling`: 用語と決定の書く先を mj の文書にし、`CONTEXT.md`・`docs/adr/` を作らないとする一段落を足した（リポジトリの最上位は公開されるので、`CONTEXT.md` を作ると公開されるため）
+  - `grilling`: 事実の確かめは自分で行い、サブエージェントは多くのファイルにわたる広い検索だけに使うとした（元の文は、1ファイルで分かる事実にもサブエージェントを使わせるため）
 
 ## 更新するとき
 
@@ -46,7 +48,7 @@ mj で使う skill と hook の置き場所・入れ方・更新方法。実測�
 2. 取得物 `~/.claude/plugins/cache/claude-plugins-official/<plugin>/<版>/skills/...` から `.claude/skills/<skill名>/` へ複写し、
    `agents/` を除き、`LICENSE` を置く。sha は `~/.claude/plugins/installed_plugins.json` の `gitCommitSha`
 3. `claude plugin uninstall ...` と `claude plugin marketplace remove claude-plugins-official` で外す
-4. 差分を確かめてコミットする。skill 同士の呼び出し（`grill-me` → `grilling` など）が変わっていないかを見る
+4. 差分を確かめ、上の「変更点」の2つの直しを入れ直してからコミットする。skill 同士の呼び出し（`grill-me` → `grilling` など）が変わっていないかを見る
 
 skill を追加するときも同じ手順。追加すると description が毎セッション読み込まれる（下の「コンテキストの負荷」）。
 
