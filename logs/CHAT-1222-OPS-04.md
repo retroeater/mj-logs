@@ -50,15 +50,51 @@ CHAT-1222-OPS-03 が判断待ちで止めた差分（prompt-audit の #1・#3・
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。冒頭の雛形の行の欠けは無し
+- 同じ Chat-Ref のコミットは0件。`work/1222-ops-audit` は手元とリモートが同じ 5a59c42d7b で、OPS-03 の後に変わっていない
+- origin/cloudflare は b30219c908 のままで HEAD の祖先。取り込みは不要だった（衝突なし）
+
+### 手順1: 差分と検査
+
+- `git diff origin/cloudflare...HEAD --stat` は前提の8ファイルとこのログだけ。その後に足したのは docs/logs/CHAT-1222-OPS-03.md の回答と docs/decisions/operations.md の決定だけ
+- 4文書の上限の検査（check-assets.yml の該当の段の中身を手元で実行）: 終了コード0、警告なし。CLAUDE.md は 22315 bytes（警告域 25600）
+- `python3 -m unittest discover -s scripts/tests`: 3773件 OK（skipped 1）
+- check-assets.yml を作業ブランチで手動実行: run 50967003133（ca4e979cb3）success。その後に足したのはログと決定だけ
+
+### 手順3: マージ
+
+- `git push origin work/1222-ops-audit:cloudflare`: `b30219c908..34886c09c0`（fast-forward）
+- check-run「Workers Builds: mj」: success。本番の画面は見ていない（変えたのは公開しない文書と skill だけで、表示は変わらない見込み）
+- 34886c09c0 で起動されたワークフローは check-build-failure.yml（check_run で起動、ビルドの失敗が無いので skipped）だけ
+- regenerate-page.yml は起動されていない。マージの後に origin/cloudflare へ足されたコミットは無く、生成物の変更は無し
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-ops-audit
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-audit
+- 確認用URL: なし
+- マージ: 済（34886c09c0。`b30219c908..34886c09c0` の fast-forward）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 直した skill 2つの実際の動き（CHAT-1222-OPS-03 から続く）。次に `/grill-with-docs` か `/grilling` を使うときに、そのセッションの Claude Code が、用語が docs/notes/glossary.md に書かれ CONTEXT.md ができないことと、1ファイルで分かる事実をサブエージェントなしで調べることを見れば済む
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b30219c9）: https://github.com/retroeater/mj-logs/tree/main/guide/b30219c9
+ガイド文書（この版を写した時点の最新、mj b6432e36）: https://github.com/retroeater/mj-logs/tree/main/guide/b6432e36
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
