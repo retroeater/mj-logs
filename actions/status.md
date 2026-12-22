@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 14:17 JST
+- 書き出した時刻: 2026-12-22 14:21 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | in_progress | #3046（50979417192） |  |
+| 2026-12-22 14:19 | workflow_dispatch | work/1222-ops-switch | in_progress | #3047（50979958308） |  |
+| 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | success | #3046（50979417192） | 1分25秒 |
 | 2026-12-22 13:00 | workflow_dispatch | work/1222-snr-postdate | success | #3045（50968163122） | 1分13秒 |
 | 2026-12-22 12:59 | workflow_dispatch | work/1222-snr-postdate | success | #3044（50967880771） | 1分24秒 |
 | 2026-12-22 12:54 | workflow_dispatch | work/1222-srv-bootstrap | success | #3043（50967299432） | 1分27秒 |
-| 2026-12-22 12:54 | workflow_dispatch | work/1222-srv-bootstrap | success | #3042（50967221433） | 1分14秒 |
 
 ## check-build-failure.yml
 
@@ -427,11 +427,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | in_progress | #73（50979410102） |  |
+| 2026-12-22 14:18 | workflow_dispatch | work/1222-ops-switch | success | #74（50979737410） | 2分05秒 |
+| 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | success | #73（50979410102） | 1分47秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #72（47939705826） | 1分13秒 |
 | 2026-12-07 08:51 | workflow_dispatch | work/1207-pcr | success | #71（47718647338） | 1分13秒 |
 | 2026-12-07 08:38 | workflow_dispatch | work/1207-pcr | success | #70（47717383228） | 0分58秒 |
-| 2026-11-30 00:50 | workflow_dispatch | cloudflare | success | #69（46280682542） | 1分22秒 |
 
 ## sync-yotei.yml
 

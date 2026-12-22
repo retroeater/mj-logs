@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 14:17 JST（見た範囲: 2026-12-21 12:17 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-22 14:21 JST（見た範囲: 2026-12-21 12:21 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,8 +10,7 @@
 - 2026-12-22 08:52 regenerate-page.yml failure（workflow_dispatch・work/1222-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50929452463
 - 2026-12-22 13:32 regenerate-page.yml failure（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_sns（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50972862841
 - 2026-12-22 13:41 regenerate-page.yml failure（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_sns（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50974180634
-- 2026-12-22 14:16 sync-dojo-calendar.yml in_progress（workflow_dispatch・work/1222-ops-switch） https://github.com/retroeater/mj/actions/runs/50979410102
-- 2026-12-22 14:16 check-assets.yml in_progress（workflow_dispatch・work/1222-ops-switch） https://github.com/retroeater/mj/actions/runs/50979417192
+- 2026-12-22 14:19 check-assets.yml in_progress（workflow_dispatch・work/1222-ops-switch） https://github.com/retroeater/mj/actions/runs/50979958308
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -73,7 +72,7 @@
 - #506 予約実行の起動（最終更新 2026-12-21） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/481
 - 【新】#475 /live の未登録の名前（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/475
-- #426 道場部ゲストの取り込み（最終更新 2026-11-30） https://github.com/retroeater/mj/issues/426
+- 【新】#426 道場部ゲストの取り込み（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/426
 - #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-21） https://github.com/retroeater/mj/issues/357
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
