@@ -65,15 +65,101 @@ Chat-Ref: CHAT-1222-OPS-08
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。冒頭の雛形の行の欠けは無し。同じ Chat-Ref のコミットは0件
+- `work/1222-ops-routines` は手元にもリモートにも無かったので、origin/cloudflare（0b120bbec3）から作った
+- ログの push の前に、issue・文書・同期のコードを読んだ（規則はログの push が先。変更はしていない）
+- 同じ論点の issue は、クローズ済みも含めて検索して無し（出たのは #677・#426 と、関係の無い issue）。#677・#426 はどちらも open で、他セッションの着手中コメントは無かった
+- 未マージの work/ ブランチで docs/notes/chat-routines.md を変えているものは無し
+
+### 手順1: docs/notes/chat-routines.md
+
+「指示の種類ごとの確かめ」に同じ趣旨の項目は無かったので、「費用のかかる一括の実行（Claude API など）…」の次に1項目を足した。文面は前提の案のまま:
+
+> - Claude API のモデルを替える指示: 書く前に、応答が使えなかったとき・API がエラーを返したときに行やデータがどう残るかと、書き込まずに実際に呼べる試しがあるかを、実物（スクリプトとワークフロー）で確かめる。止まる条件に、実際の呼び出しの stop_reason（`max_tokens`・`schema_enforcement_failed` が出ない）と `max_tokens` の余裕を入れる（確かめずに書くと、前提の食い違いで実装の前に止まる）
+
+事例は書いていない（経緯は CHAT-1222-OPS-06 のログと docs/decisions/operations.md にある）。
+
+### 手順2: #677
+
+https://github.com/retroeater/mj/issues/677#issuecomment-7938906618 に材料を足した（要約であること・Sonnet の採否は未決定であることを書いた）。
+
+### 手順3: 手で直した 12/28 がどうなるか
+
+コードを読み（scripts/sync_dojo_calendar.py）、既存のテストの部品（`MidMonthUpdateTest`）で「同期が作った予定の名前だけを手で直した」状態を作って動かした（API・カレンダーには触れない使い捨てのスクリプト）。
+
+- 目印: `_is_ours()`（308〜310行目）は、予定の私的拡張プロパティ `ryoei=dojo` を見る。12/28 は CHAT-1222-OPS-07 の実行で「桜川姫子 → 白鳥翔」と「当日以降の変更」に出た。これは目印のある予定だけが入る `plan["updates"]`（272〜274行目）なので、12/28 には目印が残っている
+- 比べ方: `plan_changes()`（240〜275行目）は、画像の1か月分を当日以降のカレンダーと比べる。前回の画像との差は見ないので、画像で変わっていない日も、手で直してあれば「変更」に入る
+- 書く条件: `_sync_image()` の 180〜187行目。`--auto-update`（定期実行だけ）・書き込み済みの月・画像が変わった・変更が1件以上のとき。照合できない名前があるか、変更が `AUTO_UPDATE_LIMIT`（48行目、3件）以上なら通知だけ
+- 画像が変わったかは、保存した Last-Modified との比べだけで決める（`_sync_image()` の `result["changed"]`）
+- 範囲: `_first_open_day()`（299〜305行目）で当日から。前の日までは触らないので、おそれがあるのは 12/28 の朝の定期実行まで
+
+| 場面 | 12/28 | 通知 |
+|---|---|---|
+| A: 画像が同じ | 変わらない（API も呼ばない） | 出ない |
+| B: 画像が差し替わり、別の1日が変わった（違いは計2件） | **自動で「白鳥翔」に戻る** | 出る |
+| C: 同じ中身の画像の上げ直し（違いは 12/28 の1件） | **自動で「白鳥翔」に戻る** | 出る |
+| D: 画像が差し替わり、別の2日が変わった（計3件） | 変わらない。その後「カレンダーに書き込む」を付けて入力なしで手動実行すると戻る（175〜179行目） | 出る |
+| E: 前回の状態が消えた。画像は同じ | **自動で「白鳥翔」に戻る** | 出る |
+| F: 12/28 を目印の無い予定に入れ直した後の差し替え | 変わらない（`plan_changes()` の 263〜266行目。食い違いとして書くだけ） | 出る |
+| G: 差し替わった画像も「桜川姫子」 | 変わらない | 出る |
+
+- 手で直した名前を守る仕組みは無い（守られるのは、画像が変わらない間と、入力なしの手動の書き込みで保留が無いときだけ）
+- 画像は今も 2026-11-28 のまま（Last-Modified を確かめた）
+- #426 への記入: https://github.com/retroeater/mj/issues/426#issuecomment-7938906803
+
+### 見つけた食い違い（直していない。差分の範囲の外）
+
+場面 E は、次の2つの記述と違う。
+
+- docs/notes/dojo-guest-calendar.md「仕組み」: 「画像は変わっていないが読み取り結果が無い（キャッシュが消えた、…）ときは、読み直して保存する。通知は出さない」。実物は、状態が丸ごと消えると「変わった」と扱い、通知も自動の書き換えもする。記述どおりなのは、Last-Modified だけが残っているとき
+- CHAT-1222-OPS-07 の報告（私の記述）と、この指示文の前提: 「毎朝の定期実行は、画像が変わらないかぎり書かない」
+
+キャッシュが消える見込みの大きさは測れていない（この環境からは Actions のキャッシュの一覧を読めない）。12/22 の実行では残っていた。
+
+### 検査
+
+- `python3 scripts/run_tests_parallel.py`（`discover` と同じ件数であることを確かめて並行に回す。check-assets と同じ）: 3823件 OK、23秒
+- check-assets.yml の作業ブランチでの手動実行: 50984773232（4e34756e6f）success
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1222-ops-routines
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-routines
+- 確認用URL: なし
+- マージ: 済（下の「マージ」の行）
+- issue: #677・#426 にコメントを足した（本文・状態・ラベルは変えていない）
+- 足した項目: docs/notes/chat-routines.md「指示の種類ごとの確かめ」に、Claude API のモデルを替える指示の1項目（同じ趣旨の項目は無かった。文面は前提の案のまま）
+- 手で直した 12/28（桜川姫子）の動き:
+  - 画像が変わらない日は、そのまま
+  - 連盟サイトの画像が差し替わると、変わったのが別の日でも、違いが 12/28 を含めて2件までなら自動で「白鳥翔」に戻る（同じ中身の上げ直しでも戻る）。3件以上なら通知だけ
+  - 前回の状態（Actions のキャッシュ）が消えたときは、画像が同じでも戻る。「画像が変わらないかぎり書かない」という CHAT-1222-OPS-07 の報告は、この場合に当てはまらず、誤りだった
+  - 戻ったときは #426 に通知が出る。おそれがあるのは 12/28 の朝の定期実行まで。手で直した名前を守る仕組みは無い
+- 判断が必要なこと:
+  - (1) 12/28 が「白鳥翔」に戻るのを防ぐか
+    - 案1（おすすめ）: 平野さんがカレンダーで 12/28 の予定を消し、「桜川姫子（道場部）」の終日の予定を新しく作る（複製ではなく新規。複製だと同期の目印が残るかを確かめていない）。同期は目印の無い予定を変えないので、確実に防げる。コードの変更は要らない。説明欄の X の URL は、消す前に写しておく
+    - 案2: 何もしない。12/28 の朝までに画像が差し替わるか状態が消えたときだけ起き、#426 の通知で気づける。気づいたら手で直す
+    - 案3: 手で直した名前を守るようにコードを直す。予定には同期が書いた名前も残っているので、見分けられる見込み。次からも効くが、「画像が差し替わったときは画像を正とする」という今の決まりを変えることになる
+  - (2) 前回の状態が消えたとき、画像が同じでも自動で書き換える動きを直すか（文書 dojo-guest-calendar.md の記述と違う）
+    - 案1（おすすめ）: コードを直し、前回の状態が無いときは通知だけにする。小さい直しで、手直しを黙って戻す場面が1つ減る
+    - 案2: 動きは変えず、文書の記述を実物に合わせる
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 85414887）: https://github.com/retroeater/mj-logs/tree/main/guide/85414887
+ガイド文書（この版を写した時点の最新、mj a7bc2415）: https://github.com/retroeater/mj-logs/tree/main/guide/a7bc2415
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
