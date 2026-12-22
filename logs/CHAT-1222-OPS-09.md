@@ -67,15 +67,95 @@ CHAT-1222-OPS-08（docs/logs/CHAT-1222-OPS-08.md、判断待ち）の続き。�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けは無し。同じ Chat-Ref のコミットは0件
+- `work/1222-ops-dojo` は手元にもリモートにも無かったので、origin/cloudflare（1baacdda31）から作った。前提の a7bc2415fc から、対象の3ファイルは変わっていない
+- 未マージの work/ ブランチで対象の3ファイルを変えているものは無し
+- #426 は open。CHAT-1222-OPS-08 の着手中コメントはこのセッションのもので、結果のコメントが後に付いている
+- docs/logs/CHAT-1222-OPS-08.md の状態に続きを、「判断が必要なこと」に回答（(1) 案1・(2) 案1）を足した
+
+### 直したこと（scripts/sync_dojo_calendar.py の `_sync_image()`）
+
+- 定期実行の自動更新の枝に、条件を1つ足した: その画像の記録が無く、同じ月・同じ種別の画像の記録も無い（`_saved_image()`）ときは、`result["auto"]` に「前回の状態が無く、画像が差し替わったかを確かめられません」を入れて書き込まない
+- 選んだ形と理由:
+  - 「その URL の記録が無い」だけで見分けると、差し替えで画像の URL が変わったときの自動の書き換えまで止まる。それは変えない動きなので、同じ月の別の URL の記録が残っていれば差し替えとみなす
+  - 通知と反映は、今の「保留」（照合できない名前・3件以上）と同じ枝に入れた。通知の文・ワークフロー・手動での反映のしかたを変えずに済むため
+- docs/notes/dojo-guest-calendar.md: 自動で直さない場合に「前回の状態にその月の画像の記録が無いとき」を足し、キャッシュが消えたときの記述（「通知は出さない」）を実物に合わせた
+
+### 検査
+
+- 足した検査は2本（scripts/tests/test_dojo_guest.py）
+  - `test_前回の状態が消えたら自動更新せず保留にして通知する`: 状態が無い・画像は同じ・書き込み済みの月・手で直した1件。直す前のコードで落ち（書き換えが1回呼ばれる）、直した後に通る。次の日の実行が何もしないことも見る
+  - `test_差し替えで画像のURLが変わっても自動更新する`: 今の動きを守る検査。直す前でも通る
+- 既存の検査は変えていない。test_dojo_guest は77件 OK（差し替えの自動の書き換え・新しい月の初回・手動実行を含む）
+- 全件: `python3 scripts/run_tests_parallel.py` で 3826件 OK、21秒（`discover` と同じ件数であることを確かめる形）。この後に変えたのはコメントと文書だけで、test_dojo_guest を回し直した
+- check-assets.yml の手動実行: 50990268838（a0a6d837ab）success、50990541250（f923279799）success
+
+### 手動実行（`apply` なし）
+
+- sync-dojo-calendar.yml: run 50990271703（a0a6d837ab。後の f923279799 との差はコメントと文書だけ）success。12月分の画像と月を指定し、URL の末尾に `?ops09=1` を付けた（入力なしでは画像が前回と同じで、カレンダーを読まずに終わるため）
+- Claude API を1回呼んだ（`end_turn`、入力 2,086・出力 635 トークン、約 $0.021）。カレンダーには書いていない。#426 に通知が1件付いた
+- 手動実行には `--auto-update` が付かないので、今回足した枝は通らない。枝の動きは検査で確かめた
+
+### 12/28 の予定
+
+- 手動実行の結果: 12月の予定は21件（1日1件）。12/28 は「桜川姫子 → 白鳥翔」が「当日以降の変更」に出て、「手で入れた予定との食い違い」は無し。同期の目印のある予定が残っている
+- 公開のカレンダー（iCal）でも、12/28 は1件だけで、作成は 2026-11-29（同期が書き込んだ時刻）、最後の変更は 2026-12-01
+- 結論: まだ作り直されていない
+
+### 自己レビュー（新しい文脈のサブエージェント、往復2回）
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目: 要修正 | 無し |
+| 保留の印が残るので、後日の入力なしの手動の書き込み（次の月の初回など）で、手で直した予定が戻る | 意図どおり（指示の示した「保留」の扱い。今の保留と同じ性質）。`## 報告` に書いた |
+| 文書の「読み直した結果をそのまま書き込む」が、書き込み済みの月・入力なしの実行に当てはまらない | 直した（f923279799） |
+| 任意: コメントに、同じ月の記録を見る理由を足す | 直した（f923279799） |
+| 差分の外: サーバーが Last-Modified を返さない日があると、同じ画像でも「変わった」になる | 見送り（今回の範囲の外。実際に起きた例は確かめていない）。`## 報告` に書いた |
+| 2回目: 要修正 | 無し |
+| 任意: コメントの「今までどおり」を削る | 見送り（動きに関わらず、2回目の後にコードを変えないため） |
+
+### マージ
+
+- `git push origin work/1222-ops-dojo:cloudflare`: `1baacdda31..a80892ac9e`（fast-forward。取り込みの衝突は無し）
+- check-run「Workers Builds: mj」: success。本番の画面は見ていない（変えたのは公開しないファイルだけ）
+- マージで起動されたワークフロー: check-build-failure.yml が skipped（ビルドの失敗が無いため）。ほかは起動されていない
+- 生成物の変更は無し（マージの後に origin/cloudflare へ足されたコミットは無い）
+- #426 に結果をコメントした: https://github.com/retroeater/mj/issues/426#issuecomment-7939811703
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-ops-dojo
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-dojo
+- 確認用URL: なし
+- マージ: 済（a80892ac9e。`1baacdda31..a80892ac9e` の fast-forward。生成物の変更は無し）
+- issue: #426 に結果をコメントした（ほかに、確かめの実行の通知が1件付いた）
+- 直した動き: 前回の状態に、その月の画像の記録が無いとき、定期実行は通知だけにして、書き込み済みの月を自動では書き換えない。画像が実際に差し替わったときの自動の書き換え・新しい月の初回・手動実行の動きは変えていない
+- 選んだ形と理由:
+  - 同じ月の画像の記録が別の URL で残っていれば、差し替えとみなして自動で直す。URL の記録の有無だけで見分けると、差し替えで URL が変わったときの自動の書き換えまで止まるため
+  - 通知の後の扱いは、変更が3件以上のときの「保留」と同じ。通知の文とワークフローを変えずに済むため
+- 12/28 の確かめ: 予定は「桜川姫子（道場部）」の1件だけだが、11/29 に同期が作った予定（目印つき）のまま。手で入れた予定ではない
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 12/28 は未作業。平野さんが予定を消して作り直すまでは、画像が差し替わると「白鳥翔」に戻ることがある（12/28 の朝の定期実行まで）
+  - 残る道筋（今回は変えていない）: 「保留」の印は反映するまで消えない。保留の通知が出た後に、次の月の初回のために「カレンダーに書き込む」を付けて入力なしで手動実行すると、当月の手で直した予定も画像の名前に戻る。今は保留は無い見込み（12/22 の時点で、12月の画像は 11/28 から変わっていない）。作り直した後の 12/28 はこの影響を受けない
+  - 連盟サイトが画像の更新日時（Last-Modified）を返さない日があると、同じ画像でも「変わった」と扱われる作り。実際に起きた例は確かめていない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1baacdda）: https://github.com/retroeater/mj-logs/tree/main/guide/1baacdda
+ガイド文書（この版を写した時点の最新、mj e6a8e968）: https://github.com/retroeater/mj-logs/tree/main/guide/e6a8e968
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e6a8e968/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e6a8e968/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e6a8e968/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e6a8e968/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e6a8e968/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e6a8e968/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
