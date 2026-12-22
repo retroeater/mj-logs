@@ -145,15 +145,61 @@ Chat-Ref: CHAT-1222-SNR-22
 - WebKitGTK 2.52 の 360px（`docs/notes/cloud-sessions.md`「WebKit（Safari 相当）で撮る」の wk390.py、明暗 × トップ・フォロワー数・所属ごと）: はみ出し 0、行の 21 点すべて名前のリンク、@ID の 7 点すべて @ID、先頭のチップは押せる。`::after` の高さは行の高さと同じ
 - 画面の写真はログに載せない（指示）
 
+### 7. 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目（`origin/cloudflare...HEAD`、ログと style.min.css を除く）:
+
+| 指摘 | 扱い |
+|---|---|
+| 【5】の隠れた行のまま入れると、マージの push・週次の all・update-sns-book の regenerate で `pro_sns` が飛ばされ、regenerate-page.yml が失敗し続ける（要修正、マージの前提） | 意図どおり（マージしない。判断待ちに書いた） |
+| search.json の所属・入会期・写真の位置を検査なしで写している（`generate_pro_sns.py` の定数） | 直した（6a2baef4ba。`lib/pro_search.py` に置き、`test_pro_pages.py` の `test_search_index_positions` で位置を確かめる） |
+| 効いていない検査（`test_detects_a_link` が定数どうしの比べ、生成物の noindex が 0 件で通る、相対リンクを拾わない） | 直した（6a2baef4ba。正規表現 `LINK` とその検査、生成物が無ければ skip） |
+| 分岐の検査が無い（列はあるが全員空・`number()` の bool と負・読めない取得日・0人で止まる） | 直した（6a2baef4ba。それぞれ実装を壊すと落ちることを確かめた） |
+| 退会・改名で、次の all まで古い slug へ張る。`簡略化:` が無い | 直した（6a2baef4ba。コメント） |
+| 同じ順位を上限なしで含める | 意図どおり（決定「上位N位までの同率は含める」。報告の未確認の項目に書いた） |
+| @ID を押しても行全体が押した色になる | 見送り（見た目だけ。#792 にコメント） |
+| ページの一覧の表に行が無い | 直した（babc4fa69a） |
+| 書き方の提案5件（「5名以上」の直書き・`has_last_post` が本番で使われない・`DIVISIONS[0]` の暗黙の参照・`dict(zip)` を2回・説明文の「連盟」の重なり） | 1件目は直した（6a2baef4ba）。説明文は仮置きの一覧に入れた。残りは #792 にコメント |
+
+2回目（`766c396feb..HEAD`）: 挙動の指摘なし。実装を壊した9通りすべてで新しい検査が落ち、`LINK` は公開のファイル 6,101 件で誤検知 0。書き方の提案4件（空行の数2件・`簡略化:` の文の言い回し・`LINK` が拾わない形）は直さず #792 にコメント（docs/notes/self-review.md「収束」）。
+
+- 全体: `python3 -m unittest discover -s scripts/tests` OK（skipped=2。増えた1件は生成物が無いときの `test_generated_pages_are_noindex`）
+
+### 8. 公開の issue と決定
+
+- 公開の issue #797 を起票した（本文は docs/new-page-checklist.md の段2の写し。公開の条件に 1/1 の月次の成功・月次の後の再生成のつなぎ・平野さんの実機の確かめ）
+- docs/decisions/sns.md に CHAT-1222-SNR-22 の節を足した
+- マージしない（条件 (4)(6) を実データで確かめられず、【5】の隠れた行のまま入れると定期の再生成が失敗し続けるため）。未マージのコードがあるので、ログも cloudflare に入れない（docs/notes/branch-operations.md「マージするとき」）
+
+## 報告
+
+- 状態: 判断待ち（【5】X数値の隠れた行で、実データでの生成が止まる。マージしていない）
+- ブランチ: work/1222-snr-page
+- ログ: https://github.com/retroeater/mj/blob/work/1222-snr-page/docs/logs/CHAT-1222-SNR-22.md
+- 比較URL: https://github.com/retroeater/mj/compare/168d1a6b00...work/1222-snr-page
+- 確認用URL: なし（本番に入れていない。マージの後は `/pro/sns/`・`/pro/sns/followers/`・`/pro/sns/following/`・`/pro/sns/posts/`・`/pro/sns/likes/`・`/pro/sns/tenure/`・`/pro/sns/posts-per-day/`・`/pro/sns/newest/`・`/pro/sns/office/`・`/pro/sns/joined/`）
+- マージ: しない。条件 (1)(2)(3)(5) は満たした。(1) テスト全件 OK。(2) all の dry-run・compare 50974394843 で既存のページの差 0 件。(3) 10ページに noindex、ほかのページから張らない検査あり。(5) 作りものの値で 360px のはみ出し 0、折り返しは在籍者で最長の 11 字の名前 1 人だけ。(4)(6) は実データで確かめられていない（作りものの値と検査でだけ確かめた）
+- issue: #792（着手 7936870631、完了のコメントを書く。閉じていない）・#797（公開の issue を起票）
+- 判断が必要なこと:
+  1. SNS ブックの【5】X数値にフィルタか非表示の行がある（隠れた行 844行、2行目から）。共通の読み取り（`fetch_table()`）は、隠れた行があると黙って行を落とさないように止めるため、ページを作れない。平野さんがフィルタを解除するか、行を再表示してよいか。解除の後の続きの指示で、実データの生成・【5】の値の行数（800〜900）・条件 (4)(6) の確かめ・開設30日未満の人数・マージを行う。読み方を変えて避ける案（月次の取得と同じ書き込みの鍵で読む）は、共通の決まりを外れワークフローの鍵も変わるので採っていない
+  2. X の Brand Guidelines（about.x.com・help.x.com）がこのセッションから読めず、ロゴは docs.x.com の読めた範囲（ロゴの決まりはポストとタイムラインの表示だけ）で「出さない」にした。これでよいか
+- 未確認の項目:
+  - 仮置き（公開の前に決める。#797）: slug（`followers`・`following`・`posts`・`likes`・`tenure`・`posts-per-day`・`newest`・`office`・`joined`）、h1「SNSランキング」（pro/ の既存の語〈連盟プロ・SNS のアイコンの行〉と並べて紛らわしくないと見た）、title「〈部門〉 | SNSランキング | 連盟プロ | 日本プロ麻雀連盟 | ryoei.pro」、表の上の文「X（旧Twitter）の公開されている数値です。M月D日時点・取得できた N名の中の順位です。名前を押すと選手のページ、@ID を押すと X のプロフィールが開きます。」、説明文「日本プロ麻雀連盟の連盟プロの X（旧Twitter）のフォロワー数・ポスト数などのランキングです（M月D日時点）。」（「連盟」が重なる）、チップの名前（フォロワー・フォロー・ポスト・いいね・継続期間・1日のポスト・新しい順・所属ごと・入会期ごと）、表の値の列の見出し（いいねした数・1日あたり・開設日 など）、値の書き方（12,345／9.9年／12.3／2026/12/13）、継続期間の仮の文「1月の取得後に表示します」、所属は人数の多い順・入会期は期の古い順、行の高さ 76px（@ID の押せる高さ 44px のため）
+  - 開設30日未満の人が「1日あたりのポスト数」の上位20に入る人数: 実データで生成できず数えていない
+  - 同じ順位は上限なしで含める（継続期間は 0.1年刻みなので、20位に同じ値が多く並ぶことがありうる。決定どおり）
+  - 実機（Safari）での見え方: WebKitGTK の 360px で確かめただけ
+  - 続きの指示の本数: SNR-08 から8本目（docs/notes/branch-operations.md「続きの指示の本数」。論点はそれぞれ別）
+- エラー: regenerate-page.yml 50972862841・50974180634（target_page `pro_sns`）が FilteredSheetError で失敗（上の判断1）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 168d1a6b）: https://github.com/retroeater/mj-logs/tree/main/guide/168d1a6b
+ガイド文書（この版を写した時点の最新、mj d7dc7587）: https://github.com/retroeater/mj-logs/tree/main/guide/d7dc7587
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7dc7587/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7dc7587/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7dc7587/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7dc7587/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7dc7587/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d7dc7587/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
