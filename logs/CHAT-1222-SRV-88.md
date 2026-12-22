@@ -69,16 +69,27 @@ CHAT-1222-SRV-86 で書いた規則と記録に、その後に出た平野さん
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし（欠番の CHAT-1222-SRV-87 のコミットも無い）。#734 は open、他セッションの着手中コメントなし（最後は SRV-86 の判断待ち）。指示欄の末尾は指示文の最後の行と一致。雛形の行は揃っている。ガイド文に規則を足す分の「知見 → 選んだ層 → 理由」の表は前提にある
 - work/1222-srv-handover のリモートの先頭は SRV-86 の報告のコミット f266781fdb。origin/cloudflare との差分は SRV-86 の報告のファイル（.claude/rules/webkit.md・CLAUDE.md・docs/decisions の2つ・docs/notes の4つ・SRV-86 のログ）だけ
+- 手順1: #734 に着手のコメント（7934647774）。origin/cloudflare を merge で取り込み、衝突なし
+- 手順2: 直した行（変えた後。前後は git の差分の隣の行）:
+  - docs/decisions/operations.md の CHAT-1222-SRV-86 の節: 「未決（記録だけ）: 2つ目…と3つ目…は、平野さんがチャット側に問い返していて、まだ決まっていない」を、次の2行に置き換えた（前は「Bootstrap への依存を完全に無くす作業の前倒しは…」の行、後は「知見 → 選んだ層 → 理由…」の行）
+    - 「2026-12-22（CHAT-1222-SRV-88 で記録）: 3つ目（45問目）は A。属性・列の末尾を足すだけの差分は、ほかの系列への「マージの前の伝言」を「マージの後の知らせ」に替える。条件は「差分が追加だけ」「全テストが通る」の2つ。当たらない差分は、今までどおりマージの前に伝言で見てもらう（規則は docs/notes/chat-routines.md「ほかのセッションへの共有」）」
+    - 「2026-12-22（CHAT-1222-SRV-88 で記録）: 2つ目（伝言をプロジェクトの文書で渡す案）は見送る。今までどおり .md の添付で渡す」
+  - docs/decisions/site-review.md: CHAT-1222-SRV-86 の節の後に、新しい節「2026-12-22（CHAT-1222-SRV-88）」（Bootstrap Icons の決定・SRV-86 をマージする決定・作業中の回答: なし）。指示文の決定の文をそのまま写した
+  - docs/notes/chat-routines.md「ほかのセッションへの共有」: 「他のチャットへの伝言（返信を含む）は .md の添付で渡す」の行の後、「常設 issue（#304・#506・#568 など）に項目やコメントを足す指示は」の行の前に、指示文の文面の案のとおり1行
+  - docs/notes/chat-side-operations.md「作業ログの読み方」: 「平野さんが送るのは指示の完了報告（…）だけ（送らなくてもよい。…）。」の行を、「**平野さんは、指示を貼ったら「開始済み」と伝える**（チャット側が予約で読みに行く: `docs/notes/chat-routines.md`「期日とカレンダー」）。指示の完了報告（最終報告2行目の公開ログの URL）を送ることもある。単発の確認でも作業ログに書かせる。」に置き換えた（前は「サンドボックスに `git clone --depth 1 …`」の行、後の「**新しい会話の始めには送らない**…」の行は残した）
+  - CHAT-1222-SRV-86 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1222-SRV-88」にした
+- 上限のある文書の bytes: CLAUDE.md 22040（警告域 25600）・docs/handover.md 22336（同 25600）・docs/notes/chat-side-operations.md 22471 → 22480（同 25600）・docs/instruction-template.md 10595（同 12288）・`.claude/rules/*.md` の合計 4061（同 8192）。どれも警告域と純増の検知（警告域の 2KB 下）より下
+- 手順3: テスト Python `OK (skipped=1)`、JS `pass 375 / fail 0`。origin/cloudflare との差分のファイルは .claude/rules/webkit.md・CLAUDE.md・docs/decisions の2つ・docs/notes の4つ・SRV-86 と SRV-88 のログだけ
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 74478906）: https://github.com/retroeater/mj-logs/tree/main/guide/74478906
+ガイド文書（この版を写した時点の最新、mj 1d61e55d）: https://github.com/retroeater/mj-logs/tree/main/guide/1d61e55d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/74478906/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/74478906/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/74478906/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/74478906/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/74478906/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/74478906/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
