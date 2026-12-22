@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 08:20 JST（見た範囲: 2026-12-22 06:20 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 08:23 JST（見た範囲: 2026-12-22 06:23 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,9 +23,7 @@
 - 2026-12-23 03:37 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138355663
 - 2026-12-23 03:39 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138738428
 - 2026-12-23 03:39 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138742400
-- 2026-12-23 08:19 sync-books-calendar.yml in_progress（workflow_dispatch・work/1223-wkp-sync） https://github.com/retroeater/mj/actions/runs/51196211183
-- 2026-12-23 08:19 sync-birthday-calendar.yml in_progress（workflow_dispatch・work/1223-wkp-sync） https://github.com/retroeater/mj/actions/runs/51196215492
-- 2026-12-23 08:19 sync-yotei.yml in_progress（workflow_dispatch・work/1223-wkp-sync） https://github.com/retroeater/mj/actions/runs/51196219806
+- 2026-12-23 08:22 check-assets.yml in_progress（workflow_dispatch・work/1223-uix-houou） https://github.com/retroeater/mj/actions/runs/51196688985
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -41,6 +39,8 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1223-CFU-03.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-03.md
+- CHAT-1223-GHF-03.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-03.md
 - CHAT-1223-UIX-09.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-09.md
 - CHAT-1223-WKP-85.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-85.md
 
