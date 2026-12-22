@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 01:59 JST
+- 書き出した時刻: 2026-12-23 02:03 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 02:02 | workflow_dispatch | work/1223-aiv | in_progress | #3094（51117299655） |  |
 | 2026-12-23 01:55 | workflow_dispatch | work/1223-qiz | success | #3093（51115870582） | 1分31秒 |
 | 2026-12-23 01:53 | workflow_dispatch | work/1223-qiz | success | #3092（51115511982） | 1分16秒 |
 | 2026-12-23 01:51 | workflow_dispatch | work/1223-qiz | success | #3091（51114860355） | 1分34秒 |
 | 2026-12-23 01:50 | workflow_dispatch | work/1223-ykw-morning | success | #3090（51114805944） | 1分22秒 |
-| 2026-12-23 01:50 | workflow_dispatch | work/1223-pfm | success | #3089（51114708881） | 1分30秒 |
 
 ## check-build-failure.yml
 
@@ -291,7 +291,7 @@
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-23 01:57 | push | cloudflare | success | #1616（51116259257） | 1分01秒 |
-| 2026-12-23 01:56 | workflow_dispatch | work/1223-aiv | in_progress | #1615（51116074028） |  |
+| 2026-12-23 01:56 | workflow_dispatch | work/1223-aiv | success | #1615（51116074028） | 4分15秒 |
 | 2026-12-23 01:52 | push | cloudflare | success | #1614（51115191433） | 1分48秒 |
 | 2026-12-23 01:48 | push | cloudflare | success | #1613（51114316123） | 3分53秒 |
 | 2026-12-23 01:41 | workflow_dispatch | work/1223-wkp-photo | success | #1612（51112656627） | 3分45秒 |
@@ -342,7 +342,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:43 | workflow_dispatch | work/1223-aut-wait | in_progress | #92（51113221851） |  |
+| 2026-12-23 01:43 | workflow_dispatch | work/1223-aut-wait | success | #92（51113221851） | 18分44秒 |
 | 2026-12-22 04:00 | workflow_dispatch | cloudflare | success | #91（50875453368） | 16分35秒 |
 | 2026-12-21 04:00 | workflow_dispatch | cloudflare | success | #90（50666648885） | 21分12秒 |
 | 2026-12-20 04:00 | workflow_dispatch | cloudflare | success | #89（50526978246） | 17分56秒 |

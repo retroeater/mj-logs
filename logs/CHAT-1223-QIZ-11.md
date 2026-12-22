@@ -151,15 +151,58 @@ Chat-Ref: CHAT-1223-QIZ-11
 - 要修正なしのため2回目のレビューは行わない
 - docs/notes を変えた後の HEAD（70f71d00df）で check-assets.yml を再実行（run 51114425480）
 
+### マージ
+- push の直前に `origin/cloudflare` が3回進んだ（work/1223-wkp-photo・work/1223-gdi・work/1222-uix のマージ、`chore: regenerate …`、ログ）。そのたびに `git merge origin/cloudflare` で取り込んだ。衝突は無く、quiz の各ファイル・static-generation.md・decisions/quiz.md に重なる変更も無かった
+  - 取り込み後: `python3 -m unittest discover -s scripts/tests` → Ran 3882 tests、OK (skipped=1)。`node --test scripts/tests/js/*.test.js` → pass 402 / fail 0
+  - check-assets.yml: run 51114860355（253332d7b1）・51115511982（c12b113188）・51115870582（36adfd1b9b）がすべて success。最後の取り込み（949ac633f7 まで）はログだけ
+- `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめてから `git push origin work/1223-qiz:cloudflare` → `949ac633f7..5d5c47ba9f`
+- check-runs: 5d5c47ba9f の Workers Builds: mj が completed / success
+
+### 本番の確かめ（UA に mj-internal。scratchpad の prod11.js、390×844、2026-12-23 2時台 JST）
+- `curl` で確かめた: /quiz/ の HTML に `id="quiz_past"` と `id="quiz_next"`、/quiz/2026-12-22/ に `<a id="quiz_prev" href="/quiz/2026-12-21/" data-day="2026-12-21" hidden>`、/assets/quiz.js に `function showPast` がある
+- Playwright（記録の無い新しい端末）の結果:
+  - /quiz/ を答える前: 一覧は 12-22〜12-16 の7行がすべて「まだ」、残り時間は出ない
+  - 12-23 を当てた後: 「次の問題まで あと 22時間2分」、投稿文「🟩⬛⬛⬛⬛ ヒント1つで正解 · 今月 1日目」
+  - /quiz/2026-12-22/ を後から当てた後: 印 `{"g":[["maiko.saito.26","齋藤麻衣子"]],"k":1,"l":1}`、投稿文「🟩⬛⬛⬛⬛ ヒント1つで正解」（日数なし）、残り時間は出ない、「前の問題」は /quiz/2026-12-21/
+  - /quiz/ を開き直した後: 12-22 の行が「ヒント①で正解」、残り時間は出たまま
+- #279 に完了のコメント（issuecomment-7959814276。外した対象・計測の仮置き・レビューの提案5件を移した）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-qiz
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-QIZ-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/949ac633f7...5d5c47ba9f
+- 確認用URL: なし（マージ済み。本番で確かめた）。平野さんが iPhone で見る本番の未公開の URL と正しい見え方:
+  - https://ryoei.pro/quiz/
+    - 答える前: 問題の面の下に見出し「過去の問題」と7行（#7 12月22日（火）〜#1 12月16日（水））。右端は記録の結果（「まだ」など）
+    - 答え終えた後: 共有のアイコンの下に灰色の小さい字「次の問題まで あと ◯時間◯分」（1時間を切ると「あと ◯分」、0時を過ぎると「新しい問題が出ました」のリンク）
+    - 今日より後の日は一覧に出ない
+  - https://ryoei.pro/quiz/2026-12-22/
+    - 答えた後: 投稿文の2行目に「· 今月 N日目」が付かない。残り時間は出ない
+    - 一番下に「前の問題」「今日の一問へ」の2つのリンク
+    - /quiz/ に戻ると、一覧の 12月22日 の行に結果（例「ヒント①で正解」）が出て、「12月に答えた日数」は増えない
+  - Code が決めた仮置き:
+    - 一覧の結果の色は、当てた＝緑・外れ＝赤・途中とまだ＝灰色。行の右端に › は付けない
+    - 一覧は「12月に答えた日数」の行の下に置く
+    - 残り時間の文言は「次の問題まで あと 3時間12分」。ちょうどの時間は「あと 3時間0分」。分は切り上げ
+    - 「前の問題」は「今日の一問へ」の左に置く
+    - 今日の問題を開いたまま0時を過ぎてから答えたときは、後から答えた日として計測の「答えた」も送らない
+- マージ: 済み（`949ac633f7..5d5c47ba9f`。check-assets.yml は 36adfd1b9b で success。その後の取り込みはログだけ）
+- issue: #279（完了のコメント）
+- 判断が必要なこと: なし（#279 に移した）
+- 未確認の項目: iPhone の実機での見え方（Linux の Chromium で 390×844 を撮っただけ）。平野さんが上の2つの URL を開いて見る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 07e45496）: https://github.com/retroeater/mj-logs/tree/main/guide/07e45496
+ガイド文書（この版を写した時点の最新、mj 5d5c47ba）: https://github.com/retroeater/mj-logs/tree/main/guide/5d5c47ba
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
