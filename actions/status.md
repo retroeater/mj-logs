@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 08:23 JST
+- 書き出した時刻: 2026-12-23 08:26 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 08:22 | workflow_dispatch | work/1223-uix-houou | in_progress | #3166（51196688985） |  |
+| 2026-12-23 08:25 | workflow_dispatch | work/1223-wkp-sync | in_progress | #3168（51197370648） |  |
+| 2026-12-23 08:22 | workflow_dispatch | work/1223-cfu-watch | success | #3167（51196790120） | 2分05秒 |
+| 2026-12-23 08:22 | workflow_dispatch | work/1223-uix-houou | success | #3166（51196688985） | 1分05秒 |
 | 2026-12-23 08:16 | workflow_dispatch | work/1223-uix-houou | success | #3165（51195567224） | 1分01秒 |
 | 2026-12-23 08:14 | workflow_dispatch | work/1223-aiv-ref | success | #3164（51195264371） | 0分57秒 |
-| 2026-12-23 05:12 | workflow_dispatch | work/1223-yta-yakuman | success | #3163（51158678026） | 1分10秒 |
-| 2026-12-23 04:02 | workflow_dispatch | work/1223-aiv-ref | success | #3162（51143544859） | 1分11秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 08:26 | check_run | cloudflare | skipped | #4834（51197421799） | 0分01秒 |
+| 2026-12-23 08:24 | check_run | cloudflare | skipped | #4833（51197181169） | 0分01秒 |
+| 2026-12-23 08:23 | check_run | cloudflare | skipped | #4832（51196926662） | 0分01秒 |
+| 2026-12-23 08:23 | check_run | cloudflare | skipped | #4831（51196854148） | 0分06秒 |
 | 2026-12-23 08:20 | check_run | cloudflare | skipped | #4830（51196359595） | 0分09秒 |
-| 2026-12-23 08:16 | check_run | cloudflare | skipped | #4829（51195676726） | 0分01秒 |
-| 2026-12-23 08:15 | check_run | cloudflare | skipped | #4828（51195443994） | 0分11秒 |
-| 2026-12-23 08:14 | check_run | cloudflare | skipped | #4827（51195225865） | 0分10秒 |
-| 2026-12-23 08:11 | check_run | cloudflare | skipped | #4826（51194646523） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -107,6 +107,15 @@
 | 2026-12-17 05:02 | workflow_dispatch | work/1216-itj | success | #29（49891867501） | 2分12秒 |
 
 - #32 failure: ジョブ「check」 ステップ「実行」
+
+## check-site-down.yml
+
+- 名前: 本番ページの停止の検知
+- state: active
+
+| 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-23 08:26 | workflow_dispatch | cloudflare | in_progress | #1（51197428574） |  |
 
 ## check-wayhome.yml
 

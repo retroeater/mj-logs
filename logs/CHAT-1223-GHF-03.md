@@ -62,6 +62,45 @@ Open の issue（2026-12-23 に171件）のうち、約2か月動きの無いも
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 2026-12-23: 指示欄の末尾と指示文の最後の行の一致を確かめた。同じ Chat-Ref のコミット 0件、`GHF` は同じセッションの CHAT-1223-GHF-01 だけ。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い
+- 数え直し: Open 167件（前提 171）、`updated_at` が 2026-10-24（UTC）より前のもの 35件（前提 41）。差は 4件・6件で、止まる条件（10件以上）に当たらない。前提の41件から減ったのは、数えた後に更新・クローズされたため（下の #104・#259・#503 など）と見られる
+- 手順1: 35件の本文・コメントを全件読み、docs/decisions・docs/notes・コードの該当箇所と、Open の issue 167件の本文・コメントからの参照（1件につき新しい順でなく古い順に100コメントまで）を引いた。状態・本文は変えていない
+  - 平野さんの採否が同じ日に出ていたもの: docs/decisions/automation.md「2026-12-23（CHAT-1223-AUT-03、#700）」（#225 却下、#391 保留、#337・#580 採用）、docs/decisions/cloudflare.md「2026-12-23（CHAT-1223-CFU-01…）」（#554・#262 採用、#240 検討、#17 保留）、#798 の表（#261・#280 採用）
+  - 裏取り（閉じる候補）:
+    - #202: `docs/notes/site-findings.md`「favicon・apple-touch-icon の扱い」に、link が無くても iOS がルートの画像を取りに来るので実害なしとある。題の meta は今どのページにも無い
+    - #273: `style.css` の「印刷」の節がナビを隠す（docs/decisions/site-review.md「2026-12-10（CHAT-1210-SRV-25）」）。issue が隠すとした `#searchBoxes`・`.mj-pager` は今のページに無い
+    - #281: 前提の #224 は 2026-12-09 に not planned で閉じた。取得日時は書かない作りになっている（`scripts/fetch_youtube_channels.py`、docs/notes/video-wayhome.md）
+    - #282: 対象の3つのうち埋め込みカード（#278）は not planned、RSS（#275）と一問の共有（#279）は UTM 無しで作られた（`feed.xml`・JS に `utm_` は0件）
+    - #291: 失敗の検知は `scripts/check_build_failure.py`・`check_bot_builds.py`、マージ済みの判定は `scripts/delete_merged_branches.py`、Chat-Ref の重複は `scripts/check_instruction.py`・`chat_ids.py` にある。issue の名前の3本（`check_delivery.py` など）は無い
+    - #419: (a) の困りごとのうち「止まった指示のログが別のマージで入る」は、ログを指示ごとに cloudflare へ入れる規則（docs/notes/branch-operations.md「マージするとき」）で無くなった。ブランチ名の例は docs/instruction-template.md にある
+    - #460: 目的の新サイト（#296）は閉じた。2026-11 の Search Console は、表示 54,933 のうち日本以外が 1,208（2.2%）、クリック 1,851 のうち 30（1.6%）
+    - #465: 再検討のきっかけは API の上限 50,000行。2026-11 の `query-page.csv` は 2,360行
+    - #468: 環境全般の記述は docs/notes/cloud-sessions.md と handover-archive-2026.md へ移り、`session-network.md` に残るのは User-Agent とシートの行番号だけ
+    - #512: `scripts/sync_all_logs.py` の削除は今も cloudflare の履歴だけを見る。ただしマージしない・取り下げる指示のログも cloudflare へ入れる規則になり、新しくは起きにくい。mj-logs の側に残っているログの有無は、この環境から一覧できず確かめていない
+  - 閉じる候補を受け皿として指す Open の issue・文書: 無し。根拠・経緯としての言及は #281（#239・#292・docs/notes/decisions-2026-09-13-review.md）、#282（#279）、#465（#304 のコメント）、#419（docs/instruction-template.md・docs/logs/_template.md の「(b)」）、#225（docs/notes/decisions-2026-09-13-review.md）
+- 手順2: 直前に `updated_at` を確かめ、12件すべてにラベルを付けた（飛ばしたもの 0件）。着手中のコメントがあった #797・#773・#726・#671・#654・#576 は、どれも後のコメントかログで作業の完了を確かめた
+
+  | issue | 付けたラベル |
+  |---|---|
+  | #797 | 分野: UI/UX、対象: pro |
+  | #773 | 分野: UI/UX |
+  | #768 | 分野: 整理・保守、対象: saikyo |
+  | #744 | 分野: データ、対象: ouka_leagues、対象: ouka_ranking |
+  | #726 | 分野: UI/UX、対象: resource_logs |
+  | #671 | 分野: SEO/AIO、対象: title |
+  | #667 | 分野: 整理・保守、対象: title |
+  | #654 | 分野: UI/UX |
+  | #614 | 分野: 整理・保守、対象: houou_results |
+  | #610 | 分野: 整理・保守 |
+  | #580 | 分野: 自動化 |
+  | #576 | 分野: UI/UX |
+
+  - 「対象:」に合うラベルが無かったもの: #773・#654（AI 検索）、#610（特定のページでない）、#580・#576（/study/）。前例（#586・#542・#592・#611）も「対象:」は無い
+  - マイルストーン「2026-09 月末確認」: Open の issue 0件（閉じた #298 だけ）を確かめて閉じた
+- 手順3: 読み取り `GET repos/retroeater/mj/issues/614/issue-field-values` は 200（値は空）。Open の167件に値の入った issue は無い。書くには欄の番号（`field_id`）が要る（GitHub の公式文書の検索結果の要約による）が、番号を返す `user/issue-fields` はこのセッションの GitHub の中継が 403 で断り（リポジトリの外の API のため）、`repos/retroeater/mj/issue-fields` は 404
+
 <!-- guide-links -->
 ---
 
