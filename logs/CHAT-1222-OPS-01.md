@@ -411,7 +411,9 @@ JSON schema のキーワード: S1〜S5 とも `type`・`properties`・`required
   - (ウ) 30日で本番 30回・54件・$0.14。Sonnet 5.6 も同額
 - 判断が必要なこと:
   - prompt-audit の #1〜#5 の採否。#2・#4・#5 は CLAUDE.md か `.claude/rules/` の規則を変え、#1・#3 は skill を変える。勧めは #1（作ると公開される）と #4（2つの規則の食い違い）を先に直すこと
+    - 回答（2026-12-22、平野さん。CHAT-1222-OPS-03）: #1・#3・#4・#5 を直す。#2 は今のままにする。#4 は `.claude/rules/workflows.md` の手順に揃え、CLAUDE.md に例外を書く
   - 朝の報告（スケジュール済みタスクと skill）も Opus 5.6 にするか
+    - 回答（2026-12-22、平野さん。CHAT-1222-OPS-03）: Opus 5.6 にした（タスクと skill とも）
   - 活用案 (ア)(イ)(ウ) の採否。勧めは、(ア) と (イ) は急がない、(ウ) は #677 の見直しと一緒に決める
   - (イ) の正確な内訳（種別ごと・確からしさごとの行数と、状態が空の対象キーの数）が要るか。要るなら、一度きりのスクリプトを作業ブランチに置く許可がいる
   - Console（Claude API の管理画面）で、ワークスペース Default と `ryoei-pro-oneoff` のデータ保持が標準（Standard data retention）かの確認。標準なら何もしなくてよい。(ア)(イ) を採るときだけ要る
@@ -423,12 +425,12 @@ JSON schema のキーワード: S1〜S5 とも `type`・`properties`・`required
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 201a56ac）: https://github.com/retroeater/mj-logs/tree/main/guide/201a56ac
+ガイド文書（この版を写した時点の最新、mj b30219c9）: https://github.com/retroeater/mj-logs/tree/main/guide/b30219c9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
