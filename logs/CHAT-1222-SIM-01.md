@@ -74,6 +74,98 @@ Chat-Ref: CHAT-1222-SIM-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。`SIM` の使用は全ブランチのコミット・ログとも0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- origin/cloudflare は指示文の 7d3a762 から 43ce22ebfd へ進んでいた。(A)〜(C) の前提は実物と一致
+- 同じ目的の open issue は無し（`security-check`・`workers.dev`・`Content-Length`・`zizmor`・「本文 上限 hit」で検索。当たった #304・#564・#601・#654 などは別の論点）
+- 未マージの work/ ブランチの重なり: 同じ行・関数・節を変えるものは無し。同じファイルの別の箇所は次のとおり
+  - work/1221-top: `workers/hit/src/hit.mjs` の名前の一覧（`NAMES`・`START_NAMES`）と `docs/notes/hit-worker.md` の名前の表。今回は `hit()` と「受け口」の手順2
+  - work/1103-ryo5・work/1222-slm・work/1223-aut: `docs/notes/github-actions.md` の別の行（`fetch-x-posts` の行、使用量、ランナーの選び方、morning.md の説明）
+
+### (A) セキュリティ検査の月1回の起動
+
+- `security-check.yml` に `workflow_call`（入力 `scheduled`）と、依存を入れない job `comment`（contents: read・issues: write）を足した。`run-monthly.yml` の job `security` から呼ぶ（`needs` なし・Secret なし）。`schedule.json` は変えていない
+- pip-audit は件数を数えるため JSON で受けるようにした。照会の失敗（結果なし）は、これまで Job summary に何も出なかったが、「調べられなかった」と出る。見つかっても失敗にしない動きは同じ
+- 手動実行: https://github.com/retroeater/mj/actions/runs/51102275450 は **failure**（success ではない）。落ちた段は「履歴の鍵の走査」だけで、今回の変更と無関係
+  - 件数: zizmor は Low 103件・Medium 2件、pip-audit は1件（pillow 13.0.0、CVE-2026-137940、直った版の記載なし）、履歴は当たり5件（既知4・新規1）
+  - 件数の出どころ: zizmor の件数と履歴はジョブのログ。Job summary の画面は API で読めないため、pip-audit の中身は同じコマンドを手元で動かして読んだ（ログの「Found 1 known vulnerability in 1 package」と一致）
+  - 新規の1件: 種類 `PRIVATE KEY`、コミット 5b7dad4f53（2026-12-15、cloudflare にマージ済み）、`workers/hit/test/weekly.test.mjs`。中身を見て、テストが `crypto.subtle.generateKey` で実行時に作る鍵の PEM の枠で、鍵そのものは書かれていないことを確かめた（既知の 54a0a0989 `workers/ask/test/weekly.test.mjs` と同じ形）
+  - 既知の一覧 `data/security/known-history-hits.txt` は、指示の差分の範囲の外なので変えていない
+- 落ちた run でも、ジョブのログに「Set output 'zizmor'・'pip_audit'・'history'」が出ており、件数は job の出力になっている。job `comment` は skipped（手動実行では #304 に書かない）
+- zizmor の件数は変更前 Low 101・Medium 2 → 変更後 Low 103・Medium 2。増えた2件はどちらも `self-repository`（リポジトリの中のワークフロー・部品を `./` で呼ぶ形。既存の101件と同じ種類）
+- コメントの段を手元で3通り（件数あり・全部空・全部0）動かし、文を確かめた。空のときは「不明(調べられなかった)」と出る
+
+### (B) 本番の workers.dev の URL
+
+- `wrangler.jsonc` に `"workers_dev": false`・`"preview_urls": true` を足した
+- 公式の文書（2026-12-22 に原文を取得）
+  - https://developers.cloudflare.com/workers/wrangler/configuration/ : `workers_dev` は `route`・`routes` が無ければ既定 true。`preview_urls` は省くと今の設定を変えず、設定が無ければ `workers_dev` による。「Source of truth」に、ルートをダッシュボードだけで管理するなら `route`・`routes` を消して `workers_dev = false` を足す、とある（ryoei.pro の今の形）
+  - https://developers.cloudflare.com/workers/configuration/routing/workers-dev/ : `workers.dev` を止めても Version URLs・Preview URLs は止まらない。ダッシュボードだけで止めると次のデプロイで戻る
+  - 「カスタムドメインは影響を受けない」と直接書いた文は見つからなかった。上の「Source of truth」の案内と、wrangler 4.177.0 のコード（`workers_dev`・`preview_urls` は `/subdomain` の API だけに送られ、`routes` が無ければルートを変えない）から、配信が止まるおそれは読み取れないと判断した
+- ダッシュボードの今の設定はここからは検証できない。本番の workers.dev の URL はマージ前の今 200 を返す（有効）
+- 本番の workers.dev の URL を使っている所は無し（リポジトリ全体を検索）。`docs/notes/cloud-sessions.md`・`docs/notes/cloudflare.md` の説明を直した
+- `_headers` のコメント（19〜24行）は「workers.dev の URL は本番と同一内容を返す」のままで、マージの後は古くなる。規則は残す。差分の範囲に `_headers` が無いので直していない
+
+### (C) 本文を読む量の上限
+
+- 両方の Worker に、本文を読みながらバイトを数え、上限を超えたら残りを読まずに打ち切る `readText()` を足した。`Content-Length` は見ない。Worker ごとに Root directory が別なので、同じ関数を2か所に置いた
+- `/api/ask`: 上限 4,096 バイト。質問 200字がすべて `\uXXXX` の組（1字12バイト）で 2,400 バイト、残りは大会・ページの系統・選手名（最長 11字）で、必ず入る。超えたら 413 `{"status":"invalid","reason":"too_large"}`。`assets/top_ask.js` は知らない理由として「いまは答えられません。」を出す。D1・Claude API の前
+- `/hit`: 読むのは 768 バイトまで（256字 × UTF-8 の最大3バイト）。256字の判定はそのまま
+- 応答が変わる所: 4,096 バイトを超える質問を直接 POST すると、400 `too_long` が 413 `too_large` になる。画面の欄は `maxLength` 200 なので送れない
+- 足したテスト2本（内・ちょうど・超過・`Content-Length` なし・実際と違う値）は、直す前のコード（定数の export だけ足した写し）で2本とも落ちた: ask は「503 !== 413」、hit は「読んだ量 1048576」。hit の 256字・257字の判定は直す前も同じ結果で、落ちるのは読んだ量の確かめ
+- 実行環境（workerd）でも `wrangler dev`（scratchpad、wrangler 4.177.0）で確かめた。5MB の本文（`Content-Length` あり・chunked）は両方 413。hit は一覧に無い値 400・`Origin` なし 403、ask は空の質問 400・壊れた JSON 400・`Origin` なし 403
+
+### 検証
+
+- `python3 scripts/run_tests_parallel.py`: 3833件 OK。`node --test scripts/tests/js/*.test.js`: 375件 pass。`node --test workers/*/test/*.test.mjs`: 488件 pass
+- check-assets の手動実行: https://github.com/retroeater/mj/actions/runs/51103198670 が fa94ea1619 で success。「Workers Builds: mj」も success で、プレビューは 200
+- マージ前の本番: `/`・`/houou/`・`/pro/` は 200、`/hit`・`/api/ask` の `Origin` なしの POST は 403（UA に `mj-internal`）
+
+### 自己レビュー（サブエージェント、1回）
+
+要修正の指摘は0件。
+
+| 指摘 | 扱い |
+|---|---|
+| `workers/ask/src/ask.mjs`: 4,096 バイトを超える質問の応答が 400 から 413 に変わる | 意図どおり（画面からは送れない。上に記載） |
+| `workers/hit/src/hit.mjs` のコメント「超えれば必ず BODY_MAX も超えている」は、BOM 付きの本文では成り立たない（400 が 413 になる） | 見送り（どちらも拒否で、`assets/hit.js` は BOM を送らない） |
+| `_headers` のコメントがマージの後に古くなる | 差分の範囲の外。「判断が必要なこと」に書いた |
+| zizmor・`ci_requirements.py` の段が落ちると履歴の走査が動かない | 見送り（直す前からの形。コメントに「不明」と結果 failure が出る） |
+| 文書の「2027-01-01 から」はマージがその日より遅れると違う | 「判断が必要なこと」の初回の日時に書いた |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1222-sim
+- ログ: https://github.com/retroeater/mj/blob/work/1222-sim/docs/logs/CHAT-1222-SIM-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-sim
+- 確認用URL: プレビューあり（URL は最終報告）。トップが 200。見た目の変更は無い
+- マージ: 未（平野さんの判断待ち）
+- issue: なし
+- 判断が必要なこと:
+  - **履歴の走査の既知の一覧に1行足してよいか**（推奨: 足す）。12/15 のコミットのテスト `workers/hit/test/weekly.test.mjs`（今のツリーには無く、履歴にだけ残る）の、鍵ではない文字列に当たる。足さないと、セキュリティ検査と run-monthly は毎月失敗になる。足す先の `data/security/known-history-hits.txt` は今回の差分の範囲の外なので、変えていない
+  - **run-monthly の手動実行（平野さんの操作）**: https://github.com/retroeater/mj/actions/workflows/run-monthly.yml の「Run workflow」で、ブランチは work/1222-sim、`scheduled` は付けない。正しいときの形は次のとおり
+    - `security / check` が動き、`security / comment` は skipped。#304 に新しいコメントは付かない
+    - 上の1行を足す前は、`security / check` が「履歴の鍵の走査」の段で失敗し、run 全体も失敗になる（ほかの段は成功）。足した後は成功になる
+    - `gsc`・`inspect` は skipped、`redirects`・`hits`・`closed`・`xmetrics` は今までどおり dry-run で動く
+  - **マージの可否**。1行を足す場合は、足して手動実行の success を見てからのマージを勧める
+  - **マージの後に確かめる項目**
+    - ryoei.pro のトップと下層のページが 200
+    - 本番の workers.dev の URL が開けない（今は 200）
+    - 作業ブランチのプレビューの URL が開ける
+    - `/hit` と `/api/ask` の `Origin` なしの POST が 403。`/api/ask` に実際の質問は送らない
+    - (B) が原因で崩れたら、`wrangler.jsonc` に足した2行（`workers_dev`・`preview_urls`）を消して戻す
+  - **予約の起動の初回**: 2027-01-01 02:00 JST（それより前にマージした場合。遅れたら次の月の1日 02:00 JST で、文書の「2027-01-01 から」も直す）。#304 に「セキュリティ検査(月次)」のコメントが付けば正しい
+  - **`_headers` のコメントを直すか**: 「workers.dev の URL は本番と同一内容を返す」がマージの後に古くなる。動きには影響しない
+- 未確認の項目:
+  - #304 へのコメントの実際の書き込み。予約の起動でだけ動くため、初回（2027-01-01 02:00 JST）の後に #304 を見れば済む。文と、件数が job の出力になることは確かめた
+  - ryoei.pro がカスタムドメインとして付いていることなど、ダッシュボードの今の設定。マージの後の上の確かめで分かる
+  - pip-audit の1件（pillow 13.0.0、CVE-2026-137940）が mj の使い方に影響するか。直った版の記載が無く、今回は調べていない
+- エラー: `security-check.yml` の手動実行が failure（今回の変更と無関係。履歴の走査の新しい当たり1件。上の「判断が必要なこと」の1つ目）
+
 <!-- guide-links -->
 ---
 
