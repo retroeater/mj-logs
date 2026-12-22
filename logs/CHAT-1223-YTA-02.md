@@ -115,13 +115,69 @@ Chat-Ref: CHAT-1223-YTA-02
 
 - 2026-12-23 03:40 JST ごろに実装とレビューが済んだ。手動実行は約5分かかり 03:45 に食い込むおそれがあるため、05:06 JST に再開する
 
+### 手順3: apply 無しの手動実行（2026-12-23 05:07 JST〜）
+
+- 朝の運行（run-daily、04:00〜04:20 JST、success）の後に origin/cloudflare を取り込み（衝突なし）、全テスト 4,009件が通ってから起動した
+- https://github.com/retroeater/mj/actions/runs/51157474119 は success（`regenerate` は skipped）
+- 動画のブックにシート「役満」はまだ無い。`can_edit()` は「はい」で、毎朝の運行のアカウント（`LIVE_SHEETS_SA_KEY`）に編集の権限がある
+- 書き込みなし（「--dry-run のため書き込みません」）
+- 追記の予定: 265行（掲載 Y 223行、空欄 42行）。Y は 200〜250 の範囲内。例の16本はどれも空欄
+- 空欄のうち、選手も役も1つに読めていて題名は和了と読めるのに、「テンパイ」などの語で空欄に倒れたもの: 7本（`eseObOmHp0A`・`UPKSq4Dn44A`・`WJ9BGka6s0w`・`mNmpjQI-RGY`・`Y_56JFFLz9Q`・`xyoMK956bMg`・`4HQSo2l7H1I`）
+
+空欄の全件:
+
+| 動画ID | 題名 | 理由 |
+|---|---|---|
+| `pYNz6IlzNfI` | 【役満】沢崎誠の国士無双13面張！！【麻雀】 | 選手が読めない |
+| `KpZoGf5UO8c` | 【麻雀】前原雄大の四暗刻！！ | 選手が読めない |
+| `7IRbb7IuYzA` | 【ダブル役満】福光聖雄の小四喜・字一色！！【麻雀】 | 選手が読めない |
+| `EpwpBKWSCHY` | 【麻雀】井出康平の大三元！！ | 選手が読めない |
+| `T2BPvnI-gRg` | 【麻雀】沢崎誠 この配牌がダブル役満に！？ | 役が読めない、和了していないとも読める(この配牌) |
+| `yz1xgRRHhk8` | 【麻雀】３局で役満が２回!!日向藍子の四暗刻＆山脇千文美の国士無双!! | 選手が2人以上 |
+| `kPoBV12SqB8` | 【麻雀】まさに"モンキーマジック"!!猿川真寿の大三元vs望月雅継の四暗刻!!【役満】 | 選手が2人以上、和了していないとも読める(vs) |
+| `j3ZROBSRCl8` | 【麻雀】"純白の牌奏者"宮内こずえ 僅か３巡での国士無双テンパイ!!【役満】 | 和了していないとも読める(テンパイ) |
+| `tNhMBPKnI_I` | 【麻雀】吉田直が佐々木寿人から直撃!!四暗刻単騎!!【役満】 | 選手が2人以上 |
+| `aWTBcOnyk9E` | 【麻雀】"地獄の門番"前原雄大 大三元字一色テンパイ!!ダブル役満和了れるか!?【役満】 | 和了していないとも読める(テンパイ・和了れるか) |
+| `8vqvT8hSw_M` | 【麻雀】"マムシの沢崎"出和了り三倍満のリーチ混一四暗刻!!【役満】 | 選手が読めない |
+| `eseObOmHp0A` | 【麻雀】"強気のヴィーナス"黒沢咲 ハネ満テンパイ拒否からの四暗刻!!【役満】 | 和了していないとも読める(テンパイ・拒否) |
+| `6XO86IQETGs` | 【麻雀】吾妻さおり開始１分で四暗刻！仲田加南が４局後に四暗刻！！【役満】 | 選手が2人以上 |
+| `iMAASQNpFXc` | 【麻雀】"麻雀攻めダルマ"佐々木寿人 この配牌が役満に!?【役満】 | 役が読めない、和了していないとも読める(この配牌) |
+| `F1ZOCxNaJk0` | 【麻雀】ツモればダブル役満!!本田朋広の大三元・四暗刻!?【役満】 | 和了していないとも読める(ツモれば)、役名に「?」が付く |
+| `uKLP6KY_t_M` | 【役満】大逆転鳳凰位へ”マムシの沢崎”親の四暗刻!!【麻雀】 | 選手が読めない |
+| `V8WtaHD3gVU` | 【麻雀】”卓上の舞姫”二階堂亜樹 史上最速!?の裸単騎字一色テンパイ!! | 和了していないとも読める(テンパイ) |
+| `UPKSq4Dn44A` | 【役満】三暗刻テンパイから役満へ!!魚谷侑未のローリング四暗刻!!【麻雀】 | 和了していないとも読める(テンパイ) |
+| `e4Vjvz143d8` | 【役満】"闘将"森山茂和のアトミック数え役満!!【麻雀】 | 選手が読めない |
+| `Rd2fX9SSozY` | 【役満】日本プロ麻雀連盟ch役満総集編2021【麻雀】 | 選手が読めない、役が読めない、和了していないとも読める(総集編) |
+| `WJ9BGka6s0w` | 【役満】桜蕾戦、大逆転優勝なるか!?藤居冴加の国士無双!!【麻雀】 | 和了していないとも読める(なるか) |
+| `Mam8CPCrNyQ` | 【麻雀】"麻雀入道"紺野真太郎の暴力的清一色四暗刻単騎!? | 役名に「?」が付く |
+| `R4_JZP_JvtE` | 【麻雀】和泉由希子ダブル役満一向聴!!緑一色・四暗刻なるか!? | 和了していないとも読める(一向聴・なるか) |
+| `cF7Crwh92dc` | 【麻雀】"セレブ打法"黒沢咲 驚異のツモで緑一色・四暗刻ダブル役満なるか!? | 和了していないとも読める(なるか) |
+| `T3A5HrgdHGQ` | 【麻雀】黒沢咲セレブなツモで九蓮宝燈テンパイ!!何を切る!? | 和了していないとも読める(テンパイ) |
+| `beW-wAWTMFQ` | 【麻雀】”卓上の暴君”瀬戸熊直樹 四暗刻!?緑一色!?役満テンパイ!! | 和了していないとも読める(テンパイ)、役名に「?」が付く |
+| `64-FGOUHk80` | 【役満】””Ma-jan Ninja"藤崎智の四暗刻単騎!!【麻雀】 | 選手が読めない |
+| `yLrKb2J4tzY` | 【役満】国士の借りは国士で返す!!前原雄大＆刀川昌浩の国士無双!!【麻雀】 | 選手が2人以上 |
+| `3pi7a4f_jvU` | 【麻雀】白鳥翔の超絶配牌！發を１枚切る策士！大三元32000vs平和1500 | 和了していないとも読める(vs) |
+| `svfQDhrqzOw` | 【麻雀】等一下！这手牌好像不太对劲？四暗刻单骑「西」背后的故事【突击！夏目坂】黑泽咲 EP01 | 選手が読めない |
+| `mNmpjQI-RGY` | 【役満】"閃光プリンセス"川上レイ 絶望的一向聴から奇跡の国士無双!!【麻雀】 | 和了していないとも読める(一向聴) |
+| `Y_56JFFLz9Q` | 【役満】ダブル役満一向聴!?木村さきの小四喜!!【麻雀】 | 和了していないとも読める(一向聴) |
+| `xyoMK956bMg` | 【役満】西川淳 テンパイ外しから決めた!!ワンダフル小四喜!!【麻雀】 | 和了していないとも読める(テンパイ) |
+| `MJkvjtxapj8` | 【役満】白"鳥"翔 鳳凰位へ視界良好!?一索待ち国士無双!!【麻雀】 | 選手が読めない |
+| `5T4si5orsMU` | 【役満拒否】四暗刻をアガらない!四暗刻単騎の直撃狙いvs裸単騎【麻雀】 | 選手が読めない、和了していないとも読める(拒否・アガらない・vs) |
+| `jtdS0ufc1uE` | 【麻雀】２局連続役満!?廣岡璃奈の四暗刻単騎vs.加護優愛の役牌ドラ６!! | 選手が2人以上、和了していないとも読める(vs) |
+| `qaMrdGcQvoo` | 【奇跡の配牌】"役満プリンス"本田朋広の10年に1度の配牌!!ダブル役満なるか!?【麻雀】 | 役が読めない、和了していないとも読める(なるか) |
+| `4HQSo2l7H1I` | 【役満】"麻雀傾奇者"井出康平 漢のテンパイ外しで決めた字一色!!【麻雀】 | 和了していないとも読める(テンパイ) |
+| `xjzDVdnVJgw` | 【麻雀】跳満確定ダブルリーチvs国士無双！【至高の一局】 | 選手が読めない、和了していないとも読める(vs) |
+| `6-WV-aTX-Lg` | 【２局連続レア役満聴牌】裸単騎"緑一色"の次局に確定"小四喜"!?【麻雀】 | 選手が読めない、和了していないとも読める(聴牌) |
+| `v9eprPbep8M` | 【役満】最終節 最終戦 オーラス Aリーグ昇級を決める四暗刻ラリアットが炸裂!! | 選手が読めない |
+| `XfxHfpqxh2I` | 【役満】藤澤俊介の四暗刻!!＆堀慎吾 涙の四暗刻単騎!!【麻雀】 | 選手が2人以上 |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
+ガイド文書（この版を写した時点の最新、mj 3dfa696a）: https://github.com/retroeater/mj-logs/tree/main/guide/3dfa696a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
