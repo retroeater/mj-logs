@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 02:44 JST（見た範囲: 2026-12-22 00:44 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 02:48 JST（見た範囲: 2026-12-22 00:48 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -15,20 +15,11 @@
 - 2026-12-23 00:55 security-check.yml failure（workflow_dispatch・work/1222-sim）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51102275450
 - 2026-12-23 01:45 check-assets.yml cancelled（workflow_dispatch・work/1223-wkp-photo）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51113673154
 - 2026-12-23 01:48 check-assets.yml failure（workflow_dispatch・work/1223-ykw-morning）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51114321722
-- 2026-12-23 02:43 check-assets.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126496111
-- 2026-12-23 02:43 check-meibo.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126501653
-- 2026-12-23 02:43 cleanup-logs.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126513197
-- 2026-12-23 02:43 fetch-gsc.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126517039
-- 2026-12-23 02:43 fetch-hit-counts.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126521921
-- 2026-12-23 02:43 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126527684
-- 2026-12-23 02:43 sync-birthday-calendar.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126533907
-- 2026-12-23 02:43 sync-books-calendar.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126540384
-- 2026-12-23 02:43 update-live-channel.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126547814
-- 2026-12-23 02:43 research-candidates.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126563519
-- 2026-12-23 02:43 regenerate-page.yml in_progress（workflow_dispatch・work/1223-uix-band） https://github.com/retroeater/mj/actions/runs/51126579260
-- 2026-12-23 02:43 check-saikyo-unregistered.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126588625
+- 2026-12-23 02:43 update-live-channel.yml pending（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126547814
 - 2026-12-23 02:43 check-image-links.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126595387
-- 2026-12-23 02:43 sync-yotei.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126601464
+- 2026-12-23 02:46 sync-yotei.yml queued（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51127241769
+- 2026-12-23 02:47 check-assets.yml in_progress（workflow_dispatch・work/1223-sim-guide） https://github.com/retroeater/mj/actions/runs/51127354404
+- 2026-12-23 02:47 check-assets.yml in_progress（workflow_dispatch・work/1223-uix-band） https://github.com/retroeater/mj/actions/runs/51127434690
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -97,3 +88,32 @@
 
 - フィードの最新の記事: 2026-12-16（読めた総数 24件）
 - なし
+
+## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
+
+- CHAT-1223-YKW-02（着手 2026-12-23） 朝の報告に「続きの無い判断待ち」と「指示の週の集計」を足し、指示文の送る前の確認をスクリプトにする（判断待ちで止まる）／判断: 「マージ可」の後に見つかった読み違い1件の直し（6966ff7ae0）を含めて、cloudflare へマージしてよいか（推奨: してよい）。直しは13節の1… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YKW-02.md
+- CHAT-1223-AUT-02（着手 2026-12-23） 平野さんの入力待ちの件数を、朝の報告に1つの節で出す（#700）／判断: 候補タブの数え方。今は指示どおり「状態」が空の行をすべて数え、4,786件（うち G が 3,858件）。調べて「見つからない」だった、採否を決める候補の無い… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-02.md
+- CHAT-1222-SRV-93（着手 2026-12-22） 段4の最初の測定（読むだけ）: 自前の JS を圧縮したときの減りと、HTML のコメントの種類と量／判断: JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-93.md
+- CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
+- CHAT-1221-EKS-15（着手 2026-12-20） 番組の見出しの写真のリンク（#785。丸が名前の次の行に回る・押せる幅が 44px に足りない）を直して、プレビューで止まる（CHAT-1219-EKS-14…／判断: 判断の材料（数値。詳細は `## 経過`）: 丸が別の行のページ（前→後）: 360 既定 11→0・IPA P 13→0・WenQuanYi 12→0、39… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-EKS-15.md
+- CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか〈続きらしい指示: CHAT-1214-ITJ-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-ITJ-04.md
+- CHAT-1213-LVP-127（着手 2026-12-13） issue を閉じたら、カレンダー「ryoei.pro」のその番号の予定（閉じた日まで）を自動で【済】にする（#496）／判断: カレンダー「ryoei.pro」の ID の渡し方。変数（vars）のままだと、Actions のジョブのログの段の見出しに、ID が伏せられずに出る（1回の…〈続きらしい指示: CHAT-1213-LVP-130〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-LVP-127.md
+- CHAT-1127-LVP-50（着手 2026-11-27） LVP 系列の振り返りの申送り（作業ブランチの push で Python のテストを回す・雛形の規則3つ・振り返りの記録・#362 と #688 の着手中コ…／判断: 「タイトル」シートの世界選手権の決勝日がまだ古い値: 第1回（行1416〜1419）2014-07-29、第2回（行1066〜1069）2017-08-24。… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1127-LVP-50.md
+- CHAT-1211-WKP-52（着手 2026-12-11） check-assets を「マージ前の1回」に替えられるかと、毎朝・毎週・毎月の運行の本ごとの内訳・削減の余地を調べる（調査だけ、#564・#298）／判断: 案A: check-assets を「マージ前の1回」（作業ブランチでの手動実行）にし、mj-git-guard で「success の実行が無ければ clo… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-WKP-52.md
+- CHAT-1209-PRP-157（着手 2026-12-09） 連盟公式 note のアカウントのトップ（RSS は使わない）から新着記事を拾って「記事」シートに足す（表示は空）仕組みを作業ブランチで作り、試しの実行で止ま…／判断: 最初の分（今トップにありシートに無い16件）の扱い。試しの実行では上限（一度に10件）を超えて書かずに止まった。このままマージすると、毎朝「書かずに止めた」が… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-PRP-157.md
+- CHAT-1209-PRP-156（着手 2026-12-09） (1) 書き込み用の鍵が「R_その他」の編集者になった経緯を調べる (2) note のアカウントのトップの HTML に記事のリンクが出るかを確かめる（どち…／判断: 書き込み用の鍵の R_その他 への共有を残すか外すか。見立て: 平野さんが手でブックに直接付けた共有（フォルダの共有ではない）か、写しで引き継いだもの。コード… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-PRP-156.md
+- CHAT-1209-PRP-151（着手 2026-12-09） 画像が NO IMAGE の楽天の本に「リンクだけ」の形を足し、作業ブランチ work/1209-prp で生成してプレビューで止まる（CHAT-1209-P…／判断: 「リンクだけ」の見た目（仮置き）: 表紙のある本と同じ行の形で、左の表紙の枠は灰色の空の枠（楽天に無い本と同じ）、書名・発売日の行全体が楽天の商品ページへのリ…〈続きらしい指示: CHAT-1209-PRP-153〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-PRP-151.md
+- CHAT-1209-PRP-150（着手 2026-12-09） 「CD」シートに足した中田花奈・灘麻太郎の6枚を本番に反映し（楽天の取り直しを含む再生成）、ジャケットが引けるかを確かめる／判断: 当たらなかった3枚（中田花奈 4547366657449・灘麻太郎 4988007182843・4988007167086）は品切れで除かれた（CHAT-12… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-PRP-150.md
+- CHAT-1209-PRP-135（着手 2026-12-09） 楽天の取り直しで品切れ・販売終了の書籍・CD も取るように直し、作業ブランチで生成してプレビューで止まる／判断: 原因と効き目: 照会に `outOfStockFlag` を渡していなかった。付けると書籍の found が 71 → 107（照会 108）。CD も受け付…〈続きらしい指示: CHAT-1209-PRP-153〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1209-PRP-135.md
+- CHAT-1208-PRP-127（着手 2026-12-08） pro/ の個別ページに「記事」の面（連盟公式 note など、#703）を作業ブランチで作り、シートの見出しの案とプレビューを出して止まる／判断: (1) シートの見出し `登録名｜題｜媒体名｜URL｜掲載日｜表示`: 案のまま（推奨）か、媒体名を URL から決めて列を減らすか。列を減らす得は入力が1列… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1208-PRP-127.md
+- CHAT-1204-PRP-72（着手 2026-12-04） pro/ の個別ページの年表を見本1の形に直し、プレビューで止める／判断: 年表を今回の公開に乗せるか（プレビューで「経過」の確認用の選手の表の人を見て決める）〈続きらしい指示: CHAT-1204-PRP-73〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1204-PRP-72.md
+- CHAT-1203-PRP-50（着手 2026-12-03） PRP-49 の判断待ちへの回答と 2026-12-03 の決定を、公開のブランチの docs/decisions に記録する（docs のみ）／判断: 平野さんに聞いていない仮置き（チャット側の見立てで「仮置きのまま」としたもの。docs/decisions には書いていない）: 予定の .ics の入口の置… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1203-PRP-50.md
+- CHAT-1203-PRP-48（着手 2026-12-02） pro/ の公開に乗せる棚卸しの決定を、公開のブランチに自律開発で入れる（不明点は仮置き、プレビューまで）／判断: プレビューで見るところ（すべて pro/ の中）〈続きらしい指示: CHAT-1203-PRP-49〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1203-PRP-48.md
+- CHAT-1202-PRP-46（着手 2026-12-02） 公開のブランチで、AI 検索の綴りが重なる別人の答えを直し、選手のカードを「ほか N件」と写真にする（PRP-45 の続き）／判断: 同姓同名の添え書き: 決定の「同じ名前の在籍者がほかにもいる」に対し、実物の相手（「山口哲也（17期）」）は在籍者ではない（5大会のデータの退会者の記録）。文… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1202-PRP-46.md
+- CHAT-1130-PRP-22（着手 2026-11-30） CHAT-1130-PRP-21 のレビューへの平野さんの回答を記録し、別の課題5件を起票し、#641 の本文を今の計画に直す（docs と issue だけ）／判断: 伝言はチャット側から渡す: T19（r/ から pro/ の個別ページへの道が無い）を r/ のチャット（RYO）へ、K1 を AIC へ（#654 にもコメ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1130-PRP-22.md
+- CHAT-1103-RYO-05（着手 2026-11-03） r/ の空間に置く場面と写真の候補を、retroeater の X の写真付きの投稿（約15年分）から集めて提案する（調べと提案だけ。r/ は変えない）／判断: 場面の案（`## 経過`「場面の案」）: ニューヨーク駐在（高層階の部屋・公園と水辺の散歩道・街角と地下鉄）／帰国後〜専業前（荷ほどきの部屋・朝の通勤路・大会… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1103-RYO-05.md
+
+## 14. 指示の週の集計（着手日〈JST〉で昨日までの7日ごと。判断待ちは、続きの有無に関わらず状態が「判断待ち」のもの。「マージだけ」は、判断待ちの続きで題に「マージ」がある指示の数で、直しを兼ねるものも含む目安）
+
+- 直近7日（12/16〜12/22）: 指示 274本・判断待ち 109本（40%）・マージだけ 50本
+- その前の7日（12/9〜12/15）: 7日そろわない（控えの無い日がある）
