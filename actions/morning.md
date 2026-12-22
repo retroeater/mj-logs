@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 03:06 JST（見た範囲: 2026-12-22 01:06 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 03:09 JST（見た範囲: 2026-12-22 01:09 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -15,11 +15,9 @@
 - 2026-12-23 00:55 security-check.yml failure（workflow_dispatch・work/1222-sim）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51102275450
 - 2026-12-23 01:45 check-assets.yml cancelled（workflow_dispatch・work/1223-wkp-photo）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51113673154
 - 2026-12-23 01:48 check-assets.yml failure（workflow_dispatch・work/1223-ykw-morning）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51114321722
-- 2026-12-23 03:04 regenerate-page.yml in_progress（workflow_dispatch・work/1223-aiv） https://github.com/retroeater/mj/actions/runs/51131118884
-- 2026-12-23 03:05 check-assets.yml in_progress（workflow_dispatch・work/1223-ghf-check） https://github.com/retroeater/mj/actions/runs/51131218354
-- 2026-12-23 03:05 check-assets.yml in_progress（workflow_dispatch・work/1223-ghf-check） https://github.com/retroeater/mj/actions/runs/51131222382
-- 2026-12-23 03:05 check-assets.yml in_progress（workflow_dispatch・work/1223-ghf-check） https://github.com/retroeater/mj/actions/runs/51131227081
-- 2026-12-23 03:06 update-live-channel.yml queued（workflow_dispatch・work/1223-yta） https://github.com/retroeater/mj/actions/runs/51131435228
+- 2026-12-23 03:06 update-live-channel.yml in_progress（workflow_dispatch・work/1223-yta） https://github.com/retroeater/mj/actions/runs/51131435228
+- 2026-12-23 03:06 check-assets.yml in_progress（workflow_dispatch・work/1223-aiv） https://github.com/retroeater/mj/actions/runs/51131541617
+- 2026-12-23 03:06 check-assets.yml in_progress（workflow_dispatch・work/1223-ghf-check） https://github.com/retroeater/mj/actions/runs/51131563623
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -36,8 +34,10 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-CFU-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-01.md
+- CHAT-1223-AIV-03.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-03.md
+- CHAT-1223-AUT-03.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-03.md
 - CHAT-1223-GHF-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-01.md
+- CHAT-1223-YTA-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YTA-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -90,7 +90,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1223-AUT-02（着手 2026-12-23） 平野さんの入力待ちの件数を、朝の報告に1つの節で出す（#700）／判断: 候補タブの数え方。今は指示どおり「状態」が空の行をすべて数え、4,786件（うち G が 3,858件）。調べて「見つからない」だった、採否を決める候補の無い… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-02.md
+- CHAT-1223-AUT-02（着手 2026-12-23） 平野さんの入力待ちの件数を、朝の報告に1つの節で出す（#700）／判断: 候補タブの数え方。今は指示どおり「状態」が空の行をすべて数え、4,786件（うち G が 3,858件）。調べて「見つからない」だった、採否を決める候補の無い…〈続きらしい指示: CHAT-1223-AUT-03〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-02.md
 - CHAT-1222-SRV-93（着手 2026-12-22） 段4の最初の測定（読むだけ）: 自前の JS を圧縮したときの減りと、HTML のコメントの種類と量／判断: JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-93.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
 - CHAT-1221-EKS-15（着手 2026-12-20） 番組の見出しの写真のリンク（#785。丸が名前の次の行に回る・押せる幅が 44px に足りない）を直して、プレビューで止まる（CHAT-1219-EKS-14…／判断: 判断の材料（数値。詳細は `## 経過`）: 丸が別の行のページ（前→後）: 360 既定 11→0・IPA P 13→0・WenQuanYi 12→0、39… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-EKS-15.md
