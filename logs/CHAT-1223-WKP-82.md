@@ -98,15 +98,24 @@ Actions の請求が予算（$50）に届くと、毎朝の運行も月末まで
 
 - 12月の 1〜22日の実際の分をそのまま1月に置くと、1/23 の朝は「約 $48。目標 $30 を超える見込み。予算 $50 には届かない見込み」
 
+### レビュー（新しい文脈のサブエージェント、1回）
+要修正なし。別に書いた計算と乱数の4万通りで突き合わせ、2027-01-01 の朝までの6節の行が直す前と同じことも確かめた。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: 直近7日が 0分の検査が無い | 足した（検査は計14件） |
+| 提案: 「約 $30。目標 $30 を超えた」のように、丸めた額と判定が食い違って見えることがある | 見送り（見本の書き方に合わせた。判定は丸める前の額） |
+| 提案: 目標を 0.5セント未満だけ超える額は「超えない」になる | 見送り（見積もりなので影響しない） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7b77a61b）: https://github.com/retroeater/mj-logs/tree/main/guide/7b77a61b
+ガイド文書（この版を写した時点の最新、mj 08fe82ca）: https://github.com/retroeater/mj-logs/tree/main/guide/08fe82ca
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

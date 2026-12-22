@@ -67,15 +67,75 @@ YKW のチャットで:
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- CHAT-1223-YKW-03・CHAT-1223-YKW-04 のコミット・ログは0件（全ブランチの履歴と mj-logs）。二重のマージではない
+- 指示欄の末尾は「この行が指示文の最後の行です。」で一致。雛形の4行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無し
+- 指示文に出る issue（#475・#677・#740）は経緯の参照だけで、変えない
+
+### 取り込みと規則の確かめ
+- origin/cloudflare を2回取り込んだ（a1afbe0e13 → a492983e7e、6d333d0723 → 3fb17e9c6f。2回目は検査の間に CHAT-1223-UIX-05 が入ったため）
+- 取り込んだ変更は、振り返りの時機・約束の記録をやめたこと（GDI-03）、ログ・ガイド文書を mj から直接読む形（SIM-02）、ページの直しなど。マージの可否・レビューの往復・役割分担の規則を変えたものは無い
+- YKW-01 が文書（決定とログを除く9ファイル）で足した行はすべて残り、消した行は1つも戻っていない（行ごとに突き合わせた）。「承認済み（条件つき」が残るのは2か所だけ: docs/notes/branch-operations.md（前の書き方を「条件つき承認」と読む、という YKW-01 の文）と docs/notes/handover-archive-2026.md（過去の事例）
+
+### 衝突（2か所。どちらも末尾の追記どうしで、両方を残した）
+1. docs/decisions/operations.md: CHAT-1223-YKW-01 の節の後ろに、CHAT-1223-GDI-01・SIM-02・GDI-02・GDI-03 の節をそのまま置いた
+
+```
+- チャット側の前提（平野さんの決定ではない）: 案1の「止めるもの」に、`.claude/` の hook・settings、権限・鍵・Secret の変更を足す → 平野さんが決定: 2026-12-23（CHAT-1223-YKW-04）
+- 作業中の回答: なし
+
+## 2026-12-22（CHAT-1223-GDI-01、#492）
+
+cloudflare へは CHAT-1223-GDI-03 で、案2を外してからマージした。
+```
+
+2. docs/decisions/site-review.md: CHAT-1223-UIX-05 の節の後ろに、この指示の節を置いた
+
+```
+- 決定（平野さん）: 名前の下の暗さは、同じ値を共有する最強戦・放送対局・Mつく・女流勉強会・プロテストの写真カードにも効かせたままでよい
+- 作業中の回答: なし
+
+## 2026-12-23（CHAT-1223-YKW-04）
+```
+
+### 決定の記録
+- operations.md の CHAT-1223-YKW-01 の節: 「未マージ（判断待ち）」の文を今の状態に直し、案13に置き換え、案17に見送り、案18に採用の注記を足した。「平野さんに確かめる」の2行は、平野さんが決定したと直した
+- 今回の決定は CHAT-1223-YKW-04 の節として、operations.md（マージ・止めるもの・pro/ の例外・案17・案18・振り返り・#677）、page-release.md（公開待ちの案の却下）、site-review.md（/about/ の2案の保留）に分けた
+- 規則の文は変えていない。コードも変えていないので、自己レビューは対象外
+
+### 検証
+- 最後の版 3fb17e9c6f で全件: Python 531・1289・1051・1025 本 OK（skip 1）、JS 402 本 OK
+- check-assets の手動実行: a492983e7e で success（run 51119193848）。その後の差は cloudflare の取り込みと決定の記録の衝突の解きだけで、hook も通した
+
+### マージ
+- 2026-12-23 02:12 JST に push。範囲は `6d333d0723..3fb17e9c6f`（work/1223-ykw → cloudflare）
+- **「条件つき承認」の2週間の試しはこの日が起点**（2027-01-06 まで）
+- CHAT-1223-YKW-01 のログの状態に ` / 続き: CHAT-1223-YKW-04` を足した（同じマージに含む）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-ykw
+- ログ: https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YKW-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/6d333d0723...3fb17e9c6f
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済み（2026-12-23 02:12 JST、`6d333d0723..3fb17e9c6f`）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7b77a61b）: https://github.com/retroeater/mj-logs/tree/main/guide/7b77a61b
+ガイド文書（この版を写した時点の最新、mj 08fe82ca）: https://github.com/retroeater/mj-logs/tree/main/guide/08fe82ca
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
