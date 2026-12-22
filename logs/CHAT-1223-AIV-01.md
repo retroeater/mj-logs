@@ -71,15 +71,73 @@ AIO の改善案20個（2026-12-22 のチャット、識別子 AIV）の3・4・
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 識別子 AIV・同じ Chat-Ref: 全ブランチのコミットと docs/logs の履歴に無し。work/1223-aiv はローカル・リモートとも無く、origin/cloudflare（43ce22eb）から作った
+- 指示文が着手・コメント・クローズの対象にする issue は無い（#230・#304 は参照だけ）。同じ論点の open issue も見つからない（「頭文字」「獲得タイトル」「決勝進出」「歴代優勝者 年」「data-initial」「AIO」で検索。題と更新日で見た）
+- 4文書のうち CLAUDE.md 22,315・handover.md 22,336 バイト（この指示では触らない）
+- 未マージの work/ との重なり（同じ行は無いので3案とも進めた）
+  - work/1223-uix（CHAT-1223-UIX-02）: `photo_card_html()` の引数・帯と `.mj-saikyo-name`・`.mj-title-holder-name` を変更。頭文字の行・規則とは別の行
+  - work/1222-uix: `generate_pro_pages.py` の `row_link()` など。1222-pfm: `generate_live_pages.py` の検索（作業中に cloudflare へマージされた）。1221-eks・1221-top・1204-prp-nenpyo: 別の箇所
+- 前提の確かめ: 挙がった関数・クラスはすべて実物にある。案4 の対象は生成物を数えて、面のある298人のうち179人（指示文と同じ）。頭の1字を中身に書く所は、挙がった分のほかに無い（`pro/sns/` は `houou` の `avatar_html()` を使うので同時に直る）
+
+### 直したこと
+
+- 案3: 生成の8か所で字を `data-initial` に移し、`style.css` の既にある `[data-initial]::before` の規則に4クラス（`.mj-saikyo-n-avatar`・`.mj-houou-avatar`・`.mj-houou-suggest-photo`・`.mj-houou-player-photo`）を足した。`.mj-pro-photo` は `.mj-houou-player-photo` と必ず一緒に付くので足していない
+- 案4: `titles_heading()` を足し、`description_of()` と `titles_panel()` が使う。description・og:description・末尾の段落は同じ関数から出る（検査で3回出ることを確かめる）
+- 案5: `Holder.year` を足し、`taikai_holders()` だけが入れる。部品は `.mj-saikyo-n-place`
+- 指示文に無い追加（案5）: 文字の拡大 200% で名前が1字ずつ縦に折れた（紺野真太郎が5行、行の高さ 288px）ので、面の幅が 19rem 以下のときだけ年を次の段の右端へ回す規則（`@container`）を足した。字の大きさ 100% では 360px でも当たらない
+
+### 検査
+
+- 新しい `scripts/tests/test_text_only_reading.py`（11件）を先に書き、直す前のコードで 21 の失敗（subTest を含む。案3・4・5の検査がすべて落ち、「優勝のある人」「決勝に出ていない人」「西暦の期」「期ページの行」の変えない側は通る）。直した後は通る
+- 既存のテストで期待値を変えたもの: 字の置き場所（決定の案3）で test_live_pages・test_x_images・test_pro_pages・test_mtsuku・test_pro_broken_images・test_title_years・test_saikyo_pages・test_study・test_exam、語（決定の案4）で test_pro_pages の2つ
+- 生成物を入れた後の全件: `run_tests_parallel.py` 3840件 OK、`node --test scripts/tests/js/*.test.js` 375件 pass、`workers/*/test` ask 416・hit 16・pros-redirect 7・scheduler 47 件 pass（失敗0）
+
+### 生成物と差分
+
+- `regenerate-page.yml` を作業ブランチで手動実行（run 51106787972: 12ページ、run 51107081567: pro_sns）。どちらも success
+- 直す前（43ce22eb）との差分の種類:
+
+| 種類 | 行 | ファイル |
+|---|---|---|
+| 頭文字の span（中身 → `data-initial`） | 2,128 | 1,487 |
+| 「決勝進出」説明文（3か所ずつ） | 537 | 179 |
+| 「決勝進出」見出し | 179 | 179 |
+| 大会ページの年（1行に全部の期が入る。うち11ファイルは頭文字と同じ行） | 19 | 19 |
+| sitemap の lastmod | 1,670 | 6 |
+| 想定外（下） | 119 | 29 |
+
+- 想定外の119行は、すべて生成した日が 12-22 から 12-23 に進んだ分: サイトのトップ `index.html` の「今日・次回」と「今日は何の日？」、`pro/marks.json`（今日の誕生日）、`pro/plans.json` と、12-22 の予定が終わった選手13人の個別ページ・`plans.ics`（予定の行、予定が無くなった人の面・説明文の「今後の予定」）。
+  コードの変更でないことは、同じ日に今のコードで再生成された cloudflare（2df2b86aab・a94f587d06）との比べで確かめた: `pro/`・`index.html` の想定外の行は 0。残る違いは cloudflare 側の新しい変更（`live/`・`log/`・`quiz/` など）だけ
+- 年: 21大会・368行のうち 345行に1回ずつ。残る23行は期が西暦の2大会（日本シリーズ・女流日本シリーズ）。年が空の期は無かった
+- 全 HTML で、`.is-initial` の中身に字が残る所・`data-initial` の無い所は 0
+- all の dry_run（`compare_ref: origin/cloudflare`、run 51107796909）: 変わったのは日付で動く4件（クイズ3・予定のデータ1）だけ。`compare` の「差分なし」はこの4件どうしの比べで、生成物全体の新旧の比べではない（両方のブランチの生成物が最新だと、変わらないファイルは比べる対象に入らない）。新旧の比べは上の表で見た
+- 作業ブランチは cloudflare の後ろにいる（PFM-02 のマージなど）。`git merge-tree` では衝突なし。`live/index.html` は PFM-02 で形が変わったので、マージの指示で取り込んだ後に live_pages を生成し直す
+
+### 撮り比べ
+
+- 案3（Chromium、390px 明・暗、360px、1280px の4通り × 16ページ: pro/ のトップ・個別・sns、鳳凰戦・女流桜花・WRC・WRC-R・最強戦のランキング、title/ の大会ページと入口、最強戦の日・対戦・卓、放送対局、Mつく、サイトのトップ）。
+  外の写真を全部読めなくし、JS が作る丸と CSS が描く丸を同じ画面に並べた。直す前の HTML に案3だけを当てた比べで、丸の字・位置・大きさ・字の大きさ・色は全ページ・全幅で同じ、画素も同じ（二重・空の丸 0。例: pro/ のトップは1,097個のうち CSS 252・JS 845）。
+  画素が違ったのは `saikyo/vs/` の1枚だけで、直す前どうしでも違いが出るページの揺れ（丸の値は同じ）
+- 案3（WebKitGTK 2.52.6、390px）: 個別・ランキング・大会ページ・入口・最強戦の日と卓・放送対局・Mつくで、丸の字・位置・大きさが同じ。画素の差は、案4の見出しと案5の年の範囲だけ
+- 外した型は無い
+- 案5（21大会の368行を全部測った）: 360・390・1280px は折り返し・切れ・はみ出しとも0、行の高さは 56px のまま。いちばん長い6字の「ロッキー堀江」も360pxで1行。拡大 200% は切れ・重なり0で、名前が2行に折れる行の数は直す前と同じ（360px 293行・390px 73行）。年は次の段
+- 画像（左が直す前、右が後）: `docs/logs/CHAT-1223-AIV-01/` の `title-houou-360-100-200.jpg`・`title-houou-390-100-200.jpg`（100% の前後、200% の前後）・`title-houou-1280.jpg`・`pro-titles-390.jpg`（例の2人）・`webkit-390.jpg`
+- プレビュー: Workers Builds は success。個別ページ・大会ページ・最強戦の卓・`style.min.css` の4つが 200 で手元と同じ中身
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 808cb0c4）: https://github.com/retroeater/mj-logs/tree/main/guide/808cb0c4
+ガイド文書（この版を写した時点の最新、mj 04cc1878）: https://github.com/retroeater/mj-logs/tree/main/guide/04cc1878
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md

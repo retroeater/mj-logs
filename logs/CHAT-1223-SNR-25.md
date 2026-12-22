@@ -58,15 +58,47 @@ Chat-Ref: CHAT-1223-SNR-25
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 1. 着手前の確認と今の形
+
+- 指示欄の末尾は指示文の末尾と一致。同じ Chat-Ref のコミット・`SNR` の別のセッションの重複なし。#792・#797 は open で、ほかのセッションの着手中のコメントなし。着手のコメント: #792 7958188189・#797 7958188658
+- 今の形は指示文の前提どおり（cloudflare 43ce22ebfd）: `update-sns-book.yml` の job `regenerate` は `needs: update`・`pages_changed == 'true'` で、mode `metrics` では動かない。`run-monthly.yml` の job `xmetrics` は contents: write・issues: write と `SHEETS_READER_SA_KEY` を渡している。`run-monthly.yml` はコメントの直しだけで済んだ
+- `update-sns-book.yml` を呼ぶのは `run-daily.yml` の `sns`（mode `update`、手動実行は `check`）・`run-monthly.yml` の `xmetrics`（mode `metrics`）・手動実行
+- 未マージのブランチ: work/1222-slm は `update-sns-book.yml` の job `note`・`updates` の `runs-on` と `regenerate-page.yml` の末尾の job の `runs-on`、work/1222-sim は `run-monthly.yml` の先頭のコメントと末尾の job。job `metrics`・`regenerate` を変えるものは無い
+
+### 2. 足したもの（88ab26eccd、文書の直し 6488c926fc）
+
+- `update-sns-book.yml` の job `metrics_pages`: `needs: metrics`、`if: !inputs.dry_run && !inputs.limit`、`regenerate-page.yml` を `target_page: pro_sns` で呼ぶ。Secret は `SHEETS_READER_SA_KEY` だけ、権限は job `regenerate` と同じ。`regenerate-page.yml` と job `regenerate` は変えていない
+- `fetch_x_metrics.py` が書かずに正常に終わるのは dry-run と `limit` だけで、ほかの停止はすべて失敗になる。よって「metrics が成功し、dry_run でも limit でもない」が「実際に書いた」と一致し、スクリプトに出力を足さなかった
+- 検査（`scripts/tests/test_run_monthly.py`）: 呼ばれ方 15通り（月次・全員の取得・sync は動く。それぞれの dry_run・limit・ほかの mode・metrics の失敗・毎朝は動かない）、`needs` の既定を越えないこと、呼ぶ対象・権限・Secret、job `regenerate` の条件が変わらないこと。`if` から limit を外す・dry_run を外す・対象を `all` にする、の3通りに壊すとどれも失敗した
+- 文書: docs/notes/sns-book.md（ページの作り直し・手動実行・削除を求められたとき）、docs/notes/github-actions.md（一覧・`xmetrics`・権限と Secret の表・Secret を足すときの手順）
+
+### 3. 自己レビュー（1回目、対象 43ce22ebfd..88ab26eccd）
+
+要修正 0・軽微 3・提案 2。直しは文書だけなので、2回目は行っていない（docs/notes/self-review.md「対象」）。
+
+| 指摘 | 扱い |
+|---|---|
+| github-actions.md の「Secret を足すとき」にたどる job の列挙に `metrics_pages`・`xmetrics` が無い | 直した（6488c926fc） |
+| sync そのものが止まったときに、ページから先に消す手順が無い（ページの生成は【2】の印を直に読むので、手動の再生成だけで消える） | 直した（6488c926fc） |
+| 権限の表の `xmetrics` の行に「→ `regenerate-page`」が無い | 直した（6488c926fc） |
+| 提案: 動かない job も contents: write を求める、という説明を残す | 直した（6488c926fc） |
+| 提案: job のコメントが `metrics` のコメントと一部重なる | 見送り（条件の理由をその場で読めるようにするため） |
+
+### 4. 手動実行の前の待ち
+
+- 2026-12-22 16:14〜16:24 UTC は、ほかのセッションの作業ブランチと cloudflare の「ページの再生成」（シートを読む）が続けて動いていた。確かめの回数の上限（15分の見込み）で待ちを打ち切り、起動せずに文書と決定の push を先に行った
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 808cb0c4）: https://github.com/retroeater/mj-logs/tree/main/guide/808cb0c4
+ガイド文書（この版を写した時点の最新、mj 04cc1878）: https://github.com/retroeater/mj-logs/tree/main/guide/04cc1878
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md

@@ -72,15 +72,84 @@ Chat-Ref: CHAT-1223-SIM-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 「指示」欄の末尾は、指示文の最後の行と一致
+- `CHAT-1223-SIM-02` のコミットは0件。`SIM` は CHAT-1222-SIM-01 と同じセッションの続き。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- issue の検索（クローズ済みを含む。「mj-logs」「チャット 読み先 mj 直接」「add_repo」）: 同じ論点は無し。#512（未マージのブランチのログが mj-logs に残る）と #742（同期の件数を `actions/status.md` に出す）は中身を見て別の論点と判断
+- 未マージの work/ との重なり（`git diff origin/cloudflare...<ブランチ>`）:
+  - `work/1223-ykw`: chat-side-operations.md「平野さんの判断とマージの許可」節と、chat-routines.md「レビュー」「指示の種類ごとの確かめ」節。この2文書の、今回変えた節とは別。同じ節に当たる3か所は外した（下の表）
+  - `work/1223-gdi`: chat-routines.md「振り返り」「申送り」節。今回変えた節とは別
+  - ほか（1103-ryo5・1204-prp-nenpyo・1221-eks・1221-top・1222-sim・1222-slm・1222-uix・1223-snr・1223-uix）は、今回変えたファイルに触れていない
+
+### 前提の実測（このセッションの認証で。claude.ai のチャットの `add_repo` は確かめていない）
+- `git clone --depth 1 --filter=blob:none --sparse` と `git sparse-checkout set docs .claude scripts`: 成功（最上位の CLAUDE.md も入る）
+- 浅い sparse の clone での `git pull`: 手元の複製で5コミット前の版から最新へ進んだ
+- ログの REST: `ref=work/1223-sim` で本文、未マージなので `ref=cloudflare` は 404
+- **浅い clone の `git log -1 -- docs/instruction-template.md` は、最後に変えたコミットでなく clone の境界のコミット（`f7e53e0`）を返す。** REST の `commits?path=` は `dd364f1b1`。このため、版の見分けは REST のコマンドで書いた
+- 作業ブランチの一覧: `git/matching-refs/heads/work` で返る（末尾に `/` を付けると 400）
+
+### 変えた所
+| 場所 | 変え方 |
+|---|---|
+| chat-side-operations.md「読み方」 | 主な読み方を mj の直接の読み取りにし、つなぎ方（`add_repo`）を書いた。mj-logs は `actions/`・`chat-ids/` と予備だけ。表の行に決定（`docs/decisions/`）を足した |
+| 同「作業ログの読み方」 | clone と REST のコマンド、作業ブランチと cloudflare の新しい方を使うこと、ブランチの一覧、版の見分け方に置き換え。写しの遅れ・漏れの説明は予備の側へ移した |
+| 同「セッション識別子の確認」 | 「読んだログの末尾の一覧」（mj のログには付かない）を、mj-logs の `chat-ids/HISTORY` の最後の行の版に置き換え |
+| 同「場面ごとに読む文書」の rule の行 | `guide/<SHA>/.claude/rules/` を mj の `.claude/rules/` に |
+| chat-routines.md「mj-logs を取得できないとき」 | 見出しを「mj・mj-logs を取得できないとき」にし、mj → mj-logs → 平野さんに URL、の順に |
+| 同「期日とカレンダー」 | 「開始済み」の行と予約の行の読み先を mj に（20分・3回は変えていない） |
+| 同「ほかのセッションへの共有」 | 宛先の系列のログの読み先を mj に |
+| chrome-reading.md の冒頭 | 主な読み方の記述をそろえた |
+
+### 変えなかった所
+| 場所 | 理由 |
+|---|---|
+| chat-side-operations.md「平野さんの判断とマージの許可」の「ログの末尾のリンク「docs/decisions/README.md」から」 | `work/1223-ykw` が同じ節を変えている（外した）。末尾のリンクは mj-logs の写しにだけ付くが、決定は「読み方」の表と clone の行から読める |
+| chat-routines.md「指示の種類ごとの確かめ」の「mj-logs の `logs/` を run 番号と issue 番号で grep」「mj-logs の写しで見積もって」 | 同じ節を `work/1223-ykw` が変えている（外した）。mj-logs は残るので今のままで動く |
+| 同じ節の「mj（clone か `gh api`）か mj-logs」・`actions/morning.md` | もう mj を挙げている／`actions/` は変えない |
+| chat-side-operations.md の「指示文は public の mj-logs に出る」、CLAUDE.md「作業ログ」、instruction-template.md の伏せ字の規則、security.md・cloudflare.md・google-cloud.md・skills.md の「mj-logs は public」 | 書いてよい内容の決まりで、読み先ではない |
+| instruction-template.md・_template.md の最終報告の2行と公開ログの URL | 指示で変えない |
+| cloud-sessions.md・scheduler-worker.md・github-actions.md・branch-operations.md・skills.md・decisions/README.md の写しの説明 | 写しの仕組みの説明 |
+| github-actions.md「チャット側」・scheduler-worker.md・cloudflare.md の `actions/` | 置き場所は mj-logs のまま |
+| abema-book.md・handover-archive-2026.md | 記録 |
+| docs/handover.md | 当たる記述なし |
+
+### ガイド4文書の bytes（前 → 後。警告域・上限の値は check-assets.yml）
+| 文書 | 前 | 後 |
+|---|---|---|
+| CLAUDE.md | 22315 | 22315 |
+| docs/handover.md | 22336 | 22336 |
+| docs/notes/chat-side-operations.md | 22480 | 23495（警告域 25600・上限 27648・純増の検知 23552 のどれより小さい） |
+| docs/instruction-template.md | 10595 | 10595 |
+
+### 検証
+- `python3 -m unittest discover -s scripts/tests`: 取り込みの後 3856件 OK（skipped 1）
+- `node --test scripts/tests/js/*.test.js`: pass 388・fail 0
+- origin/cloudflare（04cc187835）を衝突なしで取り込み
+
+### レビュー（新しいサブエージェント、2往復）
+1回目の要修正1件・任意5件、2回目の要修正0件・任意1件。
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目・要修正: 「作業ブランチ、404 なら cloudflare」の順だと、マージ済みで残っているブランチの古い `## 報告` を読む（実例 CHAT-1221-BTS-01） | 直した（6b1b03a1f7。両方を試して新しい方。逆に作業ブランチが新しい例もあり、順の入れ替えだけでは足りない） |
+| 1回目・任意: 「新しい順で探す」の手段が無い | 直した（名前の `MMDD` で探す） |
+| 1回目・任意: 識別子の節の mj-logs の clone に `git pull` が無い | 直した（`git pull` を書いた節への参照にした） |
+| 1回目・任意: 「ログの末尾のリンク」（平野さんの判断の節）が mj のログには無い | 外した対象（`work/1223-ykw` と同じ節）。決定は「読み方」の表と clone の行から読める。`## 報告` に書いた |
+| 1回目・任意: branch-operations.md「Chat-Ref の着手前の確認」の「写るのは #440 以降のログだけ」が古い | 見送り（この変更より前からの記述。同じ節を `work/1223-ykw` が変えている）。`## 報告` に書いた |
+| 1回目・任意: ログの経過が空 | 書いた |
+| 2回目・任意: 雛形の版のコマンドの `sha` に何を入れるかが無い | 直した（`sha=cloudflare`。打って SHA が返ることを確かめた） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f7e53e0c）: https://github.com/retroeater/mj-logs/tree/main/guide/f7e53e0c
+ガイド文書（この版を写した時点の最新、mj 04cc1878）: https://github.com/retroeater/mj-logs/tree/main/guide/04cc1878
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md

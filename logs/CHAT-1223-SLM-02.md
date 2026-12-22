@@ -58,15 +58,53 @@ CHAT-1222-SLM-01 で確かめた切り替え（16ジョブの `runs-on` を `ubu
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 「指示」欄の末尾は指示文の最後の行と一致。雛形の行の欠けは無い。同じ Chat-Ref のコミットは0件。#564 は open で、CHAT-1222-SLM-01 の判断待ちのコメントの後に他セッションの着手中は無い（除いたものも無い）。着手中コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7958544640
+- 続きの指示の本数: 2本目（CHAT-1222-SLM-01 → この指示）
+- 取り込み（daff10d208）: docs/notes/github-actions.md で衝突した。cloudflare 側は「2. 予約実行の未実行」の行の末尾に起動の表の時刻の説明（#659）を足し、こちらは隣の「6. Actions の使用量」の行を変えていた。変えた行が別なので両方を残した。解いた後の該当箇所（抜粋）:
+
+  ```
+  - morning.md の「2. 予約実行の未実行」は、（…）見ない（CHAT-1017-WFL-27）。起動の表の時刻を変えたときは、変える前の日には変える前の表を当てる（…、#659）
+  - morning.md の「6. Actions の使用量（mj）」は、（…）ジョブごとに1分へ切り上げ、`ubuntu-slim` のジョブは単価の比〈3分の1〉を掛けて日ごとに整数へ丸める。下の「ランナーの選び方」）。（…）
+  ```
+
+- 前提との違い: 指示文では重なるファイルは無い見込みだったが、cloudflare 側は docs/notes/github-actions.md と scripts/morning_report.py（別の箇所で、自動で合った）も変えていた（32a007dcaa・6b469ed4ec）。衝突は止まる条件の「隣り合う行」に当たるので進めた
+- 取り込みの後の origin/cloudflare との差は、前提のファイル（ワークフロー 13本の `runs-on` 16行・scripts/actions_usage.py・scripts/morning_report.py の6節の見出し1行・scripts/tests/test_actions_usage.py・docs/notes/github-actions.md）と docs/logs・docs/decisions だけ
+- `runs-on: ubuntu-slim` のジョブを YAML から読み、CHAT-1222-SLM-01 の表の16本と一致した
+- テスト: `python3 scripts/run_tests_parallel.py`（discover と同じ件数を並行で回し、件数が違えば落ちる）で Ran 3856・OK
+- レビュー: コードの差分は CHAT-1222-SLM-01 でレビュー済みのものと同じ（この指示で足したのは取り込み・docs・ログだけ）なので、やり直していない
+- check-assets（c643d97e1b、手動実行）: https://github.com/retroeater/mj/actions/runs/51108230862 success
+- マージの1回目の push は、直前に cloudflare が進んだため non-fast-forward で拒否された（権限の拒否ではない）。進んだのは docs/logs/CHAT-1223-AUT-01.md だけで、取り込んでやり直した。check-assets の後に変わったのは docs/logs の2ファイルだけ
+- マージ: `0e6877187b..1d3b13efa9`、2026-12-23 01:23 JST
+- マージで起動したワークフロー: push の契機では0件（regenerate-page.yml・regenerate-sitemap.yml も起動していない）。Workers Builds の check-run の完了を契機に check-build-failure.yml だけが起動した（notify・patrol は skipped）
+- Workers Builds: mj・mj-ask とも check-run が success（本番の見え方はここからは確かめていない。ページのファイルは変えていない）
+- #564 への結果のコメント: https://github.com/retroeater/mj/issues/564#issuecomment-7958643423
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-slm
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SLM-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-slm
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（1d3b13efa9。範囲 `0e6877187b..1d3b13efa9`、2026-12-23 01:23 JST。起動したワークフローは、ビルドの完了を受けた check-build-failure.yml だけ）
+- issue: #564（結果をコメント。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 本番の運行での `ubuntu-slim` の動きと所要: 2026-12-23 04:00 JST の run-daily を、チャット側が見る（`dojo / notice`・`xfetch / fetch`・`xcyber / fetch`・`books / sync`・`sns / updates` が初めての経路）
+  - regenerate-sitemap の `ubuntu-slim` からの `git push`: 次に HTML が cloudflare に push され、lastmod が変わった回を、チャット側が見る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f7e53e0c）: https://github.com/retroeater/mj-logs/tree/main/guide/f7e53e0c
+ガイド文書（この版を写した時点の最新、mj 04cc1878）: https://github.com/retroeater/mj-logs/tree/main/guide/04cc1878
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md

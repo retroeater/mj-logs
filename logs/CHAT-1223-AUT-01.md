@@ -132,33 +132,40 @@ Chat-Ref: CHAT-1223-AUT-01
 - 32a007dcaa: run 51100214559 success（1分10秒）
 - 6b469ed4ec: run 51101241736 success。この後のコミットはログと決定だけ
 
+### マージ（2026-12-23、平野さんの承認）
+
+- origin/cloudflare を2回取り込んだ（衝突なし）。CHAT-1222-SLM-01 はまだ cloudflare に入っておらず、docs/notes/github-actions.md の衝突は起きなかった。後からマージする SLM-01 の側で起きる見込み（解き方は上の「並行の作業との重なり」）
+- 1回目の取り込みの後の e9ac9ca547: 全テスト `Ran 3854 tests`・`OK`、JS pass 388・fail 0、check-assets run 51106444239 success
+- 全ページの再生成（dry_run、run 51106450975）success。変わったファイル33件は、同じ時刻の cloudflare の再生成（2df2b86aab）の差と同じファイル・行数（終わった予定・新しい日のクイズ）で、この変更による差は無い
+- push の範囲: `75ad7ee90a..f7e53e0cb4`。f7e53e0cb4 の check-run「Workers Builds: mj」・ページの再生成は success
+- #790・#659・#699 をコメントして閉じた
+- 01:19 JST の morning.md には誤検知がまだ出ていたが、マージ前の版（75ad7ee9）で動いた同期の書き出しだった
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-aut
-- ログ: https://github.com/retroeater/mj/blob/work/1223-aut/docs/logs/CHAT-1223-AUT-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AUT-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aut
 - 確認用URL: なし（ページ・生成物は変えていない）
-- マージ: 未（平野さんの判断待ち）
-- issue: #790・#659・#699（結果をコメントした。open のまま）
-- 判断が必要なこと:
-  - `work/1223-aut` を cloudflare へマージしてよいか。外した項目は無く、朝の報告の誤検知3種類と YouTube の 5xx の再試行がすべて入っている
-  - マージしたら #790・#659・#699 を閉じてよいか
+- マージ: 済（f7e53e0cb4）
+- issue: #790・#659・#699（クローズ）
+- 判断が必要なこと: なし
 - 未確認の項目:
-  - 本番の同期（mj-logs の sync-from-mj.yml）での動き。マージの後の最初の書き出しで、actions/morning.md の3〜5節から CHAT-1218-BPR-05・06 と、9/7 の実行（窓に残っていれば）が消えることをチャット側が見れば済む
-  - YouTube Data API の本物の 5xx での再試行（テストの偽の応答だけで確かめた。起きた朝の run-daily のログに「再試行 1/2: YouTube Data API …」が出る）
-  - 着手後に `work/1222-slm`（CHAT-1222-SLM-01）が `scripts/morning_report.py` の6節の見出し1行を変えた。変えた箇所は別でコードは自動で合わさるが、docs/notes/github-actions.md の隣り合う行が衝突するので、後からマージする側で両方の行を残す必要がある（「2.」の項はこの指示の版、「6.」の項は SLM-01 の版）
+  - マージ後の版での本番の morning.md の書き出し（このログを書いた時点ではまだ無い。次の書き出しで、3〜5節から 9/7 の実行と CHAT-1218-BPR-05・06 が消えることを見る）
+  - YouTube Data API の本物の 5xx での再試行（起きた朝の run-daily のログに「再試行 1/2: YouTube Data API …」が出る）
+  - CHAT-1222-SLM-01 のマージのときに docs/notes/github-actions.md が衝突したら、両方の行を残す（「2.」の項は cloudflare の版、「6.」の項は SLM-01 の版）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 43ce22eb）: https://github.com/retroeater/mj-logs/tree/main/guide/43ce22eb
+ガイド文書（この版を写した時点の最新、mj 04cc1878）: https://github.com/retroeater/mj-logs/tree/main/guide/04cc1878
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/43ce22eb.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md
