@@ -65,6 +65,34 @@ CHAT-1223-PFM-03 で作った案4（ページの重さの警告）と案9（検�
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし、#798 は open、未マージの work/ ブランチで、この差分の `assets/` のファイルと `check_asset_limits.py` を変えているものは無い
+
+### 取り込み（origin/cloudflare 7b77a61b77）
+
+- 衝突は前提どおり3ファイルで、どれも末尾の追記どうし。両方を残した
+  - `docs/decisions/pros.md`: 「## 2026-12-23（CHAT-1223-PFM-03、/pro/ のトップの一覧と検索の重さ、#798）」の節の後に「## 2026-12-23（CHAT-1223-AIV-01、優勝の無い選手の「獲得タイトル」）」の節
+  - `docs/decisions/site-review.md`: 「## 2026-12-23（CHAT-1223-PFM-03、案4・案9 と、採らない案・受け持ち、#798）」の節の後に UIX-02・UIX-04・UIX-05 の3つの節
+  - `scripts/tests/js/quiz.test.js`: 「// 先読み(#798 の案9)。load を起こすと読む。…」から2つの検査の終わりまで（`for (const failFirst of [false, true]) { … }`）の後に、「// 後から答えた日(決定41): …」から始まる QIZ の検査
+- `assets/title.js`・`assets/quiz.js` は自動で取り込めた。取り込みの後の cloudflare との差は、先読みの呼び出し（title.js 10行・quiz.js 3行）だけ
+- 検査を待つ間に cloudflare が文書だけ進んだので、もう一度取り込んだ（08fe82cae9）。衝突は `docs/decisions/site-review.md` の末尾の追記どうし（この指示の節と「## 2026-12-23（CHAT-1223-YKW-04）」の節）で、両方を残し、共通の行「- 作業中の回答: なし」を両方の節に付けた
+
+### 確かめ（5983087939）
+
+- `scripts/run_tests_parallel.py` 3,901件 OK、`node --test scripts/tests/js/*.test.js` 415件 pass・0 fail
+- `check_asset_limits.py`: 目安を超えたページ 0件
+- 手元の headless の Chromium（390px）。「失敗」は検索のデータの1回目の要求を止めた形。どれもコンソールのエラーと例外は0件
+
+| 確かめ | 先読みが成功 | 先読みが失敗 |
+|---|---|---|
+| title/ 打つ前 | 文もボタンも出ない（要求1回） | 同じ（要求1回） |
+| title/ 当たらない語 | 「該当する選手・タイトル戦はありません」と「入力を消す」（要求は1回のまま） | 同じ（読み直して要求2回） |
+| title/ 「入力を消す」を押す | 欄が空になり、文とボタンが消える。続けて「佐」で7行 | 同じ |
+| quiz/ 過去の問題の一覧 | #7〜#1 の7行 | 同じ |
+| quiz/ 「佐」の候補 | 10行（要求は1回のまま） | 10行（読み直して要求2回） |
+| quiz/ 答え終えた後 | 「正解！」と「次の問題まで あと 21時間48分」。開き直しても同じで、候補のデータは読まない | 同じ |
+
 ## 報告
 
 - 状態: 対応中
@@ -72,12 +100,12 @@ CHAT-1223-PFM-03 で作った案4（ページの重さの警告）と案9（検�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 08fe82ca）: https://github.com/retroeater/mj-logs/tree/main/guide/08fe82ca
+ガイド文書（この版を写した時点の最新、mj 9849a204）: https://github.com/retroeater/mj-logs/tree/main/guide/9849a204
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

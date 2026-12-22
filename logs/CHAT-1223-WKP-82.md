@@ -107,15 +107,39 @@ Actions の請求が予算（$50）に届くと、毎朝の運行も月末まで
 | 提案: 「約 $30。目標 $30 を超えた」のように、丸めた額と判定が食い違って見えることがある | 見送り（見本の書き方に合わせた。判定は丸める前の額） |
 | 提案: 目標を 0.5セント未満だけ超える額は「超えない」になる | 見送り（見積もりなので影響しない） |
 
+### マージ
+- cloudflare を取り込み（衝突なし）、取り込み後の 9216cd8b6e で Python 3,910件がすべて通り、check-assets の手動実行も success https://github.com/retroeater/mj/actions/runs/51119958901
+- 差分は指定の範囲だけ。#564 に他セッションの新しい着手中は無い
+- push の範囲: `08fe82cae9..9216cd8b6e`。Workers Builds のチェックは success（公開ページは変わらない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-wkp-cost
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-WKP-82.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-wkp-cost
+- 確認用URL: https://github.com/retroeater/mj-logs/blob/main/actions/morning.md （6節。請求の行は 2027-01-02 の朝から出る）
+- マージ: 済（9216cd8b6e）
+- issue: #564（着手・完了のコメント。閉じていない）
+- 6節に出る行（mj-logs の usage.json の日付を1月に置き換えた作り物、1/16 の朝。手計算と一致）:
+  - 1日 316分: 「- 1月の請求の見込み（見積もり）: 約 $41。目標 $30 を超える見込み。予算 $50 には届かない見込み」
+  - 1日 220分: 「- 1月の請求の見込み（見積もり）: 約 $23。目標 $30 を超えない見込み。予算 $50 には届かない見込み」
+  - 1日 480分: 「- 1月の請求の見込み（見積もり）: 約 $71。目標 $30 を超える見込み。予算 $50 に 1/24 ごろ届く（届くと毎朝の運行も月末まで止まる）」
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 本物の morning.md に請求の行が出ること。2027-01-02 の朝に、朝のチャットが6節を見れば済む（見込みが $30 以下で、前日が 240分未満・累計が 50% 以下なら「なし」が正しい）
+  - 見積もりと実際の請求の差。2月の初めに、平野さんの Billing の画面の1月の額と、2/1 の朝の「1月の請求（見積もり）」を比べれば分かる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 08fe82ca）: https://github.com/retroeater/mj-logs/tree/main/guide/08fe82ca
+ガイド文書（この版を写した時点の最新、mj 9849a204）: https://github.com/retroeater/mj-logs/tree/main/guide/9849a204
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/08fe82ca/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

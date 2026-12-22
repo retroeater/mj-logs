@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 02:16 JST（見た範囲: 2026-12-22 00:16 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 02:20 JST（見た範囲: 2026-12-22 00:20 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -15,8 +15,7 @@
 - 2026-12-23 00:55 security-check.yml failure（workflow_dispatch・work/1222-sim）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51102275450
 - 2026-12-23 01:45 check-assets.yml cancelled（workflow_dispatch・work/1223-wkp-photo）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51113673154
 - 2026-12-23 01:48 check-assets.yml failure（workflow_dispatch・work/1223-ykw-morning）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51114321722
-- 2026-12-23 02:14 check-assets.yml in_progress（workflow_dispatch・work/1223-pfm） https://github.com/retroeater/mj/actions/runs/51120173101
-- 2026-12-23 02:15 check-assets.yml in_progress（workflow_dispatch・work/1222-sim） https://github.com/retroeater/mj/actions/runs/51120351436
+- 2026-12-23 02:18 check-assets.yml in_progress（workflow_dispatch・work/1222-sim） https://github.com/retroeater/mj/actions/runs/51120968691
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -34,9 +33,8 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1223-SIM-04.md（着手 2026-12-23（JST）） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SIM-04.md
-- CHAT-1223-WKP-82.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-82.md
 
-## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
+## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
 - 前日（12/22）: 316分（240分以上）
 - 12月の累計（12/1〜12/22）: 8,509分（含まれる 3,000分の 283%。75% を超えた）
