@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 08:40 JST
+- 書き出した時刻: 2026-12-23 08:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 08:39 | workflow_dispatch | work/1223-aut-notice | in_progress | #3173（51199843632） |  |
+| 2026-12-23 08:39 | workflow_dispatch | work/1223-aut-notice | success | #3173（51199843632） | 1分02秒 |
 | 2026-12-23 08:36 | workflow_dispatch | work/1223-aut-notice | success | #3172（51199312981） | 1分00秒 |
 | 2026-12-23 08:36 | workflow_dispatch | work/1223-cfu-watch | success | #3171（51199240757） | 1分46秒 |
 | 2026-12-23 08:35 | workflow_dispatch | work/1223-mbf | success | #3170（51199072343） | 1分07秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 08:42 | check_run | cloudflare | skipped | #4860（51200407780） | 0分02秒 |
+| 2026-12-23 08:40 | check_run | cloudflare | skipped | #4859（51199977451） | 0分01秒 |
+| 2026-12-23 08:40 | check_run | cloudflare | skipped | #4858（51199976388） | 0分01秒 |
 | 2026-12-23 08:39 | check_run | cloudflare | skipped | #4857（51199804237） | 0分09秒 |
 | 2026-12-23 08:39 | check_run | cloudflare | skipped | #4856（51199775238） | 0分01秒 |
-| 2026-12-23 08:39 | check_run | cloudflare | skipped | #4855（51199768264） | 0分01秒 |
-| 2026-12-23 08:39 | check_run | cloudflare | skipped | #4854（51199758428） | 0分01秒 |
-| 2026-12-23 08:38 | check_run | cloudflare | skipped | #4853（51199676006） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -229,11 +229,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 08:38 | workflow_dispatch | work/1223-aiv-utm | in_progress | #51（51199684838） |  |
+| 2026-12-23 08:41 | workflow_dispatch | work/1223-aiv-utm | in_progress | #52（51200213050） |  |
+| 2026-12-23 08:38 | workflow_dispatch | work/1223-aiv-utm | success | #51（51199684838） | 2分29秒 |
 | 2026-12-23 08:36 | workflow_dispatch | work/1223-aiv-utm | failure | #50（51199290302） | 1分58秒 |
 | 2026-12-23 04:02 | workflow_dispatch | work/1223-aiv-ref | success | #49（51143549635） | 4分29秒 |
 | 2026-12-23 04:00 | workflow_dispatch | work/1223-aiv-ref | success | #48（51143206452） | 3分40秒 |
-| 2026-12-23 04:00 | workflow_dispatch | work/1223-aiv-ref | success | #47（51143055487） | 2分04秒 |
 
 - #50 failure: ジョブ「fetch」 ステップ「Pythonをセットアップ」
 
