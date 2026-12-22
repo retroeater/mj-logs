@@ -89,6 +89,28 @@ SRV のチャット（CHAT-1218-SRV-65〜CHAT-1222-SRV-85）の振り返りと�
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。`SRV` の重複は続きの番号で該当しない。#734 は open、他セッションの着手中コメントなし（最後は SRV-85 の結果）。指示欄の末尾は指示文の最後の行と一致。雛形の行は揃っている。work/1222-srv-handover はリモートに無く、origin/cloudflare から切った
 - ガイド文に規則を足す指示で、「知見 → 選んだ層 → 理由」の表は前提にある（#492 の条件を満たす）
+- 手順1: #734 に着手のコメント（7933050698）
+
+### 追記先の候補の読み込み（手順1）
+
+上限のある文書（値は `check-assets.yml` の「ガイド文書の大きさ」。純増の検知は警告域の 2KB 下〈23552 bytes〉を超えて増えたとき）:
+
+| 文書 | 今の bytes | 警告域 | 上限 | 警告域との差 |
+|---|---|---|---|---|
+| CLAUDE.md | 21827 | 25600 | 27648 | 3773 |
+| docs/handover.md | 22336 | 25600 | 27648 | 3264 |
+| docs/notes/chat-side-operations.md | 22308 | 25600 | 27648 | 3292 |
+| docs/instruction-template.md | 10595 | 12288 | 14336 | 1693 |
+| `.claude/rules/*.md` の合計（guide-docs.md 1585・workflows.md 1779） | 3364 | 8192 | 10240 | 4828 |
+
+上限の無い候補: docs/notes/chat-routines.md 54455、docs/notes/cloud-sessions.md 26275、docs/notes/self-review.md 6430、docs/notes/handover-archive-2026.md 176998、docs/decisions/operations.md 794888、docs/decisions/site-review.md 180482
+
+- `.claude/rules/` は guide-docs.md（4文書）と workflows.md（`.github/workflows/**`）の2つ。どちらも先頭の `paths:` に引用符つきの glob を並べる形
+- docs/notes/cloudflare.md の画像の置き場所の行（「work/ ブランチのプレビュー」の節）: 「Code が撮った画像は URL と別で、作業ブランチの `docs/logs/<Chat-Ref>/` に置いてよい（ログの `.md` と一緒に `cleanup-logs.yml` が消す、#585。mj-logs には写らないので、チャット側は REST で読む。docs/notes/chat-side-operations.md から移した）」。指示の前提（K5）と同じ
+- `cleanup-logs.yml`（判定は scripts/cleanup_logs.py）は、消すと決めたログ `CHAT-….md` と同じ名前のフォルダ（`docs/logs/<Chat-Ref>/`）も `shutil.rmtree` で消す（`attachment_folder`・`remove_logs`）。ただし消すのは cloudflare 上の、最終コミットから7日以上たち、`## 報告` が完了で「判断が必要なこと」「エラー」が「なし」のログ（取り下げ・続き先が完了のものを含む）だけ。判断待ちのログと、未マージの作業ブランチの上の画像は消さない
+- docs/notes/handover-archive-2026.md の「外した記述」の節（2026-09-28〜2026-11-13 の8節）と全体を、WebKit・Safari・開始済み・画像を先に見る・最上位と check-assets で検索し、今回足す行と同じ趣旨の行は無かった
+- 未マージの work/ ブランチ（11本）のうち、追記先の候補のどれかを変えているのは work/1221-eks の docs/decisions/site-review.md だけで、末尾への節の追記（2026-12-21、CHAT-1221-EKS-15）。今回の追記先（2026-12-18 の節の Bootstrap の行・末尾への新しい節）とは同じ節でない
+- 前回の SRV の申送りは docs/decisions/operations.md「2026-12-09（CHAT-1209-SRV-14）」。約束は (a)〜(d)。ほかの系列の約束は、operations.md で使われていない次の空きの記号を使う決まり（例: 2026-12-21 の CHAT-1221-AIC-154 の節が (cj)〜(cl)）。今回の約束の (a)〜(d) は、2026-12-09 の (a)〜(d) と同じ記号になるので、次の空きの (cm)〜(cp) にする（未マージの作業ブランチの operations.md にも (cm) 以降は無い）
 
 <!-- guide-links -->
 ---
