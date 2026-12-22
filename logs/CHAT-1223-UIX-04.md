@@ -93,16 +93,45 @@ CHAT-1222-UIX-01 で判断待ちにした3件を本番に入れる。
 - cloudflare と違う HTML は 1,100 ファイル・印 1,663。印を › に戻すと全ファイルが cloudflare の版と一字一句同じ（13件の内容の差も、サイトの中へ行く行の印も残っている）
 - テスト: Python 3,870件・JS 390件、失敗 0
 
+### マージと本番の確かめ
+
+- check-assets（作業ブランチで手動実行、run 51114568642）: success。その間に cloudflare が進んだので取り込み直し（衝突なし、番組ページの写真の処理）、テストを流し直した: Python 3,879件・JS 390件、失敗 0
+- マージ: `07e45496cf..b83d62b1e2`
+- 自動の再生成（run 51115191433）: success。コミット fc167c131e で変わったのはサイトマップの日付（`sitemap-pro.xml`・`sitemap-pages.xml`）だけで、ページの中身は変わらなかった。置き換えで作った印はスクリプトの出力と一致していた
+- 再生成のコミットが本番に出た後（`sitemap-pro.xml` が一致）に、本番を Chromium で開いて見た値:
+
+| ページ | 結果 |
+|---|---|
+| トップ | 外部の印 213、新しいタブで › 0、サイトの中へ行く行に外部の印 0 |
+| `/pro/daisuke.suzuki.39/` | 外部の印 43、新しいタブで › 0、サイトの中へ行く行に外部の印 0 |
+| `/title/?q=ぬぬぬ` | 「該当する選手・タイトル戦はありません」と「入力を消す」が出る |
+| `/live/kouryu/3/q-c.html`（1280px） | 題名と本文の左端の差 0px（直す前は 82.5px） |
+
+- 自己レビュー: 新しい差分は無い（成果物は CHAT-1222-UIX-01 でレビュー済み。取り込みの解き方は、印を › に戻すと cloudflare の版と一致することで確かめた）ので受けていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-uix
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-UIX-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/07e45496cf...b83d62b1e2
+- 確認用URL: https://ryoei.pro/ 、 https://ryoei.pro/pro/daisuke.suzuki.39/ 、 https://ryoei.pro/title/?q=ぬぬぬ 、 https://ryoei.pro/live/kouryu/3/q-c.html （PC 幅で）
+- マージ: 済み（`07e45496cf..b83d62b1e2`）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - iPhone・iPad の実機での見え方と、実機の日本語入力（CHAT-1222-UIX-01 から引き継ぎ）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 07e45496）: https://github.com/retroeater/mj-logs/tree/main/guide/07e45496
+ガイド文書（この版を写した時点の最新、mj 5d5c47ba）: https://github.com/retroeater/mj-logs/tree/main/guide/5d5c47ba
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

@@ -1,0 +1,73 @@
+# CHAT-1223-AIV-02
+
+- 着手日時: 2026-12-23
+- 対象issue: なし
+- ブランチ: work/1223-aiv
+- 着手時HEAD: bcd57aa4b2
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：CHAT-1223-AIV-01（頭文字・決勝進出・歴代優勝者の年）を cloudflare へマージする
+
+Chat-Ref: CHAT-1223-AIV-02
+
+マージ: 承認済み（チャットで。この指示文を貼ることが承認）
+
+貼る時機: いつでも（CHAT-1223-AIV-01 は判断待ちで止まっている）
+
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1223-aiv を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1223-aiv への push と cloudflare へのマージを許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+作業ブランチ: クラウドセッションで実行する。未マージの work/1223-aiv を続けて使う（CHAT-1223-AIV-01 の変更をマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1223-AIV-01 の3案（HTML の文字だけを読む AI が、選手名・優勝の有無・優勝の年を正しく読み取れるようにする直し）を本番に入れる。
+
+### 決定（2026-12-23、平野さん）
+- CHAT-1223-AIV-01 の3案を、3つとも cloudflare へマージしてよい（作業ブランチの前後の画像をチャットで見たうえで。iPhone の実機の確かめは待たない）
+- 幅が足りないとき（文字の拡大か、320px ほどの狭い画面）に年を名前の次の段の右端へ回す追加も、この形で入れる
+
+### 前提（チャット側。平野さんの決定ではない）
+- AIV-01 の後に cloudflare が進んだ。3案に関わりそうなのは次の2つ（ほかに無いかは取り込みのときに確かめる）
+  - 放送対局: `live/` の検索の文字を `live/search.json` に移した変更（CHAT-1223-PFM-02）で、`scripts/generate_live_pages.py` と `live/index.html` の形が変わった
+  - 番組: 写真が読めなくても生成を続ける変更（CHAT-1223-WKP-81）で、`scripts/lib/wayhome.py`・`exam.py`・`mtsuku.py`・`study.py` が変わった。AIV-01 の衝突の確かめはこれより前なので、確かめ直す
+- 生成物の差分には、AIV-01 で確かめた日付の変化のほか、取り込みの後のシートの変化も混ざる
+- マージの後、`scripts/lib/` と生成スクリプトの変更で regenerate-page.yml が関係するページを作り直し、その時点までのシートの変化も一緒に本番に出る見込み
+
+## 手順
+1. origin/cloudflare を取り込む。取り込んだ後のコードで、頭の1字を中身に書いている生成の所が増えていないかを検索し、あれば同じ形（`data-initial`）に直してログに書く。影響するページ（`live/` を含む）を regenerate-page.yml で作り直し、作業ブランチに入れる
+2. 確かめる: (a) `scripts/tests/`・`scripts/tests/js/`・`workers/*/test` がすべて通る (b) 全 HTML で、`.is-initial` の中身に字が残る所と `data-initial` の無い所が 0 (c) 優勝の無い人のページに「獲得タイトル」の見出しが無い (d) 大会ページの年が、期が西暦の2大会を除く行に1回ずつ出る (e) origin/cloudflare との差分が「止まる条件」の範囲に収まる。`docs/logs/CHAT-1223-AIV-01/` の画像のフォルダを消し、check-assets.yml を作業ブランチで手動実行して success を待ってからマージする
+3. マージの後、Workers Builds の成功と、起動した regenerate-page.yml の結果を確かめる。本番の `/title/houou/`・`/pro/ryoei.hirano.30/`・`/live/` を、未使用のクエリを付けて読み、年・「決勝進出」・頭の1字の `data-initial` が出ていることと、作り直しで3案が元に戻っていないことを確かめる。AIV-01 のログの状態を `完了 / 続き: CHAT-1223-AIV-02` に、「判断が必要なこと」を「なし（回答: CHAT-1223-AIV-02 でマージ）」に直す。pros.md・title.md・aio.md の AIV-01 の決定に「未マージ」などの記述があれば直す
+
+## 止まる条件
+- 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。生成されたページだけの衝突は、取り込んだ後のスクリプトで作り直して解く。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- 手順2の (a)〜(d) が1つでも通らない
+- 差分が次のほかに出る: AIV-01 の3案の変更、それに伴う CSS・テスト・docs・sitemap の lastmod、日付の変化とシートの変化で説明できる生成物の行、手順1で見つけた頭の1字の直し
+- 手順1で直した所が、AIV-01 で撮り比べていない見た目の部品だった（その部品を撮り比べて、字・位置・大きさ・色が同じなら進めてよい）
+- 未マージの work/ ブランチが、同じ関数・CSS の規則の同じ行を変えていて、先にマージされた
+- 取り込みと衝突の解き方で、生成物の作り直しのほかにコードを変えたときは、その差分だけサブエージェントのレビュー（docs/notes/self-review.md）を受け、要修正が残れば止まる
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+- マージの後に本番の表示が崩れた・3案が出ていない: docs/notes/branch-operations.md「マージを戻すとき」の手順を読み、戻すかを「判断が必要なこと」に書いて止まる
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する（氏名と優勝の有無を結びつけた一覧は書かない。例に挙げたページは書いてよい）
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-02.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 5d5c47ba）: https://github.com/retroeater/mj-logs/tree/main/guide/5d5c47ba
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5d5c47ba/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
