@@ -171,13 +171,35 @@ Chat-Ref: CHAT-1223-YTA-02
 | `v9eprPbep8M` | 【役満】最終節 最終戦 オーラス Aリーグ昇級を決める四暗刻ラリアットが炸裂!! | 選手が読めない |
 | `XfxHfpqxh2I` | 【役満】藤澤俊介の四暗刻!!＆堀慎吾 涙の四暗刻単騎!!【麻雀】 | 選手が2人以上 |
 
+### マージ
+
+- 検査 check-assets（https://github.com/retroeater/mj/actions/runs/51158678026 ）は 1c83b7be20 で success
+- origin/cloudflare が祖先であることを確かめて push した。範囲: `455b605534..1c83b7be20`
+- 「止めるもの」に当たる変更はない（公開済みのページの見た目・公開・データの削除・権限の変更なし。文書は仕組みの説明と参照だけ）
+- `apply` を付けた手動実行はしていない
+- #799 に結果と、見送った提案をコメントし、ラベルを「状況: 待ち」にした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-yta-yakuman
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-YTA-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-yta-yakuman
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（1c83b7be20）
+- issue: #799（起票。空欄の42行の「掲載」の判断とページ作りはここで続ける）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 最初の書き込みは次の毎朝の運行（2026-12-24 04:00 JST）。チャット側が、run-daily の `live` の「番組「役満」 シートに新しい候補を追記する」の段で「末尾に265行だけ増えた」（当日の新着で数本増えうる）と出たかを見れば済む
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 3dfa696a）: https://github.com/retroeater/mj-logs/tree/main/guide/3dfa696a
+ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
