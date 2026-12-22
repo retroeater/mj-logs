@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 08:16 JST（見た範囲: 2026-12-22 06:16 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 08:20 JST（見た範囲: 2026-12-22 06:20 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,7 +23,9 @@
 - 2026-12-23 03:37 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138355663
 - 2026-12-23 03:39 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138738428
 - 2026-12-23 03:39 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138742400
-- 2026-12-23 08:15 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51195443994
+- 2026-12-23 08:19 sync-books-calendar.yml in_progress（workflow_dispatch・work/1223-wkp-sync） https://github.com/retroeater/mj/actions/runs/51196211183
+- 2026-12-23 08:19 sync-birthday-calendar.yml in_progress（workflow_dispatch・work/1223-wkp-sync） https://github.com/retroeater/mj/actions/runs/51196215492
+- 2026-12-23 08:19 sync-yotei.yml in_progress（workflow_dispatch・work/1223-wkp-sync） https://github.com/retroeater/mj/actions/runs/51196219806
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -332,7 +334,6 @@
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
 - CHAT-1223-GHF-01（着手 2026-12-23） check-assets の所要が延び直した原因を調べ、60秒以内に戻す／判断: 直した後の8回のうち7回は60秒以内、遅い側のランナーに当たった1回が63秒（課金2分）だった。残りをどうするか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-01.md
 - CHAT-1223-EKS-16（着手 2026-12-23） 番組の見出しの写真のリンクの直し（#785、work/1221-eks）を、cloudflare を取り込んで確かめ直してからマージし、#785 を閉じる／判断: #785 の (1) をどう直すか。WebKitGTK で全 105 ページを測ると、丸だけが次の行に回るページは 360px で 13、390px で 8 … https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-16.md
-- CHAT-1223-AIV-04（着手 2026-12-23） AI からの流入（閲覧数）を毎月自動で集計して #230 にコメントする／判断: マージしてよいか（`マージ可 CHAT-1223-AIV-04` の1行で進める）。止めた理由は、自己レビューの上限の後の追加の1回で、docs の1行（転送… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-04.md
 - CHAT-1223-ABT-01（着手 2026-12-23） 済んだ issue 3件を閉じ、「このサイトについて」/about/ の公開と ⓘ の入口をプレビューまで作る／判断: ⓘ（#746）を先頭の版から外した。未マージの work/1223-mbf が帯の同じ節（ロゴの押せる範囲）と design.md の同じ行を変えていて、止ま… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-01.md
 - CHAT-1222-SRV-93（着手 2026-12-22） 段4の最初の測定（読むだけ）: 自前の JS を圧縮したときの減りと、HTML のコメントの種類と量／判断: JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-93.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
