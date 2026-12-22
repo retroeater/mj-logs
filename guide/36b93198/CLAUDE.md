@@ -47,7 +47,8 @@
 - コード・生成物・ワークフロー・配信設定を変えた指示では、最終報告の前に新しい文脈のサブエージェントに差分をレビューさせる（往復は2回まで。対象・観点・結果と検証の証跡の書き方は docs/notes/self-review.md）
 - 外部ドメインへの依存を増やさない（CSP〈`_headers`〉の許可を足すことになるため）
 - 本番へまとめて要求を送るとき（一括取得・HEAD の確かめ・Playwright での巡回）は UA に `mj-internal` を含める（#568）
-- `.assetsignore` に開発用ファイルを列挙。公開対象を増やさない。新しいディレクトリ・ファイルは公開してよいか確認し、公開しないものは追加する（#133）
+- `.assetsignore` に開発用ファイルを列挙。公開対象を増やさない。新しいディレクトリ・ファイルは公開してよいか確認し、公開しないものは追加する（#133）。
+  最上位に足したら、マージしない指示でも作業ブランチで check-assets を手動実行する（最上位の許可リストで落ちる。マージの指示で初めて落ちた、#734）
 - 外部の状態を待つ待機は上限15分（超えたら状態を書き「未確認の項目」に回して進む。自分のコマンドの実行は対象外）。共有の定数・関数を変えるときは参照を洗い出し、
   マージ前に全ページを再生成して差分を確かめる（docs/notes/github-actions.md「ワークフローを手動実行するとき」、docs/notes/static-generation.md「生成スクリプトの構成」）
 - ビルド・lint の自動化コマンドはなし（描画・寸法などの見た目はブラウザで確かめる）。テストは`scripts/tests/`（標準ライブラリと requests）を`python3 -m unittest discover -s scripts/tests`、ページの JS の検査は`scripts/tests/js/`（DOM は依存なしの`fake_dom.js`）を`node --test scripts/tests/js/*.test.js`で回す（CI は docs/notes/github-actions.md「ワークフローの一覧」の check-assets.yml と「共通の部品」）。
@@ -74,7 +75,7 @@
   承認は処理中に求めない。ドキュメントのみの変更は承認の行が無くてもマージしてよい。承認済みでも、確認が1つでも通らない・止まる条件に当たった・
   前提が崩れたときはマージせずに報告する（細目は docs/notes/branch-operations.md「マージするとき」）
 - マージは`git push origin <作業ブランチ>:cloudflare`で行い、push直前に再fetchして`git merge-base --is-ancestor origin/cloudflare HEAD`を確かめる（docs/notes/branch-operations.md「マージするとき」）
-- `.github/workflows/`を追加・変更する作業では、マージ前に作業ブランチで手動実行して確かめる。実行できなければ報告して判断を仰ぐ（細目は`.claude/rules/workflows.md`。着手時に読む。ワークフローのファイルを開くと読み込まれる）
+- `.github/workflows/`を追加・変更する作業では、マージ前に作業ブランチで手動実行して確かめる。実行できなければ報告して判断を仰ぐ。ただし新規追加で作業ブランチから起動できないときは、`.claude/rules/workflows.md`の手順でマージして確かめる（細目は`.claude/rules/workflows.md`。着手時に読む。ワークフローのファイルを開くと読み込まれる）
 - 長期間マージされないブランチは、定期的に`cloudflare`を取り込んで乖離を小さく保つ
 - `origin/cloudflare`の取り込みで衝突したら、docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」に従う（そこに挙げた衝突のほかは止まる）
 - リモートのブランチは削除しない（消す push は mj-git-guard が止める。マージ済みの `work/*` は `cleanup-branches.yml` が消す。docs/notes/branch-operations.md「ブランチを削除するとき」）
@@ -87,7 +88,7 @@
 
 受け取る側（Claude Code）:
 
-- 着手前の確認: 同じ Chat-Ref のコミット／`XXX` の重複（最初の指示）／0章ゲート（実装を含む指示、#265・#336）／指示文の issue の state／洗い出させる対象と差分の範囲（止まる条件）の食い違い／「マージ: 承認済み（条件つき）」の範囲の6点。当たれば着手せず報告して止まる（細目は docs/notes/branch-operations.md「Chat-Ref の着手前の確認」）
+- 着手前の確認: 同じ Chat-Ref のコミット／`XXX` の重複（最初の指示）／0章ゲート（実装を含む指示、#265・#336）／指示文の issue の state／洗い出させる対象と差分の範囲（止まる条件）の食い違い／「マージ: 承認済み（条件つき）」の範囲の6点。同じ Chat-Ref のコミットと`XXX`の重複の2点は最初のログの push の前、残りは push の直後に行う。当たれば着手せず報告して止まる（細目は docs/notes/branch-operations.md「Chat-Ref の着手前の確認」）
 - 指示文に書かれた事実はチャット側が会話の記憶から書いたもので、誤っていることがある（#319）。前提と実物が食い違ったら、指示に合わせて手を入れず、中断して報告する
 - 指示文の記述同士が食い違ったときは、個別の指定より前提・ルールの側を優先し、その旨を報告する
 - ガイド文（CLAUDE.md・handover.md・docs/notes/ のチャット側の文書）に規則を足す指示に「知見 → 選んだ層 → 理由」の表が無ければ、着手せず報告して止まる（#492）

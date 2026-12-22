@@ -320,6 +320,11 @@ Bootstrap から移した規則・変数・表示を無くす作業（#734）の
 
 - docs/decisions/operations.md の「2026-12-22（CHAT-1222-SRV-86、#734）」の4つ目の行に置き換えの注記を付け、末尾に「2026-12-22（CHAT-1222-SRV-89、#734）」の節を足した
 
+
+### マージ
+
+- check-assets を作業ブランチで流した（204ce721d4・05f3192a2a とも success）。push の直前の取り込みで、docs/decisions/operations.md の末尾への追記どうしが CHAT-1222-OPS-02 と衝突し、両方を残して OPS-02 → SRV-89 の順に並べた。もう一度 OPS-03・04 を取り込み（衝突なし）、`--is-ancestor` が真を確かめて `git push origin work/1222-srv-bootstrap:cloudflare`（3176e44ec5）
+
 ## 報告
 
 - 状態: 判断待ち（調べは済み。コードは変えていない）
@@ -327,7 +332,7 @@ Bootstrap から移した規則・変数・表示を無くす作業（#734）の
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SRV-89.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-srv-bootstrap
 - 確認用URL: なし（コード・生成物を変えていない）
-- マージ: 済（ログと決定のみ。SHA は `## 経過` の最後）
+- マージ: 済（ログと決定のみ。3176e44ec5）
 - issue: #734（着手と結果のコメント。本文・状態・ラベルは変えていない）
 - 判断が必要なこと:
   - 本文の色: 明るい配色の rh_results.html・rh_results_detail.html・resource_efficiency.html・404.html の本文 #212529 を `--mj-n-text`（#1d1d1f）に寄せるか。選択肢: 寄せる（変数が1つ減り、ほかのページと同じ色になる。4ページの字がわずかに変わる）／#212529 を直に書く（見た目は変わらない。色が2つ残る）。おすすめは寄せる
@@ -346,12 +351,12 @@ Bootstrap から移した規則・変数・表示を無くす作業（#734）の
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj b6432e36）: https://github.com/retroeater/mj-logs/tree/main/guide/b6432e36
+ガイド文書（この版を写した時点の最新、mj 36b93198）: https://github.com/retroeater/mj-logs/tree/main/guide/36b93198
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b6432e36/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/36b93198/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
