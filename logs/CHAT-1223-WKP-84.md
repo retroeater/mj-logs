@@ -129,6 +129,37 @@ origin/cloudflare（3e59f2843a）を取り込み、docs/decisions/automation.md 
 - 改善案の行: GHF-01 の「7 … 採用」と「検討（採否は未決定）: 8 …／20 …」を残し、後ろの行に「→ 置き換え（8 だけ）: 2026-12-23（CHAT-1223-WKP-84）」を付けた
 - 末尾の節: 「CHAT-1223-GHF-01、#564」の節の後に「CHAT-1223-WKP-84、#564」の節
 
+### 手動実行（作業ブランチ）
+
+| 実行 | 結果 |
+|---|---|
+| `regenerate-page.yml` `all`・`dry_run`・`compare_ref=origin/cloudflare`（51136743886） | success、差分なし（0件）。ただし新しい側の `pro_pages` は Sheets API の 429（ほかの再生成と重なった）で飛んだ |
+| 同 `pro_pages` だけ（51138641682。飛んだ分のやり直し） | success、差分なし（0件）、429 は 0回 |
+| 同 `rh_results`・`dry_run` なし（51140279916） | success、「変更なし」。コミットは出ていない（lastmod の段も通り、差分なし） |
+| `regenerate-sitemap.yml`（51133216910・51133729161・51135024351） | 3回とも success、「変更なし」。コミットは出ていない |
+
+- 前の形で起動した `all`（51133210574）は、結果を見ずに取り消した。18:11〜18:22 UTC に、この `all` と cloudflare・ほかの系列の再生成が重なり、Sheets API の1分あたりの読み取りの上限（429）を取り合った。
+  同じ時間の cloudflare の push の再生成（51132657339、別の系列のマージ）は `ask_data` を飛ばして失敗しており、この `all` も一因とみられる。以後は、ほかの再生成が動いていないのを見てから起動した
+- 比べる側の生成は `pro_pages` で167秒と長いが、変更前の別ブランチの同じ実行（51132897596）も191秒で、この変更によるものではない
+
+### 所要（直す前と後）
+
+| | チェックアウトの段 | ジョブ全体 |
+|---|---|---|
+| `regenerate` 直す前（直近14回） | 27〜40秒 | — |
+| `regenerate` 直した後（4回） | 10〜11秒 | `rh_results` 30秒（直す前の近い例: `title_pages` 61秒。対象が違うので目安） |
+| `compare_ref` の比べる側の取り出し（直した後だけ） | 8〜10秒 | 比べる回は合計18〜21秒で、直す前より短い |
+| `sync` 直す前（`ubuntu-slim` の8回） | 45〜112秒 | 69〜186秒 |
+| `sync` 直した後（3回。どれも任せない回） | 11〜20秒 | 44〜74秒 |
+
+push で起動した `sync` の直近25回のうち24回は「再生成に任せて何もしない」回だった。直した後のこの回は Python の用意（21〜58秒）も飛ぶので、チェックアウトと判定だけになる（作業ブランチでは push の経路を通せないため、段の中身を手元で流して確かめた）。
+
+### 戻し方
+
+- 2つのワークフローの `filter: blob:none` の行（とその上のコメント）を消せば、全履歴の中身を取る前の形に戻る。`--no-renames`・比べる側の2回目のチェックアウト・判定の並びは、そのままで動く（`test_check_assets_scope.py` の `test_checkout_is_blobless` も消す）
+
+2回目の取り込みでも同じ文書の末尾で CHAT-1223-AUT-02・AUT-03 の節と衝突し、同じ形で両方を残した（AUT の2節が先、「CHAT-1223-WKP-84、#564」の節が後）。
+
 <!-- guide-links -->
 ---
 
@@ -138,4 +169,4 @@ origin/cloudflare（3e59f2843a）を取り込み、docs/decisions/automation.md 
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md

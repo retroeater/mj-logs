@@ -133,7 +133,7 @@ UI の改善案（CHAT-1222-UIX-01 の続き）のうち、選手ページと連
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1223-UIX-10
 - ブランチ: work/1223-uix-pro
 - ログ: https://github.com/retroeater/mj/blob/work/1223-uix-pro/docs/logs/CHAT-1223-UIX-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-uix-pro
@@ -157,4 +157,4 @@ UI の改善案（CHAT-1222-UIX-01 の続き）のうち、選手ページと連
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md

@@ -70,13 +70,93 @@ Chat-Ref: CHAT-1223-AUT-03
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-23 03:06 JST）
+
+- 0章: 指示文の末尾は最後の行と一致。同じ Chat-Ref のコミットは0件。#700 は open で、着手中コメントは AUT-02 のものだけ
+- 未マージの `work/` で同じファイルを変えていたのは docs/notes/github-actions.md の work/1103-ryo5・work/1223-ghf-check だけで、ジョブ・関数の重なりは無い
+
+### cloudflare の取り込み
+
+- 1回目（56f4c7056e）: 5ファイルで衝突。どれも追記どうし・隣り合う行なので両方を残した。CHAT-1223-YKW-02 が「13. 続きの無い判断待ち」「14. 指示の週の集計」を先に入れていたので、この節は **15節** にした
+  - scripts/morning_report.py・test_morning_report.py: `render()` の引数は `pending=None, counts=None, waiting=None`、節は 13・14・15 の順、説明は「書く節は15（…・続きの無い判断待ち・指示の週の集計・平野さんの入力待ち）」
+  - docs/notes/github-actions.md: 13節・14節の行の後に「15. 平野さんの入力待ち」の行
+  - docs/notes/cloud-sessions.md: 相手の「節ごとの中身は github-actions.md の『morning.md の』で始まる行」を採った（15節の説明はその行にある）
+  - docs/decisions/automation.md: WKP-81〜83・YKW-02 の節の後に AUT-02 の節
+- 2回目（b5e19a9ef0）: docs/decisions/automation.md だけ衝突。CHAT-1223-GHF-01 の節の後に AUT-02・AUT-03 の節を置いた（各節の末尾の「作業中の回答: なし」は両方に付けた）
+- 3回目: 衝突なし（ログ1つだけ）
+
+### 直し（d772c26293）
+
+- 候補タブ: 「状態」が空の行のうち、確度が「見つからない」の行を除く。値は `scripts/lib/candidates_book.py` の `CONF_NOT_FOUND` へ移し、`research_candidates.py` の同じ名前の定数はそれを指す（参照は research_candidates.py とそのテストだけで、ページの生成は使わない）
+- 除いた行の種別ごとの件数を、ログの行に `candidates_not_found` として足した（morning.md には出さない）
+- 壊れた `private_key`: 例外の型で見分けるのをやめ、見出しの検査の失敗だけを「見出しが合わない」にする。鍵の誤り・タブが無いときは「シートを読めない」
+- 中断（SIGINT）: トレースバックを出さずに終了コード130で終わる
+- 説明の「1行で出す」を直した
+
+### 検証
+
+- 全テスト: 直しの後 3965件、cloudflare の取り込みの後 3979件、失敗0。JS は pass 426・fail 0
+- 確度の条件を外すと test_count_waiting.py の9件のうち4件が落ちる（戻して全件通る）
+- check-assets: run 51132009368（d772c26293）・51138323259（b5e19a9ef0）とも success
+- run-daily の手動実行（`scheduled` なし、756fbe4e12。空きを確かめて 03:11 JST に起動）: https://github.com/retroeater/mj/actions/runs/51132557896
+  - `waiting`・`logs` は success。`waiting` の所要は43秒
+  - **実行全体は failure。`birthday / sync` が Sheets API の1分あたりの読み取り上限（HTTP 429）で失敗した。** 起動の直後（03:11〜03:14）にほかの実行の regenerate-page が3本始まり、同じ鍵の読み取りが重なったため。`waiting` が動いたのは18分後（03:33）で、今回変えたファイルは `birthday` と関係しない。止まる条件（`waiting` か `logs` の failure）には当たらない
+  - 同じ時間帯に、cloudflare の regenerate-page（run 51132657339）も `ask_data` の1ページを同じ上限で飛ばして failure になった。この手動実行の読み取りも重なりの一部。`ask_data` を含む後の2回の再生成（51135681467・51136878064）は success なので、追加の対応は要らない
+- 手元の `waiting_section()` に、その実行のログと本物の issue を読ませた出力:
+
+```
+- 候補タブの採否（「状態」が空。「見つからない」を除く）: 933件（A 10・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）
+- 「記事」シートの確かめ（「表示」が空）: 0件
+- /live の掲載の保留: 4件（2026-12-22 の時点） https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 10件（2026-12-22 の時点） https://github.com/retroeater/mj/issues/679
+- 予定表の「掲載」が空: 1,022件（うち今日以降 154件）
+```
+
+- 候補タブの種別ごとの件数（合計は AUT-02 の4,786件と一致）:
+
+| 種別 | A | B | C | D | E | G | H | I | Q | Z | 計 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 残った | 10 | 28 | 74 | 10 | 183 | 278 | 324 | 2 | 4 | 20 | 933 |
+| 除いた | 41 | 100 | 89 | 0 | 0 | 3580 | 0 | 0 | 43 | 0 | 3853 |
+
+### 自己レビュー（general-purpose、1回。直しの差分と衝突の解き方）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正 | なし |
+| 参考: 種別 D の「読めない」「通常の対局の形でない」行も確度が「見つからない」なので数に入らない | 意図どおり（決定のとおり）。今の D で除いた行は0件 |
+| 提案: `CONF_NOT_FOUND` のコメントを「候補が無い・読めなかった行」に | 見送り（実装に影響しない書き方。#700 のコメントに書いた） |
+
+### マージ
+
+- 03:39 JST に push: `f6aa1a3b60..269531e268  work/1223-aut-wait -> cloudflare`
+
+- 269531e268 の Workers Builds は mj・mj-ask・mj-hit とも success
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aut-wait
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AUT-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aut-wait
+- 確認用URL: なし（公開するページは変えていない）
+- マージ: 済（269531e268）
+- issue: #700（開いたまま。本番の morning.md に出たのをチャット側が見てから閉じる）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 本番の morning.md に「15. 平野さんの入力待ち」の件数が出ること。2026-12-23 04:00 JST の毎朝の運行の後（04:30 ごろ以降）に、チャット側が見る。節の番号は、別の指示の13節・14節が先に入ったため15。それまでの書き出しでは、シートの3項目は「取得できず」になる（cloudflare の定期実行にジョブ `waiting` がまだ無いため）
+  - 作業ブランチの run-daily の手動実行は、`waiting`・`logs` は success、`birthday / sync` が Sheets API の読み取り上限（429）で失敗し、全体は failure。ほかの実行との重なりによる一時的な失敗と見てマージした（根拠は経過）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e8a13770）: https://github.com/retroeater/mj-logs/tree/main/guide/e8a13770
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e8a13770.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md

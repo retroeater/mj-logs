@@ -75,6 +75,46 @@ Chat-Ref: CHAT-1223-YTA-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし。同じ Chat-Ref のコミットなし（YTA の先行は CHAT-1223-YTA-01 だけで、同じセッション）
+- 同じ目的の issue・未マージのブランチ: なし（「役満」の検索は別件だけ）。#799 を起票し、着手中のコメントを残した
+- 未マージの work/ ブランチで、`update-live-channel.yml`・`sheets_write.py`・`video_book.py`・今回直す文書を変えているもの: なし
+- 事実の照合: 候補 265本（「役満」の字 212本）、対局者が1人当たるもの 241本・2人 7本。食い違いなし
+
+### 作ったもの
+
+- `scripts/lib/yakuman.py`（読み取りの規則）、`scripts/append_yakuman_rows.py`（シートの用意と追記）、`scripts/tests/test_yakuman.py` と候補の全件の `scripts/tests/fixtures/yakuman_titles.json`
+- `WRITABLE` に動画のブックの「役満」だけを足した
+- `update-live-channel.yml`: 層3 の後に追記の段。`continue-on-error` と5分の上限で取り込みを止めず、失敗は job `notice` の最後の段で実行の失敗にする（隠れないように）
+- 上限は1回20行。シートに行が無い最初の1回だけ300行
+- シートの列はチャット側の案のとおり。対局者の読み取りは /live の `lib/live_extract.py` を使った
+- `docs/notes/video-yakuman.md` を足した。文書の表のテスト（`test_handover_notes_table.py`）が求めるため、`docs/handover.md` 6章に参照の1行も足した（規則の変更ではない）
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正1: handover.md の表に行が無く、テストの全件が落ちる | 直した |
+| 要修正2: omr79MsdQ6g の選手が「天鳳位」で Y になる（大会名の「天鳳位vs.連盟プロ」の行を対局者と読んだ） | 直した。この行を対局者として読まない。aBkE1uditX4・r04cpVuIS2E も読めるようになり、Y は 221 → 223。独立したテストを足した |
+| 提案1: 和了していない言い方を足す（「に放銃」「を阻止」「か!?」など） | 足した。今の265本の Y は減らない |
+| 提案2: XCN5avwnpGE の選手が「中庭三四郎さん」と敬称付き | そのまま。概要欄の表記のとおりで、シートで直せる |
+| 提案3: 選手の列も目で確かめる | Y の行の選手名の全種類を見直した。名前でないものは無い |
+| 提案4: 上限を超えたときの対処を文書に書く | 書いた |
+
+2回目（1回目の直しの差分 c3fee334af だけ）: 要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案1: 和了していない言い方の活用形（「への放銃」「振り込」「を止めた」「逃した」「アガれず」）が Y になる | 見送り（今の265本に影響なし。#799 にコメントで移す） |
+| 提案2: 「四暗刻単騎待ち!?」が Y になる | 見送り（同上） |
+
+### 手動実行を待つ
+
+- 2026-12-23 03:40 JST ごろに実装とレビューが済んだ。手動実行は約5分かかり 03:45 に食い込むおそれがあるため、05:06 JST に再開する
+
 <!-- guide-links -->
 ---
 
@@ -84,4 +124,4 @@ Chat-Ref: CHAT-1223-YTA-02
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/269531e2.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md

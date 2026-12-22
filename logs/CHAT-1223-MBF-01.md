@@ -63,6 +63,69 @@ Chat-Ref: CHAT-1223-MBF-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット・`MBF` の重複は0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無し。対象の issue は無し
+- 未マージの work/ との重なり: `style.css` を変えているのは 1204-prp-nenpyo（年表の丸の追加）・1221-eks（各話のヒーローの名前と丸）・1221-top（≡ のシートの一覧の余白。`navbar.js` は項目の追加）・1223-uix-pro（ヒーローの左端・「先頭へ戻る」・字の色）で、どれも今回と別の規則。`404.html`・`generate_log_pages.py`・`lib/wayhome.py` を変えているブランチは無し。止まる条件に当たらない
+- 指示文の測った値は着手時の cloudflare でも成り立った（Chromium 360px）: ロゴ 14.5×30px、404 のリンク 高さ 17px、log/ の検索欄は字の入る幅 227px に対し案内文 257.9px、番組4ページは `2px inset`。4件とも未対応だったので全部直した
+
+### 直した形
+- 案1（`style.css` の `.mj-nav-band-logo`）: 44px の箱にし、左右の余白 15px の左を負のマージンで戻した。「R」は箱の中央。フォーカスの枠は、箱が画面の左端に届いて外側だと切れるので内側（-2px）に出す
+- 案6（`style.css` の `body.mj-404 main`）: 入口4つ・「もしかして」の候補・「トップへ戻る」を行ごと押せる 44px にした。`404.html` は変えていない
+- 案7（`generate_log_pages.py`）: 案内文だけを「店名・メニュー・駅で探す」にした。`aria-label` と検索の範囲は同じ
+- 案8（`style.css` の `body:has(.mj-video-page) .mj-filter-input`）: カードと同じ面の地と 1px の線、ボタンと同じ角丸 6px、左右の余白 10px。`lib/wayhome.py` は変えていないので番組のページの作り直しは無し
+- 記述: docs/notes の design.md（共通ナビ・固定バー）・log-page.md（検索欄）・redirects.md（404 のページ）を今の形に置き換えた
+
+### 生成物
+- `regenerate-page.yml`（log_pages、dry_run、compare_ref: origin/cloudflare、run 51139896192）: 「差分あり 1 件」「log/index.html (2 行)」
+- 本生成（run 51140358489、コミット b43c96e3b0）: 変わったのは `log/index.html` の1行（案内文）だけ。シート側の変化は無し
+
+### 実測
+- 手元の Chromium、25の URL（404 の3つの形を含む）× 幅 320・360・390・768・1280px の直す前と後（125組）: 後は全部でロゴ 44.5×44px、四隅を押すとロゴに当たる、AI 検索と重ならない。「R」の位置と帯の寸法は前と同じ。360px 以上で横のはみ出し0（320px の成績・成績詳細・about/ のはみ出しは直す前と同じ幅）
+- 404: リンクはすべて高さ 44.0px
+- log/: 360px で字の入る幅 227px に対し案内文 193.9px。全角の字がすべて 18px 幅でも 216px で収まる。320px では 187px で末尾がわずかに切れる（指示の対象外の幅）
+- 番組4ページ: 検索欄は 320〜1280px のどれでも高さ 44px・字 16px で、入れ物からはみ出さない。フォーカスの枠と消すボタンの余白は残った（focusinput の画像）
+- WebKitGTK 390px（6ページ・明暗）: ロゴ 44×44px、404 のリンク 高さ 44px、横のはみ出し0
+- プレビュー（b43c96e3b0、Chromium 360px、8ページ）: 同じ値。Workers Builds は success
+- テスト（生成物のコミットの後）: `scripts/tests` 全件 OK（3つに分けて並行）、`node --test` 426件 pass・fail 0
+
+### 撮り比べ
+`docs/logs/CHAT-1223-MBF-01/` に置いた。1枚に左から「明るい配色の前・後、暗い配色の前・後」。
+- `<ページ>-chromium360.jpg`・`-chromium390.jpg`・`-webkit390.jpg`（ページは p404・log・wayhome・exam・mtsuku・study）
+- `focuslogo-chromium360.jpg`（ロゴのフォーカス）・`focusinput-chromium360.jpg`（検索欄に入力中）
+- Chromium の画像は外の画像を読まない設定なので、写真は灰色
+
+### 自己レビュー（サブエージェント、1往復。要修正0件）
+
+| 指摘 | 扱い |
+|---|---|
+| 404 の一覧の余白のコメントが「トップへ戻る」との間（約 26px）と合わない（軽微） | 直した（コメントだけ。見た目はそのまま） |
+| `saikyo-page-design.md` の入力欄の濃色の記述がずれる（軽微） | 見送り（最強戦から外した絞り込み欄の過去の記録で、今のページに当たらない） |
+| ロゴの余白 15px の理由をコメントに足す（提案） | 直した |
+| 検索欄の線は地との差が小さい（提案） | 意図どおり（カードと同じ線）。プレビューで見る点に入れた |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-mbf
+- ログ: https://github.com/retroeater/mj/blob/work/1223-mbf/docs/logs/CHAT-1223-MBF-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-mbf
+- 確認用URL: プレビューあり（URL は最終報告）。スマホで見るページと、正しいときに見える形:
+  - `/log/`: 検索欄の案内文が「店名・メニュー・駅で探す」で、末尾まで見える（この版の印）
+  - `/log/` などの左上の「R」: 位置と大きさは前と同じで、字の少し外側を押してもトップへ移る
+  - `/title/houo/43.html`（無いページ）: 「もしかして」3件・「よく使う入口」4件・「トップへ戻る」が、指1本分ずつ間の空いた行で並ぶ。行の右の空いた所を押しても開く
+  - `/wayhome/`・`/mtsuku/`・`/study/`・`/exam/`: 検索欄が、角の少し丸い、細い線の平らな枠（右下だけ白く光る立体の枠ではない）
+- マージ: 未（平野さんの判断待ち）
+- issue: なし
+- 判断が必要なこと:
+  - 4件をこの形で cloudflare へマージしてよいか（推奨: マージする。止まる条件はどれにも当たらず、生成物の差分は log/ の案内文の1行だけ）
+- 未確認の項目:
+  - iPhone の実機での見え方と押しやすさ。平野さんがプレビューを上の4点で見れば済む（WebKitGTK の 390px では確かめた）
+  - 仮置き: 404 は「もしかして」の候補と「トップへ戻る」も 44px にそろえた／入口4つだけにする案／戻すときは `style.css` の `body.mj-404 main :is(li, p) > a` の対象を狭める
+  - 仮置き: 番組の検索欄は、カードと同じ地と線・ボタンと同じ角丸 6px／log/ などと同じ「線なし・角丸 10px」の案／戻すときは `style.css` の `body:has(.mj-video-page) .mj-filter-input` を変える
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -72,4 +135,4 @@ Chat-Ref: CHAT-1223-MBF-01
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/269531e2.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
