@@ -73,16 +73,121 @@ CHAT-1222-SRV-89 の調べのとおり、`style.css` の先頭の Bootstrap か�
 ## 経過
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。指示欄の末尾は指示文の最後の行と一致
+- 指示文は貼り付けの先頭の「document:」の1行を除いて写した
+- 未マージの work/ で `style.css` を変えるもの: work/1204-prp-nenpyo（5509 行目〜）・work/1221-eks（800〜834）・work/1221-top（6417〜）・work/1222-snr-page（5001〜）。先頭の節と `--bs-*` には触れていない
+
+### 直したもの
+
+`style.css`・`style.min.css`・`scripts/tests/` の2ファイル・docs だけ。`--bs-` は両方の CSS で 0 件。先頭の MIT の注記は残した。
+
+SRV-89 の表の案から変えた扱い:
+
+| 規則 | 変えた扱い | 理由 |
+|---|---|---|
+| 見出し | h4 も残した | `assets/saikyo.js` の対戦成績が h4 を作る（SRV-89 は HTML だけを数えた） |
+| リンクの色 | `--mj-n-accent` でなく、新しい `--mj-link`・`--mj-link-hover` | accent の無いページと、値の違うページ（濃色の動画ページ）があり、色が変わるため |
+| `a:hover` | 色を直に書かず、変数の値だけを替える | 直に書くと詳細度 (0,1,1) で、クラス1つで決めたリンクの色に勝つ |
+| `a` の下線 | 残した | href の無い `<a>`（quiz/ の印）にはブラウザの既定の下線が付かない（計算済みスタイルの比較で見つけた） |
+| `::-webkit-search-decoration` | 残した | Safari の左の余白のための規則で、WebKitGTK では要否を確かめられない |
+| `button` の `border-radius: 0` | 残した（自己レビューの提案） | Mac の Chrome などの既定の角丸の有無をここで確かめられない |
+| h1 の大きさ | 404 だけに書いた | 成績・成績詳細・saikyo/2025/ の h1 は `visually-hidden` で見えない |
+| 本文の色の代わりの値 | `var(--mj-n-text, #1d1d1f)` | 成績・成績詳細・牌効率は navbar.js が動くまで変数を持たない |
+
+### 撮り比べ（Chromium、25 ページ × 390・1280 × 明暗 = 100 枚。直す前を2回撮った）
+
+直した後の最後の版と、直す前の1回目を画素で比べた。違いの全件（残りの 85 枚は画素まで同じ）:
+
+| ページ | 条件 | 違う画素・色の差の最大 | 分類 |
+|---|---|---|---|
+| 404.html | 明 390・1280 | 6,547・8,151、10 | (ア) |
+| resource_efficiency.html | 明 390・1280 | 27,747・27,750、10 | (ア) |
+| rh_results.html | 明 390・1280 | 12,289・12,350、10 | (ア) |
+| rh_results_detail.html | 明 390・1280 | 1,048,915・1,044,198、10 | (ア)（アイコンを含む） |
+| houou/players/ | 明 390、暗 390・1280 | 17・21・21、20 | 揺れ |
+| live/houou/42.html | 暗 390・1280 | 3・1、4 | 揺れ |
+| saikyo/vs/ | 暗 390・1280 | 27・27、7 | 揺れ |
+
+- 揺れ: 直す前の CSS だけで8〜15回撮り足すと、それぞれ2〜3種類の絵が出て、直した後の絵はどれもその中の1つと画素まで同じ（虫眼鏡などの輪郭の数画素）
+- (イ) は隠れているので全面の絵には出ない。下の「操作した状態」で確かめた
+
+### 計算済みスタイル
+
+同じページで CSS だけを差し替え、全要素と擬似要素を比べた。上の 100 通りと、公開の HTML の種類ごとの代表 188 ページ（390 の明暗）。寸法・位置の違いは 0 件。リンクの色の違いは (イ) だけ。画面に出ない違いと理由:
+
+| 違い | 理由 |
+|---|---|
+| ボタンの `appearance` が button → auto | どのボタンも自前の地・枠を持ち、絵は同じ |
+| 表の要素の `border-style` が solid → none | 線の幅は 0 のまま。線を引く表は自分の規則を持つ |
+| 隠した `caption` の色と寄せ | `visually-hidden` で見えない |
+| 隠した h1・h2 の字の大きさと行の高さ | 同上 |
+| r/ のボタンの影と透け | 動き続けるアニメーションの途中の値（揺れ） |
+
+### 操作した状態（Chromium 390、明暗）
+
+- リンクのホバー・ボタンのホバーとクリック・検索欄のフォーカスと字を入れた ✕・質問欄・メニュー・シート・候補の一覧・個人成績・2人の比較・本文へスキップなど 66 の状態で、前後の計算済みスタイルと画面を比べた。うち5つは押す相手が無く、押さない状態の比較になった
+- 画面の違いは (ア) と (イ)（最強戦・live/・title/ の3ページのスキップリンク）と揺れだけ。順位変動の再生中は動きの途中を撮るので、画面も計算済みスタイルも比べられていない（再生前は同じ）
+- 検索欄の輪・✕ とクリック後のボタンの輪は、前後を4回ずつ交互に撮り、明暗とも同じ絵になった。クリック後のボタンは前後とも輪なし
+- (イ) の対比: `#8ab4f8` は黒地 `#000000` の上で 9.96:1（直す前の `#14459b` は 2.35:1）
+
+### WebKitGTK（390、明暗）
+
+houou/players/・calendar/・saikyo/vs/・pro/ の個別・404・saikyo/2025/ の 22 通り（先頭、検索欄に字を入れてフォーカス、ボタンにフォーカス、本文へスキップ）。違いは 404 の明るい配色の字の色だけで、検索欄とボタンは画素まで同じ。直す前どうしの揺れは 0。
+
+### テスト
+
+- `--bs-` が残らないことを確かめるテストを `test_style_min.py` に足した。直す前の CSS では落ちた（2件）
+- `test_rh_results_detail.py` の期待値は、アイコンの色を本文の色にそろえる決定に合わせて変えた
+- 最後の版で Python 3,795 件（スキップ1）・JS 375 件が通った
+
+### 自己レビュー（往復2回。上限）
+
+| 回 | 指摘 | 扱い |
+|---|---|---|
+| 1 | 提案: `button` の `border-radius: 0` を消してよいか確かめられない | 直した（af21da7758。残した） |
+| 1 | 提案: `style.css` の表のコメントの `#212529`・13.78:1 が古い | 直した（47d8e83b23） |
+| 1 | 提案: site-findings.md・saikyo-page-design.md の本文の色が古い | 直した（af21da7758） |
+| 1 | 提案: 404 の `body.mj-404 main ul` の範囲が広い | 意図どおり（404 にはクラスの無い ul だけ） |
+| 1 | 提案: JS が動かないとき本文の色が既定の黒になる | 直した（af21da7758） |
+| 2 | 要修正（軽い）: JS が動かないとき、成績詳細の X のアイコンが字の色でなく紺になる | 直した（47d8e83b23）。2回目の後の直しなので、レビューは受けていない |
+
+47d8e83b23 の中身は、アイコンの色の代わりの値 `#1d1d1f`・テストの期待値・コメントの対比の数字だけ。JS の有無 × 明暗で測ると、アイコンは本文と同じ色になった。成績・成績詳細・404 を撮り直し、違いは前と同じ (ア) だけ。
+docs/notes/self-review.md「収束」のとおり、マージせずに判断待ちで止まる。
+
+### check-assets
+
+作業ブランチの 47d8e83b23 で手動実行し success（run 50981501313）。
+
+### 比較をした版
+
+- 撮り比べ100枚・100通りの計算済みスタイル・WebKit は af21da7758 の取り込み後（85aa8c4406）、成績・成績詳細・404 の絵は 47d8e83b23 で撮り直した
+- 188 ページの計算済みスタイルと操作した状態は、af21da7758（角丸を直す前と同じ値に戻す・本文の色の代わりの値）の前の版で比べた
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1222-srv-base
+- ログ: https://github.com/retroeater/mj/blob/work/1222-srv-base/docs/logs/CHAT-1222-SRV-91.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-srv-base
+- 確認用URL: なし（プレビューを見る指示ではない）
+- マージ: 未（平野さんの判断待ち）
+- issue: #734（着手と結果のコメント。本文・状態・ラベルは変えていない）
+- 判断が必要なこと:
+  - 最後の1つの直し（47d8e83b23）は、自己レビューの2回の上限の後に入れたのでレビューを受けていない。続きの指示で、この差分だけのレビューを1回受け、要修正が無ければマージしてよいか。ほかのマージの条件（違いが予定の2つだけ・WebKit で同じ・全テスト・check-assets）は満たしている。おすすめはこの進め方
+- 未確認の項目:
+  - 実機の Safari・Mac の Chrome・Firefox（ここには無い）
+  - 順位変動の再生中の見え方（動きの途中なので前後を比べられない。再生の前は同じ）
+  - 本番の `style.min.css` の一致（マージしていない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 168d1a6b）: https://github.com/retroeater/mj-logs/tree/main/guide/168d1a6b
+ガイド文書（この版を写した時点の最新、mj 93ca0579）: https://github.com/retroeater/mj-logs/tree/main/guide/93ca0579
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
