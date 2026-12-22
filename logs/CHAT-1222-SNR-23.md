@@ -66,15 +66,79 @@ SNR-22 で作ったページを実際のデータで生成し、残っていた�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 1. 着手前の確認
+
+- 0章: ログの「指示」欄の末尾が指示文の最後の行と同じ。雛形の行はすべてある。同じ Chat-Ref のコミットは無い
+- #792・#797: open。他のセッションの着手中のコメントは無い。着手のコメント 7938220876
+- SNR-22 のログの状態に「/ 続き: CHAT-1222-SNR-23」を足した
+- 作業ブランチ: リモートと手元が同じ（da43c43c5a）。origin/cloudflare を2回取り込んだ（e94543cb07・0201caeb36。衝突なし）
+
+### 2. 実際のデータでの生成
+
+- 起動前: シートを読み書きする実行は、古い queued の 47899610594（候補の調べもの）だけ
+- regenerate-page.yml（target_page `pro_sns`）50980157922: success、10ページ（77a51d4b5e）。下の直しの後に 50981232355 で作り直した（37ae99ec08）。差はパンくず3ページと、いいねのページの文だけ
+- 【5】の値の行: 857行（800〜900 の内）。載せる人 853人、載せない人は状態（値の無い人）の 4人だけ。在籍者でない・印・X が【2】と違う・取得日が読めない人は 0人（印の人は【5】に行が無い）
+- 載った人数: フォロワー数・フォロー数・ポスト数・いいねした数 各50、1日あたりのポスト数・開設が新しい順 各20、継続期間 0（仮の文）、所属ごと 12区分 × 5 = 60、入会期ごと 27区分 × 3 = 81、入口 19（6部門の3位以内。同率で1部門だけ4人）。10ページに出ている人は、重なりを除いて 201人
+- 同率で上限を超えた部門・区分: 部門のページ・区分ごとのページとも 0。入口は1部門で1人
+- 開設30日未満の人が「1日あたりのポスト数」の上位20位に入る人数: 0人
+- 継続期間のページと入口の継続期間の欄: どちらも「1月の取得後に表示します」（「最新のポストの日時」の列はまだ無い）
+- 条件 (4): 表の行を除いた残りに、在籍者の名前 0・x.com へのリンク 0・4桁以上の数値 0。JSON の埋め込み 0、`pro/sns/` のファイルは index.html の10個だけ。部門ごとの行数は上のとおりで、値の並びと順位も計算し直して合った。入口の行は各部門の3位以内と一致
+- 条件 (6): 出ている 201人の @ID は、個別ページ（【2】から作る）の X と全員同じ。在籍者でない人 0、値の空 0。印の人・値の無い人の名前はシートを読めないここからは見られないので、生成の出力の件数（857 = 853 + 4）と検査（EligibilityTest）で確かめた
+
+### 3. 360px の折り返し（SNR-22 の報告の誤りと直し）
+
+CHAT-1222-SNR-22 の「折り返しは 11 字の名前1人だけ」「@ID が2行 0」は誤りだった（作りものの値で2行になったのは8字の名前。@ID は高さ 44px だけで見ていて、44px に収まる2行を数えていなかった）。SNR-22 のログに訂正を書いた。実際のデータの 360px で2行になったもの:
+
+| もの | 直し |
+|---|---|
+| 11字の名前1人（3ページ） | 認める（決定） |
+| 7字の名前1人（入会期ごと） | b13223daa0: 表の左右の余白を 6px → 4px、順位の欄を 40px → 34px |
+| 14〜15字の @ID（既定の字体で4行。幅の広い字体ではさらに増える） | 4f0c2065c4: 値を名前と同じ段に上げ、@ID を1行のまま値の欄の下へ伸ばす |
+| パンくず（いいね・所属ごと・入会期ごと） | 4f0c2065c4: パンくずだけ部門の名前の「（…）」を落とす。いいねのページは表の上に「交流の多さの目安です。」を足す（仮置き） |
+
+直した後（行数は文字の矩形で数えた）:
+
+- Chromium 360px × 字体5通り（既定・IPA P ゴシック・WenQuanYi Zen Hei・Inter・DejaVu Sans）× 10ページ = 50通り: 名前・@ID・値・順位・列名・h2・チップ・「すべて見る」・パンくずで2行になるのは 11字の名前1人だけ。横のはみ出し 0
+- Chromium 360px（明・暗・IPA P ゴシック）と 1920×1080（明・暗）× 10ページ = 50通り: はみ出し 0、全行の押せる範囲の外れ 0（行の4点は名前のリンク、@ID は X のリンク）、読めない写真 0。写真の無い人 2人は頭の1字の丸、7桁の値も崩れない
+- @ID を最長の形に差し替えても、値・右端の矢印との重なり 0
+- WebKitGTK 360px（明・暗）× 6ページ: はみ出し 0、@ID の2行 0、パンくず1行、2行の名前は 11字の1人だけ、押せる範囲の外れ 0、@ID と値の重なり 0
+- 8字の名前（在籍者に1人。今は順位に入っていない）は、字体と表によって2行になりうる
+
+### 4. 自己レビュー（新しい文脈のサブエージェント、2回）
+
+| 回 | 指摘 | 扱い |
+|---|---|---|
+| 1 | 4f0c2065c4 の後に生成物を作り直していない（要修正） | 直した（37ae99ec08） |
+| 1 | 360px で @ID が2行（b13223daa0 の時点） | 直した（4f0c2065c4。レビューと並行で見つけた） |
+| 1 | `style.css` のコメントの字数が実測と合わない | 直した（1783026819） |
+| 2 | `test_crumbs_drop_the_parenthetical` の「交流の多さ」の検査が、表の caption にも同じ語があるため効いていない（軽微。表示は正しい） | 見送り（#792 にコメント。2回目の後に直すとレビューを受けない差分になるため） |
+
+2回目は要修正 0。詳細度・`.mj-sns` の外への影響・生成物・docs は2回とも問題なし。
+
+### 5. マージの条件
+
+| 条件 | 結果 |
+|---|---|
+| (1) テスト | 満たす。`python3 -m unittest discover -s scripts/tests`（3つに分けて並行）1,796 + 1,019 + 1,002 = 3,817 件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` 375 pass・0 fail、check-assets.yml 50981670165（0201caeb36）success |
+| (2) 既存のページ | 満たす。regenerate-page.yml（`all`・dry_run・compare_ref `origin/cloudflare`）50981667257（0201caeb36）: success、「再生成で変わったファイル 0 件」「中身の違うもの 0 件」「compare: 差分なし」、飛ばしたページなし。`style.css` は足した行だけ（消した行 0）で、足した規則はすべて `.mj-sns` を含む |
+| (3) noindex・どこにも載っていない | 満たす。10ページに noindex が1つずつ、canonical 0。`NotLinkedTest` が通る。差分に navbar・サイトマップ・`llms.txt` は無い |
+| (4) 上位の人の分だけ | 満たす（上の2節） |
+| (5) 360px | 満たす。2行は 11字の名前の1人だけ、はみ出し 0（上の3節） |
+| (6) 印の人・値の無い人 | 満たす（上の2節） |
+
+あとから止めた実行: 50980390130・50980891798（どちらも自分が起動した `all` の dry_run。コードを直したため取り消した）。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 93ca0579）: https://github.com/retroeater/mj-logs/tree/main/guide/93ca0579
+ガイド文書（この版を写した時点の最新、mj 85414887）: https://github.com/retroeater/mj-logs/tree/main/guide/85414887
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md

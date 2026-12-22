@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 14:37 JST
+- 書き出した時刻: 2026-12-22 14:40 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 14:31 | check_run | cloudflare | skipped | #4581（50981774266） | 0分00秒 |
-| 2026-12-22 14:30 | check_run | cloudflare | skipped | #4580（50981615283） | 0分01秒 |
-| 2026-12-22 14:30 | check_run | cloudflare | skipped | #4579（50981591400） | 0分08秒 |
-| 2026-12-22 14:28 | check_run | cloudflare | skipped | #4578（50981303530） | 0分01秒 |
-| 2026-12-22 14:27 | check_run | cloudflare | skipped | #4577（50981165962） | 0分11秒 |
+| 2026-12-22 14:38 | check_run | cloudflare | skipped | #4586（50982776465） | 0分01秒 |
+| 2026-12-22 14:38 | check_run | cloudflare | skipped | #4585（50982774787） | 0分11秒 |
+| 2026-12-22 14:38 | check_run | cloudflare | skipped | #4584（50982774571） | 0分01秒 |
+| 2026-12-22 14:38 | check_run | cloudflare | skipped | #4583（50982773409） | 0分01秒 |
+| 2026-12-22 14:38 | check_run | cloudflare | skipped | #4582（50982772568） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 14:31 | workflow_dispatch | work/1222-snr-page | queued | #1591（50981667257） |  |
+| 2026-12-22 14:37 | push | cloudflare | in_progress | #1592（50982668178） |  |
+| 2026-12-22 14:31 | workflow_dispatch | work/1222-snr-page | success | #1591（50981667257） | 5分58秒 |
 | 2026-12-22 14:28 | workflow_dispatch | work/1222-snr-page | success | #1590（50981232355） | 1分04秒 |
 | 2026-12-22 14:26 | workflow_dispatch | work/1222-snr-page | cancelled | #1589（50980891798） | 1分24秒 |
 | 2026-12-22 14:22 | workflow_dispatch | work/1222-snr-page | cancelled | #1588（50980390130） | 5分27秒 |
-| 2026-12-22 14:21 | push | cloudflare | success | #1587（50980227817） | 3分32秒 |
 
 - #1589 cancelled: ジョブ「regenerate」
 - #1589 cancelled: ジョブ「wayhome_notice」
@@ -325,11 +325,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 14:37 | push | cloudflare | success | #226（50982668187） | 1分00秒 |
 | 2026-12-22 09:10 | push | cloudflare | success | #225（50932376327） | 0分48秒 |
 | 2026-12-22 01:02 | push | cloudflare | success | #224（50840948321） | 0分37秒 |
 | 2026-12-21 11:09 | push | cloudflare | success | #223（50712319374） | 0分48秒 |
 | 2026-12-21 00:35 | push | cloudflare | success | #222（50644696190） | 0分41秒 |
-| 2026-12-20 09:12 | push | cloudflare | success | #221（50557934340） | 0分50秒 |
 
 ## research-candidates.yml
 
