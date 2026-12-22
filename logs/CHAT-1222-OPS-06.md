@@ -107,7 +107,7 @@ Claude API を呼ぶ2つの仕組みのモデルを 5.6 に替える。(ア) 道
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1222-OPS-07
 - ブランチ: work/1222-ops-models
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-models
@@ -120,6 +120,7 @@ Claude API を呼ぶ2つの仕組みのモデルを 5.6 に替える。(ア) 道
     - 案1（勧め）: 今のままにして、`schema_enforcement_failed` も同じ扱いにし、(ア)(ウ) の切り替えを進める。失敗した投稿は毎朝の #679 に理由つきで出るので気づける。過去 64回・3,764行で、この失敗は見つかっていない
     - 案2: `schema_enforcement_failed` の投稿は【2】に書かず、次の実行でまた変換する。毎回失敗する投稿は毎朝呼び直され、#679 にも出なくなるので、知らせる仕組みが別に要る
     - 案3: (ウ) を見送り、(ア) だけ進める
+    - 回答（2026-12-22、平野さん。CHAT-1222-OPS-07）: 案1
 - 未確認の項目:
   - Sonnet 5.6 で `schema_enforcement_failed` がどのくらい出るか（切り替えた後の毎朝の run-daily の xconvert の実行サマリの「理由」と #679 で分かる）
 - エラー: なし
@@ -127,12 +128,12 @@ Claude API を呼ぶ2つの仕組みのモデルを 5.6 に替える。(ア) 道
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 168d1a6b）: https://github.com/retroeater/mj-logs/tree/main/guide/168d1a6b
+ガイド文書（この版を写した時点の最新、mj 93ca0579）: https://github.com/retroeater/mj-logs/tree/main/guide/93ca0579
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/93ca0579/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md

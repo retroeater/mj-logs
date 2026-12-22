@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 14:21 JST
+- 書き出した時刻: 2026-12-22 14:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 14:19 | workflow_dispatch | work/1222-ops-switch | in_progress | #3047（50979958308） |  |
+| 2026-12-22 14:22 | workflow_dispatch | work/1222-snr-page | in_progress | #3048（50980394255） |  |
+| 2026-12-22 14:19 | workflow_dispatch | work/1222-ops-switch | success | #3047（50979958308） | 1分16秒 |
 | 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | success | #3046（50979417192） | 1分25秒 |
 | 2026-12-22 13:00 | workflow_dispatch | work/1222-snr-postdate | success | #3045（50968163122） | 1分13秒 |
 | 2026-12-22 12:59 | workflow_dispatch | work/1222-snr-postdate | success | #3044（50967880771） | 1分24秒 |
-| 2026-12-22 12:54 | workflow_dispatch | work/1222-srv-bootstrap | success | #3043（50967299432） | 1分27秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 14:22 | check_run | cloudflare | skipped | #4575（50980377708） | 0分01秒 |
+| 2026-12-22 14:20 | check_run | cloudflare | skipped | #4574（50980115263） | 0分11秒 |
 | 2026-12-22 14:17 | check_run | cloudflare | skipped | #4573（50979533413） | 0分01秒 |
 | 2026-12-22 14:13 | check_run | cloudflare | skipped | #4572（50978928431） | 0分01秒 |
 | 2026-12-22 14:02 | check_run | cloudflare | skipped | #4571（50977313994） | 0分01秒 |
-| 2026-12-22 13:41 | check_run | cloudflare | skipped | #4570（50974284922） | 0分01秒 |
-| 2026-12-22 13:33 | check_run | cloudflare | skipped | #4569（50972980172） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -292,14 +292,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 14:22 | workflow_dispatch | work/1222-snr-page | in_progress | #1588（50980390130） |  |
+| 2026-12-22 14:21 | push | cloudflare | in_progress | #1587（50980227817） |  |
+| 2026-12-22 14:21 | workflow_dispatch | work/1222-snr-page | success | #1586（50980157922） | 1分02秒 |
 | 2026-12-22 13:42 | workflow_dispatch | work/1222-snr-page | success | #1585（50974394843） | 6分02秒 |
 | 2026-12-22 13:41 | workflow_dispatch | work/1222-snr-page | failure | #1584（50974180634） | 1分04秒 |
-| 2026-12-22 13:32 | workflow_dispatch | work/1222-snr-page | failure | #1583（50972862841） | 1分14秒 |
-| 2026-12-22 12:48 | workflow_dispatch | work/1222-snr-postdate | success | #1582（50966373953） | 6分48秒 |
-| 2026-12-22 09:19 | push | cloudflare | success | #1581（50933892319） | 3分11秒 |
 
 - #1584 failure: ジョブ「regenerate」 ステップ「飛ばしたページを報告」
-- #1583 failure: ジョブ「regenerate」 ステップ「飛ばしたページを報告」
 
 ## regenerate-saikyo.yml
 
