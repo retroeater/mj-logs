@@ -126,6 +126,13 @@ CHAT-1222-OPS-06（docs/logs/CHAT-1222-OPS-06.md。コードを変える前に�
 | 指摘の件数 | 2件（どちらも任意） |
 | 従った・従わなかった | 2件・0件 |
 
+### マージ
+
+- `git push origin work/1222-ops-switch:cloudflare`: `d7dc758733..93ca057933`（fast-forward。取り込みの衝突は無し）
+- check-run「Workers Builds: mj」: success。本番の画面は見ていない（変えたのは公開しないファイルだけ）
+- マージで起動されたワークフロー: regenerate-page.yml（run 50980227817、`scripts/lib/` の変更で起動）success、check-build-failure.yml は skipped（ビルドの失敗が無いため）
+- 生成物の変更は無し（マージの後に origin/cloudflare へ足されたコミットは無い）
+
 ## 報告
 
 - 状態: 完了
@@ -133,10 +140,19 @@ CHAT-1222-OPS-06（docs/logs/CHAT-1222-OPS-06.md。コードを変える前に�
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-switch
 - 確認用URL: なし
-- マージ: 未（この後の push で入れる）
-- issue: なし（#426 に、手動実行の通知のコメントが1件付いた）
+- マージ: 済（93ca057933。`d7dc758733..93ca057933` の fast-forward。生成物の変更は無し）
+- issue: なし（手動実行の通知のコメントが #426 に1件付いた）
+- Claude API が例外を返したとき（400 など）の動き: 「不明」の行を【2】に書かずに、終了コード 1 で止まる（`claude_create()` が `StopCalls` にし、`run_all()` が止める）。通しの検査を1本足した
+- (ア) の手動実行（書き込みなし、12月分の画像）: `claude-opus-5-6` で成功。stop_reason は `end_turn`、入力 2,086・出力 635 トークン（`MAX_TOKENS` 16,000 の約4%）、費用 約 $0.021。21件とも画像の文字と一致
+- (ウ) の dry-run: 成功。モデル名は `claude-sonnet-5-6`
+- 実測:
+  - 自分で回した全件のテスト 1回（Python 78秒・JS 3秒を並行）。通った後の回し直し 0回。対象のファイルだけのテスト 3回（合計 約5秒）
+  - Stop hook が回した回数 0回（ログを書いた時点）
+  - 自己レビューの往復 2回。指摘 2件（どちらも任意）で、従った 2件・従わなかった 0件
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目:
+  - (ウ) の Sonnet 5.6 の実際の呼び出し。明朝（12/23）04:00 JST の run-daily の xconvert の実行サマリで、チャット側が、成功したことと「理由」に「Claude の応答が…」が無いことを見れば済む。新しい投稿が0件なら呼ばれないので、次の朝に見る
+  - 道場部ゲストの 12/28 が、カレンダーは「桜川姫子」、連盟サイトの画像は「白鳥翔」。11/29 に白鳥翔で書き込んだ後に、カレンダーの側が変えられている。平野さんがどちらが正しいかを見れば済む。**「桜川姫子」が正しければ、#426 の新しい通知にある「apply を付けた手動実行」はしない**（白鳥翔に戻る）。毎朝の定期実行は、画像が変わらないかぎり書かない
 - エラー: なし
 
 <!-- guide-links -->
