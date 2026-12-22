@@ -62,13 +62,56 @@ Chat-Ref: CHAT-1223-SIM-07
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット0件、`work/1223-sim-cred` は無し。ログを先に push した。#601 は open で、他セッションの着手中コメントは完了済みの1件だけ。着手中コメントを付けた。雛形の行の欠けは無し
+- 前提の確かめ: #601 の本文とコメント14件に、鍵の値の形の当たりは0件。古いコメントと実物の違いは、後から足した鍵の分だけで、実物を正にした
+- 未マージの `work/` との重なり: 直した行・節が重なるものは無し（1本が docs/handover.md 6章の表の別の行を足している）
+- 作ったもの
+  - `docs/notes/credentials.md`: 登録してある Secret 22行（うち照合するのは21行）、元の鍵21行、鍵ごとの失効のしかた。中身はここに書かない
+  - `scripts/tests/test_credentials_ledger.py`: コードが使う Secret 名（ワークフロー・composite action・Worker）と台帳の過不足、名前を読めない書き方の検出
+  - 「鍵の一覧は #601」と書いていた docs 4つを台帳への参照に直し、handover.md 6章に1行、決定を `docs/decisions/security.md` に足した
+- 「未確認」の欄: 20件。うち平野さんが画面で確かめれば埋まるもの17件。ほかに「確認中」2件。どれのことかは台帳の「未確認（画面）」「確認中」の印
+- 照合テストの確かめ: 台帳から1行抜く（Actions・Worker）、名前を変える、使う行だけを消す、のどれでも落ちた
+- 失効の画面は公式の文書で確かめ、確かめられない所は「未確認」にした。鍵の作り直し・無効化はしていない
+
+### 自己レビュー
+
+| 回 | 要修正 | 任意 | 対応 |
+|---|---|---|---|
+| 1 | 5 | 5 | 要修正は全部直した（確かめの手動実行の副作用3、合否の見分け方1、security.md の基準の文を元に戻す1〈書き過ぎ〉）。任意は3件を直し、2件（行末のコメント、今の実物に無い Worker の書き方）は直さない |
+| 2 | 1 | 0 | 1回目の直しで入った抜け（名前を変えて渡す Secret を見落とす）を直した |
+| 追加の1回 | 0 | 0 | 2回目の直しの差分だけ |
+
+### 検査とマージ
+
+- 全テスト: Python 3991件・JS 427件が通った
+- check-assets: run 51143255648（success、3781ae0d67）
+- マージ: `433ecbd6cf..3781ae0d67` を cloudflare へ push した。差分は台帳・テスト・docs 4つ・決定・ログだけ
+- #601: 本文の置き場所の論点を決定に直し、一覧の正が台帳に移ったことと残りの項目をコメントした。閉じていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-sim-cred
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SIM-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-sim-cred
+- 確認用URL: なし（公開ページは変わらない）
+- マージ: 済（3781ae0d67。範囲 `433ecbd6cf..3781ae0d67`）
+- issue: #601（一覧の正を台帳に移した。開いたまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 台帳の「未確認」20件。うち17件は平野さんが画面で見れば埋まる（`docs/notes/credentials.md` の「未確認（画面）」）。「確認中」2件も同じ。次の四半期の棚卸しでよい
+  - 失効の手順は、実際に鍵を止めては試していない（決定どおり）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
+ガイド文書（この版を写した時点の最新、mj 3dfa696a）: https://github.com/retroeater/mj-logs/tree/main/guide/3dfa696a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md

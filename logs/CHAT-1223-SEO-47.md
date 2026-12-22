@@ -61,13 +61,38 @@ Chat-Ref: CHAT-1223-SEO-47
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット・ログは全ブランチに無し。`SEO` はこのセッションの最初の指示ではないため識別子の重複確認は対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠け無し。#283 は open（コメントの対象。題「title・og:title の段の規則と h1 との対応を決めてそろえる」）。他セッションの着手中コメントは無し（最後は 2026-12-09 の SRV の棚卸しと書き直し）。続きの指示ではない。「決定」欄に平野さんの判断と読めない行は無し
+- 0. 「指示」欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: `work/1223-seo-title` はローカル・リモートとも無く、`git checkout -b work/1223-seo-title origin/cloudflare` で作成（着手時 HEAD 4c887ce55e）
+- 0章ゲート: CLAUDE.md 23,092バイト・docs/handover.md 23,030バイト。未マージの work/ ブランチで scripts/generate_houou_pages.py・scripts/tests/test_houou_pages.py・houou/index.html・ouka/index.html・docs/decisions/seo-bing.md を変えているものは無し
+- 「マージ: 条件つき承認」の範囲: 変えるのは2ページの `<title>`（画面には出ない）と、生成スクリプト・テスト・docs。「止めるもの」には当たらないと読んだ（チャット側の読みと同じ。本文の差分0で確かめる）
+- 1. 実装: `Contest` に `top_title`（既定は空）を足し、HOUOU・OUKA に定数 `TOP_TITLE = "成績・ランキング・順位変動"` を渡した。`render_top()` は `top_title` があれば「<大会名> <top_title> | 日本プロ麻雀連盟 | ryoei.pro」を title にし、og:title は `dataclasses.replace(meta(...), og_title=title())` で今の形のまま分けた（`PageMeta.og_title`）。`title()`・`meta()`・`CONTEST.name` は変えていない
+- テスト: scripts/tests/test_houou_pages.py に `TopTitleTest` を足した（5大会のトップの title・og:title・h1 を決定の文言と比べる）。直す前のコードで `python3 -m unittest test_houou_pages.TopTitleTest` → 鳳凰戦で「'鳳凰戦 | 日本プロ麻雀連盟 | ryoei.pro' != '鳳凰戦 成績・ランキング・順位変動 | …'」で FAILED（failures=1）。直した後は test_houou_pages の98件 OK
+- 2. 再生成: regenerate-page.yml を ref work/1223-seo-title・target_page「houou_pages ouka_pages jwrc_pages wrcr_pages jpml_pages」で手動実行（実行 51141479562、success）。コミット fb08d6b622「chore: regenerate houou/ ouka/ jwrc/ wrcr/ jpml/ via GitHub Actions」の差分は houou/index.html・ouka/index.html の `<title>` 1行ずつと、sitemap-pages.xml の2ページの lastmod（2026-12-19 → 2026-12-23、`update_sitemap_lastmod.py` の自動）の3ファイル・4行だけ。`<body>` の中・og:title・h1・canonical・description・パンくずの差分は0。jwrc/・wrcr/・jpml/ と houou/・ouka/ の下位のページは差分無し（シートの変更による差分も無し）
+- 全テスト: `python3 -m unittest discover -s scripts/tests` は最初 3,982件中 1件失敗（`test_league_pages_compare.test_every_contest_field_is_in_doc`: `['top_title'] != []`。Contest の項目を docs/notes/league-pages-compare.md に載せる検査）。表に `top_title` の行を足して OK（skipped 1）。`node --test scripts/tests/js/*.test.js` は pass 427・fail 0
+- 自己レビュー（新しい文脈の general-purpose のサブエージェント、1回）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: Contest に `top_title` を足したのに docs/notes/league-pages-compare.md の表に行が無く、test_league_pages_compare が落ちる | 直した（a862b12f5d の1つ前のコミット「docs: list Contest.top_title in the league pages comparison」） |
+| 任意: docs/notes/houou-top.md の「トップは『鳳凰戦 \| 日本プロ麻雀連盟 \| ryoei.pro』」が新しい title と食い違う。ouka-top.md にトップの title の記述が無い | 直した（成果物と別のコミット a862b12f5d「docs: note the new houou and ouka top titles」。CLAUDE.md のガイド文と既存コードの食い違いの規則） |
+| 提案: render_top の `" \| ".join(…, ORG, SITE)` が title() の並びを書き直している | 意図どおり（title() は「<ページ> \| 大会名 \| …」の形で、大会名の後ろに語を足す形は作れない。出力はテストで決定の文言と比べている） |
+| 提案: TopTitleTest に canonical と BreadcrumbList の確かめを足す | 見送り（canonical・パンくずは今回のコードの変更が触らず、生成物の差分で0を確かめた） |
+
+  - 直しは docs だけで、新しいコードは足していないため、2回目のレビューはしていない
+- 決定: docs/decisions/seo-bing.md に「2026-12-23（CHAT-1223-SEO-47）」の節を足した。指示文は「SEO-46 の『検索数を見てから始める』が済んだと分かるように書く」だが、docs/decisions/README.md は「実装が済んだかどうかの追記はしない」とするため、古い行には注記せず、新しい節の側に「SEO-46 の…を受け、検索数を見て決めた」と書いた（記述同士の食い違いはルールの側を優先）
+- 3. #283 にコメント（https://github.com/retroeater/mj/issues/283#issuecomment-7963784544 ）。本文・状態・ラベルは変えていない
+- check-assets.yml を ref work/1223-seo-title で手動実行（実行 51143180218、head 6287c23083）: success
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
+ガイド文書（この版を写した時点の最新、mj 3dfa696a）: https://github.com/retroeater/mj-logs/tree/main/guide/3dfa696a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md

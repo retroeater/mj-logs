@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 04:02 JST（見た範囲: 2026-12-22 02:02 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 04:04 JST（見た範囲: 2026-12-22 02:04 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -25,8 +25,9 @@
 - 2026-12-23 03:39 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138742400
 - 2026-12-23 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/51143136118
 - 2026-12-23 04:00 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1223-aiv-ref） https://github.com/retroeater/mj/actions/runs/51143206452
-- 2026-12-23 04:00 check-assets.yml in_progress（workflow_dispatch・work/1223-sim-cred） https://github.com/retroeater/mj/actions/runs/51143255648
 - 2026-12-23 04:02 fetch-redirect-counts.yml pending（workflow_dispatch・work/1223-aiv-ref） https://github.com/retroeater/mj/actions/runs/51143549635
+- 2026-12-23 04:03 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51143896634
+- 2026-12-23 04:03 regenerate-sitemap.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51143896582
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -34,8 +35,8 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分26秒） https://github.com/retroeater/mj/actions/runs/50857468927
-- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分26秒） https://github.com/retroeater/mj/actions/runs/51132657339
+- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分22秒） https://github.com/retroeater/mj/actions/runs/50857468927
+- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分22秒） https://github.com/retroeater/mj/actions/runs/51132657339
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
@@ -46,7 +47,6 @@
 - CHAT-1223-AIV-04.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-04.md
 - CHAT-1223-GMF-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
 - CHAT-1223-SEO-47.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SEO-47.md
-- CHAT-1223-SIM-07.md（着手 2026-12-23（JST）） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SIM-07.md
 - CHAT-1223-WKP-84.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-84.md
 - CHAT-1223-YTA-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YTA-02.md
 
@@ -59,7 +59,58 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-なし
+- 2026-12-22 11:42 JST https://x.com/cyber_forecast/status/2135204346010943846
+  > 【更新情報】
+  > 米国時間2026年12月21日、Microsoft Edgeの更新プログラムが公開されました。
+  > 本件更新（159.0.4402.70）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
+  > https://t.co/rnSFlgax8X
+  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
+- 2026-12-22 11:42 JST https://x.com/cyber_forecast/status/2135204375886991459
+  > 【更新情報】
+  > 米国時間2026年12月21日、AppleからiOSおよびiPadOSのセキュリティアップデートが公開されました（iOS 27.3.1 and iPadOS 27.3.1）。
+  > 忘れずにアップデートしてください。https://t.co/Uyo2F7IyHA
+  - リンク: https://support.apple.com/en-us/150281
+- 2026-12-22 11:43 JST https://x.com/cyber_forecast/status/2135204545638858865
+  > 【更新情報】
+  > 米国時間2026年12月21日、AppleからiOSおよびiPadOSのセキュリティアップデートが公開されました（iPadOS 26.7.5）。
+  > 忘れずにアップデートしてください。https://t.co/XFISOJzhiW
+  - リンク: https://support.apple.com/en-us/150282
+- 2026-12-22 11:43 JST https://x.com/cyber_forecast/status/2135204577129689524
+  > 【更新情報】
+  > 米国時間2026年12月21日、AppleからiOSおよびiPadOSのセキュリティアップデートが公開されました（iOS 18.7.13 and iPadOS 18.7.13）。
+  > 忘れずにアップデートしてください。https://t.co/5pw5qcjgcA
+  - リンク: https://support.apple.com/en-us/150283
+- 2026-12-22 11:43 JST https://x.com/cyber_forecast/status/2135204604157854046
+  > 【更新情報】
+  > 米国時間2026年12月21日、AppleからiOSおよびiPadOSのセキュリティアップデートが公開されました（iPadOS 17.7.12）。
+  > 忘れずにアップデートしてください。https://t.co/TcEUEd1yNx
+  - リンク: https://support.apple.com/en-us/150284
+- 2026-12-22 11:43 JST https://x.com/cyber_forecast/status/2135204630573596857
+  > 【更新情報】
+  > 米国時間2026年12月21日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Golden Gate27.3.1）。
+  > 忘れずにアップデートしてください。https://t.co/B0Fkn8bi8j
+  - リンク: https://support.apple.com/en-us/150285
+- 2026-12-22 11:43 JST https://x.com/cyber_forecast/status/2135204656695611518
+  > 【更新情報】
+  > 米国時間2026年12月21日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Tahoe 26.7.5）。
+  > 忘れずにアップデートしてください。https://t.co/pz9Eo6qwYX
+  - リンク: https://support.apple.com/en-us/150286
+- 2026-12-22 11:44 JST https://x.com/cyber_forecast/status/2135204685481128078
+  > 【更新情報】
+  > 米国時間2026年12月21日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Sequoia 15.8.5）。
+  > 忘れずにアップデートしてください。https://t.co/doHbi2tAZU
+  - リンク: https://support.apple.com/en-us/150287
+- 2026-12-22 11:44 JST https://x.com/cyber_forecast/status/2135204717718597957
+  > 【更新情報】
+  > 米国時間2026年12月21日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Sonoma 14.8.10）。
+  > 忘れずにアップデートしてください。https://t.co/E7yXY2V54K
+  - リンク: https://support.apple.com/en-us/150288
+- 2026-12-22 11:44 JST https://x.com/cyber_forecast/status/2135204758474633422
+  > 【更新情報】
+  > 米国時間2026年12月21日、Apple Safariの更新プログラムが公開されました。
+  > 本件更新（Safari27.3.1）には、セキュリティ修正が含まれています。忘れずにアップデートしてください。
+  > https://t.co/lSWqFa8a0w
+  - リンク: https://support.apple.com/en-us/150293
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
@@ -70,7 +121,7 @@
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/713
 - 【新】#691 /live の掲載の保留（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/691
-- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/679
+- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/572
 - 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/545
@@ -82,22 +133,206 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-なし
+- 2026-12-22 04:36 JST @claudeai（投稿） https://x.com/claudeai/status/2135097185549070631
+  > Introducing Claude Opus 5.6 and Claude Sonnet 5.6, two much more intelligent models for coding, analysis, and design, with strong safeguards in high-risk areas. https://t.co/tNNnjtIR6m
+  - リンク: https://x.com/claudeai/status/2135097185549070631/video/1
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097186740224220
+  > Opus 5.6 is a substantial improvement on Opus 5.5, particularly in vision and spatial awareness.
+  >
+  > Sonnet 5.6 also shows greatly improved intelligence compared to Sonnet 5.5, and is more dependable for high-volume work. https://t.co/OcOKawSIRs
+  - リンク: https://x.com/claudeai/status/2135097186740224220/photo/1
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097188522901882
+  > At default effort, Opus 5.6 outperforms Opus 5.5 at a similar or lower cost per task.
+  >
+  > Sonnet 5.6 provides substantially better results than Sonnet 5.5. For cost-sensitive use cases, setting effort to Low reduces costs while still producing stronger results than Sonnet 5.5. https://t.co/fdMQLUbpBi
+  - リンク: https://x.com/claudeai/status/2135097188522901882/photo/1
+  - リンク: https://x.com/claudeai/status/2135097188522901882/photo/2
+  - リンク: https://x.com/claudeai/status/2135097188522901882/photo/3
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097190540304471
+  > At present the models’ safeguards are conservative, and we know they might prevent some users from doing valuable work.
+  >
+  > We’d rather start too strict, and narrow the safeguards as we reduce false positives over time, than risk harm. https://t.co/5IHAE17agv
+  - リンク: https://x.com/claudeai/status/2135097190540304471/photo/1
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097194029949001
+  > Opus 5.6 is much better than Opus 5.5 at building simulations and visualizations.
+  >
+  > Here, it used code to build one continuous zoom from a redwood forest down to the atoms, with a scale bar showing the zoom level. https://t.co/YEJS7F7eEh
+  - リンク: https://x.com/claudeai/status/2135097194029949001/video/1
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097195284324682
+  > Opus 5.6’s improvements in vision and spatial awareness also apply to computer use.
+  >
+  > We asked Opus 5.6 and Opus 5.5 to solve the same jigsaw puzzle with the same time limit. Opus 5.6 finished in all five runs in 13 to 17 minutes. Opus 5.5 did not finish any. https://t.co/rYZAea8o38
+  - リンク: https://x.com/claudeai/status/2135097195284324682/video/1
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097197054034363
+  > Early testers have found Sonnet 5.6’s responses clearer and easier to read than those of Sonnet 5.5.
+  >
+  > It also spots design bugs and corrects the underlying code. Of the subsample of mismatches in this video, it fixed 10 of 11, some as small as two pixels. https://t.co/lTXciC8MEb
+  - リンク: https://x.com/claudeai/status/2135097197054034363/video/1
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097198140395998
+  > In our automated behavioral audit, Opus 5.6 and Sonnet 5.6 matched or improved upon our recent models on most measures of misaligned behavior.
+  >
+  > Our full range of pre-release safety and alignment tests is reported in the system card.
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097199315087613
+  > We’ve also updated Claude’s constitution, the document that describes our vision for the models’ behavior.
+  >
+  > The updates don’t imply significant changes to Claude’s everyday behavior.
+- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097200468177302
+  > Claude Opus 5.6 and Claude Sonnet 5.6 are available today, at the same price per token as Opus 5.5 and Sonnet 5.5.
+  >
+  > Sonnet 5.6 is the new default model on the Free plan, bringing near-frontier intelligence to all Claude accounts.
+  >
+  > Read more: https://t.co/JJhC8oLpl6
+  - リンク: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
+- 2026-12-22 04:45 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135099285721289000
+  > Happy holidays! We’re giving you up to 2x usage until Jan 3, 4pm PT ❄️
+  >
+  > You get it automatically if you’re on an eligible Pro, Max, Ultra or Team plan and your account was created before Dec 21, 10am PT. Have fun with Opus 5.6!
+  >
+  > Terms apply https://t.co/xUvbHC5Y9I https://t.co/4kcW8Cnlfs
+  - リンク: https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion
+  - リンク: https://x.com/ClaudeDevs/status/2135099285721289000/video/1
+- 2026-12-22 04:52 JST @claudeai（引用・返信） https://x.com/claudeai/status/2135101202266481127
+  > One last thing: for the holidays, we’re increasing usage limits up to 2x on eligible paid plans until Jan 3, 4pm PT. Details and terms below.
+  >
+  > https://t.co/00Q7xyVupB
+  - リンク: https://x.com/ClaudeDevs/status/2135099285721289000?a=6Za1y3EQqGqleUfpr3w&s=20
+- 2026-12-22 05:13 JST @claudedevs（引用） https://x.com/claudedevs/status/2135106428486791660
+  > Claude 3D Builds is now in beta on Pro, Max, and Ultra. It works great with Opus 5.6 and Sonnet 5.6, thanks to their improved spatial skills. https://t.co/J8V1Im4lg2
+  - リンク: https://twitter.com/i/status/2135098026037571710
+- 2026-12-22 05:53 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135116570699657491
+  > You can hand Opus 5.6 bigger jobs once you give it the full problem and a way to check its own work.
+  >
+  > We wrote a guide that runs the same prompts on Opus 5.5 and 5.6 side by side, with what we learned about getting the most out of it.
+  >
+  > https://t.co/9F1I1HM9NF
+  - リンク: https://claude.dev/blog/getting-the-most-out-of-opus-5-6/
+- 2026-12-22 05:53 JST @claudedevs（返信） https://x.com/claudedevs/status/2135116572239057194
+  > We also updated "/doctor prompt-audit" in the latest version of Claude Code! Run it on Opus 5.6 or Sonnet 5.6 to find instructions in your CLAUDE.md and skills that the new models don't need anymore.
+  >
+  > If you're building on the API, you can run:
+  >
+  > • /claude-api migrate to update your code for the new models
+  > • /claude-api prompt-audit to find outdated instructions in your prompts
+  > • /claude-api harness-audit to find workarounds your agent doesn't need anymore
+- 2026-12-22 06:59 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135133028045173113
+  > If you're building on the API with Opus 5.6 or Sonnet 5.6, thinking summaries now arrive when each thinking block finishes instead of streaming. Response text still streams.
+  >
+  > You can show titles or token counts (beta) so users see that Claude is working.
+  >
+  > https://t.co/d1EfFQWNF4
+  - リンク: https://platform.claude.com/docs/en/build-with-claude/thinking/reference/blocks#summaries-that-dont-stream
+- 2026-12-22 07:47 JST @claudeai（投稿） https://x.com/claudeai/status/2135145195868155910
+  > Some early experiments with Claude Opus 5.6 and Claude Sonnet 5.6: 
+  >
+  > 26 letters teach themselves to cross a room in a physics simulation, then they race. Built by @TylerNishida with Opus 5.6. https://t.co/3kDjhn3xAv
+  - リンク: https://x.com/claudeai/status/2135145195868155910/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145197570859121
+  > Claude Opus 5.6 takes on Opus 5.5 at dots and boxes, using a robot arm on a whiteboard at @Adom_Industries' electronics-prototyping lab. Opus 5.6 won 24 of 30 games. https://t.co/ZHlc6mBaqz
+  - リンク: https://x.com/claudeai/status/2135145197570859121/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145199773073510
+  > Claude Opus 5.5 and Claude Opus 5.6 got the same prompt for a dinosaur in a forest, made in 3D software. https://t.co/P92SepzcSJ
+  - リンク: https://x.com/claudeai/status/2135145199773073510/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145201278599414
+  > Opus 5.6 and Opus 5.5 each build the Golden Gate Bridge from dawn to night in 3D software with computer use, working only with a mouse and keyboard. https://t.co/0Aepzw1nYq
+  - リンク: https://x.com/claudeai/status/2135145201278599414/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145202864337094
+  > Opus 5.6 turned a whiteboard sketch of a community garden into an app prototype for planning and sharing the watering. (Claude generated the whiteboard too.) https://t.co/B6BTBeUFL2
+  - リンク: https://x.com/claudeai/status/2135145202864337094/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145204839497902
+  > Opus 5.6 checks whether a real circuit board works at @Adom_Industries' electronics-prototyping lab. It takes readings at 21 spots, double-checks one that looks off, then tunes the board's motor to three set speeds. https://t.co/zJFjdACCWQ
+  - リンク: https://x.com/claudeai/status/2135145204839497902/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145206483726410
+  > Get deep inside an animal cell with this 3D course, built by @kevin_t_ngo with Sonnet 5.6. https://t.co/bh3EZfQuCM
+  - リンク: https://x.com/claudeai/status/2135145206483726410/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145207641317587
+  > A fictional neighborhood bakery gets five different website designs (with a menu and pre-orders) by Opus 5.6. https://t.co/erAXDxcwJS
+  - リンク: https://x.com/claudeai/status/2135145207641317587/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145209017118991
+  > A circuit board that doubles as a motor. Opus 5.6 designed it in simulation against our checks and feedback, then reworked it when the casing changed. https://t.co/Mgl0Xcr8GD
+  - リンク: https://x.com/claudeai/status/2135145209017118991/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145210166251836
+  > A mechanical watch, built in 3D with Opus 5.6 to show how its parts work together. https://t.co/AA75q7dSh8
+  - リンク: https://x.com/claudeai/status/2135145210166251836/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145212263690320
+  > Claude Sonnet 5.6 and Sonnet 5.5 work through handwritten red-pen edits on the same 60 mock slides. Sonnet 5.6 got all 1,048 right, and Sonnet 5.5 missed 44. Five selected runs shown. https://t.co/1lw0tz9usX
+  - リンク: https://x.com/claudeai/status/2135145212263690320/video/1
+- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145214217965960
+  > Claude Opus 5.6 and Claude Sonnet 5.6 are available today. What will you make?
+- 2026-12-23 01:10 JST @claudeai（投稿） https://x.com/claudeai/status/2135407515081064800
+  > You can now save logins for the sites you use with Claude.
+  >
+  > When a task needs one, Claude can sign in and keep going. By default, you approve each sign-in.
+  >
+  > Rolling out in beta on Pro, Max, and Ultra plans in the US. Works on Mac and iOS, in Claude and Claude Duet. https://t.co/IsNd93kNpi
+  - リンク: https://x.com/claudeai/status/2135407515081064800/video/1
+- 2026-12-23 01:10 JST @claudeai（返信） https://x.com/claudeai/status/2135407517861822973
+  > By default, you approve each sign-in with your passkey. Your password goes to the site’s sign-in page, not into your chat, and you can remove a login anytime in Settings.
+  >
+  > Learn more: https://t.co/3SepzAdqIO
+  - リンク: https://support.claude.com/en/articles/19073289-save-logins-so-claude-can-sign-in-for-you
+- 2026-12-23 03:08 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135437432845750523
+  > Two months ago we launched OSS Scanner—free security scans and suggested patches for critical open source projects. 
+  >
+  > Maintainers of nearly 600 projects have since patched over 21,000 issues, including more than 4,000 we rated high or critical.
+  >
+  > Here’s what we’ve learned: https://t.co/A2nQDHHYac
+  - リンク: http://anthropic.com/research/oss-scanner-dec-2026
+- 2026-12-23 03:08 JST @claudedevs（返信） https://x.com/claudedevs/status/2135437434242613342
+  > Based on maintainers' feedback, we’ve also made some improvements to OSS Scanner. Maintainers can now get findings as private GitHub Security Advisories, set a minimum severity for reports, and customize how their reports and patches are written.
+- 2026-12-23 03:08 JST @claudedevs（返信） https://x.com/claudedevs/status/2135437435559678000
+  > Thank you to all the maintainers who have engaged, reviewed, and patched vulnerabilities over the last two months. 
+  >
+  > If you maintain a critical open source project, you can sign up for free here: https://t.co/aonfpNG3WO
+  - リンク: https://red.anthropic.com/oss-scanner/
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。行頭の【新】は取得日に初めて現れたエントリ〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
-- ページの最新のエントリ: 2026-12-21（読めた総数 380件）
-- 2026-12-19 今週のその他のリリース：12月14日〜18日 https://claude.com/ja/changelog/also-shipped-december-14-2026
-  - 分類: 製品 Claude
-  > 開発者は、Claude Code のフルスクリーンモードでキーボードを使ってテキストを選択したりリンクを開いたりできるようになり、VS Code では古いメッセージを再表示できるようになりました。また、管理者は LLM ゲートウェイを通じて Claude Code の企業向けサインインを設定できるようになりました。
-- 【新】2026-12-21 Admin API now returns Claude Academy enrollments https://claude.com/ja/changelog/academy-enrollments-in-the-admin-api
+- ページの最新のエントリ: 2026-12-22（読めた総数 392件）
+- 【新】2026-12-14 /eval-builder でコードレビューを調整 https://claude.com/ja/changelog/eval-builder-for-code-review-beta
+  - 分類: 段階 ベータ版／製品 Claude Code／部門 エンジニアリング／プラン 個人・Team・Enterprise
+  > Claude Code でベータ版として利用可能になった /eval-builder は、過去のバグのうち /code-review で検出できていたものを示します。これをもとに /code-review のルールを調整できます。
+- 【新】2026-12-16 Console API keys can now only view and test telemetry destinations https://claude.com/ja/changelog/api-keys-view-telemetry-destinations
+  - 分類: 製品 Claude Platform／部門 IT および管理者／プラン API
+  > To add, change, or delete a telemetry destination, you now use the Console, an admin sign-in to the ant CLI, or a service account's admin token instead of a Console API key.
+- 【新】2026-12-21 The experimental advisor in Claude Code turns off in January https://claude.com/ja/changelog/claude-code-advisor-turns-off-by-default
+  - 分類: 段階 非推奨／製品 Claude Code／プラン 個人・Team・Enterprise・API
+  > Starting January 5, 2027, the experimental advisor feature turns off when you use Claude Code through Anthropic's own API and apps, and for now you can turn it back on with an environment variable.
+- 2026-12-21 Admin API が Claude Academy の受講登録情報を返すようになりました https://claude.com/ja/changelog/academy-enrollments-in-the-admin-api
   - 分類: 段階 一般提供中／製品 Claude／機能 管理者コントロール／部門 IT および管理者／プラン Enterprise
-  > Through the Admin API, eligible Claude Enterprise organizations can now read their current members' Claude Academy enrollments, status, and completion dates for courses that count toward the organization.
+  > Admin API を通じて、対象となる Claude Enterprise 組織は、組織にカウントされるコースについて、現在のメンバーの Claude Academy の受講登録、ステータス、修了日を読み取れるようになりました。
+- 【新】2026-12-21 Claude Opus 5.6 と Claude Sonnet 5.6 https://claude.com/ja/changelog/claude-opus-5-6-and-sonnet-5-6
+  - 分類: 段階 一般提供中／製品 Claude・Claude Platform・Claude Code／モデル Claude Opus・Claude Sonnet／プラン 個人・Team・Enterprise・API
+  > 日常的なコーディングや専門的な業務に向けた、より賢いモデルである Claude Opus 5.6 と Claude Sonnet 5.6 が利用可能になりました。
+- 【新】2026-12-21 Claude 3D Builds を発表、ベータ版で提供開始 https://claude.com/ja/changelog/design-3d-parts-in-claude
+  - 分類: 段階 ベータ版／製品 Claude／プラン 個人
+  > 作りたいものを説明すると、Claude が 3D モデルを設計します。そのモデルを調整・テストして、実際に製作できます。
+- 【新】2026-12-21 Claude Opus 5.6 と Claude Sonnet 5.6 で思考の要約がストリーミングされなくなりました https://claude.com/ja/changelog/thinking-summaries-no-longer-stream
+  - 分類: 製品 Claude Platform／モデル Claude Opus・Claude Sonnet／部門 エンジニアリング／プラン API
+  > Claude Opus 5.6 と Claude Sonnet 5.6 では、Claude の思考の要約がそれぞれ一度にまとめて届くようになりました。
+- 【新】2026-12-21 Claude Opus 5.6 と Claude Sonnet 5.6 における構造化出力の変更 https://claude.com/ja/changelog/structured-outputs-v2
+  - 分類: 製品 Claude Platform／モデル Claude Opus・Claude Sonnet／部門 エンジニアリング／プラン API
+  > Claude Opus 5.6 および Claude Sonnet 5.6 では、構造化出力によるスキーマとの一致が保証されなくなったため、モデルを切り替える前にアプリを更新してください。
+- 【新】2026-12-21 Claude Sonnet 5.6 では思考が常にオンになります https://claude.com/ja/changelog/claude-sonnet-5-6-thinking-always-on
+  - 分類: 製品 Claude Platform／モデル Claude Sonnet／部門 エンジニアリング／プラン API
+  > Claude Sonnet 5.6 では思考が常にオンになっているため、切り替える前に、事前の思考をスキップするリクエストをすべて更新してください。
+- 【新】2026-12-21 Claude Opus 5.6 ではデフォルトでデータ保持が必須に https://claude.com/ja/changelog/claude-opus-5-6-data-retention
+  - 分類: 製品 Claude Platform／モデル Claude Opus／部門 エンジニアリング／プラン API
+  > ゼロデータ保持（ZDR）をご利用の場合は、切り替える前に、ZDR を引き続き利用できる対象かどうかをご確認ください。
+- 【新】2026-12-21 Claude Opus 5.6 と Claude Sonnet 5.6 で時間の見積もりが向上 https://claude.com/ja/changelog/better-time-estimates
+  - 分類: 製品 Claude Platform／モデル Claude Opus・Claude Sonnet／部門 エンジニアリング／プラン API
+  > Claude Opus 5.6 と Claude Sonnet 5.6 は、自身の作業にかかる時間をより現実的に見積もるようになりました。
+- 【新】2026-12-21 Claude Duet でモデルとエフォートレベルを選択できるようになりました https://claude.com/ja/changelog/choose-claude-duet-model-on-more-plans
+  - 分類: 製品 Claude・Claude Duet／プラン 個人・Team
+  > Pro、Max、Ultra プラン、および組織で許可されている場合は Team プランで、Claude Duet のモデルとエフォートレベルを選択できます。
+- 【新】2026-12-22 プロジェクト同士でメッセージをやり取りできるようになりました https://claude.com/ja/changelog/projects-can-message-each-other
+  - 分類: 段階 ベータ版／製品 Claude・Claude Code／機能 プロジェクト／プラン 個人
+  > あるプロジェクトから他のプロジェクトにメッセージを送信できるようになりました。Pro、Max、Ultra プランでベータ版として提供しています。
 
 ## 12. Claude の公式ブログ（https://claude.dev/rss.xml の RSS。公開日が取得日〈JST〉の3日前以降の記事を古い順に。行頭の【新】は取得日に初めて現れた記事〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はフィードの最新の記事の日付と読めた総数。「なし」は対象の記事なし、「取得できず」は取れなかった日）
 
-- フィードの最新の記事: 2026-12-16（読めた総数 24件）
-- なし
+- フィードの最新の記事: 2026-12-21（読めた総数 25件）
+- 【新】2026-12-21 Getting the most out of Opus 5.6 https://claude.dev/blog/getting-the-most-out-of-opus-5-6/
+  > How to hand Opus 5.6 bigger jobs, work from drawings and screenshots, and keep long runs in check.
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
@@ -134,5 +369,5 @@
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）
 - 「記事」シートの確かめ（「表示」が空）: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）
 - /live の掲載の保留: 4件（2026-12-22 の時点） https://github.com/retroeater/mj/issues/691
-- ログの毎日確かめる投稿: 10件（2026-12-22 の時点） https://github.com/retroeater/mj/issues/679
+- ログの毎日確かめる投稿: 11件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）
