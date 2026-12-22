@@ -119,15 +119,42 @@ Chat-Ref: CHAT-1223-WKP-81
 - `dry_run`・`compare_ref: origin/cloudflare`: success、「compare: 差分なし」 https://github.com/retroeater/mj/actions/runs/51112652764
 - `check`: success、「check: 止まるページなし」、写真の警告なし https://github.com/retroeater/mj/actions/runs/51112656627
 
+### マージ
+- cloudflare を取り込み（衝突なし）、取り込み後のコミット 07e45496cf で Python 3,875件・ページの JS 388件がすべて通り、check-assets の手動実行も success https://github.com/retroeater/mj/actions/runs/51113857906
+- 差分は指定の範囲だけ（生成物・CSS・ページの JS は無い）。#564 に新しい着手中は無い
+- push の範囲: `f8dc10c20d..07e45496cf`
+- push で走った全ページの再生成は success。生成物の差は無く、コミットは作られなかった https://github.com/retroeater/mj/actions/runs/51114316123
+- Workers Builds のチェックは success。本番の /wayhome/・/mtsuku/・/exam/・/study/ は 200（出力は変わらない変更なので、見た目の違いは無い）
+
+### 写真が欠けた日の見え方
+- ページ: 更新は進む。写真が無い人（URL が無い・形の誤り・既定のアイコン・404・410）は名前の頭の1字の丸。429・5xx・接続の失敗の人は写真の URL を残し、開いたときに読めなければページの JS が同じ丸にする
+- ジョブ: `regenerate-page.yml` は生成物をコミット・push した後、段「写真が読めない人を報告」で失敗になる。注釈に名前・動画ID・理由が出る。直るまで、番組のページを作り直すたびに失敗する
+- 通知: 今までどおりジョブの失敗の通知メールが届く。`dry_run` と `check` の手動実行では失敗にせず、警告の注釈だけ
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-wkp-photo
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-WKP-81.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-wkp-photo
+- 確認用URL: なし（生成物・見た目は変わらない）
+- マージ: 済（07e45496cf）
+- issue: #564（着手・完了のコメント。閉じていない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 写真が実際に欠けた日の本番での動き（今は欠けた人がいない。段の動きは検査で `run:` を動かして確かめた）。次に `regenerate-page.yml` の失敗の通知が来たとき、チャット側がその実行の注釈と、ページのコミットが入っていることを見れば済む
+  - カレンダー「ryoei.pro」の【R#298】の予定（1/1 に予算を $30 に戻す）が $50 に直っているか。チャット側が 2027-01-01 までに見る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f8dc10c2）: https://github.com/retroeater/mj-logs/tree/main/guide/f8dc10c2
+ガイド文書（この版を写した時点の最新、mj fc167c13）: https://github.com/retroeater/mj-logs/tree/main/guide/fc167c13
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
