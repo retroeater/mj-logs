@@ -135,15 +135,31 @@ Chat-Ref: CHAT-1223-QIZ-11
 - 「前の問題」は日ごとのページの「今日の一問へ」の左に並べる
 - 今日の問題を開いたまま0時を過ぎてから答え終えたときは、後からとして計測の「答えた」も送らない（今日の問いではないため）。残り時間も出さない
 
+### 自己レビュー（1回目、新しい文脈のサブエージェント。差分 `origin/cloudflare...HEAD`）
+- レビュー側でもテストを回した: quiz.test.js 41本 pass、test_quiz_pages.py 39本 OK。コードの挙動の要修正はなし
+
+| 指摘 | 扱い |
+|---|---|
+| static-generation.md の新しい節の「`hit-worker.md` は `work/1221-top` が同じ表を変えているため直していない」は事実と違う（1221-top が変えるのは11行目付近の別の表、という指摘） | 意図どおり（指摘の事実が違う）。`git diff -U1 origin/cloudflare...origin/work/1221-top -- docs/notes/hit-worker.md` の hunk `@@ -32,2 +32,9 @@` が、`quiz-hit-prev-*` の行（32行目）の直後に `start-*` の7行を足している（同じ「数えるもの」の表）。直さない |
+| （判断）今日の問題を開いたまま0時を過ぎて答え終えると `mj:quiz-answered` を出さなくなった。指示文はこの場合を明示していない | 仮置きとして報告の「判断が必要なこと」に書いた（送ると次の日の分と二重に数えるおそれがあるため、送らない形にした） |
+| 提案1: ちょうどの時間の「あと 1時間0分」を「あと 1時間」に | 見送り（#279 にコメントで移した。文言は仮置き） |
+| 提案2: テストの `dayPage` で `data` のとき `#quiz_entry` を作らない | 見送り（#279） |
+| 提案3: 残り時間のテストの `TZ` の切り替えに意図のコメント | 見送り（#279） |
+| 提案4: quiz.css の追記の規則の間に空行が無い | 見送り（#279。この CSS は既存も規則の間に空行が無い形） |
+| 提案5: `showPast` の結果のクラスと `pastResult` の分岐を1か所に | 見送り（#279） |
+
+- 要修正なしのため2回目のレビューは行わない
+- docs/notes を変えた後の HEAD（70f71d00df）で check-assets.yml を再実行（run 51114425480）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f8dc10c2）: https://github.com/retroeater/mj-logs/tree/main/guide/f8dc10c2
+ガイド文書（この版を写した時点の最新、mj 07e45496）: https://github.com/retroeater/mj-logs/tree/main/guide/07e45496
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/07e45496/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
