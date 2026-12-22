@@ -58,16 +58,115 @@ UI の改善案（2026-12-22 のチャット、識別子 UIX）の6と8。放送
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット・同じ論点の open issue は無し。雛形の行の欠けも無し
+- 未マージの `work/` ブランチ: `1204-prp-nenpyo`・`1221-eks`・`1221-top`・`1222-uix`・`1223-aiv`・`1223-uix` が関係するファイルに触れるが、`build_top_rows()` と `.mj-log-cat-row` を変えるものは無い
+- 前提の数は実物と一致（決勝の12枚のうち、ライブに4枚・動画に2枚）
+
+### 案8 段の順
+
+- `build_top_rows()` を「決勝」「ライブ（決勝を除く）」「動画」の順にした。除いた4枚の分は次の新しい対局が入り、12枚のまま
+- 生成: `regenerate-page.yml` を作業ブランチで実行（dry_run 51108615343 で差が `live/index.html` だけなのを見てから、本実行 51108987195）
+
+直す前
+
+| # | ライブ | 動画 | 決勝 |
+|---|---|---|---|
+| 1 | 2026麻雀日本シリーズ 決勝（2026年12月20日） | 第24期プロクイーン ベスト16 C卓（2026年12月21日） | 2026麻雀日本シリーズ 決勝（2026年12月20日） |
+| 2 | 第4期達人戦 決勝（2026年12月19日） | 第24期プロクイーン ベスト16 B卓（2026年12月18日） | 第4期達人戦 決勝（2026年12月19日） |
+| 3 | 第8期WRC-Rリーグ ベスト8 B卓（2026年12月18日） | 第24期プロクイーン ベスト16 A卓（2026年12月14日） | 第21期女流桜花 決定戦（2026年12月16日） |
+| 4 | 第8期WRC-Rリーグ ベスト8 A卓（2026年12月18日） | 第12期桜蕾戦 決勝（2026年12月10日） | 第12期桜蕾戦 決勝（2026年12月10日） |
+| 5 | 第21期女流桜花 決定戦（2026年12月16日） | 第12期桜蕾戦 ベスト8 B卓（2026年12月6日） | 第51期王位戦 決勝（2026年11月29日） |
+| 6 | 第4期達人戦 プレーオフ（2026年12月6日） | 第12期桜蕾戦 ベスト8 A卓（2026年12月2日） | 第1期鳳匠戦 決勝（2026年11月20日） |
+| 7 | 第8期WRC-Rリーグ ベスト16 D卓（2026年12月4日） | 第12期桜蕾戦 ベスト16 C卓（2026年11月28日） | 第7期WRC-Rリーグ 決勝（2026年11月15日） |
+| 8 | 第8期WRC-Rリーグ ベスト16 C卓（2026年12月4日） | 第12期桜蕾戦 ベスト16 A卓（2026年11月24日） | 第24期プロクイーン 決定戦（2026年10月31日） |
+| 9 | 第8期WRC-Rリーグ ベスト16 B卓（2026年12月3日） | 第7期WRC-Rリーグ 決勝（2026年11月15日） | 第2期昇龍戦 決勝（2026年10月18日） |
+| 10 | 第8期WRC-Rリーグ ベスト16 A卓（2026年12月3日） | 第7期WRC-Rリーグ ベスト8 B卓（2026年11月11日） | 第43期十段戦 十段位決定戦（2026年9月26日） |
+| 11 | 第51期王位戦 決勝（2026年11月29日） | 第7期WRC-Rリーグ ベスト8 A卓（2026年11月7日） | 第39期新人王戦 決勝（2026年9月13日） |
+| 12 | 第51期王位戦 準決勝（2026年11月28日） | 第7期WRC-Rリーグ ベスト16 D卓（2026年11月3日） | 第6期鸞和戦 決勝（2026年9月7日） |
+
+直す後
+
+| # | 決勝 | ライブ | 動画 |
+|---|---|---|---|
+| 1 | 2026麻雀日本シリーズ 決勝（2026年12月20日） | 第8期WRC-Rリーグ ベスト8 B卓（2026年12月18日） | 第24期プロクイーン ベスト16 C卓（2026年12月21日） |
+| 2 | 第4期達人戦 決勝（2026年12月19日） | 第8期WRC-Rリーグ ベスト8 A卓（2026年12月18日） | 第24期プロクイーン ベスト16 B卓（2026年12月18日） |
+| 3 | 第21期女流桜花 決定戦（2026年12月16日） | 第4期達人戦 プレーオフ（2026年12月6日） | 第24期プロクイーン ベスト16 A卓（2026年12月14日） |
+| 4 | 第12期桜蕾戦 決勝（2026年12月10日） | 第8期WRC-Rリーグ ベスト16 D卓（2026年12月4日） | 第12期桜蕾戦 決勝（2026年12月10日） |
+| 5 | 第51期王位戦 決勝（2026年11月29日） | 第8期WRC-Rリーグ ベスト16 C卓（2026年12月4日） | 第12期桜蕾戦 ベスト8 B卓（2026年12月6日） |
+| 6 | 第1期鳳匠戦 決勝（2026年11月20日） | 第8期WRC-Rリーグ ベスト16 B卓（2026年12月3日） | 第12期桜蕾戦 ベスト8 A卓（2026年12月2日） |
+| 7 | 第7期WRC-Rリーグ 決勝（2026年11月15日） | 第8期WRC-Rリーグ ベスト16 A卓（2026年12月3日） | 第12期桜蕾戦 ベスト16 C卓（2026年11月28日） |
+| 8 | 第24期プロクイーン 決定戦（2026年10月31日） | 第51期王位戦 準決勝（2026年11月28日） | 第12期桜蕾戦 ベスト16 A卓（2026年11月24日） |
+| 9 | 第2期昇龍戦 決勝（2026年10月18日） | 第4期達人戦 GREAT LEAGUE第8節（2026年11月8日） | 第7期WRC-Rリーグ 決勝（2026年11月15日） |
+| 10 | 第43期十段戦 十段位決定戦（2026年9月26日） | 2026麻雀日本シリーズ 第9節（2026年10月25日） | 第7期WRC-Rリーグ ベスト8 B卓（2026年11月11日） |
+| 11 | 第39期新人王戦 決勝（2026年9月13日） | 第1期鳳匠戦 ベスト8 B卓（2026年10月22日） | 第7期WRC-Rリーグ ベスト8 A卓（2026年11月7日） |
+| 12 | 第6期鸞和戦 決勝（2026年9月7日） | 第1期鳳匠戦 ベスト8 A卓（2026年10月22日） | 第7期WRC-Rリーグ ベスト16 D卓（2026年11月3日） |
+
+- 直した後のライブの段の決勝（行き先が f.html）: 0 枚。決勝の段との重なり: ライブ 0 枚・動画 ['第12期桜蕾戦 決勝', '第7期WRC-Rリーグ 決勝']
+- 決勝・動画の段の中身は前後で同じ: True True
+
+### 案6 スクロールバー
+
+- `scrollbar-width: thin`、つまみ `--mj-n-avatar`、地は透明
+- つまみの色とページの地の比（明／暗）: 面の境の線 `--mj-n-line` 1.13／1.79、**`--mj-n-avatar` 1.36／2.30（採用）**、灰色の字 `--mj-n-muted` 6.68／9.50。線と同じ色は明るい配色でほぼ見えず、灰色の字の色はカードの字より目立つので、間の色にした
+- マウスで送る端末（`hover: hover` かつ `pointer: fine`）だけに効かせた。色を指定すると、指で送る端末が送る間だけ出すバーの色まで変わりうるため
+
+| ブラウザ | バーの高さ（前 → 後） | 段の下の間隔 | 色の指定 |
+|---|---|---|---|
+| Chromium 1280px（明・暗、live/・log/） | 15px → 10px | 20px のまま | 効く |
+| Firefox 162 1280px（明・暗、live/・log/） | 12px → 6px | 測っていない | 効く |
+| WebKitGTK 390px（明・暗） | 0px → 0px（重なる型） | 画像で確認 | 対応あり |
+| Chromium の iPhone 13 の模擬 390px | 0px → 0px | 20px のまま | 当たらない（端末のまま） |
+
+- 段の高さはバーの分だけ低くなり（Chromium 5px、Firefox 6px）、下の段がその分上がる。重なりやずれは無い
+- Firefox は conda-forge の版を scratchpad に展開して使った（リポジトリには入れていない）
+
+### 検証
+
+- テスト: Python 3,855件・JS 388件、失敗 0。足した検査（段の順・ライブに決勝が無い・12枚に足りる・動画に決勝が残る）は、直す前のコードで落ちる
+- 画像: `docs/logs/CHAT-1223-UIX-03/`
+- 気づき: 告知動画の撮影 `scripts/promo_video/live/capture.mjs` は段の並び「ライブ・動画・決勝」を確かめて違えば止まる。動画は 2026-11-30 に作り終えているので直していない（撮り直すときに直す）
+
+### 自己レビュー（新しい文脈のサブエージェント、1回）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `scripts/promo_video/live/capture.mjs` が旧い段の順に依存し、撮り直すと「段の見出しが違う」で止まる。最後に送る先も「決勝」から「動画」に変える必要がある | 直さない。告知動画は 2026-11-30 に作り終えていて、撮り直しは本番のページと動画の書き出しで確かめる別の作業になる。サイトの表示・毎日の処理には影響しない |
+| 提案: テストの docstring 2か所が旧い順 | 直した |
+| 提案: `build_top_rows()` の docstring に「動画」の決勝は残すと書く | 直した |
+| 提案: 明るい配色の 1.36:1 で見えることを理由に添える | Chromium・Firefox の 1280px の画像で、つまみの位置と長さが見分けられることを見た（`live-1280-light-after.jpg`）。控えめにする決定なので、これより濃くしていない |
+
+レビューの後の直しは docstring だけ。`test_live_pages` を流し直して失敗 0。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-uix-live
+- ログ: https://github.com/retroeater/mj/blob/work/1223-uix-live/docs/logs/CHAT-1223-UIX-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-uix-live
+- 確認用URL: プレビューあり（URL は最終報告）。見るページは `/live/`（印: 一番上の段が「決勝」）と `/log/`（PC で横スクロールバーが細い灰色）。画像は作業ブランチの `docs/logs/CHAT-1223-UIX-03/`
+- マージ: 未（平野さんの判断待ち）
+- issue: なし
+- 判断が必要なこと:
+  - 案8・6をこの形で cloudflare へマージしてよいか
+  - 「決勝」と「動画」の段には、同じカードが2枚残る（第12期桜蕾戦 決勝・第7期WRC-Rリーグ 決勝）。「動画」からも決勝を除くか（決定は「ライブ」だけなので残した）
+- 未確認の項目:
+  - 実機の Mac の Safari・Windows のブラウザ、iPhone・Android での見え方。平野さんが PC とスマホでプレビューの `/live/` を開けば済む
+  - 告知動画の撮影スクリプト（`scripts/promo_video/live/capture.mjs`）は旧い段の順のまま。撮り直すときに直す
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj f7e53e0c）: https://github.com/retroeater/mj-logs/tree/main/guide/f7e53e0c
+ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f7e53e0c/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

@@ -89,7 +89,7 @@ AIO の改善案20個（2026-12-22 のチャット、識別子 AIV）の3・4・
 - 案3: 生成の8か所で字を `data-initial` に移し、`style.css` の既にある `[data-initial]::before` の規則に4クラス（`.mj-saikyo-n-avatar`・`.mj-houou-avatar`・`.mj-houou-suggest-photo`・`.mj-houou-player-photo`）を足した。`.mj-pro-photo` は `.mj-houou-player-photo` と必ず一緒に付くので足していない
 - 案4: `titles_heading()` を足し、`description_of()` と `titles_panel()` が使う。description・og:description・末尾の段落は同じ関数から出る（検査で3回出ることを確かめる）
 - 案5: `Holder.year` を足し、`taikai_holders()` だけが入れる。部品は `.mj-saikyo-n-place`
-- 指示文に無い追加（案5）: 文字の拡大 200% で名前が1字ずつ縦に折れた（紺野真太郎が5行、行の高さ 288px）ので、面の幅が 19rem 以下のときだけ年を次の段の右端へ回す規則（`@container`）を足した。字の大きさ 100% では 360px でも当たらない
+- 指示文に無い追加（案5）: 文字の拡大 200% で名前が1字ずつ縦に折れた（5字の名前が5行、行の高さ 288px）ので、面の幅が 19rem 以下のときだけ年を次の段の右端へ回す規則（`@container`）を足した。字の大きさ 100% では 360px でも当たらない
 
 ### 検査
 
@@ -125,19 +125,52 @@ AIO の改善案20個（2026-12-22 のチャット、識別子 AIV）の3・4・
   画素が違ったのは `saikyo/vs/` の1枚だけで、直す前どうしでも違いが出るページの揺れ（丸の値は同じ）
 - 案3（WebKitGTK 2.52.6、390px）: 個別・ランキング・大会ページ・入口・最強戦の日と卓・放送対局・Mつくで、丸の字・位置・大きさが同じ。画素の差は、案4の見出しと案5の年の範囲だけ
 - 外した型は無い
-- 案5（21大会の368行を全部測った）: 360・390・1280px は折り返し・切れ・はみ出しとも0、行の高さは 56px のまま。いちばん長い6字の「ロッキー堀江」も360pxで1行。拡大 200% は切れ・重なり0で、名前が2行に折れる行の数は直す前と同じ（360px 293行・390px 73行）。年は次の段
+- 案5（21大会の368行を全部測った）: 360・390・1280px は折り返し・切れ・はみ出しとも0、行の高さは 56px のまま。いちばん長い6字の名前も360pxで1行。拡大 200% は切れ・重なり0で、名前が2行に折れる行の数は直す前と同じ（360px 293行・390px 73行）。年は次の段
 - 画像（左が直す前、右が後）: `docs/logs/CHAT-1223-AIV-01/` の `title-houou-360-100-200.jpg`・`title-houou-390-100-200.jpg`（100% の前後、200% の前後）・`title-houou-1280.jpg`・`pro-titles-390.jpg`（例の2人）・`webkit-390.jpg`
 - プレビュー: Workers Builds は success。個別ページ・大会ページ・最強戦の卓・`style.min.css` の4つが 200 で手元と同じ中身
+
+### 自己レビュー（サブエージェント、往復1回）
+
+要修正は無し。提案2件はどちらも反映した（文書とコメントだけ。`style.min.css` と生成物は変わらない。反映後に新しい検査11件が通る）。
+
+| 指摘 | 扱い |
+|---|---|
+| 320px では字の大きさ 100% でも年が次の段へ回る。文書とコメントは「文字を大きくしたときだけ」と書いている | `docs/notes/title-pages.md` と `style.css` のコメントを「面の幅が 19rem 以下のとき（文字の拡大か、320px ほどの狭い画面）」に直した |
+| `test_no_generator_writes_letter_in_body` は、`is-initial` と中身が同じ行にある形しか見ない | 上限を `簡略化:` のコメントで残した |
+
+- レビューが描いていないと書いた入口の検索結果（`/title/?q=荒`）を、直す前後で撮り比べた。行の位置・大きさは3幅とも同じ。390・1280px は画素も同じ。360px は直した後の3回のうち1回だけ、丸の範囲の43画素が各色 1/255 以内で違った（残り2回は直す前と同じ）。目に見えない大きさなので、描画の揺れと見た（直す前の3回では同じ揺れは出ていない）
+- all の dry_run（run 51107796909）は最後まで success
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-aiv
+- ログ: https://github.com/retroeater/mj/blob/work/1223-aiv/docs/logs/CHAT-1223-AIV-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aiv
+- 確認用URL: プレビューあり（URL は最終報告）。見るページは `/title/houou/`（印: 第42期の行の右端に灰色の「2026年」）と、`/pro/ryoei.hirano.30/`・`/pro/taku.ayukawa.19/`（面の見出しが「決勝進出」）
+- マージ: 未（平野さんの判断待ち）
+- issue: なし
+- 判断が必要なこと:
+  - 案3・4・5をマージしてよいか。3案とも入れた。外した型は無い
+    - 案3: 丸の字・位置・大きさ・色は、撮り比べた全ページで直す前と同じ
+    - 案4: 優勝の無い179人の説明文と見出しが「決勝進出」になった
+    - 案5: 21大会の345行に年が付いた。期が西暦の2大会（23行）には付けていない
+  - 指示文に無い追加を1つ入れた: 幅が足りないとき（文字の拡大か、320px ほどの狭い画面）は、年を名前の次の段の右端へ回す。回さないと、文字の拡大 200% で名前が1字ずつ縦に折れるため
+  - 差分の「想定外」が119行（29ファイル）ある。シートの変化ではなく、生成した日が1日進んだ分（今日の誕生日・終わった予定など）と確かめたので、止めずに進めた。内訳は「経過」の「生成物と差分」
+  - マージの指示では、cloudflare を取り込んだ後に live_pages の再生成が要る（作業中に cloudflare 側で放送対局のページの形が変わったため。今の時点で衝突は無い）
+- 未確認の項目:
+  - iPhone の実機の Safari での見え方（WebKitGTK の 390px では確かめた）。平野さんがプレビューを見るときに、大会ページの丸と年を見れば済む
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04cc1878）: https://github.com/retroeater/mj-logs/tree/main/guide/04cc1878
+ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

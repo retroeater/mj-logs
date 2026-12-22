@@ -140,6 +140,8 @@ Chat-Ref: CHAT-1223-AUT-01
 - push の範囲: `75ad7ee90a..f7e53e0cb4`。f7e53e0cb4 の check-run「Workers Builds: mj」・ページの再生成は success
 - #790・#659・#699 をコメントして閉じた
 - 01:19 JST の morning.md には誤検知がまだ出ていたが、マージ前の版（75ad7ee9）で動いた同期の書き出しだった
+- マージ後の版で動いた同期（mj 04cc1878）の 01:30 JST の morning.md で、9/7 の実行2件（3節・4節）と CHAT-1218-BPR-05・06（5節）が消え、本当に長い実行2件と実行中のログは残ったことを確かめた
+- 続けて CHAT-1222-SLM-01 が cloudflare に入り、docs/notes/github-actions.md に両方の行（「2.」「3.」の項のこの指示の文と、「6.」の項の ubuntu-slim の文）が残っていることを確かめた
 
 ## 報告
 
@@ -152,20 +154,18 @@ Chat-Ref: CHAT-1223-AUT-01
 - issue: #790・#659・#699（クローズ）
 - 判断が必要なこと: なし
 - 未確認の項目:
-  - マージ後の版での本番の morning.md の書き出し（このログを書いた時点ではまだ無い。次の書き出しで、3〜5節から 9/7 の実行と CHAT-1218-BPR-05・06 が消えることを見る）
   - YouTube Data API の本物の 5xx での再試行（起きた朝の run-daily のログに「再試行 1/2: YouTube Data API …」が出る）
-  - CHAT-1222-SLM-01 のマージのときに docs/notes/github-actions.md が衝突したら、両方の行を残す（「2.」の項は cloudflare の版、「6.」の項は SLM-01 の版）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04cc1878）: https://github.com/retroeater/mj-logs/tree/main/guide/04cc1878
+ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

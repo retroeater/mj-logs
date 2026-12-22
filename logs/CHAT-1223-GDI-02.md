@@ -88,15 +88,104 @@ Chat-Ref: CHAT-1223-GDI-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。#565・#550 は open。#565 に他セッションの着手中コメントなし。着手中のコメント: https://github.com/retroeater/mj/issues/565#issuecomment-7958790787
+- 同じ論点の issue の検索（「参照切れ」「文書 見出し テスト」「古い参照」、クローズ済みも含む）: #565 のほかに同じ目的のものなし（#718 は CSS のセレクタ名の検査で別、クローズ済み）
+- 未マージの work/ との重なり: 直す文書の同じ行を変えているのは docs/handover.md の「最終更新」だけ（work/1223-ykw が日付の行と3行目を変える）。止まる条件どおり対象から外した。design.md・cloudflare.md・cloud-sessions.md・handover.md は、ほかのブランチが別の箇所を変えている（1221-top・1222-sim・1222-uix・1223-aiv・1223-uix・1223-gdi・1223-ykw）
+- 1223-gdi・1223-ykw・1223-sim・1222-sim・1221-top を cloudflare に合わせた木（`git merge-tree`）でも新しいテストを回し、落ちるのは下の5件だけ（それぞれのマージで新しく落ちる参照はない）
+
+### 数え直し（cloudflare 04cc187835、テストと同じ集め方）
+
+参照元 105 文書・参照 517 件: 見出しと一致 339、番号か末尾の括弧の補足だけ違う 130、見出しの一部 19、本文だけにある 23、どちらにも無い 5、各ログへの参照（見ない）1。参照先のファイルが無いものは 0。`.github/workflows/` の参照は切れていない。
+
+見出しと一致しないもの（本文だけ 23・無い 5）:
+
+| 分類 | 参照元 | 行 | 参照先 | 語 |
+|---|---|---:|---|---|
+| 本文 | docs/notes/ask-worker.md | 8 | docs/notes/design.md | 共通ナビ（新しい形） |
+| 本文 | docs/notes/ask-worker.md | 275 | docs/notes/design.md | 選手の部品（写真・名前の面・行・カード） |
+| 本文 | docs/notes/chat-side-operations.md | 118 | docs/instruction-template.md | 作業ブランチ |
+| 本文 | docs/notes/design.md | 51 | docs/notes/video-wayhome.md | ヒーローの字と濃色固定の理由 |
+| 本文 | docs/notes/design.md | 52 | docs/notes/live-page-design.md | ラベルの色 |
+| 本文 | docs/notes/design.md | 54 | docs/notes/top-page.md | ナビ |
+| 本文 | docs/notes/design.md | 71 | docs/notes/site-findings.md | 表の背景色の方針 |
+| 本文 | docs/notes/design.md | 97 | docs/notes/site-findings.md | 表の背景色の方針 |
+| 本文 | docs/notes/design.md | 147 | docs/notes/ask-worker.md | 入力中の選手名の候補 |
+| 本文 | docs/notes/dojo-guest-calendar.md | 65 | docs/notes/github-actions.md | Claude API のキーの Secret |
+| 本文 | docs/notes/github-actions.md | 38 | docs/notes/log-page.md | place_id を Google マップの地図の URL から引く |
+| 本文 | docs/notes/hit-worker.md | 98 | docs/new-page-checklist.md | 効果を何で見るか |
+| 本文 | docs/notes/houou-top.md | 64 | docs/notes/design.md | 共通ナビ（新しい形） |
+| 本文 | docs/notes/jwrc-top.md | 42 | docs/notes/design.md | 共通ナビ（新しい形） |
+| 本文 | docs/notes/ouka-top.md | 37 | docs/notes/design.md | 共通ナビ（新しい形） |
+| 本文 | docs/notes/pro-pages.md | 6 | docs/notes/design.md | 最小の画面幅 |
+| 本文 | docs/notes/pro-pages.md | 204 | docs/notes/design.md | 共通ナビ（新しい形） |
+| 本文 | docs/notes/saikyo-page-design.md | 419 | docs/notes/design.md | 共通ナビの帯の position |
+| 本文 | docs/notes/sns-book.md | 21 | docs/notes/pro-pages.md | 写真のリンク切れ |
+| 本文 | docs/notes/title-pages.md | 64 | docs/notes/design.md | 検索欄の消すボタン |
+| 本文 | docs/notes/top-page.md | 16 | docs/notes/design.md | 共通ナビ（新しい形） |
+| 本文 | docs/notes/top-page.md | 55 | docs/notes/design.md | 共通ナビ（新しい形） |
+| 本文 | docs/notes/wrcr-top.md | 30 | docs/notes/design.md | 共通ナビ（新しい形） |
+| 無い | docs/notes/cloudflare.md | 634 | handover.md | 4-x |
+| 無い | docs/notes/design.md | 174 | docs/notes/chat-side-operations.md | 見た目の決め方 |
+| 無い | docs/notes/league-pages-compare.md | 36 | houou-race.md | 例外（女流桜花の A） |
+| 無い | docs/notes/live-channel-write.md | 64 | docs/notes/birthday-calendar.md | 5. … |
+| 無い | docs/notes/skills.md | 230 | CLAUDE.md | テスト・hook・ワークフローで確かめるようにした規則は… |
+
+- 前提の6件との違い: docs/notes/ogp.md 26行目「推しの1年（2026年のまとめ）」は、実物の見出しと括弧の補足だけが違うので通す（直していない）。残りの5件は同じ
+
+### 作ったもの・直したもの
+
+- `scripts/tests/test_doc_references.py`（7件）: 「参照先のファイルが無い」「見出しにも本文にも語が無い」の2つで落とす。許可リストは、要る参照が無かったので置いていない
+- 参照の直し5件: cloudflare.md 634行目・design.md 174行目は「移した記録」なので、文を書き換えて参照の形を無くした。league-pages-compare.md・live-channel-write.md・skills.md は今の見出し・項目名に直した
+- 古い記述3か所: skills.md の rule の表に `webkit.md`、cloud-sessions.md「作業ログ」の列挙に `.claude/rules/` 直下の .md、handover.md 5章の #550 の行（計測は本番で動いている。Pro の要否は #550 の本文の論点に残る）
+- 決定を docs/decisions/operations.md「2026-12-23（CHAT-1223-GDI-02、#565）」に記録
+
+### 検証
+
+- 直す前の文書（origin/cloudflare の写し）に今のテストを当てる: 上の「無い」5件で落ちる。直した後は通る
+- 作り物: ファイルが無い・見出しも本文も無い・自分の文面・引用だけの言及・年だけ違う見出しで落ち、正しい参照で通る
+- 見逃しの実測（使い捨てのスクリプト。見出しを指す参照 209 種の見出しを1つずつ別名に変える）: 156 種は落ち、53 種（25%）は語が本文やほかの見出しに残るため通る（例: branch-operations.md「マージするとき」）。上限は `簡略化:` のコメントに書いた
+- 全件: `python3 scripts/run_tests_parallel.py` → 3863 件 OK（21秒。取り込みの後のコミット 127ac6b088）
+
+### 取り込みの衝突
+
+`git merge origin/cloudflare`（4508355200 まで）で docs/decisions/operations.md の末尾だけが衝突（追記どうし）。両方を残した。解いた後の並び:
+
+> ## 2026-12-23（CHAT-1223-SIM-02）（3項目、cloudflare の版のまま）
+>
+> ## 2026-12-23（CHAT-1223-GDI-02、#565）（3項目、この指示の分）
+
+### 自己レビュー（general-purpose のサブエージェント、2往復）
+
+| 回 | 指摘 | 扱い |
+|---|---|---|
+| 1 | 要修正: handover.md の「最終更新」が直っていない | 直さない。work/1223-ykw が同じ行を変えているため（2回目で取り下げ） |
+| 1 | 要修正: ログの経過が未記入 | この節で書いた |
+| 1 | 任意: 同じ文書の中の「…」の言及だけで通り、改名の見逃しが多い | 直した（引用だけの言及では通さない） |
+| 1 | 任意: 年まで番号として落とす・括弧を最初から落としすぎる | 直した |
+| 1 | 任意: `x.md の「…」` の形に、切れているらしい参照が1件（live-page-design.md → CLAUDE.md「依存は標準ライブラリのみ」） | 直さない。見ない形として #565 の残りに書く |
+| 1 | 任意: check-assets の要らないパスだけの変更で切れると、次に検査を回したときに初めて落ちる | 直さない（hook は範囲外）。#565 の残りに書く |
+| 1 | 好み: 参照の数の下限を上げる・使わない許可リストを消す | 直した |
+| 2 | 要修正なし。任意: 「2026-12-15（CHAT-…）」の形は括弧を外すと日付だけになり、Chat-Ref が違っても同じ日付の節があれば通る | 直さない（2往復の後にコードを変えるとマージできないため）。#565 の残りに書く |
+
+2回目のレビューの測り方（見出しを1つずつ変える）では、改名しても通るのは 209 種のうち 65 種（31%）。上の 53 種は、同じ語と一致する見出しをまとめて変えた数。
+
+### check-assets
+
+- 作業ブランチの手動実行: https://github.com/retroeater/mj/actions/runs/51110733122 （127ac6b088、success）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6074bfd2）: https://github.com/retroeater/mj-logs/tree/main/guide/6074bfd2
+ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

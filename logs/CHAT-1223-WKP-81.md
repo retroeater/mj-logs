@@ -1,0 +1,95 @@
+# CHAT-1223-WKP-81
+
+- 着手日時: 2026-12-23
+- 対象issue: #564
+- ブランチ: work/1223-wkp-photo
+- 着手時HEAD: 6074bfd207
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：番組のページで、写真が読めない人がいても生成を止めず、頭の1字の丸で出して最後にジョブを失敗にする
+
+Chat-Ref: CHAT-1223-WKP-81
+
+マージ: 承認済み（チャットで。条件つき。条件は「止まる条件」の「マージの条件」）
+
+貼る時機: いつでも
+
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1223-wkp-photo を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1223-wkp-photo の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+作業ブランチ: クラウドセッションで実行する。work/1223-wkp-photo を使う（origin/cloudflare から新しく作る。取り下げた CHAT-1223-WKP-79 の work/1223-wkp は使わない）。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+選手1人の X の写真が無い・読めないだけで、帰り道・Mつく・プロテスト・女流勉強会の一覧と各話の更新が全部止まるのをなくす（#564）。写真の欠けに気づけることは保つ。
+
+### 決定（2026-12-23、平野さん）
+- 写真が無い・読めない人は、名前の頭の1字の丸で出し、ページの生成と更新は進める。生成を止める今の決定（docs/decisions/wayhome.md の 2026-10-10・2026-10-15〈CHAT-1015-MTK-12〉、docs/decisions/mtsuku.md の同じ趣旨の行）を置き換える。ジョブは最後に失敗で終わらせ、今までどおり通知が届くようにする
+- この指示は、マージの条件をすべて満たせば Code が cloudflare へマージしてよい
+- `ubuntu-slim` への移行は CHAT-1222-SLM-01 に一本化し、CHAT-1223-WKP-79 は取り下げる
+- GitHub の Actions の予算（「Stop usage」で止まる額）は、2027-01-01 に $50 にする。使用量の目標は月 $30 のまま。docs/decisions/automation.md の CHAT-1211-WKP-47・CHAT-1219-WKP-71 の節の「1/1 に $30 に戻す」「月 $50 に上げる案は採らない」を置き換える
+- Actions のワークフローの改善案20個（2026-12-22 に提示）への回答:
+  - 採用: 1 軽いジョブを `ubuntu-slim` へ（SLM-01 で行う）／2 朝の報告に請求の見込みと上限に届く日／3 この指示／4 `timeout-minutes` の無いジョブに付ける／5 research-candidates も `ubuntu-slim` へ／6 朝の報告の所要時間の誤報（CHAT-1223-AUT-01）／9 全ページの dry_run を関係するページに絞る入力／11 security-check を月1回（CHAT-1222-SIM-01）／12 docs/notes/github-actions.md の一覧表を短くする／14 同期の件数を status.md に出す（#742）／15 サイトマップの同期の空振りを減らす／16 道場部の同期の再試行の間隔（#503）
+  - 検討（採否は未決定）: 7 check-assets を60秒以内に／8 再生成のチェックアウトを部分クローンに／20 静的な鍵を ID 連携に（#430）
+  - 13 採否待ちの件数を朝の報告に（#700）: AUT の系列で作る
+  - 保留: 17 マージ直後の再生成を減らす
+  - 見送り: 18 再生成の差分をコード由来とデータ由来に分ける（#456）／19 `actionlint` での検査
+
+### 前提（チャット側。平野さんの決定ではない）
+- 改善案の10（名簿に無い在籍者を生成の前に知らせる）は、2026-12-22 に採用の回答をもらった後、チャット側が取り下げた（毎朝の確認を足しても生成と同じ 04:00 の運行の中で、先に知らせることにならないため。平野さんに伝えた）
+- 今の作り（cloudflare 04cc187 で読んだ）:
+  - `scripts/lib/wayhome.py` の `photo_problems()` が理由の一覧を返し、`check_player_photos()` が ValueError で止める（`generate_video_wayhome.py`・`generate_wayhome_episodes.py`）。`scripts/lib/mtsuku.py`・`exam.py`・`study.py` の `prepare()` は `photo_problems()` の結果をほかの止まる理由と同じ `problems` に足して止める
+  - `player_photo_html()`・`card_photo_html()` は、写真の URL が空なら頭の1字を出す。SNS ブックがまだ取っていない人（`sns.x_pending()`）は、今も止めずにこの形で出る
+  - `study.py` の生徒は、`student_photo_reasons()` で写真を外して止めない。同じ形を使えるか見る
+  - 公開した後に写真が読めなくなったときは、ページの JS が `data-initial` から同じ丸にする（#783）
+  - 本番の生成で写真が理由で止まったのは、2026-10-16 以降で4回（11/24 の 404 が1回、12/21 の「SNS ブックに URL が無い」が3回。12/21 は取り直しのために SNS ブックのセルを消していた間）
+- チャット側の判断:
+  - 対象は、同じ `photo_problems()` を使う4つの番組すべて（女流勉強会は講師・MC。生徒は今のまま）
+  - 止めるのをやめるのは写真の理由だけ。登録が無い人・動画 ID の重複・サムネイルなど、ほかの止まる理由は今のまま止める
+  - 写真を外して丸にするのは、URL が無い・既定のアイコン・HTTP 404・410 のとき。それ以外（429・5xx・時間切れなど一時的かもしれないもの）は、URL を残したまま出して知らせる（一時の失敗で生成物が揺れないように。読めなければページの JS が丸にする）。接続の失敗で例外になる道筋も同じ扱いにする
+  - 知らせ方の案: 生成が「写真が読めない」を regenerate.py に伝え、`regenerate-page.yml` の最後に段を足して、コミット・push の後でジョブを失敗にする（段「選手別のOGP画像の字体とPillowの取得失敗を報告」〈CHAT-1222-WKP-77〉と同じ考え）。dry_run と check では失敗にせず警告の注釈にする（#635）。ページを飛ばした扱い（終了コード 3）にはしない（飛ばすと今と同じでコミットされない）。実物に合わなければ、同じ目的の別の形を選んでよい
+  - `--check` では、写真の理由を「止まる」から「警告」に移す
+- `regenerate-page.yml` を呼ぶのは fetch-youtube・import-houou-ampai・regenerate-saikyo・update-live-channel・update-sns-book・run-daily（logpage）の `workflow_call`、push、手動実行（`git grep` で確かめた）。足す段はどの呼ばれ方でも動く形にする
+- `scripts/lib/` を変えるので、マージの後に全ページの再生成が走る。生成物に出る差は、マージまでのシートの変更によるもの（見込み）
+- 女流勉強会は公開の作業（#576、JBK の系列）が 2026-12-23 ごろに動く。`scripts/lib/study.py` が重なりうる
+- テストの置き場所: `scripts/tests/test_wayhome_player_links.py`・`test_wayhome_check.py`・`test_sns.py`・`test_mtsuku.py`・`test_exam.py`・`test_study.py`・`test_regenerate.py`・`test_workflow_failures.py`
+
+## 手順
+1. 上の前提を実物で確かめ、食い違えば止まる。写真の理由だけを「止める」から「丸で出して知らせる」に変え、最後にジョブを失敗にする段を足す。今の決定を説明しているコメント・docstring・docs/notes（番組の4文書・docs/notes/sns-book.md・docs/notes/github-actions.md など、`git grep` で出た所すべて）を直す
+2. 検査を足す: URL が無い・既定のアイコン・404 は丸で出て生成が続く／429・5xx・接続の失敗は URL を残して知らせる／登録が無い人は今までどおり止まる／最後の段が失敗で終わり、dry_run と check では失敗にならない。足した検査が、直す前のコードで落ちることを確かめる。作業ブランチで `regenerate-page.yml` を、`target_page` に `video_wayhome wayhome_episodes mtsuku mtsuku_episodes exam exam_episodes study study_episodes`、`dry_run` を真、`compare_ref` を cloudflare にして手動実行し、生成物の違いを見る
+3. 記録: 上の「決定」を docs/decisions の分野ごと（番組は wayhome.md・mtsuku.md・exam.md・study.md のうち置き換える行のあるもの、Actions は automation.md）に書き、置き換えた行に印を付ける。docs/notes/github-actions.md の予算の行に「2027-01-01 から $50（目標は月 $30）」を足す。docs/logs/CHAT-1223-WKP-79.md の状態を「完了」に、「判断が必要なこと」を「なし（回答: 2026-12-23、取り下げて SLM-01 に一本化。足りない分は SLM-01 の後の指示で行う）」に直す
+
+## 止まる条件
+- #564 に他セッションの着手中コメントがある（判断待ちの報告が済んだ CHAT-1222-SLM-01 は除く）
+- 未マージの work/ ブランチが、`photo_problems()`・`check_player_photos()`・4つの `prepare()` の写真の行・`regenerate-page.yml` の最後の報告の段を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く。対象が複数なら重なる対象だけ外して進め、外したものと理由を報告に書く。全部が重なるときだけ止まる、#277）
+- 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+- マージの条件（1つでも満たさなければ、マージせずに判断待ちで止まる）:
+  1. テストがすべて通る（Python・ページの JS）。check-assets の手動実行が success
+  2. 手順2の手動実行が success で、compare_ref との生成物の違いが0件（今のデータに写真の欠けた人がいて違いが出るときは、違いがその人の写真だけであることを確かめたうえで、マージせずに止まる）
+  3. レビューで直すべき指摘が残っていない
+  4. 差分が、`scripts/lib/` の wayhome・mtsuku・exam・study、それを呼ぶ生成スクリプト、`scripts/regenerate.py`、`scripts/regen_annotations.py`、`.github/workflows/regenerate-page.yml`、`scripts/tests/`、docs/notes・docs/decisions・docs/logs だけ（生成物・CSS・ページの JS は変えない）
+- 外のサイト・API への一時的な接続の失敗は、失敗したジョブだけを1回再実行して success なら止まらない
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する。写真が欠けた日に、ページ・ジョブ・通知がそれぞれどう見えるかを1行ずつ書く
+- マージは冒頭の「マージ:」の行のとおり。本番の反映は15分で見えなければ「未確認の項目」に回す
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-81.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
