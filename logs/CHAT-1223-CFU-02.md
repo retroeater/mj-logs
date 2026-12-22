@@ -91,6 +91,18 @@ Chat-Ref: CHAT-1223-CFU-02
 - `_redirects` の行数: 前 静的 1,346・動的 19 → 後 静的 252・動的 20
 - 検査は新しい `scripts/tests/test_pro_redirects.py`（直下のファイルは index.html だけ・1回の 301・旧い JSON・1段下のファイルに当たらない・公開のファイルが旧い場所を読まない・静的な行の並びと 400 行）。`test_pro_pages.py` の `RedirectsTest` を置き換えた
 - テスト: Python 3947件 OK、JS 416件・Worker mj-ask 417件 pass
+- 手順3 の再生成: 作業ブランチで `regenerate-page.yml` を手動実行（pro_pages・live_pages・calendar_page・top_page、実行 51133980845）→ success・「変更なし」。コミットした生成物が生成の出力と一致した（差分に説明できないものは無し。sitemap の lastmod も動いていない）
+- プレビューの転送（転送を追わずに状態と Location を見た）: `/pro/<slug>` は 1,097 件の全部が 301 → `/pro/<slug>/`（`.` を含む slug・`/pro/compare`〈クエリは引き継ぐ〉・`/pro/sns` も1回の 301 → 200）。`/pro/<slug>/`・`/pro/<slug>/plans.ics`・`/pro/<slug>/index.html`・`/pro/<slug>/2026/`・`/pro/sns/likes/`・`/pro/json/*.json` は 200 のまま、旧い JSON の4つは 301 → `/pro/json/…`。無い名前は 301 → 404。食い違い 0 件
+- プレビューの動き: 本番（変更前）とプレビューで同じ操作を Playwright で行い、出た文字・リンク・写真を比べた。`/pro/` の検索、比較ページ、`/live/` の人名候補、`/calendar/` の選手検索、`/start/` の検索、AI 検索の候補と選手カードの写真（応答は見本に差し替え）、ケーキ・輪の印、404 の「もしかして」（「/」の有無の両方）、トップのお気に入りの予定（下記）が一致。JS の例外は前後とも 0 件。読んだ JSON はすべて `/pro/json/` の 200
+- 自己レビュー（新しい文脈のサブエージェント、1往復）: 要修正 0 件
+
+| 指摘 | 扱い |
+|---|---|
+| `test_pro_redirects.py` のコメントの「約270行」が実測 252 と違う | 直した |
+| `redirects.md` の旧い JSON の4行が同じ説明を繰り返す | 見送り（1行ずつ読め、まとめて消すため） |
+| 焼いた属性の相対パスの行き先を見る検査を足す | 見送り（比較ページの属性は `test_pro_compare.py`、動きはプレビューで見た） |
+- 全ページの再生成（`all` の dry_run、実行 51134862214）: 生成は成功し「変わったファイル 0 件」。実行そのものは、続く新旧の比べのステップに渡した `compare_ref` の書き方の誤り（`cloudflare`。`origin/` が要る）で failure。変わったファイルが 0 件なので、比べは回し直していない
+- check-assets: 作業ブランチで手動実行 → success（実行 51135386695、993ba2a425）
 
 <!-- guide-links -->
 ---

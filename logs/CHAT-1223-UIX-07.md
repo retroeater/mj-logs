@@ -1,7 +1,7 @@
 # CHAT-1223-UIX-07
 
 - 着手日時: 2026-12-23
-- 対象issue: なし
+- 対象issue: #251
 - ブランチ: work/1223-uix-pro
 - 着手時HEAD: e8a13770f7
 
@@ -60,14 +60,101 @@ UI の改善案（CHAT-1222-UIX-01 の続き）のうち、選手ページと連
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は一致。同じ Chat-Ref のコミットは無し。雛形の行の欠け無し
+- #251 は open。着手中のコメントは 2026-12-09 の「着手中→済み」だけ（終わった調べ）なので、案14 も進めた
+- 未マージの `work/` ブランチ: 同じファイルを触るものはあるが、対象の関数・規則は変えていない（`1204-prp-nenpyo` は `row_link()`・`setupFold()` など、`1223-aiv` は `person_json_ld()`、`1221-eks` は `.mj-video-hero-title`、`1221-top` は別の節）。止まる条件・外す対象に当たるものは無し
+
+### 直したこと
+
+- 案1: `win_years()` を足し、`titles_panel()` の行の説明に決勝日の年を出す。`title_wins()` の出力は変えていない
+- 案12: `.mj-pro-chip` の `color` を `--mj-n-accent` に
+- 案14: `#pro_to_top`（48px の丸、上向きの矢印）を表の後ろに置き、`assets/pro.js` の `setupToTop()` で動かす。1画面分より下へ送っている間だけ出す。押すと先頭へ送り、フォーカスは `#main` へ（「本文へスキップ」と同じ）
+  - 前提に無い分かれ目が1つあった: 一番下まで送るとボタンが末尾の説明文に重なり、それ以上送れないので字が隠れたままになる。/pro/ のトップだけ、説明文の下に 80px（と安全域）の余白を足した
+- 最強戦の卓: `.mj-video-hero-content` の左端の規則に `.mj-saikyo-table-page` を足した
+- 案9 の却下は `docs/decisions/site-review.md` に記録した
+
+### 生成と件数（`regenerate-page.yml`、`pro_pages`）
+
+- dry_run（run 51132897596）: 118ファイル（選手 117・トップ 1）。同じ時点の cloudflare のコードでの生成とは 118件すべてが違う。本実行: run 51133957776
+- 年とボタンを除くと、118ファイルとも直す前と一字一句同じ。日付・シートの変更による差は 0件
+
+| 数 | 見込み | 結果 |
+|---|---|---|
+| 「獲得タイトル」「決勝進出」の面 | 298 | 298 |
+| 優勝の行のあるページ | 119 | 119 |
+| 年を足した行 | 223 | 223（`title/search.json` の年と違うもの 0） |
+| 年を付けなかった行 | 15 | 15（麻雀日本シリーズ 6・女流プロ麻雀日本シリーズ 9） |
+
+年の付く行は2段（64px）、付かない行は1段（45px）になる。
+
+### 見た目の計測（Chromium）
+
+| 測ったもの | 前 | 後 |
+|---|---|---|
+| 属性の字と地のコントラスト比（明） | 13.91:1 | 7.37:1（#14459b／#e9e9ee） |
+| 属性の字と地のコントラスト比（暗） | 10.42:1 | 5.39:1（#8ab4f8／#3a3a3c） |
+| 卓の題名・再生ボタンと本文の左端の差（390px） | 0 | 0 |
+| 同（1280px） | 82.5px | 0 |
+| 同（1920px） | 402.5px | 0 |
+
+「先頭へ戻る」のボタン（390px・360px・1280px とも、表の右端にそろう 48px の丸、下端から 16px）:
+
+- 右端の「桜花」の列（幅 44px）を、ボタンの高さの分（1〜2行）覆う。桜花の所属の印のある行がそこに来ると、印の字に最大で横 30px・縦 15px 重なり、印が隠れる。隣の「鳳凰」の列には重ならない。送れば見える
+- 一番下: 余白が無いと、注記を開いた状態で説明文の終わりの字に重なったままだった。余白を足した後は重なり 0（注記を開いた状態も画像で確かめた）
+- 先頭・1画面未満では出ず、送ると出る。シートを開くと暗幕・シートの下に入る。押すと先頭・`#main` にフォーカス・ボタンは消える。動きを減らす設定では一度に送る。印刷・JS なしでは出ない
+
+### 画像（左から 前・後。明・暗のあるものは 明の前・明の後・暗の前・暗の後）
+
+- 選手ページ: [名前の面（優勝の多い人）](CHAT-1223-UIX-07/face-wins.webp)・[名前の面（優勝の無い人）](CHAT-1223-UIX-07/face-nowin.webp)・[獲得タイトル（優勝の多い人）](CHAT-1223-UIX-07/titles-wins.webp)・[決勝進出（優勝の無い人）](CHAT-1223-UIX-07/titles-nowin.webp)
+- /pro/: [送る前](CHAT-1223-UIX-07/pro-top.webp)・[送った後](CHAT-1223-UIX-07/pro-scrolled.webp)・[シートを開いた状態](CHAT-1223-UIX-07/pro-sheet.webp)・[一番下（後だけ。注記を閉じた・開いた）](CHAT-1223-UIX-07/pro-end.webp)
+- 最強戦の卓: [390px](CHAT-1223-UIX-07/saikyo-table-390.webp)・[1280px](CHAT-1223-UIX-07/saikyo-table-1280.webp)・[1920px](CHAT-1223-UIX-07/saikyo-table-1920.webp)
+
+### 検証
+
+- 足した検査: `test_title_rows_have_years`（年を付ける・名前に西暦・年が空）、`pro_to_top.test.js`（出す・消す・押したとき）
+- テスト: Python 3,945件・JS 417件、失敗 0
+- check-assets（作業ブランチで手動実行、run 51135860227、ed8aa9b05d）: success
+- 1つ前の b1d08465ba は、足した検査の期待値の並びを誤ったまま push し、テストと check-assets（run 51135400538）が落ちた。ed8aa9b05d で期待値を直した（生成のコードの誤りではない）
+
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+1回目は要修正なし、提案3件。2回目（提案3の直しの差分だけ）は要修正1件。
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目: ボタンにフォーカスがあるままキーで先頭へ送ると、ボタンが隠れてフォーカスが外れる | 見送り（ボタンを押したときは `#main` へ移している。起きるのは、ボタンにフォーカスを置いたまま押さずにキーで送ったときだけ） |
+| 1回目: 端末の回転で画面の高さだけ変わると、次に送るまで出し分けが古い | 見送り（次に送れば直る） |
+| 1回目: 大会名の西暦と決勝日の年がずれる期が入ると、西暦の横に年が付く | 直した（名前に4桁の数字があるかだけで決める。今のデータでは出力は同じ） |
+| 2回目: その直しで変えた検査の期待値の並びが合わず落ちる | 直した（ed8aa9b05d） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-uix-pro
+- ログ: https://github.com/retroeater/mj/blob/work/1223-uix-pro/docs/logs/CHAT-1223-UIX-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-uix-pro
+- 確認用URL: プレビューあり（URL は最終報告）。`/pro/yuumi.uotani.25/`（優勝の行に「2023年」、属性の字が紺）、`/pro/`（下へ送ると右下に丸い矢印のボタン）、`/saikyo/2025/20250816-s1-a.html`（パソコンの幅で、題名の左端が「出場者」とそろう）
+- マージ: 未（平野さんの判断待ち）
+- issue: #251（着手・判断待ちのコメント。状態・本文・ラベルは変えていない）
+- 判断が必要なこと:
+  - この4件を cloudflare へマージしてよいか（推奨: マージする。止まる条件に当たるものは無い）
+  - 「先頭へ戻る」のボタンは、送っている間「桜花」の列の1〜2行に重なる。このままでよいか（推奨: このまま。少し送れば見える）
+- 未確認の項目:
+  - iPhone の実機での見え方（Chromium で確かめた）
+  - 仮置き: /pro/ のトップの末尾に、ボタンの分の余白 80px を足した（無いと説明文の終わりが隠れたままになるため）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e8a13770）: https://github.com/retroeater/mj-logs/tree/main/guide/e8a13770
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/31e1216a.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
