@@ -63,15 +63,63 @@ Chat-Ref: CHAT-1223-SIM-04
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 「指示」欄の末尾は、指示文の最後の行と一致。`CHAT-1223-SIM-04` のコミットは0件。雛形の行の欠けなし。work/1222-sim はリモートとローカルが同じ 79bfcf1407
+- run-monthly の手動実行 51115544426 は 79bfcf1407 で success。`security / check` は success、`security / comment`・`gsc`・`inspect`・`xmetrics / metrics_pages` は skipped（REST で確かめた）
+- `regenerate-page.yml` の push の `paths` は `scripts/generate_*.py`・`scripts/lib/**`・`*.js`（最上位）で、この差分には当たらない
+- 作業中に cloudflare へ入った「条件つき承認」の決まり（docs/notes/branch-operations.md）でも、「承認済み（チャットで）」の扱いは変わらない
+
+### 取り込みと検査
+- cloudflare が検査の間に続けて進んだため、取り込みを5回行い、そのたびにテストと check-assets をやり直した。衝突は無し（最後の取り込みは 328c705fbf）
+- 取り込みで `run-monthly.yml`・`security-check.yml` に cloudflare 側の変更は入っていないので、`security-check.yml` の手動実行はやり直していない（手元の履歴の走査は、1回目の取り込みの後で当たり5件・新規0）
+- 328c705fbf で: `scripts/tests` 3919件 OK（4つに分けて並行に実行。550・1289・1055〈skipped 1〉・1025）、`scripts/tests/js` 415件 pass、`workers/*/test` 488件 pass、check-assets の手動実行 https://github.com/retroeater/mj/actions/runs/51121594724 は success
+- cloudflare との差分は、SIM-01・SIM-03 の変更（`run-monthly.yml`・`security-check.yml`・`_headers`・`known-history-hits.txt`・`test_run_monthly.py`・`workers/ask`・`workers/hit`・`wrangler.jsonc`）と docs だけ
+- 新しいコードを足していない（取り込みは衝突なし）ので、サブエージェントのレビューは SIM-01・SIM-03 で済んだものによる
+
+### マージ
+- `git push origin work/1222-sim:cloudflare`: `aa7e126fa3..328c705fbf`（2026-12-23 02:23 JST）
+- 本番のビルドは見込みどおり `mj`・`mj-ask`・`mj-hit` の3つで、約30秒で success
+- ページの再生成（`regenerate-page.yml`）は起動していない
+
+### 本番の確かめ（02:24〜02:25 JST、UA に `mj-internal`）
+| 確かめ | 結果 |
+|---|---|
+| `/`・`/pro/`・`/houou/`・`/live/`・`/pro/aiko.kashibayashi.35/`・`/style.css` | すべて 200。`x-robots-tag` は付いていない |
+| 本番の workers.dev の URL（トップと `/pro/`） | 404（マージ前は 200） |
+| 作業ブランチのプレビューの URL | 200、`x-robots-tag: noindex` |
+| `/hit` の `Origin` なしの POST | 403 |
+| `/api/ask` の `Origin` なしの POST | 403 |
+| `GET /api/ask/status` | 200 |
+
+- `/hit` は、`?v=` を付けて送ると 405 になる。ルートが `ryoei.pro/hit` の完全一致なので、クエリ付きは Worker に届かず、静的アセットの側が答えるとみられる。上の 403 は `?v=` を付けずに確かめた
+- 本文の上限（413）は本番では試していない（SIM-01 でテストと workerd で確かめた）
+- 戻し（`wrangler.jsonc` の2行）は要らなかった
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-sim
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SIM-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-sim
+- 確認用URL: なし（マージ済み。見た目の変更は無い）
+- マージ: 済（328c705fbf。範囲 `aa7e126fa3..328c705fbf`）。本番のページは開き、本番の workers.dev の URL は 404 になった
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - セキュリティ検査の予約の起動の初回: 2027-01-01 02:00 JST の run-monthly。その後にチャット側が #304 を見て、「セキュリティ検査(月次)」のコメントが付いていれば正しい
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7b77a61b）: https://github.com/retroeater/mj-logs/tree/main/guide/7b77a61b
+ガイド文書（この版を写した時点の最新、mj 328c705f）: https://github.com/retroeater/mj-logs/tree/main/guide/328c705f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
