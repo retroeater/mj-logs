@@ -61,15 +61,53 @@ CHAT-1222-SRV-91 は、自己レビューの2回の上限の後に1つ直した�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミットなし・#734 は open・ほかセッションの着手中コメントなし・指示欄の末尾は指示文の最後の行と一致。貼り付けの先頭の「document:」の1行は除いて写した
+
+### レビュー（47d8e83b23 の差分だけ）
+
+要修正・提案ともに無し。レビューの側でも、成績詳細のアイコン 300 個が JS の有無 × 明暗のどれでも本文と同じ色になること、対比の数字が計算と合うことを確かめた。
+
+### 取り込み
+
+- `origin/cloudflare`（0b120bbec3）を merge で取り込んだ（4d9910aedf）。衝突なし。`style.min.css` を書き出し直して差分なし。`--bs-` は両方の CSS で 0 件
+- cloudflare との差分は `style.css`・`style.min.css`・`scripts/tests/` の2ファイル・docs だけ
+
+### 撮り比べ（取り込んだ後の cloudflare の CSS と比べた）
+
+`pro/sns/` の 10 ページと代表 18 ページ、390・1280、明暗の 112 枚。103 枚は画素まで同じ。違いの全件:
+
+| ページ | 条件 | 違う画素・色の差の最大 | 分類 |
+|---|---|---|---|
+| 404.html | 明 390・1280 | 6,547・8,151、10 | (ア) |
+| resource_efficiency.html | 明 390・1280 | 27,747・27,750、10 | (ア) |
+| rh_results.html | 明 390・1280 | 12,289・12,350、10 | (ア) |
+| rh_results_detail.html | 明 390・1280 | 1,048,915・1,044,198、10 | (ア) |
+| saikyo/vs/ | 暗 1280 | 27、7 | 揺れ（直す前の2回目と画素まで同じ） |
+
+計算済みスタイル（同じ 112 通り）: 寸法の違いは 0 件。違いの種類は SRV-91 の表と同じで、(ア)(イ) のほかは画面に出ないもの（ボタンの `appearance`、幅 0 の表の線の種類、隠した caption・h1）と r/ のアニメーションだけ。`pro/sns/` は隠した caption と幅 0 の表の線だけ。
+
+### 操作した状態（Chromium 390、明暗。houou/players/・saikyo/vs/・live/）
+
+- 帯のロゴと本文のリンクのホバー、帯と本文のボタンのホバー、クリックした後のボタン、検索欄のフォーカス、字を入れた検索欄、✕ のホバー、本文へスキップ。前後を4回ずつ交互に撮った。houou/players/ は本文に見えるボタンが無く、帯のボタンだけ
+- 違いは (イ)（saikyo/vs/・live/ の暗い配色のスキップリンク、紺 → `#8ab4f8`）だけ。スキップリンクの行より下の数画素の違いは、直す前どうしにも出る揺れ
+- live/ は最初の比べ方では測れなかった（要素が 11,776 個あり、値をまとめて取り出す所で失敗した）。値をページの中で比べる形に変えて測った
+
+### テスト
+
+- 取り込んだ後の版で、Python 3,824 件（スキップ1）・JS 375 件が通った
+- check-assets: 4d9910aedf で success（run 50984755140）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 85414887）: https://github.com/retroeater/mj-logs/tree/main/guide/85414887
+ガイド文書（この版を写した時点の最新、mj a7bc2415）: https://github.com/retroeater/mj-logs/tree/main/guide/a7bc2415
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/85414887/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
