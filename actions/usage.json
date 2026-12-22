@@ -518,6 +518,46 @@
     "work/1221-srv": 1
    },
    "regen_unknown": {}
+  },
+  "2026-12-22": {
+   "minutes": 316,
+   "runs": 201,
+   "branches": {
+    "work/1219-srv-icon": 3,
+    "work/1221-snr-agg": 1,
+    "work/1221-snr-fix": 25,
+    "work/1222-aic": 4,
+    "work/1222-lvp": 23,
+    "work/1222-ops": 8,
+    "work/1222-ops-audit": 2,
+    "work/1222-ops-dojo": 7,
+    "work/1222-ops-model": 2,
+    "work/1222-ops-routines": 2,
+    "work/1222-ops-switch": 11,
+    "work/1222-rdr": 6,
+    "work/1222-snr": 13,
+    "work/1222-snr-check": 15,
+    "work/1222-snr-lastpost": 4,
+    "work/1222-snr-layout": 15,
+    "work/1222-snr-note": 2,
+    "work/1222-snr-page": 33,
+    "work/1222-snr-postdate": 15,
+    "work/1222-srv-404": 2,
+    "work/1222-srv-base": 5,
+    "work/1222-srv-bootstrap": 4,
+    "work/1222-srv-handover": 6,
+    "work/1222-wkp": 8
+   },
+   "regen_all": {
+    "work/1221-snr-fix": 2,
+    "work/1222-lvp": 3,
+    "work/1222-snr": 1,
+    "work/1222-snr-check": 1,
+    "work/1222-snr-layout": 1,
+    "work/1222-snr-page": 4,
+    "work/1222-snr-postdate": 1
+   },
+   "regen_unknown": {}
   }
  },
  "pending": null

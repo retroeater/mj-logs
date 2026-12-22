@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 23:40 JST（見た範囲: 2026-12-21 21:40 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 00:36 JST（見た範囲: 2026-12-21 22:36 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -32,13 +32,14 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1222-UIX-01.md（着手 2026-12-22） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-UIX-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 
-- 前日（12/21）: 462分（240分以上）
-- 12月の累計（12/1〜12/21）: 8,193分（含まれる 3,000分の 273%。75% を超えた）
-- 前日の作業ブランチの上位: work/1221-snr 118分・work/1221-snr-xcols 31分・work/1221-snr-history 26分
-- 前日の作業ブランチのページの再生成（手動）の all: work/1219-srv-icon 1回・work/1221-lvp 2回・work/1221-snr 7回・work/1221-snr-history 2回・work/1221-snr-xcols 2回・work/1221-srv 1回
+- 前日（12/22）: 316分（240分以上）
+- 12月の累計（12/1〜12/22）: 8,509分（含まれる 3,000分の 283%。75% を超えた）
+- 前日の作業ブランチの上位: work/1222-snr-page 33分・work/1221-snr-fix 25分・work/1222-lvp 23分
+- 前日の作業ブランチのページの再生成（手動）の all: work/1221-snr-fix 2回・work/1222-lvp 3回・work/1222-snr 1回・work/1222-snr-check 1回・work/1222-snr-layout 1回・work/1222-snr-page 4回・work/1222-snr-postdate 1回
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
