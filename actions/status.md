@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 09:01 JST
+- 書き出した時刻: 2026-12-22 09:04 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 09:02 | workflow_dispatch | work/1222-wkp | success | #3033（50931103462） | 1分02秒 |
+| 2026-12-22 09:02 | workflow_dispatch | work/1222-lvp | success | #3032（50931087914） | 1分00秒 |
 | 2026-12-22 08:57 | workflow_dispatch | work/1222-wkp | success | #3031（50930169752） | 1分03秒 |
 | 2026-12-22 08:54 | workflow_dispatch | work/1222-snr-note | success | #3030（50929673359） | 1分25秒 |
 | 2026-12-22 03:20 | workflow_dispatch | work/1222-snr-check | success | #3029（50867994798） | 1分26秒 |
-| 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | success | #3028（50866171432） | 1分07秒 |
-| 2026-12-22 02:36 | workflow_dispatch | work/1222-snr | success | #3027（50859600720） | 1分17秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 09:03 | check_run | cloudflare | skipped | #4541（50931208952） | 0分08秒 |
 | 2026-12-22 08:57 | check_run | cloudflare | skipped | #4540（50930201759） | 0分01秒 |
 | 2026-12-22 08:53 | check_run | cloudflare | skipped | #4539（50929649546） | 0分01秒 |
 | 2026-12-22 03:23 | check_run | cloudflare | skipped | #4538（50868547100） | 0分01秒 |
 | 2026-12-22 03:14 | check_run | cloudflare | skipped | #4537（50866917709） | 0分10秒 |
-| 2026-12-22 03:09 | check_run | cloudflare | skipped | #4536（50865889988） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -219,11 +219,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 09:02 | workflow_dispatch | work/1222-wkp | success | #41（50931098559） | 0分34秒 |
 | 2026-12-22 08:57 | workflow_dispatch | work/1222-wkp | success | #40（50930166070） | 0分35秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #39（47939687443） | 1分30秒 |
 | 2026-11-18 10:58 | workflow_dispatch | work/1118-lgv-sinceid | success | #38（44219763724） | 0分26秒 |
 | 2026-11-18 10:54 | workflow_dispatch | work/1118-lgv-sinceid | failure | #37（44219372084） | 0分28秒 |
-| 2026-11-17 21:59 | workflow_dispatch | cloudflare | success | #36（44088230251） | 0分26秒 |
 
 - #37 failure: ジョブ「fetch」 ステップ「実行」
 
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 08:58 | workflow_dispatch | work/1222-lvp | in_progress | #1577（50930450785） |  |
+| 2026-12-22 09:02 | workflow_dispatch | work/1222-wkp | success | #1578（50931095046） | 1分16秒 |
+| 2026-12-22 08:58 | workflow_dispatch | work/1222-lvp | success | #1577（50930450785） | 3分17秒 |
 | 2026-12-22 08:57 | workflow_dispatch | work/1222-wkp | success | #1576（50930162634） | 1分20秒 |
 | 2026-12-22 08:52 | workflow_dispatch | work/1222-lvp | failure | #1575（50929452463） | 4分09秒 |
 | 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | success | #1574（50866167553） | 7分10秒 |
-| 2026-12-22 02:24 | workflow_dispatch | cloudflare | success | #1573（50857468927） | 12分35秒 |
 
 - #1575 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
