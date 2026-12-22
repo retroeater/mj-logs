@@ -386,7 +386,7 @@ JSON schema のキーワード: S1〜S5 とも `type`・`properties`・`required
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1222-OPS-02
 - ブランチ: work/1222-ops
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops
@@ -423,12 +423,12 @@ JSON schema のキーワード: S1〜S5 とも `type`・`properties`・`required
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1d61e55d）: https://github.com/retroeater/mj-logs/tree/main/guide/1d61e55d
+ガイド文書（この版を写した時点の最新、mj 201a56ac）: https://github.com/retroeater/mj-logs/tree/main/guide/201a56ac
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md

@@ -72,6 +72,99 @@ Bootstrap から移した規則・変数・表示を無くす作業（#734）の
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし（欠番の CHAT-1222-SRV-87 も無い）。#734 は open、他セッションの着手中コメントなし（最後は SRV-88 の完了）。指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。work/1222-srv-bootstrap はリモートに無く、origin/cloudflare から切った
 - 貼られた指示文は見出しが `##` の無い平の行（「目的」「決定」「前提」「手順」など）で、箇条は `* `。そのまま写した
+- 手順1: #734 に着手のコメント（7935460260）
+
+### 残りの全件（手順1）
+
+検索: `git grep -n -i -E "bootstrap|reboot|--bs-|data-bs-|visually-hidden"`（201a56acc8。docs/logs・docs/decisions・docs/notes/handover-archive-2026.md を除く）。`reboot` は style.css の1行のコメント（21 行目）だけ、`data-bs-` は scripts/tests/test_navbar.py の2行（古い語が無いことを確かめる側）と docs だけに当たった。前提の `style.css` の行番号（298〜301・521〜526・619・5130〜5133）は実物と同じ
+
+#### 配信されるもの
+
+| ファイル | 場所 | 中身 | 出るページ |
+|---|---|---|---|
+| style.css（配信は style.min.css。ページはこちらを読む） | 1〜8 行 | Bootstrap v5.3.8 の表示（MIT、`/*!` で minify でも残る）と経緯のコメント | 全ページ（style.min.css を読む全 HTML） |
+| style.css | 10〜19 行 | `:root` の変数7つ（`--bs-body-font-size`・`--bs-body-font-weight`・`--bs-body-line-height`・`--bs-body-color: #212529`・`--bs-body-bg: #fff`・`--bs-secondary-color`・`--bs-heading-color`） | 全ページ |
+| style.css | 21〜249 行 | Reboot から写した規則（表は手順2） | 全ページ |
+| style.css | 251〜267 行 | `.visually-hidden`・`.visually-hidden-focusable` の2規則 | 全ページ |
+| style.css | 282・289〜291 行 | リンクの色の理由のコメント（Bootstrap の既定色 `#0d6efd`、変数を上書きする形にした理由） | — |
+| style.css | 297〜302 行 | `:root` の `--bs-link-color: #14459b`・`--bs-link-color-rgb: 20, 69, 155`・`--bs-link-hover-color: #0d2f6e`・`--bs-link-hover-color-rgb: 13, 47, 110` | 全ページ |
+| style.css | 331・360・405・434 行 | 「Bootstrap 既定の h1・16px・1.5・.table」を理由に書いたコメント | — |
+| style.css | 488〜497 行 | `.visually-hidden-focusable:focus`（`position: relative; z-index: 1040`）と、濃色のページでの色 | 全ページ（スキップリンク） |
+| style.css | 521〜526 行 | `body.mj-nav-only-page` の暗い配色で `--bs-body-bg`・`--bs-body-color`・`--bs-link-*` の4つを上書き | `mj-nav-only-page` の付くページ |
+| style.css | 619 行 | `#rh_results_detail_table td > a > svg { color: var(--bs-body-color) }` | rh_results_detail.html |
+| style.css | 681 行 | `data-bs-theme` を採らなかったコメント | — |
+| style.css | 1071・1078・1121 行 | 古いナビ（ドロップダウン・`#searchBoxes`）に触れたコメント。規則は無い | — |
+| style.css | 5108 行 | 404 の地が「Bootstrap の既定の白地」とするコメント | — |
+| style.css | 5130〜5133 行 | 404 などの暗い配色で `--bs-link-*` の4つを上書き | 404 のページ |
+| style.css | 5718 行 | `[hidden]` に負けた理由のコメント | — |
+| style.css | 6671 行 | 出典のリンクの色のコメント（`--bs-link-color` に触れる） | — |
+| assets/marks.css | 90 行 | 「style.css の .visually-hidden と同じ形」のコメント | 印を出すページ |
+| assets/*.js と resource_dictionary.js | assets/league.js 1・assets/league_race.js 1・assets/log.js 2・assets/nav.js 4・assets/pro.js 1・assets/saikyo.js 1・assets/title.js 1・assets/top.js 3・resource_dictionary.js 2（行数） | `visually-hidden` のクラスを付ける・探す | 各ページ（nav.js は全ページ） |
+| HTML のコメント `<!-- Bootstrap Navigation Bar -->` | 4,433 ファイル | scripts/lib/page.py の `PAGE_TEMPLATE`（rh_results.html・rh_results_detail.html の2）と `CONTENT_TEMPLATE`（4,430）、404.html（手書き、1） | 配信の全 HTML（scripts/promo_video/*/composition/index.html の12は scripts/ の下で配信されず、どれも含まない） |
+| HTML の `class="visually-hidden-focusable"`（スキップリンク） | 4,433 ファイル（上と同じ） | page.py の `SKIP_LINK`、404.html・index.html・resource_dictionary.html などは同じ文 | 全 HTML |
+| HTML の `class="visually-hidden"` | 24,794 か所（＋ `mj-race-title visually-hidden` 5 か所） | 生成スクリプト・page.py のひな形が書く | 全 HTML |
+| HTML の about/ の表 | about/index.html の2行 | クレジットの「アイコンの一部｜Bootstrap Icons｜MIT License」「画面の基本の規則（一部）｜Bootstrap｜MIT License」 | /about/ |
+
+型ごとの HTML のファイル数（コメントとスキップリンクの両方がある数。同じ）: pro/ 1,703・live/ 1,175・saikyo/ 917・title/ 389・mtsuku/ 62・wayhome/ 48・study/ 41・quiz/ 22・houou/ 14・exam/ 14・wrcr/ 12・ouka/ 12・jwrc/ 12・start/・rh_results_detail.html・rh_results.html・resource_efficiency.html・resource_dictionary.html・r/・log/・jpml/・index.html・calendar/・about/・404.html が各1。計 4,433
+
+#### 生成スクリプト・テスト
+
+| ファイル | 行 | 中身 |
+|---|---|---|
+| scripts/lib/page.py | 29・47・48・132・134・140・144・146・149・168・305 | `NEW_TAB_HINT`・`SKIP_LINK` とそのコメント「Bootstrapから移したvisually-hidden-focusable」、2つのひな形の `<!-- Bootstrap Navigation Bar -->`、`visually-hidden` の h1・状態の p・caption、docstring |
+| scripts/lib/sns_icons.py | 7 | 「X は Bootstrap Icons の twitter-x」のコメント（形は 9〜11 行） |
+| scripts/lib/wayhome.py | 270・293 | 「再生時間」の `visually-hidden`、「Bootstrap Iconsのarrow-left(#213)」のコメント（形は 294〜298 行）。虫眼鏡は 309 行 |
+| scripts/generate_about_page.py | 100・101 | `CREDITS` の Bootstrap Icons・Bootstrap の行 |
+| scripts/build_ogp_image.py | 41 | `TEXT_COLOR = "#212529"  # Bootstrapの$gray-900` |
+| scripts/generate_resource_efficiency.py | 53・89 | 「Bootstrap既定のh1サイズ・16px」を理由にしたコメント |
+| scripts/generate_houou_pages.py | 540・543・592・1056・1491 | `visually-hidden` |
+| scripts/generate_live_pages.py | 683 | `visually-hidden` |
+| scripts/generate_pro_pages.py | 1303・1330・1363・1385・1481・1498・1714・1717・1796・1797 | `visually-hidden` |
+| scripts/generate_resource_dictionary.py | 226 | `visually-hidden` |
+| scripts/generate_ryoei_pages.py | 304 | `visually-hidden` |
+| scripts/generate_saikyo_pages.py | 499・710・786 | `visually-hidden` |
+| scripts/generate_title_pages.py | 648・744・803 | `visually-hidden` |
+| scripts/generate_top_page.py | 460・709 | `visually-hidden` |
+| scripts/promo_video/title/capture.mjs | 74 | 「Bootstrap の scroll-behavior: smooth」に触れたコメント（配信しない動画用の道具） |
+| scripts/tests/test_navbar.py | 92・210・216 | 古いナビの語（`data-bs-`・`--bs-navbar` など）が無いことを確かめる |
+| scripts/tests/test_rh_results_detail.py | 106 | `color: var(--bs-body-color)` を正規表現で確かめる |
+| scripts/tests/test_houou_pages.py 1・test_pro_articles.py 2・test_pro_books.py 1・test_pro_compare.py 2・test_pro_ics.py 2・test_pro_pages.py 2・test_resource_dictionary.py 1・test_saikyo_pages.py 3・test_title_years.py 3・test_top_page.py 1・test_wayhome_links.py 1（行数） | — | 生成物の `visually-hidden` を文字列で確かめる |
+| scripts/tests/js/top_days_info.test.js 1・top_updates.test.js 2（行数） | — | `visually-hidden` を確かめる |
+
+#### ガイド文・docs/notes（行番号）
+
+| ファイル | 件数 | 行 |
+|---|---|---|
+| CLAUDE.md | 1 | 20 |
+| docs/astro-migration-study.md | 3 | 38・51・102 |
+| docs/handover.md | 1 | 195 |
+| docs/lighthouse-baseline.md | 14 | 80・267・475・508・566・582・583・597・599・600・603・607・610・611 |
+| docs/new-site-design.md | 17 | 297・298・480・527・616・618・619・622・626・628・630・631・632・633・635・636・777 |
+| docs/notes/a11y-manual-check.md | 1 | 120 |
+| docs/notes/cloudflare.md | 2 | 15・499 |
+| docs/notes/design.md | 8 | 19・23・68・69・111・132・156・158 |
+| docs/notes/perf-baseline.md | 178 | 1・5・20・60・61・62・63・64・70・81・82・83・84・85・86・87・88・89・90・91・92・93・94・95・96・97・98・99・100・101・102・103・104・105・106・107・124・125・159・161・186・188・189・191・215・218・222・226・253・257・258・259・260・261・262・263・264・265・266・267・268・269・270・271・272・273・274・275・276・277・278・279・280・281・282・283・284・285・286・287・288・289・290・291・292・293・294・295・296・297・298・299・300・301・302・303・304・305・306・307・308・309・310・311・312・313・314・315・316・317・318・319・320・321・323・325・327・365・366・368・390・392・394・406・706・707・740・742・743・744・746・851・852・867・868・874・875・920・921・925・926・959・962・964・976・979・980・981・1018・1020・1033・1054・1058・1076・1081・1477・1547・1555・1585・1589・1603・1658・1659・1662・1664・1666・1667・1669・1672・1673・1675・1677・1684・1688・1692・1694・1696・1697 |
+| docs/notes/saikyo-page-design.md | 2 | 76・459 |
+| docs/notes/site-findings.md | 9 | 125・128・303・326・328・329・330・333・336 |
+| docs/notes/title-pages.md | 1 | 87 |
+| docs/notes/top-page.md | 2 | 130・146 |
+| docs/notes/video-wayhome.md | 2 | 252・308 |
+
+このうち今の規則・説明として読まれるのは CLAUDE.md 20、docs/notes/design.md 19・23・68・69・111・132・156・158、docs/notes/cloudflare.md 499、docs/notes/site-findings.md 303〜336（リンクの色の理由）、docs/notes/title-pages.md 87・top-page.md 130・saikyo-page-design.md 76・459・video-wayhome.md 252・a11y-manual-check.md 120（`visually-hidden` の使い方）、docs/handover.md 195（perf-baseline.md の説明）。perf-baseline.md・lighthouse-baseline.md・new-site-design.md・astro-migration-study.md は計測・検討の記録で、Bootstrap を読んでいたころの数と文
+
+#### Bootstrap Icons の形を写した所
+
+確かめた方法: npm の `bootstrap-icons` 1.13.2 の配布物（registry.npmjs.org の tarball。scratchpad に展開しただけで、依存には足していない）の `icons/*.svg` 2,078 個の `d` の先頭 24 文字を、リポジトリの全ファイル（.html・.js・.py・.css・.svg・.mjs・.json・.md。docs/logs・docs/decisions を除く）の `d="…"`・data URI の `d='…'` と突き合わせた。当たったのは下の4つだけで、前提の4つのほかに名前の無いものは無かった。`img/` に SVG は無い（`git ls-files 'img/*.svg'` は0件）
+
+| アイコン（Bootstrap Icons の名前） | 場所 | 出るページ（ファイル数） | 出どころの確かめ |
+|---|---|---|---|
+| X（`twitter-x`） | scripts/lib/sns_icons.py `SNS_ICONS["X"]`（viewBox 16、22px） | pro/ 858・quiz/ 22・r/ 1・rh_results_detail.html 1（このページは 300 か所） | 配布物の twitter-x.svg と形の文字列が一致。コメントにも名前。0b6c8cf643（2026-09-10）のコミットの本文「Twitterアイコンは指示によりXアイコン(bootstrap-icons側の twitter-x)に差し替え」 |
+| YouTube（`youtube`） | 同じファイル `SNS_ICONS["YouTube"]`（22px） | pro/ 85 | 配布物の youtube.svg と一致。旧 img/youtube.svg は accd8123aa（件名「replaced by Bootstrap icons.」）で `class="bi bi-youtube"` 付きで足されていた。**前提の「要確認」は、Bootstrap Icons と確かめた** |
+| 矢印（`arrow-left`） | scripts/lib/wayhome.py `BACK_ICON_SVG`（22px、`fill-rule="evenodd"`） | mtsuku/ 61・wayhome/ 47・study/ 40・exam/ 13（計 161） | 配布物の arrow-left.svg と一致。コメントにも名前（#213） |
+| 虫眼鏡（`search`） | scripts/generate_houou_pages.py `SEARCH_ICON`・generate_log_pages.py `SEARCH_ICON`・generate_saikyo_pages.py `SEARCH_ICON_SVG`・lib/wayhome.py の `icon_svg`（どれも 20px、`fill="currentColor"`）と、style.css 2026・2036 行の `.mj-saikyo-n-vs-input` の背景の data URI（明 #555555・暗 #aeaeb2） | 検索欄のある一覧の 16 ファイル: calendar/・exam/・houou/forecast/・houou/players/・jwrc/players/・live/・log/・mtsuku/・ouka/players/・pro/・saikyo/players/・start/・study/・title/・wayhome/・wrcr/players/（各 index.html）。data URI は最強戦の対戦成績の検索欄（`.mj-saikyo-n-vs-input`） | 配布物の search.svg と一致。git の履歴で d22dad64e1（2022-04-11）・cd5046ad2f が `class="bi bi-search"` を付けて足していた。**前提の「要確認」は、Bootstrap Icons と確かめた** |
+
+- note の形（`SNS_ICONS["note"]`、viewBox 493、pro/ 206 ファイル）: Bootstrap Icons の配布物には当たらない。旧 img/note.svg を足したのは fd8468a0fe（件名「updated note/x icons」）で、白の角丸の四角（`rx="104"`）の上の形。同じコミットの img/x.svg は X の公式のロゴと同じ寸法（1200×1227）。note の形の出どころはコミットにもコメントにも書かれておらず、確かめられなかった（note の公式の素材かは未確認）
+- 古いナビ（止まる条件）: `test_style_has_no_old_nav_rules` を含む scripts/tests/test_navbar.py は OK。`git grep -E "\.navbar|nav-link|dropdown|searchBoxes|--navbar-height|data-bs-toggle|navbar-toggler|navbar-brand"`（.css・.js。テストと promo_video を除く）は style.css 1078・1121 行のコメントだけ。規則・コードは残っていないので、TOP の片付け②は済んだと言える
 
 <!-- guide-links -->
 ---
