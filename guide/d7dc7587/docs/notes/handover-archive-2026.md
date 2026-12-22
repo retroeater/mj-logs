@@ -1494,3 +1494,10 @@ Workers Builds のプレビューが作られなかったときの確認用 URL 
 - 本番に送る確かめの問いのうち、1回目・2回目の AI の読みに依るものを「期待」と書き、外れて判断待ちが増えた: AIC-143 の C3、AIC-146 の「43期のA2」、AIC-151 の2問
 - 規則は docs/notes/chat-side-operations.md「平野さんの判断とマージの許可」の選択肢の行と、docs/notes/chat-routines.md「指示の種類ごとの確かめ」の「Claude の出力（答えの文）を直す指示」の行（CHAT-1221-AIC-154）
 
+
+## 2026-12-22 の申送り〈SRV〉
+
+- 写真に重ねる印（ケーキ）を Chromium だけで撮り比べてマージし、iPhone の Safari だけで絵が1つ下の行へずれる不具合が本番に出た（CHAT-1220-SRV-78 の後。絶対配置で高さ % の包みの中の SVG を、WebKit は 150px にした。#775）。調べの指示（CHAT-1221-SRV-79）では WebKit の無い環境の Code が「入れられない」と止まり、次の指示（CHAT-1221-SRV-80）で apt の WebKitGTK を入れて再現し、直した（続きの指示が3本増えた）
+- 最上位に足した `favicon.svg` を、マージしない指示（CHAT-1219-SRV-71・74）では check-assets を流さず、マージの指示（CHAT-1221-SRV-82）で最上位の許可リストに無いと落ちて止まった（CHAT-1222-SRV-83 を足した）
+- CHAT-1221-SRV-80 のログの「390px の窓」は、WebDriver の MiniBrowser の窓が 447px より狭くならないため、実際は 447px だった（CHAT-1222-SRV-86 で分かった。不具合の再現と直しの確かめの結論は変わらない）
+- 規則は .claude/rules/webkit.md、CLAUDE.md「判断・作業の原則」の `.assetsignore` の行、docs/notes/chat-routines.md「指示の種類ごとの確かめ」の3行と「期日とカレンダー」の1行。手順は docs/notes/cloud-sessions.md「WebKit（Safari 相当）で撮る」（CHAT-1222-SRV-86）
