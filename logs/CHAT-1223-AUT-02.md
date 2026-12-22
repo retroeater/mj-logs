@@ -136,7 +136,7 @@ Chat-Ref: CHAT-1223-AUT-02
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1223-AUT-03
 - ブランチ: work/1223-aut-wait
 - ログ: https://github.com/retroeater/mj/blob/work/1223-aut-wait/docs/logs/CHAT-1223-AUT-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aut-wait
@@ -156,12 +156,10 @@ Chat-Ref: CHAT-1223-AUT-02
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj af496bf0）: https://github.com/retroeater/mj-logs/tree/main/guide/af496bf0
+ガイド文書（この版を写した時点の最新、mj e8a13770）: https://github.com/retroeater/mj-logs/tree/main/guide/e8a13770
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/31e1216a.md

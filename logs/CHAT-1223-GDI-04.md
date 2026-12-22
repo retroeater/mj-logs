@@ -80,6 +80,47 @@ Chat-Ref: CHAT-1223-GDI-04
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。#565・#492 は open。着手中コメントは CHAT-1223-GDI-01〜03 のものだけ
+- 着手中のコメント: https://github.com/retroeater/mj/issues/565#issuecomment-7962181890 、https://github.com/retroeater/mj/issues/492#issuecomment-7962182291 。コードを直した後・push の前に書いた（順番は規則より遅れた）
+- 未マージの work/ との重なり: work/1223-ghf-check が `scripts/tests/test_doc_references.py` の `has_name()` を変えている。この指示は `heading_key()` で別の関数。合わせても（`git merge-tree`）このファイルは衝突しない。ほかに変えるファイルに触れるブランチは無い
+
+### 会話の始めに読む文書（前後）
+
+- docs/notes/chat-side-operations.md「読み方」
+  - 前: 「会話の始めに、プロジェクトのメモリーの preferences も読む（文書に無い個人の指定はそこにある）。」
+  - 後: 「**会話の始めに読むもの（ここが正）**: (1) mj をつなぐ (2) `docs/handover.md` とこの文書 (3) 話題に関係する最新のログ（下の「作業ログの読み方」） (4) プロジェクトのメモリーの preferences（文書に無い個人の指定はそこにある）。」
+- docs/handover.md 0章
+  - 前: 「会話開始時に読むのは `docs/handover.md` のみ（平野さんが毎回定型文を貼る前提にしない）。」と「**チャット側（claude.ai）は `docs/notes/chat-side-operations.md` を読む**（#294）。」
+  - 後: 「チャット側（claude.ai）が会話の始めに読むものと順番は `docs/notes/chat-side-operations.md`「読み方」が正（平野さんが毎回定型文を貼る前提にしない、#294）。Claude Code は CLAUDE.md「引き継ぎ」のとおり。」
+- docs/handover.md「最終更新」: 1行足し、3行に収めるため #490 の行を消した
+- 検索した語: 「会話の始め」「会話の開始」「会話開始」「最初に読む」「まず読む」「新しい会話」「始めに読」「はじめに読」「再開するとき」「開始時に読」「会話を始め」「チャットの始め」「チャットを始め」「読む順」「読む文書」「始めに」「冒頭で読」「毎回読」「preferences」
+- 見つけた箇所: 始めに読む文書を別に並べている所は上の2文書のほかに無い。変えなかったもの: chat-routines.md「期日とカレンダー」（予約が届いたときの読み直しで場面が違う）、CLAUDE.md「引き継ぎ」（Claude Code 向け）、handover.md の冒頭「最初に読む文書」（「読み方」の (2) と合う）
+
+### 参照のテスト
+
+- (a) `heading_key()`: 括弧を除いた残りが `YYYY-MM-DD` だけなら、括弧を除かない。足した検査 `test_date_heading_keeps_its_chat_ref` は、直す前のコードでは落ち、直した後は通る
+- 日付の見出しへの参照 16 件（全参照 543 件）、直した後に新しく落ちた参照 0 件
+- (b) docs/notes/live-page-design.md 471行目: 「CLAUDE.md の「依存は標準ライブラリのみ」」→「当時の CLAUDE.md にあった記述「依存は標準ライブラリのみ」（今は docs/notes/static-generation.md「メンテナンス用スクリプトの詳細」）」
+
+### 自己レビュー（general-purpose のサブエージェント、2往復）
+
+| 回 | 指摘 | 扱い |
+|---|---|---|
+| 1 | 要修正なし。任意: 範囲や複数の日付の見出しは、今も Chat-Ref が違っても通る | `簡略化:` のコメントに上限を書いた |
+| 1 | 任意: 「規則」は強い。同じ趣旨は今も static-generation.md にある | 「記述」にし、今の置き場所を添えた |
+| 1 | 好み: 参照に括弧の中を一部だけ書くと落ちることを docstring に書く | 書いた |
+| 2 | 要修正なし | — |
+
+### 検証
+
+- cloudflare を取り込んだ後（85523ab395。衝突なし）の全件: `python3 scripts/run_tests_parallel.py` → 3948 件 OK
+- check-assets（同じコミット、作業ブランチの手動実行）: https://github.com/retroeater/mj/actions/runs/51132682873 （success）
+- cloudflare との差は、docs/decisions/operations.md・docs/handover.md・docs/logs/CHAT-1223-GDI-04.md・docs/notes/chat-side-operations.md・docs/notes/live-page-design.md・scripts/tests/test_doc_references.py の6つ（範囲の内）
+
 <!-- guide-links -->
 ---
 
@@ -89,4 +130,4 @@ Chat-Ref: CHAT-1223-GDI-04
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e8a13770.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/31e1216a.md

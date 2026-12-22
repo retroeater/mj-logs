@@ -55,6 +55,34 @@ Chat-Ref: CHAT-1223-SIM-06
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 「指示」欄の末尾は、指示文の最後の行と一致。`CHAT-1223-SIM-06` のコミットは0件。雛形の行の欠けなし
+- 「CHAT-1223-SIM-05 とは別のセッションに貼る」とあるが、同じセッションに貼られた。SIM-05 は完了していて並行にならないので、そのまま進めた
+- 同じ論点の open issue は無し（「devcontainer」「Codespace」。当たった open の #176・#601・#492 は別の主題）
+- 仕組みの検索（`devcontainer`・`Codespace`・`post-create`、docs/logs を除く全体）: ワークフロー・hook・Worker・`wrangler.jsonc` に無し。`.devcontainer/` の中身は `devcontainer.json`・`post-create.sh` の2つで、中に鍵などの値は無い
+- 未マージの work/ との重なり: 同じ行の変更は無し。`work/1223-ghf-check` が `scripts/tests/test_page_body.py` の別の箇所を変えている（`NOT_PUBLIC` の行ではない）
+
+### 変えたもの
+- 消した: `.devcontainer/`
+- 名前を外した: `.assetsignore`、`scripts/check_unused_names.py`、`scripts/tests/test_og_image.py`・`test_page_body.py` の `NOT_PUBLIC`
+- キーの置き場所を「Actions の Secrets」だけにした: `scripts/fetch_rakuten_books.py` の冒頭、docs/notes/books-covers.md の表
+- 今の手順の説明から外した: docs/notes/ の branch-operations.md（「手元（Codespace）の生成」→「手元の生成」）、session-network.md（到達可否の説明）、sitemap-lastmod.md（`%cs` を使わない理由）、saikyo-page-design.md（Codespace で生成した差分の扱いの1文）
+- 残した: 実測の記録（saikyo-page-design.md・session-network.md・static-generation.md・cloudflare.md）、旧記録への案内、「Codespace は使っていない」の説明、過去の決定と handover-archive-2026.md
+- docs/decisions/security.md に決定を足した
+
+### レビュー（新しいサブエージェント。285eba7963）
+要修正0件・任意3件。
+
+| 指摘 | 扱い |
+|---|---|
+| 任意: saikyo-page-design.md で「Codespace で」を「手元で」に替えると、コミットしてよい差分の範囲が広がって読める | 直した。観測は元の文に戻し、Codespace だけの手順の1文は外した |
+| 任意: books-covers.md の平野さんの決定（2026-09-21）の理由から Codespace を外している | 直した。元の文に戻した |
+| 任意: `work/1223-ghf-check` との重なりをログに書く | 上に書いた |
+
+この直しは docs の3行だけで、どれも元の文に戻すか外すだけなので、2回目のレビューは頼んでいない。
+
 <!-- guide-links -->
 ---
 
@@ -64,4 +92,4 @@ Chat-Ref: CHAT-1223-SIM-06
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e8a13770.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/31e1216a.md

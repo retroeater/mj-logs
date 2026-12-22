@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 03:12 JST（見た範囲: 2026-12-22 01:12 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 03:16 JST（見た範囲: 2026-12-22 01:16 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -15,13 +15,14 @@
 - 2026-12-23 00:55 security-check.yml failure（workflow_dispatch・work/1222-sim）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51102275450
 - 2026-12-23 01:45 check-assets.yml cancelled（workflow_dispatch・work/1223-wkp-photo）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51113673154
 - 2026-12-23 01:48 check-assets.yml failure（workflow_dispatch・work/1223-ykw-morning）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51114321722
-- 2026-12-23 03:10 check-assets.yml in_progress（workflow_dispatch・work/1223-gdi-start） https://github.com/retroeater/mj/actions/runs/51132336572
-- 2026-12-23 03:11 run-daily.yml in_progress（workflow_dispatch・work/1223-aut-wait） https://github.com/retroeater/mj/actions/runs/51132557896
-- 2026-12-23 03:11 check-assets.yml in_progress（workflow_dispatch・work/1223-pfm） https://github.com/retroeater/mj/actions/runs/51132637816
+- 2026-12-23 03:11 run-daily.yml in_progress（workflow_dispatch・work/1223-aut-wait）ジョブ「birthday / sync」 https://github.com/retroeater/mj/actions/runs/51132557896
 - 2026-12-23 03:11 regenerate-page.yml in_progress（workflow_dispatch・work/1223-pfm） https://github.com/retroeater/mj/actions/runs/51132643130
 - 2026-12-23 03:11 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51132657339
-- 2026-12-23 03:11 regenerate-sitemap.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51132657296
-- 2026-12-23 03:11 check-assets.yml queued（workflow_dispatch・work/1223-gdi-start） https://github.com/retroeater/mj/actions/runs/51132682873
+- 2026-12-23 03:12 regenerate-page.yml in_progress（workflow_dispatch・work/1223-uix-pro） https://github.com/retroeater/mj/actions/runs/51132897596
+- 2026-12-23 03:14 regenerate-page.yml in_progress（workflow_dispatch・work/1223-wkp-checkout） https://github.com/retroeater/mj/actions/runs/51133210574
+- 2026-12-23 03:14 mark-issue-events.yml in_progress（issues・cloudflare） https://github.com/retroeater/mj/actions/runs/51133229594
+- 2026-12-23 03:14 check-assets.yml in_progress（workflow_dispatch・work/1223-ykw） https://github.com/retroeater/mj/actions/runs/51133252054
+- 2026-12-23 03:15 check-assets.yml in_progress（workflow_dispatch・work/1223-sim-devc） https://github.com/retroeater/mj/actions/runs/51133373902
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -42,9 +43,11 @@
 - CHAT-1223-AUT-03.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-03.md
 - CHAT-1223-GDI-04.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-04.md
 - CHAT-1223-GHF-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-01.md
+- CHAT-1223-MCK-54.md（着手 2026-12-22（UTC）） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MCK-54.md
 - CHAT-1223-SIM-06.md（着手 2026-12-23（JST）） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SIM-06.md
+- CHAT-1223-UIX-07.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-07.md
+- CHAT-1223-WKP-84.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-84.md
 - CHAT-1223-YKW-05.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YKW-05.md
-- CHAT-1223-YTA-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YTA-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -97,7 +100,6 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1223-AUT-02（着手 2026-12-23） 平野さんの入力待ちの件数を、朝の報告に1つの節で出す（#700）／判断: 候補タブの数え方。今は指示どおり「状態」が空の行をすべて数え、4,786件（うち G が 3,858件）。調べて「見つからない」だった、採否を決める候補の無い…〈続きらしい指示: CHAT-1223-AUT-03〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-02.md
 - CHAT-1222-SRV-93（着手 2026-12-22） 段4の最初の測定（読むだけ）: 自前の JS を圧縮したときの減りと、HTML のコメントの種類と量／判断: JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-93.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
 - CHAT-1221-EKS-15（着手 2026-12-20） 番組の見出しの写真のリンク（#785。丸が名前の次の行に回る・押せる幅が 44px に足りない）を直して、プレビューで止まる（CHAT-1219-EKS-14…／判断: 判断の材料（数値。詳細は `## 経過`）: 丸が別の行のページ（前→後）: 360 既定 11→0・IPA P 13→0・WenQuanYi 12→0、39… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-EKS-15.md
@@ -120,5 +122,5 @@
 
 ## 14. 指示の週の集計（着手日〈JST〉で昨日までの7日ごと。判断待ちは、続きの有無に関わらず状態が「判断待ち」のもの。「マージだけ」は、判断待ちの続きで題に「マージ」がある指示の数で、直しを兼ねるものも含む目安）
 
-- 直近7日（12/16〜12/22）: 指示 274本・判断待ち 109本（40%）・マージだけ 50本
+- 直近7日（12/16〜12/22）: 指示 275本・判断待ち 109本（40%）・マージだけ 50本
 - その前の7日（12/9〜12/15）: 7日そろわない（控えの無い日がある）
