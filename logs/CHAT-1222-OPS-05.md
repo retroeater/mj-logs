@@ -46,15 +46,70 @@ CHAT-1222-OPS-01 の prompt-audit の指摘 #6（`.claude/agents/Explore.md` の
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。冒頭の雛形の行の欠けは無し
+- 同じ Chat-Ref のコミットは0件。`work/1222-ops-explore` は手元にもリモートにも無かったので、origin/cloudflare（7cc371b997）から作った
+
+### 手順1: Explore の検索
+
+- Explore を1回呼び、`scripts/` の下で `OUTPUT_OVERRIDES` を定義しているファイルと行番号を挙げさせた（参照は分けて書く）
+- Explore の答え: 定義は scripts/regenerate.py:82 の1か所、参照は scripts/regenerate.py:469 とテスト8ファイルの12行
+- 自分の検索（`git grep -n 'OUTPUT_OVERRIDES' -- scripts`）: 14行で、ファイルと行番号がすべて一致
+
+### 手順2: 使った道具と動いたモデル
+
+Explore の自己申告ではなく、Claude Code（2.1.354）がセッションに残した Explore の実行記録で見た。
+
+| 項目 | 結果 |
+|---|---|
+| 渡された道具 | Read・Grep・Glob（ほかに、報告を返すための SubagentHandback） |
+| 使った道具 | Grep を3回。3回ともエラーなし |
+| 使わなかった道具 | Read・Glob。渡されてはいるが、この検索では呼ばれなかったので、呼んだときの動きは見ていない |
+| 動いたモデル | `claude-haiku-5-5`（応答の全部。`haiku` の解決先） |
+| effort | `medium` |
+
+- Explore は「Grep は2回」と答えたが、記録では3回。検索の結果には影響しない
+- CHAT-1222-OPS-01 の監査で「道具に Grep・Glob が無い」とあったのは監査を動かしたセッションの話で、Explore には渡っている
+
+### 手順3: 直す必要と、2026-10-05 の決定の読み方
+
+- docs/decisions/operations.md「2026-10-06（CHAT-1005-RVW-02）」の決定の文面:
+
+> - 単発の確認に `claude --model haiku` を使う記述は Sonnet 5.5 に書き換える。定型作業は指示ごとに Sonnet 5.5 を指定して試行中で、Haiku は考慮しない（2026-10-05）
+
+- 読み方: Explore のモデルには及ばないと読める（Code の読み。平野さんに確かめたものではない）
+  - 文が扱うのは、単発の確認の `claude --model haiku` と、指示ごとにモデルを指定する定型作業の2つで、サブエージェントには触れていない
+  - Explore の `model: haiku` は、その前の 2026-09-18 に #360 で、探索の単価を下げるために決めて入れたもの（b99d44e203）。2026-10-05 の決定に、これを置き換えるとは書かれていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-ops-explore
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-explore
+- 確認用URL: なし
+- マージ: ログと決定のみ
+- issue: なし
+- 直す必要があるか: 無い（今のままで問題ない）
+  - 道具の指定: 効いている。Read・Grep・Glob が渡り、Grep はエラーなく動いた。検索の結果も自分の検索と一致
+  - モデル: 意図どおり。`haiku` は `claude-haiku-5-5` で動いた
+  - 2026-10-05 の「Haiku は考慮しない」: 単発の確認と定型作業の話で、Explore には及ばないと読める
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fa8bf190）: https://github.com/retroeater/mj-logs/tree/main/guide/fa8bf190
+ガイド文書（この版を写した時点の最新、mj 168d1a6b）: https://github.com/retroeater/mj-logs/tree/main/guide/168d1a6b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
