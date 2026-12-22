@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 03:20 JST
+- 書き出した時刻: 2026-12-23 03:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 03:19 | workflow_dispatch | work/1223-ghf-check | in_progress | #3140（51134307204） |  |
-| 2026-12-23 03:18 | workflow_dispatch | work/1223-sim-devc | in_progress | #3139（51134090811） |  |
-| 2026-12-23 03:17 | workflow_dispatch | work/1223-ghf-check | success | #3138（51133852151） | 1分09秒 |
-| 2026-12-23 03:17 | workflow_dispatch | work/1223-ghf-check | success | #3137（51133848102） | 1分07秒 |
-| 2026-12-23 03:17 | workflow_dispatch | work/1223-ghf-check | success | #3136（51133844131） | 0分58秒 |
+| 2026-12-23 03:22 | workflow_dispatch | work/1223-uix-pro | in_progress | #3144（51134973609） |  |
+| 2026-12-23 03:21 | workflow_dispatch | work/1223-cfu-redir | in_progress | #3143（51134867254） |  |
+| 2026-12-23 03:21 | workflow_dispatch | work/1223-pfm | success | #3142（51134764336） | 1分08秒 |
+| 2026-12-23 03:20 | workflow_dispatch | work/1223-ghf-check | success | #3141（51134644630） | 1分13秒 |
+| 2026-12-23 03:19 | workflow_dispatch | work/1223-ghf-check | success | #3140（51134307204） | 1分07秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 03:18 | check_run | cloudflare | skipped | #4761（51134232618） | 0分01秒 |
-| 2026-12-23 03:18 | check_run | cloudflare | skipped | #4760（51134163215） | 0分09秒 |
-| 2026-12-23 03:18 | check_run | cloudflare | skipped | #4759（51134047036） | 0分02秒 |
-| 2026-12-23 03:18 | check_run | cloudflare | skipped | #4758（51134036899） | 0分09秒 |
-| 2026-12-23 03:17 | check_run | cloudflare | skipped | #4757（51134026619） | 0分07秒 |
+| 2026-12-23 03:23 | check_run | cloudflare | skipped | #4772（51135174439） | 0分01秒 |
+| 2026-12-23 03:23 | check_run | cloudflare | skipped | #4771（51135156933） | 0分02秒 |
+| 2026-12-23 03:23 | check_run | cloudflare | skipped | #4770（51135151970） | 0分07秒 |
+| 2026-12-23 03:22 | check_run | cloudflare | skipped | #4769（51135083791） | 0分01秒 |
+| 2026-12-23 03:22 | check_run | cloudflare | skipped | #4768（51134978719） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -278,11 +278,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 03:22 | issues | cloudflare | success | #40（51134940050） | 1分09秒 |
 | 2026-12-23 03:14 | issues | cloudflare | success | #39（51133229594） | 1分58秒 |
 | 2026-12-23 01:17 | issues | cloudflare | success | #38（51107304266） | 0分29秒 |
 | 2026-12-23 01:17 | issues | cloudflare | success | #37（51107301036） | 0分27秒 |
 | 2026-12-23 01:17 | issues | cloudflare | success | #36（51107289771） | 0分29秒 |
-| 2026-12-23 00:39 | workflow_dispatch | work/1222-slm | success | #35（51098612573） | 1分14秒 |
 
 ## regenerate-page.yml
 
@@ -291,11 +291,15 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 03:17 | workflow_dispatch | work/1223-cfu-redir | in_progress | #1631（51133980845） |  |
-| 2026-12-23 03:17 | workflow_dispatch | work/1223-uix-pro | in_progress | #1630（51133957776） |  |
-| 2026-12-23 03:14 | workflow_dispatch | work/1223-wkp-checkout | in_progress | #1629（51133210574） |  |
-| 2026-12-23 03:12 | workflow_dispatch | work/1223-uix-pro | success | #1628（51132897596） | 4分23秒 |
-| 2026-12-23 03:11 | push | cloudflare | in_progress | #1627（51132657339） |  |
+| 2026-12-23 03:22 | workflow_dispatch | work/1223-aiv | in_progress | #1633（51134993065） |  |
+| 2026-12-23 03:21 | workflow_dispatch | work/1223-cfu-redir | in_progress | #1632（51134862214） |  |
+| 2026-12-23 03:17 | workflow_dispatch | work/1223-cfu-redir | success | #1631（51133980845） | 3分38秒 |
+| 2026-12-23 03:17 | workflow_dispatch | work/1223-uix-pro | success | #1630（51133957776） | 2分31秒 |
+| 2026-12-23 03:14 | workflow_dispatch | work/1223-wkp-checkout | cancelled | #1629（51133210574） | 8分33秒 |
+
+- #1629 cancelled: ジョブ「regenerate」 ステップ「対象ページを再生成」
+- #1629 cancelled: ジョブ「houou_seat_issue」
+- #1629 cancelled: ジョブ「wayhome_notice」
 
 ## regenerate-saikyo.yml
 
@@ -317,11 +321,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 03:22 | workflow_dispatch | work/1223-wkp-checkout | success | #239（51135024351） | 0分48秒 |
 | 2026-12-23 03:16 | workflow_dispatch | work/1223-wkp-checkout | success | #238（51133729161） | 1分18秒 |
 | 2026-12-23 03:14 | workflow_dispatch | work/1223-wkp-checkout | success | #237（51133216910） | 1分20秒 |
 | 2026-12-23 03:11 | push | cloudflare | success | #236（51132657296） | 1分31秒 |
 | 2026-12-23 02:51 | push | cloudflare | success | #235（51128218014） | 1分15秒 |
-| 2026-12-23 02:29 | push | cloudflare | success | #234（51123519981） | 1分18秒 |
 
 ## research-candidates.yml
 

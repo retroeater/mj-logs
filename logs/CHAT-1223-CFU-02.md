@@ -77,13 +77,28 @@ Chat-Ref: CHAT-1223-CFU-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し（`CFU` はこのセッションの識別子）。リモートに `work/1223-cfu-redir` は無し。雛形の行の欠けは無し
+- 止まる条件: 同じ目的の open issue は無し（#568 は四半期の棚卸しの常設）。未マージの work/ のうち `scripts/generate_pro_pages.py`・`assets/top_ask.js` を変えているもの（1204-prp-nenpyo・1223-pfm・1223-uix-pro）は、`redirects_content()`・JSON の場所の定数の行・`_redirects` を変えていない
+- 手順1 の洗い出し（`docs/logs/`・決定・archive を除く全体。ワークフロー・`workers/` を含む）
+  - ブラウザが読む: `assets/marks.js`・`assets/top_ask.js`・`404.js`（JS の中の URL）、`pro/index.html`・`pro/compare/index.html`・`live/index.html`・`calendar/index.html`・`index.html`（焼いた属性）、**`start/index.html`（手書きの `data-index`。前提に無かったので範囲に加えた）**
+  - 生成・検査が読む: `lib/pro_search.py`（houou・title・live・saikyo・番組・pro_sns・ask・`check_meibo.py`・`pro_year_card.py` がこれを通す）、`generate_top_page.py`（`feed_updates.py` も）、`generate_ryoei_pages.py`、`generate_quiz_pages.py`、`generate_ask_data_schedule.py`（`generate_pro_pages.py` の定数を通す）
+  - 書く: `generate_pro_pages.py` だけ
+  - テスト（前提に無かったもの）: `test_search_match.py`・`test_search_variants.py`（索引のディレクトリの一覧）、`test_regenerate.py`（`_redirects` を pro_pages の出力に数える検査）、JS の見本のデータの URL
+  - ワークフロー: `regenerate-saikyo.yml` のコメントに `pro/plans.json` があるだけ（読まない）。ワークフローの変更には手動実行の確かめが要るため、触らず旧い記述のまま残した。`workers/` は `schedule.mjs` のコメントだけ
+- 手順2: JSON は `pro/json/` へ `git mv`。`_redirects` の `# pro: generated` の区画は、残る行がどれも生成で変わらないため区画ごとやめて手書きの行にし、`redirects_content()` と、`regenerate.py` の pro_pages の出力の `_redirects` を外した。`/pro/sns` の静的な行も外した（動的な行が受ける）
+- `_redirects` の行数: 前 静的 1,346・動的 19 → 後 静的 252・動的 20
+- 検査は新しい `scripts/tests/test_pro_redirects.py`（直下のファイルは index.html だけ・1回の 301・旧い JSON・1段下のファイルに当たらない・公開のファイルが旧い場所を読まない・静的な行の並びと 400 行）。`test_pro_pages.py` の `RedirectsTest` を置き換えた
+- テスト: Python 3947件 OK、JS 416件・Worker mj-ask 417件 pass
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 347278a9）: https://github.com/retroeater/mj-logs/tree/main/guide/347278a9
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md

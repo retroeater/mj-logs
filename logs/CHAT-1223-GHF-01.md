@@ -125,15 +125,45 @@ REST で 12/20〜12/23 02:50（JST）の実行 169回とジョブのログを読
 `ubuntu-slim`（55e18d14ea で1回だけ。a01692f575 で戻した）: https://github.com/retroeater/mj/actions/runs/51131563623 success、162秒 = 3分。Python のセットアップ 31秒（`ubuntu-latest` は 0〜1秒）・チェックアウト 18秒・node と pip 29秒・Python 76秒（CPU 1）。
 単価が3分の1なので `ubuntu-latest` の1分と同じ費用（$0.006）で、待ちは約3〜4倍。60秒以内に収まる今は、替えても安くならない
 
+レビューの直しと cloudflare の取り込みの後の、マージする版の3回（4e13118b8d）:
+
+| run | 結果 | ジョブ | 課金 | node と pip | Python |
+|---|---|---|---|---|---|
+| https://github.com/retroeater/mj/actions/runs/51133852151 | success | 46秒 | 1分 | 7 | 21秒 |
+| https://github.com/retroeater/mj/actions/runs/51133844131 | success | 49秒 | 1分 | 7 | 25秒 |
+| https://github.com/retroeater/mj/actions/runs/51133848102 | success | 57秒 | 1分 | 8 | 36秒（遅い側のランナー） |
+
 減る分の見込み（実測ではない）: 上の133回がすべて1分になれば 250 → 133分（117分、1日 約37分、月 約 $6〜7）
+
+遅い側のランナーでは余裕が3〜4秒しか無い。直す前の遅い側には Python の段が 60秒を超えた回もあり、いちばん遅い回やテストが増えた後は、また60秒を超えうる
+
+### レビュー（docs/notes/self-review.md、新しい文脈のサブエージェント）
+
+1回目:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: node_runner.py で、出力が約64KBを超えると止まり続ける（今の最大は約16KB） | 直した（04da77fd7c。書き終わるまで同期で書く。検査を足した） |
+| 要修正: node が死んだ後の `run_node` がすべて別の例外で落ちる | 直した（04da77fd7c。検査を足した） |
+| 要修正: 部品の変数・`exitCode`・`uncaughtException`・`module.exports` が前の `node -e` と違う結果になりうる | 直した（04da77fd7c。検査を足した） |
+| 提案: pip が落ちると node のログが出ない／標準エラーに前の1本の分が混ざる | 直した（04da77fd7c） |
+| 提案: 決定の記録の置き換え | 入れた（4e13118b8d） |
+
+2回目（04da77fd7c の差分だけ）: 要修正・提案ともなし
+
+### マージ前の確かめ
+
+- cloudflare の取り込み: 衝突なし（check-assets.yml は CHAT-1223-WKP-83 の `timeout-minutes: 20` の行が入った）
+- 件数: Python は cloudflare 3,948 + test_node_runner.py の6件 = 3,954件（上の「3件」はレビューの前の数）。JS 441・Worker 488 は変わらない
+- 差分は指示の範囲（scripts/tests/・run_tests_parallel.py・check-assets.yml・docs/notes・docs/decisions・docs/logs）の内
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 347278a9）: https://github.com/retroeater/mj-logs/tree/main/guide/347278a9
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md

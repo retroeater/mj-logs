@@ -83,13 +83,34 @@ Chat-Ref: CHAT-1223-SIM-06
 
 この直しは docs の3行だけで、どれも元の文に戻すか外すだけなので、2回目のレビューは頼んでいない。
 
+### 検証とマージ
+- 9e829306f8（cloudflare を取り込み済み。衝突なし）で: `scripts/tests` 3948件 OK（4つに分けて並行に実行。560・1291・1066〈skipped 1〉・1031）、`scripts/tests/js` 416件 pass
+- check-assets の手動実行 https://github.com/retroeater/mj/actions/runs/51134090811 は 9e829306f8 で success
+- 検査の間に cloudflare が3回進んだので、そのつど取り込んで検査をやり直した
+- `git push origin work/1223-sim-devc:cloudflare`: `095ed34341..9e829306f8`（2026-12-23 03:19 JST）
+- マージの後: 9e829306f8 の Workers Builds（mj）は success。本番（UA に `mj-internal`）はトップページ 200、`/.devcontainer/devcontainer.json`・`/.devcontainer/post-create.sh` は 404
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-sim-devc
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SIM-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-sim-devc
+- 確認用URL: https://ryoei.pro/
+- マージ: 済（9e829306f8。範囲 `095ed34341..9e829306f8`）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - GitHub に登録した Codespaces のシークレット（楽天のキーなど）が残っているか。この環境からは見ていない。平野さんが GitHub の画面で確かめ、残っていれば消してよい（使う仕組みはもう無い。Actions の Secrets は消さない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e8a13770）: https://github.com/retroeater/mj-logs/tree/main/guide/e8a13770
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/31e1216a.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md

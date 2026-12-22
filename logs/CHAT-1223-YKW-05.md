@@ -117,7 +117,7 @@ CLAUDE.md・docs/logs/_template.md・`.claude/rules/`・branch-operations.md に
 - 合計を増やさないため、場面限定の4項目（既存の文書への追記・数の報告〈雛形から〉、レビューの指摘を閉じる決定・クローズの時点で残る作業〈chat-side-operations.md から〉）を chat-routines.md「指示の種類ごとの確かめ」へ移し、場面の表に入口を足した
 - 前提の案から変えた点: 伝言のコメントの先頭行は、系列と宛先を1行に書く形にした（例:「【Claude作成】YKW のチャットから MCK へ」）。案9に合わせ、コミットや行の選び方・数え方も指示文に書かず Code に決めさせる形にした
 - #304 の本文は「手作業は平野さん」と読める行が無かったので変えない
-- docs だけの変更で、テストは全件 OK（Python 560・1290・1066・1028 本、skip 1。最後の文言の直しの後は test_[d-i]* をやり直して OK）。ページの JS のテストは流していない（JS は変えていない）。check-assets の手動実行は @@RUN@@
+- docs だけの変更で、テストは全件 OK（Python 560・1290・1066・1028 本、skip 1。最後の文言の直しの後は test_[d-i]* をやり直して OK）。ページの JS のテストは流していない（JS は変えていない）。check-assets の手動実行は 15f5aa95a3（run 51133017515）で起動し、cloudflare を取り込んだ後の 9c24564b5a で success（run 51133252054）
 
 ### レビュー（新しい文脈のサブエージェント、2回）
 | 指摘 | 扱い |
@@ -657,19 +657,45 @@ Chat-Ref・並行作業の規則は CLAUDE.md「Chat-Ref」「ブランチ運用
 
 ### 手順3: 決定の記録と #304
 - docs/decisions/operations.md に「2026-12-23（CHAT-1223-YKW-05）」の節を足し、案7と、関係する過去の記録4行に注記を付けた。伝言の .md の添付（2026-10-14 ほか）は CHAT-1223-YKW-01 で注記済み
-@@END@@
+- #304 の題を「月次運用チェックリスト」に直し、結果をコメントした（https://github.com/retroeater/mj/issues/304#issuecomment-7962407929）。本文・状態・ラベルは変えていない
+
+### 取り込みとマージ
+- origin/cloudflare を2回取り込んだ。1回目（9c24564b5a）は CHAT-1223-GDI-04 と同じ所を変えていて、衝突が2か所。docs/decisions/operations.md の末尾の追記どうしは、GDI-04 の節・この指示の節の順に両方を残した。docs/handover.md の「最終更新」も両方を残し、3行に収めるため3章の2行を1行にまとめた。解いた後:
+
+~~~~text
+- **0章の、会話の始めに読む文書の指定を `docs/notes/chat-side-operations.md`「読み方」への参照にした**
+- **6章の表に復旧の手順書 `docs/notes/recovery.md` を足した**
+- **3章の役割分担の表を3者に書き直し、チャットの行に issue のコメントとラベルを足した**
+~~~~
+
+- 2回目（347278a91e）は決定の記録とログだけで、衝突なし
+- 取り込んだ後の4文書の合計: origin/cloudflare 78,274 → 78,266 bytes（CLAUDE.md 23,092、handover.md 23,030、chat-side-operations.md 22,767、instruction-template.md 9,377）
+- 1回目の取り込みの後の全件のテスト: Python 560・1291・1066・1031 本 OK（skip 1）、JS 416 本 OK。2回目の後も Python の全件 OK
+- 2026-12-23 03:16 JST にマージ（`f0e96b9e14..347278a91e`、work/1223-ykw → cloudflare）
 
 ## 報告
 
-@@REPORT@@
+- 状態: 完了
+- ブランチ: work/1223-ykw
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-YKW-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/f0e96b9e14...347278a91e
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（347278a91e、2026-12-23 03:16 JST）
+- issue: #304（題を「月次運用チェックリスト」に直した）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - claude.ai のプロジェクトの指示とメモリーの preferences に「伝言は .md の添付」が残っている見込み（docs/decisions/operations.md の過去の記録による。ここからは読めない）。残っていれば、チャットがメモリーを、平野さんがプロジェクトの指示を直す
+  - 指示文を作る skill（shijibun-kata、claude.ai 側）に、前提に関数名・行番号を書かせる文や .md の伝言が残っていないか。チャット側が見る
+  - チャットのセッションから issue にコメント・ラベルを書けるか。チャットが最初に書くときに分かる（書けなければ次の指示で Code が書く）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 347278a9）: https://github.com/retroeater/mj-logs/tree/main/guide/347278a9
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md

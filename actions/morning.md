@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 03:20 JST（見た範囲: 2026-12-22 01:20 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 03:24 JST（見た範囲: 2026-12-22 01:24 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -16,13 +16,12 @@
 - 2026-12-23 01:45 check-assets.yml cancelled（workflow_dispatch・work/1223-wkp-photo）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51113673154
 - 2026-12-23 01:48 check-assets.yml failure（workflow_dispatch・work/1223-ykw-morning）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51114321722
 - 2026-12-23 03:11 run-daily.yml in_progress（workflow_dispatch・work/1223-aut-wait）ジョブ「birthday / sync」 https://github.com/retroeater/mj/actions/runs/51132557896
-- 2026-12-23 03:11 regenerate-page.yml in_progress（workflow_dispatch・work/1223-pfm） https://github.com/retroeater/mj/actions/runs/51132643130
-- 2026-12-23 03:11 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51132657339
-- 2026-12-23 03:14 regenerate-page.yml in_progress（workflow_dispatch・work/1223-wkp-checkout） https://github.com/retroeater/mj/actions/runs/51133210574
-- 2026-12-23 03:17 regenerate-page.yml in_progress（workflow_dispatch・work/1223-uix-pro） https://github.com/retroeater/mj/actions/runs/51133957776
-- 2026-12-23 03:17 regenerate-page.yml in_progress（workflow_dispatch・work/1223-cfu-redir） https://github.com/retroeater/mj/actions/runs/51133980845
-- 2026-12-23 03:18 check-assets.yml in_progress（workflow_dispatch・work/1223-sim-devc） https://github.com/retroeater/mj/actions/runs/51134090811
-- 2026-12-23 03:19 check-assets.yml in_progress（workflow_dispatch・work/1223-ghf-check） https://github.com/retroeater/mj/actions/runs/51134307204
+- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」：生成に失敗したページを飛ばしました: ask_data（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51132657339
+- 2026-12-23 03:14 regenerate-page.yml cancelled（workflow_dispatch・work/1223-wkp-checkout）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51133210574
+- 2026-12-23 03:21 regenerate-page.yml in_progress（workflow_dispatch・work/1223-cfu-redir） https://github.com/retroeater/mj/actions/runs/51134862214
+- 2026-12-23 03:21 check-assets.yml in_progress（workflow_dispatch・work/1223-cfu-redir） https://github.com/retroeater/mj/actions/runs/51134867254
+- 2026-12-23 03:22 check-assets.yml in_progress（workflow_dispatch・work/1223-uix-pro） https://github.com/retroeater/mj/actions/runs/51134973609
+- 2026-12-23 03:22 regenerate-page.yml in_progress（workflow_dispatch・work/1223-aiv） https://github.com/retroeater/mj/actions/runs/51134993065
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -30,8 +29,9 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分32秒） https://github.com/retroeater/mj/actions/runs/50848574442
-- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分32秒） https://github.com/retroeater/mj/actions/runs/50857468927
+- 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分38秒） https://github.com/retroeater/mj/actions/runs/50848574442
+- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分38秒） https://github.com/retroeater/mj/actions/runs/50857468927
+- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分38秒） https://github.com/retroeater/mj/actions/runs/51132657339
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
@@ -43,8 +43,6 @@
 - CHAT-1223-AUT-03.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-03.md
 - CHAT-1223-CFU-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-02.md
 - CHAT-1223-GHF-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-01.md
-- CHAT-1223-SEO-46.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SEO-46.md
-- CHAT-1223-SIM-06.md（着手 2026-12-23（JST）） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SIM-06.md
 - CHAT-1223-UIX-07.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-07.md
 - CHAT-1223-WKP-84.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-84.md
 

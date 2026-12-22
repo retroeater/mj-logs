@@ -68,13 +68,43 @@ SEO のチャット（同日）:
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット・ログは全ブランチに無し。`SEO` はこのセッションの最初の指示ではないため識別子の重複確認は対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠け無し。対象の issue は無し（#126・#485・#568 は経緯の参照）。続きの指示ではない。「決定」欄に平野さんの判断と読めない行は無し
+- 確認時刻: 2026-12-23 03:15 JST（コンテナの UTC は 12-22）。指示文の日付（12-23）と合う
+- 作業ブランチ: `work/1223-seo` はローカル・リモートとも無く、`git checkout -b work/1223-seo origin/cloudflare` で作成
+- 0. 「指示」欄の末尾は指示文の最後の行と一致
+- 「マージ: 条件つき承認」の範囲: 変えるのは docs/decisions/seo-bing.md（決定の記録と置き換えの注記）と docs/new-page-checklist.md（1項目）。branch-operations.md「止めるもの」のガイド文の列挙（CLAUDE.md・docs/handover.md・docs/notes/・docs/instruction-template.md・docs/logs/_template.md・`.claude/rules/`）に docs/new-page-checklist.md は無く、足す項目は平野さんの決定（採用 17）をそのまま写すもののため、当たらないと判断してマージする（迷う点として報告にも書く）
+- 1. seo-bing.md: 2026-12-23 の同じ決定の節は無し（12-23 の節は CHAT-1223-MCK-54〈Citation Share〉だけ）。2026-12-02 以後に IndexNow・Keyword Research・最強戦2027 と矛盾する決定は無し。CHAT-0930-BNG-03 の行「IndexNow の自前送信（案 c: キーのファイル＋Actions）は行わない（#126）」は実物どおり。行末に「→ 置き換え: 2026-12-23（CHAT-1223-SEO-46）」、CHAT-0930-BNG-04 の「被リンク不足・IndexNow は対応なし（#126 の結論のとおり）」に「→ 置き換え（IndexNow の部分だけ。被リンクの依頼をしない方針は変えない）: 2026-12-23（CHAT-1223-SEO-46）」を付けた。末尾に「2026-12-23（CHAT-1223-SEO-46）」の節を足し、新しい決定の側に置き換えた行を書いた。実装の要るもの（6・12・13・18）は「未実装」と添えた（README の書き方）
+- 2. docs/new-page-checklist.md「作る段の確かめ」の「title・meta description・h1・og:title…を決める」の行の直後に、文案どおり「題（title・h1）を決める前に、Bing Webmaster Tools の Keyword Research で候補の語の検索数を見る（2026-12-23 の決定）」を足した。同じ趣旨の記述は無かった（`Keyword`・`検索数` の grep で0件）
+- 未マージの work/ ブランチで、docs/decisions/seo-bing.md を変えているものは無し。docs/new-page-checklist.md は origin/work/1221-top が変えているが、「localStorage の規約」の保存する項目の行（「作る段の確かめ」とは別の箇所）で、止まらない
+- 3. `git diff --stat origin/cloudflare`: docs/decisions/seo-bing.md・docs/logs/CHAT-1223-SEO-46.md・docs/new-page-checklist.md の3件のみ
+- テスト: `python3 -m unittest discover -s scripts/tests` は 3,948件 OK（skipped 1）。check-assets.yml は、差がすべて検査の要らないパス（docs/ の下で docs/handover.md・docs/instruction-template.md・docs/notes/・.html を除く。docs/notes/skills.md の (c)）のため手動実行しない。自己レビューは docs のみの指示で対象外（docs/notes/self-review.md「対象」）
+- 取り込み: push 直前の再 fetch で cloudflare が2回進んでいた（182047f350 → 9e829306f8 → 2bfeafecb8）。どちらも `git merge origin/cloudflare` で衝突無し。取り込み後も cloudflare との差は上の3件のみ
+- マージ: `git push origin work/1223-seo:cloudflare` の出力は `2bfeafecb8..9b8d4ae948  work/1223-seo -> cloudflare`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-seo
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SEO-46.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-seo
+- 確認用URL: なし
+- マージ: 済（9b8d4ae948）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - docs/new-page-checklist.md への1項目の追加を「止めるもの」（ガイド文の規則を足す変更）に当たらないと読んでマージした。列挙にこのファイルは無く、項目は平野さんの決定（採用 17）の写しのため。チェックリストもガイド文として扱うなら、次から「承認済み（チャットで）」にする
+  - 「女流桜花」の Bing の数値（表示 163・クリック 0・平均 8.69位）は指示文の要確認のまま。この指示では見ていない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 347278a9）: https://github.com/retroeater/mj-logs/tree/main/guide/347278a9
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
