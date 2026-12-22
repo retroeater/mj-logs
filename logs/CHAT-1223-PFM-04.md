@@ -93,19 +93,59 @@ CHAT-1223-PFM-03 で作った案4（ページの重さの警告）と案9（検�
 | quiz/ 「佐」の候補 | 10行（要求は1回のまま） | 10行（読み直して要求2回） |
 | quiz/ 答え終えた後 | 「正解！」と「次の問題まで あと 21時間48分」。開き直しても同じで、候補のデータは読まない | 同じ |
 
+### 差分のレビュー（新しい文脈のサブエージェント、1回。5983087939）
+
+| 指摘 | 扱い |
+|---|---|
+| 挙動についての指摘: 無し（title/ は0件の文・「入力を消す」・絞り込み・最近見た選手・`?q=` との重なりを動かして確認、quiz/ はコードの読み取り） | — |
+| 提案: `prefetch.test.js` に、先読みの後に当たらない語を打つ検査を足す余地 | 見送り（この指示では新しい変更を足さない。#798 のコメントに移した） |
+
+### マージ
+
+- 検査と push の間に cloudflare が進んだので、あわせて4回取り込んだ。衝突は上に書いた2回だけで、`assets/` のこの差分は 5983087939 から変わっていない
+- check-assets の手動実行: 5983087939 は run 51119561531、76b1c726a2 は run 51120173101、e8a920057c は run 51120664926 で、どれも success。案4 の警告は0件（手元の実行）
+- e8a920057c のテスト: Python 3,915件 OK、JS 415件 pass・0 fail。送った d58fb02991 との差はログ1枚（CHAT-1223-WKP-82.md）だけなので、検査はやり直していない
+- `9849a20446..d58fb02991  work/1223-pfm -> cloudflare`
+- Workers Builds: mj success（d58fb02991、02:19:35 JST）。自動再生成は見込みどおり動いていない
+
+### 本番の確かめ（UA に mj-internal、毎回違う `?v=`）
+
+- ビルドの直後の数秒は前の版の JS が混ざって返った。title・calendar・quiz・league・search_match の5つの JS が、3回続けてリポジトリと一致してから測り直した
+- `assets/search_match.js` に `prefetch` がある（02:19:44 JST）
+- headless の Chromium（390px、要求は curl で中継）。開いて3秒待ち、欄に触れて「佐」を打った:
+
+| ページ | 触れる前の要求 | 打った後の要求（合計） | 結果の行 | コンソールのエラー・例外 |
+|---|---:|---:|---:|---:|
+| title/ | 1 | 1 | 7 | 0 |
+| calendar/ | 1 | 1 | 10 | 0 |
+| quiz/ | 1 | 1 | 10 | 0 |
+| houou/forecast/ | 1 | 1 | 6 | 0 |
+
+- issue: #798 の表の案4・案9 をマージ済みに直し、結果をコメントした（閉じていない）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1223-pfm
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-PFM-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/9849a20446...d58fb02991
+- 確認用URL: なし（本番で確かめた）
+- マージ: 済（d58fb02991）
+- issue: #798（表を直し、結果をコメント。閉じていない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - iPhone の Safari の実機での先読み（確かめは Chromium だけ。平野さんが本番の title/ を開いて2〜3秒待ってから「佐」と打ち、すぐに選手の行が出れば済む）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 9849a204）: https://github.com/retroeater/mj-logs/tree/main/guide/9849a204
+ガイド文書（この版を写した時点の最新、mj aa7e126f）: https://github.com/retroeater/mj-logs/tree/main/guide/aa7e126f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/9849a204/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/aa7e126f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/aa7e126f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/aa7e126f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/aa7e126f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/aa7e126f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/aa7e126f/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
