@@ -64,16 +64,49 @@ CHAT-1222-SRV-84 の 404 のページ（「もしかして」〈P1〉と、よ�
 
 - 着手前の確認: 同じ Chat-Ref のコミットなし。#734 は open、他セッションの着手中コメントなし（最後は SRV-84 の判断待ち）。指示欄の末尾は指示文の最後の行と一致。雛形の行は揃っている。work/1222-srv-404 のリモートの先頭は SRV-84 の報告のコミット a71b2baa0d で、その後のコミットは無い
 - 貼られた指示文は先頭に `document:` の1行があった（貼り付けで付いたものとみなし、指示欄には入れていない）。指示文の中に `## 目的` などの見出しがあるため、ログの節を書き換えるときは最後の `## 報告` を相手にする
+- 手順1: #734 に着手のコメント（7931195499）。SRV-84 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1222-SRV-85` を足した
+- 手順2: origin/cloudflare（d0c8ed8535）を merge で取り込み、衝突なし。取り込んだ後の cloudflare との差分は 404.html・404.js・scripts/tests/js/not_found.test.js・docs（SRV-84 と SRV-85 のログ、docs/notes/title-pages.md、docs/notes/redirects.md、docs/decisions/site-review.md）だけで、前提の範囲に収まる
+  - テスト: Python `OK (skipped=1)`、JS `pass 375 / fail 0`
+  - check-assets: 作業ブランチ 53a0bee114 で run 50932004995 が success
+  - 決定を docs/decisions/site-review.md に記録。docs/notes/redirects.md「404 のページ」の「HEAD を除くかは判断待ち」を決定 (a) の記述に置き換えた（同じ指示で直せる記述のため）
+- 手順3: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1222-srv-404:cloudflare`（d0c8ed8535..53a0bee114）。約1分後に本番の `/404.js` が 200
+- 本番の確認（Playwright Chromium、390px、UA に mj-internal。`securitypolicyviolation` とコンソールの CSP の文言を数えた）:
+
+  | URL | 状態 | 404.js | 候補 | 入口 | CSP 違反 |
+  |---|---|---|---|---|---|
+  | `/pro/hisato.sasaki.23/` | 404 | 200 | 1件（22期の選手のページ） | 4 | 0 |
+  | `/title/houou/44.html` | 404 | 200 | 第42期・第41期鳳凰戦・鳳凰戦 | 4 | 0 |
+  | `/resource_dictionary` | 404 | 200 | /resource_dictionary.html | 4 | 0 |
+  | `/live/judan/99/zz.html` | 404 | 200 | /live/judan/ | 4 | 0 |
+  | `/wp-admin/index.php` | 404 | 200 | なし（枠は隠れたまま） | 4 | 0 |
+
+  候補は SRV-84 のプレビューと同じ。任意で開いた `/.env` は Cloudflare のブロックのページ（403、server: cloudflare）で、404 のページまで届かない。Worker より手前の層の動きで、今回の差分（404.html・404.js）は関わらない（docs/notes/cloudflare.md の Security Events の記述と同じ層）
+- Web Analytics のビーコン（static.cloudflareinsights.com）は、このセッションのネットワークの許可に無く取得できなかった。並んで動くかは未確認のまま（CSP の違反は0）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-srv-404
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SRV-85.md
+- 比較URL: https://github.com/retroeater/mj/compare/d0c8ed8535...53a0bee114
+- 確認用URL: 本番 https://ryoei.pro/pro/hisato.sasaki.23/ ほか4つ（経過の表）。この版で見えるはずの印: 404 のページに「よく使う入口:」の4つ（連盟プロ・タイトル戦・放送対局・カレンダー）が出る
+- マージ: 済（cloudflare 53a0bee114、check-assets run 50932004995）
+- issue: #734（開いたまま。結果をコメント）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 本番の 404 で Web Analytics のビーコンと 404.js が並んで動くこと（このセッションからビーコンのホストに届かない。CSP の違反は0）
+  - `/.env` は Cloudflare のブロック（403）で 404 のページに届かない。今回の差分とは無関係とみなした（ブロックの規則の中身はダッシュボード側で、ここからは確かめられない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d0c8ed85）: https://github.com/retroeater/mj-logs/tree/main/guide/d0c8ed85
+ガイド文書（この版を写した時点の最新、mj fd0c618f）: https://github.com/retroeater/mj-logs/tree/main/guide/fd0c618f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/58527901.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fd0c618f.md
