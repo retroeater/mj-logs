@@ -221,7 +221,7 @@ Gtk.main()
 
 - push したログは public の mj-logs に写る。Worker `mj-scheduler` が mj への push の直後（`pushed_at` が6分以内の毎分の回）に mj-logs の `sync-from-mj.yml` を起動し、`scripts/sync_all_logs.py` が cloudflare と未マージの `work/**` のログを写す（コミットメッセージの目印は要らない。保険は毎日 03:41 JST の予約実行。#298）。書かない情報は CLAUDE.md「作業ログ」節
 - **ガイド文書も mj-logs に写る。** cloudflare への push でガイド文書（`scripts/sync_guides.py` の `ALLOWED_PATTERNS`: CLAUDE.md・
-  docs/handover.md・docs/instruction-template.md・docs/new-page-checklist.md・docs/logs/_template.md・docs/notes/ 直下の .md・docs/decisions/ 直下の .md〈決定の記録〉）が変わると、
+  docs/handover.md・docs/instruction-template.md・docs/new-page-checklist.md・docs/logs/_template.md・docs/notes/ 直下の .md・docs/decisions/ 直下の .md〈決定の記録〉・.claude/rules/ 直下の .md）が変わると、
   `guide/<mj の短い SHA>/` へパスを保って写す（新しい順に10個を残す。最新は `guide/HISTORY` の最後の行）。
   チャット側の取得の道具が一度読んだ URL をキャッシュから返すため、変わるたびに URL を変える。
 - **使用済みの Chat-Ref 識別子の一覧も写る。** 写しの実行のたびに `scripts/chat_ids.py` が全ブランチの `Chat-Ref:` トレーラと `docs/logs/` の履歴から集め、

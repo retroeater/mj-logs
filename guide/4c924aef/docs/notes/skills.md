@@ -227,7 +227,7 @@ deny に当たる呼び出しは auto モードの分類器より先に止まり
   注意を出す規則が要るときは、plugin を入れ直して規則を足す
 - 足す目安: CLAUDE.md の規則のうち、ツールの入力（ファイル名・書く内容・コマンド）の文字列で当たりが取れ、正しい作業で出ないもの。正しい作業でも出るなら条件を絞るか足さない
 - 止める規則へ格上げする目安: 振り返りで、warn が出ても守られなかった・誤検知が無かった、のとき。格上げ先はリポジトリの hook かテスト・CI で、
-  格上げしたら hookify の規則を消し、CLAUDE.md の該当の行は参照だけにする（CLAUDE.md「テスト・hook・ワークフローで確かめるようにした規則は…」）
+  格上げしたら hookify の規則を消し、CLAUDE.md の該当の行は参照だけにする（CLAUDE.md「CLAUDE.md / handover.md の更新ルール」）
 
 ## 置き場所と永続性
 
@@ -268,6 +268,7 @@ rule を足すときの決まり:
 | --- | --- | --- |
 | `workflows.md` | `.github/workflows/**` | docs/notes/github-actions.md「ワークフローを変更したとき」（CLAUDE.md「ブランチ運用」の `.github/workflows/` の項は要を残し、細目を rule へ） |
 | `guide-docs.md` | `CLAUDE.md`・`docs/handover.md`・`docs/notes/chat-side-operations.md`・`docs/instruction-template.md` | CLAUDE.md「CLAUDE.md / handover.md の更新ルール」（ページの移行の項・置き換えの項・センサー化した規則の項・issue やコメントからの参照の項は CLAUDE.md に残す） |
+| `webkit.md` | `style.css`・`assets/**/*.css`・`assets/marks.js` | なし（新しく作った。撮り方は docs/notes/cloud-sessions.md「WebKit（Safari 相当）で撮る」） |
 
 ## Modern Web Guidance（必要なときだけ引く資料）
 

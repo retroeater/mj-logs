@@ -81,15 +81,37 @@ Chat-Ref: CHAT-1223-WKP-81
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 「指示」欄は貼られた原文から写し、末尾が最後の行と一致した。雛形の行に欠けは無い。同じ Chat-Ref のコミットは0件
+- #564 は open。CHAT-1223-SLM-02 の着手中には 16:24Z に完了のコメントがあり、ほかに着手中は無い（SLM-01 の `ubuntu-slim` への切り替えは cloudflare にマージ済み）
+- 未マージの work/ ブランチで同じ箇所を変えるものは無い。同じファイルの別の箇所: work/1223-aiv（`lib/wayhome.py` の `card_photo_html()` の1行と test_mtsuku・test_exam・test_study）、work/1221-eks（`generate_wayhome_episodes.py` の見出しと docs/notes/video-wayhome.md の隣の行）
+- 前提の「今の作り」は実物と一致した
+
+### 変えたこと
+- `lib/wayhome.py`: `check_player_photos()`（止める）を `settle_photos()`（写真を外すか URL を残して警告する）に替えた。`photo_problems()` は `{名前: PhotoProblem(理由, 外すか)}` を返す
+  - 外して丸にする: URL が無い・既定のアイコン・404・410。URL を残す: ほかの状態コード・接続の失敗
+  - 接続に失敗したら（`net_retry` が繰り返した後）、残りの人には送らず「確かめていない」と知らせる。全員が時間切れになると、1人 約80秒 × 人数でジョブの上限 30分を超え、結局どのページもコミットされないため
+- `lib/mtsuku.py`・`exam.py`・`study.py` の `prepare()` と帰り道の生成2本・`--check` が `settle_photos()` を使う。ほかの止まる理由は変えていない
+- 生徒の規則（読めなければ名前だけ・知らせない）は同じ。確かめを1回の呼び出しにまとめた。違いは1つで、接続の失敗は今まで例外でページごと止まっていたが、ほかの読めない理由と同じ「名前だけ」になる
+- `regenerate.py`: 生成の出力から決まった書き出しの警告を拾い、ステップの出力 `photo_problems` に出す（同じ行は1つ。飛ばしたページの分は出さない）。終了コードは変えない。書き出しの定数は `lib/wayhome.py` と2か所にあり、同じことを検査で確かめる（読み込むと wayhome の誤りで全ページが止まるため）
+- `regenerate-page.yml`: 段「写真が読めない人を報告」をコミット・push より後に足した。`dry_run` は警告の注釈だけ
+
+### 検証
+- 足した・直した検査: 直す前のコードでは 177件中 19件が落ち（失敗4・エラー15）、直した後は 177件すべて通る（関係する8ファイル）
+- 作業ブランチの `regenerate-page.yml`（8ページ、`dry_run`、`compare_ref` は `origin/cloudflare`〈素の `cloudflare` はランナーに無く失敗するため〉）: success、「compare: 差分なし」、compare_ref の生成の終了コード 0 https://github.com/retroeater/mj/actions/runs/51111266639
+  - 今のデータに写真の読めない人はいないので、段「写真が読めない人を報告」は skipped。段の動きは検査で `run:` を実際に動かして確かめた（`dry_run` は 0 と `::warning::`、ほかは 1 と `::error::`）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
+ガイド文書（この版を写した時点の最新、mj 4c924aef）: https://github.com/retroeater/mj-logs/tree/main/guide/4c924aef
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

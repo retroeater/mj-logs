@@ -1,7 +1,7 @@
 # Claude for Chrome で mj を読むとき（チャット側、PC）
 
-チャット側の主な読み方は mj-logs（`docs/notes/chat-side-operations.md`）。この文書は、PC で Claude for Chrome を使い
-private の `retroeater/mj` を直接読むときの補助の手順。**Chrome を使う前にこの文書を読む。**
+チャット側の主な読み方は、mj を読み取りでつないだ `git clone` と REST（`docs/notes/chat-side-operations.md`「読み方」）。この文書は、PC で Claude for Chrome を使い
+private の `retroeater/mj` をブラウザで読むときの補助の手順。**Chrome を使う前にこの文書を読む。**
 事例と確かめた日付は `docs/notes/handover-archive-2026.md`「docs/notes/chat-side-operations.md から」。
 
 ## 使い方

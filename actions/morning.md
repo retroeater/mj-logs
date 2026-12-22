@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 01:37 JST（見た範囲: 2026-12-21 23:37 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 01:43 JST（見た範囲: 2026-12-21 23:43 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -14,7 +14,10 @@
 - 2026-12-22 14:26 regenerate-page.yml cancelled（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」「wayhome_notice」「houou_seat_issue」 https://github.com/retroeater/mj/actions/runs/50980891798
 - 2026-12-23 00:38 regenerate-page.yml failure（workflow_dispatch・work/1222-uix）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51098307003
 - 2026-12-23 00:55 security-check.yml failure（workflow_dispatch・work/1222-sim）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51102275450
-- 2026-12-23 01:35 regenerate-page.yml in_progress（workflow_dispatch・work/1223-wkp-photo） https://github.com/retroeater/mj/actions/runs/51111266639
+- 2026-12-23 01:41 regenerate-page.yml in_progress（workflow_dispatch・work/1223-wkp-photo） https://github.com/retroeater/mj/actions/runs/51112652764
+- 2026-12-23 01:41 regenerate-page.yml pending（workflow_dispatch・work/1223-wkp-photo） https://github.com/retroeater/mj/actions/runs/51112656627
+- 2026-12-23 01:41 security-check.yml in_progress（workflow_dispatch・work/1222-sim） https://github.com/retroeater/mj/actions/runs/51112813351
+- 2026-12-23 01:42 check-assets.yml in_progress（workflow_dispatch・work/1222-sim） https://github.com/retroeater/mj/actions/runs/51112818807
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -31,10 +34,10 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-GDI-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-02.md
+- CHAT-1223-AUT-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-02.md
 - CHAT-1223-QIZ-11.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-QIZ-11.md
-- CHAT-1223-SNR-25.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SNR-25.md
 - CHAT-1223-WKP-81.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-81.md
+- CHAT-1223-YKW-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YKW-02.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 

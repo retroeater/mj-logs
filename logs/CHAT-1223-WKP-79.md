@@ -92,30 +92,26 @@ Actions の費用を減らす（#564）。通知・同期などの軽いジョ�
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-wkp
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-WKP-79.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-wkp
 - 確認用URL: なし
 - マージ: ログと決定のみ
 - issue: #564（コメントは書いていない）
-- 判断が必要なこと:
-  - 着手せずに止まった。同じ論点の CHAT-1222-SLM-01（work/1222-slm）が #564 で作業中で、止まる条件の1つ目に当たる。どう進めるか
-    - 案A（推し）: SLM-01 の結果を待ち、SLM-01 に無い分だけを続きの指示にする（`check-wayhome` の `check`・`sync-birthday-calendar` の `sync` の実測、全ジョブの表、`research` の打ち切りの調べ）。同じジョブを2つのブランチで変えずに済み、表の倍率に SLM-01 の実測も使える
-    - 案B: SLM-01 を止めて、この指示を新しい Chat-Ref で出し直す。SLM-01 は切り替えのコミットを push 済みなので、その扱いも決める必要がある
-  - 平野さんの決定は「移す案を採る」（この指示）と「検討する」（SLM-01）のどちらか
+- 判断が必要なこと: なし（回答: 2026-12-23、取り下げて SLM-01 に一本化。足りない分は SLM-01 の後の指示で行う）
 - 未確認の項目: 手順1〜3 はすべて未実施（`ubuntu-slim` の所要・道具・料金の原文も確かめていない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 43ce22eb）: https://github.com/retroeater/mj-logs/tree/main/guide/43ce22eb
+ガイド文書（この版を写した時点の最新、mj 4c924aef）: https://github.com/retroeater/mj-logs/tree/main/guide/4c924aef
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/43ce22eb.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

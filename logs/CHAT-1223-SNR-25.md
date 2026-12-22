@@ -113,15 +113,39 @@ Chat-Ref: CHAT-1223-SNR-25
 | (4) ページの生成物に差が出ない | `git diff --name-only origin/cloudflare...HEAD` は 7ファイル（ワークフロー2・文書2・検査1・決定・ログ）で、生成物・生成のコードは 0。生成の入力も変えていないので、作り直しての比べはしていない |
 | (5) 1/1 の月次より前 | 2026-12-23 にマージ |
 
+### 7. マージの後
+
+- cloudflare 4508355200 → 52785d3434（push の直前に fetch と `git merge-base --is-ancestor` を確かめた）。70419fb016 の後の差はログ・決定だけ。check-run「Workers Builds: mj」は completed success
+- cloudflare の ref で `update-sns-book.yml` metrics・dry_run 真 51111122827: success。`metrics` だけが動き、`metrics_pages`・`regenerate` は skipped
+- #797 の公開の条件に済みと書き、#792 にコメント 7959024686。どちらも open のまま
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-snr
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SNR-25.md
+- 比較URL: https://github.com/retroeater/mj/compare/4508355200...52785d3434
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済み（cloudflare に 52785d3434）。条件 (1)〜(5) をすべて満たした
+- issue: #792（着手 7958188189、完了 7959024686）・#797（着手 7958188658、公開の条件に済みと書いた）。どちらも閉じていない
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 書く経路（全員の取得・sync の dry_run 偽）からページのコミットまでの通し。指示どおり流していない。初めて動くのは 2027-01-01 02:00 JST の月次
+  - 1/1 の月次で確かめること: 「月次の運行」の `xmetrics / metrics` と `xmetrics / metrics_pages` が success／cloudflare に `pro/sns/` を作り直したコミットがある／`/pro/sns/tenure/` に行が出ている（「1月の取得後に表示します」が消えている）
+  - `metrics_pages` だけが失敗したときのやり直し: `regenerate-page.yml` を cloudflare で target_page `pro_sns` にして手動実行する（X API は呼ばない）。月次の実行の「Re-run failed jobs」でもよいが、「Re-run all jobs」は使わない（X API をもう一度呼ぶ）
+  - `metrics` が失敗したときはページも作り直されない。【5】を書いた後に止まったなら、`sync` の書く実行（mode metrics・sync 真・dry_run 偽、X API は呼ばない）で【6】を写し直すと、続けてページも作り直される
+  - 生成物に差が出ないことは、差分に生成物・生成のコードが無いことで確かめた（作り直しての比べはしていない）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
+ガイド文書（この版を写した時点の最新、mj 4c924aef）: https://github.com/retroeater/mj-logs/tree/main/guide/4c924aef
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

@@ -6,12 +6,13 @@
 
 ## 読み方
 
-**主な読み方は mj-logs（public、スマホ・PC 共通）。** mj は private（#211）。チャットのセッションに読み取りでつなげば `git clone` と REST（`gh api`、GraphQL は不可）で読める（セッションごと。書き込みは Code）。
+**主な読み方は mj の直接の読み取り（スマホ・PC 共通）。** mj は private（#211）なので、会話の始めに1回、ツール `add_repo`（owner `retroeater`、repo `mj`、access `read`）でつなぐ。`git clone` と REST（`gh api`、GraphQL は不可）で読める（セッションごと。書き込みは Code）。
+mj-logs（public の写し。数分遅れる）で読むのは、mj に無いもの（`actions/`・`chat-ids/`）と、mj をつなげないチャットの予備（`docs/notes/chat-routines.md`「mj・mj-logs を取得できないとき」）だけ。
 会話の始めに、プロジェクトのメモリーの preferences も読む（文書に無い個人の指定はそこにある）。
 
 | 確認したいこと | 手段 |
 | --- | --- |
-| 作業ログ（`docs/logs/`）・ガイド文書 | mj-logs（下の「作業ログの読み方」） |
+| 作業ログ（`docs/logs/`）・ガイド文書・決定（`docs/decisions/`） | mj（下の「作業ログの読み方」） |
 | Actions の実行結果 | `docs/notes/github-actions.md`「チャット側」 |
 | Workers Builds の成否 | `docs/notes/cloudflare.md`「ビルド成否と本番の確認範囲（check-runs）」の「チャット側が成否を確かめるとき」 |
 | issue・コミット・ブランチ | つないだチャットは REST、ほかは Claude Code に `gh api`（REST）/ `git` で確かめさせ、ログに書かせる。PC では Chrome でも読める。コミット履歴を独立に検証するときは `docs/notes/handover-archive-2026.md`「コミット履歴の bundle による検証」（#211） |
@@ -19,19 +20,19 @@
 
 ### 作業ログの読み方
 
-- **サンドボックスに `git clone --depth 1 https://github.com/retroeater/mj-logs.git` で取得して読める（読む前に毎回 `git pull`）。**
-  最新のガイドは `guide/HISTORY` の最後の行の SHA の `guide/<SHA>/`、使用済みの識別子の一覧は `chat-ids/HISTORY` の最後の行の版。取得できるかはチャットごとに違う
-- **平野さんは、指示を貼ったら「開始済み」と伝える**（チャット側が予約で読みに行く: `docs/notes/chat-routines.md`「期日とカレンダー」）。指示の完了報告（最終報告2行目の公開ログの URL）を送ることもある。単発の確認でも作業ログに書かせる。
-  **新しい会話の始めには送らない**: 取得できたチャットは `logs/`・`chat-ids/`・`guide/HISTORY` の最新を自分で読む（話題の前のログは Chat-Ref 系列〈メモリー等の控え〉か `logs/` の新しい順で探す）
-- **取得できないチャットでは `docs/notes/chat-routines.md`「mj-logs を取得できないとき」に従う。ログ・ガイドを読めないまま指示文を書かない**
-- **ログは push のたびに数分以内に写る**（`docs/notes/cloud-sessions.md`「作業ログ」、#298）。
-  **最終報告が出ているはずなのに `## 報告` が仕上がっていない・404 なら、再開の指示を作る前に、Claude Code の画面の最後に最終報告が出ているかを平野さんに確かめてもらう**（#454）。
-  出ていれば写しの漏れ（`## 報告` を貼ってもらう）、出ていなければセッションが止まっている
+- **ガイド文書・決定は clone で読む（読む前に毎回 `git pull`）**: `git clone --depth 1 --filter=blob:none --sparse https://github.com/retroeater/mj` の後、`mj` の中で `git sparse-checkout set docs .claude scripts`
+- **ログは REST で読む**: `gh api "repos/retroeater/mj/contents/docs/logs/<Chat-Ref>.md?ref=<ブランチ>" -H 'Accept: application/vnd.github.raw'`。
+  `ref` は作業ブランチと `cloudflare` の両方を試し、違えば新しい方を使う（マージ済みのブランチは古い版のまま残ることがある。日時は `gh api "repos/retroeater/mj/commits?path=<パス>&sha=<ブランチ>&per_page=1" --jq '.[0].commit.committer.date'`）。作業ブランチの一覧は `gh api repos/retroeater/mj/git/matching-refs/heads/work --jq '.[].ref'`
+- **平野さんは、指示を貼ったら「開始済み」と伝える**（チャット側が予約で読みに行く: `docs/notes/chat-routines.md`「期日とカレンダー」）。指示の完了報告（最終報告2行目の公開ログの URL）を送ることもある。その URL の Chat-Ref のログを mj で読む。単発の確認でも作業ログに書かせる。
+  **新しい会話の始めには送らない**: チャットが最新のガイドとログを自分で読む（話題の前のログは Chat-Ref 系列〈メモリー等の控え〉か、`docs/logs/` と作業ブランチの名前の `MMDD` で探す）
+- **mj をつなげない・読めないチャットでは `docs/notes/chat-routines.md`「mj・mj-logs を取得できないとき」に従う。ログ・ガイドを読めないまま指示文を書かない**
+- **最終報告が出ているはずなのに `## 報告` が仕上がっていない・どの `ref` でも 404 なら、再開の指示を作る前に、Claude Code の画面の最後に最終報告が出ているかを平野さんに確かめてもらう**（#454）。
+  出ていれば `## 報告` を貼ってもらい、出ていなければセッションが止まっている
 - **申告をそのまま信じない。** ログ・ブランチ・issue に実行の痕跡があるかを先に確かめる
 - **ガイド文書は、ログを読んだその場で必要なもの（マージを伴う指示なら CLAUDE.md「ブランチ運用」）を読む**。
-  **ガイドの版（`guide/<SHA>`）が前に読んだ版と違えば、指示文を作る前に `docs/instruction-template.md` を読み直す**
-- **ブランチ名は `## 報告` の「ブランチ:」か比較 URL から取り、推測で組み立てない（指示文でも）。** mj-logs に無いログ（写し漏れ）は mj の
-  `blob/<作業ブランチ、マージ後は cloudflare>/docs/logs/<Chat-Ref>.md`。開けなければ Code に `git log --all --grep=<Chat-Ref> --oneline` で確かめさせる
+  **`docs/instruction-template.md` の版が前に読んだ版と違えば、指示文を作る前に読み直す**。版は、その文書を最後に変えたコミット（上の日時のコマンドを `sha=cloudflare`・`--jq '.[0].sha'` で打つ。浅い clone の `git log` は違うコミットを返す）
+- **ブランチ名は、送った指示文の「作業ブランチ:」の行・`## 報告` の「ブランチ:」・比較 URL・上の一覧から取り、推測で組み立てない（指示文でも）。**
+  ログが見つからなければ Code に `git log --all --grep=<Chat-Ref> --oneline` で確かめさせる
 - 貼られた `## 報告` は「ログ:」の URL の Chat-Ref で見分け、見分けられなければ読む前に平野さんに確かめる
 - **ログは `## 報告` だけで足りる。** 全体を貼ってもらうのは「報告だけでは判断できない」と明示して頼んだときに限る
 - ログの「指示」欄の末尾が、送った指示文の末尾と一致しているかを確かめる
@@ -39,7 +40,7 @@
 ## セッション識別子の確認
 
 - 識別子の形は CLAUDE.md「Chat-Ref」
-- **最初の識別子は、読んだログの末尾の「使用済みの Chat-Ref 識別子」の一覧に無いものを選ぶ**（`MMDD` を問わない）。
+- **最初の識別子は、mj-logs（clone の仕方は `docs/notes/chat-routines.md`「mj・mj-logs を取得できないとき」の2）の `chat-ids/HISTORY` の最後の行の版（`chat-ids/<SHA>.md`）の一覧に無いものを選ぶ**（`MMDD` を問わない。mj の浅い clone では全履歴の一覧を作れない）。
   一覧は写した時点のもので、以後に始まったセッションは載らないことがある。**本命は受け手側の確認**（CLAUDE.md「Chat-Ref」節）
 
 ## Claude Code とのやり取り
@@ -63,7 +64,7 @@
 | 記事・外の事例から改善案・活用案を平野さんに出す（指示文を作らない相談も） | `docs/notes/chat-routines.md`「指示の種類ごとの確かめ」の活用案の項、docs/decisions の検索（下の「平野さんの判断とマージの許可」） |
 | マージ・ブランチ操作を含む指示 | CLAUDE.md「ブランチ運用」（**必ず読む**、#313） |
 | ワークフローを変える指示、Actions の実行結果・失敗通知 | `docs/notes/github-actions.md`「チャット側」 |
-| ガイド4文書を直す・ワークフローを変える指示 | mj-logs の `guide/<SHA>/.claude/rules/` の当たる rule（一覧は `docs/notes/skills.md`「rules（.claude/rules/）」） |
+| ガイド4文書を直す・ワークフローを変える指示 | mj の `.claude/rules/` の当たる rule（一覧は `docs/notes/skills.md`「rules（.claude/rules/）」） |
 | /live の【3】・`update-live-channel.yml` に触れる | `docs/notes/live-channel-write.md`「チャット側の指示」 |
 | `.claude/` の hook・settings を変える | `docs/notes/skills.md`「git の hook（mj-git-guard）」 |
 | 告知の期間に、告知に挙げるページ・機能を変える | `docs/notes/page-announcement.md`「進め方」 |
