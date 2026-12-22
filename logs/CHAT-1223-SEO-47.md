@@ -85,6 +85,24 @@ Chat-Ref: CHAT-1223-SEO-47
 - 決定: docs/decisions/seo-bing.md に「2026-12-23（CHAT-1223-SEO-47）」の節を足した。指示文は「SEO-46 の『検索数を見てから始める』が済んだと分かるように書く」だが、docs/decisions/README.md は「実装が済んだかどうかの追記はしない」とするため、古い行には注記せず、新しい節の側に「SEO-46 の…を受け、検索数を見て決めた」と書いた（記述同士の食い違いはルールの側を優先）
 - 3. #283 にコメント（https://github.com/retroeater/mj/issues/283#issuecomment-7963784544 ）。本文・状態・ラベルは変えていない
 - check-assets.yml を ref work/1223-seo-title で手動実行（実行 51143180218、head 6287c23083）: success
+- 取り込み: push 直前の再 fetch で cloudflare が2回進んでいた（4c887ce55e → 3781ae0d67 → 3dfa696a5f。SIM・UIX・WKP の作業）。どちらも `git merge origin/cloudflare` で衝突無し。取り込み後の全テストは OK（skipped 1）。check-assets の success（6287c23083）の後に変わったのは取り込みとログだけ
+- マージ: `git push origin work/1223-seo-title:cloudflare` の出力は `3dfa696a5f..d4f3d3fedf  work/1223-seo-title -> cloudflare`
+- 本番の確かめ（2026-12-22T19:05Z、UA に `mj-internal`）: `https://ryoei.pro/houou/` の `<title>鳳凰戦 成績・ランキング・順位変動 | 日本プロ麻雀連盟 | ryoei.pro</title>`、og:title「鳳凰戦 | 日本プロ麻雀連盟 | ryoei.pro」。`https://ryoei.pro/ouka/` の `<title>女流桜花 成績・ランキング・順位変動 | 日本プロ麻雀連盟 | ryoei.pro</title>`、og:title「女流桜花 | 日本プロ麻雀連盟 | ryoei.pro」。本番の HTML で確かめた（ブラウザの見え方・検索結果の表示は見ていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-seo-title
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SEO-47.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-seo-title
+- 確認用URL: プレビューは使っていない（本番の HTML で `houou/`・`ouka/` の `<title>` を確かめた。見た目の変化は無い）
+- マージ: 済（d4f3d3fedf）
+- issue: #283（コメント）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 検索結果で押される割合の変化（Search Console・Bing の次の月次の取得で見る。この指示では測っていない）
+  - 決定の記録は、指示文の「SEO-46 の行が済んだと分かるように」でなく、docs/decisions/README.md の「実装が済んだかの追記はしない」に従い、新しい節の側から指した（仮置き。古い行にも注記するなら次の指示で）
+- エラー: なし
 
 <!-- guide-links -->
 ---

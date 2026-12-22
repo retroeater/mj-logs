@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 04:04 JST（見た範囲: 2026-12-22 02:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 04:08 JST（見た範囲: 2026-12-22 02:08 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -24,10 +24,6 @@
 - 2026-12-23 03:39 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138738428
 - 2026-12-23 03:39 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138742400
 - 2026-12-23 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/51143136118
-- 2026-12-23 04:00 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1223-aiv-ref） https://github.com/retroeater/mj/actions/runs/51143206452
-- 2026-12-23 04:02 fetch-redirect-counts.yml pending（workflow_dispatch・work/1223-aiv-ref） https://github.com/retroeater/mj/actions/runs/51143549635
-- 2026-12-23 04:03 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51143896634
-- 2026-12-23 04:03 regenerate-sitemap.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51143896582
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -35,8 +31,8 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分22秒） https://github.com/retroeater/mj/actions/runs/50857468927
-- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分22秒） https://github.com/retroeater/mj/actions/runs/51132657339
+- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分16秒） https://github.com/retroeater/mj/actions/runs/50857468927
+- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分16秒） https://github.com/retroeater/mj/actions/runs/51132657339
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
@@ -45,8 +41,6 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1223-AIV-04.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-04.md
-- CHAT-1223-GMF-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
-- CHAT-1223-SEO-47.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SEO-47.md
 - CHAT-1223-WKP-84.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-84.md
 - CHAT-1223-YTA-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YTA-02.md
 
@@ -120,14 +114,14 @@
 
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/713
-- 【新】#691 /live の掲載の保留（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/691
+- 【新】#691 /live の掲載の保留（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/691
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/572
 - 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/545
 - #506 予約実行の起動（最終更新 2026-12-21） https://github.com/retroeater/mj/issues/506
-- #481 予定表の変化（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/481
-- 【新】#475 /live の未登録の名前（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/475
+- 【新】#481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
+- 【新】#475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
 - 【新】#426 道場部ゲストの取り込み（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/426
 - #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-21） https://github.com/retroeater/mj/issues/357
 
@@ -337,6 +331,7 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1223-MBF-01（着手 2026-12-23） スマホの小さい直し4件（ロゴの押せる範囲・404の入口・ログの検索欄の案内文・番組の検索欄の枠）／判断: 4件をこの形で cloudflare へマージしてよいか（推奨: マージする。止まる条件はどれにも当たらず、生成物の差分は log/ の案内文の1行だけ） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-01.md
+- CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
 - CHAT-1223-GHF-01（着手 2026-12-23） check-assets の所要が延び直した原因を調べ、60秒以内に戻す／判断: 直した後の8回のうち7回は60秒以内、遅い側のランナーに当たった1回が63秒（課金2分）だった。残りをどうするか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-01.md
 - CHAT-1223-EKS-16（着手 2026-12-23） 番組の見出しの写真のリンクの直し（#785、work/1221-eks）を、cloudflare を取り込んで確かめ直してからマージし、#785 を閉じる／判断: #785 の (1) をどう直すか。WebKitGTK で全 105 ページを測ると、丸だけが次の行に回るページは 360px で 13、390px で 8 … https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-16.md
 - CHAT-1223-ABT-01（着手 2026-12-23） 済んだ issue 3件を閉じ、「このサイトについて」/about/ の公開と ⓘ の入口をプレビューまで作る／判断: ⓘ（#746）を先頭の版から外した。未マージの work/1223-mbf が帯の同じ節（ロゴの押せる範囲）と design.md の同じ行を変えていて、止ま… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-01.md
@@ -368,6 +363,6 @@
 
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）
 - 「記事」シートの確かめ（「表示」が空）: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）
-- /live の掲載の保留: 4件（2026-12-22 の時点） https://github.com/retroeater/mj/issues/691
+- /live の掲載の保留: 5件 https://github.com/retroeater/mj/issues/691
 - ログの毎日確かめる投稿: 11件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）

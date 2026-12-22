@@ -1,7 +1,7 @@
 # CHAT-1223-GMF-01
 
 - 着手日時: 2026-12-23
-- 対象issue: 起票予定
+- 対象issue: #800
 - ブランチ: work/1223-gmf
 - 着手時HEAD: c7c4f6c2d4
 
@@ -63,13 +63,77 @@ Chat-Ref: CHAT-1223-GMF-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット・識別子 GMF の使用はどちらも0件。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無し
+- 同じ目的の issue: 「見た 印」「視聴済み」「視聴」「既読」「ゲーミフィケーション」「見た回数」などで検索し、無し（#748 は更新情報の未読・既読で別）。#800 を起票し着手中を書いた
+- 4番組とも、一覧は `video_wayhome.js`、各話は `wayhome_episodes.js` を読む（HTML で 48・62・14・41 ファイル）。前提どおり
+- 未マージの work/ との重なり
+  - work/1221-eks（#785）: `generate_wayhome_episodes.py` の `build_body_html()`、`style.css` の `.mj-video-hero-title`・`.mj-video-player-link` の節、`wayhome/*.html`、`video-wayhome.md` の別の行。**同じ関数・節を触らない作りにした**（生成スクリプトと4番組の HTML は変えず、JS が後から足す）。止まる条件に当たらない
+  - work/1221-top: `style.css` のナビの節、`new-page-checklist.md` の localStorage の「保存する項目」の行。別の行に足した
+  - 番組の JS を変えているブランチは無し
+
+### 作り
+
+- 保存は `mj:watched-videos`（動画ID の配列）。2つの JS に同じ関数を持つ（`replaceWithInitial` と同じ流儀。同じことはテストが見る）
+- 4番組の HTML は変わらないので、シートからの再生成は要らず、していない。生成物の差分は `about/index.html` と `style.min.css` だけ。サイトマップの更新日も変わらない
+
+### 検証
+
+- `python3 scripts/run_tests_parallel.py`: 3979件 OK。`node --test scripts/tests/js/*.test.js`: 436件 pass・0 fail（うち新しい `video_watched.test.js` は10件）
+- Workers Builds: mj は success。プレビューを Playwright（Chromium）の 360・390・1280px で確認。コンソールのエラーは、セッションのネットワークが止める計測のスクリプトだけ
+  - 一覧（4番組）: 0回は印なし・総再生時間だけ、3回は「3回見た・…」、全部は 47・61・13・40回で印の数と一致（一覧に無い ID を混ぜても数えない）。印は写真の左上から 6px・24×24px
+  - 各話: 「見た」は「▶ 再生」と同じ行（360px でも1行）で 89×44px。付け外しで幅・位置は変わらない
+  - 「▶ 再生」→「戻る」で一覧に印と「1回見た」。検索で0件に絞っても回数は同じ。中ボタンでも付く。キーボード（Space）で外せる
+  - 女流勉強会: 「メンバー限定」の回は今は0件なので札を差し込んで確かめた。札の下 6px に印が出て、札とも再生時間とも重ならない
+  - 読み込みのずれ（JS を1.5秒遅らせた 390px）: 0回の一覧・各話は 0。見た回のある一覧だけ 0.0205（総再生時間が見出しの横から下の行へ回り、並びが 19px 下がる）
+- WebKitGTK 390px（study の一覧と各話）: 印 24×24px・写真の左上から 6px、ボタン 88×44px で、Chromium と同じ見え方
+- 画像: `docs/logs/CHAT-1223-GMF-01/`（`list-<番組>-<0・some・all>-<幅>`、`episode-<off・on>-<幅>`、`back-<幅>` は「戻る」の後、`study-members-390` は札を差し込んだもの）
+
+### 自己レビュー
+
+新しい文脈のサブエージェントに `git diff origin/cloudflare...HEAD` を1回見せた。要修正は0件。
+
+| 指摘 | 扱い |
+|---|---|
+| 狭い幅で「N回見た・」が付くと並びが約19px 下がる（前提の「ずれない」と食い違う） | 意図どおり（「0回なら今のまま」と両立しないため。「未確認の項目」に仮置きとして書いた） |
+| video-wayhome.md の幅の記述が実測と違う（360px の exam でも下がり、375px の mtsuku・study では下がらない） | 直した（文書） |
+| JS のテストは生成側のクラス名の変化に気づけない（提案） | 見送り（#800 にコメント） |
+| localStorage の一覧で「見た」が「保存する項目」の列挙の外（提案） | 意図どおり（work/1221-top が同じ行を変えているため） |
+| 「保存データを消す」を置かない理由を足す（提案） | 直した（文書） |
+
+レビューの後に、作業中に push された work/1223-mbf（`style.css` の番組の検索欄・404・ナビ）と work/1223-abt（/about/ の公開。`generate_about_page.py` の冒頭と `render()`、`style.css` のナビ）を確かめた。この指示が変えた節・関数（`RECORDS`・`.mj-video-watched*`・`--mj-v-check`）とは別で、止まる条件に当たらない。origin/cloudflare との試しのマージ（`git merge-tree`）も衝突なし。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-gmf
+- ログ: https://github.com/retroeater/mj/blob/work/1223-gmf/docs/logs/CHAT-1223-GMF-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-gmf
+- 確認用URL: プレビューあり（URL は最終報告）。4番組の一覧と各話、/about/ の「記録の扱い」。この版の印: 各話の「▶ 再生」の行の末尾に「見た」のボタンがある
+- マージ: 未（平野さんの判断待ち）
+- issue: #800（起票）
+- 判断が必要なこと:
+  - cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま）
+  - /about/ の「記録の扱い」に足した文面でよいか:「番組の「見た」の印: 「▶ 再生」か「見た」を押した回を、この端末のブラウザにだけ保存し、一覧の印と見た回数を出すのに使います。サーバーには送りません。各話のページの「見た」をもう一度押すと消えます。ほかの端末には引き継がれません。ブラウザでこのサイトのデータを消すと、すべて消えます。」（別の系列の work/1223-abt が /about/ の公開を進めている）
+- 未確認の項目:
+  - 仮置き: 「N回見た」を足すと、スマホの幅では総再生時間が見出しの下の行へ回り、一覧が 19px 下がる（番組と幅による。0回の表示を今のままにするため）／ほかの案: スマホではいつも見出しの下の行に出す（ずれは無くなるが、0回の端末の表示も変わる）／戻し方: `style.css` の `.mj-video-episodes-total` を狭い幅で1行分の幅にする
+  - 仮置き: PC の幅では「N回見た・総再生時間 …」は見出しの下でなく横に出る（今の総再生時間と同じ位置）／ほかの案: PC でも下の行に出す（0回の表示も変わる）／戻し方: 同上を全部の幅で
+  - 仮置き: 「見た」のボタンは「決勝戦を見る」の右、行の末尾に置く（先に出ているボタンを動かさないため）／ほかの案: 「▶ 再生」のすぐ右／戻し方: `wayhome_episodes.js` の `append` を変える
+  - 仮置き: 女流勉強会の「メンバー限定」の札のある回は、印を札の下に置く（今は0件）／ほかの案: 右上／戻し方: `style.css` の1規則
+  - プロテストは「全13本」に対して「N回見た」と出る（指示の語のまま）
+  - iPhone の実機: 平野さんがプレビューで「▶ 再生」（YouTube のアプリが開く場合も）を押してサイトに戻り、「見た」と一覧の印が付いているかを見れば済む。長押しのメニューから開いた再生では付かない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
+ガイド文書（この版を写した時点の最新、mj 3dfa696a）: https://github.com/retroeater/mj-logs/tree/main/guide/3dfa696a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
