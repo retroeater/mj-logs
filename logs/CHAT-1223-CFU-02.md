@@ -111,6 +111,25 @@ Chat-Ref: CHAT-1223-CFU-02
   ```
 
   取り込んだ後のテスト: Python 3958件 OK、JS 426件・Worker mj-ask 417件 pass。取り込んだ分に旧い JSON の場所を読む所は無し
+- マージ: `git push origin work/1223-cfu-redir:cloudflare`（b3ad48844f）。直前の取り込み（3023755a0b）で check-assets success（実行 51136389575）、pro_pages・log_pages・saikyo_pages・top_page の dry_run「変わったファイル 0 件」（実行 51136393338）。その後に入ったのは別の指示のログと bot の lastmod だけ
+- 本番の確かめ: Workers Builds success。反映の途中（03:32 JST ごろの数十秒）は新旧の版が混ざり、`/pro/` の検索・`/live/` の人名候補・比較ページがデータを読めなかった（比較ページは「選手のデータを読み込めませんでした」）。03:33 JST に取り直すと、プレビューと同じ URL・同じ操作の結果がすべて一致し、転送の食い違いも 0 件（在籍者 1,097 件を含む）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-cfu-redir
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-CFU-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-cfu-redir
+- 確認用URL: https://ryoei.pro/pro/ryoei.hirano.30 （「/」付きへ移る）、https://ryoei.pro/pro/compare/
+- マージ: 済（b3ad48844f）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 旧い JSON の 301（4行）を外す日: 2027-01-22 を過ぎたら（入れた日 2026-12-23）。外すものは docs/notes/redirects.md「別名」の表にある。カレンダーの予定はチャット側で作る
+  - `_redirects` の行数は、静的 1,346 → 252、動的 19 → 20
+  - 反映の途中の数十秒だけ、本番で選手の検索・人名候補・比較ページのデータが読めなかった。いまは直っている
+  - `.github/workflows/regenerate-saikyo.yml` のコメントに旧い場所 `pro/plans.json` が1か所残る（動きには影響しない。次にこのワークフローを変える指示で直す）
+- エラー: 全ページの dry_run の新旧の比べだけ、比較先の指定の誤りで失敗した。生成は成功し、変わったファイルは 0 件（経過）
 
 <!-- guide-links -->
 ---
@@ -121,4 +140,4 @@ Chat-Ref: CHAT-1223-CFU-02
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/f6aa1a3b.md
