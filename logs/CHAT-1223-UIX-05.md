@@ -1,0 +1,69 @@
+# CHAT-1223-UIX-05
+
+- 着手日時: 2026-12-23
+- 対象issue: なし
+- ブランチ: work/1223-uix
+- 着手時HEAD: 0593d20894
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：CHAT-1223-UIX-02（タイトル戦の写真カードの期・名前の下の暗さ）を cloudflare へマージする
+
+Chat-Ref: CHAT-1223-UIX-05
+
+マージ: 承認済み（チャットで）
+
+貼る時機: いつでも
+
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1223-uix を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1223-uix への push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+作業ブランチ: クラウドセッションで実行する。未マージの work/1223-uix を続けて使う（CHAT-1223-UIX-02 の2件をマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1223-UIX-02 で判断待ちにした2件（現タイトルホルダーのカードの帯に期・写真カードの名前の下の暗さ）を本番に入れる。
+
+### 決定（2026-12-23、平野さん）
+- CHAT-1223-UIX-02 の案15・16を、プレビューの形のまま cloudflare へマージしてよい（マージの可否を単独で聞いた答え）
+- 名前の下の暗さは、同じ値を共有する最強戦・放送対局・Mつく・女流勉強会・プロテストの写真カードにも効かせたままでよい（範囲を伝えたうえでのマージの承認）
+
+### 前提（チャット側。平野さんの決定ではない）
+- チャット側で 2026-12-23 01:25 ごろに origin/cloudflare（f7e53e0cb）との取り込みを試算した: 衝突は `docs/decisions/site-review.md` だけ（末尾への追記どうしの見込み。要確認）。取り込んだ後の `title/index.html` に、期の入った帯が残っていた
+- 先に CHAT-1223-UIX-04（work/1222-uix）がマージされていることがある。両方が `style.css`・`style.min.css`・`docs/decisions/site-review.md` を変えるが、規則は別の箇所。どちらが先でもよい
+- マージの後、`scripts/generate_title_pages.py` の変更を受けて `regenerate-page.yml` が title/ を作り直す見込み（範囲は実物で確かめる）。前の再生成より後のシートの変更も一緒に出る。それは想定どおりとして扱う
+- 年で絞ったときのカードの帯の順（「WRCリーグ 第19期」）は変えない（平野さんに別に伺う）
+
+## 手順
+1. CHAT-1223-UIX-02 のログの `## 報告` の状態の末尾に ` / 続き: CHAT-1223-UIX-05` を足す（`## 指示` 欄は変えない）。`docs/logs/CHAT-1223-UIX-02/` の画像のフォルダを消す
+2. origin/cloudflare を取り込み、衝突を下の「止まる条件」のとおりに解く。解いた後に、衝突の印が0であることと、`title/index.html` の現タイトルホルダーの全カードの帯に期（西暦の大会は年）が入り、cloudflare 側の優勝者の並びと一致することを確かめる
+3. 全テスト（Python・JS）と check-assets（作業ブランチで手動実行）を通してから cloudflare へマージする。マージの後、本番の `/title/`・放送対局の個別ページ・最強戦の卓のページで変更が出たことと、自動の再生成の後も帯の期が残っていることを確かめる。15分で本番が古いままなら判断待ちにせず「未確認の項目」に回して完了にする
+
+## 止まる条件
+- 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- 取り込んだ後のテストか check-assets が落ち、原因がこの2件にあって、生成物・画面を変えないと直せない
+- CHAT-1223-UIX-02 の2件に無い見た目の変更が要る
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+- マージは冒頭の「マージ:」の行のとおり（ドキュメントのみの変更は、完了したら行が無くてもマージしてよい）
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-05.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj af496bf0）: https://github.com/retroeater/mj-logs/tree/main/guide/af496bf0
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
