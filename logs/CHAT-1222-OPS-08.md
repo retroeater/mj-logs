@@ -125,6 +125,11 @@ https://github.com/retroeater/mj/issues/677#issuecomment-7938906618 に材料を
 - `python3 scripts/run_tests_parallel.py`（`discover` と同じ件数であることを確かめて並行に回す。check-assets と同じ）: 3823件 OK、23秒
 - check-assets.yml の作業ブランチでの手動実行: 50984773232（4e34756e6f）success
 
+### マージ
+
+- `git push origin work/1222-ops-routines:cloudflare`: `0b120bbec3..a7bc2415fc`（fast-forward。取り込みの衝突は無し）
+- 差分は docs だけで、約2分待っても check-run とワークフローは起動されなかった。生成物の変更は無し
+
 ## 報告
 
 - 状態: 判断待ち
@@ -132,7 +137,7 @@ https://github.com/retroeater/mj/issues/677#issuecomment-7938906618 に材料を
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-routines
 - 確認用URL: なし
-- マージ: 済（下の「マージ」の行）
+- マージ: 済（a7bc2415fc。`0b120bbec3..a7bc2415fc` の fast-forward。文書だけで、生成物の変更は無し）
 - issue: #677・#426 にコメントを足した（本文・状態・ラベルは変えていない）
 - 足した項目: docs/notes/chat-routines.md「指示の種類ごとの確かめ」に、Claude API のモデルを替える指示の1項目（同じ趣旨の項目は無かった。文面は前提の案のまま）
 - 手で直した 12/28（桜川姫子）の動き:
