@@ -69,8 +69,8 @@ CHAT-1223-AIV-01 の3案（HTML の文字だけを読む AI が、選手名・�
 
 ### 取り込みと作り直し
 
-- origin/cloudflare を2回取り込んだ（fc167c131e、作業中に進んだ分）。2回目はクイズの変更だけで衝突なし
-- 1回目の衝突は生成物の `pro/` の6ページだけ（写真か予定の行。両側が別の日付のデータで作ったもの）。cloudflare 側を採り、下の作り直しで確かめた。コード・CSS の衝突と、手での書き換えは無い（したがって追加のレビューは受けていない）
+- origin/cloudflare を3回取り込んだ（fc167c131e、e820dc3056、70ea8fd588）。2回目はクイズの変更だけ、3回目は WKP-81 のログ1件だけで、どちらも衝突なし
+- 1回目の衝突は生成物の `pro/` の6ページだけ（「今後の予定」の行）。cloudflare 側を採り、下の作り直しで確かめた。コード・CSS の衝突と、手での書き換えは無い（したがって追加のレビューは受けていない）
 - 頭の1字を本文に書く生成は増えていない（`is-initial` と `[:1]` を `scripts/generate_*.py`・`scripts/lib/` で検索）。live の `search.json` と番組の写真の変更は、AIV-01 の行と両立している
 - `regenerate-page.yml` を `all` で作業ブランチに実行（run 51116074028、success）。結果は「変更なし」で、取り込んだ後の生成物は、全ページで作り直した結果と同じ（衝突の6ページを含む）
 
@@ -81,16 +81,42 @@ CHAT-1223-AIV-01 の3案（HTML の文字だけを読む AI が、選手名・�
 - (c) 決勝に出て優勝の無い179人: 見出しは全員「決勝進出」、ページに「獲得タイトル」の語は 0。優勝のある119人は「獲得タイトル」のまま。決勝に出ていない801人はどちらも無し
 - (d) 大会ページの368行のうち345行に年が1回ずつ。残る23行は期が西暦の2大会
 - (e) origin/cloudflare との差分: 頭文字 2,128行/1,487ファイル、決勝進出の説明文 537行/179・見出し 179行/179、年 19行/19（うち11は頭文字と同じ行）、lastmod 1,253行/6、ほかはスクリプト・テスト・CSS・docs。範囲の外の行は 0（日付・シートの変化の行も、両側がそろったので 0）
+- 2回目の取り込みの後にもう一度: Python 3893件 OK、JS 402件 pass、失敗0
+- 画像のフォルダを消した後の check-assets（run 51117299655、bc79a1c640）は success。その後に足したのは他セッションの作業ログ1件だけ
+
+### マージと本番
+
+- push の範囲: `70ea8fd588..af496bf0fa`（work/1223-aiv → cloudflare）
+- Workers Builds は success。マージで起動した `regenerate-page.yml`（run 51117730795）は success・「変更なし」、サイトマップの lastmod の同期（run 51117730718）も success。どちらもコミットを作っておらず、3案は元に戻っていない
+- 本番を未使用のクエリ付きで読んだ（すべて 200、マージした版のファイルと中身が一致。`style.min.css` も一致）
+  - `/title/houou/`: 年 42か所、頭文字の丸 14個はすべて `data-initial` があり中身は空
+  - `/pro/ryoei.hirano.30/`: 見出し・説明文が「決勝進出」、「獲得タイトル」は 0
+  - `/live/`: 頭文字の丸は無い（直す前の版にも無い。放送対局で丸があるのは回ごとのページ）。代わりに `/live/gpmax/10/b16-b.html`（200、手元と一致）で、`data-initial` があり中身が空なのを確かめた
+- 本番を Chromium 390px で開き、3ページとも崩れ・横のはみ出し・JS のエラーなし。丸の字は CSS で描かれ、大会ページの行の高さは 56px のまま
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aiv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AIV-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aiv
+- 確認用URL: 本番に反映済み。見るページは `/title/houou/`（印: 第42期の行の右端に灰色の「2026年」）と `/pro/ryoei.hirano.30/`（見出しが「決勝進出」）
+- マージ: 済（af496bf0fa）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - iPhone の実機の Safari での見え方（決定で、マージの前の確かめは待たないとしたもの。平野さんが本番の `/title/houou/` を開いて丸と年を見れば済む）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj af496bf0）: https://github.com/retroeater/mj-logs/tree/main/guide/af496bf0
+ガイド文書（この版を写した時点の最新、mj 7b77a61b）: https://github.com/retroeater/mj-logs/tree/main/guide/7b77a61b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

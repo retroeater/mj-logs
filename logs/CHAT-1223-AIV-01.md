@@ -143,21 +143,14 @@ AIO の改善案20個（2026-12-22 のチャット、識別子 AIV）の3・4・
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了 / 続き: CHAT-1223-AIV-02
 - ブランチ: work/1223-aiv
-- ログ: https://github.com/retroeater/mj/blob/work/1223-aiv/docs/logs/CHAT-1223-AIV-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AIV-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aiv
 - 確認用URL: プレビューあり（URL は最終報告）。見るページは `/title/houou/`（印: 第42期の行の右端に灰色の「2026年」）と、`/pro/ryoei.hirano.30/`・`/pro/taku.ayukawa.19/`（面の見出しが「決勝進出」）
-- マージ: 未（平野さんの判断待ち）
+- マージ: 済（af496bf0fa、CHAT-1223-AIV-02）
 - issue: なし
-- 判断が必要なこと:
-  - 案3・4・5をマージしてよいか。3案とも入れた。外した型は無い
-    - 案3: 丸の字・位置・大きさ・色は、撮り比べた全ページで直す前と同じ
-    - 案4: 優勝の無い179人の説明文と見出しが「決勝進出」になった
-    - 案5: 21大会の345行に年が付いた。期が西暦の2大会（23行）には付けていない
-  - 指示文に無い追加を1つ入れた: 幅が足りないとき（文字の拡大か、320px ほどの狭い画面）は、年を名前の次の段の右端へ回す。回さないと、文字の拡大 200% で名前が1字ずつ縦に折れるため
-  - 差分の「想定外」が119行（29ファイル）ある。シートの変化ではなく、生成した日が1日進んだ分（今日の誕生日・終わった予定など）と確かめたので、止めずに進めた。内訳は「経過」の「生成物と差分」
-  - マージの指示では、cloudflare を取り込んだ後に live_pages の再生成が要る（作業中に cloudflare 側で放送対局のページの形が変わったため。今の時点で衝突は無い）
+- 判断が必要なこと: なし（回答: CHAT-1223-AIV-02 でマージ）
 - 未確認の項目:
   - iPhone の実機の Safari での見え方（WebKitGTK の 390px では確かめた）。平野さんがプレビューを見るときに、大会ページの丸と年を見れば済む
 - エラー: なし
@@ -165,12 +158,12 @@ AIO の改善案20個（2026-12-22 のチャット、識別子 AIV）の3・4・
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
+ガイド文書（この版を写した時点の最新、mj 7b77a61b）: https://github.com/retroeater/mj-logs/tree/main/guide/7b77a61b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

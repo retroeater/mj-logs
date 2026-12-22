@@ -77,16 +77,23 @@ CHAT-1223-UIX-02 で判断待ちにした2件（現タイトルホルダーの�
 - 帯: 麻雀日本シリーズ2026＝多井隆晴 / 第51期 王位戦＝石川正明 / 第1期 鳳匠戦＝清水香織 / 第24期 プロクイーン＝西嶋ゆかり / 第43期 十段戦＝岡本和也 / 第39期 新人王戦＝山本涼介 / 第12期 桜蕾戦＝夏目一花 / 第12期 若獅子戦＝安東郁敬 / 第19期 WRCリーグ＝紺野真太郎 / 第7期 WRC-Rリーグ＝小川尚哉 / 第5期 小島武夫杯帝王戦＝阿久津翔太 / 第2期 昇龍戦＝山脇千文美 / 第4期 紅龍戦＝伊達朱里紗 / 第34期 麻雀マスターズ＝渡辺太 / 第6期 鸞和戦＝白鳥翔 / 女流プロ麻雀日本シリーズ2026＝御崎千結 / 第16期 麻雀グランプリMAX＝紺野真太郎 / 第42期 鳳凰戦＝白鳥翔 / 第3期 達人戦＝森山茂和 / 第20期 女流桜花＝清水香織 / 第4回 リーチ麻雀世界選手権＝内川幸太郎
 - テスト: Python 3,885件・JS 402件、失敗 0
 
+### 2回目の取り込み
+
+- check-assets（run 51117956265、2912201c08）は success だったが、その間に cloudflare が進んだ（af496bf0fa。CHAT-1223-AIV-01・02 の、頭の1字を CSS で描く直しと、大会ページの行の年）。取り込み直した
+- 衝突: `style.min.css` と生成物の `title/index.html`。`style.css`・`generate_title_pages.py` は衝突なし。どちらも docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」のとおりに解いた
+  - `style.min.css`: cloudflare の版を採り、`build_style_min.py` で書き出し直した
+  - `title/index.html`: cloudflare の版を採ってコミットし、`regenerate-page.yml` を作業ブランチで実行（`title_pages`、run 51118318187）して生成し直した。変わったのはこの1ファイルだけ
+- 生成し直した `title/index.html`: 21枚すべての帯に期・年がある。行き先と名前の並びは cloudflare の版と同じで、帯と代替文字のほかは一字一句同じ（cloudflare 側の頭の1字の新しい形も残っている）。衝突の印 0
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj af496bf0）: https://github.com/retroeater/mj-logs/tree/main/guide/af496bf0
+ガイド文書（この版を写した時点の最新、mj 7b77a61b）: https://github.com/retroeater/mj-logs/tree/main/guide/7b77a61b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/af496bf0/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/7b77a61b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
