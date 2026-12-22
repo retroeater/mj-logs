@@ -160,13 +160,37 @@ push で起動した `sync` の直近25回のうち24回は「再生成に任せ
 
 2回目の取り込みでも同じ文書の末尾で CHAT-1223-AUT-02・AUT-03 の節と衝突し、同じ形で両方を残した（AUT の2節が先、「CHAT-1223-WKP-84、#564」の節が後）。
 
+### マージとその後
+
+- テスト全件 OK（取り込み前後とも。3,968件）、check-assets は 2c12047030 で success。cloudflare へ push（`4c887ce55e..2c12047030`）。Workers Builds は `mj`・`mj-ask` とも success
+- このマージ自体は再生成の対象の変更を含まず、起動しなかった。マージの後に最初に動いた push の再生成（51143896634、別の系列のマージ、範囲 3dfa696a5f..d4f3d3fedf）は success。チェックアウト10秒、範囲の差分から19ページを作り直して「変更なし」、ジョブ81秒
+- 同じ push の `sync`（51143896582、再生成に任せる回）は success、チェックアウト22秒、ジョブ29秒（直す前の任せる回は69〜186秒）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-wkp-checkout
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-WKP-84.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-wkp-checkout
+- 確認用URL: なし（ページの見た目・生成物は変わらない）
+- マージ: 済（2c12047030）
+- issue: #564
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 結果: 再生成のチェックアウトは 27〜40秒 → 10〜11秒。サイトマップの同期は 45〜112秒 → 11〜22秒で、再生成に任せる回のジョブ全体は 69〜186秒 → 29秒。生成物の差は全ページで 0件
+  - 戻し方: `regenerate-page.yml`・`regenerate-sitemap.yml` の `filter: blob:none` の行を消す（検査 `test_checkout_is_blobless` も消す）。ほかの直しは残しても動く
+  - 本番でまだ通っていない経路: 再生成の push が拒否されて rebase する回と、同期の push が拒否されて計算し直す回。rebase は手元の仮のリポジトリで競合させて確かめた。同期の計算し直しは、手元では資格情報付きの `git fetch` まで（`git reset --hard` は hook で止まる）
+  - 任せない回の同期は 44〜74秒で、1分を超えることがある。push で起動した25回中1回なので、仕組みは足していない（仮置き: このまま／ほかの案: Python の用意をやめてランナーの python3 を使う／戻し方: 変更なし）
+  - 18:11〜18:22 UTC に、この指示の `all` の手動実行がほかの再生成と重なり、Sheets API の読み取りの上限を取り合った。cloudflare の再生成（51132657339）が `ask_data` を飛ばして失敗した一因とみられる。その後の cloudflare の再生成（51143896634）で `ask_data` は作り直され、差分は無かった
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
+ガイド文書（この版を写した時点の最新、mj 3dfa696a）: https://github.com/retroeater/mj-logs/tree/main/guide/3dfa696a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/3dfa696a/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
