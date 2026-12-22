@@ -112,6 +112,33 @@ Chat-Ref: CHAT-1223-SIM-05
 | 任意: cloud-sessions.md「作業ログ」に古い記述が残る。同じ節を変えている未マージのブランチは、今は `work/1223-aut-wait` だけ | 外したまま（上の重なり）。`## 報告` に書いた |
 | 任意: テストのコメント「増やすのは平野さんの判断」は決定に無い | 直した（2a7b8a01a7） |
 
+2回目（2a7b8a01a7 の差分だけ）は要修正0件・任意0件。
+
+### 検証とマージ
+- 6e32d43b77（origin/cloudflare を取り込み済み。衝突なし）で: `scripts/tests` 3941件 OK（4つに分けて並行に実行。560・1290・1066〈skipped 1〉・1025）、`scripts/tests/js` 415件 pass、`--list` は決定の11個と一致
+- check-assets の手動実行 https://github.com/retroeater/mj/actions/runs/51127354404 は 6e32d43b77 で success
+- `git push origin work/1223-sim-guide:cloudflare`: `6613c25b17..6e32d43b77`（2026-12-23 02:48 JST）
+
+### mj-logs の写しの確かめ
+- 次の写しは 02:59:38 JST（push から約11分後）。いつもより遅かったので、同期の手順（`sync_all_logs.py`・`actions_status.py`）を複製で動かし、どちらも正常に終わることを確かめた。遅れの理由は調べていない（mj-logs の Actions は見ていない）
+- `guide/HISTORY` の最後の行は ca35d9ff（この後に入った別のマージを含む版）。フォルダの中身は `--list` と一致し、11個
+- 新しく写ったこのログの末尾のリンク: ファイルの5本（CLAUDE.md・handover.md・instruction-template.md・chat-side-operations.md・識別子の一覧）は raw で 200。github.com の画面はこの環境から開けない（403）ので、フォルダのリンクは mj-logs の clone にフォルダがあることで確かめた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-sim-guide
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SIM-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-sim-guide
+- 確認用URL: なし
+- マージ: 済（6e32d43b77。範囲 `6613c25b17..6e32d43b77`）。mj-logs の新しい版は11個だけになった
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - これまでの版のフォルダ（`guide/` の残り9個）には、写さなくなった文書がまだ入っている。版があと9回進むと消える。版は11個のどれかが変わったときだけ進むので、1週間ほどかかる見込み（12/16〜21 の実績からの推定）。チャット側が `guide/HISTORY` を見れば分かる。急ぐなら手で消す指示が要る。mj-logs の git の履歴には、その後も残る
+  - 重なりで外した記述: docs/notes/cloud-sessions.md「作業ログ」の、写すガイド文書の範囲・定数の名前（今は `ALLOWED_PATHS`）・末尾のリンクの一覧が古いまま。未マージの `work/1223-aut-wait`（判断待ち）が同じ節を変えている。そのマージの後の指示で、チャット側が直させる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
