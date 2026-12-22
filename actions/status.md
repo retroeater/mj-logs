@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 23:15 JST
+- 書き出した時刻: 2026-12-22 23:19 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 23:17 | check_run | cloudflare | skipped | #4595（51079917036） | 0分07秒 |
 | 2026-12-22 23:14 | check_run | cloudflare | skipped | #4594（51079382068） | 0分01秒 |
 | 2026-12-22 15:41 | check_run | cloudflare | skipped | #4593（50992751531） | 0分01秒 |
 | 2026-12-22 15:41 | check_run | cloudflare | skipped | #4592（50992743364） | 0分01秒 |
 | 2026-12-22 15:30 | check_run | cloudflare | skipped | #4591（50990939888） | 0分01秒 |
-| 2026-12-22 15:29 | check_run | cloudflare | skipped | #4590（50990659807） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -292,15 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 23:16 | workflow_dispatch | work/1222-snr-layout | success | #1594（51079749076） | 1分00秒 |
 | 2026-12-22 23:14 | workflow_dispatch | work/1222-snr-layout | success | #1593（51079233576） | 0分54秒 |
 | 2026-12-22 14:37 | push | cloudflare | success | #1592（50982668178） | 4分06秒 |
 | 2026-12-22 14:31 | workflow_dispatch | work/1222-snr-page | success | #1591（50981667257） | 5分58秒 |
 | 2026-12-22 14:28 | workflow_dispatch | work/1222-snr-page | success | #1590（50981232355） | 1分04秒 |
-| 2026-12-22 14:26 | workflow_dispatch | work/1222-snr-page | cancelled | #1589（50980891798） | 1分24秒 |
-
-- #1589 cancelled: ジョブ「regenerate」
-- #1589 cancelled: ジョブ「wayhome_notice」
-- #1589 cancelled: ジョブ「houou_seat_issue」
 
 ## regenerate-saikyo.yml
 
