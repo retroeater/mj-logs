@@ -57,15 +57,70 @@ Chat-Ref: CHAT-1223-SIM-03
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 「指示」欄の末尾は、指示文の最後の行と一致。`CHAT-1223-SIM-03` のコミットは0件。雛形の行の欠けなし。work/1222-sim はリモートとローカルが同じ 26840f11f2
+- ほかの未マージの work/ ブランチで `_headers`・`data/security/`・docs/decisions/security.md・`wrangler.jsonc` を変えているものは無い
+- コミット 5b7dad4f53 の差分: 当たるのは、`crypto.subtle.generateKey` → `exportKey` で実行時に作った鍵を PEM の枠に入れる1行だけ。枠の中身は変数で、鍵の値は無い
+- ImageMath: リポジトリ全体の検索（大文字小文字を区別しない `git grep`）で、当たるのはこのログの指示欄だけ。PIL を使うスクリプト（build_ogp_image・build_wayhome_ogp・generate_pro_pages・generate_quiz_pages・pro_year_card と test_pro_pages）でも使っていない。pillow の対応は、直った版が出てからにする
+
+### 取り込み
+- origin/cloudflare を merge（f2da718543）。衝突は docs/notes/github-actions.md の2か所で、どちらも隣り合う行（cloudflare 側が `xmetrics` の行を変え、こちらは次の行に `security` を足した）。`xmetrics` の行はこちらで変えていないことを確かめ、両方を残した。解いた後:
+  - 箇条書き: 「- `run-monthly` の `xmetrics`（…書いた後は job `metrics_pages` が `regenerate-page` を `pro_sns` で呼び、…）」の次に「- `run-monthly` の `security`（security-check、2027-01-01 から。CHAT-1222-SIM-01）: …」
+  - 権限の表: 「| `run-monthly` の `xmetrics` | `update-sns-book`（mode metrics → `regenerate-page`） | …」の次に「| `run-monthly` の `security` | `security-check` | contents: read・issues: write | なし |」
+
+### 変えたもの
+- `data/security/known-history-hits.txt`: 1行（`PRIVATE KEY`・5b7dad4f5・`workers/hit/test/weekly.test.mjs`、理由つき）
+- `_headers`: workers.dev の規則の上のコメントだけ。規則の行は origin/cloudflare と同じ
+- docs/decisions/security.md に決定、CHAT-1222-SIM-01 のログの状態に「続き」
+
+### 検証（1236cc824b）
+- `python3 -m unittest discover -s scripts/tests`: 3870件 OK（skipped 1）。`scripts/tests/js`: 388件 pass。`workers/*/test`: 488件 pass
+- `security-check.yml` の手動実行 https://github.com/retroeater/mj/actions/runs/51112813351 : success。「当たり 5 件(既知 5・新規 0)」。job `comment` は skipped、#304 に新しいコメントは無い
+- check-assets の手動実行 https://github.com/retroeater/mj/actions/runs/51112818807 : success
+- Workers Builds: mj は success。プレビューは 200 で `x-robots-tag: noindex` が付き、本番（ryoei.pro）には付かない
+
+### レビュー（新しいサブエージェント、1往復。要修正0件）
+| 指摘 | 扱い |
+|---|---|
+| 任意: `security-check.yml` の job `comment` は、取り込んだ docs/notes/github-actions.md「ランナーの選び方」の条件では `ubuntu-slim` も合いそう | 見送り（今回の範囲の外で、動きに問題は無い） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1222-sim
+- ログ: https://github.com/retroeater/mj/blob/work/1222-sim/docs/logs/CHAT-1223-SIM-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-sim
+- 確認用URL: プレビューあり。トップが 200。見た目の変更は無い
+- マージ: 未（平野さんの判断待ち）
+- issue: なし
+- 判断が必要なこと:
+  - **run-monthly の手動実行（平野さんの操作。マージの前）**: https://github.com/retroeater/mj/actions/workflows/run-monthly.yml の「Run workflow」で、ブランチは work/1222-sim、`scheduled` は付けない。正しいときに見える形は次のとおり
+    - `security / check` が成功、`security / comment` は skipped。#304 に新しいコメントは付かない
+    - `gsc`・`inspect` は skipped
+    - `redirects`・`hits`・`closed`・`xmetrics` は dry-run で動いて成功。`xmetrics` の中の `metrics_pages`（ページの作り直し。取り込みで入った）は skipped
+  - **マージの可否**（CHAT-1222-SIM-01 の3件と今回の2件をまとめて）。上の手動実行の成功を見てからを勧める。マージの後に確かめる項目:
+    - ryoei.pro のトップと下層のページが 200
+    - 本番の workers.dev の URL が開けない（マージ前は 200）
+    - 作業ブランチのプレビューの URL が開ける
+    - `/hit` と `/api/ask` の `Origin` なしの POST が 403。`/api/ask` に実際の質問は送らない
+    - workers.dev の設定が原因で崩れたら、`wrangler.jsonc` に足した2行（`workers_dev`・`preview_urls`）を消し、`_headers` のコメントも戻す
+    - 予約の起動の初回: 2027-01-01 02:00 JST（それより前にマージした場合。遅れたら次の月の1日 02:00 JST で、文書の「2027-01-01 から」も直す）。#304 に「セキュリティ検査(月次)」のコメントが付けば正しい
+- 未確認の項目:
+  - #304 へのコメントの実際の書き込み。予約の起動でだけ動くため、初回の後にチャット側が #304 を見れば済む
+  - ryoei.pro がカスタムドメインとして付いていることなど、ダッシュボードの今の設定。マージの後の上の確かめで分かる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4c924aef）: https://github.com/retroeater/mj-logs/tree/main/guide/4c924aef
+ガイド文書（この版を写した時点の最新、mj f8dc10c2）: https://github.com/retroeater/mj-logs/tree/main/guide/f8dc10c2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

@@ -82,15 +82,68 @@ Chat-Ref: CHAT-1223-QIZ-11
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0: `## 指示` の末尾の行が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref: `git log --all --grep="CHAT-1223-QIZ-11"` は0件。QIZ はこのセッションの最初の指示でないので `XXX` の重複は見ない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- issue: #279・#772 ともに open。ほかのセッションの着手中のコメントは無い（最後の着手中は CHAT-1220-QIZ-10 で、完了のコメントあり）
+- 「マージ: 承認済み」（条件つきでない）。続きの指示ではない（新しい案4）
+- 作業ブランチ: `origin/work/1223-qiz`・ローカルとも無し → `git checkout -b work/1223-qiz origin/cloudflare`（着手時 4508355200）
+- #279 に着手中のコメント（issuecomment-7958996569）
+
+### 手順1 前提の確かめ
+- origin/cloudflare の `scripts/generate_quiz_pages.py` 58行 `LAUNCH_DAY = None`
+- `assets/quiz.js`: `answeredInMonth()`・`dayInMonth()`・`answeredDayBefore()` はどれも `isDone()`（答え終えたか）だけを見て、いつ答えたかは見ない。`announceAnswered()` は `entry.d !== today`（読み込んだときの今日）で止めるだけ。`play()` は読み込んだときの `today` を使い続ける → 指示文の説明のとおり
+- 未マージの work/ ブランチ（`git branch -r --no-merged origin/cloudflare`、ログと決定だけのものを除く）と変えるファイルの重なり:
+  - `assets/quiz.js`・`assets/quiz.css`・`scripts/generate_quiz_pages.py`・`quiz/`・`scripts/tests/js/quiz.test.js`・`scripts/tests/test_quiz_pages.py`・`docs/decisions/quiz.md`: 変えているブランチ無し
+  - `docs/new-page-checklist.md`: `work/1221-top` が保存する項目の一覧の行（53行。全項目が1行）を変えている → `mj:quiz-days` の行を直すと同じ行になるので、この対象を外した（#277。仕様は下の static-generation.md の新しい節に書いた）
+  - `docs/notes/static-generation.md`: `work/1221-top` は「ページの一覧」の2行（冒頭の列挙・静的なページの行）だけを変えている → 「ページの一覧」の表の quiz の行は触らず、別の節「今日の一問の過去の問題・次の問題まで・端末の記録」を足した
+  - `docs/notes/hit-worker.md`（`prev` の説明。指示文の対象ではないが意味が変わる）: `work/1221-top` が同じ名前の表の32行の直後に7行を足している → 一度直したが外した（同じ表。この節が正と書いた）
+  - トップ（`work/1221-top`・`work/1222-uix`）は変えない
+
+### 手順2 実装（684a7e5f81）
+- `scripts/generate_quiz_pages.py`: /quiz/ に閉じた枠 `#quiz_past`（見出し「過去の問題」・`.mj-houou-menu`）、問題の面の共有のアイコンの下に `#quiz_next`（閉じて焼く。`#quiz_result` の外）、日ごとのページに「前の問題」（初日以外。`data-day` 付きで閉じて焼く）
+- `assets/quiz.js`:
+  - 印に `l: 1`（後から）。`addGuess()` が答え終えたときだけ付ける。後からかは答え終えた時点の `jstToday(Date.now())` と問題の日で決める
+  - `onTheDay()`（答え終え、`l` が無い）を `answeredInMonth()`・`dayInMonth()`・`answeredDayBefore()`・`announceAnswered()` で使う
+  - 投稿文は後から答えた日に「 · 今月 N日目」を省く
+  - `pastDays()`・`pastResult()`・`showPast()`（/quiz/ の一覧）、`showPrev()`（前の日が今日までのときだけ「前の問題」を出す）
+  - `msToNext()`・`nextText()`・`showNext()`（分の切り上げ、切り上げた分が変わる時刻に `setTimeout`、`visibilitychange`・`pageshow` で書き直す、0時を過ぎたら /quiz/ へのリンク）
+- `assets/quiz.css`: 一覧の結果の色（当てた・外れは `--mj-quiz-ok`・`--mj-quiz-ng`、ほかは `--mj-n-muted`）、`.mj-quiz-next`、`.mj-quiz-links` を横並び
+- 生成: `OGP_FONT=<scratchpad の字体> python3 scripts/generate_quiz_pages.py` → 「在籍者: 1097 / 正解にできる選手: 596」「描いた 0枚・前のまま 22枚」「373日(2026-12-16〜2027-12-23) / 日ごとのページ 22(書き直した 23)」。`quiz/json/days.json` は前と同じバイト列（cloudflare の今日の再生成と同じ）。変わったのは `quiz/index.html` と日ごとのページ 22（各1〜2行）だけで、quiz/ の外の生成物は変わらない
+
+### 検査
+- `python3 -m unittest discover -s scripts/tests` → Ran 3859 tests、OK (skipped=1)
+- `node --test scripts/tests/js/*.test.js` → pass 400 / fail 0
+- 足した検査: quiz.test.js 12本（`l` の付け方・後から答えた印を日数・N日目・前の日に入れない・`l` の無い今までの印を数える・今までの印を書き換えない・0時をまたいで答える・昨日の問題を今日解いた後の prev・一覧が最大7日で今日・明日以降・初日より前を含まない・結果の4つ・/quiz/ の一覧の7行と0件・「前の問題」の出し分け・残り時間〈0時の前後、TZ を America/Los_Angeles・Pacific/Kiritimati・UTC に変えても同じ〉・残り時間の書き直しと0時の後のリンク・開き直し）、test_quiz_pages.py 3本（初日に「前の問題」が無い・一覧は /quiz/ だけで閉じて焼く・`#quiz_next` が共有の下で `aria-live` の外）
+- 直しを外すと落ちるか（scratchpad の mut11.py。1か所ずつ書き換えて該当のテストを回す）: 14件すべて FAILS
+  - 決定40: 一覧に今日を含める / 7→8日 / 初日より前で止めない / 0件でも見出し / 「前の問題」を常に出す / 初日にも「前の問題」
+  - 決定41: `l` を見ない / `l` を付けない / 読み込んだときの今日で決める / 投稿文に日数を残す
+  - 決定42: 過去の問題でも出す / 分を切り捨て / `pageshow` で書き直さない / `#quiz_next` を `#quiz_result` の中へ
+- check-assets.yml を work/1223-qiz で手動実行（run 51113003102、684a7e5f81）→ success
+
+### 画面（Playwright、ローカルの `python3 -m http.server`、時刻は page.clock で 12-23 21:30 JST に固定）
+- 390×844・1920×1080 × ライト・ダーク × 5場面（/quiz/ の答える前〈一覧7件〉・当てた後・外れた後・一覧0件〈初日 12-16〉・過去の日ごとのページ 12-21 を後から答えた後）= 20枚を撮って見た
+- 390 ライトの値: 一覧は 12-22〜12-16 の7行で結果が「ヒント③で正解・まだ・途中・外れ・まだ・ヒント①で正解・まだ」。当てた後は「次の問題まで あと 2時間30分」、投稿文「🟩⬛⬛⬛⬛ ヒント1つで正解 · 今月 3日目」、日数3日（12-17 は後からの印なので入らない）。一覧0件は見出しも出ない。12-21 を後から当てた後は印 `{"g":[…],"k":2,"l":1}`、投稿文「🟥🟩⬛⬛⬛ ヒント2つで正解」（日数なし）、残り時間なし、「前の問題」は /quiz/2026-12-20/。どの場面も 12-23 より後の日ごとのページへのリンクは0件
+
+### 仮置き（Code が決めた）
+- 一覧の行の右の結果の色: 当てた＝緑（`--mj-quiz-ok`）・外れ＝赤（`--mj-quiz-ng`）・途中とまだ＝灰色。14px。行の右端の › は付けない（結果を右に置くため）
+- 一覧は答えた日数の行の下（問題の面 → 「12月に答えた日数」 → 過去の問題 → 記録を消す）
+- 残り時間の文言は「次の問題まで あと 3時間12分」（ちょうどの時間は「あと 3時間0分」）。分は切り上げ（「あと 0分」を出さない）。灰色の 14px、共有のアイコンの下 12px
+- 「前の問題」は日ごとのページの「今日の一問へ」の左に並べる
+- 今日の問題を開いたまま0時を過ぎてから答え終えたときは、後からとして計測の「答えた」も送らない（今日の問いではないため）。残り時間も出さない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 52785d34）: https://github.com/retroeater/mj-logs/tree/main/guide/52785d34
+ガイド文書（この版を写した時点の最新、mj f8dc10c2）: https://github.com/retroeater/mj-logs/tree/main/guide/f8dc10c2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/52785d34/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

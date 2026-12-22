@@ -76,15 +76,96 @@ CHAT-1223-GDI-01 の後に平野さんが決定を変えたので、それに合
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾が指示文の最後の行と一致。同じ Chat-Ref のコミットなし。#492 は open で、閉じていない着手中コメントは CHAT-1223-GDI-01 だけ。着手中のコメント: https://github.com/retroeater/mj/issues/492#issuecomment-7959253097
+- work/1223-ykw は未マージ（着手時）。YKW の案13の記録は cloudflare に入っていない
+
+### 取り込みの衝突
+
+`git merge origin/cloudflare` で docs/decisions/operations.md の末尾だけが衝突（追記どうし）。両方を残した。解いた後の並び（各節の中身は変えていない）:
+
+> ## 2026-12-22（CHAT-1223-GDI-01、#492）
+>
+> ## 2026-12-23（CHAT-1223-SIM-02）
+>
+> ## 2026-12-23（CHAT-1223-GDI-02、#565）
+
+### 直した行の前後（docs/notes/chat-routines.md は cloudflare の版との比べ）
+
+- chat-routines.md「振り返り」の「何をするか」: 1行足した
+  - 後: 「チャット側から振り返りを勧める・始めるのは、月1回か事故のときだけ（2026-12-23、平野さんの決定）。平野さんが「振り返り」「申送り」と言ったときは、いつでも行う。」
+- 同「観点のチェックリスト」: 消した
+  - 前: 「前回の振り返り・レビューで立てた約束（「次からこうする」）が守られたか。守られなかったなら、約束のほうが過剰でなかったか。約束は `docs/decisions/operations.md` の直近の振り返り・申送りの節で確かめる（…）」
+- 同「申送り」の「観点のチェックリスト」
+  - 前: 「規則と理由の一句だけか（事例は archive へ）」
+  - 後: 「規則は、規則と理由の一句だけか（事例は archive へ）」と、「振り返りの記録（`docs/decisions/operations.md`）は、往復が増えた原因と本数だけで1回 2,000 バイトまでか（指示ごとの経過はログにあり、残った作業は issue か引継ぎ文へ。平野さんの決定は上限に入れず、`docs/decisions/README.md`「書き方」のとおり書く）」
+- docs/decisions/README.md「書き方」: 1行足した
+  - 後: 「振り返りの記録を operations.md に書くときは、決定と分けて書く（量の上限と書く中身は docs/notes/chat-routines.md「申送り」）」
+- 消した: docs/notes/chat-promises.md、scripts/tests/test_chat_promises.py、docs/handover.md 6章の行（どれも cloudflare には入っていなかった）
+- docs/decisions/operations.md: この指示の決定の節を足した。CHAT-1223-GDI-01 の節は、案2とマージの条件に「→ 置き換え」、「未マージ」と「確認待ち」の行を今の状態に直した
+- 「約束」「chat-promises」の検索（docs/decisions・docs/logs・handover-archive-2026.md を除く全ファイル）: 0件
+
+### 検査や仕組みにできる候補（#492 にコメント。実装しない）
+
+CHAT-1223-GDI-01 のログの表（253 行）のうち、ガイド文・テスト・Code の確認にまだ落ちていないもの（「残す」17・「次点」15）から Code が選んだ。チャットの中の振る舞い（問いの出し方・メモリー・カレンダーなど）は、リポジトリから見えないので入れていない。
+
+| 約束（足した節） | 落とす先の候補 | 形 |
+|---|---|---|
+| 続きの指示の前に、前の指示の docs/decisions の「作業中の回答」も読む（12-18 VDS-03） | Code の着手前の確認 | 同じ系列の前の Chat-Ref の節の「作業中の回答」を引き、指示文と食い違えば止まる |
+| 止まる条件と、手順の「進めてよい変化」が食い違わないか読み合わせる（12-14 SNU-14） | Code の着手前の確認 | 今の6点目までの「洗い出させる対象と差分の範囲の食い違い」を、進めてよい変化まで広げる |
+| 本番の確かめの報告の前に、その表示が今回の変更で変わったかをコミットの差分で見る（11-27 LVP-50） | Code の報告の手順（自己レビューの観点か verifier-mj） | 本番で見た箇所と、変えたファイルの対応をログに書かせる |
+| 自分の変更の直後の異常を「無関係」と言う前に、変更の前後で比べる（11-30 MIN-03） | Code の報告の手順（同上） | 変更の前のコミットで同じ結果になるかをログに書かせる |
+| AI の読みに触れる直しを、1本の指示に3つ以上入れない（12-21 AIC-154） | Code の着手前の確認（AI 検索の指示だけ） | 直しの数を数え、3つ以上なら報告して止まる |
+| シートに入れた日付を、動画の公開日と突き合わせる（11-27 LVP-50） | 計算的センサー（スクリプト） | ライブの動画の「公開日時」と対局日の差が大きい行を挙げる |
+
+### 検証
+
+- 全件: `python3 scripts/run_tests_parallel.py` → 3866 件 OK（9ff1ffda75、20秒。文書の参照のテストを含む）
+- 自己レビュー: していない。cloudflare との差は文書だけで、コード・生成物・ワークフロー・配信設定の変更が無いため（CLAUDE.md「判断・作業の原則」）
+- `git diff --stat origin/cloudflare...HEAD`（9ff1ffda75。決定の範囲だけ）:
+
+```
+ docs/decisions/README.md      |   1 +
+ docs/decisions/operations.md  |  36 ++++
+ docs/logs/CHAT-1223-GDI-01.md | 476 ++++++++++++++++++++++++++++++++++++++++++
+ docs/logs/CHAT-1223-GDI-03.md |  77 +++++++
+ docs/notes/chat-routines.md   |   5 +-
+ 5 files changed, 593 insertions(+), 2 deletions(-)
+```
+- check-assets（作業ブランチの手動実行）: https://github.com/retroeater/mj/actions/runs/51113146743 （9ff1ffda75、success）
+
+### マージ
+
+- push 直前に再 fetch し、祖先であることを確かめた。範囲: `4c924aef30..e98a8ef890`
+- #492 に結果と候補の一覧をコメント: https://github.com/retroeater/mj/issues/492#issuecomment-7959350692
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-gdi
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GDI-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-gdi
+- 確認用URL: なし
+- マージ: 済（e98a8ef890。範囲 `4c924aef30..e98a8ef890`）
+- issue: #492（open のまま。結果と、検査にできる候補6件をコメント）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - YKW の案13（振り返りと申送りは系列の終了時か月1回）への「→ 置き換え」の注記: 記録が cloudflare に入っていない（work/1223-ykw が未マージ）ので付けていない。work/1223-ykw のマージの後の指示で、チャット側が付けさせる
+  - 検査にできる候補6件を作るか: 実装していない。一覧は #492 のコメント
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4c924aef）: https://github.com/retroeater/mj-logs/tree/main/guide/4c924aef
+ガイド文書（この版を写した時点の最新、mj f8dc10c2）: https://github.com/retroeater/mj-logs/tree/main/guide/f8dc10c2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md

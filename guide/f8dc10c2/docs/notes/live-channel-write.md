@@ -61,7 +61,7 @@ GitHub Actions から Google Sheets API で3層のタブ（下記）へ直接書
    - **共有できない、または「制限されています」等の表示が出たら、ここで止めて Claude Code に伝える。**
      このスプレッドシートの所有者が `ryoei.net`（Workspace）のアカウントの場合、管理コンソールの
      Drive の外部共有設定（サービスアカウントは組織外の扱いになる。birthday-calendar のカレンダー共有と同じ理由、
-     `docs/notes/birthday-calendar.md`「5. …」の注記参照）で共有の範囲が制限されていることがある。
+     `docs/notes/birthday-calendar.md`「5. 「誕生日」カレンダーを作り、公開し、サービスアカウントに共有する」の注記参照）で共有の範囲が制限されていることがある。
      その場合は管理コンソール（https://admin.google.com/）→「アプリ」→「Google Workspace」→「Drive とドキュメント」→
      「共有設定」で、組織外との共有を許可する範囲を確認する必要があり、平野さんの操作が要る
 

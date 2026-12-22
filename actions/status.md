@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 01:46 JST
+- 書き出した時刻: 2026-12-23 01:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,13 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:45 | workflow_dispatch | work/1223-wkp-photo | cancelled | #3083（51113673154） | 0分08秒 |
-| 2026-12-23 01:45 | workflow_dispatch | work/1223-ykw-morning | in_progress | #3082（51113572526） |  |
-| 2026-12-23 01:43 | workflow_dispatch | work/1223-aut-wait | success | #3081（51113172644） | 1分35秒 |
-| 2026-12-23 01:43 | workflow_dispatch | work/1223-gdi | success | #3080（51113146743） | 1分21秒 |
-| 2026-12-23 01:42 | workflow_dispatch | work/1223-qiz | success | #3079（51113003102） | 1分09秒 |
-
-- #3083 cancelled: ジョブ「check」
+| 2026-12-23 01:49 | workflow_dispatch | work/1222-uix | queued | #3088（51114568642） |  |
+| 2026-12-23 01:49 | workflow_dispatch | work/1223-qiz | in_progress | #3087（51114425480） |  |
+| 2026-12-23 01:48 | workflow_dispatch | work/1223-ykw-morning | in_progress | #3086（51114321722） |  |
+| 2026-12-23 01:47 | workflow_dispatch | work/1223-pfm | success | #3085（51114167048） | 1分13秒 |
+| 2026-12-23 01:46 | workflow_dispatch | work/1223-wkp-photo | success | #3084（51113857906） | 1分32秒 |
 
 ## check-build-failure.yml
 
@@ -50,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:45 | check_run | cloudflare | skipped | #4652（51113715718） | 0分01秒 |
-| 2026-12-23 01:45 | check_run | cloudflare | skipped | #4651（51113703470） | 0分01秒 |
-| 2026-12-23 01:44 | check_run | cloudflare | skipped | #4650（51113341416） | 0分02秒 |
-| 2026-12-23 01:44 | check_run | cloudflare | skipped | #4649（51113340336） | 0分09秒 |
-| 2026-12-23 01:43 | check_run | cloudflare | skipped | #4648（51113196477） | 0分07秒 |
+| 2026-12-23 01:49 | check_run | cloudflare | skipped | #4657（51114549489） | 0分01秒 |
+| 2026-12-23 01:49 | check_run | cloudflare | skipped | #4656（51114477883） | 0分01秒 |
+| 2026-12-23 01:48 | check_run | cloudflare | skipped | #4655（51114274507） | 0分08秒 |
+| 2026-12-23 01:47 | check_run | cloudflare | skipped | #4654（51114004182） | 0分01秒 |
+| 2026-12-23 01:46 | check_run | cloudflare | skipped | #4653（51113789876） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -292,11 +290,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 01:48 | push | cloudflare | in_progress | #1613（51114316123） |  |
 | 2026-12-23 01:41 | workflow_dispatch | work/1223-wkp-photo | success | #1612（51112656627） | 3分45秒 |
 | 2026-12-23 01:41 | workflow_dispatch | work/1223-wkp-photo | success | #1611（51112652764） | 2分21秒 |
 | 2026-12-23 01:35 | workflow_dispatch | work/1223-wkp-photo | success | #1610（51111266639） | 2分46秒 |
 | 2026-12-23 01:25 | workflow_dispatch | work/1223-uix-live | success | #1609（51108987195） | 1分20秒 |
-| 2026-12-23 01:23 | workflow_dispatch | work/1223-uix-live | success | #1608（51108615343） | 1分17秒 |
 
 ## regenerate-saikyo.yml
 

@@ -92,9 +92,9 @@ Chat-Ref: CHAT-1223-WKP-81
 ### 変えたこと
 - `lib/wayhome.py`: `check_player_photos()`（止める）を `settle_photos()`（写真を外すか URL を残して警告する）に替えた。`photo_problems()` は `{名前: PhotoProblem(理由, 外すか)}` を返す
   - 外して丸にする: URL が無い・既定のアイコン・404・410。URL を残す: ほかの状態コード・接続の失敗
-  - 接続に失敗したら（`net_retry` が繰り返した後）、残りの人には送らず「確かめていない」と知らせる。全員が時間切れになると、1人 約80秒 × 人数でジョブの上限 30分を超え、結局どのページもコミットされないため
+  - 接続に失敗したら（`net_retry` が繰り返した後）、同じホストの残りの人には送らず「確かめていない」と知らせる。全員が時間切れになると、1人 約80秒 × 人数でジョブの上限 30分を超え、結局どのページもコミットされないため
 - `lib/mtsuku.py`・`exam.py`・`study.py` の `prepare()` と帰り道の生成2本・`--check` が `settle_photos()` を使う。ほかの止まる理由は変えていない
-- 生徒の規則（読めなければ名前だけ・知らせない）は同じ。確かめを1回の呼び出しにまとめた。違いは1つで、接続の失敗は今まで例外でページごと止まっていたが、ほかの読めない理由と同じ「名前だけ」になる
+- 生徒の規則（読めなければ名前だけ・知らせない）は同じ。確かめを1回の呼び出しにまとめた。違いは1つで、接続の失敗は今まで例外でページごと止まっていたが、止めずに写真を残す（レビューの指摘2）
 - `regenerate.py`: 生成の出力から決まった書き出しの警告を拾い、ステップの出力 `photo_problems` に出す（同じ行は1つ。飛ばしたページの分は出さない）。終了コードは変えない。書き出しの定数は `lib/wayhome.py` と2か所にあり、同じことを検査で確かめる（読み込むと wayhome の誤りで全ページが止まるため）
 - `regenerate-page.yml`: 段「写真が読めない人を報告」をコミット・push より後に足した。`dry_run` は警告の注釈だけ
 
@@ -103,15 +103,31 @@ Chat-Ref: CHAT-1223-WKP-81
 - 作業ブランチの `regenerate-page.yml`（8ページ、`dry_run`、`compare_ref` は `origin/cloudflare`〈素の `cloudflare` はランナーに無く失敗するため〉）: success、「compare: 差分なし」、compare_ref の生成の終了コード 0 https://github.com/retroeater/mj/actions/runs/51111266639
   - 今のデータに写真の読めない人はいないので、段「写真が読めない人を報告」は skipped。段の動きは検査で `run:` を実際に動かして確かめた（`dry_run` は 0 と `::warning::`、ほかは 1 と `::error::`）
 
+### レビュー（1回目、新しい文脈のサブエージェント。3件とも動かして再現された）
+
+| 指摘 | 扱い |
+|---|---|
+| URL の形の誤り（`https://` が無い・日本語など）は例外が捕まらず、番組全体が止まる（`lib/wayhome.py` `photo_problems()`） | 直した（ceab0b15e3）。その人だけ写真を外して知らせる。一時的でなく直るまで読めないため「外す」側にした |
+| 1人の接続の失敗で、後ろの全員が確かめられず、生徒の写真は全員消える（同・`lib/study.py`） | 直した（ceab0b15e3）。省くのは同じホストだけ。生徒は接続の失敗では外さない |
+| `check` の手動実行で写真の欠けが注釈に出ない（`regen_annotations.py`） | 直した（ceab0b15e3）。警告の注釈「check: X の写真が読めない人 N 件」 |
+| 提案: 生徒の結果の検査・URL の形の誤りの検査・一時的な失敗の文言 | 直した（ceab0b15e3） |
+| 提案: 「確かめていない」を人数にまとめる | 見送り（接続の失敗が続く日だけで、動きに影響しない） |
+
+2回目（直した差分だけ、ceab0b15e3）: 要修正なし。提案1件（接続の失敗で確かめられなかった生徒を件数の行に出す）は見送り（写真は残り、講師・MC の側で知らせが出るため）。
+
+### 直した後の手動実行（ceab0b15e3、8ページ）
+- `dry_run`・`compare_ref: origin/cloudflare`: success、「compare: 差分なし」 https://github.com/retroeater/mj/actions/runs/51112652764
+- `check`: success、「check: 止まるページなし」、写真の警告なし https://github.com/retroeater/mj/actions/runs/51112656627
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4c924aef）: https://github.com/retroeater/mj-logs/tree/main/guide/4c924aef
+ガイド文書（この版を写した時点の最新、mj f8dc10c2）: https://github.com/retroeater/mj-logs/tree/main/guide/f8dc10c2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/4c924aef/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/f8dc10c2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
