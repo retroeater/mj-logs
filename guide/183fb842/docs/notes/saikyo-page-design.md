@@ -361,7 +361,7 @@ houou/・jwrc/ と同じ形にし、部品（メニューの面・選手を探�
   （`year_description()`・`match_description()`・`table_description()`）
 
 - デザインはマテリアルデザイン寄り（SK-09）。影（elevation）・角丸・8px グリッドは
-  Material Design 3 の値に合わせ、フォントと基本色（本文 `#212529`・リンク
+  Material Design 3 の値に合わせ、フォントと基本色（本文 `#1d1d1f`・リンク
   `#14459b`）はサイト共通のものを使う
 - 見出しは中央揃えで、帯状の背景と影を持つ（SK-09）。色はニュートラルのグレー（SK-19。
   SK-09 の青系は廃止、6章）

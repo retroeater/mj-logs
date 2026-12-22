@@ -140,15 +140,61 @@ h1・「時点」・格子・表の位置と大きさ・色・角丸・下部の
 | 継続期間の補足の文がねじれている | 直した（2e959b710e）。「年数は開設から数え、最新のポストが1年以内の人だけを載せています。」 |
 | 提案: `facet_groups()` の並べ替えを2文に分ける・`Facet` に項目名を別に持つ | 見送り（今の形で動き、表示に影響しない） |
 
+2回目（対象 17bfe2f35e..92d0e7c336）: 要修正 0・軽微 1。1回目の直しは4つとも直しになっている、との確かめ
+
+| 指摘 | 扱い |
+|---|---|
+| 320px の直しで、幅が約146px を超える @ID は 360px 以上でも2行になりうる（今のデータは最大 約144px で0行）。`style.css` のコメント「360px より狭い画面では」も実際より狭い | 見送り（#792 にコメント）。2回目のレビューの後にコードを直すと、レビューを受けない差分になるため。4字体・360px で測り、今載っている行では2行 0。在籍者全員（857の @ID）を順に当てると、開設日のページで字体により 0〜19人、ほかのページで 0〜1人が2行になる。2行でも、はみ出し・重なりは無い |
+
+### 5. マージの条件
+
+| 条件 | 結果 |
+|---|---|
+| (1) テストがすべて通る | Python 3,829件 OK（skip 1。4つに分けて並行）・JS 375件 pass・check-assets 51082322224（35e71996b0）success |
+| (2) ほかのページの表示が変わらない | `all`・dry_run・compare_ref origin/cloudflare の 51080512188（17bfe2f35e）success、飛ばしたページなし。両側とも、作り直してコミット済みから変わったファイル 0件。この比べはブランチ間の差は出さないので git で見て、ページの差は `pro/sns/` だけ、`style.min.css` で変わった 22の規則はすべて `.mj-sns` 付き。17bfe2f35e の後の変更は、`pro/sns/` だけを作る `generate_pro_sns.py`・`.mj-sns-handle` の1行・検査・文書 |
+| (3) noindex で、ほかから張られていない | 9ページとも noindex 1つ。`NotLinkedTest`（メニュー・サイトマップ・`llms.txt`・既存のページ）OK |
+| (4) 数値は上位の人の分だけ | 行の数は3節のとおり。行の外の名前 0・JSON 0。上位に入らない人が出ない検査 OK |
+| (5) 360px のはみ出し・折り返し | 0（11字の1人も、載っている行では1行）。Chromium 9ページ × 明・暗、WebKitGTK 360px・390px |
+| (6) 印の人・値の無い人が出ない | 載せない人は状態の4人だけで、印の人が出ない検査 OK。載った 201人は全員が在籍者で今の X と一致 |
+
+### 6. マージと本番
+
+- cloudflare e86c636933 → 7d3a7628d3（push の直前に fetch と `git merge-base --is-ancestor` を確かめた）。check-run「Workers Builds: mj」success
+- 本番（curl、UA `mj-internal`）: 9ページとも 200・noindex 1つで、リポジトリの中身と一致（`joined/` は反映の直後の1回だけ古い版が返り、その後の3回は一致）。`style.min.css` も一致
+- `/pro/sns/followers/` と `/pro/sns/followers` は 404。`/pro/sns` → 301 `/pro/sns/`、`/pro/sns/likes` → 301 `/pro/sns/likes/`
+- `/pro/` は 200 で `pro/sns` へのリンク 0。`/houou/ranking/total/` はリポジトリと一致
+- マージの push で動いた「ページの再生成」51083278110・「サイトマップの lastmod の同期」51083278029 は success
+- #797 の本文のページの列挙・実機で見る点・仮置きを直した。#792 にコメント 7954882466。どちらも open のまま
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-snr-layout
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SNR-24.md
+- 比較URL: https://github.com/retroeater/mj/compare/e86c636933...7d3a7628d3
+- 確認用URL: `/pro/sns/`・`/pro/sns/office/`・`/pro/sns/joined/`・`/pro/sns/following/`・`/pro/sns/posts/`・`/pro/sns/likes/`・`/pro/sns/tenure/`・`/pro/sns/posts-per-day/`・`/pro/sns/newest/`（未公開。noindex・リンクなし）
+- マージ: 済み（cloudflare に 7d3a7628d3）。条件 (1)〜(6) をすべて満たした。本番の9ページは 200・noindex、`/pro/sns/followers/` は 404
+- issue: #792（着手 7954053675、完了 7954882466）・#797（ページの列挙・仮置きを直した）。どちらも閉じていない
+- 判断が必要なこと: なし（残した細かい点は #792 に移した）
+- 未確認の項目:
+  - 実機（iPhone の Safari・Android）での見え方。WebKitGTK と Chromium で確かめただけ
+  - 幅の広い @ID の人が今後上位に入ると、その行だけ @ID が2行になり、行が 56px より高くなりうる。今載っている行では、試した4字体とも0行（#792 に直し方を書いた）
+  - 「いいねした数」は、メニュー・パンくず・title では見本どおり「いいね」、値の列の見出しと説明では「いいねした数」にした
+  - 「1日のポスト」の値の列の見出しは「1日あたり」のまま（部門の名前だけメニューの言葉にそろえた）
+  - `houou/ranking/` との違いは3節の表（順位の欄が無い・見出しが「名前」・@ID の段・名前の欄の幅 13rem・格子の2段目・写真の左の余白 8px）
+  - 全ページの比べは 17bfe2f35e で回した。その後の変更は `/pro/sns/` だけに効くもの（理由は5節の (2)）
+  - 継続期間のページは 1/1 の取得まで「1月の取得後に表示します」だけ
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e86c6369）: https://github.com/retroeater/mj-logs/tree/main/guide/e86c6369
+ガイド文書（この版を写した時点の最新、mj 183fb842）: https://github.com/retroeater/mj-logs/tree/main/guide/183fb842
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
