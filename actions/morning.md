@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 12:52 JST（見た範囲: 2026-12-21 10:52 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-22 12:55 JST（見た範囲: 2026-12-21 10:55 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -9,6 +9,8 @@
 - 2026-12-22 00:08 check-assets.yml failure（workflow_dispatch・work/1219-srv-icon）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/50830274223
 - 2026-12-22 08:52 regenerate-page.yml failure（workflow_dispatch・work/1222-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50929452463
 - 2026-12-22 12:48 regenerate-page.yml in_progress（workflow_dispatch・work/1222-snr-postdate） https://github.com/retroeater/mj/actions/runs/50966373953
+- 2026-12-22 12:54 check-assets.yml in_progress（workflow_dispatch・work/1222-srv-bootstrap） https://github.com/retroeater/mj/actions/runs/50967221433
+- 2026-12-22 12:54 check-assets.yml queued（workflow_dispatch・work/1222-srv-bootstrap） https://github.com/retroeater/mj/actions/runs/50967299432
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -29,6 +31,7 @@
 
 - CHAT-1218-BPR-05.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-05.md
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
+- CHAT-1222-OPS-04.md（着手 2026-12-22） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-OPS-04.md
 - CHAT-1222-SNR-21.md（着手 2026-12-22） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SNR-21.md
 - CHAT-1222-SRV-89.md（着手 2026-12-22） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-89.md
 
