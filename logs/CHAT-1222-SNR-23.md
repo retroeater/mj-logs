@@ -130,6 +130,36 @@ CHAT-1222-SNR-22 の「折り返しは 11 字の名前1人だけ」「@ID が2�
 
 あとから止めた実行: 50980390130・50980891798（どちらも自分が起動した `all` の dry_run。コードを直したため取り消した）。
 
+### 6. マージと本番
+
+- cloudflare 3936827916 → 8541488702（`git merge-base --is-ancestor origin/cloudflare HEAD` を確かめてから push）。check-run「Workers Builds: mj」success
+- 本番（curl、UA `mj-internal`）: 10ページとも 200・noindex 1つ、行の数は2節のとおり。`/pro/sns/tenure/`・`/pro/sns/`・`/pro/sns/likes/`・`/pro/sns/office/` と `style.min.css` はリポジトリの中身と差 0
+- `/pro/sns` → 301 `/pro/sns/`、`/pro/sns/likes` → 301 `/pro/sns/likes/`
+- `/pro/` と個別ページ1つ: 200、noindex なし、`pro/sns` へのリンク 0
+- マージの push で動いた「ページの再生成」50982668178: success。変わったファイルは無く、コミットも無い（`pro_sns` を含む全ページが対象。飛ばしたページなし）
+- #797 の公開の条件に「X のロゴの要否の決定」「ページの名前などの仮置きの確定」を足した。#792 にコメント 7938612620。どちらも open のまま
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-snr-page
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SNR-23.md
+- 比較URL: https://github.com/retroeater/mj/compare/3936827916...8541488702
+- 確認用URL: `/pro/sns/`・`/pro/sns/followers/`・`/pro/sns/following/`・`/pro/sns/posts/`・`/pro/sns/likes/`・`/pro/sns/tenure/`・`/pro/sns/posts-per-day/`・`/pro/sns/newest/`・`/pro/sns/office/`・`/pro/sns/joined/`（未公開。noindex・リンクなし）
+- マージ: 済み（cloudflare に 8541488702）。条件 (1)〜(6) をすべて満たした。本番の10ページは 200・noindex
+- issue: #792（着手 7938220876、完了 7938612620）・#797（公開の条件を2つ足した）。どちらも閉じていない
+- 判断が必要なこと: なし（X のロゴの要否と仮置きの確定は #797 に移した）
+- 未確認の項目:
+  - CHAT-1222-SNR-22 の報告の訂正: 「360px の折り返しは 11 字の1人だけ」は誤りだった。実際のデータでは、7字の名前1人・14〜15字の @ID・パンくず3ページも2行になっていた。直したので、いま2行になるのは決定で認められた 11 字の1人だけ
+  - その直しで変わった見た目（仮置き。#797 で確定）: 値を行の中央から名前と同じ段へ上げた。パンくずから「（交流の多さ）」「（フォロワー数）」を落とした。いいねのページの表の上に「交流の多さの目安です。」を足した
+  - 8字の名前（在籍者に1人。今は順位の外）は、順位に入ると、字体と表によって 360px で2行になりうる
+  - 開設30日未満の人が「1日あたりのポスト数」の上位20位に入る人数: 0人（SNR-22 で数えられなかったもの）
+  - 実機（iPhone の Safari・Android）での見え方: WebKitGTK と Chromium の 360px で確かめただけ
+  - 検査1行の弱いところ（「交流の多さ」の文を消しても落ちない）は直さず、#792 にコメントした。レビューの2回目で見つかり、直すとレビューを受けない差分になるため
+  - 指示文の「決定」のうち「【5】のフィルタは平野さんが削除した（申告）」は事実の行なので、docs/decisions では申告として書いた。生成が通り、隠れた行が無いことは確かめた
+  - 続きの指示の本数: SNR-08 から9本目（前提で回答済み）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
