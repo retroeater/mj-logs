@@ -113,6 +113,38 @@ Chat-Ref: CHAT-1222-SNR-22
   - 決め: ロゴは出さない（読めた範囲に、数値の表にロゴを求める決まりが無いため。表の上の文と各行の @ID のリンクで出所を示す）。Brand Guidelines そのものは読めていないので「判断が必要なこと」に書く
 - ポスト数の中身: docs.x.com のデータの辞書（https://docs.x.com/x-api/fundamentals/data-dictionary ）・ユーザーの取得（https://docs.x.com/x-api/users/lookup/introduction ）に `tweet_count` がリポスト・返信を含むかの記述が無い。分からないので、ページに「リポスト・返信を含む」とは書かない
 
+### 3. 実装と検査
+
+- a80e52f0a1: `scripts/generate_pro_sns.py`（新規）・`scripts/tests/test_pro_sns.py`（新規、24件）・`scripts/regenerate.py`（`pro_sns` を `pro_pages` の後に）・`_redirects`（静的 10 行は `# pro: end` の後、動的 1 行は `/pro/:slug/` の行の後。静的 1,347・動的 19）・`style.css`／`style.min.css`
+- 受け入れの条件を検査にした: 載せる人（状態・在籍者・印・X が【2】と違う・大文字小文字）、【5】の値の行が範囲の外・見出しが無いときに止まる、上位の人の値だけ（圏外の値が出ない・JSON を書かない）、継続期間の1年（ちょうど1年は入る・1年と1日は出ない・閏日・空・壊れた値）、列が無いときの仮置き、入会期の5名以上・所属の上位5、同順位と切れ目、10ページに noindex が1つずつ・canonical なし、`_redirects`、ほかの公開のファイルから `/pro/sns` を張らない
+- 外すと落ちるか: 検査の対象の判定を1つずつ壊した 15 通り（`/tmp` の scratchpad の mut22.py）をすべて検査が落とした。`llms.txt` に `/pro/sns/` の行を足すと `NotLinkedTest` が落ちた（戻した）
+- 全体: `python3 -m unittest discover -s scripts/tests` 3812 件 OK（skipped=1）、`node --test scripts/tests/js/*.test.js` 375 pass
+- ed1167fcbe: 360px で名前が折り返さないように、値の列の見出しを短く（「いいねした数」「1日あたり」「開設日」）し、名前の欄を残りの幅いっぱいにした（houou/ の 11rem のままだと 8 字の名前が2行）。行に `data-href` を付け、houou/ の表の CSS が右端の › と押した色を出すようにした（JS は読まない）
+- 7a8a2f0fb8: docs（static-generation.md「ページの一覧」・pro-pages.md「X のランキング」・sns-book.md「本人から削除を求められたら」に再生成）
+
+### 4. 実データでの生成（止まった）
+
+- 起動前: シートを読み書きする実行は、古い queued の 47899610594（候補の調べもの）だけ
+- regenerate-page.yml（target_page `pro_sns`）50972862841（a80e52f0a1）と 50974180634（ed1167fcbe）: どちらも失敗。`lib.sheets.FilteredSheetError: 「【5】X数値」シートにフィルタ、または非表示・折りたたみの行があります(隠れた行 844行、2行目から)`。ページは書かれていない（コミットなし）
+- 【5】を読む `fetch_table()` は、隠れた行があると黙って行を落とさないよう止める（共通の決まり）。月次の取得（`fetch_x_metrics.py`）は書き込みの鍵の `get_values` で読むので止まらない。読み方を変えて避けると共通の決まりを外れるため、変えずに止める（判断待ち）
+- 実データでの確かめ（【5】の値の行が 800〜900 か、条件 (4)(6) を実物で）はできていない
+
+### 5. 既存のページの比べ（条件 (2)）
+
+- regenerate-page.yml（target_page `all`・dry_run・compare_ref `origin/cloudflare`）50974394843（ed1167fcbe）: success。「再生成で変わったファイル 0 件」「両方の生成で変わったファイル 0 件のうち、中身の違うもの 0 件」「compare: 差分なし」。`pro_sns` は上の FilteredSheetError で飛ばされた（SKIPPED_PAGES: pro_sns）
+
+### 6. ブラウザでの確かめ（作りものの値）
+
+実データが読めないので、`pro/search.json` の在籍者 860 人に作りものの値（乱数。最長の名前〈11 字〉・最長の @ID〈15 字〉・7 桁の値・写真の無い人を含む）を当ててローカルで 10 ページを書き、Python の http.server で開いた（書いたページはコミットしていない・消した）。
+
+- Chromium（Playwright）: 360×800 の明暗、360px で字体を IPA P ゴシックにしたもの、1920×1080 の明暗 × 10 ページ = 50 通り
+  - 横のはみ出し（`scrollWidth - clientWidth`）: 50 通りとも 0
+  - 名前の折り返し: 11 字の名前（在籍者で最長、1人）だけ 360px で2行。8 字以下は折り返さない（直す前は 360px で 5 字の名前も 2 行になっていた → ed1167fcbe で直した）
+  - @ID: 高さの最小 44px、2 行になるもの 0。チップの折り返し・はみ出し 0。値のセルのはみ出し 0
+  - 押せる範囲（`elementFromPoint`。各ページの先頭 25 行で行の左端・順位・右端 2 点）: 行の 4 点はすべて名前のリンク、@ID の点はすべて @ID のリンク（50 通りとも外れ 0）
+- WebKitGTK 2.52 の 360px（`docs/notes/cloud-sessions.md`「WebKit（Safari 相当）で撮る」の wk390.py、明暗 × トップ・フォロワー数・所属ごと）: はみ出し 0、行の 21 点すべて名前のリンク、@ID の 7 点すべて @ID、先頭のチップは押せる。`::after` の高さは行の高さと同じ
+- 画面の写真はログに載せない（指示）
+
 <!-- guide-links -->
 ---
 
