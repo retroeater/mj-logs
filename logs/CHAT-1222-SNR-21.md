@@ -216,8 +216,7 @@ Chat-Ref: CHAT-1222-SNR-21
 - 確認用URL: なし（ページは変えていない。生成物の差 0件）
 - マージ: 済み（cloudflare に fa8bf19043）。マージ後の cloudflare の dry-run 50968423967 は success
 - issue: #792（コメント 7936508497。閉じていない）
-- 判断が必要なこと:
-  - `scripts/lib/sheets_write.py` の `update_cells` の docstring が「予定表の【3】の予定IDの記入だけに使う」のまま。前から【2】の書き換えに使い、今回【6】の見出しにも使う。直すか（自己レビューの指摘。差分の外なので直していない）
+- 判断が必要なこと: なし（回答: 1/1 の後の指示で直す。`scripts/lib/sheets_write.py` の `update_cells` の docstring が古い件。CHAT-1222-SNR-22）
 - 未確認の項目:
   - 1/1 の月次（2027-01-01 02:00 JST）で確かめること:
     - 見出しの移行: 【6】の見出しが10列（末尾に「最新のポストの日時」）になり、今ある 853行は変わらない。【5】の見出しが新しい形（30列）になる
@@ -232,12 +231,12 @@ Chat-Ref: CHAT-1222-SNR-21
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fa8bf190）: https://github.com/retroeater/mj-logs/tree/main/guide/fa8bf190
+ガイド文書（この版を写した時点の最新、mj 168d1a6b）: https://github.com/retroeater/mj-logs/tree/main/guide/168d1a6b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fa8bf190/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/168d1a6b/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
