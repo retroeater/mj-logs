@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 08:54 JST
+- 書き出した時刻: 2026-12-23 08:57 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -229,8 +229,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 08:52 | workflow_dispatch | work/1223-aiv-utm | pending | #56（51202177508） |  |
-| 2026-12-23 08:52 | workflow_dispatch | work/1223-aiv-utm | in_progress | #55（51202158913） |  |
+| 2026-12-23 08:52 | workflow_dispatch | work/1223-aiv-utm | in_progress | #56（51202177508） |  |
+| 2026-12-23 08:52 | workflow_dispatch | work/1223-aiv-utm | success | #55（51202158913） | 2分36秒 |
 | 2026-12-23 08:47 | workflow_dispatch | work/1223-aiv-utm | success | #54（51201305210） | 4分47秒 |
 | 2026-12-23 08:47 | workflow_dispatch | work/1223-aiv-utm | success | #53（51201278752） | 2分27秒 |
 | 2026-12-23 08:41 | workflow_dispatch | work/1223-aiv-utm | success | #52（51200213050） | 4分21秒 |
@@ -365,7 +365,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 08:38 | workflow_dispatch | work/1223-aut-notice | in_progress | #95（51199715746） |  |
+| 2026-12-23 08:38 | workflow_dispatch | work/1223-aut-notice | success | #95（51199715746） | 18分30秒 |
 | 2026-12-23 04:00 | workflow_dispatch | cloudflare | success | #94（51143136118） | 19分51秒 |
 | 2026-12-23 03:11 | workflow_dispatch | work/1223-aut-wait | failure | #93（51132557896） | 24分20秒 |
 | 2026-12-23 01:43 | workflow_dispatch | work/1223-aut-wait | success | #92（51113221851） | 18分44秒 |
@@ -484,7 +484,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 08:52 | workflow_dispatch | work/1223-yta-prune | in_progress | #146（51202092018） |  |
+| 2026-12-23 08:52 | workflow_dispatch | work/1223-yta-prune | queued | #146（51202092018） |  |
 | 2026-12-23 08:45 | workflow_dispatch | work/1223-yta-prune | success | #145（51200843214） | 6分40秒 |
 | 2026-12-23 05:07 | workflow_dispatch | work/1223-yta-yakuman | success | #144（51157474119） | 5分13秒 |
 | 2026-12-23 03:06 | workflow_dispatch | work/1223-yta | success | #143（51131435228） | 5分06秒 |

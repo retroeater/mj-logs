@@ -121,23 +121,23 @@ UI の改善案（CHAT-1222-UIX-01 の続き）のうち、鳳凰戦・女流桜
 - `origin/cloudflare`（`7a5f74f20d`）を取り込んだ。衝突は `docs/decisions/site-review.md` の末尾への追記どうしの1か所だけで、両方の節を残し、UIX-09 → YTA-03 の順に並べた（衝突の印0件、YTA-03 の節は変えていない）。`style.css` は別の箇所の変更（MBF-01）なので自動で合わさり、`style.min.css` は書き直しても差が無い
 - 取り込んだ後のテスト: Python 4,057件・JS 439件・Worker 498件、失敗0
 - 確認用の画像のフォルダ `docs/logs/CHAT-1223-UIX-09/` は消した（上の「画像」はマージ前のコミットで見られる）
+- check-assets（run 51201004336）が成功した後、cloudflare へ push した: `7a5f74f20d..030f8ae490`
+- 本番（ryoei.pro）で配られている `league.js`・`league_race.js`・`style.min.css` と4つのトップが、マージした版と同じことを確かめた。Workers Builds も成功
+- マージで走った自動再生成（run 51201225984）は成功し、ページの差は0件
+
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-uix-houou
-- ログ: https://github.com/retroeater/mj/blob/work/1223-uix-houou/docs/logs/CHAT-1223-UIX-09.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-UIX-09.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-uix-houou
-- 確認用URL: プレビューあり（URL は最終報告）。見るページは `/houou/`・`/houou/race/`・`/houou/ranking/total/` と、`/ouka/`・`/jwrc/`・`/wrcr/` の同じページ。この版の印: `/houou/` のランキングの行が「通算1位 HIRO柴田 +2074.4」
-- マージ: 未（平野さんの判断待ち）
+- 確認用URL: 本番 https://ryoei.pro/houou/ （`/ouka/`・`/jwrc/`・`/wrcr/` も同じ）。印: ランキングの行が「通算1位 HIRO柴田 +2074.4」
+- マージ: 済（030f8ae490）
 - issue: なし
-- 判断が必要なこと:
-  - 次の3件を cloudflare へマージしてよいか（4大会とも。1件ずつ外すこともできる）
-    - 案4: 順位変動の節のボタンは、表示中だけ濃く、済んだ節は薄い
-    - 案10: 大会のトップの説明が、通算1位・人数・最新の期・予測の節になる
-    - 案13: ランキングと順位変動で、お気に入りの選手の名前の後ろに★
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - iPhone の実機での見え方は見ていない（Chromium の 320・360・390・1280px で確かめた）。プレビューで平野さんが見れば済む。★は、プレビューのドメインで選手ページの ☆ を押した選手に付く（本番のお気に入りは引き継がれない）
+  - iPhone の実機での見え方は見ていない（Chromium の 320・360・390・1280px で確かめた）。平野さんが本番の `/houou/` と `/houou/race/` を開けば済む
   - 仮置き: 幅320pxのランキングで名前が2行になる選手は、★が名前の末尾から離れて欄の右端に出る／ほかの案: 名前と★を1つの包みに入れる（ランキング35ページの HTML が変わる）／戻し方: 不要（390px では起きない）
 - エラー: なし
 
