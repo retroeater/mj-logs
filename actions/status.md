@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 12:41 JST
+- 書き出した時刻: 2026-12-22 12:49 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 12:48 | check_run | cloudflare | skipped | #4562（50966391013） | 0分01秒 |
 | 2026-12-22 12:40 | check_run | cloudflare | skipped | #4561（50965103329） | 0分01秒 |
 | 2026-12-22 11:49 | check_run | cloudflare | skipped | #4560（50957464589） | 0分01秒 |
 | 2026-12-22 11:46 | check_run | cloudflare | skipped | #4559（50957022621） | 0分07秒 |
 | 2026-12-22 11:44 | check_run | cloudflare | skipped | #4558（50956753562） | 0分11秒 |
-| 2026-12-22 10:41 | check_run | cloudflare | skipped | #4557（50947025856） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 12:48 | workflow_dispatch | work/1222-snr-postdate | in_progress | #1582（50966373953） |  |
 | 2026-12-22 09:19 | push | cloudflare | success | #1581（50933892319） | 3分11秒 |
 | 2026-12-22 09:15 | workflow_dispatch | work/1222-lvp | success | #1580（50933130851） | 3分24秒 |
 | 2026-12-22 09:10 | push | cloudflare | success | #1579（50932376322） | 0分58秒 |
 | 2026-12-22 09:02 | workflow_dispatch | work/1222-wkp | success | #1578（50931095046） | 1分16秒 |
-| 2026-12-22 08:58 | workflow_dispatch | work/1222-lvp | success | #1577（50930450785） | 3分17秒 |
 
 ## regenerate-saikyo.yml
 
@@ -472,11 +472,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 12:48 | workflow_dispatch | work/1222-snr-postdate | in_progress | #127（50966415305） |  |
 | 2026-12-22 11:45 | workflow_dispatch | work/1222-snr-lastpost | success | #126（50956796966） | 0分34秒 |
 | 2026-12-22 11:43 | workflow_dispatch | work/1222-snr-lastpost | success | #125（50956640997） | 0分51秒 |
 | 2026-12-22 10:41 | workflow_dispatch | work/1222-snr-lastpost | success | #124（50946979225） | 0分29秒 |
 | 2026-12-22 10:40 | workflow_dispatch | work/1222-snr-lastpost | success | #123（50946836055） | 0分36秒 |
-| 2026-12-22 09:52 | workflow_dispatch | work/1221-snr-agg | success | #122（50939185438） | 0分32秒 |
 
 ## dependabot-updates
 
