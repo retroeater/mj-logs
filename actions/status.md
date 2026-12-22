@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 14:30 JST
+- 書き出した時刻: 2026-12-22 14:33 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 14:31 | workflow_dispatch | work/1222-snr-page | success | #3052（50981670165） | 1分16秒 |
+| 2026-12-22 14:30 | workflow_dispatch | work/1222-srv-base | success | #3051（50981501313） | 1分22秒 |
 | 2026-12-22 14:27 | workflow_dispatch | work/1222-srv-base | success | #3050（50981036273） | 1分13秒 |
 | 2026-12-22 14:26 | workflow_dispatch | work/1222-snr-page | success | #3049（50980894072） | 1分26秒 |
 | 2026-12-22 14:22 | workflow_dispatch | work/1222-snr-page | success | #3048（50980394255） | 1分27秒 |
-| 2026-12-22 14:19 | workflow_dispatch | work/1222-ops-switch | success | #3047（50979958308） | 1分16秒 |
-| 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | success | #3046（50979417192） | 1分25秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 14:31 | check_run | cloudflare | skipped | #4581（50981774266） | 0分00秒 |
+| 2026-12-22 14:30 | check_run | cloudflare | skipped | #4580（50981615283） | 0分01秒 |
+| 2026-12-22 14:30 | check_run | cloudflare | skipped | #4579（50981591400） | 0分08秒 |
 | 2026-12-22 14:28 | check_run | cloudflare | skipped | #4578（50981303530） | 0分01秒 |
 | 2026-12-22 14:27 | check_run | cloudflare | skipped | #4577（50981165962） | 0分11秒 |
-| 2026-12-22 14:26 | check_run | cloudflare | skipped | #4576（50980943194） | 0分01秒 |
-| 2026-12-22 14:22 | check_run | cloudflare | skipped | #4575（50980377708） | 0分01秒 |
-| 2026-12-22 14:20 | check_run | cloudflare | skipped | #4574（50980115263） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 14:31 | workflow_dispatch | work/1222-snr-page | in_progress | #1591（50981667257） |  |
 | 2026-12-22 14:28 | workflow_dispatch | work/1222-snr-page | success | #1590（50981232355） | 1分04秒 |
 | 2026-12-22 14:26 | workflow_dispatch | work/1222-snr-page | cancelled | #1589（50980891798） | 1分24秒 |
 | 2026-12-22 14:22 | workflow_dispatch | work/1222-snr-page | cancelled | #1588（50980390130） | 5分27秒 |
 | 2026-12-22 14:21 | push | cloudflare | success | #1587（50980227817） | 3分32秒 |
-| 2026-12-22 14:21 | workflow_dispatch | work/1222-snr-page | success | #1586（50980157922） | 1分02秒 |
 
 - #1589 cancelled: ジョブ「regenerate」
 - #1589 cancelled: ジョブ「wayhome_notice」
