@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 03:30 JST（見た範囲: 2026-12-22 01:30 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 03:34 JST（見た範囲: 2026-12-22 01:34 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -20,8 +20,8 @@
 - 2026-12-23 03:14 regenerate-page.yml cancelled（workflow_dispatch・work/1223-wkp-checkout）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51133210574
 - 2026-12-23 03:21 regenerate-page.yml failure（workflow_dispatch・work/1223-cfu-redir）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51134862214
 - 2026-12-23 03:24 check-assets.yml failure（workflow_dispatch・work/1223-uix-pro）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51135400538
-- 2026-12-23 03:28 check-assets.yml in_progress（workflow_dispatch・work/1223-cfu-redir） https://github.com/retroeater/mj/actions/runs/51136389575
 - 2026-12-23 03:30 regenerate-page.yml in_progress（workflow_dispatch・work/1223-wkp-checkout） https://github.com/retroeater/mj/actions/runs/51136743886
+- 2026-12-23 03:31 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51136878064
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -29,9 +29,9 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分31秒） https://github.com/retroeater/mj/actions/runs/50848574442
-- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分31秒） https://github.com/retroeater/mj/actions/runs/50857468927
-- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分31秒） https://github.com/retroeater/mj/actions/runs/51132657339
+- 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分30秒） https://github.com/retroeater/mj/actions/runs/50848574442
+- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分30秒） https://github.com/retroeater/mj/actions/runs/50857468927
+- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分30秒） https://github.com/retroeater/mj/actions/runs/51132657339
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 

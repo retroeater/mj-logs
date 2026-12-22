@@ -181,10 +181,32 @@ Chat-Ref: CHAT-1223-PFM-05
 ```
 
 - 2回目の取り込みの後のテスト: Python 3,959件・JS 426件がすべて pass
+- 3回目の check-assets: 3c539bfaf3 で success（run 51135362367）。その後に取り込んだのは docs/logs だけ
+
+### マージと本番の確かめ
+
+- 条件つき承認の条件（テスト全件・check-assets・自己レビューに要修正なし・範囲内）を満たし、止めるものに当たらない（読み終わった後の画面は画素まで同じ）ので、`git push origin work/1223-pfm:cloudflare` で入れた（9d0fbbb030..3484cce2da）
+- Workers Builds は success。自動の再生成（run 51135681467）は success
+- 本番（UA に mj-internal、要求は curl で中継したブラウザ）: /log/ の語・`?station=`・`?name=&year=`・`?shop=` で行とリンクの数が一致（リンクの無い行 0）、/saikyo/players/ の初めの画面・`?name=`・旧名＋`?view=vs` で成績が出る。例外 0件。3つの JSON は手元のファイルと同じ中身、各1回だけ読む
+- 反映の直後に `log/shops.json` が1回だけ 404 を返した。20秒後から3つのファイルを12回ずつ取り直し、36回とも 200（反映が行き渡る途中の一時的なものと見る）
+- 転送量（本番、圧縮後のバイト。前の本番の値は測っていない）: log/ 3,966・shops.json 約125,400・posts.json 約48,400、saikyo/players/ 2,071・data.json 約62,500
+- #798 の表の案13・案17 をマージ済みに直し、結果をコメントした（閉じない）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1223-pfm
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-PFM-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-pfm
+- 確認用URL: 本番に出ている（/log/ と /saikyo/players/）。見た目は変えていない
+- マージ: 済（3484cce2da）
+- issue: #798（open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - iPhone の Safari の実機での表示（Chromium だけで確かめた）。平野さんが /log/ で1語打って写真とリンクが出ること、/saikyo/players/ で選手を選んで成績が出ることを見れば済む
+  - 仮置き: `log/search.json` は残さず消した／ほかの案: しばらく古い形も書き出す／戻し方: 生成に1ファイル足す。反映の前から開いたままの画面で検索すると「読み込めませんでした。時間をおいて開き直してください。」が出る（開き直せば直る）
+  - 仮置き: /saikyo/players/ のデータを待つ間の文は houou/players/ と同じ「読み込み中…」、読めないときは /log/ と同じ形の文／ほかの案: 別の文言／戻し方: `assets/saikyo.js` の文を直す
+- エラー: なし
 
 <!-- guide-links -->
 ---

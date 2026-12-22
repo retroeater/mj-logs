@@ -103,6 +103,14 @@ Chat-Ref: CHAT-1223-CFU-02
 | 焼いた属性の相対パスの行き先を見る検査を足す | 見送り（比較ページの属性は `test_pro_compare.py`、動きはプレビューで見た） |
 - 全ページの再生成（`all` の dry_run、実行 51134862214）: 生成は成功し「変わったファイル 0 件」。実行そのものは、続く新旧の比べのステップに渡した `compare_ref` の書き方の誤り（`cloudflare`。`origin/` が要る）で failure。変わったファイルが 0 件なので、比べは回し直していない
 - check-assets: 作業ブランチで手動実行 → success（実行 51135386695、993ba2a425）
+- マージ前の取り込みで `scripts/tests/test_top_page.py` の1か所が衝突した。CHAT-1223-PFM-05 が読む先を `log/search.json` から `log/shops.json` に替え、こちらは同じ段落のコメントの JSON の場所を替えていた。両立するので両方を残した（解いた後）:
+
+  ```python
+        # 実物の log/shops.json と pro/json/search.json: 投稿者のうちプロの人数だけ候補になる(件数は人の数より多くならない)
+        people = json.loads((g.REPO_ROOT / "log" / "shops.json").read_text(encoding="utf-8"))["people"]
+  ```
+
+  取り込んだ後のテスト: Python 3958件 OK、JS 426件・Worker mj-ask 417件 pass。取り込んだ分に旧い JSON の場所を読む所は無し
 
 <!-- guide-links -->
 ---
