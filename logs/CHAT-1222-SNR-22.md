@@ -84,6 +84,35 @@ Chat-Ref: CHAT-1222-SNR-22
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 1. 着手前の確認
+
+- 0章: ログの「指示」欄の末尾が指示文の最後の行「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」と同じ
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順はすべてある
+- 同じ Chat-Ref のコミット・ログ: 無い。識別子 SNR は同じチャットの続き
+- #792: open。他のセッションの着手中のコメントは無い（最後は CHAT-1222-SNR-21 の完了）。着手のコメント 7936870631
+- 同じ目的の issue: `search/issues` で「SNS ランキング」「X ランキング」「pro/sns」「フォロワー」「SNSランキング」を引き、#792・#794・#795 のほかに無い
+- 未マージの work/ ブランチ: `pro/sns`・`generate_*sns*` を変えるものは無い
+- 「マージ: 承認済み（条件つき）」の範囲: 条件 (1)〜(6)。この指示の中で確かめる
+- SNR-21 のログの「判断が必要なこと」を「なし（回答: 1/1 の後の指示で直す…）」に直した（指示欄は変わっていない）
+- 「コードの今の形」の突き合わせ（cloudflare 168d1a6b00）:
+  - `_redirects`: `/pro/:slug/  /pro/:slug/index.html  200` は1段だけに当たる（`/pro/sns/` はこの行で開く）。`/pro/sns/<部門>/` には `/houou/ranking/:slug/` と同じ形の行が要る。動的な行は今 18 行（上限 100）、静的は 1,337 行（上限 2,000）。`# pro: generated` の区画は `redirects_content()` が書き直すので、`/pro/sns` の末尾スラッシュなしの行は区画の外（`# pro: end` の後、最初の動的な行より前）に置く。前提のとおり
+  - `remove_stale()` は `SLUG`（`[a-z0-9-]+(\.[a-z0-9-]+)?\.\d+`）に当たるディレクトリだけを消す。`sns` は当たらない。前提のとおり
+  - `lib/sns.py` の `no_ranking()` は【2】の「ランキングに載せない」を {名前: 値} で返す。前提のとおり
+  - `update-sns-book.yml` の mode metrics の後の job `regenerate` は `needs: update`（metrics の job ではない）なので、metrics の後にページは再生成されない。前提のとおり
+  - 食い違いは無い
+
+### 2. 読んだ文書と X のロゴ
+
+- docs/new-page-checklist.md（段1）・docs/notes/design.md（「行全体のリンク（表）」「格子の選ぶ部品」「タップ領域」「最小の画面幅」など）・docs/notes/pro-pages.md・docs/notes/houou-top.md「ランキング」「公開の形」を読んだ
+- X の Brand Guidelines: about.x.com（brand toolkit）と help.x.com（brand guidelines）はこのセッションの通信の許可に無く（DNS で引けない）、読めなかった。developer.x.com の Display requirements は HTTP 402 で、同じ中身の docs.x.com を読んだ
+  - https://docs.x.com/developer-terms/display-requirements : ロゴを出す決まり（"Display the X logo." と、右上に出す決まり）は、ポスト（Post）とタイムラインを表示するときの節にある。アカウントの数値の表には当たらない
+  - https://docs.x.com/developer-terms/policy : X の名前とロゴは「X のコンテンツの出所を示すため」にだけ使ってよい
+  - https://docs.x.com/developer-terms/agreement : X のマークを出所の表示に使ってよい（II.A.4）、変えない・派生物を作らない・提携を思わせない（III.F）
+  - 決め: ロゴは出さない（読めた範囲に、数値の表にロゴを求める決まりが無いため。表の上の文と各行の @ID のリンクで出所を示す）。Brand Guidelines そのものは読めていないので「判断が必要なこと」に書く
+- ポスト数の中身: docs.x.com のデータの辞書（https://docs.x.com/x-api/fundamentals/data-dictionary ）・ユーザーの取得（https://docs.x.com/x-api/users/lookup/introduction ）に `tweet_count` がリポスト・返信を含むかの記述が無い。分からないので、ページに「リポスト・返信を含む」とは書かない
+
 <!-- guide-links -->
 ---
 
