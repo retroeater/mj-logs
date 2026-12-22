@@ -168,6 +168,24 @@ pro/ の中だけの文言・見た目の直しは、チャット側がマージ
 - **作る時機と動かし方**: 公開時と 2027-01-04 の2回だけ。毎朝の再生成には入れない。`OGP_FONT=<NotoSansJP-Bold.otf> python3 scripts/pro_year_card.py`（Pillow は `scripts/requirements-ogp.txt`）で全員分を作り、0 になった選手・在籍者でない選手の `2026/` を消す。slug を渡すとその選手だけ（0 ならその選手の `2026/` を消す）。同姓同名の選手は名前で数えると取り違えるので作らない（今は0組）。退会した選手の `2026/` は `generate_pro_pages.py` の `remove_stale` がディレクトリごと消す
 - 検査は `scripts/tests/test_pro_year_card.py`（数え方・項目の選び方と上限・箱の並び・白の字との比・ページの中身・古い画像の削除・配信設定の行）。og:image の許可は `scripts/tests/test_og_image.py`、末尾 `/` の行の除外は `scripts/tests/test_trailing_slash_redirects.py`
 
+## X のランキング（`pro/sns/`、#792）
+
+未公開（noindex・メニュー・サイトマップ・`llms.txt`・ほかのページから張らない。公開は #797）。決定は docs/decisions/sns.md の 2026-12-22（CHAT-1222-SNR-22、置き換えた分は CHAT-1222-SNR-24）。値は SNS ブックの【5】X数値（docs/notes/sns-book.md「X の数値」）。
+
+| URL | 中身 |
+|---|---|
+| `pro/sns/` | フォロワー数（上位50）。別の URL へ転送しないのは、後で YouTube・note を足すときに入口を変えにくくなるため |
+| `pro/sns/<部門>/` | `following`・`posts`・`likes`（上位50）、`tenure`・`posts-per-day`・`newest`（上位20） |
+| `pro/sns/office/`・`pro/sns/joined/` | フォロワー数の所属別（上位5、人数の多い順）・入会期別（上位3、期の新しい順、取得できた人が5名以上の期だけ）。区分を縦に重ねる |
+
+- 載せる人: 【5】の状態が取得済み（アカウント名の変更を含む）・`pro/search.json` の在籍者・【2】の「ランキングに載せない」が空・【5】の X が今の【2】の X と同じ（大文字小文字は見ない）。【5】の値の行が 800〜900 の外・要る見出しが無いときは止める（`generate_pro_sns.ROWS_RANGE`・`REQUIRED`）
+- 順位は画面にも読み上げにも出さない（並びだけ）。上位N位は同じ値を同じ順位と数え、切れ目の同順位は全員を載せる（`ranked()`）。ページには上位の人の値だけを焼く（JSON は書かない）
+- 継続期間は開設から取得日までの年数で、最新のポストの日時が取得日の1年前の日以後の人だけ（2/29 の1年前は 2/28）。「最新のポストの日時」の列が無い・全員空なら継続期間の表に「1月の取得後に表示します」を出す
+- メニューは houou/ のランキングの格子（3列3行）。並びは `generate_pro_sns.MENU`、「（所属別）」「（入会期別）」は小さい字の2段目（360px で1行に入らない）。パンくず・title・caption もメニューの言葉、値の列の見出しは「いいねした数」「開設日」のように値の名前。説明はページの下部だけ（meta description と同じ文。部門の補足も続ける）
+- 行の形は houou/ のランキングの表（`.mj-houou-rank`）の規則のまま。`.mj-sns` で変えるのは、順位の欄が無く名前の欄が先頭なこと（左の余白 8px は pro/ の一覧と同じ、幅 13rem で 360px でも8字の名前と15字の @ID が1行）と、名前の下の @ID の段（13px 灰色、リンクにしない）。在籍者で最長の 11 字の1人は 360px で2行（2026-12-22 の決定）。行全体のリンクは名前のリンクの `::after` を行の右端まで伸ばす（docs/notes/design.md「4. 部品」の「行全体のリンク（表）」）。基準はセルの中の横並びの箱（`.mj-houou-rank-who`）。セルにすると WebKit でスクロールの後に行の区切り線が名前の欄だけ 1px ずれる（2026-12-22 に WebKitGTK で確認）。`tr` の `data-href` は houou/ の表の › と押した色の印（JS は読まない）。開設日は月と日を2桁にし、値の列は字の詰めを切る（「11」のある行の頭がずれるため）
+- X のロゴは出さない（出所は下部の説明と @ID）。ポスト数がリポスト・返信を含むかは書かない（X の文書に記述が無い。CHAT-1222-SNR-22 のログ）
+- 生成は `scripts/generate_pro_sns.py`（`regenerate.py` の `pro_sns`、`pro_pages` の後）。【5】に隠れた行があると `fetch_table()` が止める。検査は `scripts/tests/test_pro_sns.py`
+
 ## 告知動画
 
 リニューアルの告知動画（2026-12-08 18:00 に X へ予約投稿、https://x.com/retroeater/status/2130225893192749445 。投稿文は docs/notes/page-announcement.md「投稿文の型」の実例。型は docs/notes/page-announcement.md）。制作のスクリプトは `scripts/promo_video/pro/`、作り直しの手順・場面と秒・止まる条件は同じフォルダの `README.md`。
