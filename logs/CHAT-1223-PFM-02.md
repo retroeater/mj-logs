@@ -70,10 +70,43 @@ CHAT-1222-PFM-01 で作った2つの変更を本番に入れ、本番で効い�
 - 着手前の確認: 指示欄の末尾は一致。同じ Chat-Ref のコミットは無し。#256・#798 は open で、他セッションの着手中は無し。対象の6ファイルを変えている未マージのブランチは、この作業ブランチのほかに無し。雛形の行はそろっている
 - 前の指示は CHAT-1222-PFM-01 で、この指示が2本目
 - origin/cloudflare（43ce22ebfd）の取り込み: 衝突なし。PFM-01 の後に cloudflare 側で変わったのは docs/decisions/automation.md と docs/logs/CHAT-1223-WKP-79.md だけで、対象の6ファイルは変わっていない
+- 確認用の画像 `docs/logs/CHAT-1222-PFM-01/`（8枚）を消し、PFM-01 のログの状態と docs/decisions の2つの節を直した。コードの変更は足していない
+- テスト: `scripts/run_tests_parallel.py` 3,835件 OK、`node --test scripts/tests/js/*.test.js` 388件 pass・0 fail。check-assets の手動実行は run 51105475747 success（808cb0c490）
+- マージ: `43ce22ebfd..808cb0c490  work/1222-pfm -> cloudflare`
+- Workers Builds: mj success（808cb0c490）。自動再生成は run 51105922688 success（コミット 2df2b86aab）で、そのビルドも success（mj・mj-ask）
+- 再生成で変わったのは 35ファイル（終わった予定の消える pro/、quiz/ の新しい日、サイトマップ、質問欄の予定のデータ）。live/・log/ は変わっていない
+
+### 本番の確かめ（UA に mj-internal、毎回違う `?v=`）
+
+- `/live/`: `data-info` は0件。行 975、`/live/search.json` 975件で、href は並びも含めて全件一致
+- `/log/`: 入口の写真30枚がすべて `?name=small` で、30枚とも表示された
+- headless の Chromium（390px。要求は curl で中継）: 「十段戦」と打つと 90行、`/live/?q=十段戦` で開いても 90行（直す前と同じ数）。/log/ で「ラーメン」と打つと写真14枚がすべて `?name=small`、13枚が表示、残る1枚は画面の 2,228px 下の遅延読み込み。ページの例外は0件。再生成のビルドの後にもう一度流して同じ結果
+- 転送量（バイト。前は PFM-01 で手元の圧縮で測った値、後は本番の応答の実測）:
+
+| | 前（手元） | 後（本番） |
+|---|---|---|
+| /live/ の HTML、そのまま | 1,672,168 | 983,635 |
+| /live/ の HTML、gzip | 191,451 | 75,911 |
+| /live/ の HTML、brotli | 152,403（品質4） | 80,965 |
+| /live/search.json、そのまま | なし | 701,707 |
+| /live/search.json、gzip | なし | 107,464 |
+| /live/search.json、brotli | なし | 90,434 |
+
+- issue: #798 の表の案1・案3 をマージ済みに直し、#798 と #256 に結果をコメントした（どちらも閉じていない）
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1222-pfm
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-PFM-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/43ce22ebfd...808cb0c490
+- 確認用URL: なし（本番で確かめた）
+- マージ: 済（808cb0c490）
+- issue: #798・#256（結果をコメント。どちらも閉じていない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - iPhone の Safari での見え方と戻る動き（確かめは Chromium だけ。平野さんが本番の /log/ と /live/ を見れば済む: /log/ の写真がぼやけないこと、/live/ で「十段戦」と打って行が出ること、行を押して戻ると欄に「十段戦」が残り同じ行が出ること）
+- エラー: なし
 
 <!-- guide-links -->
 ---
