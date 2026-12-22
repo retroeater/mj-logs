@@ -104,15 +104,102 @@ CHAT-1219-WKP-69 で外した #789 の番号1・24 を、CHAT-1219-WKP-68 の決
 - 直す前の形で落ちることの確かめ: origin/cloudflare を `git worktree add --detach` で出し、新しい2つのテストのファイルだけを写して回した。4件が落ちた（test_outcome_is_checked〈pro_ogp の outcome をどこでも見ない〉・test_failure_is_reported_after_regen・test_dry_run_fails_when_book_cannot_be_opened・test_dry_run_fails_without_tab）。直した後は通る
 - テスト全体: `python3 scripts/run_tests_parallel.py` で 3,771件 OK（discover も 3,771件）
 
+### 手順3（手動実行・レビュー）
+
+- 1回目の手動実行（17cb1854d2、すべて success）:
+  - regenerate-page（`target_page: pro_pages`・`dry_run: true`）https://github.com/retroeater/mj/actions/runs/50930162634: 段「選手別のOGP画像の字体とPillowを取る」success、「対象ページを再生成」success、新しい「選手別のOGP画像の字体とPillowの取得失敗を報告」は skipped（取れたので動かない）。作業ブランチでも番号1 の段は動く
+  - fetch-x-posts（dry-run、既定の入力）https://github.com/retroeater/mj/actions/runs/50930166070: 「書き込み先のブック: 開けた」「書き込みの権限: はい」「【1】元データ: 見出し 同じ、既存の行 2993行」で終了コード0（開けるときは今までどおり success）
+  - check-assets https://github.com/retroeater/mj/actions/runs/50930169752
+  - 取れない・開けない場合は、本番の外のサイトや共有を壊さないと起こせないので、テスト（上の4件）で代えた
+
+### レビュー（1回目、新しい文脈のサブエージェント。対象 17cb1854d2 の差分〈docs/logs を除く〉）
+
+- 観点:
+  - (a) 決定どおりか
+  - (b) 新しい段の位置・if と、ほかの段・workflow_call・dry_run・check との関係
+  - (c) fetch-x-posts.yml と run-daily.yml で終了コード1が伝わるか
+  - (d) テストが直す前に落ち、直した後に通るか
+  - (e) 文書の正確さ
+  - (f) CLAUDE.md「コード規約」
+- 結果: 直さないといけない点なし。レビュー側も別に確かめた。
+  - 直す前の全体に新しいテストだけを入れると4件が落ちる
+  - 全体は 3,771件 OK
+  - コミット・push の段は pro_ogp が continue-on-error なので飛ばない。後ろの段はすべて `!cancelled()`
+  - workflow_call の呼び出し元6本で、regenerate の success を待つ後続は無い
+  - run-daily の手動（dry_run）では xfetch が失敗になりうるが、xconvert・xcyber は `!cancelled()` で動く
+  - タブが無いときも失敗にした点は決定の趣旨に合う（字面の 403・404 より広いので、ログに書くとよい。手順2 に書いた）
+  - 副作用: noto-cjk の取得が落ちた日は、push・live・sns・saikyo の再生成がどれも失敗になり、通知が複数届く（決定どおり）
+- 細かい提案と扱い:
+
+| # | 提案 | 扱い |
+|---|---|---|
+| 1 | 順番の検査は「対象ページを再生成」より後ろかだけを見る。肝心なのは「変更をコミット・push」より後ろ（前に置くと暗黙の success() でコミット・push が飛ぶ）。レビュー側で、コミットの前へ動かしても検査が通ることを確かめた | 直した。比べる相手を「変更をコミット・push」にした。段の並びをコミットの前へ動かした形では、新しい検査は落ち、古い検査は通ることを確かめた |
+| 2 | `::error::` の文が選手の画像だけ。字体は今日の一問の日ごとの OGP 画像にも使う | 直した（「今日の一問の日ごとの画像も描かない」を足した） |
+| 3 | github-actions.md・ワークフローのコメントの「最後の段」は不正確（後ろに帰り道・飛ばしたページの段がある）。同じ段落の「dry_run は失敗にしない〈#635〉」と取り違えうる | 直した（「後の段」にし、「`dry_run` でも」を足した） |
+| 4 | fetch_x_posts.py のコメントの `「{TAB}」` は f 文字列でないので分かりにくい | 直した（「【1】元データ」と書いた） |
+| 5 | タブが無いときの検査に、X API を呼ばない確かめが無い | 直した（`x_call.assert_not_called()`） |
+
+- 直した分: f8ab93e191 の手前の2コミット（成果物・文書）。テスト全体 OK。直したのは提案だけで、直さないといけない点は無かったので、2回目のレビューはしない
+- 2回目の手動実行（提案を直した f8ab93e191、すべて success。中身は1回目と同じ: 字体の段 success・報告の段 skipped・ブックを開けた）:
+  - regenerate-page https://github.com/retroeater/mj/actions/runs/50931095046
+  - fetch-x-posts https://github.com/retroeater/mj/actions/runs/50931098559
+  - check-assets https://github.com/retroeater/mj/actions/runs/50931103462
+
+### 重なるブランチとの衝突の見込み（`git merge-tree --write-tree --name-only`）
+
+- work/1103-ryo5: この作業ブランチと合わせたときの衝突は docs/decisions/ryoei.md・docs/notes/github-actions.md。今の cloudflare と合わせたときと同じファイルで、新しく増えたファイルは無い。ただし ryo5 は github-actions.md の fetch-x-posts の行（39行）も変えていて、この指示はその行の入力 `dry_run` の説明を直したので、その行は衝突する。fetch-x-posts.yml はこの指示が変えないので衝突しない
+- work/1204-prp-nenpyo: 衝突は docs/decisions/pros.md・docs/notes/pro-pages.md・pro/ の生成物。今の cloudflare と合わせたときと同じで、scripts/generate_pro_pages.py は入らない（この指示は変えない）
+
+### マージ
+
+- origin/cloudflare は c03548b6eb へ進んでいた（CHAT-1222-SNR-17 の docs だけ）。取り込んでから cloudflare へ push する
+- cloudflare へ push した（`c03548b6eb..ecad4142a1`）。push の直前に取り直して `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめた
+- #789 に結果を書いて閉じた: https://github.com/retroeater/mj/issues/789#issuecomment-7931155520 。WKP-69 の結果のコメントの「残り」の2件のうち、check-sheets-reader は CHAT-1219-WKP-70 で片付いていたので、残りはない
+
+## 報告
+
+- 状態: 完了
+- 結果:
+  - #789 の番号1・24 を、処理は続けて最後に失敗で終わるように直した
+  - 番号1: regenerate-page.yml に段「選手別のOGP画像の字体とPillowの取得失敗を報告」を足した。字体・Pillow が取れないと、生成・コミット・push の後でジョブを失敗にする（dry_run でも）。許す一覧からは外した
+  - 番号24: fetch_x_posts.py の dry-run は、書き込み先のブックか「【1】元データ」を読めないとき（本番なら止まる状態）、終了コード1になる
+  - 検査を4本足した。直す前の形では落ち、直した後に通る
+  - 文書は docs/notes/github-actions.md の2か所を直した
+  - generate_pro_pages.py と fetch-x-posts.yml は変えていない
+- マージの条件:
+  1. unittest: 通る（3,771件 OK）
+  2. 手動実行: 変えたワークフロー（regenerate-page の pro_pages の dry_run・fetch-x-posts の dry-run）と check-assets が、提案を直す前・後の2回とも success
+  3. レビュー（1回）: 直さないといけない点なし。提案5件はすべて直した（`## 経過`「レビュー」の表）
+  4. 差分の範囲: .github/workflows/regenerate-page.yml・scripts/fetch_x_posts.py・scripts/tests/test_workflow_failures.py（許す一覧と検査）・scripts/tests/test_fetch_x_posts.py・docs/notes/github-actions.md・docs/logs/・docs/decisions/ だけ
+  5. origin/cloudflare の取り込み: 衝突なし（進んでいたのは CHAT-1222-SNR-17 の docs だけ）
+- 手動実行（最後の回、f8ab93e191）:
+  - regenerate-page: https://github.com/retroeater/mj/actions/runs/50931095046
+  - fetch-x-posts: https://github.com/retroeater/mj/actions/runs/50931098559
+  - check-assets: https://github.com/retroeater/mj/actions/runs/50931103462
+  - 1回目（17cb1854d2）: https://github.com/retroeater/mj/actions/runs/50930162634 ・ https://github.com/retroeater/mj/actions/runs/50930166070 ・ https://github.com/retroeater/mj/actions/runs/50930169752
+  - 取れない・開けない場合は外のサイトや共有を壊さないと起こせないので、テストで代えた
+- 重なっていたブランチ:
+  - work/1103-ryo5: docs/notes/github-actions.md の fetch-x-posts の行（39行）が衝突する見込み（この指示は入力 dry_run の説明を直した。ほかの衝突〈docs/decisions/ryoei.md、github-actions.md のほかの箇所〉は今の cloudflare とも出ている）。fetch-x-posts.yml は変えていないので衝突しない
+  - work/1204-prp-nenpyo: この指示による衝突は無い（generate_pro_pages.py を変えていない。今の cloudflare と出ている衝突〈docs/decisions/pros.md・docs/notes/pro-pages.md・pro/ の生成物〉はそのまま）
+- #789 のコメント:
+  - 着手中: https://github.com/retroeater/mj/issues/789#issuecomment-7930846982
+  - 結果: https://github.com/retroeater/mj/issues/789#issuecomment-7931155520 （残りなしとして #789 を閉じた。「状況:」ラベルは付いていなかった）
+- 判断が必要なこと:
+  - 番号24 で、決定の字面（ブックを開けない 403・404）より広く、「【1】元データ」タブが無いときも dry-run を失敗にした。本番がそこで止まるのと同じ条件にそろえたため（決定の理由「書く実行なら止まる状態を、確かめの実行で success にする理由が無い」に合わせた）。字面どおりに狭めるなら知らせてほしい
+  - 指示文の冒頭の雛形の行: 欠けなし
+- 未確認の項目:
+  - 字体・Pillow が取れない回と、ブックを開けない回は、本番では起こしていない（テストで確かめた）
+- 決定: docs/decisions/automation.md「2026-12-22（CHAT-1222-WKP-77、#789）」に足した（2026-12-19 の「マージの後に直す」を置き換えた件を含む）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 58527901）: https://github.com/retroeater/mj-logs/tree/main/guide/58527901
+ガイド文書（この版を写した時点の最新、mj d0c8ed85）: https://github.com/retroeater/mj-logs/tree/main/guide/d0c8ed85
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/58527901/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/58527901/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/58527901/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/58527901/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/58527901/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/58527901/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/58527901.md
