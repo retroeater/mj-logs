@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 00:58 JST
+- 書き出した時刻: 2026-12-23 01:02 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 01:00 | workflow_dispatch | work/1222-sim | in_progress | #3064（51103198670） |  |
 | 2026-12-23 00:51 | workflow_dispatch | work/1223-aut | success | #3063（51101241736） | 1分28秒 |
 | 2026-12-23 00:49 | workflow_dispatch | work/1222-pfm | success | #3062（51100857611） | 1分25秒 |
 | 2026-12-23 00:46 | workflow_dispatch | work/1223-aut | success | #3061（51100214559） | 1分10秒 |
 | 2026-12-23 00:46 | workflow_dispatch | work/1222-slm | success | #3060（51100139068） | 1分11秒 |
-| 2026-12-23 00:43 | workflow_dispatch | work/1222-slm | success | #3059（51099489609） | 1分25秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 01:00 | check_run | cloudflare | skipped | #4608（51103383265） | 0分06秒 |
 | 2026-12-23 00:56 | check_run | cloudflare | skipped | #4607（51102414663） | 0分01秒 |
 | 2026-12-23 00:52 | check_run | cloudflare | skipped | #4606（51101428226） | 0分01秒 |
 | 2026-12-23 00:49 | check_run | cloudflare | skipped | #4605（51100825487） | 0分01秒 |
 | 2026-12-23 00:47 | check_run | cloudflare | skipped | #4604（51100451467） | 0分01秒 |
-| 2026-12-23 00:46 | check_run | cloudflare | skipped | #4603（51100188863） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -290,11 +290,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 01:01 | workflow_dispatch | work/1223-uix | in_progress | #1601（51103549173） |  |
 | 2026-12-23 00:42 | workflow_dispatch | work/1222-slm | success | #1600（51099107764） | 2分19秒 |
 | 2026-12-23 00:40 | workflow_dispatch | work/1222-pfm | success | #1599（51098662643） | 1分09秒 |
 | 2026-12-23 00:38 | workflow_dispatch | work/1222-uix | failure | #1598（51098307003） | 2分28秒 |
 | 2026-12-22 23:32 | push | cloudflare | success | #1597（51083278110） | 1分03秒 |
-| 2026-12-22 23:25 | workflow_dispatch | work/1222-snr-layout | success | #1596（51081695201） | 2分27秒 |
 
 - #1598 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
@@ -385,11 +385,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 00:55 | workflow_dispatch | work/1222-sim | in_progress | #24（51102275450） |  |
+| 2026-12-23 00:55 | workflow_dispatch | work/1222-sim | failure | #24（51102275450） | 2分32秒 |
 | 2026-12-08 09:13 | workflow_dispatch | cloudflare | success | #23（47951713503） | 1分21秒 |
 | 2026-12-08 09:13 | workflow_dispatch | work/1208-pcr | success | #22（47951709581） | 1分24秒 |
 | 2026-12-08 07:58 | workflow_dispatch | cloudflare | success | #21（47939719324） | 1分16秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #20（47939698960） | 1分12秒 |
+
+- #24 failure: ジョブ「check」 ステップ「履歴の鍵の走査」
 
 ## sync-birthday-calendar.yml
 
