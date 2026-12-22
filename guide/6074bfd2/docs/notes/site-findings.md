@@ -323,20 +323,13 @@ AA(4.5:1)はもちろんAAA(7:1)も上回る。#108 当時の偶数行は `#fafa
 fail→passになったことを確認済み。詳細は `docs/lighthouse-baseline.md`
 「リンクの配色（#26/#108）」を参照。
 
-**Bootstrap変数を上書きした理由**
+**変数の値だけを替える理由**
 
-`a{ color: ... }` と直接書かず、`:root` で `--bs-link-color` /
-`--bs-link-color-rgb` / `--bs-link-hover-color` / `--bs-link-hover-color-rgb`
-を上書きした。Bootstrap自身の `a:hover { --bs-link-color-rgb: var(--bs-link-hover-color-rgb); }`
-という仕掛けと、`.mj-video-page a:not(.mj-video-btn)`（詳細度0,2,1）などの
-既存の上書きを、どちらも変更なしでそのまま活かせるため。`-rgb`と非-`rgb`の
-両方が必要なのは、`a{}` 自体は`-rgb`版（`rgba(var(--bs-link-color-rgb),
-...)`のような形）を、`.btn-link`や`.nav`系は非-`rgb`版を参照していて
-片方だけでは食い違うため。ナビ（`.nav-link`/`.dropdown-item`/`.navbar-brand`）
-は`--bs-navbar-*`/`--bs-dropdown-*`を使うため影響を受けず、濃色固定の
-`video_wayhome.html`と`wayhome/`配下38枚も`--mj-v-accent`(`#7fb3d5`)を使う
-ため影響を受けない。CDPで実測し、両方とも変更前と同じ色のままであることを
-確認した。
+`a:hover{ color: ... }` と直接書かず、`:root` の `--mj-link`・`--mj-link-hover` を
+`a{ color: var(--mj-link) }` で読み、`a:hover` は `--mj-link` の値だけを替える。
+`a:hover` に `color` を書くと詳細度が (0,1,1) になり、クラス1つで色を決めたリンクにも
+勝ってしまうため。`.mj-video-page a:not(.mj-video-btn)` などの既存の上書きもそのまま効く
+（2026-12-22 までは同じ仕掛けを Bootstrap の変数の上書きで持っていた、CHAT-1222-SRV-91）。
 
 **`a:has(> img)` で下線を消した判断**
 
@@ -351,7 +344,7 @@ fail→passになったことを確認済み。詳細は `docs/lighthouse-baseli
 
 **表の背景色の方針（#344/#345、2026-09-16）**
 
-- `.mj-table` の表の文字（本文 `#212529`・リンク `#14459b`・ホバー中のリンク `#0d2f6e`）は
+- `.mj-table` の表の文字（本文 `#1d1d1f`・リンク `#14459b`・ホバー中のリンク `#0d2f6e`）は
   WCAG AAA（7:1）を満たす。並べ替えボタンのフォーカス枠 `#1B3B6F` は 1.4.11（3:1）を満たす。
   新サイトでも同じ基準を引き継ぐ
 - 縞模様（偶数行）と見出しの背景は `#f2f2f2`（#345）。表に出る文字色が上の2色（＋ホバー）だけであることは、
@@ -363,7 +356,7 @@ fail→passになったことを確認済み。詳細は `docs/lighthouse-baseli
 
 | `#f2f2f2` に対して | 比 | 基準 |
 |---|---|---|
-| 本文 `#212529` | 13.78:1 | AAA 7:1 |
+| 本文 `#1d1d1f` | 15.03:1 | AAA 7:1 |
 | リンク `#14459b` | 7.97:1 | AAA 7:1 |
 | ホバー中のリンク `#0d2f6e` | 11.38:1 | AAA 7:1 |
 | フォーカス枠 `#1B3B6F` | 9.86:1 | 1.4.11 3:1 |

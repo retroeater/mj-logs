@@ -141,15 +141,36 @@ Chat-Ref: CHAT-1223-SIM-02
 | 1回目・任意: ログの経過が空 | 書いた |
 | 2回目・任意: 雛形の版のコマンドの `sha` に何を入れるかが無い | 直した（`sha=cloudflare`。打って SHA が返ることを確かめた） |
 
+### マージ
+- 直す後の全テスト 3856件 OK（skipped 1）、check-assets の手動実行 https://github.com/retroeater/mj/actions/runs/51109449707 は 92e570f0b1 で success
+- 条件4つ: 差分は docs/ の5ファイルだけ／ガイド4文書は警告域より小さい（上の表）／つなげないチャットの読み方は chat-routines.md「mj・mj-logs を取得できないとき」に残る／レビューの指摘は直したか外した理由を書いた（要修正の残りは0件）
+- `git push origin work/1223-sim:cloudflare`: `04cc187835..92e570f0b1`
+- マージ後: 先に作った sparse の clone で `git pull` すると新しい chat-side-operations.md が読め、`ref=cloudflare` でこのログが読めた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-sim
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SIM-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-sim
+- 確認用URL: なし
+- マージ: 済（92e570f0b1。範囲 `04cc187835..92e570f0b1`）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - claude.ai のチャットで、新しい文書のとおりに読めるか（`add_repo` を含む）: ここからは打てない。コマンドはこのセッションの認証で確かめた。次に指示を作るチャットが、会話の始めに見る
+  - 重なりで外した記述: chat-side-operations.md「平野さんの判断とマージの許可」の「ログの末尾のリンク「docs/decisions/README.md」から」と、chat-routines.md「指示の種類ごとの確かめ」の「mj-logs の写しで見積もって」。`work/1223-ykw` が同じ節を変えている。今のままでも読む道筋は切れない。`work/1223-ykw` のマージの後の指示で、チャット側が mj に直させる。同じときに branch-operations.md「Chat-Ref の着手前の確認」の「写るのは #440 以降に push されたログだけ」（前からある古い記述）も見る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04cc1878）: https://github.com/retroeater/mj-logs/tree/main/guide/04cc1878
+ガイド文書（この版を写した時点の最新、mj 6074bfd2）: https://github.com/retroeater/mj-logs/tree/main/guide/6074bfd2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/04cc1878/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6074bfd2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md
