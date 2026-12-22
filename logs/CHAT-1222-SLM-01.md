@@ -98,6 +98,121 @@ Actions の費用を減らすため、短いジョブの `runs-on` を `ubuntu-l
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無い。`SLM` の重複・同じ Chat-Ref のコミットは0件
+- #564 は open で、他セッションの着手中は無かった（最後の着手中 CHAT-1220-WKP-76 は完了のコメントあり）。`ubuntu-slim` に当たる issue は0件。着手中コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7957050832
+- 未マージの work/ ブランチ: 候補の `runs-on` の行・`job_minutes()` を変えるものは無い。work/1103-ryo5 は fetch-x-posts.yml に別のジョブ（`ubuntu-latest`）と、`fetch` の `runs-on` のすぐ上の `if` を足している（同じファイルの別の箇所なので止まらない。マージのときに隣り合う行の衝突が出うる）
+- 作業中に cloudflare に CHAT-1223-WKP-79（同じ論点の指示。この指示の着手中を見て、着手せずに判断待ちで止まった）が入った
+
+### 手順1: 仕様と道具
+
+- docs.github.com はこのセッションの network で拒否された。同じ文書の元（github/docs の公開リポジトリ、raw.githubusercontent.com）と actions/runner-images の README で確かめた
+- 単価: `actions_linux_slim` $0.002/分、`actions_linux`（2-core x64）$0.006/分。ジョブごとに1分へ切り上げ。含まれる分は金額（単価×分）で引かれる
+- 仕様: 1 CPU・5 GB・ディスク 14 GB・x64、private でも使える、非特権のコンテナ、15分で打ち切りで失敗
+- 道具（README の版 20261213.83.1）: Ubuntu 24.04.5、git 2.56.1・gh 2.107.0・jq 1.7・curl 8.5.0・openssl 3.0.13・node 24.24.0・Python 3.12.3。`ubuntu-latest` は 26.04 なので OS が違う
+- 候補のジョブに apt・docker・sudo を使うものは無く、道具の不足で外したジョブは無い
+
+### 手順2: 切り替えと試し
+
+- 1回目の起動は push の直後で、1つ前のコミット c7c51f011a（`ubuntu-latest`）で動いた。ジョブの `labels` で気づき、コミットを確かめて動かし直した。1回目は同じ日の比較値になった（mark 18秒・prev 23秒）
+- 2つが動いたので残りを替え、9つのワークフローを書かない入力で1回ずつ動かした。#564・#475・#545・#352・#450 に新しいコメントは無く、作業ブランチに bot のコミットも無い
+- Python 3.14 は 24.04 用のビルドを毎回ダウンロードして入り、pip の `--require-hashes` も通った。`ubuntu-latest` より遅い
+
+替えたジョブ（16。「前」は指示文の中央値、課金の分は `ubuntu-slim` の分）:
+
+| ワークフロー / ジョブ | 前（秒） | slim（秒） | 課金の分 | 確かめ方 |
+|---|---|---|---|---|
+| check-wayhome / prev | 20 | 28 | 1 | https://github.com/retroeater/mj/actions/runs/51098611936 |
+| mark-issue-events / mark | 19 | 65 | 2 | https://github.com/retroeater/mj/actions/runs/51098612573 （閉じた #91、書かない） |
+| regenerate-page / houou_seat_issue | 24 | 23 | 1 | https://github.com/retroeater/mj/actions/runs/51099107764 （houou_pages、dry_run） |
+| update-live-channel / unused_prev | 7 | 6 | 1 | https://github.com/retroeater/mj/actions/runs/51099107668 （apply なし） |
+| update-live-channel / notice | 25 | 34 | 1 | 同上 |
+| sync-yotei / notice | 6 | 11 | 1 | 同上（yotei / notice） |
+| sync-dojo-calendar / notice | 4 | 未実測 | 1（見込み） | 動かしていない。書かない実行でも issue にコメントしうるため。使うのは `actions/github-script` と node の zlib だけで、同じ版の github-script が sync-yotei / notice・update-live-channel / notice で成功 |
+| check-image-links / saikyo_issue | 20 | 29 | 1 | https://github.com/retroeater/mj/actions/runs/51099107775 （dry_run） |
+| check-image-links / check_issue | 33 | 49 | 1 | 同上 |
+| regenerate-sitemap / sync | 36 | 69 | 2 | https://github.com/retroeater/mj/actions/runs/51099107586 （「変更なし」で終わり、commit・push の行は動いていない） |
+| fetch-x-posts / fetch | 26 | 52 | 1 | https://github.com/retroeater/mj/actions/runs/51099106631 （X API を呼ばない） |
+| fetch-cyber-forecast / fetch | 18 | 33 | 1 | https://github.com/retroeater/mj/actions/runs/51099107746 （X API を呼ばない） |
+| sync-books-calendar / sync | 22 | 124 | 3 | https://github.com/retroeater/mj/actions/runs/51099107215 （force で、テストの全件 84秒を含む重い回。前の最大 86秒に当たる。ふだんの変化なしの回は未実測） |
+| update-sns-book / note | 29 | 49 | 1 | https://github.com/retroeater/mj/actions/runs/51099106663 （mode=note、dry_run） |
+| update-sns-book / updates | 30 | 94 | 2 | 同上 |
+| regenerate-saikyo / abema | 29 | 57 | 1 | https://github.com/retroeater/mj/actions/runs/51099106646 （abema=check、regenerate なし） |
+
+- どれも1回ずつの測定で、ばらつきは見ていない。fetch-x-posts・fetch-cyber-forecast は dry-run の値なので、API を呼ぶ本番では長くなりうる
+- 替えなかった候補: update-sns-book / updates_json（13秒）。書く回にしか動かず、使う部品 `commit-push` は `ubuntu-slim` のどのジョブでも動かしていないため、指示のとおり `ubuntu-latest` のまま
+- regenerate-sitemap / sync は、ジョブそのものは動いたので替えたままにした。`git push` は checkout が残した認証で行い、同じ認証の全履歴の checkout は成功している（push が動くことは推測）
+
+### 手順3: 数え方と検査
+
+- `job_minutes()` は `labels` に `ubuntu-slim` があれば分に 1/3 を掛ける。日を締めるときに整数へ丸める（ブランチごとの内訳も）。`ubuntu-slim` の無い日は値も型も変わらない。含まれる 3,000分は 2-core の分なのでそのまま
+- 足した検査2本は、直す前の actions_usage.py では2本とも落ち、直した後は通る（`test_actions_usage.py` 41件 OK）
+- check-assets（作業ブランチ）: https://github.com/retroeater/mj/actions/runs/51099489609 success（72秒、Python 3,831件 OK）。この後に変えたのは docs と cloudflare の取り込みだけ。取り込みの後の 29f80bb9da でも success: https://github.com/retroeater/mj/actions/runs/51100139068 （62秒）
+
+### 削減の見込み
+
+12/13〜12/21 の cloudflare の実行（9日）で、対象ジョブの回数と課金の分を数えた（234回、1日 約26回。指示文の回数と一致）。
+
+| 組 | 回数 | 前 | 後 | 差 |
+|---|---|---|---|---|
+| 知らせ・前回の値のジョブ（1分 → 1分。A の8つから updates_json を除く） | 99 | $0.594 | $0.198 | $0.396 |
+| Python で1分のまま（check_issue・fetch 2つ・note・abema） | 50 | $0.300 | $0.100 | $0.200 |
+| Python で2分になる（mark 32・sitemap 35・updates 9） | 76 | $0.462 | $0.304 | $0.158 |
+| books（10分 → 変化なし 8回を1分・1回を3分と置いて 11分） | 9 | $0.060 | $0.022 | $0.038 |
+
+- 9日で $0.792、30日で約 $2.6。1分のままと置いた50回がすべて2分になると約 $2.3。見込みの $3 より少ないのは、2分になるジョブがあるため
+- 作業ブランチでの手動実行の分は入れていない
+
+### レビュー（サブエージェント、1回）
+
+直すべき指摘は無し。
+
+| 指摘 | 扱い |
+|---|---|
+| 内訳の `round` で、`ubuntu-slim` の短い実行だけのブランチが「0分」になる | 意図どおり（1/3分の四捨五入。合計は正しい） |
+| docs の「jq・curl・openssl は使えた」に証跡が無い | 直した（docs: state which tools were actually run on ubuntu-slim。動かしたものと README で確かめたものを分けた） |
+| docs が指すログに実測が無い | この節で解消 |
+| 確認だけ: sitemap の push が未実行・`timeout-minutes` の無い3ジョブの上限が15分になる・2〜3分に数えるジョブがある・動かしていないジョブがある | 上の表と「報告」に書いた |
+
+### cloudflare の取り込み
+
+docs/decisions/automation.md の末尾で追記どうしが衝突し、両方を残した。解いた後の該当箇所:
+
+```
+## 2026-12-22（CHAT-1222-SLM-01、#564）
+（この指示の7項目）
+- 作業中の回答: なし
+
+## 2026-12-23（CHAT-1223-WKP-79、#564）
+
+- 軽いジョブを `ubuntu-slim` に移す案を採る（…）
+- 作業中の回答: なし
+```
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1222-slm
+- ログ: https://github.com/retroeater/mj/blob/work/1222-slm/docs/logs/CHAT-1222-SLM-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-slm
+- 確認用URL: なし（ページは変えていない）
+- マージ: 未（平野さんの判断待ち）
+- issue: #564
+- 判断が必要なこと:
+  - **16ジョブの `ubuntu-slim` への切り替えをマージするか**（推し: する）。15ジョブは作業ブランチで実際に動いて success、1ジョブ（sync-dojo-calendar / notice）は同じ action の別のジョブの成功で代えた。見込みは月 約 $2.3〜2.6 の減（指示文の約 $3 より少ないのは、mark・sitemap・updates が1分を超えて2分の課金になるため。それでも前より安い）。全ジョブの表と計算は「経過」
+    - 替えなかった候補: update-sns-book / updates_json（書く回にしか動かず、push の部品 `commit-push` を `ubuntu-slim` で確かめられない）
+    - マージの後に最初に見る実行: 次の 04:00 JST の run-daily の、`dojo / notice`（未実行のまま入る）・`xfetch / fetch` と `xcyber / fetch`（API を呼ぶ本番の経路は初めて）・`books / sync`・`sns / updates`。日中は、次に issue を閉じたときの mark-issue-events と、HTML が cloudflare に push されたときの regenerate-sitemap（`ubuntu-slim` からの `git push` は初めて）
+    - 戻し方: そのジョブの `runs-on` を `ubuntu-latest` に戻すだけ。使用量の数え方はジョブのラベルで決まるので、戻さなくてよい
+    - マージの前に要ること: cloudflare が進んでいたら取り込み、check-assets をもう1回動かす
+  - 同じ論点の CHAT-1223-WKP-79 は、この指示を待って止まっている。そこでは平野さんの決定が「移す案を採る」、この指示では「検討する」と書かれている。どちらが今の決定か
+- 未確認の項目:
+  - sync-dojo-calendar / notice の `ubuntu-slim` での動き、regenerate-sitemap の `git push`、sync-books-calendar の変化なしの回の所要、X API を呼ぶ回の所要: マージの後の上の実行のジョブの結果と所要を、チャット側が見れば済む
+  - 所要は各ジョブ1回の測定で、ばらつきは見ていない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
