@@ -151,6 +151,72 @@ GitHub MCP の道具は無い（2026-12-09 に別の2つのセッションで実
 - **Workers Builds の check-run が、報告が止まったまま `in_progress` で残ることがある**（SH-02 の 048b4d9 は数時間 `in_progress`、SH-03 の 3def8ba は1つが残り別の1つが success）。
   同じコミットに別の「Workers Builds: mj」があればそちらの成否を見る。無ければ、プレビューの別名 URL や本番が新しい版を返すか（生成物・`assets/` のファイルを取得して手元と比べる）で確かめる
 
+## WebKit（Safari 相当）で撮る
+
+Safari（iPhone）だけで崩れる不具合は Chromium の撮り比べでは見えない（例: 絶対配置で高さ % の包みの中の SVG が、WebKit だけ 150px になった。#775）。
+Playwright の WebKit はこの環境に無く、`playwright install` は使わない。代わりに Ubuntu の WebKitGTK を apt で**コンテナにだけ**入れる
+（リポジトリの依存は足さない。いつ使うかは `.claude/rules/webkit.md`）。
+
+- 入れる: `apt-get update` が要るときは先に流し、`apt-get install -y libwebkit2gtk-4.1-0 gir1.2-webkit2-4.1 python3-gi-cairo xvfb`（2026-12-22 は WebKitGTK 2.52.6）
+- 動かす: `Xvfb :99 -screen 0 1280x1024x24 &` の後、`DISPLAY=:99 /usr/bin/python3.12 wk390.py <URL> <probe.js> <out.png> [dark] [幅]`。
+  使う python は apt の `python3-gi` が入っている `/usr/bin/python3.12`（`python3` は別の版で `gi` を読めない）。終わったら自分で起こした Xvfb だけを止める
+- 下の `wk390.py` は scratchpad に写して使う。WebView だけの窓を幅 390px（既定）で開き、読み込みの5秒後に probe の JS（`return` で値を返す本体）の結果を出し、見えている範囲を PNG にする。
+  `dark` を付けると `prefers-color-scheme: dark` になる。UA に `mj-internal` を足す
+- WebDriver（`webkit2gtk-driver` の WebKitWebDriver と MiniBrowser）は窓が 447px より狭くならず、390px にならない（CHAT-1221-SRV-80 の「390px の窓」は実際は 447px だった）。390px で撮るときは使わない
+- CSP（`_headers`）は `<style>` の差し込みを止める。規則を試すときは CSSOM（`document.styleSheets[…].insertRule`）で足す
+- 2026-12-22 に、本番の `/pro/?month=12` で marks.css の直し（`position: absolute; inset: 0`）を insertRule で打ち消すと、ケーキの SVG の高さが 16px から 150px になり、不具合を再現できた（CHAT-1222-SRV-86）
+
+```python
+# 使い方: DISPLAY=:99 /usr/bin/python3.12 wk390.py <url> <probe.js> <out.png> [dark] [幅]
+import sys
+import gi
+gi.require_version('Gtk', '3.0')
+gi.require_version('WebKit2', '4.1')
+from gi.repository import Gtk, WebKit2, GLib
+
+url, probe, out = sys.argv[1], sys.argv[2], sys.argv[3]
+dark = 'dark' in sys.argv[4:]
+width = int(next((a for a in sys.argv[4:] if a.isdigit()), '390'))
+WAIT_MS = 5000  # 読み込みの後、JS の描画を待つ
+
+Gtk.Settings.get_default().set_property('gtk-application-prefer-dark-theme', dark)
+win = Gtk.Window()
+win.set_default_size(width, 844)
+view = WebKit2.WebView()
+settings = view.get_settings()
+settings.set_user_agent(settings.get_user_agent() + ' mj-internal')
+win.add(view)
+win.show_all()
+
+
+def done_snapshot(v, res):
+    v.get_snapshot_finish(res).write_to_png(out)
+    Gtk.main_quit()
+
+
+def done_probe(v, res):
+    value = v.evaluate_javascript_finish(res)
+    print(value.to_json(0) if value else 'null')
+    v.get_snapshot(WebKit2.SnapshotRegion.VISIBLE, WebKit2.SnapshotOptions.NONE, None, done_snapshot)
+
+
+def run_probe():
+    script = '(function(){' + open(probe).read() + '})()'
+    view.evaluate_javascript(script, -1, None, None, None, done_probe)
+    return False
+
+
+def on_load(v, event):
+    if event == WebKit2.LoadEvent.FINISHED:
+        GLib.timeout_add(WAIT_MS, run_probe)
+
+
+view.connect('load-changed', on_load)
+view.load_uri(url)
+GLib.timeout_add(60000, Gtk.main_quit)  # 読み込みが終わらないときの上限
+Gtk.main()
+```
+
 ## 作業ログ
 
 - push したログは public の mj-logs に写る。Worker `mj-scheduler` が mj への push の直後（`pushed_at` が6分以内の毎分の回）に mj-logs の `sync-from-mj.yml` を起動し、`scripts/sync_all_logs.py` が cloudflare と未マージの `work/**` のログを写す（コミットメッセージの目印は要らない。保険は毎日 03:41 JST の予約実行。#298）。書かない情報は CLAUDE.md「作業ログ」節

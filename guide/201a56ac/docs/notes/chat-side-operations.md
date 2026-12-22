@@ -21,7 +21,7 @@
 
 - **サンドボックスに `git clone --depth 1 https://github.com/retroeater/mj-logs.git` で取得して読める（読む前に毎回 `git pull`）。**
   最新のガイドは `guide/HISTORY` の最後の行の SHA の `guide/<SHA>/`、使用済みの識別子の一覧は `chat-ids/HISTORY` の最後の行の版。取得できるかはチャットごとに違う
-- **平野さんが送るのは指示の完了報告（最終報告2行目の公開ログの URL）だけ**。単発の確認でも作業ログに書かせる。
+- **平野さんは、指示を貼ったら「開始済み」と伝える**（チャット側が予約で読みに行く: `docs/notes/chat-routines.md`「期日とカレンダー」）。指示の完了報告（最終報告2行目の公開ログの URL）を送ることもある。単発の確認でも作業ログに書かせる。
   **新しい会話の始めには送らない**: 取得できたチャットは `logs/`・`chat-ids/`・`guide/HISTORY` の最新を自分で読む（話題の前のログは Chat-Ref 系列〈メモリー等の控え〉か `logs/` の新しい順で探す）
 - **取得できないチャットでは `docs/notes/chat-routines.md`「mj-logs を取得できないとき」に従う。ログ・ガイドを読めないまま指示文を書かない**
 - **ログは push のたびに数分以内に写る**（`docs/notes/cloud-sessions.md`「作業ログ」、#298）。
