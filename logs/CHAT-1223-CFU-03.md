@@ -88,6 +88,29 @@ Chat-Ref: CHAT-1223-CFU-03
 - 1段目のマージ: 99bb77511f。`Workers Builds: mj-scheduler` success。`check-site-down.yml` を cloudflare で `dry_run` ありで手動実行 → success、表示は「dry_run: true」「ページ: /pro/ HTTP 500（手動の確かめ）」（実行 51197428574）
 - 試しの実行（Worker から、dry_run）: 08:30 JST（51198198914）・08:35 JST（51199125491）とも success、「正常 4/4: / HTTP 200、/pro/ HTTP 200、/live/ HTTP 200、/title/ HTTP 200」。error 1042・522 は出ず、サイトの `mj` は同じゾーンの Worker から読める
 - 2段目: 試しの起動（`TRIAL`）を消し、停止のときだけ `dry_run: 'false'`・`scheduled: 'true'` で起動する。1回目のレビューの提案5件を反映した。cloudflare を取り込んだ後のテストは Python 4054件 OK・`workers/scheduler` 57件 pass。自己レビュー2回目（2段目の差分だけ）は要修正・提案とも 0 件。check-assets success（実行 51199240757）
+- 2段目のマージ: 7a5f74f20d（1回目の push は、先に入った別の指示のマージで祖先の確かめが偽になり、行われなかった。取り込んで push した。衝突は無し）
+- 2段目の後: `Workers Builds: mj-scheduler` success（08:38:59 JST）。その後の見張りの回（08:40・08:45 JST）を過ぎた 08:48 JST の時点で、`check-site-down.yml` の実行は 08:35 の試しから増えていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-cfu-watch
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-CFU-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-cfu-watch
+- 確認用URL: なし
+- マージ: 済（1段目 99bb77511f、2段目 7a5f74f20d）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 失敗のメールが届くか（平野さんが1回行う。いつでもよい）
+    1. https://github.com/retroeater/mj/actions/workflows/check-site-down.yml を開き、右の「Run workflow」を押す
+    2. Use workflow from は `cloudflare` のまま、`pages` に `メールの確かめ` と入れ、`dry_run` のチェックを外す。`scheduled` は付けない（付けると、その後の1時間は本当の停止を知らせない）
+    3. 緑の「Run workflow」を押す
+    4. 正しければ、1分ほどで実行に赤い × が付き、開くと「本番のページが開けません: メールの確かめ」と出て、GitHub から失敗のメールが届く。この失敗への対応は要らない
+    5. × が付いたのにメールが来なければ、https://github.com/settings/notifications の「Actions」で Email が選ばれているかを見る
+  - 実際に止まったときの Worker からの知らせは、本番を止めて試していない（判定・確かめ直し・間引きはテスト、本番から読めることは試しの実行で確かめた）
+  - 1ページの停止を知らせた後の1時間は、別のページが止まっても次のメールは届かない（1時間に1通までにするため。docs/notes/scheduler-worker.md「本番ページの見張り」）
+- エラー: なし
 
 <!-- guide-links -->
 ---
