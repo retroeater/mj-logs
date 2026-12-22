@@ -80,16 +80,46 @@ CHAT-1222-SRV-86 で書いた規則と記録に、その後に出た平野さん
   - CHAT-1222-SRV-86 のログの `## 報告` の状態を「判断待ち / 続き: CHAT-1222-SRV-88」にした
 - 上限のある文書の bytes: CLAUDE.md 22040（警告域 25600）・docs/handover.md 22336（同 25600）・docs/notes/chat-side-operations.md 22471 → 22480（同 25600）・docs/instruction-template.md 10595（同 12288）・`.claude/rules/*.md` の合計 4061（同 8192）。どれも警告域と純増の検知（警告域の 2KB 下）より下
 - 手順3: テスト Python `OK (skipped=1)`、JS `pass 375 / fail 0`。origin/cloudflare との差分のファイルは .claude/rules/webkit.md・CLAUDE.md・docs/decisions の2つ・docs/notes の4つ・SRV-86 と SRV-88 のログだけ
+- check-assets: 作業ブランチ d9000a8181 で run 50956264163 が success。マージの直前の再 fetch で origin/cloudflare が進んでいた（CHAT-1222-OPS-01 の3コミット）ため、`--is-ancestor` が偽で push せず、もう一度 merge で取り込んだ
+- 2回目の取り込みの衝突: docs/decisions/operations.md の末尾への追記どうし（CHAT-1222-OPS-01 の節と CHAT-1222-SRV-86 の節）。両方を残し、日付と Chat-Ref の順（OPS-01 → SRV-86）に並べて解いた。共通の末尾だった「- 作業中の回答: なし」は両方の節に付けた。解いた後の該当箇所（節の見出しの並び）:
+
+  ```
+  ## 2026-12-22（CHAT-1222-OPS-01）
+  …（OPS-01 の節。cloudflare のまま）
+  - 作業中の回答: なし
+
+  ## 2026-12-22（CHAT-1222-SRV-86、#734）
+  …（SRV-86 の節。SRV-88 の直しを含む）
+  - 作業中の回答: なし
+  ```
+
+  cloudflare の operations.md に対し、消えた行は0（`git diff origin/cloudflare -- docs/decisions/operations.md` の `-` の行なし）
+- 取り込み後: テスト Python `OK (skipped=1)`、JS `fail 0`。check-assets: 53a9468798 で run 50956707467 が success
+- マージ: 再 fetch して `git merge-base --is-ancestor origin/cloudflare HEAD` が真を確かめ、`git push origin work/1222-srv-handover:cloudflare`（1d61e55d11..53a9468798）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1222-srv-handover
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SRV-88.md
+- 比較URL: https://github.com/retroeater/mj/compare/1d61e55d11...53a9468798
+- 確認用URL: なし（docs と `.claude/rules/` だけの変更）
+- マージ: 済（cloudflare 53a9468798、check-assets run 50956707467。CHAT-1222-SRV-86 の成果物を含む）
+- issue: #734（開いたまま。結果をコメント）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - プレビューの画像の片付けの形（K5）は、SRV-86 の文面のままマージした。平野さんに別に伺っている（指示の前提のとおり。この指示では扱わない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 1d61e55d）: https://github.com/retroeater/mj-logs/tree/main/guide/1d61e55d
+ガイド文書（この版を写した時点の最新、mj a08325a8）: https://github.com/retroeater/mj-logs/tree/main/guide/a08325a8
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1d61e55d/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a08325a8/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a08325a8/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a08325a8/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a08325a8/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a08325a8/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a08325a8/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
