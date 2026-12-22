@@ -62,6 +62,170 @@ Chat-Ref: CHAT-1222-RDR-17
 
 ## 経過
 
+### 着手前の確認（2026-12-22）
+
+- 同じ Chat-Ref のコミット: 無し（`git log --all --grep`）
+- `RDR` の重複: 続きの系列（RDR-16 の次の番号）。作業ブランチ work/1222-rdr はローカル・リモートとも無く、`origin/cloudflare`（fd0c618fe0）から切った
+- 0章ゲート: 指示文に「前提」「止まる条件」「完了条件」がある
+- issue の state: #568 は open。他セッションの着手中コメントは無い（最後は CHAT-1218-RDR-15 の完了のコメント）
+- 雛形の行: Chat-Ref・マージ・貼る時機・共通手順の4行がある
+- 未マージの `work/` ブランチ: `git branch -r --no-merged origin/cloudflare` の各ブランチで、`scripts/fetch_redirect_counts.py`・`scripts/tests/test_fetch_redirect_counts.py`・`docs/notes/redirects.md` を変えているものは無い
+- 「マージ: 承認済み（チャットで。下の「決定」の条件をすべて満たしたときだけ）」の範囲: 完了条件 (1)〜(4)
+- 着手中のコメント: https://github.com/retroeater/mj/issues/568#issuecomment-7931377988
+
+### 1. 問い合わせに HEAD を除く条件を足す
+
+前提の形を実物で確かめた（食い違い無し）:
+
+- `counts_query(with_bot_filter)`（202 行目）: `filter: {datetime_geq, datetime_lt, clientRequestPath_in: $paths` ＋ `bot_filter_clause`
+- `not_found_query(limit, with_bot_filter)`（338 行目）: `filter: {datetime_geq, datetime_lt, edgeResponseStatus: 404` ＋ `bot_filter_clause`
+- `has_field(available_fields, name)`（675 行目）、`main()` の `has_field(fields, "userAgent")`（772 行目）
+- `feed_query(condition, limit)`（574 行目）は変えない
+
+変更（a3ec05977e）:
+
+- 定数 `METHOD_FIELD = "clientRequestHTTPMethodName"`、`EXCLUDED_METHOD_FILTER = 'clientRequestHTTPMethodName_neq: "HEAD"'` を足し、`counts_query` と `not_found_query` の filter に、ボットの除外の有無にかかわらず入れる（全体・ボット以外の両方の列から HEAD が抜ける）
+- `main()` で、availableFields に `clientRequestHTTPMethodName` があるかを1行出す（実行ログで確かめるため。コメントや CSV の形は変えない）
+- 検査 `test_head_excluded_from_redirect_and_not_found_counts`: 4つの問い合わせ（`counts_query(True/False)`・`not_found_query(10, True/False)`）に条件があり、`feed_query` には無いこと
+
+壊して確かめた（`python3 -B`、変更後に元へ戻したことを `cmp` で確認）:
+
+| 壊し方 | 結果 |
+|---|---|
+| `counts_query` から条件を外す | 足した検査が FAIL |
+| `not_found_query` から条件を外す | 足した検査が FAIL |
+| ボットの除外のときだけ条件を入れる（`bot_filter_clause` に移す） | 足した検査が FAIL |
+| `feed_query` にも条件を入れる | 足した検査が FAIL |
+
+全体: `python3 -m unittest discover -s scripts/tests` → `OK (skipped=1)`
+
+### 2. 作業ブランチでの dry-run（run 50933586358、a3ec05977e、`dry_run: true`・`month: 2026-12`）
+
+- 結果: success（fetch・comment の2ジョブとも）
+- `availableFields の clientRequestHTTPMethodName: あり`。GraphQL のエラーは無く、404 の節も「取れなかった」にならない（`404: パスの種類 2074、件数 40410、上限に届いた窓 False`）
+- 集計の範囲: UTC 2026-11-30T15:00:00Z 〜 2026-12-31T15:00:00Z（実行の日までの分）
+
+コメント（dry-run で #568 に出すはずだったもの）の全文:
+
+````markdown
+## 転送の件数 2026-12（JST）
+
+集計の範囲: UTC 2026-11-30T15:00:00Z 〜 2026-12-31T15:00:00Z（`httpRequestsAdaptiveGroups`、状態コード 301）
+
+| 転送元 | 301 の件数 | ボットらしい UA を除く | 直近3か月の合計 | 同（ボットらしい UA を除く） | 判定できる日 |
+|---|---|---|---|---|---|
+| `/resource_books.html` | 40 | 30 | 100 | 60 | 2026-12-06 |
+| `/resource_calendar.html` | 50 | 30 | 50 | 30 | 2026-12-06 |
+| `/saikyo_results.html` | 20 | 0 | 392 | 30 | 2026-12-20 |
+| `/jpml_titles.html` | 280 | 20 | 2143 | 841 | 2026-12-29 |
+| `/video_wayhome.html` | 40 | 10 | 160 | 30 | 2027-01-11 |
+| `/video_mtsuku.html` | 10 | 10 | 60 | 30 | 2027-01-13 |
+| `/video_live.html` | 3250 | 260 | 9790 | 2380 | 2027-02-02 |
+| `/jpml_test.html` | 40 | 20 | 70 | 50 | 2027-01-17 |
+| `/tanilog.html` | 10 | 10 | 90 | 90 | 2026-12-06 |
+| `/resource_logs.html` | 30 | 20 | 80 | 40 | 2027-02-02 |
+| `/jpml_logs.html` | 0 | 0 | 0 | 0 | 2027-03-18 |
+| `/houou/ranking/` | 0 | 0 | 13 | 13 | 2027-01-12 |
+| `/ouka/ranking/` | 0 | 0 | 0 | 0 | 2027-01-16 |
+| `/jwrc/ranking/` | 0 | 0 | 10 | 10 | 2027-01-16 |
+| `/wrcr/ranking/` | 0 | 0 | 0 | 0 | 2027-01-17 |
+| `/jpml/ranking/` | 0 | 0 | 0 | 0 | 2027-03-18 |
+| `/saikyo/ranking/` | 0 | 0 | 0 | 0 | 2027-01-21 |
+| `/saikyo/ranking/qualifier-win/` | 0 | 0 | 20 | 20 | 2027-01-25 |
+| `/saikyo/ranking/qualifier-final/` | 0 | 0 | 0 | 0 | 2027-01-25 |
+| `/saikyo/ranking/qualifier-pass/` | 0 | 0 | 10 | 0 | 2027-01-25 |
+| `/houou_ranking.html` | 60 | 20 | 281 | 91 | 2027-01-14 |
+| `/houou_leagues.html` | 660 | 210 | 2927 | 1350 | 2027-01-14 |
+| `/houou_race.html` | 40 | 10 | 142 | 92 | 2027-01-14 |
+| `/houou_results.html` | 860 | 400 | 3642 | 1876 | 2027-01-14 |
+| `/ouka_ranking.html` | 20 | 0 | 64 | 0 | 2027-01-17 |
+| `/ouka_leagues.html` | 1580 | 50 | 5035 | 420 | 2027-01-17 |
+| `/ouka_results.html` | 2300 | 10 | 7888 | 350 | 2027-01-17 |
+| `/wrc_ranking.html` | 0 | 0 | 20 | 0 | 2027-01-17 |
+| `/wrc_results.html` | 30 | 0 | 62 | 0 | 2027-01-17 |
+| `/saikyo/2011.html` | 10 | 0 | 30 | 0 | 2027-01-14 |
+| `/saikyo/2012.html` | 20 | 0 | 50 | 0 | 2027-01-14 |
+| `/saikyo/2013.html` | 10 | 0 | 50 | 10 | 2027-01-14 |
+| `/saikyo/2014.html` | 30 | 0 | 61 | 0 | 2027-01-14 |
+| `/saikyo/2015.html` | 30 | 0 | 40 | 0 | 2027-01-14 |
+| `/saikyo/2016.html` | 10 | 0 | 60 | 0 | 2027-01-14 |
+| `/saikyo/2017.html` | 20 | 0 | 60 | 0 | 2027-01-14 |
+| `/saikyo/2018.html` | 10 | 0 | 20 | 0 | 2027-01-14 |
+| `/saikyo/2019.html` | 10 | 0 | 60 | 0 | 2027-01-14 |
+| `/saikyo/2020.html` | 30 | 0 | 101 | 0 | 2027-01-14 |
+| `/saikyo/2021.html` | 0 | 0 | 21 | 0 | 2027-01-14 |
+| `/saikyo/2022.html` | 40 | 0 | 112 | 0 | 2027-01-14 |
+| `/saikyo/2023.html` | 20 | 0 | 40 | 10 | 2027-01-14 |
+| `/saikyo/2024.html` | 20 | 0 | 71 | 20 | 2027-01-14 |
+| `/saikyo/2025.html` | 30 | 0 | 61 | 10 | 2027-01-14 |
+| `/saikyo/2026.html` | 40 | 0 | 181 | 40 | 2027-01-14 |
+| `/jpml_pros.html` | 1220 | 420 | 1220 | 420 | 2027-03-05 |
+| `/top/` | 0 | 0 | 0 | 0 | 2027-03-09 |
+| `/top` | 0 | 0 | 0 | 0 | 2027-03-09 |
+
+- 判定できる日: 「入れた日」（`docs/notes/redirects.md`）の90日後。この日より前の棚卸しでは判定せず、次へ回す
+- 削除の基準と棚卸しの手順: `docs/notes/redirects.md`「棚卸しの手順」
+- 状態コードごとの全件は `docs/redirect-counts/2026-12.csv`
+- 件数は Cloudflare の抜き取り（adaptive sampling）から推した推定値。数十件以下は誤差が大きい（この月の抜き取りの間隔の平均: 約 10.0 件に1件）
+
+### 404 のパス
+
+404 の件数: 全体 40410 / ボットらしい UA を除く 25300（パスの種類 2074）
+
+直せる見込みのある区分の行（ボットらしい UA を除く件数の多い順、上位 30 行）:
+
+| パス | 区分 | 404 の件数 | ボットらしい UA を除く |
+|---|---|---|---|
+| `/houou/players` | `_redirects` の転送元 | 1030 | 330 |
+| `/jwrc/players` | `_redirects` の転送元 | 740 | 270 |
+| `/wrcr/players` | `_redirects` の転送元 | 510 | 120 |
+| `/ouka/players` | `_redirects` の転送元 | 410 | 80 |
+| `/jpml_logs.html` | `_redirects` の転送元 | 60 | 50 |
+| `/houou_ampai_43h1.html` | 過去にあったページ | 30 | 30 |
+| `/pro/hironori.fujima.36/` | 過去にあったページ | 40 | 20 |
+| `/live/pro-queen` | `_redirects` の転送元 | 20 | 20 |
+| `/saikyo/2026/20261213-s1-b.html` | 過去にあったページ | 20 | 20 |
+| `/live/wakajishi` | `_redirects` の転送元 | 30 | 10 |
+| `/books/` | 過去にあったページ | 20 | 10 |
+| `/live/masters` | `_redirects` の転送元 | 20 | 10 |
+| `/houou/ranking/round-plus-rate` | `_redirects` の転送元 | 10 | 10 |
+| `/houou/ranking/round-plus-streak` | `_redirects` の転送元 | 10 | 10 |
+| `/jwrc/ranking/round-plus-rate` | `_redirects` の転送元 | 10 | 10 |
+| `/live/gpmax` | `_redirects` の転送元 | 10 | 10 |
+| `/saikyo/ranking/games` | `_redirects` の転送元 | 30 | 0 |
+| `/tokusho_ranking.html` | 過去にあったページ | 30 | 0 |
+| `/houou/ranking/term-high` | `_redirects` の転送元 | 20 | 0 |
+| `/houou/ranking/term-plus-rate` | `_redirects` の転送元 | 20 | 0 |
+| `/houou/ranking/total-per-term` | `_redirects` の転送元 | 20 | 0 |
+| `/jwrc/ranking/term-high` | `_redirects` の転送元 | 20 | 0 |
+| `/live/housho` | `_redirects` の転送元 | 20 | 0 |
+| `/live/jwrc` | `_redirects` の転送元 | 20 | 0 |
+| `/resource_rules.html` | 過去にあったページ | 20 | 0 |
+| `/rh_results_detail` | 今あるページ（`.html` なし） | 20 | 0 |
+| `/saikyo/2026/20261213-s1-c.html` | 過去にあったページ | 20 | 0 |
+| `/wayhome/0OPca1Bl5xk` | 今あるページ（`.html` なし） | 20 | 0 |
+| `/books/9784801937987.html` | 過去にあったページ | 10 | 0 |
+| `/books/9784801948860.html` | 過去にあったページ | 10 | 0 |
+
+区分ごとの合計:
+
+| 区分 | パスの種類 | 404 の件数 | ボットらしい UA を除く |
+|---|---|---|---|
+| `_redirects` の転送元 | 43 | 3250 | 930 |
+| 今あるページ | 1 | 10 | 0 |
+| 今あるページ（末尾の `/` なし） | 0 | 0 | 0 |
+| 今あるページ（`.html` なし） | 5 | 70 | 0 |
+| 過去にあったページ | 16 | 270 | 80 |
+| Worker の経路 | 19 | 290 | 280 |
+| 端末が自分で取りに来るもの | 26 | 1830 | 1800 |
+| どれでもない | 1964 | 34690 | 22210 |
+
+- 直せる見込みのある区分の残り 35 行は CSV で見る
+- 区分: Worker の経路は `/api/*`・`/hit`・`/jpml_pros.html*`（`workers/*/wrangler.jsonc`）、端末が自分で取りに来るものは `/apple-touch-icon*`・`/.well-known/*`・`/favicon*`、今あるページ（`.html` なし）は `<パス>.html` があるもの、過去にあったページは git の履歴で消えた HTML。区分は集計の月当時でなく、実行時のリポジトリで付ける（月の途中で直したものも転送元・今あるページに入る）
+- 全パスは `docs/redirect-counts/2026-12-404.csv`
+- 件数は抜き取りから推した推定値（この月の 404 の抜き取りの間隔の平均: 約 12.9 件に1件）
+````
+
 ## 報告
 
 - 状態: 対応中
@@ -78,12 +242,12 @@ Chat-Ref: CHAT-1222-RDR-17
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fd0c618f）: https://github.com/retroeater/mj-logs/tree/main/guide/fd0c618f
+ガイド文書（この版を写した時点の最新、mj 0cf7501c）: https://github.com/retroeater/mj-logs/tree/main/guide/0cf7501c
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fd0c618f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fd0c618f.md
