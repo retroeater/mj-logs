@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 01:43 JST
+- 書き出した時刻: 2026-12-23 01:46 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:42 | workflow_dispatch | work/1222-sim | in_progress | #3078（51112818807） |  |
-| 2026-12-23 01:40 | workflow_dispatch | work/1223-aut-wait | success | #3077（51112586519） | 1分23秒 |
-| 2026-12-23 01:32 | workflow_dispatch | work/1223-gdi-refs | success | #3076（51110733122） | 1分22秒 |
-| 2026-12-23 01:32 | workflow_dispatch | work/1223-gdi-refs | success | #3075（51110668340） | 1分38秒 |
-| 2026-12-23 01:32 | workflow_dispatch | work/1223-snr | success | #3074（51110574346） | 1分34秒 |
+| 2026-12-23 01:45 | workflow_dispatch | work/1223-wkp-photo | cancelled | #3083（51113673154） | 0分08秒 |
+| 2026-12-23 01:45 | workflow_dispatch | work/1223-ykw-morning | in_progress | #3082（51113572526） |  |
+| 2026-12-23 01:43 | workflow_dispatch | work/1223-aut-wait | success | #3081（51113172644） | 1分35秒 |
+| 2026-12-23 01:43 | workflow_dispatch | work/1223-gdi | success | #3080（51113146743） | 1分21秒 |
+| 2026-12-23 01:42 | workflow_dispatch | work/1223-qiz | success | #3079（51113003102） | 1分09秒 |
+
+- #3083 cancelled: ジョブ「check」
 
 ## check-build-failure.yml
 
@@ -48,11 +50,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:41 | check_run | cloudflare | skipped | #4645（51112779035） | 0分08秒 |
-| 2026-12-23 01:36 | check_run | cloudflare | skipped | #4644（51111675810） | 0分08秒 |
-| 2026-12-23 01:36 | check_run | cloudflare | skipped | #4643（51111506002） | 0分00秒 |
-| 2026-12-23 01:35 | check_run | cloudflare | skipped | #4642（51111455314） | 0分01秒 |
-| 2026-12-23 01:35 | check_run | cloudflare | skipped | #4641（51111435336） | 0分01秒 |
+| 2026-12-23 01:45 | check_run | cloudflare | skipped | #4652（51113715718） | 0分01秒 |
+| 2026-12-23 01:45 | check_run | cloudflare | skipped | #4651（51113703470） | 0分01秒 |
+| 2026-12-23 01:44 | check_run | cloudflare | skipped | #4650（51113341416） | 0分02秒 |
+| 2026-12-23 01:44 | check_run | cloudflare | skipped | #4649（51113340336） | 0分09秒 |
+| 2026-12-23 01:43 | check_run | cloudflare | skipped | #4648（51113196477） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -290,8 +292,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:41 | workflow_dispatch | work/1223-wkp-photo | pending | #1612（51112656627） |  |
-| 2026-12-23 01:41 | workflow_dispatch | work/1223-wkp-photo | in_progress | #1611（51112652764） |  |
+| 2026-12-23 01:41 | workflow_dispatch | work/1223-wkp-photo | success | #1612（51112656627） | 3分45秒 |
+| 2026-12-23 01:41 | workflow_dispatch | work/1223-wkp-photo | success | #1611（51112652764） | 2分21秒 |
 | 2026-12-23 01:35 | workflow_dispatch | work/1223-wkp-photo | success | #1610（51111266639） | 2分46秒 |
 | 2026-12-23 01:25 | workflow_dispatch | work/1223-uix-live | success | #1609（51108987195） | 1分20秒 |
 | 2026-12-23 01:23 | workflow_dispatch | work/1223-uix-live | success | #1608（51108615343） | 1分17秒 |
@@ -342,11 +344,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 01:43 | workflow_dispatch | work/1223-aut-wait | in_progress | #92（51113221851） |  |
 | 2026-12-22 04:00 | workflow_dispatch | cloudflare | success | #91（50875453368） | 16分35秒 |
 | 2026-12-21 04:00 | workflow_dispatch | cloudflare | success | #90（50666648885） | 21分12秒 |
 | 2026-12-20 04:00 | workflow_dispatch | cloudflare | success | #89（50526978246） | 17分56秒 |
 | 2026-12-19 04:00 | workflow_dispatch | cloudflare | success | #88（50366576478） | 17分37秒 |
-| 2026-12-18 04:00 | workflow_dispatch | cloudflare | success | #87（50132789019） | 16分54秒 |
 
 ## run-monthly.yml
 
@@ -383,7 +385,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:41 | workflow_dispatch | work/1222-sim | in_progress | #25（51112813351） |  |
+| 2026-12-23 01:41 | workflow_dispatch | work/1222-sim | success | #25（51112813351） | 1分17秒 |
 | 2026-12-23 00:55 | workflow_dispatch | work/1222-sim | failure | #24（51102275450） | 2分32秒 |
 | 2026-12-08 09:13 | workflow_dispatch | cloudflare | success | #23（47951713503） | 1分21秒 |
 | 2026-12-08 09:13 | workflow_dispatch | work/1208-pcr | success | #22（47951709581） | 1分24秒 |
