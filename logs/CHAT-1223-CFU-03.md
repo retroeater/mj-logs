@@ -85,6 +85,9 @@ Chat-Ref: CHAT-1223-CFU-03
 | 「Custom Domain なので読める」は試しの結果の後に確定の書き方にする | 2段目で直す |
 
 - check-assets: success（実行 51196790120、Worker のテストを含む）
+- 1段目のマージ: 99bb77511f。`Workers Builds: mj-scheduler` success。`check-site-down.yml` を cloudflare で `dry_run` ありで手動実行 → success、表示は「dry_run: true」「ページ: /pro/ HTTP 500（手動の確かめ）」（実行 51197428574）
+- 試しの実行（Worker から、dry_run）: 08:30 JST（51198198914）・08:35 JST（51199125491）とも success、「正常 4/4: / HTTP 200、/pro/ HTTP 200、/live/ HTTP 200、/title/ HTTP 200」。error 1042・522 は出ず、サイトの `mj` は同じゾーンの Worker から読める
+- 2段目: 試しの起動（`TRIAL`）を消し、停止のときだけ `dry_run: 'false'`・`scheduled: 'true'` で起動する。1回目のレビューの提案5件を反映した。cloudflare を取り込んだ後のテストは Python 4054件 OK・`workers/scheduler` 57件 pass。自己レビュー2回目（2段目の差分だけ）は要修正・提案とも 0 件。check-assets success（実行 51199240757）
 
 <!-- guide-links -->
 ---

@@ -134,7 +134,7 @@ Chat-Ref: CHAT-1223-EKS-16
 
 ## 報告
 
-- 状態: 判断待ち（iPhone の Safari に当たる WebKit では丸の折り返しが直っていないと分かり、マージの前に止まった）
+- 状態: 判断待ち（iPhone の Safari に当たる WebKit では丸の折り返しが直っていないと分かり、マージの前に止まった） / 続き: CHAT-1223-EKS-17
 - ブランチ: work/1221-eks（cloudflare を取り込み済み）
 - ログ: https://github.com/retroeater/mj/blob/work/1221-eks/docs/logs/CHAT-1223-EKS-16.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-eks
@@ -156,10 +156,10 @@ Chat-Ref: CHAT-1223-EKS-16
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
+ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md

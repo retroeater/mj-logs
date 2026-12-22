@@ -91,7 +91,7 @@ Chat-Ref: CHAT-1223-MBF-01
 - テスト（生成物のコミットの後）: `scripts/tests` 全件 OK（3つに分けて並行）、`node --test` 426件 pass・fail 0
 
 ### 撮り比べ
-`docs/logs/CHAT-1223-MBF-01/` に置いた。1枚に左から「明るい配色の前・後、暗い配色の前・後」。
+`docs/logs/CHAT-1223-MBF-01/` に置いた（マージの前に削除）。1枚に左から「明るい配色の前・後、暗い配色の前・後」。
 - `<ページ>-chromium360.jpg`・`-chromium390.jpg`・`-webkit390.jpg`（ページは p404・log・wayhome・exam・mtsuku・study）
 - `focuslogo-chromium360.jpg`（ロゴのフォーカス）・`focusinput-chromium360.jpg`（検索欄に入力中）
 - Chromium の画像は外の画像を読まない設定なので、写真は灰色
@@ -105,23 +105,32 @@ Chat-Ref: CHAT-1223-MBF-01
 | ロゴの余白 15px の理由をコメントに足す（提案） | 直した |
 | 検索欄の線は地との差が小さい（提案） | 意図どおり（カードと同じ線）。プレビューで見る点に入れた |
 
+### マージの承認（2026-12-23 08:35 JST）
+- 平野さんから同じセッションで「マージ可 CHAT-1223-MBF-01」を受けた
+- origin/cloudflare（c1cf37b3c5）を取り込んだ。衝突は `docs/decisions/site-review.md` の末尾への追記どうしだけで、両方の節を残した（MBF-01 → UIX-07 → YTA-03 の順。cloudflare 側の行の削除は0）。`style.css`・`style.min.css` は自動で両立した
+- 確認用の画像のフォルダは手順どおり消した（上の「撮り比べ」の画像は f562225fb2 で見られる）
+
+### マージ
+- 取り込みの後のテスト: `scripts/tests` 全件 OK（4054件、skip 1）、`node --test` 435件 pass。検査 `check-assets.yml`（run 51199072343、92c296e9）は success。その後に足したのは docs/decisions の1行だけ
+- push の範囲: `c1cf37b3c5..0c3d56ed3b  work/1223-mbf -> cloudflare`
+- Workers Builds: mj は success。本番の `style.min.css` は手元と一致し、本番の `/log/` の案内文は「店名・メニュー・駅で探す」。マージ後の自動の再生成も success
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-mbf
-- ログ: https://github.com/retroeater/mj/blob/work/1223-mbf/docs/logs/CHAT-1223-MBF-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-MBF-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-mbf
 - 確認用URL: プレビューあり（URL は最終報告）。スマホで見るページと、正しいときに見える形:
   - `/log/`: 検索欄の案内文が「店名・メニュー・駅で探す」で、末尾まで見える（この版の印）
   - `/log/` などの左上の「R」: 位置と大きさは前と同じで、字の少し外側を押してもトップへ移る
   - `/title/houo/43.html`（無いページ）: 「もしかして」3件・「よく使う入口」4件・「トップへ戻る」が、指1本分ずつ間の空いた行で並ぶ。行の右の空いた所を押しても開く
   - `/wayhome/`・`/mtsuku/`・`/study/`・`/exam/`: 検索欄が、角の少し丸い、細い線の平らな枠（右下だけ白く光る立体の枠ではない）
-- マージ: 未（平野さんの判断待ち）
+- マージ: 済（0c3d56ed3b）
 - issue: なし
-- 判断が必要なこと:
-  - 4件をこの形で cloudflare へマージしてよいか（推奨: マージする。止まる条件はどれにも当たらず、生成物の差分は log/ の案内文の1行だけ）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - iPhone の実機での見え方と押しやすさ。平野さんがプレビューを上の4点で見れば済む（WebKitGTK の 390px では確かめた）
+  - iPhone の実機での見え方と押しやすさ。平野さんが本番を上の4点で見れば済む（WebKitGTK の 390px では確かめた）
   - 仮置き: 404 は「もしかして」の候補と「トップへ戻る」も 44px にそろえた／入口4つだけにする案／戻すときは `style.css` の `body.mj-404 main :is(li, p) > a` の対象を狭める
   - 仮置き: 番組の検索欄は、カードと同じ地と線・ボタンと同じ角丸 6px／log/ などと同じ「線なし・角丸 10px」の案／戻すときは `style.css` の `body:has(.mj-video-page) .mj-filter-input` を変える
 - エラー: なし
@@ -129,10 +138,10 @@ Chat-Ref: CHAT-1223-MBF-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
+ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
