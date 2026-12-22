@@ -173,6 +173,18 @@ mj-logs の 0a4e9f95 のログから作った。同じ mj-logs の写しに `act
 ### 決定の記録
 `docs/decisions/automation.md` に3件を足した。CHAT-1223-YKW-01 の決定の節（未マージの work/1223-ykw）は operations.md の末尾にあるので、そことは重ならない。
 
+### 「マージ可」を受けた後（2026-12-23）
+- 02:32 JST ごろ、平野さんから `マージ可 CHAT-1223-YKW-02` を受けた
+- origin/cloudflare（d682ad219b）を取り込んだ（07ee23dd4f）。衝突は2か所で、両方を残した: docs/decisions/automation.md の末尾の追記どうしと、docs/notes/github-actions.md の隣り合う行（5節・8節の行と、CHAT-1223-WKP-82 が直した6節の行）
+- レビューを受けていなかった 14bb3306f5 を、docs/notes/self-review.md「収束」の追加の1回に出した。要修正が1件出たので、同じ節の規則（追加の1回で要修正が出たら判断待ちで止まる）のとおりマージしなかった
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 「判断が必要なこと（…）」の括弧の中にさらに括弧があると、途中で切れて残りが値に付く（514本のうち CHAT-1219-WKP-68 の1本。13節の表示だけの問題） | 直した（6966ff7ae0。テストを1本足した。新しい版のレビューは受けていない。レビューした側は、同じ正規表現で WKP-68 が正しく読め、ほかの513本の値が変わらないことを確かめている） |
+| 提案: 括弧とコロンの間に語がある形・半角括弧 | 見送り（514本に該当が無い） |
+
+- 直した後の全件のテスト: Python 560・1290・1066・1025 本 OK（skip 1）、JS 415 本 OK。check-assets の手動実行は 6966ff7ae0 で success（run 51124539670）
+
 ## 報告
 
 - 状態: 判断待ち
@@ -180,12 +192,12 @@ mj-logs の 0a4e9f95 のログから作った。同じ mj-logs の写しに `act
 - ログ: https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YKW-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-ykw-morning
 - 確認用URL: なし（ページは変えていない。足した節の全文は `## 経過`）
-- マージ: 未（指示どおり止めた）
+- マージ: 未（「マージ可」を受けた後の追加のレビューで要修正が1件出たため、規則のとおり止めた）
 - issue: なし
 - 判断が必要なこと:
-  - この差分を cloudflare へマージしてよいか（推奨: してよい）。2回目のレビューの後に入れた小さな直し 14bb3306f5 は、レビューを受けていない（テストは通っている）
-  - マージは 12/28 までがよい。12/29 以降になると 12/22 からの本数に抜けが出て、その週は「7日そろわない」と書かれる
+  - 「マージ可」の後に見つかった読み違い1件の直し（6966ff7ae0）を含めて、cloudflare へマージしてよいか（推奨: してよい）。直しは13節の1行の読み方だけで、テストと check-assets は通っている。よければ、もう一度 `マージ可 CHAT-1223-YKW-02` と書いてもらえば、レビューを足さずにマージする
 - 未確認の項目:
+  - 期限: マージは 12/28 までがよい。12/29 以降になると 12/22 からの本数に抜けが出て、その週は「7日そろわない」と書かれる
   - 本番の同期で13節・14節が書かれること（マージの後の最初の同期で、mj-logs の `actions/morning.md` と `actions/instruction-counts.json` を見る）
   - チャット側の環境で `scripts/check_instruction.py` が動くこと（mj のクローン・`gh api`・mj-logs の raw が要る。ここからは確かめられない）
   - 朝の報告の skill（claude.ai 側）が13節・14節を読むこと（skill の側に足す必要があるかもしれない）
@@ -194,12 +206,12 @@ mj-logs の 0a4e9f95 のログから作った。同じ mj-logs の写しに `act
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fc167c13）: https://github.com/retroeater/mj-logs/tree/main/guide/fc167c13
+ガイド文書（この版を写した時点の最新、mj d682ad21）: https://github.com/retroeater/mj-logs/tree/main/guide/d682ad21
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/fc167c13/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
