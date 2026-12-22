@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 03:41 JST（見た範囲: 2026-12-22 01:41 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 03:45 JST（見た範囲: 2026-12-22 01:45 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -21,10 +21,8 @@
 - 2026-12-23 03:21 regenerate-page.yml failure（workflow_dispatch・work/1223-cfu-redir）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51134862214
 - 2026-12-23 03:24 check-assets.yml failure（workflow_dispatch・work/1223-uix-pro）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51135400538
 - 2026-12-23 03:37 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138355663
-- 2026-12-23 03:39 regenerate-page.yml in_progress（workflow_dispatch・work/1223-wkp-checkout） https://github.com/retroeater/mj/actions/runs/51138641682
-- 2026-12-23 03:39 regenerate-page.yml in_progress（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138738428
+- 2026-12-23 03:39 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138738428
 - 2026-12-23 03:39 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51138742400
-- 2026-12-23 03:40 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51138933301
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -44,6 +42,7 @@
 
 - CHAT-1223-AUT-03.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-03.md
 - CHAT-1223-EKS-16.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-16.md
+- CHAT-1223-MBF-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-01.md
 - CHAT-1223-WKP-84.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-84.md
 - CHAT-1223-YTA-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YTA-02.md
 
@@ -123,3 +122,11 @@
 
 - 直近7日（12/16〜12/22）: 指示 275本・判断待ち 109本（40%）・マージだけ 50本
 - その前の7日（12/9〜12/15）: 7日そろわない（控えの無い日がある）
+
+## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シートは run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）
+
+- 候補タブの採否（「状態」が空。「見つからない」を除く）: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）
+- 「記事」シートの確かめ（「表示」が空）: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）
+- /live の掲載の保留: 4件（2026-12-22 の時点） https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 10件（2026-12-22 の時点） https://github.com/retroeater/mj/issues/679
+- 予定表の「掲載」が空: 取得できず（今日・昨日の run-daily.yml の定期実行に、終わった取得のジョブが無い）

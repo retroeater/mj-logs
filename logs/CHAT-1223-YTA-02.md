@@ -1,7 +1,7 @@
 # CHAT-1223-YTA-02
 
 - 着手日時: 2026-12-23
-- 対象issue: 起票予定（番組「役満」）
+- 対象issue: #799
 - ブランチ: work/1223-yta-yakuman
 - 着手時HEAD: b3ad48844f
 
@@ -84,4 +84,4 @@ Chat-Ref: CHAT-1223-YTA-02
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/269531e2.md
