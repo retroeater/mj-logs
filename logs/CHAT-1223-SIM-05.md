@@ -70,15 +70,55 @@ Chat-Ref: CHAT-1223-SIM-05
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 「指示」欄の末尾は、指示文の最後の行と一致。`CHAT-1223-SIM-05` のコミットは0件。雛形の行の欠けなし。CHAT-1223-SIM-04 は完了しているので、同じセッションで行った
+- 同じ論点の open issue は無し（「sync_guides」「mj-logs ガイド文書 写す」「mj-logs public 公開 絞る」。当たった #492・#734 に写す範囲の話は無い）
+- `guide/` を読む仕組み: スクリプト・ワークフロー（mj-logs の `sync-from-mj.yml` を含む）・Worker には無い。読むのは文書の手順だけ（chat-routines.md「mj・mj-logs を取得できないとき」）で、読めなくなってよいという決定に当たる
+- 未マージの work/ との重なり:
+  - `docs/notes/cloud-sessions.md`「作業ログ」の節を `work/1223-aut-wait`（判断待ち）が変えている → 止まる条件のとおり、この節は直していない（外した）
+  - `docs/notes/security.md` も `work/1223-aut-wait` が変えているが、別の節（「点検の観点」の表）なので進めた
+
+### 写す文書（変更後の全件。`--list` の出力）
+- .claude/rules/guide-docs.md
+- .claude/rules/workflows.md
+- CLAUDE.md
+- docs/handover.md
+- docs/instruction-template.md
+- docs/logs/_template.md
+- docs/new-page-checklist.md
+- docs/notes/branch-operations.md
+- docs/notes/chat-routines.md
+- docs/notes/chat-side-operations.md
+- docs/notes/glossary.md
+
+### 変えたもの
+- `scripts/sync_guides.py`: 正規表現の `ALLOWED_PATTERNS` を、パスの一覧 `ALLOWED_PATHS` に替えた。末尾のリンク `LINKED_DOCS` から、写さなくなる2つ（docs/notes/cloudflare.md・docs/decisions/README.md）を外した
+- テスト:
+  - test_sync_guides.py: 今あるファイルの全件（docs・.claude・CLAUDE.md）のうち写るのが決定の11個だけであること、一覧に無い docs/notes・docs/decisions・rules が写らないこと、末尾のリンクが写す文書だけであること
+  - test_sync_all_logs.py（鍵の検知）・test_sync_logs.py（写しの差の判定）: 例に使う文書を、写す対象の glossary.md に置き換えた
+- 文書（事実の置き換え）: CLAUDE.md「作業ログ」、docs/decisions/README.md の冒頭、skills.md（rules の写し・公開のログの理由）、security.md「ダッシュボード側の確認」、google-cloud.md の冒頭、cloudflare.md の2か所（書かない理由の説明）、chat-routines.md の2か所、chat-side-operations.md「平野さんの判断とマージの許可」、branch-operations.md「セッション識別子の重複」
+  - branch-operations.md の「写るのは #440 以降に push されたログだけ」は今の事実と違った。チャット側が見る `chat-ids/` は全ブランチの履歴から集める。「一覧は写した時点のもので、以後に始まったセッションは載らない」に直した
+- 変えなかったもの: 「mj-logs は public」と書いた所のうちログ・指示文についての記述、github-actions.md の workflows.md の写しの記述と `sync_all_logs.py` の項（今後も正しい）、過去の決定・申送りの記録
+
+### レビュー（新しいサブエージェント）
+1回目は要修正0件・任意4件。
+
+| 指摘 | 扱い |
+|---|---|
+| 任意: 古い `guide/` のフォルダが、これまでより長く残る（版は11個のどれかが変わったときだけ進み、10回進むと消える。12/16〜21 の実績では1週間ほど） | 意図どおり（手で消さない決まり）。`## 報告` に書いた |
+| 任意: chat-routines.md で、mj をつなげないチャットに、開けない `scripts/` の一覧を案内している | 直した（2a7b8a01a7。「そのフォルダにあるものが全部」に） |
+| 任意: cloud-sessions.md「作業ログ」に古い記述が残る。同じ節を変えている未マージのブランチは、今は `work/1223-aut-wait` だけ | 外したまま（上の重なり）。`## 報告` に書いた |
+| 任意: テストのコメント「増やすのは平野さんの判断」は決定に無い | 直した（2a7b8a01a7） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d682ad21）: https://github.com/retroeater/mj-logs/tree/main/guide/d682ad21
+ガイド文書（この版を写した時点の最新、mj ca35d9ff）: https://github.com/retroeater/mj-logs/tree/main/guide/ca35d9ff
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ca35d9ff.md

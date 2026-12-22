@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 02:48 JST（見た範囲: 2026-12-22 00:48 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 02:58 JST（見た範囲: 2026-12-22 00:58 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -15,11 +15,6 @@
 - 2026-12-23 00:55 security-check.yml failure（workflow_dispatch・work/1222-sim）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51102275450
 - 2026-12-23 01:45 check-assets.yml cancelled（workflow_dispatch・work/1223-wkp-photo）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51113673154
 - 2026-12-23 01:48 check-assets.yml failure（workflow_dispatch・work/1223-ykw-morning）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51114321722
-- 2026-12-23 02:43 update-live-channel.yml pending（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126547814
-- 2026-12-23 02:43 check-image-links.yml in_progress（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51126595387
-- 2026-12-23 02:46 sync-yotei.yml queued（workflow_dispatch・work/1223-wkp-timeout） https://github.com/retroeater/mj/actions/runs/51127241769
-- 2026-12-23 02:47 check-assets.yml in_progress（workflow_dispatch・work/1223-sim-guide） https://github.com/retroeater/mj/actions/runs/51127354404
-- 2026-12-23 02:47 check-assets.yml in_progress（workflow_dispatch・work/1223-uix-band） https://github.com/retroeater/mj/actions/runs/51127434690
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -27,8 +22,8 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分49秒） https://github.com/retroeater/mj/actions/runs/50848574442
-- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分49秒） https://github.com/retroeater/mj/actions/runs/50857468927
+- 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分38秒） https://github.com/retroeater/mj/actions/runs/50848574442
+- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分38秒） https://github.com/retroeater/mj/actions/runs/50857468927
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
@@ -36,9 +31,9 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1223-CFU-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-01.md
+- CHAT-1223-GHF-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-01.md
 - CHAT-1223-SIM-05.md（着手 2026-12-23（JST）） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SIM-05.md
-- CHAT-1223-UIX-08.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-08.md
-- CHAT-1223-WKP-83.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-WKP-83.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -91,7 +86,6 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1223-YKW-02（着手 2026-12-23） 朝の報告に「続きの無い判断待ち」と「指示の週の集計」を足し、指示文の送る前の確認をスクリプトにする（判断待ちで止まる）／判断: 「マージ可」の後に見つかった読み違い1件の直し（6966ff7ae0）を含めて、cloudflare へマージしてよいか（推奨: してよい）。直しは13節の1… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YKW-02.md
 - CHAT-1223-AUT-02（着手 2026-12-23） 平野さんの入力待ちの件数を、朝の報告に1つの節で出す（#700）／判断: 候補タブの数え方。今は指示どおり「状態」が空の行をすべて数え、4,786件（うち G が 3,858件）。調べて「見つからない」だった、採否を決める候補の無い… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-02.md
 - CHAT-1222-SRV-93（着手 2026-12-22） 段4の最初の測定（読むだけ）: 自前の JS を圧縮したときの減りと、HTML のコメントの種類と量／判断: JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-93.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md

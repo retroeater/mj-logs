@@ -188,21 +188,23 @@ mj-logs の 0a4e9f95 のログから作った。同じ mj-logs の写しに `act
 ### 2回目の「マージ可」
 - 2026-12-23 02:41 JST に、平野さんから `マージ可 CHAT-1223-YKW-02` を受けた（6966ff7ae0 の直しを含めてよいか、レビューを足さないと伝えたうえでの返答）
 - origin/cloudflare は d682ad219b のままで、取り込みは不要だった。コードは検査の済んだ 6966ff7ae0 と同じ
+- 全件のテストをやり直した: Python 560・1290・1066・1025 本 OK（skip 1）、JS 415 本 OK。検査は 6966ff7ae0 の success（run 51124539670）で、その後の差は決定とログだけ
+
+### マージと、マージ後の確かめ
+- 2026-12-23 02:42 JST に push。範囲は `d682ad219b..6613c25b17`（work/1223-ykw-morning → cloudflare）。Workers Builds（mj・mj-ask・mj-hit）は success
+- マージ後の最初の同期で、mj-logs の `actions/morning.md` に13節（21本）と14節が書かれた。14節は「直近7日（12/16〜12/22）: 指示 274本・判断待ち 109本（40%）・マージだけ 50本」「その前の7日（12/9〜12/15）: 7日そろわない（控えの無い日がある）」。控え `actions/instruction-counts.json` には 12/15〜12/22 の8日分が入った
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-ykw-morning
 - ログ: https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YKW-02.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-ykw-morning
+- 比較URL: https://github.com/retroeater/mj/compare/d682ad219b...6613c25b17
 - 確認用URL: なし（ページは変えていない。足した節の全文は `## 経過`）
-- マージ: 未（「マージ可」を受けた後の追加のレビューで要修正が1件出たため、規則のとおり止めた）
+- マージ: 済み（2026-12-23 02:42 JST、`d682ad219b..6613c25b17`）
 - issue: なし
-- 判断が必要なこと:
-  - 「マージ可」の後に見つかった読み違い1件の直し（6966ff7ae0）を含めて、cloudflare へマージしてよいか（推奨: してよい）。直しは13節の1行の読み方だけで、テストと check-assets は通っている。よければ、もう一度 `マージ可 CHAT-1223-YKW-02` と書いてもらえば、レビューを足さずにマージする
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - 期限: マージは 12/28 までがよい。12/29 以降になると 12/22 からの本数に抜けが出て、その週は「7日そろわない」と書かれる
-  - 本番の同期で13節・14節が書かれること（マージの後の最初の同期で、mj-logs の `actions/morning.md` と `actions/instruction-counts.json` を見る）
   - チャット側の環境で `scripts/check_instruction.py` が動くこと（mj のクローン・`gh api`・mj-logs の raw が要る。ここからは確かめられない）
   - 朝の報告の skill（claude.ai 側）が13節・14節を読むこと（skill の側に足す必要があるかもしれない）
 - エラー: なし
@@ -210,12 +212,10 @@ mj-logs の 0a4e9f95 のログから作った。同じ mj-logs の写しに `act
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 6613c25b）: https://github.com/retroeater/mj-logs/tree/main/guide/6613c25b
+ガイド文書（この版を写した時点の最新、mj ca35d9ff）: https://github.com/retroeater/mj-logs/tree/main/guide/ca35d9ff
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/6613c25b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/6613c25b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/6613c25b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/6613c25b/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/6613c25b/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/6613c25b/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ca35d9ff.md
