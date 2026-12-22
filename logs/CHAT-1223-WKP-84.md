@@ -67,13 +67,75 @@ Chat-Ref: CHAT-1223-WKP-84
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット・同名のブランチ: 無し。`## 指示` 欄の末尾は指示文の最後の行と一致
+- #564 は open。他セッションの着手中は CHAT-1223-GHF-01（除く対象）だけ。未マージの `work/*` で、2つのワークフローと `scripts/update_sitemap_lastmod.py` を変えているものは無し
+- 「今の作り」: 2つとも `fetch-depth: 0` で `filter` 無し、`regenerate` だけ `persist-credentials: false`。指示文と合っていた
+
+### 部分クローンの手元での確かめ（資格情報なし）
+
+手元に「資格情報が無いと 401 を返す git サーバー」を立て、cloudflare の先頭だけを置いて `--filter=blob:none` で取った（pack 121 MiB。全ブランチの全履歴は 652 MiB）。
+
+| 所 | 今のままだと | 直した後 |
+|---|---|---|
+| push の範囲の `git diff --name-only`（再生成・同期の両方） | 改名のある範囲（2c212c7a67）で `fatal: could not fetch … from promisor remote`（終了コード 128）。改名の検出が消した側の中身を読む | `--no-renames` で成功（サーバーへの要求 0回）。一覧は全履歴の `--no-renames` と同じ |
+| `compare_ref` の `git worktree add` | 300コミット前で同じ失敗（128） | `git worktree add` はやめ、依存を入れる前に2回目の `actions/checkout`（SHA を指定、資格情報を残さない）で取り出して `/tmp/base` へ移す（`-c` で渡す形も動いたが、レビューの後にやめた。下） |
+| lastmod の導出（`--from-git`） | 直さなくてよい。要求 0回、2.3秒 | 全 lastmod を 2000-01-01 にしてから導出し、全履歴のクローンと 9本のサイトマップ・出力（3,758行）が同じ |
+| `regenerate.py` の途中の出力の戻し（`TreeSnapshot`） | 直さなくてよい。変更・削除・追加の3つを戻せて、要求 0回（比べる側の作業ツリーでも） | — |
+| `git diff --numstat HEAD`・未追跡の一覧 | 直さなくてよい。要求 0回 | — |
+| push の段の `pull --rebase --autostash` | 直さなくてよい（下の表） | — |
+
+rebase は、push の段のループをそのまま使い、相手が150コミット（4,810ファイル）進んだ状態で確かめた。`-c` の資格情報は子の git にも届く。
+
+| 場合 | 結果 |
+|---|---|
+| 相手は別のファイル | 1回目の push が拒否 → rebase → push 成功。401 は 0回 |
+| 同じファイルの離れた行＋未コミットの差 | 成功。合わせた中身が正しく、未コミットの差も戻った。401 は 0回 |
+| 同じ行で衝突 | 今までどおり push せずに失敗（終了コード 1）。401 は 0回 |
+
+`fetch-redirect-counts.yml` の「blob:none にしない」の理由（commit-push の rebase が資格情報の無いまま中身を取りに行く）は、`-c` で渡す今の commit-push の形なら起きないとみられるが、範囲外なので変えていない。
+
+### 直したもの
+
+- `regenerate-page.yml`: `filter: blob:none`、push の範囲の差分に `--no-renames`、比べる側を取り出す3段（コミットを決める・2回目のチェックアウト・作業ツリーの外へ移す。`compare_ref` のある `dry_run` だけ。依存を入れる前）
+- `regenerate-sitemap.yml`: `filter: blob:none`、`--no-renames`、再生成に任せるかの判定を Python の用意の前へ
+- テスト: `test_check_assets_scope.py` に4件。直す前のワークフローでは落ちる
+- docs/notes の github-actions.md・sitemap-lastmod.md
+
+### 対象ページの判定の比べ（全履歴・今の形 と 部分クローン・`--no-renames`）
+
+cloudflare の直近の push 6つ（e8a13770f7 の前〜5485b70ea7）で、変わったファイルの件数も対象ページも同じ。このうち e8a13770f7..bf38b6cee8（1,105件）は対象11ページ、残りは対象なし。
+改名のあるコミット b545ff9b53（scripts/lib）は、ファイルが92件→93件（改名の旧の名前が増える）で、対象はどちらも全ページ。
+
+同期の判定の段は、ワークフローから抜いた中身を部分クローン（資格情報なし）で流した: 生成スクリプトを含む範囲→任せる、docs だけ→任せない、before が全0→任せない、手動→任せない、改名→任せる。
+
+### レビュー（新しい文脈のサブエージェント、往復2回）
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目・直すべき: 比べる側の作業ツリーのためにトークンを渡す段は、github-actions.md の #668 の「トークンを受け取るのは push・pull の段だけ。例外なし」と合わない | 規則の側は変えず（ガイド文の規則の変更は「止めるもの」に当たる）、2回目の `actions/checkout` で取り出す形に替えた（2d49e43328） |
+| 1回目・軽い: `test_push_credentials.py` に足した例外が、文字列の有無だけで広い | 例外ごと外した。ファイルは cloudflare と同じ（2d49e43328） |
+| 1回目・軽い: `table.js` などを下のディレクトリへ改名し HTML も変えた push では、lastmod が週次の all まで直らない（直近400コミットに該当0） | 今ある制限と同じ種類。sitemap-lastmod.md に「改名を含む」を足した（2d49e43328） |
+| 2回目: コード・検査・docs に直すべき指摘なし。今の形の Actions での実行が要る | 下の「手動実行」 |
+| 2回目・軽い: 経過が前の形のまま | この版で直した |
+
+### 取り込み
+
+origin/cloudflare（3e59f2843a）を取り込み、docs/decisions/automation.md の2か所で CHAT-1223-GHF-01 の追記と衝突した。両立するので両方を残した（GHF-01 が先）。
+
+- 改善案の行: GHF-01 の「7 … 採用」と「検討（採否は未決定）: 8 …／20 …」を残し、後ろの行に「→ 置き換え（8 だけ）: 2026-12-23（CHAT-1223-WKP-84）」を付けた
+- 末尾の節: 「CHAT-1223-GHF-01、#564」の節の後に「CHAT-1223-WKP-84、#564」の節
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e8a13770）: https://github.com/retroeater/mj-logs/tree/main/guide/e8a13770
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/31e1216a.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md

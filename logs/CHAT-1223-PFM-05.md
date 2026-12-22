@@ -79,6 +79,109 @@ Chat-Ref: CHAT-1223-PFM-05
 
 ## 経過
 
+### 着手前の確認
+
+- 指示文の末尾の行は一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無し
+- 同じ Chat-Ref のコミットは無し。#798 は open で、他セッションの着手中コメントは無し
+- 未マージの work/ ブランチで対象のファイルを変えているのは `work/1204-prp-nenpyo` の `scripts/generate_pro_pages.py` だけ。変えているのは年表・節目の関数で、今回変える `read_saikyo_data()`・`saikyo_plans()` とは重ならないので進めた
+- 作業ブランチは、マージ済みの work/1223-pfm を `git merge --ff-only origin/cloudflare` で ca35d9ff37 に進めて使った
+
+### 作ったもの
+
+- /log/（案13）: `log/search.json` を `log/shops.json`（検索に要る値）と `log/posts.json`（投稿 ID と写真の名前）に分けた
+  - 店の URL は、店名と place_id から作れる 1,591店で省き、形の違う 10店は値を持つ。投稿の URL と写真の URL は 2,314件すべてを作れた
+  - 並びの比べで X の投稿 ID を使っていたので、同じ日の中の新しさの番号を shops.json に持たせた（`day_orders()`）
+  - shops.json が届いたら行を出し、続けて posts.json を読む。届くまで写真は同じ大きさの灰色の枠（リンクなし）。2つに同じ印を持たせ、違う版どうしは組み合わせない
+  - `log/search.json` は消した。トップなどの AI 検索の log/ の候補（`assets/top_ask.js`）も shops.json を読む形に直した（前提に無かった読み手）
+- /saikyo/players/（案17）: `saikyo_players_data` を `saikyo/players/data.json` に分け、`<link rel="preload" as="fetch" crossorigin>` で読み始める。`?name=` の成績の場所は、届くまで「読み込み中…」（houou/players/ と同じ文）。読めなければ「成績のデータを読み込めませんでした。時間をおいて開き直してください。」を出し、次に欄に触れた・打ったときに読み直す
+- `generate_pro_pages.py`・`pro_year_card.py` は data.json を読む形に直し、HTML から読む正規表現は消した
+- `scripts/check_asset_limits.py` の saikyo/players/ の個別の目安を外した。`.assetsignore`・`_headers`・`regenerate.py` は変更なし（どちらのファイルも今の対象のフォルダの中。`_headers` の `/log/*` は位置の許可だけ）
+
+### 大きさ（gzip -9、バイト）
+
+| 対象 | 前 | 後 |
+|---|---|---|
+| /log/ の最初の行に要るデータ | 237,969 | 125,452 |
+| /log/ のデータの合計 | 237,969 | 175,867 |
+| saikyo/players/index.html | 65,028 | 2,064 |
+| saikyo/players/data.json | なし | 62,732 |
+
+### 測定（CPU 6倍・390px・200KB/s・RTT 150ms、手元のサーバ、各5回。ミリ秒）
+
+| 項目 | 前 | 中央値 | 後 | 中央値 | 差 |
+|---|---|---|---|---|---|
+| /log/ 触れてすぐ1字 → 店の行 | 1795/1719/1686/1920/1731 | 1731 | 1219/1346/1116/1165/1137 | 1165 | -566 |
+| /log/ 同 → 写真とリンクが揃う | 1795/1719/1686/1920/1731 | 1731 | 1631/1745/1530/1615/1552 | 1615 | -116 |
+| /log/?station= → 店の行 | 2591/2538/2539/2628/2551 | 2551 | 2002/2136/2132/1937/1974 | 2002 | -549 |
+| /log/?station= → 写真とリンクが揃う | 2591/2538/2539/2628/2551 | 2551 | 2422/2550/2547/2360/2389 | 2422 | -129 |
+| /saikyo/players/ FCP | 928/848/936/880/856 | 880 | 860/856/888/880/856 | 860 | -20 |
+| /saikyo/players/ LCP | 1136/1056/1072/1152/1076 | 1076 | 924/920/968/960/928 | 928 | -148 |
+| /saikyo/players/ 欄の下の行が出る（欄が使える） | 1128/1042/1062/1139/1066 | 1066 | 1065/1103/1111/1078/1041 | 1078 | +12 |
+| /saikyo/players/?name= FCP | 860/840/864/860/860 | 860 | 852/856/868/836/892 | 856 | -4 |
+| /saikyo/players/?name= LCP | 1248/1232/1292/1212/1304 | 1248 | 936/944/964/912/992 | 944 | -304 |
+| /saikyo/players/?name= → 成績 | 1219/1196/1256/1182/1269 | 1219 | 1141/1118/1239/1143/1153 | 1143 | -76 |
+
+- 止まる条件（100ms を超えて遅い・最初の行や最初の表示が速くならない）に当たる値は無し。/saikyo/players/ で速くなるのは最初の表示で、欄が使えるまでは前とほぼ同じ
+- 1字ごとの描き直し（CPU 6倍・390px、フレームの間隔の最大の中央値、5語）: /log/ 前 40〜50・後 45〜49、/saikyo/players/ 前 35〜45・後 36〜48。どれも 200ms 以下。初めに長い処理（longtask）で測ったときはすべて 0 で、測り方が合わないと見てフレームの間隔で測り直した
+
+### 結果が前と同じことの確かめ
+
+手元にはシートの鍵が無いので、ca35d9ff37 の生成物を新しい生成関数に通して作ったデータで比べた。
+
+- /log/ のデータ: 1,601店・2,314投稿の店・投稿・写真の URL とほかの列が全件一致。検索の条件 4,083通り（語・駅・投稿者・店名・年・都道府県・現在地・`?shop=` の全店）で、のべ 26,198店の並び・距離・投稿・URL が一致、違い 0
+- /log/ の画面: 27通り（語・タグ・現在地・`?shop=`・2つの組み合わせ。「もっと見る」と「ほか N件」も開く）で結果の HTML が一致
+- /saikyo/players/: 462名の `?name=` の成績の面（年度別・部門別・対戦成績）・題名・URL・欄の値が一致。初めは外部の画像を遮断していて代わりの表示の時機で7件ずつ違いが出たので、画像を返す形で測り直した。その回で違った1名は写真の輪（marks.js）の付く時機で、待ちを延ばして10回とも一致
+- 画面の画素の比べ（390px・全体）: /log/・`?station=`・0件・/saikyo/players/・`?name=`・`?view=vs` の6通りで同じ
+- `workers/ask/data-log.json` は変更なし
+- 動き: 旧名・いない名前・選ぶ・最近見た選手・「戻る」・消す・タブと `?view=` が動く。data.json の要求は1回（先読みと重ならない）
+
+### 失敗・新旧の組み合わせ（ブラウザ、すべて例外 0件）
+
+| 場合 | 結果 |
+|---|---|
+| posts.json が読めない | 行は出てリンクなし。次に打つと読み直してリンクが揃う |
+| posts.json が 900ms 遅い | 行の位置と高さは前後で同じ |
+| data.json が読めない | 読めなかった文 |
+| 前の JS＋新しい HTML | /log/ は読めなかった文、/saikyo/players/ は欄が動かない（印を `players-json` に変え、前の JS が止まるのを避けた） |
+| 新しい JS＋前の HTML | どちらも動く |
+| 開いたままの前の画面（search.json が無い） | 読めなかった文 |
+
+- 本番の JS は `max-age=0, must-revalidate` なので、新旧が混ざるのは反映の前後だけの見込み
+
+### 自己レビュー
+
+1回目（a759c5bdfd）: 要修正 0件
+
+| 指摘 | 扱い |
+|---|---|
+| 軽微: docs/notes/ask-worker.md に古いファイル名 | 直した（a83c285d3b。log-page.md の1か所も同じ） |
+| 軽微: 使わない定数 `STATUS_URL` | 直した（a83c285d3b） |
+| 軽微: 版が違うときは開き直すまでリンクが出ない | 受け入れ、`簡略化:` のコメントで上限と次の一手を残した（a83c285d3b） |
+| 提案: preload と JS の読む名前の検査 | 足した（a83c285d3b） |
+| 提案: `posts_data()` を1回の生成で2回計算する | 見送り（実害なし。直さない） |
+
+テストの期待値の変更: test_log_pages・log.test.js・ime_enter.test.js・suggest_pages.test.js・test_pro_year_card・test_top_page は、データの形とファイル名の変更に合わせたもの。投稿 ID の比べ方の検査は JS から Python（`test_day_orders`）へ移した
+
+2回目（a759c5bdfd...a83c285d3b の差分だけ）: 指摘なし（要修正 0・軽微 0）。書き方の提案1件（`assets/log.js` の `loadLinks()` の2行のコメントが矛盾に見える）は直さず、#798 のコメントに移す
+
+### 生成のワークフロー（手動実行、作業ブランチ、書き込みなし）
+
+- `regenerate-page.yml` の run 51132643130（`log_pages saikyo_pages pro_pages`、dry_run、compare_ref ca35d9ff37）: success。シートから実際に生成した結果とコミットしたファイルの差は 0件、前のコードでの生成との差も 0件（「compare: 差分なし」）。pro/ の今後の予定に差は無い
+- 選手の年のカード（`pro_year_card.py`）が読むデータは、前に HTML へ埋め込んでいた値と同じ（JSON として一致）なので、数も変わらない
+
+### 取り込みとテスト
+
+- `origin/cloudflare` を取り込んだ（衝突なし）。取り込みの後のテスト: Python 3,953件・JS 426件がすべて pass
+- check-assets: c10c4b7188 で success（run 51134764336）
+- 検査中に cloudflare が進み、2回目の取り込みで `docs/notes/log-page.md`「構成」の隣り合う2行が衝突した。両立する衝突なので両方の変更を残した。解いた後の該当箇所:
+
+```
+- `log/index.html`（ページ。カテゴリの行は焼き込む）・`log/shops.json`（検索用のデータ）・`log/posts.json`（行の写真とリンクのデータ。どちらも下の「データの持ち方」）
+- JS は `assets/log.js`（画面に触れない関数は `core` にまとめ、`scripts/tests/js/log.test.js` を `node --test` で回す。CI は `check-assets.yml` の「共通の部品のテストと Python の依存のインストール」）、CSS は…（以下は変更なし）
+```
+
+- 2回目の取り込みの後のテスト: Python 3,959件・JS 426件がすべて pass
+
 ## 報告
 
 - 状態: 対応中
@@ -86,10 +189,10 @@ Chat-Ref: CHAT-1223-PFM-05
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ca35d9ff）: https://github.com/retroeater/mj-logs/tree/main/guide/ca35d9ff
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ca35d9ff/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/ca35d9ff.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md

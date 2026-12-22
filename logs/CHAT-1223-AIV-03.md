@@ -98,14 +98,43 @@ AIO の改善案20個（docs/decisions/aio.md「2026-12-23（CHAT-1223-AIV-01、
 | search-for-agents.md の「#227 の生成対象化の判断には影響しない」が古くなる。site-review.md のチャット側の仮置きの順にも `llms.txt` の生成が残る | search-for-agents.md は直した。仮置きの順はその時点の記録なので変えない（#734 の一覧を直す） |
 
 - レビューは schema.org の使い方（`jobTitle`・`award` とも文字列、`award` は配列でよい）を知識で正しいと判断した。schema.org や Google のテストツールでは確かめていない
+- 直した後（bf38b6cee8）にもう一度: Python 3947件 OK、check-assets（run 51132201894）success
+
+### マージと本番
+
+- push の範囲: `e8a13770f7..bf38b6cee8`（work/1223-aiv → cloudflare）
+- Workers Builds とサイトマップの lastmod の同期は success
+- 本番の個別ページを未使用のクエリ付きで2件読んだ（どちらも 200、マージした版と中身が一致）。優勝のある人は `jobTitle`「プロ雀士」と `award` 5件、優勝の無い人は `jobTitle` だけで `award` なし
+- マージで起動した `regenerate-page.yml`（run 51132657339）は failure。原因は `ask_data`（AI 検索のデータ）だけで、シートの読み取りの1分あたりの上限（HTTP 429）に当たって飛ばした。`pro_pages` を含むほかのページは生成され「変更なし」。この指示の変更とは関係ない
+  - 一時的なものかを、作業ブランチの dry_run（`ask_data` だけ、run 51134993065）で確かめた。429 を4回待って success。`workers/ask/data.json` に差が出る状態だったが、dry_run なので反映していない（AI 検索のデータは飛ばされる前の版のまま動く）
+
+### issue
+
+- #227: 着手中 → 決定と理由のコメントを書いて閉じた（理由は not planned。「状況:」のラベルは元から無い）
+- #226 の要件8から `llms-en.txt` を外し、#230 の手順5から #227 を外し、#734 の段の順の10を「取りやめ」に直した
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aiv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AIV-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aiv
+- 確認用URL: 本番に反映済み（画面の見た目は変わらない。`/pro/<選手>/` の HTML の構造化データで確かめた）
+- マージ: 済（bf38b6cee8）
+- issue: #227（クローズ）、#226・#230・#734（本文を直した）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - `workers/ask/data.json`（AI 検索のデータ）の更新が、シートの読み取りの上限で1回飛んだ。次の週次の全ページの再生成（月曜 03:00 JST）で作り直される見込み。急ぐなら `regenerate-page.yml` を `ask_data` で手動実行すれば済む
+  - 構造化データは JSON として読めることまで確かめた。Google のリッチリザルト テストなど外の検査には掛けていない
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e8a13770）: https://github.com/retroeater/mj-logs/tree/main/guide/e8a13770
+ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/e8a13770.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
