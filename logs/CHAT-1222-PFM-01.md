@@ -102,6 +102,48 @@ Chat-Ref: CHAT-1222-PFM-01
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref・`PFM` のコミットは無し。雛形の4行はそろっている
+- #256 は open で、他セッションの着手中コメントは無し。着手中コメントを書いた
+- 未マージの work/ ブランチは 11本。対象の5ファイル（assets/live.js・assets/log.js・scripts/generate_live_pages.py・generate_log_pages.py・convert_x_posts.py）と生成物を変えているものは無し
+- 同じ論点の issue: 「パフォーマンス」「体感速度」「転送量」「表示速度」「改善案」とラベル「分野: パフォーマンス」でクローズ済みも含めて検索。採用分をまとめる受け皿は無し（#734 は全体の直し、#737 は測定で閉じている）。#798 を起票した
+- 指示文の「183fb842ea」は実物では 183fb8427f（短い SHA の写し違いと見て進めた）
+
+### 案1（/log/ の写真）
+
+- `lib/url.py` に `twimg_small_url()` を足し、カード（`generate_log_pages.py`）と写真の判定（`convert_x_posts.py` の `photo_url()`）で共通に使う。検索の結果は `assets/log.js` の `smallPhoto()`（同じ規則）
+- `photo_url()` は前は pbs.twimg.com なら /media/ の外でも付けていた。log/search.json の写真 2,314件はすべて /media/ なので、今のデータでは変わらない
+- 測定（入口の30枚、重複を除くと22種類。22種類の合計）: 4,926,958 → 1,874,600 バイト（62% 減）
+- 小さい版の実寸: 最小の幅 383（383×680 の縦長）、最小の高さ 450。160px の枠は3倍の画面で 480px なので、縦長の写真だけは約1.25倍に引き伸ばされる。結果の 120px の枠（3倍で 360px）には足りる
+- 実際のブラウザ（Chromium、390・1280）: pbs への要求 103件はすべて `?name=small`。pbs を止めると、入口（160×90）も結果（120×68）も透明の画像と灰色の枠になる
+- 検査: クエリのある URL・ほかのホスト・空の値を変えないことを、Python（test_safe_url.py）と JS（log.test.js）に1本ずつ
+
+### 案3（/live/ の検索の語）
+
+- `live/search.json`（`{行の href: 語の並び}`、975件）を生成し、`#live_list` の `data-search-url` から `assets/live.js` の `loadTexts()` が読む。読む時機は、検索欄に触れたとき（focus・click・input）と、語があるとき（`?q=`・旧 `?name=`・bfcache）。`?player=`・`?staff=`・絞り込みだけなら読まない
+- 文は log/ の検索と同じ2文（「読み込んでいます…」「検索のデータを読み込めませんでした。時間をおいて開き直してください。」）。新しい文は無し
+- 生成は Actions（regenerate-page.yml、作業ブランチ、`log_pages live_pages`、run 51098662643、success）。前（183fb8427f）との比べ: `live/index.html` の違いは `data-info` と `data-search-url` だけ、975行の語は `data-info` と `search.json` で全件一致。`log/index.html` の違いは `?name=small` の30か所だけ、`log/search.json` は同じ
+- 大きさ（バイト）:
+
+| | そのまま | gzip -9 | brotli（品質4） | brotli（品質11） |
+|---|---|---|---|---|
+| live/index.html 前 | 1,672,168 | 191,451 | 152,403 | 111,142 |
+| live/index.html 後 | 983,635 | 74,308 | 70,376 | 51,462 |
+| live/search.json（検索するときだけ） | 701,707 | 106,448 | 86,414 | 62,923 |
+
+- 検索の結果の一致（前と後の版を並べて配信し、Chromium の 390px で出る行の href の一覧を比べた）: 14語すべて一致（佐々木寿人 171・なつめいちか 10・ナツメ 15・natsume 15・ichika natsume 10・十段戦 90・2024-05 23・2024年5月 23・佐々木寿人 十段戦 14・2024-05 グランプリ 7・ouka 10・メンバー限定 615・決勝 151・zzqqxx 0）
+- 場面（同じブラウザ）: `?q=`・`?name=`・`?player=`・`?staff=`・`?taikai=`・絞り込みと語の重ね掛けは前と一致。1.5秒遅らせた読み込み（すぐ打つ・打ち直す）、503 の失敗と触れ直し、欄を消す、個別ページから戻る、も期待どおり。ページの例外は無し。同じ場面を live_status.test.js に8本足した
+- 描き直しの時間（CPU 6倍遅く・390px、長いタスク〈50ms 以上〉の最長）: 続けて打つとき 前 83ms・後 98ms。読む前に打つと、語を読み込んで描くタスクが1回 133〜173ms（3回）。どれも 200ms 以下
+  - 最初の形では `search.json` を読んだ直後の処理が 178〜219ms かかったので、同じ語をそろえるのを1回にした（93a058907b）。行全体をそろえたときと同じ文になることを 975件で確かめた
+  - ページを開いたときの処理（DOMContentLoaded）は 286〜311ms → 75〜89ms
+- 出力先: `regenerate.py` の `live_pages` は `live/` 全体なので `live/search.json` も入り、実際に再生成のコミットに入った。check-assets の対象は公開するファイル全体。`--check` でも組み立てる
+- 変えたテスト: test_live_pages.py の行の正規表現（`data-info` → `data-players`。行の属性が変わったため）、test_live_check.py の見本のページ（文字列 → 空の並び。`--check` が検索用のデータも組み立てるため）、live_status.test.js の見本（語を行の属性でなく search.json から渡す）
+
+### 画像
+
+`docs/logs/CHAT-1222-PFM-01/`: log-top・log-search（「ラーメン」）・live-top・live-search（「十段戦」）の 390 と 1280（後の版）
+
 ## 報告
 
 - 状態: 対応中
