@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 23:37 JST（見た範囲: 2026-12-21 21:37 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-22 23:40 JST（見た範囲: 2026-12-21 21:40 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -42,18 +42,7 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-21 11:39 JST https://x.com/cyber_forecast/status/2134841264483029054
-  > 【更新情報】
-  > 米国時間2026年12月18日、Microsoft Edgeの更新プログラムが公開されました。
-  > 本件更新（159.0.4402.72）にはセキュリティ修正が含まれています。更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/rnSFlgax8X
-  - リンク: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnotes-security
-- 2026-12-21 11:40 JST https://x.com/cyber_forecast/status/2134841308720365639
-  > 【更新情報】
-  > 米国時間2026年12月18日、GoogleからChromeOS のセキュリティアップデート情報が公開されました（バージョン名:16868.42.0)。
-  > 更新が配信されましたら忘れずにアップデートしてください。
-  > https://t.co/BPqaoYov7d
-  - リンク: https://chromereleases.googleblog.com/2026/12/stable-channel-update-for-chromeos_0949362430.html
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
