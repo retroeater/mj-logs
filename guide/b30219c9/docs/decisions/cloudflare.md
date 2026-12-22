@@ -478,3 +478,10 @@
 - 結論: 12/17 の割合の上昇は主に人の通信の差によるもので、実害が無いため、これ以上は追わない。人の通信の差の手がかりは 2026-12-15 12:00 JST の X の投稿（昇降級予測の公開の告知）の反響と思われる（平野さんの申告）。投稿で説明できるのは 12/15 の山（全体 91,800件、ふだんの日〈12/10〜14〉の約2倍）で、比べる日の平均とメールの「直近30日」を押し上げた。12/17 そのものはふだんの日の約半分（22,491件）で、時間ごとに見て途切れは無く、サイトが落ちた形ではない
 - docs/notes/redirects.md「流入の測り方」の「Pro では bot score を使えない」の記述を、実測（Pro でも `botManagementDecision` が値を返した）に合わせて直す（2026-12-21、CHAT-1221-BTS-02 で回答）
 - 作業中の回答: なし
+
+## 2026-12-22（CHAT-1222-RDR-17、#568）
+
+- 404 のページの「もしかして」（`404.js`）が候補を確かめる HEAD は、404 のページの側を変えず、数える側で除く（`clientRequestHTTPMethodName` が `HEAD` のものを外す。docs/decisions/site-review.md「2026-12-22（CHAT-1222-SRV-85、404 のページのマージ）」）
+- 除くのは、404 のパスの件数（`not_found_query`）と転送の件数（`counts_query`、棚卸しの「ボット以外の転送」の元）の両方で、全体・ボット以外の両方の列とする（案A。`404.js` が `<パス>.html` を HEAD で確かめて `_redirects` の転送元に当たると、ブラウザの UA の 301 として数えられ、棚卸しの削除の判定を誤らせるため）。2026-12 分（2027-01-01 02:00 JST の run-monthly）から。ics・RSS の取得回数（`feed_query`）は変えない
+- マージは次の条件をすべて満たしたときだけ: (1) `python3 -m unittest discover -s scripts/tests` がすべて通り、足したテストは HEAD の条件を外すと落ちる (2) 作業ブランチの fetch-redirect-counts.yml の dry_run: true の手動実行が success で、Cloudflare が `clientRequestHTTPMethodName` の条件を受け付けた (3) `git diff --stat origin/cloudflare HEAD` が `scripts/fetch_redirect_counts.py`・`scripts/tests/`・docs/notes/redirects.md・docs/logs/・docs/decisions/ から出ない (4) 自己レビューで集計の出力（CSV の形・コメントの文面）を変える要修正が出ない
+- 作業中の回答: なし

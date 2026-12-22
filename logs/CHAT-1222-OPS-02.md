@@ -91,6 +91,11 @@ CHAT-1222-OPS-01 の洗い出しで「Opus 5.6 を既定にする前に直す必
 - docs/logs/CHAT-1222-OPS-01.md の `## 報告` の状態の末尾に続きを足した
 - docs/decisions/operations.md には、マージの進め方（案 A）だけを足した。既定モデルの決定は CHAT-1222-OPS-01 の節にあるので重ねていない
 
+### マージ
+
+- 1回目の `git push origin work/1222-ops-model:cloudflare` は mj-git-guard が止めた（b86c884327 に check-assets.yml の success が無いため）。案内のとおり作業ブランチで手動実行し（run 50962198176、success。「Worker のテスト」の段だけ skipped）、push し直して通った
+- 取り込みの衝突は無し
+
 ## 報告
 
 - 状態: 完了
@@ -98,7 +103,7 @@ CHAT-1222-OPS-01 の洗い出しで「Opus 5.6 を既定にする前に直す必
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-model
 - 確認用URL: なし
-- マージ: 未（この後の push で入れる）
+- マージ: 済（b86c884327。`201a56acc8..b86c884327` の fast-forward）
 - issue: なし
 - 判断が必要なこと: なし
 - 未確認の項目: なし
@@ -107,12 +112,12 @@ CHAT-1222-OPS-01 の洗い出しで「Opus 5.6 を既定にする前に直す必
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 201a56ac）: https://github.com/retroeater/mj-logs/tree/main/guide/201a56ac
+ガイド文書（この版を写した時点の最新、mj b30219c9）: https://github.com/retroeater/mj-logs/tree/main/guide/b30219c9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/201a56ac/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/b30219c9/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
