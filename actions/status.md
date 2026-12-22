@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 15:27 JST
+- 書き出した時刻: 2026-12-22 15:30 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 15:26 | workflow_dispatch | work/1222-ops-dojo | in_progress | #3055（50990268838） |  |
+| 2026-12-22 15:28 | workflow_dispatch | work/1222-ops-dojo | success | #3056（50990541250） | 1分15秒 |
+| 2026-12-22 15:26 | workflow_dispatch | work/1222-ops-dojo | success | #3055（50990268838） | 1分32秒 |
 | 2026-12-22 14:51 | workflow_dispatch | work/1222-ops-routines | success | #3054（50984773232） | 1分12秒 |
 | 2026-12-22 14:51 | workflow_dispatch | work/1222-srv-base | success | #3053（50984755140） | 1分08秒 |
 | 2026-12-22 14:31 | workflow_dispatch | work/1222-snr-page | success | #3052（50981670165） | 1分16秒 |
-| 2026-12-22 14:30 | workflow_dispatch | work/1222-srv-base | success | #3051（50981501313） | 1分22秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-22 15:29 | check_run | cloudflare | skipped | #4590（50990659807） | 0分01秒 |
+| 2026-12-22 15:27 | check_run | cloudflare | skipped | #4589（50990405192） | 0分01秒 |
 | 2026-12-22 15:04 | check_run | cloudflare | skipped | #4588（50986793607） | 0分11秒 |
 | 2026-12-22 14:52 | check_run | cloudflare | skipped | #4587（50984871610） | 0分00秒 |
 | 2026-12-22 14:38 | check_run | cloudflare | skipped | #4586（50982776465） | 0分01秒 |
-| 2026-12-22 14:38 | check_run | cloudflare | skipped | #4585（50982774787） | 0分11秒 |
-| 2026-12-22 14:38 | check_run | cloudflare | skipped | #4584（50982774571） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -431,7 +431,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 15:26 | workflow_dispatch | work/1222-ops-dojo | in_progress | #75（50990271703） |  |
+| 2026-12-22 15:26 | workflow_dispatch | work/1222-ops-dojo | success | #75（50990271703） | 2分18秒 |
 | 2026-12-22 14:18 | workflow_dispatch | work/1222-ops-switch | success | #74（50979737410） | 2分05秒 |
 | 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | success | #73（50979410102） | 1分47秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #72（47939705826） | 1分13秒 |
