@@ -1,0 +1,89 @@
+# CHAT-1223-CFU-02
+
+- 着手日時: 2026-12-23
+- 対象issue: なし
+- ブランチ: work/1223-cfu-redir
+- 着手時HEAD: 29105457865e257ba7cffbc9cb68d8a2127d8b51
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：/pro/ 直下の JSON を1段下へ移し、選手ごとの末尾「/」の 301（約1,100行）を1行にまとめる
+
+Chat-Ref: CHAT-1223-CFU-02
+
+マージ: 条件つき承認
+
+貼る時機: いつでも
+
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1223-cfu-redir を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1223-cfu-redir の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+作業ブランチ: クラウドセッションで実行する。work/1223-cfu-redir を使う（CHAT-1223-CFU-01 の work/1223-cfu とは分ける）。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+`_redirects` の静的な行（2026-12-23 に約1,365行、上限 2,000）の大半を占める `/pro/<slug>` → `/pro/<slug>/` の 301 を、動的な1行 `/pro/:slug  /pro/:slug/  301` にまとめ、選手が増えても行が増えないようにする。ページの見た目と動きは変えない。
+
+### 決定（2026-12-23、平野さん）
+- 末尾「/」の転送の行をまとめて減らす作業を、前倒しで行う
+- 方式は `_redirects` の1行（`/pro/` 直下の JSON を1段下へ移し、`/pro/:slug` の1行で受ける）。Cloudflare の Redirect Rule は使わない
+- この2つで、2026-12-03 の決定（在籍者の slug を1行ずつ書く・`_redirects` が 1,800行を超えたら Worker へ移す）を置き換える
+
+### 前提（チャット側。平野さんの決定ではない）
+- 前例: `/quiz/`。JSON を `quiz/json/` に置き、`/quiz/index.html  /quiz/  301` の静的な行と `/quiz/:slug  /quiz/:slug/  301` の動的な行で受けている（`_redirects` のコメント、`scripts/generate_quiz_pages.py` の `DATA_SUBDIR`、docs/decisions の決定34）。`data` という名前のディレクトリは `.assetsignore` で深さを問わず外れるので使わない。置き場所の案は `pro/json/`
+- `/pro/` 直下のファイルは5つ: `index.html`・`search.json`・`plans.json`・`marks.json`・`compare.json`（2026-12-23 の `git ls-tree`）
+- 読む側として見つけたもの（grep。漏れがありうるので手順1で洗い直す）:
+  - JS: `assets/marks.js` の `DATA_URL`、`assets/top_ask.js` の `PRO_SEARCH_URL`、`404.js`（`/pro/search.json`）
+  - HTML に焼く属性: `generate_pro_pages.py`（`data-search-url`・`data-compare-url`）、`generate_live_pages.py`（`data-index`）、`generate_calendar_page.py` の `PLAYER_INDEX`、`generate_top_page.py` の `PLANS_URL`
+  - 生成のときに読む側: `lib/pro_search.py` の `PRO_SEARCH`（houou・pro_sns・ask の生成が使う）、`generate_ask_data_schedule.py` の `PLANS_PATH`、`generate_top_page.py` の `PRO_SEARCH`・`PRO_PLANS`、`generate_ryoei_pages.py` の `PRO_SEARCH`、`generate_quiz_pages.py` の `PRO_COMPARE`・`PRO_INDEX`、`feed_updates.py`、`check_meibo.py`
+  - テスト: `test_pro_compare.py`・`test_top_page.py`・`test_pro_pages.py` の `RedirectsTest`・`test_pro_sns.py`（`# pro: generated` の区画を読む）・`test_trailing_slash_redirects.py` ほか
+- pro/ より先に動く生成（houou など）は前の生成の `pro/search.json` を読む。同じコミットで JSON を移しておかないと、最初の生成で旧名などが落ちる
+- 旧い URL: デプロイの前に開いたタブの JS が旧い場所を読むので、4つの JSON に静的な 301（`/pro/search.json  /pro/json/search.json  301` など）を置く。外すトリガは「入れてから30日が過ぎたら」とし、docs/notes/redirects.md に入れた日と外す日を書く
+- `/pro/compare`・`/pro/sns` も動的な1行で受けられる見込み（（要確認）。`/pro/sns` には今、静的な行がある）
+- 在籍しない名前の `/pro/<何か>` は、今は直接 404、変更の後は `/pro/<何か>/` へ 301 してから 404 になる。受け入れる
+- 動的な行は、静的な行より後ろに置く（docs/notes/redirects.md「常設」の表の理由）。`/pro/:slug/2026`・`/pro/sns/:slug/` など既にある動的な行との順も確かめる
+- 毎朝 04:00 JST の運行が pro/ などを作り直す。作業がこれをまたいだら、マージの前に origin/cloudflare を取り込んで作り直す
+- 変わる見込みの生成物: pro/・live/・calendar/・トップの HTML（焼いた JSON の場所）と sitemap の lastmod。再生成でシート側の変更が混ざるのは許す
+
+## 手順
+1. 4つの JSON を読む・書く・検査する所をリポジトリ全体（`docs/logs/` などの記録を除く。ワークフローと `workers/` を含む）で洗い出し、一覧をログに書く。上の「前提」に無いものがあれば範囲に加える
+2. JSON を移し、読む側・書く側・テストを新しい場所に替える。`_redirects` は `# pro: generated` の区画の slug の行をやめ、動的な1行、`/pro/index.html` の行、旧い JSON の 301 にする。次を確かめる検査を残す
+   - pro/ 直下に、動的な1行に当たってしまうファイルが無い（静的な行で受ける `index.html` を除く）
+   - `/pro/<slug>`・`/pro/compare`・`/pro/sns` が末尾「/」付きへ1回の 301 で着く
+   - 旧い JSON の URL が新しい場所へ着く
+3. 影響するページを再生成し、プレビューで次を確かめてからマージする。変更の後、docs/notes/redirects.md・docs/notes/pro-pages.md ほか、旧い場所と「1,800行」を書いた文書を今に合わせる
+   - `/pro/` の検索と比較ページ、`/live/` の人名の候補、`/calendar/` の選手の検索、トップのお気に入りの予定、AI 検索の選手のカードの写真、ケーキと輪の印、404 の「もしかして」が、変更の前と同じに動く
+   - `/pro/<slug>`（slug に `.` を含む）が 301 → 200、`/pro/<slug>/plans.ics`・`/pro/<slug>/2026/` が今までどおり
+   - マージの後、同じ URL を本番でも確かめる（15分で本番が古いままなら「未確認の項目」に回して完了にする）
+
+## 止まる条件
+- `/pro/:slug` の1行が、プレビューで `/pro/<slug>/`・`plans.ics`・`2026/`・JSON など、当たってはいけない URL に当たる
+- 同じ目的の open issue か未マージの work/ ブランチがある
+- 未マージの work/ ブランチが `redirects_content()`・JSON の場所を決める定数の行・`_redirects` の `# pro: generated` の区画を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く）
+- 差分に、JSON の場所・`_redirects`・再生成で混ざるシート側の変更・sitemap の lastmod で説明できないものがある
+- `check_asset_limits.py` で静的・動的のどちらかが上限を超える、または静的な行が 400 を超えて残る
+- 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- 変更の前と後の `_redirects` の静的・動的の行数をログに書く
+- 決定を docs/decisions/cloudflare.md に足し、2026-12-03 の決定に置き換えの注記を付ける
+- 旧い JSON の 301 を外す日を「## 報告」に書く（カレンダーの予定はチャット側が作る）
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-02.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 347278a9）: https://github.com/retroeater/mj-logs/tree/main/guide/347278a9
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md

@@ -121,13 +121,34 @@ Chat-Ref: CHAT-1223-GDI-04
 - check-assets（同じコミット、作業ブランチの手動実行）: https://github.com/retroeater/mj/actions/runs/51132682873 （success）
 - cloudflare との差は、docs/decisions/operations.md・docs/handover.md・docs/logs/CHAT-1223-GDI-04.md・docs/notes/chat-side-operations.md・docs/notes/live-page-design.md・scripts/tests/test_doc_references.py の6つ（範囲の内）
 
+### マージ
+
+- check-assets の後に cloudflare が進んだ（CHAT-1223-YTA-01。docs/decisions/features.md とログだけ）ので、もう一度取り込んだ（衝突なし）。全件 3948 件 OK
+- 祖先を確かめてから push した。範囲: `31e1216ad4..2910545786`
+- #565: 結果をコメントして閉じた（https://github.com/retroeater/mj/issues/565#issuecomment-7962310886）。「状況:」のラベルは付いていなかった
+- #492: 案5〜7・10の結果をコメント（https://github.com/retroeater/mj/issues/492#issuecomment-7962311236）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-gdi-start
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GDI-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-gdi-start
+- 確認用URL: なし
+- マージ: 済（2910545786。範囲 `31e1216ad4..2910545786`）
+- issue: #565（閉じた）、#492（open のまま。案5〜7・10の結果をコメント）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 案6・案7（申送りの旧版28件と空のメモリー6件の削除）: チャット側の報告のまま記録した。リポジトリの外なので Code からは確かめられない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e8a13770）: https://github.com/retroeater/mj-logs/tree/main/guide/e8a13770
+ガイド文書（この版を写した時点の最新、mj 347278a9）: https://github.com/retroeater/mj-logs/tree/main/guide/347278a9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e8a13770/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/31e1216a.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/347278a9/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
