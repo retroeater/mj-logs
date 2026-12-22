@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 14:24 JST（見た範囲: 2026-12-21 12:24 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-22 14:27 JST（見た範囲: 2026-12-21 12:27 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,9 +10,10 @@
 - 2026-12-22 08:52 regenerate-page.yml failure（workflow_dispatch・work/1222-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50929452463
 - 2026-12-22 13:32 regenerate-page.yml failure（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_sns（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50972862841
 - 2026-12-22 13:41 regenerate-page.yml failure（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_sns（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50974180634
-- 2026-12-22 14:21 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/50980227817
 - 2026-12-22 14:22 regenerate-page.yml in_progress（workflow_dispatch・work/1222-snr-page） https://github.com/retroeater/mj/actions/runs/50980390130
-- 2026-12-22 14:22 check-assets.yml in_progress（workflow_dispatch・work/1222-snr-page） https://github.com/retroeater/mj/actions/runs/50980394255
+- 2026-12-22 14:26 regenerate-page.yml pending（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」「wayhome_notice」「houou_seat_issue」 https://github.com/retroeater/mj/actions/runs/50980891798
+- 2026-12-22 14:26 check-assets.yml in_progress（workflow_dispatch・work/1222-snr-page） https://github.com/retroeater/mj/actions/runs/50980894072
+- 2026-12-22 14:27 check-assets.yml queued（workflow_dispatch・work/1222-srv-base） https://github.com/retroeater/mj/actions/runs/50981036273
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -22,8 +23,8 @@
 
 - 2026-09-07 21:10 check-image-links.yml success（workflow_dispatch・cloudflare）所要 151522分17秒（直近20回の中央値 5分30秒） https://github.com/retroeater/mj/actions/runs/34120434179
 - 2026-09-07 21:39 check-image-links.yml success（workflow_dispatch・cloudflare）所要 151510分20秒（直近20回の中央値 5分30秒） https://github.com/retroeater/mj/actions/runs/34123040103
-- 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分59秒） https://github.com/retroeater/mj/actions/runs/50848574442
-- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分59秒） https://github.com/retroeater/mj/actions/runs/50857468927
+- 2026-12-22 01:39 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 10分00秒（直近20回の中央値 3分53秒） https://github.com/retroeater/mj/actions/runs/50848574442
+- 2026-12-22 02:24 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 12分35秒（直近20回の中央値 3分53秒） https://github.com/retroeater/mj/actions/runs/50857468927
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
