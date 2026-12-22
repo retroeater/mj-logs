@@ -72,6 +72,38 @@ CHAT-1219-WKP-69 で外した #789 の番号1・24 を、CHAT-1219-WKP-68 の決
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 手順0・1
+
+- 「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし。同じ Chat-Ref のコミット: なし。#789 は open
+- 作業ブランチ: origin/work/1222-wkp もローカルも無かったので、`git checkout -b work/1222-wkp origin/cloudflare`（36e7df2e42）で作った
+- #789 の他セッションの着手中コメント: なし（最後は CHAT-1219-WKP-70 の結果）。着手中: https://github.com/retroeater/mj/issues/789#issuecomment-7930846982
+- 未マージのブランチ（`git branch -r --no-merged origin/cloudflare`、10本）と cloudflare の差（三点の diff）のうち、この指示で変えるファイルか、指示文が挙げたファイルと重なるもの:
+  - origin/work/1103-ryo5: .github/workflows/fetch-x-posts.yml・docs/notes/github-actions.md（この指示は fetch-x-posts.yml を変えない。github-actions.md は変える）
+  - origin/work/1204-prp-nenpyo: scripts/generate_pro_pages.py（この指示は変えない）
+  - ほかの8本（1130-prp-pre・1209-aic-fail・1221-eks・1221-prp・1221-top・1222-lvp・1222-srv-404・1222-wkp）: なし
+  - 前提の「11本」とは数が違う（この時点で10本。チャット側の確かめの後に消えたかマージされたものがある見込み）。重なる2本は前提のとおり
+- `.claude/rules/workflows.md` を読んだ。regenerate-page.yml の履歴から、楽天（fetch_rakuten）・note（fetch_note）の「取得失敗を報告」の段（`!cancelled() && steps.<id>.outcome == 'failure'` で `::error::` と `exit 1`）を同じ形として使う
+- WKP-68 の表の番号1・24 の行（WKP-68 のログの161・184行）:
+  - 1: regenerate-page / regenerate / 段「選手別のOGP画像の字体とPillowを取る」と generate_pro_pages.py の ogp_renderer・warn_missing_ogp。今はログに警告だけ
+  - 24: fetch-x-posts / fetch（dry-run）。fetch_x_posts.py の preflight・main。書き込み先のブックを開けない（403・404）とき、今は標準出力の1行だけ
+- 実物と表の照らし:
+  - 番号1: 段の形は表のとおり（id pro_ogp・continue-on-error: true、生成の段は `steps.pro_ogp.outputs.font` だけを見て、outcome を見ない）。許す一覧（scripts/tests/test_workflow_failures.py の `KEEP_GOING`）に入っていた（前提のとおり）。直しはワークフローの報告の段だけで足り、generate_pro_pages.py（ogp_renderer・warn_missing_ogp）は変えない（字体が空なら描かずに警告する今の形のまま、生成は続く）
+  - 番号24: preflight は、ブックを開けない（例外）ときも「【1】元データ」タブが無いときも `sheets_session` を None で返す。main は `--apply` ではどちらも終了コード1で止まり、dry-run ではどちらも0だった。fetch-x-posts.yml の実行の段は `set -o pipefail` で `| tee summary.md` するので、スクリプトの終了コード1がそのまま段の失敗になる（前提のとおり、yml は変えずに済む）
+- 番号1 の段は作業ブランチの dry_run でも動く（段の if は check でないことと、push・all・pro_pages のどれか。「dry_run でも取る〈描く段を作業ブランチで確かめるため〉」とコメントにある）
+
+### 手順2（直したもの）
+
+- d0206116f6（成果物）
+  - .github/workflows/regenerate-page.yml: note の「取得失敗を報告」の段の後に、段「選手別のOGP画像の字体とPillowの取得失敗を報告」を足した（`if: ${{ !cancelled() && steps.pro_ogp.outcome == 'failure' }}`、`::error::` を出して `exit 1`）。取る段のコメントに「最後の段でジョブを失敗にする（#789 の番号1）」を足した
+  - scripts/tests/test_workflow_failures.py: `KEEP_GOING` から番号1 の段を外した（残りは番号4・5 の2つ）。報告の段が1つあり、`!cancelled()` を持ち、「対象ページを再生成」より後にあり、動かすと `::error::` を出して1で終わることを確かめる検査（`ProOgpReportTest`）を足した
+  - scripts/fetch_x_posts.py: dry-run で `sheets_session` が None なら、出力に「書き込み先のブックか「【1】元データ」を読めないため、本番なら止まる（dry-run も失敗にする）」を足して1を返す。タブが無いときも含めたのは、本番がそこで止まるのと同じ条件（`sheets_session is None`）にそろえるため（決定の理由「書く実行なら止まる状態を、確かめの実行で success にする理由が無い」に合う）
+  - scripts/tests/test_fetch_x_posts.py: ブックを開けない（403）とき・タブが無いときに dry-run が1を返す検査を2本足した
+- 17cb1854d2（文書）: docs/notes/github-actions.md の regenerate-page の説明（pro/ の選手別の OGP 画像）と fetch-x-posts の行（入力 dry_run）に、最後に失敗にすること・dry-run でも1になることを足した
+- 直す前の形で落ちることの確かめ: origin/cloudflare を `git worktree add --detach` で出し、新しい2つのテストのファイルだけを写して回した。4件が落ちた（test_outcome_is_checked〈pro_ogp の outcome をどこでも見ない〉・test_failure_is_reported_after_regen・test_dry_run_fails_when_book_cannot_be_opened・test_dry_run_fails_without_tab）。直した後は通る
+- テスト全体: `python3 scripts/run_tests_parallel.py` で 3,771件 OK（discover も 3,771件）
+
 <!-- guide-links -->
 ---
 

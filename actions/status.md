@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-22 08:58 JST
+- 書き出した時刻: 2026-12-22 09:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,7 +35,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 08:57 | workflow_dispatch | work/1222-wkp | in_progress | #3031（50930169752） |  |
+| 2026-12-22 08:57 | workflow_dispatch | work/1222-wkp | success | #3031（50930169752） | 1分03秒 |
 | 2026-12-22 08:54 | workflow_dispatch | work/1222-snr-note | success | #3030（50929673359） | 1分25秒 |
 | 2026-12-22 03:20 | workflow_dispatch | work/1222-snr-check | success | #3029（50867994798） | 1分26秒 |
 | 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | success | #3028（50866171432） | 1分07秒 |
@@ -292,11 +292,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-22 08:57 | workflow_dispatch | work/1222-wkp | in_progress | #1576（50930162634） |  |
+| 2026-12-22 08:58 | workflow_dispatch | work/1222-lvp | in_progress | #1577（50930450785） |  |
+| 2026-12-22 08:57 | workflow_dispatch | work/1222-wkp | success | #1576（50930162634） | 1分20秒 |
 | 2026-12-22 08:52 | workflow_dispatch | work/1222-lvp | failure | #1575（50929452463） | 4分09秒 |
 | 2026-12-22 03:10 | workflow_dispatch | work/1222-snr-check | success | #1574（50866167553） | 7分10秒 |
 | 2026-12-22 02:24 | workflow_dispatch | cloudflare | success | #1573（50857468927） | 12分35秒 |
-| 2026-12-22 02:24 | workflow_dispatch | work/1222-snr | success | #1572（50857464005） | 6分27秒 |
 
 - #1575 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
