@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 00:42 JST（見た範囲: 2026-12-21 22:42 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 00:46 JST（見た範囲: 2026-12-21 22:46 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -13,13 +13,8 @@
 - 2026-12-22 14:22 regenerate-page.yml cancelled（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/50980390130
 - 2026-12-22 14:26 regenerate-page.yml cancelled（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」「wayhome_notice」「houou_seat_issue」 https://github.com/retroeater/mj/actions/runs/50980891798
 - 2026-12-23 00:38 regenerate-page.yml failure（workflow_dispatch・work/1222-uix）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51098307003
-- 2026-12-23 00:42 fetch-x-posts.yml queued（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099106631
-- 2026-12-23 00:42 regenerate-page.yml queued（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099107764
-- 2026-12-23 00:42 regenerate-saikyo.yml in_progress（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099106646
-- 2026-12-23 00:42 regenerate-sitemap.yml in_progress（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099107586
-- 2026-12-23 00:42 sync-books-calendar.yml in_progress（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099107215
-- 2026-12-23 00:42 update-live-channel.yml queued（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099107668
-- 2026-12-23 00:42 update-sns-book.yml in_progress（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099106663
+- 2026-12-23 00:42 check-image-links.yml queued（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099107775
+- 2026-12-23 00:42 update-live-channel.yml in_progress（workflow_dispatch・work/1222-slm） https://github.com/retroeater/mj/actions/runs/51099107668
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -42,6 +37,7 @@
 - CHAT-1218-BPR-06.md（着手 2026-12-18） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1218-BPR-06.md
 - CHAT-1222-SLM-01.md（着手 2026-12-22） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SLM-01.md
 - CHAT-1222-UIX-01.md（着手 2026-12-22） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-UIX-01.md
+- CHAT-1223-AUT-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり、日付は JST。前日が240分以上か、月の累計が含まれる3,000分の50%・75%を超えたとき）
 

@@ -68,16 +68,89 @@ UI の改善案20個（2026-12-22 のチャット）のうち、採用になっ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット・識別子 `UIX` の重複は無し。雛形の行の欠けも無し
+- 同じ論点の open issue・着手中のコメントは見つからなかった（REST の `search/issues` で6語、open の一覧、#734・#641 のコメント）
+- 未マージの `work/` ブランチ: `1221-top`（top.js・nav.js・generate_top_page.py・style.css・start/）と `1221-eks`（style.css の `.mj-video-hero-title`）が同じファイルを触るが、別の箇所なので進めた。`.mj-video-hero-content`・`CHEVRON` の行・title.js を変えるブランチは無い
+- 前提の関数・要素は実物にあった。3件とも未対応だった
+
+### 1. 外部の行の印
+
+- 印の形は `assets/league.js` の `EXTERNAL_ICON` と同じ `d`。viewBox を絵の端で切り（`3 3 18 18`）、右端を › の右端と合わせた
+- 大きさ 14px・線 約1.6px にした理由: 高さを ›（14px）とそろえ、箱と矢印で線が多い分だけ › の 2px より細くして重く見えないようにした（元の 22px・2.2 のままだと行の題より目立つ）
+- 占める幅は › と同じ 8px（はみ出す 6px は左の余白へ、`.mj-houou-card-ext`）
+- 部品: `generate_pro_pages.py` の `EXTERNAL_ICON`・`row_mark()`。`row_link()` は `target="_blank"` の有無で印を選ぶ。`top.js` はお気に入りの予定とお知らせの2か所で `target.external` により選ぶ
+- `nav.js` は変えていない: メニューの項目に新しいタブで開くものが無い（足されたらテストが知らせる）。AI 検索の答えの行（`top_ask.js`）はサイトの中だけなので › のまま
+- 生成物: シートの鍵が無いので、生成済みの HTML を生成と同じ定数で置き換えた。`target="_blank"` の `<a>` の中の › だけを替えた
+
+| ページの型 | 面 | 行数 | ページ数 |
+|---|---|---|---|
+| トップ | 書籍 | 156 | 1 |
+| トップ | 記事 | 57 | 1 |
+| `pro/` の個別ページ | カレンダーに追加（Google カレンダー） | 1,097 | 1,097 |
+| `pro/` の個別ページ | 書籍 | 164 | 37 |
+| `pro/` の個別ページ | 今後の予定 | 143 | 99 |
+| `pro/` の個別ページ | 記事 | 39 | 29 |
+| `pro/` の個別ページ | CD | 10 | 3 |
+| `calendar/` | カレンダーごとの追加・月の表示 | 9 | 1 |
+| `start/` | Google カレンダー | 1 | 1 |
+| 計 | | 1,676 | 1,100 |
+
+- 前提に無かった面: CD・記事・「カレンダーに追加」・`calendar/`・`start/`。どれも「target="_blank" の行で右端に ›」に当たるので替えた
+- 残り: `target="_blank"` で › の行 0、外部リンクの印が付いたサイトの中への行 0（`scripts/tests/test_external_row_mark.py`、4件）
+- 右端の位置（390px、行の右端からの距離）: 印の右端 16.0px・字の欄の右端 36.0px で、› の行と同じ（トップ・`pro/`・`calendar/`。直す前も同じ値）
+- 生成との一致: `regenerate-page.yml` を作業ブランチで `pro_pages top_page calendar_page`・dry_run で起動（run 51098307003）。違ったのは 29 件だけで、行数は `pro/` の HTML・`plans.ics` の数行と index.html の +13 -17。日が過ぎた予定などのデータの差と見る（中身は出力されないので推定。印が食い違えば 1,097 ページ全部に出る）。後半の `compare_ref` の比べは、ref の指定（`cloudflare`）が無効で動かず、run は失敗の扱い。上の結果で足りるのでやり直していない
+
+### 2. タイトル戦の0件
+
+| 場合 | 直す前 | 直した後 |
+|---|---|---|
+| (a) 選手も大会も0件 | 該当する選手はいません | 該当する選手・タイトル戦はありません ＋「入力を消す」 |
+| (b) 大会だけ当たる | 大会の行と「該当する選手はいません」 | 大会の行だけ |
+| (c) 選手だけ当たる | 文なし | 同じ |
+| (d) 絞り込みのせいで0件 | 絞り込みを外すと2人います ＋「絞り込みを解除」 | 同じ（「入力を消す」は出ない） |
+
+- 360px（指）と 1280px で同じ結果。(b) は実データに選手の無い大会が無いので、応答に大会を1つ足して見た
+- ボタンは高さ 44px、role="status" の外。押すと欄が空・フォーカスは欄・検索前の表示に戻る。横のはみ出し無し
+- 変換中（CDP の `imeSetComposition`）: 当たらない綴りの間は文とボタンが出る（文は直す前も出ていた）。変換中にボタンを押しても欄は空になり、値は戻らない
+- CPU 6倍・390px相当での描き直し（1回ずつの実測）: 0件 43ms・「に」40ms・「にか」7ms（直す前 24・83・20ms）。200ms 以下
+- JS の検査2本を足した。直す前の title.js では2本とも落ちる
+
+### 3. 放送対局のヒーロー
+
+題名の左端 − 本文の見出しの左端（px。`live/kouryu/3/q-c.html`。1100px 以上は幅 15px のスクロールバーを出した状態）
+
+| 画面の幅 | 直す前 | 直した後 |
+|---|---|---|
+| 360 | 0 | 0 |
+| 390 | 0 | 0 |
+| 1100 | 0 | 0 |
+| 1280 | −82.5 | 0 |
+| 1920 | −402.5 | 0 |
+
+- 再生ボタンとパンくずの左端も同じ値。背景の絵は画面いっぱい、文字の欄は 720px のまま。文字 200% でも切れ・横のはみ出し無し
+- CSS だけで済み、HTML の再生成は無し
+- 最強戦の卓（この指示では変えていない）にも同じ −82.5・−402.5px のずれがある。要素と本文の幅が同じなので、セレクタに `.mj-saikyo-table-page` を足すだけで済む見込み
+
+### 検証
+
+- テスト: Python 183 ファイル（失敗0、skip 1）、JS 377 件（失敗0）
+- WebKitGTK 390px・明暗: ヒーローの画像は直す前後で完全に一致（`cmp`）。書籍のある選手ページの印の右端は 16.0px で › と同じ。0件の文とボタン（44px）も出る
+- プレビューのビルドは success。4つのページを開いて（HTTP 200）画像を撮った: `docs/logs/CHAT-1222-UIX-01/`（before は本番、after はプレビュー）
+
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 183fb842）: https://github.com/retroeater/mj-logs/tree/main/guide/183fb842
+ガイド文書（この版を写した時点の最新、mj 43ce22eb）: https://github.com/retroeater/mj-logs/tree/main/guide/43ce22eb
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/183fb842/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/183fb842.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/43ce22eb.md
