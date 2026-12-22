@@ -55,16 +55,56 @@ CHAT-1223-UIX-03 で判断待ちにした2件（/live/ の決勝の段を一番�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前: 指示欄の末尾は一致。同じ Chat-Ref のコミット無し。雛形の行の欠け無し。`work/1223-uix-live` はリモートにあった
+
+### 取り込み（origin/cloudflare は ffad660d74。CHAT-1223-UIX-04・05 はマージ済み）
+
+- 衝突なし（`live/index.html` も）。`style.min.css` は `style.css` から書き出し直しても同じ
+- `live/index.html`: 段は「決勝・ライブ・動画」の順で各12枚。「ライブ」の決勝は 0枚
+- cloudflare の版との比べ: 「決勝」「動画」の段は同じ。「ライブ」は決勝を除いた 8枚が同じ順で残り、後ろに4枚が足された。段のほかは一字一句同じ
+- 「動画」に残る決勝は 2枚（今のまま）
+- テスト: Python 3,920件・JS 415件、失敗 0
+
+- check-assets（作業ブランチで手動実行、run 51123145627、6ebc32f5a5）: success。`regenerate-page.yml` の dry_run（`live_pages`、run 51123149893）の差は 0件
+
+### マージと本番の確かめ
+
+- マージ: `ffad660d74..6ebc32f5a5`
+- 自動の再生成（run 51123520478）: success。生成物に差が無く、コミットは無かった
+- 再生成とビルド（success）の後に、本番を Chromium の 1280px で開いて見た値:
+
+| ページ | 結果 |
+|---|---|
+| `/live/` | 段は「決勝・ライブ・動画」の順で各12枚。決勝は「ライブ」に 0枚・「動画」に 2枚。横スクロールバーは 10px（`thin`、`#d1d1d6`、直す前は 15px）。HTML は cloudflare の版と一致 |
+| `/log/` | 3つの段とも横スクロールバーは 10px（同じ指定） |
+
+- 自己レビュー: 新しいコードの差分は無い（成果物は CHAT-1223-UIX-03 でレビュー済み、取り込みの衝突なし）ので受けていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-uix-live
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-UIX-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/ffad660d74...6ebc32f5a5
+- 確認用URL: https://ryoei.pro/live/ 、 https://ryoei.pro/log/ （PC 幅で）
+- マージ: 済み（`ffad660d74..6ebc32f5a5`）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実機の Mac の Safari・Windows のブラウザ、iPhone・Android での見え方（CHAT-1223-UIX-03 から引き継ぎ）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 328c705f）: https://github.com/retroeater/mj-logs/tree/main/guide/328c705f
+ガイド文書（この版を写した時点の最新、mj d682ad21）: https://github.com/retroeater/mj-logs/tree/main/guide/d682ad21
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/328c705f/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d682ad21/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/52785d34.md
