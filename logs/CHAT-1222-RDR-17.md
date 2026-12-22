@@ -235,28 +235,72 @@ Chat-Ref: CHAT-1222-RDR-17
 
 - 読み方: 比べの実行のほうが後に始まったので、差には HEAD の分と、その間に増えた分の両方が入る（どちらが何件かは分けられない）。`404.js` のマージは 2026-12-22 なので、2026-12 の HEAD はまだ少ないと見られる
 
+### 3. 自己レビュー（新しい文脈のサブエージェント、1往復）
+
+対象: `git diff origin/cloudflare...work/1222-rdr -- scripts/ docs/notes/redirects.md`（a3ec05977e・f958a7143c）。観点: 条件が両方の問い合わせ・ボットの除外の有無の両方に入るか、filter の書き方、feed_query への影響、検査が条件を外すと落ちるか、出力（CSV・コメント）が変わらないか、redirects.md と実装の食い違い、規約。
+
+| # | 区分 | 指摘 | 対応 |
+|---|---|---|---|
+| 1 | 情報 | 条件は両方の問い合わせの filter の直下に、ボットの除外の有無にかかわらず入る。feed_query・FEED_TARGETS は変わらない | なし |
+| 2 | 推奨 | feed_query の検査が手書きの条件だけで、FEED_TARGETS の条件の側に HEAD の除外を足しても落ちない | 直した（45a8f4d79a。FEED_TARGETS の各条件で確かめる。ics の条件に HEAD の除外を足すと落ちることを `python3 -B` で確かめ、元に戻した） |
+| 3 | 情報 | 部分文字列の検査なので filter の直下か AND の中かは区別しないが、意味は同じ。M1〜M5（counts から外す・not_found から外す・ボットの除外のときだけ・feed にも入れる・HEAD を GET に）はいずれもこの検査だけが落ちた | なし |
+| 4 | 推奨（docs） | redirects.md の「データセット」の行から HEAD の除外が見えない | 直した（e79d0b8a56。「（HEAD は除く。下の「404 のパスごとの件数」）」を足した） |
+| 5 | 情報 | 足した print は実行ログのほか実行サマリ（`$GITHUB_STEP_SUMMARY`）にも出る。comment.md・CSV には出ない | なし（出力の CSV・コメントは変わらない） |
+| 6 | 情報 | `clientRequestHTTPMethodName` が将来消えると counts_query がエラーになり月次のジョブが失敗する（今は「あり」） | なし |
+| 7 | 情報 | 直近3か月の合計は、2026-12 から HEAD を除き、10・11 月は含んだまま。10・11 月に 404.js の HEAD は無く、混ざるのはほかの道具の HEAD だけ | なし |
+| 8 | 情報 | 除くのは 404.js の分だけでなく HEAD のすべて | なし（決定のとおり） |
+| 9 | 情報 | 変更は最小、無関係な変更なし、定数化は妥当 | なし |
+| 10 | 情報 | レビュー中に docs/decisions/cloudflare.md が未コミットで変わっていた | 親（このセッション）が書いていた決定の節。レビューの対象外 |
+
+- 必須の修正: なし（出力・ワークフローを変える指摘もなし）。2回目の往復は要らないと判断した（直したのは検査1行と docs の参照だけで、出力・問い合わせは変えていない）
+- レビュー側の実行: `python3 -B -m unittest discover -s scripts/tests` → 3772 件 OK（skipped=1）。条件を外す確かめはスクラッチパッドの複製で行い、リポジトリは触っていない
+
+### 4. マージの前の確かめ
+
+- `origin/cloudflare` を取り込んだ（3041212d9c、衝突なし）。取り込み後に `python3 -B -m unittest discover -s scripts/tests` → `OK (skipped=1)`
+- `git diff --stat origin/cloudflare HEAD`: `docs/decisions/cloudflare.md`・`docs/logs/CHAT-1222-RDR-17.md`・`docs/notes/redirects.md`・`scripts/fetch_redirect_counts.py`・`scripts/tests/test_fetch_redirect_counts.py` の5つ（条件 (3) の範囲）
+
+- 作業ブランチでの check-assets の手動実行: run 50935272230（3041212d9c）success
+- 「決定」のマージの条件: (1) テストはすべて通り、足した検査は条件を外すと落ちる (2) dry-run は success で GraphQL のエラーなし (3) 差分の範囲は上のとおり (4) 出力を変える要修正なし。4つとも満たしたのでマージする
+- 指示文の 0.（ログの「指示」欄の末尾と指示文の末尾）: 一致（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）
+
+### 5. マージ
+
+- push の直前に `git fetch origin cloudflare` ＋ `git merge-base --is-ancestor origin/cloudflare HEAD` を確かめた（成り立つ）
+- `git push origin work/1222-rdr:cloudflare` → `11b1633c06..9ff3acc861`
+- #568 に、HEAD を除いたことと理由を、この `## 報告` から引いてコメントした（https://github.com/retroeater/mj/issues/568#issuecomment-7931784857）
+- 続けて、この最終ログを docs/logs のみの追いの push で cloudflare に入れる
+
 ## 報告
 
-- 状態: 対応中
-- ブランチ: work/1222-rdr
-- ログ: https://github.com/retroeater/mj/blob/work/1222-rdr/docs/logs/CHAT-1222-RDR-17.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-rdr
-- 確認用URL:
-- マージ:
-- issue: #568
-- 判断が必要なこと:
-- 未確認の項目:
-- エラー:
+- 状態: 完了
+- ブランチ: work/1222-rdr（cloudflare にマージ済み）
+- ログ: https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-RDR-17.md
+- 比較URL: https://github.com/retroeater/mj/compare/11b1633c06...9ff3acc861
+- 確認用URL: なし（ページは変えていない。集計のスクリプトだけ）
+- マージ: 済み（`11b1633c06..9ff3acc861`。「決定」の条件 (1)〜(4) をすべて満たした）
+- issue: #568（HEAD を除いたことをコメントした。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目: 2027-01-01 02:00 JST の run-monthly の本実行で、HEAD を除いた数が #568 に出ること（dry-run では確かめた）
+- エラー: なし
+
+変えたこと:
+
+- `scripts/fetch_redirect_counts.py` の `counts_query`（転送の件数）と `not_found_query`（404 のパスの件数）に `clientRequestHTTPMethodName_neq: "HEAD"` を足した。全体・ボット以外の両方の列から HEAD が抜ける。ics・RSS の取得回数（`feed_query`）は変えていない。CSV の形・#568 のコメントの文面も変わらない
+- 理由: 404 のページの「もしかして」（`404.js`）が候補の実在を同じオリジンへの HEAD で確かめるので、その空振りがブラウザの UA の 404 に、`<パス>.html` が `_redirects` の転送元に当たった分がブラウザの UA の 301 に数えられ、棚卸しの削除の判定を誤らせる
+- 2026-12 分（2027-01-01 02:00 JST の run-monthly）から HEAD を除いた数になる。2026-10・11 の CSV は HEAD を含んだまま（10・11 月に `404.js` の HEAD は無い）
+- 作業ブランチの dry-run（2026-12、実行の日まで）で Cloudflare は条件を受け付けた（availableFields に `clientRequestHTTPMethodName` あり、GraphQL のエラーなし）。HEAD を含む cloudflare の実行と比べ、404 は 40830 → 40410 件、`/jpml_pros.html` の 301 は 1260 → 1220 件（後から始めた比べの実行には、その間に増えた分も入る）
+- docs/notes/redirects.md の「404 のページ」の HEAD の行、「404 のパスごとの件数」、「データセット」の行を、HEAD を除く形に直した
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0cf7501c）: https://github.com/retroeater/mj-logs/tree/main/guide/0cf7501c
+ガイド文書（この版を写した時点の最新、mj 1546f8d2）: https://github.com/retroeater/mj-logs/tree/main/guide/1546f8d2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/0cf7501c/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1546f8d2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1546f8d2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1546f8d2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1546f8d2/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1546f8d2/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1546f8d2/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fd0c618f.md
