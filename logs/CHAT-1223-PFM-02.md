@@ -67,6 +67,10 @@ CHAT-1222-PFM-01 で作った2つの変更を本番に入れ、本番で効い�
 
 ## 経過
 
+- 着手前の確認: 指示欄の末尾は一致。同じ Chat-Ref のコミットは無し。#256・#798 は open で、他セッションの着手中は無し。対象の6ファイルを変えている未マージのブランチは、この作業ブランチのほかに無し。雛形の行はそろっている
+- 前の指示は CHAT-1222-PFM-01 で、この指示が2本目
+- origin/cloudflare（43ce22ebfd）の取り込み: 衝突なし。PFM-01 の後に cloudflare 側で変わったのは docs/decisions/automation.md と docs/logs/CHAT-1223-WKP-79.md だけで、対象の6ファイルは変わっていない
+
 ## 報告
 
 - 状態: 対応中
@@ -74,12 +78,12 @@ CHAT-1222-PFM-01 で作った2つの変更を本番に入れ、本番で効い�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 43ce22eb）: https://github.com/retroeater/mj-logs/tree/main/guide/43ce22eb
+ガイド文書（この版を写した時点の最新、mj 808cb0c4）: https://github.com/retroeater/mj-logs/tree/main/guide/808cb0c4
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/43ce22eb/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/43ce22eb.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/808cb0c4/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/808cb0c4.md

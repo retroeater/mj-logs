@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 01:12 JST
+- 書き出した時刻: 2026-12-23 01:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -35,11 +35,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 01:14 | workflow_dispatch | work/1223-aut | in_progress | #3068（51106444239） |  |
+| 2026-12-23 01:13 | workflow_dispatch | work/1223-snr | success | #3067（51106290635） | 1分30秒 |
 | 2026-12-23 01:09 | workflow_dispatch | work/1222-pfm | success | #3066（51105475747） | 1分24秒 |
 | 2026-12-23 01:02 | workflow_dispatch | work/1223-ykw | success | #3065（51103854594） | 1分05秒 |
 | 2026-12-23 01:00 | workflow_dispatch | work/1222-sim | success | #3064（51103198670） | 2分38秒 |
-| 2026-12-23 00:51 | workflow_dispatch | work/1223-aut | success | #3063（51101241736） | 1分28秒 |
-| 2026-12-23 00:49 | workflow_dispatch | work/1222-pfm | success | #3062（51100857611） | 1分25秒 |
 
 ## check-build-failure.yml
 
@@ -48,11 +48,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 01:14 | check_run | cloudflare | skipped | #4615（51106489158） | 0分00秒 |
+| 2026-12-23 01:12 | check_run | cloudflare | skipped | #4614（51106142820） | 0分11秒 |
 | 2026-12-23 01:06 | check_run | cloudflare | skipped | #4613（51104596957） | 0分01秒 |
 | 2026-12-23 01:05 | check_run | cloudflare | skipped | #4612（51104518804） | 0分01秒 |
 | 2026-12-23 01:03 | check_run | cloudflare | skipped | #4611（51104032069） | 0分02秒 |
-| 2026-12-23 01:02 | check_run | cloudflare | skipped | #4610（51103863698） | 0分02秒 |
-| 2026-12-23 01:02 | check_run | cloudflare | skipped | #4609（51103709546） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -290,13 +290,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:11 | push | cloudflare | in_progress | #1602（51105922688） |  |
+| 2026-12-23 01:15 | workflow_dispatch | work/1223-aiv | queued | #1604（51106787972） |  |
+| 2026-12-23 01:14 | workflow_dispatch | work/1223-aut | in_progress | #1603（51106450975） |  |
+| 2026-12-23 01:11 | push | cloudflare | success | #1602（51105922688） | 3分30秒 |
 | 2026-12-23 01:01 | workflow_dispatch | work/1223-uix | success | #1601（51103549173） | 1分07秒 |
 | 2026-12-23 00:42 | workflow_dispatch | work/1222-slm | success | #1600（51099107764） | 2分19秒 |
-| 2026-12-23 00:40 | workflow_dispatch | work/1222-pfm | success | #1599（51098662643） | 1分09秒 |
-| 2026-12-23 00:38 | workflow_dispatch | work/1222-uix | failure | #1598（51098307003） | 2分28秒 |
-
-- #1598 failure: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
 
 ## regenerate-saikyo.yml
 
@@ -318,7 +316,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 01:11 | push | cloudflare | in_progress | #229（51105922704） |  |
+| 2026-12-23 01:11 | push | cloudflare | success | #229（51105922704） | 0分47秒 |
 | 2026-12-23 00:42 | workflow_dispatch | work/1222-slm | success | #228（51099107586） | 1分14秒 |
 | 2026-12-22 23:32 | push | cloudflare | success | #227（51083278029） | 0分37秒 |
 | 2026-12-22 14:37 | push | cloudflare | success | #226（50982668187） | 1分00秒 |
