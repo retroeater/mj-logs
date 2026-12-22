@@ -117,7 +117,7 @@ Chat-Ref: CHAT-1222-SNR-18
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1222-SNR-19
 - ブランチ: work/1221-snr-agg（集計のコード）・work/1221-snr-agg-log（ログと決定を cloudflare へ入れるため）
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SNR-18.md
 - 比較URL: https://github.com/retroeater/mj/compare/1546f8d268...work/1221-snr-agg
