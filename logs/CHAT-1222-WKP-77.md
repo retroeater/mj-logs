@@ -185,7 +185,7 @@ CHAT-1219-WKP-69 で外した #789 の番号1・24 を、CHAT-1219-WKP-68 の決
   - 着手中: https://github.com/retroeater/mj/issues/789#issuecomment-7930846982
   - 結果: https://github.com/retroeater/mj/issues/789#issuecomment-7931155520 （残りなしとして #789 を閉じた。「状況:」ラベルは付いていなかった）
 - 判断が必要なこと:
-  - 番号24 で、決定の字面（ブックを開けない 403・404）より広く、「【1】元データ」タブが無いときも dry-run を失敗にした。本番がそこで止まるのと同じ条件にそろえたため（決定の理由「書く実行なら止まる状態を、確かめの実行で success にする理由が無い」に合わせた）。字面どおりに狭めるなら知らせてほしい
+  - 番号24 の範囲（「【1】元データ」タブが無いときも dry-run を失敗にした）: なし（回答: 2026-12-22、このままでよい。CHAT-1222-WKP-78）
   - 指示文の冒頭の雛形の行: 欠けなし
 - 未確認の項目:
   - 字体・Pillow が取れない回と、ブックを開けない回は、本番では起こしていない（テストで確かめた）
@@ -194,12 +194,12 @@ CHAT-1219-WKP-69 で外した #789 の番号1・24 を、CHAT-1219-WKP-68 の決
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj d0c8ed85）: https://github.com/retroeater/mj-logs/tree/main/guide/d0c8ed85
+ガイド文書（この版を写した時点の最新、mj 96f68b35）: https://github.com/retroeater/mj-logs/tree/main/guide/96f68b35
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/d0c8ed85/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/58527901.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/96f68b35/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/96f68b35/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/96f68b35/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/96f68b35/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/96f68b35/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/96f68b35/docs/decisions/README.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fd0c618f.md
