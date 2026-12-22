@@ -132,7 +132,7 @@ https://github.com/retroeater/mj/issues/677#issuecomment-7938906618 に材料を
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1222-OPS-09
 - ブランチ: work/1222-ops-routines
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-OPS-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-ops-routines
@@ -150,21 +150,23 @@ https://github.com/retroeater/mj/issues/677#issuecomment-7938906618 に材料を
     - 案1（おすすめ）: 平野さんがカレンダーで 12/28 の予定を消し、「桜川姫子（道場部）」の終日の予定を新しく作る（複製ではなく新規。複製だと同期の目印が残るかを確かめていない）。同期は目印の無い予定を変えないので、確実に防げる。コードの変更は要らない。説明欄の X の URL は、消す前に写しておく
     - 案2: 何もしない。12/28 の朝までに画像が差し替わるか状態が消えたときだけ起き、#426 の通知で気づける。気づいたら手で直す
     - 案3: 手で直した名前を守るようにコードを直す。予定には同期が書いた名前も残っているので、見分けられる見込み。次からも効くが、「画像が差し替わったときは画像を正とする」という今の決まりを変えることになる
+    - 回答（2026-12-22、平野さん。CHAT-1222-OPS-09）: 案1
   - (2) 前回の状態が消えたとき、画像が同じでも自動で書き換える動きを直すか（文書 dojo-guest-calendar.md の記述と違う）
     - 案1（おすすめ）: コードを直し、前回の状態が無いときは通知だけにする。小さい直しで、手直しを黙って戻す場面が1つ減る
     - 案2: 動きは変えず、文書の記述を実物に合わせる
+    - 回答（2026-12-22、平野さん。CHAT-1222-OPS-09）: 案1
 - 未確認の項目: なし
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a7bc2415）: https://github.com/retroeater/mj-logs/tree/main/guide/a7bc2415
+ガイド文書（この版を写した時点の最新、mj 1baacdda）: https://github.com/retroeater/mj-logs/tree/main/guide/1baacdda
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/a7bc2415/docs/decisions/README.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/notes/chat-side-operations.md
+- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/notes/cloudflare.md
+- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/1baacdda/docs/decisions/README.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
