@@ -80,7 +80,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 
 - リモート: 消す push（`--delete`・`-d`・`:<ブランチ>`）は mj-git-guard が止める（docs/notes/skills.md「git の hook（mj-git-guard）」）。`cloudflare` の削除は GitHub の ruleset も経路を問わず止める（同「cloudflare の ruleset（GitHub 側）」）。
   マージ済みの `work/*` は `cleanup-branches.yml`（`scripts/delete_merged_branches.py`）が消す。マージ済みの判定（完全な履歴で `origin/cloudflare` の祖先か）・
-  未マージを残すこと・削除したブランチ名と先頭 SHA の記録はこのスクリプトが行う（docs/notes/github-actions.md の一覧の `cleanup-branches.yml` の行）
+  未マージを残すこと・削除したブランチ名と先頭 SHA の記録はこのスクリプトが行う（docs/notes/github-actions.md「ワークフローごとの詳しい仕様」の cleanup-branches.yml）
 - ローカル: 消さなくてよい（コンテナとともに消える）。`git branch -D` は mj-git-guard が止める
 - 未マージの `work/*` と `claude/*` は自動では消えない。消すかは平野さんが決める
 - Codespace の頃の手順（#209・#313）は docs/notes/handover-archive-2026.md「ブランチを削除するとき（Codespace）」
@@ -106,8 +106,9 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
     `cleanup-logs.yml` のもの（件名 `chore: remove completed logs`、作者 `github-actions[bot]`）のとき。`git rm <ファイル>` で解き、採ったファイルとコミットを今の指示のログの `## 経過` に書く。
     消されたログに書くはずだった「/ 続き」は書かない。それ以外の modify/delete（手で消したログを含む）は止まる
   - **`style.min.css` だけが衝突したら（`style.css` は衝突していない）、cloudflare 側を採り（`git checkout --theirs -- style.min.css`）、`python3 scripts/build_style_min.py` で書き直して `git add` する。** `style.min.css` は `style.css` から書き出すもので、規則ごとに1行なので、別々の規則の変更なら衝突しない。隣り合う規則を変えたときに出る。同じ規則を変えたときの衝突は `style.css` 側に出るので、下の規則のとおり止まる。書き直しの誤りは `scripts/tests/test_style_min.py` が落とす（CHAT-1211-SRV-27）
+  - **`scripts/page_reads.json`（シートとページの対応表、#337）だけが衝突したら、cloudflare 側を採り（`git checkout --theirs -- scripts/page_reads.json`）、`scripts/tests/test_page_reads.py` が足りないと言うページを `regenerate-page.yml` の手動実行（作業ブランチ、`target_page: <ページ名>`）で足す。** 生成のときに自動で作る表で、手で直さない
   - 生成物以外（スクリプト・CSS・手で編集するサイトマップ等）が衝突したら、解消せずに止まって報告する。ただし、指示文が解き方を書いている衝突（両立する追記どうし・隣り合う行など）は、そのとおりに解き、解いた後の該当箇所をログに引用する。サイトマップは、生成スクリプトが書き出すもの（`sitemap-title.xml` など）は生成物として生成し直し、手で編集するもの（サイトマップインデックスの `sitemap.xml` など）が衝突したら止まる
-  - 手元（Codespace）の生成は、画像の到達確認の結果が GitHub Actions と違うことがある（SX-11〜SX-14 で `_200x200` が1件だけ Codespace から 404、#380）。
+  - 手元の生成は、画像の到達確認の結果が GitHub Actions と違うことがある（SX-11〜SX-14 で `_200x200` が1件だけ Codespace から 404、#380）。
     作業に関係しない生成物の差分はコミットに含めない
 - **マージ後の自動再生成は、変えた箇所より広く出る。** `scripts/lib/` や生成スクリプトを変えてマージすると、
   `regenerate-page.yml` が関係するページを再生成し、その時点までのシートの変更もまとめて本番に出る。
@@ -226,7 +227,7 @@ cloudflare への force push は mj-git-guard（Bash の git）と GitHub の ru
 
 ## 作業ログの寿命（cleanup-logs.yml）
 
-`cleanup-logs.yml`が週次（月曜03:00 JST の run-weekly から）で片付ける。対象は`cloudflare`上の`docs/logs/CHAT-*.md`で、最終コミットから7日以上たったもの。
+`cleanup-logs.yml`が週次（月曜03:00 JST の run-weekly から）で片付ける。対象は`cloudflare`上の`docs/logs/CHAT-*.md`で、最終コミットから7日以上たったもの。削除は部品 `commit-push` でコミットし、#357 が無ければ失敗する。
 **判定の正は`scripts/cleanup_logs.py`**（#513。経緯は`docs/decisions/operations.md`「2026-10-07（CHAT-1007-PHT-08）」）。
 
 ### 書き方（ログを書く側の規則）

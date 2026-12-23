@@ -6,20 +6,18 @@
 **この文書は現状・ルール・次にやることだけを書く。** 実装記録は `docs/notes/`、issue単位の経緯は GitHub Issues、過去の履歴は
 `docs/notes/handover-archive-2026.md`。書き方・容量は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
 
-最終更新: 2026-12-22
+最終更新: 2026-12-23
 
-- **3章の役割分担の表を、チャット・Claude Code・平野さんの3者に書き直した**
-- **閉じた #490 の行を5章の表から外し、#490・#619 を「残り」とする括弧を直した**
-- **2章の「プラン」の行に Workers Paid（月 $5）を足した**
+- **0章の、会話の始めに読む文書の指定を `docs/notes/chat-side-operations.md`「読み方」への参照にした**
+- **6章の表に復旧の手順書 `docs/notes/recovery.md` を足した**
+- **6章の表に認証情報の台帳 `docs/notes/credentials.md` を足した**
 
 ---
 
 ## 0. 新しい会話の始め方
 
-会話開始時に読むのは `docs/handover.md` のみ（平野さんが毎回定型文を貼る前提にしない）。
+チャット側（claude.ai）が会話の始めに読むものと順番は `docs/notes/chat-side-operations.md`「読み方」が正（平野さんが毎回定型文を貼る前提にしない、#294）。Claude Code は CLAUDE.md「引き継ぎ」のとおり。
 **マージ・ブランチ操作・ルール追記を行う（指示する）前と会話が長くなったときは、CLAUDE.md の該当節（「ブランチ運用」「Chat-Ref」「CLAUDE.md / handover.md の更新ルール」）も読み直す**（#313）。
-
-**チャット側（claude.ai）は `docs/notes/chat-side-operations.md` を読む**（#294）。
 
 **大きな作業の区切りごとに新しい会話を始める**とよい（長い会話は1回あたりのコストが上がる）。
 
@@ -86,8 +84,8 @@ GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切�
 
 | 担当 | 担当する作業 |
 |---|---|
-| **チャット**（claude.ai） | 相談、読むだけの調査、指示文、報告の確認、カレンダーと予約、読むだけのワークフローと決められた2つの起動（`docs/notes/chat-routines.md`「ワークフローを直接動かすとき」） |
-| **Claude Code** | 実装、検証、自己レビュー、条件を満たすマージ、ログと決定の記録、issue の起票とクローズ |
+| **チャット**（claude.ai） | 相談、読むだけの調査、指示文、報告の確認、カレンダーと予約、issue のコメントとラベル、読むだけのワークフローと決められた2つの起動（`docs/notes/chat-routines.md`「ワークフローを直接動かすとき」） |
+| **Claude Code** | 実装、検証、自己レビュー、条件を満たすマージ、ログと決定の記録、issue の起票・クローズ・本文と題の変更 |
 | **平野さん** | 方針・公開・費用・好みの判断、実機の確認、指示文を貼ること、外部サービスの設定 |
 
 Claude Code の実行環境はクラウドセッション（`docs/notes/cloud-sessions.md`）。
@@ -108,7 +106,7 @@ skill は `.claude/skills/`、git の危険な操作を止める hook は `.clau
 - 完了分も close して残す。エクスポートファイルは廃止（#210）
 - **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** #296 は閉じた。全体の直しの親は #734
 - ユーザ登録（サーバ側のアカウント）が前提の機能は #394（保留）に blocked by で依存させる
-- 月次の手作業（Search Console・Cloudflare・Bing Webmaster Tools の画面の確認など。項目は #304 の本文が正）は
+- 月次の確認（Search Console・Cloudflare・Bing Webmaster Tools の画面の確認など。項目は #304 の本文が正）は
   #304 に集約し、実施ごとにコメントを残す
 
 ---
@@ -169,8 +167,10 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/lighthouse-baseline.md` | パフォーマンスの改善前後の比較（ページ別スコアの基準値） |
 | `docs/gsc/` | Search Console の数値（#142） |
 | `docs/notes/cloudflare.md` | Cloudflare の設定・配信（`_headers`・`_redirects`・`wrangler dev`）・本番反映と確認範囲（チャット側の check-run の確かめ方を含む）・設定の照合（Chrome） |
+| `docs/notes/recovery.md` | 本番のページが崩れた・Worker が壊れた・D1 のデータを消したとき（復旧の手順） |
 | `docs/notes/search-for-agents.md` | Cloudflare の Search for Agents（2026-11-27 に見送り）の調べた事実。見直すきっかけ（AI Crawl Control の月1回の確認）に当たったとき |
-| `docs/notes/google-cloud.md` | Google Cloud（Places を含む）の公開してよい設定: コードが呼ぶ API・割り当て・請求の形・無料の枠と単価・変えたときの手順（認証情報は #601 の台帳） |
+| `docs/notes/google-cloud.md` | Google Cloud（Places を含む）の公開してよい設定: コードが呼ぶ API・割り当て・請求の形・無料の枠と単価・変えたときの手順 |
+| `docs/notes/credentials.md` | 認証情報の台帳（#601）: 鍵の一覧・期限・失効のしかた。鍵を足す・消す・替えるとき、漏れたとき、四半期の棚卸し |
 | `docs/notes/redirects.md` | 転送（リダイレクト）の一覧と四半期の棚卸しの手順・流入の測り方（#568）。旧 URL の 301 やダッシュボードのルールを足す・消すとき |
 | `docs/notes/session-network.md` | シートの行番号の取り方、`ryoei.pro` の User-Agent |
 | `docs/notes/cloud-sessions.md` | クラウドセッション（Claude Code の実行環境）の手順（起動時の CLAUDE.md の確かめ・作業ファイルの置き場所・ブランチの用意・GitHub の操作〈gh は REST だけ〉・ネットワーク・プレビュー） |
@@ -190,8 +190,9 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/page-announcement.md` | 新しいページの X での告知の型（投稿文・告知動画・進め方） |
 | `docs/notes/video-wayhome.md` | 「帰り道」の一覧・個別ページ、新しい回の追加 |
 | `docs/notes/video-mtsuku.md` | 「Mつく」の一覧 `/mtsuku/`・各話（帰り道と同じ形、#570） |
-| `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、未公開、#575・公開は #576） |
+| `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、#575。2026-12-23 に公開、#576） |
 | `docs/notes/video-exam.md` | 「プロテスト」の一覧 `/exam/`・各話（女流勉強会と同じ形、#613） |
+| `docs/notes/video-yakuman.md` | 番組「役満」の元データのシートと毎朝の追記（ページは未作成、#799） |
 | `docs/notes/site-findings.md` | 現行サイトの実測値（パフォーマンス・画像ドメイン・SEO・配色） |
 | `docs/notes/perf-baseline.md` | 全体の直し（#734）の前の基準の計測（2026-12-09。ページの型ごとの重さ・Bootstrap の使われ方・style.css の内訳・一覧の1件あたりの内訳）と、同じ測り方のスクリプト。Bootstrap を外す・キャッシュ・重い入口の段の前後で読む |
 | `docs/notes/design.md` | 見た目の既決の値（色・文字・寸法・部品・濃色の例外）。ページや部品を作る・直す前。チャット側の決め方（比較ページ・見本・コントラスト比） |

@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 13:12 JST
+- 書き出した時刻: 2026-12-23 13:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:13 | check_run | cloudflare | skipped | #5036（51244871155） | 0分01秒 |
+| 2026-12-23 13:13 | check_run | cloudflare | skipped | #5035（51244863507） | 0分08秒 |
 | 2026-12-23 13:11 | check_run | cloudflare | skipped | #5034（51244617801） | 0分01秒 |
 | 2026-12-23 13:04 | check_run | cloudflare | skipped | #5033（51243533297） | 0分10秒 |
 | 2026-12-23 13:04 | check_run | cloudflare | skipped | #5032（51243523132） | 0分01秒 |
-| 2026-12-23 13:04 | check_run | cloudflare | skipped | #5031（51243502464） | 0分01秒 |
-| 2026-12-23 13:03 | check_run | cloudflare | skipped | #5030（51243325889） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -302,11 +302,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:12 | issues | cloudflare | success | #56（51244792998） | 1分10秒 |
 | 2026-12-23 12:44 | issues | cloudflare | success | #55（51240459329） | 1分11秒 |
 | 2026-12-23 12:10 | issues | cloudflare | success | #54（51235051389） | 0分43秒 |
 | 2026-12-23 10:34 | issues | cloudflare | success | #53（51219595392） | 1分19秒 |
 | 2026-12-23 10:34 | issues | cloudflare | success | #52（51219590907） | 1分06秒 |
-| 2026-12-23 10:29 | issues | cloudflare | success | #51（51218868683） | 0分56秒 |
 
 ## regenerate-page.yml
 
@@ -315,7 +315,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 13:12 | push | cloudflare | queued | #1678（51244759911） |  |
+| 2026-12-23 13:12 | push | cloudflare | success | #1678（51244759911） | 3分54秒 |
 | 2026-12-23 13:03 | workflow_dispatch | work/1223-aut-sheets | success | #1677（51243377500） | 4分03秒 |
 | 2026-12-23 12:56 | push | cloudflare | success | #1676（51242224394） | 2分02秒 |
 | 2026-12-23 12:53 | workflow_dispatch | work/1223-prp | success | #1675（51241729665） | 1分10秒 |
