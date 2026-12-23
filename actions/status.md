@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 22:42 JST
+- 書き出した時刻: 2026-12-23 22:46 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 22:44 | workflow_dispatch | work/1223-pfm-vitals | success | #3314（51347151923） | 1分16秒 |
 | 2026-12-23 22:28 | workflow_dispatch | work/1223-srv-suggest | success | #3313（51343938107） | 1分16秒 |
 | 2026-12-23 22:28 | workflow_dispatch | work/1223-srv-suggest | success | #3312（51343891940） | 1分03秒 |
 | 2026-12-23 22:27 | workflow_dispatch | work/1223-srv-suggest | success | #3311（51343800402） | 0分51秒 |
 | 2026-12-23 22:24 | workflow_dispatch | work/1223-srv-suggest | success | #3310（51343205735） | 1分07秒 |
-| 2026-12-23 22:15 | workflow_dispatch | work/1223-snu | success | #3309（51341286737） | 1分14秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 22:45 | check_run | cloudflare | skipped | #5180（51347377524） | 0分01秒 |
+| 2026-12-23 22:43 | check_run | cloudflare | skipped | #5179（51347012668） | 0分01秒 |
+| 2026-12-23 22:43 | check_run | cloudflare | skipped | #5178（51346882155） | 0分01秒 |
 | 2026-12-23 22:36 | check_run | cloudflare | skipped | #5177（51345559637） | 0分09秒 |
 | 2026-12-23 22:32 | check_run | cloudflare | skipped | #5176（51344760269） | 0分01秒 |
-| 2026-12-23 22:30 | check_run | cloudflare | skipped | #5175（51344226083） | 0分01秒 |
-| 2026-12-23 22:28 | check_run | cloudflare | skipped | #5174（51344002238） | 0分01秒 |
-| 2026-12-23 22:25 | check_run | cloudflare | skipped | #5173（51343396229） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -229,13 +229,14 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 22:40 | workflow_dispatch | work/1223-pfm-vitals | pending | #69（51346276411） |  |
-| 2026-12-23 22:40 | workflow_dispatch | work/1223-pfm-vitals | in_progress | #68（51346250400） |  |
+| 2026-12-23 22:44 | workflow_dispatch | work/1223-pfm-vitals | in_progress | #71（51347217657） |  |
+| 2026-12-23 22:43 | workflow_dispatch | work/1223-pfm-vitals | cancelled | #70（51346894912） | 1分32秒 |
+| 2026-12-23 22:40 | workflow_dispatch | work/1223-pfm-vitals | cancelled | #69（51346276411） | 2分56秒 |
+| 2026-12-23 22:40 | workflow_dispatch | work/1223-pfm-vitals | success | #68（51346250400） | 3分08秒 |
 | 2026-12-23 22:35 | workflow_dispatch | work/1223-pfm-vitals | success | #67（51345438076） | 3分51秒 |
-| 2026-12-23 22:31 | workflow_dispatch | work/1223-pfm-vitals | failure | #66（51344567439） | 3分44秒 |
-| 2026-12-23 22:25 | workflow_dispatch | work/1223-pfm-vitals | success | #65（51343251074） | 4分03秒 |
 
-- #66 failure: ジョブ「fetch」 ステップ「表示速度の実測値を取得」
+- #70 cancelled: ジョブ「fetch」 ステップ「Pythonをセットアップ」
+- #70 cancelled: ジョブ「comment」
 
 ## fetch-x-posts.yml
 
