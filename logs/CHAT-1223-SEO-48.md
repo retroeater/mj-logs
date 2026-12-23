@@ -64,13 +64,50 @@ Bing が、一覧ページの相対リンクを根の直下の URL として読�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット・ログは全ブランチに無し（`git log --all --grep`）。`SEO` はこのセッションの最初の指示ではないので、識別子の重複確認は対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠け無し。指示文に issue の指定は無い（着手コメントの対象なし）。0. 「指示」欄の末尾は指示文の最後の行と一致。続きの指示ではない。「決定」欄に平野さんの判断と読めない行は無し
+- 作業ブランチ: `work/1223-seo-links` はローカル・リモートとも無く、origin/cloudflare（47ba236c8f）から作成
+- 0章ゲート: CLAUDE.md・docs/handover.md は前の指示から変わっていない（23,092・23,030バイトの近く。警告域ではない）。未マージの work/ ブランチとの重なり（`git diff origin/cloudflare...<branch>`）:
+  - work/1223-pfm: generate_pro_pages.py の `head()`・`render_player()`・`render_top()`。直した `top_row()`・`search_row()` とは別の関数
+  - work/1223-aiv-lead: generate_pro_pages.py の `description_of()`・`results_panel()`。別の関数
+  - work/1204-prp-nenpyo: generate_pro_pages.py の 1,057 行目までの関数。別の関数
+  - work/1223-tds: generate_houou_pages.py の `render_race()`・`champion_name()`、generate_saikyo_pages.py の `write_menu()`（トップの title・説明文）・`ask_roster()`。直した `render_top()`・`build_new_top_body()` とは別。`write_menu()` の `prefix = ""` の行は tds の変更と隣り合うので触らず、`build_new_top_body()` の中で前置きを足した
+  - work/1221-top・work/1223-gmf: docs/new-page-checklist.md の別の箇所
+  - generate_live_pages.py・generate_video_wayhome.py・generate_mtsuku.py・generate_exam.py・generate_study.py・assets/live.js を変えているブランチは無し
+- 1. 一覧のリンクの href に頼るものの洗い出し（`grep` で assets/*.js・video_wayhome.js・navbar.js・scripts/ の `getAttribute('href')`・`.href`・`findall(.*href`）:
+  - assets/live.js の `loadTexts()`（`data[entry.href]` で search.json を引く）と `matchesEntry()`（`entry.href !== filter.from`）。両方とも、カードを読むところ（`href: link.getAttribute('href')`）の値を使う → 直した
+  - assets/marks.js は `new URL(href, loc.href)` で解決するので形に頼らない。assets/title.js の `cardSlug()` は title/ の一覧（相対0件で対象外）。assets/top.js の `rowLink()` はサイトのトップ（対象外）。pro.js・league.js・saikyo.js の `link.href = …` は JS が作るリンクで対象外。帰り道・Mつく・プロテスト・女流勉強会の JS（video_wayhome.js）は href を読まない
+  - 生成: houou の `menu()` の行き先は `top_texts()` のキー（説明の差し替え）にも使うので、`menu_items()` は相対のまま残し、`render_top()` で `/<大会>/` を前に付けた。live の `rel()` は個別ページも使うので変えず、トップのときだけ `/live/` を前に付ける `list_href()` を足して `build_page_row()`・`page_tile()` で使った。`search_data()` のキーは `rel()` のまま
+  - テスト: 一覧の href を読む既存のテスト7件が相対の形を期待していた（test_pro_compare の VS・test_houou_forecast の昇降級予測の項目・test_live_pages の search.json と行の対応・test_saikyo_pages／test_saikyo_vs のトップの項目・test_wayhome_links の一覧のヒーローの「決勝戦を見る」・test_houou_pages の生成済みトップの値の突合）。決定（行き先を / から始める）による変更で、期待値を新しい形に直した。test_live_pages は「search.json のキーに /live/ を付けると行の href と1対1」に直し、rowKey() と同じ対応を確かめる形にした
+- 直した箇所: generate_pro_pages.py（`top_row()` の選手の行・`search_row()` の VS）、generate_live_pages.py（`list_href()` を足し、トップの行・段のカード）、generate_houou_pages.py（`render_top()`。houou/・ouka/・jwrc/・wrcr/・jpml/ が同じ）、generate_saikyo_pages.py（`build_new_top_body()`）、generate_video_wayhome.py（`episode_href()` と一覧のヒーローの「決勝戦を見る」の前置きを "/" に）、generate_mtsuku.py・generate_exam.py・generate_study.py（カード）、assets/live.js（`rowKey()` を足し、カードを読むところで使う）
+- テストを足した: scripts/tests/test_list_links.py（12ページの index.html の `<script>` の外の `<a href>` に相対が無い。新しい一覧は `PAGES` に足す）、scripts/tests/js/live.test.js（`rowKey()` が `/live/…` と前の相対の形の両方を相対の形にそろえ、`?from=` の除外が効く）。直す前のコードで: test_list_links は11ページで FAILED（jpml/ は0件で通る）、live.test.js の追加の1件は not ok（`live.rowKey` が無い）
+- 2. 再生成: regenerate-page.yml を ref work/1223-seo-links・target_page「pro_pages live_pages mtsuku video_wayhome study exam houou_pages saikyo_pages ouka_pages jwrc_pages wrcr_pages jpml_pages」で手動実行（実行 51265041136、success、コミット 2dfc671321）。変わったファイルは対象の11ページ（jpml/ は変化なし）と sitemap-exam・mtsuku・saikyo・wayhome の lastmod（2026-12-19 → 2026-12-23）だけの15ファイル。対象でないページの差分は0
+- 行き先の比べ（scratchpad の resolve.py）: 直す前（47ba236c8f）と後の各ページで、`<script>` の外の `<a href>` を `https://ryoei.pro/<dir>/` で解決した並びが12ページとも同じ（pro 1,099・live 1,012・mtsuku 64・wayhome 51・study 44・exam 15・houou 5・saikyo 5・ouka 4・jwrc 4・wrcr 4・jpml 1 件）。さらに、ファイル全体の href の値を解決した形に置き換えると、前後の全文が12ページとも一致した（href のほかの変化も、シートの変更による行の増減も無し）
+- 全テスト: `python3 -m unittest discover -s scripts/tests` OK（skipped 1）。`node --test scripts/tests/js/*.test.js` pass 471・fail 0
+- live/ の headless Chrome（`python3 -m http.server` で配り、scratchpad の livecheck.js。`/live/?q=<語>` の表示行の数と、個別ページ judan/43/f.html・gpmax/10/b16-a.html の「すべて見る」の先2つずつの表示行の数、元のページが含まれるか）:
+
+| 確かめ | 直す前 | 直した後 |
+|---|---|---|
+| q=十段戦 | 90 | 90 |
+| q=佐々木寿人 | 171 | 171 |
+| q=2025年 | 167 | 167 |
+| q=ベスト16 | 353 | 353 |
+| q=解説・q=meijin | 0・0 | 0・0 |
+| ?player=浜野太陽&from=judan/43/f.html | 37（元のページなし） | 37（元のページなし） |
+| ?player=佐々木寿人&from=judan/43/f.html | 105（なし） | 105（なし） |
+| ?player=灘麻太郎&from=gpmax/10/b16-a.html | 26（なし） | 26（なし） |
+| ?player=ダンプ大橋&from=gpmax/10/b16-a.html | 26（なし） | 26（なし） |
+
+- 前の版と新しい版が混ざるとき: 前の live.js と新しい HTML では、全文検索が上のどの語でも0件になり、「すべて見る」は元のページを除かず1件多い（38・106・27・27）。新しい live.js と前の HTML は、直す前と同じ件数。本番の `assets/live.js` は `cache-control: public, max-age=0, must-revalidate`（ETag 付き、2026-12-23 に curl -I で確かめた）なので、ブラウザは毎回確かめ直す。混ざるのは本番反映の途中の短い時間だけとみる
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
+ガイド文書（この版を写した時点の最新、mj a8176822）: https://github.com/retroeater/mj-logs/tree/main/guide/a8176822
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
