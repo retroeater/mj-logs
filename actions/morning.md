@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 16:36 JST（見た範囲: 2026-12-22 14:36 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 16:40 JST（見た範囲: 2026-12-22 14:40 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,8 +29,7 @@
 - 2026-12-23 12:34 regenerate-page.yml failure（workflow_dispatch・work/1223-prp）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51238872846
 - 2026-12-23 14:06 check-assets.yml failure（workflow_dispatch・work/1223-abt）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51253038501
 - 2026-12-23 16:19 check-assets.yml failure（workflow_dispatch・work/1223-aut-threat）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51274740956
-- 2026-12-23 16:35 check-assets.yml in_progress（workflow_dispatch・work/1223-uix-entry） https://github.com/retroeater/mj/actions/runs/51277424958
-- 2026-12-23 16:36 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51277580682
+- 2026-12-23 16:39 check-assets.yml in_progress（workflow_dispatch・work/1223-xpi-credits） https://github.com/retroeater/mj/actions/runs/51278080037
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -135,53 +134,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097186740224220
-  > Opus 5.6 is a substantial improvement on Opus 5.5, particularly in vision and spatial awareness.
-  >
-  > Sonnet 5.6 also shows greatly improved intelligence compared to Sonnet 5.5, and is more dependable for high-volume work. https://t.co/OcOKawSIRs
-  - リンク: https://x.com/claudeai/status/2135097186740224220/photo/1
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097188522901882
-  > At default effort, Opus 5.6 outperforms Opus 5.5 at a similar or lower cost per task.
-  >
-  > Sonnet 5.6 provides substantially better results than Sonnet 5.5. For cost-sensitive use cases, setting effort to Low reduces costs while still producing stronger results than Sonnet 5.5. https://t.co/fdMQLUbpBi
-  - リンク: https://x.com/claudeai/status/2135097188522901882/photo/1
-  - リンク: https://x.com/claudeai/status/2135097188522901882/photo/2
-  - リンク: https://x.com/claudeai/status/2135097188522901882/photo/3
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097190540304471
-  > At present the models’ safeguards are conservative, and we know they might prevent some users from doing valuable work.
-  >
-  > We’d rather start too strict, and narrow the safeguards as we reduce false positives over time, than risk harm. https://t.co/5IHAE17agv
-  - リンク: https://x.com/claudeai/status/2135097190540304471/photo/1
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097194029949001
-  > Opus 5.6 is much better than Opus 5.5 at building simulations and visualizations.
-  >
-  > Here, it used code to build one continuous zoom from a redwood forest down to the atoms, with a scale bar showing the zoom level. https://t.co/YEJS7F7eEh
-  - リンク: https://x.com/claudeai/status/2135097194029949001/video/1
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097195284324682
-  > Opus 5.6’s improvements in vision and spatial awareness also apply to computer use.
-  >
-  > We asked Opus 5.6 and Opus 5.5 to solve the same jigsaw puzzle with the same time limit. Opus 5.6 finished in all five runs in 13 to 17 minutes. Opus 5.5 did not finish any. https://t.co/rYZAea8o38
-  - リンク: https://x.com/claudeai/status/2135097195284324682/video/1
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097197054034363
-  > Early testers have found Sonnet 5.6’s responses clearer and easier to read than those of Sonnet 5.5.
-  >
-  > It also spots design bugs and corrects the underlying code. Of the subsample of mismatches in this video, it fixed 10 of 11, some as small as two pixels. https://t.co/lTXciC8MEb
-  - リンク: https://x.com/claudeai/status/2135097197054034363/video/1
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097198140395998
-  > In our automated behavioral audit, Opus 5.6 and Sonnet 5.6 matched or improved upon our recent models on most measures of misaligned behavior.
-  >
-  > Our full range of pre-release safety and alignment tests is reported in the system card.
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097199315087613
-  > We’ve also updated Claude’s constitution, the document that describes our vision for the models’ behavior.
-  >
-  > The updates don’t imply significant changes to Claude’s everyday behavior.
-- 2026-12-22 04:36 JST @claudeai（返信） https://x.com/claudeai/status/2135097200468177302
-  > Claude Opus 5.6 and Claude Sonnet 5.6 are available today, at the same price per token as Opus 5.5 and Sonnet 5.5.
-  >
-  > Sonnet 5.6 is the new default model on the Free plan, bringing near-frontier intelligence to all Claude accounts.
-  >
-  > Read more: https://t.co/JJhC8oLpl6
-  - リンク: https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6
 - 2026-12-22 04:45 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135099285721289000
   > Happy holidays! We’re giving you up to 2x usage until Jan 3, 4pm PT ❄️
   >
