@@ -103,6 +103,39 @@ origin/cloudflare の取り込みで、github-actions.md の表が衝突した�
 | 2回目・誤り: 短くしていない行の注記の列の名前 | 直した（fbae261d67） |
 | 追加の1回: research-candidates の行（取り込みの後に短くした分） | 抜け0件・指摘なし |
 
+### マージ
+
+- `git push origin work/1223-wkp-table:cloudflare`: ff09dafec9..046820991f
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-wkp-table
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-WKP-86.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-wkp-table
+- 確認用URL: なし（文書とテストだけ）
+- マージ: 済（046820991f）
+- issue: #564（開いたまま）
+- 判断が必要なこと: なし
+- 未確認の項目: `fetch-x-posts.yml` の1行は長いまま。未マージの work/1103-ryo5 が同じ行を変えているため（止まる条件のとおり）。そのブランチが入るか取り下げになったら短くし、`test_workflows_table.py` の `LONG_ROWS` から外す
+- エラー: なし
+
+表の前と後（字数は表の34行の合計。ヘッダは含まない）:
+
+| | 直す前 | 直した後 |
+|---|---|---|
+| 表の全体 | 26,381字 | 5,102字 |
+| いちばん長い行 | 2,177字（fetch-cyber-forecast） | 161字（update-live-channel）。短くしていない fetch-x-posts は 1,068字 |
+| github-actions.md の大きさ | 151,997 バイト | 134,355 バイト |
+
+外した中身の抜けは、34行の突き合わせで0件。直した後の見本:
+
+| ワークフロー | いつ動くか | 何をするか | 説明 |
+|---|---|---|---|
+| `sync-yotei.yml` | 毎朝 `update-live-channel.yml` から、手動 | 連盟の予定表を取り込み、放送対局の公開カレンダーへ同期する | `yotei-sheet.md` |
+| `check-assets.yml` | 手動だけ（マージの前に作業ブランチで1回） | 公開対象の漏れ・ガイド文書の大きさ・配信の上限を調べ、全テストを回す | 下の「ワークフローごとの詳しい仕様」 |
+| `run-daily.yml` | 毎日 04:00 JST に Worker `mj-scheduler` から、手動 | 毎朝の本をまとめて呼ぶ | 下の「run-daily.yml」 |
+
 <!-- guide-links -->
 ---
 
