@@ -100,14 +100,27 @@ Bing が、一覧ページの相対リンクを根の直下の URL として読�
 | ?player=ダンプ大橋&from=gpmax/10/b16-a.html | 26（なし） | 26（なし） |
 
 - 前の版と新しい版が混ざるとき: 前の live.js と新しい HTML では、全文検索が上のどの語でも0件になり、「すべて見る」は元のページを除かず1件多い（38・106・27・27）。新しい live.js と前の HTML は、直す前と同じ件数。本番の `assets/live.js` は `cache-control: public, max-age=0, must-revalidate`（ETag 付き、2026-12-23 に curl -I で確かめた）なので、ブラウザは毎回確かめ直す。混ざるのは本番反映の途中の短い時間だけとみる
+- 自己レビュー（新しい文脈の general-purpose のサブエージェント、1回。結果は「要修正なし」）:
+
+| 指摘 | 扱い |
+|---|---|
+| 任意: 前の版の live.js と新しい HTML が混ざるときの動きをログに書いたか | 意図どおり（レビューが読んだのは前の版のログ。上の「前の版と新しい版が混ざるとき」に書いてある） |
+| 提案: generate_video_wayhome.py の `ASSET_PREFIX` の上のコメント「期のページへは1階層上」が古い | 見送り（書き方の提案は直さない規則。移す issue が無いので、ここに残した） |
+| 提案: `LIST_PATH = "/wayhome/"` を `LIST_URL` から作る | 見送り（同上） |
+| 提案: generate_saikyo_pages.py の `build_new_top_body()` の docstring が長い1行になった | 見送り（同上） |
+| 提案: generate_pro_pages.py の `top_row()` の先頭のコメントを変えた行の末尾へ | 見送り（同上） |
+| 提案: test_list_links.py の失敗の表示に件数を出す | 見送り（同上） |
+
+- 取り込み: origin/cloudflare を取り込んだ（衝突なし）。全テスト OK（skipped 1）。check-assets.yml を ref work/1223-seo-links で手動実行（実行 51267087559、head d2d36cda4e）: success
+- 「止めるもの」: 公開ページの行き先・見た目は変わらない（上の比べで全文一致）。docs/new-page-checklist.md は「止めるもの」のガイド文の列挙に入らないと読んだ（2026-12-23 の SEO-46 と同じ読み）。マージする
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a8176822）: https://github.com/retroeater/mj-logs/tree/main/guide/a8176822
+ガイド文書（この版を写した時点の最新、mj 25f9fa35）: https://github.com/retroeater/mj-logs/tree/main/guide/25f9fa35
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
