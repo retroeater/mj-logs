@@ -58,18 +58,68 @@ CHAT-1223-JBK-17 で用意した公開の変更に、タブに無かった part7
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致することを確かめた。Chat-Ref の重複なし。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている
 - 作業ブランチ: work/1223-jbk はリモートにあり未マージ（ローカルと同じ 101d3a110e）。続きの指示なので続けて使う
+- 手順1:
+  - CHAT-1223-JBK-17 のログは「状態: 判断待ち」「マージ: 未」で、前提と同じだった。状態の末尾に `/ 続き: CHAT-1223-JBK-18` を足した
+  - #576 は Open。他のセッションの着手中のコメントは無い。着手中のコメントを書いた
+  - origin/cloudflare（6fd4f544f1）を merge で取り込んだ。衝突は無かった
+  - `regenerate-page.yml` を本実行した（run 51239173449、ref work/1223-jbk、`study study_episodes`）。結果は success
+    - Actions のログ: 「42件のエピソードページを書き出しました」「生徒の名前を入れた回はありません」
+    - bot のコミット: study/index.html・part74（k1qvNP4p-Kg）・part75（WwQaITGAbaI）の各話の新規・part73（次のエピソードが付き、最新話の札が外れた）・sitemap-study.xml（5ファイル）
+    - シートに part74・part75 の2行があることは、この生成の結果で確かめた
+  - 一覧は「エピソード（全42回）」、最新話は part75。`sitemap-study.xml` は43件で、part74・part75 が入っている。study/ の HTML に noindex は0件
+- 手順2:
+  - 差分の範囲: 101d3a110e（JBK-17 の最後）から増えた分は、cloudflare の取り込み・study/ と sitemap-study.xml の生成物・ログと決定だけ。origin/cloudflare との差のファイルは、JBK-17 と同じ集合に study/ と docs/logs を足したもの
+  - テスト: Python 4198件が OK（skipped 1）、JS 466件が pass
+  - 自己レビュー（新しい文脈のサブエージェント、1回）: 対象は生成物の差分。結果は「要修正なし」。確認の1件（各話の og:image は maxresdefault で、代わりの画像は img の data-fallback にしかない）は、既存の各話と同じ形なので意図どおりとした。提案は無し
+  - プレビュー（作業ブランチの先頭の Workers Builds は success。URL は書かない）を Playwright で見た。幅は 390×844 と 1280×900、UA は mj-internal
+    - 一覧は 200、「全42回」、ヒーローは part75 で最新話の札が付いている
+    - part75: 前のエピソードが part74 だけ。講師3人・MC1人の写真が4/4読めた
+    - part74: 次が part75、前が part73。講師3人・MC1人の写真が4/4読めた
+    - 横のはみ出しと JS のエラーは無かった。スクリーンショットでも崩れは無かった
+  - 決定を docs/decisions/study.md「2026-12-23（CHAT-1223-JBK-18）」に足した（マージより前のコミット）
+  - 検査: check-assets.yml の手動実行（run 51239890448、4557c6986e）は success
+  - マージ:
+    - 最初の確かめでは origin/cloudflare が進んでいて、祖先の確かめが偽だった。進んだ分は docs/logs/CHAT-1223-CFU-04.md だけだったので、merge で取り込み（衝突なし）、作業ブランチに push した
+    - 確かめ直すと真になった。`git push origin work/1223-jbk:cloudflare` で `9e625c97d8..0516eb0e88  work/1223-jbk -> cloudflare`
+- 手順3（本番の確かめ。UA は mj-internal）:
+  - 0516eb0e88 の check-run「Workers Builds: mj」は success
+  - 200 で返ったもの: `/study/`・part74・part75・既存の各話（tahEI_Q93n4）・`/navbar.js`・`/sitemap-study.xml`・`/sitemap.xml`・`/llms.txt`。どれにも `x-robots-tag` は付いていない
+  - `/study` は `/study/` へ 301
+  - 一覧の HTML: noindex は0件。canonical は `https://ryoei.pro/study/`。「全42回」
+  - `navbar.js` に `'/study/'` が1件。`sitemap.xml` に sitemap-study が2件（コメントと loc）。`sitemap-study.xml` の loc は43件。`llms.txt` に `ryoei.pro/study/` が2件
+  - 同じ主題の issue が無いことを search/issues で確かめた（「女流勉強会 生徒」「生徒の名前」「女流勉強会 in:title」）。そのうえで #815「女流勉強会の各話の生徒の名前をシートに入れる」を起票した（ラベルは 分野: データ・状況: 待ち）
+  - #576・#575 に、公開の日とマージの SHA をコメントした。#576 は completed で閉じた（「状況:」のラベルは付いていなかった）
+  - CHAT-1223-JBK-17 のログの「判断が必要なこと」に、決定と前提の答えを書いた
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1223-jbk
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-JBK-18.md
+- 比較URL: https://github.com/retroeater/mj/compare/9e625c97d8...0516eb0e88
+- 確認用URL: https://ryoei.pro/study/
+- マージ: 済（0516eb0e88。9e625c97d8..0516eb0e88。承認済み〈チャットで〉）
+- issue: #576（completed で閉じた）、#575（コメント）、#815（起票: 生徒の名前をシートに入れる）
+- 本番で確かめた結果:
+  - 一覧・part74・part75・既存の各話が 200。noindex も `x-robots-tag` も無い
+  - `/study` は 301 で `/study/` へ
+  - canonical は自分自身
+  - `navbar.js`・`sitemap.xml` → `sitemap-study.xml`（43件）・`llms.txt` に載っている
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 平野さんの実機での見え方
+  - 生徒の名前の入った回の見え方（今は 0/42 回。#815）
+  - 効果の見方は仮置き（系統 `study` の `visit` の件数で見る。CHAT-1223-JBK-17 のとおり）
+  - 本番での ≡ のメニューの表示（Playwright では見ていない。本番の `navbar.js` に入っていることと、同じ版のプレビューで表示されたことは確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
+ガイド文書（この版を写した時点の最新、mj 0516eb0e）: https://github.com/retroeater/mj-logs/tree/main/guide/0516eb0e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md

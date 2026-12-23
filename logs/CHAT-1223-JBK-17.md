@@ -137,6 +137,7 @@ Chat-Ref: CHAT-1223-JBK-17
   - cloudflare へのマージの可否（プレビューを見たうえで）
   - 一覧に自分自身の canonical を付けた（段2の項目「canonical は #560 の基準で決める」による。#576 本文の「一覧なし」とは違う）。このままでよいか
   - 未マージの work/1221-top・work/1223-abt と同じ行が2つある（`scripts/tests/test_navbar.py` の href の数の行、`docs/notes/static-generation.md` のページの一覧の長い1行）。決定「後から入るほうが衝突を解く」の範囲として進めた。後から入るブランチは href の数を 19 にする必要がある
+  - 答え（CHAT-1223-JBK-18）: 平野さんの決定は「シート『女流勉強会』に part74・part75 の2行を入れて作り直したうえで、cloudflare へマージ（公開）してよい」。チャット側の判断では、一覧の自分自身の canonical はそのまま（cloudflare.md の基準のとおり）で、test_navbar.py・static-generation.md の2か所は後から入るほうが解く。JBK-18 で 0516eb0e88 としてマージした
 - 未確認の項目:
   - 効果の見方は仮置き（専用の名前は足さず、系統 `study` の `visit` の件数で見る。Search Console の公開前の数字は残していない）
   - 生徒の名前の入った回・メンバー限定の回のプレビューでの見え方（今は0回）
@@ -146,10 +147,10 @@ Chat-Ref: CHAT-1223-JBK-17
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
+ガイド文書（この版を写した時点の最新、mj 0516eb0e）: https://github.com/retroeater/mj-logs/tree/main/guide/0516eb0e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
