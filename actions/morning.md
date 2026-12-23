@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 22:12 JST（見た範囲: 2026-12-22 20:12 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 22:16 JST（見た範囲: 2026-12-22 20:16 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -30,9 +30,10 @@
 - 2026-12-23 18:43 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51300841233
 - 2026-12-23 18:44 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51301021755
 - 2026-12-23 18:54 check-assets.yml failure（workflow_dispatch・work/1223-gdi-growth）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51303005101
-- 2026-12-23 22:10 regenerate-saikyo.yml in_progress（workflow_dispatch・work/1223-snu） https://github.com/retroeater/mj/actions/runs/51340332761
 - 2026-12-23 22:10 regenerate-page.yml failure（workflow_dispatch・work/1223-snu）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51340338009
-- 2026-12-23 22:12 regenerate-page.yml queued（workflow_dispatch・work/1223-snu） https://github.com/retroeater/mj/actions/runs/51340738362
+- 2026-12-23 22:13 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1223-pfm-vitals） https://github.com/retroeater/mj/actions/runs/51340915942
+- 2026-12-23 22:15 check-assets.yml in_progress（workflow_dispatch・work/1223-snu） https://github.com/retroeater/mj/actions/runs/51341286737
+- 2026-12-23 22:15 regenerate-saikyo.yml in_progress（workflow_dispatch・work/1223-snu） https://github.com/retroeater/mj/actions/runs/51341294673
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -44,13 +45,14 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-23 01:11 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51105922688
+- 2026-12-23 01:17 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51107259183
 - 2026-12-23 08:26 check-site-down.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51197428574
 - 2026-12-23 11:58 research-candidates.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51233083542
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-AUT-09.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-09.md
+- CHAT-1223-EKS-22.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-22.md
+- CHAT-1223-PFM-11.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-11.md
 - CHAT-1223-SNU-28.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SNU-28.md
 - CHAT-1223-SRV-97.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-97.md
 
@@ -222,6 +224,7 @@
 - CHAT-1223-GHF-06（着手 2026-12-23） 棚卸しで決まった issue 9件を閉じ、Dependabot の PR 3件（#812〜#814）をマージする／判断: 指示の前提と違い、CHAT-1201-PRP-32 のログには対応するブランチ work/1130-prp-pre が残っていた。このブランチがある間は、ログ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-06.md
 - CHAT-1223-EKS-19（着手 2026-12-23） Safari に当たる WebKit で全種類のページを撮り、Chromium と違う崩れを洗い出して一覧にする（調べだけ。直さない）／判断: 下の一覧のどれを直すか。推奨は、表1の A（共通の CSS の1か所で 153 ページに効く）と、表4の1（目盛りの「+」が切れる。両方のブラウザで出る）の2…〈続きらしい指示: CHAT-1223-EKS-20〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-19.md
 - CHAT-1223-CAP-03（着手 2026-12-23） 調べものの候補の出典を、別の問い合わせで自動で確かめ直す／判断: 試しの仕方を選んでほしい。「候補が間違っていたので却下した」行が候補タブの A・B・C に1行も無く、指示の答え合わせでは「間違った候補を見逃す割合」を測れな… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-03.md
+- CHAT-1223-AUT-09（着手 2026-12-23） 毎朝の運行で、前の日から変わったシートを見つけ、関係するページだけを作り直す／判断: 前提が食い違ったので、作る前に止まった。ページは「月曜か手動まで変わらない」のではなく、直近30日のうち23日は毎朝の運行が全ページを作り直していて（SNS … https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-09.md
 - CHAT-1223-ALY-06（着手 2026-12-23） 順位変動の「入替戦」の帯の字の色を直し、アクセシビリティの自動検査を週次の運行に入れる（CHAT-1223-ALY-05 の続き）／判断: 平野さんが https://github.com/retroeater/mj/actions/workflows/run-weekly.yml の Run w… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-06.md
 - CHAT-1223-ABT-04（着手 2026-12-23） /about/ の文面を3か所直し、プレビューで止まる（#740・#746、CHAT-1223-ABT-03 の続き）／判断: 3か所の文面でよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-04.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
