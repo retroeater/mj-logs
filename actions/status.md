@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 10:56 JST
+- 書き出した時刻: 2026-12-23 11:49 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -510,11 +510,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 11:47 | dynamic | cloudflare | in_progress | #7（51231465826） |  |
 | 2026-12-08 09:15 | dynamic | cloudflare | failure | #6（47952118519） | 1分26秒 |
 | 2026-12-08 09:15 | dynamic | cloudflare | success | #5（47952118063） | 0分49秒 |
 | 2026-12-02 07:44 | dynamic | cloudflare | success | #4（46762917566） | 0分49秒 |
 | 2026-11-02 07:27 | dynamic | cloudflare | success | #3（41357221104） | 0分51秒 |
-| 2026-10-18 22:25 | dynamic | cloudflare | success | #2（39131446560） | 0分37秒 |
 
 - #6 failure: ジョブ「Dependabot」 ステップ「Run Dependabot」
 
