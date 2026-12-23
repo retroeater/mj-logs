@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 19:15 JST（見た範囲: 2026-12-22 17:15 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 21:50 JST（見た範囲: 2026-12-22 19:50 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -49,7 +49,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1223-PRP-200.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PRP-200.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -134,43 +134,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-22 07:47 JST @claudeai（投稿） https://x.com/claudeai/status/2135145195868155910
-  > Some early experiments with Claude Opus 5.6 and Claude Sonnet 5.6: 
-  >
-  > 26 letters teach themselves to cross a room in a physics simulation, then they race. Built by @TylerNishida with Opus 5.6. https://t.co/3kDjhn3xAv
-  - リンク: https://x.com/claudeai/status/2135145195868155910/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145197570859121
-  > Claude Opus 5.6 takes on Opus 5.5 at dots and boxes, using a robot arm on a whiteboard at @Adom_Industries' electronics-prototyping lab. Opus 5.6 won 24 of 30 games. https://t.co/ZHlc6mBaqz
-  - リンク: https://x.com/claudeai/status/2135145197570859121/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145199773073510
-  > Claude Opus 5.5 and Claude Opus 5.6 got the same prompt for a dinosaur in a forest, made in 3D software. https://t.co/P92SepzcSJ
-  - リンク: https://x.com/claudeai/status/2135145199773073510/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145201278599414
-  > Opus 5.6 and Opus 5.5 each build the Golden Gate Bridge from dawn to night in 3D software with computer use, working only with a mouse and keyboard. https://t.co/0Aepzw1nYq
-  - リンク: https://x.com/claudeai/status/2135145201278599414/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145202864337094
-  > Opus 5.6 turned a whiteboard sketch of a community garden into an app prototype for planning and sharing the watering. (Claude generated the whiteboard too.) https://t.co/B6BTBeUFL2
-  - リンク: https://x.com/claudeai/status/2135145202864337094/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145204839497902
-  > Opus 5.6 checks whether a real circuit board works at @Adom_Industries' electronics-prototyping lab. It takes readings at 21 spots, double-checks one that looks off, then tunes the board's motor to three set speeds. https://t.co/zJFjdACCWQ
-  - リンク: https://x.com/claudeai/status/2135145204839497902/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145206483726410
-  > Get deep inside an animal cell with this 3D course, built by @kevin_t_ngo with Sonnet 5.6. https://t.co/bh3EZfQuCM
-  - リンク: https://x.com/claudeai/status/2135145206483726410/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145207641317587
-  > A fictional neighborhood bakery gets five different website designs (with a menu and pre-orders) by Opus 5.6. https://t.co/erAXDxcwJS
-  - リンク: https://x.com/claudeai/status/2135145207641317587/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145209017118991
-  > A circuit board that doubles as a motor. Opus 5.6 designed it in simulation against our checks and feedback, then reworked it when the casing changed. https://t.co/Mgl0Xcr8GD
-  - リンク: https://x.com/claudeai/status/2135145209017118991/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145210166251836
-  > A mechanical watch, built in 3D with Opus 5.6 to show how its parts work together. https://t.co/AA75q7dSh8
-  - リンク: https://x.com/claudeai/status/2135145210166251836/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145212263690320
-  > Claude Sonnet 5.6 and Sonnet 5.5 work through handwritten red-pen edits on the same 60 mock slides. Sonnet 5.6 got all 1,048 right, and Sonnet 5.5 missed 44. Five selected runs shown. https://t.co/1lw0tz9usX
-  - リンク: https://x.com/claudeai/status/2135145212263690320/video/1
-- 2026-12-22 07:47 JST @claudeai（返信） https://x.com/claudeai/status/2135145214217965960
-  > Claude Opus 5.6 and Claude Sonnet 5.6 are available today. What will you make?
 - 2026-12-23 01:10 JST @claudeai（投稿） https://x.com/claudeai/status/2135407515081064800
   > You can now save logins for the sites you use with Claude.
   >
