@@ -81,18 +81,75 @@ Chat-Ref: CHAT-1223-JBK-17
   - 最上位のフォルダ `study`: `navbar.js` の分岐（`/^\/(wayhome|exam|mtsuku|study|live)\//`）、`assets/nav.js` の `ASK_SECTION_DIRS`、`workers/ask/src/ask.mjs` の `SECTIONS`、`docs/notes/ask-worker.md` の表に入っている。足すものは無い
   - `regenerate-page.yml` の手動実行: run 51212038540（ref は work/1223-jbk、`check: true`、`target_page: study study_episodes`）が success。`check: 止まるページなし`。study・study_episodes とも「検査: 通りました（40回）」、警告は各3件（「別名」の行で変換後がシートに無い3件。生成は止まらない。名前はログに写さない）
   - 生徒の名前の入った回: 0/40（ジョブのログ「生徒の写真: 生徒の名前を入れた回はありません」）。名前は入った回から順に出す決定（2026-12-09）のとおり、0回でも進める
+- 手順2（段2の「変更」、1つの作業ブランチ）:
+  - 効果の見方（仮置き）: ほかの番組（帰り道・Mつく・プロテスト）は、自ドメインの計測（docs/notes/hit-worker.md）に専用の名前を足していない。`workers/hit/src/hit.mjs` の `SECTIONS` に前から `study` があり、一覧・各話とも `assets/hit.js` を読む（`grep -c hit.js` が study・mtsuku・exam・wayhome の一覧で各1）ので、`visit` の件数で見る形にそろえた。Search Console の公開前の数字は残していない（noindex で表示は無いはずという見込み。確かめていない）
+  - noindex: `scripts/lib/study.py` の `NOINDEX_TAG` を消し、`generate_study.py`・`generate_study_episodes.py` の `extra_head` から外した。「未公開」の docstring 3か所を公開の記述にした
+  - 文言（決定）: 一覧の説明文（`META.description`。meta description・og:description・本文の `.mj-lead` に出る）を「最新話から講師の名前等で検索できます。」、`HERO_DESC` を「…講師の名前等で振り返れます。」、検索欄の読み上げ（`build_filterbar_html` の aria-label）を「講師の名前等で絞り込み」にした。今の読み上げの文言は「講師の名前で絞り込み」で、決定の「講師の名前で検索できます」とは違った（JBK-15 のコメントで書いた事実）。「名前で」を「名前等で」にする決定の趣旨どおり、ほかの語は変えていない
+  - canonical: 一覧に自分自身の canonical（`canonical=study.LIST_URL`）を付けた。段2の項目「canonical は docs/notes/cloudflare.md の基準（#560）で決める」による。一覧はクエリを読まない（video-study.md「`?name=` は読まない」）ので基準では付ける側。#576 本文の「一覧なし（Mつくと同じ）」は 2026-10-31 の基準より前の記述で、今の Mつく・プロテストの一覧は自分自身を付けている。cloudflare.md の「付けないページ」から study/ の一覧を外し、「付けているページ」に足した（2026-11-01 の件数〈study/ 40〉は日付の付いた数なので変えていない）
+  - navbar: `navbar.js` の NAV_ITEMS の「番組」の「Mつく」の次に `{ label: '女流勉強会', href: '/study/' }` を足した。分岐（`/^\/(wayhome|exam|mtsuku|study|live)\//`）は前からある
+  - サイトマップ: `generate_study_episodes.py` に `build_sitemap()`（プロテストの関数と、コメントの語のほかは同じ）・`SITEMAP_PATH`・`main()` での書き出し・`--check` での組み立てを足した。`sitemap.xml` に `sitemap-study.xml` を足し、`update_sitemap_lastmod.py`（定数・`sitemap_for`・`sync_from_git`）、`.github/workflows/regenerate-page.yml`・`regenerate-sitemap.yml` の XML の確かめの一覧（とコメント）、`docs/notes/sitemap-lastmod.md`・`static-generation.md` の一覧に足した
+  - `llms.txt`: 「## 番組」の Mつく の次に入口の行、Optional のサイトマップの説明に `sitemap-study.xml`、各話の URL の形の行を足した。トップページの行の「番組（帰り道・プロテスト・Mつく）の新着」はトップの面の説明なので変えていない（トップの面は TOP の系列が足す決定）
+  - 転送: `_redirects` の `/study  /study/  301` と docs/notes/redirects.md の末尾スラッシュの行の `/study` は前から入っていた（変えていない）。置き換える旧ページは無い
+  - 文書: video-study.md（冒頭・サイトマップ・読み上げの文言・canonical の行）、static-generation.md（ページの一覧の2か所とサイトマップの段落）、handover.md の表の1行、cloudflare.md の canonical の2行、sitemap-lastmod.md
+  - テスト（変えた件と理由）:
+    - `test_study.py`: 一覧・各話の noindex がある検査を、無い検査にした（公開）。一覧の canonical が無い検査を、自分自身がある検査にした（上の基準）。説明文の期待値を「講師の名前等で」にし、`.mj-lead`・紹介文・読み上げの検査と「講師の名前で」が残らない検査を足した（決定）。`build_sitemap()` のテストを足した（プロテストのテストと同じ形）
+    - `test_navbar.py`: href の数 17 を 18 にした（navbar に1件足した）
+    - `test_top_page.py`: ≡ のメニューの「動画」のまとまりの並びに「女流勉強会」を足した（メニューのシートの検査。トップの「番組」の面とは別）
+    - `test_update_sitemap_lastmod.py`: patch する定数の一覧に `SITEMAP_STUDY` を足した
+  - 修正前のコードで落ちるか: origin/cloudflare の worktree に新しいテストを写して回し、`test_study` の3件が FAIL・`test_sitemap` が ERROR、`test_navbar`・`test_top_page` の各1件が FAIL、`test_update_sitemap_lastmod` の5件が ERROR（`SITEMAP_STUDY` が無い）になることを確かめた
+  - コミット: db93f85aec（変更）。push の後、`regenerate-page.yml` を本実行（run 51213727658、ref work/1223-jbk、`study study_episodes`、success）し、bot のコミット d4cd92d4bf（study/ の41ファイルと `sitemap-study.xml` の新規、42ファイル）が入った
+  - 生成物の確かめ: `grep -rl noindex study/` が0件、`study/index.html` の「講師の名前等で」が5か所・「講師の名前で」が0か所、canonical は `https://ryoei.pro/study/`、`sitemap-study.xml` は ElementTree で parse でき41件
+  - テスト: 生成物のコミットの後に `python3 -m unittest discover -s scripts/tests` で 4092件 OK（skipped 1）。生成の前は `test_inspect_gsc_urls` の1件が ERROR だった（`sitemap.xml` が指す `sitemap-study.xml` がまだ無いため。手元で仮に置くと通ることを確かめ、消した）
+  - ワークフローの手動実行: `regenerate-page.yml` は上の run 51213727658（変えた XML の確かめの段を通ってコミットまで動いた）。`regenerate-sitemap.yml` は run 51214117774（ref work/1223-jbk）が success、「変更なし」
+  - 生徒の名前: 生徒の名前を入れた回が0回なので、生成物・サイトマップ・llms.txt・ログのどこにも出ていない。サイトマップ・llms.txt は URL と固定の文言だけ
+  - ガイド文書の大きさ（作業ブランチ）: handover.md 23281・CLAUDE.md 23092・chat-side-operations.md 22767・instruction-template.md 9377 bytes。どれも警告域の下
+  - 未マージのブランチとの重なり（同じファイルの別の箇所のほかに、同じ行が2つある）:
+    - `scripts/tests/test_navbar.py` の `self.assertEqual(len(hrefs), 17)`: work/1221-top・work/1223-abt もそれぞれ 18 に変えている。どちらかの後に入ると 19 にする必要がある
+    - `docs/notes/static-generation.md` の「ページの一覧」の長い1行（254行目。全ページを1段落に並べた行）: work/1221-top・work/1223-abt は「はじめての方へ」「このサイトについて」の部分を、こちらは女流勉強会の部分を変えた。行としては重なる
+    - どちらも navbar に1件足すことに伴う変更で、平野さんの決定「後から入るほうが衝突を解く」の範囲と読んで止まらずに進めた。`navbar.js` の「番組」の並びの行には、どのブランチも触れていない
+  - 自己レビュー（新しい文脈のサブエージェント、1回）: 「要修正なし」。指摘と扱い:
+
+    | 指摘 | 扱い |
+    |---|---|
+    | 確認: cloudflare.md の「付けているページ（2026-11-01 の生成の後で 2,763件 … study/ 40）」は公開後に 41 になる | 意図どおり（日付の付いた時点の件数なので変えない） |
+    | 確認: 一覧のカードの `data-info` には、名前を入れた回の生徒の名前が入る（公開で検索エンジンにも見える） | 意図どおり（前からの仕様で、生成物のページの生徒の節と同じ扱い。今は0回） |
+    | 提案: regenerate-page.yml の377行目のコメントの行が長い | 見送り（コメントの行だけ。直すと差分が増える） |
+    | 提案: video-study.md の「未公開だったので旧 URL の転送は作っていない」に時点を明示 | 見送り（経緯として正しい） |
+
+- 手順3（プレビュー）:
+  - Workers Builds のプレビュー（作業ブランチの先頭 d4cd92d4bf の check-run「Workers Builds: mj」が success。URL はログに書かない）を curl（UA に mj-internal）で: `/study/`・各話 `/study/tahEI_Q93n4.html`・`/navbar.js`・`/sitemap-study.xml` が 200、`/study` は `/study/` へ 301。一覧の HTML に noindex は0件。プレビューの `navbar.js` に `'/study/'` が1件、`sitemap.xml` に `sitemap-study` が2件（コメントと loc）、`llms.txt` に `ryoei.pro/study/` が2件。応答ヘッダの `x-robots-tag: noindex` は `_headers` のプレビューのホストだけのルール（#114）で、プレビューの /mtsuku/ にも付く。本番の https://ryoei.pro/mtsuku/ には付かないことを確かめた
+  - Playwright（390×844・1280×900）: トップ・`/study/`・各話（part61）・`/mtsuku/`・`/houou/`・`/pro/`・`/live/`・`/title/` の8ページで、`window.mjNavItems` の「女流勉強会」の前が「Mつく」、≡ を開くと `/study/` の行が見える（`/study/` だけ `aria-current="true"`）。横のはみ出しなし、JS のエラー（pageerror）なし。一覧・各話・メニューのスクリーンショットを見て、崩れは無かった（一覧の紹介文は「…講師の名前等で振り返れます。」）
+  - 生徒の名前の入った回・メンバー限定の回は、今は0回なので確かめられなかった（`grep -l メンバー限定 study/*.html` の各話が0件）
+  - 段2の「公開後の確かめ」はマージの後の指示で行うので、行っていない
+  - #576 に結果をコメントした（本文・状態は変えない）
+- 決定: この指示の「決定（2026-12-23、平野さん）」の2件を docs/decisions/study.md「2026-12-23（CHAT-1223-JBK-17）」に足した
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 判断待ち
+- ブランチ: work/1223-jbk
+- ログ: https://github.com/retroeater/mj/blob/work/1223-jbk/docs/logs/CHAT-1223-JBK-17.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-jbk
+- 確認用URL: ターミナルへの最終報告に書く（プレビューの URL はログに書かない）
+- マージ: 未（「マージ: 判断待ちで止まる」のとおり）
+- issue: #576（着手中のコメント、プレビューまでの結果のコメント）
+- 判断が必要なこと:
+  - cloudflare へのマージの可否（プレビューを見たうえで）
+  - 一覧に自分自身の canonical を付けた（段2の項目「canonical は #560 の基準で決める」による。#576 本文の「一覧なし」とは違う）。このままでよいか
+  - 未マージの work/1221-top・work/1223-abt と同じ行が2つある（`scripts/tests/test_navbar.py` の href の数の行、`docs/notes/static-generation.md` のページの一覧の長い1行）。決定「後から入るほうが衝突を解く」の範囲として進めた。後から入るブランチは href の数を 19 にする必要がある
+- 未確認の項目:
+  - 効果の見方は仮置き（専用の名前は足さず、系統 `study` の `visit` の件数で見る。Search Console の公開前の数字は残していない）
+  - 生徒の名前の入った回・メンバー限定の回のプレビューでの見え方（今は0回）
+  - 平野さんの実機での見え方
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
+ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d05af98a.md
