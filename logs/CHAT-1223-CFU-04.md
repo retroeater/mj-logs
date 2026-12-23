@@ -75,6 +75,29 @@ Chat-Ref: CHAT-1223-CFU-04
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 指示欄の末尾は一致。同じ Chat-Ref のコミット・`work/1223-cfu-ask` は無し。雛形の行の欠けは無し。同じ目的の issue は無し（質問欄の上限・知らせで検索。#543 は Turnstile、#654 は週次の運用）。未マージの work/ で `workers/scheduler/`・`check-site-down.yml` を変えるものは無し。`docs/notes/github-actions.md`（1103-ryo5・1223-aut-sheets）と `docs/decisions/cloudflare.md`（1223-abt）を変えるものはあるが、別の箇所
+- 手順1（公式の文書、2026-12-23 に読んだ）
+  - Route の Worker を呼べるか: 呼べる。service binding は「公開の URL を通らずに」同じアカウントの Worker を呼ぶ仕組みで、Route の有無の条件は無い。普通の `fetch` では同じゾーンの Worker は error 1042（ https://developers.cloudflare.com/workers/runtime-apis/bindings/service-bindings/ ・ https://developers.cloudflare.com/workers/observability/errors/ ）。`fetch` にはホスト名つきの完全な URL を渡す
+  - 費用: 追加の要求の料金は無い。CPU 時間は両方の合計で数える（ https://developers.cloudflare.com/workers/platform/pricing/ 「Service bindings」）。1日 288 回の D1 の読み取り2本ずつ
+  - デプロイ: `wrangler.jsonc` に `services` を足すだけで、先の Worker（`mj-ask`）は同じアカウントに既にある。Secret・ダッシュボードの設定は要らず、今の設定のまま通る見込み
+- 「止めるもの」に当たるか: service binding は鍵・公開の入口・トークンの権限を増やさず、`mj-ask` の入口は元から誰でも呼べるので、「権限・鍵・Secret の変更」に当たらないとみて進める
+- 作業ブランチでの `check-site-down.yml` の手動実行（どちらも `dry_run` あり、success）
+  - `kind` が ask（51235651466）: ジョブ名「質問欄が1日の上限に達した」、「質問欄: /api/ask の受付は 2026-12-24T00:00:00+09:00 に再開」「知らせの文: 質問欄が1日の上限に達しました」
+  - 既定の page（51235655074）: ジョブ名「本番のページが開けない」、「ページ: /pro/ HTTP 500」「知らせの文: 本番のページが開けません」
+- テスト: Python 4170件 OK、`workers/scheduler` 62件 pass。入口のテストは、質問欄の確認が足されたので呼び出しの並びに質問欄を加えた（ページの見張り・起動の期待は変えていない）
+- 自己レビュー1回目（新しい文脈のサブエージェント）: 要修正 0 件
+
+| 提案 | 扱い |
+|---|---|
+| 結び付く先が無いとデプロイできない、は公式の文書に書いてある | 2段目で直す |
+| binding の名前が `wrangler.jsonc` と `index.mjs` でそろっているかのテスト | 2段目で足す |
+| 入口から全体の上限で本当に起動するかのテスト（試しの消し忘れを見つける） | 2段目で足す |
+| 試しは1回目を確かめたらすぐ2段目へ | そうする（試しは10分ごとの回だけにしてある） |
+
+- check-assets: success（実行 51235647781）
+
 <!-- guide-links -->
 ---
 
