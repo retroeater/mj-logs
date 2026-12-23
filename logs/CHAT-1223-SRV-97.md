@@ -135,18 +135,26 @@ Chat-Ref: CHAT-1223-SRV-97
 
 - 平野さんから受け取った文: `マージ可 CHAT-1223-SRV-97`
 - origin/cloudflare（PFM-11・GDI-13）を取り込んだ。衝突は `docs/decisions/site-review.md` の末尾に節を足しただけのもの。両方を残し、PFM-11 → SRV-97 の順に並べた。節の中身は変えていない。衝突の印は0
+- その後の EKS-22・MBF-03（docs だけ）も取り込んだ。衝突なし
+- テスト: 全件成功（Python 4,398件、JS 511件）。検査 run 51360001817 success
+- `scripts/lib/` を変えたので、全ページの試し再生成（dry_run、run 51360006777）を1回流した。変わったファイルは0件
+- 1回目の push の直前の確かめが「通らない」（ほかのセッションの push で進んだ）だったのに、コマンドのつなぎ方の誤りで push まで進んだ。git が拒否したので cloudflare は変わっていない。取り込み直し、確かめが通ってから push した
+- マージした: `69678b1751..317ba6b954`（Workers Builds の check-run success）
+- 本番の応答（12の URL と圧縮版の JS）はすべて 200。番組の一覧と読み込む JS は作業ブランチの版と一致
+- 本番の番組4ページで候補を選ぶ操作（390px）: 反映から約1分の1回目は /wayhome/ で候補が出ずに時間切れ。その後は3回続けて4ページとも正しく動き（1本・5本・29本・1本が、選んだ後の数と一致）、エラー0件。1回目は反映の途中で新旧のファイルが混ざったためと見ているが、断定はできない
+- マージ後の自動の再生成（run 51360967121）は成功し、差は出なかった
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-srv-suggest
 - ログ: https://github.com/retroeater/mj/blob/work/1223-srv-suggest/docs/logs/CHAT-1223-SRV-97.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-srv-suggest
-- 確認用URL: プレビューあり（URL は最終報告）。この版の印: `/wayhome/` の検索欄に「かつまた」と打つと、写真つきの「勝又健志 1本」が出る
-- マージ: 未（平野さんの判断待ち）
+- 確認用URL: https://ryoei.pro/wayhome/ （この版の印: `/wayhome/` の検索欄に「かつまた」と打つと、写真つきの「勝又健志 1本」が出る）
+- マージ: 済み（69678b1751..317ba6b954、2026-12-23）
 - issue: #734・#528・#529（結果をコメント）。どれも閉じていない
-- 判断が必要なこと:
-  - マージしてよいか（よければ「マージ可 CHAT-1223-SRV-97」）。見ていただくページと操作は次の表
+- 判断が必要なこと: なし（回答: マージ可）
+- 変わったページ:
 
     | ページと操作 | 直す前の形 | 正しいときに見える形 |
     |---|---|---|
@@ -158,9 +166,9 @@ Chat-Ref: CHAT-1223-SRV-97
     | `/houou/players/?name=チャップマン` の「通算」 | 同じ点に「最高」「ベスト」「ワースト」の3つ | 旗と「最高 +232.4」だけ |
     | `/pro/aki.nikaido.15/2026/` の「X に投稿」 | 両端が丸いボタン（高さ44px） | 角丸の四角、太字（高さ48px） |
     | `/houou/race/` を通信を切って別のリーグに替える | 「もう一度読み込む」は角丸10px・高さ44px | 角丸12px・高さ48px |
-    | `/saikyo/years/`（最強位が未定の年度） | 年度と › だけ | 「誰」の丸と灰色の「開催中」。**今はどの年度も最強位が決まっていて、プレビューでは見えない**（見本の画像を最終報告と一緒に渡した） |
+    | `/saikyo/years/`（最強位が未定の年度） | 年度と › だけ | 「誰」の丸と灰色の「開催中」。**今はどの年度も最強位が決まっていて、まだ見えない**（見本の画像を最終報告と一緒に渡した） |
 
-  - iPhone の実機で見ていただきたい操作: 番組のページの検索欄は最初の画面の下のほうにあるので、キーボードが出たときに候補がキーボードの上に見えるか／ひらがなを変換する前に候補が出て、押すと選べるか
+- iPhone の実機で見ていただきたい操作: 番組のページの検索欄は最初の画面の下のほうにあるので、キーボードが出たときに候補がキーボードの上に見えるか／ひらがなを変換する前に候補が出て、押すと選べるか
 - 番組ごとの候補の人数と、一覧の HTML の増えた量:
 
   | ページ | 候補（在籍者） | 候補に出さなかった人 | 増えた量（通信のときの圧縮の後） |
@@ -174,7 +182,6 @@ Chat-Ref: CHAT-1223-SRV-97
 - 外したもの: なし
 - 未確認の項目:
   - 上の iPhone の実機の操作
-  - マージすると、`scripts/lib/` を変えたため、自動の再生成が全ページで動く。変えたのは番組の一覧だけが使う関数なので、ほかのページは変わらない見込み（全ページでは流していない）
   - 仮置き: 補足は名前の後に「（対局者）」の形で出す／かっこなしの灰色の字／`assets/suggest.js` の `personRow()`（連盟プロの候補の旧名などと同じ形にした）
   - 仮置き: 番組の候補が出ている間は「該当する動画がありません」を出さず、閉じたら出す／すぐ出す／`video_wayhome.js` の `syncCount()`（放送対局と同じ動きにした）
   - 続きの指示の本数: CHAT-1223-SRV-94 → 95 → 96 → 97 で4本目
@@ -183,10 +190,10 @@ Chat-Ref: CHAT-1223-SRV-97
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 511a12ee）: https://github.com/retroeater/mj-logs/tree/main/guide/511a12ee
+ガイド文書（この版を写した時点の最新、mj 69678b17）: https://github.com/retroeater/mj-logs/tree/main/guide/69678b17
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/78274806.md
