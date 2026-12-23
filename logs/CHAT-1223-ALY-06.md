@@ -62,13 +62,59 @@ CHAT-1223-ALY-05 の判断待ちへの回答。検査で見つかった本物の
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 指示欄の末尾は一致。雛形の行は揃っている。同じ Chat-Ref のコミットは無し
+- 帯の2規則と run-weekly.yml を変えている未マージの work/ ブランチは無し。`docs/notes/github-actions.md` の別の箇所は 1103-ryo5・1223-aut-threat・1223-gdi-premerge が変えていた
+- 取り込みは2回。どちらも `docs/decisions/site-review.md` の追記どうしの衝突で、両方の節を日付・Chat-Ref の順に残した（1回目は「CHAT-1223-ALY-05」の節の後に「CHAT-1223-PFM-09」の節、2回目は「CHAT-1223-ALY-06」の節の後に「CHAT-1223-SRV-96」の節）。共通の末尾の行「作業中の回答: なし」は、それぞれの節に付けた
+
+### 1. 入替戦の帯
+- `.play-up`・`.play-down` の字を #0e1116 に固定（地 #fdba74 と 11.21:1、#7dd3fc と 11.34:1）。`style.min.css` を作り直した
+- 撮り比べ（SRV-96 を取り込んだ後の版で、4ページのすべてのリーグ、幅 390・1280px、明暗、Chromium、全48組）: 違ったのは12組で、違う画素はすべて入替戦の帯の中（上側の帯8・下側の帯4）。残り36組は全く同じ。上側の帯は女流桜花の今の期のデータで出ている
+
+### 2. 検査
+- 除いたもの（規則 `label-content-name-mismatch` だけ。ページと、見える字と名前の組まで照合する）: 順位変動の4ページの節のボタン、最強戦の卓の選手のカード。最強戦は 2011〜2026年の各年度3枚、計48ページでも違反0件
+- **CHAT-1223-ALY-05 の報告の訂正**: 節のボタンは「見える字を含むので誤検知」と書いたが、女流桜花の「PO」のボタンだけは、見える字「PO」が名前「プレーオフの終わりへ」に含まれない。誤検知とは言い切れない。指示では節のボタンとして除く対象なので除いた
+- 直した後の版: 58ページ×明暗の116回、約38秒で、除いたもののほかに違反0件、調べられない回0
+- **ランナーでの見逃しを見つけて直した**: check-assets のテストが落ち、ランナーの Chrome で暗い配色のコントラスト違反が出ないと分かった。ランナーには日本語の字体が無く、axe が日本語の字をアイコン用の字体と見なして、コントラストの検査から黙って外していた。絵文字の字体だけの状態で再現し、検査のページの中でこの推し量りを止めた。直した後は同じ状態でも、帯を直す前の CSS の 1.53:1 を見つける
+- 配色と幅が頼んだとおりに効いていないときは失敗にする。axe が判定できなかった要素（画像の上の字など）は、件数と理由だけを出す
+
+### 失敗が朝の確かめに出る道筋
+- CHAT-1223-ALY-05 で実物で確かめたとおり（2026-12-21 の run-weekly の失敗が、その朝 #506 に出ている）
+
+### 自己レビュー（2回）
+- 1回目: 要修正2件（後片付けの失敗で結果が消える、`/pro/compare/` が調べられない）と、任意の3件（テストの穴・全体の時間切れ・判定できなかった件数）を直した
+- 2回目（その後の差分）: 要修正なし。小さい指摘2件（件数の数え方・テストのコメント）を直した
+
+### テストと check-assets
+- 手元: Python 4339件 OK、JS 493件 pass
+- check-assets（632e5b1044、run 51303538570）: success、72秒。ランナーの Chrome で実際に違反を見つけるテストを含む。公開の対象に新しいファイルは無い（`scripts` は `.assetsignore` にある）
+- run-weekly の手動実行は、指示のとおり平野さんの起動を待つ。Code は起動していない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-aly-axe
+- ログ: https://github.com/retroeater/mj/blob/work/1223-aly-axe/docs/logs/CHAT-1223-ALY-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aly-axe
+- 確認用URL: なし（帯の色は、チャット側の画像で決定済み）
+- マージ: 未（run-weekly の手動実行を待っている）
+- issue: なし（#642 へのコメントはマージの後）
+- 判断が必要なこと:
+  - 平野さんが https://github.com/retroeater/mj/actions/workflows/run-weekly.yml の Run workflow で、ブランチに work/1223-aly-axe を選び、scheduled は付けずに起動する。成功を確かめたらマージしてよいか
+- 未確認の項目:
+  - ランナーでの `a11y` のジョブの所要時間。手元は約40秒。手動実行の結果で確かめる
+  - 女流桜花の順位変動の「PO」のボタンは、見える字「PO」が読み上げの名前「プレーオフの終わりへ」に入っていない。CHAT-1223-ALY-05 で誤検知と書いたのは誤りだった。指示のとおり検査からは除いた。直すなら、名前を「PO（プレーオフ）の終わりへ」のようにする別の指示が要る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 25f9fa35）: https://github.com/retroeater/mj-logs/tree/main/guide/25f9fa35
+ガイド文書（この版を写した時点の最新、mj 511a12ee）: https://github.com/retroeater/mj-logs/tree/main/guide/511a12ee
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md

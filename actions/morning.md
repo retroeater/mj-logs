@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 18:59 JST（見た範囲: 2026-12-22 16:59 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 19:03 JST（見た範囲: 2026-12-22 17:03 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -30,10 +30,9 @@
 - 2026-12-23 18:30 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51298508079
 - 2026-12-23 18:37 check-assets.yml failure（workflow_dispatch・work/1223-uix-entry）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51299728659
 - 2026-12-23 18:43 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51300841233
-- 2026-12-23 18:43 run-daily.yml queued（workflow_dispatch・work/1223-aut-threat） https://github.com/retroeater/mj/actions/runs/51300894805
+- 2026-12-23 18:43 run-daily.yml in_progress（workflow_dispatch・work/1223-aut-threat） https://github.com/retroeater/mj/actions/runs/51300894805
 - 2026-12-23 18:44 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51301021755
 - 2026-12-23 18:54 check-assets.yml failure（workflow_dispatch・work/1223-gdi-growth）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51303005101
-- 2026-12-23 18:57 security-check.yml in_progress（workflow_dispatch・work/1223-gdi-growth） https://github.com/retroeater/mj/actions/runs/51303550603
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -51,7 +50,6 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-ALY-06.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-06.md
 - CHAT-1223-AUT-10.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-10.md
 - CHAT-1223-GDI-11.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-11.md
 
@@ -261,6 +259,7 @@
 - CHAT-1223-EKS-20（着手 2026-12-23） 個人成績の「通算」のグラフの目盛りの頭の字の切れと「ワースト」の札の重なりを直してプレビューで止まり、サムネイルの枠（EKS-19 の A）が SRV の未マ…／判断: マージしてよいか。推奨は「よい」。ただし、止まる条件の「目盛りの短い選手の札が 2px より大きく動く」に文字どおりには当たる。余白がほぼ変わらない 696人… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-20.md
 - CHAT-1223-EKS-19（着手 2026-12-23） Safari に当たる WebKit で全種類のページを撮り、Chromium と違う崩れを洗い出して一覧にする（調べだけ。直さない）／判断: 下の一覧のどれを直すか。推奨は、表1の A（共通の CSS の1か所で 153 ページに効く）と、表4の1（目盛りの「+」が切れる。両方のブラウザで出る）の2…〈続きらしい指示: CHAT-1223-EKS-20〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-19.md
 - CHAT-1223-CAP-03（着手 2026-12-23） 調べものの候補の出典を、別の問い合わせで自動で確かめ直す／判断: 試しの仕方を選んでほしい。「候補が間違っていたので却下した」行が候補タブの A・B・C に1行も無く、指示の答え合わせでは「間違った候補を見逃す割合」を測れな… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-03.md
+- CHAT-1223-ALY-06（着手 2026-12-23） 順位変動の「入替戦」の帯の字の色を直し、アクセシビリティの自動検査を週次の運行に入れる（CHAT-1223-ALY-05 の続き）／判断: 平野さんが https://github.com/retroeater/mj/actions/workflows/run-weekly.yml の Run w… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-06.md
 - CHAT-1223-ABT-04（着手 2026-12-23） /about/ の文面を3か所直し、プレビューで止まる（#740・#746、CHAT-1223-ABT-03 の続き）／判断: 3か所の文面でよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-04.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
 - CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか〈続きらしい指示: CHAT-1214-ITJ-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-ITJ-04.md
