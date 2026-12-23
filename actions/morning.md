@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 18:38 JST（見た範囲: 2026-12-22 16:38 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 18:42 JST（見た範囲: 2026-12-22 16:42 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,9 +29,9 @@
 - 2026-12-23 14:06 check-assets.yml failure（workflow_dispatch・work/1223-abt）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51253038501
 - 2026-12-23 16:19 check-assets.yml failure（workflow_dispatch・work/1223-aut-threat）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51274740956
 - 2026-12-23 18:30 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51298508079
-- 2026-12-23 18:37 check-assets.yml in_progress（workflow_dispatch・work/1223-uix-entry）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51299728659
-- 2026-12-23 18:37 check-assets.yml queued（workflow_dispatch・work/1223-aut-threat） https://github.com/retroeater/mj/actions/runs/51299847487
-- 2026-12-23 18:37 fetch-cyber-forecast.yml in_progress（workflow_dispatch・work/1223-aut-threat） https://github.com/retroeater/mj/actions/runs/51299857049
+- 2026-12-23 18:37 check-assets.yml failure（workflow_dispatch・work/1223-uix-entry）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51299728659
+- 2026-12-23 18:40 check-assets.yml in_progress（workflow_dispatch・work/1223-aut-threat） https://github.com/retroeater/mj/actions/runs/51300407762
+- 2026-12-23 18:40 fetch-cyber-forecast.yml in_progress（workflow_dispatch・work/1223-aut-threat） https://github.com/retroeater/mj/actions/runs/51300417478
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -52,7 +52,6 @@
 - CHAT-1223-ALY-06.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-06.md
 - CHAT-1223-AUT-10.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-10.md
 - CHAT-1223-EKS-20.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-20.md
-- CHAT-1223-UIX-13.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-13.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -259,7 +258,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1223-UIX-12（着手 2026-12-23） サイトのトップに、連盟プロ・タイトル戦・放送対局への入口（数字の入ったタイル）を足し、プレビューで止まる／判断: cloudflare へマージしてよいか（推奨: マージする。止まる条件に当たるものは無い）〈続きらしい指示: CHAT-1223-UIX-13〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-12.md
+- CHAT-1223-UIX-13（着手 2026-12-23） トップの入口のタイルを中央揃えにし、数字を大きく・単位を灰色にする（CHAT-1223-UIX-12 の続き、プレビューで止まる）／判断: 放送対局の数を読む先を、`live/search.json` から `live/rows.json` へ直してよいか（推奨: 直す。別の指示で元のファイルが移… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-13.md
 - CHAT-1223-TDS-01（着手 2026-12-23） 個人成績の説明文を選手ごとに変え、`view=` 違いを1つの URL にまとめ、鳳凰戦「順位変動」と最強戦トップの title・説明文を変える／判断: マージの可否。公開済みの2ページ（鳳凰戦「順位変動」・最強戦トップ）の末尾の説明文が変わる。よければ、このセッションに「マージ可 CHAT-1223-TDS-… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-TDS-01.md
 - CHAT-1223-SRV-96（着手 2026-12-23） アイコンの差し替え・Bootstrap の表示とコメントの削除・JS の圧縮・デザインの値をそろえる直し・写真の読み込みを1本で入れ、プレビューで止める（#7…／判断: 下の「見ていただくページ」を見て、マージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-96.md
 - CHAT-1223-MBF-02（着手 2026-12-23） 連盟プロの絞り込みで、「戻る」を押すと開いたシートだけが閉じるようにする（試し）／判断: iPhone の Safari で次の操作を試し、問題が無ければ cloudflare へマージしてよいか（推奨: 試して問題が無ければマージ）。準備: プレ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-02.md
