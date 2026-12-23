@@ -137,23 +137,25 @@ Chat-Ref: CHAT-1223-UIX-11
 - プレビュー: nav.js・pro.js・style.min.css・/pro/・トップが作業ツリーと一致
 - check-assets（`630e956741`）: success
 
+### マージ（「マージ可」を受けて）
+
+- 平野さんから「マージ可 CHAT-1223-UIX-11」を受け取った（2026-12-23）。「途中で右端に重なるのをこのままでよいか」の問いが残っていたので、マージせずに聞き返し、重なりをそのままにしてマージする可否を尋ねた。再び「マージ可 CHAT-1223-UIX-11」を受け取り、そのまま進めてよいとの回答と読んだ
+- cloudflare を取り込んだ。衝突は `docs/decisions/site-review.md` の追記どうしだけで、両方の節を残した。コードの衝突は無し
+- 取り込んだ後にやり直した検査: Python 4,246件・JS 469件・Worker 504件、失敗0。6ページを 390px・1280px で開き、ボタンの出方は前と同じ。check-assets は success（`8efed7901e`）
+- push の範囲: `0c47102ed2..8efed7901e`（work/1223-uix-totop -> cloudflare）
+- 本番: Workers Builds は success。nav.js・pro.js・style.min.css・/pro/ が作業ツリーと一致。マージ後の自動の再生成は success で、新しいコミットは無し（差0）
+- #804 は状況のラベルを外して閉じた
+
 ## 報告
 
-- 状態: 判断待ち / 続き: なし
+- 状態: 完了
 - ブランチ: work/1223-uix-totop
-- ログ: https://github.com/retroeater/mj/blob/work/1223-uix-totop/docs/logs/CHAT-1223-UIX-11.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-UIX-11.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-uix-totop
-- 確認用URL: プレビューあり（URL は最終報告）。見るページは下の「判断が必要なこと」
-- マージ: 未（平野さんの判断待ち）
-- issue: #804（起票、着手・判断待ちのコメント）
-- 判断が必要なこと:
-  - cloudflare へマージしてよいか（推奨: マージする。止まる条件に当たるものは無い）。見るとよいページ:
-    - `/pro/`: 1画面分送ると右下にボタンが1つだけ出る。押すと先頭へ戻る（前と同じ）
-    - `/jwrc/race/`: ボタンが右端のポイントに重なる（数字が隠れるのはここが一番目立つ）
-    - `/saikyo/2025/`: ボタンが「優勝」の印と行の › に重なる
-    - `/r/`: 濃い地に橙の矢印（ほかのページは白か黒の地に青）
-    - `/wayhome/`: メニューバーが上に残るので、ボタンは出ない
-  - 途中で右端の数字や印に重なるのを、このままでよいか（推奨: このまま。少し送れば見え、一番下では隠れない）
+- 確認用URL: 本番 https://ryoei.pro/jwrc/race/ 。印: 1画面分より下へ送ると、右下に丸い上向きの矢印が出る（`/wayhome/` では出ない）
+- マージ: 済（8efed7901e）
+- issue: #804（起票・クローズ）
+- 判断が必要なこと: なし（回答: マージ可。右端の重なりはそのまま）
 - 未確認の項目:
   - iPhone の実機での見え方（Chromium で確かめた）
   - 仮置き: AI 検索の欄を開いている間は、長い答えを送ってもボタンを出さない（指示の「欄を開いたとき前に出ない」に合わせた）
@@ -162,10 +164,10 @@ Chat-Ref: CHAT-1223-UIX-11
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/994aeef7.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
