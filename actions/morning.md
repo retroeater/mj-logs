@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 09:08 JST（見た範囲: 2026-12-22 07:08 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 09:12 JST（見た範囲: 2026-12-22 07:12 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -25,7 +25,7 @@
 - 2026-12-23 03:39 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138742400
 - 2026-12-23 08:36 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-aiv-utm）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51199290302
 - 2026-12-23 08:58 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-aiv-utm）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51203096628
-- 2026-12-23 09:07 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1223-aiv-utm） https://github.com/retroeater/mj/actions/runs/51204782192
+- 2026-12-23 09:08 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1223-aiv-utm） https://github.com/retroeater/mj/actions/runs/51204864311
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
