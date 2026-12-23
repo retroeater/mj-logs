@@ -104,13 +104,43 @@ Chat-Ref: CHAT-1223-AUT-11
 | 1 | 要修正なし。提案: 古い説明が残っている所 | 文書とテストのコメントは直した。スクリプト・`regenerate-page.yml` のコメントは上のとおり残した |
 | 2 | 要修正なし。提案: 帰り道の新しい回は、毎朝の再生成だけでは出ない | `top-page.md` に書いた。`video-exam.md` の「週次の再生成で反映」も直した（どちらも文書だけ） |
 
+- run-daily の手動実行（`scheduled` なし、run 51386198912、02:05 JST までに終了）: 全体は success。`sns / update` は success、`sns / regenerate` は skipped（今までどおり）。`logs` も success
+  - この実行が、最強戦の再生成（手動でも書く）の一部として、作業ブランチの `workers/ask/data-schedule.json` の日付を 12-24 に進めた。作業と関係しないので cloudflare の版に戻した
+- check-assets: 1回目（run 51389552533）は失敗。落ちたのは `workers/ask/test/next.test.mjs` の「決定戦・リーグ・ランキング →…」の1件で、上の 12-24 の予定のデータのため。cloudflare の版のデータでは通り、cloudflare に 12-24 のデータだけを入れても落ちるので、今回の変更とは関係しない（#713 に、ほかのセッションが 12-24 01:42 JST に同じ見込みを記録済み）。戻した後の run 51390427054・取り込んだ後の run 51390790215 は success
+- 取り込んだ後の全テスト 4405件・失敗0、JS pass 545・fail 0、`workers/ask/test` pass 417・fail 0
+- 取り込みに衝突は無い
+
+### マージ
+
+- `check_before_merge.py merge` を通して push した。範囲 `211ce73fc5..06acbd4056`
+- cloudflare の先端の check-run「Workers Builds: mj」 は success
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aut-daily
+- ログ: docs/logs/CHAT-1223-AUT-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/211ce73fc5...06acbd4056
+- 確認用URL: なし（見た目は変わらない）
+- マージ: 済み（`211ce73fc5..06acbd4056`）。毎朝の定期実行だけ、SNS の値が変わらない朝も、SNS の更新が失敗した朝も、全ページを作り直す。手動・月次の動きは変わらない
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 定期の運行での実物は未確認。12-24 04:00 JST の run-daily の実行で、次を見る
+    - ジョブ `sns / regenerate`（中の `regenerate-page.yml` のジョブを含む）が skipped でなく動き、success になっているか
+    - 値が変わらなかった朝かどうかは、ジョブ `sns / update` のログの「- ページが使う値(ID・画像URL)が変わった人: 0」の行で分かる。0 でない朝は前の形でも動くので、確かめにならない。0 の朝が来るまで見る（直近30日では7日）
+  - 使用量の増えは月35〜45分ほどの見込み（45日分の実測から。30日分なら30〜35分）。実際の値は月が明けてから見る
+  - 12-24 の run-daily では、上の Worker のテストの1件が落ちる見込み（この指示とは関係しない。#713 に記録済み）。ほかの作業のマージ前の check-assets も、直るまで同じ1件で止まりうる
+  - 帰り道の新しい回は、毎朝の再生成だけでは出ない（YouTube の情報の取得が月曜だけのため。今までどおり）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
+ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/860be6ae.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md

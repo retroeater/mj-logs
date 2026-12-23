@@ -146,7 +146,7 @@ Chat-Ref: CHAT-1223-TDS-01
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1224-TDS-02
 - ブランチ: work/1223-tds
 - ログ: https://github.com/retroeater/mj/blob/work/1223-tds/docs/logs/CHAT-1223-TDS-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-tds
@@ -157,8 +157,8 @@ Chat-Ref: CHAT-1223-TDS-01
   - マージの可否。公開済みの2ページ（鳳凰戦「順位変動」・最強戦トップ）の末尾の説明文が変わる。よければ、このセッションに「マージ可 CHAT-1223-TDS-01」
 - 未確認の項目:
   - 仮置き: 終わった期の成績が無い49名も、末尾の「期ごと・節ごとの得点と順位を掲載。」を残す／ほかの案: この49名だけ末尾の文を出さない／戻し方: `playerDescription()` の最後の行に条件を足す
-  - 仮置き: タイトル保持者は画面のチップに合わせ「現在鳳凰位」「現在桜花」（「リーグ」を付けない）／ほかの案: 触れない／戻し方: 同じ関数の1行
-  - 仮置き: 最高到達は期と回数を省く（「2位」「予選通過」）／ほかの案: 「予選通過 5回」と回数を残す／戻し方: 同じ関数の1行
+  - 仮置き: タイトル保持者は画面のチップに合わせ「現在鳳凰位」「現在桜花」（「リーグ」を付けない）／ほかの案: 触れない／戻し方: 同じ関数の1行 → 置き換え: CHAT-1224-TDS-02
+  - 仮置き: 最高到達は期と回数を省く（「2位」「予選通過」）／ほかの案: 「予選通過 5回」と回数を残す／戻し方: 同じ関数の1行 → 置き換え: CHAT-1224-TDS-02
   - Google が JS で入れた説明文と canonical を採るかは、ここからは確かめられない。マージの後、平野さんが Search Console の URL 検査（ライブテスト）で個人成績の `?name=…&view=…` の URL を1つ見れば分かる
   - JPMLリーグは個人成績のページがまだ無いため、実データでは見ていない（仕組みは WRCリーグと同じ設定）
 - エラー: なし
@@ -166,10 +166,10 @@ Chat-Ref: CHAT-1223-TDS-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md

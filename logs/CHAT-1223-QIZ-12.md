@@ -139,6 +139,11 @@ docs/decisions/quiz.md の 2026-12-17（CHAT-1218-QIZ-05）の「強さは人数
 - 取り込み後: `python3 -m unittest discover -s scripts/tests` OK（skip 1）、`node --test scripts/tests/js/*.test.js` 545 pass。公開の形のトップを取り込み後の index.html から作り直し、Chromium 360px で①415通りが2行・カード 83px 一定（中身の入る前後で下の欄の位置 388px のまま）
 - check-assets（作業ブランチの手動実行）: 274ec35deb の後の 78e1c61be7 で success（run 51388766541）、取り込み後の 0822102cbb で success（run 51390046719）
 - 「止めるもの」（docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」）: 公開・メニュー・サイトマップ なし（`LAUNCH_DAY = None`・noindex のまま、llms.txt・navbar・sitemap は触れていない）、公開中のページの見た目 変わらない（トップの今日の一問の節は未公開の間 hidden で、カードの要素が無いので規則が当たらない）、費用 なし、データの削除 なし（消えるのは先の日の OGP 画像の差し替えだけ）、ガイド文の規則 なし（static-generation.md はページの説明の置き換え、decisions は記録）、hook・権限・鍵 なし → 当たらない
+- `check_before_merge.py merge` が「origin/cloudflare が HEAD の祖先でない」で止めた（work/1223-abt の /about/ の公開など 37 コミット）→ 2回目の `git merge origin/cloudflare`（71042eb717）。衝突は `docs/notes/static-generation.md` の「ページの一覧」の隣り合う2行（相手は「このサイトについて」の行、こちらは「今日の一問」の行。今日の一問の行は相手の側では変わっていない）。両立する衝突として両方を残した。解いた結果は次の2行の順（相手の about の行のあと、こちらの今日の一問の行）:
+  - `| ビルド時生成（サブディレクトリ、「このサイトについて」） | 1 | `about/index.html`（URL は `/about/`、…）。運営者・情報の扱い・クレジットの1枚（連絡先は載せない。2026-12-24 の決定）。…`（cloudflare のまま）
+  - `| ビルド時生成（サブディレクトリ、「今日の一問」） | 2＋日ごとのページ … `scripts/generate_quiz_pages.py` が pro/・title/ の生成物（…`title/search.json`〈決勝の順位〉…）を読み、「今日の選手は誰？」（ヒント5つ。①は3人以下の一撃…）…`（この指示のまま）
+  - `docs/decisions/quiz.md`・`scripts/regenerate.py`・`scripts/tests/test_top_page.py` は自動で合わさった
+- 取り込み後: Python のテスト OK（skip 1）、JS 545 pass。quiz を作り直して差分なし（書き直した 0・描いた 0）
 
 <!-- guide-links -->
 ---
