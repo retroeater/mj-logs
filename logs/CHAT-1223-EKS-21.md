@@ -64,6 +64,77 @@ Chat-Ref: CHAT-1223-EKS-21
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 指示欄の末尾は、指示文の最後の行と一致。同じ Chat-Ref のコミットなし。#819 は open で、ほかのセッションの着手中のコメントなし
+- 未マージのブランチで assets/league.js を変えているのは work/1223-tds だけ。変えているのは別の箇所で、`trendChart()`・`label()`・`TREND`・`TREND_CHAR_W` には触れていない
+
+### 取り込みと圧縮版
+- `origin/cloudflare`（1b78d4eaeb）を衝突なしで取り込んだ（156dffcc1d）。assets/league.js は EKS-20 の版（93d6af530d）のまま
+- `python3 scripts/build_js_min.py` で assets/league.min.js を作り直した（65a8956d9a）。ほかの `*.min.js` は変わらない。cloudflare との差は、league.js・league.min.js・検査・docs だけ
+
+### 計測（取り込んだ後の中身。league.min.js を読むページ、390px、全選手 1,379人）
+
+| ブラウザ・書体 | 版 | 目盛りの左が切れる | 札の右が切れる | 札が目盛りに重なる | 札どうしが重なる | 札が点にかかる（点の数） |
+|---|---|---|---|---|---|---|
+| WebKitGTK（素） | cloudflare | 1,183 | 153 | 55 | 117 | 555（706） |
+| | 直した後 | 0 | 0 | 0 | 0 | 500（645） |
+| Chromium（素） | cloudflare | 69 | 0 | 54 | 115 | 550（697） |
+| | 直した後 | 0 | 0 | 0 | 0 | 495（632） |
+| WebKitGTK（そろえた） | 直した後 | 0 | 0 | 0 | 0 | 500（644） |
+| Chromium（そろえた） | 直した後 | 0 | 0 | 0 | 0 | 500（645） |
+
+- 選手ごとの字・線・点の位置は、前も後も、EKS-20 で測った値と1人も違わない
+
+### テスト・検査・レビュー
+- Python 4,370件（1件 skip）・JS 499件とも通過。check-assets は 65a8956d9a で success（run 51338231746）。その後に足したのは docs だけ
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 指摘なし。league.js と league.min.js は構文木が完全に一致し、取り込みで巻き戻った変更も無い
+- docs/logs/CHAT-1223-EKS-20/ の画像5枚を消した
+
+### マージと本番
+- cloudflare への push の範囲: `1b78d4eaeb..902b946985`
+- 本番のビルド（Workers Builds: mj）は success。約1分で、本番の `/assets/league.min.js` が作業ブランチのものと同じになった
+- ページの再生成は動かなかった（見込みどおり）
+- 本番を WebKitGTK の 390px で開いた（グラフの枠の左端が 0）:
+  - `houou/players/?name=佐々木寿人&view=total`: 左上の「+1729.9」の左端が 0.5。画像でも「+」から読める
+  - `ouka/players/?name=仲田加南&view=total`: 「+1204.4」が 0.5、「▲116.5」が 3.9。「ワースト」の札は左端の点の右にあり、目盛りに重ならない
+- #819 に結果と残ることを書き、「状況: 対応中」を外して閉じた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-eks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-EKS-21.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-eks
+- 確認用URL: なし（マージ済み。本番で確かめた）
+- マージ: 済（902b946985。範囲は `1b78d4eaeb..902b946985`）
+- issue: #819（結果を書いて閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実機の iPhone の字体で全選手を測ってはいない（#819 に残ることとして書いた）
+- エラー: なし
+
+### 取り込んだ後の計測（390px、全選手 1,379人。人数）
+
+| | WebKitGTK 前 → 後 | Chromium 前 → 後 |
+|---|---|---|
+| 目盛りの頭の字が枠からはみ出す | 1,183 → 0 | 69 → 0 |
+| 札が目盛りに重なる | 55 → 0 | 54 → 0 |
+| 札どうしが重なる | 117 → 0 | 115 → 0 |
+
+- 選手ごとの値は、EKS-20 で測ったものと1人も違わない
+
+### マージの範囲
+- assets/league.js と、作り直した assets/league.min.js（ページが読む版）、検査1本、docs。取り込みの衝突なし、レビューの指摘なし
+
+### 本番で見た結果（WebKitGTK 390px）
+- 鳳凰戦の佐々木寿人の「通算」: 左上の目盛りが「+1729.9」と読める
+- 女流桜花の仲田加南の「通算」: 「+1204.4」「▲116.5」が切れず、「ワースト」の札が目盛りに重ならない
+
+### 次に入れる側の注意
+- work/1223-tds を取り込むときは、assets/league.js のテスト用の1行（`module.exports`）が衝突する。両方の名前を並べて解き、`python3 scripts/build_js_min.py` で league.min.js を作り直す
+
 <!-- guide-links -->
 ---
 
