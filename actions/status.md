@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 11:57 JST
+- 書き出した時刻: 2026-12-23 12:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,13 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 11:59 | workflow_dispatch | work/1223-cap | success | #3214（51233258827） | 1分04秒 |
+| 2026-12-23 11:57 | workflow_dispatch | work/1223-abt | success | #3213（51232973390） | 1分10秒 |
+| 2026-12-23 11:56 | workflow_dispatch | work/1223-xpi | success | #3212（51232890609） | 0分51秒 |
 | 2026-12-23 11:54 | workflow_dispatch | work/1223-cap | success | #3211（51232597713） | 0分59秒 |
 | 2026-12-23 11:54 | workflow_dispatch | work/1223-uix-totop | success | #3210（51232553375） | 1分12秒 |
-| 2026-12-23 11:54 | workflow_dispatch | work/1223-abt | success | #3209（51232521355） | 0分59秒 |
-| 2026-12-23 11:50 | workflow_dispatch | work/1223-uix-totop | success | #3208（51231864198） | 1分04秒 |
-| 2026-12-23 11:49 | workflow_dispatch | work/1223-uix-totop | failure | #3207（51231727436） | 1分01秒 |
-
-- #3207 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -61,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 12:00 | check_run | cloudflare | skipped | #4945（51233395241） | 0分01秒 |
+| 2026-12-23 11:58 | check_run | cloudflare | skipped | #4944（51233140052） | 0分01秒 |
+| 2026-12-23 11:58 | check_run | cloudflare | skipped | #4943（51233094557） | 0分01秒 |
+| 2026-12-23 11:57 | check_run | cloudflare | skipped | #4942（51232999598） | 0分08秒 |
 | 2026-12-23 11:55 | check_run | cloudflare | skipped | #4941（51232689608） | 0分01秒 |
-| 2026-12-23 11:55 | check_run | cloudflare | skipped | #4940（51232656096） | 0分01秒 |
-| 2026-12-23 11:54 | check_run | cloudflare | skipped | #4939（51232534772） | 0分09秒 |
-| 2026-12-23 11:51 | check_run | cloudflare | skipped | #4938（51232027132） | 0分01秒 |
-| 2026-12-23 11:50 | check_run | cloudflare | skipped | #4937（51231928048） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -354,11 +352,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 11:59 | workflow_dispatch | work/1223-cap | success | #284（51233261831） | 0分21秒 |
+| 2026-12-23 11:58 | workflow_dispatch | cloudflare | success | #283（51233083542） | 0分37秒 |
 | 2026-12-23 10:43 | workflow_dispatch | work/1223-cap | success | #282（51221112436） | 1分22秒 |
 | 2026-12-23 10:34 | workflow_dispatch | work/1223-xpi | success | #281（51219694556） | 0分35秒 |
 | 2026-12-23 10:29 | workflow_dispatch | work/1223-cap | success | #280（51218792199） | 1分24秒 |
-| 2026-12-23 10:27 | workflow_dispatch | work/1223-cap | success | #279（51218454967） | 1分22秒 |
-| 2026-12-23 10:24 | workflow_dispatch | work/1223-cap | success | #278（51218065769） | 0分32秒 |
 
 ## run-daily.yml
 
@@ -382,7 +380,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 11:54 | workflow_dispatch | work/1223-cap | in_progress | #19（51232600682） |  |
+| 2026-12-23 11:54 | workflow_dispatch | work/1223-cap | success | #19（51232600682） | 3分22秒 |
 | 2026-12-23 10:24 | workflow_dispatch | work/1223-cap | success | #18（51218079757） | 3分39秒 |
 | 2026-12-23 01:54 | workflow_dispatch | work/1222-sim | success | #17（51115544426） | 3分39秒 |
 | 2026-12-23 01:27 | workflow_dispatch | work/1223-snr | success | #16（51109607983） | 4分48秒 |
