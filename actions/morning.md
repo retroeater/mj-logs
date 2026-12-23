@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 16:44 JST（見た範囲: 2026-12-22 14:44 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 16:48 JST（見た範囲: 2026-12-22 14:48 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,7 +29,6 @@
 - 2026-12-23 12:34 regenerate-page.yml failure（workflow_dispatch・work/1223-prp）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51238872846
 - 2026-12-23 14:06 check-assets.yml failure（workflow_dispatch・work/1223-abt）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51253038501
 - 2026-12-23 16:19 check-assets.yml failure（workflow_dispatch・work/1223-aut-threat）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51274740956
-- 2026-12-23 16:40 regenerate-page.yml in_progress（workflow_dispatch・work/1223-srv-bundle） https://github.com/retroeater/mj/actions/runs/51278301028
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -46,7 +45,6 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-ALY-05.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-05.md
 - CHAT-1223-PFM-09.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-09.md
 - CHAT-1223-SRV-96.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-96.md
 
@@ -133,14 +131,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-22 04:45 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135099285721289000
-  > Happy holidays! We’re giving you up to 2x usage until Jan 3, 4pm PT ❄️
-  >
-  > You get it automatically if you’re on an eligible Pro, Max, Ultra or Team plan and your account was created before Dec 21, 10am PT. Have fun with Opus 5.6!
-  >
-  > Terms apply https://t.co/xUvbHC5Y9I https://t.co/4kcW8Cnlfs
-  - リンク: https://support.claude.com/en/articles/19096155-holiday-2026-usage-promotion
-  - リンク: https://x.com/ClaudeDevs/status/2135099285721289000/video/1
 - 2026-12-22 04:52 JST @claudeai（引用・返信） https://x.com/claudeai/status/2135101202266481127
   > One last thing: for the holidays, we’re increasing usage limits up to 2x on eligible paid plans until Jan 3, 4pm PT. Details and terms below.
   >
@@ -294,6 +284,7 @@
 - CHAT-1223-EKS-19（着手 2026-12-23） Safari に当たる WebKit で全種類のページを撮り、Chromium と違う崩れを洗い出して一覧にする（調べだけ。直さない）／判断: 下の一覧のどれを直すか。推奨は、表1の A（共通の CSS の1か所で 153 ページに効く）と、表4の1（目盛りの「+」が切れる。両方のブラウザで出る）の2… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-19.md
 - CHAT-1223-CAP-03（着手 2026-12-23） 調べものの候補の出典を、別の問い合わせで自動で確かめ直す／判断: 試しの仕方を選んでほしい。「候補が間違っていたので却下した」行が候補タブの A・B・C に1行も無く、指示の答え合わせでは「間違った候補を見逃す割合」を測れな… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-03.md
 - CHAT-1223-AUT-08（着手 2026-12-23） 朝の報告が見ている脅威情報を、毎朝の運行で取って mj のジョブのログに出す／判断: テストの例1つを直してからマージしてよいか。空白の連続で遅くなる不具合は直っているが、その再発を見つけるはずのテストが、直す前のコードでも通る。推奨: 例を照… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-08.md
+- CHAT-1223-ALY-05（着手 2026-12-23） 週次の運行に、アクセシビリティの自動検査（axe-core）を足す（案11）／判断: 1. 本物の違反が1件: 女流桜花の順位変動（/ouka/race/）の「入替戦」の帯が、暗い配色で 1.53:1（規則 color-contrast、要素 … https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-05.md
 - CHAT-1223-ABT-04（着手 2026-12-23） /about/ の文面を3か所直し、プレビューで止まる（#740・#746、CHAT-1223-ABT-03 の続き）／判断: 3か所の文面でよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-04.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
 - CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか〈続きらしい指示: CHAT-1214-ITJ-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-ITJ-04.md
