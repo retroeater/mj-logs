@@ -138,6 +138,31 @@ WwQaITGAbaI	part75	大和	福島佑一、阿久津翔太、渡邉浩史郎
 | 確かめ: ランダムな入力 3,000組×2で、生成（`attach_videos()`）と `count_overrides()` の食い違いは0件 | — |
 | 書き方の提案: `book.records()` に空の必須見出しを渡す理由のコメント | 見送り（直前の検査で分かる） |
 
+### マージ
+
+- 直した版（6e6ea20270）の check-wayhome.yml の dry_run は success（`study_notice` は書かない、`notice` は skipped）
+- 1回目の取り込みは衝突なし。テスト 4075件・失敗0、JS は pass 439・fail 0
+- push の直前に cloudflare が進んだので取り込み直した（衝突なし）。層1の古い行を週1回消す変更（#801、CHAT-1223-YTA-04）が入ったが、動画ごとの最新の行は残るので影響しない（女流勉強会は42件のまま）。テスト 4079件・失敗0、JS は pass 439・fail 0
+- 09:01 JST に push: `0a3852e415..26589b139b  work/1223-aut-notice -> cloudflare`
+- 26589b139b の Workers Builds は mj・mj-scheduler とも success
+- #580・#700 を閉じ（「状況:」のラベルは付いていなかった）、#577 に済んだ部分と残りをコメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aut-notice
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AUT-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aut-notice
+- 確認用URL: なし（公開するページは変えていない）
+- マージ: 済（26589b139b）
+- issue: #580（クローズ）、#700（クローズ）、#577（開いたまま。残りは「放送枠URL」の列と自動の切り替えなど）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 2026-12-24 04:00 JST の運行で、常設 issue「女流勉強会の新しい回」ができること。それまでに平野さんがタブに足さなければ、part74（k1qvNP4p-Kg）と part75（WwQaITGAbaI）の2件が載る
+  - 同じ朝の morning.md の15節に、6行目「最強戦の【3】手動補正で、卓に当たらない行」が出ること（試しでは0件）
+  - 仮置き: 「表示」が空の対局に当たる【3】の行は、当たらない行に数える（分けて数えるのは N だけ）
+  - 片方の確かめだけが失敗したときの動きは、条件の読みとテストで確かめた。実際に失敗させた実行はしていない
+- エラー: なし
 
 <!-- guide-links -->
 ---

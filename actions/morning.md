@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 09:04 JST（見た範囲: 2026-12-22 07:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 09:08 JST（見た範囲: 2026-12-22 07:08 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -25,8 +25,7 @@
 - 2026-12-23 03:39 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138742400
 - 2026-12-23 08:36 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-aiv-utm）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51199290302
 - 2026-12-23 08:58 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-aiv-utm）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51203096628
-- 2026-12-23 09:01 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51203658290
-- 2026-12-23 09:03 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1223-aiv-utm） https://github.com/retroeater/mj/actions/runs/51203996957
+- 2026-12-23 09:07 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1223-aiv-utm） https://github.com/retroeater/mj/actions/runs/51204782192
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -34,7 +33,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分22秒） https://github.com/retroeater/mj/actions/runs/51132657339
+- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分33秒） https://github.com/retroeater/mj/actions/runs/51132657339
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
@@ -43,10 +42,8 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1223-AIV-05.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-05.md
-- CHAT-1223-AUT-04.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-04.md
 - CHAT-1223-EKS-17.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-17.md
 - CHAT-1223-PFM-06.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-06.md
-- CHAT-1223-YTA-04.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YTA-04.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
