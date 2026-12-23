@@ -53,14 +53,61 @@ CHAT-1223-UIX-13 が判断待ちで止まった2つの問い（放送対局の�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。#818 は open で、他セッションの着手中コメントは無し。冒頭の雛形の行の欠けは無し
+- 着手日時は指示文の日付（2026-12-24、日本時間）で書いた
+- cloudflare（166コミット先）を取り込んだ。衝突は無し
+- 未マージの `work/` に、`top-entry` か `load_entry_counts` を含む変更は無し。`work/1221-top` は `scripts/generate_top_page.py` の `render()` の、トップの面を並べる行を変えていて、後で取り込むときに衝突する見込み（自己レビューの指摘）。入口のタイルと `load_entry_counts()` の行ではないので、止まる条件には当たらないと判断した。解くときは両方を残す
+
+### 直したもの（手順1・2）
+
+- `scripts/generate_top_page.py`: 放送対局の数を `live/rows.json` の `rows` の件数から数える。索引が読めないときに名前だけにする動きは変えていない
+- 検査（索引が読めないとき）の差し替え先と、`docs/notes/top-page.md` の「数の元」をそろえた
+- CHAT-1223-UIX-12・CHAT-1223-UIX-13 の「判断が必要なこと」に回答を書き、CHAT-1223-UIX-13 の状態に続きを足した
+
+### 確認
+
+| 見る所 | 結果 |
+|---|---|
+| 数の一致 | 連盟プロ 1,097名・タイトル戦 21大会・放送対局 975対局。/pro/・/title/・/live/ の数と同じ |
+| 生成との一致 | 再生成の dry run（top_page）で「index.html は変わりません」 |
+| テスト | Python 4,406件・JS 541件・Worker 504件、失敗0 |
+| check-assets（`c51ce8687c`） | success |
+| 自己レビュー（新しい文脈のサブエージェント、1往復） | 要修正は無し。任意の2件のうち、数がずれる場面に live/ だけの再生成を足す件は文書へ反映。もう1件は上の `work/1221-top` |
+
+テストの後に変えたのは文書だけ（`docs/`）。check-assets はその後の版で通した。
+
+### マージと本番（手順3）
+
+- `c51ce8687c` を cloudflare へマージした
+- mj・mj-hit（押した数の受け口）を含む Workers Builds はすべて success。マージの後の自動の再生成とサイトマップの同期も success で、新しいコミットは出ていない
+- 本番のトップ: 最初の確認では HTML だけ新しく、CSS は前の版だった。約1分後から12回続けて両方とも新しい版。Chromium（390px）でタイルが3つ出て、行き先と数が上の表のとおり
+
+## 報告
+
+- 状態: 完了 / 続き: なし
+- ブランチ: work/1223-uix-entry
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-UIX-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/2fbb84a178...c51ce8687c
+- 確認用URL: https://ryoei.pro/ （題名の下に、連盟プロ・タイトル戦・放送対局のタイルが3つ。数は行き先のページと同じ）
+- マージ: 済（`c51ce8687c`。CHAT-1223-UIX-12・CHAT-1223-UIX-13 の分を含む）
+- issue: #818（結果を書いてクローズ）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - iPhone の実機での見え方（Chromium で確かめた）
+  - 本番でタイルを押したときの数の記録（受け口のビルドの成功まで確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
+ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2fbb84a1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md

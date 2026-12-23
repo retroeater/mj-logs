@@ -97,30 +97,33 @@ CHAT-1223-ALY-05 の判断待ちへの回答。検査で見つかった本物の
 - 手動実行（平野さんの起動、run 51386283951、5c5589366f、scheduled なし）: 全体が success（youtube は手動実行では飛ばす作りなので skipped）。`a11y` は 1分39秒（チェックアウト8秒、検査85秒）で、58ページ・116回、違反0件・調べられない回0・除いたもの54件。手元と同じ結果
 - cloudflare を取り込んだ。`docs/notes/github-actions.md` で、「### AI からの流入の集計（#230）」の前にどちらも節を足した衝突があり、「### アクセシビリティの検査（run-weekly の `a11y`）」「### 表示速度の実測値の記録（#262）」の順に両方を残した
 - 取り込んだ後のやり直し: Python 4402件 OK、JS 545件 pass、検査は58ページで違反0件、撮り比べ48組は、違うのが入替戦の帯の中だけ（12組）
+- check-assets（fdb8020eb3、run 51389164836）: success。その後に cloudflare を取り込んだだけ（衝突なし、UIX-12〜14 のトップの変更）。取り込んだ後の版でも検査は58ページで違反0件
+- マージ: push の範囲 `c51ce8687c..2a0798973f`
+- 本番: 「Workers Builds: mj」success。本番の `style.min.css` が手元と一致し、帯の2規則が #0e1116 になっている。反映の直後だけ、クエリなしの URL が古い版を返した（約30秒後に切り替わった）。axe-core のファイルは本番で 404（公開していない）
+- #642 にコメントした: https://github.com/retroeater/mj/issues/642#issuecomment-8001459954
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-aly-axe
-- ログ: https://github.com/retroeater/mj/blob/work/1223-aly-axe/docs/logs/CHAT-1223-ALY-06.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-ALY-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aly-axe
-- 確認用URL: なし（帯の色は、チャット側の画像で決定済み）
-- マージ: 未（run-weekly の手動実行を待っている）
-- issue: なし（#642 へのコメントはマージの後）
-- 判断が必要なこと:
-  - 平野さんが https://github.com/retroeater/mj/actions/workflows/run-weekly.yml の Run workflow で、ブランチに work/1223-aly-axe を選び、scheduled は付けずに起動する。成功を確かめたらマージしてよいか
+- 確認用URL: https://ryoei.pro/ouka/race/ （暗い配色で「入替戦」の帯の字が黒い）
+- マージ: 済（2a0798973f）
+- issue: #642（コメントだけ。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - ランナーでの `a11y` のジョブの所要時間。手元は約40秒。手動実行の結果で確かめる
+  - 予約の起動での最初の `a11y`（2026-12-28 月曜 03:00 JST）。手動実行と同じ検査なので、失敗すれば朝の確かめ（#506）に出る
   - 女流桜花の順位変動の「PO」のボタンは、見える字「PO」が読み上げの名前「プレーオフの終わりへ」に入っていない。CHAT-1223-ALY-05 で誤検知と書いたのは誤りだった。指示のとおり検査からは除いた。直すなら、名前を「PO（プレーオフ）の終わりへ」のようにする別の指示が要る
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
+ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c51ce868.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md
