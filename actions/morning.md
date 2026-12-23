@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 17:12 JST（見た範囲: 2026-12-22 15:12 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 17:15 JST（見た範囲: 2026-12-22 15:15 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,7 +29,6 @@
 - 2026-12-23 12:34 regenerate-page.yml failure（workflow_dispatch・work/1223-prp）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51238872846
 - 2026-12-23 14:06 check-assets.yml failure（workflow_dispatch・work/1223-abt）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51253038501
 - 2026-12-23 16:19 check-assets.yml failure（workflow_dispatch・work/1223-aut-threat）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51274740956
-- 2026-12-23 17:10 regenerate-page.yml in_progress（workflow_dispatch・work/1223-pfm-live） https://github.com/retroeater/mj/actions/runs/51283474293
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -131,9 +130,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-22 05:13 JST @claudedevs（引用） https://x.com/claudedevs/status/2135106428486791660
-  > Claude 3D Builds is now in beta on Pro, Max, and Ultra. It works great with Opus 5.6 and Sonnet 5.6, thanks to their improved spatial skills. https://t.co/J8V1Im4lg2
-  - リンク: https://twitter.com/i/status/2135098026037571710
 - 2026-12-22 05:53 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135116570699657491
   > You can hand Opus 5.6 bigger jobs once you give it the full problem and a way to check its own work.
   >
