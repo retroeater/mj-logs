@@ -130,6 +130,25 @@ Chromium の forced-colors（明暗、幅390px）で、全種類のページと�
 ### 取り込みとマージ
 - 取り込みの衝突は `docs/decisions/site-review.md` の末尾の追記どうしだけ。CHAT-1223-ALY-08、CHAT-1223-PFM-10 の順に両方を残し、共通の末尾の行「作業中の回答: なし」はそれぞれに付けた
 - 取り込んだ後: Python 4415件 OK（skip 1）、JS 575件 pass、検査は違反0件、check-assets（a994bb23e0、run 51408122523）success
+- マージ: push の範囲 `621c7a84a9..49a0fb6760`
+- 本番: 「Workers Builds: mj」success。`style.min.css`・`assets/houou_forecast.min.js`・`assets/ryoei/world.css` の一致と、`/houou/forecast/` に表を包む div があることを、3回続けて確かめた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aly-view
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-ALY-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aly-view
+- 確認用URL: 前後の画像は https://github.com/retroeater/mj/tree/cloudflare/docs/logs/CHAT-1223-ALY-08 （案12が3枚、案13・14が1枚ずつ）。この版の印: 昇降級予測を文字の拡大 150% で開くと、1人が2段になる
+- マージ: 済（49a0fb6760）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - Windows の実機のコントラスト テーマと、iPhone の実機での文字の拡大。確かめは Chromium の再現と WebKitGTK だけ
+  - r/ の空間のメニューは、同じマークアップを差し込んで見た。3D の空間を動かしての確認はしていない
+  - 仮置き: 昇降級予測の拡大時は、1人を2段にした／ほかの案は表だけを横に送る形／戻し方は `style.css` の `@container (max-width: 17.95rem)` のうち `.mj-houou-forecast` の塊を消す
+  - `docs/notes/design.md` への反映の案（直していない）: 「ハイコントラスト表示では、選んでいるものは Highlight の塗り、押せるもの・入力欄は ButtonBorder の枠で示す。部品を足したら `style.css` の末尾の一覧に足す」の1行。今はハイコントラストの記述が無い
+- エラー: なし
 
 <!-- guide-links -->
 ---
