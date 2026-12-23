@@ -137,7 +137,7 @@ module.exports = { search: mjSearch, currentLeague: currentLeague, …, bestText
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1224-TDS-03
 - ブランチ: work/1223-tds
 - ログ: https://github.com/retroeater/mj/blob/work/1223-tds/docs/logs/CHAT-1224-TDS-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-tds
@@ -162,4 +162,4 @@ module.exports = { search: mjSearch, currentLeague: currentLeague, …, bestText
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4a89d7f9.md
