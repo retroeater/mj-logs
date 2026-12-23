@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 10:45 JST（見た範囲: 2026-12-22 08:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 10:49 JST（見た範囲: 2026-12-22 08:49 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -28,10 +28,6 @@
 - 2026-12-23 10:25 check-assets.yml failure（workflow_dispatch・work/1223-gsi）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51218267997
 - 2026-12-23 10:29 check-assets.yml failure（workflow_dispatch・work/1223-aut-result）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51218859457
 - 2026-12-23 10:35 run-daily.yml in_progress（workflow_dispatch・work/1223-aut-result） https://github.com/retroeater/mj/actions/runs/51219851726
-- 2026-12-23 10:43 research-candidates.yml in_progress（workflow_dispatch・work/1223-cap） https://github.com/retroeater/mj/actions/runs/51221112436
-- 2026-12-23 10:43 check-assets.yml in_progress（workflow_dispatch・work/1223-cap） https://github.com/retroeater/mj/actions/runs/51221115716
-- 2026-12-23 10:43 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51221165992
-- 2026-12-23 10:44 check-build-failure.yml queued（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51221268416
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -47,10 +43,8 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-ALY-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-01.md
 - CHAT-1223-AUT-05.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-05.md
 - CHAT-1223-CAP-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-01.md
-- CHAT-1223-SRV-94.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-94.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -340,6 +334,8 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1223-XPI-01（着手 2026-12-23） X の自己紹介欄のリンクから、SNS ブックの YouTube・note の空欄の候補を作る／判断: マージして、手順3の書く実行（候補8件を候補タブに足す）まで進めてよいか。`url`・`entities` が取得済みの人の大半で空で、止まる条件に文字どおり… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-XPI-01.md
+- CHAT-1223-SRV-94（着手 2026-12-23） 写真の取りこぼし（#411）の確かめと、デザインの不ぞろいの表（#528・#529）の作り直し（読むだけ）／判断: #411 はまだ閉じない。前提と違い、`assets/live.js` だけは直しが残っていて、JS より先に失敗した動画の絵が live/ の全 1,175… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-94.md
+- CHAT-1222-SRV-93（着手 2026-12-22） 段4の最初の測定（読むだけ）: 自前の JS を圧縮したときの減りと、HTML のコメントの種類と量／判断: JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-93.md
 - CHAT-1223-PFM-06（着手 2026-12-23） 連盟プロの一覧と選手のページの間で、選手の写真がつながって動く形を試作する（案16、プレビューで止まる）／判断: 案16 をどうするか。 遅い端末の測定で止まる条件に当たった（CPU 6倍・遅い回線で、押してから最初の表示までの中央値が 1,490ms → 2,332ms… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-06.md
 - CHAT-1223-MBF-02（着手 2026-12-23） 連盟プロの絞り込みで、「戻る」を押すと開いたシートだけが閉じるようにする（試し）／判断: iPhone の Safari で次の操作を試し、問題が無ければ cloudflare へマージしてよいか（推奨: 試して問題が無ければマージ）。準備: プレ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-02.md
 - CHAT-1223-JBK-17（着手 2026-12-23） 女流勉強会 /study/ を公開する（#576。noindex を外し、メニュー「番組」・サイトマップ・llms.txt に載せ、プレビューで止まる）／判断: cloudflare へのマージの可否（プレビューを見たうえで） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-JBK-17.md
@@ -348,7 +344,6 @@
 - CHAT-1223-GDI-05（着手 2026-12-23） docs/decisions/operations.md から、振り返り・申送りの記録だけの節を別ファイルへ移す／判断: 移す基準をどこまでゆるめるか。基準のままだと移せるのは 10 節だけで、止まる条件（40 節より少ない）に当たった。まだ何も動かしていない https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-05.md
 - CHAT-1223-EKS-17（着手 2026-12-23） 番組の見出しの丸い写真が Safari で名前の次の行に回るのを、改行を禁じる字（U+2060）で直し、WebKit でも測ってプレビューで止まる（#785、…／判断: work/1221-eks を cloudflare にマージしてよいか。A（推奨）: 実機で下の「実機で見るページ」を見て、丸が名前の右にあればマージする。… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-17.md
 - CHAT-1223-ABT-02（着手 2026-12-23） 「このサイトについて」/about/ の文面を、載せる必要のある内容だけに縮める（#740、CHAT-1223-ABT-01 の続き）／判断: YouTube の説明を、この指示の短い1行で置き換えてよいか。指示文は「まだ入っていない」としていたが、CHAT-1223-YTA-03 が平野さんの決めた… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-02.md
-- CHAT-1222-SRV-93（着手 2026-12-22） 段4の最初の測定（読むだけ）: 自前の JS を圧縮したときの減りと、HTML のコメントの種類と量／判断: JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-93.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
 - CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか〈続きらしい指示: CHAT-1214-ITJ-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-ITJ-04.md
 - CHAT-1213-LVP-127（着手 2026-12-13） issue を閉じたら、カレンダー「ryoei.pro」のその番号の予定（閉じた日まで）を自動で【済】にする（#496）／判断: カレンダー「ryoei.pro」の ID の渡し方。変数（vars）のままだと、Actions のジョブのログの段の見出しに、ID が伏せられずに出る（1回の…〈続きらしい指示: CHAT-1213-LVP-130〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-LVP-127.md

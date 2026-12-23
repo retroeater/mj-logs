@@ -150,6 +150,33 @@ Chat-Ref: CHAT-1223-ALY-01
 
 - 直した後に origin/cloudflare（e811d5636a）を取り込み（衝突なし、同じファイルの変更なし）、テストを流し直した: Python 4137件 OK、JS 444件 pass
 
+2回目（484dfee43a と e29d491b48）: 要修正なし、提案なし。旧 CSS＋新 JS を受け入れる判断にも反対なし
+
+- `/about/` の境を下げた後の確かめ: Chromium（レビュー）は幅 320px 以上の標準の文字で配置の差なし、130%・150% は幅 360〜640px を1px刻みで測ってはみ出し0。WebKitGTK（幅 360・390px）は標準の文字で全要素の寸法と画像が一致、130% の横幅は 434 → 360・390
+- 100% と 130% の間の倍率では `/about/` に少しはみ出す幅が残る（既定のフォントで、120% の 378px と 125% の 392px が各 1px）。標準の見た目を変えない境にしたため
+- 公開対象の検査（check-assets の手動実行、22c7f988b0、run 51220634750）: success
+
+### マージと本番
+- cloudflare への push: `e811d5636a..edd3a2e7a6`（取り込みの衝突なし）
+- 本番のビルド（edd3a2e7a6 の check-run「Workers Builds: mj」、プレビューでない方）: success
+- 本番の内容（UA に mj-internal）: 変えた JS 5本・`marks.css`・`style.min.css` が手元と一致。トップの「もっと見る」4つ、`pro/asataro.nada.1/` の3つ、`quiz/2026-12-16/` の「X に投稿（新しいタブで開く）」、昇降級予測の表の名前が出ている
+- 範囲外で見つけた、年のカードのページの「X に投稿」に予告が無い件は #776 へ移した
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aly
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-ALY-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aly
+- 確認用URL: なし（本番へ反映済み。標準の文字での見た目は変わらない。本番で確認したページ: トップ、`/houou/forecast/`、`/pro/asataro.nada.1/`、`/quiz/2026-12-16/`）
+- マージ: 済（edd3a2e7a6）
+- issue: #776（年のカードのページの「X に投稿」の予告を移した）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実機の読み上げソフト（VoiceOver など）での聞こえ方。確かめたのは Chromium のアクセシビリティツリーの名前まで。平野さんが iPhone で個人成績のマイナスの得点を1つ読ませれば済む
+  - 仮置き: `/about/` の表は、標準の見た目を変えないため、内側の幅が 18rem 未満のときだけ折る（130%・150% のはみ出しは0。100% と 130% の間の倍率では、幅によって 1px ほど残る。字の幅が広いフォントでは、代わりのフォントで測って最大 43px）／ほかの案: 20rem 以下で折る（幅 320px の画面で標準の見た目が変わる）／戻し方: `style.css` の `@container` の境の数字
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
