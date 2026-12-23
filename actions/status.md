@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 13:47 JST
+- 書き出した時刻: 2026-12-23 13:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:48 | workflow_dispatch | work/1223-gdi-scenes | success | #3251（51250288763） | 1分20秒 |
 | 2026-12-23 13:45 | workflow_dispatch | work/1223-seo-rule | success | #3250（51249782536） | 0分54秒 |
 | 2026-12-23 13:43 | workflow_dispatch | work/1223-xpi-ego | success | #3249（51249466604） | 1分13秒 |
 | 2026-12-23 13:11 | workflow_dispatch | work/1223-aut-sheets | success | #3248（51244536034） | 1分00秒 |
 | 2026-12-23 13:09 | workflow_dispatch | work/1223-aut-sheets | success | #3247（51244195608） | 1分17秒 |
-| 2026-12-23 13:02 | workflow_dispatch | work/1223-pfm-head | success | #3246（51243170538） | 0分57秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:48 | check_run | cloudflare | skipped | #5041（51250249389） | 0分07秒 |
+| 2026-12-23 13:48 | check_run | cloudflare | skipped | #5040（51250217799） | 0分01秒 |
 | 2026-12-23 13:45 | check_run | cloudflare | skipped | #5039（51249877334） | 0分01秒 |
 | 2026-12-23 13:45 | check_run | cloudflare | skipped | #5038（51249795681） | 0分01秒 |
 | 2026-12-23 13:43 | check_run | cloudflare | skipped | #5037（51249551206） | 0分01秒 |
-| 2026-12-23 13:13 | check_run | cloudflare | skipped | #5036（51244871155） | 0分01秒 |
-| 2026-12-23 13:13 | check_run | cloudflare | skipped | #5035（51244863507） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -111,11 +111,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:49 | workflow_dispatch | work/1223-ghf-close | in_progress | #35（51250421304） |  |
 | 2026-12-23 12:16 | workflow_dispatch | work/1223-ghf-dependabot | success | #34（51236099903） | 3分42秒 |
 | 2026-12-19 18:38 | workflow_dispatch | work/1219-wkp | success | #33（50471761844） | 3分29秒 |
 | 2026-12-19 09:29 | workflow_dispatch | work/1219-wkp | failure | #32（50418415534） | 8分43秒 |
 | 2026-12-17 07:30 | workflow_dispatch | work/1217-itj-nits | success | #31（49921429402） | 2分18秒 |
-| 2026-12-17 05:04 | workflow_dispatch | work/1216-itj | success | #30（49892391270） | 1分46秒 |
 
 - #32 failure: ジョブ「check」 ステップ「実行」
 
@@ -178,11 +178,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:49 | workflow_dispatch | work/1223-ghf-close | in_progress | #140（51250423919） |  |
 | 2026-12-23 12:16 | workflow_dispatch | work/1223-ghf-dependabot | success | #139（51236106278） | 0分57秒 |
 | 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | success | #138（50979413830） | 0分37秒 |
 | 2026-12-08 08:10 | workflow_dispatch | work/1208-pcr | success | #137（47941631760） | 0分33秒 |
 | 2026-12-08 07:58 | workflow_dispatch | work/1208-pcr | success | #136（47939676017） | 1分40秒 |
-| 2026-12-08 07:43 | workflow_dispatch | work/1208-map | success | #135（47937138292） | 0分28秒 |
 
 ## fetch-cyber-forecast.yml
 
@@ -410,11 +410,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 13:49 | workflow_dispatch | work/1223-ghf-close | in_progress | #27（51250418619） |  |
 | 2026-12-23 12:16 | workflow_dispatch | work/1223-ghf-dependabot | success | #26（51236097200） | 1分58秒 |
 | 2026-12-23 01:41 | workflow_dispatch | work/1222-sim | success | #25（51112813351） | 1分17秒 |
 | 2026-12-23 00:55 | workflow_dispatch | work/1222-sim | failure | #24（51102275450） | 2分32秒 |
 | 2026-12-08 09:13 | workflow_dispatch | cloudflare | success | #23（47951713503） | 1分21秒 |
-| 2026-12-08 09:13 | workflow_dispatch | work/1208-pcr | success | #22（47951709581） | 1分24秒 |
 
 - #24 failure: ジョブ「check」 ステップ「履歴の鍵の走査」
 

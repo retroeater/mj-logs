@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 13:43 JST（見た範囲: 2026-12-22 11:43 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 13:50 JST（見た範囲: 2026-12-22 11:50 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -31,6 +31,9 @@
 - 2026-12-23 12:12 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235314789
 - 2026-12-23 12:19 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51236434615
 - 2026-12-23 12:34 regenerate-page.yml failure（workflow_dispatch・work/1223-prp）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51238872846
+- 2026-12-23 13:49 security-check.yml in_progress（workflow_dispatch・work/1223-ghf-close） https://github.com/retroeater/mj/actions/runs/51250418619
+- 2026-12-23 13:49 check-sheets-reader.yml in_progress（workflow_dispatch・work/1223-ghf-close） https://github.com/retroeater/mj/actions/runs/51250421304
+- 2026-12-23 13:49 convert-x-posts.yml in_progress（workflow_dispatch・work/1223-ghf-close） https://github.com/retroeater/mj/actions/runs/51250423919
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -48,6 +51,8 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1223-ALY-03.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-03.md
+- CHAT-1223-GDI-07.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-07.md
+- CHAT-1223-GHF-06.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-06.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -129,7 +134,6 @@
 - 【新】#475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
 - 【新】#426 道場部ゲストの取り込み（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/426
 - #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-21） https://github.com/retroeater/mj/issues/357
-- ラベル（分野）の無い issue: 7件 #778・#776・#693 ほか4件
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
@@ -336,7 +340,6 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1223-XPI-02（着手 2026-12-23） ryoei.pro・@retroeater・「平野良栄」に触れた X の投稿を毎朝取る（件数を測って作り、マージの前で止まる）／判断: work/1223-xpi-ego を cloudflare にマージし、翌朝から毎朝取ってよいか（推奨: マージする。月の費用の見込みは約 $0.5。毎日上… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-XPI-02.md
 - CHAT-1223-UIX-11（着手 2026-12-23） 「先頭へ戻る」のボタンを連盟プロからサイト全体に広げ、プレビューで止まる／判断: cloudflare へマージしてよいか（推奨: マージする。止まる条件に当たるものは無い）。見るとよいページ: `/pro/`: 1画面分送ると右下にボタン… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-11.md
 - CHAT-1223-TDS-01（着手 2026-12-23） 個人成績の説明文を選手ごとに変え、`view=` 違いを1つの URL にまとめ、鳳凰戦「順位変動」と最強戦トップの title・説明文を変える／判断: マージの可否。公開済みの2ページ（鳳凰戦「順位変動」・最強戦トップ）の末尾の説明文が変わる。よければ、このセッションに「マージ可 CHAT-1223-TDS-… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-TDS-01.md
 - CHAT-1223-SEO-49（着手 2026-12-23） 題（title）の段の規則と、タイトル戦の前後の期へのリンクの決定を記録する（docs のみ）／判断: docs/notes/ogp.md に足した「`<title>` の段の規則」を cloudflare へ入れてよいか（ガイド文の規則の追加で、「止めるもの」… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SEO-49.md
@@ -381,3 +384,8 @@
 - 予定表の「掲載」が空: 1,322件（うち今日以降 454件）
 - 最強戦の【3】手動補正で、卓に当たらない行: 取得できず（件数が無い）
 - 結果の反映待ち（決勝・決定戦の翌朝から）: 取得できず（件数が無い）
+
+## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
+
+- 取得できず（取得のジョブのログに結果の行が無い）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51143136118

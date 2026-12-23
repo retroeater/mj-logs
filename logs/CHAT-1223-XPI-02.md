@@ -156,23 +156,20 @@ X の公式の文書（docs.x.com）で確かめたこと: 引用符は語の並
 
 - 2026-12-23 13:42 JST、同じセッションで「マージ可 CHAT-1223-XPI-02」を受け取った
 - origin/cloudflare の取り込みで `docs/decisions/automation.md` の末尾の追記どうしが衝突した。両方の節を残し（cloudflare 側の中身は変えていない）、`## 2026-12-23（CHAT-1223-CAP-03）` → `## 2026-12-23（CHAT-1223-AUT-07、改善案の13番、#337）` → `## 2026-12-23（CHAT-1223-XPI-02、#811）` の順に並べた。衝突の印は0件
+- 取り込み後のテスト: Python 4,246件（4つに分けて並行）・JS 466件がすべて成功。check-assets.yml の手動実行 run 51249466604（3adbfcdcc1）が success
+- cloudflare へ push した範囲: `675ba08140..3adbfcdcc1`（作業ブランチの先頭が cloudflare の子孫であることを確かめてから）。Workers Builds の check-run は success
+- 最初の取得は次の朝の run-daily（04:00 JST）。それまでの morning.md の16節は、今朝の実行にこの取得が無いので「取得できず」になる見込み
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-xpi-ego
-- ログ: https://github.com/retroeater/mj/blob/work/1223-xpi-ego/docs/logs/CHAT-1223-XPI-02.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-XPI-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-xpi-ego
 - 確認用URL: なし（ページ・生成物は変えていない）
-- マージ: 未（平野さんの判断待ち）
-- issue: #811（起票、open）
-- 判断が必要なこと:
-  - work/1223-xpi-ego を cloudflare にマージし、翌朝から毎朝取ってよいか（推奨: マージする。月の費用の見込みは約 $0.5。毎日上限に届いても約 $15.5）
-    - 直近7日の件数: `ryoei.pro` 本文0・リンク0、`@retroeater` 2、平野良栄 1、平野 良栄 1、ヒラノリョウエイ 0、良栄プロ 2、（件数だけ）平野プロ 0。まとめて4件、1日あたり約0.6件
-    - 関係の無い投稿は4件のうち1件（25%。「良栄プロ」で当たった別人の投稿で、当たった語は「不明」と出る）
-    - 採った式: 平野プロを除く7つの OR に `-is:retweet -from:retroeater`。直近48時間
-    - 上限は100件・$0.50 だが、投稿者の名前にも費用がかかるので、投稿者が全員別なら33件で打ち切り、「33件以上」と出る
-    - X で消えた投稿も、ジョブのログに最長で約90日残る。X の規約は消えた投稿をできるだけ早く消すことを求めている。求めがあれば、その朝の実行のログを丸ごと消す形になる（投稿だけは消せない）。この残り方でよいか
+- マージ: 済（3adbfcdcc1、範囲 `675ba08140..3adbfcdcc1`）
+- issue: #811（起票、open。最初の朝の確かめと、朝の報告の skill への追記を残した）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - run-daily から呼んだ形での動き（`fetch-cyber-forecast.yml` の手動実行では、dry-run と実際の取得の両方を確かめた）。マージ後の最初の朝に16節が出るかで分かる
   - 仮置き: 語が「不明」の投稿も件数に入れ、その数を添える／ほかの案: 除く／戻し方: `fetch_x_mentions.py` の `main()` で除く

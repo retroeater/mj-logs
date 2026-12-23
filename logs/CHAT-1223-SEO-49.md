@@ -79,6 +79,7 @@ Chat-Ref: CHAT-1223-SEO-49
 - 3. #283 にコメントした（https://github.com/retroeater/mj/issues/283#issuecomment-7978183725 ）。本文・状態・ラベルは変えていない
 - check-assets.yml を ref work/1223-seo-rule で手動実行した（実行 51239736360、head f1699454d3）: success。docs のみなので自己レビューは対象外（docs/notes/self-review.md「対象」）
 - マージ: しない。docs/notes/ogp.md に規則を足す変更は、docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」の「ガイド文（…docs/notes/…）の規則を変える・足す変更」に当たる。決定の記録だけなら当たらないが、ogp.md の項目は新しいページの作り方の規則なので判断待ちで止めた。差分に ogp.md があり「ログと決定だけ」ではないので、ログは作業ブランチにだけ置いた
+- 平野さんから「マージ可 CHAT-1223-SEO-49」を受けた（2026-12-23 13:43 JST）。判断が必要なことはマージの可否だけだったので、docs/notes/branch-operations.md「「マージ可」の1行を受けたとき」の手順でマージする
 
 ## 報告
 
@@ -100,10 +101,10 @@ Chat-Ref: CHAT-1223-SEO-49
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0516eb0e）: https://github.com/retroeater/mj-logs/tree/main/guide/0516eb0e
+ガイド文書（この版を写した時点の最新、mj cd07dafd）: https://github.com/retroeater/mj-logs/tree/main/guide/cd07dafd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
