@@ -92,6 +92,49 @@ Chat-Ref: CHAT-1223-ALY-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 指示欄の末尾は「この行が指示文の最後の行です。」で、指示文の末尾と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている
+- 同じ Chat-Ref・識別子 ALY: 全ブランチのコミットに無し。対象 issue の指定は無い
+- 未マージの work/ ブランチと直す箇所の重なり: 無し。同じファイルの別の箇所の変更はある（`generate_pro_pages.py`: 1204-prp-nenpyo・1223-pfm、`generate_top_page.py`・`assets/top.js`: 1221-top、`generate_about_page.py`・`style.css`: 1223-abt・1223-gmf、`style.css`: 1221-eks）。about のクレジットの表とその規則は、どのブランチも変えていない（1223-abt は見出しのコメントの行だけ）
+- 「止めるもの」: 見た目の変化なし・ガイド文の規則の変更なし（docs/notes は部品の説明だけ）で当たらない
+- 指示文の前提との違い（止まる条件には当たらない）: 案1 は標本40人では標準の大きさで0人だったが、全選手では標準でも2ページ（`pro/maiko.erikawa.32/`・`pro/shigekazu.moriyama.1/`、115px）がはみ出していた。原因は同じ `.visually-hidden`
+
+### 直した内容
+- 案2: 「▲」を含む値は、見える字「▲54.6」を `aria-hidden` にし、読み上げ用の「マイナス54.6」を `.visually-hidden` で添える。「▲」だけを別の要素に分ける形も試したが、字の縁の画素が変わり、推移の吹き出しは配置も変わったので採らなかった。読み上げ用の字は選択・コピーに入らない
+  - 当てた所: 個人成績（期別の得点・節の得点・部門別・推移のグラフの aria-label・吹き出し）、順位変動の点、昇降級予測の累計とボーダーの帯、ランキングの値、大会のトップの「通算1位 …」、AI 検索の答え・注記（数字の前の「▲」だけ）
+  - 変えない所: 推移のグラフの中の字（グラフ全体が1つの画像で、読むのは aria-label）、`scripts/` の取り込みの「▲」（読む側）、Worker の応答（表示の側で直した）
+  - ランキングの今の生成物に「▲」の行は無い（生成スクリプトだけ直した）
+- 案3: トップの4つ（道場部ゲスト・書籍・番組・記事）と、JS が描くお知らせ・お気に入りの予定、pro/ の個別ページ（今後の予定・書籍・CD・記事）。1ページに1つだけの saikyo/vs/・title/ の検索・log/ はそのまま
+- 案6: 今日の一問の「X に投稿」の aria-label だけ（title は変えない）
+- 案7: 表の名前は aria-labelledby で「ページの見出し・期とリーグ・節」を指す（切り替えると付いてくる）。名前のセルを `th scope="row"` にし、CSS で今までの見た目に合わせた
+- 案1: 共通の `.visually-hidden`（と `assets/marks.css` の `.mj-mark-text`）に `left: 0` を足した
+- 案8: `/about/` の表は、幅が 20rem 以下（標準の文字で 320px 以下）のときだけ語の途中でも折る（container query）。常に折る形は、標準の文字の 360px・390px で列の幅が変わるので採らなかった
+- 生成物: 手元に鍵が無いため、生成スクリプトと同じ置換で直した（トップ1・pro/ 94・quiz/ 23・houou/forecast/ 1）
+
+### 検証
+- テスト: `python3 scripts/run_tests_parallel.py` 4107件 OK、`node --test scripts/tests/js/*.test.js` 443件 pass。直す前のコードに新しいテストを当てると、案2・3・6・7・1・8 の検査がそれぞれ落ちる
+- 読み上げの名前（Chromium のアクセシビリティツリー、前 → 後）
+  - 期別の得点「▲30.5」→「マイナス30.5」、節「▲39.7」→「マイナス39.7」、部門別のリンク「通算 ▲255.5」→「通算 マイナス255.5」
+  - 推移のグラフ「…最低 ▲386.1、現在 ▲255.5」→「…最低 マイナス386.1、現在 マイナス255.5」
+  - 順位変動「黒沢咲 ▲171.6」→「黒沢咲 マイナス171.6」
+  - 昇降級予測の表: 名前なし →「鳳凰戦 昇降級予測 第42期前期 C1 第3節終了時点（全5節）」、名前のセル cell → rowheader、帯「降級ボーダー予測 ▲63.8」→「降級ボーダー予測 マイナス63.8」
+  - トップ「もっと見る」×4 →「道場部ゲストを／書籍を／番組を／記事をもっと見る」、`pro/asataro.nada.1/`「もっと見る」×2 →「書籍を／CDをもっと見る」
+  - 今日の一問「X に投稿」→「X に投稿（新しいタブで開く）」
+- 横のはみ出し（幅 360px、Chromium。`pro/` の index.html を持つ全ディレクトリと `/about/` の計1,101ページ）
+
+  | ルートの文字 | 前 | 後 |
+  |---|---|---|
+  | 100% | 2 | 0 |
+  | 130% | 45（選手44・about 1） | 0 |
+  | 150% | 45（選手44・about 1） | 0 |
+
+  残ったものは無い。ほかの種類のページの標本252ページ（live・saikyo・title・houou など）も、後は3段階とも0（前は about の1だけ）。WebKit でも代表3ページで 130% の横はみ出しが無くなった
+- 見た目: 幅 390px・明暗で前後を撮り比べ、Chromium 21画面×2＝42枚（全体）、WebKitGTK 10画面×2＝20枚（見えている範囲）とも画素が一致。Chromium の推移の吹き出しの1枚はホバーの時機で違ったが、撮り直して前後一致。`/about/` は幅 360・390・768・1280px で全要素の位置と大きさが一致（320px は標準の文字でも表がはみ出していた幅で、折るようになる）
+- 順位変動の再生: 1コマの処理は前 2.1〜2.6ms・後 2.1〜2.5ms で変わらない
+
+
 <!-- guide-links -->
 ---
 
@@ -101,4 +144,4 @@ Chat-Ref: CHAT-1223-ALY-01
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c2ac3526.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/994aeef7.md

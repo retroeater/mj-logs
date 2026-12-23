@@ -56,6 +56,56 @@ YouTube API が一時的に一部の動画を返さなかったときに、見�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし。同じ Chat-Ref のコミットなし。#802 は open で、ほかのセッションの着手中コメントなし。`fetch_live_channel_raw.py` を変えている未マージの work/ ブランチも無し
+
+### 手順1: 確かめ直し
+
+- `run_verify()` の中で、1回目で取れなかった動画（すでに取得不可のものは除く）だけを、180秒待ってからもう一度 `videos.list` で取る（`recheck_missing()`）。取れたものは1回目の結果に足し、値の変化も今までどおり見る。新着・配信終了日時の取り直し・古い行の削除は変えていない
+- 待ち時間を180秒にした理由: 直った実績は「約7分後には全部取れた」だけで、何分で直るかは分からない。約3〜5分で終わるジョブを大きく延ばさない範囲で長めに取った。待つのは新しく欠けた動画がある日だけで、ジョブの上限（30分）には余裕がある
+- 使用量: 追加は欠けた50本ごとに1ユニット（前の20本なら1）。100ユニットを超えるのは5,000本を超えて欠けたときだけ
+- サマリ: 「1回目で取れなかった（すでに取得不可のものを除く）: N本」「2回目で取れた: N本」。1回目が0本の日は、2回目の行は出ない
+- テスト3件: 1回目だけ欠けた動画は取得不可にならず、2回とも欠けた動画だけがなる／欠けたのがすでに取得不可の動画だけなら待たない／2回目で取れた動画の値の変化も残る。確かめ直しを外すと3件とも落ちることを確かめた
+
+### 手順2: 書き込みなしの手動実行
+
+- https://github.com/retroeater/mj/actions/runs/51218055527 （`verify` あり、`apply` なし）は success。1回目で取れなかった動画は0本、取得不可は0本、使用量は293ユニット。シート・層1への書き込みとページの再生成は無し
+- 欠けた動画が無かったので、確かめ直しは実際の API では動いていない
+- 説明を直した: スクリプトの冒頭・ワークフローのコメント・live-page-design.md・live-channel-write.md
+
+### 手順3: 検証とマージ
+
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし
+
+| 提案 | 扱い |
+|---|---|
+| 取得不可にする本数に上限が無い（前からの弱点） | 見送り（決定の範囲の外。2回目まで続けば防げないことは了承済み。#802 のコメントに書いた） |
+| 待ち時間を実績に合わせて420秒前後にする | 見送り（ジョブの時間が倍以上になる。理由は上） |
+| 新着の「約280ユニット」が古い | 直した（実測296 → 約300） |
+| ワークフローのコメントの1行が長い | 見送り |
+
+- 手動実行の後に変えたのは、上の使用量の説明1行だけ
+- 全テスト 4,107件 OK。check-assets（https://github.com/retroeater/mj/actions/runs/51218335044 ）は 674dfcb457 で success。取り込むものは無し
+- マージの範囲: `7b85ae0089..674dfcb457`。#802 に結果を書いて閉じ、「状況: 待ち」を外した
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-yta-recheck
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-YTA-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-yta-recheck
+- 確認用URL: なし（見た目の変更なし）
+- マージ: 済（674dfcb457）
+- issue: #802（閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 確かめ直しが実際の API で動くところ（試しの実行では1本も欠けなかった。テストでは確かめた）。最初の機会は 2026-12-30（水）04:00 の自動実行で、サマリの「1回目で取れなかった」が1本以上なら「2回目で取れた」の本数も出る
+  - 仮置き: 待ち時間は180秒／ほかの案: 420秒前後（実績の約7分に合わせる）／戻し方: `RECHECK_WAIT_SECONDS` の1か所
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -65,4 +115,4 @@ YouTube API が一時的に一部の動画を返さなかったときに、見�
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c2ac3526.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/994aeef7.md
