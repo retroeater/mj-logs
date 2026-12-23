@@ -1,7 +1,7 @@
 # CHAT-1223-XPI-03
 
 - 着手日時: 2026-12-23
-- 対象issue: なし（手順1で起票する）
+- 対象issue: #817
 - ブランチ: work/1223-xpi-credits
 - 着手時HEAD: e6c5b078a5df7dfcf155ed02a71cc7ebaa644f25
 
