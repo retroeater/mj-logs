@@ -60,13 +60,103 @@ CHAT-1223-GHF-03 の棚卸し（#564）で「閉じる候補」とした issue �
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`GHF` はこのセッションの GHF-01・03・04・05 だけ。「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行の欠け: なし
+- 9件はどれも open で、最後の更新は 2026-10-08 より前（棚卸しの後の更新・着手中のコメントは無い）
+- 9件への参照: Open の issue 162件の本文・コメントと docs を引いた。#239・#292（→ #281）、#279（→ #282）、#357（→ #468・#512）、docs/notes/decisions-2026-09-13-review.md（→ #225・#281）、docs/instruction-template.md（→ #419 (b)）。どれも経緯か済んだ決定への言及で、続きの受け皿としては指していない
+  - #279 の追加要件の「共有URLの UTM: #282」は、今日の一問の共有が UTM 無しで出来ているので、残っている作業は無いとみた（CHAT-1223-GHF-03 の表と同じ見方）
+- 未マージの work/ ブランチで `scripts/requirements-*.txt` を変えているものは無い
+
+### 手順1（#512 のログ）
+
+3件のログに、鍵の形・メールアドレス・非公開の URL は無かった（`scan_secret_history.kinds_in()` と、URL のホストの一覧で確かめた）。
+
+| ログ | 確かめたこと | したこと |
+|---|---|---|
+| CHAT-1028-LGN-01 | ブランチは無く、cloudflare の履歴にも無い。続きの LGN-02 が #639・#640 を起票して log/ を作り、#378・#255・#639・#640 は閉じている | cloudflare に入れ、「完了」に直した |
+| CHAT-1115-RSC-31 | ブランチは無く、cloudflare の履歴にも無い。状態は「完了」だが、「判断が必要なこと」に子の行があり、寿命の判定で残る形だった。続きの RSC-33 は完了 | cloudflare に入れ、子の行を経過へ移した |
+| CHAT-1201-PRP-32 | **前提と違った。** 未マージの work/1130-prp-pre がまだあり、cloudflare では 2026-12-13 に寿命で一度消えている（16bd1cb94d）。同期は毎回、cloudflare の分で消した後に、このブランチの分として写し直す（`sync_all_logs.candidates()` で確かめた） | 入れていない（入れても、消えた後にまた写し直される） |
+
+- 入れた2件は `cleanup_logs.judge()` で「削除してよい（完了）」になる。最後のコミットから7日で cloudflare から消え、`sync_all_logs.delete_logs()` は cloudflare の履歴で消えたログを mj-logs からも消すので、写しも次の同期で消える
+- work/1130-prp-pre に残る未マージのコミットは、CHAT-1201-PRP-32 のログの最終版（5155e28c94）の1つだけ。コードのコミットはすべて cloudflare の履歴に入っている
+
+### 手順1（ラベル）
+
+- 「分野:」を付けた: #778・#776・#693・#633 は UI/UX、#677 は整理・保守、#615 はデータ、#543 はセキュリティ。#234 の「状況: 待ち」を外した
+
+### 手順2（PR 3件）
+
+| 確かめた点 | #812 google-auth 2.63.3 → 2.63.7 | #813 zizmor 1.31.1 → 1.33.1 | #814 pyparsing 3.3.3 → 3.3.4 |
+|---|---|---|---|
+| 差分は版とハッシュだけ | はい（2ファイル） | はい | はい |
+| ハッシュが PyPI の全ファイルと一致・取り下げ無し | はい | はい | はい |
+| 間の版のリリースノート | 認証の直し。使い方に響く変更は無い | 新しい検査 `dangerous-checkout` など。件数は下のとおり変わらない | 3.3.3 の後退の直し |
+
+- 間の版はすべて読んだ（zizmor 1.32.0 は PR の本文で切れていたので、上流の変更履歴で読んだ）
+- zizmor の件数: 手元で新旧の版を同じ `.github/` に当て、どちらも113件（低 self-repository 111・中 artipacked 2）で、増減は0件
+- 1件ずつ `git merge --no-ff` で取り込んだ。衝突なし。取り込んだ後の要件のファイルは `uv pip compile` で解決できた（security 29件・anthropic 25件・google 11件・requests 5件）
+- テスト: 全件 4,246件 OK
+
+作業ブランチの手動実行（どれも書き込まない形。605e32d7 の版）:
+
+| 要件のファイル | ワークフロー | 結果 |
+|---|---|---|
+| google | check-sheets-reader https://github.com/retroeater/mj/actions/runs/51250421304 | success |
+| anthropic | convert-x-posts（`mode=all`・`dry_run`） https://github.com/retroeater/mj/actions/runs/51250423919 | success |
+| security | security-check https://github.com/retroeater/mj/actions/runs/51250418619 | success。zizmor 1.33.1 の指摘は抑止を除いて113件（前と同じ）、pip-audit は前と同じ1件、履歴の鍵の走査の新規は0件 |
+
+### レビュー
+
+新しい文脈のサブエージェントに `scripts/` の差分を見せた（1回）。要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 軽微: docs/notes/security.md の表の「zizmor（1.31.1）」が古くなる | 直した（版の数字を外した。版の正は要件のファイル） |
+
+### 取り込みとマージ
+
+- cloudflare の取り込みで docs/decisions/operations.md の末尾の追記どうしが衝突した（1か所）。両方を残した。解いた後の見出しの並び:
+
+  ```
+  ## 2026-12-23（CHAT-1223-GDI-07、#492）
+  ## 2026-12-23（CHAT-1223-GHF-06、#564）
+  ```
+
+- check-assets: https://github.com/retroeater/mj/actions/runs/51250812854 が success（e68254d8、マージした版）。テストは全件 4,246件 OK
+- cloudflare へ `97f19706ed..e68254d829`。直前に再 fetch して祖先であることを確かめた。PR 3件は push と同時に「マージ済み」で閉じた（13:53 JST）
+- マージの後、9件を1件ずつ読み直し（棚卸しの後の更新なし）、理由をコメントして閉じた。「状況:」のラベルは #225 の「待ち」だけにあり、外した
+
+## 報告
+
+- 状態: 判断待ち（作業とマージは済み。残るのは古いブランチ1本の扱い）
+- ブランチ: work/1223-ghf-close
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GHF-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/97f19706ed...e68254d829
+- 確認用URL: なし（ページの見た目・生成物を変えない作業）
+- マージ: 済（e68254d829）
+- issue: #564（結果 https://github.com/retroeater/mj/issues/564#issuecomment-7979955374 ）
+  - 閉じた9件: #202・#225・#281・#282・#468（やらない）、#273・#291・#419・#512（済んだ）。外した issue は無し
+  - ラベル: #778・#776・#693・#677・#633・#615・#543 に「分野:」を付け、#234 の「状況: 待ち」を外した
+  - PR: #812 google-auth 2.63.3 → 2.63.7・#813 zizmor 1.31.1 → 1.33.1（指摘は113件のまま増えていない）・#814 pyparsing 3.3.3 → 3.3.4。3件とも入れた
+- 判断が必要なこと:
+  - 指示の前提と違い、CHAT-1201-PRP-32 のログには対応するブランチ work/1130-prp-pre が残っていた。このブランチがある間は、ログを消しても mj-logs に写し直されるので、cloudflare に入れるのは見送った。残る未マージの中身はこのログの最終版だけで、コードはすべて cloudflare の履歴に入っている
+    - 案A（推奨）: 平野さんが GitHub の画面で work/1130-prp-pre を消す。次の同期で mj-logs の写しも消える見込み
+    - 案B: 何もしない。古いログが1件、公開側に残り続けるだけで、害は無い
+- 未確認の項目:
+  - cloudflare に入れた CHAT-1028-LGN-01・CHAT-1115-RSC-31 が、7日後の週次の片付けで cloudflare と mj-logs の両方から消えるか。コードの判定では消える。2027-01-04 の週次の運行の後に、チャット側が mj-logs の logs/ を見る
+  - CHAT-1223-GHF-03 の「判断が必要なこと」2（Priority 欄）は、まだ答えが無い（この指示の対象外）。GHF-03 のログはこの指示が完了になると寿命で消えるので、続ける指示に中身を写す
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cd07dafd）: https://github.com/retroeater/mj-logs/tree/main/guide/cd07dafd
+ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
