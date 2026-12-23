@@ -97,6 +97,11 @@ Chat-Ref: CHAT-1223-CFU-04
 | 試しは1回目を確かめたらすぐ2段目へ | そうする（試しは10分ごとの回だけにしてある） |
 
 - check-assets: success（実行 51235647781）
+- 1段目のマージ: `3704567f52..8331a07b3d`（12:16 JST）。`Workers Builds: mj-scheduler` は success（service binding つきのデプロイは今の設定のまま通った）
+- 本番からの試し（1回、12:20 JST の回、`dry_run`、実行 51236664406）: 「質問欄: 試し {"status":"open","remaining":10,"max":200}」。`mj-scheduler` から service binding で受付の状態を読めた
+- 2段目: 試しを消し、全体の上限のときだけ `dry_run` なしで起動する。1回目の提案3件（文書の1文・binding の名前のテスト・入口からの起動のテスト）を反映した。テストは Python 4170件 OK、`workers/scheduler` 63件 pass
+- 自己レビュー2回目（2段目の差分だけ）: 要修正 0 件・提案 0 件
+- check-assets（2段目）: success（実行 51236184664、`e8afc1a096`）
 
 <!-- guide-links -->
 ---

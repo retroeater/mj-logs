@@ -79,6 +79,90 @@ Chat-Ref: CHAT-1223-TDS-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無し
+- 完全な履歴にしたうえで、`CHAT-[0-9]{4}-TDS-` のコミット・ログの履歴は0件。`work/1223-tds` はローカル・リモートとも無かったので origin/cloudflare（bcdc0f96b3）から作った
+- 指示文は issue を着手・コメント・クローズの対象にしていない（番号は経緯・記録の参照だけ）ため、issue の着手コメントは書いていない
+- ランキングへの掲載と `divisions` の通算の順位の有無: 鳳凰戦 100名・女流桜花 50名・WRCリーグ 50名・WRC-Rリーグ 50名で、どちらか片方だけの選手は4大会とも0人（`*/ranking/total/index.html` の名前と `*/results/*.json` の突き合わせ）。JPMLリーグは個人成績がまだ無い（第1期の前）
+- JS の canonical と既決: docs/decisions/seo-bing.md の 2026-10-31（CHAT-1031-SEO-13）は静的な HTML に付けない基準、2026-12-23（CHAT-1223-GSI-01）は「12 `&view=` 違いの URL をまとめる」をこの指示の番号で採用している。同じ節の「7 個人成績の canonical を決める（#560）」は pro/ との食い合いを測った後の判断で、`view=` のまとめとは別。食い違いなしと読んだ
+- 未マージの work/ ブランチ: `assets/league.js`・`assets/saikyo.js` を変えているのは work/1223-aly-op だけ。変えているのは候補の件数の読み上げ（`createSearch()` とその呼び出し）で、この指示が変える箇所とは別なので進めた
+
+### 実装
+
+- `assets/league.js`: `playerDescription()`（文を作る）と `setHead()`（description・og:description・canonical を入れる・戻す）。大会名はページの設定の `suffix` から取る。順位は `divisions.items` の先頭（通算）
+- `assets/saikyo.js`: 同じ形の `setHead()`。出場と最強位は `data.json` の名前の面の1行目
+- canonical・説明文は成績を描いた後に入れる。読み込み中と、成績の見つからない名前では元の文のまま・canonical なし
+- 静的な HTML を変えないため、共通の JS ファイル（読み込むには HTML に script の行が要る）は作らず、2ファイルに同じ形の関数を置いた
+- `scripts/generate_houou_pages.py`: `race_title()`・`late_span_leagues()`。鳳凰戦だけに使う
+- `scripts/generate_saikyo_pages.py`: `top_title()`・`top_lead()`
+- `llms.txt` は合わなくなる記述が無く、直していない。docs/notes は houou-race.md・houou-top.md・saikyo-page-design.md・cloudflare.md を直した
+
+### テスト
+
+- 足した: `scripts/tests/js/player_head.test.js` 8件、`test_houou_pages.py` の `RaceMetaTest` 3件、`test_saikyo_menu.py` の1件
+- 変えた: `test_saikyo_menu.py` の `test_top_title_names_the_event_once`。トップの title を og:title と同じ値で見ていたのを、案4 の決定の形に直した（og:title の期待値はそのまま）
+- 直す前のコード（origin/cloudflare の写し）では、JS 8件のうち7件、`RaceMetaTest` 3件のうち2件、`TopTitleTest` 2件が落ちた。落ちない2件は「選手を選んでいない画面は元のまま」と「ほかの大会は変えない」の確かめ
+- 途中で既存の JS のテスト3件が落ちた（仮のページに og:url の meta が無い）。meta が無くても成績の表示が止まらないようにコードを直し、JS は 469件すべて通った
+
+### ブラウザの確かめ（Chromium、手元の配信）
+
+`view=` ありとなしで値は同じ。ページのエラー0件。`view=` 付きの URL とタブの動きはそのまま。「×」で元の文に戻り canonical は0本。
+
+| ページ | `view=` | description（og:description も同じ） | canonical（表示用に戻した字） |
+|---|---|---|---|
+| 鳳凰戦 前田直哉 | なし・division | 前田直哉の鳳凰戦の成績。現在A1リーグ、34期出場、通算+1595.3（在籍者中4位）。期ごと・節ごとの得点と順位を掲載。 | `https://ryoei.pro/houou/players/?name=前田直哉` |
+| WRC-Rリーグ 香野蘭 | なし・division | 香野蘭のWRC-Rリーグの成績。5期出場、通算+120.6、最高到達は2位。期ごと・節ごとの得点と順位を掲載。 | `https://ryoei.pro/wrcr/players/?name=香野蘭` |
+| 女流桜花 かしのなぎ | なし・total | かしのなぎの女流桜花の成績。現在C3リーグ、2期出場、通算▲39.7。期ごと・節ごとの得点と順位を掲載。 | `https://ryoei.pro/ouka/players/?name=かしのなぎ` |
+| 最強戦 古橋崇志 | なし・vs | 古橋崇志の麻雀最強戦の成績。12回出場（2026最強位）。年度別の結果・部門別の成績・対戦成績を掲載。 | `https://ryoei.pro/saikyo/players/?name=古橋崇志` |
+
+### 再生成と差分
+
+- `regenerate-page.yml` を作業ブランチで手動実行（run 51235689475、success。対象は指示の6つ）。生成のコミットは d5c7d7554b
+- 変わったのは4ファイル。`houou/race/index.html`・`saikyo/index.html` は title・description・og:description・`.mj-lead` の4行ずつで、文は決定・前提の案と一致。`sitemap-pages.xml`・`sitemap-saikyo.xml` はこの2ページの lastmod（2026-12-23）で、再生成のたびに導出される行
+- シートの変更による差分は0件。女流桜花・WRCリーグ・WRC-Rリーグ・JPMLリーグの生成物は変わっていない。og:title・h1・静的な canonical・パンくずも変わっていない
+
+### 自己レビュー（新しい文脈のサブエージェント、2回）
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目・要修正: 最高到達が「予選通過 5回」と回数付きになる選手が45名（`playerDescription()`） | 直した（c0783b1d40。「最高到達は予選通過」。テスト1件） |
+| 1回目・任意: 終わった期の成績が無い49名にも末尾の「期ごと・節ごとの得点と順位を掲載。」が出る | 意図どおり（指示は「値の無い項目は、その項目だけを省く」）。仮置きとして報告に書いた |
+| 1回目・提案: 選手を続けて替えたときのテストが無い | 直した（同じコミット。`setHead()` の戻しを消すと落ちることを確かめた） |
+| 1回目・提案: `setHead()` が2ファイルでほぼ同じ／`TOTAL_DIVISION` は並び順に頼る | 見送り（共通ファイルは静的な HTML の変更が要る。4大会とも先頭が「通算」） |
+| 2回目（c0783b1d40 と d5c7d7554b） | 要修正なし |
+
+- レビューで、4大会の 1,428名分の成績 JSON を実装に通して例外0。規定未達なのに順位が出る選手も0
+
+### 最後の確かめ
+
+- origin/cloudflare を衝突なしで取り込んだ（bfc8075dc8）。取り込み後に Python 4,174件 OK（skipped 1）、JS 472件すべて成功
+- `check-assets.yml` の手動実行（run 51236365209）は success。Workers Builds の check-run も success
+- プレビューで、2ページの title・og:title・ページ末尾の文と、`assets/league.js`・`assets/saikyo.js` が作業ブランチと同じことを確かめた
+- 決定は docs/decisions/seo-bing.md に足し、置き換えた前の決定（houou.md の 2026-10-09、saikyo.md の 2026-10-28）に印を付けた
+- 指示のとおり、マージせずに判断待ちで止まる
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-tds
+- ログ: https://github.com/retroeater/mj/blob/work/1223-tds/docs/logs/CHAT-1223-TDS-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-tds
+- 確認用URL: プレビューあり（URL は最終報告）。見るページは /houou/race/ と /saikyo/ のページ末尾の説明文。この版の印: 最強戦トップの末尾が「現最強位は古橋崇志。」
+- マージ: 未（平野さんの判断待ち）
+- issue: なし
+- 判断が必要なこと:
+  - マージの可否。公開済みの2ページ（鳳凰戦「順位変動」・最強戦トップ）の末尾の説明文が変わる。よければ、このセッションに「マージ可 CHAT-1223-TDS-01」
+- 未確認の項目:
+  - 仮置き: 終わった期の成績が無い49名も、末尾の「期ごと・節ごとの得点と順位を掲載。」を残す／ほかの案: この49名だけ末尾の文を出さない／戻し方: `playerDescription()` の最後の行に条件を足す
+  - 仮置き: タイトル保持者は画面のチップに合わせ「現在鳳凰位」「現在桜花」（「リーグ」を付けない）／ほかの案: 触れない／戻し方: 同じ関数の1行
+  - 仮置き: 最高到達は期と回数を省く（「2位」「予選通過」）／ほかの案: 「予選通過 5回」と回数を残す／戻し方: 同じ関数の1行
+  - Google が JS で入れた説明文と canonical を採るかは、ここからは確かめられない。マージの後、平野さんが Search Console の URL 検査（ライブテスト）で個人成績の `?name=…&view=…` の URL を1つ見れば分かる
+  - JPMLリーグは個人成績のページがまだ無いため、実データでは見ていない（仕組みは WRCリーグと同じ設定）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

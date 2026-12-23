@@ -64,6 +64,57 @@ Dependabot の pip の版上げが zizmor だけ毎回失敗するのを直す�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`GHF` はこのセッションの GHF-01・03・04 だけ。「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行の欠け: なし
+- #564 は open。Dependabot・要件のファイルを扱う着手中のコメントは無い。着手コメント: https://github.com/retroeater/mj/issues/564#issuecomment-7977567876
+- 未マージの work/ ブランチで `scripts/requirements-*.txt`・`.github/dependabot.yml` を変えているものは無い（docs/notes/github-actions.md を変えているのは work/1103-ryo5・work/1223-aut-sheets・work/1223-cfu-ask。衝突は無かった）
+- #805〜#809 はどれもマイナー版かパッチ版で、版とハッシュ以外の変更は無い
+
+### 手順1（zizmor の失敗）
+
+- 失敗の実行 47952118519・51231465826 のログで、どちらも zizmor 1.31.1 → 1.33.1 が `Expected content to change!` で止まったことを確かめた
+- RubyGems の `dependabot-python` 0.409.0 の `RequirementReplacer` をそのまま手元で動かした（共通部分の読み込みは空にし、ハッシュの取得だけ固定値にした）
+  - 直す前: zizmor は同じ `Expected content to change!`。anthropic はコメントの版だけが書き換わり、ハッシュは古いまま残る（`ignore` で対象外なので起きていなかった）
+  - 直した後: zizmor・pip-audit・anthropic とも、固定の行とハッシュだけが置き換わる
+- 直し: 作り方の行は、同じファイルの固定の行から版を読む形（`grep -oE '^(zizmor|pip-audit)==[0-9.]+' … | uv pip compile -`）にした。anthropic の「直接の依存は」の版も外した
+- 検査: `test_pip_require_hashes.py` に、コメントに「名前 比較 版」の形があれば落ちる検査を足した。直す前の security・anthropic のファイルでは2件とも落ちた
+
+### 手順2（PR 5件）
+
+| 確かめた点 | 結果 |
+|---|---|
+| 差分 | 5件とも版とハッシュの行だけ。PR の先頭のコミットは dependabot[bot] の署名つき |
+| ハッシュ | 5件とも PyPI の全ファイルの sha256 と一致。取り下げは無い。取り込んだ後の4ファイルでも一致 |
+| リリースノート | 間の版をすべて読んだ（PR の本文で切れていた filelock・platformdirs は上流の変更履歴）。使い方に響く変更は無い |
+| 整合 | 取り込んだ後の要件のファイル4つを `uv pip compile` で解決できた（security 29件・anthropic 25件・google 11件・requests 5件） |
+
+- リリースノートの要点: urllib3 2.8.1 は脆弱性4件（重大度 高3・中1）の直しを含む。idna 3.22 は右から左に書く文字を含む名前の検査が厳しくなる。filelock・platformdirs は pip-audit の中で使うキャッシュの置き場所とロックだけで、変更は細かい直し。pip 26.3.1 は不具合の直し2件
+- PR のブランチには push せず、1件ずつ `git merge --no-ff` で作業ブランチに入れた。#807 で隣り合う行の衝突が1か所あり、両方の新しい版を残した。解いた後:
+
+  ```
+  filelock==4.6.1 \
+      --hash=sha256:0f1ee9110f1af1516e3261b747b6b0e37329f441130399837c305e1d1344a091 \
+      --hash=sha256:b72b07931ad7e6033dd8c056d539727a97ada691de0b78cdc4c6cdc917fcc5c0
+  idna==3.22 \
+      --hash=sha256:136575f565152762663bf6bd8c7f11b78fc2e31c9b7bc2305c5a7bc61b7788ed \
+      --hash=sha256:31a31af1332d71003834bba75d6ace36b5c68932a27e803d745d3fb0e78988e4
+  ```
+
+作業ブランチの手動実行（どれも書き込まない形）:
+
+| 要件のファイル | ワークフロー | 結果 |
+|---|---|---|
+| google | check-sheets-reader https://github.com/retroeater/mj/actions/runs/51236099903 | success |
+| requests | fetch-redirect-counts（`dry_run`） https://github.com/retroeater/mj/actions/runs/51236103144 | success |
+| anthropic | convert-x-posts（`mode=all`・`dry_run`。Claude の API は呼ばない） https://github.com/retroeater/mj/actions/runs/51236106278 | success |
+| security | security-check https://github.com/retroeater/mj/actions/runs/51236097200 | success |
+
+- sync-dojo-calendar は、手動実行でも issue への書き込みと前回の状態の保存がありうるので使わなかった
+- security-check の件数: zizmor の版と `.github/` は変えていないので、件数はこの変更では変わらない。pip-audit は1件。固定した依存の脆弱性を PyPI の情報で引くと Pillow 13.0.0 の1件（修正版なし）だけだったので、これは指示の前提にある alert #42 とみられる
+
 <!-- guide-links -->
 ---
 
