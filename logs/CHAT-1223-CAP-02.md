@@ -60,13 +60,61 @@ Chat-Ref: CHAT-1223-CAP-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 1. 着手前の確認
+
+- 指示欄の末尾は指示文の末尾と一致。同じ Chat-Ref のコミットなし。`CAP` はこのセッションの識別子（01 は完了・マージ済み）。対象の issue は無い。`CHAT-1223-XPI-01` の後に `scripts/research_candidates.py` を変えている未マージのブランチも無い。`docs/notes/github-actions.md` は work/1103-ryo5・work/1223-aut-sheets が変えているが、この指示では触らない
+- 前提の食い違い: 「当たり率で自動停止する案は未実装」とあるが、同じ日の CHAT-1223-SLM-03 で実装済み（docs/notes/research-candidates.md「当たり率で止まる」）。作り方は変わらない（Batch の途中では止めず、1回に送る件数の上限を持つ）ので止まらずに進めた。今ある基準は、送る前にだけ見る
+- マージは条件つき承認。Batch は入力で選んだときだけ動き、費用は同じ対象なら減るので、「止めるもの」に当たらない
+
+### 2. 公式の文書（2026-12-23）
+
+| 確かめたこと | 結果 |
+|---|---|
+| Web 検索・Web 取得 | 使える（"Tool use, including all server tools (web search, web fetch, …)"）。版の制限は書かれていない |
+| 受け付けないもの | `stream`・`speed`・`fallbacks`・`max_tokens: 0`・Async tools など。`strict`・citations・クライアント側のツールの制限は無い（下の試しで今の要求のまま通った） |
+| 料金 | トークンは半額。Web 検索は "priced the same as those in regular Messages API requests"（要約の「書かれていない」は web-search-tool のページに書かれていた。定価で数える前提と一致）。キャッシュの倍率とは重なる |
+| 時間・期限・保持 | 多くは1時間以内、24時間で期限切れ、結果は29日 |
+| 支出の上限 | "batches might go slightly over the spend limit" |
+| `custom_id` | `^[a-zA-Z0-9_-]{1,64}$` |
+| 結果 | 順番は送った順と限らない。期限切れ・エラーは課金なし |
+| `pause_turn` の続き | 応答をそのまま足して次の要求で送る（server-tools）。続きを Batch と今の呼び方のどちらで送ってもよいという記述は、取得の道具の要約にだけ出た（原文は確かめられていない） |
+
+### 3. 実装
+
+- 入力 `batch`（`send` / `msgbatch_…`）。`send` は1要求目だけを1つの Batch で送って終わる。受け取る回は、送った回のモデル・回数・`recheck` と対象を `custom_id` の符号から読み、`choose()`・`research()`・照合・候補タブへの追記は今の道筋を通す
+- 1要求の中身は `request_params()` に、応答の扱いは `research()` の `take()` にまとめ、今の呼び方と Batch で同じものを使う
+- 2回受け取っても行が重ならない仕組み: 今までの「同じモデルの行があれば飛ばす」と、備考の末尾の「（Batch ID）」（`recheck` で送ったときに要る）
+
+### 4. 試し（候補タブに書かない。Haiku 5.5、種別 A、検索・取得 2回）
+
+1組目はまだ調べていない8人、2組目は読みが公開されている5人（1組目がほぼ「見つからない」で、出典の照合を確かめられなかったため足した）。書かないために、作業ブランチに一時コミット（3f0ad87dd2・c955d01d4a）を置き、終わって戻した（`git diff ebd5c6b025 -- scripts .github` は空）。
+
+| | 8人・今の呼び方 | 8人・Batch | 5人・今の呼び方 | 5人・Batch |
+|---|---|---|---|---|
+| 実行 | 51235819889 | 送る 51235793868・受け取る 51236790317 | 51236384597 | 送る 51236263763・受け取る 51236510501 |
+| 照合済み・未照合・見つからない | 0・0・8 | 0・1・7 | 1・4・0 | 2・3・0 |
+| 要求（続きを含む） | 8 | 8（続きなし） | 5 | 5（続きなし） |
+| 検索・取得 | 15・10 | 16・12 | 9・6 | 10・6 |
+| 入力・出力トークン | 549,496・7,512 | 586,580・8,151 | 349,049・6,974 | 386,762・6,941 |
+| 費用 | $0.2542 | $0.2156 | $0.1284 | $0.1211 |
+| うちトークン | $0.1042 | $0.0556 | $0.0384 | $0.0211 |
+| うち検索 | $0.15 | $0.16 | $0.09 | $0.10 |
+| 時間 | 45秒 | 2.2分（送ってから終わるまで） | 64秒 | 1.6分 |
+
+- トークンの費用はほぼ半分になった。ただし Haiku では Web 検索（$0.01／回、割引なし）が費用の6〜8割を占めるので、全体では 6〜15% の減りにとどまる。トークンの単価が高い Sonnet・Opus ほど効く
+- 照合: Batch の応答にも開いたページの本文が入り、引用文との突き合わせで「照合済み」が2件出た。止まる条件に当たらない
+- 終わる前の Batch を受け取ると「まだ終わっていない」で終わることも確かめた（51235984406）
+- API の費用の合計: $0.7193（$2 の内）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md

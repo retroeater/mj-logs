@@ -187,13 +187,31 @@ print('a',sorted(map(h,B))==sorted(map(h,o2+n2)),'b',all(D.get(h(s))==s for s in
 print('節 前',len(b),'後',len(o),len(n),'バイト 前',len(raw.encode()),'後',len(open(O,'rb').read()),len(open(N,'rb').read()))
 ```
 
+- check-assets（手動実行、run 51236694375、c06263a957）: success。その後のコミットは cloudflare の取り込み2回だけ
+- マージの直前に cloudflare を2回取り込んだ（衝突なし。operations.md への追記も無し）。取り込んだ後の版でも4点とも満たし、テストは 4171 件 OK
+- マージの push の範囲: `b6cdde29ad..4541b11bf1`
+- #492 に結果をコメントした: https://github.com/retroeater/mj/issues/492#issuecomment-7977761197
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-gdi-split
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GDI-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-gdi-split
+- 確認用URL: なし
+- マージ: 済（4541b11bf1）
+- issue: #492（コメントのみ。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md

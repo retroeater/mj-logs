@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 12:22 JST
+- 書き出した時刻: 2026-12-23 12:26 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:21 | workflow_dispatch | work/1223-ops | in_progress | #3228（51236864746） |  |
+| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | in_progress | #3231（51237490972） |  |
+| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | in_progress | #3230（51237393996） |  |
+| 2026-12-23 12:22 | workflow_dispatch | work/1223-ops | success | #3229（51236981838） | 1分09秒 |
+| 2026-12-23 12:21 | workflow_dispatch | work/1223-ops | success | #3228（51236864746） | 1分16秒 |
 | 2026-12-23 12:20 | workflow_dispatch | work/1223-gdi-split | success | #3227（51236694375） | 0分50秒 |
-| 2026-12-23 12:19 | workflow_dispatch | work/1223-aly-op | success | #3226（51236532322） | 1分13秒 |
-| 2026-12-23 12:19 | workflow_dispatch | work/1223-ghf-dependabot | success | #3225（51236475893） | 1分03秒 |
-| 2026-12-23 12:18 | workflow_dispatch | work/1223-tds | success | #3224（51236365209） | 1分08秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:21 | check_run | cloudflare | skipped | #4976（51236855698） | 0分01秒 |
-| 2026-12-23 12:21 | check_run | cloudflare | skipped | #4975（51236846015） | 0分01秒 |
-| 2026-12-23 12:21 | check_run | cloudflare | skipped | #4974（51236844343） | 0分01秒 |
-| 2026-12-23 12:21 | check_run | cloudflare | skipped | #4973（51236844075） | 0分01秒 |
-| 2026-12-23 12:20 | check_run | cloudflare | skipped | #4972（51236709915） | 0分01秒 |
+| 2026-12-23 12:24 | check_run | cloudflare | skipped | #4985（51237234974） | 0分11秒 |
+| 2026-12-23 12:23 | check_run | cloudflare | skipped | #4984（51237203734） | 0分07秒 |
+| 2026-12-23 12:23 | check_run | cloudflare | skipped | #4983（51237107983） | 0分01秒 |
+| 2026-12-23 12:23 | check_run | cloudflare | skipped | #4982（51237106014） | 0分01秒 |
+| 2026-12-23 12:23 | check_run | cloudflare | skipped | #4981（51237087746） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -356,11 +356,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | in_progress | #298（51237515917） |  |
+| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | success | #297（51237397063） | 0分34秒 |
 | 2026-12-23 12:21 | workflow_dispatch | work/1223-cap-batch | success | #296（51236790317） | 0分39秒 |
 | 2026-12-23 12:19 | workflow_dispatch | work/1223-cap-batch | success | #295（51236510501） | 1分34秒 |
 | 2026-12-23 12:19 | workflow_dispatch | work/1223-cap-batch | cancelled | #294（51236434615） | 0分32秒 |
-| 2026-12-23 12:18 | workflow_dispatch | work/1223-cap-batch | success | #293（51236384597） | 1分35秒 |
-| 2026-12-23 12:17 | workflow_dispatch | work/1223-cap-batch | success | #292（51236263763） | 0分38秒 |
 
 ## run-daily.yml
 
@@ -514,11 +514,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 12:24 | dynamic | cloudflare | success | #8（51237306163） | 1分18秒 |
 | 2026-12-23 11:47 | dynamic | cloudflare | failure | #7（51231465826） | 2分57秒 |
 | 2026-12-08 09:15 | dynamic | cloudflare | failure | #6（47952118519） | 1分26秒 |
 | 2026-12-08 09:15 | dynamic | cloudflare | success | #5（47952118063） | 0分49秒 |
 | 2026-12-02 07:44 | dynamic | cloudflare | success | #4（46762917566） | 0分49秒 |
-| 2026-11-02 07:27 | dynamic | cloudflare | success | #3（41357221104） | 0分51秒 |
 
 - #7 failure: ジョブ「Dependabot」 ステップ「Run Dependabot」
 - #6 failure: ジョブ「Dependabot」 ステップ「Run Dependabot」
@@ -530,7 +530,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:21 | dynamic | cloudflare | in_progress | #7（51236761904） |  |
+| 2026-12-23 12:21 | dynamic | cloudflare | success | #7（51236761904） | 1分38秒 |
 | 2026-12-11 13:55 | dynamic | cloudflare | success | #6（48716896035） | 1分15秒 |
 | 2026-12-08 09:15 | dynamic | cloudflare | success | #5（47952118186） | 1分22秒 |
 | 2026-11-09 12:22 | dynamic | cloudflare | success | #4（42556054774） | 1分02秒 |
