@@ -60,6 +60,51 @@ Chat-Ref: CHAT-1223-SRV-95
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミットなし、#411 は open、着手中コメントは終わった SRV-94 のものだけ、`assets/live.js` を変えている未マージの work/ ブランチなし、指示欄の末尾は指示文の最後の行と一致
+
+### 直し
+
+- `assets/live.js`: 実行前に失敗した画像を拾う対象に `img[data-fallback]` を足し、代わりの絵に替える（`wayhome_episodes.js`・`video_wayhome.js` と同じ形）。生成スクリプトと HTML は変えていない
+- 検査: `scripts/tests/js/live_photo.test.js` に1本。直す前の live.js では「実行前に失敗した絵が `big.jpg` のまま」で落ち、直した後は通る
+
+### 実測（壊れた印のまま残る画像の数、直す前 → 直した後）
+
+測り方は CHAT-1223-SRV-94 と同じ（外の画像を失敗させ、`navbar.js` のほかの自前の JS を 1.5 秒遅らせ、最後まで送ってから数える）。「大だけ」は maxresdefault だけを 404 にした形。「読めるとき」は、画像がすべて読める形で、画面全体の画素と画像の URL を 390px・1280px で比べた結果。ページは SRV-94 の5つに、無作為の12を足した。
+
+| 種類 | ページ | 390 | 1280 | WebKit 390 | 大だけ 390 | 大だけ 1280 | 読めるとき |
+|---|---|---|---|---|---|---|---|
+| 入口 | `/live/` | 33 → 0 | 33 → 0 | 23 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| 大会 | `/live/jwrc/` | 17 → 0 | 17 → 0 | 17 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| 大会 | `/live/oui/` | 11 → 0 | 11 → 0 | 11 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| 大会 | `/live/shouryu/` | 2 → 0 | 2 → 0 | 2 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| 大会 | `/live/ourai/` | 12 → 0 | 12 → 0 | 12 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| まとめ | `/live/gpmax/13.html` | 23 → 0 | 23 → 0 | 13 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| まとめ | `/live/pro-queen/15.html` | 6 → 0 | 6 → 0 | 6 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| 卓 | `/live/joryu-nihon-series/2024/q.html` | 6 → 1 | 22 → 1 | 1 → 1 | 1 → 0 | 1 → 0 | 同じ |
+| 卓 | `/live/ourai/10/b16-d.html` | 20 → 1 | 20 → 1 | 3 → 1 | 1 → 0 | 1 → 0 | 同じ |
+| まとめ | `/live/ouka/21.html` | 1 → 0 | 1 → 0 | 1 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| まとめ | `/live/gpmax/6.html` | 6 → 0 | 6 → 0 | 6 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| まとめ | `/live/judan/39.html` | 10 → 0 | 10 → 0 | 10 → 0 | 0 → 0 | 0 → 0 | 同じ |
+| 卓 | `/live/gpmax/10/q1-c.html` | 22 → 1 | 22 → 1 | 3 → 1 | 1 → 0 | 1 → 0 | 同じ |
+| 卓 | `/live/tatsujin/1/gl2.html` | 18 → 1 | 18 → 1 | 2 → 1 | 1 → 0 | 1 → 0 | 同じ |
+| 卓 | `/live/judan/33/b16-d.html` | 20 → 1 | 20 → 1 | 3 → 1 | 0 → 0 | 0 → 0 | 同じ |
+| 卓 | `/live/nihon-series/2024/s3.html` | 34 → 1 | 34 → 1 | 2 → 1 | 1 → 0 | 1 → 0 | 同じ |
+| 卓 | `/live/masters/33/b16-a.html` | 17 → 1 | 17 → 1 | 2 → 1 | 1 → 0 | 1 → 0 | 同じ |
+
+- 卓に残る1つは、どれも上部の大きい絵（`.mj-video-hero-bg`、大小とも失敗）。SRV-94 の表の②の範囲で、この指示では直さない
+- `/live/` は画像が 1,011 枚あり、最初の回は読み込みの途中で数えていた。全部の読み込みが終わるまで待って数え直した値を載せた
+- テスト: Python 4,170 件（skip 1）・JS 462 件がすべて成功
+
+### 自己レビュー
+
+サブエージェント1回。要修正なし。
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: `main()` を通して選手の写真が頭の1字に替わることの検査が無い | 直した（同じ検査に1枚足した） |
+
 <!-- guide-links -->
 ---
 
@@ -69,4 +114,4 @@ Chat-Ref: CHAT-1223-SRV-95
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/994aeef7.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
