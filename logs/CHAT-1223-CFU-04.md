@@ -102,14 +102,33 @@ Chat-Ref: CHAT-1223-CFU-04
 - 2段目: 試しを消し、全体の上限のときだけ `dry_run` なしで起動する。1回目の提案3件（文書の1文・binding の名前のテスト・入口からの起動のテスト）を反映した。テストは Python 4170件 OK、`workers/scheduler` 63件 pass
 - 自己レビュー2回目（2段目の差分だけ）: 要修正 0 件・提案 0 件
 - check-assets（2段目）: success（実行 51236184664、`e8afc1a096`）
+- 2段目のマージ: `c0c9ed65eb..691d6a23a5`（12:21 JST）。`Workers Builds: mj-scheduler` は success（12:22:16 JST）
+- 2段目の後: 見張りの回（12:25・12:30・12:35 JST）を過ぎた 12:36 の時点で、`check-site-down.yml` の新しい実行は 0 件。試しは消えている（12:30 の回に出ていない）
+- 判断待ちになったもの・仮置き: なし
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-cfu-ask
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-CFU-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-cfu-ask
+- 確認用URL: なし
+- マージ: 済（1段目 8331a07b3d、2段目 691d6a23a5）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実際に上限に達したときの知らせは、上限に到達させて試していない（判定・1日1通・ページの停止との独立はテスト、本番から状態を読めることは試しの実行、文面は `dry_run` の手動実行で確かめた）
+  - 失敗のメールが届くかは、CFU-03 の「未確認の項目」の手順（平野さんが1回行う）と同じ仕組みなので、そちらの確かめで足りる
+  - これまでに全体の上限に達した日があるかは、Code からは D1 を読めず確かめていない
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
