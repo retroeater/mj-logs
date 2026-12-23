@@ -126,6 +126,40 @@ Worker の検査（#713）
 
 - check-assets は run 51394984531 が success(Worker のテストを含む)。上の直しの後にもう一度回す
 
+### マージと本番の確かめ
+
+- `origin/cloudflare` の取り込みは3回(衝突なし)。最後の回で、12-24 に進んだ本物の `data-schedule.json` が入った。女流桜花の決定戦が無いこのデータで、Worker のテスト 417 件が通った
+- 取り込んだ後のテスト(JS 566 件・Python 4,413 件)と check-assets(run 51396766582)が success。`check_before_merge.py merge` を通し、`git push origin work/1224-srv:cloudflare` で 36dfb56efb..0f9a1fd596
+- 本番のビルド(17:41 UTC 開始の check-run「Workers Builds: mj」)は success。はじめに見た success は、同じコミットのプレビューのビルドだった
+- 本番(UA に mj-internal)の photo・live・title・top の圧縮版は手元と sha1 が一致(17:46 UTC。ビルドの直後は、photo だけ前の版が返る回があった)
+- 本番のブラウザ(390px・2倍の画面)で 2x の写真だけを止めて候補を出した。/wayhome/ 3・/mtsuku/ 9・/study/ 1・/exam/ 2・/live/ 9 件とも写真が出る(/mtsuku/・/live/ に残る丸1つずつは写真の無い選手)。例外 0 件
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-SRV-99.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-srv
+- 確認用URL: https://ryoei.pro/wayhome/ (ふだんの見た目は変わらない。候補の写真の 2x だけが読めないときに、丸でなく写真が出る)
+- マージ: 済(0f9a1fd596)
+- issue: #713・#734 にコメントした(どちらも開いたまま)
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - `assets/league.js` の使われない残り(`imageFailed()`・`retryWithoutSrcset()` とその書き出し)は消していない。未マージの work/1223-tds が同じ書き出しの行を変えているため、止まる条件のとおり外した。work/1223-tds が片付いた後に消せる(#734 に書いた)
+  - 実機の iPhone・Android での見え方
+- エラー: なし
+
+直した検査(どちらも `workers/ask/test/next.test.mjs`。大会の予定を作りのデータにした):
+
+- 「決定戦・リーグ・ランキング →…」: 12-24 のデータから落ちていた
+- 「予定の答え →…」: この先の予定が1件も無くなると落ちる。今回見つけた
+
+予定を先へ進めた全部の状態と、予定が無い状態で、`data-schedule.json` を読む検査は落ちなくなった。Worker のコードの不具合は無かった。
+
+足した検査: 面の開閉(live・league_race・houou_forecast)、2x だけ読めないときの 1x の読み直し(3ページ → 7ページの JS)。
+
+消した残り: `assets/photo.js` の `dataOnly` の指定と「簡略化:」のコメント、live・title・トップの `dataOnly` を渡す3か所。
+
 <!-- guide-links -->
 ---
 
