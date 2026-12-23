@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 10:33 JST（見た範囲: 2026-12-22 08:33 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 10:36 JST（見た範囲: 2026-12-22 08:36 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -26,9 +26,8 @@
 - 2026-12-23 09:45 research-candidates.yml cancelled（workflow_dispatch・work/1223-slm） https://github.com/retroeater/mj/actions/runs/51211412300
 - 2026-12-23 10:25 fetch-gsc.yml failure（workflow_dispatch・work/1223-gsi）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51218263938
 - 2026-12-23 10:25 check-assets.yml failure（workflow_dispatch・work/1223-gsi）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51218267997
-- 2026-12-23 10:28 regenerate-page.yml in_progress（workflow_dispatch・work/1223-aly） https://github.com/retroeater/mj/actions/runs/51218615611
 - 2026-12-23 10:29 check-assets.yml failure（workflow_dispatch・work/1223-aut-result）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51218859457
-- 2026-12-23 10:31 check-assets.yml in_progress（workflow_dispatch・work/1223-xpi） https://github.com/retroeater/mj/actions/runs/51219165744
+- 2026-12-23 10:35 run-daily.yml in_progress（workflow_dispatch・work/1223-aut-result） https://github.com/retroeater/mj/actions/runs/51219851726
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -48,7 +47,6 @@
 - CHAT-1223-AUT-05.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-05.md
 - CHAT-1223-CAP-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-01.md
 - CHAT-1223-GSI-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GSI-01.md
-- CHAT-1223-MBF-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-02.md
 - CHAT-1223-SRV-94.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-94.md
 - CHAT-1223-XPI-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-XPI-01.md
 
@@ -340,6 +338,7 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1223-PFM-06（着手 2026-12-23） 連盟プロの一覧と選手のページの間で、選手の写真がつながって動く形を試作する（案16、プレビューで止まる）／判断: 案16 をどうするか。 遅い端末の測定で止まる条件に当たった（CPU 6倍・遅い回線で、押してから最初の表示までの中央値が 1,490ms → 2,332ms… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-06.md
+- CHAT-1223-MBF-02（着手 2026-12-23） 連盟プロの絞り込みで、「戻る」を押すと開いたシートだけが閉じるようにする（試し）／判断: iPhone の Safari で次の操作を試し、問題が無ければ cloudflare へマージしてよいか（推奨: 試して問題が無ければマージ）。準備: プレ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-02.md
 - CHAT-1223-JBK-17（着手 2026-12-23） 女流勉強会 /study/ を公開する（#576。noindex を外し、メニュー「番組」・サイトマップ・llms.txt に載せ、プレビューで止まる）／判断: cloudflare へのマージの可否（プレビューを見たうえで） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-JBK-17.md
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
 - CHAT-1223-GHF-03（着手 2026-12-23） 動きの無い issue の棚卸し・ラベルの付け忘れの直し・Priority 欄の下調べ／判断: 1: 閉じる候補11件を閉じてよいか。推奨は11件すべて。残したいものがあれば番号だけで答えられる（例「#465 は残す」）。閉じる作業は次の指示で行う https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-03.md

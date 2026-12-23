@@ -77,6 +77,81 @@ Search Console の月次の取得（`fetch-gsc.yml`、#269）で、題や説明�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref・識別子 GSI のコミットとログは無し。雛形の行の欠けは無し
+- issue: #304・#465・#460・#555 は open。#269・#690 は閉じているが、経緯の参照だけ
+- 未マージの work/ ブランチで `scripts/fetch_gsc.py`・`fetch-gsc.yml` を変えているものは無し。`docs/notes/github-actions.md` は work/1103-ryo5、`docs/notes/static-generation.md` は work/1221-top・1223-abt・1223-jbk が別の箇所を変えている（後者はこの指示では変えていない）
+- 「止めるもの」には当たらない（文書は説明の更新と決定の記録だけ）
+
+### API の事実（公式の参照ページの本文と、実際の呼び出し）
+
+- https://developers.google.com/webmaster-tools/v1/searchanalytics/query で確認: `scope`（`overall` / `generativeAi`）、使える `type` は `web`・`webMultimodal`・`discover`、数字は 2026-05-18 から、`position` は `generativeAi` では返らない、読み取り専用のスコープで足りる
+- 今のサービスアカウントで `scope=generativeAi` が通った。`query` で分けると 400「Request for scope GENERATIVE_AI cannot be grouped by QUERY」
+- `scope` が 2026-12-09 に加わったことは、公式のページでは確かめていない（Web 検索の要約だけ）
+
+### 実装
+
+- `scripts/fetch_gsc.py`: `date.csv`・`date-page.csv`（クリック1以上だけ）・`genai-page.csv`・`genai-date.csv` を足した。今の5つの CSV は `DIMENSIONS` も書き方も変えていない（レビューで、同じ行を渡した出力がバイト単位で一致）
+- `scripts/gsc_report.py`（新規）: 前の回との比べ・「あと一歩」・コメントの本文。API は呼ばない
+- `fetch-gsc.yml`: 取得の後に集計の段、依存を入れない job `report`（権限は `issues: write` だけ）を足した。#304 に書く2つの job に渡すのは `COMMIT` が真のときだけ
+- 前提の「取れなかったとき」は、API の拒否に加えて接続の失敗でも続けるようにした
+- 集計が落ちたときは、取得した分はコミットし、落ちたことを #304 にコメントする
+- 実行サマリは API で読めないので、同じ内容をログにも出す（`stop-commands` で囲む）
+
+### 「あと一歩」の条件
+
+- 順位帯の境は「3.5 より大きく 7 以下」「7 より大きく 10 以下」。前提の数（801件・6.0%、712件・2.1%）と一致する境がこれだった
+- 中央値は表示100以上のページで取る。帯の全ページで取ると0になり、該当が無くなるため（`docs/gsc/2026-12-05/` で確かめた）
+- しきい値は変えていない。件数は 2026-12-05 の回で 58件、今回の手動実行で 96件（コメントは10件）
+
+### 手動実行（作業ブランチ、`commit` なし）
+
+| run | 版 | 結果 |
+|---|---|---|
+| 51217670420 | 8e415292 | success。robots.txt に差分があっても job `robots`・`report` は skipped |
+| 51217699000 | 89eafce4（一時の調べ） | success |
+| 51218263938 | efef1d07 | failure（下の「直した失敗」） |
+| 51218598344 | 126549f3 | success。`robots`・`report` は skipped |
+
+- 期間 2026-11-23〜12-20。行数: query 3041・page 4555・device 3・country 118・query-page 5972・date 28・date-page 2407（クリック0の 25193行を落とした）・genai-page 1925・genai-date 28
+- 増える CSV は合わせて 339,031 バイト（date 978・date-page 202,644・genai-date 776・genai-page 134,633）。上限の 1MB より小さい
+- コメントの本文の形（合計の表の引用）:
+
+```
+- 今回: 2026-11-23〜2026-12-20（2026-12-23 取得）
+- 前の回: 2026-10-02〜2026-10-29（2026-11-01 取得）
+| 区分 | クリック | 差 | 表示 | 差 | CTR | 差 | 掲載順位 | 差 |
+| 全体 | 4,679 | +4,304 | 161,387 | +149,734 | 2.90% | -0.32pt | 8.0 | -1.2 |
+| 生成 AI | 382 | — | 10,347 | — | 3.69% | — | — | — |
+```
+
+- 続く表の件数: 増えたページ5・減ったページ5・増えた検索語5・減った検索語5・「あと一歩」10（全96件）。前の回は、期間の重なる 2026-12-05・2026-12-01 の回を飛ばして 2026-11-01 の回になった
+- 結果はコミットしていない。#304 にもコメントは付いていない（2026-12-23 01:00 UTC 以降のコメント0件）
+
+### 20 の調べ（2026-11-05〜12-02）
+
+一時のコミット 89eafce4 で取り、e49c7d8a で戻した。表は `docs/gsc/2026-12-05/search-types.md`。
+
+### 検査・テスト
+
+- テストの全件 4131件 OK（手元、`scripts/run_tests_parallel.py`）。`check-assets.yml` は 126549f3 で success（run 51218602477）
+- 直した失敗: efef1d07 の検査と手動実行は、`| tee` の前に `set -o pipefail` が無いことを `test_workflow_failures.py` が見つけて落ちた。足して通った（この直しの後の全件テストを先に流さず push したため）
+- hook が、`git revert` を含むコマンドをトレーラが無いとして止めた。ファイルを名指しで戻してコミットした
+
+### 自己レビュー（サブエージェント、2回）
+
+| 指摘 | 扱い |
+|---|---|
+| 軽微: ログに出す検索語が `##[…]` の形だとワークフローのコマンドとして読まれうる | 直した（126549f3、`stop-commands`） |
+| 軽微: 同じ日の取り直しで生成 AI だけ取れないと、前の `genai-*.csv` が残る | 直した（126549f3） |
+| 軽微: 生成 AI の取得中の接続の失敗は「続ける」に入らない | 直した（126549f3） |
+| 軽微: `docs/notes/credentials.md` の「`commit` を外したまま。robots.txt に差分があれば #304 にコメントが付く」が古くなる | 見送り（差分の範囲の外。#555 にコメントで移す） |
+| 提案: 「平均より低い」も条件と書く／CSV を `gsc_report` で読むテスト／github-actions.md の1文目 | 直した（126549f3） |
+| 2回目: 要修正・軽微なし。提案: テストの例外を `requests` のものにする | 見送り（動きに影響しない。どちらも `OSError` の子） |
+
 <!-- guide-links -->
 ---
 
@@ -86,4 +161,4 @@ Search Console の月次の取得（`fetch-gsc.yml`、#269）で、題や説明�
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c2ac3526.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/994aeef7.md
