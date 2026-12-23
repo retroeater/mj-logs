@@ -158,7 +158,7 @@ Chat-Ref: CHAT-1223-EKS-20
 
 ## 報告
 
-- 状態: 判断待ち（目盛りの切れと札の重なりは、全選手で 0人になった。プレビューで止まっている）
+- 状態: 判断待ち（目盛りの切れと札の重なりは、全選手で 0人になった。プレビューで止まっている） / 続き: CHAT-1223-EKS-21
 - ブランチ: work/1223-eks
 - ログ: docs/logs/CHAT-1223-EKS-20.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-eks
@@ -205,10 +205,10 @@ Chat-Ref: CHAT-1223-EKS-20
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7710c010）: https://github.com/retroeater/mj-logs/tree/main/guide/7710c010
+ガイド文書（この版を写した時点の最新、mj 511a12ee）: https://github.com/retroeater/mj-logs/tree/main/guide/511a12ee
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
