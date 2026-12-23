@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 13:04 JST（見た範囲: 2026-12-22 11:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 13:07 JST（見た範囲: 2026-12-22 11:07 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -32,7 +32,7 @@
 - 2026-12-23 12:12 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235314789
 - 2026-12-23 12:19 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51236434615
 - 2026-12-23 12:34 regenerate-page.yml failure（workflow_dispatch・work/1223-prp）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51238872846
-- 2026-12-23 13:03 check-build-failure.yml queued（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51243325889
+- 2026-12-23 13:03 regenerate-page.yml in_progress（workflow_dispatch・work/1223-aut-sheets） https://github.com/retroeater/mj/actions/runs/51243377500
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -45,11 +45,11 @@
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
 - 2026-12-23 08:26 check-site-down.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51197428574
-- 2026-12-23 11:49 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 1 件に success なし https://github.com/retroeater/mj/actions/runs/51231769719
 - 2026-12-23 11:58 research-candidates.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51233083542
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1223-AUT-07.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-07.md
 - CHAT-1223-PFM-07.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-07.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -349,7 +349,7 @@
 - CHAT-1223-GHF-03（着手 2026-12-23） 動きの無い issue の棚卸し・ラベルの付け忘れの直し・Priority 欄の下調べ／判断: 1: 閉じる候補11件を閉じてよいか。推奨は11件すべて。残したいものがあれば番号だけで答えられる（例「#465 は残す」）。閉じる作業は次の指示で行う https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-03.md
 - CHAT-1223-EKS-17（着手 2026-12-23） 番組の見出しの丸い写真が Safari で名前の次の行に回るのを、改行を禁じる字（U+2060）で直し、WebKit でも測ってプレビューで止まる（#785、…／判断: work/1221-eks を cloudflare にマージしてよいか。A（推奨）: 実機で下の「実機で見るページ」を見て、丸が名前の右にあればマージする。… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-17.md
 - CHAT-1223-CAP-03（着手 2026-12-23） 調べものの候補の出典を、別の問い合わせで自動で確かめ直す／判断: 試しの仕方を選んでほしい。「候補が間違っていたので却下した」行が候補タブの A・B・C に1行も無く、指示の答え合わせでは「間違った候補を見逃す割合」を測れな… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-03.md
-- CHAT-1223-AUT-06（着手 2026-12-23） シートから、作り直すページを機械的に引けるようにする（#337）／判断: 全ページの再生成（作業ブランチ、書き込みあり）を動かして続けてよいか。15分待ってもシートを使う実行が空かず、対応表がまだ作れていない。推奨は続ける。所要が … https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-06.md
+- CHAT-1223-AUT-06（着手 2026-12-23） シートから、作り直すページを機械的に引けるようにする（#337）／判断: 全ページの再生成（作業ブランチ、書き込みあり）を動かして続けてよいか。15分待ってもシートを使う実行が空かず、対応表がまだ作れていない。推奨は続ける。所要が …〈続きらしい指示: CHAT-1223-AUT-07〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-06.md
 - CHAT-1223-ALY-02（着手 2026-12-23） アクセシビリティの小さな直し その2（検索の候補の件数の読み上げ・書籍の行のリンク・成績詳細の X のアイコンの押せる範囲）／判断: 案17（成績詳細の X のアイコンの押せる範囲）を入れるか。通常は全300個がスマホ 44×44px 以上・PC 44×24.6px、重なり0になる。届かない… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-02.md
 - CHAT-1223-AIV-07（着手 2026-12-23） 選手の個別ページの説明文の最後を、案内の一文から出場数・決勝進出の件数に替える／判断: この説明文をマージしてよいか。変わるのは811人の説明文だけで、数字は全員でページの面と一致した https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-07.md
 - CHAT-1223-ABT-03（着手 2026-12-23） /about/ の文面を最小限に縮め、共通ナビの ⓘ を戻してプレビューで止まる（#740・#746、CHAT-1223-ABT-02 の続き）／判断: 「ほかの出典は各ページに載せています。」を直すか。X の写真と note の画像は、使うページに出典の表記が見つからない。勧め: 「楽天・ABEMA・地図など… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-03.md
