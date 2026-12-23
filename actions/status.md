@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 19:06 JST
+- 書き出した時刻: 2026-12-23 19:11 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 19:05 | workflow_dispatch | work/1223-gdi-growth | in_progress | #3305（51305142035） |  |
+| 2026-12-23 19:05 | workflow_dispatch | work/1223-gdi-growth | success | #3305（51305142035） | 1分18秒 |
 | 2026-12-23 18:58 | workflow_dispatch | work/1223-aut-threat | success | #3304（51303793501） | 1分17秒 |
 | 2026-12-23 18:57 | workflow_dispatch | work/1223-gdi-growth | success | #3303（51303553893） | 0分57秒 |
 | 2026-12-23 18:57 | workflow_dispatch | work/1223-aly-axe | success | #3302（51303538570） | 1分12秒 |
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 19:09 | check_run | cloudflare | skipped | #5150（51305921048） | 0分09秒 |
+| 2026-12-23 19:06 | check_run | cloudflare | skipped | #5149（51305294925） | 0分01秒 |
 | 2026-12-23 19:04 | check_run | cloudflare | skipped | #5148（51304879108） | 0分01秒 |
 | 2026-12-23 19:04 | check_run | cloudflare | skipped | #5147（51304863045） | 0分02秒 |
 | 2026-12-23 19:04 | check_run | cloudflare | skipped | #5146（51304860383） | 0分09秒 |
-| 2026-12-23 19:04 | check_run | cloudflare | skipped | #5145（51304832868） | 0分01秒 |
-| 2026-12-23 19:04 | check_run | cloudflare | skipped | #5144（51304825324） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -317,7 +317,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 19:03 | push | cloudflare | in_progress | #1697（51304728442） |  |
+| 2026-12-23 19:03 | push | cloudflare | success | #1697（51304728442） | 3分43秒 |
 | 2026-12-23 18:48 | push | cloudflare | success | #1696（51301790356） | 4分57秒 |
 | 2026-12-23 18:45 | workflow_dispatch | work/1223-srv-bundle | success | #1695（51301216450） | 0分45秒 |
 | 2026-12-23 18:32 | push | cloudflare | success | #1694（51298752530） | 1分24秒 |
@@ -412,7 +412,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 19:05 | workflow_dispatch | work/1223-gdi-growth | in_progress | #31（51305138133） |  |
+| 2026-12-23 19:05 | workflow_dispatch | work/1223-gdi-growth | success | #31（51305138133） | 2分07秒 |
 | 2026-12-23 18:57 | workflow_dispatch | work/1223-gdi-growth | success | #30（51303550603） | 2分08秒 |
 | 2026-12-23 18:54 | workflow_dispatch | cloudflare | success | #29（51303009126） | 1分33秒 |
 | 2026-12-23 18:54 | workflow_dispatch | work/1223-gdi-growth | success | #28（51303001025） | 1分53秒 |
