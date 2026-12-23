@@ -93,6 +93,40 @@ Chat-Ref: CHAT-1224-SRV-98
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 手順1: 写しの洗い出し(2026-12-23、コードを変える前)
+
+自前の JS 24本を読み、同じ役目の関数を並べた。まとめる先は、写真は `assets/photo.js`、照合の索引は `assets/search_match.js`、ほかは新しい共通ファイル `assets/parts.js`(大域の名前は `mjParts`)。
+
+| 部品 | 写しの場所 | 違い | まとめ方 |
+|---|---|---|---|
+| 下から出る面の開閉(背面の inert・Tab の輪・Esc・幕・フォーカスの戻り先) | live・saikyo・title(`trapSheet`+`setSheet`)、calendar(`sheetToggle`)、league_race・houou_forecast(関数の外に直書き)、pro(`sheetToggle`)、nav(`makeSheet`+`setSheet`) | Tab で回す要素の選び方の字だけが違う(焼いた面の中は button・行き先つきの a・input だけなので、当たる要素は同じ)。calendar は開いたボタンが行ごとに変わる(関数で渡す) | 6つを parts.js の `sheetToggle(doc, sheet, scrim, opener)` へ。pro と nav は外す(下の表) |
+| 写真が読めないとき(受け手・JS より先に失敗した画像の拾い上げ・頭の1字・代わりの絵) | live・video_wayhome・wayhome_episodes・saikyo・title・league・pro・top | video_wayhome・wayhome_episodes は字を書かず CSS が data-initial から出す。live・video_wayhome・wayhome_episodes は代わりの絵も読めなければ透明の絵にする(ほかは1回だけ) | photo.js の `watch({ textless, blank })` へ。違いは引数で残す |
+| 名前の頭の1字の丸を作る | photo(`avatar` の中)・saikyo×3・title×3・league・calendar・quiz・top×2・pro×2・top_ask×2 | カード(alt に名前)は role="img" と aria-label、行の丸は aria-hidden。saikyo は data-slug・data-name、title は data-slug を引き継ぐ | photo.js の `initialMark(className, letter, label)` へ。引き継ぎは slug・name とも(ほかのページの写真はどちらも持たない)。pro の `photoEl` と top_ask は外す(下の表) |
+| 検索欄のキー(`/` で欄へ、Esc で空にして外す) | live・saikyo・title・video_wayhome | live・title は面を開いている間は何もしない。Esc の後の処理はページごと | parts.js の `bindFilterKeys(input, onClear, blocked)` へ |
+| 「戻る」で欄の語を入れ直す(bfcache) | title・video_wayhome・log・calendar | calendar だけ、入れ直した後に行を描き直す。live は URL から戻すので別物 | parts.js の `keepInput(input, after)` へ |
+| 帯の高さを CSS の変数に入れる | live・saikyo・video_wayhome・wayhome_episodes | なし | parts.js の `watchHeight(selector, name)` へ |
+| 写真カードの字を外へ出すかの判定 | live・title | なし | parts.js の `fitCardLabels(…)` へ |
+| ★ の読み取り(`parseFavorites`・`favNames`)・足し外し(`toggleFavorite`) | pro・top・start・calendar(読み取り)、live・title(名前だけ)、pro・start(足し外し) | calendar は名前の無い項目も捨てる(ほかは名前を空にして残す) | parts.js の `parseFavorites(text, named)`・`favoriteNames(text)`・`toggleFavorite(…)` へ |
+| 絞り込みと URL(`parseFilter`・`filterQuery`・`toggleFilter`・`filterCount`・`valuesSummary`) | live・pro | 切り口の並びだけ | parts.js へ(切り口は引数) |
+| 字の並びの保存値(最近見た選手の名前・帯を閉じた選手) | saikyo・title・league(読み書き)、pro(読むだけ) | league は保存の鍵が無いページでは読み書きしない | parts.js の `parseStrings(text)`・`recentNames(key, max)` へ |
+| クリップボードへ写す(`copyText`) | calendar・pro | なし | parts.js へ |
+| 選手の索引を読む(`indexPlayers`) | calendar・start | start は旧名を持たない(使わないだけ) | search_match.js の `indexPlayers(data)` へ |
+
+まとめないもの:
+
+| 部品 | 場所 | 理由 |
+|---|---|---|
+| pro の面の開閉(`sheetToggle`)と写真の丸(`photoEl`) | assets/pro.js | 未マージの work/1223-mbf-back(判断待ち)が同じ関数を変えている |
+| 共通ナビの面・AI の質問欄の写真の丸 | assets/nav.js・top_ask.js | navbar.js が全ページで後から足す JS で、共通ファイルを読まないページ(404・about・表のページなど)でも動く必要がある。読めないとメニューが開かなくなる |
+| 消すボタンの出し分け(`syncClear`) | live・saikyo・title・video_wayhome・pro・log | 中身が1行。押したときの動き(フォーカスを逃がさない・消す)は既に assets/suggest.js にあり、残りはページごとに違う |
+| 日本時間の今日(`jstToday`) | top・quiz・marks・hit・pro | 1行の関数 |
+| 要素を作る `el()` | 8本 | 空の字の扱い・引数がファイルごとに違い、1〜3行 |
+| `filterMatches`・`filterSummary` | live・pro・title | ★ の当て方(名前か slug か)・並び・文が違う |
+| 最近見た選手の pro の形・title の別名つきの足し消し | pro・title | 保存する形・同じ選手の見分け方が違う |
+| log の写真の差し替え(`guard`) | assets/log.js | 印(data-fallback)を持たず、代わりの絵を関数の中で決める別の形 |
+
 <!-- guide-links -->
 ---
 
