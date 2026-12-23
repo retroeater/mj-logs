@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 16:26 JST
+- 書き出した時刻: 2026-12-23 16:29 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 16:24 | workflow_dispatch | work/1223-aut-threat | in_progress | #3274（51275606482） |  |
+| 2026-12-23 16:28 | workflow_dispatch | work/1223-xpi-credits | in_progress | #3276（51276250566） |  |
+| 2026-12-23 16:27 | workflow_dispatch | work/1223-aut-threat | success | #3275（51276149699） | 1分12秒 |
+| 2026-12-23 16:24 | workflow_dispatch | work/1223-aut-threat | success | #3274（51275606482） | 1分19秒 |
 | 2026-12-23 16:23 | workflow_dispatch | work/1223-aut-threat | success | #3273（51275332652） | 1分07秒 |
 | 2026-12-23 16:19 | workflow_dispatch | work/1223-aut-threat | failure | #3272（51274740956） | 1分04秒 |
-| 2026-12-23 16:13 | workflow_dispatch | work/1223-gdi-words | success | #3271（51273701002） | 1分17秒 |
-| 2026-12-23 16:11 | workflow_dispatch | work/1223-gdi-words | success | #3270（51273336436） | 1分16秒 |
 
 - #3272 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 16:28 | check_run | cloudflare | skipped | #5096（51276306561） | 0分01秒 |
+| 2026-12-23 16:28 | check_run | cloudflare | skipped | #5095（51276297197） | 0分01秒 |
+| 2026-12-23 16:28 | check_run | cloudflare | skipped | #5094（51276288243） | 0分02秒 |
+| 2026-12-23 16:25 | check_run | cloudflare | skipped | #5093（51275767911） | 0分01秒 |
 | 2026-12-23 16:23 | check_run | cloudflare | skipped | #5092（51275456401） | 0分01秒 |
-| 2026-12-23 16:22 | check_run | cloudflare | skipped | #5091（51275257087） | 0分01秒 |
-| 2026-12-23 16:21 | check_run | cloudflare | skipped | #5090（51275022557） | 0分01秒 |
-| 2026-12-23 16:20 | check_run | cloudflare | skipped | #5089（51274840479） | 0分01秒 |
-| 2026-12-23 16:19 | check_run | cloudflare | skipped | #5088（51274729329） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -193,11 +193,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 16:27 | workflow_dispatch | work/1223-aut-threat | success | #19（51276153771） | 1分08秒 |
 | 2026-12-23 16:23 | workflow_dispatch | work/1223-aut-threat | success | #18（51275384553） | 1分05秒 |
 | 2026-12-23 16:18 | workflow_dispatch | work/1223-aut-threat | success | #17（51274541572） | 0分59秒 |
 | 2026-12-23 16:14 | workflow_dispatch | work/1223-aut-threat | success | #16（51273926784） | 0分51秒 |
 | 2026-12-23 16:11 | workflow_dispatch | work/1223-aut-threat | success | #15（51273356192） | 2分19秒 |
-| 2026-12-23 16:09 | workflow_dispatch | work/1223-aut-threat | success | #14（51273068091） | 0分58秒 |
 
 ## fetch-gsc.yml
 
@@ -501,11 +501,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 16:27 | workflow_dispatch | work/1223-xpi-credits | success | #139（51276154201） | 1分34秒 |
 | 2026-12-23 16:21 | workflow_dispatch | work/1223-xpi-credits | success | #138（51275108896） | 1分18秒 |
 | 2026-12-23 16:19 | workflow_dispatch | work/1223-xpi-credits | success | #137（51274692270） | 1分31秒 |
 | 2026-12-23 01:34 | workflow_dispatch | cloudflare | success | #136（51111122827） | 0分31秒 |
 | 2026-12-23 01:33 | workflow_dispatch | work/1223-snr | success | #135（51110817874） | 0分38秒 |
-| 2026-12-23 01:26 | workflow_dispatch | work/1223-snr | success | #134（51109412012） | 0分49秒 |
 
 ## dependabot-updates
 
