@@ -188,6 +188,16 @@ assets/ の JS か `style.css` を変えているブランチは、取り込み�
 
 テストの期待値の変更: ページが読む JS の名前を `.min.js` に、代わりの絵の属性、アイコンの形、SNS の文字、並べ替えの印。どれも決定による仕様の変更。
 
+### 「マージ可」を受けて（2026-12-23 09:44 UTC）
+
+- 平野さんから受け取った文: `マージ可 CHAT-1223-SRV-96`
+- origin/cloudflare を取り込んだ（PRP-198・PFM-09・AUT-08・GDI-10 など）。衝突は3つ
+  - `docs/decisions/pros.md`・`docs/decisions/site-review.md`: 末尾に節を足しただけの衝突。両方を残し、PRP-198 → SRV-96、PFM-09 → SRV-96 の順に並べた。節の中身は変えていない。衝突の印は0
+  - `live/index.html`（生成物）: cloudflare 側を採って push し、放送対局を作り直した（run 51301216450）。変わったのはこの1枚だけ。PFM-09 の行の別ファイル化（`rows.json`・`live_early`）と、この指示の圧縮版の読み込みの両方が残っている
+- 取り込みで変わった `live.js`・`live_early.js` の圧縮版を書き直した
+- テスト: 全件成功（Python 4,339件、JS 489件）
+- 取り込んだ後の版と cloudflare の版を 390px で比べた（`/live/`・検索・`/live/?q=`・`/pro/`・選手ページ、絵のあるとき・無いとき）: 行の数・高さ・検索の結果が同じ、エラー0件。違いは、絵が読めないときの選手ページの壊れた印が 5 → 0 になったことだけ
+
 ## 報告
 
 - 状態: 判断待ち（プレビューを見て、マージしてよいか）
@@ -235,10 +245,10 @@ assets/ の JS か `style.css` を変えているブランチは、取り込み�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 25f9fa35）: https://github.com/retroeater/mj-logs/tree/main/guide/25f9fa35
+ガイド文書（この版を写した時点の最新、mj 511a12ee）: https://github.com/retroeater/mj-logs/tree/main/guide/511a12ee
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
