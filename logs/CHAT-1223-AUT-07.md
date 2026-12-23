@@ -57,13 +57,160 @@ AUT-06 で作った対応表の仕組みに、実際の表を入れて確かめ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。同じ Chat-Ref のコミットは0件。#337 は open で、他セッションの着手中コメントなし
+- 作業ブランチはリモートと手元が同じ fe38816119
+- cloudflare の取り込み（139コミット）: docs/decisions/automation.md の末尾への追記どうしだけが衝突し、両方の節を残した（CHAT-1223-AUT-06 の節の後に、cloudflare 側の CHAT-1223-XPI-01・SLM-04・CAP-02・GHF-05・CAP-03 の節）。衝突の印は0
+- 未マージのブランチとの重なり: `scripts/regenerate.py` は `work/1223-abt` だけ（`SHARED_GENERATORS` の about_page の行と `OUTPUT_OVERRIDES` のコメント。変えた行とは別）。文書は `work/1221-top`・`work/1223-abt`・`work/1103-ryo5`・`work/1223-xpi-ego`・`work/1223-gmf` が別の行
+
+### 手順1（全ページの再生成）
+
+- 1回目の確かめで空いていたので待たずに起動（run 51243377500、04:03 UTC）。success、34ページすべて生成
+- コミット 2873a28573 の中身は `scripts/page_reads.json` の1件だけ。生成物の差は0件なので、見分ける差も無い
+- 所要: 段「対象ページを再生成」2分30秒（うち 429 の待ち 16.2秒）。直近の `all`（run 51218615611）は 3分06秒（同 32.6秒）。待ちを除くと 134秒と 153秒で、延びていない
+
+### 手順2（表とコードの突き合わせ）
+
+5枚とも一致した。
+
+| シート | 表のページ | コードで見た所 |
+|---|---|---|
+| 帰り道 | title_pages top_page video_wayhome wayhome_episodes | `wayhome.fetch_rows()` を呼ぶのは video_wayhome・wayhome_episodes と、title_pages の `load_wayhome`、top_page の帰り道の一覧。exam・mtsuku・study は `wayhome` の部品だけを借り、シートは読まない |
+| プロテスト | exam exam_episodes top_page | `exam.fetch_tab_rows()` を通るのは `lib/exam.py` を使う2ページと top_page |
+| 書籍 | pro_pages top_page | `pro_pages.load_books()` と、それを借りる top_page |
+| 良栄 | rh_results rh_results_detail | 両方の `SHEET_NAME` |
+| タイトル | houou_pages jwrc_pages title_pages wrcr_pages | title_pages と、`generate_houou_pages.py` の `load_finals()`（リーグの無い大会）・`load_champions()`（鳳凰戦だけ） |
+
+- 「タイトル」はコード上 jpml_pages も読むが、表には無い。成績の行がまだ無く、トップだけを空で書いて読む前に終わるため（実際の読み取りどおり）。行が入った後は、次の `all` で表に載る
+- #337 の例の「帰り道」は、issue に書かれた2ページのほかに title_pages と top_page も読んでいた
+
+できた表（50シート・34ページ）:
+
+| シート | スプレッドシート | 数 | ページ |
+|---|---|---|---|
+| ライフライン | ID をコードに置かないスプレッドシート | 1 | ryoei_pages |
+| 出来事 | ID をコードに置かないスプレッドシート | 1 | ryoei_pages |
+| 基本 | ID をコードに置かないスプレッドシート | 1 | ryoei_pages |
+| 素材 | ID をコードに置かないスプレッドシート | 1 | ryoei_pages |
+| 説明 | ID をコードに置かないスプレッドシート | 1 | ryoei_pages |
+| 路線 | ID をコードに置かないスプレッドシート | 1 | ryoei_pages |
+| 駅 | ID をコードに置かないスプレッドシート | 1 | ryoei_pages |
+| シート1 | generate_resource_efficiency.py の SPREADSHEET_ID | 1 | resource_efficiency |
+| 【2】最強戦 | lib/abema_book.py の SPREADSHEET_ID | 1 | saikyo_pages |
+| 【3】手動補正 | lib/abema_book.py の SPREADSHEET_ID | 1 | saikyo_pages |
+| 鳳凰 | lib/houou_live.py の SPREADSHEET_ID | 1 | houou_pages |
+| JPML | lib/houou_race.py の SPREADSHEET_ID | 1 | jpml_pages |
+| JWRC | lib/houou_race.py の SPREADSHEET_ID | 2 | ask_data_jwrc jwrc_pages |
+| WRCR | lib/houou_race.py の SPREADSHEET_ID | 2 | ask_data_wrcr wrcr_pages |
+| 最強戦 | lib/houou_race.py の SPREADSHEET_ID | 2 | ask_data_saikyo saikyo_pages |
+| 桜花 | lib/houou_race.py の SPREADSHEET_ID | 2 | ask_data_ouka ouka_pages |
+| 良栄 | lib/houou_race.py の SPREADSHEET_ID | 2 | rh_results rh_results_detail |
+| 鳳凰 | lib/houou_race.py の SPREADSHEET_ID | 2 | ask_data houou_pages |
+| Ampai | lib/live.py の SPREADSHEET_ID | 2 | houou_pages ouka_pages |
+| タイトル | lib/live.py の SPREADSHEET_ID | 4 | houou_pages jwrc_pages title_pages wrcr_pages |
+| タイトル戦 | lib/live.py の SPREADSHEET_ID | 8 | ask_data ask_data_jwrc ask_data_ouka ask_data_schedule ask_data_wrcr live_pages pro_pages title_pages |
+| 【2】自動変換後 | lib/live_layer3.py の SPREADSHEET_ID | 8 | ask_data ask_data_jwrc ask_data_ouka ask_data_schedule ask_data_wrcr live_pages pro_pages title_pages |
+| 【3】手動補正 | lib/live_layer3.py の SPREADSHEET_ID | 8 | ask_data ask_data_jwrc ask_data_ouka ask_data_schedule ask_data_wrcr live_pages pro_pages title_pages |
+| 【4】カレンダー非掲載 | lib/live_layer3.py の SPREADSHEET_ID | 2 | ask_data_schedule pro_pages |
+| 【1】元データ | lib/log_rows.py の LAYER_SPREADSHEET_ID | 1 | log_pages |
+| 【2】自動変換後 | lib/log_rows.py の LAYER_SPREADSHEET_ID | 1 | log_pages |
+| 【3】手動補正 | lib/log_rows.py の LAYER_SPREADSHEET_ID | 1 | log_pages |
+| 閉業 | lib/log_rows.py の LAYER_SPREADSHEET_ID | 1 | log_pages |
+| 【2】値貼付 | lib/meibo.py の SPREADSHEET_ID | 12 | ask_data ask_data_jwrc ask_data_ouka ask_data_saikyo ask_data_wrcr houou_pages jwrc_pages ouka_pages pro_pages saikyo_pages title_pages wrcr_pages |
+| 公開 | lib/meibo.py の SPREADSHEET_ID | 13 | ask_data ask_data_jwrc ask_data_ouka ask_data_saikyo ask_data_wrcr houou_pages jwrc_pages ouka_pages pro_pages saikyo_pages title_pages top_page wrcr_pages |
+| CD | lib/other_book.py の SPREADSHEET_ID | 1 | pro_pages |
+| 所属 | lib/other_book.py の SPREADSHEET_ID | 1 | pro_pages |
+| 書籍 | lib/other_book.py の SPREADSHEET_ID | 2 | pro_pages top_page |
+| 記事 | lib/other_book.py の SPREADSHEET_ID | 2 | pro_pages top_page |
+| 辞書 | lib/other_book.py の SPREADSHEET_ID | 1 | resource_dictionary |
+| Mリーグ | lib/pro_sheet.py の SPREADSHEET_ID | 1 | pro_pages |
+| プロ | lib/pro_sheet.py の SPREADSHEET_ID | 24 | ask_data ask_data_jwrc ask_data_ouka ask_data_saikyo ask_data_schedule ask_data_wrcr exam exam_episodes houou_pages jwrc_pages live_pages mtsuku mtsuku_episodes ouka_pages pro_pages resource_dictionary saikyo_pages study study_episodes title_pages top_page video_wayhome wayhome_episodes wrcr_pages |
+| 別名 | lib/pro_sheet.py の SPREADSHEET_ID | 21 | ask_data ask_data_jwrc ask_data_ouka ask_data_saikyo ask_data_schedule ask_data_wrcr exam exam_episodes houou_pages jwrc_pages live_pages mtsuku mtsuku_episodes ouka_pages pro_pages saikyo_pages study study_episodes title_pages top_page wrcr_pages |
+| 役職 | lib/pro_sheet.py の SPREADSHEET_ID | 1 | pro_pages |
+| 連盟プロ以外 | lib/pro_sheet.py の SPREADSHEET_ID | 21 | ask_data ask_data_jwrc ask_data_ouka ask_data_saikyo ask_data_schedule ask_data_wrcr exam exam_episodes houou_pages jwrc_pages live_pages mtsuku mtsuku_episodes ouka_pages pro_pages saikyo_pages study study_episodes title_pages top_page wrcr_pages |
+| 【2】ID | lib/sns_book.py の SPREADSHEET_ID | 20 | ask_data_saikyo ask_data_schedule exam exam_episodes houou_pages jwrc_pages live_pages mtsuku mtsuku_episodes ouka_pages pro_pages pro_sns saikyo_pages study study_episodes title_pages top_page video_wayhome wayhome_episodes wrcr_pages |
+| 【3】画像取得 | lib/sns_book.py の SPREADSHEET_ID | 20 | ask_data_saikyo ask_data_schedule exam exam_episodes houou_pages jwrc_pages live_pages mtsuku mtsuku_episodes ouka_pages pro_pages pro_sns saikyo_pages study study_episodes title_pages top_page video_wayhome wayhome_episodes wrcr_pages |
+| 【4】手動補正 | lib/sns_book.py の SPREADSHEET_ID | 20 | ask_data_saikyo ask_data_schedule exam exam_episodes houou_pages jwrc_pages live_pages mtsuku mtsuku_episodes ouka_pages pro_pages pro_sns saikyo_pages study study_episodes title_pages top_page video_wayhome wayhome_episodes wrcr_pages |
+| 【5】X数値 | lib/sns_book.py の SPREADSHEET_ID | 1 | pro_sns |
+| Mつく | lib/video_book.py の SPREADSHEET_ID | 3 | mtsuku mtsuku_episodes top_page |
+| プロテスト | lib/video_book.py の SPREADSHEET_ID | 3 | exam exam_episodes top_page |
+| 女流勉強会 | lib/video_book.py の SPREADSHEET_ID | 2 | study study_episodes |
+| 帰り道 | lib/video_book.py の SPREADSHEET_ID | 4 | title_pages top_page video_wayhome wayhome_episodes |
+| 【2】自動変換後 | lib/yotei.py の SPREADSHEET_ID | 2 | ask_data_schedule pro_pages |
+| 【3】手動補正 | lib/yotei.py の SPREADSHEET_ID | 2 | ask_data_schedule pro_pages |
+
+シートを読まないページ: about_page calendar_page quiz_pages
+
+読む生成物（元のページ〈ファイル〉）:
+
+| ページ | 読むもの |
+|---|---|
+| ask_data | title_pages（title/search.json） |
+| ask_data_jwrc | title_pages（title/search.json） |
+| ask_data_ouka | title_pages（title/search.json） |
+| ask_data_schedule | pro_pages（pro/json/plans.json・pro/json/search.json）、title_pages（title/search.json） |
+| ask_data_wrcr | title_pages（title/search.json） |
+| exam | pro_pages（pro/json/search.json） |
+| exam_episodes | pro_pages（pro/json/search.json） |
+| houou_pages | pro_pages（pro/json/search.json） |
+| jwrc_pages | pro_pages（pro/json/search.json） |
+| live_pages | pro_pages（pro/json/search.json）、resource_dictionary（dic/renmei.json）、title_pages（title/） |
+| mtsuku | pro_pages（pro/json/search.json） |
+| mtsuku_episodes | pro_pages（pro/json/search.json） |
+| ouka_pages | pro_pages（pro/json/search.json） |
+| pro_pages | houou_pages（houou/）、jwrc_pages（jwrc/ask-players.json）、ouka_pages（ouka/）、saikyo_pages（saikyo/ask-players.json・saikyo/players/data.json）、title_pages（title/search.json）、wrcr_pages（wrcr/ask-players.json） |
+| pro_sns | pro_pages（pro/json/search.json） |
+| quiz_pages | pro_pages（pro/json/compare.json・pro/json/search.json・workers/ask/data-profile.json） |
+| ryoei_pages | pro_pages（pro/json/search.json） |
+| saikyo_pages | pro_pages（pro/json/search.json） |
+| study | pro_pages（pro/json/search.json） |
+| study_episodes | pro_pages（pro/json/search.json） |
+| title_pages | live_pages（live/）、pro_pages（pro/json/search.json） |
+| top_page | exam_episodes（exam/）、mtsuku_episodes（mtsuku/）、pro_pages（pro/json/plans.json・pro/json/search.json・workers/ask/data-profile.json）、quiz_pages（quiz/json/top.json）、title_pages（title/・title/search.json）、wayhome_episodes（wayhome/） |
+| video_wayhome | pro_pages（pro/json/search.json）、title_pages（title/search.json） |
+| wayhome_episodes | pro_pages（pro/json/search.json）、title_pages（title/search.json） |
+| wrcr_pages | pro_pages（pro/json/search.json） |
+
+### 手順3（検査・自己レビュー・マージ）
+
+- 自己レビュー（新しいサブエージェント。AUT-06 の1回目の後の直しと、できた表が対象）: 直すべき指摘なし、任意2件。表の抜き取りでは漏れ・余り・スプレッドシートの ID・個人情報・揺れる項目は見つからなかった
+
+| 指摘 | 扱い |
+|---|---|
+| pro/ と読み合うページは1回の作り直しでは追いつかないことが文書に無い（前からある `RUN_LAST` の簡略化） | static-generation.md に1文足した |
+| 定数を移したときの失敗の文が、直らない方法も案内する | `all` で動かすと書く文に分けた |
+
+- cd07dafd8e: 全テスト `ran 4225`・失敗0（AUT-06 で落ちていた2件を含む）、JS pass 466・fail 0、check-assets run 51244536034 success
+- push の範囲: `1142a3510d..cd07dafd8e`。check-run「Workers Builds: mj」success
+- #337 をコメントして閉じた
+- マージの push で動いた全ページの再生成（run 51244759911）success。差分が無くコミットは出ていない（表も同じ中身だった）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aut-sheets
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AUT-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/1142a3510d...cd07dafd8e
+- 確認用URL: なし（公開するページは変えていない）
+- マージ: 済（cd07dafd8e）
+- issue: #337（閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 改善案の13番（毎朝の再生成）を作るときの前提: 表は `all` のときだけ更新するので、ページを指定した再生成では、読むシートが増えても次の `all` まで表に載らない。今の例は jpml_pages の「タイトル」（JPML リーグの成績の行が入った後）
+  - 同じく、pro/ と読み合うページ（houou/・title/・live/ など）は1回の再生成では追いつかず、次の生成で揃う
+  - 生成ページを足す未マージのブランチは、表に載せるまで check-assets が落ちる（直し方は失敗の文と docs/new-page-checklist.md）。消す `work/1223-abt` は、取り込んだ後にどれか1ページを再生成すると表から消える
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e3ea200e）: https://github.com/retroeater/mj-logs/tree/main/guide/e3ea200e
+ガイド文書（この版を写した時点の最新、mj cd07dafd）: https://github.com/retroeater/mj-logs/tree/main/guide/cd07dafd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e3ea200e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e3ea200e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e3ea200e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e3ea200e/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
