@@ -1,0 +1,67 @@
+# CHAT-1223-GHF-04
+
+- 着手日時: 2026-12-23
+- 対象issue: #564
+- ブランチ: work/1223-ghf-labels
+- 着手時HEAD: 25ab4cbbf63af1452e4d2515b9a1318baa9f9a78
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：朝の報告に、ラベルの付け忘れの行を足す（GHF-01 の回答の記録を含む）
+Chat-Ref: CHAT-1223-GHF-04
+マージ: 条件つき承認
+貼る時機: いつでも（CHAT-1223-GHF-03 の前でも後でもよい）
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1223-ghf-labels を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1223-ghf-labels の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+作業ブランチ: クラウドセッションで実行する。work/1223-ghf-labels を使う。用意と止まる場合は docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり（`checkout -B` は使わない）
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+目的
+issue の起票のときのラベルの付け忘れに、朝の報告で気づけるようにする。あわせて、CHAT-1223-GHF-01 の判断待ちへの回答を記録する（#564）。CHAT-1223-GHF-02 は、同じ内容の CHAT-1223-WKP-84 があるため貼る前に取り下げた（欠番）。
+決定（2026-12-23、平野さん）
+
+* ラベルの付け忘れを知らせる仕組みを作る
+* CHAT-1223-GHF-01 の「判断が必要なこと」への回答は案A: check-assets はこのまま終える。60秒をわずかに超える約1割の回は直さない（案B のテストの作り替え・案C の `ubuntu-slim` は採らない）
+
+前提（チャット側。平野さんの決定ではない）
+
+* チャット側の判断: 出す場所は mj-logs の `actions/morning.md` の9節（開いている常設 issue）の末尾の1行にする。朝の報告の skill は9節の行をそのまま写すので、新しい節を足すのと違い、skill を直さずに報告に出る
+* チャット側の判断: 数えるのは、開いている issue のうち「分野:」のラベルも「種類: 常設」のラベルも無いもの（PR は除く）。0件なら行を出さない
+* 行の見本: 「- ラベル（分野）の無い issue: 12件 #797・#773・#768 ほか9件」。番号は新しい順に3つまで。題は出さない
+* 平野さんは issue を見ないので、この行は Claude のチャットが付け忘れに気づくためのもの。ラベルを自動で付ける仕組みは作らない
+* 新しいワークフロー・ジョブ・Secret は要らない見込み（要確認）
+
+手順
+
+1. 9節の末尾に上の行を足す。issue の一覧を読めなかったときは、9節のほかの行を消さずに「取得できず（理由）」の行にする
+2. 検査を足す: 付け忘れがある／0件で行が出ない／4件以上で「ほか」が付く／PR と常設 issue を数えない／読めなかったとき。足した検査が、直す前のコードで落ちることを確かめる。9節の中身を書いた文書があれば直す
+3. CHAT-1223-GHF-01 のログの `## 報告` を、状態は「完了」、「判断が必要なこと」は「なし（回答: 案A、2026-12-23）」に直し、上の決定2つを docs/decisions に書く
+
+止まる条件
+
+* #564 に、朝の報告（`scripts/morning_report.py`）を扱う他セッションの着手中コメントがある
+* 未マージの work/ ブランチが、9節を組み立てる同じ関数を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く、#277）
+* 権限・Secret の追加か、新しいワークフロー・ジョブが要る
+* 差分が `scripts/morning_report.py`（とそこから呼ぶ部品）・`scripts/tests/`・docs/notes・docs/decisions・docs/logs の外に出る
+* 取り込みで衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+* cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+完了条件
+
+* ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する。実際の issue の一覧で出した行を `## 報告` に引用する
+* マージは冒頭の「マージ:」の行のとおり
+* ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-04.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
