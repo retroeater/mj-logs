@@ -58,6 +58,50 @@ run-daily のジョブ `builds / patrol` が、本番のビルドが動かない
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示の末尾は一致。同じ Chat-Ref のコミット・識別子の重複なし。#564 は open。冒頭の雛形の行の欠けなし。`scripts/check_bot_builds.py` を変えている未マージの `work/` は無い
+- **前提の食い違い（止まった理由）**: 「`unfinished()` は check-run が1件も無い新しい push を未完として待つ」は、着手の時点の cloudflare（f5eb609419）では古い。CHAT-1224-AUT-12（#816、クローズ済み）が 2026-12-24 08:22 JST ごろに同じ直しを cloudflare へ入れていた（309bb2827b、マージの範囲 19470f64ad..6ff39a1d1f）
+- ほかの前提は合っていた: `builds / patrol` は 04:16:46〜04:29:35 JST の769秒。a05624ab1f は bot が `docs/x-credits/balance.csv` だけを変えたコミットで、check-run は0件。4197281bb3 の「Workers Builds: mj」は failure
+
+### 指示の中身と、入っている直しの突き合わせ（読んで確かめた）
+
+| この指示 | 入っているもの |
+|---|---|
+| docs だけの push は待たず、未完にも数えない | `has_no_build()`・`NO_BUILD_PATHS`。検査 `test_new_push_without_build_is_not_waited` |
+| docs とほかのファイルが混ざる push は待つ | `test_push_that_may_build_is_waited` |
+| 途中のコミットがほかのファイルを変えている push は待つ | 2コミット以上の push は中身に関わらず待つ（この指示より広く待つ側）。`test_unsure` |
+| ファイルを引けない・一覧が途中で切れるときは待つ | `test_push_that_may_build_is_waited`・`test_unsure`（300件以上） |
+| docs だけでも失敗の check-run があれば知らせる | `test_files_are_asked_only_for_new_push_without_check_run` |
+| `workers/` は対象に入れない | 同じ（待つ） |
+| github-actions.md の見回りの説明 | 「待たない push」の説明が入っている |
+| dry_run の手動実行で 4197281bb3 を見つける | run 51461748383（success。CHAT-1224-AUT-12 のログ） |
+
+- `test_check_bot_builds.py` は手元で24件とも通った
+- 直す前と後の待ち（CHAT-1224-AUT-12 のログの、朝の時刻に合わせた再現。ここでは測り直していない）: 600秒 → 0秒。失敗の検知は前後とも 4197281bb3 の1件
+
+### したこと
+
+- コード・テスト・github-actions.md は変えていない
+- docs/decisions/automation.md: 改善案の9に取り下げの印を付け、この指示の節に理由を書いた（平野さんの決定の記録。直しの有無に関わらない）
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1224-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-WKP-87.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-wkp
+- 確認用URL: なし
+- マージ: 成果物なし。ログと決定だけを cloudflare に入れる
+- issue: #564（開いたまま）
+- 判断が必要なこと:
+  - この指示を取り下げてよいか。推奨は取り下げ。同じ直しが、この指示より前に CHAT-1224-AUT-12 で cloudflare に入っていて、することが残っていない（直す前 769秒のジョブのうち待ちが600秒 → 再現で待ち0秒）
+- 未確認の項目:
+  - 本番の運行での所要。2026-12-25 04:00 JST の run-daily で、`builds / patrol` の実行サマリに「待たない push」の行が出て、所要が前の40〜96秒ほどに戻るかを見る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -67,4 +111,4 @@ run-daily のジョブ `builds / patrol` が、本番のビルドが動かない
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dde8ba6e.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1e7c4b27.md
