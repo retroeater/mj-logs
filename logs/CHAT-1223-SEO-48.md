@@ -113,6 +113,25 @@ Bing が、一覧ページの相対リンクを根の直下の URL として読�
 
 - 取り込み: origin/cloudflare を取り込んだ（衝突なし）。全テスト OK（skipped 1）。check-assets.yml を ref work/1223-seo-links で手動実行（実行 51267087559、head d2d36cda4e）: success
 - 「止めるもの」: 公開ページの行き先・見た目は変わらない（上の比べで全文一致）。docs/new-page-checklist.md は「止めるもの」のガイド文の列挙に入らないと読んだ（2026-12-23 の SEO-46 と同じ読み）。マージする
+- マージ: `git push origin work/1223-seo-links:cloudflare` の出力は `76a2bdf5ff..25f9fa35a7  work/1223-seo-links -> cloudflare`
+- 本番の確かめ（2026-12-23T06:37Z、UA に `mj-internal`）: `https://ryoei.pro/pro/`・`/live/`・`/wayhome/` の HTML を test_list_links.py の `relative_links()` で読み、相対リンクは3ページとも0件（`<a href>` は pro 1,099・live 1,012・wayhome 51 件。例 `/pro/compare/`・`/live/nihon-series/2026/f.html`・`/wayhome/75tPZb88shs.html`）。本番の `assets/live.js` に `rowKey` がある。livecheck.js を本番に当てた live/ の全文検索と「すべて見る」の件数は、上の表の直す前と同じ（十段戦 90・佐々木寿人 171・2025年 167・ベスト16 353、すべて見る 37・105・26・26、元のページなし）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-seo-links
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SEO-48.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-seo-links
+- 確認用URL: プレビューは使っていない（本番の HTML と headless Chrome で確かめた）
+- マージ: 済（25f9fa35a7）
+- issue: なし（指示文に指定なし）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - Bing の 404 が減るか（再クロールの後。この指示では測らない）
+  - 自己レビューの書き方の提案5件は、移す issue が無いので経過の表に残した（仮置き。次に同じファイルを触る指示で拾う）
+  - docs/new-page-checklist.md の追記を「止めるもの」のガイド文に当たらないと読んだ（仮置き。SEO-46 と同じ読み）
+  - 前の版の live.js と新しい HTML が混ざる短い間は、全文検索が0件になり、「すべて見る」の元のページが除かれない（`max-age=0, must-revalidate` なので、本番反映の途中だけとみる。実際に混ざった人がいたかは見ていない）
+- エラー: なし
 
 <!-- guide-links -->
 ---

@@ -122,13 +122,63 @@ Chat-Ref: CHAT-1223-EKS-18
 - レビューが見たこと: 決定の文書の両側の節に欠けが無い／cloudflare 側が足した番組名のリンクの押せる範囲（`p.mj-video-series-name`）と写真のリンクは重ならない（Chromium、写真のあるページ全部）／生成物 108 ファイルは部品を除くと cloudflare の版と1バイトも違わず、古い版への戻りも無い／サイトマップの lastmod は履歴のとおり
 - docs/logs/CHAT-1223-EKS-17/（画像6枚）は消した
 
+### マージの前の取り込み直し（2回）
+- 1回目の `git merge` は、出力を絞っていて失敗に気づくのが遅れた（HEAD が進んでいないことで気づき、やり直した。変更は失っていない）
+- 42c04cb0f0（cloudflare は fd74271b10）: 選手ページの説明文（AIV-07）・成績詳細の X のアイコン（ALY-04。style.css は `#rh_results_detail_table` の規則だけ）・記録の整理（SLM-05）。衝突は docs/decisions/site-review.md の末尾の追記どうしだけで、両方の節を残した（節の欠け 0）。解いた後の並び:
+
+  > ## 2026-12-23（CHAT-1223-EKS-18）
+  > ## 2026-12-23（CHAT-1223-ALY-04、成績詳細の X のアイコンの押せる範囲〈案17〉を…）
+
+- 76a2bdf5ff（cloudflare は a8176822b7）: 文書と scripts/perf_baseline/・scripts/wk390.py だけ。衝突なし
+- どちらも番組のページ・見出しの規則・scripts/lib/wayhome.py に触れていないので、全ページの再生成と計測はやり直していない（再生成は指示どおり1回だけ）
+- テスト: 2回とも unittest 4255 件 OK（skipped 1）、node pass 470・fail 0。check-assets は2回とも success（run 51266060620・51266319556）
+- 取り込み直しの分は、レビューには出していない（両側の追記を並べた文書と、自動でまとまった変更だけのため）
+
+### マージ
+- `git push origin work/1221-eks:cloudflare`: a8176822b7..76a2bdf5ff（15:30 ごろ）。直前に再 fetch し、祖先であることを確かめた
+- マージで動いた再生成（regenerate、success）は全ページが対象になり、「変更なし」
+- Workers Builds: mj は 76a2bdf5ff で success
+
+### 本番（15:37 ごろ）
+- wayhome/fQnv5PivP30.html を WebKitGTK の 390px で開いた: 見出しは「第20期女流桜花」「清水香織」の2行で、丸は「清水香織」と同じ行、名前との間 8px、リンク 44×44px
+- はじめに HTML を `.html` の無い URL で見て「まだ古い」と読み違えた（そのパスは 404）。`.html` を付けた URL で確かめ直した
+
+### #785
+- 結果（直した2点・前後の数・実機の確かめ・残ること2点）をコメントし、閉じた。「状況:」ラベルは付いていなかった
+
+## 報告
+
+- 状態: 完了（cloudflare にマージし、本番で直っていることを確かめ、#785 を閉じた）
+- ブランチ: work/1221-eks（マージ済み。削除していない）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-EKS-18.md
+- 比較URL: https://github.com/retroeater/mj/compare/a8176822b7...76a2bdf5ff
+- 確認用URL: https://ryoei.pro/wayhome/fQnv5PivP30.html
+- マージ: 済（a8176822b7..76a2bdf5ff）。最終ログは docs/logs のみの追いの push で入れる
+- issue: #785（クローズ）
+- 判断が必要なこと: なし。結果は次のとおり
+  - 取り込んだ後の計測（写真のある 105 ページ、文字 100%。cloudflare → 取り込み後）。名前の途中での折れ・はみ出し・重なりは 0、名前との間は 8px で、EKS-17 の値と同じ
+
+    | 幅 | 丸が別の行 WebKitGTK | 丸が別の行 Chromium | リンク |
+    |---|---|---|---|
+    | 360 | 13 → 0 | 11 → 0 | 36×44 → 44×44px |
+    | 390 | 8 → 0 | 8 → 0 | 36×44 → 44×44px |
+    | 430 | 2 → 0 | 5 → 0 | 36×44 → 44×44px |
+
+  - 全ページの再生成（1回）: 差分 0 件（「変更なし」。シートの変化も無し）。cloudflare との差は、Mつく 60 ページ・帰り道 48 ページの見出しの部品と、サイトマップ2つの lastmod だけ
+  - 本番: wayhome/fQnv5PivP30.html を WebKitGTK の 390px で開き、「第20期女流桜花」の次の行に選手名と丸が並んだ。リンクは 44×44px
+  - レビュー: 要修正 0・提案 0
+- 未確認の項目:
+  - 実機の本番の見え方（プレビューは実機で確かめ済み。機種と、2行になったページは聞いていない）
+  - 残ること（直さないと決めたもの、#785 に記載）: パソコンの Chrome で丸の右の空きから左へドラッグしても名前を選べない／文字 200% で名前と丸が1行に入らないページで丸が次の行に回る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a8176822）: https://github.com/retroeater/mj-logs/tree/main/guide/a8176822
+ガイド文書（この版を写した時点の最新、mj 25f9fa35）: https://github.com/retroeater/mj-logs/tree/main/guide/25f9fa35
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
