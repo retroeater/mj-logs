@@ -60,6 +60,70 @@ Safari に当たる WebKit（WebKitGTK）で、サイトの全種類のページ
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 指示欄の末尾は、指示文の最後の行と一致
+- 同じ Chat-Ref のコミットなし。`work/1223-eks` はローカルにもリモートにも無く、`origin/cloudflare`（e6c5b078a5）から作った
+- 同じ目的の issue なし（REST の検索「WebKit」「Safari」。#706・#759・#775・#785 は個別の不具合で closed）。未マージの work/ ブランチ 11 本に、WebKit・Safari に触れるコミットなし
+
+### 対象（158 の状態。型 42・ページ 111）
+- 目安の 120 を超えるが、1条件が1〜2分で流れるので、まとめずに全部を測った
+- 足したもの: 下へ送った状態（sticky の確かめ）、最強戦の選手の面、選手比較で2人を選んだ状態。引いたもの: `houou/leagues/`・`ouka/leagues/`（別のページへ移すだけ）、`saikyo_mens.html` などの廃止済みのページ
+
+| 型 | 状態の数 | ページのパス（選んだ理由・開いた状態） |
+|---|---|---|
+| 静的 | 7 | `no-such-page`（代表）、`start/`（代表・2枚目のステップ・3枚目のステップ・4枚目のステップ・5枚目のステップ・推しを選ぶ欄に打つ） |
+| このサイトについて | 1 | `about/`（代表） |
+| カレンダー | 3 | `calendar/`（代表・行を開いたシート・選手の候補） |
+| トップ | 4 | `/（トップ）`（代表・お気に入りあり・使い方を開く・もっと見る） |
+| 共通ナビ | 3 | `about/`（≡ のメニュー・AI に質問・AI に質問の候補） |
+| ログ | 3 | `log/`（代表・候補・利用条件を開く） |
+| 良栄 | 2 | `r/`（代表・入った後） |
+| 辞書 | 1 | `resource_dictionary.html`（代表） |
+| 型D | 1 | `resource_efficiency.html`（代表） |
+| 型A多列 | 3 | `rh_results.html`（代表）、`rh_results_detail.html`（代表・表を縦横に送る(sticky)） |
+| 帰り道一覧 | 3 | `wayhome/`（代表・下へ送る(sticky の帯)・絞り込み） |
+| 帰り道各話 | 2 | `wayhome/76OsWTSSnso.html`（代表）、`wayhome/kf3RaFtz8o8.html`（題が最長） |
+| Mつく一覧 | 2 | `mtsuku/`（代表・下へ送る(sticky の帯)） |
+| Mつく各話 | 2 | `mtsuku/_4goLG5hfCI.html`（代表）、`mtsuku/NJpTd5674gM.html`（題が最長） |
+| 女流勉強会一覧 | 2 | `study/`（代表・下へ送る(sticky の帯)） |
+| 女流勉強会各話 | 2 | `study/izEdhkeR_pY.html`（代表）、`study/WwQaITGAbaI.html`（題が最長） |
+| プロテスト一覧 | 2 | `exam/`（代表・下へ送る(sticky の帯)） |
+| プロテスト各話 | 2 | `exam/lGPjKHDAlzw.html`（代表）、`exam/bHrWitW4nCo.html`（題が最長） |
+| 最強戦トップ | 1 | `saikyo/`（代表） |
+| 最強戦年度 | 2 | `saikyo/2025/`（代表）、`saikyo/2026/`（題・中身が最大） |
+| 最強戦対局 | 2 | `saikyo/2025/20250816.html`（代表）、`saikyo/2024/20241214.html`（卓が多い） |
+| 最強戦卓 | 2 | `saikyo/2020/20200906-s1-b.html`（題が最長）、`saikyo/2024/20241214-s1-d.html`（中身が最大） |
+| 最強戦対戦 | 3 | `saikyo/vs/`（代表・候補）、`saikyo/vs/?name=鈴木大介,近藤誠一`（2人を選んだ状態） |
+| 最強戦年度別ほか | 7 | `saikyo/years/`（代表）、`saikyo/players/`（代表）、`saikyo/ranking/pass-rate/`（代表）、`saikyo/ranking/final/`（題が最長）、`saikyo/players/?name=鈴木大介`（選手を選んだ面）、`saikyo/players/?name=鈴木大介&view=division`（選手を選んだ面 division）、`saikyo/players/?name=鈴木大介&view=vs`（選手を選んだ面 vs） |
+| タイトル戦 | 6 | `title/`（代表・候補・結果・絞り込みのシート）、`title/?q=佐々木寿人`（検索の結果・結果の行を開く）、`title/?year=2024`（年の切り替え） |
+| タイトル戦大会 | 2 | `title/houou/`（代表）、`title/joryu-nihon-series/`（題が最長） |
+| タイトル戦期 | 3 | `title/houou/42.html`（代表）、`title/joryu-nihon-series/2026.html`（題が最長）、`title/judan/39.html`（中身が最大） |
+| 鳳凰戦 | 16 | `houou/`（代表）、`houou/players/`（代表・候補）、`houou/race/`（代表・期・リーグのシート）、`houou/ranking/total/`（代表）、`houou/ranking/round-plus-streak/`（題が最長）、`houou/players/?name=佐々木寿人`（選手の面 期別・期のカードを開く）、`houou/players/?name=佐々木寿人&view=total`（選手の面 total）、`houou/players/?name=佐々木寿人&view=league`（選手の面 league）、`houou/players/?name=佐々木寿人&view=division`（選手の面 division）、`houou/players/?name=江崎しんのすけ`（名前が最長）、`houou/forecast/`（代表・シート）、`houou/race/?term=42&league=A1`（通期のリーグ） |
+| 女流桜花 | 12 | `ouka/`（代表）、`ouka/players/`（代表）、`ouka/race/`（代表・期・リーグのシート）、`ouka/ranking/total/`（代表）、`ouka/ranking/round-plus-streak/`（題が最長）、`ouka/players/?name=仲田加南`（選手の面 期別・期のカードを開く）、`ouka/players/?name=仲田加南&view=total`（選手の面 total）、`ouka/players/?name=仲田加南&view=league`（選手の面 league）、`ouka/players/?name=仲田加南&view=division`（選手の面 division）、`ouka/players/?name=安田麻里菜`（名前が最長） |
+| WRC | 11 | `jwrc/`（代表）、`jwrc/players/`（代表）、`jwrc/race/`（代表・期・リーグのシート）、`jwrc/ranking/total/`（代表）、`jwrc/ranking/round-plus-streak/`（題が最長）、`jwrc/players/?name=石立岳大`（選手の面 期別・期のカードを開く）、`jwrc/players/?name=石立岳大&view=total`（選手の面 total）、`jwrc/players/?name=石立岳大&view=division`（選手の面 division）、`jwrc/players/?name=末続ヒロトシ`（名前が最長） |
+| WRC-R | 11 | `wrcr/`（代表）、`wrcr/players/`（代表）、`wrcr/race/`（代表・期・リーグのシート）、`wrcr/ranking/total/`（代表）、`wrcr/ranking/round-plus-streak/`（題が最長）、`wrcr/players/?name=早川健太`（選手の面 期別・期のカードを開く）、`wrcr/players/?name=早川健太&view=total`（選手の面 total）、`wrcr/players/?name=早川健太&view=division`（選手の面 division）、`wrcr/players/?name=長谷川夏音`（名前が最長） |
+| JPMLリーグ | 1 | `jpml/`（代表） |
+| 連盟プロ | 6 | `pro/`（代表・下へ送る(見出しの sticky)・並べ替え・候補・絞り込みのシート・お気に入りあり） |
+| 連盟プロ個別 | 6 | `pro/hisato.sasaki.22/`（代表・カレンダーに追加のシート）、`pro/satoshi.oda.21/`（中央の大きさ・★ を付けた直後）、`pro/a-ji.skull-reaper.27/`（名前が最長）、`pro/daisuke.suzuki.39/`（中身が最大） |
+| 選手比較 | 2 | `pro/compare/`（代表）、`pro/compare/?a=hisato.sasaki.22&b=a-ji.skull-reaper.27`（2人を選んだ状態(長い名前)） |
+| X のランキング | 3 | `pro/sns/`（代表）、`pro/sns/joined/`（中身が最大）、`pro/sns/office/`（所属別） |
+| 推しの1年 | 2 | `pro/kaori.shimizu.13/2026/`（代表）、`pro/chomenosuke.uto.42/2026/`（名前が最長） |
+| 放送対局 | 6 | `live/`（代表・候補・絞り込みのシート・下へ送る）、`live/?q=鳳凰戦`（検索の結果）、`live/?player=佐々木寿人`（人で絞る） |
+| 放送対局 戦 | 2 | `live/houou/`（代表）、`live/joryu-nihon-series/`（題が最長） |
+| 放送対局 期 | 2 | `live/houou/42.html`（代表）、`live/gpmax/13.html`（中身が最大） |
+| 放送対局 回 | 2 | `live/joryu-nihon-series/2024/q.html`（中身が最大）、`live/gpmax/13/pq-b-f.html`（題が最長） |
+| 今日の一問 | 3 | `quiz/`（代表・候補）、`quiz/2026-12-20/`（日ごとのページ） |
+
+### 測り方
+- WebKitGTK 2.52.6と Playwright の Chromium。どちらも高さ 844px、幅 360・390・430、明るい・暗い
+- 手元のサーバ（scratchpad）が作業ツリーを配る。外の画像は1度だけ取って手元から返す。画像が全部読めない版も用意した
+- probe は両方で同じ: 見えている要素ごとに、矩形・行数・字の幅・中身のはみ出し。DOM の位置で突き合わせ、子の違いで説明できる違いは親から外す
+- Chromium は `isMobile`（重なるスクロールバー）で測る。付けないと `scrollbar-gutter` の分の 15px が動画系のページで空き、両方の差に見える（最初に踏んだ）
+- 字の差の切り分け: 素のままでは、WebKitGTK が英数字に Inter を、Chromium が別の書体を選び、英数字の幅が約1割違う。さらに WebKitGTK は 11〜16px の字の幅を整数に丸める（13px の数字が 8.43 → 8px）。
+  サーバが両方に同じ書体ファイル（英数字は Inter、日本語は IPA ゴシック）を配り、WebKitGTK の `gtk-xft-hinting` を 0 にすると、字の幅が小数第1位まで一致する。この条件で残る違いだけを「WebKit の違い」とし、素の条件だけで出る違いを「字体の差」とする
+
 <!-- guide-links -->
 ---
 
