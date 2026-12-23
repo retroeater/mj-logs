@@ -209,6 +209,28 @@ Chat-Ref: CHAT-1223-AUT-05
 
 - 今日は反映待ちが0件なので、1件ずつ確かめる大会は無い。直近1年の決勝24件はどれも title/ に期のページがある（上の模擬）。女流桜花の第21期は今日が決定戦の最終日なので、明日の朝から出る
 
+### マージ
+
+- origin/cloudflare を取り込んだ（衝突なし）。取り込んだ後のテスト 4145件・失敗0、JS は pass 444・fail 0、check-assets は success（df06597815）
+- 10:54 JST に push: `4197281bb3..df06597815  work/1223-aut-result -> cloudflare`
+- df06597815 の Workers Builds: mj success
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aut-result
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AUT-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aut-result
+- 確認用URL: なし（公開するページは変えていない）
+- マージ: 済（df06597815）
+- issue: なし（同じ論点の issue は無い。#744 は読んだだけ）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 2026-12-24 04:00 JST の運行の morning.md の15節に、7行目「結果の反映待ち」が出ること。今日が最終日の第21期女流桜花が、明日の朝までに入らなければ1件目として出る（試しでは0件）
+  - 仮置き: 「タイトル」シートに入れた後は、リーグの成績（「桜花」「JWRC」「WRCR」）だけが未反映でも出ない（指示の案のとおり「同じ行に添える」だけにした）
+  - 仮置き: リーチ麻雀世界選手権は、決勝が予定表に無いので数えない。名前の対応が無い大会が title/ に増えたら、同じ行の末尾に件数が出る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

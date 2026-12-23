@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 10:56 JST（見た範囲: 2026-12-22 08:56 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 11:00 JST（見た範囲: 2026-12-22 09:00 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-22 08:52 regenerate-page.yml failure（workflow_dispatch・work/1222-lvp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/50929452463
 - 2026-12-22 13:32 regenerate-page.yml failure（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_sns（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50972862841
 - 2026-12-22 13:41 regenerate-page.yml failure（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_sns（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/50974180634
 - 2026-12-22 14:22 regenerate-page.yml cancelled（workflow_dispatch・work/1222-snr-page）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/50980390130
@@ -42,7 +41,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-AUT-05.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-05.md
+なし
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -342,7 +341,6 @@
 - CHAT-1223-GDI-05（着手 2026-12-23） docs/decisions/operations.md から、振り返り・申送りの記録だけの節を別ファイルへ移す／判断: 移す基準をどこまでゆるめるか。基準のままだと移せるのは 10 節だけで、止まる条件（40 節より少ない）に当たった。まだ何も動かしていない https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-05.md
 - CHAT-1223-EKS-17（着手 2026-12-23） 番組の見出しの丸い写真が Safari で名前の次の行に回るのを、改行を禁じる字（U+2060）で直し、WebKit でも測ってプレビューで止まる（#785、…／判断: work/1221-eks を cloudflare にマージしてよいか。A（推奨）: 実機で下の「実機で見るページ」を見て、丸が名前の右にあればマージする。… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-17.md
 - CHAT-1223-CAP-01（着手 2026-12-23） AI 検索の答えを決まった100問で点検する仕組みを置き、改善案20個への回答を記録する／判断: マージしてよいか。マージすると毎月1日に Claude API の費用が約 $0.65 増える（指示文の見込みは約 $0.5。1回の上限は $1）。この指示で… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-01.md
-- CHAT-1223-AUT-05（着手 2026-12-23） 決勝が終わったのに結果がシートに入っていない大会を、翌朝から朝の報告に出す／判断: `work/1223-aut` を cloudflare へマージしてよいか。外した項目は無く、朝の報告の誤検知3種類と YouTube の 5xx の再試行… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-05.md
 - CHAT-1223-ABT-02（着手 2026-12-23） 「このサイトについて」/about/ の文面を、載せる必要のある内容だけに縮める（#740、CHAT-1223-ABT-01 の続き）／判断: YouTube の説明を、この指示の短い1行で置き換えてよいか。指示文は「まだ入っていない」としていたが、CHAT-1223-YTA-03 が平野さんの決めた… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-02.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
 - CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか〈続きらしい指示: CHAT-1214-ITJ-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-ITJ-04.md
@@ -375,3 +373,4 @@
 - ログの毎日確かめる投稿: 11件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 1,322件（うち今日以降 454件）
 - 最強戦の【3】手動補正で、卓に当たらない行: 取得できず（件数が無い）
+- 結果の反映待ち（決勝・決定戦の翌朝から）: 取得できず（件数が無い）
