@@ -56,6 +56,61 @@ Chat-Ref: CHAT-1223-GDI-09
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。#492 は open で、着手中コメントは CHAT-1223-GDI-01〜08 のものだけ。着手中コメント: https://github.com/retroeater/mj/issues/492#issuecomment-7983339561
+- 未マージの work/ ブランチの重なり: `work/1103-ryo5` が docs/notes/github-actions.md の「ワークフローの一覧」の `fetch-x-posts.yml` の行を変えている。この行だけ外した（「ブック」が残る）
+
+### 語の選び方
+
+2文書を通して読み、1か所ずつ選んだ。
+
+| 前 | 後 |
+|---|---|
+| 予約の起動・予約の実行・予約実行（Worker から） | 定期実行 |
+| 保険・保険の予約実行（Worker からの起動に備えた GitHub の `schedule`） | フォールバック実行 |
+| GitHub Actions の予約実行（`schedule`）の遅れの説明（scheduler-worker.md の冒頭） | cron 実行 |
+| morning.md の「3. 所要時間の異常」の「予約の実行〈`[scheduled]` か `schedule`〉」 | 定期実行か cron 実行（両方を指すため） |
+| 起動の表 | スケジュール |
+| ワークフローを数える・指す「本」 | ワークフロー・「N つのワークフロー」（待ち・実行を数える所は「1つ」） |
+| 書かない道筋 | ドライラン |
+| ブック／スプレッドシートの1枚の「タブ」 | スプレッドシート／シート |
+| 取り込む（git の merge） | マージする |
+
+- 迷った所: 外した `schedule` のうち、週次の check-meibo・check-saikyo-unregistered・cleanup-logs と月次の fetch-gsc・fetch-redirect-counts は、用語集「cron 実行」の行が例に挙げている。2文書の元の文は「保険」と書き、外す直前は run-weekly（2026-10-26 から）・run-monthly（2026-11-01 から）が主の起動だったので、フォールバック実行にした
+- 直した見出し: github-actions.md「定期実行の経緯」、scheduler-worker.md の題・「定期実行の見分け方」「フォールバック実行のゲート（update-live-channel）」「スケジュールの直し方」。指す参照は、2文書の中と docs/notes/live-channel-write.md・docs/notes/handover-archive-2026.md の1行ずつで、見出しの文字だけを直した。scripts/・workers/・ワークフロー・`.claude/` から指す所は無く、名前を変えずに残した見出しも無い
+- コミット 467c110fce の本文の「見出し3つ」は誤りで、題を含めて5つ
+
+### 直した後に残る「使わない語」
+
+| 場所 | 残した理由 |
+|---|---|
+| github-actions.md の `fetch-x-posts.yml` の行の「ブック」 | 未マージのブランチと重なる |
+| 同「2. 予約実行の未実行」、scheduler-worker.md の2節「予約実行の未実行」 | 生成される morning.md の見出し |
+| github-actions.md「ABEMA ブックの【2】: …」 | ワークフローの入力の説明の写し |
+| 同 docs/notes/abema-book.md「タブ」 | 実物の見出し |
+| scheduler-worker.md「<日付> の朝の予約実行」 | Worker が #506 に書くコメントの写し |
+| 同「当日の予約の起動の成功: 78」 | ログの行の写し |
+| 「取り込み」「取り込む」（予定表・Ampai・「ログ」・「7. 毎日の取り込み」・実行の題「「連盟ch」の毎日の取り込み」） | データを外から持ってくる意味、または実物の題 |
+| github-actions.md の push が拒否されたら「取り込んで押し直す」 | `pull --rebase` のことで、マージではない |
+| scheduler-worker.md の `schedule.json` を「取り込む」「取り込みを差し替え」、有料の枠の「取り込み 50GB」 | import と Workers Logs の量 |
+| 「本」（ブランチ・指示・テスト・スレッド・Cron Triggers・トークンの数、書籍） | ワークフローを数えていない |
+
+### 自己レビュー（サブエージェント、1回）
+
+- 差分の全行を読ませた。数字とバッククォートの中身の前後の比べで、違いは mj-logs の写しの行に足した `schedule` だけ。要修正は無し
+
+| 指摘（任意） | 扱い |
+|---|---|
+| 「候補のシート」は実物の名前「候補」シートに | 直した |
+| フォールバック実行と cron 実行の区別が用語集の例と違う | 文書は今のまま。報告に書いた |
+| scheduler-worker.md の「表」だけの呼び方 | そのまま（使わない語ではなく、行を持つ表のことで意味は通る） |
+| handover.md・cloudflare.md の「予約実行を起動する Worker」など | 見出しの参照ではなく説明の文で、範囲の外。報告に書いた |
+
+### マージ
+
+- check-assets（手動実行、run 51273701002、2335f94ceb）: success。テストの全件: 4257 件 OK
+
 <!-- guide-links -->
 ---
 

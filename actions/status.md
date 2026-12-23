@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 16:14 JST
+- 書き出した時刻: 2026-12-23 16:17 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 16:13 | workflow_dispatch | work/1223-gdi-words | queued | #3271（51273701002） |  |
+| 2026-12-23 16:13 | workflow_dispatch | work/1223-gdi-words | success | #3271（51273701002） | 1分17秒 |
 | 2026-12-23 16:11 | workflow_dispatch | work/1223-gdi-words | success | #3270（51273336436） | 1分16秒 |
 | 2026-12-23 15:34 | workflow_dispatch | work/1223-seo-links | success | #3269（51267087559） | 0分58秒 |
 | 2026-12-23 15:29 | workflow_dispatch | work/1221-eks | success | #3268（51266319556） | 1分05秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 16:15 | check_run | cloudflare | skipped | #5087（51274034398） | 0分01秒 |
 | 2026-12-23 16:12 | check_run | cloudflare | skipped | #5086（51273494002） | 0分01秒 |
 | 2026-12-23 16:10 | check_run | cloudflare | skipped | #5085（51273212591） | 0分09秒 |
 | 2026-12-23 15:39 | check_run | cloudflare | skipped | #5084（51267906987） | 0分10秒 |
 | 2026-12-23 15:38 | check_run | cloudflare | skipped | #5083（51267862520） | 0分01秒 |
-| 2026-12-23 15:36 | check_run | cloudflare | skipped | #5082（51267478228） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -191,11 +191,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 16:11 | workflow_dispatch | work/1223-aut-threat | in_progress | #15（51273356192） |  |
+| 2026-12-23 16:14 | workflow_dispatch | work/1223-aut-threat | success | #16（51273926784） | 0分51秒 |
+| 2026-12-23 16:11 | workflow_dispatch | work/1223-aut-threat | success | #15（51273356192） | 2分19秒 |
 | 2026-12-23 16:09 | workflow_dispatch | work/1223-aut-threat | success | #14（51273068091） | 0分58秒 |
 | 2026-12-23 12:35 | workflow_dispatch | work/1223-xpi-ego | success | #13（51238997007） | 1分05秒 |
 | 2026-12-23 12:33 | workflow_dispatch | work/1223-xpi-ego | success | #12（51238721633） | 0分51秒 |
-| 2026-12-23 12:28 | workflow_dispatch | work/1223-xpi-ego | success | #11（51237968559） | 1分42秒 |
 
 ## fetch-gsc.yml
 
