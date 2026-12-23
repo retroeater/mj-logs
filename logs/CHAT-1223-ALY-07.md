@@ -116,6 +116,25 @@ CHAT-1223-ALY-06 で残した「PO」のボタンの名前を直し、見える�
 ### 取り込みとマージ
 - `docs/decisions/site-review.md` の末尾で、追記どうしの衝突。「## 2026-12-24（CHAT-1223-ALY-07、「PO」のボタンの読み上げ名と、実機確認の手順書〈案10〉）」「## 2026-12-24（CHAT-1224-MBF-04、モバイルの改善案4 の実機の確かめとマージ）」の順に両方を残し、共通の末尾の行「作業中の回答: なし」はそれぞれに付けた
 - 取り込みで連盟プロの絞り込みシートの開閉が変わった（MBF-02）ので、手順書の「1」のシートの操作を測り直した。書いたとおりに動く
+- 取り込んだ後: Python 4410件 OK、JS 553件 pass、検査は58ページで違反0件、check-assets（183a5ea801、run 51395414804）success。その後は cloudflare を取り込んだだけ（`/about/` の変更、衝突なし）
+- マージ: push の範囲 `f518613ee1..d63c3f35ce`
+- 本番: 「Workers Builds: mj」と `assets/league_race.min.js` の一致を確かめた。新しい名前が入っている
+- #186 にコメントした: https://github.com/retroeater/mj/issues/186#issuecomment-8002377189
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aly-doc
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-ALY-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aly-doc
+- 確認用URL: https://github.com/retroeater/mj/blob/cloudflare/docs/notes/a11y-manual-check.md
+- マージ: 済（d63c3f35ce）
+- issue: #186（コメントだけ。本文・状態・ラベルは変えていない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - NVDA での実際の読み方。手順書の名前とフォーカスの動きは実物のページで確かめたが、NVDA は動かしていない（#186 は保留のまま）
+  - 手順書の目安の時間は見込みで、測っていない
+- エラー: なし
 
 <!-- guide-links -->
 ---

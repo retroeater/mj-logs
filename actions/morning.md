@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 02:36 JST（見た範囲: 2026-12-23 00:36 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 02:40 JST（見た範囲: 2026-12-23 00:40 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -38,7 +38,7 @@
 - 2026-12-24 01:23 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51380929602
 - 2026-12-24 01:25 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51381214275
 - 2026-12-24 02:04 check-assets.yml failure（workflow_dispatch・work/1223-aut-daily）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51389552533
-- 2026-12-24 02:35 regenerate-page.yml in_progress（workflow_dispatch・work/1223-tds） https://github.com/retroeater/mj/actions/runs/51395989935
+- 2026-12-24 02:38 check-assets.yml in_progress（workflow_dispatch・work/1224-srv） https://github.com/retroeater/mj/actions/runs/51396766582
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -56,9 +56,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-ALY-07.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-07.md
 - CHAT-1223-PFM-10.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-10.md
-- CHAT-1224-ABT-06.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-ABT-06.md
 - CHAT-1224-PRP-202.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-PRP-202.md
 - CHAT-1224-SRV-99.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-SRV-99.md
 - CHAT-1224-TDS-03.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TDS-03.md

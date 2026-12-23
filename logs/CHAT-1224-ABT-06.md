@@ -51,6 +51,34 @@ Chat-Ref: CHAT-1224-ABT-06
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認（2026-12-24 02:29 JST）: 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし。同じ Chat-Ref のコミットなし。`ABT` は同じ系列の続き。work/1224-abt はどこにも無く、origin/cloudflare（dd41f2e6cd）から作った。#740 は閉じていて、指示のとおり開き直していない
+- 未マージの work/ との重なり: work/1223-gmf が `scripts/generate_about_page.py` の定数 `RECORDS` に段落を足しているが、直した `render()` とは別の箇所なので止まらなかった。`RECORDS` は CHAT-1224-ABT-05 で無くなったので、あちらは cloudflare の取り込みで衝突する見込み
+- 直し: `render_content()` に既にある `has_lead=False` を渡すだけで足りた。線は `.mj-lead` の上枠なので一緒に消える。`about/index.html` の差分は段落の行と空行の2行だけ。通常のコミットに入れた（サイトマップの lastmod は 2026-12-24）
+- テスト: `<main>` の全部を決定の文と比べる形にし、`mj-lead` が無いことと、meta description・og:description が残ることを足した
+- 文書: `docs/notes/static-generation.md`「ページの一覧」の `/about/` の行に、説明文を出さないことを足した
+- 表示（Chromium、幅 360・1280px × 明暗、直す前の版と並べて比較）: `.mj-lead` は 1 → 0、`main` の中の上下の枠線も無くなった。本文とクレジットは文字も画素も同じ。はみ出しなし
+- 全テスト（f518613ee1）: Python 4,410件 OK（skip 1）、JS 553件 OK。check-assets success（run 51395153898）
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。提案2件（決定の記録・static-generation.md の記述）は、レビューの後のコミットに入れた。レビューはコミット前の作業ツリーを読んだもので、コードと生成物はその後変えていない
+- **push の範囲: `dd41f2e6cd..f518613ee1`**（2026-12-24 02:32 JST）。取り込みは無し
+- 本番（02:33 JST）: `/about/` は手元と同じ。`.mj-lead` は無く、meta description・og:description は残っている。サイトマップの lastmod は 2026-12-24。Workers Builds の `mj` は success
+- #740 に結果をコメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-abt
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-ABT-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/dd41f2e6cd...f518613ee1
+- 確認用URL: https://ryoei.pro/about/ （この版の印: 「楽天・ABEMA・地図などの出典は、使うページに載せています。」の下に、線も文も無い）
+- マージ: 済（f518613ee1）
+- issue: #740（コメントだけ。閉じたまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 未マージの work/1223-gmf は、番組の「見た」の印の説明を `/about/` の無くなった定数に足している。続きの指示で cloudflare を取り込むと衝突するので、今の文面（「「お気に入り」「最近見た選手」等」）に含めるかをそのとき決める
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

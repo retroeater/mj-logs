@@ -72,6 +72,60 @@ Worker の検査（#713）
 
 ## 経過
 
+### 着手前の確認
+
+- 指示欄の末尾は指示文の末尾と一致。Chat-Ref の重複・ほかのセッションの着手中は無し。#734・#713 は open
+- 未マージのブランチとの重なり: `assets/league.js` の書き出しの行(`module.exports`)を work/1223-tds が変えている。検査だけが使う残りを消すにはこの行を変えるので、止まる条件のとおり外した。ほかに同じ行・関数の重なりは無い(1223-gmf の `video_wayhome.js`、1221-top の `top.js` は別の箇所)
+
+### 手順1: Worker の検査(#713)
+
+`data-schedule.json` を先の日付に進めた写しを作り(その日より前の `events`・`plans` を落とす)、これを読む11ファイル 115 件を回した。直す前:
+
+| 状態 | 落ちた数 |
+|---|---|
+| 2026-12-23(実物) | 0 |
+| 2026-12-24 〜 2027-03-04 の7つの日付 | 1 |
+| 2027-03-29(予定が1件も無い)・`events` だけ空 | 2 |
+| `plans` だけ空 | 0 |
+
+| 落ちた検査(どちらも `workers/ask/test/next.test.mjs`) | 原因 |
+|---|---|
+| 決定戦・リーグ・ランキング →「歴代の〈タイトル〉は？」… | 4大会とも次の決定戦・決勝がある前提。女流桜花は 12-24 に無くなる |
+| 予定の答え →「歴代の〈タイトル〉は？」… | この先の予定が1件以上ある前提。予定が無くなると落ちる |
+
+- 直し: このファイルの大会の予定(`events`)だけを作りのデータ(5件)にした。大会名・名簿・選手の予定は実物のまま。検査の文と期待する値は変えていない
+- 直した後: 上の11の状態で 0 件。加えて、予定を使う7ファイルは、日付を1つずつ進めた全部の状態(79)で 0 件
+- Worker のコードの不具合は見つからなかった
+
+### 手順2: 候補の写真
+
+- 原因: 見張り(`mjPhoto.watch()`)が先に srcset を外し、続けて画像の受け手が「もう読み直した」とみなして頭の1字の丸にしていた
+- 直し: 印(`data-initial`・`data-fallback`)の無い画像に見張りが触らない動きを、全ページの動きにした。`dataOnly` の指定は無くした
+- 変わるページの洗い出し: srcset 付きで印の無い画像は、焼き込みの HTML 4,458 ページに 0 個。JS で作るのは `mjPhoto.avatar()` だけで、見張りのあるページで使うのは /live/(前から `dataOnly`)と番組の一覧4ページだけ
+- 検査: `photo_pages.test.js` の「2x だけ読めないとき 1x を読み直す」(1x も失敗したら頭の1字の丸)を、live・title・トップの3ページから全7ページの JS に広げた。直す前の `photo.js` では番組の一覧の分が落ちることを確かめた
+- 前後の比べ(Chromium 390px): 写真を使う20ページ(トップ・live 2・title 2・pro 2・最強戦 2・鳳凰戦 4・各話・番組の一覧4・カレンダー・更新履歴)× 失敗のしかた6通り(1x だけ〈等倍・2倍の画面〉・2x だけ・両方・JS より先に両方・JS より先に 2x だけ)。検索欄のあるページは語を打って候補も出した。120 の場面で例外 0 件
+  - 違いは /wayhome/・/mtsuku/・/exam/ の「2x だけ」の候補だけで、頭の1字の丸 → 1x の写真(読めている)。/study/ は「さ」の候補に写真が無かったので「か」で別に見て、同じ結果
+  - はじめの比べでトップの1枚に差が出たが、同じ版どうしでも出る遅延読み込みの揺れだった(3回ずつ繰り返して確かめた)
+
+### 手順3: 残りとまとめ
+
+- `sheet_pages.test.js` に live・league_race・houou_forecast を足した(面ごとに3件、計9件)。Esc の処理を壊すと、対象の6ページとも落ちることを確かめた
+- 消した残り: `photo.js` の `dataOnly` の指定と、それを渡していた live・title・トップの3か所、「簡略化:」のコメント
+- 消さなかった残り: `league.js` の `imageFailed()` と、`retryWithoutSrcset()`・`srcset2x()` の書き出し(上の重なり。`srcset2x()` はページでも使う)
+
+### レビューと検査
+
+- レビュー(新しい文脈のサブエージェント、1回): 要修正なし
+
+| 指摘 | 扱い |
+|---|---|
+| 足した写真の検査が `photo_pages.test.js` と重なる | 直した。はじめに `photo_srcset.test.js` へ足した分を消し、既存の検査の対象を広げた |
+| `league.js` のコメント「下の2つは検査だけが使う」は実物と違う(今はどの検査も呼ばない) | 残した。関数を消すときに一緒に消える |
+| 新しいページの JS と前の版の photo.js が組み合わさる短い間、live・title・トップの候補も 1x を試さない | 承知のうえ。例外は出ず、キャッシュが入れ替われば直る |
+| 面の検査の 20ms の待ち | 残した。待ちを 0ms にしても通ることをレビューが確かめている |
+
+- check-assets は run 51394984531 が success(Worker のテストを含む)。上の直しの後にもう一度回す
+
 <!-- guide-links -->
 ---
 
@@ -81,4 +135,4 @@ Worker の検査（#713）
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4a89d7f9.md
