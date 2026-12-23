@@ -1,6 +1,6 @@
 # CHAT-1223-AUT-11
 
-- 着手日時: 2026-12-23
+- 着手日時: 2026-12-24
 - 対象issue: なし
 - ブランチ: work/1223-aut-daily
 - 着手時HEAD: 860be6aeb9
@@ -61,10 +61,10 @@ Chat-Ref: CHAT-1223-AUT-11
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 69678b17）: https://github.com/retroeater/mj-logs/tree/main/guide/69678b17
+ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/860be6ae.md

@@ -109,13 +109,37 @@ Chat-Ref: CHAT-1224-GDI-14
 | 初版の xlsx | docs/decisions/operations.md の CHAT-1209-RYO-18 の節の振り返りの (iii) | 日付の列を文字列の書式にせず、書式の変更と38行の確かめを頼んだ |
 | robots.txt | handover-archive-2026.md の PRP の節 | note の robots.txt が RSS を禁じていて、CHAT-1209-PRP-138 が止まった |
 
+### 検査とマージ
+
+- テストの全件（`test_doc_references.py` を含む）: 4402 件 OK
+- check-assets: run 51386164288、4d7f6e6df3、success。先に起動した run 51385572557 は push の反映より前の版（1abb9a77a4）で動いたので、起動し直した
+- 差分は文書だけなので、サブエージェントのレビューはしていない（CLAUDE.md「判断・作業の原則」の対象の外）
+- マージの push の範囲: `860be6aeb9..4d7f6e6df3`（取り込みは要らなかった）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-gdi
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-GDI-14.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-gdi
+- 確認用URL: なし
+- マージ: 済（4d7f6e6df3）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 3件とも直した。外した箇所は無い。docs/notes/cloudflare.md に残した古い語は、朝の報告の節の名前「予約実行の未実行」の引用だけ
+  - 「保険が無い」は「フォールバック実行が無い」にした（用語集の対応のとおり）
+  - run-daily の手動実行の文は、実物（`run-daily.yml`・`regenerate-saikyo.yml`）と一致していた。動きの記述は変えず、例外を先に書いた
+  - 初版の xlsx の事例は、CHAT-1209-RYO-18 の節の中でも振り返りの (iii) にあるので、参照に (iii) まで書いた
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 69678b17）: https://github.com/retroeater/mj-logs/tree/main/guide/69678b17
+ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/860be6ae.md

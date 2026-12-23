@@ -74,13 +74,35 @@ docs/decisions/quiz.md の 2026-12-17（CHAT-1218-QIZ-05）の「強さは人数
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0: `## 指示` の末尾の行が指示文の最後の行（「不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。」）と一致
+- 同じ Chat-Ref: `git log --all --grep="CHAT-1223-QIZ-12"` は0件。QIZ はこのセッションの最初の指示でないので `XXX` の重複は見ない
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 欠けなし
+- 作業ブランチ: `origin/work/1223-qiz` はあり、`origin/cloudflare` にマージ済み。ローカルの work/1223-qiz（e820dc3056）は `origin/cloudflare` の祖先 → `git merge --ff-only origin/cloudflare`（着手時 860be6aeb9）
+- issue: #279・#772 とも open。最後の着手中のコメントは CHAT-1223-QIZ-11（このセッション、完了のコメントあり）。ほかのセッションの着手中は無い
+- 同じ論点の open issue: `search/issues` で「ヒント クイズ」「今日の一問」を引いた。#279・#772 のほかに無い
+- 「マージ: 条件つき承認」: docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」で見る。変えるのは未公開の quiz/ の生成と docs の記録で、「止めるもの」（公開・公開済みのページの見た目・費用・データの削除・ガイド文の規則・権限）に当たる見込みは無い。マージの前に改めて見る
+- 続きの指示ではない（新しい論点）。「決定」の欄の行はどれも平野さんの判断と読める
+- 前提のデータの場所: `title/search.json` に `m`（367件の [題, URL, 年, タイトルの番号]）と `p`（583人の [名前, 写真, [[m の番号, 順位], …], …]）、`pro/json/compare.json` の `players` に `finals`（298人）・`saikyo_times`（158人）・`houou_seasons`（689人）がある。`LAUNCH_DAY = None`
+- 未マージの work/ ブランチの重なり（`git branch -r --no-merged origin/cloudflare` と `git diff --name-only origin/cloudflare...<branch>`）:
+  - `scripts/generate_quiz_pages.py`・`scripts/tests/test_quiz_pages.py`・`assets/quiz.*`・`quiz/`: 変えているブランチ無し
+  - `work/1223-abt`: `docs/decisions/quiz.md` の 2026-12-19 の節の /about/ の行、`docs/notes/static-generation.md` の「ページの一覧」の2行（冒頭の列挙・about の行）、`scripts/regenerate.py` の about_page の行 → どれもこの指示で直す行と別（ログに書くだけ）
+  - `work/1221-top`・`work/1223-uix-entry`: トップ（`assets/top.*`・`scripts/generate_top_page.py`）。この指示でトップを変えることになったら改めて見る
+
+### 再生成の対象（手順1の確かめ）
+- quiz は `scripts/regenerate.py` の `SHARED_GENERATORS`（生成スクリプトを借りるページ）に無く、`pages_for_changes()` は生成スクリプトの変化でだけ選ぶ。title を作り直す呼び出し（update-live-channel.yml の `target_page: live_pages title_pages pro_pages ryoei_pages top_page ask_data_schedule`）では quiz は作り直さない
+- quiz は今も pro/ の生成物（シートの変化で変わる）を同じ形で読んでおり、`all`（update-sns-book.yml・fetch-youtube.yml。`quiz/json/days.json` の履歴では 12-21〜12-23 に毎日5回ほど）の最後（`RUN_LAST`）で title/・pro/ の後に作り直される
+- 影響: title の決勝の順位が変わっても、次の `all` までの間は先の日の出題・ヒントが古いまま。今日までの日は前の値を残す決まりなので、どのみち変わらない。行は足さない（足すなら `SHARED_GENERATORS` でなく、読む生成物の依存の仕組みが要る）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 69678b17）: https://github.com/retroeater/mj-logs/tree/main/guide/69678b17
+ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/860be6ae.md
