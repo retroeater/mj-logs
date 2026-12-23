@@ -55,6 +55,60 @@ Chat-Ref: CHAT-1223-GDI-08
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。#492・#734 は open。#492 の着手中コメントは CHAT-1223-GDI-01〜07 のものだけ。着手中コメント: https://github.com/retroeater/mj/issues/492#issuecomment-7981940166
+- 未マージの work/ ブランチの重なり: docs/notes/design.md（work/1221-top・work/1223-abt の「共通ナビ」の行）と docs/notes/static-generation.md（同じ2本の「ページの一覧」）は、この指示で変えた行と別の所。同じ節を変えているものは無いので、外した案は無い
+
+### 案16（許可ドメイン）
+
+- get_environment の実物は 25個。文書に無かった4個を表に足した: `docs.x.com`・`developer.x.com`・`www.help-note.com`（2026-12-19、docs/decisions/sns.md の CHAT-1219-SNR-01 の節）、`docs.github.com`（2026-12-23、CHAT-1223-GHF-03 のログ）。文書にあって実物に無いホストは無し。環境は変えていない
+- 前の版の一覧にあったホスト・日付・issue 番号・Chat-Ref・文書の名前 91種類が、直した後の節に全部あることを機械で確かめた（`2026-11-13` だけ落ちていたので戻した）。表の「今許可しているホスト」は実物の 25個と一致
+- 補い: `www.ma-jan.or.jp`・`x.com`・`pbs.twimg.com`・`*.youtube.com`・`ryoei.pro`・`thumbnail.image.rakuten.co.jp` の「使い道」は元の文に無く、今のスクリプトと文書から書いた
+- 平野さんの PC のローカルのセッションの行は、文面のまま「始め方」の末尾へ移した
+
+### 案17（スクリプト）
+
+- 置き場所: `scripts/perf_baseline/`（10ファイル）と `scripts/wk390.py`。中身は1文字も変えていない（前の版の文書から取り出した全文と `cmp` で11ファイルとも一致）。直した行は無し
+- 公開の対象外: `.assetsignore` の `scripts` に入る。`check_asset_limits.published_files()` に scripts/ のファイルは0件
+- 動かし方のコマンドは、スクリプトの場所 `P` と結果の置き場所 `O` に分けた（結果の JSON がリポジトリに混ざらないように）
+- 測った時点の版（0009b4b5eb）の木で、取り出した元の文と移した後のファイルを両方動かし、m1・m2・m2b・m3・m4・m6（coverage、5ページ）・m6b の結果が一致した。文書の値とも合う（3,791 枚、style.css 216,611 / 58,352 / 46,701、1件あたり /pro/ 701.5・/live/ 1,319.5 バイト、1-1 の表は差なし）。tables.py は、m5・m6 を作り物の値にして出力が一致
+- 本番へ要求を送る `m5_prod.py` と `m6_lab.js prod` は動かしていない
+- **今の版では m2・m2b・m6b（Bootstrap のファイルを #734 で消したため）と m4（live/ の行の形が変わったため）が止まり、tables.py も動かない。** 移す前からの状態で、perf-baseline.md「スクリプト」に書いた
+- `wk390.py`: WebKitGTK をコンテナに入れ、手元のサーバの `/title/` で明・暗とも動いた（幅 390、`prefers-color-scheme: dark` は false と true、UA に `mj-internal`、PNG は 390×844）
+- docs/notes/static-generation.md「メンテナンス用スクリプトの詳細」に2行足し、docs/handover.md の関連文書の表の perf-baseline.md の行を直した。`.claude/rules/webkit.md` は節の名前で指しているので変えていない
+
+### 案18（new-site-design.md への参照）
+
+| 場所 | 扱い |
+|---|---|
+| docs/notes/design.md「濃色トークン（7個）」 | 直した: `style.css` の「カラートークン」の節 |
+| 同「濃色のコントラスト」「トークンの命名」 | 直した: 値・名前は `style.css` の「カラートークン」の節、決まりは退役した文書から移したものと明記 |
+| 同「共有ボタン」 | 直した: 部品は消してあるので、出典を #409・#191・#530 にした |
+| docs/notes/video-wayhome.md の #162 の節（ページ固有の情報量） | 直した: docs/notes/pro-pages.md「個別ページ」 |
+| docs/notes/design.md「画面設計の原則」（2か所）「スパークライン」「data-bs-theme」、ogp.md、redirects.md、static-generation.md、video-wayhome.md の濃色固定の項（2か所） | 残した: 「退役した」と書いた由来の記述 |
+| docs/notes/video-wayhome.md の #102 第2段の節（2か所） | 残した: 当時の記録で、直後に退役したと書いてある |
+| docs/handover.md「現行サイトを育てて新サイトにする」 | 残した: 退役したという記述 |
+| docs/decisions/、docs/lighthouse-baseline.md、docs/astro-migration-study.md、退役した文書そのもの | 残した: 記録（指示のとおり） |
+| scripts/tests/test_doc_references.py の除外の一覧 | 残した: 検査が使う値 |
+| style.css のコメント2か所（「カラートークン」の節、`.mj-video-hero-content` の前） | 範囲の外なので直していない（報告に書いた） |
+
+- 移し先の無い決まり・今も有効か決められない決まりは無し
+
+### 自己レビュー（サブエージェント、1回）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `ssl.gstatic.com` の「許可したことが無い」は元の文「許可していない」と意味が違う | 直した |
+| design.md の2行は、決まりの中身が style.css に無い | 直した（退役した文書から移したと添えた） |
+| 測った時点の版では相対パスの P で動かない | 直した（P を絶対パスにすると書き、m1・m2b・m4 で動くことを確かめた） |
+| 承認で足したホストに `docs.github.com` が無い | 直した |
+| 使い道の補いをログに書く | 書いた（上） |
+| ログの経過が無い | 書いた（この節） |
+| 省かれた事実（`ekidata.jp` の 200、`note.com` の 2026-12-13 の確認） | 戻した |
+
+- 直しは文書だけなので、2回目のレビューはしていない
+
 <!-- guide-links -->
 ---
 
@@ -64,4 +118,4 @@ Chat-Ref: CHAT-1223-GDI-08
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md

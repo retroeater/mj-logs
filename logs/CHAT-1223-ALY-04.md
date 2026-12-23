@@ -83,6 +83,18 @@ CHAT-1223-ALY-02 の判断待ちへの回答。止まる条件に当たって外
   - Chromium フォーカスの枠: 幅 360・390・768・1280px、Tab を4回、32組とも一致
   - WebKitGTK: 幅 390・1280px の通常4組と、枠を出した状態の4組（Tab で枠を出せないので枠の CSS を当てた）。7組が一致。1280px・明・枠ありの1組は、画面の中央の行に hover の色が付くかどうかの差で、前の版だけを4回撮っても同じ2通りが出る（変更とは無関係）
 - 新しいテストは、直す前のコードでは落ちる（CHAT-1223-ALY-02 で確認）
+- テスト: Python 4251件 OK、JS 470件 pass
+
+### 自己レビュー
+1回目（62d357ba00）: 要修正なし
+
+| 指摘 | 扱い |
+|---|---|
+| 幅 1280px（等倍の画面）でフォーカスを移しながら撮ると、枠と別の行のアイコンの縁に、前後で数十画素の差が出る（最大 26/255）。前の版どうしでも出るが、前後のほうが多い | 原因を調べ、描画の揺れとして扱った（下） |
+| 幅 640〜1000px の高さは約 39〜40px | 行の高さがそこまで。指示の条件（360・390・1280px）の外で、24px は超える |
+
+- 上の差の調べ（1280px、25か所×明暗）: 前どうし 0〜1枚、前後 5〜6枚に差。`position`・`overflow-y: clip`・`::after`・枠のときの SVG の規則のどれを外しても枚数は同じ。Chromium の部分的な描き直しを切る（`--disable-partial-raster`）と、前どうしも前後も0枚。フォーカスを動かさずに送るだけのとき、2倍の画面のときも0枚。描く中身は同じで、フォーカスを移したときに描き直す範囲の違いが、縁のぼかしに残るもの
+- design.md の「描画の揺れ」は計算済みスタイルが前後で同じことを前提にした定義で、この指示はスタイルを変えるので文字どおりには当てはまらない。同じ種類の差が前の版どうしでも出ることと、描き直しを切ると0になることを根拠に、同じ扱いにした
 
 <!-- guide-links -->
 ---
@@ -93,4 +105,4 @@ CHAT-1223-ALY-02 の判断待ちへの回答。止まる条件に当たって外
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
