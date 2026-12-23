@@ -141,32 +141,41 @@ Chat-Ref: CHAT-1223-AIV-07
 - `scripts/tests` 4,170件・`scripts/tests/js` 462件、すべて通過。check-assets は run 51235708934 が success（f737977bef）
 - docs/notes/pro-pages.md と docs/decisions/（pros.md・aio.md・seo-bing.md）を直した
 
+### 「マージ可」を受けた後（2026-12-23）
+
+- 13:30 ごろ（JST）、平野さんから「マージ可 CHAT-1223-AIV-07」。判断待ちにはもう1つの問い（150字を超える3人）が残っていたので聞き、15:13 ごろ「案1: このまま全部入れてマージ」の回答を受けた
+- origin/cloudflare（47ba236c8f）を取り込んだ（feb99056b2）。衝突は3ファイルで、どれも両立するもの:
+  - `docs/decisions/pros.md`・`docs/decisions/seo-bing.md`: 末尾への節の追記どうし。両方の節を残し、AIV-07 → PRP-197、AIV-07 → SEO-49 の順に並べた
+  - `docs/notes/pro-pages.md`: 隣り合う行。cloudflare 側で足された項目「成績の時点の文（#239、…）」を残し、その次の「5. 獲得タイトル」はこの指示の版（「面の見出しを「獲得タイトル」でなく「決勝進出」にする」）を採った。cloudflare 側の5の行は、この語のほかは同じ
+- 衝突の印は0。決定の「未マージ」を外し、作業中の回答を足した
+- 取り込んだ版で pro_pages を作り直し（run 51263786905、success）、差は出なかった。全員の照合をやり直し、不一致0件・説明文のほかの差0件（文字数の分布も同じ）
+- テスト: `scripts/tests` 4,250件・`scripts/tests/js` 470件、すべて通過。check-assets は run 51263969476 が success
+- マージ: `47ba236c8f..feb99056b2`
+- 本番の `/pro/yuumi.uotani.25/` で新しい文が3か所に出ていることを確かめた。Workers Builds（mj）は success
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-aiv-lead
-- ログ: https://github.com/retroeater/mj/blob/work/1223-aiv-lead/docs/logs/CHAT-1223-AIV-07.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-AIV-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aiv-lead
-- 確認用URL: プレビューあり（URL は最終報告）。`/pro/yuumi.uotani.25/` の一番下の説明文に「タイトル戦の決勝進出は26件。」が出る
-- マージ: 未（平野さんの判断待ち）
+- 確認用URL: https://ryoei.pro/pro/yuumi.uotani.25/ （一番下の説明文に「タイトル戦の決勝進出は26件。」が出る）
+- マージ: 済（feb99056b2）
 - issue: なし
-- 判断が必要なこと:
-  - この説明文をマージしてよいか。変わるのは811人の説明文だけで、数字は全員でページの面と一致した
-  - 150字を超える3人（仲田加南 167字・魚谷侑未 158字・岡田紗佳 151字）を短くするか
-    - 案1（仮置き・おすすめ）: このまま全部入れる。3人だけで、ほかの人と書き方がそろう。検索結果では長い文の後ろが切れて見えることがあるが、ページと AI が読む文には全部残る
-    - 案2: 150字を超える人だけ WRCリーグ・WRC-Rリーグを省く（147字・138字・131字になる）。面にある大会が文に無い人が3人できる
+- 判断が必要なこと: なし（回答: マージ可。150字を超える3人はこのまま全部入れる）
 - 未確認の項目:
-  - 文字数の変化: 中央値は60字から50字に減り、120字を超える人は12人から23人、最大は147字から167字に増えた
-  - 仮置き: 上の案1の形で作ってある／ほかの案: 案2／戻し方: `description_of()` の出場数の行で、長いときに WRC の2つを外す
+  - 分かったこと: 変わったのは811人の説明文だけ。数字は1,097人全員でページの面と一致した
+  - 文字数: 中央値は60字から50字、120字を超える人は12人から23人、最大は147字から167字になった
+  - 検索結果や AI の回答に新しい文が出るのは、次にページが読まれた後。ここからは時期を確かめられない
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
