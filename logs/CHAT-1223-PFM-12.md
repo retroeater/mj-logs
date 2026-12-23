@@ -124,6 +124,32 @@ Playwright・Chromium、毎回新しい context、UA に `mj-internal`、4.5秒�
 | 1回目 提案: テストの空行 | 直した（8a4862119c） |
 | 2回目（8a4862119c だけ）: 要修正なし。コピーの区切りの自動テストは無い | 意図どおり（CSS の宣言だけ） |
 
+### マージと本番の確かめ
+
+- check-assets の手動実行（cloudflare の取り込みの後、5752acda）: run 51362140408 success
+- `check_before_merge.py merge` が通り、`git push origin work/1223-pfm-shift:cloudflare` → `543ee0c754..5752acda35`。Workers Builds・regenerate・check は success
+- 本番の HTML に `mj-col-size` が8つ（列の数）あることを確かめた
+- 本番の「後」（15:00〜15:04 UTC、直す前と同じ測り方）: 1100px 60回中0回、390px 20回中0回。元の頻度が60回中1回なので、この0回だけでは証拠として弱い。本番から取った HTML を手元で少しずつ送る条件（直す前は毎回出る）でも、1100px・390px とも5回中0回
+- #593 に結果をコメントして閉じた（「状況:」ラベルは無かった）。#798 の表の案19・案20 を直し、コメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-pfm-shift
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-PFM-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/543ee0c754...5752acda35
+- 確認用URL: https://ryoei.pro/rh_results_detail.html （見た目は変わらない。開くときに表の行が動かなくなる）
+- マージ: 済（5752acda35。条件つき承認の条件を満たした）
+- issue: #593（今の本番でも 1100px で60回中1回、0.3005 のずれが出た。原因が分かり、直して閉じた）・#798（表の案19「やらない」・案20 とコメント。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 仮置き: 列幅は、見出しに一番長い値を見えない形で持たせてそろえた／ほかの案: 列幅を数字で決め打ちにする（幅ごとの見た目が変わる）、全部届くまで描かない（最初の表示が遅くなる）／戻し方: 8142ecf1e9・8a4862119c を戻す
+  - 本番の「後」は80回で0回だが、元の頻度が低いので、直った根拠は手元の必ず出る条件で0になったこと
+  - 一部の幅（286通り中5通り）では、字の幅の違いで 4〜16px 動くことがある（直す前は145通り・最大406px）
+  - Firefox と iPhone の実機の Safari（手元では Chromium と WebKitGTK で確かめた）
+  - 本番の計測の2回の間は約10分（写真の応答の差を見るための時刻帯の分けは、いまのページに写真が無いので広げなかった）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -133,4 +159,4 @@ Playwright・Chromium、毎回新しい context、UA に `mj-internal`、4.5秒�
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/78274806.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8fc4deec.md
