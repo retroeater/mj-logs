@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 22:35 JST
+- 書き出した時刻: 2026-12-23 22:39 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 22:36 | check_run | cloudflare | skipped | #5177（51345559637） | 0分09秒 |
 | 2026-12-23 22:32 | check_run | cloudflare | skipped | #5176（51344760269） | 0分01秒 |
 | 2026-12-23 22:30 | check_run | cloudflare | skipped | #5175（51344226083） | 0分01秒 |
 | 2026-12-23 22:28 | check_run | cloudflare | skipped | #5174（51344002238） | 0分01秒 |
 | 2026-12-23 22:25 | check_run | cloudflare | skipped | #5173（51343396229） | 0分01秒 |
-| 2026-12-23 22:23 | check_run | cloudflare | skipped | #5172（51342922073） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -229,11 +229,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 22:31 | workflow_dispatch | work/1223-pfm-vitals | in_progress | #66（51344567439） |  |
+| 2026-12-23 22:35 | workflow_dispatch | work/1223-pfm-vitals | in_progress | #67（51345438076） |  |
+| 2026-12-23 22:31 | workflow_dispatch | work/1223-pfm-vitals | failure | #66（51344567439） | 3分44秒 |
 | 2026-12-23 22:25 | workflow_dispatch | work/1223-pfm-vitals | success | #65（51343251074） | 4分03秒 |
 | 2026-12-23 22:21 | workflow_dispatch | work/1223-pfm-vitals | success | #64（51342500254） | 3分02秒 |
 | 2026-12-23 22:17 | workflow_dispatch | work/1223-pfm-vitals | success | #63（51341726306） | 3分05秒 |
-| 2026-12-23 22:13 | workflow_dispatch | work/1223-pfm-vitals | success | #62（51340915942） | 3分43秒 |
+
+- #66 failure: ジョブ「fetch」 ステップ「表示速度の実測値を取得」
 
 ## fetch-x-posts.yml
 
