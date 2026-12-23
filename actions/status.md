@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 01:44 JST
+- 書き出した時刻: 2026-12-24 01:47 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,16 +46,15 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 01:45 | workflow_dispatch | work/1224-gdi | success | #3327（51385572557） | 0分56秒 |
 | 2026-12-24 01:34 | workflow_dispatch | work/1224-srv | success | #3326（51383280769） | 1分18秒 |
 | 2026-12-24 01:25 | workflow_dispatch | work/1224-srv | failure | #3325（51381214275） | 1分29秒 |
 | 2026-12-24 01:23 | workflow_dispatch | work/1224-srv | failure | #3324（51380929602） | 0分59秒 |
 | 2026-12-24 01:18 | workflow_dispatch | work/1224-srv | failure | #3323（51379822677） | 2分19秒 |
-| 2026-12-24 01:16 | workflow_dispatch | work/1224-srv | failure | #3322（51379281336） | 1分07秒 |
 
 - #3325 failure: ジョブ「check」 ステップ「Worker のテスト」
 - #3324 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 - #3323 failure: ジョブ「check」 ステップ「Worker のテスト」
-- #3322 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -308,8 +307,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 01:43 | issues | cloudflare | in_progress | #74（51385038994） |  |
-| 2026-12-24 01:42 | issues | cloudflare | in_progress | #73（51385032021） |  |
+| 2026-12-24 01:43 | issues | cloudflare | success | #74（51385038994） | 1分23秒 |
+| 2026-12-24 01:42 | issues | cloudflare | success | #73（51385032021） | 1分10秒 |
 | 2026-12-24 00:05 | issues | cloudflare | success | #72（51363947527） | 1分03秒 |
 | 2026-12-23 22:19 | issues | cloudflare | success | #71（51342051029） | 1分13秒 |
 | 2026-12-23 22:13 | issues | cloudflare | success | #70（51341042101） | 0分41秒 |

@@ -192,6 +192,61 @@ Chat-Ref: CHAT-1224-SRV-98
 - 検査は書き換えていない。再生成が巻き込んだ `data-schedule.json` を今回のマージに含めず、cloudflare の中身に戻した。その状態で Worker のテスト 504 件が通った。戻した結果 `workers/` の差が無くなり、check-assets は Worker の段を回さない
 - 毎朝の作り直しで同じデータが進むので、この検査は次の run-daily で落ちる見込み。#713 に書いた
 
+### マージと本番の確かめ(2026-12-24)
+
+- `check_before_merge.py merge` を通し、`git push origin work/1224-srv:cloudflare` で 8fc4deec4c..94a1609d80
+- check-runs「Workers Builds: mj」success。本番の parts・photo・live の圧縮版と style.min.css は手元と sha1 が一致
+- 本番(UA に mj-internal): 12ページとも 200 で、parts.min.js の行は使わない /quiz/ を除く11ページにある。Chromium 390px で10ページの面の開閉・Esc・「完了」・フォーカスの戻り・検索欄を操作し、例外0件
+
+### 部品ごとの表
+
+| 部品 | まとめる前の写し | まとめた先 | 残した違い |
+|---|---|---|---|
+| 下から出る面の開閉 | 6(live・saikyo・title・calendar・league_race・houou_forecast) | parts.js `sheetToggle` | 閉じた後にすること(ページの側) |
+| 読めない写真の差し替え | 8(live・video_wayhome・wayhome_episodes・saikyo・title・league・pro・top) | photo.js `watch`・`replaceFailed` | 字を CSS が出すか(`cssLetter`)、最後を透明の絵にするか(`blankLast`)、`data-*` の無い画像に触るか(`dataOnly`) |
+| 頭の1字の丸 | 8本 | photo.js `initialMark` | 読み上げの名前の有無(引数) |
+| 検索欄のキー(`/`・Esc) | 4(live・saikyo・title・video_wayhome) | parts.js `bindFilterKeys` | 面が開いている間は効かない・Esc の後の処理(引数) |
+| 「戻る」で語を入れ直す | 4(title・video_wayhome・log・calendar) | parts.js `keepInput` | カレンダーだけ描き直す(引数) |
+| 帯の高さを CSS へ | 4(live・saikyo・video_wayhome・wayhome_episodes) | parts.js `watchHeight` | なし |
+| 写真カードの字の判定 | 2(live・title) | parts.js `fitCardLabels` | なし |
+| ★ の読み・足し外し | 6(pro・top・start・calendar・live・title) | parts.js `parseFavorites`・`favoriteNames`・`toggleFavorite` | カレンダーだけ名前の無い項目を捨てる(引数) |
+| 絞り込みと URL | 2(live・pro)と title の一部 | parts.js `parseFilter`・`filterQuery`・`toggleFilter`・`filterCount`・`valuesSummary` | 切り口の並び(引数) |
+| 最近見た選手の名前・字の並びの保存値 | 4(saikyo・title・league・pro) | parts.js `nameStore`・`parseStrings` | 保存の鍵と上限(引数) |
+| クリップボードへ写す | 2(calendar・pro) | parts.js `copyText` | なし |
+| 選手の索引を読む | 2(calendar・start) | search_match.js `indexPlayers` | なし |
+
+自前の JS の行数(圧縮前、23本と parts.js): 14,376 → 13,483。
+
+### #220 の要否
+
+`pro/json/search.json` などの索引を各ページが使っており、`data/players.json` を待つ issue は残っていない(#235・#276・#277・#278・#285 は閉じている。開いている #279 は 2026-12-15 に依存しなくなった)。理由を書いて閉じた。
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-srv
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-SRV-98.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-srv
+- 確認用URL: なし(見た目と動きは変えていない。印は、各ページの HTML の `parts.min.js` の行)
+- マージ: 済(94a1609d80)
+- issue: #637 と #220 を閉じた。#734・#614・#713 にコメントした(#734 は開いたまま)
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 仮置き: コミットは「部品ごと」でなく、部品を置く1つとページごとに分けた(理由は経過の手順2)
+  - 仮置き: 再生成で日付だけ進んだ `workers/ask/data-schedule.json` は、マージに含めなかった。含めると、この変更と関係のない Worker の検査が1件落ちるため。次の run-daily でデータが進むと落ちる見込みで、#713 に原因を書いた(検査の直しは別の指示が要る)
+  - 実機の iPhone・Android での見え方
+- エラー: なし
+
+部品ごとの表は経過の「部品ごとの表」、通信量と表示時間は「通信量と表示までの時間」。要点:
+
+- 自前の JS は 14,376 行から 13,483 行。1ページ目の JS の通信量は 1.6〜2.6KB 増えた(共通の部品を全部読むため)。最初の表示の時間は変わらない(差は揺れの範囲)
+- まとめなかったもの: 共通ナビの面と AI の質問欄の丸(部品を読まないページでも動かすため)、pro/ の面の開閉と写真の丸(未マージの work/1223-mbf-back が同じ関数を変えている)、消すボタンの出し分け・日本時間の今日・`el()`(1〜3行)、絞り込みの当て方と文・pro/ の最近見た選手(中身が違う)、更新履歴の写真の差し替え(形が違う)。取り消した部品は無い
+- 直さずに残した、不具合に見える違い
+  - 番組の一覧4ページ: 候補の写真の 2x だけが読めないとき、1x を試さず頭の1字の丸になる(ほかのページは 1x を試す。前からの動き)
+  - ★: 名前の無い項目を、カレンダーだけが捨てる(ほかは名前が空のまま残す)
+- #637 の S15: 7種のうち4種は前に消えていて、残る3種は /title/・/live/・/log/ が使っているので消していない。文書の食い違いだけ直した
+- 未マージのブランチとの衝突が2つ増えた(work/1223-tds の `generate_saikyo_pages.py`、work/1223-gmf の `video_wayhome.js`)。解き方は経過の「未マージのブランチとの重なり」
+
 <!-- guide-links -->
 ---
 
@@ -201,4 +256,4 @@ Chat-Ref: CHAT-1224-SRV-98
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8fc4deec.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/860be6ae.md
