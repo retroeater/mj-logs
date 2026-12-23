@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 22:24 JST
+- 書き出した時刻: 2026-12-23 22:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 22:24 | workflow_dispatch | work/1223-srv-suggest | success | #3310（51343205735） | 1分07秒 |
 | 2026-12-23 22:15 | workflow_dispatch | work/1223-snu | success | #3309（51341286737） | 1分14秒 |
 | 2026-12-23 22:03 | workflow_dispatch | work/1223-prp-asof-off | success | #3308（51339072767） | 0分55秒 |
 | 2026-12-23 22:02 | workflow_dispatch | work/1223-prp-asof-off | success | #3307（51338793334） | 1分03秒 |
 | 2026-12-23 21:59 | workflow_dispatch | work/1223-eks | success | #3306（51338231746） | 1分09秒 |
-| 2026-12-23 19:05 | workflow_dispatch | work/1223-gdi-growth | success | #3305（51305142035） | 1分18秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 22:25 | check_run | cloudflare | skipped | #5173（51343396229） | 0分01秒 |
 | 2026-12-23 22:23 | check_run | cloudflare | skipped | #5172（51342922073） | 0分01秒 |
 | 2026-12-23 22:22 | check_run | cloudflare | skipped | #5171（51342649355） | 0分11秒 |
 | 2026-12-23 22:20 | check_run | cloudflare | skipped | #5170（51342419111） | 0分07秒 |
 | 2026-12-23 22:20 | check_run | cloudflare | skipped | #5169（51342261821） | 0分08秒 |
-| 2026-12-23 22:18 | check_run | cloudflare | skipped | #5168（51341875766） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -229,11 +229,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 22:21 | workflow_dispatch | work/1223-pfm-vitals | in_progress | #64（51342500254） |  |
+| 2026-12-23 22:25 | workflow_dispatch | work/1223-pfm-vitals | in_progress | #65（51343251074） |  |
+| 2026-12-23 22:21 | workflow_dispatch | work/1223-pfm-vitals | success | #64（51342500254） | 3分02秒 |
 | 2026-12-23 22:17 | workflow_dispatch | work/1223-pfm-vitals | success | #63（51341726306） | 3分05秒 |
 | 2026-12-23 22:13 | workflow_dispatch | work/1223-pfm-vitals | success | #62（51340915942） | 3分43秒 |
 | 2026-12-23 12:16 | workflow_dispatch | work/1223-ghf-dependabot | success | #61（51236103144） | 2分27秒 |
-| 2026-12-23 09:08 | workflow_dispatch | work/1223-aiv-utm | success | #60（51204864311） | 6分05秒 |
 
 ## fetch-x-posts.yml
 

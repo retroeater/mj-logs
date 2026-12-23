@@ -114,9 +114,35 @@ Chat-Ref: CHAT-1223-SNU-28
 | 見出しの書き間違いは黙って無視される | 意図どおり（任意の列）。#577 のコメントで正確な見出しと確かめ方を伝える |
 | 書き方の提案2件（docstring・件数の直書き） | 直した（8fa7b13b59） |
 
+2回目（8fa7b13b59 だけ）: 要修正なし。書き方の提案1件（`attach_videos()` の警告の「リンクだけ出し」が、http・https でない値では合わない）は直さず、#577 のコメントに書いた。
+
+直しの後の確かめ（4dcaf78e7b。以後のコミットはログだけ）:
+
+- 単体 4372件 OK（skipped 1。5つに分けて実行: 1390＋687＋1203＋515＋577）、JS 499件 pass
+- `check-assets.yml` success（ https://github.com/retroeater/mj/actions/runs/51341286737 ）
+- `saikyo_pages` の新旧の比べ「compare: 差分なし」（ https://github.com/retroeater/mj/actions/runs/51341302119 ）
+- 検知「新しい回: 無し」、次の年度の6回は 404（ https://github.com/retroeater/mj/actions/runs/51341294673 ）
+
+### マージ
+
+- `python3 scripts/check_before_merge.py merge` が通り、`git push origin work/1223-snu:cloudflare`。範囲は `bd45dff601..794d9f9d4f`
+- マージの push の全ページの再生成（ https://github.com/retroeater/mj/actions/runs/51342003878 ）は success・「変更なし」。放送枠URLを使った卓 0。Workers Builds の check-run は success
+- #577: 平野さんが足す見出し `放送枠URL` と動きをコメントし、「作るときに決めること」に残りが無いので閉じた。#572: 本文（確かめる範囲・すること・弱点）を今の形に直し、コメントした（知らせ先なので開いたまま）
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1223-snu
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SNU-28.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-snu
+- 確認用URL: なし（生成物の変更なし）
+- マージ: 済（794d9f9d4f）
+- issue: #577（閉じた）・#708（閉じた）・#572（本文を更新。知らせ先なので開いたまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 「放送枠URL」の列を足した実際のシートでの動き。今は列が無いので、単体の検査だけで確かめた。平野さんが【3】手動補正の1行目に見出し `放送枠URL` を足し、最初のライブ枠を入れた後の再生成のログで「放送枠URLを使った卓: N」が入れた卓の数になるかを見れば済む
+  - 予約の起動での検知。初回は 2026-12-26（土）04:00 JST の毎朝の運行。ジョブ `abema` の注釈の1行に `s27_p1` があれば済む（手動実行では確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
