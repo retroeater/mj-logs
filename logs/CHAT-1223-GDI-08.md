@@ -109,13 +109,37 @@ Chat-Ref: CHAT-1223-GDI-08
 
 - 直しは文書だけなので、2回目のレビューはしていない
 
+### マージ
+
+- check-assets（手動実行、run 51265695251、dbcc4c85be）: success。その後のコミットは cloudflare の取り込み2回だけ（衝突なし）
+- 取り込んだ後のテストの全件: 4251 件 OK
+- マージの push の範囲: `fd74271b10..5b0311efea`
+- #492 に結果をコメントした: https://github.com/retroeater/mj/issues/492#issuecomment-7982258907
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-gdi-tidy
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GDI-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-gdi-tidy
+- 確認用URL: なし
+- マージ: 済（5b0311efea）
+- issue: #492（コメントのみ。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 計測の一式は、今の版では半分ほど動かない（`m2_bootstrap.py`・`m2b_source_classes.py`・`m6b_bs_rules.py`・`m4_items.py`・`tables.py`）。Bootstrap のファイルを消したのと、/live/ の行の形が変わったためで、移す前から同じ。測った時点の版では動く。#734 の直しの後に今の版を同じ測り方で比べるなら、先にスクリプトの直しが要る
+  - 本番へ要求を送る `m5_prod.py` と `m6_lab.js prod` は動かしていない
+  - style.css のコメント2か所（「カラートークン」の節と `.mj-video-hero-content` の前）も、退役した docs/new-site-design.md を指している。差分の範囲の外なので直していない
+  - 仮置き: スクリプトの置き場所は `scripts/perf_baseline/` と `scripts/wk390.py`／ほかの案: wk390.py も1つのディレクトリに入れる／戻し方: ファイルを動かし、文書の場所の記述を直す
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
+ガイド文書（この版を写した時点の最新、mj a8176822）: https://github.com/retroeater/mj-logs/tree/main/guide/a8176822
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md

@@ -65,13 +65,70 @@ Chat-Ref: CHAT-1223-EKS-18
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 0章: 「指示」欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし。同じ Chat-Ref のコミットなし。ログの先行 push は 9a35d92418
+- 作業ブランチ: ローカル・リモートとも 1c2a1ac448。#785 は open、コメント8件、「状況:」ラベルなし、着手中のコメントはこの系列だけ。着手中を書いた（issuecomment-7981861852）
+- CHAT-1223-EKS-17 の `## 報告` の状態に「 / 続き: CHAT-1223-EKS-18」を足した
+- 未マージの work/ ブランチで style.css を変えているのは 1204-prp-nenpyo・1221-top・1223-abt・1223-gmf（uix-totop は着手の時点でマージ済み）。どれも対象の規則（`.mj-video-hero-title`・`.mj-video-hero-event`・`.mj-video-player-*`・`.mj-video-no-break`）に触れていない。scripts/lib/wayhome.py と帰り道・Mつくの生成スクリプトを変えているものは無い
+
+### 取り込み（142f11e8eb、cloudflare は 47ba236c8f）
+- 衝突は docs/decisions/site-review.md だけ（2か所、どちらも節の追記どうし）。両側の節を中身を変えずに残した。cloudflare 側の節の欠け 0、作業ブランチ側の節の欠け 0 を機械で確かめた。解いた後の並び（見出し）:
+
+  > ## 2026-12-23（CHAT-1223-EKS-16）
+  > ## 2026-12-23（CHAT-1223-MBF-01、モバイルフレンドリーの改善案20個への回答と、案1・6・7・8の実装）
+  > ## 2026-12-23（CHAT-1223-UIX-07、UI の改善案9）
+  > ## 2026-12-23（CHAT-1223-UIX-09、UI の改善案4・10・13 の実装）
+  > ## 2026-12-23（CHAT-1223-YTA-03、/about/ の YouTube の表記、#740）
+  > ## 2026-12-23（CHAT-1223-EKS-17）
+  > ## 2026-12-23（CHAT-1223-ALY-01、…）
+  > （以下 SRV-94・SRV-95・ALY-02・PFM-07・UIX-11・ALY-03 は cloudflare 側のまま）
+
+- style.min.css は取り込んだ後の style.css から作り直した。自動でマージされた版と同じ
+- テスト: unittest 4254 件 OK（skipped 1）、node pass 470・fail 0。check-assets は success（run 51264706956、142f11e8eb）
+
+### 全ページの再生成（1回だけ）
+- `regenerate-page.yml` を target_page=all で実行（run 51263808147、142f11e8eb、success）。結果は「変更なし」で、コミットは出ていない。飛ばしたページ 0、写真が読めない警告 0（警告は「プロ」シートにいない選手の1件だけで、前からのもの）
+- つまり、作業ブランチの生成物は、今のコード・今のシートから作ったものと全ページで同じ。シートの変化も無かった
+- cloudflare との差（生成物）は 108 ページと sitemap 2つだけ。下の部品を除くと、全ページが cloudflare の版と同じ
+
+  | 種類 | 変わったもの | 数 |
+  |---|---|---|
+  | Mつく（一覧1・各話59） | U+2060 の span | 60 |
+  | 帰り道の各話 | U+2060 の span と `span.mj-video-hero-event` | 44 |
+  | 帰り道の各話（写真の無い回） | `span.mj-video-hero-event` | 3 |
+  | 帰り道の一覧 | U+2060 の span | 1 |
+  | sitemap-wayhome.xml・sitemap-mtsuku.xml | lastmod | 2 ファイル |
+
+### 取り込んだ後の計測（EKS-17 と同じ測り方。写真のある 105 ページ、文字 100%）
+
+| 幅 | WebKitGTK 丸が別の行（cloudflare → 取り込み後） | Chromium 丸が別の行 | 名前の途中での折れ（WebKitGTK／Chromium） | リンク |
+|---|---|---|---|---|
+| 360 | 13 → 0 | 11 → 0 | 17 → 0／19 → 0 | 36×44 → 44×44px |
+| 390 | 8 → 0 | 8 → 0 | 15 → 0／15 → 0 | 36×44 → 44×44px |
+| 430 | 2 → 0 | 5 → 0 | 12 → 0／9 → 0 | 36×44 → 44×44px |
+
+- はみ出し 0、丸と名前の重なり 0、名前との間 8px（全ページ）、選んだ文字列に U+2060 が入るページ 0。EKS-17 の値と全部同じ
+
+### レビュー（新しい文脈のサブエージェント。1回）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正 | なし |
+| 提案 | なし |
+| 知らせ: cloudflare が取り込みの後に7コミット進んでいる（選手ページの説明文、CHAT-1223-AIV-07） | マージの前にもう一度取り込んだ（下） |
+
+- レビューが見たこと: 決定の文書の両側の節に欠けが無い／cloudflare 側が足した番組名のリンクの押せる範囲（`p.mj-video-series-name`）と写真のリンクは重ならない（Chromium、写真のあるページ全部）／生成物 108 ファイルは部品を除くと cloudflare の版と1バイトも違わず、古い版への戻りも無い／サイトマップの lastmod は履歴のとおり
+- docs/logs/CHAT-1223-EKS-17/（画像6枚）は消した
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
+ガイド文書（この版を写した時点の最新、mj a8176822）: https://github.com/retroeater/mj-logs/tree/main/guide/a8176822
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md

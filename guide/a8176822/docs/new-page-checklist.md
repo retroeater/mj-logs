@@ -23,6 +23,7 @@
 - 表の上の説明文（#229）・更新日の表示（#239）を置くか決める
 - ページとメニューの名前は、同じメニューの既存の項目と並べて、紛らわしくないかを確かめてから決める（houou_race は公開の翌日に「リーグ別成績推移」から「順位変動」へ改めた。隣が「リーグ推移」）
 - title・meta description・h1・og:title・og:description・og:image を決める。og:title は X のカードの帯に出るので短くし、`<title>` は検索用に正式名を残す（分けるときは `PageMeta.og_title`。`docs/notes/ogp.md`）
+- 題（title・h1）を決める前に、Bing Webmaster Tools の Keyword Research で候補の語の検索数を見る（2026-12-23 の決定）
 - 1行に収める部品は、`docs/notes/design.md`「3. 文字・寸法」の最小の画面幅（360px）・字体の見込み・余白の下限で確かめる
 - 操作や読み込みの後に場所が動かないか（後から描く面・状態と枠の太さ・中身が替わる表の列の幅・検索欄の消すボタン）と、絞り込みのシートの高さ・名前の長さを、`docs/notes/design.md`「3. 文字・寸法」「4. 部品」の同じ名前の行で確かめる
 - 見え方は、スマホの幅と PC の幅に加えて、高さのある PC 画面（1920×1080）でも確かめる（houou_race の再生ボタンは、画面の高さが約980px を超える PC でだけ、表を切り替えた直後に表の外へはみ出した。#508）
@@ -58,6 +59,7 @@
 完了の条件: ページの URL を直接打てば見えるが、検索エンジン・メニュー・サイト内のどこからも辿れない。
 
 - [ ] 全ページに `<meta name="robots" content="noindex">` を付ける（生成スクリプトでは `NOINDEX_TAG` の定数にし、外すのを段2の1か所の変更にする）
+- [ ] 生成スクリプトを足したら、`regenerate-page.yml` を作業ブランチで手動実行し（`target_page: <ページ名>`、`dry_run` なし）、対応表 `scripts/page_reads.json` に載せる（載るまで `test_page_reads.py` と check-assets が落ちる、#337）
 - [ ] navbar（`navbar.js`）に載せない
 - [ ] サイトマップに載せない。サブディレクトリのページで専用のサイトマップ（`sitemap-<名前>.xml`）を書き出すなら、`sitemap.xml` から参照しない
 - [ ] `llms.txt` に載せない

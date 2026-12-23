@@ -10,7 +10,7 @@
 
 - **0章の、会話の始めに読む文書の指定を `docs/notes/chat-side-operations.md`「読み方」への参照にした**
 - **6章の表に復旧の手順書 `docs/notes/recovery.md` を足した**
-- **3章の役割分担の表を3者に書き直し、チャットの行に issue のコメントとラベルを足した**
+- **6章の表に認証情報の台帳 `docs/notes/credentials.md` を足した**
 
 ---
 
@@ -169,7 +169,8 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/cloudflare.md` | Cloudflare の設定・配信（`_headers`・`_redirects`・`wrangler dev`）・本番反映と確認範囲（チャット側の check-run の確かめ方を含む）・設定の照合（Chrome） |
 | `docs/notes/recovery.md` | 本番のページが崩れた・Worker が壊れた・D1 のデータを消したとき（復旧の手順） |
 | `docs/notes/search-for-agents.md` | Cloudflare の Search for Agents（2026-11-27 に見送り）の調べた事実。見直すきっかけ（AI Crawl Control の月1回の確認）に当たったとき |
-| `docs/notes/google-cloud.md` | Google Cloud（Places を含む）の公開してよい設定: コードが呼ぶ API・割り当て・請求の形・無料の枠と単価・変えたときの手順（認証情報は #601 の台帳） |
+| `docs/notes/google-cloud.md` | Google Cloud（Places を含む）の公開してよい設定: コードが呼ぶ API・割り当て・請求の形・無料の枠と単価・変えたときの手順 |
+| `docs/notes/credentials.md` | 認証情報の台帳（#601）: 鍵の一覧・期限・失効のしかた。鍵を足す・消す・替えるとき、漏れたとき、四半期の棚卸し |
 | `docs/notes/redirects.md` | 転送（リダイレクト）の一覧と四半期の棚卸しの手順・流入の測り方（#568）。旧 URL の 301 やダッシュボードのルールを足す・消すとき |
 | `docs/notes/session-network.md` | シートの行番号の取り方、`ryoei.pro` の User-Agent |
 | `docs/notes/cloud-sessions.md` | クラウドセッション（Claude Code の実行環境）の手順（起動時の CLAUDE.md の確かめ・作業ファイルの置き場所・ブランチの用意・GitHub の操作〈gh は REST だけ〉・ネットワーク・プレビュー） |
@@ -189,10 +190,11 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/page-announcement.md` | 新しいページの X での告知の型（投稿文・告知動画・進め方） |
 | `docs/notes/video-wayhome.md` | 「帰り道」の一覧・個別ページ、新しい回の追加 |
 | `docs/notes/video-mtsuku.md` | 「Mつく」の一覧 `/mtsuku/`・各話（帰り道と同じ形、#570） |
-| `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、未公開、#575・公開は #576） |
+| `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、#575。2026-12-23 に公開、#576） |
 | `docs/notes/video-exam.md` | 「プロテスト」の一覧 `/exam/`・各話（女流勉強会と同じ形、#613） |
+| `docs/notes/video-yakuman.md` | 番組「役満」の元データのシートと毎朝の追記（ページは未作成、#799） |
 | `docs/notes/site-findings.md` | 現行サイトの実測値（パフォーマンス・画像ドメイン・SEO・配色） |
-| `docs/notes/perf-baseline.md` | 全体の直し（#734）の前の基準の計測（2026-12-09。ページの型ごとの重さ・Bootstrap の使われ方・style.css の内訳・一覧の1件あたりの内訳）と、同じ測り方のスクリプト。Bootstrap を外す・キャッシュ・重い入口の段の前後で読む |
+| `docs/notes/perf-baseline.md` | 全体の直し（#734）の前の基準の計測（2026-12-09。ページの型ごとの重さ・Bootstrap の使われ方・style.css の内訳・一覧の1件あたりの内訳）と、同じ測り方のスクリプト（`scripts/perf_baseline/`）の動かし方。Bootstrap を外す・キャッシュ・重い入口の段の前後で読む |
 | `docs/notes/design.md` | 見た目の既決の値（色・文字・寸法・部品・濃色の例外）。ページや部品を作る・直す前。チャット側の決め方（比較ページ・見本・コントラスト比） |
 | `docs/notes/a11y-manual-check.md` | アクセシビリティの実機確認（#186） |
 | `docs/notes/mj-lead.md` | 表・グラフのあるページの説明文（`.mj-lead`、#312） |

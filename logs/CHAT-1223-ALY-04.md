@@ -96,13 +96,33 @@ CHAT-1223-ALY-02 の判断待ちへの回答。止まる条件に当たって外
 - 上の差の調べ（1280px、25か所×明暗）: 前どうし 0〜1枚、前後 5〜6枚に差。`position`・`overflow-y: clip`・`::after`・枠のときの SVG の規則のどれを外しても枚数は同じ。Chromium の部分的な描き直しを切る（`--disable-partial-raster`）と、前どうしも前後も0枚。フォーカスを動かさずに送るだけのとき、2倍の画面のときも0枚。描く中身は同じで、フォーカスを移したときに描き直す範囲の違いが、縁のぼかしに残るもの
 - design.md の「描画の揺れ」は計算済みスタイルが前後で同じことを前提にした定義で、この指示はスタイルを変えるので文字どおりには当てはまらない。同じ種類の差が前の版どうしでも出ることと、描き直しを切ると0になることを根拠に、同じ扱いにした
 
+### マージと本番
+- check-assets（4e1b147bb7、run 51265706582）: success。その後に取り込んだのは他セッションのログ1件（`docs/logs/CHAT-1223-SLM-05.md`）だけなので、流し直していない
+- マージ: push の範囲 `9e7e33f86e..fd74271b10`
+- 本番: 「Workers Builds: mj」success。本番の `style.min.css` が手元と一致し、足した規則が入っている
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aly-tap
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-ALY-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aly-tap
+- 確認用URL: なし（本番へ反映済み。見た目は変わらない。本番で確認したのは `style.min.css` の中身）
+- マージ: 済（fd74271b10）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実機での押しやすさ。測ったのは Chromium と WebKitGTK まで。平野さんが iPhone で成績詳細の X のアイコンの少し外側を押し、ポストが開けば済む
+  - 仮置き: 幅 1280px・等倍の画面で枠を移したとき、別の行のアイコンの縁に出る数十画素の差（最大 26/255、目には見えない）は、描画の揺れとして扱った（前の版どうしでも出て、部分的な描き直しを切ると0になる）／ほかの案: 見た目の変化とみなして案17 を外す／戻し方: 62d357ba00 の3ファイルの差分を戻す
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
+ガイド文書（この版を写した時点の最新、mj a8176822）: https://github.com/retroeater/mj-logs/tree/main/guide/a8176822
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a8176822/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
