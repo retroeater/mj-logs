@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 19:03 JST（見た範囲: 2026-12-22 17:03 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 19:06 JST（見た範囲: 2026-12-22 17:06 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -30,9 +30,11 @@
 - 2026-12-23 18:30 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51298508079
 - 2026-12-23 18:37 check-assets.yml failure（workflow_dispatch・work/1223-uix-entry）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51299728659
 - 2026-12-23 18:43 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51300841233
-- 2026-12-23 18:43 run-daily.yml in_progress（workflow_dispatch・work/1223-aut-threat） https://github.com/retroeater/mj/actions/runs/51300894805
 - 2026-12-23 18:44 check-assets.yml failure（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51301021755
 - 2026-12-23 18:54 check-assets.yml failure（workflow_dispatch・work/1223-gdi-growth）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51303005101
+- 2026-12-23 19:03 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51304728442
+- 2026-12-23 19:05 security-check.yml in_progress（workflow_dispatch・work/1223-gdi-growth） https://github.com/retroeater/mj/actions/runs/51305138133
+- 2026-12-23 19:05 check-assets.yml in_progress（workflow_dispatch・work/1223-gdi-growth） https://github.com/retroeater/mj/actions/runs/51305142035
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -40,17 +42,16 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 2分51秒） https://github.com/retroeater/mj/actions/runs/51132657339
+- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分05秒） https://github.com/retroeater/mj/actions/runs/51132657339
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-22 23:32 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51083278110
+- 2026-12-23 01:11 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51105922688
 - 2026-12-23 08:26 check-site-down.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51197428574
 - 2026-12-23 11:58 research-candidates.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51233083542
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-AUT-10.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-10.md
 - CHAT-1223-GDI-11.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-11.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -301,9 +302,5 @@
 
 ## 17. 脅威情報（直近72時間に公開・更新された項目の件数。情報源は番号で書き、中身はここに書かない。取得は run-daily.yml のジョブ xcyber。「取得できず」は取れなかった日で、0件とは別）
 
-- 情報源1: 取得できず（取得のジョブのログに結果の行が無い）
-- 情報源2: 取得できず（取得のジョブのログに結果の行が無い）
-- 情報源3: 取得できず（取得のジョブのログに結果の行が無い）
-- 情報源4: 取得できず（取得のジョブのログに結果の行が無い）
-- 情報源5: 取得できず（取得のジョブのログに結果の行が無い）
+- 一覧を読めず（取得のジョブのログに結果の行が無い）
 - 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51143136118
