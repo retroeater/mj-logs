@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 14:07 JST（見た範囲: 2026-12-22 12:07 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 14:10 JST（見た範囲: 2026-12-22 12:10 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -31,6 +31,9 @@
 - 2026-12-23 12:12 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235314789
 - 2026-12-23 12:19 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51236434615
 - 2026-12-23 12:34 regenerate-page.yml failure（workflow_dispatch・work/1223-prp）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51238872846
+- 2026-12-23 14:06 check-assets.yml failure（workflow_dispatch・work/1223-abt）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51253038501
+- 2026-12-23 14:09 check-assets.yml in_progress（workflow_dispatch・work/1223-uix-totop） https://github.com/retroeater/mj/actions/runs/51253536520
+- 2026-12-23 14:09 check-assets.yml in_progress（workflow_dispatch・work/1223-aly-check） https://github.com/retroeater/mj/actions/runs/51253562243
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
