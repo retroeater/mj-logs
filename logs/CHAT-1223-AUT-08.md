@@ -130,7 +130,7 @@ Chat-Ref: CHAT-1223-AUT-08
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1223-AUT-10
 - ブランチ: work/1223-aut-threat
 - ログ: https://github.com/retroeater/mj/blob/work/1223-aut-threat/docs/logs/CHAT-1223-AUT-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aut-threat
