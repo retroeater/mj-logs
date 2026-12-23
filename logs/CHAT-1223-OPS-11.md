@@ -135,33 +135,49 @@ docs/notes/chat-side-operations.md「指示文の書き方・渡し方」: #677 
 
 - #426 に結果をコメントした: https://github.com/retroeater/mj/issues/426#issuecomment-7977757611
 
+### 「マージ可」を受けてから
+
+- 受け取った文: `マージ可 CHAT-1223-OPS-11`（2026-12-23 12:47 JST、平野さん）
+- origin/cloudflare を取り込んだ（def4cb2374）。衝突は docs/decisions/operations.md の末尾の追記どうしの1か所で、両方の節をそのまま残し、CHAT-1223-GDI-06 → CHAT-1223-OPS-11 の順に並べた。衝突の印は0、cloudflare の版から消えた行は0。解いた後の見出しの並び:
+
+> ## 2026-12-23（CHAT-1223-GDI-06、#492）
+> （節の中身は cloudflare の版のまま）
+> ## 2026-12-23（CHAT-1223-OPS-11）
+> （節の中身は作業ブランチの版のまま）
+
+- docs/notes/chat-routines.md は、別の箇所（「申送り」の行）の変更なので自動で合わさった
+- 取り込みのやり直し: Python のテスト 4198件 OK（14秒）、JS のテスト 466件 OK、check-assets.yml の手動実行 51241015204（def4cb2374）success
+- 確認用の画像のフォルダは無い
+- マージ: `git push origin work/1223-ops:cloudflare` → `7b391fae08..def4cb2374`（fast-forward）。文書だけなので、本番のビルドは走らない（生成物の変更は無し）
+- #426 に、マージしたことをコメントした
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-ops
-- ログ: https://github.com/retroeater/mj/blob/work/1223-ops/docs/logs/CHAT-1223-OPS-11.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-OPS-11.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-ops
 - 確認用URL: なし
-- マージ: 未（平野さんの判断待ち）
+- マージ: 済（def4cb2374。`7b391fae08..def4cb2374` の fast-forward。生成物の変更は無し）
 - issue: #426（コメント。着手は解除した）
 - 足した・直した記述（文面は `## 経過` の「直したこと」）:
   - docs/notes/dojo-guest-calendar.md: 注意 A・B の2点。どちらも今のコードで再現した。足さなかった注意は無い
   - docs/notes/chat-routines.md: モデルを替える指示の項に、前回の状態が無いときの動きも確かめさせる一句
   - docs/notes/chat-side-operations.md: 「Sonnet 5.5」→「Sonnet 5.6」の1か所
   - docs/decisions/operations.md: 決定と振り返りの記録（531 バイト）
-- 判断が必要なこと:
-  - マージしてよいか（おすすめ: してよい）。変更は文書だけで、テストと検査は通っている。docs/notes/ の規則を足す変更は、「条件つき承認」でもマージせずに止める決まり（docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」）に当たるので止めた。よければ、このセッションに `マージ可 CHAT-1223-OPS-11` と貼る
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 続きの指示が6本目（CHAT-1222-OPS-06 → 07 → 08 → 09 → CHAT-1223-OPS-10 → この指示）。申送りで終える指示なので、チャット側が知っていれば済む
+  - 振り返りの記録の置き場所が、この指示の作業中に docs/decisions/operations-reviews.md へ変わった（CHAT-1223-GDI-06）。この指示の記録（531 バイト）は、「マージ可」では新しい変更を足さない決まりなので、operations.md の CHAT-1223-OPS-11 の節に残した。移すなら、次に operations-reviews.md を直す指示に入れれば済む
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
+ガイド文書（この版を写した時点の最新、mj e3ea200e）: https://github.com/retroeater/mj-logs/tree/main/guide/e3ea200e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e3ea200e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e3ea200e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e3ea200e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e3ea200e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
