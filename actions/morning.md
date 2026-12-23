@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 23:43 JST（見た範囲: 2026-12-22 21:43 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 23:45 JST（見た範囲: 2026-12-22 21:45 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -34,7 +34,6 @@
 - 2026-12-23 22:31 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51344567439
 - 2026-12-23 22:40 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals） https://github.com/retroeater/mj/actions/runs/51346276411
 - 2026-12-23 22:43 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」「comment」 https://github.com/retroeater/mj/actions/runs/51346894912
-- 2026-12-23 23:42 check-assets.yml in_progress（workflow_dispatch・work/1223-gdi-handoff） https://github.com/retroeater/mj/actions/runs/51359048547
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -52,7 +51,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-GDI-13.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-13.md
+- CHAT-1223-PFM-12.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-12.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -63,32 +62,7 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-- 2026-12-22 11:43 JST https://x.com/cyber_forecast/status/2135204630573596857
-  > 【更新情報】
-  > 米国時間2026年12月21日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Golden Gate27.3.1）。
-  > 忘れずにアップデートしてください。https://t.co/B0Fkn8bi8j
-  - リンク: https://support.apple.com/en-us/150285
-- 2026-12-22 11:43 JST https://x.com/cyber_forecast/status/2135204656695611518
-  > 【更新情報】
-  > 米国時間2026年12月21日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Tahoe 26.7.5）。
-  > 忘れずにアップデートしてください。https://t.co/pz9Eo6qwYX
-  - リンク: https://support.apple.com/en-us/150286
-- 2026-12-22 11:44 JST https://x.com/cyber_forecast/status/2135204685481128078
-  > 【更新情報】
-  > 米国時間2026年12月21日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Sequoia 15.8.5）。
-  > 忘れずにアップデートしてください。https://t.co/doHbi2tAZU
-  - リンク: https://support.apple.com/en-us/150287
-- 2026-12-22 11:44 JST https://x.com/cyber_forecast/status/2135204717718597957
-  > 【更新情報】
-  > 米国時間2026年12月21日、AppleからmacOSのセキュリティアップデートが公開されました（macOS Sonoma 14.8.10）。
-  > 忘れずにアップデートしてください。https://t.co/E7yXY2V54K
-  - リンク: https://support.apple.com/en-us/150288
-- 2026-12-22 11:44 JST https://x.com/cyber_forecast/status/2135204758474633422
-  > 【更新情報】
-  > 米国時間2026年12月21日、Apple Safariの更新プログラムが公開されました。
-  > 本件更新（Safari27.3.1）には、セキュリティ修正が含まれています。忘れずにアップデートしてください。
-  > https://t.co/lSWqFa8a0w
-  - リンク: https://support.apple.com/en-us/150293
+なし
 
 ## 8. mj-logs へ写さなかったファイル（鍵の形を含む。値は出さない。判定は mj の scripts/sync_guides.py の secret_kinds）
 
