@@ -369,7 +369,31 @@ HTML を作り直さずに、ページの移動と写真の表示を速くする
 
 ### テスト・検査
 
-- Python 4,205件・JS 466件 pass。check-assets は cb90eea057 で success（run 51242966645）。その後の差は docs だけ
+- `origin/cloudflare` の2度目の取り込み（衝突なし）の後: Python 4,210件・JS 466件 pass、check-assets は f2b4d8aa0d で success（run 51243170538）
+
+### マージと本番の確かめ
+
+- `b5676e23e6..f2b4d8aa0d  work/1223-pfm-head -> cloudflare`（2026-12-23 13:03 JST）。1分以内に本番に出た。Workers Builds: mj は success
+- 本番の13の URL で、`Speculation-Rules`・`Link` が狙いどおり。長い一覧（`/pro/`・`/live/`・`/mtsuku/`）と `.ics`・CSS に先読みは付かず、`/log/` の位置の許可も残っている。規則の JSON は `application/speculationrules+json`
+- `Sec-Purpose: prefetch` を付けた要求は、13の URL とも 200
+- 本番を Chromium（390px、UA に mj-internal）で開いて移動: `/` → `/houou/`、`/title/` → `/title/houou/`、`/title/houou/` → 41期 は先読みした応答が使われた（`navigational-prefetch`、200）。`/pro/` → 選手のページは通常の移動（狙いどおり）。CSP・規則のエラーは 0
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-pfm-head
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-PFM-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/b5676e23e6...f2b4d8aa0d
+- 確認用URL: https://ryoei.pro/title/ （見た目は変わらない。Android・PC の Chrome で、押してからの表示が早くなる）
+- マージ: 済（f2b4d8aa0d。条件つき承認の条件を満たした）
+- issue: #798（表の案7・8・12 を直し、結果をコメント）・#105・#261（結果をコメント）。どれも open のまま
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 仮置き: 先読みを、行が15画面以上続く一覧（`/pro/`・`/live/`・`/mtsuku/`・`/wayhome/`・`/study/`）には付けていない。スマホでは指で送るだけでも、触れた行のページを1回ごとに読み（15回送って15件）、回数制限（1分30回）に届いて確認の画面が出うるため。このため指示にあった `/pro/` → 選手のページは速くなっていない／ほかの案: 平野さんが Cloudflare の回数制限の条件式から先読みの要求を外し、その後で5つにも付ける（`/pro/` では押してからの表示が約0.14秒早くなる）／戻し方: `_headers` の `! Speculation-Rules` の行を消す
+  - Web Analytics が、本番の実際のブラウザで今までどおり数えているか（この環境からは計測の送り先に届かない。手元では先読みで増えなかった。CSP は変えていない）
+  - Android の実機の Chrome での体感。iPhone の Safari では先読みは効かず、先の接続だけが効く見込み（実機では未確認）
+  - 案7 の実装（全ページの再生成に乗せる）: 効く種類・枚数・関数は「経過」の「案7」の表。`/log/` と `/title/` の期のページは、外すと遅くなるので外さない
+- エラー: なし
 
 <!-- guide-links -->
 ---
