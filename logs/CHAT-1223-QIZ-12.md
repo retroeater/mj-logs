@@ -96,6 +96,27 @@ docs/decisions/quiz.md の 2026-12-17（CHAT-1218-QIZ-05）の「強さは人数
 - quiz は今も pro/ の生成物（シートの変化で変わる）を同じ形で読んでおり、`all`（update-sns-book.yml・fetch-youtube.yml。`quiz/json/days.json` の履歴では 12-21〜12-23 に毎日5回ほど）の最後（`RUN_LAST`）で title/・pro/ の後に作り直される
 - 影響: title の決勝の順位が変わっても、次の `all` までの間は先の日の出題・ヒントが古いまま。今日までの日は前の値を残す決まりなので、どのみち変わらない。行は足さない（足すなら `SHARED_GENERATORS` でなく、読む生成物の依存の仕組みが要る）
 
+### 実装（274ec35deb）
+- `scripts/generate_quiz_pages.py`: ヒントの部分を書き直した（`facts_of()`・`holders_index()`・`hints_for()`・`final_places()`・`title_finals()`）。`title/search.json` を `TITLE_SEARCH` で読む。定数 `STRIKE_MAX = 3`・`PAIR_MAX = 5`・`RANK_MIN = 6`・`TOKYO_OFFICE`・`FINAL_PLACES`・`NOT_FIRST`。前の `HINT_KINDS`・`value_counts()`・`title_name()`・`TITLE_PERIOD` は使わなくなったので消した
+- 指示文の記述同士の食い違い: 前提（チャット側）は①の組み合わせの種類に段位を含むが、2026-12-20 の平野さんの発言は「段位は①には置かない」。CLAUDE.md の「個別の指定より前提・ルールの側を優先」に従って平野さんの側を取り、①の組み合わせに段位を使わない（`NOT_FIRST`。2026-12-23 のデータでは2人が該当し、別の組になった）
+- ⑤の獲得タイトルは data-profile.json の `titles` の先頭（新しい順）。title/search.json の優勝の期を年の降順に並べたものと、在籍者全員で一致することを確かめた（検査 `test_fifth_title_is_newest_win`）
+- 正解にできる人: 418人（在籍 1,097人。380〜450 の内）。チャット側の試しの 417人との差は1人（段位を①から外した分などの細部の違いと見る。人数の内訳は報告）
+- 検査（`scripts/tests/test_quiz_pages.py`）: 作り物のデータの単体の検査7本と、今のデータの全問を `check_question()` で確かめる検査（五段以下の段位・東京本部が無い、どの値も 30% 以下、①は3人以下の一撃か5人以下の組〈段位なし〉、②〜④は①と別の種類で持つ人の多い順、⑤は獲得タイトルか誕生日、5つで1人）。人数の上限は検査の側に数で書いた（生成の定数を写すと定数の変更を見逃すため）
+- 変異の確かめ（生成を1か所ずつ壊して検査が落ちるか）: 段位を五段から・東京本部を出す・一撃を4人まで・組を6人まで・1人に絞る確かめを外す・②〜④を少ない順・決勝の順位を下から・30% を外す・⑤を古いタイトル・組を大きい順・段位を①に、の11通りすべて FAIL（一撃と組の人数は、初めは検査が生成の定数を読んでいて見逃したので、数で書き直した）
+- 再生成: 着手時の `quiz/json/days.json` から再生成の日（JST 2026-12-24）の行だけを除いて生成し、この1回だけ今日の分を新しい決まりで作り直した（コードに例外は残さない）。2026-12-16〜12-23 の行は前の値と同じ（`d`・`n`・`id`・`h` と答えのカードの値のすべて）。今日と先の日の行は新しい決まりの `question_pool()` と一致。`format`・`first` は変わらない。今日の前の OGP 画像（`quiz/ogp/2026-12-24-5e0c4d11.png`）は「過去の日の分は消さない」の決まりで残る（どのページも指さない）
+- title の再生成で quiz を作り直すか: 上の「再生成の対象」のとおり行は足さない。`scripts/regenerate.py` の RUN_LAST のコメント（quiz は pro/ の生成物を読む）は title/search.json を挙げていないが、指示の範囲の外のファイルなので直さず、生成スクリプトの冒頭と static-generation.md に書いた
+
+### 幅 360px の確かめ
+- 日ごとのページ（Chromium、360px、ライト・ダーク）: 今日のページの①の札に、正解にできる人の①すべて（415通り）を入れ、はみ出し（札の横・ページの横）が無いことを確かめた。いちばん長い書名（著書の32字）で3行に折り返す
+- OGP 画像: いちばん長い①で、今の `fit_size()`（72px から幅 1040px に入るまで縮める）が 30px にして1行に収まる。切れ・はみ出しなし（手元で描いて目で見た）。直していない
+- トップのカード: 公開の形（`quiz_panel(True)` と open の top.json）を手元で作って確かめた。前の CSS（題と①を1行に収め、収まらなければ「…」）では、360px で書名・組み合わせの①が「…」で切れた（1920px でも長い書名は切れた）→ 直した: 題は1行のまま、①は2行まで折り返し、1行でも2行分の高さ（`min-height: 3em`）を取る（`assets/top.css` の今日の一問のカードの規則だけ）。
+  - Chromium 360px: ①415通りすべて2行に収まり、カードの高さは 83px で一定（答えた後のマスの1行も 83px）。中身が入る前後で下の「道場部ゲスト」の位置が変わらない（307px → 307px）
+  - 幅の広い字体（IPA P ゴシック・WenQuanYi Zen Hei、docs/notes/design.md「字体の見込み」）でも415通りすべて2行に収まる
+  - WebKitGTK（`.claude/rules/webkit.md`）の 390px・360px でも同じく415通りすべて2行、高さ 83px で一定、横のはみ出しなし
+  - 未公開の今のトップは節ごと hidden なので、公開中の見た目は変わらない
+  - 検査 `scripts/tests/test_top_page.py` のカードの規則の確かめ（前の1行の決まり）を新しい規則に合わせた（トップの今日の一問のカードの部分）
+- 未マージのブランチとの重なり: `assets/top.css` は work/1221-top が 95〜109 行（`@media` の中に1行ずつ足す）、この指示は 128〜141 行で別の所。`scripts/tests/test_top_page.py` は work/1223-uix-entry が 108 行の後に足し、この指示は 130〜139 行で別の所
+
 <!-- guide-links -->
 ---
 
@@ -105,4 +126,4 @@ docs/decisions/quiz.md の 2026-12-17（CHAT-1218-QIZ-05）の「強さは人数
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/860be6ae.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c51ce868.md

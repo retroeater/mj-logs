@@ -92,6 +92,12 @@ CHAT-1223-ALY-05 の判断待ちへの回答。検査で見つかった本物の
 - check-assets（632e5b1044、run 51303538570）: success、72秒。ランナーの Chrome で実際に違反を見つけるテストを含む。公開の対象に新しいファイルは無い（`scripts` は `.assetsignore` にある）
 - run-weekly の手動実行は、指示のとおり平野さんの起動を待つ。Code は起動していない
 
+### 「マージ可」を受けた後
+- 2026-12-24 01:59 JST ごろ、平野さんから「マージ可 CHAT-1223-ALY-06」を受け取った
+- 手動実行（平野さんの起動、run 51386283951、5c5589366f、scheduled なし）: 全体が success（youtube は手動実行では飛ばす作りなので skipped）。`a11y` は 1分39秒（チェックアウト8秒、検査85秒）で、58ページ・116回、違反0件・調べられない回0・除いたもの54件。手元と同じ結果
+- cloudflare を取り込んだ。`docs/notes/github-actions.md` で、「### AI からの流入の集計（#230）」の前にどちらも節を足した衝突があり、「### アクセシビリティの検査（run-weekly の `a11y`）」「### 表示速度の実測値の記録（#262）」の順に両方を残した
+- 取り込んだ後のやり直し: Python 4402件 OK、JS 545件 pass、検査は58ページで違反0件、撮り比べ48組は、違うのが入替戦の帯の中だけ（12組）
+
 ## 報告
 
 - 状態: 判断待ち
@@ -111,10 +117,10 @@ CHAT-1223-ALY-05 の判断待ちへの回答。検査で見つかった本物の
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 511a12ee）: https://github.com/retroeater/mj-logs/tree/main/guide/511a12ee
+ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c51ce868.md

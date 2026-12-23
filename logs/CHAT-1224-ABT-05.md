@@ -71,6 +71,44 @@ ryoei.pro の運営者、情報の扱い、クレジット。
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（2026-12-24 01:56 JST）
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし。同じ Chat-Ref のコミットなし。#740・#746 は open で、他セッションの着手中コメントなし。両方に着手中のコメントを書いた
+
+### 手順1: ⓘ を外す・取り込み・文面
+
+- ⓘ は fb3e7fcbac を revert して外した。後の指示で同じ行を変えていた `docs/notes/static-generation.md` と `scripts/generate_about_page.py` の2か所だけ衝突し、ⓘ の句だけを消して解いた
+- origin/cloudflare（2fbb84a178）を merge した（dbfc303787）。衝突は `scripts/generate_about_page.py` と `about/index.html` の `/about/` の文面だけで、指示の文面を採って解いた。解いた後のクレジット:
+
+  > YouTube API Services で公開情報だけを取得しています。…（Google プライバシーポリシー）。
+  > 楽天・ABEMA・地図などの出典は、使うページに載せています。
+
+- 使わなくなった `X_HANDLE`・`X_URL` を消した。`security.txt` の `Contact:` は `https://x.com/retroeater`。選手ページの X のリンクと同じことをテストで比べる
+- `navbar.min.js`・`assets/nav.min.js`・`style.min.css` は作り直した。`navbar.js` が読む `/assets/nav.js`・`/assets/marks.js` は、指示のとおり替えていない
+- 文と今の動き: 計測・AI 検索・YouTube の取得に変更なし。`assets/log.js` の変更は検索欄の戻し方だけ。出典の表記は、楽天38ページ・ABEMA の画像666ページ・`log/` の全部にある
+
+### 手順2: 確かめ
+
+- 本番に出る差分: `/about/`、≡ の末尾の行（`navbar.js`・`assets/nav.js`・`style.css` とその min）、サイトマップ、`llms.txt`、`security.txt`（と `_headers` のその Content-Type）。`_redirects` はコメントだけ。`style.css` から `/about/` の表の規則を消した
+- Chromium: 6ページ（`/about/`・`/houou/`・`/`・`/wayhome/` の各話・`/live/` の卓・`/pro/`）× 幅 360・390・1280 × 明暗の36通りがすべて OK。帯は、cloudflare の版と並べて部品の位置・寸法・色と 48px 分の画素が全部同じ。はみ出しなし。≡ を開き、19行の末尾の「このサイトについて」を押すと `/about/` が開く
+- WebKit（WebKitGTK）: `/about/`・`/houou/` の12通りがすべて OK（はみ出しなし、末尾の行は高さ 44px で、押す位置に当たる。行き先は `/about/`）
+- 全テスト（dbfc303787）: Python 4,400件 OK（skip 1）、JS 541件 OK
+- check-assets（dbfc303787、run 51388096055）: success
+- 自己レビュー（新しい文脈のサブエージェント、1回）。直しは文書だけなので2回目は行っていない
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `docs/new-page-checklist.md` に、無くなった「記録の扱い」に載せたという記述が残る | 直した |
+| 提案: `/quiz/` は答え終えた区分を送るので、公開（#772）の前に `/about/` の「内容をサイトに送信・保存しません」を見直す | #772 にコメントした（今は未公開なので食い違わない） |
+| 提案: `docs/notes/cloudflare.md` の公開の日が 2026-12-23 | 直した（2026-12-24） |
+| 提案: `docs/notes/hit-worker.md` の見直しの基準に、端末に保存した内容の文を足す | 直した |
+
+## 報告
+
+- 状態: 判断待ち（マージの直前。最終の報告はマージの後に書く）
+
 <!-- guide-links -->
 ---
 
@@ -80,4 +118,4 @@ ryoei.pro の運営者、情報の扱い、クレジット。
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2fbb84a1.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c51ce868.md
