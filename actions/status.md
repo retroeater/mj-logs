@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 03:16 JST
+- 書き出した時刻: 2026-12-24 03:20 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 03:14 | workflow_dispatch | work/1223-pfm-nav | in_progress | #3363（51404068073） |  |
+| 2026-12-24 03:18 | workflow_dispatch | work/1224-prp-top | in_progress | #3364（51404952781） |  |
+| 2026-12-24 03:14 | workflow_dispatch | work/1223-pfm-nav | success | #3363（51404068073） | 1分13秒 |
 | 2026-12-24 03:08 | workflow_dispatch | work/1224-mbf | success | #3362（51402824806） | 1分30秒 |
 | 2026-12-24 03:05 | workflow_dispatch | work/1223-pfm-nav | success | #3361（51402270575） | 1分10秒 |
 | 2026-12-24 02:38 | workflow_dispatch | work/1224-srv | success | #3360（51396766582） | 1分51秒 |
-| 2026-12-24 02:37 | workflow_dispatch | work/1223-tds | success | #3359（51396580404） | 1分22秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 03:17 | check_run | cloudflare | skipped | #5297（51404637375） | 0分07秒 |
+| 2026-12-24 03:16 | check_run | cloudflare | skipped | #5296（51404583767） | 0分01秒 |
+| 2026-12-24 03:15 | check_run | cloudflare | skipped | #5295（51404293645） | 0分01秒 |
 | 2026-12-24 03:15 | check_run | cloudflare | skipped | #5294（51404215795） | 0分01秒 |
 | 2026-12-24 03:14 | check_run | cloudflare | skipped | #5293（51404013970） | 0分10秒 |
-| 2026-12-24 03:13 | check_run | cloudflare | skipped | #5292（51403879540） | 0分07秒 |
-| 2026-12-24 03:07 | check_run | cloudflare | skipped | #5291（51402530867） | 0分09秒 |
-| 2026-12-24 03:04 | check_run | cloudflare | skipped | #5290（51402091913） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 03:16 | push | cloudflare | success | #1725（51404407556） | 0分36秒 |
 | 2026-12-24 03:00 | workflow_dispatch | work/1224-prp-top | success | #1724（51401123530） | 0分55秒 |
 | 2026-12-24 02:57 | workflow_dispatch | work/1224-prp-top | failure | #1723（51400610140） | 0分31秒 |
 | 2026-12-24 02:36 | push | cloudflare | success | #1722（51396233175） | 1分15秒 |
 | 2026-12-24 02:35 | workflow_dispatch | work/1223-tds | success | #1721（51395989935） | 1分41秒 |
-| 2026-12-24 02:32 | workflow_dispatch | work/1223-tds | success | #1720（51395527562） | 1分21秒 |
 
 - #1723 failure: ジョブ「regenerate」 ステップ「飛ばしたページを報告」
 
