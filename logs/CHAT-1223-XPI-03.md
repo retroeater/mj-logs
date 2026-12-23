@@ -120,19 +120,25 @@ run-daily・run-monthly の呼び出しの組み方（`uses:`・`needs:`・`perm
 - 新しい job に `contents: write`（`x_credits`）と `issues: write`（`x_credits_comment`）を付けている。「止めるもの」の「権限・鍵・Secret の変更」に当たるか迷うので、規則のとおり当たるとみなしてマージせずに止まる。run-daily・run-monthly がこのワークフローに渡す権限の範囲内で、呼び出し側と Secret は変えていない
 - #304 の (18) の直しは、自動のコメントがマージの後に始まるので、マージの後に行う
 
+### マージ
+
+- 2026-12-23 16:39 JST: 平野さんから「マージ可 CHAT-1223-XPI-03」を受け取った。origin/cloudflare は作業ブランチの祖先で、取り込むものは無い。テストと検査をやり直す
+- テスト: Python 4,281件 OK（skip 1）、JS 471件 OK。check-assets run 51278080037 success（3d014d9205）
+- cloudflare へ push した。範囲 `368a5537f2..3d014d9205`
+- #304 の (18) の「読む画面」の X API の行を、自動のコメントを写す形に直した。前後の差分は1行だけ。直した旨を #304 にコメントした
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-xpi-credits
-- ログ: https://github.com/retroeater/mj/blob/work/1223-xpi-credits/docs/logs/CHAT-1223-XPI-03.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-XPI-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-xpi-credits
 - 確認用URL: なし（ページは変えていない）
-- マージ: 未（平野さんの判断待ち）
-- issue: #817（起票、open）。#304 の (18) は未変更
-- 判断が必要なこと:
-  - cloudflare にマージしてよいか。新しい2つの job に書き込みの権限を付けたため止めた（記録の CSV を push する `contents: write` と、#304 にコメントする `issues: write`。Secret と呼び出し側は変えていない）。推奨: マージする。よければ `マージ可 CHAT-1223-XPI-03`。マージの後に #304 の (18) の X API の行を、自動のコメントを写す形に直す
+- マージ: 済（3d014d9205、範囲 `368a5537f2..3d014d9205`）
+- issue: #817（起票、open。最初の朝の記録と、最初の月次のコメントの確かめを残した）。#304 の (18) の X API の行を直した
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - 定期実行での記録の push と #304 へのコメント。最初の記録はマージの後の最初の朝、最初のコメントは 2027-01-01 02:00 JST の運行（12月分は記録を始めた日から）
+  - 定期実行での記録の push と #304 へのコメント。最初の記録は 2026-12-24 の朝の運行、最初のコメントは 2027-01-01 02:00 JST の運行（12月分は記録を始めた日から）
   - `GET /2/usage/credits` が無料だという明記は公式の文書に無い（料金の表に行が無く、2回の読み取りの間で残高は同じだった）
   - 仮置き: チャージを $10 単位とみなす（自動チャージの額）／ほかの案: 領収書のメールから手で直す／戻し方: `scripts/x_credits.py` の `CHARGE_UNIT`
   - 使った額がチャージ以上だった区間は、残高からは見分けられず、両方が少なく出る（コメントに毎回その旨を書く）
