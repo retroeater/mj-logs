@@ -64,6 +64,27 @@ CHAT-1223-GDI-09 で、未マージの work/1103-ryo5 が同じ行を変えて�
 | 書き込み先のブックか【1】を読めないとき | 書き込み先のスプレッドシートか【1】を読めないとき |
 | SNS ブックの X の ID | SNS スプレッドシートの X の ID |
 
+### 検査とマージ
+
+- 1回目は、検査の間に cloudflare が進んだ（CHAT-1223-AUT-11 の最終ログ1件だけ）。取り込んで（衝突なし）やり直した
+- 取り込みの後のテストの全件: 4405 件 OK。check-assets: run 51391784999、ec540014cf、success
+- マージの push の範囲: `2379e90bfa..ec540014cf`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-gdi-xposts
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-GDI-15.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-gdi-xposts
+- 確認用URL: なし
+- マージ: 済（ec540014cf）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 4か所とも直し、`fetch-x-posts.yml` の行に「ブック」は残っていない
+  - work/1103-ryo5 には触れていない。そのブランチを取り込むときは、同じ行が衝突する（前提のとおり）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
