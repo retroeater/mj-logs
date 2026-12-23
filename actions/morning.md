@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 17:34 JST（見た範囲: 2026-12-22 15:34 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 18:21 JST（見た範囲: 2026-12-22 16:21 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -46,7 +46,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1223-GDI-10.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-10.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -131,21 +131,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-22 05:53 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135116570699657491
-  > You can hand Opus 5.6 bigger jobs once you give it the full problem and a way to check its own work.
-  >
-  > We wrote a guide that runs the same prompts on Opus 5.5 and 5.6 side by side, with what we learned about getting the most out of it.
-  >
-  > https://t.co/9F1I1HM9NF
-  - リンク: https://claude.dev/blog/getting-the-most-out-of-opus-5-6/
-- 2026-12-22 05:53 JST @claudedevs（返信） https://x.com/claudedevs/status/2135116572239057194
-  > We also updated "/doctor prompt-audit" in the latest version of Claude Code! Run it on Opus 5.6 or Sonnet 5.6 to find instructions in your CLAUDE.md and skills that the new models don't need anymore.
-  >
-  > If you're building on the API, you can run:
-  >
-  > • /claude-api migrate to update your code for the new models
-  > • /claude-api prompt-audit to find outdated instructions in your prompts
-  > • /claude-api harness-audit to find workarounds your agent doesn't need anymore
 - 2026-12-22 06:59 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135133028045173113
   > If you're building on the API with Opus 5.6 or Sonnet 5.6, thinking summaries now arrive when each thinking block finishes instead of streaming. Response text still streams.
   >
