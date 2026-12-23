@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 12:12 JST（見た範囲: 2026-12-22 10:12 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 12:16 JST（見た範囲: 2026-12-22 10:16 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,12 +29,11 @@
 - 2026-12-23 11:47 dependabot-updates failure（dynamic・cloudflare）ジョブ「Dependabot」 https://github.com/retroeater/mj/actions/runs/51231465826
 - 2026-12-23 11:49 check-assets.yml failure（workflow_dispatch・work/1223-uix-totop）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51231727436
 - 2026-12-23 12:01 regenerate-page.yml failure（workflow_dispatch・work/1223-aut-sheets）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51233633023
-- 2026-12-23 12:10 update-live-channel.yml in_progress（workflow_dispatch・work/1223-yta-expire） https://github.com/retroeater/mj/actions/runs/51235070239
-- 2026-12-23 12:11 check-assets.yml in_progress（workflow_dispatch・work/1223-aly-op） https://github.com/retroeater/mj/actions/runs/51235185405
-- 2026-12-23 12:11 regenerate-page.yml queued（workflow_dispatch・work/1223-aiv-lead） https://github.com/retroeater/mj/actions/runs/51235291662
-- 2026-12-23 12:12 research-candidates.yml queued（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235311195
-- 2026-12-23 12:12 research-candidates.yml queued（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235314789
-- 2026-12-23 12:12 research-candidates.yml queued（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235318055
+- 2026-12-23 12:12 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235314789
+- 2026-12-23 12:14 check-assets.yml in_progress（workflow_dispatch・work/1223-cfu-ask） https://github.com/retroeater/mj/actions/runs/51235647781
+- 2026-12-23 12:15 research-candidates.yml in_progress（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235819889
+- 2026-12-23 12:15 update-live-channel.yml in_progress（workflow_dispatch・work/1223-yta-expire） https://github.com/retroeater/mj/actions/runs/51235824023
+- 2026-12-23 12:15 check-assets.yml in_progress（workflow_dispatch・work/1223-yta-expire） https://github.com/retroeater/mj/actions/runs/51235828582
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -47,16 +46,17 @@
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
 - 2026-12-23 08:26 check-site-down.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51197428574
-- 2026-12-23 11:49 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 78 件に success なし https://github.com/retroeater/mj/actions/runs/51231769719
+- 2026-12-23 11:49 check-build-failure.yml success（check_run・cloudflare）それ以前の cloudflare の実行 72 件に success なし https://github.com/retroeater/mj/actions/runs/51231769719
 - 2026-12-23 11:58 research-candidates.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51233083542
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1223-AIV-07.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-07.md
 - CHAT-1223-ALY-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-02.md
 - CHAT-1223-AUT-06.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-06.md
 - CHAT-1223-CAP-02.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-02.md
+- CHAT-1223-CFU-04.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-04.md
 - CHAT-1223-PFM-07.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-07.md
-- CHAT-1223-SRV-95.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-95.md
 - CHAT-1223-TDS-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-TDS-01.md
 - CHAT-1223-YTA-06.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-YTA-06.md
 
@@ -348,8 +348,6 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1223-UIX-11（着手 2026-12-23） 「先頭へ戻る」のボタンを連盟プロからサイト全体に広げ、プレビューで止まる／判断: cloudflare へマージしてよいか（推奨: マージする。止まる条件に当たるものは無い）。見るとよいページ: `/pro/`: 1画面分送ると右下にボタン… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-11.md
-- CHAT-1223-SRV-94（着手 2026-12-23） 写真の取りこぼし（#411）の確かめと、デザインの不ぞろいの表（#528・#529）の作り直し（読むだけ）／判断: #411 はまだ閉じない。前提と違い、`assets/live.js` だけは直しが残っていて、JS より先に失敗した動画の絵が live/ の全 1,175… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-94.md
-- CHAT-1222-SRV-93（着手 2026-12-22） 段4の最初の測定（読むだけ）: 自前の JS を圧縮したときの減りと、HTML のコメントの種類と量／判断: JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1222-SRV-93.md
 - CHAT-1223-PFM-06（着手 2026-12-23） 連盟プロの一覧と選手のページの間で、選手の写真がつながって動く形を試作する（案16、プレビューで止まる）／判断: 案16 をどうするか。 遅い端末の測定で止まる条件に当たった（CPU 6倍・遅い回線で、押してから最初の表示までの中央値が 1,490ms → 2,332ms… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-06.md
 - CHAT-1223-MBF-02（着手 2026-12-23） 連盟プロの絞り込みで、「戻る」を押すと開いたシートだけが閉じるようにする（試し）／判断: iPhone の Safari で次の操作を試し、問題が無ければ cloudflare へマージしてよいか（推奨: 試して問題が無ければマージ）。準備: プレ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-02.md
 - CHAT-1223-JBK-17（着手 2026-12-23） 女流勉強会 /study/ を公開する（#576。noindex を外し、メニュー「番組」・サイトマップ・llms.txt に載せ、プレビューで止まる）／判断: cloudflare へのマージの可否（プレビューを見たうえで） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-JBK-17.md
@@ -378,7 +376,7 @@
 
 ## 14. 指示の週の集計（着手日〈JST〉で昨日までの7日ごと。判断待ちは、続きの有無に関わらず状態が「判断待ち」のもの。「マージだけ」は、判断待ちの続きで題に「マージ」がある指示の数で、直しを兼ねるものも含む目安）
 
-- 直近7日（12/16〜12/22）: 指示 275本・判断待ち 109本（40%）・マージだけ 50本
+- 直近7日（12/16〜12/22）: 指示 275本・判断待ち 108本（39%）・マージだけ 50本
 - その前の7日（12/9〜12/15）: 7日そろわない（控えの無い日がある）
 
 ## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シートは run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）

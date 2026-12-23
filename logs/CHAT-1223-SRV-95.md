@@ -71,7 +71,7 @@ Chat-Ref: CHAT-1223-SRV-95
 
 ### 実測（壊れた印のまま残る画像の数、直す前 → 直した後）
 
-測り方は CHAT-1223-SRV-94 と同じ（外の画像を失敗させ、`navbar.js` のほかの自前の JS を 1.5 秒遅らせ、最後まで送ってから数える）。「大だけ」は maxresdefault だけを 404 にした形。「読めるとき」は、画像がすべて読める形で、画面全体の画素と画像の URL を 390px・1280px で比べた結果。ページは SRV-94 の5つに、無作為の12を足した。
+測り方は CHAT-1223-SRV-94 と同じ（外の画像を失敗させ、`navbar.js` のほかの自前の JS を 1.5 秒遅らせ、最後まで送ってから数える）。「大だけ」は maxresdefault だけを 404 にした形。「読めるとき」は、画像がすべて読める形で、画面全体の画素と画像の URL を 390px・1280px で比べた結果。ページは SRV-94 の6つに、無作為の11を足した。
 
 | 種類 | ページ | 390 | 1280 | WebKit 390 | 大だけ 390 | 大だけ 1280 | 読めるとき |
 |---|---|---|---|---|---|---|---|
@@ -104,6 +104,28 @@ Chat-Ref: CHAT-1223-SRV-95
 | 指摘 | 扱い |
 |---|---|
 | 提案: `main()` を通して選手の写真が頭の1字に替わることの検査が無い | 直した（同じ検査に1枚足した） |
+
+### マージ
+
+- check-assets の手動実行（run 51234664190）: success
+- push の範囲: `bcdc0f96b3..572ae724bb`（work/1223-srv-live → cloudflare）
+- 反映: Workers Builds は success。本番の `/assets/live.js` は手元と同じ中身。`assets/live.js` は regenerate-page.yml の対象のパスに無く、再生成は動いていない
+- 60問目（受け持ち）は `docs/decisions/site-review.md` の CHAT-1223-PFM-03 の節にあることを確かめた
+- CHAT-1222-SRV-93 と CHAT-1223-SRV-94 のログの `## 報告` を、手順3のとおり直した
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-srv-live
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SRV-95.md
+- 比較URL: https://github.com/retroeater/mj/compare/bcdc0f96b3...572ae724bb
+- 確認用URL: https://ryoei.pro/live/
+- マージ: 済み（bcdc0f96b3..572ae724bb）
+- issue: #411（着手と結果のコメント、クローズ。状況のラベルは無かった）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実機の iPhone・Android での見え方（手元の Chromium と WebKitGTK だけ）
+- エラー: なし
 
 <!-- guide-links -->
 ---

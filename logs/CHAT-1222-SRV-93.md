@@ -367,17 +367,14 @@ if __name__ == '__main__':
 
 ## 報告
 
-- 状態: 判断待ち（測定は済み。サイトのファイルは変えていない）
+- 状態: 完了（測定は済み。サイトのファイルは変えていない）
 - ブランチ: work/1222-srv-js
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1222-SRV-93.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1222-srv-js
 - 確認用URL: なし
 - マージ: ログと決定のみ
 - issue: #734（着手と結果のコメント。本文・状態・ラベルは変えていない）
-- 判断が必要なこと:
-  - JS の圧縮を入れるか。おすすめは、段4の版の印と同時に、案1（圧縮した版をコミットする）の B0（コメントと行頭の空白だけを落とす。依存なし）で入れる。理由: 本番の JS の転送量が 45% 減り、名前の短縮まで行う C（56%）の減りの約8割を、新しい依存なしで取れる。本番のエラーも読める。参照の変更は段4の全ページの再生成に相乗りできる。効くのは初めての訪問で、遅い回線の LCP は C でも 28〜100ms 早まる程度なので、急ぐ理由は無い
-  - C まで減らす場合は、terser か esbuild を開発用の依存に足す判断が要る
-  - 内部の事情が読めるコメント8つ（`404.html` の5つと `start/index.html` の3つ）の扱い。案: HTML から消し、残す値打ちのある説明（404 に計測を入れる理由・theme-color と帯の色の対応・カレンダーの行の写し元）は公開しない docs/notes へ移す。2本目で `<!-- Bootstrap Navigation Bar -->` を消すときに一緒に直せば手間が少ない。残り2つの見出しはそのまま
+- 判断が必要なこと: なし（回答: 59問目 A・61問目 A・63問目 A。実装は後の指示）
 - 未確認の項目:
   - 圧縮した版を入れたときの実際の訪問での効き目（手元の配信での見立てだけ）
 - エラー: なし
@@ -385,12 +382,10 @@ if __name__ == '__main__':
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj e86c6369）: https://github.com/retroeater/mj-logs/tree/main/guide/e86c6369
+ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/e86c6369/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/74478906.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
