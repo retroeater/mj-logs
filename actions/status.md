@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 01:36 JST
+- 書き出した時刻: 2026-12-24 01:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -64,11 +64,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 01:35 | check_run | cloudflare | skipped | #5199（51383503044） | 0分07秒 |
-| 2026-12-24 01:26 | check_run | cloudflare | skipped | #5198（51381404675） | 0分01秒 |
-| 2026-12-24 01:25 | check_run | cloudflare | skipped | #5197（51381187365） | 0分01秒 |
-| 2026-12-24 01:16 | check_run | cloudflare | skipped | #5196（51379390895） | 0分01秒 |
-| 2026-12-24 01:11 | check_run | cloudflare | skipped | #5195（51378335468） | 0分01秒 |
+| 2026-12-24 01:41 | check_run | cloudflare | skipped | #5204（51384744338） | 0分11秒 |
+| 2026-12-24 01:41 | check_run | cloudflare | skipped | #5203（51384721078） | 0分01秒 |
+| 2026-12-24 01:41 | check_run | cloudflare | skipped | #5202（51384718204） | 0分01秒 |
+| 2026-12-24 01:41 | check_run | cloudflare | skipped | #5201（51384700688） | 0分01秒 |
+| 2026-12-24 01:41 | check_run | cloudflare | skipped | #5200（51384693285） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -308,11 +308,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 01:43 | issues | cloudflare | in_progress | #74（51385038994） |  |
+| 2026-12-24 01:42 | issues | cloudflare | in_progress | #73（51385032021） |  |
 | 2026-12-24 00:05 | issues | cloudflare | success | #72（51363947527） | 1分03秒 |
 | 2026-12-23 22:19 | issues | cloudflare | success | #71（51342051029） | 1分13秒 |
 | 2026-12-23 22:13 | issues | cloudflare | success | #70（51341042101） | 0分41秒 |
-| 2026-12-23 22:04 | issues | cloudflare | success | #69（51339285268） | 0分54秒 |
-| 2026-12-23 21:53 | issues | cloudflare | success | #68（51337125802） | 0分42秒 |
 
 ## regenerate-page.yml
 
@@ -347,11 +347,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 01:40 | push | cloudflare | success | #262（51384462409） | 0分23秒 |
 | 2026-12-23 23:58 | push | cloudflare | success | #261（51362531332） | 0分24秒 |
 | 2026-12-23 23:51 | push | cloudflare | success | #260（51360967068） | 0分23秒 |
 | 2026-12-23 22:05 | push | cloudflare | success | #259（51339366091） | 0分24秒 |
 | 2026-12-23 18:48 | push | cloudflare | success | #258（51301790287） | 0分31秒 |
-| 2026-12-23 18:32 | push | cloudflare | success | #257（51298752399） | 0分20秒 |
 
 ## research-candidates.yml
 

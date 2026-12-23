@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 01:40 JST（見た範囲: 2026-12-22 23:40 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 01:44 JST（見た範囲: 2026-12-22 23:44 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -38,6 +38,8 @@
 - 2026-12-24 01:18 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51379822677
 - 2026-12-24 01:23 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51380929602
 - 2026-12-24 01:25 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51381214275
+- 2026-12-24 01:42 mark-issue-events.yml in_progress（issues・cloudflare） https://github.com/retroeater/mj/actions/runs/51385032021
+- 2026-12-24 01:43 mark-issue-events.yml in_progress（issues・cloudflare） https://github.com/retroeater/mj/actions/runs/51385038994
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -55,7 +57,6 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1224-MBF-04.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-MBF-04.md
 - CHAT-1224-SRV-98.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-SRV-98.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -76,7 +77,7 @@
 ## 9. 開いている常設 issue（ラベル「種類: 常設」。行頭の【新】は見た範囲に開いた・開き直した・コメントが付いたもの。最終更新は issue の更新日〈JST〉）
 
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
-- #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-05） https://github.com/retroeater/mj/issues/713
+- 【新】#713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
 - 【新】#691 /live の掲載の保留（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/691
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/679
 - 【新】#572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
@@ -168,9 +169,9 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
+- CHAT-1224-MBF-04（着手 2026-12-24） 連盟プロの絞り込みを「戻る」で閉じる直し（CHAT-1223-MBF-02）を cloudflare へマージする／判断: 作業中の CHAT-1224-SRV-98（`work/1224-srv`）が、`assets/pro.js` の同じ関数 `initTop()` を変えてい… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-MBF-04.md
 - CHAT-1223-UIX-13（着手 2026-12-23） トップの入口のタイルを中央揃えにし、数字を大きく・単位を灰色にする（CHAT-1223-UIX-12 の続き、プレビューで止まる）／判断: 放送対局の数を読む先を、`live/search.json` から `live/rows.json` へ直してよいか（推奨: 直す。別の指示で元のファイルが移… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-13.md
 - CHAT-1223-TDS-01（着手 2026-12-23） 個人成績の説明文を選手ごとに変え、`view=` 違いを1つの URL にまとめ、鳳凰戦「順位変動」と最強戦トップの title・説明文を変える／判断: マージの可否。公開済みの2ページ（鳳凰戦「順位変動」・最強戦トップ）の末尾の説明文が変わる。よければ、このセッションに「マージ可 CHAT-1223-TDS-… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-TDS-01.md
-- CHAT-1223-MBF-02（着手 2026-12-23） 連盟プロの絞り込みで、「戻る」を押すと開いたシートだけが閉じるようにする（試し）／判断: iPhone の Safari で次の操作を試し、問題が無ければ cloudflare へマージしてよいか（推奨: 試して問題が無ければマージ）。準備: プレ…〈続きらしい指示: CHAT-1224-MBF-04〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-02.md
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
 - CHAT-1223-GHF-06（着手 2026-12-23） 棚卸しで決まった issue 9件を閉じ、Dependabot の PR 3件（#812〜#814）をマージする／判断: 指示の前提と違い、CHAT-1201-PRP-32 のログには対応するブランチ work/1130-prp-pre が残っていた。このブランチがある間は、ログ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-06.md
 - CHAT-1223-EKS-19（着手 2026-12-23） Safari に当たる WebKit で全種類のページを撮り、Chromium と違う崩れを洗い出して一覧にする（調べだけ。直さない）／判断: 下の一覧のどれを直すか。推奨は、表1の A（共通の CSS の1か所で 153 ページに効く）と、表4の1（目盛りの「+」が切れる。両方のブラウザで出る）の2…〈続きらしい指示: CHAT-1223-EKS-20〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-19.md

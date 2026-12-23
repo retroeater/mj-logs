@@ -53,6 +53,48 @@ Chat-Ref: CHAT-1224-MBF-04
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。雛形の行の欠けなし。対象の issue は無し
+- `origin/work/1223-mbf-back` は未マージで、先頭は CHAT-1223-MBF-02 の最後のコミット（934b7821c3）
+
+### 止まった所
+止まる条件「未マージの work/ ブランチが、assets/pro.js の同じ関数・同じ行を変えている」に当たった。相手は `work/1224-srv`（CHAT-1224-SRV-98。画面の JS の写しを共通の部品 `assets/parts.js` に寄せる作業）で、マージの行は「条件つき承認」、報告はまだ無い。見た時点の最後の push は 2026-12-24 01:34（日本時間）で、作業中と見られる
+
+| 関数 | こちら（MBF-02） | `work/1224-srv` | 重なり |
+|---|---|---|---|
+| `initTop()`（トップの画面を作る関数、約280行） | URL を書く `writeUrl()`、シートを開く所、最後の1行 | 値を押したときの `toggleFilter()`、読み込みの `parseFilter()`、件数と要約の表示（どれも呼ぶ先を `PARTS.…` に替えるだけ） | 同じ関数。同じ行は無い |
+| `topQuery()` | 変えていない（すぐ上に `sheetHistory()` を足した） | 中の1行 | 無し |
+| `sheetToggle()` | 引数を1つ足した | 変えていない | 無し |
+
+- 同じ `assets/pro.js` を変える未マージのもう1本 `work/1204-prp-nenpyo` は、年表の「もっと見る」の1か所だけで、別の関数
+- 試しに合わせた結果（`git merge-tree`。ブランチには何も書いていない）:
+  - cloudflare と: 衝突は docs/decisions/site-review.md だけ。前提のとおり
+  - `work/1224-srv` と: 衝突は同じ site-review.md だけで、`assets/pro.js` は自動で合わさった。合わせた版で `pro_sheet_back.test.js` は8件とも通った
+  - 圧縮版の作り直しと、ブラウザの確かめは、合わせた版では行っていない
+
+### していないこと
+- cloudflare の取り込み・圧縮版の作り直し・動きの表の流し直し・マージ（手順1・2 と、手順3 のマージ）。止まる条件が先に分かったため
+- 記録だけは済ませた: 前のログの状態に「 / 続き: CHAT-1224-MBF-04」を足し、決定を docs/decisions/site-review.md に書いた
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-mbf-back
+- ログ: https://github.com/retroeater/mj/blob/work/1223-mbf-back/docs/logs/CHAT-1224-MBF-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-mbf-back
+- 確認用URL: なし（本番は変わっていない）
+- マージ: 未（止まる条件に当たった）
+- issue: なし
+- 判断が必要なこと:
+  - 作業中の CHAT-1224-SRV-98（`work/1224-srv`）が、`assets/pro.js` の同じ関数 `initTop()` を変えている。どちらを先に入れるか
+    - 案A（推奨）: 重なりを認めて、こちらを先にマージする。変えた行は重ならず、試しに合わせると `assets/pro.js` は自動で合わさり、「戻る」の検査も通った。SRV-98 の側は、マージの前に cloudflare を取り込んで圧縮版を作り直す（`pro.min.js` が衝突したときの解き方は docs/notes/branch-operations.md にある）。SRV のチャットへ、先に入ることを伝えるとよい
+    - 案B: SRV-98 のマージを待ち、その後の cloudflare に合わせてからマージする。SRV-98 に手を足さずに済むが、こちらの本番への反映が後になる
+    - どちらでも続きの指示が1本要る。手順はこの指示のままでよく、案A なら止まる条件から `work/1224-srv` を外す
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
