@@ -1,17 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 04:31 JST（見た範囲: 2026-12-23 02:31 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 08:12 JST（見た範囲: 2026-12-23 06:12 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-23 03:11 run-daily.yml failure（workflow_dispatch・work/1223-aut-wait）ジョブ「birthday / sync」 https://github.com/retroeater/mj/actions/runs/51132557896
-- 2026-12-23 03:14 regenerate-page.yml cancelled（workflow_dispatch・work/1223-wkp-checkout）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51133210574
-- 2026-12-23 03:21 regenerate-page.yml failure（workflow_dispatch・work/1223-cfu-redir）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51134862214
-- 2026-12-23 03:37 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138355663
-- 2026-12-23 03:39 regenerate-page.yml failure（workflow_dispatch・work/1221-eks）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138738428
-- 2026-12-23 03:39 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51138742400
 - 2026-12-23 08:36 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-aiv-utm）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51199290302
 - 2026-12-23 08:58 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-aiv-utm）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51203096628
 - 2026-12-23 09:45 research-candidates.yml cancelled（workflow_dispatch・work/1223-slm） https://github.com/retroeater/mj/actions/runs/51211412300
@@ -49,13 +43,12 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-23 03:25 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51135681467
 - 2026-12-23 08:26 check-site-down.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51197428574
 - 2026-12-23 11:58 research-candidates.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51233083542
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1224-AUT-12.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-AUT-12.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -81,9 +74,9 @@
 - 【新】#572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/545
-- #506 予約実行の起動（最終更新 2026-12-21） https://github.com/retroeater/mj/issues/506
-- 【新】#481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
-- 【新】#475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
+- 【新】#506 予約実行の起動（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/506
+- #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
+- #475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
 - 【新】#426 道場部ゲストの取り込み（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/426
 - #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-21） https://github.com/retroeater/mj/issues/357
 
