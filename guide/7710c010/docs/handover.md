@@ -184,16 +184,17 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/static-generation.md` | ページの一覧・生成スクリプト・ページ側のJS・メンテナンス用スクリプト |
 | `docs/notes/github-actions.md` | GitHub Actions のワークフローの一覧・`regenerate-page.yml`・手動実行と変更の前・チャット側の扱い（実行結果の確かめ方・失敗通知） |
 | `docs/notes/sitemap-lastmod.md` | sitemap の lastmod（#265） |
-| `docs/notes/scheduler-worker.md` | 予約実行を起動する Worker（`mj-scheduler`、#504）。起動の表の直し方・通知（#506）・トークンの期限と差し替え・ダッシュボードの設定と作り直す手順・未確認の点 |
+| `docs/notes/scheduler-worker.md` | 定期実行を起動する Worker（`mj-scheduler`、#504）。スケジュールの直し方・通知（#506）・トークンの期限と差し替え・ダッシュボードの設定と作り直す手順・未確認の点 |
 | `docs/notes/dojo-guest-calendar.md` | 道場部ゲストの告知画像の取り込みと平野さん側の設定（#390） |
 | `docs/notes/ogp.md` | OGP 画像・`og:title`・SNS のカード表示 |
 | `docs/notes/page-announcement.md` | 新しいページの X での告知の型（投稿文・告知動画・進め方） |
 | `docs/notes/video-wayhome.md` | 「帰り道」の一覧・個別ページ、新しい回の追加 |
 | `docs/notes/video-mtsuku.md` | 「Mつく」の一覧 `/mtsuku/`・各話（帰り道と同じ形、#570） |
-| `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、未公開、#575・公開は #576） |
+| `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、#575。2026-12-23 に公開、#576） |
 | `docs/notes/video-exam.md` | 「プロテスト」の一覧 `/exam/`・各話（女流勉強会と同じ形、#613） |
+| `docs/notes/video-yakuman.md` | 番組「役満」の元データのシートと毎朝の追記（ページは未作成、#799） |
 | `docs/notes/site-findings.md` | 現行サイトの実測値（パフォーマンス・画像ドメイン・SEO・配色） |
-| `docs/notes/perf-baseline.md` | 全体の直し（#734）の前の基準の計測（2026-12-09。ページの型ごとの重さ・Bootstrap の使われ方・style.css の内訳・一覧の1件あたりの内訳）と、同じ測り方のスクリプト。Bootstrap を外す・キャッシュ・重い入口の段の前後で読む |
+| `docs/notes/perf-baseline.md` | 全体の直し（#734）の前の基準の計測（2026-12-09。ページの型ごとの重さ・Bootstrap の使われ方・style.css の内訳・一覧の1件あたりの内訳）と、同じ測り方のスクリプト（`scripts/perf_baseline/`）の動かし方。Bootstrap を外す・キャッシュ・重い入口の段の前後で読む |
 | `docs/notes/design.md` | 見た目の既決の値（色・文字・寸法・部品・濃色の例外）。ページや部品を作る・直す前。チャット側の決め方（比較ページ・見本・コントラスト比） |
 | `docs/notes/a11y-manual-check.md` | アクセシビリティの実機確認（#186） |
 | `docs/notes/mj-lead.md` | 表・グラフのあるページの説明文（`.mj-lead`、#312） |

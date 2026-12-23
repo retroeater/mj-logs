@@ -75,7 +75,7 @@
 - **成果物の`cloudflare`へのマージの可否は、指示文の「マージ:」の行で決まる。** 既定の「条件つき承認」は、条件をすべて満たせば Code がマージし、「止めるもの」に当たれば判断待ちで止まる（正はdocs/notes/branch-operations.md「条件つき承認の条件と止めるもの」）。
   行が無ければ判断待ちで止まる（規則を変えないドキュメントだけの変更は、無くてもマージしてよい）。承認は処理中に求めない。どの行でも、確認が1つでも通らない・止まる条件に当たった・
   前提が崩れたときはマージせずに報告する（細目は docs/notes/branch-operations.md「マージするとき」）
-- マージは`git push origin <作業ブランチ>:cloudflare`で行い、push直前に再fetchして`git merge-base --is-ancestor origin/cloudflare HEAD`を確かめる（docs/notes/branch-operations.md「マージするとき」）
+- マージは、push 直前に`python3 scripts/check_before_merge.py merge`（再 fetch・祖先・送るファイル）を通し、出た`git push origin <作業ブランチ>:cloudflare`で行う（docs/notes/branch-operations.md「マージするとき」）
 - `.github/workflows/`を追加・変更する作業では、マージ前に作業ブランチで手動実行して確かめる。実行できなければ報告して判断を仰ぐ。ただし新規追加で作業ブランチから起動できないときは、`.claude/rules/workflows.md`の手順でマージして確かめる（細目は`.claude/rules/workflows.md`。着手時に読む。ワークフローのファイルを開くと読み込まれる）
 - 長期間マージされないブランチは、定期的に`cloudflare`を取り込んで乖離を小さく保つ
 - `origin/cloudflare`の取り込みで衝突したら、docs/notes/branch-operations.md「生成物を含む作業ブランチを取り込む・マージするとき」に従う（そこに挙げた衝突のほかは止まる）

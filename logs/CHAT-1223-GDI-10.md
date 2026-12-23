@@ -78,13 +78,101 @@ Chat-Ref: CHAT-1223-GDI-10
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。#492 は open で、着手中コメントは CHAT-1223-GDI-01〜09 のものだけ。着手中コメント: https://github.com/retroeater/mj/issues/492#issuecomment-7987006831
+- 未マージの work/ ブランチの重なり: work/1223-srv-bundle（CLAUDE.md の Bootstrap の行、branch-operations.md「生成物を含む作業ブランチを…」、static-generation.md）、work/1221-top・work/1223-abt（static-generation.md「ページの一覧」）、work/1103-ryo5・work/1223-aut-threat（github-actions.md）は、どれも変えた行と別の所。外したものは無い
+
+### スクリプト（`scripts/check_before_merge.py`）
+
+- 範囲は `merge`（制限なし）・`logs`（docs/logs だけ）・`logs-decisions`（docs/logs と docs/decisions だけ）。既定は持たず、必ず選んで渡す（追いの push で範囲の確かめを忘れないため）
+- 再 fetch は `+refs/heads/cloudflare:refs/remotes/origin/cloudflare` を明示する（クローンの追跡の設定によらず origin/cloudflare を進める）
+- 前の手順に無かった「通らない」が2つある: 送るコミットが無いとき、作業ブランチの上にいないとき（detached HEAD・cloudflare）。どちらも正しい push のコマンドを出せないため
+- 検査は `scripts/tests/test_check_before_merge.py` の11件。一時のリポジトリで動かし、実行のたびに前後で作業ツリー・手元のブランチ・リモートが変わらないことも見る
+
+### 前にあった確かめと、後の対応
+
+| 前（場所） | 後 |
+|---|---|
+| CLAUDE.md「ブランチ運用」: push 直前に再 fetch して祖先を確かめる | `check_before_merge.py merge` |
+| branch-operations.md「マージするとき」マージの手順: 必ず再 fetch・祖先 | 同上。巻き戻しの理由の文は残した |
+| 同、最終ログの追いの push: 再 fetch・祖先 | `logs` |
+| 同: `git diff --no-renames --name-only origin/cloudflare...HEAD` がすべて docs/logs/ の下 | `logs`（同じ比べ方で、移動元も見る） |
+| 同: ほかのファイルが混ざっていたら push せずに止まる | 文を残した。スクリプトも 1 で終わる |
+| 同: 祖先が偽なら取り込み・push・確かめ直し、やり直しは1回、だめなら「エラー」に書く | 文を残した（変更なし） |
+| 同「マージしない指示のログ」: docs/logs/ と docs/decisions/ の下だけ | `logs-decisions` |
+| 同「ログと決定だけが未マージのブランチ」の手順3: 再 fetch・祖先・範囲 | `logs-decisions` |
+| check-assets の success | 変更なし（mj-git-guard が見る） |
+
+- 変えていない祖先の判定: 「ログと決定だけが未マージのブランチ」の手順1（ほかのブランチを取り込む前の用意）、docs/notes/cloud-sessions.md「作業ブランチの用意」、docs/instruction-template.md の続きの作業の行（どれも push の直前の確認ではない）
+
+### 事実の直し
+
+- `.github/workflows/` に `schedule:` は0件。github-actions.md「run-daily.yml」を「`schedule` は 2026-12-01 に月次の2つから外し、今はどのワークフローにも無い」に直した
+- docs/handover.md の関連文書の表の scheduler-worker.md の行を「定期実行を起動する Worker」「スケジュールの直し方」に直した
+
+### 自己レビュー（サブエージェント、2回）
+
+1回目（26f814a672）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `test_narrow_refspec` は refspec を外しても通る（fetch の失敗でも 1 になる） | 直した（1c744a7911。理由の文まで見る。外すと落ちることを写しで確かめた） |
+| `diff.relative` の設定で下のディレクトリから動かすと、外のファイルを見落とす（前の手順のコマンドも同じ） | 直した（`--no-relative` と検査） |
+| detached HEAD・`logs` の範囲の末尾の `/` の検査が無い | 足した |
+| fetch の時間切れ・祖先の判定が 0・1 以外の検査が無い | 見送り（どちらも止まる側に倒れる） |
+| UTF-8 でないファイル名は traceback で 1 になる | 見送り（通さない。リポジトリにそうした名前は無い） |
+| 範囲の外が101件以上のときの案内のコマンドが全件を出す | 見送り（表示だけ） |
+
+2回目（26f814a672..1c744a7911）: 要修正・任意とも無し
+
+### マージ
+
+- 1回目の検査（check-assets、run 51297478433、1c744a7911）: success。その後 cloudflare が進んだので、スクリプトは「祖先でない」で 1 を返した（今までの `git merge-base --is-ancestor` も 1）。cloudflare を取り込んだ（衝突なし。docs/notes/github-actions.md は自動で合わさった）
+- 取り込んだ後のテストの全件: 4321 件 OK。今までのコマンド（祖先は真、`git diff --no-renames --name-only origin/cloudflare...HEAD` は9ファイル）とスクリプトの終了コード・ファイルの一覧が一致した。スクリプトの出力:
+
+```
+origin/cloudflare は HEAD の祖先。送るコミット 5 件・ファイル 9 件:
+  CLAUDE.md
+  docs/decisions/operations.md
+  docs/handover.md
+  docs/logs/CHAT-1223-GDI-10.md
+  docs/notes/branch-operations.md
+  docs/notes/github-actions.md
+  docs/notes/static-generation.md
+  scripts/check_before_merge.py
+  scripts/tests/test_check_before_merge.py
+通った（merge）
+次にすること: git push origin work/1223-gdi-premerge:cloudflare
+```
+
+- 1回目の push は mj-git-guard が止めた（取り込みで github-actions.md が両側の変更の合わさった中身になり、検査のやり直しが要る形）。hook の直し方のとおり検査を回し（run 51297866267、0510ea9773、success）、スクリプトを通し直してから push した
+- マージの push の範囲: `ed7bd91e4c..0510ea9773`
+- #492 に結果をコメントした: https://github.com/retroeater/mj/issues/492#issuecomment-7987262378
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-gdi-premerge
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GDI-10.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-gdi-premerge
+- 確認用URL: なし
+- マージ: 済（0510ea9773）
+- issue: #492（コメントのみ。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 使い方: `python3 scripts/check_before_merge.py merge`（成果物）・`logs`（最終ログの追いの push）・`logs-decisions`（マージしない指示のログ）。通れば push のコマンドが出る。push は今までどおり自分で打つ
+  - 仮置き: 送るコミットが無いときと、作業ブランチの上にいないときも「通らない」にした（前の手順には無い。正しい push のコマンドを出せないため）／ほかの案: 送るコミットが無いときは通す／戻し方: スクリプトの該当の判定を消す
+  - 検査（check-assets）の success はスクリプトでは見ない（指示のとおり）。通った後でも、検査が足りなければ push のときに mj-git-guard が止める（今回のマージで1回起きた）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 25f9fa35）: https://github.com/retroeater/mj-logs/tree/main/guide/25f9fa35
+ガイド文書（この版を写した時点の最新、mj 7710c010）: https://github.com/retroeater/mj-logs/tree/main/guide/7710c010
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md

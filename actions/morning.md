@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 18:28 JST（見た範囲: 2026-12-22 16:28 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 18:31 JST（見た範囲: 2026-12-22 16:31 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,8 +29,8 @@
 - 2026-12-23 12:34 regenerate-page.yml failure（workflow_dispatch・work/1223-prp）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51238872846
 - 2026-12-23 14:06 check-assets.yml failure（workflow_dispatch・work/1223-abt）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51253038501
 - 2026-12-23 16:19 check-assets.yml failure（workflow_dispatch・work/1223-aut-threat）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51274740956
-- 2026-12-23 18:27 check-assets.yml in_progress（workflow_dispatch・work/1223-gdi-premerge） https://github.com/retroeater/mj/actions/runs/51297866267
-- 2026-12-23 18:27 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51297885894
+- 2026-12-23 18:30 check-assets.yml in_progress（workflow_dispatch・work/1223-prp-asof） https://github.com/retroeater/mj/actions/runs/51298464738
+- 2026-12-23 18:30 check-assets.yml in_progress（workflow_dispatch・work/1223-aly-axe）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51298508079
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -51,7 +51,6 @@
 - CHAT-1223-ALY-06.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-06.md
 - CHAT-1223-AUT-10.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-10.md
 - CHAT-1223-EKS-20.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-20.md
-- CHAT-1223-GDI-10.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-10.md
 - CHAT-1223-PRP-198.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PRP-198.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
