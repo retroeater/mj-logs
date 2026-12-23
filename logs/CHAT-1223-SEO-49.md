@@ -81,17 +81,19 @@ Chat-Ref: CHAT-1223-SEO-49
 - マージ: しない。docs/notes/ogp.md に規則を足す変更は、docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」の「ガイド文（…docs/notes/…）の規則を変える・足す変更」に当たる。決定の記録だけなら当たらないが、ogp.md の項目は新しいページの作り方の規則なので判断待ちで止めた。差分に ogp.md があり「ログと決定だけ」ではないので、ログは作業ブランチにだけ置いた
 - 平野さんから「マージ可 CHAT-1223-SEO-49」を受けた（2026-12-23 13:43 JST）。判断が必要なことはマージの可否だけだったので、docs/notes/branch-operations.md「「マージ可」の1行を受けたとき」の手順でマージする
 
+- 取り込みとやり直し: origin/cloudflare を2回取り込んだ（9e625c97d8 → 675ba08140 → e485cec07f）。どちらも衝突なし。全テスト OK（skipped 1）。check-assets.yml を作業ブランチの 67da413cef で手動実行して success（実行 51249782536）。その後に入ったのは取り込みだけ。確認用の画像のフォルダは無い
+- マージ: `git push origin work/1223-seo-rule:cloudflare` の出力は `e485cec07f..1eaaddc305  work/1223-seo-rule -> cloudflare`
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-seo-rule
-- ログ: https://github.com/retroeater/mj/blob/work/1223-seo-rule/docs/logs/CHAT-1223-SEO-49.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SEO-49.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-seo-rule
 - 確認用URL: なし（docs のみ）
-- マージ: 未（ogp.md への規則の追加が「止めるもの」に当たるため）
+- マージ: 済（1eaaddc305、平野さんの「マージ可」による）
 - issue: #283（コメント）
-- 判断が必要なこと:
-  - docs/notes/ogp.md に足した「`<title>` の段の規則」を cloudflare へ入れてよいか（ガイド文の規則の追加で、「止めるもの」に当たる）。よければ `マージ可 CHAT-1223-SEO-49` の1行で、決定の記録と一緒にマージする（check-assets は success 済み）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 放送対局のトップ（今は「放送対局 | ryoei.pro」、live.md 2026-11 の決定）にも「日本プロ麻雀連盟」を入れるか。決定の例は個別のページだけなので注記せず、ogp.md にも書いていない（仮置き）
   - 鳳凰戦の個人成績で選手を表示している間の題（「前原雄大 | 成績詳細 | 鳳凰戦 | …」、houou.md）も大会名から始めるか。決めていないと読み、注記していない（仮置き）
@@ -101,10 +103,10 @@ Chat-Ref: CHAT-1223-SEO-49
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cd07dafd）: https://github.com/retroeater/mj-logs/tree/main/guide/cd07dafd
+ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md

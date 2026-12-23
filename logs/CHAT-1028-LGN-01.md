@@ -83,32 +83,32 @@ Chat-Ref: CHAT-1028-LGN-01
   - 「log/ を作る」「公開」と同じ目的の issue は無かった
 - 未マージの `work/` ブランチ（`git branch -r --no-merged origin/cloudflare`）: 1009-swp-526・1011-swp-hnd・1011-swp-nav（ログのみ）、1015-skd-notes（ログのみ）、1017-lvp（live/ の作り直し、935ファイル）、1026-aic（ログと4ファイル）。同じ目的のものは無い。共通の部品（`style.css` など）の重なりは、手順2 に入っていないので見ていない
 - 止まる条件「同じ目的の issue がある」（#378）に当たったので、issue の起票（3件）・着手中のコメント・log/ の実装・ワークフローの実行はしていない。決定節は docs/decisions/operations.md に足した
+- 2026-12-23（CHAT-1223-GHF-06、#512）: 作業ブランチごと消えて mj-logs にだけ残っていたこのログを、ふつうの寿命で消えるように cloudflare へ入れた。`## 報告` の状態などを今の結果に直した。直す前の「判断が必要なこと」は次のとおり
+
+    - 手順1 の検索で、「現在地から探す issue」と同じ目的の #378（open、状況: 保留、親 #296）が見つかったので止まった。案: 新しく起票せず #378 を使い、指示文の本文に書く内容（座標の列が無いこと・`PLACE_FIELDS`・`geolocation=()`・既存の行は place_id から座標を引き直す要ること）を #378 にコメントで足す。#378 は新サイト送り（#296）なので、扱いを変えるなら #296 の本文「新サイト送りにするとき・やめるとき」に従う
+    - #255（resource_logs を分割する、open）: log/ が resource_logs.html を置き換えると、分割の論点は log/ の公開（段2）の 301 で片付く見込み。対象外にする・log/ の公開で閉じる・そのまま残す、のどれにするか
+    - 上の2つが決まれば、残り（「log/ を作る」「公開」の2件の起票と log/ の実装、または3件）は新しい Chat-Ref で貼り直す（この Chat-Ref のコミットがあるので同じ番号では再開できない、docs/notes/branch-operations.md「作業を再開するとき」）。同じ作業ブランチ work/1028-lgn を続けて使える
 
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1028-LGN-02
+- 状態: 完了（同じ目的の #378 が見つかって止まり、続きで作った） / 続き: CHAT-1028-LGN-02
 - ブランチ: work/1028-lgn
-- ログ: https://github.com/retroeater/mj/blob/work/1028-lgn/docs/logs/CHAT-1028-LGN-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1028-LGN-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1028-lgn
 - 確認用URL: なし
 - マージ: 未（平野さんの判断待ち）
 - issue: #378・#255（同じ目的・近い目的として見つけたもの。触っていない）。起票は無し
-- 判断が必要なこと:
-  - 手順1 の検索で、「現在地から探す issue」と同じ目的の #378（open、状況: 保留、親 #296）が見つかったので止まった。案: 新しく起票せず #378 を使い、指示文の本文に書く内容（座標の列が無いこと・`PLACE_FIELDS`・`geolocation=()`・既存の行は place_id から座標を引き直す要ること）を #378 にコメントで足す。#378 は新サイト送り（#296）なので、扱いを変えるなら #296 の本文「新サイト送りにするとき・やめるとき」に従う
-  - #255（resource_logs を分割する、open）: log/ が resource_logs.html を置き換えると、分割の論点は log/ の公開（段2）の 301 で片付く見込み。対象外にする・log/ の公開で閉じる・そのまま残す、のどれにするか
-  - 上の2つが決まれば、残り（「log/ を作る」「公開」の2件の起票と log/ の実装、または3件）は新しい Chat-Ref で貼り直す（この Chat-Ref のコミットがあるので同じ番号では再開できない、docs/notes/branch-operations.md「作業を再開するとき」）。同じ作業ブランチ work/1028-lgn を続けて使える
+- 判断が必要なこと: なし（回答: CHAT-1028-LGN-02 で #639・#640 を起票して log/ を作った。#378・#255・#639・#640 はすべて閉じている）
 - 未確認の項目: 【3】手動補正の見出しに「place_id」「駅の候補」があるか（シートを読めないため。【3】に無くても【2】の値で読める）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5b39b154）: https://github.com/retroeater/mj-logs/tree/main/guide/5b39b154
+ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b39b154/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b39b154/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b39b154/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b39b154/docs/notes/chat-side-operations.md
-- docs/notes/cloudflare.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b39b154/docs/notes/cloudflare.md
-- docs/decisions/README.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b39b154/docs/decisions/README.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b39b154.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md

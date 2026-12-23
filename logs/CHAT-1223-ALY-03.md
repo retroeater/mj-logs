@@ -74,13 +74,55 @@ Chat-Ref: CHAT-1223-ALY-03
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 指示欄の末尾は「この行が指示文の最後の行です。」で一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている
+- 同じ Chat-Ref のコミットは無し。対象 issue の指定は無し（#186・#785 は経緯の参照）。同じ直しに着手しているセッションは無し
+- 未マージの work/ ブランチ
+  - 重なる: `work/1223-abt` が `/about/` の「日本プロ麻雀連盟の公式サイト」のリンク（`scripts/generate_about_page.py`・`about/index.html`）を消している → 案4 のうち `/about/` だけを外した
+  - 同じファイルの別の箇所: `style.css`（1204-prp-nenpyo・1221-top・1223-gmf・1223-uix-totop）、`docs/notes/design.md`（1221-top・1223-abt・1223-uix-totop）。`houou_forecast.js`・`quiz.css` を変えているブランチは無い
+
+### 前提との食い違い: 1 の「名前が無い」
+- 直す前の版（headless Chromium のアクセシビリティツリー、28ページ）で、AI 検索の入力欄の名前はどのページも「AI に質問」だった（元は `aria-labelledby`、見出し「AI に質問」）。開くボタンの「AI に質問」とも同じ。ほかの検索欄にも名前がある（`aria-label`）
+- axe-core 4.14.1 の `label-title-only` は6ページとも出た（リポジトリには入れていない）。名前の元の見出しが画面に見えないため、axe が「見える名前が無い」とみなす。読み上げの名前は欠けていない
+- 目的（読み上げの名前）は満たしているので、手を入れていない。名前は前も後も「AI に質問」
+
+### 直した内容
+- 2: `assets/houou_forecast.js`。順位変動のシートと同じく、Tab は最後のボタンから最初へ、Shift+Tab は最初から最後へ回す
+- 3: `style.css`。番組名のリンクに透明な面を重ね、上 26px・下 3px 広げた。Mつくの58話は、すぐ下（4px）に顔写真のリンクがあるので下は 3px まで。面を足すと、ブラウザの既定のフォーカスの枠が面の分まで広がるので、枠はリンクの大きさで出し直した
+- 4: `assets/quiz.css`。上下 10px ずつ。推しの1年（604ページ）と今日の一問の日ごとのページ（「前の問題」「今日の一問へ」）の両方に効く。同じ形（1行だけのリンク）をほかの種類のページ（81ページ）で探し、残りは `/about/` だけだった（404 の「トップへ戻る」は前から 44px）
+- 5: `style.css`。セルの左右の余白 3px まで広げた。並べ替えのボタンは規則が1つなので、ほかの列（名前・入会期・鳳凰・桜花）も同じ分だけ広がる
+
+### 検証
+- テスト: Python・JS とも成功（件数は「取り込み」の行）。直す前のコードに新しいテストを当てると、Python 3件・JS 1件が落ちる
+- 2（Chromium。Tab・Shift+Tab を各40回）
+
+  | シート | 前（外へ出た回数） | 後 |
+  |---|---|---|
+  | 昇降級予測「期・リーグを選ぶ」 | 3・4 | 0・0 |
+  | ほか（順位変動4、メニュー、連盟プロの絞り込み・予定、タイトル戦、放送対局、最強戦の年度、カレンダー7・「選手の予定」、`/start/` のカレンダー） | 0・0（最後の2つは前を測っていない。変えていないシート） | 0・0 |
+
+  Esc・幕・「完了」（閉じる）で閉じた後は、どのシートも開いたボタンへフォーカスが戻る（「選手の予定」は、選んだ選手の行のボタンへ）
+- 3〜5（Chromium。中心から上下左右へ 0.25px 刻みで当たり判定をたどった。3 は4番組の全163ページ、4 は一問の全ページと推しの1年の22ページ、幅 360・390・1280px とも同じ値）
+
+  | 部品 | 前（幅×高さの最小） | 後 | 隣の押せる部品との重なり |
+  |---|---|---|---|
+  | 3 番組名 | 70×15.75 | 70×44.5 | 0 |
+  | 4 今日の一問 | 高さ 24 | 65×44.5 | 0 |
+  | 4 推しの1年 | 130.5×24.5 | 130.5×44.5 | 0 |
+  | 5 所属 | 40×44.5 | 45.25×44.5 | 0 |
+
+  5 の幅は字体で変わる（点検の 34px の環境なら約 40px。隣の見出しと接するまでの最大）。WebKitGTK（幅 390px）でも 3 は高さ 16 → 45、4 は 24 → 44、所属は幅 40 → 45
+- 見た目（前後の撮り比べ、明暗）: Chromium は幅 390・1280px の9か所で、ふつうの画面と、対象にキーボードのフォーカスを当てた画面の72枚がすべて一致。WebKitGTK は幅 390px の8ページで、ふつうの画面と、枠を出した状態の画面の32組がすべて一致（WebKitGTK では Tab で枠を出せないので、枠の CSS を当てて撮った）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj cd07dafd）: https://github.com/retroeater/mj-logs/tree/main/guide/cd07dafd
+ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
