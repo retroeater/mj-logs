@@ -144,6 +144,36 @@ docs/decisions/quiz.md の 2026-12-17（CHAT-1218-QIZ-05）の「強さは人数
   - `| ビルド時生成（サブディレクトリ、「今日の一問」） | 2＋日ごとのページ … `scripts/generate_quiz_pages.py` が pro/・title/ の生成物（…`title/search.json`〈決勝の順位〉…）を読み、「今日の選手は誰？」（ヒント5つ。①は3人以下の一撃…）…`（この指示のまま）
   - `docs/decisions/quiz.md`・`scripts/regenerate.py`・`scripts/tests/test_top_page.py` は自動で合わさった
 - 取り込み後: Python のテスト OK（skip 1）、JS 545 pass。quiz を作り直して差分なし（書き直した 0・描いた 0）
+- 3回目の取り込み（e46c2e9c8b、ワークフロー・update_sns_book.py などを含む。衝突なし）の後、`check_before_merge.py merge` は通ったが、hook が「送るコミットに check-assets の success が無い」で push を止めた → 手動実行（run 51392500453、success）。その間に cloudflare がまた進んだ（pro/ の絞り込みのシートなど）→ 4回目の取り込み（4a89d7f972、衝突なし）、テスト OK・JS 0 fail、check-assets（run 51393615035）success
+
+### マージ
+- `python3 scripts/check_before_merge.py merge` 通った（送るコミット 10 件・ファイル 52 件）→ `git push origin work/1223-qiz:cloudflare`: `f83ca52ed6..4a89d7f972`
+- check-runs（4a89d7f972）: Workers Builds: mj success（ほか regenerate・sync・check も success）
+- 本番（UA に mj-internal、2026-12-24 JST）: `/quiz/json/days.json` 200 でリポジトリと同じ、12-24 の行のヒントは「入会: 39期 × 出身: 岡山県」「最強戦の出場: 1回」「鳳凰戦: C3リーグ」「鳳凰戦リーグの在籍: 7期」「誕生日: 10月23日」。Playwright（360px）で `/quiz/` と `/quiz/2026-12-24/` のヒント①が「入会: 39期 × 出身: 岡山県」、robots は noindex、横のはみ出しなし。`/quiz/json/top.json` は `{"open":false,"days":[]}`、`/assets/top.css` に新しい規則（`min-height: 3em`）
+- #279 に完了のコメント（issuecomment-8002137167）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-qiz
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-QIZ-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/f83ca52ed6...4a89d7f972
+- 確認用URL: なし（マージ済み。本番で確かめた）。平野さんが見る本番の未公開の URL と正しい見え方:
+  - https://ryoei.pro/quiz/ と https://ryoei.pro/quiz/2026-12-24/: ヒント①が「入会: 39期 × 出身: 岡山県」。開いていくと ②「最強戦の出場: 1回」→ ③「鳳凰戦: C3リーグ」→ ④「鳳凰戦リーグの在籍: 7期」→ ⑤「誕生日: 10月23日」
+  - 12月23日までの日のページのヒントは前のまま
+  - 人数（在籍 1,097人）: 正解にできる人 418人。①の種類は 決勝の2〜4位 254・2つの組み合わせ 136・役職 15・著書 8・鳳凰戦リーグの在籍期数 4・最強戦の出場回数 1。⑤の種類は 誕生日 300・獲得タイトル 118
+  - Code が決めた仮置き:
+    - 平野さんの「段位は①に置かない」（2026-12-20）とチャット側の前提（①の組み合わせに段位を含む）が食い違ったため、平野さんの側に従った。①の組み合わせに段位は使わない（今のデータで2人の①が別の組になる）
+    - 公開後のトップのカードは、①を2行まで折り返し、1行でも2行分の高さを取る（前の決まりの1行では、360px で書名・組み合わせの①が「…」で切れた）。カードの高さは 64px から 83px になり、①の長さにかかわらず一定
+    - 種類の表示名は「決勝」「役職」「著書」（書名は『』で囲む）「決勝に出た回数」「最強戦の出場」「鳳凰戦リーグの在籍」
+- マージ: 済み（`f83ca52ed6..4a89d7f972`。check-assets.yml は 4a89d7f972 で success）
+- issue: #279（完了のコメント）
+- 判断が必要なこと: なし（レビューの提案5件と見直しの材料2件を #279 に移した）
+- 未確認の項目:
+  - 418人とチャット側の試しの 417人の1人の差の原因（一撃の側の差。特定していない）
+  - 今日の前の OGP 画像 `quiz/ogp/2026-12-24-5e0c4d11.png` が、どのページからも指されずに残っている（今日までの画像は消さない決まりのため。公開時に消える）
+  - iPhone の実機での見え方（Linux の Chromium と WebKitGTK で確かめただけ）
+- エラー: なし
 
 <!-- guide-links -->
 ---
@@ -154,4 +184,4 @@ docs/decisions/quiz.md の 2026-12-17（CHAT-1218-QIZ-05）の「強さは人数
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4a89d7f9.md
