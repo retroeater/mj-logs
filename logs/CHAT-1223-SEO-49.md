@@ -61,13 +61,49 @@ Chat-Ref: CHAT-1223-SEO-49
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット・ログは全ブランチに無し（`git log --all --grep`）。`SEO` はこのセッションの最初の指示ではないので、識別子の重複確認は対象外。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠け無し。#283 は open で、他セッションの着手中コメントは無し（最後は 2026-12-22T19:00Z の SEO-47 のコメント）。docs のみの指示なので0章ゲートは対象外。続きの指示ではない。「決定」欄に平野さんの判断と読めない行は無し（チャット側の判断・読みは「前提」の側にある）。知見→層→理由の表はある
+- 0. 「指示」欄の末尾は指示文の最後の行と一致
+- 作業ブランチ: `work/1223-seo-rule` はローカル・リモートとも無く、origin/cloudflare（9e625c97d8）から作成
+- 止まる条件: docs/decisions に 2026-12-23 より後の節は無し。2026-12-23 の節の title・og:title の行（seo-bing.md の SEO-46・SEO-47）は上の決定と矛盾しない。未マージの work/ ブランチで docs/notes/ogp.md を変えているものは無し（`git diff --name-only origin/cloudflare...<branch>` で全件）。docs/new-page-checklist.md を変えているもの（1221-top・1223-aut-sheets・1223-gmf）はあるが、checklist は ogp.md を既に指しているので変えていない
+- 1. seo-bing.md に「2026-12-23（CHAT-1223-SEO-49）」の節を足した（決定とチャット側の判断・読みを分け、まだ伺っていない問いを書いた）。置き換えの注記を付けた行（`→ 置き換え`／`→ 一部置き換え: 2026-12-23（CHAT-1223-SEO-49）`）:
+  - seo-bing.md: 2026-12-01（SEO-43）の「案B のうち #690 で足りない部分…」（置き換え）
+  - houou.md: HOU-02 の「title は4画面とも…」と、WRC-07 の「title『<ページ> | WRCリーグ | …』」（下位のページの語順）
+  - saikyo.md: 「ほかのページ（『年度別 | 最強戦 | ryoei.pro』など）は変えない」（下位のページの語順）
+  - title.md: 2026-10-17（OGR-07）の「変えるのは og:title だけ。`<title>`…は変えない」（`<title>` にも「タイトル戦」）
+  - live.md: 2026-10-16 の2行「タイトル戦・期・個別の題は今のまま」（「日本プロ麻雀連盟」を入れる）
+  - 注記しなかったもの: houou.md「順位変動 | 鳳凰戦 | ryoei.pro」の行（順位変動の題は TDS-01 が作業中のため）、houou.md の「前原雄大 | 成績詳細 | 鳳凰戦 | …」（選手を表示している間の題で、規則の対象か読み切れない。「未確認の項目」へ）、live.md の放送対局のトップ「放送対局 | ryoei.pro」（決定の例は個別のページだけのため。「未確認の項目」へ）
+- 2. docs/notes/ogp.md「タイトルの決め方（帰り道の実例）」の「段の規則は #283」の項目から参照を外し、すぐ下に「`<title>` の段の規則」の項目を足した。「決まった規則（新しいページはこの形で作る）」「まだ変えていない系統（今の題と、変える時期）」「未決」の3つに分けた。今の題は cloudflare の HTML から写した（`live/gpmax/10/b16-a.html`「第10期麻雀グランプリMAX ベスト16 A卓 | 放送対局 | ryoei.pro」、`title/houou/41.html`「第41期鳳凰戦 決勝結果 | 日本プロ麻雀連盟 | ryoei.pro」、`houou/players/`「個人成績 | 鳳凰戦 | 日本プロ麻雀連盟 | ryoei.pro」、`saikyo/players/`「個人成績 | 最強戦 | ryoei.pro」）
+- 成果物のコミット f1699454d3。差分のファイルは docs/decisions/ の5件・docs/notes/ogp.md・このログだけ（docs/ の外は0）
+- 3. #283 にコメントした（https://github.com/retroeater/mj/issues/283#issuecomment-7978183725 ）。本文・状態・ラベルは変えていない
+- check-assets.yml を ref work/1223-seo-rule で手動実行した（実行 51239736360、head f1699454d3）: success。docs のみなので自己レビューは対象外（docs/notes/self-review.md「対象」）
+- マージ: しない。docs/notes/ogp.md に規則を足す変更は、docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」の「ガイド文（…docs/notes/…）の規則を変える・足す変更」に当たる。決定の記録だけなら当たらないが、ogp.md の項目は新しいページの作り方の規則なので判断待ちで止めた。差分に ogp.md があり「ログと決定だけ」ではないので、ログは作業ブランチにだけ置いた
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-seo-rule
+- ログ: https://github.com/retroeater/mj/blob/work/1223-seo-rule/docs/logs/CHAT-1223-SEO-49.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-seo-rule
+- 確認用URL: なし（docs のみ）
+- マージ: 未（ogp.md への規則の追加が「止めるもの」に当たるため）
+- issue: #283（コメント）
+- 判断が必要なこと:
+  - docs/notes/ogp.md に足した「`<title>` の段の規則」を cloudflare へ入れてよいか（ガイド文の規則の追加で、「止めるもの」に当たる）。よければ `マージ可 CHAT-1223-SEO-49` の1行で、決定の記録と一緒にマージする（check-assets は success 済み）
+- 未確認の項目:
+  - 放送対局のトップ（今は「放送対局 | ryoei.pro」、live.md 2026-11 の決定）にも「日本プロ麻雀連盟」を入れるか。決定の例は個別のページだけなので注記せず、ogp.md にも書いていない（仮置き）
+  - 鳳凰戦の個人成績で選手を表示している間の題（「前原雄大 | 成績詳細 | 鳳凰戦 | …」、houou.md）も大会名から始めるか。決めていないと読み、注記していない（仮置き）
+  - houou.md の「順位変動 | 鳳凰戦 | ryoei.pro」の行は、順位変動の題を TDS-01 が作業中なので注記していない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
+ガイド文書（この版を写した時点の最新、mj 0516eb0e）: https://github.com/retroeater/mj-logs/tree/main/guide/0516eb0e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md

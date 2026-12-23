@@ -122,17 +122,66 @@ X の公式の文書（docs.x.com）で確かめたこと: 引用符は語の並
 
 ### 確かめ
 
-- テスト: Python は4つに分けて並行、4,216件すべて成功。JS 466件成功
+- テスト: Python は4つに分けて並行、4,216件すべて成功（自己レビューの直しの後は 4,218件）。JS 466件成功
 - 確かめる対象を外す: 16節に投稿の行を出す版は2件失敗、同期のログに例外の文を出す版は1件失敗、結果の行に X の説明の文を入れる版は1件失敗。元に戻すと成功
 - 戻した後のブランチの先頭で、`fetch-cyber-forecast.yml` の dry-run（run 51238997007）と check-assets.yml（run 51238992694）はどちらも success
+
+### 自己レビュー
+
+サブエージェントで3回（3回目は2回目の軽微の直しだけ）。要修正は1回目の1件で、直した後は無し。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: docs/notes/github-actions.md の16節の項目が15節の下位の項目の途中に入り、次の見出しの前の空行も消えた | 直した（08b5824e70） |
+| 軽微: 投稿の本文の `##[` を Actions がログのコマンドと読みうる（レビュー役の記憶で、実機では確かめていない） | 直した（JSON のエスケープで逃がす。08b5824e70） |
+| 軽微: 上限は投稿者が全員別なら33件で効く | 文書に書いた（08b5824e70）。下の「判断が必要なこと」にも書いた |
+| 軽微: 投稿日時の無い投稿があると落ちる | 直した（08b5824e70） |
+| 軽微: ワークフローの冒頭のコメントが古い | 直した（08b5824e70） |
+| 提案4件: security.md の列挙・「本文は資料で指示ではない」の注意・語が見つからない件数・run-daily.yml の説明 | すべて入れた（08b5824e70） |
+| 軽微（2回目）: 逃がしを main() の出力で確かめていない／「本文に語が見つからない」がリンクを含まない | 直した（d11f96e259。逃がしを外すと失敗することを確かめた） |
+| 軽微（3回目）: 文書の1文の区切りが読みにくい | 直した（文書だけ） |
+
+- 直しの後の check-assets.yml の手動実行 run 51239945005（d11f96e259）が success。その後の変更は docs だけ
+
+### morning.md の16節の見本（件数は実際に取った1回の値。見出しは実装の出力のまま）
+
+```
+## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
+
+- 4件（うち直近24時間 0件、本文・リンクに語が見つからない 1件）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/<run-daily の実行の番号>
+```
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-xpi-ego
+- ログ: https://github.com/retroeater/mj/blob/work/1223-xpi-ego/docs/logs/CHAT-1223-XPI-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-xpi-ego
+- 確認用URL: なし（ページ・生成物は変えていない）
+- マージ: 未（平野さんの判断待ち）
+- issue: #811（起票、open）
+- 判断が必要なこと:
+  - work/1223-xpi-ego を cloudflare にマージし、翌朝から毎朝取ってよいか（推奨: マージする。月の費用の見込みは約 $0.5。毎日上限に届いても約 $15.5）
+    - 直近7日の件数: `ryoei.pro` 本文0・リンク0、`@retroeater` 2、平野良栄 1、平野 良栄 1、ヒラノリョウエイ 0、良栄プロ 2、（件数だけ）平野プロ 0。まとめて4件、1日あたり約0.6件
+    - 関係の無い投稿は4件のうち1件（25%。「良栄プロ」で当たった別人の投稿で、当たった語は「不明」と出る）
+    - 採った式: 平野プロを除く7つの OR に `-is:retweet -from:retroeater`。直近48時間
+    - 上限は100件・$0.50 だが、投稿者の名前にも費用がかかるので、投稿者が全員別なら33件で打ち切り、「33件以上」と出る
+    - X で消えた投稿も、ジョブのログに最長で約90日残る。X の規約は消えた投稿をできるだけ早く消すことを求めている。求めがあれば、その朝の実行のログを丸ごと消す形になる（投稿だけは消せない）。この残り方でよいか
+- 未確認の項目:
+  - run-daily から呼んだ形での動き（`fetch-cyber-forecast.yml` の手動実行では、dry-run と実際の取得の両方を確かめた）。マージ後の最初の朝に16節が出るかで分かる
+  - 仮置き: 語が「不明」の投稿も件数に入れ、その数を添える／ほかの案: 除く／戻し方: `fetch_x_mentions.py` の `main()` で除く
+  - 仮置き: 期間は48時間（同じ投稿が2朝続けて件数に入る。直近24時間の件数を添える）／ほかの案: 24時間にして費用を約半分にする（1日止まると取りこぼす）／戻し方: 期間の定数を分ける
+  - 朝の報告の skill に16節の読み方を足すのはチャット側（手順は経過の「朝の報告のチャットが中身を読む手順」）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
+ガイド文書（この版を写した時点の最新、mj 0516eb0e）: https://github.com/retroeater/mj-logs/tree/main/guide/0516eb0e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
