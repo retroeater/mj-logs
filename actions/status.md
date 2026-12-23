@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 04:31 JST
+- 書き出した時刻: 2026-12-24 08:18 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 08:16 | workflow_dispatch | work/1224-aut | in_progress | #3367（51461756247） |  |
 | 2026-12-24 03:34 | workflow_dispatch | work/1223-aly-view | success | #3366（51408122523） | 1分20秒 |
 | 2026-12-24 03:33 | workflow_dispatch | work/1223-aly-view | success | #3365（51408035906） | 1分07秒 |
 | 2026-12-24 03:18 | workflow_dispatch | work/1224-prp-top | success | #3364（51404952781） | 1分05秒 |
 | 2026-12-24 03:14 | workflow_dispatch | work/1223-pfm-nav | success | #3363（51404068073） | 1分13秒 |
-| 2026-12-24 03:08 | workflow_dispatch | work/1224-mbf | success | #3362（51402824806） | 1分30秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 08:17 | check_run | cloudflare | skipped | #5304（51461857409） | 0分01秒 |
+| 2026-12-24 08:16 | workflow_dispatch | work/1224-aut | in_progress | #5303（51461748383） |  |
 | 2026-12-24 03:39 | check_run | cloudflare | skipped | #5302（51409145526） | 0分02秒 |
 | 2026-12-24 03:35 | check_run | cloudflare | skipped | #5301（51408357025） | 0分02秒 |
 | 2026-12-24 03:34 | check_run | cloudflare | skipped | #5300（51408206354） | 0分01秒 |
-| 2026-12-24 03:21 | check_run | cloudflare | skipped | #5299（51405479539） | 0分07秒 |
-| 2026-12-24 03:19 | check_run | cloudflare | skipped | #5298（51405090930） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -191,11 +191,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 08:16 | workflow_dispatch | work/1224-aut | in_progress | #24（51461752519） |  |
 | 2026-12-23 18:40 | workflow_dispatch | work/1223-aut-threat | success | #23（51300417478） | 2分03秒 |
 | 2026-12-23 18:37 | workflow_dispatch | work/1223-aut-threat | success | #22（51299857049） | 1分56秒 |
 | 2026-12-23 18:36 | workflow_dispatch | work/1223-aut-threat | success | #21（51299517003） | 1分27秒 |
 | 2026-12-23 18:33 | workflow_dispatch | work/1223-aut-threat | success | #20（51299040592） | 2分07秒 |
-| 2026-12-23 16:27 | workflow_dispatch | work/1223-aut-threat | success | #19（51276153771） | 1分08秒 |
 
 ## fetch-gsc.yml
 
