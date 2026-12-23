@@ -63,6 +63,52 @@ Chat-Ref: CHAT-1224-GDI-14
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。issue の指定は無し
+- 未マージの work/ ブランチの重なり: docs/notes/cloudflare.md は work/1223-abt（516・579行）・work/1223-tds（578行の追加）、docs/notes/github-actions.md は work/1103-ryo5（36行）・work/1223-aly-axe（135・155・405行の追加）。どれも直す行と別なので、重なりで外したものは無い。docs/notes/chat-routines.md を変えているものは無い
+
+### 1. docs/notes/cloudflare.md の語
+
+直した所:
+
+| 場所 | 前 | 後 | 意味 |
+|---|---|---|---|
+| Worker `mj-scheduler` の説明 | 予約実行を起動する Worker | 定期実行を起動する Worker | Worker からの起動 |
+| `HIT_D1_TOKEN` の行 | ほかの本と共有 | ほかのワークフローと共有 | ワークフロー |
+| 上限に達したときの表 | 予約実行の起動 | 定期実行の起動 | Worker からの起動 |
+| `mj-scheduler` が止まると | 予約実行の起動が全部止まり | 定期実行の起動が全部止まり | Worker からの起動 |
+| 同 | 起動の表の行 | スケジュールの行 | `schedule.json` |
+| 同 | run-daily が呼ぶ14本 | 14 のワークフロー | ワークフローの数 |
+| 同 | run-weekly の5本・run-monthly の7本 | 5 つのワークフロー・7 つのワークフロー | ワークフローの数 |
+| 同 | GitHub の予約実行なので遅れる | GitHub の cron 実行なので遅れる | mj-logs の `schedule` |
+| 同 | 保険が無い | フォールバック実行が無い | GitHub の `schedule` の備え |
+| 同 | 1日1回の予約実行だけになり | 1日1回の cron 実行だけになり | mj-logs の `schedule` |
+| 再開の手順 | 予約実行は止まったまま | 定期実行は止まったまま | Worker からの起動 |
+
+残した所:
+
+| 場所 | 語 | 理由 |
+|---|---|---|
+| `mj-scheduler` が止まると | 「予約実行の未実行」 | 朝の報告の節の名前の引用（`scripts/morning_report.py` が出す文字列） |
+| 各所 | 監視・ルール・ビルド・check-run・トークン・cron・ブランチを数える「本」 | ワークフローの数ではない |
+
+### 2. docs/notes/github-actions.md「run-daily.yml」の手動実行の項
+
+- 実物と一致: `run-daily.yml` の `saikyo` は `regenerate: true` を必ず渡し、`regenerate-saikyo.yml` は手動実行なら曜日に関係なく再生成へ進み、`regenerate-page.yml` を `dry_run` なしで呼ぶ（差分は実行ブランチにコミット）。ABEMA の更新は `dry_run`、ほかのワークフローはドライランか書かない入力
+- 前: 「手動実行（`scheduled` なし）はドライランだけ。各ワークフローに件数だけ・dry-run の入力を渡す（`regenerate-saikyo` だけは曜日に関係なく再生成し、差分があれば実行ブランチにコミットする）。」
+- 後: 「手動実行（`scheduled` なし）は、`regenerate-saikyo` の再生成だけが例外で差分をコミットし、ほかのワークフローはドライラン（件数だけ・dry-run の入力を渡す）。`regenerate-saikyo` は曜日に関係なく再生成し、差分があれば実行ブランチにコミットする。」
+
+### 3. docs/notes/chat-routines.md の「事例は同じ節」
+
+3か所とも、指す先に事例があることを読んで確かめてから、節の名前の参照に直した。
+
+| 項 | 指す先 | 事例 |
+|---|---|---|
+| 用意できない素材 | handover-archive-2026.md の MAP の節 | スマホの共有リンクの素材が無く、CHAT-1208-MAP-03 が判断待ちで止まった |
+| 初版の xlsx | docs/decisions/operations.md の CHAT-1209-RYO-18 の節の振り返りの (iii) | 日付の列を文字列の書式にせず、書式の変更と38行の確かめを頼んだ |
+| robots.txt | handover-archive-2026.md の PRP の節 | note の robots.txt が RSS を禁じていて、CHAT-1209-PRP-138 が止まった |
+
 <!-- guide-links -->
 ---
 
