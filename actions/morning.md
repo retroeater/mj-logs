@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 03:47 JST（見た範囲: 2026-12-23 01:47 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 04:05 JST（見た範囲: 2026-12-23 02:05 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -37,6 +37,7 @@
 - 2026-12-24 01:25 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51381214275
 - 2026-12-24 02:04 check-assets.yml failure（workflow_dispatch・work/1223-aut-daily）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51389552533
 - 2026-12-24 02:57 regenerate-page.yml failure（workflow_dispatch・work/1224-prp-top）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51400610140
+- 2026-12-24 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare）ジョブ「xcyber / fetch」 https://github.com/retroeater/mj/actions/runs/51413361502
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -75,8 +76,8 @@
 
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - 【新】#713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
-- 【新】#691 /live の掲載の保留（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/691
-- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/679
+- 【新】#691 /live の掲載の保留（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/691
+- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/679
 - 【新】#572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-19） https://github.com/retroeater/mj/issues/545
@@ -114,54 +115,88 @@
   >
   > If you maintain a critical open source project, you can sign up for free here: https://t.co/aonfpNG3WO
   - リンク: https://red.anthropic.com/oss-scanner/
+- 2026-12-23 05:00 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135465622318596371
+  > On the Messages API, Claude can now keep working on problems that are too big for one response.
+  >
+  > With resumable messages, when a response pauses because it hit its output or time limit, Claude can pick up where it stopped.
+- 2026-12-23 05:00 JST @claudedevs（返信） https://x.com/claudedevs/status/2135465623669162198
+  > Use it for your hardest problems, like deep research and analysis, where output may not fit in one response.
+  >
+  > Each resume is a new request, so your prompt and the earlier output are billed as input.
+- 2026-12-23 05:00 JST @claudedevs（返信） https://x.com/claudedevs/status/2135465625787195509
+  > To get started, turn on resumable messages in your request, then send back the token from each paused response until the turn ends. Our latest SDKs can do this for you.
+  >
+  > It’s in public beta on the Messages API. Docs: https://t.co/F4vgJDGtA0
+  - リンク: https://platform.claude.com/docs/en/build-with-claude/resumption
+- 2026-12-23 06:08 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135482569533657371
+  > You can now use your camera and microphone in artifacts! 
+  >
+  > Build apps that follow your movement, respond to your voice, react to music, and more.
+  >
+  > Each artifact asks for access first. Available on web and desktop for all plans (opt-in for Enterprise).
+- 2026-12-23 06:08 JST @claudedevs（返信） https://x.com/claudedevs/status/2135482570972250416
+  > .@maxleiter built this snowboarding game with Claude Opus 5.6, using code and 3D software. You don’t need 5.6 to use the camera or mic in your own artifacts. https://t.co/pnEdkg6Cx1
+  - リンク: https://x.com/ClaudeDevs/status/2135482570972250416/video/1
+- 2026-12-23 07:08 JST @claudeai（投稿） https://x.com/claudeai/status/2135497794446372898
+  > Claude 3D Builds is now in beta. Describe an object, try it out in a simulation, then print it or build it yourself. Here’s what people are already making:
+  >
+  > A winged unicorn toy. Push it along, and the gears make its legs trot and its wings flap. https://t.co/gtSOl9xmiN
+  - リンク: https://x.com/claudeai/status/2135497794446372898/video/1
+  - リンク: https://x.com/claudeai/status/2135497794446372898/video/2
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497796354556313
+  > A design for a pop-up Christmas card, with a tree and a little house inside. https://t.co/g7Sh5Y0c2h
+  - リンク: https://x.com/claudeai/status/2135497796354556313/video/1
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497798241992825
+  > A shy octopus. When your hand gets close, it hides in its shell. https://t.co/8PKmTn8LVT
+  - リンク: https://x.com/claudeai/status/2135497798241992825/video/1
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497799705993541
+  > A design for an aquarium where digital fish look like they're floating in midair, by @_re_pete. Based on OpenGhost by Xander Chin. https://t.co/8vk3XyB5mX
+  - リンク: https://x.com/claudeai/status/2135497799705993541/video/1
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497801761173695
+  > A dragon made with printer paper, scissors and tape. https://t.co/jO4DD6P6Sx
+  - リンク: https://x.com/claudeai/status/2135497801761173695/photo/1
+  - リンク: https://x.com/claudeai/status/2135497801761173695/photo/2
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497804424622165
+  > A design for a mechanical lotus. Twist the ring on the base, and three layers of petals open in a spiral. https://t.co/h1pohcPkaQ
+  - リンク: https://x.com/claudeai/status/2135497804424622165/video/1
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497806341165130
+  > A set of tiny ornaments by @0xaneri, hung on a virtual tree to see how they look. https://t.co/OBK0QcZoHi
+  - リンク: https://x.com/claudeai/status/2135497806341165130/video/1
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497807557697743
+  > A design for a cat climbing wall by @TylerNishida, mocked up in his own home. https://t.co/M2mCJB4b6C
+  - リンク: https://x.com/claudeai/status/2135497807557697743/video/1
+  - リンク: https://x.com/claudeai/status/2135497807557697743/video/2
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497810346922182
+  > A design for a chess set hidden inside The Odyssey, by @0xaneri. The knights are Trojan horses, and the pieces have Greek details like fluted columns. https://t.co/PKdN5G5pul
+  - リンク: https://x.com/claudeai/status/2135497810346922182/video/1
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497812338995303
+  > A design for a wall-mounted LED display case. Pull it apart to see how the pieces fit. https://t.co/dyWX3tTu24
+  - リンク: https://x.com/claudeai/status/2135497812338995303/photo/1
+  - リンク: https://x.com/claudeai/status/2135497812338995303/photo/2
+  - リンク: https://x.com/claudeai/status/2135497812338995303/photo/3
+  - リンク: https://x.com/claudeai/status/2135497812338995303/photo/4
+- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497814029594905
+  > Claude 3D Builds is in beta on Pro, Max, and Ultra: https://t.co/Wk4ItJgoO3
+  >
+  > What are you going to build?
+  - リンク: https://claude.ai/new/3d-builds
+- 2026-12-23 08:00 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135510706996854821
+  > it's snowing on Claude FM ❄️
+  >
+  > grab a blanket and get cozy with Clawd
+  >
+  > https://t.co/XIy3hskN9i https://t.co/JWUumXthdW
+  - リンク: https://www.youtube.com/watch?v=tRsQsTMvPNg
+  - リンク: https://x.com/ClaudeDevs/status/2135510706996854821/video/1
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。行頭の【新】は取得日に初めて現れたエントリ〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
-- ページの最新のエントリ: 2026-12-22（読めた総数 392件）
-- 【新】2026-12-14 /eval-builder でコードレビューを調整 https://claude.com/ja/changelog/eval-builder-for-code-review-beta
-  - 分類: 段階 ベータ版／製品 Claude Code／部門 エンジニアリング／プラン 個人・Team・Enterprise
-  > Claude Code でベータ版として利用可能になった /eval-builder は、過去のバグのうち /code-review で検出できていたものを示します。これをもとに /code-review のルールを調整できます。
-- 【新】2026-12-16 Console API keys can now only view and test telemetry destinations https://claude.com/ja/changelog/api-keys-view-telemetry-destinations
-  - 分類: 製品 Claude Platform／部門 IT および管理者／プラン API
-  > To add, change, or delete a telemetry destination, you now use the Console, an admin sign-in to the ant CLI, or a service account's admin token instead of a Console API key.
-- 【新】2026-12-21 The experimental advisor in Claude Code turns off in January https://claude.com/ja/changelog/claude-code-advisor-turns-off-by-default
-  - 分類: 段階 非推奨／製品 Claude Code／プラン 個人・Team・Enterprise・API
-  > Starting January 5, 2027, the experimental advisor feature turns off when you use Claude Code through Anthropic's own API and apps, and for now you can turn it back on with an environment variable.
-- 2026-12-21 Admin API が Claude Academy の受講登録情報を返すようになりました https://claude.com/ja/changelog/academy-enrollments-in-the-admin-api
-  - 分類: 段階 一般提供中／製品 Claude／機能 管理者コントロール／部門 IT および管理者／プラン Enterprise
-  > Admin API を通じて、対象となる Claude Enterprise 組織は、組織にカウントされるコースについて、現在のメンバーの Claude Academy の受講登録、ステータス、修了日を読み取れるようになりました。
-- 【新】2026-12-21 Claude Opus 5.6 と Claude Sonnet 5.6 https://claude.com/ja/changelog/claude-opus-5-6-and-sonnet-5-6
-  - 分類: 段階 一般提供中／製品 Claude・Claude Platform・Claude Code／モデル Claude Opus・Claude Sonnet／プラン 個人・Team・Enterprise・API
-  > 日常的なコーディングや専門的な業務に向けた、より賢いモデルである Claude Opus 5.6 と Claude Sonnet 5.6 が利用可能になりました。
-- 【新】2026-12-21 Claude 3D Builds を発表、ベータ版で提供開始 https://claude.com/ja/changelog/design-3d-parts-in-claude
-  - 分類: 段階 ベータ版／製品 Claude／プラン 個人
-  > 作りたいものを説明すると、Claude が 3D モデルを設計します。そのモデルを調整・テストして、実際に製作できます。
-- 【新】2026-12-21 Claude Opus 5.6 と Claude Sonnet 5.6 で思考の要約がストリーミングされなくなりました https://claude.com/ja/changelog/thinking-summaries-no-longer-stream
-  - 分類: 製品 Claude Platform／モデル Claude Opus・Claude Sonnet／部門 エンジニアリング／プラン API
-  > Claude Opus 5.6 と Claude Sonnet 5.6 では、Claude の思考の要約がそれぞれ一度にまとめて届くようになりました。
-- 【新】2026-12-21 Claude Opus 5.6 と Claude Sonnet 5.6 における構造化出力の変更 https://claude.com/ja/changelog/structured-outputs-v2
-  - 分類: 製品 Claude Platform／モデル Claude Opus・Claude Sonnet／部門 エンジニアリング／プラン API
-  > Claude Opus 5.6 および Claude Sonnet 5.6 では、構造化出力によるスキーマとの一致が保証されなくなったため、モデルを切り替える前にアプリを更新してください。
-- 【新】2026-12-21 Claude Sonnet 5.6 では思考が常にオンになります https://claude.com/ja/changelog/claude-sonnet-5-6-thinking-always-on
-  - 分類: 製品 Claude Platform／モデル Claude Sonnet／部門 エンジニアリング／プラン API
-  > Claude Sonnet 5.6 では思考が常にオンになっているため、切り替える前に、事前の思考をスキップするリクエストをすべて更新してください。
-- 【新】2026-12-21 Claude Opus 5.6 ではデフォルトでデータ保持が必須に https://claude.com/ja/changelog/claude-opus-5-6-data-retention
-  - 分類: 製品 Claude Platform／モデル Claude Opus／部門 エンジニアリング／プラン API
-  > ゼロデータ保持（ZDR）をご利用の場合は、切り替える前に、ZDR を引き続き利用できる対象かどうかをご確認ください。
-- 【新】2026-12-21 Claude Opus 5.6 と Claude Sonnet 5.6 で時間の見積もりが向上 https://claude.com/ja/changelog/better-time-estimates
-  - 分類: 製品 Claude Platform／モデル Claude Opus・Claude Sonnet／部門 エンジニアリング／プラン API
-  > Claude Opus 5.6 と Claude Sonnet 5.6 は、自身の作業にかかる時間をより現実的に見積もるようになりました。
-- 【新】2026-12-21 Claude Duet でモデルとエフォートレベルを選択できるようになりました https://claude.com/ja/changelog/choose-claude-duet-model-on-more-plans
-  - 分類: 製品 Claude・Claude Duet／プラン 個人・Team
-  > Pro、Max、Ultra プラン、および組織で許可されている場合は Team プランで、Claude Duet のモデルとエフォートレベルを選択できます。
-- 【新】2026-12-22 プロジェクト同士でメッセージをやり取りできるようになりました https://claude.com/ja/changelog/projects-can-message-each-other
-  - 分類: 段階 ベータ版／製品 Claude・Claude Code／機能 プロジェクト／プラン 個人
-  > あるプロジェクトから他のプロジェクトにメッセージを送信できるようになりました。Pro、Max、Ultra プランでベータ版として提供しています。
+- 取得できず（接続できず（gaierror））
 
 ## 12. Claude の公式ブログ（https://claude.dev/rss.xml の RSS。公開日が取得日〈JST〉の3日前以降の記事を古い順に。行頭の【新】は取得日に初めて現れた記事〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はフィードの最新の記事の日付と読めた総数。「なし」は対象の記事なし、「取得できず」は取れなかった日）
 
 - フィードの最新の記事: 2026-12-21（読めた総数 25件）
-- 【新】2026-12-21 Getting the most out of Opus 5.6 https://claude.dev/blog/getting-the-most-out-of-opus-5-6/
+- 2026-12-21 Getting the most out of Opus 5.6 https://claude.dev/blog/getting-the-most-out-of-opus-5-6/
   > How to hand Opus 5.6 bigger jobs, work from drawings and screenshots, and keep long runs in check.
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
@@ -200,18 +235,22 @@
 
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 933件（A 10・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）（2026-12-23 の時点）
 - 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-23 の時点）
-- /live の掲載の保留: 5件（2026-12-23 の時点） https://github.com/retroeater/mj/issues/691
-- ログの毎日確かめる投稿: 11件（2026-12-23 の時点） https://github.com/retroeater/mj/issues/679
+- /live の掲載の保留: 6件 https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 11件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 1,322件（うち今日以降 454件）（2026-12-23 の時点）
 - 最強戦の【3】手動補正で、卓に当たらない行: 取得できず（件数が無い）
 - 結果の反映待ち（決勝・決定戦の翌朝から）: 取得できず（件数が無い）
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 
-- 取得できず（取得のジョブのログに結果の行が無い）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51143136118
+- 11件（うち直近24時間 11件、本文・リンクに語が見つからない 0件）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51413361502
 
 ## 17. 脅威情報（直近72時間に公開・更新された項目の件数。情報源は番号で書き、中身はここに書かない。取得は run-daily.yml のジョブ xcyber。「取得できず」は取れなかった日で、0件とは別）
 
-- 一覧を読めず（取得のジョブのログに結果の行が無い）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51143136118
+- 情報源1: 直近72時間 1件・一番新しい項目 2026-12-22（全269件）
+- 情報源2: 直近72時間 1件・一番新しい項目 2026-12-22（全30件）
+- 情報源3: 直近72時間 0件・一番新しい項目 2026-12-09（全10件）
+- 情報源4: 直近72時間 0件・一番新しい項目 2026-12-18（全20件）
+- 情報源5: 直近72時間 0件・一番新しい項目 2026-12-18（全100件）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51413361502
