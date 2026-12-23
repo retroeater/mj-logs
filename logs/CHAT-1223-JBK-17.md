@@ -67,6 +67,20 @@ Chat-Ref: CHAT-1223-JBK-17
 
 - 0章: 指示欄の末尾が指示文の最後の行と一致することを確かめた。Chat-Ref の重複なし（コミット・ログとも）。冒頭の雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は揃っている。`XXX`（JBK）は既存の系列の続き
 - 作業ブランチ: work/1223-jbk はローカル・リモートとも無かったので `git checkout -b work/1223-jbk origin/cloudflare` で作った
+- 手順1:
+  - #576: Open（ラベル「分野: UI/UX」）。他のセッションの着手中のコメントは無い（直近は 2026-12-16 の CHAT-1217-VDS-01 の結果）。本文の「段2のチェックリスト」は docs/new-page-checklist.md の今の段2より古い形（効果の見方・共有ボタン・canonical の基準の行が無い）。進め方は今の new-page-checklist.md に従う。着手中のコメントを書いた
+  - #580（新しい回の知らせ）: Closed。#564（Actions の整理）: Open
+  - 公開で変えるファイルの出発点は #576 の 2026-12-09 のコメント（CHAT-1209-JBK-15 が写したもの）
+  - 未マージの work/ で study の周りのファイルに触れるもの（`git branch -r --no-merged origin/cloudflare` で確かめ直した）:
+    - work/1221-top: `assets/nav.js`・`docs/notes/static-generation.md`・`llms.txt`・`navbar.js`・`scripts/tests/test_navbar.py`・`sitemap-pages.xml`
+    - work/1223-abt: 上と同じに加えて `_redirects`・`scripts/regenerate.py`
+    - work/1223-gmf: `docs/notes/video-study.md`（と自分のログのフォルダの画像）
+    - work/1221-eks: `sitemap-mtsuku.xml`・`sitemap-wayhome.xml`（`sitemap-study.xml` は無い）
+    - work/1223-mbf: 今は `docs/notes/redirects.md` を変えていない（前提の「要確認」と食い違い。止まる条件には当たらない）
+    - navbar.js: work/1221-top・work/1223-abt の差分は、NAV_ITEMS の末尾（「良栄」の後）に1行足すことと、コメントの1行・分岐のコメントの書き換え。「番組」の並びの行には触れていない（止まらない）
+  - 最上位のフォルダ `study`: `navbar.js` の分岐（`/^\/(wayhome|exam|mtsuku|study|live)\//`）、`assets/nav.js` の `ASK_SECTION_DIRS`、`workers/ask/src/ask.mjs` の `SECTIONS`、`docs/notes/ask-worker.md` の表に入っている。足すものは無い
+  - `regenerate-page.yml` の手動実行: run 51212038540（ref は work/1223-jbk、`check: true`、`target_page: study study_episodes`）が success。`check: 止まるページなし`。study・study_episodes とも「検査: 通りました（40回）」、警告は各3件（「別名」の行で変換後がシートに無い3件。生成は止まらない。名前はログに写さない）
+  - 生徒の名前の入った回: 0/40（ジョブのログ「生徒の写真: 生徒の名前を入れた回はありません」）。名前は入った回から順に出す決定（2026-12-09）のとおり、0回でも進める
 
 ## 報告
 
