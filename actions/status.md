@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 09:12 JST
+- 書き出した時刻: 2026-12-23 09:15 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 09:14 | workflow_dispatch | work/1223-aiv-utm | in_progress | #3183（51206070482） |  |
 | 2026-12-23 09:08 | workflow_dispatch | work/1223-aiv-utm | success | #3182（51204860637） | 1分04秒 |
 | 2026-12-23 09:04 | workflow_dispatch | work/1221-eks | success | #3181（51204213624） | 1分09秒 |
 | 2026-12-23 08:57 | workflow_dispatch | work/1223-yta-prune | success | #3180（51202975591） | 1分07秒 |
 | 2026-12-23 08:52 | workflow_dispatch | work/1223-aiv-utm | success | #3179（51202155136） | 0分56秒 |
-| 2026-12-23 08:52 | workflow_dispatch | work/1223-yta-prune | success | #3178（51202097327） | 0分59秒 |
 
 ## check-build-failure.yml
 
@@ -227,7 +227,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 09:08 | workflow_dispatch | work/1223-aiv-utm | in_progress | #60（51204864311） |  |
+| 2026-12-23 09:08 | workflow_dispatch | work/1223-aiv-utm | success | #60（51204864311） | 6分05秒 |
 | 2026-12-23 09:07 | workflow_dispatch | work/1223-aiv-utm | success | #59（51204782192） | 3分58秒 |
 | 2026-12-23 09:03 | workflow_dispatch | work/1223-aiv-utm | success | #58（51203996957） | 3分42秒 |
 | 2026-12-23 08:58 | workflow_dispatch | work/1223-aiv-utm | failure | #57（51203096628） | 4分38秒 |
