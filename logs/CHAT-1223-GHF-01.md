@@ -163,21 +163,22 @@ REST で 12/20〜12/23 02:50（JST）の実行 169回とジョブのログを読
 - その後に進んだ分はログ1本だけだったので、取り込んで push した。cloudflare へ `a72c328b32..424e9e9eb9`
 - 直しがそろった後の8回: 42・45・46・49・56・57・57・63秒。60秒以内は7回（直す前は133回中16回）。遅い側の4回は 56・57・57・63秒
 - 減る分の見込みの直し: 遅い側は 12/23 の49回のうち18回（37%）。その4回に1回が60秒を超えるとすると全体の約1割で、133回の課金は 250 → 約145分（1日 約33分、月 約 $6）。見込みで、実測ではない（遅い側は4回しか測っていない）
+- 2026-12-23: 平野さんの回答は案A（このまま終える。CHAT-1223-GHF-04 で記録）。答える前の「判断が必要なこと」は次のとおりだった
+    - 直した後の8回のうち7回は60秒以内、遅い側のランナーに当たった1回が63秒（課金2分）だった。残りをどうするか
+      - 案A（推奨）: このまま終える。残る2分の回は約1割の見込みで、なくして減るのは 1日 約4分・月 約 $0.7
+      - 案B: 子のプロセスを何度も起動するテスト（test_sync_all_logs・test_regenerate、各4秒前後）を、同じプロセスで呼ぶ形に作り替える。遅い側で数秒縮む見込み（減る分は案A の約4分が上限）。実際の起動のしかたを確かめる範囲が一部減る
+      - 案C: `ubuntu-slim` へ替える。1回だけ測って 162秒 = 3分で、費用は `ubuntu-latest` の1分と同じ（2分の回だけ安くなる。減る分は案A の約4分が上限）。マージの待ちが約3倍になる
 
 ## 報告
 
-- 状態: 判断待ち（直しはマージ済み。遅いランナーの回が60秒をわずかに超えることがある）
+- 状態: 完了
 - ブランチ: work/1223-ghf-check
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GHF-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/a72c328b32...424e9e9eb9
 - 確認用URL: なし（ページの見た目・生成物を変えない作業）
 - マージ: 済（424e9e9eb9）
 - issue: #564（結果 https://github.com/retroeater/mj/issues/564#issuecomment-7962584738 ）
-- 判断が必要なこと:
-  - 直した後の8回のうち7回は60秒以内、遅い側のランナーに当たった1回が63秒（課金2分）だった。残りをどうするか
-    - 案A（推奨）: このまま終える。残る2分の回は約1割の見込みで、なくして減るのは 1日 約4分・月 約 $0.7
-    - 案B: 子のプロセスを何度も起動するテスト（test_sync_all_logs・test_regenerate、各4秒前後）を、同じプロセスで呼ぶ形に作り替える。遅い側で数秒縮む見込み（減る分は案A の約4分が上限）。実際の起動のしかたを確かめる範囲が一部減る
-    - 案C: `ubuntu-slim` へ替える。1回だけ測って 162秒 = 3分で、費用は `ubuntu-latest` の1分と同じ（2分の回だけ安くなる。減る分は案A の約4分が上限）。マージの待ちが約3倍になる
+- 判断が必要なこと: なし（回答: 案A、2026-12-23）
 - 未確認の項目:
   - 減る分は見込みで、マージ後のほかの指示の実行では確かめていない。テストが今の速さ（3日で約320件）で増えると、余裕はまた無くなる
   - CHAT-1220-WKP-75 の決定「node と git を使う Python のテストを軽くすること（b）はしない」のうち、node の分は今回の決定と手順2が新しいとみて直した（git の分は変えていない）
@@ -187,10 +188,10 @@ REST で 12/20〜12/23 02:50（JST）の実行 169回とジョブのログを読
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a72c328b）: https://github.com/retroeater/mj-logs/tree/main/guide/a72c328b
+ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a72c328b/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/347278a9.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
