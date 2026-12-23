@@ -55,13 +55,61 @@ Chat-Ref: CHAT-1223-WKP-86
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット・識別子の重複・指示文の切れ・#564 の state（open）は問題なし
+- 着手時に表の同じ行を変えていた未マージのブランチ: `work/1103-ryo5`（`fetch-x-posts.yml` の行）・`work/1223-slm`（`research-candidates.yml` の行）。止まる条件のとおり2行を外して進めた。作業中に `work/1223-slm` が cloudflare に入ったので、`research-candidates.yml` の行は短くした
+
+### したこと
+
+- 表を4列（ワークフロー・いつ動くか・何をするか・説明）にした
+- 外した中身の行き先
+  - 説明が既にある文書: saikyo-page-design.md・abema-book.md・live-channel-write.md・yotei-sheet.md・sns-book.md・books-calendar.md・redirects.md・video-wayhome.md・video-study.md・ask-worker.md・security.md・sheets-reader.md・research-candidates.md・branch-operations.md・cloudflare.md・scheduler-worker.md と、github-actions.md の「regenerate-page.yml」「run-daily.yml」「run-weekly.yml・run-monthly.yml」の節
+  - 説明が無かったもの（check-assets・check-meibo・cleanup-branches・convert-x-posts・fetch-cyber-forecast・fetch-gsc・fetch-youtube・import-houou-ampai・mark-issue-events）と起動の時刻の経緯: github-actions.md の新しい節「ワークフローごとの詳しい仕様」
+- はじめは新しい文書 `docs/notes/workflow-details.md` にしたが、`test_handover_notes_table.py` が docs/handover.md の表への追記を求めて落ちた。handover.md はこの指示で変えないので、同じ文書の節に移した
+- 参照の直し: cloudflare.md（確かめた run の番号を本文へ）・branch-operations.md・books-calendar.md・github-actions.md の「共通の部品」。見出し「ワークフローの一覧」は残したので、CLAUDE.md・handover.md・`.claude/rules/workflows.md`・static-generation.md からの参照は切れていない
+- 1行200字の上限を `test_workflows_table.py` に足した。直す前の表では 34行のうち31行が落ちる（除いた2行と regenerate-sitemap を除く全部）。今の除外は `fetch-x-posts.yml` だけ
+
+### 実物に合わせて直した記述
+
+- import-houou-ampai: 入力 `source`（ampai / csv）が抜けていた
+- update-live-channel: 作り直す対象に `top_page` が抜けていた。`sync-yotei.yml` を「最後に」呼ぶとあったが、再生成と並行
+- convert-x-posts: 確かめる投稿の節「駅が駅の一覧に無い投稿」と、`all` も issue の本文を返すことが抜けていた
+- regenerate-sitemap: 手動実行が抜けていた
+- sns-book.md: 毎日の更新の起動が「Worker から 04:10」のままだった（2026-10-16 から run-daily）
+
+### 取り込みの衝突
+
+origin/cloudflare の取り込みで、github-actions.md の表が衝突した。相手が足したのは `research-candidates.yml` の行の「`ignore_hit_rate`（既定偽: 20件以上調べて当たりが 5% 未満なら止まる。真なら止めない）・」だけ。research-candidates.md に同じ説明（続けるときは入力 `ignore_hit_rate`）が入っていたので、表には足さずに行を短くした。
+
+### 検証
+
+- テスト: Python 4,104件・JS 439件が通った（取り込みの後）
+- 表の大きさ（python の len）は `## 報告` の「表の前と後」
+- 検査（check-assets.yml）: https://github.com/retroeater/mj/actions/runs/51213694576 success（fbae261d67）
+
+### レビュー（作業の文脈を持たないサブエージェント。34行を行ごとに突き合わせた）
+
+往復2回と追加の1回。**抜けは最後に0件。**
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目・抜け: sync-yotei の「#564 の段③-3」 | 直した（3b22951430） |
+| 1回目・抜け: fetch-redirect-counts の対象の AI の一覧 | 直した（同） |
+| 1回目・誤り: regenerate-sitemap の手動実行、`scheduled` が付く範囲、sync-yotei を呼ぶ順 | 直した（同） |
+| 1回目・提案5件 | 4件を直した。表の行から節の中の見出しを直に指す案は、節の見出しがワークフロー名なので見送り |
+| 2回目・誤り: 短くしていない行の注記の列の名前 | 直した（fbae261d67） |
+| 追加の1回: research-candidates の行（取り込みの後に短くした分） | 抜け0件・指摘なし |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
+ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d05af98a.md
