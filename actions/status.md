@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 12:26 JST
+- 書き出した時刻: 2026-12-23 12:30 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | in_progress | #3231（51237490972） |  |
-| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | in_progress | #3230（51237393996） |  |
-| 2026-12-23 12:22 | workflow_dispatch | work/1223-ops | success | #3229（51236981838） | 1分09秒 |
-| 2026-12-23 12:21 | workflow_dispatch | work/1223-ops | success | #3228（51236864746） | 1分16秒 |
-| 2026-12-23 12:20 | workflow_dispatch | work/1223-gdi-split | success | #3227（51236694375） | 0分50秒 |
+| 2026-12-23 12:29 | workflow_dispatch | work/1223-cap-batch | in_progress | #3234（51238037597） |  |
+| 2026-12-23 12:27 | workflow_dispatch | work/1223-yta-expire | success | #3233（51237841241） | 1分02秒 |
+| 2026-12-23 12:26 | workflow_dispatch | work/1223-aly-op | success | #3232（51237584332） | 0分58秒 |
+| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | success | #3231（51237490972） | 0分52秒 |
+| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | success | #3230（51237393996） | 1分09秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:24 | check_run | cloudflare | skipped | #4985（51237234974） | 0分11秒 |
-| 2026-12-23 12:23 | check_run | cloudflare | skipped | #4984（51237203734） | 0分07秒 |
-| 2026-12-23 12:23 | check_run | cloudflare | skipped | #4983（51237107983） | 0分01秒 |
-| 2026-12-23 12:23 | check_run | cloudflare | skipped | #4982（51237106014） | 0分01秒 |
-| 2026-12-23 12:23 | check_run | cloudflare | skipped | #4981（51237087746） | 0分01秒 |
+| 2026-12-23 12:29 | check_run | cloudflare | skipped | #4994（51238119354） | 0分00秒 |
+| 2026-12-23 12:29 | check_run | cloudflare | skipped | #4993（51238044171） | 0分09秒 |
+| 2026-12-23 12:28 | check_run | cloudflare | skipped | #4992（51237955052） | 0分01秒 |
+| 2026-12-23 12:28 | check_run | cloudflare | skipped | #4991（51237954194） | 0分01秒 |
+| 2026-12-23 12:28 | check_run | cloudflare | skipped | #4990（51237952231） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -191,11 +191,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 12:28 | workflow_dispatch | work/1223-xpi-ego | in_progress | #11（51237968559） |  |
 | 2026-12-23 00:42 | workflow_dispatch | work/1222-slm | success | #10（51099107746） | 0分38秒 |
 | 2026-12-19 08:42 | workflow_dispatch | work/1219-cbl | success | #9（50412333344） | 0分29秒 |
 | 2026-12-17 09:03 | workflow_dispatch | work/1217-cbl | success | #8（49937586061） | 0分16秒 |
 | 2026-12-17 07:36 | workflow_dispatch | work/1217-cbl | success | #7（49922533117） | 0分18秒 |
-| 2026-12-17 07:35 | workflow_dispatch | work/1217-cbl | success | #6（49922437294） | 0分17秒 |
 
 ## fetch-gsc.yml
 
@@ -315,13 +315,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 12:27 | push | cloudflare | success | #1670（51237838882） | 2分22秒 |
 | 2026-12-23 12:14 | workflow_dispatch | work/1223-tds | success | #1669（51235689475） | 1分21秒 |
 | 2026-12-23 12:11 | workflow_dispatch | work/1223-aiv-lead | success | #1668（51235291662） | 0分57秒 |
 | 2026-12-23 12:02 | workflow_dispatch | work/1223-aly-op | success | #1667（51233823475） | 3分02秒 |
 | 2026-12-23 12:02 | workflow_dispatch | work/1223-aut-sheets | success | #1666（51233753959） | 8分26秒 |
-| 2026-12-23 12:01 | workflow_dispatch | work/1223-aut-sheets | failure | #1665（51233633023） | 0分23秒 |
-
-- #1665 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
@@ -343,11 +341,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 12:27 | push | cloudflare | success | #249（51237838857） | 0分32秒 |
 | 2026-12-23 10:43 | push | cloudflare | success | #248（51221165999） | 0分27秒 |
 | 2026-12-23 10:01 | workflow_dispatch | work/1223-jbk | success | #247（51214117774） | 1分32秒 |
 | 2026-12-23 08:47 | push | cloudflare | success | #246（51201225993） | 0分19秒 |
 | 2026-12-23 08:36 | push | cloudflare | success | #245（51199332471） | 0分52秒 |
-| 2026-12-23 08:30 | push | cloudflare | success | #244（51198107265） | 0分32秒 |
 
 ## research-candidates.yml
 
@@ -356,11 +354,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | in_progress | #298（51237515917） |  |
+| 2026-12-23 12:27 | workflow_dispatch | work/1223-cap-batch | success | #300（51237839801） | 0分40秒 |
+| 2026-12-23 12:27 | workflow_dispatch | work/1223-cap-batch | success | #299（51237700011） | 0分33秒 |
+| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | success | #298（51237515917） | 0分53秒 |
 | 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | success | #297（51237397063） | 0分34秒 |
 | 2026-12-23 12:21 | workflow_dispatch | work/1223-cap-batch | success | #296（51236790317） | 0分39秒 |
-| 2026-12-23 12:19 | workflow_dispatch | work/1223-cap-batch | success | #295（51236510501） | 1分34秒 |
-| 2026-12-23 12:19 | workflow_dispatch | work/1223-cap-batch | cancelled | #294（51236434615） | 0分32秒 |
 
 ## run-daily.yml
 
@@ -488,7 +486,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:17 | workflow_dispatch | work/1223-yta-expire | in_progress | #150（51236143569） |  |
+| 2026-12-23 12:17 | workflow_dispatch | work/1223-yta-expire | success | #150（51236143569） | 10分27秒 |
 | 2026-12-23 12:15 | workflow_dispatch | work/1223-yta-expire | success | #149（51235824023） | 7分12秒 |
 | 2026-12-23 12:10 | workflow_dispatch | work/1223-yta-expire | success | #148（51235070239） | 5分42秒 |
 | 2026-12-23 10:24 | workflow_dispatch | work/1223-yta-recheck | success | #147（51218055527） | 4分28秒 |

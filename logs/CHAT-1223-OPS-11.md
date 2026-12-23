@@ -73,13 +73,95 @@ OPS のチャット（Opus 5.6 への切り替え、CHAT-1222-OPS-01〜CHAT-1223
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行の欠けは無し。同じ Chat-Ref のコミットは0件
+- `work/1223-ops` は CHAT-1223-OPS-10 で使ってマージ済みだったので、docs/notes/cloud-sessions.md「作業ブランチの用意」のとおり `git merge --ff-only origin/cloudflare` で 8331a07b3d まで進めた
+- 同じ論点の issue は、クローズ済みも含めて検索して無し。#426 は open で、他セッションの着手中コメントは無し
+- 「知見 → 選んだ層 → 理由」の表はある
+- **「マージ: 条件つき承認」だが、docs/notes/ の規則を足す変更は「止めるもの」（docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」）に当たるので、マージの前に判断待ちで止まる**
+- 続きの指示の本数: 6本目（CHAT-1222-OPS-06 → 07 → 08 → 09 → CHAT-1223-OPS-10 → この指示）
+- 未マージの work/ ブランチ: work/1223-gdi-split が docs/notes/chat-routines.md「申送り」の1行を変えている（別の箇所なので止まらない）。同じブランチは docs/decisions/operations.md から振り返りの記録を新しいファイルへ分ける作業で、この指示が operations.md の末尾に足す記録と、取り込みのときに重なることがある
+
+### 残り容量（作業ブランチの上で測った）
+
+- docs/notes/chat-side-operations.md: 22,767 バイト（警告域 25,600・上限 27,648）。直した後も同じ大きさ
+- docs/notes/chat-routines.md（63,158 バイト）と docs/notes/dojo-guest-calendar.md（27,423 バイト）には上限が無い
+
+### 注意 A・B の確かめ
+
+今の scripts/sync_dojo_calendar.py（CHAT-1222-OPS-09 の後に #503 などで変わっている）を読み、既存のテストの部品で、同期が作った予定を手で直した状態を作って動かした（API・カレンダーには触れない使い捨てのスクリプト）。どちらも実物と合っていた。
+
+| 場面 | 結果 |
+|---|---|
+| A1: 保留の印あり・入力なしで書き込む | 手で直した日も画像の名前に戻る。印は消える |
+| A2: 保留の印あり・翌日の定期実行（画像は同じ） | 何もしない。印は残る |
+| A3: 保留の印あり・次の月の初回を入力なしで書き込む | 次の月を足すのと同時に、当月の手で直した日も戻る |
+| A4: A3 と同じで「対象の月」だけを指定する | 次の月だけを足し、当月は変わらない |
+| B1: Last-Modified が無い日の定期実行（画像は同じ） | 「変わった」と扱い、API を呼び、手で直した日（変更1件）を自動で戻す |
+| B2: 無い日が続いた翌日 | 何もしない |
+| B3: Last-Modified が戻った日 | もう一度「変わった」と扱う。前回の値が空なので、自動では直さず保留にして通知する |
+
+- A の場所: `_sync_image()` の「書き込み済みの月・画像の指定なし・保留の印なし」のときだけ触らない条件（193行目）。印があると `plan_changes()` の変更をすべて書く
+- B の場所: `dojo_guest.last_modified()` は、ヘッダが無いと空文字を返す。`_sync_image()` は前回の値と違うかだけを見る（132行目）
+- 同じ趣旨の記述は無かった（「手で直した予定を書き戻すおそれがあった」は 2026-10-02 より前の動きの説明）
+
+### 直したこと
+
+docs/notes/dojo-guest-calendar.md「分かっていること・注意」に足した:
+
+> - **保留の印がある間に、入力なしで「カレンダーに書き込む」を付けて手動実行すると、同期が作った予定を手で直した分も画像の名前に戻る。** 保留の変更だけでなく、その月の当日以降をすべて保存した読み取り結果に合わせるため。印は、反映するか画像が差し替わるまで残る。
+>   次の月の初回だけを入れるときは「対象の月」を指定する（その月だけを見るので、当月は変わらない）。手で新しく作った予定は、どの場合も変わらない
+> - **連盟サイトが画像の Last-Modified を返さない日は、同じ画像でも「変わった」と扱う**（空の値を前回の値と比べるため）。読み直して通知し、書き込み済みの月の当日以降の変更が3件未満なら自動で直すので、手で直した分も画像の名前に戻る
+
+注意 A の避け方（「対象の月」を指定する）は、指示に無いが、確かめた動きなので1文足した。
+
+docs/notes/chat-routines.md「指示の種類ごとの確かめ」の「Claude API のモデルを替える指示」の項に足した:
+
+> 前回の状態（キャッシュ・保存した結果）を使う対象では、それが無いときの動きも確かめさせる（同じ入力でも「変わった」と扱い、書き換えることがある）。
+
+docs/notes/chat-side-operations.md「指示文の書き方・渡し方」: #677 の保留の行の「Sonnet 5.5」を「Sonnet 5.6」に置き換えた。範囲のほかの「Sonnet 5.5」は、過去の記録（handover-archive-2026.md）と、調べものが使うモデルの単価（research-candidates.md）で、#677 の保留を指すものは無かった。
+
+振り返りの記録（531 バイト）と決定は、docs/decisions/operations.md に書いた。
+
+### 検査
+
+- `python3 scripts/run_tests_parallel.py`: 4170件 OK、30秒
+- check-assets.yml の手動実行: 51236864746（3cb5a2c519）success、51236981838（ed795c75a2）success
+
+### issue
+
+- #426 に結果をコメントした: https://github.com/retroeater/mj/issues/426#issuecomment-7977757611
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-ops
+- ログ: https://github.com/retroeater/mj/blob/work/1223-ops/docs/logs/CHAT-1223-OPS-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-ops
+- 確認用URL: なし
+- マージ: 未（平野さんの判断待ち）
+- issue: #426（コメント。着手は解除した）
+- 足した・直した記述（文面は `## 経過` の「直したこと」）:
+  - docs/notes/dojo-guest-calendar.md: 注意 A・B の2点。どちらも今のコードで再現した。足さなかった注意は無い
+  - docs/notes/chat-routines.md: モデルを替える指示の項に、前回の状態が無いときの動きも確かめさせる一句
+  - docs/notes/chat-side-operations.md: 「Sonnet 5.5」→「Sonnet 5.6」の1か所
+  - docs/decisions/operations.md: 決定と振り返りの記録（531 バイト）
+- 判断が必要なこと:
+  - マージしてよいか（おすすめ: してよい）。変更は文書だけで、テストと検査は通っている。docs/notes/ の規則を足す変更は、「条件つき承認」でもマージせずに止める決まり（docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」）に当たるので止めた。よければ、このセッションに `マージ可 CHAT-1223-OPS-11` と貼る
+- 未確認の項目:
+  - 続きの指示が6本目（CHAT-1222-OPS-06 → 07 → 08 → 09 → CHAT-1223-OPS-10 → この指示）。申送りで終える指示なので、チャット側が知っていれば済む
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md

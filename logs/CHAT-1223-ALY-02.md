@@ -132,13 +132,31 @@ Chat-Ref: CHAT-1223-ALY-02
 | 一覧を押したまま打ち直すと、前の語の件数を先に読むことがある | 見送り。押しながら打つときだけで、最後に読む数は正しい |
 | 注釈に、枠が出ている間のことを足す | 直した |
 
+追加の1回（55097d8a3e の差分だけ）: 要修正なし
+
+| 指摘 | 扱い |
+|---|---|
+| 幅 1280px で枠が出ている間は、高さの最小が約 23.6px で 24px をわずかに下回る（Chromium。2回目の表の「PC は行の高さいっぱい」は不正確） | 案17 を外した（下） |
+
+### 案17 を外した理由
+- 止まる条件「24×24px に届かないアイコンが1件でも残る（案17 だけを外して残りを進める）」に、枠が出ている間の1個が当たる。通常の状態は満たしている
+
+  | 状態 | 押せる範囲の最小（全300個） |
+  |---|---|
+  | 通常（幅 360・390・1280px、Chromium・WebKitGTK） | 44×44.6・44×44.6・44×24.6px、重なり0 |
+  | キーボードのフォーカスの枠が出ている1個（Chromium） | 360・390px で 40×32.5px、1280px で 40×約23.6px |
+  | 同（WebKitGTK） | 約 16×17px（前と同じ） |
+
+- 枠が出ている間も広げたままにすると、枠が広げた面まで広がって見た目が変わる（もう1つの止まる条件）。試した3つの形（面を残す・SVG の線で広げる・枠を別の要素に描く）では両立しなかった
+- `style.css`・`style.min.css`・`test_rh_results_detail.py` は cloudflare の版に戻した（差なし）。案17 の形は 55097d8a3e にあり、入れるときはこの3ファイルの差分をそこから取れる
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
