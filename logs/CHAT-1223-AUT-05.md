@@ -68,6 +68,147 @@ Chat-Ref: CHAT-1223-AUT-05
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 識別子 `AUT`・同じ Chat-Ref: 全ブランチのコミットと `docs/logs/` の履歴に0件（`git fetch --unshallow` の後）
+- #790・#659・#699: open・コメント0件。着手中のコメントを残した
+- 未マージの work/ ブランチ12本に、`scripts/morning_report.py`・`scripts/lib/net_retry.py`・YouTube の3本を変えたものは無い。`docs/notes/github-actions.md`（work/1103-ryo5）と `docs/notes/static-generation.md`（work/1221-top・work/1222-pfm）は別の箇所。CHAT-1223-WKP-80 のブランチはまだ無かった
+- 事実の実物: run 34120434179・34123040103 は、開始 2026-09-07、ジョブ `check` の completed_at 2026-09-07T12:13:35Z・12:42:24Z、run の updated_at 2026-12-21T17:32:49Z・17:49:39Z で、指示文のとおり
+
+### 直した形と選んだ理由
+
+- 未報告（#790）: `unreported_logs()` の見出しを `cleanup_logs.outside_fences()` に通した。`cleanup_logs` は標準ライブラリだけを読み、import で何も動かないので、移さずに import した
+- 古い実行: `settle_runs()` を足し、窓の前に始まって updated_at が窓の中にある completed の実行だけ、updated_at をジョブの completed_at の最大に置き換えた写しで1〜4節を見る。`ended()`・`seconds()`・1節の一覧がどれも同じ値を使う。「ずっと前」の時間のしきい値は置かない（窓の境をまたぐ実行は数件で、正しい終了時刻に直しても載り方は変わらないため）。ジョブを引けない・終了時刻が無い実行は今までどおり載せる。元の dict は変えないので status.md・運行表・使用量は変わらない
+- 起動の表（#659）: 2節に行が出そうなときだけ `table_versions()` で `schedule.json` の版を git の履歴から読み、予定の時刻に cloudflare にあった版の行を当て直す（`last_due_by_versions()`）。「変更の前なら出さない」だけにせず前の表を当てたのは、変更前の表での本当の未実行を隠さないため
+  - cloudflare に入った時刻は git に無いので、版のコミットの時刻と、その版を含まない cloudflare の実行（既に引いてある一覧の `created_at`・`head_sha`）の最後の時刻の遅い方を使う。リポジトリの活動の API なら push の時刻そのものが取れるが、1ページ100件が約1日半分で、続きを引くには応答ヘッダのカーソルが要り `scripts/actions_status.py`（この指示の範囲の外）を変えることになるため使わなかった
+  - 新しいトークン・権限・ワークフローの変更は無い。mj-logs の sync-from-mj.yml は全履歴の blobless のクローンの中で動く（実物を読んで確かめた）。履歴を読めない・浅いクローンのときは今の表だけで見る
+- 5xx（#699）: `net_retry.call()` に `retry_statuses`（既定は空）を足し、YouTube の3本だけが `SERVER_ERRORS`（500・502・503・504）を渡す。回数・待ちは今のまま。再試行の表示と最後の例外に URL は出ない（テストで確かめた）
+- 文書: docs/notes/github-actions.md（morning.md の2節・3節の項）と docs/notes/static-generation.md（再試行の項）を動きに合わせた
+
+### 検証
+
+- 新しいテストを直す前のコード（origin/cloudflare の scripts）で回すと、誤検知3種類と 5xx のテストが落ちる（未報告2・古い実行2・起動の表3・5xx 2）。「当てない側」（変えていない行の未実行、窓の中の長い実行、終了時刻が取れない実行、表の変更の後の未実行、履歴が無いとき、4xx、net_retry の既定）は直す前も通る。日をまたいだ実行のテストは、はじめ所要の期待値がジョブの終了時刻（279分50秒）で直す前は落ちたため、行が載ることだけを見る形にした
+- 全テスト: `python3 scripts/run_tests_parallel.py` → `Ran 3846 tests`・`OK`。`node --test scripts/tests/js/*.test.js` → pass 375・fail 0
+- 実データの比べ: 2026-12-23 00:45 JST に REST で取った39ワークフロー・1,657件の実行と、mj-logs のログを、直す前と後の `morning_report.write()` に同じ時刻で渡した（使い捨てのスクリプト。飛ばしたページの添え書きは前後とも引いていない）。増えた行は「なし」だけ
+
+| 時刻 | 節 | 消えた行 | 理由 |
+|---|---|---|---|
+| 2026-12-23 00:45 JST | 3 | 2026-09-07 21:10 check-image-links.yml 所要 151522分17秒（run 34120434179） | 古い実行 |
+| 同 | 3 | 2026-09-07 21:39 check-image-links.yml 所要 151510分20秒（run 34123040103） | 古い実行 |
+| 同 | 4 | 2026-09-07 21:10 check-image-links.yml（run 34120434179）→「なし」 | 古い実行 |
+| 同 | 5 | CHAT-1218-BPR-05.md | #790 |
+| 同 | 5 | CHAT-1218-BPR-06.md | #790 |
+| 2026-11-03 04:30 JST（#659 の朝の再現） | 2 | 未実行: run-weekly.yml 予定 2026-11-02 03:00 →「なし」 | #659 |
+
+  - 1節は前後で同じ。3節の本当に長い実行2件（regenerate-page.yml 10分00秒・12分35秒）と、5節の実行中のログ2件（CHAT-1222-SLM-01・CHAT-1222-UIX-01）は残った
+  - 11/3 の再現は今ある実行・ログを使うため、3〜5節では上の表の12/23 と同じ行（run 2件・BPR 2本）が消えただけで、ほかの差は無い
+  - ジョブを引いた実行は 10件 → 12件（増えたのは古い実行の2件）。12/23 は2節に出る行が無く、起動の表の履歴は読まれない。11/3 の再現では読み取りに約1.6秒
+
+### 自己レビュー（サブエージェント）
+
+1回目（32a007dcaa まで）: マージを止める不具合なし、指摘2件・提案2件。
+
+| 指摘 | 扱い |
+|---|---|
+| updated_at が動いた古い実行が、窓を過ぎた後も3節の中央値の基準に約105日の所要で残り、長い実行を隠しうる（変更前からある。原因は今回の誤検知と同じ） | 直した（6b469ed4ec）。所要が1日以上（`BASE_MAX_SECONDS`）の実行を基準から外す |
+| 指示欄に閉じ忘れ・入れ子のコードブロックがあると、後ろの見出しが中とみなされ、未報告のログが隠れる（今回増えた経路） | 直した（6b469ed4ec）。閉じていないログは中の見出しも数える |
+| 提案: `git()`・`table_versions()` の使っていない引数 `root` | 直した（6b469ed4ec） |
+| 提案: `jobs_of` を `write()` の下の2か所にも使う | 見送り（既存の行は動きが変わらないので触らない） |
+
+直した後: 足したテスト2本は直す前（32a007dcaa）で落ち、直した後に通る。全テスト `Ran 3848 tests`・`OK`。実データの比べ（上の2つの時刻）の1〜5節は 32a007dcaa と同じ。
+
+### 並行の作業との重なり
+
+- 着手後に `work/1222-slm`（CHAT-1222-SLM-01）が `scripts/morning_report.py` の6節の見出し1行を変えた（a0b4cc231b、2026-12-23 00:41 JST）。同じ `render()` の中だが、この指示が変えた2節・3節とは別の箇所で、`git merge-tree` では自動で合わさる
+- `docs/notes/github-actions.md` は、morning.md の「2.」の項（この指示）と「6.」の項（SLM-01）が隣り合う行なので衝突する。後からマージする側は、「2.」の項はこの指示の版、「6.」の項は SLM-01 の版を採れば両立する
+
+2回目（6b469ed4ec だけ）: 挙動の指摘なし・提案なし。
+
+### check-assets（作業ブランチで手動実行）
+
+- 32a007dcaa: run 51100214559 success（1分10秒）
+- 6b469ed4ec: run 51101241736 success。この後のコミットはログと決定だけ
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-aut
+- ログ: https://github.com/retroeater/mj/blob/work/1223-aut/docs/logs/CHAT-1223-AUT-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aut
+- 確認用URL: なし（ページ・生成物は変えていない）
+- マージ: 未（平野さんの判断待ち）
+- issue: #790・#659・#699（結果をコメントした。open のまま）
+- 判断が必要なこと:
+  - `work/1223-aut` を cloudflare へマージしてよいか。外した項目は無く、朝の報告の誤検知3種類と YouTube の 5xx の再試行がすべて入っている
+  - マージしたら #790・#659・#699 を閉じてよいか
+- 未確認の項目:
+  - 本番の同期（mj-logs の sync-from-mj.yml）での動き。マージの後の最初の書き出しで、actions/morning.md の3〜5節から CHAT-1218-BPR-05・06 と、9/7 の実行（窓に残っていれば）が消えることをチャット側が見れば済む
+  - YouTube Data API の本物の 5xx での再試行（テストの偽の応答だけで確かめた。起きた朝の run-daily のログに「再試行 1/2: YouTube Data API …」が出る）
+  - 着手後に `work/1222-slm`（CHAT-1222-SLM-01）が `scripts/morning_report.py` の6節の見出し1行を変えた。変えた箇所は別でコードは自動で合わさるが、docs/notes/github-actions.md の隣り合う行が衝突するので、後からマージする側で両方の行を残す必要がある（「2.」の項はこの指示の版、「6.」の項は SLM-01 の版）
+- エラー: なし
+
+## 経過
+
+### 手順1（事実と重なり）
+
+- 着手の条件: origin/cloudflare の `count_waiting.py` に `OVERRIDES` があることを確かめた
+- 指示の「事実」は実物と一致（`event_of()`・`category()`・`KI_RE`・`KANJI_KI`、【2】の列、「タイトル」「タイトル戦」シートの読み方、#744 は open）
+- 同じ論点の issue は、クローズ済みを含めて無い（「反映待ち」「予定表」「タイトル 未反映」「決勝の結果」「結果の反映」で検索）。#744（女流桜花の第21期）・#365（WRC の第18期以降）は反映の作業そのもので、知らせの仕組みではない
+- 未マージの work/ のうち `count_waiting.py`・`morning_report.py`・`lib/yotei.py` を変えているものは0本。work/1103-ryo5 が github-actions.md の別の行を変えているだけ
+- 予定表の実物は、公開カレンダーの iCal（1,575件、2024-12〜2028-01）で読んだ。title/ に載せる大会の件名で「決勝」「決定戦」を含むのに優勝を決めないのは「準決勝」だけ。挑戦者決定戦・代表決定戦は今は無い
+- 決勝の予定が無い title/ の大会はリーチ麻雀世界選手権だけ。名前が違うのは小島武夫杯帝王戦（予定表では帝王戦）だけ
+- 年で数える大会（麻雀日本シリーズ・女流プロ麻雀日本シリーズ）は件名に西暦があり、突き合わせられる。外した大会は無い（リーチ麻雀世界選手権を除く）
+
+### 手順2（作ったもの）
+
+- `count_waiting.py` に `count_results()` を足した（チャット側の案のとおり、新しいジョブは無し）。案と違えた所:
+  - `category()` は準決勝も「決勝・決定戦」に入れるので、準々決勝・準決勝・決勝トーナメントの途中・〜者決定戦などを件名から外してから渡す（`NOT_FINAL_RE`）
+  - 名前の対応が無い大会と、期の読めない決勝は、件数を同じ行の末尾に添える（名前はログにも出さない）
+  - 直近1年に終わった決勝の数（`results_checked`）をログに出す（0件が突き合わせの結果か、読めていないだけかを見分けるため）
+- `YOTEI_NAMES` は、質問欄の `contest_of()`（後方一致）を使わず明示した。「学生麻雀王位戦」と「王位戦」を取り違えうるため
+- 手元の模擬（公開カレンダーの件名と、title/search.json の載っている期を渡して `count_results()` を動かした。シートは読んでいない）:
+
+| その日の朝 | 反映待ち |
+|---|---|
+| 2026-12-23 | 0件（直近1年の決勝 24件がすべて title/ に載っている） |
+| 2026-12-24 | 第21期女流桜花〈決定戦 12/23、リーグの成績も未反映〉 |
+| 2026-12-25 | 上に、第8期WRC-Rリーグ〈決勝 12/24〉が足される |
+| 2027-01-11 | 上に、第4期達人戦〈決勝 1/10〉が足される（12/19 の初日の翌朝には出ない） |
+
+### 手順3（検証）
+
+- テスト 4112件・失敗0、JS は pass 439・fail 0
+- 自己レビュー（往復2回）:
+
+| 指摘 | 扱い |
+|---|---|
+| 準々決勝・決勝トーナメントの途中を決勝と数える | 直した（102eaf850c） |
+| 期で数える大会の件名に西暦だけがあると、入力しても消えない | 直した（102eaf850c。`YEAR_EVENTS` の2大会だけ西暦を使う） |
+| 注記の重なり・「件数だけ」の文言（run-daily.yml のコメントを含む） | 直した（102eaf850c） |
+| `YOTEI_NAMES` が `contest_of()` と似ている | 意図どおり（上の理由） |
+| 2回目: 「決勝進出者決定戦」が残る。テスト1件も失敗 | 直した（928d2c0194。レビューもこの形で確かめた） |
+| 2回目: 「者」の無い「決勝進出決定戦」は残る | 見送り。予定表の1,575件に無い |
+- check-assets の手動実行: 928d2c0194 で success（1つ前の 102eaf850c は上の「決勝進出者決定戦」のテストで failure）
+- run-daily の手動実行（`scheduled` なし、2026-12-23 10:35〜10:53 JST）: success https://github.com/retroeater/mj/actions/runs/51219851726
+  - 起動の前に、ほかのセッションの再生成と調べものが終わるのを約5分待った
+  - ジョブ `waiting` は50秒。`results=0 results_checked=24 results_unmapped=0 results_no_ki=0`
+  - 15節の7項目（ジョブのログを `waiting_section()` に読ませた出力）:
+
+```
+- 候補タブの採否（「状態」が空。「見つからない」を除く）: 933件（A 10・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）
+- 「記事」シートの確かめ（「表示」が空）: 0件
+- /live の掲載の保留: 5件 https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 11件 https://github.com/retroeater/mj/issues/679
+- 予定表の「掲載」が空: 1,322件（うち今日以降 454件）
+- 最強戦の【3】手動補正で、卓に当たらない行: 0件
+- 結果の反映待ち（決勝・決定戦の翌朝から）: 0件
+```
+
+- 今日は反映待ちが0件なので、1件ずつ確かめる大会は無い。直近1年の決勝24件はどれも title/ に期のページがある（上の模擬）。女流桜花の第21期は今日が決定戦の最終日なので、明日の朝から出る
+
 <!-- guide-links -->
 ---
 
@@ -77,4 +218,4 @@ Chat-Ref: CHAT-1223-AUT-05
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c2ac3526.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/994aeef7.md
