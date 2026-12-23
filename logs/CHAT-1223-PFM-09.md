@@ -163,17 +163,28 @@ WebKitGTK は開き直しになる条件を作れず、bfcache ありだけを�
 | 追加の1回・軽微: 打ってから0.2秒以内に離れると、前の一覧の位置に新しい語の条件が付く | 見送り（#798 にコメント） |
 | 0件・段の画面で位置を捨てる1行を外しても、検査が落ちない | 見送り（#798 にコメント） |
 
+### マージと本番
+
+- `git push origin work/1223-pfm-live:cloudflare`: `504a45ee99..4a322b0e92`。衝突の取り込みは無し
+- Workers Builds: mj（4a322b0e92）success。約1分で本番の `/live/` が新しい形になった
+- 自動再生成（run 51287146834）success。変わったファイルは無く、bot のコミットは無し
+- 本番の応答: `/live/` 200・5,993バイト（圧縮後）、`/live/rows.json` 200・75,379バイト（中身はリポジトリと同じ）、`/live/search.json` 404
+- 本番の Chromium（390px）: 開いただけでは行 0件。「寿」201件、「zzz」0件の文、`?player=` 106件、年＋公開 157件、語＋年 27件（どれも前と同じ数）。行を押して「戻る」で欄・絞り込み・行が残り、位置は 1,500 → 1,472（28px のずれ。当たる行が30行以下のとき、読み込みの文が消える高さの分と見られる）。例外・CSP の違反 0
+
 ## 報告
 
-- 状態: 対応中（マージ前）
+- 状態: 完了
 - ブランチ: work/1223-pfm-live
-- ログ: https://github.com/retroeater/mj/blob/work/1223-pfm-live/docs/logs/CHAT-1223-PFM-09.md
-- 比較URL: https://github.com/retroeater/mj/compare/504a45ee99...cc9f4fcaff
-- 確認用URL: https://ryoei.pro/live/
-- マージ: 未（条件つき承認の条件を確かめ、この後に行う）
-- issue: #798
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-PFM-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/504a45ee99...4a322b0e92
+- 確認用URL: https://ryoei.pro/live/ （見た目は変わらない。開いたときの表示と、検索・絞り込みの結果が早く出る）
+- マージ: 済（4a322b0e92。条件つき承認の条件を満たした）
+- issue: #798（表の案7・12・14 を直し、結果と残した軽微な点をコメント。open のまま）
 - 判断が必要なこと: なし
-- 未確認の項目: 本番の反映
+- 未確認の項目:
+  - 仮置き: 行と検索の語を1つのファイル（`live/rows.json`）にまとめた。別々だと、開いてすぐ打ったときに約1秒遅くなったため／ほかの案: 2つに分けたまま／戻し方: 4a322b0e92 までのマージを戻す
+  - iPhone の実機の Safari での表示と「戻る」（手元では Chromium と WebKitGTK で確かめた）
+  - 速さの「後」の値は、レビューの指摘への小さな直し（戻る位置・候補の開き直し）の前の版で測った。読み込みと描画の順は変えていないので、測り直していない
 - エラー: なし
 
 <!-- guide-links -->
