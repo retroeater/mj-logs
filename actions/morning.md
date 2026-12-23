@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 02:10 JST（見た範囲: 2026-12-23 00:10 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 02:13 JST（見た範囲: 2026-12-23 00:13 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -39,9 +39,6 @@
 - 2026-12-24 01:23 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51380929602
 - 2026-12-24 01:25 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51381214275
 - 2026-12-24 02:04 check-assets.yml failure（workflow_dispatch・work/1223-aut-daily）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51389552533
-- 2026-12-24 02:08 mark-issue-events.yml in_progress（issues・cloudflare） https://github.com/retroeater/mj/actions/runs/51390367616
-- 2026-12-24 02:08 check-assets.yml in_progress（workflow_dispatch・work/1223-aut-daily） https://github.com/retroeater/mj/actions/runs/51390427054
-- 2026-12-24 02:08 regenerate-page.yml in_progress（workflow_dispatch・work/1223-tds） https://github.com/retroeater/mj/actions/runs/51390451781
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -175,7 +172,6 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1224-MBF-04（着手 2026-12-24） 連盟プロの絞り込みを「戻る」で閉じる直し（CHAT-1223-MBF-02）を cloudflare へマージする／判断: 作業中の CHAT-1224-SRV-98（`work/1224-srv`）が、`assets/pro.js` の同じ関数 `initTop()` を変えてい…〈続きらしい指示: CHAT-1224-MBF-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-MBF-04.md
-- CHAT-1224-ABT-05（着手 2026-12-24） /about/ を決まった文面に直し、ⓘ を外して公開する（#740・#746、CHAT-1223-ABT-04 の続き）／判断: （記載なし） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-ABT-05.md
 - CHAT-1223-TDS-01（着手 2026-12-23） 個人成績の説明文を選手ごとに変え、`view=` 違いを1つの URL にまとめ、鳳凰戦「順位変動」と最強戦トップの title・説明文を変える／判断: マージの可否。公開済みの2ページ（鳳凰戦「順位変動」・最強戦トップ）の末尾の説明文が変わる。よければ、このセッションに「マージ可 CHAT-1223-TDS-…〈続きらしい指示: CHAT-1224-TDS-02〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-TDS-01.md
 - CHAT-1223-SNU-29（着手 2026-12-23） 最強戦のページの直し4件（トップに現最強位と直近の結果・ファイナルの「関連動画」・前後の対局へのリンク・対局前の出場者）を作り、プレビューで止まる／判断: 4（関連動画）・6（前後の対局）・7（対局前の出場者）を cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SNU-29.md
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md

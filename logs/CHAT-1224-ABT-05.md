@@ -105,17 +105,43 @@ ryoei.pro の運営者、情報の扱い、クレジット。
 | 提案: `docs/notes/cloudflare.md` の公開の日が 2026-12-23 | 直した（2026-12-24） |
 | 提案: `docs/notes/hit-worker.md` の見直しの基準に、端末に保存した内容の文を足す | 直した |
 
+### 手順3: マージと公開後の確かめ
+
+- **push の範囲: `409645dd2b..fd54b06907`**（2026-12-24 02:06 JST）
+- push までに、ほかのセッションの push で cloudflare が4回進み、そのたびに取り込んだ（どれも衝突なし）。hook も1回、検査の終わる前の push を止めた（success を待ってから進めた）
+  - 1回目（トップの入口のタイル、#818）: 取り込んだ afaff077d4 で check-assets success（run 51389250004）、全テスト OK
+  - 2回目（アクセシビリティの自動検査と、順位変動の帯の字の色）: 3d804bb099 で check-assets success（run 51389608760）、全テスト OK（Python 4,404件・JS 545件）
+  - 3・4回目: ほかのセッションのログだけ
+- 足された `scripts/check_a11y.mjs` を `/about/` に回した: 明暗とも違反0件（判定できなかった要素が2件。字でない文字のコントラスト）
+- Workers Builds: `mj`・`mj-hit`・`mj-ask`・`mj-scheduler`・`mj-pros-redirect` とも success
+- 本番（`curl`、UA `mj-internal`）: `/about/` は 200 で、HTML にも応答ヘッダにも noindex なし、手元と同じ。`/about` は `/about/` へ 301。`navbar.js`・`navbar.min.js`・`assets/nav.js`・`style.min.css`・`sitemap-pages.xml`・`llms.txt`・`/.well-known/security.txt` も手元と同じ。`security.txt` は `text/plain; charset=utf-8`
+- issue: #740 を完了、#746 を not planned で閉じ、両方から「状況: 待ち」を外した。#734（`.min.js` の件）と #772（公開の前に見直す文）にコメントした
+- サイトマップの `/about/` の lastmod は、12-24 で公開した直後の自動の再生成（a0e053f9f3）で 2026-12-23 になった。lastmod の導出はマージのコミットを数えず（docs/notes/sitemap-lastmod.md の `簡略化:`）、新しい文面をマージのコミット（dbfc303787）に入れたため。手で直さない決まりなので、そのままにした。文面を別のコミットにしていれば起きなかった
+
 ## 報告
 
-- 状態: 判断待ち（マージの直前。最終の報告はマージの後に書く）
+- 状態: 完了
+- ブランチ: work/1223-abt
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-ABT-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/409645dd2b...fd54b06907
+- 確認用URL: https://ryoei.pro/about/ （この版の印: 1行目が「このサイトは平野良栄の個人サイトです。」、≡ のメニューの末尾に「このサイトについて」）
+- マージ: 済（fd54b06907）
+- issue: 閉じた: #740・#746。コメント: #734・#772
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 平野さんの作業（#740 に書いた）: 実機で ≡ のメニューから開く。X と LINE の投稿画面に URL を貼ってカードを見る。Search Console で `sitemap.xml` を再送信し、`/about/` のインデックス登録をリクエストする
+  - チャット側の作業（#740 に書いた）: カレンダー「ryoei.pro」に、`security.txt` の更新の期日（2027-12-23 の前）と、1週間後の登録の確かめを入れる
+  - サイトマップの `/about/` の lastmod が、公開の日より1日早い 2026-12-23（理由は経過）。害は小さいと見て直していない。次に文面を変えるコミットで揃う
+  - この指示は同じ系列の5本目（ABT-01 → 02 → 03 → 04 → 05）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
+ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c51ce868.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md

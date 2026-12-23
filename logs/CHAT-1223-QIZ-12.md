@@ -100,7 +100,7 @@ docs/decisions/quiz.md の 2026-12-17（CHAT-1218-QIZ-05）の「強さは人数
 - `scripts/generate_quiz_pages.py`: ヒントの部分を書き直した（`facts_of()`・`holders_index()`・`hints_for()`・`final_places()`・`title_finals()`）。`title/search.json` を `TITLE_SEARCH` で読む。定数 `STRIKE_MAX = 3`・`PAIR_MAX = 5`・`RANK_MIN = 6`・`TOKYO_OFFICE`・`FINAL_PLACES`・`NOT_FIRST`。前の `HINT_KINDS`・`value_counts()`・`title_name()`・`TITLE_PERIOD` は使わなくなったので消した
 - 指示文の記述同士の食い違い: 前提（チャット側）は①の組み合わせの種類に段位を含むが、2026-12-20 の平野さんの発言は「段位は①には置かない」。CLAUDE.md の「個別の指定より前提・ルールの側を優先」に従って平野さんの側を取り、①の組み合わせに段位を使わない（`NOT_FIRST`。2026-12-23 のデータでは2人が該当し、別の組になった）
 - ⑤の獲得タイトルは data-profile.json の `titles` の先頭（新しい順）。title/search.json の優勝の期を年の降順に並べたものと、在籍者全員で一致することを確かめた（検査 `test_fifth_title_is_newest_win`）
-- 正解にできる人: 418人（在籍 1,097人。380〜450 の内）。チャット側の試しの 417人との差は1人（段位を①から外した分などの細部の違いと見る。人数の内訳は報告）
+- 正解にできる人: 418人（在籍 1,097人。380〜450 の内）。チャット側の試しの 417人との差は1人で、一撃の側（282 対 281）にある。原因は特定していない（段位を①の組み合わせから外しても人数・内訳は変わらない。レビューで確かめた）
 - 検査（`scripts/tests/test_quiz_pages.py`）: 作り物のデータの単体の検査7本と、今のデータの全問を `check_question()` で確かめる検査（五段以下の段位・東京本部が無い、どの値も 30% 以下、①は3人以下の一撃か5人以下の組〈段位なし〉、②〜④は①と別の種類で持つ人の多い順、⑤は獲得タイトルか誕生日、5つで1人）。人数の上限は検査の側に数で書いた（生成の定数を写すと定数の変更を見逃すため）
 - 変異の確かめ（生成を1か所ずつ壊して検査が落ちるか）: 段位を五段から・東京本部を出す・一撃を4人まで・組を6人まで・1人に絞る確かめを外す・②〜④を少ない順・決勝の順位を下から・30% を外す・⑤を古いタイトル・組を大きい順・段位を①に、の11通りすべて FAIL（一撃と組の人数は、初めは検査が生成の定数を読んでいて見逃したので、数で書き直した）
 - 再生成: 着手時の `quiz/json/days.json` から再生成の日（JST 2026-12-24）の行だけを除いて生成し、この1回だけ今日の分を新しい決まりで作り直した（コードに例外は残さない）。2026-12-16〜12-23 の行は前の値と同じ（`d`・`n`・`id`・`h` と答えのカードの値のすべて）。今日と先の日の行は新しい決まりの `question_pool()` と一致。`format`・`first` は変わらない。今日の前の OGP 画像（`quiz/ogp/2026-12-24-5e0c4d11.png`）は「過去の日の分は消さない」の決まりで残る（どのページも指さない）
@@ -117,13 +117,36 @@ docs/decisions/quiz.md の 2026-12-17（CHAT-1218-QIZ-05）の「強さは人数
   - 検査 `scripts/tests/test_top_page.py` のカードの規則の確かめ（前の1行の決まり）を新しい規則に合わせた（トップの今日の一問のカードの部分）
 - 未マージのブランチとの重なり: `assets/top.css` は work/1221-top が 95〜109 行（`@media` の中に1行ずつ足す）、この指示は 128〜141 行で別の所。`scripts/tests/test_top_page.py` は work/1223-uix-entry が 108 行の後に足し、この指示は 130〜139 行で別の所
 
+### 自己レビュー（新しい文脈のサブエージェント、1回目）
+- 渡したもの: 指示文の目的・決定・前提の抜き書き、`git diff origin/cloudflare...274ec35deb 以降のログ`（scripts・assets・docs・days.json・今日のページ）、CLAUDE.md「コード規約」
+- 結果: 要修正なし。レビューの側でもテスト（Python 4411 件 OK・skip 1、JS 545 件 pass）と実データの当て（418人、①の内訳・⑤の内訳が上と同じ。2026-12-23 以前の days.json は cloudflare と全件同じ、今日の分は「12-24 を除いて schedule()」の結果と一致、23 ページの og:image がすべて実在）を行った
+
+| 指摘 | 扱い |
+|---|---|
+| 今日の前の OGP 画像 `quiz/ogp/2026-12-24-5e0c4d11.png` がどこからも指されずに残る | 意図どおり（今日までの画像は消さない決まり。公開時に公開の日より前の画像として消える。消すと一回限りの例外の処理になる） |
+| ②〜④に「鳳凰戦: 鳳凰位」「女流桜花: 桜花」が入り⑤より前に分かる人が2人、①が決勝で②〜④に「決勝に出た回数: 1回」が続く人が31人 | 意図どおり（決まりどおり）。見直しの材料として #279 に移した |
+| ログの 417/418 の差の見立て（段位を外した分）が実データで当たらない | 直した（ログのみ。上の「実装」の行） |
+| 提案: regenerate.py の RUN_LAST のコメントに title/search.json が無い | 見送り（#279 に移した。範囲の外のファイル） |
+| 提案: ①の組の `continue` の分岐と、②〜④の種類の優先の単体検査が無い | 見送り（#279 に移した） |
+| 提案: `NOT_FIRST` は1要素の定数で直に書く方がよい | 見送り（#279 に移した） |
+| 提案: `people_from()` の `finals=None` の既定値 | 見送り（#279 に移した） |
+| 提案: top.css のコメントの「決定45」はカードの2行の決定ではない（Code の判断） | 見送り（#279 に移した。報告の「未確認の項目」に書く） |
+
+- #279 へのコメント: https://github.com/retroeater/mj/issues/279#issuecomment-8001590662
+
+### マージ前
+- cloudflare が進んでいた（37 コミット。work/1223-uix-entry のトップの入口のタイルなど、`assets/top.css`・`scripts/generate_top_page.py`・`scripts/tests/test_top_page.py` を含む）→ `git merge origin/cloudflare`（0822102cbb）。衝突なし（top.css は先頭への追加で、今日の一問のカードの規則と別の所）
+- 取り込み後: `python3 -m unittest discover -s scripts/tests` OK（skip 1）、`node --test scripts/tests/js/*.test.js` 545 pass。公開の形のトップを取り込み後の index.html から作り直し、Chromium 360px で①415通りが2行・カード 83px 一定（中身の入る前後で下の欄の位置 388px のまま）
+- check-assets（作業ブランチの手動実行）: 274ec35deb の後の 78e1c61be7 で success（run 51388766541）、取り込み後の 0822102cbb で success（run 51390046719）
+- 「止めるもの」（docs/notes/branch-operations.md「条件つき承認の条件と止めるもの」）: 公開・メニュー・サイトマップ なし（`LAUNCH_DAY = None`・noindex のまま、llms.txt・navbar・sitemap は触れていない）、公開中のページの見た目 変わらない（トップの今日の一問の節は未公開の間 hidden で、カードの要素が無いので規則が当たらない）、費用 なし、データの削除 なし（消えるのは先の日の OGP 画像の差し替えだけ）、ガイド文の規則 なし（static-generation.md はページの説明の置き換え、decisions は記録）、hook・権限・鍵 なし → 当たらない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
+ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c51ce868.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/a0e053f9.md
