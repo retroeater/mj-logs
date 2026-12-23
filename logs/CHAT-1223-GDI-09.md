@@ -110,6 +110,26 @@ Chat-Ref: CHAT-1223-GDI-09
 ### マージ
 
 - check-assets（手動実行、run 51273701002、2335f94ceb）: success。テストの全件: 4257 件 OK
+- マージの push の範囲: `e6c5b078a5..0a18140ba0`（cloudflare は着手時から進んでおらず、取り込みは無し）
+- #492 に結果をコメントした: https://github.com/retroeater/mj/issues/492#issuecomment-7983506413
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-gdi-words
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GDI-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-gdi-words
+- 確認用URL: なし
+- マージ: 済（0a18140ba0）
+- issue: #492（コメントのみ。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 外した行: github-actions.md「ワークフローの一覧」の `fetch-x-posts.yml` の行は、未マージの work/1103-ryo5 が変えているので直していない（「ブック」が4か所残る）
+  - 仮置き: 2026-11-01・12-01 に外した週次・月次の `schedule` は「フォールバック実行」と書いた（元の文が「保険」で、外す直前は Worker からの起動が主だったため）。用語集の「cron 実行」の行は check-meibo・cleanup-logs・fetch-gsc などをその例に挙げている／ほかの案: これらを「cron 実行」と書く／戻し方: 「run-weekly.yml・run-monthly.yml」「定期実行の経緯」と scheduler-worker.md「フォールバック実行のゲート」の語を替える
+  - 直していない古い説明: github-actions.md「run-daily.yml」の morning.md の2節の項に「今 cron が残るのは月次の2つのワークフローだけ」とあるが、`schedule` は 2026-12-01 に外して今は無い（ワークフローの実物でも0件）
+  - 直していない食い違い: 同じ節の「手動実行はドライランだけ」は、続くかっこのとおり `regenerate-saikyo` だけ差分をコミットする（語を直す前から同じ）
+  - 範囲の外に残る古い語: docs/handover.md の関連文書の表の scheduler-worker.md の行（「起動の表の直し方」など）、docs/notes/cloudflare.md、`workers/scheduler/` のコメントの「予約実行を起動する Worker」。見出しの参照ではなく説明の文
+- エラー: なし
 
 <!-- guide-links -->
 ---

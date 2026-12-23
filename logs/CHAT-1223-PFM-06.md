@@ -135,24 +135,14 @@ Chromium（390px・1280px、bfcache 有効）と WebKit（WebKitGTK 2.52.6 の M
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 取り下げ / 続き: CHAT-1223-PFM-08
 - ブランチ: work/1223-pfm
 - ログ: https://github.com/retroeater/mj/blob/work/1223-pfm/docs/logs/CHAT-1223-PFM-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-pfm
 - 確認用URL: プレビューあり（URL は最終報告）。/pro/ と選手のページ。この版の印: 一覧の行を押すと丸い写真が選手のページの写真へ動く
 - マージ: 未（平野さんの判断待ち）
 - issue: #798（表の案16 を「採用（C。/pro/ で試作中）」に直し、結果をコメントした。open のまま）
-- 判断が必要なこと:
-  - **案16 をどうするか。** 遅い端末の測定で止まる条件に当たった（CPU 6倍・遅い回線で、押してから最初の表示までの中央値が 1,490ms → 2,332ms）。端末の速さそのままなら 909ms → 690ms で、遅れない
-    - (a) 推奨: iPhone で試して、待たされる感じが無ければ、この形で本番に入れる。遅い端末では延びることを受け入れる
-    - (b) 別の案で作り直す: 一覧の画面は撮らず、押した写真の位置だけを覚えて、選手のページの側で写真をそこから動かす。一覧の側の遅れは出ない見込み（未測定）で、Firefox でも動く。ただし一覧が薄く消える動きは無くなり、「戻る」の動きは別に作る必要がある
-    - (c) 動きを付けない（A 今のまま）に戻す
-  - iPhone で試す手順（iOS 18.2 以降の Safari。「設定 → アクセシビリティ → 動作 → 視差効果を減らす」はオフ）:
-    1. プレビューの /pro/ を開き、一覧の行を押す。見る所: 丸い写真が選手のページの大きい写真へ動くか、押してから待たされないか
-    2. 左上の「<」（戻る）を押す。見る所: 写真が元の行へ戻るか、一覧の位置が変わらないか
-    3. 画面の左端から右へなぞって戻る。見る所: 二重に動いて見えないか（Safari 自身の動きと重なるか）
-    4. 一覧を下まで送って、同じことを試す
-  - (a) の場合、ほかの一覧へ広げるかは本番に入れた後に決めればよい
+- 判断が必要なこと: なし（回答: c 動きを付けない）
 - 未確認の項目:
   - iPhone の Safari の実機（上の手順で平野さんが見れば済む）。特に、端からなぞって戻る操作と、iOS 18.2〜26.1（次のページの側の合図 `pagereveal` が無い版）での動き
   - 仮置き: 写真のケーキと輪は写真と一緒には動かず、残りの画面と一緒に入れ替わる／ほかの案: 一緒に動かす／戻し方: `assets/pro_move.js` の名前を付ける相手を変える
@@ -161,10 +151,10 @@ Chromium（390px・1280px、bfcache 有効）と WebKit（WebKitGTK 2.52.6 の M
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
+ガイド文書（この版を写した時点の最新、mj 25f9fa35）: https://github.com/retroeater/mj-logs/tree/main/guide/25f9fa35
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
