@@ -152,6 +152,11 @@ X の公式の文書（docs.x.com）で確かめたこと: 引用符は語の並
 - 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/<run-daily の実行の番号>
 ```
 
+### 「マージ可」の受け取り
+
+- 2026-12-23 13:42 JST、同じセッションで「マージ可 CHAT-1223-XPI-02」を受け取った
+- origin/cloudflare の取り込みで `docs/decisions/automation.md` の末尾の追記どうしが衝突した。両方の節を残し（cloudflare 側の中身は変えていない）、`## 2026-12-23（CHAT-1223-CAP-03）` → `## 2026-12-23（CHAT-1223-AUT-07、改善案の13番、#337）` → `## 2026-12-23（CHAT-1223-XPI-02、#811）` の順に並べた。衝突の印は0件
+
 ## 報告
 
 - 状態: 判断待ち
@@ -178,10 +183,10 @@ X の公式の文書（docs.x.com）で確かめたこと: 引用符は語の並
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0516eb0e）: https://github.com/retroeater/mj-logs/tree/main/guide/0516eb0e
+ガイド文書（この版を写した時点の最新、mj cd07dafd）: https://github.com/retroeater/mj-logs/tree/main/guide/cd07dafd
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/cd07dafd/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
