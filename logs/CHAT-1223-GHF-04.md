@@ -83,6 +83,34 @@ issue の起票のときのラベルの付け忘れに、朝の報告で気づ�
 - docs/logs/CHAT-1223-GHF-01.md の `## 報告` を完了に直した。答える前の選択肢は、案A・B・C の中身が分からなくならないよう経過へ移した
 - 決定2つを docs/decisions/automation.md に書いた
 
+### レビュー・検査・マージ
+
+新しい文脈のサブエージェントに差分を見せた（1回）。要修正は無し。
+
+| 指摘 | 扱い |
+|---|---|
+| 軽微: 常設 issue が0件で付け忘れがあると、9節に「なし」が出ず、付け忘れの行だけになる（`write()`） | 意図どおり（常設は約10件あり、行の意味は変わらない） |
+| 提案: `FIELD_PREFIX` のコメントの「必ず」は要らない | 見送り（実装に影響しない。#564 のコメントに書いた） |
+
+- check-assets: https://github.com/retroeater/mj/actions/runs/51210835892 が success（071b439e01）。その後に足したのは docs/logs・docs/decisions だけ
+- マージの直前に再 fetch し、origin/cloudflare が HEAD の祖先であることを確かめた。衝突なし
+- cloudflare へ `25ab4cbbf6..d05af98a63`。Workers Builds の check-run は success（ページは変えていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-ghf-labels
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GHF-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/25ab4cbbf6...d05af98a63
+- 確認用URL: なし（ページの見た目・生成物を変えない作業）
+- マージ: 済（d05af98a63）
+- issue: #564（結果 https://github.com/retroeater/mj/issues/564#issuecomment-7973882722 ）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実際の issue の一覧で出した行: 「- ラベル（分野）の無い issue: 7件 #778・#776・#693 ほか4件」（残りは #677・#633・#615・#543）。「対象:」か「状況:」のラベルだけが付いた issue で、この指示ではラベルを付けていない。付けるまで毎朝この行が出る
+  - mj-logs の `actions/morning.md` に行が出ることは、09:47 JST の時点でまだ確かめていない（書き出しは 09:42 の版のまま）。次の同期の後に、チャット側が9節の末尾を見る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -92,4 +120,4 @@ issue の起票のときのラベルの付け忘れに、朝の報告で気づ�
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d05af98a.md
