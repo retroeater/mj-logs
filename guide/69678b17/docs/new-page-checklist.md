@@ -15,6 +15,7 @@
 
 - grill の最初の問いは「目的（誰が何をしに来るか）」と「既存のページの拡張で足りないか」と「参考にしたい画面・サイトがあるか（あれば URL）」にする（#372 は最初の版の後に参考の画面〈FIFA の対戦成績〉が出て、作り直しの指示が1本増えた）。issue の本文が書いている形（例「年表」）から論点を作らない（#277 は形から詰めて試作を重ね、目的を確かめた後に入口の拡張へ変えた）
 - 手書きの HTML は、追加する前に `docs/notes/static-generation.md`「navbar.js と検索欄」を読む（href はルート相対〈#162〉）
+- 生成する一覧ページ（ディレクトリのトップ）の `<a>` の内部リンクも `/` から始める。`scripts/tests/test_list_links.py` が確かめるので、新しい一覧ページは `PAGES` に足す（2026-12-23 の決定、CHAT-1223-SEO-48）
 - リンクの形は `html_handling: none` を前提にする（`docs/notes/cloudflare.md`「配信設定: html_handling・_redirects・canonical・_headers」）。`index.html` のディレクトリを足したら、`_redirects` に `/<dir>  /<dir>/  301` を足す（`scripts/tests/test_trailing_slash_redirects.py` が抜けを落とす。live/ の下の大会は生成が足す）。ほかの転送が要るかもここで決める
 - 新しいファイル・ディレクトリを公開してよいか確かめ、公開しないものは `.assetsignore` に足す（#133）。最上位に新しい項目を配信するときは `check-assets.yml` の許可リストも直す（#331）
 - 最上位に新しいフォルダを足すときは、`navbar.js` の分岐（新しい形のナビ・帯の幅）と、AI 検索の系統の一覧（`assets/nav.js` の `ASK_SECTION_DIRS`・`workers/ask/src/ask.mjs` の `SECTIONS`・`docs/notes/ask-worker.md` の表）を同じマージで足す（`test_top_page.py` がフォルダと一覧の一致を確かめる。受け持ちは TOP・AIC なので、指示を作る前に差分の形を伝える）
@@ -59,6 +60,7 @@
 完了の条件: ページの URL を直接打てば見えるが、検索エンジン・メニュー・サイト内のどこからも辿れない。
 
 - [ ] 全ページに `<meta name="robots" content="noindex">` を付ける（生成スクリプトでは `NOINDEX_TAG` の定数にし、外すのを段2の1か所の変更にする）
+- [ ] 生成スクリプトを足したら、`regenerate-page.yml` を作業ブランチで手動実行し（`target_page: <ページ名>`、`dry_run` なし）、対応表 `scripts/page_reads.json` に載せる（載るまで `test_page_reads.py` と check-assets が落ちる、#337）
 - [ ] navbar（`navbar.js`）に載せない
 - [ ] サイトマップに載せない。サブディレクトリのページで専用のサイトマップ（`sitemap-<名前>.xml`）を書き出すなら、`sitemap.xml` から参照しない
 - [ ] `llms.txt` に載せない

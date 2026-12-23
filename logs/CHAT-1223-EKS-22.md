@@ -100,7 +100,7 @@ for p in 1 2 3 4; do gh api "repos/retroeater/mj/branches?per_page=100&page=$p" 
 
 ## 報告
 
-- 状態: 判断待ち（規則1・3 は足した。規則2 は 2026-12-18 の決定と逆になるので足していない）
+- 状態: 判断待ち（規則1・3 は足した。規則2 は 2026-12-18 の決定と逆になるので足していない） / 続き: CHAT-1223-MBF-03
 - ブランチ: work/1223-eks
 - ログ: https://github.com/retroeater/mj/blob/work/1223-eks/docs/logs/CHAT-1223-EKS-22.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-eks
@@ -133,10 +133,10 @@ for p in 1 2 3 4; do gh api "repos/retroeater/mj/branches?per_page=100&page=$p" 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 511a12ee）: https://github.com/retroeater/mj-logs/tree/main/guide/511a12ee
+ガイド文書（この版を写した時点の最新、mj 69678b17）: https://github.com/retroeater/mj-logs/tree/main/guide/69678b17
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/78274806.md

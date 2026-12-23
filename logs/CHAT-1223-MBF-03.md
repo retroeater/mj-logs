@@ -58,13 +58,79 @@ CHAT-1223-EKS-22 が判断待ちで止めた2つの問いに答え、EKS の振�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし（`MBF` は同じセッションの続き）。雛形の行の欠けなし。対象の issue は無い
+- `origin/work/1223-eks` は未マージで、先頭は CHAT-1223-EKS-22 の報告（7c643b117f）
+- 未マージの work/ で、`docs/notes/chat-routines.md` と記録の4ファイルを変えているものは、このブランチのほかに無い
+- 規則1・3 の文面は、CHAT-1223-EKS-22 の報告の「足した文面」と1字も違わない（文字列の照合で各1件一致）
+
+### 直したもの
+- `docs/notes/chat-routines.md`「どの指示でも」: 「最初の指示」の項から「、未マージの work/ ブランチ」を外し、その次に案A の1行を足した
+- ほかのガイド文の検索（CLAUDE.md・docs/ の直下・docs/notes/・`.claude/rules/`・`.claude/skills/` で「未マージの work」「--no-merged」「重なり」）: 2026-12-18 の決定と食い違う語はほかに無かった。残っているのは、Code が確かめる手順と、「チャット側では見ない」と書いたもの
+- 記録: operations-reviews.md の EKS-22 の節の「平野さんの判断待ち」を決定に合わせて直した。operations.md の EKS-22 の節には「判断待ち」の語が無かったので、答えのある節の名前を足し、決定は「2026-12-23（CHAT-1223-MBF-03）」の節に書いた
+- 前のログ（CHAT-1223-EKS-22）の状態の末尾に「 / 続き: CHAT-1223-MBF-03」を足した。handover-archive-2026.md の EKS の節の、規則を指す行にも、足した項の名前を加えた
+
+### cloudflare の取り込み
+- `docs/decisions/operations-reviews.md` で、末尾に節を足しただけどうしの衝突が1件。両方の節を残し、EKS-22 → GDI-13 の順に並べた。どちらの節も、元の版と中身が同じことを照合した。衝突の印は残っていない。解いた後の境目:
+
+  ```
+  ## 2026-12-23（CHAT-1223-EKS-22）
+  （略。最後の行は「- 作業中の回答: なし」）
+
+  ## 2026-12-23（CHAT-1223-GDI-13）
+
+  GDI のチャット（2026-12-22〜23、CHAT-1223-GDI-01〜12。ガイド文書の棚卸し）の振り返りの申送り
+  ```
+- cloudflare との差は docs/notes・docs/decisions・docs/logs の6ファイルだけ
+
+### 検査
+- 取り込みの後に `scripts/tests` 全件 OK（4392件、skip 1。文書のリンク・見出しの参照を含む）
+- 自己レビューは、docs だけの指示なので対象外（docs/notes/self-review.md「対象」）
+- `check-assets.yml` の手動実行は c1f9c5d896 で success（run 51360411184）
+
+### マージ
+- 直前に再 fetch し、`origin/cloudflare` が祖先であることを確かめて push した。範囲は `d4f85642cf..c1f9c5d896`
+- push の出力に、GitHub の Dependabot の警告（既定ブランチに moderate が1件、`security/dependabot/42`）が出た。今回の差分は docs だけなので関係しない。見ていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-eks
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-MBF-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-eks
+- 確認用URL: なし
+- マージ: 済（c1f9c5d896）。規則1・2（案A）・3 がそろって cloudflare に入った
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
+### 足した・外した文面（docs/notes/chat-routines.md）
+
+1. 規則1（CHAT-1223-EKS-22 のまま）。「見た目・画面・入力の部品・新しいページ」の実機・画面での確かめを頼む項の末尾:
+   > 幅で見え方が変わる直しでは、「幅ごとに、直す前の崩れが出るページ」も Code の報告に書かせ、頼むページはそこから選ぶ（崩れが出ない幅のページでは、直っていなくても正しく見える。事例は handover-archive-2026.md「2026-12-23 の申送り〈EKS〉」）
+2. 規則2（案A。今回）。「どの指示でも」の「最初の指示」の項の次に足した:
+   > 未マージの work/ の数・有無・重なりは、チャット側では見ないので前提に書かない（チャット側の clone は cloudflare しか取らず、0件に見える）
+
+   「最初の指示」の項から外した語（前 → 後）:
+   > 最初の指示: 関係する issue の本文・コメント、未マージの work/ ブランチ
+   >
+   > 最初の指示: 関係する issue の本文・コメント
+3. 規則3（CHAT-1223-EKS-22 のまま）。「マージ・クローズ・止まる条件・待機」の項:
+   > 止まる条件・合否の条件に数値（差の px・大きさ・ページや選手の数など）を書くのは、直す前の計測値が手元にあるときだけにする。無ければ、直す前を Code に測らせ、前後を並べて報告させる（測らずに書いた数値は、実物や直しの目的と食い違って止まる。事例は handover-archive-2026.md「2026-12-23 の申送り〈EKS〉」）
+
+- 2026-12-18 の決定と食い違う語は、ほかのガイド文には残っていなかった
+- 取り込みの衝突は operations-reviews.md の末尾の追記どうしが1件。両方を残した（`## 経過` に引用）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 511a12ee）: https://github.com/retroeater/mj-logs/tree/main/guide/511a12ee
+ガイド文書（この版を写した時点の最新、mj 69678b17）: https://github.com/retroeater/mj-logs/tree/main/guide/69678b17
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/511a12ee/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/78274806.md
