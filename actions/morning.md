@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 10:36 JST（見た範囲: 2026-12-22 08:36 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 10:39 JST（見た範囲: 2026-12-22 08:39 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -46,9 +46,7 @@
 - CHAT-1223-ALY-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-01.md
 - CHAT-1223-AUT-05.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-05.md
 - CHAT-1223-CAP-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-01.md
-- CHAT-1223-GSI-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GSI-01.md
 - CHAT-1223-SRV-94.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SRV-94.md
-- CHAT-1223-XPI-01.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-XPI-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -337,6 +335,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
+- CHAT-1223-XPI-01（着手 2026-12-23） X の自己紹介欄のリンクから、SNS ブックの YouTube・note の空欄の候補を作る／判断: マージして、手順3の書く実行（候補8件を候補タブに足す）まで進めてよいか。`url`・`entities` が取得済みの人の大半で空で、止まる条件に文字どおり… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-XPI-01.md
 - CHAT-1223-PFM-06（着手 2026-12-23） 連盟プロの一覧と選手のページの間で、選手の写真がつながって動く形を試作する（案16、プレビューで止まる）／判断: 案16 をどうするか。 遅い端末の測定で止まる条件に当たった（CPU 6倍・遅い回線で、押してから最初の表示までの中央値が 1,490ms → 2,332ms… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-PFM-06.md
 - CHAT-1223-MBF-02（着手 2026-12-23） 連盟プロの絞り込みで、「戻る」を押すと開いたシートだけが閉じるようにする（試し）／判断: iPhone の Safari で次の操作を試し、問題が無ければ cloudflare へマージしてよいか（推奨: 試して問題が無ければマージ）。準備: プレ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-02.md
 - CHAT-1223-JBK-17（着手 2026-12-23） 女流勉強会 /study/ を公開する（#576。noindex を外し、メニュー「番組」・サイトマップ・llms.txt に載せ、プレビューで止まる）／判断: cloudflare へのマージの可否（プレビューを見たうえで） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-JBK-17.md

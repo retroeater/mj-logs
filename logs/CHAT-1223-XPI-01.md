@@ -1,7 +1,7 @@
 # CHAT-1223-XPI-01
 
 - 着手日時: 2026-12-23
-- 対象issue: なし（手順1で起票する）
+- 対象issue: #803（起票）、関係 #724・#792
 - ブランチ: work/1223-xpi
 - 着手時HEAD: c2ac3526f6663e5cf90b35f9413ed3fb175ade29
 
@@ -70,6 +70,83 @@ Chat-Ref: CHAT-1223-XPI-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットと `XPI` の重複は0件（浅いクローンを全履歴にしてから確認）。雛形の行の欠けは無し
+- 同じ目的の open の issue・未マージの work/ ブランチは無し（#724 は closed で、経緯の参照だけ）。#803 を起票し、着手中のコメントを残した
+- 「止めるもの」（docs/notes/branch-operations.md）に当たる変更は無し
+
+### 作ったもの
+
+- `scripts/research_candidates.py` の種別 G に `--source x_profile` を足した。ワークフローは新しく作らず、`research-candidates.yml` の入力 `source` の選択肢に `x_profile` を足した。Claude API・X API は呼ばない。既定は dry-run
+- 実行サマリは件数だけ（名前・ID・リンクは出さない）。100件を超えたら dry-run でも終了コード 1、書いた後の行の増え方が候補の数と違っても終了コード 1
+- 未マージの work/1223-cap（CHAT-1223-CAP-01）が `research-candidates.yml`（kind・targets の入力、冒頭のコメントなど）、github-actions.md の一覧の同じワークフローの行、research-candidates.md の「部品」の表を変えている。私の変更は `source` の入力・種別の表の G の行・新しい節・「ワークフローを手動実行するとき」に置き、同じ箇所を変えない形にした。最初のコミットは一覧の同じ行とコメントの隣を変えていたので、9636af35f0 で移した
+- work/1221-snr-agg・work/1222-snr-lastpost は `fetch_x_metrics.py` を変えているが、この指示では読む（import する）だけで変えていない
+
+### 検証
+
+- テスト: Python は `scripts/tests/` を4つに分けて並行に回し、4,121件が成功（skip 1）。JS は 439件が成功。レビュー後の直しの後は `test_research_candidates.py` 158件が成功し、レビュー役が全体 4,125件の成功を確かめた
+- 確かめる対象を外すと落ちるか: 判定を1つずつ外した12通り（状態・X の一致・「プロ」だけ・空欄だけ・重複の除外・ほかの人の ID・自己紹介のリンク・API のエラー・100件・dry-run・ホストの判定など）で、すべてテストが落ちた。外さない版は成功
+- check-assets.yml の手動実行 run 51219165744（a01a1625）が success。その後は origin/cloudflare の取り込み（衝突なし）だけ
+
+### 自己レビュー（サブエージェント、2回。どちらも要修正なし）
+
+| 指摘 | 扱い |
+|---|---|
+| 消えたハンドルが、採用しても写らない候補になる | 直した（a01a1625）。「チャンネルが無い」として除き、数える |
+| 記事のリンクが先にあると、note のプロフィールへのリンクが残らない | 直した（a01a1625） |
+| 100件超えの docs の記述が dry-run と合わない | 直した（a01a1625）。dry-run でも止める |
+| 見出しの不一致・キー無しの停止に検査が無い／集計の単位が混ざる／書いた行の数の違いで終了コードが 0 | 直した（a01a1625） |
+| x_profile で使わない `X_BEARER_TOKEN`・Claude のキーも環境変数に渡る | 見送り。コードは使わない（X のトークンは空で渡す）。work/1223-cap が隣の行を変えているため |
+
+### dry-run（run 51219694556、作業ブランチ 0a9fc3de6e、success）
+
+シートを使う実行（ほかのセッションの regenerate-page・update-live-channel・research-candidates）が無くなってから起動した。
+queued のまま残る run 47899610594 は、GitHub 側の不具合として決着済みなので数えない。
+
+【5】X数値: 857行、取得済み 853人。空でない人は 自己紹介（`description`）834・プロフィールのURL（`url`）240・`entities` 302。
+
+| 件数 | note | YouTube |
+|---|---|---|
+| 空欄の人（連盟プロ） | 892 | 1013 |
+| うち対象（取得済み・X が一致） | 654 | 772 |
+| リンクのある人 | 5 | 13 |
+| 候補: 照合済み | 0 | 0 |
+| 候補: 未照合 | 3 | 5 |
+| 除いた: ID の形が読めない（リンクの数） | 0 | 6 |
+| 除いた: チャンネルが無い | 0 | 1 |
+| 除いた: ほかの人と同じ ID | 2 | 0 |
+| 除いた: 候補タブに行がある | 0 | 1 |
+
+- 候補は計8件（1〜100件の内）。YouTube Data API は7回
+- 未照合の理由: note の3件はどれも記事・マガジンへのリンク（ほかの人の note のこともある）、YouTube の5件はどれも「題に名前が無い」
+
+### 止まった理由
+
+止まる条件「【5】に `url`・`entities`・`description` の列が無い、または取得済みの人の大半で空になっている」に、列ごとに読むと `url`（853人中 613人が空）と `entities`（551人が空）が当たる。
+列は3つともあり、`description` は 98% に値がある。リンクを載せていない人は `url`・`entities` が空になるので、取得の漏れではなく、リンクの無い人が多いだけの見込み（推定。リンクがあるのに `entities` が空の人がいないかは数えていない）。
+条件の読み方を Code が緩めるとマージと書く実行に進むので、進めずに止まった。書く実行はしていない。
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-xpi
+- ログ: https://github.com/retroeater/mj/blob/work/1223-xpi/docs/logs/CHAT-1223-XPI-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-xpi
+- 確認用URL: なし（ページ・生成物は変えていない）
+- マージ: 未（平野さんの判断待ち）
+- issue: #803（起票、open）
+- 判断が必要なこと:
+  - マージして、手順3の書く実行（候補8件を候補タブに足す）まで進めてよいか。`url`・`entities` が取得済みの人の大半で空で、止まる条件に文字どおり当たったため止めた。推奨は進める: リンクの無い人が多いだけの見込みで、候補は8件とも未照合なので、採否は候補タブで平野さんが決める。進めるなら `マージ可 CHAT-1223-XPI-01`
+- 未確認の項目:
+  - リンクがあるのに `entities` が空の人がいるか（いれば候補が少なめに出ている）。件数を足す処理を入れれば dry-run で分かる
+  - 仮置き: 2人以上が同じ ID を載せていれば、照合済みの人のほかは除く／ほかの案: 全員を未照合で出す／戻し方: `x_profile_candidates()` の判定を外す（今回 note で2件）
+  - 仮置き: 消えたチャンネルは行にせず数だけ出す／ほかの案: 未照合で出す／戻し方: 同じ関数の `YOUTUBE_GONE_NOTE` の判定を外す（今回1件）
+  - 仮置き: 状態「取得済み(アカウント名の変更)」の人は対象にしない（指示文の「取得済み」のとおり）／ほかの案: 含める／戻し方: `x_profile_targets()` の状態の判定を `fxm.VALUE_STATES` にする
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -79,4 +156,4 @@ Chat-Ref: CHAT-1223-XPI-01
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/c2ac3526.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/994aeef7.md
