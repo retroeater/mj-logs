@@ -501,7 +501,35 @@ Chat-Ref: CHAT-1223-PFM-10
 | 確認: ログに測定値がまだ無い | このログに入れた |
 | 確認: 測っていない種類のページにも先読みが付く | 4種類を測り足し、基準内（上の表） |
 | 提案4件（`_headers`・`navbar.js`・テストのコメント、検査の URL を1つ足す） | 直した（01b7210adb） |
+| 2回目（01b7210adb だけ）: 要修正なし | — |
 
+### マージと本番の確かめ
+
+- 取り込み（0f9b3d2ce0）は衝突なし。取り込みの後のテスト: Python 4414件・JS 566件 成功。check-assets の手動実行 run 51404068073（91625d6bc7）success
+- `check_before_merge.py merge` が通り、`git push origin work/1223-pfm-nav:cloudflare` → `98e67409d4..91625d6bc7`。Workers Builds・regenerate・check は success
+- 本番のヘッダ（18:17 UTC）: `/`・`/pro/`・選手のページ・`/title/`・期のページ・`/live/`・`/houou/`・`/rh_results.html`・無いページ（「/」で終わる）に先読み、先の接続も残る。`/log/` は先の接続だけ。push の1分後は `/live/`・選手のページがまだ前の応答で、その約30秒後にそろった
+- 本番の動き（Chromium、390px、6ページ）: メニュー・AI 検索・先頭へ戻る・ケーキ（`/pro/?month=12` で4個、誕生日の選手のページで1個）が動く。`nav.min.js`・`marks.min.js` は1回ずつ。例外・CSP の違反・先読みの警告は 0件
+- 本番の表示の時間は測っていない（この環境からの通信は中継を通り、回線の値にならないため）
+- #798 の表の案10 を直し、#798・#280 にコメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-pfm-nav
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-PFM-10.md
+- 比較URL: https://github.com/retroeater/mj/compare/98e67409d4...91625d6bc7
+- 確認用URL: https://ryoei.pro/ （見た目は変わらない。開いてすぐ≡が押せる）
+- マージ: 済（91625d6bc7。条件つき承認の条件を満たした）
+- issue: #798（表の案10 とコメント。open のまま）・#280（コメント。open のまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 効き目は手元で遅い回線を再現した値（≡が押せるまで 0.16〜0.46秒早い）。平野さんに伝えてあった 0.1〜0.2秒より大きい。本番の実際の回線では測っていない
+  - `/log/` は、測り方によって写真が 0.1〜0.3秒遅れたので、先に読み始める部分を外した（基準のとおり）。ブラウザの優先順位を守る測り方では遅れなかった
+  - 仮置き: 先に読むのは `nav.js` だけ／ほかの案: `marks.js` も先に読む（≡には効かず、`/pro/` の表示が 50ms を超えて遅れた）／戻し方: `_headers` の `Link` の3か所から `nav.min.js` を消す
+  - iPhone の実機の Safari（手元では WebKitGTK で動きと先読みを確かめた）
+  - 圧縮前の JS の公開をやめる時期: 最後に替えた `nav.js`・`marks.js` は 2026-12-24 から30日なので、2027-01-23 より後（チャット側の予約の日付を合わせる）
+  - 未マージの work/1221-top が `navbar.js`・`assets/nav.js` を変えている。取り込むときに `python3 scripts/build_js_min.py` を回す
+- エラー: なし
 
 <!-- guide-links -->
 ---
