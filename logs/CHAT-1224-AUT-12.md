@@ -99,6 +99,31 @@ Chat-Ref: CHAT-1224-AUT-12
 | 2 | 要修正: 待ち時間20秒では、準備の時間を足すと5分を超えうる | 10秒にした |
 | 3 | 要修正なし | — |
 
+### マージ
+
+- 条件つき承認の条件をすべて満たし、「止めるもの」に当たらない（文書は動きの説明を実物に合わせただけで、規則は足していない）
+- check-assets: run 51462434939 が success（その後に足したのはこのログだけ）。取り込みに衝突は無い
+- `check_before_merge.py merge` を通して push した。範囲 `19470f64ad..6ff39a1d1f`
+- cloudflare の先端の check-run「Workers Builds: mj」は success
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-aut
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-AUT-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/19470f64ad...6ff39a1d1f
+- 確認用URL: なし（ページは変わらない）
+- マージ: 済（6ff39a1d1f）。見回りは `docs/` だけの新しい push を待たない。changelog・ブログ・脅威情報の取得は、一時的な接続の失敗と HTTP 5xx・429 で1回だけやり直す
+- issue: #816 にコメントして閉じた
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 翌朝（2026-12-25 04:00 JST）の run-daily で見るもの
+    - `builds / patrol` の所要が約13分から2〜3分ほどに縮み、実行サマリに「待たない push(変わったファイルが docs/ だけで、ビルドが付かない)」の行が出て、「未完」に残高の記録の push が出ないこと。今朝の失敗 `4197281bb` は見る期間（24時間）から外れる
+    - `xcyber / fetch` が success で、morning.md の11・12・17節が出ること。changelog の10秒の待ち時間は、本番の環境ではこの朝が初めて
+  - 本物の接続の失敗でのやり直しは、起きた朝に `xcyber / fetch` のログの「5秒後に1回だけやり直す」の行で分かる（起きなければ出ない。テストでは確かめた）
+  - 仮置き: changelog・ブログの待ち時間を30秒から10秒に縮めた／ほかの案: ジョブの `timeout-minutes` を5から6に延ばす／戻し方: `fetch_claude_changelog.py` の `TIMEOUT`
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
