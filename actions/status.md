@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 08:22 JST
+- 書き出した時刻: 2026-12-24 08:25 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,8 +46,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 08:21 | workflow_dispatch | work/1224-aut | in_progress | #3369（51462434939） |  |
-| 2026-12-24 08:20 | workflow_dispatch | work/1224-aut | in_progress | #3368（51462377329） |  |
+| 2026-12-24 08:21 | workflow_dispatch | work/1224-aut | success | #3369（51462434939） | 1分28秒 |
+| 2026-12-24 08:20 | workflow_dispatch | work/1224-aut | success | #3368（51462377329） | 1分06秒 |
 | 2026-12-24 08:16 | workflow_dispatch | work/1224-aut | success | #3367（51461756247） | 1分16秒 |
 | 2026-12-24 03:34 | workflow_dispatch | work/1223-aly-view | success | #3366（51408122523） | 1分20秒 |
 | 2026-12-24 03:33 | workflow_dispatch | work/1223-aly-view | success | #3365（51408035906） | 1分07秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 08:24 | check_run | cloudflare | skipped | #5307（51462946076） | 0分01秒 |
+| 2026-12-24 08:21 | check_run | cloudflare | skipped | #5306（51462543247） | 0分00秒 |
 | 2026-12-24 08:20 | check_run | cloudflare | skipped | #5305（51462390348） | 0分01秒 |
 | 2026-12-24 08:17 | check_run | cloudflare | skipped | #5304（51461857409） | 0分01秒 |
 | 2026-12-24 08:16 | workflow_dispatch | work/1224-aut | success | #5303（51461748383） | 2分46秒 |
-| 2026-12-24 03:39 | check_run | cloudflare | skipped | #5302（51409145526） | 0分02秒 |
-| 2026-12-24 03:35 | check_run | cloudflare | skipped | #5301（51408357025） | 0分02秒 |
 
 ## check-image-links.yml
 
@@ -303,11 +303,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 08:24 | issues | cloudflare | in_progress | #78（51462992041） |  |
 | 2026-12-24 02:08 | issues | cloudflare | success | #77（51390371750） | 1分21秒 |
 | 2026-12-24 02:08 | issues | cloudflare | success | #76（51390367616） | 2分21秒 |
 | 2026-12-24 02:05 | issues | cloudflare | success | #75（51389837862） | 0分40秒 |
 | 2026-12-24 01:43 | issues | cloudflare | success | #74（51385038994） | 1分23秒 |
-| 2026-12-24 01:42 | issues | cloudflare | success | #73（51385032021） | 1分10秒 |
 
 ## regenerate-page.yml
 
