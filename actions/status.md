@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 09:46 JST
+- 書き出した時刻: 2026-12-23 09:49 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 09:47 | workflow_dispatch | work/1223-slm | success | #3187（51211774966） | 0分53秒 |
 | 2026-12-23 09:41 | workflow_dispatch | work/1223-ghf-labels | success | #3186（51210835892） | 1分04秒 |
 | 2026-12-23 09:26 | workflow_dispatch | work/1223-pfm | success | #3185（51208105531） | 1分05秒 |
 | 2026-12-23 09:18 | workflow_dispatch | work/1223-pfm | success | #3184（51206697521） | 1分15秒 |
 | 2026-12-23 09:14 | workflow_dispatch | work/1223-aiv-utm | success | #3183（51206070482） | 0分50秒 |
-| 2026-12-23 09:08 | workflow_dispatch | work/1223-aiv-utm | success | #3182（51204860637） | 1分04秒 |
 
 ## check-build-failure.yml
 
@@ -313,11 +313,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 09:48 | workflow_dispatch | work/1223-jbk | in_progress | #1661（51212038540） |  |
 | 2026-12-23 09:18 | workflow_dispatch | work/1223-pfm | success | #1660（51206700945） | 1分02秒 |
 | 2026-12-23 09:01 | push | cloudflare | success | #1659（51203658290） | 4分48秒 |
 | 2026-12-23 08:59 | push | cloudflare | success | #1658（51203235023） | 3分57秒 |
 | 2026-12-23 08:47 | push | cloudflare | success | #1657（51201225984） | 3分55秒 |
-| 2026-12-23 08:45 | workflow_dispatch | work/1221-eks | success | #1656（51200821709） | 1分06秒 |
 
 ## regenerate-saikyo.yml
 
@@ -352,11 +352,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 09:45 | workflow_dispatch | work/1223-slm | in_progress | #275（51211422147） |  |
+| 2026-12-23 09:46 | workflow_dispatch | work/1223-slm | success | #276（51211652032） | 0分31秒 |
+| 2026-12-23 09:45 | workflow_dispatch | work/1223-slm | success | #275（51211422147） | 1分10秒 |
 | 2026-12-23 09:45 | workflow_dispatch | work/1223-slm | cancelled | #274（51211412300） | 0分06秒 |
 | 2026-12-23 09:45 | workflow_dispatch | work/1223-slm | success | #273（51211402010） | 0分40秒 |
 | 2026-12-23 02:43 | workflow_dispatch | work/1223-wkp-timeout | success | #272（51126563519） | 2分14秒 |
-| 2026-12-23 02:43 | workflow_dispatch | work/1223-wkp-timeout | success | #271（51126489861） | 0分51秒 |
 
 ## run-daily.yml
 
