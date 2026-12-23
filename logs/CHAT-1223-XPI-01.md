@@ -133,18 +133,24 @@ queued のまま残る run 47899610594 は、GitHub 側の不具合として決�
 
 - 2026-12-23 11:56 JST、同じセッションで「マージ可 CHAT-1223-XPI-01」を受け取った
 - origin/cloudflare の取り込みで `docs/decisions/automation.md` の末尾の追記どうしが衝突した。両方の節を中身を変えずに残し、`## 2026-12-23（CHAT-1223-AUT-05、改善案の4番）` → `## 2026-12-23（CHAT-1223-XPI-01、#803）` の順に並べた。衝突の印は0件
+- 取り込み後のテスト: Python 4,166件（4つに分けて並行）・JS 444件がすべて成功。check-assets.yml の手動実行 run 51232890609（c07f16ff）が success
+
+### マージと書く実行
+
+- cloudflare へ push した範囲: `0c27379a3a..c07f16ff97`（作業ブランチの先頭が cloudflare の子孫であることを確かめてから）。Workers Builds の check-run は success
+- シートを使う実行が無いことを見て、cloudflare で書く実行を1回だけ行った: run 51233083542、success。候補8件（note 3・YouTube 5、すべて未照合）を書き、読み直した行の増え方も8行で、dry-run（run 51219694556）の8件と一致。件数の内訳も dry-run と同じ
+- docs/notes/research-candidates.md・github-actions.md の説明はマージに入れてあり、実物と合っている
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-xpi
-- ログ: https://github.com/retroeater/mj/blob/work/1223-xpi/docs/logs/CHAT-1223-XPI-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-XPI-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-xpi
 - 確認用URL: なし（ページ・生成物は変えていない）
-- マージ: 未（平野さんの判断待ち）
-- issue: #803（起票、open）
-- 判断が必要なこと:
-  - マージして、手順3の書く実行（候補8件を候補タブに足す）まで進めてよいか。`url`・`entities` が取得済みの人の大半で空で、止まる条件に文字どおり当たったため止めた。推奨は進める: リンクの無い人が多いだけの見込みで、候補は8件とも未照合なので、採否は候補タブで平野さんが決める。進めるなら `マージ可 CHAT-1223-XPI-01`
+- マージ: 済（c07f16ff97、範囲 `0c27379a3a..c07f16ff97`）
+- issue: #803（起票、open。候補8件の採否と、月次の自動起動につなぐかを残した）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - リンクがあるのに `entities` が空の人がいるか（いれば候補が少なめに出ている）。件数を足す処理を入れれば dry-run で分かる
   - 仮置き: 2人以上が同じ ID を載せていれば、照合済みの人のほかは除く／ほかの案: 全員を未照合で出す／戻し方: `x_profile_candidates()` の判定を外す（今回 note で2件）

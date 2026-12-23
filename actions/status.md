@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 12:01 JST
+- 書き出した時刻: 2026-12-23 12:05 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 12:02 | check_run | cloudflare | skipped | #4948（51233754580） | 0分01秒 |
+| 2026-12-23 12:02 | check_run | cloudflare | skipped | #4947（51233752100） | 0分10秒 |
+| 2026-12-23 12:01 | check_run | cloudflare | skipped | #4946（51233619499） | 0分01秒 |
 | 2026-12-23 12:00 | check_run | cloudflare | skipped | #4945（51233395241） | 0分01秒 |
 | 2026-12-23 11:58 | check_run | cloudflare | skipped | #4944（51233140052） | 0分01秒 |
-| 2026-12-23 11:58 | check_run | cloudflare | skipped | #4943（51233094557） | 0分01秒 |
-| 2026-12-23 11:57 | check_run | cloudflare | skipped | #4942（51232999598） | 0分08秒 |
-| 2026-12-23 11:55 | check_run | cloudflare | skipped | #4941（51232689608） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -313,11 +313,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 12:02 | workflow_dispatch | work/1223-aly-op | in_progress | #1667（51233823475） |  |
+| 2026-12-23 12:02 | workflow_dispatch | work/1223-aut-sheets | in_progress | #1666（51233753959） |  |
+| 2026-12-23 12:01 | workflow_dispatch | work/1223-aut-sheets | failure | #1665（51233633023） | 0分23秒 |
 | 2026-12-23 10:43 | push | cloudflare | success | #1664（51221165992） | 3分22秒 |
 | 2026-12-23 10:28 | workflow_dispatch | work/1223-aly | success | #1663（51218615611） | 6分59秒 |
-| 2026-12-23 09:59 | workflow_dispatch | work/1223-jbk | success | #1662（51213727658） | 0分51秒 |
-| 2026-12-23 09:48 | workflow_dispatch | work/1223-jbk | success | #1661（51212038540） | 0分50秒 |
-| 2026-12-23 09:18 | workflow_dispatch | work/1223-pfm | success | #1660（51206700945） | 1分02秒 |
+
+- #1665 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
