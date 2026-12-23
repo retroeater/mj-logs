@@ -106,16 +106,14 @@ Chromium。標準の大きさは 360・390・1280px を明・暗の両方、130%
 
 ## 報告
 
-- 状態: 判断待ち / 続き: なし
+- 状態: 判断待ち / 続き: CHAT-1224-UIX-14
 - ブランチ: work/1223-uix-entry
 - ログ: https://github.com/retroeater/mj/blob/work/1223-uix-entry/docs/logs/CHAT-1223-UIX-13.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-uix-entry
 - 確認用URL: プレビューあり（URL は最終報告）。トップ `/` のタイルの中身が中央にそろい、数字が大きく、単位が灰色
 - マージ: 未（平野さんの判断待ち。検査が1件落ちているので、このままではマージできない）
 - issue: #818（着手・判断待ちのコメント）
-- 判断が必要なこと:
-  - 放送対局の数を読む先を、`live/search.json` から `live/rows.json` へ直してよいか（推奨: 直す。別の指示で元のファイルが移ったため。直さないと、次の再生成でこのタイルの数が消える。変えるのは生成スクリプトの読む先と、その検査・文書だけ）
-  - 上を直して検査が通ったら、cloudflare へマージしてよいか（推奨: マージする）
+- 判断が必要なこと: なし（回答: 読み先を直してマージする。CHAT-1224-UIX-14）
 - 未確認の項目:
   - iPhone の実機での見え方（Chromium で確かめた）
 - エラー: check-assets が失敗（`test_entry_counts_match_the_pages` の1件。理由は上の問い）
@@ -123,10 +121,10 @@ Chromium。標準の大きさは 360・390・1280px を明・暗の両方、130%
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7710c010）: https://github.com/retroeater/mj-logs/tree/main/guide/7710c010
+ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2fbb84a1.md

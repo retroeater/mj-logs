@@ -121,8 +121,7 @@ Chromium。明・暗の両方で見た。
 - 確認用URL: プレビューあり（URL は最終報告）。トップ `/` のロゴの下に、数字の入ったタイルが3つ並ぶ
 - マージ: 未（平野さんの判断待ち）
 - issue: #818（起票、着手・判断待ちのコメント）
-- 判断が必要なこと:
-  - cloudflare へマージしてよいか（推奨: マージする。止まる条件に当たるものは無い）
+- 判断が必要なこと: なし（回答: 読み先を直してマージする。CHAT-1224-UIX-14）
 - 未確認の項目:
   - iPhone の実機での見え方（Chromium で確かめた）
   - 仮置き: お知らせがある日は、お知らせが後から出てタイルが下がる（1行で 113px）。お知らせは今も同じ動きで、直すならお知らせの出し方を変える別の指示になる
@@ -133,10 +132,10 @@ Chromium。明・暗の両方で見た。
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 7710c010）: https://github.com/retroeater/mj-logs/tree/main/guide/7710c010
+ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2fbb84a1.md

@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 01:59 JST（見た範囲: 2026-12-22 23:59 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 02:03 JST（見た範囲: 2026-12-23 00:03 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -39,7 +39,8 @@
 - 2026-12-24 01:23 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51380929602
 - 2026-12-24 01:25 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51381214275
 - 2026-12-24 01:48 run-daily.yml in_progress（workflow_dispatch・work/1223-aut-daily） https://github.com/retroeater/mj/actions/runs/51386198912
-- 2026-12-24 01:57 check-assets.yml in_progress（workflow_dispatch・work/1223-abt） https://github.com/retroeater/mj/actions/runs/51388096055
+- 2026-12-24 02:00 check-assets.yml in_progress（workflow_dispatch・work/1223-uix-entry） https://github.com/retroeater/mj/actions/runs/51388672956
+- 2026-12-24 02:01 check-assets.yml in_progress（workflow_dispatch・work/1223-abt） https://github.com/retroeater/mj/actions/runs/51388877460
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -59,7 +60,8 @@
 
 - CHAT-1223-AUT-11.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AUT-11.md
 - CHAT-1223-QIZ-12.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-QIZ-12.md
-- CHAT-1223-SNU-29.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SNU-29.md
+- CHAT-1224-ABT-05.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-ABT-05.md
+- CHAT-1224-UIX-14.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-UIX-14.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -172,14 +174,14 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1224-MBF-04（着手 2026-12-24） 連盟プロの絞り込みを「戻る」で閉じる直し（CHAT-1223-MBF-02）を cloudflare へマージする／判断: 作業中の CHAT-1224-SRV-98（`work/1224-srv`）が、`assets/pro.js` の同じ関数 `initTop()` を変えてい… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-MBF-04.md
-- CHAT-1223-UIX-13（着手 2026-12-23） トップの入口のタイルを中央揃えにし、数字を大きく・単位を灰色にする（CHAT-1223-UIX-12 の続き、プレビューで止まる）／判断: 放送対局の数を読む先を、`live/search.json` から `live/rows.json` へ直してよいか（推奨: 直す。別の指示で元のファイルが移… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-UIX-13.md
 - CHAT-1223-TDS-01（着手 2026-12-23） 個人成績の説明文を選手ごとに変え、`view=` 違いを1つの URL にまとめ、鳳凰戦「順位変動」と最強戦トップの title・説明文を変える／判断: マージの可否。公開済みの2ページ（鳳凰戦「順位変動」・最強戦トップ）の末尾の説明文が変わる。よければ、このセッションに「マージ可 CHAT-1223-TDS-… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-TDS-01.md
+- CHAT-1223-SNU-29（着手 2026-12-23） 最強戦のページの直し4件（トップに現最強位と直近の結果・ファイナルの「関連動画」・前後の対局へのリンク・対局前の出場者）を作り、プレビューで止まる／判断: 4（関連動画）・6（前後の対局）・7（対局前の出場者）を cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SNU-29.md
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
 - CHAT-1223-GHF-06（着手 2026-12-23） 棚卸しで決まった issue 9件を閉じ、Dependabot の PR 3件（#812〜#814）をマージする／判断: 指示の前提と違い、CHAT-1201-PRP-32 のログには対応するブランチ work/1130-prp-pre が残っていた。このブランチがある間は、ログ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-06.md
 - CHAT-1223-EKS-19（着手 2026-12-23） Safari に当たる WebKit で全種類のページを撮り、Chromium と違う崩れを洗い出して一覧にする（調べだけ。直さない）／判断: 下の一覧のどれを直すか。推奨は、表1の A（共通の CSS の1か所で 153 ページに効く）と、表4の1（目盛りの「+」が切れる。両方のブラウザで出る）の2…〈続きらしい指示: CHAT-1223-EKS-20〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-19.md
 - CHAT-1223-CAP-03（着手 2026-12-23） 調べものの候補の出典を、別の問い合わせで自動で確かめ直す／判断: 試しの仕方を選んでほしい。「候補が間違っていたので却下した」行が候補タブの A・B・C に1行も無く、指示の答え合わせでは「間違った候補を見逃す割合」を測れな… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-03.md
 - CHAT-1223-ALY-06（着手 2026-12-23） 順位変動の「入替戦」の帯の字の色を直し、アクセシビリティの自動検査を週次の運行に入れる（CHAT-1223-ALY-05 の続き）／判断: 平野さんが https://github.com/retroeater/mj/actions/workflows/run-weekly.yml の Run w… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-06.md
-- CHAT-1223-ABT-04（着手 2026-12-23） /about/ の文面を3か所直し、プレビューで止まる（#740・#746、CHAT-1223-ABT-03 の続き）／判断: 3か所の文面でよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-04.md
+- CHAT-1223-ABT-04（着手 2026-12-23） /about/ の文面を3か所直し、プレビューで止まる（#740・#746、CHAT-1223-ABT-03 の続き）／判断: 3か所の文面でよいか〈続きらしい指示: CHAT-1224-ABT-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ABT-04.md
 - CHAT-1221-TOP-116（着手 2026-12-21） 「はじめての方へ」/start/ の公開の準備を続ける（TOP-115 の続き。SRV のアイコンの直しとの重なりを受け入れる。プレビューで止まる）（#771）／判断: マージしてよいか（平野さんがプレビューで5ステップの文言と端末ごとの手順を確かめた後に、別の指示で）。あわせてプレビューで見てほしいもの: 帯の文言「はじめて… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1221-TOP-116.md
 - CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか〈続きらしい指示: CHAT-1214-ITJ-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1214-ITJ-04.md
 - CHAT-1213-LVP-127（着手 2026-12-13） issue を閉じたら、カレンダー「ryoei.pro」のその番号の予定（閉じた日まで）を自動で【済】にする（#496）／判断: カレンダー「ryoei.pro」の ID の渡し方。変数（vars）のままだと、Actions のジョブのログの段の見出しに、ID が伏せられずに出る（1回の…〈続きらしい指示: CHAT-1213-LVP-130〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1213-LVP-127.md
@@ -200,7 +202,7 @@
 
 ## 14. 指示の週の集計（着手日〈JST〉で昨日までの7日ごと。判断待ちは、続きの有無に関わらず状態が「判断待ち」のもの。「マージだけ」は、判断待ちの続きで題に「マージ」がある指示の数で、直しを兼ねるものも含む目安）
 
-- 直近7日（12/17〜12/23）: 指示 388本・判断待ち 136本（35%）・マージだけ 64本
+- 直近7日（12/17〜12/23）: 指示 388本・判断待ち 137本（35%）・マージだけ 64本
 - その前の7日（12/10〜12/16）: 7日そろわない（控えの無い日がある）
 
 ## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シートは run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）

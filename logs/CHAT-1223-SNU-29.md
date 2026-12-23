@@ -1,7 +1,7 @@
 # CHAT-1223-SNU-29
 
 - 着手日時: 2026-12-23
-- 対象issue: 着手時になし（起票して追記する）
+- 対象issue: #822
 - ブランチ: work/1223-snu-page
 - 着手時HEAD: 860be6aeb9
 
@@ -68,14 +68,88 @@ Chat-Ref: CHAT-1223-SNU-29
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（0章ゲート）
+
+- 同じ Chat-Ref のコミットなし。`work/1223-snu-page` はローカル・リモートとも無く、origin/cloudflare の 860be6aeb9 から作った
+- 同じ目的の issue はクローズ済みも含めて無し（検索5通り）。#822 を起票して着手中のコメントを書いた
+- 未マージの work/ との重なり
+  - `work/1223-tds`（CHAT-1223-TDS-01、判断待ち）は generate_saikyo_pages.py の `write_menu()` を変えている。採用1（トップの現最強位と直近の結果）は、トップの本文に対局のデータを渡すために同じ `write_menu()` の同じ呼び出しを変える必要がある。止まる条件の「重なる対象だけ外して進める」に当たるので、**1 は外した**
+  - 4・6・7 の関数は、どのブランチとも重ならない
+  - style.css を変えている work/1204-prp-nenpyo・1221-top・1223-abt・1223-aly-axe・1223-gmf は、どれも最強戦と別の規則
+
+### 作ったもの
+
+- 4 関連動画: `related_tables()`。ファイナルの決勝だけの対局は同じ年度の 2nd Stage → 1st Stage の卓。出すものが無ければ見出しごと出さない
+- 6 前後の対局: `build_near_matches()` と `.mj-saikyo-n-near`
+- 7 対局前の出場者: `build_lineup_rows()` と `.mj-saikyo-n-lineup`。名前の途中では折り返さない
+- 画面イメージに無く、こちらで選んだ形（やり直せる）
+  - 7: 英字の無い卓は「決勝」と書く。同じ英字の卓が2つのステージにあるときは「ベスト8 A卓」とステージも書く
+  - 7: 出場者が1人も入っていない対局は、今までの灰色の丸1つの行を残した
+  - 7: ベスト8 が終わり決勝の結果がまだの間は、出場者の行のまま（勝ち上がり者は最後のステージだけを見る今の作りのため）
+  - 6: 片方だけのときも、カードの左右の場所は変えない
+
+### 生成
+
+- `regenerate-page.yml` を作業ブランチで1回だけ手動実行（saikyo_pages、run 51386878551、success）→ 6bbc7ee380
+- 変わったのは 243 ファイル: 対局のページ 225・関連動画が空だった卓のページ 18。ほかのファイルの差分は無い（年度ページの差分も無い）
+  - 卓の18の内訳: 2020〜2026年度のファイナルの決勝7つに卓のカード6枚（2nd Stage の A・B卓 → 1st Stage の A〜D卓）、ほかの11は見出しごと無くなった
+  - 前後のリンク: 片方だけ 32（16年度 × 2）・両方 193。行き先の無いリンク 0、前と次が食い違う組 0
+
+### 検証
+
+- 単体テスト: 生成物をコミットした後に全件 4411件 OK（skipped 1）、JS 541件 pass・fail 0
+- 変えた期待値: `test_unplayed_and_links`（対局前の対局の行が灰色の丸から出場者の名前に替わった、決定7）。ほかは引数の変更に合わせただけ（対局のページの関数に年度でなく同じ年度の対局を渡す、`test_saikyo_check.py` の差し替えの関数に引数を足した）
+- 足した検査: `LineupTest`（対局前・一部だけ終わった・全部終わった・英字の重なり・名前なし）、`RelatedTest`（ファイナルとそれ以外）、`NearMatchesTest`（最初・最後・同じ日・日付なし・1つだけの年度）
+- Chromium、390px・1280px × 明・暗: 横のはみ出し 0、コンソールのエラーなし、前後のカードの高さ 87〜135px（44px 以上）
+- 読み上げの順: 見出し → 対局の面 → 「前後の対局」の nav の中で「前の対局 対局名 日付」「次の対局 対局名 日付」（‹ › は読まない）。実際の読み上げソフトでは確かめていない
+- プレビュー: ビルドは success。対局・決勝・見出しを消した卓の3ページと style.min.css が手元と同じ中身
+
+### 画像（docs/logs/CHAT-1223-SNU-29/）
+
+- `before-*` が直す前、`after-*` が直した後。`final` ファイナルの決勝、`single` 見出しごと消えた卓、`match-first`・`match-mid`・`match-last` 対局のページ（年度の最初・途中・最後）
+- `sample-year-*` は対局前の年度ページ。2027年度の検査用データ（名前は今の出場者を借りた架空の組み合わせ）で、生成物には入れていない
+- 卓のページは配色によらず濃色なので、明の設定の1枚だけ置いた
+- `/saikyo/` は 1 を外して変わらないので撮っていない
+
+### 自己レビュー（新しい文脈のサブエージェント、1回）
+
+確定の不具合は無し。直しは入れていないので2回目は行っていない。
+
+| 指摘 | 扱い |
+|---|---|
+| ベスト8 の結果が出た後でも、決勝の4人が結果なしで入っていると、全員の出場者の行に戻る（`build_winner_rows()`。直す前はこの状態で灰色の丸1つ。今の生成物に当たる対局は無い） | 今の形のまま。決定の読み方に関わるので「判断が必要なこと」に書いた |
+| 提案: 英字が重なる対局では、重ならない卓にもステージを付けると書き方がそろう | 見送り（今の生成物に当たる対局が無い） |
+| 提案: `related_tables()` の並びが対局名の降順によることを docstring に書く | 見送り（書き方の提案。検査 `RelatedTest` が並びを見ている） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-snu-page
+- ログ: https://github.com/retroeater/mj/blob/work/1223-snu-page/docs/logs/CHAT-1223-SNU-29.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-snu-page
+- 確認用URL: プレビューあり（URL は最終報告）。印は `/saikyo/2026/20261212.html` の最後の「‹ 前の対局」「次の対局 ›」。ほかに `/saikyo/2026/20261213-s1.html`（決勝の関連動画6枚）・`/saikyo/2019/20190630-s1.html`（見出しごと消えた卓）。対局前の年度ページは今は当たる対局が無いので、`docs/logs/CHAT-1223-SNU-29/sample-year-*.jpg` を見る
+- マージ: 未（平野さんの判断待ち）
+- issue: #822（起票。1 が残るので、4・6・7 のマージ後も開いたまま）
+- 判断が必要なこと:
+  - 4（関連動画）・6（前後の対局）・7（対局前の出場者）を cloudflare へマージしてよいか
+  - 1（トップの現最強位と直近の結果）は作っていない。未マージの work/1223-tds（CHAT-1223-TDS-01）が同じ関数 `write_menu()` を変えていて、止まる条件に当たるため。推奨は、TDS-01 をマージした後に続きの指示で作る
+  - 7 で、ベスト8 が終わり決勝の4人が結果なしでシートに入っている間、年度ページは全卓の出場者（決勝の4人の行を含む）になる。推奨はこのまま（ほかの案: 決勝の卓の行だけを出す）
+- 未確認の項目:
+  - 仮置き: 7 で、同じ英字の卓が2つのステージにあるときは「ベスト8 A卓」とステージも書き、英字の無い卓は「決勝」と書く／ほかの案: 英字だけ／戻し方: `build_lineup_rows()` のラベルの1行
+  - 仮置き: 7 で、出場者が1人も入っていない対局は灰色の丸1つの行を残した／ほかの案: 行を出さない／戻し方: `UNPLAYED_ROW_HTML` を外す
+  - 7 の本番での見え方。今は対局前の対局が無いので、次の年度の対局がシートに入って年度ページができたときに、チャット側が見れば済む
+  - iPhone の実機と、読み上げソフトでの読まれ方（Chromium だけで確かめた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 69678b17）: https://github.com/retroeater/mj-logs/tree/main/guide/69678b17
+ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/69678b17/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/860be6ae.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2fbb84a1.md
