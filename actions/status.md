@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 09:56 JST
+- 書き出した時刻: 2026-12-23 09:59 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 09:58 | workflow_dispatch | work/1223-wkp-table | in_progress | #3190（51213694576） |  |
 | 2026-12-23 09:52 | workflow_dispatch | work/1223-slm | success | #3189（51212671658） | 0分59秒 |
 | 2026-12-23 09:52 | workflow_dispatch | work/1223-slm | success | #3188（51212568590） | 1分15秒 |
 | 2026-12-23 09:47 | workflow_dispatch | work/1223-slm | success | #3187（51211774966） | 0分53秒 |
 | 2026-12-23 09:41 | workflow_dispatch | work/1223-ghf-labels | success | #3186（51210835892） | 1分04秒 |
-| 2026-12-23 09:26 | workflow_dispatch | work/1223-pfm | success | #3185（51208105531） | 1分05秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 09:57 | check_run | cloudflare | skipped | #4898（51213498297） | 0分01秒 |
+| 2026-12-23 09:55 | check_run | cloudflare | skipped | #4897（51213235070） | 0分01秒 |
 | 2026-12-23 09:55 | check_run | cloudflare | skipped | #4896（51213180023） | 0分01秒 |
 | 2026-12-23 09:55 | check_run | cloudflare | skipped | #4895（51213154209） | 0分07秒 |
 | 2026-12-23 09:55 | check_run | cloudflare | skipped | #4894（51213135646） | 0分01秒 |
-| 2026-12-23 09:54 | check_run | cloudflare | skipped | #4893（51212924493） | 0分01秒 |
-| 2026-12-23 09:53 | check_run | cloudflare | skipped | #4892（51212791861） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -313,11 +313,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 09:59 | workflow_dispatch | work/1223-jbk | in_progress | #1662（51213727658） |  |
 | 2026-12-23 09:48 | workflow_dispatch | work/1223-jbk | success | #1661（51212038540） | 0分50秒 |
 | 2026-12-23 09:18 | workflow_dispatch | work/1223-pfm | success | #1660（51206700945） | 1分02秒 |
 | 2026-12-23 09:01 | push | cloudflare | success | #1659（51203658290） | 4分48秒 |
 | 2026-12-23 08:59 | push | cloudflare | success | #1658（51203235023） | 3分57秒 |
-| 2026-12-23 08:47 | push | cloudflare | success | #1657（51201225984） | 3分55秒 |
 
 ## regenerate-saikyo.yml
 
