@@ -67,13 +67,71 @@ CHAT-1223-AUT-08 の成果物を今日のうちに本番へ入れ、明日の朝
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確かめ
+
+- 「指示」欄の末尾は指示文の末尾と一致。同じ Chat-Ref のコミット 0件。#816 は開いていて、着手中は同じセッションの CHAT-1223-AUT-08 だけ。冒頭の雛形の行の欠けはなし
+- 未マージの work/ で同じファイルを変えているもの: docs/notes/github-actions.md の別の箇所（work/1103-ryo5・work/1223-gdi-premerge）。止まらない
+
+### 手順1（CHAT-1223-AUT-08 のマージ）
+
+- 空白の連続の検査を、照合に失敗する形＋1秒未満の判定に替えた。直す前のコードでは 9.4秒かかって落ち、今のコードでは通る。動くコードは変えていない
+- 自己レビュー（その差分だけ）: 要修正なし。提案1件（空白が連続して照合に成功する題の例を1件足す）は直していない
+- 全テスト 4310件・失敗0、JS pass 488・fail 0、check-assets run 51297208760（ed7bd91e4c）success
+- cloudflare の取り込みで docs/decisions/automation.md の末尾が衝突した。どちらも節の追記なので両方を残した（「2026-12-23（CHAT-1223-XPI-03、#817）」の節の後に「2026-12-23（CHAT-1223-AUT-08、#816）」の節）
+- マージ: `681af9f2e7..ed7bd91e4c`。check-run「Workers Builds: mj」success
+
+### 手順2（一覧をシートへ移す）
+
+- R_候補 に「情報源」タブを作り、5件を入れた（run 51299040592、一度きりのステップ）。タブは 2 → 3、既存のタブはそのまま、書いた値を読み返して一致。書き込みのコードと鍵を渡す変更は次のコミットで外した（マージする差分に残っていないことを確かめた）
+- 起動の前に、シートを読み書きする実行が無いことを確かめた。ほかのセッションのページの再生成が動いていたので終わりを待った。queued のまま残っている run 47899610594 は、決定に記録のある消せない実行（ジョブ0件）なので除いた
+- 選んだ形と理由:
+  - **シートを読むのは別のジョブ `sources`**: はじめは同じジョブの別のステップにした。手動実行のログで、鍵（複数行の JSON）を渡したジョブでは `{` と `}` が `***` に伏せられることが分かった。このままだと17節だけでなく、同じログを読む7・10〜12・16節も読めなくなる。前のジョブが読み、base64 のジョブの出力で渡す形に直した。新しいワークフロー・Secret は無い
+  - 情報源1の URL 2つは、1つのセルに改行で並べる（行を分けると番号が増え、切り替えの前と結果がそろわない）
+  - 情報源3は一般の RSS で読めたので、専用の読み方は4つ
+  - 一般の RSS では、別のホストの項目は残して URL だけ出さない。配信と記事のホストが違うフィードがあり、全体を失敗にすると「行を足すだけ」で取れないため
+  - 一般の RSS で題か日付を読めない項目は、その項目だけ飛ばして件数を出す
+- CHAT-1223-AUT-08 の提案2件は、どちらも直した（公開日の無い先の日付の項目は、その日まで直近に数えない。閉じない「<」の連続で遅くならない）。任意のフィードを読むようになり、起きやすくなるため
+- ジョブを失敗にするのは、一覧を読めないときと、使う行が1つも読めなかったとき
+
+### 手順3（前後の比べ・検査）
+
+- `threat_only` の手動実行。切り替えの前のコード: run 51299040592（18:35 JST）、後のコード: run 51300417478（18:42 JST）。結果の行5つ・項目の行2つは、取得の時刻を除いて完全に一致:
+
+| 番号 | 状態（前 → 後） | 直近72時間 | 総数 | 一番新しい項目 |
+|---|---|---|---|---|
+| 1 | ok → ok | 1 → 1 | 269 → 269 | 2026-12-22 → 2026-12-22 |
+| 2 | ok → ok | 1 → 1 | 30 → 30 | 2026-12-22 → 2026-12-22 |
+| 3 | ok → ok | 0 → 0 | 10 → 10 | 2026-12-09 → 2026-12-09 |
+| 4 | ok → ok | 0 → 0 | 20 → 20 | 2026-12-18 → 2026-12-18 |
+| 5 | ok → ok | 0 → 0 | 100 → 100 | 2026-12-18 → 2026-12-18 |
+
+- 後の実行のログを手元の `threat_lines()` に渡し、17節の5行が正しく出ることを確かめた
+- ジョブ `xcyber / fetch` は、鍵も依存も増えないので延びない（後の実行で57秒。うち取得のステップは5秒）。前に `sources` が53秒かかり、始まりがその分だけ遅れる
+- 全テスト 4345件・失敗0、JS pass 488・fail 0、check-assets run 51300407762（dff85d0d96）success
+
+### 自己レビュー（新しいサブエージェント。2往復と、小さな直しへの追加の1回）
+
+公開される所に情報源の名前・URL・シートの値が出る経路は見つからなかった。
+
+| 回 | 指摘 | 扱い |
+|---|---|---|
+| 1 | 要修正なし。提案: 範囲外の日付が1件あるとフィード全体が失敗／番号だけの guid を URL に使う／全行を飛ばした日が成功になる／UTF-8 でない RSS の扱いが文書に無い | 4件とも直した |
+| 1 | 提案: 遅い情報源があると、後ろの情報源が時間切れになりやすい | 直していない（17節には出る）。#816 にコメントで残す |
+| 2 | 要修正: ジョブを分けたことで、morning.md が先に並ぶ `sources` のログを読み、7・10〜12・16・17節がすべて読めなくなる | 直した（取得のジョブを名指しで読む。実際の API の並びも sources が先だった） |
+| 2 | 要修正: 一覧の出力の末尾が鍵の行「}」の base64 と同じ形になると、Actions に出力ごと落とされる | 直した（末尾に改行を足す） |
+| 追加 | 要修正なし。提案: ジョブの id を変えたら気づける検査を足す／空行の数 | 直していない |
+
+2回目の要修正2件には検査を足し、直す前のコードで落ちることを確かめた。伏せ字の問題は、1回目のレビューでは見つからず、手動実行のログで見つけた。
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 25f9fa35）: https://github.com/retroeater/mj-logs/tree/main/guide/25f9fa35
+ガイド文書（この版を写した時点の最新、mj 7710c010）: https://github.com/retroeater/mj-logs/tree/main/guide/7710c010
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/25f9fa35/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/7710c010/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9e7e33f8.md
