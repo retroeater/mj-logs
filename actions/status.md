@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 18:53 JST
+- 書き出した時刻: 2026-12-23 18:55 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,13 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 18:51 | workflow_dispatch | work/1223-aly-axe | in_progress | #3300（51302441306） |  |
+| 2026-12-23 18:54 | workflow_dispatch | work/1223-gdi-growth | in_progress | #3301（51303005101） |  |
+| 2026-12-23 18:51 | workflow_dispatch | work/1223-aly-axe | success | #3300（51302441306） | 1分39秒 |
 | 2026-12-23 18:48 | workflow_dispatch | work/1223-aly-axe | success | #3299（51301927148） | 1分15秒 |
 | 2026-12-23 18:46 | workflow_dispatch | work/1223-srv-bundle | success | #3298（51301463865） | 1分18秒 |
 | 2026-12-23 18:44 | workflow_dispatch | work/1223-aut-threat | success | #3297（51301094127） | 1分19秒 |
-| 2026-12-23 18:44 | workflow_dispatch | work/1223-aly-axe | failure | #3296（51301021755） | 0分38秒 |
-
-- #3296 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
 ## check-build-failure.yml
 
@@ -412,13 +410,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-23 18:54 | workflow_dispatch | cloudflare | in_progress | #29（51303009126） |  |
+| 2026-12-23 18:54 | workflow_dispatch | work/1223-gdi-growth | in_progress | #28（51303001025） |  |
 | 2026-12-23 13:49 | workflow_dispatch | work/1223-ghf-close | success | #27（51250418619） | 1分39秒 |
 | 2026-12-23 12:16 | workflow_dispatch | work/1223-ghf-dependabot | success | #26（51236097200） | 1分58秒 |
 | 2026-12-23 01:41 | workflow_dispatch | work/1222-sim | success | #25（51112813351） | 1分17秒 |
-| 2026-12-23 00:55 | workflow_dispatch | work/1222-sim | failure | #24（51102275450） | 2分32秒 |
-| 2026-12-08 09:13 | workflow_dispatch | cloudflare | success | #23（47951713503） | 1分21秒 |
-
-- #24 failure: ジョブ「check」 ステップ「履歴の鍵の走査」
 
 ## sync-birthday-calendar.yml
 
