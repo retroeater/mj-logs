@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 15:14 JST（見た範囲: 2026-12-22 13:14 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-23 15:18 JST（見た範囲: 2026-12-22 13:18 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -32,7 +32,8 @@
 - 2026-12-23 12:19 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51236434615
 - 2026-12-23 12:34 regenerate-page.yml failure（workflow_dispatch・work/1223-prp）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51238872846
 - 2026-12-23 14:06 check-assets.yml failure（workflow_dispatch・work/1223-abt）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51253038501
-- 2026-12-23 15:14 regenerate-page.yml queued（workflow_dispatch・work/1223-aiv-lead） https://github.com/retroeater/mj/actions/runs/51263786905
+- 2026-12-23 15:14 regenerate-page.yml in_progress（workflow_dispatch・work/1221-eks） https://github.com/retroeater/mj/actions/runs/51263808147
+- 2026-12-23 15:16 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51264192081
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -40,16 +41,19 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分38秒） https://github.com/retroeater/mj/actions/runs/51132657339
+- 2026-12-23 03:11 regenerate-page.yml failure（push・cloudflare）所要 10分24秒（直近20回の中央値 3分54秒） https://github.com/retroeater/mj/actions/runs/51132657339
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
+- 2026-12-22 14:21 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/50980227817
 - 2026-12-23 08:26 check-site-down.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51197428574
 - 2026-12-23 11:58 research-candidates.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51233083542
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1223-EKS-18.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-18.md
+- CHAT-1223-GDI-08.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GDI-08.md
+- CHAT-1223-SEO-48.md（着手 2026-12-23） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SEO-48.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -342,7 +346,6 @@
 - CHAT-1223-MBF-02（着手 2026-12-23） 連盟プロの絞り込みで、「戻る」を押すと開いたシートだけが閉じるようにする（試し）／判断: iPhone の Safari で次の操作を試し、問題が無ければ cloudflare へマージしてよいか（推奨: 試して問題が無ければマージ）。準備: プレ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-MBF-02.md
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
 - CHAT-1223-GHF-06（着手 2026-12-23） 棚卸しで決まった issue 9件を閉じ、Dependabot の PR 3件（#812〜#814）をマージする／判断: 指示の前提と違い、CHAT-1201-PRP-32 のログには対応するブランチ work/1130-prp-pre が残っていた。このブランチがある間は、ログ… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GHF-06.md
-- CHAT-1223-EKS-17（着手 2026-12-23） 番組の見出しの丸い写真が Safari で名前の次の行に回るのを、改行を禁じる字（U+2060）で直し、WebKit でも測ってプレビューで止まる（#785、…／判断: work/1221-eks を cloudflare にマージしてよいか。A（推奨）: 実機で下の「実機で見るページ」を見て、丸が名前の右にあればマージする。… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-EKS-17.md
 - CHAT-1223-CAP-03（着手 2026-12-23） 調べものの候補の出典を、別の問い合わせで自動で確かめ直す／判断: 試しの仕方を選んでほしい。「候補が間違っていたので却下した」行が候補タブの A・B・C に1行も無く、指示の答え合わせでは「間違った候補を見逃す割合」を測れな… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CAP-03.md
 - CHAT-1223-ALY-02（着手 2026-12-23） アクセシビリティの小さな直し その2（検索の候補の件数の読み上げ・書籍の行のリンク・成績詳細の X のアイコンの押せる範囲）／判断: 案17（成績詳細の X のアイコンの押せる範囲）を入れるか。通常は全300個がスマホ 44×44px 以上・PC 44×24.6px、重なり0になる。届かない… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-ALY-02.md
 - CHAT-1223-AIV-07（着手 2026-12-23） 選手の個別ページの説明文の最後を、案内の一文から出場数・決勝進出の件数に替える／判断: この説明文をマージしてよいか。変わるのは811人の説明文だけで、数字は全員でページの面と一致した https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-AIV-07.md

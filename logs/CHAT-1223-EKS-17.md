@@ -184,7 +184,7 @@ Chat-Ref: CHAT-1223-EKS-17
 
 ## 報告
 
-- 状態: 判断待ち（案 A を入れ、WebKit・Chromium とも丸が名前から離れるページが 0 になった。プレビューで止めた）
+- 状態: 判断待ち（案 A を入れ、WebKit・Chromium とも丸が名前から離れるページが 0 になった。プレビューで止めた） / 続き: CHAT-1223-EKS-18
 - ブランチ: work/1221-eks
 - ログ: https://github.com/retroeater/mj/blob/work/1221-eks/docs/logs/CHAT-1223-EKS-17.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1221-eks
@@ -221,10 +221,10 @@ Chat-Ref: CHAT-1223-EKS-17
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bbbc2f23）: https://github.com/retroeater/mj-logs/tree/main/guide/bbbc2f23
+ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bbbc2f23/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/433ecbd6.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
