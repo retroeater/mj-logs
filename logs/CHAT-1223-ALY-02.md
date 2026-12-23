@@ -150,6 +150,29 @@ Chat-Ref: CHAT-1223-ALY-02
 - 枠が出ている間も広げたままにすると、枠が広げた面まで広がって見た目が変わる（もう1つの止まる条件）。試した3つの形（面を残す・SVG の線で広げる・枠を別の要素に描く）では両立しなかった
 - `style.css`・`style.min.css`・`test_rh_results_detail.py` は cloudflare の版に戻した（差なし）。案17 の形は 55097d8a3e にあり、入れるときはこの3ファイルの差分をそこから取れる
 
+### マージと本番
+- check-assets（4a9f8cb006、案17 を外した版、run 51237584332）: success。その後 cloudflare（548232be05）を取り込み（衝突なし。この指示のファイルと重なりなし）、手元のテストは Python 4171件 OK・JS 466件 pass。取り込んだ後の版では check-assets を手動実行していない
+- マージ: push の範囲 `548232be05..0e6a1a6f6a`（案15・案16）
+- 本番: 「Workers Builds: mj」success。本番の `assets/suggest.js`・`league.js`・`saikyo.js`・`top.js` が手元と一致。トップの書籍の表紙のリンクは151か所とも、`/pro/asataro.nada.1/` も手元と同じ数が新しい形
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-aly-op
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-ALY-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aly-op
+- 確認用URL: なし（案15・案16 は本番へ反映済み。見た目は変わらない。本番で内容を確認したページ: トップ、`/pro/asataro.nada.1/`、個人成績の5ページが使う JS）
+- マージ: 済（0e6a1a6f6a。案15・案16 だけ。案17 は止まる条件に当たり外した）
+- issue: なし
+- 判断が必要なこと:
+  - 案17（成績詳細の X のアイコンの押せる範囲）を入れるか。通常は全300個がスマホ 44×44px 以上・PC 44×24.6px、重なり0になる。届かないのは、キーボードで移って枠が出ている1個だけ（Chrome 系の PC 幅で高さ約 23.6px、Safari 系で約 16×17px）。どの場面でも今より狭くはならない
+    - A（推奨）: この1個を例外と認めて入れる。55097d8a3e の3ファイルの差分を戻すだけ
+    - B: 入れない（今の 16×15px のまま）
+- 未確認の項目:
+  - 実機の読み上げソフト（VoiceOver など）での聞こえ方。確かめたのは Chromium で読み上げの領域に入る文と回数、リンクの数まで。平野さんが iPhone で鳳凰戦の個人成績の検索に1文字打ち、「N名」と聞こえれば済む
+  - 仮置き: 案15 の件数は当たった全部の人数を読む（一覧に出るのは10行まで。pro/ の一覧と同じ）／ほかの案: 一覧に出た行の数（最大10）を読む／戻し方: `assets/suggest.js` の `total` を `rows.length` にする
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

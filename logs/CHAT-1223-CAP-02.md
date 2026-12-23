@@ -108,6 +108,48 @@ Chat-Ref: CHAT-1223-CAP-02
 - 終わる前の Batch を受け取ると「まだ終わっていない」で終わることも確かめた（51235984406）
 - API の費用の合計: $0.7193（$2 の内）
 
+### 5. 自己レビュー（docs/notes/self-review.md）
+
+1回目（ebd5c6b025 と文書）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 種別 G の受け取りで、送った回に調べていない SNS（`skip_found` で外した・後で空欄になった）にも「見つからない」の行を書く | 直した（b9b19aaf60。調べた SNS を `custom_id` に入れ、`sns_asked()` で絞る。足した検査は、直す前のコードで落ちることを確かめた） |
+| 送る回の失敗の文に HTTP 5xx が無い／受け取る回に「当たり率では止めない（ignore_hit_rate）」と出る／備考の列の定数 | 直した（同） |
+| 結果を読む途中の切断は `StopCalls` にならない | 見送り（書く前に失敗で終わり、同じ ID で受け取り直せる） |
+
+2回目（b9b19aaf60 だけ）: 要修正・軽い指摘なし
+
+### 6. 検査
+
+- origin/cloudflare を取り込んだ（0cb58904e6）。衝突は `docs/decisions/automation.md` の末尾の追記どうしだけで、両方の節を残した（この指示の節 → `## 2026-12-23（CHAT-1223-GHF-05、#564）` の順。衝突の印は0）
+- Python 4,187件（skip 1）・ページの JS 462件 OK。check-assets.yml（51237490972、0cb58904e6）success
+- 最終のコードで1件を実際に送って受け取った（送る 51237515917・受け取る 51237839801、書かない）: succeeded 1、1.3分、$0.0219。種別 G の `send` の dry-run（51237397063）は、当たり率の基準で送る前に止まる表示まで確かめた
+- API の費用の合計: $0.7412（表の $0.7193 と、この1件 $0.0219）
+
+### 7. マージ
+
+- push の直前の再 fetch で、ほかのセッションのマージが2回入っていたので、そのつど取り込んだ（b773a0211a・2f942dccf2、どちらも衝突なし。変えたファイルの重なりなし）。1回目の後に check-assets.yml（51238037597、b773a0211a）success、2回目の後にテストを流し直して全件 OK（Python 4,187件・ページの JS 466件）
+- マージの push の範囲: `a3a624a03d..2f942dccf2`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-cap-batch
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-CAP-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-cap-batch
+- 確認用URL: なし（ページは変えていない）
+- マージ: 済（2f942dccf2）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 費用の減りは、既定の Haiku では小さい: 同じ対象の試しでトークンはほぼ半分になったが、割引の無い Web 検索（1回 $0.01）が6〜8割を占めるので、全体では 6〜15% 減（8人 $0.2542 → $0.2156、5人 $0.1284 → $0.1211）。Sonnet・Opus では効きが大きくなる見込み（試していない）。かかった費用は合計 $0.7412（表は経過の4）
+  - 試しは書かない道筋だけ。候補タブへの実際の追記と、続きの要求（`pause_turn`・答えの催促）は、試しで1件も出なかったので作り物の応答でだけ確かめた。次に Batch で調べものをするときに、実行サマリと候補タブの行で確かめる
+  - 指示文の前提の食い違い: 当たり率の自動停止は「未実装」でなく、同じ日の CHAT-1223-SLM-03 で実装済み。Batch では送る前にだけ見て、受け取る回は止めずに書く
+  - `pause_turn` の続きを今の呼び方で送ってよいことは、公式の文書の要約でだけ読めた（原文は確かめられていない）
+  - 仮置き: 1回に送る件数の上限は 50件／ほかの案: 当たり率の基準と同じ 20件／戻し方: `scripts/research_candidates.py` の `BATCH_MAX_TARGETS` を変える（既定の `limit` は今までどおり 5件）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -117,4 +159,4 @@ Chat-Ref: CHAT-1223-CAP-02
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md

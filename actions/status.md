@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 12:30 JST
+- 書き出した時刻: 2026-12-23 12:34 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:29 | workflow_dispatch | work/1223-cap-batch | in_progress | #3234（51238037597） |  |
+| 2026-12-23 12:29 | workflow_dispatch | work/1223-cap-batch | success | #3234（51238037597） | 1分03秒 |
 | 2026-12-23 12:27 | workflow_dispatch | work/1223-yta-expire | success | #3233（51237841241） | 1分02秒 |
 | 2026-12-23 12:26 | workflow_dispatch | work/1223-aly-op | success | #3232（51237584332） | 0分58秒 |
 | 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | success | #3231（51237490972） | 0分52秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:29 | check_run | cloudflare | skipped | #4994（51238119354） | 0分00秒 |
-| 2026-12-23 12:29 | check_run | cloudflare | skipped | #4993（51238044171） | 0分09秒 |
-| 2026-12-23 12:28 | check_run | cloudflare | skipped | #4992（51237955052） | 0分01秒 |
-| 2026-12-23 12:28 | check_run | cloudflare | skipped | #4991（51237954194） | 0分01秒 |
-| 2026-12-23 12:28 | check_run | cloudflare | skipped | #4990（51237952231） | 0分10秒 |
+| 2026-12-23 12:32 | check_run | cloudflare | skipped | #5002（51238533246） | 0分01秒 |
+| 2026-12-23 12:32 | check_run | cloudflare | skipped | #5001（51238515973） | 0分01秒 |
+| 2026-12-23 12:31 | check_run | cloudflare | skipped | #5000（51238437963） | 0分01秒 |
+| 2026-12-23 12:31 | check_run | cloudflare | skipped | #4999（51238433755） | 0分01秒 |
+| 2026-12-23 12:31 | check_run | cloudflare | skipped | #4998（51238369497） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -191,11 +191,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 12:28 | workflow_dispatch | work/1223-xpi-ego | in_progress | #11（51237968559） |  |
+| 2026-12-23 12:33 | workflow_dispatch | work/1223-xpi-ego | in_progress | #12（51238721633） |  |
+| 2026-12-23 12:28 | workflow_dispatch | work/1223-xpi-ego | success | #11（51237968559） | 1分42秒 |
 | 2026-12-23 00:42 | workflow_dispatch | work/1222-slm | success | #10（51099107746） | 0分38秒 |
 | 2026-12-19 08:42 | workflow_dispatch | work/1219-cbl | success | #9（50412333344） | 0分29秒 |
 | 2026-12-17 09:03 | workflow_dispatch | work/1217-cbl | success | #8（49937586061） | 0分16秒 |
-| 2026-12-17 07:36 | workflow_dispatch | work/1217-cbl | success | #7（49922533117） | 0分18秒 |
 
 ## fetch-gsc.yml
 

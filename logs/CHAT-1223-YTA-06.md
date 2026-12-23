@@ -105,13 +105,48 @@ YouTube API の規約（取り直せない情報は30日以内に消す）に近
 | 常設 issue の過去のコメント、`docs/`（決定・テストの例）、#491 | 番組名「Focus M season13」が出てくる。`docs/` と #491 に2本の動画IDは無い（#810 とこのログを除く） |
 | Git の履歴（層1の古い版） | 残る（書き換えない決定） |
 
+### 手順3: 検証とマージ
+
+自己レビュー（新しい文脈のサブエージェント、2回）:
+
+| 指摘 | 種類 | 扱い |
+|---|---|---|
+| 知らせの URL のすぐ後が全角の括弧で、リンクが壊れる | 要修正 | 直した（空白を入れた） |
+| コメントの「次の一手」（最後の注記だけを渡す）どおりに直すと、同じ知らせをくり返す | 要修正 | 直した（この知らせの注記は全件要ると書いた） |
+| この段の失敗が水曜の取り込み全体を止める | 提案 | 直した（取り込みは続け、最後に実行を失敗にして知らせる。「役満」と同じ形） |
+| シートを読む所の検査が無い／知らせの段の説明が古い／説明の位置 | 提案 | 直した |
+| 2回目: 要修正なし。失敗の受け渡しの検査・段の時間の上限（5分）・説明2か所 | 提案 | 直した |
+
+- 直した後の手動実行（`verify` あり、`apply` なし）: https://github.com/retroeater/mj/actions/runs/51235824023 （2facdc7b97）と https://github.com/retroeater/mj/actions/runs/51236143569 （2d770af3c8、最後の版）は success。最後の版で空にしたのは同じ2本、残した動画0本、照合は一致、候補でなくなった動画0本（候補は新着1本で 4,508）
+- cloudflare を3回取り込んだ（衝突なし）。テストは最後の取り込みの後も 4,181件 OK。check-assets は1回目の取り込みの後の 937350efa9 で success（https://github.com/retroeater/mj/actions/runs/51237841241 ）。その後は cloudflare を取り込んだだけ
+- マージの範囲: `2aa00204fd..a3a624a03d`。マージ後の Workers Builds は mj・mj-scheduler とも success（本番の見え方は確かめていない。ページは変えていない）
+- マージでページの再生成は起動していない（変えたファイルが起動の条件〈`generate_*.py`・`scripts/lib/`・`*.js`〉に入らないため。ページを作る処理は変えていない）
+- #810 に結果と確かめ方を書き、「状況: 待ち」にした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-yta-expire
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-YTA-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-yta-expire
+- 確認用URL: なし（見た目の変更なし）
+- マージ: 済（a3a624a03d）
+- issue: #810（起票、「状況: 待ち」）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 実際に空になるところ。まだ何も空にしていない。最初は 2026-12-30（水）04:00 の自動実行で、サマリに「題名と概要欄を空にした: 2本」と `COptHmEl9YQ`・`VjeYnc5gOLE` が出れば、#810 を閉じてよい
+  - 使っている動画の知らせが #475 に出るところ（今は該当する動画が無い。テストでは確かめた）
+  - 仮置き: ちょうど30日はまだ空にせず、30日を過ぎてから次の水曜に空にする（最長で約37日残る）／ほかの案: 23日を過ぎたら空にする（30日以内に消える）／戻し方: `scripts/expire_gone_videos.py` の `KEEP_DAYS` の1か所
+  - 仮置き: 役満の候補と、公開しているページのどこかに動画IDがある動画も「載せている動画」とみなして残す／ほかの案: 放送対局と番組のシートだけにする／戻し方: 同じファイルの `used_places()`
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 04682099）: https://github.com/retroeater/mj-logs/tree/main/guide/04682099
+ガイド文書（この版を写した時点の最新、mj 548232be）: https://github.com/retroeater/mj-logs/tree/main/guide/548232be
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/04682099/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/572ae724.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/548232be/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
