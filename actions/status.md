@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-23 17:23 JST
+- 書き出した時刻: 2026-12-23 17:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 17:22 | workflow_dispatch | work/1223-pfm-live | in_progress | #3284（51285665325） |  |
+| 2026-12-23 17:25 | workflow_dispatch | work/1223-pfm-live | in_progress | #3285（51286285691） |  |
+| 2026-12-23 17:22 | workflow_dispatch | work/1223-pfm-live | success | #3284（51285665325） | 1分12秒 |
 | 2026-12-23 17:10 | workflow_dispatch | work/1223-pfm-live | success | #3283（51283435396） | 1分00秒 |
 | 2026-12-23 17:02 | workflow_dispatch | work/1223-srv-bundle | success | #3282（51281996712） | 0分59秒 |
 | 2026-12-23 16:54 | workflow_dispatch | work/1223-srv-bundle | success | #3281（51280716336） | 0分54秒 |
-| 2026-12-23 16:39 | workflow_dispatch | work/1223-xpi-credits | success | #3280（51278080037） | 1分02秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-23 17:23 | check_run | cloudflare | queued | #5107（51285800787） |  |
+| 2026-12-23 17:26 | check_run | cloudflare | skipped | #5108（51286380436） | 0分01秒 |
+| 2026-12-23 17:23 | check_run | cloudflare | skipped | #5107（51285800787） | 0分09秒 |
 | 2026-12-23 17:10 | check_run | cloudflare | skipped | #5106（51283429076） | 0分01秒 |
 | 2026-12-23 17:02 | check_run | cloudflare | skipped | #5105（51282117482） | 0分10秒 |
 | 2026-12-23 17:01 | check_run | cloudflare | skipped | #5104（51281828712） | 0分01秒 |
-| 2026-12-23 16:55 | check_run | cloudflare | skipped | #5103（51280918213） | 0分06秒 |
 
 ## check-image-links.yml
 
