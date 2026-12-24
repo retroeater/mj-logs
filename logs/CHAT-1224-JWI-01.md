@@ -61,6 +61,51 @@ Chat-Ref: CHAT-1224-JWI-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 0.: 「指示」欄の末尾は指示文の最後の行と一致
+- 重複: `git fetch --unshallow` の後、`JWI` のコミット・`docs/logs/CHAT-*-JWI-*.md` とも 0件。work/1224-jwi はローカル・リモートとも無く、origin/cloudflare（348f2a8c07）から作った
+- 雛形の行（Chat-Ref・マージ・貼る時機・共通手順）: 4行ともある。「決定」の欄に平野さんの判断と読めない行は無い
+- #365: Open。未完の着手中コメントは無い。着手中のコメント: https://github.com/retroeater/mj/issues/365#issuecomment-8037576524
+- サイズ: CLAUDE.md 23,110・handover.md 23,551 バイト
+- 止めるもの: 公開済みのページの見た目・公開・費用・データの削除・hook は変えない。docs/notes/ の新しい文書は今ある決定と手順を並べるだけで規則を足さないので、「ガイド文の規則を足す変更」に当たらないと見た（手順の表で指示に含まれている）
+
+### 手順1: 検算
+
+- 入れた所: `scripts/lib/league_pages.py`。`load_rows()` から `check_totals()`（合計と節の和。止める）、`prepare()` から `warn_places()`（順位の重複・欠番、通過の範囲の途切れ。警告）。どちらも `Contest.no_leagues`（JWRC・WRCR・JPML）だけ。生成と `--check` は同じ関数を通る
+- 合計は `load_rows()` に置いたので、AI 検索のデータ（ask_data_jwrc・ask_data_wrcr）の生成も止まる（ページだけ止まり、誤った合計が AI 検索に出るのを防ぐ）
+- 調べるのは「表示」が Y の行（ページに出る行）。「合計」が空欄・文字で節の点がある行も食い違いに数える。同順位の次の番号が飛ぶのは欠番に数えない
+- テスト: `scripts/tests/test_league_check.py` の `QualifierSheetCheckTest`（8本）。作り物の合計違い（値違い・空欄）で止まり、順位の重複・欠番・範囲の途切れで警告、正しい行（途中敗退・小数の誤差・1節も無い行を含む）では3大会とも何も出ない。鳳凰戦では呼ばれない
+- テストの全件: `scripts/tests/` 218ファイル・4,551件 OK、`scripts/tests/js/` 634件 OK（どちらも手元）
+
+### 手順1: check（今のシート）
+
+- 起動の前に実行中の run を見た: queued の 47899610594（候補の調べもの、2026-12-07 から始まっていない run）だけで、シートを読み書きする実行は無い
+- run 51613373777（https://github.com/retroeater/mj/actions/runs/51613373777 、work/1224-jwi の 2d502cfbc4、`check`）: success、「check: 止まるページなし」
+
+| ページ | 「表示」Y の行 | 合計の食い違い | 順位・通過の範囲の警告 |
+|---|---|---|---|
+| jwrc_pages（WRC 第1〜20期） | 1,770 | 0件 | 0件 |
+| wrcr_pages（WRC-R 第1〜8期） | 661 | 0件 | 0件 |
+| jpml_pages | 0（行はまだ無い） | 0件 | 0件 |
+| ask_data_jwrc・ask_data_wrcr | 1,770・661 | 0件 | （調べない） |
+
+- 出た警告は前からのもの（「別名」3件、/live の手動補正の2件）だけ
+
+### 未マージの work/ ブランチとの重なり
+
+- 実装の直後に、未マージの13本を見た。変えるファイルに重なるのは2本: work/1223-tds（付け替え前の `generate_houou_pages.py`〈今の `league_pages.py`〉の `render_players()`・`render_race()` など。この指示の関数とは別）と work/1224-yta-pub（`docs/handover.md`）
+- `git merge-tree` で合わせると2本とも衝突するが、衝突するファイルは origin/cloudflare と合わせたときと同じで、この指示の変更で増えたものは0件（houou の付け替え〈#614〉より前に分かれたブランチのため）。止まる条件に当たらない
+
+### 手順2・3: 手順の文書と記録
+
+- `docs/notes/league-term-update.md` を作り、`docs/handover.md` の6章の表に1行、`jwrc-top.md`・`wrcr-top.md`・`jpml-top.md` から参照した
+- 直近の実例のログ（WRE-01〜04・WRT-01〜03）と突き合わせて見つけた手順の抜け: (a) 反映の後に AI 検索のテストが実データの変化で落ちた（WRT-05 で直した）→ 段8 (b) 通過の範囲が後から変わった（WRT-03）→「通過の範囲」 (c) 作業ブランチでの本実行と revert（WRE-01）→「差分の見方」 (d) 「表示」を Y にすると、翌朝の全ページの再生成で本番に出る →「シートに貼る」
+- 文書どうしの食い違いで平野さんの判断が要るものは無かった。古い記述を1つ直した: `jwrc-top.md` の「進行中の期（第20期）」（第20期は 2026-12-18 に反映済み）
+- 決定は docs/decisions/houou.md の「2026-12-24（CHAT-1224-JWI-01…）」
+
 <!-- guide-links -->
 ---
 
