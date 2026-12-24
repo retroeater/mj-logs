@@ -131,7 +131,7 @@ Chat-Ref: CHAT-1224-MBF-06
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1224-MBF-08
 - ブランチ: work/1224-mbf
 - ログ: https://github.com/retroeater/mj/blob/work/1224-mbf/docs/logs/CHAT-1224-MBF-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-mbf
@@ -156,10 +156,10 @@ Chat-Ref: CHAT-1224-MBF-06
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
+ガイド文書（この版を写した時点の最新、mj 8dd2c109）: https://github.com/retroeater/mj-logs/tree/main/guide/8dd2c109
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4a89d7f9.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
