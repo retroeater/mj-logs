@@ -130,13 +130,61 @@ Chat-Ref: CHAT-1224-SNU-30
 - live/ の生成が読むのは、絞り込みの「年」のチップに足す最強戦だけの年（2011〜2013年）だけ
 - 動画のある卓は 639（卓のページ 666 のうち。指示文は約600）。出場者はどの卓も4人
 
+### 5. 作ったもの
+
+- 有料の鍵: `scripts/lib/paid.py` を新設し、note の記事・live/・title/・pro/・study/・最強戦の卓・比較ページで同じ HTML を使う。札の文言と `.mj-title-video-badge` は消した
+- `saikyo/rows.json`（639行）: 最強戦の生成が書く。live/ のトップの「最強戦」のタブが、タブを開いたときと検索したときだけ読む
+- 2つのタブ: 個人成績のタブと同じ部品。`?tab=saikyo` に残す
+- 残りの行は30行ずつ足し、次の字を打ったら止める。もう一方のタブの件数は、開いているタブの行を出した後に数える（1字の応答を短くするため）
+
+### 6. 再生成と差分の種類
+
+- `regenerate-page.yml` を作業ブランチで2回: run 51501147965（saikyo_pages title_pages pro_pages study study_episodes top_page）、run 51501425633（live_pages top_page）。どちらも success
+- 種類別（札・鍵の HTML を取り除いて前後を比べた）:
+
+| 種類 | ファイル | 印の数（札 → 鍵） |
+|---|---|---|
+| live/ 鍵への置き換えだけ | 1,040 | 10,421 → 10,421 |
+| title/ 鍵への置き換えだけ | 96 | 142 → 142 |
+| pro/ 鍵への置き換えだけ | 287 | 600 → 600（ほかに前からある記事の鍵 13） |
+| saikyo/ の卓のページに鍵を足しただけ | 639 | 0 → 639 |
+| saikyo/rows.json（新規） | 1 | — |
+| live/index.html（鍵・タブ・説明文・絞り込みの値） | 1 | — |
+| live/rows.json（検索の語に「有料」を足しただけ） | 1 | 975行のうち 615行 |
+
+- 上の種類で説明できない変化・シートの変化による差分: 0件。study/ は今のデータにメンバー限定の回が無く変化なし
+
+### 7. 確かめたこと（作業ブランチの生成物を手元のサーバーで、Chromium）
+
+| 語 | 連盟 | 最強戦 |
+|---|---|---|
+| 日吉辰哉（「ひよし」も同じ） | 93件 | 339件 |
+| 小山剛志 | 0件 | 591件 |
+| 梶本琢程 | 0件 | 472件 |
+| さいきょうせん・最強戦 | 0件 | 639件 |
+| 有料 | 615件 | 639件 |
+| メンバー限定 | 615件 | 0件 |
+| 滝沢和典 最強戦 | 0件 | 44件 |
+| ああああ | 0件 | 0件（1行は出ない） |
+
+- 0件でもう一方にあるとき「最強戦に 591 件あります」。Enter・指で押すと移る。両方0件なら出ない
+- 読み込み: `/live/` を開いただけでは `/live/rows.json` だけ。最強戦のタブを開くか検索すると `/saikyo/rows.json` を1回（202,217バイト、圧縮後 30,538バイト）。`live.min.js` は圧縮後 6,631 → 約8,100バイト、`live/index.html` は 5,958 → 6,364バイト
+- 指の操作（390px、タッチ）: タブ → 行 → 戻るで同じタブ・同じ位置（9000px）。再読み込みでも同じタブ。最強戦のタブのシートは「★お気に入り・年・ステージ」だけ、年は 2026〜2011年。2011年で14件、連盟へ移ると段の画面に戻る（2011年は連盟に当てない）。決勝で177件
+- 変換中（IME）: 「こ」「こy」「こやま」と打つ間も件数が追随し、確定で 0件・591件。エラーなし
+- キーボード: タブは Tab で順に届き、枠が出て Enter で切り替わる。読み上げ: 「放送対局の切り替え」のグループ、選んだ側に pressed。行は「麻雀最強戦2026 ファイナルトーナメント 決勝 2026年12月13日（有料） 古橋崇志、…」
+- 鍵の折り返し: 320・360・390・430・1280px で、live/ のトップ（両タブ）・live/ 個別・title/ 期・最強戦の卓を調べ、鍵だけが次の行に落ちたもの 0件（最強戦のタブ639行すべてを含む）。横へのはみ出しなし
+- 出場者が4人でない行: 連盟の行（5人）で見た。最強戦は全卓4人
+- CPU 6倍遅・390px・1字の応答（3回、ms）: 連盟の最初の画面から 107/111/162、連盟812行から 前の版 114/99/96 → 189/85/102、最強戦639行から 234/162/201。最初の実装では「2025」の途中で 292ms になったので、5節のとおり直した。最強戦のタブは中央値 201ms で目安の 200ms とほぼ同じ
+- 画像: `docs/logs/CHAT-1224-SNU-30/`（before・after、390px の明と暗、1280px の明）
+- テストの変更の理由: 札の HTML を期待していた検査を鍵の HTML に（決定による仕様の変更）。`test_css_override_scope.py` の許可リストに、個人成績のタブと同じ部品を live/ でも使う理由を足した
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 19ce6b40）: https://github.com/retroeater/mj-logs/tree/main/guide/19ce6b40
+ガイド文書（この版を写した時点の最新、mj 8b65b25d）: https://github.com/retroeater/mj-logs/tree/main/guide/8b65b25d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526f4e91.md

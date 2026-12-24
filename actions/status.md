@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 12:47 JST
+- 書き出した時刻: 2026-12-24 12:51 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 12:44 | workflow_dispatch | work/1224-cap-profile | in_progress | #3411（51503041783） |  |
+| 2026-12-24 12:49 | workflow_dispatch | work/1224-snu | success | #3413（51503652254） | 1分27秒 |
+| 2026-12-24 12:48 | workflow_dispatch | work/1224-cap-profile | in_progress | #3412（51503590054） |  |
+| 2026-12-24 12:44 | workflow_dispatch | work/1224-cap-profile | success | #3411（51503041783） | 2分09秒 |
 | 2026-12-24 12:42 | workflow_dispatch | work/1224-snu | failure | #3410（51502766561） | 1分35秒 |
 | 2026-12-24 12:31 | workflow_dispatch | work/1224-gdi-iphone | success | #3409（51501155991） | 1分37秒 |
-| 2026-12-24 12:29 | workflow_dispatch | work/1224-gdi-iphone | success | #3408（51500877117） | 1分23秒 |
-| 2026-12-24 12:25 | workflow_dispatch | work/1224-gdi-iphone | success | #3407（51500170008） | 1分35秒 |
 
 - #3410 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:50 | check_run | cloudflare | skipped | #5427（51503849971） | 0分07秒 |
+| 2026-12-24 12:49 | check_run | cloudflare | skipped | #5426（51503779666） | 0分01秒 |
+| 2026-12-24 12:49 | check_run | cloudflare | skipped | #5425（51503742917） | 0分09秒 |
 | 2026-12-24 12:45 | check_run | cloudflare | skipped | #5424（51503164068） | 0分10秒 |
 | 2026-12-24 12:44 | check_run | cloudflare | skipped | #5423（51503049561） | 0分00秒 |
-| 2026-12-24 12:43 | check_run | cloudflare | skipped | #5422（51502860341） | 0分09秒 |
-| 2026-12-24 12:42 | check_run | cloudflare | skipped | #5421（51502725043） | 0分10秒 |
-| 2026-12-24 12:34 | check_run | cloudflare | skipped | #5420（51501565866） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -320,11 +320,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:49 | workflow_dispatch | work/1224-srv | success | #1759（51503755036） | 0分48秒 |
 | 2026-12-24 12:33 | workflow_dispatch | work/1224-snu | success | #1758（51501425633） | 0分47秒 |
 | 2026-12-24 12:31 | workflow_dispatch | work/1224-snu | success | #1757（51501147965） | 1分28秒 |
 | 2026-12-24 12:29 | push | cloudflare | success | #1756（51500815109） | 0分41秒 |
 | 2026-12-24 12:22 | workflow_dispatch | work/1224-snr | success | #1755（51499804544） | 0分55秒 |
-| 2026-12-24 12:06 | workflow_dispatch | work/1224-yta-pub | success | #1754（51497407081） | 0分57秒 |
 
 ## regenerate-saikyo.yml
 
