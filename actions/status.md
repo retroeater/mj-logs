@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 12:58 JST
+- 書き出した時刻: 2026-12-24 13:02 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 13:01 | check_run | cloudflare | skipped | #5439（51505372945） | 0分00秒 |
+| 2026-12-24 13:01 | check_run | cloudflare | skipped | #5438（51505369084） | 0分10秒 |
+| 2026-12-24 12:59 | check_run | cloudflare | skipped | #5437（51505157111） | 0分01秒 |
 | 2026-12-24 12:56 | check_run | cloudflare | skipped | #5436（51504677901） | 0分01秒 |
 | 2026-12-24 12:56 | check_run | cloudflare | skipped | #5435（51504674928） | 0分01秒 |
-| 2026-12-24 12:56 | check_run | cloudflare | skipped | #5434（51504673830） | 0分00秒 |
-| 2026-12-24 12:56 | check_run | cloudflare | skipped | #5433（51504668515） | 0分08秒 |
-| 2026-12-24 12:56 | check_run | cloudflare | skipped | #5432（51504666834） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -233,14 +233,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:58 | workflow_dispatch | work/1224-aiv | failure | #75（51505012840） | 2分27秒 |
 | 2026-12-24 12:52 | workflow_dispatch | work/1224-aiv | success | #74（51504099558） | 4分14秒 |
 | 2026-12-23 22:52 | workflow_dispatch | work/1223-pfm-vitals | success | #73（51348733648） | 3分31秒 |
 | 2026-12-23 22:48 | workflow_dispatch | work/1223-pfm-vitals | success | #72（51347940643） | 3分11秒 |
 | 2026-12-23 22:44 | workflow_dispatch | work/1223-pfm-vitals | success | #71（51347217657） | 3分28秒 |
-| 2026-12-23 22:43 | workflow_dispatch | work/1223-pfm-vitals | cancelled | #70（51346894912） | 1分32秒 |
 
-- #70 cancelled: ジョブ「fetch」 ステップ「Pythonをセットアップ」
-- #70 cancelled: ジョブ「comment」
+- #75 failure: ジョブ「fetch」 ステップ「Pythonをセットアップ」
 
 ## fetch-x-posts.yml
 
@@ -320,7 +319,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 12:55 | push | cloudflare | in_progress | #1760（51504548574） |  |
+| 2026-12-24 12:55 | push | cloudflare | success | #1760（51504548574） | 4分23秒 |
 | 2026-12-24 12:49 | workflow_dispatch | work/1224-srv | success | #1759（51503755036） | 0分48秒 |
 | 2026-12-24 12:33 | workflow_dispatch | work/1224-snu | success | #1758（51501425633） | 0分47秒 |
 | 2026-12-24 12:31 | workflow_dispatch | work/1224-snu | success | #1757（51501147965） | 1分28秒 |
