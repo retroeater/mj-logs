@@ -115,6 +115,30 @@ cloudflare との差分（`saikyo/`）は 243 ファイルで、見込みと同�
 | 提案: ハイコントラスト表示の「枠」の一覧に前後の対局のカードを足す | 見送り（同じく地の色だけの `.mj-ui-card` も入っていない。見た目を変えるので、この指示の範囲外） |
 
 - `docs/logs/CHAT-1223-SNU-29/` の画像を消した
+- マージ: `git push origin work/1223-snu-page:cloudflare` の範囲は `c5ddc57c80..fdc2b045fb`（check-assets run 51539038949: success）。本番のビルドは success で、対局・決勝・見出しを消した卓の3ページと `style.min.css` が手元と一致
+
+### 手順3 使わなくなった札の片付け（手順2のマージの後）
+
+| 対象 | 扱い |
+|---|---|
+| style.css の `.mj-members`・`.mj-members-overlay` 系の規則（ヒーロー・日付の後ろ・暗い配色・段のカードの日付の行を含む） | 消した。生成物の HTML・生成スクリプトのどこにも無い |
+| `scripts/lib/members.py` | 残した。`LABEL`（「メンバー限定」の語）を `generate_live_pages.py`・`lib/study.py` が検索の語に使う。冒頭の説明だけ実物に直した |
+| docs/notes/live-page-design.md「ラベルの色」 | 消した |
+| docs/notes/perf-baseline.md の `.mj-members-overlay` の行（使われていない規則の一覧） | 「残す」を「消した」に直した |
+| `assets/pro.js` `sharedRow()` の `.mj-members` | 残した。前の版の HTML に残った札を取り除くだけで、画面には出さない（CSS は要らない） |
+
+- `work/1223-gmf`（未マージ）が足している `.mj-members-overlay ~ .mj-video-watched` の規則は、別の節なので衝突しない。札が無くなったので、マージしても効かない規則になる（#824 に書く）
+- 見た目: 前後の style.min.css で11ページ × 明・暗 × 390px・1280px の44通りを画素で比べ、違い 0
+- 全テスト: Python 4,543件 OK（skipped 1）、JS 634件 pass
+- 生成物の HTML: live・pro・最強戦・study・title を `regenerate-page.yml` の dry_run で作り直し（run 51539497413）、変わったファイル 0件。手順2のマージの後の本番の自動再生成（run 51539391307）も success でコミットなし
+- check-assets（run 51539493970）: success
+- 自己レビュー（別の文脈のサブエージェント、1回）: 画面・CSS・生成物の不具合なし
+
+| 指摘 | 扱い |
+|---|---|
+| docs/notes/design.md の「タイトル戦の新しい形」に、札の色の一文が残っている | 消した（同じ種類の説明） |
+| 提案: `scripts/lib/exam.py` の `簡略化:` のコメントとエラー文・video-exam.md の「札」は、今は鍵 | 見送り（使われているスクリプトの文言で、この片付けの範囲外。動作に影響しない）。#824 のコメントに書く |
+| 推測: 反映の直後、ブラウザに残った古い HTML では札が飾りの無い字で出るかもしれない | 意図どおり（一時的で、読み直せば消える） |
 
 <!-- guide-links -->
 ---

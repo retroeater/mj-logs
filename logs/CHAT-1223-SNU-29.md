@@ -125,18 +125,17 @@ Chat-Ref: CHAT-1223-SNU-29
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了 / 続き: CHAT-1224-SNU-31
 - ブランチ: work/1223-snu-page
-- ログ: https://github.com/retroeater/mj/blob/work/1223-snu-page/docs/logs/CHAT-1223-SNU-29.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-SNU-29.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-snu-page
-- 確認用URL: プレビューあり（URL は最終報告）。印は `/saikyo/2026/20261212.html` の最後の「‹ 前の対局」「次の対局 ›」。ほかに `/saikyo/2026/20261213-s1.html`（決勝の関連動画6枚）・`/saikyo/2019/20190630-s1.html`（見出しごと消えた卓）。対局前の年度ページは今は当たる対局が無いので、`docs/logs/CHAT-1223-SNU-29/sample-year-*.jpg` を見る
-- マージ: 未（平野さんの判断待ち）
-- issue: #822（起票。1 が残るので、4・6・7 のマージ後も開いたまま）
-- 判断が必要なこと:
-  - 4（関連動画）・6（前後の対局）・7（対局前の出場者）を cloudflare へマージしてよいか
-  - 1（トップの現最強位と直近の結果）は作っていない。未マージの work/1223-tds（CHAT-1223-TDS-01）が同じ関数 `write_menu()` を変えていて、止まる条件に当たるため。推奨は、TDS-01 をマージした後に続きの指示で作る
-  - 7 で、ベスト8 が終わり決勝の4人が結果なしでシートに入っている間、年度ページは全卓の出場者（決勝の4人の行を含む）になる。推奨はこのまま（ほかの案: 決勝の卓の行だけを出す）
+- 確認用URL: 本番 https://ryoei.pro/saikyo/2026/20261212.html （最後の「前の対局」「次の対局」）
+- マージ: 済（fdc2b045fb、CHAT-1224-SNU-31 で）
+- issue: #822（起票。1 が残るので開いたまま）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
+  - 1（トップの現最強位と直近の結果）は作っていない。work/1223-tds のマージの後に続きの指示で作る（#822 に残した）
+  - 7 で、ベスト8 が終わり決勝の結果がまだの間は、年度ページに全卓の出場者を出す形のまま（CHAT-1224-SNU-31 のチャット側の判断）
   - 仮置き: 7 で、同じ英字の卓が2つのステージにあるときは「ベスト8 A卓」とステージも書き、英字の無い卓は「決勝」と書く／ほかの案: 英字だけ／戻し方: `build_lineup_rows()` のラベルの1行
   - 仮置き: 7 で、出場者が1人も入っていない対局は灰色の丸1つの行を残した／ほかの案: 行を出さない／戻し方: `UNPLAYED_ROW_HTML` を外す
   - 7 の本番での見え方。今は対局前の対局が無いので、次の年度の対局がシートに入って年度ページができたときに、チャット側が見れば済む
@@ -146,10 +145,10 @@ Chat-Ref: CHAT-1223-SNU-29
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2fbb84a1）: https://github.com/retroeater/mj-logs/tree/main/guide/2fbb84a1
+ガイド文書（この版を写した時点の最新、mj 8b65b25d）: https://github.com/retroeater/mj-logs/tree/main/guide/8b65b25d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2fbb84a1/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2fbb84a1.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/989bb792.md
