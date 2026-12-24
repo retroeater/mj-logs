@@ -106,6 +106,38 @@ Chat-Ref: CHAT-1224-YTA-08
 | 任意: 依存を入れないジョブで動かなくなっても気づけない | 検査を1本足した |
 | 任意: 「う」など1字では役が候補の枠の多くを占める | 指示どおりの並びなので直さない |
 
+- 取り込み: cloudflare に共通部品の名前の付け替え（#614）が入り、`docs/notes/design.md`・`docs/notes/static-generation.md`・`scripts/lib/wayhome.py`・`yakuman/index.html` などが衝突した。`docs/notes/branch-operations.md`「houou の内部名の付け替えより前に分かれたブランチを取り込むとき」のとおり、取り込みをやめて `scripts/rename_houou.py` を当ててからやり直し、`--resolve` で残る衝突は0。`--check` も0件
+  - 解いた後の `scripts/lib/wayhome.py`（付け替え後の名前と、この指示の変更の両方が残っている）: `f'\t<ul id="info_suggest" class="mj-ui-suggest" role="listbox" aria-label="{suggest_label}" hidden></ul>\n'`
+  - 取り込んだ後の cloudflare との差は、この指示の22ファイルだけ
+- 取り込んだ後に、4つの幅の見え方・役の候補・ほかの4番組の前後の比べをもう一度行い、同じ結果。役満の再生成 https://github.com/retroeater/mj/actions/runs/51481506738 も success で、ファイルの差は出なかった
+- テスト: Python 4,479件・JS 608件（`upsert-issue` などの部品を含む）・Worker 440件とも OK。check-assets は success（https://github.com/retroeater/mj/actions/runs/51480303734 。その後に取り込んだのは docs だけ）
+- マージの範囲: `f663e6a22d..1e93035941`。Workers Builds は mj・mj-ask とも success。本番の `/yakuman/` に役名の候補のデータと新しい JS が出ている（curl で確かめた。本番のブラウザでの見え方は見ていない）
+- cloudflare での取り込みの手動実行はしていない。issue を実際に作る形（`apply`）は、シートへの追記（層1〜3・役満）も一緒に走り、この指示の「シートに書き込まない」に反するため。翌朝の運行に任せる
+- #799・#823 に結果を書いた
+- マージで起動した全ページの再生成 https://github.com/retroeater/mj/actions/runs/51481840231 は、生成とコミット（a4f360258d）まで済み、最後の「写真が読めない人を報告」の段で failure。連盟プロ2名の X のプロフィール写真が 404 を返したためで、CHAT-1224-YTA-07 のときと同じ2名。この指示の変更とは別
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-yta-hands
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-YTA-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-yta-hands
+- 確認用URL: https://ryoei.pro/yakuman/ （未公開。URL を直接開けば見える）
+- マージ: 済（1e93035941）
+- issue: #799（「掲載」の空欄の行と、在籍者以外の20本を平野さんが決めるまで開けておく）・#823（公開の issue、開けたまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 平野さんの iPhone での見え方（headless Chrome では360・390・1280・1920の幅で確かめた）。https://ryoei.pro/yakuman/ を開いて、次の順に押す
+    1. 検索欄に「こくし」と打つ → 欄の下に「役満　国士無双　76本」が1行出る
+    2. その行を押す → 欄が「国士無双」になり、候補が閉じて、国士無双の動画だけが並ぶ（76本）
+    3. 欄の右の × を押す → 欄が空になり、全部の動画（224本）に戻る
+    4. 「大」と打つ → 「役満　大三元　24本」がいちばん上、その下に写真付きの選手が並ぶ
+    - 本数は、シートの「掲載」を変えると次の再生成で変わる
+  - 常設 issue「役満の在籍者以外の動画」が実際にできること。書かない形の手動実行では「作る」まで通った。実際に作る実行はシートへの追記も一緒に走るため、この指示では動かしていない。2026-12-25 04:00 JST の run-daily の後、リンクと題名の並んだ issue ができていればよい（今のシートのままなら20本）
+  - 20本の「掲載」を N にするのは平野さん。動画ID は「手順2」にあり、題名は翌朝の issue で見られる
+  - 再生成の failure（X の写真が 404 の2名）。CHAT-1224-YTA-07 から続いている。2026-12-25 の朝も同じなら、SNS ブックの【2】の X ID か【4】手動補正を見る
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
