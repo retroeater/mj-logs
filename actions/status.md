@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 10:11 JST
+- 書き出した時刻: 2026-12-24 10:14 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 10:13 | workflow_dispatch | work/1224-yta-hands | in_progress | #3390（51480303734） |  |
+| 2026-12-24 10:10 | workflow_dispatch | work/1224-yta-hands | success | #3389（51479935361） | 1分38秒 |
 | 2026-12-24 10:05 | workflow_dispatch | work/1224-yta-hands | success | #3388（51479166923） | 1分35秒 |
 | 2026-12-24 10:05 | workflow_dispatch | work/1224-srv | success | #3387（51479132356） | 2分40秒 |
 | 2026-12-24 10:04 | workflow_dispatch | work/1224-srv | failure | #3386（51478982431） | 1分37秒 |
-| 2026-12-24 09:56 | workflow_dispatch | work/1224-srv | success | #3385（51477741563） | 2分28秒 |
-| 2026-12-24 09:51 | workflow_dispatch | work/1224-srv | success | #3384（51476994444） | 1分36秒 |
 
 - #3386 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 10:13 | check_run | cloudflare | skipped | #5358（51480401008） | 0分08秒 |
+| 2026-12-24 10:13 | check_run | cloudflare | skipped | #5357（51480392627） | 0分01秒 |
 | 2026-12-24 10:09 | check_run | cloudflare | skipped | #5356（51479703096） | 0分07秒 |
 | 2026-12-24 10:09 | check_run | cloudflare | skipped | #5355（51479700381） | 0分11秒 |
 | 2026-12-24 10:08 | check_run | cloudflare | skipped | #5354（51479612543） | 0分01秒 |
-| 2026-12-24 10:08 | check_run | cloudflare | skipped | #5353（51479582922） | 0分01秒 |
-| 2026-12-24 10:06 | check_run | cloudflare | skipped | #5352（51479257368） | 0分02秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 10:08 | push | cloudflare | in_progress | #1741（51479595707） |  |
+| 2026-12-24 10:08 | push | cloudflare | failure | #1741（51479595707） | 4分38秒 |
 | 2026-12-24 10:04 | workflow_dispatch | work/1224-yta-hands | success | #1740（51478930660） | 0分46秒 |
 | 2026-12-24 09:56 | workflow_dispatch | cloudflare | success | #1739（51477747761） | 7分37秒 |
 | 2026-12-24 09:56 | workflow_dispatch | work/1224-srv | success | #1738（51477744426） | 4分21秒 |
 | 2026-12-24 09:53 | push | cloudflare | success | #1737（51477295607） | 0分36秒 |
+
+- #1741 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 
 ## regenerate-saikyo.yml
 
@@ -488,7 +490,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 10:08 | push | work/1224-mbf-sim | in_progress | #5（51479502934） |  |
+| 2026-12-24 10:08 | push | work/1224-mbf-sim | success | #5（51479502934） | 5分03秒 |
 | 2026-12-24 09:59 | push | work/1224-mbf-sim | success | #4（51478142665） | 7分41秒 |
 | 2026-12-24 09:51 | push | work/1224-mbf-sim | success | #3（51476959641） | 6分58秒 |
 | 2026-12-24 09:43 | push | work/1224-mbf-sim | success | #2（51475728831） | 5分33秒 |
@@ -501,11 +503,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 10:13 | workflow_dispatch | work/1224-aut-rows | in_progress | #153（51480417512） |  |
 | 2026-12-24 10:05 | workflow_dispatch | work/1224-yta-hands | success | #152（51479120725） | 4分18秒 |
 | 2026-12-24 08:48 | workflow_dispatch | work/1224-yta | success | #151（51466992059） | 5分45秒 |
 | 2026-12-23 12:17 | workflow_dispatch | work/1223-yta-expire | success | #150（51236143569） | 10分27秒 |
 | 2026-12-23 12:15 | workflow_dispatch | work/1223-yta-expire | success | #149（51235824023） | 7分12秒 |
-| 2026-12-23 12:10 | workflow_dispatch | work/1223-yta-expire | success | #148（51235070239） | 5分42秒 |
 
 ## update-sns-book.yml
 
