@@ -108,9 +108,19 @@ Open の issue（2026-12-23 に171件）のうち、約2か月動きの無いも
 - 作業中に同じ指示文がもう一度貼られた。同じ内容なので、続きから進めた
 - マージ: `0c3d56ed3b..291c690585`（docs/decisions・docs/logs だけ。衝突なし）
 
+### 報告から移した項目（CHAT-1224-GHF-07、2026-12-24）
+
+答えの出た「判断が必要なこと」の元の文:
+
+  - 1: 閉じる候補11件を閉じてよいか。推奨は11件すべて。残したいものがあれば番号だけで答えられる（例「#465 は残す」）。閉じる作業は次の指示で行う（回答: すべて閉じる、2026-12-23）
+  - 2: Priority 欄に値を書くには欄の番号が要るが、このセッションからは調べられなかった（書き込みは試していない）。次のどちらにするか
+    - 案A（推奨）: 平野さんが GitHub の画面で issue を1件（例: #614）だけ開き、右の Priority に値を1つ入れる。あわせて、選べる値の名前を教えてもらう。番号はそこから読める見込みで、新しい鍵は要らない
+    - 案B: 欄の一覧を読める新しいトークンを作る
+    - どちらでも、書けることを確かめた後に「残す」と「状況: 待ち」の issue の値の案を出す
+
 ## 報告
 
-- 状態: 判断待ち / 続き: CHAT-1223-GHF-06
+- 状態: 完了 / 続き: CHAT-1224-GHF-07
 - ブランチ: work/1223-ghf-issues
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GHF-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-ghf-issues
@@ -172,14 +182,8 @@ Open の issue（2026-12-23 に171件）のうち、約2か月動きの無いも
   | #280 | JS の本数を減らす | PFM。#798 の案10で採用。残りの共通化は SRV（#734） |
   | #337 | シートと生成ページの対応表 | AUT。採用（2026-12-23） |
   | #580 | 女流勉強会の新しい回の知らせ | AUT。採用（2026-12-23） |
-- 判断が必要なこと:
-  - 1: 閉じる候補11件を閉じてよいか。推奨は11件すべて。残したいものがあれば番号だけで答えられる（例「#465 は残す」）。閉じる作業は次の指示で行う（回答: すべて閉じる、2026-12-23）
-  - 2: Priority 欄に値を書くには欄の番号が要るが、このセッションからは調べられなかった（書き込みは試していない）。次のどちらにするか
-    - 案A（推奨）: 平野さんが GitHub の画面で issue を1件（例: #614）だけ開き、右の Priority に値を1つ入れる。あわせて、選べる値の名前を教えてもらう。番号はそこから読める見込みで、新しい鍵は要らない
-    - 案B: 欄の一覧を読める新しいトークンを作る
-    - どちらでも、書けることを確かめた後に「残す」と「状況: 待ち」の issue の値の案を出す
+- 判断が必要なこと: なし（回答: 1 は、すべて閉じる、2026-12-23〈CHAT-1223-GHF-06 で実施〉。2 は、Priority 欄を使わずラベル「優先: 高・中・低」で表す、2026-12-24〈CHAT-1224-GHF-07 で実施〉）
 - 未確認の項目:
-  - Priority 欄の選択肢の名前と、書き込みができるか（上の2の答えの後に Code が1件で試す）
   - #512: mj-logs に行き場の無いログが今残っているか（この環境から一覧できない）
   - 仮置き: #654・#773（AI 検索）の分野は、前例の #542・#586 に合わせて「UI/UX」にした／ほかの案は「整理・保守」／ラベルを付け替えれば戻る
   - 仮置き: #614 の対象は、似た #637 に合わせて「houou_results」だけにした／ほかの案は関係する大会を全部付ける／ラベルを足せばよい
@@ -189,10 +193,10 @@ Open の issue（2026-12-23 に171件）のうち、約2か月動きの無いも
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
+ガイド文書（この版を写した時点の最新、mj 94cfd3f1）: https://github.com/retroeater/mj-logs/tree/main/guide/94cfd3f1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md

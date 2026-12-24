@@ -129,9 +129,19 @@ CHAT-1223-GHF-03 の棚卸し（#564）で「閉じる候補」とした issue �
 - cloudflare へ `97f19706ed..e68254d829`。直前に再 fetch して祖先であることを確かめた。PR 3件は push と同時に「マージ済み」で閉じた（13:53 JST）
 - マージの後、9件を1件ずつ読み直し（棚卸しの後の更新なし）、理由をコメントして閉じた。「状況:」のラベルは #225 の「待ち」だけにあり、外した
 
+### 報告から移した項目（CHAT-1224-GHF-07、2026-12-24）
+
+- 訂正: 下の「残る未マージの中身はこのログの最終版だけ」は誤り。未マージのコミット 5155e28c94 には、docs/decisions/pros.md の「2026-12-01（CHAT-1201-PRP-32）」の節もあった。案A（ブランチを消す）を選ぶと、この決定の記録が失われるところだった
+
+答えの出た「判断が必要なこと」の元の文:
+
+  - 指示の前提と違い、CHAT-1201-PRP-32 のログには対応するブランチ work/1130-prp-pre が残っていた。このブランチがある間は、ログを消しても mj-logs に写し直されるので、cloudflare に入れるのは見送った。残る未マージの中身はこのログの最終版だけで、コードはすべて cloudflare の履歴に入っている
+    - 案A（推奨）: 平野さんが GitHub の画面で work/1130-prp-pre を消す。次の同期で mj-logs の写しも消える見込み
+    - 案B: 何もしない。古いログが1件、公開側に残り続けるだけで、害は無い
+
 ## 報告
 
-- 状態: 判断待ち（作業とマージは済み。残るのは古いブランチ1本の扱い）
+- 状態: 完了 / 続き: CHAT-1224-GHF-07
 - ブランチ: work/1223-ghf-close
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-GHF-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/97f19706ed...e68254d829
@@ -141,10 +151,7 @@ CHAT-1223-GHF-03 の棚卸し（#564）で「閉じる候補」とした issue �
   - 閉じた9件: #202・#225・#281・#282・#468（やらない）、#273・#291・#419・#512（済んだ）。外した issue は無し
   - ラベル: #778・#776・#693・#677・#633・#615・#543 に「分野:」を付け、#234 の「状況: 待ち」を外した
   - PR: #812 google-auth 2.63.3 → 2.63.7・#813 zizmor 1.31.1 → 1.33.1（指摘は113件のまま増えていない）・#814 pyparsing 3.3.3 → 3.3.4。3件とも入れた
-- 判断が必要なこと:
-  - 指示の前提と違い、CHAT-1201-PRP-32 のログには対応するブランチ work/1130-prp-pre が残っていた。このブランチがある間は、ログを消しても mj-logs に写し直されるので、cloudflare に入れるのは見送った。残る未マージの中身はこのログの最終版だけで、コードはすべて cloudflare の履歴に入っている
-    - 案A（推奨）: 平野さんが GitHub の画面で work/1130-prp-pre を消す。次の同期で mj-logs の写しも消える見込み
-    - 案B: 何もしない。古いログが1件、公開側に残り続けるだけで、害は無い
+- 判断が必要なこと: なし（回答: ブランチは消さず、マージで取り込む、2026-12-24 の指示〈チャット側の判断〉。CHAT-1223-SLM-05 が 2026-12-23 に取り込み済み）
 - 未確認の項目:
   - cloudflare に入れた CHAT-1028-LGN-01・CHAT-1115-RSC-31 が、7日後の週次の片付けで cloudflare と mj-logs の両方から消えるか。コードの判定では消える。2027-01-04 の週次の運行の後に、チャット側が mj-logs の logs/ を見る
   - CHAT-1223-GHF-03 の「判断が必要なこと」2（Priority 欄）は、まだ答えが無い（この指示の対象外）。GHF-03 のログはこの指示が完了になると寿命で消えるので、続ける指示に中身を写す
@@ -153,10 +160,10 @@ CHAT-1223-GHF-03 の棚卸し（#564）で「閉じる候補」とした issue �
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 97f19706）: https://github.com/retroeater/mj-logs/tree/main/guide/97f19706
+ガイド文書（この版を写した時点の最新、mj 94cfd3f1）: https://github.com/retroeater/mj-logs/tree/main/guide/94cfd3f1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/97f19706/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/97f19706.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md

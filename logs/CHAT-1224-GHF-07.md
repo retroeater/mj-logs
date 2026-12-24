@@ -63,13 +63,65 @@ Chat-Ref: CHAT-1224-GHF-07
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット: なし。`GHF` はこのセッションだけ。「指示」欄の末尾は指示文の最後の行と一致。冒頭の雛形の行の欠け: なし。「知見 → 選んだ層 → 理由」の表はある
+- 「優先:」で始まるラベル・優先順位の付け方を決めるほかの issue・未マージのブランチ: 無い
+- 未マージの work/ 15本のうち、docs/handover.md を変えているものは無い。docs/notes/chat-routines.md は work/1224-pfm が別の所を変えている（#277）
+
+### 手順1（work/1130-prp-pre の取り込み）: 済んでいた
+
+**指示文の前提と違い、未マージのコミットは着手の時点で0件だった。** CHAT-1223-SLM-05 が 2026-12-23 に取り込み、cloudflare に入っていた（17e83dfcb2）。求められた形になっているので、マージはせず確かめだけした。
+
+- 5155e28c94 は origin/cloudflare の祖先。`git log origin/cloudflare..origin/work/1130-prp-pre` は0件
+- docs/decisions/pros.md の「2026-12-01（CHAT-1201-PRP-32）」の節（3行）は、日付の順に PRP-31 と PRP-33 の間にある
+- CHAT-1201-PRP-32 のログは cloudflare に無く、mj-logs の写しも消えている（404）
+- ブランチはまだ残っている（マージ済みなので cleanup-branches.yml が消す対象）
+- CHAT-1223-GHF-06 の報告の「残る未マージの中身はログの最終版だけ」は誤りだった。pros.md の決定を見落としていた。同ログに訂正を書いた
+
+### 手順2（ラベル）
+
+open の issue 148件の本文と新しいコメントを読んで分けた。付け始める前に取り直し、増えた・閉じた issue が無いことを確かめた。付けている間に #105・#798 がほかのセッションで閉じたので、下の合計は146件。
+
+| 分け方 | 件数 | 番号 |
+|---|---|---|
+| 常設（付けない） | 12 | #357・#426・#475・#481・#506・#545・#568・#572・#679・#691・#713・#741 |
+| 高の候補（付けていない） | 8 | 報告の表 |
+| 優先: 中 | 78 | #176 #221 #223 #229 #230 #231 #234 #239 #240 #244 #256 #261 #262 #279 #280 #283 #289 #292 #301 #304 #335 #361 #365 #397 #422 #433 #451 #458 #485 #486 #493 #494 #528 #550 #554 #555 #560 #564 #573 #614 #628 #630 #632 #633 #636 #641 #642 #654 #671 #683 #687 #697 #702 #726 #734 #738 #748 #764 #765 #767 #769 #771 #772 #773 #788 #792 #796 #799 #800 #801 #803 #810 #811 #815 #817 #820 #821 #823 |
+| 優先: 低 | 48 | #17 #25 #28 #29 #30 #186 #226 #233 #354 #369 #373 #374 #388 #389 #391 #394 #395 #408 #430 #514 #529 #535 #543 #587 #595 #610 #615 #643 #651 #652 #656 #657 #667 #677 #681 #684 #693 #701 #712 #729 #736 #747 #766 #768 #778 #793 #794 #795 |
+
+- 確かめ: 2つ付いた issue 0件・付け漏れ0件・ほかのラベルが変わった issue 0件
+- 「低」のうち「状況: 保留」でないもの19件の理由:
+  - 優先度が低い・急がないと書いてある: #643・#766・#430
+  - 後回し・順番は最後・保留・無期保留と決まっている: #389・#388・#391・#535・#656・#657
+  - きっかけを待つ: #667・#768（次に動画を作るとき）、#408・#684（外の資料）、#514（次の写真の検知）、#651（2027-05 ごろの作業）、#693（着手するかを質問の件数を見て決める）、#595（時期は未定。保留の #587 と同じ「進行中の期」の扱い）、#610・#793（関係する系列が次に動くとき）
+- #738（ラベルの付け外しの記述を、次に付け外しする指示で確かめる）の材料: 付けるのは `gh api -X POST repos/retroeater/mj/issues/<n>/labels -f 'labels[]=<名前>'`、作るのは `gh api -X POST repos/retroeater/mj/labels -f name=… -f color=… -f description=…` で、どちらも通った。外すのは CHAT-1223-GHF-06 で `gh api -X DELETE repos/retroeater/mj/issues/<n>/labels/<URL エンコードした名前>` が通っている
+
+### 手順3（文書とログ）
+
+- docs/handover.md「タスク管理」: 3系統 → 4系統、`優先:` の行を足した。23,444 バイト（警告域 25,600 の内）
+- 分け方の細目は docs/notes/chat-routines.md「優先順位のラベル」
+- CHAT-1223-GHF-03・06 のログ: 答えの出た項目を経過へ移し、「完了 / 続き: CHAT-1224-GHF-07」にした。どちらも `cleanup_logs.judge()` で「削除してよい（完了）」になる
+- テスト: 全件 4,452件 OK
+
+### 取り込みとマージ
+
+- cloudflare の取り込みで docs/decisions/operations.md の末尾の追記どうしが衝突した（1か所）。両方を残した。解いた後の並び:
+
+  ```
+  ## 2026-12-24（CHAT-1224-PFM-13）
+  ## 2026-12-24（CHAT-1224-GHF-07、#564）
+  ```
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4961e20a）: https://github.com/retroeater/mj-logs/tree/main/guide/4961e20a
+ガイド文書（この版を写した時点の最新、mj 94cfd3f1）: https://github.com/retroeater/mj-logs/tree/main/guide/94cfd3f1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md

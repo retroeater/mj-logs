@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 09:46 JST
+- 書き出した時刻: 2026-12-24 09:49 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 09:45 | workflow_dispatch | work/1224-ghf-priority | success | #3382（51476004761） | 1分23秒 |
 | 2026-12-24 09:44 | workflow_dispatch | work/1224-ghf-priority | success | #3381（51475739874） | 1分25秒 |
 | 2026-12-24 09:41 | workflow_dispatch | work/1224-srv | success | #3380（51475377623） | 1分33秒 |
 | 2026-12-24 09:40 | workflow_dispatch | work/1224-pfm | success | #3379（51475169866） | 1分25秒 |
 | 2026-12-24 09:40 | workflow_dispatch | work/1224-prp-hit | success | #3378（51475146577） | 2分09秒 |
-| 2026-12-24 09:38 | workflow_dispatch | work/1224-pfm | success | #3377（51474858832） | 1分18秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 09:48 | check_run | cloudflare | skipped | #5340（51476428404） | 0分10秒 |
+| 2026-12-24 09:48 | check_run | cloudflare | skipped | #5339（51476389616） | 0分01秒 |
+| 2026-12-24 09:46 | check_run | cloudflare | skipped | #5338（51476120005） | 0分01秒 |
 | 2026-12-24 09:44 | check_run | cloudflare | skipped | #5337（51475814406） | 0分09秒 |
 | 2026-12-24 09:43 | check_run | cloudflare | skipped | #5336（51475733904） | 0分01秒 |
-| 2026-12-24 09:43 | check_run | cloudflare | skipped | #5335（51475690468） | 0分01秒 |
-| 2026-12-24 09:43 | check_run | cloudflare | skipped | #5334（51475632343） | 0分11秒 |
-| 2026-12-24 09:43 | check_run | cloudflare | skipped | #5333（51475631336） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -488,7 +488,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 09:43 | push | work/1224-mbf-sim | in_progress | #2（51475728831） |  |
+| 2026-12-24 09:43 | push | work/1224-mbf-sim | success | #2（51475728831） | 5分33秒 |
 | 2026-12-24 09:40 | push | work/1224-mbf-sim | success | #1（51475184346） | 2分04秒 |
 
 ## update-live-channel.yml
