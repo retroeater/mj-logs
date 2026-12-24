@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 13:06 JST（見た範囲: 2026-12-23 11:06 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 13:11 JST（見た範囲: 2026-12-23 11:11 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -36,6 +36,7 @@
 - 2026-12-24 12:42 check-assets.yml failure（workflow_dispatch・work/1224-snu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51502766561
 - 2026-12-24 12:58 fetch-redirect-counts.yml failure（workflow_dispatch・work/1224-aiv）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51505012840
 - 2026-12-24 13:02 fetch-redirect-counts.yml failure（workflow_dispatch・work/1224-aiv）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51505594973
+- 2026-12-24 13:06 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1224-aiv） https://github.com/retroeater/mj/actions/runs/51506189604
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -86,18 +87,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-23 01:10 JST @claudeai（投稿） https://x.com/claudeai/status/2135407515081064800
-  > You can now save logins for the sites you use with Claude.
-  >
-  > When a task needs one, Claude can sign in and keep going. By default, you approve each sign-in.
-  >
-  > Rolling out in beta on Pro, Max, and Ultra plans in the US. Works on Mac and iOS, in Claude and Claude Duet. https://t.co/IsNd93kNpi
-  - リンク: https://x.com/claudeai/status/2135407515081064800/video/1
-- 2026-12-23 01:10 JST @claudeai（返信） https://x.com/claudeai/status/2135407517861822973
-  > By default, you approve each sign-in with your passkey. Your password goes to the site’s sign-in page, not into your chat, and you can remove a login anytime in Settings.
-  >
-  > Learn more: https://t.co/3SepzAdqIO
-  - リンク: https://support.claude.com/en/articles/19073289-save-logins-so-claude-can-sign-in-for-you
 - 2026-12-23 03:08 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135437432845750523
   > Two months ago we launched OSS Scanner—free security scans and suggested patches for critical open source projects. 
   >

@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 13:06 JST
+- 書き出した時刻: 2026-12-24 13:11 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,13 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #3415（51506161384） | 1分25秒 |
 | 2026-12-24 12:52 | workflow_dispatch | work/1224-srv | success | #3414（51504071135） | 1分13秒 |
 | 2026-12-24 12:49 | workflow_dispatch | work/1224-snu | success | #3413（51503652254） | 1分27秒 |
 | 2026-12-24 12:48 | workflow_dispatch | work/1224-cap-profile | success | #3412（51503590054） | 2分34秒 |
 | 2026-12-24 12:44 | workflow_dispatch | work/1224-cap-profile | success | #3411（51503041783） | 2分09秒 |
-| 2026-12-24 12:42 | workflow_dispatch | work/1224-snu | failure | #3410（51502766561） | 1分35秒 |
-
-- #3410 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -61,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 13:07 | check_run | cloudflare | skipped | #5441（51506266005） | 0分01秒 |
 | 2026-12-24 13:03 | check_run | cloudflare | skipped | #5440（51505706304） | 0分01秒 |
 | 2026-12-24 13:01 | check_run | cloudflare | skipped | #5439（51505372945） | 0分00秒 |
 | 2026-12-24 13:01 | check_run | cloudflare | skipped | #5438（51505369084） | 0分10秒 |
 | 2026-12-24 12:59 | check_run | cloudflare | skipped | #5437（51505157111） | 0分01秒 |
-| 2026-12-24 12:56 | check_run | cloudflare | skipped | #5436（51504677901） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -233,11 +231,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | in_progress | #78（51506189604） |  |
+| 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #77（51506164282） | 3分20秒 |
 | 2026-12-24 13:02 | workflow_dispatch | work/1224-aiv | failure | #76（51505594973） | 3分13秒 |
 | 2026-12-24 12:58 | workflow_dispatch | work/1224-aiv | failure | #75（51505012840） | 2分27秒 |
 | 2026-12-24 12:52 | workflow_dispatch | work/1224-aiv | success | #74（51504099558） | 4分14秒 |
-| 2026-12-23 22:52 | workflow_dispatch | work/1223-pfm-vitals | success | #73（51348733648） | 3分31秒 |
-| 2026-12-23 22:48 | workflow_dispatch | work/1223-pfm-vitals | success | #72（51347940643） | 3分11秒 |
 
 - #76 failure: ジョブ「fetch」 ステップ「使い捨ての確かめ(CHAT-1224-AIV-06)」
 - #75 failure: ジョブ「fetch」 ステップ「Pythonをセットアップ」
@@ -401,13 +399,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #30（51506167353） | 1分52秒 |
 | 2026-12-24 01:48 | workflow_dispatch | work/1223-aly-axe | success | #29（51386283951） | 1分59秒 |
 | 2026-12-21 12:24 | workflow_dispatch | work/1221-wac | success | #28（50720993798） | 2分17秒 |
 | 2026-12-21 11:02 | workflow_dispatch | work/1221-wac | success | #27（50711514051） | 0分37秒 |
 | 2026-12-21 11:01 | workflow_dispatch | cloudflare | success | #26（50711329263） | 2分12秒 |
-| 2026-12-21 03:00 | workflow_dispatch | cloudflare | failure | #25（50660191347） | 12分01秒 |
-
-- #25 failure: ジョブ「youtube / regenerate / regenerate」 ステップ「飛ばしたページを報告」
 
 ## security-check.yml
 
