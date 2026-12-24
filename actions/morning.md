@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 13:57 JST（見た範囲: 2026-12-23 11:57 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 14:01 JST（見た範囲: 2026-12-23 12:01 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -35,6 +35,9 @@
 - 2026-12-24 12:42 check-assets.yml failure（workflow_dispatch・work/1224-snu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51502766561
 - 2026-12-24 12:58 fetch-redirect-counts.yml failure（workflow_dispatch・work/1224-aiv）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51505012840
 - 2026-12-24 13:02 fetch-redirect-counts.yml failure（workflow_dispatch・work/1224-aiv）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51505594973
+- 2026-12-24 14:00 check-assets.yml in_progress（workflow_dispatch・work/1224-pcr） https://github.com/retroeater/mj/actions/runs/51513790366
+- 2026-12-24 14:00 check-assets.yml in_progress（workflow_dispatch・work/1224-snu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51513819660
+- 2026-12-24 14:01 research-candidates.yml in_progress（workflow_dispatch・work/1224-cap-weekly） https://github.com/retroeater/mj/actions/runs/51513938236
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -46,11 +49,11 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-23 11:58 research-candidates.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51233083542
+なし
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1224-CAP-06.md（着手 2026-12-24 13:56 JST） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-CAP-06.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -191,7 +194,6 @@
 - CHAT-1224-TDS-03（着手 2026-12-24） 個人成績の説明文の「現鳳凰位」「現女流桜花」を、「タイトル」シートの最新の優勝者から取る形に直す（CHAT-1224-TDS-02 の続き）／判断: マージの可否。CHAT-1223-TDS-01・CHAT-1224-TDS-02 の分も一緒に入る。よければ、このセッションに「マージ可 CHAT-1224-… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TDS-03.md
 - CHAT-1224-SNU-30（着手 2026-12-24） 放送対局に「最強戦」のタブを足し、有料の動画の印をサイト全体で鍵のアイコンにそろえる／判断: プレビューの形で cloudflare へマージしてよいか（推奨: マージする） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-SNU-30.md
 - CHAT-1223-SNU-29（着手 2026-12-23） 最強戦のページの直し4件（トップに現最強位と直近の結果・ファイナルの「関連動画」・前後の対局へのリンク・対局前の出場者）を作り、プレビューで止まる／判断: 4（関連動画）・6（前後の対局）・7（対局前の出場者）を cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-SNU-29.md
-- CHAT-1224-MBF-09（着手 2026-12-24） 「戻る」でシートだけを閉じる動きを、≡ のメニュー（全ページ）と最強戦の年度のシートにも入れる／判断: マージしてよいか。推奨: 下の2つを iPhone の Safari で試して問題がなければマージする。≡（全ページ）と最強戦の年度のシートの両方に入り、MB… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-MBF-09.md
 - CHAT-1224-GHF-07（着手 2026-12-24） issue の優先順位のラベルを作って付け、古いブランチ work/1130-prp-pre を取り込む／判断: 次の8件に「優先: 高」を付けてよいか。推奨は8件すべて。外すものだけ番号で答えられる（例「#396 は中」） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-GHF-07.md
 - CHAT-1224-CAP-04（着手 2026-12-24） AI 検索の「質問の読み取り」を Sonnet 5.6 にする2通りを、決まった100問で試して比べる／判断: 本番に入れるか、入れるならどちらの形か（反映は 12/28 の週次の確認の後）。推奨は (ア)「答えられません」のときだけ Sonnet 5.6 で読み直す。… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-CAP-04.md
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md

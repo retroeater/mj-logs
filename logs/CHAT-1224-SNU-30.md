@@ -202,6 +202,37 @@ Chat-Ref: CHAT-1224-SNU-30
 - 生成物をコミットし、`origin/cloudflare` を取り込んだ後: Python 4,507件 OK（skipped 1）、JS 620件 pass
 - check-assets.yml（作業ブランチの手動実行、run 51503652254）: success。Workers Builds のプレビュー: success
 
+### 10. マージ（2026-12-24）
+
+- 平野さんから「マージ可 CHAT-1224-SNU-30」を受け取った（2026-12-24 13:53 JST ごろ）。「判断が必要なこと」はマージの可否だけなので、続きの指示なしで進める
+- `origin/cloudflare`（6901ab5595。CHAT-1224-SRV-101 のマージを含む）を取り込んだ。衝突は `style.css` 3か所と live-page-design.md 1か所で、どれも隣り合う行どうしの両立する変更なので両方を残した（指示文の止まる条件にある解き方）。`style.min.css` は書き出し直した。解いた後の該当箇所:
+
+```
+@media (hover: hover) {
+	.mj-title-video:hover .mj-title-video-tag {
+		text-decoration: underline;
+	}
+}
+
+/* ライブの概要(日付と有料の鍵)。/live のカードの日付の行に合わせる */
+
+	--mj-n-seg-on: #ffffff;   /* 選ぶ部品の選んだ1つの地(live/ のトップのタブも読む) */
+	--mj-n-pressed: #ececf0;  /* 押したときの地(「押している間の反応」の節) */
+	--mj-n-pressed-on-groove: #d8d8de; /* 同、地がもともと灰色の部品 */
+
+（暗い配色）
+		--mj-n-seg-on: #3a3a3c;
+		--mj-n-pressed: #2c2c2e;
+		--mj-n-pressed-on-groove: #2c2c2e;
+
+live-page-design.md:
+- 期のページのカード（タイトル戦のページ）も、その期の動画がすべてメンバー限定なら鍵を出す（LV-27）
+- ラベルの色（`style.css` の `.mj-members`。study/ と共通の部品）: 明るい配色は…（SRV-101 の行のまま）
+```
+
+- 取り込んだ後の全テスト: Python 4,518件 OK（skipped 1）、JS 620件 pass。生成物に `.mj-members`・`.mj-title-video-badge` は 0件。SRV-101 の新しい配色（個別ページの明るい配色）と組んだ見え方を 390px の明・暗で撮って確かめた
+- check-assets.yml（run 51512945762）: completed success
+
 ## 報告
 
 - 状態: 判断待ち
@@ -234,4 +265,4 @@ Chat-Ref: CHAT-1224-SNU-30
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0de6246b.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/989bb792.md

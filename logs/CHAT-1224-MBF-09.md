@@ -149,30 +149,25 @@ Chat-Ref: CHAT-1224-MBF-09
   - `docs/decisions/site-review.md`: 末尾の節の追記どうし。CHAT-1224-MBF-09・CHAT-1224-SRV-101 の順に並べた
   - `docs/notes/design.md` の「共通ナビ（新しい形）」の行: cloudflare の版（番組の濃色の1文が消えた形）に、今回の1文を足した。解いた後: 「…右上の ✕（…2026-12-04）・ブラウザの「戻る」（2026-12-24。行のリンクで移ってから戻ると、メニューの閉じた元のページが出る）で閉じ、押したボタンへフォーカスを戻す。…」
 - 取り込んだ版の確かめ: `scripts/tests` 4,514件（skip 1）・`node --test` 620件とも通る。動きの表は Chromium の112場面が取り込む前と同じ。check-assets は fe43cf6623 で success
+- cloudflare へ push した（6901ab5595..9bfab67976）。Workers Builds は success、サイトマップの lastmod の同期（run 51512958112）も success。ページの再生成は起動していない（生成スクリプトを変えていないため）
+- 本番の確かめ（Chromium）: 圧縮版3つが手元と同じ中身。トップ・個別ページの ≡ と `/saikyo/2025/` の年度のシートが、表の「後」のとおり動く。「推しの1年」の1ページで計測タグが新しい形になっている
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1224-mbf-menu
-- ログ: https://github.com/retroeater/mj/blob/work/1224-mbf-menu/docs/logs/CHAT-1224-MBF-09.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-MBF-09.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-mbf-menu
 - 確認用URL: プレビューあり（URL は最終報告）。確認したページ: トップ・個別ページ・`/saikyo/2025/`。この版の印: トップで ≡ を開いて「戻る」と、メニューだけが閉じる（見た目は変えていない）
-- マージ: 未（平野さんの判断待ち）
+- マージ: 済（9bfab67976。範囲 6901ab5595..9bfab67976）
 - issue: なし
-- 判断が必要なこと:
-  - マージしてよいか。推奨: 下の2つを iPhone の Safari で試して問題がなければマージする。≡（全ページ）と最強戦の年度のシートの両方に入り、MBF-06 のシートの動きも保たれている（前後の表とシミュレータの結果は「経過」）。引き換えに、メニューのリンクで移って戻ると元のページが読み直され、「帰り道」「タイトル戦」などの URL に載らない検索語は消える（送った位置と、放送対局・連盟プロの絞り込みは残る）
-    1. プレビューのトップで ≡ →「放送対局」→ 左端からスワイプで戻る → もう一度 ≡ を開く → スワイプで戻る
-       - 直す前: 1回目の戻るで、トップがメニューを開いたまま出る。≡ を開いて戻ると、メニューだけでなくページごと戻る
-       - 正しいとき: 1回目はトップがメニューを閉じて出る。2回目はメニューだけが閉じ、トップのまま
-    2. ≡ →「最強戦」→「年度別」→「2025 桑田憲汰」の行を押し、題名「麻雀最強戦2025 ▾」を押す → 左端からスワイプで戻る
-       - 直す前: シートだけでなくページごと戻る
-       - 正しいとき: シートだけが閉じ、麻雀最強戦2025 のページのまま。もう一度戻ると「年度別」のページ
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - iPhone の実機と、左端からのスワイプ（上の操作。シミュレータでは ‹ ボタンだけ）
+  - iPhone の実機での、左端からのスワイプ。「マージ可」をいただいたが、試した結果は伺っていない（シミュレータでは ‹ ボタンだけ）。平野さんが本番のトップで ≡ を開いてスワイプで戻り、メニューだけが閉じれば済む
   - トップで ≡ を開く場面の「直す前」は、シミュレータでは取れていない（WebKit と Chromium では取れている。経過の ※）
   - `"spa": false` で閲覧数の上乗せが止まること（計測の部品へここから届かない）
-  - 仮置き: リンクで移るとき、足した履歴を移り先で置き換える（`location.replace`）／先に1つ戻してから移る案（待ちが入る）／マージの可否と一緒に
-  - 仮置き: メニュー・年度のシートを開いたまま再読み込みすると、開いた画面で出る／閉じて出す案／マージの可否と一緒に
+  - 仮置き: リンクで移るとき、足した履歴を移り先で置き換える（`location.replace`）／先に1つ戻してから移る案（待ちが入る）
+  - 仮置き: メニュー・年度のシートを開いたまま再読み込みすると、開いた画面で出る／閉じて出す案
 - エラー: なし
 
 <!-- guide-links -->
@@ -184,4 +179,4 @@ Chat-Ref: CHAT-1224-MBF-09
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0de6246b.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/989bb792.md

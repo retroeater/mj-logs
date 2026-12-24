@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 13:57 JST
+- 書き出した時刻: 2026-12-24 14:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 14:00 | workflow_dispatch | work/1224-snu | in_progress | #3419（51513819660） |  |
+| 2026-12-24 14:00 | workflow_dispatch | work/1224-pcr | in_progress | #3418（51513790366） |  |
 | 2026-12-24 13:53 | workflow_dispatch | work/1224-snu | success | #3417（51512945762） | 1分30秒 |
 | 2026-12-24 13:51 | workflow_dispatch | work/1224-mbf-menu | success | #3416（51512654423） | 1分36秒 |
 | 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #3415（51506161384） | 1分25秒 |
-| 2026-12-24 12:52 | workflow_dispatch | work/1224-srv | success | #3414（51504071135） | 1分13秒 |
-| 2026-12-24 12:49 | workflow_dispatch | work/1224-snu | success | #3413（51503652254） | 1分27秒 |
 
 ## check-build-failure.yml
 
@@ -357,11 +357,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 14:01 | workflow_dispatch | work/1224-cap-weekly | in_progress | #308（51513938236） |  |
 | 2026-12-24 12:44 | workflow_dispatch | work/1224-cap-profile | success | #307（51503039502） | 0分36秒 |
 | 2026-12-24 12:25 | workflow_dispatch | work/1224-cap-profile | success | #306（51500208333） | 1分15秒 |
 | 2026-12-24 11:37 | workflow_dispatch | work/1224-cap | success | #305（51493127735） | 1分23秒 |
 | 2026-12-24 11:33 | workflow_dispatch | work/1224-cap | success | #304（51492576319） | 3分08秒 |
-| 2026-12-24 11:32 | workflow_dispatch | work/1224-cap | success | #303（51492387962） | 0分45秒 |
 
 ## run-daily.yml
 
