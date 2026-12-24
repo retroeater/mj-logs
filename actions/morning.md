@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 15:05 JST（見た範囲: 2026-12-23 13:05 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 15:09 JST（見た範囲: 2026-12-23 13:09 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -30,6 +30,8 @@
 - 2026-12-24 14:00 check-assets.yml failure（workflow_dispatch・work/1224-snu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51513819660
 - 2026-12-24 14:06 check-assets.yml failure（workflow_dispatch・work/1224-cap-weekly）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51514669598
 - 2026-12-24 14:58 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51522250412
+- 2026-12-24 15:07 security-check.yml in_progress（workflow_dispatch・work/1224-srv） https://github.com/retroeater/mj/actions/runs/51523677716
+- 2026-12-24 15:07 check-assets.yml in_progress（workflow_dispatch・work/1224-srv） https://github.com/retroeater/mj/actions/runs/51523682339
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -80,20 +82,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-23 03:08 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135437432845750523
-  > Two months ago we launched OSS Scanner—free security scans and suggested patches for critical open source projects. 
-  >
-  > Maintainers of nearly 600 projects have since patched over 21,000 issues, including more than 4,000 we rated high or critical.
-  >
-  > Here’s what we’ve learned: https://t.co/A2nQDHHYac
-  - リンク: http://anthropic.com/research/oss-scanner-dec-2026
-- 2026-12-23 03:08 JST @claudedevs（返信） https://x.com/claudedevs/status/2135437434242613342
-  > Based on maintainers' feedback, we’ve also made some improvements to OSS Scanner. Maintainers can now get findings as private GitHub Security Advisories, set a minimum severity for reports, and customize how their reports and patches are written.
-- 2026-12-23 03:08 JST @claudedevs（返信） https://x.com/claudedevs/status/2135437435559678000
-  > Thank you to all the maintainers who have engaged, reviewed, and patched vulnerabilities over the last two months. 
-  >
-  > If you maintain a critical open source project, you can sign up for free here: https://t.co/aonfpNG3WO
-  - リンク: https://red.anthropic.com/oss-scanner/
 - 2026-12-23 05:00 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135465622318596371
   > On the Messages API, Claude can now keep working on problems that are too big for one response.
   >
