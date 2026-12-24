@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 11:55 JST
+- 書き出した時刻: 2026-12-24 11:58 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 11:56 | workflow_dispatch | work/1224-mbf-menu | in_progress | #3403（51495912401） |  |
+| 2026-12-24 11:55 | workflow_dispatch | work/1224-mbf-menu | failure | #3402（51495815191） | 1分19秒 |
 | 2026-12-24 11:46 | workflow_dispatch | work/1224-srv | success | #3401（51494376518） | 1分37秒 |
 | 2026-12-24 11:42 | workflow_dispatch | work/1224-srv | success | #3400（51493776714） | 1分50秒 |
 | 2026-12-24 11:41 | workflow_dispatch | work/1224-cap | success | #3399（51493755207） | 2分11秒 |
-| 2026-12-24 10:38 | workflow_dispatch | work/1224-mbf | success | #3398（51484276510） | 1分31秒 |
-| 2026-12-24 10:38 | workflow_dispatch | work/1224-aut-rows | success | #3397（51484194374） | 1分23秒 |
+
+- #3402 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 11:57 | check_run | cloudflare | skipped | #5406（51495997177） | 0分01秒 |
+| 2026-12-24 11:56 | check_run | cloudflare | skipped | #5405（51495915580） | 0分01秒 |
 | 2026-12-24 11:50 | check_run | cloudflare | skipped | #5404（51495084144） | 0分11秒 |
 | 2026-12-24 11:46 | check_run | cloudflare | skipped | #5403（51494483998） | 0分01秒 |
 | 2026-12-24 11:46 | check_run | cloudflare | skipped | #5402（51494376881） | 0分01秒 |
-| 2026-12-24 11:45 | check_run | cloudflare | skipped | #5401（51494258781） | 0分11秒 |
-| 2026-12-24 11:42 | check_run | cloudflare | skipped | #5400（51493861779） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -492,7 +494,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 11:50 | push | work/1224-mbf-menu | in_progress | #9（51495007432） |  |
+| 2026-12-24 11:50 | push | work/1224-mbf-menu | success | #9（51495007432） | 4分56秒 |
 | 2026-12-24 11:45 | push | work/1224-mbf-menu | success | #8（51494254324） | 3分34秒 |
 | 2026-12-24 11:36 | push | work/1224-srv | success | #7（51493020870） | 4分08秒 |
 | 2026-12-24 11:29 | push | work/1224-srv | success | #6（51491872302） | 5分00秒 |
