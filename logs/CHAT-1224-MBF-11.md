@@ -93,13 +93,69 @@ MBF（モバイルの改善案20個）のチャットの振り返りの知見を
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 同じ Chat-Ref のコミット・ブランチは無し。`## 指示` の末尾は指示文の最後の行と一致
+- 実装を含まない指示。未マージの `work/` で `docs/instruction-template.md`・`docs/notes/branch-operations.md` を変えているものは0本（全ブランチとの三点の diff で確かめた）
+
+### 手順1: 同じ論点の issue
+- REST の `search/issues`（クローズ済みも含む）で「重なり 止まる条件」「merge-tree」「未マージ 重なり」「戻る 先頭」「戻る 位置」「live 戻る スクロール」を探し、題を見た。どちらの論点も、同じ主題のものは無い
+- 近いのは closed の #759（戻ると検索欄が空に見える。iPhone）で、症状が違う
+
+### 手順2: ガイド文
+`docs/instruction-template.md`「止まる条件」（9,377 → 9,630 bytes。警告は 12,288 から）
+- 前: 「…〈同じ行・関数・節〉を変えている（同じファイルの別の箇所の変更では止まらず、ログに書く。対象が複数なら…」
+- 後: 「…〈同じ行・関数・節〉を変えていて、試しに合わせると（`git merge-tree`）コードが衝突するか、検査が落ちる（自動で合わさって検査が通るなら止まらず、ログに書く。docs/decisions・docs/logs の追記どうしの衝突は数えない。試すのは、続きの指示なら着手前、新しい作業なら実装の直後。対象が複数なら…」
+
+`docs/notes/branch-operations.md`「0章ゲート」（43,849 → 43,987 bytes。上限は無い）
+- 前: 「…例外は下の「ログと決定だけが未マージのブランチ」」
+- 後: 「…例外は下の「ログと決定だけが未マージのブランチ」。重なりがあったときに止まるかは、指示文の止まる条件の重なりの行に従う（行が無ければ止まる）」
+- 前の文の終わりに句点が無かったので「。」を1つ足した
+
+同じ趣旨の記述（範囲の中を「重な・重複・衝突・merge-tree」と「未マージの work/」で探した）
+| 場所 | 扱い |
+|---|---|
+| branch-operations.md「0章ゲート」の前置き「食い違いや重なりがあれば着手せず報告して止まる」 | そのまま。足した1文が、未マージの work/ との重なりについてだけ止まり方を決める |
+| CLAUDE.md「Chat-Ref」の着手前の確認「当たれば着手せず報告して止まる」 | そのまま。細目は branch-operations.md を指している |
+| chat-side-operations.md（重なりは名指しせず Code に確かめさせる）、chat-routines.md（未マージの数や重なりを前提に書かない ほか） | そのまま。止まる条件は書いていない |
+| handover-archive-2026.md の過去の記述 | そのまま（記録） |
+
+### 手順3: issue
+- #825 を起票した。ラベルは案のとおり「分野: UI/UX」「対象: live」「優先: 低」
+
+### 手順4: 記録
+- `site-review.md`: 案12・18 の取り下げと案19 の進め方の節を足し、CHAT-1223-MBF-01 と CHAT-1224-MBF-10 の節の行に置き換えの注記を付けた
+- `operations.md`: 振り返り・申送り・引継ぎの決定、中身の4つ、マージの承認
+- `operations-reviews.md`: 振り返りの記録（1,665 バイト）
+
+### 確かめとマージ
+- `scripts/tests` 4,543件が通る（skip 1）。check-assets の手動実行は 51aaccfc87 で success（run 51570459820、文書の大きさの警告は0）
+- 変わったのは docs の下の6ファイルだけなので、サブエージェントの自己レビューは対象外（docs/notes/self-review.md「対象」）
+- マージした。push の範囲は 88c0f95c74..51aaccfc87
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-mbf-okuri
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-MBF-11.md
+- 比較URL: https://github.com/retroeater/mj/compare/88c0f95c74...51aaccfc87
+- 確認用URL: なし（ページの変更は無い）
+- マージ: 済み（51aaccfc87）
+- issue: #825（起票。ラベルは「分野: UI/UX」「対象: live」「優先: 低」）
+- 入れた文面: 雛形の「止まる条件」の重なりの行（置き換え）と、branch-operations.md「0章ゲート」の1文（追加。前に句点を1つ足した）。前後の文面は経過の「手順2」
+- そろえた記述: なし（新しい文面と食い違う記述は無かった。見た所は経過の「手順2」の表）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8b65b25d）: https://github.com/retroeater/mj-logs/tree/main/guide/8b65b25d
+ガイド文書（この版を写した時点の最新、mj 2408da9e）: https://github.com/retroeater/mj-logs/tree/main/guide/2408da9e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/989bb792.md
