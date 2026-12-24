@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 16:59 JST（見た範囲: 2026-12-23 14:59 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 17:03 JST（見た範囲: 2026-12-23 15:03 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -79,19 +79,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-23 05:00 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135465622318596371
-  > On the Messages API, Claude can now keep working on problems that are too big for one response.
-  >
-  > With resumable messages, when a response pauses because it hit its output or time limit, Claude can pick up where it stopped.
-- 2026-12-23 05:00 JST @claudedevs（返信） https://x.com/claudedevs/status/2135465623669162198
-  > Use it for your hardest problems, like deep research and analysis, where output may not fit in one response.
-  >
-  > Each resume is a new request, so your prompt and the earlier output are billed as input.
-- 2026-12-23 05:00 JST @claudedevs（返信） https://x.com/claudedevs/status/2135465625787195509
-  > To get started, turn on resumable messages in your request, then send back the token from each paused response until the turn ends. Our latest SDKs can do this for you.
-  >
-  > It’s in public beta on the Messages API. Docs: https://t.co/F4vgJDGtA0
-  - リンク: https://platform.claude.com/docs/en/build-with-claude/resumption
 - 2026-12-23 06:08 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135482569533657371
   > You can now use your camera and microphone in artifacts! 
   >
