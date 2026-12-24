@@ -133,7 +133,7 @@ CHAT-1224-MBF-06 の直しを本番に入れる。止めた後に CHAT-1224-SRV-
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1224-mbf
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-MBF-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-mbf
@@ -146,9 +146,7 @@ CHAT-1224-MBF-06 の直しを本番に入れる。止めた後に CHAT-1224-SRV-
     - 正しいときに見える形: シートだけが閉じ、30期の23人の一覧が残る。もう一度戻るとトップ
 - マージ: 済（460b82cd24。自動の再生成は 19ce6b40e1）
 - issue: なし
-- 判断が必要なこと:
-  1. 計測タグが古い形の HTML が 604 残った（完了条件は0件）。すべて「推しの1年」（`pro/<slug>/2026/`）で、自動の再生成に入らないページ。推奨: 今は直さず、2027-01-04 の作り直しに任せる（シートが無く履歴も足さないので、閲覧数の上乗せは起きない見込み）。ほかの案: 604ページの1行だけを今置き換えてマージする
-  2. 再生成の差分に、指示の挙げた種類に無いものが3ページあった。鴨舞・石川正明の写真が、頭の1字の丸に替わった（X の写真の URL が 404）。この直しとは無関係で、戻していない。推奨: このままにし、スプレッドシートの2人の X の写真の URL を直す（次の再生成で写真に戻る。毎回の再生成の run が failure になるのも止まる）
+- 判断が必要なこと: なし（回答: 604ページは CHAT-1224-MBF-09 で扱う。写真は毎朝の更新に任せる）
 - 未確認の項目:
   - `"spa": false` で閲覧数の上乗せが止まること。計測の画面へここから届かない。平野さんが Cloudflare の Web Analytics で、マージの後の日の閲覧数を見れば分かる
   - 仮置き: 「進む」でシートに来たとき、≡ が開いていれば、メニューを閉じてからシートを開く／メニューを残し、シートを開かない案／戻し方は `assets/parts.js` の「戻る」の仕組みの1か所
@@ -164,4 +162,4 @@ CHAT-1224-MBF-06 の直しを本番に入れる。止めた後に CHAT-1224-SRV-
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8d1833ca.md
