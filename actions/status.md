@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 11:32 JST
+- 書き出した時刻: 2026-12-24 11:35 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 11:34 | check_run | cloudflare | skipped | #5397（51492660492） | 0分07秒 |
+| 2026-12-24 11:34 | check_run | cloudflare | skipped | #5396（51492624601） | 0分01秒 |
+| 2026-12-24 11:33 | check_run | cloudflare | skipped | #5395（51492488038） | 0分01秒 |
 | 2026-12-24 11:30 | check_run | cloudflare | skipped | #5394（51491971840） | 0分01秒 |
 | 2026-12-24 11:22 | check_run | cloudflare | skipped | #5393（51490874281） | 0分00秒 |
-| 2026-12-24 11:01 | check_run | cloudflare | skipped | #5392（51487669972） | 0分11秒 |
-| 2026-12-24 10:47 | check_run | cloudflare | skipped | #5391（51485543318） | 0分01秒 |
-| 2026-12-24 10:42 | check_run | cloudflare | skipped | #5390（51484776907） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -363,11 +363,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 11:33 | workflow_dispatch | work/1224-cap | in_progress | #304（51492576319） |  |
+| 2026-12-24 11:32 | workflow_dispatch | work/1224-cap | success | #303（51492387962） | 0分45秒 |
 | 2026-12-23 12:44 | workflow_dispatch | work/1223-cap-check | success | #302（51240402284） | 1分13秒 |
 | 2026-12-23 12:43 | workflow_dispatch | work/1223-cap-check | success | #301（51240231611） | 1分47秒 |
 | 2026-12-23 12:27 | workflow_dispatch | work/1223-cap-batch | success | #300（51237839801） | 0分40秒 |
-| 2026-12-23 12:27 | workflow_dispatch | work/1223-cap-batch | success | #299（51237700011） | 0分33秒 |
-| 2026-12-23 12:25 | workflow_dispatch | work/1223-cap-batch | success | #298（51237515917） | 0分53秒 |
 
 ## run-daily.yml
 
@@ -494,7 +494,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 11:29 | push | work/1224-srv | in_progress | #6（51491872302） |  |
+| 2026-12-24 11:29 | push | work/1224-srv | success | #6（51491872302） | 5分00秒 |
 | 2026-12-24 10:08 | push | work/1224-mbf-sim | success | #5（51479502934） | 5分03秒 |
 | 2026-12-24 09:59 | push | work/1224-mbf-sim | success | #4（51478142665） | 7分41秒 |
 | 2026-12-24 09:51 | push | work/1224-mbf-sim | success | #3（51476959641） | 6分58秒 |
