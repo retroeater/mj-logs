@@ -105,6 +105,30 @@ def write_rows(matches, profiles, result=None) -> None:
 | 軽微: sitemap の lastmod が、中身の変わらないページまで動く | 意図どおり（上のとおり。止まる条件でも認められた変化） |
 | 軽微: `best` が想定外の形だと例外になり、成績の表示も消える | 意図どおり（CHAT-1224-TDS-02 と同じ。今の生成側の形はすべて合い、実データも0件） |
 
+### 3 マージと本番
+
+- マージの直前に cloudflare が2回進んだので、そのつど取り込んだ（23d7b18486・fe83d6b6ab、どちらも衝突なし。放送カレンダーの監視の変更とログだけで、この枝のコードと重ならない）。23d7b18486 で Python 4,572件 OK（skipped 1）、JS 662件すべて成功。fe83d6b6ab で増えたのはログ1件だけ
+- 1回目の cloudflare への push は、確認と push の間に別のセッションの push が入って拒否された（non-fast-forward）。再 fetch からやり直して通った
+- `check_before_merge.py merge` を通して push した。範囲: `09a7db386c..fe83d6b6ab`
+- 本番（2026-12-25 08:13 JST）: `houou/race/`・`saikyo/` の title が新しい形、`league.min.js`・`saikyo.min.js` がこの版と一致、鳳凰戦と女流桜花の個人成績に `league_titleholders` がある。Workers Builds は success
+- マージの後の自動再生成（run 51684325299）は、生成のコミット（56e70c3ace）まで済んだ。差分は `scripts/page_reads.json` の1行（女流桜花のページが「タイトル」シートを読む印）だけで、ページの差分は0件。後片付けのジョブは、ログを書いた時点で実行中
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-tds
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-TDS-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-tds
+- 確認用URL: 本番に反映済み（https://ryoei.pro/houou/race/ と https://ryoei.pro/saikyo/ ）。この版の印: 最強戦トップの末尾が「現最強位は古橋崇志。」
+- マージ: 済（fe83d6b6ab）。CHAT-1223-TDS-01・CHAT-1224-TDS-02・CHAT-1224-TDS-03 の分を含む
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 第21期女流桜花の優勝者がシートに入った後の切り替わり。平野さんがシートに入れ、次の再生成（毎朝の運行を含む）の後に、`ouka/players/` の生成のログの「説明文のタイトル保持者: …（第21期）」を見れば分かる
+  - Google が JS で入れた説明文と canonical を採るか。平野さんが Search Console の URL 検査（ライブテスト）で、個人成績の `?name=…&view=…` の URL を1つ見れば分かる
+  - 連盟プロの個別ページの保持者の取り方は、決定どおり女流桜花の改善案の指示で直す（この指示では未実装）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
