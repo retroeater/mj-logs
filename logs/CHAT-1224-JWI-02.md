@@ -114,6 +114,31 @@ Chat-Ref: CHAT-1224-JWI-02
 - run 51686747729（成績・AI 検索・pro/ の10対象、`dry_run`）: 再生成で変わったファイル 0件。比べる側の終了コード 1 は、cloudflare にまだ `ask_data_jpml` が無いため
 - run 51686744535（`check-assets.yml`、e494099fa8）: success
 
+### マージの後
+
+- cloudflare へ push（478e53c9bd）。自動の再生成 run 51687523714 は success で、生成物のコミットは出ていない（変わるファイルが無い）。Workers Builds の `mj`・`mj-ask` は success
+- 本番（`curl`）: `/jpml/` は noindex のまま。`navbar.min.js`・`sitemap-pages.xml`・`llms.txt` に `/jpml/` は 0件。`assets/nav.min.js`・`pro.min.js`・`top_ask.min.js`・`style.min.css`・`navbar.min.js` はリポジトリと一致
+- #788 の本文を「済んだ項目」「公開の日に残る項目」に書き直し、結果をコメントした: https://github.com/retroeater/mj/issues/788#issuecomment-8049793535
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-jwi-jpml
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-JWI-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-jwi-jpml
+- 確認用URL: なし（公開済みのページの見た目は変わらない。仮のデータの画面はコミットしていない）
+- マージ: 済（478e53c9bd）。jpml/ は公開していない（noindex・メニュー・サイトマップ・`llms.txt` は今のまま）
+- issue: #788（本文を「済んだ項目」と「公開の日に残る項目」に書き直した。公開まで開いたまま）
+- 判断が必要なこと: なし（#788 の「平野さんが決めること」に移した: メニューの項目の名前・トップの説明文・AI 検索の使用量・告知の時機）
+- 未確認の項目:
+  - 仮置き: AI 検索と pro/ に JPMLリーグが出るのは、成績の行が入ったときでなく `noindex` を外したとき／ほかの案: 行が入ったらすぐ出す／戻し方: `contest_open()`・`load_roster_of()` の条件を外す
+  - 仮置き: 決勝の前に優勝者を聞かれたときの答えは「決勝の結果はまだありません。」、質問欄の例は「例：通過回数ランキングは？」／ほかの案: 別の文言／戻し方: `ask.mjs` と `assets/nav.js` の1行ずつ
+  - 仮置き: 部門の候補が0件・決勝の行が無いことを許す設定（`early_terms`）は、第1期の公開の後も残す／ほかの案: `first_term` と一緒に外す（第1期の公開で生成が止まる）／戻し方: `JPML` の設定の1か所
+  - 公開の後は、大会名も選手名も無い問いで Claude の呼び出しが1回増える（最大6回 → 7回）。今は増えていない。公開の前に平野さんが #788 で決める
+  - 本物の Claude が JPMLリーグの問いを正しく読むかは試していない（リハーサルは代わりの返事で確かめた）。公開の日に Code が本番の AI 検索で2問を試す（#788 に書いた）
+  - 第1期の決勝の後のページの URL が `/title/jpml/`・`/live/jpml/` になるかは、決勝がまだ無いので確かめられない。決勝の行を入れた日に Code が見る（#788 に書いた）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
