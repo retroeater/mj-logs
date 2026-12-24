@@ -69,6 +69,59 @@ Chat-Ref: CHAT-1224-TTK-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット・`TTK` の重複は無し。#671・#667・#304 は open。#671・#667 にほかのセッションの着手中は無い。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けは無し。「決定」の欄に平野さんの判断と読めない行は無し
+- 着手前の見立て: 検索の結果が増えるほかに見た目は変わらず、「止めるもの」に当たらない
+- 未マージのブランチの重なり: `work/1221-top`（/start/ の計測）と `work/1224-whi`（帰り道の計測）が `assets/hit.js`・`workers/hit/`・`docs/notes/hit-worker.md` などを変えている。title/ の検索を変えているブランチは無い
+- 前提の確かめ: 辞書（`dic/renmei.json`）に、掲載中の21大会すべての読みがある。称号の読みは「鳳凰位」「十段位」だけある
+
+### 検索
+
+- `title/search.json` に `k`（{大会名: [称号, 読み, …]}）を足し、`assets/title.js` が期と大会の行の両方に当てる。称号は大会名と同じく部分一致、読みは頭からの一致。称号の読みも、辞書にある2つ（ほうおうい・じゅうだんい）は当てる（変換の途中で0件にならないように）。`t` の行には足さない（`generate_ask_data.py` などが2つ組で読むため）
+- シートの鍵が無く生成は動かないので、`k` は生成と同じ関数 `search_taikai_words()` を既存の `title/search.json` に当てて足した（ほかのキーは変わっていない）。マージの後の再生成で同じ形になる
+- 直す前の版（`git show` の `title.js`・`search.json`）と直した版を、2,890語（全選手の名前・読み・ローマ字とその頭の1〜2字、大会名のすべての部分、期の題、年）× 絞り込みなし／ありの 5,778通りで比べた: 同じ 5,752、増えただけ 26、減った・説明の付かない差 0。増えた語は「こ し ま お た り わ だ こう ほ しょ しん ダ ほう オ 位 マ タ ラ ラン シ」（全件）
+- 並び: 称号・読みだけで当たった人は後ろに置き、今まで当たっていた人の順と、該当1人のときに期の一覧を開く動きは直す前のまま（同じ2,890語で、今までの人の順が変わった語 0）
+- 検査: `test_title_js.py` に、読み・称号9語が大会名と同じ結果（大会の行を含む）になること、`k` が無ければ当たらないこと、今までの語の結果が変わらないことを足した。期待値を作る側（`expected()`・`middle_only()`）は、仕様が増えた分（読み・称号）だけ直した
+- ブラウザ（Chromium、幅390px、ローカル）: 「おうい」と「王位戦」、「鳳凰位」「ほうおうい」と「鳳凰戦」が同じ結果。JS のエラー 0。CPU を6倍遅くした描き直しは「お」「し」「ほ」「2」「位」で、並びを直した後の最大 191ms（ほかの検査と同時に動かした値。単独では 143ms。200ms 以下）
+
+### 計測
+
+- 足した名前（11個、全件）: `title-open`・`title-card`・`title-search-taikai`・`title-search-period`・`title-period`・`title-member-pro`・`title-member-x`・`title-final-live`・`title-final-video`・`title-wayhome`・`title-live`。検索結果は大会の行と期のカードに分けた。放送対局は `pro-live` に合わせて `title-live`、決勝ライブは `title-final-live`
+- 送る値は今までと同じ（名前・系統・画面幅の区分）。端末に持つのは日付だけの `mj:last-title`
+- ローカルのブラウザで実際に押し、`title-open`・`title-search-taikai`・`title-search-period`・`title-card`・`title-member-pro`・`title-final-live`・`title-live` が送られることを見た。検査は生成済みの全期ページのリンクを押して、数えないのがパンくずの2つだけであることを確かめる
+- /about/ の文: 「個人を特定できる形では記録していません」「（どちらも内容をサイトに送信・保存しません）」（現在地・お気に入り・最近見た選手の文）は今のままで合う。直しは要らない
+- 月次のコメントに「タイトル戦を開いた」の行と、リンクの種類の表を足した。`test_fetch_hit_counts.py` の空の表の数を 2→3 にしたのは表が1つ増えたため
+
+### 並行ブランチとの試し（`git merge-tree`）
+
+- `work/1224-whi`: 衝突なし。合わせた版で計測の検査 45件が通る
+- `work/1221-top`: この指示の変えたファイルでは衝突なし。衝突は `assets/nav.js`・`style.css`・`docs/notes/design.md`・`test_top_page.py` で、`assets/nav.js` は今の cloudflare と合わせても衝突する（この指示の前から）。そのため合わせた版では `names.test.mjs` が構文エラーになったが、`nav.js` を 1221-top の版にすると `workers/hit/test/` は23件すべて通る
+- ほかの未マージのブランチにも、この指示の変えたコードでの衝突は無し
+
+### 検証
+
+- `scripts/tests/` 4,559件 OK（1件 skip、cloudflare の取り込み後）、`node --test`（`scripts/tests/js/`・`workers/*/test/`）1,161件 pass・fail 0
+
+### 自己レビュー（サブエージェント、2往復）
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目・要修正: 「しん」などで、選手の読みで当たった人が大会の読みで当たった人に埋もれ、1人のときの自動の展開も消える（`assets/title.js`） | 直した（d9073635d2）。並びの検査も足した |
+| 1回目・漏れ: `hit-worker.md`「月次の集計」のコメントの数字に title/ が無い | 直した（d9073635d2） |
+| 1回目・提案: `search_taikai_words()` の `簡略化:` の印、`summarize()` の docstring | 直した（d9073635d2） |
+| 1回目・提案: `new-page-checklist.md` の `mj:last-title` を `mj:last-pro` の隣に | 意図どおり（同じ長い1行を work/1221-top が変えていて衝突するため、別の行にした） |
+| 2回目: 要修正なし。提案: コメントの選手の読みが誤り | 直した（コメントから読みを消した） |
+
+### cloudflare の取り込み
+
+- 作業中に `work/1224-whi`（帰り道の計測）などが cloudflare に入ったので取り込んだ（d6cd8b3c48、衝突なし）。取り込んだ後にテストの全件とブラウザの確かめをやり直した
+
+### issue
+
+- #671: `query-page.csv` の実物は「鳳凰位 歴代」で title/houou/ がクリック33・表示327・4.73位、houou/ranking/total/ がクリック2・表示155。指示文と一致したので、理由を書いて閉じた（completed）
+- #667: 理由を書いて「対応しない」（not_planned）で閉じた
+
 <!-- guide-links -->
 ---
 
@@ -78,4 +131,4 @@ Chat-Ref: CHAT-1224-TTK-01
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fce674f2.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/57d5a12b.md
