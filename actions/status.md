@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 00:03 JST
+- 書き出した時刻: 2026-12-25 00:20 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 00:19 | check_run | cloudflare | in_progress | #5491（51613337223） |  |
+| 2026-12-25 00:19 | check_run | cloudflare | skipped | #5490（51613333837） | 0分01秒 |
 | 2026-12-24 23:57 | check_run | cloudflare | skipped | #5489（51609559192） | 0分11秒 |
 | 2026-12-24 23:53 | check_run | cloudflare | skipped | #5488（51608954378） | 0分09秒 |
 | 2026-12-24 23:53 | check_run | cloudflare | skipped | #5487（51608870528） | 0分07秒 |
-| 2026-12-24 23:34 | check_run | cloudflare | skipped | #5486（51605753260） | 0分01秒 |
-| 2026-12-24 17:23 | check_run | cloudflare | skipped | #5485（51544958586） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 00:19 | workflow_dispatch | work/1224-jwi | queued | #1769（51613373777） |  |
 | 2026-12-24 23:58 | workflow_dispatch | work/1224-jsy | success | #1768（51609807624） | 0分36秒 |
 | 2026-12-24 17:18 | workflow_dispatch | work/1224-snu-ama | success | #1767（51544133329） | 0分46秒 |
 | 2026-12-24 16:52 | push | cloudflare | failure | #1766（51539935774） | 3分40秒 |
 | 2026-12-24 16:49 | workflow_dispatch | work/1223-snu-page | success | #1765（51539497413） | 2分10秒 |
-| 2026-12-24 16:49 | push | cloudflare | success | #1764（51539391307） | 1分49秒 |
 
 - #1766 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 
