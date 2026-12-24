@@ -58,13 +58,50 @@ Chat-Ref: CHAT-1224-JWI-02
 
 ## 経過
 
+### 着手前の確認（2026-12-24）
+
+- 同じ Chat-Ref のコミット・ブランチ 0件。CHAT-1224-JWI-01 は cloudflare にマージ済み（貼る時機の条件を満たす）。指示文の雛形の行の欠けなし
+- #788 は open・コメント0件（着手中なし）。着手コメント: https://github.com/retroeater/mj/issues/788#issuecomment-8048893330
+- 「JPML」シート: run 51682594600（`jpml_pages` の `check`）が success、0行・止まる理由なし
+
+### 作り（実装の内容）
+
+- 切り替えは `league_pages.JPML` の `noindex` の1つ。未公開か成績の行が無い間は、`data-jpml.json` を空（`{"players":{},"version":1}`）で書き、Worker は `openContests()` で大会ごと外す。pro/ の名簿（`load_roster_of()`）と予定のデータの大会の id（`contest_ids()`）も、未公開の間は入れない
+- `first_term` を分けた。連続通過の候補0件・決勝の行が無いことを許す部分は、`first_term` を外すと第1期の公開で生成が止まるので、`early_terms` として残す
+- 新しい API・Worker・D1 は足していない
+
+### リハーサル（手元の写しだけ。仮のデータも写しもコミットしていない）
+
+仮のデータ: 260名・通過64名・途中敗退20名・同点あり・決勝と放送対局なし。シートを読む所だけを差し替えて、本物の生成を動かした。
+
+| 段 | 結果 |
+|---|---|
+| 未公開のまま行が入った場合 | `jpml/` は全ページ（275ファイル）が出る。`data-jpml.json` は空のまま |
+| `noindex`・`first_term` を外し、下限150 | 止まらず全ページが出る。noindex の付いたページ 0件。`data-jpml.json` 40,658バイト（通過回数・通過率は64名を全員、規定なしの注記が期平均・通過率・節浮き率に付く、連続通過は0件） |
+| 画面（390px・1280px、トップ・個人成績・部門別・ランキング9部門・順位変動・メニュー・質問欄・pro/ の個別ページ・比較ページ） | 横のはみ出し 0件・JS のエラー 0件・404 0件。直したもの: 「該当する選手はいません」の行の左端が「規定なし」の行とずれる（6px → 16px、`style.css`） |
+| Worker の答え（問い11通り、Claude は代わりの返事） | ランキング・予選・選手・入会期は答える。通過回数は同率64人の人数を渡す。直したもの: 決勝の無い間の優勝者の問い（→「決勝の結果はまだありません。」）、大会名だけの問いの案内から決勝・放送対局を外す、「歴代の…」の次の問いを出さない |
+| 公開の変更を全部入れた写しでテスト全件 | 落ちたもの: Python 12件・ページの JS 1件・Worker 1件。本当の不具合は1件（`ask_audit.mjs` が決勝の無い大会で止まる）で、直した。設定に頼っていたテストは、公開前の設定を固定して確かめる形にした。残りは公開の日に必ず変わる5件（#788 に書いた） |
+
+テストの期待値を変えた件と理由: `unanswered.test.mjs` の none の行の数 5 → 6（JPMLリーグの指示文を足したため）／`test_race_stopped.py` は表の無い大会の `ALLOWED` を使われていなくてもよいことにした（行が入る前に理由を書いておくため）／`test_league_check.py` の2件は JPML の設定の下限を0に固定した（見本は1〜2行で、公開で下限が上がるため）。
+
+### 空の状態で変わらないことの確かめ
+
+- 生成物: run 51684712537（全ページ・`dry_run`・`compare_ref=origin/cloudflare`）が success。再生成で変わったファイル 0件、新旧で違うのは対象の一覧 `scripts/page_reads.json`（`ask_data_jpml` の項）だけ
+- Worker: 変更前（2cd669d9fb の親）と変更後を、問い18通り × context 8通り × 1回目の返事6通り = 864通りで比べ、応答・Claude への要求・記録の差 0件（「JPMLリーグの優勝者は？」などを含む）
+- 例外は1つ: 未公開の `/jpml/` を直接開いた欄は `context: "jpml"` を送るようになった。答えは変更前（context なし）と同じになるようにし、テストで確かめている。欄の例の文だけが変わる（未公開のページの中）
+
+### 未マージの work/ との試しの合わせ（`git merge-tree`）
+
+- 8本（1103-ryo5・1204-prp-nenpyo・1221-prp・1221-top・1223-gmf・1224-cap・1224-cap-weekly・1224-yta-pub）で、この変更によって新しく増える衝突は 0件（cloudflare と合わせたときの衝突と同じ）
+- 1224-cap・1224-cap-weekly・1224-yta-pub・1221-top は、合わせた木で Worker のテストを流した。落ちた2件は4本とも同じで、比べに houou/ などの成績のファイルを入れなかったため（この変更の差ではない）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 904b83cc）: https://github.com/retroeater/mj-logs/tree/main/guide/904b83cc
+ガイド文書（この版を写した時点の最新、mj dc43dfaf）: https://github.com/retroeater/mj-logs/tree/main/guide/dc43dfaf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/57d5a12b.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/34af0ad1.md
