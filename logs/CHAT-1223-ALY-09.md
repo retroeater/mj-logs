@@ -66,6 +66,21 @@ CHAT-1223-ALY-08 で入れたハイコントラスト表示への対応を、新
 - 未マージの `work/1221-top` が design.md を変えているが、「4. 部品」の「共通ナビ（新しい形）」の行だけ。足した行は「3. 文字・寸法」の「状態と枠の太さ」の次なので、別の節
 - 実物との突き合わせ: `style.css` の末尾の `@media (forced-colors: active)` に、選択は `background: Highlight`、ボタン・欄は `border: 1px solid ButtonBorder` の一覧がある。書いた内容と合う
   - 例外が1つ: r/ の空間のメニューの選択だけは、元の規則と同じ `assets/ryoei/world.css` に書いてある（塗りは同じ Highlight）。行には書いていない
+- docs の検査（`test_doc*.py`）17件 OK。check-assets（dc94aeb179、run 51471562432）success
+- マージ: push の範囲 `1a4f714ef2..dc94aeb179`。取り込みの衝突は無し。docs だけなので自己レビューは対象外
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-aly-design
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-ALY-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-aly-design
+- 確認用URL: なし
+- マージ: 済（dc94aeb179）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
 
 <!-- guide-links -->
 ---
