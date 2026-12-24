@@ -122,13 +122,40 @@ Chat-Ref: CHAT-1224-TTK-01
 - #671: `query-page.csv` の実物は「鳳凰位 歴代」で title/houou/ がクリック33・表示327・4.73位、houou/ranking/total/ がクリック2・表示155。指示文と一致したので、理由を書いて閉じた（completed）
 - #667: 理由を書いて「対応しない」（not_planned）で閉じた
 
+### マージと本番
+
+- 検査（check-assets）: ae2fdf4d3f で success（run 51618069295）。その後はログと cloudflare の取り込み（`work/1224-lgk`、衝突なし。取り込み後に関係するテストをやり直して通過）だけ
+- cloudflare へマージ: `4cf3b5d48b..c03cc0c3ff`
+- Workers Builds は `mj`・`mj-hit` とも success。regenerate-page（run 51618730699）は success で、再生成のコミットは出なかった
+- 本番の /title/ をブラウザ（Chromium、390px）で開いた: 「おうい」は「王位戦」と、「鳳凰位」は「鳳凰戦」と、大会の行・選手の行の数・先頭の選手が同じ
+- 本番の `hit.min.js` に `title-open` がある。本番の D1 に数が入ることは、確かめの1件が実数に混ざるため送って確かめていない
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-ttk
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-TTK-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-ttk
+- 確認用URL: なし（マージ済み。本番の /title/ で「おうい」「鳳凰位」が当たることを確認）
+- マージ: 済（c03cc0c3ff）
+- issue: #671（閉じた、completed）、#667（閉じた、対応しない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 足した計測の名前（全11件）: `title-open`・`title-card`・`title-search-taikai`・`title-search-period`・`title-period`・`title-member-pro`・`title-member-x`・`title-final-live`・`title-final-video`・`title-wayhome`・`title-live`（放送対局）
+  - 読みで当たらない大会: なし（掲載中の21大会すべての読みが辞書にある）
+  - /about/ の文: 直しは要らない
+  - 本番の D1 に `title-*` の数が入っているか: 2027-01-01 の月次の集計（#304）で見れば済む。集計のコメントが有効（`ENABLED`）でなければ、平野さんが D1 の画面で `daily_counts` の `title-` で始まる名前を見る
+  - 仮置き: 大会の読み・称号だけで当たった選手は、今まで当たっていた選手の後ろに並べる（「しん」で今まで出ていた選手が埋もれないように）／ほかの案: 期の多い順に混ぜる／戻し方: `assets/title.js` の `sortHits()`・`openCandidates()` の `direct` を見るのをやめる
+  - 仮置き: 辞書にある称号の読み（ほうおうい・じゅうだんい）でも当てる／ほかの案: 大会名の読みだけ／戻し方: `search_taikai_words()` の読みを大会名だけにする
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fce674f2）: https://github.com/retroeater/mj-logs/tree/main/guide/fce674f2
+ガイド文書（この版を写した時点の最新、mj 904b83cc）: https://github.com/retroeater/mj-logs/tree/main/guide/904b83cc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/57d5a12b.md
