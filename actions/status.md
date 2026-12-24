@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 12:43 JST
+- 書き出した時刻: 2026-12-24 12:47 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 12:42 | workflow_dispatch | work/1224-snu | queued | #3410（51502766561） |  |
+| 2026-12-24 12:44 | workflow_dispatch | work/1224-cap-profile | in_progress | #3411（51503041783） |  |
+| 2026-12-24 12:42 | workflow_dispatch | work/1224-snu | failure | #3410（51502766561） | 1分35秒 |
 | 2026-12-24 12:31 | workflow_dispatch | work/1224-gdi-iphone | success | #3409（51501155991） | 1分37秒 |
 | 2026-12-24 12:29 | workflow_dispatch | work/1224-gdi-iphone | success | #3408（51500877117） | 1分23秒 |
 | 2026-12-24 12:25 | workflow_dispatch | work/1224-gdi-iphone | success | #3407（51500170008） | 1分35秒 |
-| 2026-12-24 12:25 | workflow_dispatch | work/1224-snr | success | #3406（51500158842） | 1分36秒 |
+
+- #3410 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:45 | check_run | cloudflare | skipped | #5424（51503164068） | 0分10秒 |
+| 2026-12-24 12:44 | check_run | cloudflare | skipped | #5423（51503049561） | 0分00秒 |
+| 2026-12-24 12:43 | check_run | cloudflare | skipped | #5422（51502860341） | 0分09秒 |
 | 2026-12-24 12:42 | check_run | cloudflare | skipped | #5421（51502725043） | 0分10秒 |
 | 2026-12-24 12:34 | check_run | cloudflare | skipped | #5420（51501565866） | 0分01秒 |
-| 2026-12-24 12:32 | check_run | cloudflare | skipped | #5419（51501259431） | 0分10秒 |
-| 2026-12-24 12:32 | check_run | cloudflare | skipped | #5418（51501254691） | 0分01秒 |
-| 2026-12-24 12:30 | check_run | cloudflare | skipped | #5417（51500961931） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -357,11 +359,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:44 | workflow_dispatch | work/1224-cap-profile | success | #307（51503039502） | 0分36秒 |
 | 2026-12-24 12:25 | workflow_dispatch | work/1224-cap-profile | success | #306（51500208333） | 1分15秒 |
 | 2026-12-24 11:37 | workflow_dispatch | work/1224-cap | success | #305（51493127735） | 1分23秒 |
 | 2026-12-24 11:33 | workflow_dispatch | work/1224-cap | success | #304（51492576319） | 3分08秒 |
 | 2026-12-24 11:32 | workflow_dispatch | work/1224-cap | success | #303（51492387962） | 0分45秒 |
-| 2026-12-23 12:44 | workflow_dispatch | work/1223-cap-check | success | #302（51240402284） | 1分13秒 |
 
 ## run-daily.yml
 
