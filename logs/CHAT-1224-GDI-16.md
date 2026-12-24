@@ -161,13 +161,37 @@ CLAUDE.md（23,110）・instruction-template.md（9,377）は変えていない�
 | ryoei-world.md の iPhone の計測が「残した所」の表に無い | 表に足した |
 | design.md のスクショの頼み方に「文字の大きさの段階」が残る | 見送り（頼むときの書き方で、確かめる順番ではない） |
 
+2回目（de54a6e748..ce6f9fb940）: 要修正は無し。任意1件（`wayhome_episodes.js` が rule の対象に無い）は見送り（検索欄の無いページで、見た目は CSS の側で読み込まれる）
+
+### 検査とマージ
+
+- cloudflare が進んだので取り込んだ（衝突なし）。その後のテストの全件: 4503 件 OK。check-assets: run 51501155991、7e950bc720、success
+- マージの push の範囲: `a77f1b9f70..7e950bc720`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-gdi-iphone
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-GDI-16.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-gdi-iphone
+- 確認用URL: なし（文書と手元の道具だけで、サイトの表示は変わらない）
+- マージ: 済（7e950bc720）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 正は docs/notes/cloud-sessions.md「iPhone での確かめの順番」。`wk390.py` の3通り（指定なし・`text=1.3`・`chrome`）は、本番のページで動いた
+  - 文字の拡大は、iPhone の Chrome の拡大と同じ計算かを確かめていない（文書にもそう書いた）。食い違いが出たら、WebKit の結果と iPhone の画面を比べる
+  - 仮置き: `.claude/rules/webkit.md` を読み込む対象を、すべての CSS と、`assets/`・`start/`・最上位のページの JS に広げた（場面を広げる決定に合わせるため）／ほかの案: 今までの CSS と `marks.js` だけ／戻し方: rule の先頭の `paths` を戻す
+  - CLAUDE.md「判断・作業の原則」は「ブラウザでの本番の見え方」を、セッションから到達できない例に挙げたまま。実際は Chromium と WebKit で開ける。3つの語が無く、届かない領域の例として書かれた文なので、直していない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 19ce6b40）: https://github.com/retroeater/mj-logs/tree/main/guide/19ce6b40
+ガイド文書（この版を写した時点の最新、mj 8b65b25d）: https://github.com/retroeater/mj-logs/tree/main/guide/8b65b25d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526f4e91.md

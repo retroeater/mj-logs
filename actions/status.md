@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 12:34 JST
+- 書き出した時刻: 2026-12-24 12:37 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:34 | check_run | cloudflare | skipped | #5420（51501565866） | 0分01秒 |
 | 2026-12-24 12:32 | check_run | cloudflare | skipped | #5419（51501259431） | 0分10秒 |
 | 2026-12-24 12:32 | check_run | cloudflare | skipped | #5418（51501254691） | 0分01秒 |
 | 2026-12-24 12:30 | check_run | cloudflare | skipped | #5417（51500961931） | 0分01秒 |
 | 2026-12-24 12:30 | check_run | cloudflare | skipped | #5416（51500930204） | 0分01秒 |
-| 2026-12-24 12:26 | check_run | cloudflare | skipped | #5415（51500363144） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,7 +318,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 12:33 | workflow_dispatch | work/1224-snu | in_progress | #1758（51501425633） |  |
+| 2026-12-24 12:33 | workflow_dispatch | work/1224-snu | success | #1758（51501425633） | 0分47秒 |
 | 2026-12-24 12:31 | workflow_dispatch | work/1224-snu | success | #1757（51501147965） | 1分28秒 |
 | 2026-12-24 12:29 | push | cloudflare | success | #1756（51500815109） | 0分41秒 |
 | 2026-12-24 12:22 | workflow_dispatch | work/1224-snr | success | #1755（51499804544） | 0分55秒 |

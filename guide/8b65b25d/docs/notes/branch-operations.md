@@ -106,6 +106,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
     `cleanup-logs.yml` のもの（件名 `chore: remove completed logs`、作者 `github-actions[bot]`）のとき。`git rm <ファイル>` で解き、採ったファイルとコミットを今の指示のログの `## 経過` に書く。
     消されたログに書くはずだった「/ 続き」は書かない。それ以外の modify/delete（手で消したログを含む）は止まる
   - **`style.min.css` だけが衝突したら（`style.css` は衝突していない）、cloudflare 側を採り（`git checkout --theirs -- style.min.css`）、`python3 scripts/build_style_min.py` で書き直して `git add` する。** `style.min.css` は `style.css` から書き出すもので、規則ごとに1行なので、別々の規則の変更なら衝突しない。隣り合う規則を変えたときに出る。同じ規則を変えたときの衝突は `style.css` 側に出るので、下の規則のとおり止まる。書き直しの誤りは `scripts/tests/test_style_min.py` が落とす（CHAT-1211-SRV-27）
+  - **`*.min.js`（自前の JS の圧縮版）だけが衝突したら（元の `*.js` は衝突していない）、同じように cloudflare 側を採り、`python3 scripts/build_js_min.py` で書き直して `git add` する。** 食い違いは `scripts/tests/test_js_min.py` が落とす
   - **`scripts/page_reads.json`（シートとページの対応表、#337）だけが衝突したら、cloudflare 側を採り（`git checkout --theirs -- scripts/page_reads.json`）、`scripts/tests/test_page_reads.py` が足りないと言うページを `regenerate-page.yml` の手動実行（作業ブランチ、`target_page: <ページ名>`）で足す。** 生成のときに自動で作る表で、手で直さない
   - 生成物以外（スクリプト・CSS・手で編集するサイトマップ等）が衝突したら、解消せずに止まって報告する。ただし、指示文が解き方を書いている衝突（両立する追記どうし・隣り合う行など）は、そのとおりに解き、解いた後の該当箇所をログに引用する。サイトマップは、生成スクリプトが書き出すもの（`sitemap-title.xml` など）は生成物として生成し直し、手で編集するもの（サイトマップインデックスの `sitemap.xml` など）が衝突したら止まる
   - 手元の生成は、画像の到達確認の結果が GitHub Actions と違うことがある（SX-11〜SX-14 で `_200x200` が1件だけ Codespace から 404、#380）。
@@ -115,6 +116,19 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
   例: SX-09 は /live・/title の見出し名の修正だったが、`scripts/lib/` の変更で全生成ページが対象になり、
   最強戦の年度ページと `saikyo_results.html` に SX-07 で貼った対局日が出た（自動再生成 9b6d459）。
   マージの指示を書く側・受ける側とも、再生成で変わる範囲（対象ページと、前回の再生成以後のシートの変更）を先に見積もる
+
+### houou の内部名の付け替えより前に分かれたブランチを取り込むとき（#614、CHAT-1224-SRV-100）
+
+2026-12-24 に、共通の部品の `mj-houou-*`・`houou_*`（id）・`data-houou` を `mj-league-*`・`mj-ui-*` などへ付け替え、`scripts/generate_houou_pages.py` の本体を `scripts/lib/league_pages.py` へ移した（表は `scripts/rename_houou.py` の先頭）。
+それより前に分かれたブランチ（`git merge-base --is-ancestor <付け替えのマージ> HEAD` が偽）は、`origin/cloudflare` を取り込む**前に**次を行う。
+
+1. 未コミットの変更をコミットし、`git fetch origin` の後、`git show origin/cloudflare:scripts/rename_houou.py > scripts/rename_houou.py` で台本を取り出す
+2. `python3 scripts/rename_houou.py` を流し（圧縮版を作り直す `build_style_min.py` は古い版のままでよい）、全部をコミットする
+3. `git merge origin/cloudflare`。名前を変えた行の隣が変わった所が数百ファイル衝突するので、**手で解く前に `python3 scripts/rename_houou.py --resolve` を流す**（共通の祖先も付け替えてから3者で合わせ直し、解けたものは `git add` する。`lib/league_pages.py` もこれで合う）
+   残ったものは中身の衝突なので、上のとおり解く（生成された HTML・`*.min.js`・`style.min.css` の解き方も上のとおり）
+4. 取り込んだ後にもう一度 `python3 scripts/rename_houou.py --check` が0件になることを確かめる（`scripts/tests/test_rename_houou.py` も同じことを見る）
+
+消す条件: 付け替えより前に分かれた未マージの `work/` ブランチが無くなり、古い名前の受け（`navbar.js` の読み替え・`build_style_min.py` の `build()`・`assets/`〈calendar・marks・quiz・top〉と `start/start.css` の `:is()`）を外したら、この節と `scripts/rename_houou.py`・そのテストを消す。
 
 ## 同じ系列で2本の指示を並行させるとき
 
