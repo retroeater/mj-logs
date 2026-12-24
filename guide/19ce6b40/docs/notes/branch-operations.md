@@ -71,7 +71,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 1. 再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` を確かめる（偽なら `git merge origin/cloudflare`）
 2. `git merge --no-ff origin/<ブランチ>` で取り込み、作業ブランチへ push する。衝突は下の「生成物を含む作業ブランチを取り込む・マージするとき」
    （寿命の片付けに消されたログとの modify/delete は、そこの条件〈消したのが cleanup-logs.yml〉で削除を採る。それ以外の modify/delete は止まる）
-3. 再 fetch・祖先の確かめと、送る分が `docs/logs/` と `docs/decisions/` の下だけであること（下の「マージするとき」の「マージしない指示のログ」と同じ）を確かめて `git push origin <作業ブランチ>:cloudflare`
+3. `python3 scripts/check_before_merge.py logs-decisions`（下の「マージするとき」の「マージしない指示のログ」と同じ）を通し、出た push を打つ
 4. `git fetch --prune origin` の後、そのブランチが `git branch -r --merged origin/cloudflare` に入ることを確かめる
 
 ## ブランチを削除するとき
@@ -106,6 +106,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
     `cleanup-logs.yml` のもの（件名 `chore: remove completed logs`、作者 `github-actions[bot]`）のとき。`git rm <ファイル>` で解き、採ったファイルとコミットを今の指示のログの `## 経過` に書く。
     消されたログに書くはずだった「/ 続き」は書かない。それ以外の modify/delete（手で消したログを含む）は止まる
   - **`style.min.css` だけが衝突したら（`style.css` は衝突していない）、cloudflare 側を採り（`git checkout --theirs -- style.min.css`）、`python3 scripts/build_style_min.py` で書き直して `git add` する。** `style.min.css` は `style.css` から書き出すもので、規則ごとに1行なので、別々の規則の変更なら衝突しない。隣り合う規則を変えたときに出る。同じ規則を変えたときの衝突は `style.css` 側に出るので、下の規則のとおり止まる。書き直しの誤りは `scripts/tests/test_style_min.py` が落とす（CHAT-1211-SRV-27）
+  - **`*.min.js`（自前の JS の圧縮版）だけが衝突したら（元の `*.js` は衝突していない）、同じように cloudflare 側を採り、`python3 scripts/build_js_min.py` で書き直して `git add` する。** 食い違いは `scripts/tests/test_js_min.py` が落とす
   - **`scripts/page_reads.json`（シートとページの対応表、#337）だけが衝突したら、cloudflare 側を採り（`git checkout --theirs -- scripts/page_reads.json`）、`scripts/tests/test_page_reads.py` が足りないと言うページを `regenerate-page.yml` の手動実行（作業ブランチ、`target_page: <ページ名>`）で足す。** 生成のときに自動で作る表で、手で直さない
   - 生成物以外（スクリプト・CSS・手で編集するサイトマップ等）が衝突したら、解消せずに止まって報告する。ただし、指示文が解き方を書いている衝突（両立する追記どうし・隣り合う行など）は、そのとおりに解き、解いた後の該当箇所をログに引用する。サイトマップは、生成スクリプトが書き出すもの（`sitemap-title.xml` など）は生成物として生成し直し、手で編集するもの（サイトマップインデックスの `sitemap.xml` など）が衝突したら止まる
   - 手元の生成は、画像の到達確認の結果が GitHub Actions と違うことがある（SX-11〜SX-14 で `_200x200` が1件だけ Codespace から 404、#380）。
@@ -115,6 +116,19 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
   例: SX-09 は /live・/title の見出し名の修正だったが、`scripts/lib/` の変更で全生成ページが対象になり、
   最強戦の年度ページと `saikyo_results.html` に SX-07 で貼った対局日が出た（自動再生成 9b6d459）。
   マージの指示を書く側・受ける側とも、再生成で変わる範囲（対象ページと、前回の再生成以後のシートの変更）を先に見積もる
+
+### houou の内部名の付け替えより前に分かれたブランチを取り込むとき（#614、CHAT-1224-SRV-100）
+
+2026-12-24 に、共通の部品の `mj-houou-*`・`houou_*`（id）・`data-houou` を `mj-league-*`・`mj-ui-*` などへ付け替え、`scripts/generate_houou_pages.py` の本体を `scripts/lib/league_pages.py` へ移した（表は `scripts/rename_houou.py` の先頭）。
+それより前に分かれたブランチ（`git merge-base --is-ancestor <付け替えのマージ> HEAD` が偽）は、`origin/cloudflare` を取り込む**前に**次を行う。
+
+1. 未コミットの変更をコミットし、`git fetch origin` の後、`git show origin/cloudflare:scripts/rename_houou.py > scripts/rename_houou.py` で台本を取り出す
+2. `python3 scripts/rename_houou.py` を流し（圧縮版を作り直す `build_style_min.py` は古い版のままでよい）、全部をコミットする
+3. `git merge origin/cloudflare`。名前を変えた行の隣が変わった所が数百ファイル衝突するので、**手で解く前に `python3 scripts/rename_houou.py --resolve` を流す**（共通の祖先も付け替えてから3者で合わせ直し、解けたものは `git add` する。`lib/league_pages.py` もこれで合う）
+   残ったものは中身の衝突なので、上のとおり解く（生成された HTML・`*.min.js`・`style.min.css` の解き方も上のとおり）
+4. 取り込んだ後にもう一度 `python3 scripts/rename_houou.py --check` が0件になることを確かめる（`scripts/tests/test_rename_houou.py` も同じことを見る）
+
+消す条件: 付け替えより前に分かれた未マージの `work/` ブランチが無くなり、古い名前の受け（`navbar.js` の読み替え・`build_style_min.py` の `build()`・`assets/`〈calendar・marks・quiz・top〉と `start/start.css` の `:is()`）を外したら、この節と `scripts/rename_houou.py`・そのテストを消す。
 
 ## 同じ系列で2本の指示を並行させるとき
 
@@ -130,7 +144,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
   - どの行でも、指示文の確認が1つでも通らない・止まる条件に当たった・前提が崩れた（指示文の想定と実物が違う等）ときは、マージせずに報告する
   - `docs/`配下のみの変更では Workers Builds が走らず check-run も出ない（#171）。`docs/`外のドキュメントを含むpushではデプロイが1回走る（表示は変わらない）
 - **マージの手順:** 作業ブランチから`git push origin <作業ブランチ>:cloudflare`とし、cloudflareはチェックアウトしない。
-  **push直前に必ず再fetchし、`git merge-base --is-ancestor origin/cloudflare HEAD`で push 先が自分のHEADの祖先であることを確認すること**
+  **push直前に必ず`python3 scripts/check_before_merge.py merge`を通すこと。** 再 fetch し、push 先（`origin/cloudflare`）が自分の HEAD の祖先であることを確かめ、送るファイルの一覧と次に打つ push を出す（読むだけで push はしない。通らなければ 0 以外で終わり、次にすることを1行で出す）
   （他セッションのfetchで`origin/cloudflare`が進むため、取り込み時点を前提にすると他セッションのコミットを巻き戻す）
 - **cloudflare へ push する前に、作業ブランチで検査を1回手動実行し、success を待つ。** 「公開対象の検査」（`check-assets.yml`）は push では走らない（2026-12-12、CHAT-1212-WKP-60・#564 の Actions の使用量）。
   **ただし、送るコミットと origin/cloudflare の差が検査の要らないパス（ログ・決定など。範囲は docs/notes/skills.md「git の hook（mj-git-guard）」の (c)）だけのときは手動実行しない**（hook が通す。下の2つ目の小項目。12/12〜18 の手動実行 265回のうち 76回・131分がこれに当たった、CHAT-1219-WKP-71・CHAT-1220-WKP-72）。
@@ -141,16 +155,15 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 - **push の出力に出る範囲（`<前>..<後>` の形）をログの `## 経過` に書く**（下の「マージを戻すとき」で使う。前の SHA は push の出力にしか出ない）
 - **マージの後、マージの結果を書いた最終ログ（`## 報告`）を作業ブランチに push したら、同じ版を cloudflare へも追いの push で入れる**（docs/logs のみ。2026-12-06 の決定。
   docs/decisions への決定はマージより前のコミットに入れておく。承認の行が無いドキュメントのみの変更のマージも同じ）。
-  手順はマージと同じ（push 直前に再 fetch し、`git merge-base --is-ancestor origin/cloudflare HEAD` が真なら `git push origin <作業ブランチ>:cloudflare`）。
-  あわせて、送る分が docs/logs だけであること（`git diff --no-renames --name-only origin/cloudflare...HEAD` に出るファイルがすべて `docs/logs/` の下。
-  決定はマージより前に入れてあるので docs/decisions も出ない）を確かめ、ほかのファイルが混ざっていたら push せずに止まる。
+  手順はマージと同じで、push 直前に `python3 scripts/check_before_merge.py logs` を通す。再 fetch・祖先に加えて、送る分が docs/logs だけであること（移動元のファイルも見る。
+  決定はマージより前に入れてあるので docs/decisions も出ない）を確かめる。ほかのファイルが混ざっていたら push せずに止まる。
   祖先の確かめが偽なら（間にほかのセッションの push があった）`git merge origin/cloudflare` で取り込み（衝突は上の「生成物を含む作業ブランチを取り込む・マージするとき」）、作業ブランチへ push してから確かめ直して cloudflare へ push する。
   確かめ直しがまた偽のときと push が拒否されたときは、再 fetch から1回だけやり直し、それでも通らなければ作業ブランチのログの `## 報告` の「エラー」に書いて push し、ターミナルにも内容を書く（CLAUDE.md「作業ログ」の push の失敗の例外）。
   `docs/**` だけの push なので本番のビルドは走らない（docs/notes/cloudflare.md の Build watch paths の表）。ターミナルへの最終報告は、ドキュメントのみの変更のマージでも、この push の後に書く。
   追いの push をしなかった・できなかったときは、ブランチがログだけ未マージで残る。次の指示は上の「ログと決定だけが未マージのブランチ」と docs/notes/cloud-sessions.md「作業ブランチの用意」の判定で進める（追いの push を省いてよいという意味ではない）
 - **マージしない指示のログ**（2026-12-06 の決定、#716）: 作業ブランチと cloudflare の差がログと決定だけ（docs/logs と、完了時に足す docs/decisions の追記）で終わる指示
   （調査だけ・起票だけ・取り下げ・判断待ちで成果物の無いもの）は、状態（完了・判断待ち・取り下げ）に関わらず、最後のログ（と決定）を作業ブランチに push した後、
-  上の追いの push と同じ手順で cloudflare へ入れる（送る分の確かめは、ファイルがすべて `docs/logs/` と `docs/decisions/` の下）。
+  上の追いの push と同じ手順で cloudflare へ入れる（送る分は `docs/logs/` と `docs/decisions/` の下だけなので、`check_before_merge.py` には `logs-decisions` を渡す）。
   - 未マージのコードを残したまま判断待ちで終わる指示は入れない（続きの指示のマージで一緒に入る）
   - コードごと取り下げる指示は、ログのファイル（と取り下げの決定の docs/decisions の追記）だけを入れる（origin/cloudflare から作った別の作業ブランチ `work/<識別子>-log` に
     ログは `git show <作業ブランチ>:docs/logs/<ファイル> > docs/logs/<ファイル>` で写し、docs/decisions は取り下げの決定の節だけを cloudflare の版の末尾に足す〈ファイルを丸ごと写すと、ほかのセッションの節が消える。`git diff origin/cloudflare -- docs/decisions/` に削除の行が無いことを確かめる〉。

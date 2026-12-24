@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 10:43 JST
+- 書き出した時刻: 2026-12-24 10:46 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -128,11 +128,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 10:44 | workflow_dispatch | cloudflare | failure | #7（51485081646） | 0分15秒 |
 | 2026-12-23 12:20 | workflow_dispatch | cloudflare | success | #6（51236664406） | 0分12秒 |
 | 2026-12-23 12:14 | workflow_dispatch | work/1223-cfu-ask | success | #5（51235655074） | 0分10秒 |
 | 2026-12-23 12:14 | workflow_dispatch | work/1223-cfu-ask | success | #4（51235651466） | 0分12秒 |
 | 2026-12-23 08:35 | workflow_dispatch | cloudflare | success | #3（51199125491） | 0分08秒 |
-| 2026-12-23 08:30 | workflow_dispatch | cloudflare | success | #2（51198198914） | 0分08秒 |
+
+- #7 failure: ジョブ「本番のページが開けない」 ステップ「知らせる(dry_run でなければ失敗させる)」
 
 ## check-wayhome.yml
 
@@ -318,12 +320,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 10:41 | push | cloudflare | in_progress | #1747（51484642102） |  |
+| 2026-12-24 10:41 | push | cloudflare | failure | #1747（51484642102） | 3分08秒 |
 | 2026-12-24 10:34 | push | cloudflare | success | #1746（51483539904） | 3分33秒 |
 | 2026-12-24 10:25 | workflow_dispatch | work/1224-aut-rows | success | #1745（51482244957） | 7分47秒 |
 | 2026-12-24 10:22 | push | cloudflare | failure | #1744（51481840231） | 3分43秒 |
 | 2026-12-24 10:20 | workflow_dispatch | work/1224-yta-hands | success | #1743（51481506738） | 1分06秒 |
 
+- #1747 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 - #1744 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 
 ## regenerate-saikyo.yml

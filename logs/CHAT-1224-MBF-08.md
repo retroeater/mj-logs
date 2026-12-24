@@ -65,13 +65,56 @@ CHAT-1224-MBF-06 の直しを本番に入れる。止めた後に CHAT-1224-SRV-
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 同じ Chat-Ref のコミットは無し。`## 指示` の末尾は指示文の最後の行と一致。ローカルとリモートの work/1224-mbf は同じ（e218dc2f1e）
+- #734 に、parts.js か6種類のシートを変えている着手中のコメントは無し。文書に足す規則の「知見・層・理由」の表はある
+
+### 取り込み
+- 1回目（062bcf22f6 まで。bc3ddb9e34）: 衝突は見込みどおり docs の3つだけ。指示のとおり解いた
+  - `docs/decisions/site-review.md`: 両方の節を残した。並びは ALY-08・PFM-10・ALY-09・MBF-06。共通だった末尾の「作業中の回答: なし」は、両方の節に1つずつ付けた
+  - `docs/notes/houou-race.md`: 「生成の `race_layout()`（`lib/league_pages.py`）」（cloudflare 側）と「「完了」・背景・Esc と、ブラウザの「戻る」で閉じ」（作業ブランチ側）の両方
+  - `docs/notes/pro-pages.md`: 絞り込みの入口の項は cloudflare 側、「シートを開いたまま「戻る」」の項は作業ブランチ側
+- 圧縮版は作り直しても差が出なかった
+- 部品の名前の付け替え（CHAT-1224-SRV-100）の後なので、`scripts/tests/js/sheet_back.test.js` に古い名前が1行残り、`test_rename_houou` が落ちた。決まりの `scripts/rename_houou.py` で直した（7486404531。検査のファイルだけ）
+- 2回目（6ccdddbf15 まで。fabb965a9c）: 衝突なし。`assets/` の変更も無し
+
+### 動きの表の流し直し（ページが読む圧縮版。取り込みの後）
+
+| | Chromium 360px | WebKit 390px |
+|---|---|---|
+| CHAT-1224-MBF-06 の動きの表と「個別に確かめたもの」（104場面） | 前と同じ | 前と同じ |
+| `/start/` の「シートを閉じて次のステップ → 進む」（MBF-06 のレビューで直した分） | 前と同じ | 前と同じ |
+
+- 比べるときに読み替えたのは、SRV-100 の名前の付け替え（`mj-houou-card` → `mj-ui-card`、検索欄の id）だけ
+- `/pro/` の、検索欄の候補から絞り込む入口との組み合わせ（「30」と打って「30期」の候補を選ぶ）。2つのブラウザで同じ
+
+| 操作 | 結果 |
+|---|---|
+| 候補を選ぶ → シートを開く → 戻る → 戻る | シートだけが閉じ、30期の23人が残る → 前のページへ |
+| 候補を選ぶ → シートで A1 を足す → 戻る → 再読み込み → 戻る | 「30期・A1」が残る → 再読み込みでも同じ → 前のページへ |
+| シートを開く → 戻る → 候補を選ぶ → 戻る | 30期の23人 → 1回で前のページへ |
+| シートを開く → 戻る → 候補を選ぶ → 進む → 戻る → 戻る | 進むで、30期のままシートが開く → 閉じる → 前のページへ |
+
+### 検査
+- `node --test` 607件・`scripts/tests` 4,496件とも通った（skip 1）。check-assets の手動実行は fabb965a9c で success（run 51484276510）
+- 未マージの work/ 11本と試しに合わせた: 衝突するファイルは、cloudflare だけと合わせたときと同じで、1つも増えない。`work/1223-tds` は `assets/league.js` の `DIV_OK` の行で衝突するが、今の cloudflare とだけ合わせても同じ所で、この直し（`replaceQuery()`）ではない
+
+### 自己レビュー（新しい文脈のサブエージェント。取り込みの解き方と文書だけ。本体は MBF-06 で2往復済み）
+| 指摘 | 扱い |
+|---|---|
+| 要修正 | なし |
+| シミュレータの節: 浅いクローンでは台本を取り出せない／直す所の一覧に漏れ（計測の部品を外す HTML・`state()` の見る語）／参照先のログがいずれ消える | 直した。取り出し方と漏れを足し、つまずく所2つを節に写してログの参照を外した |
+| cloudflare が進んでいる | 2回目の取り込みで入れた |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8dd2c109）: https://github.com/retroeater/mj-logs/tree/main/guide/8dd2c109
+ガイド文書（この版を写した時点の最新、mj 19ce6b40）: https://github.com/retroeater/mj-logs/tree/main/guide/19ce6b40
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
