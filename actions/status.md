@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 11:39 JST
+- 書き出した時刻: 2026-12-24 11:43 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,13 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 11:42 | workflow_dispatch | work/1224-srv | in_progress | #3400（51493776714） |  |
+| 2026-12-24 11:41 | workflow_dispatch | work/1224-cap | in_progress | #3399（51493755207） |  |
 | 2026-12-24 10:38 | workflow_dispatch | work/1224-mbf | success | #3398（51484276510） | 1分31秒 |
 | 2026-12-24 10:38 | workflow_dispatch | work/1224-aut-rows | success | #3397（51484194374） | 1分23秒 |
 | 2026-12-24 10:37 | workflow_dispatch | work/1224-mbf | success | #3396（51484059593） | 1分39秒 |
-| 2026-12-24 10:36 | workflow_dispatch | work/1224-mbf | failure | #3395（51483855052） | 1分29秒 |
-| 2026-12-24 10:32 | workflow_dispatch | work/1224-prp-test | success | #3394（51483260265） | 1分26秒 |
-
-- #3395 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -320,15 +318,15 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 11:42 | workflow_dispatch | work/1224-srv | failure | #1749（51493781291） | 0分33秒 |
 | 2026-12-24 11:21 | workflow_dispatch | work/1224-srv | failure | #1748（51490747479） | 4分45秒 |
 | 2026-12-24 10:41 | push | cloudflare | failure | #1747（51484642102） | 3分08秒 |
 | 2026-12-24 10:34 | push | cloudflare | success | #1746（51483539904） | 3分33秒 |
 | 2026-12-24 10:25 | workflow_dispatch | work/1224-aut-rows | success | #1745（51482244957） | 7分47秒 |
-| 2026-12-24 10:22 | push | cloudflare | failure | #1744（51481840231） | 3分43秒 |
 
+- #1749 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
 - #1748 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 - #1747 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
-- #1744 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 
 ## regenerate-saikyo.yml
 
@@ -494,7 +492,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 11:36 | push | work/1224-srv | in_progress | #7（51493020870） |  |
+| 2026-12-24 11:36 | push | work/1224-srv | success | #7（51493020870） | 4分08秒 |
 | 2026-12-24 11:29 | push | work/1224-srv | success | #6（51491872302） | 5分00秒 |
 | 2026-12-24 10:08 | push | work/1224-mbf-sim | success | #5（51479502934） | 5分03秒 |
 | 2026-12-24 09:59 | push | work/1224-mbf-sim | success | #4（51478142665） | 7分41秒 |

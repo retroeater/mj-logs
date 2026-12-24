@@ -95,18 +95,14 @@ Chat-Ref: CHAT-1223-CAP-03
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-cap-check
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-CAP-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-cap-check
 - 確認用URL: なし（ページは変えていない）
 - マージ: ログと決定のみ（コードは書いていない）
 - issue: なし
-- 判断が必要なこと:
-  - 試しの仕方を選んでほしい。「候補が間違っていたので却下した」行が候補タブの A・B・C に1行も無く、指示の答え合わせでは「間違った候補を見逃す割合」を測れない（Claude API が調べて採用・却下の付いた行は5行だけ。B の却下3行は対象キーが古くなったためで、値は正しい）
-    - 案1（推奨）: 採用の行15行と、その値をわざと間違えた15行を混ぜて聞く。平野さんの手間なし、約 $0.5
-    - 案2: 平野さんが先に、Claude API が調べた未判定の候補へ採用・却下を10行以上書く
-  - 案1なら、止まる条件の「却下の行」を「わざと間違えた行」に読み替えてよいか（3割・1割の数はそのまま）
+- 判断が必要なこと: なし（回答: 今は作らず、次に大きな調べものをするときに作る）
 - 未確認の項目:
   - 平野さんの確認が減る見込みは、試しをしていないので出していない
   - Claude API が調べた未判定の候補が何行あるかは数えていない（案2を選ぶなら先に数える）
@@ -116,10 +112,10 @@ Chat-Ref: CHAT-1223-CAP-03
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 0516eb0e）: https://github.com/retroeater/mj-logs/tree/main/guide/0516eb0e
+ガイド文書（この版を写した時点の最新、mj 19ce6b40）: https://github.com/retroeater/mj-logs/tree/main/guide/19ce6b40
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/0516eb0e/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/548232be.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8d1833ca.md
