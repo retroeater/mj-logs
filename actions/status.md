@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 14:59 JST
+- 書き出した時刻: 2026-12-24 15:03 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 14:58 | workflow_dispatch | work/1224-mbf-fold | in_progress | #3430（51522272457） |  |
-| 2026-12-24 14:58 | workflow_dispatch | work/1224-srv | in_progress | #3429（51522250412） |  |
-| 2026-12-24 14:56 | workflow_dispatch | work/1221-top | in_progress | #3428（51522068897） |  |
+| 2026-12-24 15:00 | workflow_dispatch | work/1221-top | success | #3431（51522593876） | 1分44秒 |
+| 2026-12-24 14:58 | workflow_dispatch | work/1224-mbf-fold | success | #3430（51522272457） | 1分38秒 |
+| 2026-12-24 14:58 | workflow_dispatch | work/1224-srv | failure | #3429（51522250412） | 1分12秒 |
+| 2026-12-24 14:56 | workflow_dispatch | work/1221-top | success | #3428（51522068897） | 2分46秒 |
 | 2026-12-24 14:51 | workflow_dispatch | work/1224-snu | success | #3427（51521287007） | 1分40秒 |
-| 2026-12-24 14:38 | workflow_dispatch | work/1224-snu | success | #3426（51519364140） | 1分37秒 |
+
+- #3429 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 15:01 | check_run | cloudflare | skipped | #5466（51522765737） | 0分01秒 |
 | 2026-12-24 14:58 | check_run | cloudflare | skipped | #5465（51522360130） | 0分10秒 |
 | 2026-12-24 14:58 | check_run | cloudflare | skipped | #5464（51522341070） | 0分08秒 |
 | 2026-12-24 14:56 | check_run | cloudflare | skipped | #5463（51521994442） | 0分00秒 |
 | 2026-12-24 14:55 | check_run | cloudflare | skipped | #5462（51521927726） | 0分08秒 |
-| 2026-12-24 14:54 | check_run | cloudflare | skipped | #5461（51521754849） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -412,7 +414,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 14:58 | workflow_dispatch | work/1224-srv | in_progress | #32（51522246516） |  |
+| 2026-12-24 14:58 | workflow_dispatch | work/1224-srv | success | #32（51522246516） | 2分51秒 |
 | 2026-12-23 19:05 | workflow_dispatch | work/1223-gdi-growth | success | #31（51305138133） | 2分07秒 |
 | 2026-12-23 18:57 | workflow_dispatch | work/1223-gdi-growth | success | #30（51303550603） | 2分08秒 |
 | 2026-12-23 18:54 | workflow_dispatch | cloudflare | success | #29（51303009126） | 1分33秒 |
