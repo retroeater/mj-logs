@@ -1,0 +1,77 @@
+# CHAT-1224-MBF-08
+
+- 着手日時: 2026-12-24
+- 対象issue: なし
+- ブランチ: work/1224-mbf
+- 着手時HEAD: e218dc2f1e
+
+## 指示
+
+【Claude作成】Claude Code 向け指示：「戻る」でシートだけを閉じる動きを6種類のシートへ広げた直し（CHAT-1224-MBF-06）を cloudflare へマージする
+
+Chat-Ref: CHAT-1224-MBF-08
+
+マージ: 承認済み（チャットで）
+
+貼る時機: いつでも
+
+共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/1224-mbf を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/1224-mbf への push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+
+作業ブランチ: クラウドセッションで実行する。未マージの work/1224-mbf を続けて使う（CHAT-1224-MBF-06 の直しをマージするため）。`git merge-base --is-ancestor origin/cloudflare HEAD` が偽なら merge で取り込んでよい（rebase しない）。リモートに無ければ止まる（ローカルにあるときを含め手順は docs/notes/cloud-sessions.md「作業ブランチの用意」）
+
+作業ブランチの片付け: 作業ブランチは削除しない。マージ済みなら cleanup-branches.yml が消す（docs/notes/cloud-sessions.md「ブランチの削除」）
+
+0. 着手前に、このログの「指示」欄の末尾が、この指示文の末尾（最後の行）と一致しているか確認し、一致しなければ作業せず報告する。
+
+## 目的
+CHAT-1224-MBF-06 の直しを本番に入れる。止めた後に CHAT-1224-SRV-100（共通の部品・ファイルの名前の付け替え）などが入り、文書3つが衝突するので、「マージ可」の1行でなくこの指示にする。あわせて、CHAT-1224-MBF-07 の試しの後の決定を記録する。
+
+### 決定（2026-12-24、平野さん）
+- CHAT-1224-MBF-06 を cloudflare へマージする。iPhone のプレビューで、左端からのスワイプで戻る操作を放送対局（年を2025年に絞る）と順位変動（C を選ぶ）の2つで試し、2つとも OK（シートだけが閉じ、選んだ結果が残る形を示して伺った）
+- iPhone のシミュレータの Safari（CHAT-1224-MBF-07）は、「戻る」・履歴・シートの動きを変える指示のときだけ、Safari の ‹ ボタンで1回流す（案A。1回 約5分・約 $0.31）。毎回の検査には入れない。左端からのスワイプは、引き続き平野さんの iPhone で見る
+
+### 前提（チャット側。平野さんの決定ではない）
+- ‹ ボタンでの動きは、CHAT-1224-MBF-07 のシミュレータで2つとも正しかった（直した後の版 e17c384a04）。この指示でシミュレータは流し直さない（取り込みで変わった分は、下の表の流し直しで見る）
+- チャット側が 2026-12-24 10:30 に cloudflare の 062bcf22f6 と作業ブランチの e218dc2f1e を試しに合わせた: 衝突は docs/decisions/site-review.md・docs/notes/houou-race.md・docs/notes/pro-pages.md の3つだけで、JS は自動で合わさった。合わせた版で `node --test` は607件とも通り、圧縮版は作り直した結果と一致した。ブラウザの確かめはしていない
+- `/pro/` のトップには、止めた後に、検索欄に打った語から絞り込みを選べる候補（#697 の K14）が入った。シートを使わずに絞り込みが変わる新しい入口なので、「戻る」との組み合わせを確かめる
+- CHAT-1224-MBF-06 の仮置き2つ（「進む」でシートに来たとき ≡ のメニューを閉じてから開く／`/calendar/` の「選手の予定」は開いたままの再読み込みで閉じる）は、平野さんに個別には伺っていない。仮置きのまま入れる
+
+シミュレータの決定を文書に入れるときの置き場:
+
+| 知見 | 選んだ層 | 理由 |
+|---|---|---|
+| 流すのは「戻る」・履歴・シートの動きを変える指示のときだけ。使えるのは XCUITest で ‹ ボタンを押す形だけで、スワイプは起こせない。台本は ceb8aaabc1 の `scripts/try_ios_sim/`・`.github/workflows/try-ios-sim.yml` から取り出し、作業ブランチにだけ置いて終わったら消す。1回の費用と、止まる目安（合計15分） | docs/notes/cloud-sessions.md「WebKit（Safari 相当）で撮る」のすぐ後に短い節を1つ | 使うのは Code。手順の細目なので CLAUDE.md には足さない |
+| 「戻る」・履歴・シートの動きを変える指示には、シミュレータの1回を手順に入れ、平野さんに頼むのはスワイプだけにする | docs/notes/chat-routines.md「見た目・画面・入力の部品・新しいページ」に1行（手順は上の節を指すだけ） | 指示を書くのはチャット側 |
+
+## 手順
+1. cloudflare を取り込む。衝突は次のとおり解く: site-review.md は両方の節を残す。houou-race.md は、cloudflare 側の新しいファイル名と、作業ブランチ側の「ブラウザの「戻る」で閉じ」の両方を残す。pro-pages.md は、cloudflare 側の文（絞り込みの候補・人数の表示など）を残し、「シートを開いたまま「戻る」」の項だけ作業ブランチ側にする。`python3 scripts/build_js_min.py` で圧縮版を作り直す
+2. ページが読む圧縮版で、CHAT-1224-MBF-06 の動きの表と「個別に確かめたもの」を Chromium（360px）と WebKit（390px）でもう一度流し、前の結果と並べる。`/pro/` は、検索欄の絞り込みの候補を選ぶ → シートを開く → 戻る → 戻る、も確かめる
+3. 記録を直す: docs/logs/CHAT-1224-MBF-06.md の `## 報告` の状態の末尾に「 / 続き: CHAT-1224-MBF-08」を足し、上の決定を docs/decisions（site-review.md と operations.md）に書き、上の表のとおり文書2つに足す。マージし、自動の再生成（計測タグの行が全ページに入る）が終わって本番に出るまで確かめる
+
+## 止まる条件
+- 差分が、CHAT-1224-MBF-06 の範囲（assets の JS と圧縮版・`scripts/lib/page.py`・手書きのページの計測タグの行・検査・docs）と、上の表の文書2つの外に出る
+- 表の動きのどれかが、CHAT-1224-MBF-06 の結果と変わる
+- 未マージの work/ ブランチが、変えるファイルの同じ関数を変えていて、試しに合わせると（`git merge-tree`）JS が衝突するか、検査が落ちる（自動で合わさって検査が通るなら止まらず、ログに書く）
+- 取り込みで、上の3つのほかに衝突した: 両方の変更が両立する衝突（追記どうし・隣り合う行）は両方を残して解き、解いた後の該当箇所をログに引用する。それ以外は解かずに止まる（docs/notes/branch-operations.md が解き方を決めている衝突はそれに従う）
+- マージ後の再生成の差分に、計測タグの行・サイトマップの日付・シートの変化・日付で変わる行のどれでもないものがある（戻さずに、内容を書いて報告する）
+- マージ後の自動の再生成を待つ時間は45分まで。超えたら状態を書いて報告する
+- cloudflare への push が権限判定で拒否された（別の手段を試さずに止まる）
+
+## 完了条件
+- ログの「## 報告」を CLAUDE.md「作業ログ」節のとおりに書いて push する。「確認用URL」に、本番で見るページと操作、「正しいときに見える形」を書く
+- 再生成の後、計測タグが古い形（`"spa": false` の無いもの）の HTML が0件であることを数えて書く
+- マージは冒頭の「マージ:」の行のとおり
+- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-MBF-08.md?v=<SHA> だけ）で書く
+
+不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+<!-- guide-links -->
+---
+
+ガイド文書（この版を写した時点の最新、mj 8dd2c109）: https://github.com/retroeater/mj-logs/tree/main/guide/8dd2c109
+
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
