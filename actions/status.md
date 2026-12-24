@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 14:01 JST
+- 書き出した時刻: 2026-12-24 14:05 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 14:00 | workflow_dispatch | work/1224-snu | in_progress | #3419（51513819660） |  |
-| 2026-12-24 14:00 | workflow_dispatch | work/1224-pcr | in_progress | #3418（51513790366） |  |
+| 2026-12-24 14:04 | workflow_dispatch | work/1224-pcr | in_progress | #3420（51514372553） |  |
+| 2026-12-24 14:00 | workflow_dispatch | work/1224-snu | failure | #3419（51513819660） | 0分51秒 |
+| 2026-12-24 14:00 | workflow_dispatch | work/1224-pcr | success | #3418（51513790366） | 1分19秒 |
 | 2026-12-24 13:53 | workflow_dispatch | work/1224-snu | success | #3417（51512945762） | 1分30秒 |
 | 2026-12-24 13:51 | workflow_dispatch | work/1224-mbf-menu | success | #3416（51512654423） | 1分36秒 |
-| 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #3415（51506161384） | 1分25秒 |
+
+- #3419 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 14:04 | check_run | cloudflare | skipped | #5451（51514398992） | 0分01秒 |
+| 2026-12-24 14:01 | check_run | cloudflare | skipped | #5450（51514080348） | 0分08秒 |
+| 2026-12-24 14:01 | check_run | cloudflare | skipped | #5449（51514006816） | 0分01秒 |
 | 2026-12-24 13:56 | check_run | cloudflare | skipped | #5448（51513271544） | 0分01秒 |
 | 2026-12-24 13:54 | check_run | cloudflare | skipped | #5447（51513063261） | 0分01秒 |
-| 2026-12-24 13:54 | check_run | cloudflare | skipped | #5446（51513046401） | 0分01秒 |
-| 2026-12-24 13:54 | check_run | cloudflare | skipped | #5445（51513041051） | 0分02秒 |
-| 2026-12-24 13:52 | check_run | cloudflare | skipped | #5444（51512737575） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -357,11 +359,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 14:01 | workflow_dispatch | work/1224-cap-weekly | in_progress | #308（51513938236） |  |
+| 2026-12-24 14:04 | workflow_dispatch | work/1224-cap-weekly | in_progress | #310（51514392314） |  |
+| 2026-12-24 14:03 | workflow_dispatch | work/1224-cap-weekly | success | #309（51514272513） | 0分41秒 |
+| 2026-12-24 14:01 | workflow_dispatch | work/1224-cap-weekly | success | #308（51513938236） | 0分31秒 |
 | 2026-12-24 12:44 | workflow_dispatch | work/1224-cap-profile | success | #307（51503039502） | 0分36秒 |
 | 2026-12-24 12:25 | workflow_dispatch | work/1224-cap-profile | success | #306（51500208333） | 1分15秒 |
-| 2026-12-24 11:37 | workflow_dispatch | work/1224-cap | success | #305（51493127735） | 1分23秒 |
-| 2026-12-24 11:33 | workflow_dispatch | work/1224-cap | success | #304（51492576319） | 3分08秒 |
 
 ## run-daily.yml
 
