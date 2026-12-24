@@ -80,13 +80,71 @@ PFM のチャット（CHAT-1222-PFM-01〜CHAT-1223-PFM-12、パフォーマン�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット 0件。#798・#105 は open で、他セッションの着手中なし（#105 の最後の着手中は CHAT-1223-PFM-07 で、終わりのコメントがある）。冒頭の雛形の行の欠けなし。表（知見 → 層 → 理由）あり
+- 手順1: 「揺れ 止まる条件」「基準 ばらつき 数値」「PFM 振り返り」「計測値 止まる条件」で検索（クローズ済みを含む）。同じ論点の open issue は 0件
+- 未マージの work/ ブランチで chat-routines.md・operations-reviews.md・handover-archive-2026.md を変えているものは 0件
+- 追記先の項に、揺れについての記述は無く、足す1句と矛盾しない
+
+### 文書
+
+| 文書 | 直す前（bytes） | 後 |
+|---|---|---|
+| docs/notes/chat-routines.md（数値の項に1句） | 68,943 | 69,231 |
+| docs/notes/handover-archive-2026.md（「2026-12-24 の申送り〈PFM〉」） | 180,562 | 181,265 |
+| docs/decisions/operations-reviews.md（振り返りの記録。平野さんの決定の行を除いて 1,977） | 148,033 | 150,163 |
+| docs/decisions/operations.md（1句の決定） | 695,645 | 696,042 |
+| docs/notes/cloudflare.md（#105 を指す行） | 119,518 | 119,679 |
+
+- 閉じる issue を受け皿として指す記述: 文書は cloudflare.md「検討して見送った技術」の `prerender` の行の「要否は#105で判断」1か所で、入れた形とその節を指す形に直した。ほかの `#798`・`#105` は出どころの表記
+- open issue は、本文とコメントを14件（#280・#262・#514・#734・#771・#796・#628・#767・#793・#357・#304・#256・#261・#568）見た。#798 が出るのは #280・#262・#734 の済んだ伝言だけで、直すものは無い
+- コードのコメント（`_headers` など）の `#798`・`#105` は出どころの表記で、範囲の外なので触っていない
+
+### 検証
+
+- Python 4451件・JS 575件 成功（docs だけの変更。レビューの直しの前に流した。直しは文章だけ）
+
+自己レビュー（新しい文脈のサブエージェント）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 振り返りの記録が上限を3バイト超えている | 直した |
+| 確認: (v) に「優先の形では +20」が無く、見落としたように読める | 足した |
+| 確認: (ii) が、遅れを取り下げの理由と読める（理由は聞いていない） | 「分かり、その後に取り下げた」に直した |
+| 提案: cloudflare.md は `prefetch` と書く | 直した |
+| 提案: 「変えていない差でも」が取りにくい | 直した |
+
+### マージと issue
+
+- cloudflare を取り込み（衝突なし、88a6a8b11b）、check-assets の手動実行 run 51475169866（88a6a8b11b）success。`check_before_merge.py merge` が通り、`git push origin work/1224-pfm:cloudflare` → `9874d9670c..88a6a8b11b`
+- #798: 表の案5（見送り）・案6・案7（マージ済み）と冒頭の文を直し、案11 の行き先と確かめの残り2点をコメントして閉じた。「状況:」ラベルは付いていなかった
+- #105: 結果をコメントして閉じ、「状況: 待ち」を外した。前のコメント（回数制限の条件式から先読みを外す）は使えない見込みと書き足した
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-pfm
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-PFM-13.md
+- 比較URL: https://github.com/retroeater/mj/compare/9874d9670c...88a6a8b11b
+- 確認用URL: なし（docs のみ）
+- マージ: 済（88a6a8b11b。承認済み）
+- issue: #798・#105（どちらも結果をコメントして閉じた）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 2027-01-01 の表示速度の最初の自動の記録（#262）。新しい PFM のチャットが、#304 のコメントと `docs/web-vitals/` を見る
+  - 先読みの後も Web Analytics が今までどおり数えているか。新しい PFM のチャットが、Cloudflare の画面で 2026-12-23 の前後の訪問数を比べる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4961e20a）: https://github.com/retroeater/mj-logs/tree/main/guide/4961e20a
+ガイド文書（この版を写した時点の最新、mj 94cfd3f1）: https://github.com/retroeater/mj-logs/tree/main/guide/94cfd3f1
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/94cfd3f1/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
