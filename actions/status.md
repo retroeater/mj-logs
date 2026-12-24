@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 09:39 JST
+- 書き出した時刻: 2026-12-24 09:42 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 09:38 | workflow_dispatch | work/1224-pfm | in_progress | #3377（51474858832） |  |
-| 2026-12-24 09:37 | workflow_dispatch | work/1224-prp-hit | in_progress | #3376（51474763320） |  |
-| 2026-12-24 09:35 | workflow_dispatch | work/1224-top | success | #3375（51474460951） | 1分19秒 |
-| 2026-12-24 09:17 | workflow_dispatch | work/1223-aly-design | success | #3374（51471562432） | 1分12秒 |
-| 2026-12-24 08:55 | workflow_dispatch | work/1224-yta | success | #3373（51468060853） | 2分15秒 |
+| 2026-12-24 09:41 | workflow_dispatch | work/1224-srv | in_progress | #3380（51475377623） |  |
+| 2026-12-24 09:40 | workflow_dispatch | work/1224-pfm | success | #3379（51475169866） | 1分25秒 |
+| 2026-12-24 09:40 | workflow_dispatch | work/1224-prp-hit | in_progress | #3378（51475146577） |  |
+| 2026-12-24 09:38 | workflow_dispatch | work/1224-pfm | success | #3377（51474858832） | 1分18秒 |
+| 2026-12-24 09:37 | workflow_dispatch | work/1224-prp-hit | success | #3376（51474763320） | 1分26秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 09:41 | check_run | cloudflare | skipped | #5331（51475324897） | 0分01秒 |
+| 2026-12-24 09:41 | check_run | cloudflare | skipped | #5330（51475322181） | 0分01秒 |
+| 2026-12-24 09:40 | check_run | cloudflare | skipped | #5329（51475251893） | 0分08秒 |
 | 2026-12-24 09:38 | check_run | cloudflare | skipped | #5328（51474826041） | 0分07秒 |
 | 2026-12-24 09:38 | check_run | cloudflare | skipped | #5327（51474825873） | 0分01秒 |
-| 2026-12-24 09:38 | check_run | cloudflare | skipped | #5326（51474819454） | 0分01秒 |
-| 2026-12-24 09:38 | check_run | cloudflare | skipped | #5325（51474813368） | 0分01秒 |
-| 2026-12-24 09:36 | check_run | cloudflare | skipped | #5324（51474606816） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -480,6 +480,15 @@
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
 | 2026-10-31 08:26 | push | work/1031-pgv | success | #1（41144495551） | 0分57秒 |
+
+## try-ios-sim.yml
+
+- 名前: Try iOS simulator Safari
+- state: active
+
+| 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-24 09:40 | push | work/1224-mbf-sim | in_progress | #1（51475184346） |  |
 
 ## update-live-channel.yml
 
