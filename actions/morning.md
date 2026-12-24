@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 08:46 JST（見た範囲: 2026-12-24 06:46 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 08:55 JST（見た範囲: 2026-12-24 06:55 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,6 +29,7 @@
 - 2026-12-25 00:43 check-assets.yml failure（workflow_dispatch・work/1224-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51617371796
 - 2026-12-25 00:47 check-assets.yml cancelled（workflow_dispatch・work/1224-ttk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51618013726
 - 2026-12-25 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「live / regenerate / regenerate」 https://github.com/retroeater/mj/actions/runs/51648749576
+- 2026-12-25 08:55 convert-x-posts.yml in_progress（workflow_dispatch・work/1225-lgk） https://github.com/retroeater/mj/actions/runs/51689800227
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -67,7 +68,7 @@
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
 - 【新】#691 /live の掲載の保留（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/691
-- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/679
+- 【新】#679 ログ: 毎日確かめる投稿（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - 【新】#545 帰り道の新しい回（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/545
