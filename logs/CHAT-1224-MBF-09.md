@@ -143,6 +143,9 @@ Chat-Ref: CHAT-1224-MBF-09
 | 読み込みの早い段階では、履歴の動きがまだ付いていない | 見送り。後から読む分だけのごく短い間で、前の動きになるだけ |
 | 2往復目の後の直し（88089539b2） | 3回目のレビューはしていない（往復の上限）。検査を1つ足し、両方のブラウザの217場面を流し直した |
 
+### マージ
+- 2026-12-24 13:51 JST に、平野さんから「マージ可 CHAT-1224-MBF-09」を受け取った
+
 ## 報告
 
 - 状態: 判断待ち
@@ -171,10 +174,10 @@ Chat-Ref: CHAT-1224-MBF-09
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 19ce6b40）: https://github.com/retroeater/mj-logs/tree/main/guide/19ce6b40
+ガイド文書（この版を写した時点の最新、mj 8b65b25d）: https://github.com/retroeater/mj-logs/tree/main/guide/8b65b25d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8d1833ca.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0de6246b.md
