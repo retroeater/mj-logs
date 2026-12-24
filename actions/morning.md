@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 14:19 JST（見た範囲: 2026-12-23 12:19 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 14:30 JST（見た範囲: 2026-12-23 12:30 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -11,7 +11,6 @@
 - 2026-12-23 22:31 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51344567439
 - 2026-12-23 22:40 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals） https://github.com/retroeater/mj/actions/runs/51346276411
 - 2026-12-23 22:43 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」「comment」 https://github.com/retroeater/mj/actions/runs/51346894912
-- 2026-12-24 01:25 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51381214275
 - 2026-12-24 02:04 check-assets.yml failure（workflow_dispatch・work/1223-aut-daily）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51389552533
 - 2026-12-24 02:57 regenerate-page.yml failure（workflow_dispatch・work/1224-prp-top）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51400610140
 - 2026-12-24 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「xcyber / fetch」「builds / patrol」 https://github.com/retroeater/mj/actions/runs/51413361502
