@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 10:00 JST（見た範囲: 2026-12-23 08:00 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 10:04 JST（見た範囲: 2026-12-23 08:04 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -32,7 +32,6 @@
 - 2026-12-24 02:57 regenerate-page.yml failure（workflow_dispatch・work/1224-prp-top）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51400610140
 - 2026-12-24 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「xcyber / fetch」「builds / patrol」 https://github.com/retroeater/mj/actions/runs/51413361502
 - 2026-12-24 08:58 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51468482956
-- 2026-12-24 09:56 regenerate-page.yml in_progress（workflow_dispatch・work/1224-srv） https://github.com/retroeater/mj/actions/runs/51477744426
 - 2026-12-24 09:56 regenerate-page.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/51477747761
 - 2026-12-24 09:59 try-ios-sim.yml in_progress（push・work/1224-mbf-sim） https://github.com/retroeater/mj/actions/runs/51478142665
 
