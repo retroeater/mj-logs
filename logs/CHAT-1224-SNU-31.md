@@ -139,6 +139,24 @@ cloudflare との差分（`saikyo/`）は 243 ファイルで、見込みと同�
 | docs/notes/design.md の「タイトル戦の新しい形」に、札の色の一文が残っている | 消した（同じ種類の説明） |
 | 提案: `scripts/lib/exam.py` の `簡略化:` のコメントとエラー文・video-exam.md の「札」は、今は鍵 | 見送り（使われているスクリプトの文言で、この片付けの範囲外。動作に影響しない）。#824 のコメントに書く |
 | 推測: 反映の直後、ブラウザに残った古い HTML では札が飾りの無い字で出るかもしれない | 意図どおり（一時的で、読み直せば消える） |
+- マージ: 範囲は `fdc2b045fb..7a9b8827d2`。本番のビルドは success、本番の `style.min.css` は手元と一致し `.mj-members` は0件。#824 を閉じた
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1223-snu-page
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-SNU-31.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-snu-page
+- 確認用URL: 本番 https://ryoei.pro/saikyo/2026/20261212.html （最後の「前の対局」「次の対局」）・ https://ryoei.pro/saikyo/2026/20261213-s1.html （決勝の関連動画と日付の後ろの鍵）
+- マージ: 済（SNU-29 の成果物 fdc2b045fb、札の片付け 7a9b8827d2）
+- issue: #822（1 トップの現最強位と直近の結果だけが残るので開いたまま）・#824（クローズ）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 対局前の出場者の行の、本番での見え方。今は対局前の対局が無く、確かめたのは検査と SNU-29 の検査用データだけ
+  - iPhone の実機（Chromium だけで確かめた）
+  - 未マージの work/1223-gmf が足している `.mj-members-overlay` の規則は、札が無くなったので効かない。そのマージの前に外す（#824 に書いた）
+  - `scripts/lib/exam.py` のコメントとエラー文・docs/notes/video-exam.md に、今は鍵なのに「札」と書いた所が残る（動作に影響しない。#824 に書いた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
