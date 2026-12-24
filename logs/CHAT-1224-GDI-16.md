@@ -82,6 +82,85 @@ iPhone での確かめ方が複数の文書に別々に書かれ、自動で確�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。issue の指定は無し
+- 未マージの work/ ブランチの重なり: docs/notes/design.md（1221-top・1224-mbf-menu・1224-srv・1224-yta-pub）、docs/notes/cloudflare.md（1223-tds・1224-mbf-menu・1224-yta-pub）、docs/new-page-checklist.md（1221-top・1223-gmf）、docs/notes/static-generation.md（1221-top・1224-mbf-menu・1224-yta-pub）、docs/notes/saikyo-page-design.md（1223-snu-page・1223-tds・1224-mbf-menu・1224-srv）、docs/notes/houou-top.md（1223-tds）、docs/handover.md（1224-yta-pub）。どれも直す行と別の行なので、外したものは無い
+
+### 1. `scripts/wk390.py`
+
+- 足した指定: `text=<倍率>`（文字だけを拡大）、`chrome`（UA を iPhone の Chrome にする。`mj-internal` は残る）。`dark`・幅の指定と、指定なしの動きは変えていない。検査は `scripts/tests/test_wk390.py`（2件）
+- WebKitGTK 2.52.6 をコンテナに入れ、本番のページを幅 390px で撮った:
+
+| ページ | 指定 | 結果 |
+|---|---|---|
+| `/houou/` | なし | ルートの字 16px、h1 の高さ 35px |
+| `/houou/` | `text=1.3` | ルートの字 20.8px、h1 の高さ 45px。字だけが大きくなり、幅 390px のまま横のはみ出し無し（scrollWidth 390） |
+| `/start/#5` | なし | Safari・Chrome のボタンはどちらも閉じている（UA が Linux で、iPhone と判定されない） |
+| `/start/#5` | `chrome` | Chrome のボタンが開き、iPhone の手順が出る（`aria-expanded` が true） |
+
+- `/start/#5` で probe から Chrome のボタンを `click()` すると、押した後の形も撮れた
+- 前提の（要確認）2件: 文字だけの拡大は `set_zoom_text_only(True)`・`set_zoom_level(1.3)` でできた。手元の字体は、`Hiragino Sans` を引くと Inter、日本語の字は WenQuanYi Zen Hei で、iPhone の Hiragino ではない
+- 確かめていないこと: iPhone の Chrome の文字の拡大が、これと同じ計算か（文書にもそう書いた）
+
+### 2. 文書
+
+正は docs/notes/cloud-sessions.md「iPhone での確かめの順番」（新しい節）。
+
+直した所:
+
+| 場所 | 前 | 後 |
+|---|---|---|
+| cloud-sessions.md「WebKit（Safari 相当）で撮る」 | いつ使うかは rule | いつ使うかは正の節。新しい指定と、押した後の撮り方を足した |
+| `.claude/rules/webkit.md` | 位置で見せる変更だけ。CSS と `marks.js` で読み込む | スマホの見た目・入力の部品。すべての CSS と、`assets/`・`start/`・最上位のページの JS（`navbar.js` など5つ）で読み込む |
+| `verifier-mj/SKILL.md` の表 | 入力の部品は「iPhone の実機の分は報告」 | WebKit で行い、実機でしか分からない分だけ報告。見た目の行に WebKit、シミュレータの行を足した |
+| chat-routines.md の WebKit・確かめを頼む・入力の部品の3項 | 位置で見せる変更だけ／実機を頼む範囲の決めが無い／実機の確かめは Code ではできない | 広げた場面／3段目だけ／WebKit で確かめさせ、残りだけ頼む |
+| new-page-checklist.md の公開の条件・公開後の確かめ | 平野さんの実機での最終確認・実機で navbar から | 正の節の順・Chromium と WebKit で本番を開く |
+| design.md の字体の見込み・スクショの頼み方 | 最終は実機で見る | WebKit でも見て、際どい所は正の節。頼むものは3段目だけ |
+| cloudflare.md の本番の見え方・スマホ幅の異常 | 見え方は確かめられず、目視は平野さん／起票の前に実機 | 本番を Chromium と WebKit で開く／起票の前に WebKit |
+| houou-top.md「字の大きさへの連動」 | 文字の拡大は再現できない。実機は平野さん | WebKit で文字だけを拡大して見る |
+| saikyo-page-design.md の残っている確認事項 | 実機での見え方と操作 | iPhone での見え方と操作（順番は正の節） |
+| handover.md の役割分担 | 実機の確認 | 実機でしか分からないことの確認。「最終更新」に1行足し、古い1行を外した |
+| `_template.md` の「未確認の項目」 | 決めが無い | 実機に残すのは3段目に当たるものだけ |
+| chat-side-operations.md の「本番の見え方」の行 | 平野さんの目視か、Claude Code の headless Chrome | Claude Code の Chromium と WebKit（実機に頼むものは正の節） |
+| skills.md の rule の表・static-generation.md の `wk390.py` | 前の場面・前の指定 | 今の形 |
+
+残した所:
+
+| 場所 | 理由 |
+|---|---|
+| cloud-sessions.md のシミュレータの節、chat-routines.md の「戻る」の項 | 2026-12-24（CHAT-1224-MBF-08）の決定のまま。正の節と合う |
+| chat-routines.md の「プレビューで止まる指示」・実機の結果が食い違ったときの項 | 「実機でしか分からない所だけを頼む」で正の節と合う／頼んだ後の扱い |
+| new-page-checklist.md の過去のページの表、site-findings.md・video-mtsuku.md・static-generation.md の実機比較・pro-pages.md・design.md の行全体のリンク・skills.md の実機で確認済み | 済んだ確かめの記録・事実 |
+| saikyo-page-design.md の「境目を測り直すなら実機のフォントで」 | 字体の幅の話で、手元の字体では測れない |
+| branch-operations.md の「実機で確かめていないこと」 | ログのどの欄に書くかの規則で、確かめる順番ではない |
+| a11y-manual-check.md・handover.md の #186 の行 | 実機の読み上げは対象外 |
+| ryoei-world.md の「iPhone での実測は平野さんの確かめ」 | 描画の速さの計測の記録（2026-11-03） |
+| CLAUDE.md・instruction-template.md | 3つの語が無い |
+
+### 3. 上限のある文書
+
+| 文書 | 前 | 後（バイト） | 警告域 |
+|---|--:|--:|--:|
+| docs/handover.md | 23,444 | 23,551 | 25,600 |
+| docs/notes/chat-side-operations.md | 22,863 | 22,951 | 25,600（純増の検知は 23,552） |
+| `.claude/rules/*.md` の合計 | 4,061 | 4,352 | 8,192 |
+
+CLAUDE.md（23,110）・instruction-template.md（9,377）は変えていない。
+
+### 自己レビュー（サブエージェント）
+
+1回目（de54a6e748）:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: chat-side-operations.md の「本番の見え方」の行が「平野さんの目視」のまま（3つの語が無く、洗い出しに掛からなかった） | 直した |
+| 要修正: `webkit.md` の読み込みの対象に、最上位と `start/` の JS が無い | 足した |
+| `webkit.md` の `style.css` は `**/*.css` に含まれる | 消した |
+| `_template.md` に足した文が、元の文と理由の間に入っている | 後ろへ移した |
+| ryoei-world.md の iPhone の計測が「残した所」の表に無い | 表に足した |
+| design.md のスクショの頼み方に「文字の大きさの段階」が残る | 見送り（頼むときの書き方で、確かめる順番ではない） |
+
 <!-- guide-links -->
 ---
 
