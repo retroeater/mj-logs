@@ -106,13 +106,30 @@ Chat-Ref: CHAT-1224-JWI-01
 - 文書どうしの食い違いで平野さんの判断が要るものは無かった。古い記述を1つ直した: `jwrc-top.md` の「進行中の期（第20期）」（第20期は 2026-12-18 に反映済み）
 - 決定は docs/decisions/houou.md の「2026-12-24（CHAT-1224-JWI-01…）」
 
+### 自己レビュー
+
+新しい文脈のサブエージェント1つ、2往復。1回目は要修正1・参考6・提案2、2回目は要修正・参考とも0件。
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 警告は注釈に出ず、ジョブのログで読むことが手順に無い | 直した（手順の文書に足した） |
+| 参考6件・提案1件: 欠番の一覧が長くなる、検算で分からないもの、段の順番、貼り方の実例、lib の push で本番に出る契機、比較の表の行、WRT-05 の参照 | 直した |
+| 提案1件 | 対応は要らない指摘（そのまま） |
+
+### 検査と、全ページの新旧の比べ
+
+- テストの全件（直した後のコード）: Python 4,551件 OK、JS 634件 OK
+- check-assets: run 51614703564（0e1964b115）success
+- 全ページの新旧の比べ（`all`・dry_run・compare_ref origin/cloudflare、2d502cfbc4）: run 51613618393 success。jwrc/・wrcr/・jpml/・ほかの大会・pro/・workers/ask の差は0件。この後のコードの変更は警告の文の切り方だけ
+- 差ありと出た2件は `quiz/2027-01-08/index.html`（4行）と `quiz/ogp/2027-01-08-e4205b21.png`（片方だけ）。この変更の差ではない: ワークフローが字体（`OGP_FONT`）を渡すのは本体の生成の段だけで、比べる側の生成（段「生成物の差を実行サマリに出す」）には渡らないため、日付が変わって増えた1日分の画像を比べる側だけ描けない。この変更の入っていない cloudflare の再生成（0380412538）も同じ `2027-01-08-e4205b21.png` を作っている。止まる条件に当たらない
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2408da9e）: https://github.com/retroeater/mj-logs/tree/main/guide/2408da9e
+ガイド文書（この版を写した時点の最新、mj fce674f2）: https://github.com/retroeater/mj-logs/tree/main/guide/fce674f2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/348f2a8c.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fce674f2.md

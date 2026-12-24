@@ -1,7 +1,7 @@
 # CHAT-1224-KLD-01
 
 - 着手日時: 2026-12-24
-- 対象issue: なし（この指示で起票する）
+- 対象issue: #828（この指示で起票）
 - ブランチ: work/1224-kld
 - 着手時HEAD: 348f2a8c
 
@@ -100,13 +100,114 @@ Chat-Ref: CHAT-1224-KLD-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット・識別子 KLD の重複・同じ目的の issue は無し。#231・#391・#765 は open。雛形の行の欠けは無し
+- #828「カレンダーの改善案（2026-12-24）」を起票（採用6件・検討14件）
+
+### 案1: 10組が同じ放送か
+
+すべて同じ放送と確かめた。外した組は無い。
+
+| 位 | 地区 | 根拠 |
+|---|---|---|
+| 天翔位・皇帝位・海皇位・雪華王・太閤位 | 東北・九州・四国・北海道・関西 | 2027年1月の枠の概要欄に地区名 |
+| 霊峰位 | 静岡 | 2026年の第2期の枠の概要欄と、連盟サイト「第３期 霊峰位戦（静岡プロリーグ）」 |
+| 闘将位 | 山口 | 2025年の第1期の枠の概要欄「山口支部」と、連盟サイト「第3期闘将戦（山口プロリーグ）」 |
+| 龍鯱位 | 中部 | 連盟サイト「第38期中部プロリーグ龍鯱位戦」 |
+| 雷鳥位 | 北陸 | 連盟サイト「第９期 北陸プロリーグ雷鳥位戦」 |
+| 風雷位 | 北関東 | 連盟サイトの北関東の地区ページ「第２期 風雷戦（北関東プロリーグ）」 |
+
+直し: `scripts/lib/yotei.py` の `EVENTS` に「…位決定戦」（雪華王は「雪華王決定戦」）の10語を足し、「地方プロリーグ決勝」に当てた。「皇帝位戦Aリーグ」などのリーグ戦には当たらない。
+
+### 案1: 直す前と後の比較（書き込まない実行、同じ日のシートとカレンダー）
+
+| | 載せる予定 | 作る | 直す | 消す | run |
+|---|---|---|---|---|---|
+| 直す前（cloudflare） | 2666件（枠 2617・予定表 49） | 0 | 0 | 0 | 51613974150 |
+| 直した後（work/1224-kld） | 2656件（枠 2617・予定表 39） | 0 | 1 | 10 | 51613692249 |
+
+- 消える10件（どれも予定表由来の仮の予定、13:00 開始）: 01-12 北関東・01-14 東北・01-15 九州・01-17 四国・01-18 中部・01-19 北海道・01-21 山口・01-25 関西・01-26 静岡・01-29 北陸の各「プロリーグ決勝」
+- 直る1件: 01-19 第9期雪華王決定戦の終了 13:00 → 23:00（指示の見立てどおり、二重の予定の開始を次の番組と見ていた）
+- 過去の予定の変化は0件（放送済みの枠 2581件はそのまま）
+- 消す10件は、1回に消してよい上限（30件）の内
+
+`EVENTS` を読むほかの所:
+
+- 予定表の【2】: 該当の10行に、完全版・無料版の動画IDと枠の開始が埋まる。開始の仮置きは 13:00 のまま
+- 結果の反映待ちの知らせ: 「地方プロリーグ決勝」は title/ に載せる大会に無く、件数に入らない（コードを読んで確認）
+- AI 検索の予定のデータ: 別名に10語が増える。「雪華王決定戦の予定は？」は今まで鳳凰戦の決定戦を答えていたが、「今のデータにはありません」になる。予定の一覧は変わらない
+
+### 案8: 説明欄
+
+- 選手ページの URL は `pro/json/search.json`（1097人、同姓同名なし、全員に個別ページあり）から引く。新しい在籍者は、個別ページができた後の朝の同期で付く
+- 索引が空のときは、全員の URL を消さないよう誕生日の同期を止める
+- 誕生日の書き込まない実行: 直した後は追加 0・更新 1070・削除 0（run 51613696375）。同じ時点の cloudflare は追加 0・更新 0・削除 0（run 51614190043）なので、更新はすべて選手ページの行が増えたことによる
+- 道場部の書き込まない実行: 画像が前回から変わっておらず、追加 0・更新 0・削除 0（run 51613700035）。比べるのは名前だけなので、書き込み済みの予定は書き換わらない
+
+### 案5: 計測
+
+- `cal-app`・`cal-google`・`cal-copy` は変えず、/calendar/ のシートで3つの手段のどれかを押したとき `calendar-<行>` を1つ足して送る。行は yotei・live・dojo・birthday・books・mleague・saikyo・player。選手は送らない
+- 月次のコメントに8行を足した
+- /about/ の文面は「個人を特定できる形では記録していません」に収まり、変えない。HTML・CSS の差分は無く、見た目は変わらない
+
+### 検査
+
+- 直す前のコード（348f2a8c）に新しい検査を重ねると落ちた: 案1 は test_yotei の10題名と test_live_calendar の1件、案8 は test_birthdays の14件と test_dojo_guest の35件（多くは関数の引数が増えたことによるエラー）、案5 は hit.test.js・workers/hit/test・test_fetch_hit_counts の各1件
+- 変えた期待値は誕生日・道場部の説明欄だけ（選手ページの行が増える仕様のため）
+- 直した後: Python 4546件 OK（skipped 1）、ページの JS 635件、workers/hit 20件、どれも失敗 0。check-assets.yml は success（run 51614186606、2e05722e）
+
+### 未マージのブランチとの重なり
+
+- 同じファイルを変えているのは work/1221-top と work/1224-whi。最初の `git merge-tree` では案5の検査の import の行などが衝突したため、行の名前の検査を `calendar-rows.test.mjs` に分け、月次のコメントの注を別の行にして解いた
+- 直した後: work/1224-whi は衝突なし、合わせた結果で全テスト通過。work/1221-top は案5の範囲の衝突なし（残る nav.js・design.md・test_top_page.py・style.css の衝突は、この変更が無くても cloudflare との間で起きる）。nav.js を work/1221-top の版にして計測の検査を流し、通過
+
+### 自己レビュー（サブエージェント、1回）
+
+要修正なし。提案は #828 にコメントで移した。
+
+| 指摘 | 扱い |
+|---|---|
+| 2026-01-20 の枠の題名「第１期風雷戦決定戦」の表記は当たらず、また使われると二重が再発する | 見送り（#828）。2027年の枠は「風雷位決定戦」 |
+| 索引が空のとき、道場部は知らせずに X だけで書く | 見送り（#828） |
+| 数え始めの月のコメントで前月が「—」でなく 0 と出る | 意図どおり（ほかの名前と同じ形） |
+| hit-worker.md の「合計は `cal-*` の和と同じ」は、導入した月と捨てた日には合わない | 見送り（#828） |
+
+### マージ
+
+- `check_before_merge.py merge` を通し、`git push origin work/1224-kld:cloudflare`: 348f2a8c07..2e05722e9f
+- check-runs: Workers Builds の mj・mj-hit とも success（ビルドの成否だけで、本番の見え方までは確かめていない）
+- マージ後の自動の再生成（run 51614666391）は生成物をコミットした（0380412538）。選手の予定・トップ・クイズの差は日付が 12-25（日本時間）に進んだ分で、この変更による差は無い。
+  run は最後の段「写真が読めない人を報告」で failure（X の写真1人が 404）。この変更とは関係せず、ページは止まらずに生成されている
+- 前日の毎朝の運行は failure だったが、落ちたのは xcyber と builds で、放送対局・誕生日・道場部の同期は success
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-kld
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-KLD-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-kld
+- 確認用URL: プレビューあり（URL は最終報告に書かない。見た目の変化は無いので、画面での確認は不要）
+- マージ: 済（2e05722e9f）。案1・案5・案8 の3件とも入れた。外した案は無い
+- issue: #828（起票。案2・4・16 と検討14件のため開いたまま。自己レビューの提案もここに移した）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 本番のカレンダーへの反映: どれも 2026-12-25 04:00 JST の毎朝の運行（run-daily）。手動では書き込んでいない。チャット側が 12-25 の朝に次を見れば済む
+    - 放送対局: 「○○プロリーグ決勝」の仮の予定10件（01-12〜01-29）が消え、01-19 第9期雪華王決定戦が 11:00〜23:00 になる
+    - 誕生日: 1070件の説明欄の1行目が選手ページの URL になる（書き込みは約15分の見込み。削除は0件の見込み）
+    - 道場部: 書き込み済みの予定は変わらない。次に作る・名前が替わった予定から選手ページの URL が付く
+  - 計測の `calendar-<行>` が本番で数えられているか: 次の月次のコメント（2027年1月初め）に8行が出る。12月分は 12-25 からの数だけなので、`cal-*` の和とは一致しない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2408da9e）: https://github.com/retroeater/mj-logs/tree/main/guide/2408da9e
+ガイド文書（この版を写した時点の最新、mj fce674f2）: https://github.com/retroeater/mj-logs/tree/main/guide/fce674f2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/348f2a8c.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fce674f2.md
