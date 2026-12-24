@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 12:51 JST
+- 書き出した時刻: 2026-12-24 12:55 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:52 | workflow_dispatch | work/1224-srv | success | #3414（51504071135） | 1分13秒 |
 | 2026-12-24 12:49 | workflow_dispatch | work/1224-snu | success | #3413（51503652254） | 1分27秒 |
-| 2026-12-24 12:48 | workflow_dispatch | work/1224-cap-profile | in_progress | #3412（51503590054） |  |
+| 2026-12-24 12:48 | workflow_dispatch | work/1224-cap-profile | success | #3412（51503590054） | 2分34秒 |
 | 2026-12-24 12:44 | workflow_dispatch | work/1224-cap-profile | success | #3411（51503041783） | 2分09秒 |
 | 2026-12-24 12:42 | workflow_dispatch | work/1224-snu | failure | #3410（51502766561） | 1分35秒 |
-| 2026-12-24 12:31 | workflow_dispatch | work/1224-gdi-iphone | success | #3409（51501155991） | 1分37秒 |
 
 - #3410 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:52 | check_run | cloudflare | skipped | #5430（51504207343） | 0分01秒 |
+| 2026-12-24 12:52 | check_run | cloudflare | skipped | #5429（51504150928） | 0分01秒 |
+| 2026-12-24 12:52 | check_run | cloudflare | skipped | #5428（51504146073） | 0分01秒 |
 | 2026-12-24 12:50 | check_run | cloudflare | skipped | #5427（51503849971） | 0分07秒 |
 | 2026-12-24 12:49 | check_run | cloudflare | skipped | #5426（51503779666） | 0分01秒 |
-| 2026-12-24 12:49 | check_run | cloudflare | skipped | #5425（51503742917） | 0分09秒 |
-| 2026-12-24 12:45 | check_run | cloudflare | skipped | #5424（51503164068） | 0分10秒 |
-| 2026-12-24 12:44 | check_run | cloudflare | skipped | #5423（51503049561） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -233,11 +233,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:52 | workflow_dispatch | work/1224-aiv | in_progress | #74（51504099558） |  |
 | 2026-12-23 22:52 | workflow_dispatch | work/1223-pfm-vitals | success | #73（51348733648） | 3分31秒 |
 | 2026-12-23 22:48 | workflow_dispatch | work/1223-pfm-vitals | success | #72（51347940643） | 3分11秒 |
 | 2026-12-23 22:44 | workflow_dispatch | work/1223-pfm-vitals | success | #71（51347217657） | 3分28秒 |
 | 2026-12-23 22:43 | workflow_dispatch | work/1223-pfm-vitals | cancelled | #70（51346894912） | 1分32秒 |
-| 2026-12-23 22:40 | workflow_dispatch | work/1223-pfm-vitals | cancelled | #69（51346276411） | 2分56秒 |
 
 - #70 cancelled: ジョブ「fetch」 ステップ「Pythonをセットアップ」
 - #70 cancelled: ジョブ「comment」

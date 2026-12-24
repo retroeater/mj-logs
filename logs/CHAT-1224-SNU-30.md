@@ -177,6 +177,53 @@ Chat-Ref: CHAT-1224-SNU-30
 - CPU 6倍遅・390px・1字の応答（3回、ms）: 連盟の最初の画面から 107/111/162、連盟812行から 前の版 114/99/96 → 189/85/102、最強戦639行から 234/162/201。最初の実装では「2025」の途中で 292ms になったので、5節のとおり直した。最強戦のタブは中央値 201ms で目安の 200ms とほぼ同じ
 - 画像: `docs/logs/CHAT-1224-SNU-30/`（before・after、390px の明と暗、1280px の明）
 - テストの変更の理由: 札の HTML を期待していた検査を鍵の HTML に（決定による仕様の変更）。`test_css_override_scope.py` の許可リストに、個人成績のタブと同じ部品を live/ でも使う理由を足した
+- WebKit（WebKitGTK、390px）: live/ の最強戦のタブ・検索中（暗い配色）・文字の拡大1.3倍・title/ 期・最強戦の卓・pro/ 個別で、鍵だけが次の行に落ちたもの 0件、横へのはみ出しなし。1.3倍ではタブの件数が2行目に折り返し、はみ出さない。シミュレータは使っていない（作業ブランチに新しいワークフローが要り、指示の止まる条件に当たるため）
+
+### 8. 自己レビュー（新しい文脈のサブエージェント）
+
+1回目（止めるほどの不具合なし）:
+
+| 指摘 | 扱い |
+|---|---|
+| 残りの行の一時停止と再開の検査が、足し終えた後に打っていて何も確かめていない | 直した（91a3cd855f）。止める所・続きを足す所を1つずつ壊すと落ちることを確かめた |
+| 比較ページで、新しい pro.js と前の版の HTML が組むと、限定でない対局にも札が残る | 直した（同上） |
+| 最強戦だけにある年を選んで連盟へ移ると、「年」のシートでどれも選ばれていない形になる | 直した（同上）。検査を足した |
+| 「解除」がもう一方のタブの絞り込みも消す。文書に無い | 今の動きを仕様として文書に書き、仮置きにした |
+| 提案3件（ページの一覧に `saikyo/rows.json`、CSS のコメント、検査の名前） | 直した（同上） |
+
+2回目（直した差分 91a3cd855f だけ。止める不具合なし。壊した写しで、直した検査が狙いどおり落ちることも確かめられた）:
+
+| 指摘 | 扱い |
+|---|---|
+| 比較ページで新しい pro.js と前の版の HTML が組むと、限定の対局の印も出ない | 意図どおり（起きるのは反映の前後だけで、誤った印は出ない） |
+
+### 9. 最後の検査
+
+- 生成物をコミットし、`origin/cloudflare` を取り込んだ後: Python 4,507件 OK（skipped 1）、JS 620件 pass
+- check-assets.yml（作業ブランチの手動実行、run 51503652254）: success。Workers Builds のプレビュー: success
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1224-snu
+- ログ: https://github.com/retroeater/mj/blob/work/1224-snu/docs/logs/CHAT-1224-SNU-30.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-snu
+- 確認用URL: プレビューあり（URL は最終報告）。印は `/live/` の見出しのすぐ下の2つのタブ「連盟チャンネル」「最強戦」。iPhone で見てほしいページと操作:
+  - `/live/` で「最強戦」を押す → 行を1つ開く → 左端からのスワイプで戻る（同じタブ・同じ位置に戻るか。スワイプは手元で起こせない）
+  - `/live/` の検索欄に「こやまごうし」と打って「小山剛志」に変換する（変換の途中でも欄が乱れないか、「最強戦に 591 件あります」を押すと移るか）
+  - 有料の鍵: `/live/jwrc-r/8/b8-b.html`（題の下の日付）・`/title/ourai/12.html`（決勝ライブの日付）・`/saikyo/2026/20261213-2-s1-b.html`・`/pro/akira.wakutsu.23/`（放送対局（実況・解説））
+- マージ: 未（平野さんの判断待ち）
+- issue: #824（起票）
+- 判断が必要なこと:
+  - プレビューの形で cloudflare へマージしてよいか（推奨: マージする）
+- 未確認の項目:
+  - 仮置き: 「解除」は、見えていないもう一方のタブの絞り込みも含めてすべて消す／ほかの案: 開いているタブの分だけ消す／戻し方: `assets/live.js` の `live_picker_clear` の1行
+  - 仮置き: 並びは年度ページと同じ順で、同じ対局の中は後の卓（決勝）から／ほかの案: 前の卓から／戻し方: `rows_json()` の1行
+  - 仮置き: `?staff=` のリンクで開いたとき、最強戦は実況・解説だけに当て、司会は当てない（名前の検索では司会も当たる）／ほかの案: 司会も当てる／戻し方: `rows_json()` の列の分け方
+  - 札に使っていた CSS（`.mj-members` 系）と `scripts/lib/members.py` の説明、live-page-design.md「ラベルの色」の行は残した。未マージの work/1224-srv（CHAT-1224-SRV-101）が同じ行を変えているため。表示には影響しない。両方のマージの後に消す
+  - 今の最強戦の動画は639卓すべてが有料の回なので、最強戦のタブで鍵の無い行（放送枠）の見え方は実データで見ていない（検査だけ）
+  - 最強戦だけにある年が増えたとき、絞り込みの「年」に出るのは次に live/ を作り直した後（今は2011〜2013年。以後の年度は連盟にもあるので、まず起きない）
+- エラー: なし
 
 <!-- guide-links -->
 ---
@@ -187,4 +234,4 @@ Chat-Ref: CHAT-1224-SNU-30
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/526f4e91.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/0de6246b.md
