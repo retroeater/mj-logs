@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 09:53 JST
+- 書き出した時刻: 2026-12-24 09:57 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 09:51 | workflow_dispatch | work/1224-srv | in_progress | #3384（51476994444） |  |
+| 2026-12-24 09:51 | workflow_dispatch | work/1224-srv | success | #3384（51476994444） | 1分36秒 |
 | 2026-12-24 09:49 | workflow_dispatch | work/1224-srv | success | #3383（51476584040） | 1分31秒 |
 | 2026-12-24 09:45 | workflow_dispatch | work/1224-ghf-priority | success | #3382（51476004761） | 1分23秒 |
 | 2026-12-24 09:44 | workflow_dispatch | work/1224-ghf-priority | success | #3381（51475739874） | 1分25秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 09:54 | check_run | cloudflare | skipped | #5345（51477396480） | 0分01秒 |
+| 2026-12-24 09:54 | check_run | cloudflare | skipped | #5344（51477394274） | 0分01秒 |
 | 2026-12-24 09:52 | check_run | cloudflare | skipped | #5343（51477090052） | 0分01秒 |
 | 2026-12-24 09:52 | check_run | cloudflare | skipped | #5342（51477051310） | 0分01秒 |
 | 2026-12-24 09:49 | check_run | cloudflare | skipped | #5341（51476662208） | 0分06秒 |
-| 2026-12-24 09:48 | check_run | cloudflare | skipped | #5340（51476428404） | 0分10秒 |
-| 2026-12-24 09:48 | check_run | cloudflare | skipped | #5339（51476389616） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 09:53 | push | cloudflare | success | #1737（51477295607） | 0分36秒 |
 | 2026-12-24 09:37 | push | cloudflare | success | #1736（51474710346） | 0分43秒 |
 | 2026-12-24 09:35 | workflow_dispatch | work/1224-top | success | #1735（51474464067） | 0分43秒 |
 | 2026-12-24 08:58 | push | cloudflare | failure | #1734（51468482956） | 4分23秒 |
 | 2026-12-24 08:55 | workflow_dispatch | work/1224-yta | success | #1733（51468065259） | 1分17秒 |
-| 2026-12-24 08:51 | workflow_dispatch | work/1224-top | success | #1732（51467336155） | 1分17秒 |
 
 - #1734 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 
