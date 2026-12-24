@@ -153,6 +153,11 @@ Chat-Ref: CHAT-1224-LGK-01
 | 0件の案内の行を、打って 200ms 以内に押すと前の語に戻る | 意図どおり（行の店の数が描いた時点の条件のもの） |
 | 待ちのタイマーを消すことの検査が無い | 見送り（消さなくても同じ条件をもう一度描くだけ） |
 
+### マージ
+
+- 2026-12-24 15:43 UTC: 平野さんから「マージ可 CHAT-1224-LGK-01」を受け取った。「判断が必要なこと」はマージの可否だけ
+- 確認用の画像のフォルダ（`docs/logs/CHAT-1224-LGK-01/`）は、手順のとおり消した（80f7c641fd にはある）
+
 ## 報告
 
 - 状態: 判断待ち
@@ -178,10 +183,10 @@ Chat-Ref: CHAT-1224-LGK-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2408da9e）: https://github.com/retroeater/mj-logs/tree/main/guide/2408da9e
+ガイド文書（この版を写した時点の最新、mj fce674f2）: https://github.com/retroeater/mj-logs/tree/main/guide/fce674f2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2408da9e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/57d5a12b.md
