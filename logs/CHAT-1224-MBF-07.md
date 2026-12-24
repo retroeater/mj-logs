@@ -72,13 +72,124 @@ Chat-Ref: CHAT-1224-MBF-07
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 同じ Chat-Ref のコミット・ブランチは無し。`## 指示` の末尾は指示文の最後の行と一致
+- work/1224-mbf-sim を cloudflare（fd809f9b1e）から作った
+
+### 分かったこと（まとめ）
+- Actions の Mac（`macos-26`）で、iPhone 17・iOS 26.5 のシミュレータの Safari を動かせる。足した道具は無い（Xcode・`safaridriver`・Python の標準ライブラリだけ）
+- **確かめに使えるのは、XCUITest（Xcode に入っている、画面の部品を指の操作で押す仕組み）で Safari の ‹ ボタンを押す形だけ。** 直す前の不具合が再現し、直した後は正しく動いた（2周とも同じ）
+- 左端からのスワイプは起こせなかった。`safaridriver` は、つながるがこの確かめには使えない
+
+### 2つの操作の結果
+トップ → ≡ → リンクで移り、シートを開いて選んでから「戻る」。直す前 = 98e67409d4、直した後 = e17c384a04（Mac の中で配信）
+
+| 「戻る」の起こし方 | 放送対局・直す前 | 放送対局・直した後 | 順位変動・直す前 | 順位変動・直した後 | 使えるか |
+|---|---|---|---|---|---|
+| Safari の ‹ ボタン（XCUITest。2周） | ページごと戻り、トップが出る | シートだけが閉じ、「年: 2025年」の行と2025年の一覧が残る | ページごと戻り、「鳳凰戦」のページが出る | シートだけが閉じ、C1 の順位表が残る。もう一度で「鳳凰戦」のページ | **使える**（前後の違いが出る） |
+| 左端からのスワイプ（XCUITest） | 動かない | 動かない | 動かない | 動かない | 使えない。シートの無いページでも、始点（端から 0・1・4pt）と速さを変えた4通りとも戻らなかった |
+| WebDriver の戻る（`safaridriver`、JavaScript で押す。2周） | ページごと戻る | **ページごと戻る** | ページごと戻る | **ページごと戻る** | 使えない。前後の違いが出ない |
+
+- WebDriver で直した後もページごと戻るのは、押すのを JavaScript で代えたため（推定）。Safari は、指の操作を伴わずに足された履歴を「戻る」で飛ばす。同じ版が ‹ ボタンの表では正しく動く
+- WebDriver の本物の押し方（要素のクリック・指のタッチの2通り）では、≡ が開かなかった。クリックは ≡ に `pointerdown`・`touchstart` まで届くが `click` が来ず、タッチは何も届かない。原因は追っていない
+- 画像で見えた形（iPhone 17、402pt）: 直した後の放送対局は、暗い幕とシートが消え、絞り込みのアイコンに「1」、「年: 2025年　✕ 解除」、その下に2025年の番組の行。順位変動は「第43期前期 C1 ▾」と順位表の全体。どちらも崩れは無い
+- 気づいたこと（直す前からある動き）: ≡ のメニューのリンクで移った後にトップまで戻ると、≡ のメニューが開いたままのトップが出る（順位変動の直す前と、放送対局の直した後で見えた）。Safari がページを閉じる前の姿のまま戻すため（推定）。≡ のメニューは MBF-06 の範囲の外。MBF-06 の確かめの「もう一度戻るとトップ」は、この形で出ることがある
+- 平野さんの実機の結果は、ログにも docs/decisions にもまだ無い（見比べていない）
+
+### かかった分と費用
+
+| run | 見たもの | 時間 | 課金の分（切り上げ） |
+|---|---|---|---|
+| 51475184346 | つながるか（接続は1回目で成功、30秒） | 121秒 | 3 |
+| 51475728831 | 2つの操作。WebDriver は ≡ が開かず、XCUITest は Safari の準備の60秒待ちで失敗 | 331秒 | 6 |
+| 51476959641 | 直し。WebDriver は JavaScript で押して最後まで。XCUITest は ≡ を見つけられず | 415秒 | 7 |
+| 51478142665 | ‹ ボタンの1周目。スワイプは動かず | 457秒 | 8 |
+| 51479502934 | ‹ ボタンの2周目。スワイプの4通り | 300秒 | 5 |
+| 合計 | | 1,624秒 | 29分・約 $1.80（1分 $0.062） |
+
+- 分は、ジョブの時間から数えた。請求の画面はここから見られない（API の課金の欄は 0 のまま）
+- 1回の所要: 準備（起動・版の取り出し・ビルド）が約1分、操作1つの1版が24〜42秒
+- 不安定だった点: (1) `safaridriver` を使った直後の Safari に XCUITest をつなぐと、60秒待って失敗した。新しく起動した端末で先に起動だけ済ませる形では、3回とも通った (2) ≡・絞り込みなどのボタンは XCUITest から「ボタン」に見えず、種類を問わずに名前で探す必要がある (3) 新しい iOS・Xcode に替わると、探し方が崩れることがある（見込み）
+
+### 頼んでいた実機の確かめのうち、代われるもの（12/10〜12/24。docs/logs・docs/decisions から）
+「見込み」は、今回と同じ起こし方で足りるはずだが試していないもの。
+
+| 頼んだ確かめ | 代われるか |
+|---|---|
+| シートを開く → ‹ で戻る（MBF-06、MBF-02 の1・2・3・5） | 代われる（MBF-06 の2つは確かめた。ほかは見込み） |
+| 行を開く → 戻る → 語と一覧が残る（SRV-42、LVP-117 の1・3、PFM-01 の4） | 見込み（検索欄に打つ操作は試していない） |
+| › で進む（MBF-02 の4） | 見込み |
+| ページの見え方・文字の形（AIV-01・QIZ-12・PRP-182・EKS-20 など） | 見込み。画面は撮れ、日本語も Apple の文字で出る。良し悪しは人が見る |
+| 押した先の行の間違い（FCS-31・FCS-32） | 不明。実機の iOS 26.6.1 で起きた不具合が、シミュレータの 26.5 でも起きるかを試していない |
+| 候補がキーボードの下に隠れないか（EKS-11） | 不明。シミュレータのキーボードの出方を試していない |
+| 左端からのスワイプ（MBF-02・MBF-06） | 代われない（起こせなかった） |
+| 日本語の変換の途中の動き（LVP-117 の2） | 代われない見込み（変換中の状態を作る手段が無い） |
+| iPhone の Chrome での見え方（TOP-106・LVP-125・126 など） | 代われない（シミュレータに Chrome を入れられない） |
+| ★・最近見た選手がある、ふだんの端末での見え方（LVP-122・125） | 代われない（平野さんの端末の記録が無い。同じ状態を作って見ることはできる見込み） |
+
+### 続ける・やめるの推奨
+- **推奨: 決まった仕組みにはせず、「戻る」・履歴・シートの動きを変える指示のときだけ、同じ形で1回流す。** 毎日・毎回の検査には入れない
+- 理由
+  - ‹ ボタンの結果は、手元の WebKit（Linux 版）と Chromium の結果と同じだった。今回の直しでは、新しい食い違いは見つかっていない
+  - いちばん実機で見たい左端のスワイプは代われない。平野さんの iPhone の確かめは減るが、無くならない
+  - 一方で、手元の WebKit では分からない「指の操作を伴わない履歴を Safari が飛ばす」ような違いは、本物の Safari でしか見えない
+- 1回あたり: 2ページ×前後で約5分・約 $0.31。直しで流し直すと、その分だけ増える。月末の見込み約 $62 と予算 $70 の間は約 $8 なので、月に数回までなら収まる
+- 台本は消したが、ceb8aaabc1 の `scripts/try_ios_sim/`・`.github/workflows/try-ios-sim.yml` から取り出せる（`safaridriver` の側は要らない）
+
+### 指示と違えた所
+- 画像は artifact ではなく、縮めて文字にし、run のログに出した。artifact に置くには `actions/upload-artifact` が要るが、今のワークフローでは使っておらず、止まる条件の「外部の action（既に使っているもののほか）は足さない」に当たる。残る期間は1日でなく、run のログの保存期間になる（写っているのは公開済みのページと同じ中身だけ）。画像はコミットしていない
+- 配信した HTML は、計測の部品の読み込み先だけを書き換えた（閲覧数に試しの分を混ぜないため）
+- 試しの間だけ、docs/notes/github-actions.md の「ワークフローの一覧」に行を足した（無いとテストが落ちる）。ワークフローと一緒に消した
+
+### 取り込み（cloudflare 8ac4c97940）
+- `docs/decisions/operations.md` の末尾で、追記どうしが衝突した。両方を残した。該当箇所:
+
+```
+## 2026-12-24（CHAT-1224-GHF-07、#564）
+（略）
+- マージは条件つき承認
+- 作業中の回答: なし
+
+## 2026-12-24（CHAT-1224-MBF-07）
+
+- 段3（Actions の macOS で iPhone のシミュレータの Safari）を、一度だけ試す。（略）
+```
+
+- 取り込みで分かったこと: work/1224-mbf（MBF-06）は、今の cloudflare と docs の3ファイル（site-review.md・houou-race.md・pro-pages.md）で衝突する。CHAT-1224-SRV-100 が共通の部品の名前を変えたので、MBF-06 のマージのときは JS も取り込んだ後に確かめ直す
+
+### 自己レビュー
+- 対象外（cloudflare へ入れる差分は docs/logs と docs/decisions だけ。ワークフローと台本は消した）
+
+### マージ
+- cloudflare へ `9b49685d65..50e2bba583`。送ったファイルは docs/decisions/operations.md とこのログだけ（検査の手動実行は、この差分では要らない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-mbf-sim
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-MBF-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-mbf-sim
+- 確認用URL: なし（ログと決定だけ）
+- マージ: 済（50e2bba583。ログと決定だけ）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 続けるか・やめるか（平野さんが決める）。推奨: 決まった仕組みにはせず、「戻る」・履歴・シートの動きを変える指示のときだけ流す（1回 約5分・約 $0.31）。理由は「経過」の「続ける・やめるの推奨」
+  - MBF-06 の2つの操作は、‹ ボタンではシミュレータの Safari で正しく動いた。左端からのスワイプは起こせなかったので、iPhone で見るなら、スワイプで戻る形を優先する
+  - スワイプが効かない理由と、`safaridriver` のクリックで ≡ が開かない理由は追っていない
+  - 請求の画面での実際の額（ジョブの時間からは29分・約 $1.80）
+  - 画像を run のログに置いたこと（artifact に置く action が止まる条件に当たるため。「経過」の「指示と違えた所」）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 4961e20a）: https://github.com/retroeater/mj-logs/tree/main/guide/4961e20a
+ガイド文書（この版を写した時点の最新、mj 8dd2c109）: https://github.com/retroeater/mj-logs/tree/main/guide/8dd2c109
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md

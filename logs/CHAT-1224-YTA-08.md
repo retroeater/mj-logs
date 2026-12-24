@@ -71,13 +71,48 @@ Chat-Ref: CHAT-1224-YTA-08
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示の末尾・雛形の行・同じ Chat-Ref のコミット・issue の state・着手中コメント・同じ目的の issue: 問題なし
+- 未マージの `work/` ブランチとの重なり: `work/1223-gmf` が `video_wayhome.js`（「見た」の保存の追加、候補の処理の後ろ）と `style.css` を変えているが、変える関数は別。ほかに同じ関数・同じ段を変えるものは無い
+
+### 手順1: 役名の候補と説明文
+
+- 欄に文字を打つと、選手の候補の上に「役満　国士無双　76本」の行を出す。候補は動画のある9つ（四暗刻102・国士無双76・大三元24・小四喜10・字一色5・清老頭3・九蓮宝燈2・緑一色1・地和1）。大四喜・四槓子・天和は動画が載れば自動で出る
+- 選ぶとシートの「役」にその役がある動画だけを残す。題名に字があるだけの動画は残らない
+- 説明文を「連盟の対局で出た役満の和了の動画。選手名や役名で探せます。」に直した
+- 作業ブランチの再生成 https://github.com/retroeater/mj/actions/runs/51478930660 は success（224本のまま）
+- headless Chrome（360・390・1280×800・1920×1080）: 9つの役をひらがなで打って選び、右端の数と残る本数がすべて一致。消すボタンで224本に戻る。横のはみ出し・JS のエラーなし
+- 1字ごとの描き直し（CPU 6倍・390px）: 最大62ms（基準は200ms以下）
+- ほかの4番組（帰り道・Mつく・女流勉強会・プロテスト）: 前後の JS を同じページで動かして比べ、欄の文字・残る動画・候補の中身・件数の文は、390・1280px のどの操作でも違い0。画像の違いは読み込み直後の1枚だけで、変更前どうしを比べても同じ1枚が揺れる。検索欄の HTML を作る関数の出力も前と同じ
+
+### 手順2: 在籍者以外の動画の知らせ
+
+- `scripts/check_yakuman_members.py` を足し、`update-live-channel.yml` に入れた。新しい権限・Secret・依存は無い
+- 書かない形（`apply=false`）の手動実行 https://github.com/retroeater/mj/actions/runs/51479120725 は success。**掲載 Y 224本のうち20本**（止まる条件は25本より多いとき）。知らせの段は「issue を作る（ラベル: 種類: 常設）」まで通った。この実行のログの、この知らせの段に名前・題名は出ていない
+  - `EVVW12bJwZw`・`mrXpRt88M48`・`bdpwZ6aOqFo`・`trKoe0ucDAg`・`izHpzYoN19U`・`pM8YHDKDnN8`・`jDpVWU9Olvo`・`cC-l7GwiKsc`・`omr79MsdQ6g`・`r04cpVuIS2E`・`XCN5avwnpGE`・`bApomYiyhO4`・`QwXM20r74_k`・`k7_A29T-Q2I`・`tpWnYjo5CRg`・`_58XBGx6ryE`・`RXhCxowJV6g`・`Q4q1BBWNyco`・`1E3J7orSh_k`・`caUqiVaiRik`
+- `upsert-issue` に、本文の内容をログに出さない入力 `hide-text` を足した（既定は今までどおり）
+
+### 手順3: レビュー・検査・マージ
+
+自己レビュー（新しい文脈のサブエージェント、2回）。1回目の要修正1件を直し、2回目は要修正なし:
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: 文面をジョブ間で渡すと、`env` の表示から題名（選手の名前入り）が読める | 直した。動画ID だけを渡し、題名は issue を書くジョブで層1から引く |
+| 任意: 文面が欠けたときに0本と取り違えて閉じうる | 直した。本数が「0」のときだけ閉じる |
+| 任意: 依存を入れないジョブで動かなくなっても気づけない | 検査を1本足した |
+| 任意: 「う」など1字では役が候補の枠の多くを占める | 指示どおりの並びなので直さない |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fe7528ba）: https://github.com/retroeater/mj-logs/tree/main/guide/fe7528ba
+ガイド文書（この版を写した時点の最新、mj 8dd2c109）: https://github.com/retroeater/mj-logs/tree/main/guide/8dd2c109
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
