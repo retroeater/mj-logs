@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 14:12 JST
+- 書き出した時刻: 2026-12-24 14:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,14 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 14:12 | workflow_dispatch | work/1224-cap-weekly | success | #3424（51515656107） | 1分27秒 |
 | 2026-12-24 14:08 | workflow_dispatch | work/1224-cap-weekly | success | #3423（51515008164） | 1分49秒 |
 | 2026-12-24 14:06 | workflow_dispatch | work/1224-pcr | success | #3422（51514722251） | 1分28秒 |
 | 2026-12-24 14:06 | workflow_dispatch | work/1224-cap-weekly | failure | #3421（51514669598） | 1分08秒 |
 | 2026-12-24 14:04 | workflow_dispatch | work/1224-pcr | success | #3420（51514372553） | 1分52秒 |
-| 2026-12-24 14:00 | workflow_dispatch | work/1224-snu | failure | #3419（51513819660） | 0分51秒 |
 
 - #3421 failure: ジョブ「check」 ステップ「Python のテスト」
-- #3419 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
 ## check-build-failure.yml
 
@@ -62,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 14:13 | check_run | cloudflare | skipped | #5453（51515745664） | 0分01秒 |
 | 2026-12-24 14:06 | check_run | cloudflare | skipped | #5452（51514784040） | 0分07秒 |
 | 2026-12-24 14:04 | check_run | cloudflare | skipped | #5451（51514398992） | 0分01秒 |
 | 2026-12-24 14:01 | check_run | cloudflare | skipped | #5450（51514080348） | 0分08秒 |
 | 2026-12-24 14:01 | check_run | cloudflare | skipped | #5449（51514006816） | 0分01秒 |
-| 2026-12-24 13:56 | check_run | cloudflare | skipped | #5448（51513271544） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -402,11 +401,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 14:12 | workflow_dispatch | work/1224-cap-weekly | success | #32（51515658783） | 1分53秒 |
 | 2026-12-24 14:08 | workflow_dispatch | work/1224-cap-weekly | success | #31（51515011050） | 1分55秒 |
 | 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #30（51506167353） | 1分52秒 |
 | 2026-12-24 01:48 | workflow_dispatch | work/1223-aly-axe | success | #29（51386283951） | 1分59秒 |
 | 2026-12-21 12:24 | workflow_dispatch | work/1221-wac | success | #28（50720993798） | 2分17秒 |
-| 2026-12-21 11:02 | workflow_dispatch | work/1221-wac | success | #27（50711514051） | 0分37秒 |
 
 ## security-check.yml
 

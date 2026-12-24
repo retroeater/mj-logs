@@ -138,17 +138,22 @@ Chat-Ref: CHAT-1224-PCR-16
 - 許容するものの全項目に元の決定の節: 3回のレビューで、全項目に出典の節があり実在することを確かめた。
 - 今ある決定と食い違わない: 手順1とレビューの観点3・4で食い違いは見つからなかった。
 
+### マージ
+
+- `python3 scripts/check_before_merge.py merge` は1回目「origin/cloudflare が HEAD の祖先でない」で止まり、`git merge origin/cloudflare`（docs/logs のほかの指示のログ1件だけ。衝突なし）で取り込んで作業ブランチへ push（6b9b3f2144..2d410e150c）。確かめ直しは「通った（merge）」、送るファイルは4件（`docs/decisions/security.md`・`docs/logs/CHAT-1224-PCR-16.md`・`docs/notes/security.md`・`docs/notes/self-review.md`）。
+- `git push origin work/1224-pcr:cloudflare`: `989bb79238..2d410e150c  work/1224-pcr -> cloudflare`。docs/ だけなので本番のビルドは走らない。
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
 - ブランチ: work/1224-pcr
-- ログ: https://github.com/retroeater/mj/blob/work/1224-pcr/docs/logs/CHAT-1224-PCR-16.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-PCR-16.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-pcr
 - 確認用URL: なし
-- マージ: 未
+- マージ: 済（2d410e150c）
 - issue: なし
 - 判断が必要なこと: なし
-- 未確認の項目: なし
+- 未確認の項目: 許容するものに入れたいが平野さんの決定が見つからなかった項目 1件（書かずに進めた。docs/decisions にはチャット側の判断として記録されている）
 - エラー: なし
 
 <!-- guide-links -->
