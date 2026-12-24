@@ -65,6 +65,67 @@ Chat-Ref: CHAT-1224-YTA-09
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示の末尾・雛形の行・同じ Chat-Ref のコミット・issue の state・他セッションの着手中コメント: 問題なし
+- 未マージの `work/` ブランチとの重なり: 止まる条件（メニューの項目・`generate_yakuman.py` の同じ箇所）に当たるものは無い
+  - `work/1221-top`: `navbar.js` のメニューの末尾・`llms.txt`・`sitemap-pages.xml` に「はじめての方へ」を足している。役満の行とは別の箇所。後から入る側は `test_navbar.py` の件数を直す
+  - `work/1224-srv`: `generate_yakuman.py` の `render_content()` の呼び出しの、こちらが変える行の隣の行（`theme="video"` を外す）。両立する隣り合う行
+  - `work/1224-srv`: `navbar.js` の番組のページの分岐のコメント。「役満の一覧〈#799、未公開〉」と同じ行を変えているので、**このコメント1行だけ公開の変更から外した**（下の「公開のとき」で直す）
+
+### 手順1: 題・説明文・検索欄の文言（マージ済み）
+
+- 題・meta description・検索欄の文言・読み上げを決定のとおりに直した。h1・ヒーローの説明文・noindex は変えていない
+- og:title は「役満 | 番組 | ryoei.pro」のまま（Code の判断）。X のカードは題が絵に重なるので短くし、ほかの番組の一覧と同じ形にそろえた（`docs/notes/ogp.md`「タイトルの決め方」）
+- 生成が止まらないことの確かめ（`check`、#823 の「着手前」）: https://github.com/retroeater/mj/actions/runs/51496709249 は「通りました（224本）」
+- 自己レビュー（新しい文脈のサブエージェント）: 要修正なし。任意2件は、手順2で消える表記と、共有の部品に及ぶ文言なので直さない
+- テスト: Python 4,496件・JS 607件とも OK。check-assets は success（https://github.com/retroeater/mj/actions/runs/51496997800 ）
+- マージの範囲: `8d1833caf2..526f4e9128`。Workers Builds は success、マージで起動した再生成（https://github.com/retroeater/mj/actions/runs/51497234894 ）も success。本番の `/yakuman/` は新しい題と検索欄の文言で、noindex が付いている（curl）
+
+### 手順2: 公開の変更（作業ブランチだけ。マージしていない）
+
+- noindex を外して自分自身の canonical を付け、メニューの放送対局のすぐ下・`sitemap-pages.xml`・`llms.txt` に載せた。「未公開」と書いた文書・コメント・テストを直した
+- 生成物 `yakuman/index.html` の cloudflare との差は、noindex が消えて canonical が付いた2行だけ（再生成 https://github.com/retroeater/mj/actions/runs/51497407081 ）
+- 自己レビュー（別の新しい文脈のサブエージェント）: 要修正なし。任意4件（生成物に noindex が無いことの検査、文書の件数・列挙の3か所）はすべて直した
+- テスト: Python・JS とも全件 OK。check-assets の結果は下の「検査」
+- プレビューでの確かめ（headless Chrome、360・390・1280px）: メニューは20行で、「動画」の面に放送対局・役満・帰り道・プロテスト・Mつく・女流勉強会の順。役満のページでは「役満」に今いる印が付く。連盟プロのページのメニューから役満を押すと開く。横のはみ出し・JS のエラーなし。noindex なし、canonical は `https://ryoei.pro/yakuman/`
+- 公開中のページで変わるのは、メニューの1行だけ（ページが読むファイルの変更は `navbar.js`・`navbar.min.js` の1行だけ）
+- 画像: `docs/logs/CHAT-1224-YTA-09/` の `menu-360.jpg`・`menu-390.jpg`・`menu-1280.jpg`・`page-360.jpg`・`page-390.jpg`・`page-1280.jpg`
+
+### `マージ可 CHAT-1224-YTA-09` を受けたときにすること
+
+1. `git fetch` して `origin/cloudflare` を取り込む。`work/1224-srv` が先に入っていれば、`generate_yakuman.py` は両方の行を残す。その後、`navbar.js` のコメントの「〈#799、未公開〉」を「〈#799〉」に直し、`python3 scripts/build_js_min.py` を流す（`work/1224-srv` が未マージなら直さずに、報告に残しとして書く）
+2. シートを使う実行が無いことを見て、作業ブランチで役満を作り直す（`regenerate-page.yml`、`target_page=yakuman`）
+3. 在籍者以外の動画が0本であることを確かめる: 作業ブランチで `update-live-channel.yml` を `apply=false` で手動実行し（書かない）、段「番組「役満」 在籍者以外の動画を調べる」の本数を見る。1本でもあれば、マージせずに動画ID を報告する。手順2と3の間にシートが変わりうるので、2の後に3を行い、ページの本数がその段の「掲載 Y」の本数と合うことも見る（見られなくなった動画の分だけ少ないのはよい）
+4. テスト全件・check-assets をやり直し、`check_before_merge.py merge` を通してマージする
+5. 公開後の確かめ（#823）: Workers Builds の結果、本番のページが 200 で noindex が無い（応答ヘッダの `x-robots-tag` も）、本番の `navbar.min.js`・`sitemap-pages.xml`・`llms.txt` に URL がある、headless Chrome でメニューから開ける
+6. #799・#823 に公開した日とマージの SHA を書く。#799 はシートの「掲載」の空欄の行が残っていれば閉じない。#823 は平野さんの確かめ（実機・Search Console・X と LINE のカード）が残る間は開けておく
+
+### 検査
+
+- 手順2の最後の版 1a81cec345 で check-assets は success（https://github.com/retroeater/mj/actions/runs/51497613692 ）。その後に足したのはこのログと画像だけ
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1224-yta-pub
+- ログ: https://github.com/retroeater/mj/blob/work/1224-yta-pub/docs/logs/CHAT-1224-YTA-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-yta-pub
+- 確認用URL: https://ryoei.pro/yakuman/ （手順1まで。新しい題と検索欄。未公開のままで、メニューには無い）。公開後のメニューの見え方は `docs/logs/CHAT-1224-YTA-09/` の画像
+- マージ: 手順1は済（526f4e9128）、手順2（公開）は未（平野さんの判断待ち）
+- issue: #823（公開の条件と効果の見方を書いた。開けたまま）・#799（変更なし）
+- 判断が必要なこと:
+  - `/yakuman/` を公開してよいか。2026-12-25 の朝の運行の後に、次の2つを見てから `マージ可 CHAT-1224-YTA-09` と書けば、Code がマージして公開する（することは `## 経過` にある）
+    1. 常設 issue「役満の在籍者以外の動画」が無いか、閉じている。開いていて動画が並んでいれば、シート「役満」でその行の「掲載」を N にしてから書く（1本でも残っていれば、Code はマージせずに動画ID を報告する）
+    2. iPhone で https://ryoei.pro/yakuman/ を開き、検索欄に「選手名・役満で検索」と出て、見え方・操作に崩れが無い
+- 未確認の項目:
+  - 平野さんの実機での見え方（headless Chrome のプレビューでは360・390・1280px で崩れなし）
+  - 仮置き: og:title は「役満 | 番組 | ryoei.pro」（X などのカードに出る題。`<title>` より短い）／ほかの案: `<title>` と同じ長い題にする／戻し方: `scripts/generate_yakuman.py` の `META` の `og_title` を消す
+  - `navbar.js` のコメント1行の「未公開」は、未マージの `work/1224-srv` が同じ行を変えているため残した（表示には関係しない）。公開のマージのときに直す
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
