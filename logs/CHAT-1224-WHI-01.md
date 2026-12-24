@@ -116,6 +116,12 @@ Chat-Ref: CHAT-1224-WHI-01
 | 提案: 一覧と各話の件数を分けて読めない | 直した（同じ行に書いた。名前を2つにするのは前提のとおり） |
 | 提案: 生成済みの HTML でボタンの位置を確かめる検査 | 見送り（ブラウザで実物を確かめた。issue には移していない） |
 
+### 「マージ可」の受け取りとマージ
+
+- 2026-12-25 00:35 JST ごろ、平野さんから `マージ可 CHAT-1224-WHI-01` を受け取った（案A: この指示を先にマージし、work/1221-top が取り込むときに両方を残す）
+- origin/cloudflare（fce674f220）を衝突なしで取り込んだ。間に #828（カレンダーの行ごとの計測 `calendar-*`）が同じ部品に入っていたが、別の関数で、両方が残った
+- 取り込み後のやり直し: Worker 21件・JS 637件・Python 218ファイル 4554件が成功。ローカルのブラウザで送る本文も前と同じ
+
 ## 報告
 
 - 状態: 判断待ち
@@ -136,10 +142,10 @@ Chat-Ref: CHAT-1224-WHI-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 2408da9e）: https://github.com/retroeater/mj-logs/tree/main/guide/2408da9e
+ガイド文書（この版を写した時点の最新、mj fce674f2）: https://github.com/retroeater/mj-logs/tree/main/guide/fce674f2
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/348f2a8c.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fce674f2/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/fce674f2.md

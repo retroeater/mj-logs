@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 00:38 JST
+- 書き出した時刻: 2026-12-25 00:42 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 00:36 | workflow_dispatch | work/1224-whi | in_progress | #3445（51616229925） |  |
+| 2026-12-25 00:41 | workflow_dispatch | work/1224-ttk | in_progress | #3446（51617033340） |  |
+| 2026-12-25 00:36 | workflow_dispatch | work/1224-whi | success | #3445（51616229925） | 2分27秒 |
 | 2026-12-25 00:33 | workflow_dispatch | work/1224-jwi | success | #3444（51615683633） | 1分26秒 |
 | 2026-12-25 00:32 | workflow_dispatch | work/1224-jwi | success | #3443（51615554112） | 1分29秒 |
 | 2026-12-25 00:27 | workflow_dispatch | work/1224-jwi | success | #3442（51614703564） | 1分33秒 |
-| 2026-12-25 00:24 | workflow_dispatch | work/1224-kld | success | #3441（51614186606） | 2分23秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 00:37 | check_run | cloudflare | skipped | #5503（51616380169） | 0分01秒 |
-| 2026-12-25 00:35 | check_run | cloudflare | skipped | #5502（51616137895） | 0分06秒 |
-| 2026-12-25 00:35 | check_run | cloudflare | skipped | #5501（51616124134） | 0分10秒 |
-| 2026-12-25 00:35 | check_run | cloudflare | skipped | #5500（51616118618） | 0分01秒 |
-| 2026-12-25 00:33 | check_run | cloudflare | skipped | #5499（51615808858） | 0分09秒 |
+| 2026-12-25 00:41 | check_run | cloudflare | skipped | #5510（51617010717） | 0分01秒 |
+| 2026-12-25 00:40 | check_run | cloudflare | skipped | #5509（51617004787） | 0分01秒 |
+| 2026-12-25 00:40 | check_run | cloudflare | skipped | #5508（51616986701） | 0分01秒 |
+| 2026-12-25 00:40 | check_run | cloudflare | skipped | #5507（51616915285） | 0分01秒 |
+| 2026-12-25 00:40 | check_run | cloudflare | skipped | #5506（51616899185） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -305,11 +305,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 00:41 | issues | cloudflare | in_progress | #85（51617080755） |  |
+| 2026-12-25 00:41 | issues | cloudflare | in_progress | #84（51617077026） |  |
 | 2026-12-24 16:54 | issues | cloudflare | success | #83（51540135813） | 1分15秒 |
 | 2026-12-24 12:56 | issues | cloudflare | success | #82（51504728472） | 1分14秒 |
 | 2026-12-24 10:35 | issues | cloudflare | success | #81（51483757551） | 1分38秒 |
-| 2026-12-24 09:42 | issues | cloudflare | success | #80（51475473105） | 1分17秒 |
-| 2026-12-24 09:42 | issues | cloudflare | success | #79（51475470877） | 1分25秒 |
 
 ## regenerate-page.yml
 
@@ -318,12 +318,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 00:34 | push | cloudflare | in_progress | #1772（51615964252） |  |
+| 2026-12-25 00:34 | push | cloudflare | failure | #1772（51615964252） | 4分40秒 |
 | 2026-12-25 00:27 | push | cloudflare | failure | #1771（51614666391） | 3分45秒 |
 | 2026-12-25 00:20 | workflow_dispatch | work/1224-jwi | success | #1770（51613618393） | 9分19秒 |
 | 2026-12-25 00:19 | workflow_dispatch | work/1224-jwi | success | #1769（51613373777） | 1分08秒 |
 | 2026-12-24 23:58 | workflow_dispatch | work/1224-jsy | success | #1768（51609807624） | 0分36秒 |
 
+- #1772 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 - #1771 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 
 ## regenerate-saikyo.yml
