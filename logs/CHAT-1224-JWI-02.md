@@ -108,6 +108,12 @@ Chat-Ref: CHAT-1224-JWI-02
 
 - 直した後の確かめ: 上の864通りの比べを流し直して差 0件（レビューも別の1,820通りで差 0件）。Python 4,572件・Worker 439件が成功
 
+### cloudflare の取り込みとマージの前
+
+- 取り込みで `style.min.css` だけが衝突（docs/notes/branch-operations.md のとおり `style.css` から作り直した）。取り込みの後に、テスト全件（Python 4,577・ページの JS 663・Worker 439）が成功し、公開の変更を入れた写しでのリハーサルもやり直して止まらない
+- run 51686747729（成績・AI 検索・pro/ の10対象、`dry_run`）: 再生成で変わったファイル 0件。比べる側の終了コード 1 は、cloudflare にまだ `ask_data_jpml` が無いため
+- run 51686744535（`check-assets.yml`、e494099fa8）: success
+
 <!-- guide-links -->
 ---
 
