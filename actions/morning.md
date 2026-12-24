@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 12:26 JST（見た範囲: 2026-12-23 10:26 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 12:30 JST（見た範囲: 2026-12-23 10:30 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-23 10:25 fetch-gsc.yml failure（workflow_dispatch・work/1223-gsi）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51218263938
 - 2026-12-23 11:47 dependabot-updates failure（dynamic・cloudflare）ジョブ「Dependabot」 https://github.com/retroeater/mj/actions/runs/51231465826
 - 2026-12-23 12:01 regenerate-page.yml failure（workflow_dispatch・work/1223-aut-sheets）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51233633023
 - 2026-12-23 12:12 research-candidates.yml cancelled（workflow_dispatch・work/1223-cap-batch） https://github.com/retroeater/mj/actions/runs/51235314789
@@ -34,9 +33,7 @@
 - 2026-12-24 11:21 regenerate-page.yml failure（workflow_dispatch・work/1224-srv）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51490747479
 - 2026-12-24 11:42 regenerate-page.yml failure（workflow_dispatch・work/1224-srv）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51493781291
 - 2026-12-24 11:55 check-assets.yml failure（workflow_dispatch・work/1224-mbf-menu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51495815191
-- 2026-12-24 12:25 check-assets.yml in_progress（workflow_dispatch・work/1224-snr） https://github.com/retroeater/mj/actions/runs/51500158842
-- 2026-12-24 12:25 check-assets.yml in_progress（workflow_dispatch・work/1224-gdi-iphone） https://github.com/retroeater/mj/actions/runs/51500170008
-- 2026-12-24 12:25 research-candidates.yml in_progress（workflow_dispatch・work/1224-cap-profile） https://github.com/retroeater/mj/actions/runs/51500208333
+- 2026-12-24 12:29 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51500815109
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -44,7 +41,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-24 09:56 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 7分37秒（直近20回の中央値 1分31秒） https://github.com/retroeater/mj/actions/runs/51477747761
+- 2026-12-24 09:56 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 7分37秒（直近20回の中央値 1分15秒） https://github.com/retroeater/mj/actions/runs/51477747761
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 

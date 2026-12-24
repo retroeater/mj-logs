@@ -1,7 +1,7 @@
 # CHAT-1224-SNU-30
 
 - 着手日時: 2026-12-24
-- 対象issue: 着手時になし
+- 対象issue: #824（この指示で起票）
 - ブランチ: work/1224-snu
 - 着手時HEAD: 526f4e9128
 
@@ -89,6 +89,46 @@ Chat-Ref: CHAT-1224-SNU-30
 - ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-SNU-30.md?v=<SHA> だけ）で書く
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
+
+## 経過
+
+### 1. 着手前の確認（2026-12-24）
+
+- 同じ Chat-Ref のコミット: なし。`SNU` は SNU-28・29 と同じチャットの続き。雛形の4行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 同じ目的の issue: open・closed とも無し（検索8通り）。#824 を起票し、着手中を書いた
+- 0章ゲート: 新しい依存・ワークフロー・`_headers` の許可は要らない（ABEMA の画像の配信元は最強戦の卓のページで許可済み）
+
+### 2. 「メンバー限定」の印を出している場所と、決めた記録
+
+| 場所 | コード | 決めた記録 |
+|---|---|---|
+| live/ トップの段のカード | `generate_live_pages.page_tile()` | live-page-design.md 2-9（LV-26・LV-27） |
+| live/ トップの行（検索・絞り込み） | `assets/live.js` の `buildRow()` | 同上、live.md 2026-12-06（#695、札は日付に続ける） |
+| live/ 期のページの行・タイトル戦のページの期の行 | `build_page_row()`・`build_title()` | 同上 |
+| live/ 個別のヒーロー・動画のカード・「他の対局」のカード | `build_individual()`・`build_video_card()`・`build_page_card()` | 2-9（LV-26） |
+| live/ トップの絞り込み「公開」の値 | `FILTER_LABELS` | live.md 2026-12-07（CHAT-1207-FLT-03） |
+| title/ 期ページの決勝ライブ・決勝動画 | `generate_title_pages.video_item_html()`、`.mj-title-video-badge` | title.md（印の色は CHAT-1104-TTL-04 の節） |
+| pro/ 個別の「放送対局」「番組」の行、比較ページの「2人が出た放送対局」 | `generate_pro_pages.live_row()`・`assets/pro.js` の `sharedRow()` | pros.md（PRP-21 の L3、#695 の節） |
+| study/ の一覧のカード・ヒーロー（今のデータでは0件） | `lib/study.py` | live.md 2026-10-17（CHAT-1017-LVP-06 の共通の部品）、study.md（メンバー限定と分かるようにする） |
+| 共通の部品・CSS | `scripts/lib/members.py`、`style.css` の `.mj-members`・`.mj-members-overlay` | 同上 |
+
+有料の鍵（note）: `generate_pro_pages.paid_title()`・`.mj-pro-paid`（pros.md 2026-12-09）。トップ index.html の記事の行も同じ関数。
+
+公開のカレンダー・AI 検索の答え・役満・プロテスト・帰り道には「メンバー限定」の札は無い（内部の判定・確認用の文面だけ）。
+
+### 3. 未マージの work/ との重なり
+
+- `work/1224-srv`（CHAT-1224-SRV-101、判断待ち）が、`style.css` の `.mj-members` の規則（live/・pro/ の両方の節）、`scripts/lib/members.py` の冒頭の説明、live-page-design.md の「ラベルの色」の行を変えている。同じ行に当たるのはこの3つだけなので、**この3つだけ外して進める**（使われなくなる CSS と説明が残る。srv のマージの後に消す）。鍵は新しい部品とクラスで作るので、srv とは当たらない
+- `work/1223-gmf` は `style.css` に `.mj-members-overlay ~ …` の規則を足している（消す対象に入れていないので当たらない。鍵に替わると、その規則は当たる要素が無くなるだけ）
+- ほか（1204-prp-nenpyo・1224-mbf-menu・1223-tds・1223-snu-page・1221-top）は別の箇所
+
+### 4. 最強戦の卓の一覧のデータの置き場
+
+最強戦の生成（`generate_saikyo_pages.py`）が `saikyo/rows.json` に書き、`assets/live.js` が開いたときに読む。
+
+- 卓のページと同じ生成・同じコミットで書くので、最強戦だけ作り直した日も、行き先の無い行・古い行が出ない（live/ の生成に持たせると、live/ を作り直すまで遅れる）
+- live/ の生成が読むのは、絞り込みの「年」のチップに足す最強戦だけの年（2011〜2013年）だけ
+- 動画のある卓は 639（卓のページ 666 のうち。指示文は約600）。出場者はどの卓も4人
 
 <!-- guide-links -->
 ---
