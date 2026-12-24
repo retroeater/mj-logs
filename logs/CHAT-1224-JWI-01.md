@@ -123,6 +123,32 @@ Chat-Ref: CHAT-1224-JWI-01
 - 全ページの新旧の比べ（`all`・dry_run・compare_ref origin/cloudflare、2d502cfbc4）: run 51613618393 success。jwrc/・wrcr/・jpml/・ほかの大会・pro/・workers/ask の差は0件。この後のコードの変更は警告の文の切り方だけ
 - 差ありと出た2件は `quiz/2027-01-08/index.html`（4行）と `quiz/ogp/2027-01-08-e4205b21.png`（片方だけ）。この変更の差ではない: ワークフローが字体（`OGP_FONT`）を渡すのは本体の生成の段だけで、比べる側の生成（段「生成物の差を実行サマリに出す」）には渡らないため、日付が変わって増えた1日分の画像を比べる側だけ描けない。この変更の入っていない cloudflare の再生成（0380412538）も同じ `2027-01-08-e4205b21.png` を作っている。止まる条件に当たらない
 
+### マージと本番
+
+- origin/cloudflare が進んでいたので取り込んだ（fce674f220。衝突なし）。取り込んだ後に検査し直した: Python 4,554件・JS 635件 OK、check-assets run 51615683633（fce674f220）success。cloudflare との差は予定した11ファイルだけ
+- `git merge -F -` は標準入力を読めずに失敗し、取り込む前のコミットで check-assets（run 51615554112）を1回余分に起動した。結果は使っていない
+- `check_before_merge.py merge` を通して `git push origin work/1224-jwi:cloudflare`: `4ce3ac229e..fce674f220`
+- check-runs（fce674f220）: Workers Builds の mj・mj-ask・mj-hit とも success
+- push で動いた全ページの再生成（run 51615964252）: 生成とコミット（8f2d06f3cd）は成功。変わったのは `wayhome/` の2ページと `sitemap-wayhome.xml` だけで、成績のページと AI 検索のデータの差は無い。検算はこの run でもすべて0件
+- この run の結論は failure。落ちたのは最後の段「写真が読めない人を報告」（X の写真1件の404。生成と push の後に知らせるための段）で、この変更の前の2回（run 51614666391・51539935774）も同じ段で failure
+- #365 に結果をコメントした（閉じていない。本文・ラベルはそのまま）: https://github.com/retroeater/mj/issues/365#issuecomment-8038187500
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-jwi（クラウドセッションに割り当てられた名前は使わず、指示文のとおり）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-JWI-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-jwi
+- 確認用URL: なし（ページの見た目・中身は変わらない）
+- マージ: 済（fce674f220）
+- issue: #365（結果をコメント。閉じていない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 今のシートの検算（`check`、run 51613373777）: WRC 1,770行・WRC-R 661行とも、合計の食い違い0件、順位の重複・欠番と通過の範囲の途切れ0件。JPMLリーグは行がまだ無く、実データでは確かめていない（作り物の行のテストだけ）。第1期の行を貼ったときの `check` で分かる
+  - 「WRCR」シートの「合計」が数式の列かは、記録に無くここからは見ていない（数式にする決定は「JWRC」だけ）。次に WRC-R の期を貼るときに、平野さんが「合計」のセルを1つ見れば分かる
+  - 手順の文書は `docs/notes/league-term-update.md`。実際の期の反映ではまだ使っていない（次の期で使う）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

@@ -1,13 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 00:42 JST（見た範囲: 2026-12-23 22:42 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 00:46 JST（見た範囲: 2026-12-23 22:46 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-23 22:40 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals） https://github.com/retroeater/mj/actions/runs/51346276411
-- 2026-12-23 22:43 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」「comment」 https://github.com/retroeater/mj/actions/runs/51346894912
 - 2026-12-24 02:57 regenerate-page.yml failure（workflow_dispatch・work/1224-prp-top）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51400610140
 - 2026-12-24 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「xcyber / fetch」「builds / patrol」 https://github.com/retroeater/mj/actions/runs/51413361502
 - 2026-12-24 08:58 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51468482956
@@ -30,9 +28,8 @@
 - 2026-12-24 16:52 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51539935774
 - 2026-12-25 00:27 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51614666391
 - 2026-12-25 00:34 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51615964252
-- 2026-12-25 00:41 check-assets.yml in_progress（workflow_dispatch・work/1224-ttk） https://github.com/retroeater/mj/actions/runs/51617033340
-- 2026-12-25 00:41 mark-issue-events.yml in_progress（issues・cloudflare） https://github.com/retroeater/mj/actions/runs/51617077026
-- 2026-12-25 00:41 mark-issue-events.yml in_progress（issues・cloudflare） https://github.com/retroeater/mj/actions/runs/51617080755
+- 2026-12-25 00:43 check-assets.yml failure（workflow_dispatch・work/1224-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51617371796
+- 2026-12-25 00:45 check-assets.yml in_progress（workflow_dispatch・work/1224-lgk） https://github.com/retroeater/mj/actions/runs/51617675453
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -48,7 +45,6 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1224-JWI-01.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-JWI-01.md
 - CHAT-1224-TTK-01.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TTK-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -101,7 +97,6 @@
 - CHAT-1224-YTA-09（着手 2026-12-24） 番組「役満」/yakuman/ の題と検索欄の文言を直してマージし、公開（#823）の変更を作業ブランチに用意して、公開のマージの手前で止まる／判断: `/yakuman/` を公開してよいか。2026-12-25 の朝の運行の後に、次の2つを見てから `マージ可 CHAT-1224-YTA-09` と書けば… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-YTA-09.md
 - CHAT-1224-WKP-87（着手 2026-12-24） 毎朝の見回り（builds / patrol）が、本番ビルドの動かないコミットを10分待つのを直す（#564）／判断: この指示を取り下げてよいか。推奨は取り下げ。同じ直しが、この指示より前に CHAT-1224-AUT-12 で cloudflare に入っていて、することが… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-WKP-87.md
 - CHAT-1211-WKP-52（着手 2026-12-11） check-assets を「マージ前の1回」に替えられるかと、毎朝・毎週・毎月の運行の本ごとの内訳・削減の余地を調べる（調査だけ、#564・#298）／判断: 案A: check-assets を「マージ前の1回」（作業ブランチでの手動実行）にし、mj-git-guard で「success の実行が無ければ clo… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-WKP-52.md
-- CHAT-1224-WHI-01（着手 2026-12-24） 帰り道の「再生」「決勝戦を見る」のクリックを自ドメインの計測で数え、帰り道の改善案20個への回答を記録する／判断: 未マージの work/1221-top（/start/ の公開、判断待ち）と計測のファイルが衝突し、止まる条件に当たった。どちらも名前を足しただけで、両方を残… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-WHI-01.md
 - CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TOP-118.md
 - CHAT-1224-TDS-03（着手 2026-12-24） 個人成績の説明文の「現鳳凰位」「現女流桜花」を、「タイトル」シートの最新の優勝者から取る形に直す（CHAT-1224-TDS-02 の続き）／判断: マージの可否は「可」と受けた（2026-12-25）。下の問いが残っていたので、マージせずに返した。続きは指示文で受ける。続きの指示文に、下の問いの答えと、`… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TDS-03.md
 - CHAT-1224-LGK-01（着手 2026-12-24） log/ の検索を直す（複数の語・「新宿駅」・表記ゆれ・0件のときの案内・駅名と投稿者名で絞り込む）／判断: プレビューを見て、マージしてよいか。店の数は見込みの14語すべてと一致し、描き直しは基準内（1字ごとの中央値 98〜161ms、基準 200ms）。前後の画像… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-LGK-01.md
@@ -129,7 +124,7 @@
 
 ## 14. 指示の週の集計（着手日〈JST〉で昨日までの7日ごと。判断待ちは、続きの有無に関わらず状態が「判断待ち」のもの。「マージだけ」は、判断待ちの続きで題に「マージ」がある指示の数で、直しを兼ねるものも含む目安）
 
-- 直近7日（12/18〜12/24）: 指示 425本・判断待ち 136本（32%）・マージだけ 64本
+- 直近7日（12/18〜12/24）: 指示 425本・判断待ち 135本（32%）・マージだけ 64本
 - その前の7日（12/11〜12/17）: 7日そろわない（控えの無い日がある）
 
 ## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シートは run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）

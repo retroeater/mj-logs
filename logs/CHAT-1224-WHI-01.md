@@ -121,21 +121,29 @@ Chat-Ref: CHAT-1224-WHI-01
 - 2026-12-25 00:35 JST ごろ、平野さんから `マージ可 CHAT-1224-WHI-01` を受け取った（案A: この指示を先にマージし、work/1221-top が取り込むときに両方を残す）
 - origin/cloudflare（fce674f220）を衝突なしで取り込んだ。間に #828（カレンダーの行ごとの計測 `calendar-*`）が同じ部品に入っていたが、別の関数で、両方が残った
 - 取り込み後のやり直し: Worker 21件・JS 637件・Python 218ファイル 4554件が成功。ローカルのブラウザで送る本文も前と同じ
+- 検査 `check-assets.yml` の手動実行（run 51616229925、8e467ce94a）は success。その間に進んだ cloudflare（生成物の3ファイルだけ）を取り込み、計測の検査40件をやり直して成功
+- cloudflare への push: `8f2d06f3cd..b6a246fee9`
+
+### 手順3: 本番の確かめ（件数は増やしていない）
+
+- check-runs: `Workers Builds: mj`・`mj-hit` とも success（b6a246fee9）。本番の `assets/hit.min.js` はコミットした版と一致
+- 本番の /wayhome/ と /wayhome/0OPca1Bl5xk.html を Playwright で開き、送信を途中で止めて本文だけを見た: 2つのボタンで `wayhome-play`・`wayhome-final`（値は名前・系統・幅の3つだけ）。/mtsuku/・/study/・/exam/ は何も送らない。`/hit` への通信は0件
+- 本番の受け口: `Origin` なしの `wayhome-play` → 403、一覧に無い名前 → 400、GET → 405（どれも本文なし）
+- 新しい名前を本番の受け口が受けること: 受けると必ず1件数えるので、直接は送っていない。デプロイが success になったコミットの `parseHit()` に2つの名前を通すと受け、一覧に無い名前は外れた
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1224-whi
-- ログ: https://github.com/retroeater/mj/blob/work/1224-whi/docs/logs/CHAT-1224-WHI-01.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-WHI-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-whi
-- 確認用URL: なし（見た目の変化なし。プレビューは見ておらず、ローカルの配信で送る本文を確かめた）
-- マージ: 未（平野さんの判断待ち）
-- issue: #827（起票）、#800・#654（コメント）
-- 判断が必要なこと:
-  - 未マージの work/1221-top（/start/ の公開、判断待ち）と計測のファイルが衝突し、止まる条件に当たった。どちらも名前を足しただけで、両方を残せば検査は通る。案A: この指示を先にマージし、work/1221-top が後で取り込むときに両方を残す（すぐ数え始められる）／案B: work/1221-top のマージを待ってから、この指示を合わせてマージする（数え始めがその分遅れる）。推奨は案A。案A なら、このセッションへ `マージ可 CHAT-1224-WHI-01` と書けば進める
+- 確認用URL: なし（見た目の変化なし。本番の /wayhome/ と各話1ページで送る本文を確かめた）
+- マージ: 済（b6a246fee9）
+- issue: #827（起票。案1・5・8 と未定の案が残るので開けたまま）、#800・#654（コメント）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - 本番の受け口が新しい名前を受けることと、本番のページで送る本文（マージの後に Code が確かめる）
-  - 検査 `check-assets.yml` の手動実行（マージの直前に Code が行う）
+  - 本番の D1 に `wayhome-play`・`wayhome-final` の行が入ること（受け口に送ると件数が増えるため試していない）。2026-12-27 ごろに予定されている月次の集計の手動実行か、D1 の Console の `SELECT * FROM daily_counts WHERE name LIKE 'wayhome-%';` で行が出れば済む
+  - work/1221-top（#771）は次に cloudflare を取り込むとき、計測のファイルが衝突する。両方の名前を残せばよい（経過「止まる条件に当たった」）
   - 仮置き: 月次のコメントには2つの名前を出さず、CSV だけで読む／ほかの案: コメントに行を足す／戻し方: `scripts/fetch_hit_counts.py` の `summarize`・`comment_text` に足す
 - エラー: なし
 
