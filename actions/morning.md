@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 16:49 JST（見た範囲: 2026-12-23 14:49 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 16:52 JST（見た範囲: 2026-12-23 14:52 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,7 +10,6 @@
 - 2026-12-23 22:31 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51344567439
 - 2026-12-23 22:40 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals） https://github.com/retroeater/mj/actions/runs/51346276411
 - 2026-12-23 22:43 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」「comment」 https://github.com/retroeater/mj/actions/runs/51346894912
-- 2026-12-24 02:04 check-assets.yml failure（workflow_dispatch・work/1223-aut-daily）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51389552533
 - 2026-12-24 02:57 regenerate-page.yml failure（workflow_dispatch・work/1224-prp-top）ジョブ「regenerate」：生成に失敗したページを飛ばしました: pro_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51400610140
 - 2026-12-24 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「xcyber / fetch」「builds / patrol」 https://github.com/retroeater/mj/actions/runs/51413361502
 - 2026-12-24 08:58 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51468482956
@@ -30,7 +29,6 @@
 - 2026-12-24 14:00 check-assets.yml failure（workflow_dispatch・work/1224-snu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51513819660
 - 2026-12-24 14:06 check-assets.yml failure（workflow_dispatch・work/1224-cap-weekly）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51514669598
 - 2026-12-24 14:58 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51522250412
-- 2026-12-24 16:46 check-assets.yml in_progress（workflow_dispatch・work/1223-snu-page） https://github.com/retroeater/mj/actions/runs/51539038949
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -38,7 +36,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-24 09:56 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 7分37秒（直近20回の中央値 2分03秒） https://github.com/retroeater/mj/actions/runs/51477747761
+- 2026-12-24 09:56 regenerate-page.yml success（workflow_dispatch・cloudflare）所要 7分37秒（直近20回の中央値 2分04秒） https://github.com/retroeater/mj/actions/runs/51477747761
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 

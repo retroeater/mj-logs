@@ -69,6 +69,53 @@ Chat-Ref: CHAT-1224-SNU-31
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認（0章ゲート）
+
+- 指示欄の末尾は指示文の最後の行と一致。cloudflare に `saikyo/rows.json` あり（貼る時機の前提を満たす）
+- 同じ Chat-Ref のコミットなし。`SNU` は同じセッションの続き。#822・#824 は open で、着手中のコメントはどちらも自分のもの
+- 冒頭の雛形の行に欠けなし
+- 未マージの work/ との重なり: 手順2・3とも、同じ行・関数・節を変えているものは無い
+  - `work/1223-tds`: generate_saikyo_pages.py の `write_menu()`・`docs/decisions/saikyo.md`・saikyo-page-design.md。今回の関数（`related_tables()`・`build_near_matches()`・`build_lineup_rows()`）とは別
+  - `work/1204-prp-nenpyo`・`1221-top`・`1224-mbf-fold`: style.css の別の規則
+  - `work/1223-gmf`: style.css に `.mj-members-overlay ~ .mj-video-watched` の規則を足している（手順3で扱う）
+
+### 手順1 合わせ直し
+
+- `scripts/rename_houou.py` を流し、1,986 ファイルを付け替えてコミット → `origin/cloudflare`（d394849225）を取り込み。衝突 656 → `--resolve` の後の残り2件（#822 のコメントの見込みは0件。その後に入った CHAT-1224-SRV-101 と CHAT-1224-SNU-30 が隣の行を変えたため）
+- 残り2件はどちらも隣り合う行の変更で両立するので、両方を残した。解いた後:
+  - `scripts/generate_saikyo_pages.py` `build_table_page_body()` の docstring:
+    > → 出場者の4人 → 司会・実況・解説(ABEMA ブック、無ければ節なし) → 関連動画(related_tables()、無ければ節なし) → 各選手の他の対局。カードを押すとその卓のページ。
+    > 固定バーは置かない(パンくずがあるため、CHAT-1012-ABM-12)。本文は `<main>` を自分で持つ(/live と同じく .mj-video-page が色の変数とヒーローを決める)
+  - `docs/notes/saikyo-page-design.md` の「対局のページ」「卓のページ」: 前後の対局の2行（SNU-29）を残し、その下の「卓のページ」の行とパンくずの行は cloudflare の新しい書き方（ヒーローだけ濃色）にした
+- 圧縮版（`assets/pro.min.js`・`style.min.css`）は作り直した。`rename_houou.py --check` は0件
+- 取り込みで入った検査 `test_press_feedback` に、前後の対局のカードの `:active` が落ちた（押した反応は style.css の1つの節で当てる決まり）。部品の `:active` を消し、その節の一覧に `.mj-saikyo-n-near-link` を足した。色は同じ
+- 再生成: `regenerate-page.yml`（saikyo_pages、run 51538741940、success）→「変更なし」。取り込んだ結果が、取り込んだ後の生成スクリプトの出力と同じ。最初の1回は入力の名前を誤り、起動しなかった
+- その後に cloudflare へ入った CHAT-1224-MBF-10（共通ナビ）も衝突なく取り込んだ
+
+### 手順2 確かめ
+
+cloudflare との差分（`saikyo/`）は 243 ファイルで、見込みと同じ。シートの変化による差分は無い。
+
+| 種類 | 件数 |
+|---|---|
+| 対局のページ: 前後の対局のリンクが足されただけ | 225 |
+| 卓のページ: ファイナルの決勝の関連動画に卓のカード | 7 |
+| 卓のページ: 空の「関連動画」の見出しごと消えた | 11 |
+
+- 有料の鍵は 639 卓のページに残り、`saikyo/rows.json` は cloudflare と同じ
+- ほかの差分: 生成スクリプト・検査2つ・style.css（圧縮版も）・saikyo-page-design.md・docs/decisions/saikyo.md・ログ
+- 390px の明・暗（Chromium）: `/saikyo/2026/20261212.html`（前後の対局 2枚、高さ 111px）・`/saikyo/2026/20261213-s1.html`（日付の後ろの鍵 1つ、関連動画）とも横のはみ出し 0、崩れなし。写真は外部のため代替の絵で見た
+- 全テスト: Python 4,543件 OK（skipped 1）、JS 634件 pass
+- 自己レビュー（別の文脈のサブエージェント、1回。取り込みの差分だけ）: 確定の不具合なし。243ページの前後のリンクは全部実在し、互いに食い違わない
+
+| 指摘 | 扱い |
+|---|---|
+| 提案: ハイコントラスト表示の「枠」の一覧に前後の対局のカードを足す | 見送り（同じく地の色だけの `.mj-ui-card` も入っていない。見た目を変えるので、この指示の範囲外） |
+
+- `docs/logs/CHAT-1223-SNU-29/` の画像を消した
+
 <!-- guide-links -->
 ---
 
