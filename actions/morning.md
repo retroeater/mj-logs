@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 17:26 JST（見た範囲: 2026-12-23 15:26 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-24 19:58 JST（見た範囲: 2026-12-23 17:58 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -30,6 +30,7 @@
 - 2026-12-24 14:06 check-assets.yml failure（workflow_dispatch・work/1224-cap-weekly）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51514669598
 - 2026-12-24 14:58 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51522250412
 - 2026-12-24 16:52 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51539935774
+- 2026-12-24 19:57 check-assets.yml in_progress（workflow_dispatch・work/1224-mbf-okuri） https://github.com/retroeater/mj/actions/runs/51570459820
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -45,7 +46,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1224-MBF-11.md（着手 2026-12-24） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-MBF-11.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -79,58 +80,6 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-23 06:08 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135482569533657371
-  > You can now use your camera and microphone in artifacts! 
-  >
-  > Build apps that follow your movement, respond to your voice, react to music, and more.
-  >
-  > Each artifact asks for access first. Available on web and desktop for all plans (opt-in for Enterprise).
-- 2026-12-23 06:08 JST @claudedevs（返信） https://x.com/claudedevs/status/2135482570972250416
-  > .@maxleiter built this snowboarding game with Claude Opus 5.6, using code and 3D software. You don’t need 5.6 to use the camera or mic in your own artifacts. https://t.co/pnEdkg6Cx1
-  - リンク: https://x.com/ClaudeDevs/status/2135482570972250416/video/1
-- 2026-12-23 07:08 JST @claudeai（投稿） https://x.com/claudeai/status/2135497794446372898
-  > Claude 3D Builds is now in beta. Describe an object, try it out in a simulation, then print it or build it yourself. Here’s what people are already making:
-  >
-  > A winged unicorn toy. Push it along, and the gears make its legs trot and its wings flap. https://t.co/gtSOl9xmiN
-  - リンク: https://x.com/claudeai/status/2135497794446372898/video/1
-  - リンク: https://x.com/claudeai/status/2135497794446372898/video/2
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497796354556313
-  > A design for a pop-up Christmas card, with a tree and a little house inside. https://t.co/g7Sh5Y0c2h
-  - リンク: https://x.com/claudeai/status/2135497796354556313/video/1
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497798241992825
-  > A shy octopus. When your hand gets close, it hides in its shell. https://t.co/8PKmTn8LVT
-  - リンク: https://x.com/claudeai/status/2135497798241992825/video/1
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497799705993541
-  > A design for an aquarium where digital fish look like they're floating in midair, by @_re_pete. Based on OpenGhost by Xander Chin. https://t.co/8vk3XyB5mX
-  - リンク: https://x.com/claudeai/status/2135497799705993541/video/1
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497801761173695
-  > A dragon made with printer paper, scissors and tape. https://t.co/jO4DD6P6Sx
-  - リンク: https://x.com/claudeai/status/2135497801761173695/photo/1
-  - リンク: https://x.com/claudeai/status/2135497801761173695/photo/2
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497804424622165
-  > A design for a mechanical lotus. Twist the ring on the base, and three layers of petals open in a spiral. https://t.co/h1pohcPkaQ
-  - リンク: https://x.com/claudeai/status/2135497804424622165/video/1
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497806341165130
-  > A set of tiny ornaments by @0xaneri, hung on a virtual tree to see how they look. https://t.co/OBK0QcZoHi
-  - リンク: https://x.com/claudeai/status/2135497806341165130/video/1
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497807557697743
-  > A design for a cat climbing wall by @TylerNishida, mocked up in his own home. https://t.co/M2mCJB4b6C
-  - リンク: https://x.com/claudeai/status/2135497807557697743/video/1
-  - リンク: https://x.com/claudeai/status/2135497807557697743/video/2
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497810346922182
-  > A design for a chess set hidden inside The Odyssey, by @0xaneri. The knights are Trojan horses, and the pieces have Greek details like fluted columns. https://t.co/PKdN5G5pul
-  - リンク: https://x.com/claudeai/status/2135497810346922182/video/1
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497812338995303
-  > A design for a wall-mounted LED display case. Pull it apart to see how the pieces fit. https://t.co/dyWX3tTu24
-  - リンク: https://x.com/claudeai/status/2135497812338995303/photo/1
-  - リンク: https://x.com/claudeai/status/2135497812338995303/photo/2
-  - リンク: https://x.com/claudeai/status/2135497812338995303/photo/3
-  - リンク: https://x.com/claudeai/status/2135497812338995303/photo/4
-- 2026-12-23 07:08 JST @claudeai（返信） https://x.com/claudeai/status/2135497814029594905
-  > Claude 3D Builds is in beta on Pro, Max, and Ultra: https://t.co/Wk4ItJgoO3
-  >
-  > What are you going to build?
-  - リンク: https://claude.ai/new/3d-builds
 - 2026-12-23 08:00 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135510706996854821
   > it's snowing on Claude FM ❄️
   >
