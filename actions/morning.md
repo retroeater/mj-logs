@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 04:09 JST（見た範囲: 2026-12-24 02:09 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 04:23 JST（見た範囲: 2026-12-24 02:23 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -30,7 +30,7 @@
 - 2026-12-25 00:34 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51615964252
 - 2026-12-25 00:43 check-assets.yml failure（workflow_dispatch・work/1224-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51617371796
 - 2026-12-25 00:47 check-assets.yml cancelled（workflow_dispatch・work/1224-ttk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51618013726
-- 2026-12-25 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare）ジョブ「live / regenerate / regenerate」 https://github.com/retroeater/mj/actions/runs/51648749576
+- 2026-12-25 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「live / regenerate / regenerate」 https://github.com/retroeater/mj/actions/runs/51648749576
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -149,15 +149,15 @@
 
 ## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シートは run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）
 
-- 候補タブの採否（「状態」が空。「見つからない」を除く）: 941件（A 10・B 28・C 74・D 10・E 183・G 286・H 324・I 2・Q 4・Z 20）（2026-12-24 の時点）
-- 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-24 の時点）
+- 候補タブの採否（「状態」が空。「見つからない」を除く）: 941件（A 10・B 28・C 74・D 10・E 183・G 286・H 324・I 2・Q 4・Z 20）
+- 「記事」シートの確かめ（「表示」が空）: 0件
 - /live の掲載の保留: 7件 https://github.com/retroeater/mj/issues/691
 - ログの毎日確かめる投稿: 11件 https://github.com/retroeater/mj/issues/679
-- 予定表の「掲載」が空: 1,322件（うち今日以降 454件）（2026-12-24 の時点）
-- 帰り道の新しい回（「掲載」が空）: 取得できず（件数が無い）
-- 女流勉強会の新しい回（「掲載」が空）: 取得できず（件数が無い）
-- 最強戦の【3】手動補正で、卓に当たらない行: 0件（2026-12-24 の時点）
-- 結果の反映待ち（決勝・決定戦の翌朝から）: 1件（第21期女流桜花〈決定戦 12/23、リーグの成績も未反映〉）（2026-12-24 の時点）
+- 予定表の「掲載」が空: 1,322件（うち今日以降 454件）
+- 帰り道の新しい回（「掲載」が空）: 0件
+- 女流勉強会の新しい回（「掲載」が空）: 0件
+- 最強戦の【3】手動補正で、卓に当たらない行: 0件
+- 結果の反映待ち（決勝・決定戦の翌朝から）: 2件（第8期WRC-Rリーグ〈決勝 12/24〉・第21期女流桜花〈決定戦 12/23、リーグの成績も未反映〉）
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 
