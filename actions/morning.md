@@ -1,7 +1,7 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 03:45 JST（見た範囲: 2026-12-24 01:45 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: schedule（main）
+- 書き出した時刻: 2026-12-25 04:05 JST（見た範囲: 2026-12-24 02:05 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
@@ -30,6 +30,7 @@
 - 2026-12-25 00:34 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51615964252
 - 2026-12-25 00:43 check-assets.yml failure（workflow_dispatch・work/1224-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51617371796
 - 2026-12-25 00:47 check-assets.yml cancelled（workflow_dispatch・work/1224-ttk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51618013726
+- 2026-12-25 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/51648749576
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -64,10 +65,11 @@
 
 ## 9. 開いている常設 issue（ラベル「種類: 常設」。行頭の【新】は見た範囲に開いた・開き直した・コメントが付いたもの。最終更新は issue の更新日〈JST〉）
 
+- 【新】#829 役満の在籍者以外の動画（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/829
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - 【新】#713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
-- 【新】#691 /live の掲載の保留（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/691
-- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/679
+- 【新】#691 /live の掲載の保留（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/691
+- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - 【新】#545 帰り道の新しい回（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/545
@@ -80,17 +82,36 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-なし
+- 2026-12-24 05:02 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135828462955081861
+  > Claude Code Projects can now message each other.
+  >
+  > Each project has its own context, so when you need something from another one, just ask Claude. It’ll message that project and bring the answer back to your chat.
+  >
+  > Available on Pro, Max and Ultra. https://t.co/JJjXGmjXYz
+  - リンク: https://x.com/ClaudeDevs/status/2135828462955081861/video/1
+- 2026-12-24 05:02 JST @claudedevs（返信） https://x.com/claudedevs/status/2135828464267915491
+  > Claude shows you the first message before it’s sent, and you can turn messaging off for any project in its settings.
+- 2026-12-24 05:03 JST @claudeai（引用） https://x.com/claudeai/status/2135828725987987575
+  > New in Claude widgets on iPhone and Android:
+  >
+  > • Ask Claude Opus 5.6 for a style, and get a widget to match
+  > • Add them to your Lock Screen, Control Center, or the Action button on iPhone
+  > • Change their settings, like city or °F/°C
+  >
+  > Update the Claude app to try them. https://t.co/NMjuTSkEhH
+  - リンク: https://twitter.com/i/status/2132534213522149429
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。行頭の【新】は取得日に初めて現れたエントリ〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
-- 取得できず（接続できず（gaierror））
+- ページの最新のエントリ: 2026-12-22（読めた総数 392件）
+- 2026-12-22 プロジェクト同士でメッセージをやり取りできるようになりました https://claude.com/ja/changelog/projects-can-message-each-other
+  - 分類: 段階 ベータ版／製品 Claude・Claude Code／機能 プロジェクト／プラン 個人
+  > あるプロジェクトから他のプロジェクトにメッセージを送信できるようになりました。Pro、Max、Ultra プランでベータ版として提供しています。
 
 ## 12. Claude の公式ブログ（https://claude.dev/rss.xml の RSS。公開日が取得日〈JST〉の3日前以降の記事を古い順に。行頭の【新】は取得日に初めて現れた記事〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はフィードの最新の記事の日付と読めた総数。「なし」は対象の記事なし、「取得できず」は取れなかった日）
 
 - フィードの最新の記事: 2026-12-21（読めた総数 25件）
-- 2026-12-21 Getting the most out of Opus 5.6 https://claude.dev/blog/getting-the-most-out-of-opus-5-6/
-  > How to hand Opus 5.6 bigger jobs, work from drawings and screenshots, and keep long runs in check.
+- なし
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
@@ -130,8 +151,8 @@
 
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 941件（A 10・B 28・C 74・D 10・E 183・G 286・H 324・I 2・Q 4・Z 20）（2026-12-24 の時点）
 - 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-24 の時点）
-- /live の掲載の保留: 6件（2026-12-24 の時点） https://github.com/retroeater/mj/issues/691
-- ログの毎日確かめる投稿: 11件（2026-12-24 の時点） https://github.com/retroeater/mj/issues/679
+- /live の掲載の保留: 7件 https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 11件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 1,322件（うち今日以降 454件）（2026-12-24 の時点）
 - 帰り道の新しい回（「掲載」が空）: 取得できず（件数が無い）
 - 女流勉強会の新しい回（「掲載」が空）: 取得できず（件数が無い）
@@ -140,14 +161,14 @@
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 
-- 11件（うち直近24時間 11件、本文・リンクに語が見つからない 0件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51413361502
+- 11件（うち直近24時間 0件、本文・リンクに語が見つからない 0件）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51648749576
 
 ## 17. 脅威情報（直近72時間に公開・更新された項目の件数。情報源は番号で書き、中身はここに書かない。取得は run-daily.yml のジョブ xcyber。「取得できず」は取れなかった日で、0件とは別）
 
-- 情報源1: 直近72時間 1件・一番新しい項目 2026-12-22（全269件）
+- 情報源1: 直近72時間 1件・一番新しい項目 2026-12-24（全269件）
 - 情報源2: 直近72時間 1件・一番新しい項目 2026-12-22（全30件）
 - 情報源3: 直近72時間 0件・一番新しい項目 2026-12-09（全10件）
 - 情報源4: 直近72時間 0件・一番新しい項目 2026-12-18（全20件）
 - 情報源5: 直近72時間 0件・一番新しい項目 2026-12-18（全100件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51413361502
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51648749576
