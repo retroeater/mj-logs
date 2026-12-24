@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 04:23 JST
+- 書き出した時刻: 2026-12-25 08:02 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -321,11 +321,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 08:00 | workflow_dispatch | work/1224-jwi-jpml | success | #1774（51682594600） | 0分39秒 |
 | 2026-12-25 00:51 | push | cloudflare | success | #1773（51618730699） | 0分57秒 |
 | 2026-12-25 00:34 | push | cloudflare | failure | #1772（51615964252） | 4分40秒 |
 | 2026-12-25 00:27 | push | cloudflare | failure | #1771（51614666391） | 3分45秒 |
 | 2026-12-25 00:20 | workflow_dispatch | work/1224-jwi | success | #1770（51613618393） | 9分19秒 |
-| 2026-12-25 00:19 | workflow_dispatch | work/1224-jwi | success | #1769（51613373777） | 1分08秒 |
 
 - #1772 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 - #1771 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
