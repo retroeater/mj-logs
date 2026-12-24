@@ -76,13 +76,50 @@ Chat-Ref: CHAT-1224-AUT-13
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認・前提と重なり（手順1）
+
+- 同じ Chat-Ref のコミット 0件。指示欄の末尾は一致。雛形の行の欠けなし。同じ論点の open issue・未マージの `work/` なし。#545 に着手中のコメントを書いた
+- 「帰り道」を読む所（`lib/wayhome.py` の `fetch_rows()` を通る）: 一覧・各話（サイトマップを含む）・一覧の OGP 画像・YouTube の情報の取得・pro/・トップ（更新情報と feed.xml を含む）・title/ の期ページ・`--check`。直接読むのは知らせ `check_wayhome.py`
+- 「女流勉強会」を読む所（`lib/study.py` の `fetch_tab_rows()` を通る）: 一覧・各話（サイトマップを含む）・pro/・トップ・使われていない登録の検査。直接読むのは知らせ `check_study.py` と、層1の題名・概要欄を空にしない動画を決める `expire_gone_videos.py`
+- 同じファイルの別の箇所を変えている未マージの `work/`（止まらず進めた）: `1224-yta-hands`（`update-live-channel.yml` の「役満」の段の後・github-actions.md・live-channel-write.md。こちらの段は「役満」の前に置いた）、`1223-gmf`（video-wayhome.md・video-study.md・決定の別の節）、`1103-ryo5`・`1224-mbf-sim`（github-actions.md の別の行）。`1224-srv` は作業中に cloudflare へ入ったので取り込んだ（衝突なし）
+
+### 作ったもの（手順2・3）
+
+- 「掲載」の読み方 `scripts/lib/program_rows.py`。Y の行だけを返し、列が無い間は全行。Y・N・空欄のほかの値は「役満」と同じく番組のページの生成を止める。トップ・選手・タイトル戦は止めず、その行を載せずに警告する。列はあるのに Y が1行も無ければ止める（ページを全部消さないため）
+- 追記 `scripts/append_program_rows.py`（`update-live-channel.yml` の中。上限は1シート10行。片方の失敗でもう片方を止めない）。初回だけ列「掲載」を右端に足して既にある行に Y を入れ、読み返して確かめてから新しい回を足す
+- 知らせ `check_wayhome.py`・`check_study.py` を「掲載」が空の回に替えた。シートの行を消すと翌朝また足されるので、案内の「行を消す」は「N にする」に直した
+- 朝の報告15節に2行（帰り道・女流勉強会の「掲載」が空の行の数）
+- 帰り道の Y なのに `data/youtube_meta.json` に無い回があるときだけ、`update-live-channel.yml` で情報を取ってコミットする（`fetch_youtube_meta.py --if-missing`）。一覧の OGP 画像は、毎朝の全ページの再生成の中で、最新話の画像が無いときだけ作る（`build_wayhome_ogp.py --if-needed`）
+- 新しい Secret・権限・ワークフロー・依存は足していない
+
+### 確かめ
+
+- dry-run（`update-live-channel.yml` を `apply` なしで作業ブランチから、run 51480804116、success）: 帰り道 47行 → 追記 0行・Y を入れる行 47行。女流勉強会 42行 → 追記 0行・Y を入れる行 42行。動画IDの空・重複なし（あれば止まる作り）。YouTube の情報が無い回 0件。1回目の run 51480417512 はテストの段で失敗（名前を引く関数の表に新しい関数が無かった。足して解決）
+- 今のシート（列「掲載」なし）で、帰り道・女流勉強会の一覧と各話・トップ・pro/・title/ を cloudflare のコードと比べた（`regenerate-page.yml` の dry_run と compare_ref、run 51480508290）: 差分なし。注釈の写真の警告1件は前からのもの
+- 作り物のシートで比べた（手元。行は今のページから起こした47行と42行、写真と名簿は差し替え）: 列なし・全行 Y・全行 Y に空欄と N の行を2つずつ混ぜたもの、の3つで、帰り道と女流勉強会のページとサイトマップ93ファイル、トップ・pro/・title/ に渡る回の一覧がすべて一致。混ぜた動画IDはどれにも出ない
+- 新しいテスト・直したテストは、直す前のコードでは9ファイルとも失敗する
+- 全テスト 4,482件・失敗0、JS 577件・失敗0
+
+### 自己レビュー
+
+| 回 | 種類 | 指摘 | 対応 |
+|---|---|---|---|
+| 1 | 要修正 | Y を入れた翌朝、title/ が、まだ無い各話のページへ `sns` の再生成までの間リンクする | `update-live-channel.yml` の再生成の対象に `wayhome_episodes` を足し、テストを1本足した |
+| 1 | 提案 | #545 の本文は自動では変わらない | マージの後に REST で書き換える |
+| 1 | 提案 | 列だけ手で足され Y が無いと、Y を入れずに追記する | 書かずに失敗にした。テストあり |
+| 1 | 提案 | OGP 画像は最新話の名前だけを見る | `簡略化:` のコメントを足した |
+| 1 | 提案 | 帰り道は配信予定・限定公開の動画も足す | 今の知らせと同じ対象のまま（変えない） |
+| 1 | 提案 | video-wayhome.md の古い記述 | 直した |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fe7528ba）: https://github.com/retroeater/mj-logs/tree/main/guide/fe7528ba
+ガイド文書（この版を写した時点の最新、mj 8dd2c109）: https://github.com/retroeater/mj-logs/tree/main/guide/8dd2c109
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8dd2c109/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
