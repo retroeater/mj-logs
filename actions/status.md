@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 12:02 JST
+- 書き出した時刻: 2026-12-24 12:06 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:04 | workflow_dispatch | work/1224-yta-pub | success | #3404（51496997800） | 1分25秒 |
 | 2026-12-24 11:56 | workflow_dispatch | work/1224-mbf-menu | success | #3403（51495912401） | 1分48秒 |
 | 2026-12-24 11:55 | workflow_dispatch | work/1224-mbf-menu | failure | #3402（51495815191） | 1分19秒 |
 | 2026-12-24 11:46 | workflow_dispatch | work/1224-srv | success | #3401（51494376518） | 1分37秒 |
 | 2026-12-24 11:42 | workflow_dispatch | work/1224-srv | success | #3400（51493776714） | 1分50秒 |
-| 2026-12-24 11:41 | workflow_dispatch | work/1224-cap | success | #3399（51493755207） | 2分11秒 |
 
 - #3402 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:05 | check_run | cloudflare | skipped | #5408（51497170197） | 0分11秒 |
+| 2026-12-24 12:02 | check_run | cloudflare | skipped | #5407（51496765360） | 0分01秒 |
 | 2026-12-24 11:57 | check_run | cloudflare | skipped | #5406（51495997177） | 0分01秒 |
 | 2026-12-24 11:56 | check_run | cloudflare | skipped | #5405（51495915580） | 0分01秒 |
 | 2026-12-24 11:50 | check_run | cloudflare | skipped | #5404（51495084144） | 0分11秒 |
-| 2026-12-24 11:46 | check_run | cloudflare | skipped | #5403（51494483998） | 0分01秒 |
-| 2026-12-24 11:46 | check_run | cloudflare | skipped | #5402（51494376881） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -320,15 +320,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:05 | push | cloudflare | in_progress | #1753（51497234894） |  |
+| 2026-12-24 12:02 | workflow_dispatch | work/1224-yta-pub | success | #1752（51496841028） | 0分54秒 |
+| 2026-12-24 12:02 | workflow_dispatch | work/1224-yta-pub | success | #1751（51496709249） | 0分43秒 |
 | 2026-12-24 11:43 | workflow_dispatch | work/1224-srv | success | #1750（51494021536） | 0分46秒 |
 | 2026-12-24 11:42 | workflow_dispatch | work/1224-srv | failure | #1749（51493781291） | 0分33秒 |
-| 2026-12-24 11:21 | workflow_dispatch | work/1224-srv | failure | #1748（51490747479） | 4分45秒 |
-| 2026-12-24 10:41 | push | cloudflare | failure | #1747（51484642102） | 3分08秒 |
-| 2026-12-24 10:34 | push | cloudflare | success | #1746（51483539904） | 3分33秒 |
 
 - #1749 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
-- #1748 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
-- #1747 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 
 ## regenerate-saikyo.yml
 
@@ -350,11 +348,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 12:05 | push | cloudflare | success | #276（51497234804） | 0分27秒 |
 | 2026-12-24 10:41 | push | cloudflare | success | #275（51484641969） | 0分39秒 |
 | 2026-12-24 10:22 | push | cloudflare | success | #274（51481840210） | 0分26秒 |
 | 2026-12-24 10:08 | push | cloudflare | success | #273（51479595651） | 0分27秒 |
 | 2026-12-24 09:37 | push | cloudflare | success | #272（51474710351） | 0分22秒 |
-| 2026-12-24 08:58 | push | cloudflare | success | #271（51468483026） | 0分32秒 |
 
 ## research-candidates.yml
 
