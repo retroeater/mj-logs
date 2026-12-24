@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 13:02 JST
+- 書き出した時刻: 2026-12-24 13:06 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 13:03 | check_run | cloudflare | skipped | #5440（51505706304） | 0分01秒 |
 | 2026-12-24 13:01 | check_run | cloudflare | skipped | #5439（51505372945） | 0分00秒 |
 | 2026-12-24 13:01 | check_run | cloudflare | skipped | #5438（51505369084） | 0分10秒 |
 | 2026-12-24 12:59 | check_run | cloudflare | skipped | #5437（51505157111） | 0分01秒 |
 | 2026-12-24 12:56 | check_run | cloudflare | skipped | #5436（51504677901） | 0分01秒 |
-| 2026-12-24 12:56 | check_run | cloudflare | skipped | #5435（51504674928） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -233,12 +233,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 13:02 | workflow_dispatch | work/1224-aiv | failure | #76（51505594973） | 3分13秒 |
 | 2026-12-24 12:58 | workflow_dispatch | work/1224-aiv | failure | #75（51505012840） | 2分27秒 |
 | 2026-12-24 12:52 | workflow_dispatch | work/1224-aiv | success | #74（51504099558） | 4分14秒 |
 | 2026-12-23 22:52 | workflow_dispatch | work/1223-pfm-vitals | success | #73（51348733648） | 3分31秒 |
 | 2026-12-23 22:48 | workflow_dispatch | work/1223-pfm-vitals | success | #72（51347940643） | 3分11秒 |
-| 2026-12-23 22:44 | workflow_dispatch | work/1223-pfm-vitals | success | #71（51347217657） | 3分28秒 |
 
+- #76 failure: ジョブ「fetch」 ステップ「使い捨ての確かめ(CHAT-1224-AIV-06)」
 - #75 failure: ジョブ「fetch」 ステップ「Pythonをセットアップ」
 
 ## fetch-x-posts.yml
