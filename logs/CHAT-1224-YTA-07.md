@@ -67,13 +67,57 @@ Chat-Ref: CHAT-1224-YTA-07
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前
+
+- 着手前の確認の5点と雛形の行に問題なし。#799・#810 に他セッションの着手中コメントなし。同じ目的の未マージのブランチなし（`work/1223-yta-yakuman` は cloudflare との差が無い）
+- 未マージのブランチと同じファイルの重なり（どれも別の箇所か、一覧に1項目を足すだけなので止まらなかった）: `work/1221-top`（`assets/nav.js`・`navbar.js`・`workers/hit/src/hit.mjs`・`scripts/tests/test_top_page.py`・docs/notes の design.md と static-generation.md）、`work/1223-tds`（`scripts/check_unused_names.py`）、`work/1224-mbf`（static-generation.md）
+
+### 手順1: 一覧のページ
+
+- `scripts/generate_yakuman.py`（組み立て）と `scripts/lib/yakuman_page.py`（データの読み方）を足した。部品と JS はプロテストの一覧と同じ
+- 作業ブランチの手動実行 https://github.com/retroeater/mj/actions/runs/51466460574 は success。シートは266行、掲載 Y は224行、空欄42行で、**載せたのは224本**（見られなくなって外したものは0本）
+- 登録の無い選手は3名。止めずに書かれた名前のまま出し、警告には人数と動画IDだけを出す（一般の方がありうるため）
+- 系統の一覧は `workers/hit` にも要るので足した（チェックリストには書かれていない）
+- HTML は gzip で約37KB。全部のカードを1ページに置くためなので、重さの目安（30,000）をこのページだけ 43,000 にした
+
+### 手順2: 見え方（headless Chrome。360・390・1280×800・1920×1080）
+
+- 横のはみ出しなし、JS のエラーなし、読み込み後のずれは最大 0.0012
+- 検索: 選手の姓・役名・題名の語・「役＋選手」のどれでも絞れる。該当なしの文も出る。選手名の候補も出る
+- カードは YouTube を新しいタブで開く（`https://www.youtube.com/watch?v=<動画ID>`）
+- 画像: 最初に読むのはスマホの幅で12枚、1920×1080 で73枚（残りは近づいてから）。最初の表示でいちばん大きい絵は最上部の1枚で、先に読ませている
+- 検索の描き直し（CPU 6倍・390px）: 1字打つときは 200ms 以下だったが、欄を空に戻すと 290〜356ms かかった。画面の外のカードの描画を後に回し（log/ と同じ形）、最大 81ms にした。このページだけに効く
+
+### 手順3: 23日への変更
+
+- `KEEP_DAYS` を30から23にし、説明とテストを直した（ページとは別のコミット）
+- 空になる動画は、30日でも23日でも `VjeYnc5gOLE`・`COptHmEl9YQ` の2本だけ（今日・2026-12-30・2027-01-06 の時点で計算して同じ）
+- 手動実行（`verify` あり、`apply` なし） https://github.com/retroeater/mj/actions/runs/51466992059 は success。空にしたのは同じ2本
+
+### 手順4: レビュー・検査・マージ
+
+自己レビュー（新しい文脈のサブエージェント、2回）。要修正は2回ともなし:
+
+| 指摘（すべて任意） | 扱い |
+|---|---|
+| `--check` で全部の理由が出る、という説明が動きと違う | 文書を直した |
+| サムネイルの確かめ（毎朝 約670回）で 5xx が1回出ると、その朝の更新が止まる | 直した（待って2回まで送り直す）。検査を足した |
+| `expire_gone_videos.py` の役満のコメントが古い | 直した（コメントだけ） |
+| 役満の候補の動画は、見られなくなっても題名と概要欄が残り続ける（前からの動き、今は0本） | 承認の範囲の外なので直さず #810 に書いた |
+
+- テスト: Python 4,451件・JS 575件・Worker 438件とも OK
+- 最後の版 4c2a102de6 で check-assets は success（https://github.com/retroeater/mj/actions/runs/51468060853 ）、役満の再生成も success でファイルの差は出なかった（https://github.com/retroeater/mj/actions/runs/51468065259 ）
+- 公開の issue #823 を起票した
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
+ガイド文書（この版を写した時点の最新、mj 4961e20a）: https://github.com/retroeater/mj-logs/tree/main/guide/4961e20a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dde8ba6e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/4961e20a/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1e7c4b27.md
