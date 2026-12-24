@@ -66,6 +66,73 @@ Chat-Ref: CHAT-1224-WHI-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は欠けなし
+- 同じ Chat-Ref のコミット・識別子 WHI の重複: 全ブランチのコミットと `docs/logs/` の履歴で0件
+- issue: #800・#654・#289 は open。「帰り道」「wayhome」で検索（クローズ済みも含む）し、題に同じ目的のものは無し
+- 未マージの work/ ブランチは13本。ログと決定のほかを変えているのは11本で、同じ目的のものは無し。`assets/hit.js`・`workers/hit/src/hit.mjs` を変えているのは work/1221-top（#771、/start/ の公開）だけ
+
+### 手順1: 起票とコメント
+
+- #827「帰り道 /wayhome/ の改善（2026-12-24 の採用分）」を起票し、着手中のコメントを書いた
+- #800 に案2、#654 に案17の採用をコメントした（本文・状態・ラベルは変えていない）
+
+### 手順2: 名前を足す
+
+- 受け口 `workers/hit/src/hit.mjs` の `NAMES` に `wayhome-play`・`wayhome-final` を足した。系統 `wayhome` は前からある
+- 送信の部品 `assets/hit.js`: 系統が `wayhome` のときだけ、`.mj-video-hero-actions` の中のリンクを見る。`.mj-video-btn-primary` が再生、もう1つのリンクが決勝戦。`assets/hit.min.js` も作り直した
+- 検査: ほかの系統（mtsuku・exam・study・yakuman・live・saikyo・title・top・空）の同じボタンで送らないこと、送る値が名前・系統・幅の3つだけであること、受け口と送る側の名前が同じことを足した
+- 文書: `docs/notes/hit-worker.md` の表に1行足した
+- /about/ の文「（個人を特定できる形では記録していません）」は今のままで合う（新しい種類の値を送らず、端末に保存もしない）
+- 月次のコメントには足していない（CSV には全部の名前が入る）
+- 生成したページの HTML は変わらない（差分に HTML なし。`hit.min.js` の URL に版の印は無い）
+
+### 確かめ
+
+- `node --test workers/hit/test/*.test.mjs`: 20件成功。`node --test scripts/tests/js/*.test.js`: 636件成功。Python のテスト（ファイルごとに並行で実行）: 218ファイル・4543件成功
+- ローカルの配信を Playwright（390px）で開き、`sendBeacon` を差し替えて本文だけを見た。/wayhome/ と wayhome/0OPca1Bl5xk.html は、どちらも2つのボタンで `{"name":"wayhome-play","section":"wayhome","width":"390-429"}` と `{"name":"wayhome-final",…}`。/mtsuku/・/study/・/exam/ の「▶ 再生」は何も送らない。`/hit` への通信は0件
+- 手順3（本番の受け口と本番のページの確かめ）はマージの後の手順なので、していない
+
+### 止まる条件に当たった: work/1221-top との衝突
+
+- `git merge-tree` で work/1221-top と合わせると、`assets/hit.js`・`assets/hit.min.js`・`workers/hit/src/hit.mjs`・`workers/hit/test/names.test.mjs` が衝突した（cloudflare と work/1221-top だけなら、この4つは衝突しない）
+- 中身はどちらも名前の足し合わせ: 定数の並び（`START_*` と `WAYHOME_*`）と `NAMES` の同じ行。処理の食い違いは無い
+- 写しで両方を残す形に解くと、Worker の検査21件と `hit.test.js` 21件が通った（`assets/nav.js` など、この指示と関係のない衝突は work/1221-top の版を使った）
+- `NAMES` は名前を足すと必ず変わる行なので、普通の書き方では衝突を避けられない。避けるためだけにコードの形を変えることはしなかった
+- work/1221-top は CHAT-1224-TOP-118 で判断待ち（プレビューの確かめと、帯の形などの判断が残る）
+- work/1223-gmf とは、計測のファイルでは衝突しない（`docs/decisions/wayhome.md` は追記どうし。ほかの4つはこの指示で触れていないファイル）
+
+### 自己レビュー（サブエージェント、1回）
+
+要修正0件。
+
+| 指摘 | 扱い |
+|---|---|
+| 軽微: ボタンの列に別のリンクを足すと `wayhome-final` に混ざる（案6・19 で起こりうる） | 直した（`docs/notes/hit-worker.md` の表に注意を足した） |
+| 軽微: `nav.js` を読み終える前に押すと系統が空で数えない | 直した（同じ行に書いた。取りこぼしの量は測っていない） |
+| 提案: 一覧と各話の件数を分けて読めない | 直した（同じ行に書いた。名前を2つにするのは前提のとおり） |
+| 提案: 生成済みの HTML でボタンの位置を確かめる検査 | 見送り（ブラウザで実物を確かめた。issue には移していない） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1224-whi
+- ログ: https://github.com/retroeater/mj/blob/work/1224-whi/docs/logs/CHAT-1224-WHI-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-whi
+- 確認用URL: なし（見た目の変化なし。プレビューは見ておらず、ローカルの配信で送る本文を確かめた）
+- マージ: 未（平野さんの判断待ち）
+- issue: #827（起票）、#800・#654（コメント）
+- 判断が必要なこと:
+  - 未マージの work/1221-top（/start/ の公開、判断待ち）と計測のファイルが衝突し、止まる条件に当たった。どちらも名前を足しただけで、両方を残せば検査は通る。案A: この指示を先にマージし、work/1221-top が後で取り込むときに両方を残す（すぐ数え始められる）／案B: work/1221-top のマージを待ってから、この指示を合わせてマージする（数え始めがその分遅れる）。推奨は案A。案A なら、このセッションへ `マージ可 CHAT-1224-WHI-01` と書けば進める
+- 未確認の項目:
+  - 本番の受け口が新しい名前を受けることと、本番のページで送る本文（マージの後に Code が確かめる）
+  - 検査 `check-assets.yml` の手動実行（マージの直前に Code が行う）
+  - 仮置き: 月次のコメントには2つの名前を出さず、CSV だけで読む／ほかの案: コメントに行を足す／戻し方: `scripts/fetch_hit_counts.py` の `summarize`・`comment_text` に足す
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -75,4 +142,4 @@ Chat-Ref: CHAT-1224-WHI-01
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2408da9e.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/348f2a8c.md

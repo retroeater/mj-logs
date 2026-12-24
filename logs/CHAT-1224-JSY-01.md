@@ -65,6 +65,52 @@ Chat-Ref: CHAT-1224-JSY-01
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 識別子 `JSY` の重複・同じ Chat-Ref のコミット: なし。起動時の CLAUDE.md は origin/cloudflare と同じ
+- #550・#535 は open。#550 の着手中コメントは ANL-01・03・04・05 の4件で、最後のコメントは作業の結果（2026-12-24、CHAT-1224-PRP-205）。#535 にはコメントなし。両方に着手中のコメントを書いた
+- 同じ論点の issue: 「辞書」「ダウンロード」「llms.txt」「Gboard」で検索し、形式ごとのダウンロードを数える issue は無かった
+- 実行中のワークフロー: queued の run 47899610594（research-candidates.yml、2026-12-07）だけ。ジョブ0件で、取り消せないことが CHAT-1221-DSG-05 のログにある残骸なので、シートを読み書きする実行は無いと判断した
+
+### 手順1の `check`（止まった所）
+
+- run 51609807624（regenerate-page.yml、ref work/1224-jsy、target_page `resource_dictionary`、check）: success、「止まるページなし」
+
+| カテゴリ | 見込み | 実際（2026-12-24 14:59 UTC） |
+|---|---|---|
+| 一般用語 | 644 | **583** |
+| 連盟用語 | 140 | **137** |
+| 連盟プロ | 1,097 | 1,097 |
+| Mリーグ | 71 | 71 |
+| 保存の語数 | 1,932 | **1,868** |
+
+- 「辞書」シートの行数は 791（583＋137＋71）。どの語数も今の cloudflare の `dic/` と同じなので、64行はまだ入っていない（一部だけ貼った状態でもない）
+- 止まる条件「一般用語 644・連盟用語 140 と違う」に当たるため、再生成・手順2・手順3は行わなかった。`check` は語数しか出さないので、三色同刻・ABEMAS の読みが直っているかは確かめていない
+
+### 続きのための材料（実装はしていない）
+
+- 計測のファイルを変えている未マージのブランチ: work/1224-whi（帰り道のボタン。`assets/hit.js` の `clickName()`、`workers/hit/src/hit.mjs` の `NAMES` の最後の行。2026-12-24 14:56 UTC に push があり作業中とみられる）と work/1221-top（/start/ の計測。`NAMES` の `QUIZ_ANSWERS` の行、`scripts/fetch_hit_counts.py`、`llms.txt`。判断待ち）
+- この2つは、`git merge-tree` で合わせると `assets/hit.js`・`hit.mjs`・`names.test.mjs` が互いに衝突する。`NAMES` の隣り合う行に `dic-*` を足すと、この指示の変更もどちらかと衝突する見込み（試していない）
+- work/1224-yta-pub は `llms.txt` に役満の行を足すだけで、辞書の行は変えない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1224-jsy
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-JSY-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-jsy
+- 確認用URL: なし（コード・生成物を変えていない）
+- マージ: ログと決定のみ
+- issue: #550、#535（着手中と、止まったことのコメントだけ。手順2・3のコメントは書いていない）
+- 判断が必要なこと:
+  - 「辞書」シートに64行がまだ入っていない（一般用語 583・連盟用語 137。見込みは 644・140）。平野さんが貼って2行の読みを直した後に、続きの指示（新しい番号）で手順1から行う。貼ったつもりなら、貼った先のスプレッドシートとシートを見てほしい
+- 未確認の項目:
+  - 三色同刻・ABEMAS の読みが直っているか（`check` では語数しか分からない。続きの指示の再生成の差分で分かる）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
@@ -74,4 +120,4 @@ Chat-Ref: CHAT-1224-JSY-01
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2408da9e.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/348f2a8c.md
