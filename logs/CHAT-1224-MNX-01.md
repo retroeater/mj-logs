@@ -87,18 +87,20 @@ Chat-Ref: CHAT-1224-MNX-01
 - コードを読んだ限りでは付く。`scripts/morning_report.py` の `changelog_lines()` は、取得の結果が ok でない日は控えを変えずに「取得できず」を返す。翌朝に取れれば、控えに無い URL を `first_seen()` がその日の初出として【新】を付け、公開日が対象の期間より前でも出す
 - 実物は 2026-12-25 の朝の morning.md で分かる
 
+### 平野さんの回答（2026-12-24）
+
+- 判断待ちで聞いた「この指示を取り下げてよいか」への回答: 取り下げ。起票は不要
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 取り下げ
 - ブランチ: work/1224-mnx
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-MNX-01.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-mnx
 - 確認用URL: なし
-- マージ: ログと決定のみ（ログだけ。足す決定は無い）
-- issue: なし（起票していない。前提が実物と食い違い、止まる条件に当たった）
-- 判断が必要なこと:
-  - この指示を取り下げてよいか（推奨: 取り下げ）。前提は「取得に再試行が無い」だが、CHAT-1224-AUT-12 が同じ run の同じ失敗を扱い、接続の失敗などで5秒待って1回やり直す直しを、着手の前に cloudflare へ入れていた（309bb2827）。頼むことの (a) は済んでいる
-  - 残るのは (b)「翌朝の11節に【新】の印つきで出るか」の確かめだけ。コードを読んだ限りでは出る。issue に残したければ、(b) だけで起票する指示をもらう
+- マージ: ログと決定のみ
+- issue: なし（起票は不要との回答）
+- 判断が必要なこと: なし（回答: 取り下げ）
 - 未確認の項目:
   - 2026-12-25 の朝の morning.md の11節に、12-24 に取れなかった分のエントリが【新】つきで出るか（チャット側が翌朝の朝の報告で見れば済む。取れなかった間に新しいエントリが無ければ、印は付かない）
   - 件数: gaierror は直近14日の予約の実行14回のうち 12-24 の1回だけ（「xcyber / fetch」と、失敗したジョブのログで数えた）
@@ -107,10 +109,10 @@ Chat-Ref: CHAT-1224-MNX-01
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
+ガイド文書（この版を写した時点の最新、mj fe7528ba）: https://github.com/retroeater/mj-logs/tree/main/guide/fe7528ba
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/dde8ba6e.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
