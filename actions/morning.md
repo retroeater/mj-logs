@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 00:06 JST（見た範囲: 2026-12-23 22:06 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 00:12 JST（見た範囲: 2026-12-23 22:12 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-23 22:10 regenerate-page.yml failure（workflow_dispatch・work/1223-snu）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51340338009
 - 2026-12-23 22:31 fetch-redirect-counts.yml failure（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51344567439
 - 2026-12-23 22:40 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals） https://github.com/retroeater/mj/actions/runs/51346276411
 - 2026-12-23 22:43 fetch-redirect-counts.yml cancelled（workflow_dispatch・work/1223-pfm-vitals）ジョブ「fetch」「comment」 https://github.com/retroeater/mj/actions/runs/51346894912
@@ -49,9 +48,10 @@
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
-- 前日（12/24）: 集計中
-- 12月の累計（12/1〜12/24）: 集計中（23/24日）
-- 前日の作業ブランチ: 集計中
+- 前日（12/24）: 639分（240分以上）
+- 12月の累計（12/1〜12/24）: 10,581分（含まれる 3,000分の 352%。75% を超えた）
+- 前日の作業ブランチの上位: work/1224-srv 76分・work/1223-aut-daily 49分・work/1224-cap-weekly 41分
+- 前日の作業ブランチのページの再生成（手動）の all: work/1224-aut-rows 1回・work/1224-srv 3回
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
