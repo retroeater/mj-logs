@@ -117,6 +117,13 @@ Chat-Ref: CHAT-1224-TDS-03
 | 1回目・軽微（任意）: 進行中の期の経路のテストが無い | 足していない。今の実物がこの経路で、上のブラウザの確かめで見た |
 | 2回目・軽微: 警告を `read_warning()` に通すと run の注釈に出る | 直した（5dbef8af07） |
 
+### 「マージ可」を受けたとき（2026-12-25 00:25 JST ごろ）
+
+- 平野さんから「マージ可 CHAT-1224-TDS-03」を受けた。**マージしていない。** docs/notes/branch-operations.md「「マージ可」の1行を受けたとき」の「「判断が必要なこと」にマージの可否のほかの問いが残っているときは、マージせずに平野さんに返す」に当たるため（下の、連盟プロの個別ページの問いが残っている。その後の docs/decisions にも答えは無い）
+- 止めている間に cloudflare が342コミット進み、`houou` の内部名の付け替え（#614、CHAT-1224-SRV-100）が入った。そのまま取り込むと、生成スクリプトの本体の移動などで中身も衝突する
+- 捨てる複製の中で、同文書「houou の内部名の付け替えより前に分かれたブランチを取り込むとき」の手順を試した（cloudflare は 348f2a8c07。作業ブランチには何も入れていない）。337ファイルの衝突は `rename_houou.py --resolve` でほぼ解け、中身の衝突は `scripts/generate_saikyo_pages.py` の1か所だけ残った。
+  この枝の `top_title()`・`top_lead()` と、cloudflare の `write_rows()` を同じ場所に足したもので、両方を残せば両立する。ほかに残るのは作り直す圧縮版（`league.min.js`・`pro.min.js`・`style.min.css`）だけ。取り込んだ後のテスト・再生成は試していない
+
 ## 報告
 
 - 状態: 判断待ち
@@ -124,10 +131,10 @@ Chat-Ref: CHAT-1224-TDS-03
 - ログ: https://github.com/retroeater/mj/blob/work/1223-tds/docs/logs/CHAT-1224-TDS-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-tds
 - 確認用URL: プレビューあり（URL は最終報告）。見るページは /houou/race/ と /saikyo/ のページ末尾の説明文。この版の印: 最強戦トップの末尾が「現最強位は古橋崇志。」。選手ごとの説明文は画面に出ない（ページの meta の description）
-- マージ: 未（平野さんの判断待ち）
+- マージ: 未（「マージ可」を受けたが、ほかの問いが残っていたので返した）
 - issue: なし
 - 判断が必要なこと:
-  - マージの可否。CHAT-1223-TDS-01・CHAT-1224-TDS-02 の分も一緒に入る。よければ、このセッションに「マージ可 CHAT-1224-TDS-03」
+  - マージの可否は「可」と受けた（2026-12-25）。下の問いが残っていたので、マージせずに返した。続きは指示文で受ける。続きの指示文に、下の問いの答えと、`scripts/generate_saikyo_pages.py` の衝突の解き方（`top_title()`・`top_lead()` と `write_rows()` を両方残す）、付け替えの後の6ページの再生成を書いてほしい
   - 連盟プロの個別ページの説明文も同じ直しをするか。「現女流桜花」「現鳳凰位」を席の行から決めているので、第21期の優勝者が入った後も前の保持者に残る。推奨は、マージの後に別の指示で同じ取り方にそろえる
 - 未確認の項目:
   - 第21期女流桜花の優勝者がシートに入った後の実データ。模擬では切り替わった。入力と再生成の後に、ouka/players/ の生成のログの「説明文のタイトル保持者: …（第21期）」を見れば分かる
@@ -139,10 +146,10 @@ Chat-Ref: CHAT-1224-TDS-03
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
+ガイド文書（この版を写した時点の最新、mj 2408da9e）: https://github.com/retroeater/mj-logs/tree/main/guide/2408da9e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/4a89d7f9.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/2408da9e/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/2e05722e.md

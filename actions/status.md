@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 00:26 JST
+- 書き出した時刻: 2026-12-25 00:30 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 00:24 | workflow_dispatch | work/1224-kld | in_progress | #3441（51614186606） |  |
+| 2026-12-25 00:27 | workflow_dispatch | work/1224-jwi | success | #3442（51614703564） | 1分33秒 |
+| 2026-12-25 00:24 | workflow_dispatch | work/1224-kld | success | #3441（51614186606） | 2分23秒 |
 | 2026-12-25 00:22 | workflow_dispatch | work/1224-jwi | success | #3440（51613953512） | 1分47秒 |
 | 2026-12-24 19:57 | workflow_dispatch | work/1224-mbf-okuri | success | #3439（51570459820） | 1分26秒 |
 | 2026-12-24 17:14 | workflow_dispatch | work/1224-snr | success | #3438（51543444456） | 1分55秒 |
-| 2026-12-24 16:49 | workflow_dispatch | work/1223-snu-page | success | #3437（51539493970） | 1分11秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 00:28 | check_run | cloudflare | skipped | #5495（51614846445） | 0分08秒 |
+| 2026-12-25 00:27 | check_run | cloudflare | skipped | #5494（51614788875） | 0分02秒 |
+| 2026-12-25 00:27 | check_run | cloudflare | skipped | #5493（51614784952） | 0分01秒 |
 | 2026-12-25 00:22 | check_run | cloudflare | skipped | #5492（51613816790） | 0分01秒 |
 | 2026-12-25 00:19 | check_run | cloudflare | skipped | #5491（51613337223） | 0分06秒 |
-| 2026-12-25 00:19 | check_run | cloudflare | skipped | #5490（51613333837） | 0分01秒 |
-| 2026-12-24 23:57 | check_run | cloudflare | skipped | #5489（51609559192） | 0分11秒 |
-| 2026-12-24 23:53 | check_run | cloudflare | skipped | #5488（51608954378） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -318,13 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 00:27 | push | cloudflare | in_progress | #1771（51614666391） |  |
 | 2026-12-25 00:20 | workflow_dispatch | work/1224-jwi | in_progress | #1770（51613618393） |  |
 | 2026-12-25 00:19 | workflow_dispatch | work/1224-jwi | success | #1769（51613373777） | 1分08秒 |
 | 2026-12-24 23:58 | workflow_dispatch | work/1224-jsy | success | #1768（51609807624） | 0分36秒 |
 | 2026-12-24 17:18 | workflow_dispatch | work/1224-snu-ama | success | #1767（51544133329） | 0分46秒 |
-| 2026-12-24 16:52 | push | cloudflare | failure | #1766（51539935774） | 3分40秒 |
-
-- #1766 failure: ジョブ「regenerate」 ステップ「写真が読めない人を報告」
 
 ## regenerate-saikyo.yml
 
