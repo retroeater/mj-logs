@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 08:12 JST（見た範囲: 2026-12-24 06:12 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 08:15 JST（見た範囲: 2026-12-24 06:15 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -29,6 +29,7 @@
 - 2026-12-25 00:43 check-assets.yml failure（workflow_dispatch・work/1224-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51617371796
 - 2026-12-25 00:47 check-assets.yml cancelled（workflow_dispatch・work/1224-ttk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51618013726
 - 2026-12-25 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「live / regenerate / regenerate」 https://github.com/retroeater/mj/actions/runs/51648749576
+- 2026-12-25 08:12 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51684325299
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -45,7 +46,6 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1224-JWI-02.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-JWI-02.md
-- CHAT-1225-KLD-02.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-KLD-02.md
 - CHAT-1225-SRV-103.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SRV-103.md
 - CHAT-1225-TDS-04.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-TDS-04.md
 
@@ -120,7 +120,6 @@
 - CHAT-1224-WKP-87（着手 2026-12-24） 毎朝の見回り（builds / patrol）が、本番ビルドの動かないコミットを10分待つのを直す（#564）／判断: この指示を取り下げてよいか。推奨は取り下げ。同じ直しが、この指示より前に CHAT-1224-AUT-12 で cloudflare に入っていて、することが… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-WKP-87.md
 - CHAT-1211-WKP-52（着手 2026-12-11） check-assets を「マージ前の1回」に替えられるかと、毎朝・毎週・毎月の運行の本ごとの内訳・削減の余地を調べる（調査だけ、#564・#298）／判断: 案A: check-assets を「マージ前の1回」（作業ブランチでの手動実行）にし、mj-git-guard で「success の実行が無ければ clo… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1211-WKP-52.md
 - CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TOP-118.md
-- CHAT-1224-TDS-03（着手 2026-12-24） 個人成績の説明文の「現鳳凰位」「現女流桜花」を、「タイトル」シートの最新の優勝者から取る形に直す（CHAT-1224-TDS-02 の続き）／判断: マージの可否は「可」と受けた（2026-12-25）。下の問いが残っていたので、マージせずに返した。続きは指示文で受ける。続きの指示文に、下の問いの答えと、`…〈続きらしい指示: CHAT-1225-TDS-04〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TDS-03.md
 - CHAT-1224-JSY-01（着手 2026-12-24） 辞書シートの更新を本番に入れ、辞書のダウンロードを形式ごとに数え、`llms.txt` に Gboard を足す／判断: 「辞書」シートに64行がまだ入っていない（一般用語 583・連盟用語 137。見込みは 644・140）。平野さんが貼って2行の読みを直した後に、続きの指示（… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-JSY-01.md
 - CHAT-1224-GHF-07（着手 2026-12-24） issue の優先順位のラベルを作って付け、古いブランチ work/1130-prp-pre を取り込む／判断: 次の8件に「優先: 高」を付けてよいか。推奨は8件すべて。外すものだけ番号で答えられる（例「#396 は中」） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-GHF-07.md
 - CHAT-1224-CAP-06（着手 2026-12-24） AI 検索の先週の質問を毎週 Claude に判定させ、直す候補を #654 にコメントする／判断: マージしてよいか。推奨はマージ。マージすると、次の月曜 3:00 JST の週次の運行から、先週の質問の判定が #654 にコメントされる（12/28 の 3… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-CAP-06.md
@@ -148,7 +147,7 @@
 - 直近7日（12/18〜12/24）: 指示 425本・判断待ち 134本（32%）・マージだけ 64本
 - その前の7日（12/11〜12/17）: 7日そろわない（控えの無い日がある）
 
-## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シートは run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）
+## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シートと公開カレンダーは run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）
 
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 941件（A 10・B 28・C 74・D 10・E 183・G 286・H 324・I 2・Q 4・Z 20）
 - 「記事」シートの確かめ（「表示」が空）: 0件
@@ -159,6 +158,8 @@
 - 女流勉強会の新しい回（「掲載」が空）: 0件
 - 最強戦の【3】手動補正で、卓に当たらない行: 0件
 - 結果の反映待ち（決勝・決定戦の翌朝から）: 2件（第8期WRC-Rリーグ〈決勝 12/24〉・第21期女流桜花〈決定戦 12/23、リーグの成績も未反映〉）
+- 登録用の URL で読めないカレンダー: 取得できず（件数が無い）
+- 今日以降の予定が0件のカレンダー: 取得できず（件数が無い）
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 

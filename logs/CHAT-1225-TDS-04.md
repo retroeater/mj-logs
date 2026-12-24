@@ -55,6 +55,56 @@ Chat-Ref: CHAT-1225-TDS-04
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- この指示文の末尾の行は、上の `## 指示` 欄の末尾と一致。冒頭の雛形の行の欠けは無い。同じ Chat-Ref のコミットは0件、`TDS` は前の3つの指示だけ
+- 未マージの work/ ブランチで、この枝の変えるコード（`league.js`・`saikyo.js`・`league_pages.py`・`generate_saikyo_pages.py`）を変えているものは0件
+
+### 1 取り込み（f11ab7606f・f32a8b9d20）
+
+- 着手時の遅れは394コミット。docs/notes/branch-operations.md の手順のとおり、`rename_houou.py` をこの枝に当ててから取り込んだ。衝突348ファイルのうち347は `--resolve` で解け、圧縮版は `build_js_min.py`・`build_style_min.py` で作り直した
+- 残った `scripts/generate_saikyo_pages.py` の1か所は、両方の関数を残した。解いた後:
+
+```
+def top_title(years) -> str:
+    …
+def top_lead(span: str, count: int, champion: str) -> str:
+    …
+def write_rows(matches, profiles, result=None) -> None:
+    …
+```
+
+- `rename_houou.py --check` は0件。この枝で足した id `houou_titleholders` は台本の表に無く古い形で残ったので、ほかの id に合わせて `league_titleholders` にした。コード・テスト・docs/notes に古い名前は残っていない
+
+### 2 再生成と確かめ
+
+- 6ページの再生成（run 51683479571）は success。保持者は、鳳凰戦が白鳥翔（「タイトル」シートの第42期）、女流桜花が清水香織（第20期）。**第21期女流桜花の優勝者は、まだシートに入っていない**
+- cloudflare との公開物の差分は、順位変動・最強戦トップの title・description・og:description・ページ末尾の説明文、鳳凰戦と女流桜花の個人成績の `league_titleholders` の1行ずつ、sitemap の lastmod だけ
+- sitemap の lastmod は1,153件が 12/24 から 12/25 に動いた。手順どおり当てた付け替えのコミットが全ページに触れ、lastmod がその日付から導かれるため。中身が変わったのは4ページだけで、ほかは1日だけ新しい日付になる。lastmod は手で直さない決まりで、直しても次の導出で戻るので、そのままにした
+- テスト: Python 4,565件 OK（skipped 1）、JS 662件すべて成功。check-assets（run 51683709190）と Workers Builds は success
+- ブラウザ（ローカル配信）。どれも description と og:description が同じ文で、canonical は `?name=` だけの1つ、`&view=division` を付けても同じ、エラー0件:
+
+| 大会 | 選手 | 説明文の中身 |
+|---|---|---|
+| 鳳凰戦 | 白鳥翔 | 現鳳凰位、23期出場、通算+1124.3（在籍者中11位） |
+| 鳳凰戦 | 前田直哉 | 現在A1リーグ、34期出場、通算+1595.3（在籍者中4位） |
+| 女流桜花 | 清水香織 | 現女流桜花、16期出場、通算+607.9（在籍者中6位） |
+| 女流桜花 | 高宮まり | 現在Aリーグ、15期出場、通算+446.5（在籍者中10位） |
+| WRC-Rリーグ | 仲田加南 | 2期出場、通算▲89.1、第1期優勝 |
+| WRCリーグ | 小林正和 | 16期出場、通算+757.9（在籍者中10位）、第9期優勝・第3期優勝 |
+| 最強戦 | 古橋崇志 | 12回出場（2026最強位） |
+
+### 自己レビュー（新しい文脈のサブエージェント、1回）
+
+要修正なし。取り込みでの変更の消失・古い名前の残り・「戻る」などの新しい処理との干渉・決定との食い違いは見つからなかった（成績 JSON の全員分で例外0件）。
+
+| 指摘 | 扱い |
+|---|---|
+| 軽微: sitemap の lastmod が、中身の変わらないページまで動く | 意図どおり（上のとおり。止まる条件でも認められた変化） |
+| 軽微: `best` が想定外の形だと例外になり、成績の表示も消える | 意図どおり（CHAT-1224-TDS-02 と同じ。今の生成側の形はすべて合い、実データも0件） |
+
 <!-- guide-links -->
 ---
 
@@ -64,4 +114,4 @@ Chat-Ref: CHAT-1225-TDS-04
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/904b83cc/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/57d5a12b.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/34af0ad1.md
