@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 15:12 JST
+- 書き出した時刻: 2026-12-24 15:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 15:14 | workflow_dispatch | work/1224-srv | success | #3433（51524662041） | 1分17秒 |
 | 2026-12-24 15:07 | workflow_dispatch | work/1224-srv | success | #3432（51523682339） | 1分40秒 |
 | 2026-12-24 15:00 | workflow_dispatch | work/1221-top | success | #3431（51522593876） | 1分44秒 |
 | 2026-12-24 14:58 | workflow_dispatch | work/1224-mbf-fold | success | #3430（51522272457） | 1分38秒 |
 | 2026-12-24 14:58 | workflow_dispatch | work/1224-srv | failure | #3429（51522250412） | 1分12秒 |
-| 2026-12-24 14:56 | workflow_dispatch | work/1221-top | success | #3428（51522068897） | 2分46秒 |
 
 - #3429 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 15:14 | check_run | cloudflare | skipped | #5468（51524782931） | 0分11秒 |
 | 2026-12-24 15:08 | check_run | cloudflare | skipped | #5467（51523794115） | 0分08秒 |
 | 2026-12-24 15:01 | check_run | cloudflare | skipped | #5466（51522765737） | 0分01秒 |
 | 2026-12-24 14:58 | check_run | cloudflare | skipped | #5465（51522360130） | 0分10秒 |
 | 2026-12-24 14:58 | check_run | cloudflare | skipped | #5464（51522341070） | 0分08秒 |
-| 2026-12-24 14:56 | check_run | cloudflare | skipped | #5463（51521994442） | 0分00秒 |
 
 ## check-image-links.yml
 
