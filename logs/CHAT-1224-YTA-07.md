@@ -110,6 +110,30 @@ Chat-Ref: CHAT-1224-YTA-07
 - テスト: Python 4,451件・JS 575件・Worker 438件とも OK
 - 最後の版 4c2a102de6 で check-assets は success（https://github.com/retroeater/mj/actions/runs/51468060853 ）、役満の再生成も success でファイルの差は出なかった（https://github.com/retroeater/mj/actions/runs/51468065259 ）
 - 公開の issue #823 を起票した
+- マージの範囲: `1e7c4b2738..4961e20ae0`。Workers Builds は mj・mj-ask・mj-hit とも success。本番の `/yakuman/` は 200 で noindex 付き、`/yakuman` は 301（curl で確かめた。本番のブラウザでの見え方は見ていない）
+- マージで起動したページの再生成: https://github.com/retroeater/mj/actions/runs/51468482956 は、全ページの生成とコミット（2ad5d46d6a、役満は224本）まで済み、最後の「写真が読めない人を報告」の段で failure
+  - 理由は、連盟プロ2名（石川正明・鴨舞）の X のプロフィール写真が 404 になっていること（手元の curl でも404）。この指示の変更とは別の、前からある知らせの仕組み
+  - この再生成で、帰り道の2回とプロテストの1回のページの該当の写真が、頭の1字の丸に替わった
+- #799・#810 に結果を書き、#810 の題名と本文の日数を23日に直した
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1224-yta
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-YTA-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-yta
+- 確認用URL: https://ryoei.pro/yakuman/ （未公開。URL を直接開けば見える。載せた動画は224本で、見出しに「動画（全224本）」と出る）
+- マージ: 済（4961e20ae0）
+- issue: #799（ページは済み。「掲載」の空欄42行を平野さんが決めるまで開けておく）・#810（「状況: 待ち」のまま）・#823（公開の issue、起票）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 平野さんの実機での見え方（headless Chrome では360・390・1280・1920の幅で崩れなし。#823 の公開の条件）
+  - 毎朝の自動の作り直し。次の 2026-12-25 04:00 JST の run-daily の後、`/yakuman/` の本数がシートの掲載 Y の数と合えばよい
+  - 23日での最初の実行は 2026-12-30（水）04:00。空になるのは `VjeYnc5gOLE`・`COptHmEl9YQ` の2本の見込み（#810）
+  - 仮置き: `<title>`「役満 | 番組 | ryoei.pro」と説明文／公開の前に検索数を見て決め直す（#823）／戻し方: `scripts/generate_yakuman.py` の `META`
+  - 仮置き: 名前の辞書に無い選手（3名）は止めずに、シートに書かれた名前のまま出す／ほかの案: 登録するまで選手名を出さない／戻し方: `scripts/lib/yakuman_page.py` の `current_names()`。敬称の付いたままの名前が1件あり、直すならシートで
+  - 上の2名の X の写真。次に SNS ブックの X の画像の URL が更新されれば戻る見込み。戻らなければ、ブックの【2】の X ID か【4】手動補正を直す（直すまで、ページの再生成は最後の知らせの段で失敗と出る。生成とコミットは済む）
+- エラー: なし
 
 <!-- guide-links -->
 ---
