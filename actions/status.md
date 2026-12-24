@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-24 10:07 JST
+- 書き出した時刻: 2026-12-24 10:11 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,8 +46,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 10:05 | workflow_dispatch | work/1224-yta-hands | in_progress | #3388（51479166923） |  |
-| 2026-12-24 10:05 | workflow_dispatch | work/1224-srv | in_progress | #3387（51479132356） |  |
+| 2026-12-24 10:05 | workflow_dispatch | work/1224-yta-hands | success | #3388（51479166923） | 1分35秒 |
+| 2026-12-24 10:05 | workflow_dispatch | work/1224-srv | success | #3387（51479132356） | 2分40秒 |
 | 2026-12-24 10:04 | workflow_dispatch | work/1224-srv | failure | #3386（51478982431） | 1分37秒 |
 | 2026-12-24 09:56 | workflow_dispatch | work/1224-srv | success | #3385（51477741563） | 2分28秒 |
 | 2026-12-24 09:51 | workflow_dispatch | work/1224-srv | success | #3384（51476994444） | 1分36秒 |
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 10:09 | check_run | cloudflare | skipped | #5356（51479703096） | 0分07秒 |
+| 2026-12-24 10:09 | check_run | cloudflare | skipped | #5355（51479700381） | 0分11秒 |
+| 2026-12-24 10:08 | check_run | cloudflare | skipped | #5354（51479612543） | 0分01秒 |
+| 2026-12-24 10:08 | check_run | cloudflare | skipped | #5353（51479582922） | 0分01秒 |
 | 2026-12-24 10:06 | check_run | cloudflare | skipped | #5352（51479257368） | 0分02秒 |
-| 2026-12-24 10:06 | check_run | cloudflare | skipped | #5351（51479184982） | 0分01秒 |
-| 2026-12-24 10:05 | check_run | cloudflare | skipped | #5350（51479121819） | 0分01秒 |
-| 2026-12-24 10:03 | check_run | cloudflare | skipped | #5349（51478807277） | 0分01秒 |
-| 2026-12-24 10:00 | check_run | cloudflare | skipped | #5348（51478254296） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 10:08 | push | cloudflare | in_progress | #1741（51479595707） |  |
 | 2026-12-24 10:04 | workflow_dispatch | work/1224-yta-hands | success | #1740（51478930660） | 0分46秒 |
 | 2026-12-24 09:56 | workflow_dispatch | cloudflare | success | #1739（51477747761） | 7分37秒 |
 | 2026-12-24 09:56 | workflow_dispatch | work/1224-srv | success | #1738（51477744426） | 4分21秒 |
 | 2026-12-24 09:53 | push | cloudflare | success | #1737（51477295607） | 0分36秒 |
-| 2026-12-24 09:37 | push | cloudflare | success | #1736（51474710346） | 0分43秒 |
 
 ## regenerate-saikyo.yml
 
@@ -344,11 +344,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 10:08 | push | cloudflare | success | #273（51479595651） | 0分27秒 |
 | 2026-12-24 09:37 | push | cloudflare | success | #272（51474710351） | 0分22秒 |
 | 2026-12-24 08:58 | push | cloudflare | success | #271（51468483026） | 0分32秒 |
 | 2026-12-24 08:42 | push | cloudflare | success | #270（51466014656） | 0分40秒 |
 | 2026-12-24 03:38 | push | cloudflare | success | #269（51409026808） | 0分18秒 |
-| 2026-12-24 03:20 | push | cloudflare | success | #268（51405247472） | 0分21秒 |
 
 ## research-candidates.yml
 
@@ -488,6 +488,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-24 10:08 | push | work/1224-mbf-sim | in_progress | #5（51479502934） |  |
 | 2026-12-24 09:59 | push | work/1224-mbf-sim | success | #4（51478142665） | 7分41秒 |
 | 2026-12-24 09:51 | push | work/1224-mbf-sim | success | #3（51476959641） | 6分58秒 |
 | 2026-12-24 09:43 | push | work/1224-mbf-sim | success | #2（51475728831） | 5分33秒 |
@@ -500,7 +501,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-24 10:05 | workflow_dispatch | work/1224-yta-hands | in_progress | #152（51479120725） |  |
+| 2026-12-24 10:05 | workflow_dispatch | work/1224-yta-hands | success | #152（51479120725） | 4分18秒 |
 | 2026-12-24 08:48 | workflow_dispatch | work/1224-yta | success | #151（51466992059） | 5分45秒 |
 | 2026-12-23 12:17 | workflow_dispatch | work/1223-yta-expire | success | #150（51236143569） | 10分27秒 |
 | 2026-12-23 12:15 | workflow_dispatch | work/1223-yta-expire | success | #149（51235824023） | 7分12秒 |
