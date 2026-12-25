@@ -132,22 +132,20 @@ Chat-Ref: CHAT-1225-WHI-03
 
 - 2026-12-25 19:56 JST に平野さんから「マージ可 CHAT-1225-WHI-03」を受けた。`origin/cloudflare` を取り込み（衝突なし）、テストをやり直した
 - 撮り比べの画像のフォルダは消した（見るときはコミット b81a149da6）
+- 取り込んだ後のテスト: mj-hit 26件・mj-ask 472件・JS 707件・Python 223ファイル4669件すべて成功。check-assets run 51773995429 成功（f95cea8d74）
+- cloudflare への push: `b043d479cc..f95cea8d74`。Workers Builds の mj・mj-ask・mj-hit は success
+- マージ後の自動の再生成（run 51774399619、成功）の差は `scripts/page_reads.json` だけ（79e84107a3）
+- 本番の各話2本・決勝2本・CSS・JS を取得し、中身がマージした版と一致した
 
 ## 報告
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-whi
-- ログ: https://github.com/retroeater/mj/blob/work/1225-whi/docs/logs/CHAT-1225-WHI-03.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-WHI-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-whi
-- 確認用URL: ターミナルの最終報告に書いた（印: 第41期鳳凰戦 #1 に「続き（#2）を見る」と「決勝の結果」の行）
-- マージ: 未（判断待ち）
+- 確認用URL: 本番の https://ryoei.pro/wayhome/WztsfHBisUM.html （印: 第41期鳳凰戦 #1 に「続き（#2）を見る」と「決勝の結果」の行）
+- マージ: 済（f95cea8d74）
 - issue: #827・#800
-- 判断が必要なこと:
-  - マージしてよいか。よければ `マージ可 CHAT-1225-WHI-03`
-  - 実機で見る所
-    1. 第41期鳳凰戦 #1: 「続き（#2）を見る」を押すと #2 が開く。スマホではボタンが2段になる
-    2. 同じページの「決勝の結果」の行: 行のどこを押しても第41期鳳凰戦の期のページが開き、押している間は色が変わる
-    3. 第42期十段戦: 5人の順位が名前の途中で折れずに並び、下の「十段戦の帰り道（2件）」が横に送れる
-    4. 放送対局の第41期鳳凰戦の決勝: 「ライブ」の下の「帰り道」に #1・#2 が並び、押すと各話が開く
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 実機の Safari・Chrome での見え方と押し心地（Chromium と WebKitGTK で代えた）
   - 新しい回・期が足された朝の実際の動き（検査とワークフローの順で確かめた）

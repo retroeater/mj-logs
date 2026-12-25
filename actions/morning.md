@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 20:05 JST（見た範囲: 2026-12-24 18:05 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 20:09 JST（見た範囲: 2026-12-24 18:09 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -25,6 +25,9 @@
 - 2026-12-25 19:25 regenerate-page.yml failure（workflow_dispatch・work/1225-whi）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51770259898
 - 2026-12-25 19:27 run-monthly.yml failure（workflow_dispatch・work/1225-ghf-backup）ジョブ「backup」 https://github.com/retroeater/mj/actions/runs/51770387962
 - 2026-12-25 20:01 regenerate-page.yml failure（workflow_dispatch・work/1225-okk-radar）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51774544106
+- 2026-12-25 20:08 regenerate-page.yml in_progress（workflow_dispatch・work/1225-okk-radar） https://github.com/retroeater/mj/actions/runs/51775415157
+- 2026-12-25 20:08 check-build-failure.yml queued（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51775486578
+- 2026-12-25 20:09 regenerate-page.yml queued（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51775509907
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -37,7 +40,7 @@
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
 - 2026-12-25 00:23 sync-yotei.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51613974150
-- 2026-12-25 08:12 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51684325299
+- 2026-12-25 08:23 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51685808927
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
@@ -97,7 +100,6 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1225-YTA-11（着手 2026-12-25） 個別ページの役満の行の題を役名だけに直し、トップの「新着」にも役満の動画を出せるようにする（マージの手前で止まる）／判断: この形で公開してよいか。よければ `マージ可 CHAT-1225-YTA-11` と書く（YTA-10 の分もこの1行で入る） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-YTA-11.md
-- CHAT-1225-WHI-03（着手 2026-12-25） 帰り道の各話と放送対局の決勝に行き先を足し、プレビューで止まる（案4・6・10・11・15）。#800 を保留にする／判断: マージしてよいか。よければ `マージ可 CHAT-1225-WHI-03` https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-WHI-03.md
 - CHAT-1225-MTI-02（着手 2026-12-25） Mつく（/mtsuku/）の説明文に「Mつく」の語を入れ、指名回数ランキングを足す（プレビューで止まる）／判断: cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-MTI-02.md
 - CHAT-1225-JWI-09（着手 2026-12-25） WRC・WRC-R・JPMLリーグのランキングで、「期平均」を「出場期数」に入れ替える／判断: この変更を本番に出してよいか。WRC・WRC-R のランキングと部門別で、期平均が出場期数に替わる。ほかの8部門と、鳳凰戦・女流桜花は変わらない https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-09.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-04.md
