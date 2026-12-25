@@ -1,7 +1,7 @@
 # CHAT-1225-MTI-02
 
 - 着手日時: 2026-12-25
-- 対象issue: 起票する（Mつくの改善）
+- 対象issue: #831（この指示で起票）
 - ブランチ: work/1225-mti
 - 着手時HEAD: 97d08f51759d2c3346c0f540a423546ec2a339df
 
@@ -70,13 +70,82 @@ Mつくの改善案20個への採否（チャットで。案の番号はチャ�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行の欠けなし。同じ Chat-Ref のコミット・`MTI` の重複なし
+- 同じ目的の issue・未マージの work/ ブランチなし。#778・#820 は open
+- 前提の値を各話の生成物から数えた: 61話・監督50人・指名104人・のべ240・4人そろっていない回4・1回だけ48人・上位7人の回数はすべて一致。「監督として出てほかの回で指名もされている人」だけ、指示文の21人に対して22人（12/24 の版でも22人）
+- この食い違いを平野さんに伺った。回答（チャット側の作成文）: 22人が正しい。指示文の21人は数え漏れ（荒正義）。止まる条件に当たらないものとして進める
+- issue #831 を起票して着手中を記録。#778 に、Mつくの専用の画像は作らないと決まったことをコメント（本文・状態・ラベルは変えていない）
+
+### 実装
+
+- 文: 冒頭の文・説明文（meta・og・末尾）を前提の文面どおりに変えた。題・各話の文・総再生時間の行は変えていない
+- ランキング: `scripts/lib/mtsuku.py`（数え方・読み）、`scripts/generate_mtsuku.py`（HTML）、`video_wayhome.js`（検索中は隠す・もっと見る・同じ人を押し直したときの絞り込み）、`style.css`（最強戦の行とボタンの規則の対象に番組の一覧を足しただけ。新しい見た目の規則は無い）
+- 行は `/mtsuku/?name=<名前>#episodes` へのリンク。押した後、絞った一覧の見出しが検索のバーのすぐ下に来る
+- 途中で cloudflare を取り込んだ（衝突なし）。生成物は regenerate-page.yml（run 51724654857、対象 mtsuku、success）で作った。変わったページは `mtsuku/index.html` だけ
+- 出た行は56人（5位までの7人＋「もっと見る」の49人）。写真の無い人は荒正義の1人で、頭の1字の丸
+
+### 検証
+
+- テスト: Python は4分割で 1137・812・1721（skip 1）・969 本がすべて OK。その後に変えた JS は、`node --test` 703本と test_js_min・test_js_parts・test_mtsuku・test_video_search の74本が OK
+- 足した検査: 回数と同じ順位・並び・別名の合算・読みの引き方・5位までと「もっと見る」・置き場所・文、検索中に隠す・`?name=`・もっと見る・同じ人の押し直し
+- 最初の実装のコミットは JS の検査が1本落ちたまま入れた（偽の DOM の `window.location` に中身が無く、検査の側の不備）。次のコミットで直した
+- 1枚目のカードの位置（390px）: 前 778px → 後 1285px（844px の画面で約1.5画面分。止まる条件は3画面分）。WebKit は 1318px。1280px 幅は 810px → 1317px
+- 操作（Chromium 390・1280 × 明・暗、ローカル配信）: もっと見るで56行・足した最初の行へフォーカス・ボタンは消える／宮内こずえを押すと7本に絞られランキングは隠れる／✕ で戻る／「戻る」で元の一覧。ページの例外なし
+- WebKit 390px（WebKitGTK）: 明・暗で表示、もっと見る、絞った後、同じ人の押し直しを確かめた
+- 1字ごとの描き直し（390px・CPU 6倍遅く、120ms の待ちを除く）: 前 33〜69ms、後 39〜90ms（基準は 200ms 以下）
+- プレビュー: `mtsuku/`・`video_wayhome.min.js`・`style.min.css` が手元と一致
+- 画像: `docs/logs/CHAT-1225-MTI-02/`（1-top・2-more・3-filtered。WebKit の 2-more の8位より下は、押した直後に撮ったため写真が読み込み前の灰色の丸。Chromium では出ている）
+- 押し直しの直しは撮影の後だが、見た目は変えていない
+
+### ランキングの回数と、絞った後の本数の差
+
+- 2回以上の56人のうち17人は、本人が監督の回も出るので、ランキングの回数より多く並ぶ（宮内こずえは6回に対して7本。差が最も大きいのは魚谷侑未・仲林圭・東城りお・和泉由希子で、2回に対して4本）。最初に見せる7人では宮内こずえだけ
+- 絞った後の見出しは今までどおり「エピソード（全61回）」のまま
+
+### 未マージのブランチとの重なり
+
+- `style.css` は work/1204-prp-nenpyo・work/1221-top・work/1223-gmf・work/1225-okk-top と、`video_wayhome.js` は work/1223-gmf と共に変えている。`git merge-tree` で、この変更によって増えた衝突は無い
+- work/1223-gmf の `video_wayhome.js` は、この変更の前から cloudflare と1か所で衝突している（この変更の行とは別の所）
+
+### 自己レビュー
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目: 絞りを消した後に同じ人の行を押しても絞られない（URL が同じで読み直されない） | 直した（3db1511133） |
+| 1回目の提案: 読みの引き方の検査が無い | 直した（3db1511133） |
+| 1回目の提案: 連盟プロの索引が無いと、同じ回数の並びが警告なしに変わる | 見送り（普段は起きない。#831 に書いた） |
+| 2回目: URL の `#` の有無だけが違うとき（旧 URL の 301 の後など）に同じ不具合が残る | 直した（afa12d7e51） |
+| 追加の1回: 要修正なし。提案: 押し直しの検査に `#` 付きの URL・Alt クリックなどを足す | 見送り（#831 に書いた） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1225-mti
+- ログ: https://github.com/retroeater/mj/blob/work/1225-mti/docs/logs/CHAT-1225-MTI-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-mti
+- 確認用URL: プレビューあり（URL は最終報告）。ページは /mtsuku/。この版の印は、検索のバーの下の見出し「指名回数ランキング」
+- マージ: 未（平野さんの判断待ち）
+- issue: #831（起票。案8・案9が残るので開いたまま）、#778（コメントのみ）
+- 判断が必要なこと:
+  - cloudflare へマージしてよいか
+  - ランキングの置き場所（検索のバーとエピソードの一覧の間）でよいか。スマホではエピソードの1枚目が約0.6画面分下がり、上から約1.5画面分の所になる
+  - 最初に見せる人数（5位まで。今は7人）でよいか
+- 未確認の項目:
+  - 仮置き: 「もっと見る」は1回で残りの49人を全部出す／5行ずつなど少しずつ出す／`video_wayhome.js` で出す行数を区切れば変えられる
+  - 押した後の本数は、本人が監督の回の分だけランキングの回数より多い人がいる（56人中17人。例: 宮内こずえは6回に対して7本）。受け入れる見込みの差で、見え方は画像の 3-filtered
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 365cc33f）: https://github.com/retroeater/mj-logs/tree/main/guide/365cc33f
+ガイド文書（この版を写した時点の最新、mj ed78d55e）: https://github.com/retroeater/mj-logs/tree/main/guide/ed78d55e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md

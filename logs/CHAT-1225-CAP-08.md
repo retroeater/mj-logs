@@ -70,13 +70,21 @@ AI 検索は1問ごとに独立していて、「白鳥翔の鳳凰戦の成績�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミットなし、`CAP` は自分の続き、#654 は open で他セッションの未完了の着手中コメントなし、同じ目的の open issue なし。指示文の雛形の行の欠けなし
+- 実装へ進む条件: 新しい Secret・依存・D1 の表の変更は要らない。Claude の呼び出しの1問あたりの上限（6回＋作り直し1回）は変えない。引き継いだ問いは1回目に1行が増えるだけで、回数は同じ。大会名だけの問い（「最強戦は？」）は、引き継ぎがあるときだけ、案内（0回）から選手の成績（2回目の1回だけ。1回目は省く）になる。「白鳥翔の最強戦の成績は？」の2回より少ないので、条件に当たらないと読んで進めた
+- 作り方: 応答に `person`（1人の選手について答えたときだけ）、要求に `previous`。画面は変数に持つだけで、`pagehide` で消す。Worker は `player`（ページの選手）と同じ名簿の確かめを通し、問いに選手名が無いときだけ使う。使ったときだけ記録の引数に `previous` を足し、週次の判定に「引き継いだ選手」を渡す
+- 未マージの work/ との試し（`git merge-tree`、実装の直後）: 1回目は `work/1224-cap`（自分の CAP-04、判断待ち）と `workers/ask/src/ask.mjs`・`scripts/ask_audit.mjs` が衝突した。原因は、`ask()` の終わりの `return crossAsk(...)` の1行を両方が変えたこと（引数を1つ足しただけで、中身の対立ではない）。その行を変えずに済む形（ページの選手と直前の選手を1つの引数で渡す）に直して試し直し、コードの衝突は無くなった（残りは docs/decisions の追記どうし）
+- `work/1221-top` は `assets/nav.js` で衝突するが、この指示は nav.js を変えていない。この変更の前の cloudflare とも同じ衝突が出る
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 365cc33f）: https://github.com/retroeater/mj-logs/tree/main/guide/365cc33f
+ガイド文書（この版を写した時点の最新、mj ed78d55e）: https://github.com/retroeater/mj-logs/tree/main/guide/ed78d55e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md

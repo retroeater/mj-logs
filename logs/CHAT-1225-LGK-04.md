@@ -66,6 +66,40 @@ Chat-Ref: CHAT-1225-LGK-04
 
 - 0. 「指示」欄の末尾が指示文の最後の行と一致することを確かめた。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）は4つともある
 - 同じ Chat-Ref のコミットは無い。#826・#550 は open
+- 前提の確かめ: log/shops.json の投稿者は谷岡育夫（1,305店・1,682件）と平野良栄（354店・637件）の2人だけで、指示の数と合う
+- 1. 個別ページの面（`scripts/generate_pro_pages.py` の `LOG_TITLES`・`log_table()`・`log_panel()`、e04a5a6187）
+  - 再生成（regenerate-page.yml の pro_pages、run 51725081460、996d37f337）の差分は `pro/ikuo.tanioka.22/index.html` と `pro/ryoei.hirano.30/index.html` の4行ずつだけ
+  - 検査は `scripts/tests/test_pro_log.py`: 題を決めた2人だけに出る・ほかの選手のページは同じ・置き場所・log/ の側（`assets/log.js` の `search()`）で `?name=` で開いたときの店・投稿の数と面の数が同じ
+  - 見た目: 390px・360px、明・暗、Chromium と WebKitGTK（iPhone の Safari の代わり。実機ではない）で撮った。面の間は「記事」と同じ（見出しの上24px・下6px）、行は 63.5px、字は16px と13px、横のはみ出し 0。画像は https://github.com/retroeater/mj/tree/eee5c9dd64e79c97b6e49305bc208ff170cb9fab/docs/logs/CHAT-1225-LGK-04 （マージの前にフォルダは消した。記事の左の灰色の枠は、画像の外部ホストがこのコンテナから開けないため）
+  - 押すと同じタブで `/log/?name=<登録名>` が開き、「1305店」「354店」が出た
+- 2. 計測の名前の一覧
+
+| 名前 | 数えるとき | 上限 |
+|---|---|---|
+| `log-open` | log/ を開いた | 1端末1日1回（端末に `mj:last-log` を持つ。日付だけ） |
+| `log-search` | 検索欄に語を入れた（URL の条件で開いただけ・空にしただけは数えない） | ページを1回開くごとに1回 |
+| `log-geo` | 現在地のボタンを押した | 押すたび |
+| `log-map` | 結果の店名（Google マップ）を押した | 押すたび |
+| `log-x` | 投稿の写真（X）を押した | 押すたび |
+| `pro-log` | 個別ページの「ログ」の面を押した | 押すたび |
+
+  - 送るのは名前・系統（`log`・`pro`）・画面幅の区分だけ。語・位置・店・駅・投稿者は送らない
+  - 手元の Chromium（自動操作の印と UA を外し、送信は横取り）で、個別ページ → 面 → log/ で「ラーメン」と4字打つ → 店名・写真・現在地、の順に操作し、上の6つが1件ずつ出た
+  - /about/ の文は直さない: 「アクセス情報を収集します。（個人を特定できる形では記録していません）」「現在地…（どちらも内容をサイトに送信・保存しません）」のどちらも、足した計測のままで合っている
+  - 月次のコメント（`scripts/fetch_hit_counts.py`）に「ログを開いた」の行と使われ方の表を足した。`mj:last-log` は docs/new-page-checklist.md の保存の一覧に書いた
+  - log/ の JS・CSS・生成物は変えていない（変えたのは共通の計測 `assets/hit.js` だけ）
+- 期待値を変えたテスト: `test_fetch_hit_counts.py` の「（押された面なし）」の数を3→4（表が1つ増えた）、`hit.test.js` の面の一覧に `pro_log` を足した（面が増えた）
+- 未マージの work/ との試し合わせ（`git merge-tree`）: 今回の変更で増えた衝突は work/1221-top の `scripts/fetch_hit_counts.py` の1か所（表を同じ位置に足した）だけで、置き場所を移して無くした（c498f39983）。
+  work/1221-top の `assets/hit.js`・`workers/hit/`、work/1204-prp-nenpyo の `scripts/generate_pro_pages.py` などの衝突は、今回の変更の前から cloudflare との間にあるもので、今回の行は当たっていない。1221-top と両方を残して合わせた版では、計測の検査 42件が通り、`names.test.mjs` の1件だけは、もともとの衝突（import の行など）を機械で合わせられず確かめていない
+- 検査: `scripts/tests` 4,636件、`node --test`（ページの JS と `workers/`）1,242件がすべて通った
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。10通りの壊し方のどれでも検査が落ちることも確かめた
+
+| 指摘 | 扱い |
+|---|---|
+| log/ だけが作り直された回は、次に pro/ を作り直すまで面の件数が古い | 意図どおり（件数を生成のときに焼く作りのため。`簡略化:` のコメントに書いた。報告の仮置きに載せる） |
+| `log/shops.json` の形が変わると pro/ の生成が止まる | 意図どおり（ほかの生成物が読めないときと同じ扱い。形の変化は `test_pro_log.py` が落ちて気づく） |
+| `RUN_LAST` のコメントに log/ を足す（提案） | 見送り（順は今のままで合っており、動きに影響しない） |
+| `scripts/page_reads.json` に log/ が無い（提案） | 対応不要（次の全ページの生成で自動で入る） |
 
 ## 報告
 
@@ -74,10 +108,10 @@ Chat-Ref: CHAT-1225-LGK-04
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 365cc33f）: https://github.com/retroeater/mj-logs/tree/main/guide/365cc33f
+ガイド文書（この版を写した時点の最新、mj ed78d55e）: https://github.com/retroeater/mj-logs/tree/main/guide/ed78d55e
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
