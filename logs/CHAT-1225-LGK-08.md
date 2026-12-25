@@ -86,35 +86,33 @@ CHAT-1225-LGK-07 のプレビューを見た平野さんの直しを入れる（
 
 - 検査: Python 4,709件・JS 1,284件が通過。check-assets は最後のコードで成功（run 51785039416）
 - プレビューの実物でも、付ける・行に出る・開く・外すが動いた
-- 2026-12-25 22:28 JST に平野さんから「マージ可 CHAT-1225-LGK-08」を受け取った。cloudflare に新しいコミットは無かった。画像のフォルダを消し、検査をやり直した
+- 2026-12-25 22:28 JST に平野さんから「マージ可 CHAT-1225-LGK-08」を受け取った。cloudflare に新しいコミットは無かった。画像のフォルダを消し、検査をやり直した（Python 4,709件・JS 1,284件が通過）
+- cloudflare へマージした（390b77bcd4）。Workers Builds は mj・mj-hit・mj-ask とも成功。push で動いた再生成も成功し、差分は無かった
+- 本番の確かめ: 見出しは ブックマーク（隠れている）→ 新着 → 頻出 → 過去の○月○日。log.min.js・navbar.min.js・style.min.css・hit.min.js は作業ブランチと同じ中身。Playwright（390px）で、付ける・行に出る・開く・外すが動いた
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-lgk
 - ログ: docs/logs/CHAT-1225-LGK-08.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-lgk
-- 確認用URL: ターミナルにだけ書いた
-- マージ: していない（指示のとおり、プレビューを見てから決める。マージすると CHAT-1225-LGK-07 の分も一緒に本番に入る）
-- issue: #826（open のまま。表の案9・案18 の行を直した）
-- 判断が必要なこと:
-  - プレビューを見て、マージしてよいか。iPhone で確かめる操作と、正しいときの見え方:
-    1. 確認用の URL を開く → 上から 新着 → 頻出 → 過去の○月○日（見た日）の3行。「初出」は無い。前のプレビューで付けた印は出ない（保存の名前を変えたため）
-    2. 検索欄に「神保町」と入れ、2店のしおりを押す → 押した店だけ塗りつぶしになる
-    3. 「戻る」でトップへ → いちばん上に「ブックマーク」の行があり、後に付けた店が左に出る。その下は 新着 → 頻出 → 過去の○月○日
-    4. 行の店を開いてしおりをもう一度押し、「戻る」でトップへ → 外した店が行から消えている。2店とも外すと、行も見出しも消える
+- 確認用URL: https://ryoei.pro/log/
+- マージ: 済み（390b77bcd4。CHAT-1225-LGK-07 の分も一緒に入った）
+- issue: #826（open のまま。表の案9・案18 の行を「本番に入れた」に直した）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 実機の iPhone とシミュレータの Safari では見ていない（WebKitGTK で確かめた）
+  - 計測の `log-bookmark` が本番で数えられるところまでは見ていない（受け口のビルドの成功まで。確かめの操作は計測に送っていない）
   - 前のプレビューで付けた印は、プレビューを見た端末に使われない値として残る（本番には関係しない）
 - エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 915f8f9d）: https://github.com/retroeater/mj-logs/tree/main/guide/915f8f9d
+ガイド文書（この版を写した時点の最新、mj 390b77bc）: https://github.com/retroeater/mj-logs/tree/main/guide/390b77bc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/390b77bc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/390b77bc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/390b77bc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/390b77bc/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5ac3c648.md
