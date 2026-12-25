@@ -112,15 +112,19 @@ CHAT-1225-TTK-05 の「新着」の面をプレビューで見た平野さんの
 ### マージの承認
 
 - 2026-12-25 19:14（日本時間）、平野さんから `マージ可 CHAT-1225-TTK-06` を受け取った
+- 本線を衝突なしで取り込み（5b19350090）、全検査をやり直した: Python 4,650件 OK（1件は飛ばす設定）、node 1,166件と Worker mj-hit 25件とも失敗 0。check-assets（run 51769011738）success
+- マージの範囲: `1ac74552bc..5b19350090`。Workers Builds は mj・mj-ask・mj-hit とも success
+- マージ後の自動の再生成（run 51769601820）success、コミット 9dd65d0ce9。その後の Workers Builds（mj）も success
+- 本番の `/` と `/feed.xml` を取得して確かめた: 「新着」は報告の表と同じ札の並びの9件、64px の写真5枚、前の面（お知らせ・書籍・番組・記事）なし。フィードは6件で書籍なし（優勝の行は朝の運行から）
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-ttk
 - ログ: https://github.com/retroeater/mj/blob/work/1225-ttk/docs/logs/CHAT-1225-TTK-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-ttk
-- 確認用URL: プレビューあり（URL は最終報告）。トップ `/`。この版の印: 「新着」の先頭の三浦智博の写真が大きい丸で、「もっと見る」を押しても「書籍」の札の行が無い
-- マージ: 未（平野さんの判断待ち。TTK-05 の分も一緒に入る）
+- 確認用URL: https://ryoei.pro/ 。この版の印: 「新着」の先頭の三浦智博の写真が大きい丸で、「もっと見る」を押しても「書籍」の札の行が無い
+- マージ: 済み（`1ac74552bc..5b19350090`。TTK-05 の分も一緒に入った）
 - issue: #748
 - 「新着」に出る行の全件（9件。はじめに上の5件）:
 
@@ -139,10 +143,9 @@ CHAT-1225-TTK-05 の「新着」の面をプレビューで見た平野さんの
 - 1行の高さ: 390px・1280px とも前と同じ（優勝 84〜85px、番組 75px・137px、記事 109px・113px）
 - 楽天のクレジット: 今日は何の日？に楽天へのリンクがあるため、ページの下に残る
 - 未マージのブランチとの衝突: work/1221-top だけ（TTK-05 で報告したもの）
-- 判断が必要なこと:
-  - この形でマージしてよいか
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - シートへ実際に書く実行と、その後にトップを作り直す順は、マージ後の最初の朝の運行で確かめる（TTK-05 と同じ）
+  - シートへ実際に書く実行と、その後にトップを作り直す順は、まだ動いていない。マージ後の最初の朝の運行で確かめる（TTK-05 と同じ）
   - 記事の見出し画像は、このセッションから note の画像の置き場所に届かず、画面で確かめていない
   - 仮置き（Code の判断）: 優勝者が2人以上の期の写真は 45px の丸を2つ並べる。今の行に2人の期は無く、差し込んだ行で確かめた
 - エラー: なし（取り込みのコミット1件の件名が `x` のまま。経過の「手順の抜け」）
@@ -150,10 +153,10 @@ CHAT-1225-TTK-05 の「新着」の面をプレビューで見た平野さんの
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed118d6a）: https://github.com/retroeater/mj-logs/tree/main/guide/ed118d6a
+ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1ac74552.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md

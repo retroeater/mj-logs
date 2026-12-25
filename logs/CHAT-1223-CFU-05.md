@@ -138,6 +138,28 @@ Chromium（`/title/`・`/title/houou/1.html`、幅 1280）: どちらも 200・`
 
 - docs/notes/cloudflare.md（Synthetic monitoring の5本、Markdown for Agents の節）・docs/notes/search-for-agents.md・docs/decisions/cloudflare.md（案1・案8 に実施した日）を直した。決定は CFU-01 の節に既にあるので、新しい節は作らない。作業中の回答は無し
 - 「止めるもの」に当たるか: 事実の記録だけのドキュメントで、規則・権限・費用を変えない。当たらない
+- check-assets: success（実行 51770015719）。マージ: `9dd65d0ce9..dc408d1ef4`
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1223-cfu-md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-CFU-05.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-cfu-md
+- 確認用URL: なし
+- マージ: 済（dc408d1ef4。文書だけ）
+- issue: なし
+- 判断が必要なこと:
+  - `/title/` の Markdown for Agents を続けるか・広げるか・やめるか。**勧めるのは「`/title/` だけで続け、まだ広げない」**（文書には「試し中」と書いた）
+    - 続ける根拠: 効いている（`title/` の5ページとも Markdown が返る）。期・氏名・年・順位の 77 行とリンク 74 本に欠けが無い。大きさは HTML の 19〜28%。普通の閲覧・ヘッダ・404・転送・範囲の外への影響は見つからず、追加の料金も無い
+    - まだ広げない根拠: AI が実際に使っているかが未確認。期・氏名・年が区切りなしでつながる（「第1期島田昭1984年」）ので、`/pro/`・`/live/` では値の読み違いが無いかを先に見たい
+    - 次の一手の案: 2027-01 の間に1回、平野さんがダッシュボードの Agent Readiness → Markdown for Agents → Analytics で、変換の件数と Top user agents を見る（7日前までの分が出る見込み。2026-12-25 の分には Code の確かめの約20件が混じる）。AI の要求があれば広げる範囲を決め、無ければそのまま置く
+    - やめるとき: https://dash.cloudflare.com/ → ryoei.pro → Rules → Overview で「Markdown for Agents (/title/)」を無効にする
+- 未確認の項目:
+  - 設定そのもの（ルールの式・Synthetic monitoring の5本とスコア）は平野さんの申告値で、セッションからは検証できない。Markdown が `/title/` の下だけで返ることは本番で確かめた
+  - 変換に失敗したときの返り方は、公式の文書に見つからず、確かめていない
+  - GraphQL の専用の集計（`markdownForAgentsAdaptiveGroups`）を今のトークンで読めるかは、問い合わせて確かめていない（必要な権限の名前は合う）
+- エラー: なし
 
 <!-- guide-links -->
 ---

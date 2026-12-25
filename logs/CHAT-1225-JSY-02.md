@@ -107,6 +107,33 @@ CHAT-1224-JSY-01 は「辞書」シートに64行が無いため止まった。6
 | hit-worker.md の `dic-*` の行に、保存の処理中の連打は数えないことを足す | 直した |
 | `hit.test.js` の組み立てが帰り道の検査と重なる | 意図どおり（既存の形に合わせた） |
 
+### マージ
+
+- 1回目の `check_before_merge.py merge` は、work/1225-ttk のマージで cloudflare が進んでいて通らなかった。`git merge origin/cloudflare` で取り込み（衝突なし、7505d7cc08）、全テスト（`scripts/tests` OK〈skip 1〉、JS 706件、`workers/*/test` 557件、失敗 0）と `check-assets.yml`（run 51769711230、success）をやり直した
+- `git push origin work/1225-jsy:cloudflare`: `5b19350090..7505d7cc08`
+
+### 本番の確かめ（2026-12-25 10:25 UTC）
+
+- check-run: 「Workers Builds: mj」「Workers Builds: mj-hit」とも 7505d7cc08 で success
+- 本番の `dic/mahjong.json`・`dic/mleague.json`・`assets/hit.min.js`・`llms.txt` は手元とバイト単位で同じ。三色同刻「さんしょくどうこう」、ABEMAS「あべまず」。ページの語数は 1,868語（読みの直しだけなので前と同じ）
+- 受け口: `Origin` なしの POST → 403、一覧に無い名前 `dic-none` → 400、GET → 405（どれも記録を書かない）
+- 受け口が `dic-*` を受けることは、送ると1件記録されるので直接は試していない。受け口のコードを載せた `mj-hit` のビルドの成功と、同じコードの検査（`dic-names.test.mjs`）まで
+- #550 に足した名前、#535 に案14 の回答をコメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1225-jsy
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JSY-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-jsy
+- 確認用URL: なし（見た目は変えていない。本番で確かめた）
+- マージ: 済（7505d7cc08）
+- issue: #550、#535（コメントだけ）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 本番で `dic-*` が実際に記録されるか（試すと件数が1つ増えるため送っていない）。2026-12-27 ごろの月次の集計の dry-run（docs/notes/hit-worker.md「残りの予定」の1）で、`dic-*` の行が 0 より大きいかをチャット側が見れば分かる。0 なら、まだ誰も押していないこともあるので、平野さんが本番のボタンを1回押してから見直す
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

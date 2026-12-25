@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 19:27 JST（見た範囲: 2026-12-24 17:27 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 19:31 JST（見た範囲: 2026-12-24 17:31 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -25,8 +25,10 @@
 - 2026-12-25 17:15 regenerate-page.yml cancelled（workflow_dispatch・work/1225-okk-top）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51753723497
 - 2026-12-25 17:21 research-candidates.yml failure（workflow_dispatch・work/1225-cap-fix）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51754437071
 - 2026-12-25 19:25 regenerate-page.yml failure（workflow_dispatch・work/1225-whi）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51770259898
-- 2026-12-25 19:26 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51770329924
-- 2026-12-25 19:27 run-monthly.yml queued（workflow_dispatch・work/1225-ghf-backup） https://github.com/retroeater/mj/actions/runs/51770387962
+- 2026-12-25 19:27 run-monthly.yml failure（workflow_dispatch・work/1225-ghf-backup）ジョブ「backup」 https://github.com/retroeater/mj/actions/runs/51770387962
+- 2026-12-25 19:28 regenerate-page.yml in_progress（workflow_dispatch・work/1225-whi） https://github.com/retroeater/mj/actions/runs/51770606254
+- 2026-12-25 19:29 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51770646342
+- 2026-12-25 19:30 run-monthly.yml in_progress（workflow_dispatch・work/1225-ghf-backup） https://github.com/retroeater/mj/actions/runs/51770779881
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -43,9 +45,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1223-CFU-05.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-05.md
 - CHAT-1225-GHF-08.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-GHF-08.md
-- CHAT-1225-JSY-02.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JSY-02.md
 - CHAT-1225-OKK-06.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-OKK-06.md
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SEO-50.md
 - CHAT-1225-WHI-03.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-WHI-03.md
@@ -102,12 +102,12 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1225-YTA-10（着手 2026-12-25） 選手の個別ページの「番組」の面に、番組「役満」の動画も出す（マージの手前で止まる）／判断: この形で公開してよいか。よければ `マージ可 CHAT-1225-YTA-10` と書く。見てほしいのは、役満の行の題名がスマホで10字ほどで切れ、役名が見え… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-YTA-10.md
-- CHAT-1225-TTK-06（着手 2026-12-25） TTK-05 の続き。トップの「新着」から書籍を外し、優勝者の丸い写真を 64px にする（プレビューで止まる）／判断: この形でマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-TTK-06.md
 - CHAT-1225-MTI-02（着手 2026-12-25） Mつく（/mtsuku/）の説明文に「Mつく」の語を入れ、指名回数ランキングを足す（プレビューで止まる）／判断: cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-MTI-02.md
 - CHAT-1225-JWI-09（着手 2026-12-25） WRC・WRC-R・JPMLリーグのランキングで、「期平均」を「出場期数」に入れ替える／判断: この変更を本番に出してよいか。WRC・WRC-R のランキングと部門別で、期平均が出場期数に替わる。ほかの8部門と、鳳凰戦・女流桜花は変わらない https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-09.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-04.md
 - CHAT-1225-CAP-09（着手 2026-12-25） AI 検索の誤った答え3種類（期の取り違え・優勝者の抜け・内部の指示の文）を直す／判断: 3つの直しを本番に入れてよいか。直しは終わり、直した後の本物の Claude の試し（14問×5回）で3つの誤りは1回も出ていない。止めた理由は、自己レビュー… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-CAP-09.md
 - CHAT-1224-CAP-04（着手 2026-12-24） AI 検索の「質問の読み取り」を Sonnet 5.6 にする2通りを、決まった100問で試して比べる／判断: 本番に入れるか、入れるならどちらの形か（反映は 12/28 の週次の確認の後）。推奨は (ア)「答えられません」のときだけ Sonnet 5.6 で読み直す。… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-CAP-04.md
+- CHAT-1223-CFU-05（着手 2026-12-25） `/title/` の Markdown for Agents の効果と影響を本番で確かめ、Cloudflare の設定2件を記録する／判断: `/title/` の Markdown for Agents を続けるか・広げるか・やめるか。勧めるのは「`/title/` だけで続け、まだ広げない」（文… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-05.md
 - CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TOP-118.md
 - CHAT-1224-GHF-07（着手 2026-12-24） issue の優先順位のラベルを作って付け、古いブランチ work/1130-prp-pre を取り込む／判断: 次の8件に「優先: 高」を付けてよいか。推奨は8件すべて。外すものだけ番号で答えられる（例「#396 は中」） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-GHF-07.md
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
