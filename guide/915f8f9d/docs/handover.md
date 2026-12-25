@@ -6,11 +6,11 @@
 **この文書は現状・ルール・次にやることだけを書く。** 実装記録は `docs/notes/`、issue単位の経緯は GitHub Issues、過去の履歴は
 `docs/notes/handover-archive-2026.md`。書き方・容量は CLAUDE.md「CLAUDE.md / handover.md の更新ルール」。
 
-最終更新: 2026-12-24
+最終更新: 2026-12-25
 
+- **全体の直し（#734）が終わったことを書いた**
 - **iPhone での確かめを WebKit → シミュレータ → 実機の順にした**
 - **「タスク管理」のラベルに `優先:`（高・中・低）を足した**
-- **6章の表に復旧の手順書 `docs/notes/recovery.md` を足した**
 
 ---
 
@@ -84,7 +84,7 @@ GitHub Pages から Cloudflare へ移行し、2026-09-09 にドメインを切�
 
 | 担当 | 担当する作業 |
 |---|---|
-| **チャット**（claude.ai） | 相談、読むだけの調査、指示文、報告の確認、カレンダーと予約、issue のコメントとラベル、読むだけのワークフローと決められた2つの起動（`docs/notes/chat-routines.md`「ワークフローを直接動かすとき」） |
+| **チャット**（claude.ai） | 相談、読むだけの調査、指示文、報告の確認、カレンダーと予約、issue のコメントとラベル、読むだけのワークフローと決められた3つの起動（`docs/notes/chat-routines.md`「ワークフローを直接動かすとき」） |
 | **Claude Code** | 実装、検証、自己レビュー、条件を満たすマージ、ログと決定の記録、issue の起票・クローズ・本文と題の変更 |
 | **平野さん** | 方針・公開・費用・好みの判断、実機でしか分からないことの確認（docs/notes/cloud-sessions.md「iPhone での確かめの順番」）、指示文を貼ること、外部サービスの設定 |
 
@@ -105,7 +105,7 @@ skill は `.claude/skills/`、git の危険な操作を止める hook は `.clau
   `対象:`（ページ名。pro、index、全ページ など）、
   `優先:`（高、中、低。分け方と付ける人は `docs/notes/chat-routines.md`「優先順位のラベル」）
 - 完了分も close して残す。エクスポートファイルは廃止（#210）
-- **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** #296 は閉じた。全体の直しの親は #734
+- **「新サイト送り」（#296 の子にして保留する手続き）はやめた。** #296 は閉じた。全体の直し（#734）も終わって閉じた。残りは常設の #832
 - ユーザ登録（サーバ側のアカウント）が前提の機能は #394（保留）に blocked by で依存させる
 - 月次の確認（Search Console・Cloudflare・Bing Webmaster Tools の画面の確認など。項目は #304 の本文が正）は
   #304 に集約し、実施ごとにコメントを残す
@@ -168,7 +168,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/lighthouse-baseline.md` | パフォーマンスの改善前後の比較（ページ別スコアの基準値） |
 | `docs/gsc/` | Search Console の数値（#142） |
 | `docs/notes/cloudflare.md` | Cloudflare の設定・配信（`_headers`・`_redirects`・`wrangler dev`）・本番反映と確認範囲（チャット側の check-run の確かめ方を含む）・設定の照合（Chrome） |
-| `docs/notes/recovery.md` | 本番のページが崩れた・Worker が壊れた・D1 のデータを消したとき（復旧の手順） |
+| `docs/notes/recovery.md` | 本番のページが崩れた・Worker が壊れた・D1 のデータを消した・GitHub が使えなくなったとき（復旧の手順） |
 | `docs/notes/search-for-agents.md` | Cloudflare の Search for Agents（2026-11-27 に見送り）の調べた事実。見直すきっかけ（AI Crawl Control の月1回の確認）に当たったとき |
 | `docs/notes/google-cloud.md` | Google Cloud（Places を含む）の公開してよい設定: コードが呼ぶ API・割り当て・請求の形・無料の枠と単価・変えたときの手順 |
 | `docs/notes/credentials.md` | 認証情報の台帳（#601）: 鍵の一覧・期限・失効のしかた。鍵を足す・消す・替えるとき、漏れたとき、四半期の棚卸し |
@@ -193,7 +193,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/video-mtsuku.md` | 「Mつく」の一覧 `/mtsuku/`・各話（帰り道と同じ形、#570） |
 | `docs/notes/video-study.md` | 「女流勉強会」の一覧 `/study/`・各話（帰り道・Mつくと同じ形、#575。2026-12-23 に公開、#576） |
 | `docs/notes/video-exam.md` | 「プロテスト」の一覧 `/exam/`・各話（女流勉強会と同じ形、#613） |
-| `docs/notes/video-yakuman.md` | 番組「役満」の一覧 `/yakuman/`（未公開、公開は #823）と、元データのシート・毎朝の追記（#799） |
+| `docs/notes/video-yakuman.md` | 番組「役満」の一覧 `/yakuman/`（公開は #823）と、元データのシート・毎朝の追記（#799） |
 | `docs/notes/site-findings.md` | 現行サイトの実測値（パフォーマンス・画像ドメイン・SEO・配色） |
 | `docs/notes/perf-baseline.md` | 全体の直し（#734）の前の基準の計測（2026-12-09。ページの型ごとの重さ・Bootstrap の使われ方・style.css の内訳・一覧の1件あたりの内訳）と、同じ測り方のスクリプト（`scripts/perf_baseline/`）の動かし方。Bootstrap を外す・キャッシュ・重い入口の段の前後で読む |
 | `docs/notes/design.md` | 見た目の既決の値（色・文字・寸法・部品・濃色の例外）。ページや部品を作る・直す前。チャット側の決め方（比較ページ・見本・コントラスト比） |
@@ -216,6 +216,7 @@ GitHub Issues（Open）に全件あるが、着手可能な主なものは以下
 | `docs/notes/jwrc-top.md` | WRC リーグの新ページ `jwrc/` の houou/・ouka/ との違い（#594・#599） |
 | `docs/notes/wrcr-top.md` | WRC-R リーグの新ページ `wrcr/` の jwrc/ との違い（#366・#611） |
 | `docs/notes/jpml-top.md` | JPMLリーグの成績ページ `jpml/` の jwrc/ との違い（未公開、#787・#788） |
+| `docs/notes/league-term-update.md` | WRC・WRC-R・JPMLリーグの期の成績を反映するとき（公式の成績表から本番の確かめまでの順番・シートの検算・差分の見方、#365） |
 | `docs/notes/league-pages-compare.md` | houou/・ouka/・jwrc/・wrcr/ の大会の差（意図した差と、公開でそろえる差）。大会の設定や共通の部品を変える前 |
 | `docs/notes/ask-worker.md` | データ・コンシェルジュの Worker（`mj-ask`、#542） |
 | `docs/notes/hit-worker.md` | 自ドメインの計測（Worker `mj-hit`・送信の部品 `assets/hit.js`、#550）と平野さんの手作業 |

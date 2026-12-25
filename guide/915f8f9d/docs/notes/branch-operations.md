@@ -128,7 +128,9 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
    残ったものは中身の衝突なので、上のとおり解く（生成された HTML・`*.min.js`・`style.min.css` の解き方も上のとおり）
 4. 取り込んだ後にもう一度 `python3 scripts/rename_houou.py --check` が0件になることを確かめる（`scripts/tests/test_rename_houou.py` も同じことを見る）
 
-消す条件: 付け替えより前に分かれた未マージの `work/` ブランチが無くなり、古い名前の受け（`navbar.js` の読み替え・`build_style_min.py` の `build()`・`assets/`〈calendar・marks・quiz・top〉と `start/start.css` の `:is()`）を外したら、この節と `scripts/rename_houou.py`・そのテストを消す。
+古い名前の受け（CSS の `:is(.新,.古)` と `navbar.js` の読み替え）は CHAT-1225-SRV-103 で外した。台本は受けを足さず、残っていれば外す。付け替えより後に分かれたブランチでは台本を流さず、取り込むだけでよい（流すと、受けを足す古い `build_style_min.py` が止まる）。
+
+消す条件: 付け替えより前に分かれた未マージの `work/` ブランチが無くなったら、この節と `scripts/rename_houou.py`・そのテスト・`scripts/unused_keep.json` の行を消す。
 
 ## 同じ系列で2本の指示を並行させるとき
 

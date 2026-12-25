@@ -123,21 +123,27 @@ GitHub のアカウントやリポジトリが使えなくなっても戻せる�
 - docs/notes/recovery.md「5. GitHub が使えない」、credentials.md（鍵 G6 と失効のしかた）、github-actions.md、google-cloud.md・cloudflare.md・static-generation.md・handover.md の1行ずつ、chat-routines.md「issue のコメントとラベル」の未確認の記述、docs/decisions/operations.md
 - CHAT-1224-GHF-07 のログを完了にした。候補の8件に「優先: 高」が付いていることを確かめた
 
+### マージ
+
+- 2026-12-25 20:07（日本時間）: 平野さんから「マージ可 CHAT-1225-GHF-08」を受け取った
+- origin/cloudflare を取り込んだ（衝突なし）
+- テスト全件 4,698件 OK、check-assets success（run 51775268439、7bd2d05f64）、check_before_merge.py merge 通過
+- cloudflare へ `1a209c0b45..7bd2d05f64`
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-ghf-backup
-- ログ: https://github.com/retroeater/mj/blob/work/1225-ghf-backup/docs/logs/CHAT-1225-GHF-08.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-ghf-backup
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-GHF-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/1a209c0b45...7bd2d05f64
 - 確認用URL: なし（ページは変わらない）
-- マージ: 未（平野さんの判断待ち）
+- マージ: 済（7bd2d05f64）
 - issue: #564（結果 https://github.com/retroeater/mj/issues/564#issuecomment-8063793186 ）
 
   共有ドライブへの保存は、作業ブランチの手動実行で本当に動いた。取り直したファイルから、264ブランチの全履歴と、issue・PR 832件、コメント 5,903件が戻ることを確かめた。1回 約3分40秒（月4分の見込み）、約760MB。3か月分で約2.3GB
-- 判断が必要なこと: 「マージ可 CHAT-1225-GHF-08」を返してよいか。推奨はマージ
-  - マージすると、毎月1日 02:00 に自動で保存する。1月1日の回に間に合わせるには、12月31日までにマージする
-  - マージしなければ自動の保存は始まらない。今日の試しで保存した2回分は、共有ドライブに残っている
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
+  - 予約の起動での最初の保存は 2027-01-01 02:00。その日の「月次の運行」のジョブ `backup` が success で、実行サマリに「保存できた」と出ているかを見る
   - 仮置き: 今日の試しの2回分（計約1.5GB）は消さずに残した。12月分として数え、1〜3月の保存がそろうとゴミ箱へ移る／ほかの案は、片方を手で消す／いつでも消せる
   - 仮置き: 戻し方の文書も GitHub にあり、GitHub が使えないと開けない。「チャットの Claude に頼む」と書くだけにした／ほかの案は、文書の写しを共有ドライブに置く（保存の仕組みはほかの名前のファイルに触らない）／後から足せる
   - issue を新しいリポジトリへ戻す道具はまだ無い（中身は保存してある）
@@ -148,10 +154,10 @@ GitHub のアカウントやリポジトリが使えなくなっても戻せる�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
+ガイド文書（この版を写した時点の最新、mj 915f8f9d）: https://github.com/retroeater/mj-logs/tree/main/guide/915f8f9d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md
