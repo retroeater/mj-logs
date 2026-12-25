@@ -101,6 +101,11 @@ Chat-Ref: CHAT-1225-JWI-09
 | 提案: 301 の4行の検査を足す | 見送り（`test_redirects_inventory.py` が一覧と照合し、行が消えると落ちる） |
 | 提案: `whole_ties` の仮置きを決定の記録にも書く | 書いた |
 
+### 「マージ可」の1行
+
+- 受け取った文: 「マージ可 CHAT-1225-JWI-09」（2026-12-25 11:43 UTC）。止めた報告に新しい変更は足さず、cloudflare を取り込んで検査をやり直してマージする
+- 確認用の画像のフォルダ（`docs/logs/CHAT-1225-JWI-09/`、24枚）は消した
+
 ## 報告
 
 - 状態: 判断待ち
@@ -124,10 +129,10 @@ Chat-Ref: CHAT-1225-JWI-09
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 03d8ec13）: https://github.com/retroeater/mj-logs/tree/main/guide/03d8ec13
+ガイド文書（この版を写した時点の最新、mj 915f8f9d）: https://github.com/retroeater/mj-logs/tree/main/guide/915f8f9d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5ac3c648.md
