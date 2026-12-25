@@ -89,15 +89,14 @@ run-daily のジョブ `builds / patrol` が、本番のビルドが動かない
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 取り下げ
 - ブランチ: work/1224-wkp
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-WKP-87.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-wkp
 - 確認用URL: なし
 - マージ: 成果物なし。ログと決定だけを cloudflare に入れる
 - issue: #564（開いたまま）
-- 判断が必要なこと:
-  - この指示を取り下げてよいか。推奨は取り下げ。同じ直しが、この指示より前に CHAT-1224-AUT-12 で cloudflare に入っていて、することが残っていない（直す前 769秒のジョブのうち待ちが600秒 → 再現で待ち0秒）
+- 判断が必要なこと: なし（回答: 取り下げ）
 - 未確認の項目:
   - 本番の運行での所要。2026-12-25 04:00 JST の run-daily で、`builds / patrol` の実行サマリに「待たない push」の行が出て、所要が前の40〜96秒ほどに戻るかを見る
 - エラー: なし
@@ -105,10 +104,10 @@ run-daily のジョブ `builds / patrol` が、本番のビルドが動かない
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj a0e053f9）: https://github.com/retroeater/mj-logs/tree/main/guide/a0e053f9
+ガイド文書（この版を写した時点の最新、mj dc43dfaf）: https://github.com/retroeater/mj-logs/tree/main/guide/dc43dfaf
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/a0e053f9/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1e7c4b27.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/752431c2.md
