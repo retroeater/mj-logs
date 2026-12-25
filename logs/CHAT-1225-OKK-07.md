@@ -103,7 +103,7 @@ Chat-Ref: CHAT-1225-OKK-07
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1225-OKK-08
 - ブランチ: work/1225-okk-radar
 - ログ: https://github.com/retroeater/mj/blob/work/1225-okk-radar/docs/logs/CHAT-1225-OKK-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk-radar
@@ -122,10 +122,10 @@ Chat-Ref: CHAT-1225-OKK-07
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 915f8f9d）: https://github.com/retroeater/mj-logs/tree/main/guide/915f8f9d
+ガイド文書（この版を写した時点の最新、mj 390b77bc）: https://github.com/retroeater/mj-logs/tree/main/guide/390b77bc
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/390b77bc/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/390b77bc/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/390b77bc/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/390b77bc/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5ac3c648.md
