@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 11:39 JST
+- 書き出した時刻: 2026-12-25 11:43 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 11:37 | workflow_dispatch | work/1225-jwi-best | in_progress | #3497（51710735439） |  |
+| 2026-12-25 11:37 | workflow_dispatch | work/1225-jwi-best | success | #3497（51710735439） | 1分56秒 |
 | 2026-12-25 11:36 | workflow_dispatch | work/1225-jwi-best | success | #3496（51710553629） | 2分01秒 |
 | 2026-12-25 11:35 | workflow_dispatch | work/1225-cap | success | #3495（51710394247） | 2分14秒 |
 | 2026-12-25 11:31 | workflow_dispatch | work/1225-cap | success | #3494（51709904804） | 2分41秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 11:38 | check_run | cloudflare | skipped | #5638（51710873977） | 0分01秒 |
+| 2026-12-25 11:38 | check_run | cloudflare | skipped | #5637（51710871767） | 0分07秒 |
+| 2026-12-25 11:38 | check_run | cloudflare | skipped | #5636（51710865927） | 0分08秒 |
 | 2026-12-25 11:36 | check_run | cloudflare | skipped | #5635（51710622620） | 0分01秒 |
 | 2026-12-25 11:36 | check_run | cloudflare | skipped | #5634（51710511799） | 0分01秒 |
-| 2026-12-25 11:32 | check_run | cloudflare | skipped | #5633（51710028534） | 0分01秒 |
-| 2026-12-25 11:25 | check_run | cloudflare | skipped | #5632（51709175347） | 0分02秒 |
-| 2026-12-25 11:24 | check_run | cloudflare | skipped | #5631（51709002692） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,8 +318,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 11:37 | push | cloudflare | in_progress | #1835（51710732757） |  |
-| 2026-12-25 11:37 | workflow_dispatch | work/1225-jwi-best | in_progress | #1834（51710732508） |  |
+| 2026-12-25 11:37 | push | cloudflare | success | #1835（51710732757） | 3分16秒 |
+| 2026-12-25 11:37 | workflow_dispatch | work/1225-jwi-best | success | #1834（51710732508） | 2分50秒 |
 | 2026-12-25 11:29 | workflow_dispatch | work/1225-jwi-best | success | #1833（51709655436） | 1分30秒 |
 | 2026-12-25 11:28 | workflow_dispatch | work/1225-jwi-best | success | #1832（51709484403） | 0分51秒 |
 | 2026-12-25 11:23 | workflow_dispatch | work/1225-cap | success | #1831（51708914824） | 2分42秒 |
