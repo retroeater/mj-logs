@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 08:55 JST
+- 書き出した時刻: 2026-12-25 08:59 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 08:56 | check_run | cloudflare | skipped | #5544（51689929253） | 0分01秒 |
 | 2026-12-25 08:38 | check_run | cloudflare | skipped | #5543（51687641875） | 0分01秒 |
 | 2026-12-25 08:38 | check_run | cloudflare | skipped | #5542（51687639535） | 0分01秒 |
 | 2026-12-25 08:31 | check_run | cloudflare | skipped | #5541（51686823870） | 0分00秒 |
 | 2026-12-25 08:26 | check_run | cloudflare | skipped | #5540（51686205334） | 0分01秒 |
-| 2026-12-25 08:24 | check_run | cloudflare | skipped | #5539（51685938585） | 0分09秒 |
 
 ## check-image-links.yml
 
@@ -180,11 +180,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 08:55 | workflow_dispatch | work/1225-lgk | in_progress | #141（51689800227） |  |
+| 2026-12-25 08:56 | workflow_dispatch | work/1225-lgk | success | #142（51689953589） | 0分39秒 |
+| 2026-12-25 08:55 | workflow_dispatch | work/1225-lgk | success | #141（51689800227） | 0分41秒 |
 | 2026-12-23 13:49 | workflow_dispatch | work/1223-ghf-close | success | #140（51250423919） | 0分36秒 |
 | 2026-12-23 12:16 | workflow_dispatch | work/1223-ghf-dependabot | success | #139（51236106278） | 0分57秒 |
 | 2026-12-22 14:16 | workflow_dispatch | work/1222-ops-switch | success | #138（50979413830） | 0分37秒 |
-| 2026-12-08 08:10 | workflow_dispatch | work/1208-pcr | success | #137（47941631760） | 0分33秒 |
 
 ## fetch-cyber-forecast.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 08:59 | workflow_dispatch | work/1225-okk | queued | #1782（51690258081） |  |
+| 2026-12-25 08:58 | workflow_dispatch | work/1225-ttk | in_progress | #1781（51690234882） |  |
 | 2026-12-25 08:37 | push | cloudflare | success | #1780（51687523714） | 4分02秒 |
 | 2026-12-25 08:31 | workflow_dispatch | work/1224-jwi-jpml | success | #1779（51686747729） | 2分44秒 |
 | 2026-12-25 08:23 | push | cloudflare | success | #1778（51685808927） | 4分18秒 |
-| 2026-12-25 08:15 | workflow_dispatch | work/1224-jwi-jpml | success | #1777（51684712537） | 7分38秒 |
-| 2026-12-25 08:12 | push | cloudflare | success | #1776（51684325299） | 4分26秒 |
 
 ## regenerate-saikyo.yml
 
