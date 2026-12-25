@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 19:43 JST
+- 書き出した時刻: 2026-12-25 19:55 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 19:54 | workflow_dispatch | work/1225-yta | in_progress | #3541（51773669570） |  |
 | 2026-12-25 19:40 | workflow_dispatch | work/1225-ghf-backup | success | #3540（51772035469） | 1分38秒 |
 | 2026-12-25 19:36 | workflow_dispatch | work/1225-ghf-backup | success | #3539（51771549836） | 1分36秒 |
 | 2026-12-25 19:31 | workflow_dispatch | work/1225-whi | success | #3538（51770970805） | 1分20秒 |
 | 2026-12-25 19:31 | workflow_dispatch | work/1225-okk-top | success | #3537（51770924187） | 2分18秒 |
-| 2026-12-25 19:27 | workflow_dispatch | work/1225-okk-top | success | #3536（51770469861） | 1分56秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 19:52 | check_run | cloudflare | skipped | #5767（51773452270） | 0分01秒 |
 | 2026-12-25 19:39 | check_run | cloudflare | skipped | #5766（51771899110） | 0分09秒 |
 | 2026-12-25 19:36 | check_run | cloudflare | skipped | #5765（51771614554） | 0分01秒 |
 | 2026-12-25 19:36 | check_run | cloudflare | skipped | #5764（51771570673） | 0分01秒 |
 | 2026-12-25 19:36 | check_run | cloudflare | skipped | #5763（51771497301） | 0分01秒 |
-| 2026-12-25 19:34 | check_run | cloudflare | skipped | #5762（51771324377） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 19:52 | workflow_dispatch | work/1225-yta | success | #1871（51773418237） | 1分04秒 |
 | 2026-12-25 19:33 | push | cloudflare | success | #1870（51771234443） | 3分03秒 |
 | 2026-12-25 19:29 | push | cloudflare | success | #1869（51770646342） | 3分22秒 |
 | 2026-12-25 19:28 | workflow_dispatch | work/1225-whi | success | #1868（51770606254） | 2分24秒 |
 | 2026-12-25 19:25 | workflow_dispatch | work/1225-whi | failure | #1867（51770259898） | 0分23秒 |
-| 2026-12-25 19:24 | workflow_dispatch | work/1225-whi | success | #1866（51770139105） | 0分48秒 |
 
 - #1867 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
@@ -519,11 +519,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 19:53 | workflow_dispatch | work/1225-yta | success | #146（51773563515） | 1分47秒 |
 | 2026-12-25 17:23 | workflow_dispatch | work/1225-ttk | success | #145（51754706960） | 2分23秒 |
 | 2026-12-25 14:01 | workflow_dispatch | work/1225-ttk | success | #144（51728593860） | 1分45秒 |
 | 2026-12-25 13:50 | workflow_dispatch | work/1225-ttk | success | #143（51727379074） | 2分00秒 |
 | 2026-12-25 09:00 | workflow_dispatch | work/1225-wkp | success | #142（51690460988） | 1分15秒 |
-| 2026-12-24 08:49 | workflow_dispatch | cloudflare | success | #141（51467020877） | 2分10秒 |
 
 ## dependabot-updates
 
