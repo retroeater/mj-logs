@@ -106,7 +106,7 @@ Chat-Ref: CHAT-1225-OKK-04
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1225-OKK-05
 - ブランチ: work/1225-okk-top
 - ログ: https://github.com/retroeater/mj/blob/work/1225-okk-top/docs/logs/CHAT-1225-OKK-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk-top
