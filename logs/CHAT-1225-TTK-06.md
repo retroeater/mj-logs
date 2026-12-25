@@ -109,6 +109,10 @@ CHAT-1225-TTK-05 の「新着」の面をプレビューで見た平野さんの
 
 - 取り込みのコミット 2fb0dec787（再生成した index.html を合わせたもの）の件名が `x` だけで、トレーラも無い。push した後に気づいたので、履歴は書き換えずに残した
 
+### マージの承認
+
+- 2026-12-25 19:14（日本時間）、平野さんから `マージ可 CHAT-1225-TTK-06` を受け取った
+
 ## 報告
 
 - 状態: 判断待ち
@@ -146,10 +150,10 @@ CHAT-1225-TTK-05 の「新着」の面をプレビューで見た平野さんの
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 03d8ec13）: https://github.com/retroeater/mj-logs/tree/main/guide/03d8ec13
+ガイド文書（この版を写した時点の最新、mj ed118d6a）: https://github.com/retroeater/mj-logs/tree/main/guide/ed118d6a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1ac74552.md

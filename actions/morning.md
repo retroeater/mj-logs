@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 19:16 JST（見た範囲: 2026-12-24 17:16 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 19:20 JST（見た範囲: 2026-12-24 17:20 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -24,6 +24,8 @@
 - 2026-12-25 13:44 research-candidates.yml failure（workflow_dispatch・work/1225-cap-prev）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51726563023
 - 2026-12-25 17:15 regenerate-page.yml cancelled（workflow_dispatch・work/1225-okk-top）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51753723497
 - 2026-12-25 17:21 research-candidates.yml failure（workflow_dispatch・work/1225-cap-fix）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51754437071
+- 2026-12-25 19:18 check-assets.yml in_progress（workflow_dispatch・work/1225-jsy） https://github.com/retroeater/mj/actions/runs/51769289574
+- 2026-12-25 19:19 regenerate-page.yml queued（workflow_dispatch・work/1225-okk-top） https://github.com/retroeater/mj/actions/runs/51769493101
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -36,10 +38,12 @@
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
 - 2026-12-25 00:23 sync-yotei.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51613974150
+- 2026-12-25 00:51 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 3 件に success なし https://github.com/retroeater/mj/actions/runs/51618730699
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1225-JSY-02.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JSY-02.md
+- CHAT-1225-LGK-06.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-LGK-06.md
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SEO-50.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
