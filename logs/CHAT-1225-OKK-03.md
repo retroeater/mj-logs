@@ -80,6 +80,27 @@ CHAT-1225-OKK-02 で作った、個人成績の「優勝」・ランキングの
 - cloudflare との差分のファイル: 許可一覧の中だけ（コード・テスト・docs・ログ・`llms.txt`・`_redirects`・ouka/・jwrc/ranking/・wrcr/ranking/・data-ouka.json・サイトマップ1行・圧縮版）
 - 未マージの `work/` との `git merge-tree`: コードの衝突を増やすものは無し。`work/1204-prp-nenpyo` で増える1件は、cloudflare で消えた `pro/` の1ページによるもので、この作業とは別
 - 自己レビュー（1往復。新しい差分と、取り込みの解き方・許可一覧・巻き戻しの有無）: 要修正・確認したい・提案とも無し
+- 鳳凰戦・JPMLリーグ・最強戦の新旧の比べ（compare_ref=origin/cloudflare の dry_run、run 51707931652）: 差分なし
+
+### マージと本番
+
+- 3回目の取り込み（docs/logs/CHAT-1225-TTK-04.md だけ、衝突なし）の後、`check_before_merge.py merge` を通して push: `9cd44950a6..83aba43d31`
+- 本番（ryoei.pro、UA に mj-internal）: `ouka/ranking/win-count/` は 200 で「第21期終了時点」・4回が2名。`ouka/ranking/total/` に順位の動きが出ている（上がった行 21）。`Workers Builds: mj`・`mj-ask` は success
+- #234 に、女流桜花・WRCリーグ・WRC-Rリーグに入ったことをコメントした（閉じていない）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1225-okk-rank
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-OKK-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk-rank
+- 確認用URL: 本番の `ouka/ranking/win-count/`・`ouka/ranking/total/`・`ouka/ranking/term-high/`・`wrcr/ranking/term-high/`。この版の印: WRC-Rリーグの期最高の2位に「新」
+- マージ: 済（83aba43d31）
+- issue: #234（コメントのみ。閉じていない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - AI 検索の実際の答え（「優勝回数のランキング」と「いちばん多く優勝したのは」の使い分け）。AI 検索の期の結果を「優勝」にそろえる次の指示で、一緒に本番で聞けば済む
+- エラー: なし
 
 <!-- guide-links -->
 ---
