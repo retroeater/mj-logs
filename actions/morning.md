@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 11:32 JST（見た範囲: 2026-12-24 09:32 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 11:36 JST（見た範囲: 2026-12-24 09:36 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -9,7 +9,6 @@
 - 2026-12-24 10:08 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51479595707
 - 2026-12-24 10:13 update-live-channel.yml failure（workflow_dispatch・work/1224-aut-rows）ジョブ「update」 https://github.com/retroeater/mj/actions/runs/51480417512
 - 2026-12-24 10:22 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51481840231
-- 2026-12-24 10:36 check-assets.yml failure（workflow_dispatch・work/1224-mbf）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51483855052
 - 2026-12-24 10:41 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51484642102
 - 2026-12-24 10:44 check-site-down.yml failure（workflow_dispatch・cloudflare）ジョブ「本番のページが開けない」 https://github.com/retroeater/mj/actions/runs/51485081646
 - 2026-12-24 11:21 regenerate-page.yml failure（workflow_dispatch・work/1224-srv）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51490747479
@@ -34,8 +33,8 @@
 - 2026-12-25 09:56 regenerate-page.yml failure（workflow_dispatch・work/1225-ttk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51697733691
 - 2026-12-25 10:16 regenerate-page.yml failure（workflow_dispatch・work/1225-jwi）ジョブ「regenerate」：生成に失敗したページを飛ばしました: jwrc_pages, wrcr_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51700353096
 - 2026-12-25 11:15 regenerate-page.yml failure（workflow_dispatch・work/1225-cap）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51707839300
-- 2026-12-25 11:31 check-assets.yml in_progress（workflow_dispatch・work/1225-cap） https://github.com/retroeater/mj/actions/runs/51709904804
 - 2026-12-25 11:31 update-live-channel.yml in_progress（workflow_dispatch・work/1225-jwi-best） https://github.com/retroeater/mj/actions/runs/51709944436
+- 2026-12-25 11:35 check-assets.yml queued（workflow_dispatch・work/1225-cap） https://github.com/retroeater/mj/actions/runs/51710394247
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
