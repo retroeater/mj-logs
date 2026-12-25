@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 10:19 JST（見た範囲: 2026-12-24 08:19 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 10:23 JST（見た範囲: 2026-12-24 08:23 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -34,11 +34,10 @@
 - 2026-12-25 09:02 check-assets.yml failure（workflow_dispatch・work/1225-wkp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51690780870
 - 2026-12-25 09:15 regenerate-page.yml cancelled（workflow_dispatch・work/1225-lgk）ジョブ「regenerate」「wayhome_notice」「houou_seat_issue」 https://github.com/retroeater/mj/actions/runs/51692454245
 - 2026-12-25 09:56 regenerate-page.yml failure（workflow_dispatch・work/1225-ttk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51697733691
-- 2026-12-25 10:15 regenerate-page.yml in_progress（workflow_dispatch・work/1225-jwi） https://github.com/retroeater/mj/actions/runs/51700145145
-- 2026-12-25 10:16 regenerate-page.yml in_progress（workflow_dispatch・work/1225-jwi）ジョブ「regenerate」：生成に失敗したページを飛ばしました: jwrc_pages, wrcr_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51700353096
-- 2026-12-25 10:19 regenerate-page.yml in_progress（workflow_dispatch・work/1225-okk-rank） https://github.com/retroeater/mj/actions/runs/51700681444
-- 2026-12-25 10:19 regenerate-page.yml pending（workflow_dispatch・work/1225-okk-rank） https://github.com/retroeater/mj/actions/runs/51700683815
-- 2026-12-25 10:19 regenerate-page.yml queued（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51700710747
+- 2026-12-25 10:16 regenerate-page.yml failure（workflow_dispatch・work/1225-jwi）ジョブ「regenerate」：生成に失敗したページを飛ばしました: jwrc_pages, wrcr_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51700353096
+- 2026-12-25 10:20 regenerate-page.yml in_progress（workflow_dispatch・work/1225-jwi） https://github.com/retroeater/mj/actions/runs/51700827718
+- 2026-12-25 10:20 regenerate-page.yml in_progress（workflow_dispatch・work/1225-jwi） https://github.com/retroeater/mj/actions/runs/51700838207
+- 2026-12-25 10:20 regenerate-page.yml in_progress（workflow_dispatch・work/1225-ttk） https://github.com/retroeater/mj/actions/runs/51700886217
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
