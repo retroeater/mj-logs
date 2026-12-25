@@ -136,18 +136,23 @@ Chat-Ref: CHAT-1225-JWI-06
 
 - 受け取った文: 「マージ可 CHAT-1225-JWI-06」（2026-12-25 04:23 UTC）。止めた報告に新しい変更は足さず、cloudflare を取り込んで検査をやり直してマージする
 - 確認用の画像のフォルダ（`docs/logs/CHAT-1225-JWI-06/`、22枚）は消した
+- 取り込んだ版（bd35aa3c3a、衝突なし）で、Python 4,631件・ページの JS 699件・`workers/*/test/` 537件が成功。`check-assets.yml` は run 51724129396、success
+- cloudflare への push: `0f3d6bf395..bd35aa3c3a`。Workers Builds（mj・mj-ask）は success
+- 本番（Chromium、390px）: WRC のベスト8・ベスト16・予選通過の3人と WRC-R のベスト8の1人で、最高到達と末尾の一言が出る。鳳凰戦・女流桜花は「最高到達 鳳凰位」「最高到達 桜花」のままで、一言は出ない。横のはみ出し0px・JS のエラー0件
+- マージの後の自動の再生成: run 51724368435（書いた時点で実行中）
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-jwi-best
-- ログ: https://github.com/retroeater/mj/blob/work/1225-jwi-best/docs/logs/CHAT-1225-JWI-06.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-jwi-best
-- 確認用URL: プレビューあり（URL は最終報告）。見るページは `jwrc/players/`・`wrcr/players/`。印は、ページの末尾の「放送対局の無い期などは、ベスト16・ベスト8が分からないため「予選通過」としています。」。画面の画像は `docs/logs/CHAT-1225-JWI-06/`
-- マージ: 未（平野さんの判断待ち）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/0f3d6bf395...bd35aa3c3a
+- 確認用URL:
+  - https://ryoei.pro/jwrc/players/ （末尾の一言と、名前の面の「最高到達 ベスト8…」「最高到達 ベスト16…」）
+  - https://ryoei.pro/wrcr/players/
+- マージ: 済（bd35aa3c3a）
 - issue: #615（シードの見分けに放送対局が使えると分かったことをコメントした。数え方は変えていない）
-- 判断が必要なこと:
-  - この変更を本番に出してよいか。最高到達が変わる在籍者は WRC 81名・WRC-R 46名（段ごとの人数は経過の表）。鳳凰戦・女流桜花・JPMLリーグの生成物は変わらない
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 見込みとの違い: WRC-R で「予選通過」から変わるのは47名でなく45名。12/25 朝に第8期の決勝の順位が入り、2名が先に変わっていたため。期ごとの人数と WRC の数は見込みどおり
   - 仮置き: 一言は指示文の案のまま、個人成績のページの末尾の説明文の下に出す／ほかの案: 名前の面の「最高到達」の近くに出す／戻し方: `scripts/lib/league_pages.py` の `REACH_NOTE` と `render_players()`
@@ -155,7 +160,7 @@ Chat-Ref: CHAT-1225-JWI-06
   - 仮置き: 検索結果などに出る説明文では、4期以上は「ベスト8 4回（16期・9期・7期 等）」と書く（今は1名）／ほかの案: 新しい3期だけを「第16期ベスト8・…」と並べる／戻し方: `assets/league.js` の `bestFact()`
   - 放送対局の後、「タイトル」シートに決勝の順位を入れるまでの間、決勝の4人は「ベスト8」と出る
   - JPMLリーグは毎朝の作り直しの対象に入れていない。公開（#788）のときに足す（docs/notes/jpml-top.md に書いた）
-  - 毎朝の本番の実行での動きは、マージの後の最初の朝の run で分かる（同じ対象の一覧の試しの実行は成功）
+  - 毎朝の本番の実行での動きは、12/26 朝の run-daily の run で分かる（同じ対象の一覧の試しの実行は成功）
   - iPhone・Android の実機では見ていない
 - エラー: なし（作業中に、禁止の `git stash` の一種 `git stash create` を1度使った。影響なし。経過の「作り」）
 
