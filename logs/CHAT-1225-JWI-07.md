@@ -109,6 +109,35 @@ CHAT-1225-JWI-04 で作った、順位変動の帯の得点と、推移のペー
 | 1回目の提案: page-announcement.md 153行の語、`assertNotIn` | 直した |
 | 2回目（直しの差分だけ）: 要修正なし。JWI-04 のログの画像の案内が古い | 過去のログは書き換えない前提なので、上の「直したこと」に書いた |
 
+### マージと本番の確かめ
+
+- `check_before_merge.py merge` と `check-assets.yml`（run 51701507732、success）を通して cloudflare へ push した（accb65a286）。マージの後の自動の再生成（run 51701748556）は success で、変わった生成物は無い。Workers Builds（mj・mj-ask）は success
+- 本番（Chromium、390px）:
+  - 順位変動: WRC 第20期「通過ボーダー +75.8」、WRC-R 第8期「+127.8」・第7期「+132.2」。帯の高さは 34px。第3節では「通過ボーダー」だけ
+  - 鳳凰戦（昇級・降級）・女流桜花（決定戦・入替戦・降級）の帯は文字だけのまま
+  - 推移のページ: 2つとも開き、noindex あり、横のはみ出し 0px。最新の行は WRC「第20期 +75.8 30名 93名」、WRC-R「第8期 +127.8 29名 89名」。サイトマップ・`llms.txt`・`jwrc/` のトップに URL は無い。古い URL `pass-line/` は 404
+- #830 の題と本文を新しい語と URL に直し、コメントした
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1225-jwi
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/2b691670cb...accb65a286
+- 確認用URL:
+  - https://ryoei.pro/jwrc/race/ （帯が「通過ボーダー +75.8」）
+  - https://ryoei.pro/wrcr/race/?term=7 （帯が「通過ボーダー +132.2」）
+  - https://ryoei.pro/jwrc/pass-border/ と https://ryoei.pro/wrcr/pass-border/ （未公開。リンクが無いので URL を直接開く）
+- マージ: 済（accb65a286。CHAT-1225-JWI-04 の変更を含む）
+- issue: #830（題と本文を直し、コメントした。閉じない）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 仮置き: 推移のページの題名だけ、幅が足りないとき大会名の後で折り返す（指示に無い直し。WRC-R の題名が 390px で「ー」だけ次の行に落ちたため）／ほかの案: 折り返しを元のままにする／戻し方: `style.css` の `.mj-league-pass-border .mj-race-title` を消す
+  - 文字を150%・200%に大きくすると、推移のページの表が 360px で横にはみ出す。公開の前に決める項目として #830 に書いた
+  - 帯の得点が途中の節で消えることは Chromium だけで見た（WebKit では最後の節の表示だけ）
+  - iPhone・Android の実機では見ていない
+- エラー: なし（作業中に作業ブランチの生成が1度止まった。経過の「見つけて直した不具合」）
+
 <!-- guide-links -->
 ---
 
@@ -118,4 +147,4 @@ CHAT-1225-JWI-04 で作った、順位変動の帯の得点と、推移のペー
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/25224345.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f297ed.md

@@ -57,13 +57,99 @@ CHAT-1225-TTK-03 の段2は、「タイトル戦」シートの麻雀最強戦�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は一致。同じ Chat-Ref のコミットなし。#796 は open で、ほかのセッションの着手中は無い。雛形の行の欠けなし
+- cloudflare を取り込んだ（衝突なし）
+- 未マージの `work/` ブランチのうち、同じファイルを変えるものは6本（1103-ryo5・1221-top・1224-cap-weekly・1224-yta-pub・1225-jwi・1225-okk-rank）。`git merge-tree` の衝突は、この変更が有っても無くても同じ（この変更で増える衝突は0件）。`llms.txt` を変える3本は、実装の後にも同じ結果
+
+### 「表示」の値と Mトーナメントの行
+
+- 作業ブランチの再生成（run 51700199072）の出力で読んだ。N は8大会（日本オープン・發王戦・麻雀最強戦・BIG1カップ・RMUクラウン・皓王戦・チャンピオンズリーグ・グランプリ）、Y は今の21大会・Mトーナメント・JPMLリーグ（記録が無いためページなし）。前提と同じで、空欄・ほかの値は0件
+- 警告は前からある4件（第25期王位戦の表示 N の行）と「別名」の3件だけ
+- Mトーナメントは4期×4人の16行。順位は各期 1〜4 が1つずつで、名前・決勝の日の欠けなし
+
+### 実装
+
+- 280f095619: `page_meta()` に題名の末尾の区分を渡せるようにし、`OTHER_ORG_SLUGS`（slug の一覧。今は `m-tournament` だけ）の大会は付けない。検査は `test_descriptions.py`
+- 入口の説明文、`llms.txt`、`scripts/ask_audit.mjs`（AI 検索の答えの点検の指示）、`docs/notes/ask-worker.md`（17→18大会）を直した
+- 直さなかったもの: `scripts/research_candidates.py` の `SYSTEM_DATE`（日付が年だけの期を調べる指示で、Mトーナメントの4期は年月日がそろっているため調べる対象にならない）、`workers/ask/src/ask.mjs` のコメント（動きは変わらない）
+
+### 生成と影響
+
+- 作業ブランチで title/・live/・帰り道・pro/・r/・トップ・質問欄のデータ・クイズを作り直した（run 51700886217、d9a0d013a7）
+- 今ある21大会の大会ページ・期ページは差分0件
+- クイズ（`quiz/json/days.json`、2026-12-16 から375日分）: 変わるのは 2027-04-18・04-19・10-11・11-12 の4日のヒントだけで、正解の選手は同じ。今日と過去の日は同じ
+- 「今日は何の日？」: 生成物は変わらない。決勝の日が 7/28・8/1・8/6・8/7 なので、来年のその4日に出るようになる（同じ日のほかのタイトル戦の決勝は、8/6 の第19期WRCリーグだけ）
+- AI 検索: 生成したデータで答えを作る関数を直接呼んだ。「Mトーナメントの優勝者は？」「Mトーナメント2024の優勝者は？」「歴代優勝者は？」「2026の決勝メンバーは？」「東城りおはMトーナメントを獲った？」で、答えと行き先が正しい。小文字の「mトーナメント」はこの答え方に当たらず、今までの流れになる
+
+### プレビュー（Chromium、390px・1280px）
+
+- 入口（カード23枚、Mトーナメントは12枚目。寸法はほかのカードと同じ）・大会ページ・2026年と2023年の期ページ・`?q=`・`?taikai=m-tournament`・`?year=2024` で、横のはみ出し・画像の欠け・JSエラー0
+- `/title/m-tournament` は 301 で `/title/m-tournament/` へ。プレビューの5ページは作業ブランチの生成物と一致
+
+### 自己レビューと検査
+
+- レビュー1回（重要なし、軽微3）: `ask-worker.md` の「〈日本シリーズは年〉」と import の並びを直した。「在籍していない優勝者の獲得タイトルの答え」は影響として報告に書く
+- 検査: Python 4,594件 OK（1 skip）、node ページ685件・mj-ask 439件 pass。check-assets は @@CA@@
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1225-ttk
+- ログ: https://github.com/retroeater/mj/blob/work/1225-ttk/docs/logs/CHAT-1225-TTK-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-ttk
+- 確認用URL: ターミナルの最終報告に書く（`/title/`・`/title/m-tournament/`・`/title/m-tournament/2026.html`）
+- マージ: 未（判断待ち）
+- issue: #796（途中経過をコメント、open のまま）
+- 判断が必要なこと: この形で cloudflare へマージしてよいか（推奨: よい。止まる条件に当たるものは無い）
+- 未確認の項目:
+  - 「表示」の値: 前提と同じ（N 8大会、麻雀最強戦も N）
+  - Mトーナメントの全件（名前は1位・2位・3位・4位の順）:
+
+| 期 | 決勝の日 | 1位 | 2位 | 3位 | 4位 |
+|---|---|---|---|---|---|
+| 2026 | 2026-08-07 | 東城りお | 瀬戸熊直樹 | 岡田紗佳 | 勝又健志 |
+| 2025 | 2025-08-01 | 堀慎吾 | 伊達朱里紗 | 佐々木寿人 | 小林剛 |
+| 2024 | 2024-07-28 | 小林剛 | 本田朋広 | 杉浦勘介 | 松ヶ瀬隆弥 |
+| 2023 | 2023-08-06 | 渋川難波 | 二階堂瑠美 | 石立岳大 | 坂本大志 |
+
+  - 増えるページ: 5（大会ページ1・期ページ4）。今ある21大会の大会ページ・期ページの変更は0件
+  - 変わるほかのページ:
+
+| 種類 | 件数 | 中身 |
+|---|---|---|
+| title/ の入口 | 1 | カードが22枚→23枚（12枚目）、説明文。検索と年のデータも変わる |
+| 連盟プロの選手ページ | 11 | 決勝進出が1件ずつ増える（東城りお・瀬戸熊直樹・岡田紗佳・勝又健志・堀慎吾・伊達朱里紗・佐々木寿人・本田朋広・杉浦勘介・二階堂瑠美・石立岳大）。獲得タイトルが増えるのは東城りお・堀慎吾の2人（2人とも、これが初めての獲得タイトル） |
+| 選手比較のデータ | 1 | 上の11人の決勝の数 |
+| トップ | 1 | タイトル戦の数が21→22大会。「今日は何の日？」は来年の 7/28・8/1・8/6・8/7 に出る |
+| 放送対局（live/） | 0 | 変わらない |
+| AI 検索のデータ | 2 | Mトーナメントの優勝者を答えるようになる。連盟の外の小林剛・渋川難波にも「タイトルを1回獲得しています。Mトーナメント…」と答える（title/ に載る大会だけの数） |
+| 今日の一問 | 4日分 | 2027-04-18・04-19・10-11・11-12 のヒントだけ。今日と過去の日は同じ |
+| サイトマップ | 1 | 5件増える |
+| llms.txt | 1 | 下の文面 |
+
+  - 直した文言（仮置き）:
+
+| 場所 | 前 | 後 |
+|---|---|---|
+| Mトーナメントの題名 | Mトーナメント2026 決勝結果 \| 日本プロ麻雀連盟 \| ryoei.pro | Mトーナメント2026 決勝結果 \| ryoei.pro |
+| 入口の説明文 | 日本プロ麻雀連盟のタイトル戦について、… | 日本プロ麻雀連盟のプロが出場するタイトル戦について、…（続きは同じ） |
+| llms.txt | 連盟のタイトル戦20大会の現在のタイトルホルダー。 | 連盟のプロが出場するタイトル戦22大会（連盟の主催でない Mトーナメントを含む）の現在のタイトルホルダー。 |
+| AI 検索の点検の指示 | 連盟のタイトル戦だけを数える決まりで、… | タイトル戦のページ（/title/）に載せている大会（連盟の主催でない Mトーナメントを含む）だけを数える決まりで、… |
+
+  - 「区分」の改名と「状態」の削除は、マージの後に行う（今の本番は両方を読むので、先に変えると title/ の再生成が止まる）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bdc82159）: https://github.com/retroeater/mj-logs/tree/main/guide/bdc82159
+ガイド文書（この版を写した時点の最新、mj 365cc33f）: https://github.com/retroeater/mj-logs/tree/main/guide/365cc33f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/25224345.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f297ed.md
