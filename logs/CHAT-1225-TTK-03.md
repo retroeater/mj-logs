@@ -73,13 +73,85 @@ Chat-Ref: CHAT-1225-TTK-03
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットなし。CHAT-1225-TTK-02 はマージ済み（1966e28ec0）。#796・#485 は open で、ほかのセッションの着手中は無い。雛形の行の欠けなし
+
+### 段1 canonical とガイド文
+
+- 実装 6dfa32c4bc・e95927c128: `page_meta()` の `canonical` 引数を消し、入口も自分自身を付ける。検査は `test_canonical.py`。決定の置き換えは `docs/decisions/seo-bing.md`・`operations.md`・`title.md`
+- 規則を足したのは `docs/notes/chat-routines.md`「ワークフローを直接動かすとき」。写しは `docs/handover.md`（「決められた3つの起動」）と `docs/notes/log-page.md`（`log_pages`・`title_pages` だけ）をそろえた
+- 作業ブランチの再生成（run 51696031143）で変わったのは `title/index.html` の canonical の1行だけ
+- 自己レビュー1回（重要なし、軽微2・提案2）: docstring の消し残しを直した。dry_run の見分け方（失敗したページがあってもジョブは成功で終わる、消えるファイルは `+0 -N`）を規則に足した。提案の「翌朝の運行の条件」「コミットの分け方」は見送り
+- cloudflare の取り込みで `docs/decisions/operations.md` が衝突（末尾への追記どうし）。両方を残した。解いた後は、CHAT-1225-LGK-03 までの節の次に、次の節が続く:
+
+  > ## 2026-12-25（CHAT-1225-TTK-03、チャットからのタイトル戦の再生成）
+  >
+  > - チャット側が直接動かしてよいワークフローに、本番のタイトル戦の再生成（…）を加える。…
+  > - 作業中の回答: なし
+
+- 検査: Python 全件・node（ページ683件、mj-ask 439件）pass。その後もう一度 cloudflare を取り込み（衝突なし）、check-assets は 2ed79e1820 で success（run 51697265886）
+- マージ: `cd75e22041..2ed79e1820`
+- 本番（09:54 JST ごろ）: `/title/` の HTML に canonical。ブラウザ（Chromium 390px）で `/title/?name=瀬戸熊直樹` と `/title/?q=瀬戸熊直樹` が同じ検索結果（決勝25回）を出し、JSエラー0。`/jpml_titles.html?name=` は `/title/?name=` へ 301 のまま
+
+### 段2 「表示」の列（止まった）
+
+- 実装 ef8977f80f（作業ブランチだけ）: `generate_title_pages.py` の必須の見出しを 大会名・slug・表示順・表示 にし、`is_shown` は「表示」が Y かだけを見る。「区分」「状態」は読まない。空欄・Y と N 以外は行番号つきの警告で、その大会は載せない（同じシートの「区分」「状態」「表示順」が警告だったのにそろえた）
+- #796 の表に無い読み手が1つあった: `scripts/count_waiting.py`（朝の報告の「結果の反映待ち」、2026-12-23 に入ったもの）が「区分」「状態」を読んでいた。「表示」に直した。Mトーナメントは予定表の大会の一覧（`yotei.EVENTS`）に語が無いので数えない側に入れた
+- 作業ブランチの再生成（run 51697733691）は、`title/saikyo/` のページができて `_redirects` の検査で止まった（コミットなし）。ログの大会の出力から読んだ「表示」の値:
+
+| 大会 | 前提 | シート |
+|---|---|---|
+| 麻雀最強戦 | N | **Y** |
+| 日本オープン・發王戦・RMUクラウン・BIG1カップ・皓王戦・チャンピオンズリーグ・グランプリ | N | N |
+| 今の21大会・Mトーナメント・JPMLリーグ | Y | Y |
+
+- 数分後に dry_run で読み直しても Y のまま（run 51697880939）。止まる条件「値が前提と違う」に当たるので、段2の生成・影響の確かめはしていない
+- 同じ dry_run で、今ある title/ のファイルで中身が変わるのは `index.html`・`search.json`・`years.json` の3つだけ（麻雀最強戦も載った状態で。今の21大会の大会ページ・期ページは0件）
+- 未マージの `work/` ブランチとの重なり: 同じファイルを変えるもの5本。この変更の行での衝突は無い（1103-ryo5 の `github-actions.md` の衝突は、この変更の無い cloudflare との間でも出る）
+- 検査: Python 全件・node（ページ685件、mj-ask 439件）pass
+- 自己レビュー1回（重要なし、軽微2）: Mトーナメントを数えないことの検査を足した。「全大会に値が入る前にマージすると、空欄の大会のページが消える」は、マージの前に値を確かめることで足りるので見送り（今は空欄0件）
+- レビューが挙げた、Mトーナメントを載せたときに連盟の大会と読める文言（どれも直していない。段2の続きで見る）:
+  - 大会・期ページの `<title>`・og:title の末尾「| 日本プロ麻雀連盟 | ryoei.pro」
+  - 入口の説明文「日本プロ麻雀連盟のタイトル戦について…」
+  - `llms.txt` の「連盟のタイトル戦20大会」（今の21大会でも古い）
+  - `scripts/research_candidates.py` の `SYSTEM_DATE`、`scripts/ask_audit.mjs` の点検の指示、`docs/notes/ask-worker.md` の「17大会」
+
+## 報告
+
+- 状態: 判断待ち（段1は完了・マージ済み。段2は「表示」の値が前提と違うため停止）
+- ブランチ: work/1225-ttk
+- ログ: https://github.com/retroeater/mj/blob/work/1225-ttk/docs/logs/CHAT-1225-TTK-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-ttk
+- 確認用URL: なし（段2のページはまだ作っていない）
+- マージ: 段1は済（2ed79e1820）。段2は未（コードは作業ブランチにある）
+- issue: #796（済んだこと・残ることをコメント、open のまま）、#485（canonical を先に戻したことをコメント）
+- 判断が必要なこと: 「タイトル戦」シートの麻雀最強戦の「表示」を N に直してよいか（推奨: N。12-25 の指示の「載せない」のとおり。平野さんがシートで直す）。直った後、段2の続きを指示してほしい
+- 未確認の項目:
+  - 段1: 本番の `/title/` に canonical が出て、`?name=`・`?q=` の検索も動くことを確認した
+  - 足した規則（`docs/notes/chat-routines.md`「ワークフローを直接動かすとき」）の全文:
+
+    > - 本番のタイトル戦の再生成: `regenerate-page.yml` を cloudflare の ref・`target_page: title_pages` で手動実行する。
+    > **平野さんがチャットで頼んだときだけ、先に同じ対象の dry_run を動かし、変わるファイルの名前と行数・生成が止まらないこと・新しい警告が無いことを見てから起動する**。
+    > dry_run は生成に失敗したページがあっても成功で終わるので、止まったかはジョブの成否でなく警告「生成に失敗したページ」で、消えるファイルは `+0 -N` の行で見る。
+    > ファイルが消える・頼まれた範囲で説明できない差分があれば、動かさずに平野さんに伝える。ほかのページ（連盟プロ・トップなど）は翌朝の運行で変わる
+
+    同じ節の書き出しは「本番に書き込む次の3つと、読むだけの実行」、報告の行に「タイトル戦は本番の確かめ〈シートの直しが出たか〉」。指定に無かった dry_run の見分け方の1文は、レビューを受けて足した
+  - 「表示」の値: 違うのは麻雀最強戦だけ（前提 N、シート Y）。ほかの30大会は前提どおりで、空欄・ほかの値は0件
+  - していないこと: Mトーナメントの行の欠け・重なりの確かめ、期と優勝者の全件、連盟プロ・トップ・放送対局・AI 検索・今日の一問などへの影響の件数、プレビュー。Mトーナメントは表示 Y が16行、2023〜2026年の4期とだけ分かっている
+  - 今の本番は「区分」「状態」を読む。**段2がマージされるまで、「区分」の改名と「状態」の削除はしない**（すると title/ の再生成が止まる）
+  - 段2の続きで見ること: Mトーナメントのページの題名の末尾に「日本プロ麻雀連盟」が付くなど、連盟の大会と読める文言がある（経過の一覧）
+- エラー: 作業ブランチの再生成 run 51697733691 が失敗（麻雀最強戦が Y のため。本番への影響なし）
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj dc43dfaf）: https://github.com/retroeater/mj-logs/tree/main/guide/dc43dfaf
+ガイド文書（この版を写した時点の最新、mj bdc82159）: https://github.com/retroeater/mj-logs/tree/main/guide/bdc82159
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/dc43dfaf/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/752431c2.md
