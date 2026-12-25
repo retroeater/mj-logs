@@ -111,6 +111,26 @@ Chat-Ref: CHAT-1225-OKK-01
 - `scripts/page_reads.json` の `pro_pages` には「タイトル」シートがまだ載らない。`all` 以外の回は表にあるページを直さない仕様で、次の週次の `all` で載る。`pro_pages` は `title_pages`・`ouka_pages` の後に作り直すページとして既に載っているので、再生成の漏れは無い
 - 再生成の後の全件: Python 4,579件 OK（skipped 1）、JS 677件すべて成功
 
+### マージと本番
+
+- 取り込みの後（cloudflare 側は帰り道の警告の変更、CHAT-1225-WKP-88。衝突なし）の全件: Python 4,581件 OK（skipped 1）、JS 677件すべて成功。検査（check-assets、run 51691776165、08a2f16db4）は success。その後に足したのは cloudflare の取り込みとこのログだけ
+- cloudflare への push: `f567f3b315..393ed3a407`
+- Workers Builds（mj・mj-ask）と自動再生成（run 51691995694）は success。自動再生成で変わったのは log/ の定時のデータだけ
+- 本番（curl）: `pro/mari.takamiya.27/` の description は「現女流桜花。第43期後期鳳凰戦D1リーグ所属。…」、`pro/kaori.shimizu.13/` は「現女流桜花」なし。`assets/league.min.js` は直した版。順位変動の動きそのものは、同じ JS をローカル配信のブラウザで確かめた（上の表）
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1225-okk
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-OKK-01.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk
+- 確認用URL: なし（マージ済み。本番の /pro/mari.takamiya.27/・/pro/kaori.shimizu.13/・/ouka/race/ で見られる）
+- マージ: 済（393ed3a407）
+- issue: なし
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 

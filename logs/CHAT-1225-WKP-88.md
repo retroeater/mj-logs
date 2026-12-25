@@ -96,6 +96,27 @@ Chat-Ref: CHAT-1225-WKP-88
 - run 51690464686（5654d9861a）success → run 51690780870（wayhome.py のコメントを足した後）が `scripts/tests/js/sheet_back.test.js` の「menu: 今いるページの行は、足した分を戻してから同じページを読み直す」1件で failure → 同じコミットでやり直した run 51691168536 success
 - この指示は JS を変えていない。手元では単独30回・8並列60回とも落ちず、再現できなかった。待ちの長さに左右される検査のたまの失敗と見ている（原因は確かめていない。検査は変えていない）
 
+### マージ
+
+- cloudflare を取り込んだ（衝突なし）後の検査: run 51691384492 success（f567f3b315）
+- `check_before_merge.py merge` を通して push した。範囲 b3f92dbb90..f567f3b315
+- マージで起動した再生成: run 51691631828 success（写真切れは無し）。本番の Workers Builds（mj・mj-ask）の check-run は success
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1225-wkp
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-WKP-88.md
+- 比較URL: https://github.com/retroeater/mj/compare/b3f92dbb90...f567f3b315
+- 確認用URL: なし（ページの見た目は変わらない）
+- マージ: 済（f567f3b315）。写真切れは、ふだんの再生成では警告の注釈だけでジョブは成功、朝の SNS ブックの更新の後の全ページの再生成でも残っていればジョブが失敗して知らせる
+- issue: #564（開いたまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - 本物の写真切れでの動き。今は写真切れが無く、段のスクリプトを写真切れの値で動かす検査で代えた。次に誰かが X の写真を変えたとき、昼の再生成が成功のまま警告を出し、翌朝の `sns / regenerate / regenerate` まで直らなければ失敗になるかで分かる
+  - この変更と関係の無い検査 `scripts/tests/js/sheet_back.test.js` の1件が、マージ前の検査で1回だけ落ちた（やり直しは成功、手元の90回では再現せず、原因は未調査）。また落ちるようなら調べる
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
