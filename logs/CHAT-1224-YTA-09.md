@@ -107,6 +107,17 @@ Chat-Ref: CHAT-1224-YTA-09
 
 - 手順2の最後の版 1a81cec345 で check-assets は success（https://github.com/retroeater/mj/actions/runs/51497613692 ）。その後に足したのはこのログと画像だけ
 
+### `マージ可 CHAT-1224-YTA-09` を受けた後（2026-12-25 18:09 JST ごろ）
+
+- 受け取った文: `マージ可 CHAT-1224-YTA-09`
+- cloudflare を取り込んだ（484コミット、`fea1015414`）。衝突は5ファイルで、どれも両立したので、cloudflare 側の文面に公開の変更を当て直した
+  - `scripts/generate_yakuman.py`: `return render_content(meta, body_html, extra_head=wayhome.list_scripts(ASSET_PREFIX), count=len(sorted_episodes), asset_prefix=ASSET_PREFIX)`（cloudflare 側が `theme="video"` を外し、こちらが noindex を外した）
+  - `llms.txt`: 放送対局の行は cloudflare 側の新しい文面。その下に役満の行
+  - `docs/notes/ask-worker.md`・`cloudflare.md`・`design.md`: cloudflare 側の文面に、役満のパス・件数・「未公開」を外す直しだけを足した
+- 残していた `navbar.js` のコメントの「未公開」を直した（`work/1224-srv` はマージ済み）
+- 確認用の画像のフォルダを消した
+- 取り込みの後のテスト: Python 4,641件・JS 719件とも OK
+
 ## 報告
 
 - 状態: 判断待ち
@@ -129,10 +140,10 @@ Chat-Ref: CHAT-1224-YTA-09
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 19ce6b40）: https://github.com/retroeater/mj-logs/tree/main/guide/19ce6b40
+ガイド文書（この版を写した時点の最新、mj ed118d6a）: https://github.com/retroeater/mj-logs/tree/main/guide/ed118d6a
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/19ce6b40/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/8d1833ca.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/d0449a6e.md
