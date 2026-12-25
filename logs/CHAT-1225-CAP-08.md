@@ -77,14 +77,33 @@ AI 検索は1問ごとに独立していて、「白鳥翔の鳳凰戦の成績�
 - 作り方: 応答に `person`（1人の選手について答えたときだけ）、要求に `previous`。画面は変数に持つだけで、`pagehide` で消す。Worker は `player`（ページの選手）と同じ名簿の確かめを通し、問いに選手名が無いときだけ使う。使ったときだけ記録の引数に `previous` を足し、週次の判定に「引き継いだ選手」を渡す
 - 未マージの work/ との試し（`git merge-tree`、実装の直後）: 1回目は `work/1224-cap`（自分の CAP-04、判断待ち）と `workers/ask/src/ask.mjs`・`scripts/ask_audit.mjs` が衝突した。原因は、`ask()` の終わりの `return crossAsk(...)` の1行を両方が変えたこと（引数を1つ足しただけで、中身の対立ではない）。その行を変えずに済む形（ページの選手と直前の選手を1つの引数で渡す）に直して試し直し、コードの衝突は無くなった（残りは docs/decisions の追記どうし）
 - `work/1221-top` は `assets/nav.js` で衝突するが、この指示は nav.js を変えていない。この変更の前の cloudflare とも同じ衝突が出る
+- 引き継ぎの無い要求の新旧比べ（作り物の Claude。点検の100問と、2問続きの組などの問い74件、1回目の型を5通り）: 870件で、送る中身・答え・記録の違いは0件。応答に項目 `person` が増えるのだけが違う
+- 本物の Claude（`research-candidates.yml` の種別 V、作業ブランチ）の1回目: 2問続きの17組×3回は51件とも答えの選手が期待どおり（$0.0874）。「決勝は？」は3回のうち1回「答えられません」になった（誰について調べたかは文に出た）。100問に関係の無い選手を付けた1回（判定つき、$0.6654）は、3問が引きずられた（20「鳳凰戦で一番強いのは誰？」、94「相談役は誰ですか」、98「麻雀で強くなるにはどうしたらいい？」。どれも「〜についての問いとして調べました。答えられません」）。82 は十段位を獲った人の一覧に名前が出ただけ
+- 直し: 「誰・だれ・どなた」の問いには引き継ぎを使わない（プログラム）。1回目への1行に、役職・打ち方や上達のしかたの問いでは使わないことと、答えられない問いでは選手その人のことのときだけ使うことを足した
+- 直した後: 100問×3回で、引き継ぎを使った答えは 0 / 300件（$0.1938、判定なし）。止まる条件（3回のうち2回以上）に当たる問いは無い
+- 1回目の判定で「誤り」「答えていない」になった問い 15・33・34・49・100 は、選手を付けない版でも3回とも同じ形の答えだった（$0.0128）。引き継ぎとは関係の無い前からの弱点
+- ブラウザ（390px、画面と `ask()` は本物、Claude だけ作り物）: 2問続けて聞くと2問目に選手が付く。答えられなかった問いの後も続く。「次の問い」の行では付かない。別のページから戻った後と、読み直した後は付かない。端末の保存（localStorage・sessionStorage・Cookie）は増えない。ページのエラー 0件
+- 直した後の2問続きの19組×3回（$0.1086）: 54 / 57件。外れた3件はどれも組2「決勝は？」で、1行を締めた後は期の結果と読まれて引き継がれなくなった。成績・決勝・決定戦・誕生日・出身地だけの短い問いは、1回目に任せずプログラムがその選手の成績として引く形に直した
+- 自己レビュー1回目（新しい文脈のサブエージェント）:
+
+| 指摘 | 扱い |
+|---|---|
+| 1（中）「鳳凰戦って？」「十段戦って？」が直前の選手の成績になる | 直した（「とは」と同じく案内のまま） |
+| 2（中）記録の無い在籍者が直前の選手で、1回目がランキングなどの型に名前を入れると、その人の答えに替わる | 直した（選手名を見ない型では、直前の選手の名前を落とす） |
+| 3（低）名指しの問いで案内した・答えられなかった答えに person が付かず、引き継ぎが切れる | 直した |
+| 4（低）横断で一部の大会だけが使ったときも person が付くことが文書に無い | 文書に書いた |
+| 5（低）予定の過半数で、先頭の大会だけが名前を入れないと全体の予定になる | 意図どおり（前からの決まり、AIC-38） |
+| 6（低）行き先が名簿に無い別名を手で送ると 503 | 直した |
+| 7（低）「引き継ぎなしは今までと同じ」の検査が新しいコードどうしの比べ | 直した（指示の違いが末尾の1行だけであることを検査に足した） |
+| 8（低・書き方）`ask()` の変数 `page` に2人分が入る | 見送り（未マージの `work/1224-cap` と同じ行を変えないため。マージの後で足りる） |
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed78d55e）: https://github.com/retroeater/mj-logs/tree/main/guide/ed78d55e
+ガイド文書（この版を写した時点の最新、mj 03d8ec13）: https://github.com/retroeater/mj-logs/tree/main/guide/03d8ec13
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
