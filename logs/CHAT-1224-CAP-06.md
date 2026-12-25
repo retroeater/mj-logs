@@ -114,6 +114,10 @@ AI 検索の週次の確認は、平野さんがブック「ryoei.pro_AIボッ�
 | 1回目の提案: 時間の上限・再実行の週・まとめた問いの数 | 直した（同） |
 | 2回目 | 要修正なし。提案（途中の回の読み方・問いが10件未満の週の失敗の割合・省く行の細かさ・注記の言い方）は見送り。実害が小さいため |
 
+### マージ（2026-12-25）
+
+- 10:14 JST に平野さんから `マージ可 CHAT-1224-CAP-06` を受け取った。origin/cloudflare を取り込み、テストと検査をやり直してからマージする
+
 ## 報告
 
 - 状態: 判断待ち
@@ -147,10 +151,10 @@ AI 検索の週次の確認は、平野さんがブック「ryoei.pro_AIボッ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 8b65b25d）: https://github.com/retroeater/mj-logs/tree/main/guide/8b65b25d
+ガイド文書（この版を写した時点の最新、mj bdc82159）: https://github.com/retroeater/mj-logs/tree/main/guide/bdc82159
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/8b65b25d/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/989bb792.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/25224345.md

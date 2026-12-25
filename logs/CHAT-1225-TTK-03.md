@@ -121,7 +121,7 @@ Chat-Ref: CHAT-1225-TTK-03
 
 ## 報告
 
-- 状態: 判断待ち（段1は完了・マージ済み。段2は「表示」の値が前提と違うため停止）
+- 状態: 判断待ち（段1は完了・マージ済み。段2は「表示」の値が前提と違うため停止） / 続き: CHAT-1225-TTK-04
 - ブランチ: work/1225-ttk
 - ログ: https://github.com/retroeater/mj/blob/work/1225-ttk/docs/logs/CHAT-1225-TTK-03.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-ttk
@@ -154,4 +154,4 @@ Chat-Ref: CHAT-1225-TTK-03
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/752431c2.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/25224345.md
