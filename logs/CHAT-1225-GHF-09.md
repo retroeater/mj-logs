@@ -107,6 +107,31 @@ docs/decisions と docs/notes を、予算・Push protection・SHA 固定・保�
 
 - docs/decisions/operations-reviews.md に 1,872 バイトで書いた
 
+### 検証とマージ
+
+- テスト全件 4,707件 OK。差分は docs だけなので、サブエージェントのレビューは対象外
+- check-assets の1回目（run 51778731663）は failure。`check_a11y.test.js` の実物の Chrome を使う1件が「30秒で終わらない」で落ちた。何も変えずに同じコミットで流し直すと success（run 51779054798）なので、時間切れの揺れとみる
+- cloudflare へ `4589827b6c..633096b70e`
+
+## 報告
+
+- 状態: 判断待ち（記録とマージは済み。決定1つの扱いが残る）
+- ブランチ: work/1225-ghf-notes
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-GHF-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/4589827b6c...633096b70e
+- 確認用URL: なし（docs だけ）
+- マージ: 済（633096b70e）
+- issue: #564（結果 https://github.com/retroeater/mj/issues/564#issuecomment-8064927182 ）、#601（「ダッシュボード側の確認」の表に足す候補を知らせた https://github.com/retroeater/mj/issues/601#issuecomment-8064886371 ）
+
+  決定は5つの案（3・5・6・10・16）と、チャットの引き継ぎを書いた。設定の事実は2つ（SHA 固定の必須化・mj-logs の Push protection）を申告値として足した。Wiki と Projects は、扱う節が docs に無いので足していない。振り返りは 1,872 バイト
+- 判断が必要なこと: 「mj だけを対象にした、知らせるだけの予算 $30 を足す」（2026-12-23）を、2026-11-19 の「GitHub に mj だけの予算を足す案は採らない」（CHAT-1119-BIL-12）の置き換えとして書いてよいか。推奨は書く（新しい回答の方を今の決定とみる）
+  - 書く: 11月の決定に「置き換え」の印を付け、新しい決定を足す
+  - 書かない: 11月の決定がそのまま残るので、1月1日の手作業は $70 → $50 だけにする
+- 未確認の項目:
+  - SHA 固定の必須化と mj-logs の Push protection が今もオンかは、セッションから見られない（申告値のまま）
+  - check-assets の `check_a11y.test.js` の時間切れがまた出るか。続くようなら、検査の時間の直しを別に行う
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
