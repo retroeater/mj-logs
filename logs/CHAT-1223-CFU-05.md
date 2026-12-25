@@ -75,6 +75,70 @@ Chat-Ref: CHAT-1223-CFU-05
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 指示欄の末尾は一致。雛形の行の欠けは無し。同じ Chat-Ref のコミット・`work/1223-cfu-md` は無し。同じ目的の issue は無し（Markdown for Agents・text/markdown は 0 件。Synthetic monitoring は #304・#125・#550 で別の目的）。未マージの work/（18本）に、cloudflare.md・search-for-agents.md・decisions/cloudflare.md を変えるものは無し
+
+### 手順1: 公式の文書（2026-12-25 に読んだ）
+
+出典: https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/ ・ https://developers.cloudflare.com/changelog/post/2026-10-09-markdown-for-agents-in-process-conversion/
+
+| 項目 | 公式の記述 |
+|---|---|
+| 対象 | HTML だけ。`Accept` に `text/markdown` を含む要求を、オリジンの HTML から変換する |
+| 上限 | 展開後の HTML 6 MiB。超えた分は切り詰め（`partial`）として集計に出る |
+| 応答ヘッダ | `Content-Type: text/markdown; charset=utf-8`、`Vary` に `Accept`。`Content-Length`・`Content-Encoding`・`Content-Range`・`Transfer-Encoding`・`ETag`・`Last-Modified` は消える。CSP・HSTS・`Cache-Control` などは残る |
+| Content-Signal | オリジンが付けなければ `ai-train=yes, search=yes, ai-input=yes` を足す |
+| 中身 | meta からの YAML、本文、末尾に JSON-LD。ヘッダ・フッタ・ナビ・スクリプトは除く |
+| キャッシュ | `Vary: Accept` により、Markdown と HTML を分けて持たせる |
+| 変換できないとき | 返り方（HTML に戻るか）の記述は見つからない。集計の区分に `error`・`unfinished` がある |
+| 料金 | Pro・Business・Enterprise で追加の料金なし |
+
+- 前提と違う所は無し。前提に無かったのは Content-Signal の付加（今の `robots.txt` の宣言と同じ値なので、方針とは食い違わない）と、専用の集計があること
+
+### 手順2: 本番の確かめ（2026-12-25、UA に `mj-internal`、46回を逐次・3.3秒間隔）
+
+全ページで、CSP・HSTS・X-Frame-Options・X-Content-Type-Options・Referrer-Policy・Permissions-Policy は同じ値。`Cache-Control` はどの 200・404 も `public, max-age=0, must-revalidate`、圧縮は br。
+
+| URL | `text/markdown` の応答 | ほかの `Accept` の応答 | HTML（バイト） | Markdown（バイト） | 比 | 転送量（br） |
+|---|---|---|---|---|---|---|
+| `/title/`（一番大きい） | 200 Markdown | 200 HTML | 30,324 | 5,904 | 19% | 4,865 → 2,058 |
+| `/title/houou/` | 200 Markdown | 200 HTML | 22,966 | 6,166 | 27% | 2,785 → 1,502 |
+| `/title/houou/1.html` | 200 Markdown | 200 HTML | 4,746 | 1,087 | 23% | 1,496 → 573 |
+| `/title/wrc/` | 200 Markdown | 200 HTML | 5,363 | 1,430 | 27% | 1,610 → 682 |
+| `/title/m-tournament/2026.html` | 200 Markdown | 200 HTML | 5,219 | 1,480 | 28% | 1,603 → 696 |
+| `/`・`/live/`・`/pro/`（範囲の外） | 200 HTML | 200 HTML（中身も同じ） | - | - | - | - |
+| `/title/search.json`・`/title/years.json` | 200 JSON | 200 JSON（中身も同じ） | - | - | - | - |
+| `/title/nonexistent-cfu05/`（無い URL） | 404 HTML | 404 HTML | - | - | - | - |
+| `/title/houou`（転送） | 301 → `/title/houou/` | 301 → 同じ | - | - | - | - |
+
+- 「ほかの `Accept`」は、ブラウザの値・`*/*`・`Accept` なしの3通り（`title/` の5ページ）。Markdown → HTML → Markdown → HTML の順でも混ざらず、同じ種類の2回は中身が一致した
+- `text/markdown, text/html;q=0.9` は Markdown、`text/html, text/markdown;q=0.5` は HTML（優先の順に従う）
+- HTML の本文は、`title/` の5ページ・`/live/`・JSON 2つがリポジトリのファイルとバイト単位で同じ。`/` は最新の cloudflare（451c3f8bd0）のものと同じ
+- HTML の応答には `Vary: accept` が付かない（Markdown の応答と、両方を並べた要求の応答には付く）。Cloudflare の中では混ざらなかった。間に入る別の共有キャッシュは試していないが、`max-age=0, must-revalidate` なので毎回確かめ直す
+- `title/` の下に画像のファイルは無い（写真は外部の配信元）。HTML でないものは JSON 2つで確かめた
+
+Markdown の質:
+
+- 5ページの全 77 行（期・大会・氏名・年・順位）を機械で突き合わせ、欠け・順番の違いは 0。見出し（h1・h2）は全部、リンクは全 74 本が残る（絶対 URL になる）
+- 弱い点: 期・氏名・年・順位が区切りなしでつながる（「第1期島田昭1984年」「伊藤優孝4位」）。ページは表ではなくリストなので、Markdown も表にならない
+- 混じる部品: 5ページとも「本文へスキップ」。入口の `/title/` は「×」「✕ 解除」「お気に入りの選手はまだいません…」「‹ 戻る」と、絞り込みの選択肢（年 54件・大会名）が文字の塊で入る。スクリプトは JSON-LD だけ
+- 写真の URL が Markdown の 8〜44% を占める（`/title/` 2,598 バイト、`/title/houou/` 2,343 バイト）
+
+Chromium（`/title/`・`/title/houou/1.html`、幅 1280）: どちらも 200・`text/html` で表示は正常。「鳳凰戦」の検索で候補と結果が出る。コンソールのエラーは、この環境から計測のビーコン（static.cloudflareinsights.com）へ届かないことによるものだけ。
+
+### 手順3: 使われた件数の数え方（調べただけ。作っていない）
+
+- ダッシュボード: Agent Readiness → Markdown for Agents の Analytics（変換の件数・ページ・UA・失敗の理由）と Logs
+- GraphQL の専用の集計 `markdownForAgentsAdaptiveGroups`: `count` と、`pageUrl`・`userAgent`・`outcome` ごとの件数。必要な権限は Analytics Read で、全プランで使える。問い合わせは7日前まで（毎月ではなく毎週取る必要がある）。標本からの推定値
+- 今の `CF_ANALYTICS_TOKEN`（ゾーンの Analytics Read）で読める見込み。実際には問い合わせていない
+- もう1つは `httpRequestsAdaptiveGroups` で、`edgeResponseContentTypeName` と `clientRequestPath` で絞る形。この2つの項目は、同じトークンで取ったスキーマの一覧にある（CHAT-1221-BTS-01 のログ）。Markdown の値の名前は未確認
+
+### 文書
+
+- docs/notes/cloudflare.md（Synthetic monitoring の5本、Markdown for Agents の節）・docs/notes/search-for-agents.md・docs/decisions/cloudflare.md（案1・案8 に実施した日）を直した。決定は CFU-01 の節に既にあるので、新しい節は作らない。作業中の回答は無し
+- 「止めるもの」に当たるか: 事実の記録だけのドキュメントで、規則・権限・費用を変えない。当たらない
+
 <!-- guide-links -->
 ---
 

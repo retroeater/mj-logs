@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 19:23 JST
+- 書き出した時刻: 2026-12-25 19:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 19:22 | workflow_dispatch | work/1225-okk-top | in_progress | #3531（51769848150） |  |
-| 2026-12-25 19:22 | workflow_dispatch | work/1225-lgk | in_progress | #3530（51769826565） |  |
-| 2026-12-25 19:21 | workflow_dispatch | work/1225-jsy | in_progress | #3529（51769711230） |  |
-| 2026-12-25 19:20 | workflow_dispatch | work/1225-cap-fix | in_progress | #3528（51769605530） |  |
-| 2026-12-25 19:18 | workflow_dispatch | work/1225-jsy | success | #3527（51769289574） | 2分44秒 |
+| 2026-12-25 19:23 | workflow_dispatch | work/1223-cfu-md | success | #3534（51770015719） | 1分24秒 |
+| 2026-12-25 19:23 | workflow_dispatch | work/1225-cap-fix | success | #3533（51770005009） | 1分57秒 |
+| 2026-12-25 19:23 | workflow_dispatch | work/1225-okk-top | success | #3532（51769919975） | 2分38秒 |
+| 2026-12-25 19:22 | workflow_dispatch | work/1225-okk-top | success | #3531（51769848150） | 2分22秒 |
+| 2026-12-25 19:24 | workflow_dispatch | work/1225-lgk | success | #3530（51769826565） | 2分03秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 19:22 | check_run | cloudflare | skipped | #5727（51769864371） | 0分01秒 |
-| 2026-12-25 19:22 | check_run | cloudflare | skipped | #5726（51769835239） | 0分10秒 |
-| 2026-12-25 19:22 | check_run | cloudflare | skipped | #5725（51769777550） | 0分10秒 |
-| 2026-12-25 19:22 | check_run | cloudflare | skipped | #5724（51769773217） | 0分09秒 |
-| 2026-12-25 19:22 | check_run | cloudflare | skipped | #5723（51769763305） | 0分01秒 |
+| 2026-12-25 19:26 | check_run | cloudflare | in_progress | #5737（51770329924） |  |
+| 2026-12-25 19:26 | check_run | cloudflare | skipped | #5736（51770328594） | 0分08秒 |
+| 2026-12-25 19:25 | check_run | cloudflare | skipped | #5735（51770242108） | 0分11秒 |
+| 2026-12-25 19:25 | check_run | cloudflare | skipped | #5734（51770185081） | 0分01秒 |
+| 2026-12-25 19:25 | check_run | cloudflare | skipped | #5733（51770173775） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 19:20 | push | cloudflare | in_progress | #1865（51769601820） |  |
+| 2026-12-25 19:25 | workflow_dispatch | work/1225-whi | failure | #1867（51770259898） | 0分23秒 |
+| 2026-12-25 19:24 | workflow_dispatch | work/1225-whi | success | #1866（51770139105） | 0分48秒 |
+| 2026-12-25 19:20 | push | cloudflare | success | #1865（51769601820） | 5分06秒 |
 | 2026-12-25 19:19 | workflow_dispatch | work/1225-okk-top | success | #1864（51769493101） | 1分58秒 |
 | 2026-12-25 19:18 | workflow_dispatch | work/1225-lgk | success | #1863（51769281888） | 1分03秒 |
-| 2026-12-25 19:15 | workflow_dispatch | work/1225-jsy | success | #1862（51768914185） | 0分36秒 |
-| 2026-12-25 19:13 | workflow_dispatch | work/1225-jsy | success | #1861（51768723629） | 0分44秒 |
+
+- #1867 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
@@ -387,11 +389,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 19:27 | workflow_dispatch | work/1225-ghf-backup | queued | #21（51770387962） |  |
+| 2026-12-25 19:23 | workflow_dispatch | work/1225-ghf-backup | success | #20（51770003042） | 0分27秒 |
 | 2026-12-23 11:54 | workflow_dispatch | work/1223-cap | success | #19（51232600682） | 3分22秒 |
 | 2026-12-23 10:24 | workflow_dispatch | work/1223-cap | success | #18（51218079757） | 3分39秒 |
 | 2026-12-23 01:54 | workflow_dispatch | work/1222-sim | success | #17（51115544426） | 3分39秒 |
-| 2026-12-23 01:27 | workflow_dispatch | work/1223-snr | success | #16（51109607983） | 4分48秒 |
-| 2026-12-21 11:01 | workflow_dispatch | work/1221-snr | success | #15（50711312064） | 4分11秒 |
 
 ## run-weekly.yml
 

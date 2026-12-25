@@ -60,13 +60,60 @@ CHAT-1224-JSY-01 は「辞書」シートに64行が無いため止まった。6
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし。同じ Chat-Ref のコミットなし（`JSY` は CHAT-1224-JSY-01 の続きなので重複に当たらない）
+- #550・#535 は open。#550 の CHAT-1225-LGK-04 の着手中コメントは、同じ指示の結果のコメント（2026-12-25 04:42 UTC）が後にあり、終わっている。#535 には JSY-01 のコメントだけ。両方に着手中のコメントを書いた
+- 実行中のワークフロー: queued の run 47899610594（2026-12-07 の残骸、ジョブ0件）だけで、シートを読み書きする実行は無かった
+- CHAT-1224-JSY-01 の決定は、前の指示で docs/decisions/features.md に入っていた
+
+### 手順1: 読みの直し
+
+- `check`: run 51768723629、success、「止まるページなし」。一般用語 583・連盟用語 137・連盟プロ 1,097・Mリーグ 71、保存の語数 1,868（前と同じ）
+- 再生成: run 51768914185、コミット 51a0afe77f。変わったのは `dic/mahjong.json` と `dic/mleague.json`。cloudflare の版と行の集合で比べた差分は次の2行だけで、足した・消えた語は無い
+  - 一般用語: 三色同刻「さんしょうどうこう」→「さんしょくどうこう」（名詞）
+  - Mリーグ: ABEMAS「あべます」→「あべまず」（名詞）
+  - 連盟プロ: 増減 0人
+
+### 手順2: 計測
+
+- `assets/hit.js` の `clickName()` が `[data-dic-format]` を見て `dic-<形式>` を送る。`workers/hit/src/hit.mjs` に `DIC_NAMES`、`scripts/fetch_hit_counts.py` に形式ごとの3行（「辞書のボタンを押した: …」）を足した。`resource_dictionary.js` は変えていない
+- /about/ の文は、数だけを送るので直していない（docs/notes/hit-worker.md「名前の足し方」の4）
+- 検査: `scripts/tests/js/hit.test.js`（3つのボタンで名前が1つずつ、ボタンの間・公式ヘルプ・保存のための `<a download>` では送らない）、`workers/hit/test/dic-names.test.mjs`（生成スクリプトの `FORMATS`・ページのボタン・送る側・受け口の一覧がそろう）、`scripts/tests/test_fetch_hit_counts.py` の `TestDictionary`。変更前の `hit.js` では `clickName()` が null を返し、新しい検査は落ちる
+
+### 手順3: llms.txt
+
+- 辞書の行を「（Microsoft IME・Google 日本語入力・Gboard）」に直した
+
+### 未マージのブランチとの試し合わせ（`git merge-tree`）
+
+- work/1225-ttk: 自動で合わさり、合わせた木で計測の検査が通った（JS と Worker 46件・Python OK）
+- work/1225-jwi-seasons（`llms.txt` の別の行）: コードの衝突なし（docs/decisions だけ）
+- work/1221-top: `assets/hit.js`・`hit.min.js`・`hit.mjs`・`names.test.mjs` などが衝突するが、今の cloudflare と合わせても同じファイルが衝突し、`hit.js`・`hit.mjs` の衝突の箇所の数も同じ（各1か所）で、この指示で足した行はその外にある。この指示で増えた衝突は `scripts/fetch_hit_counts.py` の1か所だけだったので、行を `fav` の隣へ移して無くした（9838c5a253）。増えた衝突が無いので、外したものは無い
+
+### 検証
+
+- 全テスト: `scripts/tests` 4,644件 OK（skip 1）、JS 720件、`workers/*/test` 557件、どれも失敗 0。その後 `fetch_hit_counts.py` の1行を移し、レビューの中で `scripts/tests` と JS の全件をもう一度流して同じ結果
+- `check-assets.yml`（作業ブランチ）: run 51769289574、success（9838c5a253）
+
+### 自己レビュー（サブエージェント、1回）
+
+要修正なし。実物のページを Chromium（幅390）で開いて3つのボタンを押し、`dic-*` が各1件（系統 `dic`・幅 `390-429`）、ダウンロードが3回起きることも確かめた（送信は差し替えで、本番には送っていない）。
+
+| 指摘（提案） | 扱い |
+|---|---|
+| hit-worker.md の `dic-*` の行に、保存の処理中の連打は数えないことを足す | 直した |
+| `hit.test.js` の組み立てが帰り道の検査と重なる | 意図どおり（既存の形に合わせた） |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed118d6a）: https://github.com/retroeater/mj-logs/tree/main/guide/ed118d6a
+ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1ac74552.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md

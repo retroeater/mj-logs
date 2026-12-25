@@ -54,13 +54,46 @@ CHAT-1225-LGK-04 で足した個別ページの「ログ」の面が文字だけ
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 0. 「指示」欄の末尾は指示文の最後の行と一致。CHAT-1225-LGK-05 はマージ済み（5c29beea16）。雛形の行は4つともある。同じ Chat-Ref のコミットは無い。#826 は open
+- 作ったもの（`scripts/generate_pro_pages.py`）: 「ログ」の行の左に「記事」の行と同じ枠（96×50、角丸6px）で写真を1枚。`latest_photo()` が `log/shops.json` と `log/posts.json` から、その人の写真のある最も新しい投稿（日付 → 同じ日の番号。log/ と同じ）を選ぶ。CSS の規則・JS・CSP は変えていない（`img-src` は `https:` を許可済み）
+- 読む画像: X の 360x360 の版（2人の写真で 29KB・34KB。log/ が読む small の版は 79KB・107KB）
+- 選んだ投稿
+
+| ページ | 日付 | 店 |
+|---|---|---|
+| 谷岡育夫 | 2026-12-22 | 赤坂珉珉 |
+| 平野良栄 | 2026-12-07 | 阿佐ヶ谷漁港直売所（この日の投稿のうち最も新しいもの） |
+
+- 再生成（regenerate-page.yml の pro_pages、run 51769281888、3021d1dcea）の差分は2人のページの1行ずつだけ
+- 検査: `scripts/tests/test_pro_log.py`。選んだ写真が、`assets/log.js` の検索をその人で絞ったときの先頭の投稿の写真と同じことを今のデータで確かめる。並びを逆にする・同じ日の番号を逆にすると落ちる。変えた既存の検査は、面の値に写真が加わった分と、行の HTML に写真の枠が加わった分
+- 見た目（Chromium 390px・360px、WebKitGTK 390px、明るい・暗い配色）
+
+| 見たもの | 前 | 後 |
+|---|---|---|
+| 写真の枠 | なし | 左32px・96×50・角丸6px（「記事」の行と同じ） |
+| 行の高さ | 64px | 70px |
+| 写真が読めないとき | — | 「記事」の行と同じ灰色の枠 |
+| 画面のずれ（CLS、Chromium） | 0 | 0 |
+| 横のはみ出し | なし | なし |
+
+- 画像: [Chromium](https://github.com/retroeater/mj/blob/7265323e35/docs/logs/CHAT-1225-LGK-06/chromium.jpg)（左から 前・谷岡育夫・平野良栄・読めないとき。上から 390px の明・暗、360px の明・暗）、[WebKitGTK](https://github.com/retroeater/mj/blob/7265323e35/docs/logs/CHAT-1225-LGK-06/webkit.jpg)（左から 谷岡育夫・平野良栄・読めないとき）。「記事」の写真はここから note の画像のホストに届かないので、Chromium では代わりの写真を入れ、WebKitGTK では灰色の枠のまま撮った
+- 未マージの work/ で「ログ」の面の行・関数を変えているブランチは無い
+- cloudflare を取り込んだ（衝突なし。トップの「新着」の変更で、pro/ の生成とは重ならない）
+- 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。提案4件（検査が log/ の並びを書き写していた・写真が無いことが生成のログに出ない・コメントの条件・`safe_url` の検査）はどれも取り込んだ
+
+## 報告
+
+- 状態: 対応中
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed118d6a）: https://github.com/retroeater/mj-logs/tree/main/guide/ed118d6a
+ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed118d6a/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/1ac74552.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md
