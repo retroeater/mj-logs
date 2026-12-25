@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 09:24 JST
+- 書き出した時刻: 2026-12-25 09:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 09:22 | workflow_dispatch | work/1225-ttk | in_progress | #3467（51693343864） |  |
+| 2026-12-25 09:22 | workflow_dispatch | work/1225-ttk | success | #3467（51693343864） | 1分16秒 |
 | 2026-12-25 09:10 | workflow_dispatch | work/1225-okk | success | #3466（51691776165） | 1分25秒 |
 | 2026-12-25 09:08 | workflow_dispatch | work/1225-ttk | success | #3465（51691524519） | 1分41秒 |
 | 2026-12-25 09:07 | workflow_dispatch | work/1225-wkp | success | #3464（51691384492） | 1分33秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 09:25 | check_run | cloudflare | skipped | #5567（51693653791） | 0分01秒 |
+| 2026-12-25 09:25 | check_run | cloudflare | skipped | #5566（51693652265） | 0分01秒 |
+| 2026-12-25 09:24 | check_run | cloudflare | skipped | #5565（51693559912） | 0分01秒 |
 | 2026-12-25 09:23 | check_run | cloudflare | skipped | #5564（51693425346） | 0分01秒 |
 | 2026-12-25 09:17 | check_run | cloudflare | skipped | #5563（51692657916） | 0分08秒 |
-| 2026-12-25 09:16 | check_run | cloudflare | skipped | #5562（51692566053） | 0分10秒 |
-| 2026-12-25 09:16 | check_run | cloudflare | skipped | #5561（51692529852） | 0分01秒 |
-| 2026-12-25 09:15 | check_run | cloudflare | skipped | #5560（51692442582） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 09:23 | workflow_dispatch | work/1225-jwi | pending | #1797（51693469419） |  |
-| 2026-12-25 09:23 | workflow_dispatch | work/1225-jwi | in_progress | #1796（51693452276） |  |
+| 2026-12-25 09:24 | push | cloudflare | success | #1798（51693552660） | 1分52秒 |
+| 2026-12-25 09:23 | workflow_dispatch | work/1225-jwi | success | #1797（51693469419） | 2分57秒 |
+| 2026-12-25 09:23 | workflow_dispatch | work/1225-jwi | success | #1796（51693452276） | 3分06秒 |
 | 2026-12-25 09:16 | workflow_dispatch | work/1225-lgk | success | #1795（51692516370） | 0分44秒 |
 | 2026-12-25 09:15 | workflow_dispatch | work/1225-lgk | cancelled | #1794（51692454245） | 0分25秒 |
-| 2026-12-25 09:12 | push | cloudflare | success | #1793（51691995694） | 3分01秒 |
 
 - #1794 cancelled: ジョブ「regenerate」 ステップ「リポジトリをチェックアウト」
 - #1794 cancelled: ジョブ「wayhome_notice」
@@ -348,11 +348,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 09:24 | push | cloudflare | success | #284（51693552579） | 0分25秒 |
 | 2026-12-25 09:12 | push | cloudflare | success | #283（51691995667） | 0分19秒 |
 | 2026-12-25 08:12 | push | cloudflare | success | #282（51684325178） | 0分23秒 |
 | 2026-12-24 16:49 | push | cloudflare | success | #281（51539391412） | 1分09秒 |
 | 2026-12-24 14:53 | push | cloudflare | success | #280（51521607251） | 0分27秒 |
-| 2026-12-24 13:54 | push | cloudflare | success | #279（51512958112） | 0分47秒 |
 
 ## research-candidates.yml
 
