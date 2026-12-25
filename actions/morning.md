@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 11:21 JST（見た範囲: 2026-12-24 09:21 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 11:25 JST（見た範囲: 2026-12-24 09:25 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -34,8 +34,9 @@
 - 2026-12-25 09:56 regenerate-page.yml failure（workflow_dispatch・work/1225-ttk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51697733691
 - 2026-12-25 10:16 regenerate-page.yml failure（workflow_dispatch・work/1225-jwi）ジョブ「regenerate」：生成に失敗したページを飛ばしました: jwrc_pages, wrcr_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51700353096
 - 2026-12-25 11:15 regenerate-page.yml failure（workflow_dispatch・work/1225-cap）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51707839300
-- 2026-12-25 11:15 regenerate-page.yml in_progress（workflow_dispatch・work/1225-okk-rank） https://github.com/retroeater/mj/actions/runs/51707931652
-- 2026-12-25 11:20 regenerate-page.yml in_progress（workflow_dispatch・work/1225-cap） https://github.com/retroeater/mj/actions/runs/51708520831
+- 2026-12-25 11:22 regenerate-page.yml in_progress（workflow_dispatch・work/1225-jwi-best） https://github.com/retroeater/mj/actions/runs/51708776667
+- 2026-12-25 11:22 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51708791699
+- 2026-12-25 11:23 regenerate-page.yml in_progress（workflow_dispatch・work/1225-cap） https://github.com/retroeater/mj/actions/runs/51708914824
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -47,6 +48,7 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
+- 2026-12-24 09:37 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 1 件に success なし https://github.com/retroeater/mj/actions/runs/51474710346
 - 2026-12-25 00:23 sync-yotei.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51613974150
 
 ## 5. 未報告のログ（`## 報告` の節が無い）

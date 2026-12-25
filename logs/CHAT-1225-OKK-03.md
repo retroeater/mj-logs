@@ -53,6 +53,34 @@ CHAT-1225-OKK-02 で作った、個人成績の「優勝」・ランキングの
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: `## 指示` の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは無し。#234 は open で、ほかのセッションの着手中は無し。着手中のコメントを書いた。冒頭の雛形の行の欠けは無し
+- 着手の時点で `work/1225-jwi` は cloudflare にマージ済みだった（CHAT-1225-JWI-07）
+
+### 取り込み（2回）
+
+- 1回目（7eb68efd9c）: docs 3件が衝突。どれも両立するので両方を残した
+  - docs/decisions/houou.md: 「2026-12-25（CHAT-1225-OKK-02、…）」の節の後に「2026-12-25（CHAT-1225-JWI-04、…）」「2026-12-25（CHAT-1225-JWI-07、…）」の節を並べた
+  - docs/notes/league-pages-compare.md: `| 順位変動 | 帯 | … 「通過ボーダー」1本。最後の節の順位だけ得点を添える …`・`| 通過ボーダーの推移 | ページの有無 | …`（cloudflare 側）と、`| 個人成績 | 通算のグラフの目印の丸 | … | 同じ（優勝も暖色） | …`（この作業）
+  - docs/notes/static-generation.md: `| …女流桜花の新ページ） | 13＋在籍者数（…優勝回数を足した 2026-12-25 の数） | …ランキング9部門の…`（この作業）と、WRC・WRC-R・JPMLリーグの3行（cloudflare 側。14＋在籍者数、`pass-border/`）
+- 2回目（6f9aa3ea8c。title/ の変更）: 衝突なし
+
+### 直し
+
+- `move_html()`: 記録の部門（`ranking.RECORD_DIVISIONS`）の前の期に無い行だけ「新」、ほかは「初」。読み上げは「新しい記録」「初めて順位が付いた」のまま
+- テスト: 女流桜花・WRC の全部門で「新」「初」の付き方を見る `test_new_mark_by_division` を足した。`test_records_follow_the_same_record` の期待値を「新」に変えた（この指示の決定による）
+- 再生成（run 51707929447、ouka_pages・jwrc_pages・wrcr_pages・ask_data_ouka）の後の全ページの数: 「新」は期最高・節最高・節連続浮きだけ（女流桜花 5・WRC 4・WRC-R 22行）、「初」は通算・期平均・期浮き率・節浮き率・通過率・優勝回数だけ
+- 幅 360px の期最高（Chromium）: 女流桜花の「新」4行・WRC-R の「新」10行とも、行の高さは 56px でほかの行と同じ。横のはみ出し無し。字 200% でも横のはみ出し無し
+
+### 検証
+
+- 全件テスト（2回目の取り込みと生成物のコミットの後）: Python 4627件（skip 1）・ページの JS 699件・workers/ask 440件、すべて成功
+- check-assets.yml: run 51708099601（39b715efbe）success
+- cloudflare との差分のファイル: 許可一覧の中だけ（コード・テスト・docs・ログ・`llms.txt`・`_redirects`・ouka/・jwrc/ranking/・wrcr/ranking/・data-ouka.json・サイトマップ1行・圧縮版）
+- 未マージの `work/` との `git merge-tree`: コードの衝突を増やすものは無し。`work/1204-prp-nenpyo` で増える1件は、cloudflare で消えた `pro/` の1ページによるもので、この作業とは別
+- 自己レビュー（1往復。新しい差分と、取り込みの解き方・許可一覧・巻き戻しの有無）: 要修正・確認したい・提案とも無し
+
 <!-- guide-links -->
 ---
 
