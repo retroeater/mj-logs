@@ -54,7 +54,7 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
 - `docs/handover.md` と CLAUDE.md のサイズが警告域（CLAUDE.md「CLAUDE.md / handover.md の更新ルール」）に近くないか
 - `origin/cloudflare` の直近のコミットと、触る予定の issue の最近の更新を見て、他セッションの作業と重なっていないか（#265）
 - 触る予定のファイルを、未マージの work/ ブランチが変更していないか（`git branch -r --no-merged origin/cloudflare`
-  で列挙し、各ブランチとの `git diff --stat origin/cloudflare...<branch> -- <ファイル>` で確認）（#336）。例外は下の「ログと決定だけが未マージのブランチ」
+  で列挙し、各ブランチとの `git diff --stat origin/cloudflare...<branch> -- <ファイル>` で確認）（#336）。例外は下の「ログと決定だけが未マージのブランチ」。重なりがあったときに止まるかは、指示文の止まる条件の重なりの行に従う（行が無ければ止まる）
 - 指示文のマージの条件に、今のデータでは満たせないと着手前に分かるもの（0件のときは作られない出力を確かめる条件など）が無いか（あれば実装の前に止まる。作業の終わりに分かると、実装が判断待ちで残る）
 
 ### ログと決定だけが未マージのブランチ（2026-12-06 の決定）
@@ -116,6 +116,21 @@ Codespace の旧記録の節は `docs/notes/handover-archive-2026.md`「Codespac
   例: SX-09 は /live・/title の見出し名の修正だったが、`scripts/lib/` の変更で全生成ページが対象になり、
   最強戦の年度ページと `saikyo_results.html` に SX-07 で貼った対局日が出た（自動再生成 9b6d459）。
   マージの指示を書く側・受ける側とも、再生成で変わる範囲（対象ページと、前回の再生成以後のシートの変更）を先に見積もる
+
+### houou の内部名の付け替えより前に分かれたブランチを取り込むとき（#614、CHAT-1224-SRV-100）
+
+2026-12-24 に、共通の部品の `mj-houou-*`・`houou_*`（id）・`data-houou` を `mj-league-*`・`mj-ui-*` などへ付け替え、`scripts/generate_houou_pages.py` の本体を `scripts/lib/league_pages.py` へ移した（表は `scripts/rename_houou.py` の先頭）。
+それより前に分かれたブランチ（`git merge-base --is-ancestor <付け替えのマージ> HEAD` が偽）は、`origin/cloudflare` を取り込む**前に**次を行う。
+
+1. 未コミットの変更をコミットし、`git fetch origin` の後、`git show origin/cloudflare:scripts/rename_houou.py > scripts/rename_houou.py` で台本を取り出す
+2. `python3 scripts/rename_houou.py` を流し（圧縮版を作り直す `build_style_min.py` は古い版のままでよい）、全部をコミットする
+3. `git merge origin/cloudflare`。名前を変えた行の隣が変わった所が数百ファイル衝突するので、**手で解く前に `python3 scripts/rename_houou.py --resolve` を流す**（共通の祖先も付け替えてから3者で合わせ直し、解けたものは `git add` する。`lib/league_pages.py` もこれで合う）
+   残ったものは中身の衝突なので、上のとおり解く（生成された HTML・`*.min.js`・`style.min.css` の解き方も上のとおり）
+4. 取り込んだ後にもう一度 `python3 scripts/rename_houou.py --check` が0件になることを確かめる（`scripts/tests/test_rename_houou.py` も同じことを見る）
+
+古い名前の受け（CSS の `:is(.新,.古)` と `navbar.js` の読み替え）は CHAT-1225-SRV-103 で外した。台本は受けを足さず、残っていれば外す。付け替えより後に分かれたブランチでは台本を流さず、取り込むだけでよい（流すと、受けを足す古い `build_style_min.py` が止まる）。
+
+消す条件: 付け替えより前に分かれた未マージの `work/` ブランチが無くなったら、この節と `scripts/rename_houou.py`・そのテスト・`scripts/unused_keep.json` の行を消す。
 
 ## 同じ系列で2本の指示を並行させるとき
 
