@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 19:55 JST
+- 書き出した時刻: 2026-12-25 19:59 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 19:54 | workflow_dispatch | work/1225-yta | in_progress | #3541（51773669570） |  |
+| 2026-12-25 19:56 | workflow_dispatch | work/1225-whi | in_progress | #3542（51773995429） |  |
+| 2026-12-25 19:54 | workflow_dispatch | work/1225-yta | success | #3541（51773669570） | 1分39秒 |
 | 2026-12-25 19:40 | workflow_dispatch | work/1225-ghf-backup | success | #3540（51772035469） | 1分38秒 |
 | 2026-12-25 19:36 | workflow_dispatch | work/1225-ghf-backup | success | #3539（51771549836） | 1分36秒 |
 | 2026-12-25 19:31 | workflow_dispatch | work/1225-whi | success | #3538（51770970805） | 1分20秒 |
-| 2026-12-25 19:31 | workflow_dispatch | work/1225-okk-top | success | #3537（51770924187） | 2分18秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 19:57 | check_run | cloudflare | skipped | #5768（51774052313） | 0分01秒 |
 | 2026-12-25 19:52 | check_run | cloudflare | skipped | #5767（51773452270） | 0分01秒 |
 | 2026-12-25 19:39 | check_run | cloudflare | skipped | #5766（51771899110） | 0分09秒 |
 | 2026-12-25 19:36 | check_run | cloudflare | skipped | #5765（51771614554） | 0分01秒 |
 | 2026-12-25 19:36 | check_run | cloudflare | skipped | #5764（51771570673） | 0分01秒 |
-| 2026-12-25 19:36 | check_run | cloudflare | skipped | #5763（51771497301） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,13 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 19:56 | workflow_dispatch | work/1225-yta | success | #1872（51773920224） | 0分57秒 |
 | 2026-12-25 19:52 | workflow_dispatch | work/1225-yta | success | #1871（51773418237） | 1分04秒 |
 | 2026-12-25 19:33 | push | cloudflare | success | #1870（51771234443） | 3分03秒 |
 | 2026-12-25 19:29 | push | cloudflare | success | #1869（51770646342） | 3分22秒 |
 | 2026-12-25 19:28 | workflow_dispatch | work/1225-whi | success | #1868（51770606254） | 2分24秒 |
-| 2026-12-25 19:25 | workflow_dispatch | work/1225-whi | failure | #1867（51770259898） | 0分23秒 |
-
-- #1867 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
