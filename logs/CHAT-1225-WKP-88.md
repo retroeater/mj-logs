@@ -55,6 +55,47 @@ Chat-Ref: CHAT-1225-WKP-88
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示の末尾は一致。同じ Chat-Ref のコミット・識別子の重複なし。#564 は open。冒頭の雛形の行の欠けなし
+- 前提は実物と合っていた
+  - run 51648749576: `live / regenerate / regenerate` 失敗（04:07:16 JST）→ `sns / update` 成功（04:09:03）→ `sns / regenerate / regenerate`（全ページ）成功
+  - `run-daily.yml` の `sns` は `!cancelled()` で動き、予約の起動なら mode=update。`update-sns-book.yml` の `regenerate` は、そのとき `update` の結果に関係なく全ページを作り直す。止まる条件の「作り直さない場合」は見つからなかった（ジョブの取り消し・30分の打ち切りを除く。前から同じ）
+  - `morning_report.py` が読むのは段「飛ばしたページを報告」の名前と注釈だけで、写真の段は読まない
+- 未マージのブランチで `regenerate-page.yml`・`update-sns-book.yml` を変えているものは無い。`work/1224-yta-pub` が `scripts/regenerate.py` の別の所を変えている（`git merge-tree` で自動で合わさる。衝突はこの指示で触らないファイルだけ）
+
+### したこと
+
+- `regenerate-page.yml`: 呼び出しの入力 `photo_fail`（既定偽）を足した。段「写真が読めない人を報告」は、偽・空（push・手動実行）なら警告の注釈でジョブは成功、真なら今までどおり失敗。`dry_run` は前と同じ
+- `update-sns-book.yml`: ジョブ `regenerate` だけが `photo_fail: true` を渡す
+- 警告の文面: 「X の写真が読めない人がいます: <名前と理由>」の後に「ページは止めずに生成しました（写真が無い人は名前の頭の1字の丸）。次の朝の SNS ブックの更新で直ることがあります。直らなければ、その後の再生成が失敗で知らせます。」
+- 注釈: `scripts/regenerate.py`・`scripts/lib/wayhome.py` の説明を今の動きに合わせた（`wayhome.py` はコメントだけ）
+- 文書: github-actions.md・video-wayhome.md・sns-book.md。decisions の automation・wayhome・mtsuku・study に置き換えの印
+- docs/logs/CHAT-1224-WKP-87.md の状態を「取り下げ」に直した
+
+### 検証
+
+- `test_workflow_failures.py`: 段のスクリプトを写真切れの値で6通り動かす検査と、`photo_fail` を渡すのが1か所だけの検査は、直す前のワークフローで落ち、直した後は通る。飛ばしたページの知らせの検査は前後とも通る（変えていないことの見張り）
+- 全テスト: Python 4,579件・JS 663件が通った
+- 手動実行（作業ブランチ）
+  - 番組のページの dry_run: run 51690615498 success。今は写真切れが無く、段は動かない。写真切れのときの動きは上の検査で代えた
+  - 同じ dry_run の1回目（51690457455）は、ページ名の打ち間違いで failure
+  - SNS ブックの更新 mode=check: run 51690460988 success（`photo_fail` を渡す形で起動できることの確かめ。`regenerate` は check では動かない）
+
+### レビュー（作業の文脈を持たないサブエージェント、1往復）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正: `scripts/lib/wayhome.py` の docstring に古い動きの説明が残っている | 直した（コメントだけ） |
+| 提案: 失敗の文面に「SNS の更新が失敗していれば先にそちらを」を足す | 見送り（その朝は `sns / update` も失敗で見える） |
+
+### 検査（check-assets.yml）の1回の失敗
+
+- run 51690464686（5654d9861a）success → run 51690780870（wayhome.py のコメントを足した後）が `scripts/tests/js/sheet_back.test.js` の「menu: 今いるページの行は、足した分を戻してから同じページを読み直す」1件で failure → 同じコミットでやり直した run 51691168536 success
+- この指示は JS を変えていない。手元では単独30回・8並列60回とも落ちず、再現できなかった。待ちの長さに左右される検査のたまの失敗と見ている（原因は確かめていない。検査は変えていない）
+
 <!-- guide-links -->
 ---
 
