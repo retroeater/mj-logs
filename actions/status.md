@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 13:47 JST
+- 書き出した時刻: 2026-12-25 13:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 13:49 | workflow_dispatch | work/1225-whi | in_progress | #3508（51727157660） |  |
 | 2026-12-25 13:43 | workflow_dispatch | work/1225-okk-top | success | #3507（51726481933） | 2分19秒 |
 | 2026-12-25 13:42 | workflow_dispatch | work/1225-okk-top | success | #3506（51726299846） | 1分45秒 |
 | 2026-12-25 13:39 | workflow_dispatch | work/1225-okk-top | success | #3505（51725999952） | 2分17秒 |
 | 2026-12-25 13:38 | workflow_dispatch | work/1225-lgk | success | #3504（51725846548） | 1分59秒 |
-| 2026-12-25 13:35 | workflow_dispatch | work/1225-okk-top | success | #3503（51725520212） | 3分00秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 13:49 | check_run | cloudflare | skipped | #5669（51727149077） | 0分01秒 |
+| 2026-12-25 13:46 | check_run | cloudflare | skipped | #5668（51726870722） | 0分01秒 |
+| 2026-12-25 13:46 | check_run | cloudflare | skipped | #5667（51726867000） | 0分01秒 |
 | 2026-12-25 13:44 | check_run | cloudflare | skipped | #5666（51726635535） | 0分01秒 |
 | 2026-12-25 13:44 | check_run | cloudflare | skipped | #5665（51726580588） | 0分02秒 |
-| 2026-12-25 13:42 | check_run | cloudflare | skipped | #5664（51726392796） | 0分01秒 |
-| 2026-12-25 13:42 | check_run | cloudflare | skipped | #5663（51726389021） | 0分01秒 |
-| 2026-12-25 13:41 | check_run | cloudflare | skipped | #5662（51726219188） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 13:46 | workflow_dispatch | work/1225-jwi-seasons | in_progress | #1847（51726773188） |  |
+| 2026-12-25 13:48 | workflow_dispatch | work/1225-jwi-seasons | success | #1849（51727109431） | 0分55秒 |
+| 2026-12-25 13:48 | workflow_dispatch | work/1225-whi | success | #1848（51727048422） | 0分49秒 |
+| 2026-12-25 13:46 | workflow_dispatch | work/1225-jwi-seasons | success | #1847（51726773188） | 2分23秒 |
 | 2026-12-25 13:40 | push | cloudflare | success | #1846（51726138886） | 2分02秒 |
 | 2026-12-25 13:40 | workflow_dispatch | work/1225-whi | success | #1845（51726111570） | 0分40秒 |
-| 2026-12-25 13:35 | workflow_dispatch | work/1225-okk-top | success | #1844（51725522314） | 1分33秒 |
-| 2026-12-25 13:32 | workflow_dispatch | work/1225-lgk | success | #1843（51725081460） | 0分53秒 |
 
 ## regenerate-saikyo.yml
 

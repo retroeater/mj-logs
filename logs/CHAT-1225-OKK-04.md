@@ -58,13 +58,77 @@ Chat-Ref: CHAT-1225-OKK-04
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミット無し。同じ論点の open issue は対象の #234 だけ（#744 は指示の除外）、着手中のコメント無し。#234 に着手中を書いた
+- 作業中に `work/1225-jwi-best`（同じ `league_pages.py` を変えていた）が cloudflare にマージされたので取り込んだ（自動で合わさり、衝突なし）
+
+### 作ったもの
+
+- `scripts/lib/league_pages.py`: `Contest.title_dir`（4大会だけ）・`title_items()`・`live_counts()`（`data/live_pages.json` から）・`top_holder()`・`top_members()`。歴代優勝者は「タイトル」シートから（title/ と同じ元）
+- `scripts/regenerate.py`: 4大会のページを title/・live/ の後、pro/ の前に作る（トップが両方の生成物を読むため）
+- `scripts/generate_ask_data.py`: 女流桜花の優勝した期の結果を `with_wins()`（個人成績と同じ関数）で「優勝」に。`workers/ask/src/ask.mjs` に、決定戦に進んだ人・回数へ「優勝」も数える1文を足した（自己レビューの指摘）
+
+### 再生成と差分
+
+- `regenerate-page.yml`（作業ブランチ）: 変わったのは houou/・ouka/・jwrc/・wrcr/ の `index.html` と `workers/ask/data-ouka.json` の5件だけ。最後のコードの後にもう一度 jpml・最強戦も含めて回し、差分のコミット無し
+- `jpml_pages saikyo_pages ask_data_jpml ask_data` の dry_run を cloudflare のコードと比べ、違うもの0件
+- 出た値: 鳳凰戦「現鳳凰位 白鳥翔（第42期）」「4期・4対局の動画16本」、女流桜花「第1期〜第21期」「10期・10対局の動画75本」、WRC「現タイトルホルダー 紺野真太郎（第19期）」「17期・93対局の動画223本」、WRC-R「現タイトルホルダー 三浦智博（第8期）」「8期・54対局の動画137本」。本数は `live/<大会>/` の説明文と一致（テストにした）
+- `data-ouka.json` は `players` の結果20件だけ（決定戦 → 優勝が14件、空 → 優勝が6件）。優勝21期のうち残る第21期は成績の行がまだ無い（#744）
+
+### 所属選手の人数
+
+ブラウザでボタンの行き先を開いて数えた。ボタン／絞り込みの件数／出ている行: A 17・B 29・C1 24・C2 24・C3 43 で、5つとも3つの数が一致。読み上げの名前は「A リーグ 17名」の形
+
+### 見た目（画像は `docs/logs/CHAT-1225-OKK-04/`）
+
+- Chromium 360px・1280px × 明・暗と 360px の字 200%: 4大会とも横のはみ出し0、JS の例外0。ボタンは 360px で 59×56px の横一列、200% では3つ＋2つに折り返す
+- WebKit 360px（ouka は字の倍率1倍と2倍、houou は1倍、jwrc は2倍）: はみ出し0
+- 押している間の反応（地と字の色が替わる）を明・暗で確かめた
+
+### テスト
+
+- Python 4,638件（skip 1）・ページの JS 699件・Worker `ask` 445件、すべて成功。期待値を替えたのは仕様が変わった分だけ（メニューの末尾、生成の順、`player.test.mjs` の清水香織の第19期「決定戦」→「優勝」、`/jwrc-r/` のリンク）
+- check-assets.yml の手動実行（最後のコード fbdd3fec9b）: success
+- 途中で `test_press_feedback` が落ちた（ボタンに押している間の反応が無かった）ので直した
+- 未マージの work/ 14本と `git merge-tree` で比べ、cloudflare と合わせたときより増えた衝突は無し
+
+### 自己レビュー（3回。3回目は2回目の指摘への小さな直しの分）
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目: AI 検索で「決定戦に進んだのは誰」と聞くと優勝者が抜けうる | 直した（47f370fa6d。答えの指示に1文） |
+| 1回目: `update-live-channel.yml` は jwrc・wrcr を作る／「カード4枚」が古い（houou-top.md） | 直した（同） |
+| 2回目: ボタンの角丸が 6px に戻っていた | 直した（703c87066e。10px を実測） |
+| 2回目: 迎えた期の決定戦は選手の答えに渡らない | 直した（同。文に書いた） |
+| 3回目: その文が決定戦の結果（final）の答えにも効くと、迎えた人まで「A リーグから進んだ」と書く | 直した（fbdd3fec9b）。この直しはレビューを受けていない |
+| 書き方の提案2件（`title_holder()` との共通化、`outputs()` の内側の関数） | 見送り（動きに影響しない） |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1225-okk-top
+- ログ: https://github.com/retroeater/mj/blob/work/1225-okk-top/docs/logs/CHAT-1225-OKK-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk-top
+- 確認用URL: プレビューあり（URL は最終報告）。見るページは `ouka/`・`jwrc/`・`wrcr/`・`houou/`。この版の印: 女流桜花のトップの一番上に高宮まりの行、下に「第21期の所属選手」
+- マージ: 未（平野さんの判断待ち）
+- issue: #234
+- 判断が必要なこと:
+  - マージしてよいか（人数・値の突き合わせはすべて一致、許可一覧の外の生成物の変化は無し）
+  - 指示に無い1文を AI 検索の答えの指示に足した（決定戦に進んだ人・回数に、優勝した人も数える）。結果を「優勝」に替えたことで優勝者が抜けるのを防ぐため。最後の直し（fbdd3fec9b の1文）は自己レビューの往復の上限の後なので、マージの指示で差分だけレビューする
+- 未確認の項目:
+  - AI 検索の本番の答え。マージの後に次を聞けば済む: 「清水香織の女流桜花の第19期は？」（優勝）・「清水香織の第20期は？」（女流桜花として迎えた期）・「高宮まりの第18期は？」（決定戦）・「女流桜花の優勝回数のランキング」・「女流桜花でいちばん多く優勝したのは誰？」・「第19期の女流桜花の決定戦に進んだのは誰？」
+  - 仮置き: ボタンの色は連盟プロの一覧のチップと同じで、C1〜C3 は1色／ほかの案: リーグ推移と同じ3段の黄色／戻し方: `style.css` の `.mj-ui-members` に色を足す
+  - 放送対局の数は、昼の放送対局の更新では鳳凰戦・女流桜花のトップに入らず、次の朝の全ページの再生成で追いつく（WRC・WRC-R はその場で入る）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 365cc33f）: https://github.com/retroeater/mj-logs/tree/main/guide/365cc33f
+ガイド文書（この版を写した時点の最新、mj 03d8ec13）: https://github.com/retroeater/mj-logs/tree/main/guide/03d8ec13
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
