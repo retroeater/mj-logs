@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 11:36 JST（見た範囲: 2026-12-24 09:36 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 11:39 JST（見た範囲: 2026-12-24 09:39 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -33,8 +33,9 @@
 - 2026-12-25 09:56 regenerate-page.yml failure（workflow_dispatch・work/1225-ttk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51697733691
 - 2026-12-25 10:16 regenerate-page.yml failure（workflow_dispatch・work/1225-jwi）ジョブ「regenerate」：生成に失敗したページを飛ばしました: jwrc_pages, wrcr_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51700353096
 - 2026-12-25 11:15 regenerate-page.yml failure（workflow_dispatch・work/1225-cap）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51707839300
-- 2026-12-25 11:31 update-live-channel.yml in_progress（workflow_dispatch・work/1225-jwi-best） https://github.com/retroeater/mj/actions/runs/51709944436
-- 2026-12-25 11:35 check-assets.yml queued（workflow_dispatch・work/1225-cap） https://github.com/retroeater/mj/actions/runs/51710394247
+- 2026-12-25 11:37 regenerate-page.yml in_progress（workflow_dispatch・work/1225-jwi-best） https://github.com/retroeater/mj/actions/runs/51710732508
+- 2026-12-25 11:37 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51710732757
+- 2026-12-25 11:37 check-assets.yml in_progress（workflow_dispatch・work/1225-jwi-best） https://github.com/retroeater/mj/actions/runs/51710735439
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -46,7 +47,6 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-24 09:37 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 1 件に success なし https://github.com/retroeater/mj/actions/runs/51474710346
 - 2026-12-25 00:23 sync-yotei.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51613974150
 
 ## 5. 未報告のログ（`## 報告` の節が無い）

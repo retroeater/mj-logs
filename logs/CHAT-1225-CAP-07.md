@@ -67,6 +67,75 @@ AI 検索で「関西本部の九段は？」「女性の八段は何人？」�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミット・`work/1225-cap` ブランチは無し。#654 は open で、他セッションの未完了の着手中コメントは無し。同じ目的の open issue は無し。雛形の行の欠けは無し
+- 実装へ進む条件: `pro/index.html` の全1,097行と `data-profile.json` の全員で、所属（末尾の本部・支部を除く）・入会期（「期」を除く）・段位・出身地（県を付けない形）の値の組を突き合わせ、食い違い0。`?place=&rank=` など2〜5項目を重ねた URL を Chromium で開き、5通りとも値で数えた人数と画面の「N名」が一致
+
+### 作ったもの
+
+- `workers/ask/src/direct.mjs` の `filterAsked()`・`filterAnswer()`。`ask.mjs` の `directReply()` が、誕生日・出身地の後、大会名だけの問いの前に呼ぶ。記録の型は `all:profile:filter`
+- 当てないもの: 入会期だけ・出身地だけ・1つの項目に値が2つ・「以上」・リーグや大会・「九段か女性」・項目の値を聞く問い（「女性の段位は？」）・語の意味（「女流とは？」）・所属とも出身地とも読める「北海道の五段」「山口の九段」・「生」「入会」の付かない「30期の九段」・海外出身
+- 性別: `ask_profiles()` に `gender`（男872・女225、値の無い人0）
+
+### 性別を足したことの影響
+
+- regenerate-page の手動実行（`pro_pages quiz_pages top_page`、dry_run、cloudflare のコードとの比べ、実行 51708162969）で、変わったのは `workers/ask/data-profile.json` だけ。1回目の実行 51707839300 は `compare_ref` の書き方の誤り（`cloudflare` でなく `origin/cloudflare`）で失敗し、やり直した
+- 本実行 51708520831・取り込みの後の 51708914824。後者の `data-profile.json` は、性別を除くと cloudflare の版と完全に同じ。前者は、着手の後に CHAT-1225-TTK-04 で入った Mトーナメントの優勝4人分だけ古かったため作り直した
+
+### 人数の一致
+
+- テスト（`direct.test.mjs`）: 段位×所属×性別の全部の組み合わせと、入会期・出身地をほかの項目と組んだ全部（計3,000通り超）で、答えの人数と、リンクをページの関数（`parseFilter()`・`filterMatches()`）で絞った行の数が一致
+- 実物: Chromium で `pro/` を608通り（段位×所属×性別の全389通り、入会期・出身地を含む219通り。うち0名175）開き、見えている行と画面の「N名」の両方が一致。食い違い0
+
+### 直す前後の比べ（同じ応答を返す作り物の Claude、1回目の応答5通り）
+
+- 点検の100問: 変わった問い 0
+- 当てない7問: 変わった問い 0
+- 当てる5問: 5問とも変わった（「【鳳凰戦】答えられません。…」など → 人数と一覧。Claude の呼び出しは 5回 → 0回）
+  - 九段のプロは誰？ → 九段の選手は12名います。
+  - 関西本部の九段は？ → 関西本部・九段の選手は、連盟プロ一覧にはいません。（リンクなし）
+  - 女性の八段は何人？ → 八段・女性の選手は1名います。
+  - 北海道出身の五段は？ → 出身地の登録がある選手のうち、五段・北海道出身の選手は6名います。
+  - 30期生で東京本部の女流プロは？ → 東京本部・30期生・女性の選手は4名います。
+
+### 期待値を変えたテストと理由
+
+- `workers/ask/test/profile.test.mjs`: 「性別は持たない」→ 男・女の値を持ち紹介の段落に出ない（指示の手順1）。「九段のプロは誰？」を今までの流れとしていた行 → 「A1リーグの九段は？」（この指示の決定で答えが変わるため）
+- `scripts/tests/test_pro_ask_profiles.py`: 性別を足した値
+
+### 未マージの work/ との試し（`git merge-tree`）
+
+- `work/1224-cap`: `workers/ask` は自動で合わさり、合わせた木で Worker のテスト 451件成功（docs/decisions の追記どうしの衝突だけ）
+- `work/1204-prp-nenpyo`: `generate_pro_pages.py` などが衝突するが、cloudflare とだけ合わせても同じ衝突（衝突の箇所263行が完全に同じ）で、この変更によるものではない。`ask_profiles()` では衝突しない
+- `work/1225-okk-rank`・`work/1225-ttk` は作業中に cloudflare へ入ったので取り込んだ
+
+### 取り込みの衝突の解き方（cloudflare 9cd44950a6）
+
+- `docs/decisions/houou.md`: 末尾の追記どうし。`CHAT-1225-OKK-03` の節、`CHAT-1225-CAP-07` の節の順に両方を残した
+- `docs/notes/ask-worker.md`: 表の隣り合う行。自分の足した行「| 段位・所属・入会期・性別・出身地の条件で探す（1つでも…」と、cloudflare 側が直した行「| 5大会の外のタイトル戦の優勝者（…5大会と重ならない18大会。…」の両方を残した
+- `workers/ask/data-profile.json`: 生成物。cloudflare 側を採って作り直した
+
+### 自己レビュー（新しい文脈のサブエージェント、1回目: 重大0・中3・軽微6／2回目: 重大0・中0・軽微3）
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目 中: 性別が点検・週次の判定で Claude に渡す選手の資料に入る（`ask_audit.mjs` の `personFacts()`） | 直した（21063012a1、検査つき） |
+| 1回目 中: 「九段か女性のプロは？」「九段も女性も」を「かつ」と読む | 直した（当てない） |
+| 1回目 中: 「女性の段位は？」「九段の所属は？」に人数で答える | 直した（当てない） |
+| 1回目 軽微: `ask-worker.md` の古い記述／「女流とは？」に人数で答える／名簿の性別が空だとテストが落ちる／`:filter` の数え方の検査が無い・空の `profiles` | 直した |
+| 1回目 軽微: 「関西本部に所属する九段」を拾えない | 直した。「第30期生の九段」「女性のうち九段」は見送り（今までの流れに回るだけ。`簡略化:` のコメントの範囲） |
+| 1回目 軽微: 海外出身を読めない | 意図どおり（今の出身地の問いと同じ）。`ask-worker.md` に書いた |
+| 2回目 軽微: 「連盟所属の女流プロ」「関西にも九段は」を拾えない | 直した（検査つき） |
+| 2回目 軽微: 「女流とはですか」など不自然な文が当たる | 見送り（指摘側も「そのままでよい」） |
+
+### テスト
+
+- `node --test 'workers/ask/test/*.test.mjs'` 444件、`node --test scripts/tests/js/*.test.js` 699件、Python 全件 4,627件（1件 skip）、すべて成功
+
+
 <!-- guide-links -->
 ---
 
@@ -76,4 +145,4 @@ AI 検索で「関西本部の九段は？」「女性の八段は何人？」�
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f297ed.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
