@@ -94,18 +94,20 @@ CHAT-1225-OKK-07 の画像を見た平野さんの答えに合わせて、レー
 ### マージ
 
 - 平野さんの回答「マージ可 CHAT-1225-OKK-08」を受けた（2026-12-25 14:33 UTC）。`origin/cloudflare` は進んでおらず、取り込みは要らなかった。確認用の画像（15枚）を消した
+- テストと検査のやり直し: Python 4,715件（skip 1）・ページの JS 732件・Worker `ask` 473件、すべて成功。check-assets.yml（f1944d9202）は success
+- マージ: `07b0752731..f1944d9202`（2026-12-25 14:35 UTC）
+- 本番の確かめ（14:37 UTC）: 成績のデータの偏差値は HIRO柴田 83・67・56・61・55・67、平野良栄 52・48・43・45・70・66、魚谷侑未 85・73・69・70・58・75、石立岳大 81・67・69・78・53・64、早川健太 68・65・66・67・55・64。朝比奈ゆり・上田稜は値なし。4大会のページの軸の名前と、新しい JS・CSS も出ている。check-run「Workers Builds: mj」は success
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-okk-radar
-- ログ: https://github.com/retroeater/mj/blob/work/1225-okk-radar/docs/logs/CHAT-1225-OKK-08.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk-radar
-- 確認用URL: プレビューあり（URL は最終報告）。画像は https://github.com/retroeater/mj/tree/work/1225-okk-radar/docs/logs/CHAT-1225-OKK-08 。見るページは `ouka/players/?name=魚谷侑未&view=division`・`houou/players/?name=HIRO柴田&view=division`・`wrcr/players/?name=早川健太&view=division`、値なしの枠は `ouka/players/?name=朝比奈ゆり&view=division`・`jwrc/players/?name=上田稜&view=division`
-- マージ: 未（指示どおり判断待ち）
-- issue: #702
-- 判断が必要なこと:
-  - 画像を見て、このままマージしてよいか。CHAT-1225-OKK-07 の変更も一緒に入る。推奨はマージ（値と人数は照合用の表とすべて一致し、偏差値のほかのデータは変わっていない）
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-OKK-08.md
+- 比較URL: https://github.com/retroeater/mj/compare/07b0752731...f1944d9202
+- 確認用URL: https://ryoei.pro/ouka/players/?name=魚谷侑未&view=division と https://ryoei.pro/houou/players/?name=HIRO柴田&view=division 。値なしの枠は https://ryoei.pro/ouka/players/?name=朝比奈ゆり&view=division
+- マージ: 済（f1944d9202。CHAT-1225-OKK-07 の変更を含む）
+- issue: #702（閉じていない）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 仮置き: 終わった期の成績がまだ無い選手（鳳凰戦25・女流桜花14・WRCリーグ4・WRC-Rリーグ7人。例: 鳳凰戦の鈴木駿平）は、部門別の表が無い今の画面のままで、枠も出さない／ほかの案: 枠だけ出す／戻し方: `assets/league.js` で、この選手の「部門別」の文の上に枠を足す
   - 仮置き（CHAT-1225-OKK-07 から）: 図の色は、明るい配色で鳳凰戦が鳳凰位の濃い赤、女流桜花が桜花のピンク、大会の色の無い WRCリーグ・WRC-Rリーグは女流桜花と同じピンク。暗い配色は4大会とも同じ明るいピンク／ほかの案: 4大会とも同じピンクにする／戻し方: `style.css` の `--mj-league-radar` を1つの値にする
