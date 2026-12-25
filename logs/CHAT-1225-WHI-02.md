@@ -61,13 +61,90 @@ Chat-Ref: CHAT-1225-WHI-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+- 同じ Chat-Ref のコミット0件、WHI は自分の前の指示だけ、#827 は open。雛形の行（Chat-Ref・マージ・貼る時機・共通手順）の欠けなし
+- 同じ目的の issue・未マージのブランチは見当たらない
+- #827 に着手中のコメント、本文の採否の一覧を直した。決定は docs/decisions/wayhome.md に足した
+
+### 作ったもの
+- 印: 帰り道の一覧と各話の `<main>` に `mj-wayhome`。CSS はすべてこの中（冒頭の大会名のリンク `.mj-video-hero-episode` は帰り道だけの部品）
+- 案5: 最新話のカードを隠して焼き（`data-latest hidden`）、文字の検索・候補で当たったときだけ `video_wayhome.js` が出す。冒頭の大会名を各話のページへのリンクにした（選手名は X の無い在籍者だと選手ページへのリンクになるので避けた）。題の無い回は公開日がリンクになる
+- 案7-A・案8: 幅 617px 以下。617px は今の一覧が1列になるいちばん広い幅（スマホのようにスクロールバーが幅を取らないとき）
+- 写真の `sizes`: 帰り道の一覧だけ `ROW_CARD_SIZES`（617px 以下は 136px）。ほかの番組の `LIST_CARD_SIZES` は変えていない
+- ページは作業ブランチで regenerate-page.yml を手動実行して生成（run 51726111570・51727048422、成功）
+
+### 未マージのブランチとの試し合わせ（実装の直後と最後）
+- 最初は work/1225-mti と `video_suggest.test.js` が衝突した。新しい検査を `scripts/tests/js/video_latest.test.js` へ分けて解消
+- work/1225-mti・1225-okk-top・1221-top・1225-lgk・1204-prp-nenpyo と cloudflare: この指示の変更による衝突は0件。1225-mti と合わせた写しで JS 43件・Python 81件（関係する分）が成功
+
+### 測った値（Chromium、スマホの表示）
+
+| 幅 | 一覧の長さ 前→後 | 冒頭の下端（一覧）前→後 | 冒頭の下端（各話）前→後 |
+|---|---|---|---|
+| 360px | 14530 → 4890px | 656 → 556px | 656 → 570px |
+| 390px | 15323 → 4803px | 656 → 530px | 656 → 557〜588px |
+| 430px | 16310 → 4805px | 656 → 554px | 656 → 558〜613px |
+| 1280px | 4001 → 4001px | 688 → 688px | 688 → 688px |
+
+- WebKit（WebKitGTK）の 390px: 一覧 15296 → 4789px、冒頭の下端 656 → 528px（一覧）・584px（各話）
+- 横のはみ出しはどの幅・状態でも無し。検索なし46枚・「白鳥翔」6枚・最新話の選手名1枚・0件は「該当する動画はありません」
+- 長い題: 360px で「第15期麻雀グランプリMAX #1」「女流プロ麻雀日本シリーズ2025」だけ2行（行の高さ 99px、ほかは 79px）。390px はすべて1行
+- 冒頭の大会名の押せる高さは 45px。顔写真・ボタンの押せる範囲とは重ならない
+- CPU 6倍遅延・390px の描き直しの長いタスクは最大 87ms（直す前は 84ms）
+- 画像: `docs/logs/CHAT-1225-WHI-02/`（左が直す前、右が直した後）。Chromium は 360・390・430・1280px の明暗、WebKit は 390px の全状態と 360・430・1280px の一部。WebKit の暗い配色は一覧・「白鳥翔」・`kf3RaFtz8o8` だけ。1280px の WebKit は一覧だけ
+
+### 止まる条件
+1. ほかのページの見た目: Mつく・プロテスト・女流勉強会・役満・放送対局・最強戦の一覧と個別ページ12枚 × 360・390・430・1280px の48組を画素で比べ、違い0（外の画像は止めて比べた）
+2. 一覧・各話48ページの題・meta・canonical・構造化データ・見出し・説明文: 違い0
+3. 送信を止めて押した結果: 数えられるのは「▶ 再生」（`wayhome-play`）と「決勝戦を見る」（`wayhome-final`）だけ。冒頭の大会名・一覧のカードは送信なし
+4. 上の「試し合わせ」のとおり
+
+### 検査
+- Worker（mj-hit）23件・JS 701件・Python 221ファイル4634件すべて成功。途中で押した反応の検査（test_press_feedback.py）が新しいリンクで落ち、番組名・選手名と同じ「字だけのリンク」の一覧に足した
+- 新しい検査は、直す前の `video_wayhome.js` では落ちることを確かめた
+- check-assets run 51727157660 成功（057e5ca368）。プレビューの一覧・各話1本・CSS・JS は作業ブランチと一致
+
+### 自己レビュー（1往復）
+
+| 指摘 | 区分 | 対応 |
+|---|---|---|
+| スクロールバーが幅を取る PC の 618〜632px では1列の大きなカードのまま | 軽微 | 見た目は直す前と同じなので残す。コメントを正確にし、`sizes` の 640px 未満を直す前と同じ 90vw に戻した |
+| 文字 200%・360px で公開日が2行のとき、行の下に1行ぶんの空き | 軽微 | 残す（はみ出し・重なりなし） |
+| CSS の 617 と `sizes` の 618 のそろいを見る検査が無い | 提案 | 検査を足した |
+| `!picked` は無くても動きが同じ | 提案 | 意図を示すため残す |
+| 390px で「・」が行末に残る | 提案 | 直す前から同じ折れ方なので残す |
+
+## 報告
+- 状態: 判断待ち
+- ブランチ: work/1225-whi
+- ログ: https://github.com/retroeater/mj/blob/work/1225-whi/docs/logs/CHAT-1225-WHI-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-whi
+- 確認用URL: プレビューあり（URL は最終報告）。`/wayhome/` と `/wayhome/kf3RaFtz8o8.html` を確認。印: 一覧の冒頭の大会名「第2期昇龍戦」に下線が付く
+- マージ: 未（平野さんの判断待ち）
+- issue: #827
+- 判断が必要なこと:
+  - マージしてよいか（390px の一覧の長さ 15323 → 4803px、冒頭の下端 656 → 530px）
+  - スマホの実機で見てほしい所（プレビューの `/wayhome/`）
+    1. 開いた直後: 写真の左右が切れず全体が見え、その下の黒い地に名前とボタンが並ぶ
+    2. 冒頭の下線の大会名を押す: 最新話（山脇千文美さんの回）のページが開く。隣の丸い写真やボタンが代わりに反応しない
+    3. 一覧を下へ送る: 左に写真、右に日付・大会名・選手名の行が並び、字が小さすぎず、狙った行を押せる
+    4. 検索欄に「山脇」と打つ: 最新話の行が出る。×で消すと、その行が消えて元の一覧に戻る
+    5. 各話のページで左上の丸い矢印を押す: 写真の上でも見分けられ、一覧に戻る
+- 未確認の項目:
+  - 実機の Safari・Chrome での見え方と押し心地（Chromium と WebKitGTK で代えた）
+  - 仮置き: スマホの幅の境を 617px にした（PC の狭い窓の 618〜632px は、直す前と同じ大きなカードの1列のまま）
+  - 仮置き: 冒頭のリンクは選手名でなく大会名に付けた
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed78d55e）: https://github.com/retroeater/mj-logs/tree/main/guide/ed78d55e
+ガイド文書（この版を写した時点の最新、mj 03d8ec13）: https://github.com/retroeater/mj-logs/tree/main/guide/03d8ec13
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
