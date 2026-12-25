@@ -96,24 +96,28 @@ Chat-Ref: CHAT-1225-YTA-11
 - `origin/cloudflare` を取り込んだ（衝突なし）。テストは Python 4,707件・JS 707件・Worker 502件 OK。cloudflare との差は、個別ページ107件の「番組」の面と、この2つの指示のスクリプト・文書・ログだけ。面のある選手137名・役満の行230行は変わらない
 - 確認用の画像（`docs/logs/CHAT-1225-YTA-10/`・`docs/logs/CHAT-1225-YTA-11/`）を消した
 
+- check-assets success（b882f5f503、https://github.com/retroeater/mj/actions/runs/51776094930 ）。その後に cloudflare が進んだ（再生成の1ファイル）ので取り込み直し、テスト 4,707件 OK、`check_before_merge.py merge` 通過
+- マージ: `361933b9cf..f09c5abc95`
+- マージの後: Workers Builds success。自動の再生成（https://github.com/retroeater/mj/actions/runs/51776349296 ）は success で、`scripts/page_reads.json` のほかに差なし
+- 本番: `/pro/kana.nakata.21/` に役満7件、`/pro/kazunori.takizawa.16/`・`/pro/kenjiro.fujishima.17/` に2件ずつが役名の題で出ている。`/yakuman/` は229本のまま、トップは 200
+
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-yta
 - ログ: https://github.com/retroeater/mj/blob/work/1225-yta/docs/logs/CHAT-1225-YTA-11.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-yta
-- 確認用URL: `docs/logs/CHAT-1225-YTA-11/` の画像。個別ページは `only`（`/pro/kana.nakata.21/`、役満だけ7件）・`mixed`（`/pro/kazunori.takizawa.16/`、11件のうち役満2件）・`most`（`/pro/kenjiro.fujishima.17/`、31件のうち役満2件）、トップは `top`（役満の1行を「表示」Y とみなした画面）。`before` が「もっと見る」を押す前、`after` が押した後
-- マージ: 未（平野さんの判断待ち。CHAT-1225-YTA-10 の分も一緒に入る）
+- 確認用URL: https://ryoei.pro/pro/kana.nakata.21/ （役満だけ7件）・https://ryoei.pro/pro/kazunori.takizawa.16/ （11件のうち役満2件）・https://ryoei.pro/pro/kenjiro.fujishima.17/ （31件のうち役満2件）
+- マージ: 済み（`361933b9cf..f09c5abc95`。CHAT-1225-YTA-10 の分も一緒に入った）
 - issue: #799・#748（どちらも開けたまま）
 - 結果: 「番組」の面のある選手は67名 → 137名、役満の行は230行（107名）。題はすべて役名になった
 - 「R_更新情報」に足されるはずの役満の行: 1件（2026-12-23 公開の動画）。過去の動画は入らない
 - マージの後にトップへ出す手順:
-  1. マージの次の朝の運行が、「R_更新情報」に種類「番組」・「表示」N で行を足す（題は「選手名 役名」）
+  1. 12/26 の朝の運行が、「R_更新情報」に種類「番組」・「表示」N で行を足す（題は「選手名 役名」）
   2. 平野さんがその行の「表示」を Y に替える
   3. その次の朝の運行でトップの「新着」とフィードに出る
   - トップに出るのは動画の公開から30日以内だけ。今の1件は 2027-01-22 まで。過ぎてから Y にした行はフィードにだけ載る
-- 判断が必要なこと:
-  - この形で公開してよいか。よければ `マージ可 CHAT-1225-YTA-11` と書く（YTA-10 の分もこの1行で入る）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 平野さんの実機での見え方と、行を押して YouTube が開くこと
   - 本番のトップで役満の行が出ること（Y にした次の朝に分かる）

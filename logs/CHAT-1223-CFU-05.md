@@ -142,19 +142,14 @@ Chromium（`/title/`・`/title/houou/1.html`、幅 1280）: どちらも 200・`
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1223-cfu-md
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-CFU-05.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1223-cfu-md
 - 確認用URL: なし
 - マージ: 済（dc408d1ef4。文書だけ）
 - issue: なし
-- 判断が必要なこと:
-  - `/title/` の Markdown for Agents を続けるか・広げるか・やめるか。**勧めるのは「`/title/` だけで続け、まだ広げない」**（文書には「試し中」と書いた）
-    - 続ける根拠: 効いている（`title/` の5ページとも Markdown が返る）。期・氏名・年・順位の 77 行とリンク 74 本に欠けが無い。大きさは HTML の 19〜28%。普通の閲覧・ヘッダ・404・転送・範囲の外への影響は見つからず、追加の料金も無い
-    - まだ広げない根拠: AI が実際に使っているかが未確認。期・氏名・年が区切りなしでつながる（「第1期島田昭1984年」）ので、`/pro/`・`/live/` では値の読み違いが無いかを先に見たい
-    - 次の一手の案: 2027-01 の間に1回、平野さんがダッシュボードの Agent Readiness → Markdown for Agents → Analytics で、変換の件数と Top user agents を見る（7日前までの分が出る見込み。2026-12-25 の分には Code の確かめの約20件が混じる）。AI の要求があれば広げる範囲を決め、無ければそのまま置く
-    - やめるとき: https://dash.cloudflare.com/ → ryoei.pro → Rules → Overview で「Markdown for Agents (/title/)」を無効にする
+- 判断が必要なこと: なし（回答: A。`/title/` だけで続け、2027-01 に使われ方を見て決める。2026-12-25）
 - 未確認の項目:
   - 設定そのもの（ルールの式・Synthetic monitoring の5本とスコア）は平野さんの申告値で、セッションからは検証できない。Markdown が `/title/` の下だけで返ることは本番で確かめた
   - 変換に失敗したときの返り方は、公式の文書に見つからず、確かめていない
@@ -164,10 +159,10 @@ Chromium（`/title/`・`/title/houou/1.html`、幅 1280）: どちらも 200・`
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
+ガイド文書（この版を写した時点の最新、mj 915f8f9d）: https://github.com/retroeater/mj-logs/tree/main/guide/915f8f9d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md

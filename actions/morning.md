@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 20:21 JST（見た範囲: 2026-12-24 18:21 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 20:24 JST（見た範囲: 2026-12-24 18:24 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -94,13 +94,11 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1225-YTA-11（着手 2026-12-25） 個別ページの役満の行の題を役名だけに直し、トップの「新着」にも役満の動画を出せるようにする（マージの手前で止まる）／判断: この形で公開してよいか。よければ `マージ可 CHAT-1225-YTA-11` と書く（YTA-10 の分もこの1行で入る） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-YTA-11.md
 - CHAT-1225-SRV-108（着手 2026-12-25） 番組のページの検索欄と候補が、スマホのキーボードに隠れないようにする（プレビューで止まる）。あわせて #280 を閉じる／判断: 本番に入れてよいか。iPhone の Safari で確認用の `/wayhome/` を開き、次を見る https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SRV-108.md
 - CHAT-1225-OKK-07（着手 2026-12-25） 鳳凰戦・女流桜花・WRCリーグ・WRC-Rリーグの個人成績に、ランキングの6部門のレーダーチャートを足す（#702）／判断: 画像を見て、このままマージしてよいか。推奨はマージ（値と人数は照合用の表とすべて一致し、偏差値のほかのデータは変わっていない） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-OKK-07.md
 - CHAT-1225-MTI-02（着手 2026-12-25） Mつく（/mtsuku/）の説明文に「Mつく」の語を入れ、指名回数ランキングを足す（プレビューで止まる）／判断: cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-MTI-02.md
 - CHAT-1225-JWI-09（着手 2026-12-25） WRC・WRC-R・JPMLリーグのランキングで、「期平均」を「出場期数」に入れ替える／判断: この変更を本番に出してよいか。WRC・WRC-R のランキングと部門別で、期平均が出場期数に替わる。ほかの8部門と、鳳凰戦・女流桜花は変わらない https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-09.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-04.md
-- CHAT-1223-CFU-05（着手 2026-12-25） `/title/` の Markdown for Agents の効果と影響を本番で確かめ、Cloudflare の設定2件を記録する／判断: `/title/` の Markdown for Agents を続けるか・広げるか・やめるか。勧めるのは「`/title/` だけで続け、まだ広げない」（文… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-CFU-05.md
 - CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TOP-118.md
 - CHAT-1224-CAP-04（着手 2026-12-24） AI 検索の「質問の読み取り」を Sonnet 5.6 にする2通りを、決まった100問で試して比べる／判断: 本番に入れるか、入れるならどちらの形か（反映は 12/28 の週次の確認の後）。推奨は (ア)「答えられません」のときだけ Sonnet 5.6 で読み直す。… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-CAP-04.md
 - CHAT-1223-GMF-01（着手 2026-12-23） 番組4つ（帰り道・Mつく・プロテスト・女流勉強会）に「見た」の印と「N回見た」を足す／判断: cloudflare へマージしてよいか（公開済みの帰り道・Mつく・プロテストの見た目が変わる。女流勉強会は未公開のまま） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1223-GMF-01.md
