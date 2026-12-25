@@ -117,32 +117,37 @@ AI 検索の週次の確認は、平野さんがブック「ryoei.pro_AIボッ�
 ### マージ（2026-12-25）
 
 - 10:14 JST に平野さんから `マージ可 CHAT-1224-CAP-06` を受け取った。origin/cloudflare を取り込み、テストと検査をやり直してからマージする
+- 取り込み: `docs/decisions/houou.md` の末尾の追記どうしの衝突は、両方の節を残し、日付・Chat-Ref の順（CAP-06 → JWI-01 → JWI-02 → OKK-01）に並べた（衝突の印 0）
+- 取り込み後のテスト: Python 全件 失敗0（skip 1）、`scripts/tests/js` 697件・`workers/ask/test` 439件 成功。run-weekly.yml の手動実行（dry-run）51700264610 success
+- 途中でほかのセッションの push が2回入り、取り込み直した。2回目に取り込んだ版で関係するテストと check-assets.yml（51700832375）を通した。最後に取り込んだのはログ1本だけなので、検査は取り直していない
+- マージ: `5de7da1691..d3fd3af653`
+- 取り込みで入った JPMLリーグのデータは、公開まで検索にも判定にも使われない（`openContests()`）。公開のときは、判定の指示の「5大会」（`ask_audit.mjs`・`ask_weekly_judge.mjs`）を直す
+
+### 判断待ちのときに報告に書いた判断の材料
+
+| 見るもの | 結果 |
+|---|---|
+| 問いの数 | 30件（ほかに、本番の確かめとみなした19件を除いた） |
+| 判定ごとの数 | 誤り 2・言い過ぎ 0・答えていない 4・問題なし 24 |
+| 12/21 に見つかった候補4件 | 3件を直す候補に出した。残る1件は「データに無い」に分けた（生まれた年のデータが無いので正しい） |
+| 12/21 の一覧に無かった候補 | 3件（誤り 2・答えていない 1） |
+| 誤って「誤り」とした数 | 0件（1回目は1件。判定の指示を直した） |
+| 1回の費用と月の見込み | 約 $0.26、月 約 $1.1〜1.3（週30問のとき。1回の上限は $1） |
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1224-cap-weekly
-- ログ: https://github.com/retroeater/mj/blob/work/1224-cap-weekly/docs/logs/CHAT-1224-CAP-06.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-CAP-06.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-cap-weekly
 - 確認用URL: なし（ページは変えていない）
-- マージ: 未（平野さんの判断待ち）
+- マージ: 済（d3fd3af653）
 - issue: #654（試しのコメント issuecomment-8021635222）
-- 判断が必要なこと:
-  - マージしてよいか。**推奨はマージ**。マージすると、次の月曜 3:00 JST の週次の運行から、先週の質問の判定が #654 にコメントされる（12/28 の 3:00 より前にマージすれば初回は 12/28）。判断の材料（2026-12-14〜12-20 の週の試し、2回目）:
-
-    | 見るもの | 結果 |
-    |---|---|
-    | 問いの数 | 30件（ほかに、本番の確かめとみなした19件を除いた） |
-    | 判定ごとの数 | 誤り 2・言い過ぎ 0・答えていない 4・問題なし 24 |
-    | 12/21 に見つかった候補4件 | 3件を直す候補に出した。残る1件は「データに無い」に分けた（生まれた年のデータが無いので正しい） |
-    | 12/21 の一覧に無かった候補 | 3件（誤り 2・答えていない 1） |
-    | 誤って「誤り」とした数 | 0件（1回目は1件。判定の指示を直した） |
-    | 1回の費用と月の見込み | 約 $0.26、月 約 $1.1〜1.3（週30問のとき。1回の上限は $1） |
-
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 判定の指示は、この週の結果を見て直し、同じ週で試し直した。ほかの週でも誤判定が0件とは限らない。初回のコメントで、直す候補をデータで確かめるとよい
   - 「問題なし」とした24件は、理由の文を読んだだけで、1件ずつデータと突き合わせてはいない（見落としの数は測っていない）
-  - 書き出しを待つ道筋・0件の週・「書き出しがまだ」の週・#654 への実際の自動コメントは、テストと dry-run だけで確かめた。初回の予約実行（マージ後の最初の月曜 3:00 JST）で見る
+  - 書き出しを待つ道筋・0件の週・「書き出しがまだ」の週・#654 への実際の自動コメントは、テストと dry-run だけで確かめた。初回の予約実行 2026-12-28（月）3:00 JST で見る（#654 に 12/21〜12/27 の週のコメントが付くか。付かなければ run-weekly の `asks` を見る）
   - 仮置き: ページの系統が空の問いを、Code の確かめとみなして除く／ほかの案: 除かずに全部を判定する／戻し方: `scripts/ask_weekly_judge.mjs` の `section` の絞り込みを外す。牌効率・良栄の成績・404 のページから聞かれた問いも一緒に除かれる（除いた数はコメントに出る）
   - 未マージの work/1224-cap も `scripts/ask_audit.mjs` を変えている（別の箇所）。後からマージする方で取り込みを確かめる
   - かかった費用: $0.5147（2回の判定の合計。上限 $2）
@@ -151,10 +156,10 @@ AI 検索の週次の確認は、平野さんがブック「ryoei.pro_AIボッ�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bdc82159）: https://github.com/retroeater/mj-logs/tree/main/guide/bdc82159
+ガイド文書（この版を写した時点の最新、mj 365cc33f）: https://github.com/retroeater/mj-logs/tree/main/guide/365cc33f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/25224345.md
