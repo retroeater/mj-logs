@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 09:55 JST
+- 書き出した時刻: 2026-12-25 09:59 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 09:54 | check_run | cloudflare | in_progress | #5590（51697522840） |  |
-| 2026-12-25 09:53 | check_run | cloudflare | skipped | #5589（51697381743） | 0分08秒 |
-| 2026-12-25 09:53 | check_run | cloudflare | skipped | #5588（51697340539） | 0分01秒 |
-| 2026-12-25 09:53 | check_run | cloudflare | skipped | #5587（51697339490） | 0分01秒 |
-| 2026-12-25 09:52 | check_run | cloudflare | skipped | #5586（51697258840） | 0分10秒 |
+| 2026-12-25 09:57 | check_run | cloudflare | skipped | #5594（51697842558） | 0分01秒 |
+| 2026-12-25 09:57 | check_run | cloudflare | skipped | #5593（51697836833） | 0分07秒 |
+| 2026-12-25 09:57 | check_run | cloudflare | skipped | #5592（51697818799） | 0分01秒 |
+| 2026-12-25 09:54 | check_run | cloudflare | skipped | #5591（51697524709） | 0分01秒 |
+| 2026-12-25 09:54 | check_run | cloudflare | skipped | #5590（51697522840） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -305,11 +305,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 09:55 | issues | cloudflare | success | #89（51697633915） | 0分49秒 |
+| 2026-12-25 09:55 | issues | cloudflare | success | #88（51697631256） | 0分41秒 |
+| 2026-12-25 09:55 | issues | cloudflare | success | #87（51697630588） | 0分49秒 |
 | 2026-12-25 08:28 | issues | cloudflare | success | #86（51686385217） | 0分50秒 |
 | 2026-12-25 00:41 | issues | cloudflare | success | #85（51617080755） | 0分48秒 |
-| 2026-12-25 00:41 | issues | cloudflare | success | #84（51617077026） | 1分10秒 |
-| 2026-12-24 16:54 | issues | cloudflare | success | #83（51540135813） | 1分15秒 |
-| 2026-12-24 12:56 | issues | cloudflare | success | #82（51504728472） | 1分14秒 |
 
 ## regenerate-page.yml
 
@@ -318,11 +318,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 09:54 | push | cloudflare | pending | #1808（51697451191） |  |
-| 2026-12-25 09:52 | push | cloudflare | in_progress | #1807（51697241681） |  |
+| 2026-12-25 09:57 | workflow_dispatch | work/1225-ttk | success | #1810（51697880939） | 0分49秒 |
+| 2026-12-25 09:56 | workflow_dispatch | work/1225-ttk | failure | #1809（51697733691） | 0分46秒 |
+| 2026-12-25 09:54 | push | cloudflare | success | #1808（51697451191） | 2分29秒 |
+| 2026-12-25 09:52 | push | cloudflare | success | #1807（51697241681） | 3分34秒 |
 | 2026-12-25 09:47 | push | cloudflare | success | #1806（51696582029） | 0分45秒 |
-| 2026-12-25 09:44 | workflow_dispatch | cloudflare | success | #1805（51696153165） | 0分57秒 |
-| 2026-12-25 09:43 | workflow_dispatch | work/1225-ttk | success | #1804（51696031143） | 2分43秒 |
+
+- #1809 failure: ジョブ「regenerate」 ステップ「title/ の転送の行を確認」
 
 ## regenerate-saikyo.yml
 
