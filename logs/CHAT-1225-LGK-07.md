@@ -76,7 +76,7 @@ Chat-Ref: CHAT-1225-LGK-07
 - 長い店名（「Italian Spanish PRONTI,VIA!『 ¡ ARRIBA !』」）: 印との間は 390px で 49px、360px で 19px。文字を2倍にしても重ならない（12px）。横にはみ出さない
 - キーボード・読み上げ: 店名の次に Tab で止まり、Space・Enter で付け外しできる。名前は「行きたい（店名）」、押した状態は `aria-pressed`。ハイコントラストでも、線と塗りで見分けられる
 - 押したときの重さ: CPU を6倍遅くして 51ms
-- 撮影: `docs/logs/CHAT-1225-LGK-07/`（上段が明るい配色・下段が暗い配色）
+- 撮影: https://github.com/retroeater/mj/tree/a07daa791f/docs/logs/CHAT-1225-LGK-07 （CHAT-1225-LGK-08 でフォルダを消したので、消す前のコミットのリンク。上段が明るい配色・下段が暗い配色）
   - `chromium-390.png`・`chromium-360.png`: 左から 結果・長い店名・前の版のトップ・0店・1店・12店
   - `webkit.png`: 390px。左から 結果・長い店名・0店・1店・12店
   - `other.png`: 左から 文字2倍の結果・文字2倍のトップ・ハイコントラスト
@@ -95,7 +95,7 @@ Chat-Ref: CHAT-1225-LGK-07
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1225-LGK-08
 - ブランチ: work/1225-lgk
 - ログ: docs/logs/CHAT-1225-LGK-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-lgk
