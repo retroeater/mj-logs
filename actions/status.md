@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 13:32 JST
+- 書き出した時刻: 2026-12-25 13:36 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 13:34 | workflow_dispatch | work/1225-lgk | in_progress | #3502（51725408962） |  |
+| 2026-12-25 13:33 | workflow_dispatch | work/1225-srv | in_progress | #3501（51725287680） |  |
+| 2026-12-25 13:33 | workflow_dispatch | work/1225-okk-top | failure | #3500（51725237911） | 1分57秒 |
 | 2026-12-25 13:24 | workflow_dispatch | work/1225-jwi-best | success | #3499（51724129396） | 1分43秒 |
 | 2026-12-25 13:23 | workflow_dispatch | work/1225-jwi-best | success | #3498（51723957123） | 1分42秒 |
-| 2026-12-25 11:37 | workflow_dispatch | work/1225-jwi-best | success | #3497（51710735439） | 1分56秒 |
-| 2026-12-25 11:36 | workflow_dispatch | work/1225-jwi-best | success | #3496（51710553629） | 2分01秒 |
-| 2026-12-25 11:35 | workflow_dispatch | work/1225-cap | success | #3495（51710394247） | 2分14秒 |
+
+- #3500 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 13:31 | check_run | cloudflare | skipped | #5647（51725021281） | 0分01秒 |
-| 2026-12-25 13:30 | check_run | cloudflare | skipped | #5646（51724842783） | 0分01秒 |
-| 2026-12-25 13:30 | check_run | cloudflare | skipped | #5645（51724832943） | 0分11秒 |
-| 2026-12-25 13:29 | check_run | cloudflare | skipped | #5644（51724754689） | 0分01秒 |
-| 2026-12-25 13:27 | check_run | cloudflare | skipped | #5643（51724529463） | 0分01秒 |
+| 2026-12-25 13:35 | check_run | cloudflare | skipped | #5653（51725449050） | 0分01秒 |
+| 2026-12-25 13:34 | check_run | cloudflare | skipped | #5652（51725394501） | 0分07秒 |
+| 2026-12-25 13:34 | check_run | cloudflare | skipped | #5651（51725330375） | 0分01秒 |
+| 2026-12-25 13:34 | check_run | cloudflare | skipped | #5650（51725328662） | 0分06秒 |
+| 2026-12-25 13:34 | check_run | cloudflare | skipped | #5649（51725326895） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,18 +320,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 13:35 | workflow_dispatch | work/1225-okk-top | queued | #1844（51725522314） |  |
+| 2026-12-25 13:32 | workflow_dispatch | work/1225-lgk | success | #1843（51725081460） | 0分53秒 |
 | 2026-12-25 13:29 | workflow_dispatch | work/1225-okk-top | success | #1842（51724731136） | 2分29秒 |
 | 2026-12-25 13:29 | workflow_dispatch | work/1225-okk-top | success | #1841（51724716784） | 2分12秒 |
 | 2026-12-25 13:28 | workflow_dispatch | work/1225-mti | success | #1840（51724654857） | 0分50秒 |
-| 2026-12-25 13:27 | workflow_dispatch | work/1225-okk-top | cancelled | #1839（51724424693） | 1分55秒 |
-| 2026-12-25 13:27 | workflow_dispatch | work/1225-okk-top | cancelled | #1838（51724422205） | 2分07秒 |
-
-- #1839 cancelled: ジョブ「regenerate」
-- #1839 cancelled: ジョブ「houou_seat_issue」
-- #1839 cancelled: ジョブ「wayhome_notice」
-- #1838 cancelled: ジョブ「regenerate」 ステップ「生成物の差を実行サマリに出す」
-- #1838 cancelled: ジョブ「houou_seat_issue」
-- #1838 cancelled: ジョブ「wayhome_notice」
 
 ## regenerate-saikyo.yml
 

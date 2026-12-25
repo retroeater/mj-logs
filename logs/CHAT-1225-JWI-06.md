@@ -139,7 +139,7 @@ Chat-Ref: CHAT-1225-JWI-06
 - 取り込んだ版（bd35aa3c3a、衝突なし）で、Python 4,631件・ページの JS 699件・`workers/*/test/` 537件が成功。`check-assets.yml` は run 51724129396、success
 - cloudflare への push: `0f3d6bf395..bd35aa3c3a`。Workers Builds（mj・mj-ask）は success
 - 本番（Chromium、390px）: WRC のベスト8・ベスト16・予選通過の3人と WRC-R のベスト8の1人で、最高到達と末尾の一言が出る。鳳凰戦・女流桜花は「最高到達 鳳凰位」「最高到達 桜花」のままで、一言は出ない。横のはみ出し0px・JS のエラー0件
-- マージの後の自動の再生成: run 51724368435（書いた時点で実行中）
+- マージの後の自動の再生成: run 51724368435、success。生成の失敗なし。変わったのは `scripts/page_reads.json`（読むシートの対応表）だけ（ad644a9549）
 
 ## 報告
 
