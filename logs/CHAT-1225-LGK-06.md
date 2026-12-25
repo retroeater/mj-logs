@@ -82,10 +82,26 @@ CHAT-1225-LGK-04 で足した個別ページの「ログ」の面が文字だけ
 - 未マージの work/ で「ログ」の面の行・関数を変えているブランチは無い
 - cloudflare を取り込んだ（衝突なし。トップの「新着」の変更で、pro/ の生成とは重ならない）
 - 自己レビュー（新しい文脈のサブエージェント、1回）: 要修正なし。提案4件（検査が log/ の並びを書き写していた・写真が無いことが生成のログに出ない・コメントの条件・`safe_url` の検査）はどれも取り込んだ
+- check-assets: run 51769826565 は、`sheet_back.test.js` の「menu: 今いるページの行は、足した分を戻してから同じページを読み直す」1件で failure → 同じコミットのやり直しで success。この変更とは無関係の、たまに落ちる検査（前にも CHAT-1224-SRV-102 と CHAT-1225-WKP-88 で1回ずつ落ち、やり直しで通っている）。手元では負荷をかけた48回でも再現せず、原因は分かっていない
+- マージ: 途中でほかのセッションの push が2回入り、そのつど取り込んだ（どちらも衝突なし。計測の Worker・Markdown の文書など、AI 検索の Worker）。1回目の取り込みの後に check-assets（run 51770354348）が success、2回目の後は手元の検査（`scripts/tests` 4,653件・`node --test` 1,274件）が全件通過。`check_before_merge.py merge` を通して push（2ea84d1a11..2a7d293a0d）
+- 本番: 2人のページで写真の URL が HTTP 200（29,364 バイト・34,080 バイト）、390px の Chromium でも写真が読めた。Workers Builds は success
+- #826 にコメントした
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1225-lgk
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-LGK-06.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-lgk
+- 確認用URL: 本番の https://ryoei.pro/pro/ikuo.tanioka.22/ と https://ryoei.pro/pro/ryoei.hirano.30/ 。この版の印: 「ログ」の行の左に料理の写真が出る
+- 出ている写真: 谷岡育夫は 2026-12-22 の赤坂珉珉、平野良栄は 2026-12-07 の阿佐ヶ谷漁港直売所
+- マージ: 済（2a7d293a0d）
+- issue: #826（残りの採用の案があるので開いたまま）
+- 判断が必要なこと: なし
+- 未確認の項目:
+  - iPhone の実機での見え方（WebKitGTK と Chromium で見た）
+  - `sheet_back.test.js` のメニューの検査1件がたまに落ちる原因（この変更とは無関係。マージの検査が偽の失敗で止まることがある）
+- エラー: なし
 
 <!-- guide-links -->
 ---
