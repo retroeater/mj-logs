@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 09:06 JST
+- 書き出した時刻: 2026-12-25 09:10 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 09:08 | workflow_dispatch | work/1225-ttk | in_progress | #3465（51691524519） |  |
+| 2026-12-25 09:07 | workflow_dispatch | work/1225-wkp | success | #3464（51691384492） | 1分33秒 |
+| 2026-12-25 09:05 | workflow_dispatch | work/1225-wkp | success | #3463（51691168536） | 1分19秒 |
 | 2026-12-25 09:02 | workflow_dispatch | work/1225-wkp | failure | #3462（51690780870） | 0分44秒 |
 | 2026-12-25 09:00 | workflow_dispatch | work/1225-wkp | success | #3461（51690464686） | 1分54秒 |
-| 2026-12-25 08:34 | workflow_dispatch | work/1224-jwi-jpml | success | #3460（51687180602） | 2分11秒 |
-| 2026-12-25 08:31 | workflow_dispatch | work/1224-jwi-jpml | success | #3459（51686744535） | 1分54秒 |
-| 2026-12-25 08:27 | workflow_dispatch | work/1224-jwi-jpml | success | #3458（51686278529） | 2分23秒 |
 
 - #3462 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 09:08 | check_run | cloudflare | skipped | #5551（51691487642） | 0分01秒 |
+| 2026-12-25 09:07 | check_run | cloudflare | skipped | #5550（51691383127） | 0分01秒 |
 | 2026-12-25 09:03 | check_run | cloudflare | skipped | #5549（51690909766） | 0分01秒 |
 | 2026-12-25 09:03 | check_run | cloudflare | skipped | #5548（51690900030） | 0分01秒 |
 | 2026-12-25 09:01 | check_run | cloudflare | skipped | #5547（51690548955） | 0分01秒 |
-| 2026-12-25 09:00 | check_run | cloudflare | skipped | #5546（51690447961） | 0分01秒 |
-| 2026-12-25 08:59 | check_run | cloudflare | skipped | #5545（51690327179） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -320,13 +320,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 09:03 | workflow_dispatch | work/1225-ttk | success | #1787（51690804555） | 1分06秒 |
-| 2026-12-25 09:02 | workflow_dispatch | cloudflare | in_progress | #1786（51690663977） |  |
-| 2026-12-25 09:01 | workflow_dispatch | work/1225-wkp | success | #1785（51690615498） | 2分41秒 |
-| 2026-12-25 09:01 | workflow_dispatch | work/1225-okk | success | #1784（51690528582） | 4分56秒 |
-| 2026-12-25 09:00 | workflow_dispatch | work/1225-wkp | failure | #1783（51690457455） | 0分29秒 |
-
-- #1783 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
+| 2026-12-25 09:09 | push | cloudflare | in_progress | #1792（51691631828） |  |
+| 2026-12-25 09:09 | workflow_dispatch | work/1225-okk | in_progress | #1791（51691582314） |  |
+| 2026-12-25 09:06 | workflow_dispatch | work/1225-okk | success | #1790（51691304866） | 1分41秒 |
+| 2026-12-25 09:06 | workflow_dispatch | work/1225-ttk | success | #1789（51691304426） | 0分46秒 |
+| 2026-12-25 09:06 | workflow_dispatch | work/1225-okk | success | #1788（51691301996） | 0分44秒 |
 
 ## regenerate-saikyo.yml
 
