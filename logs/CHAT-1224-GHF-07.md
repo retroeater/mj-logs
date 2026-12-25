@@ -119,9 +119,26 @@ open の issue 148件の本文と新しいコメントを読んで分けた。�
 - 1回目の `check_before_merge.py merge` は、ほかのセッションの push（CHAT-1224-PRP-205 のログ1件）で通らなかった。取り込んで1回やり直して通った。検査の後に増えたのはそのログだけ
 - cloudflare へ `8db80100a9..b843066888`
 
+### 判断が必要だったこと（回答済み、2026-12-24）
+
+次の8件に「優先: 高」を付けてよいか。推奨は8件すべて。外すものだけ番号で答えられる（例「#396 は中」）
+
+| 番号 | 何をするか | 高にした理由 |
+|---|---|---|
+| #776 | 「推しの1年」（2026年のまとめのカード）を公開する | 公開の日が 12/27 と決まっている |
+| #744 | 女流桜花 第21期の最終成績をページに載せる | 期限の 12/11 を過ぎ、公開中のページがまだ第20期まで。シートの入力が先 |
+| #797 | 連盟プロの X のランキングを公開する | 1/1 の取得の後、1月上旬に公開と決まっている |
+| #574 | 最強戦の読者アンケートの新しいページを作る | 作ると決まっていて、アンケートは11月から始まる予定だった。中身はまだ決まっていない |
+| #822 | 最強戦のトップに最新の結果を出し、中身の無い「関連動画」を直す | 公開中のページに空の見出しがある。一部は出来ていて、マージの返事待ち（CHAT-1223-SNU-29） |
+| #601 | 鍵・トークンの四半期の棚卸し | 次の回が 1/11。その前に手順を1つ文書へ足す |
+| #786 | Google の新しい条項の再確認 | 確かめる日が 1/12、発効が 2/1 と決まっている |
+| #396 | 放送対局に出る他団体などの人の、かな・所属の空欄を埋める | issue に「優先度: 高」とあり、全員分を埋める #397 がこれを待っている |
+
+回答（平野さん）: 8件すべて「優先: 高」。ラベルはチャット側が同じ日に付けた
+
 ## 報告
 
-- 状態: 判断待ち（作業とマージは済み。「高」の候補8件の確認が残る）
+- 状態: 完了 / 続き: CHAT-1225-GHF-08
 - ブランチ: work/1224-ghf-priority
 - ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-GHF-07.md
 - 比較URL: https://github.com/retroeater/mj/compare/8db80100a9...b843066888
@@ -130,18 +147,7 @@ open の issue 148件の本文と新しいコメントを読んで分けた。�
 - issue: #564（結果 https://github.com/retroeater/mj/issues/564#issuecomment-8015039854 ）。open 146件のうち、優先: 中 78件・優先: 低 48件に付けた。残りは常設12件と高の候補8件。付け漏れ・2つ付いたものは0件
 
   指示の手順1（work/1130-prp-pre の取り込み）は、着手の前に CHAT-1223-SLM-05 が済ませていた。決定の3行は cloudflare にあり、未マージのコミットは0件、mj-logs の古いログも消えている
-- 判断が必要なこと: 次の8件に「優先: 高」を付けてよいか。推奨は8件すべて。外すものだけ番号で答えられる（例「#396 は中」）
-
-  | 番号 | 何をするか | 高にした理由 |
-  |---|---|---|
-  | #776 | 「推しの1年」（2026年のまとめのカード）を公開する | 公開の日が 12/27 と決まっている |
-  | #744 | 女流桜花 第21期の最終成績をページに載せる | 期限の 12/11 を過ぎ、公開中のページがまだ第20期まで。シートの入力が先 |
-  | #797 | 連盟プロの X のランキングを公開する | 1/1 の取得の後、1月上旬に公開と決まっている |
-  | #574 | 最強戦の読者アンケートの新しいページを作る | 作ると決まっていて、アンケートは11月から始まる予定だった。中身はまだ決まっていない |
-  | #822 | 最強戦のトップに最新の結果を出し、中身の無い「関連動画」を直す | 公開中のページに空の見出しがある。一部は出来ていて、マージの返事待ち（CHAT-1223-SNU-29） |
-  | #601 | 鍵・トークンの四半期の棚卸し | 次の回が 1/11。その前に手順を1つ文書へ足す |
-  | #786 | Google の新しい条項の再確認 | 確かめる日が 1/12、発効が 2/1 と決まっている |
-  | #396 | 放送対局に出る他団体などの人の、かな・所属の空欄を埋める | issue に「優先度: 高」とあり、全員分を埋める #397 がこれを待っている |
+- 判断が必要なこと: なし（回答: 8件すべて「優先: 高」、2026-12-24）
 - 未確認の項目:
   - 仮置き: #630・#632（最強戦の順位・アマチュア最強位の入力）は「中」にした。#633 が待っているので決まりの字面では「高」に当たるが、#633 に期日が無く、平野さんが放送を見て入れる作業のため／ほかの案は「高」／ラベルを付け替えれば戻る
   - 仮置き: 「状況: 保留」でないもののうち19件を「低」にした（理由は経過）／ほかの案は「中」／ラベルを付け替えれば戻る
@@ -152,10 +158,10 @@ open の issue 148件の本文と新しいコメントを読んで分けた。�
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj fe7528ba）: https://github.com/retroeater/mj-logs/tree/main/guide/fe7528ba
+ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/fe7528ba/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9874d967.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md
