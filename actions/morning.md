@@ -1,13 +1,12 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 23:33 JST（見た範囲: 2026-12-24 21:33 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 23:37 JST（見た範囲: 2026-12-24 21:37 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-25 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「live / regenerate / regenerate」 https://github.com/retroeater/mj/actions/runs/51648749576
-- 2026-12-25 09:02 check-assets.yml failure（workflow_dispatch・work/1225-wkp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51690780870
 - 2026-12-25 09:15 regenerate-page.yml cancelled（workflow_dispatch・work/1225-lgk）ジョブ「regenerate」「wayhome_notice」「houou_seat_issue」 https://github.com/retroeater/mj/actions/runs/51692454245
 - 2026-12-25 09:56 regenerate-page.yml failure（workflow_dispatch・work/1225-ttk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51697733691
 - 2026-12-25 10:16 regenerate-page.yml failure（workflow_dispatch・work/1225-jwi）ジョブ「regenerate」：生成に失敗したページを飛ばしました: jwrc_pages, wrcr_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51700353096
@@ -22,6 +21,8 @@
 - 2026-12-25 19:27 run-monthly.yml failure（workflow_dispatch・work/1225-ghf-backup）ジョブ「backup」 https://github.com/retroeater/mj/actions/runs/51770387962
 - 2026-12-25 20:01 regenerate-page.yml failure（workflow_dispatch・work/1225-okk-radar）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51774544106
 - 2026-12-25 20:35 check-assets.yml failure（workflow_dispatch・work/1225-ghf-notes）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51778731663
+- 2026-12-25 23:35 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51800590027
+- 2026-12-25 23:36 check-assets.yml in_progress（workflow_dispatch・work/1225-sim） https://github.com/retroeater/mj/actions/runs/51800748316
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -38,6 +39,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1225-LGK-09.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-LGK-09.md
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SEO-50.md
 - CHAT-1225-SRV-110.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SRV-110.md
 
