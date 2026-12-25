@@ -135,6 +135,7 @@ CHAT-1225-CAP-08 の確かめで見つかった、AI 検索の前からの誤り
 - 未マージの3ブランチともう一度合わせた: コードの衝突なし、関係する Worker のテストは 124・125・125件とも成功。`work/1225-okk-top` とは docs/notes/ask-worker.md の表の隣り合う行（`seatAnswer()` と `finalText()`）が当たる。両方の行を残せばよい
 - check-assets.yml: d49dea933a で success（run 51756930360）
 - Claude API の費用の合計: $1.1896（上限 $1.5）
+- 2026-12-25 19:20（日本時間）、平野さんの「マージ可 CHAT-1225-CAP-09」を受け取った。推奨どおり、最後の直し（d49dea933a）も含めて入れる
 
 ## 報告
 
@@ -163,10 +164,10 @@ CHAT-1225-CAP-08 の確かめで見つかった、AI 検索の前からの誤り
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 03d8ec13）: https://github.com/retroeater/mj-logs/tree/main/guide/03d8ec13
+ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md
