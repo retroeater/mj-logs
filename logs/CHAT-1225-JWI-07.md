@@ -60,13 +60,62 @@ CHAT-1225-JWI-04 で作った、順位変動の帯の得点と、推移のペー
 
 ## 経過
 
+### 着手前の確認
+
+- 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット 0件。CHAT-1225-JWI-06 は見当たらない（欠番かどうかは分からない）。雛形の行の欠けなし。#830 は open
+- cloudflare の取り込みで `jwrc/race/20-0.json`（生成物）が衝突した。作業ブランチの版を残し、下の再生成で作り直した
+
+### 直したこと
+
+- 語: 帯・推移のページの題・見出し・パンくず・表・図の読み上げ・説明文を「通過ボーダー」に。コードの名前（`PASS_BORDER`・`pass_border()`・`.mj-league-pass-border` など）、テスト、docs/notes、告知動画のスクリプトの字幕とコメントもそろえた。告知動画のスクリプトは帯をクラスで探していて、画面の文字では探していない
+- 古い語を残したもの: 過去の決定とログ、公開済みの告知動画の字幕の記録（jwrc-top.md・wrcr-top.md・page-announcement.md の表）
+- URL: `pass-line/` → `pass-border/`（転送なし。古い2ファイルは消した）
+- 表: 4列とも見出しは中央。値は、列でいちばん長い値の幅の箱の中で右にそろえ、箱を見出しの真下に置く
+- 題名の折り返し（指示に無い直し）: 語が1字延び、「WRC-Rリーグ 通過ボーダー」が 390px で「ー」だけ次の行に落ちたため、このページの題名だけ大会名の後の空白で折るようにした
+- docs/notes の値の例を +75.8 に直した。CHAT-1225-JWI-04 の画像2枚（29名・+80.2 のときのもの）は、確認用の画像のフォルダごと消した。JWI-04 のログの本文は過去のログなので変えていない（画像への言及が残る）
+
+### 見つけて直した不具合
+
+- 1回目の再生成（run 51700145145・51700353096）で、`outputs()` に残した古い変数名のため、鳳凰戦・女流桜花・WRC・WRC-R の生成が止まった。作業ブランチの中だけで、本番には出ていない。run 51700145145 の「差分なし」は生成が失敗したためのもので、無効として流し直した
+- 既存のテストが、成績のある大会の `outputs()` を通っていなかった。`test_pass_border_output` を足した（直す前のコードで落ち、直すと通る）
+
+### 確かめ
+
+- 生成（run 51700827718、5大会の `dry_run`・`compare_ref=origin/cloudflare`）: 差は jwrc/・wrcr/ の30件だけ。**鳳凰戦・女流桜花・jpml/ は0件**。本実行は run 51700838207（a3a5d6672c）
+- 成績の値: `race/*.json` 28件を cloudflare の版と比べ、違いは帯の語と得点だけ（得点・順位・人数・結果の違い 0件）。得点は全期で通過の最下位の合計と一致
+- 見た目（360・390・1280px × 明・暗 × Chromium と WebKit〈WebKitGTK〉）:
+
+| 見たもの | Chromium | WebKit |
+|---|---|---|
+| 帯「通過ボーダー +132.2」（WRC-R 第7期）の幅 / 帯の幅（360px） | 206px / 328px、1行 | 210px / 328px、1行 |
+| 帯の高さ（得点の有無で同じ） | 34px | 34px（得点ありの実測） |
+| 途中の節（第3節） | 「通過ボーダー」だけ | 見ていない |
+| 表の見出しの中心と値の箱の中心のずれ | 4列とも 0.0px | 4列とも 0.0px |
+| 値の右端 | 列ごとに1種類（そろう） | 同じ |
+| 横のはみ出し | 0px | 0px |
+
+- 文字の拡大: 200%・360px で題名は収まる（直した後）。表は 438px で横にはみ出す（150% でも 345px／枠 328px）。JWI-04 の表からあったもので、今回の余白と語で約10px 増えた。未公開なので、公開の #830 に確かめの項目として書いた
+- テスト（cloudflare を取り込んだ後）: Python 4,612件・ページの JS 699件・`workers/*/test/` 532件が成功。`check-assets.yml` は run 51701507732
+- 未マージの work/ 12本と試しに合わせ、増える衝突は0件。同じファイルを変えている5本のうち 1221-top・1223-gmf・1224-yta-pub・1225-ttk は、合わせてテストを回し、cloudflare と合わせたときより増えた失敗は、まだ生成していないページの1件だけ（生成の後は無い）。1204-prp-nenpyo は cloudflare との衝突が既にあるので回していない（重なりは style.css だけで、自動で合わさる）
+
+### 差分の自己レビュー（新しい文脈のサブエージェント、2回。1回目は画像つき）
+
+| 指摘 | 扱い |
+|---|---|
+| 1回目（要修正0・軽微3）: 負の値があると桁が約3pxずれる | `簡略化:` のコメントで上限を残した（今は全期プラス） |
+| 1回目: 200%・360px で題名がはみ出す | 直した |
+| 1回目: 200%・360px で表がはみ出す | #830 へ |
+| 1回目: 渡した WebKit の画像に帯が写っていない | 上の表の実測（WebKit の帯の幅と高さ）で補った |
+| 1回目の提案: page-announcement.md 153行の語、`assertNotIn` | 直した |
+| 2回目（直しの差分だけ）: 要修正なし。JWI-04 のログの画像の案内が古い | 過去のログは書き換えない前提なので、上の「直したこと」に書いた |
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bdc82159）: https://github.com/retroeater/mj-logs/tree/main/guide/bdc82159
+ガイド文書（この版を写した時点の最新、mj 365cc33f）: https://github.com/retroeater/mj-logs/tree/main/guide/365cc33f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/25224345.md
