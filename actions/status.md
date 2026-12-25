@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 22:36 JST
+- 書き出した時刻: 2026-12-25 22:40 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 22:35 | workflow_dispatch | work/1225-srv | in_progress | #3557（51793301010） |  |
+| 2026-12-25 22:35 | workflow_dispatch | work/1225-srv | success | #3557（51793301010） | 1分22秒 |
 | 2026-12-25 21:28 | workflow_dispatch | work/1225-lgk | success | #3556（51785039416） | 3分20秒 |
 | 2026-12-25 21:25 | workflow_dispatch | work/1225-lgk | success | #3555（51784778735） | 2分51秒 |
 | 2026-12-25 21:17 | workflow_dispatch | work/1225-jwi-bracket | success | #3554（51783777384） | 1分34秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 22:37 | check_run | cloudflare | skipped | #5823（51793561586） | 0分01秒 |
+| 2026-12-25 22:37 | check_run | cloudflare | skipped | #5822（51793561264） | 0分01秒 |
+| 2026-12-25 22:37 | check_run | cloudflare | skipped | #5821（51793558932） | 0分01秒 |
+| 2026-12-25 22:36 | check_run | cloudflare | skipped | #5820（51793386551） | 0分01秒 |
 | 2026-12-25 22:30 | check_run | cloudflare | skipped | #5819（51792608775） | 0分01秒 |
-| 2026-12-25 22:30 | check_run | cloudflare | skipped | #5818（51792595174） | 0分02秒 |
-| 2026-12-25 22:30 | check_run | cloudflare | skipped | #5817（51792595012） | 0分02秒 |
-| 2026-12-25 21:28 | check_run | cloudflare | skipped | #5816（51785106344） | 0分01秒 |
-| 2026-12-25 21:26 | check_run | cloudflare | skipped | #5815（51784887866） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 22:37 | push | cloudflare | success | #1888（51793492103） | 0分40秒 |
 | 2026-12-25 22:29 | push | cloudflare | success | #1887（51792500156） | 0分36秒 |
 | 2026-12-25 21:24 | workflow_dispatch | work/1225-lgk | success | #1886（51784633609） | 0分43秒 |
 | 2026-12-25 21:17 | workflow_dispatch | work/1225-jwi-bracket | success | #1885（51783774728） | 1分47秒 |
 | 2026-12-25 21:10 | workflow_dispatch | work/1225-jwi-bracket | success | #1884（51782884563） | 2分08秒 |
-| 2026-12-25 21:09 | workflow_dispatch | work/1225-jwi-bracket | success | #1883（51782732986） | 0分51秒 |
 
 ## regenerate-saikyo.yml
 
