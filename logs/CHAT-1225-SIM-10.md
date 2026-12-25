@@ -76,6 +76,158 @@ Chat-Ref: CHAT-1225-SIM-10
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 指示欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミットは0件。雛形の行の欠けは無し。`work/1225-sim` は前の指示の分がマージ済みで、着手時の `origin/cloudflare`（07b0752731）まで早送りした
+- issue の検索（「mj-logs 写し」「mj-logs guide」「mj-logs 公開 ログ」と、題に mj-logs のあるもの）: 写しを止める論点の open の issue は無い。#742・#704・#512・#454・#474・#298・#440・#211 は closed。#357（作業ログの自動削除の条件）は open だが別の論点
+- 前提の「実物で見たこと」（ワークフローが2つのスクリプトを続けて動かす・morning.md の5・13・14節が `logs/` を読む・`check_instruction.py` が raw を読む）は今のコードと一致した
+
+### 手順1: 洗い出し
+
+mj-logs の `logs/`（752件）と mj の比べ: **mj のどのブランチにも無いログは0件**。cloudflare に無く未マージの作業ブランチにだけあるものは10件（指示文の「14件」とは数えた時点が違う）。
+
+| ファイル | mj-logs の `logs/`・`guide/` との関わり | 扱い |
+|---|---|---|
+| `scripts/sync_all_logs.py` | 書く（写し・削除・リンク） | 識別子の一覧の書き出しだけに縮めた。名前と引数は mj-logs のワークフローが呼ぶので残した |
+| `scripts/sync_logs.py`・`scripts/sync_guides.py` | 書く | 消した。`chat-ids/` の定数と履歴の読み取りは `chat_ids.py` へ移した |
+| `scripts/chat_ids.py` | `sync_guides.py` の定数を使うだけ | 依存を外した（出力は同じ） |
+| `scripts/morning_report.py` | 読む・リンクする（5・13・14節）、8節 | mj の作業ログから作る形に直した |
+| `scripts/work_logs.py` | （新しいファイル） | cloudflare と未マージの作業ブランチのログの、新しい版を集める |
+| `scripts/actions_status.py` | `morning_report.write()` を呼ぶ | 作業ログの読み手を渡す1行だけ |
+| `scripts/check_instruction.py` | 読む（同じ Chat-Ref のログ） | mj を REST で見る形に直した |
+| `scripts/scan_secret_history.py` | コメントだけ | コメントを直した |
+| `scripts/tests/` | `test_sync_logs.py`・`test_sync_guides.py`・`test_sync_all_logs.py`・`test_chat_ids.py`・`test_morning_report.py`・`test_check_instruction.py` | 前の2つを消し、残りを直した。`test_work_logs.py` を足した |
+| `.github/workflows/`・`workers/scheduler/` | 同期の起動だけ | 変えない |
+| `CLAUDE.md`・`docs/instruction-template.md`・`docs/logs/_template.md` | 写しの説明、最終報告の2行目 | 直した（下の「文書の前後」） |
+| `docs/notes/` の chat-side-operations・chat-routines | チャットの読み先・予備の読み方 | 直した（同上） |
+| `docs/notes/` の cloud-sessions・github-actions・scheduler-worker・security・skills・branch-operations | 写しの仕組みの説明 | 直した |
+| `docs/notes/` の cloudflare・google-cloud・credentials・recovery・abema-book、`docs/decisions/README.md` | 「写るから／写さないが」という理由の一言 | 理由だけ直した。書かない規則は残した |
+| `docs/handover.md`・`.claude/`（rules・skills・hooks） | 当たり無し | 変えない |
+| claude.ai の skill `shijibun-kata`・`ohayo-morning-report` | `logs/`・`guide/` を読む・リンクする記述と、8節の古い題 | mj に無く、ここからは直せない（報告の「判断が必要なこと」） |
+
+### 手順2: 直した形
+
+- 朝の報告の5・8・13・14節は、1回だけ集めた作業ログ（`work_logs.collect()`）から作る。読めなかった日は「なし」でなく「取得できず」と書く
+- 8節: 前は「鍵の形があれば写さない」ことで、そのログの文が公開側に出なかった。写しをやめると、13節の題・判断の1行から値が出うるので、**鍵の形を含むログの題・判断・着手日時の文は5・13節に載せない**形にした（テストあり）
+- 8節の受け渡しに使っていた `actions/secret-scan.tsv`（当たったときだけできる中間のファイル）はやめ、`morning_report.py` が直接数える。今の mj-logs にこのファイルは無い
+- 5・13節の URL には作業ブランチの名前が入る。morning.md・status.md・index.html には前から作業ブランチの名前が出ているので、新しく公開になる種類の情報は無い
+- `check_instruction.py`: チャット側の浅いクローンにはほかのブランチが無いので、手元の git でなく REST で見る。作業ブランチは名前に識別子を含むものだけを見る（作業ブランチは268本。未マージの全ログ19件で、名前に識別子が入っていることを確かめた）。実物で、cloudflare・作業ブランチのログは「ある」、無い番号は「無い」になった（1〜3秒）
+
+### 手順3: 直す前と後の比べ
+
+mj のクローンと mj-logs の複製で、同じ時刻に2つのスクリプトを両方の版で動かした（mj-logs へは push していない）。
+
+- `logs/`・`guide/`: 前の版は `logs/` に2件の新しいファイルと1件の変更、後の版は**変更なし**
+- `chat-ids/`: `diff -r` で差なし
+- `actions/`: 違うのは morning.md だけ（status.md・index.html・usage.json・控えの3つは同じ）
+- morning.md: URL の部分をそろえて比べると、違うのは8節の見出しの1行だけ。**5節（3件）・13節（24件）・14節は前後で同じ**
+- 5・13節の URL のファイルが、そのブランチに実在することを全件で確かめた
+
+### 検証
+
+- テスト（最後の版）: Python 4678件 OK（skipped 1）・JS 726件 OK
+- check-assets（作業ブランチの手動実行）: 5288faa10a で success（実行 51797549678）。その前の版 ee0136b609 も success（51796897406）
+- 未マージの `work/` との `git merge-tree`: 衝突の一覧を `origin/cloudflare` と今のブランチで比べ、**今回の変更で増えた衝突は0件**（12本。今ある衝突はどれも前からのもの）。取り込みの衝突も無し
+- 別のサブエージェントのレビュー（1回目は全体、2回目は直した差分だけ。どちらも要修正なし）。1回目のレビューは、mj-logs のワークフローと同じ blobless のクローンでも比べ、ログ754件の過不足なし・中身の一致・5・13・14節の一致を別に確かめた
+
+| 指摘（どれも提案） | 扱い |
+|---|---|
+| `check_instruction.py`: 権限の無いトークンでは全部 404 になり「ログ無し」と読む | 直した（5288faa10a）。直す前のコードでは足したテストが落ちる |
+| `morning_report.py`: 鍵の形を含むログは題を伏せるので、14節の「マージだけ」と13節の「続きらしい指示」に当たらない | 意図どおり（今は当たるログ0件）。docstring に書いた |
+| 5・13節の URL に作業ブランチの名前が出る | 意図どおり（指示文のとおり。morning.md などに前から出ている） |
+| 2回目: 上の docstring の「数えない」は、指示・判断待ちの本数にも入らないと読める | 見送り（書き方だけ。集計は正しい） |
+
+- 途中の失敗: 直しのコマンドに不要な `git stash` の一覧の行が混ざり、hook がコマンド全体を止めた（何も実行されず、変更も無し）。その行を外してやり直した
+- テストの期待値を変えた理由: 入力が mj-logs の `logs/` から mj の作業ログに変わったことと、URL の行き先・8節の作り方の変更（どれも指示文の手順2）
+
+### 文書の前後（最終報告の形・mj をつなげないとき・チャットの読み先）
+
+`git diff -U0` の行（`-` が前、`+` が後）。
+
+````diff
++++ b/CLAUDE.md
+-`docs/logs/`は公開されないが、push したログと、ガイド文書の一部（`scripts/sync_guides.py`の`ALLOWED_PATHS`）は public の`retroeater/mj-logs`に写る（仕組みは docs/notes/scheduler-worker.md、#440・#298）。
++`docs/logs/`は公開されないが、ログは月次の外部保存に入り、題と「判断が必要なこと」の1行目は公開の朝の報告（mj-logs の`actions/morning.md`）に載る（docs/notes/cloud-sessions.md「作業ログ」）。
++++ b/docs/instruction-template.md
+-- 完了条件の最終報告は、`docs/logs/_template.md`「ターミナルへ返す最終報告」の2行（状態と公開ログの URL）を指す。Chat-Ref の行は書かせない（#419 (b)）
++- 完了条件の最終報告は、`docs/logs/_template.md`「ターミナルへ返す最終報告」の2行（状態と mj のログの URL）を指す。Chat-Ref の行は書かせない（#419 (b)）
+-共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と公開ログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
++共通手順: CLAUDE.md「Chat-Ref」「ブランチ運用」「作業ログ」節のとおり（識別子確認 → work/<識別子> を用意〈手順は docs/notes/cloud-sessions.md「作業ブランチの用意」〉 → ログ先行push → 最終報告は状態と mj のログの URL の2行）。平野さんは、この指示のための作業ブランチ work/<識別子> の作成と push を許可している（セッションに割り当てられた claude/… のブランチは使わない）。
+-- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-MMDD-XXX-nn.md?v=<SHA> だけ）で書く
++- ターミナルへの最終報告は docs/logs/_template.md「ターミナルへ返す最終報告」の形（1行目に状態、2行目に mj のログの URL〈https://github.com/retroeater/mj/blob/<ブランチ>/docs/logs/CHAT-MMDD-XXX-nn.md?v=<SHA>〉だけ）で書く
++++ b/docs/logs/_template.md
+-- 最終報告は2行: 1行目に状態（`## 報告` の「状態」と同じ語）、2行目に公開ログ（mj-logs）の URL だけ（ラベルは付けない）。
+-  mj のログの URL・「ブランチ:」・「Chat-Ref:」の行は書かない（どの指示の報告かは URL のファイル名で分かる）。平野さんがチャットへ送るのはこの2行目
++- 最終報告は2行: 1行目に状態（`## 報告` の「状態」と同じ語）、2行目に mj のログの URL だけ（ラベルは付けない）。
++  「ブランチ:」・「Chat-Ref:」の行は書かない（どの指示の報告かは URL のファイル名で分かる）。平野さんがチャットへ送るのはこの2行目
++- URL のブランチは、最後のログを cloudflare に入れていれば（マージした指示と、ログだけを cloudflare へ入れた指示）`cloudflare`、ほかは作業ブランチ
+-- **公開ログの URL の末尾には`?v=<最後に push したログを含む mj のコミットの短い SHA>`を付け**（`git log -1 --format=%h`。mj-logs は `?v=` を無視して同じ内容を返すが、URL が版ごとに変わるので、チャット側が前に読んだ古い版を受け取らない）、
+-  **mj-logs の raw の URL（`https://raw.githubusercontent.com/retroeater/mj-logs/main/logs/<Chat-Ref>.md`）で今回の版が返ることを確かめてから書く。**
+-  15分待っても写らなければ、2行目を URL の代わりに「写し待ち: <Chat-Ref>（理由）」にする（どの指示の報告かを残すため）
++- **URL の末尾には`?v=<最後に push したログを含むコミットの短い SHA>`を付ける**（`git log -1 --format=%h`。URL が版ごとに変わるので、チャット側が前に読んだ古い版を受け取らない）
+-- 複数の指示に答えるときは、公開ログの URL を1行ずつ並べる
++- 複数の指示に答えるときは、ログの URL を1行ずつ並べる
++- 2行目を公開ログ（mj-logs）の URL と書いた古い形の指示文は、mj のログの URL と読み替える（配布済みの指示文のため。2027-01-11 の棚卸しの指示でこの行を外す）
+-https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-MMDD-XXX-nn.md?v=<SHA>
++https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-MMDD-XXX-nn.md?v=<SHA>
++++ b/docs/notes/chat-routines.md
+-- どの種類の指示でも、データや過去の指示の経緯を、前提・手順・issue に書かせるコメントの文面など指示文のどこに書くときも: mj（clone か `gh api`）か mj-logs で開いて確かめ、ログ・決定は節の名前を添える。開けなかったものは（要確認）を付ける。コミット・実行・行の選び方や数え方（履歴のたどり方、API の絞り込み）は書かず、知りたいことだけを書いて Code に決めさせる（試さずに方法を書き、Code の着手前の確かめで止まった。事例は handover-archive-2026.md の 2026-12-05 の申送り〈WKP〉の節）。動きを変える指示で「いつから・どう見えるか」を書くときは断定せず、Code に判定のコードを読ませて書かせる（記憶で書いた事実の誤りで Code が止まり、往復が増えた。データ・コンシェルジュの系列、#586）
++- どの種類の指示でも、データや過去の指示の経緯を、前提・手順・issue に書かせるコメントの文面など指示文のどこに書くときも: mj（clone か `gh api`。Actions の結果は mj-logs の `actions/`）で開いて確かめ、ログ・決定は節の名前を添える。開けなかったものは（要確認）を付ける。コミット・実行・行の選び方や数え方（履歴のたどり方、API の絞り込み）は書かず、知りたいことだけを書いて Code に決めさせる（試さずに方法を書き、Code の着手前の確かめで止まった。事例は handover-archive-2026.md の 2026-12-05 の申送り〈WKP〉の節）。動きを変える指示で「いつから・どう見えるか」を書くときは断定せず、Code に判定のコードを読ませて書かせる（記憶で書いた事実の誤りで Code が止まり、往復が増えた。データ・コンシェルジュの系列、#586）
+-  調べの指示（失敗の原因・run 番号が分かっているもの）は、書く前にチャット側で mj-logs の `logs/` を run 番号と issue 番号で grep する（別のチャットが調べ済みなら指示を出さず、そのログを使う）
++  調べの指示（失敗の原因・run 番号が分かっているもの）は、書く前にチャット側で mj の `docs/logs/` を run 番号と issue 番号で grep する（別のチャットが調べ済みなら指示を出さず、そのログを使う）
+-- **数を報告させるときは、名前の一覧も書かせる。後で照合の基準にする数は「略」にさせない（表を全件で書かせる）。後で使いうる副産物の事実（名前・点・日付など）も、有無（「あり」「全員と点あり」）だけにさせず値を表に書かせる**。ただし、在籍・記録の有無・誕生日・出身地など氏名と結びつく属性の一覧は書かせず数だけにする。答えの全文を書かせるときも、その値は伏せさせる（ログは公開の mj-logs に写る。CLAUDE.md「作業ログ」）（2026-12-23 に docs/instruction-template.md から移した）
++- **数を報告させるときは、名前の一覧も書かせる。後で照合の基準にする数は「略」にさせない（表を全件で書かせる）。後で使いうる副産物の事実（名前・点・日付など）も、有無（「あり」「全員と点あり」）だけにさせず値を表に書かせる**。ただし、在籍・記録の有無・誕生日・出身地など氏名と結びつく属性の一覧は書かせず数だけにする。答えの全文を書かせるときも、その値は伏せさせる（CLAUDE.md「作業ログ」）（2026-12-23 に docs/instruction-template.md から移した）
+-## mj・mj-logs を取得できないとき
++## mj を取得できないとき
+-主な読み方（mj）は `docs/notes/chat-side-operations.md`「読み方」。次の順に試す。
+-
+-1. **mj**: `add_repo` でつなぎ直す（読み取り）
+-2. **mj-logs**（mj をつなげないチャットの予備。public）: `git clone --depth 1 https://github.com/retroeater/mj-logs.git`（読む前に毎回 `git pull`）。
+-   ログは `logs/<Chat-Ref>.md`、最新のガイド文書は `guide/HISTORY` の最後の行の SHA の `guide/<SHA>/`（写すのは一部だけで、そのフォルダにあるものが全部。決定〈docs/decisions/〉とほかの docs/notes・rule は読めない。`guide/<SHA>` が前に読んだ版と違えば、指示文を作る前に雛形を読み直す）。
+-   写しなので push から数分遅れ、写し漏れもある（`docs/notes/cloud-sessions.md`「作業ログ」、#298・#454）。最終報告が出ているのに `## 報告` が仕上がっていない・無いときは、10分ほど置いて `git pull` し直し、それでも同じなら `## 報告` を貼ってもらう
+-3. **平野さんに URL を頼む**: 下のとおり
+-
+-- **mj も mj-logs も取得できないチャットでだけ、読める最新の最終報告の2行目（公開ログの URL）を頼み、その URL をそのまま使う**（組み立てた URL は開けず、一度読んだ URL は古い版が返る。末尾の `?v=<SHA>` を変えない）。
+-  ガイド文書はそのログの末尾のリンク（`guide/<SHA>/`）から読む。読めない・途中の版に見えるときは `## 報告` 節だけを貼ってもらう。
+-  **末尾のリンク（`guide/<SHA>/`・`chat-ids/`）が読めないときは、指示文を書く前にその URL を送ってもらう**（読まずに書くと雛形や handover と食い違う）
++主な読み方（mj）は `docs/notes/chat-side-operations.md`「読み方」。`add_repo` でつなぎ直す（読み取り）。だめなら `## 報告` を平野さんに貼ってもらう。**ガイドを読めないまま指示文は書かない。**
+-- 指示文の .md を書いたら、mj のクローンで `python3 scripts/check_instruction.py <指示文.md>` を動かす（読むだけ。`gh api` と、公開の mj-logs の raw を読む。CHAT-1223-YKW-02）
++- 指示文の .md を書いたら、mj のクローンで `python3 scripts/check_instruction.py <指示文.md>` を動かす（読むだけ。同じ Chat-Ref のログ・issue は `gh api`、識別子の一覧は公開の mj-logs の raw を読む。CHAT-1223-YKW-02）
++++ b/docs/notes/chat-side-operations.md
+-mj-logs（public の写し。数分遅れる）で読むのは、mj に無いもの（`actions/`・`chat-ids/`）と、mj をつなげないチャットの予備（`docs/notes/chat-routines.md`「mj・mj-logs を取得できないとき」）だけ。
++mj-logs（public。`git clone --depth 1 https://github.com/retroeater/mj-logs`、読む前に毎回 `git pull`）で読むのは、mj に無い `actions/`・`chat-ids/` だけ（ログとガイドは無い）。
+-- **平野さんは、指示を貼ったら「開始済み」と伝える**（チャット側が予約で読みに行く: `docs/notes/chat-routines.md`「期日とカレンダー」）。指示の完了報告（最終報告2行目の公開ログの URL）を送ることもある。その URL の Chat-Ref のログを mj で読む。単発の確認でも作業ログに書かせる。
++- **平野さんは、指示を貼ったら「開始済み」と伝える**（チャット側が予約で読みに行く: `docs/notes/chat-routines.md`「期日とカレンダー」）。指示の完了報告（最終報告2行目の mj のログの URL）を送ることもある。その URL の Chat-Ref のログを mj で読む。単発の確認でも作業ログに書かせる。
+-- **mj をつなげない・読めないチャットでは `docs/notes/chat-routines.md`「mj・mj-logs を取得できないとき」に従う。ログ・ガイドを読めないまま指示文を書かない**
++- **mj をつなげない・読めないチャットでは `docs/notes/chat-routines.md`「mj を取得できないとき」に従う。ガイドを読めないまま指示文を書かない**
+-- **最初の識別子は、mj-logs（clone の仕方は `docs/notes/chat-routines.md`「mj・mj-logs を取得できないとき」の2）の `chat-ids/HISTORY` の最後の行の版（`chat-ids/<SHA>.md`）の一覧に無いものを選ぶ**（`MMDD` を問わない。mj の浅い clone では全履歴の一覧を作れない）。
+-  一覧は写した時点のもので、以後に始まったセッションは載らないことがある。**本命は受け手側の確認**（CLAUDE.md「Chat-Ref」節）
++- **最初の識別子は、mj-logs（clone の仕方は上の「読み方」）の `chat-ids/HISTORY` の最後の行の版（`chat-ids/<SHA>.md`）の一覧に無いものを選ぶ**（`MMDD` を問わない。mj の浅い clone では全履歴の一覧を作れない）。
++  一覧は書き出した時点のもので、以後に始まったセッションは載らないことがある。**本命は受け手側の確認**（CLAUDE.md「Chat-Ref」節）
+-- **指示文はログの「指示」欄にそのまま写り、public の mj-logs に出る。** CLAUDE.md「作業ログ」節がログに書かないとするもの（非公開の URL、シートの ID・URL など）は指示文にも書かず、ブックは `scripts/` の定数名などで呼ぶ
++- **指示文はログの「指示」欄にそのまま写り、題は公開の朝の報告に載る。** CLAUDE.md「作業ログ」節がログに書かないとするもの（非公開の URL、シートの ID・URL など）は指示文にも書かず、ブックは `scripts/` の定数名などで呼ぶ
+````
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1225-sim
+- ログ: https://github.com/retroeater/mj/blob/work/1225-sim/docs/logs/CHAT-1225-SIM-10.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-sim
+- 確認用URL: なし（画面は変わらない）
+- マージ: 未（手順3まで済み。マージと mj-logs の `logs/`・`guide/` の削除は手順4）
+- issue: なし
+- 判断が必要なこと:
+  1. マージしてよいか。よければ `マージ可 CHAT-1225-SIM-10`。公開の mj-logs に新しいログとガイドが写らなくなり、続けて今ある `logs/`・`guide/` を今の版から消す（過去の版は履歴に残り、公開のまま見られる）。`actions/`・`chat-ids/` は残り、朝の報告の5・13・14節の項目は前と同じ
+  2. claude.ai の skill `shijibun-kata` と `ohayo-morning-report` が、mj-logs の `logs/`・`guide/` を読む・リンクする書き方のまま。リポジトリの外なので Code からは直せない。推奨は、マージの前後にチャット側で直すこと（mj をつなげないチャットの予備の読み方、識別子を選ぶときの `logs/` の確かめ、朝の報告のログのリンクと8節の題）
+- 未確認の項目:
+  - 仮置き: 鍵の形を含むログの題・判断・着手日時の文は、公開の朝の報告の5・13節に載せない（写しをやめると、伏せる仕組みが無くなるため足した）
+  - 仮置き: 8節の受け渡しの中間のファイル `actions/secret-scan.tsv`（当たったときだけできる）をやめた。今は無いファイル
+  - mj-logs の実際のワークフローでの動き（手順4で、マージの後の同期で確かめる）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
