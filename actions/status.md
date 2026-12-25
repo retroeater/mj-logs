@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 11:28 JST
+- 書き出した時刻: 2026-12-25 11:32 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 11:31 | workflow_dispatch | work/1225-cap | in_progress | #3494（51709904804） |  |
 | 2026-12-25 11:17 | workflow_dispatch | work/1225-okk-rank | success | #3493（51708099601） | 1分45秒 |
 | 2026-12-25 11:14 | workflow_dispatch | work/1225-ttk | success | #3492（51707694540） | 2分22秒 |
 | 2026-12-25 10:32 | workflow_dispatch | work/1225-okk-rank | success | #3491（51702386573） | 1分54秒 |
 | 2026-12-25 10:30 | workflow_dispatch | work/1225-ttk | success | #3490（51702157673） | 2分47秒 |
-| 2026-12-25 10:26 | workflow_dispatch | work/1225-okk-rank | success | #3489（51701648267） | 2分03秒 |
 
 ## check-build-failure.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 11:28 | workflow_dispatch | work/1225-jwi-best | in_progress | #1832（51709484403） |  |
+| 2026-12-25 11:29 | workflow_dispatch | work/1225-jwi-best | success | #1833（51709655436） | 1分30秒 |
+| 2026-12-25 11:28 | workflow_dispatch | work/1225-jwi-best | success | #1832（51709484403） | 0分51秒 |
 | 2026-12-25 11:23 | workflow_dispatch | work/1225-cap | success | #1831（51708914824） | 2分42秒 |
 | 2026-12-25 11:22 | push | cloudflare | success | #1830（51708791699） | 3分51秒 |
 | 2026-12-25 11:22 | workflow_dispatch | work/1225-jwi-best | success | #1829（51708776667） | 4分31秒 |
-| 2026-12-25 11:20 | workflow_dispatch | work/1225-cap | success | #1828（51708520831） | 0分52秒 |
 
 ## regenerate-saikyo.yml
 
@@ -500,11 +500,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 11:31 | workflow_dispatch | work/1225-jwi-best | in_progress | #156（51709944436） |  |
 | 2026-12-24 10:24 | workflow_dispatch | work/1224-aut-rows | success | #155（51482116961） | 5分31秒 |
 | 2026-12-24 10:16 | workflow_dispatch | work/1224-aut-rows | success | #154（51480804116） | 4分19秒 |
 | 2026-12-24 10:13 | workflow_dispatch | work/1224-aut-rows | failure | #153（51480417512） | 1分45秒 |
 | 2026-12-24 10:05 | workflow_dispatch | work/1224-yta-hands | success | #152（51479120725） | 4分18秒 |
-| 2026-12-24 08:48 | workflow_dispatch | work/1224-yta | success | #151（51466992059） | 5分45秒 |
 
 - #153 failure: ジョブ「update」 ステップ「テスト」
 
