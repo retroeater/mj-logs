@@ -121,7 +121,7 @@ Chat-Ref: CHAT-1225-OKK-02
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1225-OKK-03
 - ブランチ: work/1225-okk-rank
 - ログ: https://github.com/retroeater/mj/blob/work/1225-okk-rank/docs/logs/CHAT-1225-OKK-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk-rank
@@ -148,4 +148,4 @@ Chat-Ref: CHAT-1225-OKK-02
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f297ed.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md

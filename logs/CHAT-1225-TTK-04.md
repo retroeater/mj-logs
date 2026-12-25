@@ -99,17 +99,20 @@ CHAT-1225-TTK-03 の段2は、「タイトル戦」シートの麻雀最強戦�
 
 - 2026-12-25 11:14 JST ごろに受け取った文: 「マージ可 CHAT-1225-TTK-04」（「判断が必要なこと」はマージの可否の1つだけ。確認用の画像のフォルダは無い）
 - cloudflare を取り込んだ（衝突なし）
+- やり直した検査: Python 4,614件 OK（1 skip）、node ページ699件・mj-ask 439件 pass、check-assets は 97d08f5175 で success（run 51707694540）
+- cloudflare へマージ: `26f297edbd..97d08f5175`。Workers Builds は `mj`・`mj-ask` とも success。自動の再生成（run 51708041972）は success で、差分のコミットなし
+- 本番: 入口・Mトーナメントの5ページ・トップ・堀慎吾の選手ページ・`title/search.json`・`llms.txt`・`sitemap-title.xml` が cloudflare の中身と一致。`/title/m-tournament` は 301。ブラウザ（Chromium、390・1280px）で入口のカード23枚、横のはみ出し・画像の欠け・JSエラー0
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-ttk
-- ログ: https://github.com/retroeater/mj/blob/work/1225-ttk/docs/logs/CHAT-1225-TTK-04.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-TTK-04.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-ttk
-- 確認用URL: ターミナルの最終報告に書く（`/title/`・`/title/m-tournament/`・`/title/m-tournament/2026.html`）
-- マージ: 未（判断待ち）
-- issue: #796（途中経過をコメント、open のまま）
-- 判断が必要なこと: この形で cloudflare へマージしてよいか（推奨: よい。止まる条件に当たるものは無い）
+- 確認用URL: なし（マージ済み）。本番の https://ryoei.pro/title/m-tournament/
+- マージ: 済（97d08f5175）
+- issue: #796（マージしたことと残ることをコメント、open のまま）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 「表示」の値: 前提と同じ（N 8大会、麻雀最強戦も N）
   - Mトーナメントの全件（名前は1位・2位・3位・4位の順）:
@@ -145,7 +148,7 @@ CHAT-1225-TTK-03 の段2は、「タイトル戦」シートの麻雀最強戦�
 | llms.txt | 連盟のタイトル戦20大会の現在のタイトルホルダー。 | 連盟のプロが出場するタイトル戦22大会（連盟の主催でない Mトーナメントを含む）の現在のタイトルホルダー。 |
 | AI 検索の点検の指示 | 連盟のタイトル戦だけを数える決まりで、… | タイトル戦のページ（/title/）に載せている大会（連盟の主催でない Mトーナメントを含む）だけを数える決まりで、… |
 
-  - 「区分」の改名と「状態」の削除は、マージの後に行う（今の本番は両方を読むので、先に変えると title/ の再生成が止まる）
+  - 「区分」→「主催」の改名と「状態」の削除は、もうしてよい（本番は「表示」だけを読む）
 - エラー: なし
 
 <!-- guide-links -->
@@ -157,4 +160,4 @@ CHAT-1225-TTK-03 の段2は、「タイトル戦」シートの麻雀最強戦�
 - docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
 - docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
 - docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f297ed.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
