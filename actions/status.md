@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 09:48 JST
+- 書き出した時刻: 2026-12-25 09:52 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 09:47 | workflow_dispatch | work/1225-ttk | in_progress | #3473（51696537297） |  |
-| 2026-12-25 09:45 | workflow_dispatch | work/1225-srv | success | #3472（51696381342） | 1分44秒 |
-| 2026-12-25 09:45 | workflow_dispatch | work/1225-lgk | success | #3471（51696350519） | 1分35秒 |
-| 2026-12-25 09:45 | workflow_dispatch | work/1225-lgk | success | #3470（51696318634） | 1分44秒 |
-| 2026-12-25 09:41 | workflow_dispatch | work/1225-srv | success | #3469（51695807878） | 1分30秒 |
+| 2026-12-25 09:51 | workflow_dispatch | work/1225-ttk | in_progress | #3479（51697053014） |  |
+| 2026-12-25 09:50 | workflow_dispatch | work/1225-ttk | in_progress | #3478（51697032346） |  |
+| 2026-12-25 09:50 | workflow_dispatch | work/1225-srv | success | #3477（51696911348） | 1分13秒 |
+| 2026-12-25 09:49 | workflow_dispatch | work/1225-ttk | success | #3476（51696893841） | 1分22秒 |
+| 2026-12-25 09:49 | workflow_dispatch | work/1225-jwi-border | success | #3475（51696816937） | 1分47秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 09:46 | check_run | cloudflare | skipped | #5576（51696477940） | 0分01秒 |
-| 2026-12-25 09:46 | check_run | cloudflare | skipped | #5575（51696475289） | 0分01秒 |
-| 2026-12-25 09:46 | check_run | cloudflare | skipped | #5574（51696396777） | 0分08秒 |
-| 2026-12-25 09:43 | check_run | cloudflare | skipped | #5573（51696121817） | 0分10秒 |
-| 2026-12-25 09:42 | check_run | cloudflare | skipped | #5572（51695948765） | 0分08秒 |
+| 2026-12-25 09:50 | check_run | cloudflare | skipped | #5582（51696965098） | 0分11秒 |
+| 2026-12-25 09:49 | check_run | cloudflare | skipped | #5581（51696840570） | 0分00秒 |
+| 2026-12-25 09:49 | check_run | cloudflare | skipped | #5580（51696780563） | 0分01秒 |
+| 2026-12-25 09:48 | check_run | cloudflare | skipped | #5579（51696752175） | 0分09秒 |
+| 2026-12-25 09:48 | check_run | cloudflare | skipped | #5578（51696689955） | 0分07秒 |
 
 ## check-image-links.yml
 

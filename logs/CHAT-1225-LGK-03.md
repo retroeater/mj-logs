@@ -81,9 +81,26 @@ Chat-Ref: CHAT-1225-LGK-03
 
 - 挙動の指摘はなし。直しは検査だけなので2回目は出していない
 
+### マージ
+
+- check-assets: run 51696350519（3404f4c919、success）。cloudflare の取り込みで衝突なし
+- マージ: `2df440c11c..3404f4c919`。push の後の「ページの再生成」（run 51696582029）は success で、変更は無かった。Workers Builds も success
+- 本番の `/log/`: log/index.html・log.min.js・style.min.css がマージした版と一致。390px の Chromium で、語のボタンは0個、行は「新着・過去の12月25日・初出・投稿回数の多い店」、`?station=神保町&year=2026` の題は「神保町・2026年 | ログ | ryoei.pro」、タグの字は白、JS エラー0
+
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1225-lgk
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-LGK-03.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-lgk
+- 確認用URL: 本番の https://ryoei.pro/log/ 。この版の印: 「新着」の下に「過去の12月25日」（見た日の日付）の行があり、検索欄の下に語のボタンが無い
+- マージ: 済（3404f4c919）
+- issue: #826（案8・9・11・13 の行を直した。残りの採用の案があるので開いたまま）
+- 判断が必要なこと: なし
+- 確かめた2点: (a) 検索欄の下から「新着」までは前の本番と同じ 20px (b) 「過去の今日」の行とタグの字は LGK-02 のプレビューと同じ（Chromium では画素まで一致）。CLS は 0 のまま
+- 未確認の項目:
+  - 実機の iPhone では見ていない
+- エラー: なし
 
 <!-- guide-links -->
 ---
