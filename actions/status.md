@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 09:13 JST
+- 書き出した時刻: 2026-12-25 09:17 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 09:16 | check_run | cloudflare | skipped | #5561（51692529852） | 0分01秒 |
+| 2026-12-25 09:15 | check_run | cloudflare | skipped | #5560（51692442582） | 0分10秒 |
+| 2026-12-25 09:15 | check_run | cloudflare | skipped | #5559（51692440728） | 0分01秒 |
+| 2026-12-25 09:15 | check_run | cloudflare | skipped | #5558（51692436558） | 0分01秒 |
 | 2026-12-25 09:12 | check_run | cloudflare | skipped | #5557（51692079800） | 0分01秒 |
-| 2026-12-25 09:12 | check_run | cloudflare | skipped | #5556（51692067704） | 0分01秒 |
-| 2026-12-25 09:12 | check_run | cloudflare | skipped | #5555（51692037692） | 0分01秒 |
-| 2026-12-25 09:10 | check_run | cloudflare | skipped | #5554（51691731039） | 0分09秒 |
-| 2026-12-25 09:10 | check_run | cloudflare | skipped | #5553（51691724802） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -320,11 +320,15 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 09:12 | push | cloudflare | pending | #1793（51691995694） |  |
-| 2026-12-25 09:09 | push | cloudflare | in_progress | #1792（51691631828） |  |
+| 2026-12-25 09:16 | workflow_dispatch | work/1225-lgk | in_progress | #1795（51692516370） |  |
+| 2026-12-25 09:15 | workflow_dispatch | work/1225-lgk | cancelled | #1794（51692454245） | 0分25秒 |
+| 2026-12-25 09:12 | push | cloudflare | success | #1793（51691995694） | 3分01秒 |
+| 2026-12-25 09:09 | push | cloudflare | success | #1792（51691631828） | 5分00秒 |
 | 2026-12-25 09:09 | workflow_dispatch | work/1225-okk | success | #1791（51691582314） | 0分59秒 |
-| 2026-12-25 09:06 | workflow_dispatch | work/1225-okk | success | #1790（51691304866） | 1分41秒 |
-| 2026-12-25 09:06 | workflow_dispatch | work/1225-ttk | success | #1789（51691304426） | 0分46秒 |
+
+- #1794 cancelled: ジョブ「regenerate」 ステップ「リポジトリをチェックアウト」
+- #1794 cancelled: ジョブ「wayhome_notice」
+- #1794 cancelled: ジョブ「houou_seat_issue」
 
 ## regenerate-saikyo.yml
 
