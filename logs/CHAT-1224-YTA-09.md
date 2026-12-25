@@ -117,24 +117,29 @@ Chat-Ref: CHAT-1224-YTA-09
 - 残していた `navbar.js` のコメントの「未公開」を直した（`work/1224-srv` はマージ済み）
 - 確認用の画像のフォルダを消した
 - 取り込みの後のテスト: Python 4,641件・JS 719件とも OK
+- 作り直し（https://github.com/retroeater/mj/actions/runs/51760903468 ）: 224本 → 229本
+- 在籍者以外の動画: 0本。`update-live-channel.yml` を書かずに実行して確かめた（https://github.com/retroeater/mj/actions/runs/51761014349 ）。掲載 Y の229本はページの本数と一致
+- 最後の版 `ed118d6a6f` のテスト: Python 4,641件・JS 719件・Worker 490件とも OK。check-assets は success（https://github.com/retroeater/mj/actions/runs/51761712588 ）
+- マージの範囲: `d0449a6e16..ed118d6a6f`。Workers Builds と再生成は success
+- 本番の確かめ: ページは 200、noindex と `x-robots-tag` なし、canonical は自分自身、229本。`navbar.min.js`・`sitemap-pages.xml`・`llms.txt` に URL がある。headless Chrome の360・390・1280px で、メニューから役満を開け、はみ出し・JS のエラーなし
+- メニューは cloudflare 側の変更（`dfeccc5e59`）で、まとまりごとに畳む形になっていた。ほかの面のページでは「動画」を開くと役満が出る（連盟プロのページで確かめた）。並びは決定どおり
+- 常設 issue #829 は、朝の時点の20本のまま開いている。次の朝の運行で書き換わる見込み
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1224-yta-pub
-- ログ: https://github.com/retroeater/mj/blob/work/1224-yta-pub/docs/logs/CHAT-1224-YTA-09.md
-- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1224-yta-pub
-- 確認用URL: https://ryoei.pro/yakuman/ （手順1まで。新しい題と検索欄。未公開のままで、メニューには無い）。公開後のメニューの見え方は `docs/logs/CHAT-1224-YTA-09/` の画像
-- マージ: 手順1は済（526f4e9128）、手順2（公開）は未（平野さんの判断待ち）
-- issue: #823（公開の条件と効果の見方を書いた。開けたまま）・#799（変更なし）
-- 判断が必要なこと:
-  - `/yakuman/` を公開してよいか。2026-12-25 の朝の運行の後に、次の2つを見てから `マージ可 CHAT-1224-YTA-09` と書けば、Code がマージして公開する（することは `## 経過` にある）
-    1. 常設 issue「役満の在籍者以外の動画」が無いか、閉じている。開いていて動画が並んでいれば、シート「役満」でその行の「掲載」を N にしてから書く（1本でも残っていれば、Code はマージせずに動画ID を報告する）
-    2. iPhone で https://ryoei.pro/yakuman/ を開き、検索欄に「選手名・役満で検索」と出て、見え方・操作に崩れが無い
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1224-YTA-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/d0449a6e16...ed118d6a6f
+- 確認用URL: https://ryoei.pro/yakuman/
+- マージ: 済（手順1は 526f4e9128、公開は ed118d6a6f）
+- issue: #823（公開した。平野さんの確かめが残るので開けたまま）・#799（公開の日と SHA を書いた。開けたまま）
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
-  - 平野さんの実機での見え方（headless Chrome のプレビューでは360・390・1280px で崩れなし）
+  - 平野さんの実機での見え方（メニューの「動画」→「役満」）、X と LINE のカード、Search Console の再送信と登録のリクエスト（#823 に列挙）
+  - シート「役満」の「掲載」に空欄の行が残っているか（実行の出力に出ない。無ければ #799 を閉じられる）
+  - 常設 issue #829 が次の朝の運行で0本に書き換わること
   - 仮置き: og:title は「役満 | 番組 | ryoei.pro」（X などのカードに出る題。`<title>` より短い）／ほかの案: `<title>` と同じ長い題にする／戻し方: `scripts/generate_yakuman.py` の `META` の `og_title` を消す
-  - `navbar.js` のコメント1行の「未公開」は、未マージの `work/1224-srv` が同じ行を変えているため残した（表示には関係しない）。公開のマージのときに直す
 - エラー: なし
 
 <!-- guide-links -->
