@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 20:32 JST
+- 書き出した時刻: 2026-12-25 20:38 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 20:37 | workflow_dispatch | work/1225-ghf-notes | in_progress | #3550（51779054798） |  |
+| 2026-12-25 20:35 | workflow_dispatch | work/1225-ghf-notes | failure | #3549（51778731663） | 2分08秒 |
 | 2026-12-25 20:25 | workflow_dispatch | work/1225-lgk | success | #3548（51777571370） | 3分17秒 |
 | 2026-12-25 20:13 | workflow_dispatch | work/1225-yta | success | #3547（51776094930） | 1分20秒 |
 | 2026-12-25 20:13 | workflow_dispatch | work/1225-srv | success | #3546（51776087459） | 1分34秒 |
-| 2026-12-25 20:10 | workflow_dispatch | work/1225-srv | success | #3545（51775636825） | 1分42秒 |
-| 2026-12-25 20:09 | workflow_dispatch | work/1225-okk-radar | success | #3544（51775607900） | 1分49秒 |
+
+- #3549 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
 ## check-build-failure.yml
 

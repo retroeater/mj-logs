@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 20:35 JST（見た範囲: 2026-12-24 18:35 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 20:38 JST（見た範囲: 2026-12-24 18:38 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-25 00:47 check-assets.yml cancelled（workflow_dispatch・work/1224-ttk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51618013726
 - 2026-12-25 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「live / regenerate / regenerate」 https://github.com/retroeater/mj/actions/runs/51648749576
 - 2026-12-25 08:59 regenerate-page.yml failure（workflow_dispatch・work/1225-okk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51690258081
 - 2026-12-25 09:00 regenerate-page.yml failure（workflow_dispatch・work/1225-wkp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51690457455
@@ -24,6 +23,8 @@
 - 2026-12-25 19:25 regenerate-page.yml failure（workflow_dispatch・work/1225-whi）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51770259898
 - 2026-12-25 19:27 run-monthly.yml failure（workflow_dispatch・work/1225-ghf-backup）ジョブ「backup」 https://github.com/retroeater/mj/actions/runs/51770387962
 - 2026-12-25 20:01 regenerate-page.yml failure（workflow_dispatch・work/1225-okk-radar）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51774544106
+- 2026-12-25 20:35 check-assets.yml failure（workflow_dispatch・work/1225-ghf-notes）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51778731663
+- 2026-12-25 20:37 check-assets.yml in_progress（workflow_dispatch・work/1225-ghf-notes） https://github.com/retroeater/mj/actions/runs/51779054798
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -40,6 +41,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1225-GHF-09.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-GHF-09.md
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SEO-50.md
 - CHAT-1225-SRV-109.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SRV-109.md
 
