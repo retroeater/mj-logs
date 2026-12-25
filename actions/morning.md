@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 00:40 JST（見た範囲: 2026-12-24 22:40 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 00:43 JST（見た範囲: 2026-12-24 22:43 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -41,7 +41,6 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj/blob/work/1225-seo/docs/logs/CHAT-1225-SEO-50.md
-- CHAT-1226-HTK-01.md（着手 2026-12-26） https://github.com/retroeater/mj/blob/work/1226-htk/docs/logs/CHAT-1226-HTK-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -96,6 +95,7 @@
 
 - CHAT-1226-TDS-06（着手 2026-12-26） 女流桜花の「最高到達」と検索欄に最初に出る1名の直し（CHAT-1225-TDS-05）を、残りの検査と画像の確認まで進める／判断: マージしてよいか https://github.com/retroeater/mj/blob/work/1225-tds/docs/logs/CHAT-1226-TDS-06.md
 - CHAT-1226-SRV-111（着手 2026-12-26） 「今日の一問」の検索欄が iPhone の Chrome で上下に跳ね続けるのを直す（プレビューで止まる）／判断: 本番に入れてよいか（`/calendar/` と `/quiz/` の両方が入る）。iPhone の Chrome で、確認用の2ページを見る https://github.com/retroeater/mj/blob/work/1225-srv/docs/logs/CHAT-1226-SRV-111.md
+- CHAT-1226-HTK-01（着手 2026-12-26） 放送対局（live/）の「年」の絞り込みを対局の年にし、★の絞り込みに実況・解説を含め、「戻る」で先頭に戻る揺れを直す（#825）／判断: 案9（「年」を対局の年に）と案15（★に実況・解説も）を本番に入れてよいか。よければ `マージ可 CHAT-1226-HTK-01`。テスト・自己レビューは通… https://github.com/retroeater/mj/blob/work/1226-htk/docs/logs/CHAT-1226-HTK-01.md
 - CHAT-1225-MTI-02（着手 2026-12-25） Mつく（/mtsuku/）の説明文に「Mつく」の語を入れ、指名回数ランキングを足す（プレビューで止まる）／判断: cloudflare へマージしてよいか https://github.com/retroeater/mj/blob/work/1225-mti/docs/logs/CHAT-1225-MTI-02.md
 - CHAT-1225-JWI-10（着手 2026-12-25） WRC・WRC-R の最高到達に「トーナメント」シートの対局者も使い、ベスト8・ベスト16の欠けをなくす／判断: マージしてよいか。最高到達が変わるのは WRC 19名・WRC-R 3名で見込みどおり、段が下がる人は0。一言は消えた。よければ「マージ可 CHAT-1225… https://github.com/retroeater/mj/blob/work/1225-jwi-bracket/docs/logs/CHAT-1225-JWI-10.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
