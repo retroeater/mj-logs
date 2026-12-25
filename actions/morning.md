@@ -1,7 +1,7 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 03:45 JST（見た範囲: 2026-12-25 01:45 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: schedule（main）
+- 書き出した時刻: 2026-12-26 04:05 JST（見た範囲: 2026-12-25 02:05 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
@@ -24,6 +24,7 @@
 - 2026-12-25 23:41 fetch-redirect-counts.yml failure（workflow_dispatch・work/1225-xpi）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51801395027
 - 2026-12-25 23:45 check-assets.yml failure（workflow_dispatch・work/1225-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51801806054
 - 2026-12-26 00:29 regenerate-page.yml failure（workflow_dispatch・work/1226-htk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51807324648
+- 2026-12-26 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/51833111205
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -59,11 +60,9 @@
 ## 9. 開いている常設 issue（ラベル「種類: 常設」。行頭の【新】は見た範囲に開いた・開き直した・コメントが付いたもの。最終更新は issue の更新日〈JST〉）
 
 - 【新】#832 サイト横断の平仄（文言・配色・部品・押した反応）: SRV への連絡先（最終更新 2026-12-26） https://github.com/retroeater/mj/issues/832
-- 【新】#829 役満の在籍者以外の動画（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/829
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
-- 【新】#691 /live の掲載の保留（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/691
-- 【新】#679 ログ: 毎日確かめる投稿（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/679
+- 【新】#691 /live の掲載の保留（最終更新 2026-12-26） https://github.com/retroeater/mj/issues/691
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/545
@@ -81,9 +80,7 @@
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。行頭の【新】は取得日に初めて現れたエントリ〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
 - ページの最新のエントリ: 2026-12-22（読めた総数 392件）
-- 2026-12-22 プロジェクト同士でメッセージをやり取りできるようになりました https://claude.com/ja/changelog/projects-can-message-each-other
-  - 分類: 段階 ベータ版／製品 Claude・Claude Code／機能 プロジェクト／プラン 個人
-  > あるプロジェクトから他のプロジェクトにメッセージを送信できるようになりました。Pro、Max、Ultra プランでベータ版として提供しています。
+- なし
 
 ## 12. Claude の公式ブログ（https://claude.dev/rss.xml の RSS。公開日が取得日〈JST〉の3日前以降の記事を古い順に。行頭の【新】は取得日に初めて現れた記事〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はフィードの最新の記事の日付と読めた総数。「なし」は対象の記事なし、「取得できず」は取れなかった日）
 
@@ -129,8 +126,8 @@
 
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 941件（A 10・B 28・C 74・D 10・E 183・G 286・H 324・I 2・Q 4・Z 20）（2026-12-25 の時点）
 - 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-25 の時点）
-- /live の掲載の保留: 7件（2026-12-25 の時点） https://github.com/retroeater/mj/issues/691
-- ログの毎日確かめる投稿: 11件（2026-12-25 の時点） https://github.com/retroeater/mj/issues/679
+- /live の掲載の保留: 8件 https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 0件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 1,322件（うち今日以降 454件）（2026-12-25 の時点）
 - 帰り道の新しい回（「掲載」が空）: 0件（2026-12-25 の時点）
 - 女流勉強会の新しい回（「掲載」が空）: 0件（2026-12-25 の時点）
@@ -141,14 +138,14 @@
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 
-- 11件（うち直近24時間 0件、本文・リンクに語が見つからない 0件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51648749576
+- 0件（うち直近24時間 0件、本文・リンクに語が見つからない 0件）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51833111205
 
 ## 17. 脅威情報（直近72時間に公開・更新された項目の件数。情報源は番号で書き、中身はここに書かない。取得は run-daily.yml のジョブ xcyber。「取得できず」は取れなかった日で、0件とは別）
 
 - 情報源1: 直近72時間 1件・一番新しい項目 2026-12-24（全269件）
-- 情報源2: 直近72時間 1件・一番新しい項目 2026-12-22（全30件）
+- 情報源2: 直近72時間 0件・一番新しい項目 2026-12-22（全30件）
 - 情報源3: 直近72時間 0件・一番新しい項目 2026-12-09（全10件）
 - 情報源4: 直近72時間 0件・一番新しい項目 2026-12-18（全20件）
 - 情報源5: 直近72時間 0件・一番新しい項目 2026-12-18（全100件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51648749576
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/51833111205
