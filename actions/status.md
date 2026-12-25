@@ -1,7 +1,7 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 00:40 JST
-- 書き出した実行の契機: workflow_dispatch（main）
+- 書き出した時刻: 2026-12-26 03:45 JST
+- 書き出した実行の契機: schedule（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
 
