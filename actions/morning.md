@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 18:47 JST（見た範囲: 2026-12-24 16:47 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 18:54 JST（見た範囲: 2026-12-24 16:54 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -41,7 +41,6 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SEO-50.md
-- CHAT-1225-YTA-10.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-YTA-10.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -94,6 +93,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
+- CHAT-1225-YTA-10（着手 2026-12-25） 選手の個別ページの「番組」の面に、番組「役満」の動画も出す（マージの手前で止まる）／判断: この形で公開してよいか。よければ `マージ可 CHAT-1225-YTA-10` と書く。見てほしいのは、役満の行の題名がスマホで10字ほどで切れ、役名が見え… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-YTA-10.md
 - CHAT-1225-TTK-06（着手 2026-12-25） TTK-05 の続き。トップの「新着」から書籍を外し、優勝者の丸い写真を 64px にする（プレビューで止まる）／判断: この形でマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-TTK-06.md
 - CHAT-1225-OKK-05（着手 2026-12-25） CHAT-1225-OKK-04 をマージし、鳳凰戦・WRCリーグ・WRC-Rリーグのトップにも保持者の行を出し、個人成績の決定戦の結果を鳳凰戦と女流桜花でそ…／判断: WRCリーグ・WRC-Rリーグの保持者の行の文字。今の「現タイトルホルダー・第19期 決勝の結果」は、360px と 375px で小さい字が折れ、名前を含め… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-OKK-05.md
 - CHAT-1225-MTI-02（着手 2026-12-25） Mつく（/mtsuku/）の説明文に「Mつく」の語を入れ、指名回数ランキングを足す（プレビューで止まる）／判断: cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-MTI-02.md
