@@ -119,23 +119,20 @@ Chat-Ref: CHAT-1225-WHI-02
 ### マージ
 - 2026-12-25 17:12 JST に平野さんから「マージ可 CHAT-1225-WHI-02」を受けた。`origin/cloudflare` を取り込み（衝突なし）、テストをやり直した
 - 撮り比べの画像のフォルダは消した（見るときはコミット f277548795）
+- 取り込んだ後のテスト: mj-hit 25件・mj-ask 461件・JS 709件・Python 222ファイル4639件すべて成功。check-assets run 51753213774 成功（0a0c99025c）
+- cloudflare への push: `6b3cd96a8a..0a0c99025c`。Workers Builds の mj・mj-ask・mj-hit は success
+- マージ後の自動の再生成（run 51753488990、成功）の差は `scripts/page_reads.json` の1行だけ（fe0778ff04）
+- 本番の `/wayhome/`・`/wayhome/kf3RaFtz8o8.html`・`/mtsuku/`・CSS・JS を取得し、中身がマージした版と一致した（部品の版の印を除く）
 
 ## 報告
-- 状態: 判断待ち
+- 状態: 完了
 - ブランチ: work/1225-whi
-- ログ: https://github.com/retroeater/mj/blob/work/1225-whi/docs/logs/CHAT-1225-WHI-02.md
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-WHI-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-whi
-- 確認用URL: プレビューあり（URL は最終報告）。`/wayhome/` と `/wayhome/kf3RaFtz8o8.html` を確認。印: 一覧の冒頭の大会名「第2期昇龍戦」に下線が付く
-- マージ: 未（平野さんの判断待ち）
+- 確認用URL: 本番の https://ryoei.pro/wayhome/ （印: 冒頭の大会名「第2期昇龍戦」に下線が付く）
+- マージ: 済（0a0c99025c）
 - issue: #827
-- 判断が必要なこと:
-  - マージしてよいか（390px の一覧の長さ 15323 → 4803px、冒頭の下端 656 → 530px）
-  - スマホの実機で見てほしい所（プレビューの `/wayhome/`）
-    1. 開いた直後: 写真の左右が切れず全体が見え、その下の黒い地に名前とボタンが並ぶ
-    2. 冒頭の下線の大会名を押す: 最新話（山脇千文美さんの回）のページが開く。隣の丸い写真やボタンが代わりに反応しない
-    3. 一覧を下へ送る: 左に写真、右に日付・大会名・選手名の行が並び、字が小さすぎず、狙った行を押せる
-    4. 検索欄に「山脇」と打つ: 最新話の行が出る。×で消すと、その行が消えて元の一覧に戻る
-    5. 各話のページで左上の丸い矢印を押す: 写真の上でも見分けられ、一覧に戻る
+- 判断が必要なこと: なし（回答: マージ可）
 - 未確認の項目:
   - 実機の Safari・Chrome での見え方と押し心地（Chromium と WebKitGTK で代えた）
   - 仮置き: スマホの幅の境を 617px にした（PC の狭い窓の 618〜632px は、直す前と同じ大きなカードの1列のまま）

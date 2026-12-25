@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 17:20 JST（見た範囲: 2026-12-24 15:20 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 17:24 JST（見た範囲: 2026-12-24 15:24 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -24,7 +24,11 @@
 - 2026-12-25 13:33 check-assets.yml failure（workflow_dispatch・work/1225-okk-top）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51725237911
 - 2026-12-25 13:44 research-candidates.yml failure（workflow_dispatch・work/1225-cap-prev）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51726563023
 - 2026-12-25 17:15 regenerate-page.yml cancelled（workflow_dispatch・work/1225-okk-top）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51753723497
-- 2026-12-25 17:20 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/51754248870
+- 2026-12-25 17:21 research-candidates.yml failure（workflow_dispatch・work/1225-cap-fix）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51754437071
+- 2026-12-25 17:23 research-candidates.yml in_progress（workflow_dispatch・work/1225-cap-fix） https://github.com/retroeater/mj/actions/runs/51754687685
+- 2026-12-25 17:23 research-candidates.yml pending（workflow_dispatch・work/1225-cap-fix） https://github.com/retroeater/mj/actions/runs/51754690178
+- 2026-12-25 17:23 regenerate-page.yml in_progress（workflow_dispatch・work/1225-ttk） https://github.com/retroeater/mj/actions/runs/51754704473
+- 2026-12-25 17:23 update-sns-book.yml in_progress（workflow_dispatch・work/1225-ttk） https://github.com/retroeater/mj/actions/runs/51754706960
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -41,8 +45,10 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1225-CAP-09.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-CAP-09.md
+- CHAT-1225-LGK-05.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-LGK-05.md
 - CHAT-1225-OKK-05.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-OKK-05.md
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SEO-50.md
+- CHAT-1225-TTK-06.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-TTK-06.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -95,8 +101,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1225-WHI-02（着手 2026-12-25） 帰り道の一覧とスマホの冒頭の見た目を直し、プレビューで止まる（案5・7-A・8）／判断: マージしてよいか（390px の一覧の長さ 15323 → 4803px、冒頭の下端 656 → 530px） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-WHI-02.md
-- CHAT-1225-TTK-05（着手 2026-12-25） トップの「お知らせ」「書籍」「番組」「記事」を1つの面「新着」にまとめ、タイトル戦の優勝の結果を自動で載せる（プレビューで止まる）／判断: この形でマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-TTK-05.md
+- CHAT-1225-TTK-05（着手 2026-12-25） トップの「お知らせ」「書籍」「番組」「記事」を1つの面「新着」にまとめ、タイトル戦の優勝の結果を自動で載せる（プレビューで止まる）／判断: この形でマージしてよいか〈続きらしい指示: CHAT-1225-TTK-06〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-TTK-05.md
 - CHAT-1225-OKK-04（着手 2026-12-25） 大会トップに「歴代優勝者」「放送対局」の行、女流桜花トップに現女流桜花の行と所属選手のボタンを足し、AI 検索の期の結果を「優勝」にそろえる／判断: マージしてよいか（人数・値の突き合わせはすべて一致、許可一覧の外の生成物の変化は無し）〈続きらしい指示: CHAT-1225-OKK-05〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-OKK-04.md
 - CHAT-1225-MTI-02（着手 2026-12-25） Mつく（/mtsuku/）の説明文に「Mつく」の語を入れ、指名回数ランキングを足す（プレビューで止まる）／判断: cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-MTI-02.md
 - CHAT-1225-JWI-09（着手 2026-12-25） WRC・WRC-R・JPMLリーグのランキングで、「期平均」を「出場期数」に入れ替える／判断: この変更を本番に出してよいか。WRC・WRC-R のランキングと部門別で、期平均が出場期数に替わる。ほかの8部門と、鳳凰戦・女流桜花は変わらない https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-09.md
