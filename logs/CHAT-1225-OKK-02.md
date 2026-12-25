@@ -65,13 +65,87 @@ Chat-Ref: CHAT-1225-OKK-02
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ論点の open issue は #234・#744 のほかに無し（#702 はレーダーチャートで別件）。#234 に他セッションの着手中は無く、着手中のコメントを書いた。冒頭の雛形の行の欠けは無し
+- 作業ブランチは平野さんの許可で `work/1225-okk-rank`（セッションの既定の `claude/…` は使っていない）
+- 決定は docs/decisions/houou.md（8・11・16 と、記録だけの 5・6・19）、仕様は docs/notes/ouka-top.md・jwrc-top.md・league-pages-compare.md、部門の数は `llms.txt` と docs/notes/static-generation.md に書いた
+
+### 実装
+
+- 8: 成績 JSON を書くときに、「タイトル」シートの1位の期だけ結果を「優勝」に替える（`with_wins()`）。色は決定戦と同じ金。通算・リーグのグラフの吹き出しも同じ字
+- 11: `ranking.WINS`（優勝回数）。URL は `ouka/ranking/win-count/`、格子だけ「優勝」。個人成績の「部門別」と AI 検索の部門にも足した
+- 16: `Contest.moves`（女流桜花・WRC・WRC-R）。最新の期を除いた行で同じ計算をした全件の順位と比べる（`previous_ranks()`）
+- AI 検索: 「優勝回数のランキング」だけ新しい部門で答え、「いちばん多く優勝したのは誰」などは今までどおり歴代優勝者のデータで答えるよう指示文に1文足した
+
+### 突き合わせ
+
+- 優勝回数: 仲田加南4・魚谷侑未4・清水香織3・二階堂亜樹2・吾妻さおり2・古谷知美1・宮内こずえ1・川原舞子1・白銀紗希1・高宮まり1（計10名、第21期終了時点）。指示文と一致
+- 通算の動き（第19期→第20期）: 黒沢咲 ↑1（3位）・二階堂亜樹 ↓1（4位）・山脇千文美 ↑1（5位）・楠原遊 ↑5（12位）・吾妻さおり ↑5（13位）。指示文と一致
+- 優勝のチップ: 変わったのは9名・19行。高宮まり（第21期）は成績の行がまだ無く、#744 の後の再生成で出る
+- 新旧の比べ（compare_ref=origin/cloudflare の dry_run）: run 51699993357 で差分193件、すべて許可一覧の中（ouka/・jwrc/ranking/・wrcr/ranking/・workers/ask/data-ouka.json）。鳳凰戦・JPMLリーグ・pro/ は差分なし。最強戦（雛形を共有）は run 51700683815 で差分なし
+- 作業ブランチでの再生成: run 51700681444、読み上げの直しの後に run 51702242692
+
+### 見た目
+
+- 画像は `docs/logs/CHAT-1225-OKK-02/`（players＝仲田加南・total＝通算・wins＝優勝回数・jwrc・wrcr、360/1280 × light/dark と、360 の字 200%）
+- 最初の形では、幅 360px で見出しの「順位」が2行に折れ、字 200% で期浮き率の表が横に20px はみ出した。隣の欄の空きを詰め、動きの字の大きさに 15px の上限を付けて直した
+- 直した後（Chromium。文字は html の font-size で拡大）: 360・390px × 100・130・150・200% × 9ページで横のはみ出し無し。字 200% では名前が縦に折り返して行が高くなるが、これは変更前からの形（360px・通算の行の高さは最大 153px → 249px。期浮き率は前後とも最大 249px）
+- WebKit（WebKitGTK）: 390px の通算・優勝回数（暗）・仲田加南の個人成績は崩れ無し。文字だけ2倍（`text=2`、px の字も拡大）では、390px の期浮き率の表が右の余白に 8px 出る（ページは横に動かない）。360px では期浮き率が22px、通算が4px はみ出す。変更前は360px でも期浮き率ははみ出さなかった。1.5倍でははみ出さない
+
+### テスト
+
+- 生成物のコミットの後に全件: Python 4607件（skip 1）・ページの JS 697件・workers/ask 440件、すべて成功
+- 直す前のコードに新しい test_league_pages.py を当てると14件が落ちる（FAIL 3・ERROR 11）
+- 期待値を変えたもの: 8部門→9部門（test_league_pages.py・ouka.test.mjs・direct.test.mjs）、表の雛形の引数（test_jpml_pages.py）。どれも部門と欄を足す決定による
+- check-assets.yml の手動実行: run 51701648267 success（読み上げの直しの前）。直しの後は run 51702386573 success
+
+### ほかの作業ブランチとの衝突（`git merge-tree`）
+
+- コードの衝突を増やしたものは無し。`work/1225-jwi` とは docs/decisions/houou.md・docs/notes/league-pages-compare.md・docs/notes/static-generation.md（表の隣り合う行）だけ（`league_pages.py`・`style.css` は自動で合わさる）。合わせた後のテストは流していない
+- `origin/cloudflare` を1回取り込んだ（衝突なし）
+
+### 自己レビュー（2往復）
+
+| 指摘 | 扱い |
+|---|---|
+| 読み上げが「10つ上がった」になる（`move_html()`） | 直した（c89efbdc15。10以上は「10位分上がった」） |
+| 記録ごとの部門で、前の期から載っている選手の行も「初めて順位が付いた」と読む | 直した（同。「新しい記録」） |
+| 「8部門」の記述の残り（ouka-top.md・static-generation.md） | 直した（同） |
+| 記録ごとの部門の比べ方を指示が決めていない | 仮置きとして報告 |
+| AI 検索の期の結果は「決定戦」か空のまま | 判断が必要なことへ |
+| 字 200% の変更前との比べ | 上の「見た目」に測った数を書いた |
+| `work/1225-jwi` との docs の衝突 | 上の節に書いた |
+| 書き方の提案3件 | 見送り（動きに影響しない） |
+| 2回目: static-generation.md の「14」は誤りで、HTML の実数は13 | 直した。jwrc・wrcr の「13」（実数は各12）はこの作業の前からの記述で、触っていない |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1225-okk-rank
+- ログ: https://github.com/retroeater/mj/blob/work/1225-okk-rank/docs/logs/CHAT-1225-OKK-02.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk-rank
+- 確認用URL: プレビューあり（URL は最終報告）。見るページは `ouka/ranking/total/`・`ouka/ranking/win-count/`・`ouka/players/?name=仲田加南`・`jwrc/ranking/total/`・`wrcr/ranking/total/`。この版の印: 女流桜花の通算ランキングの3位 黒沢咲に「↑1」、格子の右下に「優勝」
+- マージ: 未（平野さんの判断待ち）
+- issue: #234
+- 判断が必要なこと:
+  - マージしてよいか（指示の値との突き合わせはすべて一致、許可一覧の外の変化は無し）
+  - AI 検索で期の結果を答えるとき、優勝した期も「決定戦」（桜花として防衛した期は空）のままにしてある。「場所で食い違わない」に合わせて「優勝」にするか。推奨は別の指示で直す（答えの文が変わり、本番の答えでの確かめが要るため）
+- 未確認の項目:
+  - 仮置き: 期最高・節最高・連続の部門（1人が何行も載る）の動きは、選手でなく同じ記録どうしで比べた。新しい記録の行は「初」になり、前の期から載っている選手にも付く（例: WRCリーグの期最高の末続ヒロトシ）
+  - 仮置き: 優勝回数の URL は `win-count`。読み上げは「1つ上がった」、10以上は「10位分上がった」、記録ごとの部門の「初」は「新しい記録」
+  - 仮置き: AI 検索は「優勝回数のランキング」と聞かれたときだけ新しい部門で答え、「いちばん多く優勝したのは」は歴代優勝者のデータで答える。実際の AI の答えは確かめていない（プレビューか本番で、この2つを聞けば済む）
+  - 文字だけを2倍にした WebKit では、幅 360px で期浮き率の表が22px、通算が4px 横にはみ出す（変更前は、期浮き率もはみ出さなかった）。1.5倍までと、Chromium の 200% でははみ出さない
+  - `work/1225-jwi` と合わせた後のテスト（コードの衝突は無く、docs 3件だけ衝突する。後からマージする側で両方残す）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj bdc82159）: https://github.com/retroeater/mj-logs/tree/main/guide/bdc82159
+ガイド文書（この版を写した時点の最新、mj 365cc33f）: https://github.com/retroeater/mj-logs/tree/main/guide/365cc33f
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/bdc82159/docs/notes/chat-side-operations.md
-- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/752431c2.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/365cc33f/docs/notes/chat-side-operations.md
+- 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/26f297ed.md

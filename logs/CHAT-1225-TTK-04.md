@@ -93,7 +93,7 @@ CHAT-1225-TTK-03 の段2は、「タイトル戦」シートの麻雀最強戦�
 ### 自己レビューと検査
 
 - レビュー1回（重要なし、軽微3）: `ask-worker.md` の「〈日本シリーズは年〉」と import の並びを直した。「在籍していない優勝者の獲得タイトルの答え」は影響として報告に書く
-- 検査: Python 4,594件 OK（1 skip）、node ページ685件・mj-ask 439件 pass。check-assets は @@CA@@
+- 検査: Python 4,594件 OK（1 skip）、node ページ685件・mj-ask 439件 pass。check-assets は 5f3e3ab365 で success（run 51702157673）
 
 ## 報告
 
