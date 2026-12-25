@@ -58,6 +58,69 @@ Chat-Ref: CHAT-1225-JWI-09
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+### 着手前の確認
+
+- 同じ Chat-Ref のコミットなし。JWI-06 は cloudflare にマージ済み（bd35aa3c3a）。雛形の行の欠けなし。#788 は open
+- 前提の人数を今の生成物で数え直し、一致: WRC は20期3名・10期以上52名、WRC-R は8期13名・5期以上52名
+
+### 作り
+
+- 部門: `scripts/lib/ranking.py` の `PASS_DIVISIONS` の2番目を「出場期数」に替え、`season_count()`（合計のある期の数。名前の面の「出場 n期」と同じ条件）を足した。1期だけの人は `FLOORS` で外す（部門別のタブには「1期」と出て、順位は付かない）。値は「20期」
+- ページ: `ranking/term-count/`。`ranking/total-per-term/` のページは WRC・WRC-R で消し、`ranking/total/` への 301（末尾スラッシュの有無の両方）にした。docs/notes/redirects.md の一覧に4行。JPMLリーグは転送なし
+- 順位の動き: 今ある仕組みをそのまま通る。前の期に1期だけで表に載らなかった人も順位を持つので、「初」でなく「↑n」になる（ほかの部門と同じ）
+- AI 検索: `JWRC_DIVISIONS` を替え、WRC・WRC-R・JPML の指示文に「出場回数」「長く出ている」は 出場期数 と足した
+- サイトマップ・`llms.txt`・文書（jwrc-top・wrcr-top・jpml-top・league-pages-compare・houou-top・redirects）を合わせ、#788 にコメントした
+- 期平均の計算は鳳凰戦・女流桜花が使うので残した
+
+### 確かめ
+
+- dry_run（鳳凰戦・女流桜花・JPML・WRC・WRC-R の5大会と検索データ、cloudflare のコードとの比べ付き。run 51726773188）: 変わるのは WRC・WRC-R と `data-jwrc.json`・`data-wrcr.json` だけ。鳳凰戦・女流桜花・JPML は0件。生成の失敗なし。本実行は run 51727109431
+- ほかの8部門の順位・選手・値・順位の動き: cloudflare と同じ（WRC・WRC-R とも全行）。成績 JSON 537件で、入れ替えた部門のほかの変化0件、「出場 n期」との食い違い0件。検索データも、部門の入れ替えのほかは同じ
+- 載る人数: WRC 52名（10期まで）、WRC-R 52名（5期まで）。上限の55人に収まる
+- AI 検索（テスト）: 「出場期数の1位は？」は `/jwrc/ranking/term-count/` を出典に答える。「WRCリーグの期平均の1位は？」は「その部門はありません。WRCリーグのランキングの部門は、通算・出場期数・期最高・…です。」
+- 見た目: 360px・390px・1280px の明・暗で横のはみ出し0px、360px の字200% も0px、JS のエラー0件。画像24枚は `docs/logs/CHAT-1225-JWI-09/`（`rank` がランキング、`div` が部門別）
+- プレビュー: 新しいページは 200、旧 URL は4つとも1段で通算へ（`?name=` も引き継ぐ）。鳳凰戦・女流桜花の期平均は 200 のまま
+- テスト: Python 4,639件・ページの JS と Worker 1,243件が成功
+- `check-assets.yml`: run 51727956723、success
+
+### 未マージのブランチとの重なり
+
+- コードの衝突なし。`work/1225-okk-top`（`league_pages.py`・`ask.mjs` を変えている）と `work/1225-cap-prev`（`ask.mjs`）とは、合わせた木で Python・JS・Worker の検査が全部通った。衝突は `docs/decisions/houou.md` の追記どうしだけ
+
+### 差分の自己レビュー（新しい文脈のサブエージェント、1回）
+
+要修正0。直したのはコメントと文書だけなので、2回目は行っていない。
+
+| 指摘 | 扱い |
+|---|---|
+| 軽微: `test_wrcr_pages.py` のコメントに期平均が残る | 直した |
+| 軽微: 第1期に候補が0件になる例に出場期数が無い（コメント2か所と jpml-top.md） | 直した |
+| 提案: 1回目の Claude が期平均を別の部門に読み替えると、その部門で答える。マージの後に本番で聞く | 未確認の項目に書いた |
+| 提案: 301 の4行の検査を足す | 見送り（`test_redirects_inventory.py` が一覧と照合し、行が消えると落ちる） |
+| 提案: `whole_ties` の仮置きを決定の記録にも書く | 書いた |
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1225-jwi-seasons
+- ログ: https://github.com/retroeater/mj/blob/work/1225-jwi-seasons/docs/logs/CHAT-1225-JWI-09.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-jwi-seasons
+- 確認用URL: プレビューあり（URL は最終報告）。見るページは `jwrc/ranking/term-count/`・`wrcr/ranking/term-count/` と、個人成績の「部門別」。印は、部門の2番目が「出場期数」で、WRC の1位が20期の3名（小車祥・新谷翔平・藤本哲也）。画面の画像は `docs/logs/CHAT-1225-JWI-09/`
+- マージ: 未（平野さんの判断待ち）
+- issue: #788（JPMLリーグにも入ることと、第1期・第2期の出方をコメントした）
+- 判断が必要なこと:
+  - この変更を本番に出してよいか。WRC・WRC-R のランキングと部門別で、期平均が出場期数に替わる。ほかの8部門と、鳳凰戦・女流桜花は変わらない
+- 未確認の項目:
+  - 仮置き: 新しい URL は `term-count/`／ほかの案: `appearances/` など／戻し方: `scripts/lib/league_pages.py` の `RANKING_SLUGS`（公開の後に変えると転送が要る）
+  - 仮置き: JPMLリーグで第2期の後に2期の人が55人を超えたら、切らずに全員を出す（通過回数と同じ。今のままだと0件になって生成が止まる）／ほかの案: 該当者なしにする／戻し方: `JPML` の `whole_ties`
+  - 仮置き: AI 検索で「出場回数」「長く出ている」も出場期数として読む／ほかの案: 「出場期数」だけ／戻し方: `workers/ask/src/ask.mjs` の3つの指示文
+  - AI 検索の答えはテスト（Claude の返事は作り物）で確かめた。マージの後に本番で「WRCリーグの出場期数の1位は？」「WRCリーグの期平均の1位は？」を聞いて確かめる（Code がマージのときに行う）
+  - docs/notes/redirects.md の「入れた日」は 2026-12-25 と書いた。マージが別の日なら、マージのときに直す
+  - iPhone・Android の実機では見ていない
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
