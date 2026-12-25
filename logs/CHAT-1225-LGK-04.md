@@ -100,18 +100,35 @@ Chat-Ref: CHAT-1225-LGK-04
 | `log/shops.json` の形が変わると pro/ の生成が止まる | 意図どおり（ほかの生成物が読めないときと同じ扱い。形の変化は `test_pro_log.py` が落ちて気づく） |
 | `RUN_LAST` のコメントに log/ を足す（提案） | 見送り（順は今のままで合っており、動きに影響しない） |
 | `scripts/page_reads.json` に log/ が無い（提案） | 対応不要（次の全ページの生成で自動で入る） |
+- 3. マージ: check-assets（run 51725846548）は success、cloudflare を取り込んだ後の検査も同じ件数で全件通過。`check_before_merge.py merge` を通して push（929170eb8a）
+  - Workers Builds は `mj`・`mj-hit` とも success。本番の2人のページに面が出て（1,305店・1,682件／354店・637件。本番の `log/shops.json` を数えた値と同じ）、ほかの選手のページ（1人を抜き取り）には無い。`assets/hit.min.js` も新しい版
+  - 受け口: 一覧に無い名前 `log-nope` は 400、`log-geo` は 204。この確かめで、2026-12-25 の `log-geo` に1件混ざった。ほかの5つの名前は本番へ送っていない（同じ一覧に入っていることは検査で確かめた）
+- #826 の案6・案7 の行を直し、#826・#550 にコメントした
 
 ## 報告
 
-- 状態: 対応中
+- 状態: 完了
+- ブランチ: work/1225-lgk
+- ログ: https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-LGK-04.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-lgk
+- 確認用URL: 本番の https://ryoei.pro/pro/ikuo.tanioka.22/ と https://ryoei.pro/pro/ryoei.hirano.30/ 。この版の印: 「記事」の下に「ログ」の面があり、「谷ろぐ 1,305店・1,682件」「らのログ 354店・637件」と出る
+- マージ: 済（929170eb8a）
+- issue: #826（案6・案7 の行を直した。残りの採用の案があるので開いたまま）・#550（コメントのみ）
+- 判断が必要なこと: なし
+- 計測の名前: `log-open`・`log-search`・`log-geo`・`log-map`・`log-x`・`pro-log`（数え方は経過の表）。本番の確かめで `log-geo` に1件混ざった（2026-12-25）
+- /about/ の文: 直していない（今の文のままで合っている）
+- 未確認の項目:
+  - 仮置き: log/ に新しい投稿が入ってから、次に pro/ を作り直すまでは、面の件数が log/ より少ないことがある
+  - 実機の iPhone では見ていない（WebKitGTK で代えた）
+- エラー: なし
 
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj ed78d55e）: https://github.com/retroeater/mj-logs/tree/main/guide/ed78d55e
+ガイド文書（この版を写した時点の最新、mj 03d8ec13）: https://github.com/retroeater/mj-logs/tree/main/guide/03d8ec13
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/ed78d55e/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/03d8ec13/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/9cd44950.md
