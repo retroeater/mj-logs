@@ -71,13 +71,61 @@ Chat-Ref: CHAT-1225-OKK-07
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 「指示」欄の末尾は指示文の最後の行と一致。同じ Chat-Ref のコミット無し。同じ論点の open issue は #702 だけで、他セッションの着手中は無し。#702 に着手中を書いた。照合用の値と人数は、着手時の生成物から計算してもすべて一致
+- 作ったもの
+  - `scripts/lib/league_pages.py`: `Contest.radar`（4大会）・`RADAR_FLOOR`（5期・25節）・`radar_axes()`・`add_radar()`・`deviations()`。成績 JSON の `divisions.radar` に6つの偏差値、ページの `league_divisions` に軸の名前と条件
+  - `assets/league.js` の `radarView()` と `style.css` の `.mj-league-radar*`
+  - 検査: Python 6件（計算・全員が同じ値・外枠を超える値・5期25節の境目・鳳凰戦も同じ条件・通過率の軸・JPMLリーグには無い）、JS 5件（位置・外枠と中心で止める・50の線・読み上げと部門の並び・条件に届かない選手）
+- 再生成（`regenerate-page.yml`、作業ブランチ。`houou_pages ouka_pages jwrc_pages wrcr_pages jpml_pages`）: 1回目は対象の名前の書き間違い（`houou`）で止まり、直して成功。cloudflare を取り込んだ後にもう一度流し、差は出なかった
+- 生成した結果の突き合わせ: 対象は鳳凰戦557・女流桜花94・WRCリーグ132・WRC-Rリーグ51で、表と一致。表の6人の値も小数1桁まですべて一致
+- cloudflare との差分: 生成物は4大会の `players/index.html` と、対象の選手の成績 JSON（834件）だけ。成績 JSON から偏差値を除くと、変化は0件。許可一覧の外の変化は無し
+- 画像（`docs/logs/CHAT-1225-OKK-07/`、15枚）: 横のはみ出し0、図の外に出た字0、JS の例外0。図の下の1行・条件に届かない選手の1行とも、360px で1行。字の大きさ 200% では、図の下の1行は折り返し、図の中の部門名は大きくならない（今の「通算」のグラフと同じ。すぐ下の行に同じ部門名が大きく出る）
+- 全件テスト（取り込みと再生成の後）: Python 4,675件（skip 1）・ページの JS 712件・Worker `ask` 472件、すべて成功
+- check-assets.yml（f0c5858685）: success
+
+### 自己レビュー（2回。2回目は説明の文を短くした直しだけ）
+
+| 指摘 | 扱い |
+|---|---|
+| 要修正は2回とも無し | — |
+| 説明の文と、条件に届かない選手の1行が 360px で2行に折れる | 直した（2117bdd01d） |
+| 字の大きさ 200% で図の中の部門名が大きくならない | 見送り（上の画像の項のとおり、今のグラフと同じ） |
+| 集計に載らない選手を 0 とみなす分岐の検査が無い | 意図どおり（節の浮きが一度も無い選手は `test_only_players_over_both_floors` の乙が通る） |
+| 鳳凰戦の明るい配色は見本より赤い | 「未確認の項目」の仮置きに書いた |
+| 説明の文に「の中」を戻すと母集団が読み取りやすい | 見送り（360px で1行の幅がもう無い） |
+
+### 取り込みと未マージのブランチ
+
+- cloudflare を1回取り込んだ（衝突なし）
+- `work/1225-jwi-seasons`（CHAT-1225-JWI-09、期平均を出場期数に替える）が同じファイルを変えている。試しに合わせると、コードは自動で合わさり、全件テストも通った（Python 4,678件・JS 712件・ask 473件）ので止まらなかった。重なるのは docs/decisions/houou.md の追記と、WRCリーグ・WRC-Rリーグの生成物（成績 JSON と `players/index.html`）。後からマージする側で再生成が要る。軸は部門の名前で決めるので、部門が入れ替わっても図は変わらない
+
+## 報告
+
+- 状態: 判断待ち
+- ブランチ: work/1225-okk-radar
+- ログ: https://github.com/retroeater/mj/blob/work/1225-okk-radar/docs/logs/CHAT-1225-OKK-07.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-okk-radar
+- 確認用URL: プレビューあり（URL は最終報告）。画像は https://github.com/retroeater/mj/tree/work/1225-okk-radar/docs/logs/CHAT-1225-OKK-07 。見るページは `ouka/players/?name=魚谷侑未&view=division`・`houou/players/?name=HIRO柴田&view=division`・`jwrc/players/?name=石立岳大&view=division`・`wrcr/players/?name=早川健太&view=division`
+- マージ: 未（指示どおり判断待ち）
+- issue: #702
+- 判断が必要なこと:
+  - 画像を見て、このままマージしてよいか。推奨はマージ（値と人数は照合用の表とすべて一致し、偏差値のほかのデータは変わっていない）
+- 未確認の項目:
+  - 仮置き: 図の色は、明るい配色で鳳凰戦が鳳凰位の濃い赤、女流桜花が桜花のピンク、大会の色の無い WRCリーグ・WRC-Rリーグは女流桜花と同じピンク。暗い配色は4大会とも同じ明るいピンク／ほかの案: 4大会とも同じピンクにする／戻し方: `style.css` の `--mj-league-radar` を1か所の値にする
+  - 仮置き: 図の下の1行は、指示の例だと 360px で2行に折れるので「偏差値（破線が平均の50。5期・25節以上の選手）」に、条件に届かない選手の1行は「レーダーチャートは出場5期・25節以上で表示します」に短くした／ほかの案: 例の文のまま2行にする／戻し方: `assets/league.js` の `radarView()` の文を替える
+  - `work/1225-jwi-seasons` と WRCリーグ・WRC-Rリーグの生成物が重なる。後からマージする側で、取り込みの後に再生成する
+  - iPhone の Safari での見え方（確かめたのは Chromium だけ）
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
+ガイド文書（この版を写した時点の最新、mj 915f8f9d）: https://github.com/retroeater/mj-logs/tree/main/guide/915f8f9d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md

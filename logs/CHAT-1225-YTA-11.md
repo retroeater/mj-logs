@@ -90,6 +90,12 @@ Chat-Ref: CHAT-1225-YTA-11
 
 - 要修正なし。任意4件: ①公開から30日を過ぎて Y にした動画はトップに出ない → `## 報告` の手順に書いた ②各話のページを待つかの判定を番組名でしている ③役の欄が空の動画は題が短くなる（今は無い）④役満の行の元が見つからないときのテスト（判定は番組共通）→ ②〜④は今の結果が変わらないので直していない
 
+### マージ（「マージ可」の1行）
+
+- 2026-12-25 20:12 JST に、平野さんの `マージ可 CHAT-1225-YTA-11` を受け取った
+- `origin/cloudflare` を取り込んだ（衝突なし）。テストは Python 4,707件・JS 707件・Worker 502件 OK。cloudflare との差は、個別ページ107件の「番組」の面と、この2つの指示のスクリプト・文書・ログだけ。面のある選手137名・役満の行230行は変わらない
+- 確認用の画像（`docs/logs/CHAT-1225-YTA-10/`・`docs/logs/CHAT-1225-YTA-11/`）を消した
+
 ## 報告
 
 - 状態: 判断待ち
@@ -116,10 +122,10 @@ Chat-Ref: CHAT-1225-YTA-11
 <!-- guide-links -->
 ---
 
-ガイド文書（この版を写した時点の最新、mj 5b193500）: https://github.com/retroeater/mj-logs/tree/main/guide/5b193500
+ガイド文書（この版を写した時点の最新、mj 915f8f9d）: https://github.com/retroeater/mj-logs/tree/main/guide/915f8f9d
 
-- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/CLAUDE.md
-- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/handover.md
-- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/instruction-template.md
-- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/5b193500/docs/notes/chat-side-operations.md
+- CLAUDE.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/CLAUDE.md
+- docs/handover.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/handover.md
+- docs/instruction-template.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/instruction-template.md
+- docs/notes/chat-side-operations.md: https://github.com/retroeater/mj-logs/blob/main/guide/915f8f9d/docs/notes/chat-side-operations.md
 - 使用済みの Chat-Ref 識別子: https://github.com/retroeater/mj-logs/blob/main/chat-ids/5b193500.md
