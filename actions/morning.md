@@ -1,16 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 14:16 JST（見た範囲: 2026-12-24 12:16 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 17:13 JST（見た範囲: 2026-12-24 15:13 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-24 12:58 fetch-redirect-counts.yml failure（workflow_dispatch・work/1224-aiv）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51505012840
-- 2026-12-24 13:02 fetch-redirect-counts.yml failure（workflow_dispatch・work/1224-aiv）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51505594973
-- 2026-12-24 14:00 check-assets.yml failure（workflow_dispatch・work/1224-snu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51513819660
-- 2026-12-24 14:06 check-assets.yml failure（workflow_dispatch・work/1224-cap-weekly）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51514669598
-- 2026-12-24 14:58 check-assets.yml failure（workflow_dispatch・work/1224-srv）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51522250412
 - 2026-12-24 16:52 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51539935774
 - 2026-12-25 00:27 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51614666391
 - 2026-12-25 00:34 regenerate-page.yml failure（push・cloudflare）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51615964252
@@ -28,6 +23,7 @@
 - 2026-12-25 13:27 regenerate-page.yml cancelled（workflow_dispatch・work/1225-okk-top）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51724424693
 - 2026-12-25 13:33 check-assets.yml failure（workflow_dispatch・work/1225-okk-top）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51725237911
 - 2026-12-25 13:44 research-candidates.yml failure（workflow_dispatch・work/1225-cap-prev）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51726563023
+- 2026-12-25 17:12 check-assets.yml in_progress（workflow_dispatch・work/1225-whi） https://github.com/retroeater/mj/actions/runs/51753213774
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -80,24 +76,7 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-24 05:02 JST @claudedevs（投稿） https://x.com/claudedevs/status/2135828462955081861
-  > Claude Code Projects can now message each other.
-  >
-  > Each project has its own context, so when you need something from another one, just ask Claude. It’ll message that project and bring the answer back to your chat.
-  >
-  > Available on Pro, Max and Ultra. https://t.co/JJjXGmjXYz
-  - リンク: https://x.com/ClaudeDevs/status/2135828462955081861/video/1
-- 2026-12-24 05:02 JST @claudedevs（返信） https://x.com/claudedevs/status/2135828464267915491
-  > Claude shows you the first message before it’s sent, and you can turn messaging off for any project in its settings.
-- 2026-12-24 05:03 JST @claudeai（引用） https://x.com/claudeai/status/2135828725987987575
-  > New in Claude widgets on iPhone and Android:
-  >
-  > • Ask Claude Opus 5.6 for a style, and get a widget to match
-  > • Add them to your Lock Screen, Control Center, or the Action button on iPhone
-  > • Change their settings, like city or °F/°C
-  >
-  > Update the Claude app to try them. https://t.co/NMjuTSkEhH
-  - リンク: https://twitter.com/i/status/2132534213522149429
+なし
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。行頭の【新】は取得日に初めて現れたエントリ〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
