@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 20:24 JST（見た範囲: 2026-12-24 18:24 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 20:28 JST（見た範囲: 2026-12-24 18:28 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -24,6 +24,7 @@
 - 2026-12-25 19:25 regenerate-page.yml failure（workflow_dispatch・work/1225-whi）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51770259898
 - 2026-12-25 19:27 run-monthly.yml failure（workflow_dispatch・work/1225-ghf-backup）ジョブ「backup」 https://github.com/retroeater/mj/actions/runs/51770387962
 - 2026-12-25 20:01 regenerate-page.yml failure（workflow_dispatch・work/1225-okk-radar）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51774544106
+- 2026-12-25 20:25 check-assets.yml in_progress（workflow_dispatch・work/1225-lgk） https://github.com/retroeater/mj/actions/runs/51777571370
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
