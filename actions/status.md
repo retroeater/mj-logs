@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 00:15 JST
+- 書き出した時刻: 2026-12-26 00:31 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 00:29 | workflow_dispatch | work/1225-srv | in_progress | #3575（51807261724） |  |
+| 2026-12-26 00:21 | workflow_dispatch | work/1225-srv | success | #3574（51806332328） | 2分05秒 |
+| 2026-12-26 00:19 | workflow_dispatch | work/1225-tds | success | #3573（51806019135） | 1分26秒 |
 | 2026-12-26 00:08 | workflow_dispatch | work/1225-xpi | success | #3572（51804693979） | 2分04秒 |
 | 2026-12-25 23:57 | workflow_dispatch | work/1225-xpi | success | #3571（51803229958） | 1分47秒 |
-| 2026-12-25 23:56 | workflow_dispatch | work/1225-srv | success | #3570（51803162055） | 1分37秒 |
-| 2026-12-25 23:56 | workflow_dispatch | work/1225-xpi | success | #3569（51803136035） | 1分59秒 |
-| 2026-12-25 23:56 | workflow_dispatch | work/1225-lgk | success | #3568（51803127272） | 2分34秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 00:12 | check_run | cloudflare | skipped | #5855（51805117445） | 0分01秒 |
-| 2026-12-26 00:11 | check_run | cloudflare | skipped | #5854（51805106678） | 0分01秒 |
-| 2026-12-26 00:09 | check_run | cloudflare | skipped | #5853（51804844082） | 0分01秒 |
-| 2026-12-26 00:02 | check_run | cloudflare | skipped | #5852（51803930278） | 0分01秒 |
-| 2026-12-26 00:02 | check_run | cloudflare | skipped | #5851（51803925634） | 0分07秒 |
+| 2026-12-26 00:30 | check_run | cloudflare | skipped | #5861（51807437264） | 0分01秒 |
+| 2026-12-26 00:30 | check_run | cloudflare | skipped | #5860（51807380476） | 0分01秒 |
+| 2026-12-26 00:22 | check_run | cloudflare | skipped | #5859（51806417907） | 0分09秒 |
+| 2026-12-26 00:19 | check_run | cloudflare | skipped | #5858（51806098241） | 0分08秒 |
+| 2026-12-26 00:17 | check_run | cloudflare | skipped | #5857（51805766707） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -317,11 +317,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 00:30 | workflow_dispatch | work/1226-htk | in_progress | #1896（51807429517） |  |
+| 2026-12-26 00:29 | workflow_dispatch | work/1226-htk | failure | #1895（51807324648） | 0分30秒 |
+| 2026-12-26 00:16 | workflow_dispatch | work/1225-tds | success | #1894（51805670765） | 2分29秒 |
 | 2026-12-25 23:59 | push | cloudflare | success | #1893（51803532284） | 0分38秒 |
 | 2026-12-25 23:55 | workflow_dispatch | work/1225-tds | success | #1892（51803020073） | 2分42秒 |
-| 2026-12-25 23:41 | workflow_dispatch | work/1225-lgk | success | #1891（51801334585） | 0分36秒 |
-| 2026-12-25 23:35 | push | cloudflare | success | #1890（51800590027） | 3分23秒 |
-| 2026-12-25 22:54 | workflow_dispatch | work/1225-okk-radar | success | #1889（51795506564） | 1分52秒 |
+
+- #1895 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
