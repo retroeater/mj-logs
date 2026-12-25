@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 10:07 JST
+- 書き出した時刻: 2026-12-25 10:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 10:15 | check_run | cloudflare | skipped | #5597（51700196185） | 0分07秒 |
+| 2026-12-25 10:14 | check_run | cloudflare | skipped | #5596（51700061292） | 0分01秒 |
 | 2026-12-25 10:03 | check_run | cloudflare | skipped | #5595（51698645162） | 0分01秒 |
 | 2026-12-25 09:57 | check_run | cloudflare | skipped | #5594（51697842558） | 0分01秒 |
 | 2026-12-25 09:57 | check_run | cloudflare | skipped | #5593（51697836833） | 0分07秒 |
-| 2026-12-25 09:57 | check_run | cloudflare | skipped | #5592（51697818799） | 0分01秒 |
-| 2026-12-25 09:54 | check_run | cloudflare | skipped | #5591（51697524709） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 10:15 | workflow_dispatch | work/1225-ttk | in_progress | #1813（51700199072） |  |
+| 2026-12-25 10:15 | workflow_dispatch | work/1225-jwi | in_progress | #1812（51700145145） |  |
+| 2026-12-25 10:13 | workflow_dispatch | work/1225-okk-rank | in_progress | #1811（51699993357） |  |
 | 2026-12-25 09:57 | workflow_dispatch | work/1225-ttk | success | #1810（51697880939） | 0分49秒 |
 | 2026-12-25 09:56 | workflow_dispatch | work/1225-ttk | failure | #1809（51697733691） | 0分46秒 |
-| 2026-12-25 09:54 | push | cloudflare | success | #1808（51697451191） | 2分29秒 |
-| 2026-12-25 09:52 | push | cloudflare | success | #1807（51697241681） | 3分34秒 |
-| 2026-12-25 09:47 | push | cloudflare | success | #1806（51696582029） | 0分45秒 |
 
 - #1809 failure: ジョブ「regenerate」 ステップ「title/ の転送の行を確認」
 
@@ -402,11 +402,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 10:15 | workflow_dispatch | work/1224-cap-weekly | queued | #33（51700264610） |  |
 | 2026-12-24 14:12 | workflow_dispatch | work/1224-cap-weekly | success | #32（51515658783） | 1分53秒 |
 | 2026-12-24 14:08 | workflow_dispatch | work/1224-cap-weekly | success | #31（51515011050） | 1分55秒 |
 | 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #30（51506167353） | 1分52秒 |
 | 2026-12-24 01:48 | workflow_dispatch | work/1223-aly-axe | success | #29（51386283951） | 1分59秒 |
-| 2026-12-21 12:24 | workflow_dispatch | work/1221-wac | success | #28（50720993798） | 2分17秒 |
 
 ## security-check.yml
 
