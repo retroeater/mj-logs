@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 09:20 JST（見た範囲: 2026-12-24 07:20 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 09:24 JST（見た範囲: 2026-12-24 07:24 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -33,6 +33,9 @@
 - 2026-12-25 09:00 regenerate-page.yml failure（workflow_dispatch・work/1225-wkp）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51690457455
 - 2026-12-25 09:02 check-assets.yml failure（workflow_dispatch・work/1225-wkp）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51690780870
 - 2026-12-25 09:15 regenerate-page.yml cancelled（workflow_dispatch・work/1225-lgk）ジョブ「regenerate」「wayhome_notice」「houou_seat_issue」 https://github.com/retroeater/mj/actions/runs/51692454245
+- 2026-12-25 09:22 check-assets.yml in_progress（workflow_dispatch・work/1225-ttk） https://github.com/retroeater/mj/actions/runs/51693343864
+- 2026-12-25 09:23 regenerate-page.yml in_progress（workflow_dispatch・work/1225-jwi） https://github.com/retroeater/mj/actions/runs/51693452276
+- 2026-12-25 09:23 regenerate-page.yml pending（workflow_dispatch・work/1225-jwi） https://github.com/retroeater/mj/actions/runs/51693469419
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -48,7 +51,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1225-JWI-04.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-04.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -118,6 +121,7 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1225-TTK-02（着手 2026-12-25） 「タイトル」シートの更新を本番のページに反映し、タイトル戦の入口に現最強位のカードを足す（カードはプレビューで止まる）／判断: 入口の現最強位のカードを、この形でマージしてよいか（帯「麻雀最強戦2026」、決勝の日の順で「麻雀日本シリーズ2026」の次の4枚目、押すと最強戦のトップ） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-TTK-02.md
+- CHAT-1225-LGK-02（着手 2026-12-25） 「ログ」の確かめ待ち11件を【3】に書き、log/ に語のボタン・「過去の今日」の行・タブの題を足す／判断: 次の3つをプレビューで見て、cloudflare へマージしてよいか（よければ「マージ可 CHAT-1225-LGK-02」） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-LGK-02.md
 - CHAT-1224-YTA-09（着手 2026-12-24） 番組「役満」/yakuman/ の題と検索欄の文言を直してマージし、公開（#823）の変更を作業ブランチに用意して、公開のマージの手前で止まる／判断: `/yakuman/` を公開してよいか。2026-12-25 の朝の運行の後に、次の2つを見てから `マージ可 CHAT-1224-YTA-09` と書けば… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-YTA-09.md
 - CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TOP-118.md
 - CHAT-1224-JSY-01（着手 2026-12-24） 辞書シートの更新を本番に入れ、辞書のダウンロードを形式ごとに数え、`llms.txt` に Gboard を足す／判断: 「辞書」シートに64行がまだ入っていない（一般用語 583・連盟用語 137。見込みは 644・140）。平野さんが貼って2行の読みを直した後に、続きの指示（… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-JSY-01.md
