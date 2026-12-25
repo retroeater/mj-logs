@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 20:02 JST
+- 書き出した時刻: 2026-12-25 20:05 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 20:03 | check_run | cloudflare | skipped | #5774（51774818573） | 0分10秒 |
 | 2026-12-25 20:02 | check_run | cloudflare | skipped | #5773（51774626984） | 0分01秒 |
 | 2026-12-25 20:01 | check_run | cloudflare | skipped | #5772（51774508086） | 0分01秒 |
 | 2026-12-25 20:01 | check_run | cloudflare | skipped | #5771（51774505839） | 0分01秒 |
 | 2026-12-25 20:01 | check_run | cloudflare | skipped | #5770（51774503445） | 0分11秒 |
-| 2026-12-25 20:01 | check_run | cloudflare | skipped | #5769（51774498133） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 20:02 | workflow_dispatch | work/1225-okk-radar | success | #1875（51774730000） | 1分25秒 |
 | 2026-12-25 20:01 | workflow_dispatch | work/1225-okk-radar | failure | #1874（51774544106） | 0分39秒 |
-| 2026-12-25 20:00 | push | cloudflare | in_progress | #1873（51774399619） |  |
+| 2026-12-25 20:00 | push | cloudflare | success | #1873（51774399619） | 4分09秒 |
 | 2026-12-25 19:56 | workflow_dispatch | work/1225-yta | success | #1872（51773920224） | 0分57秒 |
 | 2026-12-25 19:52 | workflow_dispatch | work/1225-yta | success | #1871（51773418237） | 1分04秒 |
-| 2026-12-25 19:33 | push | cloudflare | success | #1870（51771234443） | 3分03秒 |
 
 - #1874 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
 
