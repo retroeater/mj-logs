@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 23:59 JST（見た範囲: 2026-12-24 21:59 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 00:04 JST（見た範囲: 2026-12-24 22:04 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -24,7 +24,6 @@
 - 2026-12-25 23:41 research-candidates.yml failure（workflow_dispatch・work/1225-lgk）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51801332024
 - 2026-12-25 23:41 fetch-redirect-counts.yml failure（workflow_dispatch・work/1225-xpi）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51801395027
 - 2026-12-25 23:45 check-assets.yml failure（workflow_dispatch・work/1225-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51801806054
-- 2026-12-25 23:56 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/1225-xpi） https://github.com/retroeater/mj/actions/runs/51803130714
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -37,22 +36,18 @@
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
 - 2026-12-25 00:23 sync-yotei.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51613974150
-- 2026-12-25 09:12 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51691995694
+- 2026-12-25 09:24 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51693552660
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1225-LGK-09.md（着手 2026-12-25） https://github.com/retroeater/mj/blob/work/1225-lgk/docs/logs/CHAT-1225-LGK-09.md
+- CHAT-1225-LGK-09.md（着手 2026-12-25） https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-LGK-09.md
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj/blob/work/1225-seo/docs/logs/CHAT-1225-SEO-50.md
-- CHAT-1225-SRV-110.md（着手 2026-12-25） https://github.com/retroeater/mj/blob/work/1225-srv/docs/logs/CHAT-1225-SRV-110.md
-- CHAT-1225-TDS-05.md（着手 2026-12-25） https://github.com/retroeater/mj/blob/work/1225-tds/docs/logs/CHAT-1225-TDS-05.md
-- CHAT-1225-XPI-05.md（着手 2026-12-25） https://github.com/retroeater/mj/blob/work/1225-xpi/docs/logs/CHAT-1225-XPI-05.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
-- 前日（12/24）: 639分（240分以上）
-- 12月の累計（12/1〜12/24）: 10,581分（含まれる 3,000分の 352%。75% を超えた）
-- 前日の作業ブランチの上位: work/1224-srv 76分・work/1223-aut-daily 49分・work/1224-cap-weekly 41分
-- 前日の作業ブランチのページの再生成（手動）の all: work/1224-aut-rows 1回・work/1224-srv 3回
+- 前日（12/25）: 集計中
+- 12月の累計（12/1〜12/25）: 集計中（24/25日）
+- 前日の作業ブランチ: 集計中
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
@@ -98,6 +93,9 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
+- CHAT-1225-XPI-05（着手 2026-12-25） ryoei.pro の告知投稿の効果（表示回数などと、X から来た訪問）を月1回まとめる／判断: マージの可否。2027-01-01 02:00 JST の月次の運行より前にマージすると、12月分から #304 に付く。推奨: マージする https://github.com/retroeater/mj/blob/work/1225-xpi/docs/logs/CHAT-1225-XPI-05.md
+- CHAT-1225-TDS-05（着手 2026-12-25） 女流桜花の個人成績の「最高到達」と、検索欄に最初に出る1名を、「タイトル」シートの優勝者から取る形にそろえる／判断: 未マージの work/1225-jwi-bracket（CHAT-1225-JWI-10）と、コードの1か所が衝突する。このまま続けてよいか https://github.com/retroeater/mj/blob/work/1225-tds/docs/logs/CHAT-1225-TDS-05.md
+- CHAT-1225-SRV-110（着手 2026-12-25） カレンダーと「今日の一問」の検索欄が、iPhone のキーボードに隠れないようにする（プレビューで止まる）／判断: 本番に入れてよいか。iPhone の Chrome で、確認用の2ページを見る https://github.com/retroeater/mj/blob/work/1225-srv/docs/logs/CHAT-1225-SRV-110.md
 - CHAT-1225-MTI-02（着手 2026-12-25） Mつく（/mtsuku/）の説明文に「Mつく」の語を入れ、指名回数ランキングを足す（プレビューで止まる）／判断: cloudflare へマージしてよいか https://github.com/retroeater/mj/blob/work/1225-mti/docs/logs/CHAT-1225-MTI-02.md
 - CHAT-1225-JWI-10（着手 2026-12-25） WRC・WRC-R の最高到達に「トーナメント」シートの対局者も使い、ベスト8・ベスト16の欠けをなくす／判断: マージしてよいか。最高到達が変わるのは WRC 19名・WRC-R 3名で見込みどおり、段が下がる人は0。一言は消えた。よければ「マージ可 CHAT-1225… https://github.com/retroeater/mj/blob/work/1225-jwi-bracket/docs/logs/CHAT-1225-JWI-10.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
@@ -125,20 +123,20 @@
 
 ## 14. 指示の週の集計（着手日〈JST〉で昨日までの7日ごと。判断待ちは、続きの有無に関わらず状態が「判断待ち」のもの。「マージだけ」は、判断待ちの続きで題に「マージ」がある指示の数で、直しを兼ねるものも含む目安）
 
-- 直近7日（12/18〜12/24）: 指示 425本・判断待ち 130本（31%）・マージだけ 64本
-- その前の7日（12/11〜12/17）: 7日そろわない（控えの無い日がある）
+- 直近7日（12/19〜12/25）: 指示 420本・判断待ち 124本（30%）・マージだけ 60本
+- その前の7日（12/12〜12/18）: 7日そろわない（控えの無い日がある）
 
 ## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シートと公開カレンダーは run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）
 
-- 候補タブの採否（「状態」が空。「見つからない」を除く）: 941件（A 10・B 28・C 74・D 10・E 183・G 286・H 324・I 2・Q 4・Z 20）
-- 「記事」シートの確かめ（「表示」が空）: 0件
-- /live の掲載の保留: 7件 https://github.com/retroeater/mj/issues/691
-- ログの毎日確かめる投稿: 11件 https://github.com/retroeater/mj/issues/679
-- 予定表の「掲載」が空: 1,322件（うち今日以降 454件）
-- 帰り道の新しい回（「掲載」が空）: 0件
-- 女流勉強会の新しい回（「掲載」が空）: 0件
-- 最強戦の【3】手動補正で、卓に当たらない行: 0件
-- 結果の反映待ち（決勝・決定戦の翌朝から）: 2件（第8期WRC-Rリーグ〈決勝 12/24〉・第21期女流桜花〈決定戦 12/23、リーグの成績も未反映〉）
+- 候補タブの採否（「状態」が空。「見つからない」を除く）: 941件（A 10・B 28・C 74・D 10・E 183・G 286・H 324・I 2・Q 4・Z 20）（2026-12-25 の時点）
+- 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-25 の時点）
+- /live の掲載の保留: 7件（2026-12-25 の時点） https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 11件（2026-12-25 の時点） https://github.com/retroeater/mj/issues/679
+- 予定表の「掲載」が空: 1,322件（うち今日以降 454件）（2026-12-25 の時点）
+- 帰り道の新しい回（「掲載」が空）: 0件（2026-12-25 の時点）
+- 女流勉強会の新しい回（「掲載」が空）: 0件（2026-12-25 の時点）
+- 最強戦の【3】手動補正で、卓に当たらない行: 0件（2026-12-25 の時点）
+- 結果の反映待ち（決勝・決定戦の翌朝から）: 2件（第8期WRC-Rリーグ〈決勝 12/24〉・第21期女流桜花〈決定戦 12/23、リーグの成績も未反映〉）（2026-12-25 の時点）
 - 登録用の URL で読めないカレンダー: 取得できず（件数が無い）
 - 今日以降の予定が0件のカレンダー: 取得できず（件数が無い）
 
