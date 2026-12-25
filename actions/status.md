@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 23:47 JST
+- 書き出した時刻: 2026-12-25 23:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 23:45 | workflow_dispatch | work/1225-lgk | in_progress | #3564（51801806054） |  |
-| 2026-12-25 23:36 | workflow_dispatch | work/1225-sim | in_progress | #3563（51800748316） |  |
+| 2026-12-25 23:47 | workflow_dispatch | work/1225-srv | success | #3565（51802056876） | 1分46秒 |
+| 2026-12-25 23:45 | workflow_dispatch | work/1225-lgk | failure | #3564（51801806054） | 1分49秒 |
+| 2026-12-25 23:36 | workflow_dispatch | work/1225-sim | success | #3563（51800748316） | 10分33秒 |
 | 2026-12-25 23:34 | workflow_dispatch | work/1225-sim | success | #3562（51800509970） | 1分34秒 |
 | 2026-12-25 23:33 | workflow_dispatch | work/1225-okk-radar | success | #3561（51800330673） | 1分50秒 |
-| 2026-12-25 23:10 | workflow_dispatch | work/1225-sim | success | #3560（51797549678） | 1分48秒 |
+
+- #3564 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 23:48 | check_run | cloudflare | skipped | #5841（51802138729） | 0分01秒 |
+| 2026-12-25 23:47 | check_run | cloudflare | skipped | #5840（51802137250） | 0分01秒 |
 | 2026-12-25 23:45 | check_run | cloudflare | skipped | #5839（51801896223） | 0分08秒 |
 | 2026-12-25 23:45 | check_run | cloudflare | skipped | #5838（51801802730） | 0分01秒 |
 | 2026-12-25 23:45 | check_run | cloudflare | skipped | #5837（51801774502） | 0分01秒 |
-| 2026-12-25 23:43 | check_run | cloudflare | skipped | #5836（51801569766） | 0分01秒 |
-| 2026-12-25 23:42 | check_run | cloudflare | skipped | #5835（51801455684） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -231,7 +233,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-25 23:44 | workflow_dispatch | work/1225-xpi | in_progress | #80（51801742096） |  |
+| 2026-12-25 23:44 | workflow_dispatch | work/1225-xpi | success | #80（51801742096） | 3分28秒 |
 | 2026-12-25 23:41 | workflow_dispatch | work/1225-xpi | failure | #79（51801395027） | 2分48秒 |
 | 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #78（51506189604） | 6分47秒 |
 | 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #77（51506164282） | 3分20秒 |
@@ -519,11 +521,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 23:50 | workflow_dispatch | work/1225-xpi | queued | #149（51802442938） |  |
 | 2026-12-25 23:44 | workflow_dispatch | work/1225-xpi | success | #148（51801744582） | 1分09秒 |
 | 2026-12-25 23:41 | workflow_dispatch | work/1225-xpi | success | #147（51801397778） | 1分16秒 |
 | 2026-12-25 19:53 | workflow_dispatch | work/1225-yta | success | #146（51773563515） | 1分47秒 |
 | 2026-12-25 17:23 | workflow_dispatch | work/1225-ttk | success | #145（51754706960） | 2分23秒 |
-| 2026-12-25 14:01 | workflow_dispatch | work/1225-ttk | success | #144（51728593860） | 1分45秒 |
 
 ## dependabot-updates
 
