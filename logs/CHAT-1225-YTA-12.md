@@ -65,6 +65,29 @@ YTA のチャット（CHAT-1223-YTA-01〜CHAT-1225-YTA-11。YouTube API を使�
 
 不明な点があれば、着手前に質問してください。この行が指示文の最後の行です。
 
+## 経過
+
+- 着手前の確認: 同じ Chat-Ref のコミットなし。YTA はこのチャットの系列。#799 は open で、終わっていない他セッションの着手中コメントなし。冒頭の雛形の行の欠けなし。指示欄の末尾は貼られた指示の最後の行と一致
+- `docs/decisions/operations-reviews.md` に節「2026-12-25（CHAT-1225-YTA-12）」を足した（2,000 バイト以内）。収めるために「うまく働いた点」の行を外し、文を短くした。平野さんの決定（引き継ぎ）も、README「書き方」のとおりこの節に書いた
+- シート「役満」の「掲載」: 266行のうち Y 229・N 37・空欄0。今あるワークフローの出力に空欄の数が出ないので、作業ブランチにだけ一時の診断（読むだけのスクリプト。生成と同じ `fetch_table()`・`column_indexes()` で読む）を置き、`regenerate-page.yml` の dry_run で動かした（CHAT-1224-SNU-32 と同じ形。https://github.com/retroeater/mj/actions/runs/51780131319 、success）。起動の前に、シートを読み書きする実行が無いことを見た。診断は消したので、マージの差分に無い（コミットの履歴には残る）
+- #799: 「やること」の残りの項目に印を付け、コメントして閉じ、「状況: 待ち」を外した。#823 は開けたまま
+- `origin/cloudflare` を取り込んだ（衝突なし）。cloudflare との差は docs/decisions と docs/logs の2ファイルだけなので、check-assets の手動実行は要らない。テスト Python 4,710件 OK
+- マージ: `46491b3fb2..9153101f94`
+
+## 報告
+
+- 状態: 完了
+- ブランチ: work/1225-yta-notes
+- ログ: https://github.com/retroeater/mj/blob/work/1225-yta-notes/docs/logs/CHAT-1225-YTA-12.md
+- 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-yta-notes
+- 確認用URL: なし（docs だけの変更）
+- マージ: 済み（`46491b3fb2..9153101f94`）
+- issue: #799（閉じた。「状況: 待ち」を外した）・#823（開けたまま）
+- 結果: シート「役満」は266行で、「掲載」は Y 229・N 37・空欄0。振り返りは `docs/decisions/operations-reviews.md` に記録した（長さの上限に収めるため「うまく働いた点」は外した）
+- 判断が必要なこと: なし
+- 未確認の項目: なし
+- エラー: なし
+
 <!-- guide-links -->
 ---
 
