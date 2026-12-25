@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 21:22 JST（見た範囲: 2026-12-24 19:22 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-25 21:26 JST（見た範囲: 2026-12-24 19:26 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -34,11 +34,10 @@
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
 - 2026-12-25 00:23 sync-yotei.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51613974150
-- 2026-12-25 09:02 regenerate-page.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51690663977
+- 2026-12-25 09:09 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51691631828
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1225-JWI-10.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-10.md
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-SEO-50.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -96,6 +95,7 @@
 - CHAT-1225-OKK-07（着手 2026-12-25） 鳳凰戦・女流桜花・WRCリーグ・WRC-Rリーグの個人成績に、ランキングの6部門のレーダーチャートを足す（#702）／判断: 画像を見て、このままマージしてよいか。推奨はマージ（値と人数は照合用の表とすべて一致し、偏差値のほかのデータは変わっていない） https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-OKK-07.md
 - CHAT-1225-MTI-02（着手 2026-12-25） Mつく（/mtsuku/）の説明文に「Mつく」の語を入れ、指名回数ランキングを足す（プレビューで止まる）／判断: cloudflare へマージしてよいか https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-MTI-02.md
 - CHAT-1225-LGK-07（着手 2026-12-25） 「ログ」（log/）の店に「行きたい」の印（しおり）を付けられるようにする／判断: プレビューを見て、マージしてよいか。iPhone で確かめる操作と、正しいときの見え方: 確認用の URL を開く → 今の「ログ」と同じ（「行きたい」の行は… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-LGK-07.md
+- CHAT-1225-JWI-10（着手 2026-12-25） WRC・WRC-R の最高到達に「トーナメント」シートの対局者も使い、ベスト8・ベスト16の欠けをなくす／判断: マージしてよいか。最高到達が変わるのは WRC 19名・WRC-R 3名で見込みどおり、段が下がる人は0。一言は消えた。よければ「マージ可 CHAT-1225… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-10.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-JWI-04.md
 - CHAT-1225-GHF-09（着手 2026-12-25） GHF のチャットの振り返りを記録し、docs に無い決定と GitHub の設定を書き残す／判断: 「mj だけを対象にした、知らせるだけの予算 $30 を足す」（2026-12-23）を、2026-11-19 の「GitHub に mj だけの予算を足す案… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1225-GHF-09.md
 - CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj-logs/blob/main/logs/CHAT-1224-TOP-118.md
