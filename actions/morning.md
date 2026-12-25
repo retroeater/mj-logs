@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 00:34 JST（見た範囲: 2026-12-24 22:34 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 00:37 JST（見た範囲: 2026-12-24 22:37 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -36,7 +36,7 @@
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
 - 2026-12-25 00:23 sync-yotei.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51613974150
-- 2026-12-25 09:24 regenerate-page.yml success（push・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51693552660
+- 2026-12-25 09:42 regenerate-page.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51695972069
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
