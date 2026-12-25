@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-25 17:35 JST
+- 書き出した時刻: 2026-12-25 17:39 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 17:36 | workflow_dispatch | work/1225-cap-fix | in_progress | #3518（51756378186） |  |
 | 2026-12-25 17:26 | workflow_dispatch | work/1225-okk-top | success | #3517（51755062591） | 2分33秒 |
 | 2026-12-25 17:26 | workflow_dispatch | work/1225-ttk | success | #3516（51755032436） | 1分56秒 |
 | 2026-12-25 17:20 | workflow_dispatch | work/1225-okk-top | success | #3515（51754312328） | 1分52秒 |
 | 2026-12-25 17:12 | workflow_dispatch | work/1225-whi | success | #3514（51753213774） | 1分50秒 |
-| 2026-12-25 14:06 | workflow_dispatch | work/1225-cap-prev | success | #3513（51729249155） | 2分32秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 17:37 | check_run | cloudflare | skipped | #5697（51756465515） | 0分01秒 |
 | 2026-12-25 17:30 | check_run | cloudflare | skipped | #5696（51755574022） | 0分01秒 |
 | 2026-12-25 17:28 | check_run | cloudflare | skipped | #5695（51755311708） | 0分01秒 |
 | 2026-12-25 17:27 | check_run | cloudflare | skipped | #5694（51755165693） | 0分09秒 |
 | 2026-12-25 17:27 | check_run | cloudflare | skipped | #5693（51755162947） | 0分01秒 |
-| 2026-12-25 17:26 | check_run | cloudflare | skipped | #5692（51755142019） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -361,13 +361,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 17:36 | workflow_dispatch | work/1225-cap-fix | success | #323（51756375652） | 0分41秒 |
 | 2026-12-25 17:31 | workflow_dispatch | work/1225-cap-fix | success | #322（51755763364） | 0分36秒 |
 | 2026-12-25 17:29 | workflow_dispatch | work/1225-cap-fix | success | #321（51755487600） | 0分40秒 |
 | 2026-12-25 17:23 | workflow_dispatch | work/1225-cap-fix | success | #320（51754690178） | 1分47秒 |
 | 2026-12-25 17:23 | workflow_dispatch | work/1225-cap-fix | success | #319（51754687685） | 0分36秒 |
-| 2026-12-25 17:21 | workflow_dispatch | work/1225-cap-fix | failure | #318（51754437071） | 0分38秒 |
-
-- #318 failure: ジョブ「research」 ステップ「実行」
 
 ## run-daily.yml
 
@@ -493,11 +491,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-25 17:38 | push | work/1225-lgk | in_progress | #11（51756608245） |  |
 | 2026-12-25 17:27 | push | work/1225-lgk | success | #10（51755239712） | 4分24秒 |
 | 2026-12-24 11:50 | push | work/1224-mbf-menu | success | #9（51495007432） | 4分56秒 |
 | 2026-12-24 11:45 | push | work/1224-mbf-menu | success | #8（51494254324） | 3分34秒 |
 | 2026-12-24 11:36 | push | work/1224-srv | success | #7（51493020870） | 4分08秒 |
-| 2026-12-24 11:29 | push | work/1224-srv | success | #6（51491872302） | 5分00秒 |
 
 ## update-live-channel.yml
 
