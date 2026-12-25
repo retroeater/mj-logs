@@ -100,11 +100,11 @@ Chat-Ref: CHAT-1225-LGK-02
 
 - 1字ごとの描き直し（CPU 6倍遅く・390px、語ごとの中央値）: 前 87〜215ms・後 123〜190ms。1回ごとのばらつきが大きく、差は言えない
 - 見た目（Chromium・WebKitGTK の 390px）: 並びは左から Chromium の前・後、WebKitGTK の前・後（いちばん長い店名は後だけで、左が Chromium）
-  - ![トップ](CHAT-1225-LGK-02/sheet-1-top.webp)
-  - ![いちばん長い店名（8月9日の行）](CHAT-1225-LGK-02/sheet-2-long.webp)
-  - ![タグの字、明るい配色](CHAT-1225-LGK-02/sheet-3-tag-light.webp)
-  - ![タグの字、暗い配色](CHAT-1225-LGK-02/sheet-4-tag-dark.webp)
-  - ![トップ、暗い配色](CHAT-1225-LGK-02/sheet-5-top-dark.webp)
+  - [トップ](https://github.com/retroeater/mj/blob/e060c78b4a/docs/logs/CHAT-1225-LGK-02/sheet-1-top.webp)
+  - [いちばん長い店名（8月9日の行）](https://github.com/retroeater/mj/blob/e060c78b4a/docs/logs/CHAT-1225-LGK-02/sheet-2-long.webp)
+  - [タグの字、明るい配色](https://github.com/retroeater/mj/blob/e060c78b4a/docs/logs/CHAT-1225-LGK-02/sheet-3-tag-light.webp)
+  - [タグの字、暗い配色](https://github.com/retroeater/mj/blob/e060c78b4a/docs/logs/CHAT-1225-LGK-02/sheet-4-tag-dark.webp)
+  - [トップ、暗い配色](https://github.com/retroeater/mj/blob/e060c78b4a/docs/logs/CHAT-1225-LGK-02/sheet-5-top-dark.webp)
 - 360px の横はみ出しは両方のブラウザで0。Chromium で、語のボタン・行のカード・戻る・タグを外す操作と題の戻し、JS エラー0、隠した日の行にフォーカスが入らないことを確かめた
 - WebKitGTK は、このコンテナでは描画の処理が不正な命令で落ちた。環境変数 `WEBKIT_DISABLE_DMABUF_RENDERER=1` を付けると撮れた（文書への追記は範囲の外なので、していない）
 - タグの字のコントラスト（計算）: 明るい配色 8.92:1（前は約1.9:1）、暗い配色 7.70:1
@@ -121,7 +121,7 @@ Chat-Ref: CHAT-1225-LGK-02
 
 ## 報告
 
-- 状態: 判断待ち
+- 状態: 判断待ち / 続き: CHAT-1225-LGK-03
 - ブランチ: work/1225-lgk
 - ログ: https://github.com/retroeater/mj/blob/work/1225-lgk/docs/logs/CHAT-1225-LGK-02.md
 - 比較URL: https://github.com/retroeater/mj/compare/cloudflare...work/1225-lgk
