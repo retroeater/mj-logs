@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 22:54 JST（見た範囲: 2026-12-25 20:54 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 22:57 JST（見た範囲: 2026-12-25 20:57 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -18,7 +18,7 @@
 - 2026-12-26 22:26 fetch-hit-counts.yml failure（workflow_dispatch・work/1226-anl）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51954225956
 - 2026-12-26 22:26 check-assets.yml failure（workflow_dispatch・work/1226-anl）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51954227999
 - 2026-12-26 22:33 check-assets.yml failure（workflow_dispatch・work/1226-gmf-ime）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51955006010
-- 2026-12-26 22:52 check-assets.yml in_progress（workflow_dispatch・work/1226-hwk-move） https://github.com/retroeater/mj/actions/runs/51957113851
+- 2026-12-26 22:54 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51957348325
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -35,6 +35,7 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1226-GMF-06.md（着手 2026-12-26） https://github.com/retroeater/mj/blob/work/1226-gmf-miss/docs/logs/CHAT-1226-GMF-06.md
+- CHAT-1226-TOP-120.md（着手 2026-12-26） https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1226-TOP-120.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -83,10 +84,10 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1226-HWK-06（着手 2026-12-26） 連続の部門で、前の期に表に載っていなかった記録の順位の動きを「新」にし、鳳凰戦の順位の動きと一緒にマージする（#234）／判断: 「新」に変わる行が35行（見込み10行）になったが、このままマージしてよいか。推奨はこのままマージ。決定の「前の期に表に載っていなかった記録は『新』」のとおり… https://github.com/retroeater/mj/blob/work/1226-hwk-move/docs/logs/CHAT-1226-HWK-06.md
+- CHAT-1226-HWK-06（着手 2026-12-26） 連続の部門で、前の期に表に載っていなかった記録の順位の動きを「新」にし、鳳凰戦の順位の動きと一緒にマージする（#234）／判断: 「新」に変わる行が35行（見込み10行）になったが、このままマージしてよいか。推奨はこのままマージ。決定の「前の期に表に載っていなかった記録は『新』」のとおり… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1226-HWK-06.md
+- CHAT-1226-ANL-09（着手 2026-12-26） 自ドメインの計測の月次の集計を有効にし、月次のコメントに「公開した施策」の節を足す／判断: 2027-01-01 02:00（JST）より前に、テスト1行を直してよいか（この指示の範囲の外なので直していない） https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1226-ANL-09.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
 - CHAT-1225-GHF-09（着手 2026-12-25） GHF のチャットの振り返りを記録し、docs に無い決定と GitHub の設定を書き残す／判断: 「mj だけを対象にした、知らせるだけの予算 $30 を足す」（2026-12-23）を、2026-11-19 の「GitHub に mj だけの予算を足す案… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-GHF-09.md
-- CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1224-TOP-118.md
 - CHAT-1224-CAP-04（着手 2026-12-24） AI 検索の「質問の読み取り」を Sonnet 5.6 にする2通りを、決まった100問で試して比べる／判断: 本番に入れるか、入れるならどちらの形か（反映は 12/28 の週次の確認の後）。推奨は (ア)「答えられません」のときだけ Sonnet 5.6 で読み直す。… https://github.com/retroeater/mj/blob/work/1224-cap/docs/logs/CHAT-1224-CAP-04.md
 - CHAT-1223-EKS-19（着手 2026-12-23） Safari に当たる WebKit で全種類のページを撮り、Chromium と違う崩れを洗い出して一覧にする（調べだけ。直さない）／判断: 下の一覧のどれを直すか。推奨は、表1の A（共通の CSS の1か所で 153 ページに効く）と、表4の1（目盛りの「+」が切れる。両方のブラウザで出る）の2…〈続きらしい指示: CHAT-1223-EKS-20〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-EKS-19.md
 - CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか〈続きらしい指示: CHAT-1214-ITJ-05〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ITJ-04.md
