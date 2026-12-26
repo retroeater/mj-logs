@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 20:52 JST
+- 書き出した時刻: 2026-12-26 20:55 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 20:50 | workflow_dispatch | work/1226-gmf-quiz | queued | #3630（51943607215） |  |
+| 2026-12-26 20:52 | workflow_dispatch | work/1226-gmf-quiz | success | #3632（51943816362） | 1分48秒 |
+| 2026-12-26 20:51 | workflow_dispatch | work/1226-acf-close | success | #3631（51943703394） | 2分06秒 |
+| 2026-12-26 20:50 | workflow_dispatch | work/1226-gmf-quiz | success | #3630（51943607215） | 2分00秒 |
 | 2026-12-26 20:46 | workflow_dispatch | work/1226-acf-close | success | #3629（51943147195） | 1分28秒 |
 | 2026-12-26 19:53 | workflow_dispatch | work/1226-jwi-gsc | success | #3628（51937429155） | 2分07秒 |
-| 2026-12-26 16:09 | workflow_dispatch | work/1226-jwi-ki | success | #3627（51913550545） | 1分50秒 |
-| 2026-12-26 16:01 | workflow_dispatch | work/1226-htk-05 | success | #3626（51912674829） | 1分32秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 20:54 | check_run | cloudflare | skipped | #5992（51944025867） | 0分01秒 |
+| 2026-12-26 20:54 | check_run | cloudflare | skipped | #5991（51943942942） | 0分01秒 |
 | 2026-12-26 20:51 | check_run | cloudflare | skipped | #5990（51943640587） | 0分11秒 |
 | 2026-12-26 20:47 | check_run | cloudflare | skipped | #5989（51943210205） | 0分00秒 |
 | 2026-12-26 20:47 | check_run | cloudflare | skipped | #5988（51943208729） | 0分01秒 |
-| 2026-12-26 20:31 | check_run | cloudflare | skipped | #5987（51941538893） | 0分01秒 |
-| 2026-12-26 20:29 | check_run | cloudflare | skipped | #5986（51941321577） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -304,11 +304,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 20:54 | issues | cloudflare | in_progress | #103（51944037844） |  |
 | 2026-12-26 20:19 | issues | cloudflare | success | #102（51940249504） | 0分42秒 |
 | 2026-12-26 14:40 | issues | cloudflare | success | #101（51904319367） | 1分06秒 |
 | 2026-12-26 14:13 | issues | cloudflare | success | #100（51901499819） | 2分18秒 |
 | 2026-12-26 13:52 | issues | cloudflare | success | #99（51899271717） | 0分43秒 |
-| 2026-12-26 12:55 | issues | cloudflare | success | #98（51893313859） | 0分53秒 |
 
 ## regenerate-page.yml
 
@@ -317,11 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 20:54 | push | cloudflare | in_progress | #1938（51943970830） |  |
 | 2026-12-26 20:47 | workflow_dispatch | work/1226-acf-close | success | #1937（51943291344） | 1分26秒 |
 | 2026-12-26 20:46 | workflow_dispatch | work/1226-acf-close | failure | #1936（51943145127） | 0分46秒 |
 | 2026-12-26 20:46 | workflow_dispatch | work/1226-gmf-quiz | success | #1935（51943131578） | 0分47秒 |
 | 2026-12-26 20:31 | workflow_dispatch | work/1226-hwk | success | #1934（51941476413） | 1分13秒 |
-| 2026-12-26 20:27 | workflow_dispatch | work/1226-hwk | success | #1933（51941121009） | 2分56秒 |
 
 - #1936 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
@@ -345,11 +345,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 20:54 | push | cloudflare | success | #315（51943970793） | 0分32秒 |
 | 2026-12-26 16:11 | push | cloudflare | success | #314（51913774801） | 0分29秒 |
 | 2026-12-26 14:39 | push | cloudflare | success | #313（51904195943） | 0分48秒 |
 | 2026-12-26 13:55 | workflow_dispatch | work/1226-tds-sitemap | success | #312（51899546005） | 0分44秒 |
 | 2026-12-26 13:54 | workflow_dispatch | work/1226-tds-sitemap | success | #311（51899437385） | 0分44秒 |
-| 2026-12-26 13:52 | push | cloudflare | success | #310（51899296493） | 0分19秒 |
 
 ## research-candidates.yml
 
