@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 22:28 JST
+- 書き出した時刻: 2026-12-26 22:31 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 22:26 | workflow_dispatch | work/1226-anl | in_progress | #3640（51954227999） |  |
+| 2026-12-26 22:28 | workflow_dispatch | work/1226-anl | success | #3641（51954437010） | 1分40秒 |
+| 2026-12-26 22:26 | workflow_dispatch | work/1226-anl | failure | #3640（51954227999） | 1分58秒 |
 | 2026-12-26 22:17 | workflow_dispatch | work/1226-gmf-list | success | #3639（51953185956） | 1分36秒 |
 | 2026-12-26 22:14 | workflow_dispatch | work/1226-gmf-list | success | #3638（51952909782） | 2分08秒 |
 | 2026-12-26 22:14 | workflow_dispatch | work/1226-hwk-tie | success | #3637（51952873788） | 1分55秒 |
-| 2026-12-26 22:12 | workflow_dispatch | work/1226-gmf-list | success | #3636（51952701819） | 1分36秒 |
+
+- #3640 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 22:28 | check_run | cloudflare | skipped | #6011（51954424241） | 0分01秒 |
 | 2026-12-26 22:27 | check_run | cloudflare | skipped | #6010（51954312627） | 0分07秒 |
 | 2026-12-26 22:21 | check_run | cloudflare | skipped | #6009（51953700269） | 0分01秒 |
 | 2026-12-26 22:20 | check_run | cloudflare | skipped | #6008（51953546794） | 0分00秒 |
 | 2026-12-26 22:17 | check_run | cloudflare | skipped | #6007（51953250082） | 0分10秒 |
-| 2026-12-26 22:17 | check_run | cloudflare | skipped | #6006（51953206906） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -221,10 +223,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 22:26 | workflow_dispatch | work/1226-anl | in_progress | #4（51954225956） |  |
+| 2026-12-26 22:28 | workflow_dispatch | work/1226-anl | success | #5（51954435165） | 1分58秒 |
+| 2026-12-26 22:26 | workflow_dispatch | work/1226-anl | failure | #4（51954225956） | 1分42秒 |
 | 2026-12-26 22:15 | workflow_dispatch | cloudflare | success | #3（51953021524） | 1分54秒 |
 | 2026-12-23 02:43 | workflow_dispatch | work/1223-wkp-timeout | success | #2（51126521921） | 1分46秒 |
 | 2026-12-20 14:00 | workflow_dispatch | cloudflare | success | #1（50583643043） | 1分55秒 |
+
+- #4 failure: ジョブ「fetch」 ステップ「Pythonをセットアップ」
 
 ## fetch-redirect-counts.yml
 
