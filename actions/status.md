@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 21:46 JST
+- 書き出した時刻: 2026-12-26 21:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 21:47 | workflow_dispatch | work/1226-hwk | success | #3634（51949850529） | 1分32秒 |
 | 2026-12-26 21:10 | workflow_dispatch | work/1226-gmf-quiz | success | #3633（51945721779） | 2分13秒 |
 | 2026-12-26 20:52 | workflow_dispatch | work/1226-gmf-quiz | success | #3632（51943816362） | 1分48秒 |
 | 2026-12-26 20:51 | workflow_dispatch | work/1226-acf-close | success | #3631（51943703394） | 2分06秒 |
 | 2026-12-26 20:50 | workflow_dispatch | work/1226-gmf-quiz | success | #3630（51943607215） | 2分00秒 |
-| 2026-12-26 20:46 | workflow_dispatch | work/1226-acf-close | success | #3629（51943147195） | 1分28秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 21:46 | check_run | cloudflare | skipped | #5998（51949709696） | 0分00秒 |
 | 2026-12-26 21:13 | check_run | cloudflare | skipped | #5997（51946094330） | 0分09秒 |
 | 2026-12-26 21:11 | check_run | cloudflare | skipped | #5996（51945838193） | 0分01秒 |
 | 2026-12-26 20:58 | check_run | cloudflare | skipped | #5995（51944436756） | 0分08秒 |
 | 2026-12-26 20:58 | check_run | cloudflare | skipped | #5994（51944425982） | 0分01秒 |
-| 2026-12-26 20:56 | check_run | cloudflare | skipped | #5993（51944229940） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -317,13 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 21:45 | workflow_dispatch | work/1226-hwk | in_progress | #1940（51949664434） |  |
+| 2026-12-26 21:47 | workflow_dispatch | work/1226-hwk | in_progress | #1941（51949831276） |  |
+| 2026-12-26 21:45 | workflow_dispatch | work/1226-hwk | success | #1940（51949664434） | 1分25秒 |
 | 2026-12-26 21:12 | push | cloudflare | success | #1939（51946000921） | 4分20秒 |
 | 2026-12-26 20:54 | push | cloudflare | success | #1938（51943970830） | 1分05秒 |
 | 2026-12-26 20:47 | workflow_dispatch | work/1226-acf-close | success | #1937（51943291344） | 1分26秒 |
-| 2026-12-26 20:46 | workflow_dispatch | work/1226-acf-close | failure | #1936（51943145127） | 0分46秒 |
-
-- #1936 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
