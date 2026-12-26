@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 14:29 JST（見た範囲: 2026-12-25 12:29 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 14:32 JST（見た範囲: 2026-12-25 12:32 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -88,7 +88,7 @@
 
 - CHAT-1226-JWI-14（着手 2026-12-26） 大会のトップで、メニューの2行目の文字を消し、タイトル保持者の行を「現タイトルホルダー」が上・名前が下の形にして個人ページへつなぐ／判断: この形でマージしてよいか（5大会のトップの画像を見て） https://github.com/retroeater/mj/blob/work/1226-jwi-top/docs/logs/CHAT-1226-JWI-14.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
-- CHAT-1226-HTK-03（着手 2026-12-26） 放送対局（live/）の検索の候補で「タイトル戦」を名前の左に出し、第4期紅龍戦の保留の動画を載せられるようにする（#834・#691。#835 は閉じる）／判断: マージしてよいか。よければ、下の手作業を済ませてから `マージ可 CHAT-1226-HTK-03` と送ってください https://github.com/retroeater/mj/blob/work/1226-htk-03/docs/logs/CHAT-1226-HTK-03.md
+- CHAT-1226-HTK-03（着手 2026-12-26） 放送対局（live/）の検索の候補で「タイトル戦」を名前の左に出し、第4期紅龍戦の保留の動画を載せられるようにする（#834・#691。#835 は閉じる）／判断: マージしてよいか。よければ、下の手作業を済ませてから `マージ可 CHAT-1226-HTK-03` と送ってください https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1226-HTK-03.md
 - CHAT-1225-GHF-09（着手 2026-12-25） GHF のチャットの振り返りを記録し、docs に無い決定と GitHub の設定を書き残す／判断: 「mj だけを対象にした、知らせるだけの予算 $30 を足す」（2026-12-23）を、2026-11-19 の「GitHub に mj だけの予算を足す案… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-GHF-09.md
 - CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1224-TOP-118.md
 - CHAT-1224-CAP-04（着手 2026-12-24） AI 検索の「質問の読み取り」を Sonnet 5.6 にする2通りを、決まった100問で試して比べる／判断: 本番に入れるか、入れるならどちらの形か（反映は 12/28 の週次の確認の後）。推奨は (ア)「答えられません」のときだけ Sonnet 5.6 で読み直す。… https://github.com/retroeater/mj/blob/work/1224-cap/docs/logs/CHAT-1224-CAP-04.md
