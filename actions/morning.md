@@ -1,13 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 16:20 JST（見た範囲: 2026-12-25 14:20 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 19:54 JST（見た範囲: 2026-12-25 17:54 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-25 17:15 regenerate-page.yml cancelled（workflow_dispatch・work/1225-okk-top）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51753723497
-- 2026-12-25 17:21 research-candidates.yml failure（workflow_dispatch・work/1225-cap-fix）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51754437071
 - 2026-12-25 19:25 regenerate-page.yml failure（workflow_dispatch・work/1225-whi）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51770259898
 - 2026-12-25 19:27 run-monthly.yml failure（workflow_dispatch・work/1225-ghf-backup）ジョブ「backup」 https://github.com/retroeater/mj/actions/runs/51770387962
 - 2026-12-25 20:01 regenerate-page.yml failure（workflow_dispatch・work/1225-okk-radar）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51774544106
@@ -19,6 +17,7 @@
 - 2026-12-26 12:15 regenerate-page.yml failure（workflow_dispatch・work/1225-mti）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51889050635
 - 2026-12-26 12:40 check-assets.yml failure（workflow_dispatch・work/1226-tds）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51891756720
 - 2026-12-26 15:53 research-candidates.yml cancelled（workflow_dispatch・work/1226-htk-05）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51911927672
+- 2026-12-26 19:53 check-assets.yml queued（workflow_dispatch・work/1226-jwi-gsc） https://github.com/retroeater/mj/actions/runs/51937429155
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -34,7 +33,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1226-JWI-17.md（着手 2026-12-26） https://github.com/retroeater/mj/blob/work/1226-jwi-gsc/docs/logs/CHAT-1226-JWI-17.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
