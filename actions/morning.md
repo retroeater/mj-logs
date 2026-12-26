@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 11:32 JST（見た範囲: 2026-12-25 09:32 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 11:47 JST（見た範囲: 2026-12-25 09:47 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,6 +23,7 @@
 - 2026-12-25 23:41 fetch-redirect-counts.yml failure（workflow_dispatch・work/1225-xpi）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51801395027
 - 2026-12-25 23:45 check-assets.yml failure（workflow_dispatch・work/1225-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51801806054
 - 2026-12-26 00:29 regenerate-page.yml failure（workflow_dispatch・work/1226-htk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51807324648
+- 2026-12-26 11:46 fetch-gsc.yml in_progress（workflow_dispatch・work/1225-seo） https://github.com/retroeater/mj/actions/runs/51885975632
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -34,7 +35,7 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-25 09:42 regenerate-page.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/51695972069
+なし
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
