@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 12:04 JST
+- 書き出した時刻: 2026-12-26 12:07 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -305,7 +305,7 @@
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
 | 2026-12-26 12:02 | issues | cloudflare | success | #95（51887695319） | 0分51秒 |
-| 2026-12-26 12:02 | issues | cloudflare | in_progress | #94（51887692414） |  |
+| 2026-12-26 12:02 | issues | cloudflare | success | #94（51887692414） | 1分22秒 |
 | 2026-12-26 00:09 | issues | cloudflare | success | #93（51804817181） | 0分49秒 |
 | 2026-12-25 20:48 | issues | cloudflare | success | #92（51780254588） | 0分42秒 |
 | 2026-12-25 20:10 | issues | cloudflare | success | #91（51775674211） | 0分38秒 |
@@ -317,11 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 11:59 | workflow_dispatch | work/1225-tds | in_progress | #1900（51887285678） |  |
+| 2026-12-26 12:06 | workflow_dispatch | work/1226-htk | in_progress | #1901（51888115953） |  |
+| 2026-12-26 11:59 | workflow_dispatch | work/1225-tds | success | #1900（51887285678） | 7分30秒 |
 | 2026-12-26 10:28 | push | cloudflare | success | #1899（51877578043） | 0分41秒 |
 | 2026-12-26 00:34 | workflow_dispatch | work/1226-htk | success | #1898（51807931623） | 0分48秒 |
 | 2026-12-26 00:33 | workflow_dispatch | work/1226-htk | success | #1897（51807760935） | 0分47秒 |
-| 2026-12-26 00:30 | workflow_dispatch | work/1226-htk | success | #1896（51807429517） | 0分59秒 |
 
 ## regenerate-saikyo.yml
 
