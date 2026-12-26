@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 21:22 JST（見た範囲: 2026-12-25 19:22 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 21:27 JST（見た範囲: 2026-12-25 19:27 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-25 19:25 regenerate-page.yml failure（workflow_dispatch・work/1225-whi）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51770259898
 - 2026-12-25 19:27 run-monthly.yml failure（workflow_dispatch・work/1225-ghf-backup）ジョブ「backup」 https://github.com/retroeater/mj/actions/runs/51770387962
 - 2026-12-25 20:01 regenerate-page.yml failure（workflow_dispatch・work/1225-okk-radar）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51774544106
 - 2026-12-25 20:35 check-assets.yml failure（workflow_dispatch・work/1225-ghf-notes）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51778731663
