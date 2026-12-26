@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 23:18 JST（見た範囲: 2026-12-25 21:18 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 23:21 JST（見た範囲: 2026-12-25 21:21 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -18,7 +18,6 @@
 - 2026-12-26 22:26 fetch-hit-counts.yml failure（workflow_dispatch・work/1226-anl）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51954225956
 - 2026-12-26 22:26 check-assets.yml failure（workflow_dispatch・work/1226-anl）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51954227999
 - 2026-12-26 22:33 check-assets.yml failure（workflow_dispatch・work/1226-gmf-ime）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51955006010
-- 2026-12-26 23:16 check-assets.yml in_progress（workflow_dispatch・work/1226-qiz） https://github.com/retroeater/mj/actions/runs/51959821178
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -85,7 +84,7 @@
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
 - CHAT-1226-TOP-120（着手 2026-12-26） 「はじめての方へ」/start/ を今の cloudflare に合わせ直し、直しを入れて、公開の手前（プレビュー）で止める（#771）／判断: /start/ の公開（マージ）の時期。取り消した直しは無い。公開の日は、cloudflare をもう一度取り込み → 全テスト・トップの再生成・check-… https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1226-TOP-120.md
-- CHAT-1226-HWK-07（着手 2026-12-26） 鳳凰戦の「順位変動」に「選手を探す」を付ける／判断: 画像かプレビューを見て、マージしてよいか。変わるのは鳳凰戦の順位変動だけ https://github.com/retroeater/mj/blob/work/1226-hwk-find/docs/logs/CHAT-1226-HWK-07.md
+- CHAT-1226-HWK-07（着手 2026-12-26） 鳳凰戦の「順位変動」に「選手を探す」を付ける／判断: `docs/notes/static-generation.md` の衝突（隣り合う行）を、両方の変更を残して解いてマージしてよいか。推奨は両方を残す: cl… https://github.com/retroeater/mj/blob/work/1226-hwk-find/docs/logs/CHAT-1226-HWK-07.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
 - CHAT-1225-GHF-09（着手 2026-12-25） GHF のチャットの振り返りを記録し、docs に無い決定と GitHub の設定を書き残す／判断: 「mj だけを対象にした、知らせるだけの予算 $30 を足す」（2026-12-23）を、2026-11-19 の「GitHub に mj だけの予算を足す案… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-GHF-09.md
 - CHAT-1224-CAP-04（着手 2026-12-24） AI 検索の「質問の読み取り」を Sonnet 5.6 にする2通りを、決まった100問で試して比べる／判断: 本番に入れるか、入れるならどちらの形か（反映は 12/28 の週次の確認の後）。推奨は (ア)「答えられません」のときだけ Sonnet 5.6 で読み直す。… https://github.com/retroeater/mj/blob/work/1224-cap/docs/logs/CHAT-1224-CAP-04.md
