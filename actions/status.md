@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 22:46 JST
+- 書き出した時刻: 2026-12-26 22:54 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,14 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 22:52 | workflow_dispatch | work/1226-hwk-move | in_progress | #3645（51957113851） |  |
+| 2026-12-26 22:50 | workflow_dispatch | work/1226-anl | success | #3644（51956895611） | 1分37秒 |
 | 2026-12-26 22:37 | workflow_dispatch | work/1226-gmf-ime | success | #3643（51955420206） | 1分53秒 |
 | 2026-12-26 22:33 | workflow_dispatch | work/1226-gmf-ime | failure | #3642（51955006010） | 0分55秒 |
 | 2026-12-26 22:28 | workflow_dispatch | work/1226-anl | success | #3641（51954437010） | 1分40秒 |
-| 2026-12-26 22:26 | workflow_dispatch | work/1226-anl | failure | #3640（51954227999） | 1分58秒 |
-| 2026-12-26 22:17 | workflow_dispatch | work/1226-gmf-list | success | #3639（51953185956） | 1分36秒 |
 
 - #3642 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
-- #3640 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -62,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 22:51 | check_run | cloudflare | skipped | #6016（51956964725） | 0分01秒 |
 | 2026-12-26 22:42 | check_run | cloudflare | skipped | #6015（51955969186） | 0分09秒 |
 | 2026-12-26 22:39 | check_run | cloudflare | skipped | #6014（51955706633） | 0分09秒 |
 | 2026-12-26 22:39 | check_run | cloudflare | skipped | #6013（51955638161） | 0分01秒 |
 | 2026-12-26 22:38 | check_run | cloudflare | skipped | #6012（51955577875） | 0分01秒 |
-| 2026-12-26 22:28 | check_run | cloudflare | skipped | #6011（51954424241） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -224,11 +223,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 22:50 | workflow_dispatch | work/1226-anl | success | #6（51956893378） | 2分11秒 |
 | 2026-12-26 22:28 | workflow_dispatch | work/1226-anl | success | #5（51954435165） | 1分58秒 |
 | 2026-12-26 22:26 | workflow_dispatch | work/1226-anl | failure | #4（51954225956） | 1分42秒 |
 | 2026-12-26 22:15 | workflow_dispatch | cloudflare | success | #3（51953021524） | 1分54秒 |
 | 2026-12-23 02:43 | workflow_dispatch | work/1223-wkp-timeout | success | #2（51126521921） | 1分46秒 |
-| 2026-12-20 14:00 | workflow_dispatch | cloudflare | success | #1（50583643043） | 1分55秒 |
 
 - #4 failure: ジョブ「fetch」 ステップ「Pythonをセットアップ」
 
