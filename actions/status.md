@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 22:14 JST
+- 書き出した時刻: 2026-12-26 22:17 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 22:12 | workflow_dispatch | work/1226-gmf-list | in_progress | #3636（51952701819） |  |
+| 2026-12-26 22:14 | workflow_dispatch | work/1226-gmf-list | success | #3638（51952909782） | 2分08秒 |
+| 2026-12-26 22:14 | workflow_dispatch | work/1226-hwk-tie | success | #3637（51952873788） | 1分55秒 |
+| 2026-12-26 22:12 | workflow_dispatch | work/1226-gmf-list | success | #3636（51952701819） | 1分36秒 |
 | 2026-12-26 22:10 | workflow_dispatch | work/1226-gmf-list | failure | #3635（51952394117） | 1分44秒 |
 | 2026-12-26 21:47 | workflow_dispatch | work/1226-hwk | success | #3634（51949850529） | 1分32秒 |
-| 2026-12-26 21:10 | workflow_dispatch | work/1226-gmf-quiz | success | #3633（51945721779） | 2分13秒 |
-| 2026-12-26 20:52 | workflow_dispatch | work/1226-gmf-quiz | success | #3632（51943816362） | 1分48秒 |
 
 - #3635 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 22:15 | check_run | cloudflare | skipped | #6005（51952979963） | 0分02秒 |
 | 2026-12-26 22:12 | check_run | cloudflare | skipped | #6004（51952681251） | 0分01秒 |
 | 2026-12-26 22:11 | check_run | cloudflare | skipped | #6003（51952557619） | 0分01秒 |
 | 2026-12-26 22:09 | check_run | cloudflare | skipped | #6002（51952338523） | 0分01秒 |
 | 2026-12-26 22:08 | check_run | cloudflare | skipped | #6001（51952136271） | 0分08秒 |
-| 2026-12-26 21:56 | check_run | cloudflare | skipped | #6000（51950793368） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -223,6 +223,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 22:15 | workflow_dispatch | cloudflare | in_progress | #3（51953021524） |  |
 | 2026-12-23 02:43 | workflow_dispatch | work/1223-wkp-timeout | success | #2（51126521921） | 1分46秒 |
 | 2026-12-20 14:00 | workflow_dispatch | cloudflare | success | #1（50583643043） | 1分55秒 |
 
