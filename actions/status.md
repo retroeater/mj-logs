@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 14:08 JST
+- 書き出した時刻: 2026-12-26 14:11 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 14:10 | workflow_dispatch | work/1226-tds-sitemap | in_progress | #3613（51901149280） |  |
 | 2026-12-26 13:57 | workflow_dispatch | work/1226-tds-sitemap | success | #3612（51899748369） | 1分37秒 |
 | 2026-12-26 13:55 | workflow_dispatch | work/1226-tds-sitemap | success | #3611（51899548355） | 2分05秒 |
 | 2026-12-26 13:50 | workflow_dispatch | work/1226-jwi-border | success | #3610（51899059405） | 2分06秒 |
 | 2026-12-26 13:34 | workflow_dispatch | work/1226-jwi-border | success | #3609（51897359303） | 1分54秒 |
-| 2026-12-26 13:27 | workflow_dispatch | work/1226-htk-02 | success | #3608（51896669216） | 2分40秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 14:08 | check_run | cloudflare | skipped | #5950（51900920930） | 0分00秒 |
 | 2026-12-26 14:05 | check_run | cloudflare | skipped | #5949（51900598799） | 0分07秒 |
 | 2026-12-26 14:01 | check_run | cloudflare | skipped | #5948（51900234006） | 0分01秒 |
 | 2026-12-26 13:59 | check_run | cloudflare | skipped | #5947（51899921741） | 0分00秒 |
 | 2026-12-26 13:57 | check_run | cloudflare | skipped | #5946（51899798904） | 0分01秒 |
-| 2026-12-26 13:57 | check_run | cloudflare | skipped | #5945（51899736170） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -317,7 +317,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 14:01 | workflow_dispatch | work/1226-htk-03 | in_progress | #1923（51900167843） |  |
+| 2026-12-26 14:01 | workflow_dispatch | work/1226-htk-03 | success | #1923（51900167843） | 7分01秒 |
 | 2026-12-26 13:58 | workflow_dispatch | work/1226-htk-03 | success | #1922（51899862950） | 0分47秒 |
 | 2026-12-26 13:56 | workflow_dispatch | work/1226-htk-03 | success | #1921（51899676802） | 0分46秒 |
 | 2026-12-26 13:52 | push | cloudflare | success | #1920（51899296472） | 3分59秒 |
