@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 20:27 JST（見た範囲: 2026-12-25 18:27 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 20:31 JST（見た範囲: 2026-12-25 18:31 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -17,6 +17,7 @@
 - 2026-12-26 12:15 regenerate-page.yml failure（workflow_dispatch・work/1225-mti）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51889050635
 - 2026-12-26 12:40 check-assets.yml failure（workflow_dispatch・work/1226-tds）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51891756720
 - 2026-12-26 15:53 research-candidates.yml cancelled（workflow_dispatch・work/1226-htk-05）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51911927672
+- 2026-12-26 20:31 regenerate-page.yml queued（workflow_dispatch・work/1226-hwk） https://github.com/retroeater/mj/actions/runs/51941476413
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -63,7 +64,7 @@
 - #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
 - #475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
 - #426 道場部ゲストの取り込み（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/426
-- #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-21） https://github.com/retroeater/mj/issues/357
+- 【新】#357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-26） https://github.com/retroeater/mj/issues/357
 - ラベル（分野）の無い issue: 1件 #828
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
