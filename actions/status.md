@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 12:14 JST
+- 書き出した時刻: 2026-12-26 12:18 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 12:14 | check_run | cloudflare | skipped | #5892（51888955428） | 0分09秒 |
+| 2026-12-26 12:14 | check_run | cloudflare | skipped | #5891（51888920963） | 0分01秒 |
+| 2026-12-26 12:14 | check_run | cloudflare | skipped | #5890（51888916714） | 0分01秒 |
+| 2026-12-26 12:14 | check_run | cloudflare | skipped | #5889（51888903744） | 0分01秒 |
 | 2026-12-26 12:09 | check_run | cloudflare | skipped | #5888（51888426128） | 0分01秒 |
-| 2026-12-26 12:09 | check_run | cloudflare | skipped | #5887（51888421907） | 0分01秒 |
-| 2026-12-26 12:07 | check_run | cloudflare | skipped | #5886（51888197395） | 0分01秒 |
-| 2026-12-26 12:07 | check_run | cloudflare | skipped | #5885（51888191476） | 0分09秒 |
-| 2026-12-26 12:02 | check_run | cloudflare | skipped | #5884（51887694763） | 0分02秒 |
 
 ## check-image-links.yml
 
@@ -317,11 +317,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 12:13 | workflow_dispatch | work/1225-mti | in_progress | #1904（51888869455） |  |
-| 2026-12-26 12:13 | push | cloudflare | in_progress | #1903（51888828910） |  |
+| 2026-12-26 12:15 | workflow_dispatch | work/1225-mti | failure | #1905（51889050635） | 0分24秒 |
+| 2026-12-26 12:13 | workflow_dispatch | work/1225-mti | success | #1904（51888869455） | 1分11秒 |
+| 2026-12-26 12:13 | push | cloudflare | success | #1903（51888828910） | 2分52秒 |
 | 2026-12-26 12:08 | push | cloudflare | success | #1902（51888326538） | 4分09秒 |
 | 2026-12-26 12:06 | workflow_dispatch | work/1226-htk | success | #1901（51888115953） | 0分53秒 |
-| 2026-12-26 11:59 | workflow_dispatch | work/1225-tds | success | #1900（51887285678） | 7分30秒 |
+
+- #1905 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
