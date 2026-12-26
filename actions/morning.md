@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 12:28 JST（見た範囲: 2026-12-25 10:28 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 12:30 JST（見た範囲: 2026-12-25 10:30 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,7 +23,6 @@
 - 2026-12-26 00:29 regenerate-page.yml failure（workflow_dispatch・work/1226-htk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51807324648
 - 2026-12-26 12:15 regenerate-page.yml failure（workflow_dispatch・work/1225-mti）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51889050635
 - 2026-12-26 12:27 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/51890333720
-- 2026-12-26 12:27 check-assets.yml in_progress（workflow_dispatch・work/1226-okk-ask） https://github.com/retroeater/mj/actions/runs/51890346086
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -39,7 +38,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1226-JWI-11.md（着手 2026-12-26） https://github.com/retroeater/mj/blob/work/1225-jwi-bracket/docs/logs/CHAT-1226-JWI-11.md
+- CHAT-1226-JWI-11.md（着手 2026-12-26） https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1226-JWI-11.md
 - CHAT-1226-OKK-10.md（着手 2026-12-26） https://github.com/retroeater/mj/blob/work/1226-okk-ask/docs/logs/CHAT-1226-OKK-10.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -89,6 +88,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
+- CHAT-1226-MTI-03（着手 2026-12-26） Mつくの指名回数ランキングを、検索欄の右のトロフィーのアイコンから開く形に作り直す（プレビューで止まる）／判断: cloudflare へマージしてよいか（ランキングをトロフィーから開く形と、「Mつく」の語を入れた文） https://github.com/retroeater/mj/blob/work/1225-mti/docs/logs/CHAT-1226-MTI-03.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
 - CHAT-1225-GHF-09（着手 2026-12-25） GHF のチャットの振り返りを記録し、docs に無い決定と GitHub の設定を書き残す／判断: 「mj だけを対象にした、知らせるだけの予算 $30 を足す」（2026-12-23）を、2026-11-19 の「GitHub に mj だけの予算を足す案… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-GHF-09.md
 - CHAT-1224-TOP-118（着手 2026-12-24） /start/ の公開の準備（work/1221-top）に今の cloudflare を取り込み、プレビューを作り直して止める（#771）／判断: 1. マージしてよいか。実機での確かめと、正しいときに見える形: トップを開く（★の無い端末・プライベートブラウズでない窓）: ロゴのすぐ下に白い帯、その下に… https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1224-TOP-118.md
