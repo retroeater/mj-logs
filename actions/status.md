@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 08:08 JST
+- 書き出した時刻: 2026-12-27 08:12 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,8 +46,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 08:06 | workflow_dispatch | work/1226-gmf-winners | in_progress | #3663（52022511323） |  |
-| 2026-12-27 08:06 | workflow_dispatch | work/1226-hwk-compare | in_progress | #3662（52022484007） |  |
+| 2026-12-27 08:06 | workflow_dispatch | work/1226-gmf-winners | success | #3663（52022511323） | 1分44秒 |
+| 2026-12-27 08:06 | workflow_dispatch | work/1226-hwk-compare | success | #3662（52022484007） | 2分15秒 |
 | 2026-12-26 23:51 | workflow_dispatch | work/1226-qiz | success | #3661（51963837493） | 2分09秒 |
 | 2026-12-26 23:42 | workflow_dispatch | work/1226-qiz | success | #3660（51962867346） | 1分42秒 |
 | 2026-12-26 23:39 | workflow_dispatch | work/1226-hwk-compare | success | #3659（51962497162） | 2分00秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 08:07 | check_run | cloudflare | skipped | #6059（52022575487） | 0分10秒 |
-| 2026-12-27 08:04 | check_run | cloudflare | skipped | #6058（52022211315） | 0分06秒 |
-| 2026-12-27 08:03 | check_run | cloudflare | skipped | #6057（52022127294） | 0分01秒 |
-| 2026-12-27 08:01 | check_run | cloudflare | skipped | #6056（52021909211） | 0分01秒 |
-| 2026-12-26 23:54 | check_run | cloudflare | skipped | #6055（51964191585） | 0分01秒 |
+| 2026-12-27 08:11 | check_run | cloudflare | skipped | #6064（52023001057） | 0分01秒 |
+| 2026-12-27 08:11 | check_run | cloudflare | skipped | #6063（52022997769） | 0分01秒 |
+| 2026-12-27 08:10 | check_run | cloudflare | skipped | #6062（52022995752） | 0分00秒 |
+| 2026-12-27 08:10 | check_run | cloudflare | skipped | #6061（52022976842） | 0分01秒 |
+| 2026-12-27 08:09 | check_run | cloudflare | skipped | #6060（52022816354） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -309,11 +309,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 08:11 | issues | cloudflare | in_progress | #107（52023014082） |  |
 | 2026-12-26 23:39 | issues | cloudflare | success | #106（51962475305） | 0分42秒 |
 | 2026-12-26 22:22 | issues | cloudflare | success | #105（51953730818） | 1分09秒 |
 | 2026-12-26 21:15 | issues | cloudflare | success | #104（51946316998） | 1分10秒 |
 | 2026-12-26 20:54 | issues | cloudflare | success | #103（51944037844） | 0分49秒 |
-| 2026-12-26 20:19 | issues | cloudflare | success | #102（51940249504） | 0分42秒 |
 
 ## regenerate-page.yml
 
@@ -322,11 +322,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 08:09 | push | cloudflare | success | #1962（52022873880） | 1分51秒 |
+| 2026-12-27 08:08 | push | cloudflare | success | #1961（52022737276） | 0分38秒 |
 | 2026-12-27 08:02 | workflow_dispatch | work/1226-hwk-compare | success | #1960（52022018201） | 0分57秒 |
 | 2026-12-27 08:00 | workflow_dispatch | work/1226-gmf-winners | success | #1959（52021819501） | 0分41秒 |
 | 2026-12-26 23:53 | push | cloudflare | success | #1958（51964110633） | 0分39秒 |
-| 2026-12-26 23:39 | workflow_dispatch | work/1221-top | success | #1957（51962486058） | 0分48秒 |
-| 2026-12-26 23:36 | push | cloudflare | success | #1956（51962139827） | 2分41秒 |
 
 ## regenerate-saikyo.yml
 
@@ -348,11 +348,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 08:08 | push | cloudflare | success | #325（52022737286） | 0分22秒 |
 | 2026-12-26 23:53 | push | cloudflare | success | #324（51964110654） | 0分52秒 |
 | 2026-12-26 23:36 | push | cloudflare | success | #323（51962139812） | 0分28秒 |
 | 2026-12-26 23:25 | push | cloudflare | success | #322（51960853581） | 0分29秒 |
 | 2026-12-26 23:20 | push | cloudflare | success | #321（51960269002） | 0分35秒 |
-| 2026-12-26 23:03 | push | cloudflare | success | #320（51958355200） | 0分21秒 |
 
 ## research-candidates.yml
 
