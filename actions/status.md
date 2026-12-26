@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 13:11 JST
+- 書き出した時刻: 2026-12-26 13:15 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 13:13 | workflow_dispatch | work/1226-jwi-rule | in_progress | #3604（51895177540） |  |
 | 2026-12-26 12:55 | workflow_dispatch | work/1226-jwi-rule | success | #3603（51893354959） | 2分03秒 |
 | 2026-12-26 12:54 | workflow_dispatch | work/1226-jwi-rule | success | #3602（51893151191） | 1分39秒 |
 | 2026-12-26 12:48 | workflow_dispatch | work/1226-tds | success | #3601（51892578580） | 1分37秒 |
 | 2026-12-26 12:46 | workflow_dispatch | work/1226-okk-ask | success | #3600（51892373028） | 1分32秒 |
-| 2026-12-26 12:45 | workflow_dispatch | work/1226-seo | success | #3599（51892224616） | 1分41秒 |
 
 ## check-build-failure.yml
 
@@ -490,11 +490,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 13:14 | push | work/1226-htk-02 | in_progress | #13（51895253001） |  |
 | 2026-12-26 13:01 | push | work/1226-htk-02 | success | #12（51893915987） | 7分50秒 |
 | 2026-12-25 17:38 | push | work/1225-lgk | success | #11（51756608245） | 4分18秒 |
 | 2026-12-25 17:27 | push | work/1225-lgk | success | #10（51755239712） | 4分24秒 |
 | 2026-12-24 11:50 | push | work/1224-mbf-menu | success | #9（51495007432） | 4分56秒 |
-| 2026-12-24 11:45 | push | work/1224-mbf-menu | success | #8（51494254324） | 3分34秒 |
 
 ## update-live-channel.yml
 
