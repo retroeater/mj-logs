@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 20:55 JST
+- 書き出した時刻: 2026-12-26 20:59 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 20:56 | check_run | cloudflare | skipped | #5993（51944229940） | 0分07秒 |
 | 2026-12-26 20:54 | check_run | cloudflare | skipped | #5992（51944025867） | 0分01秒 |
 | 2026-12-26 20:54 | check_run | cloudflare | skipped | #5991（51943942942） | 0分01秒 |
 | 2026-12-26 20:51 | check_run | cloudflare | skipped | #5990（51943640587） | 0分11秒 |
 | 2026-12-26 20:47 | check_run | cloudflare | skipped | #5989（51943210205） | 0分00秒 |
-| 2026-12-26 20:47 | check_run | cloudflare | skipped | #5988（51943208729） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -304,7 +304,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 20:54 | issues | cloudflare | in_progress | #103（51944037844） |  |
+| 2026-12-26 20:54 | issues | cloudflare | success | #103（51944037844） | 0分49秒 |
 | 2026-12-26 20:19 | issues | cloudflare | success | #102（51940249504） | 0分42秒 |
 | 2026-12-26 14:40 | issues | cloudflare | success | #101（51904319367） | 1分06秒 |
 | 2026-12-26 14:13 | issues | cloudflare | success | #100（51901499819） | 2分18秒 |
@@ -317,7 +317,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 20:54 | push | cloudflare | in_progress | #1938（51943970830） |  |
+| 2026-12-26 20:54 | push | cloudflare | success | #1938（51943970830） | 1分05秒 |
 | 2026-12-26 20:47 | workflow_dispatch | work/1226-acf-close | success | #1937（51943291344） | 1分26秒 |
 | 2026-12-26 20:46 | workflow_dispatch | work/1226-acf-close | failure | #1936（51943145127） | 0分46秒 |
 | 2026-12-26 20:46 | workflow_dispatch | work/1226-gmf-quiz | success | #1935（51943131578） | 0分47秒 |
