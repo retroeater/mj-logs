@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 15:51 JST
+- 書き出した時刻: 2026-12-26 15:54 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 15:53 | check_run | cloudflare | skipped | #5979（51911904914） | 0分07秒 |
+| 2026-12-26 15:51 | check_run | cloudflare | skipped | #5978（51911746570） | 0分10秒 |
 | 2026-12-26 15:25 | check_run | cloudflare | skipped | #5977（51909001921） | 0分01秒 |
 | 2026-12-26 15:23 | check_run | cloudflare | skipped | #5976（51908754435） | 0分01秒 |
 | 2026-12-26 15:20 | check_run | cloudflare | skipped | #5975（51908468701） | 0分07秒 |
-| 2026-12-26 15:18 | check_run | cloudflare | skipped | #5974（51908205520） | 0分01秒 |
-| 2026-12-26 14:47 | check_run | cloudflare | skipped | #5973（51905040114） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -317,11 +317,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 15:53 | workflow_dispatch | work/1226-jwi-ki | in_progress | #1931（51911903058） |  |
 | 2026-12-26 14:46 | push | cloudflare | success | #1930（51904941398） | 2分09秒 |
 | 2026-12-26 14:40 | workflow_dispatch | work/1226-htk-04 | success | #1929（51904312797） | 0分47秒 |
 | 2026-12-26 14:39 | push | cloudflare | success | #1928（51904195927） | 4分32秒 |
 | 2026-12-26 14:38 | workflow_dispatch | work/1226-htk-04 | success | #1927（51904055443） | 1分08秒 |
-| 2026-12-26 14:35 | workflow_dispatch | work/1226-jwi-top | success | #1926（51903806708） | 1分43秒 |
 
 ## regenerate-saikyo.yml
 
@@ -356,13 +356,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 15:51 | workflow_dispatch | work/1226-htk-05 | queued | #328（51911677163） |  |
+| 2026-12-26 15:53 | workflow_dispatch | work/1226-htk-05 | cancelled | #330（51911927672） | 0分33秒 |
+| 2026-12-26 15:52 | workflow_dispatch | work/1226-htk-05 | success | #329（51911770912） | 1分11秒 |
+| 2026-12-26 15:51 | workflow_dispatch | work/1226-htk-05 | success | #328（51911677163） | 0分42秒 |
 | 2026-12-25 23:44 | workflow_dispatch | work/1225-lgk | success | #327（51801677562） | 0分28秒 |
 | 2026-12-25 23:42 | workflow_dispatch | work/1225-lgk | success | #326（51801484949） | 0分25秒 |
-| 2026-12-25 23:41 | workflow_dispatch | work/1225-lgk | failure | #325（51801332024） | 0分21秒 |
-| 2026-12-25 17:40 | workflow_dispatch | work/1225-cap-fix | success | #324（51756927842） | 0分42秒 |
 
-- #325 failure: ジョブ「research」 ステップ「実行」
+- #330 cancelled: ジョブ「research」 ステップ「Pythonをセットアップ」
 
 ## run-daily.yml
 
