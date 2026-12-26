@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 11:28 JST（見た範囲: 2026-12-25 09:28 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 11:32 JST（見た範囲: 2026-12-25 09:32 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,7 +23,6 @@
 - 2026-12-25 23:41 fetch-redirect-counts.yml failure（workflow_dispatch・work/1225-xpi）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51801395027
 - 2026-12-25 23:45 check-assets.yml failure（workflow_dispatch・work/1225-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51801806054
 - 2026-12-26 00:29 regenerate-page.yml failure（workflow_dispatch・work/1226-htk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51807324648
-- 2026-12-26 11:24 update-sns-book.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/51883637988
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -31,7 +30,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-なし
+- 2026-12-26 11:24 update-sns-book.yml success（workflow_dispatch・cloudflare）所要 6分37秒（直近20回の中央値 0分57秒） https://github.com/retroeater/mj/actions/runs/51883637988
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
@@ -40,7 +39,6 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-1225-SEO-50.md（着手 2026-12-25） https://github.com/retroeater/mj/blob/work/1225-seo/docs/logs/CHAT-1225-SEO-50.md
-- CHAT-1226-WKP-90.md（着手 2026-12-26） https://github.com/retroeater/mj/blob/work/1226-wkp-review/docs/logs/CHAT-1226-WKP-90.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
