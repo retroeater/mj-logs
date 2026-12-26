@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 04:22 JST（見た範囲: 2026-12-25 02:22 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 10:25 JST（見た範囲: 2026-12-25 08:25 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-25 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「live / regenerate / regenerate」 https://github.com/retroeater/mj/actions/runs/51648749576
 - 2026-12-25 09:56 regenerate-page.yml failure（workflow_dispatch・work/1225-ttk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51697733691
 - 2026-12-25 10:16 regenerate-page.yml failure（workflow_dispatch・work/1225-jwi）ジョブ「regenerate」：生成に失敗したページを飛ばしました: jwrc_pages, wrcr_pages（理由はジョブのサマリ、#533） https://github.com/retroeater/mj/actions/runs/51700353096
 - 2026-12-25 11:15 regenerate-page.yml failure（workflow_dispatch・work/1225-cap）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51707839300
@@ -24,6 +23,7 @@
 - 2026-12-25 23:41 fetch-redirect-counts.yml failure（workflow_dispatch・work/1225-xpi）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51801395027
 - 2026-12-25 23:45 check-assets.yml failure（workflow_dispatch・work/1225-lgk）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51801806054
 - 2026-12-26 00:29 regenerate-page.yml failure（workflow_dispatch・work/1226-htk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51807324648
+- 2026-12-26 10:24 check-assets.yml in_progress（workflow_dispatch・work/1225-srv） https://github.com/retroeater/mj/actions/runs/51877152169
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -65,7 +65,7 @@
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/545
-- 【新】#506 予約実行の起動（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/506
+- #506 予約実行の起動（最終更新 2026-12-25） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
 - #475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
 - #426 道場部ゲストの取り込み（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/426
