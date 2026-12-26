@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 10:38 JST
+- 書き出した時刻: 2026-12-26 11:22 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 11:19 | workflow_dispatch | work/1226-srv | success | #3582（51883111658） | 1分35秒 |
 | 2026-12-26 10:35 | workflow_dispatch | work/1226-wkp | success | #3581（51878351793） | 1分23秒 |
 | 2026-12-26 10:30 | workflow_dispatch | work/1226-wkp | success | #3580（51877828466） | 1分50秒 |
 | 2026-12-26 10:28 | workflow_dispatch | work/1226-wkp | success | #3579（51877534089） | 2分04秒 |
 | 2026-12-26 10:26 | workflow_dispatch | work/1225-srv | success | #3578（51877366209） | 1分41秒 |
-| 2026-12-26 10:24 | workflow_dispatch | work/1225-srv | success | #3577（51877152169） | 1分44秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 11:20 | check_run | cloudflare | skipped | #5874（51883193364） | 0分01秒 |
 | 2026-12-26 10:37 | check_run | cloudflare | skipped | #5873（51878590644） | 0分08秒 |
 | 2026-12-26 10:36 | check_run | cloudflare | skipped | #5872（51878424198） | 0分01秒 |
 | 2026-12-26 10:31 | check_run | cloudflare | skipped | #5871（51877907747） | 0分01秒 |
 | 2026-12-26 10:28 | check_run | cloudflare | skipped | #5870（51877627767） | 0分08秒 |
-| 2026-12-26 10:28 | check_run | cloudflare | skipped | #5869（51877626469） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -520,11 +520,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 11:21 | workflow_dispatch | cloudflare | in_progress | #152（51883260444） |  |
 | 2026-12-25 23:57 | workflow_dispatch | work/1225-xpi | success | #151（51803227134） | 0分43秒 |
 | 2026-12-25 23:56 | workflow_dispatch | work/1225-xpi | success | #150（51803133444） | 0分43秒 |
 | 2026-12-25 23:50 | workflow_dispatch | work/1225-xpi | success | #149（51802442938） | 0分42秒 |
 | 2026-12-25 23:44 | workflow_dispatch | work/1225-xpi | success | #148（51801744582） | 1分09秒 |
-| 2026-12-25 23:41 | workflow_dispatch | work/1225-xpi | success | #147（51801397778） | 1分16秒 |
 
 ## dependabot-updates
 
