@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 12:52 JST
+- 書き出した時刻: 2026-12-26 12:56 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,13 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 12:54 | workflow_dispatch | work/1226-jwi-rule | in_progress | #3602（51893151191） |  |
 | 2026-12-26 12:48 | workflow_dispatch | work/1226-tds | success | #3601（51892578580） | 1分37秒 |
 | 2026-12-26 12:46 | workflow_dispatch | work/1226-okk-ask | success | #3600（51892373028） | 1分32秒 |
 | 2026-12-26 12:45 | workflow_dispatch | work/1226-seo | success | #3599（51892224616） | 1分41秒 |
 | 2026-12-26 12:42 | workflow_dispatch | work/1226-tds | success | #3598（51891921815） | 2分03秒 |
-| 2026-12-26 12:40 | workflow_dispatch | work/1226-tds | failure | #3597（51891756720） | 1分03秒 |
-
-- #3597 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
 ## check-build-failure.yml
 
@@ -306,11 +304,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-26 12:55 | issues | cloudflare | in_progress | #98（51893313859） |  |
 | 2026-12-26 12:45 | issues | cloudflare | success | #97（51892217091） | 1分02秒 |
 | 2026-12-26 12:31 | issues | cloudflare | success | #96（51890823338） | 1分04秒 |
 | 2026-12-26 12:02 | issues | cloudflare | success | #95（51887695319） | 0分51秒 |
 | 2026-12-26 12:02 | issues | cloudflare | success | #94（51887692414） | 1分22秒 |
-| 2026-12-26 00:09 | issues | cloudflare | success | #93（51804817181） | 0分49秒 |
 
 ## regenerate-page.yml
 
@@ -319,7 +317,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-26 12:51 | workflow_dispatch | work/1226-jwi-rule | in_progress | #1913（51892899403） |  |
+| 2026-12-26 12:51 | workflow_dispatch | work/1226-jwi-rule | success | #1913（51892899403） | 1分59秒 |
 | 2026-12-26 12:48 | workflow_dispatch | work/1226-tds | success | #1912（51892576361） | 0分57秒 |
 | 2026-12-26 12:46 | workflow_dispatch | work/1226-tds | success | #1911（51892367291） | 1分53秒 |
 | 2026-12-26 12:36 | workflow_dispatch | work/1226-tds | success | #1910（51891344158） | 2分45秒 |
