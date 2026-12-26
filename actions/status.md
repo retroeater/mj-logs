@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 08:02 JST
+- 書き出した時刻: 2026-12-27 08:05 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 08:04 | check_run | cloudflare | skipped | #6058（52022211315） | 0分06秒 |
+| 2026-12-27 08:03 | check_run | cloudflare | skipped | #6057（52022127294） | 0分01秒 |
 | 2026-12-27 08:01 | check_run | cloudflare | skipped | #6056（52021909211） | 0分01秒 |
 | 2026-12-26 23:54 | check_run | cloudflare | skipped | #6055（51964191585） | 0分01秒 |
 | 2026-12-26 23:51 | check_run | cloudflare | skipped | #6054（51963905192） | 0分08秒 |
-| 2026-12-26 23:43 | check_run | cloudflare | skipped | #6053（51962958343） | 0分10秒 |
-| 2026-12-26 23:43 | check_run | cloudflare | skipped | #6052（51962950823） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -322,11 +322,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 08:02 | workflow_dispatch | work/1226-hwk-compare | success | #1960（52022018201） | 0分57秒 |
 | 2026-12-27 08:00 | workflow_dispatch | work/1226-gmf-winners | success | #1959（52021819501） | 0分41秒 |
 | 2026-12-26 23:53 | push | cloudflare | success | #1958（51964110633） | 0分39秒 |
 | 2026-12-26 23:39 | workflow_dispatch | work/1221-top | success | #1957（51962486058） | 0分48秒 |
 | 2026-12-26 23:36 | push | cloudflare | success | #1956（51962139827） | 2分41秒 |
-| 2026-12-26 23:35 | workflow_dispatch | work/1226-hwk-compare | success | #1955（51962061636） | 1分13秒 |
 
 ## regenerate-saikyo.yml
 
