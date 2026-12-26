@@ -1,13 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-26 14:52 JST（見た範囲: 2026-12-25 12:52 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-26 15:32 JST（見た範囲: 2026-12-25 13:32 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-25 13:27 regenerate-page.yml cancelled（workflow_dispatch・work/1225-okk-top）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51724422205
-- 2026-12-25 13:27 regenerate-page.yml cancelled（workflow_dispatch・work/1225-okk-top）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51724424693
 - 2026-12-25 13:44 research-candidates.yml failure（workflow_dispatch・work/1225-cap-prev）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51726563023
 - 2026-12-25 17:15 regenerate-page.yml cancelled（workflow_dispatch・work/1225-okk-top）ジョブ「regenerate」「houou_seat_issue」「wayhome_notice」 https://github.com/retroeater/mj/actions/runs/51753723497
 - 2026-12-25 17:21 research-candidates.yml failure（workflow_dispatch・work/1225-cap-fix）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51754437071
