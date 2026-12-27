@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 10:00 JST
+- 書き出した時刻: 2026-12-27 10:04 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 09:58 | workflow_dispatch | work/1227-hwk-heat | in_progress | #3668（52034901347） |  |
+| 2026-12-27 10:00 | workflow_dispatch | work/1227-hwk-heat | success | #3669（52035097341） | 1分30秒 |
+| 2026-12-27 09:58 | workflow_dispatch | work/1227-hwk-heat | failure | #3668（52034901347） | 1分43秒 |
 | 2026-12-27 09:17 | workflow_dispatch | work/1227-qiz | success | #3667（52030349956） | 2分15秒 |
 | 2026-12-27 09:03 | workflow_dispatch | work/1227-qiz | success | #3666（52028854708） | 1分29秒 |
 | 2026-12-27 09:02 | workflow_dispatch | work/1227-hwk-best | success | #3665（52028731761） | 2分07秒 |
-| 2026-12-27 09:00 | workflow_dispatch | work/1227-hwk-best | success | #3664（52028523730） | 2分13秒 |
+
+- #3668 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:02 | check_run | cloudflare | skipped | #6083（52035291908） | 0分07秒 |
+| 2026-12-27 10:01 | check_run | cloudflare | skipped | #6082（52035217067） | 0分01秒 |
+| 2026-12-27 10:01 | check_run | cloudflare | skipped | #6081（52035179764） | 0分01秒 |
+| 2026-12-27 10:00 | check_run | cloudflare | skipped | #6080（52035057035） | 0分00秒 |
 | 2026-12-27 09:59 | check_run | cloudflare | skipped | #6079（52034960903） | 0分00秒 |
-| 2026-12-27 09:57 | check_run | cloudflare | skipped | #6078（52034724684） | 0分01秒 |
-| 2026-12-27 09:56 | check_run | cloudflare | skipped | #6077（52034645297） | 0分06秒 |
-| 2026-12-27 09:54 | check_run | cloudflare | skipped | #6076（52034438389） | 0分10秒 |
-| 2026-12-27 09:53 | check_run | cloudflare | skipped | #6075（52034373016） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -236,11 +238,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:01 | workflow_dispatch | work/1226-aut | success | #88（52035228813） | 0分20秒 |
+| 2026-12-27 10:00 | workflow_dispatch | work/1226-aut | success | #87（52035110732） | 0分22秒 |
 | 2026-12-27 09:59 | workflow_dispatch | work/1226-aut | success | #86（52034970214） | 0分20秒 |
 | 2026-12-27 09:55 | workflow_dispatch | work/1226-aut | success | #85（52034564062） | 0分18秒 |
 | 2026-12-27 09:53 | workflow_dispatch | work/1226-aut | success | #84（52034376137） | 0分17秒 |
-| 2026-12-27 09:52 | workflow_dispatch | work/1226-aut | success | #83（52034261554） | 0分21秒 |
-| 2026-12-25 23:56 | workflow_dispatch | work/1225-xpi | success | #82（51803130714） | 3分04秒 |
 
 ## fetch-x-posts.yml
 
@@ -320,11 +322,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:03 | workflow_dispatch | cloudflare | pending | #1972（52035410049） |  |
+| 2026-12-27 10:03 | push | cloudflare | in_progress | #1971（52035396095） |  |
+| 2026-12-27 10:00 | workflow_dispatch | work/1227-hwk-heat | success | #1970（52035094715） | 1分26秒 |
 | 2026-12-27 09:58 | workflow_dispatch | work/1227-hwk-heat | success | #1969（52034899795） | 1分15秒 |
 | 2026-12-27 09:56 | workflow_dispatch | work/1227-hwk-heat | success | #1968（52034638716） | 1分17秒 |
-| 2026-12-27 09:52 | workflow_dispatch | cloudflare | success | #1967（52034221028） | 0分38秒 |
-| 2026-12-27 09:48 | workflow_dispatch | work/1227-hwk-heat | success | #1966（52033792276） | 1分20秒 |
-| 2026-12-27 09:19 | push | cloudflare | success | #1965（52030627113） | 0分33秒 |
 
 ## regenerate-saikyo.yml
 
@@ -346,11 +348,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:03 | push | cloudflare | success | #327（52035396096） | 0分21秒 |
 | 2026-12-27 09:19 | push | cloudflare | success | #326（52030627082） | 0分22秒 |
 | 2026-12-27 08:08 | push | cloudflare | success | #325（52022737286） | 0分22秒 |
 | 2026-12-26 23:53 | push | cloudflare | success | #324（51964110654） | 0分52秒 |
 | 2026-12-26 23:36 | push | cloudflare | success | #323（51962139812） | 0分28秒 |
-| 2026-12-26 23:25 | push | cloudflare | success | #322（51960853581） | 0分29秒 |
 
 ## research-candidates.yml
 
