@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 10:14 JST
+- 書き出した時刻: 2026-12-27 10:22 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,13 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:21 | workflow_dispatch | work/1227-hwk-publish | queued | #3673（52037354828） |  |
+| 2026-12-27 10:20 | workflow_dispatch | work/1227-qiz | in_progress | #3672（52037309804） |  |
 | 2026-12-27 10:09 | workflow_dispatch | work/1226-aut | success | #3671（52036090147） | 1分40秒 |
 | 2026-12-27 10:07 | workflow_dispatch | work/1226-aut | success | #3670（52035821035） | 2分10秒 |
 | 2026-12-27 10:00 | workflow_dispatch | work/1227-hwk-heat | success | #3669（52035097341） | 1分30秒 |
-| 2026-12-27 09:58 | workflow_dispatch | work/1227-hwk-heat | failure | #3668（52034901347） | 1分43秒 |
-| 2026-12-27 09:17 | workflow_dispatch | work/1227-qiz | success | #3667（52030349956） | 2分15秒 |
-
-- #3668 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -61,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:20 | check_run | cloudflare | skipped | #6095（52037227720） | 0分01秒 |
+| 2026-12-27 10:19 | check_run | cloudflare | skipped | #6094（52037182805） | 0分01秒 |
 | 2026-12-27 10:12 | check_run | cloudflare | skipped | #6093（52036380890） | 0分01秒 |
 | 2026-12-27 10:12 | check_run | cloudflare | skipped | #6092（52036376073） | 0分00秒 |
 | 2026-12-27 10:10 | check_run | cloudflare | skipped | #6091（52036168061） | 0分02秒 |
-| 2026-12-27 10:09 | check_run | cloudflare | skipped | #6090（52036049681） | 0分09秒 |
-| 2026-12-27 10:08 | check_run | cloudflare | skipped | #6089（52035999896） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -322,11 +320,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:19 | workflow_dispatch | work/1227-hwk-publish | success | #1974（52037113210） | 2分29秒 |
+| 2026-12-27 10:18 | workflow_dispatch | work/1227-hwk-publish | success | #1973（52037065899） | 1分34秒 |
 | 2026-12-27 10:03 | workflow_dispatch | cloudflare | success | #1972（52035410049） | 3分43秒 |
 | 2026-12-27 10:03 | push | cloudflare | cancelled | #1971（52035396095） | 8分26秒 |
 | 2026-12-27 10:00 | workflow_dispatch | work/1227-hwk-heat | success | #1970（52035094715） | 1分26秒 |
-| 2026-12-27 09:58 | workflow_dispatch | work/1227-hwk-heat | success | #1969（52034899795） | 1分15秒 |
-| 2026-12-27 09:56 | workflow_dispatch | work/1227-hwk-heat | success | #1968（52034638716） | 1分17秒 |
 
 - #1971 cancelled: ジョブ「houou_seat_issue」 ステップ「リポジトリをチェックアウト」
 
