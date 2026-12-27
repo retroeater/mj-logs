@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 09:46 JST（見た範囲: 2026-12-26 07:46 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-27 09:49 JST（見た範囲: 2026-12-26 07:49 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -14,6 +14,8 @@
 - 2026-12-26 22:26 fetch-hit-counts.yml failure（workflow_dispatch・work/1226-anl）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51954225956
 - 2026-12-26 22:26 check-assets.yml failure（workflow_dispatch・work/1226-anl）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51954227999
 - 2026-12-26 22:33 check-assets.yml failure（workflow_dispatch・work/1226-gmf-ime）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51955006010
+- 2026-12-27 09:48 regenerate-page.yml in_progress（workflow_dispatch・work/1227-hwk-heat） https://github.com/retroeater/mj/actions/runs/52033792276
+- 2026-12-27 09:49 check-build-failure.yml queued（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/52033864557
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -29,7 +31,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1227-HWK-12.md（着手 2026-12-27） https://github.com/retroeater/mj/blob/work/1227-hwk-heat/docs/logs/CHAT-1227-HWK-12.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
