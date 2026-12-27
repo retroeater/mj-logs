@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 10:25 JST（見た範囲: 2026-12-26 08:25 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-27 10:28 JST（見た範囲: 2026-12-26 08:28 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -16,6 +16,8 @@
 - 2026-12-26 22:33 check-assets.yml failure（workflow_dispatch・work/1226-gmf-ime）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51955006010
 - 2026-12-27 09:58 check-assets.yml failure（workflow_dispatch・work/1227-hwk-heat）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52034901347
 - 2026-12-27 10:03 regenerate-page.yml cancelled（push・cloudflare）ジョブ「houou_seat_issue」 https://github.com/retroeater/mj/actions/runs/52035396095
+- 2026-12-27 10:25 check-assets.yml in_progress（workflow_dispatch・work/1227-aut） https://github.com/retroeater/mj/actions/runs/52037826609
+- 2026-12-27 10:27 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/52038023189
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -24,8 +26,8 @@
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
 - 2026-12-26 11:24 update-sns-book.yml success（workflow_dispatch・cloudflare）所要 6分37秒（直近20回の中央値 0分57秒） https://github.com/retroeater/mj/actions/runs/51883637988
-- 2026-12-26 13:23 regenerate-page.yml success（push・cloudflare）所要 8分39秒（直近20回の中央値 2分25秒） https://github.com/retroeater/mj/actions/runs/51896211673
-- 2026-12-27 10:03 regenerate-page.yml cancelled（push・cloudflare）所要 8分26秒（直近20回の中央値 2分25秒） https://github.com/retroeater/mj/actions/runs/52035396095
+- 2026-12-26 13:23 regenerate-page.yml success（push・cloudflare）所要 8分39秒（直近20回の中央値 2分09秒） https://github.com/retroeater/mj/actions/runs/51896211673
+- 2026-12-27 10:03 regenerate-page.yml cancelled（push・cloudflare）所要 8分26秒（直近20回の中央値 2分09秒） https://github.com/retroeater/mj/actions/runs/52035396095
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
