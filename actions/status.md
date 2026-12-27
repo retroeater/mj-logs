@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 21:58 JST
+- 書き出した時刻: 2026-12-27 22:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -318,13 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 22:00 | workflow_dispatch | work/1227-snu-top | queued | #1989（52112330695） |  |
 | 2026-12-27 21:44 | workflow_dispatch | work/1227-prp-live | success | #1988（52110438892） | 1分08秒 |
 | 2026-12-27 21:44 | workflow_dispatch | work/1227-exi | success | #1987（52110424737） | 0分47秒 |
 | 2026-12-27 21:22 | push | cloudflare | success | #1986（52107804111） | 4分21秒 |
 | 2026-12-27 21:13 | workflow_dispatch | work/1227-snu | success | #1985（52106807477） | 7分16秒 |
-| 2026-12-27 21:12 | workflow_dispatch | work/1227-snu | failure | #1984（52106634480） | 0分27秒 |
-
-- #1984 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
@@ -333,7 +331,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 21:57 | workflow_dispatch | cloudflare | in_progress | #59（52111962261） |  |
+| 2026-12-27 21:57 | workflow_dispatch | cloudflare | success | #59（52111962261） | 2分14秒 |
 | 2026-12-23 22:15 | workflow_dispatch | work/1223-snu | success | #58（51341294673） | 3分18秒 |
 | 2026-12-23 22:10 | workflow_dispatch | work/1223-snu | success | #57（51340332761） | 2分31秒 |
 | 2026-12-23 00:42 | workflow_dispatch | work/1222-slm | success | #56（51099106646） | 1分01秒 |
