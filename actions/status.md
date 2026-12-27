@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 08:48 JST
+- 書き出した時刻: 2026-12-28 08:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,13 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-28 08:46 | workflow_dispatch | work/1224-cap | in_progress | #3732（52190179368） |  |
+| 2026-12-28 08:48 | workflow_dispatch | work/1224-cap | in_progress | #3733（52190411101） |  |
+| 2026-12-28 08:46 | workflow_dispatch | work/1224-cap | success | #3732（52190179368） | 3分04秒 |
 | 2026-12-28 08:18 | workflow_dispatch | work/1223-aly-vote | success | #3731（52187024893） | 1分49秒 |
 | 2026-12-28 00:12 | workflow_dispatch | work/1228-exi | success | #3730（52128280429） | 1分46秒 |
 | 2026-12-28 00:10 | workflow_dispatch | work/1227-hwk-photo | success | #3729（52128011709） | 1分48秒 |
-| 2026-12-28 00:08 | workflow_dispatch | work/1227-hwk-photo | failure | #3728（52127729130） | 0分50秒 |
-
-- #3728 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
 ## check-build-failure.yml
 
@@ -61,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 08:49 | check_run | cloudflare | skipped | #6209（52190505290） | 0分08秒 |
 | 2026-12-28 08:46 | check_run | cloudflare | skipped | #6208（52190246714） | 0分09秒 |
 | 2026-12-28 08:39 | check_run | cloudflare | skipped | #6207（52189458714） | 0分01秒 |
 | 2026-12-28 08:38 | check_run | cloudflare | skipped | #6206（52189355493） | 0分09秒 |
 | 2026-12-28 08:21 | check_run | cloudflare | skipped | #6205（52187382588） | 0分01秒 |
-| 2026-12-28 08:19 | check_run | cloudflare | skipped | #6204（52187166498） | 0分01秒 |
 
 ## check-image-links.yml
 
