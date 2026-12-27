@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 08:22 JST
+- 書き出した時刻: 2026-12-28 08:29 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -357,12 +357,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 08:28 | workflow_dispatch | cloudflare | failure | #332（52188152308） | 0分29秒 |
 | 2026-12-26 15:56 | workflow_dispatch | work/1226-htk-05 | success | #331（51912171734） | 3分22秒 |
 | 2026-12-26 15:53 | workflow_dispatch | work/1226-htk-05 | cancelled | #330（51911927672） | 0分33秒 |
 | 2026-12-26 15:52 | workflow_dispatch | work/1226-htk-05 | success | #329（51911770912） | 1分11秒 |
 | 2026-12-26 15:51 | workflow_dispatch | work/1226-htk-05 | success | #328（51911677163） | 0分42秒 |
-| 2026-12-25 23:44 | workflow_dispatch | work/1225-lgk | success | #327（51801677562） | 0分28秒 |
 
+- #332 failure: ジョブ「research」 ステップ「先週の質問を読む」
 - #330 cancelled: ジョブ「research」 ステップ「Pythonをセットアップ」
 
 ## run-daily.yml
