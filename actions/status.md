@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 23:06 JST
+- 書き出した時刻: 2026-12-27 23:10 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 23:04 | workflow_dispatch | work/1227-uix | in_progress | #3718（52119961595） |  |
-| 2026-12-27 23:04 | workflow_dispatch | work/1227-exi | in_progress | #3717（52119951299） |  |
+| 2026-12-27 23:08 | workflow_dispatch | work/1227-exi | in_progress | #3719（52120416027） |  |
+| 2026-12-27 23:04 | workflow_dispatch | work/1227-uix | success | #3718（52119961595） | 2分00秒 |
+| 2026-12-27 23:04 | workflow_dispatch | work/1227-exi | success | #3717（52119951299） | 3分23秒 |
 | 2026-12-27 23:01 | workflow_dispatch | work/1227-uix | success | #3716（52119549522） | 1分47秒 |
 | 2026-12-27 23:01 | workflow_dispatch | work/1227-exi | success | #3715（52119518252） | 3分04秒 |
-| 2026-12-27 22:57 | workflow_dispatch | work/1227-hwk-related | success | #3714（52119068829） | 1分57秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 23:09 | check_run | cloudflare | skipped | #6175（52120486625） | 0分08秒 |
+| 2026-12-27 23:06 | check_run | cloudflare | skipped | #6174（52120145724） | 0分01秒 |
+| 2026-12-27 23:06 | check_run | cloudflare | skipped | #6173（52120135321） | 0分01秒 |
 | 2026-12-27 23:05 | check_run | cloudflare | skipped | #6172（52120054370） | 0分00秒 |
 | 2026-12-27 23:05 | check_run | cloudflare | skipped | #6171（52120017352） | 0分00秒 |
-| 2026-12-27 23:02 | check_run | cloudflare | skipped | #6170（52119653381） | 0分01秒 |
-| 2026-12-27 23:01 | check_run | cloudflare | skipped | #6169（52119590652） | 0分08秒 |
-| 2026-12-27 23:00 | check_run | cloudflare | skipped | #6168（52119463740） | 0分01秒 |
 
 ## check-image-links.yml
 
