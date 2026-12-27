@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 21:42 JST
+- 書き出した時刻: 2026-12-27 21:45 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 21:44 | workflow_dispatch | work/1227-prp-live | in_progress | #1988（52110438892） |  |
+| 2026-12-27 21:44 | workflow_dispatch | work/1227-exi | in_progress | #1987（52110424737） |  |
 | 2026-12-27 21:22 | push | cloudflare | success | #1986（52107804111） | 4分21秒 |
 | 2026-12-27 21:13 | workflow_dispatch | work/1227-snu | success | #1985（52106807477） | 7分16秒 |
 | 2026-12-27 21:12 | workflow_dispatch | work/1227-snu | failure | #1984（52106634480） | 0分27秒 |
-| 2026-12-27 21:05 | workflow_dispatch | cloudflare | success | #1983（52105841129） | 1分07秒 |
-| 2026-12-27 20:59 | workflow_dispatch | cloudflare | success | #1982（52105162869） | 1分00秒 |
 
 - #1984 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
