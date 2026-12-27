@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 10:28 JST
+- 書き出した時刻: 2026-12-27 10:31 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 10:25 | workflow_dispatch | work/1227-aut | in_progress | #3677（52037826609） |  |
+| 2026-12-27 10:28 | workflow_dispatch | work/1227-aut | success | #3678（52038085303） | 1分50秒 |
+| 2026-12-27 10:25 | workflow_dispatch | work/1227-aut | success | #3677（52037826609） | 2分00秒 |
 | 2026-12-27 10:25 | workflow_dispatch | work/1227-hwk-publish | success | #3676（52037790369） | 1分35秒 |
 | 2026-12-27 10:24 | workflow_dispatch | work/1227-qiz | success | #3675（52037754539） | 2分16秒 |
 | 2026-12-27 10:22 | workflow_dispatch | work/1227-aut | success | #3674（52037435934） | 1分28秒 |
-| 2026-12-27 10:21 | workflow_dispatch | work/1227-hwk-publish | success | #3673（52037354828） | 2分16秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:28 | check_run | cloudflare | skipped | #6103（52038141697） | 0分11秒 |
+| 2026-12-27 10:28 | check_run | cloudflare | skipped | #6102（52038099124） | 0分01秒 |
 | 2026-12-27 10:26 | check_run | cloudflare | skipped | #6101（52037893405） | 0分01秒 |
 | 2026-12-27 10:25 | check_run | cloudflare | skipped | #6100（52037851845） | 0分00秒 |
 | 2026-12-27 10:25 | check_run | cloudflare | skipped | #6099（52037810980） | 0分01秒 |
-| 2026-12-27 10:22 | check_run | cloudflare | skipped | #6098（52037506183） | 0分01秒 |
-| 2026-12-27 10:22 | check_run | cloudflare | skipped | #6097（52037440363） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -320,7 +320,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 10:27 | push | cloudflare | in_progress | #1976（52038023189） |  |
+| 2026-12-27 10:27 | push | cloudflare | success | #1976（52038023189） | 0分34秒 |
 | 2026-12-27 10:25 | workflow_dispatch | work/1227-hwk-publish | success | #1975（52037788356） | 1分53秒 |
 | 2026-12-27 10:19 | workflow_dispatch | work/1227-hwk-publish | success | #1974（52037113210） | 2分29秒 |
 | 2026-12-27 10:18 | workflow_dispatch | work/1227-hwk-publish | success | #1973（52037065899） | 1分34秒 |
