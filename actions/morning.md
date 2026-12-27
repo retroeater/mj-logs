@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 21:27 JST（見た範囲: 2026-12-26 19:27 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-27 21:31 JST（見た範囲: 2026-12-26 19:31 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -61,7 +61,7 @@
 - #475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
 - #426 道場部ゲストの取り込み（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/426
 - 【新】#357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-26） https://github.com/retroeater/mj/issues/357
-- ラベル（分野）の無い issue: 1件 #828
+- ラベル（分野）の無い issue: 2件 #843・#828
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
