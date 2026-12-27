@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 09:49 JST
+- 書き出した時刻: 2026-12-27 09:53 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 09:49 | check_run | cloudflare | queued | #6073（52033864557） |  |
+| 2026-12-27 09:51 | check_run | cloudflare | skipped | #6074（52034125583） | 0分01秒 |
+| 2026-12-27 09:49 | check_run | cloudflare | skipped | #6073（52033864557） | 0分01秒 |
 | 2026-12-27 09:20 | check_run | cloudflare | skipped | #6072（52030695910） | 0分01秒 |
 | 2026-12-27 09:17 | check_run | cloudflare | skipped | #6071（52030428731） | 0分01秒 |
 | 2026-12-27 09:06 | check_run | cloudflare | skipped | #6070（52029156171） | 0分01秒 |
-| 2026-12-27 09:04 | check_run | cloudflare | skipped | #6069（52028936080） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -236,11 +236,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 09:52 | workflow_dispatch | work/1226-aut | queued | #83（52034261554） |  |
 | 2026-12-25 23:56 | workflow_dispatch | work/1225-xpi | success | #82（51803130714） | 3分04秒 |
 | 2026-12-25 23:50 | workflow_dispatch | work/1225-xpi | success | #81（51802439753） | 2分50秒 |
 | 2026-12-25 23:44 | workflow_dispatch | work/1225-xpi | success | #80（51801742096） | 3分28秒 |
 | 2026-12-25 23:41 | workflow_dispatch | work/1225-xpi | failure | #79（51801395027） | 2分48秒 |
-| 2026-12-24 13:06 | workflow_dispatch | work/1224-aiv | success | #78（51506189604） | 6分47秒 |
 
 - #79 failure: ジョブ「fetch」 ステップ「試し(一時的、#833)」
 
@@ -322,11 +322,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 09:48 | workflow_dispatch | work/1227-hwk-heat | in_progress | #1966（52033792276） |  |
+| 2026-12-27 09:52 | workflow_dispatch | cloudflare | in_progress | #1967（52034221028） |  |
+| 2026-12-27 09:48 | workflow_dispatch | work/1227-hwk-heat | success | #1966（52033792276） | 1分20秒 |
 | 2026-12-27 09:19 | push | cloudflare | success | #1965（52030627113） | 0分33秒 |
 | 2026-12-27 09:05 | push | cloudflare | success | #1964（52029059181） | 4分13秒 |
 | 2026-12-27 08:57 | workflow_dispatch | work/1227-hwk-best | success | #1963（52028204643） | 2分08秒 |
-| 2026-12-27 08:09 | push | cloudflare | success | #1962（52022873880） | 1分51秒 |
 
 ## regenerate-saikyo.yml
 
