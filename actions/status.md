@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 22:07 JST
+- 書き出した時刻: 2026-12-27 22:11 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 22:08 | workflow_dispatch | work/1227-snu-top | success | #3697（52113191602） | 2分13秒 |
 | 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | success | #3696（52112719597） | 2分19秒 |
 | 2026-12-27 21:46 | workflow_dispatch | work/1227-exi | failure | #3695（52110702388） | 2分51秒 |
 | 2026-12-27 21:38 | workflow_dispatch | work/1227-okk | success | #3694（52109696825） | 2分16秒 |
 | 2026-12-27 21:19 | workflow_dispatch | work/1227-snu | success | #3693（52107529156） | 2分01秒 |
-| 2026-12-27 20:57 | workflow_dispatch | work/1227-hwk-review | success | #3692（52104937478） | 1分25秒 |
 
 - #3695 failure: ジョブ「check」 ステップ「Worker のテスト」
 
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 22:08 | check_run | cloudflare | skipped | #6143（52113258829） | 0分07秒 |
 | 2026-12-27 22:04 | check_run | cloudflare | skipped | #6142（52112822237） | 0分01秒 |
 | 2026-12-27 22:02 | check_run | cloudflare | skipped | #6141（52112533513） | 0分01秒 |
 | 2026-12-27 22:01 | check_run | cloudflare | skipped | #6140（52112448263） | 0分01秒 |
 | 2026-12-27 21:52 | check_run | cloudflare | skipped | #6139（52111395827） | 0分01秒 |
-| 2026-12-27 21:51 | check_run | cloudflare | skipped | #6138（52111223909） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 22:08 | workflow_dispatch | work/1227-snu-top | pending | #1991（52113194340） |  |
 | 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | in_progress | #1990（52112722897） |  |
 | 2026-12-27 22:00 | workflow_dispatch | work/1227-snu-top | success | #1989（52112330695） | 0分36秒 |
 | 2026-12-27 21:44 | workflow_dispatch | work/1227-prp-live | success | #1988（52110438892） | 1分08秒 |
 | 2026-12-27 21:44 | workflow_dispatch | work/1227-exi | success | #1987（52110424737） | 0分47秒 |
-| 2026-12-27 21:22 | push | cloudflare | success | #1986（52107804111） | 4分21秒 |
 
 ## regenerate-saikyo.yml
 
