@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 04:04 JST（見た範囲: 2026-12-27 02:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-28 04:08 JST（見た範囲: 2026-12-27 02:08 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -53,7 +53,7 @@
 - #832 サイト横断の平仄（文言・配色・部品・押した反応）: SRV への連絡先（最終更新 2026-12-26） https://github.com/retroeater/mj/issues/832
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
-- 【新】#691 /live の掲載の保留（最終更新 2026-12-27） https://github.com/retroeater/mj/issues/691
+- 【新】#691 /live の掲載の保留（最終更新 2026-12-28） https://github.com/retroeater/mj/issues/691
 - 【新】#679 ログ: 毎日確かめる投稿（最終更新 2026-12-28） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
@@ -113,7 +113,7 @@
 
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 986件（A 63・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）（2026-12-27 の時点）
 - 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-27 の時点）
-- /live の掲載の保留: 2件（2026-12-27 の時点） https://github.com/retroeater/mj/issues/691
+- /live の掲載の保留: 2件 https://github.com/retroeater/mj/issues/691
 - ログの毎日確かめる投稿: 2件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 1,322件（うち今日以降 453件）（2026-12-27 の時点）
 - 帰り道の新しい回（「掲載」が空）: 0件（2026-12-27 の時点）
