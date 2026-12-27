@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 17:07 JST
+- 書き出した時刻: 2026-12-27 17:10 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 17:05 | workflow_dispatch | work/1227-hwk-import | in_progress | #3686（52079041623） |  |
+| 2026-12-27 17:05 | workflow_dispatch | work/1227-hwk-import | success | #3686（52079041623） | 2分20秒 |
 | 2026-12-27 17:02 | workflow_dispatch | work/1227-prp | success | #3685（52078638958） | 1分31秒 |
 | 2026-12-27 14:02 | workflow_dispatch | work/1227-hwk-publish | success | #3684（52060174632） | 2分08秒 |
 | 2026-12-27 13:53 | workflow_dispatch | work/1227-hwk-publish | success | #3683（52059334857） | 1分26秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 17:09 | check_run | cloudflare | skipped | #6119（52079394216） | 0分08秒 |
 | 2026-12-27 17:06 | check_run | cloudflare | skipped | #6118（52079132641） | 0分01秒 |
 | 2026-12-27 17:06 | check_run | cloudflare | skipped | #6117（52079050993） | 0分08秒 |
 | 2026-12-27 17:04 | check_run | cloudflare | skipped | #6116（52078930229） | 0分09秒 |
 | 2026-12-27 17:04 | check_run | cloudflare | skipped | #6115（52078914778） | 0分00秒 |
-| 2026-12-27 17:02 | check_run | cloudflare | skipped | #6114（52078708859） | 0分01秒 |
 
 ## check-image-links.yml
 
