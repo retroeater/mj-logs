@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 21:21 JST
+- 書き出した時刻: 2026-12-27 21:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 21:19 | workflow_dispatch | work/1227-snu | in_progress | #3693（52107529156） |  |
+| 2026-12-27 21:19 | workflow_dispatch | work/1227-snu | success | #3693（52107529156） | 2分01秒 |
 | 2026-12-27 20:57 | workflow_dispatch | work/1227-hwk-review | success | #3692（52104937478） | 1分25秒 |
 | 2026-12-27 20:55 | workflow_dispatch | work/1227-hwk-review | success | #3691（52104703478） | 1分53秒 |
 | 2026-12-27 20:53 | workflow_dispatch | work/1227-hwk-review | success | #3690（52104481806） | 2分00秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 21:22 | check_run | cloudflare | skipped | #6131（52107865100） | 0分00秒 |
+| 2026-12-27 21:21 | check_run | cloudflare | skipped | #6130（52107685739） | 0分09秒 |
 | 2026-12-27 21:14 | check_run | cloudflare | skipped | #6129（52106960543） | 0分01秒 |
 | 2026-12-27 21:12 | check_run | cloudflare | skipped | #6128（52106675094） | 0分01秒 |
 | 2026-12-27 21:00 | check_run | cloudflare | skipped | #6127（52105233615） | 0分11秒 |
-| 2026-12-27 20:56 | check_run | cloudflare | skipped | #6126（52104793550） | 0分11秒 |
-| 2026-12-27 20:53 | check_run | cloudflare | skipped | #6125（52104548532） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 21:22 | push | cloudflare | in_progress | #1986（52107804111） |  |
 | 2026-12-27 21:13 | workflow_dispatch | work/1227-snu | success | #1985（52106807477） | 7分16秒 |
 | 2026-12-27 21:12 | workflow_dispatch | work/1227-snu | failure | #1984（52106634480） | 0分27秒 |
 | 2026-12-27 21:05 | workflow_dispatch | cloudflare | success | #1983（52105841129） | 1分07秒 |
 | 2026-12-27 20:59 | workflow_dispatch | cloudflare | success | #1982（52105162869） | 1分00秒 |
-| 2026-12-27 18:20 | push | cloudflare | success | #1981（52087288603） | 4分11秒 |
 
 - #1984 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
