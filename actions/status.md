@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 09:05 JST
+- 書き出した時刻: 2026-12-27 09:08 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,8 +46,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 09:03 | workflow_dispatch | work/1227-qiz | in_progress | #3666（52028854708） |  |
-| 2026-12-27 09:02 | workflow_dispatch | work/1227-hwk-best | in_progress | #3665（52028731761） |  |
+| 2026-12-27 09:03 | workflow_dispatch | work/1227-qiz | success | #3666（52028854708） | 1分29秒 |
+| 2026-12-27 09:02 | workflow_dispatch | work/1227-hwk-best | success | #3665（52028731761） | 2分07秒 |
 | 2026-12-27 09:00 | workflow_dispatch | work/1227-hwk-best | success | #3664（52028523730） | 2分13秒 |
 | 2026-12-27 08:06 | workflow_dispatch | work/1226-gmf-winners | success | #3663（52022511323） | 1分44秒 |
 | 2026-12-27 08:06 | workflow_dispatch | work/1226-hwk-compare | success | #3662（52022484007） | 2分15秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 09:06 | check_run | cloudflare | skipped | #6070（52029156171） | 0分01秒 |
 | 2026-12-27 09:04 | check_run | cloudflare | skipped | #6069（52028936080） | 0分01秒 |
 | 2026-12-27 09:03 | check_run | cloudflare | skipped | #6068（52028805813） | 0分01秒 |
 | 2026-12-27 08:58 | check_run | cloudflare | skipped | #6067（52028284077） | 0分08秒 |
 | 2026-12-27 08:12 | check_run | cloudflare | skipped | #6066（52023223596） | 0分01秒 |
-| 2026-12-27 08:11 | check_run | cloudflare | skipped | #6065（52023078515） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -322,11 +322,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 09:05 | push | cloudflare | in_progress | #1964（52029059181） |  |
 | 2026-12-27 08:57 | workflow_dispatch | work/1227-hwk-best | success | #1963（52028204643） | 2分08秒 |
 | 2026-12-27 08:09 | push | cloudflare | success | #1962（52022873880） | 1分51秒 |
 | 2026-12-27 08:08 | push | cloudflare | success | #1961（52022737276） | 0分38秒 |
 | 2026-12-27 08:02 | workflow_dispatch | work/1226-hwk-compare | success | #1960（52022018201） | 0分57秒 |
-| 2026-12-27 08:00 | workflow_dispatch | work/1226-gmf-winners | success | #1959（52021819501） | 0分41秒 |
 
 ## regenerate-saikyo.yml
 
