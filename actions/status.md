@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 10:22 JST
+- 書き出した時刻: 2026-12-27 10:25 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 10:21 | workflow_dispatch | work/1227-hwk-publish | queued | #3673（52037354828） |  |
-| 2026-12-27 10:20 | workflow_dispatch | work/1227-qiz | in_progress | #3672（52037309804） |  |
+| 2026-12-27 10:22 | workflow_dispatch | work/1227-aut | success | #3674（52037435934） | 1分28秒 |
+| 2026-12-27 10:21 | workflow_dispatch | work/1227-hwk-publish | success | #3673（52037354828） | 2分16秒 |
+| 2026-12-27 10:20 | workflow_dispatch | work/1227-qiz | success | #3672（52037309804） | 1分46秒 |
 | 2026-12-27 10:09 | workflow_dispatch | work/1226-aut | success | #3671（52036090147） | 1分40秒 |
 | 2026-12-27 10:07 | workflow_dispatch | work/1226-aut | success | #3670（52035821035） | 2分10秒 |
-| 2026-12-27 10:00 | workflow_dispatch | work/1227-hwk-heat | success | #3669（52035097341） | 1分30秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 10:22 | check_run | cloudflare | skipped | #6098（52037506183） | 0分01秒 |
+| 2026-12-27 10:22 | check_run | cloudflare | skipped | #6097（52037440363） | 0分01秒 |
+| 2026-12-27 10:21 | check_run | cloudflare | skipped | #6096（52037400704） | 0分01秒 |
 | 2026-12-27 10:20 | check_run | cloudflare | skipped | #6095（52037227720） | 0分01秒 |
 | 2026-12-27 10:19 | check_run | cloudflare | skipped | #6094（52037182805） | 0分01秒 |
-| 2026-12-27 10:12 | check_run | cloudflare | skipped | #6093（52036380890） | 0分01秒 |
-| 2026-12-27 10:12 | check_run | cloudflare | skipped | #6092（52036376073） | 0分00秒 |
-| 2026-12-27 10:10 | check_run | cloudflare | skipped | #6091（52036168061） | 0分02秒 |
 
 ## check-image-links.yml
 
