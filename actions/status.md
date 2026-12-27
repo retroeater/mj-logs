@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 23:43 JST
+- 書き出した時刻: 2026-12-27 23:47 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 23:45 | check_run | cloudflare | skipped | #6191（52124931157） | 0分08秒 |
 | 2026-12-27 23:41 | check_run | cloudflare | skipped | #6190（52124496260） | 0分01秒 |
 | 2026-12-27 23:37 | check_run | cloudflare | skipped | #6189（52123910301） | 0分01秒 |
 | 2026-12-27 23:35 | check_run | cloudflare | skipped | #6188（52123652149） | 0分01秒 |
 | 2026-12-27 23:34 | check_run | cloudflare | skipped | #6187（52123586291） | 0分11秒 |
-| 2026-12-27 23:33 | check_run | cloudflare | skipped | #6186（52123422947） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 23:44 | workflow_dispatch | work/1227-snu-vote | pending | #2013（52124790272） |  |
 | 2026-12-27 23:42 | workflow_dispatch | work/1227-snu-vote | in_progress | #2012（52124550308） |  |
 | 2026-12-27 23:41 | workflow_dispatch | work/1227-snu-vote | success | #2011（52124420523） | 0分43秒 |
 | 2026-12-27 23:34 | workflow_dispatch | work/1227-uix | success | #2010（52123537934） | 1分20秒 |
 | 2026-12-27 23:33 | workflow_dispatch | work/1227-snu-vote | success | #2009（52123489739） | 0分50秒 |
-| 2026-12-27 23:32 | push | cloudflare | success | #2008（52123316592） | 4分12秒 |
 
 ## regenerate-saikyo.yml
 
