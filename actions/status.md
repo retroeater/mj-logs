@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 21:45 JST
+- 書き出した時刻: 2026-12-27 21:48 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 21:46 | workflow_dispatch | work/1227-exi | in_progress | #3695（52110702388） |  |
 | 2026-12-27 21:38 | workflow_dispatch | work/1227-okk | success | #3694（52109696825） | 2分16秒 |
 | 2026-12-27 21:19 | workflow_dispatch | work/1227-snu | success | #3693（52107529156） | 2分01秒 |
 | 2026-12-27 20:57 | workflow_dispatch | work/1227-hwk-review | success | #3692（52104937478） | 1分25秒 |
 | 2026-12-27 20:55 | workflow_dispatch | work/1227-hwk-review | success | #3691（52104703478） | 1分53秒 |
-| 2026-12-27 20:53 | workflow_dispatch | work/1227-hwk-review | success | #3690（52104481806） | 2分00秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 21:46 | check_run | cloudflare | skipped | #6135（52110680627） | 0分10秒 |
+| 2026-12-27 21:45 | check_run | cloudflare | skipped | #6134（52110538889） | 0分00秒 |
+| 2026-12-27 21:45 | check_run | cloudflare | skipped | #6133（52110538879） | 0分01秒 |
 | 2026-12-27 21:27 | check_run | cloudflare | skipped | #6132（52108406540） | 0分01秒 |
 | 2026-12-27 21:22 | check_run | cloudflare | skipped | #6131（52107865100） | 0分00秒 |
-| 2026-12-27 21:21 | check_run | cloudflare | skipped | #6130（52107685739） | 0分09秒 |
-| 2026-12-27 21:14 | check_run | cloudflare | skipped | #6129（52106960543） | 0分01秒 |
-| 2026-12-27 21:12 | check_run | cloudflare | skipped | #6128（52106675094） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,8 +316,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 21:44 | workflow_dispatch | work/1227-prp-live | in_progress | #1988（52110438892） |  |
-| 2026-12-27 21:44 | workflow_dispatch | work/1227-exi | in_progress | #1987（52110424737） |  |
+| 2026-12-27 21:44 | workflow_dispatch | work/1227-prp-live | success | #1988（52110438892） | 1分08秒 |
+| 2026-12-27 21:44 | workflow_dispatch | work/1227-exi | success | #1987（52110424737） | 0分47秒 |
 | 2026-12-27 21:22 | push | cloudflare | success | #1986（52107804111） | 4分21秒 |
 | 2026-12-27 21:13 | workflow_dispatch | work/1227-snu | success | #1985（52106807477） | 7分16秒 |
 | 2026-12-27 21:12 | workflow_dispatch | work/1227-snu | failure | #1984（52106634480） | 0分27秒 |
