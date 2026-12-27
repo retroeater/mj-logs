@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 22:24 JST
+- 書き出した時刻: 2026-12-27 22:27 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 22:22 | workflow_dispatch | work/1227-exi-test | in_progress | #3701（52114886691） |  |
+| 2026-12-27 22:26 | workflow_dispatch | work/1227-snu-top | in_progress | #3702（52115384598） |  |
+| 2026-12-27 22:22 | workflow_dispatch | work/1227-exi-test | success | #3701（52114886691） | 2分14秒 |
 | 2026-12-27 22:18 | workflow_dispatch | work/1227-snu-top | success | #3700（52114502877） | 1分53秒 |
 | 2026-12-27 22:16 | workflow_dispatch | work/1227-aut-review | success | #3699（52114162596） | 1分50秒 |
 | 2026-12-27 22:13 | workflow_dispatch | work/1227-aut-review | failure | #3698（52113883070） | 1分45秒 |
-| 2026-12-27 22:08 | workflow_dispatch | work/1227-snu-top | success | #3697（52113191602） | 2分13秒 |
 
 - #3698 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -318,7 +318,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 22:18 | workflow_dispatch | work/1227-snu-top | in_progress | #1993（52114500264） |  |
+| 2026-12-27 22:18 | workflow_dispatch | work/1227-snu-top | success | #1993（52114500264） | 7分18秒 |
 | 2026-12-27 22:11 | workflow_dispatch | work/1227-snu-top | success | #1992（52113658488） | 6分20秒 |
 | 2026-12-27 22:08 | workflow_dispatch | work/1227-snu-top | failure | #1991（52113194340） | 3分23秒 |
 | 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | success | #1990（52112722897） | 6分41秒 |
