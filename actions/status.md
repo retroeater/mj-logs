@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 22:17 JST
+- 書き出した時刻: 2026-12-27 22:20 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,14 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 22:16 | workflow_dispatch | work/1227-aut-review | in_progress | #3699（52114162596） |  |
+| 2026-12-27 22:18 | workflow_dispatch | work/1227-snu-top | in_progress | #3700（52114502877） |  |
+| 2026-12-27 22:16 | workflow_dispatch | work/1227-aut-review | success | #3699（52114162596） | 1分50秒 |
 | 2026-12-27 22:13 | workflow_dispatch | work/1227-aut-review | failure | #3698（52113883070） | 1分45秒 |
 | 2026-12-27 22:08 | workflow_dispatch | work/1227-snu-top | success | #3697（52113191602） | 2分13秒 |
 | 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | success | #3696（52112719597） | 2分19秒 |
-| 2026-12-27 21:46 | workflow_dispatch | work/1227-exi | failure | #3695（52110702388） | 2分51秒 |
 
 - #3698 failure: ジョブ「check」 ステップ「Python のテスト」
-- #3695 failure: ジョブ「check」 ステップ「Worker のテスト」
 
 ## check-build-failure.yml
 
@@ -319,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 22:11 | workflow_dispatch | work/1227-snu-top | in_progress | #1992（52113658488） |  |
+| 2026-12-27 22:18 | workflow_dispatch | work/1227-snu-top | in_progress | #1993（52114500264） |  |
+| 2026-12-27 22:11 | workflow_dispatch | work/1227-snu-top | success | #1992（52113658488） | 6分20秒 |
 | 2026-12-27 22:08 | workflow_dispatch | work/1227-snu-top | failure | #1991（52113194340） | 3分23秒 |
 | 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | success | #1990（52112722897） | 6分41秒 |
 | 2026-12-27 22:00 | workflow_dispatch | work/1227-snu-top | success | #1989（52112330695） | 0分36秒 |
-| 2026-12-27 21:44 | workflow_dispatch | work/1227-prp-live | success | #1988（52110438892） | 1分08秒 |
 
 - #1991 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
 
