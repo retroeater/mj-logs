@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 17:40 JST（見た範囲: 2026-12-26 15:40 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-27 18:20 JST（見た範囲: 2026-12-26 16:20 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-26 15:53 research-candidates.yml cancelled（workflow_dispatch・work/1226-htk-05）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/51911927672
 - 2026-12-26 20:46 regenerate-page.yml failure（workflow_dispatch・work/1226-acf-close）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/51943145127
 - 2026-12-26 22:10 check-assets.yml failure（workflow_dispatch・work/1226-gmf-list）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51952394117
 - 2026-12-26 22:26 fetch-hit-counts.yml failure（workflow_dispatch・work/1226-anl）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/51954225956
@@ -14,6 +13,7 @@
 - 2026-12-26 22:33 check-assets.yml failure（workflow_dispatch・work/1226-gmf-ime）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/51955006010
 - 2026-12-27 09:58 check-assets.yml failure（workflow_dispatch・work/1227-hwk-heat）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52034901347
 - 2026-12-27 10:03 regenerate-page.yml cancelled（push・cloudflare）ジョブ「houou_seat_issue」 https://github.com/retroeater/mj/actions/runs/52035396095
+- 2026-12-27 18:18 check-assets.yml in_progress（workflow_dispatch・work/1227-hwk-final） https://github.com/retroeater/mj/actions/runs/52087042718
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
