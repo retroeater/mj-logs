@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 22:04 JST
+- 書き出した時刻: 2026-12-27 22:07 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | queued | #3696（52112719597） |  |
+| 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | success | #3696（52112719597） | 2分19秒 |
 | 2026-12-27 21:46 | workflow_dispatch | work/1227-exi | failure | #3695（52110702388） | 2分51秒 |
 | 2026-12-27 21:38 | workflow_dispatch | work/1227-okk | success | #3694（52109696825） | 2分16秒 |
 | 2026-12-27 21:19 | workflow_dispatch | work/1227-snu | success | #3693（52107529156） | 2分01秒 |
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-27 22:04 | check_run | cloudflare | skipped | #6142（52112822237） | 0分01秒 |
 | 2026-12-27 22:02 | check_run | cloudflare | skipped | #6141（52112533513） | 0分01秒 |
 | 2026-12-27 22:01 | check_run | cloudflare | skipped | #6140（52112448263） | 0分01秒 |
 | 2026-12-27 21:52 | check_run | cloudflare | skipped | #6139（52111395827） | 0分01秒 |
 | 2026-12-27 21:51 | check_run | cloudflare | skipped | #6138（52111223909） | 0分01秒 |
-| 2026-12-27 21:49 | check_run | cloudflare | skipped | #6137（52110966119） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -305,7 +305,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 22:03 | issues | cloudflare | in_progress | #109（52112681463） |  |
+| 2026-12-27 22:03 | issues | cloudflare | success | #109（52112681463） | 1分12秒 |
 | 2026-12-27 21:37 | issues | cloudflare | success | #108（52109669560） | 1分15秒 |
 | 2026-12-27 08:11 | issues | cloudflare | success | #107（52023014082） | 0分45秒 |
 | 2026-12-26 23:39 | issues | cloudflare | success | #106（51962475305） | 0分42秒 |
