@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-27 22:11 JST
+- 書き出した時刻: 2026-12-27 22:14 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -318,11 +318,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-27 22:08 | workflow_dispatch | work/1227-snu-top | pending | #1991（52113194340） |  |
-| 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | in_progress | #1990（52112722897） |  |
+| 2026-12-27 22:11 | workflow_dispatch | work/1227-snu-top | in_progress | #1992（52113658488） |  |
+| 2026-12-27 22:08 | workflow_dispatch | work/1227-snu-top | failure | #1991（52113194340） | 3分23秒 |
+| 2026-12-27 22:04 | workflow_dispatch | work/1227-snu-top | success | #1990（52112722897） | 6分41秒 |
 | 2026-12-27 22:00 | workflow_dispatch | work/1227-snu-top | success | #1989（52112330695） | 0分36秒 |
 | 2026-12-27 21:44 | workflow_dispatch | work/1227-prp-live | success | #1988（52110438892） | 1分08秒 |
-| 2026-12-27 21:44 | workflow_dispatch | work/1227-exi | success | #1987（52110424737） | 0分47秒 |
+
+- #1991 failure: ジョブ「regenerate」 ステップ「対象ページを再生成」
 
 ## regenerate-saikyo.yml
 
