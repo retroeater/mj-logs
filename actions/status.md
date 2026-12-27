@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 04:24 JST
+- 書き出した時刻: 2026-12-28 08:19 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 08:18 | workflow_dispatch | work/1223-aly-vote | in_progress | #3731（52187024893） |  |
 | 2026-12-28 00:12 | workflow_dispatch | work/1228-exi | success | #3730（52128280429） | 1分46秒 |
 | 2026-12-28 00:10 | workflow_dispatch | work/1227-hwk-photo | success | #3729（52128011709） | 1分48秒 |
 | 2026-12-28 00:08 | workflow_dispatch | work/1227-hwk-photo | failure | #3728（52127729130） | 0分50秒 |
 | 2026-12-28 00:00 | workflow_dispatch | work/1227-hwk-photo | success | #3727（52126780659） | 2分14秒 |
-| 2026-12-27 23:58 | workflow_dispatch | work/1227-hwk-photo | success | #3726（52126524735） | 1分50秒 |
 
 - #3728 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
