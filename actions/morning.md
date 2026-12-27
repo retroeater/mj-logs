@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 03:02 JST（見た範囲: 2026-12-27 01:02 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-28 03:06 JST（見た範囲: 2026-12-27 01:06 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -86,7 +86,7 @@
 - CHAT-1225-GHF-09（着手 2026-12-25） GHF のチャットの振り返りを記録し、docs に無い決定と GitHub の設定を書き残す／判断: 「mj だけを対象にした、知らせるだけの予算 $30 を足す」（2026-12-23）を、2026-11-19 の「GitHub に mj だけの予算を足す案… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-GHF-09.md
 - CHAT-1224-CAP-04（着手 2026-12-24） AI 検索の「質問の読み取り」を Sonnet 5.6 にする2通りを、決まった100問で試して比べる／判断: 本番に入れるか、入れるならどちらの形か（反映は 12/28 の週次の確認の後）。推奨は (ア)「答えられません」のときだけ Sonnet 5.6 で読み直す。… https://github.com/retroeater/mj/blob/work/1224-cap/docs/logs/CHAT-1224-CAP-04.md
 - CHAT-1223-EKS-19（着手 2026-12-23） Safari に当たる WebKit で全種類のページを撮り、Chromium と違う崩れを洗い出して一覧にする（調べだけ。直さない）／判断: 下の一覧のどれを直すか。推奨は、表1の A（共通の CSS の1か所で 153 ページに効く）と、表4の1（目盛りの「+」が切れる。両方のブラウザで出る）の2…〈続きらしい指示: CHAT-1223-EKS-20〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-EKS-19.md
-- CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか〈続きらしい指示: CHAT-1214-ITJ-05〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ITJ-04.md
+- CHAT-1214-ITJ-04（着手 2026-12-14） AI 検索の「見つからない名前」の問いが遅くなった件（117ms → 957ms）を、名前の索引を一度だけ作る形に直してマージする（#415、答えは変えない）／判断: 2回目のレビューの後に直した bcf3947e98 の差分（テストだけ）をレビューし、マージするか https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1214-ITJ-04.md
 - CHAT-1213-LVP-127（着手 2026-12-13） issue を閉じたら、カレンダー「ryoei.pro」のその番号の予定（閉じた日まで）を自動で【済】にする（#496）／判断: カレンダー「ryoei.pro」の ID の渡し方。変数（vars）のままだと、Actions のジョブのログの段の見出しに、ID が伏せられずに出る（1回の…〈続きらしい指示: CHAT-1213-LVP-130〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1213-LVP-127.md
 - CHAT-1127-LVP-50（着手 2026-11-27） LVP 系列の振り返りの申送り（作業ブランチの push で Python のテストを回す・雛形の規則3つ・振り返りの記録・#362 と #688 の着手中コ…／判断: 「タイトル」シートの世界選手権の決勝日がまだ古い値: 第1回（行1416〜1419）2014-07-29、第2回（行1066〜1069）2017-08-24。… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1127-LVP-50.md
 - CHAT-1211-WKP-52（着手 2026-12-11） check-assets を「マージ前の1回」に替えられるかと、毎朝・毎週・毎月の運行の本ごとの内訳・削減の余地を調べる（調査だけ、#564・#298）／判断: 案A: check-assets を「マージ前の1回」（作業ブランチでの手動実行）にし、mj-git-guard で「success の実行が無ければ clo… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1211-WKP-52.md
