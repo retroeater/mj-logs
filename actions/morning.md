@@ -1,7 +1,7 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 03:45 JST（見た範囲: 2026-12-28 01:45 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: schedule（main）
+- 書き出した時刻: 2026-12-29 04:06 JST（見た範囲: 2026-12-28 02:06 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
@@ -9,6 +9,7 @@
 - 2026-12-28 08:20 run-weekly.yml failure（workflow_dispatch・cloudflare）ジョブ「a11y」 https://github.com/retroeater/mj/actions/runs/52148996403
 - 2026-12-28 08:28 research-candidates.yml failure（workflow_dispatch・cloudflare）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/52188152308
 - 2026-12-28 10:02 research-candidates.yml cancelled（workflow_dispatch・work/1228-aic） https://github.com/retroeater/mj/actions/runs/52199298235
+- 2026-12-29 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/52363826128
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -36,7 +37,10 @@
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
-なし
+- 2026-12-28 11:15 JST https://x.com/cyber_forecast/status/2137371753257349570
+  > 【事業者向け】12月17日発出の「年末年始におけるセキュリティ対策に関する注意喚起」を改めてお知らせいたします。長期休暇期間中も引き続きサイバー攻撃への警戒を継続し、セキュリティ対策や脆弱性への対応状況をご確認ください。どうぞよろしくお願いします。
+  > https://t.co/cCXZCf5lnk
+  - リンク: https://www.cyber.go.jp/pdf/press/261217_nenmatsunenshi.pdf
 
 ## 8. 鍵の形を含む作業ログ（値は出さない。判定は mj の scripts/scan_secret_history.py の kinds_in）
 
@@ -47,15 +51,15 @@
 - #832 サイト横断の平仄（文言・配色・部品・押した反応）: SRV への連絡先（最終更新 2026-12-26） https://github.com/retroeater/mj/issues/832
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
-- 【新】#691 /live の掲載の保留（最終更新 2026-12-28） https://github.com/retroeater/mj/issues/691
-- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-28） https://github.com/retroeater/mj/issues/679
+- 【新】#691 /live の掲載の保留（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/691
+- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-27） https://github.com/retroeater/mj/issues/545
 - 【新】#506 予約実行の起動（最終更新 2026-12-28） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
 - #475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
-- #426 道場部ゲストの取り込み（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/426
+- 【新】#426 道場部ゲストの取り込み（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/426
 - 【新】#357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-28） https://github.com/retroeater/mj/issues/357
 - ラベル（分野）の無い issue: 2件 #846・#828
 
@@ -93,8 +97,8 @@
 
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 986件（A 63・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）（2026-12-28 の時点）
 - 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-28 の時点）
-- /live の掲載の保留: 2件（2026-12-28 の時点） https://github.com/retroeater/mj/issues/691
-- ログの毎日確かめる投稿: 2件（2026-12-28 の時点） https://github.com/retroeater/mj/issues/679
+- /live の掲載の保留: 2件 https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 2件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 1,322件（うち今日以降 453件）（2026-12-28 の時点）
 - 帰り道の新しい回（「掲載」が空）: 0件（2026-12-28 の時点）
 - 女流勉強会の新しい回（「掲載」が空）: 0件（2026-12-28 の時点）
@@ -106,8 +110,8 @@
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 
-- 2件（うち直近24時間 0件、本文・リンクに語が見つからない 0件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/52156339600
+- 2件（うち直近24時間 2件、本文・リンクに語が見つからない 0件）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/52363826128
 
 ## 17. 脅威情報（直近72時間に公開・更新された項目の件数。情報源は番号で書き、中身はここに書かない。取得は run-daily.yml のジョブ xcyber。「取得できず」は取れなかった日で、0件とは別）
 
@@ -116,4 +120,4 @@
 - 情報源3: 直近72時間 0件・一番新しい項目 2026-12-09（全10件）
 - 情報源4: 直近72時間 0件・一番新しい項目 2026-12-18（全20件）
 - 情報源5: 直近72時間 0件・一番新しい項目 2026-12-18（全100件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/52156339600
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/52363826128
