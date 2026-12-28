@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 10:47 JST
+- 書き出した時刻: 2026-12-28 10:51 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-28 10:46 | workflow_dispatch | work/1228-hwk | in_progress | #3739（52204599531） |  |
+| 2026-12-28 10:49 | workflow_dispatch | work/1228-aic | in_progress | #3740（52204902105） |  |
+| 2026-12-28 10:46 | workflow_dispatch | work/1228-hwk | success | #3739（52204599531） | 2分04秒 |
 | 2026-12-28 10:42 | workflow_dispatch | work/1228-hwk | success | #3738（52204128516） | 1分44秒 |
 | 2026-12-28 10:24 | workflow_dispatch | work/1228-hwk | success | #3737（52202033695） | 1分29秒 |
 | 2026-12-28 10:19 | workflow_dispatch | work/1228-aic | success | #3736（52201370458） | 2分10秒 |
-| 2026-12-28 10:14 | workflow_dispatch | work/1228-aic | success | #3735（52200734485） | 3分30秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 10:49 | check_run | cloudflare | skipped | #6225（52204985838） | 0分07秒 |
+| 2026-12-28 10:49 | check_run | cloudflare | skipped | #6224（52204983375） | 0分01秒 |
+| 2026-12-28 10:49 | check_run | cloudflare | skipped | #6223（52204977074） | 0分08秒 |
+| 2026-12-28 10:46 | check_run | cloudflare | skipped | #6222（52204663803） | 0分01秒 |
 | 2026-12-28 10:46 | check_run | cloudflare | skipped | #6221（52204618420） | 0分10秒 |
-| 2026-12-28 10:43 | check_run | cloudflare | skipped | #6220（52204229876） | 0分01秒 |
-| 2026-12-28 10:25 | check_run | cloudflare | skipped | #6219（52202127907） | 0分01秒 |
-| 2026-12-28 10:23 | check_run | cloudflare | skipped | #6218（52201921271） | 0分11秒 |
-| 2026-12-28 10:20 | check_run | cloudflare | skipped | #6217（52201514157） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 10:49 | workflow_dispatch | work/1228-snu | in_progress | #2020（52204988675） |  |
+| 2026-12-28 10:48 | push | cloudflare | in_progress | #2019（52204857399） |  |
 | 2026-12-28 10:45 | workflow_dispatch | work/1228-snu | success | #2018（52204543755） | 0分58秒 |
 | 2026-12-28 10:23 | workflow_dispatch | work/1228-hwk | success | #2017（52201850097） | 1分08秒 |
 | 2026-12-28 00:12 | push | cloudflare | success | #2016（52128272239） | 4分45秒 |
-| 2026-12-27 23:54 | workflow_dispatch | work/1227-hwk-photo | success | #2015（52125973628） | 2分22秒 |
-| 2026-12-27 23:53 | push | cloudflare | success | #2014（52125854655） | 1分41秒 |
 
 ## regenerate-saikyo.yml
 
@@ -342,11 +342,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 10:48 | push | cloudflare | success | #337（52204857432） | 0分24秒 |
 | 2026-12-28 00:12 | push | cloudflare | success | #336（52128272300） | 0分20秒 |
 | 2026-12-27 23:53 | push | cloudflare | success | #335（52125854609） | 0分30秒 |
 | 2026-12-27 23:32 | push | cloudflare | success | #334（52123316663） | 0分19秒 |
 | 2026-12-27 23:18 | push | cloudflare | success | #333（52121592260） | 0分45秒 |
-| 2026-12-27 23:01 | push | cloudflare | success | #332（52119513010） | 0分29秒 |
 
 ## research-candidates.yml
 
@@ -355,11 +355,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 10:49 | workflow_dispatch | work/1228-aic | success | #350（52204904579） | 0分41秒 |
 | 2026-12-28 10:19 | workflow_dispatch | work/1228-aic | success | #349（52201410708） | 0分43秒 |
 | 2026-12-28 10:16 | workflow_dispatch | work/1228-aic | success | #348（52201035515） | 0分43秒 |
 | 2026-12-28 10:14 | workflow_dispatch | work/1228-aic | success | #347（52200732056） | 1分14秒 |
 | 2026-12-28 10:10 | workflow_dispatch | cloudflare | success | #346（52200229753） | 0分25秒 |
-| 2026-12-28 10:09 | workflow_dispatch | work/1228-aic | success | #345（52200156750） | 0分29秒 |
 
 ## run-daily.yml
 
