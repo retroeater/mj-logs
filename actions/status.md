@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 10:51 JST
+- 書き出した時刻: 2026-12-28 10:54 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-28 10:49 | workflow_dispatch | work/1228-aic | in_progress | #3740（52204902105） |  |
+| 2026-12-28 10:53 | workflow_dispatch | work/1228-snu | queued | #3742（52205436521） |  |
+| 2026-12-28 10:51 | workflow_dispatch | work/1228-snu | success | #3741（52205205744） | 1分31秒 |
+| 2026-12-28 10:49 | workflow_dispatch | work/1228-aic | success | #3740（52204902105） | 2分53秒 |
 | 2026-12-28 10:46 | workflow_dispatch | work/1228-hwk | success | #3739（52204599531） | 2分04秒 |
 | 2026-12-28 10:42 | workflow_dispatch | work/1228-hwk | success | #3738（52204128516） | 1分44秒 |
-| 2026-12-28 10:24 | workflow_dispatch | work/1228-hwk | success | #3737（52202033695） | 1分29秒 |
-| 2026-12-28 10:19 | workflow_dispatch | work/1228-aic | success | #3736（52201370458） | 2分10秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-28 10:52 | check_run | cloudflare | skipped | #6227（52205288117） | 0分01秒 |
+| 2026-12-28 10:50 | check_run | cloudflare | skipped | #6226（52205069854） | 0分01秒 |
 | 2026-12-28 10:49 | check_run | cloudflare | skipped | #6225（52204985838） | 0分07秒 |
 | 2026-12-28 10:49 | check_run | cloudflare | skipped | #6224（52204983375） | 0分01秒 |
 | 2026-12-28 10:49 | check_run | cloudflare | skipped | #6223（52204977074） | 0分08秒 |
-| 2026-12-28 10:46 | check_run | cloudflare | skipped | #6222（52204663803） | 0分01秒 |
-| 2026-12-28 10:46 | check_run | cloudflare | skipped | #6221（52204618420） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -316,8 +316,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-28 10:49 | workflow_dispatch | work/1228-snu | in_progress | #2020（52204988675） |  |
-| 2026-12-28 10:48 | push | cloudflare | in_progress | #2019（52204857399） |  |
+| 2026-12-28 10:49 | workflow_dispatch | work/1228-snu | success | #2020（52204988675） | 1分24秒 |
+| 2026-12-28 10:48 | push | cloudflare | success | #2019（52204857399） | 2分45秒 |
 | 2026-12-28 10:45 | workflow_dispatch | work/1228-snu | success | #2018（52204543755） | 0分58秒 |
 | 2026-12-28 10:23 | workflow_dispatch | work/1228-hwk | success | #2017（52201850097） | 1分08秒 |
 | 2026-12-28 00:12 | push | cloudflare | success | #2016（52128272239） | 4分45秒 |
