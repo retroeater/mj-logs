@@ -1,12 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 17:16 JST（見た範囲: 2026-12-27 15:16 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-28 23:16 JST（見た範囲: 2026-12-27 21:16 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-27 21:12 regenerate-page.yml failure（workflow_dispatch・work/1227-snu）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/52106634480
 - 2026-12-27 21:46 check-assets.yml failure（workflow_dispatch・work/1227-exi）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52110702388
 - 2026-12-27 22:08 regenerate-page.yml failure（workflow_dispatch・work/1227-snu-top）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/52113194340
 - 2026-12-27 22:13 check-assets.yml failure（workflow_dispatch・work/1227-aut-review）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52113883070
@@ -15,6 +14,7 @@
 - 2026-12-28 08:20 run-weekly.yml failure（workflow_dispatch・cloudflare）ジョブ「a11y」 https://github.com/retroeater/mj/actions/runs/52148996403
 - 2026-12-28 08:28 research-candidates.yml failure（workflow_dispatch・cloudflare）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/52188152308
 - 2026-12-28 10:02 research-candidates.yml cancelled（workflow_dispatch・work/1228-aic） https://github.com/retroeater/mj/actions/runs/52199298235
+- 2026-12-28 23:15 check-assets.yml in_progress（workflow_dispatch・work/1228-snu-grid） https://github.com/retroeater/mj/actions/runs/52312975709
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -27,7 +27,7 @@
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
-- 2026-12-27 16:59 import-houou-ampai.yml success（workflow_dispatch・cloudflare）それ以前の cloudflare の実行 0 件に success なし https://github.com/retroeater/mj/actions/runs/52078368158
+なし
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
