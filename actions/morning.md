@@ -1,16 +1,11 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-28 23:23 JST（見た範囲: 2026-12-27 21:23 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: workflow_dispatch（main）
+- 書き出した時刻: 2026-12-29 03:45 JST（見た範囲: 2026-12-28 01:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: schedule（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-27 21:46 check-assets.yml failure（workflow_dispatch・work/1227-exi）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52110702388
-- 2026-12-27 22:08 regenerate-page.yml failure（workflow_dispatch・work/1227-snu-top）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/52113194340
-- 2026-12-27 22:13 check-assets.yml failure（workflow_dispatch・work/1227-aut-review）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52113883070
-- 2026-12-27 22:55 check-assets.yml failure（workflow_dispatch・work/1227-hwk-related）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52118878591
-- 2026-12-28 00:08 check-assets.yml failure（workflow_dispatch・work/1227-hwk-photo）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52127729130
 - 2026-12-28 08:20 run-weekly.yml failure（workflow_dispatch・cloudflare）ジョブ「a11y」 https://github.com/retroeater/mj/actions/runs/52148996403
 - 2026-12-28 08:28 research-candidates.yml failure（workflow_dispatch・cloudflare）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/52188152308
 - 2026-12-28 10:02 research-candidates.yml cancelled（workflow_dispatch・work/1228-aic） https://github.com/retroeater/mj/actions/runs/52199298235
@@ -34,10 +29,10 @@
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
-- 前日（12/27）: 348分（240分以上）
-- 12月の累計（12/1〜12/27）: 12,187分（含まれる 3,000分の 406%。75% を超えた）
-- 前日の作業ブランチの上位: work/1227-snu-top 35分・work/1227-hwk-publish 25分・work/1227-exi 19分
-- 前日の作業ブランチのページの再生成（手動）の all: work/1227-snu 2回・work/1227-snu-top 3回・work/1227-snu-vote 1回
+- 前日（12/28）: 251分（240分以上）
+- 12月の累計（12/1〜12/28）: 12,438分（含まれる 3,000分の 414%。75% を超えた）
+- 前日の作業ブランチの上位: work/1228-aic 27分・work/1224-cap 11分・work/1228-snu-grid 9分
+- 前日の作業ブランチのページの再生成（手動）の all: なし
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
@@ -56,7 +51,7 @@
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-28） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
-- 【新】#545 帰り道の新しい回（最終更新 2026-12-27） https://github.com/retroeater/mj/issues/545
+- #545 帰り道の新しい回（最終更新 2026-12-27） https://github.com/retroeater/mj/issues/545
 - 【新】#506 予約実行の起動（最終更新 2026-12-28） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
 - #475 /live の未登録の名前（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/475
@@ -91,23 +86,23 @@
 
 ## 14. 指示の週の集計（着手日〈JST〉で昨日までの7日ごと。判断待ちは、続きの有無に関わらず状態が「判断待ち」のもの。「マージだけ」は、判断待ちの続きで題に「マージ」がある指示の数で、直しを兼ねるものも含む目安）
 
-- 直近7日（12/21〜12/27）: 指示 448本・判断待ち 111本（25%）・マージだけ 53本
-- その前の7日（12/14〜12/20）: 7日そろわない（控えの無い日がある）
+- 直近7日（12/22〜12/28）: 指示 397本・判断待ち 85本（21%）・マージだけ 42本
+- その前の7日（12/15〜12/21）: 指示 277本・判断待ち 110本（40%）・マージだけ 49本
 
 ## 15. 平野さんの入力待ち（毎朝の運行の後の件数。シート・公開カレンダー・鍵の台帳は run-daily.yml のジョブ waiting が数え、/live・ログは常設 issue の本文の件数。「取得できず」は読めなかった項目）
 
-- 候補タブの採否（「状態」が空。「見つからない」を除く）: 986件（A 63・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）
-- 「記事」シートの確かめ（「表示」が空）: 0件
-- /live の掲載の保留: 2件 https://github.com/retroeater/mj/issues/691
-- ログの毎日確かめる投稿: 2件 https://github.com/retroeater/mj/issues/679
-- 予定表の「掲載」が空: 1,322件（うち今日以降 453件）
-- 帰り道の新しい回（「掲載」が空）: 0件
-- 女流勉強会の新しい回（「掲載」が空）: 0件
-- 最強戦の【3】手動補正で、卓に当たらない行: 0件
-- 結果の反映待ち（決勝・決定戦の翌朝から）: 0件
-- 登録用の URL で読めないカレンダー: 0件
-- 今日以降の予定が0件のカレンダー: 1件（最強戦 試合日程）
-- 期限が30日以内の鍵: 0件 https://github.com/retroeater/mj/issues/601
+- 候補タブの採否（「状態」が空。「見つからない」を除く）: 986件（A 63・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）（2026-12-28 の時点）
+- 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-28 の時点）
+- /live の掲載の保留: 2件（2026-12-28 の時点） https://github.com/retroeater/mj/issues/691
+- ログの毎日確かめる投稿: 2件（2026-12-28 の時点） https://github.com/retroeater/mj/issues/679
+- 予定表の「掲載」が空: 1,322件（うち今日以降 453件）（2026-12-28 の時点）
+- 帰り道の新しい回（「掲載」が空）: 0件（2026-12-28 の時点）
+- 女流勉強会の新しい回（「掲載」が空）: 0件（2026-12-28 の時点）
+- 最強戦の【3】手動補正で、卓に当たらない行: 0件（2026-12-28 の時点）
+- 結果の反映待ち（決勝・決定戦の翌朝から）: 0件（2026-12-28 の時点）
+- 登録用の URL で読めないカレンダー: 0件（2026-12-28 の時点）
+- 今日以降の予定が0件のカレンダー: 1件（最強戦 試合日程）（2026-12-28 の時点）
+- 期限が30日以内の鍵: 0件（2026-12-28 の時点） https://github.com/retroeater/mj/issues/601
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 
