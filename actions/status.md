@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 15:57 JST
+- 書き出した時刻: 2026-12-29 16:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-29 15:56 | workflow_dispatch | work/1229-fcm | in_progress | #3763（52468529947） |  |
+| 2026-12-29 15:56 | workflow_dispatch | work/1229-fcm | success | #3763（52468529947） | 1分52秒 |
 | 2026-12-29 15:41 | workflow_dispatch | work/1229-snu | success | #3762（52466484481） | 1分26秒 |
 | 2026-12-29 15:41 | workflow_dispatch | work/1229-acf-mjlogs2 | success | #3761（52466404168） | 3分34秒 |
 | 2026-12-29 15:40 | workflow_dispatch | work/1229-snu | success | #3760（52466239899） | 1分24秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-29 15:51 | check_run | cloudflare | skipped | #6276（52467874852） | 0分11秒 |
-| 2026-12-29 15:49 | check_run | cloudflare | skipped | #6275（52467455513） | 0分06秒 |
-| 2026-12-29 15:46 | check_run | cloudflare | skipped | #6274（52467180559） | 0分01秒 |
-| 2026-12-29 15:46 | check_run | cloudflare | skipped | #6273（52467174921） | 0分01秒 |
-| 2026-12-29 15:46 | check_run | cloudflare | skipped | #6272（52467097088） | 0分10秒 |
+| 2026-12-29 15:59 | check_run | cloudflare | skipped | #6282（52468905960） | 0分01秒 |
+| 2026-12-29 15:59 | check_run | cloudflare | skipped | #6281（52468889791） | 0分01秒 |
+| 2026-12-29 15:59 | check_run | cloudflare | skipped | #6280（52468887913） | 0分01秒 |
+| 2026-12-29 15:59 | check_run | cloudflare | skipped | #6279（52468886863） | 0分09秒 |
+| 2026-12-29 15:59 | check_run | cloudflare | skipped | #6278（52468883060） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 15:58 | push | cloudflare | in_progress | #2030（52468820874） |  |
 | 2026-12-29 15:51 | workflow_dispatch | work/1229-fcm | success | #2029（52467771333） | 2分31秒 |
 | 2026-12-29 15:04 | workflow_dispatch | work/1229-fcm | success | #2028（52461355323） | 0分55秒 |
 | 2026-12-29 14:53 | workflow_dispatch | work/1229-fcm | success | #2027（52459961330） | 1分38秒 |
 | 2026-12-29 14:49 | workflow_dispatch | work/1229-fcm | success | #2026（52459422328） | 3分51秒 |
-| 2026-12-29 14:45 | workflow_dispatch | work/1229-fcm | success | #2025（52458874350） | 3分59秒 |
 
 ## regenerate-saikyo.yml
 
