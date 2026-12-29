@@ -1,13 +1,13 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 15:36 JST（見た範囲: 2026-12-28 13:36 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-29 15:39 JST（見た範囲: 2026-12-28 13:39 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-29 04:00 run-daily.yml cancelled（workflow_dispatch・cloudflare）ジョブ「sns / updates_json」 https://github.com/retroeater/mj/actions/runs/52363826128
-- 2026-12-29 15:35 check-assets.yml in_progress（workflow_dispatch・work/1229-snu） https://github.com/retroeater/mj/actions/runs/52465580490
+- 2026-12-29 15:38 check-assets.yml queued（workflow_dispatch・work/1229-acf-mjlogs2） https://github.com/retroeater/mj/actions/runs/52466054831
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -23,6 +23,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1229-ACF-70.md（着手 2026-12-29） https://github.com/retroeater/mj/blob/work/1229-acf-mjlogs2/docs/logs/CHAT-1229-ACF-70.md
 - CHAT-1229-SNU-39.md（着手 2026-12-29 15:33 JST） https://github.com/retroeater/mj/blob/work/1229-snu/docs/logs/CHAT-1229-SNU-39.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -76,7 +77,6 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1229-SNU-38（着手 2026-12-29） 最強戦の読者アンケートの再生で、写真の入れ替わりをゆっくりにし、枠の色をプレビューで比べられるようにする（#574）／判断: 24位の線を越えて上がる人の枠を、1〜6のどれにするか（1 枠なし／2 金色／3 オレンジ／4 青／5 白〈明るい配色では黒〉／6 オレンジで、着いた後も次の… https://github.com/retroeater/mj/blob/work/1229-snu/docs/logs/CHAT-1229-SNU-38.md
 - CHAT-1229-FCM-01（着手 2026-12-29） 放送対局（/live/）に Focus M の動画を加え、プレビューで止まる／判断: プレビューを見て、この形でマージしてよいか。載せる動画 2,197本・879ページ（今のプレビューは、未登録の名前で弾かれた20本・8ページを除く 2,177… https://github.com/retroeater/mj/blob/work/1229-fcm/docs/logs/CHAT-1229-FCM-01.md
 - CHAT-1227-UIX-16（着手 2026-12-27） トップの2列で、左右の面の上端と、末尾の説明文の幅をそろえる／判断: 広い画面でお気に入りがある人は、予定を読み終わるまで（長くて3秒）左の列の「道場部ゲスト」から下が見えない。このまま入れてよいか（推奨: 入れる。UIX-15… https://github.com/retroeater/mj/blob/work/1227-uix/docs/logs/CHAT-1227-UIX-16.md
 - CHAT-1226-TOP-121（着手 2026-12-26） 「はじめての方へ」/start/ の残りの直しをすべて入れて、公開の手前（プレビュー）で止める（#771）／判断: /start/ をいつ公開（マージ）するか（取り消した直しは無い。a〜h は全部入れた） https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1226-TOP-121.md
