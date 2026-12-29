@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 17:09 JST
+- 書き出した時刻: 2026-12-29 17:41 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 17:40 | check_run | cloudflare | skipped | #6287（52483691225） | 0分07秒 |
 | 2026-12-29 16:12 | check_run | cloudflare | skipped | #6286（52470796122） | 0分01秒 |
 | 2026-12-29 16:12 | check_run | cloudflare | skipped | #6285（52470794966） | 0分01秒 |
 | 2026-12-29 16:12 | check_run | cloudflare | skipped | #6284（52470788002） | 0分01秒 |
 | 2026-12-29 16:12 | check_run | cloudflare | skipped | #6283（52470724421） | 0分11秒 |
-| 2026-12-29 15:59 | check_run | cloudflare | skipped | #6282（52468905960） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 17:39 | workflow_dispatch | work/1229-fcm-photo | pending | #2033（52483602578） |  |
+| 2026-12-29 17:39 | workflow_dispatch | work/1229-fcm-photo | in_progress | #2032（52483592436） |  |
 | 2026-12-29 17:06 | workflow_dispatch | cloudflare | success | #2031（52478554061） | 1分15秒 |
 | 2026-12-29 15:58 | push | cloudflare | success | #2030（52468820874） | 3分41秒 |
 | 2026-12-29 15:51 | workflow_dispatch | work/1229-fcm | success | #2029（52467771333） | 2分31秒 |
-| 2026-12-29 15:04 | workflow_dispatch | work/1229-fcm | success | #2028（52461355323） | 0分55秒 |
-| 2026-12-29 14:53 | workflow_dispatch | work/1229-fcm | success | #2027（52459961330） | 1分38秒 |
 
 ## regenerate-saikyo.yml
 
