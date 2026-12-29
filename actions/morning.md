@@ -1,13 +1,13 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 16:01 JST（見た範囲: 2026-12-28 14:01 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-29 16:04 JST（見た範囲: 2026-12-28 14:04 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-29 04:00 run-daily.yml cancelled（workflow_dispatch・cloudflare）ジョブ「sns / updates_json」 https://github.com/retroeater/mj/actions/runs/52363826128
-- 2026-12-29 15:58 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/52468820874
+- 2026-12-29 16:03 update-live-channel.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/52469400440
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -23,7 +23,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1229-FCM-02.md（着手 2026-12-29） https://github.com/retroeater/mj/blob/work/1229-fcm/docs/logs/CHAT-1229-FCM-02.md
+- CHAT-1229-FCM-02.md（着手 2026-12-29） https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1229-FCM-02.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
