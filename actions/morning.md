@@ -1,12 +1,13 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 03:45 JST（見た範囲: 2026-12-29 01:45 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: schedule（main）
+- 書き出した時刻: 2026-12-30 04:04 JST（見た範囲: 2026-12-29 02:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-29 04:00 run-daily.yml cancelled（workflow_dispatch・cloudflare）ジョブ「sns / updates_json」 https://github.com/retroeater/mj/actions/runs/52363826128
+- 2026-12-30 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/52591611669
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -45,7 +46,7 @@
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
 - 【新】#691 /live の掲載の保留（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/691
-- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/679
+- #679 ログ: 毎日確かめる投稿（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-27） https://github.com/retroeater/mj/issues/545
@@ -58,7 +59,11 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-なし
+- 2026-12-29 10:12 JST @claudedevs（リポスト） https://x.com/claudedevs/status/2137718457399463987
+  > RT @addyosmani: An update on the anti-fraud device check we tested in the Claude Desktop app:
+  >
+  > https://t.co/L3ZIcgxW8K https://t.co/29LkSMI…
+  - リンク: https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。行頭の【新】は取得日に初めて現れたエントリ〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
@@ -91,7 +96,7 @@
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 986件（A 63・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）（2026-12-29 の時点）
 - 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-29 の時点）
 - /live の掲載の保留: 9件（2026-12-29 の時点） https://github.com/retroeater/mj/issues/691
-- ログの毎日確かめる投稿: 2件（2026-12-29 の時点） https://github.com/retroeater/mj/issues/679
+- ログの毎日確かめる投稿: 2件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 1,322件（うち今日以降 453件）（2026-12-29 の時点）
 - 帰り道の新しい回（「掲載」が空）: 0件（2026-12-29 の時点）
 - 女流勉強会の新しい回（「掲載」が空）: 0件（2026-12-29 の時点）
@@ -103,8 +108,8 @@
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 
-- 2件（うち直近24時間 2件、本文・リンクに語が見つからない 0件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/52363826128
+- 2件（うち直近24時間 0件、本文・リンクに語が見つからない 0件）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/52591611669
 
 ## 17. 脅威情報（直近72時間に公開・更新された項目の件数。情報源は番号で書き、中身はここに書かない。取得は run-daily.yml のジョブ xcyber。「取得できず」は取れなかった日で、0件とは別）
 
@@ -113,4 +118,4 @@
 - 情報源3: 直近72時間 0件・一番新しい項目 2026-12-09（全10件）
 - 情報源4: 直近72時間 0件・一番新しい項目 2026-12-18（全20件）
 - 情報源5: 直近72時間 0件・一番新しい項目 2026-12-18（全100件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/52363826128
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/52591611669
