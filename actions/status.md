@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 15:49 JST
+- 書き出した時刻: 2026-12-29 15:51 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 15:49 | check_run | cloudflare | skipped | #6275（52467455513） | 0分06秒 |
 | 2026-12-29 15:46 | check_run | cloudflare | skipped | #6274（52467180559） | 0分01秒 |
 | 2026-12-29 15:46 | check_run | cloudflare | skipped | #6273（52467174921） | 0分01秒 |
 | 2026-12-29 15:46 | check_run | cloudflare | skipped | #6272（52467097088） | 0分10秒 |
 | 2026-12-29 15:46 | check_run | cloudflare | skipped | #6271（52467092088） | 0分01秒 |
-| 2026-12-29 15:46 | check_run | cloudflare | skipped | #6270（52467085906） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 15:51 | workflow_dispatch | work/1229-fcm | in_progress | #2029（52467771333） |  |
 | 2026-12-29 15:04 | workflow_dispatch | work/1229-fcm | success | #2028（52461355323） | 0分55秒 |
 | 2026-12-29 14:53 | workflow_dispatch | work/1229-fcm | success | #2027（52459961330） | 1分38秒 |
 | 2026-12-29 14:49 | workflow_dispatch | work/1229-fcm | success | #2026（52459422328） | 3分51秒 |
 | 2026-12-29 14:45 | workflow_dispatch | work/1229-fcm | success | #2025（52458874350） | 3分59秒 |
-| 2026-12-28 15:23 | push | cloudflare | success | #2024（52238950253） | 3分37秒 |
 
 ## regenerate-saikyo.yml
 
@@ -501,13 +501,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 15:51 | workflow_dispatch | work/1229-fcm | in_progress | #158（52467773948） |  |
 | 2026-12-25 18:12 | workflow_dispatch | work/1224-yta-pub | success | #157（51761014349） | 5分02秒 |
 | 2026-12-25 11:31 | workflow_dispatch | work/1225-jwi-best | success | #156（51709944436） | 4分59秒 |
 | 2026-12-24 10:24 | workflow_dispatch | work/1224-aut-rows | success | #155（51482116961） | 5分31秒 |
 | 2026-12-24 10:16 | workflow_dispatch | work/1224-aut-rows | success | #154（51480804116） | 4分19秒 |
-| 2026-12-24 10:13 | workflow_dispatch | work/1224-aut-rows | failure | #153（51480417512） | 1分45秒 |
-
-- #153 failure: ジョブ「update」 ステップ「テスト」
 
 ## update-sns-book.yml
 
