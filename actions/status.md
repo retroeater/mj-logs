@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 15:54 JST
+- 書き出した時刻: 2026-12-29 15:57 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 15:56 | workflow_dispatch | work/1229-fcm | in_progress | #3763（52468529947） |  |
 | 2026-12-29 15:41 | workflow_dispatch | work/1229-snu | success | #3762（52466484481） | 1分26秒 |
 | 2026-12-29 15:41 | workflow_dispatch | work/1229-acf-mjlogs2 | success | #3761（52466404168） | 3分34秒 |
 | 2026-12-29 15:40 | workflow_dispatch | work/1229-snu | success | #3760（52466239899） | 1分24秒 |
 | 2026-12-29 15:38 | workflow_dispatch | work/1229-acf-mjlogs2 | success | #3759（52466054831） | 3分11秒 |
-| 2026-12-29 15:35 | workflow_dispatch | work/1229-snu | success | #3758（52465580490） | 1分39秒 |
 
 ## check-build-failure.yml
 
@@ -501,7 +501,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-29 15:51 | workflow_dispatch | work/1229-fcm | in_progress | #158（52467773948） |  |
+| 2026-12-29 15:51 | workflow_dispatch | work/1229-fcm | success | #158（52467773948） | 4分54秒 |
 | 2026-12-25 18:12 | workflow_dispatch | work/1224-yta-pub | success | #157（51761014349） | 5分02秒 |
 | 2026-12-25 11:31 | workflow_dispatch | work/1225-jwi-best | success | #156（51709944436） | 4分59秒 |
 | 2026-12-24 10:24 | workflow_dispatch | work/1224-aut-rows | success | #155（51482116961） | 5分31秒 |
