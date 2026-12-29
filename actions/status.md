@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 17:53 JST
+- 書き出した時刻: 2026-12-29 17:56 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-29 17:50 | workflow_dispatch | work/1229-snu-polish | in_progress | #3765（52485247419） |  |
+| 2026-12-29 17:53 | workflow_dispatch | work/1229-snu-polish | in_progress | #3766（52485736572） |  |
+| 2026-12-29 17:50 | workflow_dispatch | work/1229-snu-polish | success | #3765（52485247419） | 1分49秒 |
 | 2026-12-29 17:46 | workflow_dispatch | work/1229-fcm-photo | success | #3764（52484585246） | 1分47秒 |
 | 2026-12-29 15:56 | workflow_dispatch | work/1229-fcm | success | #3763（52468529947） | 1分52秒 |
 | 2026-12-29 15:41 | workflow_dispatch | work/1229-snu | success | #3762（52466484481） | 1分26秒 |
-| 2026-12-29 15:41 | workflow_dispatch | work/1229-acf-mjlogs2 | success | #3761（52466404168） | 3分34秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 17:55 | check_run | cloudflare | skipped | #6292（52485952734） | 0分01秒 |
+| 2026-12-29 17:52 | check_run | cloudflare | skipped | #6291（52485525642） | 0分01秒 |
+| 2026-12-29 17:52 | check_run | cloudflare | skipped | #6290（52485505279） | 0分08秒 |
 | 2026-12-29 17:51 | check_run | cloudflare | skipped | #6289（52485357418） | 0分01秒 |
 | 2026-12-29 17:48 | check_run | cloudflare | skipped | #6288（52484992382） | 0分01秒 |
-| 2026-12-29 17:40 | check_run | cloudflare | skipped | #6287（52483691225） | 0分07秒 |
-| 2026-12-29 16:12 | check_run | cloudflare | skipped | #6286（52470796122） | 0分01秒 |
-| 2026-12-29 16:12 | check_run | cloudflare | skipped | #6285（52470794966） | 0分01秒 |
 
 ## check-image-links.yml
 
