@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 14:51 JST
+- 書き出した時刻: 2026-12-29 14:54 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-29 14:49 | workflow_dispatch | work/1229-fcm | in_progress | #2026（52459422328） |  |
+| 2026-12-29 14:53 | workflow_dispatch | work/1229-fcm | in_progress | #2027（52459961330） |  |
+| 2026-12-29 14:49 | workflow_dispatch | work/1229-fcm | success | #2026（52459422328） | 3分51秒 |
 | 2026-12-29 14:45 | workflow_dispatch | work/1229-fcm | success | #2025（52458874350） | 3分59秒 |
 | 2026-12-28 15:23 | push | cloudflare | success | #2024（52238950253） | 3分37秒 |
 | 2026-12-28 15:19 | workflow_dispatch | work/1228-hwk-term | success | #2023（52238387773） | 1分22秒 |
-| 2026-12-28 15:11 | workflow_dispatch | work/1228-hwk-term | success | #2022（52237327490） | 1分36秒 |
 
 ## regenerate-saikyo.yml
 
