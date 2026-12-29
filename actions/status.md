@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-29 15:39 JST
+- 書き出した時刻: 2026-12-29 15:43 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-29 15:38 | workflow_dispatch | work/1229-acf-mjlogs2 | queued | #3759（52466054831） |  |
+| 2026-12-29 15:41 | workflow_dispatch | work/1229-snu | in_progress | #3762（52466484481） |  |
+| 2026-12-29 15:41 | workflow_dispatch | work/1229-acf-mjlogs2 | in_progress | #3761（52466404168） |  |
+| 2026-12-29 15:40 | workflow_dispatch | work/1229-snu | success | #3760（52466239899） | 1分24秒 |
+| 2026-12-29 15:38 | workflow_dispatch | work/1229-acf-mjlogs2 | success | #3759（52466054831） | 3分11秒 |
 | 2026-12-29 15:35 | workflow_dispatch | work/1229-snu | success | #3758（52465580490） | 1分39秒 |
-| 2026-12-29 15:23 | workflow_dispatch | work/1229-acf-mjlogs | success | #3757（52463995571） | 1分47秒 |
-| 2026-12-29 15:20 | workflow_dispatch | work/1229-acf-mjlogs | success | #3756（52463548681） | 2分13秒 |
-| 2026-12-29 15:07 | workflow_dispatch | work/1229-fcm | success | #3755（52461507759） | 3分39秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-29 15:42 | check_run | cloudflare | skipped | #6267（52466527347） | 0分01秒 |
+| 2026-12-29 15:39 | check_run | cloudflare | skipped | #6266（52466149475） | 0分01秒 |
 | 2026-12-29 15:36 | check_run | cloudflare | skipped | #6265（52465679549） | 0分01秒 |
 | 2026-12-29 15:26 | check_run | cloudflare | skipped | #6264（52464372844） | 0分07秒 |
 | 2026-12-29 15:24 | check_run | cloudflare | skipped | #6263（52464069060） | 0分01秒 |
-| 2026-12-29 15:21 | check_run | cloudflare | skipped | #6262（52463678141） | 0分01秒 |
-| 2026-12-29 15:07 | check_run | cloudflare | skipped | #6261（52461690299） | 0分08秒 |
 
 ## check-image-links.yml
 
