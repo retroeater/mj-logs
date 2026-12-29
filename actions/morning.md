@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 04:04 JST（見た範囲: 2026-12-29 02:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 04:08 JST（見た範囲: 2026-12-29 02:08 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -45,14 +45,14 @@
 - #832 サイト横断の平仄（文言・配色・部品・押した反応）: SRV への連絡先（最終更新 2026-12-26） https://github.com/retroeater/mj/issues/832
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
-- 【新】#691 /live の掲載の保留（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/691
+- 【新】#691 /live の掲載の保留（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/691
 - #679 ログ: 毎日確かめる投稿（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/679
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-22） https://github.com/retroeater/mj/issues/568
 - #545 帰り道の新しい回（最終更新 2026-12-27） https://github.com/retroeater/mj/issues/545
 - 【新】#506 予約実行の起動（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
-- 【新】#475 /live の未登録の名前（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/475
+- 【新】#475 /live の未登録の名前（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/475
 - 【新】#426 道場部ゲストの取り込み（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/426
 - 【新】#357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/357
 - ラベル（分野）の無い issue: 2件 #846・#828
@@ -95,7 +95,7 @@
 
 - 候補タブの採否（「状態」が空。「見つからない」を除く）: 986件（A 63・B 28・C 74・D 10・E 183・G 278・H 324・I 2・Q 4・Z 20）（2026-12-29 の時点）
 - 「記事」シートの確かめ（「表示」が空）: 0件（2026-12-29 の時点）
-- /live の掲載の保留: 9件（2026-12-29 の時点） https://github.com/retroeater/mj/issues/691
+- /live の掲載の保留: 2件 https://github.com/retroeater/mj/issues/691
 - ログの毎日確かめる投稿: 2件 https://github.com/retroeater/mj/issues/679
 - 予定表の「掲載」が空: 1,322件（うち今日以降 453件）（2026-12-29 の時点）
 - 帰り道の新しい回（「掲載」が空）: 0件（2026-12-29 の時点）
