@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 20:17 JST
+- 書き出した時刻: 2026-12-30 20:21 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 20:20 | workflow_dispatch | work/1230-hwk | in_progress | #3794（52739283616） |  |
+| 2026-12-30 20:17 | workflow_dispatch | work/1230-hwk | success | #3793（52738767480） | 1分57秒 |
 | 2026-12-30 19:53 | workflow_dispatch | work/1230-okk | success | #3792（52734872928） | 1分33秒 |
 | 2026-12-30 18:30 | workflow_dispatch | work/1230-snu-sheets | success | #3791（52721576227） | 1分37秒 |
 | 2026-12-30 18:22 | workflow_dispatch | work/1230-snu-sheets | success | #3790（52720402837） | 2分22秒 |
-| 2026-12-30 18:16 | workflow_dispatch | work/1230-snu-redirect | success | #3789（52719401882） | 1分37秒 |
-| 2026-12-30 18:11 | workflow_dispatch | work/1230-snu-redirect | success | #3788（52718602782） | 1分46秒 |
 
 ## check-build-failure.yml
 
