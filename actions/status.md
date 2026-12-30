@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 22:23 JST
+- 書き出した時刻: 2026-12-30 22:26 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -485,11 +485,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 22:21 | push | work/1230-uix-menu | in_progress | #16（52758690208） |  |
+| 2026-12-30 22:21 | push | work/1230-uix-menu | failure | #16（52758690208） | 3分27秒 |
 | 2026-12-30 22:14 | push | work/1230-uix-menu | success | #15（52757556258） | 4分26秒 |
 | 2026-12-30 22:03 | push | work/1230-uix-menu | success | #14（52755691184） | 5分31秒 |
 | 2026-12-26 13:14 | push | work/1226-htk-02 | success | #13（51895253001） | 5分44秒 |
 | 2026-12-26 13:01 | push | work/1226-htk-02 | success | #12（51893915987） | 7分50秒 |
+
+- #16 failure: ジョブ「try」 ステップ「XCUITest で ≡ のメニュー」
 
 ## update-live-channel.yml
 
