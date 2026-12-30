@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 19:53 JST
+- 書き出した時刻: 2026-12-30 19:55 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 19:53 | workflow_dispatch | work/1230-okk | success | #3792（52734872928） | 1分33秒 |
 | 2026-12-30 18:30 | workflow_dispatch | work/1230-snu-sheets | success | #3791（52721576227） | 1分37秒 |
 | 2026-12-30 18:22 | workflow_dispatch | work/1230-snu-sheets | success | #3790（52720402837） | 2分22秒 |
 | 2026-12-30 18:16 | workflow_dispatch | work/1230-snu-redirect | success | #3789（52719401882） | 1分37秒 |
 | 2026-12-30 18:11 | workflow_dispatch | work/1230-snu-redirect | success | #3788（52718602782） | 1分46秒 |
-| 2026-12-30 18:01 | workflow_dispatch | work/1230-whi-link | success | #3787（52717054910） | 2分23秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 19:52 | check_run | cloudflare | skipped | #6337（52734788897） | 0分01秒 |
 | 2026-12-30 18:38 | check_run | cloudflare | skipped | #6336（52722882425） | 0分01秒 |
 | 2026-12-30 18:38 | check_run | cloudflare | skipped | #6335（52722880361） | 0分11秒 |
 | 2026-12-30 18:33 | check_run | cloudflare | skipped | #6334（52722118685） | 0分01秒 |
 | 2026-12-30 18:23 | check_run | cloudflare | skipped | #6333（52720571046） | 0分01秒 |
-| 2026-12-30 18:19 | check_run | cloudflare | skipped | #6332（52719870041） | 0分07秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +314,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 19:51 | workflow_dispatch | work/1230-okk | pending | #2049（52734688440） |  |
-| 2026-12-30 19:51 | workflow_dispatch | work/1230-okk | in_progress | #2048（52734684625） |  |
+| 2026-12-30 19:55 | workflow_dispatch | work/1230-okk | in_progress | #2050（52735224982） |  |
+| 2026-12-30 19:51 | workflow_dispatch | work/1230-okk | failure | #2049（52734688440） | 1分12秒 |
+| 2026-12-30 19:51 | workflow_dispatch | work/1230-okk | success | #2048（52734684625） | 0分52秒 |
 | 2026-12-30 18:32 | push | cloudflare | success | #2047（52721963156） | 4分22秒 |
 | 2026-12-30 18:22 | workflow_dispatch | work/1230-snu-sheets | success | #2046（52720399021） | 6分57秒 |
-| 2026-12-30 18:18 | push | cloudflare | success | #2045（52719715572） | 2分29秒 |
+
+- #2049 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
 ## regenerate-saikyo.yml
 
