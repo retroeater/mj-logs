@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-31 00:18 JST
+- 書き出した時刻: 2026-12-31 00:21 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 00:16 | workflow_dispatch | work/1230-qiz | in_progress | #3830（52778715395） |  |
+| 2026-12-31 00:16 | workflow_dispatch | work/1230-qiz | success | #3830（52778715395） | 1分41秒 |
 | 2026-12-31 00:08 | workflow_dispatch | work/1230-qiz | success | #3829（52777176794） | 2分33秒 |
 | 2026-12-30 23:50 | workflow_dispatch | work/1230-top-day2 | success | #3828（52774004959） | 1分55秒 |
 | 2026-12-30 23:47 | workflow_dispatch | work/1230-top-day2 | success | #3827（52773569520） | 1分57秒 |
@@ -340,11 +340,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 00:21 | push | cloudflare | queued | #353（52779638908） |  |
 | 2026-12-30 23:15 | push | cloudflare | success | #352（52767804538） | 0分30秒 |
 | 2026-12-30 23:05 | push | cloudflare | success | #351（52766031497） | 0分32秒 |
 | 2026-12-30 22:41 | push | cloudflare | success | #350（52762119060） | 0分23秒 |
 | 2026-12-30 22:38 | push | cloudflare | success | #349（52761604542） | 0分23秒 |
-| 2026-12-30 22:00 | push | cloudflare | success | #348（52755240599） | 0分24秒 |
 
 ## research-candidates.yml
 
