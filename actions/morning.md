@@ -1,12 +1,12 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 11:30 JST（見た範囲: 2026-12-29 09:30 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 17:10 JST（見た範囲: 2026-12-29 15:10 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-なし
+- 2026-12-30 17:06 fetch-youtube.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/52708720126
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -53,7 +53,7 @@
 - #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
 - 【新】#475 /live の未登録の名前（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/475
 - 【新】#426 道場部ゲストの取り込み（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/426
-- 【新】#357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/357
+- #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/357
 - ラベル（分野）の無い issue: 2件 #846・#828
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）

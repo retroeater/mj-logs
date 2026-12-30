@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 11:30 JST
+- 書き出した時刻: 2026-12-30 17:10 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -262,15 +262,14 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 17:06 | workflow_dispatch | cloudflare | in_progress | #11（52708720126） |  |
 | 2026-12-18 13:46 | workflow_dispatch | cloudflare | success | #10（50227133560） | 8分25秒 |
 | 2026-12-03 03:20 | workflow_dispatch | work/1203-prp-yt | failure | #9（46938800379） | 2分34秒 |
 | 2026-12-01 08:59 | workflow_dispatch | cloudflare | success | #8（46541405752） | 3分48秒 |
 | 2026-11-16 10:42 | workflow_dispatch | cloudflare | failure | #7（43787848850） | 3分49秒 |
-| 2026-11-04 02:20 | workflow_dispatch | cloudflare | failure | #6（41683310617） | 23分52秒 |
 
 - #9 failure: ジョブ「report」 ステップ「取得の失敗を報告」
 - #7 failure: ジョブ「regenerate / regenerate」 ステップ「飛ばしたページを報告」
-- #6 failure: ジョブ「regenerate / regenerate」 ステップ「飛ばしたページを報告」
 
 ## import-houou-ampai.yml
 
@@ -316,11 +315,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 17:04 | workflow_dispatch | cloudflare | success | #2040（52708378004） | 0分57秒 |
 | 2026-12-30 08:23 | push | cloudflare | success | #2039（52636232276） | 4分12秒 |
 | 2026-12-30 08:13 | workflow_dispatch | work/1230-yta | success | #2038（52634705811） | 2分30秒 |
 | 2026-12-29 19:48 | push | cloudflare | success | #2037（52504406729） | 2分13秒 |
 | 2026-12-29 19:41 | push | cloudflare | success | #2036（52503232542） | 4分05秒 |
-| 2026-12-29 18:56 | push | cloudflare | success | #2035（52495894404） | 0分48秒 |
 
 ## regenerate-saikyo.yml
 
