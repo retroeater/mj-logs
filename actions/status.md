@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 18:23 JST
+- 書き出した時刻: 2026-12-30 18:26 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 18:22 | workflow_dispatch | work/1230-snu-sheets | success | #3790（52720402837） | 2分22秒 |
 | 2026-12-30 18:16 | workflow_dispatch | work/1230-snu-redirect | success | #3789（52719401882） | 1分37秒 |
 | 2026-12-30 18:11 | workflow_dispatch | work/1230-snu-redirect | success | #3788（52718602782） | 1分46秒 |
 | 2026-12-30 18:01 | workflow_dispatch | work/1230-whi-link | success | #3787（52717054910） | 2分23秒 |
 | 2026-12-30 17:58 | workflow_dispatch | work/1230-whi-link | success | #3786（52716455781） | 2分09秒 |
-| 2026-12-30 17:56 | workflow_dispatch | work/1230-snu-sheets | success | #3785（52716157631） | 1分54秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 18:23 | check_run | cloudflare | skipped | #6333（52720571046） | 0分01秒 |
 | 2026-12-30 18:19 | check_run | cloudflare | skipped | #6332（52719870041） | 0分07秒 |
 | 2026-12-30 18:12 | check_run | cloudflare | skipped | #6331（52718733507） | 0分01秒 |
 | 2026-12-30 18:08 | check_run | cloudflare | skipped | #6330（52718105852） | 0分01秒 |
 | 2026-12-30 18:05 | check_run | cloudflare | skipped | #6329（52717614394） | 0分08秒 |
-| 2026-12-30 17:58 | check_run | cloudflare | skipped | #6328（52716535027） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -301,11 +301,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 18:23 | issues | cloudflare | success | #117（52720508381） | 0分48秒 |
 | 2026-12-30 08:14 | issues | cloudflare | success | #116（52634771874） | 1分02秒 |
 | 2026-12-29 16:11 | issues | cloudflare | success | #115（52470619477） | 0分47秒 |
 | 2026-12-28 10:57 | issues | cloudflare | success | #114（52205905172） | 1分49秒 |
 | 2026-12-28 10:26 | issues | cloudflare | success | #113（52202224486） | 0分40秒 |
-| 2026-12-27 23:36 | issues | cloudflare | success | #112（52123869775） | 0分52秒 |
 
 ## regenerate-page.yml
 
@@ -314,7 +314,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 18:22 | workflow_dispatch | work/1230-snu-sheets | queued | #2046（52720399021） |  |
+| 2026-12-30 18:22 | workflow_dispatch | work/1230-snu-sheets | in_progress | #2046（52720399021） |  |
 | 2026-12-30 18:18 | push | cloudflare | success | #2045（52719715572） | 2分29秒 |
 | 2026-12-30 18:04 | push | cloudflare | success | #2044（52717512419） | 1分54秒 |
 | 2026-12-30 17:58 | workflow_dispatch | work/1230-whi-link | success | #2043（52716451777） | 2分42秒 |
