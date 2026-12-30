@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 23:15 JST（見た範囲: 2026-12-29 21:15 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 23:17 JST（見た範囲: 2026-12-29 21:17 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,8 +10,6 @@
 - 2026-12-30 19:51 regenerate-page.yml failure（workflow_dispatch・work/1230-okk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/52734688440
 - 2026-12-30 22:21 try-ios-sim.yml failure（push・work/1230-uix-menu）ジョブ「try」 https://github.com/retroeater/mj/actions/runs/52758690208
 - 2026-12-30 22:28 check-assets.yml failure（workflow_dispatch・work/1230-uix-menu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52759841555
-- 2026-12-30 23:15 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/52767804498
-- 2026-12-30 23:15 regenerate-sitemap.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/52767804538
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -27,7 +25,9 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1230-QIZ-23.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-qiz/docs/logs/CHAT-1230-QIZ-23.md
+- CHAT-1230-QIZ-23.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1230-QIZ-23.md
+- CHAT-1230-TOP-124.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-top-day/docs/logs/CHAT-1230-TOP-124.md
+- CHAT-1230-UIX-20.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-uix-fav/docs/logs/CHAT-1230-UIX-20.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -59,7 +59,7 @@
 - 【新】#475 /live の未登録の名前（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/475
 - #426 道場部ゲストの取り込み（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/426
 - #357 作業ログ: 自動削除の条件外のログ（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/357
-- ラベル（分野）の無い issue: 2件 #846・#828
+- ラベル（分野）の無い issue: 3件 #852・#846・#828
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
