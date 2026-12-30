@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 18:00 JST
+- 書き出した時刻: 2026-12-30 18:04 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 17:58 | workflow_dispatch | work/1230-whi-link | in_progress | #3786（52716455781） |  |
+| 2026-12-30 18:01 | workflow_dispatch | work/1230-whi-link | in_progress | #3787（52717054910） |  |
+| 2026-12-30 17:58 | workflow_dispatch | work/1230-whi-link | success | #3786（52716455781） | 2分09秒 |
 | 2026-12-30 17:56 | workflow_dispatch | work/1230-snu-sheets | success | #3785（52716157631） | 1分54秒 |
 | 2026-12-30 17:50 | workflow_dispatch | work/1230-whi | success | #3784（52715286636） | 1分55秒 |
 | 2026-12-30 17:49 | workflow_dispatch | work/1230-snu-sheets | failure | #3783（52715105619） | 1分52秒 |
-| 2026-12-30 17:16 | workflow_dispatch | work/1230-snu-post | success | #3782（52710118131） | 1分51秒 |
 
 - #3783 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -316,7 +316,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 17:58 | workflow_dispatch | work/1230-whi-link | in_progress | #2043（52716451777） |  |
+| 2026-12-30 17:58 | workflow_dispatch | work/1230-whi-link | success | #2043（52716451777） | 2分42秒 |
 | 2026-12-30 17:49 | workflow_dispatch | work/1230-snu-sheets | success | #2042（52715102129） | 6分08秒 |
 | 2026-12-30 17:23 | workflow_dispatch | cloudflare | success | #2041（52711249770） | 0分41秒 |
 | 2026-12-30 17:04 | workflow_dispatch | cloudflare | success | #2040（52708378004） | 0分57秒 |
