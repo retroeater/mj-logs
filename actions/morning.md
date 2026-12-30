@@ -1,12 +1,12 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 17:30 JST（見た範囲: 2026-12-29 15:30 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 17:35 JST（見た範囲: 2026-12-29 15:35 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
-- 2026-12-30 17:25 fetch-youtube.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/52711502097
+なし
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -14,7 +14,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず270分以上。skipped は除く）
 
-- 2026-12-30 17:06 fetch-youtube.yml success（workflow_dispatch・cloudflare）所要 11分34秒（直近20回の中央値 8分56秒） https://github.com/retroeater/mj/actions/runs/52708720126
+- 2026-12-30 17:06 fetch-youtube.yml success（workflow_dispatch・cloudflare）所要 11分34秒（直近20回の中央値 9分28秒） https://github.com/retroeater/mj/actions/runs/52708720126
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
