@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 22:01 JST（見た範囲: 2026-12-29 20:01 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 22:05 JST（見た範囲: 2026-12-29 20:05 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -8,7 +8,7 @@
 
 - 2026-12-30 17:49 check-assets.yml failure（workflow_dispatch・work/1230-snu-sheets）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52715105619
 - 2026-12-30 19:51 regenerate-page.yml failure（workflow_dispatch・work/1230-okk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/52734688440
-- 2026-12-30 22:00 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/52755240637
+- 2026-12-30 22:03 try-ios-sim.yml in_progress（push・work/1230-uix-menu） https://github.com/retroeater/mj/actions/runs/52755691184
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -24,7 +24,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1230-PRP-209.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-prp/docs/logs/CHAT-1230-PRP-209.md
+- CHAT-1230-PRP-209.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1230-PRP-209.md
 - CHAT-1230-UIX-19.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-uix-menu/docs/logs/CHAT-1230-UIX-19.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
