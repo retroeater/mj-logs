@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 23:32 JST（見た範囲: 2026-12-29 21:32 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 23:35 JST（見た範囲: 2026-12-29 21:35 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -12,7 +12,8 @@
 - 2026-12-30 22:28 check-assets.yml failure（workflow_dispatch・work/1230-uix-menu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52759841555
 - 2026-12-30 23:24 check-assets.yml failure（workflow_dispatch・work/1230-top-day）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52769399603
 - 2026-12-30 23:28 check-assets.yml failure（workflow_dispatch・work/1230-uix-fav）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52770105295
-- 2026-12-30 23:30 check-assets.yml in_progress（workflow_dispatch・work/1230-uix-fav） https://github.com/retroeater/mj/actions/runs/52770493418
+- 2026-12-30 23:33 check-assets.yml in_progress（workflow_dispatch・work/1230-top-day） https://github.com/retroeater/mj/actions/runs/52771012091
+- 2026-12-30 23:34 check-assets.yml in_progress（workflow_dispatch・work/1230-uix-fav） https://github.com/retroeater/mj/actions/runs/52771236900
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -28,7 +29,6 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1230-QIZ-24.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-qiz/docs/logs/CHAT-1230-QIZ-24.md
 - CHAT-1230-TOP-124.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-top-day/docs/logs/CHAT-1230-TOP-124.md
 - CHAT-1230-UIX-20.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-uix-fav/docs/logs/CHAT-1230-UIX-20.md
 
