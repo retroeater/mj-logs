@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 23:03 JST（見た範囲: 2026-12-29 21:03 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 23:05 JST（見た範囲: 2026-12-29 21:05 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,7 +10,8 @@
 - 2026-12-30 19:51 regenerate-page.yml failure（workflow_dispatch・work/1230-okk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/52734688440
 - 2026-12-30 22:21 try-ios-sim.yml failure（push・work/1230-uix-menu）ジョブ「try」 https://github.com/retroeater/mj/actions/runs/52758690208
 - 2026-12-30 22:28 check-assets.yml failure（workflow_dispatch・work/1230-uix-menu）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52759841555
-- 2026-12-30 23:02 check-assets.yml queued（workflow_dispatch・work/1230-top） https://github.com/retroeater/mj/actions/runs/52765587411
+- 2026-12-30 23:05 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/52766031433
+- 2026-12-30 23:05 regenerate-sitemap.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/52766031497
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -26,7 +27,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1230-QIZ-23.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-qiz/docs/logs/CHAT-1230-QIZ-23.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
