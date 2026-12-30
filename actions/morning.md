@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 22:11 JST（見た範囲: 2026-12-29 20:11 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 22:14 JST（見た範囲: 2026-12-29 20:14 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -23,6 +23,8 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-1230-HWK-26.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-hwk-search/docs/logs/CHAT-1230-HWK-26.md
+- CHAT-1230-QIZ-22.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-qiz/docs/logs/CHAT-1230-QIZ-22.md
 - CHAT-1230-UIX-19.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-uix-menu/docs/logs/CHAT-1230-UIX-19.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -59,11 +61,7 @@
 
 ## 10. Claude 公式の X の投稿（@claudeai・@claudedevs、直近36時間。取得は run-daily.yml のジョブ xcyber。種類は投稿・返信・リポスト・引用。「なし」は投稿なし、「取得できず」は取れなかったアカウント）
 
-- 2026-12-29 10:12 JST @claudedevs（リポスト） https://x.com/claudedevs/status/2137718457399463987
-  > RT @addyosmani: An update on the anti-fraud device check we tested in the Claude Desktop app:
-  >
-  > https://t.co/L3ZIcgxW8K https://t.co/29LkSMI…
-  - リンク: https://support.claude.com/en/articles/19289096-removing-a-fraud-prevention-test-from-claude
+なし
 
 ## 11. Claude の changelog（https://claude.com/ja/changelog の埋め込みデータ。公開日〈時刻なし〉が取得日〈JST〉の3日前以降のエントリを古い順に。行頭の【新】は取得日に初めて現れたエントリ〈公開日が前でも出す〉。取得は run-daily.yml のジョブ xcyber。1行目はページの最新のエントリの日付と読めた総数〈古い版を読んでいないかの目安〉。「なし」は対象のエントリなし、「取得できず」は取れなかった日）
 
