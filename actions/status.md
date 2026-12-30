@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 23:05 JST
+- 書き出した時刻: 2026-12-30 23:09 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-30 23:07 | workflow_dispatch | work/1230-uix-menu | in_progress | #3816（52766433661） |  |
 | 2026-12-30 23:02 | workflow_dispatch | work/1230-top | success | #3815（52765587411） | 2分24秒 |
 | 2026-12-30 22:49 | workflow_dispatch | work/1230-top | success | #3814（52763379171） | 1分52秒 |
 | 2026-12-30 22:46 | workflow_dispatch | work/1230-top | success | #3813（52762862386） | 1分53秒 |
 | 2026-12-30 22:39 | workflow_dispatch | work/1230-qiz | success | #3812（52761673304） | 2分20秒 |
-| 2026-12-30 22:36 | workflow_dispatch | work/1230-qiz | success | #3811（52761192041） | 2分28秒 |
 
 ## check-build-failure.yml
 
@@ -314,7 +314,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 23:05 | push | cloudflare | in_progress | #2067（52766031433） |  |
+| 2026-12-30 23:05 | push | cloudflare | success | #2067（52766031433） | 1分20秒 |
 | 2026-12-30 23:01 | workflow_dispatch | work/1230-top | success | #2066（52765381612） | 1分05秒 |
 | 2026-12-30 22:49 | workflow_dispatch | work/1230-top | success | #2065（52763382676） | 1分00秒 |
 | 2026-12-30 22:41 | push | cloudflare | success | #2064（52762119071） | 2分02秒 |
@@ -340,7 +340,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-30 23:05 | push | cloudflare | in_progress | #351（52766031497） |  |
+| 2026-12-30 23:05 | push | cloudflare | success | #351（52766031497） | 0分32秒 |
 | 2026-12-30 22:41 | push | cloudflare | success | #350（52762119060） | 0分23秒 |
 | 2026-12-30 22:38 | push | cloudflare | success | #349（52761604542） | 0分23秒 |
 | 2026-12-30 22:00 | push | cloudflare | success | #348（52755240599） | 0分24秒 |
