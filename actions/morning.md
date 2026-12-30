@@ -1,13 +1,14 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-30 17:56 JST（見た範囲: 2026-12-29 15:56 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-30 18:00 JST（見た範囲: 2026-12-29 16:00 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-30 17:49 check-assets.yml failure（workflow_dispatch・work/1230-snu-sheets）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52715105619
-- 2026-12-30 17:56 check-assets.yml in_progress（workflow_dispatch・work/1230-snu-sheets） https://github.com/retroeater/mj/actions/runs/52716157631
+- 2026-12-30 17:58 regenerate-page.yml in_progress（workflow_dispatch・work/1230-whi-link） https://github.com/retroeater/mj/actions/runs/52716451777
+- 2026-12-30 17:58 check-assets.yml in_progress（workflow_dispatch・work/1230-whi-link） https://github.com/retroeater/mj/actions/runs/52716455781
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -23,7 +24,6 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-1230-SNU-49.md（着手 2026-12-30 17:45 JST） https://github.com/retroeater/mj/blob/work/1230-snu-sheets/docs/logs/CHAT-1230-SNU-49.md
 - CHAT-1230-WHI-06.md（着手 2026-12-30） https://github.com/retroeater/mj/blob/work/1230-whi-link/docs/logs/CHAT-1230-WHI-06.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
@@ -78,6 +78,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
+- CHAT-1230-SNU-49（着手 2026-12-30） シートの1つの列に文字と数字が混ざっていても、値を空にして行を落とさないようにする（scripts/lib/sheets.py）／判断: 「鳳凰」シートの節の列にある「?」をどう読むか。直しを入れると、このセルで `houou_pages`（houou/）と `ask_data`（AIコンシェル… https://github.com/retroeater/mj/blob/work/1230-snu-sheets/docs/logs/CHAT-1230-SNU-49.md
 - CHAT-1227-UIX-16（着手 2026-12-27） トップの2列で、左右の面の上端と、末尾の説明文の幅をそろえる／判断: 広い画面でお気に入りがある人は、予定を読み終わるまで（長くて3秒）左の列の「道場部ゲスト」から下が見えない。このまま入れてよいか（推奨: 入れる。UIX-15… https://github.com/retroeater/mj/blob/work/1227-uix/docs/logs/CHAT-1227-UIX-16.md
 - CHAT-1226-TOP-121（着手 2026-12-26） 「はじめての方へ」/start/ の残りの直しをすべて入れて、公開の手前（プレビュー）で止める（#771）／判断: /start/ をいつ公開（マージ）するか（取り消した直しは無い。a〜h は全部入れた） https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1226-TOP-121.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
