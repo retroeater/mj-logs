@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-31 04:24 JST（見た範囲: 2026-12-30 02:24 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-31 08:43 JST（見た範囲: 2026-12-30 06:43 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -28,7 +28,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-なし
+- CHAT-1231-MZT-01.md（着手 2026-12-31） https://github.com/retroeater/mj/blob/work/1231-mzt/docs/logs/CHAT-1231-MZT-01.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -53,8 +53,8 @@
 - 【新】#691 /live の掲載の保留（最終更新 2026-12-31） https://github.com/retroeater/mj/issues/691
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
 - 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/568
-- 【新】#545 帰り道の新しい回（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/545
-- #506 予約実行の起動（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/506
+- #545 帰り道の新しい回（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/545
+- 【新】#506 予約実行の起動（最終更新 2026-12-31） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
 - 【新】#475 /live の未登録の名前（最終更新 2026-12-30） https://github.com/retroeater/mj/issues/475
 - #426 道場部ゲストの取り込み（最終更新 2026-12-29） https://github.com/retroeater/mj/issues/426
