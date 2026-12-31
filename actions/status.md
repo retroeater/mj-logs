@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 03:32 JST
+- 書き出した時刻: 2027-01-01 03:35 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 03:34 | workflow_dispatch | work/0101-xpi | in_progress | #3873（53018012672） |  |
 | 2027-01-01 03:29 | workflow_dispatch | work/0101-xpi | success | #3872（53017233579） | 2分28秒 |
 | 2027-01-01 03:29 | workflow_dispatch | work/0101-snr | success | #3871（53017185424） | 1分57秒 |
 | 2027-01-01 03:27 | workflow_dispatch | work/0101-snr | success | #3870（53017023553） | 1分35秒 |
 | 2027-01-01 03:25 | workflow_dispatch | work/0101-xpi | failure | #3869（53016704505） | 1分17秒 |
-| 2027-01-01 03:20 | workflow_dispatch | work/0101-snr | success | #3868（53016000017） | 2分23秒 |
 
 - #3869 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
@@ -238,8 +238,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:29 | workflow_dispatch | work/0101-xpi | pending | #94（53017230413） |  |
-| 2027-01-01 03:25 | workflow_dispatch | work/0101-xpi | in_progress | #93（53016701477） |  |
+| 2027-01-01 03:29 | workflow_dispatch | work/0101-xpi | in_progress | #94（53017230413） |  |
+| 2027-01-01 03:25 | workflow_dispatch | work/0101-xpi | success | #93（53016701477） | 6分52秒 |
 | 2027-01-01 03:19 | workflow_dispatch | work/0101-xpi | failure | #92（53015848798） | 9分10秒 |
 | 2027-01-01 03:12 | workflow_dispatch | work/0101-xpi | success | #91（53014776823） | 6分33秒 |
 | 2027-01-01 03:06 | workflow_dispatch | work/0101-xpi | success | #90（53013936066） | 5分27秒 |
@@ -318,11 +318,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 03:34 | workflow_dispatch | work/0101-snr | in_progress | #2103（53017984346） |  |
 | 2027-01-01 03:27 | push | cloudflare | success | #2102（53016935517） | 4分56秒 |
-| 2027-01-01 03:24 | workflow_dispatch | work/0101-snr | in_progress | #2101（53016503786） |  |
+| 2027-01-01 03:24 | workflow_dispatch | work/0101-snr | success | #2101（53016503786） | 9分53秒 |
 | 2027-01-01 03:24 | workflow_dispatch | work/0101-snr | success | #2100（53016501236） | 1分05秒 |
 | 2027-01-01 03:22 | workflow_dispatch | work/0101-snr | failure | #2099（53016287381） | 0分22秒 |
-| 2027-01-01 03:14 | workflow_dispatch | work/0101-wkp | success | #2098（53015079716） | 0分43秒 |
 
 - #2099 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
