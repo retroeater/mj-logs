@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 03:35 JST（見た範囲: 2026-12-31 01:35 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-01 03:38 JST（見た範囲: 2026-12-31 01:38 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -10,9 +10,8 @@
 - 2027-01-01 03:19 fetch-redirect-counts.yml failure（workflow_dispatch・work/0101-xpi）ジョブ「fetch」 https://github.com/retroeater/mj/actions/runs/53015848798
 - 2027-01-01 03:22 regenerate-page.yml failure（workflow_dispatch・work/0101-snr）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/53016287381
 - 2027-01-01 03:25 check-assets.yml failure（workflow_dispatch・work/0101-xpi）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/53016704505
-- 2027-01-01 03:29 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/0101-xpi） https://github.com/retroeater/mj/actions/runs/53017230413
-- 2027-01-01 03:34 regenerate-page.yml in_progress（workflow_dispatch・work/0101-snr） https://github.com/retroeater/mj/actions/runs/53017984346
-- 2027-01-01 03:34 check-assets.yml in_progress（workflow_dispatch・work/0101-xpi） https://github.com/retroeater/mj/actions/runs/53018012672
+- 2027-01-01 03:36 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/53018225488
+- 2027-01-01 03:37 check-assets.yml queued（workflow_dispatch・work/0101-xpi） https://github.com/retroeater/mj/actions/runs/53018408881
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -28,6 +27,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-0101-SEO-52.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-seo/docs/logs/CHAT-0101-SEO-52.md
 - CHAT-0101-SNR-28.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-snr/docs/logs/CHAT-0101-SNR-28.md
 - CHAT-0101-XPI-07.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-xpi/docs/logs/CHAT-0101-XPI-07.md
 
