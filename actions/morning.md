@@ -1,14 +1,14 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 03:10 JST（見た範囲: 2026-12-31 01:10 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-01 03:13 JST（見た範囲: 2026-12-31 01:13 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-31 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「sns / update」 https://github.com/retroeater/mj/actions/runs/52818721586
-- 2027-01-01 03:06 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/0101-xpi） https://github.com/retroeater/mj/actions/runs/53013936066
-- 2027-01-01 03:09 check-assets.yml in_progress（workflow_dispatch・work/0101-whi） https://github.com/retroeater/mj/actions/runs/53014382658
+- 2027-01-01 03:11 check-assets.yml in_progress（workflow_dispatch・work/0101-whi） https://github.com/retroeater/mj/actions/runs/53014680521
+- 2027-01-01 03:12 fetch-redirect-counts.yml in_progress（workflow_dispatch・work/0101-xpi） https://github.com/retroeater/mj/actions/runs/53014776823
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -24,6 +24,7 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
+- CHAT-0101-WKP-91.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-wkp/docs/logs/CHAT-0101-WKP-91.md
 - CHAT-0101-XPI-07.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-xpi/docs/logs/CHAT-0101-XPI-07.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
