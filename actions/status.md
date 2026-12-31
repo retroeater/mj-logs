@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-31 19:01 JST
+- 書き出した時刻: 2026-12-31 19:05 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 19:02 | check_run | cloudflare | skipped | #6443（52944460447） | 0分01秒 |
 | 2026-12-31 11:47 | check_run | cloudflare | skipped | #6442（52888895565） | 0分01秒 |
 | 2026-12-31 11:46 | check_run | cloudflare | skipped | #6441（52888836857） | 0分01秒 |
 | 2026-12-31 11:45 | check_run | cloudflare | skipped | #6440（52888660581） | 0分08秒 |
 | 2026-12-31 11:42 | check_run | cloudflare | skipped | #6439（52888260333） | 0分11秒 |
-| 2026-12-31 11:35 | check_run | cloudflare | skipped | #6438（52887490912） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -180,11 +180,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 19:04 | workflow_dispatch | cloudflare | success | #145（52944724348） | 0分40秒 |
 | 2026-12-30 22:18 | workflow_dispatch | work/1230-lgk | success | #144（52758163920） | 0分34秒 |
 | 2026-12-30 22:17 | workflow_dispatch | work/1230-lgk | success | #143（52757968575） | 0分37秒 |
 | 2026-12-25 08:56 | workflow_dispatch | work/1225-lgk | success | #142（51689953589） | 0分39秒 |
 | 2026-12-25 08:55 | workflow_dispatch | work/1225-lgk | success | #141（51689800227） | 0分41秒 |
-| 2026-12-23 13:49 | workflow_dispatch | work/1223-ghf-close | success | #140（51250423919） | 0分36秒 |
 
 ## fetch-cyber-forecast.yml
 
@@ -249,11 +249,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 19:01 | workflow_dispatch | work/1231-lgk | in_progress | #44（52944289928） |  |
+| 2026-12-31 19:02 | workflow_dispatch | work/1231-lgk | success | #45（52944468074） | 1分32秒 |
+| 2026-12-31 19:01 | workflow_dispatch | work/1231-lgk | success | #44（52944289928） | 0分59秒 |
 | 2026-12-31 18:59 | workflow_dispatch | cloudflare | success | #43（52944040633） | 1分07秒 |
 | 2026-12-23 00:42 | workflow_dispatch | work/1222-slm | success | #42（51099106631） | 0分57秒 |
 | 2026-12-22 09:02 | workflow_dispatch | work/1222-wkp | success | #41（50931098559） | 0分34秒 |
-| 2026-12-22 08:57 | workflow_dispatch | work/1222-wkp | success | #40（50930166070） | 0分35秒 |
 
 ## fetch-youtube.yml
 
