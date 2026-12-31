@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-31 23:06 JST
+- 書き出した時刻: 2026-12-31 23:09 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 23:06 | workflow_dispatch | work/1231-whi | success | #3850（52978553178） | 2分55秒 |
 | 2026-12-31 23:00 | workflow_dispatch | work/1231-htk | success | #3849（52977652711） | 2分26秒 |
 | 2026-12-31 22:58 | workflow_dispatch | work/1231-whi | success | #3848（52977422318） | 2分03秒 |
 | 2026-12-31 22:55 | workflow_dispatch | work/1231-htk | success | #3847（52977052560） | 2分16秒 |
 | 2026-12-31 22:50 | workflow_dispatch | work/1231-top | success | #3846（52976247130） | 2分29秒 |
-| 2026-12-31 22:45 | workflow_dispatch | work/1231-top | success | #3845（52975607282） | 2分34秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 23:07 | check_run | cloudflare | skipped | #6465（52978667563） | 0分06秒 |
 | 2026-12-31 23:05 | check_run | cloudflare | skipped | #6464（52978413189） | 0分01秒 |
 | 2026-12-31 23:04 | check_run | cloudflare | skipped | #6463（52978241670） | 0分00秒 |
 | 2026-12-31 23:04 | check_run | cloudflare | skipped | #6462（52978218239） | 0分01秒 |
 | 2026-12-31 23:01 | check_run | cloudflare | skipped | #6461（52977788112） | 0分01秒 |
-| 2026-12-31 22:59 | check_run | cloudflare | skipped | #6460（52977594655） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -314,7 +314,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 23:04 | push | cloudflare | in_progress | #2081（52978245537） |  |
+| 2026-12-31 23:04 | push | cloudflare | success | #2081（52978245537） | 4分01秒 |
 | 2026-12-31 22:58 | push | cloudflare | success | #2080（52977453124） | 4分10秒 |
 | 2026-12-31 21:49 | workflow_dispatch | work/1231-lgk | success | #2079（52967609273） | 0分39秒 |
 | 2026-12-31 19:07 | workflow_dispatch | work/1231-lgk | success | #2078（52945141926） | 1分05秒 |
