@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 01:52 JST
+- 書き出した時刻: 2027-01-01 02:03 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -382,13 +382,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 02:00 | workflow_dispatch | cloudflare | in_progress | #26（53004345873） |  |
 | 2026-12-26 12:13 | workflow_dispatch | work/1225-seo | success | #25（51888832600） | 5分01秒 |
 | 2026-12-25 19:36 | workflow_dispatch | work/1225-ghf-backup | success | #24（51771594309） | 3分52秒 |
 | 2026-12-25 19:36 | workflow_dispatch | work/1225-ghf-backup | success | #23（51771547451） | 0分27秒 |
 | 2026-12-25 19:30 | workflow_dispatch | work/1225-ghf-backup | success | #22（51770779881） | 3分56秒 |
-| 2026-12-25 19:27 | workflow_dispatch | work/1225-ghf-backup | failure | #21（51770387962） | 1分17秒 |
-
-- #21 failure: ジョブ「backup」 ステップ「保存」
 
 ## run-weekly.yml
 
