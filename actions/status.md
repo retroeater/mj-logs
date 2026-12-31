@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-31 23:16 JST
+- 書き出した時刻: 2026-12-31 23:19 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 23:18 | check_run | cloudflare | skipped | #6469（52980337727） | 0分01秒 |
 | 2026-12-31 23:14 | check_run | cloudflare | skipped | #6468（52979748770） | 0分07秒 |
 | 2026-12-31 23:13 | check_run | cloudflare | skipped | #6467（52979608840） | 0分01秒 |
 | 2026-12-31 23:10 | check_run | cloudflare | skipped | #6466（52979178451） | 0分10秒 |
 | 2026-12-31 23:07 | check_run | cloudflare | skipped | #6465（52978667563） | 0分06秒 |
-| 2026-12-31 23:05 | check_run | cloudflare | skipped | #6464（52978413189） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -262,7 +262,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 23:13 | workflow_dispatch | cloudflare | pending | #13（52979571287） |  |
+| 2026-12-31 23:13 | workflow_dispatch | cloudflare | in_progress | #13（52979571287） |  |
 | 2026-12-30 17:25 | workflow_dispatch | cloudflare | success | #12（52711502097） | 9分31秒 |
 | 2026-12-30 17:06 | workflow_dispatch | cloudflare | success | #11（52708720126） | 11分34秒 |
 | 2026-12-18 13:46 | workflow_dispatch | cloudflare | success | #10（50227133560） | 8分25秒 |
@@ -314,7 +314,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 23:12 | push | cloudflare | in_progress | #2083（52979433505） |  |
+| 2026-12-31 23:12 | push | cloudflare | success | #2083（52979433505） | 5分03秒 |
 | 2026-12-31 23:12 | workflow_dispatch | cloudflare | success | #2082（52979400568） | 0分45秒 |
 | 2026-12-31 23:04 | push | cloudflare | success | #2081（52978245537） | 4分01秒 |
 | 2026-12-31 22:58 | push | cloudflare | success | #2080（52977453124） | 4分10秒 |
