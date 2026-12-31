@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 02:50 JST
+- 書き出した時刻: 2027-01-01 02:53 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 02:50 | workflow_dispatch | work/0101-yta | in_progress | #3857（53011712406） |  |
 | 2027-01-01 02:39 | workflow_dispatch | work/0101-srv | success | #3856（53010152584） | 1分58秒 |
 | 2027-01-01 02:39 | workflow_dispatch | work/0101-jbk-search | success | #3855（53010126310） | 1分55秒 |
 | 2027-01-01 02:37 | workflow_dispatch | work/0101-jsy | success | #3854（53009845088） | 1分56秒 |
 | 2027-01-01 02:09 | workflow_dispatch | work/0101-jbk | success | #3853（53005772833） | 1分58秒 |
-| 2026-12-31 23:43 | workflow_dispatch | work/1231-whi | success | #3852（52984095173） | 2分02秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 02:52 | check_run | cloudflare | skipped | #6491（53011903376） | 0分09秒 |
+| 2027-01-01 02:50 | check_run | cloudflare | skipped | #6490（53011654392） | 0分01秒 |
+| 2027-01-01 02:49 | check_run | cloudflare | skipped | #6489（53011472460） | 0分07秒 |
+| 2027-01-01 02:49 | check_run | cloudflare | skipped | #6488（53011468679） | 0分08秒 |
 | 2027-01-01 02:49 | check_run | cloudflare | skipped | #6487（53011454957） | 0分01秒 |
-| 2027-01-01 02:44 | check_run | cloudflare | skipped | #6486（53010798029） | 0分01秒 |
-| 2027-01-01 02:42 | check_run | cloudflare | skipped | #6485（53010573023） | 0分01秒 |
-| 2027-01-01 02:41 | check_run | cloudflare | skipped | #6484（53010335286） | 0分01秒 |
-| 2027-01-01 02:40 | check_run | cloudflare | skipped | #6483（53010288216） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -314,8 +314,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 02:49 | workflow_dispatch | work/0101-srv | queued | #2093（53011516139） |  |
-| 2027-01-01 02:48 | workflow_dispatch | work/0101-yta | in_progress | #2092（53011413130） |  |
+| 2027-01-01 02:49 | workflow_dispatch | work/0101-srv | success | #2093（53011516139） | 1分42秒 |
+| 2027-01-01 02:48 | workflow_dispatch | work/0101-yta | success | #2092（53011413130） | 0分50秒 |
 | 2027-01-01 02:43 | push | cloudflare | success | #2091（53010590709） | 4分11秒 |
 | 2027-01-01 02:40 | push | cloudflare | success | #2090（53010200738） | 0分45秒 |
 | 2027-01-01 02:39 | workflow_dispatch | work/0101-srv | success | #2089（53010149062） | 9分01秒 |

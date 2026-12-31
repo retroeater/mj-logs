@@ -1,14 +1,13 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 02:50 JST（見た範囲: 2026-12-31 00:50 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-01 02:53 JST（見た範囲: 2026-12-31 00:53 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から270分未満の実行中を除く）
 
 - 2026-12-31 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「sns / update」 https://github.com/retroeater/mj/actions/runs/52818721586
-- 2027-01-01 02:48 regenerate-page.yml in_progress（workflow_dispatch・work/0101-yta） https://github.com/retroeater/mj/actions/runs/53011413130
-- 2027-01-01 02:49 regenerate-page.yml queued（workflow_dispatch・work/0101-srv） https://github.com/retroeater/mj/actions/runs/53011516139
+- 2027-01-01 02:50 check-assets.yml in_progress（workflow_dispatch・work/0101-yta） https://github.com/retroeater/mj/actions/runs/53011712406
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -25,6 +24,7 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-0101-WHI-10.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-whi/docs/logs/CHAT-0101-WHI-10.md
+- CHAT-0101-YTA-14.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-yta/docs/logs/CHAT-0101-YTA-14.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -43,7 +43,6 @@
 
 ## 9. 開いている常設 issue（ラベル「種類: 常設」。行頭の【新】は見た範囲に開いた・開き直した・コメントが付いたもの。最終更新は issue の更新日〈JST〉）
 
-- 【新】#853 使われていないコードの候補（月次）（最終更新 2027-01-01） https://github.com/retroeater/mj/issues/853
 - 【新】#832 サイト横断の平仄（文言・配色・部品・押した反応）: SRV への連絡先（最終更新 2027-01-01） https://github.com/retroeater/mj/issues/832
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
