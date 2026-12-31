@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 03:02 JST
+- 書き出した時刻: 2027-01-01 03:05 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:01 | workflow_dispatch | work/0101-gdi | in_progress | #3860（53013145061） |  |
-| 2027-01-01 03:01 | workflow_dispatch | work/0101-whi | in_progress | #3859（53013143856） |  |
+| 2027-01-01 03:02 | workflow_dispatch | work/0101-gdi | success | #3861（53013287120） | 1分57秒 |
+| 2027-01-01 03:01 | workflow_dispatch | work/0101-gdi | success | #3860（53013145061） | 2分30秒 |
+| 2027-01-01 03:01 | workflow_dispatch | work/0101-whi | success | #3859（53013143856） | 2分30秒 |
 | 2027-01-01 02:54 | workflow_dispatch | work/0101-yta | success | #3858（53012222554） | 1分57秒 |
 | 2027-01-01 02:50 | workflow_dispatch | work/0101-yta | success | #3857（53011712406） | 1分36秒 |
-| 2027-01-01 02:39 | workflow_dispatch | work/0101-srv | success | #3856（53010152584） | 1分58秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 03:02 | check_run | cloudflare | skipped | #6499（53013335831） | 0分01秒 |
+| 2027-01-01 03:01 | check_run | cloudflare | skipped | #6498（53013267161） | 0分07秒 |
+| 2027-01-01 03:01 | check_run | cloudflare | skipped | #6497（53013263327） | 0分09秒 |
 | 2027-01-01 02:57 | check_run | cloudflare | skipped | #6496（53012686858） | 0分01秒 |
 | 2027-01-01 02:54 | check_run | cloudflare | skipped | #6495（53012284535） | 0分01秒 |
-| 2027-01-01 02:54 | check_run | cloudflare | skipped | #6494（53012172530） | 0分07秒 |
-| 2027-01-01 02:53 | check_run | cloudflare | skipped | #6493（53012138214） | 0分07秒 |
-| 2027-01-01 02:53 | check_run | cloudflare | skipped | #6492（53012080660） | 0分10秒 |
 
 ## check-image-links.yml
 
