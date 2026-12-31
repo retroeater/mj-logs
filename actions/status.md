@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 03:23 JST
+- 書き出した時刻: 2027-01-01 03:26 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:20 | workflow_dispatch | work/0101-snr | in_progress | #3868（53016000017） |  |
+| 2027-01-01 03:25 | workflow_dispatch | work/0101-xpi | in_progress | #3869（53016704505） |  |
+| 2027-01-01 03:20 | workflow_dispatch | work/0101-snr | success | #3868（53016000017） | 2分23秒 |
 | 2027-01-01 03:18 | workflow_dispatch | work/0101-wkp | success | #3867（53015732199） | 2分07秒 |
 | 2027-01-01 03:14 | workflow_dispatch | work/0101-wkp | success | #3866（53015085954） | 2分03秒 |
 | 2027-01-01 03:14 | workflow_dispatch | work/0101-whi | success | #3865（53015050278） | 1分33秒 |
-| 2027-01-01 03:11 | workflow_dispatch | work/0101-whi | success | #3864（53014680521） | 2分19秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 03:23 | check_run | cloudflare | skipped | #6515（53016431620） | 0分07秒 |
 | 2027-01-01 03:21 | check_run | cloudflare | skipped | #6514（53016069337） | 0分01秒 |
 | 2027-01-01 03:20 | check_run | cloudflare | skipped | #6513（53015991448） | 0分01秒 |
 | 2027-01-01 03:18 | check_run | cloudflare | skipped | #6512（53015711450） | 0分01秒 |
 | 2027-01-01 03:17 | check_run | cloudflare | skipped | #6511（53015524023） | 0分01秒 |
-| 2027-01-01 03:17 | check_run | cloudflare | skipped | #6510（53015516190） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -236,11 +236,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:19 | workflow_dispatch | work/0101-xpi | pending | #92（53015848798） |  |
+| 2027-01-01 03:25 | workflow_dispatch | work/0101-xpi | pending | #93（53016701477） |  |
+| 2027-01-01 03:19 | workflow_dispatch | work/0101-xpi | in_progress | #92（53015848798） |  |
 | 2027-01-01 03:12 | workflow_dispatch | work/0101-xpi | success | #91（53014776823） | 6分33秒 |
 | 2027-01-01 03:06 | workflow_dispatch | work/0101-xpi | success | #90（53013936066） | 5分27秒 |
 | 2026-12-27 10:07 | workflow_dispatch | work/1226-aut | success | #89（52035818317） | 0分20秒 |
-| 2026-12-27 10:01 | workflow_dispatch | work/1226-aut | success | #88（52035228813） | 0分20秒 |
 
 ## fetch-x-posts.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 03:24 | workflow_dispatch | work/0101-snr | in_progress | #2101（53016503786） |  |
+| 2027-01-01 03:24 | workflow_dispatch | work/0101-snr | success | #2100（53016501236） | 1分05秒 |
 | 2027-01-01 03:22 | workflow_dispatch | work/0101-snr | failure | #2099（53016287381） | 0分22秒 |
 | 2027-01-01 03:14 | workflow_dispatch | work/0101-wkp | success | #2098（53015079716） | 0分43秒 |
 | 2027-01-01 03:11 | push | cloudflare | success | #2097（53014638800） | 1分19秒 |
-| 2027-01-01 03:06 | workflow_dispatch | work/0101-srv | success | #2096（53013908890） | 1分03秒 |
-| 2027-01-01 02:56 | push | cloudflare | success | #2095（53012543338） | 0分55秒 |
 
 - #2099 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
@@ -384,7 +384,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:14 | workflow_dispatch | work/0101-wkp | in_progress | #27（53015082678） |  |
+| 2027-01-01 03:14 | workflow_dispatch | work/0101-wkp | success | #27（53015082678） | 11分36秒 |
 | 2027-01-01 02:00 | workflow_dispatch | cloudflare | success | #26（53004345873） | 30分55秒 |
 | 2026-12-26 12:13 | workflow_dispatch | work/1225-seo | success | #25（51888832600） | 5分01秒 |
 | 2026-12-25 19:36 | workflow_dispatch | work/1225-ghf-backup | success | #24（51771594309） | 3分52秒 |
