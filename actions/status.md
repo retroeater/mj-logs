@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 03:41 JST
+- 書き出した時刻: 2027-01-01 03:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:38 | check_run | cloudflare | skipped | #6525（53018503651） | 0分01秒 |
-| 2027-01-01 03:37 | check_run | cloudflare | skipped | #6524（53018366672） | 0分01秒 |
-| 2027-01-01 03:36 | check_run | cloudflare | skipped | #6523（53018201610） | 0分01秒 |
-| 2027-01-01 03:30 | check_run | cloudflare | skipped | #6522（53017342726） | 0分01秒 |
-| 2027-01-01 03:30 | check_run | cloudflare | skipped | #6521（53017328025） | 0分01秒 |
+| 2027-01-01 03:43 | check_run | cloudflare | skipped | #6535（53019209495） | 0分01秒 |
+| 2027-01-01 03:43 | check_run | cloudflare | skipped | #6534（53019138876） | 0分01秒 |
+| 2027-01-01 03:42 | check_run | cloudflare | skipped | #6533（53019108632） | 0分01秒 |
+| 2027-01-01 03:42 | check_run | cloudflare | skipped | #6532（53019065335） | 0分07秒 |
+| 2027-01-01 03:42 | check_run | cloudflare | skipped | #6531（53019014047） | 0分08秒 |
 
 ## check-image-links.yml
 
@@ -303,8 +303,8 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:40 | issues | cloudflare | in_progress | #132（53018768703） |  |
-| 2027-01-01 03:40 | issues | cloudflare | in_progress | #131（53018763764） |  |
+| 2027-01-01 03:40 | issues | cloudflare | success | #132（53018768703） | 1分20秒 |
+| 2027-01-01 03:40 | issues | cloudflare | success | #131（53018763764） | 0分48秒 |
 | 2027-01-01 03:18 | issues | cloudflare | success | #130（53015605239） | 0分43秒 |
 | 2027-01-01 03:00 | issues | cloudflare | success | #129（53012977377） | 0分48秒 |
 | 2027-01-01 02:53 | issues | cloudflare | success | #128（53012020048） | 1分18秒 |
@@ -316,7 +316,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:41 | workflow_dispatch | work/0101-seo | in_progress | #2105（53018855242） |  |
+| 2027-01-01 03:41 | workflow_dispatch | work/0101-seo | success | #2105（53018855242） | 1分02秒 |
 | 2027-01-01 03:36 | push | cloudflare | success | #2104（53018225488） | 4分43秒 |
 | 2027-01-01 03:34 | workflow_dispatch | work/0101-snr | success | #2103（53017984346） | 1分11秒 |
 | 2027-01-01 03:27 | push | cloudflare | success | #2102（53016935517） | 4分56秒 |
