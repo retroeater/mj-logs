@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2026-12-31 22:47 JST
+- 書き出した時刻: 2026-12-31 22:50 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2026-12-31 22:45 | workflow_dispatch | work/1231-top | in_progress | #3845（52975607282） |  |
+| 2026-12-31 22:45 | workflow_dispatch | work/1231-top | success | #3845（52975607282） | 2分34秒 |
 | 2026-12-31 22:23 | workflow_dispatch | work/1231-lgk | success | #3844（52972453280） | 2分02秒 |
 | 2026-12-31 19:08 | workflow_dispatch | work/1231-lgk | success | #3843（52945335072） | 2分24秒 |
 | 2026-12-31 18:57 | workflow_dispatch | work/1231-hwk-post | success | #3842（52943827780） | 1分47秒 |
@@ -514,11 +514,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2026-12-31 22:50 | workflow_dispatch | work/1231-top | in_progress | #159（52976250194） |  |
 | 2026-12-31 22:43 | workflow_dispatch | work/1231-top | success | #158（52975328695） | 1分12秒 |
 | 2026-12-31 09:49 | workflow_dispatch | cloudflare | success | #157（52873659711） | 6分15秒 |
 | 2026-12-31 09:42 | workflow_dispatch | cloudflare | success | #156（52872663636） | 1分58秒 |
 | 2026-12-28 10:29 | workflow_dispatch | cloudflare | success | #155（52202615186） | 6分06秒 |
-| 2026-12-28 10:18 | workflow_dispatch | cloudflare | success | #154（52201241805） | 6分00秒 |
 
 ## write-actions-report.yml
 
