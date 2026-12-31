@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2026-12-31 10:09 JST（見た範囲: 2026-12-30 08:09 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2026-12-31 10:12 JST（見た範囲: 2026-12-30 08:12 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -13,6 +13,7 @@
 - 2026-12-30 23:24 check-assets.yml failure（workflow_dispatch・work/1230-top-day）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52769399603
 - 2026-12-30 23:28 check-assets.yml failure（workflow_dispatch・work/1230-uix-fav）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/52770105295
 - 2026-12-31 04:00 run-daily.yml failure（workflow_dispatch・cloudflare）ジョブ「sns / update」 https://github.com/retroeater/mj/actions/runs/52818721586
+- 2026-12-31 10:09 check-assets.yml in_progress（workflow_dispatch・work/1231-qiz） https://github.com/retroeater/mj/actions/runs/52876315132
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -79,7 +80,6 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-1231-MZT-01（着手 2026-12-31） 2026-12-31 の毎朝の運行で失敗した SNS ブックの更新を調べて担当の issue に渡し、changelog の取得が古い版を読んでいないかを確か…／判断: 「連盟プロ以外」シートの同じ名前9組を1行ずつにする（平野さんの手作業。直すまで毎朝 `sns / update` が落ちる） https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1231-MZT-01.md
 - CHAT-1226-TOP-121（着手 2026-12-26） 「はじめての方へ」/start/ の残りの直しをすべて入れて、公開の手前（プレビュー）で止める（#771）／判断: /start/ をいつ公開（マージ）するか（取り消した直しは無い。a〜h は全部入れた） https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1226-TOP-121.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
 - CHAT-1225-GHF-09（着手 2026-12-25） GHF のチャットの振り返りを記録し、docs に無い決定と GitHub の設定を書き残す／判断: 「mj だけを対象にした、知らせるだけの予算 $30 を足す」（2026-12-23）を、2026-11-19 の「GitHub に mj だけの予算を足す案… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-GHF-09.md
