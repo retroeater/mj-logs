@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 03:58 JST
+- 書き出した時刻: 2027-01-01 04:01 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 03:58 | workflow_dispatch | work/0101-whi | success | #3880（53021300995） | 1分58秒 |
 | 2027-01-01 03:53 | workflow_dispatch | work/0101-seo | success | #3879（53020644116） | 1分38秒 |
 | 2027-01-01 03:49 | workflow_dispatch | work/0101-seo | success | #3878（53020029470） | 2分10秒 |
 | 2027-01-01 03:44 | workflow_dispatch | work/0101-seo | success | #3877（53019352032） | 2分25秒 |
 | 2027-01-01 03:44 | workflow_dispatch | work/0101-anl-close | success | #3876（53019350871） | 1分37秒 |
-| 2027-01-01 03:37 | workflow_dispatch | work/0101-xpi | success | #3875（53018408881） | 2分03秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 03:59 | check_run | cloudflare | skipped | #6540（53021392596） | 0分01秒 |
 | 2027-01-01 03:56 | check_run | cloudflare | skipped | #6539（53021026382） | 0分01秒 |
 | 2027-01-01 03:54 | check_run | cloudflare | skipped | #6538（53020747590） | 0分01秒 |
 | 2027-01-01 03:53 | check_run | cloudflare | skipped | #6537（53020577562） | 0分07秒 |
 | 2027-01-01 03:50 | check_run | cloudflare | skipped | #6536（53020166166） | 0分01秒 |
-| 2027-01-01 03:43 | check_run | cloudflare | skipped | #6535（53019209495） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,7 +316,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 03:56 | push | cloudflare | in_progress | #2106（53020933528） |  |
+| 2027-01-01 03:56 | push | cloudflare | success | #2106（53020933528） | 2分38秒 |
 | 2027-01-01 03:41 | workflow_dispatch | work/0101-seo | success | #2105（53018855242） | 1分02秒 |
 | 2027-01-01 03:36 | push | cloudflare | success | #2104（53018225488） | 4分43秒 |
 | 2027-01-01 03:34 | workflow_dispatch | work/0101-snr | success | #2103（53017984346） | 1分11秒 |
@@ -368,11 +368,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 04:00 | workflow_dispatch | cloudflare | in_progress | #107（53021525751） |  |
 | 2026-12-31 04:00 | workflow_dispatch | cloudflare | failure | #106（52818721586） | 22分13秒 |
 | 2026-12-30 04:00 | workflow_dispatch | cloudflare | success | #105（52591611669） | 19分41秒 |
 | 2026-12-29 04:00 | workflow_dispatch | cloudflare | cancelled | #104（52363826128） | 25分02秒 |
 | 2026-12-28 04:00 | workflow_dispatch | cloudflare | success | #103（52156339600） | 23分01秒 |
-| 2026-12-27 04:00 | workflow_dispatch | cloudflare | success | #102（51993739080） | 19分20秒 |
 
 - #106 failure: ジョブ「sns / update」 ステップ「実行」
 - #104 cancelled: ジョブ「sns / updates_json」 ステップ「リポジトリをチェックアウト」
