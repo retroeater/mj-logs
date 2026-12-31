@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 01:44 JST
+- 書き出した時刻: 2027-01-01 01:49 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -301,11 +301,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 01:46 | issues | cloudflare | success | #127（53002362931） | 0分42秒 |
 | 2026-12-31 23:41 | issues | cloudflare | success | #126（52983791985） | 0分49秒 |
 | 2026-12-31 22:28 | issues | cloudflare | success | #125（52973189036） | 0分48秒 |
 | 2026-12-31 22:25 | issues | cloudflare | success | #124（52972800547） | 1分05秒 |
 | 2026-12-31 11:01 | issues | cloudflare | success | #123（52883027169） | 0分48秒 |
-| 2026-12-31 11:01 | issues | cloudflare | success | #122（52883024994） | 1分16秒 |
 
 ## regenerate-page.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 01:43 | workflow_dispatch | cloudflare | in_progress | #2084（53001896646） |  |
+| 2027-01-01 01:48 | workflow_dispatch | work/0101-jbk | in_progress | #2085（53002646802） |  |
+| 2027-01-01 01:43 | workflow_dispatch | cloudflare | success | #2084（53001896646） | 1分10秒 |
 | 2026-12-31 23:12 | push | cloudflare | success | #2083（52979433505） | 5分03秒 |
 | 2026-12-31 23:12 | workflow_dispatch | cloudflare | success | #2082（52979400568） | 0分45秒 |
 | 2026-12-31 23:04 | push | cloudflare | success | #2081（52978245537） | 4分01秒 |
-| 2026-12-31 22:58 | push | cloudflare | success | #2080（52977453124） | 4分10秒 |
 
 ## regenerate-saikyo.yml
 
