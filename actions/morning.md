@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 10:45 JST（見た範囲: 2026-12-31 08:45 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-01 10:49 JST（見た範囲: 2026-12-31 08:49 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -11,7 +11,9 @@
 - 2027-01-01 03:25 check-assets.yml failure（workflow_dispatch・work/0101-xpi）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/53016704505
 - 2027-01-01 10:30 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53069448999
 - 2027-01-01 10:36 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53070212936
-- 2027-01-01 10:44 research-candidates.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/53071123777
+- 2027-01-01 10:46 check-assets.yml in_progress（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53071259006
+- 2027-01-01 10:47 check-assets.yml in_progress（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53071427735
+- 2027-01-01 10:48 research-candidates.yml in_progress（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53071551507
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -29,6 +31,7 @@
 
 - CHAT-0101-CAP-12.md（着手 2027-01-01 10:23 JST） https://github.com/retroeater/mj/blob/work/0101-cap/docs/logs/CHAT-0101-CAP-12.md
 - CHAT-0101-MCK-58.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-mck-checks/docs/logs/CHAT-0101-MCK-58.md
+- CHAT-0101-TPK-03.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-tpk/docs/logs/CHAT-0101-TPK-03.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
