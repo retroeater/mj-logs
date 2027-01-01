@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 11:07 JST
+- 書き出した時刻: 2027-01-01 11:11 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 11:09 | workflow_dispatch | work/0101-tpk | in_progress | #3894（53073857117） |  |
 | 2027-01-01 10:47 | workflow_dispatch | work/0101-cap | success | #3893（53071427735） | 3分00秒 |
 | 2027-01-01 10:46 | workflow_dispatch | work/0101-cap | success | #3892（53071259006） | 2分58秒 |
 | 2027-01-01 10:36 | workflow_dispatch | work/0101-ghf | success | #3891（53070167158） | 2分08秒 |
 | 2027-01-01 10:33 | workflow_dispatch | work/0101-ghf | success | #3890（53069877276） | 2分09秒 |
-| 2027-01-01 10:32 | workflow_dispatch | work/1225-tpk | success | #3889（53069750689） | 2分25秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 11:10 | check_run | cloudflare | skipped | #6570（53073947607） | 0分07秒 |
 | 2027-01-01 11:06 | check_run | cloudflare | skipped | #6569（53073515306） | 0分01秒 |
 | 2027-01-01 11:02 | check_run | cloudflare | skipped | #6568（53073115197） | 0分01秒 |
 | 2027-01-01 10:58 | check_run | cloudflare | skipped | #6567（53072598124） | 0分07秒 |
 | 2027-01-01 10:57 | check_run | cloudflare | skipped | #6566（53072516030） | 0分11秒 |
-| 2027-01-01 10:55 | check_run | cloudflare | skipped | #6565（53072317583） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -355,11 +355,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 11:09 | workflow_dispatch | work/0101-cap | failure | #368（53073833588） | 0分55秒 |
 | 2027-01-01 10:49 | workflow_dispatch | work/0101-cap | success | #367（53071660993） | 0分31秒 |
 | 2027-01-01 10:49 | workflow_dispatch | cloudflare | success | #366（53071609662） | 0分24秒 |
 | 2027-01-01 10:48 | workflow_dispatch | work/0101-cap | success | #365（53071551507） | 0分28秒 |
 | 2027-01-01 10:48 | workflow_dispatch | cloudflare | success | #364（53071500087） | 0分25秒 |
-| 2027-01-01 10:47 | workflow_dispatch | work/0101-cap | success | #363（53071439884） | 0分31秒 |
+
+- #368 failure: ジョブ「research」 ステップ「実行」
 
 ## run-daily.yml
 
