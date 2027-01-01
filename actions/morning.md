@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 10:56 JST（見た範囲: 2026-12-31 08:56 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-01 10:59 JST（見た範囲: 2026-12-31 08:59 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -27,7 +27,6 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-0101-MCK-58.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-mck-checks/docs/logs/CHAT-0101-MCK-58.md
-- CHAT-0101-TPK-03.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-tpk/docs/logs/CHAT-0101-TPK-03.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
@@ -76,6 +75,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
+- CHAT-0101-TPK-03（着手 2027-01-01） トップの「カレンダーに追加」を取り下げ、お気に入りの予定を最初は3件にし、連盟プロの「書籍」に「発売予定」を出して、プレビューで止める／判断: マージしてよいか（3つまとめて） https://github.com/retroeater/mj/blob/work/0101-tpk/docs/logs/CHAT-0101-TPK-03.md
 - CHAT-0101-MCK-57（着手 2027-01-01） 12月の自己レビューの要修正と #176 の違反を種類ごとに数え、テスト・hook の候補を出す（調べだけ）／判断: 下の5件を、テスト・hook・文書のどれに入れるか（入れないものも選ぶ）。推奨は 1・2・3 を入れ、4・5 は来月の数を見てから https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-0101-MCK-57.md
 - CHAT-0101-GHF-10（着手 2027-01-01） GHF の残りの決定と1/1の結果を docs に記録し、#493 を確かめて閉じる／判断: #493 を開けたままにするか。10月6日より後に、操作が自動の判定に拒否された記録が7件見つかった（最後は12月21日）。推奨は開けたままにして、次に指示が… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-0101-GHF-10.md
 - CHAT-1226-TOP-121（着手 2026-12-26） 「はじめての方へ」/start/ の残りの直しをすべて入れて、公開の手前（プレビュー）で止める（#771）／判断: /start/ をいつ公開（マージ）するか（取り消した直しは無い。a〜h は全部入れた） https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1226-TOP-121.md
