@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 07:34 JST
+- 書き出した時刻: 2027-01-02 08:52 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -206,13 +206,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 08:24 | workflow_dispatch | cloudflare | success | #43（53215886211） | 26分55秒 |
 | 2027-01-01 03:14 | workflow_dispatch | work/0101-wkp | success | #42（53015076734） | 2分08秒 |
 | 2026-12-26 11:49 | workflow_dispatch | work/1225-seo | success | #41（51886297395） | 1分40秒 |
 | 2026-12-26 11:46 | workflow_dispatch | work/1225-seo | success | #40（51885975632） | 1分37秒 |
 | 2026-12-23 10:27 | workflow_dispatch | work/1223-gsi | success | #39（51218598344） | 1分29秒 |
-| 2026-12-23 10:25 | workflow_dispatch | work/1223-gsi | failure | #38（51218263938） | 1分03秒 |
-
-- #38 failure: ジョブ「fetch」 ステップ「テスト」
 
 ## fetch-hit-counts.yml
 
