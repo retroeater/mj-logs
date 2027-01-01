@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 07:34 JST（見た範囲: 2027-01-01 05:34 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-02 07:37 JST（見た範囲: 2027-01-01 05:37 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -24,7 +24,7 @@
 
 ## 3. 所要時間の異常（cloudflare の実行だけ。基準は同じ種類〈cloudflare・予約の実行か手動か〉の直近20回。その中央値の3倍以上かつ中央値＋5分以上、または10分以上。run-monthly.yml の予約の実行だけは中央値と比べず60分以上。skipped は除く）
 
-- 2026-10-03 10:07 sync-dojo-calendar.yml success（schedule・cloudflare）所要 129600分53秒（直近20回の中央値 0分36秒） https://github.com/retroeater/mj/actions/runs/37084846475
+なし
 
 ## 4. 初回成功（cloudflare の実行だけ。それ以前の cloudflare の実行に success が無いもの）
 
