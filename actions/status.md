@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 10:36 JST
+- 書き出した時刻: 2027-01-01 10:40 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 10:33 | workflow_dispatch | work/0101-ghf | in_progress | #3890（53069877276） |  |
+| 2027-01-01 10:36 | workflow_dispatch | work/0101-ghf | success | #3891（53070167158） | 2分08秒 |
+| 2027-01-01 10:33 | workflow_dispatch | work/0101-ghf | success | #3890（53069877276） | 2分09秒 |
 | 2027-01-01 10:32 | workflow_dispatch | work/1225-tpk | success | #3889（53069750689） | 2分25秒 |
 | 2027-01-01 10:29 | workflow_dispatch | work/1225-tpk | success | #3888（53069395401） | 1分59秒 |
 | 2027-01-01 10:19 | workflow_dispatch | work/0101-lgk | success | #3887（53068256275） | 3分43秒 |
-| 2027-01-01 10:16 | workflow_dispatch | work/0101-lgk | success | #3886（53067921692） | 3分44秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 10:33 | check_run | cloudflare | skipped | #6553（53069831762） | 0分10秒 |
-| 2027-01-01 10:31 | check_run | cloudflare | skipped | #6552（53069574830） | 0分08秒 |
-| 2027-01-01 10:29 | check_run | cloudflare | skipped | #6551（53069352892） | 0分01秒 |
-| 2027-01-01 10:24 | check_run | cloudflare | skipped | #6550（53068866767） | 0分07秒 |
-| 2027-01-01 10:24 | check_run | cloudflare | skipped | #6549（53068864387） | 0分01秒 |
+| 2027-01-01 10:38 | check_run | cloudflare | skipped | #6559（53070395597） | 0分01秒 |
+| 2027-01-01 10:38 | check_run | cloudflare | skipped | #6558（53070356190） | 0分01秒 |
+| 2027-01-01 10:37 | check_run | cloudflare | skipped | #6557（53070322329） | 0分10秒 |
+| 2027-01-01 10:37 | check_run | cloudflare | skipped | #6556（53070261521） | 0分01秒 |
+| 2027-01-01 10:36 | check_run | cloudflare | skipped | #6555（53070183227） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -316,7 +316,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 10:35 | push | cloudflare | in_progress | #2112（53070100741） |  |
+| 2027-01-01 10:35 | push | cloudflare | success | #2112（53070100741） | 1分31秒 |
 | 2027-01-01 10:28 | workflow_dispatch | work/1225-tpk | success | #2111（53069283562） | 0分53秒 |
 | 2027-01-01 10:24 | push | cloudflare | success | #2110（53068768192） | 0分56秒 |
 | 2027-01-01 10:15 | workflow_dispatch | work/0101-lgk | success | #2109（53067758621） | 0分47秒 |
@@ -355,12 +355,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 10:36 | workflow_dispatch | work/0101-cap | success | #353（53070214943） | 2分01秒 |
+| 2027-01-01 10:36 | workflow_dispatch | work/0101-cap | failure | #352（53070212936） | 0分54秒 |
 | 2027-01-01 10:30 | workflow_dispatch | work/0101-cap | failure | #351（53069448999） | 0分57秒 |
 | 2026-12-28 10:49 | workflow_dispatch | work/1228-aic | success | #350（52204904579） | 0分41秒 |
 | 2026-12-28 10:19 | workflow_dispatch | work/1228-aic | success | #349（52201410708） | 0分43秒 |
-| 2026-12-28 10:16 | workflow_dispatch | work/1228-aic | success | #348（52201035515） | 0分43秒 |
-| 2026-12-28 10:14 | workflow_dispatch | work/1228-aic | success | #347（52200732056） | 1分14秒 |
 
+- #352 failure: ジョブ「research」 ステップ「実行」
 - #351 failure: ジョブ「research」 ステップ「実行」
 
 ## run-daily.yml
