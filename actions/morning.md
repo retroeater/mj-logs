@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 11:33 JST（見た範囲: 2026-12-31 09:33 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-01 11:36 JST（見た範囲: 2026-12-31 09:36 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -13,7 +13,6 @@
 - 2027-01-01 10:36 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53070212936
 - 2027-01-01 11:09 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53073833588
 - 2027-01-01 11:14 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53074369035
-- 2027-01-01 11:31 check-assets.yml in_progress（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53076304614
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -80,7 +79,7 @@
 
 - CHAT-0101-MCK-58（着手 2027-01-01） 自己レビューで繰り返された指摘を止める検査を3つ足す（決定の記録・実行されないテスト・消した名前の残り）／判断: 検査1に残った小さな穴を直してからマージするか。3つの検査はできていて、テストも通っている。自己レビューの最後の回で穴が1つ見つかり、決まりのとおりマージせず… https://github.com/retroeater/mj/blob/work/0101-mck-checks/docs/logs/CHAT-0101-MCK-58.md
 - CHAT-0101-GHF-10（着手 2027-01-01） GHF の残りの決定と1/1の結果を docs に記録し、#493 を確かめて閉じる／判断: #493 を開けたままにするか。10月6日より後に、操作が自動の判定に拒否された記録が7件見つかった（最後は12月21日）。推奨は開けたままにして、次に指示が… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-0101-GHF-10.md
-- CHAT-0101-CAP-13（着手 2027-01-01） AI 検索が、選手の出ていない期まで含めて出場の期をまとめる誤りを直す／判断: 出場の期のまとめ方の直しを本番に入れてよいか。直しは終わり、本物の Claude の試し（問77 を10回、似た問い8つを5回ずつ）で、出ていない期を含む答え… https://github.com/retroeater/mj/blob/work/0101-cap/docs/logs/CHAT-0101-CAP-13.md
+- CHAT-0101-CAP-13（着手 2027-01-01） AI 検索が、選手の出ていない期まで含めて出場の期をまとめる誤りを直す／判断: 出場の期のまとめ方の直しを本番に入れてよいか。直しは終わり、本物の Claude の試し（問77 を10回、似た問い8つを5回ずつ）で、出ていない期を含む答え… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-0101-CAP-13.md
 - CHAT-1226-TOP-121（着手 2026-12-26） 「はじめての方へ」/start/ の残りの直しをすべて入れて、公開の手前（プレビュー）で止める（#771）／判断: /start/ をいつ公開（マージ）するか（取り消した直しは無い。a〜h は全部入れた） https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1226-TOP-121.md
 - CHAT-1225-JWI-04（着手 2026-12-25） WRC・WRC-R の順位変動の通過ラインに得点を出し、通過ラインの推移のページを未公開で作る／判断: WRC 第20期の30位（南ていか、+75.8）は通過か敗退か。12/18 の決定は「敗退（通過は29位まで）」だが、「JWRC」シートの「結果」が今日「通過…〈続きらしい指示: CHAT-1225-JWI-07〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1225-JWI-04.md
 - CHAT-1223-EKS-19（着手 2026-12-23） Safari に当たる WebKit で全種類のページを撮り、Chromium と違う崩れを洗い出して一覧にする（調べだけ。直さない）／判断: 下の一覧のどれを直すか。推奨は、表1の A（共通の CSS の1か所で 153 ページに効く）と、表4の1（目盛りの「+」が切れる。両方のブラウザで出る）の2…〈続きらしい指示: CHAT-1223-EKS-20〉 https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-1223-EKS-19.md
