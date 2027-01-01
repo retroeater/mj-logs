@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 10:40 JST
+- 書き出した時刻: 2027-01-01 10:42 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 10:40 | check_run | cloudflare | skipped | #6560（53070675167） | 0分06秒 |
 | 2027-01-01 10:38 | check_run | cloudflare | skipped | #6559（53070395597） | 0分01秒 |
 | 2027-01-01 10:38 | check_run | cloudflare | skipped | #6558（53070356190） | 0分01秒 |
 | 2027-01-01 10:37 | check_run | cloudflare | skipped | #6557（53070322329） | 0分10秒 |
 | 2027-01-01 10:37 | check_run | cloudflare | skipped | #6556（53070261521） | 0分01秒 |
-| 2027-01-01 10:36 | check_run | cloudflare | skipped | #6555（53070183227） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -355,11 +355,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 10:40 | workflow_dispatch | work/0101-cap | success | #355（53070575689） | 2分05秒 |
+| 2027-01-01 10:40 | workflow_dispatch | work/0101-cap | success | #354（53070573173） | 1分01秒 |
 | 2027-01-01 10:36 | workflow_dispatch | work/0101-cap | success | #353（53070214943） | 2分01秒 |
 | 2027-01-01 10:36 | workflow_dispatch | work/0101-cap | failure | #352（53070212936） | 0分54秒 |
 | 2027-01-01 10:30 | workflow_dispatch | work/0101-cap | failure | #351（53069448999） | 0分57秒 |
-| 2026-12-28 10:49 | workflow_dispatch | work/1228-aic | success | #350（52204904579） | 0分41秒 |
-| 2026-12-28 10:19 | workflow_dispatch | work/1228-aic | success | #349（52201410708） | 0分43秒 |
 
 - #352 failure: ジョブ「research」 ステップ「実行」
 - #351 failure: ジョブ「research」 ステップ「実行」
