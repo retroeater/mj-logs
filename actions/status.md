@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 11:36 JST
+- 書き出した時刻: 2027-01-01 11:47 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-01 11:44 | check_run | cloudflare | skipped | #6581（53077712507） | 0分00秒 |
 | 2027-01-01 11:34 | check_run | cloudflare | skipped | #6580（53076668924） | 0分01秒 |
 | 2027-01-01 11:34 | check_run | cloudflare | skipped | #6579（53076659505） | 0分06秒 |
 | 2027-01-01 11:19 | check_run | cloudflare | skipped | #6578（53074961864） | 0分02秒 |
 | 2027-01-01 11:18 | check_run | cloudflare | skipped | #6577（53074801081） | 0分01秒 |
-| 2027-01-01 11:15 | check_run | cloudflare | skipped | #6576（53074563199） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -355,14 +355,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-01 11:18 | workflow_dispatch | work/0101-cap | success | #372（53074886980） | 1分14秒 |
-| 2027-01-01 11:17 | workflow_dispatch | work/0101-cap | success | #371（53074711246） | 1分10秒 |
-| 2027-01-01 11:14 | workflow_dispatch | work/0101-cap | success | #370（53074377110） | 2分16秒 |
-| 2027-01-01 11:14 | workflow_dispatch | work/0101-cap | failure | #369（53074369035） | 1分08秒 |
-| 2027-01-01 11:09 | workflow_dispatch | work/0101-cap | failure | #368（53073833588） | 0分55秒 |
-
-- #369 failure: ジョブ「research」 ステップ「実行」
-- #368 failure: ジョブ「research」 ステップ「実行」
+| 2027-01-01 11:45 | workflow_dispatch | work/0101-cap | success | #379（53077768452） | 1分02秒 |
+| 2027-01-01 11:45 | workflow_dispatch | work/0101-cap | cancelled | #378（53077761927） | 0分05秒 |
+| 2027-01-01 11:45 | workflow_dispatch | work/0101-cap | cancelled | #377（53077755563） | 0分05秒 |
+| 2027-01-01 11:45 | workflow_dispatch | work/0101-cap | cancelled | #376（53077749241） | 0分05秒 |
+| 2027-01-01 11:45 | workflow_dispatch | work/0101-cap | cancelled | #375（53077742590） | 0分05秒 |
 
 ## run-daily.yml
 

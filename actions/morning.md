@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 11:44 JST（見た範囲: 2026-12-31 09:44 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-01 11:47 JST（見た範囲: 2026-12-31 09:47 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -13,6 +13,11 @@
 - 2027-01-01 10:36 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53070212936
 - 2027-01-01 11:09 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53073833588
 - 2027-01-01 11:14 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53074369035
+- 2027-01-01 11:43 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53077617904
+- 2027-01-01 11:45 research-candidates.yml cancelled（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53077742590
+- 2027-01-01 11:45 research-candidates.yml cancelled（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53077749241
+- 2027-01-01 11:45 research-candidates.yml cancelled（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53077755563
+- 2027-01-01 11:45 research-candidates.yml cancelled（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53077761927
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
