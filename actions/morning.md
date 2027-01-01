@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-01 10:53 JST（見た範囲: 2026-12-31 08:53 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-01 10:56 JST（見た範囲: 2026-12-31 08:56 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -26,7 +26,6 @@
 
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
-- CHAT-0101-CAP-12.md（着手 2027-01-01 10:23 JST） https://github.com/retroeater/mj/blob/work/0101-cap/docs/logs/CHAT-0101-CAP-12.md
 - CHAT-0101-MCK-58.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-mck-checks/docs/logs/CHAT-0101-MCK-58.md
 - CHAT-0101-TPK-03.md（着手 2027-01-01） https://github.com/retroeater/mj/blob/work/0101-tpk/docs/logs/CHAT-0101-TPK-03.md
 
