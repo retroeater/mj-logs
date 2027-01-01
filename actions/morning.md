@@ -1,7 +1,7 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 03:45 JST（見た範囲: 2027-01-01 01:45 JST から。1・3・4節は開始か終了がこの後の実行）
-- 書き出した実行の契機: schedule（main）
+- 書き出した時刻: 2027-01-02 04:04 JST（見た範囲: 2027-01-01 02:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
 ## 1. 失敗など（結論が success・skipped 以外。実行中を含む。run-monthly.yml の予約の実行は開始から60分未満の実行中を除く）
@@ -20,6 +20,7 @@
 - 2027-01-01 11:45 research-candidates.yml cancelled（workflow_dispatch・work/0101-cap） https://github.com/retroeater/mj/actions/runs/53077761927
 - 2027-01-01 11:47 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53078000215
 - 2027-01-01 11:48 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53078085223
+- 2027-01-02 04:00 run-daily.yml in_progress（workflow_dispatch・cloudflare） https://github.com/retroeater/mj/actions/runs/53184508928
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -39,10 +40,11 @@
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
-- 前日（1/1）: 集計中
-- 1月の累計（1/1〜1/1）: 集計中（0/1日）
-- 1月の請求の見込み（見積もり）: 集計中
-- 前日の作業ブランチ: 集計中
+- 前日（1/1）: 441分（240分以上）
+- 1月の累計（1/1〜1/1）: 441分（含まれる 3,000分の 14%）
+- 1月の請求の見込み（見積もり）: 約 $41。目標 $30 を超える見込み。予算 $50 には届かない見込み
+- 前日の作業ブランチの上位: work/0101-cap 53分・work/0101-xpi 44分・work/0101-wkp 29分
+- 前日の作業ブランチのページの再生成（手動）の all: work/0101-snr 1回・work/0101-srv 1回
 
 ## 7. 国家サイバー統括室の投稿（@cyber_forecast、直近36時間。取得は run-daily.yml のジョブ xcyber。「なし」は投稿なし、「取得できず」は取れなかった日）
 
@@ -113,8 +115,8 @@
 
 ## 16. ryoei.pro・@retroeater・平野良栄に触れた X の投稿（本人の投稿とリポストを除く直近48時間の件数。取得は run-daily.yml のジョブ xcyber。投稿の中身はここに書かない。「取得できず」は取れなかった日）
 
-- 1件（うち直近24時間 0件、本文・リンクに語が見つからない 0件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/53021525751
+- 0件（うち直近24時間 0件、本文・リンクに語が見つからない 0件）
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/53184508928
 
 ## 17. 脅威情報（直近72時間に公開・更新された項目の件数。情報源は番号で書き、中身はここに書かない。取得は run-daily.yml のジョブ xcyber。「取得できず」は取れなかった日で、0件とは別）
 
@@ -123,4 +125,4 @@
 - 情報源3: 直近72時間 0件・一番新しい項目 2026-12-09（全10件）
 - 情報源4: 直近72時間 0件・一番新しい項目 2026-12-18（全20件）
 - 情報源5: 直近72時間 0件・一番新しい項目 2026-12-18（全100件）
-- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/53021525751
+- 中身（mj の権限が要る）: https://github.com/retroeater/mj/actions/runs/53184508928
