@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 04:04 JST（見た範囲: 2027-01-01 02:04 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-02 04:08 JST（見た範囲: 2027-01-01 02:08 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -60,7 +60,7 @@
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
-- 【新】#568 転送（リダイレクト）の四半期の棚卸し（最終更新 2027-01-01） https://github.com/retroeater/mj/issues/568
+- #568 転送（リダイレクト）の四半期の棚卸し（最終更新 2027-01-01） https://github.com/retroeater/mj/issues/568
 - 【新】#545 帰り道の新しい回（最終更新 2027-01-01） https://github.com/retroeater/mj/issues/545
 - #506 予約実行の起動（最終更新 2026-12-31） https://github.com/retroeater/mj/issues/506
 - #481 予定表の変化（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/481
