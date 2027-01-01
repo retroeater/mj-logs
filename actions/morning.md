@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 04:22 JST（見た範囲: 2027-01-01 02:22 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-02 05:20 JST（見た範囲: 2027-01-01 03:20 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -55,7 +55,7 @@
 
 ## 9. 開いている常設 issue（ラベル「種類: 常設」。行頭の【新】は見た範囲に開いた・開き直した・コメントが付いたもの。最終更新は issue の更新日〈JST〉）
 
-- 【新】#832 サイト横断の平仄（文言・配色・部品・押した反応）: SRV への連絡先（最終更新 2027-01-01） https://github.com/retroeater/mj/issues/832
+- #832 サイト横断の平仄（文言・配色・部品・押した反応）: SRV への連絡先（最終更新 2027-01-01） https://github.com/retroeater/mj/issues/832
 - #741 note の新着記事（最終更新 2026-12-13） https://github.com/retroeater/mj/issues/741
 - #713 Worker のテストの失敗（毎朝の運行）（最終更新 2026-12-24） https://github.com/retroeater/mj/issues/713
 - #572 ABEMA の新しい回の知らせ（毎週土曜）（最終更新 2026-12-23） https://github.com/retroeater/mj/issues/572
