@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 13:54 JST
+- 書き出した時刻: 2027-01-02 13:57 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 13:53 | workflow_dispatch | work/0102-okk-publish | in_progress | #3943（53250699217） |  |
+| 2027-01-02 13:56 | workflow_dispatch | work/0102-okk-publish | in_progress | #3944（53250983332） |  |
+| 2027-01-02 13:53 | workflow_dispatch | work/0102-okk-publish | success | #3943（53250699217） | 1分56秒 |
 | 2027-01-02 13:34 | workflow_dispatch | work/0102-htk-fix | success | #3942（53248885800） | 2分31秒 |
 | 2027-01-02 13:33 | workflow_dispatch | work/0102-htk-fix | failure | #3941（53248763275） | 2分07秒 |
 | 2027-01-02 13:30 | workflow_dispatch | work/0102-htk-fix | success | #3940（53248465477） | 1分39秒 |
-| 2027-01-02 13:29 | workflow_dispatch | work/0102-seo | success | #3939（53248301065） | 1分36秒 |
 
 - #3941 failure: ジョブ「check」 ステップ「Python のテスト」
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 13:53 | workflow_dispatch | work/0102-okk-publish | in_progress | #2159（53250701259） |  |
+| 2027-01-02 13:56 | workflow_dispatch | work/0102-okk-publish | in_progress | #2160（53250985521） |  |
+| 2027-01-02 13:53 | workflow_dispatch | work/0102-okk-publish | success | #2159（53250701259） | 3分47秒 |
 | 2027-01-02 13:51 | workflow_dispatch | work/0102-okk-publish | success | #2158（53250584219） | 0分44秒 |
 | 2027-01-02 13:37 | push | cloudflare | success | #2157（53249188657） | 2分41秒 |
 | 2027-01-02 13:34 | workflow_dispatch | work/0102-htk-fix | success | #2156（53248887682） | 1分03秒 |
-| 2027-01-02 13:33 | workflow_dispatch | work/0102-htk-fix | success | #2155（53248764932） | 1分13秒 |
 
 ## regenerate-saikyo.yml
 
