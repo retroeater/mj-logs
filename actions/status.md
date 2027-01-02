@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 10:33 JST
+- 書き出した時刻: 2027-01-02 10:36 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 10:32 | workflow_dispatch | work/0102-pfm | in_progress | #3908（53229972968） |  |
+| 2027-01-02 10:34 | workflow_dispatch | work/0102-ykw-rule | in_progress | #3909（53230166414） |  |
+| 2027-01-02 10:32 | workflow_dispatch | work/0102-pfm | success | #3908（53229972968） | 1分56秒 |
 | 2027-01-02 10:27 | workflow_dispatch | work/0102-top | success | #3907（53229506065） | 2分26秒 |
 | 2027-01-02 10:22 | workflow_dispatch | work/0102-ykw | success | #3906（53228976685） | 1分56秒 |
 | 2027-01-02 09:18 | workflow_dispatch | work/0102-pcr | success | #3905（53221902657） | 1分40秒 |
-| 2027-01-01 21:58 | workflow_dispatch | work/0101-pfm-photo | success | #3904（53141780026） | 2分22秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 10:35 | check_run | cloudflare | skipped | #6611（53230336708） | 0分01秒 |
 | 2027-01-02 10:28 | check_run | cloudflare | skipped | #6610（53229569153） | 0分01秒 |
 | 2027-01-02 10:25 | check_run | cloudflare | skipped | #6609（53229253487） | 0分00秒 |
 | 2027-01-02 10:13 | check_run | cloudflare | skipped | #6608（53227937629） | 0分01秒 |
 | 2027-01-02 09:21 | check_run | cloudflare | skipped | #6607（53222275497） | 0分01秒 |
-| 2027-01-02 09:09 | check_run | cloudflare | skipped | #6606（53220928347） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 10:35 | workflow_dispatch | work/0102-gmf | success | #2121（53230275839） | 0分49秒 |
+| 2027-01-02 10:33 | workflow_dispatch | work/0102-gmf | success | #2120（53230068579） | 0分27秒 |
 | 2027-01-02 10:24 | workflow_dispatch | work/0102-top | success | #2119（53229159904） | 0分48秒 |
 | 2027-01-01 22:01 | push | cloudflare | success | #2118（53142088744） | 5分39秒 |
 | 2027-01-01 21:47 | workflow_dispatch | work/0101-pfm-photo | success | #2117（53140601215） | 1分03秒 |
-| 2027-01-01 17:54 | push | cloudflare | success | #2116（53115789643） | 1分49秒 |
-| 2027-01-01 17:39 | workflow_dispatch | work/0101-pfm-recent | success | #2115（53114350078） | 0分54秒 |
 
 ## regenerate-saikyo.yml
 
