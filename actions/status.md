@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 11:13 JST
+- 書き出した時刻: 2027-01-02 11:16 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:15 | workflow_dispatch | work/0102-pfm-lead | in_progress | #3916（53234567217） |  |
 | 2027-01-02 11:05 | workflow_dispatch | work/0102-top | success | #3915（53233428626） | 2分31秒 |
 | 2027-01-02 11:00 | workflow_dispatch | work/0102-pfm-lead | success | #3914（53232878969） | 2分32秒 |
 | 2027-01-02 10:55 | workflow_dispatch | work/0102-pfm-lead | success | #3913（53232364895） | 1分59秒 |
 | 2027-01-02 10:44 | workflow_dispatch | work/0102-gmf | success | #3912（53231262047） | 3分06秒 |
-| 2027-01-02 10:44 | workflow_dispatch | work/0102-snr | success | #3911（53231222458） | 1分55秒 |
 
 ## check-build-failure.yml
 
@@ -301,11 +301,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:13 | issues | cloudflare | success | #137（53234268660） | 0分58秒 |
+| 2027-01-02 11:13 | issues | cloudflare | success | #136（53234266372） | 0分43秒 |
 | 2027-01-02 09:05 | issues | cloudflare | success | #135（53220483197） | 0分53秒 |
 | 2027-01-01 10:25 | issues | cloudflare | success | #134（53068893154） | 0分56秒 |
 | 2027-01-01 03:46 | issues | cloudflare | success | #133（53019640009） | 1分23秒 |
-| 2027-01-01 03:40 | issues | cloudflare | success | #132（53018768703） | 1分20秒 |
-| 2027-01-01 03:40 | issues | cloudflare | success | #131（53018763764） | 0分48秒 |
 
 ## regenerate-page.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:15 | workflow_dispatch | work/0102-pfm-lead | in_progress | #2130（53234564588） |  |
 | 2027-01-02 11:10 | workflow_dispatch | work/0102-htk | success | #2129（53233996540） | 0分48秒 |
 | 2027-01-02 11:07 | push | cloudflare | success | #2128（53233729468） | 1分25秒 |
 | 2027-01-02 10:49 | workflow_dispatch | work/0102-pfm-lead | success | #2127（53231761032） | 3分43秒 |
 | 2027-01-02 10:47 | workflow_dispatch | work/0102-pfm-lead | failure | #2126（53231551396） | 0分23秒 |
-| 2027-01-02 10:46 | push | cloudflare | success | #2125（53231457060） | 0分54秒 |
 
 - #2126 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
