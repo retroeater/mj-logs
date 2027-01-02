@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 16:47 JST（見た範囲: 2027-01-01 14:47 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-02 16:51 JST（見た範囲: 2027-01-01 14:51 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -11,7 +11,7 @@
 - 2027-01-02 13:17 check-assets.yml failure（workflow_dispatch・work/0102-seo）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/53247106079
 - 2027-01-02 13:33 check-assets.yml failure（workflow_dispatch・work/0102-htk-fix）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/53248763275
 - 2027-01-02 14:21 check-assets.yml failure（workflow_dispatch・work/0102-okk-compare2）ジョブ「check」 https://github.com/retroeater/mj/actions/runs/53253577383
-- 2027-01-02 16:45 check-assets.yml in_progress（workflow_dispatch・work/0102-okk-compare2） https://github.com/retroeater/mj/actions/runs/53267958771
+- 2027-01-02 16:48 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/53268223150
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -76,7 +76,7 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-0102-OKK-18（着手 2027-01-02） 選手比較に女流桜花の推移、大会のトップに「次の対局」、個人成績の説明文に読みを足す／判断: 3つを cloudflare にマージしてよいか（推奨: マージする） https://github.com/retroeater/mj/blob/work/0102-okk-compare2/docs/logs/CHAT-0102-OKK-18.md
+- CHAT-0102-OKK-18（着手 2027-01-02） 選手比較に女流桜花の推移、大会のトップに「次の対局」、個人成績の説明文に読みを足す／判断: 3つを cloudflare にマージしてよいか（推奨: マージする） https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-0102-OKK-18.md
 - CHAT-0102-GMF-09（着手 2027-01-02） 「歴代優勝者、何人言える？」とクイズの一覧を、読みのそろった7大会で公開する準備をし、プレビューで止まる（#837）／判断: 公開してよいか。よければ `マージ可 CHAT-0102-GMF-09` https://github.com/retroeater/mj/blob/work/0102-gmf/docs/logs/CHAT-0102-GMF-09.md
 - CHAT-0101-GHF-10（着手 2027-01-01） GHF の残りの決定と1/1の結果を docs に記録し、#493 を確かめて閉じる／判断: #493 を開けたままにするか。10月6日より後に、操作が自動の判定に拒否された記録が7件見つかった（最後は12月21日）。推奨は開けたままにして、次に指示が… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-0101-GHF-10.md
 - CHAT-1226-TOP-121（着手 2026-12-26） 「はじめての方へ」/start/ の残りの直しをすべて入れて、公開の手前（プレビュー）で止める（#771）／判断: /start/ をいつ公開（マージ）するか（取り消した直しは無い。a〜h は全部入れた） https://github.com/retroeater/mj/blob/work/1221-top/docs/logs/CHAT-1226-TOP-121.md
