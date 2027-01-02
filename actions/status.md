@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 13:34 JST
+- 書き出した時刻: 2027-01-02 13:37 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 13:33 | workflow_dispatch | work/0102-htk-fix | in_progress | #3941（53248763275） |  |
+| 2027-01-02 13:34 | workflow_dispatch | work/0102-htk-fix | in_progress | #3942（53248885800） |  |
+| 2027-01-02 13:33 | workflow_dispatch | work/0102-htk-fix | failure | #3941（53248763275） | 2分07秒 |
 | 2027-01-02 13:30 | workflow_dispatch | work/0102-htk-fix | success | #3940（53248465477） | 1分39秒 |
 | 2027-01-02 13:29 | workflow_dispatch | work/0102-seo | success | #3939（53248301065） | 1分36秒 |
 | 2027-01-02 13:21 | workflow_dispatch | work/0102-htk-fix | success | #3938（53247554025） | 1分37秒 |
-| 2027-01-02 13:21 | workflow_dispatch | work/0102-seo | success | #3937（53247524478） | 2分35秒 |
+
+- #3941 failure: ジョブ「check」 ステップ「Python のテスト」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 13:35 | check_run | cloudflare | skipped | #6677（53248977293） | 0分00秒 |
+| 2027-01-02 13:34 | check_run | cloudflare | skipped | #6676（53248866323） | 0分00秒 |
 | 2027-01-02 13:31 | check_run | cloudflare | skipped | #6675（53248572937） | 0分01秒 |
 | 2027-01-02 13:31 | check_run | cloudflare | skipped | #6674（53248538294） | 0分01秒 |
 | 2027-01-02 13:29 | check_run | cloudflare | skipped | #6673（53248364299） | 0分01秒 |
-| 2027-01-02 13:22 | check_run | cloudflare | skipped | #6672（53247650167） | 0分07秒 |
-| 2027-01-02 13:22 | check_run | cloudflare | skipped | #6671（53247625474） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 13:33 | workflow_dispatch | work/0102-htk-fix | in_progress | #2155（53248764932） |  |
+| 2027-01-02 13:34 | workflow_dispatch | work/0102-htk-fix | success | #2156（53248887682） | 1分03秒 |
+| 2027-01-02 13:33 | workflow_dispatch | work/0102-htk-fix | success | #2155（53248764932） | 1分13秒 |
 | 2027-01-02 13:30 | push | cloudflare | success | #2154（53248499488） | 1分53秒 |
 | 2027-01-02 13:30 | workflow_dispatch | work/0102-htk-fix | success | #2153（53248468352） | 2分17秒 |
 | 2027-01-02 13:21 | workflow_dispatch | work/0102-htk-fix | success | #2152（53247555893） | 1分18秒 |
-| 2027-01-02 13:17 | workflow_dispatch | work/0102-htk-fix | success | #2151（53247083795） | 4分08秒 |
 
 ## regenerate-saikyo.yml
 
