@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 11:23 JST（見た範囲: 2027-01-01 09:23 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-02 11:27 JST（見た範囲: 2027-01-01 09:27 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -18,7 +18,8 @@
 - 2027-01-01 11:47 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53078000215
 - 2027-01-01 11:48 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53078085223
 - 2027-01-02 10:47 regenerate-page.yml failure（workflow_dispatch・work/0102-pfm-lead）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/53231551396
-- 2027-01-02 11:21 check-assets.yml in_progress（workflow_dispatch・work/0102-htk） https://github.com/retroeater/mj/actions/runs/53235165974
+- 2027-01-02 11:25 regenerate-page.yml in_progress（push・cloudflare） https://github.com/retroeater/mj/actions/runs/53235590228
+- 2027-01-02 11:26 check-assets.yml queued（workflow_dispatch・work/0102-pfm-lead） https://github.com/retroeater/mj/actions/runs/53235734648
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
