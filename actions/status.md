@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 12:03 JST
+- 書き出した時刻: 2027-01-02 12:05 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 12:02 | workflow_dispatch | work/0102-htk-links | in_progress | #3927（53239393004） |  |
+| 2027-01-02 12:03 | workflow_dispatch | work/0102-snr-picker | in_progress | #3928（53239499892） |  |
+| 2027-01-02 12:02 | workflow_dispatch | work/0102-htk-links | success | #3927（53239393004） | 2分09秒 |
 | 2027-01-02 12:00 | workflow_dispatch | work/0102-okk | success | #3926（53239195723） | 1分53秒 |
 | 2027-01-02 11:59 | workflow_dispatch | work/0102-htk-links | success | #3925（53239083195） | 1分33秒 |
 | 2027-01-02 11:56 | workflow_dispatch | work/0102-snr-picker | success | #3924（53238776680） | 2分18秒 |
-| 2027-01-02 11:53 | workflow_dispatch | work/0102-htk-links | success | #3923（53238437092） | 1分30秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 12:03 | check_run | cloudflare | skipped | #6652（53239517601） | 0分01秒 |
+| 2027-01-02 12:03 | check_run | cloudflare | skipped | #6651（53239488353） | 0分01秒 |
 | 2027-01-02 12:02 | check_run | cloudflare | skipped | #6650（53239431498） | 0分01秒 |
 | 2027-01-02 12:01 | check_run | cloudflare | skipped | #6649（53239294062） | 0分01秒 |
 | 2027-01-02 11:58 | check_run | cloudflare | skipped | #6648（53238963201） | 0分01秒 |
-| 2027-01-02 11:58 | check_run | cloudflare | skipped | #6647（53238922362） | 0分01秒 |
-| 2027-01-02 11:57 | check_run | cloudflare | skipped | #6646（53238833706） | 0分11秒 |
 
 ## check-image-links.yml
 
@@ -340,7 +340,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 12:02 | push | cloudflare | in_progress | #374（53239434621） |  |
+| 2027-01-02 12:02 | push | cloudflare | success | #374（53239434621） | 0分34秒 |
 | 2027-01-02 11:29 | push | cloudflare | success | #373（53235972216） | 0分34秒 |
 | 2027-01-02 11:25 | push | cloudflare | success | #372（53235590341） | 0分22秒 |
 | 2027-01-02 11:07 | push | cloudflare | success | #371（53233729484） | 0分21秒 |
@@ -487,11 +487,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 11:56 | push | work/0102-snr-sim | in_progress | #17（53238752293） |  |
+| 2027-01-02 12:04 | push | work/0102-snr-sim | in_progress | #18（53239632529） |  |
+| 2027-01-02 11:56 | push | work/0102-snr-sim | success | #17（53238752293） | 7分36秒 |
 | 2026-12-30 22:21 | push | work/1230-uix-menu | failure | #16（52758690208） | 3分27秒 |
 | 2026-12-30 22:14 | push | work/1230-uix-menu | success | #15（52757556258） | 4分26秒 |
 | 2026-12-30 22:03 | push | work/1230-uix-menu | success | #14（52755691184） | 5分31秒 |
-| 2026-12-26 13:14 | push | work/1226-htk-02 | success | #13（51895253001） | 5分44秒 |
 
 - #16 failure: ジョブ「try」 ステップ「XCUITest で ≡ のメニュー」
 
