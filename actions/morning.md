@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 11:57 JST（見た範囲: 2027-01-01 09:57 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-02 12:00 JST（見た範囲: 2027-01-01 10:00 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -20,9 +20,7 @@
 - 2027-01-02 10:47 regenerate-page.yml failure（workflow_dispatch・work/0102-pfm-lead）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/53231551396
 - 2027-01-02 11:40 regenerate-page.yml failure（workflow_dispatch・work/0102-okk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/53237191929
 - 2027-01-02 11:56 try-ios-sim.yml in_progress（push・work/0102-snr-sim） https://github.com/retroeater/mj/actions/runs/53238752293
-- 2027-01-02 11:56 check-assets.yml in_progress（workflow_dispatch・work/0102-snr-picker） https://github.com/retroeater/mj/actions/runs/53238776680
-- 2027-01-02 11:56 check-build-failure.yml in_progress（check_run・cloudflare） https://github.com/retroeater/mj/actions/runs/53238792565
-- 2027-01-02 11:56 regenerate-page.yml queued（workflow_dispatch・work/0102-htk-links） https://github.com/retroeater/mj/actions/runs/53238824226
+- 2027-01-02 11:59 check-assets.yml in_progress（workflow_dispatch・work/0102-htk-links） https://github.com/retroeater/mj/actions/runs/53239083195
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -39,7 +37,7 @@
 ## 5. 未報告のログ（`## 報告` の節が無い）
 
 - CHAT-0102-HTK-09.md（着手 2027-01-02） https://github.com/retroeater/mj/blob/work/0102-htk-links/docs/logs/CHAT-0102-HTK-09.md
-- CHAT-0102-SNR-30.md（着手 2027-01-02） https://github.com/retroeater/mj/blob/work/0102-snr-picker/docs/logs/CHAT-0102-SNR-30.md
+- CHAT-0102-SNR-30.md（着手 2027-01-02） https://github.com/retroeater/mj/blob/work/0102-snr-sim/docs/logs/CHAT-0102-SNR-30.md
 
 ## 6. Actions の使用量（mj。ジョブごとに1分へ切り上げた見積もり〈ubuntu-slim は単価の比で3分の1〉、日付は JST。前日が240分以上、月の累計が含まれる3,000分の50%・75%を超えた、または請求の見込みが目標 $30 を超えるとき。請求の見込みは月の累計＋直近7日の1日平均×残りの日数から、含まれる $18 を引いた額）
 
