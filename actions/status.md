@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 19:05 JST
+- 書き出した時刻: 2027-01-02 19:09 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 19:04 | workflow_dispatch | work/0102-okk-rank | in_progress | #3948（53282204227） |  |
+| 2027-01-02 19:04 | workflow_dispatch | work/0102-okk-rank | success | #3948（53282204227） | 2分03秒 |
 | 2027-01-02 16:45 | workflow_dispatch | work/0102-okk-compare2 | success | #3947（53267958771） | 2分21秒 |
 | 2027-01-02 14:29 | workflow_dispatch | work/0102-okk-compare2 | success | #3946（53254335530） | 2分33秒 |
 | 2027-01-02 14:21 | workflow_dispatch | work/0102-okk-compare2 | failure | #3945（53253577383） | 2分02秒 |
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 19:05 | check_run | cloudflare | skipped | #6688（53282323427） | 0分01秒 |
 | 2027-01-02 19:01 | check_run | cloudflare | skipped | #6687（53281866420） | 0分07秒 |
 | 2027-01-02 16:54 | check_run | cloudflare | skipped | #6686（53268816806） | 0分10秒 |
 | 2027-01-02 16:48 | check_run | cloudflare | skipped | #6685（53268287938） | 0分00秒 |
 | 2027-01-02 14:27 | check_run | cloudflare | skipped | #6684（53254198970） | 0分01秒 |
-| 2027-01-02 14:18 | check_run | cloudflare | skipped | #6683（53253281511） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -303,11 +303,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 19:06 | issues | cloudflare | success | #142（53282361551） | 0分46秒 |
 | 2027-01-02 14:03 | issues | cloudflare | success | #141（53251707448） | 0分48秒 |
 | 2027-01-02 13:40 | issues | cloudflare | success | #140（53249490109） | 0分50秒 |
 | 2027-01-02 12:05 | issues | cloudflare | success | #139（53239693228） | 0分41秒 |
 | 2027-01-02 11:33 | issues | cloudflare | success | #138（53236463806） | 0分48秒 |
-| 2027-01-02 11:13 | issues | cloudflare | success | #137（53234268660） | 0分58秒 |
 
 ## regenerate-page.yml
 
