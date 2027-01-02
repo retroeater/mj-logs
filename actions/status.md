@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 11:27 JST
+- 書き出した時刻: 2027-01-02 11:30 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 11:26 | workflow_dispatch | work/0102-pfm-lead | queued | #3919（53235734648） |  |
+| 2027-01-02 11:26 | workflow_dispatch | work/0102-pfm-lead | success | #3919（53235734648） | 1分54秒 |
 | 2027-01-02 11:23 | workflow_dispatch | work/0102-pfm-lead | success | #3918（53235418634） | 2分10秒 |
 | 2027-01-02 11:21 | workflow_dispatch | work/0102-htk | success | #3917（53235165974） | 2分19秒 |
 | 2027-01-02 11:15 | workflow_dispatch | work/0102-pfm-lead | success | #3916（53234567217） | 2分15秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:29 | check_run | cloudflare | skipped | #6631（53236052336） | 0分01秒 |
+| 2027-01-02 11:27 | check_run | cloudflare | skipped | #6630（53235763580） | 0分01秒 |
 | 2027-01-02 11:26 | check_run | cloudflare | skipped | #6629（53235663267） | 0分01秒 |
 | 2027-01-02 11:24 | check_run | cloudflare | skipped | #6628（53235489583） | 0分10秒 |
 | 2027-01-02 11:22 | check_run | cloudflare | skipped | #6627（53235229311） | 0分01秒 |
-| 2027-01-02 11:16 | check_run | cloudflare | skipped | #6626（53234637460） | 0分01秒 |
-| 2027-01-02 11:11 | check_run | cloudflare | skipped | #6625（53234080661） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 11:25 | push | cloudflare | in_progress | #2131（53235590228） |  |
+| 2027-01-02 11:29 | push | cloudflare | in_progress | #2132（53235972239） |  |
+| 2027-01-02 11:25 | push | cloudflare | success | #2131（53235590228） | 2分18秒 |
 | 2027-01-02 11:15 | workflow_dispatch | work/0102-pfm-lead | success | #2130（53234564588） | 2分18秒 |
 | 2027-01-02 11:10 | workflow_dispatch | work/0102-htk | success | #2129（53233996540） | 0分48秒 |
 | 2027-01-02 11:07 | push | cloudflare | success | #2128（53233729468） | 1分25秒 |
-| 2027-01-02 10:49 | workflow_dispatch | work/0102-pfm-lead | success | #2127（53231761032） | 3分43秒 |
 
 ## regenerate-saikyo.yml
 
@@ -340,11 +340,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:29 | push | cloudflare | success | #373（53235972216） | 0分34秒 |
 | 2027-01-02 11:25 | push | cloudflare | success | #372（53235590341） | 0分22秒 |
 | 2027-01-02 11:07 | push | cloudflare | success | #371（53233729484） | 0分21秒 |
 | 2027-01-02 10:46 | push | cloudflare | success | #370（53231457063） | 0分28秒 |
 | 2027-01-01 22:01 | push | cloudflare | success | #369（53142088786） | 0分36秒 |
-| 2027-01-01 17:54 | push | cloudflare | success | #368（53115789635） | 0分23秒 |
 
 ## research-candidates.yml
 
