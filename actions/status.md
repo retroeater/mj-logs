@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 11:10 JST
+- 書き出した時刻: 2027-01-02 11:13 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:11 | check_run | cloudflare | skipped | #6625（53234080661） | 0分01秒 |
 | 2027-01-02 11:08 | check_run | cloudflare | skipped | #6624（53233797933） | 0分01秒 |
 | 2027-01-02 11:05 | check_run | cloudflare | skipped | #6623（53233516363） | 0分08秒 |
 | 2027-01-02 11:01 | check_run | cloudflare | skipped | #6622（53232985926） | 0分01秒 |
 | 2027-01-02 10:59 | check_run | cloudflare | skipped | #6621（53232808766） | 0分01秒 |
-| 2027-01-02 10:56 | check_run | cloudflare | skipped | #6620（53232481990） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:10 | workflow_dispatch | work/0102-htk | success | #2129（53233996540） | 0分48秒 |
 | 2027-01-02 11:07 | push | cloudflare | success | #2128（53233729468） | 1分25秒 |
 | 2027-01-02 10:49 | workflow_dispatch | work/0102-pfm-lead | success | #2127（53231761032） | 3分43秒 |
 | 2027-01-02 10:47 | workflow_dispatch | work/0102-pfm-lead | failure | #2126（53231551396） | 0分23秒 |
 | 2027-01-02 10:46 | push | cloudflare | success | #2125（53231457060） | 0分54秒 |
-| 2027-01-02 10:43 | workflow_dispatch | work/0102-snr | success | #2124（53231131272） | 0分36秒 |
 
 - #2126 failure: ジョブ「regenerate」 ステップ「比べる側のコミットを決める」
 
