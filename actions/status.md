@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 09:11 JST
+- 書き出した時刻: 2027-01-02 09:15 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -111,7 +111,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | in_progress | #36（53220829570） |  |
+| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | success | #36（53220829570） | 2分44秒 |
 | 2026-12-23 13:49 | workflow_dispatch | work/1223-ghf-close | success | #35（51250421304） | 2分12秒 |
 | 2026-12-23 12:16 | workflow_dispatch | work/1223-ghf-dependabot | success | #34（51236099903） | 3分42秒 |
 | 2026-12-19 18:38 | workflow_dispatch | work/1219-wkp | success | #33（50471761844） | 3分29秒 |
@@ -465,11 +465,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 09:13 | workflow_dispatch | work/0102-pcr | success | #12（53221309220） | 0分54秒 |
 | 2026-12-25 00:23 | workflow_dispatch | cloudflare | success | #11（51613974150） | 0分53秒 |
 | 2026-12-25 00:21 | workflow_dispatch | work/1224-kld | success | #10（51613692249） | 1分37秒 |
 | 2026-12-23 08:19 | workflow_dispatch | work/1223-wkp-sync | success | #9（51196219806） | 1分25秒 |
 | 2026-12-23 02:46 | workflow_dispatch | work/1223-wkp-timeout | success | #8（51127241769） | 1分57秒 |
-| 2026-12-23 02:43 | workflow_dispatch | work/1223-wkp-timeout | success | #7（51126601464） | 2分12秒 |
 
 ## tmp-verify-paginate.yml
 
@@ -515,11 +515,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 09:13 | workflow_dispatch | work/0102-pcr | success | #164（53221307002） | 1分21秒 |
 | 2027-01-01 03:20 | workflow_dispatch | work/0101-snr | success | #163（53015996746） | 1分08秒 |
 | 2027-01-01 03:20 | workflow_dispatch | work/0101-snr | success | #162（53015993853） | 0分42秒 |
 | 2026-12-31 23:39 | workflow_dispatch | cloudflare | success | #161（52983393475） | 2分04秒 |
 | 2026-12-31 23:25 | workflow_dispatch | cloudflare | success | #160（52981420811） | 1分14秒 |
-| 2026-12-31 22:50 | workflow_dispatch | work/1231-top | success | #159（52976250194） | 2分06秒 |
 
 ## write-actions-report.yml
 
