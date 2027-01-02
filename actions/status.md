@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 12:00 JST
+- 書き出した時刻: 2027-01-02 12:03 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 11:59 | workflow_dispatch | work/0102-htk-links | in_progress | #3925（53239083195） |  |
+| 2027-01-02 12:02 | workflow_dispatch | work/0102-htk-links | in_progress | #3927（53239393004） |  |
+| 2027-01-02 12:00 | workflow_dispatch | work/0102-okk | success | #3926（53239195723） | 1分53秒 |
+| 2027-01-02 11:59 | workflow_dispatch | work/0102-htk-links | success | #3925（53239083195） | 1分33秒 |
 | 2027-01-02 11:56 | workflow_dispatch | work/0102-snr-picker | success | #3924（53238776680） | 2分18秒 |
 | 2027-01-02 11:53 | workflow_dispatch | work/0102-htk-links | success | #3923（53238437092） | 1分30秒 |
-| 2027-01-02 11:51 | workflow_dispatch | work/0102-okk | success | #3922（53238290467） | 2分24秒 |
-| 2027-01-02 11:50 | workflow_dispatch | work/0102-okk | success | #3921（53238123675） | 1分57秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 12:02 | check_run | cloudflare | skipped | #6650（53239431498） | 0分01秒 |
+| 2027-01-02 12:01 | check_run | cloudflare | skipped | #6649（53239294062） | 0分01秒 |
 | 2027-01-02 11:58 | check_run | cloudflare | skipped | #6648（53238963201） | 0分01秒 |
 | 2027-01-02 11:58 | check_run | cloudflare | skipped | #6647（53238922362） | 0分01秒 |
 | 2027-01-02 11:57 | check_run | cloudflare | skipped | #6646（53238833706） | 0分11秒 |
-| 2027-01-02 11:56 | check_run | cloudflare | skipped | #6645（53238792565） | 0分10秒 |
-| 2027-01-02 11:54 | check_run | cloudflare | skipped | #6644（53238596345） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 12:02 | push | cloudflare | in_progress | #2141（53239434611） |  |
+| 2027-01-02 12:01 | workflow_dispatch | work/0102-snr-picker | success | #2140（53239323147） | 0分34秒 |
 | 2027-01-02 11:56 | workflow_dispatch | work/0102-htk-links | success | #2139（53238824226） | 0分54秒 |
 | 2027-01-02 11:49 | workflow_dispatch | work/0102-snr-picker | success | #2138（53238046293） | 0分31秒 |
 | 2027-01-02 11:48 | workflow_dispatch | work/0102-htk-links | success | #2137（53237974498） | 0分46秒 |
-| 2027-01-02 11:44 | workflow_dispatch | work/0102-okk | success | #2136（53237592578） | 3分32秒 |
-| 2027-01-02 11:43 | workflow_dispatch | work/0102-okk | success | #2135（53237439277） | 0分40秒 |
 
 ## regenerate-saikyo.yml
 
@@ -340,11 +340,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 12:02 | push | cloudflare | in_progress | #374（53239434621） |  |
 | 2027-01-02 11:29 | push | cloudflare | success | #373（53235972216） | 0分34秒 |
 | 2027-01-02 11:25 | push | cloudflare | success | #372（53235590341） | 0分22秒 |
 | 2027-01-02 11:07 | push | cloudflare | success | #371（53233729484） | 0分21秒 |
 | 2027-01-02 10:46 | push | cloudflare | success | #370（53231457063） | 0分28秒 |
-| 2027-01-01 22:01 | push | cloudflare | success | #369（53142088786） | 0分36秒 |
 
 ## research-candidates.yml
 
