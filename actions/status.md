@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 11:54 JST
+- 書き出した時刻: 2027-01-02 11:57 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 11:53 | workflow_dispatch | work/0102-htk-links | queued | #3923（53238437092） |  |
-| 2027-01-02 11:51 | workflow_dispatch | work/0102-okk | in_progress | #3922（53238290467） |  |
+| 2027-01-02 11:56 | workflow_dispatch | work/0102-snr-picker | in_progress | #3924（53238776680） |  |
+| 2027-01-02 11:53 | workflow_dispatch | work/0102-htk-links | success | #3923（53238437092） | 1分30秒 |
+| 2027-01-02 11:51 | workflow_dispatch | work/0102-okk | success | #3922（53238290467） | 2分24秒 |
 | 2027-01-02 11:50 | workflow_dispatch | work/0102-okk | success | #3921（53238123675） | 1分57秒 |
 | 2027-01-02 11:45 | workflow_dispatch | work/0102-top-lead | success | #3920（53237632526） | 1分52秒 |
-| 2027-01-02 11:26 | workflow_dispatch | work/0102-pfm-lead | success | #3919（53235734648） | 1分54秒 |
 
 ## check-build-failure.yml
 
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:56 | check_run | cloudflare | in_progress | #6645（53238792565） |  |
+| 2027-01-02 11:54 | check_run | cloudflare | skipped | #6644（53238596345） | 0分01秒 |
+| 2027-01-02 11:53 | check_run | cloudflare | skipped | #6643（53238511787） | 0分01秒 |
 | 2027-01-02 11:52 | check_run | cloudflare | skipped | #6642（53238384109） | 0分08秒 |
 | 2027-01-02 11:51 | check_run | cloudflare | skipped | #6641（53238272299） | 0分10秒 |
-| 2027-01-02 11:49 | check_run | cloudflare | skipped | #6640（53238109074） | 0分09秒 |
-| 2027-01-02 11:49 | check_run | cloudflare | skipped | #6639（53238076252） | 0分01秒 |
-| 2027-01-02 11:49 | check_run | cloudflare | skipped | #6638（53238060550） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:56 | workflow_dispatch | work/0102-htk-links | queued | #2139（53238824226） |  |
 | 2027-01-02 11:49 | workflow_dispatch | work/0102-snr-picker | success | #2138（53238046293） | 0分31秒 |
 | 2027-01-02 11:48 | workflow_dispatch | work/0102-htk-links | success | #2137（53237974498） | 0分46秒 |
 | 2027-01-02 11:44 | workflow_dispatch | work/0102-okk | success | #2136（53237592578） | 3分32秒 |
 | 2027-01-02 11:43 | workflow_dispatch | work/0102-okk | success | #2135（53237439277） | 0分40秒 |
-| 2027-01-02 11:42 | workflow_dispatch | work/0102-okk | success | #2134（53237339497） | 0分42秒 |
 
 ## regenerate-saikyo.yml
 
@@ -487,11 +487,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 11:56 | push | work/0102-snr-sim | in_progress | #17（53238752293） |  |
 | 2026-12-30 22:21 | push | work/1230-uix-menu | failure | #16（52758690208） | 3分27秒 |
 | 2026-12-30 22:14 | push | work/1230-uix-menu | success | #15（52757556258） | 4分26秒 |
 | 2026-12-30 22:03 | push | work/1230-uix-menu | success | #14（52755691184） | 5分31秒 |
 | 2026-12-26 13:14 | push | work/1226-htk-02 | success | #13（51895253001） | 5分44秒 |
-| 2026-12-26 13:01 | push | work/1226-htk-02 | success | #12（51893915987） | 7分50秒 |
 
 - #16 failure: ジョブ「try」 ステップ「XCUITest で ≡ のメニュー」
 
