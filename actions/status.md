@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 16:58 JST
+- 書き出した時刻: 2027-01-02 19:02 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -61,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 19:01 | check_run | cloudflare | skipped | #6687（53281866420） | 0分07秒 |
 | 2027-01-02 16:54 | check_run | cloudflare | skipped | #6686（53268816806） | 0分10秒 |
 | 2027-01-02 16:48 | check_run | cloudflare | skipped | #6685（53268287938） | 0分00秒 |
 | 2027-01-02 14:27 | check_run | cloudflare | skipped | #6684（53254198970） | 0分01秒 |
 | 2027-01-02 14:18 | check_run | cloudflare | skipped | #6683（53253281511） | 0分01秒 |
-| 2027-01-02 14:04 | check_run | cloudflare | skipped | #6682（53251804753） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -316,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 19:00 | workflow_dispatch | work/0102-okk-rank | in_progress | #2165（53281788678） |  |
 | 2027-01-02 16:48 | push | cloudflare | success | #2164（53268223150） | 5分08秒 |
 | 2027-01-02 14:27 | workflow_dispatch | work/0102-okk-compare2 | success | #2163（53254118327） | 1分37秒 |
 | 2027-01-02 14:18 | workflow_dispatch | work/0102-okk-compare2 | success | #2162（53253207164） | 2分57秒 |
 | 2027-01-02 13:59 | push | cloudflare | success | #2161（53251253460） | 3分54秒 |
-| 2027-01-02 13:56 | workflow_dispatch | work/0102-okk-publish | success | #2160（53250985521） | 1分32秒 |
 
 ## regenerate-saikyo.yml
 
