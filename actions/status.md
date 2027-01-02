@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 09:09 JST
+- 書き出した時刻: 2027-01-02 09:11 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 09:09 | check_run | cloudflare | skipped | #6606（53220928347） | 0分01秒 |
 | 2027-01-02 07:30 | check_run | cloudflare | skipped | #6605（53209718271） | 0分01秒 |
 | 2027-01-02 07:30 | check_run | cloudflare | skipped | #6604（53209716660） | 0分07秒 |
 | 2027-01-02 07:30 | check_run | cloudflare | skipped | #6603（53209692599） | 0分01秒 |
 | 2027-01-02 07:30 | check_run | cloudflare | skipped | #6602（53209673476） | 0分01秒 |
-| 2027-01-02 07:30 | check_run | cloudflare | skipped | #6601（53209648887） | 0分00秒 |
 
 ## check-image-links.yml
 
@@ -111,11 +111,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | in_progress | #36（53220829570） |  |
 | 2026-12-23 13:49 | workflow_dispatch | work/1223-ghf-close | success | #35（51250421304） | 2分12秒 |
 | 2026-12-23 12:16 | workflow_dispatch | work/1223-ghf-dependabot | success | #34（51236099903） | 3分42秒 |
 | 2026-12-19 18:38 | workflow_dispatch | work/1219-wkp | success | #33（50471761844） | 3分29秒 |
 | 2026-12-19 09:29 | workflow_dispatch | work/1219-wkp | failure | #32（50418415534） | 8分43秒 |
-| 2026-12-17 07:30 | workflow_dispatch | work/1217-itj-nits | success | #31（49921429402） | 2分18秒 |
 
 - #32 failure: ジョブ「check」 ステップ「実行」
 
@@ -180,11 +180,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | success | #150（53220824735） | 0分30秒 |
 | 2026-12-31 21:48 | workflow_dispatch | work/1231-lgk | success | #149（52967506253） | 0分38秒 |
 | 2026-12-31 21:47 | workflow_dispatch | work/1231-lgk | success | #148（52967393017） | 0分35秒 |
 | 2026-12-31 19:06 | workflow_dispatch | work/1231-lgk | success | #147（52944997233） | 0分36秒 |
 | 2026-12-31 19:05 | workflow_dispatch | cloudflare | success | #146（52944837882） | 0分49秒 |
-| 2026-12-31 19:04 | workflow_dispatch | cloudflare | success | #145（52944724348） | 0分40秒 |
 
 ## fetch-cyber-forecast.yml
 
@@ -413,7 +413,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | in_progress | #34（53220827175） |  |
+| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | success | #34（53220827175） | 2分17秒 |
 | 2026-12-24 15:07 | workflow_dispatch | work/1224-srv | success | #33（51523677716） | 2分49秒 |
 | 2026-12-24 14:58 | workflow_dispatch | work/1224-srv | success | #32（51522246516） | 2分51秒 |
 | 2026-12-23 19:05 | workflow_dispatch | work/1223-gdi-growth | success | #31（51305138133） | 2分07秒 |
@@ -426,7 +426,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | in_progress | #25（53220831780） |  |
+| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | success | #25（53220831780） | 2分24秒 |
 | 2026-12-25 00:24 | workflow_dispatch | cloudflare | success | #24（51614190043） | 1分52秒 |
 | 2026-12-25 00:21 | workflow_dispatch | work/1224-kld | success | #23（51613696375） | 2分29秒 |
 | 2026-12-23 08:19 | workflow_dispatch | work/1223-wkp-sync | success | #22（51196215492） | 1分25秒 |
