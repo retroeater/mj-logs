@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 14:21 JST
+- 書き出した時刻: 2027-01-02 14:24 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 14:21 | workflow_dispatch | work/0102-okk-compare2 | in_progress | #3945（53253577383） |  |
 | 2027-01-02 13:56 | workflow_dispatch | work/0102-okk-publish | success | #3944（53250983332） | 2分28秒 |
 | 2027-01-02 13:53 | workflow_dispatch | work/0102-okk-publish | success | #3943（53250699217） | 1分56秒 |
 | 2027-01-02 13:34 | workflow_dispatch | work/0102-htk-fix | success | #3942（53248885800） | 2分31秒 |
 | 2027-01-02 13:33 | workflow_dispatch | work/0102-htk-fix | failure | #3941（53248763275） | 2分07秒 |
-| 2027-01-02 13:30 | workflow_dispatch | work/0102-htk-fix | success | #3940（53248465477） | 1分39秒 |
 
 - #3941 failure: ジョブ「check」 ステップ「Python のテスト」
 
