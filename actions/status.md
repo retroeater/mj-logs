@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 10:42 JST
+- 書き出した時刻: 2027-01-02 10:44 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,7 +46,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 10:38 | workflow_dispatch | work/0102-gmf | in_progress | #3910（53230640791） |  |
+| 2027-01-02 10:38 | workflow_dispatch | work/0102-gmf | success | #3910（53230640791） | 3分50秒 |
 | 2027-01-02 10:34 | workflow_dispatch | work/0102-ykw-rule | success | #3909（53230166414） | 2分26秒 |
 | 2027-01-02 10:32 | workflow_dispatch | work/0102-pfm | success | #3908（53229972968） | 1分56秒 |
 | 2027-01-02 10:27 | workflow_dispatch | work/0102-top | success | #3907（53229506065） | 2分26秒 |
@@ -59,11 +59,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 10:42 | check_run | cloudflare | skipped | #6616（53231112352） | 0分01秒 |
 | 2027-01-02 10:38 | check_run | cloudflare | skipped | #6615（53230638296） | 0分01秒 |
 | 2027-01-02 10:38 | check_run | cloudflare | skipped | #6614（53230611953） | 0分09秒 |
 | 2027-01-02 10:37 | check_run | cloudflare | skipped | #6613（53230532041） | 0分01秒 |
 | 2027-01-02 10:36 | check_run | cloudflare | skipped | #6612（53230367712） | 0分01秒 |
-| 2027-01-02 10:35 | check_run | cloudflare | skipped | #6611（53230336708） | 0分01秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +314,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 10:42 | workflow_dispatch | work/0102-snr | in_progress | #2123（53231032128） |  |
+| 2027-01-02 10:43 | workflow_dispatch | work/0102-snr | success | #2124（53231131272） | 0分36秒 |
+| 2027-01-02 10:42 | workflow_dispatch | work/0102-snr | success | #2123（53231032128） | 0分43秒 |
 | 2027-01-02 10:37 | workflow_dispatch | work/0102-gmf | success | #2122（53230522360） | 0分37秒 |
 | 2027-01-02 10:35 | workflow_dispatch | work/0102-gmf | success | #2121（53230275839） | 0分49秒 |
 | 2027-01-02 10:33 | workflow_dispatch | work/0102-gmf | success | #2120（53230068579） | 0分27秒 |
-| 2027-01-02 10:24 | workflow_dispatch | work/0102-top | success | #2119（53229159904） | 0分48秒 |
 
 ## regenerate-saikyo.yml
 
