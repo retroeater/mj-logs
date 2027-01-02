@@ -1,6 +1,6 @@
 # 朝の報告用の異常（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 12:08 JST（見た範囲: 2027-01-01 10:08 JST から。1・3・4節は開始か終了がこの後の実行）
+- 書き出した時刻: 2027-01-02 12:12 JST（見た範囲: 2027-01-01 10:12 JST から。1・3・4節は開始か終了がこの後の実行）
 - 書き出した実行の契機: workflow_dispatch（main）
 - 異常だけを書く。全体は actions/status.md。判定は mj の scripts/morning_report.py（各ワークフローの直近 100 回まで）
 
@@ -19,7 +19,7 @@
 - 2027-01-01 11:48 research-candidates.yml failure（workflow_dispatch・work/0101-cap）ジョブ「research」 https://github.com/retroeater/mj/actions/runs/53078085223
 - 2027-01-02 10:47 regenerate-page.yml failure（workflow_dispatch・work/0102-pfm-lead）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/53231551396
 - 2027-01-02 11:40 regenerate-page.yml failure（workflow_dispatch・work/0102-okk）ジョブ「regenerate」 https://github.com/retroeater/mj/actions/runs/53237191929
-- 2027-01-02 12:04 try-ios-sim.yml in_progress（push・work/0102-snr-sim） https://github.com/retroeater/mj/actions/runs/53239632529
+- 2027-01-02 12:11 check-assets.yml in_progress（workflow_dispatch・work/0102-snr-picker） https://github.com/retroeater/mj/actions/runs/53240314324
 
 ## 2. 予約実行の未実行（予定から1時間以内は「遅れの可能性」。1時間を超えて始まった実行は「遅れて実行」）
 
@@ -84,7 +84,6 @@
 
 ## 13. 続きの無い判断待ち（状態が「判断待ち」で続きの指示の無い作業ログ。全系列。系列ごとに新しい順。「判断」は「判断が必要なこと」の1行目。題・判断は80字まで）
 
-- CHAT-0102-OKK-14（着手 2027-01-02） 女流桜花の順位変動に「選手を探す」を付け、止めて再開したときの飛びを直し、成績の検算を足す／判断: マージしてよいか。女流桜花の順位変動に「選手を探す」が付き、節の間で止めて再開したときの飛びが全大会で直る。女流桜花のシートの検算は、今の全行で食い違いも警告… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-0102-OKK-14.md
 - CHAT-0102-HTK-09（着手 2027-01-02） 放送対局に、決勝結果・同じ期のほかの卓・前後の期へのリンクを足す（#834 の案2・6・14）／判断: 画像を見て、このままマージしてよいか。推奨: マージする（よければ「マージ可 CHAT-0102-HTK-09」）。見る画像は `final`（決勝）・`r1… https://github.com/retroeater/mj/blob/work/0102-htk-links/docs/logs/CHAT-0102-HTK-09.md
 - CHAT-0102-GMF-09（着手 2027-01-02） 「歴代優勝者、何人言える？」とクイズの一覧を、読みのそろった7大会で公開する準備をし、プレビューで止まる（#837）／判断: 公開してよいか。よければ `マージ可 CHAT-0102-GMF-09` https://github.com/retroeater/mj/blob/work/0102-gmf/docs/logs/CHAT-0102-GMF-09.md
 - CHAT-0101-GHF-10（着手 2027-01-01） GHF の残りの決定と1/1の結果を docs に記録し、#493 を確かめて閉じる／判断: #493 を開けたままにするか。10月6日より後に、操作が自動の判定に拒否された記録が7件見つかった（最後は12月21日）。推奨は開けたままにして、次に指示が… https://github.com/retroeater/mj/blob/cloudflare/docs/logs/CHAT-0101-GHF-10.md
