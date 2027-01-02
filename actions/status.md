@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 13:16 JST
+- 書き出した時刻: 2027-01-02 13:19 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -46,11 +46,13 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 13:17 | workflow_dispatch | work/0102-seo | failure | #3936（53247106079） | 1分01秒 |
+| 2027-01-02 13:17 | workflow_dispatch | work/0102-htk-fix | in_progress | #3935（53247081785） |  |
 | 2027-01-02 13:06 | workflow_dispatch | work/0102-okk-history | success | #3934（53245965120） | 2分05秒 |
 | 2027-01-02 13:02 | workflow_dispatch | work/0102-okk-history | success | #3933（53245554187） | 2分37秒 |
 | 2027-01-02 12:56 | workflow_dispatch | work/0102-snr-office | success | #3932（53245019585） | 2分30秒 |
-| 2027-01-02 12:54 | workflow_dispatch | work/0102-snr-office | success | #3931（53244754397） | 1分35秒 |
-| 2027-01-02 12:21 | workflow_dispatch | work/0102-htk-links | success | #3930（53241431405） | 2分00秒 |
+
+- #3936 failure: ジョブ「check」 ステップ「共通の部品のテストと Python の依存のインストール」
 
 ## check-build-failure.yml
 
@@ -59,11 +61,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 13:18 | check_run | cloudflare | skipped | #6670（53247202809） | 0分01秒 |
+| 2027-01-02 13:17 | check_run | cloudflare | skipped | #6669（53247134044） | 0分00秒 |
 | 2027-01-02 13:14 | check_run | cloudflare | skipped | #6668（53246841207） | 0分06秒 |
 | 2027-01-02 13:14 | check_run | cloudflare | skipped | #6667（53246838686） | 0分01秒 |
 | 2027-01-02 13:14 | check_run | cloudflare | skipped | #6666（53246758929） | 0分01秒 |
-| 2027-01-02 13:09 | check_run | cloudflare | skipped | #6665（53246284865） | 0分01秒 |
-| 2027-01-02 13:05 | check_run | cloudflare | skipped | #6664（53245849233） | 0分10秒 |
 
 ## check-image-links.yml
 
@@ -314,11 +316,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 13:13 | workflow_dispatch | work/0102-htk-fix | in_progress | #2150（53246731094） |  |
+| 2027-01-02 13:17 | workflow_dispatch | work/0102-htk-fix | in_progress | #2151（53247083795） |  |
+| 2027-01-02 13:13 | workflow_dispatch | work/0102-htk-fix | success | #2150（53246731094） | 2分26秒 |
 | 2027-01-02 13:13 | workflow_dispatch | work/0102-seo | success | #2149（53246679947） | 1分12秒 |
 | 2027-01-02 13:08 | push | cloudflare | success | #2148（53246216406） | 4分36秒 |
 | 2027-01-02 13:02 | workflow_dispatch | work/0102-okk-history | success | #2147（53245556858） | 3分43秒 |
-| 2027-01-02 12:59 | push | cloudflare | success | #2146（53245290960） | 0分36秒 |
 
 ## regenerate-saikyo.yml
 
