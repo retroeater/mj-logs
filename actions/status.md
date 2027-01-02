@@ -1,6 +1,6 @@
 # Actions の実行結果（retroeater/mj）
 
-- 書き出した時刻: 2027-01-02 09:06 JST
+- 書き出した時刻: 2027-01-02 09:09 JST
 - 書き出した実行の契機: workflow_dispatch（main）
 - 各ワークフローの直近 5 回。開始時刻は run_started_at（JST）。結論が空のものは status（実行中など）
 - コミットの題とジョブのログの中身は書かない（カレンダーの同期の件数だけ別）。書き出しは mj-logs の sync-from-mj.yml（#498・#298）
@@ -301,7 +301,7 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
-| 2027-01-02 09:05 | issues | cloudflare | in_progress | #135（53220483197） |  |
+| 2027-01-02 09:05 | issues | cloudflare | success | #135（53220483197） | 0分53秒 |
 | 2027-01-01 10:25 | issues | cloudflare | success | #134（53068893154） | 0分56秒 |
 | 2027-01-01 03:46 | issues | cloudflare | success | #133（53019640009） | 1分23秒 |
 | 2027-01-01 03:40 | issues | cloudflare | success | #132（53018768703） | 1分20秒 |
@@ -413,11 +413,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | in_progress | #34（53220827175） |  |
 | 2026-12-24 15:07 | workflow_dispatch | work/1224-srv | success | #33（51523677716） | 2分49秒 |
 | 2026-12-24 14:58 | workflow_dispatch | work/1224-srv | success | #32（51522246516） | 2分51秒 |
 | 2026-12-23 19:05 | workflow_dispatch | work/1223-gdi-growth | success | #31（51305138133） | 2分07秒 |
 | 2026-12-23 18:57 | workflow_dispatch | work/1223-gdi-growth | success | #30（51303550603） | 2分08秒 |
-| 2026-12-23 18:54 | workflow_dispatch | cloudflare | success | #29（51303009126） | 1分33秒 |
 
 ## sync-birthday-calendar.yml
 
@@ -426,11 +426,11 @@
 
 | 開始（JST） | 契機 | ブランチ | 結論 | run 番号（ID） | 所要時間 |
 | --- | --- | --- | --- | --- | --- |
+| 2027-01-02 09:08 | workflow_dispatch | work/0102-pcr | in_progress | #25（53220831780） |  |
 | 2026-12-25 00:24 | workflow_dispatch | cloudflare | success | #24（51614190043） | 1分52秒 |
 | 2026-12-25 00:21 | workflow_dispatch | work/1224-kld | success | #23（51613696375） | 2分29秒 |
 | 2026-12-23 08:19 | workflow_dispatch | work/1223-wkp-sync | success | #22（51196215492） | 1分25秒 |
 | 2026-12-23 02:46 | workflow_dispatch | work/1223-wkp-timeout | success | #21（51127236074） | 1分35秒 |
-| 2026-12-23 02:43 | workflow_dispatch | work/1223-wkp-timeout | success | #20（51126533907） | 2分41秒 |
 
 ## sync-books-calendar.yml
 
